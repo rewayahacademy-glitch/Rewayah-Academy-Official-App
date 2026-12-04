@@ -8,9 +8,13 @@
 //
 // Captures (CAPTURE_DIR) : docs/current/captures/E2E/C2-VIDEO-SOBRE/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/accessibilite/age_eleve.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_classe/session_persistante.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
@@ -39,6 +43,142 @@ ParticipantSalle _qui(String id, String role, {bool local = false}) =>
       parle: false,
       qualite: QualiteLien.bonne,
     );
+
+/// Revue finale du 04/12 (point 7) : un faux moteur qui applique LA vraie
+/// politique ([PiloteCameraSobre], [qualiteVideoRecue]) a ce que la page lui
+/// dit. Les contre-epreuves de la page verifient ce qu'il fait reellement :
+/// la sourdine de la camera, la raison dite a l'ecran, les videos recues.
+class _MoteurSobre extends FauxMoteurSalle {
+  _MoteurSobre({required this.role});
+
+  final String role;
+  final PiloteCameraSobre pilote = PiloteCameraSobre();
+  final _CameraNotee camera = _CameraNotee();
+
+  /// La qualite recue de chaque participant distant, apres chaque scene.
+  final Map<String, QualiteVideoRecue> recues = <String, QualiteVideoRecue>{};
+
+  List<ParticipantSalle> _liste = const <ParticipantSalle>[];
+
+  @override
+  void publier(List<ParticipantSalle> liste) {
+    _liste = liste;
+    _republier();
+  }
+
+  void _republier() {
+    super.publier(<ParticipantSalle>[
+      for (final ParticipantSalle p in _liste)
+        p.estLocal
+            ? ParticipantSalle(
+                identite: p.identite,
+                nom: p.nom,
+                role: p.role,
+                estLocal: true,
+                micro: p.micro,
+                camera: camera.allumee,
+                parle: p.parle,
+                qualite: p.qualite,
+              )
+            : p,
+    ]);
+    recues
+      ..clear()
+      ..addAll(<String, QualiteVideoRecue>{
+        for (final ParticipantSalle p in _liste)
+          if (!p.estLocal)
+            p.identite: qualiteVideoRecue(
+              roleLocal: role,
+              roleDistant: p.role,
+              identite: p.identite,
+              parole: aLaParole(paroleDonnee: sceneVideo.paroleDonnee),
+              vignettesSeulement: sceneVideo.vignettesSeulement,
+              horsEcran: !sceneVideo.salleAffichee,
+            ),
+      });
+  }
+
+  void _dire() {
+    if (pilote.raison != raisonCoupureCamera) direCoupureCamera(pilote.raison);
+  }
+
+  @override
+  void reglerSceneVideo(SceneVideo scene) {
+    super.reglerSceneVideo(scene);
+    unawaited(_appliquer());
+  }
+
+  Future<void> _appliquer() async {
+    await pilote.appliquer(
+      roleLocal: role,
+      partage: sceneVideo.partage,
+      horsEcran: !sceneVideo.salleAffichee,
+      camera: camera,
+    );
+    _dire();
+    _republier();
+  }
+
+  /// Le minuteur des 2 minutes a sonne ([PiloteCameraSobre]).
+  Future<void> deuxMinutes() async {
+    await pilote.arreterCaptureLongue(camera);
+    _dire();
+  }
+
+  @override
+  Future<void> reglerCamera({required bool actif}) async {
+    await super.reglerCamera(actif: actif);
+    pilote.geste(allumee: actif, partage: sceneVideo.partage);
+    await (actif ? camera.reprendre() : camera.eteindre());
+    _dire();
+    _republier();
+  }
+}
+
+/// La camera du faux moteur : ce que le SDK a recu, dans l'ordre.
+class _CameraNotee implements CameraLocale {
+  @override
+  bool allumee = true;
+
+  bool capture = true;
+
+  final List<String> journal = <String>[];
+
+  @override
+  Future<void> mettreEnSourdine() async {
+    journal.add('sourdine');
+    allumee = false;
+  }
+
+  @override
+  Future<void> arreterCapture() async {
+    journal.add('arret de la capture');
+    capture = false;
+  }
+
+  @override
+  Future<void> reprendre() async {
+    journal.add(capture ? 'sourdine levee' : 'getUserMedia');
+    capture = true;
+    allumee = true;
+  }
+
+  @override
+  Future<void> eteindre() async {
+    journal.add('eteindre');
+    allumee = false;
+    capture = false;
+  }
+}
+
+class _AgeFixe implements PortAgeEleve {
+  const _AgeFixe(this.age);
+
+  final AgeEleve age;
+
+  @override
+  AgeEleve ageDeLEleve() => age;
+}
 
 /// La page de l'enseignant qu'on ferme et qu'on rouvre, dans le meme appel.
 class _Salle {
@@ -70,7 +210,9 @@ class _Salle {
 
   Future<void> rouvrir() async {
     ouverte.value = true;
-    await tester.pumpAndSettle();
+    // Jamais `pumpAndSettle` ici : il avancerait l'horloge au-dela du
+    // maintien de l'annonce a dire au retour.
+    await _laisser(tester);
     expect(find.byType(SallePage), findsOneWidget);
   }
 }
@@ -81,6 +223,8 @@ Future<_Salle> _monter(
   bool presenter = true,
   String role = 'teacher',
   FauxMoteurSalle? avec,
+  ThemeMode theme = ThemeMode.light,
+  AgeEleve? age,
 }) async {
   fixerVueCapture(tester, taille, 1);
   final FauxMoteurSalle moteur = (avec ?? FauxMoteurSalle())
@@ -96,7 +240,16 @@ Future<_Salle> _monter(
         builder: (BuildContext _, bool salle, Widget? _) =>
             salle ? const SallePage(seanceId: 's1') : const SizedBox.expand(),
       ),
-      surcharges: surchargesSalleChrono(role, moteur, moderer: enseignant),
+      surcharges: surchargesSalleChrono(
+        role,
+        moteur,
+        moderer: enseignant,
+        autres: <Override>[
+          if (age != null)
+            portAgeEleveProvider.overrideWithValue(_AgeFixe(age)),
+        ],
+      ),
+      themeMode: theme,
     ),
   );
   await tester.pumpAndSettle();
@@ -120,6 +273,14 @@ Future<_Salle> _monter(
   }
   await tester.pumpAndSettle();
   return _Salle(moteur, ouverte, tester);
+}
+
+/// Quelques images, sans avancer l'horloge au-dela du maintien d'une
+/// annonce (un `pumpAndSettle` peut la faire passer).
+Future<void> _laisser(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 600));
 }
 
 void main() {
@@ -200,77 +361,374 @@ void main() {
 
   testWidgets('point 5 : la parole donnee (main levee acceptee) passe de la '
       'synchro de la salle a la scene du moteur', (WidgetTester tester) async {
-    final _Salle salle = await _monter(tester, presenter: false);
+    final _MoteurSobre moteur = _MoteurSobre(role: 'teacher');
+    final _Salle salle = await _monter(tester, presenter: false, avec: moteur);
     expect(salle.moteur.sceneVideo.paroleDonnee, isNull);
+    // Contre-epreuve d'abord : sans parole, les deux eleves sont recus en
+    // basse.
+    expect(moteur.recues['e1'], QualiteVideoRecue.basse);
+    expect(moteur.recues['e2'], QualiteVideoRecue.basse);
     final SynchroSalle? synchro = seanceTenue(salle.controleur, 's1')?.synchro;
     expect(synchro, isNotNull);
     synchro!.diffuserParole(const ParoleSalle(profilId: 'e1', prenom: 'Yusuf'));
     await tester.pumpAndSettle();
     expect(salle.moteur.sceneVideo.paroleDonnee, 'e1');
-    // LA politique, sur la scene posee par la page : chez l'enseignant,
-    // seul e1 est recu (en haute), e2 ne l'est pas.
-    final SceneVideo scene = salle.moteur.sceneVideo;
-    QualiteVideoRecue recue(String identite) => qualiteVideoRecue(
-      roleLocal: 'teacher',
-      roleDistant: 'student',
-      identite: identite,
-      parole: aLaParole(paroleDonnee: scene.paroleDonnee),
-      vignettesSeulement: scene.vignettesSeulement,
+    // Ce que le moteur fait de la scene posee par la page : seul e1 est
+    // recu (en haute), e2 ne l'est plus.
+    expect(moteur.recues['e1'], QualiteVideoRecue.haute);
+    expect(moteur.recues['e2'], QualiteVideoRecue.aucune);
+    expect(
+      moteur.camera.journal,
+      isEmpty,
+      reason: 'la camera n\'est pas touchee',
     );
-    expect(recue('e1'), QualiteVideoRecue.haute);
-    expect(recue('e2'), QualiteVideoRecue.aucune);
 
     synchro.diffuserParole(null);
     await tester.pumpAndSettle();
     expect(salle.moteur.sceneVideo.paroleDonnee, isNull);
+    expect(moteur.recues['e2'], QualiteVideoRecue.basse);
     await salle.fin();
   });
 
   testWidgets('point 5 : le tableau ouvert par l\'enseignant est un partage, '
       'et sa camera se coupe d\'elle-meme', (WidgetTester tester) async {
+    final _MoteurSobre moteur = _MoteurSobre(role: 'teacher');
     final _Salle salle = await _monter(
       tester,
       taille: const Size(1280, 800),
       presenter: false,
+      avec: moteur,
     );
     expect(salle.moteur.sceneVideo.partage, isFalse);
+    // Contre-epreuve : sans tableau, rien n'est coupe ni dit.
+    expect(moteur.camera.journal, isEmpty);
+    expect(find.byKey(_cleAnnonce), findsNothing);
+    expect(find.text(t.videoSobre.imageNonEnvoyee), findsNothing);
     await tester.tap(find.byKey(const ValueKey<String>('bouton-tableau')));
-    await tester.pumpAndSettle();
-    final SceneVideo scene = salle.moteur.sceneVideo;
-    expect(scene.partage, isTrue);
-    expect(scene.salleAffichee, isTrue);
-    expect(
-      coupureCamera(
-        roleLocal: 'teacher',
-        partage: scene.partage,
-        horsEcran: !scene.salleAffichee,
-      ),
-      RaisonCoupureCamera.partage,
-    );
-    // Le tableau referme : plus de partage, la camera est rendue.
+    await _laisser(tester);
+    expect(salle.moteur.sceneVideo.partage, isTrue);
+    // Ce que le moteur a fait : sourdine (capture gardee), raison dite,
+    // annonce et commande « Image non envoyee ».
+    expect(moteur.camera.journal, <String>['sourdine']);
+    expect(moteur.camera.capture, isTrue);
+    expect(moteur.raisonCoupureCamera, RaisonCoupureCamera.partage);
+    expect(find.byKey(_cleAnnonce), findsOneWidget);
+    expect(find.text(t.videoSobre.imageNonEnvoyee), findsOneWidget);
+    // Le tableau referme : plus de partage, la camera est rendue sans
+    // getUserMedia.
     await tester.tap(find.byKey(const ValueKey<String>('bouton-tableau')));
-    await tester.pumpAndSettle();
+    await _laisser(tester);
     expect(salle.moteur.sceneVideo.partage, isFalse);
+    expect(moteur.camera.journal, <String>['sourdine', 'sourdine levee']);
+    expect(moteur.raisonCoupureCamera, isNull);
+    expect(find.text(t.videoSobre.imageNonEnvoyee), findsNothing);
+    await salle.fin();
+  });
+
+  for (final Size taille in const <Size>[Size(1280, 800), Size(1440, 900)]) {
+    testWidgets('revue finale, point 2 : la commande nommee de l\'ordinateur '
+        'dit « Image non envoyee » pendant la coupure (${taille.width})', (
+      WidgetTester tester,
+    ) async {
+      final _MoteurSobre moteur = _MoteurSobre(role: 'teacher');
+      final _Salle salle = await _monter(tester, taille: taille, avec: moteur);
+      expect(moteur.camera.journal, <String>['sourdine']);
+      expect(find.text(t.videoSobre.imageNonEnvoyee), findsOneWidget);
+      expect(find.text(t.salle.camera), findsNothing);
+      await salle.fin();
+    });
+
+    testWidgets('revue finale, point 2, contre-epreuve : eteinte par la '
+        'personne, la commande dit « Camera » (${taille.width})', (
+      WidgetTester tester,
+    ) async {
+      final _MoteurSobre moteur = _MoteurSobre(role: 'teacher');
+      final _Salle salle = await _monter(
+        tester,
+        taille: taille,
+        presenter: false,
+        avec: moteur,
+      );
+      await moteur.reglerCamera(actif: false);
+      await tester.pumpAndSettle();
+      expect(moteur.raisonCoupureCamera, isNull);
+      expect(find.text(t.videoSobre.imageNonEnvoyee), findsNothing);
+      expect(find.text(t.salle.camera), findsOneWidget);
+      await salle.fin();
+    });
+  }
+
+  Future<void> montrerCommandes(WidgetTester tester, Size taille) async {
+    await tester.tapAt(Offset(taille.width / 2, taille.height / 2));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  for (final Size taille in const <Size>[Size(412, 915), Size(768, 1024)]) {
+    testWidgets('revue finale, point 2 : sous 840 points (${taille.width}), '
+        '« Image non envoyee » ne tient pas dans sa case : la barre passe '
+        'en icones (tous les noms ou aucun, D-027), jamais un nom coupe ; le '
+        'lecteur d\'ecran le dit', (WidgetTester tester) async {
+      final SemanticsHandle semantique = tester.ensureSemantics();
+      final _MoteurSobre moteur = _MoteurSobre(role: 'teacher');
+      final _Salle salle = await _monter(tester, taille: taille, avec: moteur);
+      await montrerCommandes(tester, taille);
+      expect(find.byKey(const ValueKey<String>('nom-commande')), findsNothing);
+      expect(find.text(t.salle.camera), findsNothing);
+      expect(
+        find.bySemanticsLabel(RegExp(RegExp.escape(t.videoSobre.envoyerImage))),
+        findsOneWidget,
+      );
+      await salle.fin();
+      semantique.dispose();
+    });
+
+    testWidgets('revue finale, point 2, contre-epreuve : eteinte par la '
+        'personne (${taille.width}), la barre garde ses noms et dit '
+        '« Camera »', (WidgetTester tester) async {
+      final _MoteurSobre moteur = _MoteurSobre(role: 'teacher');
+      final _Salle salle = await _monter(
+        tester,
+        taille: taille,
+        presenter: false,
+        avec: moteur,
+      );
+      await moteur.reglerCamera(actif: false);
+      await tester.pumpAndSettle();
+      await montrerCommandes(tester, taille);
+      expect(find.text(t.videoSobre.imageNonEnvoyee), findsNothing);
+      expect(find.text(t.salle.camera), findsOneWidget);
+      expect(find.text(t.salle.micro), findsOneWidget);
+      await salle.fin();
+    });
+  }
+
+  testWidgets('revue finale, point 1 : apres l\'arret des 2 minutes, la fin '
+      'du partage ne rouvre rien ; l\'annonce dit de toucher Camera, et le '
+      'bouton la rouvre', (WidgetTester tester) async {
+    final _MoteurSobre moteur = _MoteurSobre(role: 'teacher');
+    final _Salle salle = await _monter(
+      tester,
+      taille: const Size(1280, 800),
+      presenter: false,
+      avec: moteur,
+    );
+    await tester.tap(find.byKey(const ValueKey<String>('bouton-tableau')));
+    await _laisser(tester);
+    await moteur.deuxMinutes();
+    await tester.pump(AppMouvement.annonceGesteMaintien);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.byKey(const ValueKey<String>('bouton-tableau')));
+    await _laisser(tester);
+    expect(moteur.camera.journal, <String>['sourdine', 'arret de la capture']);
+    expect(moteur.raisonCoupureCamera, RaisonCoupureCamera.aRallumer);
+    expect(find.text(t.videoSobre.imageARenvoyerTitre), findsOneWidget);
+    expect(find.text(t.videoSobre.imageARenvoyer), findsOneWidget);
+    expect(find.text(t.videoSobre.imageNonEnvoyee), findsOneWidget);
+    // Le geste : Camera.
+    await moteur.reglerCamera(actif: true);
+    await tester.pumpAndSettle();
+    expect(moteur.camera.journal.last, 'getUserMedia');
+    expect(moteur.raisonCoupureCamera, isNull);
+    expect(find.text(t.videoSobre.imageNonEnvoyee), findsNothing);
+    await salle.fin();
+  });
+
+  testWidgets('revue finale, point 1, contre-epreuve : sans arret (moins de '
+      '2 minutes), la fin du partage rend l\'image sans annonce', (
+    WidgetTester tester,
+  ) async {
+    final _MoteurSobre moteur = _MoteurSobre(role: 'teacher');
+    final _Salle salle = await _monter(
+      tester,
+      taille: const Size(1280, 800),
+      presenter: false,
+      avec: moteur,
+    );
+    await tester.tap(find.byKey(const ValueKey<String>('bouton-tableau')));
+    await _laisser(tester);
+    await tester.pump(AppMouvement.annonceGesteMaintien);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.byKey(const ValueKey<String>('bouton-tableau')));
+    await _laisser(tester);
+    expect(moteur.camera.journal, <String>['sourdine', 'sourdine levee']);
+    expect(find.text(t.videoSobre.imageARenvoyerTitre), findsNothing);
+    await salle.fin();
+  });
+
+  testWidgets('revue finale, point 1 : chez un eleve mineur, de retour sur '
+      'la page apres 2 minutes, l\'annonce le tutoie', (
+    WidgetTester tester,
+  ) async {
+    final _MoteurSobre moteur = _MoteurSobre(role: 'student');
+    final _Salle salle = await _monter(
+      tester,
+      role: 'student',
+      avec: moteur,
+      age: AgeEleve.mineur,
+    );
+    await salle.fermer();
+    expect(moteur.camera.journal, <String>['sourdine']);
+    await moteur.deuxMinutes();
+    await salle.rouvrir();
+    expect(moteur.camera.journal, <String>['sourdine', 'arret de la capture']);
+    expect(moteur.raisonCoupureCamera, RaisonCoupureCamera.aRallumer);
+    expect(find.text(t.videoSobre.imageARenvoyerTitreTutoie), findsOneWidget);
+    expect(find.text(t.videoSobre.imageARenvoyerTutoie), findsOneWidget);
     await salle.fin();
   });
 
   group('captures (C2-VIDEO-SOBRE)', skip: sautSansCapture, () {
     for (final Size taille in const <Size>[
+      Size(390, 844),
       Size(412, 915),
       Size(1280, 800),
       Size(1440, 900),
     ]) {
       final String nom = '${taille.width.toInt()}x${taille.height.toInt()}';
-      testWidgets('document a l\'ecran, image non envoyee : $nom', (
+      final bool telephone = taille.width < 840;
+
+      /// Sur ordinateur, la colonne nommee dit l'image non envoyee ; au
+      /// telephone, la barre (cachee au repos) passe en icones (D-027).
+      void commandeDitImage() {
+        if (telephone) return;
+        expect(find.text(t.videoSobre.imageNonEnvoyee), findsOneWidget);
+      }
+
+      /// Le document presente apres le montage : l'annonce est fraiche.
+      Future<void> partager(WidgetTester tester, FauxMoteurSalle moteur) async {
+        moteur.publierContenu(
+          ContenuPresente(
+            page: 42,
+            sourate: 2,
+            verset: 255,
+            presentePar: 't1',
+            emisLe: DateTime.now(),
+          ),
+        );
+        await _laisser(tester);
+      }
+
+      for (final ThemeMode theme in const <ThemeMode>[
+        ThemeMode.light,
+        ThemeMode.dark,
+      ]) {
+        final String suffixe = theme == ThemeMode.dark ? '_sombre' : '';
+        testWidgets('document a l\'ecran, image non envoyee$suffixe : $nom', (
+          WidgetTester tester,
+        ) async {
+          final _MoteurSobre moteur = _MoteurSobre(role: 'teacher');
+          final _Salle salle = await _monter(
+            tester,
+            taille: taille,
+            presenter: false,
+            avec: moteur,
+            theme: theme,
+          );
+          await partager(tester, moteur);
+          expect(moteur.camera.allumee, isFalse, reason: 'etat possible');
+          expect(
+            find.text(t.videoSobre.imageNonEnvoyeePartage),
+            findsOneWidget,
+          );
+          commandeDitImage();
+          await capturerVue(
+            tester,
+            'C2-VIDEO-SOBRE/enseignant_document${suffixe}_$nom',
+          );
+          await salle.fin();
+        });
+      }
+
+      testWidgets('arabe, image non envoyee pendant le partage : $nom', (
         WidgetTester tester,
       ) async {
-        final _Salle salle = await _monter(tester, taille: taille);
-        salle.moteur.direCoupureCamera(RaisonCoupureCamera.partage);
-        await tester.pump();
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 600));
+        await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+        addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+        final _MoteurSobre moteur = _MoteurSobre(role: 'teacher');
+        final _Salle salle = await _monter(
+          tester,
+          taille: taille,
+          presenter: false,
+          avec: moteur,
+        );
+        await partager(tester, moteur);
+        expect(moteur.camera.allumee, isFalse, reason: 'etat possible');
         expect(find.text(t.videoSobre.imageNonEnvoyeePartage), findsOneWidget);
-        await capturerVue(tester, 'C2-VIDEO-SOBRE/enseignant_document_$nom');
+        commandeDitImage();
+        expect(
+          Directionality.of(tester.element(find.byKey(_cleAnnonce))),
+          TextDirection.rtl,
+        );
+        await capturerVue(tester, 'C2-VIDEO-SOBRE/annonce_ar_$nom');
+        await salle.fin();
+      });
+
+      testWidgets('apres 2 minutes, de retour sur la page : $nom', (
+        WidgetTester tester,
+      ) async {
+        final _MoteurSobre moteur = _MoteurSobre(role: 'teacher');
+        final _Salle salle = await _monter(
+          tester,
+          taille: taille,
+          presenter: false,
+          avec: moteur,
+        );
+        await salle.fermer();
+        await moteur.deuxMinutes();
+        await salle.rouvrir();
+        expect(moteur.camera.capture, isFalse);
+        commandeDitImage();
+        expect(find.text(t.videoSobre.imageARenvoyer), findsOneWidget);
+        await capturerVue(tester, 'C2-VIDEO-SOBRE/image_a_renvoyer_$nom');
+        await salle.fin();
+      });
+
+      if (telephone) {
+        testWidgets('barre de l\'enseignant pendant la coupure : $nom', (
+          WidgetTester tester,
+        ) async {
+          final _MoteurSobre moteur = _MoteurSobre(role: 'teacher');
+          final _Salle salle = await _monter(
+            tester,
+            taille: taille,
+            presenter: false,
+            avec: moteur,
+          );
+          await partager(tester, moteur);
+          await tester.pump(AppMouvement.annonceGesteMaintien);
+          await tester.pump(const Duration(seconds: 1));
+          await tester.tapAt(Offset(taille.width / 2, taille.height / 2));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(moteur.camera.allumee, isFalse);
+          await capturerVue(
+            tester,
+            'C2-VIDEO-SOBRE/enseignant_barre_coupure_$nom',
+          );
+          await salle.fin();
+        });
+      }
+
+      testWidgets('eleve mineur, tutoiement, apres 2 minutes : $nom', (
+        WidgetTester tester,
+      ) async {
+        final _MoteurSobre moteur = _MoteurSobre(role: 'student');
+        final _Salle salle = await _monter(
+          tester,
+          taille: taille,
+          role: 'student',
+          avec: moteur,
+          age: AgeEleve.mineur,
+        );
+        await salle.fermer();
+        await moteur.deuxMinutes();
+        await salle.rouvrir();
+        expect(find.text(t.videoSobre.imageARenvoyerTutoie), findsOneWidget);
+        await capturerVue(
+          tester,
+          'C2-VIDEO-SOBRE/eleve_tutoiement_a_renvoyer_$nom',
+        );
         await salle.fin();
       });
 
@@ -303,25 +761,6 @@ void main() {
         await tester.pump(const Duration(milliseconds: 600));
         await capturerVue(tester, 'C2-VIDEO-SOBRE/recitation_$nom');
         moteur.poserRecitant(null);
-        await salle.fin();
-      });
-
-      testWidgets('arabe, image non envoyee pendant le partage : $nom', (
-        WidgetTester tester,
-      ) async {
-        await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
-        addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
-        final _Salle salle = await _monter(tester, taille: taille);
-        salle.moteur.direCoupureCamera(RaisonCoupureCamera.partage);
-        await tester.pump();
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 600));
-        expect(find.text(t.videoSobre.imageNonEnvoyeePartage), findsOneWidget);
-        expect(
-          Directionality.of(tester.element(find.byKey(_cleAnnonce))),
-          TextDirection.rtl,
-        );
-        await capturerVue(tester, 'C2-VIDEO-SOBRE/annonce_ar_$nom');
         await salle.fin();
       });
     }

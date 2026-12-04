@@ -78,9 +78,11 @@ Ces arbitrages tranchent les deux questions ouvertes ci-dessus. Chacun se défai
    les caméras des autres ») était **inexacte** : depuis RECITATION-MICRO-SEUL (11/11/2026,
    `supabase/functions/_shared/recitation.ts`), le serveur ne ferme que les **micros** des camarades, leur caméra reste. C'est
    désormais le désabonnement de qui regarde qui coupe ces vidéos.
-4. **Support partagé ou tableau ouvert pour la classe** : la caméra de l'enseignant s'éteint d'elle-même, avec une annonce discrète
-   (« Caméra éteinte pendant le partage » ; « Touchez Caméra pour la rallumer ») ; rallumée par lui, elle reste allumée jusqu'à la fin
-   de ce partage ; coupée par l'application, elle se rallume à la fin du partage. Support ou tableau **à l'écran** (et non la grille
+4. **Support partagé ou tableau ouvert pour la classe** : l'image de l'enseignant n'est plus envoyée, avec une annonce discrète
+   ~~(« Caméra éteinte pendant le partage » ; « Touchez Caméra pour la rallumer »)~~ (texte remplacé le 04/12 : « Votre image n'est
+   pas envoyée pendant le partage », voir l'arbitrage du 04/12 ci-dessous) ; renvoyée par lui, elle reste envoyée jusqu'à la fin
+   de ce partage ; coupée par l'application, elle repart à la fin du partage, **sauf si la capture a été arrêtée après 2 minutes**
+   (revue finale du 04/12 ci-dessous : il faut alors un geste). Support ou tableau **à l'écran** (et non la grille
    des visages), les vignettes des élèves montrent l'avatar et le halo, et leurs pistes vidéo sont **désabonnées** chez tous.
    **Écart à la règle 7, arbitré** : l'élève qui a la parole garde sa vidéo même support à l'écran (sinon « Faire réciter » sur la
    page du Coran perdrait l'image du récitant, la seule utile à ce moment).
@@ -159,9 +161,9 @@ Retenues le 03/12/2026 par le pilote, à la revue de la PR #804. Elles valent d�
    `cameraCoupeePartage` sont supprimées. Le bouton dit « Caméra éteinte » seulement quand la personne l'a éteinte (ou qu'une
    reprise a échoué).
 2. **Le voyant reste allumé 2 minutes au plus.** Une coupure automatique qui dure plus de `AppDelais.coupureSansArretMax`
-   (2 minutes) arrête la capture : la piste est retirée, le voyant s'éteint, l'image n'est toujours pas envoyée. La reprise
-   suivante refait alors un `getUserMedia`, avec la même règle : un échec n'est pas retenté, l'écran dit la cause, le bouton
-   Caméra la rallume. Le micro n'est jamais touché (ni par la coupure, ni par l'arrêt, ni par la reprise). Le minuteur tient
+   (2 minutes) arrête la capture : la piste est retirée, le voyant s'éteint, l'image n'est toujours pas envoyée. ~~La reprise
+   suivante refait alors un `getUserMedia`.~~ Remplacé par la revue finale du 04/12 (ci-dessous) : une capture arrêtée n'est
+   **jamais** rouverte sans un geste de la personne. Le micro n'est jamais touché (ni par la coupure, ni par l'arrêt, ni par la reprise). Le minuteur tient
    tant qu'aucune image ne part, y compris quand la coupure est levée pendant un repli du réseau ; il tombe à la reprise, à
    son échec et au geste de la personne.
 
@@ -183,6 +185,33 @@ Retenues le 03/12/2026 par le pilote, à la revue de la PR #804. Elles valent d�
 Tests : `test/core/video/video_sobre_test.dart`, groupes « le voyant dit la verite : 2 minutes au plus » et « revue adverse du
 04/12 (points 1 a 4) », chacun avec sa contre-épreuve. Ils prouvent contre un faux SDK seulement.
 
+## Revue adverse finale du 04/12/2026 (après la tête 2a62d087), huit défauts, arbitrage du pilote
+
+Priorité : la vie privée des enfants (jamais une caméra qui repart sans geste) et la voix intacte.
+
+1. **Une capture arrêtée après 2 minutes n'est jamais rouverte sans un geste.** À la fin du partage, au retour sur la page, au
+   retour du lien, à la fin du repli ou de l'« audio seul » : aucun `getUserMedia`. L'image reste non envoyée
+   (`RaisonCoupureCamera.aRallumer`) et une annonce dit « Votre image n'est pas envoyée » ; « Touchez Caméra pour envoyer de
+   nouveau votre image. » (« Ton image… », « Touche Caméra… » quand la salle tutoie ; fr, en, ar). Le bouton Caméra la rouvre
+   d'un geste. Une capture seulement en sourdine (moins de 2 minutes) reprend seule, comme avant. Le micro passe tout de suite.
+2. **« Image non envoyée » est le mot visible** partout où le bouton porte un nom, au même endroit, avec la même icône barrée :
+   colonne nommée de l'ordinateur (enseignant, 1280 et 1440). **Limite** : sous 840 points (téléphone, tablette), le mot ne tient
+   pas dans une case égale de la barre de l'enseignant ; la règle « tous les noms ou aucun » (D-027) fait alors passer **toute la
+   barre en icônes** pendant la coupure, jamais un nom coupé ; le lecteur d'écran dit « Envoyer de nouveau votre image ». À
+   arbitrer par le pilote (noms sur deux lignes, ou un mot plus court).
+3. **Captures** (`docs/current/captures/E2E/C2-VIDEO-SOBRE/`) : caméra du faux moteur coupée avant la capture ; 390, 412, 1280,
+   1440 ; thème sombre ; arabe ; image à renvoyer ; élève mineur tutoyé.
+4. Ce document est aligné sur le code (textes barrés ci-dessus).
+5. **La reprise relit tout quand sa tâche passe** (`_rendreCameraMaintenant`) : un « Éteindre » donné pendant que la file est
+   occupée laisse la caméra éteinte ; une salle remplacée entre-temps n'est pas touchée.
+6. **Un arrêt de 2 minutes retenu pendant une reconnexion ou une reprise de la voix est rejoué** au retour du lien.
+7. **Contre-épreuves de page** : le faux moteur des tests de page fait tourner le vrai `PiloteCameraSobre`, note chaque sourdine,
+   arrêt et `getUserMedia`, et remplit les abonnements par `qualiteVideoRecue`.
+8. **Variante tutoyée** `videoSobre.envoyerImageTutoie` (« Envoyer de nouveau ton image »), en fr, en et ar.
+
+Tests : `test/core/video/video_sobre_test.dart` et `test/features/salle/video_sobre_salle_test.dart`, chaque point avec sa
+contre-épreuve. Contre un faux SDK seulement.
+
 ## Ce qui est codé le 03/12/2026 (lot C2, branche `claude/jolly-turing-urmofs-c2-video`)
 
 État : **présent dans le code, testé localement**. Pas testé sur staging, pas déployé, pas prouvé par le directeur.
@@ -193,7 +222,8 @@ Tests : `test/core/video/video_sobre_test.dart`, groupes « le voyant dit la ver
   abonnements, pour **tous** les rôles, plus seulement l'élève) ; le repli du réseau et l'« audio seul » passent par la même
   politique (plafond) ; `premierPlan` coupe et rend ; `renduVideo` ne rend rien de ce que la politique ne fait pas recevoir.
 - **Écran** (`salle_page.dart`) : la scène (`partage`, `vignettesSeulement`, `paroleDonnee`, `salleAffichee`) est calculée à un seul
-  endroit et posée au moteur ; la page fermée pendant un appel gardé pose `salleAffichee: false` ; l'annonce de la caméra coupée.
+  endroit et posée au moteur ; la page fermée pendant un appel gardé pose `salleAffichee: false` ; ~~l'annonce de la caméra
+  coupée~~ l'annonce de l'image non envoyée (arbitrage du 04/12) et celle de l'image à renvoyer (revue finale du 04/12).
   `videoMontree` (`media_salle.dart`) et `SceneClasse` lisent la même scène.
 - **Tests** : `test/core/video/video_sobre_test.dart` (chaque cas : rien de spécial, support, tableau, réciter, main levée,
   arrière-plan, autre écran, repli, rallumage par l'enseignant, caméra fermée par la personne), `video_camarades_test.dart`,
@@ -238,3 +268,6 @@ alors la piste du récitant : gain en plus), un enseignant qui rallume sa camér
 - Firefox : le retrait de la piste à l'extinction (voyant éteint) et sa recréation au geste suivant ne sont prouvés que contre
   un faux SDK qui imite `skipStopForTrackMute`.
 - `rePublishAllTracks` du SDK (reprise complète du lien) avec la caméra coupée par le pilote : elle ne doit pas revenir seule.
+- Après 2 minutes de coupure, aucune caméra ne repart sans geste (revue finale du 04/12) : prouvé contre un faux SDK seulement ;
+  à vérifier sur appareil, voyant compris, en particulier après une reprise complète du lien.
+- Au téléphone, l'annonce de l'enseignant passe sous sa capsule vidéo (captures 390 et 412) : défaut d'affichage antérieur au lot.

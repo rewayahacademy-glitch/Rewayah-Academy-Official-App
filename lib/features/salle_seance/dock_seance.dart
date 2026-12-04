@@ -471,15 +471,20 @@ class DockSeance extends StatelessWidget {
               (cameraAllumee
                   ? t.salle.fermerCamera
                   : imageRetenue
-                  ? t.videoSobre.envoyerImage
+                  ? ((vue.tutoiement ?? false)
+                        ? t.videoSobre.envoyerImageTutoie
+                        : t.videoSobre.envoyerImage)
                   : t.salle.ouvrirCamera),
           actif: vue.commandesPublicationActives,
           fond: colore ? FondBoutonAppel.primaire : FondBoutonAppel.surface,
+          // Revue finale du 04/12 (point 2) : l'image retenue se dit
+          // partout ou le bouton porte un nom (colonne de l'ordinateur,
+          // barre du telephone de l'enseignant), a la meme place.
           nom: _nommee
-              ? (rond && !cameraAllumee
-                    ? (imageRetenue
-                          ? t.videoSobre.imageNonEnvoyee
-                          : t.salle.cameraCoupee)
+              ? (!cameraAllumee && imageRetenue
+                    ? t.videoSobre.imageNonEnvoyee
+                    : rond && !cameraAllumee
+                    ? t.salle.cameraCoupee
                     : t.salle.camera)
               : null,
           // V coupe la camera, ne l'allume jamais : la touche ne se montre

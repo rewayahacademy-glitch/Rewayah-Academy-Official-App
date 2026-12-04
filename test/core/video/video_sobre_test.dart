@@ -1607,8 +1607,9 @@ void main() {
       expect(sdk.capture, isTrue);
     });
 
-    testWidgets('apres 2 minutes : la capture s\'arrete (voyant eteint), '
-        'puis la reprise la relance', (WidgetTester tester) async {
+    testWidgets('apres 2 minutes : la capture s\'arrete (voyant eteint) ; '
+        'a la fin du partage, rien ne la rouvre sans geste ; le geste la '
+        'rouvre', (WidgetTester tester) async {
       final _SdkAUneFile sdk = await coupure(
         tester,
         AppDelais.coupureSansArretMax + const Duration(seconds: 1),
@@ -1621,9 +1622,33 @@ void main() {
         reason: 'la coupure tient toujours',
       );
       await finDuPartage(tester);
+      expect(sdk.getUserMedia, 0, reason: 'jamais sans geste');
+      expect(sdk.allumee, isFalse);
+      expect(moteur.raisonCoupureCamera, RaisonCoupureCamera.aRallumer);
+      // Ni le retour sur la page, ni un autre changement de scene.
+      moteur.reglerSceneVideo(const SceneVideo(salleAffichee: false));
+      await tester.pump();
+      await finDuPartage(tester);
+      expect(sdk.getUserMedia, 0);
+      // Le geste de la personne : la camera repart.
+      await moteur.reglerCamera(actif: true);
+      await tester.pump();
       expect(sdk.getUserMedia, 1);
-      expect(sdk.capture, isTrue);
       expect(sdk.allumee, isTrue);
+      expect(moteur.raisonCoupureCamera, isNull);
+    });
+
+    testWidgets('apres 2 minutes, contre-epreuve : une capture seulement en '
+        'sourdine (moins de 2 minutes) reprend seule, sans geste', (
+      WidgetTester tester,
+    ) async {
+      final _SdkAUneFile sdk = await coupure(
+        tester,
+        AppDelais.coupureSansArretMax - const Duration(seconds: 1),
+      );
+      await finDuPartage(tester);
+      expect(sdk.allumee, isTrue);
+      expect(moteur.raisonCoupureCamera, isNull);
     });
 
     testWidgets('le micro n\'est jamais touche : ni par la coupure, ni par '
@@ -1639,11 +1664,17 @@ void main() {
       await tester.pump();
       expect(microPasse, isTrue);
       await finDuPartage(tester);
+      // Apres l'arret, la fin du partage ne fait aucun getUserMedia : le
+      // micro passe encore aussitot.
+      bool microApres = false;
+      unawaited(sdk.micro().then((_) => microApres = true));
+      await tester.pump();
+      expect(microApres, isTrue);
       expect(sdk.journal, <String>[
         'sourdine',
         'arret de la capture',
         'micro',
-        'getUserMedia',
+        'micro',
       ]);
     });
 
@@ -1700,7 +1731,7 @@ void main() {
       await tester.pump(const Duration(minutes: 1));
     });
 
-    testWidgets('une relance qui echoue apres 2 minutes ne se retente pas, '
+    testWidgets('une reprise qui echoue avant 2 minutes ne se retente pas, '
         'et l\'ecran recoit la cause', (WidgetTester tester) async {
       final _CameraQuiRefuse camera = _CameraQuiRefuse();
       moteur.brancherPourTest(
@@ -1709,9 +1740,7 @@ void main() {
         pistes: _salle,
       );
       moteur.reglerSceneVideo(const SceneVideo(partage: true));
-      await tester.pump(
-        AppDelais.coupureSansArretMax + const Duration(seconds: 1),
-      );
+      await tester.pump(const Duration(seconds: 30));
       camera.refuse = true;
       await finDuPartage(tester);
       expect(camera.reprises, 1);
@@ -1720,6 +1749,48 @@ void main() {
       await tester.pump();
       await finDuPartage(tester);
       expect(camera.reprises, 1);
+    });
+
+    testWidgets('point 6 : un arret du pendant une reconnexion est rejoue au '
+        'retour du lien', (WidgetTester tester) async {
+      final _SdkAUneFile sdk = _SdkAUneFile()..inviteBloquee = false;
+      moteur.brancherPourTest(
+        acces: _acces('teacher'),
+        camera: sdk,
+        pistes: _salle,
+      );
+      moteur.reglerSceneVideo(const SceneVideo(partage: true));
+      await tester.pump();
+      moteur.poserEtatPourTest(EtatSalle.reconnexion);
+      await tester.pump(
+        AppDelais.coupureSansArretMax + const Duration(seconds: 1),
+      );
+      expect(sdk.capture, isTrue, reason: 'la tache est retenue');
+      moteur.poserEtatPourTest(EtatSalle.retabli);
+      await tester.pump();
+      await tester.pump();
+      expect(sdk.capture, isFalse, reason: 'rejouee au retour');
+      expect(sdk.journal, <String>['sourdine', 'arret de la capture']);
+    });
+
+    testWidgets('point 6, contre-epreuve : le lien rouvert avant 2 minutes, '
+        'rien n\'est arrete', (WidgetTester tester) async {
+      final _SdkAUneFile sdk = _SdkAUneFile()..inviteBloquee = false;
+      moteur.brancherPourTest(
+        acces: _acces('teacher'),
+        camera: sdk,
+        pistes: _salle,
+      );
+      moteur.reglerSceneVideo(const SceneVideo(partage: true));
+      await tester.pump();
+      moteur.poserEtatPourTest(EtatSalle.reconnexion);
+      await tester.pump(const Duration(seconds: 30));
+      moteur.poserEtatPourTest(EtatSalle.retabli);
+      await tester.pump();
+      await tester.pump();
+      expect(sdk.capture, isTrue);
+      expect(sdk.journal, <String>['sourdine']);
+      await moteur.quitter();
     });
   });
 
@@ -1886,26 +1957,92 @@ void main() {
       expect(microPasse, isTrue);
     });
 
-    testWidgets('point 2, contre-epreuve : capture arretee apres 2 minutes, '
-        'le retour du lien la rouvre par un getUserMedia (qui retient la '
-        'file du micro)', (WidgetTester tester) async {
+    testWidgets('point 2, et revue finale point 1 : capture arretee apres '
+        '2 minutes, le retour du lien ne la rouvre pas sans geste ; le '
+        'micro passe aussitot', (WidgetTester tester) async {
       final _SdkAUneFile sdk = await repliPendantCoupure(
         tester,
         avantLeRetour:
             AppDelais.coupureSansArretMax + const Duration(seconds: 1),
       );
-      expect(sdk.journal, <String>[
-        'sourdine',
-        'arret de la capture',
-        'getUserMedia',
-      ]);
-      expect(sdk.getUserMedia, 1);
+      expect(sdk.journal, <String>['sourdine', 'arret de la capture']);
+      expect(sdk.getUserMedia, 0);
+      expect(moteur.raisonCoupureCamera, RaisonCoupureCamera.aRallumer);
       bool microPasse = false;
       unawaited(sdk.micro().then((_) => microPasse = true));
       await tester.pump();
-      expect(microPasse, isFalse);
-      await moteur.quitter();
-      await tester.pump(const Duration(minutes: 1));
+      expect(microPasse, isTrue);
+    });
+
+    /// Une camera allumee, eteinte par le repli, puis le lien qui revient
+    /// pendant que la file de la camera est occupee ([occupee]).
+    Future<void> retourPendantFileOccupee(
+      WidgetTester tester,
+      CameraLocale camera,
+      Completer<void> occupee,
+    ) async {
+      moteur.brancherPourTest(
+        acces: _acces('teacher'),
+        camera: camera,
+        pistes: _salle,
+      );
+      unawaited(moteur.mesurerLienPourTest(QualiteLien.mediocre));
+      await tester.pump();
+      expect(camera.allumee, isFalse, reason: 'le repli l\'eteint');
+      unawaited(moteur.fileCameraPourTest(() => occupee.future));
+      await tester.pump();
+      for (int i = 0; i < 4; i++) {
+        unawaited(moteur.mesurerLienPourTest(QualiteLien.excellente));
+        await tester.pump();
+      }
+    }
+
+    testWidgets('point 5 (revue finale) : la personne eteint pendant que la '
+        'file est occupee ; a son tour, la reprise relit tout et la camera '
+        'reste eteinte', (WidgetTester tester) async {
+      final _Camera camera = _Camera();
+      final Completer<void> occupee = Completer<void>();
+      await retourPendantFileOccupee(tester, camera, occupee);
+      await moteur.reglerCamera(actif: false);
+      occupee.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(camera.allumee, isFalse);
+      expect(camera.getUserMedia, 0);
+    });
+
+    testWidgets('point 5, contre-epreuve : sans geste, la meme reprise rend '
+        'la camera a son tour', (WidgetTester tester) async {
+      final _Camera camera = _Camera();
+      final Completer<void> occupee = Completer<void>();
+      await retourPendantFileOccupee(tester, camera, occupee);
+      expect(camera.allumee, isFalse, reason: 'la file est occupee');
+      occupee.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(camera.allumee, isTrue);
+    });
+
+    testWidgets('point 5 : la salle remplacee pendant l\'attente, '
+        'l\'ancienne camera n\'est jamais touchee', (
+      WidgetTester tester,
+    ) async {
+      final _Camera ancienne = _Camera();
+      final Completer<void> occupee = Completer<void>();
+      await retourPendantFileOccupee(tester, ancienne, occupee);
+      final List<bool> avant = List<bool>.of(ancienne.appels);
+      final _Camera neuve = _Camera(allumee: false);
+      moteur.brancherPourTest(
+        acces: _acces('teacher'),
+        camera: neuve,
+        pistes: _salle,
+      );
+      occupee.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(ancienne.appels, avant);
+      expect(ancienne.allumee, isFalse);
+      expect(neuve.appels, <bool>[true], reason: 'la camera courante');
     });
 
     test(

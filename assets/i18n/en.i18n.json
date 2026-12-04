@@ -21072,7 +21072,12 @@
     "imageNonEnvoyeeTitreTutoie": "Your picture is not sent while sharing",
     "imageNonEnvoyeePartageTutoie": "To keep the connection light, your picture is not sent while you show a document or the whiteboard. Tap Camera to send it again.",
     "imageNonEnvoyee": "Picture not sent",
-    "envoyerImage": "Send your picture again"
+    "envoyerImage": "Send your picture again",
+    "envoyerImageTutoie": "Send your picture again",
+    "imageARenvoyerTitre": "Your picture is not being sent",
+    "imageARenvoyer": "Tap Camera to send your picture again.",
+    "imageARenvoyerTitreTutoie": "Your picture is not being sent",
+    "imageARenvoyerTutoie": "Tap Camera to send your picture again."
   },
   "horairesMinutes": {
     "indice": "For example 21:30",

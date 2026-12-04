@@ -5530,6 +5530,21 @@ class Traductions$videoSobre$fr {
 
 	/// fr: 'Envoyer de nouveau votre image'
 	String get envoyerImage => 'Envoyer de nouveau votre image';
+
+	/// fr: 'Envoyer de nouveau ton image'
+	String get envoyerImageTutoie => 'Envoyer de nouveau ton image';
+
+	/// fr: 'Votre image n'est pas envoyée'
+	String get imageARenvoyerTitre => 'Votre image n\'est pas envoyée';
+
+	/// fr: 'Touchez Caméra pour envoyer de nouveau votre image.'
+	String get imageARenvoyer => 'Touchez Caméra pour envoyer de nouveau votre image.';
+
+	/// fr: 'Ton image n'est pas envoyée'
+	String get imageARenvoyerTitreTutoie => 'Ton image n\'est pas envoyée';
+
+	/// fr: 'Touche Caméra pour envoyer de nouveau ton image.'
+	String get imageARenvoyerTutoie => 'Touche Caméra pour envoyer de nouveau ton image.';
 }
 
 // Path: horairesMinutes
@@ -85298,6 +85313,11 @@ extension on Traductions {
 			'videoSobre.imageNonEnvoyeePartageTutoie' => 'Pour garder une connexion légère, ton image n\'est pas envoyée quand tu montres un document ou le tableau. Touche Caméra pour l\'envoyer de nouveau.',
 			'videoSobre.imageNonEnvoyee' => 'Image non envoyée',
 			'videoSobre.envoyerImage' => 'Envoyer de nouveau votre image',
+			'videoSobre.envoyerImageTutoie' => 'Envoyer de nouveau ton image',
+			'videoSobre.imageARenvoyerTitre' => 'Votre image n\'est pas envoyée',
+			'videoSobre.imageARenvoyer' => 'Touchez Caméra pour envoyer de nouveau votre image.',
+			'videoSobre.imageARenvoyerTitreTutoie' => 'Ton image n\'est pas envoyée',
+			'videoSobre.imageARenvoyerTutoie' => 'Touche Caméra pour envoyer de nouveau ton image.',
 			'horairesMinutes.indice' => 'Par exemple 21:30',
 			'horairesMinutes.invalide' => 'Écrivez l\'heure et ses minutes (00, 15, 30 ou 45), par exemple 21:30.',
 			'horairesMinutes.minuteRefusee' => 'Le serveur n\'accepte que les minutes 00, 15, 30 ou 45. Choisissez l\'une d\'elles.',

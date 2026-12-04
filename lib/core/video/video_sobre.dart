@@ -174,6 +174,13 @@ enum RaisonCoupureCamera {
   /// L'application est en arriere-plan, ou la salle n'est plus a l'ecran :
   /// la camera s'arrete, le micro continue.
   horsEcran,
+
+  /// Arbitrage du pilote du 04/12/2026 (revue finale, point 1) : la coupure
+  /// est finie, mais elle avait dure plus de
+  /// [AppDelais.coupureSansArretMax] et la capture est arretee. Elle ne
+  /// repart jamais sans geste : l'ecran dit de toucher Camera pour envoyer
+  /// de nouveau son image.
+  aRallumer,
 }
 
 /// LA regle de la camera locale : faut-il la couper maintenant, et pourquoi
@@ -389,6 +396,11 @@ enum IssueCameraSobre {
   /// rendra a son heure. Aussi quand la coupure finit sans camera (salle
   /// en train de se rouvrir) : la reprise la rend.
   renduePlusTard,
+
+  /// La coupure est finie, mais la capture a ete arretee au bout de
+  /// [AppDelais.coupureSansArretMax] : rien n'est rouvert sans geste
+  /// ([RaisonCoupureCamera.aRallumer]).
+  aRallumerParGeste,
 }
 
 /// Les applications de LA politique, une a une, et jamais pendant une
@@ -629,6 +641,26 @@ class PiloteCameraSobre {
   /// Les gestes en cours (leur appel au SDK n'est pas fini).
   int _gestesEnCours = 0;
 
+  /// Revue finale du 04/12 (point 1) : la capture a ete arretee au bout de
+  /// [AppDelais.coupureSansArretMax] ; seul un geste la rouvre.
+  bool _captureArretee = false;
+
+  /// La coupure est finie, la capture arretee : l'ecran dit de toucher
+  /// Camera ([RaisonCoupureCamera.aRallumer]).
+  bool _aRallumer = false;
+
+  /// Vrai quand la capture a ete arretee par [arreterCaptureLongue] et
+  /// qu'aucun geste ne l'a rouverte : aucune reprise automatique.
+  bool get captureArretee => _captureArretee;
+
+  /// Une reprise automatique (fin du repli, de l'« audio seul ») trouve la
+  /// capture arretee : rien n'est rouvert, l'ecran dit de toucher Camera.
+  void attendreGeste() {
+    _coupeeAuto = false;
+    _raison = null;
+    _aRallumer = true;
+  }
+
   /// Vrai quand un geste de la personne est en cours : aucune coupure ni
   /// reprise automatique ne passe ; le moteur relit la politique a sa fin.
   bool get gesteEnCours => _gestesEnCours > 0;
@@ -646,7 +678,9 @@ class PiloteCameraSobre {
   bool get rallumeePendantPartage => _rallumeePendantPartage;
 
   /// La raison de la coupure en cours, a dire a l'ecran, ou `null`.
-  RaisonCoupureCamera? get raison => _coupeeAuto ? _raison : null;
+  RaisonCoupureCamera? get raison => _coupeeAuto
+      ? _raison
+      : (_aRallumer ? RaisonCoupureCamera.aRallumer : null);
 
   /// Aligne la camera sur la regle ([coupureCamera]).
   ///
@@ -698,6 +732,12 @@ class PiloteCameraSobre {
       _coupeeAuto = false;
       _raison = null;
       return IssueCameraSobre.rien;
+    }
+    if (_captureArretee) {
+      // Jamais de getUserMedia sans geste (invite sur Firefox et la PWA
+      // iOS, micro retenu dans la file du SDK) : la personne la rallume.
+      attendreGeste();
+      return IssueCameraSobre.aRallumerParGeste;
     }
     // Sans camera (salle en train de se rouvrir) : la coupure est levee ici,
     // et la reprise rend la camera ([IssueCameraSobre.renduePlusTard]).
@@ -753,6 +793,8 @@ class PiloteCameraSobre {
   Future<bool> arreterCaptureLongue(CameraLocale? camera) async {
     if (camera == null || camera.allumee || gesteEnCours) return false;
     await camera.arreterCapture();
+    if (camera.allumee || gesteEnCours) return false;
+    _captureArretee = true;
     return true;
   }
 
@@ -763,6 +805,8 @@ class PiloteCameraSobre {
     _voulue = allumee;
     _coupeeAuto = false;
     _raison = null;
+    _captureArretee = false;
+    _aRallumer = false;
     _rallumeePendantPartage = allumee && partage;
   }
 
@@ -785,7 +829,12 @@ class PiloteCameraSobre {
     _raison = null;
     _voulue = null;
     _gestesEnCours = 0;
+    _captureArretee = false;
+    _aRallumer = false;
   }
+
+  /// L'etat voulu par la personne : `false` si elle a eteint sa camera.
+  bool? get voulue => _voulue;
 }
 
 /// Le rendu video de chaque identite, garde tant que sa piste ne change pas

@@ -525,7 +525,11 @@ class BarreCommandesTelephone extends StatelessWidget {
         (nom: t.salle.micro, tuile: appel(CommandeDock.micro), pointeur: false),
       if (actions.onCamera != null && dock(CommandeDock.camera))
         (
-          nom: t.salle.camera,
+          // Le nom peint par la tuile (revue finale du 04/12, point 2) :
+          // mesure avec les autres, jamais coupe (tous les noms ou aucun).
+          nom: !local.cameraAllumee && local.imageRetenue
+              ? t.videoSobre.imageNonEnvoyee
+              : t.salle.camera,
           tuile: appel(CommandeDock.camera),
           pointeur: false,
         ),

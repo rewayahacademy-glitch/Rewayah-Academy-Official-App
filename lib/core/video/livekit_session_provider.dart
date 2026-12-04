@@ -1204,15 +1204,11 @@ class LiveKitSessionProvider
         if (_cameraAvantDegradation) {
           await camera.eteindre();
         }
-      } else if (apres == NiveauRepli.aucun &&
-          _cameraAvantDegradation &&
-          _rouvertureCameraVoulue()) {
-        // VIDEO-SOBRE : une coupure (partage, hors de l'ecran) tient encore ;
-        // la camera reste fermee et sera rendue a la fin de cette coupure.
+      } else if (apres == NiveauRepli.aucun && _cameraAvantDegradation) {
         // Revue adverse du 04/12 (point 2) : par la reprise sobre, dans la
         // file de la camera : une capture qui tourne encore n'est que
         // sortie de sourdine, sans getUserMedia, sans retenir le micro.
-        await _sobre.faire(() => _rendreCamera(camera));
+        _demanderRendu();
       }
     }
 
@@ -1357,9 +1353,9 @@ class LiveKitSessionProvider
     // SDK ne l'a pas fait (sa file peut attendre le micro) ; aucune coupure
     // ni reprise automatique ne le croise, et la politique est relue a sa
     // fin, sur l'etat voulu par la personne.
-    final bool coupureLevee = _piloteCamera.coupeeAuto;
+    final bool coupureLevee = _piloteCamera.raison != null;
     _piloteCamera.commencerGeste(allumee: actif, partage: _scene.partage);
-    _minuteurCoupure?.cancel();
+    _annulerMinuteurCoupure();
     if (coupureLevee) _direCoupureCamera();
     try {
       // Revue du pilote du 04/12 (point 4) : eteinte par la personne, la
@@ -1415,26 +1411,63 @@ class LiveKitSessionProvider
       // si une coupure automatique l'avait gardee en sourdine, et sur
       // Firefox.
       await camera.eteindre();
-    } else if ((_acces?.capacites.peutPublierVideo ?? false) &&
-        _cameraAvantDegradation &&
-        _repli.niveau == NiveauRepli.aucun &&
-        _rouvertureCameraVoulue()) {
+    } else if (_cameraAvantDegradation) {
       // VIDEO-SOBRE : une coupure (partage, hors de l'ecran) garde la camera
       // fermee ; elle sera rendue a la fin de cette coupure. Revue adverse
       // du 04/12 (point 2) : par la reprise sobre, dans la file de la
       // camera.
-      await _sobre.faire(() => _rendreCamera(camera));
+      _demanderRendu();
     }
   }
 
-  /// Rend la camera a la fin du repli ou de l'« audio seul » : sourdine
-  /// levee sans getUserMedia si la capture tourne et n'est pas figee ; un
-  /// echec n'est pas retente ([_repriseManquee]).
-  Future<void> _rendreCamera(CameraLocale camera) async {
-    if (_piloteCamera.gesteEnCours || _audioSeul) return;
+  /// Revue finale du 04/12 (point 5) : une camera a rendre (fin du repli,
+  /// fin de l'« audio seul ») est retenue ici, et la tache relit TOUT quand
+  /// son tour vient ; une tache abandonnee (lien ferme, voix en reprise)
+  /// est rejouee par la politique ([_appliquerCameraMaintenant]).
+  bool _renduAttendu = false;
+
+  void _demanderRendu() {
+    _renduAttendu = true;
+    unawaited(_sobre.faire(_rendreCameraMaintenant));
+  }
+
+  /// Rend la camera a la fin du repli ou de l'« audio seul », si TOUT le
+  /// permet encore au moment ou la tache passe : la camera de la salle
+  /// courante, voulue par la personne, ni repli ni « audio seul », aucune
+  /// coupure qui tient, aucun geste en cours. Sourdine levee sans
+  /// getUserMedia si la capture tourne et n'est pas figee ; une capture
+  /// arretee au bout de 2 minutes ne repart que d'un geste ; un echec n'est
+  /// pas retente ([_repriseManquee]).
+  Future<void> _rendreCameraMaintenant() async {
+    if (!_renduAttendu) return;
+    _renduAttendu = false;
+    final CameraLocale? camera = _cameraLocale();
+    if (camera == null ||
+        camera.allumee ||
+        !(_acces?.capacites.peutPublierVideo ?? false) ||
+        _audioSeul ||
+        _repli.niveau != NiveauRepli.aucun ||
+        !_cameraAvantDegradation ||
+        _piloteCamera.gesteEnCours ||
+        _piloteCamera.voulue == false) {
+      return;
+    }
+    if (!_rouvertureCameraVoulue()) {
+      // Une coupure tient encore : le pilote la rendra a sa fin.
+      _direCoupureCamera();
+      return;
+    }
+    if (_piloteCamera.captureArretee) {
+      _piloteCamera.attendreGeste();
+      _cameraAvantDegradation = false;
+      _annulerMinuteurCoupure();
+      _direCoupureCamera();
+      _publierParticipants();
+      return;
+    }
     try {
       await camera.reprendre();
-      _minuteurCoupure?.cancel();
+      _annulerMinuteurCoupure();
       _erreurCameraEntree = null;
     } catch (e) {
       _repriseManquee(e);
@@ -1611,8 +1644,15 @@ class LiveKitSessionProvider
       if (issue == IssueCameraSobre.coupee) {
         _armerMinuteurCoupure();
       } else if (issue == IssueCameraSobre.rendue ||
-          issue == IssueCameraSobre.echouee) {
-        _minuteurCoupure?.cancel();
+          issue == IssueCameraSobre.echouee ||
+          issue == IssueCameraSobre.aRallumerParGeste) {
+        _annulerMinuteurCoupure();
+      }
+      if (issue == IssueCameraSobre.aRallumerParGeste) {
+        // Revue finale du 04/12 (point 1) : la capture arretee au bout de
+        // 2 minutes ne repart que d'un geste ; ni le repli ni une reprise
+        // de la salle ne la rouvrent.
+        _cameraAvantDegradation = false;
       }
       if (issue == IssueCameraSobre.renduePlusTard) {
         // Le repli ou la fin de l'« audio seul » la rendra a son heure.
@@ -1634,6 +1674,10 @@ class LiveKitSessionProvider
       // bouton de la salle le dit (camera eteinte), un appui la rallume.
       journalDev('salle : camera sobre non appliquee : $e');
     }
+    // Revue finale du 04/12 (points 5 et 6) : ce qu'une tache abandonnee
+    // (lien ferme, voix en reprise) devait faire est rejoue ici.
+    if (_arretDu) await _arreterCaptureMaintenant();
+    if (_renduAttendu) await _rendreCameraMaintenant();
     _direCoupureCamera();
     _publierParticipants();
   }
@@ -1644,15 +1688,28 @@ class LiveKitSessionProvider
   /// voyant s'eteint. Le micro n'est jamais touche.
   Timer? _minuteurCoupure;
 
+  /// Revue finale du 04/12 (point 6) : l'arret est du (le minuteur a
+  /// sonne) ; une tache d'arret abandonnee pendant une reconnexion ou une
+  /// reprise de la voix est rejouee par la politique au retour du lien.
+  bool _arretDu = false;
+
   void _armerMinuteurCoupure() {
+    _annulerMinuteurCoupure();
+    _minuteurCoupure = Timer(AppDelais.coupureSansArretMax, () {
+      _arretDu = true;
+      unawaited(_sobre.faire(_arreterCaptureMaintenant));
+    });
+  }
+
+  void _annulerMinuteurCoupure() {
     _minuteurCoupure?.cancel();
-    _minuteurCoupure = Timer(
-      AppDelais.coupureSansArretMax,
-      () => unawaited(_sobre.faire(_arreterCaptureMaintenant)),
-    );
+    _minuteurCoupure = null;
+    _arretDu = false;
   }
 
   Future<void> _arreterCaptureMaintenant() async {
+    if (!_arretDu) return;
+    _arretDu = false;
     try {
       final bool arretee = await _piloteCamera.arreterCaptureLongue(
         _cameraLocale(),
@@ -1799,6 +1856,15 @@ class LiveKitSessionProvider
     _etat = EtatSalle.connecte;
   }
 
+  /// Pose l'etat du lien, comme le SDK le publie (tests).
+  @visibleForTesting
+  void poserEtatPourTest(EtatSalle etat) => _poser(etat);
+
+  /// Passe une tache dans la file de la camera (tests).
+  @visibleForTesting
+  Future<void> fileCameraPourTest(Future<void> Function() tache) =>
+      _sobre.faire(tache);
+
   /// Une mesure du lien, comme le SDK la publie (tests).
   @visibleForTesting
   Future<void> mesurerLienPourTest(QualiteLien lien) => _degrader(lien);
@@ -1925,6 +1991,7 @@ class LiveKitSessionProvider
       cameraVoulue:
           _cameraAvantDegradation &&
           !_piloteCamera.coupeeAuto &&
+          !_piloteCamera.captureArretee &&
           _rouvertureCameraVoulue(),
       peutPublier: acces.capacites.peutPublier && serveurPermet.micro,
       peutPublierVideo:
@@ -2281,7 +2348,8 @@ class LiveKitSessionProvider
     // VIDEO-SOBRE : ni la coupure automatique ni la scene ne survivent a la
     // seance ; l'ecran repose la sienne a la prochaine entree.
     _piloteCamera.remettre();
-    _minuteurCoupure?.cancel();
+    _annulerMinuteurCoupure();
+    _renduAttendu = false;
     _rendus.vider();
     _scene = SceneVideo.ordinaire;
     _sobre.remettre();

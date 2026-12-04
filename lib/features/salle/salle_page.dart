@@ -325,6 +325,22 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (mounted && raison != _coupureCamera) {
       setState(() => _coupureCamera = raison);
     }
+    if (raison == RaisonCoupureCamera.aRallumer) {
+      // Revue finale du 04/12 (point 1) : la capture arretee au bout de
+      // 2 minutes ne repart que d'un geste ; l'annonce dit lequel.
+      _annoncer(
+        AnnonceGeste(
+          cle: const ValueKey<String>('video-sobre-image-a-renvoyer'),
+          titre: _tutoieSalle
+              ? t.videoSobre.imageARenvoyerTitreTutoie
+              : t.videoSobre.imageARenvoyerTitre,
+          message: _tutoieSalle
+              ? t.videoSobre.imageARenvoyerTutoie
+              : t.videoSobre.imageARenvoyer,
+        ),
+      );
+      return;
+    }
     if (raison != RaisonCoupureCamera.partage) return;
     _annoncer(
       AnnonceGeste(
@@ -747,6 +763,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // tout de suite : la commande dit l'image non envoyee.
       _coupureCamera = sobre.raisonCoupureCamera;
       _sCoupureCamera = sobre.coupureCameraChange.listen(_direCoupureCamera);
+      // Retour sur la page apres un arret de la capture : l'annonce dit de
+      // toucher Camera (revue finale du 04/12, point 1).
+      if (_coupureCamera == RaisonCoupureCamera.aRallumer) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _direCoupureCamera(RaisonCoupureCamera.aRallumer);
+        });
+      }
     }
     _sQualite = _moteur.qualite.listen((QualiteLien lien) {
       if (mounted) {

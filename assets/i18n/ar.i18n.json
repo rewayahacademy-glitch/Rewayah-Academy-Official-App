@@ -22159,7 +22159,12 @@
     "imageNonEnvoyeeTitreTutoie": "صورتك لا تُرسَل أثناء المشاركة",
     "imageNonEnvoyeePartageTutoie": "للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.",
     "imageNonEnvoyee": "الصورة لا تُرسَل",
-    "envoyerImage": "أرسل صورتك من جديد"
+    "envoyerImage": "أرسل صورتك من جديد",
+    "envoyerImageTutoie": "أرسل صورتك من جديد",
+    "imageARenvoyerTitre": "صورتك لا تُرسَل",
+    "imageARenvoyer": "المس الكاميرا لإرسال صورتك من جديد.",
+    "imageARenvoyerTitreTutoie": "صورتك لا تُرسَل",
+    "imageARenvoyerTutoie": "المس الكاميرا لإرسال صورتك من جديد."
   },
   "horairesMinutes": {
     "indice": "مثلًا 21:30",

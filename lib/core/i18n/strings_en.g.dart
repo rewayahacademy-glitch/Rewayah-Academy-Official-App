@@ -2895,6 +2895,11 @@ class _Traductions$videoSobre$en extends Traductions$videoSobre$fr {
 	@override String get imageNonEnvoyeePartageTutoie => 'To keep the connection light, your picture is not sent while you show a document or the whiteboard. Tap Camera to send it again.';
 	@override String get imageNonEnvoyee => 'Picture not sent';
 	@override String get envoyerImage => 'Send your picture again';
+	@override String get envoyerImageTutoie => 'Send your picture again';
+	@override String get imageARenvoyerTitre => 'Your picture is not being sent';
+	@override String get imageARenvoyer => 'Tap Camera to send your picture again.';
+	@override String get imageARenvoyerTitreTutoie => 'Your picture is not being sent';
+	@override String get imageARenvoyerTutoie => 'Tap Camera to send your picture again.';
 }
 
 // Path: horairesMinutes
@@ -51592,6 +51597,11 @@ extension on TraductionsEn {
 			'videoSobre.imageNonEnvoyeePartageTutoie' => 'To keep the connection light, your picture is not sent while you show a document or the whiteboard. Tap Camera to send it again.',
 			'videoSobre.imageNonEnvoyee' => 'Picture not sent',
 			'videoSobre.envoyerImage' => 'Send your picture again',
+			'videoSobre.envoyerImageTutoie' => 'Send your picture again',
+			'videoSobre.imageARenvoyerTitre' => 'Your picture is not being sent',
+			'videoSobre.imageARenvoyer' => 'Tap Camera to send your picture again.',
+			'videoSobre.imageARenvoyerTitreTutoie' => 'Your picture is not being sent',
+			'videoSobre.imageARenvoyerTutoie' => 'Tap Camera to send your picture again.',
 			'horairesMinutes.indice' => 'For example 21:30',
 			'horairesMinutes.invalide' => 'Type the hour and its minutes (00, 15, 30 or 45), for example 21:30.',
 			'horairesMinutes.minuteRefusee' => 'The server only accepts the minutes 00, 15, 30 or 45. Choose one of them.',

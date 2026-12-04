@@ -2978,6 +2978,11 @@ class _Traductions$videoSobre$ar extends Traductions$videoSobre$fr {
 	@override String get imageNonEnvoyeePartageTutoie => 'للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.';
 	@override String get imageNonEnvoyee => 'الصورة لا تُرسَل';
 	@override String get envoyerImage => 'أرسل صورتك من جديد';
+	@override String get envoyerImageTutoie => 'أرسل صورتك من جديد';
+	@override String get imageARenvoyerTitre => 'صورتك لا تُرسَل';
+	@override String get imageARenvoyer => 'المس الكاميرا لإرسال صورتك من جديد.';
+	@override String get imageARenvoyerTitreTutoie => 'صورتك لا تُرسَل';
+	@override String get imageARenvoyerTutoie => 'المس الكاميرا لإرسال صورتك من جديد.';
 }
 
 // Path: horairesMinutes
@@ -52727,6 +52732,11 @@ extension on TraductionsAr {
 			'videoSobre.imageNonEnvoyeePartageTutoie' => 'للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.',
 			'videoSobre.imageNonEnvoyee' => 'الصورة لا تُرسَل',
 			'videoSobre.envoyerImage' => 'أرسل صورتك من جديد',
+			'videoSobre.envoyerImageTutoie' => 'أرسل صورتك من جديد',
+			'videoSobre.imageARenvoyerTitre' => 'صورتك لا تُرسَل',
+			'videoSobre.imageARenvoyer' => 'المس الكاميرا لإرسال صورتك من جديد.',
+			'videoSobre.imageARenvoyerTitreTutoie' => 'صورتك لا تُرسَل',
+			'videoSobre.imageARenvoyerTutoie' => 'المس الكاميرا لإرسال صورتك من جديد.',
 			'horairesMinutes.indice' => 'مثلًا 21:30',
 			'horairesMinutes.invalide' => 'اكتب الساعة ودقائقها (00 أو 15 أو 30 أو 45)، مثلًا 21:30.',
 			'horairesMinutes.minuteRefusee' => 'لا يقبل الخادم إلا الدقائق 00 أو 15 أو 30 أو 45. اختر واحدة منها.',
