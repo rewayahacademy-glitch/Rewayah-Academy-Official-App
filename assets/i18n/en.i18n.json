@@ -1349,7 +1349,8 @@
       "valider": "Confirm the code",
       "erreurLongueur": "Some digits are missing: the code has 6. Copy it from the most recent message.",
       "erreurCode": "This code is wrong or no longer valid. Check the most recent message, or ask for a new link.",
-      "erreurReseau": "The check did not go through, probably because the connection dropped. Try again in a moment."
+      "erreurReseau": "The check did not go through, probably because the connection dropped. Try again in a moment.",
+      "sansSuite": "Your code was accepted, but the page did not open. Reload the page to come in, without entering a new code."
     },
     "revoirReponses": "Review my answers",
     "inscriptionFermee": "Sign-ups are currently by invitation only. Did you apply to teach? You will receive a personal email from us: there is nothing for you to do. Are you a family? Sign-ups reopen soon.",

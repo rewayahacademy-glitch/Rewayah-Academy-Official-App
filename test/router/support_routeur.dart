@@ -100,6 +100,8 @@ List<Override> surchargesRouteur(
   ServiceOffres? offres,
   // HORLOGE-ET-LIEU : un faux de l'enseignant fourni par le test (ses classes).
   ServiceEnseignant? enseignant,
+  // L1-SESSION : un faux de l'authentification fourni par le test.
+  ServiceAuth? auth,
 }) => <Override>[
   sourceSessionProvider.overrideWithValue(source),
   serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
@@ -118,7 +120,7 @@ List<Override> surchargesRouteur(
   serviceDossierProvider.overrideWithValue(FauxServiceDossier()),
   servicePresenceProvider.overrideWithValue(FauxServicePresence()),
   serviceVideoProvider.overrideWithValue(FauxServiceVideo()),
-  serviceAuthProvider.overrideWithValue(FauxServiceAuth()),
+  serviceAuthProvider.overrideWithValue(auth ?? FauxServiceAuth()),
   serviceOffresProvider.overrideWithValue(offres ?? FauxServiceOffres()),
   portGroupesProvider.overrideWithValue(
     const FauxPortGroupes(groupes: <Never>[]),
@@ -152,6 +154,8 @@ Future<GoRouter> monterRouteur(
   // WEB-BUREAU (garde-fou) : le plan du fil d'Ariane, pose comme le fait
   // `RewayahApp` ; nul, aucun fil (comme avant).
   PlanFil? planFil,
+  // L1-SESSION : un faux de l'authentification fourni par le test.
+  ServiceAuth? auth,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -163,6 +167,7 @@ Future<GoRouter> monterRouteur(
         ...surchargesRouteur(
           source ?? FausseSourceSession(sessionActive(AppRole.guardian)),
           enseignant: enseignant,
+          auth: auth,
         ),
         // Le port K6 est branche sur Supabase en production (revue C, M2) :
         // le routeur des tests transverses garde l'etat « pas encore relie ».
