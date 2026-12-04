@@ -138,6 +138,12 @@ class _UsageEtapeState extends ConsumerState<UsageEtape> {
       );
     }
 
+    // Le questionnaire de l'eleve n'est pas sur cet appareil, et aucun code
+    // d'invitation (enseignant, comptable) n'est retenu.
+    final bool ailleurs =
+        !ref.watch(questionnaireInscriptionProvider).complet &&
+        ref.watch(codeInvitationRetenuProvider) == null &&
+        ref.watch(codeComptableRetenuProvider) == null;
     return CoquilleEtape(
       route: _route,
       choix: true,
@@ -164,54 +170,87 @@ class _UsageEtapeState extends ConsumerState<UsageEtape> {
       // Admission, lot B (directeur, 29/10/2026, apres une eleve adulte
       // perdue le 28/10) : deux grands choix egaux, cote a cote, en haut,
       // « Je m'inscris pour moi » et « J'inscris mon enfant ».
-      enfant: ChoiceCardGroup(
-        key: const Key('inscription-usage'),
-        autoriserSaisieLibre: false,
-        coteACote: true,
-        choixEgaux: true,
-        valeurInitiale: retenu == null
-            ? null
-            : ReponseChoix(valeurs: <String>{retenu.name}),
-        options: <OptionChoix>[
-          // Lot E2 : chaque option s'explique, avec un exemple, et
-          // s'illustre en bento sur grand ecran.
-          OptionChoix(
-            valeur: UsageInscription.moi.name,
-            libelle: t.inscription.usage.moiTitre,
-            explication: t.inscription.usage.moiDescription,
-            exemple: t.inscription.usage.moiExemple,
-            icone: AppIcons.profil,
-            illustration: const IllustrationChoix(
-              AppIcons.profil,
-              autour: <AppIcon>[AppIcons.livreOuvert, AppIcons.horloge],
-            ),
+      enfant: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          // INSCRIPTION-FACEBOOK (directeur, 04/12/2026 ; R49 b ; revue du
+          // pilote, point 1) : une personne connectee arrive ici sans les
+          // reponses du questionnaire quand elle l'a rempli dans le
+          // navigateur d'une application (Facebook, Instagram). On le dit
+          // seulement apres « Apprendre », jamais sur les deux portes (le
+          // candidat, le comptable et l'associe y passent) ni avec un code
+          // d'invitation retenu ; le lien mene droit a « Qui va suivre les
+          // cours ? ». Pose sous les deux cartes, qui restent en haut
+          // (Admission, lot B, test inscription_choix_egaux).
+          ChoiceCardGroup(
+            key: const Key('inscription-usage'),
+            autoriserSaisieLibre: false,
+            coteACote: true,
+            choixEgaux: true,
+            valeurInitiale: retenu == null
+                ? null
+                : ReponseChoix(valeurs: <String>{retenu.name}),
+            options: <OptionChoix>[
+              // Lot E2 : chaque option s'explique, avec un exemple, et
+              // s'illustre en bento sur grand ecran.
+              OptionChoix(
+                valeur: UsageInscription.moi.name,
+                libelle: t.inscription.usage.moiTitre,
+                explication: t.inscription.usage.moiDescription,
+                exemple: t.inscription.usage.moiExemple,
+                icone: AppIcons.profil,
+                illustration: const IllustrationChoix(
+                  AppIcons.profil,
+                  autour: <AppIcon>[AppIcons.livreOuvert, AppIcons.horloge],
+                ),
+              ),
+              OptionChoix(
+                valeur: UsageInscription.famille.name,
+                libelle: t.inscription.usage.familleTitre,
+                explication: t.inscription.usage.familleDescription,
+                exemple: t.inscription.usage.familleExemple,
+                icone: AppIcons.foyer,
+                illustration: const IllustrationChoix(
+                  AppIcons.foyer,
+                  autour: <AppIcon>[
+                    AppIcons.eleves,
+                    AppIcons.livreOuvert,
+                    AppIcons.suivi,
+                  ],
+                ),
+              ),
+            ],
+            onChange: (ReponseChoix reponse) {
+              for (final UsageInscription u in <UsageInscription>[
+                UsageInscription.moi,
+                UsageInscription.famille,
+              ]) {
+                if (reponse.valeurs.contains(u.name)) {
+                  controleur.choisirUsage(u);
+                }
+              }
+            },
           ),
-          OptionChoix(
-            valeur: UsageInscription.famille.name,
-            libelle: t.inscription.usage.familleTitre,
-            explication: t.inscription.usage.familleDescription,
-            exemple: t.inscription.usage.familleExemple,
-            icone: AppIcons.foyer,
-            illustration: const IllustrationChoix(
-              AppIcons.foyer,
-              autour: <AppIcon>[
-                AppIcons.eleves,
-                AppIcons.livreOuvert,
-                AppIcons.suivi,
-              ],
+          if (ailleurs) ...<Widget>[
+            Ecart.vLg,
+            BandeauAttention(
+              key: UsageEtape.cleReponsesAilleurs,
+              ton: TonEtat.accent,
+              titre: t.inscription.porte.ailleursTitre,
+              message: t.inscription.porte.ailleursPhrase,
+              action: LienFleche(
+                key: UsageEtape.cleReprendre,
+                libelle: t.inscription.porte.ailleursReprendre,
+                onPress: () {
+                  ref.read(questionnaireInscriptionProvider.notifier)
+                    ..commencer()
+                    ..apprendre();
+                  context.go(Routes.commencer);
+                },
+              ),
             ),
-          ),
+          ],
         ],
-        onChange: (ReponseChoix reponse) {
-          for (final UsageInscription u in <UsageInscription>[
-            UsageInscription.moi,
-            UsageInscription.famille,
-          ]) {
-            if (reponse.valeurs.contains(u.name)) {
-              controleur.choisirUsage(u);
-            }
-          }
-        },
       ),
     );
   }
@@ -301,72 +340,43 @@ class _UsageEtapeState extends ConsumerState<UsageEtape> {
           ],
         ],
       ),
-      enfant: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          // INSCRIPTION-FACEBOOK (directeur, 04/12/2026 ; R49 b) : une
-          // personne connectee arrive ici sans les reponses du questionnaire
-          // quand elle l'a rempli dans un autre navigateur (Facebook,
-          // Instagram). On le dit, et on la ramene aux questions en une
-          // etape, directement a « Qui va suivre les cours ? ».
-          if (!ref.watch(questionnaireInscriptionProvider).complet) ...<Widget>[
-            BandeauAttention(
-              key: UsageEtape.cleReponsesAilleurs,
-              ton: TonEtat.accent,
-              titre: t.inscription.porte.ailleursTitre,
-              message: t.inscription.porte.ailleursPhrase,
-              action: LienFleche(
-                key: UsageEtape.cleReprendre,
-                libelle: t.inscription.porte.ailleursReprendre,
-                onPress: () {
-                  ref.read(questionnaireInscriptionProvider.notifier)
-                    ..commencer()
-                    ..apprendre();
-                  context.go(Routes.commencer);
-                },
-              ),
+      enfant: ChoiceCardGroup(
+        key: UsageEtape.portesKey,
+        autoriserSaisieLibre: false,
+        coteACote: true,
+        choixEgaux: true,
+        valeurInitiale: _porte == null
+            ? null
+            : ReponseChoix(valeurs: <String>{_porte!.name}),
+        options: <OptionChoix>[
+          OptionChoix(
+            valeur: PorteEntree.apprendre.name,
+            libelle: t.inscription.porte.apprendreTitre,
+            explication: t.inscription.porte.apprendreDescription,
+            exemple: t.inscription.porte.apprendreExemple,
+            icone: AppIcons.livreOuvert,
+            illustration: const IllustrationChoix(
+              AppIcons.livreOuvert,
+              autour: <AppIcon>[AppIcons.profil, AppIcons.foyer],
             ),
-            Ecart.vLg,
-          ],
-          ChoiceCardGroup(
-            key: UsageEtape.portesKey,
-            autoriserSaisieLibre: false,
-            coteACote: true,
-            choixEgaux: true,
-            valeurInitiale: _porte == null
-                ? null
-                : ReponseChoix(valeurs: <String>{_porte!.name}),
-            options: <OptionChoix>[
-              OptionChoix(
-                valeur: PorteEntree.apprendre.name,
-                libelle: t.inscription.porte.apprendreTitre,
-                explication: t.inscription.porte.apprendreDescription,
-                exemple: t.inscription.porte.apprendreExemple,
-                icone: AppIcons.livreOuvert,
-                illustration: const IllustrationChoix(
-                  AppIcons.livreOuvert,
-                  autour: <AppIcon>[AppIcons.profil, AppIcons.foyer],
-                ),
-              ),
-              OptionChoix(
-                valeur: PorteEntree.enseigner.name,
-                libelle: t.inscription.porte.enseignerTitre,
-                explication: t.inscription.porte.enseignerDescription,
-                exemple: t.inscription.porte.enseignerExemple,
-                icone: AppIcons.eleves,
-                illustration: const IllustrationChoix(
-                  AppIcons.eleves,
-                  autour: <AppIcon>[AppIcons.livreOuvert, AppIcons.suivi],
-                ),
-              ),
-            ],
-            onChange: (ReponseChoix reponse) => setState(() {
-              _porte = PorteEntree.values
-                  .where((PorteEntree p) => reponse.valeurs.contains(p.name))
-                  .firstOrNull;
-            }),
+          ),
+          OptionChoix(
+            valeur: PorteEntree.enseigner.name,
+            libelle: t.inscription.porte.enseignerTitre,
+            explication: t.inscription.porte.enseignerDescription,
+            exemple: t.inscription.porte.enseignerExemple,
+            icone: AppIcons.eleves,
+            illustration: const IllustrationChoix(
+              AppIcons.eleves,
+              autour: <AppIcon>[AppIcons.livreOuvert, AppIcons.suivi],
+            ),
           ),
         ],
+        onChange: (ReponseChoix reponse) => setState(() {
+          _porte = PorteEntree.values
+              .where((PorteEntree p) => reponse.valeurs.contains(p.name))
+              .firstOrNull;
+        }),
       ),
     );
   }

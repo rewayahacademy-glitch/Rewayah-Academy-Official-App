@@ -41,7 +41,9 @@ import '../../connexion/recuperation_page.dart'
     show estInscriptionFermee, issueEchecEnvoi, phraseEchecEnvoi;
 import '../../connexion/saisie_code_courriel.dart';
 import '../../juridique/textes_juridiques.dart';
+import '../brouillon_persistant.dart' show persistanceBrouillonProvider;
 import 'coquille_onboarding.dart';
+import 'envoi_garde.dart';
 import 'questionnaire_inscription.dart' show Chapitre;
 
 /// Le dernier ecran du questionnaire : l'acces (lien par courriel, ou Google).
@@ -88,6 +90,16 @@ class _EcranAccesQuestionnaireState
   @override
   void initState() {
     super.initState();
+    // Revue du pilote (04/12, point 2) : un envoi de moins d'une heure, garde
+    // sur l'appareil, rouvre l'etat « envoye » et son champ du code apres un
+    // rechargement de l'onglet.
+    if (ref.read(persistanceBrouillonProvider)) {
+      final String? retenu = envoiQuestionnaireRetenu();
+      if (retenu != null) {
+        _courriel.text = retenu;
+        _envoye = true;
+      }
+    }
     // Lu ici, pas paresseusement : `dispose` ne doit pas toucher `ref`.
     _controle = ref.read(fabriqueControleurAntiRobotProvider)();
   }
@@ -130,6 +142,9 @@ class _EcranAccesQuestionnaireState
       await ref
           .read(serviceAuthProvider)
           .envoyerLienCourriel(_courriel.text, jetonControle: controle.jeton);
+      if (ref.read(persistanceBrouillonProvider)) {
+        retenirEnvoiQuestionnaire(_courriel.text);
+      }
       if (mounted) {
         setState(() {
           _envoye = true;
@@ -164,6 +179,9 @@ class _EcranAccesQuestionnaireState
       await ref
           .read(serviceAuthProvider)
           .envoyerLienCourriel(_courriel.text, jetonControle: controle.jeton);
+      if (ref.read(persistanceBrouillonProvider)) {
+        retenirEnvoiQuestionnaire(_courriel.text);
+      }
       if (mounted) setState(() => _renvoye = true);
     } on Object catch (erreur) {
       if (mounted) {
@@ -247,8 +265,8 @@ class _EcranAccesQuestionnaireState
         // Le lien parti : il l'envoie (directeur, 22/11 : les gestes).
         geste: _envoye ? Geste.envoie : Geste.aucun,
         phrase: _envoye
-            ? (integre ? t.onboarding.integre.envoyeDit : e.dit)
-            : a.dit,
+            ? (integre ? t.connexion.integre.envoyeDit : e.dit)
+            : (integre ? t.connexion.integre.accesDit : a.dit),
         titre: _envoye ? e.titre : a.titre,
         sousTitre: _envoye ? null : a.sous,
         corps: <Widget>[
@@ -288,8 +306,8 @@ class _EcranAccesQuestionnaireState
       if (integre) ...<Widget>[
         BandeauAttention(
           key: EcranAccesQuestionnaire.cleIntegreAvant,
-          titre: t.onboarding.integre.avantTitre,
-          message: t.onboarding.integre.avantPhrase,
+          titre: t.connexion.integre.avantTitre,
+          message: t.connexion.integre.avantPhrase,
         ),
         Ecart.vLg,
       ],
@@ -329,7 +347,9 @@ class _EcranAccesQuestionnaireState
         sousPrincipale: controle,
         principale: ActionPrincipale(
           key: const ValueKey<String>('questionnaire-acces-envoyer'),
-          libelle: t.connexion.envoyerLien,
+          libelle: integre
+              ? t.connexion.integre.recevoirCode
+              : t.connexion.envoyerLien,
           onPress: () => unawaited(_envoyerLien()),
           enCours: _envoi,
           affirmee: true,
@@ -371,11 +391,11 @@ class _EcranAccesQuestionnaireState
         if (integre) ...<Widget>[
           BandeauAttention(
             key: EcranAccesQuestionnaire.cleIntegreApres,
-            titre: t.onboarding.integre.apresTitre,
-            message: t.onboarding.integre.apresPhrase,
+            titre: t.connexion.integre.apresTitre,
+            message: t.connexion.integre.apresPhrase,
           ),
           Ecart.vLg,
-          SaisieCodeCourriel(courriel: courriel),
+          SaisieCodeCourriel(courriel: courriel, codeSeul: true),
           Ecart.vXl,
         ],
         AppCard(
@@ -386,7 +406,11 @@ class _EcranAccesQuestionnaireState
               children: <Widget>[
                 Text(
                   _renvoye
-                      ? t.connexion.renvoye(courriel: courriel)
+                      ? (integre
+                            ? t.connexion.integre.renvoyeCode(
+                                courriel: courriel,
+                              )
+                            : t.connexion.renvoye(courriel: courriel))
                       : t.onboarding.envoye.ecrit(courriel: courriel),
                   key: const ValueKey<String>('questionnaire-acces-envoye'),
                   style: textes.bodyLarge,
@@ -423,7 +447,9 @@ class _EcranAccesQuestionnaireState
         // largeur du champ, a l'ordinateur comme au telephone.
         ActionPrincipale(
           key: const ValueKey<String>('questionnaire-acces-renvoyer'),
-          libelle: t.connexion.renvoyer,
+          libelle: integre
+              ? t.connexion.integre.renvoyerCode
+              : t.connexion.renvoyer,
           onPress: () => unawaited(_renvoyerLien()),
           enCours: _renvoi,
           niveau: NiveauAction.secondaire,
@@ -435,6 +461,7 @@ class _EcranAccesQuestionnaireState
         LienEntree(
           libelle: t.connexion.changerAdresse,
           onPress: () => setState(() {
+            oublierEnvoiQuestionnaire();
             _envoye = false;
             _renvoye = false;
             _erreurRenvoi = null;

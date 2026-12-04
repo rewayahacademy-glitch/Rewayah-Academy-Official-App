@@ -14,9 +14,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'agent_utilisateur.dart';
 
-/// Les marques des navigateurs integres des applications de Meta : Facebook
-/// (`FBAN`, `FBAV`, `FB_IAB`, `FBIOS`, `FB4A`), Messenger (`FBAN/Messenger`,
-/// `MessengerForiOS`, `Orca-Android`) et Instagram.
+/// Les marques des navigateurs integres : Facebook (`FBAN`, `FBAV`, `FB_IAB`,
+/// `FBIOS`, `FB4A`), Messenger (`MessengerForiOS`, `Orca-Android`), Instagram,
+/// Threads (`Barcelona`) et TikTok (`BytedanceWebview`, `musical_ly`).
 const List<String> _marquesIntegre = <String>[
   'FBAN',
   'FBAV',
@@ -26,10 +26,13 @@ const List<String> _marquesIntegre = <String>[
   'MessengerForiOS',
   'Orca-Android',
   'Instagram',
+  'Barcelona',
+  'BytedanceWebview',
+  'musical_ly',
 ];
 
 /// Vrai quand [agent] (l'agent utilisateur du navigateur) est celui d'un
-/// navigateur integre de Facebook, Messenger ou Instagram. Pure.
+/// navigateur integre (Facebook, Messenger, Instagram, Threads, TikTok). Pure.
 bool estNavigateurIntegre(String? agent) {
   if (agent == null || agent.isEmpty) return false;
   for (final String marque in _marquesIntegre) {
@@ -38,8 +41,8 @@ bool estNavigateurIntegre(String? agent) {
   return false;
 }
 
-/// Vrai quand la page tourne dans un navigateur integre (Facebook, Messenger,
-/// Instagram). Toujours faux hors du web. Les tests le remplacent.
+/// Vrai quand la page tourne dans le navigateur d'une application
+/// (Facebook, Messenger, Instagram, Threads, TikTok). Toujours faux hors du web. Les tests le remplacent.
 final Provider<bool> navigateurIntegreProvider = Provider<bool>(
   (Ref _) => estNavigateurIntegre(agentUtilisateur()),
 );
