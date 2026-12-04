@@ -80,3 +80,8 @@ Nouvelles PR suivies : #809 chargement des supports, #810 C6, #811 lèvre, #812 
   Une nouveauté mène tout droit.
 - **Nouvelles PR** : #814 C3 (rouge R3 ; la sécurité de la lecture est saine ; la cause du CORS reste à prouver), #815
   FLUIDITÉ-0 (rouge B4 : la phrase dépasse 800 px à 1440), #816 FERMETURE-15 (relu, conforme, CI en cours).
+
+## 04/12 00 h 20 UTC
+
+- #816 2bf6caf3 : « Flutter (web) » rouge = agrégat du lot 5 (pluriel arabe `compteTitre`), déjà dans la reprise (point 9). Rien envoyé.
+- #814 fa6e6b64 : « Migrations applicables » rouge, réel. `message_images_octets_debit(integer)` (VOLATILE, authenticated) absente de la liste blanche AF-LB. Droit authenticated justifié (appel avec le jeton de l'utilisateur, garde uid, quota propre). Correctif proposé au pilote : une ligne commentée dans `scenarios_af_liste_blanche_volatiles.sql`. Signalé : `scenarios_c3_photos_octets_debit.sql` absent de `ci.yml` (accord du directeur nécessaire). Migration : 0 DELETE/DROP/TRUNCATE.
