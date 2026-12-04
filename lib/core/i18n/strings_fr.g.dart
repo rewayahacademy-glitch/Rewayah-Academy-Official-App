@@ -28465,11 +28465,11 @@ class Traductions$suiviAttente$presentation$fr {
 	/// fr: 'Ce que les familles voient de vous'
 	String get titre => 'Ce que les familles voient de vous';
 
-	/// fr: 'Les familles de vos classes voient déjà, comme partout dans l'application, votre civilité, votre prénom, la langue du cours, votre photo et votre pays, s'il est renseigné. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d'y montrer aussi vos deux pays et un mot de présentation, quand vous les avez saisis.'
-	String get phrase => 'Les familles de vos classes voient déjà, comme partout dans l\'application, votre civilité, votre prénom, la langue du cours, votre photo et votre pays, s\'il est renseigné. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d\'y montrer aussi vos deux pays et un mot de présentation, quand vous les avez saisis.';
+	/// fr: 'Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.'
+	String get phrase => 'Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d\'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.';
 
-	/// fr: 'Montrer mes pays et mon mot sur la carte du suivi'
-	String get montrer => 'Montrer mes pays et mon mot sur la carte du suivi';
+	/// fr: 'Montrer mon pays de résidence et mon mot sur la carte du suivi'
+	String get montrer => 'Montrer mon pays de résidence et mon mot sur la carte du suivi';
 
 	/// fr: 'Pays d'origine'
 	String get paysOrigine => 'Pays d\'origine';
@@ -28489,8 +28489,8 @@ class Traductions$suiviAttente$presentation$fr {
 	/// fr: '500 caractères au plus. Les familles le lisent tel que vous l'écrivez.'
 	String get motAide => '500 caractères au plus. Les familles le lisent tel que vous l\'écrivez.';
 
-	/// fr: 'Vous n'avez pas encore confirmé ce choix. Tant que vous ne l'avez pas fait, vos pays et votre mot, s'ils sont saisis, sont montrés sur la carte du suivi.'
-	String get nonConfirme => 'Vous n\'avez pas encore confirmé ce choix. Tant que vous ne l\'avez pas fait, vos pays et votre mot, s\'ils sont saisis, sont montrés sur la carte du suivi.';
+	/// fr: 'Vous n'avez pas encore confirmé ce choix. Tant que vous ne l'avez pas fait, votre pays de résidence et votre mot, s'ils sont saisis, sont montrés sur la carte du suivi.'
+	String get nonConfirme => 'Vous n\'avez pas encore confirmé ce choix. Tant que vous ne l\'avez pas fait, votre pays de résidence et votre mot, s\'ils sont saisis, sont montrés sur la carte du suivi.';
 
 	/// fr: 'Enregistrer'
 	String get enregistrer => 'Enregistrer';
@@ -43167,6 +43167,9 @@ class Traductions$compte$tuteur$pageInformations$fr {
 
 	/// fr: 'Heure de cet appareil'
 	String get fuseauAppareil => 'Heure de cet appareil';
+
+	/// fr: 'Pays'
+	String get pays => 'Pays';
 
 	/// fr: 'Ces informations sont tenues par l'académie. Elles ne se modifient pas encore depuis l'application.'
 	String get note => 'Ces informations sont tenues par l\'académie. Elles ne se modifient pas encore depuis l\'application.';
@@ -76260,6 +76263,7 @@ extension on Traductions {
 			'compte.tuteur.pageInformations.fuseau' => 'Fuseau des séances',
 			'compte.tuteur.pageInformations.fuseauIndisponible' => 'Non chargé',
 			'compte.tuteur.pageInformations.fuseauAppareil' => 'Heure de cet appareil',
+			'compte.tuteur.pageInformations.pays' => 'Pays',
 			'compte.tuteur.pageInformations.note' => 'Ces informations sont tenues par l\'académie. Elles ne se modifient pas encore depuis l\'application.',
 			'compte.tuteur.pageInformations.modifier' => 'Modifier mes informations',
 			'compte.tuteur.pageInformations.enregistrer' => 'Enregistrer',
@@ -76420,9 +76424,9 @@ extension on Traductions {
 			'historique.observation.introuvablePhrase' => 'Aucune visite enregistrée ne correspond à cette séance.',
 			'historique.compteRendu.titre' => 'Compte rendu pédagogique',
 			'historique.compteRendu.travaille' => 'Ce qui a été travaillé',
-			'historique.compteRendu.appreciation' => 'Appréciation de la séance',
 			_ => null,
 		} ?? switch (path) {
+			'historique.compteRendu.appreciation' => 'Appréciation de la séance',
 			'historique.compteRendu.aRenforcer' => 'À renforcer',
 			'historique.compteRendu.aPreparer' => 'À préparer pour la prochaine séance',
 			'historique.compteRendu.commentaire' => 'Commentaire partagé',
@@ -76934,9 +76938,9 @@ extension on Traductions {
 			'classe.pageProgression.niveau' => 'Niveau',
 			'classe.pageProgression.jalons' => 'Étapes franchies',
 			'classe.pageProgression.aucune' => 'Aucune étape partagée pour l\'instant',
-			'classe.pageProgression.aucuneDetail' => 'Les progrès que l\'enseignant partage avec la famille apparaîtront ici.',
 			_ => null,
 		} ?? switch (path) {
+			'classe.pageProgression.aucuneDetail' => 'Les progrès que l\'enseignant partage avec la famille apparaîtront ici.',
 			'classe.cartes.titre' => 'Cartes de la classe',
 			'classe.cartes.contexteEnseignant' => 'Touchez une carte pour la modifier. Les élèves et leurs familles la voient aussitôt.',
 			'classe.cartes.modificationPlusTard' => 'Les cartes pourront être modifiées quand la connexion reviendra.',
@@ -77448,9 +77452,9 @@ extension on Traductions {
 			'enseignant.creneaux.aucuneHeure' => 'Vous n\'avez proposé aucune heure. Sans créneau, aucune classe ne peut vous être proposée.',
 			'enseignant.creneaux.heureEnregistree' => ({required Object heure}) => '${heure} enregistré',
 			'enseignant.creneaux.heureRetiree' => ({required Object heure}) => '${heure} retiré',
-			'enseignant.creneaux.retraitEngage' => ({required Object heure}) => '${heure} retiré. La séance déjà attribuée sur cette heure continue : demandez une réaffectation pour l\'arrêter.',
 			_ => null,
 		} ?? switch (path) {
+			'enseignant.creneaux.retraitEngage' => ({required Object heure}) => '${heure} retiré. La séance déjà attribuée sur cette heure continue : demandez une réaffectation pour l\'arrêter.',
 			'enseignant.creneaux.grilleErreur' => 'Vos heures n\'ont pas pu être lues',
 			'enseignant.creneaux.grilleErreurDetail' => 'Les heures que vous avez déjà posées ne sont pas perdues.',
 			'enseignant.creneaux.horsLigneGrille' => 'Vos heures restent consultables. Elles pourront être modifiées quand la connexion reviendra.',
@@ -77962,9 +77966,9 @@ extension on Traductions {
 			'tc.bibliotheque.sections.continuer' => 'Continuer',
 			'tc.bibliotheque.sections.pourCeGroupe' => 'Pour cette classe',
 			'tc.bibliotheque.sections.groupe' => 'Documents à afficher',
-			'tc.bibliotheque.sections.recents' => 'Récents',
 			_ => null,
 		} ?? switch (path) {
+			'tc.bibliotheque.sections.recents' => 'Récents',
 			'tc.bibliotheque.sections.tousLesSupports' => 'Tous les documents',
 			'tc.bibliotheque.sections.resultats' => 'Résultats',
 			'tc.bibliotheque.vide.message' => 'Aucun document publié pour le moment',
@@ -78476,9 +78480,9 @@ extension on Traductions {
 			'adulte.recharge.fraisDusRegler' => ({required Object montant}) => 'Régler les frais dus (${montant})',
 			'adulte.recharge.fraisDusRetenus' => ({required Object montant}) => 'Frais dus retenus : ${montant}',
 			'adulte.recharge.fraisDusAnnuler' => 'Ne pas régler les frais dus',
-			'adulte.recharge.montantChangeTitre' => 'Le montant a changé',
 			_ => null,
 		} ?? switch (path) {
+			'adulte.recharge.montantChangeTitre' => 'Le montant a changé',
 			'adulte.recharge.montantChangePhrase' => 'Une facture ou un mois a changé depuis votre vérification. Rien n\'a été payé. Vérifiez à nouveau avant de payer.',
 			'adulte.recharge.montantChangeAction' => 'Vérifier à nouveau',
 			'adulte.recharge.explication.libelleDette' => ({required Object montant}) => '${montant} : ce qui est dû',
@@ -78990,9 +78994,9 @@ extension on Traductions {
 			'suiviFamille.etapes.envoyee' => 'Demande envoyée',
 			'suiviFamille.etapes.enAttente' => 'En liste d\'attente',
 			'suiviFamille.etapes.classeCreee' => 'Classe créée',
-			'suiviFamille.etapes.enseignantAffecte' => 'Enseignant affecté',
 			_ => null,
 		} ?? switch (path) {
+			'suiviFamille.etapes.enseignantAffecte' => 'Enseignant affecté',
 			'suiviFamille.etapes.eleveIntegre' => 'Élève intégré',
 			'suiviFamille.etapes.premiereSeance' => 'Première séance',
 			'suiviFamille.etats.fait' => 'Fait',
@@ -79504,9 +79508,9 @@ extension on Traductions {
 			'com.messages.images.refus.imageTropLourde' => 'Cette image est trop lourde, même après réduction. Choisissez une photo plus légère.',
 			'com.messages.images.refus.nonAutorise' => 'Vous ne pouvez pas joindre d\'image à ce message. Votre texte est bien parti : écrivez sans image.',
 			'com.messages.images.refus.mineurRefuse' => 'Les images ne sont pas ouvertes aux comptes élèves de moins de 18 ans. Écrivez votre message sans image.',
-			'com.messages.images.refus.limiteHoraire' => 'Vous avez envoyé 20 images dans l\'heure : c\'est la limite. Réessayez dans une heure.',
 			_ => null,
 		} ?? switch (path) {
+			'com.messages.images.refus.limiteHoraire' => 'Vous avez envoyé 20 images dans l\'heure : c\'est la limite. Réessayez dans une heure.',
 			'com.messages.images.refus.dejaUneImage' => 'Ce message a déjà reçu son image, ou son dépôt a été abandonné. Écrivez un nouveau message pour joindre une image.',
 			'com.messages.images.refus.depotIndisponible' => 'Le dépôt de cette image n\'est plus valable (trop ancien, ou déjà terminé). Écrivez un nouveau message pour joindre l\'image.',
 			'com.messages.images.refus.contenuDifferent' => 'Ce fichier n\'est pas une image du type annoncé. Choisissez une vraie photo.',
@@ -80018,9 +80022,9 @@ extension on Traductions {
 			'com.annonces.simple.classeContexte' => ({required Object cible}) => 'Cette annonce part vers ${cible}, et seulement vers elle.',
 			'com.annonces.simple.message' => 'Le message',
 			'com.annonces.simple.champTitre' => 'Titre (facultatif)',
-			'com.annonces.simple.champTexte' => 'Message',
 			_ => null,
 		} ?? switch (path) {
+			'com.annonces.simple.champTexte' => 'Message',
 			'com.annonces.simple.options' => 'Options',
 			'com.annonces.simple.programmer' => 'Programmer l\'envoi',
 			'com.annonces.simple.programmerDetail' => 'Choisissez un moment : l\'annonce l\'attend.',
@@ -80532,9 +80536,9 @@ extension on Traductions {
 			'comptable.paiements.filtres.retard' => 'En retard',
 			'comptable.paiements.filtres.classe' => 'Classe',
 			'comptable.paiements.filtres.toutesClasses' => 'Toutes les classes',
-			'comptable.paiements.filtres.periode' => 'Période',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.paiements.filtres.periode' => 'Période',
 			'comptable.paiements.filtres.toutesPeriodes' => 'Toutes les périodes',
 			'comptable.paiements.filtres.effacer' => 'Effacer les filtres',
 			'comptable.paiements.colonnes.beneficiaire' => 'Bénéficiaire',
@@ -81046,9 +81050,9 @@ extension on Traductions {
 			'comptable.validation.natures.payoutDuComptable' => 'Paie du Comptable',
 			'comptable.validation.natures.sortieCoffreProtege' => 'Sortie d\'un coffre protégé',
 			'comptable.validation.natures.paiementRecu' => 'Paiement reçu d\'une famille',
-			'comptable.validation.demandePar' => ({required Object demandeur, required Object date}) => 'Demandée par ${demandeur} le ${date}',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.validation.demandePar' => ({required Object demandeur, required Object date}) => 'Demandée par ${demandeur} le ${date}',
 			'comptable.validation.valideePar' => ({required Object decideur, required Object date}) => 'Validée par ${decideur} le ${date}',
 			'comptable.validation.refuseePar' => ({required Object decideur, required Object date}) => 'Refusée par ${decideur} le ${date}',
 			'comptable.validation.motif' => ({required Object motif}) => 'Motif : ${motif}',
@@ -81560,9 +81564,9 @@ extension on Traductions {
 			'juridique.confidentialite.s8.blocs.3' => 'Vous pouvez à tout moment demander à parler à l\'équipe : une personne reprend la conversation et l\'assistant ne vous répond plus dans celle-ci.',
 			'juridique.confidentialite.s8.blocs.4' => 'Écrivez-nous. Nous vérifions d\'abord que c\'est bien vous, ou le tuteur de l\'élève. Vous pouvez aussi vous adresser à l\'autorité de protection des données de votre pays.',
 			'juridique.confidentialite.s9.titre' => '9. Sécurité',
-			'juridique.confidentialite.s9.blocs.0' => 'Les règles d\'accès sont appliquées par le serveur. Les pièces d\'identité sont dans un espace privé, séparé des photos. Aucune protection n\'est absolue : si vous voyez un problème, écrivez-nous.',
 			_ => null,
 		} ?? switch (path) {
+			'juridique.confidentialite.s9.blocs.0' => 'Les règles d\'accès sont appliquées par le serveur. Les pièces d\'identité sont dans un espace privé, séparé des photos. Aucune protection n\'est absolue : si vous voyez un problème, écrivez-nous.',
 			'juridique.confidentialite.s10.titre' => '10. Les enfants',
 			'juridique.confidentialite.s10.blocs.0' => 'Les informations d\'un enfant sont données et gérées par son tuteur. Voir le texte Protection des enfants.',
 			'juridique.cookies.titre' => 'Cookies',
@@ -82074,9 +82078,9 @@ extension on Traductions {
 			'snt.planning.refusChevauchement' => 'La date n\'est pas fixée : l\'enseignant a déjà une séance à ce moment. Choisissez une autre heure ou un autre jour.',
 			'snt.planning.refusChevauchementNomme' => ({required Object classe, required Object quand}) => 'La date n\'est pas fixée : l\'enseignant a déjà une séance de la classe ${classe} le ${quand}. Choisissez une autre heure ou un autre jour.',
 			'snt.planning.refusChevauchementDate' => ({required Object quand}) => 'La date n\'est pas fixée : l\'enseignant a déjà une séance le ${quand}. Choisissez une autre heure ou un autre jour.',
-			'snt.planning.refusDatePassee' => 'La date n\'est pas fixée : ce moment est déjà passé. Choisissez un jour et une heure à venir.',
 			_ => null,
 		} ?? switch (path) {
+			'snt.planning.refusDatePassee' => 'La date n\'est pas fixée : ce moment est déjà passé. Choisissez un jour et une heure à venir.',
 			'snt.planning.refusDejaFixee' => 'La nouvelle date de cette séance est déjà fixée, peut-être depuis un autre appareil. Fermez cette fenêtre : la séance est dans le planning.',
 			'snt.planning.refusClasseClose' => 'La date n\'est pas fixée : la classe est close. Aucune séance ne peut plus y être prévue.',
 			'snt.planning.refusNonAutorisee' => 'La date n\'est pas fixée : ce compte ne peut pas fixer de date. Connectez-vous avec un compte de la direction.',
@@ -82588,9 +82592,9 @@ extension on Traductions {
 			'suiviPedagogique.erreur' => 'L\'étape du programme n\'a pas pu être lue. Réessayez dans un instant.',
 			'suiviPedagogique.matierePrincipale' => 'Matière principale',
 			'suiviPedagogique.matiereSecondaire' => 'Matière secondaire',
-			'suiviPedagogique.depuis' => 'Dans cette étape depuis le',
 			_ => null,
 		} ?? switch (path) {
+			'suiviPedagogique.depuis' => 'Dans cette étape depuis le',
 			'suiviPedagogique.dateJour' => ({required Object numero, required Object mois, required Object annee}) => '${numero} ${mois} ${annee}',
 			'suiviPedagogique.dureePrevue' => 'Durée de l\'étape',
 			'suiviPedagogique.chemin' => ({required Object niveau}) => '${niveau}, étape par étape',
@@ -82755,15 +82759,15 @@ extension on Traductions {
 			'suiviAttente.carte.pret' => ({required Object prenom, required Object quand}) => '${prenom} : tout est prêt. Premier cours : ${quand}',
 			'suiviAttente.carte.pretSansDate' => ({required Object prenom}) => '${prenom} : tout est prêt.',
 			'suiviAttente.presentation.titre' => 'Ce que les familles voient de vous',
-			'suiviAttente.presentation.phrase' => 'Les familles de vos classes voient déjà, comme partout dans l\'application, votre civilité, votre prénom, la langue du cours, votre photo et votre pays, s\'il est renseigné. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d\'y montrer aussi vos deux pays et un mot de présentation, quand vous les avez saisis.',
-			'suiviAttente.presentation.montrer' => 'Montrer mes pays et mon mot sur la carte du suivi',
+			'suiviAttente.presentation.phrase' => 'Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d\'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.',
+			'suiviAttente.presentation.montrer' => 'Montrer mon pays de résidence et mon mot sur la carte du suivi',
 			'suiviAttente.presentation.paysOrigine' => 'Pays d\'origine',
 			'suiviAttente.presentation.paysResidence' => 'Pays de résidence',
 			'suiviAttente.presentation.choisirPays' => 'Choisir un pays',
 			'suiviAttente.presentation.nonRenseigne' => 'Non renseigné',
 			'suiviAttente.presentation.mot' => 'Mon mot de présentation',
 			'suiviAttente.presentation.motAide' => '500 caractères au plus. Les familles le lisent tel que vous l\'écrivez.',
-			'suiviAttente.presentation.nonConfirme' => 'Vous n\'avez pas encore confirmé ce choix. Tant que vous ne l\'avez pas fait, vos pays et votre mot, s\'ils sont saisis, sont montrés sur la carte du suivi.',
+			'suiviAttente.presentation.nonConfirme' => 'Vous n\'avez pas encore confirmé ce choix. Tant que vous ne l\'avez pas fait, votre pays de résidence et votre mot, s\'ils sont saisis, sont montrés sur la carte du suivi.',
 			'suiviAttente.presentation.enregistrer' => 'Enregistrer',
 			'suiviAttente.presentation.enregistre' => 'Enregistré.',
 			'suiviAttente.presentation.erreur' => 'Votre choix n\'est pas confirmé : il n\'est peut-être pas parvenu jusqu\'à Rewayah. Réessayez dans un instant.',
@@ -83102,9 +83106,9 @@ extension on Traductions {
 			'onboarding.niveau.il.aide' => 'Il reconnaît les lettres',
 			'onboarding.niveau.il.lente' => 'Il lit lentement',
 			'onboarding.niveau.il.courante' => 'Il lit déjà le Coran',
-			'onboarding.niveau.il.memo' => 'Il a déjà mémorisé une partie',
 			_ => null,
 		} ?? switch (path) {
+			'onboarding.niveau.il.memo' => 'Il a déjà mémorisé une partie',
 			'onboarding.niveau.elle.debut' => 'Elle débute avec les lettres',
 			'onboarding.niveau.elle.aide' => 'Elle reconnaît les lettres',
 			'onboarding.niveau.elle.lente' => 'Elle lit lentement',
@@ -83616,9 +83620,9 @@ extension on Traductions {
 			'ge.equipe.capacites.rubriques.inscriptions.titre' => 'Inscriptions',
 			'ge.equipe.capacites.rubriques.inscriptions.voir.titre' => 'Voir les demandes',
 			'ge.equipe.capacites.rubriques.inscriptions.voir.aide' => 'Lire les demandes d\'inscription, les inscriptions interrompues et les refus.',
-			'ge.equipe.capacites.rubriques.inscriptions.decider.titre' => 'Décider une inscription',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.capacites.rubriques.inscriptions.decider.titre' => 'Décider une inscription',
 			'ge.equipe.capacites.rubriques.inscriptions.decider.aide' => 'Accepter, refuser, annuler une décision, ou accepter et placer dans une classe.',
 			'ge.equipe.capacites.rubriques.inscriptions.contacter.titre' => 'Écrire aux familles en demande',
 			'ge.equipe.capacites.rubriques.inscriptions.contacter.aide' => 'Envoyer un e-mail, demander des précisions, ouvrir le WhatsApp d\'une famille.',
@@ -84130,9 +84134,9 @@ extension on Traductions {
 			'ge.placement.avec' => ({required Object nom}) => 'Avec ${nom}',
 			'ge.placement.sansEnseignant' => 'En attente d\'enseignant',
 			'ge.placement.creneau' => ({required Object jour, required Object heure}) => '${jour} à ${heure} h',
-			'ge.placement.bloque' => 'Placement impossible',
 			_ => null,
 		} ?? switch (path) {
+			'ge.placement.bloque' => 'Placement impossible',
 			'ge.placement.conforme' => 'Placement permis',
 			'ge.placement.aucuneClasse' => 'Aucune classe ne convient pour le moment.',
 			'ge.placement.aucuneClasseDetail' => 'Acceptez quand même : le moteur propose de nouveau dès qu\'une classe s\'ouvre.',
@@ -84644,9 +84648,9 @@ extension on Traductions {
 			'nomsDoubles.corrigerPrenomDetail' => ({required Object propose}) => 'Le prénom devient « ${propose} ».',
 			'nomsDoubles.ouiPrenomSeul' => 'Oui, prénom seul',
 			'nomsDoubles.ouiPrenomSeulDetail' => ({required Object propose, required Object nom}) => 'Le prénom devient « ${propose} » et le nom reste « ${nom} ».',
-			'nomsDoubles.nonPrenomCompletSoi' => 'Non, c\'est mon prénom complet',
 			_ => null,
 		} ?? switch (path) {
+			'nomsDoubles.nonPrenomCompletSoi' => 'Non, c\'est mon prénom complet',
 			'nomsDoubles.nonPrenomCompletEnfant' => 'Non, c\'est son prénom complet',
 			'nomsDoubles.reponseManquante' => 'Choisissez une réponse pour continuer.',
 			'nomsDoubles.questionNom' => ({required Object prenom}) => 'Quel nom de famille pour ${prenom} ?',

@@ -13603,15 +13603,15 @@ class _Traductions$suiviAttente$presentation$en extends Traductions$suiviAttente
 
 	// Translations
 	@override String get titre => 'What families see of you';
-	@override String get phrase => 'The families of your classes already see, as everywhere in the app, your title, first name, class language, photo and country if it is filled in. This setting only concerns the card tracking their request: you choose to also show your two countries and an introduction there, when you have entered them.';
-	@override String get montrer => 'Show my countries and my introduction on the tracking card';
+	@override String get phrase => 'The families of your classes already see your title, first name, class language and photo. This setting only concerns the card tracking their request: you choose to also show your country of residence and an introduction there, when you have entered them.';
+	@override String get montrer => 'Show my country of residence and my introduction on the tracking card';
 	@override String get paysOrigine => 'Country of origin';
 	@override String get paysResidence => 'Country of residence';
 	@override String get choisirPays => 'Choose a country';
 	@override String get nonRenseigne => 'Not provided';
 	@override String get mot => 'My introduction';
 	@override String get motAide => '500 characters at most. Families read it exactly as you write it.';
-	@override String get nonConfirme => 'You have not confirmed this choice yet. Until you do, your countries and your introduction, if entered, are shown on the tracking card.';
+	@override String get nonConfirme => 'You have not confirmed this choice yet. Until you do, your country of residence and your introduction, if entered, are shown on the tracking card.';
 	@override String get enregistrer => 'Save';
 	@override String get enregistre => 'Saved.';
 	@override String get erreur => 'Your choice is not confirmed: it may not have reached Rewayah. Try again in a moment.';
@@ -20853,6 +20853,7 @@ class _Traductions$compte$tuteur$pageInformations$en extends Traductions$compte$
 	@override String get fuseau => 'Time zone of sessions';
 	@override String get fuseauIndisponible => 'Not loaded';
 	@override String get fuseauAppareil => 'This device\'s time';
+	@override String get pays => 'Country';
 	@override String get note => 'This information is held by the academy. It cannot yet be changed from the app.';
 	@override String get modifier => 'Edit my information';
 	@override String get enregistrer => 'Save';
@@ -42684,6 +42685,7 @@ extension on TraductionsEn {
 			'compte.tuteur.pageInformations.fuseau' => 'Time zone of sessions',
 			'compte.tuteur.pageInformations.fuseauIndisponible' => 'Not loaded',
 			'compte.tuteur.pageInformations.fuseauAppareil' => 'This device\'s time',
+			'compte.tuteur.pageInformations.pays' => 'Country',
 			'compte.tuteur.pageInformations.note' => 'This information is held by the academy. It cannot yet be changed from the app.',
 			'compte.tuteur.pageInformations.modifier' => 'Edit my information',
 			'compte.tuteur.pageInformations.enregistrer' => 'Save',
@@ -42844,9 +42846,9 @@ extension on TraductionsEn {
 			'historique.observation.introuvablePhrase' => 'No recorded visit matches this session.',
 			'historique.compteRendu.titre' => 'Teaching report',
 			'historique.compteRendu.travaille' => 'What was worked on',
-			'historique.compteRendu.appreciation' => 'Assessment of the session',
 			_ => null,
 		} ?? switch (path) {
+			'historique.compteRendu.appreciation' => 'Assessment of the session',
 			'historique.compteRendu.aRenforcer' => 'To reinforce',
 			'historique.compteRendu.aPreparer' => 'To prepare for the next session',
 			'historique.compteRendu.commentaire' => 'Shared comment',
@@ -43358,9 +43360,9 @@ extension on TraductionsEn {
 			'classe.pageProgression.niveau' => 'Level',
 			'classe.pageProgression.jalons' => 'Stages completed',
 			'classe.pageProgression.aucune' => 'No stage shared yet',
-			'classe.pageProgression.aucuneDetail' => 'The progress the teacher shares with the family will appear here.',
 			_ => null,
 		} ?? switch (path) {
+			'classe.pageProgression.aucuneDetail' => 'The progress the teacher shares with the family will appear here.',
 			'classe.cartes.titre' => 'Class cards',
 			'classe.cartes.contexteEnseignant' => 'Tap a card to edit it. Students and their families see it immediately.',
 			'classe.cartes.modificationPlusTard' => 'Cards can be edited when the connection is back.',
@@ -43872,9 +43874,9 @@ extension on TraductionsEn {
 			'enseignant.creneaux.aucuneHeure' => 'You have not offered any time. Without a slot, no class can be offered to you.',
 			'enseignant.creneaux.heureEnregistree' => ({required Object heure}) => '${heure} saved',
 			'enseignant.creneaux.heureRetiree' => ({required Object heure}) => '${heure} removed',
-			'enseignant.creneaux.retraitEngage' => ({required Object heure}) => '${heure} removed. The session already assigned at this time continues: request a reassignment to stop it.',
 			_ => null,
 		} ?? switch (path) {
+			'enseignant.creneaux.retraitEngage' => ({required Object heure}) => '${heure} removed. The session already assigned at this time continues: request a reassignment to stop it.',
 			'enseignant.creneaux.grilleErreur' => 'Your times could not be loaded',
 			'enseignant.creneaux.grilleErreurDetail' => 'The times you have already set are not lost.',
 			'enseignant.creneaux.horsLigneGrille' => 'Your times stay available to read. They can be changed when the connection is back.',
@@ -44386,9 +44388,9 @@ extension on TraductionsEn {
 			'tc.bibliotheque.sections.continuer' => 'Continue',
 			'tc.bibliotheque.sections.pourCeGroupe' => 'For this class',
 			'tc.bibliotheque.sections.groupe' => 'Documents to display',
-			'tc.bibliotheque.sections.recents' => 'Recent',
 			_ => null,
 		} ?? switch (path) {
+			'tc.bibliotheque.sections.recents' => 'Recent',
 			'tc.bibliotheque.sections.tousLesSupports' => 'All documents',
 			'tc.bibliotheque.sections.resultats' => 'Results',
 			'tc.bibliotheque.vide.message' => 'No document published yet',
@@ -44900,9 +44902,9 @@ extension on TraductionsEn {
 			'adulte.recharge.fraisDusRegler' => ({required Object montant}) => 'Settle the fees owed (${montant})',
 			'adulte.recharge.fraisDusRetenus' => ({required Object montant}) => 'Fees owed selected: ${montant}',
 			'adulte.recharge.fraisDusAnnuler' => 'Do not settle the fees owed',
-			'adulte.recharge.montantChangeTitre' => 'The amount has changed',
 			_ => null,
 		} ?? switch (path) {
+			'adulte.recharge.montantChangeTitre' => 'The amount has changed',
 			'adulte.recharge.montantChangePhrase' => 'An invoice or a month changed since you checked. Nothing was paid. Check again before paying.',
 			'adulte.recharge.montantChangeAction' => 'Check again',
 			'adulte.recharge.explication.libelleDette' => ({required Object montant}) => '${montant}: what is due',
@@ -45414,9 +45416,9 @@ extension on TraductionsEn {
 			'suiviFamille.etapes.envoyee' => 'Request sent',
 			'suiviFamille.etapes.enAttente' => 'On the waiting list',
 			'suiviFamille.etapes.classeCreee' => 'Class created',
-			'suiviFamille.etapes.enseignantAffecte' => 'Teacher assigned',
 			_ => null,
 		} ?? switch (path) {
+			'suiviFamille.etapes.enseignantAffecte' => 'Teacher assigned',
 			'suiviFamille.etapes.eleveIntegre' => 'Student placed',
 			'suiviFamille.etapes.premiereSeance' => 'First session',
 			'suiviFamille.etats.fait' => 'Done',
@@ -45928,9 +45930,9 @@ extension on TraductionsEn {
 			'com.messages.images.refus.imageTropLourde' => 'This image is too heavy, even after shrinking. Choose a lighter photo.',
 			'com.messages.images.refus.nonAutorise' => 'You cannot attach an image to this message. Your text was sent: write without an image.',
 			'com.messages.images.refus.mineurRefuse' => 'Images are not open to student accounts under 18. Write your message without an image.',
-			'com.messages.images.refus.limiteHoraire' => 'You have sent 20 images in the last hour: that is the limit. Try again in an hour.',
 			_ => null,
 		} ?? switch (path) {
+			'com.messages.images.refus.limiteHoraire' => 'You have sent 20 images in the last hour: that is the limit. Try again in an hour.',
 			'com.messages.images.refus.dejaUneImage' => 'This message already received its image, or its upload was abandoned. Write a new message to attach an image.',
 			'com.messages.images.refus.depotIndisponible' => 'This image upload is no longer valid (too old, or already finished). Write a new message to attach the image.',
 			'com.messages.images.refus.contenuDifferent' => 'This file is not an image of the announced type. Choose a real photo.',
@@ -46442,9 +46444,9 @@ extension on TraductionsEn {
 			'com.annonces.simple.classeContexte' => ({required Object cible}) => 'This announcement goes to ${cible}, and only to it.',
 			'com.annonces.simple.message' => 'The message',
 			'com.annonces.simple.champTitre' => 'Title (optional)',
-			'com.annonces.simple.champTexte' => 'Message',
 			_ => null,
 		} ?? switch (path) {
+			'com.annonces.simple.champTexte' => 'Message',
 			'com.annonces.simple.options' => 'Options',
 			'com.annonces.simple.programmer' => 'Schedule the sending',
 			'com.annonces.simple.programmerDetail' => 'Choose a time: the announcement waits for it.',
@@ -46956,9 +46958,9 @@ extension on TraductionsEn {
 			'comptable.paiements.filtres.retard' => 'Overdue',
 			'comptable.paiements.filtres.classe' => 'Class',
 			'comptable.paiements.filtres.toutesClasses' => 'All classes',
-			'comptable.paiements.filtres.periode' => 'Period',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.paiements.filtres.periode' => 'Period',
 			'comptable.paiements.filtres.toutesPeriodes' => 'All periods',
 			'comptable.paiements.filtres.effacer' => 'Clear the filters',
 			'comptable.paiements.colonnes.beneficiaire' => 'Beneficiary',
@@ -47470,9 +47472,9 @@ extension on TraductionsEn {
 			'comptable.validation.natures.payoutDuComptable' => 'Accountant\'s pay',
 			'comptable.validation.natures.sortieCoffreProtege' => 'Outflow from a protected vault',
 			'comptable.validation.natures.paiementRecu' => 'Payment received from a family',
-			'comptable.validation.demandePar' => ({required Object demandeur, required Object date}) => 'Requested by ${demandeur} on ${date}',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.validation.demandePar' => ({required Object demandeur, required Object date}) => 'Requested by ${demandeur} on ${date}',
 			'comptable.validation.valideePar' => ({required Object decideur, required Object date}) => 'Validated by ${decideur} on ${date}',
 			'comptable.validation.refuseePar' => ({required Object decideur, required Object date}) => 'Declined by ${decideur} on ${date}',
 			'comptable.validation.motif' => ({required Object motif}) => 'Reason: ${motif}',
@@ -47984,9 +47986,9 @@ extension on TraductionsEn {
 			'juridique.confidentialite.s8.blocs.3' => 'You may at any time ask to speak to the team: a person takes over the conversation and the assistant no longer answers you in it.',
 			'juridique.confidentialite.s8.blocs.4' => 'Write to us. We first check that it is you, or the student\'s Guardian. You may also contact the data protection authority of your country.',
 			'juridique.confidentialite.s9.titre' => '9. Security',
-			'juridique.confidentialite.s9.blocs.0' => 'Access rules are enforced by the server. ID documents are in a private space, separate from photos. No protection is absolute: if you see a problem, write to us.',
 			_ => null,
 		} ?? switch (path) {
+			'juridique.confidentialite.s9.blocs.0' => 'Access rules are enforced by the server. ID documents are in a private space, separate from photos. No protection is absolute: if you see a problem, write to us.',
 			'juridique.confidentialite.s10.titre' => '10. Children',
 			'juridique.confidentialite.s10.blocs.0' => 'A child\'s information is given and managed by their Guardian. See the Child protection text.',
 			'juridique.cookies.titre' => 'Cookies',
@@ -48498,9 +48500,9 @@ extension on TraductionsEn {
 			'snt.planning.refusChevauchement' => 'The date is not set: the teacher already has a session at that time. Choose another time or day.',
 			'snt.planning.refusChevauchementNomme' => ({required Object classe, required Object quand}) => 'The date is not set: the teacher already has a session of class ${classe} on ${quand}. Choose another time or day.',
 			'snt.planning.refusChevauchementDate' => ({required Object quand}) => 'The date is not set: the teacher already has a session on ${quand}. Choose another time or day.',
-			'snt.planning.refusDatePassee' => 'The date is not set: that time has already passed. Choose an upcoming day and time.',
 			_ => null,
 		} ?? switch (path) {
+			'snt.planning.refusDatePassee' => 'The date is not set: that time has already passed. Choose an upcoming day and time.',
 			'snt.planning.refusDejaFixee' => 'The new date for this session is already set, perhaps from another device. Close this window: the session is in the schedule.',
 			'snt.planning.refusClasseClose' => 'The date is not set: the class is closed. No session can be planned in it any more.',
 			'snt.planning.refusNonAutorisee' => 'The date is not set: this account cannot set a date. Sign in with a management account.',
@@ -49012,9 +49014,9 @@ extension on TraductionsEn {
 			'suiviPedagogique.erreur' => 'The program stage could not be loaded. Try again in a moment.',
 			'suiviPedagogique.matierePrincipale' => 'Main subject',
 			'suiviPedagogique.matiereSecondaire' => 'Secondary subject',
-			'suiviPedagogique.depuis' => 'In this stage since',
 			_ => null,
 		} ?? switch (path) {
+			'suiviPedagogique.depuis' => 'In this stage since',
 			'suiviPedagogique.dateJour' => ({required Object mois, required Object numero, required Object annee}) => '${mois} ${numero}, ${annee}',
 			'suiviPedagogique.dureePrevue' => 'Stage length',
 			'suiviPedagogique.chemin' => ({required Object niveau}) => '${niveau}, step by step',
@@ -49179,15 +49181,15 @@ extension on TraductionsEn {
 			'suiviAttente.carte.pret' => ({required Object prenom, required Object quand}) => '${prenom}: all set. First class: ${quand}',
 			'suiviAttente.carte.pretSansDate' => ({required Object prenom}) => '${prenom}: all set.',
 			'suiviAttente.presentation.titre' => 'What families see of you',
-			'suiviAttente.presentation.phrase' => 'The families of your classes already see, as everywhere in the app, your title, first name, class language, photo and country if it is filled in. This setting only concerns the card tracking their request: you choose to also show your two countries and an introduction there, when you have entered them.',
-			'suiviAttente.presentation.montrer' => 'Show my countries and my introduction on the tracking card',
+			'suiviAttente.presentation.phrase' => 'The families of your classes already see your title, first name, class language and photo. This setting only concerns the card tracking their request: you choose to also show your country of residence and an introduction there, when you have entered them.',
+			'suiviAttente.presentation.montrer' => 'Show my country of residence and my introduction on the tracking card',
 			'suiviAttente.presentation.paysOrigine' => 'Country of origin',
 			'suiviAttente.presentation.paysResidence' => 'Country of residence',
 			'suiviAttente.presentation.choisirPays' => 'Choose a country',
 			'suiviAttente.presentation.nonRenseigne' => 'Not provided',
 			'suiviAttente.presentation.mot' => 'My introduction',
 			'suiviAttente.presentation.motAide' => '500 characters at most. Families read it exactly as you write it.',
-			'suiviAttente.presentation.nonConfirme' => 'You have not confirmed this choice yet. Until you do, your countries and your introduction, if entered, are shown on the tracking card.',
+			'suiviAttente.presentation.nonConfirme' => 'You have not confirmed this choice yet. Until you do, your country of residence and your introduction, if entered, are shown on the tracking card.',
 			'suiviAttente.presentation.enregistrer' => 'Save',
 			'suiviAttente.presentation.enregistre' => 'Saved.',
 			'suiviAttente.presentation.erreur' => 'Your choice is not confirmed: it may not have reached Rewayah. Try again in a moment.',
@@ -49526,9 +49528,9 @@ extension on TraductionsEn {
 			'onboarding.niveau.il.aide' => 'He recognises the letters',
 			'onboarding.niveau.il.lente' => 'He reads slowly',
 			'onboarding.niveau.il.courante' => 'He already reads the Quran',
-			'onboarding.niveau.il.memo' => 'He has already memorised a part',
 			_ => null,
 		} ?? switch (path) {
+			'onboarding.niveau.il.memo' => 'He has already memorised a part',
 			'onboarding.niveau.elle.debut' => 'She is starting with the letters',
 			'onboarding.niveau.elle.aide' => 'She recognises the letters',
 			'onboarding.niveau.elle.lente' => 'She reads slowly',
@@ -50040,9 +50042,9 @@ extension on TraductionsEn {
 			'ge.equipe.capacites.rubriques.inscriptions.titre' => 'Registrations',
 			'ge.equipe.capacites.rubriques.inscriptions.voir.titre' => 'See the requests',
 			'ge.equipe.capacites.rubriques.inscriptions.voir.aide' => 'Read registration requests, interrupted registrations and refusals.',
-			'ge.equipe.capacites.rubriques.inscriptions.decider.titre' => 'Decide a registration',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.capacites.rubriques.inscriptions.decider.titre' => 'Decide a registration',
 			'ge.equipe.capacites.rubriques.inscriptions.decider.aide' => 'Accept, refuse, undo a decision, or accept and place in a class.',
 			'ge.equipe.capacites.rubriques.inscriptions.contacter.titre' => 'Write to families who applied',
 			'ge.equipe.capacites.rubriques.inscriptions.contacter.aide' => 'Send an e-mail, ask for details, open a family\'s WhatsApp.',
@@ -50554,9 +50556,9 @@ extension on TraductionsEn {
 			'ge.placement.avec' => ({required Object nom}) => 'With ${nom}',
 			'ge.placement.sansEnseignant' => 'Waiting for a teacher',
 			'ge.placement.creneau' => ({required Object jour, required Object heure}) => '${jour} at ${heure}:00',
-			'ge.placement.bloque' => 'Placement not possible',
 			_ => null,
 		} ?? switch (path) {
+			'ge.placement.bloque' => 'Placement not possible',
 			'ge.placement.conforme' => 'Placement allowed',
 			'ge.placement.aucuneClasse' => 'No class suits for now.',
 			'ge.placement.aucuneClasseDetail' => 'Accept anyway: suggestions come back as soon as a class opens.',
@@ -51068,9 +51070,9 @@ extension on TraductionsEn {
 			'nomsDoubles.corrigerPrenomDetail' => ({required Object propose}) => 'The first name becomes "${propose}".',
 			'nomsDoubles.ouiPrenomSeul' => 'Yes, first name only',
 			'nomsDoubles.ouiPrenomSeulDetail' => ({required Object propose, required Object nom}) => 'The first name becomes "${propose}" and the family name stays "${nom}".',
-			'nomsDoubles.nonPrenomCompletSoi' => 'No, that is my full first name',
 			_ => null,
 		} ?? switch (path) {
+			'nomsDoubles.nonPrenomCompletSoi' => 'No, that is my full first name',
 			'nomsDoubles.nonPrenomCompletEnfant' => 'No, that is their full first name',
 			'nomsDoubles.reponseManquante' => 'Choose an answer to continue.',
 			'nomsDoubles.questionNom' => ({required Object prenom}) => 'What is ${prenom}\'s family name?',
