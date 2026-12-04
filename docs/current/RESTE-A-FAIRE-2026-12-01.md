@@ -12,7 +12,7 @@ Ce qui est faux, bloqué ou non prouvé, d'abord :
 - Points 1, 2 et 5 du §1 : écrans en production depuis le 04/12 (#822, #823, voir plus bas), **pas encore essayés par
   le directeur**. Limites connues : toucher une notification poussée ouvre encore la liste et non la demande (seule la
   cloche ouvre la demande ; il faut une adresse par demande côté serveur) ; une demande à la minute (19:30) n'entre
-  dans aucun regroupement tant que HORAIRES-MINUTES-CLASSES (04/12, PR ouverte, migration `20261210216000` à installer)
+  dans aucun regroupement tant que HORAIRES-MINUTES-CLASSES (04/12, PR #840, migration `20261210216000` à installer)
   n'est pas livré ; la page d'une demande ne dit pas « attente
   dépassée » ; la famille ne voit pas la raison d'une fermeture ; une classe sans enseignant ouverte par un lien
   direct est introuvable (`groupes_admin()` joint l'enseignant, dette CL-E3) ; « Affecter un enseignant » exige une
@@ -189,7 +189,7 @@ Corrections de ce fichier :
    (créer ou changer un créneau, créer ou régler une classe, proposer un autre créneau, vœu de la famille) : un seul champ
    où l'on choisit ou écrit « 21:30 » (pas de 15 minutes au moins), stocké et comparé en minutes par le serveur et le
    moteur. À faire en premier parmi les points de ce paragraphe, avec le point 1.
-   Suite (04/12) : HORAIRES-MINUTES-CLASSES, PR ouverte : créer une classe à 18:30 (feuille de la direction, geste
+   Suite (04/12) : HORAIRES-MINUTES-CLASSES, PR #840 : créer une classe à 18:30 (feuille de la direction, geste
    « Créer la classe », classe depuis des demandes), séances à 18:30, regroupement à la minute. Restent à l'heure pleine :
    changer l'horaire d'une classe existante, le contrôle de disponibilité de l'enseignant, `groupes_admin`, le pilotage
    par horaire, l'aperçu « heure de La Mecque » de la feuille (masqué à la minute).
