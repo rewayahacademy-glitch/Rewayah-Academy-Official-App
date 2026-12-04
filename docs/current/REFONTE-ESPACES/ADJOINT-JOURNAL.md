@@ -405,3 +405,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 21:59Z : 7ea5a452 (#836) : Edge Functions success (21:46Z), Vercel success (21:53Z). b9074f6d (#810) : Edge Functions success, Vercel en cours. Supabase Preview : ancienne failure. #838 : conflit .g.dart et lot 2 rouge.
 
 - 22:04Z : b9074f6d (#810) : Vercel success (22:00Z). #838 nouvelle tête 02c78c6e, CI en cours.
+
+- 22:21Z : #838 02c78c6e LIVRABLE (clean, 13 contrôles verts, lot 2 réparé). Signalée.
