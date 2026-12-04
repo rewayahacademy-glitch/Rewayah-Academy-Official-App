@@ -23,6 +23,13 @@
 // physique la garde ; une physique posee sans parent
 // (`AlwaysScrollableScrollPhysics()` de `PageShell`, tirer pour actualiser)
 // se pose au-dessus de celle-ci.
+//
+// Exception (pilote, 04/12/2026 : « rien ne bouge sans l'ordre du directeur,
+// et le mushaf est sensible ») : un defilement PAGINE (`PageView` : le
+// mushaf, la grille des visages, et tout autre) garde exactement la physique
+// de la plateforme d'avant cette PR, donc aucun rebond a la premiere ni a la
+// derniere page. Le defilement pagine se reconnait a sa physique propre, qui
+// contient `PageScrollPhysics` ; aucun ecran n'est retouche.
 
 import 'package:flutter/material.dart';
 
@@ -36,6 +43,50 @@ class AppDefilement extends MaterialScrollBehavior {
     parent: RangeMaintainingScrollPhysics(),
   );
 
+  /// Repli PRET, NON ACTIVE (FLUIDITE-1, a decider par le directeur) :
+  /// l'arret en butee d'avant, avec un lancer plafonne. Pour l'activer,
+  /// [getScrollPhysics] rend [repliPlafonne] a la place de [physique].
+  static const ScrollPhysics repliPlafonne = PhysiqueLancerPlafonne(
+    parent: RangeMaintainingScrollPhysics(),
+  );
+
   @override
-  ScrollPhysics getScrollPhysics(BuildContext context) => physique;
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    // `context` est celui du `Scrollable` qui demande sa physique.
+    final Widget defileur = context.widget;
+    if (defileur is Scrollable && estPagine(defileur.physics)) {
+      return super.getScrollPhysics(context);
+    }
+    return physique;
+  }
+
+  /// Vrai quand [physique] (ou l'un de ses parents) pagine le defilement.
+  static bool estPagine(ScrollPhysics? physique) {
+    for (ScrollPhysics? p = physique; p != null; p = p.parent) {
+      if (p is PageScrollPhysics) return true;
+    }
+    return false;
+  }
+}
+
+/// L'arret net en butee (`ClampingScrollPhysics`), avec une vitesse de
+/// lancer plafonnee : le repli de FLUIDITE-1 si le directeur refuse le
+/// rebond, ou si la video montre que la vitesse d'un petit geste est
+/// surestimee (Flutter web dans le navigateur d'un telephone). Pret, non
+/// active.
+class PhysiqueLancerPlafonne extends ClampingScrollPhysics {
+  /// Cree la physique.
+  const PhysiqueLancerPlafonne({super.parent});
+
+  /// Le plafond d'un lancer, en points par seconde. Flutter : 8000 par
+  /// defaut (`kMaxFlingVelocity`). Valeur de depart, a regler sur le
+  /// telephone du directeur.
+  static const double plafond = 4000;
+
+  @override
+  PhysiqueLancerPlafonne applyTo(ScrollPhysics? ancestor) =>
+      PhysiqueLancerPlafonne(parent: buildParent(ancestor));
+
+  @override
+  double get maxFlingVelocity => plafond;
 }
