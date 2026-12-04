@@ -111,16 +111,34 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
     super.initState();
     _complete.then<void>(
       (AdresseImage? a) {
-        if (mounted) {
-          setState(() {
-            _adresse = a;
-            _sansAdresse = a == null;
-          });
-        }
+        if (!mounted) return;
+        setState(() {
+          _adresse = a;
+          _sansAdresse = a == null;
+        });
+        if (a == null) _secoursSurMiniature();
       },
       onError: (Object _) {
-        if (mounted) setState(() => _sansAdresse = true);
+        if (!mounted) return;
+        setState(() => _sansAdresse = true);
+        _secoursSurMiniature();
       },
+    );
+  }
+
+  /// C3 (revue finale du 04/12, point 5) : l'adresse complete n'est pas
+  /// venue alors que la miniature est peinte : les octets de l'image
+  /// complete sont demandes au serveur ; s'ils ne viennent pas non plus, la
+  /// miniature reste a l'ecran. (Sans miniature, la bulle passe elle-meme au
+  /// secours.)
+  void _secoursSurMiniature() {
+    final Future<AdresseImage?> Function()? secours = widget.secoursComplet;
+    if (widget.miniature == null || secours == null) return;
+    secours().then<void>(
+      (AdresseImage? a) {
+        if (mounted && a != null) setState(() => _adresse = a);
+      },
+      onError: (Object _) {},
     );
   }
 

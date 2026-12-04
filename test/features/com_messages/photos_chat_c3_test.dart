@@ -1823,6 +1823,50 @@ void main() {
       await tester.pump();
     });
 
+    for (final bool secoursRend in <bool>[true, false]) {
+      testWidgets('point 5 : adresse complete en echec, miniature connue : le '
+          'secours complet est essaye (${secoursRend ? 'il peint' : 'en '
+                    'echec, la miniature reste'})', (
+        WidgetTester tester,
+      ) async {
+        fixerVue(tester, const Size(1440, 900));
+        final Uint8List grande = (await tester.runAsync(
+          () => fabriquerPng(640, 480, g: 120),
+        ))!;
+        int secours = 0;
+        await tester.pumpWidget(
+          hoteTheme(
+            ApercuImage(
+              image: _image,
+              adresseComplete: () async =>
+                  throw const EchecImage(RefusImage.reseau),
+              secoursComplet: () async {
+                secours++;
+                if (!secoursRend) {
+                  throw const EchecImage(RefusImage.stockageIndisponible);
+                }
+                return _octets('octets:c:img-c3', grande);
+              },
+              miniature: _octets(
+                'https://r2.test/fil/img-c3/miniature.webp?X-Amz-Signature=1',
+                png,
+              ),
+            ),
+            defilant: false,
+          ),
+        );
+        await _laisserCharger(tester);
+        await _laisserCharger(tester);
+        expect(secours, 1);
+        if (secoursRend) {
+          expect(_peint(tester, grande), isTrue);
+        } else {
+          expect(_peint(tester, png), isTrue, reason: 'la miniature reste');
+          expect(find.byKey(ImageDeBulle.cleEchec), findsNothing);
+        }
+      });
+    }
+
     testWidgets('point 1 : sans chemin pour abandonner le depot, la phrase '
         'seule, aucune action', (WidgetTester tester) async {
       fixerVue(tester, const Size(390, 844));
