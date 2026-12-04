@@ -59,6 +59,7 @@ import '../inscription/questionnaire/memoire_appareil.dart';
 import '../salle_seance/annonce_geste.dart' show entreeParLeHaut;
 import '../salle_seance/chrono_salle.dart'
     show
+        heureConfirmeeProvider,
         heureServeurConnueProvider,
         horlogeChronoProvider,
         sortieLocalePermiseProvider;
@@ -283,6 +284,15 @@ abstract interface class MemoireCloches {
   /// Note que la cloche de [seanceId] a sonne a [maintenant] ; les marques
   /// de plus de [MemoireClochesAppareil.garde] sont effacees.
   void noter(String seanceId, DateTime maintenant);
+
+  /// Revue adverse finale du 04/12, second passage (point 8) : vrai si la
+  /// salle de [seanceId] a ete tenue sur cet appareil avant la fin prevue
+  /// (une page rechargee ou une reconnexion juste avant la fin sonne encore
+  /// la cloche, comme qui n'a jamais quitte la salle).
+  bool presentAvantFin(String seanceId);
+
+  /// Note que la salle de [seanceId] est tenue avant la fin prevue.
+  void noterPresent(String seanceId, DateTime maintenant);
 }
 
 /// Les marques dans la memoire de l'appareil (`localStorage` sur le web,
@@ -299,15 +309,18 @@ class MemoireClochesAppareil implements MemoireCloches {
   /// La cle de stockage.
   static const String cle = 'rewayah.salle.cloches_sonnees';
 
+  /// La cle des seances tenues avant leur fin prevue (second passage, 8).
+  static const String clePresents = 'rewayah.salle.presents_avant_fin';
+
   /// Au-dela, une marque est effacee.
   static const Duration garde = Duration(days: 2);
 
   final String? Function(String clef) _lire;
   final void Function(String clef, String valeur) _ecrire;
 
-  Map<String, String> _marques() {
+  Map<String, String> _marques([String sous = cle]) {
     try {
-      final Object? brut = jsonDecode(_lire(cle) ?? '{}');
+      final Object? brut = jsonDecode(_lire(sous) ?? '{}');
       if (brut is! Map) return <String, String>{};
       return <String, String>{
         for (final MapEntry<Object?, Object?> e in brut.entries)
@@ -323,16 +336,27 @@ class MemoireClochesAppareil implements MemoireCloches {
   bool dejaSonnee(String seanceId) => _marques().containsKey(seanceId);
 
   @override
-  void noter(String seanceId, DateTime maintenant) {
+  void noter(String seanceId, DateTime maintenant) =>
+      _marquer(cle, seanceId, maintenant);
+
+  @override
+  bool presentAvantFin(String seanceId) =>
+      _marques(clePresents).containsKey(seanceId);
+
+  @override
+  void noterPresent(String seanceId, DateTime maintenant) =>
+      _marquer(clePresents, seanceId, maintenant);
+
+  void _marquer(String sous, String seanceId, DateTime maintenant) {
     final DateTime limite = maintenant.toUtc().subtract(garde);
-    final Map<String, String> marques = _marques()
+    final Map<String, String> marques = _marques(sous)
       ..removeWhere((String _, String quand) {
         final DateTime? d = DateTime.tryParse(quand);
         return d == null || d.isBefore(limite);
       });
     marques[seanceId] = maintenant.toUtc().toIso8601String();
     try {
-      _ecrire(cle, jsonEncode(marques));
+      _ecrire(sous, jsonEncode(marques));
     } on Object catch (e) {
       journalDev('marque de la cloche non gardee : $e');
     }
@@ -453,8 +477,11 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
       // Revue adverse finale du 04/12 (point 5) : sur tablette et
       // ordinateur, le bandeau se loge dans sa place reservee au-dessus du
       // contenu (sous l'en-tete, ou en tete de la colonne du contenu de la
-      // vraie salle), jamais sur la lecon.
-      if (!_telephone && _zones.aUneReserve) {
+      // vraie salle), jamais sur la lecon. Second passage (point 3) : au
+      // telephone aussi. Les visages de la vraie salle sont des zones
+      // protegees : sous leur bas, le bandeau tombait sur la barre des
+      // commandes de l'eleve (capture reelle_cloche_412).
+      if (_zones.aUneReserve) {
         bas = _zones.hautDeLaReserve(repere) ?? bas;
       }
       if (bas != _basZones) setState(() => _basZones = bas);
@@ -518,6 +545,7 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
     seanceId: widget.seanceId,
     maintenant: () => ref.read(horlogeChronoProvider)(),
     heureServeurConnue: () => ref.read(sortieLocalePermiseProvider)(),
+    heureConfirmee: () => ref.read(heureConfirmeeProvider)(),
     cloche: () => ref.read(joueurClocheProvider),
     memoire: () => ref.read(memoireClochesProvider),
     sonnees: () => ref.read(clochesSonneesProvider),

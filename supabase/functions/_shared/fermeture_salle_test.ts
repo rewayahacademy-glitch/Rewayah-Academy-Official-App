@@ -7,6 +7,7 @@ import {
   elevesQuiPublient,
   FERMER_A_LA_CLOTURE_MEME_AVEC_ENSEIGNANT,
   FERMER_A_LA_FIN_MEME_AVEC_ENSEIGNANT,
+  fermerSalleQuiDemarre,
   finDeSeance,
   heureDeCoupureMs,
   lireDepassement,
@@ -554,4 +555,26 @@ Deno.test('les salles rendues par la base : une ligne incomplete est ecartee, ja
   assertEquals(lues[1].seance.statut, 'ended')
   assertEquals(lireSallesASurveiller(null, 15), [])
   assertEquals(lireSallesASurveiller({}, 15), [])
+})
+
+// Revue adverse finale du 04/12, second passage (point 5) : une salle qui
+// demarre apres l'heure de la coupure (jeton rafraichi par LiveKit, salle
+// recreee a l'entree) est fermee aussitot ; avant, jamais.
+Deno.test('second passage (5) : salle qui demarre apres la coupure', () => {
+  const cours: SeanceVue = {
+    cours: true,
+    statut: 'live',
+    finPrevueMs: Date.UTC(2026, 11, 3, 18),
+    depassementMin: 3,
+  }
+  const coupure = heureDeCoupureMs(cours)
+  assertEquals(fermerSalleQuiDemarre(cours, coupure - 1), false)
+  assertEquals(fermerSalleQuiDemarre(cours, coupure), true)
+  assertEquals(fermerSalleQuiDemarre(cours, coupure + 9 * 60_000), true)
+  // Fin prevue passee, depassement en cours : la salle peut rouvrir.
+  assertEquals(fermerSalleQuiDemarre(cours, cours.finPrevueMs + 60_000), false)
+  // Un entretien, une seance illisible, la regle desactivee : jamais.
+  assertEquals(fermerSalleQuiDemarre({ ...cours, cours: false }, coupure + 1), false)
+  assertEquals(fermerSalleQuiDemarre(null, coupure + 1), false)
+  assertEquals(fermerSalleQuiDemarre(cours, coupure + 1, false), false)
 })

@@ -42,13 +42,19 @@ enum AfficheFinSeance {
   coupure,
 }
 
+/// L'attente entre deux relectures quand l'heure lue suit un saut de
+/// l'horloge de l'appareil non encore corrige.
+const Duration relectureHeureSautee = Duration(seconds: 5);
+
 /// La fin d'une seance, le temps de l'appel.
 class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
   /// Cree le pilote de [seanceId]. [maintenant] : l'heure du serveur (celle
   /// du chrono) ; [heureServeurConnue] : vrai quand cette heure vient du
   /// serveur ; [cloche], [memoire], [sonnees] : la cloche et ses marques ;
   /// [fermer] : la sortie locale du moteur (celle que la veille de fermeture
-  /// emploie quand le serveur dit la seance finie).
+  /// emploie quand le serveur dit la seance finie) ; [heureConfirmee] : faux
+  /// tant qu'un saut de l'horloge de l'appareil n'a pas ete corrige par une
+  /// relecture reussie de l'heure du serveur.
   PiloteFinSeance({
     required this._seanceId,
     required DateTime Function() maintenant,
@@ -57,13 +63,18 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     required this._memoire,
     required this._sonnees,
     this._fermer,
-  }) : _horloge = maintenant {
+    bool Function()? heureConfirmee,
+  }) : _horloge = maintenant,
+       _heureConfirmee = heureConfirmee ?? _toujours {
     WidgetsBinding.instance.addObserver(this);
   }
 
   String _seanceId;
   final DateTime Function() _horloge;
   final bool Function() _heureServeurConnue;
+  final bool Function() _heureConfirmee;
+
+  static bool _toujours() => true;
   final JoueurCloche Function() _cloche;
   final MemoireCloches Function() _memoire;
   final Set<String> Function() _sonnees;
@@ -205,6 +216,22 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  bool _presentAvant() {
+    try {
+      return _memoire().presentAvantFin(_seanceId);
+    } on Object {
+      return false;
+    }
+  }
+
+  bool _confirmee() {
+    try {
+      return _heureConfirmee();
+    } on Object {
+      return false;
+    }
+  }
+
   bool _serveurConnu() {
     try {
       return _heureServeurConnue();
@@ -243,10 +270,30 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
       _maj(maintenant, PhaseFinSalle.avant);
       return;
     }
+    // Revue adverse finale du 04/12, second passage (point 4) : l'horloge de
+    // l'appareil a saute en avant et aucune relecture de l'heure du serveur
+    // n'a encore reussi. Rien ne part de l'heure sautee : ni la cloche (et
+    // sa marque), ni « La seance est finie », ni l'avertissement, ni le
+    // compte a rebours ; l'affichage reste ce qu'il etait, et tout se relit
+    // dans cinq secondes (la relecture reussie relance aussi l'evaluation).
+    if (!_confirmee()) {
+      notifyListeners();
+      _minuteur = Timer(relectureHeureSautee, evaluer);
+      return;
+    }
     final PhaseFinSalle phase = phaseFinSalle(fin, maintenant);
     final DateTime? coupure = fin.coupureUtc;
     final bool finPassee = !maintenant.isBefore(fin.finPrevueUtc);
-    if (!finPassee) _entreAvantFin = true;
+    if (!finPassee && !_entreAvantFin) {
+      _entreAvantFin = true;
+      // Second passage (point 8) : la presence avant la fin survit a un
+      // rechargement de la page ou a une reconnexion (nouveau pilote).
+      try {
+        _memoire().noterPresent(_seanceId, maintenant);
+      } on Object catch (e) {
+        journalDev('presence avant la fin non gardee : $e');
+      }
+    }
 
     // Revue du pilote du 04/12/2026 (point 1) : la cloche sonne une fois a
     // la fin prevue QUELLE QUE SOIT la phase ; l'annonce ecrite aussi, au
@@ -267,7 +314,7 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
       final bool pasCoupee = coupure == null || maintenant.isBefore(coupure);
       // A l'heure, elle sonne meme si la coupure tombe a la fin (depassement
       // de 0 min).
-      if (aLHeure || (_entreAvantFin && pasCoupee)) {
+      if (aLHeure || ((_entreAvantFin || _presentAvant()) && pasCoupee)) {
         _sonner(coupure);
       }
     }

@@ -640,6 +640,35 @@ class Corps {
 }
 
 // ───────────────────────── Le peintre ─────────────────────────
+/// Un dégradé du dessin, décrit une fois : le shader en sort, et l'ouverture HTML
+/// (`web/index.html`) le relit pour écrire le même dégradé en SVG
+/// (`test/core/vivant/entree/praxis_svg_test.dart`, revue finale du 04/12/2026 : une seule
+/// source pour les deux).
+class DegradePraxis {
+  /// Un dégradé radial, centré en [debut], de rayon [rayon].
+  const DegradePraxis.radial(this.debut, this.rayon, this.couleurs, this.arrets) : fin = null;
+
+  /// Un dégradé linéaire, de [debut] à [fin].
+  const DegradePraxis.lineaire(this.debut, Offset this.fin, this.couleurs, this.arrets) : rayon = 0;
+
+  final Offset debut;
+  final Offset? fin;
+  final double rayon;
+  final List<Color> couleurs;
+  final List<double> arrets;
+
+  /// Le shader ; sa description reste lisible par [descriptionDegradePraxis].
+  ui.Shader creer() {
+    final Offset? f = fin;
+    final ui.Shader s = f != null ? ui.Gradient.linear(debut, f, couleurs, arrets) : ui.Gradient.radial(debut, rayon, couleurs, arrets);
+    descriptionDegradePraxis[s] = this;
+    return s;
+  }
+}
+
+/// La description de chaque dégradé peint par [peindrePraxis], retrouvée depuis son shader.
+final Expando<DegradePraxis> descriptionDegradePraxis = Expando<DegradePraxis>('degrade de Praxis');
+
 final Map<int, ui.Shader> _degrades = <int, ui.Shader>{};
 ui.Shader _memo(int cle, ui.Shader Function() f) {
   if (_degrades.length > 160) _degrades.clear();
@@ -650,8 +679,8 @@ ui.Shader _memo(int cle, ui.Shader Function() f) {
 /// haut, plus sombre vers le bas. La valeur seule change : lilas vers encre.
 ui.Shader _volume(Color clair, Color base, Color mi, Color ombre) => _memo(
     Object.hash(1, clair, base, mi, ombre),
-    () => ui.Gradient.radial(const Offset(-0.24, -0.40), 1.78, <Color>[clair, melange(clair, base, 0.6), base, melange(base, mi, 0.6), mi, ombre],
-        <double>[0, 0.2, 0.40, 0.58, 0.76, 1]));
+    () => DegradePraxis.radial(const Offset(-0.24, -0.40), 1.78, <Color>[clair, melange(clair, base, 0.6), base, melange(base, mi, 0.6), mi, ombre],
+        const <double>[0, 0.2, 0.40, 0.58, 0.76, 1]).creer());
 
 /// Le contre-jour (repère unité) : un seul dégradé décentré à l'opposé de la porte. Du côté de
 /// la porte, une bande d'ombre propre puis un liseré de lumière ; rien de l'autre côté.
@@ -674,7 +703,7 @@ ui.Shader _contreJour(Offset dir, Color lumiere, Color ombre, double force, doub
       cs.add(teinte.withValues(alpha: cl(al)));
       ss.add(t);
     }
-    return ui.Gradient.radial(c, 1 + d, cs, ss);
+    return DegradePraxis.radial(c, 1 + d, cs, ss).creer();
   });
 }
 
@@ -968,8 +997,8 @@ void peindrePraxis(Canvas c, Corps s, Offset pied, double largeur, Eclairage ec)
     _p
       ..shader = _memo(Object.hash(3, nuit), () {
         const int n = 24;
-        return ui.Gradient.radial(Offset.zero, 1, <Color>[for (int i = 0; i <= n; i++) nuit.withValues(alpha: 0.42 * math.exp(-math.pow((i / n - 0.735) / 0.085, 2)))],
-            <double>[for (int i = 0; i <= n; i++) i / n]);
+        return DegradePraxis.radial(Offset.zero, 1, <Color>[for (int i = 0; i <= n; i++) nuit.withValues(alpha: 0.42 * math.exp(-math.pow((i / n - 0.735) / 0.085, 2)))],
+            <double>[for (int i = 0; i <= n; i++) i / n]).creer();
       })
       ..color = T.noir.withValues(alpha: 1 - ec.surex);
     c.drawCircle(Offset.zero, 1, _p);
@@ -1003,7 +1032,7 @@ void peindrePraxis(Canvas c, Corps s, Offset pied, double largeur, Eclairage ec)
   c.drawPath(
       dessus,
       Paint()
-        ..shader = ui.Gradient.linear(coins[loin], coins[pres], <Color>[melange(cBase, cLum, 0.55 * cl(force) * (1 - dos * 0.5)), cBase, melange(cBase, cMi, 0.7)], <double>[0, 0.55, 1]));
+        ..shader = DegradePraxis.lineaire(coins[loin], coins[pres], <Color>[melange(cBase, cLum, 0.55 * cl(force) * (1 - dos * 0.5)), cBase, melange(cBase, cMi, 0.7)], const <double>[0, 0.55, 1]).creer());
   c.drawPath(dessus, trait);
   // Les deux arêtes du fond, tournées vers la porte, prennent la lumière.
   if (force > 0.05) {

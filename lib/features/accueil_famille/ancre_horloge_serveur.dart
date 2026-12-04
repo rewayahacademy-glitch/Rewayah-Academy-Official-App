@@ -130,7 +130,8 @@ Duration attenteRelectureAncre(int echecs) {
 /// Revue adverse finale du 04/12/2026 (point 1) : une relecture qui echoue
 /// (retour au premier plan, saut de l'horloge) garde l'ancre precedente,
 /// jamais `null` quand une ancre valable existe, puis relit l'heure du
-/// serveur avec un recul borne ([attenteRelectureAncre]).
+/// serveur avec un recul borne ([attenteRelectureAncre]) ; une premiere
+/// lecture en echec rend `null` et se relit de meme (second passage, 1).
 final FutureProvider<AncreServeur?> ancreServeurMesureeProvider =
     FutureProvider<AncreServeur?>((Ref ref) async {
       final DateTime Function() appareil = ref.watch(horlogeAppareilProvider);
@@ -161,8 +162,11 @@ final FutureProvider<AncreServeur?> ancreServeurMesureeProvider =
           ..echecs = 0;
         return ancre;
       } on Object {
+        // Revue adverse finale du 04/12, second passage (point 1) : la
+        // premiere lecture aussi se relit avec le recul borne (un enseignant,
+        // la direction ou un remplacant qui ne passe pas par l'Accueil) ;
+        // d'ici la, l'horloge de l'appareil, et aucune sortie locale.
         final AncreServeur? precedente = memoire.derniere;
-        if (precedente == null) return null;
         memoire.echecs++;
         final Timer relecture = Timer(
           attenteRelectureAncre(memoire.echecs),

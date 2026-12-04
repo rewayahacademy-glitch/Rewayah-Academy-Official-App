@@ -27,6 +27,18 @@ abstract final class AppDelais {
   /// long, et seulement ensuite que c'est perdu.
   static const Duration requeteMax = Duration(seconds: 20);
 
+  /// C6-CHARGEMENT (revue du 04/12/2026) : le temps laisse a la page pour
+  /// partir (`pagehide`) apres un rechargement demande ; au-dela, l'ecran
+  /// de mise a jour reste et dit « Le chargement est lent… » avec
+  /// « Recharger » (il ne se retire jamais de lui-meme : le navigateur ne
+  /// signale pas une navigation refusee).
+  ///
+  /// Plus long que le pire cas du service worker (`web/push_worker.js`,
+  /// `surNavigation` : deux attentes de `DELAI_RESEAU`, 3 s, soit 6 s) : sur
+  /// un reseau lent, un rechargement encore en vol ne rend jamais la main a
+  /// l'application (il couperait une classe rejointe entre-temps).
+  static const Duration departPage = Duration(seconds: 12);
+
   /// Au-dela, la preparation d'une police des livres (lecture du fichier de
   /// 466 Ko, qui ne donne aucun signal d'avancement, puis enregistrement) est
   /// tenue pour perdue. Bien plus long que [requeteMax] : sur un reseau lent,

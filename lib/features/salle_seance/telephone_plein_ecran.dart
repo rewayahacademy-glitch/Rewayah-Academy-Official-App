@@ -61,6 +61,7 @@ import 'surface_page_fixe.dart';
 import 'telephone_enseignant.dart';
 import 'vignette_video.dart';
 import 'vue_seance.dart';
+import 'zone_protegee.dart' show ReserveFinSeance;
 import 'zone_support.dart'
     show ZoneSupport, coteFlechesSalle, modeSceneDe, surfaceAMontrer;
 
@@ -1221,6 +1222,11 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       haut,
+                      // FERMETURE-15, second passage (point 3) : la place de
+                      // la phrase de la fin, sous le haut, au-dessus des
+                      // visages ; sans elle, la phrase tombait sous le
+                      // dernier visage, sur la barre des commandes.
+                      const ReserveFinSeance(),
                       Expanded(
                         child: SafeArea(
                           top: false,

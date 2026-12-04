@@ -6,6 +6,7 @@
 // la salle se quitte d'elle-meme a la coupure + 5 s.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -29,13 +30,111 @@ import '../../support/harnais.dart' show FauxMoteurSalle;
 import '../../support/salle_chrono.dart';
 
 class _Cloche implements JoueurCloche {
+  _Cloche({this.refus = 0});
+
+  /// Le nombre de premiers sons refuses par l'appareil.
+  int refus;
   int sonneries = 0;
 
   @override
   Future<bool> sonner() async {
     sonneries++;
+    if (refus > 0) {
+      refus--;
+      return false;
+    }
     return true;
   }
+}
+
+/// Monte la vraie page `/salle` pour [role] a l'heure lue par [horloge],
+/// puis la quitte en gardant l'appel (salle reduite).
+Future<FauxMoteurSalle> _reduire(
+  WidgetTester tester, {
+  required String role,
+  required DateTime Function() horloge,
+  required _Cloche cloche,
+}) async {
+  fixerVueCapture(tester, const Size(390, 844), 2);
+  final FauxMoteurSalle moteur = FauxMoteurSalle();
+  final GoRouter routeur = GoRouter(
+    initialLocation: Routes.salle,
+    routes: <RouteBase>[
+      GoRoute(
+        path: Routes.salle,
+        builder: (BuildContext _, GoRouterState _) =>
+            const SallePage(seanceId: 's1'),
+      ),
+      GoRoute(
+        path: Routes.eleve,
+        builder: (BuildContext _, GoRouterState _) => const SizedBox.expand(),
+      ),
+    ],
+  );
+  addTearDown(routeur.dispose);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: surchargesSalleChrono(
+        role,
+        moteur,
+        moderer: role == 'teacher',
+        acces: _acces(role),
+        horloge: horloge,
+        autres: <Override>[
+          signalRappelProvider.overrideWithValue(() {}),
+          signalChronoProvider.overrideWithValue(() {}),
+          portGestesSalleProvider.overrideWithValue(_Gestes()),
+          heureServeurConnueProvider.overrideWithValue(true),
+          joueurClocheProvider.overrideWithValue(cloche),
+          memoireClochesProvider.overrideWithValue(
+            MemoireClochesAppareil(
+              lire: (String _) => null,
+              ecrire: (String _, String _) {},
+            ),
+          ),
+        ],
+      ),
+      child: TranslationProvider(
+        child: MaterialApp.router(
+          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          routerConfig: routeur,
+          builder: (BuildContext _, Widget? app) =>
+              BarreSeanceEnDirect(routeur: routeur, child: app!),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  routeur.go(Routes.eleve);
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+  expect(find.byType(SallePage), findsNothing);
+  expect(find.byKey(BarreSeanceEnDirect.cleIle), findsOneWidget);
+  return moteur;
+}
+
+/// Tous les libelles et valeurs semantiques sous [noeud].
+List<String> _lu(SemanticsNode noeud) {
+  final List<String> lus = <String>[
+    if (noeud.label.isNotEmpty) noeud.label,
+    if (noeud.value.isNotEmpty) noeud.value,
+  ];
+  noeud.visitChildren((SemanticsNode n) {
+    lus.addAll(_lu(n));
+    return true;
+  });
+  return lus;
+}
+
+/// Le noeud semantique de la region vivante de l'ile.
+SemanticsNode _regionIle(WidgetTester tester) {
+  SemanticsNode noeud = tester.getSemantics(
+    find.byKey(BarreSeanceEnDirect.cleIle),
+  );
+  while (!noeud.getSemanticsData().flagsCollection.isLiveRegion) {
+    noeud = noeud.parent!;
+  }
+  return noeud;
 }
 
 class _Gestes implements PortGestesSalle {
@@ -186,6 +285,108 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('second passage (2) : salle reduite, le compte a rebours se dit '
+      'une fois (libelle fixe), les secondes ne sont pas relues', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle semantique = tester.ensureSemantics();
+    DateTime maintenant = _coupure.subtract(const Duration(seconds: 50));
+    await _reduire(
+      tester,
+      role: 'student',
+      horloge: () => maintenant,
+      cloche: _Cloche(),
+    );
+    maintenant = _coupure.subtract(const Duration(seconds: 42));
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byKey(BarreSeanceEnDirect.cleFin), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(t.salle.finSeance.compteSemantique),
+      findsOneWidget,
+    );
+    final List<String> avant = _lu(_regionIle(tester));
+    expect(avant, contains(t.salle.finSeance.compteSemantique));
+    expect(avant.where((String l) => l.contains('42')), isEmpty);
+    // Une seconde plus tard : le texte a l'ecran change, ce que lit la
+    // region vivante non.
+    maintenant = maintenant.add(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(
+      find.text(LibellesGroupe.insecable(t.salle.finSeance.compteTitre(n: 41))),
+      findsOneWidget,
+    );
+    expect(_lu(_regionIle(tester)), avant);
+    semantique.dispose();
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('second passage (6) : repliee par la personne pendant le compte '
+      'a rebours, l\'ile reste repliee chaque seconde ; elle se deplie au '
+      'changement suivant (la coupure)', (WidgetTester tester) async {
+    DateTime maintenant = _coupure.subtract(const Duration(seconds: 50));
+    await _reduire(
+      tester,
+      role: 'student',
+      horloge: () => maintenant,
+      cloche: _Cloche(),
+    );
+    maintenant = _coupure.subtract(const Duration(seconds: 42));
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byKey(BarreSeanceEnDirect.cleDetail), findsOneWidget);
+    await tester.tap(find.byKey(BarreSeanceEnDirect.cleChevron));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byKey(BarreSeanceEnDirect.cleDetail), findsNothing);
+    for (int i = 0; i < 5; i++) {
+      maintenant = maintenant.add(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+    }
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byKey(BarreSeanceEnDirect.cleDetail), findsNothing);
+    // La coupure : un autre affichage, l'ile se deplie pour le dire.
+    maintenant = _coupure.add(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 38));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byKey(BarreSeanceEnDirect.cleDetail), findsOneWidget);
+    expect(find.text(t.salle.finSeance.coupureTitre), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+    'second passage (7) : salle reduite, le son de la cloche refuse : '
+    '« Entendre la cloche » la joue',
+    (WidgetTester tester) async {
+      DateTime maintenant = _fin.subtract(const Duration(seconds: 20));
+      final _Cloche cloche = _Cloche(refus: 1);
+      await _reduire(
+        tester,
+        role: 'student',
+        horloge: () => maintenant,
+        cloche: cloche,
+      );
+      maintenant = _fin;
+      await tester.pump(const Duration(seconds: 19));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(cloche.sonneries, 1);
+      expect(find.text(t.salle.finSeance.finieTitre), findsOneWidget);
+      expect(find.byKey(BarreSeanceEnDirect.cleEntendreCloche), findsOneWidget);
+      await tester.tap(find.byKey(BarreSeanceEnDirect.cleEntendreCloche));
+      await tester.pump();
+      await tester.pump();
+      expect(cloche.sonneries, 2);
+      expect(find.byKey(BarreSeanceEnDirect.cleEntendreCloche), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets('revue adverse finale (3) : salle reduite, le depassement servi '
       '(3 min) differe du repli de la Classe : le chrono de l\'ile s\'arrete '

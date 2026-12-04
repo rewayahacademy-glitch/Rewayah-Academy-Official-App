@@ -180,6 +180,8 @@ const Map<String, int> _domaines = <String, int>{
   // CY-E1 (01/12/2026) : « Demandes de creneaux », ses gestes, ses
   // notifications, la contre-proposition de la famille.
   'cy': 150,
+  // C6-CHARGEMENT (03/12/2026) : l'ouverture et la mise a jour avec Praxis.
+  'chargementPraxis': 5,
   // C4 CANDIDATS (03/12/2026) : la carte du guide de l'enseignant du candidat.
   'guideCandidat': 5,
   // VIDEO-SOBRE (directeur, 03/12/2026) : la camera eteinte pendant le partage.

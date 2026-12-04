@@ -164,9 +164,6 @@
       "clair": "Thème clair",
       "sombre": "Thème sombre"
     },
-    "demarrage": {
-      "ouverture": "Ouverture de Rewayah"
-    },
     "fuseaux": {
       "europeParis": "Paris",
       "europeZurich": "Zurich",
@@ -21148,6 +21145,16 @@
       "titre": "Règles {dePrenom}",
       "fermer": "Fermer"
     }
+  },
+  "chargementPraxis": {
+    "titre": "Ouverture de l'application",
+    "lent": "Ouverture plus longue que d'habitude",
+    "miseAJourTitre": "Mise à jour de l'application",
+    "scene": "Praxis devant la porte de Rewayah",
+    "ditLent": "Je m'en occupe, merci de patienter.",
+    "ditMiseAJour": "C'est parti. Je m'en occupe.",
+    "miseAJourLente": "Le chargement est lent…",
+    "recharger": "Recharger"
   },
   "guideCandidat": {
     "titre": "Le guide de l'enseignant",

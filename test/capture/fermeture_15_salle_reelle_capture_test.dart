@@ -14,6 +14,18 @@
 //                        1440 : la carte du compte a rebours ne couvre ni le
 //                        contenu de la lecon ni un visage.
 //
+// Second passage de la revue adverse finale (04/12, point 3) : les scenes de
+// la fin dans la vraie salle, a 412, 1280 et 1440, en clair et en sombre :
+//   reelle_compte_eleve, reelle_compte_ens   la derniere minute ;
+//   reelle_cloche                           la fin prevue, la cloche entendue ;
+//   reelle_cloche_muette                    la fin prevue, le son refuse ;
+//   reelle_coupure                          la coupure, avant la sortie ;
+//   reelle_coupe_eleve                      l'eleve apres la coupure ;
+//   ile_cloche_muette                       (point 7) salle reduite, le son
+//                                           refuse : « Entendre la cloche ».
+// Au telephone, la phrase ne couvre aucun visage (la video de l'enseignant
+// comprise) : `verifierRienSurLaLecon`.
+//
 // **Captures de test, pas de la vraie application** : faux moteur, horloge
 // figee a l'instant de la scene. Sautees sans CAPTURE_DIR.
 
@@ -43,8 +55,13 @@ import 'fermeture_15_capture_test.dart' show verifierRienSurLaLecon;
 import 'outil_capture.dart';
 
 class _Cloche implements JoueurCloche {
+  const _Cloche({this.joue = true});
+
+  /// Faux : l'appareil refuse le son.
+  final bool joue;
+
   @override
-  Future<bool> sonner() async => true;
+  Future<bool> sonner() async => joue;
 }
 
 class _Gestes implements PortGestesSalle {
@@ -107,6 +124,8 @@ Future<(FauxMoteurSalle, GoRouter, void Function(DateTime))> _monter(
   FauxMoteurSalle? moteurFourni,
   Size cadre = const Size(412, 915),
   double densite = 3,
+  bool sombre = false,
+  JoueurCloche cloche = const _Cloche(),
 }) async {
   fixerVueCapture(tester, cadre, densite);
   DateTime maintenant = depart;
@@ -138,7 +157,7 @@ Future<(FauxMoteurSalle, GoRouter, void Function(DateTime))> _monter(
       signalChronoProvider.overrideWithValue(() {}),
       portGestesSalleProvider.overrideWithValue(_Gestes()),
       heureServeurConnueProvider.overrideWithValue(true),
-      joueurClocheProvider.overrideWithValue(_Cloche()),
+      joueurClocheProvider.overrideWithValue(cloche),
       memoireClochesProvider.overrideWithValue(
         MemoireClochesAppareil(
           lire: (String _) => null,
@@ -157,6 +176,8 @@ Future<(FauxMoteurSalle, GoRouter, void Function(DateTime))> _monter(
             builder: (BuildContext contexte) => MaterialApp.router(
               debugShowCheckedModeBanner: false,
               theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+              darkTheme: AppTheme.pour(InterfaceMode.standard, Brightness.dark),
+              themeMode: sombre ? ThemeMode.dark : ThemeMode.light,
               locale: TranslationProvider.of(contexte).flutterLocale,
               supportedLocales: AppLocaleUtils.supportedLocales,
               localizationsDelegates: GlobalMaterialLocalizations.delegates,
@@ -173,6 +194,91 @@ Future<(FauxMoteurSalle, GoRouter, void Function(DateTime))> _monter(
   expect(find.byType(SallePage), findsOneWidget);
   return (moteur, routeur, (DateTime d) => maintenant = d);
 }
+
+/// L'enseignante et l'eleve, cameras ouvertes, vus par [role].
+List<ParticipantSalle> _classe(String role) => <ParticipantSalle>[
+  ParticipantSalle(
+    identite: 't1',
+    nom: 'Amina',
+    role: 'teacher',
+    estLocal: role == 'teacher',
+    micro: true,
+    camera: true,
+    parle: false,
+    qualite: QualiteLien.bonne,
+  ),
+  ParticipantSalle(
+    identite: 'e1',
+    nom: 'Yasmine',
+    role: 'student',
+    estLocal: role == 'student',
+    micro: true,
+    camera: true,
+    parle: false,
+    qualite: QualiteLien.bonne,
+  ),
+];
+
+/// Une scene de la fin dans la vraie salle (second passage, point 3).
+typedef _SceneReelle = ({
+  String nom,
+  String role,
+  DateTime instant,
+  Finder Function() cible,
+  bool muette,
+  bool apresSortie,
+});
+
+final List<_SceneReelle> _scenesReelles = <_SceneReelle>[
+  (
+    nom: 'compte_eleve',
+    role: 'student',
+    instant: _coupure.subtract(const Duration(seconds: 42)),
+    cible: () => find.byKey(CoucheFinSeance.cleCompte),
+    muette: false,
+    apresSortie: false,
+  ),
+  (
+    nom: 'compte_ens',
+    role: 'teacher',
+    instant: _coupure.subtract(const Duration(seconds: 42)),
+    cible: () => find.byKey(CoucheFinSeance.cleCompteFort),
+    muette: false,
+    apresSortie: false,
+  ),
+  (
+    nom: 'cloche',
+    role: 'student',
+    instant: _fin,
+    cible: () => find.byKey(CoucheFinSeance.cleFinie),
+    muette: false,
+    apresSortie: false,
+  ),
+  (
+    nom: 'cloche_muette',
+    role: 'student',
+    instant: _fin,
+    cible: () => find.byKey(CoucheFinSeance.cleEntendreCloche),
+    muette: true,
+    apresSortie: false,
+  ),
+  (
+    nom: 'coupure',
+    role: 'teacher',
+    instant: _coupure,
+    cible: () => find.byKey(CoucheFinSeance.cleCoupure),
+    muette: false,
+    apresSortie: false,
+  ),
+  (
+    nom: 'coupe_eleve',
+    role: 'student',
+    instant: _coupure,
+    cible: () => find.byType(ResultatSeance),
+    muette: false,
+    apresSortie: true,
+  ),
+];
 
 void main() {
   group('Capture : FERMETURE-15, la vraie salle', skip: sautSansCapture, () {
@@ -271,6 +377,95 @@ void main() {
             await tester.pumpWidget(const SizedBox());
           });
         }
+      }
+    }
+
+    // Second passage (3) : les scenes de la fin dans la vraie salle, en
+    // clair et en sombre, aux trois largeurs.
+    for (final (Size cadre, double densite, String largeur) in _cadres) {
+      for (final bool sombre in <bool>[false, true]) {
+        final String teinte = sombre ? 'sombre' : 'clair';
+        for (final _SceneReelle scene in _scenesReelles) {
+          final String nom =
+              'fermeture15_reelle_${scene.nom}_${largeur}_$teinte';
+          testWidgets(nom, (WidgetTester tester) async {
+            final FauxMoteurFermeture moteur = FauxMoteurFermeture();
+            final (
+              _,
+              GoRouter _,
+              void Function(DateTime) regler,
+            ) = await _monter(
+              tester,
+              scene.role,
+              scene.instant.subtract(const Duration(seconds: 20)),
+              moteurFourni: moteur,
+              cadre: cadre,
+              densite: densite,
+              sombre: sombre,
+              cloche: _Cloche(joue: !scene.muette),
+            );
+            moteur.poser(EtatSalle.connecte);
+            await tester.pump();
+            // L'enseignante et l'eleve dans la salle, camera ouverte : au
+            // telephone, la phrase ne doit pas couvrir la video de
+            // l'enseignante.
+            moteur
+              ..avecImage.addAll(<String>{'t1', 'e1'})
+              ..publier(_classe(scene.role));
+            await tester.pump();
+            regler(scene.instant);
+            await tester.pump(const Duration(seconds: 20));
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 600));
+            if (scene.apresSortie) {
+              regler(scene.instant.add(margeCoupureLocale));
+              await tester.pump(margeCoupureLocale);
+              await tester.pump();
+              await tester.pumpAndSettle();
+            }
+            expect(scene.cible(), findsOneWidget);
+            expect(tester.takeException(), isNull);
+            debugPrint('PNG ${await capturer(tester, nom)}');
+            if (!scene.apresSortie) {
+              verifierRienSurLaLecon(tester, scene.cible());
+            }
+            await tester.pumpWidget(const SizedBox());
+          });
+        }
+
+        // Point 7 : salle reduite, le son de la cloche refuse.
+        final String nomIle =
+            'fermeture15_ile_cloche_muette_${largeur}_$teinte';
+        testWidgets(nomIle, (WidgetTester tester) async {
+          final (
+            _,
+            GoRouter routeur,
+            void Function(DateTime) regler,
+          ) = await _monter(
+            tester,
+            'student',
+            _fin.subtract(const Duration(seconds: 20)),
+            cadre: cadre,
+            densite: densite,
+            sombre: sombre,
+            cloche: const _Cloche(joue: false),
+          );
+          routeur.go(Routes.eleve);
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          expect(find.byType(SallePage), findsNothing);
+          regler(_fin);
+          await tester.pump(const Duration(seconds: 19));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 600));
+          expect(
+            find.byKey(BarreSeanceEnDirect.cleEntendreCloche),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+          debugPrint('PNG ${await capturer(tester, nomIle)}');
+          await tester.pumpWidget(const SizedBox());
+        });
       }
     }
 

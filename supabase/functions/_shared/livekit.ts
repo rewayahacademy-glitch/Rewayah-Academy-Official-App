@@ -35,6 +35,7 @@ import {
   deciderSalle,
   type DecisionSalle,
   ecrireSansEnseignant,
+  fermerSalleQuiDemarre,
   lireSansEnseignant,
   type SalleASurveiller,
   type SeanceVue,
@@ -838,6 +839,26 @@ export async function tenirFermeture(
       break
   }
   return bilan
+}
+
+/// Second passage du 04/12 (point 5) : une salle qui demarre apres l'heure de
+/// la coupure (reconnexion avec un jeton rafraichi par LiveKit, la salle
+/// recreee a l'entree) est fermee aussitot. L'entree qui suit
+/// (`participant_joined`) la fermerait aussi (`tenirFermeture`) ; ceci
+/// ferme la salle meme si cette entree n'arrive pas. Rend vrai si la salle a
+/// ete fermee (ou l'etait deja).
+export async function fermerSiDemarreApresCoupure(
+  route: RouteSalle,
+  seance: SeanceVue | null,
+  maintenantMs: number = Date.now(),
+): Promise<boolean> {
+  if (!fermerSalleQuiDemarre(seance, maintenantMs)) return false
+  try {
+    await borne(serviceSalle(route).deleteRoom(route.room_name), 'fermeture de la salle')
+  } catch (e) {
+    if (!introuvable(e)) throw e
+  }
+  return true
 }
 
 /// Ecrit ou leve la marque `sans_enseignant`. Un echec est note dans le

@@ -111,6 +111,12 @@ class BarreSeanceEnDirect extends StatefulWidget {
   /// (cloche, avertissement, compte a rebours), salle reduite.
   static const Key cleFin = ValueKey<String>('ile-seance-fin');
 
+  /// Second passage du 04/12 (point 7) : « Entendre la cloche », salle
+  /// reduite, quand l'appareil a refuse le son de la cloche.
+  static const Key cleEntendreCloche = ValueKey<String>(
+    'ile-seance-entendre-cloche',
+  );
+
   /// La page courante.
   final Widget child;
 
@@ -508,12 +514,20 @@ class _BarreEtat extends ConsumerState<_Barre> {
   /// bouge : la phrase prend la place de l'etat qui se dit.
   bool _finDepliee = false;
 
+  /// Second passage du 04/12 (point 6) : le dernier affichage de la fin vu
+  /// par l'ile. Elle ne se deplie d'elle-meme qu'au CHANGEMENT d'affichage
+  /// (rien, finie, avertissement, compte, coupure), jamais a chaque
+  /// seconde : repliee par la personne, elle le reste jusqu'au suivant.
+  AfficheFinSeance _finVue = AfficheFinSeance.rien;
+
   void _finChange() {
     _seanceChange();
     SchedulerBinding.instance.addPostFrameCallback((Duration _) {
       if (!mounted) return;
       final AfficheFinSeance a =
           _seanceSuivie?.finSeance?.affiche ?? AfficheFinSeance.rien;
+      if (a == _finVue) return;
+      _finVue = a;
       if (a != AfficheFinSeance.rien && !_deplie) {
         _replier?.cancel();
         setState(() {
@@ -897,11 +911,46 @@ class _BarreEtat extends ConsumerState<_Barre> {
                     ),
                   ),
                 if (nom != null) Ecart.vXs,
-                Text(
-                  phrase ?? t.tc.groupe.temps.prolongee,
-                  key: phraseFin != null ? BarreSeanceEnDirect.cleFin : null,
-                  style: style,
-                ),
+                // Second passage du 04/12 (point 2) : le compte a rebours
+                // change chaque seconde ; l'ile est une region vivante. Comme
+                // dans la salle ouverte, un libelle fixe pour une seule
+                // annonce, les secondes hors de la lecture.
+                if (vivante?.finSeance?.affiche == AfficheFinSeance.compte &&
+                    phraseFin != null &&
+                    !horsLigne)
+                  Semantics(
+                    container: true,
+                    label: t.salle.finSeance.compteSemantique,
+                    child: ExcludeSemantics(
+                      child: Text(
+                        phraseFin,
+                        key: BarreSeanceEnDirect.cleFin,
+                        style: style,
+                      ),
+                    ),
+                  )
+                else
+                  Text(
+                    phrase ?? t.tc.groupe.temps.prolongee,
+                    key: phraseFin != null ? BarreSeanceEnDirect.cleFin : null,
+                    style: style,
+                  ),
+                // Point 7 : le son de la cloche refuse, le meme lien que
+                // dans la salle ouverte (ce toucher est le geste que le
+                // navigateur attend).
+                if (vivante?.finSeance case final PiloteFinSeance fin
+                    when !horsLigne &&
+                        fin.affiche == AfficheFinSeance.finie &&
+                        fin.clocheMuette) ...<Widget>[
+                  Ecart.vXs,
+                  LienFleche(
+                    key: BarreSeanceEnDirect.cleEntendreCloche,
+                    libelle: t.salle.finSeance.entendreCloche,
+                    fleche: false,
+                    icone: AppIcons.audio,
+                    onPress: () => unawaited(fin.entendreCloche()),
+                  ),
+                ],
                 if (peutParler && !horsLigne) ...<Widget>[
                   Ecart.vXs,
                   _MicroDeLaBarre(moteur: moteur, mot: true, style: style),
