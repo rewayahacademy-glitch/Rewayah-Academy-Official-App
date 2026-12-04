@@ -6,10 +6,14 @@
 // 412 et 1280, en francais et en arabe, l'eleve et l'enseignant : le haut du
 // bandeau est sous le bas de l'en-tete et de tout chrono, et l'en-tete garde
 // exactement la place qu'il avait avant le bandeau.
+//
+// Revue finale du 04/12 (point 7) : aussi a 1440, en Interface guidee, et
+// avec « reduire les animations ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_horloge/chrono_seance.dart';
 import 'package:rewayah_academy/features/salle/fin_seance_salle.dart';
@@ -50,6 +54,9 @@ Future<void> _monter(
 }) async {
   await tester.pumpWidget(
     hoteCapture(
+      interfaceMode: role == RoleSeance.guidee
+          ? InterfaceMode.enfant
+          : InterfaceMode.standard,
       CoucheFinSeance(
         seanceId: 's1',
         actif: actif,
@@ -136,60 +143,80 @@ void main() {
   const List<(Size, double)> cadres = <(Size, double)>[
     (Size(412, 915), 1),
     (Size(1280, 800), 1),
+    (Size(1440, 900), 1),
   ];
   for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
     for (final (Size cadre, double densite) in cadres) {
-      final String nom = '${cadre.width.toInt()} ${langue.name}';
+      for (final bool reduit in <bool>[false, true]) {
+        final String nom =
+            '${cadre.width.toInt()} ${langue.name}${reduit ? ' mouvement reduit' : ''}';
 
-      testWidgets('D $nom : eleve, la phrase de fin et le compte a rebours '
-          'sous l\'en-tete et le chrono, rien d\'autre ne bouge', (
-        WidgetTester tester,
-      ) async {
-        await tester.runAsync(() => LocaleSettings.setLocale(langue));
-        fixerVueCapture(tester, cadre, densite);
-        final _Horloge h = _Horloge();
-        await _monter(tester, RoleSeance.eleve, h);
-        await _verifier(
-          tester,
-          RoleSeance.eleve,
-          h,
-          Duration.zero,
-          CoucheFinSeance.cleFinie,
-        );
-        await _verifier(
-          tester,
-          RoleSeance.eleve,
-          h,
-          const Duration(minutes: 14, seconds: 18),
-          CoucheFinSeance.cleCompte,
-        );
-        expect(tester.takeException(), isNull);
-      });
+        Future<void> preparer(WidgetTester tester) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          fixerVueCapture(tester, cadre, densite);
+          if (reduit) {
+            tester.platformDispatcher.accessibilityFeaturesTestValue =
+                const FakeAccessibilityFeatures(disableAnimations: true);
+            addTearDown(
+              tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+            );
+          }
+        }
 
-      testWidgets('D $nom : enseignant, l\'avertissement et le grand compte a '
-          'rebours sous l\'en-tete et le chrono, rien d\'autre ne bouge', (
-        WidgetTester tester,
-      ) async {
-        await tester.runAsync(() => LocaleSettings.setLocale(langue));
-        fixerVueCapture(tester, cadre, densite);
-        final _Horloge h = _Horloge();
-        await _monter(tester, RoleSeance.enseignant, h);
-        await _verifier(
-          tester,
-          RoleSeance.enseignant,
-          h,
-          const Duration(minutes: 10),
-          CoucheFinSeance.cleAvertissement,
+        for (final RoleSeance eleve in <RoleSeance>[
+          RoleSeance.eleve,
+          RoleSeance.guidee,
+        ]) {
+          testWidgets('D $nom : ${eleve.name}, la phrase de fin et le compte a '
+              'rebours sous l\'en-tete et le chrono, rien d\'autre ne bouge', (
+            WidgetTester tester,
+          ) async {
+            await preparer(tester);
+            final _Horloge h = _Horloge();
+            await _monter(tester, eleve, h);
+            await _verifier(
+              tester,
+              eleve,
+              h,
+              Duration.zero,
+              CoucheFinSeance.cleFinie,
+            );
+            await _verifier(
+              tester,
+              eleve,
+              h,
+              const Duration(minutes: 14, seconds: 18),
+              CoucheFinSeance.cleCompte,
+            );
+            expect(tester.takeException(), isNull);
+          });
+        }
+
+        testWidgets(
+          'D $nom : enseignant, l\'avertissement et le grand compte a '
+          'rebours sous l\'en-tete et le chrono, rien d\'autre ne bouge',
+          (WidgetTester tester) async {
+            await preparer(tester);
+            final _Horloge h = _Horloge();
+            await _monter(tester, RoleSeance.enseignant, h);
+            await _verifier(
+              tester,
+              RoleSeance.enseignant,
+              h,
+              const Duration(minutes: 10),
+              CoucheFinSeance.cleAvertissement,
+            );
+            await _verifier(
+              tester,
+              RoleSeance.enseignant,
+              h,
+              const Duration(minutes: 14, seconds: 18),
+              CoucheFinSeance.cleCompteFort,
+            );
+            expect(tester.takeException(), isNull);
+          },
         );
-        await _verifier(
-          tester,
-          RoleSeance.enseignant,
-          h,
-          const Duration(minutes: 14, seconds: 18),
-          CoucheFinSeance.cleCompteFort,
-        );
-        expect(tester.takeException(), isNull);
-      });
+      }
     }
   }
 }

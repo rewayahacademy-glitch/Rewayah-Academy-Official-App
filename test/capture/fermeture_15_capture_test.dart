@@ -3,7 +3,8 @@
 // un compte a rebours ou bien un signal fort pour signaler a l'enseignant que
 // c'est bon. Il faut aussi la cloche qui sonne. »
 //
-// Scenes, a 412 (telephone) et 1280 (ordinateur), en francais et en arabe :
+// Scenes, a 412 (telephone), 1280 et 1440 (ordinateur), en francais et en
+// arabe :
 //   cloche       a la fin prevue, chez tous (l'eleve ici) ;
 //   cinq         « La salle ferme dans 5 minutes », chez l'enseignant ;
 //   (le bandeau et le compte a rebours sous l'en-tete et le chrono : D)
@@ -15,6 +16,15 @@
 //                « FERMETURE-15 » de `test/features/salle_test.dart`) ;
 //   coupe_eleve  la salle coupee par le serveur : « Seance terminee ».
 //
+// Revue finale du 04/12 :
+//   cloche_muette     (6) le son refuse : « Entendre la cloche » ; au
+//                     telephone, une seule ligne, le titre seul, le visage
+//                     de l'enseignant reste visible (5) ;
+//   cloche_guidee,
+//   compte_guidee     (7) l'eleve en Interface guidee ;
+//   cloche_reduit,
+//   compte_ens_reduit (7) « reduire les animations ».
+//
 // **Captures de test, pas de la vraie application** : la salle est celle des
 // donnees de demonstration (`DonneesSeanceDemo`), sans serveur ; l'horloge
 // est figee a l'instant de la scene. Sautees sans CAPTURE_DIR.
@@ -22,8 +32,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_horloge/chrono_seance.dart';
+import 'package:rewayah_academy/core/widgets/avatar_nom.dart'
+    show AvatarSansImage;
+import 'package:rewayah_academy/core/widgets/avatar_tile.dart';
+import 'package:rewayah_academy/core/widgets/cadre_visage.dart';
 import 'package:rewayah_academy/features/salle/fin_seance_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/actions_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart'
@@ -36,8 +51,12 @@ import '../support/demo/seance_demo.dart';
 import 'outil_capture.dart';
 
 class _Cloche implements JoueurCloche {
+  _Cloche({this.jouee = true});
+
+  final bool jouee;
+
   @override
-  Future<bool> sonner() async => true;
+  Future<bool> sonner() async => jouee;
 }
 
 void _rien() {}
@@ -52,6 +71,7 @@ final BornesChrono _bornes = BornesChrono(
 const List<(Size, double, String)> _cadres = <(Size, double, String)>[
   (Size(412, 915), 3, '412'),
   (Size(1280, 800), 1, '1280'),
+  (Size(1440, 900), 1, '1440'),
 ];
 
 // Revue adverse du 04/12 (F) : le chrono de la salle lit les memes bornes
@@ -73,52 +93,125 @@ Widget _couche(RoleSeance role) => CoucheFinSeance(
   child: _salle(role),
 );
 
-/// (nom, ecran, instant de l'horloge apres la fin prevue).
-final List<(String, Widget Function(), Duration)> _scenes =
-    <(String, Widget Function(), Duration)>[
-      ('cloche', () => _couche(RoleSeance.eleve), Duration.zero),
-      (
-        'cinq',
-        () => _couche(RoleSeance.enseignant),
-        const Duration(minutes: 10),
-      ),
-      (
-        'compte_ens',
-        () => _couche(RoleSeance.enseignant),
-        const Duration(minutes: 14, seconds: 18),
-      ),
-      (
-        'compte_eleve',
-        () => _couche(RoleSeance.eleve),
-        const Duration(minutes: 14, seconds: 18),
-      ),
-      (
-        'coupe_ens',
-        () => FinSeanceEnseignant(
-          vue: DonneesSeanceDemo.vue(RoleSeance.enseignant, EtatDemoSalle.fin)
-              .copyWith(
-                fin: FinSeance(
-                  finA: _fin.add(const Duration(minutes: 15)),
-                  cahierACompleter: true,
-                ),
-              ),
-          actions: ActionsSeance(onRetour: _rien, onNaviguer: (String _) {}),
-          onOuvrirCahier: _rien,
-          onRevenirJournee: _rien,
-          // Salle close par le serveur : aucun retour dans la salle.
-        ),
-        const Duration(minutes: 15),
-      ),
-      (
-        'coupe_eleve',
-        () => ResultatSeance(
-          issue: IssueSeance.terminee,
-          finA: _fin.add(const Duration(minutes: 15)),
-          onRetour: _rien,
-        ),
-        const Duration(minutes: 15),
-      ),
-    ];
+/// Une scene de recette : son nom, son ecran, l'instant de l'horloge apres
+/// la fin prevue, et ses conditions.
+typedef _Scene = (
+  String,
+  Widget Function(),
+  Duration, {
+  bool muette,
+  bool guidee,
+  bool reduit,
+});
+
+const Duration _compte = Duration(minutes: 14, seconds: 18);
+
+final List<_Scene> _scenes = <_Scene>[
+  (
+    'cloche',
+    () => _couche(RoleSeance.eleve),
+    Duration.zero,
+    muette: false,
+    guidee: false,
+    reduit: false,
+  ),
+  (
+    'cinq',
+    () => _couche(RoleSeance.enseignant),
+    const Duration(minutes: 10),
+    muette: false,
+    guidee: false,
+    reduit: false,
+  ),
+  (
+    'compte_ens',
+    () => _couche(RoleSeance.enseignant),
+    _compte,
+    muette: false,
+    guidee: false,
+    reduit: false,
+  ),
+  (
+    'compte_eleve',
+    () => _couche(RoleSeance.eleve),
+    _compte,
+    muette: false,
+    guidee: false,
+    reduit: false,
+  ),
+  (
+    'cloche_muette',
+    () => _couche(RoleSeance.eleve),
+    Duration.zero,
+    muette: true,
+    guidee: false,
+    reduit: false,
+  ),
+  (
+    'cloche_guidee',
+    () => _couche(RoleSeance.guidee),
+    Duration.zero,
+    muette: false,
+    guidee: true,
+    reduit: false,
+  ),
+  (
+    'compte_guidee',
+    () => _couche(RoleSeance.guidee),
+    _compte,
+    muette: false,
+    guidee: true,
+    reduit: false,
+  ),
+  (
+    'cloche_reduit',
+    () => _couche(RoleSeance.eleve),
+    Duration.zero,
+    muette: false,
+    guidee: false,
+    reduit: true,
+  ),
+  (
+    'compte_ens_reduit',
+    () => _couche(RoleSeance.enseignant),
+    _compte,
+    muette: false,
+    guidee: false,
+    reduit: true,
+  ),
+  (
+    'coupe_ens',
+    () => FinSeanceEnseignant(
+      vue: DonneesSeanceDemo.vue(RoleSeance.enseignant, EtatDemoSalle.fin)
+          .copyWith(
+            fin: FinSeance(
+              finA: _fin.add(const Duration(minutes: 15)),
+              cahierACompleter: true,
+            ),
+          ),
+      actions: ActionsSeance(onRetour: _rien, onNaviguer: (String _) {}),
+      onOuvrirCahier: _rien,
+      onRevenirJournee: _rien,
+      // Salle close par le serveur : aucun retour dans la salle.
+    ),
+    const Duration(minutes: 15),
+    muette: false,
+    guidee: false,
+    reduit: false,
+  ),
+  (
+    'coupe_eleve',
+    () => ResultatSeance(
+      issue: IssueSeance.terminee,
+      finA: _fin.add(const Duration(minutes: 15)),
+      onRetour: _rien,
+    ),
+    const Duration(minutes: 15),
+    muette: false,
+    guidee: false,
+    reduit: false,
+  ),
+];
 
 Future<void> _prendre(
   WidgetTester tester,
@@ -127,16 +220,25 @@ Future<void> _prendre(
   Duration apresFin, {
   required Size cadre,
   required double densite,
+  bool muette = false,
+  bool guidee = false,
+  bool reduit = false,
 }) async {
   fixerVueCapture(tester, cadre, densite);
+  if (reduit) {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  }
   final DateTime instant = _fin.add(apresFin);
   await tester.pumpWidget(
     hoteCapture(
       ecran,
+      interfaceMode: guidee ? InterfaceMode.enfant : InterfaceMode.standard,
       surcharges: <Override>[
         horlogeChronoProvider.overrideWithValue(() => instant),
         heureServeurConnueProvider.overrideWithValue(true),
-        joueurClocheProvider.overrideWithValue(_Cloche()),
+        joueurClocheProvider.overrideWithValue(_Cloche(jouee: !muette)),
         memoireClochesProvider.overrideWithValue(
           MemoireClochesAppareil(
             lire: (String _) => null,
@@ -148,8 +250,58 @@ Future<void> _prendre(
   );
   await stabiliser(tester);
   expect(tester.takeException(), isNull);
+  if (muette) {
+    // Point 6 : le son refuse se voit, et s'offre a l'ecoute.
+    expect(find.byKey(CoucheFinSeance.cleEntendreCloche), findsOneWidget);
+  }
+  _verifierVisages(tester);
   debugPrint('PNG ${await capturer(tester, nom)}');
   await tester.pumpWidget(const SizedBox());
+}
+
+/// Point 5 : la phrase de la fin ne cache aucun visage (cadre video de
+/// l'enseignant ou d'un eleve) au-dela de sa marge haute : le centre de
+/// chaque cadre reste visible.
+void _verifierVisages(WidgetTester tester) {
+  final Finder bandeau = find.byWidgetPredicate(
+    (Widget w) =>
+        w.key == CoucheFinSeance.cleFinie ||
+        w.key == CoucheFinSeance.cleCompte ||
+        w.key == CoucheFinSeance.cleAvertissement,
+  );
+  if (bandeau.evaluate().isEmpty) return;
+  final Rect b = tester.getRect(bandeau.first);
+  for (final Element e in find.byType(CadreVisage).evaluate()) {
+    final RenderObject? r = e.renderObject;
+    if (r is! RenderBox || !r.hasSize || r.size.isEmpty) continue;
+    final Rect visage = tester.getRect(
+      find.byElementPredicate((Element x) => x == e),
+    );
+    expect(
+      b.contains(visage.center),
+      isFalse,
+      reason: 'la phrase de fin $b cache le visage $visage',
+    );
+  }
+  // Sans video, le visage est le cercle du nom : jamais sous la phrase.
+  for (final Element e
+      in find
+          .descendant(
+            of: find.byType(AvatarSansImage),
+            matching: find.byType(AvatarTile),
+          )
+          .evaluate()) {
+    final RenderObject? r = e.renderObject;
+    if (r is! RenderBox || !r.hasSize || r.size.isEmpty) continue;
+    final Rect cercle = tester.getRect(
+      find.byElementPredicate((Element x) => x == e),
+    );
+    expect(
+      b.overlaps(cercle),
+      isFalse,
+      reason: 'la phrase de fin $b cache le visage $cercle',
+    );
+  }
 }
 
 void main() {
@@ -158,7 +310,14 @@ void main() {
     tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
     for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
-      for (final (String scene, Widget Function() ecran, Duration apres)
+      for (final (
+            String scene,
+            Widget Function() ecran,
+            Duration apres,
+            :bool muette,
+            :bool guidee,
+            :bool reduit,
+          )
           in _scenes) {
         for (final (Size cadre, double densite, String largeur) in _cadres) {
           final String nom = 'fermeture15_${scene}_${largeur}_${langue.name}';
@@ -171,6 +330,9 @@ void main() {
               apres,
               cadre: cadre,
               densite: densite,
+              muette: muette,
+              guidee: guidee,
+              reduit: reduit,
             );
           });
         }
