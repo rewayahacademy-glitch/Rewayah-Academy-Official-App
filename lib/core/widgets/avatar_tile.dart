@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_color_pair.dart';
+import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -51,7 +52,13 @@ class AvatarTile extends StatelessWidget {
     this.urlSignee,
     this.diametre,
     this.teinte,
+    this.imageDeTest,
   });
+
+  /// FLUIDITE-4 : une image fournie par un test (decodage differe), a la
+  /// place de l'URL signee. Jamais utilisee par l'application.
+  @visibleForTesting
+  final ImageProvider? imageDeTest;
 
   /// VISAGES (directeur, 12/11/2026) : la couleur de la personne pour le
   /// repli sans photo (le cadre de visage de la salle), ou `null` : la
@@ -81,21 +88,14 @@ class AvatarTile extends StatelessWidget {
       taille: taille,
     );
 
-    final Widget contenu = urlSignee == null || urlSignee!.isEmpty
+    final ImageProvider? image =
+        imageDeTest ??
+        (urlSignee == null || urlSignee!.isEmpty
+            ? null
+            : NetworkImage(urlSignee!));
+    final Widget contenu = image == null
         ? repli
-        : Image.network(
-            urlSignee!,
-            width: taille,
-            height: taille,
-            fit: BoxFit.cover,
-            // Meme repli que l'absence de photo : identique, jamais une erreur.
-            errorBuilder: (BuildContext _, Object _, StackTrace? _) => repli,
-            loadingBuilder: (
-              BuildContext _,
-              Widget enfant,
-              ImageChunkEvent? progression,
-            ) => progression == null ? enfant : repli,
-          );
+        : _Photo(image: image, repli: repli, taille: taille);
 
     return SizedBox(
       width: taille,
@@ -114,6 +114,71 @@ class AvatarTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// FLUIDITE-4 : la photo, posee AU-DESSUS des initiales.
+///
+/// Directeur, 03/12/2026 (video de son telephone, carte « A regarder ») :
+/// l'avatar passait par trois etats, la lettre, puis un cercle vide, puis la
+/// photo. Le cercle vide venait du `loadingBuilder` : il rendait l'image des
+/// que le telechargement finissait, AVANT son premier decodage, donc une image
+/// encore vide. Desormais les initiales restent dessous tant qu'aucune image
+/// n'est peinte (`frame == null`), et la photo arrive par un fondu
+/// ([AppMouvement.apparition]) ; deja en memoire (`wasSynchronouslyLoaded`),
+/// elle s'affiche sans fondu ; en mouvement reduit, sans fondu non plus.
+/// `gaplessPlayback` : quand l'URL signee change (nouvelle signature), la
+/// photo deja vue reste a l'ecran jusqu'a la suivante, jamais un retour aux
+/// initiales.
+class _Photo extends StatefulWidget {
+  const _Photo({
+    required this.image,
+    required this.repli,
+    required this.taille,
+  });
+
+  final ImageProvider image;
+  final Widget repli;
+  final double taille;
+
+  @override
+  State<_Photo> createState() => _PhotoEtat();
+}
+
+class _PhotoEtat extends State<_Photo> {
+  /// Vrai des qu'une image a ete peinte : une nouvelle URL ne fait plus
+  /// revenir les initiales (la precedente reste, `gaplessPlayback`).
+  bool _vue = false;
+
+  @override
+  Widget build(BuildContext context) => Image(
+    image: widget.image,
+    width: widget.taille,
+    height: widget.taille,
+    fit: BoxFit.cover,
+    gaplessPlayback: true,
+    // Meme repli que l'absence de photo : identique, jamais une erreur.
+    errorBuilder: (BuildContext _, Object _, StackTrace? _) => widget.repli,
+    frameBuilder:
+        (BuildContext contexte, Widget enfant, int? image, bool synchrone) {
+          if (synchrone) {
+            _vue = true;
+            return enfant;
+          }
+          if (image != null) _vue = true;
+          return Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              widget.repli,
+              AnimatedOpacity(
+                opacity: _vue ? 1 : 0,
+                duration: AppMouvement.duree(contexte, AppMouvement.apparition),
+                curve: AppMouvement.entree,
+                child: enfant,
+              ),
+            ],
+          );
+        },
+  );
 }
 
 class _Initiales extends StatelessWidget {
