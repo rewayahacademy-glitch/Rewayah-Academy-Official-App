@@ -6,6 +6,9 @@ import 'package:http/http.dart' as http;
 import 'package:rewayah_academy/core/coran/service_coran.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/livres/chargeur_livres.dart'
+    show EchecLivre, MotifEchecLivre;
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
@@ -707,6 +710,106 @@ void main() {
       expect(moteur.contenusPresentesDemandes.length, 1);
       expect(moteur.contenusPresentesDemandes.single.page, 43);
       expect(find.textContaining("n'a pas pu être lue"), findsNothing);
+    });
+
+    // Revue du pilote (04/12, points 3 et 4) : la phrase vient de la lecture
+    // qui vient d'echouer, jamais d'une erreur plus ancienne en cache ; hors
+    // ligne passe avant toute cause ; une page lue mais vide le dit.
+    Future<(FauxMoteurSalle, Map<int, Object>, Map<int, List<VersetCoran>>)>
+    monterAvecVoisineEnEchec(
+      WidgetTester tester, {
+      bool horsLigne = false,
+    }) async {
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      await moteur.rejoindre(_acces());
+      final Map<int, Object> erreurs = <int, Object>{
+        43: http.ClientException('coupure'),
+      };
+      final Map<int, List<VersetCoran>> pages = <int, List<VersetCoran>>{
+        42: <VersetCoran>[_verset(sourate: 2, numero: 255, page: 42)],
+      };
+      final _FauxCoran coran = _FauxCoran(
+        pages: pages,
+        catalogue: const <Sourate>[_baqara],
+        erreurs: erreurs,
+      );
+      await _monter(
+        tester,
+        surcharges: <Override>[
+          ..._surcharges(moteur: moteur, coran: coran),
+          if (horsLigne)
+            horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(true)),
+        ],
+      );
+      moteur.publierContenu(_contenu());
+      await tester.pumpAndSettle();
+      return (moteur, erreurs, pages);
+    }
+
+    testWidgets('la cause dite est celle de la relecture, pas l ancienne', (
+      WidgetTester tester,
+    ) async {
+      final (FauxMoteurSalle moteur, Map<int, Object> erreurs, _) =
+          await monterAvecVoisineEnEchec(tester);
+      // Prechargee : le reseau. Relue au toucher : le serveur refuse.
+      erreurs[43] = const EchecLivre(MotifEchecLivre.serveur, 'p43 : 403');
+      await tester.tap(_fleche('nav-suivant'));
+      await tester.pumpAndSettle();
+
+      expect(moteur.contenusPresentesDemandes, isEmpty);
+      expect(
+        find.textContaining(t.tc.coran.echecPage.salleServeur),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(t.tc.coran.echecPage.salleReseau),
+        findsNothing,
+      );
+    });
+
+    testWidgets('hors ligne passe avant la cause : jamais « ce n est pas '
+        'votre reseau »', (WidgetTester tester) async {
+      final (FauxMoteurSalle moteur, Map<int, Object> erreurs, _) =
+          await monterAvecVoisineEnEchec(tester, horsLigne: true);
+      erreurs[43] = const EchecLivre(MotifEchecLivre.serveur, 'p43 : 403');
+      await tester.tap(_fleche('nav-suivant'));
+      await tester.pumpAndSettle();
+
+      expect(moteur.contenusPresentesDemandes, isEmpty);
+      expect(
+        find.textContaining(t.tc.coran.echecPage.salleAttendreReseau),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(t.tc.coran.echecPage.salleServeur),
+        findsNothing,
+      );
+    });
+
+    testWidgets('relue mais vide : la page vide, pas l ancienne erreur', (
+      WidgetTester tester,
+    ) async {
+      final (
+        FauxMoteurSalle moteur,
+        Map<int, Object> erreurs,
+        Map<int, List<VersetCoran>> pages,
+      ) = await monterAvecVoisineEnEchec(
+        tester,
+      );
+      erreurs.clear();
+      pages[43] = <VersetCoran>[];
+      await tester.tap(_fleche('nav-suivant'));
+      await tester.pumpAndSettle();
+
+      expect(moteur.contenusPresentesDemandes, isEmpty);
+      expect(
+        find.textContaining(t.tc.coran.echecPage.presentationVide(page: 43)),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(t.tc.coran.echecPage.salleReseau),
+        findsNothing,
+      );
     });
 
     testWidgets('le texte qui arrive se dit par un squelette', (

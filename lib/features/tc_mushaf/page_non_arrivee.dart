@@ -72,8 +72,23 @@ RegistrePageNonArrivee registrePageNonArrivee(TextesLecteurCoran? enrobage) =>
 
 /// La phrase de la cause seule (sans titre) : aussi lue par le panneau de
 /// l'enseignant quand une page qu'il voulait presenter n'a pas pu etre lue.
-String phraseCausePage(CauseEchecPage cause, RegistrePageNonArrivee registre) {
+///
+/// [horsLigne] l'emporte sur la cause, comme dans [textesPageNonArrivee]
+/// (revue du pilote du 04/12) : jamais « ce n'est pas votre reseau » a un
+/// appareil coupe.
+String phraseCausePage(
+  CauseEchecPage cause,
+  RegistrePageNonArrivee registre, {
+  bool horsLigne = false,
+}) {
   final Traductions$tc$coran$echecPage$fr e = t.tc.coran.echecPage;
+  if (horsLigne) {
+    return switch (registre) {
+      RegistrePageNonArrivee.salle => e.salleAttendreReseau,
+      RegistrePageNonArrivee.vouvoiement => e.horsLigneVous,
+      RegistrePageNonArrivee.tutoiement => e.horsLigne,
+    };
+  }
   return switch (registre) {
     RegistrePageNonArrivee.salle => switch (cause) {
       CauseEchecPage.reseau => e.salleReseau,

@@ -12011,6 +12011,7 @@
         "salleInconnue": "Le cours continue. Réessayez.",
         "salleTitreHorsLigne": "Vous êtes hors ligne",
         "salleHorsLigne": "La page {page} s'affichera d'elle-même quand le réseau reviendra.",
+        "salleAttendreReseau": "Réessayez quand le réseau sera revenu.",
         "presentation": "La page {page} n'a pas pu être lue. Rien n'a été envoyé à votre classe.",
         "presentationVide": "La page {page} n'a pas de texte installé. Rien n'a été envoyé à votre classe."
       },

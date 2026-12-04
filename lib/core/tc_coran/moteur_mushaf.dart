@@ -104,7 +104,7 @@ pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
         ? null
         : causeEchecDe(
             erreur,
-            horsLigne: ref.read(horsLigneProvider).value ?? false,
+            horsLigne: ref.watch(horsLigneProvider).value ?? false,
           ),
     pageDemandee: numero,
     page: page.hasValue && !layoutEnLecture && !layoutEnEchec

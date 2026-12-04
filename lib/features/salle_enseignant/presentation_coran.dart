@@ -81,6 +81,10 @@ enum SortPresentation {
   introuvable,
 }
 
+/// L'issue d'une presentation de page, avec l'erreur de la lecture qui vient
+/// d'echouer (`null` : lue mais vide, ou partie).
+typedef IssuePresentationPage = ({SortPresentation sort, Object? erreur});
+
 /// Les deux gestes de presentation de l'enseignant.
 ///
 /// Une classe et non deux fonctions libres : les deux gestes partagent la meme
@@ -114,7 +118,14 @@ class PresentateurCoran {
   /// l'ecran de l'enseignant pendant la lecture (l'ancienne page reste) ; la
   /// classe ne la recoit qu'une fois lue. Une page illisible ou vide ne se
   /// presente jamais ([SortPresentation.introuvable]).
-  Future<SortPresentation> presenterPage(int page) async {
+  Future<SortPresentation> presenterPage(int page) async =>
+      (await presenterPageDetaillee(page)).sort;
+
+  /// [presenterPage], avec l'erreur de la lecture qui vient d'echouer
+  /// (CHARGEMENT-CODE-1, revue du pilote du 04/12) : la cause dite a
+  /// l'enseignant vient de CETTE lecture, jamais d'une erreur plus ancienne
+  /// gardee en cache. `introuvable` sans erreur : la page est lue, mais vide.
+  Future<IssuePresentationPage> presenterPageDetaillee(int page) async {
     final AsyncValue<PageCorpus?> deja = _ref.read(pageCorpusProvider(page));
     final PageCorpus? lue;
     if (deja.hasValue && !deja.hasError) {
@@ -136,23 +147,24 @@ class PresentateurCoran {
         } else {
           lue = await _ref.read(pageCorpusProvider(page).future);
         }
-      } on Object {
+      } on Object catch (erreur) {
         // La lecture a echoue : on ne sait pas situer la page, rien ne part.
-        return SortPresentation.introuvable;
+        return (sort: SortPresentation.introuvable, erreur: erreur);
       } finally {
         preparation.finir(page);
       }
     }
     final List<VersetCorpus> versets = lue?.versets ?? const <VersetCorpus>[];
     if (versets.isEmpty) {
-      return SortPresentation.introuvable;
+      return (sort: SortPresentation.introuvable, erreur: null);
     }
     final VersetCorpus premier = versets.first;
-    return _presenter(
+    final SortPresentation sort = await _presenter(
       page: page,
       sourate: premier.sourate,
       verset: premier.numero,
     );
+    return (sort: sort, erreur: null);
   }
 
   /// Presente un verset, « 2:255 », en situant d'abord sa page.

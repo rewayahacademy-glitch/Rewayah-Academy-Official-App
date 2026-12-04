@@ -3603,6 +3603,7 @@
         "salleInconnue": "يستمر الدرس. أعد المحاولة.",
         "salleTitreHorsLigne": "أنت غير متصل بالشبكة",
         "salleHorsLigne": "ستظهر الصفحة ⁨{page}⁩ وحدها عند عودة الشبكة.",
+        "salleAttendreReseau": "أعد المحاولة عند عودة الشبكة.",
         "presentation": "تعذّرت قراءة الصفحة ⁨{page}⁩. لم يُرسل شيء إلى فصلك.",
         "presentationVide": "لا يوجد نص مثبّت في الصفحة ⁨{page}⁩. لم يُرسل شيء إلى فصلك."
       },

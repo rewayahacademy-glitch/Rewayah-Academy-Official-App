@@ -44539,6 +44539,9 @@ class Traductions$tc$coran$echecPage$fr {
 	/// fr: 'La page {page} s'affichera d'elle-même quand le réseau reviendra.'
 	String salleHorsLigne({required Object page}) => 'La page ${page} s\'affichera d\'elle-même quand le réseau reviendra.';
 
+	/// fr: 'Réessayez quand le réseau sera revenu.'
+	String get salleAttendreReseau => 'Réessayez quand le réseau sera revenu.';
+
 	/// fr: 'La page {page} n'a pas pu être lue. Rien n'a été envoyé à votre classe.'
 	String presentation({required Object page}) => 'La page ${page} n\'a pas pu être lue. Rien n\'a été envoyé à votre classe.';
 
@@ -77894,6 +77897,7 @@ extension on Traductions {
 			'tc.coran.echecPage.salleInconnue' => 'Le cours continue. Réessayez.',
 			'tc.coran.echecPage.salleTitreHorsLigne' => 'Vous êtes hors ligne',
 			'tc.coran.echecPage.salleHorsLigne' => ({required Object page}) => 'La page ${page} s\'affichera d\'elle-même quand le réseau reviendra.',
+			'tc.coran.echecPage.salleAttendreReseau' => 'Réessayez quand le réseau sera revenu.',
 			'tc.coran.echecPage.presentation' => ({required Object page}) => 'La page ${page} n\'a pas pu être lue. Rien n\'a été envoyé à votre classe.',
 			'tc.coran.echecPage.presentationVide' => ({required Object page}) => 'La page ${page} n\'a pas de texte installé. Rien n\'a été envoyé à votre classe.',
 			'tc.coran.modes.mushaf' => 'Page du mushaf',
@@ -78325,9 +78329,9 @@ extension on Traductions {
 			'adulte.recharge.paiementIndisponiblePhrase' => 'Aucun paiement n\'a été effectué. Le paiement en ligne n\'est pas encore ouvert dans l\'application.',
 			'adulte.recharge.formules.trimestriel' => ({required Object montant}) => '${montant} pour 3 mois, payés d\'avance',
 			'adulte.recharge.formules.annuel' => ({required Object montant}) => '${montant} pour 12 mois, payés d\'avance',
-			'adulte.recharge.detteFamilleLigne' => 'Frais dus par la famille',
 			_ => null,
 		} ?? switch (path) {
+			'adulte.recharge.detteFamilleLigne' => 'Frais dus par la famille',
 			'adulte.recharge.fraisDusPhrase' => ({required Object montant}) => 'Votre famille doit ${montant}. Aucun mois d\'avance n\'est possible pour le moment : vous pouvez régler seulement ces frais.',
 			'adulte.recharge.fraisDusRegler' => ({required Object montant}) => 'Régler les frais dus (${montant})',
 			'adulte.recharge.fraisDusRetenus' => ({required Object montant}) => 'Frais dus retenus : ${montant}',
@@ -78839,9 +78843,9 @@ extension on Traductions {
 			'suiviFamille.etapes.classeCreee' => 'Classe créée',
 			'suiviFamille.etapes.enseignantAffecte' => 'Enseignant affecté',
 			'suiviFamille.etapes.eleveIntegre' => 'Élève intégré',
-			'suiviFamille.etapes.premiereSeance' => 'Première séance',
 			_ => null,
 		} ?? switch (path) {
+			'suiviFamille.etapes.premiereSeance' => 'Première séance',
 			'suiviFamille.etats.fait' => 'Fait',
 			'suiviFamille.etats.enCours' => 'En cours',
 			'suiviFamille.etats.aVenir' => 'À venir',
@@ -79353,9 +79357,9 @@ extension on Traductions {
 			'com.messages.images.refus.mineurRefuse' => 'Les images ne sont pas ouvertes aux comptes élèves de moins de 18 ans. Écrivez votre message sans image.',
 			'com.messages.images.refus.limiteHoraire' => 'Vous avez envoyé 20 images dans l\'heure : c\'est la limite. Réessayez dans une heure.',
 			'com.messages.images.refus.dejaUneImage' => 'Ce message a déjà reçu son image, ou son dépôt a été abandonné. Écrivez un nouveau message pour joindre une image.',
-			'com.messages.images.refus.depotIndisponible' => 'Le dépôt de cette image n\'est plus valable (trop ancien, ou déjà terminé). Écrivez un nouveau message pour joindre l\'image.',
 			_ => null,
 		} ?? switch (path) {
+			'com.messages.images.refus.depotIndisponible' => 'Le dépôt de cette image n\'est plus valable (trop ancien, ou déjà terminé). Écrivez un nouveau message pour joindre l\'image.',
 			'com.messages.images.refus.contenuDifferent' => 'Ce fichier n\'est pas une image du type annoncé. Choisissez une vraie photo.',
 			'com.messages.images.refus.objetIntrouvable' => 'L\'image n\'est pas arrivée entière sur le serveur. Réessayez.',
 			'com.messages.images.refus.stockageIndisponible' => 'Le stockage des images n\'a pas pris l\'envoi pour le moment : ce n\'est pas votre appareil. Réessayez dans quelques minutes.',
@@ -79867,9 +79871,9 @@ extension on Traductions {
 			'com.annonces.simple.champTitre' => 'Titre (facultatif)',
 			'com.annonces.simple.champTexte' => 'Message',
 			'com.annonces.simple.options' => 'Options',
-			'com.annonces.simple.programmer' => 'Programmer l\'envoi',
 			_ => null,
 		} ?? switch (path) {
+			'com.annonces.simple.programmer' => 'Programmer l\'envoi',
 			'com.annonces.simple.programmerDetail' => 'Choisissez un moment : l\'annonce l\'attend.',
 			'com.annonces.simple.courriel' => 'Envoyer aussi par courriel',
 			'com.annonces.simple.courrielDetail' => 'En plus de l\'application. Chacun peut se désinscrire de ces courriels.',
@@ -80381,9 +80385,9 @@ extension on Traductions {
 			'comptable.paiements.filtres.toutesClasses' => 'Toutes les classes',
 			'comptable.paiements.filtres.periode' => 'Période',
 			'comptable.paiements.filtres.toutesPeriodes' => 'Toutes les périodes',
-			'comptable.paiements.filtres.effacer' => 'Effacer les filtres',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.paiements.filtres.effacer' => 'Effacer les filtres',
 			'comptable.paiements.colonnes.beneficiaire' => 'Bénéficiaire',
 			'comptable.paiements.colonnes.type' => 'Type',
 			'comptable.paiements.colonnes.periode' => 'Période / objet',
@@ -80895,9 +80899,9 @@ extension on Traductions {
 			'comptable.validation.natures.paiementRecu' => 'Paiement reçu d\'une famille',
 			'comptable.validation.demandePar' => ({required Object demandeur, required Object date}) => 'Demandée par ${demandeur} le ${date}',
 			'comptable.validation.valideePar' => ({required Object decideur, required Object date}) => 'Validée par ${decideur} le ${date}',
-			'comptable.validation.refuseePar' => ({required Object decideur, required Object date}) => 'Refusée par ${decideur} le ${date}',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.validation.refuseePar' => ({required Object decideur, required Object date}) => 'Refusée par ${decideur} le ${date}',
 			'comptable.validation.motif' => ({required Object motif}) => 'Motif : ${motif}',
 			'comptable.validation.ouvrir' => ({required Object objet}) => 'Voir la demande : ${objet}',
 			'comptable.validation.votreDemandeTitre' => 'Votre propre demande',
@@ -81409,9 +81413,9 @@ extension on Traductions {
 			'juridique.confidentialite.s9.titre' => '9. Sécurité',
 			'juridique.confidentialite.s9.blocs.0' => 'Les règles d\'accès sont appliquées par le serveur. Les pièces d\'identité sont dans un espace privé, séparé des photos. Aucune protection n\'est absolue : si vous voyez un problème, écrivez-nous.',
 			'juridique.confidentialite.s10.titre' => '10. Les enfants',
-			'juridique.confidentialite.s10.blocs.0' => 'Les informations d\'un enfant sont données et gérées par son tuteur. Voir le texte Protection des enfants.',
 			_ => null,
 		} ?? switch (path) {
+			'juridique.confidentialite.s10.blocs.0' => 'Les informations d\'un enfant sont données et gérées par son tuteur. Voir le texte Protection des enfants.',
 			'juridique.cookies.titre' => 'Cookies',
 			'juridique.cookies.resume' => 'Ce que l\'application et le site gardent sur votre appareil.',
 			'juridique.cookies.intro' => 'L\'application et le site gardent peu de choses sur votre appareil. Voici lesquelles.',
@@ -81923,9 +81927,9 @@ extension on Traductions {
 			'snt.planning.refusChevauchementDate' => ({required Object quand}) => 'La date n\'est pas fixée : l\'enseignant a déjà une séance le ${quand}. Choisissez une autre heure ou un autre jour.',
 			'snt.planning.refusDatePassee' => 'La date n\'est pas fixée : ce moment est déjà passé. Choisissez un jour et une heure à venir.',
 			'snt.planning.refusDejaFixee' => 'La nouvelle date de cette séance est déjà fixée, peut-être depuis un autre appareil. Fermez cette fenêtre : la séance est dans le planning.',
-			'snt.planning.refusClasseClose' => 'La date n\'est pas fixée : la classe est close. Aucune séance ne peut plus y être prévue.',
 			_ => null,
 		} ?? switch (path) {
+			'snt.planning.refusClasseClose' => 'La date n\'est pas fixée : la classe est close. Aucune séance ne peut plus y être prévue.',
 			'snt.planning.refusNonAutorisee' => 'La date n\'est pas fixée : ce compte ne peut pas fixer de date. Connectez-vous avec un compte de la direction.',
 			'snt.planning.erreur' => 'La date n\'est pas confirmée : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
 			'a3bis.salle.titulaireEntreTitre' => 'L\'enseignant de la classe est arrivé',
@@ -82437,9 +82441,9 @@ extension on Traductions {
 			'suiviPedagogique.matiereSecondaire' => 'Matière secondaire',
 			'suiviPedagogique.depuis' => 'Dans cette étape depuis le',
 			'suiviPedagogique.dateJour' => ({required Object numero, required Object mois, required Object annee}) => '${numero} ${mois} ${annee}',
-			'suiviPedagogique.dureePrevue' => 'Durée de l\'étape',
 			_ => null,
 		} ?? switch (path) {
+			'suiviPedagogique.dureePrevue' => 'Durée de l\'étape',
 			'suiviPedagogique.chemin' => ({required Object niveau}) => '${niveau}, étape par étape',
 			'suiviPedagogique.dureesEtape' => ({required Object prevue, required Object limite}) => '${prevue} semaines prévues, ${limite} au plus',
 			'suiviPedagogique.horizonNiveau' => ({required Object niveau}) => '${niveau} : fin au plus tard le',
@@ -82951,9 +82955,9 @@ extension on Traductions {
 			'onboarding.niveau.il.courante' => 'Il lit déjà le Coran',
 			'onboarding.niveau.il.memo' => 'Il a déjà mémorisé une partie',
 			'onboarding.niveau.elle.debut' => 'Elle débute avec les lettres',
-			'onboarding.niveau.elle.aide' => 'Elle reconnaît les lettres',
 			_ => null,
 		} ?? switch (path) {
+			'onboarding.niveau.elle.aide' => 'Elle reconnaît les lettres',
 			'onboarding.niveau.elle.lente' => 'Elle lit lentement',
 			'onboarding.niveau.elle.courante' => 'Elle lit déjà le Coran',
 			'onboarding.niveau.elle.memo' => 'Elle a déjà mémorisé une partie',
@@ -83465,9 +83469,9 @@ extension on Traductions {
 			'ge.equipe.capacites.rubriques.inscriptions.voir.aide' => 'Lire les demandes d\'inscription, les inscriptions interrompues et les refus.',
 			'ge.equipe.capacites.rubriques.inscriptions.decider.titre' => 'Décider une inscription',
 			'ge.equipe.capacites.rubriques.inscriptions.decider.aide' => 'Accepter, refuser, annuler une décision, ou accepter et placer dans une classe.',
-			'ge.equipe.capacites.rubriques.inscriptions.contacter.titre' => 'Écrire aux familles en demande',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.capacites.rubriques.inscriptions.contacter.titre' => 'Écrire aux familles en demande',
 			'ge.equipe.capacites.rubriques.inscriptions.contacter.aide' => 'Envoyer un e-mail, demander des précisions, ouvrir le WhatsApp d\'une famille.',
 			'ge.equipe.capacites.rubriques.inscriptions.inviter.titre' => 'Inviter une famille',
 			'ge.equipe.capacites.rubriques.inscriptions.inviter.aide' => 'Envoyer ou relancer une invitation à s\'inscrire.',
@@ -83979,9 +83983,9 @@ extension on Traductions {
 			'ge.moteurs.raisons.horaire_par_moments' => 'Les moments de la journée correspondent',
 			'ge.moteurs.raisons.horaire_different' => 'Horaire éloigné de la demande',
 			'ge.moteurs.raisons.horaire_inconnu' => 'L\'horaire voulu n\'est pas connu',
-			'ge.moteurs.raisons.niveau_identique' => 'Même niveau',
 			_ => null,
 		} ?? switch (path) {
+			'ge.moteurs.raisons.niveau_identique' => 'Même niveau',
 			'ge.moteurs.raisons.niveau_voisin' => 'Niveau voisin',
 			'ge.moteurs.raisons.niveau_different' => 'Niveau éloigné',
 			'ge.moteurs.raisons.niveau_inconnu' => 'Le niveau n\'est pas connu',
@@ -84493,9 +84497,9 @@ extension on Traductions {
 			'nomsDoubles.verif.motif.motRepeteDansPrenom' => 'Le même mot est écrit deux fois dans le prénom.',
 			'nomsDoubles.verif.motif.nomSuppose' => 'Le nom de famille de l\'enfant a été repris du titulaire sans que la famille l\'ait confirmé.',
 			'nomsDoubles.verif.motif.autre' => 'Ce nom demande un regard de la direction.',
-			'nomsDoubles.verif.role.student' => 'Élève',
 			_ => null,
 		} ?? switch (path) {
+			'nomsDoubles.verif.role.student' => 'Élève',
 			'nomsDoubles.verif.role.guardian' => 'Titulaire',
 			'nomsDoubles.verif.vue.titre' => 'Noms à vérifier',
 			'nomsDoubles.verif.vue.intro' => 'Ces noms ont un mot en double ou n\'ont pas été confirmés par la famille. Ouvrez le dossier, puis confirmez le nom ou corrigez-le : rien n\'est corrigé tout seul.',

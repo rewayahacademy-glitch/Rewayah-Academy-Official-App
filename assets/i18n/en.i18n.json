@@ -12023,6 +12023,7 @@
         "salleInconnue": "The lesson continues. Try again.",
         "salleTitreHorsLigne": "You are offline",
         "salleHorsLigne": "Page {page} will appear by itself when the network comes back.",
+        "salleAttendreReseau": "Try again when the network is back.",
         "presentation": "Page {page} could not be read. Nothing was sent to your class.",
         "presentationVide": "Page {page} has no text installed. Nothing was sent to your class."
       },

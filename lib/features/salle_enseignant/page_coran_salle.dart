@@ -228,7 +228,7 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
           ? vue.causeEchec ?? CauseEchecPage.inconnue
           : causeEchecDe(
               page.error,
-              horsLigne: ref.read(horsLigneProvider).value ?? false,
+              horsLigne: ref.watch(horsLigneProvider).value ?? false,
             ),
       onReessayer: () => _relire(numero),
       registre: RegistrePageNonArrivee.salle,

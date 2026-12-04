@@ -12,7 +12,6 @@ import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/tc_coran/moteur_mushaf.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
-import '../../core/tc_coran/port_corpus_coran.dart' show PageCorpus;
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -150,20 +149,33 @@ class _CorpsEtat extends ConsumerState<_Corps> {
   ///
   /// CHARGEMENT-CODE-1 : l'echec d'une page parle d'une page, et dit la
   /// cause (K-59) ; « ce verset » ne vaut que pour un verset choisi.
-  Future<void> _presenterPage(int page) => _demander(
-    () => ref.read(presentateurCoranProvider).presenterPage(page),
-    echec: () => _echecPage(page),
-  );
+  Future<void> _presenterPage(int page) async {
+    Object? erreur;
+    await _demander(() async {
+      final IssuePresentationPage issue = await ref
+          .read(presentateurCoranProvider)
+          .presenterPageDetaillee(page);
+      erreur = issue.erreur;
+      return issue.sort;
+    }, echec: () => _echecPage(page, erreur));
+  }
 
-  /// La phrase d'une page qui n'a pas pu etre presentee, d'apres la lecture
-  /// que le presentateur vient de faire (le meme cache).
-  String _echecPage(int page) {
-    final AsyncValue<PageCorpus?> lue = ref.read(pageCorpusProvider(page));
-    if (!lue.hasError) {
-      return t.tc.coran.echecPage.presentationVide(page: page);
+  /// La phrase d'une page qui n'a pas pu etre presentee, d'apres l'erreur de
+  /// la lecture qui vient d'echouer (revue du pilote du 04/12 : jamais une
+  /// erreur plus ancienne gardee en cache). Sans erreur, la page est lue mais
+  /// vide. Hors ligne, ce fait passe avant toute cause, comme au lecteur.
+  String _echecPage(int page, Object? erreur) {
+    final Traductions$tc$coran$echecPage$fr e = t.tc.coran.echecPage;
+    if (erreur == null) {
+      return e.presentationVide(page: page);
     }
-    return '${t.tc.coran.echecPage.presentation(page: page)} '
-        '${phraseCausePage(causeEchecDe(lue.error, horsLigne: ref.read(horsLigneProvider).value ?? false), RegistrePageNonArrivee.salle)}';
+    final bool horsLigne = ref.read(horsLigneProvider).value ?? false;
+    final String cause = phraseCausePage(
+      causeEchecDe(erreur, horsLigne: horsLigne),
+      RegistrePageNonArrivee.salle,
+      horsLigne: horsLigne,
+    );
+    return '${e.presentation(page: page)} $cause';
   }
 
   /// Ouvre la bibliotheque, puis presente ce qui y a ete choisi.
@@ -209,6 +221,9 @@ class _CorpsEtat extends ConsumerState<_Corps> {
 
   @override
   Widget build(BuildContext context) {
+    // Ecoute de l'etat du reseau : une simple lecture rendrait « en attente »
+    // tant que personne n'ecoute, et la phrase ignorerait le hors-ligne.
+    ref.watch(horsLigneProvider);
     final VuePresentation vue = widget.vue;
     final Widget contenu = switch (vue.contenu) {
       final ContenuPresente pointeur => PageCoranPresentee(contenu: pointeur),
