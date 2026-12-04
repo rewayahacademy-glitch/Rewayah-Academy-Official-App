@@ -108,10 +108,14 @@ class OffresAdminDemo implements PortOffresAdmin {
     required List<int> jours,
     required int heureLocale,
     int? dureeMinutes,
+    int minuteLocale = 0,
   }) async {
     await _attendre();
     if (jours.isEmpty) {
       throw OffreAdminRefusee(t.admin.offres.serveur.jourManquant);
+    }
+    if (minuteLocale < 0 || minuteLocale > 45 || minuteLocale % 15 != 0) {
+      throw OffreAdminRefusee(t.horairesMinutes.minuteRefusee);
     }
     final List<int> tries = (<int>{...jours}.toList()..sort());
     final PublicOffre public = PublicOffre.depuisSql(typePublic);
