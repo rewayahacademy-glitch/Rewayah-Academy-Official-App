@@ -931,6 +931,47 @@ void main() {
       expect(find.byKey(ImageDeBulle.cleReflet), findsNothing);
       expect(find.byType(AnimatedOpacity), findsNothing);
     });
+
+    testWidgets('point 7 (revue adverse) : une bulle en echec ne clignote pas '
+        'au renouvellement de son adresse ; la phrase et « Reessayer » restent '
+        'jusqu\'a ce que la nouvelle adresse soit peinte', (
+      WidgetTester tester,
+    ) async {
+      fixerVue(tester, const Size(390, 844));
+      const String objet = 'https://r2.test/fil/img-c3/miniature.webp';
+      Widget monter(AdresseImage adresse) => bulle(
+        adresse: adresse,
+        secours: () async => throw const EchecImage(RefusImage.reseau),
+      );
+      await tester.pumpWidget(monter(_illisible('$objet?X-Amz-Signature=1')));
+      await _laisserCharger(tester);
+      expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
+      // Nouvelle adresse, qui met du temps a venir du stockage : la phrase et
+      // « Reessayer » restent, sans reflet, tant qu'elle n'est pas peinte.
+      debugNetworkImageHttpClientProvider = _ClientPendant.new;
+      try {
+        await tester.pumpWidget(
+          monter(
+            AdresseImage(
+              url: '$objet?X-Amz-Signature=2',
+              expireLe: DateTime.utc(2099),
+            ),
+          ),
+        );
+        for (int i = 0; i < 5; i++) {
+          expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
+          expect(find.byKey(ImageDeBulle.cleReflet), findsNothing);
+          await tester.pump(const Duration(seconds: 1));
+        }
+      } finally {
+        debugNetworkImageHttpClientProvider = null;
+      }
+      // Une adresse qui se peint retire la phrase.
+      await tester.pumpWidget(monter(_octets('$objet?X-Amz-Signature=3', png)));
+      await _laisserCharger(tester);
+      expect(_peint(tester, png), isTrue);
+      expect(find.byKey(ImageDeBulle.cleEchec), findsNothing);
+    });
   });
 
   group('revue du 04/12, l\'apercu en grand', () {

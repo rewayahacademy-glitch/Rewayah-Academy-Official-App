@@ -212,6 +212,11 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
   /// dessous jusqu'a ce que le nouvel objet soit peint.
   AdresseImage? _dessous;
 
+  /// C3 (revue du 04/12, point 7) : la phrase d'echec affichee, gardee avec
+  /// « Reessayer » tant que la nouvelle adresse (renouvellement) n'est pas
+  /// peinte : la bulle en echec ne clignote pas.
+  String? _phraseGardee;
+
   /// La minuterie de la source affichee : sans image a l'echeance, elle
   /// compte comme en echec ([AppDelais.imageSansCadre]). Suspendue quand
   /// l'application n'est pas au premier plan, et annulee des que les octets
@@ -418,6 +423,7 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
       final _Source? s = _sourceEnErreur;
       _erreur = null;
       _sourceEnErreur = null;
+      _phraseGardee = null;
       if (s != null) {
         _demandees.remove(s);
         return;
@@ -497,6 +503,9 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
           _signaler(() {
             _peinte = source;
             _dessous = null;
+            _erreur = null;
+            _sourceEnErreur = null;
+            _phraseGardee = null;
           });
         }
         if (synchrone || _peinte == source) return enfant;
@@ -555,18 +564,32 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
     final bool peinte = affichee != null && _peinte == affichee.$1;
     // Le reflet tourne tant que les pixels n'arrivent pas, et s'arrete des la
     // premiere image, a la premiere erreur, ou quand tout a echoue.
-    final bool reflet =
-        w.attend && !peinte && !abandonne && !enErreur && _dessous == null;
-    final bool sombre = Theme.of(context).brightness == Brightness.dark;
-    final Widget surface = ColoredBox(color: fond);
     final Object? erreur = _erreur;
-    final String? phrase = affichee != null
+    String? phrase = affichee != null
         ? null
         : erreur is EchecImage && erreur.refus == RefusImage.limiteLecture
         ? phraseRefusImage(RefusImage.limiteLecture)
         : enErreur || abandonne && w.attend
         ? t.com.messages.images.affichageEchec
         : null;
+    if (phrase != null) {
+      _phraseGardee = phrase;
+    } else if (peinte) {
+      _phraseGardee = null;
+    } else {
+      // Une nouvelle adresse est arrivee pendant l'echec : la phrase et
+      // « Reessayer » restent jusqu'a ce qu'elle soit peinte.
+      phrase = _phraseGardee;
+    }
+    final bool reflet =
+        w.attend &&
+        !peinte &&
+        !abandonne &&
+        !enErreur &&
+        _dessous == null &&
+        phrase == null;
+    final bool sombre = Theme.of(context).brightness == Brightness.dark;
+    final Widget surface = ColoredBox(color: fond);
     return Semantics(
       image: true,
       label: t.com.messages.images.imageJointe,
