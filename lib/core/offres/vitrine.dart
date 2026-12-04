@@ -430,7 +430,7 @@ enum ModeVoeuVitrine {
 @immutable
 class CreneauVoeu {
   /// Cree un creneau de voeu.
-  const CreneauVoeu({required this.jour, required this.heure});
+  const CreneauVoeu({required this.jour, required this.heure, this.minute = 0});
 
   /// Le jour ISO, 1 pour lundi.
   final int jour;
@@ -438,18 +438,26 @@ class CreneauVoeu {
   /// L'heure chez la famille, 0 a 23.
   final int heure;
 
-  /// Le JSON envoye au serveur.
+  /// La minute chez la famille (0, 15, 30 ou 45 ; HORAIRES-MINUTES).
+  final int minute;
+
+  /// Le JSON envoye au serveur : la minute seulement quand elle n'est pas 0
+  /// (un voeu a l'heure pile garde la forme d'avant).
   Map<String, Object> versJson() => <String, Object>{
     'jour': jour,
     'heure': heure,
+    if (minute != 0) 'minute': minute,
   };
 
   @override
   bool operator ==(Object other) =>
-      other is CreneauVoeu && other.jour == jour && other.heure == heure;
+      other is CreneauVoeu &&
+      other.jour == jour &&
+      other.heure == heure &&
+      other.minute == minute;
 
   @override
-  int get hashCode => Object.hash(jour, heure);
+  int get hashCode => Object.hash(jour, heure, minute);
 }
 
 /// Le voeu de la recherche : les trois jours et l'heure choisis dans le
@@ -522,6 +530,7 @@ class SujetVitrine {
             CreneauVoeu(
               jour: _entier(_carte(c)['jour']),
               heure: _entier(_carte(c)['heure']),
+              minute: _entier(_carte(c)['minute']),
             ),
       ],
       prerequis: <PrerequisVitrine>[
