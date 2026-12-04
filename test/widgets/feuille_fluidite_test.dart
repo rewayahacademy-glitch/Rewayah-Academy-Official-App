@@ -10,7 +10,9 @@
 // 3. quand le clavier s'ouvre d'un coup (300 px en une image, cas de la
 //    PWA), aucune image ne fait bouger le bord de la feuille de plus de
 //    120 px ;
-// 4. une feuille a la hauteur de son contenu change de hauteur en douceur ;
+// 4. une feuille a la hauteur de son contenu descend en douceur quand elle
+//    raccourcit, et prend tout de suite sa hauteur quand elle grandit (rien
+//    n'est jamais rogne, tout ce qui est peint se touche) ;
 // 5. en mouvement reduit, rien ne s'anime (comme tout `lib/core`).
 //
 // Les mesures « avant » sont celles du meme scenario en mouvement reduit et
@@ -348,6 +350,27 @@ void main() {
       );
       expect(images, greaterThanOrEqualTo(8));
       expect(sautMax, lessThan(total / 4));
+    },
+  );
+
+  testWidgets(
+    'hauteur du contenu : quand elle grandit, tout le contenu arrive '
+    'entier et se touche des la premiere image (rien n est rogne)',
+    (WidgetTester tester) async {
+      await _ouvrir(tester, hauteurPleine: false, enteteFixe: false);
+      final Rect ouverte = _feuille(tester);
+      await tester.enterText(find.byKey(_cleRecherche), 'zzz');
+      await tester.pumpAndSettle();
+      // « Effacer » : les 40 lignes reviennent.
+      await tester.enterText(find.byKey(_cleRecherche), '');
+      await tester.pump();
+      // Avant (AnimatedSize, CI de #821) : la feuille grandissait sur 180 ms
+      // et rognait les lignes revenues ; un toucher tombait sur le fond.
+      expect(_feuille(tester).top, moreOrLessEquals(ouverte.top));
+      expect(
+        find.byKey(const ValueKey<String>('ligne-0')).hitTestable(),
+        findsOneWidget,
+      );
     },
   );
 

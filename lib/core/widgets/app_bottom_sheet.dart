@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart'
     show ValueListenable, kIsWeb, visibleForTesting;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -759,22 +760,15 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
                 // et defile seul ; rien ne bouge quand il change.
                 Expanded(child: defilant)
               else
-                // FLUIDITE-2 : une feuille a la hauteur de son contenu change
-                // de hauteur en douceur (une liste qui se charge, une
-                // reponse qui s'insere), jamais d'une image a l'autre.
-                // Mouvement reduit : aucune animation, et surtout pas une
-                // `AnimatedSize` de duree nulle, qui se re-salit pendant sa
-                // propre mise en page (assertion du framework).
-                Flexible(
-                  child: AppMouvement.mouvementReduit(context)
-                      ? defilant
-                      : AnimatedSize(
-                          duration: AppMouvement.apparition,
-                          curve: AppMouvement.entree,
-                          alignment: AlignmentDirectional.topStart,
-                          child: defilant,
-                        ),
-                ),
+                // FLUIDITE-2 : une feuille a la hauteur de son contenu qui
+                // raccourcit (une recherche sans resultat, une ligne qui
+                // part) descend en douceur, jamais d'une image a l'autre.
+                // Quand elle grandit, elle prend sa hauteur tout de suite :
+                // une `AnimatedSize` rognait le contenu arrive pendant
+                // 180 ms, et un toucher sur le bouton qui venait d'entrer
+                // tombait sur le fond et fermait la boite (CI de #821,
+                // calendrier_page_test, « Modifier »).
+                Flexible(child: _HauteurQuiDescend(child: defilant)),
               if (widget.actions != null) ...<Widget>[
                 Ecart.vXxl,
                 widget.actions!,
@@ -1065,6 +1059,135 @@ class _BarreEffaceeTantQueVisibleEtat
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// FLUIDITE-2 : la hauteur du corps d'une feuille ajustee a son contenu.
+/// Elle descend en douceur quand le contenu raccourcit, et prend tout de
+/// suite la hauteur d'un contenu qui grandit. Le contenu n'est donc jamais
+/// rogne : tout ce qui est peint se touche, a chaque image. Duree nulle en
+/// mouvement reduit ([AppMouvement.duree]).
+class _HauteurQuiDescend extends StatefulWidget {
+  const _HauteurQuiDescend({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_HauteurQuiDescend> createState() => _HauteurQuiDescendEtat();
+}
+
+class _HauteurQuiDescendEtat extends State<_HauteurQuiDescend>
+    with SingleTickerProviderStateMixin {
+  @override
+  Widget build(BuildContext context) => _HauteurQuiDescendObjet(
+    vsync: this,
+    duree: AppMouvement.duree(context, AppMouvement.apparition),
+    child: widget.child,
+  );
+}
+
+class _HauteurQuiDescendObjet extends SingleChildRenderObjectWidget {
+  const _HauteurQuiDescendObjet({
+    required this.vsync,
+    required this.duree,
+    required super.child,
+  });
+
+  final TickerProvider vsync;
+  final Duration duree;
+
+  @override
+  _RenduHauteurQuiDescend createRenderObject(BuildContext context) =>
+      _RenduHauteurQuiDescend(vsync: vsync, duree: duree);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenduHauteurQuiDescend renderObject,
+  ) {
+    renderObject
+      ..vsync = vsync
+      ..duree = duree;
+  }
+}
+
+class _RenduHauteurQuiDescend extends RenderProxyBox {
+  _RenduHauteurQuiDescend({
+    required TickerProvider vsync,
+    required Duration duree,
+  }) : _duree = duree,
+       _vsync = vsync,
+       _controleur = AnimationController(vsync: vsync, duration: duree) {
+    _controleur.addListener(() {
+      if (_controleur.value != _derniere) markNeedsLayout();
+    });
+  }
+
+  final AnimationController _controleur;
+  double _derniere = 0;
+  double? _depart;
+  double? _cible;
+
+  TickerProvider _vsync;
+  set vsync(TickerProvider valeur) {
+    if (identical(valeur, _vsync)) return;
+    _vsync = valeur;
+    _controleur.resync(valeur);
+  }
+
+  Duration _duree;
+  set duree(Duration valeur) {
+    if (valeur == _duree) return;
+    _duree = valeur;
+    _controleur.duration = valeur;
+  }
+
+  double get _affichee {
+    final double cible = _cible ?? 0;
+    if (!_controleur.isAnimating || _depart == null) return cible;
+    return _depart! +
+        (cible - _depart!) * AppMouvement.entree.transform(_controleur.value);
+  }
+
+  @override
+  void performLayout() {
+    final RenderBox? enfant = child;
+    if (enfant == null) {
+      size = constraints.smallest;
+      return;
+    }
+    enfant.layout(constraints, parentUsesSize: true);
+    final double hauteur = enfant.size.height;
+    final double actuelle = _affichee;
+    if (_cible == null || hauteur >= actuelle || _duree == Duration.zero) {
+      // Premiere mesure, contenu qui grandit, ou mouvement reduit : la
+      // hauteur du contenu, tout de suite.
+      _controleur.stop();
+      _depart = null;
+      _cible = hauteur;
+    } else if (hauteur != _cible) {
+      _depart = actuelle;
+      _cible = hauteur;
+      _derniere = 0;
+      _controleur.forward(from: 0);
+    }
+    _derniere = _controleur.value;
+    // Jamais plus bas que le contenu : rien n'est rogne.
+    size = constraints.constrain(
+      Size(enfant.size.width, _affichee < hauteur ? hauteur : _affichee),
+    );
+  }
+
+  @override
+  void detach() {
+    _controleur.stop();
+    super.detach();
+  }
+
+  @override
+  void dispose() {
+    _controleur.dispose();
+    super.dispose();
+  }
 }
 
 /// Le retrait du clavier sous une feuille du bas (FLUIDITE-2) : anime sur le
