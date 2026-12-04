@@ -215,7 +215,7 @@ export function finDeSeance(
 ): 'non' | 'depassement' | 'cloture' {
   if (seance === null) return 'non'
   if ((STATUTS_FINAUX as readonly string[]).includes(seance.statut)) return 'cloture'
-  return maintenantMs > seance.finPrevueMs + seance.depassementMin * 60_000
+  return maintenantMs >= seance.finPrevueMs + seance.depassementMin * 60_000
     ? 'depassement'
     : 'non'
 }
@@ -281,7 +281,7 @@ export function deciderSalle(entree: {
   // FERMETURE-15 : l'heure de la coupure est passee. La salle se ferme pour
   // tous, enseignant compris, et sans attendre le delai sans enseignant.
   const coupure = seance !== null && fermerALaFin &&
-    maintenantMs > heureDeCoupureMs(seance)
+    maintenantMs >= heureDeCoupureMs(seance)
 
   if (enseignantPresent(presents)) {
     if (coupure) {

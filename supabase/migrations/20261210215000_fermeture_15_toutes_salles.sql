@@ -30,9 +30,16 @@
 --    ecrit tant que la personne n'est pas rentree, meme longtemps apres (un `deleteRoom` en echec est
 --    recommence au passage suivant, une minute plus tard) ; la regle des 30 s reste pour `user_action`.
 -- 6. autoriser_jeton_video (revue du pilote du 04/12, point 6) : pour un cours, le jeton ne vit pas au-dela
---    de l'heure de la coupure (fin prevue + depassement), et aucun jeton n'est signe dans sa derniere
---    seconde ; la reponse porte `fin_prevue_a` et `coupure_a`, l'heure que l'application affiche (une seule
---    source, servie pour la seance, sans dependre de la Classe). La porte « salle fermee » existait deja.
+--    de l'heure de la coupure (fin prevue + depassement) ; la reponse porte `fin_prevue_a` et `coupure_a`,
+--    l'heure que l'application affiche (une seule source, servie pour la seance, sans dependre de la Classe).
+-- 7. Arbitrage du pilote du 04/12 (ORCHESTRATION aed06218ff) : la salle vit sur [ouverture, coupure[ et
+--    aucun jeton ne dure moins d'une seconde entiere. livekit-server-sdk 2.13.1 remplace un ttl de 0 par
+--    six heures (`options?.ttl || defaultTTL`) : un ttl arrondi a 0 recreerait la salle apres deleteRoom.
+--    - autoriser_jeton_video : refus si le jeton durerait moins d'une seconde (« salle fermee » pour un
+--      cours, « quota d'observation atteint » pour le budget d'un tuteur presque epuise) ; `ttl_seconds`
+--      est arrondi vers le bas (floor), jamais au-dela de `expire_le`, et vaut donc 1 au moins ;
+--    - la porte dit partout la meme chose, `now() >= fin + depassement` : fermee (autoriser_jeton_video,
+--      entrer_observation, autoriser_geste_salle, motif_refus_salle ; la fonction Edge de meme).
 --
 -- REJOUABLE (revue du pilote du 04/12) : CREATE OR REPLACE, retouches qui se reconnaissent deja faites,
 -- tache deja elargie laissee telle quelle. Rejouee deux fois de suite sur un Postgres nu.
@@ -194,14 +201,19 @@ $a$,
   end if;
   -- FERMETURE-15 (04/12/2026) : le jeton d'un cours ne vit pas au-dela de
   -- l'heure de la coupure ; LiveKit recreerait sinon la salle fermee a la
-  -- connexion suivante. A l'instant meme de la coupure, un jeton durerait
-  -- zero seconde (la contrainte video_token_grants_duree_ok le refuserait) :
-  -- la salle est fermee, le refus le dit.
+  -- connexion suivante.
   if v_seance.session_type in ('standard', 'child') then
     v_expire := least(v_expire, v_seance.ended_at + make_interval(mins => v_grace));
-    if v_expire <= now() then
-      raise exception 'salle fermee' using errcode = 'check_violation';
+  end if;
+  -- Arbitrage du 04/12 : aucun jeton de moins d'une seconde entiere (le SDK
+  -- LiveKit ferait d'un ttl de 0 un jeton de six heures).
+  if v_expire < now() + interval '1 second' then
+    if v_role = 'guardian_observer'
+       and v_expire < v_seance.ended_at + make_interval(mins => v_grace) then
+      raise exception 'quota d''observation atteint : moins d''une seconde'
+        using errcode = 'check_violation';
     end if;
+    raise exception 'salle fermee' using errcode = 'check_violation';
   end if;
 $a$,
   1);
@@ -226,17 +238,59 @@ SELECT pg_temp.remplacer(
   $a$v_dernier_source in ('user_action', 'server')$a$,
   1);
 
--- L'empreinte F86 d'etat_presence suit sa definition (meme regle que 20261105500000).
+-- Arbitrage du 04/12 : la duree du jeton arrondie vers le bas, jamais au-dela
+-- de expire_le ; la garde ci-dessus la tient a une seconde au moins.
+SELECT pg_temp.remplacer(
+  'public.autoriser_jeton_video(uuid,uuid,text,text)'::pg_catalog.regprocedure,
+  $a$'ttl_seconds', extract(epoch from (v_expire - now()))::int,$a$,
+  $a$'ttl_seconds', pg_catalog.floor(extract(epoch from (v_expire - now())))::int,$a$,
+  1);
+
+-- Arbitrage du 04/12 : la salle vit sur [ouverture, coupure[ ; a l'heure de la
+-- coupure, toutes les portes disent fermee.
+SELECT pg_temp.remplacer(
+  'public.autoriser_jeton_video(uuid,uuid,text,text)'::pg_catalog.regprocedure,
+  $a$now() > v_seance.ended_at + make_interval(mins => v_grace)$a$,
+  $a$now() >= v_seance.ended_at + make_interval(mins => v_grace)$a$,
+  1);
+SELECT pg_temp.remplacer(
+  'public.entrer_observation(uuid,text)'::pg_catalog.regprocedure,
+  $a$now() > v_seance.ended_at + make_interval(mins => v_grace)$a$,
+  $a$now() >= v_seance.ended_at + make_interval(mins => v_grace)$a$,
+  1);
+SELECT pg_temp.remplacer(
+  'public.autoriser_geste_salle(uuid,uuid,uuid,text)'::pg_catalog.regprocedure,
+  $a$now() > v_seance.ended_at + make_interval(mins => v_grace)$a$,
+  $a$now() >= v_seance.ended_at + make_interval(mins => v_grace)$a$,
+  1);
+SELECT pg_temp.remplacer(
+  'public.motif_refus_salle(uuid,uuid,uuid)'::pg_catalog.regprocedure,
+  $a$now() > v_seance.ended_at + make_interval(mins => v_grace)$a$,
+  $a$now() >= v_seance.ended_at + make_interval(mins => v_grace)$a$,
+  1);
+
+-- L'empreinte F86 de chaque fonction retouchee suit sa definition (meme regle
+-- que 20261105500000).
 DO $empreinte$
 DECLARE
-  v_f pg_catalog.regprocedure := 'public.etat_presence(uuid,uuid)'::pg_catalog.regprocedure;
-  v_com text := pg_catalog.obj_description(v_f, 'pg_proc');
+  v_f pg_catalog.regprocedure;
+  v_com text;
 BEGIN
-  IF v_com ~ 'md5_functiondef=[0-9a-f]{32}' THEN
-    EXECUTE pg_catalog.format('COMMENT ON FUNCTION %s IS %L', v_f,
-      pg_catalog.regexp_replace(v_com, 'md5_functiondef=[0-9a-f]{32}',
-        'md5_functiondef=' || pg_catalog.md5(pg_catalog.pg_get_functiondef(v_f))));
-  END IF;
+  FOREACH v_f IN ARRAY ARRAY[
+    'public.etat_presence(uuid,uuid)',
+    'public.autoriser_jeton_video(uuid,uuid,text,text)',
+    'public.entrer_observation(uuid,text)',
+    'public.autoriser_geste_salle(uuid,uuid,uuid,text)',
+    'public.motif_refus_salle(uuid,uuid,uuid)',
+    'public.enregistrer_webhook_livekit(text,text,text,uuid,timestamptz,jsonb)'
+  ]::pg_catalog.regprocedure[] LOOP
+    v_com := pg_catalog.obj_description(v_f, 'pg_proc');
+    IF v_com ~ 'md5_functiondef=[0-9a-f]{32}' THEN
+      EXECUTE pg_catalog.format('COMMENT ON FUNCTION %s IS %L', v_f,
+        pg_catalog.regexp_replace(v_com, 'md5_functiondef=[0-9a-f]{32}',
+          'md5_functiondef=' || pg_catalog.md5(pg_catalog.pg_get_functiondef(v_f))));
+    END IF;
+  END LOOP;
 END;
 $empreinte$;
 
@@ -339,6 +393,25 @@ BEGIN
        'public.autoriser_jeton_video(uuid,uuid,text,text)'::pg_catalog.regprocedure),
        $a$v_expire := least(v_expire, v_seance.ended_at$a$) = 0 THEN
     RAISE EXCEPTION 'FERMETURE-15 : autoriser_jeton_video non retouchee';
+  END IF;
+  IF pg_catalog.strpos(pg_catalog.pg_get_functiondef(
+       'public.autoriser_jeton_video(uuid,uuid,text,text)'::pg_catalog.regprocedure),
+       $a$v_expire < now() + interval '1 second'$a$) = 0
+     OR pg_catalog.strpos(pg_catalog.pg_get_functiondef(
+       'public.autoriser_jeton_video(uuid,uuid,text,text)'::pg_catalog.regprocedure),
+       $a$pg_catalog.floor(extract(epoch from (v_expire - now())))::int$a$) = 0 THEN
+    RAISE EXCEPTION 'FERMETURE-15 : jeton de moins d''une seconde encore possible';
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_catalog.unnest(ARRAY[
+               'public.autoriser_jeton_video(uuid,uuid,text,text)',
+               'public.entrer_observation(uuid,text)',
+               'public.autoriser_geste_salle(uuid,uuid,uuid,text)',
+               'public.motif_refus_salle(uuid,uuid,uuid)']::pg_catalog.regprocedure[]) f
+              WHERE pg_catalog.strpos(pg_catalog.pg_get_functiondef(f),
+                      $a$now() > v_seance.ended_at + make_interval(mins => v_grace)$a$) > 0
+                 OR pg_catalog.strpos(pg_catalog.lower(pg_catalog.pg_get_functiondef(f)),
+                      $a$now() >= v_seance.ended_at + make_interval(mins => v_grace)$a$) = 0) THEN
+    RAISE EXCEPTION 'FERMETURE-15 : une porte dit encore ouverte a l''heure de la coupure';
   END IF;
   IF pg_catalog.to_regclass('public.sessions_fin_prevue_cours_idx') IS NULL THEN
     RAISE EXCEPTION 'FERMETURE-15 : index sessions_fin_prevue_cours_idx absent';

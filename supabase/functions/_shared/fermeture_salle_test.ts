@@ -165,7 +165,9 @@ Deno.test('la fin de seance : pas avant la fin prevue plus le depassement', () =
   assertEquals(finDeSeance(seance(30), T), 'non')
   // Fin prevue passee de 14 minutes : le depassement autorise court encore.
   assertEquals(finDeSeance(seance(-14), T), 'non')
-  assertEquals(finDeSeance(seance(-15), T), 'non')
+  // Arbitrage du 04/12 : la salle vit sur [ouverture, coupure[ ; a l'heure, fermee.
+  assertEquals(finDeSeance(seance(-15), T - 1), 'non')
+  assertEquals(finDeSeance(seance(-15), T), 'depassement')
   assertEquals(finDeSeance(seance(-16), T), 'depassement')
   for (const statut of ['ended', 'canceled', 'canceled_late', 'teacher_absent', 'tech_failure']) {
     assertEquals(finDeSeance(seance(30, statut), T), 'cloture')
@@ -189,10 +191,15 @@ Deno.test('l\'enseignant est la : rien n\'est ferme avant l\'heure de la coupure
     deciderSalle({ maintenantMs: T, participants: salle, marque: null, seance: seance(-10) }),
     { action: 'rien', resteMs: 5 * MIN },
   )
-  // Pile a l'heure de la coupure : rien encore (la seconde suivante coupe).
+  // Arbitrage du 04/12 : la salle vit sur [ouverture, coupure[. Une seconde
+  // avant l'heure, rien ; pile a l'heure, fermee.
+  assertEquals(
+    deciderSalle({ maintenantMs: T - 1000, participants: salle, marque: null, seance: seance(-15) }),
+    { action: 'rien', resteMs: 1000 },
+  )
   assertEquals(
     deciderSalle({ maintenantMs: T, participants: salle, marque: null, seance: seance(-15) }),
-    { action: 'rien', resteMs: 0 },
+    { action: 'fermer_salle', motif: 'depassement' },
   )
   // Sans seance lisible : rien, jamais.
   assertEquals(
@@ -389,18 +396,22 @@ Deno.test('FERMETURE-15 : a fin + 15, la salle se ferme meme avec l\'enseignant'
 
 Deno.test('FERMETURE-15 : rien n\'est coupe avant l\'heure, a aucun moment', () => {
   const salle = [enseignant, eleve('a'), eleve('b')]
-  for (const finDansMin of [60, 30, 1, 0, -1, -5, -10, -14, -15]) {
+  for (const finDansMin of [60, 30, 1, 0, -1, -5, -10, -14]) {
     const d = deciderSalle({ maintenantMs: T, participants: salle, marque: null, seance: seance(finDansMin) })
     assertEquals(d.action, 'rien')
   }
+  assertEquals(
+    deciderSalle({ maintenantMs: T - 1, participants: salle, marque: null, seance: seance(-15) }).action,
+    'rien',
+  )
   // Le depassement regle a 10 minutes : la coupure suit le reglage.
   const dix: SeanceVue = { ...seance(-10), depassementMin: 10 }
   assertEquals(
-    deciderSalle({ maintenantMs: T, participants: salle, marque: null, seance: dix }),
-    { action: 'rien', resteMs: 0 },
+    deciderSalle({ maintenantMs: T - 1, participants: salle, marque: null, seance: dix }).action,
+    'rien',
   )
   assertEquals(
-    deciderSalle({ maintenantMs: T + 1, participants: salle, marque: null, seance: dix }),
+    deciderSalle({ maintenantMs: T, participants: salle, marque: null, seance: dix }),
     { action: 'fermer_salle', motif: 'depassement' },
   )
 })
