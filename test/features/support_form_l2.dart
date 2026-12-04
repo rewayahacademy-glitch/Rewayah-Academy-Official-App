@@ -145,7 +145,7 @@ GroupeAdmin groupeFormL2() => const GroupeAdmin(
 /// Ce qu'une creation a recu, champ par champ (CLASSE-FORM-1 : les valeurs
 /// envoyees se mesurent, elles ne se supposent pas).
 typedef CreationRecue = ({
-  String teacherId,
+  String? teacherId,
   TypePublicGroupe type,
   GenreClasse? genre,
   String libelle,
@@ -244,6 +244,7 @@ class FauxCreationClasse implements PortCreationClasse {
   FauxCreationClasse({
     this.retientGenre = true,
     this.retientFuseau = true,
+    this.accepteSansEnseignant = true,
     this.echecs = 0,
   });
 
@@ -252,6 +253,9 @@ class FauxCreationClasse implements PortCreationClasse {
 
   @override
   final bool retientFuseau;
+
+  @override
+  final bool accepteSansEnseignant;
 
   /// Le nombre d'envois qui echouent avant le premier qui aboutit.
   int echecs;
@@ -267,7 +271,7 @@ class FauxCreationClasse implements PortCreationClasse {
 
   @override
   Future<String> creer({
-    required String teacherId,
+    required String? teacherId,
     required TypePublicGroupe type,
     required GenreClasse genre,
     required String libelle,
