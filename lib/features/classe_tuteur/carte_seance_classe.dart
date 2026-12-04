@@ -262,7 +262,7 @@ class CarteSeanceClasse extends ConsumerWidget {
             key: BlocSeance.rechargerKey,
             libelle: t.miseAJour.recharger,
             onPress: () {
-              ref.invalidate(ancreServeurProvider);
+              ref.invalidate(ancreServeurMesureeProvider);
               ref.invalidate(horlogeClasseVivanteProvider(contexte.classeId));
               onReessayerSeance();
             },

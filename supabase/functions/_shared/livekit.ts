@@ -72,6 +72,16 @@ export interface AutorisationVideo {
   }
 }
 
+/// FERMETURE-15 (arbitrage du 04/12/2026) : la base a rendu une duree de
+/// jeton absente, fractionnaire ou inferieure a une seconde. L'appelant en
+/// fait un refus propre (salle fermee), jamais une panne muette.
+export class JetonSansDuree extends Error {
+  constructor() {
+    super('jeton sans duree')
+    this.name = 'JetonSansDuree'
+  }
+}
+
 interface Trousseau {
   cle: string
   secret: string
@@ -119,6 +129,12 @@ export function videoConfiguree(): boolean {
 /// ne fait que l'ecrire dans le jeton. Les droits que l'eleve retrouvera
 /// voyagent dans les metadonnees signees (`pub`).
 export async function signerJeton(a: AutorisationVideo, differe = false): Promise<string> {
+  // FERMETURE-15, arbitrage du 04/12/2026 : livekit-server-sdk 2.13.1 remplace
+  // un ttl nul par six heures (`options?.ttl || defaultTTL`). Un jeton sans
+  // duree entiere d'au moins une seconde n'est jamais signe.
+  if (!Number.isInteger(a.ttl_seconds) || a.ttl_seconds < 1) {
+    throw new JetonSansDuree()
+  }
   const { cle, secret } = trousseau(a.provider)
 
   const jeton = new AccessToken(cle, secret, {
@@ -736,7 +752,19 @@ export interface BilanFermeture {
 export async function tenirFermeture(
   route: RouteSalle,
   seance: SeanceVue | null,
-  options: { departEnseignant?: boolean; maintenantMs?: number } = {},
+  options: {
+    departEnseignant?: boolean
+    maintenantMs?: number
+    /// FERMETURE-15 (directeur, 03/12/2026) : appele juste avant `deleteRoom`
+    /// pour inscrire en base la fin de la presence de chacun, avec la source
+    /// `server` (`annoncer_fermeture_salle`), sur le modele de « Quitter »
+    /// (`quitter_salle`) : le webhook de sortie qui suit ne note alors
+    /// personne « deconnecte ». Un echec n'empeche jamais la fermeture.
+    /// Revue finale du 04/12 (point 8) : recoit aussi les identites que
+    /// LiveKit voit dans la salle, pour qu'une personne dont l'entree n'a pas
+    /// ete inscrite (webhook perdu) recoive sa sortie du serveur.
+    annoncerFermeture?: (salle: string, identites: string[]) => Promise<void>
+  } = {},
 ): Promise<BilanFermeture> {
   const service = serviceSalle(route)
   const participants = await participantsDe(service, route.room_name)
@@ -778,6 +806,19 @@ export async function tenirFermeture(
     }
     case 'fermer_salle':
       bilan.motif = decision.motif
+      if (options.annoncerFermeture) {
+        try {
+          await options.annoncerFermeture(
+            route.room_name,
+            participants.map((p) => p.identity),
+          )
+        } catch (e) {
+          console.error('annonce de la fermeture non ecrite', {
+            salle: route.room_name,
+            erreur: (e as Error).message,
+          })
+        }
+      }
       try {
         // `DeleteRoom` deconnecte tous les participants (raison
         // `ROOM_DELETED` chez chacun) : c'est ce que l'application lit pour
@@ -847,6 +888,7 @@ export interface BilanSurveillance {
 export async function surveillerSalles(
   salles: readonly SalleASurveiller[],
   maintenantMs = Date.now(),
+  annoncerFermeture?: (salle: string, identites: string[]) => Promise<void>,
 ): Promise<BilanSurveillance> {
   const bilan: BilanSurveillance = { examinees: 0, microsFermes: 0, sallesFermees: 0, echecs: 0 }
   const parServeur = new Map<string, SalleASurveiller[]>()
@@ -871,7 +913,7 @@ export async function surveillerSalles(
       if (!ouvertes.has(s.room_name)) continue
       bilan.examinees++
       try {
-        const r = await tenirFermeture(s, s.seance, { maintenantMs })
+        const r = await tenirFermeture(s, s.seance, { maintenantMs, annoncerFermeture })
         if (r.action === 'fermer_micros' && r.fermes.length > 0) bilan.microsFermes++
         if (r.action === 'fermer_salle' && r.echecs.length === 0) bilan.sallesFermees++
         if (r.echecs.length > 0) bilan.echecs++

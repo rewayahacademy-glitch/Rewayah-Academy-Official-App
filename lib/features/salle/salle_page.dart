@@ -96,6 +96,8 @@ import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/texte_protege.dart';
 import '../accueil_eleve/apres_seance_accessibilite.dart';
+import '../accueil_famille/ancre_horloge_serveur.dart'
+    show ancreServeurMesureeProvider;
 import '../controleur/compte_rendu_controle.dart' show adresseCompteRendu;
 import '../fiche_groupe/etape_eleve.dart' show etapesElevesClasseProvider;
 import '../fiche_groupe/fiche_eleve_enseignant.dart' show signalementDisponible;
@@ -111,6 +113,7 @@ import '../salle_enseignant/presentation_coran.dart'
 import '../salle_seance/actions_seance.dart';
 import '../salle_seance/annonce_geste.dart';
 import '../salle_seance/bornes_salle.dart';
+import '../salle_seance/chrono_salle.dart' show horlogeChronoProvider;
 import '../salle_seance/depuis_salle.dart';
 import '../salle_seance/ecriture_seance.dart'
     show
@@ -136,6 +139,7 @@ import '../tc_observation_ui/indicateur_observation.dart';
 import 'annuaire_seance.dart';
 import 'camarades_salle.dart';
 import 'fiche_seance.dart';
+import 'fin_seance_salle.dart';
 import 'memoire_page_classe.dart';
 import 'passage_second_appareil.dart';
 import 'position_reprise.dart';
@@ -917,6 +921,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (!mounted) {
       return;
     }
+    // FERMETURE-15, revue finale du 04/12 (point 3) : l'heure du serveur se
+    // relit a chaque entree dans la salle, pour tous les roles ; une ancre
+    // mesuree a l'Accueil il y a longtemps ne decide pas de la coupure.
+    ref.invalidate(ancreServeurMesureeProvider);
     final bool observateur =
         compte != null &&
         !_suitLesCours(ref.read(sessionProvider)) &&
@@ -1033,17 +1041,15 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     final AccesSalle? acces = _acces;
     final RoleSalle role = RoleSalle.depuis(acces?.role);
     if (role != RoleSalle.eleve && role != RoleSalle.enseignant) return;
-    final BornesChrono? bornes = ref.read(
-      bornesSalleProvider((
-        seanceId: widget.seanceId,
-        groupeId: widget.groupeId,
-        enseignant: role == RoleSalle.enseignant,
-      )),
+    // FERMETURE-15 (point 2) : la fin prevue servie a l'entree d'abord.
+    final FinDeSalle? fin = finDeSalle(
+      acces: acces,
+      bornes: _bornesLues(watch: false),
     );
-    if (bornes == null ||
-        DateTime.now().toUtc().isBefore(bornes.finPrevueUtc)) {
-      return;
-    }
+    // Revue adverse finale du 04/12 (point 4) : l'heure du chrono, ancree
+    // au serveur, jamais celle de l'appareil.
+    final DateTime maintenant = ref.read(horlogeChronoProvider)();
+    if (fin == null || maintenant.isBefore(fin.finPrevueUtc)) return;
     _verificationFin = true;
     try {
       await ref
@@ -1094,8 +1100,21 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       mode: AppMetriques.of(context).mode,
       presence: ref.read(presenceSeanceProvider(widget.seanceId)).value,
       monProfil: ref.read(sessionProvider).profileId,
-      // UX-043 : le serveur a dit la seance terminee.
-      fin: FinSeance(finA: fin ?? DateTime.now(), cahierACompleter: true),
+      // UX-043 : le serveur a dit la seance terminee. Revue adverse finale
+      // du 04/12 (point 6) : l'heure dite est celle de la fin de la seance
+      // (la fin prevue servie a l'entree, celle de la cloche), jamais celle
+      // de la coupure ; sans fin prevue connue seulement, l'horloge ancree au
+      // serveur (arbitrage de 05:20, a).
+      fin: FinSeance(
+        finA:
+            fin ??
+            finDeSalle(
+              acces: _acces,
+              bornes: _bornesLues(watch: false),
+            )?.finPrevueUtc ??
+            ref.read(horlogeChronoProvider)(),
+        cahierACompleter: true,
+      ),
     );
     if (vue != null) setState(() => _finEnseignant = vue);
   }
@@ -1107,7 +1126,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// (tuteur, controle, direction) lisent « La seance est terminee. » sur
   /// l'ecran d'impasse, avec le retour.
   void _seanceFermee() {
-    if (!mounted) return;
+    // Une seule fois : la coupure locale et l'evenement du moteur peuvent
+    // arriver ensemble.
+    if (!mounted || _etape() == _EtapeSalle.fin) return;
     final RoleSalle role = RoleSalle.depuis(_acces?.role);
     if (role != RoleSalle.eleve && role != RoleSalle.enseignant) return;
     _veilleCamera?.cancel();
@@ -1258,7 +1279,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             monProfil: ref.read(sessionProvider).profileId,
             // UX-040 : apres « Quitter », la seance continue (FN-006).
             fin: FinSeance(
-              finA: DateTime.now(),
+              finA: ref.read(horlogeChronoProvider)(),
               cahierACompleter: true,
               close: false,
             ),
@@ -2788,11 +2809,69 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                   ? FaconPassage.depuisIle
                   : FaconPassage.aucune,
               choisir: _passage,
-              child: _construireSalle(context),
+              child: _finDeSeance(_construireSalle(context)),
             ),
           ),
         ),
       );
+
+  /// FERMETURE-15 (directeur, 03/12/2026) : la cloche a la fin prevue, puis
+  /// l'avertissement et le compte a rebours, sur l'heure de la coupure servie
+  /// par le serveur (`fin_seance_salle.dart`). Rien hors de la salle.
+  ///
+  /// Revue du pilote du 04/12/2026 : la fin et la coupure viennent de la
+  /// reponse du serveur qui a ouvert la salle (point 2, jamais une valeur de
+  /// repli) ; l'avertissement et le grand compte a rebours vont a celui qui
+  /// a la capacite d'animer, jamais au role (point 7) ; la coupure passee
+  /// sans nouvelle du serveur, la salle se quitte d'elle-meme (point 4).
+  Widget _finDeSeance(Widget salle) {
+    final AccesSalle? acces = _acces;
+    return CoucheFinSeance(
+      seanceId: widget.seanceId,
+      enseignant: acces?.capacites.peutModerer ?? false,
+      actif: _etape() == _EtapeSalle.salle,
+      fin: finDeSalle(acces: acces, bornes: _bornesLues(watch: true)),
+      surCoupure: () => unawaited(_coupureLocale()),
+      // Revue finale du 04/12 (point 1) : la fin vit avec l'appel ; la page
+      // l'affiche et la precise, la salle reduite la garde.
+      pilote: _seance?.finSeance,
+      child: salle,
+    );
+  }
+
+  /// Les bornes que les lectures de seances servent deja (FN-023), sans la
+  /// coupure servie a l'entree.
+  BornesChrono? _bornesLues({required bool watch}) {
+    final CleBornesSalle cle = (
+      seanceId: widget.seanceId,
+      groupeId: widget.groupeId,
+      enseignant: RoleSalle.depuis(_acces?.role) == RoleSalle.enseignant,
+    );
+    return watch
+        ? ref.watch(bornesSalleProvider(cle))
+        : ref.read(bornesSalleProvider(cle));
+  }
+
+  /// FERMETURE-15, point 4 : l'heure de la coupure est passee et la salle est
+  /// encore la (reseau coupe a la coupure, serveur muet). Le moteur la quitte
+  /// sur cet appareil, et l'ecran de fin de chaque role prend la main (le
+  /// cahier de transmission pour l'enseignant), meme sans reseau.
+  Future<void> _coupureLocale() async {
+    if (!mounted) return;
+    if (_moteur case final FermetureParLeServeur fermeture) {
+      // Revue finale du 04/12 (point 1) : le pilote de l'appel a deja fait
+      // sortir le moteur ; la page ne fait que prendre son ecran de fin.
+      if (!fermeture.salleFermee) {
+        if (_etape() != _EtapeSalle.salle) return;
+        await fermeture.fermerLocalement();
+      }
+    } else {
+      await _moteur.quitter();
+    }
+    if (!mounted || _etape() == _EtapeSalle.fin) return;
+    setState(() => _impasse = CauseImpasse.seanceTerminee);
+    _seanceFermee();
+  }
 
   /// TRANSITIONS-SALLE : l'etape de l'ecran, lue sur l'etat deja tenu.
   _EtapeSalle _etape() {
@@ -3213,19 +3292,24 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             MediaQuery.sizeOf(context).width >= AppGabarit.seuilEtendu,
         // FN-023 : le chrono du temps restant, sur les bornes que le serveur
         // sert deja (seances de l'enseignant ou de l'eleve).
-        chrono: ref.watch(
-          bornesSalleProvider((
-            seanceId: widget.seanceId,
-            groupeId: widget.groupeId,
-            enseignant: vue.role == RoleSalle.enseignant,
-          )),
-        ),
+        // FERMETURE-15 (point 2) : le chrono s'arrete a l'heure de la coupure
+        // servie a l'entree quand le serveur l'a donnee.
+        chrono: bornesDuChrono(_bornesLues(watch: true), _acces),
       );
       // FERMETURE-SALLE : le moteur apprend la fin du depassement autorise
       // (servie par le serveur) ; a ce moment, il demande au serveur de
       // relire la regle. Il ne ferme rien lui-meme.
       if (_moteur case final FermetureParLeServeur fermeture) {
-        fermeture.finPorteUtc = seance?.chrono?.finDepassementUtc;
+        // FERMETURE-15 : l'heure du serveur, dite sur l'horloge de l'appareil
+        // (la veille compte sur celle-ci, le chrono sur celle du serveur).
+        // Revue adverse du 04/12 (H) : l'heure de la coupure servie a
+        // l'entree (`coupure_a`) d'abord ; les bornes des listes de seances
+        // seulement a defaut. Sans liste lue (tuteur, direction, seance hors
+        // Classe), la veille est quand meme armee.
+        fermeture.finPorteUtc = heureServeurSurAppareil(
+          _acces?.coupureUtc ?? seance?.chrono?.finDepassementUtc,
+          ref.read(horlogeChronoProvider),
+        );
       }
       if (seance != null) {
         return _salleDeSeance(

@@ -1064,6 +1064,25 @@
       "seanceTerminee": "La séance est terminée.",
       "seanceTermineeDetail": "La salle est fermée. Vous pouvez revenir à l'accueil."
     },
+    "finSeance": {
+      "entendreCloche": "Entendre la cloche",
+      "finieTitre": "La séance est finie.",
+      "fermeA": "La salle ferme à {heure}.",
+      "fermeDansTitre(plural)": {
+        "one": "La salle ferme dans {n}\u00a0minute",
+        "other": "La salle ferme dans {n}\u00a0minutes"
+      },
+      "fermeDansMoinsUneMinute": "La salle ferme dans moins d'une minute",
+      "fermeDansCinq": "À {heure}, la salle se ferme pour toute la classe.",
+      "compteTitre(plural)": {
+        "one": "La salle ferme dans {n}\u00a0s",
+        "other": "La salle ferme dans {n}\u00a0s"
+      },
+      "compteEnseignant": "Ensuite, votre écran de fin de séance s'ouvre.",
+      "compteClasse": "La séance se termine.",
+      "compteSemantique": "La salle ferme dans moins d'une minute.",
+      "coupureTitre": "La salle se ferme."
+    },
     "gestes": {
       "menu": "Gestes pour {prenom}",
       "couperMicro": "Couper le micro {dePrenom}",

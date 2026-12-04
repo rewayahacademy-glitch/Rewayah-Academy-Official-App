@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../observabilite/journal_dev.dart';
 import 'appareil_salle.dart';
 import 'diagnostic_transport.dart';
+import 'fermeture_salle.dart';
 import 'libelle_appareil.dart';
 import 'second_appareil.dart';
 import 'video_session_provider.dart';
@@ -494,9 +495,17 @@ class ServiceVideoSupabase
       );
       return resteAvantEcheance(reponse.data);
     } on FunctionException catch (e) {
-      // 403 : la porte de la seance est fermee (seance finie). Le serveur a
-      // relu la salle ; s'il l'a fermee, LiveKit le dira. Ce n'est pas une
-      // panne.
+      // FERMETURE-15 (revue du pilote du 04/12/2026, point 10) : un 403 dit
+      // que la porte de la seance est fermee pour de bon (« seance close »,
+      // « salle fermee »). Rendre `null` faisait redemander chaque minute,
+      // sans fin (seance 05deefe6 : 182 refus en trois heures et demie). La
+      // veille s'arrete pour de bon et le moteur quitte la salle.
+      if (refusDefinitifDeVerification(e.status, e.details)) {
+        final Object? details = e.details;
+        throw FinDefinitiveSalle(
+          details is Map ? details['motif'] as String? : null,
+        );
+      }
       if (e.status == 403) {
         return null;
       }

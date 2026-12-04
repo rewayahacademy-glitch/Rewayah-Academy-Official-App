@@ -45,6 +45,14 @@ abstract final class AppDelais {
   /// L'alea maximal ajoute a chaque relecture programmee, contre les rafales.
   static const Duration aleaRelecture = Duration(seconds: 30);
 
+  /// FERMETURE-15, revue adverse finale du 04/12/2026 (point 1) : la premiere
+  /// relecture de l'heure du serveur apres un echec ; chaque echec suivant
+  /// double l'attente, jusqu'a [relectureAncreMax].
+  static const Duration relectureAncreMin = Duration(seconds: 5);
+
+  /// L'attente maximale entre deux relectures de l'heure du serveur.
+  static const Duration relectureAncreMax = Duration(minutes: 2);
+
   /// Passe ce delai sans que le canal temps reel de la veille soit rejoint, un
   /// avertissement part vers la supervision (29/10/2026).
   static const Duration veilleNonRejointe = Duration(seconds: 15);
