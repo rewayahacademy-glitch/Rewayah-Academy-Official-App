@@ -390,3 +390,6 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 21:24Z : déploiement de 06fc3335 : Vercel success (21:14Z), Edge Functions success ; Supabase Preview failure ancienne (« Remote migration versions not found », déjà sur e1695957 et 6fb00eb6). main est maintenant 4217ea8f (#834, #837). Migrations non confirmées : rappel envoyé. En conflit : #810, #806, #795, #814 (à fermer).
 
 - 21:24Z (pilote) : 4 migrations installées et vérifiées en production : c1_salle_ouvre_5_minutes_avant, c3_photos_octets_debit, c4_guide_lectures (#805 : je l avais omise dans ma liste de 3), fermeture_15_toutes_salles. Le pilote fusionne désormais lui-même tout lot vert sans conflit. #814 : fermeture demandée au directeur. #810 et les suites de #816 et #818 en cours chez un agent.
+
+## 04/12 21:32Z (tour)
+- main 4217ea8f (#837 docs). Nouvelles PR : #836 (suite FERMETURE-15, touche des fonctions Edge : fermeture_salle.ts, livekit.ts, livekit-webhook ; 0 DELETE/DROP/TRUNCATE) et #838 (suite CHARGEMENT-CODE-1, sans supabase). #810 nouvelle tête 4da5b025. Les trois : CI en cours, sans conflit.
