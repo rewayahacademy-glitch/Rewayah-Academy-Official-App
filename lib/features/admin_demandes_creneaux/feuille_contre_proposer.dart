@@ -66,12 +66,11 @@ class _EtatContreProposer extends ConsumerState<FeuilleContreProposer> {
   final String _cle = const Uuid().v4();
   final TextEditingController _motif = TextEditingController();
   final List<int> _jours = <int>[];
-  int? _heure;
 
-  /// CY-S2 : la minute (0, 15, 30 ou 45), a l'heure pile par defaut. Le
-  /// champ de l'heure (`ChampHeure`, composant partage hors de ce lot) ne
-  /// prend que l'heure : la minute est un choix a part, apres l'heure.
-  int _minute = 0;
+  /// L'heure et ses minutes, en minutes depuis minuit (19:30 rend 1170), au
+  /// quart d'heure (CY-S2 ; `ChampHeure.minutes`, HORAIRES-MINUTES #820 : un
+  /// seul champ, plus de choix de la minute a part).
+  int? _minutes;
   bool _enCours = false;
   bool _tente = false;
   String? _echecTexte;
@@ -98,7 +97,7 @@ class _EtatContreProposer extends ConsumerState<FeuilleContreProposer> {
   }
 
   Future<void> _envoyer() async {
-    if (_jours.length != _total || _heure == null || !_motifValide) {
+    if (_jours.length != _total || _minutes == null || !_motifValide) {
       setState(() => _tente = true);
       return;
     }
@@ -112,8 +111,8 @@ class _EtatContreProposer extends ConsumerState<FeuilleContreProposer> {
           .contreProposer(
             widget.ligne.id,
             jours: List<int>.of(_jours)..sort(),
-            heure: _heure!,
-            minute: _minute,
+            heure: _minutes! ~/ 60,
+            minute: _minutes! % 60,
             fuseau: widget.ligne.fuseauFamille,
             motif: _motif.text.trim(),
             cle: _cle,
@@ -190,44 +189,23 @@ class _EtatContreProposer extends ConsumerState<FeuilleContreProposer> {
           ),
           Ecart.vLg,
         ],
-        ChampHeure(
+        ChampHeure.minutes(
           key: ValueKey<String>('cy-proposer-heure-$id'),
           libelle: k.heure,
-          valeur: _heure,
-          indice: t.vitrine.heureIndice,
-          erreurIllisible: t.vitrine.heureInvalide,
-          libelleHeure: libelleHeureVitrine,
-          onChange: (int? h) => setState(() => _heure = h),
+          minutes: _minutes,
+          indice: t.horairesMinutes.indice,
+          erreurIllisible: t.horairesMinutes.invalide,
+          libelleMinutes: (int m) => libelleHeureVitrine(m ~/ 60, m % 60),
+          onChangeMinutes: (int? m) => setState(() => _minutes = m),
         ),
-        Ecart.vLg,
-        if (_heure case final int h) ...<Widget>[
-          Semantics(
-            header: true,
-            child: TexteSansCoupure(k.minute, style: textes.titleSmall),
-          ),
-          Ecart.vXs,
-          contexteFeuille(context, k.minuteContexte),
+        // Une heure a la minute (19:30) ne se regroupe pas encore :
+        // `groupe_creneaux` n'a pas de minutes. La phrase le dit, seulement
+        // quand c'est le cas.
+        if (_minutes case final int m when m % 60 != 0) ...<Widget>[
           Ecart.vSm,
-          ChoiceCardGroup(
-            key: ValueKey<String>('cy-proposer-minutes-$h'),
-            compacte: true,
-            autoriserSaisieLibre: false,
-            valeurInitiale: ReponseChoix(valeurs: <String>{'$_minute'}),
-            options: <OptionChoix>[
-              for (final int m in const <int>[0, 15, 30, 45])
-                OptionChoix(
-                  valeur: '$m',
-                  libelle: libelleHeureVitrine(h, m),
-                  cle: ValueKey<String>('cy-proposer-minute-$m'),
-                ),
-            ],
-            onChange: (ReponseChoix r) {
-              final int? m = int.tryParse(r.valeurs.firstOrNull ?? '');
-              if (m != null) setState(() => _minute = m);
-            },
-          ),
-          Ecart.vLg,
+          contexteFeuille(context, k.minuteContexte),
         ],
+        Ecart.vLg,
         SelecteurMotif(
           motifs: k.motifs,
           controleur: _motif,
@@ -238,7 +216,7 @@ class _EtatContreProposer extends ConsumerState<FeuilleContreProposer> {
         ),
         Ecart.vMd,
         contexteFeuille(context, k.delai),
-        if (_tente && (_jours.length != _total || _heure == null))
+        if (_tente && (_jours.length != _total || _minutes == null))
           echecFeuille(
             context,
             LibellesGroupe.insecable(k.incomplet(total: '$_total')),

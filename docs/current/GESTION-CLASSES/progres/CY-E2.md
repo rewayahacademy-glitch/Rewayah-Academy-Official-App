@@ -12,8 +12,9 @@ migration, aucune fonction serveur retouchée. Revue UX : `docs/current/UX_REVIE
    serveur reste `/admin/operations/demandes-creneaux` (la contrainte du serveur n'admet que des chemins fixes) et la
    file des notifications poussées la reprend telle quelle. Seule la cloche de l'application calcule la demande ou la
    page filtrée. Corriger demande une destination par demande côté serveur (hors de ce lot).
-3. **La minute de l'autre créneau est un choix à part**, après l'heure : `ChampHeure` (`lib/core/widgets/champ_heure.dart`)
-   est hors de la zone du lot et ne prend que l'heure.
+3. **La minute de l'autre créneau** : depuis la fusion de HORAIRES-MINUTES (#820, 04/12), la feuille prend l'heure et ses
+   minutes dans un seul champ (`ChampHeure.minutes`, au quart d'heure) ; le choix de la minute à part (quatre cartes) est
+   retiré. Non prouvé par le directeur.
    **Une demande à la minute (19:30) n'entre dans aucun regroupement** : `groupe_creneaux` n'a toujours pas de minutes
    (vérifié le 04/12 sur `main` après CL-SANS-PROF, #807) ; la page le dit (`cy.detail.aLaMinute`) et la feuille aussi
    (« Un créneau à la minute ne se regroupe pas encore »). Corriger demande un lot serveur hors de cette zone.
@@ -36,7 +37,7 @@ migration, aucune fonction serveur retouchée. Revue UX : `docs/current/UX_REVIE
 | `lib/features/admin_demandes_creneaux/routes_demandes_creneaux.dart` (nouveau) | Les routes du lot (G8) ; une ligne d'inclusion dans `app_router.dart`, page différée. |
 | `lib/features/admin_demandes_creneaux/feuilles_demande.dart` | **Supprimés** : `ouvrirDemande`, `FeuilleDetailDemande` et son état (l'ancienne feuille « Voir la demande », environ 150 lignes). Aucun fichier entier supprimé : le reste du fichier (feuilles « Fermer » et « Inviter », messages d'échec) sert encore. La feuille n'avait pas d'adresse : rien à rediriger ; la liste garde la sienne. |
 | `lib/features/admin_demandes_creneaux/demandes_creneaux_page.dart` | « Voir », « Prendre en charge » et le toucher d'une ligne ouvrent la page ; la page lit `?vue=` et `?etat=` (lien d'une notification regroupée) ; « Créer » seulement si `creer_possible`. |
-| `lib/features/admin_demandes_creneaux/feuille_contre_proposer.dart` | La minute (0, 15, 30, 45), après l'heure. |
+| `lib/features/admin_demandes_creneaux/feuille_contre_proposer.dart` | L'heure et ses minutes dans un seul champ (`ChampHeure.minutes`, au quart d'heure, #820) ; la phrase « Un créneau à la minute ne se regroupe pas encore » seulement quand les minutes ne sont pas 00. |
 | `lib/core/capacites/notifications_supabase.dart` | `destinationDemandeCreneau` : une seule demande (`nb = 1`, `demande_id` ou `derniere_id`) ouvre la demande ; plusieurs ouvrent la page filtrée (à traiter, vivantes, fermées, par créneau) ; un identifiant illisible ne devient jamais un chemin. Le filtre des paramètres laisse passer `nb`, `heures`, `a_traiter`, `nouvelles_24h`, `acceptees`, `refusees`, `groupe`, `reponse` (deux mots fermés) et le créneau proposé (des entiers bornés). |
 | `lib/features/notifications/contenu_notification.dart` | Les phrases au pluriel des notifications regroupées (`demandesAttendent`, `reponses`, `demandesAnnulees`…). |
 | `lib/core/offres/demandes_suivi_supabase.dart`, `port_suivi_demandes.dart` | La famille lit `suivi_demandes_horaires_foyer_v2` (repli v1 sur PGRST202), une fois par minute au plus (30 s avant), et seulement quand l'application est vue (`fluxQuandVue`) ; la minute de l'autre créneau. |
@@ -60,7 +61,7 @@ migration, aucune fonction serveur retouchée. Revue UX : `docs/current/UX_REVIE
 3. Une demande d'une seule famille : aucun « Créer la classe ». Deux familles sur le même créneau : « Créer la classe
    avec ces demandes » en bouton principal.
 4. Une demande d'avant la vitrine : « Inviter à choisir dans la vitrine » en bouton principal.
-5. « Proposer un autre créneau » : choisir l'heure, puis la minute (par exemple 19:30) ; la famille voit « 19:30 ».
+5. « Proposer un autre créneau » : écrire ou choisir 19:30 dans le champ de l'heure ; la famille voit « 19:30 ».
 
 ## Tests
 
@@ -83,3 +84,7 @@ migration, aucune fonction serveur retouchée. Revue UX : `docs/current/UX_REVIE
   `adresseRouteurSur` (jamais `GoRouterState.of`, boucle possible) ; « رد الأسرة » sans chadda ; l'échec de lecture
   d'une demande est l'échec commun du serveur (`EtatSysteme`, « Réessayer ») : le texte propre `cy.detail.erreur`
   (« Vérifiez la connexion », faux pour une panne du serveur) est retiré des trois langues.
+- Fusion de `main` après HORAIRES-MINUTES (#820, `2ca7feeb08`) : la feuille « Proposer un autre créneau » prend
+  désormais l'heure et ses minutes dans `ChampHeure.minutes` ; le choix de la minute à part et la clé
+  `cy.proposer.minute` sont retirés ; `cy.proposer.minuteContexte` ne garde que la phrase du regroupement, montrée
+  seulement à la minute. Captures `minute_*` rejouées et relues.

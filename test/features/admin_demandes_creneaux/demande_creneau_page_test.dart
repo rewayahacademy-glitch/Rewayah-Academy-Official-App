@@ -283,11 +283,22 @@ void main() {
       for (final int j in <int>[2, 4, 6]) {
         await _toucher(tester, _cle('cy-proposer-jour-$j'));
       }
-      // Pas de choix des minutes tant que l'heure n'est pas choisie.
-      expect(_cle('cy-proposer-minute-30'), findsNothing);
-      await tester.enterText(find.byKey(ChampHeure.champKey), '19');
+      // HORAIRES-MINUTES (#820) : l'heure et ses minutes dans un seul
+      // champ ; la phrase du regroupement ne parait qu'a la minute.
+      final Finder champ = find.descendant(
+        of: find.byKey(ChampHeure.champKey),
+        matching: find.byType(TextField),
+      );
+      await tester.ensureVisible(champ);
+      await tester.enterText(champ, '19:20');
       await tester.pumpAndSettle();
-      await _toucher(tester, _cle('cy-proposer-minute-30'));
+      expect(find.text(t.horairesMinutes.invalide), findsWidgets);
+      await tester.enterText(champ, '19:00');
+      await tester.pumpAndSettle();
+      expect(find.text(t.cy.proposer.minuteContexte), findsNothing);
+      await tester.enterText(champ, '19:30');
+      await tester.pumpAndSettle();
+      expect(find.text(t.cy.proposer.minuteContexte), findsOneWidget);
       await _toucher(tester, find.text(t.cy.proposer.motifs.first));
       await _toucher(tester, _cle('cy-envoyer-proposer-d1'));
       expect(port.appels, contains('proposer:d1:2,4,6:19:30'));

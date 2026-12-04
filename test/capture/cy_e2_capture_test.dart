@@ -2,8 +2,9 @@
 // ouvre depuis la notification et depuis la liste), a 390, 1280 et 1440,
 // clair en francais et sombre en arabe : la demande d'une famille dont le
 // creneau peut ouvrir une classe, la demande d'avant la vitrine, et la
-// feuille « Proposer un autre creneau » avec le choix de la minute. Rangees
-// dans `docs/current/captures/E2E/CY-E2/<date>/`. Sautees sans CAPTURE_DIR.
+// feuille « Proposer un autre creneau » avec 19:30 dans le champ de l'heure.
+// Rangees dans `docs/current/captures/E2E/CY-E2/<date>/`. Sautees sans
+// CAPTURE_DIR.
 // Noms fictifs.
 
 import 'package:flutter/material.dart';
@@ -163,13 +164,12 @@ void main() {
           await tester.tap(jour);
           await stabiliser(tester);
         }
-        await tester.enterText(find.byKey(ChampHeure.champKey), '19');
-        await stabiliser(tester);
-        final Finder minute = find.byKey(
-          const ValueKey<String>('cy-proposer-minute-30'),
+        final Finder champ = find.descendant(
+          of: find.byKey(ChampHeure.champKey),
+          matching: find.byType(TextField),
         );
-        await tester.ensureVisible(minute);
-        await tester.tap(minute);
+        await tester.ensureVisible(champ);
+        await tester.enterText(champ, '19:30');
         await stabiliser(tester);
         debugPrint('PNG ${await capturer(tester, 'minute_${cas.$1}')}');
       });

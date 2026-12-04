@@ -317,6 +317,9 @@ declare
     'regler_genre_classe_admin(uuid,text,text)',
     'creer_jeton_agent(text,uuid,integer,boolean)',
     'creer_offre_horaire(text,text,text,smallint[],smallint,smallint)',
+    -- HORAIRES-MINUTES (03/12/2026) : la meme, a la minute ; elle appelle la version a six arguments (garde direction et
+    -- compte valide) avant de poser la minute.
+    'creer_offre_horaire(text,text,text,smallint[],smallint,smallint,smallint)',
     'creer_profil_eleve_titulaire()',
     'creer_profil_enfant(uuid,uuid,text,text,integer,text)',
     'creer_profil_enfant(uuid,uuid,text,text,integer,text,text)',

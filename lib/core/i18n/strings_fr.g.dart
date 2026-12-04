@@ -139,6 +139,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$nomsDoubles$fr nomsDoubles = Traductions$nomsDoubles$fr.internal(_root);
 	late final Traductions$vitrine$fr vitrine = Traductions$vitrine$fr.internal(_root);
 	late final Traductions$cy$fr cy = Traductions$cy$fr.internal(_root);
+	late final Traductions$horairesMinutes$fr horairesMinutes = Traductions$horairesMinutes$fr.internal(_root);
 }
 
 // Path: commun
@@ -5498,6 +5499,30 @@ class Traductions$cy$fr {
 	late final Traductions$cy$famille$fr famille = Traductions$cy$famille$fr.internal(_root);
 	late final Traductions$cy$vitrine$fr vitrine = Traductions$cy$vitrine$fr.internal(_root);
 	late final Traductions$cy$regles$fr regles = Traductions$cy$regles$fr.internal(_root);
+}
+
+// Path: horairesMinutes
+class Traductions$horairesMinutes$fr {
+	Traductions$horairesMinutes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Par exemple 21:30'
+	String get indice => 'Par exemple 21:30';
+
+	/// fr: 'Écrivez l'heure et ses minutes (00, 15, 30 ou 45), par exemple 21:30.'
+	String get invalide => 'Écrivez l\'heure et ses minutes (00, 15, 30 ou 45), par exemple 21:30.';
+
+	/// fr: 'Le serveur n'accepte que les minutes 00, 15, 30 ou 45. Choisissez l'une d'elles.'
+	String get minuteRefusee => 'Le serveur n\'accepte que les minutes 00, 15, 30 ou 45. Choisissez l\'une d\'elles.';
+
+	/// fr: 'Le serveur n'accepte pas encore les minutes. Choisissez une heure pleine, par exemple 21:00, ou réessayez plus tard.'
+	String get serveurSansMinute => 'Le serveur n\'accepte pas encore les minutes. Choisissez une heure pleine, par exemple 21:00, ou réessayez plus tard.';
+
+	/// fr: 'Un créneau existe déjà ces jours-là dans la même heure. Les minutes ne distinguent pas encore deux créneaux de la même heure : retirez l'autre d'abord, ou changez les jours.'
+	String get doublonMinute => 'Un créneau existe déjà ces jours-là dans la même heure. Les minutes ne distinguent pas encore deux créneaux de la même heure : retirez l\'autre d\'abord, ou changez les jours.';
 }
 
 // Path: commun.langue
@@ -31519,11 +31544,8 @@ class Traductions$cy$proposer$fr {
 	/// fr: 'Choisissez {total} jours et une heure.'
 	String incomplet({required Object total}) => 'Choisissez ${total} jours et une heure.';
 
-	/// fr: 'Minutes'
-	String get minute => 'Minutes';
-
-	/// fr: 'Par défaut, à l'heure pile. Un créneau à la minute ne se regroupe pas encore avec d'autres demandes.'
-	String get minuteContexte => 'Par défaut, à l\'heure pile. Un créneau à la minute ne se regroupe pas encore avec d\'autres demandes.';
+	/// fr: 'Un créneau à la minute ne se regroupe pas encore avec d'autres demandes.'
+	String get minuteContexte => 'Un créneau à la minute ne se regroupe pas encore avec d\'autres demandes.';
 }
 
 // Path: cy.fermer
@@ -84928,8 +84950,7 @@ extension on Traductions {
 			'cy.proposer.envoyer' => 'Proposer ce créneau',
 			'cy.proposer.fait' => 'Créneau proposé. La famille est prévenue.',
 			'cy.proposer.incomplet' => ({required Object total}) => 'Choisissez ${total} jours et une heure.',
-			'cy.proposer.minute' => 'Minutes',
-			'cy.proposer.minuteContexte' => 'Par défaut, à l\'heure pile. Un créneau à la minute ne se regroupe pas encore avec d\'autres demandes.',
+			'cy.proposer.minuteContexte' => 'Un créneau à la minute ne se regroupe pas encore avec d\'autres demandes.',
 			'cy.fermer.titre' => 'Fermer la demande',
 			'cy.fermer.contexte' => 'La famille lit cette raison. La demande n\'est jamais effacée.',
 			'cy.fermer.motif' => 'Raison de la fermeture',
@@ -84991,6 +85012,11 @@ extension on Traductions {
 			'cy.regles.lien' => 'Règles de l\'élève',
 			'cy.regles.titre' => ({required Object dePrenom}) => 'Règles ${dePrenom}',
 			'cy.regles.fermer' => 'Fermer',
+			'horairesMinutes.indice' => 'Par exemple 21:30',
+			'horairesMinutes.invalide' => 'Écrivez l\'heure et ses minutes (00, 15, 30 ou 45), par exemple 21:30.',
+			'horairesMinutes.minuteRefusee' => 'Le serveur n\'accepte que les minutes 00, 15, 30 ou 45. Choisissez l\'une d\'elles.',
+			'horairesMinutes.serveurSansMinute' => 'Le serveur n\'accepte pas encore les minutes. Choisissez une heure pleine, par exemple 21:00, ou réessayez plus tard.',
+			'horairesMinutes.doublonMinute' => 'Un créneau existe déjà ces jours-là dans la même heure. Les minutes ne distinguent pas encore deux créneaux de la même heure : retirez l\'autre d\'abord, ou changez les jours.',
 			_ => null,
 		};
 	}
