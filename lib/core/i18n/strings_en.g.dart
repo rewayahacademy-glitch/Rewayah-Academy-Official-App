@@ -2890,9 +2890,9 @@ class _Traductions$nosEnseignants$en extends Traductions$nosEnseignants$fr {
 
 	// Translations
 	@override String get titre => 'Our teachers';
-	@override String get intro => 'The academy\'s teachers, and the people being recruited. Tap a person to read their introduction.';
+	@override String get intro => 'The academy\'s teachers. Tap a person to read their introduction.';
 	@override String get ligne => 'Our teachers';
-	@override String get ligneDetail => 'The academy\'s teachers and those being recruited';
+	@override String get ligneDetail => 'The academy\'s teachers, their languages and their background';
 	@override String get recherche => 'Search a first name';
 	@override late final _Traductions$nosEnseignants$filtres$en filtres = _Traductions$nosEnseignants$filtres$en._(_root);
 	@override late final _Traductions$nosEnseignants$statut$en statut = _Traductions$nosEnseignants$statut$en._(_root);
@@ -2900,7 +2900,7 @@ class _Traductions$nosEnseignants$en extends Traductions$nosEnseignants$fr {
 	@override String get suite => 'See the next teachers';
 	@override String get suiteErreur => 'The next teachers could not be read. Try again in a moment.';
 	@override String get vide => 'No teacher to introduce yet';
-	@override String get videDetail => 'The page fills up when a teacher joins the academy or an application moves forward.';
+	@override String get videDetail => 'The page fills up when a teacher joins the academy.';
 	@override String get videRecherche => 'No one matches these criteria';
 	@override String get videRechercheDetail => 'Change the search or remove a filter.';
 	@override String get effacer => 'Clear all';
@@ -15320,7 +15320,6 @@ class _Traductions$nosEnseignants$statut$en extends Traductions$nosEnseignants$s
 	// Translations
 	@override String get academie => 'Academy teacher';
 	@override String get academieF => 'Academy teacher';
-	@override String get recrutement => 'Being recruited';
 }
 
 // Path: nosEnseignants.col
@@ -15331,7 +15330,6 @@ class _Traductions$nosEnseignants$col$en extends Traductions$nosEnseignants$col$
 
 	// Translations
 	@override String get personne => 'First name';
-	@override String get statut => 'Status';
 	@override String get langues => 'Languages';
 }
 
@@ -15350,14 +15348,14 @@ class _Traductions$nosEnseignants$fiche$en extends Traductions$nosEnseignants$fi
 	@override String get homme => 'Man';
 	@override String get mot => 'Introduction';
 	@override String get parcours => 'Declared Quranic background';
-	@override String get parcoursDetail => 'What the person declared in their application.';
+	@override String get parcoursDetail => 'What the teacher declared when joining the academy.';
 	@override String get memorisation => 'Memorisation';
 	@override String get lecture => 'Reading and tajwid';
 	@override String get riwayat => 'Riwayat';
 	@override String get ijaza => 'Ijaza';
 	@override late final _Traductions$nosEnseignants$fiche$lectureValeurs$en lectureValeurs = _Traductions$nosEnseignants$fiche$lectureValeurs$en._(_root);
 	@override String get introuvable => 'This person is no longer introduced on the page.';
-	@override String get introuvableDetail => 'They may have left the academy, or their application has stopped.';
+	@override String get introuvableDetail => 'They may have left the academy.';
 	@override String get retour => 'Back to Our teachers';
 	@override String get erreur => 'The introduction could not be read. Try again in a moment.';
 }
@@ -51679,9 +51677,9 @@ extension on TraductionsEn {
 			'cy.regles.titre' => ({required Object dePrenom}) => '${dePrenom}\'s rules',
 			'cy.regles.fermer' => 'Close',
 			'nosEnseignants.titre' => 'Our teachers',
-			'nosEnseignants.intro' => 'The academy\'s teachers, and the people being recruited. Tap a person to read their introduction.',
+			'nosEnseignants.intro' => 'The academy\'s teachers. Tap a person to read their introduction.',
 			'nosEnseignants.ligne' => 'Our teachers',
-			'nosEnseignants.ligneDetail' => 'The academy\'s teachers and those being recruited',
+			'nosEnseignants.ligneDetail' => 'The academy\'s teachers, their languages and their background',
 			'nosEnseignants.recherche' => 'Search a first name',
 			'nosEnseignants.filtres.genre' => 'Gender',
 			'nosEnseignants.filtres.tousGenres' => 'All',
@@ -51693,14 +51691,12 @@ extension on TraductionsEn {
 			'nosEnseignants.filtres.tousPays' => 'All countries',
 			'nosEnseignants.statut.academie' => 'Academy teacher',
 			'nosEnseignants.statut.academieF' => 'Academy teacher',
-			'nosEnseignants.statut.recrutement' => 'Being recruited',
 			'nosEnseignants.col.personne' => 'First name',
-			'nosEnseignants.col.statut' => 'Status',
 			'nosEnseignants.col.langues' => 'Languages',
 			'nosEnseignants.suite' => 'See the next teachers',
 			'nosEnseignants.suiteErreur' => 'The next teachers could not be read. Try again in a moment.',
 			'nosEnseignants.vide' => 'No teacher to introduce yet',
-			'nosEnseignants.videDetail' => 'The page fills up when a teacher joins the academy or an application moves forward.',
+			'nosEnseignants.videDetail' => 'The page fills up when a teacher joins the academy.',
 			'nosEnseignants.videRecherche' => 'No one matches these criteria',
 			'nosEnseignants.videRechercheDetail' => 'Change the search or remove a filter.',
 			'nosEnseignants.effacer' => 'Clear all',
@@ -51714,7 +51710,7 @@ extension on TraductionsEn {
 			'nosEnseignants.fiche.homme' => 'Man',
 			'nosEnseignants.fiche.mot' => 'Introduction',
 			'nosEnseignants.fiche.parcours' => 'Declared Quranic background',
-			'nosEnseignants.fiche.parcoursDetail' => 'What the person declared in their application.',
+			'nosEnseignants.fiche.parcoursDetail' => 'What the teacher declared when joining the academy.',
 			'nosEnseignants.fiche.memorisation' => 'Memorisation',
 			'nosEnseignants.fiche.lecture' => 'Reading and tajwid',
 			'nosEnseignants.fiche.riwayat' => 'Riwayat',
@@ -51723,7 +51719,7 @@ extension on TraductionsEn {
 			'nosEnseignants.fiche.lectureValeurs.tajwid_applique' => 'Applies the tajwid rules',
 			'nosEnseignants.fiche.lectureValeurs.tajwid_enseigne' => 'Applies tajwid and can teach it',
 			'nosEnseignants.fiche.introuvable' => 'This person is no longer introduced on the page.',
-			'nosEnseignants.fiche.introuvableDetail' => 'They may have left the academy, or their application has stopped.',
+			'nosEnseignants.fiche.introuvableDetail' => 'They may have left the academy.',
 			'nosEnseignants.fiche.retour' => 'Back to Our teachers',
 			'nosEnseignants.fiche.erreur' => 'The introduction could not be read. Try again in a moment.',
 			'horairesMinutes.indice' => 'For example 21:30',

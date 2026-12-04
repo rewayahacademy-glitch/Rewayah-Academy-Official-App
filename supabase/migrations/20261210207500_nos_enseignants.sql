@@ -11,7 +11,10 @@
 -- Regles :
 --   1. qui : les enseignants recrutes (compte enseignant actif) et les candidats en cours (candidature d'enseignant ni
 --      refusee, ni retiree, pas encore confirmee) qui ont deja pose leur photo ;
---   2. verite : la page distingue « Enseignant de l'academie » (statut `enseignant`) et « En recrutement » (`candidat`) ;
+--   2. un seul visage : pour les familles et les eleves, toutes ces personnes sont des enseignants de l'academie
+--      (directeur, 04/12/2026 : « ces personnes ne sont pas a recruter, elles sont deja recrutees » ; le recrutement
+--      est un terme interne a la direction). Aucune ligne ne dit « candidat » ni « en recrutement », et le serveur ne
+--      rend aucun statut : seul l'ordre (enseignants actifs d'abord, `rang`) en tient compte ;
 --   3. quoi : le prenom et l'initiale du nom, le genre, les langues, la photo ; la fiche ajoute le fuseau (pour le pays),
 --      le mot de presentation et le parcours coranique DECLARE a la candidature. Jamais : nom complet, courriel,
 --      telephone, piece d'identite, versement, note ou avis interne, etat du dossier ;
@@ -77,7 +80,6 @@ SELECT p.id,
        pg_catalog.btrim(p.first_name) AS prenom,
        nullif(pg_catalog.upper(pg_catalog.left(pg_catalog.btrim(coalesce(p.last_name, '')), 1)), '') AS initiale,
        coalesce(p.gender, c.genre)::text AS genre,
-       CASE WHEN p.account_status IN ('active', 'provisional_active') THEN 'enseignant' ELSE 'candidat' END AS statut,
        (CASE WHEN p.account_status IN ('active', 'provisional_active') THEN 0 ELSE 1 END)::smallint AS rang,
        private.normaliser_recherche(p.first_name) AS cle,
        -- Les langues de l'enseignant ; pour un candidat, avant leur recopie a la validation, celles de ses reponses.
@@ -208,7 +210,6 @@ BEGIN
            'prenom', x.prenom,
            'initiale', x.initiale,
            'genre', x.genre,
-           'statut', x.statut,
            'langues', pg_catalog.to_jsonb(x.langues),
            'photo', CASE WHEN x.photo_cle IS NULL THEN NULL
                          ELSE pg_catalog.jsonb_build_object('seau', 'photos_enseignants', 'cle', x.photo_cle) END)
@@ -219,7 +220,7 @@ BEGIN
          END
     INTO v_lignes, v_suivant
     FROM (
-      SELECT v.id, v.prenom, v.initiale, v.genre, v.statut, v.rang, v.cle, v.langues, v.photo_cle,
+      SELECT v.id, v.prenom, v.initiale, v.genre, v.rang, v.cle, v.langues, v.photo_cle,
              pg_catalog.row_number() OVER (ORDER BY v.rang, v.cle, v.id) AS n
         FROM private.nos_enseignants_v v
        WHERE (p_genre IS NULL OR v.genre = p_genre)
@@ -304,7 +305,6 @@ BEGIN
              'prenom', v.prenom,
              'initiale', v.initiale,
              'genre', v.genre,
-             'statut', v.statut,
              'langues', pg_catalog.to_jsonb(v.langues),
              'photo', CASE WHEN v.photo_cle IS NULL THEN NULL
                            ELSE pg_catalog.jsonb_build_object('seau', 'photos_enseignants', 'cle', v.photo_cle) END,

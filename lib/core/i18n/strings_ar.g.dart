@@ -2973,9 +2973,9 @@ class _Traductions$nosEnseignants$ar extends Traductions$nosEnseignants$fr {
 
 	// Translations
 	@override String get titre => 'معلّمونا';
-	@override String get intro => 'معلّمو الأكاديمية، ومن هم في طور التوظيف. اضغط على شخص لقراءة تعريفه.';
+	@override String get intro => 'معلّمو الأكاديمية. اضغط على شخص لقراءة تعريفه.';
 	@override String get ligne => 'معلّمونا';
-	@override String get ligneDetail => 'معلّمو الأكاديمية ومن هم في طور التوظيف';
+	@override String get ligneDetail => 'معلّمو الأكاديمية ولغاتهم ومسيرتهم';
 	@override String get recherche => 'البحث عن اسم أول';
 	@override late final _Traductions$nosEnseignants$filtres$ar filtres = _Traductions$nosEnseignants$filtres$ar._(_root);
 	@override late final _Traductions$nosEnseignants$statut$ar statut = _Traductions$nosEnseignants$statut$ar._(_root);
@@ -2983,7 +2983,7 @@ class _Traductions$nosEnseignants$ar extends Traductions$nosEnseignants$fr {
 	@override String get suite => 'عرض المعلّمين التالين';
 	@override String get suiteErreur => 'تعذّرت قراءة المعلّمين التالين. أعد المحاولة بعد لحظات.';
 	@override String get vide => 'لا يوجد معلّم للتعريف به حاليًا';
-	@override String get videDetail => 'تمتلئ الصفحة عندما ينضم معلّم إلى الأكاديمية أو يتقدّم طلب توظيف.';
+	@override String get videDetail => 'تمتلئ الصفحة عندما ينضم معلّم إلى الأكاديمية.';
 	@override String get videRecherche => 'لا أحد يطابق هذه المعايير';
 	@override String get videRechercheDetail => 'غيّر البحث أو أزل عامل تصفية.';
 	@override String get effacer => 'مسح الكل';
@@ -15901,7 +15901,6 @@ class _Traductions$nosEnseignants$statut$ar extends Traductions$nosEnseignants$s
 	// Translations
 	@override String get academie => 'معلّم في الأكاديمية';
 	@override String get academieF => 'معلّمة في الأكاديمية';
-	@override String get recrutement => 'في طور التوظيف';
 }
 
 // Path: nosEnseignants.col
@@ -15912,7 +15911,6 @@ class _Traductions$nosEnseignants$col$ar extends Traductions$nosEnseignants$col$
 
 	// Translations
 	@override String get personne => 'الاسم الأول';
-	@override String get statut => 'الصفة';
 	@override String get langues => 'اللغات';
 }
 
@@ -15931,14 +15929,14 @@ class _Traductions$nosEnseignants$fiche$ar extends Traductions$nosEnseignants$fi
 	@override String get homme => 'رجل';
 	@override String get mot => 'كلمة التعريف';
 	@override String get parcours => 'المسار القرآني المصرَّح به';
-	@override String get parcoursDetail => 'ما صرّح به الشخص عند تقديم طلبه.';
+	@override String get parcoursDetail => 'ما صرّح به المعلّم عند انضمامه إلى الأكاديمية.';
 	@override String get memorisation => 'الحفظ';
 	@override String get lecture => 'القراءة والتجويد';
 	@override String get riwayat => 'الروايات';
 	@override String get ijaza => 'الإجازة';
 	@override late final _Traductions$nosEnseignants$fiche$lectureValeurs$ar lectureValeurs = _Traductions$nosEnseignants$fiche$lectureValeurs$ar._(_root);
 	@override String get introuvable => 'لم يعد هذا الشخص معروضًا في الصفحة.';
-	@override String get introuvableDetail => 'ربما غادر الأكاديمية، أو توقّف طلبه.';
+	@override String get introuvableDetail => 'ربما غادر الأكاديمية.';
 	@override String get retour => 'العودة إلى معلّمينا';
 	@override String get erreur => 'تعذّرت قراءة التعريف. أعد المحاولة بعد لحظات.';
 }
@@ -52814,9 +52812,9 @@ extension on TraductionsAr {
 			'cy.regles.titre' => ({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩',
 			'cy.regles.fermer' => 'إغلاق',
 			'nosEnseignants.titre' => 'معلّمونا',
-			'nosEnseignants.intro' => 'معلّمو الأكاديمية، ومن هم في طور التوظيف. اضغط على شخص لقراءة تعريفه.',
+			'nosEnseignants.intro' => 'معلّمو الأكاديمية. اضغط على شخص لقراءة تعريفه.',
 			'nosEnseignants.ligne' => 'معلّمونا',
-			'nosEnseignants.ligneDetail' => 'معلّمو الأكاديمية ومن هم في طور التوظيف',
+			'nosEnseignants.ligneDetail' => 'معلّمو الأكاديمية ولغاتهم ومسيرتهم',
 			'nosEnseignants.recherche' => 'البحث عن اسم أول',
 			'nosEnseignants.filtres.genre' => 'الجنس',
 			'nosEnseignants.filtres.tousGenres' => 'الكل',
@@ -52828,14 +52826,12 @@ extension on TraductionsAr {
 			'nosEnseignants.filtres.tousPays' => 'كل البلدان',
 			'nosEnseignants.statut.academie' => 'معلّم في الأكاديمية',
 			'nosEnseignants.statut.academieF' => 'معلّمة في الأكاديمية',
-			'nosEnseignants.statut.recrutement' => 'في طور التوظيف',
 			'nosEnseignants.col.personne' => 'الاسم الأول',
-			'nosEnseignants.col.statut' => 'الصفة',
 			'nosEnseignants.col.langues' => 'اللغات',
 			'nosEnseignants.suite' => 'عرض المعلّمين التالين',
 			'nosEnseignants.suiteErreur' => 'تعذّرت قراءة المعلّمين التالين. أعد المحاولة بعد لحظات.',
 			'nosEnseignants.vide' => 'لا يوجد معلّم للتعريف به حاليًا',
-			'nosEnseignants.videDetail' => 'تمتلئ الصفحة عندما ينضم معلّم إلى الأكاديمية أو يتقدّم طلب توظيف.',
+			'nosEnseignants.videDetail' => 'تمتلئ الصفحة عندما ينضم معلّم إلى الأكاديمية.',
 			'nosEnseignants.videRecherche' => 'لا أحد يطابق هذه المعايير',
 			'nosEnseignants.videRechercheDetail' => 'غيّر البحث أو أزل عامل تصفية.',
 			'nosEnseignants.effacer' => 'مسح الكل',
@@ -52849,7 +52845,7 @@ extension on TraductionsAr {
 			'nosEnseignants.fiche.homme' => 'رجل',
 			'nosEnseignants.fiche.mot' => 'كلمة التعريف',
 			'nosEnseignants.fiche.parcours' => 'المسار القرآني المصرَّح به',
-			'nosEnseignants.fiche.parcoursDetail' => 'ما صرّح به الشخص عند تقديم طلبه.',
+			'nosEnseignants.fiche.parcoursDetail' => 'ما صرّح به المعلّم عند انضمامه إلى الأكاديمية.',
 			'nosEnseignants.fiche.memorisation' => 'الحفظ',
 			'nosEnseignants.fiche.lecture' => 'القراءة والتجويد',
 			'nosEnseignants.fiche.riwayat' => 'الروايات',
@@ -52858,7 +52854,7 @@ extension on TraductionsAr {
 			'nosEnseignants.fiche.lectureValeurs.tajwid_applique' => 'يطبّق أحكام التجويد',
 			'nosEnseignants.fiche.lectureValeurs.tajwid_enseigne' => 'يطبّق التجويد ويُحسن تعليمه',
 			'nosEnseignants.fiche.introuvable' => 'لم يعد هذا الشخص معروضًا في الصفحة.',
-			'nosEnseignants.fiche.introuvableDetail' => 'ربما غادر الأكاديمية، أو توقّف طلبه.',
+			'nosEnseignants.fiche.introuvableDetail' => 'ربما غادر الأكاديمية.',
 			'nosEnseignants.fiche.retour' => 'العودة إلى معلّمينا',
 			'nosEnseignants.fiche.erreur' => 'تعذّرت قراءة التعريف. أعد المحاولة بعد لحظات.',
 			'horairesMinutes.indice' => 'مثلًا 21:30',

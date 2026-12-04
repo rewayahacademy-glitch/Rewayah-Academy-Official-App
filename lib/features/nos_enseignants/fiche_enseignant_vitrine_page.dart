@@ -5,7 +5,7 @@
 // detail d'un profil, jamais sur un avatar).
 //
 // Ce que la fiche montre, et rien d'autre : le prenom et l'initiale du nom, la
-// photo, le statut (de l'academie, ou en recrutement), les langues, le pays du
+// photo, « Enseignant(e) de l'academie » (jamais un statut interne), les langues, le pays du
 // fuseau, le genre, le mot de presentation, le parcours coranique declare.
 // Jamais : nom complet, coordonnees, piece d'identite, versement, note interne.
 //
@@ -171,7 +171,7 @@ class _ContenuFiche extends StatelessWidget {
           child: AvatarNom.enLigne(
             prenom: p.prenom,
             nom: isolerSens(p.nomAffiche),
-            role: libelleStatutVitrine(p),
+            role: libelleEnseignantVitrine(p),
             personneId: p.id,
             diametre: AppAvatar.grand,
           ),

@@ -56,7 +56,6 @@ const EnseignantVitrine _aminata = EnseignantVitrine(
   prenom: 'Aminata',
   initiale: 'D',
   genre: 'female',
-  statut: StatutVitrine.academie,
   langues: <String>['francais', 'poular'],
   aPhoto: true,
 );
@@ -66,7 +65,6 @@ const EnseignantVitrine _ibrahima = EnseignantVitrine(
   prenom: 'Ibrahima',
   initiale: 'S',
   genre: 'male',
-  statut: StatutVitrine.recrutement,
   langues: <String>['francais'],
   aPhoto: true,
 );
@@ -76,7 +74,6 @@ const EnseignantVitrine _youssouf = EnseignantVitrine(
   prenom: 'Youssouf',
   initiale: 'K',
   genre: 'male',
-  statut: StatutVitrine.academie,
   langues: <String>['english'],
 );
 
@@ -273,34 +270,27 @@ void main() {
   });
 
   group('Le contrat du serveur', () {
-    test('une ligne : prenom, initiale, statut, langues, photo', () {
+    test('une ligne : prenom, initiale, langues, photo', () {
       final EnseignantVitrine e = EnseignantVitrine.depuisJson(
         const <String, Object?>{
           'id': 'p1',
           'prenom': ' Aminata ',
           'initiale': 'D',
           'genre': 'female',
-          'statut': 'enseignant',
           'langues': <Object?>['francais', '', 3, 'poular'],
           'photo': <String, Object?>{'seau': 's', 'cle': 'c'},
         },
       );
       expect(e.nomAffiche, 'Aminata D.');
-      expect(e.statut, StatutVitrine.academie);
       expect(e.feminin, isTrue);
       expect(e.langues, <String>['francais', 'poular']);
       expect(e.aPhoto, isTrue);
     });
 
-    test('un statut inconnu se lit « en recrutement », sans initiale', () {
+    test('une ligne sans initiale ni photo', () {
       final EnseignantVitrine e = EnseignantVitrine.depuisJson(
-        const <String, Object?>{
-          'id': 'p2',
-          'prenom': 'Ibrahima',
-          'statut': 'x',
-        },
+        const <String, Object?>{'id': 'p2', 'prenom': 'Ibrahima'},
       );
-      expect(e.statut, StatutVitrine.recrutement);
       expect(e.nomAffiche, 'Ibrahima');
       expect(e.aPhoto, isFalse);
     });
@@ -310,7 +300,6 @@ void main() {
         const <String, Object?>{
           'id': 'p1',
           'prenom': 'Aminata',
-          'statut': 'enseignant',
           'fuseau': 'Europe/Paris',
           'mot': '  ',
           'parcours': <String, Object?>{
@@ -389,7 +378,7 @@ void main() {
       );
     });
 
-    testWidgets('contenu, au bureau : trois lignes, statut, langues, '
+    testWidgets('contenu, au bureau : trois lignes, langues, sans statut, '
         'aucun drapeau', (WidgetTester tester) async {
       await _monterListe(tester, _FauxPort());
       expect(find.byType(DataCollection<EnseignantVitrine>), findsOneWidget);
@@ -401,18 +390,11 @@ void main() {
         expect(find.byKey(NosEnseignantsPage.cleLigne(e.id)), findsOneWidget);
       }
       expect(find.text(isolerSens('Aminata D.')), findsOneWidget);
-      expect(
-        find.widgetWithText(StatusPill, t.nosEnseignants.statut.academieF),
-        findsOneWidget,
-      );
-      expect(
-        find.widgetWithText(StatusPill, t.nosEnseignants.statut.recrutement),
-        findsOneWidget,
-      );
-      expect(
-        find.widgetWithText(StatusPill, t.nosEnseignants.statut.academie),
-        findsOneWidget,
-      );
+      // Directeur, 04/12/2026 : pour les familles, toutes ces personnes sont
+      // des enseignants de l'academie ; aucune pastille de statut, aucun
+      // « en recrutement », aucune colonne « Statut ».
+      expect(find.byType(StatusPill), findsNothing);
+      expect(find.textContaining('recrutement'), findsNothing);
       // Decision du 03/12 (21 h 40 UTC) : le pays et son drapeau vivent dans
       // la fiche, jamais dans la liste.
       expect(find.byType(PaysEnseignant), findsNothing);
@@ -679,7 +661,9 @@ void main() {
         find.text(t.recrutement.parcours.juz.valeur(n: 12)),
         findsOneWidget,
       );
-      expect(find.text(t.nosEnseignants.statut.recrutement), findsOneWidget);
+      // Un candidat en cours se presente comme un enseignant de l'academie.
+      expect(find.text(t.nosEnseignants.statut.academie), findsOneWidget);
+      expect(find.textContaining('recrutement'), findsNothing);
     });
 
     testWidgets('une personne absente : « n est plus presentee »', (

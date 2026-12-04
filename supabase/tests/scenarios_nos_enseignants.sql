@@ -4,7 +4,7 @@
 --      un candidat et un compte desactive sont refuses ; un tuteur, un eleve (enfant compris) et la direction lisent ;
 --   2. population : enseignants actifs (et provisoires) ; candidats en cours AVEC photo ; jamais un candidat retire,
 --      sans photo ou confirme sans compte actif, un enseignant desactive ou supprime ;
---   3. contenu : prenom, initiale, genre, statut, langues, photo ; jamais le nom complet, le courriel, le fuseau ni
+--   3. contenu : prenom, initiale, genre, langues, photo (aucun statut : tous enseignants de l'academie, 04/12) ; jamais le nom complet, le courriel, le fuseau ni
 --      le mot dans la liste ; la fiche ajoute fuseau, mot et parcours declare ;
 --   4. filtres : genre, langue (celles des reponses pour un candidat), fuseaux du pays, prenom (jamais le nom) ;
 --   5. curseur : pages de 1, sans doublon ni trou, dernier curseur nul ; parametres mal formes refuses ;
@@ -171,19 +171,20 @@ begin
   perform pg_temp.verifier(pg_temp.prenoms(v) = 'Aminata,Bilal,Chafik', 'population et ordre : ' || pg_temp.prenoms(v));
   perform pg_temp.verifier(v -> 'suivant' = 'null'::jsonb, 'une seule page : curseur nul');
   l := v -> 'lignes' -> 0;
-  perform pg_temp.verifier(l ->> 'statut' = 'enseignant' and l ->> 'initiale' = 'D' and l ->> 'genre' = 'female',
-    'ligne d''Aminata : statut, initiale, genre');
+  perform pg_temp.verifier(l ->> 'initiale' = 'D' and l ->> 'genre' = 'female',
+    'ligne d''Aminata : initiale, genre');
   perform pg_temp.verifier(l -> 'photo' ->> 'seau' = 'photos_enseignants'
     and l -> 'photo' ->> 'cle' = 'e5e00000-0000-0000-0000-000000000011/photo.jpg', 'photo d''Aminata');
   perform pg_temp.verifier(l -> 'langues' = '["francais", "poular"]'::jsonb, 'langues d''Aminata');
   perform pg_temp.verifier(
     (select pg_catalog.array_agg(k order by k) from pg_catalog.jsonb_object_keys(l) k)
-      = array['genre', 'id', 'initiale', 'langues', 'photo', 'prenom', 'statut'],
-    'la ligne ne porte que ses sept champs (jamais nom, courriel, fuseau, mot)');
+      = array['genre', 'id', 'initiale', 'langues', 'photo', 'prenom'],
+    'la ligne ne porte que ses six champs (jamais nom, courriel, fuseau, mot, ni statut)');
   perform pg_temp.verifier(v::text not like '%Diallo%' and v::text not like '%example.test%',
     'aucun nom de famille ni courriel dans la liste');
   perform pg_temp.verifier((v -> 'lignes' -> 1 -> 'photo') = 'null'::jsonb, 'Bilal sans photo : photo nulle');
-  perform pg_temp.verifier(v -> 'lignes' -> 2 ->> 'statut' = 'candidat', 'Chafik : en recrutement');
+  perform pg_temp.verifier(v::text not like '%candidat%' and v::text not like '%statut%',
+    'aucune ligne ne dit candidat ni statut (directeur, 04/12)');
   perform pg_temp.verifier(v -> 'lignes' -> 2 -> 'langues' = '["francais", "english"]'::jsonb,
     'candidat : les langues de ses reponses');
 end $$;

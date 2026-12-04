@@ -1,6 +1,7 @@
 // NOS-ENSEIGNANTS (lot DRAPEAUX-ENSEIGNANTS, PR 2, directeur, 03/12/2026) : la
-// liste des enseignants de l'academie et des candidats en cours, pour les
-// familles, les eleves et la direction.
+// liste des enseignants de l'academie, pour les familles, les eleves et la
+// direction. Aucun statut ni « en recrutement » (directeur, 04/12/2026 : le
+// recrutement est un terme interne ; pour les familles, ils sont recrutes).
 //
 // Une liste pleine page (LISTES-1, DEFILEMENT) : la recherche et les trois menus
 // de filtre (genre, langue, pays) defilent avec les lignes ; au bureau, une table
@@ -37,7 +38,6 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pied_de_liste.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/status_pill.dart';
 import '../foyer/photo_eleve.dart';
 import 'libelles_nos_enseignants.dart';
 import 'port_nos_enseignants.dart';
@@ -461,23 +461,6 @@ class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
                 personneId: e.id,
                 diametre: AppAvatar.petit,
               ),
-      ),
-      ColonneDonnees<EnseignantVitrine>(
-        titre: t.nosEnseignants.col.statut,
-        // Au telephone, la pastille passe sous le nom (le nom garde la
-        // largeur de la ligne) ; au bureau, une colonne comme les autres.
-        role: RoleColonne.aPart,
-        flex: 2,
-        texte: libelleStatutVitrine,
-        rendu: (BuildContext _, EnseignantVitrine e) => Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: StatusPill(
-            libelle: libelleStatutVitrine(e),
-            ton: e.statut == StatutVitrine.academie
-                ? TonEtat.succes
-                : TonEtat.neutre,
-          ),
-        ),
       ),
       ColonneDonnees<EnseignantVitrine>(
         titre: t.nosEnseignants.col.langues,

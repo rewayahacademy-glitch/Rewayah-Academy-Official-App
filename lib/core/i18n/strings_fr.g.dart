@@ -5516,14 +5516,14 @@ class Traductions$nosEnseignants$fr {
 	/// fr: 'Nos enseignants'
 	String get titre => 'Nos enseignants';
 
-	/// fr: 'Les enseignants de l'académie, et les personnes en cours de recrutement. Touchez une personne pour lire sa présentation.'
-	String get intro => 'Les enseignants de l\'académie, et les personnes en cours de recrutement. Touchez une personne pour lire sa présentation.';
+	/// fr: 'Les enseignants de l'académie. Touchez une personne pour lire sa présentation.'
+	String get intro => 'Les enseignants de l\'académie. Touchez une personne pour lire sa présentation.';
 
 	/// fr: 'Nos enseignants'
 	String get ligne => 'Nos enseignants';
 
-	/// fr: 'Les enseignants de l'académie et ceux en recrutement'
-	String get ligneDetail => 'Les enseignants de l\'académie et ceux en recrutement';
+	/// fr: 'Les enseignants de l'académie, leurs langues et leur parcours'
+	String get ligneDetail => 'Les enseignants de l\'académie, leurs langues et leur parcours';
 
 	/// fr: 'Chercher un prénom'
 	String get recherche => 'Chercher un prénom';
@@ -5541,8 +5541,8 @@ class Traductions$nosEnseignants$fr {
 	/// fr: 'Aucun enseignant à présenter pour l'instant'
 	String get vide => 'Aucun enseignant à présenter pour l\'instant';
 
-	/// fr: 'La page se remplit quand un enseignant rejoint l'académie ou qu'une candidature avance.'
-	String get videDetail => 'La page se remplit quand un enseignant rejoint l\'académie ou qu\'une candidature avance.';
+	/// fr: 'La page se remplit quand un enseignant rejoint l'académie.'
+	String get videDetail => 'La page se remplit quand un enseignant rejoint l\'académie.';
 
 	/// fr: 'Personne ne correspond à ces critères'
 	String get videRecherche => 'Personne ne correspond à ces critères';
@@ -31964,9 +31964,6 @@ class Traductions$nosEnseignants$statut$fr {
 
 	/// fr: 'Enseignante de l'académie'
 	String get academieF => 'Enseignante de l\'académie';
-
-	/// fr: 'En recrutement'
-	String get recrutement => 'En recrutement';
 }
 
 // Path: nosEnseignants.col
@@ -31979,9 +31976,6 @@ class Traductions$nosEnseignants$col$fr {
 
 	/// fr: 'Prénom'
 	String get personne => 'Prénom';
-
-	/// fr: 'Statut'
-	String get statut => 'Statut';
 
 	/// fr: 'Langues'
 	String get langues => 'Langues';
@@ -32019,8 +32013,8 @@ class Traductions$nosEnseignants$fiche$fr {
 	/// fr: 'Parcours coranique déclaré'
 	String get parcours => 'Parcours coranique déclaré';
 
-	/// fr: 'Ce que la personne a déclaré à sa candidature.'
-	String get parcoursDetail => 'Ce que la personne a déclaré à sa candidature.';
+	/// fr: 'Ce que l'enseignant a déclaré en rejoignant l'académie.'
+	String get parcoursDetail => 'Ce que l\'enseignant a déclaré en rejoignant l\'académie.';
 
 	/// fr: 'Mémorisation'
 	String get memorisation => 'Mémorisation';
@@ -32039,8 +32033,8 @@ class Traductions$nosEnseignants$fiche$fr {
 	/// fr: 'Cette personne n'est plus présentée sur la page.'
 	String get introuvable => 'Cette personne n\'est plus présentée sur la page.';
 
-	/// fr: 'Elle a peut-être quitté l'académie, ou sa candidature s'est arrêtée.'
-	String get introuvableDetail => 'Elle a peut-être quitté l\'académie, ou sa candidature s\'est arrêtée.';
+	/// fr: 'Elle a peut-être quitté l'académie.'
+	String get introuvableDetail => 'Elle a peut-être quitté l\'académie.';
 
 	/// fr: 'Revenir à Nos enseignants'
 	String get retour => 'Revenir à Nos enseignants';
@@ -85472,9 +85466,9 @@ extension on Traductions {
 			'cy.regles.titre' => ({required Object dePrenom}) => 'Règles ${dePrenom}',
 			'cy.regles.fermer' => 'Fermer',
 			'nosEnseignants.titre' => 'Nos enseignants',
-			'nosEnseignants.intro' => 'Les enseignants de l\'académie, et les personnes en cours de recrutement. Touchez une personne pour lire sa présentation.',
+			'nosEnseignants.intro' => 'Les enseignants de l\'académie. Touchez une personne pour lire sa présentation.',
 			'nosEnseignants.ligne' => 'Nos enseignants',
-			'nosEnseignants.ligneDetail' => 'Les enseignants de l\'académie et ceux en recrutement',
+			'nosEnseignants.ligneDetail' => 'Les enseignants de l\'académie, leurs langues et leur parcours',
 			'nosEnseignants.recherche' => 'Chercher un prénom',
 			'nosEnseignants.filtres.genre' => 'Genre',
 			'nosEnseignants.filtres.tousGenres' => 'Tous',
@@ -85486,14 +85480,12 @@ extension on Traductions {
 			'nosEnseignants.filtres.tousPays' => 'Tous les pays',
 			'nosEnseignants.statut.academie' => 'Enseignant de l\'académie',
 			'nosEnseignants.statut.academieF' => 'Enseignante de l\'académie',
-			'nosEnseignants.statut.recrutement' => 'En recrutement',
 			'nosEnseignants.col.personne' => 'Prénom',
-			'nosEnseignants.col.statut' => 'Statut',
 			'nosEnseignants.col.langues' => 'Langues',
 			'nosEnseignants.suite' => 'Voir les enseignants suivants',
 			'nosEnseignants.suiteErreur' => 'Les enseignants suivants n\'ont pas pu être lus. Réessayez dans un instant.',
 			'nosEnseignants.vide' => 'Aucun enseignant à présenter pour l\'instant',
-			'nosEnseignants.videDetail' => 'La page se remplit quand un enseignant rejoint l\'académie ou qu\'une candidature avance.',
+			'nosEnseignants.videDetail' => 'La page se remplit quand un enseignant rejoint l\'académie.',
 			'nosEnseignants.videRecherche' => 'Personne ne correspond à ces critères',
 			'nosEnseignants.videRechercheDetail' => 'Changez la recherche ou retirez un filtre.',
 			'nosEnseignants.effacer' => 'Tout effacer',
@@ -85507,7 +85499,7 @@ extension on Traductions {
 			'nosEnseignants.fiche.homme' => 'Homme',
 			'nosEnseignants.fiche.mot' => 'Mot de présentation',
 			'nosEnseignants.fiche.parcours' => 'Parcours coranique déclaré',
-			'nosEnseignants.fiche.parcoursDetail' => 'Ce que la personne a déclaré à sa candidature.',
+			'nosEnseignants.fiche.parcoursDetail' => 'Ce que l\'enseignant a déclaré en rejoignant l\'académie.',
 			'nosEnseignants.fiche.memorisation' => 'Mémorisation',
 			'nosEnseignants.fiche.lecture' => 'Lecture et tajwid',
 			'nosEnseignants.fiche.riwayat' => 'Riwayat',
@@ -85516,7 +85508,7 @@ extension on Traductions {
 			'nosEnseignants.fiche.lectureValeurs.tajwid_applique' => 'Applique les règles du tajwid',
 			'nosEnseignants.fiche.lectureValeurs.tajwid_enseigne' => 'Applique le tajwid et sait l\'enseigner',
 			'nosEnseignants.fiche.introuvable' => 'Cette personne n\'est plus présentée sur la page.',
-			'nosEnseignants.fiche.introuvableDetail' => 'Elle a peut-être quitté l\'académie, ou sa candidature s\'est arrêtée.',
+			'nosEnseignants.fiche.introuvableDetail' => 'Elle a peut-être quitté l\'académie.',
 			'nosEnseignants.fiche.retour' => 'Revenir à Nos enseignants',
 			'nosEnseignants.fiche.erreur' => 'La présentation n\'a pas pu être lue. Réessayez dans un instant.',
 			'horairesMinutes.indice' => 'Par exemple 21:30',

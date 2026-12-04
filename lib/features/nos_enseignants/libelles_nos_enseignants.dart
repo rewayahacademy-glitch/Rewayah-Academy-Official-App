@@ -8,15 +8,13 @@ import '../../core/i18n/strings.g.dart';
 import '../candidature/libelles_parcours.dart';
 import 'port_nos_enseignants.dart';
 
-/// « Enseignant de l'academie », « Enseignante de l'academie » ou « En
-/// recrutement ».
-String libelleStatutVitrine(EnseignantVitrine e) => switch (e.statut) {
-  StatutVitrine.academie =>
-    e.feminin
-        ? t.nosEnseignants.statut.academieF
-        : t.nosEnseignants.statut.academie,
-  StatutVitrine.recrutement => t.nosEnseignants.statut.recrutement,
-};
+/// « Enseignant de l'academie » ou « Enseignante de l'academie » : pour les
+/// familles et les eleves, toute personne de la page est un enseignant de
+/// l'academie (directeur, 04/12/2026 : « ces personnes ne sont pas a recruter,
+/// elles sont deja recrutees » ; le recrutement est un terme interne).
+String libelleEnseignantVitrine(EnseignantVitrine e) => e.feminin
+    ? t.nosEnseignants.statut.academieF
+    : t.nosEnseignants.statut.academie;
 
 /// Le nom d'une langue, ou `null` pour un code sans texte.
 String? nomLangueVitrine(String code) => nomDeLangue(code);

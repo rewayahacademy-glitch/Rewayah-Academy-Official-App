@@ -1,6 +1,6 @@
 // NOS-ENSEIGNANTS (lot DRAPEAUX-ENSEIGNANTS, PR 2, directeur, 03/12/2026) : la
-// page qui presente les enseignants de l'academie et les candidats en cours aux
-// familles, aux eleves et a la direction.
+// page qui presente les enseignants de l'academie aux familles, aux eleves et a
+// la direction (sans statut : directeur, 04/12/2026).
 //
 // Le serveur decide de tout (`nos_enseignants`, `nos_enseignants_filtres`,
 // `nos_enseignants_fiche`, migration 20261210207500) : qui est sur la page, ce
@@ -20,21 +20,6 @@ import '../../core/i18n/pays_du_fuseau.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 
-/// Ce que dit la page d'une personne : enseignant de l'academie, ou candidat
-/// en cours de recrutement.
-enum StatutVitrine {
-  /// Un enseignant recrute (compte enseignant actif).
-  academie,
-
-  /// Un candidat en cours (« En recrutement »).
-  recrutement;
-
-  /// Le statut d'un code serveur (`enseignant` ou `candidat`) ; un code
-  /// inconnu se lit comme un candidat : on n'affirme jamais un recrutement.
-  static StatutVitrine depuisCode(Object? code) =>
-      code == 'enseignant' ? academie : recrutement;
-}
-
 /// Une personne de la liste.
 @immutable
 class EnseignantVitrine {
@@ -42,7 +27,6 @@ class EnseignantVitrine {
   const EnseignantVitrine({
     required this.id,
     required this.prenom,
-    required this.statut,
     this.initiale,
     this.genre,
     this.langues = const <String>[],
@@ -56,7 +40,6 @@ class EnseignantVitrine {
         prenom: '${j['prenom'] ?? ''}'.trim(),
         initiale: _texte(j['initiale']),
         genre: _texte(j['genre']),
-        statut: StatutVitrine.depuisCode(j['statut']),
         langues: _codes(j['langues']),
         aPhoto: j['photo'] is Map,
       );
@@ -72,9 +55,6 @@ class EnseignantVitrine {
 
   /// `female`, `male` ou `null`.
   final String? genre;
-
-  /// Enseignant de l'academie ou en recrutement.
-  final StatutVitrine statut;
 
   /// Les codes des langues (`francais`, `poular`...).
   final List<String> langues;

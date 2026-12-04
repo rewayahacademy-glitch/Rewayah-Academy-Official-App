@@ -21056,9 +21056,9 @@
   },
   "nosEnseignants": {
     "titre": "Nos enseignants",
-    "intro": "Les enseignants de l'académie, et les personnes en cours de recrutement. Touchez une personne pour lire sa présentation.",
+    "intro": "Les enseignants de l'académie. Touchez une personne pour lire sa présentation.",
     "ligne": "Nos enseignants",
-    "ligneDetail": "Les enseignants de l'académie et ceux en recrutement",
+    "ligneDetail": "Les enseignants de l'académie, leurs langues et leur parcours",
     "recherche": "Chercher un prénom",
     "filtres": {
       "genre": "Genre",
@@ -21072,18 +21072,16 @@
     },
     "statut": {
       "academie": "Enseignant de l'académie",
-      "academieF": "Enseignante de l'académie",
-      "recrutement": "En recrutement"
+      "academieF": "Enseignante de l'académie"
     },
     "col": {
       "personne": "Prénom",
-      "statut": "Statut",
       "langues": "Langues"
     },
     "suite": "Voir les enseignants suivants",
     "suiteErreur": "Les enseignants suivants n'ont pas pu être lus. Réessayez dans un instant.",
     "vide": "Aucun enseignant à présenter pour l'instant",
-    "videDetail": "La page se remplit quand un enseignant rejoint l'académie ou qu'une candidature avance.",
+    "videDetail": "La page se remplit quand un enseignant rejoint l'académie.",
     "videRecherche": "Personne ne correspond à ces critères",
     "videRechercheDetail": "Changez la recherche ou retirez un filtre.",
     "effacer": "Tout effacer",
@@ -21098,7 +21096,7 @@
       "homme": "Homme",
       "mot": "Mot de présentation",
       "parcours": "Parcours coranique déclaré",
-      "parcoursDetail": "Ce que la personne a déclaré à sa candidature.",
+      "parcoursDetail": "Ce que l'enseignant a déclaré en rejoignant l'académie.",
       "memorisation": "Mémorisation",
       "lecture": "Lecture et tajwid",
       "riwayat": "Riwayat",
@@ -21109,7 +21107,7 @@
         "tajwid_enseigne": "Applique le tajwid et sait l'enseigner"
       },
       "introuvable": "Cette personne n'est plus présentée sur la page.",
-      "introuvableDetail": "Elle a peut-être quitté l'académie, ou sa candidature s'est arrêtée.",
+      "introuvableDetail": "Elle a peut-être quitté l'académie.",
       "retour": "Revenir à Nos enseignants",
       "erreur": "La présentation n'a pas pu être lue. Réessayez dans un instant."
     }
