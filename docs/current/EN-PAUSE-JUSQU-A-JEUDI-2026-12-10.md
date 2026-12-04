@@ -30,6 +30,19 @@ section 1, puis de la section 3.
    qui ont déjà un dossier et les adresses fautives (R25 de `RETOURS-TERRAIN-INSCRIPTIONS.md`).
 4. Écrire le cas dans `RETOURS-TERRAIN-INSCRIPTIONS.md`.
 
+## 1 bis. Fait le 04/12 au soir (à prouver)
+
+- **Relance envoyée** (ordre du directeur : « il faut les relancer quand même avec des messages simples ») :
+  migration `20261210218000_relance_inscriptions_04_12.sql`, dans `main` par #839, jouée en production à 22:18 UTC ;
+  11 courriels envoyés à 22:19 UTC (9 fr, 2 en), sans traduction automatique. Destinataires : 9 comptes sans profil
+  créés depuis le 01/12 (dont 5 candidats enseignants, découverts ensuite) et 2 adultes admis sans classe. Ne pas la
+  refaire ; rejouer la migration ne renvoie rien (clé d'idempotence).
+- **Cause trouvée** (R49 de `RETOURS-TERRAIN-INSCRIPTIONS.md`) : (a) l'accueil adulte sans classe ne menait pas aux
+  horaires, corrigé par #841 ; (b) 4 élèves ou familles venus du navigateur intégré de Facebook perdent leurs réponses
+  quand le lien s'ouvre dans Chrome : **lot en cours** (branche `claude/jolly-turing-urmofs-inscription-facebook`).
+- Défauts vus, non corrigés : la carte « Choisir un créneau » s'étire sur toute la largeur à 1280 et 1440 ; un adulte
+  lit son propre prénom à la troisième personne (« Les horaires ouverts pour … »).
+
 ## 2. En cours le 04/12 : on finit, puis on s'arrête
 
 | Lot | État au 04/12 soir | Ce qui reste |
