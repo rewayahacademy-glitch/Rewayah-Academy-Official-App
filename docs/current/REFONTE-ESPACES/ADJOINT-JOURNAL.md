@@ -324,3 +324,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 08:54Z : règle du pilote (08:52) : avant toute fusion, la branche est mise à jour avec le main du moment, puis CI verte vérifiée job par job ; recette de conflit : strings*.g.dart = main puis slang, libelles = main puis --union, REGISTRE-LOTS = main. #805 sortie du brouillon mais « dirty », 15 commits de retard (base 2176cfa6) : rappel de mise à jour envoyé au pilote.
 
 - 08:55Z : #818 7e683033 : 13 contrôles verts sur 6ca6ddeb, mais « dirty », 14 commits de retard : rappel de mise à jour envoyé (plus la clé orpheline à retirer).
+
+- 08:53Z : pilote : proposition sur les clés supprimées adoptée et transmise aux agents (#805, #812, #815 ; #818) ; #804, #810, #813, #814, #816 mis à jour au push de leur reprise ; aucun lien au directeur avant ma vérification sur d7d54016. Le directeur attend la mise à jour de #805.
