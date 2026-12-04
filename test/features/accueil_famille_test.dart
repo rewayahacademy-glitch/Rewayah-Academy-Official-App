@@ -1810,11 +1810,28 @@ void main() {
     testWidgets('salle ouverte : lueur verte sur « Rejoindre la salle »', (
       WidgetTester tester,
     ) async {
-      await _monter(tester);
+      await _monter(
+        tester,
+        seances: <SeanceFamille>[_prochaine(avant: const Duration(minutes: 4))],
+      );
       await _ouvrirAccueilParLaBarre(tester);
       expect(halos(tester, NatureHalo.salle), 1);
       // La lueur n'est jamais coupee (LUMIERE-DOUCE, 11/11/2026).
       verifierLumieresEntieres(tester);
+    });
+
+    // C1-FENETRE (04/12/2026) : de T-20 a T-5, seul l'essai de la camera et
+    // du micro est ouvert : aucun vert, comme le cercle Compte et la Classe.
+    testWidgets('C1-FENETRE : a T-10, l essai seulement, pas de vert', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, seances: <SeanceFamille>[_prochaine()]);
+      await _ouvrirAccueilParLaBarre(tester);
+      expect(
+        find.text(t.avantSalle.essayerAvec(prenom: 'Élève A1')),
+        findsOneWidget,
+      );
+      expect(halos(tester, NatureHalo.salle), 0);
     });
 
     testWidgets('salle fermee (seance dans 3 h) : pas de vert', (
@@ -2170,5 +2187,65 @@ void main() {
         }
       }
     });
+  });
+
+  // C1-FENETRE, revue du pilote (04/12/2026, point 7) : captures R3 de T-20 a
+  // T-5, fr et ar : la carte « La salle ouvre a ... » (carteOuvre) et la
+  // pastille de l'essai.
+  group('C1-FENETRE : captures R3 de l essai', skip: sautSansCapture, () {
+    setUpAll(() async {
+      await chargerPolicesDuDepot();
+      // L'arabe se charge a la demande : hors du temps simule du test.
+      await LocaleSettings.setLocale(AppLocale.ar);
+      await LocaleSettings.setLocale(AppLocale.fr);
+    });
+    setUp(masquerRubanDebug);
+    for (final Size taille in const <Size>[
+      Size(412, 915),
+      Size(1280, 800),
+      Size(1440, 900),
+    ]) {
+      final String l = '${taille.width.toInt()}x${taille.height.toInt()}';
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        final String code = langue.languageCode;
+        for (final (String nom, Duration avant) cas in <(String, Duration)>[
+          // T-30 : la carte dit l'heure de l'essai et de la salle.
+          ('t30_carte_ouvre', const Duration(minutes: 30)),
+          // T-10 : la pastille « Essai possible », le bouton de l'essai.
+          ('t10', const Duration(minutes: 10)),
+        ]) {
+          testWidgets('accueil famille $l $code : ${cas.$1}', (
+            WidgetTester tester,
+          ) async {
+            LocaleSettings.setLocaleSync(langue);
+            addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+            await _monter(
+              tester,
+              depart: Routes.tuteurAccueil,
+              taille: taille,
+              direction: langue == AppLocale.ar
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              seances: <SeanceFamille>[_prochaine(avant: cas.$2)],
+            );
+            if (find.byKey(NavShell.barreBasseKey).evaluate().isNotEmpty) {
+              await _ouvrirAccueilParLaBarre(tester);
+            }
+            expect(find.byType(AccueilFamillePage), findsOneWidget);
+            expect(tester.takeException(), isNull);
+            final Finder ouvre = find.byKey(CarteClasseSeance.salleOuvreKey);
+            if (ouvre.evaluate().isNotEmpty) {
+              await tester.ensureVisible(ouvre);
+              await stabiliser(tester);
+            }
+            await capturerVue(
+              tester,
+              'c1_accueil_famille_${code}_${l}_${cas.$1}',
+            );
+            await tester.pumpWidget(const SizedBox());
+          });
+        }
+      }
+    }
   });
 }

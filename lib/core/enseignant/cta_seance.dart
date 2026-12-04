@@ -135,6 +135,28 @@ CtaSeance ctaSeance({
   };
 }
 
+/// C1-FENETRE (revue du pilote, 04/12/2026, point 1) : « Essayer la camera et
+/// le micro » ou « Rejoindre la salle » se decide a l'heure du SERVEUR
+/// ([maintenantServeur], l'ancre deja mesuree), jamais a celle de l'appareil
+/// ([maintenantAppareil], qui ne sert qu'aux autres etats). Sans heure du
+/// serveur, le bouton dit « Essayer » jusqu'au debut : le serveur decide a
+/// l'appui. Un bouton autre que « Rejoindre », ou deja « En direct », reste
+/// tel quel.
+CtaSeance ctaSelonServeur(
+  CtaSeance cta, {
+  required DateTime debut,
+  required DateTime maintenantAppareil,
+  required DateTime? maintenantServeur,
+}) {
+  if (cta.etat != EtatCtaSeance.rejoindre || cta.enDirect) return cta;
+  final bool essai = maintenantServeur == null
+      ? debut.toUtc().isAfter(maintenantAppareil.toUtc())
+      : seuleAvantSalleOuverte(
+          debut.toUtc().difference(maintenantServeur.toUtc()),
+        );
+  return CtaSeance(etat: cta.etat, enDirect: false, essaiSeulement: essai);
+}
+
 /// Le meme calcul, depuis une [SeanceEnseignant].
 CtaSeance ctaDeSeance(
   SeanceEnseignant seance,

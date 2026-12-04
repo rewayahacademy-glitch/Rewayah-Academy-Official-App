@@ -72,6 +72,7 @@ import '../suivi_demandes/carte_suivi_demandes.dart';
 import '../suivi_foyer/bloc_compte_rendu.dart' show compteRenduFamilleProvider;
 import 'ancre_horloge_serveur.dart';
 import 'bandeau_blocage.dart';
+import 'bascule_serveur.dart';
 import 'bloc_seance.dart';
 import 'carte_choisir_classe.dart';
 import 'carte_classe_seance.dart';
@@ -407,125 +408,18 @@ class _CorpsAccueil extends ConsumerWidget {
   final String? titulaireId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final SalleDeLEleve salle = ref.watch(
-      salleDeLEleveProvider((
-        eleveId: eleveId,
-        maintenantServeurUtc: maintenantServeurUtc,
-      )),
-    );
-    final DateTime? debut =
-        salle.seance?.debutUtc ??
-        salle.horlogeClasse?.debutUtc ??
-        ref.watch(prochaineSeanceProvider(eleveId)).value?.debutUtc;
-    return MaintenantABascule(
-      maintenantServeurUtc: maintenantServeurUtc,
-      // L'instant de la coquille peut dater de son dernier battement (30 s) :
-      // le minuteur se regle sur l'heure du serveur de cet instant-ci, lue
-      // dans l'ancre deja mesuree (aucune lecture ajoutee).
-      lireMaintenant: () => ref
-          .read(ancreServeurMesureeProvider)
-          .value
-          ?.a(ref.read(horlogeAppareilProvider)()),
-      bascules: <DateTime>[
-        if (debut != null) debut.toUtc().subtract(seuilEntreeSalle),
-      ],
-      constructeur: (DateTime? maintenant) => _CorpsAccueilA(
-        profils: profils,
-        eleveId: eleveId,
-        selectionId: selectionId,
-        maintenantServeurUtc: maintenant,
-        onOuvrirEspaceEleve: onOuvrirEspaceEleve,
-        titulaireId: titulaireId,
-      ),
-    );
-  }
-}
-
-/// Un instant serveur avance a ses [bascules] exactes : un seul minuteur, la
-/// prochaine bascule apres [maintenantServeurUtc] ; a son heure, [constructeur]
-/// recoit l'instant de la bascule. Un nouvel instant venu du parent remplace
-/// la bascule vue (public pour les tests).
-class MaintenantABascule extends StatefulWidget {
-  /// Cree le minuteur de bascule.
-  const MaintenantABascule({
-    required this.maintenantServeurUtc,
-    required this.bascules,
-    required this.constructeur,
-    super.key,
-    this.lireMaintenant,
-  });
-
-  /// L'instant serveur donne par l'ecran (ancre), ou `null`.
-  final DateTime? maintenantServeurUtc;
-
-  /// L'heure du serveur a l'instant ou le minuteur s'arme, quand elle se lit
-  /// (ancre et temps ecoule depuis sa reception) : [maintenantServeurUtc] peut
-  /// dater de quelques secondes. `null` : on s'en tient a l'instant donne.
-  final DateTime? Function()? lireMaintenant;
-
-  /// Les instants serveur ou l'etat change.
-  final List<DateTime> bascules;
-
-  /// L'ecran, a l'instant donne.
-  final Widget Function(DateTime? maintenant) constructeur;
-
-  @override
-  State<MaintenantABascule> createState() => _MaintenantABasculeEtat();
-}
-
-class _MaintenantABasculeEtat extends State<MaintenantABascule> {
-  Timer? _minuteur;
-  DateTime? _vue;
-
-  DateTime? get _maintenant {
-    final DateTime? parent = widget.maintenantServeurUtc;
-    final DateTime? vue = _vue;
-    if (parent == null) return null;
-    return vue != null && vue.isAfter(parent) ? vue : parent;
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _armer();
-  }
-
-  @override
-  void didUpdateWidget(MaintenantABascule ancien) {
-    super.didUpdateWidget(ancien);
-    _armer();
-  }
-
-  void _armer() {
-    _minuteur?.cancel();
-    final DateTime? m = _maintenant;
-    if (m == null) return;
-    DateTime? prochaine;
-    for (final DateTime b in widget.bascules) {
-      if (b.isAfter(m) && (prochaine == null || b.isBefore(prochaine))) {
-        prochaine = b;
-      }
-    }
-    if (prochaine == null) return;
-    final DateTime cible = prochaine;
-    final DateTime depuis = widget.lireMaintenant?.call() ?? m;
-    final Duration attente = cible.difference(depuis);
-    _minuteur = Timer(attente.isNegative ? Duration.zero : attente, () {
-      if (!mounted) return;
-      setState(() => _vue = cible);
-      _armer();
-    });
-  }
-
-  @override
-  void dispose() {
-    _minuteur?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.constructeur(_maintenant);
+  Widget build(BuildContext context, WidgetRef ref) => BasculeEntreeEleves(
+    eleveIds: <String>[eleveId],
+    maintenantServeurUtc: maintenantServeurUtc,
+    constructeur: (DateTime? maintenant) => _CorpsAccueilA(
+      profils: profils,
+      eleveId: eleveId,
+      selectionId: selectionId,
+      maintenantServeurUtc: maintenant,
+      onOuvrirEspaceEleve: onOuvrirEspaceEleve,
+      titulaireId: titulaireId,
+    ),
+  );
 }
 
 /// Le corps de l'Accueil pour le profil [eleveId] : tout ce qu'il lit est deja
@@ -798,7 +692,10 @@ class _CorpsAccueilA extends ConsumerWidget {
     final List<SignalAccueil<MotifFamille>> signaux = signauxFamille(
       // Le blocage n'est la tuile du haut que si la salle n'est pas
       // rejoignable : sinon la tuile est le bouton « Rejoindre ».
-      salleRejoignable: salle.rejoignable,
+      // C1-FENETRE (04/12/2026) : de T-20 a T-5, seul l'essai est ouvert ;
+      // la lueur verte attend T-5, comme le cercle Compte et la Classe.
+      salleRejoignable:
+          salle.rejoignable && salle.reellementOuverte(maintenantServeurUtc),
       accesBloque:
           !salle.rejoignable &&
           (fermees ? bandeauPlace != null : (bandeauPlace == null && blocage)),

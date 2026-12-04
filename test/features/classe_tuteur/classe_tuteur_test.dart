@@ -8,6 +8,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
@@ -35,10 +36,12 @@ import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
+import 'package:rewayah_academy/core/widgets/halo_compte.dart';
 import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/status_pill.dart';
 import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.dart';
+import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart';
 import 'package:rewayah_academy/features/accueil_famille/bloc_seance.dart';
 import 'package:rewayah_academy/features/classe_tuteur/bloc_observation_classe.dart';
 import 'package:rewayah_academy/features/classe_tuteur/carte_seance_classe.dart';
@@ -79,6 +82,7 @@ Future<GoRouter> _monter(
   bool horsLigne = false,
   bool seancesIndisponibles = false,
   Size taille = const Size(390, 844),
+  List<Override> autres = const <Override>[],
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -97,7 +101,7 @@ Future<GoRouter> _monter(
         progression: progression,
         horsLigne: horsLigne,
         seancesIndisponibles: seancesIndisponibles,
-      ),
+      )..addAll(autres),
       child: TranslationProvider(
         child: Consumer(
           builder: (BuildContext _, WidgetRef ref, Widget? _) {
@@ -538,6 +542,58 @@ void main() {
       expect(tester.widget<SallePage>(salle).seanceId, 's1');
       expect(tester.widget<SallePage>(salle).eleveId, _a1);
       expect(AppMetriques.of(tester.element(salle)).mode, InterfaceMode.enfant);
+    });
+
+    // C1-FENETRE, revue du pilote (04/12/2026, point 2) : sur la Classe, le
+    // bouton et le cercle Compte passent a T-5 pile, au meme instant.
+    testWidgets('C1-FENETRE : a T-5 moins 1 s l essai et cercle eteint ; a '
+        'T-5 pile « Rejoindre la salle avec » et cercle allume, ensemble', (
+      WidgetTester tester,
+    ) async {
+      final DateTime debut = instantServeurFige.add(
+        const Duration(minutes: 5, seconds: 40),
+      );
+      await _monter(
+        tester,
+        depart: Routes.classePour(_classe, eleveId: _a1),
+        seances: <SeanceFamille>[
+          seanceSalleOuverte(avant: debut.difference(instantServeurFige)),
+        ],
+        autres: <Override>[
+          horlogeAppareilProvider.overrideWithValue(
+            () => tester.binding.clock.now(),
+          ),
+        ],
+      );
+      expect(find.byType(ClasseTuteurPage), findsOneWidget);
+      final AncreServeur ancre = ProviderScope.containerOf(
+        tester.element(find.byType(ClasseTuteurPage)),
+      ).read(ancreServeurMesureeProvider).value!;
+      bool cercleAllume() => tester
+          .widgetList<HaloCompte>(find.byType(HaloCompte))
+          .any((HaloCompte h) => h.etat?.nature == NatureHalo.salle);
+      final Finder essai = find.text(
+        t.avantSalle.essayerAvec(prenom: 'Élève A1'),
+      );
+      final Finder rejoindre = find.text(
+        t.classe.seance.rejoindreAvec(prenom: 'Élève A1'),
+      );
+      expect(essai, findsOneWidget);
+      expect(cercleAllume(), isFalse);
+      final Duration avant = debut
+          .subtract(const Duration(minutes: 5))
+          .difference(ancre.a(tester.binding.clock.now()));
+      expect(avant, greaterThan(const Duration(seconds: 1)));
+      await tester.pump(avant - const Duration(seconds: 1));
+      await tester.pump();
+      expect(essai, findsOneWidget, reason: 'T-5 moins 1 s');
+      expect(cercleAllume(), isFalse, reason: 'T-5 moins 1 s');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(rejoindre, findsOneWidget, reason: 'T-5 pile');
+      expect(essai, findsNothing, reason: 'T-5 pile');
+      expect(cercleAllume(), isTrue, reason: 'T-5 pile');
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('D6 : avant la porte, l heure d ouverture de la salle a '

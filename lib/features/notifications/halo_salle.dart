@@ -22,6 +22,7 @@ import '../../core/video/pre_vol.dart' show seuleAvantSalleOuverte;
 import '../../core/widgets/halo_compte.dart';
 import '../accueil_adulte/accueil_adulte_page.dart' show accueilAdulteProvider;
 import '../accueil_famille/ancre_horloge_serveur.dart';
+import '../accueil_famille/bascule_serveur.dart';
 import '../accueil_famille/salle_rejoignable.dart';
 import '../journee/journee_page.dart'
     show maintenantJourneeProvider, rejoindreSeanceEnseignant;
@@ -86,23 +87,44 @@ class _EtatHaloVivant extends ConsumerState<HaloVivant>
   Widget build(BuildContext context) => switch (widget.source) {
     // Le tuteur : l'instant de l'HorlogeServeurPartagee de la coquille, celui
     // de l'Accueil et de la Classe.
-    SourceSalle.foyer => _avec(_haloTuteur(ref, maintenantServeur())),
+    // C1-FENETRE (revue du pilote, 04/12/2026, point 2) : le cercle s'allume
+    // a T-5 pile, au meme instant que le bouton de l'Accueil et de la Classe
+    // (meme minuteur unique, sur l'ancre serveur).
+    SourceSalle.foyer => BasculeEntreeEleves(
+      eleveIds: <String>[
+        for (final ProfilEleveFoyer e
+            in ref.watch(profilsElevesFoyerProvider).value ??
+                const <ProfilEleveFoyer>[])
+          e.eleveId,
+      ],
+      maintenantServeurUtc: maintenantServeur(),
+      constructeur: (DateTime? instant) => Consumer(
+        builder: (BuildContext _, WidgetRef r, Widget? _) =>
+            _avec(_haloTuteur(r, instant)),
+      ),
+    ),
     // L'enseignant : la cadence de la Journee (meme horloge, memes bascules
     // a l'instant exact, chaque minute pleine), jamais un autre battement.
-    SourceSalle.journee => CadenceSeance(
-      lire: ref.watch(maintenantJourneeProvider),
-      instants: <DateTime>[
-        for (final SeanceEnseignant s
-            in ref.watch(seancesEnseignantProvider).value ??
-                const <SeanceEnseignant>[])
-          ...basculesSeance(s.debut, s.fin),
-      ],
-      constructeur: (DateTime maintenant) =>
-          _avec(_haloEnseignant(ref, maintenant)),
+    // C1-FENETRE (revue du pilote, 04/12/2026, point 1) : T-5 a l'heure du
+    // serveur ; sans ancre, le halo reste eteint jusqu'au debut.
+    SourceSalle.journee => _journee(
+      ecartDeLAncre(ref.watch(ancreServeurMesureeProvider).value),
     ),
     SourceSalle.adulte => _avec(_haloAdulte(ref)),
     null => _avec(null),
   };
+
+  Widget _journee(Duration? ecart) => CadenceSeance(
+    lire: ref.watch(maintenantJourneeProvider),
+    instants: <DateTime>[
+      for (final SeanceEnseignant s
+          in ref.watch(seancesEnseignantProvider).value ??
+              const <SeanceEnseignant>[])
+        ...basculesEntreeSeance(s.debut, s.fin, ecartServeur: ecart),
+    ],
+    constructeur: (DateTime maintenant) =>
+        _avec(_haloEnseignant(ref, maintenant, ecart)),
+  );
 
   Widget _avec(EtatHaloCompte? salle) => widget.construire(
     context,
@@ -130,12 +152,23 @@ EtatHaloCompte? _haloTuteur(WidgetRef ref, DateTime? instant) {
   );
 }
 
-EtatHaloCompte? _haloEnseignant(WidgetRef ref, DateTime instant) {
+EtatHaloCompte? _haloEnseignant(
+  WidgetRef ref,
+  DateTime instant,
+  Duration? ecartServeur,
+) {
   final CarteSeanceEnseignant? carte = ref.watch(
     carteSeanceEnseignantProvider(instant),
   );
   if (carte == null || carte.cta.etat != EtatCtaSeance.rejoindre) return null;
-  if (haloEteintPendantEssai(carte.seance.debut, instant)) return null;
+  if (ctaSelonServeur(
+    carte.cta,
+    debut: carte.seance.debut,
+    maintenantAppareil: instant,
+    maintenantServeur: ecartServeur == null ? null : instant.add(ecartServeur),
+  ).essaiSeulement) {
+    return null;
+  }
   return EtatHaloCompte.salle(
     action: t.enseignant.journee.rejoindreSalle,
     chemin: Routes.enseignantJournee,

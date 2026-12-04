@@ -275,6 +275,27 @@ void main() {
           );
         });
       }
+      // Revue du pilote (04/12/2026, point 7) : la carte du tuteur en arabe,
+      // de T-20 a T-5 (« Essayer » et l'heure d'ouverture).
+      testWidgets('C1-FENETRE : classe $l, ar, t18_essai', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+        addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+        fixerVueCapture(tester, taille, 1);
+        await _monter(
+          tester,
+          _classe(),
+          surcharges: surchargesClasse(
+            seances: <SeanceFamille>[
+              seanceSalleOuverte(avant: const Duration(minutes: 18)),
+            ],
+          ),
+        );
+        debugPrint(
+          'PNG ${await capturer(tester, 'c1_classe_ar_${l}_t18_essai')}',
+        );
+      });
     }
 
     testWidgets('classe 390x844 @3, simulation : observation fermee (P3), '

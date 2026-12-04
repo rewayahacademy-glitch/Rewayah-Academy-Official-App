@@ -26,12 +26,22 @@ List<DateTime> basculesSeance(DateTime debut, DateTime fin) => <DateTime>[
 /// [basculesSeance] plus l'entree dans la salle a T-5 ([seuilEntreeSalle]) :
 /// le bouton passe de « Essayer la camera et le micro » a « Rejoindre la
 /// salle » a l'instant exact (C1-FENETRE, revue du pilote du 04/12/2026,
-/// point 2). Pour les ecrans qui ne font que se redessiner aux bascules
-/// (Journee, Mes classes) : un ecran qui RELIT a chaque bascule garde
-/// [basculesSeance], aucune lecture n'est ajoutee (consigne 29).
-List<DateTime> basculesEntreeSeance(DateTime debut, DateTime fin) =>
-    <DateTime>[...basculesSeance(debut, fin), debut.subtract(seuilEntreeSalle)]
-      ..sort();
+/// points 1 et 2). T-5 est une heure du SERVEUR : sur une cadence qui lit
+/// l'heure de l'appareil, la bascule tombe a T-5 moins [ecartServeur]
+/// (serveur moins appareil, mesure par l'ancre). Sans ecart connu, aucune
+/// bascule a T-5 : l'ecran garde « Essayer » (aucune entree affirmee sur
+/// l'horloge de l'appareil). Pour les ecrans qui ne font que se redessiner
+/// aux bascules (Journee, Mes classes, halo) : un ecran qui RELIT a chaque
+/// bascule garde [basculesSeance] (consigne 29).
+List<DateTime> basculesEntreeSeance(
+  DateTime debut,
+  DateTime fin, {
+  required Duration? ecartServeur,
+}) => <DateTime>[
+  ...basculesSeance(debut, fin),
+  if (ecartServeur != null)
+    debut.subtract(seuilEntreeSalle).subtract(ecartServeur),
+]..sort();
 
 /// Reconstruit [constructeur] a la prochaine bascule de [instants] et a chaque
 /// minute pleine, avec l'heure lue par [lire].

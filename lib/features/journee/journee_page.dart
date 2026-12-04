@@ -99,6 +99,9 @@ import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/timeline_row.dart';
+import '../accueil_famille/ancre_horloge_serveur.dart'
+    show ancreServeurMesureeProvider;
+import '../accueil_famille/bascule_serveur.dart' show ecartDeLAncre;
 import '../admin_candidature/entretiens_du_jour.dart';
 import '../admin_equipe_direction/bandeau_invitation_equipe.dart';
 import '../bienvenue_enseignant/carte_bienvenue_equipe.dart';
@@ -202,11 +205,16 @@ class _JourneePageEtat extends ConsumerState<JourneePage> {
     // LIVRES-1 : une seance prevue, les polices du Coran se prechargent avant
     // l'appel (tache de fond, appareil libre, jamais pendant l'appel).
     if (seances.isNotEmpty) prechargerLivresAvantSeance(ref);
+    // C1-FENETRE (revue du pilote, 04/12/2026, point 1) : T-5 a l'heure du
+    // serveur, lue dans l'ancre (une seule lecture par session).
+    final Duration? ecart = ecartDeLAncre(
+      ref.watch(ancreServeurMesureeProvider).value,
+    );
     return CadenceSeance(
       lire: lire,
       instants: <DateTime>[
         for (final SeanceEnseignant s in seances)
-          ...basculesEntreeSeance(s.debut, s.fin),
+          ...basculesEntreeSeance(s.debut, s.fin, ecartServeur: ecart),
       ],
       constructeur: (DateTime maintenant) => PageShell(
         titre: t.enseignant.journee.titre,
@@ -816,7 +824,17 @@ class _CarteProchaineSeance extends ConsumerWidget {
       );
     }
 
-    final CtaSeance cta = carte!.cta;
+    // C1-FENETRE (revue du pilote, 04/12/2026, point 1) : « Essayer » ou
+    // « Rejoindre la salle » a l'heure du serveur ; sans elle, « Essayer ».
+    final Duration? ecart = ecartDeLAncre(
+      ref.watch(ancreServeurMesureeProvider).value,
+    );
+    final CtaSeance cta = ctaSelonServeur(
+      carte!.cta,
+      debut: cours.debut,
+      maintenantAppareil: maintenant,
+      maintenantServeur: ecart == null ? null : maintenant.add(ecart),
+    );
     final bool enCours = cta.enDirect;
     final bool terminee =
         cta.etat == EtatCtaSeance.remplirCahier ||

@@ -447,6 +447,13 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: <Override>[
+            // C1-FENETRE (point 1) : l'heure du serveur, egale a l'appareil.
+            ancreServeurMesureeProvider.overrideWith(
+              (Ref _) async => AncreServeur(
+                serveurUtc: DateTime.utc(2026),
+                appareil: DateTime.utc(2026),
+              ),
+            ),
             maintenantJourneeProvider.overrideWithValue(() => maintenant),
             seancesEnseignantProvider.overrideWith(
               (Ref _) async => <SeanceEnseignant>[
@@ -486,6 +493,61 @@ void main() {
       // A 17:55 pile, la salle ouvre : le cercle s'allume dans la meme image.
       maintenant = debut.subtract(const Duration(minutes: 5));
       await tester.pump(const Duration(minutes: 1));
+      expect(vu?.nature, NatureHalo.salle);
+    });
+
+    // Revue du pilote (04/12/2026, point 1) : le halo de l'enseignant suit
+    // T-5 du SERVEUR. Un appareil en avance de 3 minutes ne l'allume pas a
+    // son T-5 ; il s'allume a son T-2, T-5 du serveur.
+    testWidgets('enseignant : appareil en avance de 3 min, le halo attend T-5 '
+        'du serveur', (WidgetTester tester) async {
+      final DateTime debut = DateTime(2026, 11, 11, 18);
+      DateTime maintenant = debut.subtract(const Duration(minutes: 6));
+      EtatHaloCompte? vu;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: <Override>[
+            ancreServeurMesureeProvider.overrideWith(
+              (Ref _) async => AncreServeur(
+                serveurUtc: DateTime.utc(2026),
+                appareil: DateTime.utc(2026).add(const Duration(minutes: 3)),
+              ),
+            ),
+            maintenantJourneeProvider.overrideWithValue(() => maintenant),
+            seancesEnseignantProvider.overrideWith(
+              (Ref _) async => <SeanceEnseignant>[
+                SeanceEnseignant(
+                  id: 's1',
+                  debut: debut,
+                  fin: debut.add(const Duration(minutes: 45)),
+                  statut: StatutSeance.planifiee,
+                  nbParticipants: 3,
+                  cahierDepose: false,
+                  groupeId: 'g1',
+                ),
+              ],
+            ),
+          ],
+          child: HaloVivant(
+            source: SourceSalle.journee,
+            notifications: null,
+            construire: (BuildContext _, EtatHaloCompte? halo) {
+              vu = halo;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(vu, isNull);
+      // L'appareil lit 17:55 : le serveur n'en est qu'a 17:52.
+      maintenant = debut.subtract(const Duration(minutes: 5));
+      await tester.pump(const Duration(minutes: 1));
+      expect(vu, isNull);
+      // L'appareil lit 17:58 : le serveur est a 17:55, la salle ouvre.
+      maintenant = debut.subtract(const Duration(minutes: 2));
+      await tester.pump(const Duration(minutes: 3));
       expect(vu?.nature, NatureHalo.salle);
     });
   });
