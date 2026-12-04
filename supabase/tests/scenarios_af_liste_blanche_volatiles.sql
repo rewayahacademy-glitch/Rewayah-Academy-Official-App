@@ -260,6 +260,8 @@ declare
     'message_image_demander(uuid,text,bigint,text,bigint,integer,integer,text)',
     'message_image_confirmer(uuid,text,text,text,text)',
     'message_image_annuler(uuid)',
+    -- C3 (revue adverse finale 2 du 04/12/2026, 20261210212000) : l'auteur pose l'intention d'abandon de SON depot en attente. Garde positive app_account_valid() ou candidat de MESSAGES-CANDIDAT, et auteur = auth.uid() (42501 sinon). Ce qu'elle ecrit : abandon_demande_le de cette seule ligne, une fois.
+    'message_image_poser_abandon(uuid)',
     'aimer_message(uuid)',
     'ne_plus_aimer_message(uuid)',
     'com_fil_pour_objet(text,uuid)',
@@ -881,7 +883,11 @@ declare
     -- accord d'une attribution dans la meme transaction. Relues par l'agent du lot le 30/11/2026.
     'inviter_collaborateur_inscrit(uuid,text[],jsonb,text,uuid)',
     'inviter_collaborateur(text,text,text[],jsonb,text,uuid)',
-    'changer_mission(uuid,uuid,jsonb,text,uuid)'
+    'changer_mission(uuid,uuid,jsonb,text,uuid)',
+    -- C3 PHOTOS DU CHAT (20261210212000, 03/12) : plafond d'images lues en secours ; garde auth.uid(), 1 a 12 par appel
+    -- (ou une image complete), seau md5 de l'uid. Ecrit une ligne de public.rate_limits (seau a fuite, poids miniature 1,
+    -- image complete 20, 6 000 points par heure), jamais effacee. Relue par l'agent du lot le 04/12/2026.
+    'message_images_octets_debit(integer,integer)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

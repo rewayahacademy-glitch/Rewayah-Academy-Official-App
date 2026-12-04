@@ -88,6 +88,54 @@ abstract final class AppDelais {
   /// rythme jusqu'a son retour (repli demande par le directeur).
   static const Duration repliMessages = Duration(seconds: 30);
 
+  /// C3 PHOTOS DU CHAT (revue du 03/12/2026) : une photo affichee qui n'a
+  /// peint aucune image apres ce delai (lecture pendante, sans erreur) compte
+  /// comme en echec, et la bulle passe a la source suivante.
+  static const Duration imageSansCadre = Duration(seconds: 6);
+
+  /// C3 : une lecture d'octets que le serveur a rendue VIDE n'est pas
+  /// redemandee avant ce delai (le defilement remonte les memes bulles). Un
+  /// echec passager, lui, n'est jamais retenu.
+  static const Duration secoursVideGarde = Duration(minutes: 2);
+
+  /// C3 (revue du 04/12) : un lot de miniatures en echec passager est
+  /// reessaye une seule fois, groupe, apres ce delai ; ensuite chaque bulle
+  /// montre « Reessayer ».
+  static const Duration reessaiSecoursImages = Duration(seconds: 2);
+
+  /// C3 (revue du 04/12) : bornes des etapes d'un envoi de photo. Une etape
+  /// figee au-dela est arretee, tracee avec son nom, et la bulle propose
+  /// « Reessayer ». La preparation reduit la photo sur l'appareil ; le depot
+  /// envoie au plus 2 Mo vers le stockage (un reseau mobile lent y passe).
+  static const Duration preparationImageMax = Duration(seconds: 45);
+  static const Duration depotImageMax = Duration(seconds: 90);
+
+  /// C3 PHOTOS DU CHAT (relecture adverse du 04/12, point 1) : une image
+  /// restee « en attente » plus longtemps que ceci depuis sa creation cote
+  /// serveur est un depot abandonne. La borne totale d'un envoi (preparation
+  /// 45 s, demande, depot 90 s, miniature, confirmation) reste sous 4 min ;
+  /// la marge est large.
+  static const Duration depotImageAbandonne = Duration(minutes: 10);
+
+  /// C3 PHOTOS DU CHAT (revue adverse finale du 04/12, points 2 et 3) : l'age
+  /// d'un depot rendu par la base est relu juste apres le moment ou il
+  /// devrait passer [depotImageAbandonne], avec cette marge (la decision
+  /// reste a l'age relu, jamais a la minuterie).
+  static const Duration margeAgeDepot = Duration(seconds: 5);
+
+  /// C3 PHOTOS DU CHAT (revue adverse finale du 04/12, points 2 et 3) : un
+  /// age de depot illisible (reseau, base) est relu apres ce delai.
+  static const Duration relectureAgeDepot = Duration(minutes: 1);
+
+  /// C3 PHOTOS DU CHAT (verification du 04/12, point 3) : apres la borne
+  /// d'une image complete ([depotImageMax]), sa place dans la file est rendue
+  /// au plus tard apres ce delai, meme si l'appel ne finit jamais.
+  static const Duration finTardiveMax = Duration(seconds: 30);
+
+  /// C3 : la lecture d'essai de l'adresse par le navigateur, avant le premier
+  /// secours de la session, s'abandonne apres ce delai.
+  static const Duration sondeImageNavigateur = Duration(seconds: 4);
+
   /// 15/11/2026 : en production, `com_lister_fils` faisait 85 % du temps de
   /// base. Les signaux des messages qui arrivent a moins de ce delai d'un
   /// premier signal ne montent le rang (donc ne font relire la liste) qu'une
