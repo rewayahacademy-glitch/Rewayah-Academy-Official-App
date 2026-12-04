@@ -167,24 +167,38 @@
         }
         return 'fr';
       })();
-      // Le demarrage de Flutter a echoue (script absent, moteur refuse) : la
-      // page le dit tout de suite, sans attendre les 30 s de l'attente.
+      // Le demarrage de Flutter a echoue : la page le dit, avec une phrase
+      // vraie par cause (revue finale du 04/12/2026) : « fichier » (un
+      // fichier introuvable ou refuse : script absent, demarrage rejete par
+      // le chargeur), « code » (une erreur levee par le code).
       etat.echec = false;
-      etat.echouer = function () {
+      etat.cause = null;
+      etat.echouer = function (cause) {
         if (etat.echec || etat.premiereImage) return;
         etat.echec = true;
+        etat.cause = cause === 'code' ? 'code' : 'fichier';
         signaler();
       };
       window.addEventListener('flutter-first-frame', function () {
         etat.premiereImage = true;
       }, { once: true });
-      // Un script de Flutter qui ne se charge pas, ou une erreur levee par
-      // son code avant la premiere image. Un prechargement (<link>) qui
-      // echoue ne compte pas : le script est encore tente apres lui.
+      // Un script de Flutter qui ne se charge pas : echec tout de suite. Un
+      // prechargement (<link>) qui echoue ne compte pas : le script est
+      // encore tente apres lui. Une erreur levee par son code (une erreur
+      // asynchrone non attrapee, par exemple) n'empeche pas toujours la
+      // premiere image : elle ne compte que si aucune image n'arrive dans
+      // les 8 s qui suivent.
+      var ATTENTE_ERREUR_CODE = 8000;
+      var erreurCodeVue = false;
       window.addEventListener('error', function (e) {
         var cible = e && e.target;
-        var source = cible && cible.tagName === 'SCRIPT' ? cible.src : (e && e.filename) || '';
-        if (/main\.dart\.js|flutter_bootstrap\.js|flutter\.js|canvaskit/.test(source)) etat.echouer();
+        var script = cible && cible.tagName === 'SCRIPT';
+        var source = script ? cible.src : (e && e.filename) || '';
+        if (!/main\.dart\.js|flutter_bootstrap\.js|flutter\.js|canvaskit/.test(source)) return;
+        if (script) { etat.echouer('fichier'); return; }
+        if (erreurCodeVue) return;
+        erreurCodeVue = true;
+        setTimeout(function () { etat.echouer('code'); }, ATTENTE_ERREUR_CODE);
       }, true);
       // CHARGEMENT-bis (directeur, 04/11/2026) : premiere visite, nouvelle
       // version ou meme version. La version est l'ETag de main.dart.js, gardee
@@ -206,7 +220,7 @@
         var s = document.createElement('script');
         s.src = 'flutter_bootstrap.js';
         s.async = true;
-        s.onerror = etat.echouer;
+        s.onerror = function () { etat.echouer('fichier'); };
         document.head.appendChild(s);
       }
       function prechargerCommeAvant() {
@@ -575,8 +589,8 @@
         <button type="button" id="ouverture-recharger" data-ar="إعادة التحميل" data-en="Reload">Recharger</button>
       </div>
       <div class="ouverture-echec">
-        <p><strong data-ar="تعذّر تشغيل التطبيق" data-en="The app could not start">L'application n'a pas pu démarrer</strong>
-        <span data-ar="أعد المحاولة، وإن تكرّر ذلك فتحقّق من اتصالك." data-en="Try again. If it happens again, check your connection.">Réessayez. Si cela se répète, vérifiez votre connexion.</span></p>
+        <p><strong id="ouverture-echec-titre">L'application n'a pas pu être chargée.</strong>
+        <span id="ouverture-echec-phrase">Réessayez dans un instant.</span></p>
         <button type="button" id="ouverture-reessayer" data-ar="إعادة المحاولة" data-en="Try again">Réessayer</button>
       </div>
     </div>
@@ -771,10 +785,39 @@
       function replacer() {
         if (typeof window.__placerOuverture === 'function') window.__placerOuverture();
       }
+      // L'echec, une phrase vraie par cause ; la connexion n'est citee que
+      // si le navigateur se dit hors ligne (revue finale du 04/12/2026).
+      var E = arabe ? {
+        fichier: 'تعذّر تحميل التطبيق.',
+        fichierSuite: 'أعد المحاولة بعد لحظة.',
+        horsLigne: 'تحقّق من اتصالك، ثم أعد المحاولة.',
+        code: 'واجه التطبيق خطأً عند التشغيل.',
+        codeSuite: 'أعد المحاولة.'
+      } : langue === 'en' ? {
+        fichier: 'The app could not be loaded.',
+        fichierSuite: 'Try again in a moment.',
+        horsLigne: 'Check your connection, then try again.',
+        code: 'The app ran into an error while starting.',
+        codeSuite: 'Try again.'
+      } : {
+        fichier: 'L\'application n\'a pas pu être chargée.',
+        fichierSuite: 'Réessayez dans un instant.',
+        horsLigne: 'Vérifiez votre connexion, puis réessayez.',
+        code: 'L\'application a rencontré une erreur au démarrage.',
+        codeSuite: 'Réessayez.'
+      };
+      function direEchec() {
+        var code = etat.cause === 'code';
+        var horsLigne = navigator.onLine === false;
+        document.getElementById('ouverture-echec-titre').textContent = code ? E.code : E.fichier;
+        document.getElementById('ouverture-echec-phrase').textContent =
+          code ? E.codeSuite : (horsLigne ? E.horsLigne : E.fichierSuite);
+      }
       etat.ecouteurs.push(function () {
         if (etat.echec && !ouverture.classList.contains('echec')) {
+          direEchec();
           ouverture.classList.add('echec');
-          annonce.textContent = ouverture.querySelector('.ouverture-echec strong').textContent;
+          annonce.textContent = document.getElementById('ouverture-echec-titre').textContent;
           replacer();
           return;
         }

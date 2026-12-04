@@ -235,4 +235,33 @@ void main() {
     );
     expect(PiedScenePraxis.placeBarre, 4 + 12);
   });
+
+  // Revue finale du 04/12/2026, points 3 et 4 : une phrase vraie par cause
+  // d'echec ; une erreur du code n'est un echec que sans premiere image 8 s
+  // apres ; un fichier refuse l'est tout de suite.
+  test('echec du demarrage : une phrase par cause, la connexion seulement '
+      'hors ligne, 8 s de grace pour une erreur du code', () {
+    final String page = File('web/index.html').readAsStringSync();
+    final String amorce = File('web/flutter_bootstrap.js').readAsStringSync();
+    expect(
+      page,
+      contains("fichier: 'L\\'application n\\'a pas pu être chargée.'"),
+    );
+    expect(page, contains("fichierSuite: 'Réessayez dans un instant.'"));
+    expect(
+      page,
+      contains("code: 'L\\'application a rencontré une erreur au démarrage.'"),
+    );
+    expect(page, contains("codeSuite: 'Réessayez.'"));
+    expect(page, contains('var horsLigne = navigator.onLine === false;'));
+    expect(page, contains('var ATTENTE_ERREUR_CODE = 8000;'));
+    expect(page, contains("if (script) { etat.echouer('fichier'); return; }"));
+    expect(
+      page,
+      contains("s.onerror = function () { etat.echouer('fichier'); };"),
+    );
+    expect(amorce, contains("window.__ouverture.echouer('fichier')"));
+    // L'ancienne phrase, qui citait la connexion pour toute cause, est partie.
+    expect(page, isNot(contains('vérifiez votre connexion.')));
+  });
 }

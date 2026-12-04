@@ -22,6 +22,6 @@ var demarrage = _flutter.loader.load({
 });
 if (demarrage && typeof demarrage.catch === 'function') {
   demarrage.catch(function () {
-    if (window.__ouverture && window.__ouverture.echouer) window.__ouverture.echouer();
+    if (window.__ouverture && window.__ouverture.echouer) window.__ouverture.echouer('fichier');
   });
 }
