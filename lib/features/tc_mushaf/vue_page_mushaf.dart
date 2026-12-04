@@ -495,7 +495,8 @@ class TexteDePage extends ConsumerWidget {
     // dit ce qui manque et quoi faire (K-59). Pendant sa lecture, un squelette
     // plutot qu'un eclair de texte continu.
     if (vue.estMadina15 && !police) {
-      if (!lecturePolice.hasValue && !lecturePolice.hasError) {
+      // Relance comprise : l'ancienne phrase d'echec ne reste pas a l'ecran.
+      if (policeEnLecture(lecturePolice)) {
         return const Skeleton.texte(lignes: 6);
       }
       // Revue du 04/12, point 2 : la phrase suit le registre de l'enrobage

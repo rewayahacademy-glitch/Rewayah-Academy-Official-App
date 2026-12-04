@@ -22,9 +22,18 @@ final FutureProvider<List<SourateVM>> souratesCoranProvider =
     );
 
 /// Ce que la source de layout peut promettre, resolu une fois.
+/// Revue finale (04/12, point 2) : ces trois lectures n'ont pas de reprise
+/// automatique de Riverpod. Une reprise automatique repasse par
+/// `AsyncLoading` en gardant l'erreur, exactement comme « Reessayer » : on ne
+/// pourrait plus dire si l'ecran attend une relance voulue ou masque un
+/// echec. L'echec reste affiche, et « Reessayer » (ou le retour du reseau)
+/// relit.
+Duration? _sansReprise(int _, Object _) => null;
+
 final FutureProvider<DisponibiliteLayout> disponibiliteLayoutProvider =
     FutureProvider<DisponibiliteLayout>(
       (Ref ref) => ref.watch(portLayoutMushafProvider).disponibilite(),
+      retry: _sansReprise,
     );
 
 /// Une page du corpus.
@@ -37,6 +46,7 @@ final FutureProvider<DisponibiliteLayout> disponibiliteLayoutProvider =
 final FutureProviderFamily<PageCorpus?, int> pageCorpusProvider =
     FutureProvider.family<PageCorpus?, int>(
       (Ref ref, int numero) => ref.watch(portCorpusCoranProvider).page(numero),
+      retry: _sansReprise,
     );
 
 /// PAGES-FLUIDES (directeur, 12/11/2026) : les pages a lire en avance quand
@@ -55,6 +65,7 @@ final FutureProviderFamily<LayoutPage?, int> layoutPageProvider =
     FutureProvider.family<LayoutPage?, int>(
       (Ref ref, int numero) =>
           ref.watch(portLayoutMushafProvider).layoutDe(numero),
+      retry: _sansReprise,
     );
 
 /// Une page du mushaf, prete a rendre.
@@ -85,14 +96,24 @@ pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
   // `hasValue` et non le type d'execution : Riverpod 3 relance un provider en
   // echec tout seul, et l'etat repasse par `AsyncLoading` en conservant
   // `hasError` (piege deja paye, `lib/CLAUDE.md`).
-  bool attend(AsyncValue<Object?> v) => !v.hasValue && !v.hasError;
+  //
+  // Revue finale (04/12, point 2) : une relecture (« Reessayer ») garde
+  // l'ancienne erreur avec `isLoading` a vrai. Sans valeur, c'est une attente :
+  // l'ancienne cause ne reste pas a l'ecran sans signe de relance. Les trois
+  // sources n'ont plus de reprise automatique (voir `_sansReprise`) : un
+  // chargement qui garde une erreur est donc toujours une relance voulue.
+  bool attend(AsyncValue<Object?> v) =>
+      (!v.hasValue && !v.hasError) || (v.isLoading && !v.hasValue);
   final bool lignesPromises =
       attend(disponibilite) ||
       disponibilite.value == DisponibiliteLayout.fidele;
   final bool layoutEnLecture =
       lignesPromises && (attend(disponibilite) || attend(layout));
   final bool layoutEnEchec =
-      lignesPromises && layout.hasError && !layout.hasValue;
+      lignesPromises &&
+      layout.hasError &&
+      !layout.hasValue &&
+      !layout.isLoading;
 
   // CHARGEMENT-CODE-1 (K-59) : la cause de l'echec n'est plus perdue ici.
   // La mise en page d'abord (c'est elle qui rend la page indisponible quand
@@ -120,9 +141,7 @@ pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
     page: page.hasValue && !layoutEnLecture && !layoutEnEchec
         ? page.value
         : null,
-    chargementEnCours:
-        !layoutEnEchec &&
-        ((page.isLoading && !page.hasError) || layoutEnLecture),
+    chargementEnCours: !layoutEnEchec && (page.isLoading || layoutEnLecture),
     sourates: sourates.hasValue ? sourates.value : null,
     fidelite: disponibilite.hasValue
         ? disponibilite.value ?? DisponibiliteLayout.indisponible

@@ -1809,7 +1809,6 @@
       "demoSansTexte": "Le texte du Coran n'est pas chargé dans la démonstration",
       "demoSansTexteDetail": "Ce n'est pas une panne\u00a0: la démonstration ne contient pas le texte. Tu n'as rien à faire. Dans l'application, le Coran s'ouvre ici, à ta page, et tes réglages de lecture restent enregistrés.",
       "demoSansTexteDetailVous": "Ce n'est pas une panne\u00a0: la démonstration ne contient pas le texte. Vous n'avez rien à faire. Dans l'application, le Coran s'ouvre ici, à votre page, et vos réglages de lecture restent enregistrés.",
-      "indisponibleDetailVous": "Dès que le réseau revient, votre page se rouvre ici.",
       "absentDetailVous": "Le texte n'a pas été installé sur cette page. Signalez-le\u00a0: ce n'est pas vous."
     },
     "maClasse": {
@@ -10396,7 +10395,6 @@
       "reprendreDetail": "Tu en étais page {page}",
       "chargement": "Le texte arrive",
       "indisponible": "Le texte n'a pas pu être chargé",
-      "indisponibleDetail": "Dès que le réseau revient, ta page se rouvre ici.",
       "reessayer": "Réessayer",
       "absent": "Cette page est vide",
       "absentDetail": "Le texte n'a pas été installé sur cette page. Signale-le\u00a0: ce n'est pas toi.",

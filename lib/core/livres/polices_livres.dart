@@ -239,3 +239,13 @@ void oublierPolicesLivres() {
   _enregistrements.clear();
   _manifeste = null;
 }
+
+/// Declare les polices du Coran pretes, sans rien charger (tests : le texte
+/// qui nomme ces polices ne lance alors aucune preparation, dont la borne de
+/// 90 s resterait une minuterie en attente).
+@visibleForTesting
+void declarerPolicesCoranPretes() {
+  for (final RessourceLivre p in policesCoran) {
+    _famillesPretes.add(PolicesLivres._famille(p));
+  }
+}

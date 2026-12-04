@@ -45,12 +45,8 @@ class LectureAgeEleveSupabase implements PortLectureAgeEleve {
   };
 
   @override
-  Future<AgeEleve> lire(String eleveId) async {
-    try {
-      return depuisType(await _lireType(eleveId));
-    } on Object {
-      // Reseau, droit refuse : on ne sait pas ; le vouvoiement reste.
-      return AgeEleve.inconnu;
-    }
-  }
+  Future<AgeEleve> lire(String eleveId) async =>
+      // Une ligne illisible est une reponse (inconnu, vouvoiement). Un echec
+      // du reseau n'en est pas une : il remonte, et n'est pas garde.
+      depuisType(await _lireType(eleveId));
 }

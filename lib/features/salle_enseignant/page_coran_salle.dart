@@ -52,7 +52,7 @@ bool pageCoranEnErreur(WidgetRef ref, int numero) {
   final AsyncValue<bool> police = ref.watch(policeMushafDisponibleProvider);
   final bool resolues =
       (page.hasValue || page.hasError) &&
-      (police.hasValue || police.hasError) &&
+      !policeEnLecture(police) &&
       !_miseEnPageEnLecture(ref, numero);
   return resolues && !pageCoranLisible(ref, numero);
 }
@@ -61,7 +61,8 @@ bool pageCoranEnErreur(WidgetRef ref, int numero) {
 /// source promet) n'est pas encore lue. La page calculee se resout alors
 /// sans lignes : ce n'est pas une erreur, c'est une attente.
 bool _miseEnPageEnLecture(WidgetRef ref, int numero) {
-  bool attend(AsyncValue<Object?> v) => !v.hasValue && !v.hasError;
+  bool attend(AsyncValue<Object?> v) =>
+      (!v.hasValue && !v.hasError) || (v.isLoading && !v.hasValue);
   return attend(ref.watch(layoutPageProvider(numero))) ||
       attend(ref.watch(disponibiliteLayoutProvider));
 }
@@ -238,8 +239,7 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
 
     // `hasValue` et non le type d'execution (piege deja paye, lib/CLAUDE.md).
     final bool resolue =
-        (page.hasValue || page.hasError) &&
-        (police.hasValue || police.hasError);
+        (page.hasValue || page.hasError) && !policeEnLecture(police);
     final PageMushafVM? vue = page.value;
     final bool lisible =
         resolue &&
@@ -258,7 +258,13 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
     final bool enLecture =
         !resolue ||
         _miseEnPageEnLecture(ref, numero) ||
-        (page.isLoading && !page.hasError);
+        (page.isLoading && !page.hasError) ||
+        // Revue finale (04/12, point 2) : une relecture apres un echec rend
+        // une page en chargement (la source se relit) : une attente, jamais
+        // l'ancienne cause.
+        (vue != null &&
+            vue.numero == numero &&
+            vue.etat == EtatLecteur.chargement);
     if (enLecture) {
       final PageMushafVM? ancienne = _montree;
       // Revue finale (04/12, point 1) : la page est la, la mise en page aussi,
@@ -270,8 +276,9 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
       final bool policeSeule =
           vue != null &&
           vue.numero == numero &&
+          vue.etat != EtatLecteur.chargement &&
           page.hasValue &&
-          !(police.hasValue || police.hasError) &&
+          policeEnLecture(police) &&
           !_miseEnPageEnLecture(ref, numero);
       if (policeSeule) {
         _finAttente();
@@ -372,7 +379,8 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
     final bool pageEnDefaut = vue == null || vue.numero != numero
         ? page.hasError
         : vue.etat == EtatLecteur.indisponible;
-    final bool policeEnDefaut = police.hasError || police.value == false;
+    final bool policeEnDefaut =
+        !policeEnLecture(police) && (police.hasError || police.value == false);
     if (policeEnDefaut && !pageEnDefaut) {
       return EmptyState(
         key: PageCoranSalle.cleIndisponible,

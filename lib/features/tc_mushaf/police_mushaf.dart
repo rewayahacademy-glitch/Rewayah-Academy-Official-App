@@ -36,6 +36,16 @@ final FutureProvider<bool> policeMushafDisponibleProvider =
       return ref.watch(policesLivresProvider).preparer(policesCoran);
     });
 
+/// Vrai tant que les polices se preparent : premiere lecture, ou relance
+/// (« Reessayer »). Sous Riverpod 3, une invalidation GARDE l'ancienne valeur
+/// (`AsyncData(false)`) avec `isRefreshing` a vrai : tester `hasValue` seul
+/// laissait l'ancienne phrase d'echec a l'ecran jusqu'a la borne de 90 s
+/// (revue finale, 04/12, point 1). Une police deja prete (`true`) ne repasse
+/// pas par l'attente : la page ne clignote pas.
+bool policeEnLecture(AsyncValue<bool> police) =>
+    (!police.hasValue && !police.hasError) ||
+    (police.isRefreshing && police.value != true);
+
 /// Un verset a rendre en texte continu : sa reference et son texte.
 class VersetTexte {
   /// Cree un verset.

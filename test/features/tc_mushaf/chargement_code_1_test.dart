@@ -21,13 +21,21 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show CachingAssetBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart'
-    show Consumer, Ref, WidgetRef;
+    show
+        AsyncValue,
+        Consumer,
+        ProviderContainer,
+        ProviderSubscription,
+        Ref,
+        WidgetRef;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:rewayah_academy/core/accessibilite/age_eleve.dart';
+import 'package:rewayah_academy/core/accessibilite/age_eleve_supabase.dart';
 import 'package:rewayah_academy/core/coran/vue_lecteur.dart'
     show CauseEchecPage;
 import 'package:rewayah_academy/core/domain/enums.dart'
@@ -35,7 +43,7 @@ import 'package:rewayah_academy/core/domain/enums.dart'
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
 import 'package:rewayah_academy/core/livres/moteur_livres.dart'
-    show chargeurLivresProvider;
+    show chargeurLivresProvider, policesLivresProvider;
 import 'package:rewayah_academy/core/livres/polices_livres.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -215,6 +223,34 @@ class _SessionEleve extends SessionControleur {
   );
 }
 
+/// Un paquet d'assets sans police declaree : le moteur des livres les charge.
+class _PaquetSansPolice extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async => ByteData.sublistView(
+    Uint8List.fromList(utf8.encode(key == 'FontManifest.json' ? '[]' : '')),
+  );
+}
+
+/// Les polices du moteur des livres : tant que [echoue] est vrai, la
+/// preparation echoue ; ensuite elle se fait attendre (reseau lent apres
+/// « Reessayer »).
+class _PolicesCapricieuses {
+  bool echoue = true;
+
+  late final PolicesLivres polices = PolicesLivres(
+    chargeur: ChargeurLivres(
+      depot: DepotLivresMemoire(),
+      lireAsset: (String _) async => Uint8List(4),
+      fichiersAppLocaux: false,
+    ),
+    paquet: _PaquetSansPolice(),
+    enregistrer: (String _, Uint8List _) {
+      if (echoue) throw StateError('police refusee');
+      return Completer<void>().future;
+    },
+  );
+}
+
 /// Monte l'ecran que la route `/eleve/coran` construit (`MushafPage(pourEleve:
 /// true)`), avec la session d'un eleve : adulte, mineur ou en Interface guidee.
 Future<void> _routeEleve(
@@ -224,6 +260,7 @@ Future<void> _routeEleve(
   bool guidee = false,
   bool police = true,
   Object? panne,
+  Future<String?> Function(String eleveId)? lectureType,
   Size taille = const Size(412, 915),
 }) => _monter(
   tester,
@@ -236,6 +273,12 @@ Future<void> _routeEleve(
     sourceSessionProvider.overrideWithValue(FausseSourceSession()),
     sessionProvider.overrideWith(() => _SessionEleve(guidee: guidee)),
     if (mineur) portAgeEleveProvider.overrideWithValue(_AgeMineur()),
+    // Le vrai chemin de production : `portAgeEleveProvider` reste neutre, et
+    // l'age vient de la lecture du serveur.
+    if (lectureType != null)
+      portLectureAgeEleveProvider.overrideWithValue(
+        LectureAgeEleveSupabase.avecLecture(lectureType),
+      ),
   ],
 );
 
@@ -246,6 +289,7 @@ Future<void> _monter(
   bool salle = false,
   bool police = true,
   bool policeEnAttente = false,
+  bool policeParLeMoteur = false,
   _Reseau? reseau,
   Size taille = const Size(412, 915),
   Widget? vue,
@@ -283,6 +327,7 @@ Future<void> _monter(
           layout: miseEnPage,
           policeMushaf: police,
           policeEnAttente: policeEnAttente,
+          policeParLeMoteur: policeParLeMoteur,
           corpus: corpus,
         ),
         (reseau ?? _Reseau()).surcharge,
@@ -315,7 +360,14 @@ void main() {
     _integrite = await _erreurIntegrite();
   });
 
-  setUp(() => LocaleSettings.setLocale(AppLocale.fr));
+  setUp(() {
+    // Les polices sont un etat de processus : un futur ne dans l'horloge d'un
+    // test ne doit pas gouverner le suivant.
+    oublierPolicesLivres();
+    declarerPolicesCoranPretes();
+    return LocaleSettings.setLocale(AppLocale.fr);
+  });
+  tearDown(oublierPolicesLivres);
 
   group('Le chargeur des livres range chaque echec sous sa vraie cause', () {
     test('un refus du serveur (403) est un refus, jamais le reseau', () {
@@ -513,6 +565,86 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    // Revue finale (04/12, point 3) : le vrai chemin de production. Le port
+    // d'age neutre n'est pas touche : l'age vient de la lecture du serveur.
+    testWidgets('production : student_type "minor" lu sur le serveur tutoie', (
+      WidgetTester tester,
+    ) async {
+      await _routeEleve(
+        tester,
+        pourEleve: true,
+        police: false,
+        lectureType: (String _) async => 'minor',
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(_contient('dis-le à ton enseignant'), findsOneWidget);
+      expect(_contient('Réessayez'), findsNothing);
+    });
+
+    testWidgets('production : "autonomous" lu sur le serveur vouvoie', (
+      WidgetTester tester,
+    ) async {
+      await _routeEleve(
+        tester,
+        pourEleve: true,
+        police: false,
+        lectureType: (String _) async => 'autonomous',
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(_contient('dites-le à votre enseignant'), findsOneWidget);
+      expect(_contient('dis-le à ton'), findsNothing);
+    });
+
+    // Revue finale (04/12, point 4) : un echec passager de la lecture de l'age
+    // n'est pas garde pour la session.
+    testWidgets('un echec passager de la lecture de l age est relu', (
+      WidgetTester tester,
+    ) async {
+      int lectures = 0;
+      await _routeEleve(
+        tester,
+        pourEleve: true,
+        police: false,
+        lectureType: (String _) async {
+          lectures++;
+          if (lectures == 1) throw Exception('reseau');
+          return 'minor';
+        },
+      );
+      await tester.pump(const Duration(seconds: 5));
+      expect(lectures, greaterThan(1));
+      expect(_contient('dis-le à ton enseignant'), findsOneWidget);
+    });
+
+    test(
+      'ageEleveProvider : un echec n est pas garde, une reponse l est',
+      () async {
+        int lectures = 0;
+        final ProviderContainer c = ProviderContainer(
+          overrides: <Override>[
+            portLectureAgeEleveProvider.overrideWithValue(
+              LectureAgeEleveSupabase.avecLecture((String _) async {
+                lectures++;
+                if (lectures == 1) throw Exception('reseau');
+                return 'minor';
+              }),
+            ),
+          ],
+        );
+        addTearDown(c.dispose);
+        final ProviderSubscription<AsyncValue<AgeEleve>> ecoute = c.listen(
+          ageEleveProvider('e1'),
+          (_, _) {},
+        );
+        // Un echec passager (Exception) est relu par Riverpod : l'age arrive.
+        expect(await c.read(ageEleveProvider('e1').future), AgeEleve.mineur);
+        // La reponse du serveur, elle, est gardee : plus aucune lecture.
+        expect(await c.read(ageEleveProvider('e1').future), AgeEleve.mineur);
+        ecoute.close();
+        expect(lectures, 2, reason: 'la reponse du serveur est gardee');
+      },
+    );
+
     // Revue finale (04/12, point 2) : l'ecran que la route /eleve/coran
     // construit (`MushafPage(pourEleve: true)`) pose lui-meme le registre de
     // l'eleve : adulte vouvoye, mineur tutoye, jamais la direction ; l'ecran
@@ -580,6 +712,77 @@ void main() {
         );
       });
     });
+
+    // Revue finale (04/12, point 1) : « Reessayer » apres un echec de la
+    // police. L'ancienne phrase d'echec ne reste pas a l'ecran : l'attente
+    // (squelette) la remplace.
+    for (final bool salle in <bool>[false, true]) {
+      testWidgets(
+        '${salle ? 'salle' : 'lecteur'} : Reessayer apres un echec de '
+        'la police remplace la phrase par l attente',
+        (WidgetTester tester) async {
+          oublierPolicesLivres();
+          addTearDown(oublierPolicesLivres);
+          final _PolicesCapricieuses capricieuses = _PolicesCapricieuses();
+          await _monter(
+            tester,
+            miseEnPage: _MiseEnPagePilotable(),
+            salle: salle,
+            policeParLeMoteur: true,
+            autres: <Override>[
+              policesLivresProvider.overrideWithValue(capricieuses.polices),
+            ],
+          );
+          await tester.pump(const Duration(seconds: 1));
+          expect(
+            _contient("n'a pas pu se charger"),
+            findsOneWidget,
+            reason: 'la phrase d echec de la police est la',
+          );
+          capricieuses.echoue = false;
+          await tester.tap(find.text(_reessayer));
+          await tester.pump(const Duration(milliseconds: 200));
+          expect(_contient("n'a pas pu se charger"), findsNothing);
+          expect(find.text(_reessayer), findsNothing);
+          expect(find.byType(Skeleton), findsWidgets);
+          // La preparation reste dans sa borne : toujours l'attente, jamais
+          // l'ancienne phrase ni une phrase de page.
+          await tester.pump(const Duration(seconds: 30));
+          expect(_contient("n'a pas pu se charger"), findsNothing);
+          expect(_contient("n'est pas arrivée"), findsNothing);
+          expect(find.byType(Skeleton), findsWidgets);
+          // A la borne de 90 s, la phrase de la police revient.
+          await tester.pump(const Duration(seconds: 70));
+          expect(_contient("n'a pas pu se charger"), findsOneWidget);
+        },
+      );
+    }
+
+    // Revue finale (04/12, point 2) : « Reessayer » sur une page en echec. La
+    // relecture garde l'ancienne erreur avec isLoading : l'ancienne cause ne
+    // reste pas a l'ecran, l'attente la remplace et le delai de 20 s se rearme.
+    for (final bool salle in <bool>[false, true]) {
+      testWidgets('${salle ? 'salle' : 'lecteur'} : Reessayer apres un refus '
+          'montre l attente, pas l ancienne cause', (
+        WidgetTester tester,
+      ) async {
+        final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable(
+          panne: _refus,
+        );
+        await _monter(tester, miseEnPage: miseEnPage, salle: salle);
+        expect(_contient("L'académie a reçu"), findsOneWidget);
+        miseEnPage.retenue = Completer<void>();
+        await tester.tap(find.text(_reessayer));
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(_contient("L'académie a reçu"), findsNothing);
+        expect(find.byType(Skeleton), findsWidgets);
+        // Le delai de 20 s est rearme : la page sans cause, apres 20 s.
+        await tester.pump(const Duration(seconds: 19));
+        expect(find.text("La page $_page n'est pas arrivée"), findsNothing);
+        await tester.pump(const Duration(seconds: 2));
+        expect(find.text("La page $_page n'est pas arrivée"), findsOneWidget);
+      });
+    }
 
     // Revue finale (04/12, point 1) : la page est arrivee, la police se prepare
     // encore (premiere visite sur le web, 466 Ko sans signal d'avancement).
@@ -1625,6 +1828,45 @@ void main() {
           taille: taille,
         );
         await capturer(tester, 'lecteur-eleve-mineur-serveur_$l');
+      });
+      // Revue finale (04/12, points 1 et 2) : l'attente qui remplace la phrase
+      // d'echec des que « Reessayer » est presse.
+      for (final bool salle in <bool>[false, true]) {
+        testWidgets('${salle ? 'salle' : 'lecteur'} police relance $l', (
+          WidgetTester tester,
+        ) async {
+          oublierPolicesLivres();
+          final _PolicesCapricieuses capricieuses = _PolicesCapricieuses();
+          await _monter(
+            tester,
+            miseEnPage: _MiseEnPagePilotable(),
+            salle: salle,
+            policeParLeMoteur: true,
+            taille: taille,
+            autres: <Override>[
+              policesLivresProvider.overrideWithValue(capricieuses.polices),
+            ],
+          );
+          await tester.pump(const Duration(seconds: 1));
+          capricieuses.echoue = false;
+          await tester.tap(find.text(_reessayer).first);
+          await tester.pump(const Duration(milliseconds: 1200));
+          // Le squelette de la salle est pale sur son fond : la capture serait
+          // une surface vide, sans valeur de preuve (l'attente y est prouvee
+          // par les tests `cleSquelette`). Seul le lecteur est capture.
+          if (!salle) await capturer(tester, 'lecteur-police-relance_$l');
+          await tester.pump(const Duration(seconds: 100));
+        });
+      }
+      testWidgets('lecteur page relancee $l', (WidgetTester tester) async {
+        final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable(
+          panne: _refus,
+        );
+        await _monter(tester, miseEnPage: miseEnPage, taille: taille);
+        miseEnPage.retenue = Completer<void>();
+        await tester.tap(find.text(_reessayer).first);
+        await tester.pump(const Duration(milliseconds: 1200));
+        await capturer(tester, 'lecteur-page-relancee_$l');
       });
       testWidgets('lecteur eleve police $l', (WidgetTester tester) async {
         await _routeEleve(

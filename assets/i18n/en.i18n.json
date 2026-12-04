@@ -1809,7 +1809,6 @@
       "demoSansTexte": "The Quran text is not loaded in the demo",
       "demoSansTexteDetail": "This is not a fault: the demo does not contain the text. You have nothing to do. In the app, the Quran opens here, at your page, and your reading settings stay saved.",
       "demoSansTexteDetailVous": "This is not a fault: the demo does not contain the text. You have nothing to do. In the app, the Quran opens here, at your page, and your reading settings stay saved.",
-      "indisponibleDetailVous": "As soon as the network is back, your page reopens here.",
       "absentDetailVous": "The text has not been installed on this page. Report it: it is not you."
     },
     "maClasse": {
@@ -10402,7 +10401,6 @@
       "reprendreDetail": "You were on page {page}",
       "chargement": "The text is on its way",
       "indisponible": "The text could not be loaded",
-      "indisponibleDetail": "As soon as the network is back, your page reopens here.",
       "reessayer": "Try again",
       "absent": "This page is empty",
       "absentDetail": "The text has not been installed on this page. Report it: it is not you.",
