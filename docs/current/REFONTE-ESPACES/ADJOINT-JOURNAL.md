@@ -168,3 +168,17 @@ open(sys.argv[2],'w').write('{\n'+',\n'.join(body)+'\n}\n')
   - Défaut 2 (ci.yml) toujours ouvert.
   - Détail signalé : catchError manquant dans _sonner.
   - Aucune CI Flutter : la PR est en conflit avec main.
+
+## Tour de 04:07
+
+- Aucune nouvelle PR. main est toujours b2c4aeed, #828 n'est pas encore fusionnée.
+- #828 (1fd0f122) : CI verte, PR clean. Signalée prête au pilote, qui garde #828 en premier.
+- #812 (f5492f5a) et #805 (735d632e) : CI verte, PR clean. Toutes deux entreront en conflit avec #828 sur strings.g.dart : un rafraîchissement sera à faire après #828.
+- #829 (3467100f) et #821 (c11e3d69) : remises sur main. CI en cours pour #829 ; #821 est verte mais sur une base ancienne.
+- #816 (3a35de83) :
+  - la cloche qui lève une exception est corrigée ;
+  - point 8 relu, aucun effet sur la paie ni sur la présence ;
+  - 0 DELETE, DROP ou TRUNCATE dans la migration ;
+  - scenarios_fermeture_15 toujours absent de ci.yml.
+- #818 (e3cff431) : main fusionnée, CI en cours.
+- Prochain tour à 04:39 (trig_014sy6Akbtq7ToiMceiYxPWG).
