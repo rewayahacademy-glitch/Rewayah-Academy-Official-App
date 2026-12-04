@@ -25,6 +25,13 @@
 //   cloche_reduit,
 //   compte_ens_reduit (7) « reduire les animations ».
 //
+// Arbitrage du 04/12 a 04:35 (point 4) :
+//   coupure_ens,
+//   coupure_eleve     « La salle se ferme. » a la coupure, avant la sortie ;
+//   en anglais        cloche, cinq, compte_ens, compte_eleve, coupure_eleve.
+// L'ile de la salle reduite et l'ecran de fin hors ligne :
+// `fermeture_15_salle_reelle_capture_test.dart`.
+//
 // **Captures de test, pas de la vraie application** : la salle est celle des
 // donnees de demonstration (`DonneesSeanceDemo`), sans serveur ; l'horloge
 // est figee a l'instant de la scene. Sautees sans CAPTURE_DIR.
@@ -180,6 +187,22 @@ final List<_Scene> _scenes = <_Scene>[
     reduit: true,
   ),
   (
+    'coupure_ens',
+    () => _couche(RoleSeance.enseignant),
+    const Duration(minutes: 15, seconds: 2),
+    muette: false,
+    guidee: false,
+    reduit: false,
+  ),
+  (
+    'coupure_eleve',
+    () => _couche(RoleSeance.eleve),
+    const Duration(minutes: 15, seconds: 2),
+    muette: false,
+    guidee: false,
+    reduit: false,
+  ),
+  (
     'coupe_ens',
     () => FinSeanceEnseignant(
       vue: DonneesSeanceDemo.vue(RoleSeance.enseignant, EtatDemoSalle.fin)
@@ -212,6 +235,15 @@ final List<_Scene> _scenes = <_Scene>[
     reduit: false,
   ),
 ];
+
+/// Point 4 de 04:35 : au moins un etat en anglais.
+const Set<String> _scenesAnglaises = <String>{
+  'cloche',
+  'cinq',
+  'compte_ens',
+  'compte_eleve',
+  'coupure_eleve',
+};
 
 Future<void> _prendre(
   WidgetTester tester,
@@ -314,7 +346,11 @@ void main() {
     setUpAll(chargerPolicesDuDepot);
     tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
-    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+    for (final AppLocale langue in <AppLocale>[
+      AppLocale.fr,
+      AppLocale.ar,
+      AppLocale.en,
+    ]) {
       for (final (
             String scene,
             Widget Function() ecran,
@@ -324,6 +360,9 @@ void main() {
             :bool reduit,
           )
           in _scenes) {
+        if (langue == AppLocale.en && !_scenesAnglaises.contains(scene)) {
+          continue;
+        }
         for (final (Size cadre, double densite, String largeur) in _cadres) {
           final String nom = 'fermeture15_${scene}_${largeur}_${langue.name}';
           testWidgets(nom, (WidgetTester tester) async {
