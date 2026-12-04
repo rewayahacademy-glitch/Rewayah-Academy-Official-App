@@ -139,6 +139,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$nomsDoubles$fr nomsDoubles = Traductions$nomsDoubles$fr.internal(_root);
 	late final Traductions$vitrine$fr vitrine = Traductions$vitrine$fr.internal(_root);
 	late final Traductions$cy$fr cy = Traductions$cy$fr.internal(_root);
+	late final Traductions$nosEnseignants$fr nosEnseignants = Traductions$nosEnseignants$fr.internal(_root);
 	late final Traductions$horairesMinutes$fr horairesMinutes = Traductions$horairesMinutes$fr.internal(_root);
 	late final Traductions$vtDemandeRang$fr vtDemandeRang = Traductions$vtDemandeRang$fr.internal(_root);
 }
@@ -5502,6 +5503,63 @@ class Traductions$cy$fr {
 	late final Traductions$cy$famille$fr famille = Traductions$cy$famille$fr.internal(_root);
 	late final Traductions$cy$vitrine$fr vitrine = Traductions$cy$vitrine$fr.internal(_root);
 	late final Traductions$cy$regles$fr regles = Traductions$cy$regles$fr.internal(_root);
+}
+
+// Path: nosEnseignants
+class Traductions$nosEnseignants$fr {
+	Traductions$nosEnseignants$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Nos enseignants'
+	String get titre => 'Nos enseignants';
+
+	/// fr: 'Les enseignants de l'académie. Touchez une personne pour lire sa présentation.'
+	String get intro => 'Les enseignants de l\'académie. Touchez une personne pour lire sa présentation.';
+
+	/// fr: 'Nos enseignants'
+	String get ligne => 'Nos enseignants';
+
+	/// fr: 'Les enseignants de l'académie, leurs langues et leur parcours'
+	String get ligneDetail => 'Les enseignants de l\'académie, leurs langues et leur parcours';
+
+	/// fr: 'Chercher un prénom'
+	String get recherche => 'Chercher un prénom';
+
+	late final Traductions$nosEnseignants$filtres$fr filtres = Traductions$nosEnseignants$filtres$fr.internal(_root);
+	late final Traductions$nosEnseignants$statut$fr statut = Traductions$nosEnseignants$statut$fr.internal(_root);
+	late final Traductions$nosEnseignants$col$fr col = Traductions$nosEnseignants$col$fr.internal(_root);
+
+	/// fr: 'Voir les enseignants suivants'
+	String get suite => 'Voir les enseignants suivants';
+
+	/// fr: 'Les enseignants suivants n'ont pas pu être lus. Réessayez dans un instant.'
+	String get suiteErreur => 'Les enseignants suivants n\'ont pas pu être lus. Réessayez dans un instant.';
+
+	/// fr: 'Aucun enseignant à présenter pour l'instant'
+	String get vide => 'Aucun enseignant à présenter pour l\'instant';
+
+	/// fr: 'La page se remplit quand un enseignant rejoint l'académie.'
+	String get videDetail => 'La page se remplit quand un enseignant rejoint l\'académie.';
+
+	/// fr: 'Personne ne correspond à ces critères'
+	String get videRecherche => 'Personne ne correspond à ces critères';
+
+	/// fr: 'Changez la recherche ou retirez un filtre.'
+	String get videRechercheDetail => 'Changez la recherche ou retirez un filtre.';
+
+	/// fr: 'Tout effacer'
+	String get effacer => 'Tout effacer';
+
+	/// fr: 'La liste des enseignants n'a pas pu être lue. Réessayez dans un instant.'
+	String get erreur => 'La liste des enseignants n\'a pas pu être lue. Réessayez dans un instant.';
+
+	/// fr: 'Cette page est réservée aux familles, aux élèves et à la direction.'
+	String get indisponible => 'Cette page est réservée aux familles, aux élèves et à la direction.';
+
+	late final Traductions$nosEnseignants$fiche$fr fiche = Traductions$nosEnseignants$fiche$fr.internal(_root);
 }
 
 // Path: horairesMinutes
@@ -19817,8 +19875,8 @@ class Traductions$enseignant$photo$fr {
 	/// fr: 'Photo professionnelle'
 	String get titre => 'Photo professionnelle';
 
-	/// fr: 'Votre photo est obligatoire : les familles ne confient pas leurs enfants à un inconnu sur internet. Elle est visible des familles de vos élèves.'
-	String get aide => 'Votre photo est obligatoire : les familles ne confient pas leurs enfants à un inconnu sur internet. Elle est visible des familles de vos élèves.';
+	/// fr: 'Votre photo est obligatoire : les familles ne confient pas leurs enfants à un inconnu sur internet. Dans l'application, elle est visible des familles et des élèves, sur la page « Nos enseignants » et dans vos classes.'
+	String get aide => 'Votre photo est obligatoire : les familles ne confient pas leurs enfants à un inconnu sur internet. Dans l\'application, elle est visible des familles et des élèves, sur la page « Nos enseignants » et dans vos classes.';
 
 	/// fr: 'Photo obligatoire'
 	String get obligatoireLecteur => 'Photo obligatoire';
@@ -28465,8 +28523,8 @@ class Traductions$suiviAttente$presentation$fr {
 	/// fr: 'Ce que les familles voient de vous'
 	String get titre => 'Ce que les familles voient de vous';
 
-	/// fr: 'Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.'
-	String get phrase => 'Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d\'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.';
+	/// fr: 'Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Les familles et les élèves de l'académie voient aussi, sur la page « Nos enseignants », votre prénom et l'initiale de votre nom, votre photo, vos langues, le pays de votre fuseau horaire, votre mot de présentation et le parcours coranique déclaré à votre candidature. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.'
+	String get phrase => 'Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Les familles et les élèves de l\'académie voient aussi, sur la page « Nos enseignants », votre prénom et l\'initiale de votre nom, votre photo, vos langues, le pays de votre fuseau horaire, votre mot de présentation et le parcours coranique déclaré à votre candidature. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d\'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.';
 
 	/// fr: 'Montrer mon pays de résidence et mon mot sur la carte du suivi'
 	String get montrer => 'Montrer mon pays de résidence et mon mot sur la carte du suivi';
@@ -31860,6 +31918,131 @@ class Traductions$cy$regles$fr {
 	String get fermer => 'Fermer';
 }
 
+// Path: nosEnseignants.filtres
+class Traductions$nosEnseignants$filtres$fr {
+	Traductions$nosEnseignants$filtres$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Genre'
+	String get genre => 'Genre';
+
+	/// fr: 'Tous'
+	String get tousGenres => 'Tous';
+
+	/// fr: 'Femmes'
+	String get femmes => 'Femmes';
+
+	/// fr: 'Hommes'
+	String get hommes => 'Hommes';
+
+	/// fr: 'Langue'
+	String get langue => 'Langue';
+
+	/// fr: 'Toutes les langues'
+	String get toutesLangues => 'Toutes les langues';
+
+	/// fr: 'Pays'
+	String get pays => 'Pays';
+
+	/// fr: 'Tous les pays'
+	String get tousPays => 'Tous les pays';
+}
+
+// Path: nosEnseignants.statut
+class Traductions$nosEnseignants$statut$fr {
+	Traductions$nosEnseignants$statut$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Enseignant de l'académie'
+	String get academie => 'Enseignant de l\'académie';
+
+	/// fr: 'Enseignante de l'académie'
+	String get academieF => 'Enseignante de l\'académie';
+}
+
+// Path: nosEnseignants.col
+class Traductions$nosEnseignants$col$fr {
+	Traductions$nosEnseignants$col$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Prénom'
+	String get personne => 'Prénom';
+
+	/// fr: 'Langues'
+	String get langues => 'Langues';
+}
+
+// Path: nosEnseignants.fiche
+class Traductions$nosEnseignants$fiche$fr {
+	Traductions$nosEnseignants$fiche$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Présentation'
+	String get titre => 'Présentation';
+
+	/// fr: 'Langues'
+	String get langues => 'Langues';
+
+	/// fr: 'Pays'
+	String get pays => 'Pays';
+
+	/// fr: 'Genre'
+	String get genre => 'Genre';
+
+	/// fr: 'Femme'
+	String get femme => 'Femme';
+
+	/// fr: 'Homme'
+	String get homme => 'Homme';
+
+	/// fr: 'Mot de présentation'
+	String get mot => 'Mot de présentation';
+
+	/// fr: 'Parcours coranique déclaré'
+	String get parcours => 'Parcours coranique déclaré';
+
+	/// fr: 'Ce que l'enseignant a déclaré en rejoignant l'académie.'
+	String get parcoursDetail => 'Ce que l\'enseignant a déclaré en rejoignant l\'académie.';
+
+	/// fr: 'Mémorisation'
+	String get memorisation => 'Mémorisation';
+
+	/// fr: 'Lecture et tajwid'
+	String get lecture => 'Lecture et tajwid';
+
+	/// fr: 'Riwayat'
+	String get riwayat => 'Riwayat';
+
+	/// fr: 'Ijaza'
+	String get ijaza => 'Ijaza';
+
+	late final Traductions$nosEnseignants$fiche$lectureValeurs$fr lectureValeurs = Traductions$nosEnseignants$fiche$lectureValeurs$fr.internal(_root);
+
+	/// fr: 'Cette personne n'est plus présentée sur la page.'
+	String get introuvable => 'Cette personne n\'est plus présentée sur la page.';
+
+	/// fr: 'Elle a peut-être quitté l'académie.'
+	String get introuvableDetail => 'Elle a peut-être quitté l\'académie.';
+
+	/// fr: 'Revenir à Nos enseignants'
+	String get retour => 'Revenir à Nos enseignants';
+
+	/// fr: 'La présentation n'a pas pu être lue. Réessayez dans un instant.'
+	String get erreur => 'La présentation n\'a pas pu être lue. Réessayez dans un instant.';
+}
+
 // Path: commun.etats.recharge1
 class Traductions$commun$etats$recharge1$fr {
 	Traductions$commun$etats$recharge1$fr.internal(this._root);
@@ -34371,8 +34554,8 @@ class Traductions$recrutement$accueil$lignes$fr {
 	/// fr: 'Une photo nette de votre passeport ou de votre carte d'identité, en cours de validité. Exemple : la page qui porte votre photo, entière et sans reflet.'
 	String get pieceDetail => 'Une photo nette de votre passeport ou de votre carte d\'identité, en cours de validité. Exemple : la page qui porte votre photo, entière et sans reflet.';
 
-	/// fr: 'Une photo de vous, de face. Elle sert à vous présenter aux familles, seulement avec votre accord.'
-	String get photoDetail => 'Une photo de vous, de face. Elle sert à vous présenter aux familles, seulement avec votre accord.';
+	/// fr: 'Une photo de vous, de face. Dans l'application, elle vous présente aux familles et aux élèves, sur la page « Nos enseignants ». Hors de l'application, seulement avec votre accord.'
+	String get photoDetail => 'Une photo de vous, de face. Dans l\'application, elle vous présente aux familles et aux élèves, sur la page « Nos enseignants ». Hors de l\'application, seulement avec votre accord.';
 
 	/// fr: 'Vos langues, votre récitation, vos disponibilités et votre versement. Vous pouvez enregistrer et revenir plus tard.'
 	String get reponsesDetail => 'Vos langues, votre récitation, vos disponibilités et votre versement. Vous pouvez enregistrer et revenir plus tard.';
@@ -57207,6 +57390,24 @@ class Traductions$cy$detail$hist$fr {
 	String get autre => 'Geste enregistré';
 }
 
+// Path: nosEnseignants.fiche.lectureValeurs
+class Traductions$nosEnseignants$fiche$lectureValeurs$fr {
+	Traductions$nosEnseignants$fiche$lectureValeurs$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Lit sans appliquer les règles du tajwid'
+	String get lecture_sans_regles_tajwid => 'Lit sans appliquer les règles du tajwid';
+
+	/// fr: 'Applique les règles du tajwid'
+	String get tajwid_applique => 'Applique les règles du tajwid';
+
+	/// fr: 'Applique le tajwid et sait l'enseigner'
+	String get tajwid_enseigne => 'Applique le tajwid et sait l\'enseigner';
+}
+
 // Path: salle.preparation.eleve.guidee
 class Traductions$salle$preparation$eleve$guidee$fr {
 	Traductions$salle$preparation$eleve$guidee$fr.internal(this._root);
@@ -71113,7 +71314,7 @@ extension on Traductions {
 			'recrutement.accueil.lignes.cadreDetail' => 'Le cadre dit ce que l\'académie enseigne et comment. Vous le lisez en entier, puis vous l\'acceptez.',
 			'recrutement.accueil.lignes.accordsDetail' => 'Le contrat d\'enseignant, l\'avis sur les visites de contrôle et le code de conduite. Vous les lisez et vous les acceptez sur une seule page.',
 			'recrutement.accueil.lignes.pieceDetail' => 'Une photo nette de votre passeport ou de votre carte d\'identité, en cours de validité. Exemple : la page qui porte votre photo, entière et sans reflet.',
-			'recrutement.accueil.lignes.photoDetail' => 'Une photo de vous, de face. Elle sert à vous présenter aux familles, seulement avec votre accord.',
+			'recrutement.accueil.lignes.photoDetail' => 'Une photo de vous, de face. Dans l\'application, elle vous présente aux familles et aux élèves, sur la page « Nos enseignants ». Hors de l\'application, seulement avec votre accord.',
 			'recrutement.accueil.lignes.reponsesDetail' => 'Vos langues, votre récitation, vos disponibilités et votre versement. Vous pouvez enregistrer et revenir plus tard.',
 			'recrutement.accueil.praxis.pieceRefusee' => 'Votre pièce d\'identité n\'a pas été acceptée. Déposez-en une nouvelle.',
 			'recrutement.accueil.praxis.reste' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il reste ${n} élément à terminer dans votre dossier.', other: 'Il reste ${n} éléments à terminer dans votre dossier.', ), 
@@ -77295,7 +77496,7 @@ extension on Traductions {
 			'enseignant.bienvenue.versAttente' => 'Voir mon dossier',
 			'enseignant.bienvenue.erreur' => 'Votre profil n\'a pas pu être lu. Réessayez dans un instant.',
 			'enseignant.photo.titre' => 'Photo professionnelle',
-			'enseignant.photo.aide' => 'Votre photo est obligatoire : les familles ne confient pas leurs enfants à un inconnu sur internet. Elle est visible des familles de vos élèves.',
+			'enseignant.photo.aide' => 'Votre photo est obligatoire : les familles ne confient pas leurs enfants à un inconnu sur internet. Dans l\'application, elle est visible des familles et des élèves, sur la page « Nos enseignants » et dans vos classes.',
 			'enseignant.photo.obligatoireLecteur' => 'Photo obligatoire',
 			'enseignant.photo.voile' => 'Une photo avec le niqab est acceptée.',
 			'enseignant.photo.notice' => 'N\'utilisez pas votre pièce d\'identité.',
@@ -82958,7 +83159,7 @@ extension on Traductions {
 			'suiviAttente.carte.pret' => ({required Object prenom, required Object quand}) => '${prenom} : tout est prêt. Premier cours : ${quand}',
 			'suiviAttente.carte.pretSansDate' => ({required Object prenom}) => '${prenom} : tout est prêt.',
 			'suiviAttente.presentation.titre' => 'Ce que les familles voient de vous',
-			'suiviAttente.presentation.phrase' => 'Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d\'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.',
+			'suiviAttente.presentation.phrase' => 'Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Les familles et les élèves de l\'académie voient aussi, sur la page « Nos enseignants », votre prénom et l\'initiale de votre nom, votre photo, vos langues, le pays de votre fuseau horaire, votre mot de présentation et le parcours coranique déclaré à votre candidature. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d\'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.',
 			'suiviAttente.presentation.montrer' => 'Montrer mon pays de résidence et mon mot sur la carte du suivi',
 			'suiviAttente.presentation.paysOrigine' => 'Pays d\'origine',
 			'suiviAttente.presentation.paysResidence' => 'Pays de résidence',
@@ -85264,6 +85465,52 @@ extension on Traductions {
 			'cy.regles.lien' => 'Règles de l\'élève',
 			'cy.regles.titre' => ({required Object dePrenom}) => 'Règles ${dePrenom}',
 			'cy.regles.fermer' => 'Fermer',
+			'nosEnseignants.titre' => 'Nos enseignants',
+			'nosEnseignants.intro' => 'Les enseignants de l\'académie. Touchez une personne pour lire sa présentation.',
+			'nosEnseignants.ligne' => 'Nos enseignants',
+			'nosEnseignants.ligneDetail' => 'Les enseignants de l\'académie, leurs langues et leur parcours',
+			'nosEnseignants.recherche' => 'Chercher un prénom',
+			'nosEnseignants.filtres.genre' => 'Genre',
+			'nosEnseignants.filtres.tousGenres' => 'Tous',
+			'nosEnseignants.filtres.femmes' => 'Femmes',
+			'nosEnseignants.filtres.hommes' => 'Hommes',
+			'nosEnseignants.filtres.langue' => 'Langue',
+			'nosEnseignants.filtres.toutesLangues' => 'Toutes les langues',
+			'nosEnseignants.filtres.pays' => 'Pays',
+			'nosEnseignants.filtres.tousPays' => 'Tous les pays',
+			'nosEnseignants.statut.academie' => 'Enseignant de l\'académie',
+			'nosEnseignants.statut.academieF' => 'Enseignante de l\'académie',
+			'nosEnseignants.col.personne' => 'Prénom',
+			'nosEnseignants.col.langues' => 'Langues',
+			'nosEnseignants.suite' => 'Voir les enseignants suivants',
+			'nosEnseignants.suiteErreur' => 'Les enseignants suivants n\'ont pas pu être lus. Réessayez dans un instant.',
+			'nosEnseignants.vide' => 'Aucun enseignant à présenter pour l\'instant',
+			'nosEnseignants.videDetail' => 'La page se remplit quand un enseignant rejoint l\'académie.',
+			'nosEnseignants.videRecherche' => 'Personne ne correspond à ces critères',
+			'nosEnseignants.videRechercheDetail' => 'Changez la recherche ou retirez un filtre.',
+			'nosEnseignants.effacer' => 'Tout effacer',
+			'nosEnseignants.erreur' => 'La liste des enseignants n\'a pas pu être lue. Réessayez dans un instant.',
+			'nosEnseignants.indisponible' => 'Cette page est réservée aux familles, aux élèves et à la direction.',
+			'nosEnseignants.fiche.titre' => 'Présentation',
+			'nosEnseignants.fiche.langues' => 'Langues',
+			'nosEnseignants.fiche.pays' => 'Pays',
+			'nosEnseignants.fiche.genre' => 'Genre',
+			'nosEnseignants.fiche.femme' => 'Femme',
+			'nosEnseignants.fiche.homme' => 'Homme',
+			'nosEnseignants.fiche.mot' => 'Mot de présentation',
+			'nosEnseignants.fiche.parcours' => 'Parcours coranique déclaré',
+			'nosEnseignants.fiche.parcoursDetail' => 'Ce que l\'enseignant a déclaré en rejoignant l\'académie.',
+			'nosEnseignants.fiche.memorisation' => 'Mémorisation',
+			'nosEnseignants.fiche.lecture' => 'Lecture et tajwid',
+			'nosEnseignants.fiche.riwayat' => 'Riwayat',
+			'nosEnseignants.fiche.ijaza' => 'Ijaza',
+			'nosEnseignants.fiche.lectureValeurs.lecture_sans_regles_tajwid' => 'Lit sans appliquer les règles du tajwid',
+			'nosEnseignants.fiche.lectureValeurs.tajwid_applique' => 'Applique les règles du tajwid',
+			'nosEnseignants.fiche.lectureValeurs.tajwid_enseigne' => 'Applique le tajwid et sait l\'enseigner',
+			'nosEnseignants.fiche.introuvable' => 'Cette personne n\'est plus présentée sur la page.',
+			'nosEnseignants.fiche.introuvableDetail' => 'Elle a peut-être quitté l\'académie.',
+			'nosEnseignants.fiche.retour' => 'Revenir à Nos enseignants',
+			'nosEnseignants.fiche.erreur' => 'La présentation n\'a pas pu être lue. Réessayez dans un instant.',
 			'horairesMinutes.indice' => 'Par exemple 21:30',
 			'horairesMinutes.invalide' => 'Écrivez l\'heure et ses minutes (00, 15, 30 ou 45), par exemple 21:30.',
 			'horairesMinutes.minuteRefusee' => 'Le serveur n\'accepte que les minutes 00, 15, 30 ou 45. Choisissez l\'une d\'elles.',
