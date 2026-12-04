@@ -273,6 +273,7 @@ import 'core/tc_telechargement/telechargement_supabase.dart';
 import 'core/theme/app_delais.dart';
 import 'core/video/releve_qualite.dart';
 import 'core/video/releve_qualite_supabase.dart';
+import 'core/vivant/entree/signal_lancement.dart';
 import 'core/vus/vus_compte.dart' show VusSupabase, portVusProvider;
 import 'features/_dev/playground/playground_racine.dart';
 import 'features/accueil_adulte/espace_adulte_supabase.dart';
@@ -1250,7 +1251,7 @@ Future<void> main() async {
   // ne tient pas cette promesse, il disparait de la version compilee et laisse
   // l'application demarrer pour mourir plus loin sur un ecran gris.
   if (!Env.configuree) {
-    runApp(const EcranConfigurationAbsente());
+    _lancer(const EcranConfigurationAbsente());
     return;
   }
 
@@ -1270,7 +1271,7 @@ Future<void> main() async {
   if (Env.demoCompilee && demoTuteurActiveIci) {
     final ({EtatRevueDemo dossiers, String titulaire})? titulaireDemo =
         dossierTitulaireDemoPour(Uri.base);
-    runApp(
+    _lancer(
       ProviderScope(
         overrides: surchargesDemoTuteur(
           dossiers: titulaireDemo?.dossiers,
@@ -1290,7 +1291,7 @@ Future<void> main() async {
   // Demonstration admin (AD-4) : `?demo=admin`, meme garde et meme repere.
   // Aucun adaptateur serveur des ports de revue n'est branche (K-28).
   if (Env.demoCompilee && demoAdminActiveIci) {
-    runApp(
+    _lancer(
       ProviderScope(
         overrides: surchargesDemoAdmin(
           etat: etatRevueDemoPour(Uri.base),
@@ -1309,7 +1310,7 @@ Future<void> main() async {
   }
 
   if (Env.playgroundActif) {
-    runApp(
+    _lancer(
       ProviderScope(
         child: TranslationProvider(child: const PlaygroundRacine()),
       ),
@@ -1321,7 +1322,7 @@ Future<void> main() async {
   // `Env.demoCompilee` est une constante, la branche de la demonstration
   // n'est pas compilee. Hors production, la racine porte l'entree « Essayer
   // la demonstration » (P2-07).
-  runApp(
+  _lancer(
     Env.demoCompilee
         ? RacineDemonstrable(surchargesReelles: _surchargesAppReelle())
         : RacineReelle(surcharges: _surchargesAppReelle()),
@@ -1390,7 +1391,7 @@ Future<void> _demarrerObservation(String jeton) async {
 
   if (echec != null) {
     await _initialiserSupabase();
-    runApp(
+    _lancer(
       ProviderScope(
         overrides: <Override>[
           echecAgentProvider.overrideWithValue(echec),
@@ -1412,7 +1413,7 @@ Future<void> _demarrerObservation(String jeton) async {
     accessToken: porteur.jetonFrais,
   );
 
-  runApp(
+  _lancer(
     ProviderScope(
       overrides: <Override>[
         sourceSessionProvider.overrideWithValue(
@@ -1423,4 +1424,12 @@ Future<void> _demarrerObservation(String jeton) async {
       child: TranslationProvider(child: const RewayahApp()),
     ),
   );
+}
+
+/// `runApp`, apres avoir prevenu l'ouverture HTML que le demarrage est fini :
+/// une erreur du code ne compte qu'a partir de la (`web/index.html`,
+/// [signalerLancement]).
+void _lancer(Widget app) {
+  signalerLancement();
+  runApp(app);
 }

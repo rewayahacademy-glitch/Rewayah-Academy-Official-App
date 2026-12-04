@@ -195,10 +195,28 @@
       // prechargement (<link>) qui echoue ne compte pas : le script est
       // encore tente apres lui. Une erreur levee par son code (une erreur
       // asynchrone non attrapee, par exemple) n'empeche pas toujours la
-      // premiere image : elle ne compte que si aucune image n'arrive dans
-      // les 8 s qui suivent.
+      // premiere image. Revue finale du 04/12/2026 (arbitrage du pilote) :
+      // avant `runApp`, `main()` attend la supervision, la langue et
+      // `Supabase.initialize` (jusqu'a AppDelais.demarrageMax, 10 s) ; aucune
+      // image ne peut arriver, l'absence d'image ne prouve rien. L'erreur ne
+      // compte donc que si aucune image n'arrive ATTENTE_ERREUR_CODE apres
+      // `runApp`, signale par Dart (lib/core/vivant/entree/
+      // signal_lancement_web.dart, window.rewayahLancement). Sans ce signal
+      // (le code s'arrete avant `runApp`), un plafond strictement superieur
+      // a demarrageMax, avec sa marge : PLAFOND_ERREUR_CODE apres l'erreur.
       var ATTENTE_ERREUR_CODE = 8000;
+      var PLAFOND_ERREUR_CODE = 25000;
       var erreurCodeVue = false;
+      etat.lancee = false;
+      function armerErreurCode() {
+        if (!erreurCodeVue || !etat.lancee || etat.erreurCodeArmee) return;
+        etat.erreurCodeArmee = true;
+        setTimeout(function () { etat.echouer('code'); }, ATTENTE_ERREUR_CODE);
+      }
+      window.rewayahLancement = function () {
+        etat.lancee = true;
+        armerErreurCode();
+      };
       window.addEventListener('error', function (e) {
         var cible = e && e.target;
         var script = cible && cible.tagName === 'SCRIPT';
@@ -207,7 +225,8 @@
         if (script) { etat.echouer('fichier'); return; }
         if (erreurCodeVue) return;
         erreurCodeVue = true;
-        setTimeout(function () { etat.echouer('code'); }, ATTENTE_ERREUR_CODE);
+        armerErreurCode();
+        setTimeout(function () { etat.echouer('code'); }, PLAFOND_ERREUR_CODE);
       }, true);
       // CHARGEMENT-bis (directeur, 04/11/2026) : premiere visite, nouvelle
       // version ou meme version. La version est l'ETag de main.dart.js, gardee
@@ -848,12 +867,30 @@
           replacer();
         }
       }, 1000);
-      document.getElementById('ouverture-recharger').addEventListener('click', function () {
+      // Revue finale du 04/12/2026 (arbitrage du pilote) : recharger ne
+      // rejoue jamais un lien de connexion deja consomme. Les parametres que
+      // pose un lien recu par e-mail ou un retour de Google
+      // (lib/features/connexion/ordre_entree.dart, _parametresLien ; le
+      // fragment du flux implicite) sont retires de l'adresse avant le
+      // rechargement. Le `code` d'une invitation d'enseignant
+      // (`invitation=1`) n'est pas un lien de connexion : il reste.
+      function rechargerSansLien() {
+        try {
+          var u = new URL(window.location.href);
+          var p = u.searchParams;
+          if (!p.has('invitation')) p.delete('code');
+          if (p.has('token_hash')) { p.delete('token_hash'); p.delete('type'); }
+          p.delete('error'); p.delete('error_code'); p.delete('error_description');
+          if (/access_token=|error_description=/.test(u.hash)) u.hash = '';
+          if (u.href !== window.location.href) {
+            window.history.replaceState(window.history.state, '', u.href);
+          }
+        } catch (e) { /* adresse illisible : on recharge telle quelle */ }
         location.reload();
-      });
-      document.getElementById('ouverture-reessayer').addEventListener('click', function () {
-        location.reload();
-      });
+      }
+      window.rewayahRechargerSansLien = rechargerSansLien;
+      document.getElementById('ouverture-recharger').addEventListener('click', rechargerSansLien);
+      document.getElementById('ouverture-reessayer').addEventListener('click', rechargerSansLien);
       if (etat.echec && etat.signaler) etat.signaler();
       window.addEventListener('flutter-first-frame', function () {
         clearInterval(veille);
