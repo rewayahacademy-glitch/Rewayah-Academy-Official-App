@@ -29,3 +29,8 @@ Pour chaque taille (412x915, 1280x800, 1440x900), en fr :
                                       SANS halo (seul l'essai est ouvert).
   c1_classe_*_t4_salle_ouverte.png  : « Salle ouverte », point et fond verts ; le halo vert du cercle Compte allumé.
 L'heure « 18:10 Paris » est le libellé fixe de la donnée fictive, pas un calcul : elle ne varie pas d'une image à l'autre.
+
+Reprise après la revue adverse (04/12/2026, point 4, arbitrage du pilote, consigne 34) : les trois images
+c1_classe_*_t18_essai_neutre.png sont refaites. À T-18, le bouton dit ce qu'il fait : « Essayer la caméra et le
+micro avec Élève A1 » (il disait « Rejoindre la salle avec Élève A1 »). À T-4, inchangé : « Rejoindre la salle avec
+Élève A1 ». Même commande que ci-dessus.
