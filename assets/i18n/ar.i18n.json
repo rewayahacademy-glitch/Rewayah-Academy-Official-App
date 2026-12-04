@@ -596,9 +596,6 @@
       "clair": "المظهر الفاتح",
       "sombre": "المظهر الداكن"
     },
-    "demarrage": {
-      "ouverture": "جارٍ فتح Rewayah"
-    },
     "listes": {
       "actions": "الإجراءات",
       "actionsDe": "الإجراءات: ⁨{objet}⁩",
@@ -22026,7 +22023,6 @@
     "lent": "الفتح يستغرق وقتًا أطول من المعتاد",
     "miseAJourTitre": "تحديث التطبيق",
     "scene": "Praxis أمام باب Rewayah",
-    "ditOuverture": "أفتح لك مساحتك",
     "ditLent": "لحظة من فضلك، اقتربنا",
     "ditMiseAJour": "بدأنا. اترك الأمر لي"
   }

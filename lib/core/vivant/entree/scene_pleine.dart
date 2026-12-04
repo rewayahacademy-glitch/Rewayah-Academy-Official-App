@@ -17,16 +17,24 @@
 //    souriant, des la premiere image ([RegiePraxis.poser]) ; l'ouverture HTML
 //    montre le meme Praxis (enregistre depuis `peindrePraxis`), aux memes
 //    pieds, a la meme largeur.
-// 3. **Puis la porte s'allume.** La porte du logo, sa lumiere et la route
+// 3. **Meme logo, meme place.** La marque reste (DECISION-ANTI-GENERIQUE du
+//    03/12/2026 : le logo reste a sa place sur les ecrans de chargement) : le
+//    logo vertical ([BrandLogo]), a sa taille d'avant, centre sous Praxis,
+//    au-dessus de la phrase ; l'ouverture HTML pose le meme fichier au meme
+//    endroit ([logoOuverture]).
+// 4. **Puis la porte s'allume.** La porte du logo, sa lumiere et la route
 //    apparaissent en fondu derriere lui ; rien ne saute.
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../theme/app_gabarit.dart';
 import '../../theme/app_mouvement.dart';
 import '../../theme/app_spacing.dart';
+import '../../widgets/brand_logo.dart';
 import 'lumiere_entree.dart';
 import 'outils_entree.dart';
 import 'praxis_reference.dart';
@@ -49,6 +57,80 @@ List<Color> couleursCiel() => <Color>[
   melange(Teinte.cielHorizon, Teinte.solProche, 0.55),
   Teinte.solProche,
 ];
+
+/// La hauteur gardee en bas pour le pied : la barre et la phrase de
+/// l'ouverture HTML (40 points) a 24 points du bord (`.ouverture-pied` de
+/// `web/index.html`).
+const double reservePiedOuverture = AppSpacing.respiration;
+
+/// Le plus haut que les pieds de Praxis peuvent monter en cadre plein : un
+/// peu sous le bas de la porte (meme calcul que `Geo`, cadres `telPlein` et
+/// `largePlein`, `_solPlein`), sinon la route n'a plus de profondeur.
+double plancherOuverture(Size taille) {
+  final double w = taille.width, h = taille.height;
+  final bool grand = cadrePlein(taille) == CadreScene.largePlein;
+  final double lw0 = grand ? h * 0.33 : math.min(w * 0.52, h * 0.25);
+  final double top = grand ? h * 0.06 : math.max(64, h * 0.115);
+  return top + symboleHauteur * (lw0 / symboleLargeur) + h * 0.06;
+}
+
+/// La place du logo vertical et le sol de Praxis (le plus bas permis a ses
+/// pieds), au-dessus du pied qui garde [reserve] en bas.
+///
+/// Le logo a sa taille d'avant (55 % de la largeur, 256 au plus, l'ancien
+/// `EcranDemarrage.largeurLogo`), bornee a 18 % de la hauteur pour laisser sa
+/// place a Praxis, jamais sous le minimum du vertical. D'ordinaire il est
+/// centre, 16 points au-dessus du pied, et Praxis se tient 16 points au-dessus
+/// de lui (comme l'ouverture HTML). Quand le pied grandit au point que Praxis
+/// n'aurait plus sa place sous la porte (fenetre basse, attente longue avec sa
+/// relance), le logo se range a cote de Praxis, du cote du debut de ligne, et
+/// Praxis se tient sur la meme ligne, 16 points au-dessus du pied. **Pure.**
+({Rect logo, double sol}) placeOuverture(
+  Size taille,
+  double reserve, {
+  bool rtl = false,
+}) {
+  final double w = taille.width, h = taille.height;
+  final double proportion = BrandLogo.dessin(VarianteLogo.vertical).proportion;
+  final double lh = math.max(
+    BrandLogo.minimumVertical,
+    math.min(
+      math.min(w * 0.55, AppSpacing.respiration * 4) / proportion,
+      h * 0.18,
+    ),
+  );
+  final double lw = lh * proportion;
+  final double bas = h - reserve - AppSpacing.lg;
+  final Rect dessous = Rect.fromLTWH(w / 2 - lw / 2, bas - lh, lw, lh);
+  final double sol = dessous.top - AppSpacing.lg;
+  final double plancher = plancherOuverture(taille);
+  if (sol >= plancher) return (logo: dessous, sol: sol);
+  // A cote : la demi-largeur du dessin de Praxis (sa boite de 228 unites sur
+  // 200, mains comprises), plus 16 points.
+  final bool grand = cadrePlein(taille) == CadreScene.largePlein;
+  final double tP = grand ? h * 0.25 : math.min(w * 0.50, h * 0.235);
+  final double ecart = tP * 0.57 + AppSpacing.lg + lw / 2;
+  final double cx = rtl ? w / 2 + ecart : w / 2 - ecart;
+  final Rect cote = Rect.fromCenter(
+    center: Offset(cx, bas - lh / 2),
+    width: lw,
+    height: lh,
+  );
+  if (cote.left < AppSpacing.lg || cote.right > w - AppSpacing.lg) {
+    // Ni dessous ni a cote : le logo reste dessous, Praxis au plus haut que
+    // la porte permet (limite connue, fenetres tres basses).
+    return (logo: dessous, sol: sol);
+  }
+  return (logo: cote, sol: bas);
+}
+
+/// La place du logo vertical ([placeOuverture]).
+Rect logoOuverture(Size taille, double reserve, {bool rtl = false}) =>
+    placeOuverture(taille, reserve, rtl: rtl).logo;
+
+/// Le sol le plus bas permis aux pieds de Praxis ([placeOuverture]).
+double solOuverture(Size taille, double reserve, {bool rtl = false}) =>
+    placeOuverture(taille, reserve, rtl: rtl).sol;
 
 /// Les positions des couleurs de [couleursCiel].
 const List<double> positionsCiel = <double>[0, 0.2, 0.375, 0.5, 1];
@@ -126,6 +208,20 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
   bool _rtl = false;
   bool _pose = false;
 
+  /// La hauteur mesuree du pied (hors zone sure) ; il grandit quand une
+  /// attente longue s'y ajoute, et le logo et Praxis montent au-dessus.
+  double _piedMesure = 0;
+
+  /// La hauteur gardee en bas, zone sure comprise, a l'image courante.
+  double _reserve = reservePiedOuverture;
+
+  void _piedMesureChange(Size taille) {
+    if ((taille.height - _piedMesure).abs() < 0.5) return;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (mounted) setState(() => _piedMesure = taille.height);
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -140,14 +236,17 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
     super.dispose();
   }
 
-  Geo _cadrer(double cam) => Geo(
-    _taille.isEmpty ? const Size(390, 844) : _taille,
-    cadrePlein(_taille),
-    _rtl,
-    _taille.isEmpty ? 844 : _taille.height,
-    Rect.zero,
-    cam: cam,
-  );
+  Geo _cadrer(double cam) {
+    final Size taille = _taille.isEmpty ? const Size(390, 844) : _taille;
+    return Geo(
+      taille,
+      cadrePlein(taille),
+      _rtl,
+      solOuverture(taille, _reserve, rtl: _rtl),
+      Rect.zero,
+      cam: cam,
+    );
+  }
 
   /// Pose Praxis des la premiere image : il est la ou l'ouverture HTML le
   /// montrait. La porte s'allume ensuite, et la scene commence.
@@ -181,12 +280,29 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
       ..reduit = AppMouvement.mouvementReduit(context)
       ..th.arabe = _rtl
       ..th.styleBase = theme.textTheme.headlineSmall ?? const TextStyle();
+    final double zoneSure = MediaQuery.paddingOf(context).bottom;
+    final double cible =
+        math.max(reservePiedOuverture, _piedMesure) + zoneSure;
+    // Le pied qui grandit fait glisser le logo et Praxis, sans saut.
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: cible, end: cible),
+      duration: AppMouvement.duree(context, AppMouvement.descente),
+      curve: AppMouvement.entree,
+      builder: (BuildContext context, double reserve, Widget? _) =>
+          _scene(context, reserve),
+    );
+  }
+
+  Widget _scene(BuildContext context, double reserve) {
+    final bool sombre = T.s;
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints contraintes) {
         _taille = contraintes.biggest;
+        _reserve = reserve;
         regie.th.geo = _cadrer(regie.th.cam.x);
         _poser();
         final Geo geo = regie.th.geo;
+        final Rect logo = logoOuverture(geo.taille, reserve, rtl: geo.rtl);
         return Stack(
           fit: StackFit.expand,
           children: <Widget>[
@@ -222,11 +338,34 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
                 ),
               ),
             ),
+            // Le logo, le vrai dessin (BrandLogo), a la place de l'ouverture
+            // HTML ; la zone de protection l'entoure. Decoratif : la scene
+            // dit deja « Rewayah » au lecteur d'ecran.
+            PositionedDirectional(
+              start:
+                  (geo.rtl ? geo.taille.width - logo.right : logo.left) -
+                  logo.height * BrandLogo.zoneProtection,
+              top: logo.top - logo.height * BrandLogo.zoneProtection,
+              child: ExcludeSemantics(
+                child: BrandLogo(
+                  key: cleLogoScene,
+                  variante: VarianteLogo.vertical,
+                  hauteur: logo.height,
+                  fond: sombre ? FondLogo.violet : FondLogo.page,
+                ),
+              ),
+            ),
             PositionedDirectional(
               start: 0,
               end: 0,
               bottom: 0,
-              child: SafeArea(top: false, child: widget.pied),
+              child: SafeArea(
+                top: false,
+                child: _MesureTaille(
+                  surTaille: _piedMesureChange,
+                  child: widget.pied,
+                ),
+              ),
             ),
           ],
         );
@@ -236,19 +375,21 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
 }
 
 /// La geometrie de l'ouverture HTML, pour le test qui la compare : les pieds
-/// de Praxis, sa largeur, et le haut et le bas du degrade du ciel.
-({Offset pied, double largeur, double cielHaut, double cielBas})
-mesuresOuverture(Size taille) {
+/// de Praxis, la place du logo, la largeur de Praxis, et le haut et le bas du
+/// degrade du ciel ; [reserve] est la hauteur gardee pour le pied.
+({Offset pied, Rect logo, double largeur, double cielHaut, double cielBas})
+mesuresOuverture(Size taille, {double reserve = reservePiedOuverture}) {
   final Geo g = Geo(
     taille,
     cadrePlein(taille),
     false,
-    taille.height,
+    solOuverture(taille, reserve),
     Rect.zero,
     cam: 1,
   );
   return (
     pied: Offset(g.xProche, g.yProche),
+    logo: logoOuverture(taille, reserve),
     largeur: g.largeur(1),
     cielHaut: g.horizon - 0.9 * g.H,
     cielBas: g.horizon + 1.5 * g.H,
@@ -343,5 +484,36 @@ void reposerPraxis(Corps px) {
     r
       ..x = r.cible
       ..v = 0;
+  }
+}
+
+/// La cle du logo de la scene pleine, pour les tests qui le cherchent.
+const Key cleLogoScene = ValueKey<String>('scene-pleine-logo');
+
+/// Rend compte de la taille de [child] apres chaque mise en page.
+class _MesureTaille extends SingleChildRenderObjectWidget {
+  const _MesureTaille({required this.surTaille, required super.child});
+
+  final ValueChanged<Size> surTaille;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenduMesure(surTaille);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenduMesure renderObject) {
+    renderObject.surTaille = surTaille;
+  }
+}
+
+class _RenduMesure extends RenderProxyBox {
+  _RenduMesure(this.surTaille);
+
+  ValueChanged<Size> surTaille;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    surTaille(size);
   }
 }

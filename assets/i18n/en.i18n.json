@@ -164,9 +164,6 @@
       "clair": "Light theme",
       "sombre": "Dark theme"
     },
-    "demarrage": {
-      "ouverture": "Opening Rewayah"
-    },
     "fuseaux": {
       "europeParis": "Paris",
       "europeZurich": "Zurich",
@@ -20947,7 +20944,6 @@
     "lent": "Opening is taking longer than usual",
     "miseAJourTitre": "Updating the app",
     "scene": "Praxis in front of the Rewayah door",
-    "ditOuverture": "I'm opening your space.",
     "ditLent": "One more moment, almost there.",
     "ditMiseAJour": "Here we go. I'll take care of it."
   }

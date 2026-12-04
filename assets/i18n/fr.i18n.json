@@ -164,9 +164,6 @@
       "clair": "Thème clair",
       "sombre": "Thème sombre"
     },
-    "demarrage": {
-      "ouverture": "Ouverture de Rewayah"
-    },
     "fuseaux": {
       "europeParis": "Paris",
       "europeZurich": "Zurich",
@@ -20935,7 +20932,6 @@
     "lent": "Ouverture plus longue que d'habitude",
     "miseAJourTitre": "Mise à jour de l'application",
     "scene": "Praxis devant la porte de Rewayah",
-    "ditOuverture": "J'ouvre votre espace.",
     "ditLent": "Encore un instant, ça arrive.",
     "ditMiseAJour": "C'est parti. Je m'en occupe."
   }

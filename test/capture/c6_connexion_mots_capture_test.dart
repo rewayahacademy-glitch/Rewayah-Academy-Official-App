@@ -1,8 +1,8 @@
 // C6-CHARGEMENT, defaut de la page d'entree (PE-F8, vu en production le
 // 21/11/2026 : « pendant l'ecriture de sa phrase, un mot passe sur la toque de
 // Praxis ») : la coquille de la page de connexion, image par image pendant que Praxis
-// ecrit sa phrase. A chaque image, aucun mot en vol ne touche la toque ni le
-// haut du visage ; deux captures par cas : des mots en vol, puis la phrase
+// ecrit sa phrase. A chaque image, aucun mot (en vol vers sa place, puis en
+// envol vers la porte) ne touche la toque ni le haut du visage ; deux captures par cas : des mots en vol, puis la phrase
 // posee. A 412, 1280 et 1440 points, en clair et en sombre, et en arabe a 412.
 //
 // Saute sans CAPTURE_DIR. Sortie de preuve :
@@ -13,7 +13,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
-import 'package:rewayah_academy/core/vivant/entree/lumiere_entree.dart';
 import 'package:rewayah_academy/core/vivant/entree/scene_entree.dart';
 import 'package:rewayah_academy/features/connexion/coquille_praxis.dart';
 import 'package:rewayah_academy/features/connexion/scenes_entree.dart';
@@ -40,24 +39,24 @@ Future<void> _monter(WidgetTester tester, ThemeMode mode, Size taille) async {
   await tester.pump();
 }
 
-/// Les mots en vol qui touchent la toque a cette image (meme calcul que
-/// `ScenePeintre`, hors envol final vers la porte).
+/// Les mots qui touchent la toque a cette image, en vol comme en envol vers
+/// la porte (le calcul meme de `ScenePeintre`, `Theatre.motPeint`).
 List<String> _surLaToque(Theatre th) {
   final Parole? pa = th.parole;
   if (pa == null || th.reduit) return const <String>[];
   final Rect zone = th.zoneSansMots;
   final List<String> fautes = <String>[];
   for (final MotVol m in pa.mots) {
-    if (!m.ne || m.s.x > 0.001) continue;
-    final double tt = cl(m.t.x, 0, 1.2);
-    final double sc = 0.12 + 0.88 * tt;
-    final Offset p = trajetMot(m.naissance, m.fin, tt, zone, m.taille);
+    final ({Offset pos, double sc, double o})? v = th.motPeint(m);
+    if (v == null) continue;
     final Rect r = Rect.fromCenter(
-      center: p,
-      width: m.taille.width * sc,
-      height: m.taille.height * sc,
+      center: v.pos,
+      width: m.taille.width * v.sc,
+      height: m.taille.height * v.sc,
     );
-    if (r.overlaps(zone)) fautes.add('$r sur $zone (t=$tt)');
+    if (r.overlaps(zone)) {
+      fautes.add('$r sur $zone (t=${m.t.x}, e=${m.s.x})');
+    }
   }
   return fautes;
 }

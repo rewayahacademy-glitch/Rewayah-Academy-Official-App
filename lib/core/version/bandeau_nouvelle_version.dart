@@ -3,9 +3,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../fraicheur/avis_flottant.dart';
 import '../i18n/strings.g.dart';
+import '../video/garde_fermeture.dart';
 import '../widgets/action_principale.dart';
 import 'ecran_mise_a_jour.dart';
 import 'nouvelle_version.dart';
+
+/// Vrai quand recharger couperait une seance : la personne est dans la salle
+/// ([chemin] sous `/salle`), ou un appel est en cours ailleurs (salle reduite :
+/// la garde de fermeture est armee, [GardeFermeture.armee]).
+bool seanceEnCours(String chemin) =>
+    GardeFermeture.armee || chemin.startsWith('/salle');
+
+/// Ce qui change quand une seance commence ou finit : l'adresse ([routeur],
+/// le delegue du routeur) et l'appel ([GardeFermeture.suivi]).
+Listenable ecouteSeance(Listenable routeur) =>
+    Listenable.merge(<Listenable>[routeur, GardeFermeture.suivi]);
 
 /// L'avis « nouvelle version » (lot demarrage, 25/10/2026 ; PE-D9, directeur,
 /// 19/11/2026 : la mise a jour se propose, elle ne s'impose plus).
@@ -22,7 +34,9 @@ import 'nouvelle_version.dart';
 /// sec. Il pose l'ecran de mise a jour avec Praxis ([CoucheMiseAJour]), qui
 /// recharge ensuite. Et l'avis ne se montre pas pendant une seance ([enSeance],
 /// relu a chaque changement d'adresse par [ecoute]) : on ne propose pas de
-/// recharger au milieu d'un appel.
+/// recharger au milieu d'un appel. [enSeance] dit vrai dans la salle et
+/// pendant tout appel en cours (`GardeFermeture.armee`, salle reduite
+/// comprise) ; [ecoute] relit l'avis quand l'appel commence ou finit.
 class BandeauNouvelleVersion extends ConsumerStatefulWidget {
   /// Cree l'avis. [recharger] et [maintenant] se fixent dans les tests ;
   /// [enSeance] dit si la personne est dans la salle (aucune mise a jour
@@ -98,6 +112,9 @@ class _EtatBandeauNouvelleVersion
   }
 
   void _mettreAJour() {
+    // Seconde barriere : un appel commence entre l'affichage de l'avis et le
+    // toucher, ou au retour au premier plan ; on ne recharge pas.
+    if (widget.enSeance()) return;
     final VoidCallback? recharger = widget.recharger;
     if (recharger != null) {
       recharger();

@@ -179,7 +179,7 @@ const Map<String, int> _domaines = <String, int>{
   // notifications, la contre-proposition de la famille.
   'cy': 150,
   // C6-CHARGEMENT (03/12/2026) : l'ouverture et la mise a jour avec Praxis.
-  'chargementPraxis': 6,
+  'chargementPraxis': 5,
 };
 
 /// Les domaines francais venus de ccr sans tranche arabe (reunion du 10/10) ;

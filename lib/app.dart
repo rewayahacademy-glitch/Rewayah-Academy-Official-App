@@ -141,14 +141,15 @@ class RewayahApp extends ConsumerWidget {
                 child: CoucheMiseAJour(
                   child: CoucheAvis(
                     avis: <Widget>[
+                      // Jamais pendant une seance : dans la salle, ou un appel
+                      // en cours hors de la salle (salle reduite, garde de
+                      // fermeture armee) ; relu a chaque changement d'adresse
+                      // et quand l'appel commence ou finit.
                       BandeauNouvelleVersion(
-                        enSeance: () => routeur
-                            .routerDelegate
-                            .currentConfiguration
-                            .uri
-                            .path
-                            .startsWith('/salle'),
-                        ecoute: routeur.routerDelegate,
+                        enSeance: () => seanceEnCours(
+                          routeur.routerDelegate.currentConfiguration.uri.path,
+                        ),
+                        ecoute: ecouteSeance(routeur.routerDelegate),
                       ),
                       const BandeauAvisEphemere(),
                       // HORS-SALLE-1 (directeur, 12/11/2026 au soir) : le son

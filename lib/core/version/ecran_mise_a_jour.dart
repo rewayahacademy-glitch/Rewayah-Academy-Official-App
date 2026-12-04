@@ -12,9 +12,13 @@
 // place, avec « Mise a jour de l'application » : le rechargement ne se voit
 // pas comme une coupure.
 //
-// Jamais pendant une seance : l'avis ne se montre pas dans la salle
-// ([BandeauNouvelleVersion]), et la mise a jour au retour l'exclut
-// ([miseAJourAuRetour]).
+// Jamais pendant une seance : l'avis ne se montre pas dans la salle ni
+// pendant un appel ([BandeauNouvelleVersion]), et la mise a jour au retour
+// l'exclut ([miseAJourAuRetour]). Et si le navigateur refuse tout de meme de
+// recharger (sa question « Quitter le site ? », reponse « Rester »), aucune
+// page ne part : sans `pagehide` [attenteDepartPage] apres le rechargement,
+// l'ecran se retire ([MiseAJourEnCours.annuler]) ; l'application reste
+// utilisable, jamais figee derriere Praxis.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -27,10 +31,15 @@ import '../theme/app_palette.dart';
 import '../vivant/entree/gestes_praxis.dart';
 import '../vivant/entree/scene_entree.dart';
 import '../vivant/entree/scene_pleine.dart';
+import 'page_quittee.dart';
 
 /// Le temps le plus long que l'ecran de mise a jour attend Praxis avant de
 /// recharger : une phrase et son geste, jamais davantage.
 const Duration attenteMiseAJourMax = Duration(seconds: 4);
+
+/// Le temps laisse a la page pour partir apres le rechargement ; passe ce
+/// delai sans `pagehide`, le rechargement a ete refuse.
+const Duration attenteDepartPage = AppMouvement.departPage;
 
 /// Vrai une fois la mise a jour lancee : l'ecran de mise a jour est pose et
 /// la page va se recharger.
@@ -44,6 +53,9 @@ class MiseAJourEnCours extends Notifier<bool> {
 
   /// Lance la mise a jour : l'ecran se pose, puis la page se recharge.
   void lancer() => state = true;
+
+  /// Retire l'ecran : le rechargement n'a pas eu lieu.
+  void annuler() => state = false;
 }
 
 /// La couche de la mise a jour, posee une fois au-dessus de tous les ecrans
@@ -53,6 +65,7 @@ class CoucheMiseAJour extends ConsumerWidget {
   const CoucheMiseAJour({
     required this.child,
     this.recharger = rechargerAdresse,
+    this.ecouterDepart = ecouterPageQuittee,
     super.key,
   });
 
@@ -62,6 +75,9 @@ class CoucheMiseAJour extends ConsumerWidget {
   /// Le rechargement de la page.
   final VoidCallback recharger;
 
+  /// L'ecoute du depart de la page (`pagehide`) ; rend de quoi l'oublier.
+  final void Function() Function(void Function()) ecouterDepart;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool enCours = ref.watch(miseAJourEnCoursProvider);
@@ -70,7 +86,13 @@ class CoucheMiseAJour extends ConsumerWidget {
       children: <Widget>[
         child,
         if (enCours)
-          Positioned.fill(child: EcranMiseAJourPraxis(recharger: recharger)),
+          Positioned.fill(
+            child: EcranMiseAJourPraxis(
+              recharger: recharger,
+              ecouterDepart: ecouterDepart,
+              surRefus: ref.read(miseAJourEnCoursProvider.notifier).annuler,
+            ),
+          ),
       ],
     );
   }
@@ -79,10 +101,22 @@ class CoucheMiseAJour extends ConsumerWidget {
 /// L'ecran de mise a jour : Praxis devant la porte, puis le rechargement.
 class EcranMiseAJourPraxis extends StatefulWidget {
   /// Cree l'ecran ; [recharger] est appele une fois, quand Praxis a parle.
-  const EcranMiseAJourPraxis({required this.recharger, super.key});
+  const EcranMiseAJourPraxis({
+    required this.recharger,
+    this.ecouterDepart = ecouterPageQuittee,
+    this.surRefus,
+    super.key,
+  });
 
   /// Le rechargement de la page.
   final VoidCallback recharger;
+
+  /// L'ecoute du depart de la page (`pagehide`) ; rend de quoi l'oublier.
+  final void Function() Function(void Function()) ecouterDepart;
+
+  /// Appele quand la page n'est pas partie [attenteDepartPage] apres le
+  /// rechargement : l'ecran se retire.
+  final VoidCallback? surRefus;
 
   /// La cle de l'ecran.
   static const Key cle = ValueKey<String>('ecran-mise-a-jour');
@@ -98,11 +132,15 @@ class _EtatEcranMiseAJour extends State<EcranMiseAJourPraxis>
     duration: AppMouvement.descente,
   );
   Timer? _garde;
+  Timer? _depart;
   bool _recharge = false;
+  bool _partie = false;
+  late final void Function() _oublierDepart;
 
   @override
   void initState() {
     super.initState();
+    _oublierDepart = widget.ecouterDepart(() => _partie = true);
     // Quoi qu'il arrive a la scene, la page se recharge.
     _garde = Timer(attenteMiseAJourMax, _recharger);
   }
@@ -120,6 +158,8 @@ class _EtatEcranMiseAJour extends State<EcranMiseAJourPraxis>
   @override
   void dispose() {
     _garde?.cancel();
+    _depart?.cancel();
+    _oublierDepart();
     _entree.dispose();
     super.dispose();
   }
@@ -129,6 +169,11 @@ class _EtatEcranMiseAJour extends State<EcranMiseAJourPraxis>
     _recharge = true;
     _garde?.cancel();
     widget.recharger();
+    // Rechargement refuse (question du navigateur, « Rester ») : rien ne
+    // part, l'ecran se retire.
+    _depart = Timer(attenteDepartPage, () {
+      if (!_partie && mounted) widget.surRefus?.call();
+    });
   }
 
   Future<void> _scene(Theatre th, int g) async {

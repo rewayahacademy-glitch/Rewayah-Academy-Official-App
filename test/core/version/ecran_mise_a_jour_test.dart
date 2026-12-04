@@ -1,17 +1,25 @@
 // C6-CHARGEMENT (directeur, 03/12/2026 : « et la page de mise a jour ») :
 // « Mettre a jour » pose l'ecran de mise a jour avec Praxis, qui recharge
 // ensuite la page, une seule fois ; l'avis ne se montre jamais pendant une
-// seance (/salle).
+// seance (/salle) ni pendant un appel hors de la salle ; un rechargement
+// refuse par le navigateur retire l'ecran (jamais fige).
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/version/bandeau_nouvelle_version.dart';
 import 'package:rewayah_academy/core/version/ecran_mise_a_jour.dart';
 import 'package:rewayah_academy/core/version/nouvelle_version.dart';
+import 'package:rewayah_academy/core/video/garde_fermeture.dart';
 
 import '../../capture/outil_capture.dart';
 
@@ -22,25 +30,35 @@ class _Serveur {
   Future<String?> lire() async => empreinteVersion(corps);
 }
 
+List<Override> _surcharges(_Serveur serveur) => <Override>[
+  surveillanceVersionActiveProvider.overrideWithValue(true),
+  lecteurVersionProvider.overrideWithValue(serveur.lire),
+  horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+];
+
 Future<void> _monter(
   WidgetTester tester,
   _Serveur serveur, {
   required VoidCallback recharger,
   bool Function()? enSeance,
+  Listenable? ecoute,
+  DateTime Function()? maintenant,
+  void Function() Function(void Function())? ecouterDepart,
 }) async {
   await tester.pumpWidget(
     hoteCapture(
       CoucheMiseAJour(
         recharger: recharger,
+        ecouterDepart: ecouterDepart ?? (void Function() _) => () {},
         child: Scaffold(
-          body: BandeauNouvelleVersion(enSeance: enSeance ?? () => false),
+          body: BandeauNouvelleVersion(
+            enSeance: enSeance ?? () => false,
+            ecoute: ecoute,
+            maintenant: maintenant ?? DateTime.now,
+          ),
         ),
       ),
-      surcharges: <Override>[
-        surveillanceVersionActiveProvider.overrideWithValue(true),
-        lecteurVersionProvider.overrideWithValue(serveur.lire),
-        horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
-      ],
+      surcharges: _surcharges(serveur),
     ),
   );
   await tester.pump();
@@ -96,5 +114,176 @@ void main() {
     expect(find.byKey(EcranMiseAJourPraxis.cle), findsNothing);
     await tester.pump(attenteMiseAJourMax);
     expect(recharges, 0);
+  });
+
+  testWidgets('appel en cours hors de la salle : l avis reste cache, '
+      'et se relit quand l appel commence ou finit', (
+    WidgetTester tester,
+  ) async {
+    final StreamController<bool> appel = StreamController<bool>();
+    addTearDown(() async {
+      GardeFermeture.remettre();
+      await appel.close();
+    });
+    GardeFermeture.suivre(appel.stream, initial: true);
+    final _Serveur serveur = _Serveur();
+    int recharges = 0;
+    final ChangeNotifier adresse = ChangeNotifier();
+    addTearDown(adresse.dispose);
+    await _monter(
+      tester,
+      serveur,
+      recharger: () => recharges++,
+      // Le meme predicat et la meme ecoute que `lib/app.dart`, adresse hors
+      // de la salle (salle reduite pendant l'appel).
+      enSeance: () => seanceEnCours('/accueil'),
+      ecoute: ecouteSeance(adresse),
+    );
+    await _nouvelleVersion(tester, serveur);
+    expect(find.text(t.miseAJour.prete), findsNothing);
+    // L'appel finit : l'avis se montre.
+    appel.add(false);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text(t.miseAJour.prete), findsOneWidget);
+    // Un appel recommence : l'avis se retire aussitot.
+    appel.add(true);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text(t.miseAJour.prete), findsNothing);
+    expect(recharges, 0);
+  });
+
+  testWidgets('rechargement refuse par le navigateur : l ecran se retire', (
+    WidgetTester tester,
+  ) async {
+    final _Serveur serveur = _Serveur();
+    int recharges = 0;
+    await _monter(tester, serveur, recharger: () => recharges++);
+    await _nouvelleVersion(tester, serveur);
+    await tester.tap(find.text(t.racine.miseAJour.mettre));
+    await tester.pump();
+    expect(find.byKey(EcranMiseAJourPraxis.cle), findsOneWidget);
+    await tester.pump(attenteMiseAJourMax);
+    expect(recharges, 1);
+    // Aucun `pagehide` : la page n'est pas partie (« Rester »).
+    expect(find.byKey(EcranMiseAJourPraxis.cle), findsOneWidget);
+    await tester.pump(attenteDepartPage);
+    await tester.pump();
+    expect(find.byKey(EcranMiseAJourPraxis.cle), findsNothing);
+    // L'application reste utilisable : l'avis revient, rien ne recharge seul.
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text(t.racine.miseAJour.mettre), findsOneWidget);
+    expect(recharges, 1);
+  });
+
+  testWidgets('rechargement accepte (pagehide) : l ecran reste', (
+    WidgetTester tester,
+  ) async {
+    final _Serveur serveur = _Serveur();
+    void Function()? partir;
+    await _monter(
+      tester,
+      serveur,
+      recharger: () => partir?.call(),
+      ecouterDepart: (void Function() rappel) {
+        partir = rappel;
+        return () {};
+      },
+    );
+    await _nouvelleVersion(tester, serveur);
+    await tester.tap(find.text(t.racine.miseAJour.mettre));
+    await tester.pump();
+    await tester.pump(attenteMiseAJourMax);
+    await tester.pump(attenteDepartPage);
+    await tester.pump();
+    expect(find.byKey(EcranMiseAJourPraxis.cle), findsOneWidget);
+  });
+
+  testWidgets('vrai routeur : l avis affiche disparait en entrant dans /salle', (
+    WidgetTester tester,
+  ) async {
+    final _Serveur serveur = _Serveur();
+    final GoRouter routeur = GoRouter(
+      routes: <RouteBase>[
+        GoRoute(
+          path: '/',
+          builder: (BuildContext _, GoRouterState _) => const Scaffold(),
+        ),
+        GoRoute(
+          path: '/salle',
+          builder: (BuildContext _, GoRouterState _) => const Scaffold(),
+        ),
+      ],
+    );
+    addTearDown(routeur.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: _surcharges(serveur),
+        child: TranslationProvider(
+          child: MaterialApp.router(
+            theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            supportedLocales: AppLocaleUtils.supportedLocales,
+            routerConfig: routeur,
+            builder: (BuildContext _, Widget? page) => CoucheMiseAJour(
+              recharger: () {},
+              ecouterDepart: (void Function() _) => () {},
+              child: Stack(
+                children: <Widget>[
+                  page!,
+                  BandeauNouvelleVersion(
+                    enSeance: () => seanceEnCours(
+                      routeur.routerDelegate.currentConfiguration.uri.path,
+                    ),
+                    ecoute: ecouteSeance(routeur.routerDelegate),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await _nouvelleVersion(tester, serveur);
+    expect(find.text(t.miseAJour.prete), findsOneWidget);
+    routeur.go('/salle');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text(t.miseAJour.prete), findsNothing);
+  });
+
+  testWidgets('retour au premier plan apres une vraie absence : '
+      'un seul rechargement', (WidgetTester tester) async {
+    final _Serveur serveur = _Serveur();
+    DateTime horloge = DateTime(2026, 12, 3, 10);
+    int recharges = 0;
+    await _monter(
+      tester,
+      serveur,
+      recharger: () => recharges++,
+      maintenant: () => horloge,
+    );
+    await _nouvelleVersion(tester, serveur);
+    // « Plus tard » : l'avis est range, la mise a jour attend le retour.
+    await tester.tap(find.text(t.racine.miseAJour.plusTard));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text(t.miseAJour.prete), findsNothing);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    horloge = horloge.add(absenceAvantMiseAJour);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    // L'avis n'a pas de `recharger` a lui : c'est l'ecran de Praxis qui
+    // recharge, une seule fois.
+    expect(find.byKey(EcranMiseAJourPraxis.cle), findsOneWidget);
+    expect(recharges, 0);
+    await tester.pump(attenteMiseAJourMax);
+    await tester.pump(attenteMiseAJourMax);
+    expect(recharges, 1);
   });
 }

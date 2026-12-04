@@ -23,6 +23,11 @@ abstract final class GardeFermeture {
   /// Vrai quand la question du navigateur est armee.
   static bool get armee => _armee;
 
+  /// C6-CHARGEMENT (03/12/2026) : previent quand la garde s'arme ou se
+  /// desarme ; l'avis de nouvelle version se relit alors (aucune mise a jour
+  /// pendant un appel, salle reduite comprise).
+  static final ValueNotifier<bool> suivi = ValueNotifier<bool>(false);
+
   /// Suit [appelEnCours] a partir de [initial] ; remplace un suivi
   /// precedent (une seule garde pour l'application).
   static void suivre(Stream<bool> appelEnCours, {required bool initial}) {
@@ -35,6 +40,7 @@ abstract final class GardeFermeture {
     if (appel == _armee) return;
     _armee = appel;
     plateforme.poserGardeFermeture(armee: appel);
+    suivi.value = appel;
   }
 
   /// Desarme et oublie le suivi (tests).

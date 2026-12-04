@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/etats_routeur.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/version/ecran_mise_a_jour.dart';
 
 import '../support/harnais.dart';
@@ -30,6 +31,9 @@ void main() {
             Size(412, 915),
             Size(1280, 800),
             Size(1440, 900),
+            // Fenetre basse, paysage : le pied et l'attente longue.
+            Size(915, 412),
+            Size(1280, 600),
           ])
             for (final ThemeMode theme in <ThemeMode>[
               ThemeMode.light,
@@ -72,6 +76,18 @@ void main() {
           debugPrint(
             'PNG ${await capturer(tester, 'flutter-demarrage-1200ms-$n')}',
           );
+          if (taille.height < 700) {
+            // L'attente longue : la relance s'ajoute au pied, le logo et
+            // Praxis glissent au-dessus.
+            await tester.pump(AppDelais.chargementProlonge);
+            for (int i = 0; i < 40; i++) {
+              await tester.pump(const Duration(milliseconds: 16));
+            }
+            expect(tester.takeException(), isNull);
+            debugPrint(
+              'PNG ${await capturer(tester, 'flutter-demarrage-lent-$n')}',
+            );
+          }
         });
 
         testWidgets('mise a jour $n', (WidgetTester tester) async {
@@ -91,6 +107,7 @@ void main() {
           expect(tester.takeException(), isNull);
           debugPrint('PNG ${await capturer(tester, 'flutter-mise-a-jour-$n')}');
           await tester.pump(attenteMiseAJourMax);
+          await tester.pump(attenteDepartPage);
         });
       }
     }

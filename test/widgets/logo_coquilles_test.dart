@@ -6,9 +6,13 @@
 //   l'accueil du role ; au debut de ligne, aussi en arabe ;
 // - coquille admin : horizontal (barre laterale, tiroir), symbole (rail),
 //   rien dans la barre mobile ;
-// - connexion et demarrage : logo horizontal blanc centre en haut (25/10/2026 ;
+// - connexion : logo horizontal blanc centre en haut (25/10/2026 ;
 //   le demarrage anime, PR 2 du parcours d'entree, remplace « aucun logo » du
-//   10/10).
+//   10/10) ;
+// - demarrage (C6-CHARGEMENT, 03/12/2026) : logo vertical sous Praxis, au
+//   meme endroit que l'ouverture HTML (web/index.html).
+
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -217,32 +221,96 @@ void main() {
     });
   }
 
-  // C6-CHARGEMENT (directeur, 03/12/2026) : le demarrage ne montre plus le
-  // logo vertical blanc sur violet, mais Praxis devant la porte du logo, au
-  // milieu, comme l'ouverture HTML.
-  testWidgets(
-    'demarrage : Praxis devant la porte, au milieu, comme l ouverture',
-    (WidgetTester tester) async {
-      await tester.pumpWidget(
-        hoteTheme(
-          const EcranDemarrage(),
-          defilant: false,
-          surcharges: <Override>[
-            sourceSessionProvider.overrideWithValue(FausseSourceSession()),
-          ],
-        ),
-      );
-      await tester.pump();
-      expect(
-        find.descendant(
+  // C6-CHARGEMENT (directeur, 03/12/2026 ; DECISION-ANTI-GENERIQUE du
+  // 03/12/2026 : le logo reste a sa place sur les ecrans de chargement) : le
+  // demarrage montre Praxis devant la porte ET le logo vertical, au meme
+  // endroit que l'ouverture HTML ; Praxis ne le recouvre pas.
+  for (final Size taille in const <Size>[
+    Size(412, 915),
+    Size(1280, 800),
+    Size(915, 412),
+  ]) {
+    for (final Brightness eclat in Brightness.values) {
+      testWidgets('demarrage : le logo vertical a la place de l ouverture, '
+          '$taille ${eclat.name}', (WidgetTester tester) async {
+        fixerVue(tester, taille);
+        await tester.pumpWidget(
+          hoteTheme(
+            const EcranDemarrage(),
+            defilant: false,
+            luminosite: eclat,
+            surcharges: <Override>[
+              sourceSessionProvider.overrideWithValue(FausseSourceSession()),
+            ],
+          ),
+        );
+        await tester.pump();
+        final Finder logo = find.descendant(
           of: find.byType(EcranDemarrage),
           matching: find.byType(BrandLogo),
-        ),
-        findsNothing,
-      );
-      expect(find.byKey(EcranDemarrage.cleScene), findsOneWidget);
-      final Rect page = tester.getRect(find.byType(EcranDemarrage));
-      expect(mesuresOuverture(page.size).pied.dx, closeTo(page.width / 2, 1));
-    },
-  );
+        );
+        expect(logo, findsOneWidget);
+        final BrandLogo l = tester.widget(logo);
+        expect(l.variante, VarianteLogo.vertical);
+        // README du logo : violet sur fond clair, blanc sur fond sombre.
+        expect(
+          l.fond,
+          eclat == Brightness.dark ? FondLogo.violet : FondLogo.page,
+        );
+        final Rect page = tester.getRect(find.byType(EcranDemarrage));
+        final ({
+          Offset pied,
+          Rect logo,
+          double largeur,
+          double cielHaut,
+          double cielBas,
+        })
+        m = mesuresOuverture(page.size);
+        // Le dessin, zone de protection retiree, est la ou l'ouverture HTML
+        // pose le fichier du logo.
+        final Rect boite = tester.getRect(logo);
+        final Rect dessin = boite.deflate(
+          l.hauteur * BrandLogo.zoneProtection,
+        );
+        expect(dessin.left, closeTo(m.logo.left, 1));
+        expect(dessin.top, closeTo(m.logo.top, 1));
+        expect(dessin.width, closeTo(m.logo.width, 1));
+        expect(dessin.height, closeTo(m.logo.height, 1));
+        // Praxis, au repos de sa pose, a les pieds et la largeur de
+        // l'ouverture HTML, au-dessus du logo, sans le toucher.
+        final ScenePleinePraxisState scene = tester.state(
+          find.byType(ScenePleinePraxis),
+        );
+        final Offset pied = scene.regie.th.piedPraxis;
+        expect(pied.dx, closeTo(m.pied.dx, 1));
+        expect(pied.dy, closeTo(m.pied.dy, 1));
+        expect(scene.regie.th.largeurPraxis, closeTo(m.largeur, 1));
+        expect(pied.dy, lessThan(m.logo.top));
+      });
+    }
+  }
+
+  test('ouverture HTML : le vrai fichier du logo vertical, et Rewayah', () {
+    final String page = File('web/index.html').readAsStringSync();
+    final String fichier = File(
+      'assets/brand/logo/violet/logo-vertical.svg',
+    ).readAsStringSync();
+    // Chaque trace du fichier, octet pour octet.
+    final List<String> traces = RegExp(r'<path d="[^"]+" fill="#8652E6"/>')
+        .allMatches(fichier)
+        .map((RegExpMatch m) => m.group(0)!)
+        .toList();
+    expect(traces.length, greaterThan(10));
+    for (final String trace in traces) {
+      expect(page.contains(trace), isTrue);
+    }
+    expect(page.contains('id="ouverture-logo"'), isTrue);
+    expect(page.contains('aria-label="Ouverture de Rewayah"'), isTrue);
+    expect(
+      page.contains(
+        "ouverture.setAttribute('aria-label', 'جارٍ فتح Rewayah');",
+      ),
+      isTrue,
+    );
+  });
 }

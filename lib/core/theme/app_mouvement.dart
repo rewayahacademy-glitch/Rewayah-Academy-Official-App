@@ -146,6 +146,11 @@ abstract final class AppMouvement {
   /// d'autre. Jamais une porte qui se referme.
   static const Duration sortieSalle = Duration(milliseconds: 150);
 
+  /// C6-CHARGEMENT (03/12/2026) : le temps laisse a la page pour partir
+  /// (`pagehide`) apres un rechargement demande ; au-dela, le navigateur l'a
+  /// refuse et l'ecran de mise a jour se retire.
+  static const Duration departPage = Duration(milliseconds: 1500);
+
   /// Un deplacement qui entre (feuille du telephone, ile, annonce, salle qui
   /// se redeplie depuis l'ile).
   static const Duration deplacementEntree = Duration(milliseconds: 280);

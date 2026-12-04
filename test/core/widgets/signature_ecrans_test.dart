@@ -12,6 +12,8 @@ import 'package:rewayah_academy/core/priere/service_priere.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/etats_routeur.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/vivant/entree/scene_entree.dart';
+import 'package:rewayah_academy/core/vivant/entree/scene_pleine.dart';
 import 'package:rewayah_academy/core/widgets/ornement_marque.dart';
 import 'package:rewayah_academy/core/widgets/porte_lumiere.dart';
 import 'package:rewayah_academy/features/accueil_eleve/accueil_eleve_page.dart';
@@ -134,6 +136,36 @@ void main() {
       expect(porte.left, greaterThanOrEqualTo(0));
       expect(porte.right, lessThanOrEqualTo(etroit.width));
       expect(porte.bottom, lessThanOrEqualTo(etroit.height));
+      // Le pied mesure (texte x2), le logo et Praxis ont glisse au-dessus.
+      await tester.pump(const Duration(seconds: 1));
+      // Praxis entier dans l'ecran : les quatre coins de son dessin (la boite
+      // du SVG de l'ouverture, toque et pompon compris).
+      final ScenePleinePraxisState scene = tester.state(
+        find.byType(ScenePleinePraxis),
+      );
+      final Theatre th = scene.regie.th;
+      final Rect praxis = Rect.fromPoints(
+        th.versEcran(const Offset(-14, -13)),
+        th.versEcran(const Offset(214, 210)),
+      );
+      for (final Offset coin in <Offset>[
+        praxis.topLeft,
+        praxis.topRight,
+        praxis.bottomLeft,
+        praxis.bottomRight,
+      ]) {
+        expect(coin.dx, inInclusiveRange(0, etroit.width), reason: '$coin');
+        expect(coin.dy, inInclusiveRange(0, etroit.height), reason: '$coin');
+      }
+      // Le logo, dans l'ecran, sous Praxis et au-dessus de la phrase.
+      final Rect logo = tester.getRect(find.byKey(cleLogoScene));
+      expect(logo.left, greaterThanOrEqualTo(0));
+      expect(logo.right, lessThanOrEqualTo(etroit.width));
+      // La boite du logo porte sa zone de protection (un quart de la hauteur
+      // du dessin de chaque cote) : le dessin en occupe 1 / 1,5.
+      final Rect dessin = logo.deflate(logo.height / 6);
+      expect(th.piedPraxis.dy, lessThan(dessin.top));
+      expect(dessin.bottom, lessThanOrEqualTo(porte.top + 1));
     });
 
     testWidgets('accueil de l eleve', (WidgetTester tester) async {
