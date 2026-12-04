@@ -27,9 +27,17 @@ import '../../support/harnais.dart';
 
 /// Des pistes d'essai en memoire.
 class _FaussesPistes implements PistesEssai {
-  _FaussesPistes({required this.avecCamera, this.cameraId, this.microId});
+  _FaussesPistes({
+    required this.avecCamera,
+    this.cameraId,
+    this.microId,
+    this.cameraRefusee = false,
+  });
 
   final bool avecCamera;
+
+  @override
+  final bool cameraRefusee;
   bool fermee = false;
   final ValueNotifier<double> _niveau = ValueNotifier<double>(0);
 
@@ -58,10 +66,16 @@ class _FaussesPistes implements PistesEssai {
 
 /// Un essai en memoire : il rend des pistes, ou leve la cause donnee.
 class _FauxEssai implements EssaiMateriel {
-  _FauxEssai({this.echec, this.avecCamera = true, this.liste});
+  _FauxEssai({
+    this.echec,
+    this.avecCamera = true,
+    this.liste,
+    this.cameraRefusee = false,
+  });
 
   final EchecEssai? echec;
   final bool avecCamera;
+  final bool cameraRefusee;
   final List<AppareilEssai>? liste;
   final List<_FaussesPistes> ouvertes = <_FaussesPistes>[];
 
@@ -77,6 +91,7 @@ class _FauxEssai implements EssaiMateriel {
       avecCamera: avecCamera,
       cameraId: cameraId,
       microId: microId,
+      cameraRefusee: cameraRefusee,
     );
     ouvertes.add(p);
     return p;
@@ -384,6 +399,50 @@ void main() {
     );
     expect(find.text(t.avantSalle.microParlez), findsOneWidget);
   });
+
+  // Revue adverse finale (04/12/2026, point 4) : la camera refusee par le
+  // navigateur, micro accorde, se nomme (reparable dans les reglages du
+  // site), avec « Reessayer » ; ce n'est pas « Aucune camera ne s'ouvre ».
+  for (final bool tutoiement in <bool>[false, true]) {
+    testWidgets('camera refusee, micro accorde : le refus se nomme, '
+        '« Reessayer » rouvre l essai (tutoiement : $tutoiement)', (
+      WidgetTester tester,
+    ) async {
+      _horlogeZero = tester.binding.clock.now();
+      final _FauxEssai essai = _FauxEssai(
+        avecCamera: false,
+        cameraRefusee: true,
+      );
+      await _monter(tester, essai: essai, tutoiement: tutoiement);
+      await _toucher(tester, 'avant-salle-essayer');
+      await tester.pump();
+      await tester.pump();
+      expect(
+        find.text(
+          tutoiement
+              ? t.avantSalle.tu.cameraRefusee
+              : t.avantSalle.cameraRefusee,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('avant-salle-sans-camera')),
+        findsNothing,
+      );
+      // Le micro reste essaye.
+      expect(
+        find.text(
+          tutoiement ? t.avantSalle.tu.microParlez : t.avantSalle.microParlez,
+        ),
+        findsOneWidget,
+      );
+      await _toucher(tester, 'avant-salle-camera-reessayer');
+      await tester.pump();
+      await tester.pump();
+      expect(essai.ouvertes, hasLength(2));
+      expect(essai.ouvertes.first.fermee, isTrue);
+    });
+  }
 
   for (final (EchecEssai cause, String phrase) cas in <(EchecEssai, String)>[
     (EchecEssai.refus, t.avantSalle.essaiRefus),

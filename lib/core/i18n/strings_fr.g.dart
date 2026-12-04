@@ -5542,9 +5542,6 @@ class Traductions$avantSalle$fr {
 	/// fr: 'Essai de la caméra et du micro possible'
 	String get haloTitre => 'Essai de la caméra et du micro possible';
 
-	/// fr: '{compte}, essai de la caméra et du micro possible'
-	String haloNom({required Object compte}) => '${compte}, essai de la caméra et du micro possible';
-
 	/// fr: 'Essai de la caméra et du micro dès {heure}. La salle ouvre à {classe}.'
 	String carteOuvre({required Object heure, required Object classe}) => 'Essai de la caméra et du micro dès ${heure}. La salle ouvre à ${classe}.';
 
@@ -5583,8 +5580,8 @@ class Traductions$avantSalle$fr {
 	/// fr: 'Vous êtes hors ligne. La salle ne pourra pas s'ouvrir sur cet appareil tant que la connexion n'est pas revenue.'
 	String get horsLigne => 'Vous êtes hors ligne. La salle ne pourra pas s\'ouvrir sur cet appareil tant que la connexion n\'est pas revenue.';
 
-	/// fr: 'Ce cours ne vous est pas encore ouvert. Revenez jusqu'à 20 minutes avant l'heure du cours pour essayer votre caméra et votre micro ; la salle ouvre 5 minutes avant.'
-	String get revenirAvant => 'Ce cours ne vous est pas encore ouvert. Revenez jusqu\'à 20 minutes avant l\'heure du cours pour essayer votre caméra et votre micro ; la salle ouvre 5 minutes avant.';
+	/// fr: 'Ce cours ne vous est pas encore ouvert. Revenez à partir de 20 minutes avant l'heure du cours pour essayer votre caméra et votre micro ; la salle ouvre 5 minutes avant.'
+	String get revenirAvant => 'Ce cours ne vous est pas encore ouvert. Revenez à partir de 20 minutes avant l\'heure du cours pour essayer votre caméra et votre micro ; la salle ouvre 5 minutes avant.';
 
 	/// fr: 'Votre caméra et votre micro'
 	String get essaiTitre => 'Votre caméra et votre micro';
@@ -5609,6 +5606,9 @@ class Traductions$avantSalle$fr {
 
 	/// fr: 'Aucune caméra ne s'ouvre. Vous pourrez suivre le cours à la voix.'
 	String get cameraAucune => 'Aucune caméra ne s\'ouvre. Vous pourrez suivre le cours à la voix.';
+
+	/// fr: 'Le navigateur refuse l'accès à la caméra. Autorisez-la dans les réglages du site (l'icône à gauche de l'adresse), puis réessayez. Le micro fonctionne.'
+	String get cameraRefusee => 'Le navigateur refuse l\'accès à la caméra. Autorisez-la dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessayez. Le micro fonctionne.';
 
 	/// fr: 'Niveau de votre micro'
 	String get microTitre => 'Niveau de votre micro';
@@ -32004,8 +32004,8 @@ class Traductions$avantSalle$tu$fr {
 
 	// Translations
 
-	/// fr: 'Ce cours ne t'est pas encore ouvert. Reviens jusqu'à 20 minutes avant l'heure du cours pour essayer ta caméra et ton micro ; la salle ouvre 5 minutes avant.'
-	String get revenirAvant => 'Ce cours ne t\'est pas encore ouvert. Reviens jusqu\'à 20 minutes avant l\'heure du cours pour essayer ta caméra et ton micro ; la salle ouvre 5 minutes avant.';
+	/// fr: 'Ce cours ne t'est pas encore ouvert. Reviens à partir de 20 minutes avant l'heure du cours pour essayer ta caméra et ton micro ; la salle ouvre 5 minutes avant.'
+	String get revenirAvant => 'Ce cours ne t\'est pas encore ouvert. Reviens à partir de 20 minutes avant l\'heure du cours pour essayer ta caméra et ton micro ; la salle ouvre 5 minutes avant.';
 
 	/// fr: 'Tu peux déjà essayer ta caméra et ton micro. Rien n'est partagé : personne ne te voit ni ne t'entend.'
 	String get intro => 'Tu peux déjà essayer ta caméra et ton micro. Rien n\'est partagé : personne ne te voit ni ne t\'entend.';
@@ -32027,6 +32027,9 @@ class Traductions$avantSalle$tu$fr {
 
 	/// fr: 'Aucune caméra ne s'ouvre. Tu pourras suivre le cours à la voix.'
 	String get cameraAucune => 'Aucune caméra ne s\'ouvre. Tu pourras suivre le cours à la voix.';
+
+	/// fr: 'Le navigateur refuse l'accès à la caméra. Autorise-la dans les réglages du site (l'icône à gauche de l'adresse), puis réessaie. Le micro fonctionne.'
+	String get cameraRefusee => 'Le navigateur refuse l\'accès à la caméra. Autorise-la dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessaie. Le micro fonctionne.';
 
 	/// fr: 'Parle : la barre bouge si ton micro t'entend.'
 	String get microParlez => 'Parle : la barre bouge si ton micro t\'entend.';
@@ -85537,7 +85540,7 @@ extension on Traductions {
 			'avantSalle.titre' => 'Avant la classe',
 			'avantSalle.heureInconnue' => 'L\'heure du serveur ne se lit pas pour le moment. Vous pouvez demander à entrer : la salle vous laisse passer si elle est ouverte.',
 			'avantSalle.demanderEntree' => 'Demander à entrer',
-			'avantSalle.tu.revenirAvant' => 'Ce cours ne t\'est pas encore ouvert. Reviens jusqu\'à 20 minutes avant l\'heure du cours pour essayer ta caméra et ton micro ; la salle ouvre 5 minutes avant.',
+			'avantSalle.tu.revenirAvant' => 'Ce cours ne t\'est pas encore ouvert. Reviens à partir de 20 minutes avant l\'heure du cours pour essayer ta caméra et ton micro ; la salle ouvre 5 minutes avant.',
 			'avantSalle.tu.intro' => 'Tu peux déjà essayer ta caméra et ton micro. Rien n\'est partagé : personne ne te voit ni ne t\'entend.',
 			'avantSalle.tu.essaiTitre' => 'Ta caméra et ton micro',
 			'avantSalle.tu.microTitre' => 'Niveau de ton micro',
@@ -85545,6 +85548,7 @@ extension on Traductions {
 			'avantSalle.tu.essaiRefus' => 'Le navigateur refuse l\'accès à la caméra ou au micro. Autorise-le dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessaie.',
 			'avantSalle.tu.essaiAucunMicro' => 'Aucun micro ne s\'ouvre sur cet appareil. Branche des écouteurs avec micro, ou essaie un autre appareil, puis réessaie.',
 			'avantSalle.tu.cameraAucune' => 'Aucune caméra ne s\'ouvre. Tu pourras suivre le cours à la voix.',
+			'avantSalle.tu.cameraRefusee' => 'Le navigateur refuse l\'accès à la caméra. Autorise-la dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessaie. Le micro fonctionne.',
 			'avantSalle.tu.microParlez' => 'Parle : la barre bouge si ton micro t\'entend.',
 			'avantSalle.tu.horsLigne' => 'Tu es hors ligne. La salle ne pourra pas s\'ouvrir sur cet appareil tant que la connexion n\'est pas revenue.',
 			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'Tu peux essayer ta caméra et ton micro. La salle ouvre 5 minutes avant ; la séance commence dans ${duree}.',
@@ -85562,7 +85566,6 @@ extension on Traductions {
 			'avantSalle.phaseCourt' => 'Essai possible',
 			'avantSalle.phaseLigne' => ({required Object reste}) => 'Essai possible · ${reste}',
 			'avantSalle.haloTitre' => 'Essai de la caméra et du micro possible',
-			'avantSalle.haloNom' => ({required Object compte}) => '${compte}, essai de la caméra et du micro possible',
 			'avantSalle.carteOuvre' => ({required Object heure, required Object classe}) => 'Essai de la caméra et du micro dès ${heure}. La salle ouvre à ${classe}.',
 			'avantSalle.entreeEssai' => ({required Object duree}) => 'Vous pouvez essayer votre caméra et votre micro. La salle ouvre 5 minutes avant ; la séance commence dans ${duree}.',
 			'avantSalle.intro' => 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n\'est partagé : personne ne vous voit ni ne vous entend.',
@@ -85577,7 +85580,7 @@ extension on Traductions {
 			'avantSalle.ouverte' => 'La salle est ouverte.',
 			'avantSalle.rejoindre' => 'Rejoindre la salle',
 			'avantSalle.horsLigne' => 'Vous êtes hors ligne. La salle ne pourra pas s\'ouvrir sur cet appareil tant que la connexion n\'est pas revenue.',
-			'avantSalle.revenirAvant' => 'Ce cours ne vous est pas encore ouvert. Revenez jusqu\'à 20 minutes avant l\'heure du cours pour essayer votre caméra et votre micro ; la salle ouvre 5 minutes avant.',
+			'avantSalle.revenirAvant' => 'Ce cours ne vous est pas encore ouvert. Revenez à partir de 20 minutes avant l\'heure du cours pour essayer votre caméra et votre micro ; la salle ouvre 5 minutes avant.',
 			'avantSalle.essaiTitre' => 'Votre caméra et votre micro',
 			'avantSalle.essaiRien' => 'L\'essai reste sur cet appareil. Le navigateur peut vous demander l\'accès à la caméra et au micro : acceptez.',
 			'avantSalle.essayer' => 'Essayer ma caméra et mon micro',
@@ -85586,6 +85589,7 @@ extension on Traductions {
 			'avantSalle.essaiAucunMicro' => 'Aucun micro ne s\'ouvre sur cet appareil. Branchez des écouteurs avec micro, ou essayez un autre appareil, puis réessayez.',
 			'avantSalle.reessayer' => 'Réessayer',
 			'avantSalle.cameraAucune' => 'Aucune caméra ne s\'ouvre. Vous pourrez suivre le cours à la voix.',
+			'avantSalle.cameraRefusee' => 'Le navigateur refuse l\'accès à la caméra. Autorisez-la dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessayez. Le micro fonctionne.',
 			'avantSalle.microTitre' => 'Niveau de votre micro',
 			'avantSalle.microParlez' => 'Parlez : la barre bouge si votre micro vous entend.',
 			'avantSalle.changerCamera' => 'Changer de caméra',

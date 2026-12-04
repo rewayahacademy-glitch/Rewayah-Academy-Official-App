@@ -2982,9 +2982,8 @@ class _Traductions$avantSalle$ar extends Traductions$avantSalle$fr {
 	@override String get phaseCourt => 'التجربة متاحة';
 	@override String phaseLigne({required Object reste}) => 'التجربة متاحة · ⁨${reste}⁩';
 	@override String get haloTitre => 'يمكنك تجربة الكاميرا والميكروفون';
-	@override String haloNom({required Object compte}) => '⁨${compte}⁩، يمكنك تجربة الكاميرا والميكروفون';
 	@override String carteOuvre({required Object heure, required Object classe}) => 'تجربة الكاميرا والميكروفون من ⁨${heure}⁩. وتُفتح القاعة في ⁨${classe}⁩.';
-	@override String entreeEssai({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ بعد ⁨${duree}⁩.';
+	@override String entreeEssai({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ الحصة بعد ⁨${duree}⁩.';
 	@override String get intro => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك: لا أحد يراك ولا يسمعك.';
 	@override String get introSansEssai => 'القاعة لم تُفتح بعد. ستتمكن من الانضمام إليها فور فتحها.';
 	@override String get introEncadrement => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك مع الصف: لا أحد يراك ولا يسمعك.';
@@ -3005,6 +3004,7 @@ class _Traductions$avantSalle$ar extends Traductions$avantSalle$fr {
 	@override String get essaiAucunMicro => 'لا يُفتح أي ميكروفون على هذا الجهاز. صِل سماعات بميكروفون، أو جرّب جهازًا آخر، ثم أعد المحاولة.';
 	@override String get reessayer => 'إعادة المحاولة';
 	@override String get cameraAucune => 'لا تُفتح أي كاميرا. يمكنك متابعة الدرس بالصوت.';
+	@override String get cameraRefusee => 'يرفض المتصفح الوصول إلى الكاميرا. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة. الميكروفون يعمل.';
 	@override String get microTitre => 'مستوى الميكروفون';
 	@override String get microParlez => 'تكلّم: يتحرك الشريط إذا كان الميكروفون يسمعك.';
 	@override String get changerCamera => 'تغيير الكاميرا';
@@ -15915,9 +15915,10 @@ class _Traductions$avantSalle$tu$ar extends Traductions$avantSalle$tu$fr {
 	@override String get essaiRefus => 'يرفض المتصفح الوصول إلى الكاميرا أو الميكروفون. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة.';
 	@override String get essaiAucunMicro => 'لا يُفتح أي ميكروفون على هذا الجهاز. صِل سماعات بميكروفون، أو جرّب جهازًا آخر، ثم أعد المحاولة.';
 	@override String get cameraAucune => 'لا تُفتح أي كاميرا. يمكنك متابعة الدرس بالصوت.';
+	@override String get cameraRefusee => 'يرفض المتصفح الوصول إلى الكاميرا. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة. الميكروفون يعمل.';
 	@override String get microParlez => 'تكلّم: يتحرك الشريط إذا كان الميكروفون يسمعك.';
 	@override String get horsLigne => 'أنت غير متصل بالإنترنت. لن تُفتح القاعة على هذا الجهاز حتى يعود الاتصال.';
-	@override String entreeEssai({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ بعد ⁨${duree}⁩.';
+	@override String entreeEssai({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ الحصة بعد ⁨${duree}⁩.';
 	@override String get heureInconnue => 'تعذّرت قراءة وقت الخادم الآن. يمكنك طلب الدخول: تسمح لك القاعة بالدخول إن كانت مفتوحة.';
 	@override late final _Traductions$avantSalle$tu$conseils$ar conseils = _Traductions$avantSalle$tu$conseils$ar._(_root);
 }
@@ -52838,9 +52839,10 @@ extension on TraductionsAr {
 			'avantSalle.tu.essaiRefus' => 'يرفض المتصفح الوصول إلى الكاميرا أو الميكروفون. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة.',
 			'avantSalle.tu.essaiAucunMicro' => 'لا يُفتح أي ميكروفون على هذا الجهاز. صِل سماعات بميكروفون، أو جرّب جهازًا آخر، ثم أعد المحاولة.',
 			'avantSalle.tu.cameraAucune' => 'لا تُفتح أي كاميرا. يمكنك متابعة الدرس بالصوت.',
+			'avantSalle.tu.cameraRefusee' => 'يرفض المتصفح الوصول إلى الكاميرا. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة. الميكروفون يعمل.',
 			'avantSalle.tu.microParlez' => 'تكلّم: يتحرك الشريط إذا كان الميكروفون يسمعك.',
 			'avantSalle.tu.horsLigne' => 'أنت غير متصل بالإنترنت. لن تُفتح القاعة على هذا الجهاز حتى يعود الاتصال.',
-			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ بعد ⁨${duree}⁩.',
+			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ الحصة بعد ⁨${duree}⁩.',
 			'avantSalle.tu.heureInconnue' => 'تعذّرت قراءة وقت الخادم الآن. يمكنك طلب الدخول: تسمح لك القاعة بالدخول إن كانت مفتوحة.',
 			'avantSalle.tu.conseils.calme' => 'اجلس في مكان هادئ، بعيدًا عن التلفاز وضجيج البيت.',
 			'avantSalle.tu.conseils.ecouteurs' => 'بالسماعات تسمع المعلم أفضل، ولا يسمع الصف أي صدى.',
@@ -52855,9 +52857,8 @@ extension on TraductionsAr {
 			'avantSalle.phaseCourt' => 'التجربة متاحة',
 			'avantSalle.phaseLigne' => ({required Object reste}) => 'التجربة متاحة · ⁨${reste}⁩',
 			'avantSalle.haloTitre' => 'يمكنك تجربة الكاميرا والميكروفون',
-			'avantSalle.haloNom' => ({required Object compte}) => '⁨${compte}⁩، يمكنك تجربة الكاميرا والميكروفون',
 			'avantSalle.carteOuvre' => ({required Object heure, required Object classe}) => 'تجربة الكاميرا والميكروفون من ⁨${heure}⁩. وتُفتح القاعة في ⁨${classe}⁩.',
-			'avantSalle.entreeEssai' => ({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ بعد ⁨${duree}⁩.',
+			'avantSalle.entreeEssai' => ({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ الحصة بعد ⁨${duree}⁩.',
 			'avantSalle.intro' => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك: لا أحد يراك ولا يسمعك.',
 			'avantSalle.introSansEssai' => 'القاعة لم تُفتح بعد. ستتمكن من الانضمام إليها فور فتحها.',
 			'avantSalle.introEncadrement' => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك مع الصف: لا أحد يراك ولا يسمعك.',
@@ -52879,6 +52880,7 @@ extension on TraductionsAr {
 			'avantSalle.essaiAucunMicro' => 'لا يُفتح أي ميكروفون على هذا الجهاز. صِل سماعات بميكروفون، أو جرّب جهازًا آخر، ثم أعد المحاولة.',
 			'avantSalle.reessayer' => 'إعادة المحاولة',
 			'avantSalle.cameraAucune' => 'لا تُفتح أي كاميرا. يمكنك متابعة الدرس بالصوت.',
+			'avantSalle.cameraRefusee' => 'يرفض المتصفح الوصول إلى الكاميرا. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة. الميكروفون يعمل.',
 			'avantSalle.microTitre' => 'مستوى الميكروفون',
 			'avantSalle.microParlez' => 'تكلّم: يتحرك الشريط إذا كان الميكروفون يسمعك.',
 			'avantSalle.changerCamera' => 'تغيير الكاميرا',

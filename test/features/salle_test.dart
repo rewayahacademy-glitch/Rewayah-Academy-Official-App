@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
@@ -66,6 +67,7 @@ import 'package:rewayah_academy/core/widgets/offline_banner.dart';
 import 'package:rewayah_academy/core/widgets/permanent_notice.dart';
 import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart'
     show AncreServeur, ancreServeurMesureeProvider, horlogeAppareilProvider;
+import 'package:rewayah_academy/features/salle/essai_materiel.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle/synchro_salle.dart'
     show typeParoleSalle;
@@ -2104,6 +2106,212 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(rejoindre, findsOneWidget);
+    });
+
+    // Revue adverse finale (04/12/2026, point 1) : plusieurs appuis sur
+    // « Rejoindre la salle » ne font partir qu'une entree, et seulement une
+    // fois l'essai ferme (camera et micro rendus).
+    Future<
+      ({
+        FauxServiceVideo video,
+        FauxMoteurSalle moteur,
+        _EssaiAttendu essai,
+        _PreVolApresEssai preVol,
+      })
+    >
+    monterSalleOuverte(WidgetTester tester) async {
+      final DateTime serveur = DateTime.now().toUtc();
+      final _PistesLentes pistes = _PistesLentes();
+      final _EssaiAttendu essai = _EssaiAttendu(pistes);
+      final _PreVolApresEssai preVol = _PreVolApresEssai(pistes);
+      final FauxServiceVideo video = FauxServiceVideo(
+        motifARefuser: MotifRefusSalle.acces,
+        detailARefuser: DetailRefusSalle(
+          motif: MotifServeurSalle.pasEncoreOuverte,
+          ouvertureUtc: serveur.subtract(const Duration(seconds: 1)),
+        ),
+      );
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      await _monterSalle(
+        tester,
+        surcharges: <Override>[
+          ..._surcharges(video: video, moteur: moteur, preVol: preVol),
+          essaiMaterielProvider.overrideWithValue(essai),
+          ancreServeurMesureeProvider.overrideWith(
+            (Ref _) async =>
+                AncreServeur(serveurUtc: serveur, appareil: DateTime.now()),
+          ),
+        ],
+      );
+      await tester.pump();
+      // Le premier refus a ouvert l'avant-salle ; le second jeton sera donne.
+      expect(video.demandes, hasLength(1));
+      preVol.verifications = 0;
+      preVol.essaiFermeAuPreVol.clear();
+      video
+        ..motifARefuser = null
+        ..detailARefuser = null
+        ..acces0 = _acces('student');
+      final Finder essayer = find.byKey(const Key('avant-salle-essayer'));
+      await tester.ensureVisible(essayer);
+      await tester.pump();
+      await tester.tap(essayer);
+      await tester.pump();
+      return (video: video, moteur: moteur, essai: essai, preVol: preVol);
+    }
+
+    Future<void> appuyerPlusieursFois(WidgetTester tester, int fois) async {
+      final Finder rejoindre = find.byKey(const Key('avant-salle-rejoindre'));
+      expect(rejoindre, findsOneWidget);
+      await tester.ensureVisible(rejoindre);
+      await tester.pump();
+      for (int i = 0; i < fois; i++) {
+        if (rejoindre.evaluate().isEmpty) break;
+        await tester.tap(rejoindre, warnIfMissed: false);
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+    }
+
+    testWidgets('C1-FENETRE : deux appuis rapproches, essai ouvert : une '
+        'seule entree, apres la fermeture de l essai', (
+      WidgetTester tester,
+    ) async {
+      final r = await monterSalleOuverte(tester);
+      r.essai.accord.complete();
+      await tester.pump();
+      await tester.pump();
+      await appuyerPlusieursFois(tester, 2);
+      // L'essai n'a pas encore rendu la camera et le micro : rien ne part.
+      expect(r.preVol.verifications, 0);
+      expect(r.video.demandes, hasLength(1));
+      r.essai.pistes.liberation.complete();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(seconds: 1));
+      expect(r.video.demandes, hasLength(2));
+      expect(r.moteur.entrees, hasLength(1));
+      expect(r.preVol.verifications, 1);
+      expect(r.preVol.essaiFermeAuPreVol, <bool>[true]);
+      expect(r.moteur.etatCourant, EtatSalle.connecte);
+    });
+
+    testWidgets('C1-FENETRE : permission encore demandee et plusieurs '
+        'appuis : une seule entree, apres la fermeture de l essai', (
+      WidgetTester tester,
+    ) async {
+      final r = await monterSalleOuverte(tester);
+      // Le navigateur demande encore l'accord ; trois appuis.
+      await appuyerPlusieursFois(tester, 3);
+      expect(r.video.demandes, hasLength(1));
+      expect(r.preVol.verifications, 0);
+      r.essai.accord.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(r.video.demandes, hasLength(1));
+      r.essai.pistes.liberation.complete();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(seconds: 1));
+      expect(r.essai.ouvertures, 1);
+      expect(r.essai.pistes.fermetures, 1);
+      expect(r.video.demandes, hasLength(2));
+      expect(r.moteur.entrees, hasLength(1));
+      expect(r.preVol.verifications, 1);
+      expect(r.preVol.essaiFermeAuPreVol, <bool>[true]);
+    });
+
+    // Revue adverse finale (04/12/2026, point 3) : avant T-20 (ouverture a
+    // plus de 15 minutes, heure de l'ancre), l'etat « pas encore ouverte »
+    // avec l'heure, comme avant ce lot, et non l'avant-salle.
+    Future<FauxServiceVideo> monterOuvertureDans(
+      WidgetTester tester,
+      Duration dans,
+    ) async {
+      final DateTime serveur = DateTime.now().toUtc();
+      final FauxServiceVideo video = FauxServiceVideo(
+        motifARefuser: MotifRefusSalle.acces,
+        detailARefuser: DetailRefusSalle(
+          motif: MotifServeurSalle.pasEncoreOuverte,
+          ouvertureUtc: serveur.add(dans),
+        ),
+      );
+      await _monterSalle(
+        tester,
+        surcharges: <Override>[
+          ..._surcharges(
+            video: video,
+            moteur: FauxMoteurSalle(),
+            preVol: FauxServicePreVol(),
+          ),
+          ancreServeurMesureeProvider.overrideWith(
+            (Ref _) async =>
+                AncreServeur(serveurUtc: serveur, appareil: DateTime.now()),
+          ),
+        ],
+      );
+      await tester.pump();
+      return video;
+    }
+
+    testWidgets('C1-FENETRE : ouverture dans 30 min, « pas encore ouverte » '
+        'avec l heure, pas d avant-salle', (WidgetTester tester) async {
+      await monterOuvertureDans(tester, const Duration(minutes: 30));
+      expect(find.text(t.avantSalle.titre), findsNothing);
+      expect(find.text(t.salle.refusAcces), findsOneWidget);
+      expect(find.byKey(const Key('avant-salle-essayer')), findsNothing);
+    });
+
+    testWidgets('C1-FENETRE : ouverture dans 14 min, l avant-salle', (
+      WidgetTester tester,
+    ) async {
+      await monterOuvertureDans(tester, const Duration(minutes: 14));
+      expect(find.text(t.avantSalle.titre), findsOneWidget);
+      expect(find.text(t.salle.refusAcces), findsNothing);
+    });
+
+    // Point 3 : aucune permission du micro avant T-20. L'enseignant, dont la
+    // seance est servie (debut dans 40 min), n'est pas mesure avant le jeton.
+    testWidgets('C1-FENETRE : avant T-20, aucun pre-vol (aucune permission '
+        'du micro demandee)', (WidgetTester tester) async {
+      final DateTime serveur = DateTime.now().toUtc();
+      final DateTime debut = serveur.add(const Duration(minutes: 40));
+      final FauxServicePreVol preVol = FauxServicePreVol();
+      final FauxServiceVideo video = FauxServiceVideo(
+        motifARefuser: MotifRefusSalle.acces,
+        detailARefuser: DetailRefusSalle(
+          motif: MotifServeurSalle.pasEncoreOuverte,
+          ouvertureUtc: debut.subtract(const Duration(minutes: 5)),
+        ),
+      );
+      await _monterSalle(
+        tester,
+        surcharges: <Override>[
+          ..._surcharges(
+            video: video,
+            moteur: FauxMoteurSalle(),
+            preVol: preVol,
+            role: AppRole.teacher,
+            seancesEnseignant: <SeanceEnseignant>[
+              SeanceEnseignant(
+                id: _seance,
+                debut: debut,
+                fin: debut.add(const Duration(hours: 1)),
+                statut: StatutSeance.planifiee,
+                nbParticipants: 3,
+                cahierDepose: false,
+              ),
+            ],
+          ),
+          ancreServeurMesureeProvider.overrideWith(
+            (Ref _) async =>
+                AncreServeur(serveurUtc: serveur, appareil: DateTime.now()),
+          ),
+        ],
+      );
+      await tester.pump();
+      expect(video.demandes, hasLength(1));
+      expect(preVol.verifications, 0);
+      expect(find.text(t.salle.refusAcces), findsOneWidget);
     });
 
     // C1-FENETRE : la salle est une page immersive, sans bandeau hors ligne ;
@@ -5705,3 +5913,69 @@ ParticipantSalle _participantFermeture(
   parle: false,
   qualite: QualiteLien.bonne,
 );
+
+/// C1-FENETRE (revue du 04/12/2026, point 1) : des pistes d'essai dont la
+/// fermeture attend [liberation] ; [fermee] ne passe a vrai qu'une fois la
+/// camera et le micro rendus.
+class _PistesLentes implements PistesEssai {
+  final Completer<void> liberation = Completer<void>();
+  bool fermee = false;
+  int fermetures = 0;
+  final ValueNotifier<double> _niveau = ValueNotifier<double>(0);
+
+  @override
+  Widget? apercu() => null;
+
+  @override
+  ValueListenable<double> get niveau => _niveau;
+
+  @override
+  String? get cameraId => null;
+
+  @override
+  String? get microId => null;
+
+  @override
+  bool get cameraRefusee => false;
+
+  @override
+  Future<void> fermer() async {
+    fermetures++;
+    await liberation.future;
+    fermee = true;
+  }
+}
+
+/// Un essai dont l'accord du navigateur attend [accord].
+class _EssaiAttendu implements EssaiMateriel {
+  _EssaiAttendu(this.pistes);
+
+  final _PistesLentes pistes;
+  final Completer<void> accord = Completer<void>();
+  int ouvertures = 0;
+
+  @override
+  Future<List<AppareilEssai>> appareils() async => const <AppareilEssai>[];
+
+  @override
+  Future<PistesEssai> ouvrir({String? cameraId, String? microId}) async {
+    ouvertures++;
+    await accord.future;
+    return pistes;
+  }
+}
+
+/// Un pre-vol qui note, a chaque mesure, si l'essai avait deja rendu la
+/// camera et le micro.
+class _PreVolApresEssai extends FauxServicePreVol {
+  _PreVolApresEssai(this.pistes);
+
+  final _PistesLentes pistes;
+  final List<bool> essaiFermeAuPreVol = <bool>[];
+
+  @override
+  Future<ResultatPreVol> verifier() {
+    essaiFermeAuPreVol.add(pistes.fermee);
+    return super.verifier();
+  }
+}

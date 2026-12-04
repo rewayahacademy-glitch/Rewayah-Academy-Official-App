@@ -23,6 +23,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/passage_salle.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/pause_seance/port_pause_seance.dart';
+import '../../core/planning/service_planning.dart' show seancesProvider;
 import '../../core/presence/service_presence.dart';
 import '../../core/presence/vue_presence.dart';
 import '../../core/profil/service_profil_enseignant.dart'
@@ -97,7 +98,7 @@ import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/texte_protege.dart';
 import '../accueil_eleve/apres_seance_accessibilite.dart';
 import '../accueil_famille/ancre_horloge_serveur.dart'
-    show ancreServeurMesureeProvider;
+    show AncreServeur, ancreServeurMesureeProvider, horlogeAppareilProvider;
 import '../controleur/compte_rendu_controle.dart' show adresseCompteRendu;
 import '../fiche_groupe/etape_eleve.dart' show etapesElevesClasseProvider;
 import '../fiche_groupe/fiche_eleve_enseignant.dart' show signalementDisponible;
@@ -459,6 +460,21 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// l'avant-salle est a l'ecran, rien n'est connecte a LiveKit, et plus rien
   /// n'est demande au serveur avant « Rejoindre la salle ».
   DateTime? _avantSalle;
+
+  /// Une entree est en cours (revue du 04/12/2026, point 1) : un second
+  /// appel concurrent a [_entrer] est ignore, un seul jeton est demande.
+  bool _entreeEnCours = false;
+
+  /// L'heure du serveur, lue par l'ancre deja mesuree (`ancre.a()`), a
+  /// defaut celle de l'appareil. Aucune lecture de plus.
+  DateTime _maintenantServeur() {
+    final DateTime appareil = ref.read(horlogeAppareilProvider)();
+    // Jamais de mesure declenchee ici : seulement l'ancre deja lue.
+    final AncreServeur? ancre = ref.exists(ancreServeurMesureeProvider)
+        ? ref.read(ancreServeurMesureeProvider).value
+        : null;
+    return (ancre?.a(appareil) ?? appareil).toUtc();
+  }
 
   /// Vrai pour qui suit le cours : l'eleve, et le compte adulte dont le
   /// serveur sert la capacite « eleve autonome » (EA-ROLE-1, C-24). Un
@@ -883,6 +899,48 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     super.dispose();
   }
 
+  /// Les bornes de la seance, depuis les seances que l'Accueil ou la Journee
+  /// ont deja lues (la meme lecture que le chrono de la salle, mise en cache :
+  /// aucune lecture de plus quand on arrive de l'Accueil). Lecture en echec ou
+  /// trop lente : `null`, et le pre-vol reste.
+  Future<BornesChrono?> _bornesConnues({required bool enseignant}) async {
+    try {
+      await (enseignant
+              ? ref.read(seancesEnseignantProvider.future)
+              : ref.read(seancesProvider.future))
+          .timeout(const Duration(seconds: 2));
+    } on Object {
+      return null;
+    }
+    if (!mounted) return null;
+    return ref.read(
+      bornesSalleProvider((
+        seanceId: widget.seanceId,
+        groupeId: widget.groupeId,
+        enseignant: enseignant,
+      )),
+    );
+  }
+
+  /// Le pre-vol de qui parle : `false` si l'entree s'arrete (impasse du
+  /// materiel, ecran parti).
+  Future<bool> _preVolAvantJeton() async {
+    final ResultatPreVol mesure = await ref.refresh(preVolProvider.future);
+    if (!mounted) {
+      return false;
+    }
+    // SITUATIONS-GRAVES (11/11/2026) : la permission du micro, lue avant
+    // l'entree, nomme la cause de l'impasse ; entre sans micro, la feuille
+    // « micro bloque » la dit deja au premier appui.
+    _microRefuseAvant = mesure.permissionRefusee;
+    if (mesure.permissionRefusee) _causeMicro = CauseMicroBloque.refuse;
+    if (!mesure.peutEntrer && !_sansMicro) {
+      setState(() => _impasse = CauseImpasse.materiel);
+      return false;
+    }
+    return true;
+  }
+
   /// Les trois temps de l'entree : le materiel, le jeton, la salle.
   ///
   /// Le pre-vol vient **avant** le jeton, et l'ordre n'est pas une preference :
@@ -890,6 +948,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// l'une est muette sans savoir pourquoi. Verifier le micro pendant que l'on
   /// est encore seul devant son ecran coute une seconde et evite cela.
   Future<void> _entrer() async {
+    if (_entreeEnCours) return;
+    _entreeEnCours = true;
+    try {
+      await _entrerUneFois();
+    } finally {
+      _entreeEnCours = false;
+    }
+  }
+
+  Future<void> _entrerUneFois() async {
     _veilleCamera?.cancel();
     _veilleCamera = null;
     setState(() {
@@ -937,20 +1005,22 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         compte != null &&
         !_suitLesCours(ref.read(sessionProvider)) &&
         compte != AppRole.teacher;
-    if (!observateur) {
-      final ResultatPreVol mesure = await ref.refresh(preVolProvider.future);
-      if (!mounted) {
-        return;
-      }
-      // SITUATIONS-GRAVES (11/11/2026) : la permission du micro, lue avant
-      // l'entree, nomme la cause de l'impasse ; entre sans micro, la feuille
-      // « micro bloque » la dit deja au premier appui.
-      _microRefuseAvant = mesure.permissionRefusee;
-      if (mesure.permissionRefusee) _causeMicro = CauseMicroBloque.refuse;
-      if (!mesure.peutEntrer && !_sansMicro) {
-        setState(() => _impasse = CauseImpasse.materiel);
-        return;
-      }
+    // Revue du 04/12/2026, point 3 : avant T-20 (bornes deja servies, heure
+    // de l'ancre), aucune permission du micro n'est demandee ; le serveur
+    // refusera le jeton et dira l'heure. Bornes inconnues : le pre-vol reste.
+    final BornesChrono? bornes = await _bornesConnues(
+      enseignant: compte == AppRole.teacher,
+    );
+    if (!mounted) {
+      return;
+    }
+    final bool avantEssai =
+        bornes != null &&
+        _maintenantServeur().isBefore(
+          bornes.debutUtc.subtract(seuilOuvertureSalle),
+        );
+    if (!observateur && !avantEssai) {
+      if (!await _preVolAvantJeton()) return;
     }
     setState(() => _materielPret = true);
 
@@ -976,12 +1046,36 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         // l'ecran se croyait ouvert, l'ecart etait faux. Tant que la nouvelle
         // mesure n'est pas arrivee, « Rejoindre la salle » ne s'affiche pas :
         // aucune boucle de demandes de jeton.
-        ref.invalidate(ancreServeurMesureeProvider);
-        setState(() {
-          _materielPret = false;
-          _avantSalle = ouverture;
-        });
-        return;
+        //
+        // Revue adverse finale (04/12/2026, point 3) : ouverture a plus de
+        // 15 minutes (avant T-20, heure de l'ancre) : l'etat « pas encore
+        // ouverte » avec l'heure, comme avant ce lot, a la place de
+        // l'avant-salle. L'heure est celle de l'ancre deja lue ; sans ancre,
+        // la mesure que l'avant-salle aurait faite de toute facon (aucune
+        // lecture de plus).
+        final bool ancreLue =
+            ref.exists(ancreServeurMesureeProvider) &&
+            ref.read(ancreServeurMesureeProvider).hasValue;
+        final DateTime maintenant;
+        if (ancreLue) {
+          maintenant = _maintenantServeur();
+          ref.invalidate(ancreServeurMesureeProvider);
+        } else {
+          final AncreServeur? ancre = await ref.read(
+            ancreServeurMesureeProvider.future,
+          );
+          if (!mounted) return;
+          final DateTime appareil = ref.read(horlogeAppareilProvider)();
+          maintenant = (ancre?.a(appareil) ?? appareil).toUtc();
+        }
+        if (ouverture.difference(maintenant) <=
+            seuilOuvertureSalle - seuilEntreeSalle) {
+          setState(() {
+            _materielPret = false;
+            _avantSalle = ouverture;
+          });
+          return;
+        }
       }
       if (mounted) {
         setState(() {
@@ -993,6 +1087,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
     if (!mounted) {
       return;
+    }
+    // Les bornes disaient « avant T-20 » et le serveur a donne le jeton : le
+    // pre-vol saute se fait maintenant, avant toute connexion.
+    if (!observateur && avantEssai) {
+      if (!await _preVolAvantJeton()) return;
     }
     // Le jeton tranche pour l'observateur presume (l'administration peut
     // entrer visible, micro permis) : s'il autorise la voix, le micro

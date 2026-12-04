@@ -2899,7 +2899,6 @@ class _Traductions$avantSalle$en extends Traductions$avantSalle$fr {
 	@override String get phaseCourt => 'Test available';
 	@override String phaseLigne({required Object reste}) => 'Test available · ${reste}';
 	@override String get haloTitre => 'Camera and microphone test available';
-	@override String haloNom({required Object compte}) => '${compte}, camera and microphone test available';
 	@override String carteOuvre({required Object heure, required Object classe}) => 'Camera and microphone test from ${heure}. The room opens at ${classe}.';
 	@override String entreeEssai({required Object duree}) => 'You can test your camera and microphone. The room opens 5 minutes before; the session starts in ${duree}.';
 	@override String get intro => 'You can already test your camera and microphone. Nothing is shared: no one sees or hears you.';
@@ -2913,7 +2912,7 @@ class _Traductions$avantSalle$en extends Traductions$avantSalle$fr {
 	@override String get ouverte => 'The room is open.';
 	@override String get rejoindre => 'Join the room';
 	@override String get horsLigne => 'You are offline. The room cannot open on this device until the connection is back.';
-	@override String get revenirAvant => 'This class is not open to you yet. Come back up to 20 minutes before the class time to test your camera and microphone; the room opens 5 minutes before.';
+	@override String get revenirAvant => 'This class is not open to you yet. Come back any time from 20 minutes before the class time to test your camera and microphone; the room opens 5 minutes before.';
 	@override String get essaiTitre => 'Your camera and microphone';
 	@override String get essaiRien => 'The test stays on this device. Your browser may ask for access to the camera and microphone: accept.';
 	@override String get essayer => 'Test my camera and microphone';
@@ -2922,6 +2921,7 @@ class _Traductions$avantSalle$en extends Traductions$avantSalle$fr {
 	@override String get essaiAucunMicro => 'No microphone opens on this device. Plug in headphones with a microphone, or try another device, then try again.';
 	@override String get reessayer => 'Try again';
 	@override String get cameraAucune => 'No camera opens. You will be able to follow the class by voice.';
+	@override String get cameraRefusee => 'Your browser refuses access to the camera. Allow it in the site settings (the icon to the left of the address), then try again. The microphone works.';
 	@override String get microTitre => 'Your microphone level';
 	@override String get microParlez => 'Speak: the bar moves if your microphone hears you.';
 	@override String get changerCamera => 'Change camera';
@@ -15326,7 +15326,7 @@ class _Traductions$avantSalle$tu$en extends Traductions$avantSalle$tu$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get revenirAvant => 'This class is not open to you yet. Come back up to 20 minutes before the class time to test your camera and microphone; the room opens 5 minutes before.';
+	@override String get revenirAvant => 'This class is not open to you yet. Come back any time from 20 minutes before the class time to test your camera and microphone; the room opens 5 minutes before.';
 	@override String get intro => 'You can already test your camera and microphone. Nothing is shared: no one sees or hears you.';
 	@override String get essaiTitre => 'Your camera and microphone';
 	@override String get microTitre => 'Your microphone level';
@@ -15334,6 +15334,7 @@ class _Traductions$avantSalle$tu$en extends Traductions$avantSalle$tu$fr {
 	@override String get essaiRefus => 'Your browser refuses access to the camera or microphone. Allow it in the site settings (the icon to the left of the address), then try again.';
 	@override String get essaiAucunMicro => 'No microphone opens on this device. Plug in headphones with a microphone, or try another device, then try again.';
 	@override String get cameraAucune => 'No camera opens. You will be able to follow the class by voice.';
+	@override String get cameraRefusee => 'Your browser refuses access to the camera. Allow it in the site settings (the icon to the left of the address), then try again. The microphone works.';
 	@override String get microParlez => 'Speak: the bar moves if your microphone hears you.';
 	@override String get horsLigne => 'You are offline. The room cannot open on this device until the connection is back.';
 	@override String entreeEssai({required Object duree}) => 'You can test your camera and microphone. The room opens 5 minutes before; the session starts in ${duree}.';
@@ -51695,7 +51696,7 @@ extension on TraductionsEn {
 			'avantSalle.titre' => 'Before class',
 			'avantSalle.heureInconnue' => 'The server time cannot be read right now. You can ask to enter: the room lets you in if it is open.',
 			'avantSalle.demanderEntree' => 'Ask to enter',
-			'avantSalle.tu.revenirAvant' => 'This class is not open to you yet. Come back up to 20 minutes before the class time to test your camera and microphone; the room opens 5 minutes before.',
+			'avantSalle.tu.revenirAvant' => 'This class is not open to you yet. Come back any time from 20 minutes before the class time to test your camera and microphone; the room opens 5 minutes before.',
 			'avantSalle.tu.intro' => 'You can already test your camera and microphone. Nothing is shared: no one sees or hears you.',
 			'avantSalle.tu.essaiTitre' => 'Your camera and microphone',
 			'avantSalle.tu.microTitre' => 'Your microphone level',
@@ -51703,6 +51704,7 @@ extension on TraductionsEn {
 			'avantSalle.tu.essaiRefus' => 'Your browser refuses access to the camera or microphone. Allow it in the site settings (the icon to the left of the address), then try again.',
 			'avantSalle.tu.essaiAucunMicro' => 'No microphone opens on this device. Plug in headphones with a microphone, or try another device, then try again.',
 			'avantSalle.tu.cameraAucune' => 'No camera opens. You will be able to follow the class by voice.',
+			'avantSalle.tu.cameraRefusee' => 'Your browser refuses access to the camera. Allow it in the site settings (the icon to the left of the address), then try again. The microphone works.',
 			'avantSalle.tu.microParlez' => 'Speak: the bar moves if your microphone hears you.',
 			'avantSalle.tu.horsLigne' => 'You are offline. The room cannot open on this device until the connection is back.',
 			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'You can test your camera and microphone. The room opens 5 minutes before; the session starts in ${duree}.',
@@ -51720,7 +51722,6 @@ extension on TraductionsEn {
 			'avantSalle.phaseCourt' => 'Test available',
 			'avantSalle.phaseLigne' => ({required Object reste}) => 'Test available · ${reste}',
 			'avantSalle.haloTitre' => 'Camera and microphone test available',
-			'avantSalle.haloNom' => ({required Object compte}) => '${compte}, camera and microphone test available',
 			'avantSalle.carteOuvre' => ({required Object heure, required Object classe}) => 'Camera and microphone test from ${heure}. The room opens at ${classe}.',
 			'avantSalle.entreeEssai' => ({required Object duree}) => 'You can test your camera and microphone. The room opens 5 minutes before; the session starts in ${duree}.',
 			'avantSalle.intro' => 'You can already test your camera and microphone. Nothing is shared: no one sees or hears you.',
@@ -51735,7 +51736,7 @@ extension on TraductionsEn {
 			'avantSalle.ouverte' => 'The room is open.',
 			'avantSalle.rejoindre' => 'Join the room',
 			'avantSalle.horsLigne' => 'You are offline. The room cannot open on this device until the connection is back.',
-			'avantSalle.revenirAvant' => 'This class is not open to you yet. Come back up to 20 minutes before the class time to test your camera and microphone; the room opens 5 minutes before.',
+			'avantSalle.revenirAvant' => 'This class is not open to you yet. Come back any time from 20 minutes before the class time to test your camera and microphone; the room opens 5 minutes before.',
 			'avantSalle.essaiTitre' => 'Your camera and microphone',
 			'avantSalle.essaiRien' => 'The test stays on this device. Your browser may ask for access to the camera and microphone: accept.',
 			'avantSalle.essayer' => 'Test my camera and microphone',
@@ -51744,6 +51745,7 @@ extension on TraductionsEn {
 			'avantSalle.essaiAucunMicro' => 'No microphone opens on this device. Plug in headphones with a microphone, or try another device, then try again.',
 			'avantSalle.reessayer' => 'Try again',
 			'avantSalle.cameraAucune' => 'No camera opens. You will be able to follow the class by voice.',
+			'avantSalle.cameraRefusee' => 'Your browser refuses access to the camera. Allow it in the site settings (the icon to the left of the address), then try again. The microphone works.',
 			'avantSalle.microTitre' => 'Your microphone level',
 			'avantSalle.microParlez' => 'Speak: the bar moves if your microphone hears you.',
 			'avantSalle.changerCamera' => 'Change camera',

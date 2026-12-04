@@ -265,6 +265,10 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   /// qui arriveraient apres l'entree garderaient la camera allumee.
   Future<void>? _ouvertureEssai;
 
+  /// Vrai des le premier appui sur l'entree : les appuis suivants sont
+  /// ignores, l'entree ne part qu'une fois (revue du 04/12/2026, point 1).
+  bool _entree = false;
+
   /// Au retour au premier plan, l'heure est relue : un appareil mis en veille
   /// peut avoir laisse passer l'ouverture sans que le minuteur ait tire, et
   /// son heure a pu etre corrigee pendant la veille. L'ecart avec le serveur
@@ -342,6 +346,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   }
 
   Future<void> _ouvrirEssai({String? cameraId, String? microId}) {
+    // L'entree est partie : l'essai ne rouvre plus la camera.
+    if (_entree) return Future<void>.value();
     final Future<void> ouverture = _ouvrir(
       cameraId: cameraId,
       microId: microId,
@@ -403,6 +409,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   }
 
   Future<void> _rejoindre() async {
+    if (_entree) return;
+    setState(() => _entree = true);
     // La camera et le micro de l'essai se liberent AVANT l'entree : la
     // salle les rouvre elle-meme.
     await _ouvertureEssai;
@@ -598,6 +606,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                   // Un seul bouton plein (K-56) : l'essai reste l'action de
                   // l'instant tant que l'heure du serveur ne se lit pas.
                   niveau: NiveauAction.secondaire,
+                  enCours: _entree,
                   onPress: () => unawaited(_rejoindre()),
                   pleineLargeur: false,
                 ),
@@ -612,6 +621,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                 child: ActionPrincipale(
                   key: const ValueKey<String>('avant-salle-rejoindre'),
                   libelle: t.avantSalle.rejoindre,
+                  enCours: _entree,
                   onPress: () => unawaited(_rejoindre()),
                   pleineLargeur: false,
                 ),
@@ -627,6 +637,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   Widget _essaiCarte(TextTheme textes, AppPalette palette, bool bureau) {
     final PistesEssai? pistes = _pistes;
     final Widget? apercu = pistes?.apercu();
+    final bool cameraRefusee =
+        apercu == null && (pistes?.cameraRefusee ?? false);
     final List<AppareilEssai> cameras = <AppareilEssai>[
       for (final AppareilEssai a in _appareils)
         if (a.camera) a,
@@ -725,27 +737,61 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
             child: ClipRRect(
               borderRadius: AppRadius.arrondiMd,
               child: ColoredBox(
-                color: palette.surfaceSunken.background,
+                // Le fond de la page : en sombre, surfaceSunken se
+                // confond avec la carte (captures du 04/12/2026).
+                color: palette.surfaceCanvas.background,
                 child:
                     apercu ??
                     Center(
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.lg),
-                        child: Text(
-                          widget.tutoiement
-                              ? t.avantSalle.tu.cameraAucune
-                              : t.avantSalle.cameraAucune,
-                          key: const ValueKey<String>(
-                            'avant-salle-sans-camera',
-                          ),
-                          textAlign: TextAlign.center,
-                          style: corps,
-                        ),
+                        child: cameraRefusee
+                            // Revue du 04/12/2026, point 4 : la camera
+                            // refusee, micro accorde, se nomme ; elle se
+                            // repare dans les reglages du site.
+                            ? Semantics(
+                                liveRegion: true,
+                                child: Text(
+                                  widget.tutoiement
+                                      ? t.avantSalle.tu.cameraRefusee
+                                      : t.avantSalle.cameraRefusee,
+                                  key: const ValueKey<String>(
+                                    'avant-salle-camera-refusee',
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  style: corps,
+                                ),
+                              )
+                            : Text(
+                                widget.tutoiement
+                                    ? t.avantSalle.tu.cameraAucune
+                                    : t.avantSalle.cameraAucune,
+                                key: const ValueKey<String>(
+                                  'avant-salle-sans-camera',
+                                ),
+                                textAlign: TextAlign.center,
+                                style: corps,
+                              ),
                       ),
                     ),
               ),
             ),
           ),
+          if (cameraRefusee) ...<Widget>[
+            Ecart.vLg,
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: IntrinsicWidth(
+                child: ActionPrincipale(
+                  key: const ValueKey<String>('avant-salle-camera-reessayer'),
+                  libelle: t.avantSalle.reessayer,
+                  niveau: NiveauAction.secondaire,
+                  onPress: () => unawaited(_ouvrirEssai()),
+                  pleineLargeur: false,
+                ),
+              ),
+            ),
+          ],
           Ecart.vLg,
           Text(_microTitre, style: corps),
           Ecart.vSm,
@@ -884,7 +930,7 @@ class _NiveauMicro extends StatelessWidget {
         child: SizedBox(
           height: AppSpacing.sm,
           child: ColoredBox(
-            color: palette.surfaceSunken.background,
+            color: palette.surfaceCanvas.background,
             child: ValueListenableBuilder<double>(
               valueListenable: niveau,
               builder: (BuildContext context, double valeur, Widget? _) =>

@@ -81,6 +81,11 @@ abstract interface class PistesEssai {
   /// Le micro ouvert, ou `null`.
   String? get microId;
 
+  /// Vrai quand le navigateur a refuse la camera alors que le micro est
+  /// accorde (revue du 04/12/2026, point 4) : le refus se nomme et se repare
+  /// dans les reglages du site, ce n'est pas « aucune camera ».
+  bool get cameraRefusee;
+
   /// Ferme les pistes : la camera s'eteint, le micro se libere.
   Future<void> fermer();
 }
@@ -163,6 +168,7 @@ class EssaiMaterielLiveKit implements EssaiMateriel {
       );
     }
     lk.LocalVideoTrack? video;
+    bool cameraRefusee = false;
     try {
       final lk.LocalVideoTrack creee =
           await lk.LocalVideoTrack.createCameraTrack(
@@ -179,12 +185,14 @@ class EssaiMaterielLiveKit implements EssaiMateriel {
     } catch (e) {
       // La camera n'est jamais exigee : l'essai continue a la voix.
       journalDev('essai : camera impossible : $e');
+      cameraRefusee = _estUnRefus(e);
     }
     final _PistesLiveKit pistes = _PistesLiveKit(
       audio,
       video,
       cameraId: cameraId,
       microId: microId,
+      cameraRefusee: cameraRefusee,
     );
     await pistes.ecouter();
     return pistes;
@@ -199,7 +207,13 @@ class EssaiMaterielLiveKit implements EssaiMateriel {
 }
 
 class _PistesLiveKit implements PistesEssai {
-  _PistesLiveKit(this._audio, this._video, {this.cameraId, this.microId});
+  _PistesLiveKit(
+    this._audio,
+    this._video, {
+    this.cameraId,
+    this.microId,
+    this.cameraRefusee = false,
+  });
 
   final lk.LocalAudioTrack _audio;
   final lk.LocalVideoTrack? _video;
@@ -212,6 +226,9 @@ class _PistesLiveKit implements PistesEssai {
 
   @override
   final String? microId;
+
+  @override
+  final bool cameraRefusee;
 
   Future<void> ecouter() async {
     try {
