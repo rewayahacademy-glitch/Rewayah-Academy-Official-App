@@ -1,16 +1,18 @@
-// FLUIDITE-1 (04/12/2026) : captures de preuve du plafond du lancer du
-// defilement principal d'une page (`PageShell`, `PhysiqueLancerPlafonne`).
-// Une page de 4 ecrans, tirable comme dans l'application (`RelecturePage`),
-// recoit un petit geste (60 points) lache a 8000 px/s ; la capture est prise
-// quand la page s'est arretee. La carte visible en haut dit ou elle s'arrete.
-// - 412, `avant` : la physique de main (`ClampingScrollPhysics`, sans
-//   plafond), obtenue sur une plateforme non tactile ou rien n'est pose
-//   (fuchsia, meme `MaterialScrollBehavior` qu'Android) : la page est au
-//   bout, sur ses dernieres cartes.
+// FLUIDITE-1 (04/12/2026) : captures de preuve du plafond du lancer d'une
+// page (`PageShell`, `PhysiqueLancerPlafonne`). Une page de 4 ecrans,
+// tirable comme dans l'application (`RelecturePage`), recoit un petit geste
+// (60 points) lache a 8000 px/s ; la capture est prise quand la page s'est
+// arretee. La carte visible en haut dit ou elle s'arrete.
 // - 412, Android, `apres` : le plafond, la page s'arrete avant le bout.
-// - 1280, ordinateur : rien ne change (une seule capture, `inchange`).
+// - 1280, ordinateur, `inchange` : rien n'est pose.
+// - `_main` (412 et 1280) : les memes captures rendues avec la physique de
+//   main, pour comparer. Elles se refont en lancant ce test avec
+//   `FLUIDITE1_REFERENCE=main` sur le `page_shell.dart` de main ; elles ne
+//   se refont pas seules.
 // Une image fixe ne montre pas le mouvement : seule la video du directeur le
 // prouve. Saute sans CAPTURE_DIR.
+
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -72,13 +74,16 @@ void main() {
   });
 
   group('FLUIDITE-1 : un petit geste lache vite', () {
+    final bool reference =
+        Platform.environment['FLUIDITE1_REFERENCE'] == 'main';
     for (final (Size, TargetPlatform, String) cas
         in const <(Size, TargetPlatform, String)>[
-          (Size(412, 915), TargetPlatform.fuchsia, 'avant'),
           (Size(412, 915), TargetPlatform.android, 'apres'),
           (Size(1280, 800), TargetPlatform.linux, 'inchange'),
         ]) {
-      final String nom = 'FLUIDITE-1_lancer_${cas.$1.width.toInt()}_${cas.$3}';
+      final String nom =
+          'FLUIDITE-1_lancer_${cas.$1.width.toInt()}_'
+          '${reference ? 'main' : cas.$3}';
       testWidgets(nom, (WidgetTester tester) async {
         debugDefaultTargetPlatformOverride = cas.$2;
         addTearDown(() => debugDefaultTargetPlatformOverride = null);

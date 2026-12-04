@@ -508,7 +508,7 @@ class PageShell extends StatelessWidget {
       context,
       fond?.background ?? Theme.of(context).scaffoldBackgroundColor,
     );
-    return Scaffold(
+    final Widget page = Scaffold(
       backgroundColor: fond?.background,
       body: SafeArea(
         // BANDE-BARRE : une page qui defile garde l'encart bas DANS son
@@ -599,6 +599,9 @@ class PageShell extends StatelessWidget {
         ),
       ),
     );
+    // FLUIDITE-1 : le plafond du lancer, pour tout defilement de la page
+    // qui ne pose pas sa propre limite (`AppDefilement.plafonner`).
+    return AppDefilement.plafonner(context, child: page);
   }
 }
 
@@ -1231,9 +1234,9 @@ class _BasculeState extends State<_Bascule> {
               // position.
               controller: defileur,
               primary: widget.defilante ? null : false,
-              // FLUIDITE-1 : le plafond du lancer du defilement principal
-              // de la page, pose ici seulement (`AppDefilement.page`).
-              physics: AppDefilement.page(context, tirable: widget.tirable),
+              physics: widget.tirable
+                  ? const AlwaysScrollableScrollPhysics()
+                  : null,
               child: widget.defilante
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1281,7 +1284,9 @@ class _BasculeState extends State<_Bascule> {
               if (widget.defilante)
                 SingleChildScrollView(
                   controller: defileur,
-                  physics: AppDefilement.page(context, tirable: widget.tirable),
+                  physics: widget.tirable
+                      ? const AlwaysScrollableScrollPhysics()
+                      : null,
                   child: avecGouttiere(corps),
                 )
               else

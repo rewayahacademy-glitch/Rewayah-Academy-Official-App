@@ -1,15 +1,18 @@
 // FLUIDITE-1, arbitrage du pilote (04/12/2026) : « rien ne bouge sans
 // l'ordre du directeur, et le mushaf est sensible ». Le plafond du lancer
-// (`PhysiqueLancerPlafonne`) ne vaut que pour le defilement principal de
-// `PageShell` ; sur Android, tout le reste garde exactement sa physique
-// d'avant : ni plafond, ni rebond.
+// (`PhysiqueLancerPlafonne`) ne vaut que pour une `PageShell` et ce
+// qu'elle contient ; le mushaf n'est pas dans une
+// `PageShell` et garde exactement sa physique d'avant : ni plafond, ni
+// rebond.
 //
 // 1. Le `PageView` du mushaf (`VuePageMushaf`) : un lancer fort depuis la
 //    derniere page (604) et depuis la premiere ne depasse jamais la borne.
 // 2. Le defilement interieur du mushaf (`SingleChildScrollView` de
 //    `VuePageMushaf`, page sans police) : aucun depassement.
 // 3. Un champ de texte de plusieurs lignes, pose DANS une `PageShell` :
-//    son propre defilement n'a pas le plafond, et ne depasse pas.
+//    il herite du plafond de la page (arbitrage du 04/12/2026 : tout
+//    defilement d'une `PageShell`), mais son bord ne change pas : aucun
+//    rebond, aucun depassement.
 //
 // Les contre-epreuves sont dans le meme fichier : un rebond pose a la main
 // sur le champ de texte, ou donne au `PageView` du mushaf par un
@@ -28,6 +31,14 @@ import 'package:rewayah_academy/features/tc_mushaf/vue_page_mushaf.dart';
 
 import '../capture/outil_capture.dart';
 import '../support/mushaf_15l.dart';
+
+/// Vrai si la chaine de [p] contient une physique de type [T].
+bool _chaineContient<T extends ScrollPhysics>(ScrollPhysics? p) {
+  for (; p != null; p = p.parent) {
+    if (p is T) return true;
+  }
+  return false;
+}
 
 /// Vrai si la chaine de [p] change la physique d'avant d'Android : un
 /// rebond, ou le plafond du lancer de `PageShell`.
@@ -236,11 +247,13 @@ void main() {
   });
 
   group('champ de texte de plusieurs lignes dans une PageShell, Android', () {
-    testWidgets('physique d\'avant, aucun depassement', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('bord d\'avant (aucun rebond, aucun depassement) ; le '
+        'plafond de la page s\'y ajoute', (WidgetTester tester) async {
       final ScrollPosition position = await _champDansLaPage(tester);
-      expect(_physiqueChangee(position.physics), isFalse);
+      // Arbitrage du pilote (04/12/2026) : tout defilement d'une PageShell
+      // herite du plafond du lancer ; son bord ne change pas.
+      expect(_chaineContient<BouncingScrollPhysics>(position.physics), isFalse);
+      expect(_chaineContient<PhysiqueLancerPlafonne>(position.physics), isTrue);
       expect(position.maxScrollExtent, greaterThan(0));
       final Offset centre = tester.getCenter(
         find.byKey(const ValueKey<String>('champ')),

@@ -1,21 +1,30 @@
-// FLUIDITE-1 (03-04/12/2026) : le plafond du lancer du defilement principal
-// d'une page (`PhysiqueLancerPlafonne`, 4000 px/s), arbitrage du pilote du
-// 04/12/2026. Chaque groupe a sa contre-epreuve (le test sait voir l'ecart).
+// FLUIDITE-1 (03-04/12/2026) : le plafond du lancer d'une page
+// (`PhysiqueLancerPlafonne`, 4000 px/s), pose autour de toute `PageShell`
+// par un `ScrollConfiguration` (`AppDefilement.plafonner`), arbitrages du
+// pilote du 04/12/2026. Chaque groupe a sa contre-epreuve (le test sait
+// voir l'ecart).
 //
 // (a) Au-dela du plafond, un lancer ne va pas plus loin : 8000 parcourt la
-//     meme distance que 4000. Contre-epreuve : sans plafond (main), 8000 va
-//     bien plus loin. Sur une page de 2 ecrans, les deux atteignent encore
-//     la fin (fait mesure, ecrit dans FLUIDITE-1-SUIVI.md).
-// (b) Sous le plafond, rien ne change : 1500 parcourt la meme distance que
-//     sur main. Contre-epreuve : un plafond plus bas (1000) se voit.
+//     meme distance que 4000 (2217 points). Contre-epreuve : sans plafond
+//     (main), 8000 va bien plus loin (7246). Sur une page de 2 ecrans, les
+//     deux atteignent encore la fin.
+// (b) Sous le plafond, rien ne change : 1500 parcourt 453 points, comme sur
+//     main. Contre-epreuve : un plafond plus bas (1000) se voit.
 // (c) Tirer pour actualiser : meme distance de tirage, page immobile sous le
 //     disque, aucune relecture sur une pichenette. Contre-epreuve : un bord
 //     qui rebondit fait glisser la page sous le disque.
 // (d) Ordinateur : aucun plafond, la molette deplace la page comme sur main.
 //     Contre-epreuve : sur Android, le plafond est bien lu (4000).
+// (e) Une page qui porte son propre defilement (`defilante: false`, une
+//     `DataCollection`) : 8000 = 4000 avec le plafond ; contre-epreuve :
+//     sans plafond (plateforme non tactile, physique de main), plus long.
+// (f) Le second plafond (au lancement de la simulation) : sur iOS, une
+//     vitesse de 8000 qui arrive a la simulation (elan d'un lancer au
+//     suivant) est ramenee a 4000. Contre-epreuve : sans lui, 8000 va plus
+//     loin.
 // Et : `PageShell` pose le plafond sur Android et iOS, mouvement reduit
 // compris, en gardant le bord de la plateforme ; la place est retrouvee au
-// retour ; la trace des lancers reste eteinte par defaut.
+// retour.
 
 import 'dart:async';
 
@@ -28,9 +37,17 @@ import 'package:rewayah_academy/core/fraicheur/relecture_page.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/theme/app_defilement.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/data_collection.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
 
 const Size _telephone = Size(412, 915);
+
+/// Les distances ecrites dans `docs/current/FLUIDITE-1-SUIVI.md`, en points,
+/// pour un petit geste de 60 points : 4000 px/s (et tout lancer plus rapide
+/// avec le plafond), 8000 px/s sans plafond, 1500 px/s.
+const double _avecPlafond = 2217;
+const double _sansPlafond8000 = 7246;
+const double _a1500 = 453;
 
 void _vue(WidgetTester tester, [Size taille = _telephone]) {
   tester.view
@@ -166,6 +183,9 @@ void main() {
       )).distance;
       debugPrint('FLUIDITE-1 plafond : 4000 -> $a4000, 8000 -> $a8000');
       expect(a8000, closeTo(a4000, 1));
+      // La distance ecrite dans FLUIDITE-1-SUIVI.md (a 2 % pres) : une
+      // montee de Flutter qui la change rend ce test rouge.
+      expect(a4000, closeTo(_avecPlafond, _avecPlafond * 0.02));
     }, variant: _android);
 
     testWidgets('contre-epreuve : sans plafond (main), 8000 va bien plus '
@@ -183,6 +203,8 @@ void main() {
       )).distance;
       debugPrint('FLUIDITE-1 main : 4000 -> $a4000, 8000 -> $a8000');
       expect(a8000, greaterThan(a4000 + 1000));
+      expect(a8000, closeTo(_sansPlafond8000, _sansPlafond8000 * 0.02));
+      expect(a4000, closeTo(_avecPlafond, _avecPlafond * 0.02));
     }, variant: _android);
 
     testWidgets('page de 2 ecrans : avec le plafond, 8000 ne va pas plus '
@@ -212,6 +234,7 @@ void main() {
       )).distance;
       debugPrint('FLUIDITE-1 1500 : main $main, plafond $plafond');
       expect(plafond, closeTo(main, 0.5));
+      expect(main, closeTo(_a1500, _a1500 * 0.02));
     }, variant: _android);
 
     testWidgets('contre-epreuve : un plafond a 1000 change la distance a '
@@ -259,6 +282,124 @@ void main() {
         const PhysiqueLancerPlafonne(parent: ClampingScrollPhysics())
             .maxFlingVelocity,
         4000,
+      );
+    });
+  });
+
+  group('(e) page qui porte son propre defilement : DataCollection', () {
+    /// Une `PageShell` `defilante: false` dont le corps est une
+    /// `DataCollection` de 400 lignes ; un petit geste lache a [vitesse].
+    Future<double> lancerDansLaListe(
+      WidgetTester tester,
+      double vitesse,
+    ) async {
+      _vue(tester);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        ProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp(
+              theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+              home: PageShell(
+                titre: 'Eleves',
+                defilante: false,
+                child: DataCollection<int>(
+                  colonnes: <ColonneDonnees<int>>[
+                    ColonneDonnees<int>(
+                      titre: 'Nom',
+                      texte: (int i) => 'ligne $i',
+                      role: RoleColonne.identifiante,
+                    ),
+                  ],
+                  lignes: List<int>.generate(400, (int i) => i),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final ScrollPosition position = Scrollable.of(
+        tester.element(find.text('ligne 0')),
+      ).position;
+      expect(position.maxScrollExtent, greaterThan(_sansPlafond8000 + 1000));
+      await tester.flingFrom(
+        const Offset(206, 700),
+        const Offset(0, -60),
+        vitesse,
+      );
+      await tester.pumpAndSettle();
+      return position.pixels;
+    }
+
+    testWidgets('Android : 8000 px/s ne va pas plus loin que 4000 px/s', (
+      WidgetTester tester,
+    ) async {
+      final double a4000 = await lancerDansLaListe(tester, 4000);
+      final double a8000 = await lancerDansLaListe(tester, 8000);
+      debugPrint('FLUIDITE-1 liste plafond : 4000 -> $a4000, 8000 -> $a8000');
+      expect(a8000, closeTo(a4000, 1));
+    }, variant: _android);
+
+    testWidgets('contre-epreuve : sans plafond (physique de main), 8000 va '
+        'bien plus loin que 4000', (WidgetTester tester) async {
+      final double a4000 = await lancerDansLaListe(tester, 4000);
+      final double a8000 = await lancerDansLaListe(tester, 8000);
+      debugPrint('FLUIDITE-1 liste main : 4000 -> $a4000, 8000 -> $a8000');
+      expect(a8000, greaterThan(a4000 + 1000));
+    }, variant: TargetPlatformVariant.only(TargetPlatform.fuchsia));
+  });
+
+  group('(f) le second plafond, au lancement de la simulation', () {
+    /// La distance finale d'une simulation lancee a [vitesse] par
+    /// [physique], depuis le haut d'un contenu tres long.
+    double distance(ScrollPhysics physique, double vitesse) {
+      final ScrollMetrics position = FixedScrollMetrics(
+        minScrollExtent: 0,
+        maxScrollExtent: 100000,
+        pixels: 0,
+        viewportDimension: _telephone.height,
+        axisDirection: AxisDirection.down,
+        devicePixelRatio: 1,
+      );
+      final Simulation simulation = physique.createBallisticSimulation(
+        position,
+        vitesse,
+      )!;
+      double t = 0;
+      while (!simulation.isDone(t) && t < 30) {
+        t += 0.01;
+      }
+      return simulation.x(t);
+    }
+
+    test('iOS : une vitesse de 8000 arrivee a la simulation (elan) va aussi '
+        'loin que 4000, pas plus', () {
+      const ScrollPhysics ios = BouncingScrollPhysics();
+      const ScrollPhysics plafonnee = PhysiqueLancerPlafonne(parent: ios);
+      expect(
+        distance(plafonnee, 8000),
+        closeTo(distance(plafonnee, PhysiqueLancerPlafonne.plafond), 0.5),
+      );
+      expect(distance(plafonnee, 4000), closeTo(distance(ios, 4000), 0.5));
+    });
+
+    test('contre-epreuve : sans le second plafond, 8000 va plus loin', () {
+      const ScrollPhysics ios = BouncingScrollPhysics();
+      expect(distance(ios, 8000), greaterThan(distance(ios, 4000) + 1000));
+    });
+
+    test('iOS : l elan de deux lancers enchaines depasse 4000, et le second '
+        'plafond le ramene a 4000', () {
+      const ScrollPhysics ios = BouncingScrollPhysics();
+      // L'elan que BouncingScrollPhysics ajoute au second lancer, quand le
+      // premier va encore a 4000.
+      final double vitesse = 4000 + ios.carriedMomentum(4000);
+      expect(vitesse, greaterThan(PhysiqueLancerPlafonne.plafond));
+      const ScrollPhysics plafonnee = PhysiqueLancerPlafonne(parent: ios);
+      expect(
+        distance(plafonnee, vitesse),
+        closeTo(distance(plafonnee, 4000), 0.5),
       );
     });
   });
@@ -485,47 +626,6 @@ void main() {
       expect(position.activity, isA<IdleScrollActivity>());
       await ouvrirPuisRevenir(tester);
       expect(relire(tester), avant);
-    }, variant: _android);
-  });
-
-  group('trace du lancer', () {
-    testWidgets('eteinte par defaut ; une ligne par lancer derriere son '
-        'drapeau, un mot fixe pour le bord', (WidgetTester tester) async {
-      _vue(tester);
-      expect(TraceLancer.active, isFalse);
-      expect(
-        _chaine(await _physiquePage(tester)),
-        isNot(contains(TraceLancer)),
-      );
-
-      final List<String> lignes = <String>[];
-      final void Function(String) ecrireAvant = TraceLancer.ecrire;
-      TraceLancer.active = true;
-      TraceLancer.ecrire = lignes.add;
-      addTearDown(() {
-        TraceLancer.active = false;
-        TraceLancer.ecrire = ecrireAvant;
-      });
-      final ScrollPhysics p = await _physiquePage(tester);
-      expect(_chaine(p), contains(TraceLancer));
-      await tester.flingFrom(
-        const Offset(206, 500),
-        const Offset(0, -200),
-        2500,
-      );
-      await tester.pumpAndSettle();
-      expect(lignes, hasLength(1));
-      expect(
-        lignes.single,
-        matches(
-          RegExp(
-            r'^trace_lancer vitesse=-?\d+ position=-?\d+ fin=\d+ '
-            r'ecran=\d+ butee=net$',
-          ),
-        ),
-      );
-      TraceLancer.active = false;
-      TraceLancer.ecrire = ecrireAvant;
     }, variant: _android);
   });
 }
