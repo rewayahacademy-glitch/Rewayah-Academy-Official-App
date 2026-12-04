@@ -12,7 +12,8 @@ Ce qui est faux, bloqué ou non prouvé, d'abord :
 - Points 1, 2 et 5 du §1 : écrans en production depuis le 04/12 (#822, #823, voir plus bas), **pas encore essayés par
   le directeur**. Limites connues : toucher une notification poussée ouvre encore la liste et non la demande (seule la
   cloche ouvre la demande ; il faut une adresse par demande côté serveur) ; une demande à la minute (19:30) n'entre
-  dans aucun regroupement tant qu'une classe ne porte pas de minute ; la page d'une demande ne dit pas « attente
+  dans aucun regroupement tant que HORAIRES-MINUTES-CLASSES (04/12, PR #840, migration `20261210216000` à installer)
+  n'est pas livré ; la page d'une demande ne dit pas « attente
   dépassée » ; la famille ne voit pas la raison d'une fermeture ; une classe sans enseignant ouverte par un lien
   direct est introuvable (`groupes_admin()` joint l'enseignant, dette CL-E3) ; « Affecter un enseignant » exige une
   disponibilité déclarée à l'horaire de la classe (règle écrite, non touchée).
@@ -49,7 +50,8 @@ Ce qui est faux, bloqué ou non prouvé, d'abord :
 En production le 04/12 (fusionné, installé et vérifié par le pilote : empreintes md5 et droits) :
 - **#820 (HORAIRES-MINUTES)** : un créneau publié et le vœu de la famille se choisissent ou s'écrivent au quart d'heure
   (21:30) ; point 8 du §1. Migration installée (version distante `20261204013341`). Limite connue : une classe ne
-  porte pas de minute (« Créer la classe » depuis des demandes à la minute est refusé) : lot suivant, zone CL.
+  porte pas de minute (« Créer la classe » depuis des demandes à la minute est refusé) : lot suivant, zone CL,
+  HORAIRES-MINUTES-CLASSES (04/12), PR ouverte, non fusionnée (voir `REGISTRE-LOTS.md`).
 - **#827 (VT-DEMANDE-RANG)** : à pertinence égale, la place qui a déjà des demandes passe devant et sa carte dit « Ce
   créneau ouvre plus vite », jamais un nombre ; point 7 du §1, et levier doux du point 4 (éteindre
   `vitrine.source_cellules` reste une décision du directeur, non prise). Migration installée (version distante
@@ -77,7 +79,8 @@ Ce qui est faux, bloqué ou non prouvé, d'abord :
   pas encore « Classe confirmée, enseignant à venir », ni la prise en charge.
 - Une demande faite sur un créneau à minutes (21:30) n'est jamais regroupée avec d'autres tant que `groupe_creneaux` ne
   connaît que des heures entières (règle de prudence CY-S2, voulue : elle évite de mettre une famille de 21:30 dans une
-  classe de 21:00). La feuille « Proposer un autre créneau » reste aux heures entières.
+  classe de 21:00). La feuille « Proposer un autre créneau » reste aux heures entières. HORAIRES-MINUTES-CLASSES (04/12,
+  PR ouverte, non fusionnée) lève cette règle : une classe porte sa minute, 18:30 se regroupe avec 18:30, jamais 18:00.
 - Trois scénarios de la base sont rouges sur `main` hors CI, avant et après chaque lot (dette, cause à corriger dans
   les tests eux-mêmes) : `scenarios_cy_s1.sql` cas « deux courriels » (le jeu d'essai dépend du jour où on le joue),
   `scenarios_suivi_attente.sql` (attend un courriel d'affectation, sans doute dépassé depuis la réduction des courriels
@@ -186,6 +189,10 @@ Corrections de ce fichier :
    (créer ou changer un créneau, créer ou régler une classe, proposer un autre créneau, vœu de la famille) : un seul champ
    où l'on choisit ou écrit « 21:30 » (pas de 15 minutes au moins), stocké et comparé en minutes par le serveur et le
    moteur. À faire en premier parmi les points de ce paragraphe, avec le point 1.
+   Suite (04/12) : HORAIRES-MINUTES-CLASSES, PR #840 : créer une classe à 18:30 (feuille de la direction, geste
+   « Créer la classe », classe depuis des demandes), séances à 18:30, regroupement à la minute. Restent à l'heure pleine :
+   changer l'horaire d'une classe existante, le contrôle de disponibilité de l'enseignant, `groupes_admin`, le pilotage
+   par horaire, l'aperçu « heure de La Mecque » de la feuille (masqué à la minute).
 
 ## 2. Prochains chantiers annoncés par le directeur (01/12)
 
