@@ -146,3 +146,25 @@ Nouvelles PR suivies : #809 chargement des supports, #810 C6, #811 lèvre, #812 
 - libelles_sources.json : chaque lot ajoute ses clés en fin de fichier, d'où un conflit à chaque fois.
 - Simulation, toutes versions triées : 0 conflit pour #818, #813, #816, #814 et #810.
 - Proposé au pilote : outil de tri des lignes brutes, un test du tri, une PR dédiée après #828.
+
+## 03:55 : prototype trier.py (adopté, ORCHESTRATION 72fbd051), à transposer en tool/trier_libelles_sources.dart
+
+- Usage : `python3 -I trier.py entree.json sortie.json`.
+- Il trie les lignes brutes par clé décodée, sans réencoder le JSON.
+
+```python
+import json,sys
+s=open(sys.argv[1]).read(); L=s.split('\n')
+body=[l.rstrip(',') for l in L[1:-2] if l.strip()]
+body.sort(key=lambda l: json.loads('{'+l+'}').popitem()[0])
+open(sys.argv[2],'w').write('{\n'+',\n'.join(body)+'\n}\n')
+```
+
+- Vérifié sur main b2c4aeed : 12 634 clés, contenu identique après tri.
+- Vérifié sur #818, #813, #816, #814 et #810, en fusionnant base, main et la PR toutes triées : 0 conflit.
+- #795, tête dff8a616, « Flutter (web) » rouge : les lots ont été annulés par une tête plus récente, ce n'est pas un échec réel.
+- #816, tête b90259dc :
+  - Défaut 1 (salle réduite) corrigé dans la structure : le pilote de la fin de séance vit avec SeanceVivante.
+  - Défaut 2 (ci.yml) toujours ouvert.
+  - Détail signalé : catchError manquant dans _sonner.
+  - Aucune CI Flutter : la PR est en conflit avec main.
