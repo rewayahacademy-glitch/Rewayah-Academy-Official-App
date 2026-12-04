@@ -91,8 +91,13 @@ class AppBottomSheet extends StatefulWidget {
   /// sautait de hauteur a chaque frappe, et la recherche partait avec la
   /// liste) : un en-tete pose sous le titre, HORS du defilement (une
   /// recherche, un filtre court). Le titre reste alors fixe lui aussi, au-dessus.
-  /// Admis par DECISION-DEFILEMENT comme l'en-tete d'une surface modale : il
-  /// reste petit (un champ), jamais un bloc de texte. Nul : rien ne change.
+  /// Arbitrage du pilote du 04/12/2026 (FLUIDITE-2, PR #821,
+  /// `docs/current/REFONTE-ESPACES/ORCHESTRATION-2026-12-03.md`, « Feuille
+  /// modale avec recherche, defilement » ; DECISION-DEFILEMENT ne parle pas
+  /// des feuilles) : une feuille du bas est sa propre page, avec un seul
+  /// defilement, le sien ; seuls le titre et UNE ligne de recherche ou de
+  /// filtres restent fixes au-dessus. Jamais un bloc de texte ici. Nul : rien
+  /// ne change.
   final Widget? enteteFixe;
 
   /// FLUIDITE-2 : vrai pour une feuille de choix dont le contenu change sous
