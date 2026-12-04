@@ -331,21 +331,29 @@ final Provider<void> _relectureAuRetourDuReseauProvider = Provider<void>((
   // entendre le retour du reseau meme quand la page en echec n'est plus a
   // l'ecran.
   final ProviderContainer conteneur = ref.container;
-  final ProviderSubscription<AsyncValue<bool>> ecoute = conteneur
-      .listen<AsyncValue<bool>>(horsLigneProvider, (
-        AsyncValue<bool>? avant,
-        AsyncValue<bool> apres,
-      ) {
-        if (avant?.value != true || apres.value != false) return;
-        for (final int numero
-            in conteneur.read(_pagesDemandeesProvider).toList()) {
-          _relireSiEnEchec(
-            numero,
-            existe: conteneur.exists,
-            lire: conteneur.read,
-            invalider: conteneur.invalidate,
-          );
-        }
-      });
-  ref.onDispose(ecoute.close);
+  // Une page du Coran ne doit jamais echouer parce que le relais du reseau est
+  // absent (plugin de connectivite manquant : web, tests, plateforme sans
+  // service) : sans relais, la page se lit comme avant, le bouton
+  // « Reessayer » reste.
+  try {
+    final ProviderSubscription<AsyncValue<bool>> ecoute = conteneur
+        .listen<AsyncValue<bool>>(horsLigneProvider, (
+          AsyncValue<bool>? avant,
+          AsyncValue<bool> apres,
+        ) {
+          if (avant?.value != true || apres.value != false) return;
+          for (final int numero
+              in conteneur.read(_pagesDemandeesProvider).toList()) {
+            _relireSiEnEchec(
+              numero,
+              existe: conteneur.exists,
+              lire: conteneur.read,
+              invalider: conteneur.invalidate,
+            );
+          }
+        }, onError: (Object _, StackTrace _) {});
+    ref.onDispose(ecoute.close);
+  } on Object {
+    // Relais indisponible : voir ci-dessus.
+  }
 });
