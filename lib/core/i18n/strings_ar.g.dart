@@ -2684,6 +2684,7 @@ class _Traductions$onboarding$ar extends Traductions$onboarding$fr {
 	@override late final _Traductions$onboarding$recap$ar recap = _Traductions$onboarding$recap$ar._(_root);
 	@override late final _Traductions$onboarding$acces$ar acces = _Traductions$onboarding$acces$ar._(_root);
 	@override late final _Traductions$onboarding$envoye$ar envoye = _Traductions$onboarding$envoye$ar._(_root);
+	@override late final _Traductions$onboarding$integre$ar integre = _Traductions$onboarding$integre$ar._(_root);
 	@override late final _Traductions$onboarding$vous$ar vous = _Traductions$onboarding$vous$ar._(_root);
 	@override late final _Traductions$onboarding$fin$ar fin = _Traductions$onboarding$fin$ar._(_root);
 }
@@ -10342,6 +10343,9 @@ class _Traductions$inscription$porte$ar extends Traductions$inscription$porte$fr
 	@override String get enseignerExemple => 'وصلتك دعوة من الأكاديمية بالبريد الإلكتروني.';
 	@override String get espaceEnseignant => 'طلب الترشح معلّمًا';
 	@override String get espaceEleve => 'تسجيل طالب';
+	@override String get ailleursTitre => 'هل أجبت عن الأسئلة من قبل؟';
+	@override String get ailleursPhrase => 'إن أجبت في فيسبوك أو إنستغرام أو في متصفح آخر، فقد بقيت إجاباتك هناك ولم تصل إلى هنا. حسابك جاهز: أعد الإجابة عن الأسئلة هنا، في دقيقتين تقريبًا.';
+	@override String get ailleursReprendre => 'أعد الإجابة عن الأسئلة';
 }
 
 // Path: inscription.recap
@@ -15073,6 +15077,20 @@ class _Traductions$onboarding$envoye$ar extends Traductions$onboarding$envoye$fr
 	@override String get titre => 'انظر في بريدك';
 	@override String ecrit({required Object courriel}) => 'كتبنا إلى ⁨${courriel}⁩.';
 	@override String get ailleurs => 'إن قرأت الرسالة على جهاز آخر، سيخبرك الرابط بذلك، ويمكنك المتابعة هنا.';
+}
+
+// Path: onboarding.integre
+class _Traductions$onboarding$integre$ar extends Traductions$onboarding$integre$fr {
+	_Traductions$onboarding$integre$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get avantTitre => 'ابقَ في هذه الصفحة';
+	@override String get avantPhrase => 'أنت داخل فيسبوك أو إنستغرام. ستحتوي الرسالة على رمز من 6 أرقام: عد إلى هنا لإدخاله. أما رابطها فسيُفتح في متصفح آخر، لا توجد فيه إجاباتك.';
+	@override String get envoyeDit => 'أُرسل الرمز. عد إلى هذه الصفحة لإدخاله.';
+	@override String get apresTitre => 'أدخل الرمز هنا، لا الرابط';
+	@override String get apresPhrase => 'افتح الرسالة، وانسخ الرمز المكوّن من 6 أرقام، ثم عد إلى هذه الصفحة داخل فيسبوك أو إنستغرام. رابط الرسالة سيُفتح في متصفح آخر، لا توجد فيه إجاباتك.';
 }
 
 // Path: onboarding.vous
@@ -46707,6 +46725,9 @@ extension on TraductionsAr {
 			'inscription.porte.enseignerExemple' => 'وصلتك دعوة من الأكاديمية بالبريد الإلكتروني.',
 			'inscription.porte.espaceEnseignant' => 'طلب الترشح معلّمًا',
 			'inscription.porte.espaceEleve' => 'تسجيل طالب',
+			'inscription.porte.ailleursTitre' => 'هل أجبت عن الأسئلة من قبل؟',
+			'inscription.porte.ailleursPhrase' => 'إن أجبت في فيسبوك أو إنستغرام أو في متصفح آخر، فقد بقيت إجاباتك هناك ولم تصل إلى هنا. حسابك جاهز: أعد الإجابة عن الأسئلة هنا، في دقيقتين تقريبًا.',
+			'inscription.porte.ailleursReprendre' => 'أعد الإجابة عن الأسئلة',
 			'inscription.recap.usage' => 'نوع الحساب',
 			'inscription.recap.identite' => 'الاسم',
 			'inscription.recap.genre' => 'الجنس',
@@ -47016,11 +47037,11 @@ extension on TraductionsAr {
 			'adulte.recharge.explication.dette.factureTarif' => 'سعر الشهر',
 			'adulte.recharge.explication.dette.factureRemiseRang' => ({required Object rang}) => 'خصم العائلة، المسجَّل رقم ⁨${rang}⁩',
 			'adulte.recharge.explication.dette.factureProrata' => 'بحسب حصص الشهر',
+			_ => null,
+		} ?? switch (path) {
 			'adulte.recharge.explication.dette.facturePrepaiement' => 'حصة من الدفع المقدّم',
 			'adulte.recharge.explication.avance.titre' => ({required num n, required Object moisCouverts}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'ثم ⁨${n}⁩ شهر مقدمًا (⁨${moisCouverts}⁩)', one: 'ثم شهر واحد مقدمًا (⁨${moisCouverts}⁩)', two: 'ثم شهران مقدمًا (⁨${moisCouverts}⁩)', few: 'ثم ⁨${n}⁩ أشهر مقدمًا (⁨${moisCouverts}⁩)', many: 'ثم ⁨${n}⁩ شهرًا مقدمًا (⁨${moisCouverts}⁩)', other: 'ثم ⁨${n}⁩ شهر مقدمًا (⁨${moisCouverts}⁩)', ), 
 			'adulte.recharge.explication.avance.tauxDuPrix' => ({required Object taux, required Object prix}) => '⁨${taux}⁩ من السعر الكامل ⁨${prix}⁩',
-			_ => null,
-		} ?? switch (path) {
 			'adulte.recharge.explication.avance.arrondi' => 'ابتداءً من 3 أشهر، يُقرَّب المجموع إلى أقرب دولار.',
 			'adulte.recharge.explication.moisCouverts' => 'الأشهر المغطّاة',
 			'adulte.recharge.revenirPaiements' => 'العودة إلى مدفوعات الأسرة',
@@ -47530,11 +47551,11 @@ extension on TraductionsAr {
 			'protectionEnfants.urgence' => 'في حال وجود خطر داهم، اتصل أولًا بخدمات الطوارئ في بلدك.',
 			'protectionEnfants.direction' => 'تتلقى الإدارة بلاغك.',
 			'protectionEnfants.recuPar' => ({required Object nom}) => '⁨${nom}⁩ والإدارة يتلقيان بلاغك.',
+			_ => null,
+		} ?? switch (path) {
 			'protectionEnfants.contact' => ({required Object courriel}) => 'البريد الإلكتروني للتواصل: ⁨${courriel}⁩',
 			'protectionEnfants.erreurLecture' => 'لا يظهر اسم المسؤول في الوقت الحالي. أعد المحاولة بعد قليل.',
 			'codeConduite.titre' => 'مدونة سلوك المعلم',
-			_ => null,
-		} ?? switch (path) {
 			'codeConduite.lien' => 'قراءة مدونة السلوك',
 			'codeConduite.intro' => 'تحمي هذه القواعد التلاميذ، وتحميك أنت أيضًا. اقرأها ثم وافق عليها.',
 			'codeConduite.regles.0' => 'تُعقد دروسك في قاعة الأكاديمية. قد يُسجَّل الدرس صوتيًا، ويمكن لشخص مكلّف بالمراقبة أن يتابعه مباشرة دون أن يُعلمك بوقت ذلك. ويمكن لأحد الوالدين أيضًا أن يحضر الدرس مدة محدودة ليرى كيف تسير الحصة، وسيتم إعلامك بذلك. أنت توافق على هذه الإجراءات: فهي تحمي الأطفال وتحميك.',
@@ -48044,11 +48065,11 @@ extension on TraductionsAr {
 			'formulaire.obligatoire' => 'حقل إلزامي',
 			'formulaire.champObligatoire' => ({required Object champ}) => '⁨${champ}⁩، حقل إلزامي',
 			'formulaire.legendeObligatoire' => 'الحقول المعلَّمة بنقطة إلزامية.',
+			_ => null,
+		} ?? switch (path) {
 			'recherche.titre' => 'بحث',
 			'recherche.retour' => 'رجوع',
 			'recherche.champ.libelle' => 'بحث',
-			_ => null,
-		} ?? switch (path) {
 			'recherche.champ.aide' => 'كلمة',
 			'recherche.espace.famille' => 'في مساحة ولي الأمر',
 			'recherche.espace.eleve' => 'في مساحة الطالب',
@@ -48558,11 +48579,11 @@ extension on TraductionsAr {
 			'recrutement.accueil.etapes.ensuiteEnExamen' => 'بعد ذلك: إن قُبل طلب ترشحك نتعارف في مقابلة.',
 			'recrutement.accueil.etapes.ensuiteConnaissance' => 'بعد ذلك: تبلّغك الأكاديمية جوابها هنا بعد المقابلة.',
 			'recrutement.accueil.etapes.ensuiteEquipe' => 'بعد ذلك: يُفتح لك فضاء المعلّم.',
+			_ => null,
+		} ?? switch (path) {
 			'recrutement.accueil.aFaire.titre' => 'المطلوب الآن',
 			'recrutement.accueil.aFaire.rienTitre' => 'لا شيء مطلوب منك الآن',
 			'recrutement.accueil.aFaire.rien' => 'ليس عليك شيء الآن. سنكتب لك هنا فور وجود جديد.',
-			_ => null,
-		} ?? switch (path) {
 			'recrutement.accueil.aFaire.majorite' => 'أخبرنا أولًا هل بلغت 18 سنة أو أكثر، في البطاقة أعلاه.',
 			'recrutement.accueil.aFaire.cadre' => 'اقرأ الإطار الديني والتربوي واقبله.',
 			'recrutement.accueil.aFaire.accords' => 'اقرأ العقد واتفاقاتنا واقبلها.',
@@ -49072,11 +49093,11 @@ extension on TraductionsAr {
 			'recrutement.talents.intro.usage.titre' => 'ماذا نفعل بإجاباتك',
 			'recrutement.talents.intro.usage.texte' => 'تُستعمل إجاباتك فقط لاقتراح مهمة عليك في الأكاديمية. تقرؤها الإدارة وحدها.',
 			'recrutement.talents.intro.liberte.titre' => 'القرار بيدك',
+			_ => null,
+		} ?? switch (path) {
 			'recrutement.talents.intro.liberte.texte' => 'يمكنك تعديل إجاباتك أو سحبها متى شئت، وسحب الموافقة التي تتيح التواصل معك.',
 			'recrutement.talents.intro.missions.titre' => 'لكل مهمة شروطها',
 			'recrutement.talents.intro.missions.texte' => 'تعرضها عليك الأكاديمية عندما تتواصل معك. هذه الصفحة لا تَعِد بأي مهمة.',
-			_ => null,
-		} ?? switch (path) {
 			'recrutement.talents.competences.titre' => 'ما الذي تُتقنه أيضًا؟',
 			'recrutement.talents.competences.explication' => 'المس كل مهارة لديك. تعرض كل بطاقة مثالًا. وإن لم تجد مهارتك فاختر «مجال آخر» في آخر القائمة.',
 			'recrutement.talents.competences.familles.communication' => 'التواصل والصورة',
@@ -49586,11 +49607,11 @@ extension on TraductionsAr {
 			'avis.admin.filtre.publie' => 'المنشورة',
 			'avis.admin.filtre.refuse' => 'المرفوضة',
 			'avis.admin.filtre.retire' => 'المسحوبة',
+			_ => null,
+		} ?? switch (path) {
 			'avis.admin.attente' => ({required Object n}) => 'آراء قيد الانتظار: ⁨${n}⁩',
 			'avis.admin.vide' => 'لا توجد آراء في هذه القائمة.',
 			'avis.admin.erreur' => 'تعذّر تحميل الآراء. أعد المحاولة.',
-			_ => null,
-		} ?? switch (path) {
 			'avis.admin.sansDonnees' => 'تعذّر تحميل الآراء',
 			'avis.admin.refuse' => 'الإدارة المتصلة وحدها تقرأ الآراء وتقرر بشأنها. أعد الاتصال بالحساب المناسب ثم أعد المحاولة.',
 			'avis.admin.indisponibleTitre' => 'الآراء غير متاحة',
@@ -50100,11 +50121,11 @@ extension on TraductionsAr {
 			'cahierSourates.retirerEchec' => 'لم تُسحب السورة. أعد المحاولة.',
 			'souratesRetirables.titre' => 'سور اختيرت خطأً',
 			'souratesRetirables.aide' => 'السور المعتمدة في هذا الفصل التي يمكنك سحبها.',
+			_ => null,
+		} ?? switch (path) {
 			'souratesRetirables.vide' => 'لا توجد سورة معتمدة للسحب في هذا الفصل.',
 			'souratesRetirables.erreur' => 'تعذّرت قراءة سور هذا الفصل. أعد المحاولة.',
 			'souratesRetirables.ligne' => ({required Object eleve, required Object sourate}) => '⁨${eleve}⁩ · ⁨${sourate}⁩',
-			_ => null,
-		} ?? switch (path) {
 			'souratesRetirables.jusqua' => ({required Object heure}) => 'ممكن حتى ⁨${heure}⁩',
 			'souratesRetirables.jusquaDemain' => ({required Object heure}) => 'ممكن حتى الغد، ⁨${heure}⁩',
 			'souratesRetirables.retirerPour' => ({required Object sourate, required Object eleve}) => 'سحب ⁨${sourate}⁩ لـ ⁨${eleve}⁩',
@@ -50614,11 +50635,11 @@ extension on TraductionsAr {
 			'friseInscription.etapes.acceptee' => 'تم القبول',
 			'friseInscription.etapes.aCompleter' => 'بحاجة إلى استكمال',
 			'friseInscription.etapes.formation' => 'الفصل قيد التكوين',
+			_ => null,
+		} ?? switch (path) {
 			'friseInscription.etapes.confirmee' => 'تأكيد الفصل',
 			'friseInscription.etapes.paiement' => 'الدفع',
 			'friseInscription.etapes.enseignant' => 'تعيين المعلم',
-			_ => null,
-		} ?? switch (path) {
 			'friseInscription.etapes.pret' => 'كل شيء جاهز',
 			'friseInscription.dit.paiementAVenir' => 'قبل الحصة الأولى، تسدّدون الدفعة لحجز المكان. وبعد الدفع يمكنكم الإلغاء: نرد ما لم تتابعوه.',
 			'friseInscription.dit.envoyee' => 'وصل طلبك إلى الأكاديمية.',
@@ -51128,11 +51149,11 @@ extension on TraductionsAr {
 			'onboarding.chapitres.niveau' => 'المستوى الحالي',
 			'onboarding.chapitres.cours' => 'دروسك',
 			'onboarding.chapitres.demande' => 'طلبك',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.chapitres.lu' => ({required Object n, required Object nom}) => 'الفصل ⁦⁨${n}⁩/4⁩ · ⁨${nom}⁩',
 			'onboarding.chapitres.luLong' => ({required Object n, required Object nom}) => 'الفصل ⁨${n}⁩ من 4: ⁨${nom}⁩',
 			'onboarding.retour' => 'رجوع',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.praxisIa' => 'براكسيس ذكاء اصطناعي. تقرأ الإدارة كل طلب.',
 			'onboarding.accueil.dit' => 'السلام عليكم، أنا براكسيس، مساعد الإدارة. بضعة أسئلة، في دقيقتين تقريبًا، لنحضّر قدومك.',
 			'onboarding.accueil.titre' => 'أهلًا بك في أكاديمية رواية',
@@ -51434,6 +51455,11 @@ extension on TraductionsAr {
 			'onboarding.envoye.titre' => 'انظر في بريدك',
 			'onboarding.envoye.ecrit' => ({required Object courriel}) => 'كتبنا إلى ⁨${courriel}⁩.',
 			'onboarding.envoye.ailleurs' => 'إن قرأت الرسالة على جهاز آخر، سيخبرك الرابط بذلك، ويمكنك المتابعة هنا.',
+			'onboarding.integre.avantTitre' => 'ابقَ في هذه الصفحة',
+			'onboarding.integre.avantPhrase' => 'أنت داخل فيسبوك أو إنستغرام. ستحتوي الرسالة على رمز من 6 أرقام: عد إلى هنا لإدخاله. أما رابطها فسيُفتح في متصفح آخر، لا توجد فيه إجاباتك.',
+			'onboarding.integre.envoyeDit' => 'أُرسل الرمز. عد إلى هذه الصفحة لإدخاله.',
+			'onboarding.integre.apresTitre' => 'أدخل الرمز هنا، لا الرابط',
+			'onboarding.integre.apresPhrase' => 'افتح الرسالة، وانسخ الرمز المكوّن من 6 أرقام، ثم عد إلى هذه الصفحة داخل فيسبوك أو إنستغرام. رابط الرسالة سيُفتح في متصفح آخر، لا توجد فيه إجاباتك.',
 			'onboarding.vous.ditMoi' => ({required Object prenom}) => 'أنت متّصل الآن، ⁨${prenom}⁩. ينقصني اسم عائلتك فقط.',
 			'onboarding.vous.dit' => 'أنت متّصل الآن. والآن عنك: أنت من سيدير حساب أطفالك.',
 			'onboarding.vous.titreMoi' => 'اسم عائلتك',
@@ -51637,6 +51663,8 @@ extension on TraductionsAr {
 			'ge.equipe.collaborateur.capacites.titre' => 'ما يستطيع هذا الشخص فعله',
 			'ge.equipe.collaborateur.capacites.phrase' => 'علِّم ما يستطيع فعله. كل سطر يذكر قيمته الافتراضية ومن قرّر خلاف ذلك.',
 			'ge.equipe.collaborateur.capacites.defautOui' => 'الافتراضي: نعم',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.collaborateur.capacites.defautNon' => 'الافتراضي: لا',
 			'ge.equipe.collaborateur.capacites.sourceDefaut' => 'القيمة الافتراضية',
 			'ge.equipe.collaborateur.capacites.sourceDonnee' => ({required Object par, required Object date}) => 'منحها ⁨${par}⁩ في ⁨${date}⁩',
@@ -51645,8 +51673,6 @@ extension on TraductionsAr {
 			'ge.equipe.collaborateur.capacites.sourceRetireeSansDate' => 'سحبتها الإدارة',
 			'ge.equipe.collaborateur.capacites.bientot' => 'قريبًا',
 			'ge.equipe.collaborateur.capacites.bientotAide' => 'مقرَّرة ولم تُفتح بعد: لا تفتح شيئًا اليوم.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.collaborateur.capacites.reservee' => 'محجوزة للمشرف الأعلى',
 			'ge.equipe.collaborateur.capacites.modifiee' => 'معدَّلة',
 			'ge.equipe.collaborateur.capacites.nonModifiable' => 'يمكنك الاطلاع على هذه القيم دون تغييرها.',
@@ -52151,6 +52177,8 @@ extension on TraductionsAr {
 			'ge.inscriptions.vues.interrompues' => 'المتوقفة',
 			'ge.inscriptions.vues.toutes' => 'الكل',
 			'ge.inscriptions.vueNombre' => ({required Object vue, required Object n}) => '⁨${vue}⁩ (⁨${n}⁩)',
+			_ => null,
+		} ?? switch (path) {
 			'ge.inscriptions.rechercher' => 'ابحث عن طلب',
 			'ge.inscriptions.rechercheAide' => 'الاسم أو البريد أو الرقم التعريفي أو المرجع',
 			'ge.inscriptions.filtres.type' => 'النوع',
@@ -52159,8 +52187,6 @@ extension on TraductionsAr {
 			'ge.inscriptions.filtres.typeAdulte' => 'الطلاب البالغون',
 			'ge.inscriptions.filtres.mesDossiers' => 'ملفاتي',
 			'ge.inscriptions.colonnes.nom' => 'الاسم',
-			_ => null,
-		} ?? switch (path) {
 			'ge.inscriptions.colonnes.reference' => 'المرجع',
 			'ge.inscriptions.colonnes.type' => 'النوع',
 			'ge.inscriptions.colonnes.apprenants' => 'المتعلمون',
@@ -52665,6 +52691,8 @@ extension on TraductionsAr {
 			'ge.familles.col.famille' => 'العائلة',
 			'ge.familles.col.titulaire' => 'صاحب الحساب',
 			'ge.familles.col.eleves' => 'الطلاب',
+			_ => null,
+		} ?? switch (path) {
 			'ge.familles.col.etat' => 'الحالة',
 			'ge.familles.col.responsable' => 'المسؤول',
 			'ge.familles.etat.demandeEnvoyee' => 'تم إرسال الطلب',
@@ -52673,8 +52701,6 @@ extension on TraductionsAr {
 			'ge.familles.etat.activeSignal' => 'نشطة مع إشارة',
 			'ge.familles.etat.partie' => 'غادرت',
 			'ge.familles.etat.refusee' => 'مرفوضة',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.etat.inscriptionInterrompue' => 'تسجيل متوقف',
 			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => 'الطلاب: ⁨${n}⁩، في فصل: ⁨${actifs}⁩',
 			'ge.familles.secondAdulte' => 'بالغ ثان',
@@ -53179,6 +53205,8 @@ extension on TraductionsAr {
 			'guideCandidat.phrase' => 'اقرأه أولًا: المكافأة، وساعات العمل، وانتظار الفصل، وقواعدنا. نحو 15 دقيقة.',
 			'guideCandidat.lu' => 'مقروء',
 			'guideCandidat.pasLu' => 'لم يُقرأ بعد',
+			_ => null,
+		} ?? switch (path) {
 			'guideCandidat.lire' => 'اقرأ الدليل',
 			'guideCandidat.relire' => 'أعد قراءة الدليل',
 			'avantSalle.titre' => 'قبل الحصة',
@@ -53187,8 +53215,6 @@ extension on TraductionsAr {
 			'avantSalle.tu.revenirAvant' => 'هذا الدرس غير مفتوح لك بعد. عُد قبل موعد الدرس بعشرين دقيقة على الأكثر لتجربة الكاميرا والميكروفون؛ وتُفتح القاعة قبل موعدها بخمس دقائق.',
 			'avantSalle.tu.intro' => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك: لا أحد يراك ولا يسمعك.',
 			'avantSalle.tu.essaiTitre' => 'الكاميرا والميكروفون',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.tu.microTitre' => 'مستوى الميكروفون',
 			'avantSalle.tu.essaiRien' => 'تبقى التجربة على هذا الجهاز. قد يطلب منك المتصفح إذن الوصول إلى الكاميرا والميكروفون: وافق عليه.',
 			'avantSalle.tu.essaiRefus' => 'يرفض المتصفح الوصول إلى الكاميرا أو الميكروفون. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة.',

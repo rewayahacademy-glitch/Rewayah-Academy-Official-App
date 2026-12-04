@@ -1564,7 +1564,10 @@
       "enseignerDescription": "Submit your teacher application. The academy reviews it before any class.",
       "enseignerExemple": "you received an invitation from the academy by email.",
       "espaceEnseignant": "Teacher application",
-      "espaceEleve": "Student enrolment"
+      "espaceEleve": "Student enrolment",
+      "ailleursTitre": "Already answered the questions?",
+      "ailleursPhrase": "If you answered in Facebook, Instagram or another browser, your answers stayed there and did not reach this page. Your account is ready: answer the questions again here, about two minutes.",
+      "ailleursReprendre": "Answer the questions again"
     },
     "recap": {
       "usage": "Account type",
@@ -18956,6 +18959,13 @@
       "titre": "Check your inbox",
       "ecrit": "We wrote to {courriel}.",
       "ailleurs": "If you read the message on another device, the link will tell you, and you can continue here."
+    },
+    "integre": {
+      "avantTitre": "Stay on this page",
+      "avantPhrase": "You are in Facebook or Instagram. The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, where your answers are not.",
+      "envoyeDit": "The code has been sent. Come back to this page to enter it.",
+      "apresTitre": "Enter the code here, not the link",
+      "apresPhrase": "Open the message, copy the 6-digit code, then come back to this page in Facebook or Instagram. The link in the message would open in another browser, where your answers are not."
     },
     "vous": {
       "ditMoi": "You are signed in, {prenom}. I only need your family name.",

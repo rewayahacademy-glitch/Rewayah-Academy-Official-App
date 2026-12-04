@@ -1564,7 +1564,10 @@
       "enseignerDescription": "Déposer votre candidature d'enseignant. L'académie l'étudie avant toute classe.",
       "enseignerExemple": "vous avez reçu une invitation de l'académie par courriel.",
       "espaceEnseignant": "Candidature d'enseignant",
-      "espaceEleve": "Inscription d'un élève"
+      "espaceEleve": "Inscription d'un élève",
+      "ailleursTitre": "Vous avez déjà répondu aux questions\u00a0?",
+      "ailleursPhrase": "Si vous avez répondu dans Facebook, Instagram ou un autre navigateur, vos réponses y sont restées et ne sont pas arrivées ici. Votre compte est prêt\u00a0: reprenez les questions ici, environ deux minutes.",
+      "ailleursReprendre": "Reprendre les questions"
     },
     "recap": {
       "usage": "Type de compte",
@@ -18944,6 +18947,13 @@
       "titre": "Regardez votre boîte",
       "ecrit": "Nous avons écrit à {courriel}.",
       "ailleurs": "Si vous lisez le message sur un autre appareil, le lien vous le dira, et vous pourrez reprendre ici."
+    },
+    "integre": {
+      "avantTitre": "Restez sur cette page",
+      "avantPhrase": "Vous êtes dans Facebook ou Instagram. Le message contiendra un code à 6 chiffres\u00a0: revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, où vos réponses ne sont pas.",
+      "envoyeDit": "Le code est parti. Revenez sur cette page pour le saisir.",
+      "apresTitre": "Saisissez le code ici, pas le lien",
+      "apresPhrase": "Ouvrez le message, copiez le code à 6 chiffres, puis revenez sur cette page dans Facebook ou Instagram. Le lien du message s'ouvrirait dans un autre navigateur, où vos réponses ne sont pas."
     },
     "vous": {
       "ditMoi": "Vous êtes connecté, {prenom}. Il me manque seulement votre nom de famille.",

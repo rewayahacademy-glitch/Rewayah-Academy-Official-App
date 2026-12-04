@@ -23,6 +23,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
 import '../../../core/auth/anti_robot.dart';
+import '../../../core/auth/navigateur_integre.dart';
 import '../../../core/auth/service_auth.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/marque/logo_google.dart';
@@ -32,6 +33,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/vivant/entree/gestes_praxis.dart' show Geste;
 import '../../../core/widgets/action_principale.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/bandeau_attention.dart';
 import '../../../core/widgets/controle_anti_robot.dart';
 import '../../../core/widgets/proposition_courriel.dart';
 import '../../connexion/coquille_entree.dart';
@@ -52,6 +54,16 @@ class EcranAccesQuestionnaire extends ConsumerStatefulWidget {
 
   /// La cle de l'ecran.
   static const Key cle = ValueKey<String>('questionnaire-acces');
+
+  /// La cle du bandeau « Restez sur cette page » (navigateur integre).
+  static const Key cleIntegreAvant = ValueKey<String>(
+    'questionnaire-acces-integre-avant',
+  );
+
+  /// La cle du bandeau « Saisissez le code ici » (navigateur integre).
+  static const Key cleIntegreApres = ValueKey<String>(
+    'questionnaire-acces-integre-apres',
+  );
 
   @override
   ConsumerState<EcranAccesQuestionnaire> createState() =>
@@ -212,6 +224,10 @@ class _EcranAccesQuestionnaireState
           );
     final a = t.onboarding.acces;
     final e = t.onboarding.envoye;
+    // INSCRIPTION-FACEBOOK (directeur, 04/12/2026 ; R49 b) : dans le
+    // navigateur de Facebook ou d'Instagram, le lien du message s'ouvre dans
+    // un autre navigateur, sans les reponses ; le code se saisit ici.
+    final bool integre = ref.watch(navigateurIntegreProvider);
     final bool bureau =
         MediaQuery.sizeOf(context).width /
             MediaQuery.textScalerOf(context).scale(1) >=
@@ -230,14 +246,16 @@ class _EcranAccesQuestionnaireState
             : ExpressionPraxis.attente,
         // Le lien parti : il l'envoie (directeur, 22/11 : les gestes).
         geste: _envoye ? Geste.envoie : Geste.aucun,
-        phrase: _envoye ? e.dit : a.dit,
+        phrase: _envoye
+            ? (integre ? t.onboarding.integre.envoyeDit : e.dit)
+            : a.dit,
         titre: _envoye ? e.titre : a.titre,
         sousTitre: _envoye ? null : a.sous,
         corps: <Widget>[
           if (_envoye)
-            _envoyeContenu(context, bureau, controle(_renvoi))
+            _envoyeContenu(context, bureau, controle(_renvoi), integre: integre)
           else
-            _saisie(context, bureau, controle(_envoi)),
+            _saisie(context, bureau, controle(_envoi), integre: integre),
           Ecart.vXxl,
           LiensPied(
             liens: <Widget>[
@@ -259,9 +277,22 @@ class _EcranAccesQuestionnaireState
     );
   }
 
-  Widget _saisie(BuildContext context, bool bureau, Widget? controle) => Column(
+  Widget _saisie(
+    BuildContext context,
+    bool bureau,
+    Widget? controle, {
+    required bool integre,
+  }) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
+      if (integre) ...<Widget>[
+        BandeauAttention(
+          key: EcranAccesQuestionnaire.cleIntegreAvant,
+          titre: t.onboarding.integre.avantTitre,
+          message: t.onboarding.integre.avantPhrase,
+        ),
+        Ecart.vLg,
+      ],
       ChampEntree(
         cle: 'questionnaire-acces-courriel',
         // Directeur, 08/11/2026 : la marque des champs obligatoires.
@@ -281,13 +312,16 @@ class _EcranAccesQuestionnaireState
         onAccepte: () => setState(() {}),
       ),
       Ecart.vSm,
-      Text(
-        t.onboarding.acces.indice,
-        key: const ValueKey<String>('questionnaire-acces-indice'),
-        style: AppPalette.of(context).inkMuted.applyTo(
-          Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
+      // Dans Facebook ou Instagram, le bandeau du haut dit deja la regle.
+      if (!integre) ...<Widget>[
+        Text(
+          t.onboarding.acces.indice,
+          key: const ValueKey<String>('questionnaire-acces-indice'),
+          style: AppPalette.of(context).inkMuted.applyTo(
+            Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
+          ),
         ),
-      ),
+      ],
       Ecart.vLg,
       ActionsEntree(
         bureau: bureau,
@@ -301,28 +335,49 @@ class _EcranAccesQuestionnaireState
           affirmee: true,
           pleineLargeur: !bureau,
         ),
-        secondaire: ActionPrincipale(
-          key: const ValueKey<String>('questionnaire-acces-google'),
-          libelle: t.connexion.avecGoogle,
-          onPress: () => unawaited(_google()),
-          enCours: _googleEnCours,
-          niveau: NiveauAction.secondaire,
-          pleineLargeur: !bureau,
-          // ONBOARDING-PRAXIS : la page est claire (ou sombre) partout, le
-          // logo se pose seul.
-          prefixe: const LogoGoogle(),
-        ),
+        // Google refuse la connexion depuis un navigateur integre : le bouton
+        // n'est pas rendu la ou il ne peut pas aboutir.
+        secondaire: integre
+            ? null
+            : ActionPrincipale(
+                key: const ValueKey<String>('questionnaire-acces-google'),
+                libelle: t.connexion.avecGoogle,
+                onPress: () => unawaited(_google()),
+                enCours: _googleEnCours,
+                niveau: NiveauAction.secondaire,
+                pleineLargeur: !bureau,
+                // ONBOARDING-PRAXIS : la page est claire (ou sombre) partout, le
+                // logo se pose seul.
+                prefixe: const LogoGoogle(),
+              ),
       ),
     ],
   );
 
-  Widget _envoyeContenu(BuildContext context, bool bureau, Widget? controle) {
+  Widget _envoyeContenu(
+    BuildContext context,
+    bool bureau,
+    Widget? controle, {
+    required bool integre,
+  }) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final String courriel = _courriel.text.trim();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        // Dans Facebook ou Instagram : la regle d'abord, puis le code juste
+        // dessous, avant tout le reste.
+        if (integre) ...<Widget>[
+          BandeauAttention(
+            key: EcranAccesQuestionnaire.cleIntegreApres,
+            titre: t.onboarding.integre.apresTitre,
+            message: t.onboarding.integre.apresPhrase,
+          ),
+          Ecart.vLg,
+          SaisieCodeCourriel(courriel: courriel),
+          Ecart.vXl,
+        ],
         AppCard(
           child: Semantics(
             liveRegion: true,
@@ -336,8 +391,10 @@ class _EcranAccesQuestionnaireState
                   key: const ValueKey<String>('questionnaire-acces-envoye'),
                   style: textes.bodyLarge,
                 ),
-                Ecart.vSm,
-                Text(t.onboarding.envoye.ailleurs, style: textes.bodyMedium),
+                if (!integre) ...<Widget>[
+                  Ecart.vSm,
+                  Text(t.onboarding.envoye.ailleurs, style: textes.bodyMedium),
+                ],
               ],
             ),
           ),
@@ -357,8 +414,10 @@ class _EcranAccesQuestionnaireState
         // ONBOARDING-BOUCLE (14/11/2026) : le code du message, saisi dans ce
         // navigateur, ouvre la session meme si le lien s'ouvre ailleurs ; les
         // reponses du questionnaire sont ici.
-        Ecart.vXl,
-        SaisieCodeCourriel(courriel: courriel),
+        if (!integre) ...<Widget>[
+          Ecart.vXl,
+          SaisieCodeCourriel(courriel: courriel),
+        ],
         Ecart.vXxl,
         // ALIGN-RENVOI (garde-cap, 04/11) : « Renvoyer le lien » prend la
         // largeur du champ, a l'ordinateur comme au telephone.
