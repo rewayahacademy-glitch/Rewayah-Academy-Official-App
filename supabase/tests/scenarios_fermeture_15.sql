@@ -34,7 +34,9 @@
 --   F13 l'observation d'un tuteur, budget presque epuise : une seconde
 --       restante donne un jeton d'une seconde ; zero, un refus « quota
 --       d'observation atteint » ; un budget large mais la coupure a 0,4 s :
---       « salle fermee », pas un refus de quota.
+--       « salle fermee », pas un refus de quota ;
+--   F14 un entretien : pas de coupure servie (coupure_a NULL), la fin prevue
+--       servie, un jeton entier d'au moins une seconde.
 --
 -- Se rejoue sur un Postgres nu, apres stub_auth.sql et toutes les
 -- migrations. Tout est annule a la fin. Un echec leve 'F15 ROUGE : ...'.
@@ -482,6 +484,34 @@ begin
 end $$;
 select set_config('request.jwt.claims', '', true);
 select set_config('request.jwt.claim.sub', '', true);
+
+-- F14 : un entretien en cours ; un intervieweur demande son jeton.
+do $$
+declare
+  v jsonb;
+  v_fin timestamptz := now() + interval '20 minutes';
+begin
+  perform set_config('session_replication_role', 'replica', true);
+  insert into public.sessions (id, teacher_id, started_at, ended_at, status, session_type)
+  values ('f150a000-0000-4000-8000-000000000014', 'f1500000-0000-4000-8000-000000000003',
+          now() - interval '10 minutes', v_fin, 'in_progress', 'entretien');
+  insert into public.session_participants (session_id, profile_id, role) values
+    ('f150a000-0000-4000-8000-000000000014', 'f1500000-0000-4000-8000-000000000003', 'intervieweur');
+  perform set_config('session_replication_role', 'origin', true);
+  v := public.autoriser_jeton_video('f150a000-0000-4000-8000-000000000014',
+         'f1500000-0000-4000-8000-000000000003', 'wss://f15.cloud.test', 'wss://f15.auto.test');
+  if not (v ? 'coupure_a') or v->'coupure_a' <> 'null'::jsonb then
+    raise exception 'F15 ROUGE F14 : un entretien recoit une coupure : %', v->'coupure_a';
+  end if;
+  if (v->>'fin_prevue_a')::timestamptz is distinct from v_fin then
+    raise exception 'F15 ROUGE F14 : fin prevue % au lieu de %', v->>'fin_prevue_a', v_fin;
+  end if;
+  if jsonb_typeof(v->'ttl_seconds') <> 'number' or (v->>'ttl_seconds')::numeric < 1
+     or (v->>'ttl_seconds')::numeric <> floor((v->>'ttl_seconds')::numeric) then
+    raise exception 'F15 ROUGE F14 : ttl % pour un entretien', v->>'ttl_seconds';
+  end if;
+  raise notice 'F15 OK F14 : entretien, coupure_a NULL, fin prevue servie, ttl % s entier', v->>'ttl_seconds';
+end $$;
 
 -- F8 : les droits.
 do $$
