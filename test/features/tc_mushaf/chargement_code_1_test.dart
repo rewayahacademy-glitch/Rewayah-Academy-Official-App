@@ -1444,8 +1444,10 @@ void main() {
 
     for (final (String nom, bool pourEleve, String attendu, String interdit)
         in <(String, bool, String, String)>[
+          // Revue adverse finale (04/12, point 8) : tout lecteur qui vouvoie
+          // est celui d'un eleve ; le registre « adulte hors eleve », jamais
+          // affiche, est retire avec ses phrases.
           ('eleve adulte', true, 'dites-le à votre enseignant', 'direction'),
-          ('adulte hors eleve', false, 'prévenez la direction', 'enseignant'),
         ]) {
       testWidgets('lecteur, $nom : refus du serveur', (
         WidgetTester tester,
