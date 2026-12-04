@@ -37,6 +37,7 @@ class BilletSalle {
     this.eleveId,
     this.interfaceGuidee = false,
     this.retour,
+    this.tutoiement = false,
   });
 
   /// VISION-RECRUTEMENT (directeur, 14/11/2026) : l'adresse ou ramene la
@@ -52,6 +53,12 @@ class BilletSalle {
 
   /// Vrai quand la salle s'ouvre dans l'Interface guidee de l'eleve [eleveId].
   final bool interfaceGuidee;
+
+  /// Vrai quand l'ecran d'origine tutoie l'eleve (mineur ou Interface
+  /// guidee, la regle de l'Accueil de l'eleve) : l'avant-salle le tutoie
+  /// aussi (C1-FENETRE, revue du pilote du 04/12/2026, point 5). Un
+  /// affichage, jamais un droit.
+  final bool tutoiement;
 
   /// Ouvrir d'abord la preparation de l'enseignant (CLV-03, CL-4.5).
   final bool preparation;

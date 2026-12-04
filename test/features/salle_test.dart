@@ -293,6 +293,7 @@ Future<void> _monterSalle(
   // (`PointEnregistrement`) : on ne peut pas attendre le repos.
   bool auRepos = true,
   String? groupeId,
+  bool tutoiement = false,
   // TRANSITIONS-SALLE : les captures de l'arche prennent la main des la
   // premiere image (0 : aucune image de plus apres le montage).
   int images = 10,
@@ -308,8 +309,11 @@ Future<void> _monterSalle(
       routes: <RouteBase>[
         GoRoute(
           path: Routes.salle,
-          builder: (BuildContext _, GoRouterState _) =>
-              SallePage(seanceId: _seance, groupeId: groupeId),
+          builder: (BuildContext _, GoRouterState _) => SallePage(
+            seanceId: _seance,
+            groupeId: groupeId,
+            tutoiement: tutoiement,
+          ),
         ),
         GoRoute(
           path: Routes.eleve,
@@ -1871,6 +1875,61 @@ void main() {
       // Une seule demande au serveur, aucune connexion a la salle.
       expect(video.demandes, hasLength(1));
       expect(moteur.etatCourant, isNot(EtatSalle.connecte));
+    });
+
+    // Revue du pilote (04/12/2026, point 6) : l'essai de la camera et du
+    // micro est offert a toute personne qui arrive dans l'avant-salle (local,
+    // sans risque, aucun eleve exige) : tuteur seul et direction compris.
+    for (final AppRole role in <AppRole>[AppRole.guardian, AppRole.admin]) {
+      testWidgets('C1-FENETRE : ${role.name} dans l avant-salle, l essai de '
+          'la camera et du micro est offert', (WidgetTester tester) async {
+        final FauxServiceVideo video = FauxServiceVideo(
+          motifARefuser: MotifRefusSalle.acces,
+          detailARefuser: DetailRefusSalle(
+            motif: MotifServeurSalle.pasEncoreOuverte,
+            ouvertureUtc: DateTime.now().toUtc().add(
+              const Duration(minutes: 10),
+            ),
+          ),
+        );
+        await _monterSalle(
+          tester,
+          surcharges: _surcharges(
+            video: video,
+            moteur: FauxMoteurSalle(),
+            preVol: FauxServicePreVol(),
+            role: role,
+          ),
+        );
+        expect(find.text(t.avantSalle.titre), findsOneWidget);
+        expect(find.byKey(const Key('avant-salle-essayer')), findsOneWidget);
+        expect(find.text(t.avantSalle.introSansEssai), findsNothing);
+      });
+    }
+
+    // Revue du pilote (04/12/2026, point 5) : le billet de l'Accueil de
+    // l'eleve porte le tutoiement ; la salle le donne a l'avant-salle.
+    testWidgets('C1-FENETRE : billet tutoye, avant-salle tutoyee', (
+      WidgetTester tester,
+    ) async {
+      final FauxServiceVideo video = FauxServiceVideo(
+        motifARefuser: MotifRefusSalle.acces,
+        detailARefuser: DetailRefusSalle(
+          motif: MotifServeurSalle.pasEncoreOuverte,
+          ouvertureUtc: DateTime.now().toUtc().add(const Duration(minutes: 10)),
+        ),
+      );
+      await _monterSalle(
+        tester,
+        tutoiement: true,
+        surcharges: _surcharges(
+          video: video,
+          moteur: FauxMoteurSalle(),
+          preVol: FauxServicePreVol(),
+        ),
+      );
+      expect(find.text(t.avantSalle.tu.intro), findsOneWidget);
+      expect(find.text(t.avantSalle.intro), findsNothing);
     });
 
     // Relecture du pilote (03/12/2026, point 9), de bout en bout : refus

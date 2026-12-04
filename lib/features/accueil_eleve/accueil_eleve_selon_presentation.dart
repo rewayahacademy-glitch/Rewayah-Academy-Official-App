@@ -10,10 +10,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/mode_accessibilite.dart';
+import '../../core/accessibilite/port_accueil_accessibilite.dart'
+    show donneesAccueilAccessibiliteProvider;
 import '../../core/router/billet_salle.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/group_home_vm.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
+import '../../core/theme/app_metriques.dart';
 import '../acces_finance/acces_finance.dart';
 import 'accueil_accessibilite.dart';
 import 'accueil_eleve_page.dart';
@@ -63,6 +66,16 @@ class AccueilEleveSelonPresentation extends ConsumerWidget {
                       sessionId: seance,
                       emisA: DateTime.now(),
                       groupeId: espace.identite.groupeId,
+                      // C1-FENETRE (revue du pilote, 04/12/2026, point 5) :
+                      // l'avant-salle tutoie comme cet Accueil (mineur, lu
+                      // sur le serveur, ou Interface guidee).
+                      tutoiement:
+                          AppMetriques.of(context).estEnfant ||
+                          (ref
+                                  .read(donneesAccueilAccessibiliteProvider)
+                                  .value
+                                  ?.tutoiement ??
+                              false),
                     ),
                   ),
                 ),

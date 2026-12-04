@@ -196,7 +196,14 @@ class SallePage extends ConsumerStatefulWidget {
     this.interfaceGuidee = false,
     this.cheminCompteRenduControle = Routes.controleurCompteRendu,
     this.retour,
+    this.tutoiement = false,
   });
+
+  /// Vrai quand l'ecran d'origine tutoie l'eleve (mineur ou Interface
+  /// guidee : la regle de l'Accueil de l'eleve), lu dans le billet : les
+  /// phrases de l'avant-salle le tutoient aussi (revue du pilote, 04/12/2026,
+  /// point 5).
+  final bool tutoiement;
 
   /// VISION-RECRUTEMENT (14/11/2026) : l'ecran d'ou l'on vient (le dossier
   /// du candidat pour un entretien), lu dans le billet. Quand il est la, la
@@ -452,10 +459,6 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// l'avant-salle est a l'ecran, rien n'est connecte a LiveKit, et plus rien
   /// n'est demande au serveur avant « Rejoindre la salle ».
   DateTime? _avantSalle;
-
-  /// Qui essaie sa camera et son micro dans l'avant-salle : qui parlera
-  /// (pas l'observateur, D-14, CTRL-PREVOL-1).
-  bool _essaiAvantSalle = true;
 
   /// Vrai pour qui suit le cours : l'eleve, et le compte adulte dont le
   /// serveur sert la capacite « eleve autonome » (EA-ROLE-1, C-24). Un
@@ -934,8 +937,6 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         compte != null &&
         !_suitLesCours(ref.read(sessionProvider)) &&
         compte != AppRole.teacher;
-    // L'enfant qui rejoint depuis l'appareil de son tuteur (D6) parlera.
-    _essaiAvantSalle = !observateur || widget.eleveId != null;
     if (!observateur) {
       final ResultatPreVol mesure = await ref.refresh(preVolProvider.future);
       if (!mounted) {
@@ -2948,7 +2949,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         bandeauHorsLigne: const SizedBox.shrink(),
         child: AvantSalleAncree(
           ouvertureUtc: ouvertureSalle,
-          testerMateriel: _essaiAvantSalle,
+          // Revue du pilote (04/12/2026, point 6) : l'essai de la camera et
+          // du micro est offert a toute personne qui arrive ici (tuteur seul,
+          // direction compris). Il reste sur l'appareil : rien n'est publie,
+          // aucun eleve n'est exige. Le bouton « Essayer » dit donc vrai
+          // partout.
+          testerMateriel: true,
           onRejoindre: () {
             setState(() {
               _avantSalle = null;
@@ -2956,9 +2962,17 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             unawaited(_entrer());
           },
           onRetour: _rentrer,
-          // L'eleve en Interface guidee est tutoye (revue du pilote,
-          // 04/12/2026, point 3).
-          tutoiement: widget.interfaceGuidee,
+          // Revue du pilote (04/12/2026, points 3 et 5) : la regle de
+          // l'Accueil de l'eleve, mineur ou Interface guidee. Le billet le
+          // dit (Accueil de l'eleve, standard et Accessibilite ; tuteur pour
+          // son enfant) ; a defaut, l'age lu sur le serveur, celui que la
+          // salle lit deja (MA-TUTOIEMENT-1), ou l'Interface guidee du compte.
+          tutoiement:
+              widget.tutoiement ||
+              widget.interfaceGuidee ||
+              ref.watch(sessionProvider).interfaceMode ==
+                  InterfaceMode.enfant ||
+              _ageDeLEleve().tutoiement,
         ),
       );
     }
