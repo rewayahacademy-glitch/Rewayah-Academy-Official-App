@@ -122,3 +122,7 @@ Nouvelles PR suivies : #809 chargement des supports, #810 C6, #811 lèvre, #812 
 ## 04/12 02 h 34 UTC (tour programmé)
 
 - Pas de nouvelle PR au-delà de #829. #828, #812 et #805 ont refusionné main (0fcd7a19) : sans conflit, CI en cours. #828 ne touche toujours que `slang.yaml` et l'en-tête (+4/−3). #819 5a0c200f verte : la position transitoire venait du ressort, désormais critique et plus ferme.
+
+## 04/12 03 h 05 UTC (tour programmé)
+
+- Pas de nouvelle PR. #828 verte et sans conflit, mais pas encore fusionnée. #812 verte et sans conflit. #829 c83deceb : la clé par objet photo (URL sans signature) règle le risque d'un autre visage. #818 1e6b4dd8 : « 604 » écrit en dur. #821 1b2e4617 : main (#824) fusionnée correctement (pays de résidence seul, feuille en hauteur pleine). #816 11c13fb1 : D, bandeau sous l'en-tête et le chrono (`zone_protegee.dart`, test de position), donc les 4 arbitrages côté client sont présents ; sans conflit ; CI en attente.
