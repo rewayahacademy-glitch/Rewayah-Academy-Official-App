@@ -5,6 +5,111 @@ plus de tokens. » Ce fichier liste, dans l'ordre, ce qui est prévu et pas fait
 d'ici le jour même (numéro de PR). Registre détaillé : `docs/current/GESTION-ELEVES/LIGNE/taches.json` (branche
 `claude/student-management-redesign-c8uhaq`).
 
+## Mise à jour du 04/12/2026 (pilote) : à lire en premier
+
+Ce qui est faux, bloqué ou non prouvé, d'abord :
+- Le directeur n'a encore rien essayé lui-même en production de ce qui suit : rien n'est « fait » à son sens.
+- Points 1, 2 et 5 du §1 : écrans en production depuis le 04/12 (#822, #823, voir plus bas), **pas encore essayés par
+  le directeur**. Limites connues : toucher une notification poussée ouvre encore la liste et non la demande (seule la
+  cloche ouvre la demande ; il faut une adresse par demande côté serveur) ; une demande à la minute (19:30) n'entre
+  dans aucun regroupement tant qu'une classe ne porte pas de minute ; la page d'une demande ne dit pas « attente
+  dépassée » ; la famille ne voit pas la raison d'une fermeture ; une classe sans enseignant ouverte par un lien
+  direct est introuvable (`groupes_admin()` joint l'enseignant, dette CL-E3) ; « Affecter un enseignant » exige une
+  disponibilité déclarée à l'horaire de la classe (règle écrite, non touchée).
+- Décision attendue du directeur, facturation d'une classe créée sans enseignant : installé, aucune facture tant
+  qu'elle n'a pas d'enseignant, puis facture avant le premier cours ; ses décisions A5 et A8 du 28/11 se contredisent
+  (voir plus bas). À confirmer, ou « facture après la première séance » (nouveau lot).
+- La page « Nos enseignants » (PR #830) est prête techniquement mais **attend la réponse du directeur** : elle rendrait
+  574 personnes visibles de toutes les familles et de tous les élèves (5 enseignants et 569 candidats « En
+  recrutement »), avec leur mot de présentation, et écarterait les 125 candidats sans photo. Rien n'est fusionné ni
+  installé avant sa réponse.
+- Le garde-fou interdit au pilote de fermer une PR ou d'en changer la base : #789, #825 et #826 (remplacées) restent
+  ouvertes, à fermer par le directeur ou sur son ordre de changer le garde-fou.
+- `ci.yml` ne rejoue toujours pas `scenarios_cy_s2`, `scenarios_cl_sans_prof`, `scenarios_horaires_minutes`,
+  `scenarios_vt_demande_rang` ni `scenarios_vitrine_regles` (même blocage qu'au §4 ci-dessous).
+- `scenarios_vitrine_regles.sql` était rouge sur `main` depuis #796 (le cas mixité supposait le réglage fermé) : corrigé
+  dans la PR de ce fichier (le cas ferme lui-même le réglage), vert avec et sans les migrations du 04/12.
+
+En production le 04/12 (fusionné, installé et vérifié par le pilote : empreintes md5 et droits) :
+- **#820 (HORAIRES-MINUTES)** : un créneau publié et le vœu de la famille se choisissent ou s'écrivent au quart d'heure
+  (21:30) ; point 8 du §1. Migration installée (version distante `20261204013341`). Limite connue : une classe ne
+  porte pas de minute (« Créer la classe » depuis des demandes à la minute est refusé) : lot suivant, zone CL.
+- **#827 (VT-DEMANDE-RANG)** : à pertinence égale, la place qui a déjà des demandes passe devant et sa carte dit « Ce
+  créneau ouvre plus vite », jamais un nombre ; point 7 du §1, et levier doux du point 4 (éteindre
+  `vitrine.source_cellules` reste une décision du directeur, non prise). Migration installée (version distante
+  `20261204020017`) ; réglage `vitrine.poids_demandes` = 1 (à monter si le directeur le veut ; aucun écran ne le règle).
+- **#822 (CY-E2)** : la demande en entier depuis la cloche (l'enfant, la famille, le créneau, « Ce qui a déjà été
+  fait », les liens vers les dossiers), le bon geste selon l'origine (jamais « Créer la classe » pour une famille
+  seule), « Proposer un autre créneau » à la minute ; l'ancienne feuille « Voir la demande » supprimée. Point 5 du §1,
+  écrans des points 2 et 6. Sans migration.
+- **#823 (CL-SANS-PROF écrans)** : « Sans enseignant pour l'instant » dans « Créer une classe », « Affecter un
+  enseignant » sur la fiche et dans le menu de la ligne, « Réglages des classes » (mixité des enfants, photo
+  obligatoire, chacune avec un motif), l'accueil de la famille « Classe confirmée, enseignant à venir ». Point 1 du §1.
+  Sans migration. Le déploiement des fonctions Edge du passage de #822 a échoué sur une limite de GitHub au
+  téléchargement de l'outil Supabase, sans effet (aucune fonction touchée) ; celui de #823 a réussi (application et
+  fonctions Edge).
+- **#824 (DRAPEAUX-ENSEIGNANTS 1/3)** : un seul pays, celui du fuseau, et seulement dans la fiche détaillée ; plus aucun
+  pays ni drapeau sous un nom (règle du 03/12 à 21 h 40). Sans migration. Restent : la résidence déclarée encore
+  montrée par deux écrans, l'entrée pour un mineur en Interface guidée, la page « Nos enseignants » (#830) et les
+  visages sur les cartes de la vitrine (3/3, non commencé).
+
+## Mise à jour du 03/12/2026 au soir (pilote) : à lire ensuite
+
+Ce qui est faux, bloqué ou non prouvé, d'abord :
+- Rien de ce paragraphe n'est « fait » au sens du directeur : il n'a encore rien essayé lui-même en production.
+- Les écrans des points 1, 2 et 5 du §1 ne sont pas encore livrés (lots en cours ci-dessous). Une famille ne voit donc
+  pas encore « Classe confirmée, enseignant à venir », ni la prise en charge.
+- Une demande faite sur un créneau à minutes (21:30) n'est jamais regroupée avec d'autres tant que `groupe_creneaux` ne
+  connaît que des heures entières (règle de prudence CY-S2, voulue : elle évite de mettre une famille de 21:30 dans une
+  classe de 21:00). La feuille « Proposer un autre créneau » reste aux heures entières.
+- Trois scénarios de la base sont rouges sur `main` hors CI, avant et après chaque lot (dette, cause à corriger dans
+  les tests eux-mêmes) : `scenarios_cy_s1.sql` cas « deux courriels » (le jeu d'essai dépend du jour où on le joue),
+  `scenarios_suivi_attente.sql` (attend un courriel d'affectation, sans doute dépassé depuis la réduction des courriels
+  du 01/12), `scenarios_fac_e_tarifs_v2.sql` (doublon sur `politiques_commerciales_date_effet_key`).
+- Le conteneur a redémarré le 03/12 vers 23 h 45 et a coupé les quatre agents en cours : leur travail a été retrouvé
+  intact et sauvegardé sur GitHub (branches ci-dessous), puis les agents ont été relancés. Rien n'était perdu.
+
+En production le 03/12 (fusionné, installé et vérifié par le pilote : empreintes md5 et droits) :
+- **#796** : mixité des enfants de 6 à 13 ans allumée par défaut (directeur, 03/12 : « Oui Garde mixité »).
+- **#803 (CY-S2)** : la prise en charge et la proposition d'un autre créneau sont lues par le suivi de la famille
+  (`suivi_demandes_horaires_foyer_v2`) ; la minute du vœu est gardée ; les alertes « demande en attente » sont
+  regroupées en une seule ; une demande se lit en entier en un seul appel (`demande_creneau_direction`) ; les textes
+  poussés des 9 nouveaux événements sont écrits (`supabase/functions/_shared/push/textes.ts`). Points 2, 3 et 6 du §1
+  (serveur), et partie serveur du point 5.
+- **#807 (CL-SANS-PROF, serveur)** : créer une classe et y placer des élèves sans enseignant (`creer_classe`,
+  `creer_classe_creneaux_admin`) ; la classe naît « en attente d'enseignant » ; aucune facture tant qu'elle n'a pas
+  d'enseignant ; dès l'enseignant affecté, la facture part avant le premier cours, sans compter les jours d'avant
+  l'affectation (`private.cl_affectations_enseignant`, `cl_adhesion_facturable`, `cl_debut_prorata`). Point 1 du §1
+  (serveur).
+
+En cours au 03/12 au soir :
+- **CL-SANS-PROF écrans** et **CY-E2** : livrés le 04/12 (#823, #822), voir la mise à jour du 04/12.
+- **HORAIRES-MINUTES** puis **VT-DEMANDE-RANG** : livrés le 04/12 (#820, #827), voir la mise à jour du 04/12.
+- **DRAPEAUX-ENSEIGNANTS** (branches `…-drapeaux`, `…-nos-enseignants`) : règle du directeur du 03/12 à 21 h 40,
+  qui remplace celle de 21 h 05 : « il faut peut-être les laisser dans les détails des profils, et aussi se limiter à
+  un seul pays (celui du fuseau horaire du user) car l'interface commence à être polluer ». Donc aucun drapeau sur un
+  avatar ni dans une liste ; un seul pays, celui du fuseau ; le drapeau dans la fiche détaillée. Page « Nos
+  enseignants » : tous les candidats et enseignants visibles dans l'application sans leur demander (ils ont signé) ;
+  l'affichage sur le site public demande une autorisation à part. La troisième PR (visages sur les cartes de la
+  vitrine) attend VT-DEMANDE-RANG.
+
+Corrections de ce fichier :
+- §3, CL-E3 : les 15 fichiers « sans doute perdus » ne l'étaient pas. Ils sont sauvegardés sur la branche
+  `claude/student-management-redesign-c8uhaq-cl-e3-sauvegarde` (b2ac3da8a1), ni relus ni testés : à reprendre avant
+  d'écrire quoi que ce soit sur le dossier d'une classe. Ne pas fusionner tels quels.
+- §2, point 1 (vidéo) : confié à l'autre session de refonte (PR #804, « C2 : vidéo sobre dans la salle »). Caméra de
+  l'élève silencieux fermée par défaut (directeur, 03/12).
+- §5 : la mixité n'est plus ouverte (tranchée le 03/12, #796). Nouvelle décision ouverte, à demander au directeur :
+  facturation d'une classe créée sans enseignant. Ses décisions du 28/11 se contredisent à la lettre : A5 « premier
+  paiement avant le premier cours » et A8 « aucune facture tant que la classe n'a pas eu sa première séance ». Installé
+  par #807 : aucune facture tant que la classe n'a pas d'enseignant, puis facture avant le premier cours. À confirmer,
+  ou à changer en « facture après la première séance » (nouveau lot).
+- §4 : il faut aussi ajouter à `ci.yml` `scenarios_cy_s2.sql` et `scenarios_cl_sans_prof.sql` (puis ceux des lots en
+  cours à leur fusion). Bloqué : le garde-fou interdit `.github/` aux agents et le directeur ne touche plus GitHub ; il
+  faut un ordre du directeur (autoriser le pilote à modifier `ci.yml`, ou changer le garde-fou).
+- Règle générale du directeur, 03/12 (consigne 29) : « Tout ce qu'on fait on pense d'abord à performance et
+  optimisation BD. » Chaque lot met dans sa PR l'EXPLAIN (ANALYZE, BUFFERS) avant/après de ses lectures.
+
 ## 0. En production le 01/12 (pour savoir d'où l'on part)
 
 - Vitrine famille : places réelles (35 combinaisons de jours × heures déclarées par les enseignants), parcours en étapes
@@ -103,8 +208,8 @@ d'ici le jour même (numéro de PR). Registre détaillé : `docs/current/GESTION
 
 ## 5. Décisions toujours ouvertes
 
-- Mixité des enfants de 6 à 13 ans : par défaut, ou seulement faute d'enseignante ; allumer `classes.mixite_enfants`.
-- Vidéo : 360p ou 420p ; caméra de l'élève fermée par défaut.
+- Facturation d'une classe créée sans enseignant (A5 contre A8) : voir la mise à jour du 03/12 en tête.
+- Vidéo : qualité laissée à l'autre session (« 300 c'est petit, à toi de voir ») ; caméra de l'élève fermée par défaut (tranché le 03/12).
 - D13 (seuil d'ouverture, mis à 2 par le pilote), D14 (âges, rythmes, trois séances par semaine), D1, D2, D3, D4, D8, D11,
   D12 de l'étude des classes (`docs/current/GESTION-CLASSES/ETUDE-DOMAINE.md`).
 - Le guide de l'enseignant contredit l'application : `docs/current/CANDIDATURES/LETTRE-CANDIDATS/REGLES-NOUVELLES.md`
