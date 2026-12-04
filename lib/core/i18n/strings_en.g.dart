@@ -30970,7 +30970,7 @@ class _Traductions$com$messages$images$refus$en extends Traductions$com$messages
 	@override String get reseau => 'The image may not have reached Rewayah. Try again in a moment.';
 	@override String get imageTropGrosse => 'This photo is over 15 MB, or stays too heavy after shrinking. Choose a lighter one.';
 	@override String get imageIllisible => 'This photo cannot be read. Choose another photo.';
-	@override String get limiteLecture => 'Many photos have been opened this hour: this one will show a little later. Try again in a few minutes.';
+	@override String get limiteLecture => 'Many photos have been opened this hour: this photo cannot be shown for now. Tap "Try again" in a few minutes.';
 }
 
 // Path: com.messages.demo.roles
@@ -45803,7 +45803,7 @@ extension on TraductionsEn {
 			'com.messages.images.refus.reseau' => 'The image may not have reached Rewayah. Try again in a moment.',
 			'com.messages.images.refus.imageTropGrosse' => 'This photo is over 15 MB, or stays too heavy after shrinking. Choose a lighter one.',
 			'com.messages.images.refus.imageIllisible' => 'This photo cannot be read. Choose another photo.',
-			'com.messages.images.refus.limiteLecture' => 'Many photos have been opened this hour: this one will show a little later. Try again in a few minutes.',
+			'com.messages.images.refus.limiteLecture' => 'Many photos have been opened this hour: this photo cannot be shown for now. Tap "Try again" in a few minutes.',
 			'com.messages.demo.choisirRole' => 'Choose the point of view for this demo.',
 			'com.messages.demo.roles.tuteur' => 'Family',
 			'com.messages.demo.roles.enseignant' => 'Teacher',

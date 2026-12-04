@@ -13901,7 +13901,7 @@
           "reseau": "The image may not have reached Rewayah. Try again in a moment.",
           "imageTropGrosse": "This photo is over 15 MB, or stays too heavy after shrinking. Choose a lighter one.",
           "imageIllisible": "This photo cannot be read. Choose another photo.",
-          "limiteLecture": "Many photos have been opened this hour: this one will show a little later. Try again in a few minutes."
+          "limiteLecture": "Many photos have been opened this hour: this photo cannot be shown for now. Tap \"Try again\" in a few minutes."
         }
       },
       "demo": {
