@@ -178,6 +178,13 @@ Rien ne change de place. Retour possible vers Tabler : une PR séparée, qui tou
   - la règle ne vaut ni sur ordinateur, où la feuille devient une boîte, ni pour un contenu de page.
   
   Le code cite cet arbitrage, pas DECISION-DEFILEMENT. Le directeur peut le renverser.
+- **Entrée dans la salle à T-5, dernière revue** (C1, PR #813, arbitrage du 04/12/2026).
+  - L'instant de l'appareil est pris au moment où l'heure du serveur est lue, pas au premier dessin. C1 garde la main sur l'ancre, et #816 s'y adapte.
+  - De T-20 à T-5, chaque écran propose « Essayer la caméra et le micro », Journée et Mes classes compris. « Rejoindre la salle » n'apparaît qu'à T-5.
+  - Sans heure du serveur, l'appareil ne décide jamais l'entrée : c'est le contrôle du serveur qui tranche.
+  - L'Interface guidée tutoie aussi dans l'avant-salle.
+  - Un seul mot pour cet instant : « La salle est ouverte ».
+  - La règle des 5 minutes reste écrite en base et dans le Dart, chaque endroit renvoyant à l'autre. Les horloges du serveur ne changent pas dans ce lot.
 - **Alerte urgente et compte au téléphone** (C7, PR #806). Quand une alerte urgente est allumée, l'avatar ouvre une feuille de deux lignes : l'alerte, puis « Mon compte ». Pour une simple nouveauté, un toucher y mène directement.
 
 ## Blocages à annoncer au directeur (règle « Vérité d'abord »)
