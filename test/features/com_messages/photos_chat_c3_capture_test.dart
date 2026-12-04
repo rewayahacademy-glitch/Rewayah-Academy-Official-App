@@ -7,21 +7,33 @@
 // phrase du plafond, l'apercu en erreur, puis le choix de photo refuse et le
 // choix qui n'a pas abouti.
 //
+// Relecture adverse du 04/12, point 5 : l'envoi qui n'a pas abouti (apres la
+// borne de 10 min, a cote d'une photo encore en attente, puis la phrase d'un
+// « Supprimer » en echec) ; le cadre d'erreur sur une miniature peinte (apercu
+// en grand) ; les phrases d'« Enregistrer », une par cause.
+//
 // Le chemin capture est celui du constat du directeur : les adresses signees
 // ne se lisent pas (octets illisibles, comme le GET refuse du navigateur) ;
 // les images peintes sont les octets rendus par le serveur (secours C3).
 
+import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/communications/apercu_image.dart';
 import 'package:rewayah_academy/core/communications/image_bulle.dart';
 import 'package:rewayah_academy/core/communications/image_message.dart';
 import 'package:rewayah_academy/core/communications/textes_fil_communication.dart';
 import 'package:rewayah_academy/core/fichiers/selecteur_image.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart'
+    show horsLigneProvider;
+import 'package:rewayah_academy/core/tc_telechargement/port_enregistrement_fichier.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 import 'package:rewayah_academy/features/com_messages/barre_conversation.dart';
@@ -166,6 +178,62 @@ class _SourceEnEchec implements SourceImagesFil, SecoursImagesFil {
   @override
   AdresseImage? miniatureGardee(String imageId) => null;
 }
+
+/// Relecture adverse du 04/12, point 5 : deux photos envoyees restees « en
+/// attente » sans brouillon local ; [dates] dit quand le serveur les a
+/// creees ; « Supprimer » tombe sur une panne du reseau.
+class _SourceAttente
+    implements SourceImagesFil, SecoursImagesFil, DepotsEnAttenteFil {
+  _SourceAttente(this.dates);
+
+  final Map<String, DateTime> dates;
+
+  @override
+  Future<Map<String, AdresseImage>> miniatures({bool frais = false}) async =>
+      <String, AdresseImage>{};
+
+  @override
+  Future<AdresseImage?> image(String imageId) async => null;
+
+  @override
+  Future<AdresseImage?> octetsMiniature(String imageId) async => null;
+
+  @override
+  Future<AdresseImage?> octetsImage(String imageId) async => null;
+
+  @override
+  AdresseImage? miniatureGardee(String imageId) => null;
+
+  @override
+  Future<DateTime?> creeLe(String imageId) async => dates[imageId];
+
+  @override
+  Future<bool> abandonnerDepot(String imageId) async =>
+      throw const EchecImage(RefusImage.reseau);
+}
+
+/// Le navigateur accepte (ou refuse) la copie de l'image.
+class _Enregistrement implements PortEnregistrementFichier {
+  _Enregistrement({required this.refuse});
+
+  final bool refuse;
+
+  @override
+  Future<String?> enregistrerCopie({
+    required List<int> octets,
+    required String nomFichierPropose,
+    required String typeMime,
+  }) async {
+    if (refuse) throw StateError('refus du navigateur');
+    return 'image.jpg';
+  }
+}
+
+AdresseImage _peinte(Uint8List o) => AdresseImage(
+  url: 'octets:miniature',
+  expireLe: DateTime.utc(2099),
+  octets: o,
+);
 
 Future<void> _laisserCharger(WidgetTester tester) async {
   for (int i = 0; i < 10; i++) {
@@ -380,6 +448,212 @@ void main() {
           expect(find.byKey(FilDiscussion.cleChoixEchec), findsOne);
           await capturerVue(tester, 'C3-PHOTOS/choix-echec-$suffixe');
         });
+
+        testWidgets('envoi non abouti $suffixe', (WidgetTester tester) async {
+          fixerVueCapture(tester, Size(largeur, largeur < 600 ? 844 : 900), 1);
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          final DateTime maintenant = DateTime.utc(2026, 12, 4, 12);
+          const ImageMessage ancienne = ImageMessage(
+            id: 'img-ancienne',
+            largeur: 1200,
+            hauteur: 900,
+            etat: EtatImageMessage.enAttente,
+          );
+          const ImageMessage recente = ImageMessage(
+            id: 'img-recente',
+            largeur: 1200,
+            hauteur: 900,
+            etat: EtatImageMessage.enAttente,
+          );
+          await tester.pumpWidget(
+            hoteCapture(
+              Scaffold(
+                body: SafeArea(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      BarreConversation.libre(
+                        titre: 'Amina',
+                        ligne: ar ? 'ولية أمر' : 'Parent',
+                      ),
+                      Expanded(
+                        child: FilDiscussion(
+                          pleinEcran: true,
+                          horloge: () => maintenant,
+                          messages: <MessageFil>[
+                            MessageFil(
+                              id: 'm1',
+                              auteur: 'Vous',
+                              texte: '[image]',
+                              horodatage: '11:40',
+                              deSoi: true,
+                              instant: DateTime.utc(2026, 12, 4, 11, 40),
+                              image: ancienne,
+                            ),
+                            MessageFil(
+                              id: 'm2',
+                              auteur: 'Vous',
+                              texte: '[image]',
+                              horodatage: '11:59',
+                              deSoi: true,
+                              instant: DateTime.utc(2026, 12, 4, 11, 59),
+                              image: recente,
+                            ),
+                          ],
+                          textes: textesFilCommunication(),
+                          onEnvoyer: (String _) async {},
+                          images: _SourceAttente(<String, DateTime>{
+                            ancienne.id: DateTime.utc(2026, 12, 4, 11, 40),
+                            recente.id: DateTime.utc(2026, 12, 4, 11, 59),
+                          }),
+                          deuxChoixPhoto: false,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+          await _laisserCharger(tester);
+          expect(find.byKey(FilDiscussion.cleEnvoiInabouti), findsOne);
+          expect(find.byKey(FilDiscussion.cleEnvoiEnAttente), findsOne);
+          await capturerVue(tester, 'C3-PHOTOS/envoi-non-abouti-$suffixe');
+
+          await tester.tap(find.byKey(FilDiscussion.cleIconeEchec));
+          await tester.pump();
+          await stabiliser(tester);
+          await tester.tap(find.text(t.com.messages.images.supprimerEchec));
+          await tester.pump();
+          await stabiliser(tester);
+          await _laisserCharger(tester);
+          expect(find.text(t.com.messages.images.abandonReseau), findsOne);
+          await capturerVue(
+            tester,
+            'C3-PHOTOS/envoi-non-abouti-supprimer-echec-$suffixe',
+          );
+        });
+
+        testWidgets('cadre d\'erreur sur miniature peinte $suffixe', (
+          WidgetTester tester,
+        ) async {
+          fixerVueCapture(tester, Size(largeur, largeur < 600 ? 844 : 900), 1);
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          // Le composant de l'apercu, ImageDeBulle, isole : dans l'apercu reel
+          // ce cadre ne dure que le temps du repli (la miniature deja lue,
+          // rendue aussitot) ; ici le repli ne repond pas, pour le montrer.
+          final double l = largeur < 600 ? largeur - 32 : 640;
+          Widget monter(AdresseImage adresse) => hoteCapture(
+            Scaffold(
+              body: Center(
+                child: ImageDeBulle(
+                  image: _envoyee,
+                  taille: TailleImageBulle(l, l * 3 / 4),
+                  adresse: adresse,
+                  secoursComplet: () async =>
+                      throw const EchecImage(RefusImage.reseau),
+                  repli: () => Completer<AdresseImage?>().future,
+                ),
+              ),
+            ),
+          );
+          await tester.pumpWidget(
+            monter(
+              AdresseImage(
+                url: 'https://r2.test/fil/img-envoyee/miniature.webp',
+                expireLe: DateTime.utc(2099),
+                octets: jour,
+              ),
+            ),
+          );
+          await _laisserCharger(tester);
+          // L'image complete (un autre objet) ne se lit pas, et le serveur ne
+          // la rend pas.
+          await tester.pumpWidget(
+            monter(_illisible('https://r2.test/fil/img-envoyee/image.webp')),
+          );
+          await _laisserCharger(tester);
+          await _laisserCharger(tester);
+          expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
+          expect(
+            find.byKey(const ValueKey<String>('image-bulle-dessous')),
+            findsOne,
+          );
+          await capturerVue(
+            tester,
+            'C3-PHOTOS/cadre-erreur-miniature-$suffixe',
+          );
+        });
+
+        // Une capture par phrase d'« Enregistrer » : le nom, le secours du
+        // serveur, le refus du navigateur, hors ligne.
+        for (final (String, Future<AdresseImage?> Function(), bool, bool) c
+            in <(String, Future<AdresseImage?> Function(), bool, bool)>[
+              (
+                'limite',
+                () async => throw const EchecImage(RefusImage.limiteLecture),
+                false,
+                false,
+              ),
+              (
+                'serveur',
+                () async =>
+                    throw const EchecImage(RefusImage.stockageIndisponible),
+                false,
+                false,
+              ),
+              (
+                'delai',
+                () async => throw TimeoutException('lecture'),
+                false,
+                false,
+              ),
+              (
+                'hors-ligne',
+                () async =>
+                    throw const EchecImage(RefusImage.stockageIndisponible),
+                false,
+                true,
+              ),
+              ('absente', () async => null, false, false),
+              ('appareil', () async => _peinte(jour), true, false),
+            ]) {
+          testWidgets('enregistrer ${c.$1} $suffixe', (
+            WidgetTester tester,
+          ) async {
+            fixerVueCapture(
+              tester,
+              Size(largeur, largeur < 600 ? 844 : 900),
+              1,
+            );
+            await tester.runAsync(() => LocaleSettings.setLocale(langue));
+            addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+            await tester.pumpWidget(
+              hoteCapture(
+                ApercuImage(
+                  image: _envoyee,
+                  miniature: _peinte(jour),
+                  adresseComplete: () async => null,
+                  secoursComplet: c.$2,
+                ),
+                surcharges: <Override>[
+                  portEnregistrementFichierProvider.overrideWithValue(
+                    _Enregistrement(refuse: c.$3),
+                  ),
+                  horsLigneProvider.overrideWith(
+                    (Ref _) => Stream<bool>.value(c.$4),
+                  ),
+                ],
+              ),
+            );
+            await _laisserCharger(tester);
+            await tester.tap(find.byKey(ApercuImage.cleEnregistrer));
+            await _laisserCharger(tester);
+            await capturerVue(tester, 'C3-PHOTOS/enregistrer-${c.$1}-$suffixe');
+          });
+        }
       }
     }
   }, skip: sautSansCapture);

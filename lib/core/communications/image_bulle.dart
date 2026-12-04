@@ -852,24 +852,32 @@ class _CercleEnvoi extends StatelessWidget {
 class LigneImageRetiree extends StatelessWidget {
   /// Cree la ligne. C3 (revue finale du 04/12, point 1) : [texte] remplace la
   /// phrase de l'image retiree (photo dont l'envoi n'a pas abouti).
-  const LigneImageRetiree({super.key, this.texte});
+  const LigneImageRetiree({super.key, this.texte, this.encre});
 
   /// La phrase ; `null` : « Image retiree apres 90 jours ».
   final String? texte;
 
+  /// C3 (relecture adverse du 04/12, point 5) : l'encre de la bulle qui porte
+  /// la ligne (la bulle de soi est violette : l'encre attenuee de la page n'y
+  /// se lit pas) ; `null` : l'encre attenuee.
+  final Color? encre;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    final TextStyle corps = palette.inkMuted.applyTo(
-      Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
-    );
+    final Color? encre = this.encre;
+    final TextStyle base =
+        Theme.of(context).textTheme.bodySmall ?? const TextStyle();
+    final TextStyle corps = encre == null
+        ? palette.inkMuted.applyTo(base)
+        : base.copyWith(color: encre);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Icon(
           AppIcons.imageRetiree.repos,
           size: AppSpacing.lg,
-          color: palette.inkMuted.asIconTheme().color,
+          color: encre ?? palette.inkMuted.asIconTheme().color,
         ),
         const SizedBox(width: AppSpacing.sm),
         Flexible(

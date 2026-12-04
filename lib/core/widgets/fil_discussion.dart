@@ -3005,7 +3005,9 @@ class _Bulle extends StatelessWidget {
                     // vide, une fine ligne discrete la dit ; le texte reste
                     // lisible dessous.
                     if (imageRetiree) ...<Widget>[
-                      const LigneImageRetiree(),
+                      LigneImageRetiree(
+                        encre: deSoi ? fond.onBackground : null,
+                      ),
                       if (afficherNom || texte.isNotEmpty) Ecart.vSm,
                     ],
                     if (inaboutie) ...<Widget>[
@@ -3016,6 +3018,7 @@ class _Bulle extends StatelessWidget {
                         texte: envoiInabouti
                             ? t.com.messages.images.envoiInabouti
                             : t.com.messages.images.envoiAttente,
+                        encre: deSoi ? fond.onBackground : null,
                       ),
                       if (afficherNom || texte.isNotEmpty) Ecart.vSm,
                     ],
