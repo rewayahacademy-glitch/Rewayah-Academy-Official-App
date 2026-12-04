@@ -189,3 +189,11 @@ open(sys.argv[2],'w').write('{\n'+',\n'.join(body)+'\n}\n')
 - #816, tête 50d6d626 : CI verte sur main a732a86b. Restent l'ajout du scénario à ci.yml (directeur), le rafraîchissement après #828 et la migration à installer.
 - #814, tête a076e997 : lot 5 rouge. Deux clés com.messages.images.* disent « vérifiez la connexion ». Correctif proposé au pilote : reformuler les deux textes.
 - #828, tête b25f31ec : CI verte (11 succès, 2 sautées), PR clean sur a732a86b. Le garde-fou de l'environnement du pilote a refusé la fusion ; le pilote demande au directeur de la fusionner. L'adjoint ne fusionne pas.
+
+## Tour de 04:39
+
+- Aucune nouvelle PR. main est toujours a732a86b. #828 n'est pas fusionnée : le directeur l'a passée en « prête à relire », et la relecture de Codex a échoué faute de quota.
+- #813, tête 51829580 : main a732a86b fusionnée. La cause du lot 5 est corrigée (`avantSalle.tu.horsLigne` ajoutée à `_permises`). Pour le lot 4, le code commente « un seul bouton plein » (K-56). CI en cours.
+- #821, tête 6d6bbd36 : CI verte sur la base b2c4aeed, pas sur a732a86b. Signalé au pilote.
+- #795, tête 5309aa83 : le registre a été corrigé sur #829 (« verte sur b2c4aeed, pas sur a732a86b »), après mon signalement.
+- Prochain tour à 05:10.
