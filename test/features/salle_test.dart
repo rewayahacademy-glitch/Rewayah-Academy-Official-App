@@ -839,6 +839,52 @@ void main() {
       expect(find.text(t.salle.perdue), findsNothing);
     });
 
+    testWidgets('revue adverse finale (4) : appareil en retard de 10 min, '
+        'connexion perdue apres la fin prevue (heure du serveur) : le serveur '
+        'est interroge, « Seance terminee »', (WidgetTester tester) async {
+      // L'appareil croit la fin dans cinq minutes ; l'heure du serveur (le
+      // chrono ancre) la dit passee depuis cinq minutes.
+      final DateTime appareil = DateTime.now().toUtc();
+      final DateTime fin = appareil.add(const Duration(minutes: 5));
+      final DateTime serveur = appareil.add(const Duration(minutes: 10));
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      final FauxServiceVideo video = FauxServiceVideo(
+        acces0: _acces('student'),
+      );
+      await _monterSalle(
+        tester,
+        surcharges: <Override>[
+          ..._surcharges(
+            video: video,
+            moteur: moteur,
+            preVol: FauxServicePreVol(),
+          ),
+          horlogeChronoProvider.overrideWithValue(() => serveur),
+          bornesSalleProvider.overrideWith(
+            (Ref _, CleBornesSalle _) => BornesChrono(
+              debutUtc: fin.subtract(const Duration(hours: 1)),
+              finPrevueUtc: fin,
+            ),
+          ),
+        ],
+      );
+      moteur.poser(EtatSalle.connecte);
+      await tester.pumpAndSettle();
+      video
+        ..motifARefuser = MotifRefusSalle.acces
+        ..detailARefuser = DetailRefusSalle(
+          motif: MotifServeurSalle.terminee,
+          finUtc: fin,
+          graceMinutes: 0,
+        );
+      moteur.poser(EtatSalle.echec);
+      await tester.pumpAndSettle();
+      expect(video.demandes, hasLength(2), reason: 'le jeton redemande');
+      expect(find.byType(ResultatSeance), findsOneWidget);
+      expect(find.text(t.salle.fin.titre), findsOneWidget);
+      expect(find.text(t.salle.perdue), findsNothing);
+    });
+
     testWidgets('HEURE-PROFIL : le fuseau du profil arrive APRES l ecran de '
         'fin ; l heure passe a celle du profil, la mention disparait', (
       WidgetTester tester,

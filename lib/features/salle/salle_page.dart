@@ -1046,9 +1046,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       acces: acces,
       bornes: _bornesLues(watch: false),
     );
-    if (fin == null || DateTime.now().toUtc().isBefore(fin.finPrevueUtc)) {
-      return;
-    }
+    // Revue adverse finale du 04/12 (point 4) : l'heure du chrono, ancree
+    // au serveur, jamais celle de l'appareil.
+    final DateTime maintenant = ref.read(horlogeChronoProvider)();
+    if (fin == null || maintenant.isBefore(fin.finPrevueUtc)) return;
     _verificationFin = true;
     try {
       await ref
