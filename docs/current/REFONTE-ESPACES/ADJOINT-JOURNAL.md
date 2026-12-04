@@ -299,3 +299,7 @@ Défauts confirmés et renvoyés aux agents. Une CI verte ne prouvait donc pas l
 - #813 : à signaler dès que la CI sera verte après les U+00A0.
 
 Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vérifiés par l'adjoint.
+
+## 04/12 08:13Z
+- #819 98e5096a : 13 contrôles terminés, tous verts (Vercel/Supabase Preview skipped), clean, sur main 6ca6ddeb (0 retard). Signalé au pilote.
+- #813 b8392267 (U+00A0) : 6 lots de tests en cours ; le reste vert. À signaler une fois terminé.
