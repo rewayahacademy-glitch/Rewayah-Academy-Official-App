@@ -66,6 +66,26 @@ fermeture à 15 min (installées et vérifiées).
 | Audit connexion et courriels | PR #800 | document à garder |
 | DRAPEAUX-ENSEIGNANTS (2/3), VT-DEMANDE-RANG | PR #826, #825 (brouillons) | à vérifier puis fusionner |
 
+### 3.1 bis Arrêter Google Traduction (directeur, 04/12/2026 : « on doit arrêter google translate, c'était une mauvaise suggestion »)
+
+Premier lot à la reprise, juste après les inscriptions. Aujourd'hui, `supabase/functions/_shared/courriel/traduction.ts`
+appelle l'API Cloud Translation (clé `GOOGLE_TRADUCTION_CLE`, décision COURRIELS-2 du 23/10) chaque fois qu'un
+courriel n'est pas écrit dans la langue du destinataire, et `_shared/annonces/traduire_annonces.ts` traduit les
+annonces (décision du 21/11). Relevé dans `main` le 04/12 :
+
+- modèles écrits en français : 70 ; en arabe : 69 (il manque `invitation_associe`) ; en anglais : 55. Il manque
+  `admission_precisions`, `admission_recue`, `admission_refusee`, `attente_candidat`, `compte_enseignant_valide`,
+  `coordonnees_versement_changees`, `coordonnees_versement_validees`, `entretien_a_replanifier`, `entretien_rappel`,
+  `entretien_rappel_direction`, `entretien_reserve`, `entretien_tenu`, `invitation_associe`,
+  `invitation_famille_importee` et `message_candidat_recu` ; en espagnol et en portugais : 48 chacun ;
+- les messages libres de la direction (`message_libre`, `nouvelles`) et les annonces passent toujours par Google ;
+- les sujets des courriels de Supabase Auth (lien de connexion) dans chaque langue : à coller par le directeur
+  (`A-COLLER-SUPABASE-AUTH.md`, PE-A1), **non vérifié** en production.
+
+À faire : écrire les modèles manquants (fr, ar, en d'abord, compétence mots-rewayah), puis retirer l'appel à Google.
+Pour les messages libres et les annonces, la direction écrit chaque langue, ou une autre traduction choisie par le
+directeur. Ne pas retirer la clé avant : un échec de traduction envoie le courriel en français.
+
 ### 3.2 Seulement sur ordre du directeur (inchangé)
 
 - H : harmonisation enseignant et famille, Interface guidée, scan d'un autre appareil depuis la
