@@ -16,6 +16,8 @@ import 'garde_fermeture_natif.dart'
 /// armee quand il tient un appel, desarmee des qu'il le rend (Quitter, fin
 /// de seance par le serveur, lien perdu pour de bon). Elle ne depend donc
 /// pas de l'ecran de la salle, qui peut etre reduit pendant l'appel.
+///
+/// Invariant (C6-CHARGEMENT) : seule question `beforeunload` de l'application, sinon l'ecran de mise a jour peut enfermer la personne ; verifie par `test/core/invariant_beforeunload_test.dart`.
 abstract final class GardeFermeture {
   static StreamSubscription<bool>? _suivi;
   static bool _armee = false;
