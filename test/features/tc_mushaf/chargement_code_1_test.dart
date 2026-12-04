@@ -38,6 +38,7 @@ import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/salle_enseignant/page_coran_salle.dart';
 import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart';
+import 'package:rewayah_academy/features/tc_mushaf/vue_focus_classe.dart';
 import 'package:rewayah_academy/features/tc_mushaf/vue_page_mushaf.dart';
 
 import '../../capture/outil_capture.dart';
@@ -155,6 +156,7 @@ Future<void> _monter(
   bool police = true,
   _Reseau? reseau,
   Size taille = const Size(412, 915),
+  Widget? vue,
 }) async {
   fixerVueCapture(tester, taille, 1);
   addTearDown(tester.view.reset);
@@ -165,7 +167,7 @@ Future<void> _monter(
           height: taille.height,
           child: salle
               ? const PageCoranSalle(numero: _page, surCarte: true)
-              : const VuePageMushaf(),
+              : vue ?? const VuePageMushaf(),
         ),
       ),
       surcharges: <Override>[
@@ -395,6 +397,32 @@ void main() {
       await tester.tap(find.text(_reessayer));
       await stabiliser(tester);
       expect(find.byType(PageMadina15), findsOneWidget);
+      await tester.pump(const Duration(seconds: 30));
+      expect(tester.takeException(), isNull);
+    });
+
+    // Revue du pilote (04/12, point 6) : le rendu focus ne dit plus « page
+    // vide » pendant que la page arrive.
+    testWidgets('focus : la page qui arrive attend, puis 20 s, puis '
+        '« Reessayer »', (WidgetTester tester) async {
+      final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable()
+        ..retenue = Completer<void>();
+      await _monter(
+        tester,
+        miseEnPage: miseEnPage,
+        vue: const VueFocusClasse(pageFeuilletee: _page),
+      );
+      expect(find.byType(Skeleton), findsWidgets);
+      expect(find.text(t.eleve.coran.absent), findsNothing);
+
+      await tester.pump(const Duration(seconds: 21));
+      expect(find.text("La page $_page n'est pas arrivée"), findsOneWidget);
+      expect(find.text(_reessayer), findsOneWidget);
+
+      miseEnPage.retenue = null;
+      await tester.tap(find.text(_reessayer));
+      await stabiliser(tester);
+      expect(find.text("La page $_page n'est pas arrivée"), findsNothing);
       await tester.pump(const Duration(seconds: 30));
       expect(tester.takeException(), isNull);
     });
