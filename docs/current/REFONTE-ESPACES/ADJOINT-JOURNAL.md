@@ -382,3 +382,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 21:08Z : #835 fusionnée (main 06fc3335) ; #804, #805, #813, #815, #816, #818 fermées comme fusionnées ; #814 reste ouverte (tête 43a6ef75 hors de #835), à fermer. Migrations à installer : 20261210211000, 20261210212000, 20261210215000 (rappelé au pilote). Déploiement de main en file. #834 sans conflit ; #810 en conflit (i18n, .g.dart, ar_domaines_test, app_delais.dart).
 
 - 21:09Z : #806 (C7, brouillon, rien depuis le 03/12 23:28) en conflit avec 06fc3335 sur test/features/salle_test.dart. À signaler avec le résultat du déploiement.
+
+- 21:09Z : #834 (docs) fusionnée.
