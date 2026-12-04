@@ -91,6 +91,23 @@ export function heureDeCoupureMs(seance: SeanceVue): number {
   return seance.finPrevueMs + seance.depassementMin * 60_000
 }
 
+/// Revue adverse finale du 04/12, second passage (point 5) : vrai quand une
+/// salle qui DEMARRE (`room_started`) doit etre fermee aussitot. LiveKit cree
+/// une salle a la premiere entree (creation automatique, reglage du projet,
+/// qu'aucun droit du jeton n'interdit) et rafraichit lui-meme les jetons des
+/// connectes (un jeton rafraichi vit au moins dix minutes) : apres le
+/// `deleteRoom` de la coupure, une reconnexion peut recreer la salle.
+/// Passe l'heure de la coupure (fin prevue + depassement), un cours ne
+/// rouvre jamais. Un entretien, une reunion ou une seance illisible : non.
+export function fermerSalleQuiDemarre(
+  seance: SeanceVue | null,
+  maintenantMs: number,
+  fermerALaFin: boolean = FERMER_A_LA_FIN_MEME_AVEC_ENSEIGNANT,
+): boolean {
+  if (seance === null || !seance.cours || !fermerALaFin) return false
+  return maintenantMs >= heureDeCoupureMs(seance)
+}
+
 /// Les statuts d'une seance qui ne reprendra pas : la base refuse alors tout
 /// jeton (`autoriser_jeton_video`) ou a deja clos la seance.
 export const STATUTS_FINAUX = [
