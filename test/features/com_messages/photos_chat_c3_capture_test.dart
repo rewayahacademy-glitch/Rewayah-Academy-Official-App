@@ -12,6 +12,9 @@
 // « Supprimer » en echec) ; le cadre d'erreur sur une miniature peinte (apercu
 // en grand) ; les phrases d'« Enregistrer », une par cause.
 //
+// Revue adverse finale du 04/12, point 4 : la liste des miniatures en echec
+// (et le secours aussi) : la phrase et « Reessayer ».
+//
 // Le chemin capture est celui du constat du directeur : les adresses signees
 // ne se lisent pas (octets illisibles, comme le GET refuse du navigateur) ;
 // les images peintes sont les octets rendus par le serveur (secours C3).
@@ -179,14 +182,37 @@ class _SourceEnEchec implements SourceImagesFil, SecoursImagesFil {
   AdresseImage? miniatureGardee(String imageId) => null;
 }
 
+/// Revue adverse finale du 04/12, point 4 : la liste des miniatures echoue
+/// (refus du serveur), le repli et le secours aussi.
+class _ListeEnPanne implements SourceImagesFil, SecoursImagesFil {
+  @override
+  Future<Map<String, AdresseImage>> miniatures({bool frais = false}) async =>
+      throw const EchecImage(RefusImage.stockageIndisponible);
+
+  @override
+  Future<AdresseImage?> image(String imageId) async =>
+      throw const EchecImage(RefusImage.stockageIndisponible);
+
+  @override
+  Future<AdresseImage?> octetsMiniature(String imageId) async =>
+      throw const EchecImage(RefusImage.stockageIndisponible);
+
+  @override
+  Future<AdresseImage?> octetsImage(String imageId) async =>
+      throw const EchecImage(RefusImage.stockageIndisponible);
+
+  @override
+  AdresseImage? miniatureGardee(String imageId) => null;
+}
+
 /// Relecture adverse du 04/12, point 5 : deux photos envoyees restees « en
-/// attente » sans brouillon local ; [dates] dit quand le serveur les a
-/// creees ; « Supprimer » tombe sur une panne du reseau.
+/// attente » sans brouillon local ; [ages] dit l'age de leur depot, tel que
+/// la base le rend ; « Supprimer » tombe sur une panne du reseau.
 class _SourceAttente
     implements SourceImagesFil, SecoursImagesFil, DepotsEnAttenteFil {
-  _SourceAttente(this.dates);
+  _SourceAttente(this.ages);
 
-  final Map<String, DateTime> dates;
+  final Map<String, Duration> ages;
 
   @override
   Future<Map<String, AdresseImage>> miniatures({bool frais = false}) async =>
@@ -205,11 +231,7 @@ class _SourceAttente
   AdresseImage? miniatureGardee(String imageId) => null;
 
   @override
-  Future<DateTime?> creeLe(String imageId) async => dates[imageId];
-
-  /// L'instant du serveur des captures.
-  @override
-  DateTime? maintenantServeur() => DateTime.utc(2026, 12, 4, 12);
+  Future<Duration?> ageDepot(String imageId) async => ages[imageId];
 
   @override
   Future<IssueAbandon> abandonnerDepot(String imageId) async =>
@@ -507,9 +529,9 @@ void main() {
                           ],
                           textes: textesFilCommunication(),
                           onEnvoyer: (String _) async {},
-                          images: _SourceAttente(<String, DateTime>{
-                            ancienne.id: DateTime.utc(2026, 12, 4, 11, 40),
-                            recente.id: DateTime.utc(2026, 12, 4, 11, 59),
+                          images: _SourceAttente(<String, Duration>{
+                            ancienne.id: const Duration(minutes: 20),
+                            recente.id: const Duration(minutes: 1),
                           }),
                           deuxChoixPhoto: false,
                         ),
@@ -537,6 +559,63 @@ void main() {
             tester,
             'C3-PHOTOS/envoi-non-abouti-supprimer-echec-$suffixe',
           );
+        });
+
+        // Revue adverse finale du 04/12, point 4 : la liste des miniatures
+        // echoue, et le secours aussi : la phrase et « Reessayer », jamais le
+        // reflet sans fin.
+        testWidgets('liste en echec $suffixe', (WidgetTester tester) async {
+          fixerVueCapture(tester, Size(largeur, largeur < 600 ? 844 : 900), 1);
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          const ImageMessage photo = ImageMessage(
+            id: 'img-liste',
+            largeur: 1200,
+            hauteur: 900,
+            couleurMoyenne: '#8fb8d8',
+          );
+          await tester.pumpWidget(
+            hoteCapture(
+              Scaffold(
+                body: SafeArea(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      BarreConversation.libre(
+                        titre: 'Amina',
+                        ligne: ar ? 'ولية أمر' : 'Parent',
+                      ),
+                      Expanded(
+                        child: FilDiscussion(
+                          pleinEcran: true,
+                          horloge: () => DateTime.utc(2026, 12, 4, 12),
+                          messages: <MessageFil>[
+                            MessageFil(
+                              id: 'm-liste',
+                              auteur: 'Amina',
+                              texte: '[image]',
+                              horodatage: '11:40',
+                              deSoi: false,
+                              instant: DateTime.utc(2026, 12, 4, 11, 40),
+                              image: photo,
+                            ),
+                          ],
+                          textes: textesFilCommunication(),
+                          onEnvoyer: (String _) async {},
+                          images: _ListeEnPanne(),
+                          deuxChoixPhoto: false,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+          await _laisserCharger(tester);
+          expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
+          expect(find.byKey(ImageDeBulle.cleReflet), findsNothing);
+          await capturerVue(tester, 'C3-PHOTOS/liste-en-echec-$suffixe');
         });
 
         testWidgets('cadre d\'erreur sur miniature peinte $suffixe', (

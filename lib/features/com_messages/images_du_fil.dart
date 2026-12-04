@@ -6,8 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/age_eleve.dart';
-import '../accueil_famille/ancre_horloge_serveur.dart'
-    show ancreServeurProvider;
 import 'port_messages_metier.dart';
 
 /// Les adresses d'images d'un fil, lues par le port : les miniatures en UNE
@@ -23,19 +21,12 @@ class SourceImagesPort
         AbandonImagesFil,
         DepotsEnAttenteFil {
   /// Cree la source du fil [filId].
-  const SourceImagesPort(this._port, this.filId, {this.horlogeServeur});
+  const SourceImagesPort(this._port, this.filId);
 
   final PortMessagesMetier _port;
 
   /// Le fil.
   final String filId;
-
-  /// Verification du 04/12, point 2 : l'instant du serveur, ou `null` sans
-  /// ancre ([instantServeurImagesProvider]).
-  final DateTime? Function()? horlogeServeur;
-
-  @override
-  DateTime? maintenantServeur() => horlogeServeur?.call();
 
   @override
   Future<Map<String, AdresseImage>> miniatures({bool frais = false}) =>
@@ -78,11 +69,11 @@ class SourceImagesPort
   }
 
   @override
-  Future<DateTime?> creeLe(String imageId) {
+  Future<Duration?> ageDepot(String imageId) {
     final PortMessagesMetier port = _port;
     return port is OctetsImagesMessages
-        ? (port as OctetsImagesMessages).creeLeImage(imageId)
-        : Future<DateTime?>.value();
+        ? (port as OctetsImagesMessages).ageDepotImage(imageId)
+        : Future<Duration?>.value();
   }
 
   @override
@@ -130,9 +121,8 @@ class ImagesDuFil {
     PortMessagesMetier port,
     this.filId, {
     required this.peutJoindre,
-    DateTime? Function()? horlogeServeur,
   }) : _port = port,
-       source = SourceImagesPort(port, filId, horlogeServeur: horlogeServeur);
+       source = SourceImagesPort(port, filId);
 
   final PortMessagesMetier _port;
 
@@ -177,19 +167,4 @@ ImagesDuFil imagesDuFil(WidgetRef ref, String filId) => ImagesDuFil(
   ref.read(portMessagesMetierProvider),
   filId,
   peutJoindre: ref.watch(portAgeEleveProvider).ageDeLEleve() != AgeEleve.mineur,
-  horlogeServeur: ref.watch(instantServeurImagesProvider),
 );
-
-/// C3 PHOTOS DU CHAT (verification du 04/12, point 2) : l'instant du serveur
-/// pour juger l'age d'un depot en attente. L'ancre existante
-/// ([ancreServeurProvider], `maintenant_serveur()`, lue une fois et gardee),
-/// avancee du temps ecoule sur l'appareil depuis son arrivee : un appareil a
-/// l'heure fausse ne change rien. Sans ancre, `null` : l'abandon n'est
-/// jamais declare.
-final Provider<DateTime? Function()> instantServeurImagesProvider =
-    Provider<DateTime? Function()>((Ref ref) {
-      final DateTime? ancre = ref.watch(ancreServeurProvider).value;
-      if (ancre == null) return () => null;
-      final Stopwatch ecoule = Stopwatch()..start();
-      return () => ancre.add(ecoule.elapsed);
-    });

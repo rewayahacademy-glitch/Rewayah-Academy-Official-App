@@ -333,17 +333,14 @@ abstract interface class EcouteImagesFil {
 }
 
 /// C3 PHOTOS DU CHAT (relecture adverse du 04/12, points 1 et 2) : une
-/// source qui sait dater le depot d'une image restee « en attente » et
+/// source qui sait dire l'age du depot d'une image restee « en attente » et
 /// l'abandonner. Facultatif, on le teste par `is`.
 abstract interface class DepotsEnAttenteFil {
-  /// La date de creation de l'image [imageId] cote serveur (`cree_le`), ou
-  /// `null` si elle ne se lit pas.
-  Future<DateTime?> creeLe(String imageId);
-
-  /// Verification du 04/12, point 2 : l'instant du SERVEUR (l'ancre lue une
-  /// fois, avancee du temps ecoule sur l'appareil), ou `null` sans ancre :
-  /// l'abandon n'est alors jamais declare. Jamais l'horloge de l'appareil.
-  DateTime? maintenantServeur();
+  /// Revue adverse finale du 04/12, point 2 : l'age du depot de [imageId],
+  /// CALCULE PAR LA BASE (`age_s` de `message_image_lire_depot`), ou `null`
+  /// s'il ne se lit pas. Jamais l'horloge de l'appareil, jamais une ancre :
+  /// l'abandon n'est declare que sur un age rendu par la base.
+  Future<Duration?> ageDepot(String imageId);
 
   /// Abandonne le depot de [imageId] et dit ce qu'il est devenu
   /// ([IssueAbandon]). Echoue par [EchecImage] ou un delai depasse.

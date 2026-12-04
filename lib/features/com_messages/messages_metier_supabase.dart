@@ -985,9 +985,30 @@ class MessagesMetierSupabase
     return lecture;
   }
 
+  /// Revue adverse finale du 04/12, point 2 : l'age du depot, calcule par la
+  /// base (`message_image_lire_depot` rend `age_s`). Un depot que la base ne
+  /// rend plus (`ImageIntentionIndisponible` : plus d'un jour, ou plus en
+  /// attente) est hors delai : « Supprimer » relira son etat. Toute autre
+  /// erreur : `null`, l'age est inconnu et l'abandon n'est pas declare.
   @override
-  Future<DateTime?> creeLeImage(String imageId) async =>
-      (await _lireDepot(imageId))?.creeLe;
+  Future<Duration?> ageDepotImage(String imageId) async {
+    if (!estUuid(imageId)) return null;
+    try {
+      final Object? r = await _appel('message_image_lire_depot', <
+        String,
+        dynamic
+      >{'p_image_id': imageId}).timeout(AppDelais.requeteMax);
+      final Object? age = r is Map ? r['age_s'] : null;
+      return age is num && age >= 0 ? Duration(seconds: age.floor()) : null;
+    } on PostgrestException catch (e) {
+      if (e.message.contains('ImageIntentionIndisponible')) {
+        return AppDelais.depotImageAbandonne;
+      }
+      return null;
+    } on Object {
+      return null;
+    }
+  }
 
   Future<({String etat, DateTime? creeLe})?> _lireDepot(String imageId) async {
     final LireDepotImage? lire = lireDepot;

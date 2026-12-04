@@ -13921,7 +13921,7 @@
         "abandonDelai": "The deletion was not confirmed in time. Try again in a moment.",
         "abandonEnCours": "The photo was not deleted: it may still be uploading from another device. Try again in a few minutes.",
         "abandonIndisponible": "The photo was not deleted: it is no longer waiting to be sent. Reopen the conversation to see it as it is.",
-        "abandonApplication": "The photo was not deleted: the app could not make the request. Reload the page, then try again.",
+        "abandonApplication": "The photo was not deleted: the app could not make the request. Close and reopen the conversation, then try again.",
         "envoiInabouti": "This photo was not sent.",
         "supprimerEchec": "Delete",
         "actionsEchec": "Actions for the unconfirmed message",

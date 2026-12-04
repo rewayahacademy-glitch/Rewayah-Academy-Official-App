@@ -501,9 +501,10 @@ abstract interface class OctetsImagesMessages {
   /// ne l'attend.
   void abandonnerOctetsImage(String filId, String imageId);
 
-  /// Relecture adverse du 04/12, point 1 : la date de creation de l'image
-  /// [imageId] (`cree_le`), ou `null` si elle ne se lit pas.
-  Future<DateTime?> creeLeImage(String imageId);
+  /// Revue adverse finale du 04/12, point 2 : l'age du depot de l'image
+  /// [imageId], calcule par la base (`age_s` de `message_image_lire_depot`),
+  /// ou `null` s'il ne se lit pas.
+  Future<Duration?> ageDepotImage(String imageId);
 
   /// Relecture adverse du 04/12, point 2 : abandonne le depot en attente de
   /// [imageId] et dit ce qu'il est devenu (verification du 04/12, point 1).

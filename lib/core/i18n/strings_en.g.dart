@@ -23207,7 +23207,7 @@ class _Traductions$com$messages$images$en extends Traductions$com$messages$image
 	@override String get abandonDelai => 'The deletion was not confirmed in time. Try again in a moment.';
 	@override String get abandonEnCours => 'The photo was not deleted: it may still be uploading from another device. Try again in a few minutes.';
 	@override String get abandonIndisponible => 'The photo was not deleted: it is no longer waiting to be sent. Reopen the conversation to see it as it is.';
-	@override String get abandonApplication => 'The photo was not deleted: the app could not make the request. Reload the page, then try again.';
+	@override String get abandonApplication => 'The photo was not deleted: the app could not make the request. Close and reopen the conversation, then try again.';
 	@override String get envoiInabouti => 'This photo was not sent.';
 	@override String get supprimerEchec => 'Delete';
 	@override String get actionsEchec => 'Actions for the unconfirmed message';
@@ -46038,7 +46038,7 @@ extension on TraductionsEn {
 			'com.messages.images.abandonDelai' => 'The deletion was not confirmed in time. Try again in a moment.',
 			'com.messages.images.abandonEnCours' => 'The photo was not deleted: it may still be uploading from another device. Try again in a few minutes.',
 			'com.messages.images.abandonIndisponible' => 'The photo was not deleted: it is no longer waiting to be sent. Reopen the conversation to see it as it is.',
-			'com.messages.images.abandonApplication' => 'The photo was not deleted: the app could not make the request. Reload the page, then try again.',
+			'com.messages.images.abandonApplication' => 'The photo was not deleted: the app could not make the request. Close and reopen the conversation, then try again.',
 			'com.messages.images.envoiInabouti' => 'This photo was not sent.',
 			'com.messages.images.supprimerEchec' => 'Delete',
 			'com.messages.images.actionsEchec' => 'Actions for the unconfirmed message',

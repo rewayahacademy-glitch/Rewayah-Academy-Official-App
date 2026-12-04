@@ -13909,7 +13909,7 @@
         "abandonDelai": "La suppression n'a pas été confirmée à temps. Réessayez dans un instant.",
         "abandonEnCours": "La photo n'a pas été supprimée : son envoi est peut-être encore en cours depuis un autre appareil. Réessayez dans quelques minutes.",
         "abandonIndisponible": "La photo n'a pas été supprimée : elle n'est plus en attente d'envoi. Rouvrez la conversation pour la voir telle qu'elle est.",
-        "abandonApplication": "La photo n'a pas été supprimée : l'application n'a pas pu faire la demande. Rechargez la page, puis réessayez.",
+        "abandonApplication": "La photo n'a pas été supprimée : l'application n'a pas pu faire la demande. Fermez puis rouvrez la conversation, puis réessayez.",
         "envoiInabouti": "L'envoi de cette photo n'a pas abouti.",
         "supprimerEchec": "Supprimer",
         "actionsEchec": "Actions du message non confirmé",

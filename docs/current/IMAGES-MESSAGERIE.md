@@ -99,8 +99,11 @@ Après les deux `PUT`. Le serveur lit **les 16 premiers octets** de chaque objet
 type annoncé (JPEG, PNG, WebP), signe en HMAC et la base passe l'image à `confirmee`. Réponse 200 :
 `{ "phase": "pret", "image_id": "...", "etat": "confirmee" }`. Les autres parties du fil reçoivent
 le signal temps réel « message » (`com_signaux`) et relisent le fil. Si le contenu n'est pas du type
-annoncé, les deux objets sont retirés, le dépôt est abandonné (`supprimee`) et la réponse est
-`contenu_different`.
+annoncé, les deux objets sont retirés, puis le dépôt est abandonné (`supprimee`) **sans le délai de 10
+minutes** par `message_image_abandonner_contenu_refuse(image_id, auteur)`, exécutable par `service_role`
+seulement (revue adverse finale du 04/12, point 1) ; la réponse est `contenu_different`. Un échec du
+retrait laisse la ligne « en attente » (la purge de nuit la reprend) ; un échec de la RPC est journalisé
+avec son code et son message.
 
 ### 3.3 `annuler`
 
@@ -353,7 +356,9 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
   20 fois plus d'octets). **Seau à fuite** de 6 000 points, qui se vide de 6 000 points par heure
   (1 point toutes les 0,6 s) : aucune frontière d'heure, donc aucun double débit à l'heure pleine. Un
   refus ne fait pas monter le niveau. Au-delà : **429 `limite_lecture`**, que la bulle dit en clair
-  (`com.messages.images.refus.limiteLecture`). Base muette : 503 `stockage_indisponible`, jamais un permis.
+  (`com.messages.images.refus.limiteLecture`). Débit en échec dans la base : la cause vraie (`refusBase`,
+  500 `depot_impossible` pour une erreur inconnue), jamais un permis, et le code et le message de l'erreur
+  sont journalisés (revue adverse finale du 04/12, point 5).
   *Calcul* : usage intense = 3 fils de 200 photos parcourus deux fois sans aucune mémoire du client
   (1 200 points) plus 60 aperçus en grand (1 200 points), soit 2 400 points, 2,5 fois sous le plafond ;
   avec la mémoire du client (24 Mo), le second parcours ne coûte rien (1 800 points). Mesure locale sur
@@ -514,13 +519,9 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
     que les lignes non supprimées : le refus de la RPC seul ne protégerait pas un dépôt en cours).
     Migration `20261210212000` (non installée au 04/12 : réécrite, `CREATE OR REPLACE` à signature
     identique, porte candidat de `20261129500000` conservée, aucun DROP, DELETE ni TRUNCATE). Côté client,
-    l'âge se mesure à l'instant du serveur (`instantServeurImagesProvider`, construit sur l'ancre
-    existante `ancreServeurProvider` de `ancre_horloge_serveur.dart` ; `ancreServeurMesureeProvider` n'existe
-    pas dans le dépôt). Sans ancre, l'abandon n'est jamais dit. Coût : une lecture de `maintenant_serveur`
-    si aucun écran ne l'a déjà faite. **Limite** : après un échec local d'envoi, « Supprimer » (retrait
-    local, annulation envoyée sans attendre) est refusé par le serveur pendant 10 min ; la bulle disparaît
-    chez l'auteur, mais à la lecture suivante il voit « pas encore arrivée », puis « n'a pas abouti »
-    avec « Supprimer ». Les autres participants ne voient jamais un message en attente ;
+    l'âge vient de la base (remplacé par la revue adverse finale du 04/12, point 2 : l'ancre de
+    `ancreServeurProvider` vaut toujours `null` en production, faute de `lireMaintenantServeur` dans
+    `portSeancesFamilleProvider`, DB-TRV-07 ; `instantServeurImagesProvider` est supprimé) ;
   - *point 3* : la place d'une image complète est libérée au plus tard 90 s + 30 s
     (`AppDelais.finTardiveMax`) après son départ, même si l'appel ne finit jamais ;
   - *point 4* : quand la réponse tardive arrive, une relance encore en file relit `_octetsLus` au moment
@@ -531,11 +532,56 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
     (EA-HL-DOUBLE-1d, lot 5 de la CI rouge) ;
   - contre-épreuves : chaque nouveau test Flutter, le test Deno et les scénarios SQL échouent sans leur
     correctif.
+- **Revue adverse finale du 04/12 (PR #814, 7 points), ce qui change** :
+  - *point 1, contenu refusé à la confirmation* : voir §3.2. Avant, `confirmer` retirait les objets puis
+    appelait `message_image_annuler`, que le délai de 10 min refusait toujours (la confirmation arrive dans
+    les 10 min des liens PUT) ; l'erreur, rendue dans `{ error }`, n'était pas lue : objets retirés, ligne
+    « en attente » jusqu'à la nuit. Scénario : `scenarios_images_messagerie.sql` §5 ter (droits :
+    `service_role` seulement ; un compte est refusé, 42501 ; paramètres nuls, 22023 ; autre auteur, sans
+    effet ; dépôt de moins de 10 min passé à `supprimee`, une fois ; message plus rendu à son auteur) ;
+  - *point 2, l'âge d'un dépôt en attente* : `DepotsEnAttenteFil.ageDepot` rend l'âge **calculé par la
+    base** (`age_s` de `message_image_lire_depot`, appelée directement par le client, droit
+    `authenticated`, porte de l'auteur). Ni horloge de l'appareil, ni ancre. L'abandon est dit quand cet
+    âge passe `AppDelais.depotImageAbandonne` (10 min). Sous la borne, une minuterie fait **relire** l'âge
+    à la base au moment où il devrait la passer (marge `AppDelais.margeAgeDepot`, 5 s) : la décision reste
+    à l'âge relu. Âge illisible : relu après `AppDelais.relectureAgeDepot` (1 min), jamais d'abandon. La
+    base ne rend plus le dépôt (`ImageIntentionIndisponible` : plus d'un jour, ou plus en attente) : hors
+    délai, « Supprimer » relit l'état (image confirmée entre-temps : elle s'affiche). Test par les
+    providers de production (`imagesDuFil`, `SourceImagesPort`, `MessagesMetierSupabase`) :
+    `test/features/com_messages/photos_chat_c3_revue_finale_test.dart` ;
+  - *point 3, « Supprimer » sur une bulle locale en échec dans les 10 min* : la copie du serveur reste
+    masquée chez l'auteur (`_inaboutisSupprimes`). Sur `depot_en_cours` (409), l'âge est lu à la base et
+    l'abandon repart quand il passe la borne (illisible : 1 min plus tard) ; abandonné, le message reste
+    masqué ; image confirmée entre-temps, elle revient ; échec vrai (réseau, refus du serveur, délai), la
+    bulle revient avec sa phrase et « Supprimer ». Plus aucune erreur avalée sur ce chemin. **Limite** :
+    la relance vit dans le fil ouvert ; fil fermé avant la borne, le message en attente revient à la
+    lecture suivante, « pas encore arrivée » puis « n'a pas abouti » avec « Supprimer » (point 2) ;
+  - *point 4, la liste des miniatures en échec* (délai de 20 s, 5xx, réseau) : chaque photo confirmée sans
+    adresse lance son repli et le secours du serveur au lieu du reflet sans fin ; si tout échoue, la bulle
+    dit sa phrase avec « Réessayer ». La liste est relue au retour du réseau (`horsLigneProvider`). Captures R3 `liste-en-echec-*` (390 et 1440, fr et ar) ;
+  - *point 5* : voir le plafond ci-dessus ;
+  - *point 6* : `abandonApplication` dit « Fermez puis rouvrez la conversation, puis réessayez. » (fr, en,
+    ar) : « Rechargez la page » était faux dans les applications Android et iOS ;
+  - *point 7, l'ancienne application (celle de `main` avant cette PR)* : après l'installation de la
+    migration et le redéploiement de `message-image-depot`, son « Supprimer » sur une bulle d'image en
+    échec appelle `annuler` sans attendre et avale l'erreur. Dans les 10 min du dépôt (presque toujours),
+    le serveur refuse (409 `depot_en_cours`) : le dépôt reste « en attente », et le message revient chez
+    son auteur à la lecture suivante du fil, parfois comme dernier message de la liste des fils. Cette
+    ancienne version ne sait pas l'afficher autrement que comme une bulle sans photo et sans
+    « Supprimer » ; rien ne termine l'abandon côté serveur avant la purge de la nuit (dépôts de plus d'un
+    jour, tâche de 03:41). Les autres participants ne voient jamais ce message. La limite dure tant qu'un
+    appareil garde l'ancienne version en mémoire (onglet ouvert, PWA non rechargée) ;
+  - *non joués par la CI* : `scenarios_images_messagerie.sql`, `scenarios_image_candidat.sql` et
+    `scenarios_c3_photos_octets_debit.sql` ne sont pas nommés dans `ci.yml` (liste du directeur) : rejoués
+    à la main sur un Postgres nu (stub, toutes les migrations, puis chaque scénario).
 - **Coût** : rien de plus tant que les adresses se lisent ; en cas d'échec, une requête à la base par
   appel groupé (la RPC de lecture, déjà mesurée) plus le débit du plafond, et les octets passent par la
   fonction Edge au lieu de R2 directement.
 - **À installer par le pilote** : la migration `20261210212000_c3_photos_octets_debit.sql` **avant** de
   redéployer `message-images-lecture` (sans elle, le secours répond 503) **et** `message-image-depot`
   (vérification du 04/12, point 2 : sans la migration, `age_s` manque et seule la RPC refuse, après le
-  retrait des objets). Le scénario
+  retrait des objets ; revue adverse finale, point 1 : sans la migration,
+  `message_image_abandonner_contenu_refuse` manque et l'abandon d'un contenu refusé est journalisé en
+  échec, la ligne restant « en attente » jusqu'à la purge). Le client lit `age_s` directement : sans la
+  migration, l'âge est illisible et l'abandon n'est jamais dit. Le scénario
   `supabase/tests/scenarios_c3_photos_octets_debit.sql` est à nommer dans `ci.yml`.

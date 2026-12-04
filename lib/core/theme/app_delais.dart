@@ -83,6 +83,16 @@ abstract final class AppDelais {
   /// la marge est large.
   static const Duration depotImageAbandonne = Duration(minutes: 10);
 
+  /// C3 PHOTOS DU CHAT (revue adverse finale du 04/12, points 2 et 3) : l'age
+  /// d'un depot rendu par la base est relu juste apres le moment ou il
+  /// devrait passer [depotImageAbandonne], avec cette marge (la decision
+  /// reste a l'age relu, jamais a la minuterie).
+  static const Duration margeAgeDepot = Duration(seconds: 5);
+
+  /// C3 PHOTOS DU CHAT (revue adverse finale du 04/12, points 2 et 3) : un
+  /// age de depot illisible (reseau, base) est relu apres ce delai.
+  static const Duration relectureAgeDepot = Duration(minutes: 1);
+
   /// C3 PHOTOS DU CHAT (verification du 04/12, point 3) : apres la borne
   /// d'une image complete ([depotImageMax]), sa place dans la file est rendue
   /// au plus tard apres ce delai, meme si l'appel ne finit jamais.

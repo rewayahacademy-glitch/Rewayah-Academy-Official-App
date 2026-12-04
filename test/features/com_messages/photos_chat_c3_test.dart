@@ -1678,9 +1678,10 @@ void main() {
     );
 
     // Relecture adverse du 04/12, points 1 et 2 : l'abandon d'un depot n'est
-    // prouve que par l'age de l'image cote serveur (cree_le) ; « Supprimer »
-    // attend la reponse du serveur.
-    DateTime maintenant = DateTime.utc(2026, 12, 4, 12);
+    // prouve que par son age ; revue adverse finale du 04/12, point 2 : cet
+    // age est celui que rend la BASE (`age_s`), jamais l'heure de l'appareil.
+    // « Supprimer » attend la reponse du serveur.
+    final DateTime maintenant = DateTime.utc(2026, 12, 4, 12);
     Future<void> monter(
       WidgetTester tester,
       _SourceEnAttente source, {
@@ -1694,8 +1695,8 @@ void main() {
             textes: textesFilCommunication(),
             onEnvoyer: (String _) async {},
             images: source,
-            // Verification du 04/12, point 2 : l'appareil avance d'une heure ;
-            // seul l'instant du serveur juge l'age d'un depot.
+            // L'appareil avance d'une heure : seul l'age rendu par la base
+            // juge un depot.
             horloge: () => maintenant.add(const Duration(hours: 1)),
           ),
           defilant: false,
@@ -1718,11 +1719,9 @@ void main() {
         '10 min, l\'envoi non abouti et « Supprimer »', (
       WidgetTester tester,
     ) async {
-      maintenant = DateTime.utc(2026, 12, 4, 12);
       final _SourceEnAttente source = _SourceEnAttente(
         png,
-        serveur: () => maintenant,
-        date: maintenant.subtract(const Duration(minutes: 1)),
+        age: const Duration(minutes: 1),
       );
       await monter(tester, source);
       expect(find.byKey(FilDiscussion.cleEnvoiEnAttente), findsOne);
@@ -1730,20 +1729,23 @@ void main() {
       expect(find.text(t.com.messages.images.envoiInabouti), findsNothing);
       expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
       expect(find.byType(ImageDeBulle), findsNothing);
-      // Neuf minutes plus tard : la borne est atteinte, le fil se repeint.
-      maintenant = maintenant.add(const Duration(minutes: 9));
-      await tester.pump(const Duration(minutes: 9));
+      expect(source.lectures, 1);
+      // Neuf minutes plus tard, la base rend un age qui passe la borne : le
+      // fil le relit au moment voulu et se repeint.
+      source.age = const Duration(minutes: 10, seconds: 5);
+      await tester.pump(const Duration(minutes: 9) + AppDelais.margeAgeDepot);
+      await tester.pump();
+      await tester.pump();
+      expect(source.lectures, 2, reason: 'l\'age est relu, pas calcule');
       expect(find.text(t.com.messages.images.envoiInabouti), findsOne);
       expect(find.byKey(FilDiscussion.cleEnvoiInabouti), findsOne);
       expect(find.byKey(FilDiscussion.cleIconeEchec), findsOne);
       expect(find.byType(ImageDeBulle), findsNothing);
     });
 
-    testWidgets('point 1 : date de creation illisible : l\'attente seule, '
+    testWidgets('point 1 : age illisible : l\'attente seule, '
         'jamais l\'abandon', (WidgetTester tester) async {
-      maintenant = DateTime.utc(2026, 12, 4, 12);
-      await monter(tester, _SourceEnAttente(png, serveur: () => maintenant));
-      maintenant = maintenant.add(const Duration(hours: 1));
+      await monter(tester, _SourceEnAttente(png));
       await tester.pump(const Duration(hours: 1));
       expect(find.text(t.com.messages.images.envoiAttente), findsOne);
       expect(find.text(t.com.messages.images.envoiInabouti), findsNothing);
@@ -1774,13 +1776,11 @@ void main() {
 
     testWidgets('point 1 : chez un autre que l\'auteur, l\'envoi non abouti '
         'sans « Supprimer »', (WidgetTester tester) async {
-      maintenant = DateTime.utc(2026, 12, 4, 12);
       await monter(
         tester,
         _SourceEnAttente(
           png,
-          serveur: () => maintenant,
-          date: maintenant.subtract(const Duration(minutes: 11)),
+          age: const Duration(minutes: 11),
         ),
         deSoi: false,
       );
@@ -1790,11 +1790,9 @@ void main() {
 
     testWidgets('point 2 : « Supprimer », le serveur abandonne le depot : le '
         'message disparait', (WidgetTester tester) async {
-      maintenant = DateTime.utc(2026, 12, 4, 12);
       final _SourceEnAttente source = _SourceEnAttente(
         png,
-        serveur: () => maintenant,
-        date: maintenant.subtract(const Duration(minutes: 11)),
+        age: const Duration(minutes: 11),
         reponse: () async => IssueAbandon.abandonne,
       );
       await monter(tester, source);
@@ -1811,11 +1809,9 @@ void main() {
         'entre-temps : elle s\'affiche, sans phrase d\'echec', (
       WidgetTester tester,
     ) async {
-      maintenant = DateTime.utc(2026, 12, 4, 12);
       final _SourceEnAttente source = _SourceEnAttente(
         png,
-        serveur: () => maintenant,
-        date: maintenant.subtract(const Duration(minutes: 11)),
+        age: const Duration(minutes: 11),
         reponse: () async => IssueAbandon.confirmee,
       );
       await monter(tester, source);
@@ -1829,10 +1825,6 @@ void main() {
     final Map<String, (Future<IssueAbandon> Function(), String Function())>
     echecs = <String, (Future<IssueAbandon> Function(), String Function())>{
       // Verification du 04/12, point 1 : une phrase vraie par cause.
-      'depot peut-etre en cours (moins de 10 min au serveur)': (
-        () async => throw const EchecImage(RefusImage.depotEnCours),
-        () => t.com.messages.images.abandonEnCours,
-      ),
       'depot plus en attente, etat illisible': (
         () async => throw const EchecImage(RefusImage.depotIndisponible),
         () => t.com.messages.images.abandonIndisponible,
@@ -1860,13 +1852,11 @@ void main() {
     ) {
       testWidgets('point 2 : « Supprimer » echoue ($nom) : sa phrase, le '
           'message reste', (WidgetTester tester) async {
-        maintenant = DateTime.utc(2026, 12, 4, 12);
-        await monter(
+          await monter(
           tester,
           _SourceEnAttente(
             png,
-            serveur: () => maintenant,
-            date: maintenant.subtract(const Duration(minutes: 11)),
+              age: const Duration(minutes: 11),
             reponse: c.$1,
           ),
         );
@@ -1886,13 +1876,11 @@ void main() {
     testWidgets('verification point 1 : « Supprimer », l\'image est deja '
         'retiree (ou de plus d\'un jour) : le message n\'est plus montre, sans '
         'phrase d\'echec', (WidgetTester tester) async {
-      maintenant = DateTime.utc(2026, 12, 4, 12);
       await monter(
         tester,
         _SourceEnAttente(
           png,
-          serveur: () => maintenant,
-          date: maintenant.subtract(const Duration(days: 2)),
+          age: const Duration(days: 2),
           reponse: () async => IssueAbandon.retiree,
         ),
       );
@@ -1904,34 +1892,15 @@ void main() {
       expect(find.text(t.com.messages.images.abandonServeur), findsNothing);
     });
 
-    testWidgets('verification point 2 : sans instant du serveur, une image '
-        'vieille d\'un jour n\'est jamais declaree abandonnee', (
+    testWidgets('verification point 2 : l\'appareil avance d\'une heure, la '
+        'base dit 2 min : toujours « pas encore arrivee »', (
       WidgetTester tester,
     ) async {
-      maintenant = DateTime.utc(2026, 12, 4, 12);
       await monter(
         tester,
         _SourceEnAttente(
           png,
-          date: maintenant.subtract(const Duration(days: 1)),
-        ),
-      );
-      expect(find.text(t.com.messages.images.envoiAttente), findsOne);
-      expect(find.text(t.com.messages.images.envoiInabouti), findsNothing);
-      expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
-    });
-
-    testWidgets('verification point 2 : l\'appareil avance d\'une heure, le '
-        'serveur dit 2 min : toujours « pas encore arrivee »', (
-      WidgetTester tester,
-    ) async {
-      maintenant = DateTime.utc(2026, 12, 4, 12);
-      await monter(
-        tester,
-        _SourceEnAttente(
-          png,
-          serveur: () => maintenant,
-          date: maintenant.subtract(const Duration(minutes: 2)),
+          age: const Duration(minutes: 2),
         ),
       );
       expect(find.text(t.com.messages.images.envoiAttente), findsOne);
@@ -1942,13 +1911,11 @@ void main() {
         'l\'horloge, jamais l\'icone de l\'image retiree', (
       WidgetTester tester,
     ) async {
-      maintenant = DateTime.utc(2026, 12, 4, 12);
       await monter(
         tester,
         _SourceEnAttente(
           png,
-          serveur: () => maintenant,
-          date: maintenant.subtract(const Duration(minutes: 1)),
+          age: const Duration(minutes: 1),
         ),
       );
       final Finder ligne = find.byKey(FilDiscussion.cleEnvoiEnAttente);
@@ -2572,23 +2539,23 @@ class _SourceRefusee implements SourceImagesFil, SecoursImagesFil {
       gardee ? _octets('octets:m:$imageId', png) : null;
 }
 
-/// Relecture adverse du 04/12, points 1 et 2 : une source qui date le depot
-/// d'une image en attente et l'abandonne selon [reponse].
+/// Relecture adverse du 04/12, points 1 et 2 : une source qui dit l'age du
+/// depot d'une image en attente, tel que la base le rend, et l'abandonne
+/// selon [reponse].
 class _SourceEnAttente extends _SourceRefusee implements DepotsEnAttenteFil {
-  _SourceEnAttente(super.png, {this.date, this.reponse, this.serveur});
+  _SourceEnAttente(super.png, {this.age, this.reponse});
 
-  final DateTime? date;
+  /// L'age rendu par la base ; `null` : illisible.
+  Duration? age;
   final Future<IssueAbandon> Function()? reponse;
-
-  /// L'instant du serveur ; `null` : aucune ancre.
-  final DateTime Function()? serveur;
   final List<String> abandons = <String>[];
+  int lectures = 0;
 
   @override
-  Future<DateTime?> creeLe(String imageId) async => date;
-
-  @override
-  DateTime? maintenantServeur() => serveur?.call();
+  Future<Duration?> ageDepot(String imageId) async {
+    lectures++;
+    return age;
+  }
 
   @override
   Future<IssueAbandon> abandonnerDepot(String imageId) {

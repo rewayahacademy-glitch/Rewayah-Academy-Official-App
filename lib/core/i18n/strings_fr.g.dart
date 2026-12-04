@@ -47657,8 +47657,8 @@ class Traductions$com$messages$images$fr {
 	/// fr: 'La photo n'a pas été supprimée : elle n'est plus en attente d'envoi. Rouvrez la conversation pour la voir telle qu'elle est.'
 	String get abandonIndisponible => 'La photo n\'a pas été supprimée : elle n\'est plus en attente d\'envoi. Rouvrez la conversation pour la voir telle qu\'elle est.';
 
-	/// fr: 'La photo n'a pas été supprimée : l'application n'a pas pu faire la demande. Rechargez la page, puis réessayez.'
-	String get abandonApplication => 'La photo n\'a pas été supprimée : l\'application n\'a pas pu faire la demande. Rechargez la page, puis réessayez.';
+	/// fr: 'La photo n'a pas été supprimée : l'application n'a pas pu faire la demande. Fermez puis rouvrez la conversation, puis réessayez.'
+	String get abandonApplication => 'La photo n\'a pas été supprimée : l\'application n\'a pas pu faire la demande. Fermez puis rouvrez la conversation, puis réessayez.';
 
 	/// fr: 'L'envoi de cette photo n'a pas abouti.'
 	String get envoiInabouti => 'L\'envoi de cette photo n\'a pas abouti.';
@@ -79770,7 +79770,7 @@ extension on Traductions {
 			'com.messages.images.abandonDelai' => 'La suppression n\'a pas été confirmée à temps. Réessayez dans un instant.',
 			'com.messages.images.abandonEnCours' => 'La photo n\'a pas été supprimée : son envoi est peut-être encore en cours depuis un autre appareil. Réessayez dans quelques minutes.',
 			'com.messages.images.abandonIndisponible' => 'La photo n\'a pas été supprimée : elle n\'est plus en attente d\'envoi. Rouvrez la conversation pour la voir telle qu\'elle est.',
-			'com.messages.images.abandonApplication' => 'La photo n\'a pas été supprimée : l\'application n\'a pas pu faire la demande. Rechargez la page, puis réessayez.',
+			'com.messages.images.abandonApplication' => 'La photo n\'a pas été supprimée : l\'application n\'a pas pu faire la demande. Fermez puis rouvrez la conversation, puis réessayez.',
 			'com.messages.images.envoiInabouti' => 'L\'envoi de cette photo n\'a pas abouti.',
 			'com.messages.images.supprimerEchec' => 'Supprimer',
 			'com.messages.images.actionsEchec' => 'Actions du message non confirmé',
