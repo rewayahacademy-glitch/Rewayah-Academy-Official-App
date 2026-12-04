@@ -1799,6 +1799,7 @@
       "seanceTermineeDetail": "أُغلقت القاعة. يمكنك العودة إلى الصفحة الرئيسية."
     },
     "finSeance": {
+      "entendreCloche": "استمع إلى الجرس",
       "finieTitre": "انتهت الحصة.",
       "fermeA": "تُغلق القاعة الساعة ⁨{heure}⁩.",
       "fermeDansTitre(plural)": {

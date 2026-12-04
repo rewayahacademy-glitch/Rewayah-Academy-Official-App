@@ -148,6 +148,10 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     return c == null ? 0 : secondesAvantCoupure(c, _instant);
   }
 
+  /// Revue finale du 04/12 (point 5) : au telephone, la phrase de la fin ne
+  /// reste que sa duree normale, meme quand le son a ete refuse.
+  bool dureeCourte = false;
+
   /// Ce que l'ecran de la salle (ou l'ile) dit de la salle : seance, fin,
   /// conduite, et si la salle est tenue. Rien n'est relu si rien ne change.
   void configurer({
@@ -205,8 +209,20 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Retour d'arriere-plan : un minuteur a pu dormir, tout se relit.
-    if (state == AppLifecycleState.resumed) evaluer();
+    // Retour d'arriere-plan (onglet cache, appareil en veille) : un minuteur
+    // a pu dormir, tout se relit. Revue finale du 04/12 (point 4) :
+    // l'avertissement expire pendant que l'onglet etait cache revient pour
+    // toute sa duree si la salle est toujours dans ses cinq minutes.
+    if (state != AppLifecycleState.resumed || _libere) return;
+    final FinDeSalle? fin = _fin;
+    if (fin != null && _actif && _enseignant) {
+      final DateTime m = _maintenant();
+      if (phaseFinSalle(fin, m) == PhaseFinSalle.avertissement &&
+          !(_avertissementJusqua?.isAfter(m) ?? false)) {
+        _avertissementJusqua = m.add(maintienAvertissementFin);
+      }
+    }
+    evaluer();
   }
 
   /// Relit l'heure et la phase (l'heure du serveur vient d'arriver, un
@@ -325,9 +341,10 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   /// La phrase de la fin reste jusqu'a [jusqua] ; cloche muette, jusqu'au
-  /// compte a rebours (sans heure de coupure : toujours).
+  /// compte a rebours (sans heure de coupure : toujours), sauf au telephone
+  /// ([dureeCourte]) : sa duree normale.
   DateTime? _jusquAuCompte(DateTime jusqua, DateTime? coupure) {
-    if (!_clocheMuette) return jusqua;
+    if (!_clocheMuette || dureeCourte) return jusqua;
     return coupure?.subtract(dureeCompteARebours);
   }
 
@@ -338,15 +355,34 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
     memoire.noter(_seanceId, _maintenant());
+    final DateTime jusqua = _finieJusqua ?? _maintenant();
     unawaited(
       _cloche().sonner().then((bool jouee) {
         if (jouee || _libere) return;
-        // Son refuse : la phrase reste a l'ecran jusqu'au compte a rebours.
+        // Son refuse : la phrase dit « Entendre la cloche » ; elle reste
+        // jusqu'au compte a rebours, sauf au telephone (sa duree normale).
         _clocheMuette = true;
-        _finieJusqua = coupure?.subtract(dureeCompteARebours);
+        _finieJusqua = dureeCourte
+            ? jusqua
+            : coupure?.subtract(dureeCompteARebours);
         evaluer();
       }),
     );
+  }
+
+  /// Revue finale du 04/12 (point 5) : « Entendre la cloche », touche par la
+  /// personne (ce toucher est le geste que le navigateur attend).
+  Future<void> entendreCloche() async {
+    final bool jouee = await _cloche().sonner();
+    if (!jouee || _libere) return;
+    _clocheMuette = false;
+    // La cloche entendue, la phrase ne reste plus que sa duree normale.
+    final DateTime normale = _maintenant().add(
+      AppMouvement.annonceGesteMaintien * 2,
+    );
+    final DateTime? avant = _finieJusqua;
+    _finieJusqua = avant != null && avant.isBefore(normale) ? avant : normale;
+    evaluer();
   }
 
   /// L'appel est fini : plus rien ne sonne ni ne se relit.

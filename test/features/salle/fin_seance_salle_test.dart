@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/tc_horloge/chrono_seance.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart';
 import 'package:rewayah_academy/features/salle/fin_seance_salle.dart';
@@ -27,7 +28,7 @@ import '../../capture/outil_capture.dart';
 class _ClocheFactice implements JoueurCloche {
   _ClocheFactice({this.jouee = true});
 
-  final bool jouee;
+  bool jouee;
   int sonneries = 0;
 
   @override
@@ -73,8 +74,9 @@ Future<void> _monter(
   String seanceId = 's1',
   VoidCallback? surCoupure,
   bool heureServeur = true,
+  Size taille = const Size(412, 900),
 }) async {
-  fixerVueCapture(tester, const Size(412, 900), 1);
+  fixerVueCapture(tester, taille, 1);
   final Widget couche = CoucheFinSeance(
     seanceId: seanceId,
     fin: fin ?? FinDeSalle.depuisBornes(bornes!),
@@ -234,6 +236,7 @@ void main() {
         horloge: horloge,
         cloche: cloche,
         bornes: _bornes(15),
+        taille: const Size(1280, 800),
       );
       expect(find.byKey(CoucheFinSeance.cleFinie), findsNothing);
       expect(cloche.sonneries, 0);
@@ -395,11 +398,128 @@ void main() {
         horloge: horloge,
         cloche: cloche,
         bornes: _bornes(15),
+        taille: const Size(1280, 800),
       );
       await tester.pump();
       expect(cloche.sonneries, 1);
       await _avancer(tester, horloge, const Duration(minutes: 5));
       expect(find.byKey(CoucheFinSeance.cleFinie), findsOneWidget);
+      // Revue finale (point 6) : le son refuse offre « Entendre la cloche ».
+      expect(find.byKey(CoucheFinSeance.cleEntendreCloche), findsOneWidget);
+      expect(find.text(t.salle.finSeance.entendreCloche), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('revue finale (5) : au telephone, une seule ligne, le titre '
+        'seul ; le son refuse offre « Entendre la cloche », et la ligne ne '
+        'reste que sa duree normale', (WidgetTester tester) async {
+      final _Horloge horloge = _Horloge(_fin);
+      final _ClocheFactice cloche = _ClocheFactice(jouee: false);
+      await _monter(
+        tester,
+        horloge: horloge,
+        cloche: cloche,
+        bornes: _bornes(15),
+      );
+      await tester.pump();
+      expect(cloche.sonneries, 1);
+      expect(find.byKey(CoucheFinSeance.cleFinie), findsOneWidget);
+      expect(find.text(t.salle.finSeance.finieTitre), findsOneWidget);
+      // Le titre seul : l'heure de fermeture n'est pas dite au telephone.
+      expect(
+        find.textContaining(
+          t.salle.finSeance.fermeA(heure: '').replaceAll('.', ''),
+        ),
+        findsNothing,
+      );
+      expect(find.byKey(CoucheFinSeance.cleEntendreCloche), findsOneWidget);
+      // Une seule ligne : le lien est au bout du titre, sur le meme axe
+      // (jamais dessous).
+      final Offset titre = tester.getCenter(
+        find.text(t.salle.finSeance.finieTitre),
+      );
+      final Offset lien = tester.getCenter(
+        find.byKey(CoucheFinSeance.cleEntendreCloche),
+      );
+      expect((titre.dy - lien.dy).abs(), lessThan(1));
+      // Sa duree normale, meme le son refuse.
+      await _avancer(
+        tester,
+        horloge,
+        AppMouvement.annonceGesteMaintien * 2 + const Duration(seconds: 1),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(CoucheFinSeance.cleFinie), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    for (final Size taille in <Size>[
+      const Size(412, 900),
+      const Size(1280, 800),
+    ]) {
+      testWidgets('revue finale (5) : « Entendre la cloche » touche joue la '
+          'cloche (${taille.width.toInt()})', (WidgetTester tester) async {
+        final _Horloge horloge = _Horloge(_fin);
+        final _ClocheFactice cloche = _ClocheFactice(jouee: false);
+        await _monter(
+          tester,
+          horloge: horloge,
+          cloche: cloche,
+          bornes: _bornes(15),
+          taille: taille,
+        );
+        await tester.pump();
+        expect(cloche.sonneries, 1);
+        cloche.jouee = true;
+        await tester.tap(find.byKey(CoucheFinSeance.cleEntendreCloche));
+        await tester.pump();
+        await tester.pump();
+        expect(cloche.sonneries, 2);
+        // La cloche entendue, le lien disparait.
+        expect(find.byKey(CoucheFinSeance.cleEntendreCloche), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+
+    testWidgets('revue finale (4) : l\'avertissement expire onglet cache '
+        'revient pour toute sa duree au retour', (WidgetTester tester) async {
+      final DateTime coupure = _fin.add(const Duration(minutes: 10));
+      final _Horloge horloge = _Horloge(
+        coupure.subtract(avanceAvertissementFin),
+      );
+      await _monter(
+        tester,
+        horloge: horloge,
+        cloche: _ClocheFactice(),
+        fin: FinDeSalle(finPrevueUtc: _fin, coupureUtc: coupure),
+        enseignant: true,
+      );
+      expect(find.byKey(CoucheFinSeance.cleAvertissement), findsOneWidget);
+      // L'onglet est cache : l'avertissement expire sans etre lu.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await _avancer(
+        tester,
+        horloge,
+        maintienAvertissementFin + const Duration(minutes: 1),
+      );
+      // Onglet cache, aucune image n'est dessinee : l'avertissement a
+      // expire (30 s) sans etre vu.
+      // Retour : il revient, pour toute sa duree.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(CoucheFinSeance.cleAvertissement), findsOneWidget);
+      await _avancer(
+        tester,
+        horloge,
+        maintienAvertissementFin - const Duration(seconds: 2),
+      );
+      expect(find.byKey(CoucheFinSeance.cleAvertissement), findsOneWidget);
+      await _avancer(tester, horloge, const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(CoucheFinSeance.cleAvertissement), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
 

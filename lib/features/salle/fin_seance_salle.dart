@@ -40,16 +40,19 @@ import 'package:just_audio/just_audio.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/icons/app_icons.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../core/tc_horloge/chrono_seance.dart';
 import '../../core/theme/app_color_pair.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/video/video_session_provider.dart' show AccesSalle;
 import '../../core/widgets/bandeau_attention.dart';
+import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/status_pill.dart';
 import '../inscription/questionnaire/memoire_appareil.dart';
 import '../salle_seance/annonce_geste.dart' show entreeParLeHaut;
@@ -399,6 +402,11 @@ class CoucheFinSeance extends ConsumerStatefulWidget {
   /// La cle du compte a rebours en grand (enseignant).
   static const Key cleCompteFort = ValueKey<String>('fin-seance-compte-fort');
 
+  /// La cle du lien « Entendre la cloche » (son refuse).
+  static const Key cleEntendreCloche = ValueKey<String>(
+    'fin-seance-entendre-cloche',
+  );
+
   /// La cle de la phrase « La salle se ferme. ».
   static const Key cleCoupure = ValueKey<String>('fin-seance-coupure');
 
@@ -478,6 +486,7 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
   @override
   void initState() {
     super.initState();
+    _zones.surChangement = _demanderMesure;
     _raccorder(widget.pilote ?? _creerPropre());
     // Revue adverse du 04/12 (B) : l'heure du serveur qui arrive ou change
     // relance l'evaluation ; la cloche et le compte a rebours suivent alors
@@ -517,8 +526,18 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
     super.dispose();
   }
 
+  /// Revue finale du 04/12 (point 5) : sous 600 points, une seule ligne
+  /// serree, le titre seul ; la video de l'enseignant reste visible.
+  bool _telephone = false;
+
+  /// Vrai quand le bandeau porte « Entendre la cloche » : il recoit alors le
+  /// toucher.
+  bool _avecAction = false;
+
   Widget? _bandeau() {
     final PiloteFinSeance p = _pilote;
+    final bool compact = _telephone;
+    _avecAction = false;
     final t0 = t.salle.finSeance;
     final DateTime? coupure = p.coupure;
     final String? heure = coupure == null ? null : DepuisSalle.heure(coupure);
@@ -531,6 +550,7 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
           titre: t0.coupureTitre,
           message: '',
           ton: TonEtat.alerte,
+          compact: compact,
         );
       case AfficheFinSeance.compte:
         final int secondes = p.secondes;
@@ -551,6 +571,7 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
               titre: LibellesGroupe.insecable(t0.compteTitre(n: secondes)),
               message: t0.compteClasse,
               ton: TonEtat.avertissement,
+              compact: compact,
             ),
           ),
         );
@@ -560,20 +581,37 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
           titre: titreFermeDans(coupure!, p.instant),
           message: t0.fermeDansCinq(heure: heure!),
           ton: TonEtat.alerte,
+          compact: compact,
         );
       case AfficheFinSeance.finie:
+        // Point 5 : le son a ete refuse (aucun geste avant la cloche) ; un
+        // toucher sur « Entendre la cloche » la joue.
+        _avecAction = p.clocheMuette;
         return BandeauAttention(
           key: CoucheFinSeance.cleFinie,
           titre: t0.finieTitre,
           // Sans heure de coupure servie, aucune heure n'est promise.
           message: heure == null ? '' : t0.fermeA(heure: heure),
           ton: TonEtat.accent,
+          compact: compact,
+          action: p.clocheMuette
+              ? LienFleche(
+                  key: CoucheFinSeance.cleEntendreCloche,
+                  libelle: t0.entendreCloche,
+                  fleche: false,
+                  // Au telephone, le mot seul : la ligne reste une ligne.
+                  icone: compact ? null : AppIcons.audio,
+                  onPress: () => unawaited(_pilote.entendreCloche()),
+                )
+              : null,
         );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    _telephone = MediaQuery.sizeOf(context).width < AppGabarit.seuilTablette;
+    _pilote.dureeCourte = _telephone;
     final Widget? bandeau = _bandeau();
     _demanderMesure();
     final double? basZones = _basZones;
@@ -591,7 +629,10 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
                 : basZones + AppSpacing.sm - AppSpacing.lg,
             start: 0,
             end: 0,
+            // Le bandeau laisse passer le toucher vers la salle, sauf quand il
+            // porte « Entendre la cloche ».
             child: IgnorePointer(
+              ignoring: !_avecAction,
               child: SafeArea(
                 top: basZones == null,
                 child: Padding(

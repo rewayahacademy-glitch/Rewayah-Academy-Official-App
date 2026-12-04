@@ -1065,6 +1065,7 @@
       "seanceTermineeDetail": "La salle est fermée. Vous pouvez revenir à l'accueil."
     },
     "finSeance": {
+      "entendreCloche": "Entendre la cloche",
       "finieTitre": "La séance est finie.",
       "fermeA": "La salle ferme à {heure}.",
       "fermeDansTitre(plural)": {

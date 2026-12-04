@@ -7,6 +7,7 @@
 // couche de fin de seance ([CoucheFinSeance]) lit le bas de ces zones et pose
 // son bandeau dessous. Hors de cette couche, la declaration ne fait rien.
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// Le registre des zones que la couche de fin de seance ne recouvre jamais.
@@ -16,6 +17,12 @@ class RegistreZonesProtegees {
   void _ajouter(BuildContext zone) => _zones.add(zone);
 
   void _retirer(BuildContext zone) => _zones.remove(zone);
+
+  /// Appele quand une zone change de taille (revue finale du 04/12, point
+  /// 7 : a 1440 en arabe, l'en-tete grandit apres la mesure de la couche ;
+  /// le bandeau se reposait sur l'ancien bas). La couche y relance sa
+  /// mesure.
+  VoidCallback? surChangement;
 
   /// Le bas le plus bas, dans le repere de [repere], des zones posees dans
   /// la moitie haute de [repere] ; null sans zone mesurable.
@@ -82,5 +89,44 @@ class _ZoneProtegeeEtat extends State<ZoneProtegee> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) => _SignaleTaille(
+    surTaille: () => _registre?.surChangement?.call(),
+    child: widget.child,
+  );
+}
+
+/// Signale chaque changement de taille de son enfant, sans rien changer a
+/// sa place ni a sa taille.
+class _SignaleTaille extends SingleChildRenderObjectWidget {
+  const _SignaleTaille({required this.surTaille, super.child});
+
+  final VoidCallback surTaille;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenduSignaleTaille(surTaille);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenduSignaleTaille renderObject,
+  ) {
+    renderObject.surTaille = surTaille;
+  }
+}
+
+class _RenduSignaleTaille extends RenderProxyBox {
+  _RenduSignaleTaille(this.surTaille);
+
+  VoidCallback surTaille;
+  Size? _avant;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    if (size != _avant) {
+      _avant = size;
+      surTaille();
+    }
+  }
 }

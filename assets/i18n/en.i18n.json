@@ -1065,6 +1065,7 @@
       "seanceTermineeDetail": "The room is closed. You can go back to home."
     },
     "finSeance": {
+      "entendreCloche": "Hear the bell",
       "finieTitre": "The session is over.",
       "fermeA": "The room closes at {heure}.",
       "fermeDansTitre(plural)": {
