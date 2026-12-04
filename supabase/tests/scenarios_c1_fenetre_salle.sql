@@ -5,7 +5,9 @@
 --       `join_opens_at` a T-20 (l'avant-salle) ;
 --   F2  T-6 : `motif_refus_salle` dit `pas_encore_ouverte` et l'heure du serveur, T-5 (pas T-20) ;
 --   F3  T-5 : jeton delivre a l'enseignant et a l'eleve ;
---   F4  fin + 15 : jeton delivre a l'enseignant et a l'eleve ;
+--   F4  fin + 14 min 59 s : jeton delivre a l'enseignant et a l'eleve (arbitrage du pilote, 04/12/2026 :
+--       un jeton jusqu'a fin + 14 min 59 s, aucun a la coupure ni apres ; la borne exacte de
+--       fin + 15 est eprouvee par scenarios_fermeture_15, apres FERMETURE-15) ;
 --   F5  fin + 16 : jeton refuse a l'enseignant et a l'eleve (« salle fermee ») ;
 --   F6  le geste de l'enseignant sur un eleve est refuse a T-6 (« salle fermee ») ;
 --   F7  un entretien garde son ouverture (aucune regle de cours) ;
@@ -61,7 +63,7 @@ INSERT INTO public.student_profiles (profile_id, student_type, interface_mode, c
 -- `materialiser_seances_groupe` (l'avant-salle).
 --   s6  : debut dans 6 min (T-6) ;
 --   s5  : debut dans 5 min (T-5) ;
---   f15 : fini depuis 15 min ;
+--   f15 : fini depuis 14 min 59 s (une seconde avant la coupure) ;
 --   f16 : fini depuis 16 min.
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, join_opens_at) VALUES
   ('c1a00000-0000-4000-8000-000000000006', 'c1f00000-0000-4000-8000-000000000001',
@@ -69,7 +71,7 @@ INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, sessi
   ('c1a00000-0000-4000-8000-000000000005', 'c1f00000-0000-4000-8000-000000000002',
    now() + interval '5 minutes', now() + interval '65 minutes', 'planned', 'standard', now() - interval '15 minutes'),
   ('c1a00000-0000-4000-8000-000000000015', 'c1f00000-0000-4000-8000-000000000003',
-   now() - interval '75 minutes', now() - interval '15 minutes', 'in_progress', 'child', now() - interval '95 minutes'),
+   now() - interval '74 minutes 59 seconds', now() - interval '14 minutes 59 seconds', 'in_progress', 'child', now() - interval '94 minutes 59 seconds'),
   ('c1a00000-0000-4000-8000-000000000016', 'c1f00000-0000-4000-8000-000000000004',
    now() - interval '76 minutes', now() - interval '16 minutes', 'in_progress', 'standard', now() - interval '96 minutes');
 
@@ -125,11 +127,11 @@ SELECT pg_temp.attendre(pg_temp.jeton('c1a00000-0000-4000-8000-000000000005', 'c
 SELECT pg_temp.attendre(pg_temp.jeton('c1a00000-0000-4000-8000-000000000005', 'c1f00000-0000-4000-8000-000000000012'),
   'jeton:student', 'F3 eleve a T-5');
 
--- F4 : fin + 15, delivre aux deux.
+-- F4 : fin + 14 min 59 s, delivre aux deux.
 SELECT pg_temp.attendre(pg_temp.jeton('c1a00000-0000-4000-8000-000000000015', 'c1f00000-0000-4000-8000-000000000003'),
-  'jeton:teacher', 'F4 enseignant a fin + 15');
+  'jeton:teacher', 'F4 enseignant a fin + 14 min 59 s');
 SELECT pg_temp.attendre(pg_temp.jeton('c1a00000-0000-4000-8000-000000000015', 'c1f00000-0000-4000-8000-000000000013'),
-  'jeton:student', 'F4 eleve a fin + 15');
+  'jeton:student', 'F4 eleve a fin + 14 min 59 s');
 
 -- F5 : fin + 16, refuse aux deux.
 SELECT pg_temp.attendre(pg_temp.jeton('c1a00000-0000-4000-8000-000000000016', 'c1f00000-0000-4000-8000-000000000004'),
