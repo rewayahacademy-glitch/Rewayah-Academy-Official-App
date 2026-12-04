@@ -257,10 +257,10 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
     }
   }
 
-  // Aucune zone sure : l'ouverture HTML n'en lit pas (Flutter web la voit
-  // nulle, la page la lisait a 34 sur un iPhone installe : tout sautait au
-  // passage). Les deux font le meme calcul, sur tout l'ecran (revue du
-  // 04/12/2026).
+  // La scene couvre tout l'ecran, comme l'ouverture HTML : aucune marge de
+  // `MediaQuery` ici. La zone sure du bas ne compte que pour le pied, que la
+  // scene pose a max(24, zone sure + 8) du bord, comme la page
+  // (`bordPiedOuverture`, reprise du pilote du 04/12/2026).
   @override
   Widget build(BuildContext context) => MediaQuery.removePadding(
     context: context,

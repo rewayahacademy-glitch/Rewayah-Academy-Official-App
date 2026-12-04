@@ -40,6 +40,7 @@ import 'outils_entree.dart';
 import 'praxis_reference.dart';
 import 'regie_praxis.dart';
 import 'scene_entree.dart';
+import 'zone_sure_bas.dart';
 
 /// Le cadre plein qui convient a [taille] : l'ordinateur des 840 points de
 /// large (Material 3, fenetre « expanded »), le telephone en dessous. Meme
@@ -62,6 +63,23 @@ List<Color> couleursCiel() => <Color>[
 /// l'ouverture HTML (40 points) a 24 points du bord (`.ouverture-pied` de
 /// `web/index.html`).
 const double reservePiedOuverture = AppSpacing.respiration;
+
+/// Le bord du pied (reprise du pilote, 04/12/2026) : 24 points, ou la zone
+/// sure du bas plus 8 quand elle est plus grande (iPhone installe : 34 + 8 =
+/// 42), pour que « Reessayer » reste hors de la zone du geste de retour a
+/// l'accueil. Meme regle que `.ouverture-pied` de `web/index.html`
+/// (`max(24px, calc(env(safe-area-inset-bottom) + 8px))`).
+double bordPiedOuverture(double zoneSure) =>
+    math.max(AppSpacing.xxl, zoneSure + AppSpacing.sm);
+
+/// La zone sure du bas : la plus grande de celle que la page HTML a mesuree
+/// (`window.rewayahZoneSureBas`, web seulement) et de celle de la vue. La vue
+/// est lue sur `View`, pas sur `MediaQuery` : l'ecran de demarrage retire
+/// les marges de `MediaQuery` pour poser sa scene sur tout l'ecran.
+double zoneSureBas(BuildContext context) => math.max(
+  zoneSureBasPage(),
+  MediaQueryData.fromView(View.of(context)).viewPadding.bottom,
+);
 
 /// Le plus haut que les pieds de Praxis peuvent monter en cadre plein : un
 /// peu sous le bas de la porte (meme calcul que `Geo`, cadres `telPlein` et
@@ -282,10 +300,10 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
       ..reduit = AppMouvement.mouvementReduit(context)
       ..th.arabe = _rtl
       ..th.styleBase = theme.textTheme.headlineSmall ?? const TextStyle();
-    // Revue du 04/12/2026 : aucune zone sure, ni ici ni dans la page HTML.
-    // Flutter web ne la voit pas (0) quand la page HTML la lisait (34 sur un
-    // iPhone installe) : le logo, Praxis et la phrase sautaient au passage.
-    // Les deux cotes gardent la meme reserve, fixe, plus le pied mesure.
+    // Reprise du pilote (04/12/2026) : la page HTML et la scene font le meme
+    // calcul, le pied a max(24, zone sure + 8) du bord, la zone sure etant
+    // celle que la page a mesuree (Flutter web peut la voir a 0) : la
+    // reserve est la meme des deux cotes, rien ne saute au passage.
     final double cible = math.max(
       reservePiedOuverture,
       _piedMesure ?? _piedEstime(context),
@@ -301,8 +319,8 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
   }
 
   /// La hauteur du pied a la premiere image, avant sa mesure : sa phrase, a
-  /// la taille de texte de la personne (texte agrandi compris), et ses 24
-  /// points du bord. Sans cela, la premiere image prendrait 64 et le pied
+  /// la taille de texte de la personne (texte agrandi compris), et son bord
+  /// ([bordPiedOuverture]). Sans cela, la premiere image prendrait 64 et le pied
   /// mesure ensuite ferait glisser le logo et Praxis (revue du 04/12/2026).
   double _piedEstime(BuildContext context) {
     final Widget pied = widget.pied;
@@ -318,7 +336,8 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
     )..layout(maxWidth: math.max(0, largeur));
-    final double hauteur = texte.height + AppSpacing.xxl;
+    final double hauteur =
+        texte.height + bordPiedOuverture(zoneSureBas(context));
     texte.dispose();
     return hauteur;
   }
@@ -447,11 +466,11 @@ class PiedScenePraxis extends StatelessWidget {
         Theme.of(context).textTheme.labelLarge ?? const TextStyle();
     final Widget? s = suite;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         AppSpacing.xxl,
         0,
         AppSpacing.xxl,
-        AppSpacing.xxl,
+        bordPiedOuverture(zoneSureBas(context)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

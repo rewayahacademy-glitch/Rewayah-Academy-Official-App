@@ -177,33 +177,68 @@ void main() {
     });
   }
 
-  test('zone sure de 34 (iPhone installe) : la page ne la lit pas, '
-      'Flutter non plus : la meme place des deux cotes', () {
+  // Reprise du pilote (04/12/2026) : le pied a max(24, zone sure + 8) du
+  // bord, des deux cotes ; la page mesure la zone et la donne a Flutter.
+  test(
+    'bord du pied : 24 quand la zone sure vaut 0, 42 quand elle vaut 34',
+    () {
+      expect(bordPiedOuverture(0), 24);
+      expect(bordPiedOuverture(10), 24);
+      expect(bordPiedOuverture(34), 42);
+    },
+  );
+
+  test('la page fait le meme calcul et publie sa mesure pour Flutter', () {
     final String page = File('web/index.html').readAsStringSync();
-    expect(page.contains('env(safe-area-inset-bottom'), isFalse);
     expect(
-      File('lib/core/vivant/entree/scene_pleine.dart')
-          .readAsStringSync()
-          .contains('MediaQuery.paddingOf'),
-      isFalse,
+      page,
+      contains(
+        'bottom: max(24px, calc(env(safe-area-inset-bottom, 0px) + 8px));',
+      ),
     );
-    final ({
-      Offset pied,
-      Rect logo,
-      double largeur,
-      double cielHaut,
-      double cielBas,
-    })
-    f = mesuresOuverture(const Size(390, 844));
-    final ({
-      Offset pied,
-      Rect logo,
-      double largeur,
-      double cielHaut,
-      double cielBas,
-    })
-    p = _page(390, 844);
-    expect(p.logo.top, closeTo(f.logo.top, 0.5));
-    expect(p.pied.dy, closeTo(f.pied.dy, 0.5));
+    expect(page, contains('padding-bottom:env(safe-area-inset-bottom, 0px)'));
+    expect(page, contains('window.rewayahZoneSureBas = v > 0 ? v : 0;'));
+    // La reserve de placer() part du bord calcule par le navigateur.
+    expect(
+      page,
+      contains('var bord = parseFloat(window.getComputedStyle(pied).bottom)'),
+    );
+    final String web = File('lib/core/vivant/entree/zone_sure_bas_web.dart')
+        .readAsStringSync();
+    expect(web, contains("@JS('window.rewayahZoneSureBas')"));
   });
+
+  for (final double zone in const <double>[0, 34]) {
+    test('zone sure de $zone : meme place des deux cotes, aucun saut', () {
+      // La barre et la phrase (40 points) plus le bord : 64 sans zone, 82
+      // avec 34.
+      final double reserve = math.max(64, 40 + bordPiedOuverture(zone));
+      expect(reserve, zone == 0 ? 64 : 82);
+      for (final Size taille in const <Size>[Size(390, 844), Size(740, 360)]) {
+        final ({
+          Offset pied,
+          Rect logo,
+          double largeur,
+          double cielHaut,
+          double cielBas,
+        })
+        f = mesuresOuverture(taille, reserve: reserve);
+        final ({
+          Offset pied,
+          Rect logo,
+          double largeur,
+          double cielHaut,
+          double cielBas,
+        })
+        p = _page(taille.width, taille.height, reserve: reserve);
+        expect(p.logo.top, closeTo(f.logo.top, 0.5));
+        expect(p.logo.left, closeTo(f.logo.left, 0.5));
+        expect(p.pied.dy, closeTo(f.pied.dy, 0.5));
+        expect(
+          f.pied.dy,
+          lessThanOrEqualTo(taille.height - reserve - 16 + 0.01),
+        );
+      }
+    });
+  }
 }

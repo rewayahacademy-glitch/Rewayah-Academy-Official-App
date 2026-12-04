@@ -13,6 +13,7 @@
 //   meme endroit que l'ouverture HTML (web/index.html).
 
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -361,31 +362,77 @@ void main() {
     return tester.getRect(f).deflate(l.hauteur * BrandLogo.zoneProtection);
   }
 
-  testWidgets('zone sure de 34 en bas (iPhone installe) : le logo et Praxis '
-      'restent a la place de la page, qui ne la lit pas non plus', (
-    WidgetTester tester,
-  ) async {
-    fixerVue(tester, const Size(390, 844));
-    tester.view.padding = const FakeViewPadding(bottom: 34);
-    await monterDemarrage(tester, sansSafeArea: true);
-    await tester.pump();
-    final ({
-      Offset pied,
-      Rect logo,
-      double largeur,
-      double cielHaut,
-      double cielBas,
-    })
-    m = mesuresOuverture(const Size(390, 844));
-    final Rect logo = dessinLogo(tester);
-    expect(logo.top, closeTo(m.logo.top, 1));
-    final ScenePleinePraxisState scene = tester.state(
-      find.byType(ScenePleinePraxis),
-    );
-    expect(scene.regie.th.piedPraxis.dy, closeTo(m.pied.dy, 1));
-    await tester.pump(const Duration(seconds: 1));
-    expect(dessinLogo(tester).top, closeTo(logo.top, 0.5));
-  });
+  // Reprise du pilote (04/12/2026) : le pied a max(24, zone sure + 8) du bord
+  // (iPhone installe : 42, hors de la zone du geste de retour), la meme
+  // reserve que la page, et rien ne glisse ensuite.
+  for (final double zone in const <double>[0, 34]) {
+    testWidgets('zone sure de $zone en bas : la phrase a '
+        '${zone == 0 ? 24 : 42} du bord, le logo et Praxis a la place de la '
+        'page', (WidgetTester tester) async {
+      fixerVue(tester, const Size(390, 844));
+      tester.view.padding = FakeViewPadding(bottom: zone);
+      tester.view.viewPadding = FakeViewPadding(bottom: zone);
+      await monterDemarrage(tester, sansSafeArea: true);
+      await tester.pump();
+      final Rect titre = tester.getRect(
+        find.byKey(const ValueKey<String>('scene-pleine-titre')),
+      );
+      expect(844 - titre.bottom, closeTo(zone == 0 ? 24 : 42, 0.5));
+      final double reserve = math.max(
+        reservePiedOuverture,
+        tester.getSize(find.byType(PiedScenePraxis)).height,
+      );
+      final ({
+        Offset pied,
+        Rect logo,
+        double largeur,
+        double cielHaut,
+        double cielBas,
+      })
+      m = mesuresOuverture(const Size(390, 844), reserve: reserve);
+      final Rect logo = dessinLogo(tester);
+      expect(logo.top, closeTo(m.logo.top, 1));
+      final ScenePleinePraxisState scene = tester.state(
+        find.byType(ScenePleinePraxis),
+      );
+      expect(scene.regie.th.piedPraxis.dy, closeTo(m.pied.dy, 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(dessinLogo(tester).top, closeTo(logo.top, 0.5));
+    });
+  }
+
+  for (final double zone in const <double>[0, 34]) {
+    testWidgets('paysage 740x360, zone sure de $zone, attente longue : le '
+        'pied hors de la zone, Praxis ne le touche pas', (
+      WidgetTester tester,
+    ) async {
+      fixerVue(tester, const Size(740, 360));
+      tester.view.padding = FakeViewPadding(bottom: zone);
+      tester.view.viewPadding = FakeViewPadding(bottom: zone);
+      await monterDemarrage(tester, sansSafeArea: true);
+      await tester.pump();
+      await tester.pump(AppDelais.chargementProlonge);
+      for (int i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      final Rect titre = tester.getRect(
+        find.byKey(const ValueKey<String>('scene-pleine-titre')),
+      );
+      expect(360 - titre.bottom, closeTo(zone == 0 ? 24 : 42, 0.5));
+      final Rect zonePied = tester.getRect(find.byType(PiedScenePraxis));
+      final Theatre th = tester
+          .state<ScenePleinePraxisState>(find.byType(ScenePleinePraxis))
+          .regie
+          .th;
+      final Rect praxis = Rect.fromPoints(
+        th.versEcran(const Offset(-14, -13)),
+        th.versEcran(const Offset(214, 210)),
+      );
+      expect(praxis.bottom, lessThanOrEqualTo(zonePied.top));
+      expect(praxis.top, greaterThanOrEqualTo(0));
+      expect(praxis.overlaps(dessinLogo(tester)), isFalse);
+    });
+  }
 
   testWidgets('texte x2 : la premiere image mesure deja le pied, rien ne '
       'glisse ensuite', (WidgetTester tester) async {

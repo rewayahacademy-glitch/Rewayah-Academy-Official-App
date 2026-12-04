@@ -45,8 +45,12 @@
   <!--
     Sans cette ligne, Safari sur iPad rend la page dans une fenetre virtuelle de
     980 px et l'application arrive miniaturisee : c'est la premiere chose qui se
-    voit sur une tablette. `viewport-fit=cover` rend l'encoche au SafeArea, que
-    l'application pose deja sur chaque ecran.
+    voit sur une tablette. `viewport-fit=cover` etend la page sous l'encoche et
+    sous la zone du geste de retour a l'accueil. Prouve : la page lit cette
+    zone (`env(safe-area-inset-*)`). Non prouve (04/12/2026) : que Flutter web
+    la recoive dans son SafeArea sur un iPhone ; l'ouverture et la scene de
+    demarrage ne s'y fient donc pas et lisent la mesure de la page
+    (`window.rewayahZoneSureBas`, script plus bas).
   -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
@@ -99,6 +103,30 @@
     flux lisibles, ou en cas d'echec de la lecture : le prechargement et
     l'amorce d'avant, tels quels.
   -->
+  <script>
+    // La zone sure du bas, mesuree par la page (une sonde dont la marge du bas
+    // vaut env(safe-area-inset-bottom)) et posee en points CSS sur
+    // window.rewayahZoneSureBas : la scene Flutter de demarrage la lit
+    // (lib/core/vivant/entree/zone_sure_bas_web.dart) pour poser son pied au
+    // meme bord que la page. Remesuree quand la fenetre change (rotation).
+    (function () {
+      function mesurer() {
+        var racine = document.documentElement;
+        var sonde = document.createElement('div');
+        sonde.style.cssText = 'position:fixed;left:0;bottom:0;width:0;height:0;' +
+          'visibility:hidden;pointer-events:none;' +
+          'padding-bottom:env(safe-area-inset-bottom, 0px)';
+        racine.appendChild(sonde);
+        var v = parseFloat(window.getComputedStyle(sonde).paddingBottom) || 0;
+        racine.removeChild(sonde);
+        window.rewayahZoneSureBas = v > 0 ? v : 0;
+      }
+      try { mesurer(); } catch (e) { window.rewayahZoneSureBas = 0; }
+      window.addEventListener('resize', function () {
+        try { mesurer(); } catch (e) { /* derniere mesure gardee */ }
+      });
+    })();
+  </script>
   <script>
     (function () {
       var etat = window.__ouverture = {
@@ -395,9 +423,12 @@
     }
     #ouverture .ouverture-pied {
       position: absolute; left: 0; right: 0;
-      /* Aucune zone sure lue ici (safe-area) : Flutter web ne voit pas la zone
-         sure, la page garde la meme reserve que lui (revue du 04/12/2026). */
+      /* 24 points du bord, ou la zone sure du bas plus 8 (iPhone installe :
+         42) : « Reessayer » reste hors de la zone du geste de retour a
+         l'accueil. La scene Flutter fait le meme calcul avec la mesure de la
+         page (bordPiedOuverture, reprise du pilote du 04/12/2026). */
       bottom: 24px;
+      bottom: max(24px, calc(env(safe-area-inset-bottom, 0px) + 8px));
       display: flex; flex-direction: column; align-items: center; gap: 12px;
       padding: 0 24px;
     }
@@ -595,9 +626,10 @@
       function placer() {
         var w = window.innerWidth, h = window.innerHeight;
         if (!w || !h) return;
-        // Le pied : la barre et la phrase (40 points) a 24 points du bord, 64
-        // au moins, comme reservePiedOuverture ; davantage quand l'attente
-        // longue ou l'echec s'y ajoutent, ou que le texte est agrandi.
+        // Le pied : la barre et la phrase (40 points) a son bord (24, ou la
+        // zone sure + 8), 64 au moins, comme reservePiedOuverture ; davantage
+        // quand la zone sure, l'attente longue ou l'echec s'y ajoutent, ou que
+        // le texte est agrandi.
         var bord = parseFloat(window.getComputedStyle(pied).bottom) || 0;
         var reserve = Math.max(RESERVE, pied.offsetHeight + bord);
         var etat = window.__ouverture || {};
