@@ -195,15 +195,75 @@ void main() {
     });
   }
 
-  testWidgets('la conversation ouverte : un trait au bord de debut, sans '
-      'teinte (1440, clair)', (WidgetTester tester) async {
+  for (final Brightness lum in Brightness.values) {
+    testWidgets('le fond de la conversation ouverte n est ni le fond '
+        'appuye ni le fond survole (${lum.name})', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.pour(InterfaceMode.standard, lum),
+          home: Scaffold(
+            body: LigneConversation(
+              meneur: const SizedBox(width: 48, height: 48),
+              titre: 'Ouverte',
+              apercu: 'Apercu',
+              selectionnee: true,
+              onPress: () {},
+            ),
+          ),
+        ),
+      );
+      final AppPalette p = AppPalette.of(
+        tester.element(find.byType(LigneConversation)),
+      );
+      final Color choisi = p.surfaceMiseEnAvant.background;
+      final Color appuye = Color.alphaBlend(
+        p.calqueInteraction(presse: true),
+        p.surfaceRaised.background,
+      );
+      final Color survole = Color.alphaBlend(
+        p.calqueInteraction(),
+        p.surfaceRaised.background,
+      );
+      expect(choisi, isNot(appuye));
+      expect(choisi, isNot(survole));
+      expect(
+        find.descendant(
+          of: find.byType(LigneConversation),
+          matching: find.byWidgetPredicate(
+            (Widget w) =>
+                w is DecoratedBox &&
+                w.decoration is BoxDecoration &&
+                (w.decoration as BoxDecoration).color == choisi,
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('la conversation ouverte : fond entier plus soutenu et '
+      'selected, aucune barre laterale (1440, clair)', (
+    WidgetTester tester,
+  ) async {
     await monterMessages(
       tester,
       port: _portBulles(),
       depart: cheminFilTest('fil-bulles'),
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(LigneConversation.cleRepereSelection), findsOneWidget);
+    final Finder ouverte = find.byWidgetPredicate(
+      (Widget w) => w is Semantics && w.properties.selected == true,
+    );
+    expect(ouverte, findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byType(LigneConversation),
+        matching: find.byWidgetPredicate(
+          (Widget w) => w is PositionedDirectional,
+        ),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('500 conversations : la liste reste construite a la demande '

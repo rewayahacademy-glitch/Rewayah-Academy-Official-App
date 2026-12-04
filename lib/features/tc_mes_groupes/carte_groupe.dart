@@ -4,12 +4,10 @@ import '../../core/accessibilite/signaler_manque.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
-import '../../core/tc_groupe/palette_groupe.dart';
+import '../../core/tc_groupe/pastille_groupe.dart';
 import '../../core/tc_horloge/heure_double.dart';
 import '../../core/tc_horloge/session_clock_vm.dart';
-import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
-import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/video/pre_vol.dart' show seuleAvantSalleOuverte;
 import '../../core/widgets/action_principale.dart';
@@ -19,35 +17,6 @@ import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/status_pill.dart';
 import 'photo_enseignant.dart';
 
-/// Le repere de couleur du groupe.
-///
-/// **Jamais le seul identifiant.** Il est pose a cote du nom, pas a sa place,
-/// et il n'est pas expose aux technologies d'assistance : une couleur ne se lit
-/// pas a voix haute, et la doubler d'un libelle de couleur n'apprendrait rien.
-/// C'est l'invariant `J7` du depot.
-class LisereGroupe extends StatelessWidget {
-  /// Cree un repere de couleur.
-  const LisereGroupe({required this.jeton, super.key});
-
-  /// Le jeton de la palette administree.
-  final JetonCouleurGroupe jeton;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppColorPair teinte = PaletteGroupe.paire(context, jeton);
-    return ExcludeSemantics(
-      child: ClipRRect(
-        borderRadius: AppRadius.arrondiFull,
-        child: SizedBox(
-          width: AppSpacing.xs,
-          height: AppSpacing.xxl,
-          child: ColoredBox(color: teinte.background),
-        ),
-      ),
-    );
-  }
-}
-
 /// La carte du Groupe dans « Mes groupes ».
 ///
 /// **Toute la carte ouvre l'Espace Groupe** ; le bouton « Rejoindre »
@@ -56,7 +25,7 @@ class LisereGroupe extends StatelessWidget {
 ///
 /// Ce que la carte montre, et pourquoi :
 ///
-/// - un repere de couleur **et** le nom du groupe, jamais la couleur seule ;
+/// - une pastille de couleur **et** le nom du groupe, jamais la couleur seule ;
 /// - la photo de l'enseignant, obligatoire, dont l'absence est **dite** ;
 /// - le titre Sayyid ou Sayyida, jamais Ustaz (decision `D-02`) ;
 /// - le cours et le niveau en langage humain, jamais un code interne ;
@@ -324,8 +293,10 @@ class _Entete extends StatelessWidget {
         final Widget ligneNom = Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
-            LisereGroupe(jeton: groupe.couleurJeton),
-            Ecart.hMd,
+            // Pastille ronde de 8 (jamais une barre) ; 8 + 8 = 16, la place
+            // de l'ancien liseré : le nom ne bouge pas.
+            PastilleGroupe(jeton: groupe.couleurJeton),
+            Ecart.hSm,
             Expanded(child: nom),
             if (aCote) ...<Widget>[Ecart.hMd, valeur],
           ],

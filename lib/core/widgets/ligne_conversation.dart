@@ -15,6 +15,7 @@ import '../theme/app_color_pair.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_typography.dart';
 import 'badge_non_lu.dart';
 import 'badge_nouveau.dart';
 import 'carte_lignes.dart' show LigneDansCarte;
@@ -76,11 +77,6 @@ class LigneConversation extends StatelessWidget {
   /// L'ouverture de la conversation.
   final VoidCallback onPress;
 
-  /// La cle du trait de la conversation ouverte, pour les tests.
-  static const Key cleRepereSelection = ValueKey<String>(
-    'ligne-conversation-repere',
-  );
-
   /// La cle de la pastille du nombre de non lus, pour les tests.
   static const Key cleNonLus = ValueKey<String>('ligne-conversation-non-lus');
 
@@ -115,33 +111,27 @@ class LigneConversation extends StatelessWidget {
       constructeur: (BuildContext context, EtatPression etat) => DecoratedBox(
         // MESSAGERIE-COULEURS (directeur, 16/11/2026) : la ligne est blanche
         // (la carte qui la porte), sans teinte lavande. La conversation
-        // ouverte se repere par un trait de 4 au bord de debut, jamais par la
-        // couleur seule ; au survol ou a l'appui, un calque tres leger.
+        // ouverte se repere par son propre fond entier (`surfaceMiseEnAvant`,
+        // distinct des etats d'interaction), un titre en graisse moyenne et
+        // `selected` pour les technologies d'assistance, jamais par une barre
+        // sur un seul cote (DECISION-ANTI-GENERIQUE du 03/12/2026) ; au
+        // survol ou a l'appui, un calque tres leger par-dessus.
         decoration: BoxDecoration(
           color: etat.survole || etat.presse
               ? Color.alphaBlend(
                   palette.calqueInteraction(presse: etat.presse),
-                  palette.surfaceRaised.background,
+                  choisie
+                      ? palette.surfaceMiseEnAvant.background
+                      : palette.surfaceRaised.background,
                 )
+              : choisie
+              ? palette.surfaceMiseEnAvant.background
               : null,
           borderRadius: LigneDansCarte.de(context) ? null : AppRadius.arrondiSm,
         ),
         position: DecorationPosition.background,
         child: Stack(
           children: <Widget>[
-            if (choisie)
-              PositionedDirectional(
-                start: 0,
-                top: 0,
-                bottom: 0,
-                width: AppSpacing.xs,
-                child: DecoratedBox(
-                  key: cleRepereSelection,
-                  decoration: BoxDecoration(
-                    color: palette.inkAccent.asBorderSide().color,
-                  ),
-                ),
-              ),
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
@@ -169,10 +159,15 @@ class LigneConversation extends StatelessWidget {
                                 textDirection: sensDuContenu(context, titre),
                                 // Gras (600) tant qu'il y a des non lus.
                                 style: palette.inkStrong.applyTo(
-                                  (aLire
-                                          ? textes.labelLarge
-                                          : textes.bodyLarge) ??
-                                      const TextStyle(),
+                                  choisie && !aLire
+                                      ? AppTypography.graisse(
+                                          textes.bodyLarge ?? const TextStyle(),
+                                          FontWeight.w500,
+                                        )
+                                      : (aLire
+                                                ? textes.labelLarge
+                                                : textes.bodyLarge) ??
+                                            const TextStyle(),
                                 ),
                               ),
                             ),

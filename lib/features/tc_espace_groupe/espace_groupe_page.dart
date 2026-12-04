@@ -13,6 +13,7 @@ import '../../core/tc_groupe/concierge_seance.dart';
 import '../../core/tc_groupe/group_home_vm.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
+import '../../core/tc_groupe/pastille_groupe.dart';
 import '../../core/tc_groupe/port_groupes.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart';
 import '../../core/tc_horloge/session_clock_vm.dart';
@@ -29,7 +30,6 @@ import '../../core/widgets/status_pill.dart';
 import '../acces_finance/acces_finance.dart';
 import '../recherche/entree_recherche.dart';
 import '../tc_catalogue/routes_tc_b.dart';
-import '../tc_mes_groupes/carte_groupe.dart';
 import '../tc_mes_groupes/chemins_tc_a.dart';
 import '../tc_mes_groupes/photo_enseignant.dart';
 import 'bloc_cartes_classe.dart';
@@ -691,8 +691,9 @@ class IdentiteGroupe extends StatelessWidget {
     final Widget titre = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        LisereGroupe(jeton: groupe.couleurJeton),
-        Ecart.hSm,
+        // 8 + 4 = 12, la place de l'ancien liseré.
+        PastilleGroupe(jeton: groupe.couleurJeton),
+        Ecart.hXs,
         Expanded(
           // En pile seulement (Mode Accessibilite ou 200 %), a l'affichage :
           // le trait d'union insecable (U+2011) garde « An-Nour » entier

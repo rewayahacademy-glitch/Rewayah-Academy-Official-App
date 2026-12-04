@@ -1,10 +1,11 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/photos/photo_personne.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
+import 'package:rewayah_academy/core/tc_groupe/pastille_groupe.dart';
 import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/avatar_tile.dart';
@@ -117,8 +118,18 @@ void main() {
     expect(find.text('4 / 5'), findsOneWidget);
     expect(find.text('Sayyid Youssouf'), findsOneWidget);
     expect(find.text('Lecture du Coran · Niveau 2'), findsOneWidget);
-    // Le repere de couleur existe, mais il n'est jamais seul : le nom est la.
-    expect(find.byType(LisereGroupe), findsOneWidget);
+    // La pastille ronde de couleur est la, jamais seule (le nom est la), et
+    // aucune barre ne la remplace.
+    expect(find.byType(PastilleGroupe), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(CarteGroupe),
+        matching: find.byWidgetPredicate(
+          (Widget w) => w is PositionedDirectional,
+        ),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('une capacite de 3 sur 4 s affiche telle quelle', (
