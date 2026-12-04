@@ -2,6 +2,11 @@
 // `docs/current/captures/E2E/C3-PHOTOS/`. Le fil avec une photo envoyee et une
 // photo recue, puis l'apercu en grand, a 390 et 1440, en francais et en arabe.
 //
+// Revue adverse du 04/12, point 13 : les nouveaux etats, aux memes tailles et
+// dans les memes langues : la photo qui ne s'affiche pas (« Reessayer »), la
+// phrase du plafond, l'apercu en erreur, puis le choix de photo refuse et le
+// choix qui n'a pas abouti.
+//
 // Le chemin capture est celui du constat du directeur : les adresses signees
 // ne se lisent pas (octets illisibles, comme le GET refuse du navigateur) ;
 // les images peintes sont les octets rendus par le serveur (secours C3).
@@ -10,11 +15,14 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/communications/image_bulle.dart';
 import 'package:rewayah_academy/core/communications/image_message.dart';
 import 'package:rewayah_academy/core/communications/textes_fil_communication.dart';
+import 'package:rewayah_academy/core/fichiers/selecteur_image.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 import 'package:rewayah_academy/features/com_messages/barre_conversation.dart';
 
@@ -123,6 +131,40 @@ class _SourceC3 implements SourceImagesFil, SecoursImagesFil {
 
   @override
   AdresseImage? miniatureGardee(String imageId) => _octets(imageId);
+}
+
+/// Revue adverse du 04/12, point 13 : les adresses ne se lisent pas, et le
+/// serveur ne rend rien : la photo recue en panne passagere, la photo envoyee
+/// au plafond ; l'image complete est absente.
+class _SourceEnEchec implements SourceImagesFil, SecoursImagesFil {
+  _SourceEnEchec(this.ids, {required this.plafond});
+
+  final List<String> ids;
+
+  /// L'image dont la lecture tombe sur le plafond du serveur.
+  final String plafond;
+
+  @override
+  Future<Map<String, AdresseImage>> miniatures({bool frais = false}) async =>
+      <String, AdresseImage>{
+        for (final String id in ids) id: _illisible('m-$id'),
+      };
+
+  @override
+  Future<AdresseImage?> image(String imageId) async => null;
+
+  @override
+  Future<AdresseImage?> octetsMiniature(String imageId) async =>
+      throw EchecImage(
+        imageId == plafond ? RefusImage.limiteLecture : RefusImage.reseau,
+      );
+
+  @override
+  Future<AdresseImage?> octetsImage(String imageId) async =>
+      throw const EchecImage(RefusImage.reseau);
+
+  @override
+  AdresseImage? miniatureGardee(String imageId) => null;
 }
 
 Future<void> _laisserCharger(WidgetTester tester) async {
@@ -236,6 +278,107 @@ void main() {
           await _laisserCharger(tester);
           await _laisserCharger(tester);
           await capturerVue(tester, 'C3-PHOTOS/apercu-$suffixe');
+        });
+
+        testWidgets('etats en echec $suffixe', (WidgetTester tester) async {
+          fixerVueCapture(tester, Size(largeur, largeur < 600 ? 844 : 900), 1);
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          int choix = 0;
+          await tester.pumpWidget(
+            hoteCapture(
+              Scaffold(
+                body: SafeArea(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      BarreConversation.libre(
+                        titre: 'Amina',
+                        ligne: ar ? 'ولية أمر' : 'Parent',
+                      ),
+                      Expanded(
+                        child: FilDiscussion(
+                          pleinEcran: true,
+                          messages: <MessageFil>[
+                            MessageFil(
+                              id: 'm2',
+                              auteur: 'Amina',
+                              texte: '[image]',
+                              horodatage: '10:02',
+                              deSoi: false,
+                              instant: DateTime.utc(2026, 12, 3, 10, 2),
+                              image: _recue,
+                            ),
+                            MessageFil(
+                              id: 'm3',
+                              auteur: 'Vous',
+                              texte: '[image]',
+                              horodatage: '10:04',
+                              deSoi: true,
+                              instant: DateTime.utc(2026, 12, 3, 10, 4),
+                              image: _envoyee,
+                            ),
+                          ],
+                          textes: textesFilCommunication(),
+                          onEnvoyer: (String _) async {},
+                          images: _SourceEnEchec(<String>[
+                            _recue.id,
+                            _envoyee.id,
+                          ], plafond: _envoyee.id),
+                          deuxChoixPhoto: false,
+                          // Le premier choix : acces refuse ; le second : un
+                          // selecteur deja ouvert.
+                          choisirImage: (SourceImage _) async {
+                            choix++;
+                            throw PlatformException(
+                              code: choix == 1
+                                  ? 'photo_access_denied'
+                                  : 'already_active',
+                            );
+                          },
+                          onEnvoyerImage: (
+                            String _,
+                            String _,
+                            ImagePrete _,
+                            ProgressionImage _,
+                          ) async {},
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+          await _laisserCharger(tester);
+          await _laisserCharger(tester);
+          expect(find.byKey(ImageDeBulle.cleEchec), findsNWidgets(2));
+          await capturerVue(tester, 'C3-PHOTOS/echec-fil-$suffixe');
+
+          // L'apercu en grand de la photo envoyee : ni adresse ni octets.
+          final Finder bulle = find.byType(ImageDeBulle).first;
+          await tester.tapAt(tester.getTopLeft(bulle) + const Offset(16, 16));
+          await tester.pump();
+          await stabiliser(tester);
+          await _laisserCharger(tester);
+          await tester.pump(AppDelais.requeteMax);
+          await _laisserCharger(tester);
+          expect(find.byKey(ImageDeBulle.cleEchec), findsWidgets);
+          await capturerVue(tester, 'C3-PHOTOS/echec-apercu-$suffixe');
+          tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+          await tester.pump();
+          await stabiliser(tester);
+
+          await tester.tap(find.byKey(FilDiscussion.cleImage));
+          await tester.pump();
+          await tester.pump();
+          expect(find.byKey(FilDiscussion.cleChoixEchec), findsOne);
+          await capturerVue(tester, 'C3-PHOTOS/choix-refuse-$suffixe');
+          await tester.tap(find.byKey(FilDiscussion.cleImage));
+          await tester.pump();
+          await tester.pump();
+          expect(find.byKey(FilDiscussion.cleChoixEchec), findsOne);
+          await capturerVue(tester, 'C3-PHOTOS/choix-echec-$suffixe');
         });
       }
     }
