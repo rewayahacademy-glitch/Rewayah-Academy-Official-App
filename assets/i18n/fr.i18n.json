@@ -6372,7 +6372,21 @@
         "manqueEnseignantGenreInconnu": "{nom} n'a pas de genre renseigné dans son profil\u00a0: aucune classe ne peut lui être confiée. Choisissez une autre personne dans la liste.",
         "manqueListeEnseignants": "La liste des enseignants n'est pas encore à jour, donc l'enseignant choisi n'a pas pu être vérifié\u00a0: attendez qu'elle s'affiche, puis pressez de nouveau.",
         "horsLigne": "La classe pourra être créée quand la connexion sera revenue. Vos choix restent affichés.",
-        "seuilHorsLigne": "Le seuil pourra être enregistré quand la connexion sera revenue. Votre choix reste affiché."
+        "seuilHorsLigne": "Le seuil pourra être enregistré quand la connexion sera revenue. Votre choix reste affiché.",
+        "titreEnseignantChoix": "Enseignant de la classe",
+        "avecEnseignant": "Avec son enseignant",
+        "avecEnseignantDetail": "Vous le choisissez dans la liste ci-dessous\u00a0: les séances de la classe sont posées dès sa création.",
+        "sansEnseignant": "Sans enseignant pour l'instant",
+        "sansEnseignantDetail": "La classe attend son enseignant\u00a0: vous y placez déjà des élèves, et aucune séance n'a lieu avant que vous l'affectiez depuis la fiche de la classe.",
+        "sansEnseignantPhrase": "La classe sera créée «\u00a0En attente d'enseignant\u00a0». Les familles des élèves placés y voient «\u00a0Classe confirmée, enseignant à venir\u00a0», et aucune facture ne part pour cette classe tant qu'elle attend son premier enseignant."
+      },
+      "affecter": {
+        "action": "Affecter un enseignant",
+        "titre": "Affecter un enseignant",
+        "intro": "La classe {nom} attend son enseignant. Dès qu'il est affecté, ses séances sont posées et les familles reçoivent la date de la première séance.",
+        "aide": "Seul un enseignant qui a déclaré une disponibilité à l'horaire de la classe peut la prendre.",
+        "envoyer": "Affecter l'enseignant",
+        "nonConfirme": "L'affectation n'est pas confirmée\u00a0: la réponse du serveur n'est pas arrivée. Pressez de nouveau\u00a0: rien ne sera fait deux fois."
       }
     },
     "offres": {
@@ -10538,7 +10552,14 @@
       "acces": "Accès",
       "aucunEnfant": "Aucun enfant dans le foyer",
       "aucunEnfantDetail": "Ajoutez votre premier enfant pour commencer.",
-      "erreur": "Le foyer n'a pas pu être lu en entier. Réessayez dans un instant."
+      "erreur": "Le foyer n'a pas pu être lu en entier. Réessayez dans un instant.",
+      "classeAttente": {
+        "titre": "Classe confirmée, enseignant à venir",
+        "phrase": "{prenom} a sa place dans la classe {classe}. Son enseignant n'est pas encore choisi\u00a0: la première séance vous sera annoncée dès qu'il le sera.",
+        "horaire": "Horaire",
+        "erreur": "La classe n'a pas pu être lue. Réessayez dans un instant.",
+        "sansDonnees": "La classe n'a pas pu être lue"
+      }
     },
     "reglages": {
       "titre": "Réglages par enfant",
@@ -13205,6 +13226,17 @@
         "niveau": "Le niveau de la classe ne semble plus adapté.",
         "suite": "L'académie reviendra vers vous pour en parler."
       }
+    },
+    "affectationEnseignant": {
+      "recrute": "Enseignant recruté pour cette classe",
+      "disponible": "Enseignant devenu disponible à cet horaire",
+      "direction": "Choix de la direction"
+    },
+    "reglagesClasses": {
+      "direction": "Décision de la direction",
+      "manque": "Enseignants d'un genre en nombre insuffisant",
+      "essai": "Essai sur une période",
+      "retour": "Retour au réglage précédent"
     }
   },
   "suiviFamille": {
@@ -19625,7 +19657,11 @@
       "garde_pas_eleve": "Le profil à garder n'est pas élève : choisissez un autre profil de la famille.",
       "historique_a_fusionner": "Ce profil porte de l'argent ou un suivi pédagogique : il ne se retire pas, il se fusionne. Laissez les deux profils tels quels : la fusion des comptes n'existe pas encore.",
       "facture_sans_equivalent": "Une facture d'un mois passé ou du mois en cours n'existe que sur ce profil : c'est une vraie dette, elle ne disparaît pas. Elle doit d'abord être réglée ; recommencez ensuite.",
-      "bourse_a_reporter": "Ce profil a une bourse ou un tarif particulier que le profil gardé n'a pas à l'identique. Reportez d'abord la bourse sur le profil gardé (même nature, au moins les mêmes mois, une remise au moins égale), puis recommencez."
+      "bourse_a_reporter": "Ce profil a une bourse ou un tarif particulier que le profil gardé n'a pas à l'identique. Reportez d'abord la bourse sur le profil gardé (même nature, au moins les mêmes mois, une remise au moins égale), puis recommencez.",
+      "enseignant_indisponible": "Cet enseignant n'a pas déclaré de disponibilité à l'horaire de la classe\u00a0: demandez-lui d'ajouter ce créneau dans «\u00a0Mes disponibilités\u00a0», ou choisissez une autre personne.",
+      "enseignant_incompatible": "Cet enseignant ne peut pas prendre cette classe (genre de la classe, public, ou compte qui n'est pas actif)\u00a0: choisissez une autre personne dans la liste.",
+      "chevauchement": "Cette personne a déjà une classe ou une séance à cet horaire\u00a0: choisissez une autre personne, ou changez l'horaire de la classe.",
+      "classe_indisponible": "Cette classe n'attend plus d'enseignant, ou elle n'est plus ouverte\u00a0: rechargez la page pour voir son état."
     },
     "barre": {
       "aDecider": "À décider",
@@ -19758,6 +19794,26 @@
         "libres": "Enseignants libres",
         "manquants": "Enseignants manquants",
         "resume": "Vue d’ensemble"
+      },
+      "reglages": {
+        "action": "Réglages des classes",
+        "titre": "Réglages des classes",
+        "contexte": "Ces deux réglages valent pour toutes les classes de l'académie. Chaque changement demande un motif et reste dans l'historique de la direction.",
+        "mixiteTitre": "Classes mixtes pour les enfants de 6 à 13 ans",
+        "mixiteActive": "Activé\u00a0: une classe d'enfants de 6 à 13 ans peut réunir garçons et filles. À partir de 14 ans, une classe d'enfants n'est jamais mixte.",
+        "mixiteEteinte": "Éteint\u00a0: chaque enfant est placé dans une classe de garçons ou de filles, et aucune classe d'enfants mixte ne se crée.",
+        "photoTitre": "Photo de l'enfant obligatoire pour le placer",
+        "photoActive": "Activé\u00a0: un enfant sans photo dans son dossier ne peut pas être placé dans une classe.",
+        "photoEteinte": "Éteint\u00a0: un enfant peut être placé même sans photo dans son dossier.",
+        "etatActif": "Activé",
+        "etatEteint": "Éteint",
+        "activerTitre": "Activer ce réglage",
+        "eteindreTitre": "Éteindre ce réglage",
+        "envoyerActiver": "Activer le réglage",
+        "envoyerEteindre": "Éteindre le réglage",
+        "erreur": "Les réglages des classes n'ont pas pu être lus. Réessayez dans un instant.",
+        "sansDonnees": "Les réglages des classes n'ont pas pu être lus",
+        "nonConfirme": "Le réglage n'est pas confirmé\u00a0: la réponse du serveur n'est pas arrivée. Pressez de nouveau\u00a0: rien ne sera fait deux fois."
       }
     },
     "inscriptions": {
@@ -20840,7 +20896,68 @@
       "prise": "Vous suivez cette demande. La famille sait que la direction l'étudie.",
       "priseAutre": "Prise en charge par {nom}.",
       "priseNonConfirmee": "La prise en charge n'est pas confirmée\u00a0: il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Elle sera refaite à la prochaine ouverture.",
-      "raison": "Ce que la famille a dit"
+      "raison": "Ce que la famille a dit",
+      "contexte": "La demande en entier\u00a0: l'élève, la famille, le créneau, ce qui a déjà été fait et les gestes possibles.",
+      "retour": "Revenir aux demandes",
+      "sansDonnees": "la demande",
+      "introuvable": "Cette demande n'existe plus, ou vous n'avez pas le droit de la voir.",
+      "eleve": "L'élève",
+      "famille": "La famille",
+      "creneau": "Le créneau demandé",
+      "historique": "Ce qui a déjà été fait",
+      "gestes": "Gestes",
+      "groupe": "Les demandes du même créneau",
+      "age": {
+        "one": "{n} an",
+        "other": "{n} ans"
+      },
+      "ageCle": "Âge",
+      "genre": "Genre",
+      "genres": {
+        "garcon": "Garçon",
+        "fille": "Fille",
+        "homme": "Homme",
+        "femme": "Femme"
+      },
+      "niveau": "Niveau déclaré par la famille",
+      "matricule": "Matricule",
+      "langueCours": "Langue du cours",
+      "tranche": "Tranche d'âge",
+      "titulaire": "Titulaire",
+      "langueFamille": "Langue de la famille",
+      "fuseau": "Fuseau de la famille",
+      "courriel": "Courriel",
+      "whatsapp": "WhatsApp",
+      "contactReserve": "Les coordonnées ne s'affichent qu'aux personnes qui ont le droit de les voir.",
+      "contactAucun": "Aucune coordonnée enregistrée pour cette famille.",
+      "dossierFamille": "Ouvrir la page de la famille",
+      "recue": "Reçue le {date}",
+      "recueCle": "Reçue",
+      "aLaMinute": "Ce créneau tombe à la minute\u00a0: il n'entre encore dans aucun regroupement. Pour ouvrir une classe avec d'autres familles, proposez un créneau à l'heure pile.",
+      "proposition": "Créneau proposé à la famille",
+      "sansGroupe": "Aucune autre demande sur ce créneau pour l'instant.",
+      "uneFamille": "Une seule famille a demandé ce créneau\u00a0: la classe attend une autre famille avant de pouvoir ouvrir.",
+      "familles": {
+        "one": "{n} famille",
+        "other": "{n} familles"
+      },
+      "tronquees": "Seules les 50 plus anciennes sont affichées.",
+      "creerPossible": "Ce créneau a assez de demandes, de plusieurs familles\u00a0: la classe peut ouvrir.",
+      "cetteDemande": "{prenom}, cette demande",
+      "hist": {
+        "envoyee": "Demande envoyée par la famille",
+        "prendreEnCharge": "Prise en charge",
+        "contreProposer": "Autre créneau proposé",
+        "reponse": "Réponse de la famille",
+        "fermer": "Demande fermée",
+        "inviter": "Invitation à choisir dans la vitrine",
+        "placer": "Placée dans la classe choisie",
+        "creerClasse": "Classe créée avec cette demande",
+        "autre": "Geste enregistré"
+      },
+      "histPar": "par {par}",
+      "histAgent": "par un agent",
+      "aucunGeste": "Aucun geste n'est possible sur cette demande pour l'instant."
     },
     "proposer": {
       "titre": "Proposer un autre créneau",
@@ -20859,7 +20976,8 @@
       "delai": "La famille a 72 heures pour accepter ou refuser.",
       "envoyer": "Proposer ce créneau",
       "fait": "Créneau proposé. La famille est prévenue.",
-      "incomplet": "Choisissez {total} jours et une heure."
+      "incomplet": "Choisissez {total} jours et une heure.",
+      "minuteContexte": "Un créneau à la minute ne se regroupe pas encore avec d'autres demandes."
     },
     "fermer": {
       "titre": "Fermer la demande",
@@ -20908,7 +21026,12 @@
       "contrePropose": "La direction vous propose un autre créneau. Répondez dans l'application.",
       "contreProposeCreneau": "La direction vous propose un autre créneau\u00a0: {creneau}. Répondez dans l'application.",
       "placesDisponibles": "Des places sont libres dans la vitrine. Choisissez un créneau.",
-      "placesDisponiblesPour": "Des places sont libres dans la vitrine pour {prenom}. Choisissez un créneau."
+      "placesDisponiblesPour": "Des places sont libres dans la vitrine pour {prenom}. Choisissez un créneau.",
+      "demandesAttendent": "{nb} demandes attendent leur prise en charge depuis plus de {heures} heures.",
+      "demandesAttendentSans": "{nb} demandes attendent leur prise en charge.",
+      "reponses": "{nb} réponses de familles aux créneaux proposés (acceptées\u00a0: {acceptees}, refusées\u00a0: {refusees}).",
+      "reponsesSans": "{nb} réponses de familles aux créneaux proposés.",
+      "demandesAnnulees": "{nb} demandes déjà prises en charge ont été retirées par leur famille."
     },
     "gestes": {
       "traiter": "Traiter les demandes",
