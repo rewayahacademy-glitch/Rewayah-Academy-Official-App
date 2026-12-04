@@ -161,12 +161,13 @@ const serveur = await servir();
 const base = 'http://127.0.0.1:' + serveur.address().port;
 const navigateur = await chromium.launch();
 try {
-  const TAILLES = [[412, 915], [1280, 800], [1440, 900]];
+  const TAILLES = [[390, 844], [412, 915], [1280, 800], [1440, 900]];
   // 1. L'ouverture, code recu (« Ouverture de l'application »), et sa
   //    comparaison avec la premiere image de la scene Flutter.
   for (const [w, h] of TAILLES) {
     const variantes = [['clair', 'fr'], ['sombre', 'fr']];
-    if (w === 412) variantes.push(['clair', 'ar'], ['sombre', 'ar'], ['clair', 'en']);
+    variantes.push(['clair', 'ar'], ['sombre', 'ar']);
+    if (w === 412) variantes.push(['clair', 'en']);
     for (const [theme, langue] of variantes) {
       const { contexte, page } = await ouvrir(navigateur, base, { w, h, theme, langue });
       await etatRecu(page);
@@ -188,13 +189,31 @@ try {
       await contexte.close();
     }
   }
-  for (const [w, h] of [[390, 844], [1280, 800]]) {
-    for (const reseau of ['en-ligne', 'hors-ligne']) {
-      const { contexte, page } = await ouvrir(navigateur, base, { w, h, theme: 'clair', main: 'attente' });
-      if (reseau === 'hors-ligne') await contexte.setOffline(true);
-      await etatLent(page);
-      await capturer(page, `html-ouverture-lent-${w}x${h}-${reseau}`);
-      await contexte.close();
+  // Reprise du pilote du 04/12/2026 : l'attente longue et les echecs a 390,
+  // 1280 et 1440, en clair, en sombre et en arabe ; l'attente longue en
+  // ligne (« Ouverture plus longue que d'habitude ») et hors ligne
+  // (« Vous etes hors ligne »), les echecs par cause : fichier en ligne,
+  // fichier hors ligne, erreur du code.
+  const REPRISE = [[390, 844], [1280, 800], [1440, 900]];
+  const VARIANTES = [['clair', 'fr'], ['sombre', 'fr'], ['clair', 'ar'], ['sombre', 'ar']];
+  for (const [w, h] of REPRISE) {
+    for (const [theme, langue] of VARIANTES) {
+      const suffixe = `${w}x${h}-${theme}` + (langue === 'ar' ? '-arabe' : '');
+      for (const reseau of ['en-ligne', 'hors-ligne']) {
+        const { contexte, page } = await ouvrir(navigateur, base, { w, h, theme, langue, main: 'attente' });
+        if (reseau === 'hors-ligne') await contexte.setOffline(true);
+        await etatLent(page);
+        await capturer(page, `html-ouverture-lent-${suffixe}-${reseau}`);
+        await contexte.close();
+      }
+      for (const [cause, horsLigne] of [['fichier', false], ['fichier', true], ['code', false]]) {
+        const { contexte, page } = await ouvrir(navigateur, base, { w, h, theme, langue, main: horsLigne ? 'attente' : 'recu' });
+        if (horsLigne) await contexte.setOffline(true);
+        await echouer(page, cause);
+        const nom = cause === 'code' ? 'code' : horsLigne ? 'fichier-hors-ligne' : 'fichier';
+        await capturer(page, `html-ouverture-echec-${nom}-${suffixe}`);
+        await contexte.close();
+      }
     }
   }
   // 3. L'echec, une phrase vraie par cause.

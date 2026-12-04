@@ -240,6 +240,11 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
     _minuterie = Timer(AppDelais.chargementProlonge, () {
       if (!mounted) return;
       setState(() => _prolonge = true);
+      // Hors ligne, Praxis se tait : « Encore un instant, ça arrive »
+      // serait faux, rien n'arrive sans reseau, et le pied dit deja la
+      // seule cause, « Vous etes hors ligne » (reprise du pilote du
+      // 04/12/2026).
+      if (ref.read(horsLigneProvider).value ?? false) return;
       final String phrase = t.chargementPraxis.ditLent;
       unawaited(
         _scene.currentState?.jouer((Theatre th, int g) async {

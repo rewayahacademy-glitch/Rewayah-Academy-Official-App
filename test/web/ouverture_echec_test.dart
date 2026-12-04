@@ -158,7 +158,7 @@ console.log(JSON.stringify({
   );
 
   test('« Reessayer » : le lien de connexion consomme est retire de '
-      'l adresse, l invitation garde son code', () async {
+      'l adresse, l arrivee par l invitation garde son code', () async {
     if (!await _nodePresent()) {
       markTestSkipped('Node absent : harnais non rejoue ici.');
       return;
@@ -187,6 +187,8 @@ console.log(JSON.stringify({
   implicite: essai('https://app.example/accueil#access_token=x&refresh_token=y'),
   echec: essai('https://app.example/connexion?error=a&error_code=b&error_description=c'),
   invitation: essai('https://app.example/connexion?mode=creer&invitation=1&code=INV'),
+  retourInvite: essai('https://app.example/?invitation=1&code_invitation=INV&code=pkce'),
+  invitationAilleurs: essai('https://app.example/?invitation=1&code=pkce'),
   simple: essai('https://app.example/accueil'),
 }));
 ''';
@@ -206,11 +208,23 @@ console.log(JSON.stringify({
       v('invitation')['adresse'],
       'https://app.example/connexion?mode=creer&invitation=1&code=INV',
     );
+    // Retour du lien de connexion d'un enseignant invite : le `code` de
+    // Supabase part, celui de l'invitation (`code_invitation`) reste.
+    expect(
+      v('retourInvite')['adresse'],
+      'https://app.example/?invitation=1&code_invitation=INV',
+    );
+    // `invitation=1` hors de l'arrivee par le courriel : le code part.
+    expect(
+      v('invitationAilleurs')['adresse'],
+      'https://app.example/?invitation=1',
+    );
     expect(v('simple')['adresse'], 'https://app.example/accueil');
   });
 
-  test('attente longue (30 s) : « Verifiez votre connexion » seulement '
-      'hors ligne, sinon une phrase neutre, en fr, en et ar', () async {
+  test('attente longue (30 s) : une seule phrase, celle de la scene '
+      'Flutter dans le meme etat (hors ligne : « Vous etes hors ligne »), '
+      'en fr, en et ar ; ni barre ni phrase d ouverture', () async {
     if (!await _nodePresent()) {
       markTestSkipped('Node absent : harnais non rejoue ici.');
       return;
@@ -219,19 +233,21 @@ console.log(JSON.stringify({
     final String fonction = _bloc(
       page,
       'function direLent() {',
-      'L.horsLigne : L.neutre;\n      }',
+      'annonce.textContent = texte;\n      }',
     );
     final String script =
         '''
 function essai(langue, enLigne) {
   const arabe = langue === 'ar';
   const span = { textContent: '' };
+  const annonce = { textContent: '' };
+  const ouverture = { classList: { contains(c) { return c === 'lent'; } } };
   const document = { getElementById() { return span; } };
   const navigator = { onLine: enLigne };
   $bloc
   $fonction
   direLent();
-  return span.textContent;
+  return [span.textContent, annonce.textContent];
 }
 const r = {};
 for (const l of ['fr', 'en', 'ar']) {
@@ -241,28 +257,52 @@ for (const l of ['fr', 'en', 'ar']) {
 console.log(JSON.stringify(r));
 ''';
     final Map<String, Object?> r = await _rejouer(script);
-    expect(r['fr-en-ligne'], 'Rechargez la page pour relancer le chargement.');
-    expect(
-      r['fr-hors-ligne'],
-      'Vérifiez votre connexion, puis rechargez la page.',
+    for (final String l in <String>['fr', 'en', 'ar']) {
+      final Map<String, Object?> i18n = jsonDecode(
+        File('assets/i18n/$l.i18n.json').readAsStringSync(),
+      ) as Map<String, Object?>;
+      final String lent =
+          (i18n['chargementPraxis']! as Map<String, Object?>)['lent']!
+              as String;
+      final String horsLigne =
+          (((i18n['commun']! as Map<String, Object?>)['etats']!
+                      as Map<String, Object?>)['horsLigne']!
+                  as Map<String, Object?>)['titre']!
+              as String;
+      // La phrase dite et la phrase annoncee au lecteur d'ecran.
+      expect(r['$l-en-ligne'], <String>[lent, lent], reason: l);
+      expect(r['$l-hors-ligne'], <String>[horsLigne, horsLigne], reason: l);
+    }
+    // Avant tout script, le HTML porte deja la phrase en ligne, seule dans
+    // son bloc, suivie de « Reessayer » : aucun titre en plus.
+    final String blocLent = _bloc(
+      page,
+      '<div class="ouverture-lent">',
+      '</div>',
     );
-    expect(r['en-en-ligne'], 'Reload the page to start loading again.');
-    expect(r['en-hors-ligne'], 'Check your connection, then reload the page.');
-    expect(r['ar-en-ligne'], 'أعد تحميل الصفحة ليبدأ التحميل من جديد.');
-    expect(r['ar-hors-ligne'], 'تحقّق من اتصالك ثم أعد تحميل الصفحة.');
-    // Avant tout script, le HTML porte deja la phrase neutre.
+    expect(
+      blocLent,
+      contains(
+        '<p id="ouverture-lent-phrase" data-ar="الفتح يستغرق وقتًا أطول من '
+        'المعتاد" data-en="Opening is taking longer than usual">Ouverture '
+        "plus longue que d'habitude</p>",
+      ),
+    );
+    expect(blocLent, isNot(contains('<strong')));
+    expect(RegExp('<p').allMatches(blocLent).length, 1);
+    expect(blocLent, contains('>Réessayer</button>'));
+    // Ni la barre ni la phrase d'ouverture pendant l'attente longue.
     expect(
       page,
       contains(
-        'id="ouverture-lent-phrase" data-ar="أعد تحميل الصفحة ليبدأ '
-        'التحميل من جديد." data-en="Reload the page to start loading again.">'
-        'Rechargez la page pour relancer le chargement.</span>',
+        '#ouverture.lent .ouverture-barre, #ouverture.lent .ouverture-phrase '
+        '{ display: none; }',
       ),
     );
     expect(
       page,
       contains(
-        "          direLent();\n          ouverture.classList.add('lent');",
+        "          ouverture.classList.add('lent');\n          direLent();",
       ),
     );
   });

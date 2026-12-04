@@ -3,7 +3,8 @@
 // Praxis ») : la coquille de la page de connexion, image par image pendant que Praxis
 // ecrit sa phrase. A chaque image, aucun mot (en vol vers sa place, puis en
 // envol vers la porte) ne touche la toque ni le haut du visage ; deux captures par cas : des mots en vol, puis la phrase
-// posee. A 412, 1280 et 1440 points, en clair et en sombre, et en arabe a 412.
+// posee. A 390, 412, 1280 et 1440 points, en clair et en sombre, en francais
+// et en arabe.
 //
 // Saute sans CAPTURE_DIR. Sortie de preuve :
 // docs/current/captures/E2E/C6-CHARGEMENT/.
@@ -74,27 +75,23 @@ void main() {
 
     final List<(Size, ThemeMode, AppLocale)> cas =
         <(Size, ThemeMode, AppLocale)>[
-          for (final Size taille in const <Size>[
-            Size(412, 915),
-            Size(1280, 800),
-            Size(1440, 900),
+          // Reprise du pilote du 04/12/2026 : 390, 412, 1280 et 1440, en
+          // clair et en sombre, en francais et en arabe.
+          for (final AppLocale langue in <AppLocale>[
+            AppLocale.fr,
+            AppLocale.ar,
           ])
-            for (final ThemeMode mode in <ThemeMode>[
-              ThemeMode.light,
-              ThemeMode.dark,
+            for (final Size taille in const <Size>[
+              Size(390, 844),
+              Size(412, 915),
+              Size(1280, 800),
+              Size(1440, 900),
             ])
-              (taille, mode, AppLocale.fr),
-          // Revue finale du 04/12/2026 : les mots autour de la toque en
-          // arabe, en clair et en sombre, au telephone et a l'ordinateur.
-          for (final Size taille in const <Size>[
-            Size(412, 915),
-            Size(1440, 900),
-          ])
-            for (final ThemeMode mode in <ThemeMode>[
-              ThemeMode.light,
-              ThemeMode.dark,
-            ])
-              (taille, mode, AppLocale.ar),
+              for (final ThemeMode mode in <ThemeMode>[
+                ThemeMode.light,
+                ThemeMode.dark,
+              ])
+                (taille, mode, langue),
         ];
     for (final (Size taille, ThemeMode mode, AppLocale langue) in cas) {
       final String n =

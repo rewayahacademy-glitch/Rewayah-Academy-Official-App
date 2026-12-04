@@ -18,9 +18,11 @@
 // le rechargement (12 s, plus que le pire cas du service worker), l'ecran
 // reste (revue finale du 04/12/2026 : un rechargement lent est peut-etre
 // encore en vol, rendre la main serait faux) : « Le chargement est lent… »
-// et « Recharger », qui relance le rechargement. Le navigateur ne donne aucun
-// signal fiable d'une navigation echouee : l'ecran ne se retire donc jamais
-// de lui-meme. Tant qu'il est pose, l'application dessous ne recoit ni
+// et « Recharger », qui relance le rechargement. Hors ligne (reprise du
+// pilote du 04/12/2026) : « Vous etes hors ligne », aucun bouton, ni marque
+// ni rechargement ; le rechargement part quand le reseau revient. Le
+// navigateur ne donne aucun signal fiable d'une navigation echouee : l'ecran
+// ne se retire donc jamais de lui-meme. Tant qu'il est pose, l'application dessous ne recoit ni
 // toucher ni clavier : rien ne s'ouvre (une classe rejointe serait coupee
 // par le rechargement encore en vol).
 import 'dart:async';
@@ -30,6 +32,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../agent/recharger_adresse.dart';
 import '../i18n/strings.g.dart';
+import '../reseau/service_reseau.dart' show horsLigneProvider;
 import '../theme/app_delais.dart';
 import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
@@ -114,7 +117,7 @@ class CoucheMiseAJour extends ConsumerWidget {
 }
 
 /// L'ecran de mise a jour : Praxis devant la porte, puis le rechargement.
-class EcranMiseAJourPraxis extends StatefulWidget {
+class EcranMiseAJourPraxis extends ConsumerStatefulWidget {
   /// Cree l'ecran ; [recharger] est appele une fois, quand Praxis a parle.
   const EcranMiseAJourPraxis({
     required this.recharger,
@@ -139,10 +142,10 @@ class EcranMiseAJourPraxis extends StatefulWidget {
   static const Key cleRecharger = ValueKey<String>('mise-a-jour-recharger');
 
   @override
-  State<EcranMiseAJourPraxis> createState() => _EtatEcranMiseAJour();
+  ConsumerState<EcranMiseAJourPraxis> createState() => _EtatEcranMiseAJour();
 }
 
-class _EtatEcranMiseAJour extends State<EcranMiseAJourPraxis>
+class _EtatEcranMiseAJour extends ConsumerState<EcranMiseAJourPraxis>
     with SingleTickerProviderStateMixin<EcranMiseAJourPraxis> {
   late final AnimationController _entree = AnimationController(
     vsync: this,
@@ -156,12 +159,31 @@ class _EtatEcranMiseAJour extends State<EcranMiseAJourPraxis>
   /// Vrai quand la page n'est pas partie [attenteDepartPage] apres le
   /// rechargement : « Le chargement est lent… » et « Recharger ».
   bool _lent = false;
+
+  /// Vrai quand le rechargement attend le retour du reseau : hors ligne,
+  /// ni marque ni rechargement (reprise du pilote du 04/12/2026) ; il part
+  /// tout seul quand le reseau revient.
+  bool _attendReseau = false;
   late final void Function() _oublierDepart;
+
+  bool get _horsLigne => ref.read(horsLigneProvider).value ?? false;
 
   @override
   void initState() {
     super.initState();
     _oublierDepart = widget.ecouterDepart(() => _partie = true);
+    ref.listenManual<AsyncValue<bool>>(horsLigneProvider, (
+      AsyncValue<bool>? avant,
+      AsyncValue<bool> apres,
+    ) {
+      if (_attendReseau && !(apres.value ?? false) && mounted) {
+        setState(() {
+          _attendReseau = false;
+          _lent = false;
+        });
+        _lancerRechargement();
+      }
+    });
     // Quoi qu'il arrive a la scene, la page se recharge.
     _garde = Timer(attenteMiseAJourMax, _recharger);
   }
@@ -193,6 +215,14 @@ class _EtatEcranMiseAJour extends State<EcranMiseAJourPraxis>
   }
 
   void _lancerRechargement() {
+    // Hors ligne, recharger montrerait la page hors ligne du navigateur, ou
+    // l'ancienne version, sous la marque « Mise a jour » : le rechargement
+    // attend le reseau.
+    if (_horsLigne) {
+      _depart?.cancel();
+      if (mounted) setState(() => _attendReseau = true);
+      return;
+    }
     // L'ouverture HTML qui suit dira « Mise a jour de l'application » des sa
     // premiere ligne (revue finale du 04/12/2026).
     widget.poserMarque();
@@ -225,28 +255,38 @@ class _EtatEcranMiseAJour extends State<EcranMiseAJourPraxis>
   }
 
   @override
-  Widget build(BuildContext context) => FadeTransition(
-    key: EcranMiseAJourPraxis.cle,
-    opacity: _entree,
-    child: Material(
-      color: AppPalette.of(context).surfaceCanvas.background,
-      child: ScenePleinePraxis(
-        libelle: t.chargementPraxis.scene,
-        scene: _scene,
-        pied: PiedScenePraxis(
-          titre: _lent
-              ? t.chargementPraxis.miseAJourLente
-              : t.chargementPraxis.miseAJourTitre,
-          suite: _lent
-              ? ActionPrincipale(
-                  key: EcranMiseAJourPraxis.cleRecharger,
-                  libelle: t.chargementPraxis.recharger,
-                  onPress: _rechargerEncore,
-                  pleineLargeur: false,
-                )
-              : null,
+  Widget build(BuildContext context) {
+    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    // Une seule phrase vraie par cause : hors ligne (le rechargement attend
+    // le reseau, ou le chargement lent alors que l'appareil se dit hors
+    // ligne), « Vous etes hors ligne » et aucun bouton qui ne peut aboutir ;
+    // sinon « Le chargement est lent… » et « Recharger ».
+    final bool attente = _attendReseau || (_lent && horsLigne);
+    return FadeTransition(
+      key: EcranMiseAJourPraxis.cle,
+      opacity: _entree,
+      child: Material(
+        color: AppPalette.of(context).surfaceCanvas.background,
+        child: ScenePleinePraxis(
+          libelle: t.chargementPraxis.scene,
+          scene: _scene,
+          pied: PiedScenePraxis(
+            titre: attente
+                ? t.commun.etats.horsLigne.titre
+                : _lent
+                ? t.chargementPraxis.miseAJourLente
+                : t.chargementPraxis.miseAJourTitre,
+            suite: _lent && !attente
+                ? ActionPrincipale(
+                    key: EcranMiseAJourPraxis.cleRecharger,
+                    libelle: t.chargementPraxis.recharger,
+                    onPress: _rechargerEncore,
+                    pleineLargeur: false,
+                  )
+                : null,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -21,6 +21,7 @@ import 'package:rewayah_academy/core/version/bandeau_nouvelle_version.dart';
 import 'package:rewayah_academy/core/version/ecran_mise_a_jour.dart';
 import 'package:rewayah_academy/core/version/nouvelle_version.dart';
 import 'package:rewayah_academy/core/video/garde_fermeture.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart';
 
 import '../../capture/outil_capture.dart';
 
@@ -463,6 +464,104 @@ void main() {
     await tester.pump(attenteMiseAJourMax);
     expect(recharges, 1);
     expect(marques, 1);
+  });
+
+  testWidgets('chargement lent puis hors ligne : « Vous etes hors ligne », '
+      'aucun « Recharger » ; ni marque ni rechargement avant le retour du '
+      'reseau, puis un seul (reprise du pilote du 04/12/2026)', (
+    WidgetTester tester,
+  ) async {
+    final StreamController<bool> reseau = StreamController<bool>.broadcast();
+    addTearDown(reseau.close);
+    final _Serveur serveur = _Serveur();
+    int recharges = 0;
+    int marques = 0;
+    await _monter(
+      tester,
+      serveur,
+      recharger: () => recharges++,
+      reseau: reseau.stream,
+      poserMarque: () => marques++,
+    );
+    reseau.add(false);
+    await tester.pump();
+    await _nouvelleVersion(tester, serveur);
+    await tester.tap(find.text(t.racine.miseAJour.mettre));
+    await tester.pump();
+    await tester.pump(attenteMiseAJourMax);
+    expect((recharges, marques), (1, 1));
+    await tester.pump(attenteDepartPage);
+    await tester.pump();
+    expect(find.text(t.chargementPraxis.miseAJourLente), findsOneWidget);
+    expect(find.byKey(EcranMiseAJourPraxis.cleRecharger), findsOneWidget);
+
+    // Le reseau tombe : une seule phrase vraie, aucun bouton sans issue.
+    reseau.add(true);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(t.commun.etats.horsLigne.titre), findsOneWidget);
+    expect(find.text(t.chargementPraxis.miseAJourLente), findsNothing);
+    expect(find.byKey(EcranMiseAJourPraxis.cleRecharger), findsNothing);
+    await tester.pump(const Duration(minutes: 1));
+    expect((recharges, marques), (1, 1));
+
+    // Le reseau revient : « Recharger » revient aussi, et disparait de
+    // nouveau si le reseau retombe.
+    reseau.add(false);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(t.chargementPraxis.miseAJourLente), findsOneWidget);
+    reseau.add(true);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(EcranMiseAJourPraxis.cleRecharger), findsNothing);
+    reseau.add(false);
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.byKey(EcranMiseAJourPraxis.cleRecharger));
+    await tester.pump();
+    expect((recharges, marques), (2, 2));
+  });
+
+  testWidgets('« Recharger » hors ligne : le rechargement attend le reseau, '
+      'puis part seul, une fois', (WidgetTester tester) async {
+    final StreamController<bool> reseau = StreamController<bool>.broadcast();
+    addTearDown(reseau.close);
+    int recharges = 0;
+    int marques = 0;
+    await tester.pumpWidget(
+      hoteCapture(
+        EcranMiseAJourPraxis(
+          recharger: () => recharges++,
+          ecouterDepart: (void Function() _) => () {},
+          poserMarque: () => marques++,
+        ),
+        surcharges: _surcharges(_Serveur(), reseau: reseau.stream),
+      ),
+    );
+    reseau.add(false);
+    await tester.pump();
+    await tester.pump(attenteMiseAJourMax);
+    expect((recharges, marques), (1, 1));
+    // Le chargement est lent, puis le reseau tombe juste avant l'appui.
+    await tester.pump(attenteDepartPage);
+    await tester.pump();
+    final Finder recharger = find.byKey(EcranMiseAJourPraxis.cleRecharger);
+    expect(recharger, findsOneWidget);
+    final ActionPrincipale bouton = tester.widget(recharger);
+    reseau.add(true);
+    await tester.pump();
+    // L'appui arrive avec l'image d'avant (le bouton est deja retire) :
+    // rien ne part.
+    bouton.onPress!();
+    await tester.pump();
+    expect((recharges, marques), (1, 1));
+    expect(find.text(t.commun.etats.horsLigne.titre), findsOneWidget);
+    reseau.add(false);
+    await tester.pump();
+    await tester.pump();
+    expect((recharges, marques), (2, 2));
+    expect(find.text(t.chargementPraxis.miseAJourTitre), findsOneWidget);
   });
 
   testWidgets('hors ligne : l avis se cache, et revient avec le reseau', (

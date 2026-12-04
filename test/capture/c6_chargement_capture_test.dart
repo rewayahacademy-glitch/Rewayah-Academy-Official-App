@@ -3,7 +3,8 @@
 // 1280 x 800 et 1440 x 900, en clair et en sombre, en francais et en arabe
 // (de droite a gauche). Revue finale du 04/12/2026 (arbitrage du pilote) :
 // le demarrage prolonge a toutes ces tailles, et l'ecran de mise a jour lente
-// (« Le chargement est lent… » et « Recharger »). Elles se comparent a l'ouverture HTML
+// (« Le chargement est lent… » et « Recharger », la phrase de Praxis finie),
+// et le demarrage prolonge hors ligne. Elles se comparent a l'ouverture HTML
 // (`web/index.html`) capturee aux memes tailles : meme ciel, meme Praxis a la
 // meme place.
 //
@@ -14,10 +15,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/etats_routeur.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/version/ecran_mise_a_jour.dart';
+import 'package:rewayah_academy/core/vivant/entree/scene_pleine.dart';
 
 import '../support/harnais.dart';
 import 'outil_capture.dart';
@@ -102,6 +105,41 @@ void main() {
           );
         });
 
+        // Reprise du pilote du 04/12/2026 : le demarrage prolonge hors ligne,
+        // une seule phrase (« Vous etes hors ligne ») et Praxis qui se tait.
+        testWidgets('demarrage prolonge hors ligne $n', (
+          WidgetTester tester,
+        ) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+          fixerVueCapture(tester, taille, 1);
+          await tester.pumpWidget(
+            hoteCapture(
+              const EcranDemarrage(),
+              themeMode: theme,
+              surcharges: <Override>[
+                sourceSessionProvider.overrideWithValue(FausseSourceSession()),
+                serviceReseauProvider.overrideWithValue(
+                  FauxServiceReseau(horsLigneRendu: true),
+                ),
+              ],
+            ),
+          );
+          for (int i = 0; i < 75; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+          await tester.pump(AppDelais.chargementProlonge);
+          for (int i = 0; i < 90; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+          expect(tester.takeException(), isNull);
+          expect(find.text(t.commun.etats.horsLigne.titre), findsOneWidget);
+          expect(find.byKey(EcranDemarrage.cleRelancer), findsOneWidget);
+          debugPrint(
+            'PNG ${await capturer(tester, 'flutter-demarrage-lent-hors-ligne-$n')}',
+          );
+        });
+
         testWidgets('mise a jour $n', (WidgetTester tester) async {
           await tester.runAsync(() => LocaleSettings.setLocale(langue));
           addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
@@ -123,11 +161,24 @@ void main() {
           }
           expect(tester.takeException(), isNull);
           debugPrint('PNG ${await capturer(tester, 'flutter-mise-a-jour-$n')}');
-          await tester.pump(attenteMiseAJourMax);
-          await tester.pump(attenteDepartPage);
-          for (int i = 0; i < 40; i++) {
+          // Reprise du pilote du 04/12/2026 : la phrase de Praxis finit son
+          // envol image par image (la scene n'avance que de 0,25 s par
+          // image), puis le temps passe jusqu'a l'attente lente : la capture
+          // montre l'ecran tel qu'il est 16 s apres le depart, sans mot en
+          // vol.
+          final ScenePleinePraxisState scene = tester.state(
+            find.byType(ScenePleinePraxis),
+          );
+          for (int i = 0; i < 600 && scene.regie.th.parole != null; i++) {
             await tester.pump(const Duration(milliseconds: 16));
           }
+          expect(scene.regie.th.parole, isNull);
+          await tester.pump(attenteMiseAJourMax);
+          await tester.pump(attenteDepartPage);
+          for (int i = 0; i < 120; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+          expect(scene.regie.th.parole, isNull);
           expect(tester.takeException(), isNull);
           expect(find.byKey(EcranMiseAJourPraxis.cleRecharger), findsOneWidget);
           expect(find.text(t.chargementPraxis.miseAJourLente), findsOneWidget);

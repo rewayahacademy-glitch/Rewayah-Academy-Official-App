@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/vivant/entree/scene_pleine.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/porte_lumiere.dart';
 import 'package:rewayah_academy/features/connexion/coquille_entree.dart';
@@ -188,6 +189,33 @@ void main() {
     expect(find.text(t.commun.etats.horsLigne.titre), findsOneWidget);
     expect(find.text(t.chargementPraxis.lent), findsNothing);
     expect(find.byKey(EcranDemarrage.cleRelancer), findsOneWidget);
+    // Praxis se tait : aucune parole, jamais « ça arrive » hors ligne.
+    final ScenePleinePraxisState scene = tester.state(
+      find.byType(ScenePleinePraxis),
+    );
+    for (int i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(scene.regie.th.parole, isNull);
+    }
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('a 8 s en ligne : Praxis dit sa phrase d attente', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      hoteCapture(const EcranDemarrage(), surcharges: _surcharges()),
+    );
+    await tester.pump(AppDelais.chargementProlonge);
+    final ScenePleinePraxisState scene = tester.state(
+      find.byType(ScenePleinePraxis),
+    );
+    bool parle = false;
+    for (int i = 0; i < 30 && !parle; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      parle = scene.regie.th.parole != null;
+    }
+    expect(parle, isTrue);
     await tester.pump(const Duration(seconds: 6));
   });
 }

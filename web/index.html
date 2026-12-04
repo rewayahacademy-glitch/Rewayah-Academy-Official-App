@@ -519,6 +519,12 @@
        suite, sans attendre 30 s ; ni barre ni phrase d'ouverture. */
     #ouverture.echec .ouverture-echec { display: block; }
     #ouverture.echec .ouverture-barre, #ouverture.echec .ouverture-phrase { display: none; }
+    /* L'attente longue : une seule phrase, celle que la scene Flutter dit
+       dans le meme etat (t.chargementPraxis.lent, ou hors ligne
+       t.commun.etats.horsLigne.titre), et « Reessayer » ; ni barre ni
+       phrase d'ouverture (reprise du pilote du 04/12/2026). */
+    #ouverture.lent .ouverture-barre, #ouverture.lent .ouverture-phrase { display: none; }
+    #ouverture .ouverture-lent p { font-weight: 600; }
     #ouverture .ouverture-lent p, #ouverture .ouverture-echec p { margin: 0 0 16px; font-size: 1rem; line-height: 1.5; }
     #ouverture .ouverture-lent strong, #ouverture .ouverture-echec strong { display: block; margin-bottom: 8px; font-size: 1.125rem; }
     #ouverture button {
@@ -613,9 +619,8 @@
       <p class="ouverture-phrase" id="ouverture-phrase" aria-hidden="true">Ouverture de l'application</p>
       <span class="ouverture-annonce" id="ouverture-annonce">Ouverture de l'application</span>
       <div class="ouverture-lent">
-        <p><strong data-ar="لم يصل أي شيء منذ قليل" data-en="Nothing has arrived for a while">Plus rien n'arrive depuis un moment</strong>
-        <span id="ouverture-lent-phrase" data-ar="أعد تحميل الصفحة ليبدأ التحميل من جديد." data-en="Reload the page to start loading again.">Rechargez la page pour relancer le chargement.</span></p>
-        <button type="button" id="ouverture-recharger" data-ar="إعادة التحميل" data-en="Reload">Recharger</button>
+        <p id="ouverture-lent-phrase" data-ar="الفتح يستغرق وقتًا أطول من المعتاد" data-en="Opening is taking longer than usual">Ouverture plus longue que d'habitude</p>
+        <button type="button" id="ouverture-recharger" data-ar="إعادة المحاولة" data-en="Try again">Réessayer</button>
       </div>
       <div class="ouverture-echec">
         <p><strong id="ouverture-echec-titre">L'application n'a pas pu être chargée.</strong>
@@ -838,23 +843,27 @@
         code: 'L\'application a rencontré une erreur au démarrage.',
         codeSuite: 'Réessayez.'
       };
-      // L'attente longue (30 s sans rien recevoir) : la connexion n'est
-      // citee que si le navigateur se dit hors ligne ; sinon une phrase
-      // neutre et vraie (revue finale du 04/12/2026, arbitrage du pilote : le
-      // serveur peut tarder, ou le moteur se preparer, reseau en marche).
+      // L'attente longue (30 s sans rien recevoir) : une seule phrase, la
+      // meme que la scene Flutter dans le meme etat (EcranDemarrage
+      // prolonge) : « Ouverture plus longue que d'habitude »
+      // (t.chargementPraxis.lent), ou, si le navigateur se dit hors ligne,
+      // « Vous etes hors ligne » (t.commun.etats.horsLigne.titre). Reprise
+      // du pilote du 04/12/2026 ; test/web/ouverture_echec_test.dart verifie
+      // que ces textes sont ceux de assets/i18n.
       var L = arabe ? {
-        neutre: 'أعد تحميل الصفحة ليبدأ التحميل من جديد.',
-        horsLigne: 'تحقّق من اتصالك ثم أعد تحميل الصفحة.'
+        neutre: 'الفتح يستغرق وقتًا أطول من المعتاد',
+        horsLigne: 'أنت غير متصل'
       } : langue === 'en' ? {
-        neutre: 'Reload the page to start loading again.',
-        horsLigne: 'Check your connection, then reload the page.'
+        neutre: 'Opening is taking longer than usual',
+        horsLigne: 'You are offline'
       } : {
-        neutre: 'Rechargez la page pour relancer le chargement.',
-        horsLigne: 'Vérifiez votre connexion, puis rechargez la page.'
+        neutre: 'Ouverture plus longue que d\'habitude',
+        horsLigne: 'Vous êtes hors ligne'
       };
       function direLent() {
-        document.getElementById('ouverture-lent-phrase').textContent =
-          navigator.onLine === false ? L.horsLigne : L.neutre;
+        var texte = navigator.onLine === false ? L.horsLigne : L.neutre;
+        document.getElementById('ouverture-lent-phrase').textContent = texte;
+        if (ouverture.classList.contains('lent')) annonce.textContent = texte;
       }
       window.addEventListener('online', direLent);
       window.addEventListener('offline', direLent);
@@ -875,6 +884,7 @@
         }
         if (ouverture.classList.contains('lent')) {
           ouverture.classList.remove('lent');
+          cleCourante = null; // la phrase d'ouverture est annoncee de nouveau
           replacer();
         }
         montrer(false);
@@ -883,8 +893,8 @@
       var tour = setInterval(function () { montrer(true); }, TOUR);
       var veille = setInterval(function () {
         if (Date.now() - etat.derniereActivite >= BLOCAGE && !ouverture.classList.contains('lent')) {
-          direLent();
           ouverture.classList.add('lent');
+          direLent();
           replacer();
         }
       }, 1000);
@@ -893,13 +903,21 @@
       // pose un lien recu par e-mail ou un retour de Google
       // (lib/features/connexion/ordre_entree.dart, _parametresLien ; le
       // fragment du flux implicite) sont retires de l'adresse avant le
-      // rechargement. Le `code` d'une invitation d'enseignant
-      // (`invitation=1`) n'est pas un lien de connexion : il reste.
+      // rechargement. Seul le `code` de l'arrivee par le courriel
+      // d'invitation d'un enseignant (/connexion?mode=creer&invitation=1&code=,
+      // sans `code_invitation`) n'est pas un lien de connexion : il reste. Au
+      // retour du lien de connexion d'un invite (/?invitation=1&
+      // code_invitation=...&code=...), le `code` est celui de Supabase
+      // (PKCE) : il part, `code_invitation` reste (reprise du pilote du
+      // 04/12/2026).
       function rechargerSansLien() {
         try {
           var u = new URL(window.location.href);
           var p = u.searchParams;
-          if (!p.has('invitation')) p.delete('code');
+          var arriveeInvitation = !p.has('code_invitation') &&
+            p.get('invitation') === '1' && p.get('mode') === 'creer' &&
+            /\/connexion\/?$/.test(u.pathname);
+          if (!arriveeInvitation) p.delete('code');
           if (p.has('token_hash')) { p.delete('token_hash'); p.delete('type'); }
           p.delete('error'); p.delete('error_code'); p.delete('error_description');
           if (/access_token=|error_description=/.test(u.hash)) u.hash = '';
