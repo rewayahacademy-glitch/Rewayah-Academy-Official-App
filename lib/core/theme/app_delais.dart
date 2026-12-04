@@ -59,9 +59,22 @@ abstract final class AppDelais {
   /// comme en echec, et la bulle passe a la source suivante.
   static const Duration imageSansCadre = Duration(seconds: 6);
 
-  /// C3 : une lecture d'octets revenue vide ou en echec n'est pas redemandee
-  /// au serveur avant ce delai (le defilement remonte les memes bulles).
+  /// C3 : une lecture d'octets que le serveur a rendue VIDE n'est pas
+  /// redemandee avant ce delai (le defilement remonte les memes bulles). Un
+  /// echec passager, lui, n'est jamais retenu.
   static const Duration secoursVideGarde = Duration(minutes: 2);
+
+  /// C3 (revue du 04/12) : un lot de miniatures en echec passager est
+  /// reessaye une seule fois, groupe, apres ce delai ; ensuite chaque bulle
+  /// montre « Reessayer ».
+  static const Duration reessaiSecoursImages = Duration(seconds: 2);
+
+  /// C3 (revue du 04/12) : bornes des etapes d'un envoi de photo. Une etape
+  /// figee au-dela est arretee, tracee avec son nom, et la bulle propose
+  /// « Reessayer ». La preparation reduit la photo sur l'appareil ; le depot
+  /// envoie au plus 2 Mo vers le stockage (un reseau mobile lent y passe).
+  static const Duration preparationImageMax = Duration(seconds: 45);
+  static const Duration depotImageMax = Duration(seconds: 90);
 
   /// C3 : la lecture d'essai de l'adresse par le navigateur, avant le premier
   /// secours de la session, s'abandonne apres ce delai.

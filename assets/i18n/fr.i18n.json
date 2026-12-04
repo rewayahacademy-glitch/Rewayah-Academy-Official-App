@@ -13867,6 +13867,10 @@
         "nonConfirmeToucher": "Non confirmé · Toucher pour réessayer",
         "supprimerEchec": "Supprimer",
         "actionsEchec": "Actions du message non confirmé",
+        "affichageEchec": "La photo ne s'affiche pas pour le moment.",
+        "choixRefuse": "L'accès à vos photos est refusé. Autorisez-le dans les réglages de votre appareil, puis réessayez.",
+        "choixEchec": "Le choix de la photo n'a pas abouti. Fermez la fenêtre de choix si elle est encore ouverte, puis réessayez.",
+        "preparationBloquee": "La photo n'a pas pu être préparée sur votre appareil. Réessayez, ou choisissez une autre photo.",
         "refus": {
           "demandeInvalide": "Cette image n'est pas confirmée\u00a0: ses dimensions ou son format ne sont pas ceux attendus. Choisissez une autre photo.",
           "typeRefuse": "Ce type de fichier n'est pas accepté. Choisissez une photo JPEG, PNG ou WebP.",
@@ -13884,7 +13888,8 @@
           "envoiStockage": "L'envoi de l'image n'a pas abouti. Réessayez plus tard.",
           "reseau": "Il est possible que l'image ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
           "imageTropGrosse": "Cette photo pèse plus de 15 Mo, ou reste trop lourde après réduction. Choisissez-en une plus légère.",
-          "imageIllisible": "Cette photo ne peut pas être lue. Choisissez une autre photo."
+          "imageIllisible": "Cette photo ne peut pas être lue. Choisissez une autre photo.",
+          "limiteLecture": "Beaucoup de photos ont été ouvertes dans l'heure : celle-ci s'affichera un peu plus tard. Réessayez dans quelques minutes."
         }
       },
       "demo": {

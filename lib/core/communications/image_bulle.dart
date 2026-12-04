@@ -13,16 +13,20 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../mouvement/mouvement.dart';
+import '../reseau/service_reseau.dart' show horsLigneProvider;
 import '../tc_groupe/libelles_tc_groupe.dart';
 import '../theme/app_delais.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
+import '../widgets/action_principale.dart';
 import '../widgets/skeleton.dart' show ReflecAttente;
 import 'image_message.dart';
+import 'phrases_images.dart';
 
 /// La hauteur la plus grande d'une image dans une bulle : 320 au telephone,
 /// 400 sur ordinateur.
@@ -96,11 +100,19 @@ Color? couleurDepuisHex(String? hex) {
 /// - miniature connue : [secours], puis [secoursComplet] (une image au-dela des
 ///   200 plus recentes du fil n'a pas de miniature en secours), puis [repli] ;
 /// - aucune miniature : [repli], [secours], puis [secoursComplet].
-/// Une source en echec ne revient jamais ; quand plus rien ne reste, la couleur
-/// moyenne reste, sans reflet.
+/// Une source en echec ne revient jamais.
+///
+/// C3, revue du 04/12 : une demande en ERREUR (reseau, delai depasse a
+/// [AppDelais.requeteMax], plafond du serveur) arrete la chaine, la bulle dit
+/// pourquoi et propose « Reessayer » (relu aussi au retour du reseau) ; quand
+/// plus rien ne reste, de meme. Une miniature deja peinte reste a l'ecran au
+/// renouvellement de son adresse.
 class ImageDeBulle extends StatefulWidget {
   /// La cle du reflet d'attente, pour les tests.
   static const Key cleReflet = ValueKey<String>('image-bulle-reflet');
+
+  /// La cle de l'etat « ne s'affiche pas » (phrase et « Reessayer »).
+  static const Key cleEchec = ValueKey<String>('image-bulle-echec');
 
   /// Cree l'image de bulle.
   const ImageDeBulle({
@@ -158,7 +170,8 @@ class ImageDeBulle extends StatefulWidget {
 /// Les sources d'une bulle, chacune essayee une seule fois.
 enum _Source { miniature, secours, secoursComplet, repli }
 
-class _EtatImageDeBulle extends State<ImageDeBulle> {
+class _EtatImageDeBulle extends State<ImageDeBulle>
+    with WidgetsBindingObserver {
   /// Les sources demandees, dans l'ordre de leur demande.
   final List<_Source> _demandees = <_Source>[];
 
@@ -168,32 +181,79 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
   /// Ce que chaque source a rendu (retire des qu'elle echoue).
   final Map<_Source, AdresseImage> _lues = <_Source, AdresseImage>{};
 
-  /// Les sources qui ont echoue : elles ne reviennent jamais.
+  /// Les sources qui ont echoue pour de bon (rien a rendre, octets
+  /// illisibles, rien de peint a l'echeance) : on passe a la suivante.
   final Set<_Source> _echouees = <_Source>{};
+
+  /// C3 (revue du 04/12) : une demande en ERREUR (reseau, delai, plafond)
+  /// arrete la chaine : jamais une rafale vers l'image complete. La bulle dit
+  /// pourquoi et propose « Reessayer », qui ne relit que [_sourceEnErreur].
+  Object? _erreur;
+  _Source? _sourceEnErreur;
 
   /// La source qui a peint sa premiere image (le reflet s'arrete).
   _Source? _peinte;
 
+  /// La miniature deja peinte, gardee a l'ecran quand son adresse est
+  /// renouvelee (ni reflet ni fondu).
+  AdresseImage? _miniatureGardee;
+
   /// La minuterie de la source affichee : sans image a l'echeance, elle
-  /// compte comme en echec ([AppDelais.imageSansCadre]).
+  /// compte comme en echec ([AppDelais.imageSansCadre]). Suspendue quand
+  /// l'application n'est pas au premier plan, et annulee des que les octets
+  /// commencent d'arriver (une image lente n'est pas une image morte).
   Timer? _delai;
   String? _delaiPour;
+  final Set<String> _recoit = <String>{};
+  bool _premierPlan = true;
+
+  /// Le retour du reseau, ecoute seulement pendant une erreur passagere.
+  ProviderSubscription<AsyncValue<bool>>? _reseau;
 
   bool _lancementPrevu = false;
 
   @override
+  void initState() {
+    super.initState();
+    final AppLifecycleState? etat = WidgetsBinding.instance.lifecycleState;
+    _premierPlan = etat == null || etat == AppLifecycleState.resumed;
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
   void didUpdateWidget(ImageDeBulle avant) {
     super.didUpdateWidget(avant);
-    // Une nouvelle adresse de miniature (renouvelee) est une autre source.
-    if (widget.adresse?.url != avant.adresse?.url) {
-      _echouees.remove(_Source.miniature);
-      if (_peinte == _Source.miniature) _peinte = null;
+    if (widget.adresse?.url == avant.adresse?.url) return;
+    // Une miniature deja peinte reste a l'ecran : sa nouvelle adresse (le
+    // renouvellement d'une adresse signee) n'apporte rien de plus.
+    if (_peinte == _Source.miniature && avant.adresse != null) {
+      _miniatureGardee ??= avant.adresse;
+      return;
     }
+    // Sinon, une nouvelle adresse de miniature est une autre source.
+    _echouees.remove(_Source.miniature);
+    if (_peinte == _Source.miniature) _peinte = null;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final bool premierPlan = state == AppLifecycleState.resumed;
+    if (premierPlan == _premierPlan) return;
+    _premierPlan = premierPlan;
+    if (!premierPlan) {
+      // Onglet cache, application en arriere-plan : le navigateur ralentit
+      // ou suspend les lectures ; la minuterie attend le retour.
+      _delai?.cancel();
+      _delaiPour = null;
+    }
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _delai?.cancel();
+    _reseau?.close();
     super.dispose();
   }
 
@@ -218,7 +278,7 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
       final AdresseImage? a = _lues[s];
       if (a != null) return (s, a);
     }
-    final AdresseImage? m = widget.adresse;
+    final AdresseImage? m = _miniatureGardee ?? widget.adresse;
     if (m != null && !_echouees.contains(_Source.miniature)) {
       return (_Source.miniature, m);
     }
@@ -232,11 +292,13 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
     return null;
   }
 
-  /// La source [s] a echoue : elle est remise a `null` et ne revient pas.
+  /// La source [s] a echoue pour de bon : remise a `null`, elle ne revient
+  /// pas (sauf « Reessayer » quand tout a echoue).
   void _echouer(_Source s) {
     _echouees.add(s);
     _lues.remove(s);
     if (_peinte == s) _peinte = null;
+    if (s == _Source.miniature) _miniatureGardee = null;
   }
 
   void _lancer(_Source s) {
@@ -249,26 +311,76 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
     // Les octets du serveur doivent etre la ; une adresse seule ne vaut que
     // pour le repli.
     final bool octetsExiges = s != _Source.repli;
-    f().then<void>(
-      (AdresseImage? a) {
-        if (!mounted) return;
-        setState(() {
-          _enCours.remove(s);
-          if (a == null || octetsExiges && a.octets == null) {
-            _echouer(s);
-          } else {
-            _lues[s] = a;
-          }
-        });
-      },
-      onError: (Object _) {
-        if (!mounted) return;
-        setState(() {
-          _enCours.remove(s);
-          _echouer(s);
-        });
-      },
-    );
+    // C3 (revue du 04/12) : aucune demande sans borne.
+    f()
+        .timeout(AppDelais.requeteMax)
+        .then<void>(
+          (AdresseImage? a) {
+            if (!mounted) return;
+            setState(() {
+              _enCours.remove(s);
+              if (a == null || octetsExiges && a.octets == null) {
+                _echouer(s);
+              } else {
+                _lues[s] = a;
+              }
+            });
+          },
+          onError: (Object e) {
+            if (!mounted) return;
+            setState(() {
+              _enCours.remove(s);
+              _erreur = e;
+              _sourceEnErreur = s;
+            });
+            if (erreurPassagereImage(e)) _ecouterReseau();
+          },
+        );
+  }
+
+  /// Pendant une erreur passagere, le retour du reseau relit la source en
+  /// erreur, une seule fois. Sans `ProviderScope` (tests isoles), rien.
+  void _ecouterReseau() {
+    if (_reseau != null) return;
+    final ProviderContainer conteneur;
+    try {
+      conteneur = ProviderScope.containerOf(context, listen: false);
+    } on Object {
+      return;
+    }
+    _reseau = conteneur.listen<AsyncValue<bool>>(horsLigneProvider, (
+      AsyncValue<bool>? avant,
+      AsyncValue<bool> apres,
+    ) {
+      final bool etaitHors = avant?.hasValue == true && avant!.value == true;
+      final bool revenu = apres.hasValue && apres.value == false;
+      if (etaitHors && revenu && _erreur != null) _reessayer();
+    });
+  }
+
+  /// « Reessayer » : apres une erreur, seule la source en erreur est relue ;
+  /// quand tout a echoue, toutes les sources sont reprises.
+  void _reessayer() {
+    if (!mounted) return;
+    _reseau?.close();
+    _reseau = null;
+    setState(() {
+      final _Source? s = _sourceEnErreur;
+      _erreur = null;
+      _sourceEnErreur = null;
+      if (s != null) {
+        _demandees.remove(s);
+        return;
+      }
+      _demandees.clear();
+      _enCours.clear();
+      _lues.clear();
+      _echouees.clear();
+      _peinte = null;
+      _miniatureGardee = null;
+      _recoit.clear();
+      _delaiPour = null;
+    });
   }
 
   void _signaler(VoidCallback fait) {
@@ -277,14 +389,16 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
     });
   }
 
-  /// Arme la minuterie de la source affichee, une fois par source et adresse.
+  /// Arme la minuterie de la source affichee, une fois par source et adresse,
+  /// au premier plan seulement, et tant qu'aucun octet n'arrive.
   void _armer(_Source s, AdresseImage a) {
     final String cle = '${s.name}:${a.url}';
+    if (!_premierPlan || _recoit.contains(cle)) return;
     if (_delaiPour == cle || _peinte == s) return;
     _delai?.cancel();
     _delaiPour = cle;
     _delai = Timer(AppDelais.imageSansCadre, () {
-      if (!mounted || _peinte == s) return;
+      if (!mounted || _peinte == s || _recoit.contains(cle)) return;
       final (_Source, AdresseImage)? encore = _affichee;
       if (encore == null || encore.$1 != s) return;
       setState(() => _echouer(s));
@@ -305,7 +419,9 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
     final bool attendListe =
         w.adresse == null && !w.adresseIntrouvable && _demandees.isEmpty;
     final _Source? prochaine = _prochaine;
-    final bool aChercher = affichee == null && !attendListe && _enCours.isEmpty;
+    final bool enErreur = _erreur != null;
+    final bool aChercher =
+        affichee == null && !attendListe && _enCours.isEmpty && !enErreur;
     if (aChercher && prochaine != null && !_lancementPrevu) {
       _lancementPrevu = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -317,6 +433,7 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
     Widget? pixelsImage;
     if (affichee != null) {
       final (_Source source, AdresseImage a) = affichee;
+      final String cleSource = '${source.name}:${a.url}';
       _armer(source, a);
       Widget apparition(
         BuildContext _,
@@ -328,13 +445,19 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
           _delai?.cancel();
           _signaler(() => _peinte = source);
         }
-        if (synchrone) return enfant;
+        if (synchrone || _peinte == source) return enfant;
         return AnimatedOpacity(
           opacity: cadre == null ? 0 : 1,
           duration: fondu,
           curve: Mouvement.entree,
           child: enfant,
         );
+      }
+
+      Widget arrivee(BuildContext _, Widget enfant, ImageChunkEvent? morceau) {
+        // Les octets arrivent : l'image est lente, pas morte.
+        if (morceau != null && _recoit.add(cleSource)) _delai?.cancel();
+        return enfant;
       }
 
       Widget absente(BuildContext _, Object _, StackTrace? _) {
@@ -346,7 +469,7 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
         return const SizedBox.shrink();
       }
 
-      final Key cle = ValueKey<String>('${source.name}:${a.url}');
+      final Key cle = ValueKey<String>(cleSource);
       pixelsImage = a.octets != null
           ? Image.memory(
               a.octets!,
@@ -363,6 +486,7 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
               fit: BoxFit.cover,
               cacheWidth: cache,
               frameBuilder: apparition,
+              loadingBuilder: arrivee,
               errorBuilder: absente,
               gaplessPlayback: true,
               // Navigateur : l'image se lit d'abord par octets (decodee a sa
@@ -376,10 +500,18 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
     final bool abandonne = aChercher && prochaine == null;
     final bool peinte = affichee != null && _peinte == affichee.$1;
     // Le reflet tourne tant que les pixels n'arrivent pas, et s'arrete des la
-    // premiere image, ou quand tout a echoue.
-    final bool reflet = w.attend && !peinte && !abandonne;
+    // premiere image, a la premiere erreur, ou quand tout a echoue.
+    final bool reflet = w.attend && !peinte && !abandonne && !enErreur;
     final bool sombre = Theme.of(context).brightness == Brightness.dark;
     final Widget surface = ColoredBox(color: fond);
+    final Object? erreur = _erreur;
+    final String? phrase = affichee != null
+        ? null
+        : erreur is EchecImage && erreur.refus == RefusImage.limiteLecture
+        ? phraseRefusImage(RefusImage.limiteLecture)
+        : enErreur || abandonne && w.attend
+        ? t.com.messages.images.affichageEchec
+        : null;
     return Semantics(
       image: true,
       label: t.com.messages.images.imageJointe,
@@ -400,10 +532,74 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
             else
               surface,
             ?pixelsImage,
+            if (phrase != null)
+              _EchecAffichage(phrase: phrase, reessayer: _reessayer),
             if (w.progression != null || w.enPreparation)
               Center(child: _CercleEnvoi(progression: w.progression)),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// C3 (revue du 04/12) : une photo qui ne s'affiche pas le dit, et propose
+/// « Reessayer » (jamais un aplat muet). Dans une petite bulle, seule l'action
+/// reste, sa phrase passe dans la voix du lecteur d'ecran.
+class _EchecAffichage extends StatelessWidget {
+  const _EchecAffichage({required this.phrase, required this.reessayer});
+
+  final String phrase;
+  final VoidCallback reessayer;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final TextStyle corps = palette.surfaceSunken.applyTo(
+      Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
+    );
+    return ColoredBox(
+      key: ImageDeBulle.cleEchec,
+      color: palette.surfaceSunken.background,
+      child: LayoutBuilder(
+        builder: (BuildContext _, BoxConstraints c) {
+          final bool place = c.maxHeight >= 120 && c.maxWidth >= 160;
+          final double largeur = math.max(1, c.maxWidth - 2 * AppSpacing.sm);
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SizedBox(
+                  width: largeur,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      if (place) ...<Widget>[
+                        Text(
+                          phrase,
+                          textAlign: TextAlign.center,
+                          maxLines: 4,
+                          overflow: TextOverflow.ellipsis,
+                          style: corps,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                      ActionPrincipale(
+                        libelle: t.commun.reessayer,
+                        libelleSemantique: '$phrase ${t.commun.reessayer}',
+                        onPress: reessayer,
+                        niveau: NiveauAction.secondaire,
+                        compacte: true,
+                        pleineLargeur: false,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

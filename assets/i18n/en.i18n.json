@@ -13879,6 +13879,10 @@
         "nonConfirmeToucher": "Not confirmed · Tap to try again",
         "supprimerEchec": "Delete",
         "actionsEchec": "Actions for the unconfirmed message",
+        "affichageEchec": "The photo cannot be shown right now.",
+        "choixRefuse": "Access to your photos is denied. Allow it in your device settings, then try again.",
+        "choixEchec": "Choosing the photo did not complete. Close the photo picker if it is still open, then try again.",
+        "preparationBloquee": "The photo could not be prepared on your device. Try again, or choose another photo.",
         "refus": {
           "demandeInvalide": "This image is not confirmed: its size or format is not what was expected. Choose another photo.",
           "typeRefuse": "This file type is not accepted. Choose a JPEG, PNG or WebP photo.",
@@ -13896,7 +13900,8 @@
           "envoiStockage": "The image could not be sent. Try again later.",
           "reseau": "The image may not have reached Rewayah. Try again in a moment.",
           "imageTropGrosse": "This photo is over 15 MB, or stays too heavy after shrinking. Choose a lighter one.",
-          "imageIllisible": "This photo cannot be read. Choose another photo."
+          "imageIllisible": "This photo cannot be read. Choose another photo.",
+          "limiteLecture": "Many photos have been opened this hour: this one will show a little later. Try again in a few minutes."
         }
       },
       "demo": {

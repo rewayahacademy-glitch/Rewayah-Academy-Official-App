@@ -15,6 +15,7 @@ import 'package:http/http.dart' as http;
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../tc_telechargement/port_enregistrement_fichier.dart';
+import '../theme/app_delais.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/action_principale.dart';
@@ -92,16 +93,35 @@ class ApercuImage extends ConsumerStatefulWidget {
 
 class _ApercuImageState extends ConsumerState<ApercuImage> {
   final TransformationController _transformation = TransformationController();
-  late final Future<AdresseImage?> _complete = widget.adresseComplete();
+  // C3 (revue du 04/12) : la demande de l'adresse est bornee ; une adresse
+  // absente ou en echec n'est plus une attente sans fin.
+  late final Future<AdresseImage?> _complete = widget.adresseComplete().timeout(
+    AppDelais.requeteMax,
+  );
   AdresseImage? _adresse;
   String? _etat;
+
+  /// Vrai quand la demande de l'adresse complete est revenue sans adresse
+  /// (vide, erreur ou delai) : la bulle passe au secours du serveur, puis a
+  /// « Reessayer ».
+  bool _sansAdresse = false;
 
   @override
   void initState() {
     super.initState();
-    _complete.then<void>((AdresseImage? a) {
-      if (mounted) setState(() => _adresse = a);
-    }, onError: (Object _) {});
+    _complete.then<void>(
+      (AdresseImage? a) {
+        if (mounted) {
+          setState(() {
+            _adresse = a;
+            _sansAdresse = a == null;
+          });
+        }
+      },
+      onError: (Object _) {
+        if (mounted) setState(() => _sansAdresse = true);
+      },
+    );
   }
 
   @override
@@ -129,20 +149,25 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
   Future<void> _enregistrer() async {
     setState(() => _etat = null);
     try {
-      final AdresseImage? a = _adresse ?? await _complete;
-      if (a == null) throw StateError('image retiree');
-      Uint8List? octets = a.octets;
-      if (octets == null) {
+      final AdresseImage? a =
+          _adresse ?? await _complete.catchError((Object _) => null);
+      Uint8List? octets = a?.octets;
+      if (octets == null && a != null) {
         try {
-          octets = await http.readBytes(Uri.parse(a.url));
+          octets = await http
+              .readBytes(Uri.parse(a.url))
+              .timeout(AppDelais.requeteMax);
         } on Object {
-          // C3 : l'adresse ne se lit pas ici, les octets viennent du serveur.
-          final Future<AdresseImage?> Function()? secours =
-              widget.secoursComplet;
-          octets = secours == null ? null : (await secours())?.octets;
-          if (octets == null) rethrow;
+          octets = null;
         }
       }
+      // C3 : l'adresse ne se lit pas ici (ou n'est pas venue), les octets
+      // viennent du serveur.
+      if (octets == null) {
+        final Future<AdresseImage?> Function()? secours = widget.secoursComplet;
+        octets = secours == null ? null : (await secours())?.octets;
+      }
+      if (octets == null) throw StateError('image indisponible');
       final String? destination = await ref
           .read(portEnregistrementFichierProvider)
           .enregistrerCopie(
@@ -198,6 +223,8 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
                                       c.maxHeight,
                                     ),
                                     adresse: source,
+                                    adresseIntrouvable:
+                                        source == null && _sansAdresse,
                                     secoursComplet: widget.secoursComplet,
                                     // C3 (revue 9) : si l'image complete ne se
                                     // lit pas et que le serveur ne la rend pas,

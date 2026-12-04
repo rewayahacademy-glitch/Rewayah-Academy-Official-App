@@ -6,6 +6,8 @@
 // demandees UNE fois par fil ouvert (miniatures) et une fois par image ouverte
 // en grand (image complete).
 
+import 'dart:async' show TimeoutException;
+
 import 'package:flutter/foundation.dart';
 
 /// L'etat d'une image de message rendu par le serveur (§4.1).
@@ -147,7 +149,11 @@ enum RefusImage {
   imageTropGrosse,
 
   /// Fichier illisible comme image.
-  imageIllisible;
+  imageIllisible,
+
+  /// C3 PHOTOS DU CHAT : trop d'images lues par le serveur en secours dans
+  /// l'heure pour ce compte (`limite_lecture`, 429).
+  limiteLecture;
 
   /// Le refus que dit le serveur par [code] ; inconnu : [depotImpossible]
   /// (jamais « connexion » pour un refus du serveur).
@@ -164,6 +170,7 @@ enum RefusImage {
     'contenu_different' => RefusImage.contenuDifferent,
     'objet_introuvable' => RefusImage.objetIntrouvable,
     'stockage_indisponible' => RefusImage.stockageIndisponible,
+    'limite_lecture' => RefusImage.limiteLecture,
     'confirmation_indisponible' ||
     'confirmation_mal_reglee' => RefusImage.confirmationIndisponible,
     _ => RefusImage.depotImpossible,
@@ -179,6 +186,15 @@ enum RefusImage {
     _ => false,
   };
 }
+
+/// C3 PHOTOS DU CHAT (revue du 04/12) : vrai pour une panne passagere (reseau,
+/// delai depasse, serveur un instant indisponible) : une nouvelle tentative
+/// peut changer l'issue, et elle n'est jamais retenue comme un « vide ».
+bool erreurPassagereImage(Object erreur) => switch (erreur) {
+  TimeoutException() => true,
+  EchecImage(:final RefusImage refus) => refus.reessayable,
+  _ => false,
+};
 
 /// Un depot d'image qui a echoue : [refus] dit pourquoi.
 class EchecImage implements Exception {

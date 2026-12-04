@@ -11,6 +11,7 @@
 // fournis (voir le rapport COM-BACK-1).
 
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert' show base64Decode;
 import 'dart:typed_data';
 
@@ -110,15 +111,16 @@ class MessagesMetierSupabase
 
   /// C3 PHOTOS DU CHAT : les octets deja lus par le serveur, par image
   /// (`m:` miniature, `c:` complete), gardes pour la session : une bulle qui
-  /// revient a l'ecran ne redemande rien. Au plus [_octetsGardes] miniatures
-  /// (100 Ko chacune) et [_completesGardees] images completes (2 Mo).
+  /// revient a l'ecran ne redemande rien. Miniatures dans un budget de
+  /// [_miniaturesBudgetOctets], au plus [_completesGardees] images completes.
   final Map<String, Future<AdresseImage?>> _octets =
       <String, Future<AdresseImage?>>{};
 
   /// Les memes, une fois lus (l'apercu les reprend sans attendre).
   final Map<String, AdresseImage> _octetsLus = <String, AdresseImage>{};
 
-  /// Les lectures revenues vides ou en echec, et quand.
+  /// Les lectures que le serveur a rendues VIDES (image qu'il n'a pas), et
+  /// quand. Un echec (reseau, delai) n'y entre jamais.
   final Map<String, DateTime> _vides = <String, DateTime>{};
 
   /// Les adresses signees donnees au navigateur (`m:id`, `c:id`), pour la
@@ -126,8 +128,20 @@ class MessagesMetierSupabase
   final Map<String, String> _adressesDonnees = <String, String>{};
   Future<String?>? _diag;
   String? _diagLu;
-  static const int _octetsGardes = 60;
+
+  /// 24 Mo de miniatures (100 Ko au plus, 15 a 30 Ko d'ordinaire : de 240 a
+  /// plus de 800 bulles) : un fil de 200 photos parcouru deux fois, apres le
+  /// demontage de ses bulles par la liste, ne redemande rien au serveur.
+  static const int _miniaturesBudgetOctets = 24 * 1024 * 1024;
   static const int _completesGardees = 3;
+
+  /// Au plus deux images completes (2 Mo) lues en meme temps par le serveur.
+  static const int _completesParalleles = 2;
+  int _completesEnVol = 0;
+  final Queue<Completer<void>> _fileCompletes = Queue<Completer<void>>();
+
+  /// Change a chaque oubli (autre compte) : un lot d'avant ne se relance pas.
+  int _generationCompte = 0;
 
   /// Les miniatures en attente d'un appel groupe, par fil.
   final Map<String, _LotOctets> _lots = <String, _LotOctets>{};
@@ -633,6 +647,10 @@ class MessagesMetierSupabase
       finEnvoiImage();
     } on Object catch (e) {
       echecEtapeEnvoiImage(enCours, e);
+      // C3 (revue du 04/12) : une etape figee est arretee a sa borne ; la
+      // bulle dit qu'il est possible que l'image ne soit pas arrivee, et
+      // propose « Reessayer ».
+      if (e is TimeoutException) throw const EchecImage(RefusImage.reseau);
       rethrow;
     }
   }
@@ -651,6 +669,8 @@ class MessagesMetierSupabase
     temps('message cree');
     progression?.messageCree(messageId);
     progression?.call(0.05);
+    // C3 (revue du 04/12) : chaque etape a sa borne ; au-dela, l'envoi
+    // s'arrete et la trace dit ou ([TimeoutException], puis « Reessayer »).
     etape(EtapeEnvoiImage.demandeDepot);
     final Map<String, dynamic> depot = await fonctions(
       'message-image-depot',
@@ -670,24 +690,30 @@ class MessagesMetierSupabase
           'octets': image.miniature.length,
         },
       },
-    );
+    ).timeout(AppDelais.requeteMax);
     temps('demande du depot');
     final String imageId = texteJson(depot, 'image_id');
     progression?.depotCree(imageId);
     progression?.call(0.1);
     etape(EtapeEnvoiImage.depotImage);
-    await _deposer(objetJson(depot['image']), image.octets);
+    await _deposer(
+      objetJson(depot['image']),
+      image.octets,
+    ).timeout(AppDelais.depotImageMax);
     temps('PUT image (${image.octets.length} o)');
     progression?.call(0.85);
     etape(EtapeEnvoiImage.depotMiniature);
-    await _deposer(objetJson(depot['miniature']), image.miniature);
+    await _deposer(
+      objetJson(depot['miniature']),
+      image.miniature,
+    ).timeout(AppDelais.requeteMax);
     temps('PUT miniature (${image.miniature.length} o)');
     progression?.call(0.95);
     etape(EtapeEnvoiImage.confirmation);
     await fonctions('message-image-depot', <String, dynamic>{
       'action': 'confirmer',
       'image_id': imageId,
-    });
+    }).timeout(AppDelais.requeteMax);
     temps('confirmation');
     progression?.call(1);
     unawaited(_miniatures.remove(filId));
@@ -823,19 +849,24 @@ class MessagesMetierSupabase
     final String cle = _cle('c', imageId);
     final Future<AdresseImage?>? garde = _dejaLu(cle);
     if (garde != null) return garde;
-    final Future<AdresseImage?> lecture =
-        _diagnostic(
-              _adressesDonnees['c:$imageId'] ?? _adressesDonnees['m:$imageId'],
-            )
-            .then(
-              (String? diag) => _lireOctets(fonctions, <String, dynamic>{
-                'fil_id': filId,
-                'octets': true,
-                'image_id': imageId,
-                'diag': ?diag,
-              }, 'c'),
-            )
-            .then((Map<String, AdresseImage> m) => m[imageId]);
+    // C3 (revue du 04/12) : au plus [_completesParalleles] images completes
+    // en vol ; les autres attendent leur tour (jamais une rafale de 2 Mo).
+    final Future<AdresseImage?> lecture = _aSonTour(
+      () =>
+          _diagnostic(
+                _adressesDonnees['c:$imageId'] ??
+                    _adressesDonnees['m:$imageId'],
+              )
+              .then(
+                (String? diag) => _lireOctets(fonctions, <String, dynamic>{
+                  'fil_id': filId,
+                  'octets': true,
+                  'image_id': imageId,
+                  'diag': ?diag,
+                }, 'c'),
+              )
+              .then((Map<String, AdresseImage> m) => m[imageId]),
+    );
     _garder(cle, lecture);
     return lecture;
   }
@@ -866,6 +897,7 @@ class MessagesMetierSupabase
         if (!c.isCompleted) c.complete();
       }
     }
+    _generationCompte += 1;
     _lots.clear();
     _octets.clear();
     _octetsLus.clear();
@@ -880,8 +912,9 @@ class MessagesMetierSupabase
       '${_compte ?? '-'}|$sorte:$imageId';
 
   /// Ce qui est deja garde pour [cle] : une lecture en cours ou lue (encore
-  /// valable), ou `null` tout de suite si le serveur n'a rien rendu il y a
-  /// moins de [AppDelais.secoursVideGarde] ; sinon rien (il faut demander).
+  /// valable), ou `null` tout de suite si le serveur a PROUVE qu'il n'avait
+  /// rien il y a moins de [AppDelais.secoursVideGarde] ; sinon rien (il faut
+  /// demander). Un echec (reseau, delai) n'est jamais retenu.
   Future<AdresseImage?>? _dejaLu(String cle) {
     final DateTime maintenant = _horloge();
     final DateTime? vide = _vides[cle];
@@ -891,28 +924,21 @@ class MessagesMetierSupabase
       }
       _vides.remove(cle);
     }
-    final AdresseImage? lu = _octetsLus[cle];
-    if (lu != null && !lu.expireLe.isAfter(maintenant)) {
-      _octetsLus.remove(cle);
-      _octets.remove(cle);
-      return null;
+    final AdresseImage? lu = _octetsLus.remove(cle);
+    if (lu != null) {
+      if (!lu.expireLe.isAfter(maintenant)) {
+        _octets.remove(cle);
+        return null;
+      }
+      // La plus recemment servie passe en fin : elle part la derniere.
+      _octetsLus[cle] = lu;
     }
     return _octets[cle];
   }
 
-  /// Garde [lecture] sous [cle] ; un vide ou un echec est retenu deux minutes
-  /// ([_vides]) : jamais une relance a chaque defilement, jamais une boucle.
+  /// Garde [lecture] sous [cle]. Un vide prouve par le serveur est retenu deux
+  /// minutes ([_vides]) ; un echec ne l'est pas (la prochaine bulle redemande).
   void _garder(String cle, Future<AdresseImage?> lecture) {
-    final bool complete = cle.contains('|c:');
-    final int max = complete ? _completesGardees : _octetsGardes;
-    final List<String> memes = <String>[
-      for (final String k in _octets.keys)
-        if (k.contains('|c:') == complete) k,
-    ];
-    for (int i = 0; i <= memes.length - max; i++) {
-      _octets.remove(memes[i]);
-      _octetsLus.remove(memes[i]);
-    }
     _octets[cle] = lecture;
     unawaited(
       lecture.then<void>(
@@ -922,16 +948,65 @@ class MessagesMetierSupabase
             _octets.remove(cle);
             _vides[cle] = _horloge();
           } else {
-            _octetsLus[cle] = a;
+            _retenir(cle, a);
           }
         },
         onError: (Object _) {
-          if (!identical(_octets[cle], lecture)) return;
-          _octets.remove(cle);
-          _vides[cle] = _horloge();
+          if (identical(_octets[cle], lecture)) _octets.remove(cle);
         },
       ),
     );
+  }
+
+  /// Retient [a] : les miniatures dans un budget en OCTETS
+  /// ([_miniaturesBudgetOctets], plusieurs centaines de bulles : un fil
+  /// parcouru deux fois ne redemande rien), les images completes au plus
+  /// [_completesGardees]. Les plus anciennement servies partent d'abord.
+  void _retenir(String cle, AdresseImage a) {
+    _octetsLus
+      ..remove(cle)
+      ..[cle] = a;
+    final bool complete = cle.contains('|c:');
+    final List<String> memes = <String>[
+      for (final String k in _octetsLus.keys)
+        if (k.contains('|c:') == complete) k,
+    ];
+    if (complete) {
+      for (int i = 0; i < memes.length - _completesGardees; i++) {
+        _octetsLus.remove(memes[i]);
+        _octets.remove(memes[i]);
+      }
+      return;
+    }
+    int total = 0;
+    for (final String k in memes) {
+      total += _octetsLus[k]?.octets?.length ?? 0;
+    }
+    for (final String k in memes) {
+      if (total <= _miniaturesBudgetOctets) break;
+      if (k == cle) continue;
+      total -= _octetsLus.remove(k)?.octets?.length ?? 0;
+      _octets.remove(k);
+    }
+  }
+
+  /// Lance [lecture] des qu'une place est libre parmi les
+  /// [_completesParalleles] lectures d'images completes.
+  Future<AdresseImage?> _aSonTour(
+    Future<AdresseImage?> Function() lecture,
+  ) async {
+    while (_completesEnVol >= _completesParalleles) {
+      final Completer<void> tour = Completer<void>();
+      _fileCompletes.add(tour);
+      await tour.future;
+    }
+    _completesEnVol += 1;
+    try {
+      return await lecture();
+    } finally {
+      _completesEnVol -= 1;
+      if (_fileCompletes.isNotEmpty) _fileCompletes.removeFirst().complete();
+    }
   }
 
   void _envoyerLot(AppelFonction fonctions, String filId, _LotOctets lot) {
@@ -941,32 +1016,49 @@ class MessagesMetierSupabase
     lot.envoye = true;
     final Map<String, Completer<AdresseImage?>> attentes = lot.attentes;
     final List<String> ids = attentes.keys.toList();
+    final int generation = _generationCompte;
     void rendre(Map<String, AdresseImage> lues) {
       attentes.forEach((String id, Completer<AdresseImage?> c) {
         if (!c.isCompleted) c.complete(lues[id]);
       });
     }
 
+    void echouer(Object erreur) {
+      attentes.forEach((String id, Completer<AdresseImage?> c) {
+        if (!c.isCompleted) c.completeError(erreur);
+      });
+    }
+
+    Future<Map<String, AdresseImage>> lire() =>
+        _diagnostic(_adressesDonnees['m:${ids.first}']).then(
+          (String? diag) => _lireOctets(fonctions, <String, dynamic>{
+            'fil_id': filId,
+            'octets': true,
+            'image_ids': ids,
+            'diag': ?diag,
+          }, 'm'),
+        );
+
+    // C3 (revue du 04/12) : un lot en echec passager est reessaye UNE fois,
+    // groupe, apres [AppDelais.reessaiSecoursImages] ; ensuite chaque bulle
+    // recoit l'erreur et montre « Reessayer » (jamais N lectures d'images
+    // completes en parallele).
     unawaited(
-      _diagnostic(_adressesDonnees['m:${ids.first}'])
-          .then(
-            (String? diag) => _lireOctets(fonctions, <String, dynamic>{
-              'fil_id': filId,
-              'octets': true,
-              'image_ids': ids,
-              'diag': ?diag,
-            }, 'm'),
-          )
-          .then<void>(
-            rendre,
-            onError: (Object _) => rendre(const <String, AdresseImage>{}),
-          ),
+      lire()
+          .catchError((Object erreur) async {
+            if (erreurPassagereImage(erreur)) {
+              await Future<void>.delayed(AppDelais.reessaiSecoursImages);
+              if (generation == _generationCompte) return lire();
+            }
+            return Future<Map<String, AdresseImage>>.error(erreur);
+          })
+          .then<void>(rendre, onError: echouer),
     );
   }
 
-  /// C3 (revue) : ce que le NAVIGATEUR voit en lisant une adresse signee qui
-  /// n'a pas peint, une fois par session et par compte, transmis au serveur
-  /// dans `diag` : `http:<statut>`, ou la classe d'une erreur sans statut
+  /// C3 : ce que le NAVIGATEUR voit en lisant une adresse signee qui n'a pas
+  /// peint, une fois par session et par compte, transmis au serveur dans
+  /// `diag` : `http:<statut>`, ou la classe d'une erreur sans statut
   /// (`erreur:ClientException` dans un navigateur : refus CORS ou reseau).
   /// Jamais l'adresse.
   Future<String?> _diagnostic(String? url) {
@@ -989,7 +1081,9 @@ class MessagesMetierSupabase
     }
   }
 
-  /// Un appel de secours : `{ images: [{ id, mime, octets_base64 }] }`.
+  /// Un appel de secours : `{ images: [{ id, mime, octets_base64 }] }`, borne
+  /// a [AppDelais.requeteMax] (au-dela : [TimeoutException], une panne
+  /// passagere).
   Future<Map<String, AdresseImage>> _lireOctets(
     AppelFonction fonctions,
     Map<String, dynamic> corps,
@@ -999,7 +1093,7 @@ class MessagesMetierSupabase
     final Map<String, dynamic> reponse = await fonctions(
       'message-images-lecture',
       corps,
-    );
+    ).timeout(AppDelais.requeteMax);
     final DateTime garde = _horloge().add(const Duration(hours: 12));
     final Map<String, AdresseImage> rendues = <String, AdresseImage>{};
     for (final Map<String, dynamic> l in listeJson(reponse['images'])) {

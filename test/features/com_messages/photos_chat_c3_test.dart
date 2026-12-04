@@ -17,13 +17,22 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope, Ref;
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart' as http_test;
 import 'package:rewayah_academy/core/communications/apercu_image.dart';
 import 'package:rewayah_academy/core/communications/image_bulle.dart';
 import 'package:rewayah_academy/core/communications/libelles_communication_slang.dart';
+import 'package:rewayah_academy/core/communications/phrases_images.dart';
 import 'package:rewayah_academy/core/communications/textes_fil_communication.dart';
+import 'package:rewayah_academy/core/communications/trace_envoi_image.dart';
+import 'package:rewayah_academy/core/fichiers/selecteur_image.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 import 'package:rewayah_academy/features/com_messages/images_du_fil.dart';
 import 'package:rewayah_academy/features/com_messages/messages_metier_supabase.dart';
@@ -545,25 +554,21 @@ void main() {
       expect(appels.single['octets'], isTrue);
     });
 
-    test('revue 7 : un echec du serveur rend null, retenu 2 min, puis '
+    test('revue 7 : un vide prouve par le serveur est retenu 2 min, puis '
         'redemande', () async {
       DateTime maintenant = DateTime.utc(2026, 12, 3, 22);
-      int appels = 0;
-      final MessagesMetierSupabase p = MessagesMetierSupabase(
-        (String f, Map<String, dynamic> x) async => <String, dynamic>{},
-        libelles: const LibellesCommunicationSlang(),
+      final List<Map<String, dynamic>> appels = <Map<String, dynamic>>[];
+      final MessagesMetierSupabase p = port(
+        appels,
+        vide: true,
         horloge: () => maintenant,
-        fonctions: (String f, Map<String, dynamic> corps) async {
-          appels++;
-          throw StateError('hors ligne');
-        },
       );
       expect(await p.octetsMiniature(fil, id(1)), isNull);
       expect(await p.octetsMiniature(fil, id(1)), isNull);
-      expect(appels, 1, reason: 'le defilement ne relance pas le serveur');
+      expect(appels, hasLength(1), reason: 'le defilement ne relance rien');
       maintenant = maintenant.add(const Duration(minutes: 3));
       expect(await p.octetsMiniature(fil, id(1)), isNull);
-      expect(appels, 2);
+      expect(appels, hasLength(2));
     });
 
     test('revue 7 : une reponse vide est retenue de meme', () async {
@@ -620,6 +625,441 @@ void main() {
       expect(neutre.miniatureGardee(id(4)), isNull);
     });
   });
+
+  group('revue du 04/12, la bulle', () {
+    Widget bulle({
+      Future<AdresseImage?> Function()? repli,
+      Future<AdresseImage?> Function()? secours,
+      Future<AdresseImage?> Function()? secoursComplet,
+      AdresseImage? adresse,
+      bool introuvable = false,
+      List<Override> surcharges = const <Override>[],
+    }) => hoteTheme(
+      ProviderScope(
+        overrides: surcharges,
+        child: Center(
+          child: ImageDeBulle(
+            image: _image,
+            taille: const TailleImageBulle(300, 225),
+            adresse:
+                adresse ??
+                (introuvable ? null : _illisible('miniature-refusee')),
+            adresseIntrouvable: introuvable,
+            repli: repli,
+            secours: secours,
+            secoursComplet: secoursComplet,
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('point 1 : le plafond du serveur (429) se dit sur la bulle, '
+        'avec « Reessayer »', (WidgetTester tester) async {
+      fixerVue(tester, const Size(390, 844));
+      int completes = 0;
+      await tester.pumpWidget(
+        bulle(
+          secours: () async => throw const EchecImage(RefusImage.limiteLecture),
+          secoursComplet: () async {
+            completes++;
+            return null;
+          },
+        ),
+      );
+      await _laisserCharger(tester);
+      expect(find.text(phraseRefusImage(RefusImage.limiteLecture)), findsOne);
+      expect(find.text(t.commun.reessayer), findsOne);
+      expect(find.byKey(ImageDeBulle.cleReflet), findsNothing);
+      expect(completes, 0, reason: 'aucune image complete apres un refus');
+    });
+
+    testWidgets('point 2 : secours en erreur : ni image complete ni repli, '
+        '« Reessayer » relit le seul secours et peint', (
+      WidgetTester tester,
+    ) async {
+      fixerVue(tester, const Size(390, 844));
+      int secours = 0;
+      int completes = 0;
+      int replis = 0;
+      await tester.pumpWidget(
+        bulle(
+          secours: () async {
+            secours++;
+            if (secours == 1) throw const EchecImage(RefusImage.reseau);
+            return _octets('octets:m:img-c3', png);
+          },
+          secoursComplet: () async {
+            completes++;
+            return null;
+          },
+          repli: () async {
+            replis++;
+            return null;
+          },
+        ),
+      );
+      await _laisserCharger(tester);
+      expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
+      expect(find.text(t.com.messages.images.affichageEchec), findsOne);
+      expect((completes, replis), (0, 0));
+      await tester.tap(find.text(t.commun.reessayer));
+      await _laisserCharger(tester);
+      expect(secours, 2);
+      expect((completes, replis), (0, 0));
+      expect(_peint(tester, png), isTrue);
+      expect(find.byKey(ImageDeBulle.cleEchec), findsNothing);
+    });
+
+    testWidgets('point 3 : un secours qui ne repond jamais s\'arrete a la '
+        'borne des requetes', (WidgetTester tester) async {
+      fixerVue(tester, const Size(390, 844));
+      await tester.pumpWidget(
+        bulle(
+          introuvable: true,
+          secours: () => Completer<AdresseImage?>().future,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(ImageDeBulle.cleReflet), findsOne);
+      await tester.pump(AppDelais.requeteMax);
+      await tester.pump();
+      expect(find.byKey(ImageDeBulle.cleReflet), findsNothing);
+      expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
+    });
+
+    testWidgets('point 5 : au retour du reseau, la seule source en erreur '
+        'est relue', (WidgetTester tester) async {
+      fixerVue(tester, const Size(390, 844));
+      final _ReseauReglable reseau = _ReseauReglable();
+      addTearDown(reseau.fermer);
+      int secours = 0;
+      int completes = 0;
+      await tester.pumpWidget(
+        bulle(
+          surcharges: <Override>[
+            horsLigneProvider.overrideWith((Ref _) => reseau.horsLigne()),
+          ],
+          secours: () async {
+            secours++;
+            if (secours == 1) throw const EchecImage(RefusImage.reseau);
+            return _octets('octets:m:img-c3', png);
+          },
+          secoursComplet: () async {
+            completes++;
+            return null;
+          },
+        ),
+      );
+      await _laisserCharger(tester);
+      expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
+      reseau.etat(true);
+      await _laisserCharger(tester);
+      expect(secours, 1);
+      reseau.etat(false);
+      await _laisserCharger(tester);
+      expect(secours, 2);
+      expect(completes, 0);
+      expect(_peint(tester, png), isTrue);
+    });
+
+    testWidgets('point 9 : onglet cache, la minuterie de 6 s attend le '
+        'retour au premier plan', (WidgetTester tester) async {
+      fixerVue(tester, const Size(390, 844));
+      debugNetworkImageHttpClientProvider = _ClientPendant.new;
+      try {
+        int secours = 0;
+        await tester.pumpWidget(
+          bulle(
+            adresse: AdresseImage(
+              url: 'https://stockage.test/lente.webp',
+              expireLe: DateTime.utc(2099),
+            ),
+            secours: () async {
+              secours++;
+              return _octets('octets:m:img-c3', png);
+            },
+          ),
+        );
+        await tester.pump();
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        await tester.pump(const Duration(seconds: 30));
+        expect(secours, 0, reason: 'onglet cache : rien n\'est declare mort');
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 7));
+        await _laisserCharger(tester);
+        expect(secours, 1);
+        expect(_peint(tester, png), isTrue);
+      } finally {
+        debugNetworkImageHttpClientProvider = null;
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+      }
+    });
+
+    testWidgets('point 9 : une miniature deja peinte reste a l\'ecran quand '
+        'son adresse est renouvelee', (WidgetTester tester) async {
+      fixerVue(tester, const Size(390, 844));
+      Widget monter(String url) =>
+          bulle(adresse: _octets(url, png), secours: () async => null);
+      await tester.pumpWidget(monter('miniature-1'));
+      await _laisserCharger(tester);
+      expect(_peint(tester, png), isTrue);
+      await tester.pumpWidget(monter('miniature-2'));
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey<String>('miniature:miniature-1')),
+        findsOne,
+      );
+      expect(find.byKey(ImageDeBulle.cleReflet), findsNothing);
+      expect(find.byType(AnimatedOpacity), findsNothing);
+    });
+  });
+
+  group('revue du 04/12, l\'apercu en grand', () {
+    Widget apercu({
+      required Future<AdresseImage?> Function() complete,
+      Future<AdresseImage?> Function()? secoursComplet,
+    }) => hoteTheme(
+      ApercuImage(
+        image: _image,
+        adresseComplete: complete,
+        secoursComplet: secoursComplet,
+      ),
+      defilant: false,
+    );
+
+    testWidgets('point 4 : adresse en echec et aucune miniature : le secours '
+        'complet peint l\'image', (WidgetTester tester) async {
+      fixerVue(tester, const Size(1440, 900));
+      int completes = 0;
+      await tester.pumpWidget(
+        apercu(
+          complete: () async => throw const EchecImage(RefusImage.reseau),
+          secoursComplet: () async {
+            completes++;
+            return _octets('octets:c:img-c3', png);
+          },
+        ),
+      );
+      await _laisserCharger(tester);
+      expect(completes, 1);
+      expect(_peint(tester, png), isTrue);
+    });
+
+    testWidgets('point 4 : sans adresse ni secours, l\'apercu dit que la '
+        'photo ne s\'affiche pas (jamais un reflet sans fin)', (
+      WidgetTester tester,
+    ) async {
+      fixerVue(tester, const Size(1440, 900));
+      await tester.pumpWidget(
+        apercu(
+          complete: () => Completer<AdresseImage?>().future,
+          secoursComplet: () async => null,
+        ),
+      );
+      await tester.pump();
+      expect(find.byKey(ImageDeBulle.cleReflet), findsOne);
+      await tester.pump(AppDelais.requeteMax);
+      await _laisserCharger(tester);
+      expect(find.byKey(ImageDeBulle.cleReflet), findsNothing);
+      expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
+      expect(find.text(t.com.messages.images.affichageEchec), findsOne);
+    });
+  });
+
+  group('revue du 04/12, l\'adaptateur', () {
+    const String fil = '7c400000-0000-4000-8000-0000000000c3';
+    String id(int n) =>
+        '7c400000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
+
+    test('point 1 : un fil de 200 photos relu apres le demontage de ses '
+        'bulles ne redemande rien au serveur', () async {
+      int appels = 0;
+      final MessagesMetierSupabase p = MessagesMetierSupabase(
+        (String f, Map<String, dynamic> x) async => <String, dynamic>{},
+        libelles: const LibellesCommunicationSlang(),
+        fonctions: (String f, Map<String, dynamic> corps) async {
+          appels++;
+          return <String, dynamic>{
+            'images': <Map<String, dynamic>>[
+              for (final Object? i in corps['image_ids'] as List<Object?>)
+                <String, dynamic>{
+                  'id': i,
+                  'mime': 'image/webp',
+                  // 20 Ko : une miniature ordinaire.
+                  'octets_base64': base64Encode(Uint8List(20 * 1024)),
+                },
+            ],
+          };
+        },
+      );
+      Future<void> parcourir() => Future.wait(<Future<AdresseImage?>>[
+        for (int n = 1; n <= 200; n++) p.octetsMiniature(fil, id(n)),
+      ]);
+      await parcourir();
+      final int premiers = appels;
+      expect(premiers, 17, reason: '200 miniatures par 12 : 17 appels');
+      await parcourir();
+      expect(appels, premiers);
+    });
+
+    test('point 2 : un lot en echec passager est reessaye UNE fois, groupe, '
+        'puis chaque bulle recoit l\'erreur', () async {
+      final List<Map<String, dynamic>> appels = <Map<String, dynamic>>[];
+      final MessagesMetierSupabase p = MessagesMetierSupabase(
+        (String f, Map<String, dynamic> x) async => <String, dynamic>{},
+        libelles: const LibellesCommunicationSlang(),
+        fonctions: (String f, Map<String, dynamic> corps) async {
+          appels.add(corps);
+          throw const EchecImage(RefusImage.reseau);
+        },
+      );
+      final List<Object?> issues = await Future.wait(<Future<Object?>>[
+        for (int n = 1; n <= 3; n++)
+          p
+              .octetsMiniature(fil, id(n))
+              .then<Object?>((AdresseImage? a) => a, onError: (Object e) => e),
+      ]);
+      expect(appels, hasLength(2));
+      expect(
+        appels.every((Map<String, dynamic> a) => a['image_ids'] != null),
+        isTrue,
+      );
+      expect(issues.every((Object? e) => e is EchecImage), isTrue);
+    });
+
+    test(
+      'point 2 : au plus deux images completes lues en meme temps',
+      () async {
+        int enVol = 0;
+        int auPlus = 0;
+        final MessagesMetierSupabase p = MessagesMetierSupabase(
+          (String f, Map<String, dynamic> x) async => <String, dynamic>{},
+          libelles: const LibellesCommunicationSlang(),
+          fonctions: (String f, Map<String, dynamic> corps) async {
+            enVol++;
+            auPlus = enVol > auPlus ? enVol : auPlus;
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+            enVol--;
+            return <String, dynamic>{'images': <Object>[]};
+          },
+        );
+        await Future.wait(<Future<AdresseImage?>>[
+          for (int n = 1; n <= 6; n++) p.octetsImage(fil, id(n)),
+        ]);
+        expect(auPlus, 2);
+      },
+    );
+
+    test('point 5 : un echec n\'est pas retenu (la bulle suivante redemande) ; '
+        'seul un vide prouve l\'est', () async {
+      int appels = 0;
+      final MessagesMetierSupabase p = MessagesMetierSupabase(
+        (String f, Map<String, dynamic> x) async => <String, dynamic>{},
+        libelles: const LibellesCommunicationSlang(),
+        fonctions: (String f, Map<String, dynamic> corps) async {
+          appels++;
+          throw StateError('panne');
+        },
+      );
+      await expectLater(p.octetsImage(fil, id(1)), throwsStateError);
+      await expectLater(p.octetsImage(fil, id(1)), throwsStateError);
+      expect(appels, 2);
+    });
+  });
+
+  group('revue du 04/12, l\'envoi', () {
+    testWidgets('point 6 : une demande de depot figee s\'arrete a sa borne, '
+        'en panne passagere (« Reessayer »)', (WidgetTester tester) async {
+      final MessagesMetierSupabase p = MessagesMetierSupabase(
+        (String f, Map<String, dynamic> x) async => <String, dynamic>{
+          'id': '7c400000-0000-4000-8000-0000000000d1',
+        },
+        libelles: const LibellesCommunicationSlang(),
+        fonctions: (String f, Map<String, dynamic> corps) =>
+            Completer<Map<String, dynamic>>().future,
+      );
+      Object? erreur;
+      unawaited(
+        p
+            .envoyerImage(
+              '7c400000-0000-4000-8000-0000000000c3',
+              '[image]',
+              'cle-c3',
+              ImagePrete(
+                octets: png,
+                mime: 'image/png',
+                largeur: 160,
+                hauteur: 100,
+                miniature: png,
+                mimeMiniature: 'image/png',
+              ),
+            )
+            .then<void>((_) {}, onError: (Object e) => erreur = e),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(erreur, isNull);
+      await tester.pump(AppDelais.requeteMax);
+      expect(erreur, isA<EchecImage>());
+      expect((erreur! as EchecImage).refus, RefusImage.reseau);
+      expect(RefusImage.reseau.reessayable, isTrue);
+    });
+
+    for (final (String code, String Function() phrase) cas
+        in <(String, String Function())>[
+          ('photo_access_denied', () => t.com.messages.images.choixRefuse),
+          ('already_active', () => t.com.messages.images.choixEchec),
+        ]) {
+      testWidgets('point 7 : selecteur en echec (${cas.$1}) : une phrase '
+          'vraie, et le code dans la trace', (WidgetTester tester) async {
+        fixerVue(tester, const Size(390, 844));
+        await tester.pumpWidget(
+          hoteTheme(
+            FilDiscussion(
+              messages: const <MessageFil>[],
+              textes: textesFilCommunication(),
+              onEnvoyer: (String _) async {},
+              choisirImage: (SourceImage _) async =>
+                  throw PlatformException(code: cas.$1, message: 'x'),
+              deuxChoixPhoto: false,
+              onEnvoyerImage: (
+                String _,
+                String _,
+                ImagePrete _,
+                ProgressionImage _,
+              ) async {},
+            ),
+            defilant: false,
+          ),
+        );
+        await tester.tap(find.byKey(FilDiscussion.cleImage));
+        await tester.pump();
+        await tester.pump();
+        expect(find.byKey(FilDiscussion.cleChoixEchec), findsOne);
+        expect(find.text(cas.$2()), findsOne);
+        expect(
+          classeErreurEnvoi(PlatformException(code: cas.$1, message: 'x')),
+          'PlatformException:${cas.$1}',
+        );
+      });
+    }
+
+    test(
+      'point 7 : un code de selecteur douteux ne passe pas dans la trace',
+      () {
+        expect(
+          classeErreurEnvoi(PlatformException(code: 'a b/c?d=nom@mail')),
+          'PlatformException:autre',
+        );
+        expect(classeErreurEnvoi(TimeoutException('x')), 'Timeout');
+      },
+    );
+  });
 }
 
 /// Une source dont les adresses ne se lisent pas (comme le GET refuse du
@@ -651,4 +1091,23 @@ class _SourceRefusee implements SourceImagesFil, SecoursImagesFil {
   @override
   AdresseImage? miniatureGardee(String imageId) =>
       gardee ? _octets('octets:m:$imageId', png) : null;
+}
+
+/// Un reseau qui passe hors ligne puis revient, a la demande.
+class _ReseauReglable implements ServiceReseau {
+  final StreamController<bool> _flux = StreamController<bool>.broadcast();
+  bool _hors = false;
+
+  void etat(bool hors) {
+    _hors = hors;
+    _flux.add(hors);
+  }
+
+  Future<void> fermer() => _flux.close();
+
+  @override
+  Stream<bool> horsLigne() async* {
+    yield _hors;
+    yield* _flux.stream;
+  }
 }

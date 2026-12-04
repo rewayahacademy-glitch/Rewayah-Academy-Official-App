@@ -101,6 +101,7 @@ import '../mouvement/apparition_douce.dart';
 import '../mouvement/mouvement.dart';
 import '../tc_horloge/mon_horloge.dart';
 import '../theme/app_color_pair.dart';
+import '../theme/app_delais.dart';
 import '../theme/app_elevation.dart';
 import '../theme/app_gabarit.dart';
 import '../theme/app_metriques.dart';
@@ -805,6 +806,11 @@ class FilDiscussion extends StatefulWidget {
   /// La cle de l'icone « Joindre une image », pour les tests.
   static const Key cleImage = ValueKey<String>('fil-discussion-image');
 
+  /// C3 (revue du 04/12) : la phrase d'un choix de photo en echec.
+  static const Key cleChoixEchec = ValueKey<String>(
+    'fil-discussion-choix-echec',
+  );
+
   static const Key cleMicro = ValueKey<String>('fil-discussion-micro');
 
   /// Le retour de la ligne compacte (constat 8), pour les tests.
@@ -859,6 +865,10 @@ class _FilDiscussionState extends State<FilDiscussion> {
   final Map<String, EtatCoeur> _coeursLocaux = <String, EtatCoeur>{};
   final Set<String> _coeursEnVol = <String>{};
   bool _coeurEchec = false;
+
+  /// C3 (revue du 04/12) : le selecteur de photo a echoue ; la phrase vraie
+  /// reste sous le champ jusqu'au prochain choix.
+  String? _choixEchec;
   // DOUBLON-ENVOI (directeur, 16/11/2026) : lu a l'ouverture, dans
   // [initState]. Un `late final` paresseux n'etait lu qu'au premier besoin :
   // dans une conversation vide, ce besoin venait avec le retour du serveur du
@@ -1486,12 +1496,21 @@ class _FilDiscussionState extends State<FilDiscussion> {
     if (_vocalOuvert || widget.onEnvoyerImage == null) return;
     // C3 (revue) : chaque etape laisse une trace, sans donnee personnelle.
     debutEtapeEnvoiImage(EtapeEnvoiImage.choix);
+    if (_choixEchec != null) setState(() => _choixEchec = null);
     final Uint8List? octets;
     try {
       octets = await widget.choisirImage(source);
     } on Object catch (e) {
-      // Un selecteur qui echoue ne laissait aucune trace ni aucune bulle.
+      // Un selecteur qui echoue ne laissait aucune trace ni aucune phrase :
+      // permission refusee, selecteur deja ouvert...
       echecEtapeEnvoiImage(EtapeEnvoiImage.choix, e);
+      if (mounted) {
+        setState(
+          () => _choixEchec = accesPhotosRefuse(e)
+              ? t.com.messages.images.choixRefuse
+              : t.com.messages.images.choixEchec,
+        );
+      }
       return;
     }
     if (octets == null || !mounted) return;
@@ -1515,7 +1534,14 @@ class _FilDiscussionState extends State<FilDiscussion> {
             if (prete == null) {
               debutEtapeEnvoiImage(EtapeEnvoiImage.preparation);
               try {
-                prete = m.prete = await preparerImage(choisie);
+                // C3 (revue du 04/12) : une preparation figee s'arrete a sa
+                // borne, avec sa phrase et « Reessayer ».
+                prete = m.prete = await preparerImage(choisie)
+                    .timeout(AppDelais.preparationImageMax);
+              } on TimeoutException catch (e) {
+                echecEtapeEnvoiImage(EtapeEnvoiImage.preparation, e);
+                m.precision = t.com.messages.images.preparationBloquee;
+                rethrow;
               } on Object catch (e) {
                 echecEtapeEnvoiImage(EtapeEnvoiImage.preparation, e);
                 rethrow;
@@ -2242,6 +2268,19 @@ class _FilDiscussionState extends State<FilDiscussion> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        if (_choixEchec case final String phrase)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                phrase,
+                key: FilDiscussion.cleChoixEchec,
+                style: AppPalette.of(context).inkAlert
+                    .applyTo(styles.bodySmall ?? const TextStyle()),
+              ),
+            ),
+          ),
         if (_coeurEchec)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),

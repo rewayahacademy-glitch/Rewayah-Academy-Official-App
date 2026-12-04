@@ -12,6 +12,7 @@
 
 import 'dart:async' show TimeoutException;
 
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:http/http.dart' as http;
 
 import '../capacites/capacite_indisponible.dart';
@@ -49,6 +50,9 @@ enum EtapeEnvoiImage {
 /// dans le code du navigateur : on les nomme ici).
 String classeErreurEnvoi(Object erreur) => switch (erreur) {
   final EchecImage e => 'EchecImage.${e.refus.name}',
+  // Le code du systeme (`photo_access_denied`, `already_active`...), jamais
+  // son message.
+  final PlatformException e => 'PlatformException:${codeSur(e.code)}',
   EnvoiRefuse() => 'EnvoiRefuse',
   EnvoiNonConfirme() => 'EnvoiNonConfirme',
   EnvoiCoupe() => 'EnvoiCoupe',
@@ -63,6 +67,19 @@ String classeErreurEnvoi(Object erreur) => switch (erreur) {
   Error() => 'Error',
   _ => 'autre',
 };
+
+/// Un code court sans donnee personnelle (lettres, chiffres, `_`, `-`, `.`,
+/// 40 au plus), sinon `autre`.
+String codeSur(String code) =>
+    RegExp(r'^[A-Za-z0-9_.-]{1,40}$').hasMatch(code) ? code : 'autre';
+
+/// Vrai quand le selecteur a echoue parce que l'acces aux photos ou a
+/// l'appareil photo est refuse (codes de `image_picker`).
+bool accesPhotosRefuse(Object erreur) =>
+    erreur is PlatformException &&
+    (erreur.code.contains('denied') ||
+        erreur.code.contains('access') ||
+        erreur.code.contains('permission'));
 
 /// Une etape commence : une miette, qui accompagnera la prochaine erreur.
 void debutEtapeEnvoiImage(EtapeEnvoiImage etape) {

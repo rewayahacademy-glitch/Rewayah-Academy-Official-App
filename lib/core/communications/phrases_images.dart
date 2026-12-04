@@ -42,5 +42,6 @@ String phraseRefusImage(RefusImage refus) {
     RefusImage.reseau => r.reseau,
     RefusImage.imageTropGrosse => r.imageTropGrosse,
     RefusImage.imageIllisible => r.imageIllisible,
+    RefusImage.limiteLecture => r.limiteLecture,
   };
 }
