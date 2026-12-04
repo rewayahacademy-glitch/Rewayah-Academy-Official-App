@@ -5,7 +5,38 @@ plus de tokens. » Ce fichier liste, dans l'ordre, ce qui est prévu et pas fait
 d'ici le jour même (numéro de PR). Registre détaillé : `docs/current/GESTION-ELEVES/LIGNE/taches.json` (branche
 `claude/student-management-redesign-c8uhaq`).
 
-## Mise à jour du 03/12/2026 au soir (pilote) : à lire avant les sections ci-dessous
+## Mise à jour du 04/12/2026 (pilote) : à lire en premier
+
+Ce qui est faux, bloqué ou non prouvé, d'abord :
+- Le directeur n'a encore rien essayé lui-même en production de ce qui suit : rien n'est « fait » à son sens.
+- Les écrans des points 1, 2 et 5 du §1 ne sont toujours pas en production : CY-E2 (PR #822) et CL-SANS-PROF écrans
+  (PR #823) sont en brouillon, leur CI tourne. Une famille ne voit donc pas encore « enseignant à venir » ni la prise
+  en charge.
+- La page « Nos enseignants » (PR #830) est prête techniquement mais **attend la réponse du directeur** : elle rendrait
+  574 personnes visibles de toutes les familles et de tous les élèves (5 enseignants et 569 candidats « En
+  recrutement »), avec leur mot de présentation, et écarterait les 125 candidats sans photo. Rien n'est fusionné ni
+  installé avant sa réponse.
+- Le garde-fou interdit au pilote de fermer une PR ou d'en changer la base : #789, #825 et #826 (remplacées) restent
+  ouvertes, à fermer par le directeur ou sur son ordre de changer le garde-fou.
+- `ci.yml` ne rejoue toujours pas `scenarios_cy_s2`, `scenarios_cl_sans_prof`, `scenarios_horaires_minutes`,
+  `scenarios_vt_demande_rang` ni `scenarios_vitrine_regles` (même blocage qu'au §4 ci-dessous).
+- `scenarios_vitrine_regles.sql` était rouge sur `main` depuis #796 (le cas mixité supposait le réglage fermé) : corrigé
+  dans la PR de ce fichier (le cas ferme lui-même le réglage), vert avec et sans les migrations du 04/12.
+
+En production le 04/12 (fusionné, installé et vérifié par le pilote : empreintes md5 et droits) :
+- **#820 (HORAIRES-MINUTES)** : un créneau publié et le vœu de la famille se choisissent ou s'écrivent au quart d'heure
+  (21:30) ; point 8 du §1. Migration installée (version distante `20261204013341`). Limite connue : une classe ne
+  porte pas de minute (« Créer la classe » depuis des demandes à la minute est refusé) : lot suivant, zone CL.
+- **#827 (VT-DEMANDE-RANG)** : à pertinence égale, la place qui a déjà des demandes passe devant et sa carte dit « Ce
+  créneau ouvre plus vite », jamais un nombre ; point 7 du §1, et levier doux du point 4 (éteindre
+  `vitrine.source_cellules` reste une décision du directeur, non prise). Migration installée (version distante
+  `20261204020017`) ; réglage `vitrine.poids_demandes` = 1 (à monter si le directeur le veut ; aucun écran ne le règle).
+- **#824 (DRAPEAUX-ENSEIGNANTS 1/3)** : un seul pays, celui du fuseau, et seulement dans la fiche détaillée ; plus aucun
+  pays ni drapeau sous un nom (règle du 03/12 à 21 h 40). Sans migration. Restent : la résidence déclarée encore
+  montrée par deux écrans, l'entrée pour un mineur en Interface guidée, la page « Nos enseignants » (#830) et les
+  visages sur les cartes de la vitrine (3/3, non commencé).
+
+## Mise à jour du 03/12/2026 au soir (pilote) : à lire ensuite
 
 Ce qui est faux, bloqué ou non prouvé, d'abord :
 - Rien de ce paragraphe n'est « fait » au sens du directeur : il n'a encore rien essayé lui-même en production.
@@ -39,10 +70,7 @@ En cours (un agent chacun, PR en brouillon à venir) :
   enseignant » dans Classes, placement manuel, accueil de la famille « enseignant à venir ».
 - **CY-E2** (branche `claude/student-management-redesign-c8uhaq-cy-e2`) : la page entière d'une demande depuis la
   notification (point 5 du §1), la minute, la famille qui voit la prise en charge et la proposition.
-- **HORAIRES-MINUTES** puis **VT-DEMANDE-RANG** (branches `…-horaires-minutes`, `…-vt-demande-rang`) : choisir ou écrire
-  21:30 au quart d'heure pour un créneau publié et le vœu de la famille (point 8) ; les créneaux qui ont déjà des
-  demandes remontent et disent « Ce créneau ouvre plus vite » (point 7, levier doux du point 4). Remplace la PR #789,
-  à fermer quand HORAIRES-MINUTES sera fusionné.
+- **HORAIRES-MINUTES** puis **VT-DEMANDE-RANG** : livrés le 04/12 (#820, #827), voir la mise à jour du 04/12.
 - **DRAPEAUX-ENSEIGNANTS** (branches `…-drapeaux`, `…-nos-enseignants`) : règle du directeur du 03/12 à 21 h 40,
   qui remplace celle de 21 h 05 : « il faut peut-être les laisser dans les détails des profils, et aussi se limiter à
   un seul pays (celui du fuseau horaire du user) car l'interface commence à être polluer ». Donc aucun drapeau sur un
