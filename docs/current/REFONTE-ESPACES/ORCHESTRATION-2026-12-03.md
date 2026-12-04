@@ -160,6 +160,11 @@ Rien ne change de place. Retour possible vers Tabler : une PR séparée, qui tou
   - La salle vit sur un intervalle semi-ouvert [ouverture, coupure[ : elle est fermée à l'instant même de la coupure.
   - Un jeton est accordé jusqu'à coupure − 1 s ; il est refusé (« salle fermee ») à la coupure et après.
   - Aucun jeton de moins d'une seconde entière, ni en base ni dans la fonction qui le signe. La bibliothèque LiveKit (livekit-server-sdk 2.13.1, `AccessToken.js`, ligne 29 : `options?.ttl || '6h'`) transforme une durée de 0 en jeton de 6 heures, ce qui rouvrirait la salle après la coupure. Constaté dans le paquet par le pilote le 04/12.
+- **Fin de séance : horloge, sortie locale, bandeau** (FERMETURE-15 #816, arbitrage du 04/12/2026).
+  - Sortie locale : sans heure du serveur, personne n'est sorti de la salle par l'horloge de son appareil. Seuls la vérification auprès du serveur et la coupure du serveur font foi.
+  - Bandeau et compte à rebours : ils ne recouvrent jamais l'en-tête ni le chrono. Ils se placent dessous, et rien d'autre ne bouge.
+  - Avertissement : il dit le temps qui reste vraiment, jamais un « 5 minutes » figé.
+  - Cloche : elle sonne une fois par séance, même après un rechargement.
 - **Rebond en fin de page** (FLUIDITE-1, PR #819, arbitrage du 04/12/2026).
   - Le rebond se limite au défilement principal d'une page sur Android, la seule chose dont le directeur s'est plaint. Le mushaf (pages et défilements intérieurs), les champs de saisie et les PageView restent exactement comme avant.
   - Seule la butée change : la vitesse des lancers enchaînés, le seuil d'un lancer et le début du glissé gardent les valeurs d'avant.
