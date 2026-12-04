@@ -64,6 +64,8 @@ import 'package:rewayah_academy/core/widgets/entree_arche.dart';
 import 'package:rewayah_academy/core/widgets/ligne_presence.dart';
 import 'package:rewayah_academy/core/widgets/offline_banner.dart';
 import 'package:rewayah_academy/core/widgets/permanent_notice.dart';
+import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart'
+    show ancreServeurProvider;
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle/synchro_salle.dart'
     show typeParoleSalle;
@@ -1914,6 +1916,113 @@ void main() {
       expect(video.demandes, hasLength(2));
       expect(find.text(t.avantSalle.titre), findsNothing);
       expect(moteur.etatCourant, EtatSalle.connecte);
+    });
+
+    // Revue adverse (03/12/2026, point 1) : l'avant-salle compte a l'heure du
+    // SERVEUR (ancre serveur), jamais a celle de l'appareil.
+    Future<FauxServiceVideo> monterDecale(
+      WidgetTester tester, {
+      required Duration ecartAppareil,
+      required Duration ouvertureDansServeur,
+    }) async {
+      final DateTime appareil = DateTime.now().toUtc();
+      final DateTime serveur = appareil.subtract(ecartAppareil);
+      final FauxServiceVideo video = FauxServiceVideo(
+        motifARefuser: MotifRefusSalle.acces,
+        detailARefuser: DetailRefusSalle(
+          motif: MotifServeurSalle.pasEncoreOuverte,
+          ouvertureUtc: serveur.add(ouvertureDansServeur),
+        ),
+      );
+      await _monterSalle(
+        tester,
+        surcharges: <Override>[
+          ..._surcharges(
+            video: video,
+            moteur: FauxMoteurSalle(),
+            preVol: FauxServicePreVol(),
+          ),
+          ancreServeurProvider.overrideWith((Ref _) async => serveur),
+        ],
+      );
+      await tester.pump();
+      return video;
+    }
+
+    testWidgets('C1-FENETRE : appareil en avance de 3 min, la salle '
+        'ouvre dans 2 min au serveur : aucun « Rejoindre »', (
+      WidgetTester tester,
+    ) async {
+      await monterDecale(
+        tester,
+        ecartAppareil: const Duration(minutes: 3),
+        ouvertureDansServeur: const Duration(minutes: 2),
+      );
+      // L'appareil croit l'ouverture passee d'une minute ; le serveur non.
+      expect(find.text(t.avantSalle.titre), findsOneWidget);
+      expect(find.byKey(const Key('avant-salle-rejoindre')), findsNothing);
+      expect(find.text(t.avantSalle.dansMinutes(n: 2)), findsOneWidget);
+    });
+
+    testWidgets('C1-FENETRE : appareil en retard de 8 min, la salle est '
+        'ouverte au serveur : « Rejoindre » tout de suite', (
+      WidgetTester tester,
+    ) async {
+      await monterDecale(
+        tester,
+        ecartAppareil: const Duration(minutes: -8),
+        ouvertureDansServeur: const Duration(minutes: -3),
+      );
+      // L'appareil croit qu'il reste 5 minutes ; le serveur a ouvert.
+      expect(find.byKey(const Key('avant-salle-rejoindre')), findsOneWidget);
+    });
+
+    testWidgets('C1-FENETRE : un refus apres « Rejoindre » remesure l ecart, '
+        'sans reproposer le bouton entre-temps', (WidgetTester tester) async {
+      int mesures = 0;
+      final Completer<DateTime?> seconde = Completer<DateTime?>();
+      final DateTime serveur = DateTime.now().toUtc();
+      final FauxServiceVideo video = FauxServiceVideo(
+        motifARefuser: MotifRefusSalle.acces,
+        detailARefuser: DetailRefusSalle(
+          motif: MotifServeurSalle.pasEncoreOuverte,
+          ouvertureUtc: serveur.subtract(const Duration(seconds: 1)),
+        ),
+      );
+      await _monterSalle(
+        tester,
+        surcharges: <Override>[
+          ..._surcharges(
+            video: video,
+            moteur: FauxMoteurSalle(),
+            preVol: FauxServicePreVol(),
+          ),
+          ancreServeurProvider.overrideWith((Ref _) {
+            mesures++;
+            return mesures == 1
+                ? Future<DateTime?>.value(serveur)
+                : seconde.future;
+          }),
+        ],
+      );
+      await tester.pump();
+      final Finder rejoindre = find.byKey(const Key('avant-salle-rejoindre'));
+      expect(rejoindre, findsOneWidget);
+      // Le serveur refuse encore : l'ecart etait faux.
+      await tester.ensureVisible(rejoindre);
+      await tester.pump();
+      await tester.tap(rejoindre);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(video.demandes, hasLength(2));
+      expect(mesures, 2);
+      // Tant que la nouvelle mesure n'est pas arrivee : aucun bouton.
+      expect(find.text(t.avantSalle.titre), findsOneWidget);
+      expect(rejoindre, findsNothing);
+      seconde.complete(serveur);
+      await tester.pump();
+      await tester.pump();
+      expect(rejoindre, findsOneWidget);
     });
 
     // C1-FENETRE : la salle est une page immersive, sans bandeau hors ligne ;

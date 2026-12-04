@@ -34,6 +34,7 @@ import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/menu_actions.dart';
+import '../accueil_famille/ancre_horloge_serveur.dart';
 import '../candidature/praxis_candidat.dart';
 import 'essai_materiel.dart';
 import 'preparation_enseignant.dart' show seuilDeuxVolets;
@@ -74,6 +75,69 @@ enum EtatEssai {
   aucunMicro,
 }
 
+/// L'avant-salle, a l'heure du SERVEUR (revue adverse, 03/12/2026, point 1).
+///
+/// [ouvertureUtc] est une heure du serveur ; l'appareil peut avancer ou
+/// retarder. L'ecart se lit par l'ancre serveur ([AncreHorlogeServeur],
+/// comme les cartes de seance) ; tant qu'il n'est pas mesure, « Rejoindre la
+/// salle » ne s'affiche pas. Sans horloge serveur lisible (lecture en echec),
+/// l'heure de l'appareil sert, et c'est le serveur qui refuse ou accorde.
+class AvantSalleAncree extends ConsumerStatefulWidget {
+  /// Cree l'avant-salle ancree.
+  const AvantSalleAncree({
+    required this.ouvertureUtc,
+    required this.testerMateriel,
+    required this.onRejoindre,
+    required this.onRetour,
+    super.key,
+    this.horlogeAppareil = DateTime.now,
+  });
+
+  /// L'heure d'ouverture, donnee par le serveur.
+  final DateTime ouvertureUtc;
+
+  /// Voir [AvantSalle.testerMateriel].
+  final bool testerMateriel;
+
+  /// Voir [AvantSalle.onRejoindre].
+  final VoidCallback onRejoindre;
+
+  /// Voir [AvantSalle.onRetour].
+  final VoidCallback onRetour;
+
+  /// L'horloge de l'appareil, pour mesurer un ecoulement seulement.
+  final DateTime Function() horlogeAppareil;
+
+  @override
+  ConsumerState<AvantSalleAncree> createState() => _EtatAvantSalleAncree();
+}
+
+class _EtatAvantSalleAncree extends ConsumerState<AvantSalleAncree>
+    with AncreHorlogeServeur<AvantSalleAncree> {
+  @override
+  DateTime Function() get horlogeAppareil => widget.horlogeAppareil;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool mesure = !ref.watch(ancreServeurProvider).isLoading;
+    final DateTime? serveur = maintenantServeur();
+    final Duration ecart = serveur == null
+        ? Duration.zero
+        : serveur.difference(widget.horlogeAppareil().toUtc());
+    return AvantSalle(
+      ouvertureUtc: widget.ouvertureUtc,
+      testerMateriel: widget.testerMateriel,
+      onRejoindre: widget.onRejoindre,
+      onRetour: widget.onRetour,
+      horloge: widget.horlogeAppareil,
+      // L'ecart a la seconde pres : un recalcul a chaque battement ne doit
+      // pas rearmer les minuteurs pour quelques microsecondes.
+      ecartServeur: Duration(seconds: ecart.inSeconds),
+      heureSure: mesure,
+    );
+  }
+}
+
 /// L'avant-salle.
 class AvantSalle extends ConsumerStatefulWidget {
   /// Cree l'avant-salle.
@@ -84,6 +148,8 @@ class AvantSalle extends ConsumerStatefulWidget {
     required this.onRetour,
     super.key,
     this.horloge = DateTime.now,
+    this.ecartServeur = Duration.zero,
+    this.heureSure = true,
   });
 
   /// L'heure d'ouverture de la salle, donnee par le serveur.
@@ -99,8 +165,24 @@ class AvantSalle extends ConsumerStatefulWidget {
   /// Revenir a l'ecran d'ou l'on vient.
   final VoidCallback onRetour;
 
-  /// L'heure de l'appareil (les tests la fixent).
+  /// L'heure de l'appareil (les tests la fixent). Elle ne sert qu'a mesurer
+  /// un ecoulement : l'instant compare a [ouvertureUtc] est celui du serveur,
+  /// `horloge() + ecartServeur`.
   final DateTime Function() horloge;
+
+  /// Revue adverse (03/12/2026, point 1) : l'ecart entre l'heure du serveur et
+  /// celle de l'appareil, mesure par l'ancre serveur
+  /// (`AncreHorlogeServeur`, comme les cartes). [ouvertureUtc] est une heure
+  /// du serveur : un appareil en avance de 3 minutes dirait « ouverte » trop
+  /// tot, un appareil en retard ferait rater le debut.
+  final Duration ecartServeur;
+
+  /// Faux tant que l'ecart n'est pas (re)mesure : « Rejoindre la salle » ne
+  /// s'affiche pas, meme si l'heure semble passee. Apres un refus
+  /// `pas_encore_ouverte` recu alors que l'ecran se croyait ouvert, la salle
+  /// remesure l'ecart avant de reproposer le bouton : aucune boucle de
+  /// demandes de jeton.
+  final bool heureSure;
 
   /// Toutes les combien les conseils tournent.
   static const Duration rythmeConseils = Duration(seconds: 15);
@@ -149,16 +231,23 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   @override
   void didUpdateWidget(AvantSalle oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.ouvertureUtc != widget.ouvertureUtc) _armer();
+    if (oldWidget.ouvertureUtc != widget.ouvertureUtc ||
+        oldWidget.ecartServeur != widget.ecartServeur) {
+      _armer();
+    }
   }
+
+  /// L'instant du serveur : l'heure de l'appareil, corrigee de l'ecart mesure.
+  DateTime _maintenant() => widget.horloge().toUtc().add(widget.ecartServeur);
+
+  /// La salle est ouverte ET l'heure est sure : le bouton peut s'afficher.
+  bool get _ouverteSure => _ouverte && widget.heureSure;
 
   /// Un seul minuteur jusqu'a l'ouverture ; un second recompte les minutes.
   void _armer() {
     _ouvertureMinuteur?.cancel();
     _minutes?.cancel();
-    final Duration reste = widget.ouvertureUtc.difference(
-      widget.horloge().toUtc(),
-    );
+    final Duration reste = widget.ouvertureUtc.difference(_maintenant());
     _ouverte = reste <= Duration.zero;
     if (_ouverte) return;
     _ouvertureMinuteur = Timer(reste, () {
@@ -169,9 +258,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
       if (!mounted) return;
       // L'heure est relue a chaque recompte : un saut d'horloge (veille,
       // reglage) ouvre la classe sans attendre le premier minuteur.
-      final Duration reste = widget.ouvertureUtc.difference(
-        widget.horloge().toUtc(),
-      );
+      final Duration reste = widget.ouvertureUtc.difference(_maintenant());
       if (reste <= Duration.zero) {
         m.cancel();
         _ouvertureMinuteur?.cancel();
@@ -374,9 +461,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   Widget _heure(TextTheme textes, AppPalette palette, bool horsLigne) {
     final String heure = heureChezMoi(widget.ouvertureUtc);
     final int minutes =
-        (widget.ouvertureUtc.difference(widget.horloge().toUtc()).inSeconds /
-                60)
-            .ceil();
+        (widget.ouvertureUtc.difference(_maintenant()).inSeconds / 60).ceil();
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -384,7 +469,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
           Semantics(
             liveRegion: true,
             child: Text(
-              _ouverte
+              _ouverteSure
                   ? t.avantSalle.ouverte
                   : t.avantSalle.ouvreA(heure: heure),
               key: const ValueKey<String>('avant-salle-heure'),
@@ -393,7 +478,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               ),
             ),
           ),
-          if (!_ouverte) ...<Widget>[
+          if (!_ouverteSure) ...<Widget>[
             Ecart.vXs,
             Text(
               minutes <= 1
@@ -415,7 +500,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               ),
             ),
           ],
-          if (_ouverte) ...<Widget>[
+          if (_ouverteSure) ...<Widget>[
             Ecart.vLg,
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -625,14 +710,14 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                   ),
                 ),
                 Ecart.vXs,
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    conseil,
-                    key: const ValueKey<String>('avant-salle-conseil'),
-                    style: palette.inkStrong.applyTo(
-                      textes.bodyLarge ?? const TextStyle(),
-                    ),
+                // Revue adverse (03/12/2026, point 6) : le conseil change
+                // toutes les 15 s ; il n'est PAS une region vivante, sinon
+                // le lecteur d'ecran le lirait en boucle.
+                Text(
+                  conseil,
+                  key: const ValueKey<String>('avant-salle-conseil'),
+                  style: palette.inkStrong.applyTo(
+                    textes.bodyLarge ?? const TextStyle(),
                   ),
                 ),
                 Ecart.vSm,
