@@ -192,6 +192,29 @@ void main() {
       );
     });
 
+    testWidgets('le reglage de l appareil change apres l affichage : la '
+        'ligne suit, sans redemarrer', (WidgetTester tester) async {
+      await _monter(tester);
+      expect(_ligne(tester), t.compte.mouvementEtat.aucune);
+      // L'appareil active son reglage pendant que la page est ouverte :
+      // didChangeAccessibilityFeatures, puis updateShouldNotify.
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pump();
+      expect(_ligne(tester), t.compte.mouvementEtat.systeme);
+      // Puis iOS seul (reduceMotion), puis plus rien.
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(reduceMotion: true);
+      await tester.pump();
+      expect(_ligne(tester), t.compte.mouvementEtat.reduceMotion);
+      tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
+      await tester.pump();
+      expect(_ligne(tester), t.compte.mouvementEtat.aucune);
+    });
+
     testWidgets('l interrupteur change la ligne sans toucher au systeme', (
       WidgetTester tester,
     ) async {
@@ -228,7 +251,8 @@ void main() {
 
   test(
     'verite d\'abord : aucune phrase ne dit que les animations sont '
-    'supprimees, et l\'arabe ne prend « تقليل الحركة » que pour l\'iPhone',
+    'supprimees ; aucune ne nomme un modele d\'appareil ; l\'arabe ne '
+    'reprend jamais « تقليل الحركة », le libelle de l\'interrupteur',
     () async {
       for (final AppLocale langue in AppLocale.values) {
         final Traductions tr = await langue.build();
@@ -243,13 +267,15 @@ void main() {
           expect(p, isNot(contains('supprim')), reason: p);
           expect(p, isNot(contains('remove')), reason: p);
           expect(p, isNot(contains('يلغي')), reason: p);
+          // « votre appareil » partout : l'application vise iPhone et iPad.
+          expect(p, isNot(contains('iPhone')), reason: p);
+          expect(p, isNot(contains('iPad')), reason: p);
         }
       }
       final Traductions ar = await AppLocale.ar.build();
-      expect(ar.compte.mouvementEtat.reduceMotion, contains('تقليل الحركة'));
-      expect(ar.compte.mouvementEtat.reduceMotion, contains('iPhone'));
       for (final String p in <String>[
         ar.compte.mouvementEtat.systeme,
+        ar.compte.mouvementEtat.reduceMotion,
         ar.compte.mouvementEtat.preference,
         ar.compte.mouvementEtat.deuxSources,
         ar.compte.mouvementEtat.aucune,

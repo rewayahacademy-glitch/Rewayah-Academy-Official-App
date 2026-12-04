@@ -5682,7 +5682,7 @@ class _Traductions$compte$mouvementEtat$ar extends Traductions$compte$mouvementE
 
 	// Translations
 	@override String get systeme => 'جهازك يطلب الحدّ من الرسوم المتحركة: التطبيق يحدّ منها.';
-	@override String get reduceMotion => 'إعداد «تقليل الحركة» مفعَّل في جهاز iPhone: التطبيق يحدّ من الرسوم المتحركة.';
+	@override String get reduceMotion => 'جهازك يطلب الحدّ من الحركة: التطبيق يحدّ من الرسوم المتحركة.';
 	@override String get preference => 'اخترتَ في هذا التطبيق الحدّ من الرسوم المتحركة: التطبيق يحدّ منها.';
 	@override String get deuxSources => 'جهازك واختيارك في هذا التطبيق يطلبان معًا الحدّ من الرسوم المتحركة: التطبيق يحدّ منها. ما دام الجهاز يطلب ذلك، فإيقاف اختيارك لا يغيّر شيئًا.';
 	@override String get aucune => 'لم يُكتشف في هذا الجهاز أيّ طلب للحدّ من الرسوم المتحركة: التطبيق يعرضها.';
@@ -37982,7 +37982,7 @@ extension on TraductionsAr {
 			'compte.animations' => 'تقليل الحركة',
 			'compte.animationsDetail' => 'يحدّ من الحركة على الشاشة',
 			'compte.mouvementEtat.systeme' => 'جهازك يطلب الحدّ من الرسوم المتحركة: التطبيق يحدّ منها.',
-			'compte.mouvementEtat.reduceMotion' => 'إعداد «تقليل الحركة» مفعَّل في جهاز iPhone: التطبيق يحدّ من الرسوم المتحركة.',
+			'compte.mouvementEtat.reduceMotion' => 'جهازك يطلب الحدّ من الحركة: التطبيق يحدّ من الرسوم المتحركة.',
 			'compte.mouvementEtat.preference' => 'اخترتَ في هذا التطبيق الحدّ من الرسوم المتحركة: التطبيق يحدّ منها.',
 			'compte.mouvementEtat.deuxSources' => 'جهازك واختيارك في هذا التطبيق يطلبان معًا الحدّ من الرسوم المتحركة: التطبيق يحدّ منها. ما دام الجهاز يطلب ذلك، فإيقاف اختيارك لا يغيّر شيئًا.',
 			'compte.mouvementEtat.aucune' => 'لم يُكتشف في هذا الجهاز أيّ طلب للحدّ من الرسوم المتحركة: التطبيق يعرضها.',

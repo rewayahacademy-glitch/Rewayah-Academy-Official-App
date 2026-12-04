@@ -106,10 +106,10 @@ enum SourceMouvement {
   /// `reduceMotion`).
   systeme,
 
-  /// `AccessibilityFeatures.reduceMotion` seul : iOS, reglage de l'iPhone
-  /// Accessibilite > Mouvement (« Reduire les animations » en francais,
-  /// « تقليل الحركة » en arabe ; ce mot arabe est aussi le libelle de
-  /// l'interrupteur de l'application, d'ou des phrases qui nomment l'iPhone).
+  /// `AccessibilityFeatures.reduceMotion` seul : iOS (telephone et tablette),
+  /// reglage Accessibilite > Mouvement du systeme. Les phrases disent « votre
+  /// appareil » dans les trois langues ; en arabe, elles n'emploient pas
+  /// « تقليل الحركة », deja libelle de l'interrupteur de l'application.
   reduceMotion,
 
   /// La preference locale « Reduire les animations » de l'application.
