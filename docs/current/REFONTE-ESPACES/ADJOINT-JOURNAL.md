@@ -364,3 +364,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 10:14Z : #812 fusionnée (main 6fb00eb6). Conflits strings_*.g.dart pour #805, #810, #814 (et RETOURS-TERRAIN), #815, #816, #818 : recette main puis slang. Livrable sans conflit : #821. CI en cours sans conflit : #804, #813. Signalé.
 
 - 10:15Z : #821 fusionnée (main e1695957). Aucun conflit nouveau : mêmes conflits strings_*.g.dart pour #805, #810, #814, #815, #816, #818 ; #804 et #813 sans conflit, CI en cours.
+
+- 10:15Z : décision du pilote : PR groupée claude/jolly-turing-urmofs-livraison-04-12 depuis main après #821, reprenant #816 a42f79ea, #818 106682ed, #815 6e0b94c6, #814 2625247e, #805 728fd917, #813 bc978834, #804 800140d0, slang régénéré une fois, une seule CI ; #810 suivra seule. À vérifier : présence exacte de chaque tête, CI job par job.
