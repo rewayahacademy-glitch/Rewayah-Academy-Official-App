@@ -1359,6 +1359,49 @@ void main() {
         );
         await capturer(tester, 'salle-eleve-serveur-tutoiement_$l');
       });
+      // Revue du rework (04/12) : police en echec cote eleve, et lecteur de
+      // l'eleve adulte.
+      testWidgets('salle eleve police $l', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(),
+          salle: true,
+          police: false,
+          pourEleve: true,
+          taille: taille,
+        );
+        await capturer(tester, 'salle-eleve-police_$l');
+      });
+      testWidgets('salle eleve police tutoiement $l', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(),
+          salle: true,
+          police: false,
+          pourEleve: true,
+          tutoie: true,
+          taille: taille,
+        );
+        await capturer(tester, 'salle-eleve-police-tutoiement_$l');
+      });
+      testWidgets('lecteur eleve adulte serveur $l', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(panne: _refus),
+          vue: const TextesLecteurCoran(
+            vouvoiement: true,
+            pourEleve: true,
+            absentDetail: 'absent',
+            child: VuePageMushaf(),
+          ),
+          taille: taille,
+        );
+        await capturer(tester, 'lecteur-eleve-adulte-serveur_$l');
+      });
       testWidgets('salle eleve composition $l', (WidgetTester tester) async {
         await _monter(
           tester,
