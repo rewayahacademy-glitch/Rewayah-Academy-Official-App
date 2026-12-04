@@ -138,6 +138,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$vitrine$en vitrine = _Traductions$vitrine$en._(_root);
 	@override late final _Traductions$cy$en cy = _Traductions$cy$en._(_root);
 	@override late final _Traductions$guideCandidat$en guideCandidat = _Traductions$guideCandidat$en._(_root);
+	@override late final _Traductions$nosEnseignants$en nosEnseignants = _Traductions$nosEnseignants$en._(_root);
 	@override late final _Traductions$horairesMinutes$en horairesMinutes = _Traductions$horairesMinutes$en._(_root);
 	@override late final _Traductions$vtDemandeRang$en vtDemandeRang = _Traductions$vtDemandeRang$en._(_root);
 }
@@ -2895,6 +2896,33 @@ class _Traductions$guideCandidat$en extends Traductions$guideCandidat$fr {
 	@override String get pasLu => 'Not read yet';
 	@override String get lire => 'Read the guide';
 	@override String get relire => 'Read the guide again';
+}
+
+// Path: nosEnseignants
+class _Traductions$nosEnseignants$en extends Traductions$nosEnseignants$fr {
+	_Traductions$nosEnseignants$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Our teachers';
+	@override String get intro => 'The academy\'s teachers. Tap a person to read their introduction.';
+	@override String get ligne => 'Our teachers';
+	@override String get ligneDetail => 'The academy\'s teachers, their languages and their background';
+	@override String get recherche => 'Search a first name';
+	@override late final _Traductions$nosEnseignants$filtres$en filtres = _Traductions$nosEnseignants$filtres$en._(_root);
+	@override late final _Traductions$nosEnseignants$statut$en statut = _Traductions$nosEnseignants$statut$en._(_root);
+	@override late final _Traductions$nosEnseignants$col$en col = _Traductions$nosEnseignants$col$en._(_root);
+	@override String get suite => 'See the next teachers';
+	@override String get suiteErreur => 'The next teachers could not be read. Try again in a moment.';
+	@override String get vide => 'No teacher to introduce yet';
+	@override String get videDetail => 'The page fills up when a teacher joins the academy.';
+	@override String get videRecherche => 'No one matches these criteria';
+	@override String get videRechercheDetail => 'Change the search or remove a filter.';
+	@override String get effacer => 'Clear all';
+	@override String get erreur => 'The list of teachers could not be read. Try again in a moment.';
+	@override String get indisponible => 'This page is for families, students and the management.';
+	@override late final _Traductions$nosEnseignants$fiche$en fiche = _Traductions$nosEnseignants$fiche$en._(_root);
 }
 
 // Path: horairesMinutes
@@ -9435,7 +9463,7 @@ class _Traductions$enseignant$photo$en extends Traductions$enseignant$photo$fr {
 
 	// Translations
 	@override String get titre => 'Professional photo';
-	@override String get aide => 'Your photo is required: families do not entrust their children to a stranger on the internet. It is visible to the families of your students.';
+	@override String get aide => 'Your photo is required: families do not entrust their children to a stranger on the internet. In the app, families and students see it on the “Our teachers” page and in your classes.';
 	@override String get obligatoireLecteur => 'Photo required';
 	@override String get voile => 'A photo wearing the niqab is accepted.';
 	@override String get notice => 'Do not use your ID document.';
@@ -13619,7 +13647,7 @@ class _Traductions$suiviAttente$presentation$en extends Traductions$suiviAttente
 
 	// Translations
 	@override String get titre => 'What families see of you';
-	@override String get phrase => 'The families of your classes already see your title, first name, class language and photo. This setting only concerns the card tracking their request: you choose to also show your country of residence and an introduction there, when you have entered them.';
+	@override String get phrase => 'The families of your classes already see your title, first name, class language and photo. The academy\'s families and students also see, on the “Our teachers” page, your first name and the initial of your last name, your photo, your languages, the country of your time zone, your introduction and the Quranic background declared in your application. This setting only concerns the card tracking their request: you choose to also show your country of residence and an introduction there, when you have entered them.';
 	@override String get montrer => 'Show my country of residence and my introduction on the tracking card';
 	@override String get paysOrigine => 'Country of origin';
 	@override String get paysResidence => 'Country of residence';
@@ -15282,6 +15310,72 @@ class _Traductions$cy$regles$en extends Traductions$cy$regles$fr {
 	@override String get fermer => 'Close';
 }
 
+// Path: nosEnseignants.filtres
+class _Traductions$nosEnseignants$filtres$en extends Traductions$nosEnseignants$filtres$fr {
+	_Traductions$nosEnseignants$filtres$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get genre => 'Gender';
+	@override String get tousGenres => 'All';
+	@override String get femmes => 'Women';
+	@override String get hommes => 'Men';
+	@override String get langue => 'Language';
+	@override String get toutesLangues => 'All languages';
+	@override String get pays => 'Country';
+	@override String get tousPays => 'All countries';
+}
+
+// Path: nosEnseignants.statut
+class _Traductions$nosEnseignants$statut$en extends Traductions$nosEnseignants$statut$fr {
+	_Traductions$nosEnseignants$statut$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get academie => 'Academy teacher';
+	@override String get academieF => 'Academy teacher';
+}
+
+// Path: nosEnseignants.col
+class _Traductions$nosEnseignants$col$en extends Traductions$nosEnseignants$col$fr {
+	_Traductions$nosEnseignants$col$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get personne => 'First name';
+	@override String get langues => 'Languages';
+}
+
+// Path: nosEnseignants.fiche
+class _Traductions$nosEnseignants$fiche$en extends Traductions$nosEnseignants$fiche$fr {
+	_Traductions$nosEnseignants$fiche$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Introduction';
+	@override String get langues => 'Languages';
+	@override String get pays => 'Country';
+	@override String get genre => 'Gender';
+	@override String get femme => 'Woman';
+	@override String get homme => 'Man';
+	@override String get mot => 'Introduction';
+	@override String get parcours => 'Declared Quranic background';
+	@override String get parcoursDetail => 'What the teacher declared when joining the academy.';
+	@override String get memorisation => 'Memorisation';
+	@override String get lecture => 'Reading and tajwid';
+	@override String get riwayat => 'Riwayat';
+	@override String get ijaza => 'Ijaza';
+	@override late final _Traductions$nosEnseignants$fiche$lectureValeurs$en lectureValeurs = _Traductions$nosEnseignants$fiche$lectureValeurs$en._(_root);
+	@override String get introuvable => 'This person is no longer introduced on the page.';
+	@override String get introuvableDetail => 'They may have left the academy.';
+	@override String get retour => 'Back to Our teachers';
+	@override String get erreur => 'The introduction could not be read. Try again in a moment.';
+}
+
 // Path: commun.etats.recharge1
 class _Traductions$commun$etats$recharge1$en extends Traductions$commun$etats$recharge1$fr {
 	_Traductions$commun$etats$recharge1$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -16711,7 +16805,7 @@ class _Traductions$recrutement$accueil$lignes$en extends Traductions$recrutement
 	@override String get cadreDetail => 'The framework says what the academy teaches and how. You read it in full, then you accept it.';
 	@override String get accordsDetail => 'The teacher contract, the notice about quality visits and the code of conduct. You read and accept them on a single page.';
 	@override String get pieceDetail => 'A clear photo of your passport or identity card, still valid. Example: the page with your photo, whole and without glare.';
-	@override String get photoDetail => 'A photo of you, facing the camera. It introduces you to families, only with your consent.';
+	@override String get photoDetail => 'A photo of you, facing the camera. In the app, it introduces you to families and students on the “Our teachers” page. Outside the app, only with your consent.';
 	@override String get reponsesDetail => 'Your languages, your recitation, your availability and your payout. You can save and come back later.';
 }
 
@@ -28269,6 +28363,18 @@ class _Traductions$cy$detail$hist$en extends Traductions$cy$detail$hist$fr {
 	@override String get autre => 'Action recorded';
 }
 
+// Path: nosEnseignants.fiche.lectureValeurs
+class _Traductions$nosEnseignants$fiche$lectureValeurs$en extends Traductions$nosEnseignants$fiche$lectureValeurs$fr {
+	_Traductions$nosEnseignants$fiche$lectureValeurs$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get lecture_sans_regles_tajwid => 'Reads without applying the tajwid rules';
+	@override String get tajwid_applique => 'Applies the tajwid rules';
+	@override String get tajwid_enseigne => 'Applies tajwid and can teach it';
+}
+
 // Path: salle.preparation.eleve.guidee
 class _Traductions$salle$preparation$eleve$guidee$en extends Traductions$salle$preparation$eleve$guidee$fr {
 	_Traductions$salle$preparation$eleve$guidee$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -37420,7 +37526,7 @@ extension on TraductionsEn {
 			'recrutement.accueil.lignes.cadreDetail' => 'The framework says what the academy teaches and how. You read it in full, then you accept it.',
 			'recrutement.accueil.lignes.accordsDetail' => 'The teacher contract, the notice about quality visits and the code of conduct. You read and accept them on a single page.',
 			'recrutement.accueil.lignes.pieceDetail' => 'A clear photo of your passport or identity card, still valid. Example: the page with your photo, whole and without glare.',
-			'recrutement.accueil.lignes.photoDetail' => 'A photo of you, facing the camera. It introduces you to families, only with your consent.',
+			'recrutement.accueil.lignes.photoDetail' => 'A photo of you, facing the camera. In the app, it introduces you to families and students on the “Our teachers” page. Outside the app, only with your consent.',
 			'recrutement.accueil.lignes.reponsesDetail' => 'Your languages, your recitation, your availability and your payout. You can save and come back later.',
 			'recrutement.accueil.praxis.pieceRefusee' => 'Your identity document was not accepted. Please upload a new one.',
 			'recrutement.accueil.praxis.reste' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} item is still to be completed in your file.', other: '${n} items are still to be completed in your file.', ), 
@@ -43597,7 +43703,7 @@ extension on TraductionsEn {
 			'enseignant.bienvenue.versAttente' => 'See my file',
 			'enseignant.bienvenue.erreur' => 'Your profile could not be loaded. Try again in a moment.',
 			'enseignant.photo.titre' => 'Professional photo',
-			'enseignant.photo.aide' => 'Your photo is required: families do not entrust their children to a stranger on the internet. It is visible to the families of your students.',
+			'enseignant.photo.aide' => 'Your photo is required: families do not entrust their children to a stranger on the internet. In the app, families and students see it on the “Our teachers” page and in your classes.',
 			'enseignant.photo.obligatoireLecteur' => 'Photo required',
 			'enseignant.photo.voile' => 'A photo wearing the niqab is accepted.',
 			'enseignant.photo.notice' => 'Do not use your ID document.',
@@ -49260,7 +49366,7 @@ extension on TraductionsEn {
 			'suiviAttente.carte.pret' => ({required Object prenom, required Object quand}) => '${prenom}: all set. First class: ${quand}',
 			'suiviAttente.carte.pretSansDate' => ({required Object prenom}) => '${prenom}: all set.',
 			'suiviAttente.presentation.titre' => 'What families see of you',
-			'suiviAttente.presentation.phrase' => 'The families of your classes already see your title, first name, class language and photo. This setting only concerns the card tracking their request: you choose to also show your country of residence and an introduction there, when you have entered them.',
+			'suiviAttente.presentation.phrase' => 'The families of your classes already see your title, first name, class language and photo. The academy\'s families and students also see, on the “Our teachers” page, your first name and the initial of your last name, your photo, your languages, the country of your time zone, your introduction and the Quranic background declared in your application. This setting only concerns the card tracking their request: you choose to also show your country of residence and an introduction there, when you have entered them.',
 			'suiviAttente.presentation.montrer' => 'Show my country of residence and my introduction on the tracking card',
 			'suiviAttente.presentation.paysOrigine' => 'Country of origin',
 			'suiviAttente.presentation.paysResidence' => 'Country of residence',
@@ -51572,6 +51678,52 @@ extension on TraductionsEn {
 			'guideCandidat.pasLu' => 'Not read yet',
 			'guideCandidat.lire' => 'Read the guide',
 			'guideCandidat.relire' => 'Read the guide again',
+			'nosEnseignants.titre' => 'Our teachers',
+			'nosEnseignants.intro' => 'The academy\'s teachers. Tap a person to read their introduction.',
+			'nosEnseignants.ligne' => 'Our teachers',
+			'nosEnseignants.ligneDetail' => 'The academy\'s teachers, their languages and their background',
+			'nosEnseignants.recherche' => 'Search a first name',
+			'nosEnseignants.filtres.genre' => 'Gender',
+			'nosEnseignants.filtres.tousGenres' => 'All',
+			'nosEnseignants.filtres.femmes' => 'Women',
+			'nosEnseignants.filtres.hommes' => 'Men',
+			'nosEnseignants.filtres.langue' => 'Language',
+			'nosEnseignants.filtres.toutesLangues' => 'All languages',
+			'nosEnseignants.filtres.pays' => 'Country',
+			'nosEnseignants.filtres.tousPays' => 'All countries',
+			'nosEnseignants.statut.academie' => 'Academy teacher',
+			'nosEnseignants.statut.academieF' => 'Academy teacher',
+			'nosEnseignants.col.personne' => 'First name',
+			'nosEnseignants.col.langues' => 'Languages',
+			'nosEnseignants.suite' => 'See the next teachers',
+			'nosEnseignants.suiteErreur' => 'The next teachers could not be read. Try again in a moment.',
+			'nosEnseignants.vide' => 'No teacher to introduce yet',
+			'nosEnseignants.videDetail' => 'The page fills up when a teacher joins the academy.',
+			'nosEnseignants.videRecherche' => 'No one matches these criteria',
+			'nosEnseignants.videRechercheDetail' => 'Change the search or remove a filter.',
+			'nosEnseignants.effacer' => 'Clear all',
+			'nosEnseignants.erreur' => 'The list of teachers could not be read. Try again in a moment.',
+			'nosEnseignants.indisponible' => 'This page is for families, students and the management.',
+			'nosEnseignants.fiche.titre' => 'Introduction',
+			'nosEnseignants.fiche.langues' => 'Languages',
+			'nosEnseignants.fiche.pays' => 'Country',
+			'nosEnseignants.fiche.genre' => 'Gender',
+			'nosEnseignants.fiche.femme' => 'Woman',
+			'nosEnseignants.fiche.homme' => 'Man',
+			'nosEnseignants.fiche.mot' => 'Introduction',
+			'nosEnseignants.fiche.parcours' => 'Declared Quranic background',
+			'nosEnseignants.fiche.parcoursDetail' => 'What the teacher declared when joining the academy.',
+			'nosEnseignants.fiche.memorisation' => 'Memorisation',
+			'nosEnseignants.fiche.lecture' => 'Reading and tajwid',
+			'nosEnseignants.fiche.riwayat' => 'Riwayat',
+			'nosEnseignants.fiche.ijaza' => 'Ijaza',
+			'nosEnseignants.fiche.lectureValeurs.lecture_sans_regles_tajwid' => 'Reads without applying the tajwid rules',
+			'nosEnseignants.fiche.lectureValeurs.tajwid_applique' => 'Applies the tajwid rules',
+			'nosEnseignants.fiche.lectureValeurs.tajwid_enseigne' => 'Applies tajwid and can teach it',
+			'nosEnseignants.fiche.introuvable' => 'This person is no longer introduced on the page.',
+			'nosEnseignants.fiche.introuvableDetail' => 'They may have left the academy.',
+			'nosEnseignants.fiche.retour' => 'Back to Our teachers',
+			'nosEnseignants.fiche.erreur' => 'The introduction could not be read. Try again in a moment.',
 			'horairesMinutes.indice' => 'For example 21:30',
 			'horairesMinutes.invalide' => 'Type the hour and its minutes (00, 15, 30 or 45), for example 21:30.',
 			'horairesMinutes.minuteRefusee' => 'The server only accepts the minutes 00, 15, 30 or 45. Choose one of them.',

@@ -3308,7 +3308,7 @@
         "cadreDetail": "The framework says what the academy teaches and how. You read it in full, then you accept it.",
         "accordsDetail": "The teacher contract, the notice about quality visits and the code of conduct. You read and accept them on a single page.",
         "pieceDetail": "A clear photo of your passport or identity card, still valid. Example: the page with your photo, whole and without glare.",
-        "photoDetail": "A photo of you, facing the camera. It introduces you to families, only with your consent.",
+        "photoDetail": "A photo of you, facing the camera. In the app, it introduces you to families and students on the “Our teachers” page. Outside the app, only with your consent.",
         "reponsesDetail": "Your languages, your recitation, your availability and your payout. You can save and come back later."
       },
       "praxis": {
@@ -10928,7 +10928,7 @@
     },
     "photo": {
       "titre": "Professional photo",
-      "aide": "Your photo is required: families do not entrust their children to a stranger on the internet. It is visible to the families of your students.",
+      "aide": "Your photo is required: families do not entrust their children to a stranger on the internet. In the app, families and students see it on the “Our teachers” page and in your classes.",
       "obligatoireLecteur": "Photo required",
       "voile": "A photo wearing the niqab is accepted.",
       "notice": "Do not use your ID document.",
@@ -18135,7 +18135,7 @@
     },
     "presentation": {
       "titre": "What families see of you",
-      "phrase": "The families of your classes already see your title, first name, class language and photo. This setting only concerns the card tracking their request: you choose to also show your country of residence and an introduction there, when you have entered them.",
+      "phrase": "The families of your classes already see your title, first name, class language and photo. The academy's families and students also see, on the “Our teachers” page, your first name and the initial of your last name, your photo, your languages, the country of your time zone, your introduction and the Quranic background declared in your application. This setting only concerns the card tracking their request: you choose to also show your country of residence and an introduction there, when you have entered them.",
       "montrer": "Show my country of residence and my introduction on the tracking card",
       "paysOrigine": "Country of origin",
       "paysResidence": "Country of residence",
@@ -21069,6 +21069,64 @@
     "pasLu": "Not read yet",
     "lire": "Read the guide",
     "relire": "Read the guide again"
+  },
+  "nosEnseignants": {
+    "titre": "Our teachers",
+    "intro": "The academy's teachers. Tap a person to read their introduction.",
+    "ligne": "Our teachers",
+    "ligneDetail": "The academy's teachers, their languages and their background",
+    "recherche": "Search a first name",
+    "filtres": {
+      "genre": "Gender",
+      "tousGenres": "All",
+      "femmes": "Women",
+      "hommes": "Men",
+      "langue": "Language",
+      "toutesLangues": "All languages",
+      "pays": "Country",
+      "tousPays": "All countries"
+    },
+    "statut": {
+      "academie": "Academy teacher",
+      "academieF": "Academy teacher"
+    },
+    "col": {
+      "personne": "First name",
+      "langues": "Languages"
+    },
+    "suite": "See the next teachers",
+    "suiteErreur": "The next teachers could not be read. Try again in a moment.",
+    "vide": "No teacher to introduce yet",
+    "videDetail": "The page fills up when a teacher joins the academy.",
+    "videRecherche": "No one matches these criteria",
+    "videRechercheDetail": "Change the search or remove a filter.",
+    "effacer": "Clear all",
+    "erreur": "The list of teachers could not be read. Try again in a moment.",
+    "indisponible": "This page is for families, students and the management.",
+    "fiche": {
+      "titre": "Introduction",
+      "langues": "Languages",
+      "pays": "Country",
+      "genre": "Gender",
+      "femme": "Woman",
+      "homme": "Man",
+      "mot": "Introduction",
+      "parcours": "Declared Quranic background",
+      "parcoursDetail": "What the teacher declared when joining the academy.",
+      "memorisation": "Memorisation",
+      "lecture": "Reading and tajwid",
+      "riwayat": "Riwayat",
+      "ijaza": "Ijaza",
+      "lectureValeurs": {
+        "lecture_sans_regles_tajwid": "Reads without applying the tajwid rules",
+        "tajwid_applique": "Applies the tajwid rules",
+        "tajwid_enseigne": "Applies tajwid and can teach it"
+      },
+      "introuvable": "This person is no longer introduced on the page.",
+      "introuvableDetail": "They may have left the academy.",
+      "retour": "Back to Our teachers",
+      "erreur": "The introduction could not be read. Try again in a moment."
+    }
   },
   "horairesMinutes": {
     "indice": "For example 21:30",

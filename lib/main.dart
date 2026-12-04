@@ -329,6 +329,8 @@ import 'features/foyer/reprise_foyer_supabase.dart';
 import 'features/foyer/role_foyer.dart';
 import 'features/foyer/role_foyer_supabase.dart';
 import 'features/inscription/brouillon_persistant.dart';
+import 'features/nos_enseignants/nos_enseignants_supabase.dart';
+import 'features/nos_enseignants/port_nos_enseignants.dart';
 import 'features/profil_enseignant/photo_publique.dart';
 import 'features/recherche/domaines/familles_eleves/port_resolution_ra.dart';
 import 'features/recherche/domaines/familles_eleves/resolution_ra_supabase.dart';
@@ -362,6 +364,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   // Defaut 1.8 : le brouillon de l'inscription se garde sur l'appareil le
   // temps de l'inscription (un rechargement ne perd plus le prenom).
   persistanceBrouillonProvider.overrideWithValue(true),
+  // NOS-ENSEIGNANTS (03/12/2026) : la page des enseignants lue au serveur.
+  portNosEnseignantsProvider.overrideWithValue(
+    NosEnseignantsSupabase(Supabase.instance.client),
+  ),
   portEquipeProvider.overrideWithValue(
     EquipeSupabase(Supabase.instance.client),
   ),
