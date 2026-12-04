@@ -416,3 +416,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - #840 : conflit .g.dart ; migration 20261210216000 sans DELETE/DROP/TRUNCATE. #841 : brouillon, sans supabase. Abonné aux trois.
 
 - 22:53Z : #841 fusionnée (main 69054c6c) ; sa tête feb15328 avait ses 13 contrôles verts (11 success, 2 skipped). #839 et #840 sans conflit avec 69054c6c (#840 a donc réglé son conflit .g.dart).
+
+- 22:54Z : #839 fusionnée avec sa description fausse (« aucune migration ») ; la migration 20261210218000 (relance de 11 courriels, déjà jouée) est dans main. Proposé de corriger la trace dans REGISTRE-LOTS.
