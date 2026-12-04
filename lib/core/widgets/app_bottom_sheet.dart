@@ -90,7 +90,16 @@ class AppBottomSheet extends StatefulWidget {
     this.hauteurPleine = false,
     this.hauteurPleineSi,
     this.rechercheFixe,
+    this.enteteVisibleSi,
   });
+
+  /// FLUIDITE-2 (arbitrage du pilote du 04/12/2026, point 3a) : quand il
+  /// est donne, c'est lui, et non [hauteurPleineSi], qui dit si
+  /// l'[enteteFixe] s'affiche. Le rattachement a une famille garde ainsi son
+  /// champ et « Rechercher » au-dessus de « Famille choisie » pendant toute
+  /// la saisie, comme sur `main`, alors que la feuille reprend la hauteur de
+  /// son contenu. Nul : l'en-tete part avec la liste de choix.
+  final ValueListenable<bool>? enteteVisibleSi;
 
   /// FLUIDITE-2 (directeur, 03/12/2026, video du telephone : la feuille
   /// sautait de hauteur a chaque frappe, et la recherche partait avec la
@@ -121,7 +130,7 @@ class AppBottomSheet extends StatefulWidget {
   /// [hauteurPleine] quand il est donne. L'appelant le cree avant
   /// [ouvrir] et le libere avec la feuille ([LibererAvecLaFeuille]).
   /// L'[enteteFixe] (la recherche de la liste) ne s'affiche que tant qu'il
-  /// est vrai.
+  /// est vrai, sauf si [enteteVisibleSi] est donne.
   final ValueListenable<bool>? hauteurPleineSi;
 
   /// FLUIDITE-2 (revue du pilote, 04/12/2026) : la saisie de la recherche
@@ -290,6 +299,7 @@ class AppBottomSheet extends StatefulWidget {
     bool hauteurPleine = false,
     ValueListenable<bool>? hauteurPleineSi,
     ValueListenable<TextEditingValue>? rechercheFixe,
+    ValueListenable<bool>? enteteVisibleSi,
   }) {
     final AppPalette palette = AppPalette.of(context);
     // WEB-BUREAU (B9, P2 ; M3 bottom sheets : « Use bottom sheets in compact
@@ -330,12 +340,10 @@ class AppBottomSheet extends StatefulWidget {
         // TRANSITIONS : une fenetre au-dessus, zoom leger et fondu.
         builder: (BuildContext contexte) => AppTransitions.zoomDeFenetre(
           contexte,
+          // FLUIDITE-2 (arbitrage du pilote du 04/12/2026, point 3b) : la
+          // boite prend la taille de son contenu, comme sur `main`, et ne
+          // devient la fenetre entiere que si ce contenu ne tient pas.
           _CadreDialogue(
-            // FLUIDITE-2 (revue du pilote, 04/12/2026, point 4) : une boite
-            // de choix a hauteur pleine prend d'emblee la hauteur qu'elle
-            // prendrait en debordant (la fenetre entiere) et la garde :
-            // jamais une boite qui grandit ou retrecit a chaque resultat.
-            pleine: hauteurPleineSi?.value ?? hauteurPleine,
             child: AppBottomSheet(
               titre: titre,
               forme: FormeModale.dialogue,
@@ -345,6 +353,7 @@ class AppBottomSheet extends StatefulWidget {
               hauteurPleine: hauteurPleine,
               hauteurPleineSi: hauteurPleineSi,
               rechercheFixe: rechercheFixe,
+              enteteVisibleSi: enteteVisibleSi,
               child: constructeur(contexte),
             ),
           ),
@@ -431,6 +440,7 @@ class AppBottomSheet extends StatefulWidget {
               hauteurPleine: hauteurPleine,
               hauteurPleineSi: hauteurPleineSi,
               rechercheFixe: rechercheFixe,
+              enteteVisibleSi: enteteVisibleSi,
               child: constructeur(contexte),
             ),
           ),
@@ -579,18 +589,15 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
   /// il n'existe que pendant la liste de choix (la recherche part avec
   /// elle).
   Widget? get _enteteActif =>
-      (widget.hauteurPleineSi?.value ?? true) ? widget.enteteFixe : null;
+      (widget.enteteVisibleSi ?? widget.hauteurPleineSi)?.value ?? true
+      ? widget.enteteFixe
+      : null;
 
   @override
   void initState() {
     super.initState();
     widget.hauteurPleineSi?.addListener(_surHauteurPleine);
-    // FLUIDITE-2 (point 4) : au bureau, une boite a hauteur pleine est des
-    // la premiere image la boite devenue la fenetre (DEFIL-FEUILLE-bis), a
-    // sens unique comme elle.
-    _deborde =
-        widget.forme == FormeModale.dialogue &&
-        (widget.hauteurPleineSi?.value ?? widget.hauteurPleine);
+    widget.enteteVisibleSi?.addListener(_surHauteurPleine);
     _texteRecherche = widget.rechercheFixe?.value.text;
     widget.rechercheFixe?.addListener(_surRecherche);
   }
@@ -601,6 +608,10 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
     if (ancien.hauteurPleineSi != widget.hauteurPleineSi) {
       ancien.hauteurPleineSi?.removeListener(_surHauteurPleine);
       widget.hauteurPleineSi?.addListener(_surHauteurPleine);
+    }
+    if (ancien.enteteVisibleSi != widget.enteteVisibleSi) {
+      ancien.enteteVisibleSi?.removeListener(_surHauteurPleine);
+      widget.enteteVisibleSi?.addListener(_surHauteurPleine);
     }
     if (ancien.rechercheFixe != widget.rechercheFixe) {
       ancien.rechercheFixe?.removeListener(_surRecherche);
@@ -628,6 +639,7 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
   void dispose() {
     // Permis meme si l'interrupteur est deja libere (ChangeNotifier).
     widget.hauteurPleineSi?.removeListener(_surHauteurPleine);
+    widget.enteteVisibleSi?.removeListener(_surHauteurPleine);
     widget.rechercheFixe?.removeListener(_surRecherche);
     _defilement.dispose();
     super.dispose();
@@ -664,28 +676,89 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext contexte, BoxConstraints contraintes) =>
+        _construire(contexte, contraintes.maxHeight),
+  );
+
+  /// La hauteur mesuree de la colonne de la surface (sans ses marges).
+  double? _hauteurColonne;
+
+  /// La hauteur mesuree de la partie qui defile (le corps seul en vue
+  /// basse).
+  double? _hauteurZone;
+
+  /// La vue basse decidee a la derniere construction.
+  bool _basse = false;
+
+  /// La hauteur permise a la derniere construction, et les marges du haut et
+  /// du bas de la surface.
+  double _dispo = double.infinity;
+  double _margesVerticales = 0;
+
+  /// Ce qui ne defile pas (titre et en-tete fixes, poignee, actions,
+  /// ecarts), mesure a l'image precedente ; nul avant la premiere mesure.
+  double? get _hauteurFixe {
+    final double? colonne = _hauteurColonne;
+    final double? zone = _hauteurZone;
+    if (colonne == null || zone == null) return null;
+    return colonne - zone;
+  }
+
+  /// Arbitrage du pilote du 04/12/2026 (revue adverse finale de #821,
+  /// point 1) : la vue basse se decide sur la place REELLEMENT disponible,
+  /// clavier retire ([dispo], la hauteur que la route laisse a la surface).
+  /// Quand la partie fixe et une ligne de liste n'y tiennent plus (375x667
+  /// avec un clavier de 260, 844x390 avec un clavier de 200), toute la
+  /// feuille defile d'un bloc ([_defilerSiBasse]) : plus de champ sous le
+  /// clavier, plus de liste de hauteur nulle.
+  bool _vueBasse(double dispo, double hauteurVue, double echelleTexte) {
+    // AD-11 : une vue tres basse defile toujours d'un bloc.
+    if (hauteurVue < _seuilVueBasse) return true;
+    final double? fixe = _hauteurFixe;
+    if (fixe == null) {
+      // Avant la premiere mesure : le seuil d'avant, qui grandit avec le
+      // texte quand un en-tete fixe existe.
+      return _enteteActif != null &&
+          hauteurVue < _seuilVueBasse * (echelleTexte < 1 ? 1 : echelleTexte);
+    }
+    if (!dispo.isFinite) return false;
+    return dispo < fixe + _margesVerticales + _placeLigne(echelleTexte);
+  }
+
+  /// Relit la decision apres une mesure : si la partie fixe a change au
+  /// point de changer la vue, la surface se reconstruit a l'image suivante.
+  void _surMesure() {
+    if (!mounted) return;
+    final double? fixe = _hauteurFixe;
+    if (fixe == null || !_dispo.isFinite) return;
+    final bool basse =
+        _dispo < fixe + _margesVerticales + _placeLigne(_echelle);
+    // On ne sort de la vue basse que par une construction (le clavier qui
+    // se ferme change la place permise) : jamais d'aller-retour sur une
+    // mesure.
+    if (basse && !_basse) {
+      SchedulerBinding.instance.addPostFrameCallback((Duration _) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  Widget _construire(BuildContext context, double dispo) {
     final AppPalette palette = AppPalette.of(context);
     final AppMetriques metriques = AppMetriques.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final bool dialogue = widget.forme == FormeModale.dialogue;
     final Widget corps = KeyedSubtree(key: _cleCorps, child: widget.child);
-    // Meme seuil que la tete defilante de PageShell.
-    // FLUIDITE-2 (revue du pilote, 04/12/2026) : avec un en-tete fixe, le
-    // seuil grandit avec le texte (a 200 %, titre, champ et deux lignes
-    // prennent deux fois plus de place). En dessous, l'en-tete retourne dans
-    // l'unique defilement : titre, recherche et liste defilent ensemble.
-    // Revue adverse de 6d6bbd36 (pilote, 04/12/2026, point 2) : la vue basse
-    // se decide sur la hauteur de l'ecran SANS le clavier. Elle ne change
-    // donc jamais quand le clavier s'ouvre ou se ferme (paysage, iPhone SE a
-    // 115 %) : la feuille garde sa forme, seul le corps retrecit.
     final double hauteurVue = MediaQuery.sizeOf(context).height;
     final double echelleTexte = MediaQuery.textScalerOf(context).scale(1);
-    final bool basse =
-        hauteurVue < _seuilVueBasse ||
-        (_enteteActif != null &&
-            hauteurVue <
-                _seuilVueBasse * (echelleTexte < 1 ? 1 : echelleTexte));
+    _dispo = dispo;
+    _echelle = echelleTexte;
+    _margesVerticales = dialogue
+        ? 2 * AppSpacing.xxl
+        : 2 * metriques.marge + MediaQuery.paddingOf(context).bottom;
+    final bool basse = _vueBasse(dispo, hauteurVue, echelleTexte);
+    _basse = basse;
     _alignerEnteteSiClavier(
       basse && _enteteActif != null,
       MediaQuery.viewInsetsOf(context).bottom > 0,
@@ -731,9 +804,8 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
         !basse &&
         (enteteFixe == null || pleineFenetre);
     // FLUIDITE-2 : la hauteur pleine vaut ici pour la feuille du telephone
-    // et de la tablette ; la boite du bureau a hauteur pleine part, elle,
-    // dans sa forme debordee (la fenetre entiere, voir `initState`), stable
-    // par construction.
+    // et de la tablette ; la boite du bureau garde la taille de son contenu,
+    // comme sur `main` (arbitrage du pilote du 04/12/2026, point 3b).
     final bool pleine =
         (widget.hauteurPleineSi?.value ?? widget.hauteurPleine) &&
         !dialogue &&
@@ -818,96 +890,114 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
               ),
         child: _defilerSiBasse(
           basse,
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              // La poignee dit que la feuille se glisse. Elle est decorative :
-              // le glissement double toujours un bouton ou la touche Echap,
-              // aucun geste n'est le seul chemin (`06-accessibilite.md` section 2).
-              // Une boite de dialogue ne se glisse pas : pas de poignee.
-              // La barre fine du haut : la poignee, et la croix quand le
-              // contenu deborde (elle ne cache aucune ligne : le corps
-              // commence dessous).
-              // CLOCHE-C : avec une action de titre, la rangee titre, action
-              // et croix reste fixe en haut (sous la poignee), le corps defile
-              // dessous : jamais de croix seule dans la barre fine.
-              if (!dialogue || (croixEnBarre && action == null)) ...<Widget>[
-                _barreFine(
-                  palette,
-                  dialogue,
-                  croixEnBarre && action == null ? croix : null,
-                ),
-                action == null ? Ecart.vLg : Ecart.vSm,
-              ],
-              if (titreFixe && !basse) ...<Widget>[
-                if (croixEnBarre && action != null)
-                  Row(
-                    children: <Widget>[
-                      Expanded(child: titre),
-                      Ecart.hSm,
-                      // L'action ne prend jamais plus de 40 % de la rangee : le titre
-                      // garde sa place (aucun mot coupe a 200 %).
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.sizeOf(context).width * 0.4,
-                        ),
-                        child: action,
-                      ),
-                      Ecart.hMd,
-                      croix,
-                    ],
-                  )
-                else
-                  tete,
-                Ecart.vLg,
-                if (widget.enteteFixe != null)
-                  _HauteurQuiDescend(
-                    child: enteteFixe == null
-                        ? const SizedBox.shrink()
-                        : Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: <Widget>[enteteFixe, Ecart.vLg],
-                          ),
+          _Mesure(
+            surTaille: (Size taille) {
+              _hauteurColonne = taille.height;
+              _surMesure();
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                // La poignee dit que la feuille se glisse. Elle est decorative :
+                // le glissement double toujours un bouton ou la touche Echap,
+                // aucun geste n'est le seul chemin (`06-accessibilite.md` section 2).
+                // Une boite de dialogue ne se glisse pas : pas de poignee.
+                // La barre fine du haut : la poignee, et la croix quand le
+                // contenu deborde (elle ne cache aucune ligne : le corps
+                // commence dessous).
+                // CLOCHE-C : avec une action de titre, la rangee titre, action
+                // et croix reste fixe en haut (sous la poignee), le corps defile
+                // dessous : jamais de croix seule dans la barre fine.
+                if (!dialogue || (croixEnBarre && action == null)) ...<Widget>[
+                  _barreFine(
+                    palette,
+                    dialogue,
+                    croixEnBarre && action == null ? croix : null,
                   ),
+                  action == null ? Ecart.vLg : Ecart.vSm,
+                ],
+                if (titreFixe && !basse) ...<Widget>[
+                  if (croixEnBarre && action != null)
+                    Row(
+                      children: <Widget>[
+                        Expanded(child: titre),
+                        Ecart.hSm,
+                        // L'action ne prend jamais plus de 40 % de la rangee : le titre
+                        // garde sa place (aucun mot coupe a 200 %).
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+                          ),
+                          child: action,
+                        ),
+                        Ecart.hMd,
+                        croix,
+                      ],
+                    )
+                  else
+                    tete,
+                  Ecart.vLg,
+                  if (widget.enteteFixe != null)
+                    _HauteurQuiDescend(
+                      child: enteteFixe == null
+                          ? const SizedBox.shrink()
+                          : Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[enteteFixe, Ecart.vLg],
+                            ),
+                    ),
+                ],
+                if (basse) ...<Widget>[
+                  tete,
+                  Ecart.vLg,
+                  if (enteteFixe != null) ...<Widget>[enteteFixe, Ecart.vLg],
+                  _Mesure(
+                    surTaille: (Size taille) => _hauteurZone = taille.height,
+                    child: corps,
+                  ),
+                ] else
+                  // FLUIDITE-2 : en hauteur pleine, la hauteur est fixe, le
+                  // corps prend le reste (`FlexFit.tight`) et defile seul ;
+                  // rien ne bouge quand il change. Le meme arbre sert aux deux
+                  // cas : quand la hauteur pleine s'eteint ([hauteurPleineSi]),
+                  // la feuille descend en douceur, sans reconstruire le corps.
+                  // Sinon, une feuille a la hauteur de son contenu qui
+                  // raccourcit (une recherche sans resultat, une ligne qui
+                  // part) descend en douceur, jamais d'une image a l'autre.
+                  // Quand elle grandit, elle prend sa hauteur tout de suite :
+                  // une `AnimatedSize` rognait le contenu arrive pendant
+                  // 180 ms, et un toucher sur le bouton qui venait d'entrer
+                  // tombait sur le fond et fermait la boite (CI de #821,
+                  // calendrier_page_test, « Modifier »).
+                  Flexible(
+                    fit: pleine ? FlexFit.tight : FlexFit.loose,
+                    child: _Mesure(
+                      surTaille: (Size taille) => _hauteurZone = taille.height,
+                      child: _HauteurQuiDescend(child: defilant),
+                    ),
+                  ),
+                if (widget.actions != null) ...<Widget>[
+                  Ecart.vXxl,
+                  widget.actions!,
+                ],
               ],
-              if (basse) ...<Widget>[
-                tete,
-                Ecart.vLg,
-                if (enteteFixe != null) ...<Widget>[enteteFixe, Ecart.vLg],
-                corps,
-              ] else
-                // FLUIDITE-2 : en hauteur pleine, la hauteur est fixe, le
-                // corps prend le reste (`FlexFit.tight`) et defile seul ;
-                // rien ne bouge quand il change. Le meme arbre sert aux deux
-                // cas : quand la hauteur pleine s'eteint ([hauteurPleineSi]),
-                // la feuille descend en douceur, sans reconstruire le corps.
-                // Sinon, une feuille a la hauteur de son contenu qui
-                // raccourcit (une recherche sans resultat, une ligne qui
-                // part) descend en douceur, jamais d'une image a l'autre.
-                // Quand elle grandit, elle prend sa hauteur tout de suite :
-                // une `AnimatedSize` rognait le contenu arrive pendant
-                // 180 ms, et un toucher sur le bouton qui venait d'entrer
-                // tombait sur le fond et fermait la boite (CI de #821,
-                // calendrier_page_test, « Modifier »).
-                Flexible(
-                  fit: pleine ? FlexFit.tight : FlexFit.loose,
-                  child: _HauteurQuiDescend(child: defilant),
-                ),
-              if (widget.actions != null) ...<Widget>[
-                Ecart.vXxl,
-                widget.actions!,
-              ],
-            ],
+            ),
           ),
         ),
       ),
     );
     // FLUIDITE-2 : toute la hauteur que la route permet (90 % de l'ecran,
     // moins le clavier quand il est ouvert). Le haut de la feuille ne bouge
-    // donc ni a la frappe ni a l'ouverture du clavier.
-    return SizedBox(height: pleine ? double.infinity : null, child: feuille);
+    // donc pas a la frappe. En vue basse aussi (toute la feuille defile) :
+    // une recherche sans resultat laisse la feuille a sa hauteur.
+    final bool hauteurFixe =
+        (widget.hauteurPleineSi?.value ?? widget.hauteurPleine) && !dialogue;
+    return SizedBox(
+      height: hauteurFixe ? double.infinity : null,
+      child: feuille,
+    );
   }
 
   /// La boite devenue la fenetre (DEFIL-FEUILLE-bis).
@@ -1087,8 +1177,17 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
   /// La hauteur sous laquelle une vue est « tres basse » (AD-11).
   static const double _seuilVueBasse = 360;
 
-  /// Un ecart et une ligne de liste (48 de cible, AppSpacing.lg dessus).
-  static const double _placeDUneLigne = 64;
+  /// La place d'une ligne de liste sous la partie fixe : une cible de 48 et
+  /// ses marges (AppSpacing.lg dessus et dessous), a l'echelle du texte.
+  static const double _placeDUneLigne =
+      AppTouchTarget.standard + 2 * AppSpacing.lg;
+
+  /// [_placeDUneLigne] a l'echelle du texte de [echelle].
+  static double _placeLigne(double echelle) =>
+      _placeDUneLigne * (echelle < 1 ? 1 : echelle);
+
+  /// L'echelle du texte a la derniere construction.
+  double _echelle = 1;
 
   /// Vrai quand l'en-tete a deja ete place en haut pour ce clavier.
   bool _enteteAlignee = false;
@@ -1140,7 +1239,7 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
           defilement.position.viewportDimension,
           basUtile - haut,
         );
-        tient = rendu.size.height + _placeDUneLigne <= place;
+        tient = rendu.size.height + _placeLigne(_echelle) <= place;
       }
       final BuildContext cible = tient ? entete : (boite ?? entete);
       if (cible.mounted) Scrollable.ensureVisible(cible);
@@ -1248,6 +1347,35 @@ class _BarreEffaceeTantQueVisibleEtat
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// Rapporte la taille de son enfant a chaque mise en page (FLUIDITE-2 : la
+/// partie fixe d'une feuille, pour decider la vue basse).
+class _Mesure extends SingleChildRenderObjectWidget {
+  const _Mesure({required this.surTaille, required super.child});
+
+  final ValueChanged<Size> surTaille;
+
+  @override
+  _RenduMesure createRenderObject(BuildContext context) =>
+      _RenduMesure(surTaille);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenduMesure renderObject) {
+    renderObject.surTaille = surTaille;
+  }
+}
+
+class _RenduMesure extends RenderProxyBox {
+  _RenduMesure(this.surTaille);
+
+  ValueChanged<Size> surTaille;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    surTaille(size);
+  }
 }
 
 /// FLUIDITE-2 : la hauteur du corps d'une feuille ajustee a son contenu.
@@ -1521,12 +1649,9 @@ class _GlissementRetenu extends VerticalDragGestureRecognizer {
 /// [AppPage.largeurDialogue], tenue a distance des bords, jamais plus haute que
 /// la fenetre (le corps defile dans [AppBottomSheet]).
 class _CadreDialogue extends StatefulWidget {
-  const _CadreDialogue({required this.child, this.pleine = false});
+  const _CadreDialogue({required this.child});
 
   final Widget child;
-
-  /// Vrai : la boite part dans sa forme debordee (FLUIDITE-2, point 4).
-  final bool pleine;
 
   @override
   State<_CadreDialogue> createState() => _CadreDialogueEtat();
@@ -1536,7 +1661,7 @@ class _CadreDialogueEtat extends State<_CadreDialogue> {
   /// DEFIL-FEUILLE-bis : vrai quand le contenu de la boite ne tient pas ; la
   /// boite prend alors toute la fenetre. A sens unique, comme la mesure de
   /// la feuille.
-  late final ValueNotifier<bool> _deborde = ValueNotifier<bool>(widget.pleine);
+  late final ValueNotifier<bool> _deborde = ValueNotifier<bool>(false);
 
   @override
   void dispose() {

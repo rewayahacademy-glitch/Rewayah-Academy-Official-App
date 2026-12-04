@@ -543,9 +543,9 @@ void main() {
         ),
         findsNothing,
       );
-      // Revue adverse de 6d6bbd36 (point 1) : l'ordre d'avant, les deux
-      // phrases d'explication au-dessus de la recherche, fixes elles aussi,
-      // une seule fois chacune.
+      // Revue adverse finale (arbitrage du pilote du 04/12/2026, point 2) :
+      // le champ seul est fixe ; les deux phrases d'explication sont en tete
+      // du corps qui defile, dans l'ordre de `main`, une fois chacune.
       double haut(Finder f) => tester.getRect(f).top;
       Finder dansFeuille(String texte) => find.descendant(
         of: find.byType(AppBottomSheet),
@@ -560,11 +560,11 @@ void main() {
         expect(phrase, findsOneWidget);
         expect(
           find.ancestor(of: phrase, matching: find.byType(Scrollable)),
-          findsNothing,
+          findsOneWidget,
         );
       }
       expect(haut(aide), lessThan(haut(priorite)));
-      expect(tester.getRect(priorite).bottom, lessThanOrEqualTo(haut(champ)));
+      expect(tester.getRect(champ).bottom, lessThanOrEqualTo(haut(aide)));
     });
   });
 

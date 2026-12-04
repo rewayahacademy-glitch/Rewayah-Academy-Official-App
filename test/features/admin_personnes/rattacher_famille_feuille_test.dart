@@ -2,7 +2,11 @@
 // vraie feuille « Rattacher a une autre famille » (menu des corrections du
 // dossier). Le champ et « Rechercher » sont l'en-tete fixe de la feuille ;
 // la feuille garde toute sa hauteur tant que la liste des familles existe,
-// et descend, sans la recherche, quand la famille est choisie.
+// et descend quand la famille est choisie.
+// Revue adverse finale (arbitrage du pilote du 04/12/2026, points 2 et 3a) :
+// la phrase d'explication et l'aide du champ sont dans le corps qui defile ;
+// la famille choisie, le champ et « Rechercher » restent au-dessus de
+// « Famille choisie », comme sur `main`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -80,7 +84,7 @@ Future<void> _ouvrir(WidgetTester tester, Size vue, {int familles = 3}) async {
 void main() {
   testWidgets(
     '412x1400 : recherche fixe et hauteur pleine pendant le choix ; la '
-    'famille choisie, la feuille descend et la recherche part',
+    'famille choisie, la feuille descend et la recherche reste au-dessus',
     (WidgetTester tester) async {
       // Une vue haute : la suite (apercu) y tient sans remplir la feuille,
       // la descente se mesure.
@@ -99,20 +103,31 @@ void main() {
         find.ancestor(of: champ, matching: find.byType(Scrollable)),
         findsNothing,
       );
-      // Revue adverse de 6d6bbd36 (point 1) : l'ordre d'avant, la phrase
-      // d'explication au-dessus de la recherche, fixe elle aussi, une seule
-      // fois.
+      // Arbitrage du pilote (point 2) : la phrase d'explication et l'aide
+      // sont dans le corps qui defile, une seule fois chacune.
       final Finder phrase = find.text(
         textesCorrection(GesteCorrection.rattacherEnfant, _cible).phrase,
       );
-      expect(phrase, findsOneWidget);
-      expect(
-        find.ancestor(of: phrase, matching: find.byType(Scrollable)),
-        findsNothing,
+      final Finder aide = find.byKey(
+        const ValueKey<String>('correction-recherche-aide'),
       );
+      for (final Finder texte in <Finder>[phrase, aide]) {
+        expect(texte, findsOneWidget);
+        expect(
+          find.ancestor(of: texte, matching: find.byType(Scrollable)),
+          findsOneWidget,
+        );
+      }
+      // L'en-tete fixe n'a que le champ et son bouton : aucune aide dans le
+      // champ.
       expect(
-        tester.getRect(phrase).bottom,
-        lessThanOrEqualTo(tester.getRect(champ).top),
+        tester
+            .widget<TextField>(
+              find.descendant(of: champ, matching: find.byType(TextField)),
+            )
+            .decoration
+            ?.helperText,
+        isNull,
       );
       await tester.enterText(
         find.descendant(of: champ, matching: find.byType(TextField)),
@@ -134,8 +149,21 @@ void main() {
         findsOneWidget,
       );
       expect(feuille().height, lessThan(pleine));
-      expect(champ, findsNothing);
-      // La recherche partie, la phrase revient dans la feuille.
+      // Point 3a : le champ et « Rechercher » restent, au-dessus de
+      // « Famille choisie », comme sur `main`.
+      expect(champ, findsOneWidget);
+      expect(
+        tester.getRect(champ).bottom,
+        lessThanOrEqualTo(
+          tester
+              .getRect(
+                find.byKey(
+                  const ValueKey<String>('correction-famille-choisie'),
+                ),
+              )
+              .top,
+        ),
+      );
       expect(phrase, findsOneWidget);
     },
   );

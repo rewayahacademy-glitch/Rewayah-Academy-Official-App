@@ -802,9 +802,12 @@ void main() {
   }
 
   // Revue adverse de 6d6bbd36 (pilote, 04/12/2026, point 2) : en paysage,
-  // ou sur un iPhone SE a 115 %, l'ouverture du clavier faisait basculer la
-  // feuille en vue basse ; titre et recherche passaient dans le defilement
-  // et la hauteur sautait a chaque frappe.
+  // ou sur un iPhone SE a 115 %, la hauteur sautait a chaque frappe.
+  // Revue adverse finale (arbitrage du pilote du 04/12/2026, point 1) : la
+  // vue basse se decide desormais avec le clavier ; la feuille peut donc
+  // basculer quand il s'ouvre (toute la feuille defile), mais rien ne
+  // deborde, le champ reste au-dessus du clavier, et le bord haut ne bouge
+  // toujours pas a la frappe.
   for (final (String nom, Size vue, double texte, double clavier)
       in <(String, Size, double, double)>[
         ('paysage 915x412', const Size(915, 412), 1, 180),
@@ -812,23 +815,32 @@ void main() {
       ]) {
     for (final bool web in <bool>[true, false]) {
       testWidgets(
-        '$nom, clavier de ${clavier.toInt()}, ${web ? 'web' : 'natif'} : la '
-        'disposition ne bascule pas, le bord haut reste stable a la frappe',
+        '$nom, clavier de ${clavier.toInt()}, ${web ? 'web' : 'natif'} : '
+        'rien ne deborde, le champ reste au-dessus du clavier, le bord haut '
+        'reste stable a la frappe',
         (WidgetTester tester) async {
           await _ouvrir(tester, vue: vue, texte: texte, web: web);
-          bool rechercheFixe() => find
-              .ancestor(
-                of: find.byKey(_cleRecherche),
-                matching: find.byType(Scrollable),
-              )
-              .evaluate()
-              .isEmpty;
-          expect(rechercheFixe(), isTrue, reason: 'avant le clavier');
+          expect(
+            find.ancestor(
+              of: find.byKey(_cleRecherche),
+              matching: find.byType(Scrollable),
+            ),
+            findsNothing,
+            reason: 'avant le clavier, la recherche est fixe',
+          );
           await tester.showKeyboard(find.byKey(_cleRecherche));
           tester.view.viewInsets = FakeViewPadding(bottom: clavier);
           addTearDown(tester.view.resetViewInsets);
           await tester.pumpAndSettle();
-          expect(rechercheFixe(), isTrue, reason: 'clavier ouvert');
+          expect(tester.takeException(), isNull);
+          final double bordClavier = vue.height - clavier;
+          bool champVisible() {
+            final Rect r = tester.getRect(find.byKey(_cleRecherche));
+            return r.top >= _feuille(tester).top - 0.5 &&
+                r.bottom <= bordClavier + 0.5;
+          }
+
+          expect(champVisible(), isTrue, reason: 'clavier ouvert');
           final double haut = _feuille(tester).top;
           final List<double> bords = <double>[];
           for (final String frappe in <String>['z', 'zz', 'z']) {
@@ -847,9 +859,9 @@ void main() {
           for (final double b in bords) {
             expect(b, moreOrLessEquals(haut, epsilon: 0.5));
           }
-          expect(rechercheFixe(), isTrue, reason: 'apres la frappe');
+          expect(tester.takeException(), isNull);
+          expect(champVisible(), isTrue, reason: 'apres la frappe');
           expect(find.byKey(_cleRecherche).hitTestable(), findsOneWidget);
-          expect(find.text('Choisir un pays').hitTestable(), findsOneWidget);
         },
       );
     }
@@ -897,29 +909,28 @@ void main() {
     );
   }
 
-  // Revue finale de #821 (pilote, 04/12/2026, point 4) : au bureau, la boite
-  // ignorait `hauteurPleine` ; ouverte sur peu de resultats, elle avait leur
-  // hauteur, puis grandissait d'un coup quand la recherche s'elargissait.
+  // Arbitrage du pilote du 04/12/2026 (revue adverse finale, point 3b) : au
+  // bureau, une boite a hauteur pleine reprend la taille de son contenu,
+  // comme sur `main` ; elle ne devient la fenetre entiere que si ce contenu
+  // ne tient pas (DEFIL-FEUILLE-bis). Plus de fenetre entiere d'emblee.
   testWidgets(
-    'bureau 1280x800, hauteurPleine : la boite a une hauteur stable des '
-    'l ouverture (un resultat, puis 40, puis aucun)',
+    'bureau 1280x800, hauteurPleine : la boite a la taille de son contenu, '
+    'comme sur main, et devient la fenetre entiere quand il deborde',
     (WidgetTester tester) async {
       const Size bureau = Size(1280, 800);
       await _ouvrir(tester, vue: bureau, texteInitial: 'Pays 39');
       expect(find.byKey(const ValueKey<String>('ligne-39')), findsOneWidget);
       final Rect ouverte = _feuille(tester);
       debugPrint('FLUIDITE-2 boite 1280x800, un resultat : $ouverte');
-      // La hauteur qu'elle prendrait en debordant : la fenetre entiere.
-      expect(ouverte.height, bureau.height);
+      expect(ouverte.height, lessThan(bureau.height / 2));
+      expect(ouverte.width, lessThanOrEqualTo(560));
       await tester.enterText(find.byKey(_cleRecherche), '');
       await tester.pumpAndSettle();
-      expect(_feuille(tester), ouverte);
-      await tester.enterText(find.byKey(_cleRecherche), 'zzz');
-      await tester.pumpAndSettle();
-      expect(find.text('Aucun pays'), findsOneWidget);
-      expect(_feuille(tester), ouverte);
+      // 40 lignes ne tiennent pas : la fenetre entiere, un seul defilement.
+      expect(_feuille(tester).height, bureau.height);
       // La recherche reste en haut, a l'ecran.
       expect(find.byKey(_cleRecherche).hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
     },
   );
 }

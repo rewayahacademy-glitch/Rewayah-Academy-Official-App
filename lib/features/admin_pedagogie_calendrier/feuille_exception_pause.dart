@@ -10,6 +10,7 @@ import '../../core/calendrier/libelles_calendrier.dart';
 import '../../core/calendrier/port_calendrier.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/tranche_age.dart';
+import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -26,8 +27,11 @@ void ouvrirExceptionPause(BuildContext context, WidgetRef ref) {
   // hauteur pendant la recherche de l'eleve (des resultats qui changent a la
   // frappe) ; l'eleve choisi, le court formulaire reprend la hauteur de son
   // contenu, et la feuille descend en douceur.
-  // Revue finale (point 5) : la recherche est l'en-tete fixe de la feuille,
-  // au-dessus des resultats qui defilent ; elle part avec eux.
+  // Arbitrage du pilote du 04/12/2026 (points 2 et 3d) : seul le champ de
+  // recherche est l'en-tete fixe, au-dessus des resultats qui defilent ; il
+  // part avec eux, l'eleve choisi, comme sur `main`. Les phrases
+  // d'explication sont en tete du corps qui defile, a la meme place avant et
+  // apres le choix de l'eleve.
   final ValueNotifier<bool> recherche = ValueNotifier<bool>(true);
   final TextEditingController saisie = TextEditingController();
   final p = t.calendrier.pauses;
@@ -36,9 +40,11 @@ void ouvrirExceptionPause(BuildContext context, WidgetRef ref) {
     titre: p.exceptionTitre,
     hauteurPleineSi: recherche,
     rechercheFixe: saisie,
-    // Revue adverse de 6d6bbd36 (point 1) : l'ordre d'avant reste, les
-    // phrases d'explication puis la recherche, tout dans l'en-tete fixe.
-    enteteFixe: (BuildContext _) => _EntetePause(saisie: saisie),
+    enteteFixe: (BuildContext _) => ChampEtiquete(
+      key: cleRechercheExceptionPause,
+      libelle: p.exceptionRecherche,
+      controller: saisie,
+    ),
     constructeur: (BuildContext contexte) => LibererAvecLaFeuille(
       objets: <ChangeNotifier>[recherche, saisie],
       child: _FeuilleException(recherche: recherche, saisie: saisie),
@@ -51,44 +57,10 @@ const Key cleRechercheExceptionPause = ValueKey<String>(
   'pause-exception-recherche',
 );
 
-/// Les phrases d'explication de la pause d'exception, dans l'ordre d'avant.
-List<Widget> _phrasesPause(TextTheme textes, int? moisMax) {
-  final p = t.calendrier.pauses;
-  return <Widget>[
-    Text(p.exceptionPhrase, style: textes.bodyMedium),
-    if (moisMax != null) ...<Widget>[
-      Ecart.vSm,
-      Text(p.exceptionDuree(mois: moisMax), style: textes.bodyMedium),
-    ],
-  ];
-}
-
-/// L'en-tete fixe pendant la recherche : les phrases, puis le champ.
-class _EntetePause extends ConsumerWidget {
-  const _EntetePause({required this.saisie});
-
-  final TextEditingController saisie;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = t.calendrier.pauses;
-    final int? moisMax = ref.watch(filePausesProvider).value?.exceptionMoisMax;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        ..._phrasesPause(Theme.of(context).textTheme, moisMax),
-        Ecart.vLg,
-        ChampEtiquete(
-          key: cleRechercheExceptionPause,
-          libelle: p.exceptionRecherche,
-          controller: saisie,
-          aide: p.exceptionRechercheAide,
-        ),
-      ],
-    );
-  }
-}
+/// La cle de l'aide de la recherche, dans le corps (tests).
+const Key cleAideRechercheExceptionPause = ValueKey<String>(
+  'pause-exception-recherche-aide',
+);
 
 class _FeuilleException extends ConsumerStatefulWidget {
   const _FeuilleException({required this.recherche, required this.saisie});
@@ -228,13 +200,23 @@ class _FeuilleExceptionEtat extends ConsumerState<_FeuilleException> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Pendant la recherche, les phrases sont dans l'en-tete fixe ; l'eleve
-        // choisi, l'en-tete part et elles reviennent en tete du formulaire.
-        if (eleve != null) ...<Widget>[
-          ..._phrasesPause(textes, moisMax),
-          Ecart.vLg,
+        // Les phrases en tete du corps, a la meme place avant et apres le
+        // choix de l'eleve (arbitrage du pilote du 04/12/2026, point 3d).
+        Text(p.exceptionPhrase, style: textes.bodyMedium),
+        if (moisMax != null) ...<Widget>[
+          Ecart.vSm,
+          Text(p.exceptionDuree(mois: moisMax), style: textes.bodyMedium),
         ],
+        Ecart.vLg,
         if (eleve == null) ...<Widget>[
+          // L'aide du champ de recherche, sortie de l'en-tete fixe (point 2).
+          Text(
+            p.exceptionRechercheAide,
+            key: cleAideRechercheExceptionPause,
+            style: AppPalette.of(context).inkMuted
+                .applyTo(textes.bodySmall ?? const TextStyle()),
+          ),
+          Ecart.vMd,
           if (_trouves.isNotEmpty)
             ChoiceCardGroup(
               key: ValueKey<String>('trouves-${_recherche.text.trim()}'),

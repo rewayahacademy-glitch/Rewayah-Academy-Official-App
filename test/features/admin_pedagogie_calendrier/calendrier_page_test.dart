@@ -22,7 +22,7 @@ import 'package:rewayah_academy/core/widgets/champ_date.dart'
 import 'package:rewayah_academy/core/widgets/offline_banner.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_calendrier/feuille_exception_pause.dart'
-    show cleRechercheExceptionPause;
+    show cleAideRechercheExceptionPause, cleRechercheExceptionPause;
 
 import '../../support/calendrier_pauses_faux.dart';
 import '../../support/garde_interface.dart';
@@ -894,19 +894,27 @@ void main() {
           find.ancestor(of: champ, matching: find.byType(Scrollable)),
           findsNothing,
         );
-        // Revue adverse de 6d6bbd36 (point 1) : l'ordre d'avant, la phrase
-        // d'explication au-dessus de la recherche, fixe elle aussi, une
-        // seule fois.
+        // Revue adverse finale (arbitrage du pilote du 04/12/2026, points 2
+        // et 3d) : le champ seul est fixe ; la phrase d'explication et l'aide
+        // de la recherche sont dans le corps qui defile, sous le champ.
         final Finder phrase = find.text(t.calendrier.pauses.exceptionPhrase);
-        expect(phrase, findsOneWidget);
+        final Finder aide = find.byKey(cleAideRechercheExceptionPause);
+        for (final Finder texte in <Finder>[phrase, aide]) {
+          expect(texte, findsOneWidget);
+          expect(
+            find.ancestor(of: texte, matching: find.byType(Scrollable)),
+            findsOneWidget,
+          );
+        }
         expect(
+          tester.getRect(champ).bottom,
+          lessThanOrEqualTo(tester.getRect(phrase).top),
+        );
+        // La phrase, a l'interieur du corps : sa place avant le choix.
+        Rect corps() => tester.getRect(
           find.ancestor(of: phrase, matching: find.byType(Scrollable)),
-          findsNothing,
         );
-        expect(
-          tester.getRect(phrase).bottom,
-          lessThanOrEqualTo(tester.getRect(champ).top),
-        );
+        final double ecartAvant = tester.getTopLeft(phrase).dy - corps().top;
         await tester.enterText(
           find.descendant(of: champ, matching: find.byType(TextField)),
           'Om',
@@ -918,8 +926,10 @@ void main() {
         // L'eleve choisi : un court formulaire, la feuille a sa hauteur.
         expect(feuille().height, lessThan(pleine));
         expect(champ, findsNothing);
-        // La recherche partie, la phrase revient en tete du formulaire.
+        // Point 3d : la phrase reste en tete du corps, a la meme place dans
+        // le corps, quel que soit le choix de l'eleve.
         expect(phrase, findsOneWidget);
+        expect(tester.getTopLeft(phrase).dy - corps().top, ecartAvant);
         await _toucher(tester, find.text(t.calendrier.pauses.exceptionChanger));
         await tester.pumpAndSettle();
         expect(feuille().height, pleine);

@@ -245,8 +245,9 @@ class _GroupePartageClasseEtat extends ConsumerState<GroupePartageClasse> {
 
   void _ouvrirExceptions(BuildContext context) {
     final l = t.admin.groupes.partage;
-    // FLUIDITE-2 (revue du pilote, 04/12/2026, point 5) : la recherche est
-    // l'en-tete fixe de la feuille, au-dessus de la liste qui defile.
+    // FLUIDITE-2 : la recherche est l'en-tete fixe de la feuille, au-dessus
+    // de la liste qui defile. Arbitrage du pilote du 04/12/2026 (point 2) :
+    // le champ seul ; les deux phrases d'explication sont en tete du corps.
     final TextEditingController recherche = TextEditingController();
     AppBottomSheet.ouvrir<void>(
       context,
@@ -257,7 +258,7 @@ class _GroupePartageClasseEtat extends ConsumerState<GroupePartageClasse> {
       rechercheFixe: recherche,
       enteteFixe: (BuildContext _) => LibererAvecLaFeuille(
         objets: <ChangeNotifier>[recherche],
-        child: FeuilleExceptionsPartage.enTete(recherche),
+        child: FeuilleExceptionsPartage.champRecherche(recherche),
       ),
       constructeur: (BuildContext contexte) => FeuilleExceptionsPartage(
         classeId: widget.classeId,
@@ -300,28 +301,6 @@ class FeuilleExceptionsPartage extends ConsumerStatefulWidget {
       aide: l.rechercheEleve,
     );
   }
-
-  /// L'en-tete fixe de la feuille, dans l'ordre d'avant FLUIDITE-2 (revue
-  /// adverse de 6d6bbd36, point 1) : les deux phrases d'explication, puis la
-  /// recherche.
-  static Widget enTete(TextEditingController recherche) => Builder(
-    builder: (BuildContext context) {
-      final l = t.admin.groupes.partage;
-      final TextStyle style = AppPalette.of(context).inkMuted
-          .applyTo(Theme.of(context).textTheme.bodyMedium!);
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(l.exceptionsAide, style: style),
-          Ecart.vMd,
-          Text(l.priorite, style: style),
-          Ecart.vLg,
-          champRecherche(recherche),
-        ],
-      );
-    },
-  );
 
   /// La saisie de la recherche, posee hors de la feuille (en-tete fixe,
   /// [champRecherche]). Nulle : la feuille pose son propre champ en tete.
@@ -589,8 +568,12 @@ class _FeuilleExceptionsPartageEtat
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        phrase(l.exceptionsAide),
+        Ecart.vMd,
+        phrase(l.priorite),
+        Ecart.vLg,
         if (widget.recherche == null) ...<Widget>[
-          FeuilleExceptionsPartage.enTete(_recherche),
+          FeuilleExceptionsPartage.champRecherche(_recherche),
           Ecart.vLg,
         ],
         ...corps,

@@ -1,88 +1,45 @@
-FLUIDITE-2, captures R3 (04/12/2026)
+FLUIDITE-2, captures R3 (refaites le 04/12/2026, revue adverse finale de #821, arbitrage 4 du pilote)
 
+Toutes les captures precedentes de ce dossier (412 et 1280) sont remplacees par celles-ci.
 Demande du directeur (video de son telephone Android, 03/12/2026) : les feuilles du bas sautaient de
-hauteur sans animation quand un resultat de recherche changeait, ou quand le clavier s'ouvrait ou se
-fermait ; la recherche partait avec la liste.
+hauteur quand un resultat changeait ou quand le clavier s'ouvrait ; la recherche partait avec la liste.
 
-Rendu : tests de widgets, polices du depot, densite 1, aucune donnee personnelle (liste des pays).
-Commande :
-  CAPTURE_DIR=docs/current/captures/E2E/FLUIDITE-2 \
-    flutter test test/capture/fluidite_2_capture_test.dart
-
-Ecran : la liste des pays de l'inscription (choisirPays, telephone_etape.dart), la meme que celle du
-numero WhatsApp de la famille. 412 = telephone (feuille du bas), 1280 = ordinateur (boite devenue la
-fenetre entiere, regle DEFIL-FEUILLE-bis existante). Clair et sombre.
-
-  fluidite2_1_ouverte_*  la feuille ouverte : titre, recherche fixe, liste.
-  fluidite2_2_aucun_*    recherche « zzz », aucun pays : la feuille garde sa hauteur (mesure dans le
-                         test : bord haut 91,5 -> 91,5 a 412 ; 0 -> 0 a 1280).
-  fluidite2_3_defile_*   la liste a defile de 500 px : le titre et la recherche restent en haut.
-
-Ce que ces images ne prouvent pas : le mouvement (une image fixe ne montre pas l'animation du clavier
-ni de la hauteur ; c'est test/widgets/feuille_fluidite_test.dart qui le mesure image par image), ni le
-rendu sur le telephone du directeur ou dans la PWA (non teste ici).
-
-----------------------------------------------------------------------------------------------------
-Revue finale de #821 (pilote, 04/12/2026, point 2) : chaque feuille touchee, a 412 et a 1280, montee
-par son vrai chemin (page ou geste qui l'ouvre), theme clair. Commande :
+Rendu : tests de widgets, polices du depot, densite 1, faux du depot (noms fictifs), aucune donnee
+personnelle reelle. Commande :
   CAPTURE_DIR=docs/current/captures/E2E/FLUIDITE-2 \
     flutter test test/capture/fluidite_2_feuilles_capture_test.dart
-  (navigation du Coran a 1280 : test/features/sommaire_sourates_lecteurs_test.dart, clair et sombre)
-Donnees : faux du depot (noms fictifs), aucune donnee personnelle reelle.
+puis, pour griser la zone du clavier (le moteur de test ne le peint pas) : un script hors du depot
+qui remplit les 300 px du bas des images *_390_clavier_* et y ecrit « clavier simule : 300 px
+(viewInsets) ». Sous ce gris, la feuille n'est pas visible : c'est la zone que couvrirait le clavier.
 
-  fluidite2_partage_{1_ouverte,2_aucun}_*            exceptions de partage (reglage_partage) : la
-                                                      recherche est l'en-tete fixe ; « zzz » : la
-                                                      feuille garde sa hauteur.
-  fluidite2_exception_pause_{1,2,3}_*                 pause d'exception : recherche fixe, resultats,
-                                                      puis l'eleve choisi (recherche partie ; au
-                                                      telephone, la feuille redescend).
-  fluidite2_rattacher_{1,2,3}_*                       rattacher a une autre famille : champ et
-                                                      « Chercher une famille » fixes, familles, puis
-                                                      famille choisie (au telephone, la feuille
-                                                      redescend).
-  fluidite2_presentation_familles_{1,2}_*             pays de residence de l'enseignant.
-  fluidite2_avis_public_{1,2}_*                       pays de l'avis public.
-  fluidite2_coordonnees_1_ouverte_*                   pays du compte (Recevoir mes paiements).
-  fluidite2_pays_versement_{1_ouvert,2_recherche}_*   panneau du versement du candidat.
-  fluidite2_navigation_coran_*_1280_*                 « Aller a » du Coran a 1280.
+Nom : fluidite2_<feuille>_<vue>_<theme>_<etape>.png
+  feuilles : partage (exceptions de partage), exception_pause, rattacher (rattacher a une autre
+             famille), avis_public, coordonnees (pays du compte, y compris « aucun resultat »),
+             presentation_familles, pays_versement (panneau du candidat), coran (« Aller a »),
+             pays_telephone (liste des pays de l'inscription)
+  vues     : 390, 1280, 1440 ; 390_clavier (clavier de 300 ouvert sur le champ de recherche) ;
+             390_texte200 (texte a 200 %)
+  themes   : clair, sombre
+  etapes   : 1_ouverte, 2_<aucun|resultats|recherche>, 3_<famille_choisie|eleve_choisi>
+En plus : fluidite2_partage_ar_{390,1440}_clair_2_aucun (application en arabe, recherche latine).
 
-Lu sur les images, avant le commit :
-- A 1280, toutes les boites a hauteur pleine sont la fenetre entiere des l'ouverture (point 4) ; la
-  boite reste a cette forme apres le choix (regle DEFIL-FEUILLE-bis, a sens unique).
-- DEFAUT VU, NON CORRIGE : pays_versement_2_recherche (412 et 1280). La recherche du pays est la
-  deuxieme question d'un formulaire (composant ChoixAvecRecherche, dans le corps) : apres la
-  frappe, le champ est en bas de l'ecran et les pays trouves (Ghana) sont sous le bord, il faut
-  defiler pour les voir. Le fixer en en-tete changerait l'ordre des questions : a trancher.
-- partage_2_aucun : une recherche sans resultat dit « Cette classe n'a encore aucun eleve » (texte
-  d'avant ce lot, faux pour une recherche) : signale, non corrige ici.
+Lu sur chaque image (planches de 6 a 12 images, avant le commit) :
+- 1280 et 1440 : chaque boite est bornee a la largeur d'une boite (560) ; aucune carte de telephone
+  etiree. Ouverte, une boite a la taille de son contenu (arbitrage 3b), comme sur main ; elle ne
+  devient la fenetre entiere que si son contenu deborde (listes de pays, six familles trouvees,
+  regle DEFIL-FEUILLE-bis de main, a sens unique : elle reste a cette forme apres « aucun
+  resultat »), le contenu toujours dans une colonne de 560. pays_versement est un panneau lateral.
+- Une seule barre de defilement par feuille, celle du corps sous le titre et le champ fixes.
+- En-tete fixe : le titre et le seul champ (Coran : le champ et son aide dans le champ, comme sur
+  main). Rattacher : le champ et « Chercher une famille » ; au telephone, le bouton reste sous le
+  champ comme sur main (le libelle est trop long pour la ligne) ; a 1280 et 1440, sur la meme ligne.
+- Rattacher, famille choisie : le champ et le bouton restent au-dessus de « Famille choisie ».
+- Pause d'exception : les phrases sont en tete du corps avant et apres le choix de l'eleve ; l'eleve
+  choisi, le champ part comme sur main.
+- 390_clavier : le champ est au-dessus du clavier dans toutes les feuilles, et au moins le debut
+  d'une ligne de liste se voit ou s'atteint en defilant.
+- 390_texte200 : aucun texte coupe ni debordement ; le corps defile sous le titre et le champ.
 
-Ce que ces images ne prouvent pas : le mouvement, le clavier (aucun clavier dans ces rendus), le
-rendu sur un telephone ou dans la PWA.
-
-04/12/2026, arbitrage 1 du pilote (pays_versement_2_recherche, refaites a 412 et 1280) :
-- La question garde sa place. Le champ du pays qui prend le focus, ou dont la recherche change,
-  est amene en haut de la zone visible (ChoixAvecRecherche.alignerEnHaut, active pour le seul
-  versement). Lu sur les images : le Ghana, l'Afghanistan et le Kirghizistan sont visibles sous le
-  champ, aux deux largeurs. Le champ n'est pas tout en haut : apres le filtre, il ne reste que trois
-  pays sous lui, la page est au bout de son defilement et ne peut pas monter davantage ; tout ce qui
-  suit le champ est visible.
-- Toujours sans clavier dessine dans l'image ; le test « le champ du pays monte en haut de la zone
-  visible » simule un clavier de 300 px a 412 et echoue sur c11e3d6900 (Ghana a 672 pour un bas a
-  615 ; a 1280, Ghana a 873 pour 800).
-
-04/12/2026, arbitrage 3 du pilote (partage_2_aucun, refaites a 412 et 1280) :
-- Une recherche sans resultat dans les exceptions de partage dit « Personne ne correspond a « zzz » »
-  (cle existante commun.selecteurPersonne.aucunResultat, source tool/libelles_sources.json : « etape
-  FORM-L2 : recherche sans resultat », en fr, en et ar). « Cette classe n'a encore aucun eleve » ne
-  reste que pour une classe vraiment vide (lecture sans recherche). La cle n'a pas de point final :
-  texte deja valide ailleurs, non modifie ici.
-
-04/12/2026, revue adverse de 6d6bbd36 (pilote, 04:50) :
-- Point 1 : partage_1, partage_2, exception_pause_1, exception_pause_2, rattacher_1, rattacher_2
-  refaites (412 et 1280). L'ordre de main est rendu : titre, phrases d'explication, puis recherche,
-  le tout fixe. Compare a un rendu de origin/main (6ca6ddebc9) fait a part, hors du depot, aux deux
-  largeurs : meme ordre, memes phrases ; seule difference, la hauteur pleine de la feuille (et, a
-  1280, la boite a la taille de la fenetre, choix accepte par le pilote).
-- Point 6 : fluidite2_partage_2_aucun_ar_{412,1280}, l'application entiere en arabe, de droite a
-  gauche, recherche latine « zzz » : « لا أحد يطابق «zzz» », le mot latin isole, lu a sa place.
-  Vu, non corrige ici : le texte latin saisi s'aligne a gauche dans le champ (sens du contenu).
+Ce que ces images ne prouvent pas : le mouvement (mesure image par image dans
+test/widgets/feuille_fluidite_test.dart), le vrai clavier d'un telephone ou de la PWA, le rendu sur
+le telephone du directeur.

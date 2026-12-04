@@ -105,9 +105,8 @@ void main() {
 
     // Arbitrage du pilote (04/12/2026, #821) : une feuille du bas est sa
     // propre page ; au-dessus de son defilement, seuls le titre et UNE ligne
-    // (le champ). L'aide du champ ouvre la partie qui defile.
-    // Revue finale de #821 (point 2) : aussi a 1280, ou la feuille est la
-    // boite du bureau devenue la fenetre entiere.
+    // (le champ). Revue adverse finale (point 3c) : l'aide reste dans le
+    // champ (helperText), comme sur `main`. Aussi a 1280 (boite du bureau).
     for (final (String l, Size taille) in <(String, Size)>[
       ('412', const Size(412, 915)),
       ('1280', const Size(1280, 800)),
@@ -118,7 +117,7 @@ void main() {
       ]) {
         final String nom = theme == ThemeMode.light ? 'clair' : 'sombre';
         testWidgets('$l $nom : au-dessus du defilement, le titre et le champ '
-            'seulement ; l aide est la premiere ligne qui defile', (
+            'seulement, l aide dans le champ comme sur main', (
           WidgetTester tester,
         ) async {
           fixerVueCapture(tester, taille, 1);
@@ -156,50 +155,24 @@ void main() {
           expect(fixes, <String>{
             t.tc.coran.navigation.titre,
             t.tc.coran.navigation.champ,
+            t.tc.coran.navigation.indice,
           });
           final Finder champ = find.byType(TextField);
           expect(
             find.descendant(of: defilement, matching: champ),
             findsNothing,
           );
-          // L'aide : meme texte, dans le defilement, juste sous le champ.
-          final Finder aide = find.byKey(FeuilleNavigationCoran.indiceKey);
+          // L'aide est celle du champ (helperText), comme sur `main`.
           expect(
-            find.descendant(of: defilement, matching: aide),
-            findsOneWidget,
+            tester.widget<TextField>(champ).decoration?.helperText,
+            t.tc.coran.navigation.indice,
           );
-          expect(
-            find.descendant(
-              of: aide,
-              matching: find.text(t.tc.coran.navigation.indice),
-            ),
-            findsOneWidget,
-          );
-          expect(
-            tester.getTopLeft(aide).dy,
-            greaterThan(tester.getBottomLeft(champ).dy),
-          );
-          if (dossierCapture != null) {
-            await capturer(
-              tester,
-              'fluidite2_navigation_coran_1_ouverte_${l}_$nom',
-            );
-          }
-          // On fait defiler : l'aide part avec la liste, le champ reste.
+          // On fait defiler : le champ et son aide restent.
           final double hautChamp = tester.getTopLeft(champ).dy;
           await tester.drag(defilement, const Offset(0, -300));
           await stabiliser(tester);
           expect(tester.getTopLeft(champ).dy, hautChamp);
-          expect(
-            tester.getTopLeft(aide).dy,
-            lessThan(tester.getBottomLeft(champ).dy),
-          );
-          if (dossierCapture != null) {
-            await capturer(
-              tester,
-              'fluidite2_navigation_coran_2_defile_${l}_$nom',
-            );
-          }
+          expect(find.text(t.tc.coran.navigation.indice), findsOneWidget);
           expect(tester.takeException(), isNull);
         });
       }

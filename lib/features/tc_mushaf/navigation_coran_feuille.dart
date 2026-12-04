@@ -49,9 +49,6 @@ class FeuilleNavigationCoran extends ConsumerStatefulWidget {
   /// de la page du Mushaf de Medine, l'entree n'est alors pas rendue.
   final VoidCallback? onAPropos;
 
-  /// La cle de l'aide du champ, premiere ligne de la partie qui defile.
-  static const Key indiceKey = ValueKey<String>('mushaf-navigation-indice');
-
   /// La cle de l'entree « A propos de cette edition ».
   static const Key aProposKey = ValueKey<String>('mushaf-a-propos-entree');
 
@@ -77,10 +74,12 @@ class FeuilleNavigationCoran extends ConsumerStatefulWidget {
           // la table des sourates au telephone. On touche le champ pour
           // chercher, ou une sourate pour y aller.
           textInputAction: TextInputAction.search,
-          // Arbitrage du pilote (04/12/2026, #821) : seul le champ reste fixe ;
-          // son aide est la premiere ligne de la partie qui defile.
+          // Arbitrage du pilote du 04/12/2026 (revue finale de #821, point
+          // 3c) : l'aide reste dans le champ, comme sur `main`.
           decoration: InputDecoration(
             labelText: t.tc.coran.navigation.champ,
+            helperText: t.tc.coran.navigation.indice,
+            helperMaxLines: 2,
           ),
         ),
       ),
@@ -147,23 +146,6 @@ class _FeuilleNavigationCoranEtat
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // L'aide du champ, sortie de l'en-tete fixe (arbitrage du pilote du
-        // 04/12/2026, #821) : meme texte et meme style que l'aide du champ
-        // (corps petit, encre `inkMuted`, qui est `onSurfaceVariant`), au
-        // meme retrait que le texte saisi.
-        Padding(
-          key: FeuilleNavigationCoran.indiceKey,
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: AppSpacing.lg,
-          ),
-          child: Text(
-            t.tc.coran.navigation.indice,
-            style: palette.inkMuted.applyTo(
-              textes.bodySmall ?? const TextStyle(),
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
         Text(
           t.tc.coran.navigation.limite,
           style: palette.inkMuted.applyTo(
