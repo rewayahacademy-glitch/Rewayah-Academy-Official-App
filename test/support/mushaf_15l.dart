@@ -172,6 +172,7 @@ List<Override> surchargesMadina15({
   bool policeEnAttente = false,
   ContentRange? plageFocus,
   PortLayoutMushaf? layout,
+  PortCorpusCoran? corpus,
 }) {
   final LayoutMadina15 source = layoutMadina15DesTests();
   return <Override>[
@@ -179,7 +180,7 @@ List<Override> surchargesMadina15({
       layout ?? (miseEnPage ? source : const LayoutLignesIndisponible()),
     ),
     portCorpusCoranProvider.overrideWithValue(
-      CorpusDepuisLayout(source, tanzilSimple: tanzilSimple),
+      corpus ?? CorpusDepuisLayout(source, tanzilSimple: tanzilSimple),
     ),
     // LIVRES-1 : `policeParLeMoteur`, le moteur des livres repond (aucune
     // surcharge) ; `policeEnAttente`, la police se charge encore.

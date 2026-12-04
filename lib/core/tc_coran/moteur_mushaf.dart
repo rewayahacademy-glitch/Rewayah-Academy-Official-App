@@ -99,13 +99,21 @@ pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
       ? layout.error
       : (page.hasError && !page.hasValue ? page.error : null);
 
+  // Revue du pilote (04/12, point 5) : le texte peut arriver sans la
+  // composition de Medine (disponibilite illisible). Sa cause ne se perd pas.
+  final Object? erreurComposition =
+      disponibilite.hasError && !disponibilite.hasValue
+      ? disponibilite.error
+      : (layout.hasError && !layout.hasValue ? layout.error : null);
+  bool horsLigne() => ref.watch(horsLigneProvider).value ?? false;
+
   return PageMushafVM.depuis(
     causeEchec: erreur == null
         ? null
-        : causeEchecDe(
-            erreur,
-            horsLigne: ref.watch(horsLigneProvider).value ?? false,
-          ),
+        : causeEchecDe(erreur, horsLigne: horsLigne()),
+    causeComposition: erreurComposition == null
+        ? null
+        : causeEchecDe(erreurComposition, horsLigne: horsLigne()),
     pageDemandee: numero,
     page: page.hasValue && !layoutEnLecture && !layoutEnEchec
         ? page.value

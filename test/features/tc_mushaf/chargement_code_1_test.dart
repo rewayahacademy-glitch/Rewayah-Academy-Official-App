@@ -19,6 +19,7 @@ import 'dart:convert';
 import 'dart:io' show SocketException;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -31,9 +32,11 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/tc_coran/layout_lignes_indisponible.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
 import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart'
     show causeEchecDe;
+import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/salle_enseignant/page_coran_salle.dart';
@@ -112,10 +115,23 @@ late Object _integrite;
 
 /// La mise en page de l'application, en panne a la demande, ou retenue.
 class _MiseEnPagePilotable extends LayoutMadina15 {
-  _MiseEnPagePilotable({this.panne})
+  _MiseEnPagePilotable({this.panne, this.panneComposition})
     : super(chargeur: ChargeurLivres(depot: DepotLivresMemoire()));
 
   Object? panne;
+
+  /// Ce que la source promet (la composition de Medine) ne se lit pas ; le
+  /// texte, lui, arrive.
+  Object? panneComposition;
+
+  @override
+  Future<DisponibiliteLayout> disponibilite() async {
+    final Object? p = panneComposition;
+    // ignore: only_throw_errors
+    if (p != null) throw p;
+    return super.disponibilite();
+  }
+
   int lectures = 0;
   Completer<void>? retenue;
 
@@ -148,6 +164,15 @@ final class _Reseau {
   }
 }
 
+/// Un corpus dont la page est lue mais vide : le texte n'est pas installe.
+class _CorpusSansTexte extends CorpusDepuisLayout {
+  _CorpusSansTexte() : super(layoutMadina15DesTests());
+
+  @override
+  Future<PageCorpus?> page(int numeroPage) async =>
+      PageCorpus(numero: numeroPage, versets: const <VersetCorpus>[]);
+}
+
 /// Monte le lecteur (`VuePageMushaf`) ou la page de la salle.
 Future<void> _monter(
   WidgetTester tester, {
@@ -157,6 +182,8 @@ Future<void> _monter(
   _Reseau? reseau,
   Size taille = const Size(412, 915),
   Widget? vue,
+  ValueListenable<int>? numeroSalle,
+  PortCorpusCoran? corpus,
 }) async {
   fixerVueCapture(tester, taille, 1);
   addTearDown(tester.view.reset);
@@ -166,7 +193,11 @@ Future<void> _monter(
         body: SizedBox(
           height: taille.height,
           child: salle
-              ? const PageCoranSalle(numero: _page, surCarte: true)
+              ? ValueListenableBuilder<int>(
+                  valueListenable: numeroSalle ?? ValueNotifier<int>(_page),
+                  builder: (BuildContext _, int numero, Widget? _) =>
+                      PageCoranSalle(numero: numero, surCarte: true),
+                )
               : vue ?? const VuePageMushaf(),
         ),
       ),
@@ -175,6 +206,7 @@ Future<void> _monter(
           page: _page,
           layout: miseEnPage,
           policeMushaf: police,
+          corpus: corpus,
         ),
         (reseau ?? _Reseau()).surcharge,
       ],
@@ -508,6 +540,126 @@ void main() {
       );
       expect(_contient('Le cours continue'), findsOneWidget);
       expect(find.text(_reessayer), findsOneWidget);
+    });
+
+    // Revue du pilote (04/12, point 5) : sur `main`, ce cas disait la phrase
+    // de l'ecriture ; avant ce correctif, « La page N n'est pas arrivee »,
+    // alors que le texte etait arrive.
+    testWidgets('texte arrive, composition de Medine refusee : la phrase le '
+        'dit, avec sa cause', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        miseEnPage: _MiseEnPagePilotable(panneComposition: _refus),
+        salle: true,
+      );
+      expect(find.byKey(PageCoranSalle.cleIndisponible), findsOneWidget);
+      expect(
+        find.text('La page $_page est arrivée sans sa composition de Médine'),
+        findsOneWidget,
+      );
+      expect(
+        _contient("l'académie n'a pas pu donner la composition"),
+        findsOneWidget,
+      );
+      expect(_contient("n'est pas arrivée"), findsNothing);
+      expect(find.text(t.salle.coran.indisponible), findsNothing);
+      expect(find.text(_reessayer), findsOneWidget);
+    });
+
+    testWidgets('texte arrive, composition coupee par le reseau', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        miseEnPage: _MiseEnPagePilotable(panneComposition: _coupure),
+        salle: true,
+      );
+      expect(
+        _contient("la composition n'a pas pu être téléchargée"),
+        findsOneWidget,
+      );
+    });
+
+    // Revue du pilote (04/12, point mineur) : ni « pas arrivee », ni un
+    // « Reessayer » qui ne ferait rien.
+    testWidgets('texte non installe : la phrase le dit, sans Reessayer', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        // Sans composition de Medine (avec elle, la page se lit dans ses
+        // lignes) et sans texte.
+        miseEnPage: const LayoutLignesIndisponible(),
+        salle: true,
+        corpus: _CorpusSansTexte(),
+      );
+      expect(
+        find.text("Le texte de la page $_page n'est pas installé"),
+        findsOneWidget,
+      );
+      expect(_contient("n'est pas arrivée"), findsNothing);
+      expect(find.text(_reessayer), findsNothing);
+    });
+
+    testWidgets('numero hors de l edition : la phrase le dit, sans '
+        'Reessayer', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        miseEnPage: _MiseEnPagePilotable(),
+        salle: true,
+        numeroSalle: ValueNotifier<int>(605),
+      );
+      expect(
+        find.text("La page 605 n'existe pas dans cette édition"),
+        findsOneWidget,
+      );
+      expect(_contient("n'est pas arrivée"), findsNothing);
+      expect(find.text(_reessayer), findsNothing);
+    });
+
+    // Revue du pilote (04/12, point 2) : l'ancienne page restait sans signe
+    // et sans delai.
+    testWidgets('page suivante qui ne vient pas : l ancienne reste avec la '
+        'barre, puis 20 s, puis la page n est pas arrivee', (
+      WidgetTester tester,
+    ) async {
+      final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable();
+      final ValueNotifier<int> numero = ValueNotifier<int>(_page);
+      await _monter(
+        tester,
+        miseEnPage: miseEnPage,
+        salle: true,
+        numeroSalle: numero,
+      );
+      expect(find.byType(PageMadina15), findsOneWidget);
+      expect(find.byKey(PageCoranSalle.clePreparation), findsNothing);
+
+      // Une page qui n'est pas une voisine (pas lue en avance), retenue.
+      miseEnPage.retenue = Completer<void>();
+      numero.value = _page + 4;
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(PageMadina15), findsOneWidget);
+      expect(find.byKey(PageCoranSalle.clePreparation), findsOneWidget);
+      expect(_contient("n'est pas arrivée"), findsNothing);
+
+      await tester.pump(const Duration(seconds: 20));
+      expect(find.byType(PageMadina15), findsNothing);
+      expect(
+        find.text("La page ${_page + 4} n'est pas arrivée"),
+        findsOneWidget,
+      );
+      expect(find.text(_reessayer), findsOneWidget);
+
+      // La page arrive : elle se compose.
+      miseEnPage.retenue!.complete();
+      miseEnPage.retenue = null;
+      await tester.tap(find.text(_reessayer));
+      for (int i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byType(PageMadina15), findsOneWidget);
+      expect(find.byKey(PageCoranSalle.clePreparation), findsNothing);
     });
   });
 
