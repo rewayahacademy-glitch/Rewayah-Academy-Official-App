@@ -10,6 +10,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/livres/moteur_livres.dart';
 import '../../core/livres/polices_livres.dart';
 import '../../core/mouvement/attente_apres_echec.dart';
+import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/tc_coran/etat_lecture_coran.dart';
 import '../../core/tc_coran/metrique_texte_coran.dart';
 import '../../core/tc_coran/moteur_mushaf.dart';
@@ -191,6 +192,15 @@ class OuvertureMushaf extends ConsumerWidget {
     final int? numeroGauche = doublePage
         ? GeometrieMushaf.pageDeGaucheDe(pageDeDroite)
         : null;
+    // Revue adverse finale (04/12, point 3) : une page en echec en cache se
+    // relit a l'arrivee.
+    return RelectureALArrivee(
+      pages: <int>[pageDeDroite, ?numeroGauche],
+      child: _corps(context, ref, numeroGauche),
+    );
+  }
+
+  Widget _corps(BuildContext context, WidgetRef ref, int? numeroGauche) {
     // Le texte KFGQPC va avec UthmanicHafs, et seulement avec elle : sans la
     // police, la page de Medine ne se dessine pas, la page du mushaf rend le
     // texte Tanzil simple en police arabe de l'application.
@@ -522,6 +532,31 @@ class TexteDePage extends ConsumerWidget {
       final TextesLecteurCoran? enrobage = TextesLecteurCoran.de(context);
       final bool eleve = enrobage?.pourEleve ?? false;
       final bool vous = enrobage?.vouvoiement ?? false;
+      void relancerPolice() {
+        // Comme dans la salle : la lecture bloquee est abandonnee, puis la
+        // preparation des polices repart.
+        ref.read(chargeurLivresProvider).relancer();
+        PolicesLivres.relancer();
+        ref.invalidate(policeMushafDisponibleProvider);
+      }
+
+      // Revue adverse finale (04/12, point 5) : hors ligne d'abord, comme
+      // partout ailleurs. « Vous etes hors ligne », jamais « prevenez la
+      // direction » ; la preparation repart seule au retour du reseau.
+      if (ref.watch(horsLigneProvider).value ?? false) {
+        return AttenteApresEchec(
+          identite: vue.numero,
+          estEchec: _estEchecPolice,
+          estAttente: _estAttentePolice,
+          child: PageNonArrivee(
+            key: cleCoranIndisponible,
+            page: vue.numero,
+            cause: CauseEchecPage.reseau,
+            onReessayer: relancerPolice,
+            registre: registrePageNonArrivee(enrobage),
+          ),
+        );
+      }
       return AttenteApresEchec(
         identite: vue.numero,
         estEchec: _estEchecPolice,
@@ -536,13 +571,7 @@ class TexteDePage extends ConsumerWidget {
               : t.salle.coran.indisponibleDetailEleveTu,
           icone: AppIcons.rienAAfficher,
           libelleAction: t.commun.reessayer,
-          onAction: () {
-            // Comme dans la salle : la lecture bloquee est abandonnee, puis la
-            // preparation des polices repart.
-            ref.read(chargeurLivresProvider).relancer();
-            PolicesLivres.relancer();
-            ref.invalidate(policeMushafDisponibleProvider);
-          },
+          onAction: relancerPolice,
         ),
       );
     }

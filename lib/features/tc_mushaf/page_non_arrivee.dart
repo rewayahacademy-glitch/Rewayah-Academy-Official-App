@@ -9,15 +9,15 @@
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show ValueListenable, VoidCallback;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/coran/vue_lecteur.dart' show CauseEchecPage;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
-import '../../core/livres/moteur_livres.dart' show progresLivresProvider;
+import '../../core/livres/moteur_livres.dart' show progresPageCoranProvider;
 import '../../core/reseau/service_reseau.dart';
+import '../../core/tc_coran/moteur_mushaf.dart' show relireSiEnEchec;
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_delais.dart';
 import '../../core/widgets/empty_state.dart';
@@ -28,9 +28,6 @@ enum RegistrePageNonArrivee {
   /// L'eleve de l'Interface guidee, et le lecteur par defaut (la cle de base
   /// tutoie).
   tutoiement,
-
-  /// L'adulte (cle `...Vous`).
-  vouvoiement,
 
   /// L'adulte qui lit en eleve : vouvoiement, renvoye vers son enseignant et
   /// non vers la direction (revue de rework du 04/12).
@@ -64,12 +61,11 @@ RegistrePageNonArrivee registreSalle({
     : RegistrePageNonArrivee.salleEleve;
 
 /// Le registre du lecteur : celui de son enrobage (MA-TUTOIEMENT-1), sinon
-/// le tutoiement de la cle de base.
+/// le tutoiement de la cle de base. Tout enrobage qui vouvoie est celui d'un
+/// eleve (revue du 04/12 : aucun lecteur ne vouvoie hors de l'eleve).
 RegistrePageNonArrivee registrePageNonArrivee(TextesLecteurCoran? enrobage) =>
     enrobage?.vouvoiement ?? false
-    ? (enrobage?.pourEleve ?? false
-          ? RegistrePageNonArrivee.vouvoiementEleve
-          : RegistrePageNonArrivee.vouvoiement)
+    ? RegistrePageNonArrivee.vouvoiementEleve
     : RegistrePageNonArrivee.tutoiement;
 
 /// Le titre et la phrase d'une page qui n'est pas arrivee.
@@ -83,9 +79,7 @@ RegistrePageNonArrivee registrePageNonArrivee(TextesLecteurCoran? enrobage) =>
   required RegistrePageNonArrivee registre,
 }) {
   final Traductions$tc$coran$echecPage$fr e = t.tc.coran.echecPage;
-  final bool vous =
-      registre == RegistrePageNonArrivee.vouvoiement ||
-      registre == RegistrePageNonArrivee.vouvoiementEleve;
+  final bool vous = registre == RegistrePageNonArrivee.vouvoiementEleve;
   if (horsLigne) {
     return registre.enSalle
         ? (
@@ -125,7 +119,6 @@ String phraseCausePage(
       RegistrePageNonArrivee.salle ||
       RegistrePageNonArrivee.salleEleve => e.salleAttendreReseau,
       RegistrePageNonArrivee.salleEleveTutoiement => e.eleveTuAttendreReseau,
-      RegistrePageNonArrivee.vouvoiement ||
       RegistrePageNonArrivee.vouvoiementEleve => e.horsLigneVous,
       RegistrePageNonArrivee.tutoiement => e.horsLigne,
     };
@@ -153,12 +146,6 @@ String phraseCausePage(
       CauseEchecPage.reseau => e.reseauVous,
       CauseEchecPage.serveur => e.serveurEleveVous,
       CauseEchecPage.integrite => e.integriteEleveVous,
-      CauseEchecPage.inconnue => e.inconnueVous,
-    },
-    RegistrePageNonArrivee.vouvoiement => switch (cause) {
-      CauseEchecPage.reseau => e.reseauVous,
-      CauseEchecPage.serveur => e.serveurVous,
-      CauseEchecPage.integrite => e.integriteVous,
       CauseEchecPage.inconnue => e.inconnueVous,
     },
     RegistrePageNonArrivee.tutoiement => switch (cause) {
@@ -247,26 +234,27 @@ class _PageNonArriveeEtat extends ConsumerState<PageNonArrivee> {
 }
 
 /// Le delai « sans nouvelle » d'une page attendue (A8, revue finale du 04/12) :
-/// [surPerdu] sonne apres [AppDelais.requeteMax] **sans aucun octet recu**, la
-/// meme regle que le transport. Chaque changement de [progres] (un morceau
-/// recu, voir `ChargeurLivres.progres`) repart de zero : un telechargement
-/// lent qui avance n'est jamais dit « pas arrive ».
+/// [surPerdu] sonne apres [AppDelais.requeteMax] **sans aucun octet recu pour
+/// cette page**, la meme regle que le transport. Chaque changement du signal
+/// donne a [armer] (un morceau recu d'un fichier de la page, voir
+/// `progresPageCoranProvider`) repart de zero : un telechargement lent de la
+/// page qui avance n'est jamais dit « pas arrive ». Revue adverse finale
+/// (04/12, point 2) : un autre telechargement ne le repousse pas.
 class DelaiSansNouvelle {
   /// Cree le delai ; il ne court qu'apres [armer].
-  DelaiSansNouvelle({required this.progres, required this.surPerdu});
-
-  /// Le signal de progres des telechargements.
-  final ValueListenable<int> progres;
+  DelaiSansNouvelle({required this.surPerdu});
 
   /// Sonne quand rien n'est arrive pendant tout le delai.
   final VoidCallback surPerdu;
 
   Timer? _minuteur;
+  Listenable? _progres;
 
-  /// Part (ou repart) de zero.
-  void armer() {
-    progres.removeListener(_avance);
-    progres.addListener(_avance);
+  /// Part (ou repart) de zero, a l'ecoute de [progres] (le signal des
+  /// fichiers de la page attendue).
+  void armer(Listenable progres) {
+    _progres?.removeListener(_avance);
+    _progres = progres..addListener(_avance);
     _depart();
   }
 
@@ -283,7 +271,8 @@ class DelaiSansNouvelle {
   void arreter() {
     _minuteur?.cancel();
     _minuteur = null;
-    progres.removeListener(_avance);
+    _progres?.removeListener(_avance);
+    _progres = null;
   }
 }
 
@@ -332,7 +321,6 @@ class _AttentePageCoranEtat extends ConsumerState<AttentePageCoran> {
   void initState() {
     super.initState();
     _delai = DelaiSansNouvelle(
-      progres: ref.read(progresLivresProvider),
       surPerdu: () {
         if (mounted) setState(() => _perdue = true);
       },
@@ -356,7 +344,7 @@ class _AttentePageCoranEtat extends ConsumerState<AttentePageCoran> {
 
   void _armer() {
     _perdue = false;
-    _delai.armer();
+    _delai.armer(ref.read(progresPageCoranProvider(widget.page)));
   }
 
   void _reessayer() {
@@ -374,4 +362,60 @@ class _AttentePageCoranEtat extends ConsumerState<AttentePageCoran> {
           encre: widget.encre,
         )
       : widget.attente;
+}
+
+/// Revue adverse finale (04/12, point 3) : les pages d'un ecran du Coran
+/// (lecteur, mode focus, lecture agrandie) se relisent a l'arrivee si elles
+/// sont en echec en cache. Les familles de pages ne se jettent pas : sans
+/// cela, une page quittee en echec reviendrait avec son ancienne erreur,
+/// sans relecture. Le retour du reseau, lui, est ecoute par le moteur
+/// (`moteur_mushaf.dart`), qu'un ecran soit monte ou non.
+class RelectureALArrivee extends ConsumerStatefulWidget {
+  /// Enveloppe [child], qui montre [pages].
+  const RelectureALArrivee({
+    required this.pages,
+    required this.child,
+    super.key,
+  });
+
+  /// Les pages montrees.
+  final List<int> pages;
+
+  /// L'ecran.
+  final Widget child;
+
+  @override
+  ConsumerState<RelectureALArrivee> createState() => _RelectureALArriveeEtat();
+}
+
+class _RelectureALArriveeEtat extends ConsumerState<RelectureALArrivee> {
+  @override
+  void initState() {
+    super.initState();
+    _relire();
+  }
+
+  @override
+  void didUpdateWidget(RelectureALArrivee ancien) {
+    super.didUpdateWidget(ancien);
+    if (!_memes(ancien.pages, widget.pages)) _relire();
+  }
+
+  static bool _memes(List<int> a, List<int> b) =>
+      a.length == b.length &&
+      Iterable<int>.generate(a.length).every((int i) => a[i] == b[i]);
+
+  /// Apres l'image : on ne relit pas un provider pendant la construction.
+  void _relire() {
+    final List<int> pages = widget.pages;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (!mounted) return;
+      for (final int page in pages) {
+        relireSiEnEchec(ref, page);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

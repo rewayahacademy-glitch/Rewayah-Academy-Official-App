@@ -6,6 +6,7 @@
 
 import 'dart:convert';
 
+import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -15,11 +16,13 @@ import 'package:rewayah_academy/core/coran/service_coran.dart';
 import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
 import 'package:rewayah_academy/core/livres/livre_tranches.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart';
 import 'package:rewayah_academy/core/tc_coran/page_mushaf_vm.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/livres_du_site.dart';
+import '../../teaching_core/a/faux/faux_reseau.dart';
 
 http.Response _reponse(http.Request r, Object corps, [int statut = 200]) =>
     http.Response(
@@ -137,7 +140,11 @@ void main() {
     // `Supabase.instance` n'est pas initialise dans les tests : y toucher
     // leverait. Lire des pages, et leurs voisines comme la salle, n'y touche
     // donc pas.
-    final ProviderContainer c = ProviderContainer();
+    final ProviderContainer c = ProviderContainer(
+      overrides: [
+        serviceReseauProvider.overrideWithValue(const FauxServiceReseau()),
+      ],
+    );
     addTearDown(c.dispose);
     final ServiceCoran s = c.read(serviceCoranProvider);
     expect(s, isA<ServiceCoranLivres>());
@@ -153,6 +160,22 @@ void main() {
       expect(vue.versets, isNotEmpty);
       expect(vue.nomSourate(58), 'المُجَادلة');
     }
+  });
+
+  test('une page se lit meme si le plugin reseau manque ou echoue', () async {
+    // Web, tests, plateforme sans service : le relais du retour du reseau
+    // est absent, la page ne doit pas echouer pour autant.
+    final ProviderContainer c = ProviderContainer(
+      overrides: [serviceReseauProvider.overrideWithValue(_ReseauAbsent())],
+    );
+    addTearDown(c.dispose);
+    await c.read(pageCorpusProvider(544).future);
+    await c.read(layoutPageProvider(544).future);
+    await c.read(souratesCoranProvider.future);
+    await c.read(disponibiliteLayoutProvider.future);
+    final PageMushafVM vue = await c.read(pageMushafProvider(544).future);
+    expect(vue.numero, 544);
+    expect(vue.versets, isNotEmpty);
   });
 
   test(
@@ -174,4 +197,11 @@ void main() {
       expect(base.requetes, isEmpty);
     },
   );
+}
+
+/// Un service reseau dont la plateforme manque : toute lecture leve.
+class _ReseauAbsent implements ServiceReseau {
+  @override
+  Stream<bool> horsLigne() =>
+      throw MissingPluginException('connectivity absent');
 }
