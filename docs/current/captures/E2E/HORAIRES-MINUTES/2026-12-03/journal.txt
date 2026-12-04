@@ -67,3 +67,21 @@ Controles Flutter
   (aucun probleme) ; dart run tool/verifier_jetons.dart (aucune violation) ; verifier_branchement (aucun
   nouveau) ; verifier_conversations (tous dans la matrice) ; flutter test --no-pub (suite entiere :
   voir la PR).
+
+Reprise du 04/12/2026 (apres le redemarrage du conteneur)
+  Fusion de main 3045da8fe1 (CL-SANS-PROF serveur, #807) : aucun conflit ; #807 ne retouche aucune des neuf
+  fonctions de ce lot. Base nue de main actuel (stub_auth, toutes les migrations) : les neuf md5 « avant » de la
+  migration sont ceux de main (aucun NOTICE « deja retouchee ») ; la migration posee par-dessus (ordre de la
+  production : apres CY-S2 et CL-SANS-PROF) donne les neuf md5 « apres » attendus.
+  Rejeu complet sur une base nue de la branche : 209 scenarios (horaires_minutes, cy_s2, cl_sans_prof, cy_s1,
+  vt_stock, vt_admin, vitrine_cloisonnement, puis les 202 de ci.yml) : 207 verts, 2 rouges, les memes sur la base
+  de main seul : cy_s1 « I-deux-courriels » (heure du rejeu) et vt_admin « K-mesure » (machine partagee chargee,
+  charge 13 a 15 sur 4 CPU ; la vitrine d'un profil passe 1 s sur main comme ici).
+  Mesure reprise machine calme (charge 3 a 6), 5 tours entrelaces main / lot, EXPLAIN (ANALYZE, BUFFERS) :
+    vitrine_pour_eleve sans voeu   main mediane 337 ms (320-400) ; lot 356 ms (328-686) ; shared hit 6598 -> 6610
+    vitrine_pour_eleve voeu 17:00  main mediane 432 ms (371-556) ; lot 411 ms (384-469)
+    vitrine_profil_direction       main mediane 338 ms (324-383) ; lot 336 ms (334-393) ; shared hit 11109 -> 11144
+    choisir_carte_vitrine          main mediane 303 ms (291-348) ; lot 320 ms (299-384) ; transaction annulee
+  Corrige : horairesMinutes.doublonMinute portait une espace secable avant « : » (garde typographie_fr) ; le
+  domaine horairesMinutes est declare dans test/i18n/ar_domaines_test.dart (AR-COMPLET-1).
+  Suite Flutter complete : jouee par la CI sur la PR (consigne du pilote : pas en local, machine partagee).
