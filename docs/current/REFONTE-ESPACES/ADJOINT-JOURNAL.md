@@ -339,3 +339,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - #810 246aeb34 : CI finie, seul le lot 3 est rouge (déjà signalé) ; correction du test et mise à jour avec main dans le même push.
 
 - 09:25Z : #816 a42f79ea (revue finale 1 à 11 + fusion de d7d54016) : 13 contrôles verts, clean, 0 retard. Migration : 0 DELETE/DROP/TRUNCATE, motif_refus_salle à now()+1s (point 9) avec garde. Signalée prête ; migration à installer après fusion.
+
+- 09:27Z : #805 9f01c3dc : 13 contrôles verts, clean, à jour avec d7d54016. libelles vérifié (5 suppressions retirées, ajouts présents, rien de main perdu, trié). Signalée prête.
