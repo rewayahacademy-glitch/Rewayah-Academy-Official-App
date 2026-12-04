@@ -162,4 +162,70 @@ void main() {
     expect(_etat(tester).initiales, isTrue);
     expect(tester.takeException(), isNull);
   });
+
+  // Revue adverse de #829 (pilote, 04/12/2026) : un element d'AvatarTile
+  // reutilise pour une autre personne (liste sans cle, apres un filtre ou une
+  // recherche) gardait le visage de la precedente sous le nouveau nom, jusqu'au
+  // decodage de la nouvelle photo.
+  testWidgets(
+    'meme element, autre personne : ses initiales, jamais le visage de la '
+    'precedente',
+    (WidgetTester tester) async {
+      final ui.Image visageA = await _image(tester);
+      final _ImageDifferee photoA = _ImageDifferee(
+        synchrone: ImageInfo(image: visageA),
+      );
+      await tester.pumpWidget(
+        hote(
+          Center(
+            child: AvatarTile(prenom: 'Amina Mansour', imageDeTest: photoA),
+          ),
+        ),
+      );
+      expect(_etat(tester).photo, 1);
+
+      // Le meme element montre maintenant Bilal, dont la photo est lente.
+      final _ImageDifferee photoB = _ImageDifferee();
+      await tester.pumpWidget(
+        hote(
+          Center(
+            child: AvatarTile(prenom: 'Bilal Karim', imageDeTest: photoB),
+          ),
+        ),
+      );
+      for (int i = 0; i < 5; i++) {
+        final bool visageAPeint = tester
+            .widgetList<RawImage>(find.byType(RawImage))
+            .any(
+              (RawImage r) => r.image != null && r.image!.isCloneOf(visageA),
+            );
+        expect(
+          visageAPeint,
+          isFalse,
+          reason: 'le visage d Amina sous le nom de Bilal (image $i)',
+        );
+        expect(find.text('BK'), findsOneWidget, reason: 'image $i');
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    },
+  );
+
+  test('memeObjetPhoto : une nouvelle signature est le meme objet, une autre '
+      'cle est un autre objet', () {
+    const String base = 'https://r2.example.test/photos/eleve-12.jpg';
+    expect(
+      memeObjetPhoto(const NetworkImage('$base?X-Amz-Signature=aa&exp=1')),
+      memeObjetPhoto(const NetworkImage('$base?X-Amz-Signature=bb&exp=2')),
+    );
+    expect(
+      memeObjetPhoto(const NetworkImage('$base?X-Amz-Signature=aa')),
+      isNot(
+        memeObjetPhoto(
+          const NetworkImage(
+            'https://r2.example.test/photos/eleve-13.jpg?X-Amz-Signature=aa',
+          ),
+        ),
+      ),
+    );
+  });
 }

@@ -93,9 +93,19 @@ class AvatarTile extends StatelessWidget {
         (urlSignee == null || urlSignee!.isEmpty
             ? null
             : NetworkImage(urlSignee!));
+    // FLUIDITE-4 (revue adverse de #829) : l'etat de la photo vit avec
+    // l'OBJET photographie, jamais avec la place dans la liste. Une autre
+    // personne (autre objet) repart de zero : ses initiales, puis sa photo ;
+    // jamais le visage de la precedente sous un nouveau nom. Une nouvelle
+    // signature du MEME objet garde l'etat, et la photo reste a l'ecran.
     final Widget contenu = image == null
         ? repli
-        : _Photo(image: image, repli: repli, taille: taille);
+        : _Photo(
+            key: ValueKey<Object>(memeObjetPhoto(image)),
+            image: image,
+            repli: repli,
+            taille: taille,
+          );
 
     return SizedBox(
       width: taille,
@@ -116,6 +126,24 @@ class AvatarTile extends StatelessWidget {
   }
 }
 
+/// FLUIDITE-4 : l'identite stable d'une photo, pour savoir si une nouvelle
+/// adresse montre le MEME objet (une nouvelle signature) ou un autre.
+///
+/// Une URL signee change a chaque signature (sa requete : jeton, expiration),
+/// jamais son chemin, qui est la cle de l'objet R2. On compare donc l'adresse
+/// sans sa requete ni son fragment. Toute autre image se compare par
+/// egalite.
+@visibleForTesting
+Object memeObjetPhoto(ImageProvider image) {
+  if (image is NetworkImage) {
+    final Uri? adresse = Uri.tryParse(image.url);
+    if (adresse != null) {
+      return adresse.replace(query: '', fragment: '').toString();
+    }
+  }
+  return image;
+}
+
 /// FLUIDITE-4 : la photo, posee AU-DESSUS des initiales.
 ///
 /// Directeur, 03/12/2026 (video de son telephone, carte « A regarder ») :
@@ -126,14 +154,16 @@ class AvatarTile extends StatelessWidget {
 /// n'est peinte (`frame == null`), et la photo arrive par un fondu
 /// ([AppMouvement.apparition]) ; deja en memoire (`wasSynchronouslyLoaded`),
 /// elle s'affiche sans fondu ; en mouvement reduit, sans fondu non plus.
-/// `gaplessPlayback` : quand l'URL signee change (nouvelle signature), la
-/// photo deja vue reste a l'ecran jusqu'a la suivante, jamais un retour aux
-/// initiales.
+/// `gaplessPlayback` : l'etat est cle sur l'objet photographie
+/// ([memeObjetPhoto]) ; il ne sert donc qu'a une nouvelle signature de la
+/// MEME photo, qui reste a l'ecran jusqu'a la suivante. Une autre personne a
+/// un autre etat et une autre image : jamais l'ancien visage.
 class _Photo extends StatefulWidget {
   const _Photo({
     required this.image,
     required this.repli,
     required this.taille,
+    super.key,
   });
 
   final ImageProvider image;
