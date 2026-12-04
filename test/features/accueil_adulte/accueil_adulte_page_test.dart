@@ -13,11 +13,15 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/offres/offre_horaire.dart';
+import 'package:rewayah_academy/core/offres/service_offres.dart'
+    show parcoursFoyerProvider;
 import 'package:rewayah_academy/core/reseau/etat_sans_donnees.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';
 import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
@@ -63,6 +67,18 @@ class _AucunTravail implements PortTravailAVenir {
     required String groupeId,
     String? studentId,
   }) async => const <SlotAction>[];
+}
+
+/// R49 : un adulte connecte, pour l'etat sans Classe.
+class _AdulteConnecte extends SessionControleur {
+  @override
+  SessionState build() => const SessionState(
+    resolue: true,
+    role: AppRole.guardian,
+    profileId: 'adulte-soi',
+    accountStatus: AccountStatus.active,
+    lectureProfil: LectureProfil.presente,
+  );
 }
 
 void main() {
@@ -666,6 +682,12 @@ void main() {
     await tester.pumpWidget(
       app(
         overrides: <Override>[
+          // R49 : sans Classe, l'accueil lit la session et le parcours ;
+          // sans parcours a l'etape « horaire a choisir », l'etat subi.
+          sessionProvider.overrideWith(_AdulteConnecte.new),
+          parcoursFoyerProvider.overrideWith(
+            (Ref _) async => const <ParcoursApprenant>[],
+          ),
           accueilAdulteProvider.overrideWith(
             (Ref _) async => const AccueilAdulteVM(prenom: 'Mamadou'),
           ),
