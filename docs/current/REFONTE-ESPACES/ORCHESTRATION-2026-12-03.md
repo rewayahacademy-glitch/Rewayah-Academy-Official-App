@@ -185,6 +185,7 @@ Rien ne change de place. Retour possible vers Tabler : une PR séparée, qui tou
   - L'Interface guidée tutoie aussi dans l'avant-salle.
   - Un seul mot pour cet instant : « La salle est ouverte ».
   - La règle des 5 minutes reste écrite en base et dans le Dart, chaque endroit renvoyant à l'autre. Les horloges du serveur ne changent pas dans ce lot.
+- **Fusions en série et fichiers de traduction générés** (pilote, 04/12/2026, 02:40). #828 retire le compteur de l'en-tête, mais les fichiers par langue (`strings_*.g.dart`) entrent encore en conflit quand deux PR ajoutent des clés au même endroit. Règle : juste avant chaque fusion, la PR reprend `main` ; les quatre `.g.dart` sont pris de `main` puis régénérés par `dart run slang`, et la fusion n'a lieu que si la CI est verte sur cette tête-là. Le pilote le fait pour chaque PR prête, une par une.
 - **Alerte urgente et compte au téléphone** (C7, PR #806). Quand une alerte urgente est allumée, l'avatar ouvre une feuille de deux lignes : l'alerte, puis « Mon compte ». Pour une simple nouveauté, un toucher y mène directement.
 
 ## Blocages à annoncer au directeur (règle « Vérité d'abord »)
