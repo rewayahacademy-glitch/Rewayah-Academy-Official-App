@@ -138,6 +138,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$vitrine$ar vitrine = _Traductions$vitrine$ar._(_root);
 	@override late final _Traductions$cy$ar cy = _Traductions$cy$ar._(_root);
 	@override late final _Traductions$avantSalle$ar avantSalle = _Traductions$avantSalle$ar._(_root);
+	@override late final _Traductions$nosEnseignants$ar nosEnseignants = _Traductions$nosEnseignants$ar._(_root);
 	@override late final _Traductions$horairesMinutes$ar horairesMinutes = _Traductions$horairesMinutes$ar._(_root);
 	@override late final _Traductions$vtDemandeRang$ar vtDemandeRang = _Traductions$vtDemandeRang$ar._(_root);
 }
@@ -3017,6 +3018,33 @@ class _Traductions$avantSalle$ar extends Traductions$avantSalle$fr {
 	@override late final _Traductions$avantSalle$conseils$ar conseils = _Traductions$avantSalle$conseils$ar._(_root);
 }
 
+// Path: nosEnseignants
+class _Traductions$nosEnseignants$ar extends Traductions$nosEnseignants$fr {
+	_Traductions$nosEnseignants$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'معلّمونا';
+	@override String get intro => 'معلّمو الأكاديمية. اضغط على شخص لقراءة تعريفه.';
+	@override String get ligne => 'معلّمونا';
+	@override String get ligneDetail => 'معلّمو الأكاديمية ولغاتهم ومسيرتهم';
+	@override String get recherche => 'البحث عن اسم أول';
+	@override late final _Traductions$nosEnseignants$filtres$ar filtres = _Traductions$nosEnseignants$filtres$ar._(_root);
+	@override late final _Traductions$nosEnseignants$statut$ar statut = _Traductions$nosEnseignants$statut$ar._(_root);
+	@override late final _Traductions$nosEnseignants$col$ar col = _Traductions$nosEnseignants$col$ar._(_root);
+	@override String get suite => 'عرض المعلّمين التالين';
+	@override String get suiteErreur => 'تعذّرت قراءة المعلّمين التالين. أعد المحاولة بعد لحظات.';
+	@override String get vide => 'لا يوجد معلّم للتعريف به حاليًا';
+	@override String get videDetail => 'تمتلئ الصفحة عندما ينضم معلّم إلى الأكاديمية.';
+	@override String get videRecherche => 'لا أحد يطابق هذه المعايير';
+	@override String get videRechercheDetail => 'غيّر البحث أو أزل عامل تصفية.';
+	@override String get effacer => 'مسح الكل';
+	@override String get erreur => 'تعذّرت قراءة قائمة المعلّمين. أعد المحاولة بعد لحظات.';
+	@override String get indisponible => 'هذه الصفحة مخصّصة للأسر والطلاب والإدارة.';
+	@override late final _Traductions$nosEnseignants$fiche$ar fiche = _Traductions$nosEnseignants$fiche$ar._(_root);
+}
+
 // Path: horairesMinutes
 class _Traductions$horairesMinutes$ar extends Traductions$horairesMinutes$fr {
 	_Traductions$horairesMinutes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -5310,7 +5338,7 @@ class _Traductions$enseignant$photo$ar extends Traductions$enseignant$photo$fr {
 
 	// Translations
 	@override String get titre => 'الصورة المهنية';
-	@override String get aide => 'صورتك إلزامية: الأسر لا تأتمن أطفالها لشخص مجهول على الإنترنت. تراها أسر طلابك.';
+	@override String get aide => 'صورتك إلزامية: الأسر لا تأتمن أطفالها لشخص مجهول على الإنترنت. داخل التطبيق، تراها الأسر والطلاب في صفحة «معلّمونا» وفي فصولك.';
 	@override String get obligatoireLecteur => 'الصورة إلزامية';
 	@override String get voile => 'تُقبل الصورة بالنقاب.';
 	@override String get notice => 'لا تستخدم بطاقة هويتك.';
@@ -13910,7 +13938,7 @@ class _Traductions$suiviAttente$presentation$ar extends Traductions$suiviAttente
 
 	// Translations
 	@override String get titre => 'ما تراه الأسر عنك';
-	@override String get phrase => 'ترى أسر فصولك بالفعل لقبك واسمك الأول ولغة الدرس وصورتك. هذا الإعداد يخص بطاقة متابعة طلبهم فقط: تختار أنت أن تُظهر فيها أيضًا بلد إقامتك وكلمة التعريف، إن كنت قد كتبتهما.';
+	@override String get phrase => 'ترى أسر فصولك بالفعل لقبك واسمك الأول ولغة الدرس وصورتك. وترى أسر الأكاديمية وطلابها أيضًا، في صفحة «معلّمونا»، اسمك الأول والحرف الأول من اسم عائلتك وصورتك ولغاتك وبلد منطقتك الزمنية وكلمة التعريف والمسار القرآني الذي صرّحت به في طلبك. هذا الإعداد يخص بطاقة متابعة طلبهم فقط: تختار أنت أن تُظهر فيها أيضًا بلد إقامتك وكلمة التعريف، إن كنت قد كتبتهما.';
 	@override String get montrer => 'أُظهر بلد إقامتي وكلمتي في بطاقة المتابعة';
 	@override String get paysOrigine => 'بلد الأصل';
 	@override String get paysResidence => 'بلد الإقامة';
@@ -15952,6 +15980,72 @@ class _Traductions$avantSalle$conseils$ar extends Traductions$avantSalle$conseil
 	@override String get voixHaute => 'تلاوة ما تراجعه بصوت مسموع تساعد على حفظه.';
 	@override String get deMemoire => 'التسميع من الحفظ دون النظر يثبّت المحفوظ أكثر من إعادة القراءة.';
 	@override String get sommeil => 'النوم يساعد على تثبيت ما تعلّمته خلال اليوم.';
+}
+
+// Path: nosEnseignants.filtres
+class _Traductions$nosEnseignants$filtres$ar extends Traductions$nosEnseignants$filtres$fr {
+	_Traductions$nosEnseignants$filtres$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get genre => 'الجنس';
+	@override String get tousGenres => 'الكل';
+	@override String get femmes => 'نساء';
+	@override String get hommes => 'رجال';
+	@override String get langue => 'اللغة';
+	@override String get toutesLangues => 'كل اللغات';
+	@override String get pays => 'البلد';
+	@override String get tousPays => 'كل البلدان';
+}
+
+// Path: nosEnseignants.statut
+class _Traductions$nosEnseignants$statut$ar extends Traductions$nosEnseignants$statut$fr {
+	_Traductions$nosEnseignants$statut$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get academie => 'معلّم في الأكاديمية';
+	@override String get academieF => 'معلّمة في الأكاديمية';
+}
+
+// Path: nosEnseignants.col
+class _Traductions$nosEnseignants$col$ar extends Traductions$nosEnseignants$col$fr {
+	_Traductions$nosEnseignants$col$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get personne => 'الاسم الأول';
+	@override String get langues => 'اللغات';
+}
+
+// Path: nosEnseignants.fiche
+class _Traductions$nosEnseignants$fiche$ar extends Traductions$nosEnseignants$fiche$fr {
+	_Traductions$nosEnseignants$fiche$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'التعريف';
+	@override String get langues => 'اللغات';
+	@override String get pays => 'البلد';
+	@override String get genre => 'الجنس';
+	@override String get femme => 'امرأة';
+	@override String get homme => 'رجل';
+	@override String get mot => 'كلمة التعريف';
+	@override String get parcours => 'المسار القرآني المصرَّح به';
+	@override String get parcoursDetail => 'ما صرّح به المعلّم عند انضمامه إلى الأكاديمية.';
+	@override String get memorisation => 'الحفظ';
+	@override String get lecture => 'القراءة والتجويد';
+	@override String get riwayat => 'الروايات';
+	@override String get ijaza => 'الإجازة';
+	@override late final _Traductions$nosEnseignants$fiche$lectureValeurs$ar lectureValeurs = _Traductions$nosEnseignants$fiche$lectureValeurs$ar._(_root);
+	@override String get introuvable => 'لم يعد هذا الشخص معروضًا في الصفحة.';
+	@override String get introuvableDetail => 'ربما غادر الأكاديمية.';
+	@override String get retour => 'العودة إلى معلّمينا';
+	@override String get erreur => 'تعذّرت قراءة التعريف. أعد المحاولة بعد لحظات.';
 }
 
 // Path: commun.etats.recharge1
@@ -25236,7 +25330,7 @@ class _Traductions$recrutement$accueil$lignes$ar extends Traductions$recrutement
 	@override String get cadreDetail => 'الإطار يبيّن ما تعلّمه الأكاديمية وكيف تعلّمه. تقرؤه كاملًا ثم تقبله.';
 	@override String get accordsDetail => 'عقد المعلّم، وإشعار زيارات المراقبة، ومدوّنة السلوك. تقرؤها وتقبلها في صفحة واحدة.';
 	@override String get pieceDetail => 'صورة واضحة لجواز سفرك أو بطاقة هويتك، سارية الصلاحية. مثال: الصفحة التي فيها صورتك، كاملة ومن غير انعكاس.';
-	@override String get photoDetail => 'صورة لك من الأمام. تُعرَّف بها للأسر، بموافقتك فقط.';
+	@override String get photoDetail => 'صورة لك من الأمام. داخل التطبيق، تُعرِّفك بالأسر والطلاب في صفحة «معلّمونا». خارج التطبيق، بموافقتك فقط.';
 	@override String get reponsesDetail => 'لغاتك وتلاوتك وأوقاتك المتاحة وطريقة صرف مستحقاتك. يمكنك الحفظ والعودة لاحقًا.';
 }
 
@@ -29454,6 +29548,18 @@ class _Traductions$avantSalle$tu$conseils$ar extends Traductions$avantSalle$tu$c
 	@override String get lumiere => 'اجعل الضوء أمامك لا خلفك: فيرى المعلم وجهك.';
 	@override String get batterie => 'صِل جهازك بالشاحن، أو تحقق من بطاريته، قبل بدء الدرس.';
 	@override String get page => 'افتح صفحتك قبل الموعد: فيبدأ الدرس أسرع.';
+}
+
+// Path: nosEnseignants.fiche.lectureValeurs
+class _Traductions$nosEnseignants$fiche$lectureValeurs$ar extends Traductions$nosEnseignants$fiche$lectureValeurs$fr {
+	_Traductions$nosEnseignants$fiche$lectureValeurs$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get lecture_sans_regles_tajwid => 'يقرأ دون تطبيق أحكام التجويد';
+	@override String get tajwid_applique => 'يطبّق أحكام التجويد';
+	@override String get tajwid_enseigne => 'يطبّق التجويد ويُحسن تعليمه';
 }
 
 // Path: classe.entree.demo.roles
@@ -37879,7 +37985,7 @@ extension on TraductionsAr {
 			'enseignant.bienvenue.versAttente' => 'عرض ملفي',
 			'enseignant.bienvenue.erreur' => 'تعذّرت قراءة ملفك الشخصي. أعد المحاولة بعد لحظة.',
 			'enseignant.photo.titre' => 'الصورة المهنية',
-			'enseignant.photo.aide' => 'صورتك إلزامية: الأسر لا تأتمن أطفالها لشخص مجهول على الإنترنت. تراها أسر طلابك.',
+			'enseignant.photo.aide' => 'صورتك إلزامية: الأسر لا تأتمن أطفالها لشخص مجهول على الإنترنت. داخل التطبيق، تراها الأسر والطلاب في صفحة «معلّمونا» وفي فصولك.',
 			'enseignant.photo.obligatoireLecteur' => 'الصورة إلزامية',
 			'enseignant.photo.voile' => 'تُقبل الصورة بالنقاب.',
 			'enseignant.photo.notice' => 'لا تستخدم بطاقة هويتك.',
@@ -48230,7 +48336,7 @@ extension on TraductionsAr {
 			'recrutement.accueil.lignes.cadreDetail' => 'الإطار يبيّن ما تعلّمه الأكاديمية وكيف تعلّمه. تقرؤه كاملًا ثم تقبله.',
 			'recrutement.accueil.lignes.accordsDetail' => 'عقد المعلّم، وإشعار زيارات المراقبة، ومدوّنة السلوك. تقرؤها وتقبلها في صفحة واحدة.',
 			'recrutement.accueil.lignes.pieceDetail' => 'صورة واضحة لجواز سفرك أو بطاقة هويتك، سارية الصلاحية. مثال: الصفحة التي فيها صورتك، كاملة ومن غير انعكاس.',
-			'recrutement.accueil.lignes.photoDetail' => 'صورة لك من الأمام. تُعرَّف بها للأسر، بموافقتك فقط.',
+			'recrutement.accueil.lignes.photoDetail' => 'صورة لك من الأمام. داخل التطبيق، تُعرِّفك بالأسر والطلاب في صفحة «معلّمونا». خارج التطبيق، بموافقتك فقط.',
 			'recrutement.accueil.lignes.reponsesDetail' => 'لغاتك وتلاوتك وأوقاتك المتاحة وطريقة صرف مستحقاتك. يمكنك الحفظ والعودة لاحقًا.',
 			'recrutement.accueil.praxis.pieceRefusee' => 'لم تُقبل وثيقة هويتك. أرسل وثيقة جديدة.',
 			'recrutement.accueil.praxis.reste' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لم يبقَ شيء في ملفك.', one: 'بقي عنصر واحد لإتمام ملفك.', two: 'بقي عنصران لإتمام ملفك.', few: 'بقيت ⁨${n}⁩ عناصر لإتمام ملفك.', many: 'بقي ⁨${n}⁩ عنصرًا لإتمام ملفك.', other: 'بقي ⁨${n}⁩ عنصر لإتمام ملفك.', ), 
@@ -50388,7 +50494,7 @@ extension on TraductionsAr {
 			'suiviAttente.carte.pret' => ({required Object prenom, required Object quand}) => '⁨${prenom}⁩: كل شيء جاهز. أول حصة: ⁨${quand}⁩',
 			'suiviAttente.carte.pretSansDate' => ({required Object prenom}) => '⁨${prenom}⁩: كل شيء جاهز.',
 			'suiviAttente.presentation.titre' => 'ما تراه الأسر عنك',
-			'suiviAttente.presentation.phrase' => 'ترى أسر فصولك بالفعل لقبك واسمك الأول ولغة الدرس وصورتك. هذا الإعداد يخص بطاقة متابعة طلبهم فقط: تختار أنت أن تُظهر فيها أيضًا بلد إقامتك وكلمة التعريف، إن كنت قد كتبتهما.',
+			'suiviAttente.presentation.phrase' => 'ترى أسر فصولك بالفعل لقبك واسمك الأول ولغة الدرس وصورتك. وترى أسر الأكاديمية وطلابها أيضًا، في صفحة «معلّمونا»، اسمك الأول والحرف الأول من اسم عائلتك وصورتك ولغاتك وبلد منطقتك الزمنية وكلمة التعريف والمسار القرآني الذي صرّحت به في طلبك. هذا الإعداد يخص بطاقة متابعة طلبهم فقط: تختار أنت أن تُظهر فيها أيضًا بلد إقامتك وكلمة التعريف، إن كنت قد كتبتهما.',
 			'suiviAttente.presentation.montrer' => 'أُظهر بلد إقامتي وكلمتي في بطاقة المتابعة',
 			'suiviAttente.presentation.paysOrigine' => 'بلد الأصل',
 			'suiviAttente.presentation.paysResidence' => 'بلد الإقامة',
@@ -52901,6 +53007,54 @@ extension on TraductionsAr {
 			'avantSalle.conseils.voixHaute' => 'تلاوة ما تراجعه بصوت مسموع تساعد على حفظه.',
 			'avantSalle.conseils.deMemoire' => 'التسميع من الحفظ دون النظر يثبّت المحفوظ أكثر من إعادة القراءة.',
 			'avantSalle.conseils.sommeil' => 'النوم يساعد على تثبيت ما تعلّمته خلال اليوم.',
+			'nosEnseignants.titre' => 'معلّمونا',
+			'nosEnseignants.intro' => 'معلّمو الأكاديمية. اضغط على شخص لقراءة تعريفه.',
+			'nosEnseignants.ligne' => 'معلّمونا',
+			'nosEnseignants.ligneDetail' => 'معلّمو الأكاديمية ولغاتهم ومسيرتهم',
+			'nosEnseignants.recherche' => 'البحث عن اسم أول',
+			'nosEnseignants.filtres.genre' => 'الجنس',
+			'nosEnseignants.filtres.tousGenres' => 'الكل',
+			'nosEnseignants.filtres.femmes' => 'نساء',
+			'nosEnseignants.filtres.hommes' => 'رجال',
+			'nosEnseignants.filtres.langue' => 'اللغة',
+			'nosEnseignants.filtres.toutesLangues' => 'كل اللغات',
+			'nosEnseignants.filtres.pays' => 'البلد',
+			'nosEnseignants.filtres.tousPays' => 'كل البلدان',
+			'nosEnseignants.statut.academie' => 'معلّم في الأكاديمية',
+			'nosEnseignants.statut.academieF' => 'معلّمة في الأكاديمية',
+			'nosEnseignants.col.personne' => 'الاسم الأول',
+			'nosEnseignants.col.langues' => 'اللغات',
+			'nosEnseignants.suite' => 'عرض المعلّمين التالين',
+			'nosEnseignants.suiteErreur' => 'تعذّرت قراءة المعلّمين التالين. أعد المحاولة بعد لحظات.',
+			'nosEnseignants.vide' => 'لا يوجد معلّم للتعريف به حاليًا',
+			'nosEnseignants.videDetail' => 'تمتلئ الصفحة عندما ينضم معلّم إلى الأكاديمية.',
+			'nosEnseignants.videRecherche' => 'لا أحد يطابق هذه المعايير',
+			'nosEnseignants.videRechercheDetail' => 'غيّر البحث أو أزل عامل تصفية.',
+			'nosEnseignants.effacer' => 'مسح الكل',
+			_ => null,
+		} ?? switch (path) {
+			'nosEnseignants.erreur' => 'تعذّرت قراءة قائمة المعلّمين. أعد المحاولة بعد لحظات.',
+			'nosEnseignants.indisponible' => 'هذه الصفحة مخصّصة للأسر والطلاب والإدارة.',
+			'nosEnseignants.fiche.titre' => 'التعريف',
+			'nosEnseignants.fiche.langues' => 'اللغات',
+			'nosEnseignants.fiche.pays' => 'البلد',
+			'nosEnseignants.fiche.genre' => 'الجنس',
+			'nosEnseignants.fiche.femme' => 'امرأة',
+			'nosEnseignants.fiche.homme' => 'رجل',
+			'nosEnseignants.fiche.mot' => 'كلمة التعريف',
+			'nosEnseignants.fiche.parcours' => 'المسار القرآني المصرَّح به',
+			'nosEnseignants.fiche.parcoursDetail' => 'ما صرّح به المعلّم عند انضمامه إلى الأكاديمية.',
+			'nosEnseignants.fiche.memorisation' => 'الحفظ',
+			'nosEnseignants.fiche.lecture' => 'القراءة والتجويد',
+			'nosEnseignants.fiche.riwayat' => 'الروايات',
+			'nosEnseignants.fiche.ijaza' => 'الإجازة',
+			'nosEnseignants.fiche.lectureValeurs.lecture_sans_regles_tajwid' => 'يقرأ دون تطبيق أحكام التجويد',
+			'nosEnseignants.fiche.lectureValeurs.tajwid_applique' => 'يطبّق أحكام التجويد',
+			'nosEnseignants.fiche.lectureValeurs.tajwid_enseigne' => 'يطبّق التجويد ويُحسن تعليمه',
+			'nosEnseignants.fiche.introuvable' => 'لم يعد هذا الشخص معروضًا في الصفحة.',
+			'nosEnseignants.fiche.introuvableDetail' => 'ربما غادر الأكاديمية.',
+			'nosEnseignants.fiche.retour' => 'العودة إلى معلّمينا',
+			'nosEnseignants.fiche.erreur' => 'تعذّرت قراءة التعريف. أعد المحاولة بعد لحظات.',
 			'horairesMinutes.indice' => 'مثلًا 21:30',
 			'horairesMinutes.invalide' => 'اكتب الساعة ودقائقها (00 أو 15 أو 30 أو 45)، مثلًا 21:30.',
 			'horairesMinutes.minuteRefusee' => 'لا يقبل الخادم إلا الدقائق 00 أو 15 أو 30 أو 45. اختر واحدة منها.',
