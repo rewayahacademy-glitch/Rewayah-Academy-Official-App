@@ -293,11 +293,13 @@ EXCEPTION WHEN OTHERS THEN RESET ROLE; INSERT INTO pg_temp.resultats VALUES ('G-
 END $cas$;
 
 -- ===== H. Un creneau publie a 21:30
-DO $cas$ DECLARE adm uuid; o uuid; ob uuid; e uuid; e2 uuid; r jsonb; k jsonb; k30 text; cel jsonb; BEGIN
+-- Deux creneaux publies a 21:30 (mardi-jeudi-samedi, lundi-mercredi-vendredi). Sans demande, leur ordre depend du jour
+-- ou l'on rejoue (prochaine seance) : on prend celui qui est DERRIERE, on le fait demander, et il doit rester derriere.
+DO $cas$ DECLARE adm uuid; o uuid; ob uuid; arr uuid; dev uuid; j_arr integer[]; e uuid; e2 uuid; r jsonb; k jsonb; k30 text;
+  cel jsonb; BEGIN
   adm := pg_temp.admin();
   PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp(ARRAY[1, 2, 3, 4, 5, 6, 7], '08:00', '23:00'));
   SET LOCAL ROLE authenticated;
-  -- B d'abord : sans demande, B (publie d'abord) passe devant le creneau de lundi.
   ob := public.creer_offre_horaire('enfant', 'francais', 'Europe/Paris', ARRAY[2, 4, 6]::smallint[], 21::smallint, 30::smallint,
                                    NULL::smallint);
   PERFORM public.publier_offre_horaire(ob);
@@ -305,13 +307,19 @@ DO $cas$ DECLARE adm uuid; o uuid; ob uuid; e uuid; e2 uuid; r jsonb; k jsonb; k
                                   NULL::smallint);
   PERFORM public.publier_offre_horaire(o);
   RESET ROLE;
-  -- Une premiere famille de Paris prend la carte de 21:30 (lundi, mercredi, vendredi).
+  -- Une premiere famille de Paris : sans demande, lequel des deux est derriere ?
   e := pg_temp.famille();
   r := pg_temp.vitrine(e, NULL, 'Europe/Paris', 24);
   k := pg_temp.internes(e);
-  PERFORM pg_temp.verifier(pg_temp.pos(k, pg_temp.de_offre(k, o) ->> 'jeton') > pg_temp.pos(k, pg_temp.de_offre(k, ob) ->> 'jeton'),
-    'sans demande : B devant : ' || k::text);
-  k30 := pg_temp.de_offre(k, o) ->> 'jeton';
+  PERFORM pg_temp.verifier(pg_temp.de_offre(k, o) IS NOT NULL AND pg_temp.de_offre(k, ob) IS NOT NULL
+    AND pg_temp.badges(k) = 0, 'deux cartes de 21:30, aucun badge : ' || k::text);
+  IF pg_temp.pos(k, pg_temp.de_offre(k, o) ->> 'jeton') > pg_temp.pos(k, pg_temp.de_offre(k, ob) ->> 'jeton') THEN
+    arr := o; dev := ob; j_arr := ARRAY[1, 3, 5];
+  ELSE
+    arr := ob; dev := o; j_arr := ARRAY[2, 4, 6];
+  END IF;
+  -- Elle prend la carte de derriere.
+  k30 := pg_temp.de_offre(k, arr) ->> 'jeton';
   PERFORM pg_temp.verifier(k30 IS NOT NULL AND pg_temp.publique(r, k30) IS NOT NULL, 'la carte de 21:30 : ' || r::text);
   r := pg_temp.choisir(e, k30, gen_random_uuid(), NULL, 'Europe/Paris');
   PERFORM pg_temp.verifier((r ->> 'ok')::boolean, 'demande envoyee : ' || r::text);
@@ -320,13 +328,13 @@ DO $cas$ DECLARE adm uuid; o uuid; ob uuid; e uuid; e2 uuid; r jsonb; k jsonb; k
   -- La demande compte bien sur le jeton du creneau de 21:30 (CY-S2) ...
   PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM private.cy_demandes_par_jeton('enfant', 'francais', 'female', 'enfant_6_9', NULL) x
                                     WHERE x.jeton = k30 AND x.n = 1), 'comptee sur le jeton de 21:30');
-  -- ... mais le creneau ne peut pas ouvrir (une classe ne porte pas de minute) : ni badge, ni passage devant B.
+  -- ... mais le creneau ne peut pas ouvrir (une classe ne porte pas de minute) : ni badge, ni passage devant l'autre.
   e2 := pg_temp.famille();
   k := pg_temp.internes(e2);
-  PERFORM pg_temp.verifier(NOT (pg_temp.de_offre(k, o) ->> 'ouvre_plus_vite')::boolean, 'aucun badge sur le creneau de 21:30');
-  PERFORM pg_temp.verifier(pg_temp.pos(k, pg_temp.de_offre(k, o) ->> 'jeton') > pg_temp.pos(k, pg_temp.de_offre(k, ob) ->> 'jeton'),
-    'le creneau demande ne passe pas devant B : ' || k::text);
-  cel := pg_temp.cellule(k, ARRAY[1, 3, 5], 21);
+  PERFORM pg_temp.verifier(NOT (pg_temp.de_offre(k, arr) ->> 'ouvre_plus_vite')::boolean, 'aucun badge sur le creneau de 21:30');
+  PERFORM pg_temp.verifier(pg_temp.pos(k, pg_temp.de_offre(k, arr) ->> 'jeton') > pg_temp.pos(k, pg_temp.de_offre(k, dev) ->> 'jeton'),
+    'le creneau demande ne passe pas devant l''autre : ' || k::text);
+  cel := pg_temp.cellule(k, j_arr, 21);
   PERFORM pg_temp.verifier(cel IS NULL OR NOT (cel ->> 'ouvre_plus_vite')::boolean, 'la cellule de 21:00 sans badge');
   r := pg_temp.vitrine(e2, NULL, 'Europe/Paris', 24);
   PERFORM pg_temp.verifier(pg_temp.badges(r -> 'cartes') = 0, 'aucun badge dans la reponse publique : ' || r::text);
