@@ -178,6 +178,8 @@ const Map<String, int> _domaines = <String, int>{
   // CY-E1 (01/12/2026) : « Demandes de creneaux », ses gestes, ses
   // notifications, la contre-proposition de la famille.
   'cy': 150,
+  // C4 CANDIDATS (03/12/2026) : la carte du guide de l'enseignant du candidat.
+  'guideCandidat': 5,
   // NOS-ENSEIGNANTS (DRAPEAUX-ENSEIGNANTS, 03/12/2026) : la page des
   // enseignants et sa fiche.
   'nosEnseignants': 45,
