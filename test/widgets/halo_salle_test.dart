@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/foyer/selection_eleve.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
+import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 import 'package:rewayah_academy/core/theme/app_color_pair.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/theme/app_palette.dart';
@@ -68,7 +69,7 @@ EtatHaloCompte _salle({void Function(BuildContext)? agir}) =>
 
 /// Un conteneur ou Yasmine a sa seance a [_debut] et Adam aucune ; aucune
 /// Classe (pas d'horloge de Classe), acces ouvert sauf [ferme].
-ProviderContainer _foyer({bool ferme = false}) {
+ProviderContainer _foyer({bool ferme = false, DateTime? debutAdam}) {
   final ProviderContainer conteneur = ProviderContainer(
     overrides: <Override>[
       profilsElevesFoyerProvider.overrideWith(
@@ -78,7 +79,16 @@ ProviderContainer _foyer({bool ferme = false}) {
         (Ref _) async =>
             seanceFictive(eleveId: 'e1', debutUtc: _debut, statut: null),
       ),
-      prochaineSeanceProvider('e2').overrideWith((Ref _) async => null),
+      prochaineSeanceProvider('e2').overrideWith(
+        (Ref _) async => debutAdam == null
+            ? null
+            : seanceFictive(
+                seanceId: 's2',
+                eleveId: 'e2',
+                debutUtc: debutAdam,
+                statut: null,
+              ),
+      ),
       classeDeLEleveProvider('e1').overrideWith((Ref _) async => null),
       classeDeLEleveProvider('e2').overrideWith((Ref _) async => null),
       accesEleveProvider('e1').overrideWith(
@@ -194,6 +204,63 @@ void main() {
         salleOuverteDuFoyerProvider(_debut),
       );
       expect(ouverte?.eleve.eleveId, 'e1');
+    });
+
+    // Revue adverse (03/12/2026, point 3) : deux enfants. Adam, premier dans
+    // l'ordre, est a T-18 (avant-salle seulement) ; Yasmine a T-3 (salle
+    // ouverte). Le halo prend Yasmine : l'essai d'Adam ne cache pas sa salle.
+    test('le foyer : deux enfants a T-18 et T-3, la salle reellement '
+        'ouverte l emporte', () async {
+      final DateTime instant = _debut.subtract(const Duration(minutes: 3));
+      final ProviderContainer c = _foyer(
+        debutAdam: instant.add(const Duration(minutes: 18)),
+      );
+      await _lire(c);
+      final SalleDeLEleve adam = c.read(
+        salleDeLEleveProvider((eleveId: 'e2', maintenantServeurUtc: instant)),
+      );
+      expect(adam.rejoignable, isTrue);
+      expect(adam.reellementOuverte(instant), isFalse);
+      expect(c.read(salleOuverteDuFoyerProvider(instant))?.eleve.eleveId, 'e1');
+      // A T-18 pour Yasmine aussi (instant plus tot) : aucun halo.
+      final DateTime tot = _debut.subtract(const Duration(minutes: 18));
+      expect(c.read(salleOuverteDuFoyerProvider(tot)), isNull);
+    });
+
+    // Revue adverse (03/12/2026, point 2) : seance du jour pas encore creee,
+    // la Classe ouvre la porte par son horloge des T-20 ; le halo vert ne
+    // s'allume qu'a T-5, et jamais sans heure connue.
+    test('par la Classe : essai a T-15, ouverte a T-4, rien sans horloge', () {
+      SessionClockVM horloge(Duration avant) => SessionClockVM.depuisFenetre(
+        fenetre: FenetreSeance(
+          debutUtc: _debut,
+          finPrevueUtc: _debut.add(const Duration(minutes: 45)),
+          fenetreAcces: const Duration(minutes: 20),
+          graceApresFin: const Duration(minutes: 15),
+        ),
+        maintenantServeurUtc: _debut.subtract(avant),
+        horlogeUtilisateur: const HorlogeAffichee(
+          fuseauIana: 'UTC',
+          libelleVille: 'UTC',
+          heureLocaleRendue: '18:00',
+          dateLocaleRendue: 'Mercredi 11 novembre',
+        ),
+      );
+      SalleDeLEleve parClasse(SessionClockVM? h) => SalleDeLEleve(
+        parSeance: false,
+        parClasse: true,
+        groupeId: 'g1',
+        horlogeClasse: h,
+      );
+      expect(
+        parClasse(horloge(const Duration(minutes: 15))).reellementOuverte(null),
+        isFalse,
+      );
+      expect(
+        parClasse(horloge(const Duration(minutes: 4))).reellementOuverte(null),
+        isTrue,
+      );
+      expect(parClasse(null).reellementOuverte(_debut), isFalse);
     });
   });
 
@@ -369,14 +436,24 @@ void main() {
       expect(lus.last, ancre);
     });
 
-    testWidgets('enseignant : le halo vert s allume a T-20 pile, avec la '
-        'cadence de la Journee', (WidgetTester tester) async {
+    // C1-FENETRE (03/12/2026) : a T-20 la Journee offre l'avant-salle (essai
+    // de la camera et du micro), pas la salle : le halo vert reste eteint, et
+    // s'allume a T-5 pile, quand la salle ouvre.
+    testWidgets('enseignant : le halo vert reste eteint a T-20 et s allume a '
+        'T-5 pile, avec la cadence de la Journee', (WidgetTester tester) async {
       final DateTime debut = DateTime(2026, 11, 11, 18);
       DateTime maintenant = debut.subtract(const Duration(minutes: 21));
       EtatHaloCompte? vu;
       await tester.pumpWidget(
         ProviderScope(
           overrides: <Override>[
+            // C1-FENETRE (point 1) : l'heure du serveur, egale a l'appareil.
+            ancreServeurMesureeProvider.overrideWith(
+              (Ref _) async => AncreServeur(
+                serveurUtc: DateTime.utc(2026),
+                appareil: DateTime.utc(2026),
+              ),
+            ),
             maintenantJourneeProvider.overrideWithValue(() => maintenant),
             seancesEnseignantProvider.overrideWith(
               (Ref _) async => <SeanceEnseignant>[
@@ -404,10 +481,73 @@ void main() {
       );
       await tester.pump();
       expect(vu, isNull);
-      // Une minute plus tard, a 17:40 pile : la Journee passe a
-      // « Rejoindre », le cercle aussi, dans la meme image.
+      // Une minute plus tard, a 17:40 pile : la Journee passe a l'avant-salle,
+      // le cercle reste eteint.
       maintenant = maintenant.add(const Duration(minutes: 1));
       await tester.pump(const Duration(minutes: 1));
+      expect(vu, isNull);
+      // A 17:54, toujours l'essai seulement.
+      maintenant = debut.subtract(const Duration(minutes: 6));
+      await tester.pump(const Duration(minutes: 14));
+      expect(vu, isNull);
+      // A 17:55 pile, la salle ouvre : le cercle s'allume dans la meme image.
+      maintenant = debut.subtract(const Duration(minutes: 5));
+      await tester.pump(const Duration(minutes: 1));
+      expect(vu?.nature, NatureHalo.salle);
+    });
+
+    // Revue du pilote (04/12/2026, point 1) : le halo de l'enseignant suit
+    // T-5 du SERVEUR. Un appareil en avance de 3 minutes ne l'allume pas a
+    // son T-5 ; il s'allume a son T-2, T-5 du serveur.
+    testWidgets('enseignant : appareil en avance de 3 min, le halo attend T-5 '
+        'du serveur', (WidgetTester tester) async {
+      final DateTime debut = DateTime(2026, 11, 11, 18);
+      DateTime maintenant = debut.subtract(const Duration(minutes: 6));
+      EtatHaloCompte? vu;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: <Override>[
+            ancreServeurMesureeProvider.overrideWith(
+              (Ref _) async => AncreServeur(
+                serveurUtc: DateTime.utc(2026),
+                appareil: DateTime.utc(2026).add(const Duration(minutes: 3)),
+              ),
+            ),
+            maintenantJourneeProvider.overrideWithValue(() => maintenant),
+            seancesEnseignantProvider.overrideWith(
+              (Ref _) async => <SeanceEnseignant>[
+                SeanceEnseignant(
+                  id: 's1',
+                  debut: debut,
+                  fin: debut.add(const Duration(minutes: 45)),
+                  statut: StatutSeance.planifiee,
+                  nbParticipants: 3,
+                  cahierDepose: false,
+                  groupeId: 'g1',
+                ),
+              ],
+            ),
+          ],
+          child: HaloVivant(
+            source: SourceSalle.journee,
+            notifications: null,
+            construire: (BuildContext _, EtatHaloCompte? halo) {
+              vu = halo;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(vu, isNull);
+      // L'appareil lit 17:55 : le serveur n'en est qu'a 17:52.
+      maintenant = debut.subtract(const Duration(minutes: 5));
+      await tester.pump(const Duration(minutes: 1));
+      expect(vu, isNull);
+      // L'appareil lit 17:58 : le serveur est a 17:55, la salle ouvre.
+      maintenant = debut.subtract(const Duration(minutes: 2));
+      await tester.pump(const Duration(minutes: 3));
       expect(vu?.nature, NatureHalo.salle);
     });
   });

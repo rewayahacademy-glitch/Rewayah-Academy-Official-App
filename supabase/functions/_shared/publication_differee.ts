@@ -1,7 +1,8 @@
 // MICRO-AVANT-ENSEIGNANT (decision du directeur du 11/11/2026, defaut SEC-1 de
 // `docs/current/salle/CONSTAT.md`).
 //
-// Les eleves entrent dans la salle jusqu'a vingt minutes avant l'heure. Tant
+// Les eleves entrent dans la salle jusqu'a cinq minutes avant l'heure
+// (C1-FENETRE, directeur, 03/12/2026 ; avant, vingt). Tant
 // que l'enseignant n'y est pas, un eleve ne peut ouvrir ni son micro ni sa
 // camera : des enfants ne se parlent pas, micro ouvert, sans adulte.
 //

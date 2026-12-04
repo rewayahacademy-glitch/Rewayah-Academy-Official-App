@@ -3539,6 +3539,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 eleveId: billet?.eleveId,
                 interfaceGuidee: billet?.interfaceGuidee ?? false,
                 retour: billet?.retour,
+                tutoiement: billet?.tutoiement ?? false,
               ),
             ),
           );

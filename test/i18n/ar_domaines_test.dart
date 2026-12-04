@@ -58,6 +58,8 @@ const Map<String, int> _domaines = <String, int>{
   'eleve': 55,
   'presence': 20,
   'priere': 10,
+  // C1-FENETRE (03/12/2026) : l'avant-salle, de T-20 a T-5.
+  'avantSalle': 40,
   // AR-FAMILLE-1.
   'compte': 180,
   // Menage du 17/10 (passation point 8) : les libelles orphelins des

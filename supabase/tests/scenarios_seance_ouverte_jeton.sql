@@ -85,8 +85,8 @@ DELETE FROM public.sessions
 -- a : t1, commencee il y a 2 min (J1, J2, J3, J6) ;
 -- b : t2, commencee il y a 2 min (J4) ;
 -- c : t3, remplace par r, commencee il y a 1 min (J5, J9) ;
--- d : t1, dans 3 jours, salle ouverte en avance (J7) ;
--- e : t6, dans 10 min, salle deja ouverte (J8) ;
+-- d : t1, dans 3 jours, `join_opens_at` avancee (J7 : depuis C1-FENETRE, elle n'ouvre plus la salle) ;
+-- e : t6, dans 4 min, salle deja ouverte (J8 ; la salle d'un cours ouvre 5 min avant, C1-FENETRE) ;
 -- f : t7, commencee il y a 9 min, titulaire jamais entre (J11).
 insert into public.sessions (id, teacher_id, started_at, ended_at, status, join_opens_at)
 values
@@ -97,7 +97,7 @@ values
   ('1e70a000-0000-4000-8000-00000000000c', '1e700000-0000-4000-8000-000000000003',
    now() - interval '1 minute', now() + interval '59 minutes', 'planned', null),
   ('1e70a000-0000-4000-8000-00000000000e', '1e700000-0000-4000-8000-000000000006',
-   now() + interval '10 minutes', now() + interval '70 minutes', 'planned', null),
+   now() + interval '4 minutes', now() + interval '64 minutes', 'planned', null),
   ('1e70a000-0000-4000-8000-00000000000d', '1e700000-0000-4000-8000-000000000001',
    now() + interval '3 days', now() + interval '3 days 1 hour', 'planned', now() - interval '1 hour');
 
@@ -233,12 +233,19 @@ begin
   raise notice 'JT OK J5 : le remplacant entre et ouvre, le titulaire est ensuite refuse';
 end $$;
 
--- J7 : salle ouverte en avance, seance dans 3 jours.
+-- J7 : `join_opens_at` avancee, seance dans 3 jours. Depuis C1-FENETRE (03/12/2026), la salle d'un
+-- cours n'ouvre jamais plus de 5 minutes avant son debut : le jeton est refuse.
 do $$
+declare v_refus text;
 begin
-  if pg_temp.jeton('1e70a000-0000-4000-8000-00000000000d',
-                   '1e700000-0000-4000-8000-000000000001')->>'role' <> 'teacher' then
-    raise exception 'JT ROUGE J7 : jeton non delivre malgre la salle ouverte';
+  begin
+    perform pg_temp.jeton('1e70a000-0000-4000-8000-00000000000d',
+                          '1e700000-0000-4000-8000-000000000001');
+  exception when others then
+    v_refus := sqlerrm;
+  end;
+  if v_refus is distinct from 'salle pas encore ouverte' then
+    raise exception 'JT ROUGE J7 : salle ouverte trois jours avant (refus : %)', v_refus;
   end if;
   if pg_temp.statut('1e70a000-0000-4000-8000-00000000000d') <> 'planned'
      or pg_temp.debut_paye('1e70a000-0000-4000-8000-00000000000d') is not null then
