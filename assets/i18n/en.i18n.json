@@ -6364,6 +6364,7 @@
         "jour": "Day",
         "heure": "Time",
         "heureValeur": "{heure}:00",
+        "heureMinuteValeur": "{heure}:{minutes}",
         "fuseauEnseignant": "Times read in the {fuseau} time zone, the teacher's.",
         "fuseauDefaut": "Times read in the {fuseau} time zone, kept by default.",
         "fuseauNonTransmis": "Times read in the {fuseau} time zone, the one the server keeps for now. The teacher's time zone will be taken into account as soon as the server accepts it.",
@@ -21069,8 +21070,7 @@
       "delai": "The family has 72 hours to accept or decline.",
       "envoyer": "Propose this slot",
       "fait": "Slot proposed. The family is told.",
-      "incomplet": "Choose {total} days and a time.",
-      "minuteContexte": "A slot on a specific minute is not grouped with other requests yet."
+      "incomplet": "Choose {total} days and a time."
     },
     "fermer": {
       "titre": "Close the request",

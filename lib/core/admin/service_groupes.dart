@@ -70,6 +70,8 @@ class GroupeAdmin {
       creneau: Creneau(
         jour: entier('weekday'),
         heure: entier('hour_local'),
+        // HORAIRES-MINUTES : `groupes_admin()` ne la rend pas encore (0).
+        minute: entier('minute_local'),
         // `groupes_admin()` rend le fuseau de la classe : depuis HORLOGE-ET-LIEU
         // (12/11/2026) c'est celui de l'academie, plus Paris. Paris reste le repli
         // d'un serveur qui ne le rendrait pas.

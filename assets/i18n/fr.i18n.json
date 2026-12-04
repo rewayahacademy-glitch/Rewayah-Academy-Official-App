@@ -6364,6 +6364,7 @@
         "jour": "Jour",
         "heure": "Heure",
         "heureValeur": "{heure}:00",
+        "heureMinuteValeur": "{heure}:{minutes}",
         "fuseauEnseignant": "Heures lues dans le fuseau {fuseau}, celui de l'enseignant.",
         "fuseauDefaut": "Heures lues dans le fuseau {fuseau}, retenu par défaut.",
         "fuseauNonTransmis": "Heures lues dans le fuseau {fuseau}, celui que le serveur retient pour l'instant. Le fuseau de l'enseignant sera pris en compte dès que le serveur l'acceptera.",
@@ -21057,8 +21058,7 @@
       "delai": "La famille a 72 heures pour accepter ou refuser.",
       "envoyer": "Proposer ce créneau",
       "fait": "Créneau proposé. La famille est prévenue.",
-      "incomplet": "Choisissez {total} jours et une heure.",
-      "minuteContexte": "Un créneau à la minute ne se regroupe pas encore avec d'autres demandes."
+      "incomplet": "Choisissez {total} jours et une heure."
     },
     "fermer": {
       "titre": "Fermer la demande",

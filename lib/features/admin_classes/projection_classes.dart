@@ -147,6 +147,7 @@ String? _prochaineSeance(LigneClasse c, Map<String, FuseauVu?> fuseaux) {
     final DateTime? i = prochainCoursUtc(
       jour: k.jour.clamp(1, 7),
       heure: k.heure,
+      minute: k.minute,
       fuseauCreneau: f,
       maintenant: maintenantDesCreneaux(),
     );

@@ -231,6 +231,7 @@ class CreneauLigneClasse {
     required this.jour,
     required this.heure,
     required this.duree,
+    this.minute = 0,
   });
 
   /// Lit un creneau.
@@ -239,6 +240,7 @@ class CreneauLigneClasse {
         jour: (j['jour'] as num?)?.toInt() ?? 1,
         heure: (j['heure'] as num?)?.toInt() ?? 0,
         duree: (j['duree'] as num?)?.toInt() ?? 60,
+        minute: (j['minute'] as num?)?.toInt() ?? 0,
       );
 
   /// Le jour, de 1 (lundi) a 7.
@@ -246,6 +248,10 @@ class CreneauLigneClasse {
 
   /// L'heure dans le fuseau de la classe.
   final int heure;
+
+  /// La minute (0, 15, 30 ou 45), lue de `cl_creneaux_de` depuis
+  /// HORAIRES-MINUTES (20261210216000) ; 0 avant.
+  final int minute;
 
   /// La duree, en minutes.
   final int duree;

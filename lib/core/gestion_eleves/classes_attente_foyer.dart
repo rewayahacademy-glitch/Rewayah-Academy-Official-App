@@ -32,7 +32,7 @@ class ClasseAttenteFoyer {
       groupeId: ligne['groupe_id'] as String,
       libelle: (ligne['libelle'] as String?)?.trim() ?? '',
       fuseau: ligne['timezone_iana'] as String? ?? '',
-      creneaux: <({int jour, int heure})>[
+      creneaux: <({int jour, int heure, int minute})>[
         if (brut is List)
           for (final Object? c in brut)
             if (c is Map &&
@@ -43,6 +43,8 @@ class ClasseAttenteFoyer {
               (
                 jour: (c['jour'] as num).toInt(),
                 heure: (c['heure'] as num).toInt(),
+                // HORAIRES-MINUTES (20261210216000) : 18:30 ; absente, 0.
+                minute: c['minute'] is num ? (c['minute'] as num).toInt() : 0,
               ),
       ],
     );
@@ -60,8 +62,9 @@ class ClasseAttenteFoyer {
   /// Le fuseau des heures de la classe (IANA).
   final String fuseau;
 
-  /// Les creneaux de la semaine, dans le fuseau de la classe.
-  final List<({int jour, int heure})> creneaux;
+  /// Les creneaux de la semaine, dans le fuseau de la classe, minute
+  /// comprise (0, 15, 30 ou 45).
+  final List<({int jour, int heure, int minute})> creneaux;
 }
 
 /// La lecture des classes qui attendent leur enseignant, pour le foyer.
