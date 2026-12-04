@@ -139,3 +139,10 @@ Nouvelles PR suivies : #809 chargement des supports, #810 C6, #811 lèvre, #812 
 - Le test etat_sans_donnees_test.dart:232 refuse `avantSalle.tu.horsLigne`.
 - Cause : la variante tutoyée, ajoutée par f45471906, est absente de `_permises`.
 - Correctif proposé au pilote : ajouter cette clé à `_permises` et un test de la forme tutoyée.
+
+## 03:50 : #818, puis proposition sur libelles_sources.json
+
+- #818, tête 1f78724c : aucune CI Flutter n'a tourné, la PR est en conflit avec main. Signalé au pilote.
+- libelles_sources.json : chaque lot ajoute ses clés en fin de fichier, d'où un conflit à chaque fois.
+- Simulation, toutes versions triées : 0 conflit pour #818, #813, #816, #814 et #810.
+- Proposé au pilote : outil de tri des lignes brutes, un test du tri, une PR dédiée après #828.
