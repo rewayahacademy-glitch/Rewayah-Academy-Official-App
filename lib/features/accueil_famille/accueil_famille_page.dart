@@ -21,6 +21,7 @@ import '../../core/capacites/port_partage_pedagogique.dart'
     show CompteRenduFamille;
 import '../../core/domain/enums.dart';
 import '../../core/foyer/selection_eleve.dart';
+import '../../core/gestion_eleves/classes_attente_foyer.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/mouvement/bascule_etat.dart';
@@ -73,6 +74,7 @@ import 'ancre_horloge_serveur.dart';
 import 'bandeau_blocage.dart';
 import 'bloc_seance.dart';
 import 'carte_choisir_classe.dart';
+import 'carte_classe_attente.dart';
 import 'carte_classe_seance.dart';
 import 'feuille_autre_appareil.dart';
 import 'ligne_bibliotheque_classe.dart';
@@ -485,6 +487,12 @@ class _CorpsAccueil extends ConsumerWidget {
         classe.value == null &&
         prochaine.hasValue &&
         prochaine.value == null;
+    // CL-SANS-PROF : une lecture groupee pour tout le foyer, et seulement
+    // quand l'application a son serveur (sinon, la page d'avant).
+    final AsyncValue<List<ClasseAttenteFoyer>>? attente =
+        sansClasse && ref.watch(portClassesAttenteFoyerProvider) != null
+        ? ref.watch(classesAttenteFoyerProvider)
+        : null;
     // ACCUEIL-HORAIRE (05/11/2026) : l'enfant choisi a un horaire a choisir ;
     // une seule carte le dit (CarteChoisirClasse), a la place du bloc du
     // parcours et de « Aucune classe pour ... », qui disaient la meme chose.
@@ -538,10 +546,38 @@ class _CorpsAccueil extends ConsumerWidget {
         const InviteConsentementObservation(),
         // WHATSAPP-FAMILLE (23/11/2026) : les comptes sans numero le donnent ici.
         const LigneWhatsappFamille(),
+        // CL-SANS-PROF (03/12/2026) : place dans une classe qui attend son
+        // enseignant, l'eleve a sa classe ; « Aucune classe » serait faux.
+        // Sur ordinateur, la carte prend la place de la carte de la classe
+        // (une demi-grille, meme regle que la grille des inscrits), jamais
+        // toute la largeur (directeur, 21/11/2026). Une grille a une seule
+        // tuile la remplirait : la largeur se pose ici.
+        if (blocAttenteARendre(attente, eleveId))
+          LayoutBuilder(
+            builder: (BuildContext _, BoxConstraints contraintes) {
+              final double demi =
+                  (contraintes.maxWidth - GrilleBento.ecart) / 2;
+              final bool coteACote =
+                  demi >=
+                  largeurMinCarteClasse *
+                      math.max(1, MediaQuery.textScalerOf(context).scale(1));
+              return Align(
+                alignment: AlignmentDirectional.topStart,
+                child: SizedBox(
+                  width: coteACote ? demi : contraintes.maxWidth,
+                  child: BlocClasseAttente(
+                    attente: attente!,
+                    eleveId: eleveId,
+                    prenom: profil.prenom,
+                  ),
+                ),
+              );
+            },
+          )
         // Entree transitoire du questionnaire (revue C, M3 ; demande C-7) :
         // gardee tant que Fiche > Inscription (lot B) n'est pas integree.
         // Silencieuse quand aucun apprenant n'a de parcours a suivre.
-        if (horaireAChoisir != null)
+        else if (horaireAChoisir != null)
           CarteChoisirClasse(apprenant: horaireAChoisir)
         else ...<Widget>[
           ParcoursDuProfilChoisi(eleveId: eleveId),

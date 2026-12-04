@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/page_differee.dart';
 import 'package:rewayah_academy/core/widgets/halo_lumiere.dart';
 import 'package:rewayah_academy/core/widgets/scene_attente.dart';
+import 'package:rewayah_academy/features/admin_demandes_creneaux/routes_demandes_creneaux.dart';
 import 'package:rewayah_academy/features/tc_mushaf/routes_tc_c.dart';
 
 import 'support/garde_ancres_execution.dart';
@@ -53,6 +54,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   for (final (String cle, Future<void> Function() charger) in <MorceauDiffere>[
     ...morceauxDifferesRouteur,
     ...morceauxDifferesTcC,
+    ...morceauxDifferesDemandesCreneaux,
   ]) {
     await PageDifferee.precharger(cle, charger);
   }
