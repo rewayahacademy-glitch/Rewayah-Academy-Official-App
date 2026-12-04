@@ -15631,6 +15631,60 @@ class _Traductions$cy$detail$ar extends Traductions$cy$detail$fr {
 	@override String priseAutre({required Object nom}) => 'يتابعه ⁨${nom}⁩.';
 	@override String get priseNonConfirmee => 'لم يتأكد التكفّل: لم يُجب الخادم. سيُعاد عند الفتح القادم.';
 	@override String get raison => 'ما قالته الأسرة';
+	@override String get contexte => 'الطلب كاملًا: الطالب، والأسرة، والموعد، وما أُنجز، والإجراءات الممكنة.';
+	@override String get retour => 'العودة إلى الطلبات';
+	@override String get sansDonnees => 'الطلب';
+	@override String get introuvable => 'هذا الطلب لم يعد موجودًا، أو ليس لك حق الاطلاع عليه.';
+	@override String get eleve => 'الطالب';
+	@override String get famille => 'الأسرة';
+	@override String get creneau => 'الموعد المطلوب';
+	@override String get historique => 'ما أُنجز حتى الآن';
+	@override String get gestes => 'الإجراءات';
+	@override String get groupe => 'طلبات الموعد نفسه';
+	@override String age({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ سنة',
+		one: 'سنة واحدة',
+		two: 'سنتان',
+		few: '⁨${n}⁩ سنوات',
+		many: '⁨${n}⁩ سنةً',
+		other: '⁨${n}⁩ سنة',
+	);
+	@override String get ageCle => 'العمر';
+	@override String get genre => 'الجنس';
+	@override late final _Traductions$cy$detail$genres$ar genres = _Traductions$cy$detail$genres$ar._(_root);
+	@override String get niveau => 'المستوى الذي صرّحت به الأسرة';
+	@override String get matricule => 'الرقم التعريفي';
+	@override String get langueCours => 'لغة الدرس';
+	@override String get tranche => 'الفئة العمرية';
+	@override String get titulaire => 'صاحب الحساب';
+	@override String get langueFamille => 'لغة الأسرة';
+	@override String get fuseau => 'توقيت الأسرة';
+	@override String get courriel => 'البريد الإلكتروني';
+	@override String get whatsapp => 'واتساب';
+	@override String get contactReserve => 'لا تظهر بيانات الاتصال إلا لمن له حق الاطلاع عليها.';
+	@override String get contactAucun => 'لا توجد بيانات اتصال مسجّلة لهذه الأسرة.';
+	@override String get dossierFamille => 'فتح صفحة الأسرة';
+	@override String recue({required Object date}) => 'وصل يوم ⁨${date}⁩';
+	@override String get recueCle => 'تاريخ الوصول';
+	@override String get aLaMinute => 'هذا الموعد محدّد بالدقيقة: لا يُجمع بعدُ مع طلبات أخرى. لفتح فصل مع أسر أخرى، اقترح موعدًا على رأس الساعة.';
+	@override String get proposition => 'الموعد المقترح على الأسرة';
+	@override String get sansGroupe => 'لا يوجد طلب آخر على هذا الموعد حتى الآن.';
+	@override String get uneFamille => 'أسرة واحدة فقط طلبت هذا الموعد: ينتظر الفصل أسرة أخرى قبل أن يُفتح.';
+	@override String familles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ أسرة',
+		one: 'أسرة واحدة',
+		two: 'أسرتان',
+		few: '⁨${n}⁩ أسر',
+		many: '⁨${n}⁩ أسرةً',
+		other: '⁨${n}⁩ أسرة',
+	);
+	@override String get tronquees => 'لا تظهر إلا أقدم 50 طلبًا.';
+	@override String get creerPossible => 'لهذا الموعد طلبات كافية من عدة أسر: يمكن فتح الفصل.';
+	@override String cetteDemande({required Object prenom}) => '⁨${prenom}⁩، هذا الطلب';
+	@override late final _Traductions$cy$detail$hist$ar hist = _Traductions$cy$detail$hist$ar._(_root);
+	@override String histPar({required Object par}) => 'بواسطة ⁨${par}⁩';
+	@override String get histAgent => 'بواسطة وكيل';
+	@override String get aucunGeste => 'لا يوجد إجراء ممكن على هذا الطلب حاليًا.';
 }
 
 // Path: cy.proposer
@@ -15657,6 +15711,7 @@ class _Traductions$cy$proposer$ar extends Traductions$cy$proposer$fr {
 	@override String get envoyer => 'اقتراح هذا الموعد';
 	@override String get fait => 'اقتُرح الموعد. أُبلغت الأسرة.';
 	@override String incomplet({required Object total}) => 'اختر الأيام (العدد: ⁨${total}⁩) والساعة.';
+	@override String get minuteContexte => 'الموعد المحدّد بالدقيقة لا يُجمع بعدُ مع طلبات أخرى.';
 }
 
 // Path: cy.fermer
@@ -15731,6 +15786,11 @@ class _Traductions$cy$notifications$ar extends Traductions$cy$notifications$fr {
 	@override String contreProposeCreneau({required Object creneau}) => 'تقترح عليكم الإدارة موعدًا آخر: ⁨${creneau}⁩. أجيبوا في التطبيق.';
 	@override String get placesDisponibles => 'توجد مقاعد متاحة في الواجهة. اختاروا موعدًا.';
 	@override String placesDisponiblesPour({required Object prenom}) => 'توجد مقاعد متاحة في الواجهة لـ⁨${prenom}⁩. اختاروا موعدًا.';
+	@override String demandesAttendent({required Object heures, required Object nb}) => 'طلبات تنتظر التكفّل منذ أكثر من ⁨${heures}⁩ س: ⁨${nb}⁩.';
+	@override String demandesAttendentSans({required Object nb}) => 'طلبات تنتظر التكفّل: ⁨${nb}⁩.';
+	@override String reponses({required Object nb, required Object acceptees, required Object refusees}) => 'ردود الأسر على المواعيد المقترحة: ⁨${nb}⁩ (قُبل ⁨${acceptees}⁩، ورُفض ⁨${refusees}⁩).';
+	@override String reponsesSans({required Object nb}) => 'ردود الأسر على المواعيد المقترحة: ⁨${nb}⁩.';
+	@override String demandesAnnulees({required Object nb}) => 'طلبات كانت قيد المتابعة سحبتها أسرها: ⁨${nb}⁩.';
 }
 
 // Path: cy.gestes
@@ -29179,6 +29239,37 @@ class _Traductions$nomsDoubles$verif$lien$ar extends Traductions$nomsDoubles$ver
 	@override String get grandParent => 'جد أو جدة';
 	@override String get oncleTante => 'عم أو عمة أو خال أو خالة';
 	@override String get frereSoeur => 'أخ أو أخت';
+}
+
+// Path: cy.detail.genres
+class _Traductions$cy$detail$genres$ar extends Traductions$cy$detail$genres$fr {
+	_Traductions$cy$detail$genres$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get garcon => 'ولد';
+	@override String get fille => 'بنت';
+	@override String get homme => 'رجل';
+	@override String get femme => 'امرأة';
+}
+
+// Path: cy.detail.hist
+class _Traductions$cy$detail$hist$ar extends Traductions$cy$detail$hist$fr {
+	_Traductions$cy$detail$hist$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get envoyee => 'أرسلت الأسرة الطلب';
+	@override String get prendreEnCharge => 'التكفّل بالطلب';
+	@override String get contreProposer => 'اقتُرح موعد آخر';
+	@override String get reponse => 'رد الأسرة';
+	@override String get fermer => 'أُغلق الطلب';
+	@override String get inviter => 'دعوة إلى الاختيار من الواجهة';
+	@override String get placer => 'أُلحق بالفصل المختار';
+	@override String get creerClasse => 'أُنشئ فصل بهذا الطلب';
+	@override String get autre => 'إجراء مسجّل';
 }
 
 // Path: classe.entree.demo.roles
@@ -52390,6 +52481,57 @@ extension on TraductionsAr {
 			'cy.detail.priseAutre' => ({required Object nom}) => 'يتابعه ⁨${nom}⁩.',
 			'cy.detail.priseNonConfirmee' => 'لم يتأكد التكفّل: لم يُجب الخادم. سيُعاد عند الفتح القادم.',
 			'cy.detail.raison' => 'ما قالته الأسرة',
+			'cy.detail.contexte' => 'الطلب كاملًا: الطالب، والأسرة، والموعد، وما أُنجز، والإجراءات الممكنة.',
+			'cy.detail.retour' => 'العودة إلى الطلبات',
+			'cy.detail.sansDonnees' => 'الطلب',
+			'cy.detail.introuvable' => 'هذا الطلب لم يعد موجودًا، أو ليس لك حق الاطلاع عليه.',
+			'cy.detail.eleve' => 'الطالب',
+			'cy.detail.famille' => 'الأسرة',
+			'cy.detail.creneau' => 'الموعد المطلوب',
+			'cy.detail.historique' => 'ما أُنجز حتى الآن',
+			'cy.detail.gestes' => 'الإجراءات',
+			'cy.detail.groupe' => 'طلبات الموعد نفسه',
+			'cy.detail.age' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ سنة', one: 'سنة واحدة', two: 'سنتان', few: '⁨${n}⁩ سنوات', many: '⁨${n}⁩ سنةً', other: '⁨${n}⁩ سنة', ), 
+			'cy.detail.ageCle' => 'العمر',
+			'cy.detail.genre' => 'الجنس',
+			'cy.detail.genres.garcon' => 'ولد',
+			'cy.detail.genres.fille' => 'بنت',
+			'cy.detail.genres.homme' => 'رجل',
+			'cy.detail.genres.femme' => 'امرأة',
+			'cy.detail.niveau' => 'المستوى الذي صرّحت به الأسرة',
+			'cy.detail.matricule' => 'الرقم التعريفي',
+			'cy.detail.langueCours' => 'لغة الدرس',
+			'cy.detail.tranche' => 'الفئة العمرية',
+			'cy.detail.titulaire' => 'صاحب الحساب',
+			'cy.detail.langueFamille' => 'لغة الأسرة',
+			'cy.detail.fuseau' => 'توقيت الأسرة',
+			'cy.detail.courriel' => 'البريد الإلكتروني',
+			'cy.detail.whatsapp' => 'واتساب',
+			'cy.detail.contactReserve' => 'لا تظهر بيانات الاتصال إلا لمن له حق الاطلاع عليها.',
+			'cy.detail.contactAucun' => 'لا توجد بيانات اتصال مسجّلة لهذه الأسرة.',
+			'cy.detail.dossierFamille' => 'فتح صفحة الأسرة',
+			'cy.detail.recue' => ({required Object date}) => 'وصل يوم ⁨${date}⁩',
+			'cy.detail.recueCle' => 'تاريخ الوصول',
+			'cy.detail.aLaMinute' => 'هذا الموعد محدّد بالدقيقة: لا يُجمع بعدُ مع طلبات أخرى. لفتح فصل مع أسر أخرى، اقترح موعدًا على رأس الساعة.',
+			'cy.detail.proposition' => 'الموعد المقترح على الأسرة',
+			'cy.detail.sansGroupe' => 'لا يوجد طلب آخر على هذا الموعد حتى الآن.',
+			'cy.detail.uneFamille' => 'أسرة واحدة فقط طلبت هذا الموعد: ينتظر الفصل أسرة أخرى قبل أن يُفتح.',
+			'cy.detail.familles' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ أسرة', one: 'أسرة واحدة', two: 'أسرتان', few: '⁨${n}⁩ أسر', many: '⁨${n}⁩ أسرةً', other: '⁨${n}⁩ أسرة', ), 
+			'cy.detail.tronquees' => 'لا تظهر إلا أقدم 50 طلبًا.',
+			'cy.detail.creerPossible' => 'لهذا الموعد طلبات كافية من عدة أسر: يمكن فتح الفصل.',
+			'cy.detail.cetteDemande' => ({required Object prenom}) => '⁨${prenom}⁩، هذا الطلب',
+			'cy.detail.hist.envoyee' => 'أرسلت الأسرة الطلب',
+			'cy.detail.hist.prendreEnCharge' => 'التكفّل بالطلب',
+			'cy.detail.hist.contreProposer' => 'اقتُرح موعد آخر',
+			'cy.detail.hist.reponse' => 'رد الأسرة',
+			'cy.detail.hist.fermer' => 'أُغلق الطلب',
+			'cy.detail.hist.inviter' => 'دعوة إلى الاختيار من الواجهة',
+			'cy.detail.hist.placer' => 'أُلحق بالفصل المختار',
+			'cy.detail.hist.creerClasse' => 'أُنشئ فصل بهذا الطلب',
+			'cy.detail.hist.autre' => 'إجراء مسجّل',
+			'cy.detail.histPar' => ({required Object par}) => 'بواسطة ⁨${par}⁩',
+			'cy.detail.histAgent' => 'بواسطة وكيل',
+			'cy.detail.aucunGeste' => 'لا يوجد إجراء ممكن على هذا الطلب حاليًا.',
 			'cy.proposer.titre' => 'اقتراح موعد آخر',
 			'cy.proposer.contexte' => ({required Object fuseau}) => 'اختر الأيام واحدًا تلو الآخر، ثم الساعة. الساعة بتوقيت الأسرة (⁨${fuseau}⁩).',
 			'cy.proposer.jourRang' => ({required Object rang, required Object total}) => 'اليوم ⁨${rang}⁩ من ⁨${total}⁩',
@@ -52405,6 +52547,7 @@ extension on TraductionsAr {
 			'cy.proposer.envoyer' => 'اقتراح هذا الموعد',
 			'cy.proposer.fait' => 'اقتُرح الموعد. أُبلغت الأسرة.',
 			'cy.proposer.incomplet' => ({required Object total}) => 'اختر الأيام (العدد: ⁨${total}⁩) والساعة.',
+			'cy.proposer.minuteContexte' => 'الموعد المحدّد بالدقيقة لا يُجمع بعدُ مع طلبات أخرى.',
 			'cy.fermer.titre' => 'إغلاق الطلب',
 			'cy.fermer.contexte' => 'تقرأ الأسرة هذا السبب. لا يُحذف الطلب أبدًا.',
 			'cy.fermer.motif' => 'سبب الإغلاق',
@@ -52442,6 +52585,11 @@ extension on TraductionsAr {
 			'cy.notifications.contreProposeCreneau' => ({required Object creneau}) => 'تقترح عليكم الإدارة موعدًا آخر: ⁨${creneau}⁩. أجيبوا في التطبيق.',
 			'cy.notifications.placesDisponibles' => 'توجد مقاعد متاحة في الواجهة. اختاروا موعدًا.',
 			'cy.notifications.placesDisponiblesPour' => ({required Object prenom}) => 'توجد مقاعد متاحة في الواجهة لـ⁨${prenom}⁩. اختاروا موعدًا.',
+			'cy.notifications.demandesAttendent' => ({required Object heures, required Object nb}) => 'طلبات تنتظر التكفّل منذ أكثر من ⁨${heures}⁩ س: ⁨${nb}⁩.',
+			'cy.notifications.demandesAttendentSans' => ({required Object nb}) => 'طلبات تنتظر التكفّل: ⁨${nb}⁩.',
+			'cy.notifications.reponses' => ({required Object nb, required Object acceptees, required Object refusees}) => 'ردود الأسر على المواعيد المقترحة: ⁨${nb}⁩ (قُبل ⁨${acceptees}⁩، ورُفض ⁨${refusees}⁩).',
+			'cy.notifications.reponsesSans' => ({required Object nb}) => 'ردود الأسر على المواعيد المقترحة: ⁨${nb}⁩.',
+			'cy.notifications.demandesAnnulees' => ({required Object nb}) => 'طلبات كانت قيد المتابعة سحبتها أسرها: ⁨${nb}⁩.',
 			'cy.gestes.traiter' => 'معالجة الطلبات',
 			'cy.gestes.voirVitrine' => 'عرض الواجهة',
 			'cy.famille.etudiee' => 'تدرس الإدارة طلبكم.',

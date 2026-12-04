@@ -11,6 +11,7 @@ import 'package:rewayah_academy/core/offres/offre_horaire.dart'
     show LangueCours;
 import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/features/admin_demandes_creneaux/demande_entiere.dart';
 
 import 'harnais.dart';
 
@@ -59,8 +60,12 @@ class FauxDemandesCreneaux implements PortDemandesCreneaux {
     required String? fuseau,
     required String motif,
     required String cle,
+    int minute = 0,
   }) async {
-    appels.add('proposer:$demande:${jours.join(',')}:$heure');
+    appels.add(
+      'proposer:$demande:${jours.join(',')}:$heure'
+      '${minute == 0 ? '' : ':$minute'}',
+    );
     return const ReponseGeste(ok: true, code: 'fait');
   }
 
@@ -228,6 +233,8 @@ Map<String, Object?> groupesCreneaux({List<Object?>? groupes}) =>
               'places_restantes': 3,
               'pret_a_ouvrir': true,
               'seuil_atteint': true,
+              'familles': 2,
+              'creer_possible': true,
               'demandes': <Object?>[
                 <String, Object?>{
                   'id': 'd1',
@@ -246,9 +253,11 @@ Map<String, Object?> groupesCreneaux({List<Object?>? groupes}) =>
     };
 
 List<Override> surchargesDemandesCreneaux(
-  FauxDemandesCreneaux port,
-) => <Override>[
+  FauxDemandesCreneaux port, {
+  FauxDemandeEntiere? entiere,
+}) => <Override>[
   portDemandesCreneauxProvider.overrideWithValue(port),
+  portDemandeEntiereProvider.overrideWithValue(entiere ?? FauxDemandeEntiere()),
   portEnseignantsClasseProvider.overrideWithValue(FauxEnseignantsCreneaux()),
   serviceReseauProvider.overrideWithValue(
     FauxServiceReseau(horsLigneRendu: false),
@@ -259,3 +268,129 @@ List<Override> surchargesDemandesCreneaux(
     ]),
   ),
 ];
+
+/// CY-E2 : le faux port de la demande en entier. Sans [demandes], chaque
+/// identifiant rend [demandeEntiereJson] ; un identifiant absent de
+/// [demandes] (quand elle est donnee) rend `null` (introuvable).
+class FauxDemandeEntiere implements PortDemandeEntiere {
+  FauxDemandeEntiere({this.demandes, this.erreur});
+
+  final Map<String, Map<String, Object?>>? demandes;
+  final Exception? erreur;
+  final List<String> lectures = <String>[];
+
+  @override
+  Future<DemandeEntiere?> lire(String demande) async {
+    lectures.add(demande);
+    if (erreur case final Exception e) throw e;
+    final Map<String, Object?>? j = demandes == null
+        ? demandeEntiereJson(demande)
+        : demandes![demande];
+    return j == null ? null : DemandeEntiere.depuisJson(j);
+  }
+}
+
+/// La reponse de `demande_creneau_direction` pour [id] (noms fictifs).
+Map<String, Object?> demandeEntiereJson(
+  String id, {
+  String prenom = 'Yusuf',
+  String etat = 'a_traiter',
+  String origine = 'demande',
+  bool creerPossible = true,
+  int familles = 2,
+  bool contact = true,
+  bool aLaMinute = false,
+  bool avecGroupe = true,
+  List<Object?>? gestes,
+}) {
+  final Map<String, Object?> ligne = ligneDemandeCreneau(
+    id,
+    prenom: prenom,
+    etat: etat,
+    origine: origine,
+  );
+  return <String, Object?>{
+    ...ligne,
+    'version': 1,
+    'eleve': <String, Object?>{
+      ...(ligne['eleve']! as Map<String, Object?>),
+      'matricule': 'RA-26-4817',
+      'genre': 'male',
+      'niveau': 'lecture_lente',
+      'photo': false,
+      'annee_naissance': 2018,
+      'age': 8,
+      'langue_cours': 'francais',
+    },
+    'famille': <String, Object?>{
+      'fuseau': 'America/Toronto',
+      'titulaire': <String, Object?>{
+        'id': 't1',
+        'prenom': 'Amina',
+        'nom': 'Exemple',
+        'langue': 'francais',
+        'courriel': contact ? 'famille@example.org' : null,
+        'whatsapp': contact ? '+1 555 0100' : null,
+      },
+      'contact_permis': contact,
+    },
+    'enseignants_disponibles': 1,
+    'places_restantes': 3,
+    'a_la_minute': aLaMinute,
+    'creneau_groupe': origine != 'demande' || !avecGroupe
+        ? null
+        : <String, Object?>{
+            'cle': 'c1',
+            'nb_demandes': familles >= 2 ? 2 : 1,
+            'familles': familles,
+            'seuil': 2,
+            'seuil_atteint': familles >= 2,
+            'creer_possible': creerPossible,
+            'demandes_tronquees': false,
+            'demandes': <Object?>[
+              <String, Object?>{
+                'id': id,
+                'cree_le': '2026-11-28T03:47:00.000000Z',
+                'etat': etat,
+                'eleve': <String, Object?>{'id': 'eleve-$id', 'prenom': prenom},
+              },
+              if (familles >= 2)
+                <String, Object?>{
+                  'id': 'd4',
+                  'cree_le': '2026-11-29T08:00:00.000000Z',
+                  'etat': 'a_traiter',
+                  'eleve': <String, Object?>{'id': 'e4', 'prenom': 'Zakaria'},
+                },
+            ],
+          },
+    'historique': <Object?>[
+      <String, Object?>{
+        'geste': 'envoyee',
+        'le': '2026-11-28T03:47:00.000000Z',
+        'par': null,
+        'parAgent': false,
+      },
+      if (etat != 'a_traiter')
+        <String, Object?>{
+          'geste': 'prendre_en_charge',
+          'le': '2026-11-29T10:00:00.000000Z',
+          'par': 'Khadija F.',
+          'parAgent': false,
+        },
+    ],
+    'gestes':
+        gestes ??
+        (origine == 'avant_vitrine'
+            ? <Object?>['inviter_vitrine', 'fermer_demande']
+            : <Object?>[
+                if (etat == 'a_traiter') 'prendre_en_charge',
+                'contre_proposer',
+                'fermer_demande',
+                if (creerPossible) 'creer_classe_depuis_demandes',
+              ]),
+    'liens': <String, Object?>{
+      'dossier_eleve': 'eleve-$id',
+      'dossier_famille': 'foyer-1',
+    },
+  };
+}
