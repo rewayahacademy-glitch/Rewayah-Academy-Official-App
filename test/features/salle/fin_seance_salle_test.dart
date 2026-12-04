@@ -6,6 +6,8 @@
 // rebours, et la demande de verification au serveur. La cloche sonne une
 // fois par seance, jamais a la reconnexion.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -14,9 +16,11 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/tc_horloge/chrono_seance.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
+import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart';
 import 'package:rewayah_academy/features/salle/fin_seance_salle.dart';
+
 import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart'
-    show horlogeChronoProvider;
+    show heureServeurConnueProvider, horlogeChronoProvider;
 
 import '../../capture/outil_capture.dart';
 
@@ -59,6 +63,7 @@ Future<void> _monter(
   ProviderContainer? conteneur,
   String seanceId = 's1',
   VoidCallback? surCoupure,
+  bool heureServeur = true,
 }) async {
   fixerVueCapture(tester, const Size(412, 900), 1);
   final Widget couche = CoucheFinSeance(
@@ -76,6 +81,7 @@ Future<void> _monter(
             couche,
             surcharges: <Override>[
               horlogeChronoProvider.overrideWithValue(horloge.lire),
+              heureServeurConnueProvider.overrideWithValue(heureServeur),
               joueurClocheProvider.overrideWithValue(cloche),
             ],
           )
@@ -566,6 +572,70 @@ void main() {
       await _avancer(tester, horloge, margeCoupureLocale);
       expect(coupures, 1);
       await _avancer(tester, horloge, const Duration(minutes: 5));
+      expect(coupures, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    // Revue adverse du 04/12 (B, arbitrage) : sans heure du serveur, aucune
+    // sortie locale ; un appareil en avance ne fait jamais sortir avant la
+    // coupure.
+    testWidgets('B : sans ancre du serveur, aucune sortie locale, meme '
+        'longtemps apres l\'heure de la coupure', (WidgetTester tester) async {
+      final DateTime coupure = _fin.add(const Duration(minutes: 10));
+      final _Horloge horloge = _Horloge(
+        coupure.subtract(const Duration(seconds: 30)),
+      );
+      int coupures = 0;
+      await _monter(
+        tester,
+        horloge: horloge,
+        cloche: _ClocheFactice(),
+        bornes: _bornes(10),
+        enseignant: true,
+        heureServeur: false,
+        surCoupure: () => coupures++,
+      );
+      await _avancer(tester, horloge, const Duration(seconds: 30));
+      await _avancer(tester, horloge, margeCoupureLocale);
+      await _avancer(tester, horloge, const Duration(minutes: 5));
+      expect(coupures, 0);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('B : l\'heure du serveur arrive apres la coupure : '
+        'l\'evaluation est relancee et la sortie locale a lieu une fois', (
+      WidgetTester tester,
+    ) async {
+      final DateTime coupure = _fin.add(const Duration(minutes: 10));
+      final _Horloge horloge = _Horloge(
+        coupure.add(const Duration(minutes: 1)),
+      );
+      final Completer<AncreServeur?> reponse = Completer<AncreServeur?>();
+      final ProviderContainer conteneur = ProviderContainer(
+        overrides: <Override>[
+          horlogeChronoProvider.overrideWithValue(horloge.lire),
+          ancreServeurMesureeProvider.overrideWith((Ref _) => reponse.future),
+          joueurClocheProvider.overrideWithValue(_ClocheFactice()),
+        ],
+      );
+      addTearDown(conteneur.dispose);
+      int coupures = 0;
+      await _monter(
+        tester,
+        horloge: horloge,
+        cloche: _ClocheFactice(),
+        bornes: _bornes(10),
+        enseignant: true,
+        conteneur: conteneur,
+        surCoupure: () => coupures++,
+      );
+      await tester.pump(const Duration(minutes: 2));
+      expect(coupures, 0, reason: 'pas d\'heure du serveur : pas de sortie');
+      reponse.complete(
+        AncreServeur(serveurUtc: horloge.maintenant, appareil: DateTime.now()),
+      );
+      await tester.pump();
+      await tester.pump();
       expect(coupures, 1);
       await tester.pumpWidget(const SizedBox());
     });

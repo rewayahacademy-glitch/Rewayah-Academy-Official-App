@@ -50,7 +50,8 @@ import '../../core/video/video_session_provider.dart' show AccesSalle;
 import '../../core/widgets/bandeau_attention.dart';
 import '../../core/widgets/status_pill.dart';
 import '../salle_seance/annonce_geste.dart' show entreeParLeHaut;
-import '../salle_seance/chrono_salle.dart' show horlogeChronoProvider;
+import '../salle_seance/chrono_salle.dart'
+    show heureServeurConnueProvider, horlogeChronoProvider;
 import '../salle_seance/depuis_salle.dart';
 
 /// Ou en est la fin de la seance, vue de la salle.
@@ -264,7 +265,11 @@ class CoucheFinSeance extends ConsumerStatefulWidget {
 
   /// Appele une fois, [margeCoupureLocale] apres l'heure de la coupure, si la
   /// salle est encore la (reseau coupe, serveur muet) : la salle se quitte
-  /// d'elle-meme et l'ecran de fin prend la main.
+  /// d'elle-meme et l'ecran de fin prend la main. Revue adverse du 04/12
+  /// (B, arbitrage) : seulement avec une heure du serveur
+  /// ([heureServeurConnueProvider]) ; sans elle, l'horloge de l'appareil
+  /// pourrait faire sortir avant la coupure, et seuls la verification et la
+  /// coupure du serveur font foi.
   final VoidCallback? surCoupure;
 
   /// Faux hors de la salle (attente, refus, ecran de fin) : rien n'est dit,
@@ -311,6 +316,14 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance>
   /// La coupure locale deja demandee, une fois.
   bool _coupureDemandee = false;
 
+  bool _heureServeurConnue() {
+    try {
+      return ref.read(heureServeurConnueProvider);
+    } on Object {
+      return false;
+    }
+  }
+
   DateTime _maintenant() {
     try {
       return ref.read(horlogeChronoProvider)().toUtc();
@@ -323,6 +336,18 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Revue adverse du 04/12 (B) : l'heure du serveur qui arrive ou change
+    // relance l'evaluation ; la cloche et le compte a rebours suivent alors
+    // la meme horloge que le chrono.
+    ref
+      ..listenManual<DateTime Function()>(
+        horlogeChronoProvider,
+        (DateTime Function()? _, DateTime Function() _) => _evaluer(),
+      )
+      ..listenManual<bool>(
+        heureServeurConnueProvider,
+        (bool? _, bool _) => _evaluer(),
+      );
     _evaluer();
   }
 
@@ -395,7 +420,10 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance>
     // Point 4 : l'heure de la coupure est passee depuis la marge et la salle
     // est encore la (reseau coupe, serveur muet) : elle se quitte
     // d'elle-meme, une fois.
-    final DateTime? coupureLocale = coupure?.add(margeCoupureLocale);
+    final bool heureServeur = _heureServeurConnue();
+    final DateTime? coupureLocale = heureServeur
+        ? coupure?.add(margeCoupureLocale)
+        : null;
     if (coupureLocale != null &&
         !maintenant.isBefore(coupureLocale) &&
         !_coupureDemandee) {

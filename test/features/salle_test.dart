@@ -70,7 +70,7 @@ import 'package:rewayah_academy/features/salle_enseignant/page_coran_salle.dart'
 import 'package:rewayah_academy/features/salle_seance/barre_outils_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/bornes_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart'
-    show horlogeChronoProvider;
+    show heureServeurConnueProvider, horlogeChronoProvider;
 import 'package:rewayah_academy/features/salle_seance/commandes_pedagogiques.dart'
     show DeclencheurCommandes;
 import 'package:rewayah_academy/features/salle_seance/depuis_salle.dart';
@@ -2665,6 +2665,7 @@ void main() {
             role: AppRole.teacher,
           ),
           horlogeChronoProvider.overrideWithValue(() => maintenant),
+          heureServeurConnueProvider.overrideWithValue(true),
         ],
       );
       moteur.poser(EtatSalle.connecte);
@@ -2714,6 +2715,7 @@ void main() {
             role: AppRole.teacher,
           ),
           horlogeChronoProvider.overrideWithValue(() => maintenant),
+          heureServeurConnueProvider.overrideWithValue(true),
         ],
       );
       moteur.poser(EtatSalle.connecte);

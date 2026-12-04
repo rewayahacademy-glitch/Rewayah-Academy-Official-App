@@ -54,6 +54,15 @@ final Provider<DateTime Function()> horlogeChronoProvider =
       return () => ancre.a(appareil()).toUtc();
     });
 
+/// Vrai quand l'horloge du chrono repose sur une heure du serveur (une ancre
+/// a ete recue). FERMETURE-15, revue adverse du 04/12 (B, arbitrage du
+/// pilote) : sans elle, aucune sortie locale de la salle ; seules la
+/// verification aupres du serveur et la coupure du serveur font foi. Les
+/// tests la remplacent avec [horlogeChronoProvider].
+final Provider<bool> heureServeurConnueProvider = Provider<bool>(
+  (Ref ref) => ref.watch(ancreServeurMesureeProvider).value != null,
+);
+
 /// Le chrono de la salle, pour les [bornes] d'une seance.
 class ChronoSalle extends StatefulWidget {
   /// Cree le chrono.

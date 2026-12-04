@@ -26,7 +26,7 @@ import 'package:rewayah_academy/core/tc_horloge/chrono_seance.dart';
 import 'package:rewayah_academy/features/salle/fin_seance_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/actions_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart'
-    show horlogeChronoProvider;
+    show heureServeurConnueProvider, horlogeChronoProvider;
 import 'package:rewayah_academy/features/salle_seance/resultat_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/salle_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
@@ -128,6 +128,7 @@ Future<void> _prendre(
       ecran,
       surcharges: <Override>[
         horlogeChronoProvider.overrideWithValue(() => instant),
+        heureServeurConnueProvider.overrideWithValue(true),
         joueurClocheProvider.overrideWithValue(_Cloche()),
       ],
     ),
