@@ -18,6 +18,10 @@
 --     disent desormais quand s'ouvre l'AVANT-SALLE (bouton « Rejoindre » visible, essai de la camera et du
 --     micro sur l'appareil, sans aucune connexion a LiveKit). L'application lit toujours la meme horloge ;
 --     seule la porte du jeton est plus etroite.
+--   * DEUX SOURCES du chiffre 5 (revue du pilote, 04/12/2026, point 6) : `private.salle_ouverture` (ici, la
+--     seule qui decide) et `seuilEntreeSalle` (lib/core/video/pre_vol.dart, qui ne sert qu'a dire l'heure sur
+--     les cartes ; un test Dart la garde a 5 min). Le `join_opens_at_utc` (debut - 20) des horloges veut dire
+--     « essai possible », jamais « entree ». Changer l'une impose de changer l'autre.
 --
 -- Entretiens et reunions (`entretien`, `reunion`) : rien ne change (leur ouverture reste
 -- `coalesce(join_opens_at, debut - join_window_minutes)`) ; l'ordre du directeur vise la classe. A

@@ -42,6 +42,11 @@ const Duration seuilOuvertureSalle = Duration(minutes: 20);
 /// (`private.salle_ouverture`, migration 20261210211000), qui seul decide ;
 /// ici il ne sert qu'a dire l'heure juste sur les cartes, et l'avant-salle
 /// lit l'heure exacte que le serveur rend en refusant le jeton.
+///
+/// DEUX SOURCES (revue du pilote, 04/12/2026, point 6) : ce chiffre et
+/// `private.salle_ouverture` (le serveur, qui decide) ; changer l'un impose
+/// l'autre, un test les garde egaux. Le `join_opens_at_utc` (debut - 20) des
+/// horloges serveur veut dire « essai possible », jamais « entree ».
 const Duration seuilEntreeSalle = Duration(minutes: 5);
 
 /// C1-FENETRE : vrai quand il reste plus de [seuilEntreeSalle] avant le
