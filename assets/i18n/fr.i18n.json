@@ -1349,7 +1349,8 @@
       "valider": "Valider le code",
       "erreurLongueur": "Il manque des chiffres : le code en compte 6. Saisissez-le en entier, tel qu'il figure dans le message le plus récent.",
       "erreurCode": "Ce code n'est pas bon ou n'est plus valable. Vérifiez le message le plus récent, ou demandez un nouveau lien.",
-      "erreurReseau": "La vérification n'a pas abouti, sans doute faute de connexion. Réessayez dans un instant."
+      "erreurReseau": "La vérification n'a pas abouti, sans doute faute de connexion. Réessayez dans un instant.",
+      "sansSuite": "Votre code a bien été accepté, mais la page ne s'est pas ouverte. Rechargez la page pour entrer, sans saisir de nouveau code."
     },
     "revoirReponses": "Revoir mes réponses",
     "inscriptionFermee": "Les inscriptions se font pour l'instant sur invitation. Vous avez proposé votre candidature pour enseigner ? Vous recevrez un courriel personnel de notre part : vous n'avez rien à faire. Vous êtes une famille ? Les inscriptions rouvrent bientôt.",

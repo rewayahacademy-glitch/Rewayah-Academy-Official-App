@@ -82,11 +82,7 @@ class SessionControleur extends Notifier<SessionState> {
   SessionState build() {
     final SourceSession source = ref.watch(sourceSessionProvider);
 
-    _abonnement = source.etats().listen((SessionState etat) {
-      if (!_demoActive) {
-        _appliquer(etat);
-      }
-    });
+    _abonner(source);
     ref.onDispose(() => unawaited(_abonnement?.cancel()));
 
     // SALLE-ROBUSTE : la memoire de la salle appartient a la personne
@@ -100,6 +96,46 @@ class SessionControleur extends Notifier<SessionState> {
     });
 
     return const SessionState.chargement();
+  }
+
+  /// S'abonne aux etats de [source].
+  ///
+  /// L1-SESSION (audit A1, P0-A, 03/12/2026) : une erreur du flux est
+  /// journalisee et n'arrete rien (`cancelOnError` reste faux) ; un flux qui
+  /// se ferme quand meme est note, et [relireSession] s'y reabonne.
+  void _abonner(SourceSession source) {
+    _fluxFerme = false;
+    _abonnement = source.etats().listen(
+      (SessionState etat) {
+        if (!_demoActive) {
+          _appliquer(etat);
+        }
+      },
+      onError: journaliserErreurFluxSession,
+      onDone: () => _fluxFerme = true,
+    );
+  }
+
+  bool _fluxFerme = false;
+
+  /// Relit la session courante a la source et la publie, sans attendre un
+  /// evenement du flux (L1-SESSION, P0-A).
+  ///
+  /// Appelee juste apres un code de connexion accepte par le serveur : la
+  /// session existe dans ce navigateur, et l'ecran doit avancer meme si le
+  /// flux d'authentification n'en dit rien (flux ferme, evenement perdu).
+  /// Si le flux s'etait ferme, on s'y reabonne.
+  Future<void> relireSession() async {
+    final SourceSession source = ref.read(sourceSessionProvider);
+    final SessionState etat = await source.etats().first;
+    if (!ref.mounted || _demoActive) {
+      return;
+    }
+    _appliquer(etat);
+    if (_fluxFerme) {
+      await _abonnement?.cancel();
+      _abonner(source);
+    }
   }
 
   /// Ouvre une session locale de demonstration sans contacter Supabase.
