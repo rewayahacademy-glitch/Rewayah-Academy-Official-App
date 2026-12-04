@@ -145,10 +145,13 @@ class SettingRow extends StatelessWidget {
               ),
             );
             // Le titre nomme deja la ligne (libelle du lien) : il n'est pas
-            // lu deux fois.
-            final Widget titre = lien && !fusion
-                ? ExcludeSemantics(child: texte(title, styleTitre))
-                : texte(title, styleTitre);
+            // lu deux fois. WEB-BUREAU, B4 : un titre long (une phrase
+            // d'etat, FLUIDITE-0) garde lui aussi la largeur de lecture.
+            final Widget titre = lecture(
+              lien && !fusion
+                  ? ExcludeSemantics(child: texte(title, styleTitre))
+                  : texte(title, styleTitre),
+            );
             final Widget ecartLegende = nue ? Ecart.vSm : Ecart.vXs;
             final Widget? icone = icon == null
                 ? null
