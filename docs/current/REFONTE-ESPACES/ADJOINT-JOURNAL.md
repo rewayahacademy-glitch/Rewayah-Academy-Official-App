@@ -386,3 +386,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 21:09Z : #834 (docs) fusionnée.
 
 - 21:10Z : #795 (plan d orchestration, brouillon) en conflit avec main sur CLAUDE.md (modifié par #834). À signaler avec le déploiement.
+
+- 21:24Z : déploiement de 06fc3335 : Vercel success (21:14Z), Edge Functions success ; Supabase Preview failure ancienne (« Remote migration versions not found », déjà sur e1695957 et 6fb00eb6). main est maintenant 4217ea8f (#834, #837). Migrations non confirmées : rappel envoyé. En conflit : #810, #806, #795, #814 (à fermer).
