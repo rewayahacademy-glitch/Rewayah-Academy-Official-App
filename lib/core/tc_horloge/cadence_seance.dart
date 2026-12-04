@@ -12,7 +12,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../controle/service_controle.dart' show graceApresFin;
-import '../video/pre_vol.dart' show seuilOuvertureSalle;
+import '../video/pre_vol.dart' show seuilEntreeSalle, seuilOuvertureSalle;
 
 /// Les instants ou l'etat d'une seance change : ouverture de la salle (le
 /// seuil unique [seuilOuvertureSalle]), debut, fin prevue, fin de la grace.
@@ -22,6 +22,16 @@ List<DateTime> basculesSeance(DateTime debut, DateTime fin) => <DateTime>[
   fin,
   fin.add(graceApresFin),
 ];
+
+/// [basculesSeance] plus l'entree dans la salle a T-5 ([seuilEntreeSalle]) :
+/// le bouton passe de « Essayer la camera et le micro » a « Rejoindre la
+/// salle » a l'instant exact (C1-FENETRE, revue du pilote du 04/12/2026,
+/// point 2). Pour les ecrans qui ne font que se redessiner aux bascules
+/// (Journee, Mes classes) : un ecran qui RELIT a chaque bascule garde
+/// [basculesSeance], aucune lecture n'est ajoutee (consigne 29).
+List<DateTime> basculesEntreeSeance(DateTime debut, DateTime fin) =>
+    <DateTime>[...basculesSeance(debut, fin), debut.subtract(seuilEntreeSalle)]
+      ..sort();
 
 /// Reconstruit [constructeur] a la prochaine bascule de [instants] et a chaque
 /// minute pleine, avec l'heure lue par [lire].

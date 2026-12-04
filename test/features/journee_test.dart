@@ -842,6 +842,29 @@ void main() {
       },
     );
 
+    test('C1-FENETRE : de T-20 a T-5, « Essayer la camera et le micro »', () {
+      final EmplacementEntree e = emplacementJournee(
+        ligne(EtatEntree.fenetreOuverte),
+        nomClasse: 'An-Nour',
+        cta: EtatCtaSeance.rejoindre,
+        essaiSeulement: true,
+      );
+      expect(e.estBouton, isTrue);
+      expect(e.libelle, t.avantSalle.essayerBouton);
+      expect(e.libelleLecteur, t.avantSalle.essayerLecteur(classe: 'An-Nour'));
+      expect(e.essaiSeulement, isTrue);
+      // L'essai ne vaut que pour « Rejoindre » : le cahier reste le cahier.
+      expect(
+        emplacementJournee(
+          ligne(EtatEntree.terminee),
+          nomClasse: 'An-Nour',
+          cta: EtatCtaSeance.remplirCahier,
+          essaiSeulement: true,
+        ).libelle,
+        t.enseignant.journee.remplirCahier,
+      );
+    });
+
     test(
       'temps ecoule, cahier non depose : Remplir le cahier, obligatoire',
       () {
@@ -1298,8 +1321,48 @@ void main() {
       maintenant = DateTime(2026, 9, 28, 17, 11);
       await tester.pump(const Duration(minutes: 1));
       await tester.pumpAndSettle();
-      expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
+      // C1-FENETRE : de T-20 a T-5, l'essai de la camera et du micro.
+      expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
+      expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
       expect(find.text(t.enseignant.journee.preparerSeance), findsNothing);
+    });
+
+    testWidgets('C1-FENETRE : a T-15 « Essayer la camera et le micro », a '
+        'T-5 pile « Rejoindre la salle », sans recharger', (
+      WidgetTester tester,
+    ) async {
+      final DateTime debut = _anNour().debut;
+      DateTime maintenant = debut.subtract(const Duration(minutes: 15));
+      _fenetre(tester, const Size(390, 2400));
+      await tester.pumpWidget(
+        hote(
+          const JourneePage(),
+          surcharges: _surcharges(
+            horloge: () => maintenant,
+            enseignant: FauxServiceEnseignant()
+              ..groupesRendus = DonneesEnseignantDemo.groupes()
+              ..seancesRendues = <SeanceEnseignant>[_anNour()],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
+      expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
+      // T-5 pile : la bascule est vue a l'instant, pas a la minute suivante.
+      maintenant = debut.subtract(const Duration(minutes: 5, seconds: 20));
+      await tester.pump(const Duration(minutes: 9, seconds: 40));
+      await tester.pump();
+      expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
+      maintenant = debut.subtract(const Duration(minutes: 5));
+      await tester.pump(const Duration(seconds: 20));
+      await tester.pump();
+      expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
+      expect(find.text(t.avantSalle.essayerBouton), findsNothing);
+      // T-4 : toujours « Rejoindre la salle ».
+      maintenant = debut.subtract(const Duration(minutes: 4));
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pump();
+      expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
     });
 
     testWidgets('pas de bouton a T-21, le bouton a T-20 pile : le minuteur '
@@ -1331,11 +1394,11 @@ void main() {
       await tester.pump(const Duration(minutes: 1));
       await tester.pump();
       expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
-      // 40 s plus tard, T-20 pile : le bouton.
+      // 40 s plus tard, T-20 pile : le bouton (l'essai, C1-FENETRE).
       maintenant = ouverture;
       await tester.pump(const Duration(seconds: 40));
       await tester.pump();
-      expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
+      expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
     });
 
     final List<(String, Size, double, Brightness)>

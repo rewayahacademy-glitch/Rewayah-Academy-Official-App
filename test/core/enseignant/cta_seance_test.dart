@@ -380,4 +380,44 @@ void main() {
       );
     });
   });
+
+  group('C1-FENETRE : essai de T-20 a T-5, salle a T-5', () {
+    CtaSeance a(DateTime m) => ctaSeance(
+      maintenant: m,
+      debut: _debut,
+      fin: _fin,
+      cahierDepose: false,
+      statut: StatutSeance.planifiee,
+      fenetreAcces: const Duration(minutes: 20),
+      graceApresFin: _grace,
+    );
+
+    test('T-15 : Rejoindre, mais l avant-salle seule', () {
+      final CtaSeance c = a(_debut.subtract(const Duration(minutes: 15)));
+      expect(c.etat, EtatCtaSeance.rejoindre);
+      expect(c.essaiSeulement, isTrue);
+    });
+
+    test('T-5 pile et T-4 : la salle, plus l essai', () {
+      for (final Duration avant in <Duration>[
+        const Duration(minutes: 5),
+        const Duration(minutes: 4),
+      ]) {
+        final CtaSeance c = a(_debut.subtract(avant));
+        expect(c.etat, EtatCtaSeance.rejoindre);
+        expect(c.essaiSeulement, isFalse);
+      }
+      // Une seconde avant T-5 : encore l'essai.
+      expect(
+        a(_debut.subtract(const Duration(minutes: 5, seconds: 1)))
+            .essaiSeulement,
+        isTrue,
+      );
+    });
+
+    test('en direct et apres : jamais l essai', () {
+      expect(a(_debut).essaiSeulement, isFalse);
+      expect(a(_fin.add(const Duration(minutes: 1))).essaiSeulement, isFalse);
+    });
+  });
 }

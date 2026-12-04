@@ -425,6 +425,40 @@ void main() {
       expect(rejoindre, findsOneWidget);
     });
 
+    testWidgets('C1-FENETRE : a T-15 « Essayer la camera et le micro », a '
+        'T-5 pile puis T-4 « Rejoindre la salle », sans recharger', (
+      WidgetTester tester,
+    ) async {
+      DateTime maintenant = t0.subtract(const Duration(minutes: 15));
+      await monter(tester, () => maintenant);
+      expect(rejoindre, findsOneWidget);
+      expect(
+        find.descendant(
+          of: rejoindre,
+          matching: find.text(t.avantSalle.essayerBouton),
+        ),
+        findsOneWidget,
+      );
+      // T-5 pile : la bascule se voit a l'instant.
+      maintenant = t0.subtract(const Duration(minutes: 5, seconds: 20));
+      await tester.pump(const Duration(minutes: 9, seconds: 40));
+      expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
+      maintenant = t0.subtract(const Duration(minutes: 5));
+      await tester.pump(const Duration(seconds: 20));
+      expect(find.text(t.avantSalle.essayerBouton), findsNothing);
+      expect(
+        find.descendant(
+          of: rejoindre,
+          matching: find.text(t.enseignant.journee.rejoindreSalle),
+        ),
+        findsOneWidget,
+      );
+      maintenant = t0.subtract(const Duration(minutes: 4));
+      await tester.pump(const Duration(minutes: 1));
+      expect(find.text(t.avantSalle.essayerBouton), findsNothing);
+      expect(rejoindre, findsOneWidget);
+    });
+
     testWidgets('la ligne : « jour heure · dans … », l effectif', (
       WidgetTester tester,
     ) async {

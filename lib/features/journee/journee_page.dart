@@ -206,7 +206,7 @@ class _JourneePageEtat extends ConsumerState<JourneePage> {
       lire: lire,
       instants: <DateTime>[
         for (final SeanceEnseignant s in seances)
-          ...basculesSeance(s.debut, s.fin),
+          ...basculesEntreeSeance(s.debut, s.fin),
       ],
       constructeur: (DateTime maintenant) => PageShell(
         titre: t.enseignant.journee.titre,
@@ -692,6 +692,7 @@ EmplacementEntree emplacementJournee(
   required EtatCtaSeance cta,
   EtatAbsence? absence,
   bool parSeance = false,
+  bool essaiSeulement = false,
 }) {
   // ENS-13 : une absence declaree (hors « Demande annulee », ou l'enseignant
   // assure de nouveau la seance) ne laisse que « Voir la Classe » (E11, doc 04
@@ -704,10 +705,18 @@ EmplacementEntree emplacementJournee(
   // etait une ligne ou deja un bouton.
   final String? contexte = base.estBouton ? base.detail : base.libelle;
   final EtatCtaSeance voulu = absent ? EtatCtaSeance.voirClasse : cta;
+  final bool essai = essaiSeulement && voulu == EtatCtaSeance.rejoindre;
   final (String libelle, String lecteur, String? detail) = switch (voulu) {
     EtatCtaSeance.preparer => (
       t.enseignant.journee.preparerSeance,
       t.enseignant.journee.preparerSeanceLecteur(classe: deDevant(nomClasse)),
+      contexte,
+    ),
+    // C1-FENETRE (revue du pilote, 04/12/2026, point 2) : de T-20 a T-5, le
+    // bouton dit ce qu'il fait ; « Rejoindre la salle » a T-5.
+    EtatCtaSeance.rejoindre when essai => (
+      t.avantSalle.essayerBouton,
+      t.avantSalle.essayerLecteur(classe: nomClasse),
       contexte,
     ),
     EtatCtaSeance.rejoindre => (
@@ -770,6 +779,7 @@ EmplacementEntree emplacementJournee(
     detail: detail,
     annonce: base.annonce,
     avisDst: base.avisDst,
+    essaiSeulement: essai,
   );
 }
 
@@ -853,6 +863,7 @@ class _CarteProchaineSeance extends ConsumerWidget {
       ),
       nomClasse: nom,
       cta: cta.etat,
+      essaiSeulement: cta.essaiSeulement,
       absence: absence,
       // CAHIER-C3-LISTE : la regle de CETTE seance, rendue par le serveur.
       parSeance:

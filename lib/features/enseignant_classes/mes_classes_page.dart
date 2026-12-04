@@ -235,7 +235,7 @@ class MesClassesPage extends ConsumerWidget {
         lire: ref.watch(maintenantJourneeProvider),
         instants: <DateTime>[
           for (final SeanceEnseignant s in seances)
-            ...basculesSeance(s.debut, s.fin),
+            ...basculesEntreeSeance(s.debut, s.fin),
         ],
         constructeur: (DateTime maintenant) {
           final List<ClasseListee> lignes = classesTriees(
@@ -436,6 +436,9 @@ class ClasseALaUne extends StatelessWidget {
     final String groupeId = classe.groupe.id;
     final bool rejoindre =
         cta?.etat == EtatCtaSeance.rejoindre && seance != null;
+    // C1-FENETRE (revue du pilote, 04/12/2026, point 2) : de T-20 a T-5, le
+    // bouton dit ce qu'il fait ; « Rejoindre la salle » a T-5.
+    final bool essai = cta?.essaiSeulement ?? false;
     return AppCard(
       dominante: true,
       onPress: onOuvrir,
@@ -443,10 +446,14 @@ class ClasseALaUne extends StatelessWidget {
       actions: rejoindre
           ? ActionPrincipale(
               key: const ValueKey<String>('classes-rejoindre'),
-              libelle: t.enseignant.journee.rejoindreSalle,
-              libelleSemantique: t.enseignant.journee.rejoindreSalleLecteur(
-                classe: classe.groupe.libelle,
-              ),
+              libelle: essai
+                  ? t.avantSalle.essayerBouton
+                  : t.enseignant.journee.rejoindreSalle,
+              libelleSemantique: essai
+                  ? t.avantSalle.essayerLecteur(classe: classe.groupe.libelle)
+                  : t.enseignant.journee.rejoindreSalleLecteur(
+                      classe: classe.groupe.libelle,
+                    ),
               pleineLargeur: true,
               onPress: () {
                 final GoRouter routeur = GoRouter.of(context);

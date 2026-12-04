@@ -51,6 +51,8 @@ import 'package:rewayah_academy/core/widgets/selecteur_profils.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/core/widgets/status_pill.dart';
 import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.dart';
+import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart'
+    show AncreServeur, ancreServeurMesureeProvider, horlogeAppareilProvider;
 import 'package:rewayah_academy/features/accueil_famille/bandeau_blocage.dart';
 import 'package:rewayah_academy/features/accueil_famille/bloc_seance.dart';
 import 'package:rewayah_academy/features/accueil_famille/carte_choisir_classe.dart';
@@ -1452,6 +1454,61 @@ void main() {
       await tester.pump();
       expect(port.lectures, greaterThan(lues), reason: 'relue a la bascule');
       expect(rejoindre, findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    // C1-FENETRE, revue du pilote (04/12/2026, point 5) : « Rejoindre la
+    // salle avec » parait a T-5 pile, pas au battement de 30 s suivant. La
+    // seance est connue de la famille (chemin 1) : l'instant est celui de
+    // l'ancre serveur, avance par l'horloge simulee du test.
+    testWidgets('seance de la famille : a T-5 moins 1 s « Essayer … avec », a '
+        'T-5 pile « Rejoindre la salle avec », sans recharger', (
+      WidgetTester tester,
+    ) async {
+      final DateTime debut = instantServeurFige.add(
+        const Duration(minutes: 5, seconds: 10),
+      );
+      await _monter(
+        tester,
+        depart: Routes.tuteurAccueil,
+        seances: <SeanceFamille>[
+          _prochaine(avant: debut.difference(instantServeurFige)),
+          _passee(),
+        ],
+        autres: <Override>[
+          horlogeAppareilProvider.overrideWithValue(
+            () => tester.binding.clock.now(),
+          ),
+        ],
+      );
+      final AncreServeur ancre = ProviderScope.containerOf(
+        tester.element(find.byType(AccueilFamillePage)),
+      ).read(ancreServeurMesureeProvider).value!;
+      DateTime serveur() => ancre.a(tester.binding.clock.now());
+      final Finder bouton = find.descendant(
+        of: find.byKey(AccueilFamillePage.rejoindreKey),
+        matching: find.byType(ActionPrincipale),
+      );
+      String libelle() => tester.widget<ActionPrincipale>(bouton).libelle;
+      expect(libelle(), t.avantSalle.essayerAvec(prenom: 'Élève A1'));
+      final Duration avantEntree = debut
+          .subtract(const Duration(minutes: 5))
+          .difference(serveur());
+      expect(avantEntree, greaterThan(const Duration(seconds: 1)));
+      await tester.pump(avantEntree - const Duration(seconds: 1));
+      await tester.pump();
+      expect(
+        libelle(),
+        t.avantSalle.essayerAvec(prenom: 'Élève A1'),
+        reason: 'T-5 moins 1 s',
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(
+        libelle(),
+        t.classe.seance.rejoindreAvec(prenom: 'Élève A1'),
+        reason: 'T-5 pile',
+      );
       await tester.pumpWidget(const SizedBox());
     });
   });

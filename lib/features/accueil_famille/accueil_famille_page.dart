@@ -45,6 +45,7 @@ import '../../core/tc_parcours/port_travail_a_venir.dart';
 import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/video/pre_vol.dart' show seuilEntreeSalle;
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/etat_systeme.dart';
@@ -383,10 +384,154 @@ class _ContenuEtat extends ConsumerState<_Contenu> {
   }
 }
 
-/// Le corps de l'Accueil pour le profil [eleveId] : tout ce qu'il lit est deja
-/// arrive (`_Contenu` ouvre la porte), il ne rend donc aucun etat intermediaire.
+/// C1-FENETRE (revue du pilote, 04/12/2026, point 5) : l'Accueil change a
+/// T-5 pile, pas jusqu'a 30 s plus tard (battement de l'ancre). La bascule de
+/// la seance du profil (debut moins [seuilEntreeSalle], comme
+/// `CadenceSeance`) arme un seul minuteur ; a son heure, le corps se refait
+/// avec l'instant serveur de la bascule. Aucune lecture ajoutee.
 class _CorpsAccueil extends ConsumerWidget {
   const _CorpsAccueil({
+    required this.profils,
+    required this.eleveId,
+    required this.selectionId,
+    required this.maintenantServeurUtc,
+    required this.onOuvrirEspaceEleve,
+    required this.titulaireId,
+  });
+
+  final List<ProfilEleveFoyer> profils;
+  final String eleveId;
+  final String selectionId;
+  final DateTime? maintenantServeurUtc;
+  final VoidCallback? onOuvrirEspaceEleve;
+  final String? titulaireId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final SalleDeLEleve salle = ref.watch(
+      salleDeLEleveProvider((
+        eleveId: eleveId,
+        maintenantServeurUtc: maintenantServeurUtc,
+      )),
+    );
+    final DateTime? debut =
+        salle.seance?.debutUtc ??
+        salle.horlogeClasse?.debutUtc ??
+        ref.watch(prochaineSeanceProvider(eleveId)).value?.debutUtc;
+    return MaintenantABascule(
+      maintenantServeurUtc: maintenantServeurUtc,
+      // L'instant de la coquille peut dater de son dernier battement (30 s) :
+      // le minuteur se regle sur l'heure du serveur de cet instant-ci, lue
+      // dans l'ancre deja mesuree (aucune lecture ajoutee).
+      lireMaintenant: () => ref
+          .read(ancreServeurMesureeProvider)
+          .value
+          ?.a(ref.read(horlogeAppareilProvider)()),
+      bascules: <DateTime>[
+        if (debut != null) debut.toUtc().subtract(seuilEntreeSalle),
+      ],
+      constructeur: (DateTime? maintenant) => _CorpsAccueilA(
+        profils: profils,
+        eleveId: eleveId,
+        selectionId: selectionId,
+        maintenantServeurUtc: maintenant,
+        onOuvrirEspaceEleve: onOuvrirEspaceEleve,
+        titulaireId: titulaireId,
+      ),
+    );
+  }
+}
+
+/// Un instant serveur avance a ses [bascules] exactes : un seul minuteur, la
+/// prochaine bascule apres [maintenantServeurUtc] ; a son heure, [constructeur]
+/// recoit l'instant de la bascule. Un nouvel instant venu du parent remplace
+/// la bascule vue (public pour les tests).
+class MaintenantABascule extends StatefulWidget {
+  /// Cree le minuteur de bascule.
+  const MaintenantABascule({
+    required this.maintenantServeurUtc,
+    required this.bascules,
+    required this.constructeur,
+    super.key,
+    this.lireMaintenant,
+  });
+
+  /// L'instant serveur donne par l'ecran (ancre), ou `null`.
+  final DateTime? maintenantServeurUtc;
+
+  /// L'heure du serveur a l'instant ou le minuteur s'arme, quand elle se lit
+  /// (ancre et temps ecoule depuis sa reception) : [maintenantServeurUtc] peut
+  /// dater de quelques secondes. `null` : on s'en tient a l'instant donne.
+  final DateTime? Function()? lireMaintenant;
+
+  /// Les instants serveur ou l'etat change.
+  final List<DateTime> bascules;
+
+  /// L'ecran, a l'instant donne.
+  final Widget Function(DateTime? maintenant) constructeur;
+
+  @override
+  State<MaintenantABascule> createState() => _MaintenantABasculeEtat();
+}
+
+class _MaintenantABasculeEtat extends State<MaintenantABascule> {
+  Timer? _minuteur;
+  DateTime? _vue;
+
+  DateTime? get _maintenant {
+    final DateTime? parent = widget.maintenantServeurUtc;
+    final DateTime? vue = _vue;
+    if (parent == null) return null;
+    return vue != null && vue.isAfter(parent) ? vue : parent;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _armer();
+  }
+
+  @override
+  void didUpdateWidget(MaintenantABascule ancien) {
+    super.didUpdateWidget(ancien);
+    _armer();
+  }
+
+  void _armer() {
+    _minuteur?.cancel();
+    final DateTime? m = _maintenant;
+    if (m == null) return;
+    DateTime? prochaine;
+    for (final DateTime b in widget.bascules) {
+      if (b.isAfter(m) && (prochaine == null || b.isBefore(prochaine))) {
+        prochaine = b;
+      }
+    }
+    if (prochaine == null) return;
+    final DateTime cible = prochaine;
+    final DateTime depuis = widget.lireMaintenant?.call() ?? m;
+    final Duration attente = cible.difference(depuis);
+    _minuteur = Timer(attente.isNegative ? Duration.zero : attente, () {
+      if (!mounted) return;
+      setState(() => _vue = cible);
+      _armer();
+    });
+  }
+
+  @override
+  void dispose() {
+    _minuteur?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.constructeur(_maintenant);
+}
+
+/// Le corps de l'Accueil pour le profil [eleveId] : tout ce qu'il lit est deja
+/// arrive (`_Contenu` ouvre la porte), il ne rend donc aucun etat intermediaire.
+class _CorpsAccueilA extends ConsumerWidget {
+  const _CorpsAccueilA({
     required this.profils,
     required this.eleveId,
     required this.selectionId,

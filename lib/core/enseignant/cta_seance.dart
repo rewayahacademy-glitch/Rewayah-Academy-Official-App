@@ -21,6 +21,7 @@ library;
 
 import '../domain/enums.dart';
 import '../tc_horloge/fenetre_seance.dart';
+import '../video/pre_vol.dart' show seuleAvantSalleOuverte;
 import 'modeles_enseignant.dart';
 
 /// Le sens du bouton principal d'une seance.
@@ -46,7 +47,11 @@ enum EtatCtaSeance {
 /// L'etat du bouton, avec ce qu'il faut pour la pastille.
 class CtaSeance {
   /// Cree un etat de bouton.
-  const CtaSeance({required this.etat, required this.enDirect});
+  const CtaSeance({
+    required this.etat,
+    required this.enDirect,
+    this.essaiSeulement = false,
+  });
 
   /// Le sens du bouton.
   final EtatCtaSeance etat;
@@ -54,6 +59,11 @@ class CtaSeance {
   /// Vrai quand la seance se tient (de T0 a la fermeture de la salle,
   /// prolongation comprise) : la pastille « En direct » se montre.
   final bool enDirect;
+
+  /// C1-FENETRE (revue du pilote, 04/12/2026, point 2) : vrai de T-20 a T-5,
+  /// quand [etat] vaut [EtatCtaSeance.rejoindre] mais que seule l'avant-salle
+  /// est ouverte : le bouton dit « Essayer la camera et le micro ».
+  final bool essaiSeulement;
 }
 
 /// Ce que la base dit de la salle, a partir du statut de la seance.
@@ -105,9 +115,12 @@ CtaSeance ctaSeance({
       etat: EtatCtaSeance.preparer,
       enDirect: false,
     ),
-    PhaseSeance.salleOuverte || PhaseSeance.attenteAvantT0 => const CtaSeance(
+    PhaseSeance.salleOuverte || PhaseSeance.attenteAvantT0 => CtaSeance(
       etat: EtatCtaSeance.rejoindre,
       enDirect: false,
+      essaiSeulement:
+          phase == PhaseSeance.salleOuverte &&
+          seuleAvantSalleOuverte(fenetre.debutUtc.difference(instant)),
     ),
     PhaseSeance.enCours || PhaseSeance.prolongee => const CtaSeance(
       etat: EtatCtaSeance.rejoindre,
