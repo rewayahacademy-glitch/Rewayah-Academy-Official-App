@@ -324,6 +324,10 @@ class _FeuilleExceptionsPartageEtat
   late final TextEditingController _recherche =
       widget.recherche ?? TextEditingController();
   late String _texteLu = _recherche.text;
+
+  /// La recherche de la derniere lecture reussie (vide : aucune) ; une liste
+  /// vide se dit alors « Personne ne correspond », jamais « classe vide ».
+  String _rechercheLue = '';
   final Map<String, PartageEleve> _eleves = <String, PartageEleve>{};
   Timer? _attente;
   Object? _erreur;
@@ -379,17 +383,19 @@ class _FeuilleExceptionsPartageEtat
       _chargement = true;
       _erreur = null;
     });
+    final String recherche = _recherche.text;
     try {
       final PartageClasse p = await ref
           .read(portPartagePedagogiqueProvider)
           .partageClasse(
             classeId: widget.classeId,
-            recherche: _recherche.text.trim().isEmpty ? null : _recherche.text,
+            recherche: recherche.trim().isEmpty ? null : recherche,
           );
       if (!mounted) {
         return;
       }
       setState(() {
+        _rechercheLue = recherche.trim();
         _eleves
           ..clear()
           ..addEntries(
@@ -528,6 +534,14 @@ class _FeuilleExceptionsPartageEtat
             onPress: () => unawaited(_lire()),
           ),
         ],
+      ];
+    } else if (_eleves.isEmpty && _rechercheLue.isNotEmpty) {
+      // FLUIDITE-2 (pilote, 04/12/2026, arbitrage 3) : une recherche sans
+      // resultat dit une phrase vraie ; cle commune de FORM-L2.
+      corps = <Widget>[
+        phrase(
+          t.commun.selecteurPersonne.aucunResultat(recherche: _rechercheLue),
+        ),
       ];
     } else if (_eleves.isEmpty) {
       corps = <Widget>[phrase(l.classeVide)];

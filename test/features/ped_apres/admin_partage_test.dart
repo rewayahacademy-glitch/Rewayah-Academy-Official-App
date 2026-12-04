@@ -545,6 +545,39 @@ void main() {
     });
   });
 
+  // FLUIDITE-2 (pilote, 04/12/2026, arbitrage 3) : une recherche sans
+  // resultat ne dit plus « Cette classe n'a encore aucun eleve ».
+  testWidgets('exceptions : une recherche sans resultat dit une phrase vraie', (
+    WidgetTester tester,
+  ) async {
+    await _monterGroupe(tester, _serveur(), taille: const Size(900, 2000));
+    await tester.tap(find.text(p.gererExceptions));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('partage-recherche-eleve')),
+      'zzz',
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(t.commun.selecteurPersonne.aucunResultat(recherche: 'zzz')),
+      findsOneWidget,
+    );
+    expect(find.text(p.classeVide), findsNothing);
+    // Effacer la recherche rend la liste, sans phrase d'absence.
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('partage-recherche-eleve')),
+      '',
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.text('Mariam Ali'), findsOneWidget);
+    expect(
+      find.text(t.commun.selecteurPersonne.aucunResultat(recherche: 'zzz')),
+      findsNothing,
+    );
+  });
+
   group('ADM-PED-APR-03 : apercu familial et partage manuel', () {
     testWidgets('l apercu est la projection familiale : memes intitules, '
         'rien d interne', (WidgetTester tester) async {

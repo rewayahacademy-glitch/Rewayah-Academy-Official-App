@@ -69,3 +69,10 @@ rendu sur un telephone ou dans la PWA.
 - Toujours sans clavier dessine dans l'image ; le test « le champ du pays monte en haut de la zone
   visible » simule un clavier de 300 px a 412 et echoue sur c11e3d6900 (Ghana a 672 pour un bas a
   615 ; a 1280, Ghana a 873 pour 800).
+
+04/12/2026, arbitrage 3 du pilote (partage_2_aucun, refaites a 412 et 1280) :
+- Une recherche sans resultat dans les exceptions de partage dit « Personne ne correspond a « zzz » »
+  (cle existante commun.selecteurPersonne.aucunResultat, source tool/libelles_sources.json : « etape
+  FORM-L2 : recherche sans resultat », en fr, en et ar). « Cette classe n'a encore aucun eleve » ne
+  reste que pour une classe vraiment vide (lecture sans recherche). La cle n'a pas de point final :
+  texte deja valide ailleurs, non modifie ici.
