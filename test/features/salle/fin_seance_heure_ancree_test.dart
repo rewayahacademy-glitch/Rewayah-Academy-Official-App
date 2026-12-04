@@ -184,14 +184,19 @@ void main() {
     expect(moteur.fermeturesLocales, 1);
     expect(moteur.departs, departsAvant + 1);
 
-    // (a) L'heure de fin du serveur, jamais celle de l'appareil.
+    // (a) L'heure de fin du serveur, jamais celle de l'appareil ; revue
+    // adverse finale (6) : celle de la fin de la seance (18:00, la cloche),
+    // jamais celle de la coupure.
     expect(find.byType(FinSeanceEnseignant), findsOneWidget);
-    final DateTime finServeur = _coupure.add(margeCoupureLocale);
-    expect(find.text(DepuisSalle.heureDite(finServeur)), findsOneWidget);
-    expect(
-      find.text(DepuisSalle.heureDite(finServeur.add(_avance))),
-      findsNothing,
-    );
+    expect(find.text(DepuisSalle.heureDite(_fin)), findsOneWidget);
+    final DateTime coupureLocale = _coupure.add(margeCoupureLocale);
+    for (final DateTime faux in <DateTime>[
+      _fin.add(_avance),
+      coupureLocale,
+      coupureLocale.add(_avance),
+    ]) {
+      expect(find.text(DepuisSalle.heureDite(faux)), findsNothing);
+    }
 
     // Plus rien ensuite.
     appareil = appareil.add(const Duration(minutes: 5));

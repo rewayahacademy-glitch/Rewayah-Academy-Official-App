@@ -450,6 +450,13 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
         final double? tuiles = _basDesVisages(repere);
         if (tuiles != null && (bas == null || tuiles > bas)) bas = tuiles;
       }
+      // Revue adverse finale du 04/12 (point 5) : sur tablette et
+      // ordinateur, le bandeau se loge dans sa place reservee au-dessus du
+      // contenu (sous l'en-tete, ou en tete de la colonne du contenu de la
+      // vraie salle), jamais sur la lecon.
+      if (!_telephone && _zones.aUneReserve) {
+        bas = _zones.hautDeLaReserve(repere) ?? bas;
+      }
       if (bas != _basZones) setState(() => _basZones = bas);
       _majReserve();
     });
@@ -463,10 +470,12 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
 
   /// Arbitrage du pilote du 04/12, 05:20 (b) : au telephone, la place sous
   /// l'en-tete vaut la hauteur du bandeau et ses deux marges tant qu'il est
-  /// visible, 0 sinon ; tablette et ordinateur : 0, rien ne bouge.
+  /// visible, 0 sinon. Revue adverse finale du 04/12 (point 5) : sur
+  /// tablette et ordinateur de meme, la carte du compte a rebours ne couvre
+  /// plus le contenu de la lecon.
   void _majReserve() {
     double voulu = 0;
-    if (_telephone && _bandeauVisible && _zones.aUneReserve) {
+    if (_bandeauVisible && _zones.aUneReserve) {
       final RenderObject? boite = _cleBandeau.currentContext
           ?.findRenderObject();
       voulu = boite is RenderBox && boite.hasSize && boite.size.height > 0

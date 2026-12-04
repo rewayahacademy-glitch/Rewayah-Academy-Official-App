@@ -1100,11 +1100,19 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       mode: AppMetriques.of(context).mode,
       presence: ref.read(presenceSeanceProvider(widget.seanceId)).value,
       monProfil: ref.read(sessionProvider).profileId,
-      // UX-043 : le serveur a dit la seance terminee. Arbitrage du pilote du
-      // 04/12, 05:20 (a) : sans instant du serveur, l'heure de fin se lit sur
-      // la meme horloge ancree au serveur que le chrono et la coupure.
+      // UX-043 : le serveur a dit la seance terminee. Revue adverse finale
+      // du 04/12 (point 6) : l'heure dite est celle de la fin de la seance
+      // (la fin prevue servie a l'entree, celle de la cloche), jamais celle
+      // de la coupure ; sans fin prevue connue seulement, l'horloge ancree au
+      // serveur (arbitrage de 05:20, a).
       fin: FinSeance(
-        finA: fin ?? ref.read(horlogeChronoProvider)(),
+        finA:
+            fin ??
+            finDeSalle(
+              acces: _acces,
+              bornes: _bornesLues(watch: false),
+            )?.finPrevueUtc ??
+            ref.read(horlogeChronoProvider)(),
         cahierACompleter: true,
       ),
     );

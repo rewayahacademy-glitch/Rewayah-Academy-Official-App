@@ -20,16 +20,29 @@ class RegistreZonesProtegees {
 
   void _retirer(BuildContext zone) => _zones.remove(zone);
 
-  /// Arbitrage du pilote du 04/12, 05:20 (b) : au telephone, la hauteur que
-  /// le bandeau de fin reserve sous l'en-tete pendant qu'il est visible ; 0
-  /// sinon. Posee par la couche, lue par [ReserveFinSeance].
+  /// Arbitrage du pilote du 04/12, 05:20 (b) : au telephone, puis (revue
+  /// adverse finale du 04/12, point 5) sur tablette et ordinateur, la
+  /// hauteur que le bandeau de fin reserve au-dessus du contenu pendant qu'il
+  /// est visible ; 0 sinon. Posee par la couche, lue par [ReserveFinSeance].
   final ValueNotifier<double> reserve = ValueNotifier<double>(0);
 
-  int _reserves = 0;
+  final Set<BuildContext> _reserves = <BuildContext>{};
 
-  /// Vrai quand une [ReserveFinSeance] est posee sous l'en-tete : le bandeau
-  /// peut s'y loger, sans rien recouvrir.
-  bool get aUneReserve => _reserves > 0;
+  /// Vrai quand une [ReserveFinSeance] est posee au-dessus du contenu : le
+  /// bandeau peut s'y loger, sans rien recouvrir.
+  bool get aUneReserve => _reserves.isNotEmpty;
+
+  /// Le haut, dans le repere de [repere], de la [ReserveFinSeance] posee ;
+  /// null sans reserve mesurable.
+  double? hautDeLaReserve(RenderBox repere) {
+    if (!repere.hasSize) return null;
+    for (final BuildContext place in _reserves) {
+      final RenderObject? objet = place.findRenderObject();
+      if (objet is! RenderBox || !objet.attached || !objet.hasSize) continue;
+      return objet.localToGlobal(Offset.zero, ancestor: repere).dy;
+    }
+    return null;
+  }
 
   /// Appele quand une zone change de taille (revue finale du 04/12, point
   /// 7 : a 1440 en arabe, l'en-tete grandit apres la mesure de la couche ;
@@ -147,7 +160,8 @@ class RenduSignaleTaille extends RenderProxyBox {
 
 /// Arbitrage du pilote du 04/12, 05:20 (b) : sous l'en-tete de la salle, la
 /// place que le bandeau de fin reserve au telephone pendant qu'il est
-/// visible ; elle s'ouvre et se ferme en douceur ([AppMouvement], zero si les
+/// visible ; revue adverse finale du 04/12 (point 5) : sur ordinateur aussi,
+/// sous l'en-tete ou en tete de la colonne du contenu ([SalleOrdinateur]) ; elle s'ouvre et se ferme en douceur ([AppMouvement], zero si les
 /// animations sont reduites). Hors de la couche de fin, ou a 0, elle ne prend
 /// aucune place.
 class ReserveFinSeance extends StatefulWidget {
@@ -165,14 +179,14 @@ class _ReserveFinSeanceEtat extends State<ReserveFinSeance> {
     super.didChangeDependencies();
     final RegistreZonesProtegees? registre = PorteeZonesProtegees.de(context);
     if (registre == _registre) return;
-    if (_registre != null) _registre!._reserves--;
+    _registre?._reserves.remove(context);
     _registre = registre;
-    if (registre != null) registre._reserves++;
+    registre?._reserves.add(context);
   }
 
   @override
   void dispose() {
-    if (_registre != null) _registre!._reserves--;
+    _registre?._reserves.remove(context);
     super.dispose();
   }
 
