@@ -197,3 +197,5 @@ open(sys.argv[2],'w').write('{\n'+',\n'.join(body)+'\n}\n')
 - #821, tête 6d6bbd36 : CI verte sur la base b2c4aeed, pas sur a732a86b. Signalé au pilote.
 - #795, tête 5309aa83 : le registre a été corrigé sur #829 (« verte sur b2c4aeed, pas sur a732a86b »), après mon signalement.
 - Prochain tour à 05:10.
+
+- 04:39:30 : #828 fusionnée dans main (2176cfa6), vérifiée sur main (statistics: false, plus de ligne « Strings: »). Le pilote a été prévenu, avec la liste des conflits restants.
