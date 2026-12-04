@@ -1,24 +1,25 @@
-// FLUIDITE-1 (03-04/12/2026) : la butee du defilement principal d'une page.
+// FLUIDITE-1 (03-04/12/2026) : le plafond du lancer du defilement principal
+// d'une page (`PhysiqueLancerPlafonne`, 4000 px/s), arbitrage du pilote du
+// 04/12/2026. Chaque groupe a sa contre-epreuve (le test sait voir l'ecart).
 //
-// 1. `PhysiqueButeeElastique` garde tous les parametres de
-//    `ClampingScrollPhysics` (seuil de lancer, vitesse maximale, elan,
-//    debut du glisse) : seule la butee change.
-// 2. Mesure avant / apres, a vitesse egale, sur un contenu de 1,5 ecran :
-//    la page avance image par image exactement comme avant jusqu'a la fin
-//    (meme image d'arrivee) ; en butee, avant s'arrete net, apres depasse
-//    puis revient. Ce test compare a l'ancienne physique : il echoue si la
-//    deceleration ou l'arrivee changent.
-// 3. `PageShell` sur Android pose la butee elastique sur une page qui ne
-//    se tire pas. Une page qui se tire pour actualiser garde la physique de
-//    main (pilote, 04/12/2026) : meme distance de tirage, page immobile
-//    sous le disque, aucune relecture sur une pichenette. iOS, ordinateurs
-//    et mouvement reduit : rien ne change.
-// 4. La trace des lancers : eteinte par defaut, une ligne par lancer
-//    derriere son drapeau, avec un mot fixe pour la butee.
-// 5. Le repli plafonne : pret, non branche.
+// (a) Au-dela du plafond, un lancer ne va pas plus loin : 8000 parcourt la
+//     meme distance que 4000. Contre-epreuve : sans plafond (main), 8000 va
+//     bien plus loin. Sur une page de 2 ecrans, les deux atteignent encore
+//     la fin (fait mesure, ecrit dans FLUIDITE-1-SUIVI.md).
+// (b) Sous le plafond, rien ne change : 1500 parcourt la meme distance que
+//     sur main. Contre-epreuve : un plafond plus bas (1000) se voit.
+// (c) Tirer pour actualiser : meme distance de tirage, page immobile sous le
+//     disque, aucune relecture sur une pichenette. Contre-epreuve : un bord
+//     qui rebondit fait glisser la page sous le disque.
+// (d) Ordinateur : aucun plafond, la molette deplace la page comme sur main.
+//     Contre-epreuve : sur Android, le plafond est bien lu (4000).
+// Et : `PageShell` pose le plafond sur Android et iOS, mouvement reduit
+// compris, en gardant le bord de la plateforme ; la place est retrouvee au
+// retour ; la trace des lancers reste eteinte par defaut.
 
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,9 +32,9 @@ import 'package:rewayah_academy/core/widgets/page_shell.dart';
 
 const Size _telephone = Size(412, 915);
 
-void _vue(WidgetTester tester) {
+void _vue(WidgetTester tester, [Size taille = _telephone]) {
   tester.view
-    ..physicalSize = _telephone
+    ..physicalSize = taille
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 }
@@ -49,13 +50,36 @@ List<Type> _chaine(ScrollPhysics? p) => <Type>[
   for (; p != null; p = p.parent) p.runtimeType,
 ];
 
-/// Les positions image par image (16 ms) d'un lancer sur un contenu de 1,5
-/// ecran, avec la physique [physique] posee sur le defileur (null : celle de
-/// la plateforme, l'ancienne), a partir du lacher.
-Future<({List<double> positions, double fin})> _lancer(
+/// Un plafond plus bas que celui de l'application : la contre-epreuve (b).
+class _PlafondBas extends ClampingScrollPhysics {
+  const _PlafondBas({super.parent});
+
+  @override
+  _PlafondBas applyTo(ScrollPhysics? ancestor) =>
+      _PlafondBas(parent: buildParent(ancestor));
+
+  @override
+  double get maxFlingVelocity => 1000;
+}
+
+/// Un bord qui rebondit, donne par le `ScrollBehavior` : la contre-epreuve
+/// (c).
+class _Rebond extends MaterialScrollBehavior {
+  const _Rebond();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const BouncingScrollPhysics();
+}
+
+/// La distance parcourue par un petit geste (60 points) lache a [vitesse],
+/// sur un contenu de [ecrans] hauteurs d'ecran, avec [physique] posee sur le
+/// defileur (null : celle de la plateforme, celle de main).
+Future<({double distance, double fin})> _lancer(
   WidgetTester tester,
   ScrollPhysics? physique, {
-  double vitesse = 1500,
+  required double vitesse,
+  double ecrans = 20,
 }) async {
   final ScrollController defileur = ScrollController();
   addTearDown(defileur.dispose);
@@ -71,44 +95,26 @@ Future<({List<double> positions, double fin})> _lancer(
           physics: physique,
           child: SizedBox(
             key: const ValueKey<String>('contenu'),
-            height: _telephone.height * 1.5,
+            height: _telephone.height * ecrans,
             width: double.infinity,
           ),
         ),
       ),
     ),
   );
-  await tester.fling(
-    find.byKey(const ValueKey<String>('contenu')),
-    const Offset(0, -120),
-    vitesse,
-  );
-  final List<double> positions = <double>[defileur.offset];
-  for (int i = 0; i < 40; i++) {
-    await tester.pump(const Duration(milliseconds: 16));
-    positions.add(defileur.offset);
-  }
+  await tester.flingFrom(const Offset(206, 600), const Offset(0, -60), vitesse);
   await tester.pumpAndSettle();
-  return (positions: positions, fin: defileur.position.maxScrollExtent);
+  return (distance: defileur.offset, fin: defileur.position.maxScrollExtent);
 }
-
-/// L'image ou la fin est atteinte (null : jamais dans la fenetre relevee).
-int? _imagesJusquALaFin(List<double> positions, double fin) {
-  for (int i = 0; i < positions.length; i++) {
-    if (positions[i] >= fin - 0.5) return i;
-  }
-  return null;
-}
-
-String _serie(List<double> p, int n) =>
-    p.take(n).map((double x) => x.toStringAsFixed(1)).join(' ');
 
 /// La physique du defileur principal d'une `PageShell` montee sous
-/// [mouvementReduit] ; [relire] la rend tirable.
+/// [mouvementReduit] ; [relire] la rend tirable ; [comportement] remplace
+/// le `ScrollBehavior` de l'application.
 Future<ScrollPhysics> _physiquePage(
   WidgetTester tester, {
   bool mouvementReduit = false,
   Future<void> Function()? relire,
+  ScrollBehavior? comportement,
 }) async {
   await tester.pumpWidget(const SizedBox.shrink());
   const Widget page = PageShell(
@@ -120,6 +126,7 @@ Future<ScrollPhysics> _physiquePage(
       child: TranslationProvider(
         child: MaterialApp(
           theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          scrollBehavior: comportement,
           builder: (BuildContext context, Widget? enfant) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(disableAnimations: mouvementReduit),
@@ -141,252 +148,189 @@ Future<ScrollPhysics> _physiquePage(
 }
 
 void main() {
-  group('seule la butee change', () {
-    test('les parametres de ClampingScrollPhysics, inchanges', () {
-      const ScrollPhysics avant = ClampingScrollPhysics(
-        parent: RangeMaintainingScrollPhysics(),
-      );
-      const ScrollPhysics apres = AppDefilement.physique;
-      expect(apres.minFlingVelocity, avant.minFlingVelocity);
-      expect(apres.maxFlingVelocity, avant.maxFlingVelocity);
-      expect(apres.minFlingDistance, avant.minFlingDistance);
-      expect(
-        apres.dragStartDistanceMotionThreshold,
-        avant.dragStartDistanceMotionThreshold,
-      );
-      for (final double v in <double>[0, 300, 1500, 5000, -5000]) {
-        expect(apres.carriedMomentum(v), avant.carriedMomentum(v));
-      }
-      expect(apres.carriedMomentum(5000), 0);
-      expect(apres.dragStartDistanceMotionThreshold, isNull);
-      // Seul le ressort de la butee differe : critique, il n'oscille pas.
-      expect(apres.spring, same(PhysiqueButeeElastique.ressort));
-      expect(apres, isA<ClampingScrollPhysics>());
-      expect(apres, isNot(isA<BouncingScrollPhysics>()));
-    });
-
-    testWidgets('1500 px/s : image par image comme avant, meme arrivee', (
+  group('(a) au-dela du plafond, un lancer ne va pas plus loin', () {
+    testWidgets('8000 px/s parcourt la meme distance que 4000 px/s', (
       WidgetTester tester,
     ) async {
       _vue(tester);
-      final ({List<double> positions, double fin}) avant = await _lancer(
+      const ScrollPhysics plafond = PhysiqueLancerPlafonne();
+      final double a4000 = (await _lancer(
         tester,
-        null,
-      );
-      final ({List<double> positions, double fin}) apres = await _lancer(
+        plafond,
+        vitesse: 4000,
+      )).distance;
+      final double a8000 = (await _lancer(
         tester,
-        AppDefilement.physique,
-      );
-      final int? arriveeAvant = _imagesJusquALaFin(avant.positions, avant.fin);
-      final int? arriveeApres = _imagesJusquALaFin(apres.positions, apres.fin);
-      debugPrint('FLUIDITE-1 fin=${apres.fin.toStringAsFixed(1)}');
-      debugPrint('FLUIDITE-1 1500 avant : ${_serie(avant.positions, 24)}');
-      debugPrint('FLUIDITE-1 1500 apres : ${_serie(apres.positions, 24)}');
-      debugPrint(
-        'FLUIDITE-1 1500 image d arrivee : avant $arriveeAvant, '
-        'apres $arriveeApres',
-      );
-      expect(arriveeApres, arriveeAvant);
-      // Jusqu'a l'image d'arrivee (exclue) : la meme position. A l'arrivee,
-      // avant s'arrete sur la fin, apres la depasse de peu.
-      expect(arriveeAvant, isNotNull);
-      for (int i = 0; i < arriveeAvant!; i++) {
-        expect(
-          apres.positions[i],
-          closeTo(avant.positions[i], 0.5),
-          reason: 'image $i',
-        );
-      }
+        plafond,
+        vitesse: 8000,
+      )).distance;
+      debugPrint('FLUIDITE-1 plafond : 4000 -> $a4000, 8000 -> $a8000');
+      expect(a8000, closeTo(a4000, 1));
     }, variant: _android);
 
-    testWidgets('5000 px/s : meme arrivee ; avant arret net, apres retour', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('contre-epreuve : sans plafond (main), 8000 va bien plus '
+        'loin que 4000', (WidgetTester tester) async {
       _vue(tester);
-      final ({List<double> positions, double fin}) avant = await _lancer(
+      final double a4000 = (await _lancer(
         tester,
         null,
-        vitesse: 5000,
-      );
-      final ({List<double> positions, double fin}) apres = await _lancer(
+        vitesse: 4000,
+      )).distance;
+      final double a8000 = (await _lancer(
         tester,
-        AppDefilement.physique,
-        vitesse: 5000,
-      );
-      final int? arriveeAvant = _imagesJusquALaFin(avant.positions, avant.fin);
-      final int? arriveeApres = _imagesJusquALaFin(apres.positions, apres.fin);
-      debugPrint('FLUIDITE-1 5000 avant : ${_serie(avant.positions, 20)}');
-      debugPrint('FLUIDITE-1 5000 apres : ${_serie(apres.positions, 20)}');
-      debugPrint(
-        'FLUIDITE-1 5000 image d arrivee : avant $arriveeAvant, '
-        'apres $arriveeApres',
-      );
-      expect(arriveeAvant, isNotNull);
-      expect(arriveeApres, arriveeAvant);
-      for (int i = 0; i < arriveeAvant!; i++) {
-        expect(
-          apres.positions[i],
-          closeTo(avant.positions[i], 0.5),
-          reason: 'image $i',
-        );
-      }
-      // Avant : jamais au-dela de la fin.
-      expect(avant.positions.every((double x) => x <= avant.fin + 0.5), isTrue);
-      // Apres : un depassement, puis le retour exactement a la fin.
-      final double plusLoin = apres.positions.reduce(
-        (double a, double b) => a > b ? a : b,
-      );
-      debugPrint(
-        'FLUIDITE-1 5000 depassement : '
-        '${(plusLoin - apres.fin).toStringAsFixed(1)} px',
-      );
-      expect(plusLoin, greaterThan(apres.fin + 1));
-      final ScrollPosition position = Scrollable.of(
-        tester.element(find.byKey(const ValueKey<String>('contenu'))),
-      ).position;
-      expect(position.pixels, closeTo(apres.fin, 0.5));
+        null,
+        vitesse: 8000,
+      )).distance;
+      debugPrint('FLUIDITE-1 main : 4000 -> $a4000, 8000 -> $a8000');
+      expect(a8000, greaterThan(a4000 + 1000));
     }, variant: _android);
 
-    testWidgets('deux lancers de suite : aucun elan ajoute', (
+    testWidgets('page de 2 ecrans : avec le plafond, 8000 ne va pas plus '
+        'loin que 4000, et les deux atteignent encore la fin', (
       WidgetTester tester,
     ) async {
       _vue(tester);
-      final List<double> vitesses = <double>[];
-      final void Function(String) ecrireAvant = TraceLancer.ecrire;
-      TraceLancer.active = true;
-      TraceLancer.ecrire = (String l) => vitesses.add(
-        double.parse(RegExp(r'vitesse=(-?\d+)').firstMatch(l)!.group(1)!),
-      );
-      addTearDown(() {
-        TraceLancer.active = false;
-        TraceLancer.ecrire = ecrireAvant;
-      });
-      final ScrollController defileur = ScrollController();
-      addTearDown(defileur.dispose);
-      await tester.pumpWidget(
-        MaterialApp(
-          home: SingleChildScrollView(
-            controller: defileur,
-            physics: const TraceLancer(parent: AppDefilement.physique),
-            child: const SizedBox(height: 20000, width: 100),
-          ),
-        ),
-      );
-      final Offset centre = tester.getCenter(find.byType(Scrollable));
-      await tester.flingFrom(centre, const Offset(0, -200), 3000);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.flingFrom(centre, const Offset(0, -200), 3000);
-      await tester.pumpAndSettle();
-      expect(vitesses, hasLength(2));
-      // Le second lancer garde sa vitesse mesuree : rien de l'elan du
-      // premier ne s'y ajoute (BouncingScrollPhysics l'y ajouterait).
-      expect(vitesses[1].abs(), lessThanOrEqualTo(vitesses[0].abs() + 100));
-      TraceLancer.active = false;
-      TraceLancer.ecrire = ecrireAvant;
+      const ScrollPhysics plafond = PhysiqueLancerPlafonne();
+      final a4000 = await _lancer(tester, plafond, vitesse: 4000, ecrans: 2);
+      final a8000 = await _lancer(tester, plafond, vitesse: 8000, ecrans: 2);
+      expect(a8000.distance, lessThanOrEqualTo(a4000.distance + 0.5));
+      expect(a4000.distance, closeTo(a4000.fin, 0.5));
+      expect(a8000.distance, closeTo(a8000.fin, 0.5));
     }, variant: _android);
   });
 
-  group('PageShell, le seul point ou la butee change', () {
-    testWidgets('Android : la page a la butee elastique', (
+  group('(b) sous le plafond, rien ne change', () {
+    testWidgets('1500 px/s : la meme distance que sur main', (
       WidgetTester tester,
     ) async {
       _vue(tester);
-      final ScrollPhysics p = await _physiquePage(tester);
-      expect(_chaine(p), contains(PhysiqueButeeElastique));
+      final double main = (await _lancer(tester, null, vitesse: 1500)).distance;
+      final double plafond = (await _lancer(
+        tester,
+        const PhysiqueLancerPlafonne(),
+        vitesse: 1500,
+      )).distance;
+      debugPrint('FLUIDITE-1 1500 : main $main, plafond $plafond');
+      expect(plafond, closeTo(main, 0.5));
     }, variant: _android);
 
+    testWidgets('contre-epreuve : un plafond a 1000 change la distance a '
+        '1500 px/s', (WidgetTester tester) async {
+      _vue(tester);
+      final double main = (await _lancer(tester, null, vitesse: 1500)).distance;
+      final double bas = (await _lancer(
+        tester,
+        const _PlafondBas(),
+        vitesse: 1500,
+      )).distance;
+      expect(bas, lessThan(main - 50));
+    }, variant: _android);
+  });
+
+  group('PageShell : le plafond sur les plateformes tactiles', () {
+    for (final (TargetPlatform, Type) cas in const <(TargetPlatform, Type)>[
+      (TargetPlatform.android, ClampingScrollPhysics),
+      (TargetPlatform.iOS, BouncingScrollPhysics),
+    ]) {
+      testWidgets('${cas.$1.name} : plafond pose, bord de la plateforme '
+          'garde', (WidgetTester tester) async {
+        _vue(tester);
+        final ScrollPhysics p = await _physiquePage(tester);
+        expect(_chaine(p), contains(PhysiqueLancerPlafonne));
+        expect(_chaine(p), contains(cas.$2));
+        expect(p.maxFlingVelocity, PhysiqueLancerPlafonne.plafond);
+      }, variant: TargetPlatformVariant.only(cas.$1));
+    }
+
+    testWidgets('Android, mouvement reduit : le plafond reste (moins de '
+        'mouvement)', (WidgetTester tester) async {
+      _vue(tester);
+      final ScrollPhysics p = await _physiquePage(
+        tester,
+        mouvementReduit: true,
+      );
+      expect(_chaine(p), contains(PhysiqueLancerPlafonne));
+      expect(_chaine(p), contains(ClampingScrollPhysics));
+    }, variant: _android);
+
+    test('le plafond est une constante nommee : 4000 px/s', () {
+      expect(PhysiqueLancerPlafonne.plafond, 4000);
+      expect(
+        const PhysiqueLancerPlafonne(parent: ClampingScrollPhysics())
+            .maxFlingVelocity,
+        4000,
+      );
+    });
+  });
+
+  group('(d) ordinateur : ni plafond, ni changement de la molette', () {
+    /// La page sur ordinateur, puis un cran de molette de 300 points.
+    Future<({ScrollPhysics physique, double apresMolette})> molette(
+      WidgetTester tester,
+    ) async {
+      _vue(tester, const Size(1280, 800));
+      final ScrollPhysics p = await _physiquePage(tester);
+      await tester.pumpAndSettle();
+      final ScrollPosition position = Scrollable.of(
+        tester.element(find.text('contenu')),
+      ).position;
+      final TestPointer souris = TestPointer(1, PointerDeviceKind.mouse);
+      // Le milieu de l'ecran, dans la page.
+      const Offset centre = Offset(640, 400);
+      await tester.sendEventToBinding(souris.hover(centre));
+      await tester.sendEventToBinding(souris.scroll(const Offset(0, 300)));
+      await tester.pumpAndSettle();
+      return (physique: p, apresMolette: position.pixels);
+    }
+
     for (final TargetPlatform plateforme in <TargetPlatform>[
-      TargetPlatform.iOS,
       TargetPlatform.macOS,
       TargetPlatform.windows,
       TargetPlatform.linux,
-      TargetPlatform.fuchsia,
     ]) {
-      testWidgets('${plateforme.name} : la physique d\'avant', (
-        WidgetTester tester,
-      ) async {
-        _vue(tester);
-        final List<Type> chaine = _chaine(await _physiquePage(tester));
-        expect(chaine, isNot(contains(PhysiqueButeeElastique)));
-        // La physique de `MaterialScrollBehavior` sur cette plateforme.
+      testWidgets('${plateforme.name} : aucun plafond, la molette avance de '
+          '300', (WidgetTester tester) async {
+        final m = await molette(tester);
+        expect(_chaine(m.physique), isNot(contains(PhysiqueLancerPlafonne)));
+        // La vitesse maximale de la plateforme, inchangee (8000, ou 64000
+        // pour le rebond rapide de macOS) : jamais le plafond.
         expect(
-          chaine,
-          contains(
-            plateforme == TargetPlatform.iOS ||
-                    plateforme == TargetPlatform.macOS
-                ? BouncingScrollPhysics
-                : ClampingScrollPhysics,
-          ),
+          m.physique.maxFlingVelocity,
+          greaterThanOrEqualTo(kMaxFlingVelocity),
         );
+        expect(m.apresMolette, 300);
       }, variant: TargetPlatformVariant.only(plateforme));
     }
 
-    testWidgets('Android, mouvement reduit : la physique d\'avant', (
-      WidgetTester tester,
-    ) async {
-      _vue(tester);
-      final List<Type> chaine = _chaine(
-        await _physiquePage(tester, mouvementReduit: true),
-      );
-      expect(chaine, isNot(contains(PhysiqueButeeElastique)));
-      expect(chaine, contains(ClampingScrollPhysics));
-    }, variant: _android);
-
-    testWidgets('tirer pour actualiser marche toujours, au doigt', (
-      WidgetTester tester,
-    ) async {
-      _vue(tester);
-      int relectures = 0;
-      final Completer<void> fin = Completer<void>();
-      final ScrollPhysics p = await _physiquePage(
-        tester,
-        relire: () {
-          relectures++;
-          return fin.future;
-        },
-      );
-      await tester.pumpAndSettle();
-      expect(p, isA<AlwaysScrollableScrollPhysics>());
-      // Pilote, 04/12/2026 : une page qui se tire garde la physique de main.
-      expect(_chaine(p), isNot(contains(PhysiqueButeeElastique)));
-      expect(_chaine(p), contains(ClampingScrollPhysics));
-      await tester.flingFrom(
-        const Offset(206, 500),
-        const Offset(0, 400),
-        1000,
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(relectures, 1);
-      fin.complete();
-      for (int i = 0; i < 15; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await tester.pumpAndSettle();
+    testWidgets('contre-epreuve : sur Android le plafond est lu (4000), et '
+        'la molette avance toujours de 300', (WidgetTester tester) async {
+      final m = await molette(tester);
+      expect(m.physique.maxFlingVelocity, PhysiqueLancerPlafonne.plafond);
+      expect(m.apresMolette, 300);
     }, variant: _android);
   });
 
-  // Revue adverse de #819 (04/12/2026), points 1 et 2 : la butee elastique
-  // sous `TirerPourActualiser` allongeait le geste d'environ 1,5 fois,
-  // faisait glisser la page sous le disque, et une pichenette en haut de
-  // page pouvait lancer une relecture. Arbitrage du pilote : une page qui se
-  // tire garde la physique de main. Ces deux tests echouent si la butee
-  // elastique revient sur une page tirable.
-  group('tirer pour actualiser : le geste de main', () {
+  // Revue adverse de #819 (04/12/2026), points 1 et 2 : une page qui se tire
+  // garde le geste de main. Avec le plafond pose, ces tests restent verts.
+  group('(c) tirer pour actualiser : le geste de main', () {
     /// Une `PageShell` tirable ; rend sa position et le compteur de
     /// relectures.
     Future<({ScrollPosition position, int Function() relectures})> monter(
-      WidgetTester tester,
-    ) async {
+      WidgetTester tester, {
+      ScrollBehavior? comportement,
+    }) async {
       _vue(tester);
       int relectures = 0;
-      await _physiquePage(
+      final ScrollPhysics p = await _physiquePage(
         tester,
+        comportement: comportement,
         relire: () {
           relectures++;
           return Future<void>.value();
         },
       );
+      expect(p, isA<AlwaysScrollableScrollPhysics>());
+      expect(_chaine(p), contains(PhysiqueLancerPlafonne));
       await tester.pumpAndSettle();
       return (
         position: Scrollable.of(tester.element(find.text('contenu'))).position,
@@ -400,12 +344,10 @@ void main() {
       }
     }
 
-    testWidgets('meme distance qu\'avant : un tirage lent du quart de '
-        'l\'ecran actualise, et la page reste immobile sous le disque', (
-      WidgetTester tester,
-    ) async {
-      final page = await monter(tester);
-      final double distance = page.position.viewportDimension * 0.25 + 40;
+    /// Un tirage lent d'un quart d'ecran plus 40 points ; rend la position
+    /// la plus haute atteinte par la page pendant le tirage.
+    Future<double> tirer(WidgetTester tester, ScrollPosition position) async {
+      final double distance = position.viewportDimension * 0.25 + 40;
       final TestGesture doigt = await tester.startGesture(
         const Offset(206, 300),
       );
@@ -413,13 +355,22 @@ void main() {
       for (double fait = 0; fait < distance; fait += 10) {
         await doigt.moveBy(const Offset(0, 10));
         await tester.pump(const Duration(milliseconds: 16));
-        if (page.position.pixels < plusHaut) plusHaut = page.position.pixels;
+        if (position.pixels < plusHaut) plusHaut = position.pixels;
       }
       // Le doigt s'arrete avant de se lever : aucun lancer.
       await tester.pump(const Duration(milliseconds: 300));
       await doigt.up();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
+      return plusHaut;
+    }
+
+    testWidgets('meme distance qu\'avant : un tirage lent du quart de '
+        'l\'ecran actualise, et la page reste immobile sous le disque', (
+      WidgetTester tester,
+    ) async {
+      final page = await monter(tester);
+      final double plusHaut = await tirer(tester, page.position);
       expect(page.relectures(), 1, reason: 'le tirage de main suffit');
       expect(plusHaut, 0, reason: 'la page ne glisse pas sous le disque');
       await laisserFinir(tester);
@@ -433,8 +384,7 @@ void main() {
         const Offset(0, 100),
         8000,
       );
-      // Image par image (8 ms) : le ressort de retour est suivi comme sur
-      // le telephone.
+      // Image par image (8 ms), comme sur le telephone.
       double plusHaut = 0;
       for (int i = 0; i < 60; i++) {
         await tester.pump(const Duration(milliseconds: 8));
@@ -443,6 +393,14 @@ void main() {
       await laisserFinir(tester);
       expect(page.relectures(), 0, reason: 'une pichenette, aucune relecture');
       expect(plusHaut, 0, reason: 'arret net en haut, comme sur main');
+    }, variant: _android);
+
+    testWidgets('contre-epreuve : un bord qui rebondit fait glisser la page '
+        'sous le disque', (WidgetTester tester) async {
+      final page = await monter(tester, comportement: const _Rebond());
+      final double plusHaut = await tirer(tester, page.position);
+      expect(plusHaut, lessThan(-10));
+      await laisserFinir(tester);
     }, variant: _android);
   });
 
@@ -511,8 +469,8 @@ void main() {
       expect(relire(tester), avant);
     }, variant: _android);
 
-    testWidgets('glissee au-dela de la fin : posee exactement sur la fin en '
-        'moins de 800 ms, et retrouvee au retour', (WidgetTester tester) async {
+    testWidgets('glissee au-dela de la fin : posee exactement sur la fin, '
+        'et retrouvee au retour', (WidgetTester tester) async {
       final ScrollPosition position = await monter(tester);
       // Comme be_liste_test : la fin a 180 points, un glisse de 700 vers le
       // haut, puis huit images de 100 ms avant de lire la position.
@@ -532,7 +490,7 @@ void main() {
 
   group('trace du lancer', () {
     testWidgets('eteinte par defaut ; une ligne par lancer derriere son '
-        'drapeau, un mot fixe pour la butee', (WidgetTester tester) async {
+        'drapeau, un mot fixe pour le bord', (WidgetTester tester) async {
       _vue(tester);
       expect(TraceLancer.active, isFalse);
       expect(
@@ -562,26 +520,12 @@ void main() {
         matches(
           RegExp(
             r'^trace_lancer vitesse=-?\d+ position=-?\d+ fin=\d+ '
-            r'ecran=\d+ butee=elastique$',
+            r'ecran=\d+ butee=net$',
           ),
         ),
       );
       TraceLancer.active = false;
       TraceLancer.ecrire = ecrireAvant;
     }, variant: _android);
-  });
-
-  group('ce qui ne change pas', () {
-    test('repli plafonne : pret, clampe, 4000, non branche', () {
-      const ScrollPhysics repli = AppDefilement.repliPlafonne;
-      expect(repli, isA<ClampingScrollPhysics>());
-      expect(PhysiqueLancerPlafonne.plafond, 4000);
-      expect(repli.maxFlingVelocity, 4000);
-      expect(
-        repli.applyTo(const AlwaysScrollableScrollPhysics()).maxFlingVelocity,
-        4000,
-      );
-      expect(identical(AppDefilement.physique, repli), isFalse);
-    });
   });
 }

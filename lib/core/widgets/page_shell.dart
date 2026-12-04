@@ -1231,8 +1231,8 @@ class _BasculeState extends State<_Bascule> {
               // position.
               controller: defileur,
               primary: widget.defilante ? null : false,
-              // FLUIDITE-1 : la butee du defilement principal de la page,
-              // posee ici seulement (`AppDefilement.page`).
+              // FLUIDITE-1 : le plafond du lancer du defilement principal
+              // de la page, pose ici seulement (`AppDefilement.page`).
               physics: AppDefilement.page(context, tirable: widget.tirable),
               child: widget.defilante
                   ? Column(

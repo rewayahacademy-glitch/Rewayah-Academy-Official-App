@@ -1,89 +1,97 @@
-# FLUIDITÉ-1, défilement et butée : suivi (PR #819)
+# FLUIDITÉ-1, défilement : suivi (PR #819)
 
-Lot ouvert après les deux vidéos du directeur du 03/12/2026 sur son téléphone Android.
-Ce fichier dit ce qui est corrigé, ce qui ne l'est pas, et le diagnostic du symptôme principal.
+Ce lot répond aux deux vidéos que le directeur a filmées le 03/12/2026 sur son téléphone.
+Ce fichier dit ce qui est branché, ce qui n'est pas prouvé, la mesure, et la preuve que le
+directeur doit faire.
 
-## Ce qui n'est PAS corrigé (à lire d'abord)
+## Ce qui n'est PAS prouvé (à lire d'abord)
 
-1. **Un petit geste amène la page à son bout** (vidéo 1, à 6,5 s, 8,4 s, 15,5 s et 18 s). Pas
-   corrigé par la PR #819. Diagnostic ci-dessous ; aucun correctif n'est branché.
-2. **La feuille de reprise du cahier** (vidéo 2, à 1,55 s) : pas traitée. Elle s'ouvre par
-   `AppBottomSheet.ouvrir` (`lib/features/cahier/selecteur_reprise.dart:87`), hors de
-   `PageShell`, et garde l'arrêt net d'avant. Raison (pilote, 04/12/2026, choix B) : poser la
-   butée dans `AppBottomSheet` toucherait toutes les feuilles de l'application, et la fermeture
-   d'une feuille au doigt n'a pas été mesurée avec une butée élastique.
-3. **La butée élastique ne s'applique presque nulle part dans l'application.** Toute page qui
-   défile est tirable pour actualiser (`RelectureGenerale`, `lib/app.dart:172`, puis
-   `page_shell.dart:562`). Depuis l'arbitrage du 04/12/2026, une page tirable garde la physique
-   de `main` (`AppDefilement.page`, `lib/core/theme/app_defilement.dart:60`). La butée élastique
-   ne vaut donc que pour une `PageShell` qui ne se tire pas : en pratique, un test ou une page
-   montée hors de l'application. L'arrêt net en butée filmé par le directeur reste donc tel quel
-   en production.
+1. **On ne sait pas si le plafond corrige le geste filmé.** La vitesse réelle des gestes du
+   directeur n'est pas connue : elle n'a jamais été mesurée sur son téléphone. Si son petit
+   geste part sous 4 000 points par seconde, le plafond ne change rien pour lui.
+2. **Une page courte arrive encore au bout.** Avec le plafond, un lancer parcourt au plus
+   2 217 points, soit environ 2,4 hauteurs d'un écran de 915 points. Mesuré : sur une page de
+   2 écrans, un lancer à 4 000 comme à 8 000 points par seconde atteint encore la fin
+   (`test/core/app_defilement_test.dart`, groupe (a)).
+3. **La feuille de reprise du cahier** (vidéo 2, à 1,55 s) n'est pas traitée. Elle s'ouvre par
+   `AppBottomSheet.ouvrir` (`lib/features/cahier/selecteur_reprise.dart:87`), en dehors de
+   `PageShell`. Le pilote a fait le choix B le 04/12/2026 : poser une physique dans
+   `AppBottomSheet` toucherait toutes les feuilles.
+4. **L'arrêt net en butée** de la vidéo 1 ne change pas. Le bord reste celui de `main`.
 
-## Ce que fait le code de la PR
+## Ce qui est branché (arbitrage du pilote, 04/12/2026, consigne 34)
 
-| Où | Avant (`main`) | Après (PR #819) |
-| :--- | :--- | :--- |
-| Page qui se tire pour actualiser (toutes les pages qui défilent dans l'application), Android | `AlwaysScrollableScrollPhysics()` : `ClampingScrollPhysics`, arrêt net | Identique à `main` |
-| `PageShell` qui ne se tire pas, Android, sans mouvement réduit | Arrêt net | Butée élastique (`PhysiqueButeeElastique`) : même lancer, même image d'arrivée, dépassement amorti puis retour |
-| iOS, ordinateurs, mouvement réduit | Physique de la plateforme | Identique |
-| Feuilles (`AppBottomSheet`), `PageView` du mushaf et des visages, champs de texte, listes | Physique de la plateforme | Identique |
+`PhysiqueLancerPlafonne` est dans `lib/core/theme/app_defilement.dart`. Le plafond est écrit
+dans une constante nommée, `PhysiqueLancerPlafonne.plafond = 4000`. Cette physique est posée
+sur le défilement principal de `PageShell` (`lib/core/widgets/page_shell.dart:1236` et
+`:1284`) par `AppDefilement.page`.
 
-## Diagnostic : un petit geste amène la page à son bout
+- **Ce qu'elle change** : elle plafonne la vitesse d'un lancer à 4 000 points par seconde.
+  Elle le fait deux fois : à la mesure du geste (`maxFlingVelocity`) et au lancement de la
+  simulation. Sur iOS, l'élan qui s'ajoute d'un lancer au suivant ne dépasse donc pas non plus
+  le plafond.
+- **Où elle s'applique** : sur Android et iOS, web mobile compris, car la plateforme est celle
+  du système du téléphone. Elle vaut pour les pages qui se tirent pour actualiser comme pour
+  les autres. Elle reste aussi en mouvement réduit, parce que c'est plus sûr : il y a moins de
+  mouvement.
+- **Ce qui ne change pas** :
+  - le bord, qui reste celui de la plateforme (`ClampingScrollPhysics` sur Android,
+    `BouncingScrollPhysics` sur iOS) ;
+  - un lancer plus lent que 4 000, qui parcourt la même distance qu'avant ;
+  - le geste « tirer pour actualiser » ;
+  - les ordinateurs (souris, molette, pavé tactile), où rien n'est posé ;
+  - le `PageView` du mushaf et des visages, les feuilles, les champs de texte, et les listes
+    qui posent leur propre physique.
+- **Ce qui est retiré** : la butée élastique des versions précédentes de la PR
+  (`PhysiqueButeeElastique`). Elle n'était plus appliquée nulle part en production. Ses tests
+  sont retirés avec elle.
 
-**Cause la plus probable : la physique du lancer d'Android, sur des pages courtes.** Ce n'est
-pas un défaut de code de l'application : c'est le comportement de `ClampingScrollPhysics`
-appliqué à des pages de une à deux hauteurs d'écran. Non prouvé sur le téléphone du directeur :
-la vitesse réelle de ses gestes n'a jamais été mesurée.
+## La mesure : distance d'un lancer avant et après
 
-### Le chemin dans le code
+Ce sont des points, mesurés par la simulation du SDK (`ClampingScrollSimulation`,
+`scroll_physics.dart:895`, Flutter 3.47.9), sans appareil. Les tests mesurent un peu plus
+(par exemple 2 217 au lieu de 2 157 à 4 000), parce qu'ils ajoutent le petit glissé de 60
+points du doigt avant le lâcher.
 
-- `lib/core/widgets/page_shell.dart:1236` et `:1284` : le défilement principal de la page.
-  Sur Android, sa physique est `ClampingScrollPhysics` (celle de `MaterialScrollBehavior`),
-  avant comme après la PR.
-- SDK Flutter 3.47.9, `packages/flutter/lib/src/widgets/scroll_physics.dart:895`
-  (`ClampingScrollPhysics.createBallisticSimulation`) : au lâcher du doigt, la vitesse mesurée
-  lance une `ClampingScrollSimulation` (`widgets/scroll_simulation.dart:164`, durée calculée à
-  la ligne 218).
-- `packages/flutter/lib/src/gestures/constants.dart:95` : vitesse de lancer plafonnée à 8 000
-  points par seconde (`kMaxFlingVelocity`). Seuil de lancer : 50 (`:90`).
+| Vitesse au lâcher (points/s) | Avant (`main`) | Après (plafond 4 000) |
+| ---: | ---: | ---: |
+| 1 500 | 393 | 393 (inchangé) |
+| 3 000 | 1 309 | 1 309 (inchangé) |
+| 4 000 | 2 157 | 2 157 (inchangé) |
+| 6 000 | 4 361 | 2 157 |
+| 8 000 | 7 186 | 2 157 |
 
-### La mesure (simulation du SDK, 04/12/2026, sans appareil)
+Dans les tests, avec le glissé de 60 points :
+- à 8 000 points par seconde, 7 246 points sans plafond contre 2 217 avec ;
+- à 1 500 points par seconde, 453 points dans les deux cas.
 
-Distance parcourue par un lancer, selon la vitesse au lâcher du doigt :
+## Ce que le directeur doit refaire sur son téléphone (preuve, après fusion)
 
-| Vitesse (points/s) | Distance (points) | Durée | En 100 ms |
-| ---: | ---: | ---: | ---: |
-| 500 | 58 | 276 ms | 38 |
-| 1 000 | 194 | 459 ms | 86 |
-| 1 500 | 393 | 618 ms | 134 |
-| 2 000 | 647 | 764 ms | 182 |
-| 3 000 | 1 309 | 1 029 ms | 280 |
-| 4 000 | 2 157 | 1 272 ms | 379 |
-| 6 000 | 4 361 | 1 715 ms | 576 |
-| 8 000 | 7 186 | 2 119 ms | 774 |
+1. Refaire les gestes de la vidéo 1, sur les mêmes pages et de la même façon (6,5 s, 8,4 s,
+   15,5 s et 18 s).
+2. Regarder où la page s'arrête :
+   - si elle s'arrête maintenant avant le bout, le plafond corrige le geste ;
+   - si elle arrive encore au bout, le geste part sous 4 000, ou la page fait moins de
+     2,4 hauteurs d'écran : le plafond ne suffit pas, et il faudra mesurer la vitesse réelle
+     de son geste (point 1 ci-dessous).
+3. Vérifier que « tirer pour actualiser » se fait comme avant.
+4. Ne pas refilmer la feuille de reprise du cahier : elle n'a pas changé.
 
-La distance croît bien plus vite que la vitesse : doubler la vitesse multiplie la distance par
-environ 3,3. Si un geste court mais vif du pouce part entre 2 000 et 4 000 points par seconde
-(ordre de grandeur supposé, non mesuré), il parcourt de 0,7 à 2,4 hauteurs d'un écran de 915
-points : sur une page de 1,5 écran (contenu de 457 points sous l'écran), il arrive au bout.
-`test/core/app_defilement_test.dart` lance à 1 500 points par seconde, après un glissé de 120
-points, sur une page de 1,5 écran : la page atteint sa fin.
+## Pour aller plus loin, si le plafond ne suffit pas
 
-### Les quatre pistes demandées
+1. Mesurer la vitesse réelle des gestes du directeur. La trace `TraceLancer`
+   (`app_defilement.dart`) ne marche qu'en build debug local. Elle ne marche ni dans la PWA
+   publiée (`flutter build web`, `.github/workflows/flutter-deploy.yml:150`), ni dans
+   l'aperçu Vercel, ni dans une APK. Une autre façon de mesurer : filmer à 60 images par
+   seconde et compter les images entre le lâcher et l'arrêt.
+2. Baisser le plafond, ou toucher à la décélération. Les deux se décident seulement sur ordre
+   du directeur.
 
-| Piste | Verdict | Preuve |
-| :--- | :--- | :--- |
-| Physique | **Cause probable** | Tableau ci-dessus : à vitesse courante, la distance dépasse la hauteur d'une page de l'application |
-| Vitesse de lancer | **Inconnue, à mesurer** | Aucune mesure sur le téléphone du directeur. La trace `TraceLancer` (`app_defilement.dart:328`) ne marche qu'en build debug local : ni la PWA publiée (`flutter build web`, `.github/workflows/flutter-deploy.yml:150`), ni l'aperçu Vercel, ni une APK ne l'écrivent. On ne sait pas non plus si le navigateur du téléphone surestime la vitesse |
-| Hauteur de page | **Aggrave, à confirmer** | Plus la page est courte, plus un lancer donné l'amène au bout. La hauteur des pages filmées n'a pas été mesurée (vidéos non relues image par image par cet agent) |
-| Contenu qui arrive en retard | **Écartée faute d'indice** | `_defileurPour` (`page_shell.dart:1099`) garde la position quand la page change de mode ; aucun saut vers la fin n'a été trouvé dans le code. Non prouvé par une vidéo image par image |
+## Diagnostic du symptôme (rappel)
 
-### Ce qu'il faut pour trancher, puis corriger
-
-1. Mesurer la vitesse réelle des gestes du directeur : rendre la trace lisible dans la PWA
-   publiée (aujourd'hui impossible, voir ci-dessus), ou filmer à 60 images par seconde et
-   compter les images entre le lâcher et l'arrêt.
-2. Correctif prêt, non branché : `PhysiqueLancerPlafonne` (`app_defilement.dart:281`, plafond
-   de 4 000 points par seconde, soit 2 157 points au plus au lieu de 7 186). Il change le geste
-   de toutes les pages : il ne se branche que sur ordre du directeur, dans un lot à lui.
+| Piste | Verdict |
+| :--- | :--- |
+| Physique (`ClampingScrollPhysics` d'Android) | **Cause probable.** La distance d'un lancer croît d'environ 3,3 fois quand la vitesse double (tableau ci-dessus) |
+| Vitesse de lancer | **Inconnue.** Elle n'a jamais été mesurée sur le téléphone du directeur, et on ne sait pas si le navigateur du téléphone la surestime |
+| Hauteur de page | **Aggrave, à confirmer.** Plus une page est courte, plus un lancer donné l'amène au bout. La hauteur des pages filmées n'a pas été mesurée |
+| Contenu qui arrive en retard | **Écartée faute d'indice.** `_defileurPour` (`page_shell.dart:1099`) garde la position quand la page change de mode |

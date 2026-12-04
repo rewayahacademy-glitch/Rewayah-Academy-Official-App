@@ -1,20 +1,20 @@
 // FLUIDITE-1, arbitrage du pilote (04/12/2026) : « rien ne bouge sans
-// l'ordre du directeur, et le mushaf est sensible ». La butee elastique ne
-// vaut que pour le defilement principal de `PageShell` ; sur Android, tout le
-// reste garde exactement sa physique d'avant.
+// l'ordre du directeur, et le mushaf est sensible ». Le plafond du lancer
+// (`PhysiqueLancerPlafonne`) ne vaut que pour le defilement principal de
+// `PageShell` ; sur Android, tout le reste garde exactement sa physique
+// d'avant : ni plafond, ni rebond.
 //
 // 1. Le `PageView` du mushaf (`VuePageMushaf`) : un lancer fort depuis la
 //    derniere page (604) et depuis la premiere ne depasse jamais la borne.
 // 2. Le defilement interieur du mushaf (`SingleChildScrollView` de
-//    `VuePageMushaf`, page sans police) : aucune butee elastique, aucun
-//    depassement.
+//    `VuePageMushaf`, page sans police) : aucun depassement.
 // 3. Un champ de texte de plusieurs lignes, pose DANS une `PageShell` :
-//    son propre defilement n'a pas la butee elastique, et ne depasse pas.
+//    son propre defilement n'a pas le plafond, et ne depasse pas.
 //
-// Les contre-epreuves sont dans le meme fichier : la physique elastique,
-// posee a la main sur le champ de texte, ou donnee au `PageView` du mushaf
-// par un `ScrollConfiguration` (le chemin par lequel elle y arriverait),
-// depasse, et la chaine de physique la montre (le test saurait la voir).
+// Les contre-epreuves sont dans le meme fichier : un rebond pose a la main
+// sur le champ de texte, ou donne au `PageView` du mushaf par un
+// `ScrollConfiguration` (le chemin par lequel il y arriverait), depasse, et
+// la chaine de physique le montre (le test saurait le voir).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,9 +29,11 @@ import 'package:rewayah_academy/features/tc_mushaf/vue_page_mushaf.dart';
 import '../capture/outil_capture.dart';
 import '../support/mushaf_15l.dart';
 
-bool _elastique(ScrollPhysics? p) {
+/// Vrai si la chaine de [p] change la physique d'avant d'Android : un
+/// rebond, ou le plafond du lancer de `PageShell`.
+bool _physiqueChangee(ScrollPhysics? p) {
   for (; p != null; p = p.parent) {
-    if (p is PhysiqueButeeElastique || p is BouncingScrollPhysics) return true;
+    if (p is PhysiqueLancerPlafonne || p is BouncingScrollPhysics) return true;
   }
   return false;
 }
@@ -86,7 +88,7 @@ Future<void> _deuxSensMushaf(WidgetTester tester) async {
         )
         .first,
   );
-  expect(_elastique(defileur.position.physics), isFalse);
+  expect(_physiqueChangee(defileur.position.physics), isFalse);
   final Offset centre = tester.getCenter(find.byType(VuePageMushaf));
   final List<({double depassement, double course})> mesures =
       <({double depassement, double course})>[
@@ -169,7 +171,7 @@ void main() {
       await _deuxSensMushaf(tester);
     }, variant: _android);
 
-    testWidgets('contre-epreuve, page 604 : la butee elastique donnee au '
+    testWidgets('contre-epreuve, page 604 : un rebond donne au '
         'PageView depasse, et la chaine la montre', (
       WidgetTester tester,
     ) async {
@@ -178,7 +180,7 @@ void main() {
         page: 604,
         taille: const Size(412, 915),
         enrober: (Widget vue) =>
-            ScrollConfiguration(behavior: const _Elastique(), child: vue),
+            ScrollConfiguration(behavior: const _Rebond(), child: vue),
       );
       final ScrollableState defileur = tester.state<ScrollableState>(
         find
@@ -188,7 +190,7 @@ void main() {
             )
             .first,
       );
-      expect(_elastique(defileur.position.physics), isTrue);
+      expect(_physiqueChangee(defileur.position.physics), isTrue);
       final Offset centre = tester.getCenter(find.byType(VuePageMushaf));
       double pire = 0;
       for (final Offset sens in const <Offset>[
@@ -220,7 +222,7 @@ void main() {
             .descendant(of: interieur.first, matching: find.byType(Scrollable))
             .first,
       );
-      expect(_elastique(defileur.position.physics), isFalse);
+      expect(_physiqueChangee(defileur.position.physics), isFalse);
       final Offset centre = tester.getCenter(interieur.first);
       for (final Offset sens in const <Offset>[
         Offset(0, -400),
@@ -238,7 +240,7 @@ void main() {
       WidgetTester tester,
     ) async {
       final ScrollPosition position = await _champDansLaPage(tester);
-      expect(_elastique(position.physics), isFalse);
+      expect(_physiqueChangee(position.physics), isFalse);
       expect(position.maxScrollExtent, greaterThan(0));
       final Offset centre = tester.getCenter(
         find.byKey(const ValueKey<String>('champ')),
@@ -250,12 +252,12 @@ void main() {
       expect(m1.course, greaterThan(10), reason: 'le champ a bien defile');
     }, variant: _android);
 
-    testWidgets('contre-epreuve : la butee elastique posee a la main depasse', (
+    testWidgets('contre-epreuve : un rebond pose a la main depasse', (
       WidgetTester tester,
     ) async {
       final ScrollPosition position = await _champDansLaPage(
         tester,
-        physique: AppDefilement.physique,
+        physique: const BouncingScrollPhysics(),
       );
       final Offset centre = tester.getCenter(
         find.byKey(const ValueKey<String>('champ')),
@@ -266,12 +268,12 @@ void main() {
   });
 }
 
-/// La butee elastique donnee par un `ScrollBehavior` a tout defilement en
+/// Un rebond donne par un `ScrollBehavior` a tout defilement en
 /// dessous : la contre-epreuve du `PageView` du mushaf.
-class _Elastique extends MaterialScrollBehavior {
-  const _Elastique();
+class _Rebond extends MaterialScrollBehavior {
+  const _Rebond();
 
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) =>
-      AppDefilement.physique;
+      const BouncingScrollPhysics();
 }
