@@ -21,6 +21,15 @@ import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart';
 import 'package:rewayah_academy/features/accueil_famille/carte_choisir_classe.dart';
 
+import '../../capture/outil_capture.dart'
+    show
+        capturer,
+        chargerPolicesDuDepot,
+        fixerVueCapture,
+        hoteCapture,
+        sautSansCapture,
+        stabiliser;
+
 const String _soi = 'adulte-soi';
 
 class _Adulte extends SessionControleur {
@@ -120,5 +129,45 @@ void main() {
     await _monter(tester, parcours: const <ParcoursApprenant>[]);
     expect(find.byType(CarteChoisirClasse), findsNothing);
     expect(find.text(t.adulte.accueil.aucuneClasse), findsOneWidget);
+  });
+
+  // R3 : captures de l'ecran corrige, a 412, 1280 et 1440 (sautees sans
+  // CAPTURE_DIR, voir test/capture/LISEZ-MOI.md).
+  group('Captures R49 accueil adulte sans classe', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    for (final Size taille in const <Size>[
+      Size(412, 915),
+      Size(1280, 800),
+      Size(1440, 900),
+    ]) {
+      testWidgets('${taille.width.toInt()}', (WidgetTester tester) async {
+        fixerVueCapture(tester, taille, 1);
+        await tester.pumpWidget(
+          hoteCapture(
+            const AccueilAdultePage(),
+            surcharges: <Override>[
+              sessionProvider.overrideWith(_Adulte.new),
+              accueilAdulteProvider.overrideWith(
+                (Ref _) async => const AccueilAdulteVM(prenom: 'Mamadou'),
+              ),
+              parcoursFoyerProvider.overrideWith(
+                (Ref _) async => <ParcoursApprenant>[_parcours()],
+              ),
+              suivisAttenteProvider.overrideWith(
+                (Ref _) => Stream<List<SuiviAttente>>.value(
+                  const <SuiviAttente>[],
+                ),
+              ),
+            ],
+          ),
+        );
+        await stabiliser(tester);
+        expect(find.byType(CarteChoisirClasse), findsOneWidget);
+        await capturer(
+          tester,
+          'accueil_adulte_sans_classe_${taille.width.toInt()}_clair',
+        );
+      });
+    }
   });
 }
