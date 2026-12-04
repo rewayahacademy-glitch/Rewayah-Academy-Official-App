@@ -110,3 +110,4 @@ Nouvelles PR suivies : #809 chargement des supports, #810 C6, #811 lèvre, #812 
 
 - Pas de nouvelle PR. Vertes sur la tête actuelle : #818 f8c671ca, #813 dca8ab29. Rouges annulées (têtes remplacées) : #816 e5520f66, 786998b6 et f14ad8e4 ; #810 8c0a9495.
 - #819 97b960b8 : butée élastique posée sur le seul `PageShell`, lancer de Clamping gardé, conforme. Mais la trace des lancers est réservée au debug : la mesure promise sur le téléphone du directeur (build release) est impossible. Signalé au pilote avec deux pistes.
+- 01 h 37 : #820 (autre session) fusionnée dans main à 01:35 ; #818 et #816 en conflit sur `strings.g.dart` et `tool/libelles_sources.json` (mécanique : fusionner main, relancer slang). #814 d201bc06 lot 0 rouge : espace ordinaire avant « : » dans `com.messages.images.refus.limiteLecture` (U+00A0 attendu). Pilote : la trace des lancers de #819 reste réservée au debug, promesse au directeur retirée.
