@@ -873,7 +873,11 @@ declare
     -- accord d'une attribution dans la meme transaction. Relues par l'agent du lot le 30/11/2026.
     'inviter_collaborateur_inscrit(uuid,text[],jsonb,text,uuid)',
     'inviter_collaborateur(text,text,text[],jsonb,text,uuid)',
-    'changer_mission(uuid,uuid,jsonb,text,uuid)'
+    'changer_mission(uuid,uuid,jsonb,text,uuid)',
+    -- C3 PHOTOS DU CHAT (20261210212000, 03/12) : plafond d'images lues en secours ; garde auth.uid(), 1 a 12 par appel
+    -- (ou une image complete), seau md5 de l'uid. Ecrit une ligne de public.rate_limits (seau a fuite, poids miniature 1,
+    -- image complete 20, 6 000 points par heure), jamais effacee. Relue par l'agent du lot le 04/12/2026.
+    'message_images_octets_debit(integer,integer)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

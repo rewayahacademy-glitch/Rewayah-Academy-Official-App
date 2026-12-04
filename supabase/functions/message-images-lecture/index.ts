@@ -20,6 +20,7 @@ import { journaliser, lireObjetBorne, signerLecture, sonderLectureSignee } from 
 import {
   cleImageValide,
   codeErreurR2,
+  debitDe,
   diagNavigateur,
   DUREE_LECTURE_IMAGE_S,
   enBase64,
@@ -29,6 +30,7 @@ import {
   refusBase,
   refusDe,
   type Refus,
+  sondeDue,
   TAILLE_IMAGE_MAX_OCTETS,
   TAILLE_MINIATURE_MAX_OCTETS,
   verdictDebit,
@@ -118,8 +120,8 @@ Deno.serve(async (requete: Request) => {
 /// (miniatures, 12 au plus) ou `{ fil_id, octets: true, image_id }` (image
 /// complete), avec `diag` (ce que le navigateur a vu, facultatif). Memes droits
 /// que la lecture des URL (`message_images_a_signer`), plus le plafond horaire
-/// du compte (`message_images_octets_debit`, 300 images par heure ; 429
-/// `limite_lecture` au-dela). Reponse : `{ images: [{ id, mime, octets_base64 }] }`
+/// du compte (`message_images_octets_debit` : miniature 1 point, image complete
+/// 20, seau a fuite de 6 000 points par heure ; 429 `limite_lecture` au-dela). Reponse : `{ images: [{ id, mime, octets_base64 }] }`
 /// ; une image absente, retiree ou illisible n'y figure pas.
 ///
 /// Deux sondes, dans un seul journal `images-secours sonde` :
@@ -128,7 +130,8 @@ Deno.serve(async (requete: Request) => {
 ///   reseau) ;
 /// - `statut`, `code_r2`, `cors` : la meme adresse relue PAR LE SERVEUR avec
 ///   l'origine du navigateur (ce que R2 repond : signature, droits, regle CORS).
-///   Elle part en parallele des lectures, 5 s au plus.
+///   Une fois par minute au plus et par instance, 5 s au plus, jamais attendue
+///   par la reponse (`EdgeRuntime.waitUntil` quand il existe).
 async function secours(
   compte: NonNullable<Awaited<ReturnType<typeof appelantR2>>>,
   filId: string,
@@ -148,7 +151,10 @@ async function secours(
   if (lignes.length === 0) return json({ images: [] })
   if (!stockageConfigure(DOMAINE)) return refuser(refusDe('stockage_indisponible'))
 
-  const debit = await compte.sql.rpc('message_images_octets_debit', { p_nombre: lignes.length })
+  const debit = await compte.sql.rpc(
+    'message_images_octets_debit',
+    debitDe(demande.complete, lignes.length),
+  )
   const verdict = debit.error ? 'panne' : verdictDebit(debit.data)
   if (verdict === 'plafond') return refuser(refusDe('limite_lecture'))
   if (verdict === 'panne') return refuser(refusDe('stockage_indisponible'))
@@ -157,27 +163,12 @@ async function secours(
   const diag = diagNavigateur(corps.diag)
   const origineRejouee = origineSure(origine)
   const premiere = cleImageValide(lignes[0].cle, filId, !demande.complete)
-  const sonde: Promise<void> = (async () => {
-    if (!premiere) return
-    try {
-      const signee = await signerLecture(DOMAINE, premiere, { dureeSecondes: DUREE_LECTURE_IMAGE_S })
-      const r = await sonderLectureSignee(signee.url, origineRejouee, codeErreurR2)
-      console.log('images-secours sonde', {
-        diag,
-        statut: r.statut,
-        code_r2: r.codeR2,
-        cors: r.corsAutorise,
-        type: r.typeContenu,
-        origine: origineRejouee,
-      })
-    } catch (e) {
-      console.log('images-secours sonde', {
-        diag,
-        sonde_serveur: (e as Error)?.name ?? 'inconnue',
-        origine: origineRejouee,
-      })
-    }
-  })()
+  if (sondeDue(debut, derniereSonde)) {
+    derniereSonde = debut
+    poursuivre(sonderServeur(premiere, diag, origineRejouee))
+  } else if (diag) {
+    console.log('images-secours sonde', { diag, origine: origineRejouee })
+  }
 
   try {
     const max = demande.complete ? TAILLE_IMAGE_MAX_OCTETS : TAILLE_MINIATURE_MAX_OCTETS
@@ -189,7 +180,6 @@ async function secours(
       if (!objet || objet.octets.length === 0) return null
       return { id: l.id, mime: l.mime, octets_base64: enBase64(objet.octets) }
     }))).filter((x) => x !== null)
-    await sonde
     journaliser({
       domaine: DOMAINE,
       operation: 'lecture',
@@ -199,7 +189,6 @@ async function secours(
     })
     return json({ images })
   } catch (erreur) {
-    await sonde
     journaliser({
       domaine: DOMAINE,
       operation: 'lecture',
@@ -208,5 +197,45 @@ async function secours(
       classeErreur: (erreur as Error)?.name ?? 'inconnue',
     })
     return refuser(refusDe('stockage_indisponible'))
+  }
+}
+
+/// La derniere sonde du serveur partie de cette instance (ms), ou `null`.
+let derniereSonde: number | null = null
+
+/// Termine [travail] apres la reponse quand le moteur le permet
+/// (`EdgeRuntime.waitUntil`), sinon le laisse courir ; jamais une erreur.
+function poursuivre(travail: Promise<void>): void {
+  const garde = travail.catch(() => {})
+  const moteur = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } })
+    .EdgeRuntime
+  moteur?.waitUntil?.(garde)
+}
+
+/// La sonde du serveur : l'adresse de [cle] signee comme pour le navigateur,
+/// rejouee avec l'origine du navigateur ; journal `images-secours sonde`.
+async function sonderServeur(
+  cle: string | null,
+  diag: string | null,
+  origine: string | null,
+): Promise<void> {
+  if (!cle) return
+  try {
+    const signee = await signerLecture(DOMAINE, cle, { dureeSecondes: DUREE_LECTURE_IMAGE_S })
+    const r = await sonderLectureSignee(signee.url, origine, codeErreurR2)
+    console.log('images-secours sonde', {
+      diag,
+      statut: r.statut,
+      code_r2: r.codeR2,
+      cors: r.corsAutorise,
+      type: r.typeContenu,
+      origine,
+    })
+  } catch (e) {
+    console.log('images-secours sonde', {
+      diag,
+      sonde_serveur: (e as Error)?.name ?? 'inconnue',
+      origine,
+    })
   }
 }

@@ -129,7 +129,7 @@ const TEXTES: Record<CodeRefus, [string, number]> = {
   objet_introuvable: ['objet depose introuvable', 422],
   stockage_indisponible: ['stockage indisponible', 503],
   depot_impossible: ['depot impossible', 500],
-  limite_lecture: ['300 images lues par le serveur par heure au plus', 429],
+  limite_lecture: ['trop d\'images lues par le serveur dans l\'heure pour ce compte', 429],
 }
 
 export function refusDe(code: CodeRefus): Refus {
@@ -345,8 +345,8 @@ export function enBase64(octets: Uint8Array): string {
   return btoa(binaire)
 }
 
-/// C3 : le plafond horaire des lectures d'octets (`message_images_octets_debit`,
-/// 300 images par compte et par heure). `true` : permis. Une reponse autre que
+/// C3 : le plafond des lectures d'octets (`message_images_octets_debit`, seau a
+/// fuite de 6 000 points par compte et par heure). `true` : permis. Une reponse autre que
 /// `true` ou `false` (base muette) est une panne, jamais un permis.
 export function verdictDebit(data: unknown): 'permis' | 'plafond' | 'panne' {
   if (data === true) return 'permis'
@@ -362,3 +362,26 @@ export function diagNavigateur(v: unknown): string | null {
   return typeof v === 'string' && /^[A-Za-z0-9:_.-]{1,40}$/.test(v) ? v : null
 }
 
+
+/// C3 (revue du 04/12) : le debit d'un appel de secours, pondere par la taille
+/// (une miniature, 100 Ko au plus, vaut 1 point ; une image complete, 2 Mo au
+/// plus, vaut 20 points dans la base).
+export function debitDe(
+  complete: boolean,
+  nombre: number,
+): { p_miniatures: number; p_completes: number } {
+  return complete
+    ? { p_miniatures: 0, p_completes: 1 }
+    : { p_miniatures: nombre, p_completes: 0 }
+}
+
+/// C3 (revue du 04/12) : la sonde du serveur rejoue une adresse au plus une fois
+/// par [SONDE_INTERVALLE_MS] et par instance de la fonction ; elle n'est
+/// jamais attendue par la reponse.
+export const SONDE_INTERVALLE_MS = 60_000
+
+/// Vrai quand une sonde du serveur peut partir a [maintenant] (ms), la
+/// derniere etant partie a [derniere] (`null` : aucune).
+export function sondeDue(maintenant: number, derniere: number | null): boolean {
+  return derniere === null || maintenant - derniere >= SONDE_INTERVALLE_MS
+}

@@ -8,6 +8,9 @@ import { signerDepot, signerLecture } from './signature.ts'
 import { signatureConfirmationUpload } from './confirmation_hmac.ts'
 import {
   cleImageValide,
+  debitDe,
+  SONDE_INTERVALLE_MS,
+  sondeDue,
   codeErreurR2,
   diagNavigateur,
   enBase64,
@@ -362,7 +365,7 @@ Deno.test('C3 secours : base64 par tranches, identique a btoa', () => {
   assertEquals(enBase64(gros), attendu)
 })
 
-Deno.test('C3 debit : 300 images par heure, 429 limite_lecture au-dela', () => {
+Deno.test('C3 debit : verdict de la base, 429 limite_lecture au-dela du plafond', () => {
   assertEquals(verdictDebit(true), 'permis')
   assertEquals(verdictDebit(false), 'plafond')
   // Une base muette n'est jamais un permis.
@@ -381,3 +384,15 @@ Deno.test('C3 diag : seul un code court du navigateur entre dans le journal', ()
   assertEquals(diagNavigateur(403), null)
 })
 
+
+Deno.test('C3 debit pondere : une miniature 1 point, une image complete 20 (dans la base)', () => {
+  assertEquals(debitDe(false, 12), { p_miniatures: 12, p_completes: 0 })
+  assertEquals(debitDe(false, 1), { p_miniatures: 1, p_completes: 0 })
+  assertEquals(debitDe(true, 1), { p_miniatures: 0, p_completes: 1 })
+})
+
+Deno.test('C3 sonde du serveur : une fois par minute au plus et par instance', () => {
+  assertEquals(sondeDue(1_000, null), true)
+  assertEquals(sondeDue(1_000 + SONDE_INTERVALLE_MS - 1, 1_000), false)
+  assertEquals(sondeDue(1_000 + SONDE_INTERVALLE_MS, 1_000), true)
+})
