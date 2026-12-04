@@ -1192,25 +1192,74 @@ class _RenduHauteurQuiDescend extends RenderProxyBox {
 
 /// Le retrait du clavier sous une feuille du bas (FLUIDITE-2) : anime sur le
 /// web ([AppBottomSheet.clavierAnime]), simple ailleurs, ou le systeme anime
-/// deja `viewInsets`.
-class _RetraitClavier extends StatelessWidget {
+/// deja `viewInsets`. Sur le web, le champ qui a le focus revient a l'ecran a
+/// la fin du retrait.
+class _RetraitClavier extends StatefulWidget {
   const _RetraitClavier({required this.child});
 
   final Widget child;
 
   @override
+  State<_RetraitClavier> createState() => _RetraitClavierEtat();
+}
+
+class _RetraitClavierEtat extends State<_RetraitClavier> {
+  double _dernier = 0;
+
+  /// Vrai entre l'arrivee du clavier et la fin du retrait anime.
+  bool _clavierArrive = false;
+
+  /// Revue adverse de #821 (pilote, 04/12/2026) : quand le clavier arrive,
+  /// le champ recale son curseur a l'image suivante, alors que le retrait
+  /// anime vaut encore presque zero ; la zone qui defile retrecit ensuite, et
+  /// un champ du bas finissait sous le clavier jusqu'a la premiere frappe. A
+  /// la fin du retrait, le champ qui a le focus revient donc a l'ecran, en
+  /// entier (son cadre, pas seulement le texte), sans animation, et
+  /// seulement apres une arrivee du clavier.
+  void _ramenerLeChamp() {
+    if (!_clavierArrive) return;
+    _clavierArrive = false;
+    // `onEnd` part avant la mise en page de l'image : la zone qui defile n'a
+    // pas encore sa taille finale. On attend la fin de l'image.
+    SchedulerBinding.instance
+      ..addPostFrameCallback((Duration _) => _montrerLeChamp())
+      ..ensureVisualUpdate();
+  }
+
+  void _montrerLeChamp() {
+    if (!mounted) return;
+    final BuildContext? focus = FocusManager.instance.primaryFocus?.context;
+    if (focus == null || !focus.mounted) return;
+    RenderObject? cible = focus.findRenderObject();
+    focus.visitAncestorElements((Element e) {
+      if (e.widget is InputDecorator) {
+        cible = e.findRenderObject();
+        return false;
+      }
+      return e.widget is! BottomSheet;
+    });
+    final RenderObject? objet = cible;
+    if (objet != null && objet.attached) objet.showOnScreen();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final double bas = MediaQuery.viewInsetsOf(context).bottom;
+    if (bas > _dernier) _clavierArrive = true;
+    if (bas < _dernier) _clavierArrive = false;
+    _dernier = bas;
     final EdgeInsetsDirectional retrait = EdgeInsetsDirectional.only(
-      bottom: MediaQuery.viewInsetsOf(context).bottom,
+      bottom: bas,
     );
     if (!AppBottomSheet.clavierAnime) {
-      return Padding(padding: retrait, child: child);
+      return Padding(padding: retrait, child: widget.child);
     }
     return AnimatedPadding(
       duration: AppMouvement.duree(context, AppMouvement.apparition),
       curve: AppMouvement.entree,
       padding: retrait,
-      child: child,
+      onEnd: _ramenerLeChamp,
+      child: widget.child,
     );
   }
 }

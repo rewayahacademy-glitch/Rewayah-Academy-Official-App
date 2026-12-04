@@ -460,4 +460,75 @@ void main() {
       findsOneWidget,
     );
   });
+
+  // Revue adverse de #821 (pilote, 04/12/2026) : sur le web, le champ touche
+  // en bas d'une feuille haute passait sous le clavier jusqu'a la premiere
+  // frappe (le curseur etait recale quand le retrait anime valait encore 0).
+  for (final bool web in <bool>[true, false]) {
+    testWidgets(
+      '${web ? 'web' : 'natif'} : le champ du bas d une feuille haute est '
+      'entierement visible au-dessus du clavier, sans frappe',
+      (WidgetTester tester) async {
+        final bool avant = AppBottomSheet.clavierAnime;
+        AppBottomSheet.clavierAnime = web;
+        addTearDown(() => AppBottomSheet.clavierAnime = avant);
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = _telephone;
+        addTearDown(tester.view.reset);
+        const Key cleChamp = ValueKey<String>('fluidite-champ-bas');
+        await tester.pumpWidget(
+          hote(
+            Builder(
+              builder: (BuildContext context) => Center(
+                child: TextButton(
+                  onPressed: () => AppBottomSheet.ouvrir<void>(
+                    context,
+                    titre: 'Motif',
+                    constructeur: (BuildContext _) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        for (int i = 0; i < 9; i++)
+                          SizedBox(height: 56, child: Text('Ligne $i')),
+                        const TextField(
+                          key: cleChamp,
+                          decoration: InputDecoration(labelText: 'Motif'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  child: const Text('Ouvrir'),
+                ),
+              ),
+            ),
+            surcharges: <Override>[
+              serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Ouvrir'));
+        await tester.pumpAndSettle();
+        // Le champ est en bas de la feuille, visible avant le clavier.
+        await tester.ensureVisible(find.byKey(cleChamp));
+        await tester.pumpAndSettle();
+        await tester.showKeyboard(find.byKey(cleChamp));
+        await tester.pump();
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pumpAndSettle();
+        final Rect champ = tester.getRect(
+          find.descendant(
+            of: find.byKey(cleChamp),
+            matching: find.byType(InputDecorator),
+          ),
+        );
+        debugPrint(
+          'FLUIDITE-2 clavier ${web ? 'web' : 'natif'} : champ ${champ.top} '
+          '-> ${champ.bottom}, haut du clavier ${_telephone.height - 300}',
+        );
+        expect(champ.bottom, lessThanOrEqualTo(_telephone.height - 300 + 0.5));
+        expect(champ.top, greaterThanOrEqualTo(0));
+      },
+    );
+  }
 }
