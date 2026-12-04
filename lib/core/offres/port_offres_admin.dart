@@ -155,8 +155,10 @@ abstract interface class PortOffresAdmin {
   /// Cree une offre en brouillon et rend son identifiant.
   ///
   /// [jours] : jours ISO (1 lundi ... 7 dimanche), comme le serveur.
-  /// [heureLocale] : heure pleine de 0 a 23. [dureeMinutes] nul : le serveur
-  /// applique la duree de l'academie pour ce public.
+  /// [heureLocale] : heure de 0 a 23. [minuteLocale] : 0, 15, 30 ou 45
+  /// (HORAIRES-MINUTES, directeur, 01/12/2026 : « choisir 21h 30 »).
+  /// [dureeMinutes] nul : le serveur applique la duree de l'academie pour ce
+  /// public.
   Future<String> creer({
     required String typePublic,
     required String langueCode,
@@ -164,6 +166,7 @@ abstract interface class PortOffresAdmin {
     required List<int> jours,
     required int heureLocale,
     int? dureeMinutes,
+    int minuteLocale = 0,
   });
 
   /// Publie un brouillon.
@@ -209,6 +212,7 @@ class OffresAdminIndisponible implements PortOffresAdmin {
     required List<int> jours,
     required int heureLocale,
     int? dureeMinutes,
+    int minuteLocale = 0,
   }) => Future<String>.error(_absente);
 
   @override
