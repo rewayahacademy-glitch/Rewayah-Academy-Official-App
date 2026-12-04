@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import '../coran/service_coran.dart' show pagesMushafMedine;
 import '../coran/vue_lecteur.dart' show CauseEchecPage;
 import '../livres/chargeur_livres.dart' show MotifEchecLivre, motifEchecDe;
+import '../livres/moteur_livres.dart' show chargeurLivresProvider;
 import '../reseau/service_reseau.dart' show horsLigneProvider;
 import 'corpus_service_coran.dart';
 import 'layout_lignes_indisponible.dart';
@@ -156,6 +157,10 @@ CauseEchecPage causeEchecDe(Object? erreur, {bool horsLigne = false}) {
 /// 03/11/2026 : une source en echec restait en echec si on n'invalidait que
 /// la page).
 void relireSourcesDeLaPage(WidgetRef ref, int numero) {
+  // CHARGEMENT-CODE-1 (revue finale, 04/12) : la lecture bloquee qui tenait la
+  // place est abandonnee, pour que « Reessayer » envoie une nouvelle requete
+  // au lieu de se raccrocher a elle.
+  ref.read(chargeurLivresProvider).relancer();
   ref
     ..invalidate(pageCorpusProvider(numero))
     ..invalidate(layoutPageProvider(numero))

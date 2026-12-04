@@ -21,7 +21,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show Consumer, Ref, WidgetRef;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -30,19 +31,24 @@ import 'package:rewayah_academy/core/coran/vue_lecteur.dart'
     show CauseEchecPage;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
+import 'package:rewayah_academy/core/livres/moteur_livres.dart'
+    show chargeurLivresProvider;
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_lignes_indisponible.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
 import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart'
-    show causeEchecDe;
+    show causeEchecDe, relireSourcesDeLaPage;
 import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/salle_enseignant/page_coran_salle.dart';
 import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart';
+import 'package:rewayah_academy/features/tc_mushaf/page_non_arrivee.dart'
+    show AttentePageCoran, RegistrePageNonArrivee, phraseCausePage;
 import 'package:rewayah_academy/features/tc_mushaf/vue_focus_classe.dart';
 import 'package:rewayah_academy/features/tc_mushaf/vue_page_mushaf.dart';
+import 'package:rewayah_academy/features/tc_mushaf/vue_verset_agrandi.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/mushaf_15l.dart';
@@ -184,6 +190,9 @@ Future<void> _monter(
   Widget? vue,
   ValueListenable<int>? numeroSalle,
   PortCorpusCoran? corpus,
+  bool pourEleve = false,
+  bool tutoie = false,
+  ChargeurLivres? chargeur,
 }) async {
   fixerVueCapture(tester, taille, 1);
   addTearDown(tester.view.reset);
@@ -196,7 +205,12 @@ Future<void> _monter(
               ? ValueListenableBuilder<int>(
                   valueListenable: numeroSalle ?? ValueNotifier<int>(_page),
                   builder: (BuildContext _, int numero, Widget? _) =>
-                      PageCoranSalle(numero: numero, surCarte: true),
+                      PageCoranSalle(
+                        numero: numero,
+                        surCarte: true,
+                        pourEleve: pourEleve,
+                        tutoie: tutoie,
+                      ),
                 )
               : vue ?? const VuePageMushaf(),
         ),
@@ -209,6 +223,8 @@ Future<void> _monter(
           corpus: corpus,
         ),
         (reseau ?? _Reseau()).surcharge,
+        if (chargeur != null)
+          chargeurLivresProvider.overrideWithValue(chargeur),
       ],
     ),
   );
@@ -540,6 +556,9 @@ void main() {
       );
       expect(_contient('Le cours continue'), findsOneWidget);
       expect(find.text(_reessayer), findsOneWidget);
+      // Celui qui presente la page garde « prevenez la direction ».
+      expect(_contient('prévenez la direction'), findsOneWidget);
+      expect(_contient('enseignant'), findsNothing);
     });
 
     // Revue du pilote (04/12, point 5) : sur `main`, ce cas disait la phrase
@@ -663,6 +682,445 @@ void main() {
     });
   });
 
+  // Revue finale (04/12, point 2) : l'eleve ne previent pas « la direction »,
+  // il le dit a son enseignant ; l'enseignant, lui, garde la direction. Le
+  // choix vient d'un parametre de la salle (`pourEleve`), jamais d'un role lu
+  // par le widget.
+  group('La salle, cote eleve', () {
+    const String directionVous = 'prévenez la direction';
+
+    testWidgets('refus du serveur : dites-le a votre enseignant', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        miseEnPage: _MiseEnPagePilotable(panne: _refus),
+        salle: true,
+        pourEleve: true,
+      );
+      expect(_contient("L'académie a reçu la demande"), findsOneWidget);
+      expect(_contient('dites-le à votre enseignant'), findsOneWidget);
+      expect(_contient('direction'), findsNothing);
+      expect(_contient('Le cours continue'), findsOneWidget);
+    });
+
+    testWidgets(
+      'refus du serveur, Interface guidee : dis-le a ton enseignant',
+      (WidgetTester tester) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(panne: _refus),
+          salle: true,
+          pourEleve: true,
+          tutoie: true,
+        );
+        expect(_contient("Ce n'est pas ton réseau"), findsOneWidget);
+        expect(_contient('dis-le à ton enseignant'), findsOneWidget);
+        expect(_contient('direction'), findsNothing);
+        expect(_contient('votre'), findsNothing);
+      },
+    );
+
+    testWidgets('integrite : l enseignant, vous puis tu', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        miseEnPage: _MiseEnPagePilotable(panne: _integrite),
+        salle: true,
+        pourEleve: true,
+      );
+      expect(_contient('dites-le à votre enseignant'), findsOneWidget);
+      expect(_contient('direction'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await _monter(
+        tester,
+        miseEnPage: _MiseEnPagePilotable(panne: _integrite),
+        salle: true,
+        pourEleve: true,
+        tutoie: true,
+      );
+      expect(_contient('dis-le à ton enseignant'), findsOneWidget);
+      expect(_contient('direction'), findsNothing);
+    });
+
+    for (final (String nom, Object Function() panne, String vous, String tu)
+        in <(String, Object Function(), String, String)>[
+          (
+            'serveur',
+            () => _refus,
+            "l'académie n'a pas pu donner la composition",
+            "Ce n'est pas ton réseau",
+          ),
+          (
+            'integrite',
+            () => _integrite,
+            "elle n'a pas été utilisée",
+            "elle n'a pas été utilisée",
+          ),
+          (
+            'inconnue',
+            () => StateError('autre'),
+            'ne s\'affiche pas',
+            'ne s\'affiche pas',
+          ),
+        ]) {
+      testWidgets('composition $nom : renvoyee vers l enseignant', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(panneComposition: panne()),
+          salle: true,
+          pourEleve: true,
+        );
+        expect(_contient(vous), findsOneWidget);
+        expect(_contient('dites-le à votre enseignant'), findsOneWidget);
+        expect(_contient('direction'), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(panneComposition: panne()),
+          salle: true,
+          pourEleve: true,
+          tutoie: true,
+        );
+        expect(_contient(tu), findsOneWidget);
+        expect(_contient('dis-le à ton enseignant'), findsOneWidget);
+        expect(_contient('direction'), findsNothing);
+      });
+      testWidgets('composition $nom : l enseignant garde la direction', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(panneComposition: panne()),
+          salle: true,
+        );
+        expect(_contient(directionVous), findsOneWidget);
+        expect(_contient('enseignant'), findsNothing);
+      });
+    }
+
+    testWidgets('texte non installe : dites-le a votre enseignant, sans '
+        'Reessayer', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        miseEnPage: const LayoutLignesIndisponible(),
+        salle: true,
+        corpus: _CorpusSansTexte(),
+        pourEleve: true,
+      );
+      expect(
+        find.text("Le texte de la page $_page n'est pas installé"),
+        findsOneWidget,
+      );
+      expect(_contient('Dites-le à votre enseignant'), findsOneWidget);
+      expect(_contient('direction'), findsNothing);
+      expect(find.text(_reessayer), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await _monter(
+        tester,
+        miseEnPage: const LayoutLignesIndisponible(),
+        salle: true,
+        corpus: _CorpusSansTexte(),
+        pourEleve: true,
+        tutoie: true,
+      );
+      expect(_contient('Dis-le à ton enseignant'), findsOneWidget);
+    });
+
+    // Les trois langues, par les phrases elles-memes (la langue se charge hors
+    // du `FakeAsync` des tests de widget).
+    for (final (
+          AppLocale langue,
+          String eleve,
+          String enseignant,
+          String interdit,
+        )
+        in <(AppLocale, String, String, String)>[
+          (
+            AppLocale.fr,
+            'dites-le à votre enseignant',
+            'prévenez la direction',
+            'direction',
+          ),
+          (
+            AppLocale.en,
+            'tell your teacher',
+            'tell the management',
+            'management',
+          ),
+          (AppLocale.ar, 'فأخبر معلّمك', 'فأخبر الإدارة', 'الإدارة'),
+        ]) {
+      test('${langue.languageCode} : l eleve vers son enseignant, '
+          'l enseignant vers la direction', () async {
+        await LocaleSettings.setLocale(langue);
+        addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+        for (final CauseEchecPage cause in <CauseEchecPage>[
+          CauseEchecPage.serveur,
+          CauseEchecPage.integrite,
+        ]) {
+          final String pourEleve = phraseCausePage(
+            cause,
+            RegistrePageNonArrivee.salleEleve,
+          );
+          final String pourEleveTu = phraseCausePage(
+            cause,
+            RegistrePageNonArrivee.salleEleveTutoiement,
+          );
+          final String pourEnseignant = phraseCausePage(
+            cause,
+            RegistrePageNonArrivee.salle,
+          );
+          if (langue == AppLocale.fr) {
+            expect(pourEleve, contains(eleve));
+            expect(pourEleveTu, contains('dis-le à ton enseignant'));
+          } else {
+            expect(pourEleve, contains(eleve));
+            expect(pourEleveTu, contains(eleve));
+          }
+          expect(pourEleve, isNot(contains(interdit)));
+          expect(pourEleveTu, isNot(contains(interdit)));
+          expect(pourEnseignant, contains(enseignant));
+        }
+      });
+    }
+  });
+
+  // Revue finale (04/12, point 4) : hors ligne d'abord, comme la page « pas
+  // arrivee » et le panneau.
+  group('Composition manquante hors ligne', () {
+    testWidgets('« Vous etes hors ligne », sans bouton, et la page se relit '
+        'seule au retour du reseau', (WidgetTester tester) async {
+      final _Reseau reseau = _Reseau()..horsLigne = true;
+      final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable(
+        panneComposition: _coupure,
+      );
+      await _monter(
+        tester,
+        miseEnPage: miseEnPage,
+        salle: true,
+        reseau: reseau,
+      );
+      expect(find.text('Vous êtes hors ligne'), findsOneWidget);
+      expect(
+        _contient("La page $_page s'affichera d'elle-même"),
+        findsOneWidget,
+      );
+      expect(_contient('lent ou coupé'), findsNothing);
+      expect(find.text(_reessayer), findsNothing);
+
+      miseEnPage.panneComposition = null;
+      reseau.poser(horsLigne: false);
+      await stabiliser(tester);
+      expect(find.byType(PageMadina15), findsOneWidget);
+      await tester.pump(const Duration(seconds: 30));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('l eleve en Interface guidee : « Tu es hors ligne »', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        miseEnPage: _MiseEnPagePilotable(panneComposition: _coupure),
+        salle: true,
+        reseau: _Reseau()..horsLigne = true,
+        pourEleve: true,
+        tutoie: true,
+      );
+      expect(find.text('Tu es hors ligne'), findsOneWidget);
+      expect(find.text(_reessayer), findsNothing);
+    });
+  });
+
+  // Revue finale (04/12, point 3) : « n'est pas arrivee » seulement apres
+  // 20 s sans AUCUN octet recu, comme le transport ; « Reessayer » envoie une
+  // nouvelle requete.
+  group('Le delai de l ecran suit la progression du telechargement', () {
+    final Uint8List contenu = Uint8List.fromList(utf8.encode('abcdef'));
+
+    Future<RessourceLivre> lente(WidgetTester tester) async {
+      final String empreinte =
+          await tester.runAsync(() => empreinteSha256(contenu)) ?? '';
+      return RessourceLivre(
+        id: 'lent-ecran',
+        nature: NatureRessource.donnees,
+        source: SourceAdresse(
+          () async => Uri.parse('https://livres.invalid/lent-ecran'),
+        ),
+        empreinte: empreinte,
+        taille: contenu.length,
+      );
+    }
+
+    /// Trois morceaux a 15 s d'ecart, puis le silence (le flux ne se ferme pas).
+    http.Client clientLent() => _ClientLent(() {
+      // Le flux ne se ferme jamais : le silence est voulu.
+      // ignore: close_sinks
+      final StreamController<List<int>> flux = StreamController<List<int>>();
+      unawaited(() async {
+        for (int i = 0; i < 3; i++) {
+          await Future<void>.delayed(const Duration(seconds: 15));
+          if (flux.isClosed) return;
+          flux.add(contenu.sublist(i * 2, i * 2 + 2));
+        }
+      }());
+      return http.StreamedResponse(flux.stream, 200);
+    });
+
+    testWidgets('lecteur : un telechargement lent qui avance n est jamais dit '
+        '« pas arrive » ; 20 s de silence, si', (WidgetTester tester) async {
+      final ChargeurLivres c = ChargeurLivres(depot: DepotLivresMemoire());
+      final RessourceLivre r = await lente(tester);
+      fixerVueCapture(tester, const Size(412, 915), 1);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        hoteCapture(
+          Scaffold(
+            body: AttentePageCoran(
+              page: _page,
+              attente: const SizedBox(key: ValueKey<String>('attente')),
+              onReessayer: () {},
+            ),
+          ),
+          surcharges: <Override>[chargeurLivresProvider.overrideWithValue(c)],
+        ),
+      );
+      await http.runWithClient(() async {
+        unawaited(c.obtenir(r).then<void>((_) {}, onError: (_) {}));
+        // Un morceau toutes les 15 s : 45 s en tout, jamais 20 s muettes.
+        for (int i = 0; i < 3; i++) {
+          await tester.pump(const Duration(seconds: 15));
+          expect(
+            find.text("La page $_page n'est pas arrivée"),
+            findsNothing,
+            reason: 'morceau ${i + 1} recu',
+          );
+          expect(find.byKey(const ValueKey<String>('attente')), findsOneWidget);
+        }
+        // Puis le silence : 19 s, rien ; 21 s, la page n'est pas arrivee.
+        await tester.pump(const Duration(seconds: 19));
+        expect(find.text("La page $_page n'est pas arrivée"), findsNothing);
+        await tester.pump(const Duration(seconds: 2));
+        expect(find.text("La page $_page n'est pas arrivée"), findsOneWidget);
+        await tester.pump(const Duration(seconds: 30));
+      }, clientLent);
+    });
+
+    testWidgets('salle : l ancienne page reste tant que la nouvelle avance', (
+      WidgetTester tester,
+    ) async {
+      final ChargeurLivres c = ChargeurLivres(depot: DepotLivresMemoire());
+      final RessourceLivre r = await lente(tester);
+      final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable();
+      final ValueNotifier<int> numero = ValueNotifier<int>(_page);
+      await _monter(
+        tester,
+        miseEnPage: miseEnPage,
+        salle: true,
+        numeroSalle: numero,
+        chargeur: c,
+      );
+      expect(find.byType(PageMadina15), findsOneWidget);
+      miseEnPage.retenue = Completer<void>();
+      numero.value = _page + 4;
+      await tester.pump();
+      await http.runWithClient(() async {
+        unawaited(c.obtenir(r).then<void>((_) {}, onError: (_) {}));
+        for (int i = 0; i < 3; i++) {
+          await tester.pump(const Duration(seconds: 15));
+          expect(_contient("n'est pas arrivée"), findsNothing);
+          expect(find.byType(PageMadina15), findsOneWidget);
+          expect(find.byKey(PageCoranSalle.clePreparation), findsOneWidget);
+        }
+        await tester.pump(const Duration(seconds: 19));
+        expect(_contient("n'est pas arrivée"), findsNothing);
+        await tester.pump(const Duration(seconds: 2));
+        expect(
+          find.text("La page ${_page + 4} n'est pas arrivée"),
+          findsOneWidget,
+        );
+        await tester.pump(const Duration(seconds: 30));
+      }, clientLent);
+    });
+
+    testWidgets('« Reessayer » abandonne la requete bloquee : une nouvelle '
+        'requete part, sans attendre la premiere', (WidgetTester tester) async {
+      int envois = 0;
+      final ChargeurLivres c = ChargeurLivres(depot: DepotLivresMemoire());
+      final RessourceLivre r = _aAdresse();
+      await tester.pumpWidget(
+        hoteCapture(
+          Scaffold(
+            body: Consumer(
+              builder: (BuildContext _, WidgetRef ref, Widget? _) => TextButton(
+                onPressed: () => relireSourcesDeLaPage(ref, _page),
+                child: const Text('relire'),
+              ),
+            ),
+          ),
+          surcharges: <Override>[chargeurLivresProvider.overrideWithValue(c)],
+        ),
+      );
+      await http.runWithClient(
+        () async {
+          unawaited(c.obtenir(r).then<void>((_) {}, onError: (_) {}));
+          await tester.pump(const Duration(seconds: 5));
+          // Sans « Reessayer », la demande se raccroche a la requete en vol.
+          unawaited(c.obtenir(r).then<void>((_) {}, onError: (_) {}));
+          await tester.pump();
+          expect(envois, 1);
+          await tester.tap(find.text('relire'));
+          await tester.pump();
+          unawaited(c.obtenir(r).then<void>((_) {}, onError: (_) {}));
+          await tester.pump();
+          expect(envois, 2, reason: 'une nouvelle requete part');
+          // L'ancienne finit seule (20 s) sans retirer la place de la
+          // nouvelle : la requete du meme instant la partage.
+          unawaited(c.obtenir(r).then<void>((_) {}, onError: (_) {}));
+          await tester.pump();
+          expect(envois, 2);
+          await tester.pump(const Duration(seconds: 30));
+        },
+        () => MockClient((http.Request _) {
+          envois++;
+          return Completer<http.Response>().future;
+        }),
+      );
+    });
+  });
+
+  // Revue finale (04/12, point 6) : la lecture agrandie ne reste pas sur un
+  // squelette sans fin.
+  group('Lecture agrandie', () {
+    testWidgets('la page qui arrive attend, puis 20 s, puis « Reessayer »', (
+      WidgetTester tester,
+    ) async {
+      final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable()
+        ..retenue = Completer<void>();
+      await _monter(
+        tester,
+        miseEnPage: miseEnPage,
+        vue: const VueVersetAgrandi(pageFeuilletee: _page),
+      );
+      expect(find.byType(Skeleton), findsWidgets);
+      expect(find.text("La page $_page n'est pas arrivée"), findsNothing);
+
+      await tester.pump(const Duration(seconds: 21));
+      expect(find.text("La page $_page n'est pas arrivée"), findsOneWidget);
+      expect(find.text(_reessayer), findsOneWidget);
+
+      miseEnPage.retenue = null;
+      await tester.tap(find.text(_reessayer));
+      await stabiliser(tester);
+      expect(find.text("La page $_page n'est pas arrivée"), findsNothing);
+      await tester.pump(const Duration(seconds: 30));
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('Captures CHARGEMENT-CODE-1', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
 
@@ -722,6 +1180,139 @@ void main() {
           taille: taille,
         );
         await capturer(tester, 'salle-police_$l');
+      });
+      // Revue finale (04/12, point 1) : les etats ajoutes depuis les premieres
+      // captures.
+      testWidgets('salle composition $l', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(panneComposition: _refus),
+          salle: true,
+          taille: taille,
+        );
+        await capturer(tester, 'salle-composition-serveur_$l');
+      });
+      testWidgets('salle composition hors ligne $l', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(panneComposition: _coupure),
+          salle: true,
+          reseau: _Reseau()..horsLigne = true,
+          taille: taille,
+        );
+        await capturer(tester, 'salle-composition-hors-ligne_$l');
+      });
+      testWidgets('salle page en attente puis perdue $l', (
+        WidgetTester tester,
+      ) async {
+        final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable();
+        final ValueNotifier<int> numero = ValueNotifier<int>(_page);
+        await _monter(
+          tester,
+          miseEnPage: miseEnPage,
+          salle: true,
+          numeroSalle: numero,
+          taille: taille,
+        );
+        miseEnPage.retenue = Completer<void>();
+        numero.value = _page + 4;
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await capturer(tester, 'salle-ancienne-page-et-barre_$l');
+        await tester.pump(const Duration(seconds: 20));
+        await capturer(tester, 'salle-page-non-arrivee_$l');
+      });
+      testWidgets('salle hors edition $l', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(),
+          salle: true,
+          numeroSalle: ValueNotifier<int>(605),
+          taille: taille,
+        );
+        await capturer(tester, 'salle-hors-edition_$l');
+      });
+      testWidgets('salle texte non installe $l', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          miseEnPage: const LayoutLignesIndisponible(),
+          salle: true,
+          corpus: _CorpusSansTexte(),
+          taille: taille,
+        );
+        await capturer(tester, 'salle-texte-non-installe_$l');
+      });
+      testWidgets('focus attente puis perdue $l', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable()..retenue = Completer<void>(),
+          vue: const VueFocusClasse(pageFeuilletee: _page),
+          taille: taille,
+        );
+        await capturer(tester, 'focus-attente_$l');
+        await tester.pump(const Duration(seconds: 21));
+        await capturer(tester, 'focus-non-arrivee_$l');
+      });
+      testWidgets('lecture agrandie attente puis perdue $l', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable()..retenue = Completer<void>(),
+          vue: const VueVersetAgrandi(pageFeuilletee: _page),
+          taille: taille,
+        );
+        await tester.pump(const Duration(seconds: 21));
+        await capturer(tester, 'lecture-agrandie-non-arrivee_$l');
+      });
+      // Revue finale (04/12, point 2) : l'eleve, vouvoiement puis tutoiement.
+      testWidgets('salle eleve serveur $l', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(panne: _refus),
+          salle: true,
+          pourEleve: true,
+          taille: taille,
+        );
+        await capturer(tester, 'salle-eleve-serveur_$l');
+      });
+      testWidgets('salle eleve serveur tutoiement $l', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(panne: _refus),
+          salle: true,
+          pourEleve: true,
+          tutoie: true,
+          taille: taille,
+        );
+        await capturer(tester, 'salle-eleve-serveur-tutoiement_$l');
+      });
+      testWidgets('salle eleve composition $l', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(panneComposition: _refus),
+          salle: true,
+          pourEleve: true,
+          taille: taille,
+        );
+        await capturer(tester, 'salle-eleve-composition_$l');
+      });
+      testWidgets('salle eleve texte non installe $l', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          miseEnPage: const LayoutLignesIndisponible(),
+          salle: true,
+          corpus: _CorpusSansTexte(),
+          pourEleve: true,
+          taille: taille,
+        );
+        await capturer(tester, 'salle-eleve-texte-non-installe_$l');
       });
     }
 

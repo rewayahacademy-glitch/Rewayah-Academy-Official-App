@@ -20,6 +20,8 @@ import 'package:rewayah_academy/features/salle_enseignant/panneau_enseignant.dar
 import 'package:rewayah_academy/features/salle_enseignant/vue_presentation.dart';
 import 'package:rewayah_academy/features/tc_mushaf/police_mushaf.dart';
 
+import '../capture/outil_capture.dart'
+    show capturer, chargerPolicesDuDepot, hoteCapture, sautSansCapture;
 import '../support/harnais.dart';
 
 const String _seance = 's1';
@@ -160,6 +162,7 @@ ContenuPresente _contenu({int page = 42, int sourate = 2, int verset = 255}) =>
 List<Override> _surcharges({
   required FauxMoteurSalle moteur,
   required _FauxCoran coran,
+  bool police = false,
 }) => <Override>[
   sourceSessionProvider.overrideWithValue(
     FausseSourceSession(
@@ -177,7 +180,7 @@ List<Override> _surcharges({
   // D9 : la police du mushaf se lit dans `FontManifest.json`, une lecture
   // reelle que l'horloge des tests n'attend pas toujours ; on la fixe. Sans
   // elle, la page dit qu'elle ne peut pas s'afficher (etat visible).
-  policeMushafDisponibleProvider.overrideWith((Ref _) async => false),
+  policeMushafDisponibleProvider.overrideWith((Ref _) async => police),
 ];
 
 /// Le numero de la page du mushaf montree, ou `null` (D9 : la page se rend
@@ -199,6 +202,7 @@ Future<void> _monter(
   required List<Override> surcharges,
   Size taille = const Size(390, 844),
   TextScaler echelle = TextScaler.noScaling,
+  bool capture = false,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -206,7 +210,7 @@ Future<void> _monter(
   addTearDown(tester.view.resetDevicePixelRatio);
 
   await tester.pumpWidget(
-    hote(
+    (capture ? hoteCapture : hote)(
       Builder(
         builder: (BuildContext context) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: echelle),
@@ -991,5 +995,59 @@ void main() {
       expect(position.dx, lessThan(suivante.dx));
       expect(tester.takeException(), isNull);
     });
+  });
+
+  // CHARGEMENT-CODE-1, revue finale (04/12, point 1) : le panneau de
+  // l'enseignant, tel qu'il se rend, pour la planche de recette.
+  group('Captures CHARGEMENT-CODE-1 (panneau)', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+
+    for (final Size taille in const <Size>[Size(412, 915), Size(1280, 800)]) {
+      final int l = taille.width.toInt();
+      for (final bool horsLigne in <bool>[false, true]) {
+        testWidgets('page illisible, rien envoye, '
+            '${horsLigne ? 'hors ligne' : 'reseau'} $l', (
+          WidgetTester tester,
+        ) async {
+          final FauxMoteurSalle moteur = FauxMoteurSalle();
+          await moteur.rejoindre(_acces());
+          final _FauxCoran coran = _FauxCoran(
+            pages: <int, List<VersetCoran>>{
+              42: <VersetCoran>[_verset(sourate: 2, numero: 255, page: 42)],
+            },
+            catalogue: const <Sourate>[_baqara],
+            erreurs: <int, Object>{43: http.ClientException('coupure')},
+          );
+          await _monter(
+            tester,
+            surcharges: <Override>[
+              // La police de l'edition est la (le harnais la dit absente) :
+              // la planche montre la page presentee, pas l'etat de la police.
+              ..._surcharges(moteur: moteur, coran: coran, police: true),
+              if (horsLigne)
+                horsLigneProvider.overrideWith(
+                  (Ref _) => Stream<bool>.value(true),
+                ),
+            ],
+            taille: taille,
+            capture: true,
+          );
+          moteur.publierContenu(_contenu());
+          await tester.pumpAndSettle();
+          await tester.tap(_fleche('nav-suivant'));
+          await tester.pumpAndSettle();
+          expect(
+            find.textContaining('Rien n\'a été envoyé à votre classe'),
+            findsOneWidget,
+          );
+          await capturer(
+            tester,
+            horsLigne
+                ? 'panneau-rien-envoye-hors-ligne_$l'
+                : 'panneau-rien-envoye_$l',
+          );
+        });
+      }
+    }
   });
 }

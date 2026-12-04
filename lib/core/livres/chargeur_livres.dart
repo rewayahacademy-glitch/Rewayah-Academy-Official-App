@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' show sha256;
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show ValueListenable, ValueNotifier, visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 
@@ -138,8 +139,8 @@ class ChargeurLivres {
     this.limiteOctets = 150 * 1024 * 1024,
     this.fichiersAppLocaux = plateforme.fichiersAppSurLAppareil,
   }) : _lireAsset = lireAsset ?? _lireAssetParDefaut,
-       _telecharger = telecharger ?? _telechargerParDefaut,
-       _lireWeb = lireWeb ?? lectureWebDesTests ?? _lireWebParDefaut,
+       _telechargerInjecte = telecharger,
+       _lireWebInjecte = lireWeb ?? lectureWebDesTests,
        _empreinte = empreinte ?? empreinteSha256,
        _horloge = horloge ?? DateTime.now;
 
@@ -155,8 +156,8 @@ class ChargeurLivres {
 
   final DepotLivres _depot;
   final LectureAsset _lireAsset;
-  final Telechargement _telecharger;
-  final LectureWeb _lireWeb;
+  final Telechargement? _telechargerInjecte;
+  final LectureWeb? _lireWebInjecte;
   final CalculEmpreinte _empreinte;
   final DateTime Function() _horloge;
 
@@ -169,13 +170,46 @@ class ChargeurLivres {
 
   final Map<String, Future<Uint8List>> _enVol = <String, Future<Uint8List>>{};
 
+  final ValueNotifier<int> _progres = ValueNotifier<int>(0);
+
+  int _epoque = 0;
+
+  /// CHARGEMENT-CODE-1 (revue finale, 04/12) : le signal « du telechargement
+  /// avance ». Il change a chaque reponse ou morceau recu, quelle que soit la
+  /// ressource. Un ecran qui attend une page repart de zero a chaque
+  /// changement : il dit « pas arrivee » apres [AppDelais.requeteMax] **sans
+  /// aucun octet recu**, la meme regle que le transport.
+  ValueListenable<int> get progres => _progres;
+
+  /// L'epoque des lectures : elle change a chaque [relancer]. Une lecture en
+  /// vol d'une epoque passee n'est plus partagee (voir `LecteurLivre`).
+  int get epoque => _epoque;
+
+  /// « Reessayer » : abandonne toutes les lectures en vol, pour que la
+  /// prochaine demande envoie une **nouvelle** requete au lieu de se
+  /// raccrocher a celle qui est bloquee. L'ancienne requete finit seule (son
+  /// propre delai) sans rien retirer de la nouvelle.
+  void relancer() {
+    _epoque++;
+    _enVol.clear();
+  }
+
+  void _signaler() => _progres.value++;
+
   /// Les octets de [ressource]. Leve [EchecLivre].
-  Future<Uint8List> obtenir(RessourceLivre ressource) =>
-      _enVol[ressource.cle] ??= _obtenir(ressource).whenComplete(() {
-        // Un bloc, pas une fleche : `remove` rend ce futur lui-meme, et
-        // `whenComplete` attendrait sa propre fin.
+  Future<Uint8List> obtenir(RessourceLivre ressource) {
+    final Future<Uint8List>? enVol = _enVol[ressource.cle];
+    if (enVol != null) return enVol;
+    late final Future<Uint8List> futur;
+    futur = _obtenir(ressource).whenComplete(() {
+      // Un bloc, pas une fleche. Ne retire que sa propre entree : apres
+      // `relancer`, la cle porte la nouvelle lecture.
+      if (identical(_enVol[ressource.cle], futur)) {
         _enVol.remove(ressource.cle);
-      });
+      }
+    });
+    return _enVol[ressource.cle] = futur;
+  }
 
   /// Vrai quand une version intacte de [ressource] est sur l'appareil : elle
   /// s'ouvrira hors ligne.
@@ -205,9 +239,12 @@ class ChargeurLivres {
     try {
       recus = switch (r.source) {
         SourceApplication(:final String chemin) => await _lireAsset(chemin),
-        SourceWeb(:final String chemin) => await _lireWeb(chemin),
+        SourceWeb(:final String chemin) =>
+          await (_lireWebInjecte ?? _lireWebParDefaut)(chemin),
         SourceAdresse(:final Future<Uri> Function() resoudre) =>
-          await _telecharger(await resoudre()),
+          await (_telechargerInjecte ?? _telechargerParDefaut)(
+            await resoudre(),
+          ),
       };
     } on Object catch (erreur) {
       throw EchecLivre(motifEchecDe(erreur), '${r.id} : $erreur');
@@ -297,7 +334,7 @@ class ChargeurLivres {
   /// avance n'est jamais coupe ; une requete muette echoue en
   /// `TimeoutException`, rangee « inconnue » (on ne sait pas si c'est le
   /// reseau ou le serveur).
-  static Future<Uint8List> _telechargerParDefaut(Uri adresse) async {
+  Future<Uint8List> _telechargerParDefaut(Uri adresse) async {
     final http.Client client = http.Client();
     try {
       final http.StreamedResponse r = await client
@@ -307,6 +344,7 @@ class ChargeurLivres {
         // Une reponse est arrivee : le reseau a marche, le serveur a refuse.
         throw RefusServeurLivre(r.statusCode, adresse);
       }
+      _signaler();
       final BytesBuilder octets = BytesBuilder(copy: false);
       final StreamIterator<List<int>> morceaux = StreamIterator<List<int>>(
         r.stream,
@@ -314,6 +352,7 @@ class ChargeurLivres {
       try {
         while (await morceaux.moveNext().timeout(AppDelais.requeteMax)) {
           octets.add(morceaux.current);
+          _signaler();
         }
       } on Object {
         // Delai ou erreur : on lache le flux, sans attendre sa fermeture
@@ -328,7 +367,7 @@ class ChargeurLivres {
     }
   }
 
-  static Future<Uint8List> _lireWebParDefaut(String chemin) {
+  Future<Uint8List> _lireWebParDefaut(String chemin) {
     final Uri? adresse = plateforme.adresseFichierWeb(chemin);
     if (adresse == null) {
       throw StateError('aucune adresse pour $chemin hors du site');

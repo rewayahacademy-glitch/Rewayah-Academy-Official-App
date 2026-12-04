@@ -132,7 +132,15 @@ class _EtatNonLisible extends ConsumerWidget {
     final TextesLecteurCoran? enrobage = TextesLecteurCoran.de(context);
     return switch (vue.etat) {
       // LIVRES-2 : la page arrive du moteur des livres ; le squelette.
-      EtatLecteur.chargement => const Skeleton.texte(lignes: 6),
+      // Revue finale (04/12, point 6) : passe 20 s sans un octet recu, « la
+      // page n'est pas arrivee » et « Reessayer », comme le lecteur et la vue
+      // de la classe ; jamais un squelette sans fin.
+      EtatLecteur.chargement => AttentePageCoran(
+        page: vue.numero,
+        attente: const Skeleton.texte(lignes: 6),
+        onReessayer: () => relireSourcesDeLaPage(ref, vue.numero),
+        registre: registrePageNonArrivee(enrobage),
+      ),
       EtatLecteur.corpusAbsent => EtatSansTexteLecteur(
         EmptyState(
           message: t.eleve.coran.absent,

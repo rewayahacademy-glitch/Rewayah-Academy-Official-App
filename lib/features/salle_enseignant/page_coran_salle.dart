@@ -9,7 +9,6 @@
 // visible dit ce qui manque et quoi faire (K-59), jamais un texte continu
 // illisible.
 
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -19,12 +18,12 @@ import '../../core/coran/service_coran.dart' show pagesMushafMedine;
 import '../../core/coran/vue_lecteur.dart' show CauseEchecPage, EtatLecteur;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/livres/moteur_livres.dart' show progresLivresProvider;
 import '../../core/mouvement/passage_salle.dart' show FonduAuChangement;
 import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/tc_coran/moteur_mushaf.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/theme/app_color_pair.dart';
-import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
@@ -106,8 +105,19 @@ class PageCoranSalle extends ConsumerStatefulWidget {
     required this.numero,
     this.surCarte = false,
     this.enPreparation = false,
+    this.pourEleve = false,
+    this.tutoie = false,
     super.key,
   });
+
+  /// Revue finale (04/12, point 2) : vrai quand la salle montre cette page a
+  /// qui ne la presente pas (l'eleve) : la phrase l'envoie vers son
+  /// enseignant, jamais vers la direction. Fourni par la salle, qui sait qui
+  /// presente ; ce widget ne lit aucun role.
+  final bool pourEleve;
+
+  /// Le tutoiement de la salle (Interface guidee), lu par la salle.
+  final bool tutoie;
 
   /// S0 : posee dans la surface a page fixe de la salle de seance.
   final bool surCarte;
@@ -148,30 +158,42 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
   /// Revue du pilote (04/12, point 2) : la page demandee pendant que
   /// l'ancienne reste montree, et son delai de 20 s (A8).
   int? _attendue;
-  Timer? _delai;
+  late final DelaiSansNouvelle _delai;
   bool _perdue = false;
+
+  RegistrePageNonArrivee get _registre =>
+      registreSalle(pourEleve: widget.pourEleve, tutoie: widget.tutoie);
+
+  @override
+  void initState() {
+    super.initState();
+    // Revue finale (04/12, point 3) : « pas arrivee » apres 20 s sans aucun
+    // octet recu, jamais pendant qu'un telechargement lent avance.
+    _delai = DelaiSansNouvelle(
+      progres: ref.read(progresLivresProvider),
+      surPerdu: () {
+        if (mounted) setState(() => _perdue = true);
+      },
+    );
+  }
 
   @override
   void dispose() {
-    _delai?.cancel();
+    _delai.arreter();
     super.dispose();
   }
 
   /// Arme le delai de [numero], une fois par page demandee.
   void _attendre(int numero) {
     if (_attendue == numero) return;
-    _delai?.cancel();
     _attendue = numero;
     _perdue = false;
-    _delai = Timer(AppDelais.requeteMax, () {
-      if (mounted) setState(() => _perdue = true);
-    });
+    _delai.armer();
   }
 
   /// La page demandee est la, ou on la relit : plus de delai.
   void _finAttente() {
-    _delai?.cancel();
-    _delai = null;
+    _delai.arreter();
     _attendue = null;
     _perdue = false;
   }
@@ -257,7 +279,7 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
               setState(_finAttente);
               _relire(numero);
             },
-            registre: RegistrePageNonArrivee.salle,
+            registre: _registre,
             encre: salle,
           );
         }
@@ -272,7 +294,7 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
               page: numero,
               attente: _squelette(context),
               onReessayer: () => _relire(numero),
-              registre: RegistrePageNonArrivee.salle,
+              registre: _registre,
               encre: salle,
             );
     }
@@ -286,7 +308,13 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
         return EmptyState(
           key: PageCoranSalle.cleIndisponible,
           message: t.tc.coran.echecPage.salleAbsenteTitre(page: numero),
-          invitation: t.tc.coran.echecPage.salleAbsente,
+          invitation: switch (_registre) {
+            RegistrePageNonArrivee.salleEleve =>
+              t.tc.coran.echecPage.eleveAbsente,
+            RegistrePageNonArrivee.salleEleveTutoiement =>
+              t.tc.coran.echecPage.eleveTuAbsente,
+            _ => t.tc.coran.echecPage.salleAbsente,
+          },
           icone: AppIcons.rienAAfficher,
           encre: salle,
         );
@@ -295,13 +323,23 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
       // composition de Medine non. La phrase le dit, avec sa cause ; ce
       // n'est pas une page « pas arrivee ».
       if (vue.etat == EtatLecteur.lecture && !vue.estMadina15) {
+        // Revue finale (04/12, point 4) : hors ligne d'abord, comme la page
+        // « pas arrivee » et le panneau : « Vous etes hors ligne », sans
+        // bouton, et la page se relit seule au retour du reseau.
+        if (ref.watch(horsLigneProvider).value ?? false) {
+          return PageNonArrivee(
+            key: PageCoranSalle.cleIndisponible,
+            page: numero,
+            cause: CauseEchecPage.reseau,
+            onReessayer: () => _relire(numero),
+            registre: _registre,
+            encre: salle,
+          );
+        }
         return EmptyState(
           key: PageCoranSalle.cleIndisponible,
           message: t.tc.coran.echecPage.compositionTitre(page: numero),
-          invitation: _phraseComposition(
-            vue.causeComposition,
-            horsLigne: ref.watch(horsLigneProvider).value ?? false,
-          ),
+          invitation: _phraseComposition(vue.causeComposition, _registre),
           icone: AppIcons.rienAAfficher,
           libelleAction: t.commun.reessayer,
           onAction: () => _relire(numero),
@@ -336,26 +374,42 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
               horsLigne: ref.watch(horsLigneProvider).value ?? false,
             ),
       onReessayer: () => _relire(numero),
-      registre: RegistrePageNonArrivee.salle,
+      registre: _registre,
       encre: salle,
     );
   }
 
-  /// La phrase de la composition manquante, selon sa cause. Hors ligne, la
-  /// cause est le reseau, quelle que soit l'erreur gardee.
+  /// La phrase de la composition manquante, selon sa cause et selon qui la
+  /// lit : qui ne presente pas la page est renvoye vers son enseignant. (Hors
+  /// ligne, l'appelant n'arrive pas ici.)
   static String _phraseComposition(
-    CauseEchecPage? cause, {
-    required bool horsLigne,
-  }) {
+    CauseEchecPage? cause,
+    RegistrePageNonArrivee registre,
+  ) {
     final e = t.tc.coran.echecPage;
-    if (horsLigne) {
-      return e.compositionReseau;
-    }
+    final bool tu = registre == RegistrePageNonArrivee.salleEleveTutoiement;
+    final bool eleve = registre == RegistrePageNonArrivee.salleEleve || tu;
     return switch (cause) {
-      CauseEchecPage.reseau => e.compositionReseau,
-      CauseEchecPage.serveur => e.compositionServeur,
-      CauseEchecPage.integrite => e.compositionIntegrite,
-      CauseEchecPage.inconnue || null => e.compositionInconnue,
+      CauseEchecPage.reseau =>
+        tu ? e.eleveTuCompositionReseau : e.compositionReseau,
+      CauseEchecPage.serveur =>
+        tu
+            ? e.eleveTuCompositionServeur
+            : eleve
+            ? e.eleveCompositionServeur
+            : e.compositionServeur,
+      CauseEchecPage.integrite =>
+        tu
+            ? e.eleveTuCompositionIntegrite
+            : eleve
+            ? e.eleveCompositionIntegrite
+            : e.compositionIntegrite,
+      CauseEchecPage.inconnue || null =>
+        tu
+            ? e.eleveTuCompositionInconnue
+            : eleve
+            ? e.eleveCompositionInconnue
+            : e.compositionInconnue,
     };
   }
 

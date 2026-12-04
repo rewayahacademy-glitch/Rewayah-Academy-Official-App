@@ -9,12 +9,14 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable, VoidCallback;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/coran/vue_lecteur.dart' show CauseEchecPage;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/livres/moteur_livres.dart' show progresLivresProvider;
 import '../../core/reseau/service_reseau.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_delais.dart';
@@ -30,9 +32,32 @@ enum RegistrePageNonArrivee {
   /// L'adulte (cle `...Vous`).
   vouvoiement,
 
-  /// La salle : vouvoiement, et « le cours continue ».
+  /// La salle, vue de qui presente la page : vouvoiement, « le cours continue »
+  /// et « prevenez la direction ».
   salle,
+
+  /// La salle, vue de qui ne presente pas la page (l'eleve) : vouvoiement,
+  /// « le cours continue » et « dites-le a votre enseignant ».
+  salleEleve,
+
+  /// Comme [salleEleve], tutoye (Interface guidee).
+  salleEleveTutoiement;
+
+  /// Vrai pour les trois registres de la salle (« le cours continue »).
+  bool get enSalle =>
+      this == salle || this == salleEleve || this == salleEleveTutoiement;
 }
+
+/// Le registre de la salle : [pourEleve] vient de la salle (qui ne presente
+/// pas la page), [tutoie] de son tutoiement ; jamais d'un role lu ici.
+RegistrePageNonArrivee registreSalle({
+  required bool pourEleve,
+  bool tutoie = false,
+}) => !pourEleve
+    ? RegistrePageNonArrivee.salle
+    : tutoie
+    ? RegistrePageNonArrivee.salleEleveTutoiement
+    : RegistrePageNonArrivee.salleEleve;
 
 /// Le registre du lecteur : celui de son enrobage (MA-TUTOIEMENT-1), sinon
 /// le tutoiement de la cle de base.
@@ -54,8 +79,13 @@ RegistrePageNonArrivee registrePageNonArrivee(TextesLecteurCoran? enrobage) =>
   final Traductions$tc$coran$echecPage$fr e = t.tc.coran.echecPage;
   final bool vous = registre == RegistrePageNonArrivee.vouvoiement;
   if (horsLigne) {
-    return registre == RegistrePageNonArrivee.salle
-        ? (titre: e.salleTitreHorsLigne, phrase: e.salleHorsLigne(page: page))
+    return registre.enSalle
+        ? (
+            titre: registre == RegistrePageNonArrivee.salleEleveTutoiement
+                ? e.eleveTuTitreHorsLigne
+                : e.salleTitreHorsLigne,
+            phrase: e.salleHorsLigne(page: page),
+          )
         : (
             titre: e.titreHorsLigne(page: page),
             phrase: vous ? e.horsLigneVous : e.horsLigne,
@@ -84,7 +114,9 @@ String phraseCausePage(
   final Traductions$tc$coran$echecPage$fr e = t.tc.coran.echecPage;
   if (horsLigne) {
     return switch (registre) {
-      RegistrePageNonArrivee.salle => e.salleAttendreReseau,
+      RegistrePageNonArrivee.salle ||
+      RegistrePageNonArrivee.salleEleve => e.salleAttendreReseau,
+      RegistrePageNonArrivee.salleEleveTutoiement => e.eleveTuAttendreReseau,
       RegistrePageNonArrivee.vouvoiement => e.horsLigneVous,
       RegistrePageNonArrivee.tutoiement => e.horsLigne,
     };
@@ -95,6 +127,18 @@ String phraseCausePage(
       CauseEchecPage.serveur => e.salleServeur,
       CauseEchecPage.integrite => e.salleIntegrite,
       CauseEchecPage.inconnue => e.salleInconnue,
+    },
+    RegistrePageNonArrivee.salleEleve => switch (cause) {
+      CauseEchecPage.reseau => e.salleReseau,
+      CauseEchecPage.serveur => e.eleveServeur,
+      CauseEchecPage.integrite => e.eleveIntegrite,
+      CauseEchecPage.inconnue => e.salleInconnue,
+    },
+    RegistrePageNonArrivee.salleEleveTutoiement => switch (cause) {
+      CauseEchecPage.reseau => e.eleveTuReseau,
+      CauseEchecPage.serveur => e.eleveTuServeur,
+      CauseEchecPage.integrite => e.eleveTuIntegrite,
+      CauseEchecPage.inconnue => e.eleveTuInconnue,
     },
     RegistrePageNonArrivee.vouvoiement => switch (cause) {
       CauseEchecPage.reseau => e.reseauVous,
@@ -187,13 +231,55 @@ class _PageNonArriveeEtat extends ConsumerState<PageNonArrivee> {
   }
 }
 
-/// L'attente d'une page, bornee a [AppDelais.requeteMax] : passe ce delai sans
-/// reponse, la page est dite « pas arrivee », **sans cause** (A8 : on ne la
-/// connait pas), avec « Reessayer ». Avant, [attente] (le squelette) reste.
+/// Le delai « sans nouvelle » d'une page attendue (A8, revue finale du 04/12) :
+/// [surPerdu] sonne apres [AppDelais.requeteMax] **sans aucun octet recu**, la
+/// meme regle que le transport. Chaque changement de [progres] (un morceau
+/// recu, voir `ChargeurLivres.progres`) repart de zero : un telechargement
+/// lent qui avance n'est jamais dit « pas arrive ».
+class DelaiSansNouvelle {
+  /// Cree le delai ; il ne court qu'apres [armer].
+  DelaiSansNouvelle({required this.progres, required this.surPerdu});
+
+  /// Le signal de progres des telechargements.
+  final ValueListenable<int> progres;
+
+  /// Sonne quand rien n'est arrive pendant tout le delai.
+  final VoidCallback surPerdu;
+
+  Timer? _minuteur;
+
+  /// Part (ou repart) de zero.
+  void armer() {
+    progres.removeListener(_avance);
+    progres.addListener(_avance);
+    _depart();
+  }
+
+  void _depart() {
+    _minuteur?.cancel();
+    _minuteur = Timer(AppDelais.requeteMax, surPerdu);
+  }
+
+  void _avance() {
+    if (_minuteur != null) _depart();
+  }
+
+  /// Arrete le delai (page arrivee, ou ecran quitte).
+  void arreter() {
+    _minuteur?.cancel();
+    _minuteur = null;
+    progres.removeListener(_avance);
+  }
+}
+
+/// L'attente d'une page, bornee a [AppDelais.requeteMax] **sans nouvelle** :
+/// passe ce delai sans un octet recu, la page est dite « pas arrivee », **sans
+/// cause** (A8 : on ne la connait pas), avec « Reessayer ». Avant, [attente]
+/// (le squelette) reste.
 ///
 /// Une reponse qui arrive ensuite remplace ce composant par la page : rien
 /// n'est annule, la lecture continue en dessous.
-class AttentePageCoran extends StatefulWidget {
+class AttentePageCoran extends ConsumerStatefulWidget {
   /// Cree l'attente.
   const AttentePageCoran({
     required this.page,
@@ -220,16 +306,22 @@ class AttentePageCoran extends StatefulWidget {
   final AppColorPair? encre;
 
   @override
-  State<AttentePageCoran> createState() => _AttentePageCoranEtat();
+  ConsumerState<AttentePageCoran> createState() => _AttentePageCoranEtat();
 }
 
-class _AttentePageCoranEtat extends State<AttentePageCoran> {
-  Timer? _perte;
+class _AttentePageCoranEtat extends ConsumerState<AttentePageCoran> {
+  late final DelaiSansNouvelle _delai;
   bool _perdue = false;
 
   @override
   void initState() {
     super.initState();
+    _delai = DelaiSansNouvelle(
+      progres: ref.read(progresLivresProvider),
+      surPerdu: () {
+        if (mounted) setState(() => _perdue = true);
+      },
+    );
     _armer();
   }
 
@@ -243,18 +335,13 @@ class _AttentePageCoranEtat extends State<AttentePageCoran> {
 
   @override
   void dispose() {
-    _perte?.cancel();
+    _delai.arreter();
     super.dispose();
   }
 
   void _armer() {
-    _perte?.cancel();
     _perdue = false;
-    _perte = Timer(AppDelais.requeteMax, () {
-      if (mounted) {
-        setState(() => _perdue = true);
-      }
-    });
+    _delai.armer();
   }
 
   void _reessayer() {
