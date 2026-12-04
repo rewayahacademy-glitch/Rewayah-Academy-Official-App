@@ -65,8 +65,6 @@ class CapsuleSeance extends StatelessWidget {
         child: AvatarNom.vertical(
           prenom: vue.nomEnseignant,
           personneId: vue.idEnseignant,
-          // DRAPEAUX : sans nom ecrit, AvatarNom n'ecrit pas le pays non plus.
-          pays: vue.paysEnseignant,
           afficherNom: false,
           diametre: AppAvatar.petit,
         ),
@@ -233,8 +231,6 @@ class _SectionContexteState extends State<SectionContexte> {
               AvatarNom.enLigne(
                 prenom: vue.nomEnseignant,
                 personneId: vue.idEnseignant,
-                // DRAPEAUX (04/11/2026) : le pays et son drapeau sous le nom.
-                pays: vue.paysEnseignant,
                 styleNom: palette.inkStrong.applyTo(
                   textes.titleSmall ?? const TextStyle(),
                 ),

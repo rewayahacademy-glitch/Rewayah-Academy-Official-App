@@ -24,7 +24,6 @@ import '../../core/widgets/ligne_presence.dart';
 import '../../core/widgets/nav_shell.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
-import '../../core/widgets/pays_enseignant.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../pause_famille/entree_pause.dart';
@@ -229,13 +228,7 @@ class _Corps extends StatelessWidget {
       tete: tete,
       lignes: vue.lignes,
       cle: (LigneSuivi ligne) => ValueKey<String>(ligne.seance.id),
-      colonnes: _colonnesSuiviEleve(
-        maintenant: maintenant,
-        avecPays: vue.lignes.any(
-          (LigneSuivi l) =>
-              PaysEnseignant.nomAffichable(l.seance.enseignantPays) != null,
-        ),
-      ),
+      colonnes: _colonnesSuiviEleve(maintenant: maintenant),
       piedDePage: erreurLecture == null
           ? _PiedDePage(vue: vue)
           : Column(
@@ -272,7 +265,6 @@ class _PiedDePage extends StatelessWidget {
 
 List<ColonneDonnees<LigneSuivi>> _colonnesSuiviEleve({
   required DateTime maintenant,
-  bool avecPays = false,
 }) => <ColonneDonnees<LigneSuivi>>[
   ColonneDonnees<LigneSuivi>(
     titre: t.eleve.suivi.colonneDate,
@@ -291,19 +283,6 @@ List<ColonneDonnees<LigneSuivi>> _colonnesSuiviEleve({
     flex: 5,
     texte: _enseignant,
   ),
-  // ENS-PAYS-1 : le pays de l'enseignant, comme dans les tableaux de
-  // l'administration, seulement quand une ligne au moins le porte (pas de
-  // colonne vide avant BR-1).
-  if (avecPays)
-    ColonneDonnees<LigneSuivi>(
-      titre: t.enseignant.profil.pays,
-      role: RoleColonne.aPart,
-      flex: 3,
-      texte: (LigneSuivi l) =>
-          PaysEnseignant.nomAffichable(l.seance.enseignantPays) ?? '',
-      rendu: (BuildContext _, LigneSuivi l) =>
-          PaysEnseignant(pays: l.seance.enseignantPays),
-    ),
   // SUIVI-ELEVE (07/11/2026) : la meme regle que l'Historique du tuteur
   // (`statutDe`, `libelleStatut`) : la presence mesuree par le serveur, sinon
   // « en cours de verification » les premieres heures, puis « pas encore

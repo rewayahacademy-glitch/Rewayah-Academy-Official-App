@@ -225,7 +225,36 @@ void main() {
       // Le composant lui-meme.
       'lib/core/widgets/pays_enseignant.dart',
       'lib/features/compte/informations_page.dart',
+      // La galerie de developpement (derriere GALERIE, jamais en production).
+      'lib/features/_dev/galerie/catalogue_galerie.dart',
     };
+
+    // Tout le composant du pays (ses trois constructeurs) : seulement dans un
+    // detail de profil. Decision du 03/12/2026 (21 h 40) : plus jamais sous
+    // un avatar ni dans une liste ; les lignes ENS-PAYS-1 sous les noms sont
+    // retirees. Tout nouvel usage s'ajoute ici avec son motif.
+    const Set<String> detailsAutorises = <String>{
+      ...autorises,
+      // Le dossier d'un candidat (direction) : son pays de residence.
+      'lib/features/admin_candidature/dossier_trois_etages.dart',
+      // La carte de l'enseignant d'un suivi (famille, etape 4) : un seul
+      // pays, la residence ; plus le pays d'origine.
+      'lib/features/attente_classe/carte_enseignant_attente.dart',
+    };
+
+    test('PaysEnseignant n est monte que dans un detail de profil', () {
+      final RegExp monte = RegExp(r'PaysEnseignant(\.(duFuseau|parCode))?\(');
+      final List<String> usages = <String>[
+        for (final FileSystemEntity f in Directory(
+          'lib',
+        ).listSync(recursive: true))
+          if (f is File &&
+              f.path.endsWith('.dart') &&
+              monte.hasMatch(f.readAsStringSync()))
+            f.path.replaceAll(r'\', '/'),
+      ]..sort();
+      expect(usages.toSet().difference(detailsAutorises), isEmpty);
+    });
 
     test('PaysEnseignant.duFuseau n est pose que dans un detail', () {
       final List<String> usages = <String>[
@@ -245,6 +274,10 @@ void main() {
           .readAsStringSync();
       expect(avatar.contains('duFuseau'), isFalse);
       expect(avatar.contains('paysDuFuseau'), isFalse);
+      // Ni le composant du pays, ni un argument de pays (ENS-PAYS-1 retire).
+      expect(avatar.contains('pays_enseignant.dart'), isFalse);
+      expect(avatar.contains('PaysEnseignant('), isFalse);
+      expect(avatar.contains('String? pays'), isFalse);
     });
   });
 

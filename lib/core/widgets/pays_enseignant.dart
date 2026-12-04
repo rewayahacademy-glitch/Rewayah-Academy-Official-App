@@ -7,15 +7,19 @@ import '../i18n/strings.g.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 
-/// Le pays d'un enseignant, tel que tout le monde le lit sur sa carte
-/// (ENS-PAYS-1, demande du directeur du 04/10/2026 : « Je veux que le pays de
-/// chaque enseignant apparaisse sur sa carte publiquement [...] Si ca peut
-/// etre avec le drapeau tant mieux »).
+/// Le pays d'une personne, avec son drapeau : **le seul composant du depot
+/// qui montre un drapeau** (ENS-PAYS-1, demande du directeur du 04/10/2026,
+/// dans le registre discret `bodySmall`, encre attenuee).
 ///
-/// **Le seul point d'entree de cette fonction** : tuteur, eleve, Mode
-/// Accessibilite, controleur et administration lisent le meme composant, a la
-/// meme place (sous le nom de l'enseignant), dans le meme registre discret
-/// (`bodySmall`, encre attenuee, aucune couleur ni police nouvelle).
+/// **Ou il se pose (decision du directeur du 03/12/2026, 21 h 40)** :
+/// seulement dans le **detail d'un profil** (le profil de chacun, le dossier
+/// d'une personne, la fiche d'un enseignant), a cote du nom du pays ecrit en
+/// entier ; **jamais** sous un avatar, dans une liste, une vignette, un
+/// en-tete ou une carte de classe. Un seul pays : celui du fuseau horaire de
+/// la personne ([PaysEnseignant.duFuseau]). Les anciennes lignes ENS-PAYS-1
+/// sous les noms sont retirees ; un test de garde
+/// (`test/features/drapeaux_enseignants/pays_du_fuseau_profil_test.dart`)
+/// liste les seuls ecrans qui le montent.
 ///
 /// - Pays non declare (nul, vide) : **rien n'est rendu**, pas de « inconnu ».
 /// - Le nom du pays est **toujours** ecrit, en entier, sans coupure de mot
@@ -74,8 +78,8 @@ class PaysEnseignant extends StatelessWidget {
   /// pays, celui du fuseau ; le drapeau **seulement dans le detail d'un
   /// profil** (le profil de chacun, le dossier ou la fiche d'une personne),
   /// toujours a cote du nom du pays ; jamais sur un avatar, jamais dans une
-  /// liste. Les lignes de pays deja posees sous les noms (ENS-PAYS-1) ne
-  /// changent pas ici.
+  /// liste. Les lignes de pays posees sous les noms (ENS-PAYS-1) sont
+  /// retirees.
   const PaysEnseignant.duFuseau({
     required this.fuseau,
     super.key,
@@ -109,8 +113,7 @@ class PaysEnseignant extends StatelessWidget {
   /// Le style du nom ; par defaut `bodySmall` en encre attenuee.
   final TextStyle? style;
 
-  /// Vrai sous un avatar en disposition verticale : la ligne se centre sur
-  /// le meme axe que le nom.
+  /// Vrai pour centrer la ligne sur l'axe de son bloc.
   final bool centre;
 
   /// Cle de la ligne, pour les tests.
