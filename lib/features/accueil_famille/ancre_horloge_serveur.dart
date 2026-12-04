@@ -10,6 +10,15 @@ import '../../core/seance_famille/port_seances_famille.dart';
 final Provider<DateTime Function()> horlogeAppareilProvider =
     Provider<DateTime Function()>((Ref _) => DateTime.now);
 
+/// Le chronometre de l'appareil, demarre a la reception d'une ancre : il
+/// mesure un ecoulement qui ne recule ni ne saute jamais (les tests le
+/// remplacent).
+final Provider<Stopwatch Function()> chronometreAncreProvider =
+    Provider<Stopwatch Function()>(
+      (Ref _) =>
+          () => Stopwatch()..start(),
+    );
+
 /// L'heure du serveur, et l'instant de l'appareil ou la reponse est arrivee.
 ///
 /// FERMETURE-15, revue adverse du 04/12/2026 (A) : l'instant de l'appareil
@@ -17,10 +26,21 @@ final Provider<DateTime Function()> horlogeAppareilProvider =
 /// un ecran. Une ancre lue a l'Accueil a 15 h 52 et relue par la salle a
 /// 16 h 00 donnait sinon une horloge en retard de huit minutes pour toute la
 /// seance (cloche, compte a rebours, sortie, verification).
+///
+/// Revue finale du 04/12/2026 (point 3) : le temps ecoule depuis la
+/// reception se lit sur un chronometre monotone ([chrono], demarre a la
+/// reception), jamais sur l'horloge murale. Une remise a l'heure du systeme
+/// (+2 min au reveil) faisait sinon sortir l'enseignant deux minutes avant
+/// la vraie coupure.
 @immutable
 class AncreServeur {
-  /// Cree l'ancre.
-  const AncreServeur({required this.serveurUtc, required this.appareil});
+  /// Cree l'ancre. Sans [chrono] (ancre construite a la main), l'ecoulement
+  /// se lit sur l'horloge de l'appareil.
+  const AncreServeur({
+    required this.serveurUtc,
+    required this.appareil,
+    this.chrono,
+  });
 
   /// L'heure du serveur, UTC.
   final DateTime serveurUtc;
@@ -28,9 +48,42 @@ class AncreServeur {
   /// L'instant de l'appareil a la reception de la reponse.
   final DateTime appareil;
 
+  /// Le chronometre demarre a la reception de la reponse.
+  final Stopwatch? chrono;
+
+  /// L'avance de l'horloge de l'appareil sur le chronometre au-dela de
+  /// laquelle l'horloge de l'appareil est suivie.
+  static const Duration toleranceVeille = Duration(seconds: 2);
+
+  /// Le temps ecoule depuis la reception : le chronometre, sinon l'horloge
+  /// de l'appareil a l'instant [appareilMaintenant].
+  ///
+  /// Revue finale du 04/12 (arbitrage de 04:35, point 1) : le chronometre
+  /// ne compte pas la veille (iOS Safari, ecran verrouille de 16 h 05 a
+  /// 16 h 09 : quatre minutes de retard). Quand l'horloge de l'appareil a
+  /// avance de plus de [toleranceVeille] de plus que lui, elle est suivie,
+  /// en attendant la nouvelle mesure (relue au retour au premier plan) ;
+  /// une horloge qui recule ne fait jamais reculer l'heure lue.
+  Duration depuisReception(DateTime appareilMaintenant) {
+    final Duration murale = appareilMaintenant.difference(appareil);
+    final Stopwatch? c = chrono;
+    if (c == null) return murale;
+    final Duration mesure = c.elapsed;
+    return murale - mesure > toleranceVeille ? murale : mesure;
+  }
+
   /// L'heure du serveur a l'instant [appareilMaintenant] de l'appareil.
   DateTime a(DateTime appareilMaintenant) =>
-      serveurUtc.add(appareilMaintenant.difference(appareil));
+      serveurUtc.add(depuisReception(appareilMaintenant));
+}
+
+/// La liaison de l'application, ou `null` (test sans liaison).
+WidgetsBinding? _liaison() {
+  try {
+    return WidgetsBinding.instance;
+  } on Object {
+    return null;
+  }
 }
 
 /// L'heure du serveur lue une fois (`maintenant_serveur()`, contrat K2), avec
@@ -38,11 +91,27 @@ class AncreServeur {
 final FutureProvider<AncreServeur?> ancreServeurMesureeProvider =
     FutureProvider<AncreServeur?>((Ref ref) async {
       final DateTime Function() appareil = ref.watch(horlogeAppareilProvider);
+      final Stopwatch Function() chronometre = ref.watch(
+        chronometreAncreProvider,
+      );
+      // Revue finale du 04/12 (point 1) : au retour au premier plan, l'heure
+      // du serveur se relit (la veille a pu arreter le chronometre). Pour
+      // tous les ecrans qui la lisent : salle, salle reduite, Accueil.
+      if (_liaison() != null) {
+        final AppLifecycleListener veille = AppLifecycleListener(
+          onResume: ref.invalidateSelf,
+        );
+        ref.onDispose(veille.dispose);
+      }
       try {
         final DateTime serveur =
             (await ref.watch(portSeancesFamilleProvider).maintenantServeurUtc())
                 .toUtc();
-        return AncreServeur(serveurUtc: serveur, appareil: appareil());
+        return AncreServeur(
+          serveurUtc: serveur,
+          appareil: appareil(),
+          chrono: chronometre(),
+        );
       } on Object {
         return null;
       }
@@ -123,7 +192,7 @@ mixin AncreHorlogeServeur<T extends ConsumerStatefulWidget>
       final AncreServeur? mesure = ref.read(ancreServeurMesureeProvider).value;
       final Duration depuisReception =
           mesure != null && mesure.serveurUtc == ancre
-          ? ref.read(horlogeAppareilProvider)().difference(mesure.appareil)
+          ? mesure.depuisReception(ref.read(horlogeAppareilProvider)())
           : Duration.zero;
       _appareilALAncre = horlogeAppareil().subtract(
         depuisReception.isNegative ? Duration.zero : depuisReception,
