@@ -39,18 +39,19 @@ import 'marque_chrono.dart';
 import 'pilote_dynamique.dart' show heureDeLaBarre, pauseALInstant;
 import 'vue_seance.dart' show ConnexionSeance;
 
-/// L'instant courant UTC du chrono : l'horloge serveur lue une fois a
-/// l'ouverture, avancee du temps ecoule sur l'appareil, ou l'horloge de
-/// l'appareil quand aucune horloge serveur ne repond. Les tests la
-/// remplacent par une horloge factice.
+/// L'instant courant UTC du chrono : l'horloge serveur lue une fois,
+/// avancee du temps ecoule sur l'appareil DEPUIS LA RECEPTION de la reponse
+/// (revue adverse du 04/12, A : jamais depuis la construction de ce
+/// fournisseur), ou l'horloge de l'appareil quand aucune horloge serveur ne
+/// repond. Les tests la remplacent par une horloge factice.
 final Provider<DateTime Function()> horlogeChronoProvider =
     Provider<DateTime Function()>((Ref ref) {
-      final DateTime? ancre = ref.watch(ancreServeurProvider).value;
+      final DateTime Function() appareil = ref.watch(horlogeAppareilProvider);
+      final AncreServeur? ancre = ref.watch(ancreServeurMesureeProvider).value;
       if (ancre == null) {
-        return () => DateTime.now().toUtc();
+        return () => appareil().toUtc();
       }
-      final DateTime appareilALAncre = DateTime.now();
-      return () => ancre.add(DateTime.now().difference(appareilALAncre));
+      return () => ancre.a(appareil()).toUtc();
     });
 
 /// Le chrono de la salle, pour les [bornes] d'une seance.
