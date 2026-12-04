@@ -75,6 +75,7 @@ import '../../core/video/repli_audio.dart';
 import '../../core/video/service_video.dart';
 import '../../core/video/seuils_reseau.dart';
 import '../../core/video/video_session_provider.dart';
+import '../../core/video/video_sobre.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/bouton_icone.dart';
@@ -301,6 +302,71 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// (`SonRecuBloque` du moteur).
   StreamSubscription<bool>? _sSon;
   bool _sonBloque = false;
+
+  /// VIDEO-SOBRE (directeur, 30/11 et 03/12/2026) : la coupure automatique
+  /// de la camera (`VideoSobreDeLaSalle` du moteur), dite par une annonce
+  /// discrete.
+  StreamSubscription<RaisonCoupureCamera?>? _sCoupureCamera;
+
+  /// La coupure automatique en cours, ou `null` : l'image n'est pas envoyee
+  /// (arbitrage du pilote du 04/12/2026 : la commande le dit, jamais
+  /// « Camera eteinte »).
+  RaisonCoupureCamera? _coupureCamera;
+
+  /// Pose au moteur ce que la salle montre ([SceneVideo]) : LA politique
+  /// video (`video_sobre.dart`) coupe la camera et les abonnements. Pose
+  /// hors du dessin (le moteur publie ensuite ses participants). La scene
+  /// de reference est celle du moteur : remise a l'ordinaire a la sortie,
+  /// elle est reposee a la prochaine entree.
+  void _poserSceneVideo(SceneVideo scene) {
+    if (_moteur case final VideoSobreDeLaSalle sobre) {
+      if (sobre.sceneVideo == scene) return;
+      // Jamais apres la fermeture de l'ecran : la scene « salle fermee »
+      // posee par [dispose] ne doit pas etre ecrasee.
+      scheduleMicrotask(() {
+        if (mounted) sobre.reglerSceneVideo(scene);
+      });
+    }
+  }
+
+  /// VIDEO-SOBRE : l'image de l'enseignant n'est plus envoyee pendant un
+  /// partage ; une annonce discrete dit pourquoi et comment l'envoyer de
+  /// nouveau. Arbitrage du pilote du 04/12/2026 (« le voyant doit dire la
+  /// verite ») : jamais « camera eteinte » ni « camera coupee », la capture
+  /// pouvant encore tourner (2 minutes au plus).
+  void _direCoupureCamera(RaisonCoupureCamera? raison) {
+    if (mounted && raison != _coupureCamera) {
+      setState(() => _coupureCamera = raison);
+    }
+    if (raison == RaisonCoupureCamera.aRallumer) {
+      // Revue finale du 04/12 (point 1) : la capture arretee au bout de
+      // 2 minutes ne repart que d'un geste ; l'annonce dit lequel.
+      _annoncer(
+        AnnonceGeste(
+          cle: const ValueKey<String>('video-sobre-image-a-renvoyer'),
+          titre: _tutoieSalle
+              ? t.videoSobre.imageARenvoyerTitreTutoie
+              : t.videoSobre.imageARenvoyerTitre,
+          message: _tutoieSalle
+              ? t.videoSobre.imageARenvoyerTutoie
+              : t.videoSobre.imageARenvoyer,
+        ),
+      );
+      return;
+    }
+    if (raison != RaisonCoupureCamera.partage) return;
+    _annoncer(
+      AnnonceGeste(
+        cle: const ValueKey<String>('video-sobre-camera-coupee'),
+        titre: _tutoieSalle
+            ? t.videoSobre.imageNonEnvoyeeTitreTutoie
+            : t.videoSobre.imageNonEnvoyeeTitre,
+        message: _tutoieSalle
+            ? t.videoSobre.imageNonEnvoyeePartageTutoie
+            : t.videoSobre.imageNonEnvoyeePartage,
+      ),
+    );
+  }
 
   /// HORS-SALLE-1 (directeur, 12/11/2026 au soir) : le controleur de session
   /// dit que l'eleve est sorti de la salle apres une absence hors de
@@ -725,6 +791,20 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         if (mounted) setState(() => _sonBloque = bloque);
       });
     }
+    // VIDEO-SOBRE : la camera coupee d'elle-meme se dit, une fois.
+    if (_moteur case final VideoSobreDeLaSalle sobre) {
+      // Une coupure deja en cours (page rouverte pendant l'appel) se lit
+      // tout de suite : la commande dit l'image non envoyee.
+      _coupureCamera = sobre.raisonCoupureCamera;
+      _sCoupureCamera = sobre.coupureCameraChange.listen(_direCoupureCamera);
+      // Retour sur la page apres un arret de la capture : l'annonce dit de
+      // toucher Camera (revue finale du 04/12, point 1).
+      if (_coupureCamera == RaisonCoupureCamera.aRallumer) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _direCoupureCamera(RaisonCoupureCamera.aRallumer);
+        });
+      }
+    }
     _sQualite = _moteur.qualite.listen((QualiteLien lien) {
       if (mounted) {
         setState(() {
@@ -888,6 +968,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     unawaited(_sQualite?.cancel());
     unawaited(_sAcces?.cancel());
     unawaited(_sSon?.cancel());
+    unawaited(_sCoupureCamera?.cancel());
     unawaited(_sHorsApplication?.cancel());
     _veilleCamera?.cancel();
     // Directeur, 31/10/2026 : un appel ouvert et confie continue hors de
@@ -897,6 +978,18 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // ferme avec l'ecran, pour ne jamais laisser un micro ouvert sans barre.
     if (!_tenu) {
       unawaited(_moteur.quitter());
+    } else if (_moteur case final VideoSobreDeLaSalle sobre) {
+      // VIDEO-SOBRE (directeur, 30/11/2026, regle 6) : l'appel continue sur
+      // un autre ecran ; la camera s'arrete et plus aucune video n'est
+      // recue, la voix continue. La salle rouverte repose sa scene.
+      final SceneVideo derniere = sobre.sceneVideo;
+      sobre.reglerSceneVideo(
+        SceneVideo(
+          partage: derniere.partage,
+          paroleDonnee: derniere.paroleDonnee,
+          salleAffichee: false,
+        ),
+      );
     }
     super.dispose();
   }
@@ -2317,6 +2410,22 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // salle, ecrites par le serveur) ; `parole` ne garde que le prenom et
     // les alertes.
     final String? recitant = vivante?.recitant;
+    // VIDEO-SOBRE (directeur, 30/11 et 03/12/2026) : ce que la salle montre,
+    // pour LA politique video (`video_sobre.dart`), a un seul endroit :
+    // - un support presente ou le tableau ouvert pour la classe coupe la
+    //   camera de l'enseignant (il peut la rallumer) ;
+    // - support ou tableau a l'ecran (et non la grille des visages), les
+    //   vignettes des eleves montrent l'avatar et le halo, sans recevoir
+    //   leur video ;
+    // - la parole donnee (main levee acceptee) : seul cet eleve est en
+    //   video, avec l'enseignant.
+    final bool partage = presentee != null || tableau;
+    final SceneVideo sceneVideo = SceneVideo(
+      partage: partage,
+      vignettesSeulement: partage && !scenePremierPlan,
+      paroleDonnee: parole?.profilId,
+    );
+    _poserSceneVideo(sceneVideo);
     return PorteeMediaSalle(
       // S0.2 : l'en-tete tient sur une ligne ; la presence de l'eleve y
       // passe en pastille (section 6.6, la sienne seulement) ; la liste de
@@ -2415,6 +2524,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         attendu: enseignant ? null : seance.nomEnseignant,
         tutoie: _tutoieSalle,
         recitant: recitant,
+        sceneVideo: sceneVideo,
         menuPour: _menuGestes,
         // Une personne, un cadre (defaut D-1, cahier §8) : l'image de
         // l'enseignant est deja sa vignette (en tete du panneau des eleves
@@ -2442,7 +2552,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // chez un eleve, la camera d'un camarade seulement pendant qu'il
       // recite.
       video: (String identite) =>
-          videoMontree(vue, identite, recitant: recitant)
+          videoMontree(vue, identite, recitant: recitant, scene: sceneVideo)
           ? moteur.renduVideo(identite)
           : null,
       // RUBAN-ORDINATEUR : la parole de chacun, pour l'anneau des cadres du
@@ -2475,6 +2585,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             libelleNom: libelleNom,
             coin: coin,
             detache: detache,
+            sceneVideo: sceneVideo,
           ),
       // PHOTOS-A (04/11/2026) : la photo de la vignette se lit par
       // identiteVignette (l'id), dans VignetteVideo ; plus de cle copiee.
@@ -2520,6 +2631,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               local: EtatLocalSeance(
                 microOuvert: moi?.micro ?? false,
                 cameraAllumee: moi?.camera ?? false,
+                imageRetenue: _coupureCamera != null,
                 zoom: _zoom,
                 agrandi: _agrandi,
               ),

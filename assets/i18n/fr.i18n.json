@@ -21240,6 +21240,19 @@
       "sommeil": "Le sommeil aide à fixer ce que l'on a appris dans la journée."
     }
   },
+  "videoSobre": {
+    "imageNonEnvoyeeTitre": "Votre image n'est pas envoyée pendant le partage",
+    "imageNonEnvoyeePartage": "Pour garder une connexion légère, votre image n'est pas envoyée quand vous montrez un document ou le tableau. Touchez Caméra pour l'envoyer de nouveau.",
+    "imageNonEnvoyeeTitreTutoie": "Ton image n'est pas envoyée pendant le partage",
+    "imageNonEnvoyeePartageTutoie": "Pour garder une connexion légère, ton image n'est pas envoyée quand tu montres un document ou le tableau. Touche Caméra pour l'envoyer de nouveau.",
+    "imageNonEnvoyee": "Image non envoyée",
+    "envoyerImage": "Envoyer de nouveau votre image",
+    "envoyerImageTutoie": "Envoyer de nouveau ton image",
+    "imageARenvoyerTitre": "Votre image n'est pas envoyée",
+    "imageARenvoyer": "Touchez Caméra pour envoyer de nouveau votre image.",
+    "imageARenvoyerTitreTutoie": "Ton image n'est pas envoyée",
+    "imageARenvoyerTutoie": "Touche Caméra pour envoyer de nouveau ton image."
+  },
   "nosEnseignants": {
     "titre": "Nos enseignants",
     "intro": "Les enseignants de l'académie. Touchez une personne pour lire sa présentation.",

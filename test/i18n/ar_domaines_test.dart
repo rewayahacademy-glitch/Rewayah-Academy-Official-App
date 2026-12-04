@@ -182,6 +182,8 @@ const Map<String, int> _domaines = <String, int>{
   'cy': 150,
   // C4 CANDIDATS (03/12/2026) : la carte du guide de l'enseignant du candidat.
   'guideCandidat': 5,
+  // VIDEO-SOBRE (directeur, 03/12/2026) : la camera eteinte pendant le partage.
+  'videoSobre': 1,
   // NOS-ENSEIGNANTS (DRAPEAUX-ENSEIGNANTS, 03/12/2026) : la page des
   // enseignants et sa fiche.
   'nosEnseignants': 45,

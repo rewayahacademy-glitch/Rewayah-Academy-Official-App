@@ -22347,6 +22347,19 @@
       "sommeil": "النوم يساعد على تثبيت ما تعلّمته خلال اليوم."
     }
   },
+  "videoSobre": {
+    "imageNonEnvoyeeTitre": "صورتك لا تُرسَل أثناء المشاركة",
+    "imageNonEnvoyeePartage": "للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.",
+    "imageNonEnvoyeeTitreTutoie": "صورتك لا تُرسَل أثناء المشاركة",
+    "imageNonEnvoyeePartageTutoie": "للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.",
+    "imageNonEnvoyee": "الصورة لا تُرسَل",
+    "envoyerImage": "أرسل صورتك من جديد",
+    "envoyerImageTutoie": "أرسل صورتك من جديد",
+    "imageARenvoyerTitre": "صورتك لا تُرسَل",
+    "imageARenvoyer": "المس الكاميرا لإرسال صورتك من جديد.",
+    "imageARenvoyerTitreTutoie": "صورتك لا تُرسَل",
+    "imageARenvoyerTutoie": "المس الكاميرا لإرسال صورتك من جديد."
+  },
   "nosEnseignants": {
     "titre": "معلّمونا",
     "intro": "معلّمو الأكاديمية. اضغط على شخص لقراءة تعريفه.",

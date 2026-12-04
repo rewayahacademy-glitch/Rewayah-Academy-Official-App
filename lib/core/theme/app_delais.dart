@@ -246,4 +246,12 @@ abstract final class AppDelais {
   /// pages s'arrete de lire pour le filtre « Nouveaux » quand l'activite
   /// atteinte est plus ancienne.
   static const Duration ageFilNouveau = Duration(days: 7);
+
+  /// VIDEO-SOBRE (arbitrage du pilote du 04/12/2026 : « il s'agit d'enfants
+  /// et de parents, le voyant doit dire la verite ») : une coupure
+  /// automatique de la camera (partage, onglet cache, page quittee) garde la
+  /// capture, pour que la reprise ne redemande pas la camera, au plus ce
+  /// temps. Au-dela, la capture s'arrete et le voyant s'eteint ; la reprise
+  /// suivante rouvre la camera.
+  static const Duration coupureSansArretMax = Duration(minutes: 2);
 }
