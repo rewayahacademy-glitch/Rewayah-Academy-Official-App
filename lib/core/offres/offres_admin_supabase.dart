@@ -11,6 +11,13 @@ import 'port_offres_admin.dart';
 /// trois RPC de `0043` : `creer_offre_horaire`, `publier_offre_horaire`,
 /// `retirer_offre_horaire`. Le serveur reste la barriere : ce client n'ecrit
 /// aucune table.
+///
+/// HORAIRES-MINUTES (03/12/2026) : un creneau a la minute (21:30) passe par
+/// la surcharge a sept arguments de `creer_offre_horaire`
+/// (`20261210209000`), qui n'a aucun defaut : PostgREST la choisit par le
+/// nom `p_minute_locale`, et `p_duree_minutes` y est toujours envoye (nul
+/// compris). A l'heure pleine, l'appel reste celui d'avant, mot pour mot :
+/// il marche avant comme apres l'installation de la migration.
 class OffresAdminSupabase implements PortOffresAdmin {
   /// Cree l'adaptateur.
   const OffresAdminSupabase(this._client);
@@ -40,11 +47,18 @@ class OffresAdminSupabase implements PortOffresAdmin {
 
   @override
   Future<List<OffreAdmin>> lister() async {
+    // Seules les colonnes accordees a `authenticated` par `0049` (GRANT
+    // SELECT par colonne) peuvent etre demandees : une colonne en plus et
+    // toute la requete tombe en 403. `retrait_motif` n'en fait pas partie,
+    // le motif de retrait n'est donc pas lu ici (restriction voulue ; reprend
+    // la PR #789). `minute_locale` n'est pas demandee non plus : elle
+    // n'existe qu'apres `20261210209000`, et cette liste ne doit pas tomber
+    // si l'application part en production avant la migration.
     final List<Map<String, dynamic>> lignes = await _client
         .from('offres_horaires')
         .select(
           'id, type_public, langue_code, fuseau_iana, jours, heure_locale, '
-          'duree_minutes, etat, retrait_motif, langues_cours(nom_humain)',
+          'duree_minutes, etat, langues_cours(nom_humain)',
         );
     final List<OffreAdmin> offres = lignes
         .map(_depuisLigne)
@@ -80,7 +94,6 @@ class OffresAdminSupabase implements PortOffresAdmin {
       heureLocale: (ligne['heure_locale'] as num?)?.toInt() ?? 0,
       dureeMinutes: (ligne['duree_minutes'] as num?)?.toInt() ?? 0,
       etat: EtatOffreAdmin.depuisSql(ligne['etat'] as String?),
-      motifRetrait: ligne['retrait_motif'] as String?,
     );
   }
 
@@ -92,6 +105,7 @@ class OffresAdminSupabase implements PortOffresAdmin {
     required List<int> jours,
     required int heureLocale,
     int? dureeMinutes,
+    int minuteLocale = 0,
   }) async {
     try {
       final Object? id = await _client.rpc<Object?>(
@@ -102,12 +116,17 @@ class OffresAdminSupabase implements PortOffresAdmin {
           'p_fuseau_iana': fuseauIana,
           'p_jours': jours,
           'p_heure_locale': heureLocale,
-          'p_duree_minutes': ?dureeMinutes,
+          if (minuteLocale == 0)
+            'p_duree_minutes': ?dureeMinutes
+          else ...<String, dynamic>{
+            'p_minute_locale': minuteLocale,
+            'p_duree_minutes': dureeMinutes,
+          },
         },
       );
       return id! as String;
     } on PostgrestException catch (e) {
-      throw OffreAdminRefusee(messageLisible(e));
+      throw OffreAdminRefusee(messageLisible(e, aLaMinute: minuteLocale != 0));
     }
   }
 
@@ -139,9 +158,19 @@ class OffresAdminSupabase implements PortOffresAdmin {
 /// Traduit un `raise exception` de `0043` en phrase lisible, dans la langue
 /// de l'interface. Un message inconnu est rendu tel quel : mieux vaut le dire
 /// que l'avaler.
-String messageLisible(PostgrestException e) {
+///
+/// [aLaMinute] : la creation portait une minute (HORAIRES-MINUTES). Un
+/// doublon dit alors que les minutes ne distinguent pas encore deux creneaux
+/// de la meme heure (l'index `offres_horaires_motif_unique` les ignore), et
+/// une fonction introuvable (PGRST202) dit que le serveur n'accepte pas
+/// encore les minutes (migration pas encore installee).
+String messageLisible(PostgrestException e, {bool aLaMinute = false}) {
   final String m = e.message;
   final s = t.admin.offres.serveur;
+  if (aLaMinute && e.code == 'PGRST202') {
+    return t.horairesMinutes.serveurSansMinute;
+  }
+  if (m.contains('minute invalide')) return t.horairesMinutes.minuteRefusee;
   if (m.contains('reservee a l\'administration') ||
       m.contains('reserve a l\'administration')) {
     return s.reserve;
@@ -155,7 +184,7 @@ String messageLisible(PostgrestException e) {
   if (m.contains('fuseau IANA inconnu')) return s.fuseauInconnu;
   if (m.contains('public inconnu')) return s.publicInconnu;
   if (e.code == '23505' || m.contains('offres_horaires_motif_unique')) {
-    return s.doublon;
+    return aLaMinute ? t.horairesMinutes.doublonMinute : s.doublon;
   }
   return m;
 }

@@ -4038,6 +4038,20 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
           ),
         ),
       ),
+      // HORAIRES-MINUTES (directeur, 01/12/2026 : « choisir 21h 30 ») : le
+      // meme champ au quart d'heure.
+      EtatGalerie(
+        'a la minute, 21:30 choisie',
+        (BuildContext _) => _surfaceMaterielle(
+          const ChampHeure.minutes(
+            libelle: 'Heure de debut',
+            minutes: 21 * 60 + 30,
+            indice: 'Par exemple 21:30',
+            libelleMinutes: _minutesGalerie,
+            onChangeMinutes: _heureIgnoree,
+          ),
+        ),
+      ),
     ],
   ),
   // FORM-CORR-1 : un champ de texte a etiquette au-dessus, sur plusieurs lignes.
@@ -5157,6 +5171,9 @@ void _dateIgnoree(DateTime jour) {}
 void _heureIgnoree(int? heure) {}
 
 String _heureGalerie(int heure) => '${heure.toString().padLeft(2, '0')}:00';
+
+String _minutesGalerie(int m) =>
+    '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
 
 /// Sept personnes factices : une de plus que `maximumAffiche`, pour que la
 /// phrase « et N autres » se voie. Identifiants au format `[ROLE]-[INITIALES]-[SEQ]`.
