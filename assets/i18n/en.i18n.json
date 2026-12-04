@@ -9811,10 +9811,11 @@
     "animations": "Reduce animations",
     "animationsDetail": "Limits movement on screen",
     "mouvementEtat": {
-      "systeme": "Your device asks to reduce animations: the app removes them.",
-      "reduceMotion": "Your device asks to reduce motion: the app removes animations.",
-      "preference": "You chose “Reduce animations”: the app removes them.",
-      "aucune": "Your device does not ask to reduce animations: the app plays them."
+      "systeme": "Your device asks to reduce animations: the app reduces them.",
+      "reduceMotion": "Your device asks to reduce motion: the app reduces animations.",
+      "preference": "You chose “Reduce animations”: the app reduces them.",
+      "deuxSources": "Your device and your choice “Reduce animations” both ask to reduce animations: the app reduces them. As long as the device asks for it, turning off this choice changes nothing.",
+      "aucune": "No request to reduce animations is detected on this device: the app plays them."
     },
     "effets": "Reduce effects",
     "effetsDetail": "Limits transparency and shadows",

@@ -98,13 +98,18 @@ bool mouvementReduitCombine({
 /// page Accessibilite du Compte nomme la source, pour savoir si un appareil
 /// sans transition le demande lui-meme.
 enum SourceMouvement {
-  /// `MediaQuery.disableAnimations` du systeme : Android « Supprimer les
-  /// animations », echelle d'animation a 0, ou `prefers-reduced-motion` du
-  /// navigateur (sur le web, ce dernier pose aussi `reduceMotion`).
+  /// `MediaQuery.disableAnimations` de la plateforme. Android : le moteur ne
+  /// lit que l'echelle des transitions (`TRANSITION_ANIMATION_SCALE` a 0,
+  /// que pose « Supprimer les animations ») ; l'echelle des animations
+  /// (`ANIMATOR_DURATION_SCALE`) n'est pas transmise, donc pas detectee.
+  /// Web : `prefers-reduced-motion` du navigateur (qui pose aussi
+  /// `reduceMotion`).
   systeme,
 
-  /// `AccessibilityFeatures.reduceMotion` seul (iOS « Reduire les
-  /// animations »).
+  /// `AccessibilityFeatures.reduceMotion` seul : iOS, reglage de l'iPhone
+  /// Accessibilite > Mouvement (« Reduire les animations » en francais,
+  /// « تقليل الحركة » en arabe ; ce mot arabe est aussi le libelle de
+  /// l'interrupteur de l'application, d'ou des phrases qui nomment l'iPhone).
   reduceMotion,
 
   /// La preference locale « Reduire les animations » de l'application.

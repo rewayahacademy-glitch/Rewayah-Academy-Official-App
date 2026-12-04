@@ -196,19 +196,26 @@ LigneRubrique ligneAccessibiliteCompte(BuildContext context) => LigneRubrique(
 /// FLUIDITE-0 (03/12/2026) : la phrase d'etat du mouvement reduit, qui
 /// nomme sa source (systeme, `reduceMotion`, preference locale), lue dans
 /// `mode_accessibilite.dart`. Elle ne force rien : elle dit seulement ce que
-/// l'appareil ou la personne a demande, et ce que l'application en fait.
+/// l'appareil ou la personne a demande, et que l'application REDUIT les
+/// animations (elle ne les supprime pas : celles du cadre Flutter, comme
+/// `Switch.adaptive`, continuent tant que la plateforme ne les coupe pas).
+/// Sans source, elle dit qu'aucune demande n'est DETECTEE : Android ne
+/// transmet que l'echelle des transitions, pas celle des animations.
 String texteEtatMouvement(BuildContext context) {
   final List<SourceMouvement> sources = SourcesMouvement.de(context);
   if (sources.isEmpty) return t.compte.mouvementEtat.aucune;
-  return sources
-      .map(
-        (SourceMouvement s) => switch (s) {
-          SourceMouvement.systeme => t.compte.mouvementEtat.systeme,
-          SourceMouvement.reduceMotion => t.compte.mouvementEtat.reduceMotion,
-          SourceMouvement.preference => t.compte.mouvementEtat.preference,
-        },
-      )
-      .join(' ');
+  final bool preference = sources.contains(SourceMouvement.preference);
+  final bool appareil = sources.any(
+    (SourceMouvement s) => s != SourceMouvement.preference,
+  );
+  // L'appareil et la preference ensemble : une seule phrase, qui dit aussi
+  // que couper la preference ne change rien tant que l'appareil le demande.
+  if (preference && appareil) return t.compte.mouvementEtat.deuxSources;
+  return switch (sources.single) {
+    SourceMouvement.systeme => t.compte.mouvementEtat.systeme,
+    SourceMouvement.reduceMotion => t.compte.mouvementEtat.reduceMotion,
+    SourceMouvement.preference => t.compte.mouvementEtat.preference,
+  };
 }
 
 /// La cle de la ligne d'etat du mouvement reduit (FLUIDITE-0), sur la

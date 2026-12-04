@@ -17556,17 +17556,20 @@ class Traductions$compte$mouvementEtat$fr {
 
 	// Translations
 
-	/// fr: 'Votre appareil demande de réduire les animations : l'application les supprime.'
-	String get systeme => 'Votre appareil demande de réduire les animations : l\'application les supprime.';
+	/// fr: 'Votre appareil demande de réduire les animations : l'application les réduit.'
+	String get systeme => 'Votre appareil demande de réduire les animations : l\'application les réduit.';
 
-	/// fr: 'Votre appareil demande de réduire les mouvements : l'application supprime les animations.'
-	String get reduceMotion => 'Votre appareil demande de réduire les mouvements : l\'application supprime les animations.';
+	/// fr: 'Votre appareil demande de réduire les mouvements : l'application réduit les animations.'
+	String get reduceMotion => 'Votre appareil demande de réduire les mouvements : l\'application réduit les animations.';
 
-	/// fr: 'Vous avez choisi « Réduire les animations » : l'application les supprime.'
-	String get preference => 'Vous avez choisi « Réduire les animations » : l\'application les supprime.';
+	/// fr: 'Vous avez choisi « Réduire les animations » : l'application les réduit.'
+	String get preference => 'Vous avez choisi « Réduire les animations » : l\'application les réduit.';
 
-	/// fr: 'Votre appareil ne demande pas de réduire les animations : l'application les joue.'
-	String get aucune => 'Votre appareil ne demande pas de réduire les animations : l\'application les joue.';
+	/// fr: 'Votre appareil et votre choix « Réduire les animations » demandent tous deux de réduire les animations : l'application les réduit. Tant que l'appareil le demande, couper ce choix n'y change rien.'
+	String get deuxSources => 'Votre appareil et votre choix « Réduire les animations » demandent tous deux de réduire les animations : l\'application les réduit. Tant que l\'appareil le demande, couper ce choix n\'y change rien.';
+
+	/// fr: 'Aucune demande de réduire les animations n'est détectée sur cet appareil : l'application les joue.'
+	String get aucune => 'Aucune demande de réduire les animations n\'est détectée sur cet appareil : l\'application les joue.';
 }
 
 // Path: compte.roles
@@ -75961,10 +75964,11 @@ extension on Traductions {
 			'compte.accessibilite' => 'Accessibilité',
 			'compte.animations' => 'Réduire les animations',
 			'compte.animationsDetail' => 'Limite les mouvements à l\'écran',
-			'compte.mouvementEtat.systeme' => 'Votre appareil demande de réduire les animations : l\'application les supprime.',
-			'compte.mouvementEtat.reduceMotion' => 'Votre appareil demande de réduire les mouvements : l\'application supprime les animations.',
-			'compte.mouvementEtat.preference' => 'Vous avez choisi « Réduire les animations » : l\'application les supprime.',
-			'compte.mouvementEtat.aucune' => 'Votre appareil ne demande pas de réduire les animations : l\'application les joue.',
+			'compte.mouvementEtat.systeme' => 'Votre appareil demande de réduire les animations : l\'application les réduit.',
+			'compte.mouvementEtat.reduceMotion' => 'Votre appareil demande de réduire les mouvements : l\'application réduit les animations.',
+			'compte.mouvementEtat.preference' => 'Vous avez choisi « Réduire les animations » : l\'application les réduit.',
+			'compte.mouvementEtat.deuxSources' => 'Votre appareil et votre choix « Réduire les animations » demandent tous deux de réduire les animations : l\'application les réduit. Tant que l\'appareil le demande, couper ce choix n\'y change rien.',
+			'compte.mouvementEtat.aucune' => 'Aucune demande de réduire les animations n\'est détectée sur cet appareil : l\'application les joue.',
 			'compte.effets' => 'Réduire les effets',
 			'compte.effetsDetail' => 'Limite les transparences et les ombres',
 			'compte.lisibiliteDetail' => 'La taille du texte suit le réglage de votre appareil.',
@@ -76216,9 +76220,9 @@ extension on Traductions {
 			'historique.compteRendu.nonDisponibleTitre' => 'Compte rendu pédagogique non disponible',
 			'historique.compteRendu.nonPartagePhrase' => 'Les observations de cette séance ne sont pas partagées avec votre famille pour le moment.',
 			'historique.compteRendu.enAttentePhrase' => 'Le compte rendu n\'est pas encore disponible.',
-			'historique.compteRendu.illisiblePhrase' => 'Le compte rendu ne peut pas être affiché.',
 			_ => null,
 		} ?? switch (path) {
+			'historique.compteRendu.illisiblePhrase' => 'Le compte rendu ne peut pas être affiché.',
 			'historique.compteRendu.horsLignePhrase' => 'Connexion nécessaire pour consulter le compte rendu.',
 			'historique.compteRendu.aucunChampPhrase' => 'Aucun compte rendu pédagogique n\'est disponible pour cette séance.',
 			'historique.compteRendu.voirTravail' => 'Voir le travail à préparer',
@@ -76730,9 +76734,9 @@ extension on Traductions {
 			'classe.cartes.echeance' => ({required Object date}) => 'Échéance : ${date}',
 			'classe.cartes.copierLien' => ({required Object titre}) => 'Copier le lien de « ${titre} »',
 			'classe.cartes.copierLienCourt' => 'Copier le lien',
-			'classe.cartes.lienCopie' => 'Lien copié. Collez-le dans votre navigateur pour l\'ouvrir.',
 			_ => null,
 		} ?? switch (path) {
+			'classe.cartes.lienCopie' => 'Lien copié. Collez-le dans votre navigateur pour l\'ouvrir.',
 			'classe.cartes.indisponibleTitre' => 'Les cartes de la classe ne sont pas encore ouvertes',
 			'classe.cartes.indisponiblePhrase' => 'Elles apparaîtront ici dès leur ouverture. Rien à faire de votre côté.',
 			'classe.cartes.erreurLecture' => 'Les cartes de la classe n\'ont pas pu être lues. Réessayez dans un instant.',
@@ -77244,9 +77248,9 @@ extension on Traductions {
 			'enseignant.creneaux.feedErreurDetail' => 'Rien n\'est perdu : personne n\'a été pris, et vos heures restent posées.',
 			'enseignant.creneaux.horsLignePrise' => 'Vous pourrez prendre un élève quand la connexion reviendra. Les demandes ci-dessous restent consultables.',
 			'enseignant.creneaux.horsLigneDemande' => 'Cette demande pourra être envoyée quand la connexion reviendra.',
-			'enseignant.creneaux.refusDejaPris' => 'Cet élève vient d\'être pris par un autre enseignant. La liste ci-dessous est à jour.',
 			_ => null,
 		} ?? switch (path) {
+			'enseignant.creneaux.refusDejaPris' => 'Cet élève vient d\'être pris par un autre enseignant. La liste ci-dessous est à jour.',
 			'enseignant.creneaux.refusDejaSuivi' => 'Cet élève a déjà un enseignant. La liste ci-dessous est à jour.',
 			'enseignant.creneaux.refusCreneauRetire' => 'Cette famille ne propose plus ce créneau. La liste ci-dessous est à jour.',
 			'enseignant.creneaux.refusHorsMesHeures' => 'Ce créneau ne figure plus dans vos heures. Reposez-le dans Mes heures pour pouvoir le prendre.',
@@ -77758,9 +77762,9 @@ extension on Traductions {
 			'tc.bibliotheque.introuvable.message' => 'Ce document ne vous est pas ouvert',
 			'tc.bibliotheque.introuvable.invitation' => 'Il a peut-être été retiré, ou il est réservé à une autre classe. Votre enseignant peut vous le rouvrir.',
 			'tc.bibliotheque.offline.aTelecharger' => 'À télécharger',
-			'tc.bibliotheque.offline.enCours' => 'Téléchargement',
 			_ => null,
 		} ?? switch (path) {
+			'tc.bibliotheque.offline.enCours' => 'Téléchargement',
 			'tc.bibliotheque.offline.enCache' => 'En cache',
 			'tc.bibliotheque.offline.telecharge' => 'Téléchargé',
 			'tc.bibliotheque.offline.indisponible' => 'Hors ligne indisponible',
@@ -78272,9 +78276,9 @@ extension on Traductions {
 			'adulte.recharge.explication.synthese.moisSansDate' => ({required Object montant}) => 'Vous payez un mois, ${montant}. Il sera compté dès le début de vos cours.',
 			'adulte.recharge.explication.synthese.aucunCreneau' => 'Aucun paiement n\'est possible pour le moment. Choisissez d\'abord un créneau : vous pourrez payer ensuite.',
 			'adulte.recharge.explication.synthese.avantPremierMois' => 'Avant le début des cours, un seul mois peut être payé.',
-			'adulte.recharge.explication.synthese.limiteBourse' => ({required Object mois}) => 'Votre tarif particulier s\'arrête en ${mois} : vous pouvez payer jusqu\'en ${mois}, pas au-delà.',
 			_ => null,
 		} ?? switch (path) {
+			'adulte.recharge.explication.synthese.limiteBourse' => ({required Object mois}) => 'Votre tarif particulier s\'arrête en ${mois} : vous pouvez payer jusqu\'en ${mois}, pas au-delà.',
 			'adulte.recharge.explication.synthese.limiteAccesOffert' => ({required Object mois}) => 'Votre accès est offert jusqu\'en ${mois} : rien à payer d\'ici là.',
 			'adulte.recharge.explication.mois.separateur' => ', ',
 			'adulte.recharge.explication.mois.et' => ({required Object liste, required Object dernier}) => '${liste} et ${dernier}',
@@ -78786,9 +78790,9 @@ extension on Traductions {
 			'suiviFamille.etapeSurTotal' => ({required Object n, required Object total, required Object etape}) => 'Étape ${n} sur ${total} : ${etape}',
 			'suiviFamille.close.etat' => 'Demande close',
 			'suiviFamille.close.suite' => ({required Object prenom}) => 'Vous pouvez choisir un autre créneau pour ${prenom}.',
-			'suiviFamille.close.suiteSansChoix' => 'Rien d\'autre à faire de votre côté.',
 			_ => null,
 		} ?? switch (path) {
+			'suiviFamille.close.suiteSansChoix' => 'Rien d\'autre à faire de votre côté.',
 			'suiviFamille.close.choisirAutre' => ({required Object prenom}) => 'Choisir un autre créneau pour ${prenom}',
 			'suiviFamille.close.motif.retraitFamille' => 'Vous avez retiré cette demande.',
 			'suiviFamille.close.motif.offreRetiree' => 'Ce créneau n\'est plus proposé.',
@@ -79300,9 +79304,9 @@ extension on Traductions {
 			'com.messages.demo.roles.controleur' => 'Contrôleur',
 			'com.messages.demo.situations' => 'Situations à essayer',
 			'com.messages.demo.echec' => 'Envoi non confirmé, vu par l\'enseignant',
-			'com.messages.demo.horsLigne' => 'Hors ligne, vu par la famille',
 			_ => null,
 		} ?? switch (path) {
+			'com.messages.demo.horsLigne' => 'Hors ligne, vu par la famille',
 			'com.messages.demo.refuse' => 'Conversation d\'une autre famille, refusée',
 			'com.messages.demo.vue' => ({required Object role}) => 'Point de vue : ${role}',
 			'com.messages.demo.f.ahmed' => 'Ahmed',
@@ -79814,9 +79818,9 @@ extension on Traductions {
 			'com.annonces.simple.videCote' => 'Votre profil ne dit pas si vous êtes une femme ou un homme : la séparation des côtés empêche l\'envoi. Demandez au directeur de compléter votre profil.',
 			'com.annonces.simple.audienceEchec' => 'Le nombre de personnes n\'a pas pu être calculé. Il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez.',
 			'com.annonces.simple.apercuTitre' => 'Ce que verront les destinataires',
-			'com.annonces.simple.apercuVide' => 'Votre message apparaîtra ici.',
 			_ => null,
 		} ?? switch (path) {
+			'com.annonces.simple.apercuVide' => 'Votre message apparaîtra ici.',
 			'com.annonces.simple.apercuSansTitre' => 'Sans titre, la première ligne du message sert de titre.',
 			'com.annonces.simple.confirmerTitre' => 'Envoyer cette annonce ?',
 			'com.annonces.simple.confirmerTexte' => ({required num n, required Object publics}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Elle part vers ${publics} : ${n} personne. Elle ne pourra plus être modifiée.', other: 'Elle part vers ${publics} : ${n} personnes. Elle ne pourra plus être modifiée.', ), 
@@ -80328,9 +80332,9 @@ extension on Traductions {
 			'comptable.paiements.actions.relancer' => 'Relancer',
 			'comptable.paiements.actions.signalerEcart' => 'Signaler un écart',
 			'comptable.paiements.actions.selectionner' => ({required Object nom}) => 'Sélectionner le paiement de ${nom}',
-			'comptable.paiements.actions.selectionnerPrets' => 'Sélectionner tous les paiements prêts',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.paiements.actions.selectionnerPrets' => 'Sélectionner tous les paiements prêts',
 			'comptable.paiements.actions.payerSelection' => 'Payer la sélection',
 			'comptable.paiements.actions.viderSelection' => 'Vider la sélection',
 			'comptable.paiements.actions.voirProfil' => 'Voir le profil de paiement',
@@ -80842,9 +80846,9 @@ extension on Traductions {
 			'comptable.validation.detail.historiqueErreur' => 'L\'historique n\'a pas pu être lu : ce n\'est pas qu\'il est vide. Réessayez dans un instant.',
 			'comptable.validation.detail.historiqueReessayer' => 'Relire l\'historique',
 			'comptable.validation.valider' => 'Valider',
-			'comptable.validation.refuser' => 'Refuser',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.validation.refuser' => 'Refuser',
 			'comptable.validation.annuler' => 'Annuler',
 			'comptable.validation.fermer' => 'Fermer',
 			'comptable.validation.confirmerRefus' => 'Confirmer le refus',
@@ -81356,9 +81360,9 @@ extension on Traductions {
 			'juridique.cookies.s4.blocs.0' => 'Quand l\'application plante, un rapport technique peut être envoyé à un service de suivi des erreurs. Il ne contient ni capture d\'écran, ni nom, ni identité.',
 			'juridique.cookies.s5.titre' => '5. Les contrôler',
 			'juridique.cookies.s5.blocs.0' => 'Vous pouvez effacer les données du site dans les réglages de votre navigateur, ou vous déconnecter depuis le Compte. Vous devrez alors vous reconnecter et refaire vos réglages d\'affichage.',
-			'juridique.cookies.s6.titre' => '6. Services tiers',
 			_ => null,
 		} ?? switch (path) {
+			'juridique.cookies.s6.titre' => '6. Services tiers',
 			'juridique.cookies.s6.blocs.0' => 'Si vous quittez Rewayah Academy pour un autre service, par exemple le paiement, ce service applique ses propres règles.',
 			'juridique.enfants.titre' => 'Protection des enfants',
 			'juridique.enfants.resume' => 'Comment nous protégeons les élèves mineurs.',
@@ -81870,9 +81874,9 @@ extension on Traductions {
 			'a3bis.regles.bornesAlerte' => ({required Object min, required Object max}) => 'Entre ${min} et ${max} après le début.',
 			'a3bis.regles.bornesTardive' => ({required Object min, required Object max}) => 'Entre ${min} et ${max} avant le début.',
 			'payUx.repriseTitre' => 'Vous avez quitté le formulaire sans payer ?',
-			'payUx.reprisePhrase' => 'Reprenez le paiement : un formulaire neuf s\'ouvre. Si le paiement était déjà passé, rien n\'est payé deux fois ; actualisez pour voir son état.',
 			_ => null,
 		} ?? switch (path) {
+			'payUx.reprisePhrase' => 'Reprenez le paiement : un formulaire neuf s\'ouvre. Si le paiement était déjà passé, rien n\'est payé deux fois ; actualisez pour voir son état.',
 			'payUx.reprendre' => 'Reprendre le paiement',
 			'payUx.rassurance' => 'Le paiement est traité par Stripe. Les données de votre carte vont directement chez Stripe : Rewayah Academy ne les voit pas et ne les garde pas.',
 			'payUx.precedentOuvertTitre' => 'Le paiement commencé tout à l\'heure n\'a pas pu être fermé',
@@ -82384,9 +82388,9 @@ extension on Traductions {
 			'apprendre.bibliotheque.rayonPlusLoin' => 'Pour aller plus loin',
 			'apprendre.bibliotheque.rayonCoursVide.message' => 'Les documents des cours arriveront ici',
 			'apprendre.bibliotheque.rayonCoursVide.invitation' => 'Ils apparaissent dès que l\'académie les publie.',
-			'apprendre.bibliotheque.rayonPlusLoinVide' => 'D\'autres documents arriveront ici',
 			_ => null,
 		} ?? switch (path) {
+			'apprendre.bibliotheque.rayonPlusLoinVide' => 'D\'autres documents arriveront ici',
 			'apprendre.bibliotheque.affichage.libelle' => 'Affichage des documents',
 			'apprendre.bibliotheque.affichage.grille' => 'Grille',
 			'apprendre.bibliotheque.affichage.liste' => 'Liste',
@@ -82898,9 +82902,9 @@ extension on Traductions {
 			'onboarding.lecture.titreIl' => ({required Object prenom}) => 'Quelle lecture ${prenom} lit-il ?',
 			'onboarding.lecture.titreElle' => ({required Object prenom}) => 'Quelle lecture ${prenom} lit-elle ?',
 			'onboarding.lecture.sous' => 'Hafs est présélectionnée.',
-			'onboarding.lecture.hafs' => 'Lecture de Hafs',
 			_ => null,
 		} ?? switch (path) {
+			'onboarding.lecture.hafs' => 'Lecture de Hafs',
 			'onboarding.lecture.hafsDesc' => 'La plus répandue, choisie par défaut',
 			'onboarding.lecture.warsh' => 'Lecture de Warsh',
 			'onboarding.lecture.warshDesc' => 'Nous la notons pour la direction',
@@ -83412,9 +83416,9 @@ extension on Traductions {
 			'ge.equipe.capacites.rubriques.eleves.noter.titre' => 'Écrire une note interne',
 			'ge.equipe.capacites.rubriques.eleves.noter.aide' => 'Visible de la direction seulement, jamais d\'information médicale.',
 			'ge.equipe.capacites.rubriques.eleves.pause.titre' => 'Accorder une pause',
-			'ge.equipe.capacites.rubriques.eleves.pause.aide' => 'Accorder ou terminer la pause d\'un élève.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.capacites.rubriques.eleves.pause.aide' => 'Accorder ou terminer la pause d\'un élève.',
 			'ge.equipe.capacites.rubriques.eleves.suspendre.titre' => 'Suspendre un élève',
 			'ge.equipe.capacites.rubriques.eleves.suspendre.aide' => 'Suspendre par décision de la direction.',
 			'ge.equipe.capacites.rubriques.eleves.radier.titre' => 'Radier un élève',
@@ -83926,9 +83930,9 @@ extension on Traductions {
 			'ge.moteurs.raisons.pas_encore_accepte' => 'Il faut d\'abord accepter la demande',
 			'ge.moteurs.raisons.genre_inconnu' => 'Le genre n\'est pas connu',
 			'ge.moteurs.raisons.compte_non_valide' => 'Le compte n\'est plus valide',
-			'ge.moteurs.raisons.famille_en_dette' => 'La famille a une dette ouverte',
 			_ => null,
 		} ?? switch (path) {
+			'ge.moteurs.raisons.famille_en_dette' => 'La famille a une dette ouverte',
 			'ge.moteurs.raisons.deja_en_classe' => 'L\'élève est déjà dans une classe',
 			'ge.moteurs.raisons.fratrie_meme_classe' => 'Un frère ou une sœur est déjà dans cette classe',
 			'ge.moteurs.raisons.genre_incompatible' => 'Le genre de la classe ne convient pas',
@@ -84440,9 +84444,9 @@ extension on Traductions {
 			'nomsDoubles.verif.dossier.phrase' => 'Vérifiez l\'orthographe avec la famille. Gardez le nom tel quel pour le confirmer, ou changez-le. Rien n\'est corrigé sans votre motif.',
 			'nomsDoubles.verif.dossier.prenom' => 'Prénom',
 			'nomsDoubles.verif.dossier.nom' => 'Nom de famille',
-			'nomsDoubles.verif.dossier.confirme' => ({required Object nom}) => 'Nom confirmé : ${nom}.',
 			_ => null,
 		} ?? switch (path) {
+			'nomsDoubles.verif.dossier.confirme' => ({required Object nom}) => 'Nom confirmé : ${nom}.',
 			'nomsDoubles.verif.dossier.corrige' => ({required Object nom}) => 'Nom corrigé : ${nom}.',
 			'nomsDoubles.verif.lien.titre' => ({required Object lien}) => 'Lien avec le titulaire : ${lien}',
 			'nomsDoubles.verif.lien.parent' => 'parent',

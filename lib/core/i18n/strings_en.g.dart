@@ -8391,10 +8391,11 @@ class _Traductions$compte$mouvementEtat$en extends Traductions$compte$mouvementE
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get systeme => 'Your device asks to reduce animations: the app removes them.';
-	@override String get reduceMotion => 'Your device asks to reduce motion: the app removes animations.';
-	@override String get preference => 'You chose “Reduce animations”: the app removes them.';
-	@override String get aucune => 'Your device does not ask to reduce animations: the app plays them.';
+	@override String get systeme => 'Your device asks to reduce animations: the app reduces them.';
+	@override String get reduceMotion => 'Your device asks to reduce motion: the app reduces animations.';
+	@override String get preference => 'You chose “Reduce animations”: the app reduces them.';
+	@override String get deuxSources => 'Your device and your choice “Reduce animations” both ask to reduce animations: the app reduces them. As long as the device asks for it, turning off this choice changes nothing.';
+	@override String get aucune => 'No request to reduce animations is detected on this device: the app plays them.';
 }
 
 // Path: compte.roles
@@ -42481,10 +42482,11 @@ extension on TraductionsEn {
 			'compte.accessibilite' => 'Accessibility',
 			'compte.animations' => 'Reduce animations',
 			'compte.animationsDetail' => 'Limits movement on screen',
-			'compte.mouvementEtat.systeme' => 'Your device asks to reduce animations: the app removes them.',
-			'compte.mouvementEtat.reduceMotion' => 'Your device asks to reduce motion: the app removes animations.',
-			'compte.mouvementEtat.preference' => 'You chose “Reduce animations”: the app removes them.',
-			'compte.mouvementEtat.aucune' => 'Your device does not ask to reduce animations: the app plays them.',
+			'compte.mouvementEtat.systeme' => 'Your device asks to reduce animations: the app reduces them.',
+			'compte.mouvementEtat.reduceMotion' => 'Your device asks to reduce motion: the app reduces animations.',
+			'compte.mouvementEtat.preference' => 'You chose “Reduce animations”: the app reduces them.',
+			'compte.mouvementEtat.deuxSources' => 'Your device and your choice “Reduce animations” both ask to reduce animations: the app reduces them. As long as the device asks for it, turning off this choice changes nothing.',
+			'compte.mouvementEtat.aucune' => 'No request to reduce animations is detected on this device: the app plays them.',
 			'compte.effets' => 'Reduce effects',
 			'compte.effetsDetail' => 'Limits transparency and shadows',
 			'compte.lisibiliteDetail' => 'Text size follows your device setting.',
@@ -42736,9 +42738,9 @@ extension on TraductionsEn {
 			'historique.compteRendu.nonDisponibleTitre' => 'Teaching report not available',
 			'historique.compteRendu.nonPartagePhrase' => 'The observations of this session are not shared with your family for now.',
 			'historique.compteRendu.enAttentePhrase' => 'The report is not available yet.',
-			'historique.compteRendu.illisiblePhrase' => 'The report cannot be displayed.',
 			_ => null,
 		} ?? switch (path) {
+			'historique.compteRendu.illisiblePhrase' => 'The report cannot be displayed.',
 			'historique.compteRendu.horsLignePhrase' => 'A connection is needed to view the report.',
 			'historique.compteRendu.aucunChampPhrase' => 'No teaching report is available for this session.',
 			'historique.compteRendu.voirTravail' => 'See the work to prepare',
@@ -43250,9 +43252,9 @@ extension on TraductionsEn {
 			'classe.cartes.echeance' => ({required Object date}) => 'Due: ${date}',
 			'classe.cartes.copierLien' => ({required Object titre}) => 'Copy the link for "${titre}"',
 			'classe.cartes.copierLienCourt' => 'Copy the link',
-			'classe.cartes.lienCopie' => 'Link copied. Paste it into your browser to open it.',
 			_ => null,
 		} ?? switch (path) {
+			'classe.cartes.lienCopie' => 'Link copied. Paste it into your browser to open it.',
 			'classe.cartes.indisponibleTitre' => 'Class cards are not open yet',
 			'classe.cartes.indisponiblePhrase' => 'They will appear here as soon as they open. Nothing to do on your side.',
 			'classe.cartes.erreurLecture' => 'The class cards could not be loaded. Try again in a moment.',
@@ -43764,9 +43766,9 @@ extension on TraductionsEn {
 			'enseignant.creneaux.feedErreurDetail' => 'Nothing is lost: no one was taken, and your times stay set.',
 			'enseignant.creneaux.horsLignePrise' => 'You will be able to take a student when the connection is back. The requests below stay available to read.',
 			'enseignant.creneaux.horsLigneDemande' => 'This request can be sent when the connection is back.',
-			'enseignant.creneaux.refusDejaPris' => 'This student has just been taken by another teacher. The list below is up to date.',
 			_ => null,
 		} ?? switch (path) {
+			'enseignant.creneaux.refusDejaPris' => 'This student has just been taken by another teacher. The list below is up to date.',
 			'enseignant.creneaux.refusDejaSuivi' => 'This student already has a teacher. The list below is up to date.',
 			'enseignant.creneaux.refusCreneauRetire' => 'This family no longer offers this slot. The list below is up to date.',
 			'enseignant.creneaux.refusHorsMesHeures' => 'This slot is no longer in your times. Set it again in My times to be able to take it.',
@@ -44278,9 +44280,9 @@ extension on TraductionsEn {
 			'tc.bibliotheque.introuvable.message' => 'This document is not open to you',
 			'tc.bibliotheque.introuvable.invitation' => 'It may have been withdrawn, or it is reserved for another class. Your teacher can reopen it for you.',
 			'tc.bibliotheque.offline.aTelecharger' => 'To download',
-			'tc.bibliotheque.offline.enCours' => 'Downloading',
 			_ => null,
 		} ?? switch (path) {
+			'tc.bibliotheque.offline.enCours' => 'Downloading',
 			'tc.bibliotheque.offline.enCache' => 'Cached',
 			'tc.bibliotheque.offline.telecharge' => 'Downloaded',
 			'tc.bibliotheque.offline.indisponible' => 'Offline unavailable',
@@ -44792,9 +44794,9 @@ extension on TraductionsEn {
 			'adulte.recharge.explication.synthese.moisSansDate' => ({required Object montant}) => 'You pay one month, ${montant}. It counts from the start of your classes.',
 			'adulte.recharge.explication.synthese.aucunCreneau' => 'No payment is possible yet. Choose a time slot first, then you can pay.',
 			'adulte.recharge.explication.synthese.avantPremierMois' => 'Before classes start, only one month can be paid.',
-			'adulte.recharge.explication.synthese.limiteBourse' => ({required Object mois}) => 'Your special rate ends in ${mois}: you can pay up to ${mois}, but not beyond.',
 			_ => null,
 		} ?? switch (path) {
+			'adulte.recharge.explication.synthese.limiteBourse' => ({required Object mois}) => 'Your special rate ends in ${mois}: you can pay up to ${mois}, but not beyond.',
 			'adulte.recharge.explication.synthese.limiteAccesOffert' => ({required Object mois}) => 'Your access is free until ${mois}: there is nothing to pay until then.',
 			'adulte.recharge.explication.mois.separateur' => ', ',
 			'adulte.recharge.explication.mois.et' => ({required Object liste, required Object dernier}) => '${liste} and ${dernier}',
@@ -45306,9 +45308,9 @@ extension on TraductionsEn {
 			'suiviFamille.etapeSurTotal' => ({required Object n, required Object total, required Object etape}) => 'Step ${n} of ${total}: ${etape}',
 			'suiviFamille.close.etat' => 'Request closed',
 			'suiviFamille.close.suite' => ({required Object prenom}) => 'You can choose another slot for ${prenom}.',
-			'suiviFamille.close.suiteSansChoix' => 'Nothing else to do on your side.',
 			_ => null,
 		} ?? switch (path) {
+			'suiviFamille.close.suiteSansChoix' => 'Nothing else to do on your side.',
 			'suiviFamille.close.choisirAutre' => ({required Object prenom}) => 'Choose another slot for ${prenom}',
 			'suiviFamille.close.motif.retraitFamille' => 'You withdrew this request.',
 			'suiviFamille.close.motif.offreRetiree' => 'This slot is no longer offered.',
@@ -45820,9 +45822,9 @@ extension on TraductionsEn {
 			'com.messages.demo.roles.controleur' => 'Reviewer',
 			'com.messages.demo.situations' => 'Situations to try',
 			'com.messages.demo.echec' => 'Sending not confirmed, seen by the teacher',
-			'com.messages.demo.horsLigne' => 'Offline, seen by the family',
 			_ => null,
 		} ?? switch (path) {
+			'com.messages.demo.horsLigne' => 'Offline, seen by the family',
 			'com.messages.demo.refuse' => 'Another family\'s conversation, refused',
 			'com.messages.demo.vue' => ({required Object role}) => 'Point of view: ${role}',
 			'com.messages.demo.f.ahmed' => 'Ahmed',
@@ -46334,9 +46336,9 @@ extension on TraductionsEn {
 			'com.annonces.simple.videCote' => 'Your profile does not say whether you are a woman or a man: the separation of sides prevents sending. Ask the director to complete your profile.',
 			'com.annonces.simple.audienceEchec' => 'The number of people could not be counted. The request may not have reached Rewayah. Try again.',
 			'com.annonces.simple.apercuTitre' => 'What recipients will see',
-			'com.annonces.simple.apercuVide' => 'Your message will appear here.',
 			_ => null,
 		} ?? switch (path) {
+			'com.annonces.simple.apercuVide' => 'Your message will appear here.',
 			'com.annonces.simple.apercuSansTitre' => 'Without a title, the first line of the message is used as the title.',
 			'com.annonces.simple.confirmerTitre' => 'Send this announcement?',
 			'com.annonces.simple.confirmerTexte' => ({required num n, required Object publics}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'It goes to ${publics}: ${n} person. It can no longer be changed.', other: 'It goes to ${publics}: ${n} people. It can no longer be changed.', ), 
@@ -46848,9 +46850,9 @@ extension on TraductionsEn {
 			'comptable.paiements.actions.relancer' => 'Remind',
 			'comptable.paiements.actions.signalerEcart' => 'Report a discrepancy',
 			'comptable.paiements.actions.selectionner' => ({required Object nom}) => 'Select ${nom}\'s payment',
-			'comptable.paiements.actions.selectionnerPrets' => 'Select all ready payments',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.paiements.actions.selectionnerPrets' => 'Select all ready payments',
 			'comptable.paiements.actions.payerSelection' => 'Pay the selection',
 			'comptable.paiements.actions.viderSelection' => 'Clear the selection',
 			'comptable.paiements.actions.voirProfil' => 'See the payment profile',
@@ -47362,9 +47364,9 @@ extension on TraductionsEn {
 			'comptable.validation.detail.historiqueErreur' => 'The history could not be read: it is not that it is empty. Try again in a moment.',
 			'comptable.validation.detail.historiqueReessayer' => 'Read the history again',
 			'comptable.validation.valider' => 'Validate',
-			'comptable.validation.refuser' => 'Decline',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.validation.refuser' => 'Decline',
 			'comptable.validation.annuler' => 'Cancel',
 			'comptable.validation.fermer' => 'Close',
 			'comptable.validation.confirmerRefus' => 'Confirm the refusal',
@@ -47876,9 +47878,9 @@ extension on TraductionsEn {
 			'juridique.cookies.s4.blocs.0' => 'When the app crashes, a technical report may be sent to an error tracking service. It contains no screenshot, no name and no identity.',
 			'juridique.cookies.s5.titre' => '5. Controlling them',
 			'juridique.cookies.s5.blocs.0' => 'You may clear the site\'s data in your browser settings, or sign out from the Account. You will then have to sign in again and redo your display settings.',
-			'juridique.cookies.s6.titre' => '6. Third-party services',
 			_ => null,
 		} ?? switch (path) {
+			'juridique.cookies.s6.titre' => '6. Third-party services',
 			'juridique.cookies.s6.blocs.0' => 'If you leave Rewayah Academy for another service, for example payment, that service applies its own rules.',
 			'juridique.enfants.titre' => 'Child protection',
 			'juridique.enfants.resume' => 'How we protect minor students.',
@@ -48390,9 +48392,9 @@ extension on TraductionsEn {
 			'a3bis.regles.bornesAlerte' => ({required Object min, required Object max}) => 'Between ${min} and ${max} after the start.',
 			'a3bis.regles.bornesTardive' => ({required Object min, required Object max}) => 'Between ${min} and ${max} before the start.',
 			'payUx.repriseTitre' => 'Did you leave the form without paying?',
-			'payUx.reprisePhrase' => 'Resume the payment: a new form opens. If the payment already went through, nothing is paid twice; reload to see its status.',
 			_ => null,
 		} ?? switch (path) {
+			'payUx.reprisePhrase' => 'Resume the payment: a new form opens. If the payment already went through, nothing is paid twice; reload to see its status.',
 			'payUx.reprendre' => 'Resume payment',
 			'payUx.rassurance' => 'Payment is processed by Stripe. Your card details go directly to Stripe: Rewayah Academy does not see them and does not keep them.',
 			'payUx.precedentOuvertTitre' => 'The payment started earlier could not be closed',
@@ -48904,9 +48906,9 @@ extension on TraductionsEn {
 			'apprendre.bibliotheque.rayonPlusLoin' => 'To go further',
 			'apprendre.bibliotheque.rayonCoursVide.message' => 'Course documents will arrive here',
 			'apprendre.bibliotheque.rayonCoursVide.invitation' => 'They appear as soon as the academy publishes them.',
-			'apprendre.bibliotheque.rayonPlusLoinVide' => 'More documents will arrive here',
 			_ => null,
 		} ?? switch (path) {
+			'apprendre.bibliotheque.rayonPlusLoinVide' => 'More documents will arrive here',
 			'apprendre.bibliotheque.affichage.libelle' => 'Document display',
 			'apprendre.bibliotheque.affichage.grille' => 'Grid',
 			'apprendre.bibliotheque.affichage.liste' => 'List',
@@ -49418,9 +49420,9 @@ extension on TraductionsEn {
 			'onboarding.lecture.titreIl' => ({required Object prenom}) => 'Which reading does ${prenom} read?',
 			'onboarding.lecture.titreElle' => ({required Object prenom}) => 'Which reading does ${prenom} read?',
 			'onboarding.lecture.sous' => 'Hafs is preselected.',
-			'onboarding.lecture.hafs' => 'Hafs reading',
 			_ => null,
 		} ?? switch (path) {
+			'onboarding.lecture.hafs' => 'Hafs reading',
 			'onboarding.lecture.hafsDesc' => 'The most widespread, chosen by default',
 			'onboarding.lecture.warsh' => 'Warsh reading',
 			'onboarding.lecture.warshDesc' => 'We note it for the administration',
@@ -49932,9 +49934,9 @@ extension on TraductionsEn {
 			'ge.equipe.capacites.rubriques.eleves.noter.titre' => 'Write an internal note',
 			'ge.equipe.capacites.rubriques.eleves.noter.aide' => 'Visible to the direction only, never any medical information.',
 			'ge.equipe.capacites.rubriques.eleves.pause.titre' => 'Grant a pause',
-			'ge.equipe.capacites.rubriques.eleves.pause.aide' => 'Grant or end a student\'s pause.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.capacites.rubriques.eleves.pause.aide' => 'Grant or end a student\'s pause.',
 			'ge.equipe.capacites.rubriques.eleves.suspendre.titre' => 'Suspend a student',
 			'ge.equipe.capacites.rubriques.eleves.suspendre.aide' => 'Suspend by decision of the direction.',
 			'ge.equipe.capacites.rubriques.eleves.radier.titre' => 'Remove a student',
@@ -50446,9 +50448,9 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.pas_encore_accepte' => 'The request must be accepted first',
 			'ge.moteurs.raisons.genre_inconnu' => 'The gender is unknown',
 			'ge.moteurs.raisons.compte_non_valide' => 'The account is no longer valid',
-			'ge.moteurs.raisons.famille_en_dette' => 'The family has an open debt',
 			_ => null,
 		} ?? switch (path) {
+			'ge.moteurs.raisons.famille_en_dette' => 'The family has an open debt',
 			'ge.moteurs.raisons.deja_en_classe' => 'The student is already in a class',
 			'ge.moteurs.raisons.fratrie_meme_classe' => 'A sibling is already in this class',
 			'ge.moteurs.raisons.genre_incompatible' => 'The class\'s gender does not fit',
@@ -50960,9 +50962,9 @@ extension on TraductionsEn {
 			'nomsDoubles.verif.dossier.phrase' => 'Check the spelling with the family. Keep the name as it is to confirm it, or change it. Nothing is corrected without your reason.',
 			'nomsDoubles.verif.dossier.prenom' => 'First name',
 			'nomsDoubles.verif.dossier.nom' => 'Family name',
-			'nomsDoubles.verif.dossier.confirme' => ({required Object nom}) => 'Name confirmed: ${nom}.',
 			_ => null,
 		} ?? switch (path) {
+			'nomsDoubles.verif.dossier.confirme' => ({required Object nom}) => 'Name confirmed: ${nom}.',
 			'nomsDoubles.verif.dossier.corrige' => ({required Object nom}) => 'Name corrected: ${nom}.',
 			'nomsDoubles.verif.lien.titre' => ({required Object lien}) => 'Relationship to the account holder: ${lien}',
 			'nomsDoubles.verif.lien.parent' => 'parent',

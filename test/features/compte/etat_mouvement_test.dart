@@ -165,13 +165,18 @@ void main() {
       expect(_ligne(tester), t.compte.mouvementEtat.systeme);
     });
 
-    testWidgets('systeme et preference : les deux phrases', (
+    testWidgets('systeme et preference : une seule phrase, propre au cas', (
       WidgetTester tester,
     ) async {
       await _monter(tester, systeme: true, preference: true);
-      final String texte = _ligne(tester);
-      expect(texte, contains(t.compte.mouvementEtat.systeme));
-      expect(texte, contains(t.compte.mouvementEtat.preference));
+      expect(_ligne(tester), t.compte.mouvementEtat.deuxSources);
+    });
+
+    testWidgets('reduceMotion et preference : la meme phrase combinee', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, reduceMotion: true, preference: true);
+      expect(_ligne(tester), t.compte.mouvementEtat.deuxSources);
     });
 
     testWidgets('aucune source : la ligne dit que les animations jouent', (
@@ -198,7 +203,7 @@ void main() {
     });
   });
 
-  test('les quatre phrases existent dans chaque langue, espace insecable '
+  test('les cinq phrases existent dans chaque langue, espace insecable '
       'avant les deux-points en francais', () async {
     for (final AppLocale langue in AppLocale.values) {
       final Traductions tr = await langue.build();
@@ -206,6 +211,7 @@ void main() {
         tr.compte.mouvementEtat.systeme,
         tr.compte.mouvementEtat.reduceMotion,
         tr.compte.mouvementEtat.preference,
+        tr.compte.mouvementEtat.deuxSources,
         tr.compte.mouvementEtat.aucune,
       ];
       for (final String p in phrases) {
@@ -219,4 +225,37 @@ void main() {
       }
     }
   });
+
+  test(
+    'verite d\'abord : aucune phrase ne dit que les animations sont '
+    'supprimees, et l\'arabe ne prend « تقليل الحركة » que pour l\'iPhone',
+    () async {
+      for (final AppLocale langue in AppLocale.values) {
+        final Traductions tr = await langue.build();
+        final List<String> phrases = <String>[
+          tr.compte.mouvementEtat.systeme,
+          tr.compte.mouvementEtat.reduceMotion,
+          tr.compte.mouvementEtat.preference,
+          tr.compte.mouvementEtat.deuxSources,
+          tr.compte.mouvementEtat.aucune,
+        ];
+        for (final String p in phrases) {
+          expect(p, isNot(contains('supprim')), reason: p);
+          expect(p, isNot(contains('remove')), reason: p);
+          expect(p, isNot(contains('يلغي')), reason: p);
+        }
+      }
+      final Traductions ar = await AppLocale.ar.build();
+      expect(ar.compte.mouvementEtat.reduceMotion, contains('تقليل الحركة'));
+      expect(ar.compte.mouvementEtat.reduceMotion, contains('iPhone'));
+      for (final String p in <String>[
+        ar.compte.mouvementEtat.systeme,
+        ar.compte.mouvementEtat.preference,
+        ar.compte.mouvementEtat.deuxSources,
+        ar.compte.mouvementEtat.aucune,
+      ]) {
+        expect(p, isNot(contains('تقليل الحركة')), reason: p);
+      }
+    },
+  );
 }

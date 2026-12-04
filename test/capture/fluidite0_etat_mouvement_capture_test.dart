@@ -69,12 +69,13 @@ void main() {
         'aucune',
         'systeme',
         'preference',
+        'deuxSources',
       ]) {
         final String nom =
             'FLUIDITE-0_accessibilite_${taille.width.toInt()}_$cas';
         testWidgets(nom, (WidgetTester tester) async {
           fixerVueCapture(tester, taille, 1);
-          if (cas == 'systeme') {
+          if (cas == 'systeme' || cas == 'deuxSources') {
             tester.platformDispatcher.accessibilityFeaturesTestValue =
                 const FakeAccessibilityFeatures(disableAnimations: true);
             addTearDown(
@@ -89,7 +90,7 @@ void main() {
               sessionProvider.overrideWith(_Session.new),
             ],
           );
-          if (cas == 'preference') {
+          if (cas == 'preference' || cas == 'deuxSources') {
             c.read(preferencesLocalesProvider.notifier).animations(true);
           }
           await tester.pumpWidget(_hote(c));
