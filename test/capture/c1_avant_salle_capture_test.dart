@@ -153,6 +153,17 @@ void main() {
             tester,
             'c1_avant_salle_${code}_${l}_5_heure_inconnue_tu',
           );
+          // Hors ligne, tutoye (revue du pilote, 04/12/2026) : une seule
+          // cause, la phrase tutoyee.
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(
+            hoteCapture(
+              _ecran(ouverte: false, tutoiement: true),
+              surcharges: _surcharges(horsLigne: true),
+            ),
+          );
+          await stabiliser(tester);
+          await capturer(tester, 'c1_avant_salle_${code}_${l}_6_hors_ligne_tu');
           await tester.pumpWidget(const SizedBox());
         });
       }

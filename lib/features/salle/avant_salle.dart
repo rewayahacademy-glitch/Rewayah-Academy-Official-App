@@ -126,6 +126,16 @@ class AvantSalleAncree extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Au retour du reseau, l'heure du serveur est relue (revue du pilote,
+    // 04/12/2026, point 4) : une ancre perdue hors ligne revient seule.
+    ref.listen<AsyncValue<bool>>(horsLigneProvider, (
+      AsyncValue<bool>? avant,
+      AsyncValue<bool> apres,
+    ) {
+      if ((avant?.value ?? false) && apres.value == false) {
+        ref.invalidate(ancreServeurMesureeProvider);
+      }
+    });
     final AsyncValue<AncreServeur?> lue = ref.watch(
       ancreServeurMesureeProvider,
     );
@@ -235,7 +245,10 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   Future<void>? _ouvertureEssai;
 
   /// Au retour au premier plan, l'heure est relue : un appareil mis en veille
-  /// peut avoir laisse passer l'ouverture sans que le minuteur ait tire.
+  /// peut avoir laisse passer l'ouverture sans que le minuteur ait tire, et
+  /// son heure a pu etre corrigee pendant la veille. L'ecart avec le serveur
+  /// est donc remesure (revue du pilote, 04/12/2026, point 3) : l'ancre est
+  /// relue, l'avant-salle se rearme avec le nouvel ecart.
   late final AppLifecycleListener _cycle;
 
   @override
@@ -243,7 +256,9 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     super.initState();
     _cycle = AppLifecycleListener(
       onResume: () {
-        if (mounted) setState(_armer);
+        if (!mounted) return;
+        ref.invalidate(ancreServeurMesureeProvider);
+        setState(_armer);
       },
     );
     _armer();
@@ -266,6 +281,14 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
 
   /// La salle est ouverte ET l'heure est sure : le bouton peut s'afficher.
   bool get _ouverteSure => _ouverte && widget.heureSure;
+
+  /// Le niveau du bouton de l'essai (revue du pilote, 04/12/2026) : plein
+  /// tant que « Rejoindre la salle » n'est pas a l'ecran (hors ligne, il
+  /// n'y est pas), contour ensuite. Lu pendant la construction.
+  NiveauAction get _niveauEssai =>
+      _ouverteSure && !(ref.watch(horsLigneProvider).value ?? false)
+      ? NiveauAction.secondaire
+      : NiveauAction.principale;
 
   String get _microTitre =>
       widget.tutoiement ? t.avantSalle.tu.microTitre : t.avantSalle.microTitre;
@@ -535,7 +558,9 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               ),
             ),
           ],
-          if (widget.heureInconnue) ...<Widget>[
+          // Hors ligne, une seule cause (revue du pilote, 04/12/2026, point
+          // 4) : ni « heure illisible » ni « Demander a entrer ».
+          if (widget.heureInconnue && !horsLigne) ...<Widget>[
             Ecart.vSm,
             Text(
               widget.tutoiement
@@ -553,13 +578,16 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                 child: ActionPrincipale(
                   key: const ValueKey<String>('avant-salle-demander'),
                   libelle: t.avantSalle.demanderEntree,
+                  // Un seul bouton plein (K-56) : l'essai reste l'action de
+                  // l'instant tant que l'heure du serveur ne se lit pas.
+                  niveau: NiveauAction.secondaire,
                   onPress: () => unawaited(_rejoindre()),
                   pleineLargeur: false,
                 ),
               ),
             ),
           ],
-          if (_ouverteSure) ...<Widget>[
+          if (_ouverteSure && !horsLigne) ...<Widget>[
             Ecart.vLg,
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -624,9 +652,10 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               child: ActionPrincipale(
                 key: const ValueKey<String>('avant-salle-essayer'),
                 libelle: t.avantSalle.essayer,
-                // Un seul bouton plein a l'ecran (K-56), et c'est « Rejoindre
-                // la salle » : l'essai reste une action secondaire.
-                niveau: NiveauAction.secondaire,
+                // Un seul bouton plein a l'ecran (K-56) : l'action de
+                // l'instant. Avant T-5, l'essai ; des T-5, « Rejoindre la
+                // salle », et l'essai passe en contour.
+                niveau: _niveauEssai,
                 onPress: () => unawaited(_ouvrirEssai()),
                 pleineLargeur: false,
               ),

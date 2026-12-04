@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart';
 import 'package:rewayah_academy/features/salle/avant_salle.dart';
 import 'package:rewayah_academy/features/salle/essai_materiel.dart';
 
@@ -93,6 +94,7 @@ Future<void> _monter(
   double echelle = 1,
   bool horsLigne = false,
   DateTime Function()? horlogeImposee,
+  bool tutoiement = false,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -114,6 +116,7 @@ Future<void> _monter(
             onRejoindre: onRejoindre ?? () {},
             onRetour: () {},
             horloge: horlogeImposee ?? horloge,
+            tutoiement: tutoiement,
           ),
         ),
       ),
@@ -125,6 +128,42 @@ Future<void> _monter(
       ],
     ),
   );
+  await tester.pump();
+}
+
+/// L'avant-salle ancree : l'ancre du serveur se lit par [lire] (compte des
+/// lectures), le reseau suit [reseau].
+Future<void> _monterAncree(
+  WidgetTester tester, {
+  required DateTime ouverture,
+  required AncreServeur? Function(DateTime appareil) lire,
+  required Stream<bool> reseau,
+  required DateTime Function() horloge,
+}) async {
+  tester.view.physicalSize = const Size(412, 915);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    hote(
+      Scaffold(
+        body: AvantSalleAncree(
+          ouvertureUtc: ouverture,
+          testerMateriel: true,
+          onRejoindre: () {},
+          onRetour: () {},
+        ),
+      ),
+      surcharges: <Override>[
+        essaiMaterielProvider.overrideWithValue(_FauxEssai()),
+        horsLigneProvider.overrideWith((Ref _) => reseau),
+        horlogeAppareilProvider.overrideWithValue(horloge),
+        ancreServeurMesureeProvider.overrideWith(
+          (Ref _) async => lire(horloge()),
+        ),
+      ],
+    ),
+  );
+  await tester.pump();
   await tester.pump();
 }
 
@@ -334,6 +373,24 @@ void main() {
     expect(find.text(t.avantSalle.introSansEssai), findsOneWidget);
   });
 
+  // Revue du pilote (04/12/2026) : la forme tutoyee hors ligne, et un seul
+  // bouton plein (l'essai, action de l'instant).
+  testWidgets('hors ligne, tutoye : la phrase tutoyee, un seul bouton plein', (
+    WidgetTester tester,
+  ) async {
+    _horlogeZero = tester.binding.clock.now();
+    await _monter(
+      tester,
+      essai: _FauxEssai(),
+      horsLigne: true,
+      tutoiement: true,
+    );
+    await tester.pump();
+    expect(find.text(t.avantSalle.tu.horsLigne), findsOneWidget);
+    expect(find.text(t.avantSalle.horsLigne), findsNothing);
+    verifierUnSeulBoutonPlein(tester);
+  });
+
   testWidgets('hors ligne : la phrase le dit', (WidgetTester tester) async {
     _horlogeZero = tester.binding.clock.now();
     await _monter(tester, essai: _FauxEssai(), horsLigne: true);
@@ -342,6 +399,103 @@ void main() {
       find.byKey(const ValueKey<String>('avant-salle-hors-ligne')),
       findsOneWidget,
     );
+  });
+
+  // Revue du pilote (04/12/2026, point 3) : au retour de veille, l'ecart avec
+  // le serveur est remesure ; l'avant-salle se rearme avec le nouvel ecart.
+  testWidgets('retour de veille : l ancre est relue, le nouvel ecart ouvre', (
+    WidgetTester tester,
+  ) async {
+    final DateTime ouverture = _maintenant.add(const Duration(minutes: 3));
+    int lectures = 0;
+    Duration ecart = Duration.zero;
+    await _monterAncree(
+      tester,
+      ouverture: ouverture,
+      horloge: () => _maintenant,
+      reseau: Stream<bool>.value(false),
+      lire: (DateTime appareil) {
+        lectures++;
+        return AncreServeur(
+          serveurUtc: appareil.add(ecart),
+          appareil: appareil,
+        );
+      },
+    );
+    expect(lectures, 1);
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
+      findsNothing,
+    );
+    // Pendant la veille, l'heure de l'appareil a ete corrigee : il retarde
+    // desormais de 4 minutes sur le serveur.
+    ecart = const Duration(minutes: 4);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump();
+    expect(lectures, 2);
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  // Revue du pilote (04/12/2026, point 4) : hors ligne, une seule cause ; au
+  // retour du reseau, l'heure du serveur est relue.
+  testWidgets('hors ligne sans heure du serveur : la seule phrase hors ligne ; '
+      'au retour du reseau, l ancre est relue', (WidgetTester tester) async {
+    final StreamController<bool> reseau = StreamController<bool>();
+    addTearDown(reseau.close);
+    int lectures = 0;
+    bool lisible = false;
+    await _monterAncree(
+      tester,
+      ouverture: _maintenant.subtract(const Duration(minutes: 1)),
+      horloge: () => _maintenant,
+      reseau: reseau.stream,
+      lire: (DateTime appareil) {
+        lectures++;
+        return lisible
+            ? AncreServeur(serveurUtc: appareil, appareil: appareil)
+            : null;
+      },
+    );
+    reseau.add(true);
+    await tester.pump();
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-hors-ligne')),
+      findsOneWidget,
+    );
+    expect(find.text(t.avantSalle.heureInconnue), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-demander')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
+      findsNothing,
+    );
+    expect(lectures, 1);
+    lisible = true;
+    reseau.add(false);
+    await tester.pump();
+    await tester.pump();
+    expect(lectures, 2);
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-hors-ligne')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('les conseils de Praxis tournent, et « Conseil suivant »', (

@@ -51,6 +51,10 @@ const Set<String> _permises = <String>{
   // (capture docs/current/captures/E2E/C1-FENETRE/*_4_hors_ligne.png, test
   // « hors ligne, la phrase de l avant-salle, aucun bandeau » de salle_test).
   'avantSalle.horsLigne',
+  // Meme justification, forme tutoyee (eleve mineur ou Interface guidee ;
+  // test « hors ligne, tutoye » de avant_salle_test, capture
+  // c1_avant_salle_*_6_hors_ligne_tu.png).
+  'avantSalle.tu.horsLigne',
   'salle.secours.reconnexion',
   // RESEAU-ELEVES (11/11/2026, D-017) : dans la salle, la situation de reseau
   // se dit une seule fois, dans l'ile ; ce sont ses textes.
