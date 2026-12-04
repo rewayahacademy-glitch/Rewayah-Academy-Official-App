@@ -249,3 +249,17 @@ open(sys.argv[2],'w').write('{\n'+',\n'.join(body)+'\n}\n')
   - l'écran dit « l'image n'est pas envoyée », jamais « caméra éteinte » ;
   - une coupure automatique de plus de 2 min arrête la capture, avec tests et contre-épreuves.
 - Le décompte des tours vides repart à 0.
+
+## Tour de 06:48 (non vide)
+
+- main est toujours 6ca6ddeb.
+- Nouvelles têtes vertes et clean, signalées au pilote :
+  - #804 (6e068f1e). Point voyant de la caméra retenu par le pilote : limite de 2 min, texte « l'image n'est pas envoyée ».
+  - #815 (08934667), #821 (f3435119), #819 (80283a68), #818 (969183f6).
+- #810 (11dc581f) : CI en cours.
+- #814 (1081b4ab), qui corrige les défauts de la revue : CI en cours. Relue côté serveur :
+  - nouvelle RPC message_image_abandonner_contenu_refuse : SECURITY DEFINER, search_path vide, REVOKE à PUBLIC, anon et authenticated, GRANT au seul service_role, agent_ro révoqué ;
+  - l'UPDATE est restreint à l'auteur tiré du jeton et à l'état en_attente ;
+  - l'échec du débit renvoie maintenant la vraie cause (refusBase), jamais « stockage indisponible » ;
+  - 0 DELETE, DROP ou TRUNCATE.
+- Prochain tour à 07:19.
