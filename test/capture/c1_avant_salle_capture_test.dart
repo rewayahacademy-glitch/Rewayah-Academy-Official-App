@@ -19,10 +19,15 @@ import 'package:rewayah_academy/features/salle/essai_materiel.dart';
 import 'outil_capture.dart';
 
 class _Pistes implements PistesEssai {
+  _Pistes({this.cameraRefusee = false});
+
   final ValueNotifier<double> _niveau = ValueNotifier<double>(0.6);
 
   @override
-  Widget? apercu() => const SizedBox.expand();
+  final bool cameraRefusee;
+
+  @override
+  Widget? apercu() => cameraRefusee ? null : const SizedBox.expand();
 
   @override
   ValueListenable<double> get niveau => _niveau;
@@ -38,6 +43,10 @@ class _Pistes implements PistesEssai {
 }
 
 class _Essai implements EssaiMateriel {
+  _Essai({this.cameraRefusee = false});
+
+  final bool cameraRefusee;
+
   @override
   Future<List<AppareilEssai>> appareils() async => const <AppareilEssai>[
     AppareilEssai(id: 'c1', libelle: '', camera: true),
@@ -47,7 +56,7 @@ class _Essai implements EssaiMateriel {
 
   @override
   Future<PistesEssai> ouvrir({String? cameraId, String? microId}) async =>
-      _Pistes();
+      _Pistes(cameraRefusee: cameraRefusee);
 }
 
 final DateTime _maintenant = DateTime.utc(2026, 12, 3, 16, 48);
@@ -73,8 +82,11 @@ Widget _ecran({
   ),
 );
 
-List<Override> _surcharges({bool horsLigne = false}) => <Override>[
-  essaiMaterielProvider.overrideWithValue(_Essai()),
+List<Override> _surcharges({
+  bool horsLigne = false,
+  bool cameraRefusee = false,
+}) => <Override>[
+  essaiMaterielProvider.overrideWithValue(_Essai(cameraRefusee: cameraRefusee)),
   horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(horsLigne)),
 ];
 
@@ -193,6 +205,89 @@ void main() {
           await capturer(
             tester,
             'c1_avant_salle_${code}_${l}_8_enseigne_observe',
+          );
+          await tester.pumpWidget(const SizedBox());
+        });
+      }
+    }
+
+    // Revue adverse finale (04/12/2026, point 7) : les nouveaux etats de
+    // l'avant-salle a 390 (clair et sombre) et a 1440 en sombre : la carte de
+    // Praxis (attente), la barre du micro (essai), hors ligne, la camera
+    // refusee (micro accorde).
+    for (final (Size taille, ThemeMode theme) vue in <(Size, ThemeMode)>[
+      (const Size(390, 844), ThemeMode.light),
+      (const Size(390, 844), ThemeMode.dark),
+      (const Size(1440, 900), ThemeMode.dark),
+    ]) {
+      final String l = '${vue.$1.width.toInt()}x${vue.$1.height.toInt()}';
+      final String m = vue.$2.name;
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        testWidgets('$l ${langue.languageCode} $m : attente, essai, hors '
+            'ligne, camera refusee', (WidgetTester tester) async {
+          LocaleSettings.setLocaleSync(langue);
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          fixerVueCapture(tester, vue.$1, 1);
+          final String code = langue.languageCode;
+          Future<void> essayer() async {
+            final Finder bouton = find.byKey(
+              const ValueKey<String>('avant-salle-essayer'),
+            );
+            await tester.ensureVisible(bouton);
+            await tester.tap(bouton);
+            await stabiliser(tester);
+          }
+
+          await tester.pumpWidget(
+            hoteCapture(
+              _ecran(ouverte: false),
+              surcharges: _surcharges(),
+              themeMode: vue.$2,
+            ),
+          );
+          await stabiliser(tester);
+          await capturer(tester, 'c1_avant_salle_${code}_${l}_${m}_1_attente');
+
+          await essayer();
+          await tester.ensureVisible(
+            find.byKey(const ValueKey<String>('avant-salle-heure')),
+          );
+          await stabiliser(tester);
+          await capturer(tester, 'c1_avant_salle_${code}_${l}_${m}_2_essai');
+
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(
+            hoteCapture(
+              _ecran(ouverte: false),
+              surcharges: _surcharges(horsLigne: true),
+              themeMode: vue.$2,
+            ),
+          );
+          await stabiliser(tester);
+          await capturer(
+            tester,
+            'c1_avant_salle_${code}_${l}_${m}_4_hors_ligne',
+          );
+
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(
+            hoteCapture(
+              _ecran(ouverte: false),
+              surcharges: _surcharges(cameraRefusee: true),
+              themeMode: vue.$2,
+            ),
+          );
+          await stabiliser(tester);
+          await essayer();
+          final Finder refus = find.byKey(
+            const ValueKey<String>('avant-salle-camera-refusee'),
+          );
+          expect(refus, findsOneWidget);
+          await tester.ensureVisible(refus);
+          await stabiliser(tester);
+          await capturer(
+            tester,
+            'c1_avant_salle_${code}_${l}_${m}_9_camera_refusee',
           );
           await tester.pumpWidget(const SizedBox());
         });

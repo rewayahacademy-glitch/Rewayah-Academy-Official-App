@@ -2330,6 +2330,46 @@ void main() {
         }
       }
     }
+    // Revue adverse finale (04/12/2026, point 7) : la pastille « Essai
+    // possible » a T-10, a 390 (clair et sombre) et a 1440 en sombre.
+    for (final (Size taille, ThemeMode theme) vue in <(Size, ThemeMode)>[
+      (const Size(390, 844), ThemeMode.light),
+      (const Size(390, 844), ThemeMode.dark),
+      (const Size(1440, 900), ThemeMode.dark),
+    ]) {
+      final String l = '${vue.$1.width.toInt()}x${vue.$1.height.toInt()}';
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        final String code = langue.languageCode;
+        testWidgets('accueil famille $l $code ${vue.$2.name} : t10', (
+          WidgetTester tester,
+        ) async {
+          LocaleSettings.setLocaleSync(langue);
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          await _monter(
+            tester,
+            depart: Routes.tuteurAccueil,
+            taille: vue.$1,
+            theme: vue.$2,
+            direction: langue == AppLocale.ar
+                ? TextDirection.rtl
+                : TextDirection.ltr,
+            seances: <SeanceFamille>[
+              _prochaine(avant: const Duration(minutes: 10)),
+            ],
+          );
+          if (find.byKey(NavShell.barreBasseKey).evaluate().isNotEmpty) {
+            await _ouvrirAccueilParLaBarre(tester);
+          }
+          expect(find.byType(AccueilFamillePage), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await capturerVue(
+            tester,
+            'c1_accueil_famille_${code}_${l}_t10_${vue.$2.name}',
+          );
+          await tester.pumpWidget(const SizedBox());
+        });
+      }
+    }
   });
 
   // CL-SANS-PROF, captures R3 (CAPTURE_DIR=docs/current/captures/E2E/

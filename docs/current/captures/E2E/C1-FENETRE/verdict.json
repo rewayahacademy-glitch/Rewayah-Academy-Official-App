@@ -5,9 +5,10 @@
   "pourquoi_pas_playwright": "aucune route de demonstration ne mene a l'avant-salle (il faut un refus pas_encore_ouverte du serveur) et une construction web complete depassait la memoire de la machine",
   "apercu_camera": "simule (aucune camera sous flutter test) : le cadre montre sa place et sa taille, pas une image",
   "tailles": [
-    "412x915",
     "1280x800",
-    "1440x900"
+    "1440x900",
+    "390x844",
+    "412x915"
   ],
   "langues": [
     "fr",
@@ -26,7 +27,10 @@
     "accueil eleve (Mode Accessibilite), T-15 : ligne entreeEssai, tutoyee (mineure) et vouvoyee (adulte)",
     "classe du tuteur en arabe, T-18",
     "7_ouverte_hors_ligne : salle ouverte, appareil hors ligne : la phrase hors ligne, aucun « Rejoindre », l'essai seul bouton plein (revue finale du pilote, 04/12/2026, point 5)",
-    "8_enseigne_observe : qui enseigne ou observe : son introduction (« Rien n'est partagé avec la classe ») et ses conseils, aucun conseil d'eleve (point 3)"
+    "8_enseigne_observe : qui enseigne ou observe : son introduction (« Rien n'est partagé avec la classe ») et ses conseils, aucun conseil d'eleve (point 3)",
+    "9_camera_refusee : camera refusee par le navigateur, micro accorde : le refus nomme, reparable dans les reglages du site, « Reessayer » (revue adverse finale de b8392267, point 4)",
+    "pas_encore_ouverte : ouverture a plus de 15 minutes (avant T-20, heure de l'ancre) : l'etat « pas encore ouverte » avec l'heure, a la place de l'avant-salle (point 3)",
+    "theme sombre et largeur 390 : attente (Praxis), essai (barre du micro), hors ligne, camera refusee, pastille de l'Accueil famille, pas encore ouverte (point 7)"
   ],
   "verdict": "conforme : un seul bouton plein, deux colonnes bornees a 1280 et 1440 (aucune carte etiree sur toute la largeur), aucun debordement, aucun motif interdit (barre de cote, icone en carre teinte, degrade hors Praxis, ombre au repos, petites capitales, emoji, puce saturee)",
   "non_prouve": "essai reel de la camera et du micro dans un navigateur ; production",
@@ -50,7 +54,41 @@
     "c1_avant_salle_fr_1440x900_7_ouverte_hors_ligne.png",
     "c1_avant_salle_fr_1440x900_8_enseigne_observe.png",
     "c1_avant_salle_fr_412x915_7_ouverte_hors_ligne.png",
-    "c1_avant_salle_fr_412x915_8_enseigne_observe.png"
+    "c1_avant_salle_fr_412x915_8_enseigne_observe.png",
+    "c1_accueil_famille_ar_1440x900_t10_dark.png",
+    "c1_accueil_famille_ar_390x844_t10_dark.png",
+    "c1_accueil_famille_ar_390x844_t10_light.png",
+    "c1_accueil_famille_fr_1440x900_t10_dark.png",
+    "c1_accueil_famille_fr_390x844_t10_dark.png",
+    "c1_accueil_famille_fr_390x844_t10_light.png",
+    "c1_avant_salle_ar_1440x900_dark_1_attente.png",
+    "c1_avant_salle_ar_1440x900_dark_2_essai.png",
+    "c1_avant_salle_ar_1440x900_dark_4_hors_ligne.png",
+    "c1_avant_salle_ar_1440x900_dark_9_camera_refusee.png",
+    "c1_avant_salle_ar_390x844_dark_1_attente.png",
+    "c1_avant_salle_ar_390x844_dark_2_essai.png",
+    "c1_avant_salle_ar_390x844_dark_4_hors_ligne.png",
+    "c1_avant_salle_ar_390x844_dark_9_camera_refusee.png",
+    "c1_avant_salle_ar_390x844_light_1_attente.png",
+    "c1_avant_salle_ar_390x844_light_2_essai.png",
+    "c1_avant_salle_ar_390x844_light_4_hors_ligne.png",
+    "c1_avant_salle_ar_390x844_light_9_camera_refusee.png",
+    "c1_avant_salle_fr_1440x900_dark_1_attente.png",
+    "c1_avant_salle_fr_1440x900_dark_2_essai.png",
+    "c1_avant_salle_fr_1440x900_dark_4_hors_ligne.png",
+    "c1_avant_salle_fr_1440x900_dark_9_camera_refusee.png",
+    "c1_avant_salle_fr_390x844_dark_1_attente.png",
+    "c1_avant_salle_fr_390x844_dark_2_essai.png",
+    "c1_avant_salle_fr_390x844_dark_4_hors_ligne.png",
+    "c1_avant_salle_fr_390x844_dark_9_camera_refusee.png",
+    "c1_avant_salle_fr_390x844_light_1_attente.png",
+    "c1_avant_salle_fr_390x844_light_2_essai.png",
+    "c1_avant_salle_fr_390x844_light_4_hors_ligne.png",
+    "c1_avant_salle_fr_390x844_light_9_camera_refusee.png",
+    "c1_pas_encore_ouverte_ar_390_dark.png",
+    "c1_pas_encore_ouverte_ar_390_light.png",
+    "c1_pas_encore_ouverte_fr_390_dark.png",
+    "c1_pas_encore_ouverte_fr_390_light.png"
   ],
-  "reprise": "2026-12-04 : images T-18 refaites après l'arbitrage du pilote sur le libellé du bouton (revue adverse, point 4) ; 2026-12-04 (revue finale) : avant-salle refaite, « La salle ouvre a » / « La salle est ouverte. », etat 5 ajoute ; 2026-12-04 (verification finale, points 1 a 7) : un seul bouton plein (l'action de l'instant), etat 6 ajoute, Journee, Mes classes, Accueil famille, Accueil eleve et carte du tuteur en arabe ajoutes ; 2026-12-04 (revue adverse finale de 322c1a4d) : etats 7 (ouverte hors ligne) et 8 (qui enseigne ou observe) ajoutes, 12 images"
+  "reprise": "2026-12-04 : images T-18 refaites après l'arbitrage du pilote sur le libellé du bouton (revue adverse, point 4) ; 2026-12-04 (revue finale) : avant-salle refaite, « La salle ouvre a » / « La salle est ouverte. », etat 5 ajoute ; 2026-12-04 (verification finale, points 1 a 7) : un seul bouton plein (l'action de l'instant), etat 6 ajoute, Journee, Mes classes, Accueil famille, Accueil eleve et carte du tuteur en arabe ajoutes ; 2026-12-04 (revue adverse finale de 322c1a4d) : etats 7 (ouverte hors ligne) et 8 (qui enseigne ou observe) ajoutes, 12 images ; 2026-12-04 (revue adverse finale de b8392267) : theme sombre et largeur 390 pour les nouveaux etats, etat 9 (camera refusee) et « pas encore ouverte » ajoutes, 34 images ; cadre de l'apercu et piste du micro sur surfaceCanvas (illisibles en sombre), 6 images 2_essai refaites"
 }

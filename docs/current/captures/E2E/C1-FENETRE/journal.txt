@@ -76,3 +76,25 @@ Revue adverse finale de 322c1a4d (pilote, 04/12/2026), 12 images ajoutees :
                                               essai en contour), prouve par test (avant_salle_test).
   c1_avant_salle_{fr,ar}_*_8_enseigne_observe.png : qui enseigne ou observe : introduction et conseils de sa variante,
                                               aucun conseil d'eleve (point 3).
+
+Revue adverse finale de b8392267 (pilote, 04/12/2026, point 7), 34 images ajoutees, 6 refaites :
+Commandes en plus (CAPTURE_DIR=$PWD/docs/current/captures/E2E/C1-FENETRE) :
+  flutter test test/capture/c1_pas_encore_ouverte_capture_test.dart
+  (et les deux commandes deja listees pour c1_avant_salle et accueil_famille)
+  c1_avant_salle_{fr,ar}_{390x844_light,390x844_dark,1440x900_dark}_1_attente.png : carte de Praxis.
+  c1_avant_salle_{fr,ar}_..._2_essai.png        : barre du micro.
+  c1_avant_salle_{fr,ar}_..._4_hors_ligne.png   : hors ligne.
+  c1_avant_salle_{fr,ar}_..._9_camera_refusee.png : camera refusee, micro accorde : le refus nomme, reparable
+                                              dans les reglages du site, « Reessayer » en contour (point 4).
+  c1_accueil_famille_{fr,ar}_{390x844_t10_light,390x844_t10_dark,1440x900_t10_dark}.png : pastille « Essai possible ».
+  c1_pas_encore_ouverte_{fr,ar}_390_{light,dark}.png : ouverture dans 30 min (avant T-20) : l'etat « pas encore
+                                              ouverte » avec l'heure, comme avant ce lot, a la place de l'avant-salle
+                                              (point 3). La salle peint ses impasses dans le registre inverse (sombre en
+                                              theme clair, clair en theme sombre), comme les autres impasses de la salle
+                                              (entree-robuste) : ce n'est pas une inversion des noms de fichiers.
+Defaut vu sur les images sombres et corrige : le cadre de l'apercu et la piste de la barre du micro
+(`surfaceSunken`) se confondaient avec la carte en sombre ; ils prennent le fond de la page (`surfaceCanvas`),
+visuellement identique en clair. Les 6 images c1_avant_salle_*_2_essai (412, 1280, 1440, clair) sont refaites pour
+cette raison.
+Vu et laisse (hors lot, existant) : a 1440, le bouton de l'essai de l'Accueil famille occupe toute la largeur de sa
+carte.

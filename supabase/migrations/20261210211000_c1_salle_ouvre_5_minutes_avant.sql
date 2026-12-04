@@ -15,9 +15,10 @@
 --     a fin + 15, meme avec l'enseignant dedans, au meme moment que la fin du chrono ; voir le lot
 --     FERMETURE-15 (branche claude/jolly-turing-urmofs-fermeture-15), qui fait la coupure ;
 --   * `join_window_minutes` (20) et `sessions.join_opens_at` (debut - 20) NE changent PAS de valeur : ils
---     disent desormais quand s'ouvre l'AVANT-SALLE (bouton « Rejoindre » visible, essai de la camera et du
---     micro sur l'appareil, sans aucune connexion a LiveKit). L'application lit toujours la meme horloge ;
---     seule la porte du jeton est plus etroite.
+--     disent desormais quand s'ouvre l'AVANT-SALLE : a T-20, l'essai de la camera et du micro sur
+--     l'appareil, sans aucune connexion a LiveKit ; le bouton « Rejoindre la salle » n'apparait qu'a T-5,
+--     a l'ouverture de la salle (revue adverse finale du pilote, 04/12/2026, point 8). L'application lit
+--     toujours la meme horloge ; seule la porte du jeton est plus etroite.
 --   * DEUX SOURCES du chiffre 5 (revue du pilote, 04/12/2026, point 6) : `private.salle_ouverture` (ici, la
 --     seule qui decide) et `seuilEntreeSalle` (lib/core/video/pre_vol.dart, qui ne sert qu'a dire l'heure sur
 --     les cartes ; un test Dart la garde a 5 min). Le `join_opens_at_utc` (debut - 20) des horloges veut dire
