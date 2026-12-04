@@ -1674,11 +1674,80 @@ void main() {
       image: enAttente,
     );
 
-    testWidgets('point 1 : une photo restee en attente chez son auteur, '
-        'sans brouillon local, dit sa phrase, sans reflet ; « Supprimer » '
-        'abandonne le depot et retire le message', (WidgetTester tester) async {
+    // Relecture adverse du 04/12, points 1 et 2 : l'abandon d'un depot n'est
+    // prouve que par l'age de l'image cote serveur (cree_le) ; « Supprimer »
+    // attend la reponse du serveur.
+    DateTime maintenant = DateTime.utc(2026, 12, 4, 12);
+    Future<void> monter(
+      WidgetTester tester,
+      _SourceEnAttente source, {
+      bool deSoi = true,
+    }) async {
       fixerVue(tester, const Size(390, 844));
-      final List<String> annulees = <String>[];
+      await tester.pumpWidget(
+        hoteTheme(
+          FilDiscussion(
+            messages: <MessageFil>[message(deSoi: deSoi)],
+            textes: textesFilCommunication(),
+            onEnvoyer: (String _) async {},
+            images: source,
+            horloge: () => maintenant,
+          ),
+          defilant: false,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    Future<void> supprimer(WidgetTester tester) async {
+      await tester.tap(find.byKey(FilDiscussion.cleIconeEchec));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.com.messages.images.supprimerEchec));
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('point 1 : une photo recente en attente dit qu\'elle n\'est '
+        'pas encore arrivee, sans « Supprimer » ni reflet ; passee la borne de '
+        '10 min, l\'envoi non abouti et « Supprimer »', (
+      WidgetTester tester,
+    ) async {
+      maintenant = DateTime.utc(2026, 12, 4, 12);
+      final _SourceEnAttente source = _SourceEnAttente(
+        png,
+        date: maintenant.subtract(const Duration(minutes: 1)),
+      );
+      await monter(tester, source);
+      expect(find.byKey(FilDiscussion.cleEnvoiEnAttente), findsOne);
+      expect(find.text(t.com.messages.images.envoiAttente), findsOne);
+      expect(find.text(t.com.messages.images.envoiInabouti), findsNothing);
+      expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
+      expect(find.byType(ImageDeBulle), findsNothing);
+      // Neuf minutes plus tard : la borne est atteinte, le fil se repeint.
+      maintenant = maintenant.add(const Duration(minutes: 9));
+      await tester.pump(const Duration(minutes: 9));
+      expect(find.text(t.com.messages.images.envoiInabouti), findsOne);
+      expect(find.byKey(FilDiscussion.cleEnvoiInabouti), findsOne);
+      expect(find.byKey(FilDiscussion.cleIconeEchec), findsOne);
+      expect(find.byType(ImageDeBulle), findsNothing);
+    });
+
+    testWidgets('point 1 : date de creation illisible : l\'attente seule, '
+        'jamais l\'abandon', (WidgetTester tester) async {
+      maintenant = DateTime.utc(2026, 12, 4, 12);
+      await monter(tester, _SourceEnAttente(png));
+      maintenant = maintenant.add(const Duration(hours: 1));
+      await tester.pump(const Duration(hours: 1));
+      expect(find.text(t.com.messages.images.envoiAttente), findsOne);
+      expect(find.text(t.com.messages.images.envoiInabouti), findsNothing);
+      expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
+    });
+
+    testWidgets('point 1 : sans chemin pour dater le depot, l\'attente seule', (
+      WidgetTester tester,
+    ) async {
+      fixerVue(tester, const Size(390, 844));
       await tester.pumpWidget(
         hoteTheme(
           FilDiscussion(
@@ -1686,23 +1755,109 @@ void main() {
             textes: textesFilCommunication(),
             onEnvoyer: (String _) async {},
             images: _SourceRefusee(png),
-            onAnnulerImage: (String id) async => annulees.add(id),
           ),
           defilant: false,
         ),
       );
       await tester.pump();
-      await tester.pump(AppDelais.requeteMax);
-      expect(find.text(t.com.messages.images.envoiInabouti), findsOne);
-      expect(find.byKey(FilDiscussion.cleEnvoiInabouti), findsOne);
-      // Ni cadre ni reflet sans fin.
-      expect(find.byType(ImageDeBulle), findsNothing);
-      await tester.tap(find.byKey(FilDiscussion.cleIconeEchec));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(t.com.messages.images.supprimerEchec));
-      await tester.pumpAndSettle();
-      expect(annulees, <String>[enAttente.id]);
+      expect(find.text(t.com.messages.images.envoiAttente), findsOne);
       expect(find.text(t.com.messages.images.envoiInabouti), findsNothing);
+      expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
+      expect(find.byType(ImageDeBulle), findsNothing);
+    });
+
+    testWidgets('point 1 : chez un autre que l\'auteur, l\'envoi non abouti '
+        'sans « Supprimer »', (WidgetTester tester) async {
+      maintenant = DateTime.utc(2026, 12, 4, 12);
+      await monter(
+        tester,
+        _SourceEnAttente(
+          png,
+          date: maintenant.subtract(const Duration(minutes: 11)),
+        ),
+        deSoi: false,
+      );
+      expect(find.text(t.com.messages.images.envoiInabouti), findsOne);
+      expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
+    });
+
+    testWidgets('point 2 : « Supprimer », le serveur abandonne le depot : le '
+        'message disparait', (WidgetTester tester) async {
+      maintenant = DateTime.utc(2026, 12, 4, 12);
+      final _SourceEnAttente source = _SourceEnAttente(
+        png,
+        date: maintenant.subtract(const Duration(minutes: 11)),
+        reponse: () async => true,
+      );
+      await monter(tester, source);
+      await supprimer(tester);
+      expect(source.abandons, <String>[enAttente.id]);
+      expect(find.text(t.com.messages.images.envoiInabouti), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('message-m-attente')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('point 2 : « Supprimer », l\'image a ete confirmee '
+        'entre-temps : elle s\'affiche, sans phrase d\'echec', (
+      WidgetTester tester,
+    ) async {
+      maintenant = DateTime.utc(2026, 12, 4, 12);
+      final _SourceEnAttente source = _SourceEnAttente(
+        png,
+        date: maintenant.subtract(const Duration(minutes: 11)),
+        reponse: () async => false,
+      );
+      await monter(tester, source);
+      await supprimer(tester);
+      expect(find.byKey(const ValueKey<String>('message-m-attente')), findsOne);
+      expect(find.byType(ImageDeBulle), findsOne);
+      expect(find.text(t.com.messages.images.envoiInabouti), findsNothing);
+      expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
+    });
+
+    final Map<String, (Future<bool> Function(), String Function())> echecs =
+        <String, (Future<bool> Function(), String Function())>{
+          'reseau': (
+            () async => throw const EchecImage(RefusImage.reseau),
+            () => t.com.messages.images.abandonReseau,
+          ),
+          'refus du serveur': (
+            () async => throw const EchecImage(RefusImage.stockageIndisponible),
+            () => t.com.messages.images.abandonServeur,
+          ),
+          'delai depasse': (
+            () async => throw TimeoutException('annuler'),
+            () => t.com.messages.images.abandonDelai,
+          ),
+        };
+    echecs.forEach((
+      String nom,
+      (Future<bool> Function(), String Function()) c,
+    ) {
+      testWidgets('point 2 : « Supprimer » echoue ($nom) : sa phrase, le '
+          'message reste', (WidgetTester tester) async {
+        maintenant = DateTime.utc(2026, 12, 4, 12);
+        await monter(
+          tester,
+          _SourceEnAttente(
+            png,
+            date: maintenant.subtract(const Duration(minutes: 11)),
+            reponse: c.$1,
+          ),
+        );
+        await supprimer(tester);
+        expect(find.text(c.$2()), findsOne);
+        for (final (Future<bool> Function(), String Function()) autre
+            in echecs.values) {
+          if (autre.$2() != c.$2()) {
+            expect(find.text(autre.$2()), findsNothing);
+          }
+        }
+        expect(find.text(t.com.messages.images.envoiInabouti), findsOne);
+        expect(find.byKey(FilDiscussion.cleIconeEchec), findsOne);
+      });
     });
 
     test('point 2 : la borne du secours depend de la sorte', () {
@@ -2084,26 +2239,6 @@ void main() {
       await tester.pump();
       expect(relance?.octets, png);
     });
-
-    testWidgets('point 1 : sans chemin pour abandonner le depot, la phrase '
-        'seule, aucune action', (WidgetTester tester) async {
-      fixerVue(tester, const Size(390, 844));
-      await tester.pumpWidget(
-        hoteTheme(
-          FilDiscussion(
-            messages: <MessageFil>[message()],
-            textes: textesFilCommunication(),
-            onEnvoyer: (String _) async {},
-            images: _SourceRefusee(png),
-          ),
-          defilant: false,
-        ),
-      );
-      await tester.pump();
-      expect(find.text(t.com.messages.images.envoiInabouti), findsOne);
-      expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
-      expect(find.byType(ImageDeBulle), findsNothing);
-    });
   });
 }
 
@@ -2136,6 +2271,25 @@ class _SourceRefusee implements SourceImagesFil, SecoursImagesFil {
   @override
   AdresseImage? miniatureGardee(String imageId) =>
       gardee ? _octets('octets:m:$imageId', png) : null;
+}
+
+/// Relecture adverse du 04/12, points 1 et 2 : une source qui date le depot
+/// d'une image en attente et l'abandonne selon [reponse].
+class _SourceEnAttente extends _SourceRefusee implements DepotsEnAttenteFil {
+  _SourceEnAttente(super.png, {this.date, this.reponse});
+
+  final DateTime? date;
+  final Future<bool> Function()? reponse;
+  final List<String> abandons = <String>[];
+
+  @override
+  Future<DateTime?> creeLe(String imageId) async => date;
+
+  @override
+  Future<bool> abandonnerDepot(String imageId) {
+    abandons.add(imageId);
+    return (reponse ?? () async => true)();
+  }
 }
 
 /// Un stockage dont le `PUT` ne repond jamais : seule l'interruption de la

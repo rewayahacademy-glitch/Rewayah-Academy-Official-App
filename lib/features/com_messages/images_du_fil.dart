@@ -18,7 +18,8 @@ class SourceImagesPort
         SourceImagesFil,
         SecoursImagesFil,
         EcouteImagesFil,
-        AbandonImagesFil {
+        AbandonImagesFil,
+        DepotsEnAttenteFil {
   /// Cree la source du fil [filId].
   const SourceImagesPort(this._port, this.filId);
 
@@ -65,6 +66,22 @@ class SourceImagesPort
     final OctetsImagesMessages o = port as OctetsImagesMessages;
     return o.octetsMiniatureGardes(filId, imageId) ??
         o.octetsImageGardes(filId, imageId);
+  }
+
+  @override
+  Future<DateTime?> creeLe(String imageId) {
+    final PortMessagesMetier port = _port;
+    return port is OctetsImagesMessages
+        ? (port as OctetsImagesMessages).creeLeImage(imageId)
+        : Future<DateTime?>.value();
+  }
+
+  @override
+  Future<bool> abandonnerDepot(String imageId) {
+    final PortMessagesMetier port = _port;
+    return port is OctetsImagesMessages
+        ? (port as OctetsImagesMessages).abandonnerDepotImage(imageId)
+        : Future<bool>.error(const EchecImage(RefusImage.nonAutorise));
   }
 
   @override

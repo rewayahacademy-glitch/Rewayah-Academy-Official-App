@@ -78,6 +78,7 @@ class MessagesMetierSupabase
     this.sessionOuverte,
     this.utilisateur,
     this.etatImageDuMessage,
+    this.lireCreeLe,
     DateTime Function()? horloge,
   }) : _horloge = horloge ?? DateTime.now,
        // ignore: prefer_initializing_formals
@@ -99,6 +100,10 @@ class MessagesMetierSupabase
   /// quand le serveur repond `deja_une_image` a un nouvel essai ; `null` :
   /// aucune relecture (tests, faux).
   final EtatImageDuMessage? etatImageDuMessage;
+
+  /// Relecture adverse du 04/12, point 1 : la date de creation d'une image
+  /// (`cree_le`) ; `null` : inconnue (l'abandon n'est jamais declare).
+  final CreeLeImage? lireCreeLe;
   String? _compte;
   bool _compteLu = false;
 
@@ -977,6 +982,30 @@ class MessagesMetierSupabase
     );
     _garder(cle, lecture);
     return lecture;
+  }
+
+  @override
+  Future<DateTime?> creeLeImage(String imageId) async {
+    final CreeLeImage? lire = lireCreeLe;
+    if (lire == null || !estUuid(imageId)) return null;
+    try {
+      return await lire(imageId).timeout(AppDelais.requeteMax);
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> abandonnerDepotImage(String imageId) async {
+    final AppelFonction? fonctions = _fonctions;
+    if (fonctions == null || !estUuid(imageId)) {
+      throw const EchecImage(RefusImage.demandeInvalide);
+    }
+    final Map<String, dynamic> r = await fonctions(
+      'message-image-depot',
+      <String, dynamic>{'action': 'annuler', 'image_id': imageId},
+    ).timeout(AppDelais.requeteMax);
+    return r['annule'] == true;
   }
 
   @override

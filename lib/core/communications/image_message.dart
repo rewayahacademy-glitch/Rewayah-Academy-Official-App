@@ -327,6 +327,20 @@ abstract interface class EcouteImagesFil {
   AdresseImage? octetsGardes(String imageId);
 }
 
+/// C3 PHOTOS DU CHAT (relecture adverse du 04/12, points 1 et 2) : une
+/// source qui sait dater le depot d'une image restee « en attente » et
+/// l'abandonner. Facultatif, on le teste par `is`.
+abstract interface class DepotsEnAttenteFil {
+  /// La date de creation de l'image [imageId] cote serveur (`cree_le`), ou
+  /// `null` si elle ne se lit pas.
+  Future<DateTime?> creeLe(String imageId);
+
+  /// Abandonne le depot de [imageId] : `true` s'il l'a ete, `false` si
+  /// l'image n'etait plus en attente (confirmee entre-temps). Echoue par
+  /// [EchecImage] ou un delai depasse.
+  Future<bool> abandonnerDepot(String imageId);
+}
+
 /// C3 PHOTOS DU CHAT (revue finale du 04/12, point 4) : une source qui sait
 /// abandonner la lecture d'une image complete encore en file d'attente quand
 /// la bulle qui l'attendait disparait. Facultatif, on le teste par `is`.

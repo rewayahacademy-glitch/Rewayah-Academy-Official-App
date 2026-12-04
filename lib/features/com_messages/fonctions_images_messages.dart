@@ -20,6 +20,22 @@ typedef AppelFonction = Future<Map<String, dynamic>> Function(
 /// pas. Lu sur `com_message_images` (participants du fil, RLS).
 typedef EtatImageDuMessage = Future<String?> Function(String messageId);
 
+/// C3 (relecture adverse du 04/12, point 1) : la date de creation de l'image
+/// [imageId] (`cree_le`, lisible par les participants), ou `null`.
+typedef CreeLeImage = Future<DateTime?> Function(String imageId);
+
+/// La date de creation d'une image, lue par le client Supabase.
+CreeLeImage creeLeImageSupabase(SupabaseClient client) =>
+    (String imageId) async {
+      final Map<String, dynamic>? ligne = await client
+          .from('com_message_images')
+          .select('cree_le')
+          .eq('id', imageId)
+          .maybeSingle();
+      final Object? quand = ligne?['cree_le'];
+      return quand is String ? DateTime.tryParse(quand) : null;
+    };
+
 /// L'etat de l'image d'un message, lu par le client Supabase de l'application.
 EtatImageDuMessage etatImageDuMessageSupabase(SupabaseClient client) =>
     (String messageId) async {

@@ -500,6 +500,14 @@ abstract interface class OctetsImagesMessages {
   /// complete [imageId] si elle attend encore son tour et que plus personne
   /// ne l'attend.
   void abandonnerOctetsImage(String filId, String imageId);
+
+  /// Relecture adverse du 04/12, point 1 : la date de creation de l'image
+  /// [imageId] (`cree_le`), ou `null` si elle ne se lit pas.
+  Future<DateTime?> creeLeImage(String imageId);
+
+  /// Relecture adverse du 04/12, point 2 : abandonne le depot en attente de
+  /// [imageId] ; `false` si l'image n'etait plus en attente.
+  Future<bool> abandonnerDepotImage(String imageId);
 }
 
 /// Les cinq gestes d'images et de coeurs, tous refuses : pour les faux et les

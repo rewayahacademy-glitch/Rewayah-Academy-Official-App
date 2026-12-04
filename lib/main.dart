@@ -1151,6 +1151,7 @@ List<Override> _surchargesAppReelle() => <Override>[
       fonctions: appelFonctionSupabase(Supabase.instance.client),
       // C3 (revue du 04/12, point 4) : une image deja confirmee est envoyee.
       etatImageDuMessage: etatImageDuMessageSupabase(Supabase.instance.client),
+      lireCreeLe: creeLeImageSupabase(Supabase.instance.client),
       // PE-D1 : un envoi refuse faute de session demande de se reconnecter.
       sessionOuverte: () =>
           Supabase.instance.client.auth.currentSession != null,

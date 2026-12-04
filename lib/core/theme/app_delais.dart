@@ -76,6 +76,13 @@ abstract final class AppDelais {
   static const Duration preparationImageMax = Duration(seconds: 45);
   static const Duration depotImageMax = Duration(seconds: 90);
 
+  /// C3 PHOTOS DU CHAT (relecture adverse du 04/12, point 1) : une image
+  /// restee « en attente » plus longtemps que ceci depuis sa creation cote
+  /// serveur est un depot abandonne. La borne totale d'un envoi (preparation
+  /// 45 s, demande, depot 90 s, miniature, confirmation) reste sous 4 min ;
+  /// la marge est large.
+  static const Duration depotImageAbandonne = Duration(minutes: 10);
+
   /// C3 : la lecture d'essai de l'adresse par le navigateur, avant le premier
   /// secours de la session, s'abandonne apres ce delai.
   static const Duration sondeImageNavigateur = Duration(seconds: 4);
