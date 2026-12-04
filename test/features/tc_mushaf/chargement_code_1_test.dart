@@ -776,6 +776,12 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
         expect(_contient("L'académie a reçu"), findsNothing);
         expect(find.byType(Skeleton), findsWidgets);
+        if (salle) {
+          // Le squelette de la salle (et non seulement un Skeleton quelconque)
+          // remplace la phrase d'echec avant que la relecture reponde.
+          expect(find.byKey(PageCoranSalle.cleSquelette), findsOneWidget);
+          expect(find.byKey(PageCoranSalle.cleIndisponible), findsNothing);
+        }
         // Le delai de 20 s est rearme : la page sans cause, apres 20 s.
         await tester.pump(const Duration(seconds: 19));
         expect(find.text("La page $_page n'est pas arrivée"), findsNothing);
