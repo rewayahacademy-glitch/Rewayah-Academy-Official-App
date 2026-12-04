@@ -34,6 +34,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -56,6 +57,7 @@ import '../salle_seance/chrono_salle.dart'
     show heureServeurConnueProvider, horlogeChronoProvider;
 import '../salle_seance/depuis_salle.dart';
 import '../salle_seance/zone_protegee.dart';
+import 'pilote_fin_seance.dart';
 
 /// Ou en est la fin de la seance, vue de la salle.
 enum PhaseFinSalle {
@@ -345,6 +347,7 @@ class CoucheFinSeance extends ConsumerStatefulWidget {
     required this.child,
     this.actif = true,
     this.surCoupure,
+    this.pilote,
     super.key,
   });
 
@@ -368,6 +371,12 @@ class CoucheFinSeance extends ConsumerStatefulWidget {
   /// pourrait faire sortir avant la coupure, et seuls la verification et la
   /// coupure du serveur font foi.
   final VoidCallback? surCoupure;
+
+  /// Revue finale du 04/12 (point 1) : le pilote de la fin tenu par l'appel
+  /// (`SeanceVivante.finSeance`) ; la couche ne fait que l'afficher, et la
+  /// fin continue salle reduite. `null` (demonstration, tests de la couche
+  /// seule) : la couche tient le sien.
+  final PiloteFinSeance? pilote;
 
   /// Faux hors de la salle (attente, refus, ecran de fin) : rien n'est dit,
   /// la cloche ne sonne pas.
@@ -397,21 +406,12 @@ class CoucheFinSeance extends ConsumerStatefulWidget {
   ConsumerState<CoucheFinSeance> createState() => _CoucheFinSeanceEtat();
 }
 
-class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance>
-    with WidgetsBindingObserver {
-  Timer? _minuteur;
-  DateTime _instant = DateTime.now().toUtc();
-  PhaseFinSalle _phase = PhaseFinSalle.avant;
-  PhaseFinSalle? _phaseVue;
-  DateTime? _finieJusqua;
-  DateTime? _avertissementJusqua;
-  bool _clocheMuette = false;
-
-  /// La fin prevue deja annoncee (« La seance est finie. »), une fois.
-  bool _finieAnnoncee = false;
-
-  /// La coupure locale deja demandee, une fois.
-  bool _coupureDemandee = false;
+class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
+  /// Le pilote de la fin : celui de l'appel ([CoucheFinSeance.pilote]), sinon
+  /// un pilote propre a cette couche (demonstration, tests), libere avec
+  /// elle.
+  PiloteFinSeance? _propre;
+  late PiloteFinSeance _pilote;
 
   /// FERMETURE-15 (D) : l'en-tete et le chrono de la salle se declarent ici ;
   /// le bandeau se pose sous leur bas ([_basZones]), jamais dessus.
@@ -433,217 +433,108 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance>
     });
   }
 
-  bool _heureServeurConnue() {
-    try {
-      return ref.read(heureServeurConnueProvider);
-    } on Object {
-      return false;
+  PiloteFinSeance _creerPropre() => _propre = PiloteFinSeance(
+    seanceId: widget.seanceId,
+    maintenant: () => ref.read(horlogeChronoProvider)(),
+    heureServeurConnue: () => ref.read(heureServeurConnueProvider),
+    cloche: () => ref.read(joueurClocheProvider),
+    memoire: () => ref.read(memoireClochesProvider),
+    sonnees: () => ref.read(clochesSonneesProvider),
+  );
+
+  void _apresCoupure() => widget.surCoupure?.call();
+
+  void _changement() {
+    if (!mounted) return;
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((Duration _) {
+        if (mounted) setState(() {});
+      });
+      return;
     }
+    setState(() {});
   }
 
-  DateTime _maintenant() {
-    try {
-      return ref.read(horlogeChronoProvider)().toUtc();
-    } on Object {
-      return DateTime.now().toUtc();
-    }
+  void _raccorder(PiloteFinSeance pilote) {
+    _pilote = pilote
+      ..addListener(_changement)
+      ..ajouterApresCoupure(_apresCoupure);
   }
+
+  void _decrocher() {
+    _pilote
+      ..removeListener(_changement)
+      ..retirerApresCoupure(_apresCoupure);
+  }
+
+  void _configurer() => _pilote.configurer(
+    seanceId: widget.seanceId,
+    fin: widget.fin,
+    enseignant: widget.enseignant,
+    actif: widget.actif,
+  );
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    _raccorder(widget.pilote ?? _creerPropre());
     // Revue adverse du 04/12 (B) : l'heure du serveur qui arrive ou change
     // relance l'evaluation ; la cloche et le compte a rebours suivent alors
     // la meme horloge que le chrono.
     ref
       ..listenManual<DateTime Function()>(
         horlogeChronoProvider,
-        (DateTime Function()? _, DateTime Function() _) => _evaluer(),
+        (DateTime Function()? _, DateTime Function() _) => _pilote.evaluer(),
       )
       ..listenManual<bool>(
         heureServeurConnueProvider,
-        (bool? _, bool _) => _evaluer(),
+        (bool? _, bool _) => _pilote.evaluer(),
       );
-    _evaluer();
+    _configurer();
   }
 
   @override
   void didUpdateWidget(CoucheFinSeance ancien) {
     super.didUpdateWidget(ancien);
-    if (ancien.seanceId != widget.seanceId) {
-      _finieAnnoncee = false;
-      _coupureDemandee = false;
-      _phaseVue = null;
+    final PiloteFinSeance voulu = widget.pilote ?? _propre ?? _creerPropre();
+    if (!identical(voulu, _pilote)) {
+      _decrocher();
+      if (widget.pilote != null) {
+        _propre?.dispose();
+        _propre = null;
+      }
+      _raccorder(voulu);
     }
-    if (ancien.fin != widget.fin ||
-        ancien.actif != widget.actif ||
-        ancien.seanceId != widget.seanceId) {
-      _evaluer();
-    }
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState etat) {
-    // Retour d'arriere-plan : un minuteur a pu dormir, tout se relit.
-    if (etat == AppLifecycleState.resumed) _evaluer();
+    _configurer();
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _minuteur?.cancel();
+    _decrocher();
+    // Le pilote de l'appel reste : la salle reduite garde sa fin.
+    _propre?.dispose();
     super.dispose();
   }
 
-  void _evaluer() {
-    _minuteur?.cancel();
-    _minuteur = null;
-    final FinDeSalle? fin = widget.fin;
-    final DateTime maintenant = _maintenant();
-    if (fin == null || !widget.actif) {
-      _maj(maintenant, PhaseFinSalle.avant);
-      return;
-    }
-    final PhaseFinSalle phase = phaseFinSalle(fin, maintenant);
-    final DateTime? coupure = fin.coupureUtc;
-    final bool finPassee = !maintenant.isBefore(fin.finPrevueUtc);
-
-    // Revue du pilote du 04/12/2026 (point 1) : la cloche sonne une fois a
-    // la fin prevue QUELLE QUE SOIT la phase (un depassement de moins de
-    // cinq minutes met deja la salle en avertissement ; sans depassement, la
-    // fin prevue est la coupure). L'annonce ecrite de la fin aussi : au
-    // passage de la fin prevue, ou a l'entree dans une salle deja finie
-    // (sans la cloche).
-    if (finPassee && !_finieAnnoncee) {
-      _finieAnnoncee = true;
-      _finieJusqua = _jusquAuCompte(
-        maintenant.add(AppMouvement.annonceGesteMaintien * 2),
-        coupure,
-      );
-      if (maintenant.difference(fin.finPrevueUtc) <= retardClocheTolere) {
-        _sonner(coupure);
-      }
-    }
-    // L'avertissement des cinq minutes, chez l'enseignant seulement.
-    if (widget.enseignant &&
-        phase == PhaseFinSalle.avertissement &&
-        _phaseVue != PhaseFinSalle.avertissement) {
-      _avertissementJusqua = maintenant.add(maintienAvertissementFin);
-    }
-    _phaseVue = phase;
-    _maj(maintenant, phase);
-
-    // Point 4 : l'heure de la coupure est passee depuis la marge et la salle
-    // est encore la (reseau coupe, serveur muet) : elle se quitte
-    // d'elle-meme, une fois.
-    final bool heureServeur = _heureServeurConnue();
-    final DateTime? coupureLocale = heureServeur
-        ? coupure?.add(margeCoupureLocale)
-        : null;
-    if (coupureLocale != null &&
-        !maintenant.isBefore(coupureLocale) &&
-        !_coupureDemandee) {
-      _coupureDemandee = true;
-      final VoidCallback? surCoupure = widget.surCoupure;
-      if (surCoupure != null) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && widget.actif) surCoupure();
-        });
-      }
-    }
-
-    // Le prochain moment ou quelque chose change.
-    final List<DateTime> prochains = <DateTime>[
-      fin.finPrevueUtc,
-      if (coupure != null) ...<DateTime>[
-        coupure.subtract(avanceAvertissementFin),
-        coupure.subtract(dureeCompteARebours),
-        coupure,
-      ],
-      ?coupureLocale,
-      ?_finieJusqua,
-      ?_avertissementJusqua,
-      // E : le temps restant de l'avertissement change a la minute.
-      if (coupure != null &&
-          widget.enseignant &&
-          phase == PhaseFinSalle.avertissement &&
-          _avertissementJusqua != null)
-        ?prochaineMinuteAvantCoupure(coupure, maintenant),
-    ].where((DateTime d) => d.isAfter(maintenant)).toList()..sort();
-    Duration? attente = prochains.isEmpty
-        ? null
-        : prochains.first.difference(maintenant);
-    if (phase == PhaseFinSalle.compteARebours && coupure != null) {
-      // Chaque seconde : jusqu'a la seconde ronde suivante.
-      final Duration reste = coupure.difference(maintenant);
-      final Duration fraction = reste - Duration(seconds: reste.inSeconds);
-      final Duration seconde = fraction > Duration.zero
-          ? fraction
-          : const Duration(seconds: 1);
-      if (attente == null || seconde < attente) attente = seconde;
-    }
-    if (attente != null) _minuteur = Timer(attente, _evaluer);
-  }
-
-  void _maj(DateTime maintenant, PhaseFinSalle phase) {
-    if (!mounted) return;
-    setState(() {
-      _instant = maintenant;
-      _phase = phase;
-    });
-  }
-
-  /// La phrase de la fin reste jusqu'a [jusqua], ou, cloche muette, jusqu'au
-  /// compte a rebours (sans heure de coupure : toujours).
-  DateTime? _jusquAuCompte(DateTime jusqua, DateTime? coupure) {
-    if (!_clocheMuette) return jusqua;
-    return coupure?.subtract(dureeCompteARebours);
-  }
-
-  void _sonner(DateTime? coupure) {
-    final Set<String> sonnees = ref.read(clochesSonneesProvider);
-    final MemoireCloches memoire = ref.read(memoireClochesProvider);
-    // J : la marque de l'appareil survit a un rechargement de la page.
-    if (memoire.dejaSonnee(widget.seanceId) || !sonnees.add(widget.seanceId)) {
-      return;
-    }
-    memoire.noter(widget.seanceId, _maintenant());
-    unawaited(
-      ref.read(joueurClocheProvider).sonner().then((bool jouee) {
-        if (jouee || !mounted) return;
-        // Son refuse : la phrase reste a l'ecran jusqu'au compte a rebours.
-        _clocheMuette = true;
-        _finieJusqua = coupure?.subtract(dureeCompteARebours);
-        _evaluer();
-      }),
-    );
-  }
-
-  /// Visible jusqu'a [jusqua] ; sans limite (cloche muette et coupure
-  /// inconnue), toujours, une fois l'annonce faite.
-  bool _visible(DateTime? jusqua) =>
-      jusqua == null ? _clocheMuette : _instant.isBefore(jusqua);
-
-  Widget? _bandeau(FinDeSalle fin) {
+  Widget? _bandeau() {
+    final PiloteFinSeance p = _pilote;
     final t0 = t.salle.finSeance;
-    final DateTime? coupure = fin.coupureUtc;
+    final DateTime? coupure = p.coupure;
     final String? heure = coupure == null ? null : DepuisSalle.heure(coupure);
-    switch (_phase) {
-      case PhaseFinSalle.avant:
+    switch (p.affiche) {
+      case AfficheFinSeance.rien:
         return null;
-      case PhaseFinSalle.coupure:
+      case AfficheFinSeance.coupure:
         return BandeauAttention(
           key: CoucheFinSeance.cleCoupure,
           titre: t0.coupureTitre,
           message: '',
           ton: TonEtat.alerte,
         );
-      case PhaseFinSalle.compteARebours:
-        final int secondes = coupure == null
-            ? 0
-            : secondesAvantCoupure(coupure, _instant);
-        if (widget.enseignant) {
+      case AfficheFinSeance.compte:
+        final int secondes = p.secondes;
+        if (p.enseignant) {
           return _CompteFort(
             key: CoucheFinSeance.cleCompteFort,
             secondes: secondes,
@@ -663,39 +554,27 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance>
             ),
           ),
         );
-      case PhaseFinSalle.avertissement:
-        if (widget.enseignant &&
-            heure != null &&
-            _avertissementJusqua != null &&
-            _instant.isBefore(_avertissementJusqua!)) {
-          return BandeauAttention(
-            key: CoucheFinSeance.cleAvertissement,
-            titre: titreFermeDans(coupure!, _instant),
-            message: t0.fermeDansCinq(heure: heure),
-            ton: TonEtat.alerte,
-          );
-        }
-        return _finie(heure);
-      case PhaseFinSalle.finie:
-        return _finie(heure);
+      case AfficheFinSeance.avertissement:
+        return BandeauAttention(
+          key: CoucheFinSeance.cleAvertissement,
+          titre: titreFermeDans(coupure!, p.instant),
+          message: t0.fermeDansCinq(heure: heure!),
+          ton: TonEtat.alerte,
+        );
+      case AfficheFinSeance.finie:
+        return BandeauAttention(
+          key: CoucheFinSeance.cleFinie,
+          titre: t0.finieTitre,
+          // Sans heure de coupure servie, aucune heure n'est promise.
+          message: heure == null ? '' : t0.fermeA(heure: heure),
+          ton: TonEtat.accent,
+        );
     }
-  }
-
-  Widget? _finie(String? heure) {
-    if (!_finieAnnoncee || !_visible(_finieJusqua)) return null;
-    return BandeauAttention(
-      key: CoucheFinSeance.cleFinie,
-      titre: t.salle.finSeance.finieTitre,
-      // Sans heure de coupure servie, aucune heure n'est promise.
-      message: heure == null ? '' : t.salle.finSeance.fermeA(heure: heure),
-      ton: TonEtat.accent,
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final FinDeSalle? fin = widget.fin;
-    final Widget? bandeau = fin == null || !widget.actif ? null : _bandeau(fin);
+    final Widget? bandeau = _bandeau();
     _demanderMesure();
     final double? basZones = _basZones;
     return PorteeZonesProtegees(
@@ -753,6 +632,7 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance>
 
 /// Le compte a rebours de l'enseignant : en grand, en tete de la salle, la
 /// valeur d'abord (« 0:42 »), puis ce qui va se passer.
+
 class _CompteFort extends StatelessWidget {
   const _CompteFort({required this.secondes, super.key});
 

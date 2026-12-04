@@ -2812,6 +2812,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       actif: _etape() == _EtapeSalle.salle,
       fin: finDeSalle(acces: acces, bornes: _bornesLues(watch: true)),
       surCoupure: () => unawaited(_coupureLocale()),
+      // Revue finale du 04/12 (point 1) : la fin vit avec l'appel ; la page
+      // l'affiche et la precise, la salle reduite la garde.
+      pilote: _seance?.finSeance,
       child: salle,
     );
   }
@@ -2834,9 +2837,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// sur cet appareil, et l'ecran de fin de chaque role prend la main (le
   /// cahier de transmission pour l'enseignant), meme sans reseau.
   Future<void> _coupureLocale() async {
-    if (!mounted || _etape() != _EtapeSalle.salle) return;
+    if (!mounted) return;
     if (_moteur case final FermetureParLeServeur fermeture) {
-      await fermeture.fermerLocalement();
+      // Revue finale du 04/12 (point 1) : le pilote de l'appel a deja fait
+      // sortir le moteur ; la page ne fait que prendre son ecran de fin.
+      if (!fermeture.salleFermee) {
+        if (_etape() != _EtapeSalle.salle) return;
+        await fermeture.fermerLocalement();
+      }
     } else {
       await _moteur.quitter();
     }

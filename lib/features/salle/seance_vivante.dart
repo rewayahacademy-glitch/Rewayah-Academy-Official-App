@@ -43,10 +43,13 @@ import '../../core/video/publication_differee.dart' show roleQuiConduit;
 import '../../core/video/signal_rappel.dart';
 import '../../core/video/video_session_provider.dart';
 import '../../core/widgets/marque_staff.dart';
-import '../salle_seance/chrono_salle.dart' show horlogeChronoProvider;
+import '../salle_seance/chrono_salle.dart'
+    show heureServeurConnueProvider, horlogeChronoProvider;
 import '../salle_seance/marque_chrono.dart';
 import '../salle_seance/pilote_dynamique.dart';
 import '../salle_seance/relais_salle.dart';
+import 'fin_seance_salle.dart';
+import 'pilote_fin_seance.dart';
 import 'synchro_salle.dart';
 import 'vue_salle.dart' show estStaff;
 
@@ -78,6 +81,7 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
     this._relirePause,
     SignalErreurSynchro signalerErreur = signalerErreurSynchro,
     this.designationStaff,
+    this.finSeance,
   }) : _moteur = moteur,
        _acces = acces,
        _portPause = portPause,
@@ -144,6 +148,12 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
   /// LA Dynamique chrono de la seance (ligne 3.2), lue par la page et par la
   /// salle reduite.
   final PiloteDynamique dynamique = PiloteDynamique();
+
+  /// FERMETURE-15, revue finale du 04/12 (point 1) : la fin de la seance
+  /// (cloche, avertissement, compte a rebours, sortie locale), le temps de
+  /// l'appel : la page de la salle et l'ile l'affichent, salle ouverte ou
+  /// reduite. `null` : une seance creee sans (tests de la synchronisation).
+  final PiloteFinSeance? finSeance;
 
   /// Le tutoiement de la salle (Interface guidee) : celui du cours, puis
   /// celui que la page lit a sa composition.
@@ -417,6 +427,7 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
     _libere = true;
     _sonnerie.arreter();
     dynamique.dispose();
+    finSeance?.dispose();
     final SynchroSalle? s = synchro;
     if (s != null) {
       s.parole.removeListener(_paroleChangee);
@@ -508,6 +519,12 @@ SeanceVivante creerSeanceVivante({
     portPause: () => lire(portPauseSeanceProvider),
     relirePause: relirePause,
     designationStaff: MarqueStaff.designation,
+    finSeance: creerPiloteFinSeance(
+      seanceId: cours.sessionId,
+      acces: acces,
+      moteur: moteur,
+      lire: lire,
+    ),
   );
   if (terminerRecitationALEntree && acces.capacites.peutModerer) {
     try {
@@ -523,6 +540,43 @@ SeanceVivante creerSeanceVivante({
     }
   }
   return seance;
+}
+
+/// FERMETURE-15, revue finale du 04/12 (point 1) : le pilote de la fin
+/// d'un appel, raccorde aux fournisseurs (horloge du chrono, heure du
+/// serveur, cloche et ses marques) et au moteur : a la coupure + 5 s, avec
+/// l'heure du serveur, le moteur quitte la salle lui-meme, page de la salle
+/// ouverte ou non. La fin servie a l'entree ([finDeSalle]) le prepare ; la
+/// page de la salle le precise (bornes des listes, salle tenue ou non).
+PiloteFinSeance creerPiloteFinSeance({
+  required String seanceId,
+  required AccesSalle acces,
+  required VideoSessionProvider moteur,
+  required LireFournisseur lire,
+}) {
+  final PiloteFinSeance pilote = PiloteFinSeance(
+    seanceId: seanceId,
+    maintenant: () => lire(horlogeChronoProvider)(),
+    heureServeurConnue: () => lire(heureServeurConnueProvider),
+    cloche: () => lire(joueurClocheProvider),
+    memoire: () => lire(memoireClochesProvider),
+    sonnees: () => lire(clochesSonneesProvider),
+    fermer: () async {
+      if (moteur case final FermetureParLeServeur fermeture) {
+        await fermeture.fermerLocalement();
+      } else {
+        await moteur.quitter();
+      }
+    },
+  );
+  // L'appel tenu : la salle est la. La page de la salle dit le reste.
+  pilote.configurer(
+    seanceId: seanceId,
+    fin: finDeSalle(acces: acces),
+    enseignant: acces.capacites.peutModerer,
+    actif: true,
+  );
+  return pilote;
 }
 
 /// La seance que tient le controleur pour [sessionId], ou `null`.
