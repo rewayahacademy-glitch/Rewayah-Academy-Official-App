@@ -200,6 +200,11 @@ declare
     'inviter_vitrine(uuid,text,uuid)',
     'creer_classe_depuis_demandes(uuid[],uuid,text,text,uuid)',
     'repondre_contre_proposition(uuid,boolean,uuid)',
+    -- CY-S2 (03/12/2026) : une demande de creneau en entier pour la direction. Lecture : garde positive
+    -- private.moteur_garde('classes.voir') (comme demandes_creneaux_direction) ; les coordonnees de la famille seulement avec
+    -- eleves.voir_contact et jamais sous masquage d'agent. VOLATILE parce que sa seule ecriture est le journal des acces
+    -- sensibles (public.log_sensitive_access), comme lire_famille. Relue par l'agent du lot le 03/12/2026.
+    'demande_creneau_direction(uuid)',
     -- GE-CORRECTIFS-FAMILLE (29/11/2026, pilote) : lire une famille ecrit le journal des acces sensibles
     -- (public.log_sensitive_access), elle est donc VOLATILE (STABLE, PostgREST la rejouait en lecture seule : HTTP 405).
     -- Garde positive : private.exiger_capacite. Lecture seule des donnees de la famille ; seule ecriture, le journal.
@@ -312,6 +317,9 @@ declare
     'regler_genre_classe_admin(uuid,text,text)',
     'creer_jeton_agent(text,uuid,integer,boolean)',
     'creer_offre_horaire(text,text,text,smallint[],smallint,smallint)',
+    -- HORAIRES-MINUTES (03/12/2026) : la meme, a la minute ; elle appelle la version a six arguments (garde direction et
+    -- compte valide) avant de poser la minute.
+    'creer_offre_horaire(text,text,text,smallint[],smallint,smallint,smallint)',
     'creer_profil_eleve_titulaire()',
     'creer_profil_enfant(uuid,uuid,text,text,integer,text)',
     'creer_profil_enfant(uuid,uuid,text,text,integer,text,text)',

@@ -9916,6 +9916,7 @@
         "fuseau": "Fuseau des séances",
         "fuseauIndisponible": "Non chargé",
         "fuseauAppareil": "Heure de cet appareil",
+        "pays": "Pays",
         "note": "Ces informations sont tenues par l'académie. Elles ne se modifient pas encore depuis l'application.",
         "modifier": "Modifier mes informations",
         "enregistrer": "Enregistrer",
@@ -18094,15 +18095,15 @@
     },
     "presentation": {
       "titre": "Ce que les familles voient de vous",
-      "phrase": "Les familles de vos classes voient déjà, comme partout dans l'application, votre civilité, votre prénom, la langue du cours, votre photo et votre pays, s'il est renseigné. Ce réglage ne concerne que la carte du suivi de leur demande\u00a0: vous choisissez d'y montrer aussi vos deux pays et un mot de présentation, quand vous les avez saisis.",
-      "montrer": "Montrer mes pays et mon mot sur la carte du suivi",
+      "phrase": "Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Ce réglage ne concerne que la carte du suivi de leur demande\u00a0: vous choisissez d'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.",
+      "montrer": "Montrer mon pays de résidence et mon mot sur la carte du suivi",
       "paysOrigine": "Pays d'origine",
       "paysResidence": "Pays de résidence",
       "choisirPays": "Choisir un pays",
       "nonRenseigne": "Non renseigné",
       "mot": "Mon mot de présentation",
       "motAide": "500 caractères au plus. Les familles le lisent tel que vous l'écrivez.",
-      "nonConfirme": "Vous n'avez pas encore confirmé ce choix. Tant que vous ne l'avez pas fait, vos pays et votre mot, s'ils sont saisis, sont montrés sur la carte du suivi.",
+      "nonConfirme": "Vous n'avez pas encore confirmé ce choix. Tant que vous ne l'avez pas fait, votre pays de résidence et votre mot, s'ils sont saisis, sont montrés sur la carte du suivi.",
       "enregistrer": "Enregistrer",
       "enregistre": "Enregistré.",
       "erreur": "Votre choix n'est pas confirmé\u00a0: il n'est peut-être pas parvenu jusqu'à Rewayah. Réessayez dans un instant.",
@@ -20929,5 +20930,15 @@
       "titre": "Règles {dePrenom}",
       "fermer": "Fermer"
     }
+  },
+  "horairesMinutes": {
+    "indice": "Par exemple 21:30",
+    "invalide": "Écrivez l'heure et ses minutes (00, 15, 30 ou 45), par exemple 21:30.",
+    "minuteRefusee": "Le serveur n'accepte que les minutes 00, 15, 30 ou 45. Choisissez l'une d'elles.",
+    "serveurSansMinute": "Le serveur n'accepte pas encore les minutes. Choisissez une heure pleine, par exemple 21:00, ou réessayez plus tard.",
+    "doublonMinute": "Un créneau existe déjà ces jours-là dans la même heure. Les minutes ne distinguent pas encore deux créneaux de la même heure : retirez l'autre d'abord, ou changez les jours."
+  },
+  "vtDemandeRang": {
+    "ouvrePlusVite": "Ce créneau ouvre plus vite"
   }
 }
