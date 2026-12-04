@@ -194,10 +194,12 @@ $a$,
   end if;
   -- FERMETURE-15 (04/12/2026) : le jeton d'un cours ne vit pas au-dela de
   -- l'heure de la coupure ; LiveKit recreerait sinon la salle fermee a la
-  -- connexion suivante. Aucun jeton dans la derniere seconde.
+  -- connexion suivante. A l'instant meme de la coupure, un jeton durerait
+  -- zero seconde (la contrainte video_token_grants_duree_ok le refuserait) :
+  -- la salle est fermee, le refus le dit.
   if v_seance.session_type in ('standard', 'child') then
     v_expire := least(v_expire, v_seance.ended_at + make_interval(mins => v_grace));
-    if v_expire < now() + interval '1 second' then
+    if v_expire <= now() then
       raise exception 'salle fermee' using errcode = 'check_violation';
     end if;
   end if;

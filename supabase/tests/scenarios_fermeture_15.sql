@@ -24,7 +24,7 @@
 --       webhook de sortie qui arrive alors n'ecrit toujours rien (point 8) ;
 --   F11 le jeton d'un cours ne vit pas au-dela de l'heure de la coupure, et
 --       la reponse porte fin_prevue_a et coupure_a (point 6) ;
---   F12 aucun jeton dans la derniere seconde avant la coupure (point 6).
+--   F12 a une demi-seconde de la coupure, le jeton expire a la coupure ; a la coupure et apres, aucun jeton (point 6).
 --
 -- Se rejoue sur un Postgres nu, apres stub_auth.sql et toutes les
 -- migrations. Tout est annule a la fin. Un echec leve 'F15 ROUGE : ...'.
@@ -312,17 +312,44 @@ begin
 end $$;
 
 do $$
+declare
+  v jsonb;
+  v_coupure timestamptz := (select ended_at + make_interval(mins => public.app_config_int('grace_after_end_minutes', 15))
+                              from public.sessions where id = 'f150a000-0000-4000-8000-000000000012');
 begin
+  -- Une demi-seconde avant la coupure, un TTL d'une heure : le jeton expire
+  -- a la coupure, pas une heure plus tard.
+  v := public.autoriser_jeton_video('f150a000-0000-4000-8000-000000000012',
+         'f1500000-0000-4000-8000-000000000012', 'wss://f15.cloud.test', 'wss://f15.auto.test');
+  if (v->>'expire_le')::timestamptz is distinct from v_coupure
+     or (v->>'ttl_seconds')::int > 1 then
+    raise exception 'F15 ROUGE F12 : jeton jusqu''a % (ttl % s), la coupure est a %',
+      v->>'expire_le', v->>'ttl_seconds', v_coupure;
+  end if;
+  -- A l'instant exact de la coupure, puis juste apres : refus net.
+  update public.sessions set ended_at = now() - interval '15 minutes'
+   where id = 'f150a000-0000-4000-8000-000000000012';
   begin
     perform public.autoriser_jeton_video('f150a000-0000-4000-8000-000000000012',
               'f1500000-0000-4000-8000-000000000012', 'wss://f15.cloud.test', 'wss://f15.auto.test');
-    raise exception 'F15 ROUGE F12 : un jeton signe dans la derniere seconde';
+    raise exception 'F15 ROUGE F12 : un jeton signe a l''instant de la coupure';
+  exception when check_violation then
+    if sqlerrm <> 'salle fermee' then
+      raise exception 'F15 ROUGE F12 : refus inattendu a la coupure : %', sqlerrm;
+    end if;
+  end;
+  update public.sessions set ended_at = now() - interval '15 minutes' - interval '1 millisecond'
+   where id = 'f150a000-0000-4000-8000-000000000012';
+  begin
+    perform public.autoriser_jeton_video('f150a000-0000-4000-8000-000000000012',
+              'f1500000-0000-4000-8000-000000000012', 'wss://f15.cloud.test', 'wss://f15.auto.test');
+    raise exception 'F15 ROUGE F12 : un jeton signe apres la coupure';
   exception when check_violation then
     if sqlerrm <> 'salle fermee' then
       raise exception 'F15 ROUGE F12 : refus inattendu : %', sqlerrm;
     end if;
   end;
-  raise notice 'F15 OK F12 : aucun jeton dans la derniere seconde';
+  raise notice 'F15 OK F12 : avant la coupure le jeton expire a la coupure ; a la coupure et apres, aucun jeton';
 end $$;
 
 -- F8 : les droits.
