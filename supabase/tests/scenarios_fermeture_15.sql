@@ -35,6 +35,8 @@
 --       restante donne un jeton d'une seconde ; zero, un refus « quota
 --       d'observation atteint » ; un budget large mais la coupure a 0,4 s :
 --       « salle fermee », pas un refus de quota ;
+--   F12b la derniere seconde avant la coupure, motif_refus_salle dit
+--        « terminee », comme la garde du jeton (revue adverse finale, 9) ;
 --   F14 un entretien : pas de coupure servie (coupure_a NULL), la fin prevue
 --       servie, un jeton entier d'au moins une seconde ;
 --   F15 la tache ne passe que sur [debut - 1 h, fin + depassement + 5 min] :
@@ -405,6 +407,35 @@ begin
     end;
   end loop;
   raise notice 'F15 OK F12 : a coupure - 1,5 s et - 1 s, jeton d''une seconde qui expire a la coupure ; a - 0,4 s, a la coupure et apres, salle fermee';
+end $$;
+
+-- F12b (revue adverse finale du 04/12, point 9) : la derniere seconde avant
+-- la coupure, le jeton est refuse (« salle fermee ») et le motif servi a
+-- l'enseignant dit « terminee », jamais un refus generique (NULL) ; a
+-- coupure - 1,5 s, la salle est ouverte et le motif est NULL.
+do $$
+declare
+  v_ecart interval;
+  v_motif jsonb;
+begin
+  update public.sessions set ended_at = now() - interval '15 minutes' + interval '1500 milliseconds'
+   where id = 'f150a000-0000-4000-8000-000000000012';
+  v_motif := public.motif_refus_salle('f150a000-0000-4000-8000-000000000012',
+               'f1500000-0000-4000-8000-000000000012', null);
+  if v_motif is not null then
+    raise exception 'F15 ROUGE F12b : a coupure - 1,5 s, motif % au lieu de NULL (salle ouverte)', v_motif;
+  end if;
+  foreach v_ecart in array array[interval '1 second', interval '400 milliseconds', interval '0',
+                                 interval '-1 millisecond'] loop
+    update public.sessions set ended_at = now() - interval '15 minutes' + v_ecart
+     where id = 'f150a000-0000-4000-8000-000000000012';
+    v_motif := public.motif_refus_salle('f150a000-0000-4000-8000-000000000012',
+                 'f1500000-0000-4000-8000-000000000012', null);
+    if v_motif->>'motif' is distinct from 'terminee' then
+      raise exception 'F15 ROUGE F12b : a coupure - %, motif % au lieu de terminee', v_ecart, v_motif;
+    end if;
+  end loop;
+  raise notice 'F15 OK F12b : la derniere seconde avant la coupure, le motif dit terminee, comme la garde du jeton';
 end $$;
 
 -- F13 : un tuteur qui observe, budget presque epuise.

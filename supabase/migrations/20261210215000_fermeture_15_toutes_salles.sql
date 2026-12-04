@@ -48,7 +48,10 @@
 --      cours, « quota d'observation atteint » pour le budget d'un tuteur presque epuise) ; `ttl_seconds`
 --      est arrondi vers le bas (floor), jamais au-dela de `expire_le`, et vaut donc 1 au moins ;
 --    - la porte dit partout la meme chose, `now() >= fin + depassement` : fermee (autoriser_jeton_video,
---      entrer_observation, autoriser_geste_salle, motif_refus_salle ; la fonction Edge de meme).
+--      entrer_observation, autoriser_geste_salle, motif_refus_salle ; la fonction Edge de meme) ;
+--    - revue adverse finale du 04/12 (point 9) : motif_refus_salle dit « terminee » des
+--      `now() + 1 s >= fin + depassement`, la seconde ou autoriser_jeton_video refuse deja un jeton de
+--      moins d'une seconde (« salle fermee ») : jamais un refus generique cette seconde-la.
 --
 -- REJOUABLE (revue du pilote du 04/12) : CREATE OR REPLACE, retouches qui se reconnaissent deja faites,
 -- tache deja elargie laissee telle quelle. Rejouee deux fois de suite sur un Postgres nu.
@@ -298,10 +301,14 @@ SELECT pg_temp.remplacer(
   $a$now() > v_seance.ended_at + make_interval(mins => v_grace)$a$,
   $a$now() >= v_seance.ended_at + make_interval(mins => v_grace)$a$,
   1);
+-- Revue adverse finale du 04/12 (point 9) : la derniere seconde avant la
+-- coupure, autoriser_jeton_video refuse deja (« salle fermee », aucun jeton de
+-- moins d'une seconde) ; le motif dit alors « terminee », comme la garde, et
+-- jamais un refus generique.
 SELECT pg_temp.remplacer(
   'public.motif_refus_salle(uuid,uuid,uuid)'::pg_catalog.regprocedure,
   $a$now() > v_seance.ended_at + make_interval(mins => v_grace)$a$,
-  $a$now() >= v_seance.ended_at + make_interval(mins => v_grace)$a$,
+  $a$now() + interval '1 second' >= v_seance.ended_at + make_interval(mins => v_grace)$a$,
   1);
 
 -- L'empreinte F86 de chaque fonction retouchee suit sa definition (meme regle
@@ -444,13 +451,20 @@ BEGIN
   IF EXISTS (SELECT 1 FROM pg_catalog.unnest(ARRAY[
                'public.autoriser_jeton_video(uuid,uuid,text,text)',
                'public.entrer_observation(uuid,text)',
-               'public.autoriser_geste_salle(uuid,uuid,uuid,text)',
-               'public.motif_refus_salle(uuid,uuid,uuid)']::pg_catalog.regprocedure[]) f
+               'public.autoriser_geste_salle(uuid,uuid,uuid,text)']::pg_catalog.regprocedure[]) f
               WHERE pg_catalog.strpos(pg_catalog.pg_get_functiondef(f),
                       $a$now() > v_seance.ended_at + make_interval(mins => v_grace)$a$) > 0
                  OR pg_catalog.strpos(pg_catalog.lower(pg_catalog.pg_get_functiondef(f)),
                       $a$now() >= v_seance.ended_at + make_interval(mins => v_grace)$a$) = 0) THEN
     RAISE EXCEPTION 'FERMETURE-15 : une porte dit encore ouverte a l''heure de la coupure';
+  END IF;
+  IF pg_catalog.strpos(pg_catalog.pg_get_functiondef(
+       'public.motif_refus_salle(uuid,uuid,uuid)'::pg_catalog.regprocedure),
+       $a$now() > v_seance.ended_at + make_interval(mins => v_grace)$a$) > 0
+     OR pg_catalog.strpos(pg_catalog.pg_get_functiondef(
+       'public.motif_refus_salle(uuid,uuid,uuid)'::pg_catalog.regprocedure),
+       $a$now() + interval '1 second' >= v_seance.ended_at + make_interval(mins => v_grace)$a$) = 0 THEN
+    RAISE EXCEPTION 'FERMETURE-15 : motif_refus_salle ne dit pas « terminee » la derniere seconde';
   END IF;
   IF pg_catalog.to_regclass('public.sessions_fin_prevue_cours_idx') IS NULL THEN
     RAISE EXCEPTION 'FERMETURE-15 : index sessions_fin_prevue_cours_idx absent';
