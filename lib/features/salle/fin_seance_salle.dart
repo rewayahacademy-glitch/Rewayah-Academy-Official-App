@@ -31,6 +31,7 @@
 // l'avertissement et la derniere minute du compte a rebours.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,6 +50,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/video/video_session_provider.dart' show AccesSalle;
 import '../../core/widgets/bandeau_attention.dart';
 import '../../core/widgets/status_pill.dart';
+import '../inscription/questionnaire/memoire_appareil.dart';
 import '../salle_seance/annonce_geste.dart' show entreeParLeHaut;
 import '../salle_seance/chrono_salle.dart'
     show heureServeurConnueProvider, horlogeChronoProvider;
@@ -80,8 +82,10 @@ const Duration avanceAvertissementFin = Duration(minutes: 5);
 const Duration dureeCompteARebours = Duration(seconds: 60);
 
 /// Le retard au-dela duquel la cloche ne sonne plus : une salle ouverte
-/// apres la fin prevue (entree tardive, reconnexion, rechargement) ne la
-/// rejoue pas.
+/// plus tard apres la fin prevue (entree tardive) ne la joue pas. Dans ces
+/// dix secondes, une reconnexion ou un rechargement ne la rejouent pas non
+/// plus : la marque de la seance est gardee sur l'appareil
+/// ([memoireClochesProvider], revue adverse du 04/12, J).
 const Duration retardClocheTolere = Duration(seconds: 10);
 
 /// Le temps pendant lequel l'enseignant lit l'avertissement des cinq minutes.
@@ -258,6 +262,76 @@ final Provider<JoueurCloche> joueurClocheProvider = Provider<JoueurCloche>(
 final Provider<Set<String>> clochesSonneesProvider = Provider<Set<String>>(
   (Ref _) => <String>{},
 );
+
+/// La marque, gardee sur l'appareil, des seances dont la cloche a sonne :
+/// revue adverse du 04/12 (J, arbitrage : une fois par seance, meme apres un
+/// rechargement de la page dans les dix secondes qui suivent la fin).
+abstract interface class MemoireCloches {
+  /// Vrai si la cloche de [seanceId] a deja sonne sur cet appareil.
+  bool dejaSonnee(String seanceId);
+
+  /// Note que la cloche de [seanceId] a sonne a [maintenant] ; les marques
+  /// de plus de [MemoireClochesAppareil.garde] sont effacees.
+  void noter(String seanceId, DateTime maintenant);
+}
+
+/// Les marques dans la memoire de l'appareil (`localStorage` sur le web,
+/// celle de l'application ailleurs : `memoire_appareil.dart`), sous une
+/// seule cle : `{ seance: instant UTC }`.
+class MemoireClochesAppareil implements MemoireCloches {
+  /// Cree la memoire ; [lire] et [ecrire] : le stockage (tests).
+  MemoireClochesAppareil({
+    String? Function(String clef)? lire,
+    void Function(String clef, String valeur)? ecrire,
+  }) : _lire = lire ?? lireMemoireAppareil,
+       _ecrire = ecrire ?? ecrireMemoireAppareil;
+
+  /// La cle de stockage.
+  static const String cle = 'rewayah.salle.cloches_sonnees';
+
+  /// Au-dela, une marque est effacee.
+  static const Duration garde = Duration(days: 2);
+
+  final String? Function(String clef) _lire;
+  final void Function(String clef, String valeur) _ecrire;
+
+  Map<String, String> _marques() {
+    try {
+      final Object? brut = jsonDecode(_lire(cle) ?? '{}');
+      if (brut is! Map) return <String, String>{};
+      return <String, String>{
+        for (final MapEntry<Object?, Object?> e in brut.entries)
+          if (e.key is String && e.value is String)
+            e.key! as String: e.value! as String,
+      };
+    } on Object {
+      return <String, String>{};
+    }
+  }
+
+  @override
+  bool dejaSonnee(String seanceId) => _marques().containsKey(seanceId);
+
+  @override
+  void noter(String seanceId, DateTime maintenant) {
+    final DateTime limite = maintenant.toUtc().subtract(garde);
+    final Map<String, String> marques = _marques()
+      ..removeWhere((String _, String quand) {
+        final DateTime? d = DateTime.tryParse(quand);
+        return d == null || d.isBefore(limite);
+      });
+    marques[seanceId] = maintenant.toUtc().toIso8601String();
+    try {
+      _ecrire(cle, jsonEncode(marques));
+    } on Object catch (e) {
+      journalDev('marque de la cloche non gardee : $e');
+    }
+  }
+}
+
+/// La memoire des cloches employee par la salle ; les tests la remplacent.
+final Provider<MemoireCloches> memoireClochesProvider =
+    Provider<MemoireCloches>((Ref _) => MemoireClochesAppareil());
 
 /// La salle ([child]) et, par-dessus, en tete, ce que la fin de la seance dit
 /// a chacun. Ne recoit aucun toucher : rien n'y est a toucher.
@@ -508,7 +582,12 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance>
 
   void _sonner(DateTime? coupure) {
     final Set<String> sonnees = ref.read(clochesSonneesProvider);
-    if (!sonnees.add(widget.seanceId)) return;
+    final MemoireCloches memoire = ref.read(memoireClochesProvider);
+    // J : la marque de l'appareil survit a un rechargement de la page.
+    if (memoire.dejaSonnee(widget.seanceId) || !sonnees.add(widget.seanceId)) {
+      return;
+    }
+    memoire.noter(widget.seanceId, _maintenant());
     unawaited(
       ref.read(joueurClocheProvider).sonner().then((bool jouee) {
         if (jouee || !mounted) return;

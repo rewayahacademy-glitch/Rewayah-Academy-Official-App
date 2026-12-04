@@ -37,6 +37,15 @@ class _ClocheFactice implements JoueurCloche {
   }
 }
 
+/// Une memoire des cloches vide, propre a un test.
+MemoireClochesAppareil memoireClochesVierge([Map<String, String>? stock]) {
+  final Map<String, String> valeurs = stock ?? <String, String>{};
+  return MemoireClochesAppareil(
+    lire: (String c) => valeurs[c],
+    ecrire: (String c, String v) => valeurs[c] = v,
+  );
+}
+
 /// Une horloge que le test avance.
 class _Horloge {
   _Horloge(this.maintenant);
@@ -83,6 +92,7 @@ Future<void> _monter(
               horlogeChronoProvider.overrideWithValue(horloge.lire),
               heureServeurConnueProvider.overrideWithValue(heureServeur),
               joueurClocheProvider.overrideWithValue(cloche),
+              memoireClochesProvider.overrideWithValue(memoireClochesVierge()),
             ],
           )
         : UncontrolledProviderScope(
@@ -253,6 +263,7 @@ void main() {
         overrides: <Override>[
           horlogeChronoProvider.overrideWithValue(horloge.lire),
           joueurClocheProvider.overrideWithValue(cloche),
+          memoireClochesProvider.overrideWithValue(memoireClochesVierge()),
         ],
       );
       addTearDown(conteneur.dispose);
@@ -277,6 +288,87 @@ void main() {
       );
       expect(cloche.sonneries, 1);
       await tester.pumpWidget(const SizedBox());
+    });
+
+    // Revue adverse du 04/12 (J, arbitrage) : une fois par seance, meme
+    // apres un rechargement de la page (nouveau conteneur, meme appareil).
+    testWidgets('J : la cloche a sonne, la page se recharge trois secondes '
+        'apres la fin : elle ne sonne pas de nouveau', (
+      WidgetTester tester,
+    ) async {
+      final Map<String, String> appareil = <String, String>{};
+      final _Horloge horloge = _Horloge(
+        _fin.subtract(const Duration(seconds: 1)),
+      );
+      final _ClocheFactice cloche = _ClocheFactice();
+      ProviderContainer page() {
+        final ProviderContainer c = ProviderContainer(
+          overrides: <Override>[
+            horlogeChronoProvider.overrideWithValue(horloge.lire),
+            heureServeurConnueProvider.overrideWithValue(true),
+            joueurClocheProvider.overrideWithValue(cloche),
+            memoireClochesProvider.overrideWithValue(
+              memoireClochesVierge(appareil),
+            ),
+          ],
+        );
+        addTearDown(c.dispose);
+        return c;
+      }
+
+      await _monter(
+        tester,
+        horloge: horloge,
+        cloche: cloche,
+        bornes: _bornes(15),
+        conteneur: page(),
+      );
+      await _avancer(tester, horloge, const Duration(seconds: 1));
+      expect(cloche.sonneries, 1);
+      // Rechargement : tout l'etat en memoire est perdu, l'appareil garde sa
+      // marque.
+      await tester.pumpWidget(const SizedBox());
+      await _avancer(tester, horloge, const Duration(seconds: 3));
+      await _monter(
+        tester,
+        horloge: horloge,
+        cloche: cloche,
+        bornes: _bornes(15),
+        conteneur: page(),
+      );
+      await _avancer(tester, horloge, const Duration(seconds: 1));
+      expect(
+        cloche.sonneries,
+        1,
+        reason: 'rechargement : pas de seconde cloche',
+      );
+      // Une autre seance sonne, elle.
+      await tester.pumpWidget(const SizedBox());
+      await _monter(
+        tester,
+        horloge: horloge,
+        cloche: cloche,
+        bornes: _bornes(15),
+        conteneur: page(),
+        seanceId: 's2',
+      );
+      expect(cloche.sonneries, 2);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    test('J : les marques de plus de deux jours sont effacees', () {
+      final Map<String, String> appareil = <String, String>{};
+      final MemoireClochesAppareil m = memoireClochesVierge(appareil);
+      m.noter('ancienne', _fin.subtract(const Duration(days: 3)));
+      m.noter('hier', _fin.subtract(const Duration(days: 1)));
+      expect(m.dejaSonnee('ancienne'), isTrue);
+      m.noter('aujourd_hui', _fin);
+      expect(m.dejaSonnee('ancienne'), isFalse);
+      expect(m.dejaSonnee('hier'), isTrue);
+      expect(m.dejaSonnee('aujourd_hui'), isTrue);
+      // Un stockage illisible ne casse rien.
+      appareil[MemoireClochesAppareil.cle] = 'pas du json';
+      expect(m.dejaSonnee('hier'), isFalse);
     });
 
     testWidgets('une salle ouverte bien apres la fin ne fait pas sonner la '
@@ -464,6 +556,7 @@ void main() {
           surcharges: <Override>[
             horlogeChronoProvider.overrideWithValue(horloge.lire),
             joueurClocheProvider.overrideWithValue(cloche),
+            memoireClochesProvider.overrideWithValue(memoireClochesVierge()),
           ],
         ),
       );
@@ -683,6 +776,7 @@ void main() {
           horlogeChronoProvider.overrideWithValue(horloge.lire),
           ancreServeurMesureeProvider.overrideWith((Ref _) => reponse.future),
           joueurClocheProvider.overrideWithValue(_ClocheFactice()),
+          memoireClochesProvider.overrideWithValue(memoireClochesVierge()),
         ],
       );
       addTearDown(conteneur.dispose);

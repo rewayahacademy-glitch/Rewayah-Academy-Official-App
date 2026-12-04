@@ -130,6 +130,12 @@ Future<void> _prendre(
         horlogeChronoProvider.overrideWithValue(() => instant),
         heureServeurConnueProvider.overrideWithValue(true),
         joueurClocheProvider.overrideWithValue(_Cloche()),
+        memoireClochesProvider.overrideWithValue(
+          MemoireClochesAppareil(
+            lire: (String _) => null,
+            ecrire: (String _, String _) {},
+          ),
+        ),
       ],
     ),
   );
