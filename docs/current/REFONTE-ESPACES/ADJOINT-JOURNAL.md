@@ -399,3 +399,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 21:45Z : #836 31bb991a LIVRABLE (clean, 13 contrôles verts) ; fonctions Edge (livekit-webhook : room_started après coupure, deleteRoom) relues. Signalée.
 
 - 21:46Z : #810 4da5b025 LIVRABLE (clean, 13 contrôles verts). Signalée.
+
+- 21:46Z : #836 (7ea5a452) puis #810 fusionnées. Contrôle du déploiement programmé à 21:58Z.
