@@ -13,9 +13,12 @@
 // Aucune saisie libre : le serveur ne recoit que des codes de la liste.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/i18n/pays_iso.dart' show formeDeRecherche;
+import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/champ_etiquete.dart' show TitreChamp;
 import '../../core/widgets/champ_recherche.dart';
@@ -153,18 +156,44 @@ class _ChoixAvecRechercheState extends State<ChoixAvecRecherche> {
     _focus.addListener(_surFocus);
   }
 
+  /// Vrai quand le champ a deja ete aligne pour ce focus, au toucher puis a
+  /// la premiere frappe (le clavier est alors pose et les pays trouves
+  /// arrivent) : ni une autre frappe ni le retour de l'application au
+  /// premier plan ne le refont.
+  bool _aligneAuToucher = false;
+  bool _aligneALaFrappe = false;
+
   void _surFocus() {
-    if (_focus.hasFocus) _alignerChamp();
+    if (_focus.hasFocus) {
+      if (_aligneAuToucher) return;
+      _aligneAuToucher = true;
+      _alignerChamp();
+    } else if (WidgetsBinding.instance.lifecycleState
+        case null || AppLifecycleState.resumed) {
+      // Le champ a vraiment perdu le focus (pas l'application mise de
+      // cote, qui le rend seule au retour) : le prochain toucher realigne.
+      _aligneAuToucher = false;
+      _aligneALaFrappe = false;
+    }
   }
 
-  /// Amene le champ en haut de la zone visible, apres la frame (le clavier
-  /// et la liste filtree sont alors poses).
+  /// Revue adverse de 6d6bbd36 (pilote, 04/12/2026, point 4) : amene le
+  /// champ en haut de la zone visible au toucher et a la premiere frappe,
+  /// une fois chacun tant que le champ garde le focus, en douceur (rien en
+  /// mouvement reduit). Apres la frame : le clavier et la liste filtree
+  /// sont alors poses.
   void _alignerChamp() {
     if (!widget.alignerEnHaut) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final BuildContext? champ = _cleChamp.currentContext;
       if (!mounted || champ == null) return;
-      Scrollable.ensureVisible(champ);
+      unawaited(
+        Scrollable.ensureVisible(
+          champ,
+          duration: AppMouvement.duree(context, AppMouvement.apparition),
+          curve: AppMouvement.entree,
+        ),
+      );
     });
   }
 
@@ -308,7 +337,10 @@ class _ChoixAvecRechercheState extends State<ChoixAvecRecherche> {
       aide: widget.textes.aide,
       onChange: (String _) {
         setState(() {});
-        _alignerChamp();
+        if (!_aligneALaFrappe) {
+          _aligneALaFrappe = true;
+          _alignerChamp();
+        }
       },
     ),
   );

@@ -36,12 +36,9 @@ void ouvrirExceptionPause(BuildContext context, WidgetRef ref) {
     titre: p.exceptionTitre,
     hauteurPleineSi: recherche,
     rechercheFixe: saisie,
-    enteteFixe: (BuildContext _) => ChampEtiquete(
-      key: cleRechercheExceptionPause,
-      libelle: p.exceptionRecherche,
-      controller: saisie,
-      aide: p.exceptionRechercheAide,
-    ),
+    // Revue adverse de 6d6bbd36 (point 1) : l'ordre d'avant reste, les
+    // phrases d'explication puis la recherche, tout dans l'en-tete fixe.
+    enteteFixe: (BuildContext _) => _EntetePause(saisie: saisie),
     constructeur: (BuildContext contexte) => LibererAvecLaFeuille(
       objets: <ChangeNotifier>[recherche, saisie],
       child: _FeuilleException(recherche: recherche, saisie: saisie),
@@ -53,6 +50,45 @@ void ouvrirExceptionPause(BuildContext context, WidgetRef ref) {
 const Key cleRechercheExceptionPause = ValueKey<String>(
   'pause-exception-recherche',
 );
+
+/// Les phrases d'explication de la pause d'exception, dans l'ordre d'avant.
+List<Widget> _phrasesPause(TextTheme textes, int? moisMax) {
+  final p = t.calendrier.pauses;
+  return <Widget>[
+    Text(p.exceptionPhrase, style: textes.bodyMedium),
+    if (moisMax != null) ...<Widget>[
+      Ecart.vSm,
+      Text(p.exceptionDuree(mois: moisMax), style: textes.bodyMedium),
+    ],
+  ];
+}
+
+/// L'en-tete fixe pendant la recherche : les phrases, puis le champ.
+class _EntetePause extends ConsumerWidget {
+  const _EntetePause({required this.saisie});
+
+  final TextEditingController saisie;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = t.calendrier.pauses;
+    final int? moisMax = ref.watch(filePausesProvider).value?.exceptionMoisMax;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        ..._phrasesPause(Theme.of(context).textTheme, moisMax),
+        Ecart.vLg,
+        ChampEtiquete(
+          key: cleRechercheExceptionPause,
+          libelle: p.exceptionRecherche,
+          controller: saisie,
+          aide: p.exceptionRechercheAide,
+        ),
+      ],
+    );
+  }
+}
 
 class _FeuilleException extends ConsumerStatefulWidget {
   const _FeuilleException({required this.recherche, required this.saisie});
@@ -192,12 +228,12 @@ class _FeuilleExceptionEtat extends ConsumerState<_FeuilleException> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(p.exceptionPhrase, style: textes.bodyMedium),
-        if (moisMax != null) ...<Widget>[
-          Ecart.vSm,
-          Text(p.exceptionDuree(mois: moisMax), style: textes.bodyMedium),
+        // Pendant la recherche, les phrases sont dans l'en-tete fixe ; l'eleve
+        // choisi, l'en-tete part et elles reviennent en tete du formulaire.
+        if (eleve != null) ...<Widget>[
+          ..._phrasesPause(textes, moisMax),
+          Ecart.vLg,
         ],
-        Ecart.vLg,
         if (eleve == null) ...<Widget>[
           if (_trouves.isNotEmpty)
             ChoiceCardGroup(

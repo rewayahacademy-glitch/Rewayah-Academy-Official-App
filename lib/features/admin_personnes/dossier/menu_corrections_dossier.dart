@@ -344,10 +344,17 @@ class FeuilleCorrection extends ConsumerStatefulWidget {
       titre: textesCorrection(geste, cible).titre,
       libelleFermer: t.ge.comptes.etapes.fermer,
       hauteurPleineSi: choixFamille,
-      rechercheFixe: recherche?.saisie,
+      // Revue adverse de 6d6bbd36 (point 3) : pas de `rechercheFixe`. Les
+      // familles ne changent qu'avec « Rechercher » : la liste remonte en
+      // haut a l'arrivee des resultats (`_chercher`), jamais a la frappe.
       enteteFixe: recherche == null
           ? null
-          : (BuildContext _) => _ChampRechercheFamille(recherche: recherche),
+          // Revue adverse de 6d6bbd36 (point 1) : l'ordre d'avant reste, la
+          // phrase d'explication puis la recherche, tout dans l'en-tete fixe.
+          : (BuildContext _) => _ChampRechercheFamille(
+              recherche: recherche,
+              phrase: textesCorrection(geste, cible).phrase,
+            ),
       constructeur: (BuildContext _) => LibererAvecLaFeuille(
         objets: <ChangeNotifier>[choixFamille, ?recherche],
         child: FeuilleCorrection(
@@ -398,9 +405,13 @@ class RechercheFamille extends ChangeNotifier {
 
 /// Le champ de recherche d'une famille et son bouton « Rechercher ».
 class _ChampRechercheFamille extends StatelessWidget {
-  const _ChampRechercheFamille({required this.recherche});
+  const _ChampRechercheFamille({required this.recherche, this.phrase});
 
   final RechercheFamille recherche;
+
+  /// La phrase d'explication du geste, au-dessus du champ quand le champ est
+  /// l'en-tete fixe de la feuille.
+  final String? phrase;
 
   @override
   Widget build(BuildContext context) {
@@ -409,6 +420,10 @@ class _ChampRechercheFamille extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        if (phrase case final String texte) ...<Widget>[
+          Text(texte, style: Theme.of(context).textTheme.bodyMedium),
+          Ecart.vLg,
+        ],
         ChampEtiquete(
           key: const ValueKey<String>('correction-recherche-famille'),
           libelle: k.rechercher,
@@ -780,6 +795,9 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
               if (f.id != _c.foyerId) f,
           ],
         );
+        // De nouvelles familles : la liste repart de son debut.
+        final ScrollPosition? liste = Scrollable.maybeOf(context)?.position;
+        if (liste != null && liste.hasPixels) liste.jumpTo(0);
       }
     } on Object {
       if (mounted) setState(() => _rechercheEchec = true);
@@ -1338,6 +1356,9 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
         },
       );
     }
+    final bool enTete =
+        widget.rechercheFamille != null &&
+        (widget.choixFamille?.value ?? false);
     final bool sansChamp =
         _g == GesteCorrection.changerEleveEnTuteur ||
         _g == GesteCorrection.retirerProfilEleve ||
@@ -1347,8 +1368,13 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(textesCorrection(_g, _c).phrase, style: textes.bodyMedium),
-        if (!sansChamp) ...<Widget>[Ecart.vLg, ..._saisie(context)],
+        // La phrase est dans l'en-tete fixe tant que la liste des familles
+        // est affichee ; la famille choisie, elle revient ici.
+        if (!enTete) ...<Widget>[
+          Text(textesCorrection(_g, _c).phrase, style: textes.bodyMedium),
+          if (!sansChamp) Ecart.vLg,
+        ],
+        if (!sansChamp) ..._saisie(context),
         Ecart.vLg,
         ?erreur,
         if (erreur != null) Ecart.vMd,

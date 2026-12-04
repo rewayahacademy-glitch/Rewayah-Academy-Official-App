@@ -26,6 +26,7 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart'
     show horsLigneProvider;
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
+import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
 import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_groupes/apercu_familial.dart';
@@ -542,6 +543,28 @@ void main() {
         ),
         findsNothing,
       );
+      // Revue adverse de 6d6bbd36 (point 1) : l'ordre d'avant, les deux
+      // phrases d'explication au-dessus de la recherche, fixes elles aussi,
+      // une seule fois chacune.
+      double haut(Finder f) => tester.getRect(f).top;
+      Finder dansFeuille(String texte) => find.descendant(
+        of: find.byType(AppBottomSheet),
+        matching: find.text(texte),
+      );
+      final Finder aide = dansFeuille(p.exceptionsAide);
+      final Finder priorite = dansFeuille(p.priorite);
+      final Finder champ = find.byKey(
+        const ValueKey<String>('partage-recherche-eleve'),
+      );
+      for (final Finder phrase in <Finder>[aide, priorite]) {
+        expect(phrase, findsOneWidget);
+        expect(
+          find.ancestor(of: phrase, matching: find.byType(Scrollable)),
+          findsNothing,
+        );
+      }
+      expect(haut(aide), lessThan(haut(priorite)));
+      expect(tester.getRect(priorite).bottom, lessThanOrEqualTo(haut(champ)));
     });
   });
 

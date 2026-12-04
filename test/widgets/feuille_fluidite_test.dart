@@ -366,26 +366,25 @@ void main() {
     },
   );
 
-  testWidgets(
-    'hauteur du contenu : quand elle grandit, tout le contenu arrive '
-    'entier et se touche des la premiere image (rien n est rogne)',
-    (WidgetTester tester) async {
-      await _ouvrir(tester, hauteurPleine: false, enteteFixe: false);
-      final Rect ouverte = _feuille(tester);
-      await tester.enterText(find.byKey(_cleRecherche), 'zzz');
-      await tester.pumpAndSettle();
-      // « Effacer » : les 40 lignes reviennent.
-      await tester.enterText(find.byKey(_cleRecherche), '');
-      await tester.pump();
-      // Avant (AnimatedSize, CI de #821) : la feuille grandissait sur 180 ms
-      // et rognait les lignes revenues ; un toucher tombait sur le fond.
-      expect(_feuille(tester).top, moreOrLessEquals(ouverte.top));
-      expect(
-        find.byKey(const ValueKey<String>('ligne-0')).hitTestable(),
-        findsOneWidget,
-      );
-    },
-  );
+  testWidgets('hauteur du contenu : quand elle grandit, tout le contenu arrive '
+      'entier et se touche des la premiere image (rien n est rogne)', (
+    WidgetTester tester,
+  ) async {
+    await _ouvrir(tester, hauteurPleine: false, enteteFixe: false);
+    final Rect ouverte = _feuille(tester);
+    await tester.enterText(find.byKey(_cleRecherche), 'zzz');
+    await tester.pumpAndSettle();
+    // « Effacer » : les 40 lignes reviennent.
+    await tester.enterText(find.byKey(_cleRecherche), '');
+    await tester.pump();
+    // Avant (AnimatedSize, CI de #821) : la feuille grandissait sur 180 ms
+    // et rognait les lignes revenues ; un toucher tombait sur le fond.
+    expect(_feuille(tester).top, moreOrLessEquals(ouverte.top));
+    expect(
+      find.byKey(const ValueKey<String>('ligne-0')).hitTestable(),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('web, mouvement reduit : le retrait du clavier est immediat', (
     WidgetTester tester,
@@ -644,6 +643,123 @@ void main() {
     },
   );
 
+  // Revue adverse de 6d6bbd36 (pilote, 04/12/2026, point 5) : quand la
+  // recherche partait (eleve ou famille choisis), le haut de la feuille
+  // tombait d'un coup de la hauteur de l'en-tete avant de descendre en
+  // douceur. Le retrait de l'en-tete fait maintenant partie de la meme
+  // descente.
+  for (final bool reduit in <bool>[false, true]) {
+    testWidgets(
+      'hauteurPleineSi avec en-tete fixe : le retrait de l en-tete fait '
+      'partie de la descente douce${reduit ? ' (mouvement reduit)' : ''}',
+      (WidgetTester tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = _telephone;
+        addTearDown(tester.view.reset);
+        if (reduit) {
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              const FakeAccessibilityFeatures(disableAnimations: true);
+          addTearDown(
+            tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+          );
+        }
+        await tester.pumpWidget(
+          hote(
+            Builder(
+              builder: (BuildContext context) => Center(
+                child: TextButton(
+                  onPressed: () {
+                    final ValueNotifier<bool> choix = ValueNotifier<bool>(true);
+                    AppBottomSheet.ouvrir<void>(
+                      context,
+                      titre: 'Choisir un eleve',
+                      hauteurPleineSi: choix,
+                      enteteFixe: (BuildContext _) => const SizedBox(
+                        key: ValueKey<String>('entete'),
+                        height: 96,
+                      ),
+                      constructeur: (BuildContext _) => LibererAvecLaFeuille(
+                        objets: <ChangeNotifier>[choix],
+                        child: ValueListenableBuilder<bool>(
+                          valueListenable: choix,
+                          builder: (BuildContext _, bool liste, Widget? _) =>
+                              liste
+                              ? Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: <Widget>[
+                                    for (int i = 0; i < 3; i++)
+                                      TextButton(
+                                        key: ValueKey<String>('eleve-$i'),
+                                        onPressed: () => choix.value = false,
+                                        child: Text('Eleve $i'),
+                                      ),
+                                  ],
+                                )
+                              : const SizedBox(
+                                  key: ValueKey<String>('formulaire'),
+                                  height: 120,
+                                ),
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('Ouvrir'),
+                ),
+              ),
+            ),
+            surcharges: <Override>[
+              serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Ouvrir'));
+        await tester.pumpAndSettle();
+        final Rect pleine = _feuille(tester);
+        await tester.tap(find.byKey(const ValueKey<String>('eleve-1')));
+        // L'image ou l'en-tete part, avant tout pas de l'animation.
+        await tester.pump();
+        final double premier = (_feuille(tester).top - pleine.top).abs();
+        final List<double> pas = <double>[];
+        Rect avant = _feuille(tester);
+        for (int i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          final Rect apres = _feuille(tester);
+          pas.add((apres.top - avant.top).abs());
+          avant = apres;
+        }
+        await tester.pumpAndSettle();
+        final Rect finale = _feuille(tester);
+        debugPrint(
+          'FLUIDITE-2 retrait de l en-tete${reduit ? ' (reduit)' : ''} : '
+          '${pleine.top} -> ${finale.top}, image du retrait $premier px, '
+          'pas ${pas.map((double p) => p.toStringAsFixed(1)).join(' ')}',
+        );
+        expect(find.byKey(const ValueKey<String>('entete')), findsNothing);
+        expect(finale.top, greaterThan(pleine.top + 300));
+        if (reduit) {
+          // En mouvement reduit, la feuille prend sa hauteur d'un coup.
+          expect(premier, greaterThan(300));
+          return;
+        }
+        // L'image ou l'en-tete part ne fait pas tomber le haut de la
+        // feuille : 8 points au plus.
+        expect(premier, lessThanOrEqualTo(8));
+        // Puis la descente, en douceur : plusieurs images, aucune ne faisant
+        // plus du quart du chemin.
+        final List<double> mouvement = <double>[
+          for (final double p in pas)
+            if (p > 0.5) p,
+        ];
+        expect(mouvement.length, greaterThanOrEqualTo(8));
+        for (final double p in pas) {
+          expect(p, lessThan((finale.top - pleine.top) / 4));
+        }
+      },
+    );
+  }
+
   // Revue finale de #821 (pilote, 04/12/2026, point 1) : clavier ouvert sur
   // une vue basse, ou texte a 200 %, la poignee, le titre et le champ fixe
   // ne laissaient plus de place a la liste.
@@ -680,6 +796,60 @@ void main() {
           // Le champ de recherche reste joignable, au-dessus du clavier.
           final Rect champ = tester.getRect(find.byKey(_cleRecherche));
           expect(champ.bottom, lessThanOrEqualTo(hautDuClavier));
+        },
+      );
+    }
+  }
+
+  // Revue adverse de 6d6bbd36 (pilote, 04/12/2026, point 2) : en paysage,
+  // ou sur un iPhone SE a 115 %, l'ouverture du clavier faisait basculer la
+  // feuille en vue basse ; titre et recherche passaient dans le defilement
+  // et la hauteur sautait a chaque frappe.
+  for (final (String nom, Size vue, double texte, double clavier)
+      in <(String, Size, double, double)>[
+        ('paysage 915x412', const Size(915, 412), 1, 180),
+        ('iPhone SE 375x667 a 115 %', const Size(375, 667), 1.15, 260),
+      ]) {
+    for (final bool web in <bool>[true, false]) {
+      testWidgets(
+        '$nom, clavier de ${clavier.toInt()}, ${web ? 'web' : 'natif'} : la '
+        'disposition ne bascule pas, le bord haut reste stable a la frappe',
+        (WidgetTester tester) async {
+          await _ouvrir(tester, vue: vue, texte: texte, web: web);
+          bool rechercheFixe() => find
+              .ancestor(
+                of: find.byKey(_cleRecherche),
+                matching: find.byType(Scrollable),
+              )
+              .evaluate()
+              .isEmpty;
+          expect(rechercheFixe(), isTrue, reason: 'avant le clavier');
+          await tester.showKeyboard(find.byKey(_cleRecherche));
+          tester.view.viewInsets = FakeViewPadding(bottom: clavier);
+          addTearDown(tester.view.resetViewInsets);
+          await tester.pumpAndSettle();
+          expect(rechercheFixe(), isTrue, reason: 'clavier ouvert');
+          final double haut = _feuille(tester).top;
+          final List<double> bords = <double>[];
+          for (final String frappe in <String>['z', 'zz', 'z']) {
+            await tester.enterText(find.byKey(_cleRecherche), frappe);
+            for (int i = 0; i < 20; i++) {
+              await tester.pump(const Duration(milliseconds: 16));
+              bords.add(_feuille(tester).top);
+            }
+          }
+          await tester.pumpAndSettle();
+          debugPrint(
+            'FLUIDITE-2 $nom (${web ? 'web' : 'natif'}) : bord haut $haut, '
+            'releves de ${bords.reduce((double a, double b) => a < b ? a : b)} '
+            'a ${bords.reduce((double a, double b) => a > b ? a : b)}',
+          );
+          for (final double b in bords) {
+            expect(b, moreOrLessEquals(haut, epsilon: 0.5));
+          }
+          expect(rechercheFixe(), isTrue, reason: 'apres la frappe');
+          expect(find.byKey(_cleRecherche).hitTestable(), findsOneWidget);
+          expect(find.text('Choisir un pays').hitTestable(), findsOneWidget);
         },
       );
     }

@@ -671,20 +671,20 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
     final bool dialogue = widget.forme == FormeModale.dialogue;
     final Widget corps = KeyedSubtree(key: _cleCorps, child: widget.child);
     // Meme seuil que la tete defilante de PageShell.
-    // FLUIDITE-2 (revue du pilote, 04/12/2026) : avec un en-tete fixe, la
-    // hauteur qui compte est celle qui reste AU-DESSUS du clavier, et le
+    // FLUIDITE-2 (revue du pilote, 04/12/2026) : avec un en-tete fixe, le
     // seuil grandit avec le texte (a 200 %, titre, champ et deux lignes
     // prennent deux fois plus de place). En dessous, l'en-tete retourne dans
-    // l'unique defilement : titre, recherche et liste defilent ensemble,
-    // et au moins une ligne de resultat reste a l'ecran.
+    // l'unique defilement : titre, recherche et liste defilent ensemble.
+    // Revue adverse de 6d6bbd36 (pilote, 04/12/2026, point 2) : la vue basse
+    // se decide sur la hauteur de l'ecran SANS le clavier. Elle ne change
+    // donc jamais quand le clavier s'ouvre ou se ferme (paysage, iPhone SE a
+    // 115 %) : la feuille garde sa forme, seul le corps retrecit.
     final double hauteurVue = MediaQuery.sizeOf(context).height;
-    final double hauteurUtile =
-        hauteurVue - MediaQuery.viewInsetsOf(context).bottom;
     final double echelleTexte = MediaQuery.textScalerOf(context).scale(1);
     final bool basse =
         hauteurVue < _seuilVueBasse ||
         (_enteteActif != null &&
-            hauteurUtile <
+            hauteurVue <
                 _seuilVueBasse * (echelleTexte < 1 ? 1 : echelleTexte));
     _alignerEnteteSiClavier(
       basse && _enteteActif != null,
@@ -717,7 +717,12 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
     // FLUIDITE-2 : avec un en-tete fixe, le titre est fixe lui aussi ; la
     // croix reste alors a cote de lui, toujours visible, jamais dans la barre
     // fine.
-    final bool titreFixe = widget.actionTitre != null || enteteFixe != null;
+    // Revue adverse de 6d6bbd36 (point 5) : une feuille qui a un en-tete
+    // fixe garde son titre fixe quand l'en-tete part (eleve ou famille
+    // choisis) ; la place de l'en-tete descend alors en douceur, avec le
+    // corps, au lieu de tomber d'un coup.
+    final bool titreFixe =
+        widget.actionTitre != null || widget.enteteFixe != null;
     // La boite devenue la fenetre garde sa croix en haut, seule : jamais une
     // seconde croix a cote du titre.
     final bool croixEnBarre =
@@ -856,7 +861,16 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
                 else
                   tete,
                 Ecart.vLg,
-                if (enteteFixe != null) ...<Widget>[enteteFixe, Ecart.vLg],
+                if (widget.enteteFixe != null)
+                  _HauteurQuiDescend(
+                    child: enteteFixe == null
+                        ? const SizedBox.shrink()
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[enteteFixe, Ecart.vLg],
+                          ),
+                  ),
               ],
               if (basse) ...<Widget>[
                 tete,

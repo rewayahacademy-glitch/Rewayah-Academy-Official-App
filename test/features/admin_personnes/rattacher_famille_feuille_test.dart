@@ -34,7 +34,15 @@ LigneFamille _famille(int i) => LigneFamille(
   couleur: i,
 );
 
-Future<void> _ouvrir(WidgetTester tester, Size vue) async {
+const CibleCorrection _cible = CibleCorrection(
+  id: 'e1',
+  prenom: 'Yasmine',
+  nom: 'Haddad',
+  mineur: true,
+  foyerId: 'f0',
+);
+
+Future<void> _ouvrir(WidgetTester tester, Size vue, {int familles = 3}) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = vue;
   addTearDown(tester.view.reset);
@@ -46,13 +54,7 @@ Future<void> _ouvrir(WidgetTester tester, Size vue) async {
             onPressed: () => FeuilleCorrection.ouvrir(
               context,
               geste: GesteCorrection.rattacherEnfant,
-              cible: const CibleCorrection(
-                id: 'e1',
-                prenom: 'Yasmine',
-                nom: 'Haddad',
-                mineur: true,
-                foyerId: 'f0',
-              ),
+              cible: _cible,
             ),
             child: const Text('Ouvrir'),
           ),
@@ -61,7 +63,9 @@ Future<void> _ouvrir(WidgetTester tester, Size vue) async {
       surcharges: <Override>[
         portFamillesProvider.overrideWithValue(
           FauxFamilles(
-            familles: <LigneFamille>[for (int i = 1; i <= 3; i++) _famille(i)],
+            familles: <LigneFamille>[
+              for (int i = 1; i <= familles; i++) _famille(i),
+            ],
           ),
         ),
         serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
@@ -95,6 +99,21 @@ void main() {
         find.ancestor(of: champ, matching: find.byType(Scrollable)),
         findsNothing,
       );
+      // Revue adverse de 6d6bbd36 (point 1) : l'ordre d'avant, la phrase
+      // d'explication au-dessus de la recherche, fixe elle aussi, une seule
+      // fois.
+      final Finder phrase = find.text(
+        textesCorrection(GesteCorrection.rattacherEnfant, _cible).phrase,
+      );
+      expect(phrase, findsOneWidget);
+      expect(
+        find.ancestor(of: phrase, matching: find.byType(Scrollable)),
+        findsNothing,
+      );
+      expect(
+        tester.getRect(phrase).bottom,
+        lessThanOrEqualTo(tester.getRect(champ).top),
+      );
       await tester.enterText(
         find.descendant(of: champ, matching: find.byType(TextField)),
         'Benali',
@@ -116,6 +135,55 @@ void main() {
       );
       expect(feuille().height, lessThan(pleine));
       expect(champ, findsNothing);
+      // La recherche partie, la phrase revient dans la feuille.
+      expect(phrase, findsOneWidget);
+    },
+  );
+
+  // Revue adverse de 6d6bbd36 (point 3) : les familles ne changent qu'avec
+  // « Rechercher » ; la liste remonte en haut a l'arrivee des resultats,
+  // jamais a la frappe.
+  testWidgets(
+    'la liste des familles remonte a l arrivee des resultats, pas a la '
+    'frappe',
+    (WidgetTester tester) async {
+      await _ouvrir(tester, const Size(412, 700), familles: 10);
+      final Finder saisie = find.descendant(
+        of: find.byKey(_cleRecherche),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(saisie, 'Benali');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      final ScrollPosition liste = tester
+          .state<ScrollableState>(
+            find
+                .ancestor(
+                  of: find.byKey(
+                    const ValueKey<String>('correction-famille-f1'),
+                  ),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position;
+      expect(liste.maxScrollExtent, greaterThan(150));
+      liste.jumpTo(150);
+      await tester.pump();
+      // La frappe seule ne change pas les familles : la liste reste ou elle
+      // est.
+      await tester.enterText(saisie, 'Benali 1');
+      await tester.pumpAndSettle();
+      expect(liste.pixels, 150);
+      await tester.enterText(saisie, 'Benali');
+      await tester.pumpAndSettle();
+      expect(liste.pixels, 150);
+      // « Rechercher » : les familles arrivent (les memes dix, la liste peut
+      // toujours defiler), la liste repart du debut.
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(liste.maxScrollExtent, greaterThan(150));
+      expect(liste.pixels, 0);
     },
   );
 }

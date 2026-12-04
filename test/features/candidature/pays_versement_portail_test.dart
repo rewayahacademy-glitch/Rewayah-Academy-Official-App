@@ -372,6 +372,96 @@ void main() {
     }
   });
 
+  // Revue adverse de 6d6bbd36 (pilote, 04/12/2026, point 4) : l'alignement
+  // se refaisait quand le focus revenait seul (retour d'une autre
+  // application), et d'un coup.
+  testWidgets(
+    'le champ du pays s aligne en douceur au toucher, une fois ; le retour '
+    'de l application au premier plan ne le refait pas',
+    (WidgetTester tester) async {
+      await _monter(
+        tester,
+        _envoyee(),
+        FauxMaCandidature(),
+        taille: const Size(412, 915),
+      );
+      await tester.ensureVisible(_cle('pays-versement-lien'));
+      await tester.tap(_cle('pays-versement-lien'));
+      await tester.pumpAndSettle();
+      final Finder champ = find.byKey(ChoixAvecRecherche.champKey);
+      await tester.runAsync(
+        () => Scrollable.ensureVisible(tester.element(champ), alignment: 1),
+      );
+      await tester.pumpAndSettle();
+      final ScrollPosition page = tester
+          .state<ScrollableState>(
+            find.ancestor(of: champ, matching: find.byType(Scrollable)).first,
+          )
+          .position;
+      final double depart = page.pixels;
+      await tester.tap(champ);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 16));
+      final double pendant = page.pixels;
+      await tester.pumpAndSettle();
+      final double arrivee = page.pixels;
+      debugPrint(
+        'FLUIDITE-2 alignement : $depart -> $pendant (2 images) -> $arrivee',
+      );
+      // En douceur : apres deux images, le chemin n'est pas fini.
+      expect(arrivee, greaterThan(depart));
+      expect(pendant, lessThan(arrivee));
+      // La premiere frappe aligne encore (les pays trouves arrivent) ; la
+      // personne remonte un peu, et la frappe suivante ne realigne pas.
+      await tester.enterText(champ, 'a');
+      await tester.pumpAndSettle();
+      page.jumpTo(page.pixels - 100);
+      await tester.pump();
+      final double remonte = page.pixels;
+      // « an » garde assez de pays (France, Allemagne...) pour que la page
+      // puisse encore defiler jusque-la.
+      await tester.enterText(champ, 'an');
+      await tester.pumpAndSettle();
+      final double apresFrappe = page.pixels;
+      expect(apresFrappe, remonte);
+      // L'application passe a l'arriere-plan puis revient : le focus revient
+      // seul, rien ne saute. Le gestionnaire de focus de Flutter ne le fait
+      // que sur le web et l'ordinateur ; le test rejoue donc ses deux gestes
+      // (le champ perd le focus a la mise en pause, le retrouve au
+      // retour), comme `FocusManager._appLifecycleChange`.
+      final FocusNode noeud = tester
+          .state<EditableTextState>(
+            find.descendant(of: champ, matching: find.byType(EditableText)),
+          )
+          .widget
+          .focusNode;
+      for (final AppLifecycleState etat in <AppLifecycleState>[
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(etat);
+        await tester.pump();
+      }
+      noeud.unfocus();
+      await tester.pump();
+      expect(noeud.hasFocus, isFalse);
+      for (final AppLifecycleState etat in <AppLifecycleState>[
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(etat);
+        await tester.pump();
+      }
+      noeud.requestFocus();
+      await tester.pumpAndSettle();
+      expect(page.pixels, apresFrappe);
+      expect(noeud.hasFocus, isTrue);
+    },
+  );
+
   group('captures', () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

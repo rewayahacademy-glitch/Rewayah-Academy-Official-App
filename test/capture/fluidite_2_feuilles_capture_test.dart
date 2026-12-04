@@ -30,6 +30,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/champ_recherche.dart';
 import 'package:rewayah_academy/core/widgets/setting_row.dart';
 import 'package:rewayah_academy/features/admin_groupes/reglage_partage.dart';
@@ -53,6 +54,7 @@ import '../support/gestion_eleves/faux_eleves_familles.dart';
 import '../support/harnais.dart';
 import '../support/monter_admin_demo.dart' show monterAdminDemo;
 import '../support/monter_recrutement.dart';
+import '../support/sens_et_echelle.dart';
 import 'outil_capture.dart';
 
 const List<(String, Size)> _tailles = <(String, Size)>[
@@ -152,6 +154,60 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
         await stabiliser(tester);
         await _photo(tester, 'partage_2_aucun_$l');
+      });
+
+      // Revue adverse de 6d6bbd36 (point 6) : la phrase « Personne ne
+      // correspond » en arabe, avec une recherche latine.
+      testWidgets('partage_ar_$l : recherche latine sans resultat, en arabe', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+        addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+        fixerVueCapture(tester, taille, 1);
+        // L'application entiere en arabe, de droite a gauche : la feuille
+        // vit dans l'Overlay de l'application, hors de l'ecran.
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: <Override>[
+              portPartagePedagogiqueProvider.overrideWithValue(
+                FauxPartagePedagogique(),
+              ),
+              sansPersonneConnectee(),
+            ],
+            child: TranslationProvider(
+              child: MaterialApp(
+                theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+                builder: sensEtEchelle(direction: TextDirection.rtl),
+                home: const Scaffold(
+                  body: SingleChildScrollView(
+                    padding: EdgeInsets.all(16),
+                    child: GroupePartageClasse(
+                      classeId: 'c1',
+                      nomClasse: 'Classe An-Nour',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await stabiliser(tester);
+        await _toucher(
+          tester,
+          find.text(t.admin.groupes.partage.gererExceptions),
+        );
+        await _saisir(
+          tester,
+          find.byKey(FeuilleExceptionsPartage.rechercheKey),
+          'zzz',
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+        await stabiliser(tester);
+        expect(
+          find.text(t.commun.selecteurPersonne.aucunResultat(recherche: 'zzz')),
+          findsOneWidget,
+        );
+        await _photo(tester, 'partage_2_aucun_ar_$l');
       });
 
       testWidgets('exception_pause_$l : recherche fixe, puis eleve choisi', (

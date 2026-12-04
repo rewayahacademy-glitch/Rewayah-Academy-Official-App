@@ -76,3 +76,13 @@ rendu sur un telephone ou dans la PWA.
   FORM-L2 : recherche sans resultat », en fr, en et ar). « Cette classe n'a encore aucun eleve » ne
   reste que pour une classe vraiment vide (lecture sans recherche). La cle n'a pas de point final :
   texte deja valide ailleurs, non modifie ici.
+
+04/12/2026, revue adverse de 6d6bbd36 (pilote, 04:50) :
+- Point 1 : partage_1, partage_2, exception_pause_1, exception_pause_2, rattacher_1, rattacher_2
+  refaites (412 et 1280). L'ordre de main est rendu : titre, phrases d'explication, puis recherche,
+  le tout fixe. Compare a un rendu de origin/main (6ca6ddebc9) fait a part, hors du depot, aux deux
+  largeurs : meme ordre, memes phrases ; seule difference, la hauteur pleine de la feuille (et, a
+  1280, la boite a la taille de la fenetre, choix accepte par le pilote).
+- Point 6 : fluidite2_partage_2_aucun_ar_{412,1280}, l'application entiere en arabe, de droite a
+  gauche, recherche latine « zzz » : « لا أحد يطابق «zzz» », le mot latin isole, lu a sa place.
+  Vu, non corrige ici : le texte latin saisi s'aligne a gauche dans le champ (sens du contenu).

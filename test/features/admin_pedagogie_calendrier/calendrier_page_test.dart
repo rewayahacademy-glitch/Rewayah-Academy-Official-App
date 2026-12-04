@@ -894,6 +894,19 @@ void main() {
           find.ancestor(of: champ, matching: find.byType(Scrollable)),
           findsNothing,
         );
+        // Revue adverse de 6d6bbd36 (point 1) : l'ordre d'avant, la phrase
+        // d'explication au-dessus de la recherche, fixe elle aussi, une
+        // seule fois.
+        final Finder phrase = find.text(t.calendrier.pauses.exceptionPhrase);
+        expect(phrase, findsOneWidget);
+        expect(
+          find.ancestor(of: phrase, matching: find.byType(Scrollable)),
+          findsNothing,
+        );
+        expect(
+          tester.getRect(phrase).bottom,
+          lessThanOrEqualTo(tester.getRect(champ).top),
+        );
         await tester.enterText(
           find.descendant(of: champ, matching: find.byType(TextField)),
           'Om',
@@ -905,6 +918,8 @@ void main() {
         // L'eleve choisi : un court formulaire, la feuille a sa hauteur.
         expect(feuille().height, lessThan(pleine));
         expect(champ, findsNothing);
+        // La recherche partie, la phrase revient en tete du formulaire.
+        expect(phrase, findsOneWidget);
         await _toucher(tester, find.text(t.calendrier.pauses.exceptionChanger));
         await tester.pumpAndSettle();
         expect(feuille().height, pleine);
