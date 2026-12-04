@@ -1,20 +1,23 @@
-// Demarrage et connexion (lot ouverture rapide, 29/10/2026) : le demarrage
-// montre le logo d'ouverture, immobile, sans porte ; la connexion qui suit
-// joue sa porte une fois ; mouvement reduit : fondus seuls ; le message des
-// 8 s sous le logo. Avant ce lot, le demarrage jouait la porte
-// (`docs/current/PARCOURS-ENTREE-2026-10-25.md` §3 A et C).
+// Demarrage et connexion. C6-CHARGEMENT (directeur, 03/12/2026) : le
+// demarrage montre Praxis devant la porte (la scene pleine, la meme que
+// l'ouverture HTML), plus le logo seul du lot ouverture rapide (29/10/2026) ;
+// la connexion qui suit joue sa porte une fois ; mouvement reduit : fondus
+// seuls ; a 8 s, le message au-dessus de la phrase du bas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/etats_routeur.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/vivant/entree/scene_pleine.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
+import 'package:rewayah_academy/core/widgets/offline_banner.dart';
 import 'package:rewayah_academy/core/widgets/porte_lumiere.dart';
 import 'package:rewayah_academy/features/connexion/coquille_entree.dart';
 
@@ -33,11 +36,14 @@ class _SessionActive extends SessionControleur {
   );
 }
 
-List<Override> _surcharges({bool active = false}) => <Override>[
-  serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
-  sourceSessionProvider.overrideWithValue(FausseSourceSession()),
-  if (active) sessionProvider.overrideWith(_SessionActive.new),
-];
+List<Override> _surcharges({bool active = false, bool horsLigne = false}) =>
+    <Override>[
+      serviceReseauProvider.overrideWithValue(
+        FauxServiceReseau(horsLigneRendu: horsLigne),
+      ),
+      sourceSessionProvider.overrideWithValue(FausseSourceSession()),
+      if (active) sessionProvider.overrideWith(_SessionActive.new),
+    ];
 
 final Widget _connexion = CoquilleEntree(
   formulaire: (bool _) => const SizedBox.shrink(),
@@ -55,7 +61,7 @@ Finder _symboleQuiSeDessine() => find.descendant(
 const Duration _apresLogo = Duration(milliseconds: 200);
 
 void main() {
-  testWidgets('demarrage : le logo seul, aucune porte, aucune animation', (
+  testWidgets('demarrage : Praxis devant la porte, sans la porte du logo', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -63,14 +69,15 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(PorteLumiere), findsNothing);
+    expect(find.byKey(EcranDemarrage.cleScene), findsOneWidget);
     expect(
-      find.byKey(const ValueKey<String>('demarrage-logo')),
+      find.byKey(const ValueKey<String>('scene-pleine-praxis')),
       findsOneWidget,
     );
-    expect(tester.hasRunningAnimations, isFalse);
+    expect(find.text(t.chargementPraxis.titre), findsOneWidget);
   });
 
-  testWidgets('session deja active : toujours le logo seul', (
+  testWidgets('session deja active : toujours la scene de Praxis', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -81,7 +88,7 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(PorteLumiere), findsNothing);
-    expect(tester.hasRunningAnimations, isFalse);
+    expect(find.byKey(EcranDemarrage.cleScene), findsOneWidget);
   });
 
   testWidgets('connexion apres le demarrage : la porte joue une fois', (
@@ -144,24 +151,83 @@ void main() {
     await tester.pump(AppMouvement.entreeIllustration);
   });
 
-  testWidgets('a 8 s, le message sous le logo, qui reste', (
+  testWidgets('a 8 s, une seule phrase (le pied) et « Recharger » dessous, '
+      'comme l ouverture HTML, qui restent ; la connexion n est pas accusee', (
+    WidgetTester tester,
+  ) async {
+    int recharges = 0;
+    await tester.pumpWidget(
+      hoteCapture(
+        EcranDemarrage(recharger: () => recharges++),
+        surcharges: _surcharges(),
+      ),
+    );
+    await tester.pump(AppDelais.chargementProlonge);
+    await tester.pump();
+    final Finder relancer = find.byKey(EcranDemarrage.cleRelancer);
+    final Finder titre = find.byKey(
+      const ValueKey<String>('scene-pleine-titre'),
+    );
+    expect(relancer, findsOneWidget);
+    expect(find.byType(EtatSysteme), findsNothing);
+    expect(find.text(t.chargementPraxis.lent), findsOneWidget);
+    expect(find.text(t.commun.etats.chargementProlonge.titre), findsNothing);
+    expect(find.text(t.commun.etats.horsLigne.titre), findsNothing);
+    expect(find.text(t.chargementPraxis.recharger), findsOneWidget);
+    // La phrase, puis 16 points, puis « Recharger » (.ouverture-lent).
+    expect(
+      tester.getRect(relancer).top - tester.getRect(titre).bottom,
+      closeTo(16, 0.5),
+    );
+    await tester.pump(const Duration(seconds: 6));
+    expect(relancer, findsOneWidget);
+    await tester.tap(relancer);
+    await tester.pump();
+    expect(recharges, 1);
+  });
+
+  testWidgets('a 8 s hors ligne : le pied dit « Vous etes hors ligne », '
+      'seule phrase', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      hoteCapture(
+        const EcranDemarrage(),
+        surcharges: _surcharges(horsLigne: true),
+      ),
+    );
+    await tester.pump(AppDelais.chargementProlonge);
+    await tester.pump();
+    expect(find.text(t.commun.etats.horsLigne.titre), findsOneWidget);
+    expect(find.text(t.chargementPraxis.lent), findsNothing);
+    expect(find.byKey(EcranDemarrage.cleRelancer), findsOneWidget);
+    // Une seule phrase : pas de bandeau hors ligne de l'application en plus.
+    expect(find.byType(OfflineBanner), findsNothing);
+    // Praxis se tait : aucune parole, jamais sa phrase d attente hors ligne.
+    final ScenePleinePraxisState scene = tester.state(
+      find.byType(ScenePleinePraxis),
+    );
+    for (int i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(scene.regie.th.parole, isNull);
+    }
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('a 8 s en ligne : Praxis dit sa phrase d attente', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
       hoteCapture(const EcranDemarrage(), surcharges: _surcharges()),
     );
     await tester.pump(AppDelais.chargementProlonge);
-    await tester.pump();
-    final Finder message = find.byWidgetPredicate(
-      (Widget w) =>
-          w is EtatSysteme && w.nature == NatureEtat.chargementProlonge,
+    final ScenePleinePraxisState scene = tester.state(
+      find.byType(ScenePleinePraxis),
     );
-    final Finder logo = find.byKey(const ValueKey<String>('demarrage-logo'));
-    expect(message, findsOneWidget);
-    expect(logo, findsOneWidget);
-    expect(
-      tester.getRect(message).top,
-      greaterThanOrEqualTo(tester.getRect(logo).bottom),
-    );
+    bool parle = false;
+    for (int i = 0; i < 30 && !parle; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      parle = scene.regie.th.parole != null;
+    }
+    expect(parle, isTrue);
+    await tester.pump(const Duration(seconds: 6));
   });
 }

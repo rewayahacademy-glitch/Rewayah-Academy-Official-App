@@ -11,8 +11,17 @@
 //   image, sans rechargement (docs/current/OUVERTURE-HORS-LIGNE.md).
 // - Le moteur de rendu (canvaskit) est servi par l'application, plus par
 //   www.gstatic.com (web/index.html le precharge).
-_flutter.loader.load({
+// C6-CHARGEMENT (revue du 04/12/2026) : un demarrage refuse (moteur ou code
+// introuvable) le dit tout de suite sur l'ouverture (web/index.html,
+// `__ouverture.echouer`), une phrase vraie et « Reessayer », sans attendre
+// les 30 s de l'attente longue.
+var demarrage = _flutter.loader.load({
   config: {
     canvasKitBaseUrl: 'canvaskit/',
   },
 });
+if (demarrage && typeof demarrage.catch === 'function') {
+  demarrage.catch(function () {
+    if (window.__ouverture && window.__ouverture.echouer) window.__ouverture.echouer('fichier');
+  });
+}

@@ -16,12 +16,19 @@ import 'garde_fermeture_natif.dart'
 /// armee quand il tient un appel, desarmee des qu'il le rend (Quitter, fin
 /// de seance par le serveur, lien perdu pour de bon). Elle ne depend donc
 /// pas de l'ecran de la salle, qui peut etre reduit pendant l'appel.
+///
+/// Invariant (C6-CHARGEMENT) : seule question `beforeunload` de l'application, sinon l'ecran de mise a jour peut enfermer la personne ; verifie par `test/core/invariant_beforeunload_test.dart`.
 abstract final class GardeFermeture {
   static StreamSubscription<bool>? _suivi;
   static bool _armee = false;
 
   /// Vrai quand la question du navigateur est armee.
   static bool get armee => _armee;
+
+  /// C6-CHARGEMENT (03/12/2026) : previent quand la garde s'arme ou se
+  /// desarme ; l'avis de nouvelle version se relit alors (aucune mise a jour
+  /// pendant un appel, salle reduite comprise).
+  static final ValueNotifier<bool> suivi = ValueNotifier<bool>(false);
 
   /// Suit [appelEnCours] a partir de [initial] ; remplace un suivi
   /// precedent (une seule garde pour l'application).
@@ -35,6 +42,7 @@ abstract final class GardeFermeture {
     if (appel == _armee) return;
     _armee = appel;
     plateforme.poserGardeFermeture(armee: appel);
+    suivi.value = appel;
   }
 
   /// Desarme et oublie le suivi (tests).

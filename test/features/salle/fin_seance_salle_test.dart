@@ -56,6 +56,10 @@ MemoireClochesAppareil memoireClochesVierge([Map<String, String>? stock]) {
   );
 }
 
+/// Aucune heure du serveur (l'horloge du test seule) : sans relecture
+/// differee de l'ancre (second passage, point 1), aucun minuteur ne reste.
+Future<AncreServeur?> _sansAncre(Ref _) async => null;
+
 /// Une horloge que le test avance.
 class _Horloge {
   _Horloge(this.maintenant);
@@ -101,6 +105,7 @@ Future<void> _monter(
             couche,
             surcharges: <Override>[
               horlogeChronoProvider.overrideWithValue(horloge.lire),
+              ancreServeurMesureeProvider.overrideWith(_sansAncre),
               heureServeurConnueProvider.overrideWithValue(heureServeur),
               joueurClocheProvider.overrideWithValue(cloche),
               memoireClochesProvider.overrideWithValue(memoireClochesVierge()),
@@ -274,6 +279,7 @@ void main() {
       final ProviderContainer conteneur = ProviderContainer(
         overrides: <Override>[
           horlogeChronoProvider.overrideWithValue(horloge.lire),
+          ancreServeurMesureeProvider.overrideWith(_sansAncre),
           joueurClocheProvider.overrideWithValue(cloche),
           memoireClochesProvider.overrideWithValue(memoireClochesVierge()),
         ],
@@ -317,6 +323,7 @@ void main() {
         final ProviderContainer c = ProviderContainer(
           overrides: <Override>[
             horlogeChronoProvider.overrideWithValue(horloge.lire),
+            ancreServeurMesureeProvider.overrideWith(_sansAncre),
             heureServeurConnueProvider.overrideWithValue(true),
             joueurClocheProvider.overrideWithValue(cloche),
             memoireClochesProvider.overrideWithValue(
@@ -795,6 +802,7 @@ void main() {
           ),
           surcharges: <Override>[
             horlogeChronoProvider.overrideWithValue(horloge.lire),
+            ancreServeurMesureeProvider.overrideWith(_sansAncre),
             joueurClocheProvider.overrideWithValue(cloche),
             memoireClochesProvider.overrideWithValue(memoireClochesVierge()),
           ],
@@ -1052,6 +1060,7 @@ void main() {
       final ProviderContainer c = ProviderContainer(
         overrides: <Override>[
           horlogeChronoProvider.overrideWithValue(horloge.lire),
+          ancreServeurMesureeProvider.overrideWith(_sansAncre),
           heureServeurConnueProvider.overrideWithValue(true),
           joueurClocheProvider.overrideWithValue(cloche),
           memoireClochesProvider.overrideWithValue(memoireClochesVierge()),

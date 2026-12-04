@@ -28,6 +28,7 @@ import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/version/garde_saisie.dart';
 import '../../core/video/pre_vol.dart' show seuilOuvertureSalle;
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -210,14 +211,20 @@ class _CahierState extends ConsumerState<_Cahier> {
   DateTime? _corrigeLe;
   SortCahier? _sort;
 
+  /// Revue finale du 04/12/2026 : tant que le cahier est ouvert, aucune
+  /// mise a jour ne recharge la page (le cahier non envoye serait perdu).
+  late final void Function() _rendreGarde;
+
   @override
   void initState() {
     super.initState();
+    _rendreGarde = GardeSaisie.armer();
     _focusReprise.addListener(_sortieReprise);
   }
 
   @override
   void dispose() {
+    _rendreGarde();
     _focusReprise
       ..removeListener(_sortieReprise)
       ..dispose();

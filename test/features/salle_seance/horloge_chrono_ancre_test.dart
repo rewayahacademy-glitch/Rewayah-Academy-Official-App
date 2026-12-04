@@ -217,6 +217,46 @@ void main() {
     });
   });
 
+  test('second passage (1) : la premiere lecture echoue, la deuxieme '
+      'reussit apres le recul : le chrono s\'ancre au serveur', () {
+    fakeAsync((FakeAsync temps) {
+      final DateTime appareil = DateTime.utc(2026, 12, 3, 15, 5);
+      final DateTime serveur = DateTime.utc(2026, 12, 3, 16, 5);
+      final FauxSeancesFamille faux = FauxSeancesFamille()..maintenant = null;
+      int mesures = 0;
+      final ProviderContainer c = ProviderContainer(
+        overrides: <Override>[
+          portSeancesFamilleProvider.overrideWithValue(faux),
+          horlogeAppareilProvider.overrideWithValue(() => appareil),
+          chronometreAncreProvider.overrideWithValue(() {
+            mesures++;
+            return _Chrono();
+          }),
+        ],
+      );
+      final ProviderSubscription<AsyncValue<AncreServeur?>> abonnement = c
+          .listen(
+            ancreServeurMesureeProvider,
+            (AsyncValue<AncreServeur?>? _, AsyncValue<AncreServeur?> _) {},
+          );
+      temps.flushMicrotasks();
+      // Aucune heure du serveur : l'horloge de l'appareil, sans ancre.
+      expect(c.read(ancreServeurMesureeProvider).value, isNull);
+      expect(c.read(heureServeurConnueProvider), isFalse);
+      expect(c.read(horlogeChronoProvider)(), appareil);
+      // Le serveur repond : la relecture a lieu d'elle-meme apres le recul.
+      faux.maintenant = serveur;
+      temps.elapse(attenteRelectureAncre(1));
+      temps.flushMicrotasks();
+      expect(mesures, 1);
+      expect(c.read(ancreServeurMesureeProvider).value?.serveurUtc, serveur);
+      expect(c.read(heureServeurConnueProvider), isTrue);
+      expect(c.read(horlogeChronoProvider)(), serveur);
+      abonnement.close();
+      c.dispose();
+    });
+  });
+
   test('revue adverse finale (1) : le recul double, borne a deux minutes', () {
     expect(attenteRelectureAncre(1), const Duration(seconds: 5));
     expect(attenteRelectureAncre(2), const Duration(seconds: 10));

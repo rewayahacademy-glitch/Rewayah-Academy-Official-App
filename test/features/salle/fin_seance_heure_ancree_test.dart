@@ -29,8 +29,24 @@ import '../../support/harnais.dart' show FauxMoteurFermeture;
 import '../../support/salle_chrono.dart';
 
 class _Cloche implements JoueurCloche {
+  int sonneries = 0;
+
   @override
-  Future<bool> sonner() async => true;
+  Future<bool> sonner() async {
+    sonneries++;
+    return true;
+  }
+}
+
+/// Un stockage de l'appareil en memoire, qui survit au demontage de la page
+/// (un rechargement).
+class _Stockage {
+  final Map<String, String> valeurs = <String, String>{};
+
+  MemoireClochesAppareil memoire() => MemoireClochesAppareil(
+    lire: (String c) => valeurs[c],
+    ecrire: (String c, String v) => valeurs[c] = v,
+  );
 }
 
 class _Gestes implements PortGestesSalle {
@@ -98,6 +114,8 @@ Future<void> _monter(
   required FauxMoteurFermeture moteur,
   required DateTime Function() appareil,
   required Future<AncreServeur?> Function() ancre,
+  _Cloche? cloche,
+  MemoireCloches? memoire,
 }) async {
   final GoRouter routeur = GoRouter(
     initialLocation: Routes.salle,
@@ -119,12 +137,13 @@ Future<void> _monter(
       signalRappelProvider.overrideWithValue(() {}),
       signalChronoProvider.overrideWithValue(() {}),
       portGestesSalleProvider.overrideWithValue(_Gestes()),
-      joueurClocheProvider.overrideWithValue(_Cloche()),
+      joueurClocheProvider.overrideWithValue(cloche ?? _Cloche()),
       memoireClochesProvider.overrideWithValue(
-        MemoireClochesAppareil(
-          lire: (String _) => null,
-          ecrire: (String _, String _) {},
-        ),
+        memoire ??
+            MemoireClochesAppareil(
+              lire: (String _) => null,
+              ecrire: (String _, String _) {},
+            ),
       ),
       horlogeAppareilProvider.overrideWithValue(appareil),
       ancreServeurMesureeProvider.overrideWith((Ref _) => ancre()),
@@ -274,6 +293,114 @@ void main() {
     expect(moteur.fermeturesLocales, 1);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('second passage (4) : l\'horloge saute de +4 min a fin - 2 min, '
+      'la relecture echoue : ni cloche ni marque ; la relecture reussie : la '
+      'cloche sonne a la vraie fin', (WidgetTester tester) async {
+    final DateTime serveur0 = _fin.subtract(const Duration(minutes: 2));
+    DateTime appareil = serveur0;
+    DateTime reel = serveur0;
+    final _Chrono chrono = _Chrono();
+    final _Chrono chrono2 = _Chrono();
+    AncreServeur ancre = AncreServeur(
+      serveurUtc: serveur0,
+      appareil: serveur0,
+      chrono: chrono,
+    );
+    final _Cloche cloche = _Cloche();
+    final _Stockage stockage = _Stockage();
+    final FauxMoteurFermeture moteur = FauxMoteurFermeture();
+    await _monter(
+      tester,
+      role: 'student',
+      moteur: moteur,
+      appareil: () => appareil,
+      // Une relecture en echec garde l'ancre precedente.
+      ancre: () async => ancre,
+      cloche: cloche,
+      memoire: stockage.memoire(),
+    );
+
+    Future<void> avancer(Duration d) async {
+      reel = reel.add(d);
+      appareil = appareil.add(d);
+      chrono.ecoule += d;
+      chrono2.ecoule += d;
+      await tester.pump(d);
+      await tester.pump();
+    }
+
+    // L'horloge de l'appareil saute de quatre minutes : l'heure lue passe
+    // la fin prevue (fin + 2 min), la vraie heure est a fin - 2 min.
+    appareil = appareil.add(const Duration(minutes: 4));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    await avancer(const Duration(seconds: 10));
+    await avancer(const Duration(seconds: 30));
+    expect(reel.isBefore(_fin), isTrue);
+    expect(cloche.sonneries, 0);
+    expect(find.text(t.salle.finSeance.finieTitre), findsNothing);
+    expect(
+      stockage.valeurs[MemoireClochesAppareil.cle] ?? '{}',
+      isNot(contains('s1')),
+    );
+
+    // La relecture reussit : l'heure juste, a fin - 1 min 19 s.
+    chrono2.ecoule = Duration.zero;
+    ancre = AncreServeur(serveurUtc: reel, appareil: appareil, chrono: chrono2);
+    ProviderScope.containerOf(tester.element(find.byType(SallePage)))
+        .invalidate(ancreServeurMesureeProvider);
+    await tester.pump();
+    await tester.pump();
+    await avancer(const Duration(seconds: 5));
+    expect(cloche.sonneries, 0);
+    // La vraie fin : la cloche sonne, une fois.
+    await avancer(_fin.difference(reel));
+    await tester.pump(const Duration(seconds: 1));
+    expect(cloche.sonneries, 1);
+    expect(stockage.valeurs[MemoireClochesAppareil.cle], contains('s1'));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final bool presentAvant in <bool>[true, false]) {
+    testWidgets(
+      'second passage (8) : page rechargee 30 s apres la fin, '
+      '${presentAvant ? 'la personne etait la avant : la cloche sonne' : 'jamais venue avant : pas de cloche'}',
+      (WidgetTester tester) async {
+        final _Stockage stockage = _Stockage();
+        DateTime appareil = _fin.subtract(const Duration(seconds: 20));
+        if (presentAvant) {
+          // Dans la salle vingt secondes avant la fin, puis rechargement.
+          await _monter(
+            tester,
+            role: 'student',
+            moteur: FauxMoteurFermeture(),
+            appareil: () => appareil,
+            ancre: () async =>
+                AncreServeur(serveurUtc: appareil, appareil: appareil),
+            memoire: stockage.memoire(),
+          );
+          await tester.pumpWidget(const SizedBox());
+          await tester.pump();
+        }
+        appareil = _fin.add(const Duration(seconds: 30));
+        final _Cloche cloche = _Cloche();
+        await _monter(
+          tester,
+          role: 'student',
+          moteur: FauxMoteurFermeture(),
+          appareil: () => appareil,
+          ancre: () async =>
+              AncreServeur(serveurUtc: appareil, appareil: appareil),
+          cloche: cloche,
+          memoire: stockage.memoire(),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        expect(cloche.sonneries, presentAvant ? 1 : 0);
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
 
   testWidgets('revue adverse finale (10) : eleve, reseau coupe a coupure - '
       '30 s : la salle se quitte d\'elle-meme et dit « Seance terminee »', (

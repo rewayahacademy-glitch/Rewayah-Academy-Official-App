@@ -1,11 +1,9 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/connexion/coquille_entree.dart';
 import '../../features/connexion/recuperation_page.dart'
     show
         MotifRecuperation,
@@ -13,6 +11,7 @@ import '../../features/connexion/recuperation_page.dart'
         cheminSaisieCode,
         lienOuvertDansUnAutreNavigateurDepuisUrlRetour,
         motifDepuisUrlRetour;
+import '../agent/recharger_adresse.dart';
 import '../domain/enums.dart';
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
@@ -21,11 +20,12 @@ import '../reseau/service_reseau.dart';
 import '../session/session_controleur.dart';
 import '../session/session_state.dart';
 import '../theme/app_delais.dart';
-import '../theme/app_metriques.dart';
 import '../theme/app_palette.dart';
-import '../theme/app_spacing.dart';
-import '../theme/app_theme.dart';
-import '../widgets/brand_logo.dart';
+import '../version/marque_mise_a_jour.dart';
+import '../vivant/entree/gestes_praxis.dart';
+import '../vivant/entree/scene_entree.dart';
+import '../vivant/entree/scene_pleine.dart';
+import '../widgets/action_principale.dart';
 import '../widgets/etat_systeme.dart';
 import '../widgets/page_shell.dart';
 import '../widgets/porte_lumiere.dart';
@@ -193,40 +193,84 @@ class _PageHorsLigneState extends ConsumerState<PageHorsLigne> {
   }
 }
 
-/// L'ecran de `/`, pendant la resolution de la session : la meme image que
-/// l'ouverture HTML de `web/index.html` (surface de marque, logo vertical
-/// blanc centre, immobile), pour que le passage de l'une a l'autre ne se voie
-/// pas. Passe [AppDelais.chargementProlonge], la phrase « La connexion prend
-/// plus de temps que prevu » et une relance arrivent sous le logo.
+/// L'ecran de `/`, pendant la resolution de la session : la scene de Praxis
+/// (maquette « Praxis vous accueille », ecran « Chargement », confirmee le
+/// 20/11/2026 ; lot C6-CHARGEMENT, directeur, 03/12/2026).
 ///
-/// Lot ouverture rapide (29/10/2026) : plus de porte animee ici. Le
-/// directeur n'a demande que l'animation de la page de connexion et celle du
-/// logo d'ouverture ; au retour d'un lien de connexion, cet ecran se tenait
-/// entre la connexion et l'accueil avec sa propre animation. La connexion
-/// joue toujours la sienne ([CoquilleEntree]).
+/// Sa premiere image est celle de l'ouverture HTML de `web/index.html` : le
+/// meme ciel, le meme Praxis a la meme place, la meme phrase en bas (« Ouverture
+/// de l'application »). L'ouverture HTML s'efface en fondu par-dessus ; la
+/// porte et la route s'allument ensuite derriere Praxis ([ScenePleinePraxis]).
+/// Aucun eclair, aucun saut (PDF du directeur, 01/12 : « on dirait quelque
+/// chose qui se detache d'un mur »).
+///
+/// Passe [AppDelais.chargementProlonge], Praxis le dit, et le pied dit
+/// « Ouverture plus longue que d'habitude » (« Vous etes hors ligne » si
+/// l'appareil se dit hors ligne), avec « Reessayer ».
+/// Remplace l'ecran du logo violet (lot ouverture rapide, 29/10/2026), qui
+/// n'existe plus.
 class EcranDemarrage extends ConsumerStatefulWidget {
   /// Cree l'ecran.
-  const EcranDemarrage({super.key});
+  const EcranDemarrage({
+    this.recharger = rechargerSansLienConnexion,
+    this.miseAJour,
+    super.key,
+  });
 
-  /// La largeur du logo, celle de l'ouverture HTML : `min(55vw, 256px)`.
-  static double largeurLogo(double largeurEcran) =>
-      math.min(largeurEcran * 0.55, AppSpacing.respiration * 4);
+  /// Vrai si ce demarrage suit « Mettre a jour » ; `null` : lu dans la marque
+  /// posee avant le rechargement ([marqueMiseAJour]). Se fixe dans les tests
+  /// et les captures.
+  final bool? miseAJour;
+
+  /// Le rechargement de la page (« Recharger », quand l'ouverture dure) ;
+  /// se fixe dans les tests.
+  final VoidCallback recharger;
+
+  /// La cle de la scene.
+  static const Key cleScene = ValueKey<String>('demarrage-scene');
+
+  /// La cle de « Recharger », quand l'ouverture est plus longue que
+  /// d'habitude.
+  static const Key cleRelancer = ValueKey<String>('demarrage-relancer');
 
   @override
   ConsumerState<EcranDemarrage> createState() => _EcranDemarrageState();
 }
 
 class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
+  final GlobalKey<ScenePleinePraxisState> _scene =
+      GlobalKey<ScenePleinePraxisState>();
   Timer? _minuterie;
   bool _prolonge = false;
+
+  /// Ce demarrage suit « Mettre a jour » (marque posee avant le
+  /// rechargement) : la meme phrase que l'ouverture HTML, « Mise a jour de
+  /// l'application », jusqu'a la fin (revue finale du 04/12/2026).
+  late final bool _miseAJour = widget.miseAJour ?? marqueMiseAJour();
 
   @override
   void initState() {
     super.initState();
     _minuterie = Timer(AppDelais.chargementProlonge, () {
-      if (mounted) {
-        setState(() => _prolonge = true);
-      }
+      if (!mounted) return;
+      setState(() => _prolonge = true);
+      // Hors ligne, Praxis se tait : « Je m'en occupe, merci de
+      // patienter » ferait attendre en vain (rien n'arrive sans reseau), et
+      // le pied dit deja la seule cause, « Vous etes hors ligne » (reprise
+      // du pilote du 04/12/2026).
+      if (ref.read(horsLigneProvider).value ?? false) return;
+      final String phrase = t.chargementPraxis.ditLent;
+      unawaited(
+        _scene.currentState?.jouer((Theatre th, int g) async {
+          th.px
+            ..poser(Expr.attente)
+            ..faire(Geste.montre);
+          await th.parler(phrase, g, tenir: 2);
+          th.px
+            ..faire(Geste.aucun)
+            ..poser(Expr.sourire);
+        }),
+      );
     });
   }
 
@@ -236,68 +280,62 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
     super.dispose();
   }
 
-  Future<void> _relancer() async {
-    try {
-      await ref.read(sourceSessionProvider).rafraichir();
-    } on Object catch (erreur) {
-      journalDev('Relance de session impossible : $erreur');
-    }
-  }
-
+  // La scene couvre tout l'ecran, comme l'ouverture HTML : aucune marge de
+  // `MediaQuery` ici. La zone sure du bas ne compte que pour le pied, que la
+  // scene pose a max(24, zone sure + 8) du bord, comme la page
+  // (`bordPiedOuverture`, reprise du pilote du 04/12/2026).
   @override
-  Widget build(BuildContext context) {
-    final InterfaceMode mode = AppMetriques.of(context).mode;
-    final ThemeData marque = AppTheme.depuis(
-      AppPalette.surMarque(),
-      mode,
-      Brightness.dark,
-    );
-    // Le rapport du logo vertical (viewBox 680 x 489).
-    final double hauteurLogo =
-        EcranDemarrage.largeurLogo(MediaQuery.sizeOf(context).width) *
-        489 /
-        680;
-    // Theme unique, comme la connexion qui suit (decision du 25/10/2026).
-    return Theme(
-      data: AppTheme.pour(mode, Brightness.light),
-      child: Builder(
-        builder: (BuildContext context) => PageShell(
-          fond: AppPalette.of(context).surfaceMarque,
-          bordABord: true,
-          defilante: false,
-          child: SurMarque(
-            theme: marque,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xxl),
-              child: Center(
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Semantics(
-                        label: t.commun.demarrage.ouverture,
-                        child: BrandLogo(
-                          key: const ValueKey<String>('demarrage-logo'),
-                          variante: VarianteLogo.vertical,
-                          hauteur: math.max(
-                            hauteurLogo,
-                            BrandLogo.minimumVertical,
-                          ),
-                          fond: FondLogo.violet,
-                        ),
-                      ),
-                      if (_prolonge) ...<Widget>[
-                        Ecart.vXxl,
-                        EtatSysteme(
-                          nature: NatureEtat.chargementProlonge,
-                          onAction: () => unawaited(_relancer()),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ),
+  Widget build(BuildContext context) => MediaQuery.removePadding(
+    context: context,
+    removeLeft: true,
+    removeTop: true,
+    removeRight: true,
+    removeBottom: true,
+    child: _ecran(context),
+  );
+
+  Widget _ecran(BuildContext context) {
+    // Lu des la premiere image, pas seulement a l'attente longue : l'etat du
+    // reseau est connu quand la minuterie decide si Praxis parle.
+    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    return PageShell(
+      fond: AppPalette.of(context).surfaceCanvas,
+      bordABord: true,
+      defilante: false,
+      // Hors ligne, le pied dit deja « Vous etes hors ligne » : pas de bandeau
+      // de l'application en plus (seconde reprise du pilote, 04/12/2026).
+      bandeauHorsLigne: const SizedBox.shrink(),
+      child: KeyedSubtree(
+        key: EcranDemarrage.cleScene,
+        child: ScenePleinePraxis(
+          key: _scene,
+          libelle: t.chargementPraxis.scene,
+          pied: PiedScenePraxis(
+            titre: _prolonge
+                ? horsLigne
+                      ? t.commun.etats.horsLigne.titre
+                      : t.chargementPraxis.lent
+                : _miseAJour
+                ? t.chargementPraxis.miseAJourTitre
+                : t.chargementPraxis.titre,
+            // Revue finale du 04/12/2026 (arbitrage du pilote) : une seule
+            // phrase pour cet etat, celle du pied, et Praxis qui parle ; la
+            // carte qui accusait « la connexion » sans preuve est retiree, sa
+            // relance reste a la meme place. La connexion n'est nommee que
+            // si l'appareil se dit hors ligne.
+            // Seconde reprise du pilote (04/12/2026) : la disposition et le mot
+            // de l'ouverture HTML dans le meme etat : la phrase, puis
+            // « Recharger » dessous (mots-rewayah), qui recharge la page sans
+            // rejouer un lien de connexion deja consomme.
+            suiteDessous: _prolonge,
+            suite: _prolonge
+                ? ActionPrincipale(
+                    key: EcranDemarrage.cleRelancer,
+                    libelle: t.chargementPraxis.recharger,
+                    onPress: widget.recharger,
+                    pleineLargeur: false,
+                  )
+                : null,
           ),
         ),
       ),
