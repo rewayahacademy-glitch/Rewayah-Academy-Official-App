@@ -224,7 +224,6 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
       child: BlocAsynchrone<DemandeEntiere?>(
         valeur: lue,
         squelette: const Skeleton.liste(lignes: 5),
-        titreEchec: t.cy.detail.erreur,
         onReessayer: () =>
             ref.invalidate(demandeEntiereProvider(widget.demandeId)),
         erreurVersEtat: _erreur,

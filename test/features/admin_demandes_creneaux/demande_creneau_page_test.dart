@@ -13,6 +13,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart'
     show LibellesGroupe;
 import 'package:rewayah_academy/core/widgets/champ_heure.dart';
+import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/demande_creneau_page.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/libelles_demandes_creneaux.dart'
     show dateCourte, dateDansPhrase;
@@ -320,7 +321,7 @@ void main() {
       expect(_cle('cy-detail-droit'), findsOneWidget);
     });
 
-    testWidgets('erreur : la phrase et « Reessayer »', (
+    testWidgets('erreur : l echec commun du serveur et « Reessayer »', (
       WidgetTester tester,
     ) async {
       await _monter(
@@ -329,7 +330,14 @@ void main() {
           erreur: const PostgrestException(message: 'panne', code: '500'),
         ),
       );
-      expect(find.text(t.cy.detail.erreur), findsOneWidget);
+      final EtatSysteme etat = tester.widget<EtatSysteme>(
+        find.byType(EtatSysteme),
+      );
+      expect(etat.nature, NatureEtat.echecServeur);
+      expect(
+        find.text(EtatSysteme.libelleActionPar(NatureEtat.echecServeur)),
+        findsOneWidget,
+      );
     });
   });
 

@@ -45,6 +45,7 @@ import '../../core/offres/offre_horaire.dart' show LangueCours;
 import '../../core/offres/service_offres.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/etat_routeur_sur.dart' show adresseRouteurSur;
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
@@ -116,14 +117,9 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
   /// page filtree : `?vue=une_par_une&etat=a_traiter`).
   String? _requeteAppliquee;
 
-  /// L'adresse de la page, ou `null` hors routeur (tests, galerie).
-  Uri? _adresse() {
-    try {
-      return GoRouterState.of(context).uri;
-    } on Object {
-      return null;
-    }
-  }
+  /// L'adresse de la page, ou `null` hors routeur (tests, galerie) ; jamais
+  /// `GoRouterState.of` directement (boucle possible, GOROUTERSTATE-SUR).
+  Uri? _adresse() => adresseRouteurSur(context);
 
   @override
   void didChangeDependencies() {

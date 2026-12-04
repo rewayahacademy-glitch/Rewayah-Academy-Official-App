@@ -14999,7 +14999,6 @@ class _Traductions$cy$detail$en extends Traductions$cy$detail$fr {
 	@override String get raison => 'What the family said';
 	@override String get contexte => 'The whole request: the student, the family, the slot, what has already been done and the possible actions.';
 	@override String get retour => 'Back to the requests';
-	@override String get erreur => 'The request could not be read. Check the connection, then try again.';
 	@override String get sansDonnees => 'the request';
 	@override String get introuvable => 'This request no longer exists, or you are not allowed to see it.';
 	@override String get eleve => 'The student';
@@ -51276,7 +51275,6 @@ extension on TraductionsEn {
 			'cy.detail.raison' => 'What the family said',
 			'cy.detail.contexte' => 'The whole request: the student, the family, the slot, what has already been done and the possible actions.',
 			'cy.detail.retour' => 'Back to the requests',
-			'cy.detail.erreur' => 'The request could not be read. Check the connection, then try again.',
 			'cy.detail.sansDonnees' => 'the request',
 			'cy.detail.introuvable' => 'This request no longer exists, or you are not allowed to see it.',
 			'cy.detail.eleve' => 'The student',

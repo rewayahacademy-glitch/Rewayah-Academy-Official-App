@@ -15572,7 +15572,6 @@ class _Traductions$cy$detail$ar extends Traductions$cy$detail$fr {
 	@override String get raison => 'ما قالته الأسرة';
 	@override String get contexte => 'الطلب كاملًا: الطالب، والأسرة، والموعد، وما أُنجز، والإجراءات الممكنة.';
 	@override String get retour => 'العودة إلى الطلبات';
-	@override String get erreur => 'تعذّرت قراءة الطلب. تحقّق من الاتصال، ثم أعد المحاولة.';
 	@override String get sansDonnees => 'الطلب';
 	@override String get introuvable => 'هذا الطلب لم يعد موجودًا، أو ليس لك حق الاطلاع عليه.';
 	@override String get eleve => 'الطالب';
@@ -29204,7 +29203,7 @@ class _Traductions$cy$detail$hist$ar extends Traductions$cy$detail$hist$fr {
 	@override String get envoyee => 'أرسلت الأسرة الطلب';
 	@override String get prendreEnCharge => 'التكفّل بالطلب';
 	@override String get contreProposer => 'اقتُرح موعد آخر';
-	@override String get reponse => 'ردّ الأسرة';
+	@override String get reponse => 'رد الأسرة';
 	@override String get fermer => 'أُغلق الطلب';
 	@override String get inviter => 'دعوة إلى الاختيار من الواجهة';
 	@override String get placer => 'أُلحق بالفصل المختار';
@@ -52411,7 +52410,6 @@ extension on TraductionsAr {
 			'cy.detail.raison' => 'ما قالته الأسرة',
 			'cy.detail.contexte' => 'الطلب كاملًا: الطالب، والأسرة، والموعد، وما أُنجز، والإجراءات الممكنة.',
 			'cy.detail.retour' => 'العودة إلى الطلبات',
-			'cy.detail.erreur' => 'تعذّرت قراءة الطلب. تحقّق من الاتصال، ثم أعد المحاولة.',
 			'cy.detail.sansDonnees' => 'الطلب',
 			'cy.detail.introuvable' => 'هذا الطلب لم يعد موجودًا، أو ليس لك حق الاطلاع عليه.',
 			'cy.detail.eleve' => 'الطالب',
@@ -52452,7 +52450,7 @@ extension on TraductionsAr {
 			'cy.detail.hist.envoyee' => 'أرسلت الأسرة الطلب',
 			'cy.detail.hist.prendreEnCharge' => 'التكفّل بالطلب',
 			'cy.detail.hist.contreProposer' => 'اقتُرح موعد آخر',
-			'cy.detail.hist.reponse' => 'ردّ الأسرة',
+			'cy.detail.hist.reponse' => 'رد الأسرة',
 			'cy.detail.hist.fermer' => 'أُغلق الطلب',
 			'cy.detail.hist.inviter' => 'دعوة إلى الاختيار من الواجهة',
 			'cy.detail.hist.placer' => 'أُلحق بالفصل المختار',

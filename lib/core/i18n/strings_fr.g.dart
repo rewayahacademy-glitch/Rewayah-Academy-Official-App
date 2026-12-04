@@ -31350,9 +31350,6 @@ class Traductions$cy$detail$fr {
 	/// fr: 'Revenir aux demandes'
 	String get retour => 'Revenir aux demandes';
 
-	/// fr: 'La demande n'a pas pu être lue. Vérifiez la connexion, puis réessayez.'
-	String get erreur => 'La demande n\'a pas pu être lue. Vérifiez la connexion, puis réessayez.';
-
 	/// fr: 'la demande'
 	String get sansDonnees => 'la demande';
 
@@ -84867,7 +84864,6 @@ extension on Traductions {
 			'cy.detail.raison' => 'Ce que la famille a dit',
 			'cy.detail.contexte' => 'La demande en entier : l\'élève, la famille, le créneau, ce qui a déjà été fait et les gestes possibles.',
 			'cy.detail.retour' => 'Revenir aux demandes',
-			'cy.detail.erreur' => 'La demande n\'a pas pu être lue. Vérifiez la connexion, puis réessayez.',
 			'cy.detail.sansDonnees' => 'la demande',
 			'cy.detail.introuvable' => 'Cette demande n\'existe plus, ou vous n\'avez pas le droit de la voir.',
 			'cy.detail.eleve' => 'L\'élève',

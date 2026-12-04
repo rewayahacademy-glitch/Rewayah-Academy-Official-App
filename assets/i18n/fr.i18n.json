@@ -20835,7 +20835,6 @@
       "raison": "Ce que la famille a dit",
       "contexte": "La demande en entier\u00a0: l'élève, la famille, le créneau, ce qui a déjà été fait et les gestes possibles.",
       "retour": "Revenir aux demandes",
-      "erreur": "La demande n'a pas pu être lue. Vérifiez la connexion, puis réessayez.",
       "sansDonnees": "la demande",
       "introuvable": "Cette demande n'existe plus, ou vous n'avez pas le droit de la voir.",
       "eleve": "L'élève",

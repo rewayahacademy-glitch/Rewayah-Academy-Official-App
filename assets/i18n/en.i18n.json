@@ -20847,7 +20847,6 @@
       "raison": "What the family said",
       "contexte": "The whole request: the student, the family, the slot, what has already been done and the possible actions.",
       "retour": "Back to the requests",
-      "erreur": "The request could not be read. Check the connection, then try again.",
       "sansDonnees": "the request",
       "introuvable": "This request no longer exists, or you are not allowed to see it.",
       "eleve": "The student",
