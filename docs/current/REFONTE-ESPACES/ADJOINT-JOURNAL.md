@@ -437,3 +437,8 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 00:11Z : 9e90bc03 (#843) : Vercel success (00:08Z), Edge success. Nouvelle PR #844 (état final de la pause, docs seulement, brouillon) : suivie.
 
 - 00:27Z : #844 (état final de la pause, docs) fusionnée.
+
+## 05/12 00:28Z : fin de la surveillance active
+- Pilote : tout ce qui était en cours est livré (#840 avec sa migration, #842, #843, #844 ; main cb26aa4b). Pause jusqu au jeudi 10/12 ou jusqu à l ordre « réactiver » du directeur : rien à lancer ni à fusionner.
+- Tours de 30 min arrêtés (dernier tour programmé annulé). Restent ouvertes, hors pause, non suivies activement : #795, #797 à #802, #806, #808, #809, #811, #814 (à fermer, contenu livré par #835).
+- Un événement GitHub ou un message du pilote me réveille.
