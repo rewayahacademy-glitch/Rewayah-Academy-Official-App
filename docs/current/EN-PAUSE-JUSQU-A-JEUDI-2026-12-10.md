@@ -39,7 +39,12 @@ section 1, puis de la section 3.
   refaire ; rejouer la migration ne renvoie rien (clé d'idempotence).
 - **Cause trouvée** (R49 de `RETOURS-TERRAIN-INSCRIPTIONS.md`) : (a) l'accueil adulte sans classe ne menait pas aux
   horaires, corrigé par #841 ; (b) 4 élèves ou familles venus du navigateur intégré de Facebook perdent leurs réponses
-  quand le lien s'ouvre dans Chrome : **lot en cours** (branche `claude/jolly-turing-urmofs-inscription-facebook`).
+  quand le lien s'ouvre dans Chrome : **corrigé par #843**, en production le 04/12 vers 23:59 UTC (code à 6 chiffres dans le
+  navigateur d'une application, Facebook, Instagram, Messenger, Threads, TikTok ; Google masqué ; envoi gardé 1 h ; même
+  traitement sur `/connexion`). Non essayé dans un vrai navigateur Facebook. Textes écrits par l'agent, à valider.
+- Restes de #843, non corrigés : la récupération d'accès (`/connexion/recuperation`, « Lien expiré ou jamais reçu ? »)
+  n'a ni champ de code ni traitement du navigateur d'une application (déjà ainsi avant #843) ; `/connexion` oublie
+  l'état « envoyé » si l'onglet se recharge ; les réponses ne sont pas gardées côté serveur avant le compte (point b).
 - Défauts vus, non corrigés : la carte « Choisir un créneau » s'étire sur toute la largeur à 1280 et 1440 ; un adulte
   lit son propre prénom à la troisième personne (« Les horaires ouverts pour … »).
 
@@ -48,7 +53,7 @@ section 1, puis de la section 3.
 | Lot | État au 04/12 soir | Ce qui reste |
 | :--- | :--- | :--- |
 | #838 CHARGEMENT-CODE-1 suite | brouillon, contrôles rouges (`service_coran_livres_test.dart:144`), conflit `.g.dart` avec `main` | correction de l'agent, puis fusion par le pilote |
-| HORAIRES-MINUTES (classe à 18 h 45, regroupement des demandes à la minute) | agent au travail, pas encore de PR | PR, fusion, installation de sa migration (plage `20261210216000`–`216900`) |
+| HORAIRES-MINUTES (classe à 18 h 45, regroupement des demandes à la minute) | **fusionné (#840)**, migration `20261210216000` installée et vérifiée le 04/12 vers 23:00 UTC | preuve du directeur ; restent à l'heure pleine : modifier l'horaire d'une classe, `verifier_affectation_enseignant_base`, `groupes_admin`, pilotage, `publier_groupe_depuis_offre` |
 | #814 (C3, ancienne PR) | remplacée par ce qui est déjà dans `main` | le directeur la ferme d'un clic (l'outil des agents ne peut pas fermer une PR) |
 
 Déjà en production le 04/12 (à prouver par le directeur) : #836 FERMETURE-15 suite, #810 C6 écrans de
