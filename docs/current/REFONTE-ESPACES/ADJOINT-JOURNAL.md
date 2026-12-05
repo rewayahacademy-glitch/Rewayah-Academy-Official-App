@@ -433,3 +433,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 23:59Z : #843 f538ec40 (brouillon) LIVRABLE (clean, 13 contrôles verts, ni supabase ni web/index). Signalée.
 
 - 00:00Z : #843 fusionnée (Codex en échec, limite d usage). Contrôle du déploiement programmé à 00:10Z.
+
+- 00:11Z : 9e90bc03 (#843) : Vercel success (00:08Z), Edge success. Nouvelle PR #844 (état final de la pause, docs seulement, brouillon) : suivie.
