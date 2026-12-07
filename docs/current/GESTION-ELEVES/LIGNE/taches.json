@@ -1,5 +1,5 @@
 {
-  "mis_a_jour": "2026-11-29T02:45Z",
+  "mis_a_jour": "2026-12-01",
   "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
   "taches": [
     {
@@ -152,10 +152,10 @@
         "V0-ARCH-MOTEURS",
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "pr_ouverte",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-s-moteurs",
       "pr": 737,
-      "preuve": "44/44 cas de référence verts, droits D1-D6, parité 100 paires enseignant x classe sans écart, 35 paires élève x classe avec 1 divergence connue (porte PLACEMENT : classe d'enfants mixte vide avec mixité éteinte, transmise à la relecture Fable de #734) ; 6 migrations 150000-155000, 0 mot d'effacement ; à installer après socle, PERSONNES, PLACEMENT. Dette : classes_conseillees 410 ms CPU pour 500 classes (budget 150) — sans effet aux volumes actuels ; scénarios non rejoués par ci.yml (pilote les rejoue). | M4 bis appliqué (16e7c5d16d) : classe vide non réglée = possible avec réserve ; 44/44 ; parité : 4 divergences connues jusqu'à M4 bis de PLACEMENT."
+      "preuve": "Fusionnée 9204438efa (CI verte). Installées le 29/11 : ge_moteurs_reglages 20261129051809, noyau 051922, classes 052035, enseignants 052201, semblables 052306, regroupements 052414. 50 fonctions, md5 50/50 égaux au fichier ; 4 publiques STABLE, authenticated seul ; 30 réglages moteur.* (118 → 148), déclencheur INSERT/UPDATE sans DELETE, 4 index, 4 gestes au catalogue. Parité moteur/porte : 0 divergence sur 153 paires (rejeu). Limite : classes_conseillees 410 ms pour 500 classes (23 en production). Reste : preuve du directeur."
     },
     {
       "id": "V1-S-EQUIPE",
@@ -273,10 +273,10 @@
       "depend_de": [
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "en_cours",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-e-eleves-familles",
-      "pr": null,
-      "preuve": "1re session : couche données seulement (ports, adaptateurs, faux, 2 tests) ; reprise en deux agents A (pages, arbre) et B (dossier)"
+      "pr": 736,
+      "preuve": "Fusionnée 03db0d57e2 (CI verte, 6 lots). Vues Élèves et Familles retirées de Comptes et Personnes, adresses redirigées ; suppression unitaire et groupée sur Élèves et Familles ; bloc « Prochains changements d'heure » et photos des lignes conservés. Installées : ge_personnes_acces_echu 20261129100645, ge_tuile_acces_echus 20261129100701 (corps inchangés hors ajouts, prouvé par retour arrière en SQL ; F86 recalculée). Reste : preuve du directeur."
     },
     {
       "id": "V1-E-ELEVES-FAMILLES-A",
@@ -288,10 +288,10 @@
       "depend_de": [
         "V1-SOCLE"
       ],
-      "statut": "pr_ouverte",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-e-eleves-familles",
       "pr": 736,
-      "preuve": "Pages Élèves, Familles, Famille (arbre) ; 38 tests verts ; captures hors coque. Bloqué : socle Dart non fusionné (branche -dart-socle, PR en cours), conflit avec main ; garde eleves.voir à brancher. | e-mail à une famille ajouté (contacter_famille), textes corrigés (6b891a5f9c). Reste : fusion de main après #738, remesure dans la coque."
+      "preuve": "Pages Élèves, Familles, Famille (arbre) ; 38 tests verts ; captures hors coque. Bloqué : socle Dart non fusionné (branche -dart-socle, PR en cours), conflit avec main ; garde eleves.voir à brancher. | e-mail à une famille ajouté (contacter_famille), textes corrigés (6b891a5f9c). Reste : fusion de main après #738, remesure dans la coque. Fusionnée par #736 (le 29/11)."
     },
     {
       "id": "V1-E-ELEVES-FAMILLES-B",
@@ -303,10 +303,10 @@
       "depend_de": [
         "V1-SOCLE"
       ],
-      "statut": "pr_ouverte",
+      "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-e-dossier-eleve",
       "pr": 742,
-      "preuve": "Dossier : en-tête, placement conseillé (3 bandes), K1-K5 avec aperçu, journal, e-mail ; 31 tests ; captures ge-dossier-eleve. Reprise : apercu_correction aligné sur #731, e-mail via contacter_famille, notes internes (#743), ports de #738 après fusion."
+      "preuve": "Fusionnée 3d59aa519d (CI verte). Ligne d'un élève → dossier pleine page (fin de la feuille d'aperçu pour les élèves) ; suppression depuis l'en-tête du dossier ; 12 codes de refus de placement avec phrase d'action. Aucune migration."
     },
     {
       "id": "V1-E-EQUIPE",
@@ -327,7 +327,7 @@
       "id": "V1-MENAGE",
       "vague": 1,
       "lot": "MENAGE",
-      "titre": "Supprimer les pages remplacées, rediriger les anciennes adresses, et ajouter le détecteur de pages mortes",
+      "titre": "Supprimer les pages remplacées, rediriger les anciennes adresses, et ajouter le détecteur de pages mortes ; navigation du domaine Équipe en portrait lue dans sousLiensAdmin (directeur 29/11 : « Équipe de la direction » visible seulement en paysage)",
       "zone": "ecran",
       "modele": "sonnet",
       "depend_de": [
@@ -337,10 +337,10 @@
         "V1-E-ELEVES-FAMILLES-B",
         "V1-E-EQUIPE"
       ],
-      "statut": "a_faire",
+      "statut": "fusionnee",
       "branche": null,
-      "pr": null,
-      "preuve": null,
+      "pr": 753,
+      "preuve": " Fusionnée le 29/11 (c8c980fc60) après CI complète verte (11 travaux, suite Flutter entière en 6 lots) : personnes_page et ses filtres supprimés (/admin/personnes redirige vers /admin/equipe), admissions_page et traitement_page supprimées, sous-navigation des cinq domaines en portrait (dont l'Équipe de la direction), « Demandes des familles » sous Classes, détecteur de pages mortes (plafond 0). Reste : preuve du directeur sur téléphone en portrait.",
       "detecteur": "tool/verifier_pages.dart (zone tool/, lancé par la CI comme verifier_branchement) : chaque route /admin du routeur est soit atteinte par un lien de la barre, d'un écran ou d'un dossier, soit une redirection déclarée ; une route sans lien ni redirection fait échouer la vérification. Liste de tolérance qui ne fait que rétrécir. Décidé par le pilote le 29/11 à 4 h 15 UTC (le directeur : « as-tu pris des mesures ? » ; réponse : aucun outil ne détectait une page morte)."
     },
     {
@@ -571,9 +571,34 @@
     {
       "id": "V2-VITRINE",
       "titre": "Classes vitrines : la famille choisit sa classe par créneau, moteur réutilisé (V12)",
-      "statut": "a_faire",
+      "statut": "en_cours",
       "pr": null,
-      "preuve": "VITRINE.md (e3aaae40fb) : existant (offres, choisir_offre_horaire, regroupement, parcours_offres) jamais servi en production (0 offre publiée) ; cœur private.moteur_classer, portes classes_conseillees (direction) et vitrine_pour_eleve (famille, liste blanche de clés) ; VT-1..14 arbitrés. Lots VT-S1, VT-F, VT-D après installation MOTEURS + PLACEMENT."
+      "preuve": "VITRINE.md (e3aaae40fb) : existant (offres, choisir_offre_horaire, regroupement, parcours_offres) jamais servi en production (0 offre publiée) ; cœur private.moteur_classer, portes classes_conseillees (direction) et vitrine_pour_eleve (famille, liste blanche de clés) ; VT-1..14 arbitrés. Lots VT-S1, VT-F, VT-D après installation MOTEURS + PLACEMENT.",
+      "vt_s1": {
+        "pr": 748,
+        "sha": "931ae5bcf5",
+        "etat": "en_prod",
+        "migrations": [
+          "20261210190000",
+          "20261210190100 (réécriture de 2 CHECK, seule exception admise)",
+          "20261210190200 (empreintes classes_conseillees 8a382b15… et moteur_ordonner 3a0f7516…, égales à la production relevée le 29/11)",
+          "20261210190300"
+        ],
+        "limites": "Critère 9 non tenu : 290 ms à 500 classes et 200 créneaux (40 ms à 60 classes, 20 ms à l'échelle de la production). Placement direct par la famille non branché (réglage éteint, répond non_branche). Enveloppe de choisir_offre_horaire et groupes.offre_id non faits. Scénarios vitrine hors ci.yml.",
+        "relecture_pilote": "Gardes positives par app_account_valid + peut_decrire_apprenant (fonction existante) sur les deux portes publiques ; CHECK réécrits avec préambule exact et postflight ; lignes existantes compatibles (groupe_souhaite_id nouvelle, NULL).",
+        "preuve": "Fusionnée 92ea90bfa3 (CI verte). Installées le 29/11 : ge_vitrine_reglages 20261129062822, ge_vitrine_source_classe 062833 (réécriture de 2 CHECK, table vide, aucune seconde confirmation), ge_vitrine_coeur 063017, ge_vitrine_portes 063147. 16 fonctions, md5 16/16 égaux ; portes publiques authenticated seul ; app_config 148 → 150 ; gestes 48 → 50. Nouveau md5 de classes_conseillees : c1570d52… Reste : preuve du directeur (avec VT-F et VT-D)."
+      },
+      "vt_f": {
+        "etat": "fusionnee",
+        "pr": 778,
+        "preuve": "Fusionnée le 30/11 (77a459f00d) après CI entièrement verte sur 9f219f41b0 : refaite d'après la maquette (comparaisons relues par le pilote), finitions faites, nombres d'OF-S4a branchés. Restent sans écran : « sorti d'une classe », « deux enfants », choix de rechange (serveur). Aucune offre publiée en production au 30/11 : la vitrine montre l'état « aucune carte » tant que des créneaux ne sont pas publiés."
+      },
+      "vt_d": {
+        "etat": "en_prod",
+        "pr": 749,
+        "preuve": "Fusionnée 8d47047920 (CI verte). Installée le 29/11 : ge_vitrine_direction 20261129092547 ; 3 fonctions (apercu_vitrine_eleve, choix_classe_vitrine, placer_choix_classe), md5 3/3 égaux, authenticated seul ; gestes 50 → 53 ; app_config 150 et demandes 0 inchangés.",
+        "limites": "regroupements_c11bis_admin non remplacé (aucune porte « créer la classe depuis une proposition de regroupements_conseilles ») ; une demande « classe » apparaît aussi comme regroupement d'un élève ; placer ailleurs ne ferme pas la demande ; « Publier ce créneau » sans champ source ; notification à classe_validee non vérifiée."
+      }
     },
     {
       "id": "V1-NOMS-DOUBLES",
@@ -583,11 +608,563 @@
       "zone": "serveur+inscription",
       "modele": "sonnet",
       "depend_de": [],
-      "statut": "en_cours",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-noms-doubles",
+      "pr": 747,
+      "preuve": "Cause prouvée par le code : rien ne recolle un nom ; le titulaire a saisi « X X » (deux fois tapé ou remplissage automatique), aucune question ne lui était posée. Corrections demandées par le pilote (5 h 30 UTC) : retrait de la correction automatique du déclencheur, p_nom obligatoire dans ajouter_enfant_famille, enseignants hors de noms_a_verifier, préambules d'empreinte sur les 5 fonctions réécrites, limite du lien à l'ajout d'un enfant. Fusion de main (#736, #749) faite par le pilote le 29/11 à 10 h 20 UTC (3c7800c5ac) ; citation anonymisée en « X X ». Fusionnée 5f02176170. Installée : ge_noms_doubles 20261129103248 (6 fonctions retouchées, retour arrière prouvé ; F86 égales) ; écart de recopie sur private.nom_mots corrigé par 20261210196000. Le directeur a déjà corrigé un enfant (10 h 24 UTC, corriger_identite, journal).",
+      "decision": "Directeur 29/11 : filtres de noms en double ; « assumer que les enfants sont les fils du tuteur est une erreur ». Arbitrage pilote 4 h 30 UTC : nom et lien demandés pour chaque enfant (ChoiceCardGroup, rien de précoché), motif nom_suppose pour les demandes anciennes, aucune correction automatique, 3 profils corrigés par le geste sur décision du directeur. Branchement du signal dans Élèves et le dossier après #736 et #742."
+    },
+    {
+      "id": "V2-BADGE-EQUIPE",
+      "vague": 2,
+      "lot": "BADGE-EQUIPE",
+      "titre": "Signer les comptes qui représentent l'académie : badge d'équipe calculé par le serveur, noms réservés, explication du badge, annonces par le compte officiel",
+      "zone": "serveur+messagerie",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-E-EQUIPE"
+      ],
+      "statut": "a_faire",
+      "branche": null,
       "pr": null,
       "preuve": null,
-      "decision": "Directeur 29/11 : filtres de noms en double ; « assumer que les enfants sont les fils du tuteur est une erreur ». Arbitrage pilote 4 h 30 UTC : nom et lien demandés pour chaque enfant (ChoiceCardGroup, rien de précoché), motif nom_suppose pour les demandes anciennes, aucune correction automatique, 3 profils corrigés par le geste sur décision du directeur. Branchement du signal dans Élèves et le dossier après #736 et #742."
+      "decision": "Directeur 29/11 : « comment on fait pour signer tous les comptes qui représentent l'académie ? » Arbitrage pilote 29/11 5 h 05 UTC : (1) chaque membre de l'équipe écrit sous son nom avec un badge « Équipe Rewayah » (icône et mot, jamais la couleur seule) rendu par l'application à partir d'un indicateur serveur = membre actif de l'équipe (private.comptes_officiels et private.com_participant existent déjà pour Praxis), retiré à la seconde où la personne quitte l'équipe ; posé une fois dans l'en-tête partagé des conversations et la bulle (MESSAGERIE-MATRICE) ; (2) noms réservés vérifiés par le serveur à chaque saisie ou changement de nom : Rewayah, Direction, Administration, Praxis, Staff, Officiel, « # » et les imitations du badge (coches, emoji), en fr, ar et en ; (3) toucher le badge explique : membre de l'équipe depuis telle date, et l'académie ne demande jamais un paiement hors de l'application ni un mot de passe ; (4) les annonces au nom de l'académie partent du compte officiel #Ra_Staff (peu de messages), l'auteur réel gardé au journal ; les conversations restent nominatives ; (5) communautés plus tard : au premier message d'une personne hors équipe, la mention « ne fait pas partie de l'équipe ». Constat : aucun filtre de noms réservés n'existe aujourd'hui."
+    },
+    {
+      "id": "V2-LIEN-ENFANT",
+      "vague": 2,
+      "lot": "LIEN-ENFANT",
+      "titre": "Lien titulaire-enfant rangé sur l'élève lui-même et demandé aussi à l'ajout d'un enfant depuis « Ma famille » (fonction Edge creer-profil-enfant)",
+      "zone": "serveur+edge+foyer",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-NOMS-DOUBLES"
+      ],
+      "statut": "a_faire",
+      "branche": null,
+      "pr": null,
+      "preuve": null,
+      "decision": "Arbitrage pilote 29/11 5 h 30 UTC (N1) : le lien sert à l'arbre et au dossier ; capturé à l'inscription par #747, pas encore à l'ajout d'un enfant."
+    },
+    {
+      "id": "V1-BRANCHER-NOMS",
+      "vague": 1,
+      "lot": "BRANCHER-NOMS",
+      "titre": "Pastille « Nom à vérifier » dans Élèves et Familles, ligne « Corriger le nom » et lien de l'enfant dans le dossier",
+      "zone": "ecran",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-NOMS-DOUBLES",
+        "V1-E-ELEVES-FAMILLES",
+        "V1-E-ELEVES-FAMILLES-B"
+      ],
+      "statut": "fusionnee",
+      "branche": null,
+      "pr": 751,
+      "preuve": "Fusionnée 58e0a9b442 (CI verte, 6 lots). Pastille et vue « Noms à vérifier » (Élèves, Familles), geste « Corriger le nom » (dossier, carte du titulaire), lien de l'enfant (dossier, arbre). Aucune migration. Reste : le directeur corrige les 2 profils « X X » restants par le geste.",
+      "decision": "Section « Branchement à faire » de #747."
+    },
+    {
+      "id": "V2-VITRINE-SUITE",
+      "vague": 2,
+      "lot": "VITRINE-SUITE",
+      "titre": "Suites de la vitrine : créer une classe depuis une proposition du moteur, demande « classe » hors des regroupements c11bis, fermeture de la demande quand l'élève est placé ailleurs, champ source des regroupements, notification à classe_validee",
+      "zone": "serveur+admin_regroupements",
+      "modele": "sonnet",
+      "depend_de": [
+        "V2-VITRINE"
+      ],
+      "statut": "a_faire",
+      "branche": null,
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "V1-CORRECTIFS-FAMILLE",
+      "vague": 1,
+      "lot": "CORRECTIFS-FAMILLE",
+      "titre": "Page d'une famille (lire_famille STABLE → 405), « Ouvrir la famille » vers la liste, nom_mots non conforme",
+      "zone": "serveur+ecran",
+      "modele": "pilote",
+      "depend_de": [],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-correctifs-famille",
+      "pr": 750,
+      "preuve": "Causes prouvées : journaux API 29/11 10 h 26-10 h 29 UTC (lire_famille 405 en boucle), code des liens (ancienne adresse Personnes redirigée vers la liste), md5 de nom_mots (9a1eb43b… contre 330ac76a…). Signalé par le directeur en vidéo le 29/11 à 10 h 30 UTC. Fusionnée b0643ca4e4 (CI verte). Installée par le pilote : ge_correctifs_famille 20261129111625 ; lire_famille VOLATILE (corps inchangé, md5 66b3f908…), droits inchangés ; nom_mots = fichier (330ac76a…) ; app_config 150 et profiles 738 inchangés. Reste : le directeur ouvre une famille depuis le dossier."
+    },
+    {
+      "id": "V1-EQUIPE-INVITER-EXISTANT",
+      "vague": 1,
+      "lot": "EQUIPE-INVITER-EXISTANT",
+      "titre": "Inviter dans l'équipe une personne déjà inscrite (enseignant, candidat, comptable), avec consentement ; retrouver « Inviter »",
+      "zone": "serveur+admin_equipe_direction",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-E-EQUIPE"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-inviter-existant",
+      "pr": 752,
+      "preuve": " Fusionnée 935e891e45 (CI verte après correction du test d'aperçu d'image, pumpAndSettle remplacé par des pas fixes). Installée par le pilote : ge_equipe_inviter_existant 20261129153318 ; 10 fonctions au md5 attendu (corps du fichier ; inviter_collaborateur = retouche attendue 93e2e9d4…) ; anon sans EXECUTE ; profils 739, capacités 0, app_config 150 inchangés ; gestes 55 → 59. Reste : preuve du directeur (inviter une enseignante déjà inscrite ; un enseignant avec une capacité entre dans le bureau).",
+      "decision": "Directeur 29/11 : « Inviter un membre de l'équipe, je ne vois plus cela. En plus il faut que le backend permette d'inviter quelqu'un qui est déjà inscrit comme un enseignant ou candidat. » Arbitrage pilote 11 h UTC : rôle conservé, capacités ajoutées au compte existant après acceptation par la personne ; compte de famille refusé ; deux chemins dans la feuille d'invitation ; bouton aussi depuis la liste des enseignants."
+    },
+    {
+      "id": "V1-FAMILLE-GESTES",
+      "vague": 1,
+      "lot": "FAMILLE-GESTES",
+      "titre": "Page Famille : une personne, une carte ; gestes de comptes sur chaque carte (K2 tuteur seulement, rétablir, K3, K4, K5) ; geste serveur « devient élève » (K9) ; lire_famille expose rôle et profil retiré ; geste « Profil en double » (K11, migration 20261210198100) et son inverse",
+      "zone": "serveur+ecran",
+      "modele": "opus",
+      "depend_de": [],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-famille-gestes",
+      "pr": 754,
+      "preuve": "Demande du directeur 29/11 (titulaire tutrice seulement). Causes prouvées en lecture seule : profil d'élève créé à l'inscription par « Je suivrai aussi des cours » ; K2 accepte le cas ; gestes seulement dans le dossier ; carte « Adulte qui apprend » sans nom ; « Rétablir » proposé nulle part. Migration prévue 20261210198000. Ajout 14 h 30 UTC (directeur : trois familles réelles) : une adulte en double avec un profil enfant à son nom, facturée deux fois en novembre (65 $ + 50,60 $, rien de financé) ; un enfant en double sans historique ; « Supprimer ce compte » n'annule aucune facture. Relecture indépendante (opus) : 2 bloquants (rôle du double non contrôlé ; paiement Stripe en cours) et 6 mineurs, corrigés ; revérifiée par exécution, rien de bloquant. Fusionnée cadd0ab826 (CI verte). Installée par le pilote : ge_famille_gestes 20261129161102 puis ge_profil_double 20261129161337 ; 17 empreintes md5(prosrc) identiques à celles de l'agent et du relecteur ; anon sans EXECUTE ; profils 739/730, élèves actifs 25, factures 11 (0 annulée), corrections 7, app_config 150 inchangés ; gestes 59 → 62. Reste : preuve du directeur sur les 4 familles ; suivi V1-DOUBLE-VERROUS (ordre des verrous, rangARevoir de toute la famille)."
+    },
+    {
+      "id": "V1-INSCRIPTION-APPREND-AUSSI",
+      "vague": 1,
+      "lot": "INSCRIPTION-APPREND-AUSSI",
+      "titre": "Inscription : le lien « Je suivrai aussi des cours » dit sans ambiguïté que l'adulte devient élève ; rappel et retour en arrière avant l'envoi",
+      "zone": "ecran",
+      "modele": "sonnet",
+      "depend_de": [],
+      "statut": "fusionnee",
+      "branche": "claude/student-management-redesign-c8uhaq-inscription-aussi",
+      "pr": 755,
+      "preuve": "Cause de la demande du 29/11 : lien ambigu pour un parent, à côté de « Ajouter un autre élève ». Fusionnée 548a9e0fe4 (CI verte, sans migration). Lien : « Je m'inscris aussi comme élève » ; au récapitulatif d'une inscription famille : « Vous serez aussi élève : un profil d'élève sera créé pour vous, avec vos réponses. » et « Je ne serai pas élève ». Textes rédigés par l'agent, à valider par le directeur. Ligne R47 de RETOURS-TERRAIN-INSCRIPTIONS."
+    },
+    {
+      "id": "V1-DOUBLE-VERROUS",
+      "vague": 1,
+      "lot": "DOUBLE-VERROUS",
+      "titre": "Profil en double : verrous des commandes et de la facturation pris avant ceux du foyer (interblocage reproduit par la relecture) ; rangARevoir comparé à toute la famille",
+      "zone": "serveur",
+      "modele": "opus",
+      "depend_de": [
+        "V1-FAMILLE-GESTES"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-double-verrous",
+      "pr": 757,
+      "preuve": "Relecture du 29/11 : interblocage avec le webhook Stripe et avec fac_emettre_facture (transaction victime annulée, aucune donnée faussée). Migration prévue 20261210198200. Ordre retenu par l'agent (l'ordre prescrit créait deux nouveaux interblocages, reproduits) : verrou consultatif du foyer, commandes en cours de la famille, facturation, puis foyer et profils ; état relu, refus etat_incompatible/etat_change. Relecture indépendante : rien de bloquant (4 cas à deux sessions verts). Fusionnée 937007024f. Installée : ge_double_verrous 20261129171558 ; retirer_profil_double 629eadad…, ge_double_effets 1f712581… (identiques agent et relecteur) ; factures annulées 0 et corrections 7 inchangées. Reste ouvert (mineur, connu) : interblocage possible avec enregistrer_paiement du gardé (paiement annulé en entier, à ressaisir)."
+    },
+    {
+      "id": "V1-ELEVES-PAR-FAMILLE",
+      "vague": 1,
+      "lot": "ELEVES-PAR-FAMILLE",
+      "titre": "Élèves, vue « Par famille » : une carte par famille (l'en-tête ouvre la famille, une ligne par élève ouvre le dossier), plus de « Voir la famille » ni de pli, pluriel juste, « Sans classe » une seule fois, grille sur ordinateur",
+      "zone": "ecran",
+      "modele": "sonnet",
+      "depend_de": [],
+      "statut": "fusionnee",
+      "branche": "claude/student-management-redesign-c8uhaq-eleves-par-famille",
+      "pr": 756,
+      "preuve": "Directeur 29/11 (capture) : « pourquoi 3 liens […] on dirait un document PDF […] les cartes une par famille, c'est ça ? » Fusionnée d10a1172e7 (CI verte) ; pied de liste au pluriel juste."
+    },
+    {
+      "id": "V1-FACTURE-APRES-VERROU",
+      "vague": 1,
+      "lot": "FACTURE-APRES-VERROU",
+      "titre": "fac_emettre_facture : revérifier profil et profil d'élève non datés après le verrou de facturation (course reproduite : facture a_financer réémise pour un double tout juste retiré)",
+      "zone": "serveur",
+      "modele": "opus",
+      "depend_de": [
+        "V1-DOUBLE-VERROUS"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-facture-apres-verrou",
+      "pr": 759,
+      "preuve": "Relecture du 29/11 (vraies fonctions, deux sessions). Migration prévue 20261210198300. Aucune règle d'argent nouvelle. Course reproduite avant (2 cas rouges), absente après (3 cas verts, 3 fois) ; condition relue = celle lue avant le verrou (vérifié en production). Fusionnée 6e44721035. Installée : fac_emettre_apres_verrou 20261129175752 ; md5(prosrc) 86c81694… → 625bd43b… (vérifié par le postflight et après) ; droits {postgres=X/postgres} ; factures 11 (0 annulée) inchangées. Reste connu, accepté : K2 ne prend pas le verrou de facturation (K2 ne touche pas le mois courant)."
+    },
+    {
+      "id": "V1-GESTES-SUITE",
+      "vague": 1,
+      "lot": "GESTES-SUITE",
+      "titre": "Essai du directeur 29/11 : bourse équivalente du double fermée par le geste (sinon « bourse à reporter ») ; après un geste qui retire le profil d'élève, retour à la famille (plus d'écran « introuvable ») ; état introuvable du dossier corrigé",
+      "zone": "serveur+ecran",
+      "modele": "opus",
+      "depend_de": [
+        "V1-DOUBLE-VERROUS"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-gestes-suite",
+      "pr": 762,
+      "preuve": "Production 29/11 : refus historique_a_fusionner (bourses=1) pour la famille A, bourse identique sur le profil gardé ; K2 fait à 17 h 30 UTC puis écran « Cette fiche est introuvable ». Migration prévue 20261210198400. Fusionnée le 29/11 (f4d085e057) ; migration 20261210198400 installée en production le 29/11 (version 20261129184407) : md5 vérifiés (ge_double_historique 15aeba54, ge_double_verif 4d9aef97, ge_double_effets 3cdf5914, retirer_profil_double a8e036b2, retablir_profil_double e4871a8e, ge_double_bourse_equivalente 5b07ed89 ; apercu_correction inchangée 249bfd8c) ; données inchangées (3 bourses actives, 9 corrections). Reste : le directeur refait « Profil en double » sur la famille A."
+    },
+    {
+      "id": "V1-RECHERCHE-LISTES",
+      "vague": 1,
+      "lot": "RECHERCHE-LISTES",
+      "titre": "Recherche des listes GE : champ qui garde le focus, liste précédente gardée pendant le chargement, envoi 500 ms après la frappe ou à la touche Rechercher ; « Sans classe » en double sur téléphone",
+      "zone": "ecran",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-ELEVES-PAR-FAMILLE"
+      ],
+      "statut": "fusionnee",
+      "branche": "claude/student-management-redesign-c8uhaq-recherche-listes",
+      "pr": 760,
+      "preuve": "Vidéo du directeur 29/11 : la page entière se recharge à chaque lettre, le clavier se ferme, un toucher tombe sur un autre élève. Fusionnée a8673f8467 (CI verte, sans migration). Liste gardée pendant le chargement, champ sous clé globale, 500 ms ou touche Rechercher, « Sans classe » une fois. Non prouvé : fermeture du clavier sur un vrai téléphone (le test ne la reproduit pas) ; preuve du directeur."
+    },
+    {
+      "id": "CL-ETUDE",
+      "vague": 1,
+      "lot": "CL-ETUDE",
+      "titre": "Étude du domaine des classes et du moteur d'offre (docs/current/GESTION-CLASSES/)",
+      "zone": "doc",
+      "modele": "opus",
+      "depend_de": [],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq",
+      "pr": null,
+      "preuve": "Écrite (d6e7f2891f) ; relecture Fable en cours ; décisions D1-D12 au directeur après relecture. 30/11 : relecture Fable faite (82fcd84622), corrections retenues ; D7, D9, D10 décidés ; D1-D6, D8, D11-D14 attendent le directeur. Chiffres créneau par créneau : OFFRE-CHIFFRES-2026-11-29.md (section du 30/11). 30/11 vers 20 h UTC, directeur : « tu te trompes quelque part sur les combinaisons des classes. laisse tomber, et continue sur les implémentations. […] beaucoup de choses sur les classes sont déjà en place » : les chiffres d'OFFRE-CHIFFRES sont contestés par le directeur et laissés en l'état."
+    },
+    {
+      "id": "CL-S1",
+      "vague": 1,
+      "lot": "CL-S1",
+      "titre": "Correctifs classes : éligibilité des enseignants (AR2), parité de la photo moteur-porte, nom de la banque au genre fixé (AR3)",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "CL-ETUDE"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-cl-s1",
+      "pr": 763,
+      "preuve": "Production 29/11 : 448 comptes éligibles pour 4 candidatures confirmées ; moteur et porte lisent deux photos différentes. Migration prévue 20261210198500. PR #763. Relecture du 29/11 : AR2 et AR3 justes ; photo BLOQUANTE : la vraie photo d'un enfant est student_profiles.avatar_storage_key (poser_photo_eleve, photo_source) ; la porte, ge_signaux et la vitrine lisent profiles.photo_storage_key, jamais écrit pour un mineur. Production : réglage photo_enfant_obligatoire = true, 12 mineurs, 2 photos réelles, 0 dans profiles : la porte refuse aujourd'hui tout mineur. Correction relancée dans la même PR : une seule source pour la porte, les signaux, la vitrine et le moteur ; remplaçant non recruté refusé (mineur). Relecture 2 (69e6a2a126) : installable, 53 suites vertes, parité 0 divergence (13 sans la migration). CI verte (11 travaux). Fusionnée le 29/11 (5ed6ee5733) ; migration 20261210198500 installée en production le 29/11 (version 20261129191921) : 17 md5 vérifiés identiques à l'agent et au relecteur (porte f787f59b, ge_placement_refus 89a70e6b, moteur_sujets ef51d065, photo_eleve_cle e3ab8e8a, enseignant_recrute 6bdd9109...) ; remplacants_possibles_seance inchangée (eb2ac900) ; aucune donnée touchée (journal nom_banque 0, 4 classes ouvertes) ; 2 enfants sur 12 vus avec leur photo (0 avant) ; les 5 enseignants qui passaient la porte restent recrutés. Mineur noté : lister_arrivees ne filtre pas sp0.deleted_at (sans effet)."
+    },
+    {
+      "id": "OF-S1",
+      "vague": 1,
+      "lot": "OF-S1",
+      "titre": "La liste « Entretiens à faire en premier » (lecture serveur pour la direction) : candidats prêts rangés par ce qu'ils débloquent (femmes d'abord pour les filles et les femmes, personnes débloquées, heures, ancienneté)",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "CL-S1"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-of-s1",
+      "pr": 764,
+      "preuve": "Relecture indépendante en trois passes (29/11) : performance corrigée (460 ms puis 48 à 68 ms par page, 400 candidats et 50 élèves), porte des missions (lire ET planifier_entretien), recrutés au plafond par les aides de la porte, ordre arbitré par le pilote (personnes débloquées avant l'ancienneté), mêmes résultats que la v1. CI verte. Fusionnée le 29/11 (4d0a5b5cf3) ; migration 20261210198600 installée le 29/11 (version 20261129223010) : entretiens_a_faire bb144d572ea5d2a51d89a0dcd37ffba6, of_cote 7bb5a726a2b1efd246a817670f33d9ce, STABLE, anon refusé. Reste : scénario à ajouter à ci.yml (zone du directeur) ; écran OF-E0."
+    },
+    {
+      "id": "PERF-S",
+      "vague": 1,
+      "lot": "PERF-S",
+      "titre": "Performance côté serveur avant l'ouverture : messagerie (liste des fils, non-lus, conversations d'un objet, liste par pages), listes de la direction (comptes par rôle, dossiers en attente, indicateurs, enseignants, élèves) et moteur des enseignants ; mêmes réponses en moins de temps",
+      "zone": "serveur",
+      "modele": "opus",
+      "depend_de": [
+        "OF-S1"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-perf-s",
+      "pr": 767,
+      "preuve": "Ordre du directeur du 29/11 (22 h 50). Relecture indépendante (30/11) : 0 écart de réponse sur les trois migrations (messagerie : 29 personnes et 28 fils des 6 types, puis 11 003 comptes, 5 000 fils, 50 000 messages ; listes : 11 003 comptes, ordre complet comparé ; moteur : 73 appels, puis 7 fuseaux dont un invalide), 0 mot d'effacement, droits et attributs inchangés. CI verte. Fusionnée le 30/11 (3407c1fb5e) ; migrations 20261210199500, 199600 et 199700 installées le 30/11 (versions 20261130010809, 20261130011027, 20261130011232) ; 16 md5 vérifiés en production après installation, index com_fils_activite_idx présent. NON PROUVÉ : aucune mesure de temps en production (base presque vide) ; restent au-dessus du budget com_lister_fils pour la direction (contrat : tous les messages), comptes_admin_par_role (toute la liste) et enseignants_conseilles (attend OF-S2). La liste par pages com_lister_fils_resume n'est lue par aucun écran tant que PERF-C n'est pas fusionnée. Le lot H1 part du nouveau corps d'enseignants_conseilles (dd531a9f)."
+    },
+    {
+      "id": "EQUIPE-UNE-ENTREE",
+      "vague": 1,
+      "lot": "EQUIPE-UNE-ENTREE",
+      "titre": "Une seule porte pour donner des droits à l'équipe : « Inviter une personne » porte aussi la mission de recrutement (donnée à l'acceptation) ; « Accorder une mission » et sa liste de tous les comptes disparaissent ; une seule liste de l'équipe ; un enseignant ou un comptable porteur de mission ouvre les Candidatures de sa mission",
+      "zone": "serveur et écrans",
+      "modele": "opus",
+      "depend_de": [
+        "PERF-S"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-equipe-entree",
+      "pr": 770,
+      "preuve": "Constat du pilote en production le 30/11, après le message du directeur (« un parcours de combattant […] je pense qu'il y a un doublon quelque part ») : aucune invitation enregistrée pour le compte de test ; une mission accordée directement le 30/11 à 00 h 01 UTC par « Accorder une mission » (liste de tous les comptes, sans acceptation ni avis) ; un enseignant porteur de mission n'a aucun chemin vers les Candidatures (mes_capacites ignore les missions, le routeur n'ouvre la direction que par les capacités). Agent lancé le 30/11 ; relecture indépendante prévue (droits). Fusionnée (#770) puis installée en production le 30/11 (version 20261130103914) : table privée des invitations à mission (RLS, aucun droit d'API), 22 fonctions dont 3 publiques, 8 retouchées, déclencheur sur invitations_associe ; empreintes md5 vérifiées en production (mes_capacites, lister_collaborateurs, repondre_invitation_equipe, ge_equipe_mission_accorder, ge_equipe_direction_valide). Reste la preuve du directeur en production."
+    },
+    {
+      "id": "OF-E0",
+      "vague": 1,
+      "lot": "OF-E0",
+      "titre": "L'écran « Entretiens à faire en premier » (Candidatures, menu « File ») sur la lecture serveur OF-S1",
+      "zone": "écrans",
+      "modele": "opus",
+      "depend_de": [
+        "OF-S1"
+      ],
+      "statut": "fusionnee",
+      "branche": "claude/student-management-redesign-c8uhaq-of-e0",
+      "pr": 765,
+      "preuve": "CI verte sur 5b43939498 après correction de quatre textes (règles K-59, élision, insécable, graphie arabe) ; fusion simulée sur main à jour, slang sans écart. Fusionnée le 30/11 (f2684335ab). Aucune migration. À prouver par le directeur en production."
+    },
+    {
+      "id": "F0",
+      "vague": 1,
+      "lot": "F0",
+      "titre": "Les menus d'heure des classes proposent 0 h à 23 h (nuit comprise), affichées « 17:00 »",
+      "zone": "écrans",
+      "modele": "sonnet",
+      "depend_de": [],
+      "statut": "fusionnee",
+      "branche": "claude/student-management-redesign-c8uhaq-f0",
+      "pr": 766,
+      "preuve": "CI verte sur 714dd62303 (le test du formulaire L2 lit désormais le libellé du menu au lieu de « 17 h » recopié). Fusionnée le 30/11 (afa5fdcf10). Aucune migration. Les minutes attendent H1 (serveur)."
+    },
+    {
+      "id": "PORTRAIT-LIENS",
+      "vague": 1,
+      "lot": "PORTRAIT-LIENS",
+      "titre": "Au téléphone en portrait, le tiroir Menu montre toutes les pages de chaque domaine ; une seule liste des pages par domaine, portée par la coquille",
+      "zone": "écrans",
+      "modele": "opus",
+      "depend_de": [],
+      "statut": "fusionnee",
+      "branche": "claude/student-management-redesign-c8uhaq-portrait-liens",
+      "pr": 768,
+      "preuve": "Cause globale : en portrait la coquille n'affiche pas le panneau, chaque page recopiait sa liste (Classes et Communications divergeaient). CI verte sur 3dc2a43615 ; fusion simulée sur main à jour, 227 tests de navigation et du nouvel écran verts. Tests de rendu par rôle (élève, élève adulte, tuteur, enseignant, contrôleur, comptable, direction, associé, bureau restreint). Fusionnée le 30/11 (4f794131ac). RESTE : 53 poses manuelles de la sous-navigation (elles lisent la même table) ; compte candidat non testé (pas de coquille de domaine)."
+    },
+    {
+      "id": "PERF-C",
+      "vague": 1,
+      "lot": "PERF-C",
+      "titre": "Performance côté application : onglet caché sans relecture, non-lus légers, liste des fils par pages, photos regroupées",
+      "zone": "écrans et adaptateurs",
+      "modele": "opus",
+      "depend_de": [
+        "PERF-S"
+      ],
+      "statut": "fusionnee",
+      "branche": "claude/student-management-redesign-c8uhaq-perf-c",
+      "pr": 769,
+      "preuve": "Relevé en production (29/11) : 96 personnes avec une session active en 24 h, 91 candidats sur 93 lecteurs de la messagerie. Livré : onglet caché sans relecture (direction ≈ 173 appels/h → 0 ; candidat 34 → 0, comptés par tests), non-lus légers pour candidats et enseignants, liste des Messages par pages de com_lister_fils_resume sans perte (« Non lus », « Nouveaux », recherche et Accueil lisent les pages suivantes au besoin ; régression relevée par le pilote et corrigée : 598 fils de la direction), photos regroupées (50 avatars en 1 appel, URL signées groupées). CI verte sur 13465a5103, main inclus. Fusionnée le 30/11 (05ff77f363). Aucune migration. NON PROUVÉ en production. RESTE (lot serveur) : Accueil (4 lister_candidatures), comptes_admin_page, recherche des fils au serveur, aperçu du dernier non-lu, validité des URL de photo ; abonnements temps réel encore ouverts onglet caché ; chute du canal de la direction inexpliquée."
+    },
+    {
+      "id": "LIVRES-1",
+      "vague": 1,
+      "lot": "LIVRES-1",
+      "titre": "Moteur des livres : ressources lourdes (polices du Coran, pages, documents) téléchargées au bon moment, gardées sur l'appareil, hors ligne, sans charge sur la base",
+      "zone": "écrans",
+      "modele": "opus",
+      "depend_de": [],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-livres",
+      "pr": 771,
+      "preuve": "Accord du directeur le 30/11 (« ne supprime pas le mushaf […] télécharger tout cela sur l'appareil du user […] au bon moment »). Le fichier des dépendances Flutter est refusé aux agents par le garde-fou : le diff des polices sera appliqué par le directeur. Appliqué par le directeur le 30/11 (polices du Coran passées de fonts à assets) ; verifier_jetons accepte désormais un commentaire YAML en fin de ligne (deux tests). PR #771 en attente de la CI après FAC-C-DATE. Fusionnée le 30/11 (#771, 0c7b47e2ce) après CI entièrement verte sur 3179bd8bd8 (main fusionnée dedans, verifier_jetons, verifier_branchement et dart analyze relancés : 0 violation, 0 remarque). En production le 30/11 (build 1812) : manifeste des polices sans UthmanicHafs ni UthmanTahaNaskh, les deux fichiers servis à la demande (200, 301 Ko et 165 Ko). Reste la preuve du directeur : ouvrir le Mushaf."
+    },
+    {
+      "id": "FAC-C-DATE",
+      "vague": 1,
+      "lot": "FAC-C-DATE",
+      "titre": "Construction de la base à partir du 01/12 : deux migrations installées datées par la date du jour, qui cassaient la CI dès le 01/12 ; dates figées à celles de la production (accord du directeur du 30/11)",
+      "zone": "serveur",
+      "modele": "opus",
+      "depend_de": [],
+      "statut": "fusionnee",
+      "branche": "claude/student-management-redesign-c8uhaq-fac-c-date",
+      "pr": 773,
+      "preuve": "Accord du directeur le 30/11 (« Oui, modifie-les »). Production inchangée : schema_migrations porte remb14 en 20261103034610 et paiement_famille_prix en 20261126235758, ces fichiers n'y sont jamais rejoués. CI « Migrations applicables » verte sur ceb28d7a67 ; scénario remb14_delai prouvé à 4 instants de mars. Fusionnée le 30/11 (#773, faea1a6ec5) après CI entièrement verte sur ceb28d7a67 (migrations, 6 lots Flutter, build web, captures R3). Aucune installation en production : ces deux migrations y sont déjà, sous leurs versions horodatées."
+    },
+    {
+      "id": "OUVERTURE-HORS-LIGNE",
+      "vague": 1,
+      "lot": "OUVERTURE-HORS-LIGNE",
+      "titre": "Ouverture instantanée et sans réseau : le code de l'application gardé sur l'appareil par un worker unique (fondu avec celui des notifications), jamais une donnée de compte, changement de compte intact, interrupteur d'urgence",
+      "zone": "web",
+      "modele": "opus",
+      "depend_de": [
+        "LIVRES-1"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-ouverture",
+      "pr": 774,
+      "preuve": "Accord du directeur le 30/11 (« on peut avancer maintenant », condition : changer de compte sur le même appareil continue de marcher). Agent lancé le 30/11. PR #774 relue par le pilote (même origine, GET, sans Range ni Authorization, jamais Supabase ni le site public ni /livres/, ne supprime que ses caches, push inchangé, interrupteurs doux et total). Mesures locales (téléphone ralenti) : 2e ouverture 5,0 → 3,8 s, hors ligne 3,3 s, 1re ouverture inchangée (30 s) et sans rechargement. Choix du pilote : la 1re ouverture après une mise en production sert la nouvelle version (le directeur prouve juste après chaque fusion). Fusionnée le 30/11 (c0f7c43114) après CI entièrement verte sur 6441086f2e. Non prouvé : Safari, Firefox, vrais comptes, vrai push. En production le 30/11 (build 1815), vérifié par le pilote dans Chromium en visiteur anonyme : worker push_worker.js?v=0.2.0+1815-…&m=chromium actif, version « prête » dans rewayah-ouverture-v-…, 2e ouverture en ligne 0,7 s (ordinateur rapide), ouverture en mode hors ligne : l'écran d'accueil s'affiche avec le bandeau « Pas de réseau ». Le job Supabase de cette fusion a échoué à l'installation de l'outil (limite de requêtes de GitHub), sans lien avec le diff : aucune fonction Edge ne change. Reste la preuve du directeur (6 points de OUVERTURE-HORS-LIGNE.md)."
+    },
+    {
+      "id": "LIVRES-2",
+      "vague": 1,
+      "lot": "LIVRES-2",
+      "titre": "Texte du Coran et mise en page de Médine en fichiers versionnés servis et gardés par le moteur des livres : lire une page = zéro requête en base, 4 Mo de JavaScript en moins",
+      "zone": "écrans et web",
+      "modele": "opus",
+      "depend_de": [
+        "LIVRES-1"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-livres-2",
+      "pr": 775,
+      "preuve": "Ordre du directeur du 30/11 (« sans surcharger la base […] adaptée à des milliers de users »), gains 1 et 2 du §5 de LIVRES-MOTEUR.md. Agent lancé le 30/11 ; preuve exigée d'un texte identique à l'octet (6 236 versets, sha256) et de pages identiques au pixel. PR #775 : 4 fichiers de tests rouges sur d5f4c23fbf (une vraie régression, « Composition approchée » retirée, corrigée dans le code ; trois tests qui supposaient une page illisible, ramenés au vrai chemin d'échec du moteur, tests inchangés). Contrôle du pilote en production, en lecture seule : md5 des 6 236 versets (sourate:verset:page, texte) = 4c47c35e7d948c780a644750480bc0f1, identique au md5 des fichiers de la PR, dont le sha256 local rend 4bdc7a81… comme l'agent ; sourates, juz et pages par juz identiques (md5). Mesures locales : 1re ouverture du Mushaf 8,8 → 5,6 s, 10 → 0 requête en base, 987 → 469 Ko ; 0 pixel différent sur 12 paires. Choix du pilote (DECISION-ACCES-RESSOURCES, classe A) : le texte Tanzil devient un fichier public, licence CC BY 3.0 recopiée mot pour mot. Fusionnée le 30/11 (1343b2537a) après CI entièrement verte sur 972343b1d1. Aucune migration, rien supprimé en base. Incident après fusion : le déploiement a échoué à l'étape « Teste et construit le site public » (test des versets des articles qui lisait encore lib/core/tc_coran/donnees/*.g.dart : 0 verset au lieu de 6 236). Production restée sur la version 1815, sans dommage. Correctif du pilote : PR #776 (source des versets = web/livres/madina15-p*.json, mêmes 6 236 versets mot pour mot, 174 tests du site OK). #776 fusionnée (e7032d0e3a), déploiement vert : production en version 1821 le 30/11. Les 64 fichiers web/livres servis par app.rewayahacademy.com sont identiques octet pour octet à ceux du dépôt (sha256). Reste la preuve du directeur : ouvrir le Mushaf, tourner des pages, rouvrir une page vue en mode avion."
+    },
+    {
+      "id": "DETTE-CI-SITE",
+      "vague": 1,
+      "lot": "DETTE-CI-SITE",
+      "titre": "Les tests du site public ne tournent que dans le déploiement (flutter-deploy.yml), pas dans la CI des PR (ci.yml) : une PR verte peut bloquer la mise en production",
+      "zone": ".github (interdite aux agents)",
+      "modele": "opus",
+      "depend_de": [],
+      "statut": "bloque",
+      "branche": null,
+      "pr": null,
+      "preuve": "Constaté le 30/11 avec #775 (CI verte, déploiement rouge). Correction : ajouter « python3 -m unittest discover -s site-public/tests » à ci.yml, zone interdite ; le directeur ne touche plus à GitHub. En attendant, le pilote lance ces tests lui-même avant de fusionner toute PR qui touche web/livres, site-public ou le Coran."
+    },
+    {
+      "id": "CL-S2",
+      "vague": 1,
+      "lot": "CL-S2 LECTURES",
+      "titre": "Phase et signaux d'une classe, lister_classes à curseur, dossier_classe, compteurs de la barre, moteur inverse eleves_conseilles_classe (ETUDE-DOMAINE classes §2, §4, §6)",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "CL-S1"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-cl-s2",
+      "pr": 777,
+      "preuve": "Fusionnée le 30/11 (20282d3a28) après CI entièrement verte sur b90affe615 et rejeu du pilote sur Postgres 16 nu (651 migrations, scenarios_cl_s2, cl_s1, moteurs_parite verts). Installée le 30/11 : cl_s2_phase_signaux (20261130194123), cl_s2_lectures (20261130194349), cl_s2_compteurs (un premier envoi perdu sur une erreur 502 du connecteur : vérifié non installé, puis installé), cl_s2_moteur_inverse. Les 10 fonctions ont en production la même empreinte md5 de corps que sur la base de rejeu ; anon sans droit, authenticated sur les 4 fonctions publiques seulement. Serveur seul : rien de visible avant les écrans CL-E1 à CL-E3. Limites : moteur inverse environ 250 ms par élève balayé à 500 classes (balayage 25) ; aSurveiller lu à chaque page (à mesurer)."
+    },
+    {
+      "id": "LIVRES-3",
+      "titre": "Bibliothèque gardée sur l'appareil sous bail de 7 jours (DECISION-ACCES-RESSOURCES-2026-11-30.md)",
+      "statut": "suspendu",
+      "pr": null,
+      "preuve": "Suspendu le 30/11 : le directeur demande de se concentrer sur les chantiers initiaux (classes et inscriptions). Aucune fuite aujourd'hui : les documents ne restent pas sur l'appareil."
+    },
+    {
+      "id": "CL-S3",
+      "titre": "Gestes au socle qui enveloppent l'existant : creer_classe, changer_enseignant_classe, regler_classe, modifier_creneaux_classe, fermer_classe, fixer_date_seance, designer_remplacant, capacité seances.gerer",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-cl-s3",
+      "pr": 779,
+      "preuve": "Fusionnée le 30/11 (bf0902a90e) après CI entièrement verte sur 041e427f78 et rejeu du pilote sur Postgres 16 nu (655 migrations ; scenarios_cl_s3, cl_s2, cl_s1, moteurs_parite, ge_socle, ge_equipe, af_liste_blanche_volatiles, ge_placement verts). Installée le 30/11 : cl_s3_fondations, cl_s3_creer_changer_enseignant, cl_s3_regler_creneaux, cl_s3_fermer_seances. Les 7 gestes ont en production la même empreinte md5 que sur la base de rejeu ; les 13 anciennes fonctions retouchées gardent anon sans droit (0 sur 13) ; seule différence relevée avant la retouche : un commentaire absent du corps installé de designer_remplacant_admin(4 paramètres), sans effet. 43 capacités, 7 gestes au catalogue, aucune donnée touchée (nature_fermeture nulle partout). Relu par le pilote ; relecture Fable non faite (économie demandée par le directeur). Bloqué : partie argent de fermer_classe (D3, D4) ; « débutant » = debut_lettres et lettres_avec_aide (D8 à confirmer) ; R5 non vérifiée au changement de créneau."
+    },
+    {
+      "id": "CL-E2",
+      "titre": "Barre du domaine Classes (CL-E1) et page Classes conforme à la maquette (liste, grille, par horaire, projection) sur lister_classes ; anciennes listes supprimées et redirigées",
+      "zone": "écrans",
+      "modele": "sonnet",
+      "statut": "fusionnee",
+      "branche": "claude/student-management-redesign-c8uhaq-cl-e2",
+      "pr": 781,
+      "preuve": "Fusionnée le 30/11 (41a655b946) après CI entièrement verte sur 8376f23592 : conflit avec main résolu, 5 tests rouges corrigés (navigation ou code, jamais ce qu'ils vérifient), 10 lignes entières visibles à 1280, 1366 et 1440 avec vingt classes ordinaires (9 avec les classes de la maquette), ADM-06 gardée dans la barre. Comparaison liste 1440 relue par le pilote. À prouver par le directeur en production."
+    },
+    {
+      "id": "OF-S4a",
+      "titre": "Nombres de la carte de la vitrine (D9, D10) : nb_enseignants (recrutés et verifications ensemble), nb_langues, langues ; seuil D13 non touché",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-of-s4a",
+      "pr": 780,
+      "preuve": "Fusionnée le 30/11 (4e8b47438f) après CI entièrement verte sur 10787bc502 et rejeu du pilote sur Postgres 16 nu (656 migrations ; of_s4a, les 6 scénarios vitrine, moteurs_parite, of_s1_entretiens, af_liste_blanche_volatiles, cl_s3 verts). Installée le 30/11 (of_s4a_nombres_vitrine) : of_nombres_cartes et vitrine_projeter ont en production la même empreinte md5 que sur la base de rejeu ; aucun droit pour anon ni authenticated. Mesure : 61 à 110 ms par page de 24 cartes (fixture de 400 candidats). Le nombre compte des personnes déclarées, pas disponibles ; porte AR2 inchangée."
+    },
+    {
+      "id": "VITRINE-CRENEAUX-1",
+      "titre": "Cinq premiers créneaux vitrine publiés (enfants, peul et français, heure de Paris), ordre du directeur du 30/11",
+      "zone": "données",
+      "statut": "en_prod",
+      "pr": 782,
+      "preuve": "Fusionnée le 30/11 (ab9c0ef8fc) après CI verte ; installée (vitrine_premiers_creneaux) : 5 offres publiées (peul mer-sam-dim 17 h, mar-jeu-dim 18 h ; français lun-mar-dim 19 h, mer-sam-dim 17 h, mar-ven-dim 20 h), 5 familles en attente prévenues par le déclencheur (5 avis, 5 demandes). Non vu chez une famille par le pilote (la porte exige un compte de famille). 8 élèves sur 11 sans photo : le choix leur demandera d'abord la photo."
+    },
+    {
+      "id": "MIXITE-TEXTES",
+      "titre": "Reprise de la session Combinaisons : décision mixité 6-13, texte aux familles, décision vidéo, étude de capacité",
+      "zone": "doc+i18n",
+      "statut": "fusionnee",
+      "pr": 783,
+      "preuve": "slang sans écart ; test/i18n et ponctuation : 937 réussis. Fusionnée le 30/11 (fb1132fa91) après CI verte."
+    },
+    {
+      "id": "MIX-S1",
+      "titre": "Mixité des enfants limitée à 6-13 ans (porte, gestes, moteurs, textes de la direction) ; réglage laissé éteint",
+      "zone": "serveur",
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-mix-s1",
+      "pr": 784,
+      "preuve": "Fusionnée le 30/11 (8b0832e960) après CI entièrement verte sur 062cf3ce64 (captures R3 ajoutées, conflit avec main résolu par slang). Rejeu du pilote sur Postgres 16 nu : 658 migrations, mix_s1, moteurs_parite, cl_s2, cl_s3, ge_placement, 6 vitrine, of_s4a verts. Installée le 30/11 : mix_s1_limite_13_ans_portes, mix_s1_limite_13_ans_moteurs ; les 10 fonctions ont en production la même empreinte md5 que sur la base de rejeu ; anon sans droit. Aucune classe mixte d'enfants ouverte : aucun élève touché. Réglage classes.mixite_enfants laissé à false (au directeur). Limite : une tranche inconnue n'est pas refusée (1 mineur sans tranche)."
+    },
+    {
+      "id": "VIDEO-SOBRE",
+      "titre": "Règles vidéo du 30/11 (420p, caméras fermées hors parole, désabonnement des pistes) : lot à faire après, sans code",
+      "zone": "salle",
+      "statut": "a_faire",
+      "pr": null,
+      "preuve": "docs/current/DECISION-VIDEO-SOBRE-2026-11-30.md (PR #783). Questions au directeur : 360p ou 420p ; caméra de l'élève fermée par défaut."
+    },
+    {
+      "id": "CL-E3",
+      "titre": "Dossier d'une classe et page de chaque geste (CL-S3) et « Placer un élève » (moteur inverse) ; FicheClasseAdminPage et feuilles remplacées",
+      "zone": "écrans",
+      "modele": "sonnet",
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-cl-e3",
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "OF-CRENEAUX-ADULTES",
+      "titre": "Quatre créneaux vitrine pour adultes (français et peul, heure de Paris)",
+      "zone": "serveur",
+      "statut": "fait",
+      "pr": 785,
+      "preuve": "Migration 20261210203100 installée le 30/11, vérifiée : 9 offres publiées en production."
+    },
+    {
+      "id": "PARCOURS-FAMILLE",
+      "titre": "Refaire le parcours famille du choix de la classe, de bout en bout : jours, puis heures, puis vraie recherche, créneaux, envoi, suivi jusqu'au premier cours ; ce qui manque (genre, photo) demandé sur place ; Retour d'un pas, rien ne se perd",
+      "zone": "écrans",
+      "statut": "fusionne",
+      "pr": null,
+      "preuve": "Directeur, 01/12 : « il faudra refaire le parcours complet pour voir où ça mène, chaque bouton […] Il faut avoir une vision globale ». Constat et parcours proposé : docs/current/GESTION-CLASSES/maquettes/parcours-famille.html. Causes prouvées dans le code : bandeau « fiche à compléter » = genre manquant, envoyé vers « Informations » sans champ genre, par un go() qui perd la vitrine ; jours et heure gardés seulement dans l'écran ; recherche décorative (opacité seule, rien au téléphone, rond vert illisible en sombre) ; tranche d'âge en français dans l'arabe. Aucune demande envoyée en production en 3 jours. Directeur, 01/12 (second message) : publier les 35 combinaisons, activer le moteur, champs déroulants seulement, langage du stock ; repris par VT-STOCK-S et VT-STOCK-E (docs/current/GESTION-CLASSES/VT-STOCK.md)."
+    },
+    {
+      "id": "VT-STOCK-S",
+      "titre": "Moteur de la vitrine : les 35 triplets × heures déclarées par les enseignants, comptés et rangés par pertinence ; choix d'une cellule ; genre renseigné par la famille ; réglage d'activation",
+      "zone": "serveur",
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-vt-stock-s",
+      "pr": 787,
+      "preuve": "Fusionnée le 01/12 (ccad3038). Migrations 20261210205000, 205100, 205200 installées le 01/12 : fichiers identiques à la PR (md5), corps des fonctions vitrine_cellules, vitrine_completer et renseigner_genre_eleve identiques en production (md5 de prosrc) ; vitrine.source_cellules = true. 10/10 cas du scénario sur Postgres nu ; temps 0,38 à 0,49 s sur Postgres nu, non mesuré en production. Scénario pas encore rejoué par la CI : le fichier de la CI est interdit aux agents par le garde-fou."
+    },
+    {
+      "id": "VT-STOCK-E",
+      "titre": "Écrans du parcours famille : genre sur place, jours, heure en un champ déroulant, vraie recherche, places disponibles, photo sur place, envoi, suivi ; anciens écrans supprimés",
+      "zone": "écrans",
+      "statut": "fusionne",
+      "branche": "claude/student-management-redesign-c8uhaq-vt-stock-e",
+      "pr": 788,
+      "preuve": "Fusionnée le 01/12 (0939a6f999), CI verte sur 052bf3a940. Captures docs/current/captures/E2E/VT-STOCK-E/2026-12-01 (32). Revue du pilote : jours un par un, heure en champ déroulant, places disponibles avec le nombre d'enseignants, virgule arabe. Non prouvé : essai du directeur en production ; parcours de bout en bout sur la pile locale non fait (redémarrage du conteneur, agent perdu avant son rapport)."
+    },
+    {
+      "id": "VT-ADMIN-S",
+      "titre": "Vitrine d'un profil vue par la direction (vitrine_profil_direction), créneau publié = place comme une cellule",
+      "zone": "serveur",
+      "statut": "en_prod",
+      "pr": 790,
+      "preuve": "Fusionnée le 01/12 (e44003ef), CI verte sauf un lot (téléchargement sqlite corrompu, fusion autorisée par le directeur). Migration 20261210206000 installée : fichier identique (md5 e672bbfa…), corps vitrine_sujet et vitrine_profil_direction identiques en production, of_nombres_profil vérifié par le bloc déplacé mot pour mot (postflight)."
+    },
+    {
+      "id": "VT-CARTES-E",
+      "titre": "Cartes identiques avec le prix, jour pris visible, onglet direction de la vitrine",
+      "zone": "écrans",
+      "statut": "fusionne",
+      "pr": 791,
+      "preuve": "Fusionnée le 01/12 (92521f16), CI verte. Cartes identiques avec prix, jour pris grisé, onglet Créneaux vitrine de la direction."
+    },
+    {
+      "id": "CY-S1",
+      "titre": "Cycle des demandes, serveur : états, lectures direction, gestes, notifications, capacité réelle, anciennes demandes matching_requests",
+      "zone": "serveur",
+      "statut": "en_prod",
+      "pr": 792,
+      "preuve": "Fusionnée le 01/12 (5b2d51e6), CI verte ; migrations 20261210207000 à 207300 installées (versions 20261201082355/082630/083002/083155), 36 fonctions identiques au rejeu (md5 prosrc), 2 tâches cron, 3 réglages. Aucune fonction appelée en production."
+    },
+    {
+      "id": "CY-E1",
+      "titre": "CY-E1",
+      "zone": "écrans",
+      "statut": "fusionne",
+      "pr": 793,
+      "preuve": "Fusionnée le 01/12 (79241a23), CI verte. Page Demandes de créneaux (Par créneau, Une par une), remplace À ouvrir et Demandes et règles ; règles par élève dans le dossier. Manque : suivi famille sans prise en charge ni contre-proposition (lecture serveur), push des 9 événements, gestes en lot, filtres côté serveur."
     }
   ]
 }
