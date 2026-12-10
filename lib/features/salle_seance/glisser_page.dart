@@ -113,6 +113,12 @@ class _GlisserPageEtat extends ConsumerState<GlisserPage>
   bool _enAttenteDeLaSuivante = false;
   Timer? _sansReponse;
 
+  /// Le jeton de la sortie en cours : une sortie annulee volontairement
+  /// (page changee d'ailleurs, demontage) change le jeton, et sa fin
+  /// n'appelle pas l'action (revue de #849 : sinon la classe avancait de
+  /// deux pages).
+  int _sortie = 0;
+
   /// Le message du glissement sans droit (rejoue d'un signe invisible).
   String? _message;
   bool _alterne = false;
@@ -149,7 +155,10 @@ class _GlisserPageEtat extends ConsumerState<GlisserPage>
     super.didUpdateWidget(ancien);
     // La page suivante est arrivee : elle prend sa place, au centre, dans la
     // meme image (la page partie ne revient jamais).
+    // Pendant la sortie, une page changee d'ailleurs (fleche, « Aller a »,
+    // etat partage) annule la sortie sans appeler l'action.
     if (_enAttenteDeLaSuivante && ancien.cle != widget.cle) {
+      _sortie++;
       _finAttente();
       _decalage.value = 0;
     }
@@ -157,6 +166,8 @@ class _GlisserPageEtat extends ConsumerState<GlisserPage>
 
   @override
   void dispose() {
+    // L'arret du controleur termine la sortie en cours : sans action.
+    _sortie++;
     _sansReponse?.cancel();
     _decalage.dispose();
     super.dispose();
@@ -169,7 +180,10 @@ class _GlisserPageEtat extends ConsumerState<GlisserPage>
   }
 
   void _commencer(DragStartDetails _) {
-    // Un geste pendant une animation la reprend la ou elle est.
+    // Pendant la sortie, un nouveau doigt ne l'arrete pas (revue de #849 :
+    // la page restait figee a mi-course).
+    if (_enAttenteDeLaSuivante) return;
+    // Un geste pendant un retour le reprend la ou il est.
     _decalage.stop();
   }
 
@@ -205,6 +219,7 @@ class _GlisserPageEtat extends ConsumerState<GlisserPage>
     // sortir, la feuille suivante arrive du cote oppose ; l'action n'est
     // appelee qu'une fois la page sortie. Mouvement reduit : tout de suite.
     _enAttenteDeLaSuivante = true;
+    final int jeton = ++_sortie;
     final double cible = decalage > 0 ? largeur : -largeur;
     _decalage
         .animateTo(
@@ -213,7 +228,7 @@ class _GlisserPageEtat extends ConsumerState<GlisserPage>
           curve: AppMouvement.entree,
         )
         .whenCompleteOrCancel(() {
-          if (!mounted) return;
+          if (!mounted || jeton != _sortie || !_enAttenteDeLaSuivante) return;
           action();
           if (widget.cle == null) {
             _finAttente();

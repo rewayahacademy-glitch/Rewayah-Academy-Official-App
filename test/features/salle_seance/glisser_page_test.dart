@@ -333,4 +333,101 @@ void main() {
       expect(suivante, 0);
     },
   );
+
+  // Revue de #849.
+  group('pendant la sortie', () {
+    Future<void> sortir(WidgetTester tester) async {
+      final TestGesture doigt = await _poserDoigt(tester, 100);
+      await doigt.up();
+      for (int i = 0; i < 3; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(_decalage(tester), greaterThan(100));
+      expect(_decalage(tester), lessThan(390));
+    }
+
+    testWidgets('une page changee d ailleurs annule la sortie sans action', (
+      WidgetTester tester,
+    ) async {
+      int page = 10;
+      int suivante = 0;
+      late StateSetter changer;
+      tester.view.physicalSize = const Size(390, 780);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final ProviderContainer conteneur = ProviderContainer();
+      addTearDown(conteneur.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: conteneur,
+          child: MaterialApp(
+            home: StatefulBuilder(
+              builder: (BuildContext context, StateSetter setState) {
+                changer = setState;
+                return GlisserPage(
+                  cle: page,
+                  onPrecedente: () {},
+                  onSuivante: () => suivante++,
+                  child: const ColoredBox(
+                    color: Colors.white,
+                    child: SizedBox.expand(key: ValueKey<String>('page')),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await sortir(tester);
+      // La fleche, « Aller a » ou l'etat partage change la page.
+      changer(() => page = 20);
+      await tester.pump();
+      expect(_decalage(tester), 0);
+      await tester.pumpAndSettle();
+      expect(suivante, 0, reason: 'la classe n avance pas de deux pages');
+      expect(_decalage(tester), 0);
+    });
+
+    testWidgets('un nouveau doigt ne fige pas la page a mi-course', (
+      WidgetTester tester,
+    ) async {
+      int suivante = 0;
+      double? decalageALAppel;
+      await _poser(
+        tester,
+        onSuivante: () {
+          suivante++;
+          decalageALAppel = _decalage(tester);
+        },
+        onPrecedente: () {},
+      );
+      await sortir(tester);
+      final TestGesture second = await tester.startGesture(
+        const Offset(100, 300),
+      );
+      await second.moveBy(const Offset(30, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+      await second.moveBy(const Offset(30, 0));
+      for (int i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(suivante, 1);
+      expect(decalageALAppel, moreOrLessEquals(390, epsilon: 0.5));
+      await second.up();
+      await tester.pumpAndSettle();
+      expect(suivante, 1);
+      expect(_decalage(tester), 0);
+    });
+
+    testWidgets('demontage pendant la sortie : aucune exception, aucune '
+        'action', (WidgetTester tester) async {
+      int suivante = 0;
+      await _poser(tester, onSuivante: () => suivante++, onPrecedente: () {});
+      await sortir(tester);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 3));
+      expect(tester.takeException(), isNull);
+      expect(suivante, 0);
+    });
+  });
 }
