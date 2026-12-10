@@ -31,10 +31,12 @@ Aucun lot ne peut augmenter un chiffre de la colonne « Cible » sans décision 
 « Plus de 10 fautes graves sur la salle. » Relevé, une ligne par faute :
 
 1. « Le son est coupé par le navigateur » : une grande carte qui **couvre deux lignes de versets**, le titre des
-   panneaux et la ligne d'état, **ne se ferme jamais** et bloque. Cause probable : « Activer le son » appelle le
-   déblocage audio après une attente (`salle_page.dart:412-415`) ; Safari exige l'appel dans le geste même, donc le son
-   reste bloqué et la carte reste. Cible : n'importe quel toucher sur l'écran débloque le son ; la carte devient une
-   petite pilule hors du texte, qui disparaît dès que le son passe.
+   panneaux et la ligne d'état, **ne se ferme jamais**, et **elle est fausse** : le directeur a donné une heure de cours
+   avec un son qui marchait (10/12). Cause dans le code : l'état « bloqué » est posé par `!salle.canPlaybackAudio`
+   (`core/video/livekit_session_provider.dart:612, 806, 975, 2289`), une valeur de LiveKit qui reste fausse sur
+   Safari iPad alors que le son WebRTC passe ; rien ne la remet à vrai quand le son joue. Cible : la carte disparaît ;
+   le déblocage audio est relancé en silence au premier toucher n'importe où ; un avis n'apparaît que si une piste
+   audio reçue est réellement muette (mesure du niveau), en petite pilule hors du texte.
 2. La capsule sombre (retour, vignette, œil) est posée **sur la première ligne de versets** et coupe le filet du haut
    de la page.
 3. La barre d'appel du bas est posée **dans le cadre de la page**, sur la dernière ligne (verset 73).
@@ -72,6 +74,16 @@ script de 5 minutes sur l'aperçu. Je fusionne après sa validation.
 1 agent de construction Sonnet par PR (au plus 2 en même temps, zones séparées : 1A touche les fournisseurs, 1B
 la mise en page de la scène) ; 1 relecteur Sonnet par PR ; 1 revue UX Opus à la fin du parcours ; Haiku pour slang, tri des libellés et
 captures en série.
+
+### Directeur, 10/12 au soir : « il y a plus de 100 erreurs […] c'est à toi de parcourir écran par écran »
+
+Exemples donnés : la salle reste ouverte après la fin du cours ; le bouton d'accès à la classe reste actif après la
+séance (fonctions S08 et S09, ajoutées à 1A). Méthode : je ne compte plus sur ses captures pour trouver les fautes.
+Pour chaque parcours, un script Playwright traverse **tous les écrans**, avec des données de démonstration, à toutes
+les tailles de preuve, et à tous les moments de la séance : avant l'ouverture, T-20, T-5, en cours, après la fin,
+après le délai, le lendemain. Je relis chaque capture contre `REFERENCE-UX.md`. Chaque faute va dans `DEFAUTS.md`,
+avec l'écran, la taille, la faute et sa règle. Elle est corrigée dans la PR du parcours, ou elle reçoit une ligne
+datée. Le relevé de la salle commence dès que la PR 1A a un aperçu.
 
 ## 2. Une seule question au directeur, au point de contrôle du parcours 1
 

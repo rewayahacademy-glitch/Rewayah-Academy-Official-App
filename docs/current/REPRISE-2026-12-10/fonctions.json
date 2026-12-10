@@ -45,6 +45,18 @@
    "passe": false
   },
   {
+   "id": "S08",
+   "pr": "1A",
+   "geste": "Après la fin de la séance (fin prévue + délai fixé par la direction), le bouton d'accès à la classe n'est plus actif nulle part (accueil, page de la classe, journée, mes classes) ; il dit ce qui vient ensuite (prochaine séance).",
+   "passe": false
+  },
+  {
+   "id": "S09",
+   "pr": "1A",
+   "geste": "À la fin (fin prévue + délai), la salle se ferme pour tous : l'enseignant et l'élève sortent, plus de son ni d'image ; une seule façon de prolonger, décidée par la règle FERMETURE-15.",
+   "passe": false
+  },
+  {
    "id": "E01",
    "pr": "1C",
    "geste": "Depuis l'accueil, l'enseignant touche une fois « Rejoindre » et voit l'attente avec son image et le niveau de son micro ; un second écran au plus avant la salle.",
@@ -83,7 +95,7 @@
   {
    "id": "T01",
    "pr": "1B",
-   "geste": "Sur iPad, le son est bloqué par Safari : l'enseignant touche n'importe où, le son passe, et plus rien ne reste à l'écran.",
+   "geste": "Sur iPad (Safari), le son passe : aucune carte « Le son est coupé » n'apparaît. Si le son est réellement bloqué, un toucher n'importe où le rétablit et l'avis, petit et hors du texte, disparaît.",
    "passe": false
   },
   {
