@@ -7,11 +7,22 @@
 // rappels viennent des actions de la salle : absents chez l'eleve) et tant
 // qu'aucun outil n'est retenu : avec le Pointeur ou l'ecriture, le doigt
 // montre ou ecrit, il ne tourne pas.
+//
+// MUSHAF-FLUIDE (directeur, 10/12/2026, pendant le cours : « comme de
+// l'elastique ») : la page suivait le doigt a 35 %, revenait au centre au
+// lacher, puis la nouvelle page apparaissait d'un coup. Desormais : la page
+// suit le doigt a 1:1 ; lachee au-dela du seuil, elle continue de sortir dans
+// le sens du geste pendant que la feuille suivante arrive du cote oppose, et
+// ne revient jamais au centre avant le changement ; sous le seuil, elle
+// revient a sa place. Mouvement reduit : le changement est immediat.
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/tc_outils/etat_outils.dart';
+import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/local_feedback.dart';
@@ -31,8 +42,23 @@ class GlisserPage extends ConsumerStatefulWidget {
     required this.onSuivante,
     this.droiteAGauche = true,
     this.messageSansDroit,
+    this.cle,
+    this.papier,
     super.key,
   });
+
+  /// MUSHAF-FLUIDE (directeur, 10/12/2026 : « comme de l'elastique »)
+  /// : l'identite de la page montree (son numero). Apres un tour, la page
+  /// partie reste hors de la vue jusqu'a ce que [cle] change (la page
+  /// suivante est la) ; sans changement dans [AppDelais.pageGlisseeSansReponse],
+  /// elle revient. `null` : la page revient a sa place des que l'action est
+  /// appelee.
+  final Object? cle;
+
+  /// MUSHAF-FLUIDE : la feuille qui arrive du cote oppose pendant le geste,
+  /// a la taille et a la couleur de la page (jamais un trou ni du noir).
+  /// `null` : rien n'est peint a sa place.
+  final Widget? papier;
 
   /// Lot CORAN-ELEVE (directeur, 11/11/2026) : sans droit de tourner la page
   /// (l'eleve suit la page de la classe), un glissement ne tourne rien ; ce
@@ -58,8 +84,16 @@ class GlisserPage extends ConsumerStatefulWidget {
   /// L'elan (points par seconde) qui tourne la page meme sur un geste court.
   static const double seuilElan = 320;
 
-  /// La part du deplacement du doigt que la page suit pendant le geste.
-  static const double suivi = 0.35;
+  /// MUSHAF-FLUIDE (10/12/2026) : la page suit le doigt a 1:1 (0,35 avant :
+  /// la page freinait sous le doigt, puis revenait au centre avant de
+  /// changer, « comme de l'elastique »).
+  static const double suivi = 1;
+
+  /// La cle de la page deplacee (tests : son decalage).
+  static const Key clePage = ValueKey<String>('glisser-page-deplacee');
+
+  /// La cle de la feuille qui arrive (tests).
+  static const Key clePapier = ValueKey<String>('glisser-page-papier');
 
   /// Le message du glissement sans droit (tests).
   static const Key cleMessage = ValueKey<String>('glisser-page-sans-droit');
@@ -68,9 +102,16 @@ class GlisserPage extends ConsumerStatefulWidget {
   ConsumerState<GlisserPage> createState() => _GlisserPageEtat();
 }
 
-class _GlisserPageEtat extends ConsumerState<GlisserPage> {
-  double _decalage = 0;
-  bool _enGeste = false;
+class _GlisserPageEtat extends ConsumerState<GlisserPage>
+    with SingleTickerProviderStateMixin {
+  /// Le decalage de la page, en points : suivi du doigt, puis anime.
+  late final AnimationController _decalage = AnimationController.unbounded(
+    vsync: this,
+  );
+
+  /// Vrai entre la sortie de la page et l'arrivee de la suivante.
+  bool _enAttenteDeLaSuivante = false;
+  Timer? _sansReponse;
 
   /// Le message du glissement sans droit (rejoue d'un signe invisible).
   String? _message;
@@ -103,34 +144,98 @@ class _GlisserPageEtat extends ConsumerState<GlisserPage> {
       ? widget.onSuivante
       : widget.onPrecedente;
 
+  @override
+  void didUpdateWidget(GlisserPage ancien) {
+    super.didUpdateWidget(ancien);
+    // La page suivante est arrivee : elle prend sa place, au centre, dans la
+    // meme image (la page partie ne revient jamais).
+    if (_enAttenteDeLaSuivante && ancien.cle != widget.cle) {
+      _finAttente();
+      _decalage.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _sansReponse?.cancel();
+    _decalage.dispose();
+    super.dispose();
+  }
+
+  void _finAttente() {
+    _sansReponse?.cancel();
+    _sansReponse = null;
+    _enAttenteDeLaSuivante = false;
+  }
+
+  void _commencer(DragStartDetails _) {
+    // Un geste pendant une animation la reprend la ou elle est.
+    _decalage.stop();
+  }
+
   void _suivre(DragUpdateDetails d) {
+    if (_enAttenteDeLaSuivante) return;
     _largeur = context.size?.width ?? 0;
-    final double voulu = _decalage + (d.primaryDelta ?? 0);
+    final double voulu =
+        _decalage.value + (d.primaryDelta ?? 0) * GlisserPage.suivi;
     // La page ne suit pas le doigt vers un cote ou il n'y a rien.
     final bool permis = _action(versLaDroite: voulu > 0) != null;
-    setState(() {
-      _enGeste = true;
-      _decalage = permis ? voulu : 0;
-    });
+    _decalage.value = permis ? voulu.clamp(-_largeur, _largeur) : 0;
   }
 
   void _lacher(DragEndDetails d) {
+    if (_enAttenteDeLaSuivante) return;
     final double largeur = _largeur;
+    final double decalage = _decalage.value;
     final double elan = d.primaryVelocity ?? 0;
     final bool assezLoin =
-        largeur > 0 && _decalage.abs() >= largeur * GlisserPage.seuilDistance;
+        largeur > 0 && decalage.abs() >= largeur * GlisserPage.seuilDistance;
     final bool assezVite =
         elan.abs() >= GlisserPage.seuilElan &&
-        (elan > 0) == (_decalage > 0) &&
-        _decalage != 0;
+        (elan > 0) == (decalage > 0) &&
+        decalage != 0;
     final VoidCallback? action = assezLoin || assezVite
-        ? _action(versLaDroite: _decalage > 0)
+        ? _action(versLaDroite: decalage > 0)
         : null;
-    setState(() {
-      _enGeste = false;
-      _decalage = 0;
-    });
-    action?.call();
+    if (action == null || largeur <= 0) {
+      _revenir();
+      return;
+    }
+    // Au-dela du seuil : la page continue dans le sens du geste jusqu'a
+    // sortir, la feuille suivante arrive du cote oppose ; l'action n'est
+    // appelee qu'une fois la page sortie. Mouvement reduit : tout de suite.
+    _enAttenteDeLaSuivante = true;
+    final double cible = decalage > 0 ? largeur : -largeur;
+    _decalage
+        .animateTo(
+          cible,
+          duration: AppMouvement.duree(context, AppMouvement.navigation),
+          curve: AppMouvement.entree,
+        )
+        .whenCompleteOrCancel(() {
+          if (!mounted) return;
+          action();
+          if (widget.cle == null) {
+            _finAttente();
+            _decalage.value = 0;
+            return;
+          }
+          // La suivante n'arrive pas (refus, coupure) : la page revient.
+          _sansReponse = Timer(AppDelais.pageGlisseeSansReponse, () {
+            if (!mounted || !_enAttenteDeLaSuivante) return;
+            _finAttente();
+            _revenir();
+          });
+        });
+  }
+
+  void _revenir() {
+    if (_decalage.value == 0) return;
+    _decalage.animateTo(
+      0,
+      duration: AppMouvement.duree(context, AppMouvement.navigation),
+      curve: AppMouvement.entree,
+    );
   }
 
   @override
@@ -173,24 +278,41 @@ class _GlisserPageEtat extends ConsumerState<GlisserPage> {
     }
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
+      onHorizontalDragStart: _commencer,
       onHorizontalDragUpdate: _suivre,
       onHorizontalDragEnd: _lacher,
-      onHorizontalDragCancel: () => setState(() {
-        _enGeste = false;
-        _decalage = 0;
-      }),
-      child: AnimatedSlide(
-        // Pendant le geste la page suit le doigt sans delai ; lachee, elle
-        // revient a sa place (ou laisse la place a la suivante).
-        duration: _enGeste
-            ? Duration.zero
-            : AppMouvement.duree(context, AppMouvement.navigation),
-        curve: AppMouvement.entree,
-        offset: Offset(
-          _largeur <= 0 ? 0 : _decalage * GlisserPage.suivi / _largeur,
-          0,
-        ),
+      onHorizontalDragCancel: () {
+        if (!_enAttenteDeLaSuivante) _revenir();
+      },
+      child: AnimatedBuilder(
+        animation: _decalage,
         child: widget.child,
+        builder: (BuildContext context, Widget? page) {
+          final double d = _decalage.value;
+          final double largeur = _largeur;
+          return Stack(
+            // La page et la feuille ne debordent jamais de la boite de la
+            // page : on les voit glisser l'une contre l'autre, comme un
+            // feuilletage.
+            clipBehavior: Clip.hardEdge,
+            children: <Widget>[
+              Transform.translate(
+                key: GlisserPage.clePage,
+                offset: Offset(d, 0),
+                child: page,
+              ),
+              if (d != 0 && largeur > 0 && widget.papier != null)
+                Positioned.fill(
+                  child: Transform.translate(
+                    key: GlisserPage.clePapier,
+                    // Du cote oppose au geste.
+                    offset: Offset(d - (d > 0 ? largeur : -largeur), 0),
+                    child: IgnorePointer(child: widget.papier),
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
   }

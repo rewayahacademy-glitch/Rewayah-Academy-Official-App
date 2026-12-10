@@ -41,6 +41,48 @@ Sur un téléphone, ces images longues sont quatre à cinq fois plus longues (ra
 - `glisser_avant_100ms.png`, `glisser_apres_100ms.png` : 100 ms après le lâcher.
 - `glisser_avant_1000ms.png`, `glisser_apres_1000ms.png` : la page suivante, posée.
 
+## Salle : l'élastique de `GlisserPage` (second temps, 10/12/2026)
+
+Avant : la page suivait le doigt à 35 % (`suivi = 0.35`), revenait au centre au lâcher
+(`AnimatedSlide` vers 0) et, dans la même image, l'action changeait la page : la nouvelle page
+apparaissait d'un coup.
+
+Désormais (`lib/features/salle_seance/glisser_page.dart`) :
+- la page suit le doigt à 1:1 ;
+- lâchée au-delà du seuil (18 % de la largeur, ou 320 pt/s dans le sens du geste), elle continue de
+  sortir dans le sens du geste (`AppMouvement.navigation`, courbe `entree`) pendant qu'une feuille
+  vide au papier de la page (`PapierPageSalle`, `surfaceQuran`, même arrondi et mêmes marges)
+  arrive du côté opposé ; l'action n'est appelée qu'une fois la page sortie ; la page partie reste
+  dehors jusqu'à ce que la page suivante soit là (`cle` = numéro de la page), qui prend le centre
+  dans la même image ; sans page suivante en 2 s (`AppDelais.pageGlisseeSansReponse`), la page
+  revient ;
+- sous le seuil, elle revient à sa place ;
+- mouvement réduit : changement immédiat, aucun déplacement animé.
+
+**Pas fait : la vraie page voisine pendant le geste.** La page du Coran de la salle passe par
+`SurfacePageFixe` (calque des notes, réconciliation des traits) et `PageCoranSalle` (lecture des
+voisines, délais) : en monter une seconde à côté lirait N+2 (« pas plus loin », PAGES-FLUIDES) et
+doublerait le calque des notes. La feuille qui arrive est donc un papier vide de la couleur de la
+page ; la page suivante y apparaît en fondu (`FonduAuChangement`, déjà là).
+
+Mesure dans la vraie salle de l'enseignant au téléphone (test
+`test/capture/mushaf_fluide_salle_capture_test.dart`, 390 x 844, page 42, temps simulé, une
+image toutes les 16 ms), décalage de la page en points :
+
+```
+doigt   40 | 60 | 80 | 100 | 120 | 140              (1:1, seuil de 18 pt compris)
+lâcher  16 ms 140 | 32 ms 191 | 48 ms 238 | 64 ms 276 | 80 ms 306 | 96 ms 330 | 112 ms 347
+        | 128 ms 360 | 144 ms 370 | 160 ms 377 | 176 ms 383 | 192 ms 386 | 208 ms 389
+        | 224 ms 390 (sortie, action) | 240 ms 0 (page 43 au centre)
+```
+
+Aucune image ne repasse par 0 avant l'action (test `glisser_page_test.dart`, « lâché au-delà du
+seuil ») ; aucune page n'est mesurée pendant le geste (0). Clair et sombre identiques.
+
+- `salle_glisser_{light,dark}_1_doigt.png` : doigt à 140 pt, la feuille arrive à gauche.
+- `salle_glisser_{light,dark}_2_sortie.png` : 96 ms après le lâcher, la page sort à droite.
+- `salle_glisser_{light,dark}_3_suivante.png` : la page 43 posée.
+
 ## Bornes des versets et numéro de page
 
 Le contraste mesuré passait déjà : chiffre violet (`inkAccent`) 5,68:1 en clair, 9,41:1 en sombre.
