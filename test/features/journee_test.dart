@@ -1067,21 +1067,41 @@ void main() {
       );
     });
 
-    testWidgets('un cours qui deborde garde Rejoindre la salle', (
-      WidgetTester tester,
-    ) async {
-      await carte(
-        tester,
-        DateTime(2026, 9, 28, 18, 50),
-        statut: StatutSeance.enCours,
-      );
-      expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
-      expect(find.text(t.enseignant.journee.remplirCahier), findsNothing);
-      expect(pastille, findsOneWidget);
-      // FN-027 : au-dela de la fin prevue, jamais un nombre negatif.
-      expect(find.textContaining(t.classe.entree.tempsEcoule), findsOneWidget);
-      expect(find.textContaining('Reste'), findsNothing);
-    });
+    // S08 (directeur, 10/12/2026) : un cours qui deborde garde « Rejoindre »
+    // dans le delai apres la fin prevue ; passe ce delai, plus de bouton
+    // d'acces (voir le test suivant).
+    testWidgets(
+      'un cours qui deborde garde Rejoindre la salle (dans le delai)',
+      (WidgetTester tester) async {
+        await carte(
+          tester,
+          DateTime(2026, 9, 28, 18, 25),
+          statut: StatutSeance.enCours,
+        );
+        expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
+        expect(find.text(t.enseignant.journee.remplirCahier), findsNothing);
+        expect(pastille, findsOneWidget);
+        // FN-027 : au-dela de la fin prevue, jamais un nombre negatif.
+        expect(
+          find.textContaining(t.classe.entree.tempsEcoule),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Reste'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'S08 : apres fin + delai, statut encore en cours : plus de Rejoindre',
+      (WidgetTester tester) async {
+        await carte(
+          tester,
+          DateTime(2026, 9, 28, 18, 50),
+          statut: StatutSeance.enCours,
+        );
+        expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
+        expect(find.text(t.enseignant.journee.remplirCahier), findsOneWidget);
+      },
+    );
 
     testWidgets('temps ecoule, cahier non depose : Remplir le cahier', (
       WidgetTester tester,
