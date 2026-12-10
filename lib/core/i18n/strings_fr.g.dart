@@ -46093,7 +46093,7 @@ class Traductions$tc$classe$fiche$fr {
 	String page({required Object page}) => 'Page ${page} atteinte';
 
 	/// fr: 'Page de la classe : {page}'
-	String pageClasse({required Object page}) => 'Page de la classe : ${page}';
+	String pageClasse({required Object page}) => 'Page de la classe : ${page}';
 
 	/// fr: '{nombre} élément(s)'
 	String travailEnCours({required Object nombre}) => '${nombre} élément(s)';
@@ -79349,7 +79349,7 @@ extension on Traductions {
 			'tc.classe.fiche.presenceRecente' => 'Présence récente',
 			'tc.classe.fiche.travailActuel' => 'Travail actuel',
 			'tc.classe.fiche.page' => ({required Object page}) => 'Page ${page} atteinte',
-			'tc.classe.fiche.pageClasse' => ({required Object page}) => 'Page de la classe : ${page}',
+			'tc.classe.fiche.pageClasse' => ({required Object page}) => 'Page de la classe : ${page}',
 			'tc.classe.fiche.travailEnCours' => ({required Object nombre}) => '${nombre} élément(s)',
 			'tc.classe.fiche.assiduite' => ({required Object presences, required Object total}) => '${presences} / ${total} cours',
 			'tc.classe.fiche.interfaceGuidee' => 'Interface guidée',

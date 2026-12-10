@@ -2859,6 +2859,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// Classe.
   SupportBibliotheque _coranDeLaBibliotheque(int? pagePresentee) {
     final int? retenue = _pageRetenue(ecoute: true);
+    // « Reprendre page N » n'a de sens que si la classe ne voit pas deja
+    // cette page : sinon le seul bouton est « Partager » (S03).
+    final int? reprise = retenue == pagePresentee ? null : retenue;
     return SupportBibliotheque(
       id: 'coran',
       // S03 : partage veut dire que la classe voit une page du Coran.
@@ -2874,10 +2877,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           : t.cahierC1.onReprendPage(page: retenue),
       couverture: CouvertureRessource.coran(t.salle.supports.coran),
       onPresenter: () => unawaited(_ouvrirCoran()),
-      pageReprise: retenue,
-      onReprendre: retenue == null
+      pageReprise: reprise,
+      onReprendre: reprise == null
           ? null
-          : () => unawaited(_presenterPage(retenue)),
+          : () => unawaited(_presenterPage(reprise)),
       presenterSecondaire:
           pagePresentee != null && pagePresenteeEnErreur(ref, pagePresentee),
       // SUPPORTS-ETAGERE (11/11/2026) : « Afficher », la page lue par

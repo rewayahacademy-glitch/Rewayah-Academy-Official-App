@@ -84,23 +84,35 @@ void main() {
   });
 
   group('ctaSeance : un cours qui deborde', () {
+    // S08 (directeur, 10/12/2026) : apres fin prevue + delai (grace), plus
+    // aucun bouton d'acces actif, meme si le statut serveur dit encore
+    // « en cours ». Dans la grace, « Rejoindre » reste.
     test(
-      'salle ouverte apres la fin prevue : Rejoindre, meme apres la grace',
+      'salle ouverte : Rejoindre dans la grace, plus apres fin + grace (S08)',
       () {
         for (final DateTime m in <DateTime>[
           DateTime(2026, 9, 28, 18, 15),
           DateTime(2026, 9, 28, 18, 29),
-          DateTime(2026, 9, 28, 19, 30),
         ]) {
           final CtaSeance c = _cta(m, statut: StatutSeance.enCours);
           expect(c.etat, EtatCtaSeance.rejoindre, reason: '$m');
           expect(c.enDirect, isTrue, reason: '$m');
         }
+        for (final DateTime m in <DateTime>[
+          DateTime(2026, 9, 28, 18, 30),
+          DateTime(2026, 9, 28, 19, 30),
+        ]) {
+          final CtaSeance c = _cta(m, statut: StatutSeance.enCours);
+          expect(c.etat, EtatCtaSeance.remplirCahier, reason: '$m');
+          expect(c.enDirect, isFalse, reason: '$m');
+        }
       },
     );
 
     test('la salle se ferme : le bouton passe au cahier', () {
-      final DateTime m = DateTime(2026, 9, 28, 18, 30);
+      // Dans la grace (18 h 29), le statut serveur decide ; a fin + grace
+      // (18 h 30), S08 ferme meme un statut encore « en cours ».
+      final DateTime m = DateTime(2026, 9, 28, 18, 29);
       expect(
         _cta(m, statut: StatutSeance.enCours).etat,
         EtatCtaSeance.rejoindre,

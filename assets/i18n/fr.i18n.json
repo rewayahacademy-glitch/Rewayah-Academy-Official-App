@@ -12270,7 +12270,7 @@
         "presenceRecente": "Présence récente",
         "travailActuel": "Travail actuel",
         "page": "Page {page} atteinte",
-        "pageClasse": "Page de la classe : {page}",
+        "pageClasse": "Page de la classe\u00a0: {page}",
         "travailEnCours": "{nombre} élément(s)",
         "assiduite": "{presences} / {total} cours",
         "interfaceGuidee": "Interface guidée",
