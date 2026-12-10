@@ -24,6 +24,8 @@ import '../../core/tc_coran/moteur_mushaf.dart' show souratesCoranProvider;
 import '../../core/tc_coran/port_corpus_coran.dart' show SourateVM;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/tc_horloge/port_horloge_seance.dart'
+    show depassementClasseProvider;
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
@@ -129,6 +131,7 @@ class CahierPage extends ConsumerWidget {
               DateTime.now(),
               fenetreAcces: seuilOuvertureSalle,
               graceApresFin: graceApresFin,
+              graceDe: (String? g) => ref.watch(depassementClasseProvider(g)),
             ).etat ==
             EtatCtaSeance.rejoindre;
 

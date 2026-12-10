@@ -18,6 +18,8 @@ import '../../core/router/routes.dart';
 import '../../core/tc_groupe/group_home_vm.dart' show RoleEspaceGroupe;
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/emplacement_entree.dart';
+import '../../core/tc_horloge/port_horloge_seance.dart'
+    show depassementClasseProvider;
 import '../../core/widgets/halo_compte.dart';
 import '../accueil_adulte/accueil_adulte_page.dart' show accueilAdulteProvider;
 import '../accueil_famille/ancre_horloge_serveur.dart';
@@ -121,7 +123,11 @@ class _EtatHaloVivant extends ConsumerState<HaloVivant>
       lire: ref.watch(maintenantJourneeProvider),
       instants: <DateTime>[
         for (final SeanceEnseignant s in seances)
-          ...basculesSeance(s.debut, s.fin),
+          ...basculesSeance(
+            s.debut,
+            s.fin,
+            grace: ref.watch(depassementClasseProvider(s.groupeId)),
+          ),
       ],
       entreesServeur: <DateTime>[
         for (final SeanceEnseignant s in seances) entreeSeance(s.debut),

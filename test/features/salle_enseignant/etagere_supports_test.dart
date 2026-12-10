@@ -194,6 +194,27 @@ void main() {
     verifierUnSeulBoutonPlein(tester);
   });
 
+  testWidgets('fiche : les actions sont dans la vue d une feuille basse, '
+      'sans defilement interne', (WidgetTester tester) async {
+    final _Rappels r = _Rappels();
+    await _monter(
+      tester,
+      EtagereSupports(supports: _supportsDemo(r, reprise: true)),
+      taille: const Size(390, 330),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
+    );
+    await tester.pumpAndSettle();
+    for (final String cle in <String>[
+      'bibliotheque-reprendre-coran',
+      'bibliotheque-presenter-coran',
+    ]) {
+      final Rect r0 = tester.getRect(find.byKey(ValueKey<String>(cle)));
+      expect(r0.bottom, lessThanOrEqualTo(330), reason: cle);
+    }
+  });
+
   testWidgets('« Afficher » : la page pour l enseignant seul, les fleches, '
       'puis « Partager page N »', (WidgetTester tester) async {
     final _Rappels r = _Rappels();

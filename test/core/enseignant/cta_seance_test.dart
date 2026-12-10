@@ -481,4 +481,40 @@ void main() {
       );
     });
   });
+
+  group('S08 : le depassement regle pour la Classe, pas le quart d heure', () {
+    SeanceEnseignant ouverte() => SeanceEnseignant.depuisJson(<String, dynamic>{
+      'session_id': 's',
+      'groupe_id': 'g1',
+      'started_at': _debut.toUtc().toIso8601String(),
+      'ended_at': _fin.toUtc().toIso8601String(),
+      'status': 'in_progress',
+      'cahier_depose': false,
+    });
+    final DateTime apres = _fin.add(const Duration(minutes: 4));
+
+    test('delai de 1 min : plus de bouton ni de direct 4 min apres la fin', () {
+      final CtaSeance cta = ctaDeSeance(
+        ouverte(),
+        apres,
+        fenetreAcces: _fenetre,
+        graceApresFin: _grace,
+        graceDe: (String? g) => const Duration(minutes: 1),
+      );
+      expect(cta.etat, isNot(EtatCtaSeance.rejoindre));
+      expect(cta.enDirect, isFalse);
+    });
+
+    test('sans delai lu, le repli de core reste le quart d heure', () {
+      expect(
+        ctaDeSeance(
+          ouverte(),
+          apres,
+          fenetreAcces: _fenetre,
+          graceApresFin: _grace,
+        ).etat,
+        EtatCtaSeance.rejoindre,
+      );
+    });
+  });
 }

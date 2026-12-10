@@ -16,11 +16,17 @@ import '../video/pre_vol.dart' show seuilEntreeSalle, seuilOuvertureSalle;
 
 /// Les instants ou l'etat d'une seance change : ouverture de la salle (le
 /// seuil unique [seuilOuvertureSalle]), debut, fin prevue, fin de la grace.
-List<DateTime> basculesSeance(DateTime debut, DateTime fin) => <DateTime>[
+///
+/// [grace] est le depassement de la Classe (S08), ou le repli de core.
+List<DateTime> basculesSeance(
+  DateTime debut,
+  DateTime fin, {
+  Duration grace = graceApresFin,
+}) => <DateTime>[
   debut.subtract(seuilOuvertureSalle),
   debut,
   fin,
-  fin.add(graceApresFin),
+  fin.add(grace),
 ];
 
 /// L'entree dans la salle a T-5 ([seuilEntreeSalle]), une heure du SERVEUR :

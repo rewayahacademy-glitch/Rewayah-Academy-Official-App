@@ -602,61 +602,22 @@ class _Fiche extends StatelessWidget {
           ),
         ),
         Ecart.vMd,
-        // La couverture et ce qu'il faut savoir, cote a cote : les deux
-        // actions restent dans la vue, au telephone comme dans le panneau.
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            SizedBox(
-              width: _Planches.largeurLivre,
-              child: CouvertureSupport(
-                titre: support.titre,
-                couverture: support.couverture,
-                mention: support.aValider ? t.salle.etagere.aValider : null,
-                repere: support.repere,
-              ),
-            ),
-            Ecart.hLg,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    support.titre,
-                    style: palette.inkStrong.applyTo(
-                      textes.titleMedium ?? const TextStyle(),
-                    ),
-                  ),
-                  Ecart.vXs,
-                  Text(
-                    page == null
-                        ? support.detail
-                        : t.salle.etagere.reprise(page: page),
-                    style: style(textes.bodySmall),
-                  ),
-                  if (support.note case final String note) ...<Widget>[
-                    Ecart.vSm,
-                    Text(
-                      note,
-                      key: ValueKey<String>('bibliotheque-note-${support.id}'),
-                      style: style(textes.bodySmall),
-                    ),
-                  ],
-                  if (support.aValider) ...<Widget>[
-                    Ecart.vSm,
-                    Text(
-                      t.salle.etagere.aValiderDetail,
-                      style: palette.inkWarning.applyTo(
-                        textes.bodySmall ?? const TextStyle(),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
+        // Le nom et l'endroit de la classe, puis les actions : elles sont
+        // toujours dans la vue, jamais sous un defilement interne
+        // (DECISION-DEFILEMENT, 01/11/2026). La couverture et les notes
+        // viennent apres.
+        Text(
+          support.titre,
+          style: palette.inkStrong.applyTo(
+            textes.titleMedium ?? const TextStyle(),
+          ),
         ),
-        Ecart.vLg,
+        Ecart.vXs,
+        Text(
+          page == null ? support.detail : t.salle.etagere.reprise(page: page),
+          style: style(textes.bodySmall),
+        ),
+        Ecart.vMd,
         // S03 : un seul texte, celui de l'etat reel (jamais les deux).
         if (partager != null || afficher != null) ...<Widget>[
           Text(
@@ -710,6 +671,45 @@ class _Fiche extends StatelessWidget {
         ],
         if (partager == null && afficher == null)
           Text(t.salle.etagere.nonOuvrable, style: style(textes.bodySmall)),
+        Ecart.vLg,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            SizedBox(
+              width: _Planches.largeurLivre,
+              child: CouvertureSupport(
+                titre: support.titre,
+                couverture: support.couverture,
+                mention: support.aValider ? t.salle.etagere.aValider : null,
+                repere: support.repere,
+              ),
+            ),
+            Ecart.hLg,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  if (support.note case final String note) ...<Widget>[
+                    Text(
+                      note,
+                      key: ValueKey<String>('bibliotheque-note-${support.id}'),
+                      style: style(textes.bodySmall),
+                    ),
+                  ],
+                  if (support.aValider) ...<Widget>[
+                    Ecart.vSm,
+                    Text(
+                      t.salle.etagere.aValiderDetail,
+                      style: palette.inkWarning.applyTo(
+                        textes.bodySmall ?? const TextStyle(),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
