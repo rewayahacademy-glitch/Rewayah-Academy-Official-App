@@ -69,6 +69,12 @@ final Provider<DateTime Function()> horlogeChronoProvider =
       };
     });
 
+/// S06 (reprise du 10/12/2026) : LA lecture de « maintenant » de la salle
+/// (ancre du serveur, sinon horloge de l'appareil, sans aucun message). Le
+/// chrono, la fin de seance et la presence la lisent ; aucun ecran ne lit
+/// `DateTime.now()` pour l'heure de la seance.
+final Provider<DateTime Function()> maintenantProvider = horlogeChronoProvider;
+
 /// Les ancres dont la relecture a deja ete demandee apres un saut.
 final Expando<bool> _relectureDemandee = Expando<bool>('relecture');
 

@@ -975,7 +975,7 @@
       "statut": {
         "connecte": "Connecté",
         "pasEncoreConnecte": "Pas encore connecté",
-        "connexionInterrompue": "Connexion interrompue"
+        "connexionInterrompue": "Connexion perdue"
       }
     },
     "fin": {
@@ -1138,6 +1138,8 @@
     "voirVideoEnGrand": "Voir la vidéo en grand",
     "revenirALaPage": "Revenir à la page",
     "seulEleveDetail": "Restez sur cet écran. Vous le verrez apparaître.",
+    "seulEleveInterrompu": "La connexion de votre élève est perdue",
+    "seulEleveInterrompuDetail": "Il peut revenir de lui-même. Restez sur cet écran.",
     "seulObservation": "Personne n'est encore entré dans cette salle",
     "seulObservationDetail": "Le cours n'a pas commencé, ou il est déjà terminé.",
     "refusAcces": "Ce cours ne vous est pas ouvert en ce moment",
@@ -11215,6 +11217,7 @@
       "statutPresents": "Présents {nombre}",
       "statutAbsents": "Absents {nombre}",
       "statutEnRetard": "En retard {nombre}",
+      "statutAConfirmer": "À confirmer {nombre}",
       "performance": "Performance",
       "faiblesses": "Faiblesses",
       "niveauARevoir": "À renforcer",
@@ -12266,7 +12269,8 @@
         "aReprendre": "À reprendre",
         "presenceRecente": "Présence récente",
         "travailActuel": "Travail actuel",
-        "page": "Page {page}",
+        "page": "Page {page} atteinte",
+        "pageClasse": "Page de la classe : {page}",
         "travailEnCours": "{nombre} élément(s)",
         "assiduite": "{presences} / {total} cours",
         "interfaceGuidee": "Interface guidée",

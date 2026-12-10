@@ -65,7 +65,7 @@ void main() {
     expect(f.niveau, 'Les bases');
     expect(f.objectifActuel, 'Lire avec les voyelles');
     expect(f.aReprendre, 'Lit le tanwin, Lit la chadda');
-    expect(f.derniereSeance, t.tc.classe.fiche.page(page: 24));
+    expect(f.derniereSeance, t.tc.classe.fiche.pageClasse(page: 24));
   });
 
   test('une source en panne dit « Non disponible » pour ce seul fait', () {
@@ -81,7 +81,7 @@ void main() {
     );
     expect(f.aReprendre, t.compte.nonDisponible);
     expect(f.objectifActuel, 'Lire avec les voyelles');
-    expect(f.derniereSeance, t.tc.classe.fiche.page(page: 24));
+    expect(f.derniereSeance, t.tc.classe.fiche.pageClasse(page: 24));
   });
 
   test('pendant la lecture : faits vides (la carte ne les montre pas)', () {
@@ -141,6 +141,8 @@ void main() {
       salle,
       contains('observations: ref.watch(observationsClasseProvider('),
     );
-    expect(salle, contains('pageClasse: ref.watch(pageRepriseClasseProvider('));
+    expect(salle, contains('pageClasse: switch (ref.watch('));
+    expect(salle, contains('pageClasseProvider(('));
+    expect(salle, contains('ref.watch(pageRepriseClasseProvider(groupe))'));
   });
 }

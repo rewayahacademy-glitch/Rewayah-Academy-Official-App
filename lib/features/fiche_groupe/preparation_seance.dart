@@ -7,6 +7,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_outils/intention_pedagogique.dart';
 import '../../core/tc_parcours/libelles_parcours.dart';
+import '../salle/page_classe.dart';
 import '../salle/position_reprise.dart';
 
 /// La preparation pedagogique de la prochaine seance d'un groupe (CL-4.4).
@@ -101,7 +102,13 @@ class ProjectionEleve {
 /// donnees). La demonstration la surcharge.
 final ProviderFamily<PreparationSeance?, String> preparationSeanceProvider =
     Provider.family<PreparationSeance?, String>((Ref ref, String groupeId) {
-      final int? page = ref.watch(pageRepriseClasseProvider(groupeId)).value;
+      final int? page = ref.watch(
+        pageClasseProvider((
+          groupeId: groupeId,
+          seanceId: null,
+          suivreDirect: false,
+        )),
+      );
       return page == null ? null : PreparationSeance(pageReprise: page);
     });
 

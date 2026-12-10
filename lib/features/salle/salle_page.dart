@@ -115,7 +115,8 @@ import '../salle_enseignant/presentation_coran.dart'
 import '../salle_seance/actions_seance.dart';
 import '../salle_seance/annonce_geste.dart';
 import '../salle_seance/bornes_salle.dart';
-import '../salle_seance/chrono_salle.dart' show horlogeChronoProvider;
+import '../salle_seance/chrono_salle.dart'
+    show horlogeChronoProvider, maintenantProvider;
 import '../salle_seance/depuis_salle.dart';
 import '../salle_seance/ecriture_seance.dart'
     show
@@ -144,6 +145,7 @@ import 'camarades_salle.dart';
 import 'fiche_seance.dart';
 import 'fin_seance_salle.dart';
 import 'memoire_page_classe.dart';
+import 'page_classe.dart';
 import 'passage_second_appareil.dart';
 import 'position_reprise.dart';
 import 'preparation_eleve.dart';
@@ -718,6 +720,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   // dans la salle du controleur jusqu'a BR-1. Une bascule locale changeait le
   // mot sans rien couper ; le moteur doit d'abord savoir couper la lecture
   // des pistes recues (ligne BR de CT-BR.md).
+
+  bool _memoireAmorcee = false;
 
   @override
   void initState() {
@@ -2437,7 +2441,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               // PARTAGE-GENERIQUE : les autres supports que la salle sait
               // partager (aucun en production le 11/11/2026).
               for (final SupportDeSalle s in supportsConnus)
-                _supportDeLaBibliotheque(s),
+                _supportDeLaBibliotheque(s, partage: supportOuvert?.id == s.id),
             ]
           : const <SupportBibliotheque>[],
       messageEleves: enseignant ? (_echecGeste ?? _echecRappel) : null,
@@ -2522,6 +2526,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       scene: SceneClasse(
         vue: vue,
         attendu: enseignant ? null : seance.nomEnseignant,
+        // S04 : la meme reponse que le panneau des eleves.
+        eleveInterrompu:
+            enseignant &&
+            seance.eleves.any(
+              (EleveSeance e) =>
+                  e.statut == StatutEleveSeance.connexionInterrompue,
+            ) &&
+            !seance.eleves.any(
+              (EleveSeance e) => e.statut == StatutEleveSeance.connecte,
+            ),
         tutoie: _tutoieSalle,
         recitant: recitant,
         sceneVideo: sceneVideo,
@@ -2713,7 +2727,18 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     return (
       etapes: ref.watch(etapesElevesClasseProvider(groupe)),
       observations: ref.watch(observationsClasseProvider(groupe)),
-      pageClasse: ref.watch(pageRepriseClasseProvider(groupe)),
+      // S01 : la page de la Classe est celle de `pageClasseProvider` ; l'etat
+      // d'echec du serveur ne se dit que si aucune page n'est connue.
+      pageClasse: switch (ref.watch(
+        pageClasseProvider((
+          groupeId: groupe,
+          seanceId: widget.seanceId,
+          suivreDirect: true,
+        )),
+      )) {
+        final int page => AsyncData<int?>(page),
+        null => ref.watch(pageRepriseClasseProvider(groupe)),
+      },
     );
   }
 
@@ -2812,21 +2837,29 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   /// La page retenue pour la Classe : celle de cet appareil d'abord, sinon
   /// celle du serveur (CAHIER-C1, autre appareil ou remplacant).
-  int? _pageRetenue() {
-    final String? groupe = widget.groupeId;
-    final int? locale = groupe == null
-        ? null
-        : ref.read(memoirePageClasseProvider).lire(groupe);
-    return locale ?? ref.read(pageRepriseSeanceProvider(widget.seanceId)).value;
+  ///
+  /// S01 : une seule lecture, [pageClasseProvider] ; [ecoute] vrai depuis
+  /// une construction (abonnement), faux depuis un geste.
+  int? _pageRetenue({bool ecoute = false}) {
+    final CleClasse cle = (
+      groupeId: widget.groupeId,
+      seanceId: widget.seanceId,
+      suivreDirect: true,
+    );
+    return ecoute
+        ? ref.watch(pageClasseProvider(cle))
+        : ref.read(pageClasseProvider(cle));
   }
 
   /// Le Coran dans la Bibliotheque de l'ordinateur : « Presenter » choisit
   /// la sourate et le verset ; « Reprendre page N » la page retenue pour la
   /// Classe.
   SupportBibliotheque _coranDeLaBibliotheque(int? pagePresentee) {
-    final int? retenue = _pageRetenue();
+    final int? retenue = _pageRetenue(ecoute: true);
     return SupportBibliotheque(
       id: 'coran',
+      // S03 : partage veut dire que la classe voit une page du Coran.
+      partage: pagePresentee != null,
       titre: t.salle.supports.coran,
       detail: retenue == null
           // SUPPORTS-ETAGERE : « Partager » et « Afficher » s'expliquent sur
@@ -2901,13 +2934,17 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// PARTAGE-GENERIQUE : un support de la salle sur l'etagere, avec le meme
   /// mecanisme que le Coran : « Partager » (a la page retenue, sinon la
   /// premiere), « Afficher » pour soi, « Partager page N ».
-  SupportBibliotheque _supportDeLaBibliotheque(SupportDeSalle support) {
+  SupportBibliotheque _supportDeLaBibliotheque(
+    SupportDeSalle support, {
+    required bool partage,
+  }) {
     final int? retenue = _pageRetenueDe(support);
     // Le serveur ne sait pas encore retenir la page de ce support (migration
     // non installee) : une phrase le dit, jamais une erreur.
     final bool nonRetenue = ref.watch(repriseSupportNonRetenueProvider);
     return SupportBibliotheque(
       id: support.id,
+      partage: partage,
       titre: support.titre,
       detail: support.detail ?? t.salle.etagere.jamaisOuvert,
       note: nonRetenue ? t.salle.support.repriseNonRetenue : null,
@@ -3420,16 +3457,18 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         vue.role == RoleSalle.eleve &&
         ref.watch(modeAccessibiliteActifProvider);
 
+    // S06 : l'heure de la seance, lue a une seule source.
+    final DateTime maintenantSeance = ref.watch(maintenantProvider)();
     final List<_Presence> lignes = _Presence.composer(
       presence: presence,
       vue: vue,
       monProfil: monProfil,
-      maintenant: DateTime.now(),
+      maintenant: maintenantSeance,
       annuaire: annuaire,
     );
     final VuePresence mienne = VuePresence.depuis(
       ligne: maPresence(presence, monProfil),
-      maintenant: DateTime.now(),
+      maintenant: maintenantSeance,
     );
 
     // **Le tuteur de cet enfant observe-t-il ?** Question posee au serveur, qui
@@ -3516,26 +3555,45 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // PARTAGE-GENERIQUE : la page d'un autre support ne s'ecrit jamais
       // dans la memoire du Coran (elle ecraserait la page du Coran de la
       // Classe) ; elle a la sienne, par Classe et par support.
-      if (vue.role == RoleSalle.enseignant && presentee != null) {
-        if (presentee.estCoran) {
-          ref
-              .read(memoirePageClasseProvider)
-              .ecrire(groupe, presentee.page, sessionId: widget.seanceId);
-        } else if (supportDeSalleDe(
-              presentee,
-              ref.read(supportsDeSalleProvider),
-            )
-            case final SupportDeSalle ouvert) {
-          ref
-              .read(memoireRepriseSupportProvider)
-              .ecrire(
-                groupe,
-                support: ouvert.id,
-                version: ouvert.version,
-                page: presentee.page,
-                pages: ouvert.pages,
-                sessionId: widget.seanceId,
-              );
+      // S01 : l'ecriture de la memoire sort de `build()` ; elle part par un
+      // ecouteur, a chaque page presentee (et a l'entree, `fireImmediately`).
+      if (vue.role == RoleSalle.enseignant) {
+        void retenir(ContenuPresente? presentee) {
+          if (presentee == null) return;
+          if (presentee.estCoran) {
+            ref
+                .read(memoirePageClasseProvider)
+                .ecrire(groupe, presentee.page, sessionId: widget.seanceId);
+          } else if (supportDeSalleDe(
+                presentee,
+                ref.read(supportsDeSalleProvider),
+              )
+              case final SupportDeSalle ouvert) {
+            ref
+                .read(memoireRepriseSupportProvider)
+                .ecrire(
+                  groupe,
+                  support: ouvert.id,
+                  version: ouvert.version,
+                  page: presentee.page,
+                  pages: ouvert.pages,
+                  sessionId: widget.seanceId,
+                );
+          }
+        }
+
+        ref.listen<AsyncValue<ContenuPresente?>>(
+          contenuPresenteProvider,
+          (AsyncValue<ContenuPresente?>? _, AsyncValue<ContenuPresente?> n) =>
+              retenir(n.value),
+        );
+        // La page deja presentee a l'entree : une fois, apres la
+        // construction (jamais pendant).
+        if (!_memoireAmorcee && presentee != null) {
+          _memoireAmorcee = true;
+          WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+            if (mounted) retenir(ref.read(contenuPresenteProvider).value);
+          });
         }
       }
       // CAHIER-C1 : la page retenue au serveur, lue une fois a l'entree, pour

@@ -975,7 +975,7 @@
       "statut": {
         "connecte": "Connected",
         "pasEncoreConnecte": "Not connected yet",
-        "connexionInterrompue": "Connection interrupted"
+        "connexionInterrompue": "Connection lost"
       }
     },
     "fin": {
@@ -1138,6 +1138,8 @@
     "voirVideoEnGrand": "See the video larger",
     "revenirALaPage": "Back to the page",
     "seulEleveDetail": "Stay on this screen. You will see them appear.",
+    "seulEleveInterrompu": "Your student's connection is lost",
+    "seulEleveInterrompuDetail": "They may come back on their own. Stay on this screen.",
     "seulObservation": "No one has entered this room yet",
     "seulObservationDetail": "The class has not started, or it has already ended.",
     "refusAcces": "This class is not open to you right now",
@@ -11227,6 +11229,7 @@
       "statutPresents": "Present {nombre}",
       "statutAbsents": "Absent {nombre}",
       "statutEnRetard": "Late {nombre}",
+      "statutAConfirmer": "To confirm {nombre}",
       "performance": "Performance",
       "faiblesses": "Weaknesses",
       "niveauARevoir": "To reinforce",
@@ -12278,7 +12281,8 @@
         "aReprendre": "To resume",
         "presenceRecente": "Recent attendance",
         "travailActuel": "Current work",
-        "page": "Page {page}",
+        "page": "Page {page} reached",
+        "pageClasse": "Class page: {page}",
         "travailEnCours": "{nombre} item(s)",
         "assiduite": "{presences} / {total} classes",
         "interfaceGuidee": "Guided interface",

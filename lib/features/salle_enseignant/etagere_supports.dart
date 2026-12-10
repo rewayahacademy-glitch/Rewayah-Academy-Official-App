@@ -83,7 +83,12 @@ class SupportBibliotheque {
     this.aValider = false,
     this.repere,
     this.note,
+    this.partage = false,
   });
+
+  /// S03 : la classe voit ce support en ce moment (`contenuPresenteProvider`
+  /// non nul pour lui). Seul le texte de cet etat se dit sur la fiche.
+  final bool partage;
 
   /// K-56 (pilote, 26/10/2026) : la page presentee est en erreur et son
   /// « Reessayer » est le seul bouton plein ; « Partager » passe en
@@ -652,14 +657,18 @@ class _Fiche extends StatelessWidget {
           ],
         ),
         Ecart.vLg,
-        if (partager != null) ...<Widget>[
+        // S03 : un seul texte, celui de l'etat reel (jamais les deux).
+        if (partager != null || afficher != null) ...<Widget>[
           Text(
-            aLaReprise
-                ? t.salle.etagere.partagerPageDetail
-                : t.salle.etagere.partagerDetail,
+            support.partage
+                ? t.salle.etagere.partagerDetail
+                : t.salle.etagere.afficherDetail,
+            key: const ValueKey<String>('bibliotheque-etat-partage'),
             style: style(textes.bodySmall),
           ),
           Ecart.vSm,
+        ],
+        if (partager != null) ...<Widget>[
           ActionPrincipale(
             key: ValueKey<String>(
               aLaReprise
@@ -688,8 +697,6 @@ class _Fiche extends StatelessWidget {
           Text(t.salle.etagere.nonPartageable, style: style(textes.bodySmall)),
         if (afficher != null) ...<Widget>[
           Ecart.vLg,
-          Text(t.salle.etagere.afficherDetail, style: style(textes.bodySmall)),
-          Ecart.vSm,
           ActionPrincipale(
             key: ValueKey<String>('bibliotheque-afficher-${support.id}'),
             libelle: t.salle.etagere.afficher,

@@ -201,14 +201,15 @@ PresenceParticipant ligneDePresence({
 /// Les trois pastilles de statut du cahier (planche 4 : Presents, Absents,
 /// En retard), comptees sur l'etat de presence deja derive, jamais ressaisi.
 ///
-/// Une presence `inconnu` n'est comptee nulle part : elle n'est pas une
-/// absence (invariant J3), elle reste une ligne « A regarder ».
+/// Une presence `inconnu` n'est jamais une absence (invariant J3) : elle est
+/// comptee dans « A confirmer » (S05) et reste une ligne « A regarder ».
 @immutable
 class StatutsCahier {
   const StatutsCahier._({
     required this.presents,
     required this.absents,
     required this.enRetard,
+    required this.aConfirmer,
   });
 
   /// Compte les statuts des participants.
@@ -216,6 +217,7 @@ class StatutsCahier {
     int presents = 0;
     int absents = 0;
     int enRetard = 0;
+    int aConfirmer = 0;
     for (final ParticipantBrouillon p in participants) {
       switch (p.presence) {
         case EtatPresence.presente ||
@@ -226,14 +228,18 @@ class StatutsCahier {
           absents++;
         case EtatPresence.enRetard:
           enRetard++;
+        // S05 : tout autre etat (attente, coupure, sortie, a confirmer,
+        // inconnu...) est compte, jamais perdu : la somme des quatre
+        // compteurs egale le nombre d'eleves.
         default:
-          break;
+          aConfirmer++;
       }
     }
     return StatutsCahier._(
       presents: presents,
       absents: absents,
       enRetard: enRetard,
+      aConfirmer: aConfirmer,
     );
   }
 
@@ -245,6 +251,12 @@ class StatutsCahier {
 
   /// Eleves en retard.
   final int enRetard;
+
+  /// Eleves dont l'etat reste a confirmer (tous les autres etats).
+  final int aConfirmer;
+
+  /// La somme des quatre compteurs : le nombre d'eleves.
+  int get total => presents + absents + enRetard + aConfirmer;
 }
 
 /// La position de reprise proposee (doc 04 §20.1) : la position de lecture
