@@ -18,6 +18,7 @@ import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/tc_coran/port_layout_mushaf.dart';
 import '../../core/tc_coran/port_navigation_coran.dart';
 import '../../core/theme/app_color_pair.dart';
+import '../../core/theme/app_defilement.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
@@ -30,6 +31,7 @@ import '../../core/widgets/skeleton.dart';
 import 'page_madina_15.dart';
 import 'page_non_arrivee.dart';
 import 'police_mushaf.dart';
+import 'preparation_pages_madina15.dart';
 import 'textes_lecteur_coran.dart';
 
 /// Le rendu « page du mushaf ».
@@ -144,6 +146,13 @@ class _FeuilleteurEtat extends ConsumerState<_Feuilleteur> {
       },
     );
 
+    // MUSHAF-FLUIDE (10/12/2026) : la physique native du feuilletage
+    // (`AppDefilement.feuilletage`), et une ouverture montee pendant le
+    // glisser hors de la vue composee au repos (`PageConstruiteAuRepos`).
+    return AppDefilement.feuilletage(context, child: _pages(context));
+  }
+
+  Widget _pages(BuildContext context) {
     return Directionality(
       // Le sens de lecture appartient au document, pas a l'application : on
       // tourne les pages d'un mushaf de la droite vers la gauche, meme quand
@@ -158,11 +167,18 @@ class _FeuilleteurEtat extends ConsumerState<_Feuilleteur> {
         onPageChanged: (int feuillet) => ref
             .read(lectureCoranProvider.notifier)
             .allerA(_pageDe(feuillet), origine: OrigineNavigation.personnelle),
-        itemBuilder: (BuildContext context, int feuillet) => OuvertureMushaf(
-          pageDeDroite: _pageDe(feuillet),
-          doublePage: widget.doublePage,
-          gouttiere: widget.gouttiere,
-        ),
+        // MUSHAF-FLUIDE : une ouverture montee pendant le glisser, hors de la
+        // vue, se compose au repos.
+        itemBuilder: (BuildContext context, int feuillet) =>
+            PageConstruiteAuRepos(
+              controleur: _controleur,
+              feuillet: feuillet,
+              child: OuvertureMushaf(
+                pageDeDroite: _pageDe(feuillet),
+                doublePage: widget.doublePage,
+                gouttiere: widget.gouttiere,
+              ),
+            ),
       ),
     );
   }

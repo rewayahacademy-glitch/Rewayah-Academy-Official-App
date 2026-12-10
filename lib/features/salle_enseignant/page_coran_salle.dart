@@ -36,6 +36,7 @@ import '../salle_seance/telephone_plein_ecran.dart'
 import '../tc_mushaf/page_madina_15.dart';
 import '../tc_mushaf/page_non_arrivee.dart';
 import '../tc_mushaf/police_mushaf.dart';
+import '../tc_mushaf/preparation_pages_madina15.dart';
 
 /// Vrai quand la page [numero] se compose vraiment (mise en page Madina et
 /// police UthmanicHafs lues) : la salle ne lui donne toute la largeur ou
@@ -222,9 +223,15 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
     _perdue = false;
   }
 
+  // MUSHAF-FLUIDE (10/12/2026) : la page precedente et la suivante sont
+  // mesurees au repos ; le tour de page ne mesure plus rien dans l'image du
+  // geste (une page par tour dans la salle : une de chaque cote).
   @override
-  Widget build(BuildContext context) =>
-      widget.surCarte ? SurCarteSalle(child: _page()) : _page();
+  Widget build(BuildContext context) => PreparationPagesMadina15(
+    page: widget.numero,
+    portee: 1,
+    child: widget.surCarte ? SurCarteSalle(child: _page()) : _page(),
+  );
 
   // Revue finale (04/12, point F) : echec, attente, echec ne clignote pas.
   Widget _page() => Builder(
