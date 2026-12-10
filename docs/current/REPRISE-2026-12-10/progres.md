@@ -12,3 +12,9 @@
 - Suivant : PR 1A (une seule vérité), 1 agent Sonnet, branche `claude/salle-1a-verite`.
 - Captures du directeur (09/12 soir, tablette) : 12 fautes relevées dans `PLAN.md` ; 8 fonctions T01 à T08 ajoutées.
   Ordre changé : 1A vérité, **1B scène libre**, 1C entrée, 1D fin. Tablette ajoutée aux tailles de preuve.
+- **Leçon (directeur, 10/12 : « plus de 100 fois qu'on en parle »)** : la fusion se fait par `gh api`, **une commande à
+  la fois**, avec le nom exact du dépôt `repos/rewayahacademy-glitch/Rewayah-Academy-Official-App/pulls/<n>/merge`
+  (et `/ccr/ready_for_review`) : c'est la seule forme que le garde-fou laisse passer (`garde.py:604-612`).
+  L'outil MCP `merge_pull_request` répond 403 : ne pas s'y acharner.
+- Relevé des lots (1 sous-agent Sonnet) : `LOTS.md`, 35 PR ouvertes, 50 lots R-01 à R-50, lots perdus listés.
+  Registre périmé sur une douzaine de lignes (lots fusionnés encore marqués « À LIVRER »).
