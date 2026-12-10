@@ -1,28 +1,186 @@
 {
-  "parcours": "1 - salle, de l'accueil au cahier",
-  "regle": "passe=true seulement avec : scénario Playwright à deux contextes, captures 390x844, 844x390, 1280, 1440 relues contre REFERENCE-UX.md, puis validation du directeur sur l'aperçu",
-  "fonctions": [
-    {"id": "S01", "pr": "1A", "geste": "L'enseignant tourne le mushaf jusqu'à la page 493, ouvre la Bibliothèque : elle dit 493 et « Partager page 493 ». Il quitte, ouvre la page de la classe : « On reprend page 493 ».", "passe": false},
-    {"id": "S02", "pr": "1A", "geste": "Sur la fiche de séance, la page de la classe et la page atteinte par chaque élève sont nommées différemment ; aucune ne contredit le mushaf.", "passe": false},
-    {"id": "S03", "pr": "1A", "geste": "Avec une page partagée, la Bibliothèque dit seulement « La classe le voit maintenant » ; sans partage, seulement « Vous le regardez seul ».", "passe": false},
-    {"id": "S04", "pr": "1A", "geste": "L'élève n'est pas entré : la scène et le panneau disent tous deux « pas encore arrivé ». Il entre : les deux disent « en ligne » en moins de 3 s. Il coupe son réseau : les deux disent la même chose, et ce n'est pas le texte du lien de l'enseignant.", "passe": false},
-    {"id": "S05", "pr": "1A", "geste": "Après la séance, le cahier montre l'élève et des compteurs dont la somme égale le nombre d'élèves (jamais 0/0/0 avec une ligne).", "passe": false},
-    {"id": "S06", "pr": "1A", "geste": "Serveur d'heure injoignable : aucun écran n'affiche un message sur l'heure du serveur ; l'attente et le chrono restent cohérents entre eux.", "passe": false},
-    {"id": "S07", "pr": "1A", "geste": "L'attente, la salle, le chrono et la fin donnent la même phase au même instant (avant, en cours, après la fin).", "passe": false},
-    {"id": "E01", "pr": "1B", "geste": "Depuis l'accueil, l'enseignant touche une fois « Rejoindre » et voit l'attente avec son image et le niveau de son micro ; un second écran au plus avant la salle.", "passe": false},
-    {"id": "E02", "pr": "1B", "geste": "« Essayer la caméra et le micro » mène à la même attente, sans plein écran clair, sans écran « Vérification de votre micro ».", "passe": false},
-    {"id": "E03", "pr": "1B", "geste": "Le choix d'appareil dit « Caméra avant », « Caméra arrière », « Haut-parleur », « Écouteur » (jamais « camera 1, facing front »).", "passe": false},
-    {"id": "E04", "pr": "1B", "geste": "Pendant l'attente, l'écran dit en une phrase ce qu'on attend ; aucun écran muet plus de 2 s.", "passe": false},
-    {"id": "E05", "pr": "1B", "geste": "Au plus un conseil de Praxis visible ; il ne pousse pas l'aperçu vidéo.", "passe": false},
-    {"id": "E06", "pr": "1B", "geste": "La carte de la séance montre l'heure locale une fois et le bouton ; le parent entre en un toucher, d'une main.", "passe": false},
-    {"id": "B01", "pr": "1C", "geste": "Au téléphone, l'enseignant touche la vignette : la barre s'élargit en largeur et ne couvre aucun verset.", "passe": false},
-    {"id": "B02", "pr": "1C", "geste": "« Connexion rétablie » et la barre du bas ne couvrent pas le texte du mushaf.", "passe": false},
-    {"id": "B03", "pr": "1C", "geste": "« Après la fin +05:10 » : aucun chiffre ne se chevauche pendant l'animation.", "passe": false},
-    {"id": "B04", "pr": "1C", "geste": "Téléphone couché : le mushaf a la plus grande part ; le panneau des élèves et les flèches gardent leur taille normale ; aucun bouton coupé.", "passe": false},
-    {"id": "B05", "pr": "1C", "geste": "L'enfant (Interface guidée) suit la page partagée sans rien lire ni toucher d'autre que micro et quitter.", "passe": false},
-    {"id": "F01", "pr": "1D", "geste": "Après la fin, aucune carte vide « pas encore arrivé » ; l'enseignant va au cahier en un toucher.", "passe": false},
-    {"id": "F02", "pr": "1D", "geste": "Les pastilles d'état (« En ligne ») ont le même style sur tous les écrans du parcours.", "passe": false},
-    {"id": "F03", "pr": "1D", "geste": "Le cahier montre « Obligatoire » une seule fois et une seule action principale, qui dit quoi faire en premier.", "passe": false},
-    {"id": "F04", "pr": "1D", "geste": "L'enseignant remplit et envoie le cahier ; la page de la classe montre la transmission et la page de reprise juste.", "passe": false}
-  ]
+ "parcours": "1 - salle, de l'accueil au cahier",
+ "regle": "passe=true seulement avec : scénario Playwright à deux contextes, captures 390x844, 844x390, 768x1024, 1024x768, 1280, 1440 relues contre REFERENCE-UX.md, puis validation du directeur sur l'aperçu",
+ "fonctions": [
+  {
+   "id": "S01",
+   "pr": "1A",
+   "geste": "L'enseignant tourne le mushaf jusqu'à la page 493, ouvre la Bibliothèque : elle dit 493 et « Partager page 493 ». Il quitte, ouvre la page de la classe : « On reprend page 493 ».",
+   "passe": false
+  },
+  {
+   "id": "S02",
+   "pr": "1A",
+   "geste": "Sur la fiche de séance, la page de la classe et la page atteinte par chaque élève sont nommées différemment ; aucune ne contredit le mushaf.",
+   "passe": false
+  },
+  {
+   "id": "S03",
+   "pr": "1A",
+   "geste": "Avec une page partagée, la Bibliothèque dit seulement « La classe le voit maintenant » ; sans partage, seulement « Vous le regardez seul ».",
+   "passe": false
+  },
+  {
+   "id": "S04",
+   "pr": "1A",
+   "geste": "L'élève n'est pas entré : la scène et le panneau disent tous deux « pas encore arrivé ». Il entre : les deux disent « en ligne » en moins de 3 s. Il coupe son réseau : les deux disent la même chose, et ce n'est pas le texte du lien de l'enseignant.",
+   "passe": false
+  },
+  {
+   "id": "S05",
+   "pr": "1A",
+   "geste": "Après la séance, le cahier montre l'élève et des compteurs dont la somme égale le nombre d'élèves (jamais 0/0/0 avec une ligne).",
+   "passe": false
+  },
+  {
+   "id": "S06",
+   "pr": "1A",
+   "geste": "Serveur d'heure injoignable : aucun écran n'affiche un message sur l'heure du serveur ; l'attente et le chrono restent cohérents entre eux.",
+   "passe": false
+  },
+  {
+   "id": "S07",
+   "pr": "1A",
+   "geste": "L'attente, la salle, le chrono et la fin donnent la même phase au même instant (avant, en cours, après la fin).",
+   "passe": false
+  },
+  {
+   "id": "E01",
+   "pr": "1C",
+   "geste": "Depuis l'accueil, l'enseignant touche une fois « Rejoindre » et voit l'attente avec son image et le niveau de son micro ; un second écran au plus avant la salle.",
+   "passe": false
+  },
+  {
+   "id": "E02",
+   "pr": "1C",
+   "geste": "« Essayer la caméra et le micro » mène à la même attente, sans plein écran clair, sans écran « Vérification de votre micro ».",
+   "passe": false
+  },
+  {
+   "id": "E03",
+   "pr": "1C",
+   "geste": "Le choix d'appareil dit « Caméra avant », « Caméra arrière », « Haut-parleur », « Écouteur » (jamais « camera 1, facing front »).",
+   "passe": false
+  },
+  {
+   "id": "E04",
+   "pr": "1C",
+   "geste": "Pendant l'attente, l'écran dit en une phrase ce qu'on attend ; aucun écran muet plus de 2 s.",
+   "passe": false
+  },
+  {
+   "id": "E05",
+   "pr": "1C",
+   "geste": "Au plus un conseil de Praxis visible ; il ne pousse pas l'aperçu vidéo.",
+   "passe": false
+  },
+  {
+   "id": "E06",
+   "pr": "1C",
+   "geste": "La carte de la séance montre l'heure locale une fois et le bouton ; le parent entre en un toucher, d'une main.",
+   "passe": false
+  },
+  {
+   "id": "T01",
+   "pr": "1B",
+   "geste": "Sur iPad, le son est bloqué par Safari : l'enseignant touche n'importe où, le son passe, et plus rien ne reste à l'écran.",
+   "passe": false
+  },
+  {
+   "id": "T02",
+   "pr": "1B",
+   "geste": "Aucun message, aucune capsule, aucun bouton ne couvre une ligne de versets, en portrait et couché, à toutes les tailles.",
+   "passe": false
+  },
+  {
+   "id": "T03",
+   "pr": "1B",
+   "geste": "La barre d'appel est hors du cadre de la page ; la dernière ligne du mushaf se lit en entier.",
+   "passe": false
+  },
+  {
+   "id": "T04",
+   "pr": "1B",
+   "geste": "Caméra éteinte : bouton rouge, icône barrée ; allumée : bouton sombre. Jamais de violet pour un état coupé.",
+   "passe": false
+  },
+  {
+   "id": "T05",
+   "pr": "1B",
+   "geste": "La barre de gauche (couché) est sombre dans le thème sombre et claire dans le thème clair ; un seul onglet marqué actif.",
+   "passe": false
+  },
+  {
+   "id": "T06",
+   "pr": "1B",
+   "geste": "Couché avec Élèves et Bibliothèque ouverts : le mushaf garde au moins la moitié de la largeur, ou les panneaux passent par-dessus et se ferment d'un toucher.",
+   "passe": false
+  },
+  {
+   "id": "T07",
+   "pr": "1B",
+   "geste": "Une seule façon de fermer un panneau ; aucune croix dont on ne sait pas ce qu'elle ferme ; flèches de page à 48 points.",
+   "passe": false
+  },
+  {
+   "id": "T08",
+   "pr": "1B",
+   "geste": "La tuile de l'élève est plus grande que la tuile « Vous » caméra coupée.",
+   "passe": false
+  },
+  {
+   "id": "B01",
+   "pr": "1B",
+   "geste": "Au téléphone, l'enseignant touche la vignette : la barre s'élargit en largeur et ne couvre aucun verset.",
+   "passe": false
+  },
+  {
+   "id": "B02",
+   "pr": "1B",
+   "geste": "« Connexion rétablie » et la barre du bas ne couvrent pas le texte du mushaf.",
+   "passe": false
+  },
+  {
+   "id": "B03",
+   "pr": "1B",
+   "geste": "« Après la fin +05:10 » : aucun chiffre ne se chevauche pendant l'animation.",
+   "passe": false
+  },
+  {
+   "id": "B04",
+   "pr": "1B",
+   "geste": "Téléphone couché : le mushaf a la plus grande part ; le panneau des élèves et les flèches gardent leur taille normale ; aucun bouton coupé.",
+   "passe": false
+  },
+  {
+   "id": "B05",
+   "pr": "1B",
+   "geste": "L'enfant (Interface guidée) suit la page partagée sans rien lire ni toucher d'autre que micro et quitter.",
+   "passe": false
+  },
+  {
+   "id": "F01",
+   "pr": "1D",
+   "geste": "Après la fin, aucune carte vide « pas encore arrivé » ; l'enseignant va au cahier en un toucher.",
+   "passe": false
+  },
+  {
+   "id": "F02",
+   "pr": "1D",
+   "geste": "Les pastilles d'état (« En ligne ») ont le même style sur tous les écrans du parcours.",
+   "passe": false
+  },
+  {
+   "id": "F03",
+   "pr": "1D",
+   "geste": "Le cahier montre « Obligatoire » une seule fois et une seule action principale, qui dit quoi faire en premier.",
+   "passe": false
+  },
+  {
+   "id": "F04",
+   "pr": "1D",
+   "geste": "L'enseignant remplit et envoie le cahier ; la page de la classe montre la transmission et la page de reprise juste.",
+   "passe": false
+  }
+ ]
 }

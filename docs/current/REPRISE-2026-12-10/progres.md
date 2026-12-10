@@ -10,3 +10,5 @@
 - Bloqué : pile locale `tool/e2e/` indisponible (pas de Flutter dans le conteneur). Preuve sur l'aperçu Vercel.
 - Budget : 1 sous-agent de lecture (Sonnet, environ 190 000 jetons). 0 agent de construction.
 - Suivant : PR 1A (une seule vérité), 1 agent Sonnet, branche `claude/salle-1a-verite`.
+- Captures du directeur (09/12 soir, tablette) : 12 fautes relevées dans `PLAN.md` ; 8 fonctions T01 à T08 ajoutées.
+  Ordre changé : 1A vérité, **1B scène libre**, 1C entrée, 1D fin. Tablette ajoutée aux tailles de preuve.

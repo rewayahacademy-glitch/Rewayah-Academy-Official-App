@@ -26,23 +26,51 @@ Ordre de jeu des personas : l'enseignant, puis l'élève adulte, puis l'enfant (
 
 Aucun lot ne peut augmenter un chiffre de la colonne « Cible » sans décision datée du directeur.
 
+### Captures du directeur du 09/12 au soir (tablette, portrait et couché), relevé du pilote
+
+« Plus de 10 fautes graves sur la salle. » Relevé, une ligne par faute :
+
+1. « Le son est coupé par le navigateur » : une grande carte qui **couvre deux lignes de versets**, le titre des
+   panneaux et la ligne d'état, **ne se ferme jamais** et bloque. Cause probable : « Activer le son » appelle le
+   déblocage audio après une attente (`salle_page.dart:412-415`) ; Safari exige l'appel dans le geste même, donc le son
+   reste bloqué et la carte reste. Cible : n'importe quel toucher sur l'écran débloque le son ; la carte devient une
+   petite pilule hors du texte, qui disparaît dès que le son passe.
+2. La capsule sombre (retour, vignette, œil) est posée **sur la première ligne de versets** et coupe le filet du haut
+   de la page.
+3. La barre d'appel du bas est posée **dans le cadre de la page**, sur la dernière ligne (verset 73).
+4. Le bouton « Caméra » éteinte est **rempli de violet**, la couleur de l'actif : l'état se lit à l'envers (standard
+   du 24/10 : coupé = rouge, icône barrée).
+5. Libellés sous les boutons de la barre, contre le standard Meet du 24/10 (icônes seules, libellé en infobulle).
+6. Couché : la barre de gauche est un **panneau clair dans le thème sombre** ; elle ne suit jamais le thème.
+7. Couché, deux panneaux ouverts : le mushaf devient **une vignette de 160 points** au milieu ; la scène disparaît.
+8. Couché : flèches de page énormes ; trois boutons ronds empilés à droite (fermer, plein écran, zoom) dont on ne
+   sait pas ce que ferme la croix ; bouton zoom à cheval sur le bord de la page en portrait.
+9. Bibliothèque : « La classe le voit maintenant » et « Vous le regardez seul » ensemble (S03) ; trois façons de
+   revenir (pilule de titre, « Revenir à la bibliothèque », croix).
+10. « Coran · Page 493 » et « En ligne · Visite de contrôle possible » en haut, coupés par la carte du son.
+11. Deux marques d'onglet actif en même temps dans la barre de gauche (Élèves et Bibliothèque).
+12. La tuile « Vous » (caméra coupée) prend plus de place que l'élève.
+
+Conséquence sur l'ordre : la scène passe avant l'entrée. La tablette (768×1024 et 1024×768) entre dans les tailles de
+preuve.
+
 ### Les PR du parcours 1, une à la fois
 
 | PR | Contenu | Fonctions (`fonctions.json`) | Enlève |
 | :--- | :--- | :--- | :--- |
 | **1A. Une seule vérité** | page courante, partage, présence, horloge, phase : un fournisseur chacun (§1-5 de l'audit). Aucun écran nouveau. | S01 à S07 | le texte « L'heure du serveur ne se lit pas », les doubles calculs de la page, les deux textes de partage simultanés |
-| **1B. Entrer en un toucher** | l'essai caméra et micro vit dans l'attente ; plus d'arche claire ; « Ouverture » dit ce qu'on attend ; noms d'appareils traduits ; un conseil de Praxis au plus, jamais empilé ; carte de séance réduite à l'heure et au bouton | E01 à E06 | l'écran « Vérification de votre micro », l'arche plein écran claire, la page à part ouverte par « Essayer la caméra et le micro » (le bouton mène à l'attente), les trois blocs d'heures |
-| **1C. La scène libre** | la barre s'élargit en largeur, jamais sur les versets ; toasts et barre du bas hors du texte ; chrono à chiffres fixes ; téléphone couché : le mushaf d'abord | B01 à B05 | le dépliage vertical de `CapsuleVideoTelephone`, le détail de l'île posé sur la page |
+| **1B. La scène libre** | rien sur le texte : carte du son remplacée (un toucher n'importe où débloque), capsule et barre d'appel hors de la page, barre qui s'élargit en largeur ; barre de gauche au thème ; état de la caméra juste ; icônes seules ; couché et tablette : le mushaf garde la plus grande part, panneaux en superposition ; chrono à chiffres fixes | B01 à B05, T01 à T08 | la carte « Le son est coupé », le dépliage vertical de `CapsuleVideoTelephone`, le détail de l'île posé sur la page, les libellés sous les boutons, la croix et le plein écran en double |
+| **1C. Entrer en un toucher** | l'essai caméra et micro vit dans l'attente ; plus d'arche claire ; « Ouverture » dit ce qu'on attend ; noms d'appareils traduits ; un conseil de Praxis au plus, jamais empilé ; carte de séance réduite à l'heure et au bouton | E01 à E06 | l'écran « Vérification de votre micro », l'arche plein écran claire, la page à part ouverte par « Essayer la caméra et le micro » (le bouton mène à l'attente), les trois blocs d'heures |
 | **1D. Finir et transmettre** | après la fin : plus de carte vide ; pastilles d'un seul style ; cahier : une action principale, « Obligatoire » une fois, compteurs justes | F01 à F04 | la carte « pas encore arrivé » après la fin, le second « Obligatoire » |
 
 Chaque PR : une preuve Playwright à deux contextes (enseignant et élève) sur l'aperçu Vercel de la PR ; des captures
-à 390×844, 844×390 (couché), 1280 et 1440 ; une relecture contre `REFERENCE-UX.md`. Ensuite, le directeur fait le
+à 390×844, 844×390 (couché), 768×1024 et 1024×768 (tablette), 1280 et 1440 ; une relecture contre `REFERENCE-UX.md`. Ensuite, le directeur fait le
 script de 5 minutes sur l'aperçu. Je fusionne après sa validation.
 
 ### Agents (budget)
 
 1 agent de construction Sonnet par PR (au plus 2 en même temps, zones séparées : 1A touche les fournisseurs, 1B
-l'entrée) ; 1 relecteur Sonnet par PR ; 1 revue UX Opus à la fin du parcours ; Haiku pour slang, tri des libellés et
+la mise en page de la scène) ; 1 relecteur Sonnet par PR ; 1 revue UX Opus à la fin du parcours ; Haiku pour slang, tri des libellés et
 captures en série.
 
 ## 2. Une seule question au directeur, au point de contrôle du parcours 1
