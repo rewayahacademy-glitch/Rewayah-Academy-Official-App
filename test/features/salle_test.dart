@@ -5734,17 +5734,15 @@ void main() {
       );
       await tester.pumpAndSettle();
       final int avant = moteur.contenusPresentesDemandes.length;
-      await tester.ensureVisible(
+      // SALLE 1A (S01, 10/12/2026) : la classe voit deja la page 604 ; la
+      // Bibliotheque ne propose pas de « Reprendre » la page qu'elle voit
+      // (un seul bouton plein). La reprise apres Quitter est verifiee par le
+      // test suivant.
+      expect(
         find.byKey(const ValueKey<String>('bibliotheque-reprendre-coran')),
+        findsNothing,
       );
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey<String>('bibliotheque-reprendre-coran')),
-      );
-      await tester.pumpAndSettle();
-      // « Reprendre page 604 » ouvre la page retenue, sans autre question.
-      expect(moteur.contenusPresentesDemandes.length, avant + 1);
-      expect(moteur.contenusPresentesDemandes.last.page, 604);
+      expect(moteur.contenusPresentesDemandes.length, avant);
     });
 
     // Lot salle 3 (directeur, 25/10/2026) : la page ne se rouvre plus seule
