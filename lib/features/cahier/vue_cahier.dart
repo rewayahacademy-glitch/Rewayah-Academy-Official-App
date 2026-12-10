@@ -228,6 +228,14 @@ class StatutsCahier {
             EtatPresence.reconnectee ||
             EtatPresence.finalisee:
           presents++;
+        // S04 / S05 : entre puis sorti (ou coupe) est venu : il est compte
+        // present, comme la ligne qui dit « A quitte le cours » le laisse
+        // entendre. Jamais entre, il reste « a confirmer » (invariant J3).
+        case EtatPresence.sortie ||
+                EtatPresence.deconnectee ||
+                EtatPresence.enReconnexion
+            when p.entreLe != null:
+          presents++;
         case EtatPresence.absente || EtatPresence.excusee:
           absents++;
         case EtatPresence.enRetard:

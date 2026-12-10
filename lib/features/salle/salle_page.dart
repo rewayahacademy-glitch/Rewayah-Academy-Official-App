@@ -3743,7 +3743,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           // dans la salle, ailleurs) : l'etat n'est pas affiche.
           mienne:
               vue.role == RoleSalle.eleve &&
-                  _impasse != CauseImpasse.ouverteAilleurs
+                  _impasse != CauseImpasse.ouverteAilleurs &&
+                  !etatAvantEntree(mienne.etat)
               ? mienne
               : null,
           // Le bouton n'existe que pour qui a droit a la liste ET n'a pas la
@@ -4195,7 +4196,10 @@ List<MarqueChrono> marquesPresence({
   // encore la », « En retard »...). RESEAU-ELEVES (defaut C6-4) : la
   // reconnexion et la coupure de ma propre connexion sont dites par la ligne
   // d'etat ; la marque ne les redit pas.
+  // S04 : qui est dans la salle n'y est plus « pas encore la » ; tant que la
+  // vue du serveur n'a pas rattrape l'entree, ni point ni mot ne le disent.
   final bool ditAilleurs =
+      etatAvantEntree(mienne.etat) ||
       mienne.etat == EtatPresence.presente ||
       mienne.etat == EtatPresence.enReconnexion ||
       mienne.etat == EtatPresence.deconnectee;
@@ -4211,6 +4215,15 @@ List<MarqueChrono> marquesPresence({
     if (p != null) MarqueChrono.recitation(libelle: titreRecitation(p.prenom)),
   ];
 }
+
+/// S04 : un etat « avant l'entree » ; dans la salle, il ne se montre ni ne se
+/// lit (le lecteur d'ecran n'a pas a entendre « Pas encore la » d'une personne
+/// qui est en ligne).
+@visibleForTesting
+bool etatAvantEntree(EtatPresence etat) =>
+    etat == EtatPresence.planifiee ||
+    etat == EtatPresence.enAttente ||
+    etat == EtatPresence.enConnexion;
 
 /// D14 : la camera n'a pas pu s'allumer ; sa cause probable et quoi faire
 /// (K-59), sous l'en-tete. La phrase exacte du navigateur ne s'affiche plus
