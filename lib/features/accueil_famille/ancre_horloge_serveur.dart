@@ -204,8 +204,10 @@ final FutureProvider<DateTime?> ancreServeurProvider =
 /// ouverture. Relire l'ancre periodiquement si cela se mesure.
 mixin AncreHorlogeServeur<T extends ConsumerStatefulWidget>
     on ConsumerState<T> {
-  /// La cadence de rafraichissement : la ligne d'etat se lit a la minute.
-  static const Duration cadence = Duration(seconds: 30);
+  /// La cadence de rafraichissement (S07, 10/12/2026) : 5 s, pour que l'attente change
+  /// de phase presque en meme temps que le chrono (30 s avant : un bouton restait
+  /// actif jusqu'a 30 s apres la fin).
+  static const Duration cadence = Duration(seconds: 5);
 
   Timer? _minuteur;
   DateTime? _ancre;

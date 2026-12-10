@@ -141,10 +141,24 @@ class FinDeSalle {
 /// La fin de la salle : la coupure vient **seulement** du serveur qui a ouvert
 /// la salle ([acces], `coupure_a`) ; la fin prevue, de lui, ou a defaut des
 /// bornes du chrono. `null` quand aucune fin prevue n'est connue.
-FinDeSalle? finDeSalle({AccesSalle? acces, BornesChrono? bornes}) {
+///
+/// S09 (10/12/2026) : quand le serveur n'a pas servi `coupure_a`, la coupure
+/// n'etait JAMAIS connue (ni avertissement, ni compte a rebours, ni sortie
+/// locale) et la salle restait ouverte apres la fin. [depassementLu] est le
+/// depassement REGLE par la direction pour la Classe (`horloge_classe`, lu, jamais
+/// une valeur de repli) : la coupure est alors fin prevue + ce depassement,
+/// la regle qui existe deja. Sans lui, rien n'est suppose.
+FinDeSalle? finDeSalle({
+  AccesSalle? acces,
+  BornesChrono? bornes,
+  Duration? depassementLu,
+}) {
   final DateTime? fin = acces?.finPrevueUtc ?? bornes?.finPrevueUtc;
   if (fin == null) return null;
-  return FinDeSalle(finPrevueUtc: fin.toUtc(), coupureUtc: acces?.coupureUtc);
+  final DateTime? coupure =
+      acces?.coupureUtc ??
+      (depassementLu == null ? null : fin.toUtc().add(depassementLu));
+  return FinDeSalle(finPrevueUtc: fin.toUtc(), coupureUtc: coupure);
 }
 
 /// Les bornes du chrono, alignees sur la seance que le serveur vient de

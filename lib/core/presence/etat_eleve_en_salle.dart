@@ -42,3 +42,20 @@ EtatEleveEnSalle etatEleveEnSalle(
           : EtatEleveEnSalle.connexionInterrompue,
   };
 }
+
+/// S04 : l'etat d'une presence APRES la seance (cahier, apres-seance). Il n'y
+/// a plus de direct a consulter : qui est entre au moins une fois n'est plus
+/// « pas encore la » (`planifiee`, `enAttente`, `enConnexion`, `inconnu` avec
+/// une entree enregistree valent `presente`) ; qui n'est jamais entre garde
+/// son etat. Tout autre etat est inchange. Meme regle que [etatEleveEnSalle] :
+/// une entree enregistree dit que la personne est venue.
+EtatPresence etatPresenceApresSeance(EtatPresence etat, {DateTime? entreLe}) {
+  if (entreLe == null) return etat;
+  return switch (etat) {
+    EtatPresence.planifiee ||
+    EtatPresence.enAttente ||
+    EtatPresence.enConnexion ||
+    EtatPresence.inconnu => EtatPresence.presente,
+    _ => etat,
+  };
+}

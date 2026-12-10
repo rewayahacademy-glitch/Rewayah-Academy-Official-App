@@ -48,6 +48,8 @@ import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/port_groupes.dart';
 import '../../core/tc_horloge/chrono_seance.dart' show BornesChrono;
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/tc_horloge/port_horloge_seance.dart'
+    show horlogeClasseLueProvider;
 import '../../core/tc_observation/port_annonce_observation.dart';
 import '../../core/tc_outils/etat_outils.dart';
 import '../../core/tc_outils/operations_personnelles.dart';
@@ -1275,6 +1277,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     final FinDeSalle? fin = finDeSalle(
       acces: acces,
       bornes: _bornesLues(watch: false),
+      depassementLu: _depassementLu(watch: false),
     );
     // Revue adverse finale du 04/12 (point 4) : l'heure du chrono, ancree
     // au serveur, jamais celle de l'appareil.
@@ -3116,13 +3119,29 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       seanceId: widget.seanceId,
       enseignant: acces?.capacites.peutModerer ?? false,
       actif: _etape() == _EtapeSalle.salle,
-      fin: finDeSalle(acces: acces, bornes: _bornesLues(watch: true)),
+      fin: finDeSalle(
+        acces: acces,
+        bornes: _bornesLues(watch: true),
+        depassementLu: _depassementLu(watch: true),
+      ),
       surCoupure: () => unawaited(_coupureLocale()),
       // Revue finale du 04/12 (point 1) : la fin vit avec l'appel ; la page
       // l'affiche et la precise, la salle reduite la garde.
       pilote: _seance?.finSeance,
       child: salle,
     );
+  }
+
+  /// S09 : le depassement regle par la direction pour cette Classe, tel que
+  /// le serveur l'a servi (`horloge_classe`), ou `null` tant qu'il n'est pas lu.
+  Duration? _depassementLu({required bool watch}) {
+    final String? groupe = widget.groupeId;
+    if (groupe == null) return null;
+    return (watch
+            ? ref.watch(horlogeClasseLueProvider(groupe))
+            : ref.read(horlogeClasseLueProvider(groupe)))
+        .value
+        ?.graceApresFin;
   }
 
   /// Les bornes que les lectures de seances servent deja (FN-023), sans la

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/coran/service_coran.dart' show PositionLecture;
 import '../../core/enseignant/modeles_enseignant.dart';
+import '../../core/presence/etat_eleve_en_salle.dart';
 import '../../core/presence/service_presence.dart';
 
 /// Ce que l'ecran du cahier de transmission (`ENS-04`) montre, a un instant
@@ -191,7 +192,10 @@ PresenceParticipant ligneDePresence({
   role: 'student',
   prenom: participant.membre.libelle,
   identifiantImmuable: participant.membre.identifiantImmuable,
-  etat: participant.presence,
+  etat: etatPresenceApresSeance(
+    participant.presence,
+    entreLe: participant.entreLe,
+  ),
   consolide: false,
   entreLe: participant.entreLe,
   derniereTraceLe: participant.derniereTraceLe,
@@ -219,7 +223,7 @@ class StatutsCahier {
     int enRetard = 0;
     int aConfirmer = 0;
     for (final ParticipantBrouillon p in participants) {
-      switch (p.presence) {
+      switch (etatPresenceApresSeance(p.presence, entreLe: p.entreLe)) {
         case EtatPresence.presente ||
             EtatPresence.reconnectee ||
             EtatPresence.finalisee:
