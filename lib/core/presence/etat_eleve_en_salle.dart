@@ -45,17 +45,17 @@ EtatEleveEnSalle etatEleveEnSalle(
 
 /// S04 : l'etat d'une presence APRES la seance (cahier, apres-seance). Il n'y
 /// a plus de direct a consulter : qui est entre au moins une fois n'est plus
-/// « pas encore la » (`planifiee`, `enAttente`, `enConnexion`, `inconnu` avec
-/// une entree enregistree valent `presente`) ; qui n'est jamais entre garde
-/// son etat. Tout autre etat est inchange. Meme regle que [etatEleveEnSalle] :
+/// « pas encore la » (`planifiee`, `enAttente`, `enConnexion` avec une entree
+/// enregistree valent `presente`) ; qui n'est jamais entre garde son etat.
+/// `inconnu` reste `inconnu` (invariant J3 : ne pas savoir n'est ni une
+/// presence ni une absence, et la paie en depend). Tout autre etat est inchange. Meme regle que [etatEleveEnSalle] :
 /// une entree enregistree dit que la personne est venue.
 EtatPresence etatPresenceApresSeance(EtatPresence etat, {DateTime? entreLe}) {
   if (entreLe == null) return etat;
   return switch (etat) {
     EtatPresence.planifiee ||
     EtatPresence.enAttente ||
-    EtatPresence.enConnexion ||
-    EtatPresence.inconnu => EtatPresence.presente,
+    EtatPresence.enConnexion => EtatPresence.presente,
     _ => etat,
   };
 }

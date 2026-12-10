@@ -50,7 +50,6 @@ void main() {
       EtatPresence.planifiee,
       EtatPresence.enAttente,
       EtatPresence.enConnexion,
-      EtatPresence.inconnu,
     ]) {
       expect(
         etatPresenceApresSeance(etat, entreLe: entre),
@@ -62,6 +61,11 @@ void main() {
     expect(
       etatPresenceApresSeance(EtatPresence.absente, entreLe: entre),
       EtatPresence.absente,
+    );
+    // Invariant J3 : ne pas savoir n'est ni une presence ni une absence.
+    expect(
+      etatPresenceApresSeance(EtatPresence.inconnu, entreLe: entre),
+      EtatPresence.inconnu,
     );
   });
 }
