@@ -5,6 +5,7 @@
 // d'administratif.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,10 +34,10 @@ import '../../core/video/pre_vol.dart' show seuilOuvertureSalle;
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/empty_state.dart';
-import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/point_rappel.dart';
+import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../accueil_famille/ancre_horloge_serveur.dart'
@@ -285,14 +286,21 @@ class MesClassesPage extends ConsumerWidget {
                 ),
               if (une != null && autres.isNotEmpty) Ecart.vSection,
               if (autres.isNotEmpty)
-                GroupeReglages(
-                  lignes: <LigneRubrique>[
+                _GrilleClasses(
+                  cartes: <Widget>[
                     for (final ClasseListee l in autres)
-                      _ligne(
-                        l,
-                        maintenant,
-                        appui(l),
-                        (String? g) => ref.read(depassementClasseProvider(g)),
+                      _CarteClasse(
+                        classe: l,
+                        maintenant: maintenant,
+                        onOuvrir: appui(l),
+                        enDirect:
+                            _cta(
+                              l,
+                              maintenant,
+                              (String? g) =>
+                                  ref.read(depassementClasseProvider(g)),
+                            )?.enDirect ??
+                            false,
                       ),
                   ],
                 ),
@@ -302,39 +310,129 @@ class MesClassesPage extends ConsumerWidget {
       );
     }
 
-    // K-42 (style, regle 6) : sur bureau, une colonne bornee comme ENS-06B,
-    // pour que pastille et chevron restent pres du nom de la Classe.
+    // L11 (maquette `enseignant/classes.html`, 11/12/2026) : sur ordinateur,
+    // les Classes a gauche et, a droite, « Commun a toutes vos classes » (la
+    // Bibliotheque, la presentation aux familles, l'entree des Messages) ;
+    // sur telephone, la Bibliotheque en tete, puis les Classes, puis le reste,
+    // dans l'ordre d'avant. Aucune entree n'est retiree, aucune n'est doublee.
+    final Widget bibliotheque = EntreeBibliothequeMaClasse(
+      legende: t.tc.bibliotheque.detail.entreeDetailEnseignant,
+    );
+    // SUIVI-ATTENTE (S5) : « Me presenter aux familles », pour les classes
+    // recentes ; silencieux sinon. COM-F : l'entree generale des Messages,
+    // vide tant que la voie COM-MSG ne la remplit pas.
     return PageShell(
       titre: t.enseignant.classes.titre,
-      child: Align(
-        alignment: AlignmentDirectional.topStart,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppPage.largeurReglages),
-          // COM-F : l'entree generale des Messages, vide tant que la voie
-          // COM-MSG ne la remplit pas ; en fin de page, l'ecart entre
-          // sections se pose avant elle, rendu seulement quand elle rend
-          // quelque chose.
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              // PROFILS P3 (11/11/2026) : la Bibliotheque en tete des Classes,
-              // comme « Ma classe » de l'eleve ; elle sort du Profil. Rendue
-              // selon la capacite `bibliothequeDansMaClasse`.
-              EntreeBibliothequeMaClasse(
-                legende: t.tc.bibliotheque.detail.entreeDetailEnseignant,
+      child: LayoutBuilder(
+        builder: (BuildContext contexte, BoxConstraints contraintes) {
+          final double facteur = math.max(
+            1,
+            MediaQuery.textScalerOf(contexte).scale(1),
+          );
+          if (contraintes.maxWidth / facteur >= seuilColonnes) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(child: corps),
+                Ecart.hXxl,
+                SizedBox(
+                  width: largeurCommun * facteur,
+                  child: Column(
+                    key: const ValueKey<String>('classes-commun'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      SectionHeader(titre: t.enseignant.classes.commun),
+                      Ecart.vSm,
+                      bibliotheque,
+                      const EntreePresentationClasses(ecartAvant: Ecart.vXl),
+                      const EntreeMessagesContexte(ecartAvant: Ecart.vXl),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          }
+          return Align(
+            alignment: AlignmentDirectional.topStart,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppPage.largeurReglages,
               ),
-              corps,
-              // SUIVI-ATTENTE (S5) : « Me presenter aux familles », pour les
-              // classes recentes ; silencieux sinon.
-              const EntreePresentationClasses(ecartAvant: Ecart.vSection),
-              const EntreeMessagesContexte(ecartAvant: Ecart.vSection),
-            ],
-          ),
-        ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  bibliotheque,
+                  corps,
+                  const EntreePresentationClasses(ecartAvant: Ecart.vSection),
+                  const EntreeMessagesContexte(ecartAvant: Ecart.vSection),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
+
+  /// La largeur utile, a texte 100 %, a partir de laquelle « Commun a toutes
+  /// vos classes » se pose a droite des Classes.
+  static const double seuilColonnes = 880;
+
+  /// La largeur de la colonne « Commun » sur ordinateur (maquette : 360).
+  static const double largeurCommun = 360;
+}
+
+/// Les Classes en cartes : deux colonnes quand la place le permet (320 de
+/// large au moins par carte, texte agrandi compris), une seule sinon. Aucune
+/// hauteur fixe : chaque rangee prend la hauteur de ses cartes.
+class _GrilleClasses extends StatelessWidget {
+  const _GrilleClasses({required this.cartes});
+
+  final List<Widget> cartes;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext contexte, BoxConstraints contraintes) {
+      final double facteur = math.max(
+        1,
+        MediaQuery.textScalerOf(contexte).scale(1),
+      );
+      final int colonnes =
+          contraintes.maxWidth / facteur >= 2 * 320 + AppSpacing.lg ? 2 : 1;
+      final List<Widget> rangees = <Widget>[];
+      for (int i = 0; i < cartes.length; i += colonnes) {
+        rangees.add(
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (int j = 0; j < colonnes; j++) ...<Widget>[
+                  if (j > 0) Ecart.hLg,
+                  Expanded(
+                    child: i + j < cartes.length
+                        ? cartes[i + j]
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          for (final (int i, Widget r) in rangees.indexed) ...<Widget>[
+            if (i > 0) Ecart.vLg,
+            r,
+          ],
+        ],
+      );
+    },
+  );
 }
 
 /// L'etat du bouton d'une Classe a [maintenant] (CTA-FIN-1, `ctaSeance`) :
@@ -402,35 +500,63 @@ String? _etape(ClasseListee l) {
   return isolerSens(t.enseignant.classes.etape(n: ordre, nom: nom));
 }
 
-/// Une Classe, une ligne (Mes classes, 30/10/2026) : son nom, sa prochaine
-/// seance (« jeudi 18:00 · dans 6 jours ») et son effectif. En fin de ligne,
-/// seulement les exceptions : « En direct », le cahier a valider (K-45) et
-/// « Remplacement » (E12). Le niveau et la langue sont dans la Classe. Toute
-/// la ligne ouvre la Classe.
-LigneRubrique _ligne(
-  ClasseListee l,
-  DateTime maintenant,
-  VoidCallback? onPress,
-  Duration Function(String? groupeId) graceDe,
-) {
-  final bool enDirect = _cta(l, maintenant, graceDe)?.enDirect ?? false;
-  // COUPE-MOTS-2 : chaque ligne de la legende dans un isolat a sens detecte.
-  return LigneRubrique(
-    libelle: l.groupe.libelle,
-    icone: AppIcons.classes,
-    legende:
-        '${isolerSens(enDirect ? _effectif(l) : _quand(l, maintenant))}'
-        '${enDirect ? '' : '\n${isolerSens(_effectif(l))}'}'
-        '${_etape(l) == null ? '' : '\n${_etape(l)}'}',
-    onPress: onPress,
-    marque: enDirect || l.cahierAValider || l.detail.remplacement
-        ? MarquesClasse(
-            enDirect: enDirect,
-            cahierAValider: l.cahierAValider,
-            remplacement: l.detail.remplacement,
-          )
-        : null,
-  );
+/// Une Classe, une carte (L11, maquette `enseignant/classes.html`) : son nom,
+/// sa prochaine seance (« jeudi 18:00 · dans 6 jours »), son effectif et son
+/// etape. En fin de carte, seulement les exceptions : « En direct », le cahier
+/// a valider (K-45) et « Remplacement » (E12). Toute la carte ouvre la
+/// Classe ; sans destination (E3), ni chevron ni appui.
+class _CarteClasse extends StatelessWidget {
+  const _CarteClasse({
+    required this.classe,
+    required this.maintenant,
+    required this.enDirect,
+    this.onOuvrir,
+  });
+
+  final ClasseListee classe;
+  final DateTime maintenant;
+  final bool enDirect;
+  final VoidCallback? onOuvrir;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    final AppPalette palette = AppPalette.of(context);
+    final TextStyle doux = palette.inkMuted.applyTo(
+      textes.bodyMedium ?? const TextStyle(),
+    );
+    final String? etape = _etape(classe);
+    return AppCard(
+      onPress: onOuvrir,
+      lien: onOuvrir != null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          // Lecon 8 : « An-Nour » ne se coupe jamais a son tiret.
+          TexteSansCoupure(classe.groupe.libelle, style: textes.titleMedium),
+          Ecart.vXs,
+          if (!enDirect) ...<Widget>[
+            Text(isolerSens(_quand(classe, maintenant)), style: doux),
+            Ecart.vXs,
+          ],
+          // COUPE-MOTS-2 : chaque ligne dans un isolat a sens detecte.
+          Text(isolerSens(_effectif(classe)), style: doux),
+          if (etape != null) ...<Widget>[Ecart.vXs, Text(etape, style: doux)],
+          if (enDirect ||
+              classe.cahierAValider ||
+              classe.detail.remplacement) ...<Widget>[
+            Ecart.vSm,
+            MarquesClasse(
+              enDirect: enDirect,
+              cahierAValider: classe.cahierAValider,
+              remplacement: classe.detail.remplacement,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 /// La Classe en cours ou la plus proche, en tete et mise en avant : une

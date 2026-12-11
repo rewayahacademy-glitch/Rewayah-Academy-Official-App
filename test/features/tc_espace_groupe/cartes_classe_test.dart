@@ -1253,6 +1253,16 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      // L11 : cote enseignant, les cartes sont derriere « Reglages de la
+      // classe », replie par defaut ; on le deplie comme l enseignant.
+      final Finder reglages = find.byKey(
+        const ValueKey<String>('fiche-reglages-classe'),
+      );
+      if (reglages.evaluate().isNotEmpty) {
+        await tester.ensureVisible(reglages);
+        await tester.tap(reglages);
+        await tester.pumpAndSettle();
+      }
     }
 
     testWidgets('Espace Classe eleve : les cartes se lisent, sans '

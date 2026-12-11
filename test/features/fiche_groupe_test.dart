@@ -507,8 +507,9 @@ void main() {
       );
       expect(pastille, findsOneWidget);
       expect(tester.widget<StatusPill>(pastille).ton, TonEtat.avertissement);
-      // Une ligne par eleve, dans un seul groupe, jamais une carte par eleve.
-      expect(find.byType(GroupeReglages), findsOneWidget);
+      // Une ligne par eleve, dans un seul groupe, jamais une carte par eleve ;
+      // L11 : le second groupe est la ligne « Reglages de la classe ».
+      expect(find.byType(GroupeReglages), findsNWidgets(2));
       for (final String prenom in <String>[
         'Un',
         'Deux',
