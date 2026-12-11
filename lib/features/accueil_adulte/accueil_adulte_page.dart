@@ -492,7 +492,7 @@ class SansClasseAdulte extends ConsumerWidget {
               )
               .firstOrNull;
     if (aChoisir != null) {
-      return CarteChoisirClasse(apprenant: aChoisir);
+      return CarteChoisirClasse(apprenant: aChoisir, soi: true);
     }
     return EmptyState(
       key: aucuneClasseKey,

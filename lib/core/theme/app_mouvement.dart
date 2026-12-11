@@ -417,6 +417,13 @@ abstract final class AppMouvement {
   /// `Skeleton` lui-meme, pour qu'aucun ecran n'ait a s'en souvenir.
   static const Duration delaiSquelette = apparition;
 
+  /// C7-BUGS 2 (directeur, 01/12/2026 : « une ligne tres rapide [...] coupait
+  /// l'ecran en moins de 0,3 s ») : delai avant la barre fine « la page
+  /// demandee se lit » de la salle (`PageCoranSalle`). Une lecture de page
+  /// ordinaire dure moins que cela : la barre ne s'allume que pour une vraie
+  /// attente, au lieu de traverser la page en un eclair a chaque tour.
+  static const Duration delaiBarrePreparation = Duration(milliseconds: 400);
+
   /// Tout ce qui entre. Rapide au depart, s'installe doucement.
   static const Curve selection = Curves.easeOut;
   static const Curve entree = Curves.easeOutCubic;

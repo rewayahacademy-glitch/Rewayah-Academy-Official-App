@@ -559,6 +559,25 @@ const MODELES: Record<string, Fabrique> = {
       { type: 'note', texte: 'يُفتح الدليل في التطبيق بعد تسجيل الدخول بهذا العنوان.' },
     ],
   }),
+  // R-09 (11/12/2026) : le seul modele qui manquait en arabe.
+  invitation_associe: (d) => {
+    const code = typeof d.code === 'string' && /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(d.code) ? d.code : null
+    const fin = dateLongue(d.expire_le, PAROLE.locale)
+    const lien = `${APP}/#/connexion?mode=creer&invitation=1${code ? `&code=${code}` : ''}`
+    return {
+      sujet: 'دعوتك للانضمام إلى فريق Rewayah Academy',
+      apercu: 'تدعوك الإدارة إلى إنشاء حسابك في الفريق.',
+      titre: 'دُعيت إلى الانضمام إلى فريق Rewayah Academy',
+      blocs: [
+        { type: 'texte', texte: bonjour(d, PAROLE) },
+        { type: 'texte', texte: 'تدعوك إدارة Rewayah Academy إلى إنشاء حسابك للانضمام إلى الفريق.' },
+        ...(code ? [{ type: 'texte', texte: 'رمز دعوتك:' } as const, { type: 'code', code } as const] : []),
+        { type: 'bouton', libelle: 'إنشاء حسابي', href: lien },
+        { type: 'texte', texte: 'أنشئ حسابك بعنوان البريد الإلكتروني هذا: لا يصلح الرمز إلا معه. إن لم يُفتح الزر، فافتح app.rewayahacademy.com، ثم المس «لدي رمز دعوة» وانسخ الرمز.' },
+        { type: 'note', texte: (fin ? `الدعوة صالحة حتى ${fin} ولا تُستعمل إلا مرة واحدة. ` : 'الدعوة لا تُستعمل إلا مرة واحدة. ') + 'إن لم تكن تنتظر هذه الدعوة، فتجاهل هذه الرسالة.' },
+      ],
+    }
+  },
   message_libre: (d) => libre(d, PAROLE.sujetLibre),
   nouvelles: (d) => libre(d, PAROLE.sujetLibre),
 }

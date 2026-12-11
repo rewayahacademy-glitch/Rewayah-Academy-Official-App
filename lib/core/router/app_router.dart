@@ -1492,8 +1492,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
               GoRouteSure(
                 path: '${Routes.tuteurParcours}/:eleveId',
                 pageBuilder: glissee(
-                  (GoRouterState etat) =>
-                      ParcoursOffresPage(eleveId: _parametre(etat, 'eleveId')),
+                  (GoRouterState etat) => ParcoursOffresPage(
+                    eleveId: _parametre(etat, 'eleveId'),
+                    // R-04 : un adulte qui s'inscrit lui-meme est tutoye.
+                    soi:
+                        ref.read(sessionProvider).profileId ==
+                        _parametre(etat, 'eleveId'),
+                  ),
                 ),
               ),
             ],
@@ -4038,6 +4043,11 @@ class _CoquilleNavigation extends ConsumerWidget {
             (Destination d) => d.chemin == destination,
           );
           if (index == -1) {
+            // C7-BUGS 3 (directeur, 01/12/2026 : « le halo [...] ne mene nulle
+            // part ») : le halo du cercle Compte ouvre une adresse qui n'est
+            // pas un onglet (les notifications, la destination d'une alerte).
+            // Avant, ce `return` muet avalait « Lire » et « Ouvrir l'alerte ».
+            GoRouter.of(context).go(destination);
             return;
           }
           // Une destination sans branche (le Compte de l'eleve, `/compte`) se
