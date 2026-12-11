@@ -417,14 +417,23 @@ class ChiffresRoulants extends StatelessWidget {
               duration: duree,
               switchInCurve: AppMouvement.entree,
               switchOutCurve: AppMouvement.sortie,
+              // SALLE-1B (B03) : l'ancien chiffre monte et sort de sa case
+              // pendant que le nouveau y monte du dessous ; a chaque instant
+              // ils sont separes d'une case entiere, jamais l'un sur l'autre.
               transitionBuilder: (Widget enfant, Animation<double> a) =>
                   ClipRect(
-                    child: SlideTransition(
-                      position: Tween<Offset>(
-                        begin: Offset(0, course * 0.6),
-                        end: Offset.zero,
-                      ).animate(a),
-                      child: FadeTransition(opacity: a, child: enfant),
+                    child: AnimatedBuilder(
+                      animation: a,
+                      child: enfant,
+                      builder: (BuildContext _, Widget? e) {
+                        final bool sort = a.status == AnimationStatus.reverse;
+                        final double v = a.value.clamp(0.0, 1.0);
+                        final double glisse = course == 0 ? 0 : 1 - v;
+                        return FractionalTranslation(
+                          translation: Offset(0, sort ? -glisse : glisse),
+                          child: Opacity(opacity: v, child: e),
+                        );
+                      },
                     ),
                   ),
               child: Text(

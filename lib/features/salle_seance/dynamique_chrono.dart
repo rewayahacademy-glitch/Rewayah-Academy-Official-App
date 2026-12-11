@@ -55,6 +55,7 @@ import 'marque_chrono.dart';
 import 'media_salle.dart';
 import 'mention_seance.dart';
 import 'pilote_dynamique.dart' show PiloteDynamique;
+import 'temoin_micro.dart';
 import 'vue_seance.dart';
 import 'zone_protegee.dart';
 
@@ -341,14 +342,9 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
             key: DynamiqueChrono.cleMicroOuvert,
             container: true,
             label: t.salle.microOuvert,
+            // SALLE-1B : l'anneau et les barres de voix, pas une icone seule.
             child: ExcludeSemantics(
-              child: IconTheme(
-                data: IconThemeData(
-                  color: fond.onBackground,
-                  size: AppSpacing.lg,
-                ),
-                child: Icon(AppIcons.micro.repos),
-              ),
+              child: TemoinMicro(couleur: fond.onBackground),
             ),
           )
         : null;

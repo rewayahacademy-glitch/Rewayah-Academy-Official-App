@@ -2601,6 +2601,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // a son cadre dans la bande de cote). Remplace le Point 2 du 30/10.
       identiteVignette: (enseignant ? moi : vue.dominant)?.identite,
       identiteRecitant: recitant,
+      identiteMoi: moi?.identite,
       // RUBAN-TELEPHONE : LE cadre de la grille, hors de la grille.
       cadre:
           (
