@@ -103,9 +103,9 @@ void main() {
       await avecLargeur(tester, largeurTablette, () async {
         await _espace(tester);
         final Offset session = tester.getTopLeft(find.byType(CarteSession));
-        final Offset avant = tester.getTopLeft(
-          find.text(LibellesGroupe.avantProchainCours),
-        );
+        // SALLE-1E (28) : « Avant le prochain cours » n'est pas dessine tant
+        // que son port n'est pas branche (cas de ce test).
+        expect(find.text(LibellesGroupe.avantProchainCours), findsNothing);
         final Offset bibliotheque = tester.getTopLeft(
           find.text(LibellesGroupe.bibliotheque),
         );
@@ -113,7 +113,6 @@ void main() {
         // [identite + seance | Avant le prochain cours], puis [bibliotheque |
         // progression]. « Avant » passe a droite de la seance ; la
         // Bibliotheque ouvre la rangee suivante, sous la seance.
-        expect(avant.dx, greaterThan(session.dx));
         expect(bibliotheque.dx, closeTo(session.dx, 1));
         expect(bibliotheque.dy, greaterThan(session.dy));
       });
@@ -152,7 +151,7 @@ void main() {
           );
           expect(
             find.text(LibellesGroupe.avantProchainCours),
-            findsOneWidget,
+            findsNothing,
             reason: '$largeur',
           );
           expect(
