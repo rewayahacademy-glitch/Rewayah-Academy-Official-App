@@ -45,6 +45,12 @@ const List<String> _reglesRevue = <String>[
   'avatar-taille',
   'onglets-defilants',
   'wrap-filtres',
+  // GARDE-FOUS-COHERENCE (11/12/2026) : la CI ne lance ces regles qu'ici
+  // (l'etape `verifier_revue` de ci.yml nomme les siennes une a une).
+  'retour-en-dur',
+  'detail-sans-pile',
+  'etat-appel-unique',
+  'composant-non-registre',
 ];
 
 Future<ProcessResult> _lancer(List<String> arguments) =>
