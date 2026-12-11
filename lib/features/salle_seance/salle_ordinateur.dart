@@ -838,6 +838,7 @@ class _PanneauGauche extends StatelessWidget {
                 final Size taille = tailleCadreEnseignant(
                   largeur: c.maxWidth,
                   hauteurEcran: MediaQuery.sizeOf(contexte).height,
+                  cameraAllumee: local.cameraAllumee,
                 );
                 final String? identite = media?.identiteVignette;
                 final Widget cadre = SizedBox.fromSize(
@@ -882,9 +883,14 @@ class _PanneauGauche extends StatelessWidget {
 /// du panneau au plus, et jamais plus haut que le sixieme de l'ecran
 /// (« l'enseignant a plus besoin de voir les profils de ses eleves que le
 /// sien », directeur, 11/11/2026).
+///
+/// SALLE-1B (T08, tablette du directeur) : camera coupee, il n'y a rien a voir
+/// dans ce cadre ; il se reduit a une rangee plus basse que la carte d'un
+/// eleve, qui est la personne que l'enseignant doit voir.
 Size tailleCadreEnseignant({
   required double largeur,
   required double hauteurEcran,
+  bool cameraAllumee = true,
 }) {
   // Directeur, 11/11/2026 (soir) : « la vignette de l'enseignant a ete
   // detachee, elle flotte au milieu, c'est tres moche ; je prefere la version
@@ -894,10 +900,17 @@ Size tailleCadreEnseignant({
   // recadre au centre, elle n'est jamais deformee.
   final double hauteur = math.max(
     0,
-    math.min(largeur / ratioVideoPanneau, hauteurEcran / 6),
+    math.min(
+      cameraAllumee ? largeur / ratioVideoPanneau : hauteurCadreSansImage,
+      hauteurEcran / 6,
+    ),
   );
   return Size(math.max(0, largeur).floorToDouble(), hauteur.floorToDouble());
 }
+
+/// La hauteur du cadre de l'enseignant sans image (camera coupee) : sous celle
+/// d'une carte d'eleve.
+const double hauteurCadreSansImage = AppTouchTarget.standard;
 
 /// Le rapport largeur sur hauteur de la video de l'enseignant dans le panneau
 /// des Eleves (4:3) : plus haute qu'une carte d'eleve, a la largeur du

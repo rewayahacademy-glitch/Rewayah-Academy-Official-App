@@ -211,7 +211,6 @@ const Key cleRecitantBande = ValueKey<String>('bande-cadre-recitant');
 class GeometrieEleve {
   const GeometrieEleve._({
     required this.cote,
-    this.superposee = false,
     required this.page,
     required this.bande,
     required this.rangee,
@@ -220,10 +219,6 @@ class GeometrieEleve {
 
   /// Vrai : tout passe sur les cotes, la page garde toute la hauteur.
   final bool cote;
-
-  /// Vrai : la page a l'ecran entier ; les commandes passent par-dessus au
-  /// toucher et s'effacent.
-  final bool superposee;
 
   /// La zone ou la page se compose (centree dedans).
   final Rect page;
@@ -267,7 +262,6 @@ class GeometrieEleve {
     required double diametre,
     required bool vignette,
     required bool zoom,
-    bool rangees = false,
     double? hauteurBas,
   }) {
     final double bande = largeurBande(diametre);
@@ -277,16 +271,6 @@ class GeometrieEleve {
         cote: true,
         page: Rect.fromLTWH(bande, 0, ecran.width - 2 * bande, ecran.height),
         bande: bande,
-        rangee: 0,
-        finRangee: 0,
-      );
-    }
-    if (!rangees) {
-      return GeometrieEleve._(
-        cote: false,
-        superposee: true,
-        page: Offset.zero & ecran,
-        bande: 0,
         rangee: 0,
         finRangee: 0,
       );
@@ -670,6 +654,15 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
   /// un visage, MODES-AFFICHAGE §3).
   double? _hauteurBasScene;
 
+  /// SALLE-1B (T02) : la hauteur mesuree du haut de l'enseignant au telephone
+  /// (messages, alerte, capsule) ; la page s'arrete dessous.
+  double? _hauteurHautEns;
+
+  void _surHauteurHautEns(double h) {
+    if (!mounted || _hauteurHautEns == h) return;
+    setState(() => _hauteurHautEns = h);
+  }
+
   void _surHauteurBasScene(double h) {
     if (!mounted || _hauteurBasScene == h) return;
     setState(() => _hauteurBasScene = h);
@@ -946,6 +939,8 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
               commandesADroite == null &&
               !((panneau || eleves) && enseignant) &&
               !_profil &&
+              // SALLE-1B (B05) : l'enfant n'a que le micro et quitter.
+              vue.role != RoleSeance.guidee &&
               (actions.onZoomPlus != null || actions.onZoomMoins != null);
           final GeometrieEleve? geometrie = eleve
               ? GeometrieEleve.calculer(
@@ -954,9 +949,6 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                   diametre: diametreBoutonAppel(context),
                   vignette: vue.voitVignetteSurSupport,
                   zoom: zoom,
-                  // Interface guidee : un enfant voit toujours ses boutons ;
-                  // la page se pose entre deux rangees.
-                  rangees: vue.role == RoleSeance.guidee,
                   hauteurBas: _hauteurBas,
                 )
               : null;
@@ -968,8 +960,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
           // passent en haut ([_StatutEnHaut]). En Interface guidee (la page
           // entre deux rangees) et sur la scene, la pilule a sa place
           // reservee : la phrase y reste, elle ne couvre rien.
-          final bool statutEnHaut =
-              geometrie != null && (geometrie.cote || geometrie.superposee);
+          final bool statutEnHaut = geometrie != null && geometrie.cote;
           final Widget bas = Padding(
             // Standard : marge 16 des bords (et la zone sure). GRILLE-
             // COMMANDES : sous 360 de large, la barre de l'enseignant
@@ -997,8 +988,6 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
               ? 0
               : geometrie.cote
               ? geometrie.bande
-              : geometrie.superposee
-              ? ecran.width
               : ecran.width - geometrie.finRangee;
           final Widget? hautEleve = geometrie == null
               ? null
@@ -1028,13 +1017,45 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                           microOuvert: _microOuvertEntendu,
                         ),
                 );
+          // SALLE-1B (T02, T03) : chez l'enseignant au telephone, la page se pose
+          // ENTRE la capsule (et les messages du haut) et la barre d'appel :
+          // rien ne couvre une ligne de versets. La place reste reservee quand
+          // la capsule et la barre s'effacent (la page ne bouge pas).
+          final bool pageReservee =
+              enseignant &&
+              !scene &&
+              surface != null &&
+              !(media?.pageEnErreur ?? false);
+          final double hautReserve = !pageReservee
+              ? 0
+              : math.max(
+                      MediaQuery.paddingOf(context).top +
+                          AppSpacing.lg +
+                          CapsuleVideoTelephone.hauteur(context),
+                      _hauteurHautEns ?? 0,
+                    ) +
+                    AppSpacing.sm;
+          final double basReserve = !pageReservee
+              ? 0
+              : (_hauteurBasScene ??
+                        diametreBoutonAppel(context) + 2 * AppSpacing.lg) +
+                    MediaQuery.paddingOf(context).bottom;
+          final Rect? rectEnseignant = !pageReservee
+              ? null
+              : Rect.fromLTRB(
+                  0,
+                  hautReserve,
+                  ecran.width,
+                  math.max(hautReserve, ecran.height - basReserve),
+                );
+          final Rect? rectPage = geometrie?.page ?? rectEnseignant;
           final Widget? pageVue = scene
               ? null
               : pageSalle(
                   context,
                   vue: vue,
                   zoom: local.zoom,
-                  ecran: geometrie?.page.size ?? ecran,
+                  ecran: rectPage?.size ?? ecran,
                   telephone: telephone || enseignant,
                 );
           // Pilote (26/10) : la video en grand devant une page qui attend est
@@ -1170,22 +1191,25 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
             end: 0,
             child: SafeArea(
               bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    BandeauSecours(vue: vue, actions: actions, gouttiere: 0),
-                    ?media?.alerte,
-                    if (sceneDevant)
-                      laCapsule
-                    else
-                      // DYNAMIQUE-CHRONO-1 : la Dynamique chrono a sa rangee,
-                      // au-dessus ; la capsule (au toucher) se pose dessous,
-                      // elle ne la cache plus.
-                      MasqueAvecCommandes(child: laCapsule),
-                  ],
+              child: _MesureHauteur(
+                onHauteur: _surHauteurHautEns,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      BandeauSecours(vue: vue, actions: actions, gouttiere: 0),
+                      ?media?.alerte,
+                      if (sceneDevant)
+                        laCapsule
+                      else
+                        // DYNAMIQUE-CHRONO-1 : la Dynamique chrono a sa rangee,
+                        // au-dessus ; la capsule (au toucher) se pose dessous,
+                        // elle ne la cache plus.
+                        MasqueAvecCommandes(child: laCapsule),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1203,9 +1227,10 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                 // l'Interface guidee entre ses deux rangees.
                 (!vue.conduitLaSeance && page == null) ||
                 (!vue.conduitLaSeance && _microAttente) ||
+                // Interface guidee : un enfant voit toujours ses boutons.
                 (geometrie != null &&
                     !geometrie.cote &&
-                    !geometrie.superposee) ||
+                    vue.role == RoleSeance.guidee) ||
                 (panneau && telephone) ||
                 (_profil && enseignant) ||
                 ((panneau || eleves) && enseignant),
@@ -1254,12 +1279,12 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                   Listener(
                     behavior: HitTestBehavior.translucent,
                     onPointerDown: _toucherPage,
-                    child: geometrie == null
+                    child: rectPage == null
                         ? Center(child: pagePassee)
                         : Stack(
                             children: <Widget>[
                               Positioned.fromRect(
-                                rect: geometrie.page,
+                                rect: rectPage,
                                 child: Center(child: pagePassee),
                               ),
                             ],
@@ -1434,19 +1459,6 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: <Widget>[
-                                // Fiche 1, lignes 13 et 14 : chez
-                                // l'enseignant, le zoom flotte au bord de fin,
-                                // a mi-hauteur de l'ecran quand il y tient,
-                                // sinon remonte juste au-dessus de
-                                // « Commandes » et de la pilule (texte
-                                // agrandi) : il ne les recouvre jamais.
-                                if (zoom && enseignant)
-                                  Expanded(
-                                    child: _ZoomFlottant(
-                                      actions: actions,
-                                      milieu: ecran.height / 2 - hautColonne,
-                                    ),
-                                  ),
                                 if ((panneau || eleves) && enseignant)
                                   Flexible(
                                     key: _clePanneau,
@@ -1485,17 +1497,35 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                                   ),
                                 KeyedSubtree(
                                   key: _cleBas,
-                                  child: sceneDevant
-                                      ? _MesureHauteur(
-                                          onHauteur: _surHauteurBasScene,
-                                          child: bas,
-                                        )
-                                      : bas,
+                                  // SALLE-1B : la barre est toujours mesuree ;
+                                  // la page (comme la grille) s'arrete dessus.
+                                  child: _MesureHauteur(
+                                    onHauteur: _surHauteurBasScene,
+                                    child: bas,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                         ),
+                        // SALLE-1B (T02, faute 8 de la tablette) : chez l'enseignant,
+                        // le zoom ne flotte plus a cheval sur le bord de la page ; il
+                        // est dans la bande du haut, au bord de fin, en face de la
+                        // capsule (rien de la page n'est couvert).
+                        if (zoom && enseignant && capsule)
+                          PositionedDirectional(
+                            top:
+                                MediaQuery.paddingOf(context).top +
+                                AppSpacing.lg +
+                                (CapsuleVideoTelephone.hauteur(context) -
+                                        diametreBoutonAppel(context)) /
+                                    2,
+                            end: AppSpacing.lg,
+                            child: PiluleZoomSalle(
+                              actions: actions,
+                              horizontale: true,
+                            ),
+                          ),
                         // Zoom de la page (directeur, 25/10/2026 : « aucune
                         // commande de zoom vue sur ordinateur ») : une pilule
                         // flottante au bord droit, - et +, icones seules ;
@@ -1544,75 +1574,6 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
     );
   }
 
-  /// Lot CORAN-ELEVE, telephone et tablette en portrait (pilote, 11/11) :
-  /// la page a sa pleine taille ; au toucher, la vignette (deplacable aux
-  /// quatre coins, lot salle 2), le zoom et la pilule de l'appel passent
-  /// par-dessus, puis s'effacent au delai de [CommandesMasquables] ;
-  /// la Dynamique chrono reste (posee dans le contenu).
-  Widget _commandesSuperposees({
-    required Size ecran,
-    required bool zoom,
-    required Widget bas,
-  }) {
-    final bool telephone = telephonePleinEcran(context);
-    final EdgeInsets zoneSure = MediaQuery.paddingOf(context);
-    return SizedBox.fromSize(
-      size: ecran,
-      child: Stack(
-        children: <Widget>[
-          if (vue.voitVignetteSurSupport)
-            VignetteAimantee(
-              vue: vue,
-              largeur: telephone
-                  ? largeurVignetteTelephone
-                  : MesuresVignette.largeurPleinCadreLarge,
-              haut: zoneSure.top + AppSpacing.lg,
-              bas:
-                  zoneSure.bottom +
-                  AppSpacing.lg +
-                  diametreBoutonAppel(context) +
-                  2 * AppSpacing.sm +
-                  AppSpacing.lg,
-              // Lot VIGNETTE-TELEPHONE : glissee au bord, elle se range.
-              rangeable: true,
-              arrivee: _versRuban,
-            ),
-          // RUBAN-TELEPHONE : la phrase d'etat, en haut, sous la Dynamique
-          // chrono, avant la vignette ; elle vient et part avec les commandes.
-          PositionedDirectional(
-            top: zoneSure.top + AppSpacing.lg,
-            start: AppSpacing.lg,
-            width: math.max(
-              0,
-              ecran.width -
-                  2 * AppSpacing.lg -
-                  (vue.voitVignetteSurSupport
-                      ? largeurVignetteTelephone + AppSpacing.sm
-                      : 0),
-            ),
-            child: _StatutEnHaut(vue: vue),
-          ),
-          if (zoom)
-            PositionedDirectional(
-              top: 0,
-              bottom: 0,
-              end: AppSpacing.lg,
-              child: Center(child: PiluleZoomSalle(actions: actions)),
-            ),
-          PositionedDirectional(
-            start: 0,
-            end: 0,
-            bottom: 0,
-            child: SafeArea(
-              top: false,
-              child: KeyedSubtree(key: _cleBas, child: bas),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   /// Lot CORAN-ELEVE : ce qui flotte autour de la page de l'eleve, chacun a
   /// sa place hors de la page ([GeometrieEleve]) ; tout se masque ensemble
   /// au delai, et la place reste reservee (la page ne bouge pas).
@@ -1627,9 +1588,6 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
     final EdgeInsets zoneSure = MediaQuery.paddingOf(context);
     final bool cote = geometrie.cote;
     final bool vignette = vue.voitVignetteSurSupport;
-    if (geometrie.superposee) {
-      return _commandesSuperposees(ecran: ecran, zoom: zoom, bas: bas);
-    }
     return SizedBox.fromSize(
       size: ecran,
       child: Stack(
@@ -1778,43 +1736,6 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
   }
 }
 
-/// La pilule du zoom de l'enseignant au telephone, dans la place libre
-/// au-dessus du bas : son centre a [milieu] (mi-hauteur de l'ecran, dans le
-/// repere de cette place), ramene dans la place si elle n'y tient pas.
-class _ZoomFlottant extends StatelessWidget {
-  const _ZoomFlottant({required this.actions, required this.milieu});
-
-  final ActionsSeance actions;
-  final double milieu;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool seul =
-        (actions.onZoomPlus == null) != (actions.onZoomMoins == null);
-    final double hauteur = seul
-        ? diametreBoutonAppel(context)
-        : 2 * diametreBoutonAppel(context) + 3 * AppSpacing.sm;
-    return LayoutBuilder(
-      builder: (BuildContext contexte, BoxConstraints c) {
-        final double place = c.maxHeight;
-        final double haut = math.max(
-          0,
-          math.min(milieu - hauteur / 2, place - hauteur - AppSpacing.sm),
-        );
-        return Stack(
-          children: <Widget>[
-            PositionedDirectional(
-              top: haut,
-              end: AppSpacing.lg,
-              child: PiluleZoomSalle(actions: actions, couche: true),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
 /// RUBAN-TELEPHONE (directeur, 11/11/2026, cahier §8 : « messages tantot en
 /// haut, tantot en bas ») : la phrase d'etat de l'eleve posee en haut, sous la
 /// Dynamique chrono, au lieu d'etre posee sans fond sur la page au-dessus de la
@@ -1831,13 +1752,8 @@ class _StatutEnHaut extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String? micro = vue.texteMicroEnAttente;
-    final String? camera = vue.texteCameraInterdite;
-    final Widget? phrase = micro != null
-        ? StatutMicroEnAttente(texte: micro)
-        : camera != null
-        ? StatutCameraInterdite(texte: camera, surFond: true)
-        : null;
-    if (phrase == null) return const SizedBox.shrink();
+    if (micro == null) return const SizedBox.shrink();
+    final Widget phrase = StatutMicroEnAttente(texte: micro);
     return Align(
       key: cleStatutEnHaut,
       alignment: AlignmentDirectional.topStart,

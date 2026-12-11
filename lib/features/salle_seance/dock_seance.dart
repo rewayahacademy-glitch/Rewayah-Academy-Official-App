@@ -393,8 +393,7 @@ class DockSeance extends StatelessWidget {
   final bool avecReduire;
 
   /// RUBAN-TELEPHONE (directeur, 11/11/2026, cahier §8) : vrai quand la salle
-  /// pose la phrase d'etat de l'eleve en haut ([StatutCameraInterdite],
-  /// [StatutMicroEnAttente]) : la pilule ne la porte plus au-dessus d'elle.
+  /// pose la phrase d'etat de l'eleve en haut ([StatutMicroEnAttente]) : la pilule ne la porte plus au-dessus d'elle.
   final bool statutEnTete;
 
   /// CORAN-GRAND (directeur, 11/11/2026), avec [nommee] : les tuiles se
@@ -623,17 +622,11 @@ class DockSeance extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final bool telephone = AppGabarit.de(context) == Gabarit.mobile;
-    final String? texteCamera = vue.texteCameraInterdite;
-    // MICRO-AVANT-ENSEIGNANT : la phrase d'attente prend la place du statut
-    // de la camera (les deux ne se disent jamais ensemble).
+    // MICRO-AVANT-ENSEIGNANT : la phrase d'attente du micro, au-dessus du dock.
     final String? texteMicro = vue.texteMicroEnAttente;
-    final Widget? statutCamera = statutEnTete
+    final Widget? statutCamera = statutEnTete || texteMicro == null
         ? null
-        : texteMicro != null
-        ? StatutMicroEnAttente(texte: texteMicro)
-        : texteCamera == null
-        ? null
-        : StatutCameraInterdite(texte: texteCamera);
+        : StatutMicroEnAttente(texte: texteMicro);
     // TB-2 : tant que le focus local est actif ([agrandi]), sa sortie reste
     // dans la pilule, avant Quitter.
     final List<CommandeDock> voulues = <CommandeDock>[
@@ -791,53 +784,10 @@ class BoutonPlusAppel extends StatelessWidget {
   );
 }
 
-/// Le statut « Camera desactivee pour ce profil. » de l'eleve standard
-/// (P10.3, [VueSeance.texteCameraInterdite]) : un **texte d'etat discret**
-/// (encre `inkMuted`, `bodyMedium`), comme « La seance se poursuit. » de la
-/// ligne d'etat. Non interactif (aucun `Pressable`, ni survol ni focus), lu
-/// avant le dock. Une phrase de cinq mots : une `StatusPill` (deux mots au
-/// plus) passait a la ligne ; le texte reflue librement a 320 et a 200 %.
-class StatutCameraInterdite extends StatelessWidget {
-  const StatutCameraInterdite({
-    required this.texte,
-    this.surFond = false,
-    super.key,
-  });
-
-  final String texte;
-
-  /// RUBAN-TELEPHONE (cahier §8) : posee en haut, par-dessus la page un court
-  /// instant, la phrase porte le meme fond que [StatutMicroEnAttente] (sans
-  /// fond, elle se melait au texte du Coran).
-  final bool surFond;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    if (surFond) {
-      return KeyedSubtree(
-        key: const ValueKey<String>('statut-camera-interdite'),
-        child: FondStatutSalle(child: Text(texte)),
-      );
-    }
-    return ConstrainedBox(
-      key: const ValueKey<String>('statut-camera-interdite'),
-      constraints: const BoxConstraints(maxWidth: AppPage.largeurEtatVide),
-      child: Text(
-        texte,
-        style: palette.inkMuted.applyTo(
-          Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
-        ),
-      ),
-    );
-  }
-}
-
 /// MICRO-AVANT-ENSEIGNANT (directeur, 11/11/2026) : « Votre micro s'ouvrira
 /// quand votre enseignant sera là. », rendue au-dessus de la pilule a la
 /// place du bouton du micro que le serveur refuserait
-/// ([VueSeance.texteMicroEnAttente]). Meme place que [StatutCameraInterdite] :
-/// un texte d'etat non interactif, lu avant le dock ; annonce par le lecteur
+/// ([VueSeance.texteMicroEnAttente]). Un texte d'etat non interactif, lu avant le dock ; annonce par le lecteur
 /// d'ecran quand il apparait, et centre parce qu'il parle de la pilule qu'il
 /// surmonte.
 ///
@@ -863,8 +813,7 @@ class StatutMicroEnAttente extends StatelessWidget {
 
 /// Le fond des phrases d'etat de la salle : la surface des pilules (opaque),
 /// un filet qui la detache d'un support de meme couleur, et l'encre de cette
-/// surface pour le texte ([child]). Partage par [StatutMicroEnAttente] et par
-/// [StatutCameraInterdite] posee en haut (RUBAN-TELEPHONE).
+/// surface pour le texte ([child]). Partage par [StatutMicroEnAttente] (RUBAN-TELEPHONE).
 class FondStatutSalle extends StatelessWidget {
   const FondStatutSalle({required this.child, super.key});
 
