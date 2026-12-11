@@ -102,6 +102,8 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
       dynamique: dynamique,
       maintenant: maintenant,
       commandes: portPause == null ? null : _CommandesPauseSeance(this),
+      // L17 : la fin de la pause se dit tutoyee a l'enfant.
+      tutoie: () => tutoie,
     );
     final SynchroSalle? s = synchro;
     if (s != null) {
