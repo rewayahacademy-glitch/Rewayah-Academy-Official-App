@@ -16509,7 +16509,7 @@ class _Traductions$absencePeriode$enseignant$ar extends Traductions$absencePerio
 	@override String get titre => 'غياباتي';
 	@override String get ligne => 'غياباتي';
 	@override String get ligneDetail => 'أبلِغ مسبقًا قبل سفر أو مناسبة عائلية أو مرض';
-	@override String get intro => 'سفر، مناسبة عائلية، مرض: أبلِغ مسبقًا بتاريخ ذهابك وتاريخ عودتك. يتولّى معلّم بديل فصولك خلال ذلك، ويُدفع له أجر حصصه. وعند عودتك تستعيد فصولك.';
+	@override String get intro => 'سفر، مناسبة عائلية، مرض: أبلِغ مسبقًا بتاريخ ذهابك وتاريخ عودتك. يتولّى معلّم بديل فصولك خلال ذلك، ويُصرف له الراتب عن حصصه. وعند عودتك تستعيد فصولك.';
 	@override String get perte => 'إن لم تعد في التاريخ المعلن، تفقد الفصل. ولا تفقد مكانك في الأكاديمية: تبقى، وقد يُسند إليك فصل آخر لاحقًا.';
 	@override String get sectionAnnoncer => 'الإعلان عن غياب';
 	@override String get sectionListe => 'الغيابات المعلنة';
@@ -54368,7 +54368,7 @@ extension on TraductionsAr {
 			'absencePeriode.enseignant.titre' => 'غياباتي',
 			'absencePeriode.enseignant.ligne' => 'غياباتي',
 			'absencePeriode.enseignant.ligneDetail' => 'أبلِغ مسبقًا قبل سفر أو مناسبة عائلية أو مرض',
-			'absencePeriode.enseignant.intro' => 'سفر، مناسبة عائلية، مرض: أبلِغ مسبقًا بتاريخ ذهابك وتاريخ عودتك. يتولّى معلّم بديل فصولك خلال ذلك، ويُدفع له أجر حصصه. وعند عودتك تستعيد فصولك.',
+			'absencePeriode.enseignant.intro' => 'سفر، مناسبة عائلية، مرض: أبلِغ مسبقًا بتاريخ ذهابك وتاريخ عودتك. يتولّى معلّم بديل فصولك خلال ذلك، ويُصرف له الراتب عن حصصه. وعند عودتك تستعيد فصولك.',
 			'absencePeriode.enseignant.perte' => 'إن لم تعد في التاريخ المعلن، تفقد الفصل. ولا تفقد مكانك في الأكاديمية: تبقى، وقد يُسند إليك فصل آخر لاحقًا.',
 			'absencePeriode.enseignant.sectionAnnoncer' => 'الإعلان عن غياب',
 			'absencePeriode.enseignant.sectionListe' => 'الغيابات المعلنة',
