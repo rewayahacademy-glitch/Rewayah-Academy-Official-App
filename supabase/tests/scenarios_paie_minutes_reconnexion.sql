@@ -101,6 +101,11 @@ SELECT pg_temp.u(x), 'minor'::public.student_type, 'standard'::public.interface_
   FROM unnest(ARRAY['e1','e2','e3','e4','e5','e6','e7','e8','e9']) AS x;
 INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana) VALUES
  (pg_temp.u('c1'), pg_temp.u('b1'), 'enfant', 6, 'An-Nour PMR', 1, 17, 'Europe/Paris');
+-- La classe a un enseignant : le declencheur de 0055 cree ses seances des 4 semaines a venir. Selon le jour
+-- et l'heure du rejeu, l'une d'elles chevauche s3 (sessions_no_teacher_overlap). Le scenario ne les lit
+-- pas : elles sont retirees (deleted_at), comme dans cy_s1 et suivi_attente (SCENARIOS-ROUGES, 11/12/2026).
+UPDATE public.sessions SET deleted_at = now()
+ WHERE teacher_id = pg_temp.u('b1') AND deleted_at IS NULL;
 -- s1 et s2 : passees, dans le mois. s3 : commencee il y a 30 minutes.
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, status, groupe_id)
 VALUES (pg_temp.u('51'), pg_temp.u('b1'),
