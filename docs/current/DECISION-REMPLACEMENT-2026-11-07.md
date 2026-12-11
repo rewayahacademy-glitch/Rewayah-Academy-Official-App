@@ -92,3 +92,15 @@ directeur ne l'a pas dit.
   l'harmonisation globale du 08/11.
 - **Le journal de pg_cron** (`cron.job_run_details`) grossit d'environ 17 000 lignes par jour avec
   la tâche des fenêtres (toutes les 5 s) : une purge est à prévoir lors de la même harmonisation.
+
+## Le guide de l'enseignant prime (directeur, 11/12/2026, lot GUIDE-PRIME)
+
+> « le guide et l'application. Le guide est déjà en vigueur. Il est déjà en vigueur côté enseignant. Donc, il prime. » (directeur, 11/12/2026)
+
+Ce que le guide (`CANDIDATURES/LETTRE-CANDIDATS/LETTRE-fr.md`, partie 6) ajoute à cette règle, et ce que l'application fait depuis la migration `20261211212000_guide_prime_assiduite.sql` (branche `claude/guide-prime`, **non installée**) :
+
+- **Avertissements avant la perte d'une classe** (« Être remplacé une fois ne vous enlève pas votre classe. [...] si cela se répète, vous recevez des avertissements. Et si cela continue, la classe passe à quelqu'un d'autre. ») : sur 90 jours, le premier remplacement non prévenu ne donne rien ; du deuxième au troisième, un avertissement à l'enseignant ; au quatrième, la direction est prévenue que la classe est à confier à un autre enseignant (geste de la direction, jamais automatique). Une absence déclarée avant la séance ne compte pas. Le guide ne fixe aucun nombre : 2 avertissements et 90 jours sont des réglages de la direction (`assiduite.avertissements_avant_perte`, `assiduite.fenetre_jours`), valeurs posées par l'agent du lot.
+- **La paie de la séance remplacée va au remplaçant, à 100 %** : déjà vrai, la paie suit l'enseignant effectif (`private.c29_enseignant_effectif_session`).
+- **Hors de la salle plus de 30 secondes pendant son cours** (partie 10) : l'application sort l'enseignant de la salle et le serveur prévient la direction (`signaler_sortie_enseignant`, notification `enseignant_sorti_salle`). Cette règle remplace, pour les cours, celle de HORS-SALLE-1 (12/11/2026 : l'enseignant n'était jamais coupé) ; un entretien reste sans coupure.
+- **La visite d'une enseignante est faite par une femme** (partie 10) : l'attribution des missions de contrôle et l'entrée de la direction en observation le respectent.
+- **Pas encore fait (lots suivants)** : l'absence annoncée avec une date de départ et une date de retour, et la perte de la classe si l'enseignant ne revient pas à la date ; la salle ouverte 20 minutes avant pour l'enseignant (aujourd'hui l'avant-salle à 20 minutes, la salle à 5 minutes, décision du 03/12 sur le coût de LiveKit) ; le montant minimum à partir duquel les gains d'un remplaçant lui sont versés.

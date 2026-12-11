@@ -301,12 +301,13 @@ void main() {
       );
     });
 
-    test("l'arabe n'apparait jamais parmi les langues d'un candidat", () {
+    test("l'arabe est une langue de cours du candidat (GUIDE-PRIME)", () {
       final LigneEntretienAFaire l = LigneEntretienAFaire.depuisJson(
         _ligne(1, langues: <String>['ar', 'francais']),
       );
-      expect(languesDe(l), 'français');
-      expect(nomLangueEntretien('ar'), isNull);
+      expect(languesDe(l), '${nomLangueEntretien('ar')}, français');
+      expect(nomLangueEntretien('ar'), isNotEmpty);
+      expect(nomLangueEntretien('ar'), isNot('ar'));
     });
   });
 

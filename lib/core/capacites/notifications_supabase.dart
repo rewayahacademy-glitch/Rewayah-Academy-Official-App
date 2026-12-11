@@ -118,6 +118,12 @@ const Set<String> evenementsNotificationConnus = <String>{
   'creneaux_reponse_famille',
   'creneaux_demande_annulee',
   'demande_prise_en_charge',
+  // GUIDE-PRIME (11/12/2026, migration 20261211212000) : le guide de
+  // l'enseignant prime. Avertissement d'assiduite a l'enseignant, classe a
+  // confier a un autre et enseignant sorti de la salle, a la direction.
+  'assiduite_avertissement',
+  'assiduite_classe_a_retirer',
+  'enseignant_sorti_salle',
   'creneau_contre_propose',
   'places_disponibles',
 };

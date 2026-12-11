@@ -144,6 +144,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$nosEnseignants$ar nosEnseignants = _Traductions$nosEnseignants$ar._(_root);
 	@override late final _Traductions$horairesMinutes$ar horairesMinutes = _Traductions$horairesMinutes$ar._(_root);
 	@override late final _Traductions$vtDemandeRang$ar vtDemandeRang = _Traductions$vtDemandeRang$ar._(_root);
+	@override late final _Traductions$guidePrime$ar guidePrime = _Traductions$guidePrime$ar._(_root);
 }
 
 // Path: notifications
@@ -3155,6 +3156,16 @@ class _Traductions$vtDemandeRang$ar extends Traductions$vtDemandeRang$fr {
 
 	// Translations
 	@override String get ouvrePlusVite => 'هذا الموعد يُفتح أسرع';
+}
+
+// Path: guidePrime
+class _Traductions$guidePrime$ar extends Traductions$guidePrime$fr {
+	_Traductions$guidePrime$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$guidePrime$notifications$ar notifications = _Traductions$guidePrime$notifications$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -16370,6 +16381,21 @@ class _Traductions$nosEnseignants$fiche$ar extends Traductions$nosEnseignants$fi
 	@override String get introuvableDetail => 'ربما غادر الأكاديمية.';
 	@override String get retour => 'العودة إلى معلّمينا';
 	@override String get erreur => 'تعذّرت قراءة التعريف. أعد المحاولة بعد لحظات.';
+}
+
+// Path: guidePrime.notifications
+class _Traductions$guidePrime$notifications$ar extends Traductions$guidePrime$notifications$fr {
+	_Traductions$guidePrime$notifications$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get avertissement => 'تنبيه: تمّ استبدالك دون أن تُبلغ مسبقًا. إن تكرّر ذلك، يُسند الفصل إلى معلّم آخر.';
+	@override String avertissementRang({required Object rang, required Object max}) => 'التنبيه ⁨${rang}⁩ من ⁨${max}⁩: تمّ استبدالك دون أن تُبلغ مسبقًا. إن تكرّر ذلك، يُسند الفصل إلى معلّم آخر.';
+	@override String get classeARetirer => 'استُبدل معلّم كثيرًا دون إبلاغ: يُسند فصله إلى معلّم آخر.';
+	@override String classeARetirerNom({required Object enseignant, required Object classe}) => 'استُبدل المعلّم ⁨${enseignant}⁩ كثيرًا دون إبلاغ: يُسند الفصل ⁨${classe}⁩ إلى معلّم آخر.';
+	@override String get enseignantSorti => 'خرج معلّم من قاعته أثناء درسه.';
+	@override String enseignantSortiNom({required Object enseignant, required Object classe}) => 'خرج ⁨${enseignant}⁩ من القاعة أثناء درس الفصل ⁨${classe}⁩.';
 }
 
 // Path: commun.etats.recharge1
@@ -32990,7 +33016,7 @@ class _Traductions$recrutement$parcours$q$languesExplication$ar extends Traducti
 
 	// Translations
 	@override String get titre => 'بأي لغات تستطيع الشرح والتصحيح؟';
-	@override String get explication => 'اختر كل اللغات التي تستطيع بها شرح قاعدة لطالب وتصحيح أخطائه، دون حد لعددها. يختار الطالب أو وليّ أمره لغته عند التسجيل، وتُسند إليه الأكاديمية معلّمًا يتكلمها: كلما زادت اللغات التي تتقنها زادت الفصول التي قد تُدرّس فيها. العربية ليست لغة دروس، لذلك ليست في هذه القائمة.';
+	@override String get explication => 'اختر كل اللغات التي تستطيع بها شرح قاعدة لطالب وتصحيح أخطائه، دون حد لعددها. يختار الطالب أو وليّ أمره لغته عند التسجيل، وتُسند إليه الأكاديمية معلّمًا يتكلمها: كلما زادت اللغات التي تتقنها زادت الفصول التي قد تُدرّس فيها. العربية لغة دروس: الفصل الذي يتكلم طلابه العربية يُسند إلى معلّم يتكلمها.';
 	@override String get court => 'لغات الشرح';
 }
 
@@ -49305,7 +49331,7 @@ extension on TraductionsAr {
 			'recrutement.parcours.q.langueMaternelle.explication' => 'هي اللغة التي تتكلمها منذ طفولتك. هذا السؤال اختياري: يمكنك المتابعة دون إجابة.',
 			'recrutement.parcours.q.langueMaternelle.court' => 'اللغة الأم',
 			'recrutement.parcours.q.languesExplication.titre' => 'بأي لغات تستطيع الشرح والتصحيح؟',
-			'recrutement.parcours.q.languesExplication.explication' => 'اختر كل اللغات التي تستطيع بها شرح قاعدة لطالب وتصحيح أخطائه، دون حد لعددها. يختار الطالب أو وليّ أمره لغته عند التسجيل، وتُسند إليه الأكاديمية معلّمًا يتكلمها: كلما زادت اللغات التي تتقنها زادت الفصول التي قد تُدرّس فيها. العربية ليست لغة دروس، لذلك ليست في هذه القائمة.',
+			'recrutement.parcours.q.languesExplication.explication' => 'اختر كل اللغات التي تستطيع بها شرح قاعدة لطالب وتصحيح أخطائه، دون حد لعددها. يختار الطالب أو وليّ أمره لغته عند التسجيل، وتُسند إليه الأكاديمية معلّمًا يتكلمها: كلما زادت اللغات التي تتقنها زادت الفصول التي قد تُدرّس فيها. العربية لغة دروس: الفصل الذي يتكلم طلابه العربية يُسند إلى معلّم يتكلمها.',
 			'recrutement.parcours.q.languesExplication.court' => 'لغات الشرح',
 			'recrutement.parcours.q.niveauMemorisationDeclare.titre' => 'كم حفظت من القرآن؟',
 			'recrutement.parcours.q.niveauMemorisationDeclare.explication' => 'تصرّح بذلك هنا. الحفظ والإجازة أمران مختلفان: نسألك عن الإجازة بعد قليل.',
@@ -53813,6 +53839,12 @@ extension on TraductionsAr {
 			'horairesMinutes.serveurSansMinute' => 'لا يقبل الخادم الدقائق بعد. اختر ساعة كاملة، مثلًا 21:00، أو أعد المحاولة لاحقًا.',
 			'horairesMinutes.doublonMinute' => 'يوجد موعد في هذه الأيام في الساعة نفسها. لا تميّز الدقائق بعدُ بين موعدين في الساعة نفسها: احذف الآخر أولًا، أو غيّر الأيام.',
 			'vtDemandeRang.ouvrePlusVite' => 'هذا الموعد يُفتح أسرع',
+			'guidePrime.notifications.avertissement' => 'تنبيه: تمّ استبدالك دون أن تُبلغ مسبقًا. إن تكرّر ذلك، يُسند الفصل إلى معلّم آخر.',
+			'guidePrime.notifications.avertissementRang' => ({required Object rang, required Object max}) => 'التنبيه ⁨${rang}⁩ من ⁨${max}⁩: تمّ استبدالك دون أن تُبلغ مسبقًا. إن تكرّر ذلك، يُسند الفصل إلى معلّم آخر.',
+			'guidePrime.notifications.classeARetirer' => 'استُبدل معلّم كثيرًا دون إبلاغ: يُسند فصله إلى معلّم آخر.',
+			'guidePrime.notifications.classeARetirerNom' => ({required Object enseignant, required Object classe}) => 'استُبدل المعلّم ⁨${enseignant}⁩ كثيرًا دون إبلاغ: يُسند الفصل ⁨${classe}⁩ إلى معلّم آخر.',
+			'guidePrime.notifications.enseignantSorti' => 'خرج معلّم من قاعته أثناء درسه.',
+			'guidePrime.notifications.enseignantSortiNom' => ({required Object enseignant, required Object classe}) => 'خرج ⁨${enseignant}⁩ من القاعة أثناء درس الفصل ⁨${classe}⁩.',
 			_ => null,
 		};
 	}

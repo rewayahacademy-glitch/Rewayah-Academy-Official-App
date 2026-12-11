@@ -46,6 +46,13 @@ class JournalSortiesDemonstration implements PortJournalSorties {
     return true;
   }
 
+  /// GUIDE-PRIME : la demonstration n'a pas de direction a prevenir.
+  @override
+  Future<bool> signalerSortieEnseignant({
+    required String seanceId,
+    required int secondes,
+  }) async => false;
+
   @override
   Future<List<SortieApp>> sortiesSeance(String seanceId) async =>
       List<SortieApp>.unmodifiable(_lignes);

@@ -193,6 +193,9 @@ const Map<String, int> _domaines = <String, int>{
   'horairesMinutes': 4,
   // VT-DEMANDE-RANG (03/12/2026) : « Ce creneau ouvre plus vite ».
   'vtDemandeRang': 0,
+  // GUIDE-PRIME (11/12/2026) : avertissements d'assiduite et enseignant sorti
+  // de la salle (notifications).
+  'guidePrime': 5,
 };
 
 /// Les domaines francais venus de ccr sans tranche arabe (reunion du 10/10) ;
