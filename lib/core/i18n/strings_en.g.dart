@@ -10364,6 +10364,9 @@ class _Traductions$enseignant$revenus$en extends Traductions$enseignant$revenus$
 	@override String seanceClasseSansPreuve({required Object minutes}) => 'No student came. Nothing is due: the room does not show you there on time for ${minutes} minutes.';
 	@override String get seanceClasseAucunEleve => 'No student came. Nothing is due: no student has a paid month.';
 	@override String get seanceDecidee => 'Amount set by the management.';
+	@override String correctionSeance({required Object ancien, required Object nouveau}) => 'Amount corrected under the guide in force from 1 December 2026: ${ancien} before, ${nouveau} now.';
+	@override String remplacementsGardes({required Object montant, required Object minimum}) => 'Replacement earnings kept for later: ${montant}. They are sent to you once they reach ${minimum}, the minimum amount set by the management.';
+	@override String remplacementsReportes({required Object montant}) => 'Included in this total, replacement earnings kept from previous months: ${montant}.';
 	@override String get partielleCourte => '4. A short attendance counts as absent';
 	@override String partielleCourteDetail({required Object minutes}) => 'A student connected for less than ${minutes} minutes counts as absent: half if their month is paid, nothing otherwise.';
 	@override String get classeVide => '5. A class where nobody comes';
@@ -45248,6 +45251,9 @@ extension on TraductionsEn {
 			'enseignant.revenus.seanceClasseSansPreuve' => ({required Object minutes}) => 'No student came. Nothing is due: the room does not show you there on time for ${minutes} minutes.',
 			'enseignant.revenus.seanceClasseAucunEleve' => 'No student came. Nothing is due: no student has a paid month.',
 			'enseignant.revenus.seanceDecidee' => 'Amount set by the management.',
+			'enseignant.revenus.correctionSeance' => ({required Object ancien, required Object nouveau}) => 'Amount corrected under the guide in force from 1 December 2026: ${ancien} before, ${nouveau} now.',
+			'enseignant.revenus.remplacementsGardes' => ({required Object montant, required Object minimum}) => 'Replacement earnings kept for later: ${montant}. They are sent to you once they reach ${minimum}, the minimum amount set by the management.',
+			'enseignant.revenus.remplacementsReportes' => ({required Object montant}) => 'Included in this total, replacement earnings kept from previous months: ${montant}.',
 			'enseignant.revenus.partielleCourte' => '4. A short attendance counts as absent',
 			'enseignant.revenus.partielleCourteDetail' => ({required Object minutes}) => 'A student connected for less than ${minutes} minutes counts as absent: half if their month is paid, nothing otherwise.',
 			'enseignant.revenus.classeVide' => '5. A class where nobody comes',
@@ -45435,6 +45441,8 @@ extension on TraductionsEn {
 			'controleur.observation.texteObligatoire' => 'Your text is required for this observation.',
 			'controleur.observation.texteFacultatif' => 'This text is optional.',
 			'controleur.observation.libelleTexte' => 'Your remark',
+			_ => null,
+		} ?? switch (path) {
 			'controleur.observation.aideTexte' => 'Describe only what you observed.',
 			'controleur.observation.texteRequis' => 'Write what you observed to continue.',
 			'controleur.observation.questionRecap' => 'Check your observation before sending.',
@@ -45949,6 +45957,8 @@ extension on TraductionsEn {
 			'tc.observation.disponibilite.presence' => 'Observation opens as soon as your child\'s attendance is confirmed.',
 			'tc.observation.disponibilite.visiteOuverteTitre' => 'A visit is already open',
 			'tc.observation.disponibilite.visiteOuverte' => 'One of your visits is still open for this session, on this device or another. It counts among your visits.',
+			_ => null,
+		} ?? switch (path) {
 			'tc.observation.disponibilite.fermeeTitre' => 'Observation not open yet',
 			'tc.observation.disponibilite.fermee' => 'Observation of sessions by parents is not open yet. It will be offered here as soon as it opens.',
 			'tc.observation.disponibilite.reseauTitre' => 'Check impossible',
@@ -46463,6 +46473,8 @@ extension on TraductionsEn {
 			'adulte.sortie.delaiPhrase' => ({required Object date}) => 'A new request can be made from ${date}. It will then have to be approved by the administration.',
 			'adulte.sortie.pourquoi' => 'Why this wait?',
 			'adulte.sortie.pourquoiPhrase' => 'This measure ensures the safety of households and the proper management of children\'s access.',
+			_ => null,
+		} ?? switch (path) {
 			'adulte.sortie.foyerPersonnel' => 'A personal household was created for you: you will find your account and your students there.',
 			'adulte.reprise.titre' => 'Household takeover request',
 			'adulte.reprise.explication' => 'Use this process if the household account holder has passed away. The request will be reported to the account concerned and reviewed by the administration.',
@@ -46977,6 +46989,8 @@ extension on TraductionsEn {
 			'com.socle.composants.pieceJointe.joindreIndisponible' => 'Adding files is not available here yet.',
 			'com.socle.composants.pieceJointe.ouvrir' => 'Open',
 			'com.socle.composants.pieceJointe.ouvrirLecteur' => ({required Object nom}) => 'Open ${nom}',
+			_ => null,
+		} ?? switch (path) {
 			'com.socle.composants.pieceJointe.retirer' => 'Remove',
 			'com.socle.composants.pieceJointe.retirerLecteur' => ({required Object nom}) => 'Remove ${nom}',
 			'com.socle.composants.pieceJointe.tailleOctets' => ({required Object taille}) => '${taille} bytes',
@@ -47491,6 +47505,8 @@ extension on TraductionsEn {
 			'com.communaute.demo.f.fonctionHamza' => 'Teacher, Al-Ikhlas class',
 			'com.communaute.demo.f.memorisationTitre' => 'Ideas for memorization?',
 			'com.communaute.demo.f.memorisationTexte' => 'What routines or activities work well to help students memorize surahs? I\'m looking for feedback from experience: games, visual aids, repetition in pairs. Thanks for your ideas!',
+			_ => null,
+		} ?? switch (path) {
 			'com.communaute.demo.f.cartesTitre' => 'Feedback on repetition cards',
 			'com.communaute.demo.f.cartesTexte' => 'I have been using repetition cards since the start of the year and they work very well, even with the youngest. I attach the template I fill in before each session.',
 			'com.communaute.demo.f.cartesFichier' => 'Repetition_cards.pdf',
@@ -48005,6 +48021,8 @@ extension on TraductionsEn {
 			'comptable.graphiques.videDetail' => 'Charts will appear here as soon as collections or payments have been recorded.',
 			'comptable.graphiques.erreur' => 'The charts could not be read: the request may not have reached Rewayah. Try again in a moment.',
 			'comptable.graphiques.sansDonnees' => 'The charts could not be loaded',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.graphiques.exporterRapport' => 'Export the report',
 			'comptable.graphiques.exporterSelection' => 'Export the selection',
 			'comptable.graphiques.exportIndisponible' => 'Exports are not available yet: they will open once the server is connected.',
@@ -48519,6 +48537,8 @@ extension on TraductionsEn {
 			'comptable.encaissements.rapprochementSousTitre' => 'Link each transaction to what was waiting for it.',
 			'comptable.beneficiaires.intro' => 'The payment profile of each teacher and each contractor. Only the beneficiary enters or changes their details: you can remind them, ask for an update or suspend their payments.',
 			'comptable.beneficiaires.filtreTous' => 'All',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.beneficiaires.filtreInfos' => 'Info missing',
 			'comptable.beneficiaires.filtreVerification' => 'Being verified',
 			'comptable.beneficiaires.filtreSuspendus' => 'Suspended',
@@ -49033,6 +49053,8 @@ extension on TraductionsEn {
 			'presentationTuteur.sansDonnees' => 'the display requests',
 			'presentationTuteur.accueil.titre' => 'Display request',
 			'presentationTuteur.accueil.voir' => 'Answer',
+			_ => null,
+		} ?? switch (path) {
 			'presentationTuteur.notification' => ({required Object prenom}) => '${prenom} is asking for the standard display',
 			'reprisesAdmin.onglet' => 'Takeovers',
 			'reprisesAdmin.titre' => 'Household takeovers',
@@ -49547,6 +49569,8 @@ extension on TraductionsEn {
 			'courriels.admin.file.champs.destinataire' => 'To',
 			'courriels.admin.file.champs.categorie' => 'Category',
 			'courriels.admin.file.champs.origine' => 'Origin',
+			_ => null,
+		} ?? switch (path) {
 			'courriels.admin.file.champs.creeLe' => 'Queued on',
 			'courriels.admin.file.champs.envoyeLe' => 'Sent on',
 			'courriels.admin.file.champs.tentatives' => 'Attempts',
@@ -50061,6 +50085,8 @@ extension on TraductionsEn {
 			'candidatsFlux.importFormulaires.avertissement.libelleInconnu' => 'a multiple-choice answer is not recognized',
 			'candidatsFlux.importFormulaires.avertissement.ijazaDeclareeEnG' => 'ijaza declared as memorization: memorization is for the person to fill in',
 			'candidatsFlux.importFormulaires.avertissement.experiencePretTest' => '"ready for a test" has no equivalent for experience: for the person to fill in',
+			_ => null,
+		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.avertissement.moinsDe3Heures' => 'less than 3 hours a week: that does not make a class, for the person to fill in',
 			'candidatsFlux.importFormulaires.avertissement.creneauxContradictoires' => 'contradictory time slots, kept as they are',
 			'candidatsFlux.importFormulaires.comptes.question' => 'Are these the numbers you expected?',
@@ -50575,6 +50601,8 @@ extension on TraductionsEn {
 			'calendrier.dates.type.rencontre' => 'Recitation meeting',
 			'calendrier.dates.type.evaluation' => 'Assessment',
 			'calendrier.dates.type.autre' => 'Other date',
+			_ => null,
+		} ?? switch (path) {
 			'calendrier.dates.categorie.ramadan' => 'Ramadan, 20 days at most',
 			'calendrier.dates.categorie.aidAlAdha' => 'Eid al-Adha, 10 days at most',
 			'calendrier.dates.categorie.autre' => 'Other closure',
@@ -51089,6 +51117,8 @@ extension on TraductionsEn {
 			'ge.vitrine.file.vide' => 'No class choice waiting',
 			'ge.vitrine.file.videDetail' => 'When a family chooses a class in the showcase, the choice arrives here.',
 			'ge.vitrine.file.placer' => 'Place',
+			_ => null,
+		} ?? switch (path) {
 			'ge.vitrine.file.placerPour' => ({required Object prenom, required Object classe}) => 'Place ${prenom} in ${classe}',
 			'ge.vitrine.file.eleveSansNom' => 'A student',
 			'ge.vitrine.file.places' => ({required Object effectif, required Object max}) => '${effectif} of ${max} places taken',
@@ -51612,6 +51642,8 @@ extension on TraductionsEn {
 			'ge.codes.pas_collaborateur' => 'This person is not a collaborator.',
 			'ge.codes.responsable_invalide' => 'This person cannot be responsible for a file.',
 			'ge.codes.double_verification_requise' => 'This action requires your account\'s two-step check.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.compte_existant' => 'An account already exists for this address.',
 			'ge.codes.autre' => 'This version of the app cannot read the server\'s answer. Reload the page, then check the file before trying again.',
 			'ge.codes.prenom_du_titulaire' => 'The child\'s first name cannot be the account holder\'s.',
@@ -52126,6 +52158,8 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.raisons.etapeVoisine' => 'Neighbouring stage',
 			'ge.eleves.dossier.raisons.etapeEloignee' => 'Distant stage',
 			'ge.eleves.dossier.raisons.ageMemeTranche' => 'Same age group',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.ageTrancheVoisine' => 'Neighbouring age group',
 			'ge.eleves.dossier.raisons.ageClasseVide' => 'Class still empty',
 			'ge.eleves.dossier.raisons.ageInconnu' => 'Age unknown',
@@ -52640,6 +52674,8 @@ extension on TraductionsEn {
 			'cy.ligne.prisePar' => 'Taken on',
 			'cy.ligne.sansNom' => 'Student without a name',
 			'cy.ligne.personne' => 'Nobody',
+			_ => null,
+		} ?? switch (path) {
 			'cy.ligne.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} min', other: '${n} min', ), 
 			'cy.ligne.heures' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} h', other: '${n} h', ), 
 			'cy.ligne.jours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} d', other: '${n} d', ), 
