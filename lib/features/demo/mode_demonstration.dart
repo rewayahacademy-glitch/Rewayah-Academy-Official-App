@@ -87,6 +87,7 @@ import 'chiffres_academie_demo.dart';
 import 'classe_demo.dart' show TravailAVenirDemo;
 import 'classe_form_demo.dart';
 import 'classes_admin_demo.dart';
+import 'dossier_classe_demo.dart';
 import 'dossiers_demo.dart';
 import 'finance_demo.dart';
 import 'fusion_demo.dart';
@@ -441,6 +442,8 @@ List<Override> surchargesDemoAdmin({
     // la creation ecrit (CLASSE-FORM-1, en memoire) ; ajouter, retirer et
     // cloturer restent « indisponibles ».
     groupesProvider.overrideWith((Ref ref) async => creees.toutes()),
+    // CL-E3 : le dossier d'une classe, lu des memes classes fictives.
+    portDossierDepuisGroupes(),
     // R16, R17 : la liste paginee des classes, a grande echelle (30 classes
     // paralleles de meme cle, un grand volume simule, les classes creees).
     portClassesAdminProvider.overrideWithValue(classesAdminDemo),

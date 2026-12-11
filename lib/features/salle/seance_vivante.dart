@@ -117,7 +117,9 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
         dynamique.oublier(cleAppelRecu);
       })
       ..aChaqueBattement(() {
-        if (!_libere) _pause.evaluer();
+        if (_libere) return;
+        _pause.evaluer();
+        _departsEchus();
       })
       ..demarrer();
     _sParticipants = moteur.participants.listen(_participantsRecus);
@@ -315,12 +317,28 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
           nomArrivant(p, designationStaff),
       ]);
     }
+    _departsEchus();
     // SITUATIONS-GRAVES : un arrivant recoit la pause en cours.
     final PauseSeance? diffusee = _pauseDiffusee;
     if (liste.length > _participantsVus && diffusee != null) {
       unawaited(diffuserPause(diffusee, forcer: true));
     }
     _participantsVus = liste.length;
+  }
+
+  /// SALLE-L14-L15 (PDF du 01/12 p. 2 : « elle signale aussi quand quelqu'un
+  /// sort ») : qui conduit la seance voit partir ses eleves (« −1 », le
+  /// prenom, combien restent), apres [SuiviArrivees.attenteDepart] d'absence,
+  /// sans son. Apres la fin prevue, un depart n'est plus annonce (il est
+  /// normal ; le panneau dit « Parti »).
+  void _departsEchus() {
+    final List<ParticipantSalle> partis = _arrivees.departs(dynamique.ecoule);
+    if (!_conduit || partis.isEmpty) return;
+    final PhaseFinSalle? phase = finSeance?.phase;
+    if (phase != null && phase != PhaseFinSalle.avant) return;
+    annoncerDeparts(dynamique, <String>[
+      for (final ParticipantSalle p in partis) nomArrivant(p, designationStaff),
+    ], presents: _arrivees.presents);
   }
 
   // ---------------------------------------------------------------------

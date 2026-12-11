@@ -102,12 +102,12 @@ après qui porte sur l'optimisation des ressources y compris diminuer les e-mail
 | Vitrine vue par la direction | en cours (VT-ADMIN-S, VT-CARTES-E) |
 | Regroupement des demandes, « Créer la classe » | existe (« À ouvrir », DECISION-OFFRES-GROUPES) ; à fondre dans la page des demandes |
 | Entretiens à faire en premier (candidats d'un créneau) | existe (OF-S1, OF-E0) |
-| Placer, créer une classe, affecter un enseignant, fixer la date | existent (CL-S3) ; écrans en cours (CL-E3, #786, en pause) |
+| Placer, créer une classe, affecter un enseignant, fixer la date | existent (CL-S3) ; écrans CL-E3 sur la branche `claude/cl-e3-dossier` (11/12/2026), remplace #786 |
 | Suivi de la famille en cinq étapes | existe ; états « prise en charge » et « contre-proposée » à ajouter |
 | Notifications à la direction | une par demande, application seulement, lien vers une page qui ne la montre pas : **à refaire** (regroupée, courriel, lien vers la nouvelle page) |
 | Capacité déduite des demandes | **manque** |
 | Lecture serveur de toutes les demandes | **manque** |
-| Paiement à l'envoi, remboursement | **manque** (VT-PAIEMENT) |
+| Paiement à l'envoi, remboursement | codé sur `claude/vt-paiement` (11/12), non fusionné, non installé (VT-PAIEMENT) |
 
 ## 6. Les lots, dans l'ordre (une PR chacun)
 

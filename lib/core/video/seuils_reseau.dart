@@ -50,6 +50,28 @@ const Duration tenueAvantChangement = Duration(seconds: 3);
 /// court. Un mauvais lien plus bref se lit dans les barres, sans phrase.
 const Duration tenueAvantAlerte = Duration(seconds: 8);
 
+/// SALLE-L14-L15 (SPEC salle §3, hysteresis) : une qualite qui REMONTE doit
+/// tenir plus longtemps qu'une qualite qui descend avant d'etre montree.
+///
+/// Justification : remonter plus lentement que descendre empeche les barres de
+/// battre sur un reseau qui hesite (une bonne seconde entre deux mauvaises ne
+/// rallume pas trois barres). Cinq secondes : plus que [tenueAvantChangement],
+/// moins que [tenueAvantAlerte].
+const Duration tenueAvantRemontee = Duration(seconds: 5);
+
+/// SALLE-L14-L15 (SPEC salle §3) : le temps minimum entre deux phrases
+/// « Reseau faible » d'un meme participant. Un reseau qui hesite ne redit pas
+/// sa phrase toutes les dix secondes ; les barres, elles, suivent toujours.
+const Duration ecartEntreAlertes = Duration(seconds: 60);
+
+int _rang(QualiteLien q) => switch (q) {
+  QualiteLien.excellente => 3,
+  QualiteLien.bonne => 2,
+  QualiteLien.mediocre => 1,
+  QualiteLien.perdue => 0,
+  QualiteLien.inconnue => -1,
+};
+
 /// Vrai pour les deux notes ou la voix risque d'arriver abimee.
 bool lienMauvais(QualiteLien qualite) =>
     qualite == QualiteLien.mediocre || qualite == QualiteLien.perdue;
@@ -95,11 +117,34 @@ class EtatReseau {
 /// tenu [tenueAvantChangement] ; l'alerte ne vient qu'apres
 /// [tenueAvantAlerte] de mauvais lien, et ne s'eteint que quand la qualite
 /// montree redevient bonne (un bon passage d'une seconde ne l'eteint pas).
+///
+/// SALLE-L14-L15 : une qualite qui remonte tient [tenueAvantRemontee] ; deux
+/// alertes commencent a [ecartEntreAlertes] l'une de l'autre au moins.
 class FiltreQualite {
   QualiteLien _montree = QualiteLien.inconnue;
   QualiteLien _brute = QualiteLien.inconnue;
   DateTime? _bruteDepuis;
   DateTime? _mauvaisDepuis;
+  DateTime? _alerteDepuis;
+  DateTime? _derniereAlerte;
+
+  /// Le temps que la mesure brute doit tenir pour remplacer la qualite
+  /// montree : plus long quand elle remonte.
+  Duration get _tenue =>
+      _montree != QualiteLien.inconnue && _rang(_brute) > _rang(_montree)
+      ? tenueAvantRemontee
+      : tenueAvantChangement;
+
+  /// Le plus tot ou une alerte peut commencer.
+  DateTime? _alertePossible() {
+    final DateTime? mauvais = _mauvaisDepuis;
+    if (mauvais == null) return null;
+    final DateTime parDuree = mauvais.add(tenueAvantAlerte);
+    final DateTime? derniere = _derniereAlerte;
+    if (derniere == null) return parDuree;
+    final DateTime parEcart = derniere.add(ecartEntreAlertes);
+    return parEcart.isAfter(parDuree) ? parEcart : parDuree;
+  }
 
   /// Prend une mesure brute (la note que LiveKit vient de publier).
   void mesurer(QualiteLien brute, DateTime maintenant) {
@@ -115,25 +160,32 @@ class FiltreQualite {
     final DateTime? depuis = _bruteDepuis;
     if (_brute != _montree &&
         depuis != null &&
-        maintenant.difference(depuis) >= tenueAvantChangement) {
+        maintenant.difference(depuis) >= _tenue) {
       _montree = _brute;
     }
     // Le mauvais lien n'est oublie que quand ni la mesure brute ni la
     // qualite montree ne sont mauvaises.
     if (!lienMauvais(_brute) && !lienMauvais(_montree)) _mauvaisDepuis = null;
+    // L'alerte : allumee quand le mauvais lien a dure, et que la precedente
+    // a commence il y a assez longtemps ; eteinte avec le mauvais lien.
+    if (lienMauvais(_montree)) {
+      final DateTime? possible = _alertePossible();
+      if (_alerteDepuis == null &&
+          possible != null &&
+          !maintenant.isBefore(possible)) {
+        _alerteDepuis = maintenant;
+        _derniereAlerte = maintenant;
+      }
+    } else {
+      _alerteDepuis = null;
+    }
+    if (_mauvaisDepuis == null) _alerteDepuis = null;
   }
 
   /// L'etat a montrer a [maintenant].
   EtatReseau etat(DateTime maintenant) {
     _evaluer(maintenant);
-    final DateTime? mauvais = _mauvaisDepuis;
-    return EtatReseau(
-      qualite: _montree,
-      alerte:
-          lienMauvais(_montree) &&
-          mauvais != null &&
-          maintenant.difference(mauvais) >= tenueAvantAlerte,
-    );
+    return EtatReseau(qualite: _montree, alerte: _alerteDepuis != null);
   }
 
   /// Le prochain instant ou [etat] peut changer sans nouvelle mesure, ou
@@ -141,11 +193,11 @@ class FiltreQualite {
   DateTime? prochaineEcheance(DateTime maintenant) {
     _evaluer(maintenant);
     final List<DateTime> echeances = <DateTime>[
-      if (_brute != _montree && _bruteDepuis != null)
-        _bruteDepuis!.add(tenueAvantChangement),
-      if (_mauvaisDepuis != null &&
-          maintenant.difference(_mauvaisDepuis!) < tenueAvantAlerte)
-        _mauvaisDepuis!.add(tenueAvantAlerte),
+      if (_brute != _montree && _bruteDepuis != null) _bruteDepuis!.add(_tenue),
+      if (_alerteDepuis == null)
+        if (_alertePossible() case final DateTime possible
+            when possible.isAfter(maintenant))
+          possible,
     ];
     if (echeances.isEmpty) return null;
     echeances.sort();

@@ -43,6 +43,8 @@ import 'package:rewayah_academy/features/admin_pedagogie_progression/progression
 import 'package:rewayah_academy/features/admin_pedagogie_qualite/qualite_page.dart';
 import 'package:rewayah_academy/features/controleur/historique_controleur.dart';
 import 'package:rewayah_academy/features/controleur/historique_controleur_page.dart';
+import 'package:rewayah_academy/features/demo/dossier_classe_demo.dart'
+    show portDossierDepuisGroupes;
 import 'package:rewayah_academy/features/suivi_foyer/composants_historique.dart';
 import 'package:rewayah_academy/features/suivi_foyer/filtres_historique.dart';
 import 'package:rewayah_academy/features/tc_catalogue/surface_bibliotheque.dart';
@@ -378,6 +380,7 @@ List<CasFiltres1> casFiltres1() => <CasFiltres1>[
     surcharges: <Override>[
       _reseau(),
       portClassesDepuisGroupes(),
+      portDossierDepuisGroupes(),
       groupesProvider.overrideWith(
         (Ref _) async => <GroupeAdmin>[
           _groupe('g1', TypePublicGroupe.enfant),

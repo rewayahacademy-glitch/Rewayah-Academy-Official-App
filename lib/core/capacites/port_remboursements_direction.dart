@@ -23,6 +23,11 @@ enum RegleRemboursement {
   /// Un mois paye, apres le delai : rien a rendre.
   horsDelai,
 
+  /// VT-PAIEMENT : le premier mois paye pour une demande de creneau, jamais
+  /// utilise (pas de Classe commencee, demande retiree ou fermee) : rendu en
+  /// entier.
+  garantie,
+
   /// Rien a rembourser (paiement non abouti, deja rendu).
   aucune,
 }

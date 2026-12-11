@@ -406,16 +406,24 @@ void main() {
       );
     });
 
-    testWidgets('une classe qui a son enseignant : pas de « Affecter »', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('une classe qui a son enseignant : « Changer d\'enseignant » '
+        '(CL-E3), jamais « Affecter »', (WidgetTester tester) async {
       await _monterFiche(
         tester,
         ClasseListee(groupe: groupeFormL2()),
         placement: FauxPlacement(),
       );
       expect(find.byKey(FicheClasseAdminPage.cleFiche), findsOneWidget);
-      expect(find.byKey(FicheClasseAdminPage.cleAffecter), findsNothing);
+      final Finder bouton = find.byKey(FicheClasseAdminPage.cleAffecter);
+      expect(bouton, findsOneWidget);
+      expect(
+        find.descendant(
+          of: bouton,
+          matching: find.text(t.admin.groupes.dossier.changer.action),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(t.admin.groupes.affecter.action), findsNothing);
     });
   });
 
