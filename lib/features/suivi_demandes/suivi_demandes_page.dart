@@ -23,6 +23,9 @@
 /// L'ecran lit des capacites, jamais un role : le lien « Choisir un autre
 /// creneau » n'existe que si le serveur dit `peutChoisirAutreCreneau`.
 ///
+/// VT-PAIEMENT (11/12/2026) : chaque carte porte le premier mois de la demande
+/// ([BlocGarantieDemande]) : payable des l'envoi, puis son etat.
+///
 /// Etats : chargement (`Skeleton` dans `BlocAsynchrone`), contenu, vide
 /// (`EmptyState`), erreur (`EtatSysteme`, « Reessayer »), hors ligne (le
 /// bandeau de `PageShell` ; un bloc `EtatSansDonnees` seulement si rien n'a
@@ -54,6 +57,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import 'bloc_garantie_demande.dart';
 import 'carte_contre_proposition.dart';
 import 'libelles_suivi_demandes.dart';
 
@@ -217,6 +221,12 @@ class CarteDemande extends StatelessWidget {
           key: ValueKey<String>('demande-notice-${d.demandeId}'),
         ),
       ],
+      // VT-PAIEMENT : le premier mois, payable des l'envoi, puis son etat.
+      BlocGarantieDemande(
+        demandeId: d.demandeId,
+        eleveId: d.eleveId,
+        prenom: d.prenom,
+      ),
     ];
 
     final Widget titre = Semantics(

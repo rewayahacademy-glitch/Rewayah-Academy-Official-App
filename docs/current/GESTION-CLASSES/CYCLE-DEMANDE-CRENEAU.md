@@ -107,7 +107,7 @@ après qui porte sur l'optimisation des ressources y compris diminuer les e-mail
 | Notifications à la direction | une par demande, application seulement, lien vers une page qui ne la montre pas : **à refaire** (regroupée, courriel, lien vers la nouvelle page) |
 | Capacité déduite des demandes | **manque** |
 | Lecture serveur de toutes les demandes | **manque** |
-| Paiement à l'envoi, remboursement | **manque** (VT-PAIEMENT) |
+| Paiement à l'envoi, remboursement | codé sur `claude/vt-paiement` (11/12), non fusionné, non installé (VT-PAIEMENT) |
 
 ## 6. Les lots, dans l'ordre (une PR chacun)
 
