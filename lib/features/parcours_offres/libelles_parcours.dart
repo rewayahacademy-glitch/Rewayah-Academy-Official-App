@@ -187,13 +187,15 @@ String detailEtape(
   EtapeParcours etape, {
   required String prenom,
   required int? minimumLancement,
+  bool soi = false,
 }) => switch (etape) {
   EtapeParcours.aPersonnaliser => t.parcours.etatAPersonnaliserDetail(
     prenom: prenom,
   ),
-  EtapeParcours.horaireAChoisir => t.parcours.etatHoraireAChoisirDetail(
-    prenom: prenom,
-  ),
+  EtapeParcours.horaireAChoisir =>
+    soi
+        ? t.parcours.etatHoraireAChoisirDetailSoi
+        : t.parcours.etatHoraireAChoisirDetail(prenom: prenom),
   EtapeParcours.offreIndisponible => t.parcours.etatOffreIndisponibleDetail(
     prenom: prenom,
   ),

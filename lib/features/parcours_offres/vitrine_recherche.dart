@@ -36,6 +36,7 @@ class RechercheVitrine extends ConsumerStatefulWidget {
   const RechercheVitrine({
     required this.cle,
     required this.prenom,
+    this.soi = false,
     required this.jours,
     required this.heure,
     required this.onTrouve,
@@ -49,6 +50,10 @@ class RechercheVitrine extends ConsumerStatefulWidget {
 
   /// Le prenom de l'eleve.
   final String prenom;
+
+  /// Vrai quand l'eleve est la personne qui regarde (un adulte pour lui-meme) :
+  /// la phrase lui parle a la deuxieme personne.
+  final bool soi;
 
   /// Les jours choisis (ISO).
   final List<int> jours;
@@ -216,7 +221,9 @@ class _RechercheVitrineState extends ConsumerState<RechercheVitrine>
     return Semantics(
       key: const ValueKey<String>('vitrine-recherche'),
       liveRegion: true,
-      label: t.vitrine.rechercheTitre(prenom: widget.prenom),
+      label: widget.soi
+          ? t.vitrine.rechercheTitreSoi
+          : t.vitrine.rechercheTitre(prenom: widget.prenom),
       child: AppCard(
         child: large
             ? Row(
