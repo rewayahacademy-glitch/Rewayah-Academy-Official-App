@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +31,7 @@ class PinPad extends StatefulWidget {
     super.key,
     this.longueur = 4,
     this.enErreur = false,
+    this.coteMax,
   });
 
   /// Appele quand [longueur] chiffres ont ete saisis. La verification est
@@ -41,6 +43,12 @@ class PinPad extends StatefulWidget {
 
   /// Affiche l'etat d'echec de la derniere tentative.
   final bool enErreur;
+
+  /// Le cote maximal d'une touche, en points ; `null` : 1,4 fois la cible
+  /// tactile du mode (100 en Interface guidee). Les maquettes de l'appareil de
+  /// l'eleve (L9) posent des touches de 76 : les quatre rangees tiennent alors
+  /// sur un telephone de 844 de haut, sans defiler pour atteindre le 0.
+  final double? coteMax;
 
   @override
   State<PinPad> createState() => _PinPadState();
@@ -135,6 +143,9 @@ class _PinPadState extends State<PinPad> {
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final AppMetriques metriques = AppMetriques.of(context);
+    final double cote = widget.coteMax == null
+        ? metriques.cibleTactile * 1.4
+        : math.min(metriques.cibleTactile * 1.4, widget.coteMax!);
 
     final bool ordinateur = switch (defaultTargetPlatform) {
       TargetPlatform.android || TargetPlatform.iOS => false,
@@ -203,6 +214,7 @@ class _PinPadState extends State<PinPad> {
                             ),
                             child: _Touche(
                               chiffre: chiffre,
+                              cote: cote,
                               onPress: () => _ajouter(chiffre),
                             ),
                           ),
@@ -213,13 +225,17 @@ class _PinPadState extends State<PinPad> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
                     SizedBox(
-                      width: metriques.cibleTactile * 1.4 + AppSpacing.lg,
+                      width: cote + AppSpacing.lg,
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.sm,
                       ),
-                      child: _Touche(chiffre: 0, onPress: () => _ajouter(0)),
+                      child: _Touche(
+                        chiffre: 0,
+                        cote: cote,
+                        onPress: () => _ajouter(0),
+                      ),
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(
@@ -229,8 +245,8 @@ class _PinPadState extends State<PinPad> {
                         onPress: _effacer,
                         libelleSemantique: t.pin.effacer,
                         child: SizedBox(
-                          width: metriques.cibleTactile * 1.4,
-                          height: metriques.cibleTactile * 1.4,
+                          width: cote,
+                          height: cote,
                           child: IconTheme(
                             data: IconThemeData(
                               color: palette.surfaceCanvas.onBackground,
@@ -253,22 +269,25 @@ class _PinPadState extends State<PinPad> {
 }
 
 class _Touche extends StatelessWidget {
-  const _Touche({required this.chiffre, required this.onPress});
+  const _Touche({
+    required this.chiffre,
+    required this.cote,
+    required this.onPress,
+  });
 
   final int chiffre;
+  final double cote;
   final VoidCallback onPress;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    final AppMetriques metriques = AppMetriques.of(context);
     // Registre doux, et non l'aplat violet d'origine : dix touches pleines
     // faisaient dix zones saturees sur un meme ecran, la ou la regle n'en
     // autorise qu'une (`docs/archive/2026-09-pre-remise-a-plat/design/01-systeme-visuel.md` section 3). Le
     // contour fort porte la lisibilite du bouton, la teinte porte son
     // appartenance a l'accent.
     final AppColorPair paire = palette.washAccent;
-    final double cote = metriques.cibleTactile * 1.4;
 
     return Pressable.selon(
       onPress: onPress,

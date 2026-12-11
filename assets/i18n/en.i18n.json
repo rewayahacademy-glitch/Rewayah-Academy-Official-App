@@ -2737,11 +2737,12 @@
   "eleveConnexion": {
     "entrerCode": "I have a code",
     "scanner": "Scan the square",
-    "choisirProfil": "Who are you?",
+    "choisirProfil": "Who is learning today?",
     "profils": {
       "phrase": "Tap your first name to continue.",
       "ajouter": "Add a profile on this device",
       "ajouterLegende": "With the code shown by the guardian",
+      "tuteur": "I am the guardian",
       "profilLibelle": "Continue as {quePrenom}",
       "videTitre": "No profile on this device",
       "vide": "To use this device, the guardian must show a new code on their own device.",
