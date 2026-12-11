@@ -146,6 +146,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$vtDemandeRang$ar vtDemandeRang = _Traductions$vtDemandeRang$ar._(_root);
 	@override late final _Traductions$guidePrime$ar guidePrime = _Traductions$guidePrime$ar._(_root);
 	@override late final _Traductions$absencePeriode$ar absencePeriode = _Traductions$absencePeriode$ar._(_root);
+	@override late final _Traductions$alertesServeur$ar alertesServeur = _Traductions$alertesServeur$ar._(_root);
 }
 
 // Path: notifications
@@ -3185,6 +3186,16 @@ class _Traductions$absencePeriode$ar extends Traductions$absencePeriode$fr {
 	@override late final _Traductions$absencePeriode$refus$ar refus = _Traductions$absencePeriode$refus$ar._(_root);
 	@override late final _Traductions$absencePeriode$direction$ar direction = _Traductions$absencePeriode$direction$ar._(_root);
 	@override late final _Traductions$absencePeriode$notifications$ar notifications = _Traductions$absencePeriode$notifications$ar._(_root);
+}
+
+// Path: alertesServeur
+class _Traductions$alertesServeur$ar extends Traductions$alertesServeur$fr {
+	_Traductions$alertesServeur$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$alertesServeur$notifications$ar notifications = _Traductions$alertesServeur$notifications$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -16592,6 +16603,20 @@ class _Traductions$absencePeriode$notifications$ar extends Traductions$absencePe
 	@override String annuleeNom({required Object enseignant, required Object depart, required Object retour}) => 'المعلّم ⁨${enseignant}⁩ يلغي غيابه من ⁨${depart}⁩ إلى ⁨${retour}⁩.';
 	@override String get nonRetour => 'لم يعد معلّم في التاريخ المعلن: يُسند فصله إلى معلّم آخر.';
 	@override String nonRetourNom({required Object enseignant, required Object classe}) => 'لم يعد المعلّم ⁨${enseignant}⁩ في التاريخ المعلن: يُسند الفصل ⁨${classe}⁩ إلى معلّم آخر.';
+}
+
+// Path: alertesServeur.notifications
+class _Traductions$alertesServeur$notifications$ar extends Traductions$alertesServeur$notifications$fr {
+	_Traductions$alertesServeur$notifications$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get versementManquant => 'لم يُسجَّل بعدُ تحويل راتب الشهر الماضي: يُصرف الراتب في اليوم الخامس على الأكثر.';
+	@override String versementManquantUn({required Object enseignant, required Object mois}) => 'لم يُسجَّل أي تحويل للمعلّم ⁨${enseignant}⁩ عن راتب ⁨${mois}⁩: يُصرف الراتب في اليوم الخامس على الأكثر.';
+	@override String versementManquantPlusieurs({required Object nombre, required Object mois}) => 'لم يُسجَّل أي تحويل لعدد ⁨${nombre}⁩ من المعلّمين عن راتب ⁨${mois}⁩: يُصرف الراتب في اليوم الخامس على الأكثر.';
+	@override String get remboursementDu => 'شهر أول مدفوع لطلب موعد يجب استرداده: أكّدوا الاسترداد في قسم المالية.';
+	@override String get remboursementDuDelai => 'لم يُعثر على فصل في الوقت المحدّد لطلب موعد: يجب استرداد الشهر الأول المدفوع. أكّدوا الاسترداد في قسم المالية.';
 }
 
 // Path: commun.etats.recharge1
@@ -54415,6 +54440,11 @@ extension on TraductionsAr {
 			'absencePeriode.notifications.annuleeNom' => ({required Object enseignant, required Object depart, required Object retour}) => 'المعلّم ⁨${enseignant}⁩ يلغي غيابه من ⁨${depart}⁩ إلى ⁨${retour}⁩.',
 			'absencePeriode.notifications.nonRetour' => 'لم يعد معلّم في التاريخ المعلن: يُسند فصله إلى معلّم آخر.',
 			'absencePeriode.notifications.nonRetourNom' => ({required Object enseignant, required Object classe}) => 'لم يعد المعلّم ⁨${enseignant}⁩ في التاريخ المعلن: يُسند الفصل ⁨${classe}⁩ إلى معلّم آخر.',
+			'alertesServeur.notifications.versementManquant' => 'لم يُسجَّل بعدُ تحويل راتب الشهر الماضي: يُصرف الراتب في اليوم الخامس على الأكثر.',
+			'alertesServeur.notifications.versementManquantUn' => ({required Object enseignant, required Object mois}) => 'لم يُسجَّل أي تحويل للمعلّم ⁨${enseignant}⁩ عن راتب ⁨${mois}⁩: يُصرف الراتب في اليوم الخامس على الأكثر.',
+			'alertesServeur.notifications.versementManquantPlusieurs' => ({required Object nombre, required Object mois}) => 'لم يُسجَّل أي تحويل لعدد ⁨${nombre}⁩ من المعلّمين عن راتب ⁨${mois}⁩: يُصرف الراتب في اليوم الخامس على الأكثر.',
+			'alertesServeur.notifications.remboursementDu' => 'شهر أول مدفوع لطلب موعد يجب استرداده: أكّدوا الاسترداد في قسم المالية.',
+			'alertesServeur.notifications.remboursementDuDelai' => 'لم يُعثر على فصل في الوقت المحدّد لطلب موعد: يجب استرداد الشهر الأول المدفوع. أكّدوا الاسترداد في قسم المالية.',
 			_ => null,
 		};
 	}

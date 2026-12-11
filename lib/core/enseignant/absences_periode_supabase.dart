@@ -2,7 +2,7 @@
 // annoncee sur une periode, sur les RPC `mes_absences_periode`,
 // `declarer_absence_periode`, `ecourter_absence_periode`,
 // `annuler_absence_periode` et `absences_enseignants_direction` (migration
-// 20261211294700). Le serveur decide de tout ; l'adaptateur traduit ses
+// 20261211295000). Le serveur decide de tout ; l'adaptateur traduit ses
 // reponses et ses refus, il ne calcule rien.
 
 import 'package:supabase_flutter/supabase_flutter.dart';

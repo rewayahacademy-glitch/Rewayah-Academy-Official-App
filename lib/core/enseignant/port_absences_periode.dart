@@ -2,7 +2,7 @@
 /// une date de depart et une date de retour (guide de l'enseignant, partie 6,
 /// ligne A3 ; le guide prime, directeur, 11/12/2026).
 ///
-/// Le serveur decide de tout (migration 20261211294700) : le preavis, la duree
+/// Le serveur decide de tout (migration 20261211295000) : le preavis, la duree
 /// et l'anticipation permises (lues dans `app_config`, rendues avec la liste),
 /// le chevauchement, le moment ou chaque seance entre dans le circuit de
 /// remplacement existant, le non-retour. L'application ne calcule rien : elle

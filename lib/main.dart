@@ -1008,7 +1008,7 @@ List<Override> _surchargesAppReelle() => <Override>[
     EtatPartageSupabase(Supabase.instance.client),
   ),
   // ABSENCE-PERIODE (11/12/2026) : l'absence annoncee avec une date de depart
-  // et une date de retour (migration 20261211294700), et sa lecture par la
+  // et une date de retour (migration 20261211295000), et sa lecture par la
   // direction.
   portAbsencesPeriodeProvider.overrideWithValue(
     AbsencesPeriodeSupabase(Supabase.instance.client),

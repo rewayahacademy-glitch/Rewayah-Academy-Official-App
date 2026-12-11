@@ -1,4 +1,4 @@
--- ABSENCE-PERIODE (11/12/2026, migration 20261211294700) : ligne A3 du guide de l'enseignant (partie 6).
+-- ABSENCE-PERIODE (11/12/2026, migration 20261211295000) : ligne A3 du guide de l'enseignant (partie 6).
 --   L'enseignant annonce une absence du jour de depart au jour de retour ; chaque seance de ses Classes dans
 --   la periode entre dans le circuit de remplacement existant (absence_declaree), 48 heures avant elle ;
 --   il peut ecourter, ou annuler avant le depart ; au premier cours d'une Classe apres la date de retour, si

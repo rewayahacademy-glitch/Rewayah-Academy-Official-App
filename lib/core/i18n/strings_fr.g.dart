@@ -148,6 +148,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$vtDemandeRang$fr vtDemandeRang = Traductions$vtDemandeRang$fr.internal(_root);
 	late final Traductions$guidePrime$fr guidePrime = Traductions$guidePrime$fr.internal(_root);
 	late final Traductions$absencePeriode$fr absencePeriode = Traductions$absencePeriode$fr.internal(_root);
+	late final Traductions$alertesServeur$fr alertesServeur = Traductions$alertesServeur$fr.internal(_root);
 }
 
 // Path: commun
@@ -5955,6 +5956,16 @@ class Traductions$absencePeriode$fr {
 	late final Traductions$absencePeriode$refus$fr refus = Traductions$absencePeriode$refus$fr.internal(_root);
 	late final Traductions$absencePeriode$direction$fr direction = Traductions$absencePeriode$direction$fr.internal(_root);
 	late final Traductions$absencePeriode$notifications$fr notifications = Traductions$absencePeriode$notifications$fr.internal(_root);
+}
+
+// Path: alertesServeur
+class Traductions$alertesServeur$fr {
+	Traductions$alertesServeur$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$alertesServeur$notifications$fr notifications = Traductions$alertesServeur$notifications$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -33381,6 +33392,30 @@ class Traductions$absencePeriode$notifications$fr {
 
 	/// fr: '{enseignant} n'est pas revenu à la date annoncée : la Classe {classe} est à confier à un autre enseignant.'
 	String nonRetourNom({required Object enseignant, required Object classe}) => '${enseignant} n\'est pas revenu à la date annoncée : la Classe ${classe} est à confier à un autre enseignant.';
+}
+
+// Path: alertesServeur.notifications
+class Traductions$alertesServeur$notifications$fr {
+	Traductions$alertesServeur$notifications$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Un versement de paie du mois écoulé n'est pas encore noté : la paie se verse au plus tard le 5.'
+	String get versementManquant => 'Un versement de paie du mois écoulé n\'est pas encore noté : la paie se verse au plus tard le 5.';
+
+	/// fr: 'Aucun versement n'est noté pour {enseignant} pour la paie du mois écoulé ({mois}) : la paie se verse au plus tard le 5.'
+	String versementManquantUn({required Object enseignant, required Object mois}) => 'Aucun versement n\'est noté pour ${enseignant} pour la paie du mois écoulé (${mois}) : la paie se verse au plus tard le 5.';
+
+	/// fr: 'Aucun versement n'est noté pour {nombre} enseignants pour la paie du mois écoulé ({mois}) : la paie se verse au plus tard le 5.'
+	String versementManquantPlusieurs({required Object nombre, required Object mois}) => 'Aucun versement n\'est noté pour ${nombre} enseignants pour la paie du mois écoulé (${mois}) : la paie se verse au plus tard le 5.';
+
+	/// fr: 'Un premier mois payé pour une demande de créneau est à rembourser : confirmez le remboursement dans Finance.'
+	String get remboursementDu => 'Un premier mois payé pour une demande de créneau est à rembourser : confirmez le remboursement dans Finance.';
+
+	/// fr: 'Aucune classe n'a été trouvée à temps pour une demande de créneau : le premier mois payé est à rembourser. Confirmez le remboursement dans Finance.'
+	String get remboursementDuDelai => 'Aucune classe n\'a été trouvée à temps pour une demande de créneau : le premier mois payé est à rembourser. Confirmez le remboursement dans Finance.';
 }
 
 // Path: commun.etats.recharge1
@@ -88170,6 +88205,11 @@ extension on Traductions {
 			'absencePeriode.notifications.annuleeNom' => ({required Object enseignant, required Object depart, required Object retour}) => '${enseignant} annule son absence du ${depart} au ${retour}.',
 			'absencePeriode.notifications.nonRetour' => 'Un enseignant n\'est pas revenu à la date annoncée : sa Classe est à confier à un autre enseignant.',
 			'absencePeriode.notifications.nonRetourNom' => ({required Object enseignant, required Object classe}) => '${enseignant} n\'est pas revenu à la date annoncée : la Classe ${classe} est à confier à un autre enseignant.',
+			'alertesServeur.notifications.versementManquant' => 'Un versement de paie du mois écoulé n\'est pas encore noté : la paie se verse au plus tard le 5.',
+			'alertesServeur.notifications.versementManquantUn' => ({required Object enseignant, required Object mois}) => 'Aucun versement n\'est noté pour ${enseignant} pour la paie du mois écoulé (${mois}) : la paie se verse au plus tard le 5.',
+			'alertesServeur.notifications.versementManquantPlusieurs' => ({required Object nombre, required Object mois}) => 'Aucun versement n\'est noté pour ${nombre} enseignants pour la paie du mois écoulé (${mois}) : la paie se verse au plus tard le 5.',
+			'alertesServeur.notifications.remboursementDu' => 'Un premier mois payé pour une demande de créneau est à rembourser : confirmez le remboursement dans Finance.',
+			'alertesServeur.notifications.remboursementDuDelai' => 'Aucune classe n\'a été trouvée à temps pour une demande de créneau : le premier mois payé est à rembourser. Confirmez le remboursement dans Finance.',
 			_ => null,
 		};
 	}
