@@ -284,8 +284,13 @@ class _Liste extends ConsumerWidget {
             NoteHistorique(t.historique.presenceIllisible),
             Ecart.vMd,
           ],
-          CarteLignes(
-            lignes: <Widget>[
+          ListeHistorique(
+            entetes: (
+              date: t.historique.table.date,
+              classe: t.historique.table.classe,
+              statut: t.historique.table.presence,
+            ),
+            entrees: <EntreeHistorique>[
               for (final LigneSuivi l in retenues)
                 _ligne(
                   context,
@@ -315,7 +320,7 @@ class _Liste extends ConsumerWidget {
     );
   }
 
-  Widget _ligne(
+  EntreeHistorique _ligne(
     BuildContext context,
     LigneSuivi l,
     GroupSummaryVM? classe,
@@ -323,8 +328,8 @@ class _Liste extends ConsumerWidget {
   ) {
     final String nom = nomLu ?? t.historique.classeInconnue;
     final String statut = libelleStatut(l);
-    return LigneHistorique(
-      key: ValueKey<String>('seance-${l.seance.id}-${l.seance.eleveId}'),
+    return EntreeHistorique(
+      cle: ValueKey<String>('seance-${l.seance.id}-${l.seance.eleveId}'),
       date: dateCourte(chezMoi(l.seance.debut)),
       meta: plageHoraire(chezMoi(l.seance.debut), chezMoi(l.seance.fin)),
       titre: nom,
