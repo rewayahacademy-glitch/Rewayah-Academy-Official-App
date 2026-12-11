@@ -557,6 +557,23 @@ void main() {
       horloge: h.call,
       maintenant: h.maintenant,
     );
+    // L17 : l'eleve a son micro et sa camera ouverts avant la pause.
+    moteur.publier(<ParticipantSalle>[
+      _personne('t1', 'teacher'),
+      const ParticipantSalle(
+        identite: 'e1',
+        nom: '',
+        role: 'student',
+        estLocal: true,
+        micro: true,
+        camera: true,
+        parle: false,
+        qualite: QualiteLien.bonne,
+      ),
+    ]);
+    await tester.pump();
+    moteur.microDemande.clear();
+    moteur.cameraDemandee.clear();
     moteur.recevoirDonnees(
       _relaisPause(
         PauseSeance(
@@ -570,6 +587,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(_alerte, findsOneWidget);
+    // L17 (directeur, PDF du 01/12, p. 2 : « ça coupe toutes les caméras,
+    // les micros ») : la salle a ferme le micro et la camera de l'eleve, une
+    // fois.
+    expect(moteur.microDemande, <bool>[false]);
+    expect(moteur.cameraDemandee, <bool>[false]);
     // Les commandes au toucher (la vignette de l'enseignant vient avec elles).
     await tester.tapAt(const Offset(195, 700));
     await tester.pump();
@@ -609,6 +631,9 @@ void main() {
     h.maintenant = reprise.add(const Duration(seconds: 1));
     await _battre(tester, 2);
     expect(_dansAlerte(t.salle.dynamique.pauseFinie), findsOneWidget);
+    // L17 : « quand c'est l'heure de revenir il le dit et informe que les
+    // micros disponibles ».
+    expect(_dansAlerte(t.salle.scenePause.finMessage), findsOneWidget);
     expect(find.text(t.salle.seance.chrono.pause), findsNothing);
   });
 
