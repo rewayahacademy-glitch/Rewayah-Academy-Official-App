@@ -103,6 +103,7 @@ abstract interface class PortApercuCreneau {
     required int jour,
     required int heure,
     String? fuseauCreneau,
+    int minute = 0,
   });
 }
 
@@ -117,6 +118,7 @@ class ApercuCreneauAbsent implements PortApercuCreneau {
     required int jour,
     required int heure,
     String? fuseauCreneau,
+    int minute = 0,
   }) async => null;
 }
 
@@ -133,17 +135,31 @@ class ApercuCreneauSupabase implements PortApercuCreneau {
     required int jour,
     required int heure,
     String? fuseauCreneau,
+    int minute = 0,
   }) async {
     try {
-      final Object? brut = await _client.rpc<Object?>(
-        'apercu_creneau_academie',
-        params: <String, dynamic>{
-          'p_fuseau': fuseau,
-          'p_weekday': jour,
-          'p_heure': heure,
-          'p_fuseau_creneau': ?fuseauCreneau,
-        },
-      );
+      // RESTES-CL R-08 : a la minute, la fonction ecrite pour elle ; a l'heure
+      // pleine, celle d'avant (aucun changement pour un serveur pas a jour).
+      final Object? brut = minute == 0
+          ? await _client.rpc<Object?>(
+              'apercu_creneau_academie',
+              params: <String, dynamic>{
+                'p_fuseau': fuseau,
+                'p_weekday': jour,
+                'p_heure': heure,
+                'p_fuseau_creneau': ?fuseauCreneau,
+              },
+            )
+          : await _client.rpc<Object?>(
+              'apercu_creneau_academie_minutes',
+              params: <String, dynamic>{
+                'p_fuseau': fuseau,
+                'p_weekday': jour,
+                'p_heure': heure,
+                'p_minute': minute,
+                'p_fuseau_creneau': ?fuseauCreneau,
+              },
+            );
       return ApercuCreneau.lire(brut);
     } on PostgrestException catch (e) {
       // 42501 : compte non valide ; 22023 : fuseau inconnu ; PGRST202 et
@@ -192,7 +208,12 @@ class ResumeCreneauEnseignant {
 
 /// La demande d'un resume : le fuseau de l'enseignant et le creneau choisi a
 /// son heure.
-typedef DemandeResume = ({String fuseauEnseignant, int jour, int heure});
+typedef DemandeResume = ({
+  String fuseauEnseignant,
+  int jour,
+  int heure,
+  int minute,
+});
 
 /// Deux lectures : le creneau de l'enseignant converti a l'heure de La
 /// Mecque, puis ce creneau-la revu chez l'enseignant (avant et apres son
@@ -209,6 +230,7 @@ resumeCreneauEnseignantProvider =
         fuseau: academie,
         jour: d.jour,
         heure: d.heure,
+        minute: d.minute,
         fuseauCreneau: d.fuseauEnseignant,
       );
       if (enregistre == null) return null;
@@ -216,10 +238,13 @@ resumeCreneauEnseignantProvider =
         enregistre.heureMaintenant.split(':').first,
       );
       if (heureAcademie == null) return null;
+      final int minuteAcademie =
+          int.tryParse(enregistre.heureMaintenant.split(':').last) ?? 0;
       final ApercuCreneau? chez = await port.lire(
         fuseau: d.fuseauEnseignant,
         jour: enregistre.jourMaintenant,
         heure: heureAcademie,
+        minute: minuteAcademie,
       );
       if (chez == null) return null;
       return ResumeCreneauEnseignant(
@@ -268,7 +293,11 @@ class LigneApercuClasse extends ConsumerWidget {
     required this.jour,
     required this.heure,
     super.key,
+    this.minute = 0,
   });
+
+  /// La minute choisie (0, 15, 30 ou 45).
+  final int minute;
 
   /// Le fuseau de l'enseignant, dans lequel le creneau est choisi.
   final String fuseauEnseignant;
@@ -292,6 +321,7 @@ class LigneApercuClasse extends ConsumerWidget {
             fuseauEnseignant: fuseauEnseignant,
             jour: jour,
             heure: heure,
+            minute: minute,
           )),
         )
         .value;
@@ -320,7 +350,11 @@ class LigneEquivalentMecque extends ConsumerWidget {
     required this.jour,
     required this.heure,
     super.key,
+    this.minute = 0,
   });
+
+  /// La minute saisie (0, 15, 30 ou 45).
+  final int minute;
 
   /// Le fuseau dans lequel l'heure est saisie.
   final String fuseauSaisie;
@@ -348,6 +382,7 @@ class LigneEquivalentMecque extends ConsumerWidget {
             fuseauEnseignant: fuseauSaisie,
             jour: j,
             heure: h,
+            minute: minute,
           )),
         )
         .value;

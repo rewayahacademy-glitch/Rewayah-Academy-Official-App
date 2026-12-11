@@ -286,12 +286,20 @@ BEGIN
   v_sql := pg_temp.f('SELECT public.changer_enseignant_classe(%L::uuid, %L::uuid, %L, %L::uuid)', v_classe::text, t1::text,
                      'l''enseignante est trouvee', gen_random_uuid()::text);
   PERFORM pg_temp.refuse(v_b, 'associe', v_sql, 'D1 affecter : collaborateur sans classes.gerer');
-  -- D1b. Regle ecrite d'affecter_enseignant_classe_c11bis (non touchee) : l'affectation d'une classe en attente exige des
-  -- disponibilites qui couvrent ses creneaux (la creation avec enseignant ne les exige pas, D4). Sans elles : refus.
-  v_r := pg_temp.geste(v_admin, 'admin', v_sql);
-  PERFORM pg_temp.ok(NOT (v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'enseignant_indisponible'
-                     AND (SELECT teacher_id IS NULL FROM public.groupes WHERE id = v_classe),
-                     'D1b sans disponibilites declarees : enseignant_indisponible, la classe attend toujours (' || v_r::text || ')');
+  -- D1b. RESTES-CL R-07d (directeur, 01/12/2026 : "je dois pouvoir creer une classe sans prof"; 11/12/2026) : l'affectation
+  -- d'une classe en attente n'exige plus de disponibilite declaree : elle est faite, et la reponse avertit (sansDisponibilite).
+  -- Le cas est rejoue puis annule (sous-transaction) : la suite part de la classe qui attend toujours.
+  BEGIN
+    v_r := pg_temp.geste(v_admin, 'admin', v_sql);
+    PERFORM pg_temp.ok((v_r ->> 'ok')::boolean AND (v_r -> 'donnees' ->> 'sansDisponibilite')::boolean
+                       AND (SELECT teacher_id = t1 AND etat = 'active' FROM public.groupes WHERE id = v_classe),
+                       'D1b sans disponibilites declarees : affecte, avec l''avertissement (' || v_r::text || ')');
+    RAISE EXCEPTION 'D1B_FIN';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM <> 'D1B_FIN' THEN RAISE; END IF;
+  END;
+  PERFORM pg_temp.ok((SELECT teacher_id IS NULL AND etat = 'en_attente_enseignant' FROM public.groupes WHERE id = v_classe),
+                     'D1b annule : la classe attend toujours son enseignant');
   PERFORM pg_temp.mk_dispo(t1, ARRAY[2], ARRAY[18]);
   v_sql := pg_temp.f('SELECT public.changer_enseignant_classe(%L::uuid, %L::uuid, %L, %L::uuid)', v_classe::text, t1::text,
                      'l''enseignante est trouvee', gen_random_uuid()::text);

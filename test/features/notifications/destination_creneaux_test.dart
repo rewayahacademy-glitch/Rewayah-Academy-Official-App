@@ -121,6 +121,28 @@ void main() {
       }
     });
 
+    test('RESTES-CL R-07a : l\'adresse d\'une demande est admise et inchangee '
+        '(notification poussee)', () {
+      expect(destinationNotificationAutorisee('$_page/$_id'), isTrue);
+      expect(destinationNotificationAutorisee(_page), isTrue);
+      for (final String mal in <String>[
+        '$_page/pas-un-uuid',
+        '$_page/${_id.toUpperCase()}',
+        '$_page/$_id/x',
+        '$_page/../../admin',
+      ]) {
+        expect(destinationNotificationAutorisee(mal), isFalse, reason: mal);
+      }
+      // Une destination deja precise n'est pas retouchee par l'application.
+      expect(
+        destinationDemandeCreneau('$_page/$_id', <String, dynamic>{
+          'nb': 1,
+          'derniere_id': _autre,
+        }, 'creneaux_nouvelles_demandes'),
+        '$_page/$_id',
+      );
+    });
+
     test('une autre destination reste la meme', () {
       expect(
         destinationDemandeCreneau('/eleve', <String, dynamic>{

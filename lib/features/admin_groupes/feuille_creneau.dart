@@ -16,13 +16,12 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/affectation_refusee.dart';
 import '../../core/planning/heures_classe.dart';
-import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/apercu_creneau.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
+import '../../core/widgets/champ_heure.dart';
 import '../../core/widgets/filter_pill.dart';
-import '../../core/widgets/menu_filtre.dart';
 import '../creneaux/plages.dart' show jourCapitalise;
 import 'bas_de_feuille.dart';
 import 'refus_deplacement_libelles.dart';
@@ -69,7 +68,9 @@ class FeuilleCreneau extends ConsumerStatefulWidget {
 
 class _FeuilleCreneauEtat extends ConsumerState<FeuilleCreneau> {
   int? _jour;
-  int? _heure;
+
+  /// L'heure saisie, en minutes depuis minuit (RESTES-CL R-08 : 18:30 = 1110).
+  int? _minutes;
   bool _envoi = false;
   String? _erreur;
 
@@ -80,9 +81,9 @@ class _FeuilleCreneauEtat extends ConsumerState<FeuilleCreneau> {
 
   Future<void> _ajouter() async {
     final int? jour = _jour;
-    final int? heure = _heure;
+    final int? minutes = _minutes;
     final c = t.admin.groupes.creneau;
-    if (jour == null || heure == null) {
+    if (jour == null || minutes == null) {
       setState(() => _erreur = t.admin.groupes.formulaire.manqueCreneau);
       return;
     }
@@ -92,7 +93,8 @@ class _FeuilleCreneauEtat extends ConsumerState<FeuilleCreneau> {
     final String fuseau = fuseauDeSaisie(ref, widget.groupe.creneau.fuseau);
     if (fuseau == widget.groupe.creneau.fuseau &&
         jour == widget.groupe.creneau.jour &&
-        heure == widget.groupe.creneau.heure) {
+        minutes ==
+            widget.groupe.creneau.heure * 60 + widget.groupe.creneau.minute) {
       setState(() => _erreur = c.dejaLa);
       return;
     }
@@ -106,7 +108,8 @@ class _FeuilleCreneauEtat extends ConsumerState<FeuilleCreneau> {
           .ajouter(
             groupeId: widget.groupe.id,
             jour: jour,
-            heure: heure,
+            heure: minutes ~/ 60,
+            minute: minutes % 60,
             fuseau: fuseau,
             fuseauClasse: widget.groupe.creneau.fuseau,
           );
@@ -182,22 +185,17 @@ class _FeuilleCreneauEtat extends ConsumerState<FeuilleCreneau> {
         Ecart.vSm,
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: MenuFiltre<int>(
-            key: const ValueKey<String>('creneau-heure'),
-            libelle: f.heure,
-            valeur: _heure,
-            entrees: <EntreeFiltre<int>>[
-              for (final int h in heuresClasse)
-                EntreeFiltre<int>(
-                  valeur: h,
-                  libelle: LibellesGroupe.insecable(
-                    f.heureValeur(heure: heureClasseDeuxChiffres(h)),
-                  ),
-                ),
-            ],
-            onChoix: (int? h) {
-              if (h != null) _maj(() => _heure = h);
-            },
+          child: ConstrainedBox(
+            constraints: contrainteChampHeureClasse(context),
+            child: ChampHeure.minutes(
+              key: const ValueKey<String>('creneau-heure'),
+              libelle: f.heure,
+              minutes: _minutes,
+              indice: t.horairesMinutes.indice,
+              erreurIllisible: t.horairesMinutes.invalide,
+              libelleMinutes: libelleHeureClasse,
+              onChangeMinutes: (int? m) => _maj(() => _minutes = m),
+            ),
           ),
         ),
         Ecart.vSm,
@@ -208,7 +206,8 @@ class _FeuilleCreneauEtat extends ConsumerState<FeuilleCreneau> {
         LigneEquivalentMecque(
           fuseauSaisie: fuseauSaisie,
           jour: _jour,
-          heure: _heure,
+          heure: _minutes == null ? null : _minutes! ~/ 60,
+          minute: _minutes == null ? 0 : _minutes! % 60,
         ),
         if (_erreur case final String erreur) ...<Widget>[
           Ecart.vMd,

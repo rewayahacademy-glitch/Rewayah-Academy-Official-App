@@ -20,6 +20,8 @@ import 'package:rewayah_academy/features/admin_demandes_creneaux/libelles_demand
 import 'package:rewayah_academy/features/admin_demandes_creneaux/routes_demandes_creneaux.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
+import '../../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../../support/faux_demandes_creneaux.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart';
@@ -157,6 +159,34 @@ void main() {
       );
       expect(_cle('cy-detail-a-la-minute'), findsOneWidget);
       expect(find.text(t.cy.detail.sansGroupe), findsOneWidget);
+    });
+
+    testWidgets('RESTES-CL R-07b : l\'attente depassee se dit sur la demande, '
+        'avec le delai prevu ; sinon rien', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        entiere: FauxDemandeEntiere(
+          demandes: <String, Map<String, Object?>>{
+            'd1': <String, Object?>{
+              ...demandeEntiereJson('d1'),
+              'attente_depassee': true,
+              'alerte_heures': 72,
+            },
+          },
+        ),
+      );
+      expect(_cle('cy-detail-attente-depassee'), findsOneWidget);
+      expect(
+        find.text(t.cy.ligne.attenteDepassee(heures: '72')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('RESTES-CL R-07b : pas de delai depasse, pas de phrase', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester);
+      expect(_cle('cy-detail-attente-depassee'), findsNothing);
     });
 
     testWidgets('les liens vers le dossier de l\'eleve et la page de la '
@@ -385,4 +415,37 @@ void main() {
       expect(dateDansPhrase(d), startsWith('Sunday'));
     },
   );
+
+  // Captures R3 (CAPTURE_DIR=docs/current/captures/E2E/RESTES-CL-HORAIRES) :
+  // R-07b, la demande dont l'attente a depasse le delai prevu.
+  group('captures R3 RESTES-CL', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+
+    for (final (String nom, double largeur, double hauteur)
+        in const <(String, double, double)>[
+          ('390', 390, 844),
+          ('1440', 1440, 900),
+        ]) {
+      testWidgets('attente depassee $nom', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          largeur: largeur,
+          hauteur: hauteur,
+          entiere: FauxDemandeEntiere(
+            demandes: <String, Map<String, Object?>>{
+              'd1': <String, Object?>{
+                ...demandeEntiereJson('d1'),
+                'attente_depassee': true,
+                'attente_minutes': 3 * 24 * 60 + 5 * 60,
+                'alerte_heures': 48,
+              },
+            },
+          ),
+        );
+        await capturerVue(tester, 'r07b_attente_depassee_fr_$nom');
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  });
 }

@@ -343,6 +343,39 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
               _ => TonEtat.neutre,
             },
           ),
+          if (l.attenteDepassee) ...<Widget>[
+            Ecart.vSm,
+            // RESTES-CL R-07b : le delai prevu est passe : l'icone et la
+            // phrase, jamais la couleur seule.
+            Semantics(
+              liveRegion: true,
+              child: Row(
+                key: const ValueKey<String>('cy-detail-attente-depassee'),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  ExcludeSemantics(
+                    child: Icon(
+                      AppIcons.avertissement.repos,
+                      size: AppSpacing.lg,
+                      color: AppPalette.of(context).inkAlert
+                          .asIconTheme()
+                          .color,
+                    ),
+                  ),
+                  Ecart.hXs,
+                  Flexible(
+                    child: Text(
+                      k.attenteDepassee(heures: '${d.alerteHeures}'),
+                      style: AppPalette.of(context).inkAlert.applyTo(
+                        Theme.of(context).textTheme.bodyMedium ??
+                            const TextStyle(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           Ecart.vMd,
           LigneCleValeur(cle: k.creneau, valeur: creneau),
           if (d.aLaMinute) ...<Widget>[

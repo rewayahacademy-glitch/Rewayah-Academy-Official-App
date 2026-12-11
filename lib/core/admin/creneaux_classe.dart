@@ -21,9 +21,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../capacites/port_enseignants_classe.dart' show GenreClasse;
 import 'creneaux_classe_supabase.dart';
 
-/// Un creneau hebdomadaire d'une Classe, dans son fuseau. [duree] en
-/// minutes (15 a 240), `null` quand le creneau suit la duree de la Classe.
-typedef CreneauClasse = ({int jour, int heure, int? duree});
+/// Un creneau hebdomadaire d'une Classe, dans son fuseau. [minute] : 0, 15, 30
+/// ou 45 (RESTES-CL R-08) ; [duree] en minutes (15 a 240), `null` quand le
+/// creneau suit la duree de la Classe.
+typedef CreneauClasse = ({int jour, int heure, int minute, int? duree});
 
 /// Pourquoi le serveur refuse un geste sur un creneau.
 enum MotifRefusCreneau {
@@ -79,6 +80,7 @@ abstract interface class ServiceCreneauxClasse {
     required String groupeId,
     required int jour,
     required int heure,
+    int minute = 0,
     String? fuseau,
     String? fuseauClasse,
   });

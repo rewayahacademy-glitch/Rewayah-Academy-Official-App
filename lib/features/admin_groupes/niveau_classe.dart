@@ -238,6 +238,7 @@ class FeuilleGesteDirection extends StatefulWidget {
     required this.messageErreur,
     required this.onSucces,
     super.key,
+    this.avertissementApresSucces,
   });
 
   /// La phrase de contexte, en tete.
@@ -264,6 +265,11 @@ class FeuilleGesteDirection extends StatefulWidget {
   /// Appele apres un succes, avant la fermeture.
   final VoidCallback onSucces;
 
+  /// RESTES-CL R-07d : une phrase d'avertissement a dire apres un succes.
+  /// Quand elle rend une phrase, la feuille ne se ferme pas seule : elle la
+  /// dit, avec « Fermer » (le geste est fait, rien n'est refuse).
+  final String? Function()? avertissementApresSucces;
+
   @override
   State<FeuilleGesteDirection> createState() => _FeuilleGesteDirectionEtat();
 }
@@ -276,10 +282,23 @@ class _FeuilleGesteDirectionEtat extends State<FeuilleGesteDirection> {
   bool _motifManquant = false;
   String? _manque;
   String? _erreur;
+  String? _avertissement;
+
+  /// Vrai quand le geste est fait mais que [FeuilleGesteDirection.onSucces]
+  /// attend la fermeture de la feuille (l'avertissement doit rester lu).
+  bool _succesEnAttente = false;
 
   @override
   void dispose() {
     _motif.dispose();
+    if (_succesEnAttente) {
+      final VoidCallback apres = widget.onSucces;
+      // Hors de la phase de demontage : la suite relit et peut naviguer.
+      scheduleMicrotask(() {
+        apres();
+        WidgetsBinding.instance.ensureVisualUpdate();
+      });
+    }
     super.dispose();
   }
 
@@ -307,8 +326,16 @@ class _FeuilleGesteDirectionEtat extends State<FeuilleGesteDirection> {
     });
     try {
       await widget.onEnvoyer(_motif.text.trim());
-      widget.onSucces();
-      if (mounted) Navigator.of(context).pop();
+      final String? avertissement = widget.avertissementApresSucces?.call();
+      if (avertissement != null) {
+        // Le geste est fait : la suite (relecture, retour a la liste) vient
+        // a la fermeture de la feuille, qui garde la phrase lisible.
+        _succesEnAttente = true;
+        if (mounted) setState(() => _avertissement = avertissement);
+      } else {
+        widget.onSucces();
+        if (mounted) Navigator.of(context).pop();
+      }
     } catch (erreur) {
       if (mounted) setState(() => _erreur = widget.messageErreur(erreur));
     } finally {
@@ -320,6 +347,27 @@ class _FeuilleGesteDirectionEtat extends State<FeuilleGesteDirection> {
   Widget build(BuildContext context) {
     final TextTheme textes = Theme.of(context).textTheme;
     final Color alerte = Theme.of(context).colorScheme.error;
+    final String? avertissement = _avertissement;
+    if (avertissement != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              avertissement,
+              key: const ValueKey<String>('geste-avertissement'),
+              style: textes.bodyMedium,
+            ),
+          ),
+          Ecart.vLg,
+          ActionPrincipale(
+            libelle: t.commun.fermer,
+            onPress: () => Navigator.of(context).pop(),
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[

@@ -202,8 +202,9 @@ SELECT pg_temp.vrai(
         'compatibilite enseignant non verifiable') = 0
   AND pg_catalog.strpos(pg_catalog.pg_get_functiondef(
         pg_catalog.to_regprocedure('public.affecter_enseignant_classe_c11bis(uuid,uuid)')),
-        'PERFORM public.tc_verifier_affectation_enseignant(') > 0,
-  'c11bis : refus inconditionnel retire, predicat appele');
+        'PERFORM app_private.verifier_affectation_enseignant(') > 0,
+  -- RESTES-CL R-07d (11/12/2026) : le predicat est appele sans exiger la disponibilite declaree (voir scenarios_restes_cl).
+  'c11bis : refus inconditionnel retire, predicat appele (disponibilite non exigee)');
 SELECT pg_temp.vrai(NOT EXISTS (
   SELECT 1 FROM pg_catalog.pg_proc p
    WHERE p.oid IN (pg_catalog.to_regprocedure('public.affecter_enseignant_classe_c11bis(uuid,uuid)'),

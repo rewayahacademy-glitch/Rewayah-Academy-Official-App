@@ -57,11 +57,13 @@ class CreneauxClasseSupabase implements ServiceCreneauxClasse {
     required String groupeId,
     required int jour,
     required int heure,
+    int minute = 0,
     String? fuseau,
     String? fuseauClasse,
   }) => _traduire<int>(() async {
     if (fuseau != null) {
       try {
+        // RESTES-CL R-08 : la variante a la minute (ecrite apres l'ancienne).
         final int? n = await _client.rpc<int?>(
           'ajouter_creneau_classe_fuseau',
           params: <String, dynamic>{
@@ -70,11 +72,31 @@ class CreneauxClasseSupabase implements ServiceCreneauxClasse {
             'p_hour_local': heure,
             'p_duree_minutes': null,
             'p_fuseau': fuseau,
+            'p_minute_local': minute,
           },
         );
         return n ?? 0;
       } on PostgrestException catch (e) {
         if (!_absente(e)) rethrow;
+        // Serveur pas encore a jour : une minute ne peut pas etre posee.
+        if (minute != 0) {
+          throw const CreneauRefuse(MotifRefusCreneau.conversionIndisponible);
+        }
+        try {
+          final int? n = await _client.rpc<int?>(
+            'ajouter_creneau_classe_fuseau',
+            params: <String, dynamic>{
+              'p_groupe_id': groupeId,
+              'p_weekday': jour,
+              'p_hour_local': heure,
+              'p_duree_minutes': null,
+              'p_fuseau': fuseau,
+            },
+          );
+          return n ?? 0;
+        } on PostgrestException catch (e2) {
+          if (!_absente(e2)) rethrow;
+        }
         // Serveur pas encore a jour : l'ancienne fonction lit l'heure dans le
         // fuseau de la Classe ; elle n'est appelee que si c'est le fuseau saisi.
         if (fuseauClasse != null && fuseau != fuseauClasse) {
@@ -88,6 +110,10 @@ class CreneauxClasseSupabase implements ServiceCreneauxClasse {
         'p_groupe_id': groupeId,
         'p_weekday': jour,
         'p_hour_local': heure,
+        if (minute != 0) ...<String, dynamic>{
+          'p_duree_minutes': null,
+          'p_minute_local': minute,
+        },
       },
     );
     return n ?? 0;
@@ -97,7 +123,7 @@ class CreneauxClasseSupabase implements ServiceCreneauxClasse {
   Future<List<CreneauClasse>> lister(String groupeId) async {
     final List<Map<String, dynamic>> lignes = await _client
         .from('groupe_creneaux')
-        .select('weekday, hour_local, duree_minutes')
+        .select('weekday, hour_local, minute_local, duree_minutes')
         .eq('groupe_id', groupeId)
         .order('weekday')
         .order('hour_local');
@@ -106,6 +132,7 @@ class CreneauxClasseSupabase implements ServiceCreneauxClasse {
         (
           jour: (l['weekday'] as num).toInt(),
           heure: (l['hour_local'] as num).toInt(),
+          minute: (l['minute_local'] as num?)?.toInt() ?? 0,
           duree: (l['duree_minutes'] as num?)?.toInt(),
         ),
     ];
@@ -122,6 +149,7 @@ class CreneauxClasseSupabase implements ServiceCreneauxClasse {
   }) => _traduire<int>(() async {
     if (fuseau != null) {
       try {
+        // RESTES-CL R-08 : la variante a la minute (ecrite apres l'ancienne).
         final int? n = await _client.rpc<int?>(
           'modifier_creneau_classe_fuseau',
           params: <String, dynamic>{
@@ -133,11 +161,35 @@ class CreneauxClasseSupabase implements ServiceCreneauxClasse {
             'p_nouvelle_duree': nouveau.duree,
             'p_motif': motif,
             'p_fuseau': fuseau,
+            'p_nouvelle_minute': nouveau.minute,
           },
         );
         return n ?? 0;
       } on PostgrestException catch (e) {
         if (!_absente(e)) rethrow;
+        // Serveur pas encore a jour : l'heure pleine d'avant seulement ; une
+        // minute (ou un creneau qui en avait une) ne peut pas etre posee.
+        if (nouveau.minute != 0 || ancien.minute != 0) {
+          throw const CreneauRefuse(MotifRefusCreneau.conversionIndisponible);
+        }
+        try {
+          final int? n = await _client.rpc<int?>(
+            'modifier_creneau_classe_fuseau',
+            params: <String, dynamic>{
+              'p_groupe_id': groupeId,
+              'p_weekday': ancien.jour,
+              'p_hour_local': ancien.heure,
+              'p_nouveau_weekday': nouveau.jour,
+              'p_nouvelle_heure': nouveau.heure,
+              'p_nouvelle_duree': nouveau.duree,
+              'p_motif': motif,
+              'p_fuseau': fuseau,
+            },
+          );
+          return n ?? 0;
+        } on PostgrestException catch (e2) {
+          if (!_absente(e2)) rethrow;
+        }
         // La duree seule ne deplace aucune heure : l'ancienne fonction sait.
         final bool memeHeure =
             ancien.jour == nouveau.jour && ancien.heure == nouveau.heure;
@@ -156,6 +208,8 @@ class CreneauxClasseSupabase implements ServiceCreneauxClasse {
         'p_nouvelle_heure': nouveau.heure,
         'p_nouvelle_duree': nouveau.duree,
         'p_motif': motif,
+        if (nouveau.minute != 0 || ancien.minute != 0)
+          'p_nouvelle_minute': nouveau.minute,
       },
     );
     return n ?? 0;

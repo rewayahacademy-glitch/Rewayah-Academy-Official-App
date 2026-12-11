@@ -5,6 +5,19 @@ plus de tokens. » Ce fichier liste, dans l'ordre, ce qui est prévu et pas fait
 d'ici le jour même (numéro de PR). Registre détaillé : `docs/current/GESTION-ELEVES/LIGNE/taches.json` (branche
 `claude/student-management-redesign-c8uhaq`).
 
+## Mise à jour du 11/12/2026 (branche `claude/restes-classes-horaires`) : restes R-07 et R-08 codés, rien d'installé, rien essayé
+
+Ce qui est faux, bloqué ou non prouvé, d'abord : **rien n'est fusionné ni installé**, le directeur n'a rien essayé. Deux
+migrations nouvelles (`20261211100000_restes_cl_demande_classe_sans_prof`, `20261211100100_restes_cl_horaires_minutes`),
+rejouées sur un Postgres 16 nu (la CI joue la 17) avec le scénario `supabase/tests/scenarios_restes_cl.sql` (9 cas).
+Codé : la notification poussée d'une seule demande ouvre la demande (R-07a) ; « attente dépassée » et le délai prévu sur la
+page d'une demande (R-07b) ; `groupes_admin()` rend une classe sans enseignant (R-07c) ; « Affecter un enseignant » n'exige
+plus de disponibilité déclarée, il avertit (R-07d) ; l'horaire d'une classe existante se modifie à la minute, le prédicat
+d'affectation mesure à la minute, `groupes_admin_avec_minutes`, le pilotage par horaire à la minute et l'aperçu « heure de
+La Mecque » à la minute (R-08). Restent : voir « CE QUI EST FAUX » en tête de la seconde migration (disponibilités
+déclarées en heures entières, pilotage qui compte libres et occupés à l'heure de départ, `pilotage_admin_page` et autres
+lecteurs d'affichage). Captures de démonstration : `docs/current/captures/E2E/RESTES-CL-HORAIRES/`.
+
 ## Mise à jour du 04/12/2026 (pilote) : à lire en premier
 
 Ce qui est faux, bloqué ou non prouvé, d'abord :
