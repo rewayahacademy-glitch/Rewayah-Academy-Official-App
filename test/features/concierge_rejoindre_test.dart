@@ -154,8 +154,9 @@ Future<List<String>> _appuyerEnseignant(
   await tester.pumpAndSettle();
   final Finder bouton = find.widgetWithText(
     ActionPrincipale,
-    // C1-FENETRE : a T-15, avant-salle seule ; le bouton dit ce qu'il fait.
-    t.avantSalle.essayerBouton,
+    // SALLE-20-ENSEIGNANT (11/12/2026) : a T-15, la salle de l'enseignant
+    // est ouverte (guide partie 6).
+    t.enseignant.journee.rejoindreSalle,
   );
   expect(bouton, findsOneWidget, reason: 'le bouton est rendu, jamais grise');
   await tester.ensureVisible(bouton);

@@ -118,9 +118,14 @@ CtaSeance ctaSeance({
     PhaseSeance.salleOuverte || PhaseSeance.attenteAvantT0 => CtaSeance(
       etat: EtatCtaSeance.rejoindre,
       enDirect: false,
+      // SALLE-20-ENSEIGNANT (11/12/2026) : la salle de l'enseignant s'ouvre
+      // avec l'avant-salle ; jamais d'etape « essai seulement ».
       essaiSeulement:
           phase == PhaseSeance.salleOuverte &&
-          seuleAvantSalleOuverte(fenetre.debutUtc.difference(instant)),
+          seuleAvantSalleOuverte(
+            fenetre.debutUtc.difference(instant),
+            enseignant: true,
+          ),
     ),
     PhaseSeance.enCours || PhaseSeance.prolongee => const CtaSeance(
       etat: EtatCtaSeance.rejoindre,
@@ -136,12 +141,16 @@ CtaSeance ctaSeance({
 }
 
 /// C1-FENETRE (revue du pilote, 04/12/2026, point 1) : « Essayer la camera et
-/// le micro » ou « Rejoindre la salle » se decide a l'heure du SERVEUR
-/// ([maintenantServeur], l'ancre deja mesuree), jamais a celle de l'appareil
-/// ([maintenantAppareil], qui ne sert qu'aux autres etats). Sans heure du
-/// serveur, le bouton dit « Essayer » jusqu'au debut : le serveur decide a
-/// l'appui. Un bouton autre que « Rejoindre », ou deja « En direct », reste
-/// tel quel.
+/// le micro » ou « Rejoindre la salle » se decidait a l'heure du SERVEUR
+/// ([maintenantServeur], l'ancre deja mesuree), a defaut a celle de
+/// l'appareil ([maintenantAppareil]).
+///
+/// SALLE-20-ENSEIGNANT (11/12/2026, guide de l'enseignant, partie 6) : la salle
+/// de l'enseignant s'ouvre avec l'avant-salle ; ce n'est plus jamais « essai
+/// seulement » pour lui ([seuleAvantSalleOuverte] avec `enseignant`). Une heure
+/// de l'appareil en avance est corrigee par le serveur, qui refuse le jeton en
+/// donnant l'heure exacte : la salle attend alors dans l'avant-salle. Un bouton
+/// autre que « Rejoindre », ou deja « En direct », reste tel quel.
 CtaSeance ctaSelonServeur(
   CtaSeance cta, {
   required DateTime debut,
@@ -149,11 +158,10 @@ CtaSeance ctaSelonServeur(
   required DateTime? maintenantServeur,
 }) {
   if (cta.etat != EtatCtaSeance.rejoindre || cta.enDirect) return cta;
-  final bool essai = maintenantServeur == null
-      ? debut.toUtc().isAfter(maintenantAppareil.toUtc())
-      : seuleAvantSalleOuverte(
-          debut.toUtc().difference(maintenantServeur.toUtc()),
-        );
+  final bool essai = seuleAvantSalleOuverte(
+    debut.toUtc().difference((maintenantServeur ?? maintenantAppareil).toUtc()),
+    enseignant: true,
+  );
   return CtaSeance(etat: cta.etat, enDirect: false, essaiSeulement: essai);
 }
 

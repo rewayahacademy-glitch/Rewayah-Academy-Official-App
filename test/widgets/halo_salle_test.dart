@@ -436,11 +436,13 @@ void main() {
       expect(lus.last, ancre);
     });
 
-    // C1-FENETRE (03/12/2026) : a T-20 la Journee offre l'avant-salle (essai
-    // de la camera et du micro), pas la salle : le halo vert reste eteint, et
-    // s'allume a T-5 pile, quand la salle ouvre.
-    testWidgets('enseignant : le halo vert reste eteint a T-20 et s allume a '
-        'T-5 pile, avec la cadence de la Journee', (WidgetTester tester) async {
+    // SALLE-20-ENSEIGNANT (11/12/2026, guide partie 6 : « la salle est
+    // ouverte 20 minutes avant ») : la salle de l'enseignant s'ouvre a T-20 ;
+    // le halo vert s'allume a T-20 pile, avec la cadence de la Journee.
+    testWidgets('enseignant : le halo vert reste eteint a T-21 et s allume a '
+        'T-20 pile, avec la cadence de la Journee', (
+      WidgetTester tester,
+    ) async {
       final DateTime debut = DateTime(2026, 11, 11, 18);
       DateTime maintenant = debut.subtract(const Duration(minutes: 21));
       EtatHaloCompte? vu;
@@ -481,73 +483,14 @@ void main() {
       );
       await tester.pump();
       expect(vu, isNull);
-      // Une minute plus tard, a 17:40 pile : la Journee passe a l'avant-salle,
-      // le cercle reste eteint.
+      // A 17:40 pile, la salle de l'enseignant ouvre : le cercle s'allume
+      // dans la meme image.
       maintenant = maintenant.add(const Duration(minutes: 1));
       await tester.pump(const Duration(minutes: 1));
-      expect(vu, isNull);
-      // A 17:54, toujours l'essai seulement.
+      expect(vu?.nature, NatureHalo.salle);
+      // A 17:54, toujours allume (plus d'etape « essai seulement »).
       maintenant = debut.subtract(const Duration(minutes: 6));
       await tester.pump(const Duration(minutes: 14));
-      expect(vu, isNull);
-      // A 17:55 pile, la salle ouvre : le cercle s'allume dans la meme image.
-      maintenant = debut.subtract(const Duration(minutes: 5));
-      await tester.pump(const Duration(minutes: 1));
-      expect(vu?.nature, NatureHalo.salle);
-    });
-
-    // Revue du pilote (04/12/2026, point 1) : le halo de l'enseignant suit
-    // T-5 du SERVEUR. Un appareil en avance de 3 minutes ne l'allume pas a
-    // son T-5 ; il s'allume a son T-2, T-5 du serveur.
-    testWidgets('enseignant : appareil en avance de 3 min, le halo attend T-5 '
-        'du serveur', (WidgetTester tester) async {
-      final DateTime debut = DateTime(2026, 11, 11, 18);
-      DateTime maintenant = debut.subtract(const Duration(minutes: 6));
-      EtatHaloCompte? vu;
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: <Override>[
-            ancreServeurMesureeProvider.overrideWith(
-              (Ref _) async => AncreServeur(
-                serveurUtc: DateTime.utc(2026),
-                appareil: DateTime.utc(2026).add(const Duration(minutes: 3)),
-              ),
-            ),
-            maintenantJourneeProvider.overrideWithValue(() => maintenant),
-            seancesEnseignantProvider.overrideWith(
-              (Ref _) async => <SeanceEnseignant>[
-                SeanceEnseignant(
-                  id: 's1',
-                  debut: debut,
-                  fin: debut.add(const Duration(minutes: 45)),
-                  statut: StatutSeance.planifiee,
-                  nbParticipants: 3,
-                  cahierDepose: false,
-                  groupeId: 'g1',
-                ),
-              ],
-            ),
-          ],
-          child: HaloVivant(
-            source: SourceSalle.journee,
-            notifications: null,
-            construire: (BuildContext _, EtatHaloCompte? halo) {
-              vu = halo;
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump();
-      expect(vu, isNull);
-      // L'appareil lit 17:55 : le serveur n'en est qu'a 17:52.
-      maintenant = debut.subtract(const Duration(minutes: 5));
-      await tester.pump(const Duration(minutes: 1));
-      expect(vu, isNull);
-      // L'appareil lit 17:58 : le serveur est a 17:55, la salle ouvre.
-      maintenant = debut.subtract(const Duration(minutes: 2));
-      await tester.pump(const Duration(minutes: 3));
       expect(vu?.nature, NatureHalo.salle);
     });
   });

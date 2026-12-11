@@ -4,7 +4,7 @@ import '../i18n/elision.dart';
 import '../i18n/isolat_bidi.dart';
 import '../i18n/strings.g.dart';
 import '../tc_groupe/libelles_tc_groupe.dart';
-import '../video/pre_vol.dart' show seuilEntreeSalle;
+import '../video/pre_vol.dart' show seuleAvantSalleOuverte;
 import 'mon_horloge.dart';
 import 'session_clock_vm.dart';
 
@@ -127,6 +127,7 @@ class EmplacementEntree {
     }
     final Duration reste = _positif(horloge.restant);
     final bool imminent = reste.inMinutes <= 0;
+    final bool enseignant = role == RoleEntree.enseignant;
     final String duree = LibellesGroupe.dureeLisible(reste);
     switch (horloge.phase) {
       case PhaseSeance.avantFenetre:
@@ -233,7 +234,9 @@ class EmplacementEntree {
             ? t.classe.entree.salleOuverteImminent
             // C1-FENETRE (03/12/2026) : avant T-5, c'est l'avant-salle (essai
             // de la camera et du micro) ; la salle ouvre 5 minutes avant.
-            : reste > seuilEntreeSalle
+            // SALLE-20-ENSEIGNANT (11/12/2026) : pas pour l'enseignant, dont
+            // la salle s'ouvre avec l'avant-salle.
+            : seuleAvantSalleOuverte(reste, enseignant: enseignant)
             ? phraseAvecValeur(
                 // L'eleve en Interface guidee est tutoye (revue du pilote,
                 // 04/12/2026, point 3).
@@ -246,11 +249,13 @@ class EmplacementEntree {
                 (String d) => t.classe.entree.salleOuverte(duree: d),
                 duree,
               ),
-        annonce: reste > seuilEntreeSalle && !imminent
+        annonce:
+            seuleAvantSalleOuverte(reste, enseignant: enseignant) && !imminent
             ? t.avantSalle.haloTitre
             : t.classe.entree.annonce.fenetreOuverte,
         dst: dst,
-        essaiSeulement: !imminent && reste > seuilEntreeSalle,
+        essaiSeulement:
+            !imminent && seuleAvantSalleOuverte(reste, enseignant: enseignant),
       ),
     };
   }
