@@ -8481,6 +8481,7 @@
         "rembSansRetour": "L'argent part chez le prestataire de paiement, et ce remboursement ne s'annule pas.",
         "rembQuestion": "Rembourser {montant} à {prenom}\u00a0?",
         "rembRien": "Rien à rendre sur ce paiement.",
+        "rembRegleGarantie": "Premier mois payé pour une demande de créneau, jamais utilisé\u00a0: il est rendu en entier.",
         "rembReglePrepaiement": "Formule payée d'avance\u00a0: les mois commencés sont dus au prix mensuel normal, sans remise\u00a0; le reste est rendu.",
         "rembRegleDelai(param=jours)": {
           "one": "Payé il y a moins d'un jour\u00a0: on rend ce qui a été payé, moins les séances suivies.",
@@ -13518,6 +13519,30 @@
     }
   },
   "suiviDemandes": {
+    "garantie": {
+      "titre": "Premier mois",
+      "etatAPayer": "À payer",
+      "etatEnReserve": "Payé, en attente de Classe",
+      "etatAffectee": "Payé pour la Classe",
+      "etatARembourser": "À rembourser",
+      "etatRemboursee": "Remboursé",
+      "montant": "Montant",
+      "aPayer": "Payer maintenant garde votre demande. Si aucune Classe ne commence, ou si vous retirez la demande, le mois vous est rendu en entier.",
+      "payer": "Payer le premier mois",
+      "payerPour": "Payer le premier mois pour {prenom}",
+      "titulaireSeul": "Seul le titulaire du foyer peut payer.",
+      "enReserve": "Si aucune Classe ne commence avant le {date}, ou si vous retirez la demande, le mois vous est rendu en entier.",
+      "enReserveSansDate": "Si aucune Classe ne commence, ou si vous retirez la demande, le mois vous est rendu en entier.",
+      "affectee": "Ce paiement règle le premier mois de la Classe.",
+      "aRembourser": "La direction vous rend ce mois en entier, sur le moyen de paiement utilisé.",
+      "motifRetrait": "Vous avez retiré la demande.",
+      "motifFermee": "La direction a fermé la demande.",
+      "motifDelai": "Aucune Classe n'a commencé avant la date prévue.",
+      "motifDouble": "Ce mois a été payé deux fois.",
+      "remboursee": "Ce mois vous a été rendu.",
+      "erreur": "Le paiement de cette demande n'a pas pu être lu. Réessayez dans un instant.",
+      "horsLigne": "Le paiement de cette demande se lit quand la connexion revient."
+    },
     "titre": "Suivi des demandes de créneau",
     "contexte": "Chaque demande avance étape par étape. Vous êtes prévenu à chaque passage.",
     "carteTitre": "Demande de créneau {dePrenom}",
