@@ -38,39 +38,63 @@ import 'vignette_video.dart' show SignalVideo;
 import 'vue_seance.dart';
 
 /// Le libelle d'un statut pendant la seance.
-String libelleStatutEleve(StatutEleveSeance statut) => switch (statut) {
-  StatutEleveSeance.connecte => t.salle.seance.statut.connecte,
-  StatutEleveSeance.pasEncoreConnecte =>
-    t.salle.seance.statut.pasEncoreConnecte,
-  StatutEleveSeance.connexionInterrompue =>
-    t.salle.seance.statut.connexionInterrompue,
-};
+///
+/// SALLE-1E (21, 22) : un seul mot par etat. Pendant la seance « En ligne »
+/// et « Pas encore arrive » ; apres la fin « Present » et « Absent », et un
+/// eleve parti normalement est « Parti », jamais « Connexion perdue ».
+String libelleStatutEleve(StatutEleveSeance statut, {bool apresFin = false}) =>
+    apresFin
+    ? switch (statut) {
+        StatutEleveSeance.connecte => t.salle.seance.statutFin.present,
+        StatutEleveSeance.pasEncoreConnecte => t.salle.seance.statutFin.absent,
+        StatutEleveSeance.connexionInterrompue =>
+          t.salle.seance.statutFin.parti,
+      }
+    : switch (statut) {
+        StatutEleveSeance.connecte => t.salle.seance.statut.connecte,
+        StatutEleveSeance.pasEncoreConnecte =>
+          t.salle.seance.statut.pasEncoreConnecte,
+        StatutEleveSeance.connexionInterrompue =>
+          t.salle.seance.statut.connexionInterrompue,
+      };
 
 /// La cle d'un inscrit dans le panneau : son identifiant d'academie ; a
 /// defaut (demonstration, sans identifiant), son prenom.
 String cleEleveSeance(EleveSeance eleve) => eleve.id ?? eleve.prenom;
 
 /// Le ton de la pastille d'un statut (SALLE-1D, F02).
-TonEtat _tonStatut(StatutEleveSeance statut) => switch (statut) {
-  StatutEleveSeance.connecte => TonEtat.succes,
-  StatutEleveSeance.pasEncoreConnecte => TonEtat.avertissement,
-  StatutEleveSeance.connexionInterrompue => TonEtat.alerte,
-};
-
-AppInkColor _encreStatut(AppPalette palette, StatutEleveSeance statut) =>
+TonEtat _tonStatut(StatutEleveSeance statut, {bool apresFin = false}) =>
     switch (statut) {
-      StatutEleveSeance.connecte => palette.inkSuccess,
-      StatutEleveSeance.pasEncoreConnecte => palette.inkWarning,
-      StatutEleveSeance.connexionInterrompue => palette.inkAlert,
+      StatutEleveSeance.connecte => TonEtat.succes,
+      StatutEleveSeance.pasEncoreConnecte =>
+        apresFin ? TonEtat.neutre : TonEtat.avertissement,
+      StatutEleveSeance.connexionInterrompue =>
+        apresFin ? TonEtat.neutre : TonEtat.alerte,
     };
+
+AppInkColor _encreStatut(
+  AppPalette palette,
+  StatutEleveSeance statut, {
+  bool apresFin = false,
+}) => switch (statut) {
+  StatutEleveSeance.connecte => palette.inkSuccess,
+  StatutEleveSeance.pasEncoreConnecte =>
+    apresFin ? palette.inkMuted : palette.inkWarning,
+  StatutEleveSeance.connexionInterrompue =>
+    apresFin ? palette.inkMuted : palette.inkAlert,
+};
 
 /// La couleur de la pastille. L'attente se lit jaune orange (images) : le
 /// fond d'avertissement plein, et non l'encre de texte brun olive.
-Color _couleurPastille(AppPalette palette, StatutEleveSeance statut) =>
-    switch (statut) {
-      StatutEleveSeance.pasEncoreConnecte => palette.surfaceWarning.background,
-      _ => _encreStatut(palette, statut).asBorderSide().color,
-    };
+Color _couleurPastille(
+  AppPalette palette,
+  StatutEleveSeance statut, {
+  bool apresFin = false,
+}) => switch (statut) {
+  StatutEleveSeance.pasEncoreConnecte when !apresFin =>
+    palette.surfaceWarning.background,
+  _ => _encreStatut(palette, statut, apresFin: apresFin).asBorderSide().color,
+};
 
 /// Le corps des intitules et valeurs de la fiche (image CLV-07 : ≈ 13 px).
 /// Plus Jakarta Sans n'a pas d'axe `opsz` : la retaille est sure.
@@ -93,8 +117,13 @@ class PanneauEleves extends StatefulWidget {
     this.tete,
     this.autorisationEcrire = false,
     this.visages,
+    this.apresFin = false,
     super.key,
   });
+
+  /// SALLE-1E (21, 22) : la seance est finie ; les statuts se disent
+  /// « Present », « Absent », « Parti ».
+  final bool apresFin;
 
   final List<EleveSeance> eleves;
   final ActionsSeance actions;
@@ -247,6 +276,7 @@ class _PanneauElevesState extends State<PanneauEleves> {
           autorisationEcrire: widget.autorisationEcrire,
           recite: widget.recitation?.actif == cle,
           visages: widget.visages,
+          apresFin: widget.apresFin,
           onBasculer: e.fiche == null
               ? null
               : () {
@@ -271,7 +301,10 @@ class _CarteEleve extends StatelessWidget {
     this.autorisationEcrire = false,
     this.recite = false,
     this.visages,
+    this.apresFin = false,
   });
+
+  final bool apresFin;
 
   /// GESTES-POINTEUR : cet eleve recite ; son bouton termine la recitation.
   final bool recite;
@@ -308,6 +341,7 @@ class _CarteEleve extends StatelessWidget {
               onBasculer: onBasculer,
               visages: visages,
               recite: recite,
+              apresFin: apresFin,
             ),
             // RESEAU-ELEVES : un reseau mauvais depuis plusieurs secondes se
             // dit en une ligne dans la carte, jamais en alerte qui derange.
@@ -349,6 +383,7 @@ class _EnTeteEleve extends StatelessWidget {
     required this.onBasculer,
     this.visages,
     this.recite = false,
+    this.apresFin = false,
   });
 
   final EleveSeance eleve;
@@ -356,13 +391,14 @@ class _EnTeteEleve extends StatelessWidget {
   final VoidCallback? onBasculer;
   final VisagesPanneau? visages;
   final bool recite;
+  final bool apresFin;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final bool connecte = eleve.statut == StatutEleveSeance.connecte;
-    final String statut = libelleStatutEleve(eleve.statut);
+    final String statut = libelleStatutEleve(eleve.statut, apresFin: apresFin);
     // Verification TB-10 : en arabe a 320 x2, « Peut ecrire » etait
     // tronque en « الكتاب… » (une ligne et points de suspension). Les
     // deux mentions d'etat se lisent entieres : le droit d'ecrire passe
@@ -377,7 +413,7 @@ class _EnTeteEleve extends StatelessWidget {
         StatusPill(
           key: ValueKey<String>('statut-${cleEleveSeance(eleve)}'),
           libelle: statut,
-          ton: _tonStatut(eleve.statut),
+          ton: _tonStatut(eleve.statut, apresFin: apresFin),
         ),
         // RESEAU-ELEVES (directeur, 11/11/2026) : le reseau de l'eleve,
         // les memes barres que la video (`SignalVideo`) : nombre de
@@ -478,7 +514,7 @@ class _EnTeteEleve extends StatelessWidget {
         key: const ValueKey<String>('ruban-initiale'),
         prenom: eleve.prenom,
         diametre: _Avatar._diametre,
-        avatar: _Avatar(eleve: eleve),
+        avatar: _Avatar(eleve: eleve, apresFin: apresFin),
         styleNom: styleNom,
         roleWidget: role,
         fin: fin,
@@ -559,9 +595,10 @@ class _PhraseReseau extends StatelessWidget {
 /// L'avatar : l'initiale pour l'eleve connecte (image : « M »), sinon la
 /// silhouette avec la pastille du statut en bas a droite.
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.eleve});
+  const _Avatar({required this.eleve, this.apresFin = false});
 
   final EleveSeance eleve;
+  final bool apresFin;
 
   static const double _diametre = AppAvatar.moyen;
 
@@ -598,7 +635,11 @@ class _Avatar extends StatelessWidget {
                     ),
                   ),
                   child: _Pastille(
-                    couleur: _couleurPastille(palette, eleve.statut),
+                    couleur: _couleurPastille(
+                      palette,
+                      eleve.statut,
+                      apresFin: apresFin,
+                    ),
                     grande: true,
                   ),
                 ),
@@ -681,11 +722,9 @@ class _GrilleFiche extends StatelessWidget {
         champ(t.tc.classe.fiche.travailActuel, fiche.travailActuel),
     ];
     if (gauches.isEmpty && droites.isEmpty) {
-      return Text(
-        t.tc.classe.fiche.sansPedagogie,
-        key: const ValueKey<String>('fiche-eleve-vide'),
-        style: palette.inkMuted.applyTo(_styleFiche(context)),
-      );
+      // SALLE-1E (30) : « Suivi pedagogique indisponible » ne dit rien a faire
+      // a l'enseignant en pleine seance : la ligne est retiree.
+      return const SizedBox.shrink(key: ValueKey<String>('fiche-eleve-vide'));
     }
     // Une seule colonne quand tous les faits tiennent d'un cote : jamais une
     // cellule vide a cote d'une cellule pleine.

@@ -697,7 +697,7 @@
     "planifiee": "درس قادم",
     "enAttente": "لم يصل بعد",
     "enConnexion": "جارٍ الاتصال",
-    "presente": "في القاعة",
+    "presente": "متصل",
     "enRetard": "متأخر",
     "deconnectee": "انقطع الاتصال",
     "enReconnexion": "جارٍ إعادة الاتصال",
@@ -1717,8 +1717,13 @@
       },
       "statut": {
         "connecte": "متصل",
-        "pasEncoreConnecte": "لم يتصل بعد",
+        "pasEncoreConnecte": "لم يصل بعد",
         "connexionInterrompue": "فُقد الاتصال"
+      },
+      "statutFin": {
+        "present": "حاضر",
+        "absent": "غائب",
+        "parti": "غادر"
       }
     },
     "fin": {
@@ -1760,13 +1765,13 @@
         "fin": "النهاية",
         "connectes": {
           "zero": "الطلاب المتصلون: ⁨{n}⁩",
-          "one": "الطلاب المتصلون: ⁨{n}⁩",
+          "one": "الحاضرون: ⁨{n}⁩",
           "two": "الطلاب المتصلون: ⁨{n}⁩",
           "few": "الطلاب المتصلون: ⁨{n}⁩",
           "many": "الطلاب المتصلون: ⁨{n}⁩",
-          "other": "الطلاب المتصلون: ⁨{n}⁩"
+          "other": "الحاضرون: ⁨{n}⁩"
         },
-        "unConnecte": "الطلاب المتصلون: ⁨{n}⁩",
+        "unConnecte": "الحاضرون: ⁨{n}⁩",
         "inscrits": "من أصل ⁨{n}⁩",
         "unInscrit": "من ⁨{n}⁩ مسجَّل",
         "cahierSeance": "دفتر المتابعة",
@@ -1777,7 +1782,9 @@
           "erreurCahier": "لا يُفتح دفتر التسليم من هذه الشاشة. عُد إلى يومك، وستملؤه من بطاقة الحصة."
         },
         "erreurCahier": "تعذّر فتح دفتر المتابعة الآن. أعد المحاولة بعد لحظة."
-      }
+      },
+      "quitteTitreGuidee": "لقد غادرت الحصة.",
+      "accesRetireTitreGuidee": "انتهى وصولك إلى هذه الحصة."
     },
     "micro": "الميكروفون",
     "camera": "الكاميرا",

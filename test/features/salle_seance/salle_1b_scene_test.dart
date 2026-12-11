@@ -260,7 +260,12 @@ void main() {
           .widgetList<TuileCommandeSalle>(find.byType(TuileCommandeSalle))
           .where((TuileCommandeSalle t) => t.ton == TonTuileSalle.ouvert)
           .length;
-      expect(marques(), 1, reason: 'Eleves ouvert d\'office');
+      // SALLE-1E (4) : sous 1200 points un panneau est par-dessus la page ;
+      // rien n'est ouvert d'office, on demande les Eleves.
+      expect(marques(), 0, reason: 'aucun panneau par-dessus au depart');
+      await tester.tap(find.byKey(const ValueKey<String>('salle-eleves')));
+      await tester.pumpAndSettle();
+      expect(marques(), 1, reason: 'les Eleves demandes');
       await tester.tap(
         find.byKey(const ValueKey<String>('salle-bibliotheque')),
       );
@@ -420,6 +425,10 @@ void main() {
           taille: taille,
           cameraMoi: false,
         );
+        if (find.byKey(SalleOrdinateur.cleVideo).evaluate().isEmpty) {
+          await tester.tap(find.byKey(const ValueKey<String>('salle-eleves')));
+          await tester.pumpAndSettle();
+        }
         final Rect vous = tester.getRect(find.byKey(SalleOrdinateur.cleVideo));
         // La carte d'un eleve : la ligne du panneau, `eleve-<id ou prenom>`.
         final Finder eleve = find.byWidgetPredicate((Widget w) {
@@ -581,8 +590,13 @@ void main() {
     ) async {
       for (final Size taille in toutes) {
         await monterScene(tester, role: 'teacher', taille: taille);
+        // SALLE-1E (21) : « En ligne » est le mot du panneau des eleves ; la
+        // ligne d'etat de la salle ne le dit toujours pas.
         expect(
-          find.text(t.salle.seance.enLigne),
+          find.descendant(
+            of: find.byKey(LigneEtatSalle.cle),
+            matching: find.text(t.salle.seance.enLigne),
+          ),
           findsNothing,
           reason: _n(taille),
         );

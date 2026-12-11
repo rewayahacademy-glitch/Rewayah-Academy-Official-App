@@ -4228,8 +4228,10 @@ void main() {
 
       // S0.2 : dans la feuille, et dans la colonne Eleves de la salle.
       expect(find.text('Khadija'), findsWidgets);
-      expect(find.text(t.presence.enAttente), findsOneWidget);
-      expect(find.text(t.presence.presente), findsOneWidget);
+      // SALLE-1E (21) : un seul mot par etat, le meme dans la feuille et dans
+      // la colonne des eleves : « Pas encore arrive », « En ligne ».
+      expect(find.text(t.presence.enAttente), findsWidgets);
+      expect(find.text(t.presence.presente), findsWidgets);
       // Lui-meme se nomme « Vous », pas par son prenom : c'est deja la regle
       // de la liste de N3.
       expect(find.text(t.salle.vousMeme), findsWidgets);

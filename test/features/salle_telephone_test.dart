@@ -802,7 +802,12 @@ void main() {
               dans(find.text(t.salle.seance.contexte.enseignante)),
               findsOneWidget,
             );
-            expect(dans(find.byKey(PointEtatTelephone.cle)), findsOneWidget);
+            // SALLE-1E (7) : plus de point vert ; le point ne reste que rouge.
+            expect(
+              dans(find.byKey(PointEtatTelephone.cle)),
+              // La vue de demonstration n'enregistre pas : aucun point.
+              findsNothing,
+            );
             expect(
               dans(
                 find.byKey(const ValueKey<String>('telephone-profil-signal')),

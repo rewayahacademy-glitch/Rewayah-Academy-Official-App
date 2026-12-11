@@ -570,7 +570,10 @@ class DockSeance extends StatelessWidget {
           icone: AppIcons.raccrocher,
           libelle: t.salle.quitter,
           libelleSemantique: t.salle.seance.sortir,
-          fond: FondBoutonAppel.alerte,
+          // SALLE-1E (13) : apres la fin, l'action de fin est la seule pleine.
+          fond: vue.apresLaFin
+              ? FondBoutonAppel.surface
+              : FondBoutonAppel.alerte,
           nom: _nommee ? t.salle.quitter : null,
           onPress: () => confirmerQuitterSeance(
             context,
@@ -598,7 +601,12 @@ class DockSeance extends StatelessWidget {
     // L'Interface guidee (un mode d'affichage, pas un droit) garde un seul
     // geste de sortie : un enfant seul ne doit pas laisser l'appel ouvert
     // sans le voir.
+    // SALLE-1E (14) : apres la fin, une seule facon de sortir.
+    // SALLE-1E (15) : l'eleve n'a pas une fleche sans mot dans sa barre ;
+    // « Reduire » lui est propose par la question de « Quitter ».
     if (reduire == null ||
+        vue.apresLaFin ||
+        (!nommee && vue.role == RoleSeance.eleve) ||
         rond ||
         !avecReduire ||
         vue.role == RoleSeance.guidee) {
@@ -659,6 +667,11 @@ class DockSeance extends StatelessWidget {
     if (!commandesRendues.contains(CommandeDock.quitter)) {
       boutons.addAll(avantQuitter);
       if (plus != null) boutons.add(plus!);
+    }
+    // SALLE-1E (14) : plus rien a commander (apres la fin, seul dans la
+    // salle : la sortie est sur la scene) : ni pilule vide ni point.
+    if (boutons.isEmpty && statutCamera == null) {
+      return const SizedBox.shrink();
     }
     // Ordinateur (plan du 26/10/2026) : les tuiles nommees se posent dans la
     // barre sombre de la salle, sans pilule.

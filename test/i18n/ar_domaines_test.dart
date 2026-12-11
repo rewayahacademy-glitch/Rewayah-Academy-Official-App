@@ -649,7 +649,7 @@ void main() {
       traductions.enseignant.profil.plafondValeur(nombre: 3),
       '\u20683\u2069 ساعات في الأسبوع',
     );
-    expect(t.salle.fin.enseignant.connectes(n: 1), '1 élève connecté');
+    expect(t.salle.fin.enseignant.connectes(n: 1), '1 élève présent');
     expect(
       t.tc.observation.annonce.tuteursObservent(nombre: 3),
       '3 tuteurs observent',

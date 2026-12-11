@@ -17,6 +17,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/journal_sorties/libelles_sorties.dart';
 import '../../core/journal_sorties/port_journal_sorties.dart';
+import '../../core/presence/service_presence.dart' show EtatPresence;
 import '../../core/presence/vue_presence.dart';
 import '../../core/router/billet_salle.dart';
 import '../../core/router/routes.dart';
@@ -519,6 +520,9 @@ class _CahierState extends ConsumerState<_Cahier> {
             child: ActionPrincipale(
               key: const ValueKey<String>('cahier-valider'),
               libelle: libelle,
+              // SALLE-1E (33) : le bouton principal est franc (aplat), il
+              // ne se lit pas comme desactive.
+              affirmee: !secondaire,
               niveau: secondaire
                   ? NiveauAction.secondaire
                   : NiveauAction.principale,
@@ -937,7 +941,7 @@ class _Constat extends StatelessWidget {
         (null, null) => null,
       },
       marque: StatusPill(
-        libelle: LignePresence.libelle(presence.etat),
+        libelle: _motApresSeance(presence.etat),
         ton: tonCahier(presence.ton),
       ),
       onPress: lectureSeule ? null : () => unawaited(onAjuster(p)),
@@ -988,10 +992,23 @@ class _Resume extends StatelessWidget {
         if (consigne case final String premiere) ...<Widget>[
           Row(
             children: <Widget>[
-              PointRappel(
-                key: const ValueKey<String>('cahier-point-rappel'),
-                libelle: t.enseignant.classes.rappelCahier,
-              ),
+              // SALLE-1E (33) : « Tout est pret » n'est pas une alerte : une
+              // coche verte ; le point d'attention reste pour ce qui demande
+              // un regard.
+              if (premiere == t.enseignant.cahier.premierValider)
+                ExcludeSemantics(
+                  child: Icon(
+                    AppIcons.succes.repos,
+                    key: const ValueKey<String>('cahier-coche-prete'),
+                    size: AppSpacing.xl,
+                    color: palette.inkSuccess.asBorderSide().color,
+                  ),
+                )
+              else
+                PointRappel(
+                  key: const ValueKey<String>('cahier-point-rappel'),
+                  libelle: t.enseignant.classes.rappelCahier,
+                ),
               Ecart.hSm,
               // F03 : « A valider » ne disait pas quoi faire ; la phrase dit
               // la premiere chose a faire, puis le seul bouton plein valide.
@@ -2056,3 +2073,13 @@ class _IntroCahier extends StatelessWidget {
     );
   }
 }
+
+/// SALLE-1E (21) : la seance est finie, un seul mot par etat : « Present »,
+/// « Absent », « Parti » ; les autres etats gardent leur mot.
+String _motApresSeance(EtatPresence etat) => switch (etat) {
+  EtatPresence.presente ||
+  EtatPresence.reconnectee => t.salle.seance.statutFin.present,
+  EtatPresence.absente => t.salle.seance.statutFin.absent,
+  EtatPresence.sortie => t.salle.seance.statutFin.parti,
+  _ => LignePresence.libelle(etat),
+};

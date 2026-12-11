@@ -408,6 +408,8 @@ void main() {
             cam('camera2 0, facing back'),
             mic('Speakerphone'),
             mic('Earpiece'),
+            mic('Headset'),
+            mic('Microphone intégré'),
           ],
         );
         await monterAvantSalle(
@@ -431,8 +433,12 @@ void main() {
         await tester.pump();
         await tester.tap(find.text(t.avantSalle.changerMicro));
         await tester.pumpAndSettle();
-        expect(find.text('Haut-parleur'), findsOneWidget);
-        expect(find.text('Écouteur'), findsOneWidget);
+        // SALLE-1E (8) : un haut-parleur et un ecouteur sont des sorties, pas
+        // des micros : « Changer de micro » ne les propose plus.
+        expect(find.text('Haut-parleur'), findsNothing);
+        expect(find.text('Écouteur'), findsNothing);
+        expect(find.text('Casque'), findsOneWidget);
+        expect(find.text('Microphone intégré'), findsOneWidget);
         expect(find.textContaining('Speakerphone'), findsNothing);
       });
     }

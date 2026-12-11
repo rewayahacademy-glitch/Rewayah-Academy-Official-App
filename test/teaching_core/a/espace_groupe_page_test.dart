@@ -142,14 +142,13 @@ void main() {
         await _poser(tester);
 
         final double session = tester.getTopLeft(find.byType(CarteSession)).dy;
-        final double avant = tester
-            .getTopLeft(find.text(LibellesGroupe.avantProchainCours))
-            .dy;
+        // SALLE-1E (28) : « Avant » n'est pas dessine tant que son port
+        // n'est pas branche (cas de ce test) ; la Bibliotheque suit la seance.
+        expect(find.text(LibellesGroupe.avantProchainCours), findsNothing);
         final double bibliotheque = tester
             .getTopLeft(find.text(LibellesGroupe.bibliotheque))
             .dy;
-        expect(session, lessThan(avant));
-        expect(avant, lessThan(bibliotheque));
+        expect(session, lessThan(bibliotheque));
       });
     });
 
@@ -378,8 +377,9 @@ void main() {
       await avecLargeur(tester, largeurMobile, () async {
         await _poser(tester);
         expect(find.byType(BlocBibliotheque), findsOneWidget);
-        // Port non branche : on le dit, on n'invente pas une etagere.
-        expect(find.text(LibellesGroupe.emplacementNonBranche), findsWidgets);
+        // Port non branche : on n'invente pas une etagere, et on ne montre
+        // plus « Bientot disponible » a la famille (SALLE-1E, 28).
+        expect(find.text(LibellesGroupe.emplacementNonBranche), findsNothing);
       });
     });
 
@@ -416,17 +416,18 @@ void main() {
     // « non branche », un port branche qui rend une liste vide dit « rien a
     // preparer ». Les deux etats doivent produire DEUX rendus differents, et le
     // second seul a le droit d'annoncer qu'il n'y a rien a faire.
-    testWidgets('port non branche : il dit « non branche », jamais « rien »', (
+    testWidgets('port non branche : rien n est dessine, jamais « rien »', (
       WidgetTester tester,
     ) async {
       await avecLargeur(tester, largeurMobile, () async {
         await _poser(tester);
+        // SALLE-1E (28) : aucun texte d'etat interne devant la famille.
         expect(
           find.descendant(
             of: find.byType(EmplacementAvantProchainCours),
             matching: find.text(LibellesGroupe.emplacementNonBranche),
           ),
-          findsOneWidget,
+          findsNothing,
         );
         expect(
           find.descendant(

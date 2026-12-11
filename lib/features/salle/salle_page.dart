@@ -2270,7 +2270,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (enseignant && pause != null && vivante != null) {
       unawaited(Future<void>.microtask(() => vivante.diffuserPause(pause)));
     }
-    _tutoieSalle = base.tutoiement ?? base.role == RoleSeance.guidee;
+    // SALLE-1E (25) : l'enfant est tutoye jusqu'au bout : l'Interface guidee
+    // ou le tutoiement demande par la route le portent aussi.
+    _tutoieSalle =
+        (base.tutoiement ?? base.role == RoleSeance.guidee) ||
+        widget.tutoiement ||
+        widget.interfaceGuidee;
     vivante?.tutoie = _tutoieSalle;
     // GESTES-POINTEUR : chez un camarade du recitant, la phrase du micro dit
     // la vraie raison (le serveur garde son micro ferme le temps de la
@@ -2280,7 +2285,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         !enseignant &&
         paroleRecue != null &&
         paroleRecue.profilId != synchro?.profilLocalId;
-    final VueSeance seance = enseignant
+    final VueSeance seanceBrute = enseignant
         ? seanceSansFiches.copyWith(
             eleves: _avecFiches(
               seanceSansFiches.eleves,
@@ -2298,6 +2303,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         // SITUATIONS-GRAVES : la pause relayee se lit dans la Dynamique
         // chrono.
         : seanceSansFiches.copyWith(pause: pause);
+    // SALLE-1E (14) : seul dans la salle apres la fin, la scene porte l'unique
+    // sortie ; la barre ne la redit pas.
+    final VueSeance seance = seanceBrute.copyWith(
+      apresLaFin: _apresLaFin,
+      sortieSurLaScene:
+          _apresLaFin && vue.dominant == null && vue.autres.isEmpty,
+    );
     final VideoSessionProvider moteur = ref.watch(moteurSalleProvider);
     final double? plus = palierSuivant(_zoom);
     final double? moins = palierPrecedent(_zoom);
