@@ -312,6 +312,19 @@ export const TEXTES: Record<string, Ligne> = {
     fr: 'Un remboursement n\'a pas abouti : consultez le détail dans l\'application.',
     ar: 'تعذّر إتمام استرداد: اطّلعوا على التفاصيل في التطبيق.',
   },
+  // ALERTES-SERVEUR (11/12/2026) : a la direction, poses par le serveur. Ni nom ni montant sur l'ecran verrouille.
+  enseignant_sorti_salle: {
+    fr: 'Un enseignant est sorti de sa salle pendant son cours : voyez le planning dans l\'application.',
+    ar: 'خرج معلّم من قاعته أثناء درسه: اطّلعوا على الجدول في التطبيق.',
+  },
+  paie_versement_manquant: {
+    fr: 'Un versement de paie n\'est pas encore noté : notez-le dans l\'application.',
+    ar: 'لم يُسجَّل بعدُ تحويل راتب: سجّلوه في التطبيق.',
+  },
+  remboursement_du: {
+    fr: 'Un premier mois payé est à rembourser : confirmez-le dans l\'application.',
+    ar: 'شهر أول مدفوع يجب استرداده: أكّدوا الاسترداد في التطبيق.',
+  },
   cahier_en_retard: {
     fr: (p) => estStaff(p)
       ? 'Un cahier de séance est en retard : consultez-le dans l\'application.'

@@ -124,6 +124,11 @@ const Set<String> evenementsNotificationConnus = <String>{
   'assiduite_avertissement',
   'assiduite_classe_a_retirer',
   'enseignant_sorti_salle',
+  // ALERTES-SERVEUR (11/12/2026, migration 20261211294700) : poses par le
+  // serveur seul, a la direction. Un versement de paie manquant le 3 du mois
+  // (P9 du guide) et une garantie de demande a rembourser (VT-PAIEMENT).
+  'paie_versement_manquant',
+  'remboursement_du',
   'creneau_contre_propose',
   'places_disponibles',
 };
@@ -164,6 +169,9 @@ const Set<String> _destinationsAutorisees = <String>{
   '/comptable/tresorerie/paiements-familles',
   '/comptable/paiements/beneficiaires',
   '/compte/paiements-recus',
+  // GUIDE-PRIME (A2, 11/12/2026) : « une Classe à confier » ouvre l'équipe
+  // de la direction (la contrainte SQL l'admet déjà).
+  '/admin/equipe',
   // SALLE-2-ENTRETIEN : « Faisons connaissance » du candidat, les
   // candidatures de la direction.
   '/attente/entretien',
