@@ -54450,6 +54450,8 @@ extension on TraductionsAr {
 			'historiqueSeances.aRenforcerDepuis' => ({required Object numero, required Object mois}) => 'يحتاج إلى تقوية منذ درس ⁨${numero}⁩ ⁨${mois}⁩',
 			'historiqueSeances.rienARenforcer' => 'لا شيء يحتاج إلى تقوية',
 			'historiqueSeances.acquisCompte' => ({required Object n}) => 'ملاحظات «مكتسَب» في هذه المرحلة: ⁨${n}⁩',
+			_ => null,
+		} ?? switch (path) {
 			'historiqueSeances.travailCible' => ({required Object numero, required Object mois}) => 'قبل الدرس القادم: مراجعة ما دُرس في درس ⁨${numero}⁩ ⁨${mois}⁩.',
 			'historiqueSeances.travailRelire' => 'قبل الدرس القادم: إعادة قراءة ما دُرس.',
 			'historiqueSeances.deuxDeSuite' => '«يحتاج إلى تقوية» في ملخّصين متتاليين.',
@@ -54458,8 +54460,6 @@ extension on TraductionsAr {
 			'historiqueSeances.partiel' => 'حضر جزءًا من الحصة',
 			'historiqueSeances.absent' => 'غائب',
 			'historiqueSeances.inconnu' => 'الحضور غير معروف بعد',
-			_ => null,
-		} ?? switch (path) {
 			'historiqueSeances.sansPoint' => 'ملخّص نهاية الحصة لم يُعَدّ بعد',
 			'historiqueSeances.arret' => ({required Object page}) => 'توقّف الفصل عند الصفحة ⁨${page}⁩',
 			'historiqueSeances.ecoute' => 'استُمع إليه في مقطع سبقت دراسته',

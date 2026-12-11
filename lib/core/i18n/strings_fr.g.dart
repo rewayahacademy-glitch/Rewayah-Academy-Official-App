@@ -88247,6 +88247,8 @@ extension on Traductions {
 			'historiqueSeances.aRenforcerDepuis' => ({required Object numero, required Object mois}) => 'À renforcer depuis le cours du ${numero} ${mois}',
 			'historiqueSeances.rienARenforcer' => 'Rien à renforcer',
 			'historiqueSeances.acquisCompte' => ({required Object n}) => 'Observations « Acquis » sur cette étape : ${n}',
+			_ => null,
+		} ?? switch (path) {
 			'historiqueSeances.travailCible' => ({required Object numero, required Object mois}) => 'Avant le prochain cours : revoir ce qui a été vu au cours du ${numero} ${mois}.',
 			'historiqueSeances.travailRelire' => 'Avant le prochain cours : relire ce qui a été vu.',
 			'historiqueSeances.deuxDeSuite' => '« À renforcer » à deux points de fin de séance de suite.',
@@ -88255,8 +88257,6 @@ extension on Traductions {
 			'historiqueSeances.partiel' => 'Présent en partie',
 			'historiqueSeances.absent' => 'Absent',
 			'historiqueSeances.inconnu' => 'Présence pas encore connue',
-			_ => null,
-		} ?? switch (path) {
 			'historiqueSeances.sansPoint' => 'Point de fin de séance pas encore fait',
 			'historiqueSeances.arret' => ({required Object page}) => 'La classe s\'est arrêtée page ${page}',
 			'historiqueSeances.ecoute' => 'Écouté sur un passage déjà vu',

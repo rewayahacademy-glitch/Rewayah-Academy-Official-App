@@ -53292,6 +53292,8 @@ extension on TraductionsEn {
 			'historiqueSeances.aRenforcerDepuis' => ({required Object mois, required Object numero}) => 'Needs reinforcing since the class of ${mois} ${numero}',
 			'historiqueSeances.rienARenforcer' => 'Nothing to reinforce',
 			'historiqueSeances.acquisCompte' => ({required Object n}) => '“Acquired” observations at this stage: ${n}',
+			_ => null,
+		} ?? switch (path) {
 			'historiqueSeances.travailCible' => ({required Object mois, required Object numero}) => 'Before the next class: review what was studied in the class of ${mois} ${numero}.',
 			'historiqueSeances.travailRelire' => 'Before the next class: reread what was studied.',
 			'historiqueSeances.deuxDeSuite' => '“Needs reinforcing” at two end-of-session checks in a row.',
@@ -53300,8 +53302,6 @@ extension on TraductionsEn {
 			'historiqueSeances.partiel' => 'Present for part of it',
 			'historiqueSeances.absent' => 'Absent',
 			'historiqueSeances.inconnu' => 'Attendance not known yet',
-			_ => null,
-		} ?? switch (path) {
 			'historiqueSeances.sansPoint' => 'End-of-session check not done yet',
 			'historiqueSeances.arret' => ({required Object page}) => 'The class stopped at page ${page}',
 			'historiqueSeances.ecoute' => 'Listened to on a passage already studied',
