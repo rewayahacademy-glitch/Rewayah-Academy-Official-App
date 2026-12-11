@@ -21794,5 +21794,14 @@
     "noteDe": "Teacher's note: {note}",
     "vide": "No past session yet.",
     "illisible": "The session history could not be read. Tap to reload."
+  },
+  "alertesServeur": {
+    "notifications": {
+      "versementManquant": "A pay transfer for last month is not recorded yet: pay is sent by the 5th at the latest.",
+      "versementManquantUn": "No transfer is recorded for {enseignant} for last month's pay ({mois}): pay is sent by the 5th at the latest.",
+      "versementManquantPlusieurs": "No transfer is recorded for {nombre} teachers for last month's pay ({mois}): pay is sent by the 5th at the latest.",
+      "remboursementDu": "A first month paid for a time slot request is to be refunded: confirm the refund in Finance.",
+      "remboursementDuDelai": "No class was found in time for a time slot request: the first month paid is to be refunded. Confirm the refund in Finance."
+    }
   }
 }

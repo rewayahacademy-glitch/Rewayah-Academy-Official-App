@@ -330,6 +330,19 @@ const MODELES: Record<string, Fabrique> = {
       `لم يدخل أي معلم القاعة${classe}${quand ? `، حصة ${quand}` : ''}${delai}: أُجّلت الحصة.${ens} حدّدوا الموعد الجديد في الجدول.`,
       'عرض الجدول', '/admin/operations/planning')
   },
+  // ALERTES-SERVEUR (11/12/2026) : a la direction, poses par le serveur.
+  paie_versement_manquant: (d) => {
+    const n = typeof d.nombre === 'number' && d.nombre > 1 ? d.nombre : 1
+    return avis(d, 'لم يُسجَّل بعدُ تحويل راتب', 'تحويل راتب يجب تسجيله',
+      (n > 1 ? `لم يُسجَّل أي تحويل لعدد ${n} من المعلّمين عن راتب الشهر الماضي.` : 'لم يُسجَّل بعدُ تحويل راتب الشهر الماضي.')
+        + ' يُصرف الراتب في اليوم الخامس على الأكثر.',
+      'تسجيل تحويل', '/admin/finance/paiements')
+  },
+  remboursement_du: (d) => avis(d, 'شهر أول مدفوع يجب استرداده', 'استرداد بانتظار التأكيد',
+    d.motif === 'delai_depasse'
+      ? 'لم يُعثر على فصل في الوقت المحدّد لطلب موعد: يجب استرداد الشهر الأول المدفوع.'
+      : 'شهر أول مدفوع لطلب موعد يجب استرداده.',
+    'تأكيد الاسترداد', '/admin/finance/paiements'),
   remplacement_personne_en_salle: (d) => {
     const quand = quandSeance(d, 'ar', 'الساعة')
     const classe = typeof d.classe === 'string' ? ` للفصل ${d.classe}` : ''
