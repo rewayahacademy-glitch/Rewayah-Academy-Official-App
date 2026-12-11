@@ -329,7 +329,7 @@ class PiloteDynamique extends ChangeNotifier {
   }
 }
 
-/// Les arrivees dans la salle, pour qui conduit la seance.
+/// Les arrivees et les departs dans la salle, pour qui conduit la seance.
 ///
 /// La premiere liste ou l'on se voit soi-meme fixe ceux qui etaient deja la :
 /// aucune alerte pour eux, ni pour ceux que la visio annonce pendant
@@ -337,9 +337,25 @@ class PiloteDynamique extends ChangeNotifier {
 /// d'un coup). Ensuite, chaque personne qui n'etait pas dans la liste
 /// precedente (hors soi et hors qui conduit) est une arrivee ; une personne
 /// qui part puis revient arrive de nouveau.
+///
+/// SALLE-L14-L15 (SPEC salle §1.2, PDF du 01/12 p. 2 : « elle signale aussi
+/// quand quelqu'un sort ») : une personne absente de la liste depuis
+/// [attenteDepart] est un depart ([departs]) ; revenue avant, elle ne produit
+/// aucun message (ni depart ni arrivee) : une coupure de reseau de quelques
+/// secondes ne se lit pas comme un depart suivi d'un retour.
 class SuiviArrivees {
+  /// Le temps d'absence avant d'annoncer un depart (SPEC salle §1.2).
+  static const Duration attenteDepart = Duration(seconds: 8);
+
   Set<String>? _vus;
   Duration? _entree;
+  final Map<String, ParticipantSalle> _derniers = <String, ParticipantSalle>{};
+  final Map<String, ({Duration depuis, ParticipantSalle qui})> _absents =
+      <String, ({Duration depuis, ParticipantSalle qui})>{};
+
+  /// Combien de personnes (hors soi et hors qui conduit) sont dans la salle
+  /// a la derniere liste observee.
+  int get presents => _vus?.length ?? 0;
 
   /// Les participants qui viennent d'entrer, dans l'ordre de la liste.
   /// [ecoule] : le temps du pilote ([PiloteDynamique.ecoule]).
@@ -348,9 +364,12 @@ class SuiviArrivees {
     Duration ecoule = Duration.zero,
   }) {
     final bool moiDedans = liste.any((ParticipantSalle p) => p.estLocal);
-    final Set<String> presents = <String>{
+    final List<ParticipantSalle> autres = <ParticipantSalle>[
       for (final ParticipantSalle p in liste)
-        if (!p.estLocal && p.role != roleQuiConduit) p.identite,
+        if (!p.estLocal && p.role != roleQuiConduit) p,
+    ];
+    final Set<String> presents = <String>{
+      for (final ParticipantSalle p in autres) p.identite,
     };
     final Set<String>? avant = _vus;
     final Duration? entree = _entree;
@@ -358,19 +377,47 @@ class SuiviArrivees {
       if (moiDedans) {
         _vus = presents;
         _entree = ecoule;
+        _retenir(autres);
       }
       return const <ParticipantSalle>[];
     }
     _vus = presents;
+    // Ceux qui viennent de quitter la liste : absents, pas encore partis.
+    for (final String id in avant.difference(presents)) {
+      final ParticipantSalle? qui = _derniers[id];
+      if (qui != null) _absents[id] = (depuis: ecoule, qui: qui);
+    }
+    _retenir(autres);
     if (ecoule - entree < AppMouvement.calmeEntree) {
+      for (final String id in presents) {
+        _absents.remove(id);
+      }
       return const <ParticipantSalle>[];
     }
     return <ParticipantSalle>[
-      for (final ParticipantSalle p in liste)
-        if (!p.estLocal &&
-            p.role != roleQuiConduit &&
-            !avant.contains(p.identite))
+      for (final ParticipantSalle p in autres)
+        // Revenu avant [attenteDepart] : ni depart ni arrivee.
+        if (!avant.contains(p.identite) && _absents.remove(p.identite) == null)
           p,
+    ];
+  }
+
+  void _retenir(List<ParticipantSalle> autres) {
+    for (final ParticipantSalle p in autres) {
+      _derniers[p.identite] = p;
+    }
+  }
+
+  /// Les personnes absentes depuis [attenteDepart] a [ecoule] : elles sont
+  /// parties (annoncees une fois ; si elles reviennent, c'est une arrivee).
+  List<ParticipantSalle> departs(Duration ecoule) {
+    final List<String> partis = <String>[
+      for (final MapEntry<String, ({Duration depuis, ParticipantSalle qui})> e
+          in _absents.entries)
+        if (ecoule - e.value.depuis >= attenteDepart) e.key,
+    ];
+    return <ParticipantSalle>[
+      for (final String id in partis) _absents.remove(id)!.qui,
     ];
   }
 }
@@ -409,6 +456,39 @@ void annoncerArrivees(PiloteDynamique pilote, List<String> prenoms) {
       ),
       cleTrace: groupeArrivees,
       dureeTrace: AppMouvement.marqueArrivee,
+    ),
+  );
+}
+
+/// La famille des alertes de depart : elles se regroupent (−1, −2).
+const String groupeDeparts = 'departs';
+
+/// SALLE-L14-L15 (PDF du 01/12 p. 2 : « elle signale aussi quand quelqu'un
+/// sort ») : « −1 » et le prenom pour un seul depart, « −2 » sans prenom
+/// ensuite ; [presents] : combien restent (« 3 dans la salle »). Aucun son.
+void annoncerDeparts(
+  PiloteDynamique pilote,
+  List<String> prenoms, {
+  required int presents,
+}) {
+  if (prenoms.isEmpty) return;
+  final AlerteChrono? montree = pilote.alerte;
+  final int deja = montree?.groupe == groupeDeparts
+      ? -(montree?.compte ?? 0)
+      : 0;
+  final int n = deja + prenoms.length;
+  final String? prenom = n == 1 && prenoms.single.isNotEmpty
+      ? prenoms.single
+      : null;
+  final d = t.salle.dynamique;
+  pilote.annoncer(
+    AlerteChrono(
+      id: '$groupeDeparts-${pilote.numero}',
+      groupe: groupeDeparts,
+      compte: -n,
+      titre: prenom == null ? d.departs(n: n) : d.departPrenom(prenom: prenom),
+      detail: d.presents(n: presents),
+      duree: AppMouvement.alerteArrivees,
     ),
   );
 }

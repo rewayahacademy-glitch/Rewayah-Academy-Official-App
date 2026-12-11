@@ -495,6 +495,16 @@
         "one": "Un élève de plus dans la salle",
         "other": "{n} élèves de plus dans la salle"
       },
+      "departPrenom": "{prenom} a quitté la salle",
+      "departs(plural, param=n)": {
+        "one": "élève a quitté la salle",
+        "other": "élèves ont quitté la salle"
+      },
+      "presents(plural, param=n)": {
+        "zero": "Plus aucun élève dans la salle",
+        "one": "Un élève dans la salle",
+        "other": "{n}\u00a0élèves dans la salle"
+      },
       "unEleveRecite": "Un élève récite",
       "pauseQuestion": "Pause de {minutes}\u00a0min\u00a0?",
       "oui": "Oui",

@@ -49,8 +49,8 @@ void main() {
     expect(f.etat(_a(3)).barres, 3);
   });
 
-  test('la qualite qui change : 3, puis 1 barre, puis 3, chaque fois apres '
-      '3 s tenues', () {
+  test('la qualite qui change : 3, puis 1 barre apres 3 s tenues, puis 2 '
+      'apres 5 s tenues (on remonte plus lentement)', () {
     final FiltreQualite f = FiltreQualite()
       ..mesurer(QualiteLien.excellente, _t0);
     expect(f.etat(_a(3)).barres, 3);
@@ -58,9 +58,10 @@ void main() {
     expect(f.etat(_a(12)).barres, 3);
     expect(f.etat(_a(13)).barres, 1);
     expect(f.etat(_a(13)).faible, isTrue);
+    // SALLE-L14-L15 (SPEC salle §3) : une qualite qui remonte tient 5 s.
     f.mesurer(QualiteLien.bonne, _a(30));
-    expect(f.etat(_a(32)).barres, 1);
-    expect(f.etat(_a(33)).barres, 2);
+    expect(f.etat(_a(34)).barres, 1);
+    expect(f.etat(_a(35)).barres, 2);
   });
 
   test(
@@ -91,7 +92,7 @@ void main() {
   });
 
   test('la phrase : apres 8 s de mauvais lien, pas avant ; elle part quand '
-      'le lien est redevenu bon 3 s', () {
+      'le lien est redevenu bon 5 s', () {
     final FiltreQualite f = FiltreQualite()
       ..mesurer(QualiteLien.excellente, _t0);
     f.mesurer(QualiteLien.mediocre, _a(10));
@@ -103,9 +104,27 @@ void main() {
     expect(f.etat(_a(23)).barres, 0);
     expect(f.etat(_a(23)).alerte, isTrue);
     f.mesurer(QualiteLien.bonne, _a(30));
-    expect(f.etat(_a(32)).alerte, isTrue);
-    expect(f.etat(_a(33)).alerte, isFalse);
-    expect(f.etat(_a(33)).barres, 2);
+    expect(f.etat(_a(34)).alerte, isTrue);
+    expect(f.etat(_a(35)).alerte, isFalse);
+    expect(f.etat(_a(35)).barres, 2);
+  });
+
+  test('SALLE-L14-L15 : deux phrases « Reseau faible » a 60 s l une de '
+      'l autre au moins ; les barres suivent toujours', () {
+    final FiltreQualite f = FiltreQualite()
+      ..mesurer(QualiteLien.excellente, _t0);
+    f.mesurer(QualiteLien.mediocre, _a(10));
+    expect(f.etat(_a(18)).alerte, isTrue, reason: 'premiere phrase a 18 s');
+    f.mesurer(QualiteLien.excellente, _a(20));
+    expect(f.etat(_a(25)).alerte, isFalse);
+    expect(f.etat(_a(25)).barres, 3);
+    // Le reseau hesite : de nouveau mauvais a 30 s.
+    f.mesurer(QualiteLien.mediocre, _a(30));
+    expect(f.etat(_a(33)).barres, 1, reason: 'les barres suivent');
+    expect(f.etat(_a(40)).alerte, isFalse, reason: '8 s, mais 22 s seulement');
+    expect(f.prochaineEcheance(_a(40)), _a(78));
+    expect(f.etat(_a(77)).alerte, isFalse);
+    expect(f.etat(_a(78)).alerte, isTrue, reason: '60 s apres la premiere');
   });
 
   test('l echeance suivante : la minuterie sait quand regarder de nouveau', () {
