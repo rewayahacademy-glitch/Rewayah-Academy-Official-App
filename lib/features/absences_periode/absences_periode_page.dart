@@ -27,6 +27,7 @@ import '../../core/calendrier/libelles_calendrier.dart';
 import '../../core/enseignant/port_absences_periode.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/routes.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -286,13 +287,15 @@ class _FormulaireEtat extends ConsumerState<_Formulaire> {
             valeur: _retour,
             aujourdhui: premierRetour,
             dernier: dernierRetour,
-            aide: a.aideRetour(jours: '${mes.dureeMaxJours}'),
+            aide: LibellesGroupe.insecable(
+              a.aideRetour(jours: '${mes.dureeMaxJours}'),
+            ),
             onChoix: _choisirRetour,
           ),
         ),
         Ecart.vLg,
         Text(
-          a.circuit(heures: '${mes.ouvertureHeures}'),
+          LibellesGroupe.insecable(a.circuit(heures: '${mes.ouvertureHeures}')),
           style: palette.inkMuted.applyTo(
             textes.bodyMedium ?? const TextStyle(),
           ),

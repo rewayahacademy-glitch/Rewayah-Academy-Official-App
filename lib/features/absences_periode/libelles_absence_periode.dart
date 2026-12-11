@@ -6,6 +6,7 @@ library;
 import '../../core/calendrier/libelles_calendrier.dart';
 import '../../core/enseignant/port_absences_periode.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 
 /// « Du 14 décembre 2026 au 18 décembre 2026 ».
 String periodeAbsenceEnMots(AbsencePeriode p) => t.absencePeriode.periode(
@@ -68,7 +69,11 @@ String libelleRefusAbsence(
           ? r.preavis
           : r.preavisJour(jour: jourEnMots(mes.premierDepart)),
     MotifAbsenceRefusee.tropLongue =>
-      mes == null ? r.tropLongue : r.tropLongueJours(n: '${mes.dureeMaxJours}'),
+      mes == null
+          ? r.tropLongue
+          : LibellesGroupe.insecable(
+              r.tropLongueJours(n: '${mes.dureeMaxJours}'),
+            ),
     MotifAbsenceRefusee.tropLoin => r.tropLoin,
     MotifAbsenceRefusee.chevauchement => r.chevauchement,
     MotifAbsenceRefusee.dates => r.dates,
