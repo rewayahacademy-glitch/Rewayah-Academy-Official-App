@@ -202,13 +202,13 @@ void main() {
           ],
         );
         await tester.pump();
-        // Deux fois : l'heure de la seance, puis l'heure courante qui avance
-        // (« En ce moment »).
-        expect(find.text(t.tc.groupe.horloges.chezVous), findsNWidgets(2));
-        expect(find.text('Chez Sayyid Youssouf'), findsNWidgets(2));
-        expect(find.text(t.tc.groupe.horloges.enCeMoment), findsOneWidget);
+        // SALLE-1C (E06) : une fois, l'heure de la seance ; plus de bloc
+        // « En ce moment » (l'heure courante).
+        expect(find.text(t.tc.groupe.horloges.chezVous), findsOneWidget);
+        expect(find.text('Chez Sayyid Youssouf'), findsOneWidget);
+        expect(find.text(t.tc.groupe.horloges.enCeMoment), findsNothing);
         // L'enseignant a Abidjan (UTC+0), pas a Conakry (la classe).
-        expect(find.textContaining('Abidjan'), findsNWidgets(2));
+        expect(find.textContaining('Abidjan'), findsOneWidget);
         expect(find.textContaining('Conakry'), findsNothing);
         expect(find.text(LibellesGroupe.heureGroupe), findsNothing);
         expect(find.textContaining('UTC+'), findsNothing);

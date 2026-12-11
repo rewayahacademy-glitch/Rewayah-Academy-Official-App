@@ -1,6 +1,10 @@
-// FUSEAUX : l'heure courante qui avance, chez soi et chez l'enseignant, a 390
-// et a 1440 ; rien quand tout le monde vit a la meme heure ; le mouvement
-// reduit ne retire pas l'heure ; le pays affiche est celui du fuseau.
+// FUSEAUX : l'heure d'une seance, chez soi et chez l'enseignant, a 390 et a
+// 1440 ; une seule ligne quand tout le monde vit a la meme heure ; le pays
+// affiche est celui du fuseau.
+//
+// SALLE-1C (E06) : l'heure courante qui avance (« En ce moment ») est retiree
+// de la carte de seance : l'heure locale se lit UNE fois. Ces tests lisent
+// maintenant l'heure de la seance elle-meme.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -46,29 +50,23 @@ class _Port implements PortInterlocuteurs {
 }
 
 void main() {
-  late DateTime appareil;
-
   Future<void> monter(
     WidgetTester tester, {
     double largeur = 390,
     bool memeFuseau = false,
-    bool mouvementReduit = false,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = Size(largeur, 900);
     addTearDown(tester.view.reset);
-    appareil = DateTime.utc(2030, 1, 1, 12);
     await tester.pumpWidget(
       hote(
         MediaQuery(
-          data: MediaQueryData(
-            size: Size(largeur, 900),
-            disableAnimations: mouvementReduit,
-          ),
+          data: MediaQueryData(size: Size(largeur, 900)),
           child: Scaffold(
-            body: HeureCouranteDouble(
+            body: HeureDouble(
               groupeId: 'g1',
-              horlogeAppareil: () => appareil,
+              // 07:00 UTC : 08:00 a Paris, 07:00 a Abidjan.
+              instantUtc: DateTime.utc(2026, 11, 4, 7),
             ),
           ),
         ),
@@ -85,19 +83,15 @@ void main() {
 
   for (final double largeur in <double>[390, 1440]) {
     testWidgets(
-      '$largeur : 08:00 chez vous, 07:00 chez Sayyid Karim, et ca avance',
+      '$largeur : 08:00 chez vous, 07:00 chez Sayyid Karim, une fois chacune',
       (tester) async {
         await monter(tester, largeur: largeur);
-        expect(find.text(t.tc.groupe.horloges.enCeMoment), findsOneWidget);
+        expect(find.text(t.tc.groupe.horloges.chezVous), findsOneWidget);
         expect(find.text('Chez Sayyid Karim'), findsOneWidget);
         expect(find.textContaining('08:00'), findsOneWidget);
         expect(find.textContaining('07:00'), findsOneWidget);
-        // Une minute passe sur l'appareil : les deux heures avancent ensemble.
-        appareil = appareil.add(const Duration(seconds: 60));
-        await tester.pump(const Duration(seconds: 61));
-        await tester.pumpAndSettle();
-        expect(find.textContaining('08:01'), findsOneWidget);
-        expect(find.textContaining('07:01'), findsOneWidget);
+        // Plus de bloc « En ce moment » : l'heure qu'il est n'est pas montree.
+        expect(find.text(t.tc.groupe.horloges.enCeMoment), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );
@@ -110,21 +104,12 @@ void main() {
     expect(find.byType(Image), findsNothing);
   });
 
-  testWidgets('meme heure que l enseignant : aucune ligne courante', (
+  testWidgets('meme heure que l enseignant : la seule ligne est la sienne', (
     tester,
   ) async {
     await monter(tester, memeFuseau: true);
-    expect(find.byKey(HeureCouranteDouble.cle), findsNothing);
-  });
-
-  testWidgets('mouvement reduit : l heure est la, sans animation', (
-    tester,
-  ) async {
-    await monter(tester, mouvementReduit: true);
+    expect(find.text(t.tc.groupe.horloges.chezVous), findsOneWidget);
+    expect(find.textContaining('Chez Sayyid'), findsNothing);
     expect(find.textContaining('08:00'), findsOneWidget);
-    appareil = appareil.add(const Duration(seconds: 60));
-    await tester.pump(const Duration(seconds: 61));
-    // Sans animation, le changement est visible des la premiere image.
-    expect(find.textContaining('08:01'), findsOneWidget);
   });
 }

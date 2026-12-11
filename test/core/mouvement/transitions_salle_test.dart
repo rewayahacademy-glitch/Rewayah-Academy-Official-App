@@ -10,7 +10,6 @@ import 'package:rewayah_academy/core/mouvement/panneau_glissant.dart';
 import 'package:rewayah_academy/core/mouvement/passage_salle.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
-import 'package:rewayah_academy/core/widgets/entree_arche.dart';
 import 'package:rewayah_academy/features/salle_seance/annonce_geste.dart';
 
 /// Un seul theme : un theme neuf a chaque image ferait tourner
@@ -67,6 +66,10 @@ class _Banc extends StatelessWidget {
     ],
   );
 }
+
+/// L'ecran d'attente du test (SALLE-1C : l'arche n'existe plus ; le passage
+/// garde son voile, genre d'habillage de la salle prete).
+const Key _cleAttente = ValueKey<String>('attente-test');
 
 void main() {
   group('le ressort sans rebond', () {
@@ -283,7 +286,7 @@ void main() {
               ? FaconPassage.fondu
               : FaconPassage.aucune,
           child: etape == 'attente'
-              ? const EntreeArche()
+              ? const SizedBox.expand(key: _cleAttente)
               : Center(
                   child: ElevatedButton(
                     key: const ValueKey<String>('micro'),
@@ -298,10 +301,10 @@ void main() {
       (WidgetTester tester) async {
         touches = 0;
         await tester.pumpWidget(_hote(ecran('attente')));
-        expect(find.byKey(EntreeArche.cle), findsOneWidget);
+        expect(find.byKey(_cleAttente), findsOneWidget);
         // La salle est prete : une seule image.
         await tester.pumpWidget(_hote(ecran('salle')));
-        expect(find.byKey(EntreeArche.cle), findsNothing);
+        expect(find.byKey(_cleAttente), findsNothing);
         expect(find.byKey(PassageSalle.cleVoile), findsOneWidget);
         // Le voile ne prend aucun geste : la salle est utilisable a l'instant.
         await tester.tap(find.byKey(const ValueKey<String>('micro')));
@@ -342,7 +345,7 @@ void main() {
       (WidgetTester tester) async {
         await tester.pumpWidget(_hote(ecran('salle')));
         await tester.pumpWidget(_hote(ecran('fin')));
-        expect(find.byKey(EntreeArche.cle), findsNothing);
+        expect(find.byKey(_cleAttente), findsNothing);
         expect(find.byKey(PassageSalle.cleVoile), findsNothing);
         Opacity opacite() => tester.widget<Opacity>(
           find
@@ -430,44 +433,6 @@ void main() {
       await tester.pumpWidget(_hote(zone('coran'), reduit: true));
       await tester.pumpWidget(_hote(zone('tableau'), reduit: true));
       expect(fondu(tester).opacity.value, 1);
-      expect(tester.hasRunningAnimations, isFalse);
-    });
-  });
-
-  group('EntreeArche', () {
-    testWidgets('la porte s ouvre une fois, puis tout reste immobile', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(_hote(const EntreeArche()));
-      expect(tester.hasRunningAnimations, isTrue);
-      await _jusquAuBout(tester, AppMouvement.entreeArche);
-      // Aucune boucle : rien ne bouge pendant qu'on attend.
-      expect(tester.hasRunningAnimations, isFalse);
-      // Decorative : ni geste, ni lecteur d'ecran.
-      expect(
-        find.ancestor(
-          of: find.byKey(EntreeArche.cle),
-          matching: find.byType(IgnorePointer),
-        ),
-        findsWidgets,
-      );
-    });
-
-    testWidgets('mouvement reduit : l image finale en un fondu court', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(_hote(const EntreeArche(), reduit: true));
-      await _jusquAuBout(tester, AppMouvement.fonduEntree);
-      expect(tester.hasRunningAnimations, isFalse);
-    });
-
-    testWidgets('retiree a mi-course (salle prete) : rien ne reste', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(_hote(const EntreeArche()));
-      await tester.pump(const Duration(milliseconds: 200));
-      await tester.pumpWidget(_hote(const Text('salle')));
-      expect(find.byKey(EntreeArche.cle), findsNothing);
       expect(tester.hasRunningAnimations, isFalse);
     });
   });

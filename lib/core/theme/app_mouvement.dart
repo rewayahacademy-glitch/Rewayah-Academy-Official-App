@@ -148,10 +148,10 @@ abstract final class AppMouvement {
   // sans rebond ; ce qui APPARAIT seulement suit [courbeFondu]. La sortie
   // dure environ les deux tiers de l'entree ; l'ordinateur, plus court.
 
-  /// Le moment de l'arche (`EntreeArche`) : l'ecran s'assombrit et la porte
-  /// s'ouvre. **Joue PENDANT le delai reel d'entree, jamais en plus** : la
-  /// salle prete l'efface aussitot, meme inachevee. Une fois, puis la scene
-  /// reste immobile. Hors du budget de transition, comme
+  /// Le moment de l'arche : l'ecran s'assombrit et la porte s'ouvre. Il ne
+  /// habille plus l'entree en salle (SALLE-1C : l'attente est l'avant-salle,
+  /// avec l'image et le micro) ; la duree reste celle des scenes de Praxis qui
+  /// l'emploient. Une fois, puis la scene reste immobile. Hors du budget de transition, comme
   /// [entreeIllustration] : elle raconte l'arrivee.
   static const Duration entreeArche = Duration(milliseconds: 700);
 

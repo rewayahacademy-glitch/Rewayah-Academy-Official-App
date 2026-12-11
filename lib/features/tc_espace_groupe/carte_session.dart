@@ -316,6 +316,10 @@ class _CarteSessionState extends State<CarteSession> {
 /// Les heures de la seance : la sienne, celle de chaque interlocuteur quand
 /// elle differe ([HeureDouble], FUSEAUX 04/11/2026), la duree. Partageable
 /// avec l'Espace Classe enseignant (CL-4.4).
+///
+/// SALLE-1C (E06, reprise du 10/12/2026) : l'heure locale se lit UNE fois. Le
+/// troisieme bloc, « En ce moment » (l'heure courante de chacun), est retire :
+/// une carte de seance dit quand elle a lieu, pas l'heure qu'il est.
 class HeuresSeance extends StatelessWidget {
   /// Cree le bloc d'heures.
   const HeuresSeance({
@@ -361,9 +365,6 @@ class HeuresSeance extends StatelessWidget {
           libelle: LibellesGroupe.dureeLibelle,
           valeur: LibellesGroupe.dureeSeule(duree),
         ),
-        // L'heure qui avance, chez soi et chez chaque interlocuteur : rien
-        // quand tout le monde vit a la meme heure.
-        if (!annulee) HeureCouranteDouble(groupeId: groupeId),
       ],
     );
   }

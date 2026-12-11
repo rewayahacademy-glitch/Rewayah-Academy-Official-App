@@ -69,12 +69,12 @@ import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/avatar_tile.dart';
 import 'package:rewayah_academy/core/widgets/bouton_couleur.dart';
-import 'package:rewayah_academy/core/widgets/entree_arche.dart';
 import 'package:rewayah_academy/core/widgets/ligne_presence.dart';
 import 'package:rewayah_academy/core/widgets/offline_banner.dart';
 import 'package:rewayah_academy/core/widgets/permanent_notice.dart';
 import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart'
     show AncreServeur, ancreServeurMesureeProvider, horlogeAppareilProvider;
+import 'package:rewayah_academy/features/salle/avant_salle.dart';
 import 'package:rewayah_academy/features/salle/essai_materiel.dart';
 import 'package:rewayah_academy/features/salle/fin_seance_salle.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
@@ -109,6 +109,7 @@ import 'package:rewayah_academy/features/tc_observation_ui/indicateur_observatio
 
 import '../capture/outil_capture.dart';
 import '../support/aucun_mot_coupe.dart';
+import '../support/faux_essai.dart';
 import '../support/garde_interface.dart' show verifierUnSeulBoutonPlein;
 import '../support/harnais.dart';
 import '../support/hors_ligne_une_fois.dart';
@@ -232,11 +233,16 @@ List<Override> _surcharges({
   List<SeanceEnseignant> seancesEnseignant = const <SeanceEnseignant>[],
   FauxGestesSalle? gestes,
   SignalRappel? signalRappel,
+  EssaiMateriel? essai,
 }) => <Override>[
   portGestesSalleProvider.overrideWithValue(gestes ?? FauxGestesSalle()),
   signalRappelProvider.overrideWithValue(signalRappel ?? () {}),
   sourceSessionProvider.overrideWithValue(FausseSourceSession(_session(role))),
   servicePreVolProvider.overrideWithValue(preVol),
+  // SALLE-1C : l'attente ouvre l'essai des l'arrivee ; sans geste du test, il
+  // rend ses pistes tout de suite (les tests qui le surveillent posent le
+  // leur apres).
+  essaiMaterielProvider.overrideWithValue(essai ?? FauxEssaiMateriel()),
   serviceVideoProvider.overrideWithValue(video),
   moteurSalleProvider.overrideWithValue(moteur),
   // **Indisponible par defaut, et c'est le bon defaut** : un test qui ne parle
@@ -2033,7 +2039,9 @@ void main() {
           ),
         );
         expect(find.text(t.avantSalle.titre), findsOneWidget);
-        expect(find.byKey(const Key('avant-salle-essayer')), findsOneWidget);
+        // SALLE-1C : l'essai s'ouvre a l'arrivee ; sa carte est la, aucune
+        // phrase « sans essai ».
+        expect(find.text(t.avantSalle.essaiTitre), findsOneWidget);
         expect(find.text(t.avantSalle.introSansEssai), findsNothing);
       });
     }
@@ -2270,8 +2278,12 @@ void main() {
       await _monterSalle(
         tester,
         surcharges: <Override>[
-          ..._surcharges(video: video, moteur: moteur, preVol: preVol),
-          essaiMaterielProvider.overrideWithValue(essai),
+          ..._surcharges(
+            video: video,
+            moteur: moteur,
+            preVol: preVol,
+            essai: essai,
+          ),
           ancreServeurMesureeProvider.overrideWith(
             (Ref _) async =>
                 AncreServeur(serveurUtc: serveur, appareil: DateTime.now()),
@@ -2287,11 +2299,8 @@ void main() {
         ..motifARefuser = null
         ..detailARefuser = null
         ..acces0 = _acces('student');
-      final Finder essayer = find.byKey(const Key('avant-salle-essayer'));
-      await tester.ensureVisible(essayer);
-      await tester.pump();
-      await tester.tap(essayer);
-      await tester.pump();
+      // SALLE-1C : l'essai s'est ouvert a l'arrivee, sans geste.
+      expect(essai.ouvertures, 1);
       return (video: video, moteur: moteur, essai: essai, preVol: preVol);
     }
 
@@ -2316,43 +2325,39 @@ void main() {
       await tester.pump();
       await tester.pump();
       await appuyerPlusieursFois(tester, 2);
-      // L'essai n'a pas encore rendu la camera et le micro : rien ne part.
-      expect(r.preVol.verifications, 0);
-      expect(r.video.demandes, hasLength(1));
-      r.essai.pistes.liberation.complete();
-      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(seconds: 1));
+      // SALLE-1C : une seule entree est partie (verification, jeton, moteur),
+      // et l'image et le micro sont rendus quand la salle s'ouvre.
+      expect(r.preVol.verifications, 1);
       expect(r.video.demandes, hasLength(2));
       expect(r.moteur.entrees, hasLength(1));
-      expect(r.preVol.verifications, 1);
-      expect(r.preVol.essaiFermeAuPreVol, <bool>[true]);
       expect(r.moteur.etatCourant, EtatSalle.connecte);
+      expect(r.essai.pistes.fermetures, 1);
     });
 
     testWidgets('C1-FENETRE : permission encore demandee et plusieurs '
-        'appuis : une seule entree, apres la fermeture de l essai', (
-      WidgetTester tester,
-    ) async {
+        'appuis : une seule entree ; des pistes qui arrivent apres sont '
+        'fermees aussitot', (WidgetTester tester) async {
       final r = await monterSalleOuverte(tester);
       // Le navigateur demande encore l'accord ; trois appuis.
       await appuyerPlusieursFois(tester, 3);
-      expect(r.video.demandes, hasLength(1));
-      expect(r.preVol.verifications, 0);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(seconds: 1));
+      // SALLE-1C : une seule entree, et le moteur ne reste pas bloque sur
+      // un accord que la personne n'a pas donne.
+      expect(r.video.demandes, hasLength(2));
+      expect(r.preVol.verifications, 1);
+      expect(r.moteur.entrees, hasLength(1));
+      expect(r.essai.pistes.fermetures, 0);
+      // L'accord arrive apres l'entree : les pistes sont fermees tout de
+      // suite, la camera ne reste jamais allumee.
       r.essai.accord.complete();
       await tester.pump();
       await tester.pump();
-      expect(r.video.demandes, hasLength(1));
-      r.essai.pistes.liberation.complete();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.pump(const Duration(seconds: 1));
       expect(r.essai.ouvertures, 1);
       expect(r.essai.pistes.fermetures, 1);
-      expect(r.video.demandes, hasLength(2));
       expect(r.moteur.entrees, hasLength(1));
-      expect(r.preVol.verifications, 1);
-      expect(r.preVol.essaiFermeAuPreVol, <bool>[true]);
     });
 
     // Revue adverse finale (04/12/2026, point 3) : avant T-20 (ouverture a
@@ -2687,9 +2692,7 @@ void main() {
         // Toujours muet apres le geste : l'avis se montre, petit.
         expect(find.byKey(SallePage.sonBloqueKey), findsOneWidget);
         expect(find.text(t.salle.sonBloque), findsNothing);
-        final Size taille = tester.getSize(
-          find.byKey(SallePage.activerSonKey),
-        );
+        final Size taille = tester.getSize(find.byKey(SallePage.activerSonKey));
         expect(taille.width, lessThanOrEqualTo(64));
         expect(taille.height, lessThanOrEqualTo(64));
 
@@ -4126,15 +4129,16 @@ void main() {
       );
 
       // Le moteur retombe en `connexion` : la phase n'est plus `enSalle`, donc
-      // `dansLaSalle` est faux, mais on n'est pas en impasse -- les commandes
-      // sont la, et « quitter » est encore offert. C'est exactement l'etat d'un
-      // enseignant qui renonce pendant que la salle s'ouvre.
+      // `dansLaSalle` est faux, mais on n'est pas en impasse. SALLE-1C :
+      // l'attente de l'entree est l'ecran « Rejoindre la classe », et son
+      // « Retour » est la sortie. C'est exactement l'etat d'un enseignant qui
+      // renonce pendant que la salle s'ouvre.
       moteur.poser(EtatSalle.connexion);
       await tester.pumpAndSettle();
 
-      await tester.tap(_commande(t.salle.quitterLeCours));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(t.salle.quitterLeCours).last);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('avant-salle-retour')),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('journee enseignant'), findsOneWidget);
@@ -5659,7 +5663,9 @@ void main() {
       const Size(390, 844),
     ]) {
       testWidgets('${taille.width.toInt()} px : portrait, la vignette garde sa '
-          'place dans la rangee du haut (SALLE-1B)', (WidgetTester tester) async {
+          'place dans la rangee du haut (SALLE-1B)', (
+        WidgetTester tester,
+      ) async {
         tester.view.physicalSize = taille;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
@@ -6165,13 +6171,15 @@ void main() {
     });
   });
 
-  // TRANSITIONS-SALLE (directeur, 11/11/2026) : le moment de l'arche habille
-  // l'attente REELLE de l'entree, jamais en plus.
-  group('TRANSITIONS-SALLE : le moment de l arche', () {
+  // SALLE-1C (reprise du 10/12/2026, E01, E02, E04) : plus d'arche claire.
+  // L'attente REELLE de l'entree est l'avant-salle elle-meme : l'image et le
+  // micro y sont, une phrase dit ce qu'on attend, et la salle prete arrive a
+  // la meme image qu'avant, sans voile.
+  group('SALLE-1C : l attente de l entree, sans arche', () {
     setUp(RepriseSalle.oublier);
 
     /// Monte la salle d'un eleve sur un moteur lent ; [rechargement] : la
-    /// reprise de l'onglet porte deja cette seance (aucune arche).
+    /// reprise de l'onglet porte deja cette seance.
     Future<_MoteurLent> monterLente(
       WidgetTester tester, {
       bool rechargement = false,
@@ -6210,118 +6218,29 @@ void main() {
       return images;
     }
 
-    testWidgets(
-      'pendant la connexion l arche ; la salle prete est utilisable a la '
-      'meme image qu avant, sous un voile qui ne prend aucun geste',
-      (WidgetTester tester) async {
-        // Sans arche (rechargement) : la reference.
-        final _MoteurLent sans = await monterLente(tester, rechargement: true);
-        expect(find.byKey(EntreeArche.cle), findsNothing);
-        final int reference = await imagesJusquALaSalle(tester, sans);
-        expect(find.byKey(PassageSalle.cleVoile), findsNothing);
+    testWidgets('pendant la connexion l attente dit ce qu on attend, sans '
+        'arche ; la salle prete est utilisable a la meme image qu avant, sans '
+        'voile', (WidgetTester tester) async {
+      final _MoteurLent sans = await monterLente(tester, rechargement: true);
+      final int reference = await imagesJusquALaSalle(tester, sans);
 
-        // Avec arche.
-        await tester.pumpWidget(const SizedBox.shrink());
-        final _MoteurLent avec = await monterLente(tester);
-        // L'attente reelle : l'arche a la place de l'attente nue.
-        expect(find.byKey(EntreeArche.cle), findsOneWidget);
-        expect(find.byType(SalleSeance), findsNothing);
-        final int images = await imagesJusquALaSalle(tester, avec);
-        // La salle arrive a la MEME image qu'avant : l'arche n'ajoute rien.
-        expect(images, reference);
-        // A cette image-la : plus d'arche, la salle recoit les gestes ; seul
-        // un voile qui ne prend rien s'efface par-dessus.
-        expect(find.byKey(EntreeArche.cle), findsNothing);
-        expect(find.byType(SalleSeance).hitTestable(), findsOneWidget);
-        expect(find.byKey(PassageSalle.cleVoile), findsOneWidget);
-        await tester.pump();
-        await tester.pump(
-          AppMouvement.passageArche + const Duration(milliseconds: 16),
-        );
-        await tester.pump();
-        expect(find.byKey(PassageSalle.cleVoile), findsNothing);
-        RepriseSalle.oublier();
-      },
-    );
+      await tester.pumpWidget(const SizedBox.shrink());
+      final _MoteurLent avec = await monterLente(tester);
+      // L'attente reelle : l'avant-salle, sa phrase, jamais une arche.
+      expect(find.byType(AvantSalle), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('avant-salle-statut')),
+        findsOneWidget,
+      );
+      expect(find.byType(SalleSeance), findsNothing);
+      final int images = await imagesJusquALaSalle(tester, avec);
+      expect(images, reference);
+      expect(find.byType(AvantSalle), findsNothing);
+      expect(find.byType(SalleSeance).hitTestable(), findsOneWidget);
+      expect(find.byKey(PassageSalle.cleVoile), findsNothing);
+      RepriseSalle.oublier();
+    });
   });
-
-  // TRANSITIONS-SALLE : l'arche a trois instants (la porte fermee, a
-  // mi-ouverture, ouverte et immobile), puis le voile du passage, sur la
-  // VRAIE salle (`SallePage`, moteur lent), 390 et 1440, clair et sombre,
-  // et une en arabe. Captures de test, decor de l'ecran reel.
-  group('TRANSITIONS-SALLE : captures de l arche', () {
-    setUpAll(chargerPolicesDuDepot);
-    tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
-
-    const Map<String, Size> tailles = <String, Size>{
-      '390': Size(390, 844),
-      '1440': Size(1440, 900),
-    };
-    for (final ThemeMode theme in <ThemeMode>[
-      ThemeMode.light,
-      ThemeMode.dark,
-    ]) {
-      for (final MapEntry<String, Size> taille in tailles.entries) {
-        for (final bool arabe in <bool>[false, true]) {
-          // Une seule en arabe : 390, clair.
-          if (arabe && (theme == ThemeMode.dark || taille.key == '1440')) {
-            continue;
-          }
-          final String mode = theme == ThemeMode.light ? 'clair' : 'sombre';
-          final String fin = '${taille.key}-$mode${arabe ? '-ar' : ''}';
-          testWidgets('arche $fin', (WidgetTester tester) async {
-            masquerRubanDebug();
-            RepriseSalle.oublier();
-            if (arabe) {
-              await tester.runAsync(
-                () => LocaleSettings.setLocale(AppLocale.ar),
-              );
-            }
-            tester.view.physicalSize = taille.value;
-            tester.view.devicePixelRatio = 1;
-            addTearDown(tester.view.reset);
-            final _MoteurLent moteur = _MoteurLent();
-            await _monterSalle(
-              tester,
-              themeMode: theme,
-              direction: arabe ? TextDirection.rtl : null,
-              surcharges: _surcharges(
-                video: FauxServiceVideo(acces0: _acces('student')),
-                moteur: moteur,
-                preVol: FauxServicePreVol(),
-              ),
-              auRepos: false,
-              images: 0,
-            );
-            int garde = 0;
-            while (find.byKey(EntreeArche.cle).evaluate().isEmpty &&
-                garde++ < 10) {
-              await tester.pump();
-            }
-            expect(find.byKey(EntreeArche.cle), findsOneWidget);
-            await tester.pump();
-            await tester.pump(const Duration(milliseconds: 120));
-            await capturerVue(tester, 'arche-1-depart-$fin');
-            await tester.pump(const Duration(milliseconds: 200));
-            await capturerVue(tester, 'arche-2-ouverture-$fin');
-            await tester.pump(const Duration(milliseconds: 500));
-            await capturerVue(tester, 'arche-3-ouverte-$fin');
-            moteur.porte.complete();
-            while (find.byType(SalleSeance).evaluate().isEmpty &&
-                garde++ < 30) {
-              await tester.pump();
-            }
-            await tester.pump();
-            await tester.pump(const Duration(milliseconds: 60));
-            await capturerVue(tester, 'arche-4-passage-$fin');
-            await tester.pump(const Duration(milliseconds: 200));
-            await capturerVue(tester, 'arche-5-salle-$fin');
-            RepriseSalle.oublier();
-          });
-        }
-      }
-    }
-  }, skip: sautSansCapture);
 
   // C7-BUGS 1 (directeur, 01/12/2026 : « j'ai change le theme de l'appareil
   // en plein cours et l'app a plante ») : la salle suit le theme du systeme ;

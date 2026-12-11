@@ -19,16 +19,19 @@ import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
 import 'package:rewayah_academy/core/video/pre_vol.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
+import 'package:rewayah_academy/features/salle/essai_materiel.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 
 import '../capture/outil_capture.dart';
 import '../teaching_core/e/faux/faux_classe.dart';
+import 'faux_essai.dart';
 import 'harnais.dart';
 import 'mushaf_15l.dart' show surchargesMadina15;
 
 const String seanceScene = 's1';
 
-AccesSalle _accesScene(String role, {bool differee = false}) => AccesSalle(
+/// L'acces rendu par le serveur pour [role] (les tests d'entree le tiennent).
+AccesSalle accesScene(String role, {bool differee = false}) => AccesSalle(
   urlServeur: 'wss://exemple.invalid',
   jeton: 'jeton.signe',
   nomSalle: 'r_0123456789abcdef0123456789abcdef',
@@ -86,7 +89,13 @@ List<Override> surchargesScene(
   FauxMoteurSalle moteur, {
   bool differee = false,
   InterfaceMode mode = InterfaceMode.standard,
+  // SALLE-1C : l'attente de l'entree ouvre l'essai des l'arrivee ; un test
+  // peut aussi tenir le pre-vol ou le jeton pour regarder chaque etape.
+  EssaiMateriel? essai,
+  ServicePreVol? preVol,
+  ServiceVideo? video,
 }) => <Override>[
+  essaiMaterielProvider.overrideWithValue(essai ?? FauxEssaiMateriel()),
   sourceSessionProvider.overrideWithValue(
     FausseSourceSession(
       SessionState(
@@ -104,9 +113,9 @@ List<Override> surchargesScene(
       ),
     ),
   ),
-  servicePreVolProvider.overrideWithValue(FauxServicePreVol()),
+  servicePreVolProvider.overrideWithValue(preVol ?? FauxServicePreVol()),
   serviceVideoProvider.overrideWithValue(
-    FauxServiceVideo(acces0: _accesScene(role, differee: differee)),
+    video ?? FauxServiceVideo(acces0: accesScene(role, differee: differee)),
   ),
   moteurSalleProvider.overrideWithValue(moteur),
   servicePresenceProvider.overrideWithValue(

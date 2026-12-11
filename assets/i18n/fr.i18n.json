@@ -1045,9 +1045,6 @@
     "ouvrirCoran": "Ouvrir le Coran",
     "confirmerSortie": "Quitter le cours\u00a0?",
     "expiree": "Cette salle n'est plus accessible. Revenez à votre accueil pour rejoindre le prochain cours.",
-    "ouverture": "Ouverture de la salle",
-    "verificationMateriel": "Vérification de votre micro",
-    "connexion": "Connexion au cours",
     "reconnexionCourt": "Reconnexion",
     "perdue": "La connexion au cours est perdue",
     "retire": "Votre enseignant vous a fait sortir du cours",
@@ -21291,6 +21288,26 @@
     "cameraNumero": "Caméra {n}",
     "microNumero": "Micro {n}",
     "arreter": "Arrêter l'essai",
+    "entree": {
+      "titre": "Rejoindre la classe",
+      "materiel": "Je vérifie votre micro…",
+      "ouverture": "Je vous ouvre la salle…",
+      "connexion": "Je vous connecte au cours…",
+      "lente": "Cela prend un peu plus de temps que d'habitude.",
+      "tu": {
+        "materiel": "Je vérifie ton micro…",
+        "ouverture": "Je t'ouvre la salle…",
+        "connexion": "Je te connecte au cours…"
+      }
+    },
+    "appareils": {
+      "cameraAvant": "Caméra avant",
+      "cameraArriere": "Caméra arrière",
+      "hautParleur": "Haut-parleur",
+      "ecouteur": "Écouteur",
+      "casque": "Casque"
+    },
+    "apercu": "Votre image",
     "conseilTitre": "Le conseil de Praxis",
     "conseilSuivant": "Conseil suivant",
     "conseils": {

@@ -84,7 +84,6 @@ import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/carte_lignes.dart';
 import '../../core/widgets/commande_salle.dart';
 import '../../core/widgets/confirm_destructive.dart';
-import '../../core/widgets/entree_arche.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_presence.dart';
 import '../../core/widgets/marque_staff.dart';
@@ -710,18 +709,6 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// automatique (l'eleve sans page presentee la voit en grand).
   bool? _scenePremierPlan;
 
-  /// TRANSITIONS-SALLE (directeur, 11/11/2026) : le moment de l'arche
-  /// habille l'attente reelle de la PREMIERE entree de cet ecran. Faux au
-  /// retour dans une salle reduite (l'appel est tenu), apres un rechargement
-  /// ([RepriseSalle] porte cette seance) ; il retombe a faux pour de bon des
-  /// que l'attente finit (une reconnexion, une seconde entree ne le
-  /// rejouent jamais).
-  bool _archeAJouer = false;
-
-  /// Vrai quand l'arche a ete montree pendant l'attente : la salle prete
-  /// prend alors la main par le voile qui s'efface ([FaconPassage.voile]).
-  bool _archeMontree = false;
-
   /// TRANSITIONS-SALLE : l'ecran rouvert depuis l'ile (« Retourner dans la
   /// salle ») se redeplie depuis le haut ([FaconPassage.depuisIle]).
   bool _depuisIle = false;
@@ -898,12 +885,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         return;
       }
     }
-    // TRANSITIONS-SALLE : l'arche ne se joue ni au retour depuis l'ile, ni
-    // apres un rechargement de cette meme seance.
     _depuisIle = _tenu;
-    _archeAJouer =
-        !_tenu &&
-        RepriseSalle.lire(DateTime.now())?.sessionId != widget.seanceId;
     if (_tenu) {
       // Retour par la barre « Seance toujours en direct » : le meme appel,
       // sans pre-vol, sans jeton, sans reconnexion.
@@ -3218,9 +3200,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       impasse: _impasse,
     ).phase;
     return switch (phase) {
+      // SALLE-1C : l'attente de l'entree est le meme ecran que l'avant-salle
+      // (l'image et le micro y restent) : une seule etape, aucun passage.
       PhaseSalle.materiel ||
       PhaseSalle.ouverture ||
-      PhaseSalle.connexion => _EtapeSalle.attente,
+      PhaseSalle.connexion => _EtapeSalle.preparation,
       PhaseSalle.refus => _EtapeSalle.refus,
       PhaseSalle.enSalle ||
       PhaseSalle.instable ||
@@ -3229,20 +3213,91 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     };
   }
 
-  /// TRANSITIONS-SALLE : la salle prete prend la main de l'arche par un
-  /// voile qui s'efface ; toute sortie (volontaire ou subie, impasse
-  /// comprise) est un fondu court, jamais un moment de marque.
+  /// TRANSITIONS-SALLE : toute sortie (volontaire ou subie, impasse
+  /// comprise) est un fondu court, jamais un moment de marque. L'entree n'a
+  /// plus d'arche (SALLE-1C) : l'attente passe a la salle sans voile.
   FaconPassage _passage(Object avant, Object apres) {
-    if (avant == _EtapeSalle.attente && apres == _EtapeSalle.salle) {
-      final bool voile = _archeMontree;
-      _archeMontree = false;
-      return voile ? FaconPassage.voile : FaconPassage.aucune;
-    }
     if (avant == _EtapeSalle.salle &&
         (apres == _EtapeSalle.fin || apres == _EtapeSalle.refus)) {
       return FaconPassage.fondu;
     }
     return FaconPassage.aucune;
+  }
+
+  /// SALLE-1C : l'etape de l'entree que dit l'attente, ou `null` hors
+  /// attente (la salle, une impasse).
+  EtapeEntree? _etapeEntree() {
+    if (_enPreparation || _avantSalle != null) return null;
+    final PhaseSalle phase = VueSalle.depuis(
+      materielPret: _materielPret,
+      acces: _acces,
+      etatMoteur: _etatMoteur,
+      participants: _participants,
+      qualite: _qualite,
+      impasse: _impasse,
+    ).phase;
+    return switch (phase) {
+      PhaseSalle.materiel => EtapeEntree.materiel,
+      PhaseSalle.ouverture => EtapeEntree.ouverture,
+      PhaseSalle.connexion => EtapeEntree.connexion,
+      _ => null,
+    };
+  }
+
+  /// L'ecran d'attente : l'avant-salle de T-20 a T-5 ([ouverture]), et
+  /// l'entree en cours ([entree]). C'est UN seul ecran, au meme endroit de
+  /// l'arbre : l'essai de la camera et du micro y reste ouvert d'un instant a
+  /// l'autre. Le moteur n'ouvre ni camera ni micro en rejoignant (ils s'ouvrent
+  /// au geste) : l'essai est rendu quand l'ecran s'en va.
+  Widget _attenteSalle(
+    SessionState session, {
+    DateTime? ouverture,
+    EtapeEntree? entree,
+  }) {
+    // Revue du pilote (04/12/2026, point 6) : l'essai de la camera et du micro
+    // est offert a toute personne qui arrive en avant-salle (tuteur seul,
+    // direction compris) ; il reste sur l'appareil. A l'entree, l'image et le
+    // micro ne restent que pour qui parle : le serveur dit le reste.
+    final bool apercu =
+        entree == null ||
+        (!_sansMicro &&
+            (_suitLesCours(session) || session.role == AppRole.teacher));
+    return PageShell(
+      defilante: false,
+      actionsCoquille: false,
+      // L'attente porte son propre message hors ligne.
+      bandeauHorsLigne: const SizedBox.shrink(),
+      child: AvantSalleAncree(
+        key: const ValueKey<String>('salle-attente'),
+        // Sans heure d'ouverture (entree en cours), la salle est ouverte.
+        ouvertureUtc:
+            ouverture ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+        testerMateriel: apercu,
+        entree: entree,
+        // Revue finale du pilote (04/12/2026, point 3) : les conseils
+        // d'eleve et l'introduction selon la capacite de suivre le cours
+        // (eleve, ou adulte autonome), celle qui ouvre deja la preparation
+        // de l'eleve ; qui enseigne ou observe lit sa variante.
+        suitLeCours: _suitLesCours(session),
+        onRejoindre: () {
+          setState(() {
+            _avantSalle = null;
+          });
+          unawaited(_entrer());
+        },
+        onRetour: _rentrer,
+        // Revue du pilote (04/12/2026, points 3 et 5) : la regle de
+        // l'Accueil de l'eleve, mineur ou Interface guidee. Le billet le
+        // dit (Accueil de l'eleve, standard et Accessibilite ; tuteur pour
+        // son enfant) ; a defaut, l'age lu sur le serveur, celui que la
+        // salle lit deja (MA-TUTOIEMENT-1), ou l'Interface guidee du compte.
+        tutoiement:
+            widget.tutoiement ||
+            widget.interfaceGuidee ||
+            ref.watch(sessionProvider).interfaceMode == InterfaceMode.enfant ||
+            _ageDeLEleve().tutoiement,
+      ),
+    );
   }
 
   Widget _construireSalle(BuildContext context) {
@@ -3317,44 +3372,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // C1-FENETRE : l'avant-salle, de T-20 a T-5 (aucune connexion).
     final DateTime? ouvertureSalle = _avantSalle;
     if (ouvertureSalle != null) {
-      return PageShell(
-        defilante: false,
-        actionsCoquille: false,
-        // L'avant-salle porte son propre message hors ligne.
-        bandeauHorsLigne: const SizedBox.shrink(),
-        child: AvantSalleAncree(
-          ouvertureUtc: ouvertureSalle,
-          // Revue du pilote (04/12/2026, point 6) : l'essai de la camera et
-          // du micro est offert a toute personne qui arrive ici (tuteur seul,
-          // direction compris). Il reste sur l'appareil : rien n'est publie,
-          // aucun eleve n'est exige. Le bouton « Essayer » dit donc vrai
-          // partout.
-          testerMateriel: true,
-          // Revue finale du pilote (04/12/2026, point 3) : les conseils
-          // d'eleve et l'introduction selon la capacite de suivre le cours
-          // (eleve, ou adulte autonome), celle qui ouvre deja la preparation
-          // de l'eleve ; qui enseigne ou observe lit sa variante.
-          suitLeCours: _suitLesCours(session),
-          onRejoindre: () {
-            setState(() {
-              _avantSalle = null;
-            });
-            unawaited(_entrer());
-          },
-          onRetour: _rentrer,
-          // Revue du pilote (04/12/2026, points 3 et 5) : la regle de
-          // l'Accueil de l'eleve, mineur ou Interface guidee. Le billet le
-          // dit (Accueil de l'eleve, standard et Accessibilite ; tuteur pour
-          // son enfant) ; a defaut, l'age lu sur le serveur, celui que la
-          // salle lit deja (MA-TUTOIEMENT-1), ou l'Interface guidee du compte.
-          tutoiement:
-              widget.tutoiement ||
-              widget.interfaceGuidee ||
-              ref.watch(sessionProvider).interfaceMode ==
-                  InterfaceMode.enfant ||
-              _ageDeLEleve().tutoiement,
-        ),
-      );
+      return _attenteSalle(session, ouverture: ouvertureSalle);
     }
 
     // Les ecrans de sortie de la salle de seance (T7).
@@ -3434,6 +3452,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       );
     }
 
+    // SALLE-1C (E01, E02, E04) : l'attente de l'entree est l'avant-salle
+    // elle-meme, avec l'image et le micro de la personne devant elle et une
+    // phrase qui dit ce qu'on attend. Plus d'arche claire, plus d'ecran
+    // « Verification de votre micro ».
+    final EtapeEntree? entree = _etapeEntree();
+    if (entree != null) return _attenteSalle(session, entree: entree);
+
     // **`.value`, et surtout pas un filtrage par le type de l'AsyncValue**
     // (piege de l'etape 3, Riverpod 3). Les trois cas qui rendent `null` --
     // pas encore charge, lecture refusee, reseau coupe -- se disent de la meme
@@ -3488,12 +3513,6 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       impasse: _impasse,
     );
     final bool enImpasse = vue.phase == PhaseSalle.refus;
-    // TRANSITIONS-SALLE : l'arche tient la place de l'attente nue, le temps
-    // de l'attente reelle et pas plus ; l'attente finie, elle ne revient
-    // jamais sur cet ecran.
-    final bool arche = _archeAJouer && _attenteDe(vue) != null;
-    if (_attenteDe(vue) == null) _archeAJouer = false;
-    if (arche) _archeMontree = true;
     // SALLE-ENCRE-1 : les textes de la salle prennent l'encre du registre
     // `salle` (celle que `PageImmersive` pose en fond) pour TOUS les roles,
     // hors Mode Accessibilite aussi (`_encreSalle`). Ce drapeau ne garde que
@@ -3733,9 +3752,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             onQuitter: () => unawaited(_quitter(vue)),
           ),
           bandeau: _Bandeaux(vue: vue),
-          child: arche
-              ? const _ArcheDeLAttente()
-              : presentation != null
+          child: presentation != null
               ? _CorpsDocument(
                   vue: vue,
                   lignes: lignes,
@@ -3808,10 +3825,6 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                 onReessayer: _entrer,
                 onRentrer: _rentrer,
               )
-            // TRANSITIONS-SALLE : le moment de l'arche, pendant l'attente
-            // reelle seulement.
-            : arche
-            ? const _ArcheDeLAttente()
             // `ENS-03` : la surface de presentation de l'enseignant, en UN SEUL
             // point. Les deux conditions comptent. Le role vient du **jeton**
             // (`vue.role`), jamais de `sessionProvider.role` : c'est le jeton qui
@@ -3869,24 +3882,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 }
 
 /// TRANSITIONS-SALLE : les etapes d'un ecran de salle, pour ses passages.
-enum _EtapeSalle { preparation, attente, salle, refus, fin }
-
-/// TRANSITIONS-SALLE : l'arche a la place de la scene, avec les marges de la
-/// scene (rien ne touche le bord de l'ecran ni le bandeau).
-class _ArcheDeLAttente extends StatelessWidget {
-  const _ArcheDeLAttente();
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsetsDirectional.fromSTEB(
-      AppSpacing.lg,
-      0,
-      AppSpacing.lg,
-      AppSpacing.lg,
-    ),
-    child: EntreeArche(),
-  );
-}
+enum _EtapeSalle { preparation, salle, refus, fin }
 
 /// L'annonce de tete d'une pause qui commence.
 AnnonceGeste annoncePause() => AnnonceGeste(
@@ -4399,12 +4395,6 @@ class _Entete extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme textes = Theme.of(context).textTheme;
 
-    final String? attente = _attenteDe(vue);
-
-    if (attente != null) {
-      return Text(attente, style: _encreSalle(context, textes.labelLarge));
-    }
-
     final _EtatLien? etatDuLien = _etatDuLien(vue);
 
     // SALLE-200-1 : texte agrandi au-dela du seuil, l'en-tete se resserre en
@@ -4541,21 +4531,6 @@ class _Entete extends StatelessWidget {
   }
 }
 
-/// L'attente avant la salle, en mots, ou `null` une fois dedans.
-///
-/// Les trois attentes se disent par des mots differents : elles n'echouent
-/// pas pour les memes raisons, donc ne se corrigent pas de la meme facon.
-String? _attenteDe(VueSalle vue) => switch (vue.phase) {
-  PhaseSalle.materiel => t.salle.verificationMateriel,
-  PhaseSalle.ouverture => t.salle.ouverture,
-  PhaseSalle.connexion => t.salle.connexion,
-  PhaseSalle.enSalle ||
-  PhaseSalle.instable ||
-  PhaseSalle.reconnexion ||
-  PhaseSalle.retabli ||
-  PhaseSalle.refus => null,
-};
-
 /// L'etat du lien : le mot, le ton et, quand l'etat du lien est celui d'une
 /// seance qui se deroule, **l'etat de seance qu'il represente** (le type,
 /// jamais une comparaison de mots traduits).
@@ -4628,7 +4603,6 @@ class _EnteteControle extends StatelessWidget {
     // en fond) : un style du theme porte l'encre des surfaces claires, qui
     // ecrase le `DefaultTextStyle` de la coquille et disparait sur le fond.
     final AppColorPair salle = AppPalette.of(context).surfaceInverse;
-    final String? attente = _attenteDe(vue);
     final _EtatLien? lien = _etatDuLien(vue);
     // TB-RC (TB_RAPPORT §d n. 14) : en demonstration, le ruban d'angle
     // (`ReserveCoinFin`) ne recouvre jamais « Quitter » ; en production, la
@@ -4649,14 +4623,7 @@ class _EnteteControle extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: Semantics(
                 liveRegion: true,
-                child: attente != null
-                    ? Text(
-                        attente,
-                        style: salle.applyTo(
-                          textes.labelLarge ?? const TextStyle(),
-                        ),
-                      )
-                    : _pastilleDuLien(lien) ?? const SizedBox.shrink(),
+                child: _pastilleDuLien(lien) ?? const SizedBox.shrink(),
               ),
             ),
           ),
@@ -4688,14 +4655,7 @@ class _EnteteControle extends StatelessWidget {
               Ecart.vXs,
               Semantics(
                 liveRegion: true,
-                child: attente != null
-                    ? Text(
-                        attente,
-                        style: salle.applyTo(
-                          textes.labelLarge ?? const TextStyle(),
-                        ),
-                      )
-                    : _pastilleDuLien(lien) ?? const SizedBox.shrink(),
+                child: _pastilleDuLien(lien) ?? const SizedBox.shrink(),
               ),
             ],
           ),

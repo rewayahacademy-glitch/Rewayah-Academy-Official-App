@@ -273,7 +273,7 @@ void main() {
       findsNothing,
     );
     // L'essai est ouvert pendant l'attente.
-    await _toucher(tester, 'avant-salle-essayer');
+    // SALLE-1C : l'essai s'ouvre a l'arrivee, sans geste.
     await tester.pump();
     await tester.pump();
     expect(essai.ouvertes, hasLength(1));
@@ -286,9 +286,13 @@ void main() {
     await _toucher(tester, 'avant-salle-rejoindre');
     await tester.pump();
     await tester.pump();
-    // La camera et le micro sont liberes AVANT d'entrer dans la salle.
-    expect(essai.ouvertes.single.fermee, isTrue);
+    // SALLE-1C : l'image et le micro restent devant la personne pendant
+    // l'entree (le moteur n'ouvre ni l'un ni l'autre en rejoignant) ; ils sont
+    // rendus quand l'ecran s'en va.
     expect(entrees, 1);
+    expect(essai.ouvertes.single.fermee, isFalse);
+    await tester.pumpWidget(const SizedBox());
+    expect(essai.ouvertes.single.fermee, isTrue);
   });
 
   // Relecture du pilote (03/12/2026, point 4) : un appareil mis en veille a
@@ -365,7 +369,6 @@ void main() {
       ],
     );
     await _monter(tester, essai: essai);
-    await _toucher(tester, 'avant-salle-essayer');
     await tester.pump();
     await tester.pump();
     expect(find.byKey(const ValueKey<String>('faux-apercu')), findsOneWidget);
@@ -390,7 +393,6 @@ void main() {
   ) async {
     _horlogeZero = tester.binding.clock.now();
     await _monter(tester, essai: _FauxEssai(avecCamera: false));
-    await _toucher(tester, 'avant-salle-essayer');
     await tester.pump();
     await tester.pump();
     expect(
@@ -414,7 +416,6 @@ void main() {
         cameraRefusee: true,
       );
       await _monter(tester, essai: essai, tutoiement: tutoiement);
-      await _toucher(tester, 'avant-salle-essayer');
       await tester.pump();
       await tester.pump();
       expect(
@@ -453,7 +454,6 @@ void main() {
       (WidgetTester tester) async {
         _horlogeZero = tester.binding.clock.now();
         await _monter(tester, essai: _FauxEssai(echec: cas.$1));
-        await _toucher(tester, 'avant-salle-essayer');
         await tester.pump();
         await tester.pump();
         expect(find.text(cas.$2), findsOneWidget);
@@ -580,7 +580,12 @@ void main() {
       find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
       findsNothing,
     );
-    expect(niveau('avant-salle-essayer'), NiveauAction.principale);
+    // SALLE-1C : l'essai s'ouvre seul, il n'y a plus de bouton « Essayer »
+    // tant qu'on ne l'a pas arrete ; hors ligne, aucun bouton plein.
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-essayer')),
+      findsNothing,
+    );
     verifierUnSeulBoutonPlein(tester);
 
     reseau.add(false);
@@ -591,7 +596,10 @@ void main() {
       findsNothing,
     );
     expect(niveau('avant-salle-rejoindre'), NiveauAction.principale);
-    expect(niveau('avant-salle-essayer'), NiveauAction.secondaire);
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-essayer')),
+      findsNothing,
+    );
     verifierUnSeulBoutonPlein(tester);
     await tester.pumpWidget(const SizedBox());
   });
