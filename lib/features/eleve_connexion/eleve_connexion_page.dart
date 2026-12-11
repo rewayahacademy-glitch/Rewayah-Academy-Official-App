@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,7 +16,9 @@ import '../../core/icons/app_icons.dart';
 import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_gabarit.dart';
+import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_palette.dart';
+import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
@@ -22,6 +26,7 @@ import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pin_pad.dart';
+import '../../core/widgets/pressable.dart';
 import '../foyer/photo_eleve.dart';
 import 'saisie_code_page.dart';
 
@@ -53,6 +58,13 @@ enum MomentConnexionEleve {
   ouverture,
 }
 
+/// Largeur de la colonne du choix des profils : quatre cartes de 180 de large
+/// tiennent sur une rangee (maquette `famille/eleve.html`).
+const double _largeurChoix = 800;
+
+/// Largeur de la colonne du code : le pave reste un pave, jamais etire.
+const double _largeurCode = 480;
+
 /// `ELV-01` : l'appareil de l'eleve, partage ou non (`/connexion/eleve`).
 ///
 /// **Choix du profil, puis code personnel.** Sur un appareil deja connecte,
@@ -79,6 +91,20 @@ class EleveConnexionPage extends ConsumerStatefulWidget {
   /// La cle de la carte d'un profil.
   static Key carteKey(String profilId) =>
       ValueKey<String>('eleve-connexion-profil-$profilId');
+
+  /// La cle de la colonne centree du choix et du code.
+  static const Key colonneKey = ValueKey<String>('eleve-connexion-colonne');
+
+  /// La cle de la carte « Ajouter un profil sur cet appareil ».
+  static const Key ajouterKey = ValueKey<String>('eleve-connexion-ajouter');
+
+  /// La cle du lien « Changer de profil » du code.
+  static const Key changerProfilKey = ValueKey<String>(
+    'eleve-connexion-changer-profil',
+  );
+
+  /// La cle du lien « Je suis le tuteur ».
+  static const Key tuteurKey = ValueKey<String>('eleve-connexion-tuteur');
 
   /// La cle du message d'erreur du moment courant.
   static const Key messageKey = ValueKey<String>('eleve-connexion-message');
@@ -421,10 +447,12 @@ class _EleveConnexionPageState extends ConsumerState<EleveConnexionPage> {
       MomentConnexionEleve.chargement || MomentConnexionEleve.saisieCode =>
         Center(child: Text(t.commun.chargement)),
       MomentConnexionEleve.choixProfil => _ChoixProfil(
+        titre: t.eleveConnexion.choisirProfil,
         profils: _profils,
         message: _message,
         onProfil: (ProfilLocal p) => unawaited(_choisirProfil(p)),
         onAjouter: () => _versSaisie(depuisProfils: true),
+        onTuteur: () => _routeur?.go(Routes.connexion),
       ),
       MomentConnexionEleve.vide => EtatSysteme(
         nature: NatureEtat.aucunResultat,
@@ -437,12 +465,12 @@ class _EleveConnexionPageState extends ConsumerState<EleveConnexionPage> {
       MomentConnexionEleve.confirmationCode ||
       MomentConnexionEleve.saisieCodePersonnel ||
       MomentConnexionEleve.ouverture => _Pave(
+        titre: titre,
         profil: choisi,
         moment: _moment,
         enErreur: _erreurCode,
         message: _message,
         aideOubli: _aideOubli,
-        plusieursProfils: _profils.length > 1,
         onComplet: (String code) => unawaited(
           _moment == MomentConnexionEleve.saisieCodePersonnel
               ? _verifierCode(code)
@@ -455,6 +483,35 @@ class _EleveConnexionPageState extends ConsumerState<EleveConnexionPage> {
         onNouveauCode: () => _versSaisie(depuisProfils: true),
       ),
     };
+
+    // L9 (maquettes, 11/12/2026) : le choix du profil et le code se posent
+    // **sans carte**, centres, sur toutes les largeurs : un grand titre, des
+    // cibles larges, un seul geste a la fois (comme Duolingo ABC et Khan Academy
+    // Kids). Le chargement, l'etat vide et les deux autres ecrans de l'appareil
+    // (saisie, scanner) gardent leur composition d'avant.
+    final bool ecranLibre = switch (_moment) {
+      MomentConnexionEleve.choixProfil ||
+      MomentConnexionEleve.creationCode ||
+      MomentConnexionEleve.confirmationCode ||
+      MomentConnexionEleve.saisieCodePersonnel ||
+      MomentConnexionEleve.ouverture => true,
+      _ => false,
+    };
+    if (ecranLibre) {
+      final bool choix = _moment == MomentConnexionEleve.choixProfil;
+      return PageShell(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            key: EleveConnexionPage.colonneKey,
+            constraints: BoxConstraints(
+              maxWidth: choix ? _largeurChoix : _largeurCode,
+            ),
+            child: contenu,
+          ),
+        ),
+      );
+    }
 
     // Telephone : a meme la page. Tablette et bureau : le panneau centre
     // commun aux trois taches de l'appareil eleve (saisie, scanner, ici), dont
@@ -495,91 +552,217 @@ class _Message extends StatelessWidget {
   );
 }
 
+/// Le choix du profil (maquette `famille/eleve.html`, « Qui apprend
+/// aujourd'hui ? ») : un titre centre, une phrase, des cartes larges (les
+/// profils, puis « Ajouter un profil » en pointille), et en dessous le seul
+/// autre chemin, « Je suis le tuteur ». Une rangee de quatre sur bureau, deux
+/// sur telephone, une seule a 150 % de texte et plus.
 class _ChoixProfil extends StatelessWidget {
   const _ChoixProfil({
+    required this.titre,
     required this.profils,
     required this.message,
     required this.onProfil,
     required this.onAjouter,
+    required this.onTuteur,
   });
 
+  final String titre;
   final List<ProfilLocal> profils;
   final String? message;
   final void Function(ProfilLocal profil) onProfil;
   final VoidCallback onAjouter;
+  final VoidCallback onTuteur;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    // Deux colonnes, comme les cartes de choix de l'admission ; a 150 % de
-    // texte et plus, une seule (repli en pile).
     final bool pile =
         MediaQuery.textScalerOf(context).scale(1) >=
         AppGabarit.seuilTexteColonne;
-    final int colonnes = pile ? 1 : 2;
 
-    final List<Widget> rangees = <Widget>[];
-    for (int i = 0; i < profils.length; i += colonnes) {
-      final List<ProfilLocal> rangee = profils.sublist(
-        i,
-        i + colonnes > profils.length ? profils.length : i + colonnes,
-      );
-      rangees.add(
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              for (int j = 0; j < colonnes; j++) ...<Widget>[
-                if (j > 0) Ecart.hLg,
-                Expanded(
-                  child: j < rangee.length
-                      ? _CarteProfil(
-                          profil: rangee[j],
-                          onPress: () => onProfil(rangee[j]),
-                        )
-                      : const SizedBox.shrink(),
+    return LayoutBuilder(
+      builder: (BuildContext _, BoxConstraints contraintes) {
+        // Quatre cartes d'au moins 150 de large sur une rangee ; deux sur
+        // telephone ; une seule quand le texte est tres agrandi.
+        final int place = pile
+            ? 1
+            : (contraintes.maxWidth / 170).floor().clamp(2, 4);
+        final int colonnes = math.min(place, profils.length + 1);
+        final List<Widget> cartes = <Widget>[
+          for (final ProfilLocal p in profils)
+            _CarteProfil(profil: p, onPress: () => onProfil(p)),
+          _CarteAjouter(onPress: onAjouter),
+        ];
+        final List<Widget> rangees = <Widget>[];
+        for (int i = 0; i < cartes.length; i += colonnes) {
+          rangees.add(
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                // Une rangee incomplete reste centree : jamais une carte
+                // collee a un bord avec du vide a cote.
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  for (int j = 0; j < colonnes; j++) ...<Widget>[
+                    if (j > 0) Ecart.hLg,
+                    Expanded(
+                      child: i + j < cartes.length
+                          ? cartes[i + j]
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Semantics(
+              header: true,
+              child: Text(
+                titre,
+                textAlign: TextAlign.center,
+                style: palette.inkStrong.applyTo(
+                  textes.headlineMedium ?? const TextStyle(),
                 ),
-              ],
+              ),
+            ),
+            Ecart.vSm,
+            Text(
+              t.eleveConnexion.profils.phrase,
+              textAlign: TextAlign.center,
+              style: palette.inkMuted.applyTo(
+                textes.bodyLarge ?? const TextStyle(),
+              ),
+            ),
+            Ecart.vXxl,
+            for (int i = 0; i < rangees.length; i++) ...<Widget>[
+              if (i > 0) Ecart.vLg,
+              rangees[i],
             ],
-          ),
-        ),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Text(
-          t.eleveConnexion.profils.phrase,
-          style: palette.inkMuted.applyTo(
-            textes.bodyLarge ?? const TextStyle(),
-          ),
-        ),
-        Ecart.vXxl,
-        for (int i = 0; i < rangees.length; i++) ...<Widget>[
-          if (i > 0) Ecart.vLg,
-          rangees[i],
-        ],
-        if (message != null) ...<Widget>[Ecart.vXl, _Message(message!)],
-        Ecart.vXxl,
-        ActionPrincipale(
-          libelle: t.eleveConnexion.profils.ajouter,
-          niveau: NiveauAction.secondaire,
-          prefixe: Icon(AppIcons.ajouter.repos),
-          onPress: onAjouter,
-        ),
-        Ecart.vSm,
-        Text(
-          t.eleveConnexion.profils.ajouterLegende,
-          textAlign: TextAlign.center,
-          style: palette.inkMuted.applyTo(
-            textes.bodySmall ?? const TextStyle(),
-          ),
-        ),
-      ],
+            if (message != null) ...<Widget>[Ecart.vXl, _Message(message!)],
+            Ecart.vXxl,
+            Align(
+              child: IntrinsicWidth(
+                child: ActionPrincipale(
+                  key: EleveConnexionPage.tuteurKey,
+                  libelle: t.eleveConnexion.profils.tuteur,
+                  niveau: NiveauAction.tertiaire,
+                  fleche: true,
+                  pleineLargeur: false,
+                  onPress: onTuteur,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
+}
+
+/// « Ajouter un profil sur cet appareil » : une carte au contour en
+/// pointille, sœur des cartes de profil (meme hauteur, meme cible), avec la
+/// legende qui dit d'ou vient le code.
+class _CarteAjouter extends StatelessWidget {
+  const _CarteAjouter({required this.onPress});
+
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final TextTheme textes = Theme.of(context).textTheme;
+    final AppMetriques metriques = AppMetriques.of(context);
+    return Pressable.selon(
+      key: EleveConnexionPage.ajouterKey,
+      onPress: onPress,
+      libelleSemantique:
+          '${t.eleveConnexion.profils.ajouter}. '
+          '${t.eleveConnexion.profils.ajouterLegende}',
+      respecterCibleTactile: false,
+      arrondiFocus: AppRadius.arrondiMd,
+      constructeur: (BuildContext contexte, EtatPression etat) => CustomPaint(
+        foregroundPainter: _ContourPointille(
+          couleur: palette.borderStrong.asBorderSide(width: 2).color,
+        ),
+        child: Container(
+          constraints: BoxConstraints(minHeight: metriques.cibleTactile),
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          alignment: Alignment.center,
+          child: ExcludeSemantics(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                IconTheme(
+                  data: palette.inkMuted.asIconTheme(size: AppSpacing.xxxl),
+                  child: Icon(AppIcons.ajouter.repos),
+                ),
+                Ecart.vSm,
+                Text(
+                  t.eleveConnexion.profils.ajouter,
+                  textAlign: TextAlign.center,
+                  style: palette.inkStrong.applyTo(
+                    textes.titleSmall ?? const TextStyle(),
+                  ),
+                ),
+                Ecart.vXs,
+                Text(
+                  t.eleveConnexion.profils.ajouterLegende,
+                  textAlign: TextAlign.center,
+                  style: palette.inkMuted.applyTo(
+                    textes.bodySmall ?? const TextStyle(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Le contour en pointille d'une carte (rayon des cartes, trait de 2).
+class _ContourPointille extends CustomPainter {
+  const _ContourPointille({required this.couleur});
+
+  final Color couleur;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint trait = Paint()
+      ..color = couleur
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    final Path contour = Path()
+      ..addRRect(
+        AppRadius.arrondiMd.toRRect(Offset.zero & size).deflate(1),
+      );
+    const double plein = 6;
+    const double vide = 5;
+    for (final ui.PathMetric mesure in contour.computeMetrics()) {
+      double position = 0;
+      while (position < mesure.length) {
+        canvas.drawPath(
+          mesure.extractPath(
+            position,
+            math.min(position + plein, mesure.length),
+          ),
+          trait,
+        );
+        position += plein + vide;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ContourPointille ancien) => ancien.couleur != couleur;
 }
 
 /// La carte d'un profil : l'initiale (ou la photo), le prenom, une grande
@@ -619,24 +802,25 @@ class _CarteProfil extends StatelessWidget {
 
 class _Pave extends StatelessWidget {
   const _Pave({
+    required this.titre,
     required this.profil,
     required this.moment,
     required this.enErreur,
     required this.message,
     required this.aideOubli,
-    required this.plusieursProfils,
     required this.onComplet,
     required this.onChangerProfil,
     required this.onOubli,
     required this.onNouveauCode,
   });
 
+  /// « Bonjour Mariam » : le seul nom de l'ecran, sous le portrait.
+  final String? titre;
   final ProfilLocal? profil;
   final MomentConnexionEleve moment;
   final bool enErreur;
   final String? message;
   final bool aideOubli;
-  final bool plusieursProfils;
   final void Function(String code) onComplet;
   final VoidCallback onChangerProfil;
   final VoidCallback onOubli;
@@ -657,30 +841,55 @@ class _Pave extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        // L9 : « Changer de profil » en haut, au bord de debut, a la place du
+        // disque retour et du lien du bas : un seul chemin pour revenir. Il
+        // disparait pendant l'ouverture, qu'on ne quitte pas en vol.
+        if (!ouverture)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: IntrinsicWidth(
+              child: ActionPrincipale(
+                key: EleveConnexionPage.changerProfilKey,
+                libelle: p.changerProfil,
+                niveau: NiveauAction.tertiaire,
+                pleineLargeur: false,
+                prefixe: Icon(AppIcons.retour.repos),
+                onPress: onChangerProfil,
+              ),
+            ),
+          ),
+        Ecart.vMd,
+        // AVATAR-1 : avatar centre, « Bonjour Mariam » centre dessous, sur le
+        // meme axe : le seul nom de l'ecran.
         if (profil != null)
           Center(
-            // AVATAR-1 : avatar centre, prenom centre dessous.
-            child: AvatarNom.vertical(
-              prenom: profil!.prenom,
-              diametre: AppAvatar.grand,
-              avatar: PhotoEleve(
+            child: Semantics(
+              header: true,
+              child: AvatarNom.vertical(
                 prenom: profil!.prenom,
-                cleAvatar: null,
-                personneId: profil!.id,
+                nom: titre,
                 diametre: AppAvatar.grand,
+                avatar: PhotoEleve(
+                  prenom: profil!.prenom,
+                  cleAvatar: null,
+                  personneId: profil!.id,
+                  diametre: AppAvatar.grand,
+                ),
+                styleNom: palette.inkStrong.applyTo(
+                  textes.headlineMedium ?? const TextStyle(),
+                ),
               ),
-              styleNom: Theme.of(context).textTheme.titleMedium,
             ),
           ),
         // En saisie, le pave porte deja sa consigne parlee (« Entre ton
         // code ») : la repeter au-dessus faisait doublon (planche contre E3).
         if (consigne != null) ...<Widget>[
-          Ecart.vLg,
+          Ecart.vSm,
           Text(
             consigne,
             textAlign: TextAlign.center,
             style: palette.inkStrong.applyTo(
-              textes.titleLarge ?? const TextStyle(),
+              textes.titleMedium ?? const TextStyle(),
             ),
           ),
         ],
@@ -688,7 +897,7 @@ class _Pave extends StatelessWidget {
         // fois ») : la grille ne change pas de place entre les deux.
         if (moment == MomentConnexionEleve.creationCode ||
             moment == MomentConnexionEleve.confirmationCode) ...<Widget>[
-          Ecart.vSm,
+          Ecart.vXs,
           Text(
             p.creerPhrase,
             textAlign: TextAlign.center,
@@ -698,7 +907,7 @@ class _Pave extends StatelessWidget {
           ),
         ],
         if (message != null) ...<Widget>[Ecart.vMd, _Message(message!)],
-        Ecart.vXl,
+        Ecart.vLg,
         if (ouverture)
           Semantics(
             liveRegion: true,
@@ -720,41 +929,37 @@ class _Pave extends StatelessWidget {
             onCodeComplet: onComplet,
             enErreur: enErreur,
             longueur: CodeLocal.longueur,
+            // 76 de cote ; 64 sur une fenetre de moins de 840 de haut (un
+            // ordinateur de 800) : les quatre rangees tiennent sans defiler.
+            coteMax: MediaQuery.sizeOf(context).height < 840 ? 64 : 76,
           ),
-        if (!ouverture) ...<Widget>[
+        if (!ouverture &&
+            moment == MomentConnexionEleve.saisieCodePersonnel) ...<Widget>[
           Ecart.vXl,
-          if (moment == MomentConnexionEleve.saisieCodePersonnel) ...<Widget>[
-            ActionPrincipale(
-              libelle: p.oublie,
-              niveau: NiveauAction.tertiaire,
-              onPress: onOubli,
-            ),
-            if (aideOubli) ...<Widget>[
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  p.oubliePhrase,
-                  textAlign: TextAlign.center,
-                  style: palette.inkMuted.applyTo(
-                    textes.bodyMedium ?? const TextStyle(),
-                  ),
+          ActionPrincipale(
+            libelle: p.oublie,
+            niveau: NiveauAction.tertiaire,
+            onPress: onOubli,
+          ),
+          if (aideOubli) ...<Widget>[
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                p.oubliePhrase,
+                textAlign: TextAlign.center,
+                style: palette.inkMuted.applyTo(
+                  textes.bodyMedium ?? const TextStyle(),
                 ),
               ),
-              Ecart.vSm,
-              ActionPrincipale(
-                libelle: p.oublieAction,
-                niveau: NiveauAction.secondaire,
-                onPress: onNouveauCode,
-              ),
-              Ecart.vSm,
-            ],
-          ],
-          if (plusieursProfils)
-            ActionPrincipale(
-              libelle: p.changerProfil,
-              niveau: NiveauAction.tertiaire,
-              onPress: onChangerProfil,
             ),
+            Ecart.vSm,
+            ActionPrincipale(
+              libelle: p.oublieAction,
+              niveau: NiveauAction.secondaire,
+              onPress: onNouveauCode,
+            ),
+            Ecart.vSm,
+          ],
         ],
       ],
     );

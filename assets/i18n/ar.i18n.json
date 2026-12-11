@@ -12567,11 +12567,12 @@
   "eleveConnexion": {
     "entrerCode": "لدي رمز",
     "scanner": "مسح المربع",
-    "choisirProfil": "من أنت؟",
+    "choisirProfil": "من يتعلّم اليوم؟",
     "profils": {
       "phrase": "المس اسمك للمتابعة.",
       "ajouter": "إضافة ملف على هذا الجهاز",
       "ajouterLegende": "بالرمز الذي يعرضه وليّ الأمر",
+      "tuteur": "أنا وليّ الأمر",
       "profilLibelle": "المتابعة باسم ⁨{quePrenom}⁩",
       "videTitre": "لا ملف على هذا الجهاز",
       "vide": "لاستخدام هذا الجهاز، يجب أن يعرض وليّ الأمر رمزًا جديدًا على جهازه.",

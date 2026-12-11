@@ -65,9 +65,10 @@ const double seuilDeuxColonnesAccueil = 840;
 ///
 /// Une colonne ; deux a partir de [seuilDeuxColonnesAccueil] de largeur
 /// utile divisee par le facteur de texte (fiche ELV-02-MA) : la salutation
-/// et la seance gardent toute la largeur, puis « Avant le prochain cours » a
-/// cote de « Lire le Coran » et de l'aide, lus dans cet ordre. Hors contenu
-/// (chargement mis a part), une seule colonne. Deux formes :
+/// garde toute la largeur ; a gauche (3/5) la seance, puis « Lire le Coran »
+/// et l'aide ; a droite (2/5) « Avant le prochain cours », lus dans cet ordre
+/// (L9, maquettes, 11/12/2026). Hors contenu (chargement mis a part), une
+/// seule colonne. Deux formes :
 ///
 /// - [AccueilAccessibilite.new] recoit ses donnees (tests de composant) ;
 /// - [AccueilAccessibilite.lu] les lit dans [donneesAccueilAccessibiliteProvider]
@@ -313,7 +314,9 @@ class AccueilAccessibilite extends ConsumerWidget {
 }
 
 /// La rangee des deux colonnes : [gauche] puis [droite], lues et parcourues
-/// au clavier dans cet ordre (MA-3).
+/// au clavier dans cet ordre (MA-3). L9 (maquettes, 11/12/2026) : la Classe
+/// prend les trois cinquiemes, ce qu'il y a a faire avant le cours les deux
+/// autres (maquette `famille/eleve.html`, ordinateur 1280 et 1440).
 class _DeuxColonnes extends StatelessWidget {
   const _DeuxColonnes({required this.gauche, required this.droite});
 
@@ -325,9 +328,9 @@ class _DeuxColonnes extends StatelessWidget {
     key: AccueilAccessibilite.cleDeuxColonnes,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: <Widget>[
-      Expanded(child: gauche),
+      Expanded(flex: 3, child: gauche),
       const SizedBox(width: AppSpacing.xxl),
-      Expanded(child: droite),
+      Expanded(flex: 2, child: droite),
     ],
   );
 }
@@ -359,7 +362,7 @@ class _Salutation extends StatelessWidget {
       child: TexteSansCoupure(
         _insecable(context, t.accessibilite.accueil.salutation(prenom: prenom)),
         style: palette.inkStrong.applyTo(
-          textes.headlineSmall ?? const TextStyle(),
+          textes.headlineMedium ?? const TextStyle(),
         ),
       ),
     );
@@ -410,6 +413,39 @@ class _Haut extends StatelessWidget {
       pleineLargeur: mobile,
     );
 
+    // La Classe et sa prochaine seance : le geste principal de l'ecran.
+    final List<Widget> seance = <Widget>[
+      SectionHeader(titre: t.accessibilite.accueil.prochaineSeance),
+      Ecart.vMd,
+      CarteSession(
+        espace: espace,
+        // NAV-REFONTE 2c : la meme fonction pure, avec les entrees de cet
+        // ecran (dette ecrite : sa lecture n'est pas encore celle de
+        // `entreeGroupeProvider`).
+        emplacement: CarteSession.emplacementPour(
+          espace: espace,
+          horsLigne: horsLigne,
+          tutoiement: tutoiement,
+        ),
+        entreeRetiree: accesFerme,
+        // Seances fermees : `entreeRetiree` retire le bouton, jamais grise.
+        onRejoindre: onRejoindre,
+        tutoiement: tutoiement,
+        // Hors ligne, l'emplacement devient une ligne d'etat avec
+        // « Reessayer » (D9), jamais un bouton grise ; le bandeau de
+        // `PageShell` dit pourquoi.
+        horsLigne: horsLigne,
+        onReessayer: onReessayer,
+        identite: _IdentiteClasse(identite: espace.identite),
+        actionHorsEntree: mobile
+            ? voirClasse
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: <Widget>[voirClasse],
+              ),
+      ),
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -425,43 +461,26 @@ class _Haut extends StatelessWidget {
         ],
         _Salutation(prenom: prenom),
         const SizedBox(height: AppSpacing.xxxl),
-        SectionHeader(titre: t.accessibilite.accueil.prochaineSeance),
-        Ecart.vMd,
-        CarteSession(
-          espace: espace,
-          // NAV-REFONTE 2c : la meme fonction pure, avec les entrees de cet
-          // ecran (dette ecrite : sa lecture n'est pas encore celle de
-          // `entreeGroupeProvider`).
-          emplacement: CarteSession.emplacementPour(
-            espace: espace,
-            horsLigne: horsLigne,
-            tutoiement: tutoiement,
-          ),
-          entreeRetiree: accesFerme,
-          // Seances fermees : `entreeRetiree` retire le bouton, jamais grise.
-          onRejoindre: onRejoindre,
-          tutoiement: tutoiement,
-          // Hors ligne, l'emplacement devient une ligne d'etat avec
-          // « Reessayer » (D9), jamais un bouton grise ; le bandeau de
-          // `PageShell` dit pourquoi.
-          horsLigne: horsLigne,
-          onReessayer: onReessayer,
-          identite: _IdentiteClasse(identite: espace.identite),
-          actionHorsEntree: mobile
-              ? voirClasse
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: <Widget>[voirClasse],
-                ),
-        ),
-        Ecart.vSection,
-        if (aCote case final Widget droite)
+        if (aCote case final Widget lireEtAide)
+          // L9 : a gauche la Classe, puis le Coran et l'aide ; a droite ce
+          // qu'il y a a faire avant le cours.
           _DeuxColonnes(
-            gauche: _Taches(espace: espace, onTache: onTache),
-            droite: droite,
+            gauche: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                ...seance,
+                Ecart.vSection,
+                lireEtAide,
+              ],
+            ),
+            droite: _Taches(espace: espace, onTache: onTache),
           )
-        else
+        else ...<Widget>[
+          ...seance,
+          Ecart.vSection,
           _Taches(espace: espace, onTache: onTache),
+        ],
       ],
     );
   }
@@ -508,21 +527,31 @@ class _Squelette extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget? droite = aCote;
+    final Widget? lireEtAide = aCote;
+    final List<Widget> seance = <Widget>[
+      const Skeleton(hauteur: AppSpacing.xxl),
+      Ecart.vMd,
+      const Skeleton.tuileBento(hauteur: AppPage.hauteurChoix * 2),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         const Skeleton(hauteur: AppSpacing.xxxl),
         const SizedBox(height: AppSpacing.xxxl),
-        const Skeleton(hauteur: AppSpacing.xxl),
-        Ecart.vMd,
-        const Skeleton.tuileBento(hauteur: AppPage.hauteurChoix * 2),
-        Ecart.vSection,
-        if (droite == null)
-          const Skeleton.liste()
-        else
-          _DeuxColonnes(gauche: const Skeleton.liste(), droite: droite),
+        if (lireEtAide == null) ...<Widget>[
+          ...seance,
+          Ecart.vSection,
+          const Skeleton.liste(),
+        ] else
+          _DeuxColonnes(
+            gauche: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[...seance, Ecart.vSection, lireEtAide],
+            ),
+            droite: const Skeleton.liste(),
+          ),
       ],
     );
   }

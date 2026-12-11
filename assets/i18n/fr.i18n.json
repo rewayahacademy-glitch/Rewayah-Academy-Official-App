@@ -2737,11 +2737,12 @@
   "eleveConnexion": {
     "entrerCode": "J'ai un code",
     "scanner": "Scanner le carré",
-    "choisirProfil": "Qui es-tu\u00a0?",
+    "choisirProfil": "Qui apprend aujourd'hui\u00a0?",
     "profils": {
       "phrase": "Touche ton prénom pour continuer.",
       "ajouter": "Ajouter un profil sur cet appareil",
       "ajouterLegende": "Avec le code affiché par le tuteur",
+      "tuteur": "Je suis le tuteur",
       "profilLibelle": "Continuer en tant {quePrenom}",
       "videTitre": "Aucun profil sur cet appareil",
       "vide": "Pour utiliser cet appareil, le tuteur doit afficher un nouveau code sur son propre appareil.",
