@@ -365,8 +365,10 @@ Future<void> _monterSalle(
         // **ou mene la sortie**, pas ce que le cahier montre --
         // `test/features/cahier_test.dart` s'en charge, et le brancher pour de
         // vrai obligerait ce fichier a surcharger les lectures du cahier.
+        // POINT-DE-SEANCE (11/12/2026) : la sortie mene au point de fin de
+        // seance, qui remplace le cahier ; meme talon nomme.
         GoRoute(
-          path: '${Routes.enseignantSeance}/:seanceId/cahier',
+          path: '${Routes.enseignantSeance}/:seanceId/point',
           builder: (BuildContext _, GoRouterState etat) =>
               Text('cahier de ${etat.pathParameters['seanceId']}'),
         ),

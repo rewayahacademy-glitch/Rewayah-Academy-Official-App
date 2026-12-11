@@ -137,16 +137,16 @@ void main() {
         routes: <RouteBase>[
           GoRoute(path: '/', builder: (_, _) => const SizedBox()),
           GoRoute(
-            path: '${Routes.enseignantSeance}/:seanceId/cahier',
+            path: '${Routes.enseignantSeance}/:seanceId/point',
             builder: (_, _) => const SizedBox(),
           ),
         ],
       );
-      expect(cheminCahierOuvrable(sansCahier.configuration, 's1'), isNull);
-      expect(cheminCahierOuvrable(avecCahier.configuration, ''), isNull);
+      expect(cheminPointOuvrable(sansCahier.configuration, 's1'), isNull);
+      expect(cheminPointOuvrable(avecCahier.configuration, ''), isNull);
       expect(
-        cheminCahierOuvrable(avecCahier.configuration, 's1'),
-        Routes.cahierPour('s1'),
+        cheminPointOuvrable(avecCahier.configuration, 's1'),
+        Routes.pointSeancePour('s1'),
       );
     });
   });
@@ -190,7 +190,7 @@ void main() {
         expect(tester.takeException(), isNull);
         for (final String texte in <String>[
           'Séance terminée',
-          'Le cahier de transmission est prêt avec les informations de la séance.',
+          "Le point de fin de séance vous attend. Tant qu'il manque, la paie du mois attend.",
           'Sayyid Ibrahim',
           'Fin',
           // HEURE-PROFIL : sans fuseau de profil lu (ce test), l'heure est
@@ -198,9 +198,9 @@ void main() {
           '18:45 · Heure de cet appareil',
           '2 élèves présents',
           'sur 3 inscrits',
-          'Cahier de transmission',
-          'À compléter',
-          'Ouvrir le cahier de transmission',
+          'Point de fin de séance',
+          'À écrire',
+          'Écrire le point de fin de séance',
           'Revenir à ma journée',
         ]) {
           expect(find.text(texte), findsWidgets, reason: texte);
@@ -258,7 +258,7 @@ void main() {
         expect(bouton.left, greaterThan(carte.right));
         expect(bouton.top, lessThan(carte.bottom));
         expect(
-          find.widgetWithText(LienFleche, 'Ouvrir le cahier de transmission'),
+          find.widgetWithText(LienFleche, 'Écrire le point de fin de séance'),
           findsOneWidget,
         );
         expect(
@@ -284,7 +284,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text(t.commun.reessayer), findsNothing);
-        expect(find.text('Ouvrir le cahier de transmission'), findsNothing);
+        expect(find.text('Écrire le point de fin de séance'), findsNothing);
         expect(
           find.text(t.salle.fin.enseignant.revenirJournee),
           findsOneWidget,
@@ -325,7 +325,7 @@ void main() {
         expect(vue.voitRecapitulatifFin, isFalse);
         await _monterFin(tester, const Size(1440, 900), vue: vue);
         expect(find.byKey(_recap), findsNothing);
-        expect(find.text('Ouvrir le cahier de transmission'), findsNothing);
+        expect(find.text('Écrire le point de fin de séance'), findsNothing);
       }
       // La demonstration : fin eleve = CLV-09, sans recapitulatif.
       fixerVueCapture(tester, const Size(1440, 900), 1);
