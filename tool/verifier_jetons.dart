@@ -388,6 +388,42 @@ bool _estDifferee(
   ).hasMatch(sourcePolicesDifferees);
 }
 
+/// GARDE-FOUS-COHERENCE (11/12/2026) : l'ombre de la barre basse flottante
+/// (`AppElevation.barreBasse`) n'appartient qu'a la barre ; hors du theme,
+/// chaque usage est un ecart.
+final RegExp _ombreBarre = RegExp(r'\bAppElevation\s*\.\s*barreBasse\b');
+
+/// GARDE-FOUS-COHERENCE (11/12/2026) : `AppPalette.claire()` force la palette
+/// claire quel que soit le theme ; hors du theme, la couleur doit venir de
+/// `AppPalette.of(context)` ou d'un jeton qui ne change pas d'un theme a
+/// l'autre.
+final RegExp _palettClaire = RegExp(r'\bAppPalette\s*\.\s*claire\s*\(');
+
+/// Socle des deux regles ci-dessus : les usages presents dans `main` au
+/// 11/12/2026, par fichier et en nombre. **Ce nombre ne monte jamais** : on
+/// le baisse (ou on retire la ligne) quand un usage disparait. Un fichier
+/// absent n'a droit a aucun usage.
+const Map<String, Map<String, int>> socleJetonsCoherence =
+    <String, Map<String, int>>{
+      'ombre-barre': <String, int>{
+        'lib/core/widgets/cercle_selectionnable.dart': 1,
+        'lib/core/widgets/nav_shell.dart': 2,
+      },
+      'claire-hors-theme': <String, int>{
+        'lib/core/fraicheur/avis_flottant.dart': 1,
+        'lib/core/observabilite/garde_erreurs.dart': 1,
+        'lib/core/vivant/praxis_vivant.dart': 1,
+        'lib/core/widgets/bouton_couleur.dart': 1,
+        'lib/core/widgets/bouton_icone.dart': 3,
+        'lib/core/widgets/brand_logo.dart': 1,
+        'lib/core/widgets/commande_salle.dart': 2,
+        'lib/features/admin_tableau/heros_praxis.dart': 1,
+        'lib/features/connexion/coquille_entree.dart': 1,
+        'lib/features/partage_offre/carte_partage.dart': 1,
+        'lib/features/salle_seance/barre_outils_salle.dart': 1,
+      },
+    };
+
 void main() {
   final Directory racine = Directory.current;
   final List<Violation> violations = <Violation>[];
@@ -415,10 +451,29 @@ void main() {
       }
     }
 
+    final Map<String, int> vusCoherence = <String, int>{};
     for (int i = 0; i < lignes.length; i++) {
       final String ligne = lignes[i];
       final int numero = i + 1;
       final String code = _sansCommentaireDeLigne(ligne);
+
+      // 0. GARDE-FOUS-COHERENCE : ombre de la barre basse et palette claire
+      // forcee, hors de lib/core/theme, au-dela du socle.
+      if (!chemin.startsWith('lib/core/theme/')) {
+        for (final (String regle, RegExp motif) in <(String, RegExp)>[
+          ('ombre-barre', _ombreBarre),
+          ('claire-hors-theme', _palettClaire),
+        ]) {
+          final int n = motif.allMatches(code).length;
+          if (n == 0) continue;
+          final int deja = vusCoherence[regle] ?? 0;
+          vusCoherence[regle] = deja + n;
+          final int permis = socleJetonsCoherence[regle]?[chemin] ?? 0;
+          if (deja + n > permis) {
+            violations.add(Violation(chemin, numero, regle, ligne));
+          }
+        }
+      }
 
       // 1. Aucune couleur nue hors des fichiers qui detiennent des couleurs.
       if (_couleurLitterale.hasMatch(code) &&

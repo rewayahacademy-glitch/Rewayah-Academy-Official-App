@@ -1,0 +1,5 @@
+# Règle corriger-pas-recreer (directeur, 11/12/2026 : « interdit de refaire tout, tu corriges »),
+# contrôlée par tool/verifier_branchement.dart.
+# Tout NOUVEAU fichier .dart de lib/ (suivi par git, absent de origin/main) est refusé,
+# sauf s'il a ici sa ligne : lib/chemin.dart | justification
+# D'abord corriger le fichier qui fait déjà la chose. Les tests (test/) ne sont pas concernés.
