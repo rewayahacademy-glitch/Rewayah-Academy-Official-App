@@ -332,8 +332,11 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
 
   /// Le prenom de l'eleve en contexte, sur les questions qui ne le nomment
   /// pas : on sait toujours pour qui l'on repond.
-  String _pour(String raison) =>
-      '${t.parcours.pourPrenom(prenom: _prenom)}\n$raison';
+  /// Un adulte qui s'inscrit pour lui-meme n'est pas nomme a la troisieme
+  /// personne (R-04) : la raison se lit telle quelle.
+  String _pour(String raison) => widget.soi
+      ? raison
+      : '${t.parcours.pourPrenom(prenom: _prenom)}\n$raison';
 
   // --- Etats sans questionnaire ---------------------------------------------
 
@@ -397,7 +400,12 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
     return _EtatParcours(
       cle: ParcoursOffresPage.recapitulatifKey,
       titre: titreEtape(etape),
-      detail: detailEtape(etape, prenom: p.prenom, minimumLancement: minimum),
+      detail: detailEtape(
+        etape,
+        prenom: p.prenom,
+        minimumLancement: minimum,
+        soi: widget.soi,
+      ),
       onRetour: _quitter,
       actions: <Widget>[
         if (niveau != null)
@@ -466,7 +474,9 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
       numero: _numero(_Question.age),
       total: _total,
       minutesRestantes: 3,
-      question: t.parcours.ageQuestion(prenom: _prenom),
+      question: widget.soi
+          ? t.parcours.ageQuestionSoi
+          : t.parcours.ageQuestion(prenom: _prenom),
       explication: t.parcours.ageRaison,
       libelleAction: t.commun.continuer,
       onAction: _cohorte == null ? null : _avancer,
@@ -597,7 +607,9 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
       numero: _numero(_Question.niveau),
       total: _total,
       minutesRestantes: 2,
-      question: t.parcours.niveauQuestion(prenom: _prenom),
+      question: widget.soi
+          ? t.parcours.niveauQuestionSoi
+          : t.parcours.niveauQuestion(prenom: _prenom),
       explication: t.parcours.niveauRaison,
       libelleAction: t.commun.continuer,
       onAction: _niveau == null ? null : _avancer,
