@@ -222,10 +222,6 @@ List<AnnonceCloche> annoncesDemo({bool arabe = false}) => <AnnonceCloche>[
         ? 'فيه كل ما يخص الحصص والمكافأة وقواعد الأكاديمية. https://exemple.org/guide'
         : "Tout sur les séances, la rémunération et les règles de l'académie. https://exemple.org/guide",
     publieeLe: instantCloche.subtract(const Duration(hours: 1)),
-    traduite: !arabe,
-    titreOriginal: arabe ? null : 'دليل المعلم متاح في التطبيق',
-    texteOriginal: arabe ? null : 'فيه كل ما يخص الحصص والمكافأة وقواعد الأكاديمية. https://exemple.org/guide',
-    langueOriginale: 'ar',
   ),
   AnnonceCloche(
     id: 'a2',

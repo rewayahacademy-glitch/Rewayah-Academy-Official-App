@@ -158,9 +158,9 @@ class EnvoiAnnonce {
 /// Une annonce recue par la personne (fil d'annonces).
 ///
 /// ANNONCES-SERVEUR (21/11/2026, DECISION-ANNONCES-NOTIFS-2026-11-21.md §2) :
-/// [titre] et [texte] sont dans la langue du lecteur quand le serveur a la
-/// traduction ([traduite]), sinon l'original ; jamais vides. L'original est
-/// toujours a cote ([titreOriginal], [texteOriginal]) pour « عرض النص الأصلي ».
+/// ANNONCES-SANS-GOOGLE (directeur, 11/12/2026) : [titre] et [texte] sont ceux
+/// que la direction a ecrits, dans leur langue d'ecriture, pour tout le monde ;
+/// jamais vides. Aucune traduction.
 @immutable
 class AnnonceRecue {
   /// Cree l'annonce. Sans original fourni, l'original est le texte affiche.
@@ -170,21 +170,16 @@ class AnnonceRecue {
     required this.texte,
     required this.publieeLe,
     this.vue = false,
-    String? titreOriginal,
-    String? texteOriginal,
-    this.langueOriginale,
-    this.traduite = false,
     this.fermee = false,
-  }) : titreOriginal = titreOriginal ?? titre,
-       texteOriginal = texteOriginal ?? texte;
+  });
 
   /// Identifiant.
   final String id;
 
-  /// Le titre, dans la langue du lecteur si traduit, sinon l'original.
+  /// Le titre, tel que la direction l'a ecrit.
   final String titre;
 
-  /// Le texte, dans la langue du lecteur si traduit, sinon l'original.
+  /// Le texte, tel que la direction l'a ecrit.
   final String texte;
 
   /// L'instant de diffusion (UTC).
@@ -192,19 +187,6 @@ class AnnonceRecue {
 
   /// Vrai si la personne l'a deja vue.
   final bool vue;
-
-  /// Le titre tel que la direction l'a ecrit.
-  final String titreOriginal;
-
-  /// Le texte tel que la direction l'a ecrit.
-  final String texteOriginal;
-
-  /// La langue d'ecriture detectee par le serveur (`fr`, `en`, `ar`...) ;
-  /// `null` tant que la traduction n'a pas tourne.
-  final String? langueOriginale;
-
-  /// Vrai si [titre] et [texte] sont une traduction (l'original differe).
-  final bool traduite;
 
   /// Vrai si la personne a ferme l'annonce (elle reste lisible dans
   /// « الإعلانات », jamais dans « الكل » ni sur l'accueil).
@@ -217,10 +199,6 @@ class AnnonceRecue {
     texte: texte,
     publieeLe: publieeLe,
     vue: vue,
-    titreOriginal: titreOriginal,
-    texteOriginal: texteOriginal,
-    langueOriginale: langueOriginale,
-    traduite: traduite,
     fermee: valeur,
   );
 }
