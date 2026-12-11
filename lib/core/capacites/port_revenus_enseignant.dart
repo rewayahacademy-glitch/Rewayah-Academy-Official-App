@@ -315,6 +315,7 @@ class RevenusSeance {
     this.motifPaie,
     this.minutesEnseignantPreuve,
     this.minutesPreuveRequises,
+    this.correction,
   });
 
   /// L'identifiant de la seance.
@@ -372,11 +373,69 @@ class RevenusSeance {
   /// Vrai quand la seance a ete assuree en remplacement.
   final bool enRemplacement;
 
+  /// La correction de la paie de la seance, ecrite par le serveur
+  /// (PAIE-SUITE : seance payee sous l'ancienne regle avant que le guide
+  /// s'applique au 01/12/2026) ; `null` sans correction. [montant] la
+  /// compte deja.
+  final CorrectionPaie? correction;
+
   /// Vrai quand le serveur a ecrit un montant non nul pour la seance. Sinon
   /// (montant nul, ou `null` en attente de la direction), l'ecran dit
   /// « aucun montant » : il ne redit aucune regle (revue du garde-cap,
   /// 08/11/2026, option i).
   bool get aUnMontant => (montant?.mineur ?? 0) > 0;
+}
+
+/// La correction de la paie d'une seance (PAIE-SUITE), telle que le serveur
+/// l'a ecrite : l'ancien montant, le nouveau, l'ecart. Aucun calcul cote
+/// application.
+@immutable
+class CorrectionPaie {
+  /// Cree la correction.
+  const CorrectionPaie({
+    required this.ancien,
+    required this.nouveau,
+    required this.ecart,
+  });
+
+  /// Le montant ecrit sous l'ancienne regle.
+  final Montant ancien;
+
+  /// Le montant selon la regle du guide.
+  final Montant nouveau;
+
+  /// Le nouveau montant moins l'ancien (negatif possible).
+  final Montant ecart;
+}
+
+/// Les gains de remplacement du mois et le montant minimum de versement
+/// (PAIE-SUITE, P5 du guide) : sous le minimum fixe par la direction, ils
+/// sont gardes et reportes au mois suivant. Rendu par le serveur.
+@immutable
+class RemplacementsVersement {
+  /// Cree la ligne.
+  const RemplacementsVersement({
+    required this.gainsMois,
+    required this.reportEntrant,
+    required this.minimum,
+    required this.verse,
+    required this.retenu,
+  });
+
+  /// Ce que les remplacements du mois ont rapporte.
+  final Montant gainsMois;
+
+  /// Les gains de remplacement gardes les mois precedents.
+  final Montant reportEntrant;
+
+  /// Le montant minimum de versement du mois (0 : aucun minimum).
+  final Montant minimum;
+
+  /// Ce qui est verse ce mois (report compris).
+  final Montant verse;
+
+  /// Ce qui est garde pour un mois suivant.
+  final Montant retenu;
 }
 
 /// La fenetre du jour de paie du mois (reglage de la direction,
@@ -412,6 +471,7 @@ class RevenusEnseignant {
     this.totalAttenteCahier,
     this.seancesSansDureePayee,
     this.regleAbsence,
+    this.remplacements,
   });
 
   /// Le debut de la periode.
@@ -465,6 +525,11 @@ class RevenusEnseignant {
   /// La regle d'absence du mois (PAIE-45-47), rendue par le serveur ; `null`
   /// pour un mois paye avec l'ancienne regle ou quand la lecture manque.
   final RegleAbsence? regleAbsence;
+
+  /// Les gains de remplacement et le minimum de versement (PAIE-SUITE) ;
+  /// `null` sans remplacement ou avec un serveur plus ancien.
+  /// [totalARecevoir] tient deja compte de ce qui est garde.
+  final RemplacementsVersement? remplacements;
 }
 
 /// Les revenus de l'enseignant connecte.

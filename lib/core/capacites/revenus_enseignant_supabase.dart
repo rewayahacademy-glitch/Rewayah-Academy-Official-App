@@ -184,6 +184,29 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
           : null,
       // PAIE-45-47 (migration 20261211143000) : absente avant.
       regleAbsence: regle,
+      // PAIE-SUITE (migration 20261211261000) : absent avant ou sans
+      // remplacement.
+      remplacements: _remplacements(j['remplacement']),
+    );
+  }
+
+  static RemplacementsVersement? _remplacements(Object? r) {
+    if (r is! Map<String, dynamic>) return null;
+    return RemplacementsVersement(
+      gainsMois: montantJson(r['gainsMois'], 'gainsMois'),
+      reportEntrant: montantJson(r['reportEntrant'], 'reportEntrant'),
+      minimum: montantJson(r['minimum'], 'minimum'),
+      verse: montantJson(r['verse'], 'verse'),
+      retenu: montantJson(r['retenu'], 'retenu'),
+    );
+  }
+
+  static CorrectionPaie? _correction(Object? c) {
+    if (c is! Map<String, dynamic>) return null;
+    return CorrectionPaie(
+      ancien: montantJson(c['ancien'], 'ancien'),
+      nouveau: montantJson(c['nouveau'], 'nouveau'),
+      ecart: montantJson(c['ecart'], 'ecart'),
     );
   }
 
@@ -276,6 +299,9 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
       final Object x => throw FormatException('attente inconnue: $x'),
     },
     enRemplacement: booleenJson(s, 'enRemplacement'),
+    // PAIE-SUITE (migration 20261211260000) : absente avant ou sans
+    // correction.
+    correction: _correction(s['correction']),
     eleves: List<RevenusEleveSeance>.unmodifiable(<RevenusEleveSeance>[
       for (final Object? e in listeJson(s['eleves'], 'eleves'))
         _eleve(objetJson(e, 'eleve'), elevesMotif),
