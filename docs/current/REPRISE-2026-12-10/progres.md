@@ -49,7 +49,7 @@
 | 1C entrée | #859 | fusionnée |
 | L5-L7-L8 historique, compte | #860 | fusionnée |
 | 1D fin de séance | #861 | fusionnée |
-| L9 espace élève | #862 | tests en cours, puis fusion |
+| L9 espace élève | #862 | fusionnée |
 | 1E défauts de la revue du parcours 1 (51, dont 12 bloquants) | `claude/salle-1e-revue` | en construction |
 | L10-L13 espace enseignant | `claude/maquettes-l10-l13-enseignant` | en construction |
 | C2 vidéo sobre (R-11), R-12, R-13 | à venir | après 1E (même zone) |
