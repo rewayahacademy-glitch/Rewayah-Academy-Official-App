@@ -1027,7 +1027,9 @@
           "erreurCahier": "Le cahier de transmission ne s'ouvre pas depuis cet écran. Revenez à votre journée\u00a0: vous le remplirez depuis la carte de la séance."
         },
         "erreurCahier": "Le cahier de transmission ne peut pas être ouvert pour le moment. Réessayez dans un instant."
-      }
+      },
+      "quitteTitreGuidee": "Tu as quitté la séance.",
+      "accesRetireTitreGuidee": "Ton accès à cette séance a pris fin."
     },
     "micro": "Micro",
     "scene": {

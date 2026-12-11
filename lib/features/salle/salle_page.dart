@@ -2280,7 +2280,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         !enseignant &&
         paroleRecue != null &&
         paroleRecue.profilId != synchro?.profilLocalId;
-    final VueSeance seance = enseignant
+    final VueSeance seanceBrute = enseignant
         ? seanceSansFiches.copyWith(
             eleves: _avecFiches(
               seanceSansFiches.eleves,
@@ -2298,6 +2298,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         // SITUATIONS-GRAVES : la pause relayee se lit dans la Dynamique
         // chrono.
         : seanceSansFiches.copyWith(pause: pause);
+    final VueSeance seance = seanceBrute.copyWith(apresLaFin: _apresLaFin);
     final VideoSessionProvider moteur = ref.watch(moteurSalleProvider);
     final double? plus = palierSuivant(_zoom);
     final double? moins = palierPrecedent(_zoom);

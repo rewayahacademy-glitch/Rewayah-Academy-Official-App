@@ -570,7 +570,8 @@ class DockSeance extends StatelessWidget {
           icone: AppIcons.raccrocher,
           libelle: t.salle.quitter,
           libelleSemantique: t.salle.seance.sortir,
-          fond: FondBoutonAppel.alerte,
+          // SALLE-1E (13) : apres la fin, l'action de fin est la seule pleine.
+          fond: vue.apresLaFin ? FondBoutonAppel.surface : FondBoutonAppel.alerte,
           nom: _nommee ? t.salle.quitter : null,
           onPress: () => confirmerQuitterSeance(
             context,
@@ -598,7 +599,9 @@ class DockSeance extends StatelessWidget {
     // L'Interface guidee (un mode d'affichage, pas un droit) garde un seul
     // geste de sortie : un enfant seul ne doit pas laisser l'appel ouvert
     // sans le voir.
+    // SALLE-1E (14) : apres la fin, une seule facon de sortir.
     if (reduire == null ||
+        vue.apresLaFin ||
         rond ||
         !avecReduire ||
         vue.role == RoleSeance.guidee) {

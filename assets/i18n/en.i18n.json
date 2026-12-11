@@ -1027,7 +1027,9 @@
           "erreurCahier": "The handover notebook does not open from this screen. Go back to your day: you will fill it in from the session card."
         },
         "erreurCahier": "The handover notebook cannot be opened right now. Try again in a moment."
-      }
+      },
+      "quitteTitreGuidee": "You left the session.",
+      "accesRetireTitreGuidee": "Your access to this session has ended."
     },
     "micro": "Microphone",
     "scene": {

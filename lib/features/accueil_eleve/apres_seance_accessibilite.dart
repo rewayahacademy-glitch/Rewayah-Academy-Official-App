@@ -312,16 +312,8 @@ class ApresSeanceAccessibilite extends StatelessWidget {
             const SizedBox(height: AppSpacing.section),
             message,
           ],
-          if (montreNonRelie) ...<Widget>[
-            const SizedBox(height: AppSpacing.section),
-            SectionHeader(titre: LibellesGroupe.avantProchainCours),
-            Ecart.vMd,
-            Text(
-              t.tc.parcours.avant.nonBranche,
-              key: cleTravailNonRelie,
-              style: corps,
-            ),
-          ] else if (travail.isNotEmpty) ...<Widget>[
+          // SALLE-1E (28) : « pas encore relie » n'est plus dit a l'eleve.
+          if (travail.isNotEmpty && !montreNonRelie) ...<Widget>[
             const SizedBox(height: AppSpacing.section),
             SectionHeader(titre: LibellesGroupe.avantProchainCours),
             Ecart.vMd,
