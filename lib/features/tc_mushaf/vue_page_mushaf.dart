@@ -31,6 +31,7 @@ import '../../core/widgets/skeleton.dart';
 import 'page_madina_15.dart';
 import 'page_non_arrivee.dart';
 import 'police_mushaf.dart';
+import 'preferences_mushaf.dart';
 import 'preparation_pages_madina15.dart';
 import 'textes_lecteur_coran.dart';
 
@@ -53,13 +54,34 @@ import 'textes_lecteur_coran.dart';
 /// dessiner quinze lignes remplies au juge.
 class VuePageMushaf extends ConsumerWidget {
   /// Cree le rendu page.
-  const VuePageMushaf({super.key});
+  const VuePageMushaf({super.key, this.lecteur = false, this.onVerset});
 
-  /// Vrai quand la place tient deux pages en vis-a-vis.
-  ///
-  /// Partage avec les fleches de page (MUSHAF-15L), qui doivent savoir de
-  /// combien de pages elles tournent : une ouverture compte deux pages.
-  static bool doublePageDans(BoxConstraints contraintes, Gabarit gabarit) =>
+  /// Vrai dans le lecteur `/tc/mushaf` (MUSHAF-L18) : la page sur son papier
+  /// clair, cadre ferme, bornes dans la marge sur grand ecran ; le choix
+  /// « Une page · Deux pages » s'applique. Faux ailleurs : rien ne change.
+  final bool lecteur;
+
+  /// MUSHAF-L19 : un verset touche (le menu du verset) ; `null` : la page ne
+  /// reagit pas au toucher.
+  final void Function(String verset, Rect ancre)? onVerset;
+
+  /// MUSHAF-L20 : sous cette hauteur, deux pages ne s'ouvrent jamais : elles
+  /// seraient illisibles (telephone couche : deux pages de 150 points de
+  /// large, defaut 1 du parcours 1, 11/12/2026).
+  static const double hauteurMinimaleDoublePage = 480;
+
+  /// MUSHAF-L20 (defaut 1 du parcours 1) : une place plus basse que ceci, et
+  /// nettement plus large que haute (telephone couche), recoit la page a la
+  /// largeur de l'ecran, qui defile ; a sa hauteur, elle ne ferait que 27 %
+  /// de la largeur.
+  static const double hauteurPageALaLargeur = 480;
+
+  /// La largeur maximale d'une page a la largeur de l'ecran.
+  static const double largeurMaximaleALaLargeur = AppPage.largeurLecture;
+
+  /// Vrai quand la place tient deux pages lisibles en vis-a-vis.
+  static bool deuxPagesTiennent(BoxConstraints contraintes, Gabarit gabarit) =>
+      contraintes.maxHeight >= hauteurMinimaleDoublePage &&
       PlancheMushafVM.tientEnDoublePage(
         largeurDisponible: contraintes.maxWidth - gabarit.gouttiere * 2,
         hauteurDisponible: contraintes.maxHeight,
@@ -67,17 +89,48 @@ class VuePageMushaf extends ConsumerWidget {
         gabaritLarge: gabarit.estLarge,
       );
 
+  /// Vrai quand l'ouverture montre deux pages : elles tiennent, et la
+  /// personne n'a pas choisi « Une page » ([affichage]).
+  ///
+  /// Partage avec les fleches de page (MUSHAF-15L), qui doivent savoir de
+  /// combien de pages elles tournent : une ouverture compte deux pages.
+  static bool doublePageDans(
+    BoxConstraints contraintes,
+    Gabarit gabarit, {
+    AffichagePagesMushaf? affichage,
+  }) =>
+      affichage != AffichagePagesMushaf.unePage &&
+      deuxPagesTiennent(contraintes, gabarit);
+
+  /// Vrai quand une page seule se pose a la largeur de l'ecran et defile
+  /// (telephone couche).
+  static bool pageALaLargeur(BoxConstraints contraintes) =>
+      contraintes.hasBoundedHeight &&
+      contraintes.maxHeight < hauteurPageALaLargeur &&
+      contraintes.maxWidth > contraintes.maxHeight * 1.3;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final int page = ref.watch(
       lectureCoranProvider.select((EtatLectureCoran e) => e.page),
     );
+    final AffichagePagesMushaf? affichage = lecteur
+        ? ref.watch(
+            preferencesMushafProvider.select(
+              (PreferencesMushaf p) => p.affichage,
+            ),
+          )
+        : null;
     final Gabarit gabarit = AppGabarit.de(context);
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints contraintes) {
         // [RESPONSIVE]
-        final bool doublePage = doublePageDans(contraintes, gabarit);
+        final bool doublePage = doublePageDans(
+          contraintes,
+          gabarit,
+          affichage: affichage,
+        );
 
         return _Feuilleteur(
           // Changer de forme d'ouverture change la numerotation des feuillets :
@@ -87,6 +140,10 @@ class VuePageMushaf extends ConsumerWidget {
           doublePage: doublePage,
           pageCourante: page,
           gouttiere: gabarit.gouttiere,
+          lecteur: lecteur,
+          bornesEnMarge:
+              lecteur && gabarit.estLarge && !pageALaLargeur(contraintes),
+          onVerset: onVerset,
         );
       },
     );
@@ -99,12 +156,18 @@ class _Feuilleteur extends ConsumerStatefulWidget {
     required this.doublePage,
     required this.pageCourante,
     required this.gouttiere,
+    this.lecteur = false,
+    this.bornesEnMarge = false,
+    this.onVerset,
     super.key,
   });
 
   final bool doublePage;
   final int pageCourante;
   final double gouttiere;
+  final bool lecteur;
+  final bool bornesEnMarge;
+  final void Function(String verset, Rect ancre)? onVerset;
 
   @override
   ConsumerState<_Feuilleteur> createState() => _FeuilleteurEtat();
@@ -177,6 +240,9 @@ class _FeuilleteurEtat extends ConsumerState<_Feuilleteur> {
                 pageDeDroite: _pageDe(feuillet),
                 doublePage: widget.doublePage,
                 gouttiere: widget.gouttiere,
+                papier: widget.lecteur,
+                bornesEnMarge: widget.bornesEnMarge,
+                onVerset: widget.onVerset,
               ),
             ),
       ),
@@ -191,8 +257,20 @@ class OuvertureMushaf extends ConsumerWidget {
     required this.pageDeDroite,
     required this.doublePage,
     required this.gouttiere,
+    this.papier = false,
+    this.bornesEnMarge = false,
+    this.onVerset,
     super.key,
   });
+
+  /// Voir [PageMadina15.papier].
+  final bool papier;
+
+  /// Voir [PageMadina15.bornesEnMarge].
+  final bool bornesEnMarge;
+
+  /// Voir [PageMadina15.onVerset].
+  final void Function(String verset, Rect ancre)? onVerset;
 
   /// La page de droite, celle que l'on lit en premier.
   final int pageDeDroite;
@@ -236,6 +314,11 @@ class OuvertureMushaf extends ConsumerWidget {
     final PageMushafVM? vueGauche = gauche == null
         ? null
         : (gauche.hasValue ? gauche.value : null);
+    // MUSHAF-L19 : le verset dont le menu est ouvert se surligne.
+    final String? choisi = onVerset == null
+        ? null
+        : ref.watch(versetChoisiMushafProvider);
+    final Set<String> surlignes = <String>{?choisi};
     final PlancheMushafVM? planche = _composer(
       droite: vueDroite,
       gauche: vueGauche,
@@ -253,7 +336,14 @@ class OuvertureMushaf extends ConsumerWidget {
             police &&
             planche.pages.every((PageMushafVM p) => p.estMadina15) &&
             contraintes.hasBoundedHeight) {
-          return _OuvertureMadina15(planche: planche, contraintes: contraintes);
+          return _OuvertureMadina15(
+            planche: planche,
+            contraintes: contraintes,
+            papier: papier,
+            bornesEnMarge: bornesEnMarge,
+            onVerset: onVerset,
+            versetsSurlignes: surlignes,
+          );
         }
         final double utile = math.max(0, contraintes.maxWidth - gouttiere * 2);
         final bool deuxCadres = planche?.estDouble ?? numeroGauche != null;
@@ -321,15 +411,59 @@ class OuvertureMushaf extends ConsumerWidget {
 /// Une ouverture du Mushaf de Medine : une page seule, ou deux pages en
 /// vis-a-vis (grand ecran), chacune remplissant la hauteur disponible.
 class _OuvertureMadina15 extends StatelessWidget {
-  const _OuvertureMadina15({required this.planche, required this.contraintes});
+  const _OuvertureMadina15({
+    required this.planche,
+    required this.contraintes,
+    this.papier = false,
+    this.bornesEnMarge = false,
+    this.onVerset,
+    this.versetsSurlignes = const <String>{},
+  });
 
   final PlancheMushafVM planche;
   final BoxConstraints contraintes;
+  final bool papier;
+  final bool bornesEnMarge;
+  final void Function(String verset, Rect ancre)? onVerset;
+  final Set<String> versetsSurlignes;
+
+  /// La cle du defilement d'une page a la largeur de l'ecran (tests).
+  static const Key cleALaLargeur = ValueKey<String>('mushaf-page-a-la-largeur');
 
   @override
   Widget build(BuildContext context) {
     // Une gouttiere fine : la page est la matiere de l'ecran.
     const double gouttiere = AppSpacing.xs;
+    if (!planche.estDouble && VuePageMushaf.pageALaLargeur(contraintes)) {
+      // MUSHAF-L20, defaut 1 du parcours 1 (telephone couche, 844 x 390) :
+      // la page prend la largeur de l'ecran, a sa hauteur naturelle, et
+      // defile de haut en bas, comme dans Quran.com ou Ayah couches. Le
+      // defilement est vertical : le feuilletage garde le glisser
+      // horizontal, au doigt, sans rien changer a son geste (MUSHAF-FLUIDE).
+      final PageMushafVM page = planche.droite;
+      final double largeur = math.min(
+        contraintes.maxWidth - 2 * gouttiere,
+        VuePageMushaf.largeurMaximaleALaLargeur,
+      );
+      return SingleChildScrollView(
+        key: cleALaLargeur,
+        padding: const EdgeInsets.all(gouttiere),
+        child: Center(
+          child: Semantics(
+            label: page.cote == CoteDePage.droite
+                ? t.tc.coran.mushaf.coteDroite
+                : t.tc.coran.mushaf.coteGauche,
+            child: PageMadina15(
+              vue: page,
+              largeur: largeur,
+              papier: papier,
+              onVerset: onVerset,
+              versetsSurlignes: versetsSurlignes,
+            ),
+          ),
+        ),
+      );
+    }
     final int n = planche.pages.length;
     final double ecart = n > 1 ? AppSpacing.md : 0;
     final double largeurPage = math.max(
@@ -359,6 +493,10 @@ class _OuvertureMadina15 extends StatelessWidget {
                   vue: page,
                   largeur: largeurPage,
                   hauteur: hauteur,
+                  papier: papier,
+                  bornesEnMarge: bornesEnMarge,
+                  onVerset: onVerset,
+                  versetsSurlignes: versetsSurlignes,
                 ),
               ),
             ],
