@@ -29,6 +29,7 @@ String libellePaiementSortant(EtatPaiementSortant etat) {
     EtatPaiementSortant.reussi => p.reussi,
     EtatPaiementSortant.echoue => p.echoue,
     EtatPaiementSortant.aRelancer => p.aRelancer,
+    EtatPaiementSortant.attentePoint => t.pointSeance.direction.statut,
     EtatPaiementSortant.annule => p.annule,
     EtatPaiementSortant.retourne => p.retourne,
     EtatPaiementSortant.indisponible => p.indisponible,
@@ -50,7 +51,8 @@ TonEtat tonPaiementSortant(EtatPaiementSortant etat) => switch (etat) {
   EtatPaiementSortant.infosManquantes ||
   EtatPaiementSortant.verificationRequise ||
   EtatPaiementSortant.validationRequise ||
-  EtatPaiementSortant.aRelancer => TonEtat.avertissement,
+  EtatPaiementSortant.aRelancer ||
+  EtatPaiementSortant.attentePoint => TonEtat.avertissement,
   EtatPaiementSortant.echoue => TonEtat.alerte,
 };
 

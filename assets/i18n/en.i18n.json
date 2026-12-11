@@ -1046,7 +1046,7 @@
       "retourAccueil": "Back to home",
       "enseignant": {
         "terminee": "Ended",
-        "phrase": "The handover notebook is ready with the session's information.",
+        "phrase": "The end-of-session check is waiting for you. As long as it is missing, the month's pay waits.",
         "recapitulatif": "Session summary",
         "fin": "End",
         "connectes": {
@@ -1056,14 +1056,14 @@
         "unConnecte": "{n} student present",
         "inscrits": "of {n} registered",
         "unInscrit": "of {n} registered",
-        "cahierSeance": "Handover notebook",
-        "cahierACompleter": "To complete",
-        "ouvrirCahier": "Open the handover notebook",
+        "cahierSeance": "End-of-session check",
+        "cahierACompleter": "To write",
+        "ouvrirCahier": "Write the end-of-session check",
         "revenirJournee": "Back to my day",
         "recharge1": {
-          "erreurCahier": "The handover notebook does not open from this screen. Go back to your day: you will fill it in from the session card."
+          "erreurCahier": "The end-of-session check does not open from this screen. Go back to your day: you will write it from “To finish”."
         },
-        "erreurCahier": "The handover notebook cannot be opened right now. Try again in a moment."
+        "erreurCahier": "The end-of-session check cannot be opened right now. Try again in a moment."
       },
       "quitteTitreGuidee": "You left the session.",
       "accesRetireTitreGuidee": "Your access to this session has ended."
@@ -21784,6 +21784,91 @@
       "nonRetour": "A teacher did not come back on the announced date: their Class is to be given to another teacher.",
       "nonRetourNom": "{enseignant} did not come back on the announced date: class {classe} is to be given to another teacher."
     }
+  },
+  "pointSeance": {
+    "titre": "End-of-session check",
+    "sousTitre": "{classe}, session of {jour} {numero} {mois}",
+    "intro": "Every student present is marked “Followed”. Tap only those who “Need reinforcing”.",
+    "paieAttend": "As long as this check is missing, the month's pay waits. It takes less than 20 seconds.",
+    "arretTitre": "Where the class stopped",
+    "arretPage": "Quran page",
+    "arretSalle": "Page noted by the room during the session. Correct it if needed.",
+    "arretSansPage": "Leave empty if the class is not yet reading in the Quran.",
+    "arretDepart": "At the previous check, the class had stopped at page {page}.",
+    "arretLu": "Page {page}",
+    "arretAucune": "No page noted",
+    "pageInvalide": "Write a Quran page, from 1 to 604, or leave it empty.",
+    "tireTitre": "To listen to today",
+    "tireAide": "Listen to {prenom} on a passage already studied, outside today's lesson, then tap “Acquired” or “Needs reinforcing”.",
+    "reponseDe": "Answer for {prenom}",
+    "aSuivi": "Followed",
+    "aRenforcer": "Needs reinforcing",
+    "acquis": "Acquired",
+    "pasEcoute": "No time to listen",
+    "presentsTitre": "Students present",
+    "horsPoint": "Not in the check: {noms}.",
+    "horsAbsent": "{prenom} (absent)",
+    "horsPartiel": "{prenom} (present for part of it)",
+    "horsInconnu": "{prenom} (attendance not known yet)",
+    "noteLibelle": "Note (optional)",
+    "noteAide": "Read by you and the management. Never shown to the family.",
+    "envoyer": "Send the check",
+    "corriger": "Save the correction",
+    "manqueTire": "To send the check, tap “Acquired” or “Needs reinforcing” for {prenom}.",
+    "envoyeTitre": "Check sent",
+    "envoyeCorrigible": "You can correct it until {mois} {numero} at {heure}.",
+    "envoyeFige": "The correction period is over. To change an answer, write to the management.",
+    "pasEncoreEnvoye": "The teacher has not sent the check for this session yet.",
+    "nonTenueTitre": "The session is not over",
+    "nonTenue": "The check is done as soon as the session ends. Come back here after the class.",
+    "aucunPresent": "No student was present for at least half of the class. There is no check to do for this session.",
+    "erreur": "The check for this session could not be read. Try again in a moment.",
+    "sansDonnees": "The check for this session",
+    "refusDelai": "The correction period is over. To change an answer, write to the management.",
+    "refusPresents": "The list of students present has changed. The page was reloaded: check your answers, then send again.",
+    "refusAcces": "This check belongs to the session's teacher. If that is you, sign in again, then try again.",
+    "refusReseau": "Sending is not confirmed. Send again in a moment.",
+    "aFaireLigne": "End-of-session check {classe}",
+    "aFaireIllisible": "The end-of-session checks to write could not be read. Tap to reload.",
+    "aTerminerAide": "The end-of-session check takes less than 20 seconds. As long as it is missing, the month's pay waits.",
+    "rappel": "End-of-session checks are waiting to be written",
+    "revenus": {
+      "titre": "Payment waiting for the end-of-session check",
+      "phrase": {
+        "one": "The end-of-session check is missing for {n} session this month. The amount is calculated; it is paid to you as soon as the check is written.",
+        "other": "The end-of-session check is missing for {n} sessions this month. The amount is calculated; it is paid to you as soon as the checks are written."
+      }
+    },
+    "direction": {
+      "statut": "Waiting for the check",
+      "source": "End-of-session check to write",
+      "phrase": {
+        "one": "Payment on hold: the end-of-session check is missing for {n} session. The teacher writes it from “To finish”.",
+        "other": "Payment on hold: the end-of-session check is missing for {n} sessions. The teacher writes them from “To finish”."
+      },
+      "wise": "End-of-session check missing, month's payment on hold",
+      "noter": "This month cannot be paid yet: an end-of-session check is missing. As soon as the teacher has written it, record the payment."
+    }
+  },
+  "historiqueSeances": {
+    "titre": "Session history",
+    "aRenforcerDepuis": "Needs reinforcing since the class of {mois} {numero}",
+    "rienARenforcer": "Nothing to reinforce",
+    "acquisCompte": "“Acquired” observations at this stage: {n}",
+    "travailCible": "Before the next class: review what was studied in the class of {mois} {numero}.",
+    "travailRelire": "Before the next class: reread what was studied.",
+    "deuxDeSuite": "“Needs reinforcing” at two end-of-session checks in a row.",
+    "date": "{jour} {mois} {numero}",
+    "present": "Present",
+    "partiel": "Present for part of it",
+    "absent": "Absent",
+    "inconnu": "Attendance not known yet",
+    "sansPoint": "End-of-session check not done yet",
+    "arret": "The class stopped at page {page}",
+    "ecoute": "Listened to on a passage already studied",
+    "noteDe": "Teacher's note: {note}",
+    "vide": "No past session yet.",
+    "illisible": "The session history could not be read. Tap to reload."
   },
   "alertesServeur": {
     "notifications": {

@@ -88,6 +88,19 @@ class VersementsPaieSupabase implements PortVersementsPaie {
   @override
   Future<VersementPaie> noter(VersementANoter v) async {
     final Montant m = v.montant;
+    try {
+      return await _noter(v, m);
+    } on PostgrestException catch (e) {
+      // POINT-DE-SEANCE (P7 du guide) : le mois attend un point de fin de
+      // seance ; un motif a part, pour une phrase vraie.
+      if (e.message.contains('versement_attente_point')) {
+        throw const VersementAttentePoint();
+      }
+      rethrow;
+    }
+  }
+
+  Future<VersementPaie> _noter(VersementANoter v, Montant m) async {
     return versementPaieJson(
       await appelerFinance(
         _appel,

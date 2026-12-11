@@ -14,6 +14,10 @@
 -- Tout est annule a la fin.
 \o /dev/null
 BEGIN;
+-- SCENARIOS-ROUGES (11/12/2026) : ce scenario part d'une file des courriels vide. Depuis PROSPECTION-V3
+-- (20261205100000), une base neuve y trouve deja les lettres de prospection enfilees par la migration ; elles
+-- sont retirees le temps du scenario (annule a la fin), aucune autre donnee n'est touchee.
+DELETE FROM public.courriels_sortants;
 ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS raw_app_meta_data jsonb NOT NULL DEFAULT '{}'::jsonb;
 
 CREATE FUNCTION pg_temp.qui(p_id uuid, p_role text, p_aal text DEFAULT 'aal2') RETURNS void LANGUAGE plpgsql AS $$
@@ -62,23 +66,29 @@ SELECT x.id::uuid, x.mat, x.role::public.app_role,
    ('c0e10000-0000-4000-8000-0000000000e1', 'CRL-ELV-01', 'student', 'Sara')) AS x(id, mat, role, prenom);
 
 -- 1. Notification -> e-mail
+-- SCENARIOS-ROUGES (11/12/2026) : CY-S1 (20261210207300, directeur, 10/12/2026) ne laisse a la famille que deux
+-- courriels d'inscription (tout_est_pret, premier_cours_demain) ; classe_validee et enseignant_affecte (portees
+-- foyer, soi et sans portee) restent dans l'application. Le pont est donc prouve avec seance_annulee (ligne « * »,
+-- categorie classes), et classe_validee ne met plus rien en file.
+INSERT INTO public.notifications(destinataire, evenement, destination)
+VALUES ('c0e10000-0000-4000-8000-0000000000b1', 'classe_validee', '/tuteur/demandes');
+SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.courriels_sortants),
+                    '1 classe validee : application seulement (CY-S1), rien en file');
 INSERT INTO public.notifications(id, destinataire, evenement, destination)
-VALUES ('c0e10000-0000-4000-8000-000000000d01', 'c0e10000-0000-4000-8000-0000000000b1', 'classe_validee', '/tuteur/demandes');
-SELECT pg_temp.vrai((SELECT count(*) = 1 AND bool_and(categorie = 'inscription' AND modele = 'classe_validee'
+VALUES ('c0e10000-0000-4000-8000-000000000d01', 'c0e10000-0000-4000-8000-0000000000b1', 'seance_annulee', '/tuteur/demandes');
+SELECT pg_temp.vrai((SELECT count(*) = 1 AND bool_and(categorie = 'classes' AND modele = 'seance_annulee'
                        AND destinataire_adresse = 'tutrice@test.invalid' AND donnees->>'prenom' = 'Khadija'
                        AND statut = 'en_attente' AND origine = 'auto')
                        FROM public.courriels_sortants), '1 notification mise en file, adresse normalisee, prenom joint');
 -- FN-114a (directeur, 01/11/2026 16:12 UTC) : enseignant_affecte restait dans
--- l'application ; SUIVI-ATTENTE (directeur, 12/11/2026, S8) l'amende : le
--- courriel « Enseignant affecte » part (trace), pour la famille, l'enseignant et
--- l'eleve adulte, jamais pour un mineur. Une notification sans portee (ancien
--- chemin des demandes) suit la ligne « * ». creneau_change est urgent et part de
--- la categorie « classes ».
+-- l'application ; SUIVI-ATTENTE (directeur, 12/11/2026, S8) l'avait amende (courriel pour la famille) ;
+-- CY-S1 (directeur, 10/12/2026, 20261210207300) le remet dans l'application pour la famille : seul l'enseignant
+-- (portee classe) recoit encore le courriel. Une notification sans portee (ancien chemin des demandes) suit la
+-- ligne « * », eteinte. creneau_change est urgent et part de la categorie « classes ».
 INSERT INTO public.notifications(destinataire, evenement, destination)
 VALUES ('c0e10000-0000-4000-8000-0000000000b1', 'enseignant_affecte', '/tuteur/demandes');
-SELECT pg_temp.vrai((SELECT count(*) = 1 AND bool_and(categorie = 'classes')
-                       FROM public.courriels_sortants WHERE modele = 'enseignant_affecte'),
-                    '1 enseignant affecte : un e-mail a la famille (SUIVI-ATTENTE, S8), categorie classes');
+SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.courriels_sortants WHERE modele = 'enseignant_affecte'),
+                    '1 enseignant affecte sans portee : application seulement pour la famille (CY-S1)');
 INSERT INTO public.notifications(destinataire, evenement, destination)
 VALUES ('c0e10000-0000-4000-8000-0000000000b1', 'creneau_change', '/tuteur/demandes');
 SELECT pg_temp.vrai((SELECT categorie FROM public.courriels_sortants WHERE modele = 'creneau_change') = 'classes',

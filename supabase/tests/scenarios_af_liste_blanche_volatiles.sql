@@ -48,6 +48,13 @@ declare
     'declarer_absence_periode(date,date,uuid)',
     'ecourter_absence_periode(uuid,date)',
     'annuler_absence_periode(uuid)',
+    -- POINT-DE-SEANCE (11/12/2026, lot 6 et P7 du guide de l'enseignant) : l'enseignant envoie ou corrige le point
+    -- de fin de seance. Qui peut appeler : un enseignant (app_role() = 'teacher', app_account_valid()), enseignant de
+    -- la seance (private.point_seance_enseignant : effectif, sinon attitre), seance tenue ; correction dans le delai
+    -- point_seance.modifiable_heures. Ce qu'elle ecrit : public.point_seance, public.point_seance_eleves (eleves
+    -- presents seulement), public.point_seance_journal, et la page d'arret dans public.classe_position_reprise (sauf
+    -- si une seance plus recente l'a deplacee). Aucune notification. Relue par l'agent.
+    'point_seance_envoyer(uuid,jsonb,text,integer)',
     -- PAIE-SUITE (11/12/2026, P5 du guide de l'enseignant) : la direction fixe le montant minimum a partir duquel les
     -- gains de remplacement sont verses. Qui peut appeler : admin (app_role() = 'admin', app_account_valid()). Ce
     -- qu'elle ecrit : une ligne de public.paie_minimum_remplacement (mois en cours ou a venir, jamais un mois passe,

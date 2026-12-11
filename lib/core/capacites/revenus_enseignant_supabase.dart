@@ -187,8 +187,30 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
       // PAIE-SUITE (migration 20261211261000) : absent avant ou sans
       // remplacement.
       remplacements: _remplacements(j['remplacement']),
+      // POINT-DE-SEANCE (migration 20261211294000) : absent avant ou sans
+      // point manquant.
+      attentePoint: attentePointJson(j['attentePoint']),
     );
   }
+
+  /// Lit `attentePoint` (enseignant et direction) ; `null` sans attente.
+  static AttentePoint? attentePointJson(Object? a) {
+    if (a is! Map<String, dynamic>) return null;
+    return AttentePoint(
+      nombre: entierJson(a, 'nombre'),
+      seances: List<SeanceSansPoint>.unmodifiable(<SeanceSansPoint>[
+        for (final Object? x in listeJson(a['seances'], 'seances'))
+          _seanceSansPoint(objetJson(x, 'seance')),
+      ]),
+    );
+  }
+
+  static SeanceSansPoint _seanceSansPoint(Map<String, dynamic> x) =>
+      SeanceSansPoint(
+        seanceId: texteJson(x, 'seanceId'),
+        classe: texteNullableJson(x, 'classe') ?? '',
+        debut: instantJson(x['debut'], 'debut').toLocal(),
+      );
 
   static RemplacementsVersement? _remplacements(Object? r) {
     if (r is! Map<String, dynamic>) return null;

@@ -306,7 +306,35 @@ class _FeuilleExportWiseEtat extends ConsumerState<FeuilleExportWise> {
             Ecart.vSm,
             Text(a.fichierEnregistre, style: attenue),
           ],
-          if (e.manquants.isNotEmpty) ...<Widget>[
+          // POINT-DE-SEANCE (P7 du guide) : l'enseignant dont le mois attend
+          // un point de fin de seance n'a pas de ligne ; il est dit a part,
+          // jamais melange aux coordonnees manquantes.
+          if (e.manquants.any(
+            (EnseignantSansCoordonnees m) => m.attentePoint,
+          )) ...<Widget>[
+            Ecart.vLg,
+            SectionHeader(titre: t.pointSeance.revenus.titre),
+            Ecart.vMd,
+            CarteLignes(
+              lignes: <Widget>[
+                for (final EnseignantSansCoordonnees m in e.manquants)
+                  if (m.attentePoint)
+                    SettingRow(
+                      key: ValueKey<String>(
+                        'paie-wise-attente-point-${m.enseignantId}',
+                      ),
+                      title: m.matricule == null
+                          ? m.nom
+                          : '${m.nom} · ${m.matricule}',
+                      description: t.pointSeance.direction.wise,
+                      value: formaterMontant(m.montant),
+                    ),
+              ],
+            ),
+          ],
+          if (e.manquants.any(
+            (EnseignantSansCoordonnees m) => !m.attentePoint,
+          )) ...<Widget>[
             Ecart.vLg,
             SectionHeader(titre: a.manquantsTitre),
             Text(a.manquantsPhrase, style: attenue),
@@ -314,20 +342,21 @@ class _FeuilleExportWiseEtat extends ConsumerState<FeuilleExportWise> {
             CarteLignes(
               lignes: <Widget>[
                 for (final EnseignantSansCoordonnees m in e.manquants)
-                  SettingRow(
-                    key: ValueKey<String>(
-                      'paie-wise-manquant-${m.enseignantId}',
+                  if (!m.attentePoint)
+                    SettingRow(
+                      key: ValueKey<String>(
+                        'paie-wise-manquant-${m.enseignantId}',
+                      ),
+                      title: m.matricule == null
+                          ? m.nom
+                          : '${m.nom} · ${m.matricule}',
+                      description: m.aucune
+                          ? a.manquantAucune
+                          : m.aValider
+                          ? a.manquantAValider
+                          : a.manquantIncompletes,
+                      value: formaterMontant(m.montant),
                     ),
-                    title: m.matricule == null
-                        ? m.nom
-                        : '${m.nom} · ${m.matricule}',
-                    description: m.aucune
-                        ? a.manquantAucune
-                        : m.aValider
-                        ? a.manquantAValider
-                        : a.manquantIncompletes,
-                    value: formaterMontant(m.montant),
-                  ),
               ],
             ),
           ],

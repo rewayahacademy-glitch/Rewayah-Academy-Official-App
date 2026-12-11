@@ -35,6 +35,7 @@ class ObligationPayable {
     this.prestatairePrevu,
     this.permissions = PermissionsFinance.lectureSeule,
     this.classes = const <String>[],
+    this.pointsManquants = 0,
   });
 
   /// L'identifiant.
@@ -77,6 +78,10 @@ class ObligationPayable {
 
   /// Les Classes concernees (filtre et detail analytique seulement).
   final List<String> classes;
+
+  /// Le nombre de seances du mois dont le point de fin de seance manque
+  /// (POINT-DE-SEANCE, P7 du guide) : au-dessus de 0, le versement attend.
+  final int pointsManquants;
 }
 
 /// Le filtre de la liste W02, lu depuis l'adresse par la page.

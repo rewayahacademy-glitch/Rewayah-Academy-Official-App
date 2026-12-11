@@ -438,6 +438,42 @@ class RemplacementsVersement {
   final Montant retenu;
 }
 
+/// Une seance du mois dont le point de fin de seance manque (POINT-DE-SEANCE,
+/// P7 du guide de l'enseignant). Rendue par le serveur.
+@immutable
+class SeanceSansPoint {
+  /// Cree la ligne.
+  const SeanceSansPoint({
+    required this.seanceId,
+    required this.classe,
+    required this.debut,
+  });
+
+  /// La seance.
+  final String seanceId;
+
+  /// Le nom de la Classe.
+  final String classe;
+
+  /// Le debut de la seance.
+  final DateTime debut;
+}
+
+/// Le versement du mois attend le point de fin de seance (P7 du guide :
+/// « Tant que ce point manque, la paie du mois attend »). Le montant reste
+/// calcule ; seul le versement attend. Rendu par le serveur.
+@immutable
+class AttentePoint {
+  /// Cree l'attente.
+  const AttentePoint({required this.nombre, required this.seances});
+
+  /// Le nombre de seances sans point.
+  final int nombre;
+
+  /// Les seances sans point, la plus ancienne d'abord.
+  final List<SeanceSansPoint> seances;
+}
+
 /// La fenetre du jour de paie du mois (reglage de la direction,
 /// `paie.fenetre_versement`, par defaut du 1er au 10 du mois suivant).
 @immutable
@@ -472,6 +508,7 @@ class RevenusEnseignant {
     this.seancesSansDureePayee,
     this.regleAbsence,
     this.remplacements,
+    this.attentePoint,
   });
 
   /// Le debut de la periode.
@@ -530,6 +567,11 @@ class RevenusEnseignant {
   /// `null` sans remplacement ou avec un serveur plus ancien.
   /// [totalARecevoir] tient deja compte de ce qui est garde.
   final RemplacementsVersement? remplacements;
+
+  /// Le versement du mois attend le point de fin de seance (POINT-DE-SEANCE,
+  /// P7 du guide) ; `null` quand aucun point ne manque ou avec un serveur
+  /// plus ancien. [totalARecevoir] reste le montant calcule.
+  final AttentePoint? attentePoint;
 }
 
 /// Les revenus de l'enseignant connecte.
