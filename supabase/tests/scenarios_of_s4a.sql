@@ -5,7 +5,8 @@
 --     la classe de la carte ne rend pas son propre enseignant « occupe ».
 --  C. une seance de 90 minutes : un candidat doit avoir declare les DEUX heures touchees.
 --  D. le plafond : 22 enseignants se rendent « 21 » (Plus de 20).
---  E. l'arabe n'est jamais une langue de cours ; eleve inconnu ou sans tranche d'age : aucun nombre.
+--  E. l'arabe est une langue de cours (GUIDE-PRIME, 11/12/2026, le guide prime) ; eleve inconnu ou sans tranche
+--     d'age : aucun nombre.
 --  F. la liste blanche (trois cles de plus), aucun mot de recrutement, aucun nom, anon refuse, determinisme, la demande
 --     des autres familles ne change pas le nombre.
 --  K. la mesure : 400 candidats, 70 creneaux publies, une page de 24 cartes.
@@ -74,7 +75,7 @@ DO $cas$ DECLARE adm uuid; e uuid; r jsonb; k jsonb; o uuid; BEGIN
   PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp3('08:00', '22:00'));
   -- Ne comptent pas :
   PERFORM pg_temp.recrute('male', ARRAY['francais']);                                             -- le genre
-  PERFORM pg_temp.recrute('female', ARRAY['ar']);                                                 -- l'arabe seul
+  PERFORM pg_temp.recrute('female', ARRAY['ar']);                                                 -- l'arabe seul (autre langue)
   PERFORM pg_temp.recrute('female', ARRAY['francais'], 19);                                       -- une autre heure
   PERFORM pg_temp.cand('male', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp3('18:00', '19:00'));  -- le genre (candidat)
   PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['adultes'], pg_temp.disp3('18:00', '19:00'));  -- le public
@@ -87,15 +88,15 @@ DO $cas$ DECLARE adm uuid; e uuid; r jsonb; k jsonb; o uuid; BEGIN
   PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], '[]'::jsonb);                    -- aucune heure donnee
   -- Une autre langue : un recrute en anglais (sa langue ne compte pas pour la carte, mais pour « langues possibles »).
   PERFORM pg_temp.recrute('female', ARRAY['english']);
-  -- Une langue en arabe seul chez un candidat : jamais.
+  -- L'arabe seul chez un candidat : une autre langue de cours (GUIDE-PRIME), pas le francais.
   PERFORM pg_temp.cand('female', ARRAY['ar'], ARRAY['6_9'], pg_temp.disp3('18:00', '19:00'));
   e := pg_temp.famille();
   r := pg_temp.vitrine(e);
   k := pg_temp.carte_a(r, 1, 18);
   PERFORM pg_temp.verifier(k IS NOT NULL, 'la carte du creneau est montree : ' || r::text);
   PERFORM pg_temp.verifier((k ->> 'nb_enseignants')::integer = 5, 'nb_enseignants = 5 attendu : ' || (k ->> 'nb_enseignants'));
-  PERFORM pg_temp.verifier((k ->> 'nb_langues')::integer = 2, 'nb_langues = 2 attendu : ' || (k ->> 'nb_langues'));
-  PERFORM pg_temp.verifier(k -> 'langues' = '["english", "francais"]'::jsonb, 'langues = english, francais attendu : ' || (k ->> 'langues'));
+  PERFORM pg_temp.verifier((k ->> 'nb_langues')::integer = 3, 'nb_langues = 3 attendu (ar, english, francais) : ' || (k ->> 'nb_langues'));
+  PERFORM pg_temp.verifier(k -> 'langues' = '["ar", "english", "francais"]'::jsonb, 'langues = ar, english, francais attendu : ' || (k ->> 'langues'));
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('A-comptes', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
@@ -203,10 +204,10 @@ DO $cas$ DECLARE e uuid; r jsonb; cartes jsonb; inc uuid; BEGIN
     pg_catalog.jsonb_build_object('jeton', 'b', 'langue', NULL, 'groupe', NULL,
       'creneaux', '[{"jour":1,"heure":18,"duree":60,"fuseau":"Europe/Paris"},{"jour":3,"heure":18,"duree":60,"fuseau":"Europe/Paris"},{"jour":5,"heure":18,"duree":60,"fuseau":"Europe/Paris"}]'::jsonb));
   r := private.of_nombres_cartes(e, cartes);
-  PERFORM pg_temp.verifier((r -> 'a' ->> 'nb_enseignants')::integer = 0, 'carte en arabe : 0 enseignant : ' || r::text);
-  PERFORM pg_temp.verifier(r -> 'a' -> 'langues' = '["francais"]'::jsonb, 'l''arabe n''est jamais une langue possible : ' || r::text);
-  PERFORM pg_temp.verifier((r -> 'b' ->> 'nb_enseignants') IS NULL AND (r -> 'b' ->> 'nb_langues')::integer = 1,
-    'carte sans langue : nb_enseignants nul, nb_langues = 1 : ' || r::text);
+  PERFORM pg_temp.verifier((r -> 'a' ->> 'nb_enseignants')::integer = 2, 'carte en arabe : 2 enseignantes arabophones : ' || r::text);
+  PERFORM pg_temp.verifier(r -> 'a' -> 'langues' = '["ar", "francais"]'::jsonb, 'l''arabe est une langue possible (guide) : ' || r::text);
+  PERFORM pg_temp.verifier((r -> 'b' ->> 'nb_enseignants') IS NULL AND (r -> 'b' ->> 'nb_langues')::integer = 2,
+    'carte sans langue : nb_enseignants nul, nb_langues = 2 : ' || r::text);
   PERFORM pg_temp.verifier(private.of_nombres_cartes(gen_random_uuid(), cartes) = '{}'::jsonb, 'eleve inconnu : aucun nombre');
   inc := pg_temp.mk_eleve('Sans age', 'female', 'minor', NULL, 'francais', 'lecture_lente');
   PERFORM pg_temp.verifier(private.of_nombres_cartes(inc, cartes) = '{}'::jsonb, 'eleve sans tranche d''age : aucun nombre');

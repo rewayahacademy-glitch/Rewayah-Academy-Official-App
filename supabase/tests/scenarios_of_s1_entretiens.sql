@@ -7,7 +7,7 @@
 --  D. un candidat refuse, retire, en pause, restreint, a piece non approuvee, a debut inconnu, ou deja planifie, jamais liste.
 --  E. la demande latente : un eleve place dans sa seconde langue compte pour sa premiere ; une personne en attente compte
 --     dans sa premiere langue.
---  F. l'arabe n'est pas une langue de cours : ni pour le candidat, ni pour la demande.
+--  F. l'arabe est une langue de cours (GUIDE-PRIME) : pour le candidat comme pour la demande.
 --  G. la porte : refus sans la capacite, refus pour anon, droits d'execution, direction d'un seul cote.
 --  H. la pagination par curseur et la limite serveur.
 --  I. la liste vide, dans ses trois etats.
@@ -279,7 +279,8 @@ BEGIN
 END $e$;
 ROLLBACK;
 
--- ===== F. L'arabe n'est pas une langue de cours
+-- ===== F. L'arabe est une langue de cours (GUIDE-PRIME, 11/12/2026 : le guide de l'enseignant prime ; la
+-- decision du 22/10 est caduque)
 BEGIN;
 DO $f$
 DECLARE v_res jsonb; ar_seul uuid; ar_fr uuid;
@@ -290,11 +291,12 @@ BEGIN
   ar_seul := pg_temp.cand('male', ARRAY['ar'], ARRAY['10_13'], 100);
   ar_fr := pg_temp.cand('male', ARRAY['ar', 'francais'], ARRAY['10_13'], 1);
   v_res := public.entretiens_a_faire(50);
-  PERFORM pg_temp.verifier(pg_temp.ids(v_res) = ARRAY[ar_fr], 'F1 : le candidat qui n''explique qu''en arabe n''est pas liste ; obtenu ' || pg_temp.ids(v_res)::text);
-  PERFORM pg_temp.verifier(pg_temp.ligne_de(v_res, ar_fr) -> 'langues' = '["francais"]'::jsonb, 'F2 : l''arabe n''est pas une langue du candidat');
-  PERFORM pg_temp.verifier((pg_temp.ligne_de(v_res, ar_fr) -> 'principal' ->> 'enAttente')::integer = 1
-    AND pg_temp.ligne_de(v_res, ar_fr) -> 'principal' ->> 'langue' = 'francais', 'F3 : la demande en arabe n''est pas rangee');
-  PERFORM pg_temp.verifier((v_res -> 'totaux' ->> 'horsLangueDeCours')::integer = 1, 'F4 : la demande en arabe est comptee a part');
+  PERFORM pg_temp.verifier(pg_temp.ids(v_res) = ARRAY[ar_fr, ar_seul], 'F1 : les deux candidats sont listes, celui qui debloque deux demandes d''abord ; obtenu ' || pg_temp.ids(v_res)::text);
+  PERFORM pg_temp.verifier(pg_temp.ligne_de(v_res, ar_fr) -> 'langues' = '["ar", "francais"]'::jsonb
+    AND pg_temp.ligne_de(v_res, ar_seul) -> 'langues' = '["ar"]'::jsonb, 'F2 : l''arabe est une langue du candidat');
+  PERFORM pg_temp.verifier((pg_temp.ligne_de(v_res, ar_seul) -> 'principal' ->> 'enAttente')::integer = 1
+    AND pg_temp.ligne_de(v_res, ar_seul) -> 'principal' ->> 'langue' = 'ar', 'F3 : la demande en arabe est rangee');
+  PERFORM pg_temp.verifier((v_res -> 'totaux' ->> 'horsLangueDeCours')::integer = 0, 'F4 : aucune demande hors langue de cours');
   RAISE NOTICE 'F (arabe) : ok';
 END $f$;
 ROLLBACK;

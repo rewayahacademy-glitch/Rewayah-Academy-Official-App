@@ -52,6 +52,27 @@ class JournalSortiesSupabase implements PortJournalSorties {
   }
 
   @override
+  Future<bool> signalerSortieEnseignant({
+    required String seanceId,
+    required int secondes,
+  }) async {
+    try {
+      final Object? brut = await _client().rpc<Object?>(
+        'signaler_sortie_enseignant',
+        params: <String, dynamic>{
+          'p_session_id': seanceId,
+          'p_secondes': secondes,
+        },
+      );
+      return brut is Map && brut['note'] == true;
+    } on Object catch (e) {
+      // Jamais visible chez l'enseignant : une trace de developpement.
+      journalDev('sortie de l enseignant non signalee : $e');
+      return false;
+    }
+  }
+
+  @override
   Future<List<SortieApp>> sortiesSeance(String seanceId) async {
     try {
       final List<dynamic> lignes = await _client().rpc<List<dynamic>>(

@@ -7,7 +7,8 @@
 -- premier jour du mois courant, les precedentes loin dans le passe) : il ne
 -- depend pas de la date du jour. Reglages lus : presence 10 minutes, absent
 -- mois paye 500 pour mille, mois non paye 0, preuve de classe vide 15
--- minutes, retard tolere 5 minutes. Taux : enfant 190, adulte 157.
+-- minutes, retard tolere 8 minutes (le guide, lu dans remplacement.perte_acces_minutes depuis
+-- GUIDE-PRIME ; la colonne classe_vide_retard_max_minutes garde 5). Taux : enfant 190, adulte 157.
 --
 -- Eleves : e1, e2, e4 ont leur mois PAYE (facture financee, total positif) ;
 -- e3 (facture financee a zero), e5 (facture a financer) et e6 (aucune
@@ -82,6 +83,11 @@ UPDATE public.politiques_commerciales SET date_effet = CASE version
     WHEN 'v2.3.0' THEN pg_temp.mois() END
  WHERE version IN ('v1.0.0', 'v2.0.0', 'v2.1.0', 'v2.2.0', 'v2.3.0');
 ALTER TABLE public.politiques_commerciales ENABLE TRIGGER politiques_commerciales_immuable;
+-- GUIDE-PRIME (20261211210000) : la paie anticipee de v2.3.0 (01/12/2026) suit la date fixee ici, pour
+-- que le scenario ne depende pas de la date du jour (le mois passe reste sous v2.2.0).
+ALTER TABLE public.politique_paie_effet DISABLE TRIGGER politique_paie_effet_immuable;
+UPDATE public.politique_paie_effet SET date_effet_paie = pg_temp.mois() WHERE politique_version = 'v2.3.0';
+ALTER TABLE public.politique_paie_effet ENABLE TRIGGER politique_paie_effet_immuable;
 
 -- ------------------------------------------------------------------
 -- 0. La politique et ses reglages
@@ -281,7 +287,7 @@ SELECT pg_temp.vrai(pg_temp.paie('79') IS NULL AND pg_temp.motif('79') = 'classe
 SELECT pg_temp.vrai(pg_temp.paie('7a') IS NULL AND pg_temp.motif('7a') = 'classe_absente_aucun_eleve_a_jour',
   's7a classe vide, aucun eleve a jour de son mois : rien, motif « aucun eleve a jour »');
 SELECT pg_temp.vrai(pg_temp.paie('7b') = 95 AND pg_temp.motif('7b') = 'classe_absente_comptee',
-  's7b enseignant entre a 5 minutes pile (tolerance) et reste 55 minutes : comptee, moitie pour e2 = 95');
+  's7b enseignant entre a 5 minutes (avant les 8 minutes du guide) et reste 55 minutes : comptee, moitie pour e2 = 95');
 
 -- ------------------------------------------------------------------
 -- 5. Le partage d'un montant entre les eleves ne perd pas un centime

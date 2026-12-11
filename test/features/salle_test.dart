@@ -3935,8 +3935,12 @@ void main() {
       expect(find.text(t.salle.fin.horsApplication.titre), findsNothing);
     });
 
-    testWidgets('qui modere la seance (l enseignant) : cache 10 min, jamais '
-        'coupe', (WidgetTester tester) async {
+    // GUIDE-PRIME (11/12/2026, guide de l'enseignant, partie 10) : « si vous
+    // quittez la salle plus de 30 secondes pendant votre cours, l'application
+    // vous en sort et previent la direction » (remplace HORS-SALLE-1, ou
+    // l'enseignant n'etait jamais coupe).
+    testWidgets('l enseignant d un cours : cache 10 min, sorti de la salle '
+        'comme l eleve', (WidgetTester tester) async {
       final (FauxMoteurSalle moteur, FauxServiceVideo video) = await entrer(
         tester,
         role: 'teacher',
@@ -3945,9 +3949,9 @@ void main() {
       cacher(tester);
       await tester.pump(const Duration(minutes: 10));
       await montrer(tester);
-      expect(video.sorties, isEmpty);
-      expect(moteur.departs, departs);
-      expect(find.text(t.salle.fin.horsApplication.titre), findsNothing);
+      expect(video.sorties, <String>[_seance]);
+      expect(moteur.departs, departs + 1);
+      expect(find.text(t.salle.fin.horsApplication.titre), findsOneWidget);
     });
   });
 

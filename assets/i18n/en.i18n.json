@@ -3767,7 +3767,7 @@
         },
         "languesExplication": {
           "titre": "In which languages can you explain and correct?",
-          "explication": "Choose all the languages in which you can explain a rule to a student and correct their mistakes, with no limit on the number. The student or their parent chooses their language at sign-up, and the academy assigns them a teacher who speaks it: the more you speak, the more you can teach. Arabic is not a class language: it is not in this list.",
+          "explication": "Choose all the languages in which you can explain a rule to a student and correct their mistakes, with no limit on the number. The student or their parent chooses their language at sign-up, and the academy assigns them a teacher who speaks it: the more you speak, the more you can teach. Arabic is a class language: a class of Arabic-speaking students gets an Arabic-speaking teacher.",
           "court": "Languages of explanation"
         },
         "niveauMemorisationDeclare": {
@@ -21611,5 +21611,15 @@
   },
   "vtDemandeRang": {
     "ouvrePlusVite": "This time slot opens sooner"
+  },
+  "guidePrime": {
+    "notifications": {
+      "avertissement": "Warning: you were replaced without letting us know beforehand. If this continues, the class will go to another teacher.",
+      "avertissementRang": "Warning {rang} of {max}: you were replaced without letting us know beforehand. If this continues, the class will go to another teacher.",
+      "classeARetirer": "A teacher was replaced too often without notice: their class is to be given to another teacher.",
+      "classeARetirerNom": "{enseignant} was replaced too often without notice: class {classe} is to be given to another teacher.",
+      "enseignantSorti": "A teacher left their room during their class.",
+      "enseignantSortiNom": "{enseignant} left the room during the class of {classe}."
+    }
   }
 }
