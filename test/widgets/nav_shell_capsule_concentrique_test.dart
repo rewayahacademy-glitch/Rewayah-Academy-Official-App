@@ -21,10 +21,9 @@ import 'package:rewayah_academy/core/widgets/pressable.dart';
 
 import '../support/harnais.dart';
 
-// SAUTE, raison : « corrigé en PR 4 ». Mesure du 11/12/2026 sur main
-// (449ea0802) : haut 4 et bas 4, mais gauche et droite 11 a 12 (la capsule
-// est centree dans une colonne plus large qu'elle). Retirer `skip` dans la
-// PR 4 qui corrige la capsule.
+// Mesure du 11/12/2026 sur main (449ea0802) : haut 4 et bas 4, mais gauche
+// et droite 11 a 12 (la capsule etait centree dans une colonne plus large
+// qu'elle). Corrige par COHERENCE-VISUELLE : la capsule remplit sa colonne.
 
 void main() {
   final List<Destination> destinations = destinationsPour(
@@ -59,7 +58,8 @@ void main() {
         final BuildContext contexte = tester.element(
           find.byKey(NavShell.barreBasseKey),
         );
-        final Color doux = AppPalette.of(contexte).washAccent.background;
+        final AppPalette palette = AppPalette.of(contexte);
+        final Color doux = palette.selectionBarre.background;
         final Finder dansLaBarre = find.descendant(
           of: find.byKey(NavShell.barreBasseKey),
           matching: find.byType(DecoratedBox),
@@ -68,13 +68,16 @@ void main() {
             w is DecoratedBox &&
             w.decoration is BoxDecoration &&
             test(w.decoration as BoxDecoration);
-        // La pilule : la plus large des boites qui portent l'ombre de la
-        // barre (le cercle Compte porte la meme ombre).
+        // La pilule : la plus large des boites de la matiere de la barre (le
+        // cercle Compte a la meme matiere).
         final List<Element> ombrees = dansLaBarre
             .evaluate()
             .where(
-              (Element e) =>
-                  estBoite(e.widget, (BoxDecoration d) => d.boxShadow != null),
+              (Element e) => estBoite(
+                e.widget,
+                (BoxDecoration d) =>
+                    d.color == palette.surfaceMatiere.background,
+              ),
             )
             .toList();
         expect(ombrees, isNotEmpty);
@@ -125,7 +128,6 @@ void main() {
           );
         }
       },
-      skip: true, // corrigé en PR 4
     );
   }
 }

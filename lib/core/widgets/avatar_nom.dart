@@ -75,6 +75,7 @@ class AvatarNom extends StatelessWidget {
     this.roleWidget,
     this.cercleEnHaut = false,
     this.texteEtire = false,
+    this.couleurDuProfil,
   });
 
   /// Avatar centre, nom centre dessous.
@@ -91,10 +92,12 @@ class AvatarNom extends StatelessWidget {
     TextStyle? styleNom,
     TextStyle? styleRole,
     bool afficherNom = true,
+    String? couleurDuProfil,
   }) : this(
          prenom: prenom,
          disposition: DispositionAvatar.vertical,
          afficherNom: afficherNom,
+         couleurDuProfil: couleurDuProfil,
          key: key,
          nom: nom,
          role: role,
@@ -223,6 +226,14 @@ class AvatarNom extends StatelessWidget {
   /// (defaut [AppSpacing.md]).
   final double? ecart;
 
+  /// COHERENCE-VISUELLE (11/12/2026) : l'id du profil eleve dont la couleur
+  /// (`student_profiles.accent_key`, choisie par le tuteur) habille le
+  /// cercle : fond des initiales et anneau complet de la couleur, jamais un
+  /// bandeau sur un seul cote. La couleur est LUE ici
+  /// ([accentsProfilsProvider]) ; sans choix, lecture en cours ou refusee, le
+  /// cercle reste neutre, jamais une couleur au hasard. `null` : neutre.
+  final String? couleurDuProfil;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
@@ -246,6 +257,7 @@ class AvatarNom extends StatelessWidget {
               personneId: personneId,
               urlSignee: urlSignee,
               diametre: diametre,
+              couleurDuProfil: couleurDuProfil,
             ),
       ),
     );
@@ -573,12 +585,19 @@ class _AvatarDePersonne extends StatelessWidget {
     required this.diametre,
     super.key,
     this.couleurPersonne = false,
+    this.couleurDuProfil,
   });
 
   final String prenom;
   final String? personneId;
   final String? urlSignee;
   final double diametre;
+
+  /// Voir [AvatarNom.couleurDuProfil].
+  final String? couleurDuProfil;
+
+  /// L'epaisseur de l'anneau de la couleur du profil.
+  static const double epaisseurAnneau = 2;
 
   /// Voir [TuileSansImage.couleurPersonne].
   final bool couleurPersonne;
@@ -594,13 +613,52 @@ class _AvatarDePersonne extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String? profil = couleurDuProfil;
+    final bool sansPortee =
+        context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() ==
+        null;
+    if (profil == null || profil.isEmpty || sansPortee) {
+      return _cercle(context, null);
+    }
+    return Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget? _) {
+        final AccentProfil? accent = accentLu(
+          ref.watch(accentsProfilsProvider),
+          profil,
+        );
+        final Widget cercle = _cercle(context, accent);
+        if (accent == null) return cercle;
+        // L'anneau complet de la couleur, au premier plan : il se voit aussi
+        // sur une photo.
+        return DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.fromBorderSide(
+              BorderSide(
+                color: AppPalette.of(context).accentProfil(accent).background,
+                width: epaisseurAnneau,
+              ),
+            ),
+          ),
+          child: cercle,
+        );
+      },
+    );
+  }
+
+  /// Le cercle, avec la couleur [profil] du profil quand elle est connue.
+  Widget _cercle(BuildContext context, AccentProfil? profil) {
+    final AppColorPair? couleur = profil == null
+        ? null
+        : AppPalette.of(context).accentProfil(profil);
     final String? id = personneId;
     if (id == null || id.isEmpty) {
       return AvatarTile(
         prenom: prenom,
         urlSignee: urlSignee,
         diametre: diametre,
-        teinte: _teinteStable(context),
+        teinte: couleur ?? _teinteStable(context),
       );
     }
     if (context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() ==
@@ -608,7 +666,7 @@ class _AvatarDePersonne extends StatelessWidget {
       return AvatarTile(
         prenom: prenom,
         diametre: diametre,
-        teinte: _teinteStable(context),
+        teinte: couleur ?? _teinteStable(context),
       );
     }
     return Consumer(
@@ -625,9 +683,11 @@ class _AvatarDePersonne extends StatelessWidget {
           prenom: prenom,
           urlSignee: ref.watch(photoPersonneProvider(id)).value,
           diametre: diametre,
-          teinte: accent == null
-              ? _teinteStable(context)
-              : AppPalette.of(context).accentProfil(accent),
+          teinte:
+              couleur ??
+              (accent == null
+                  ? _teinteStable(context)
+                  : AppPalette.of(context).accentProfil(accent)),
         );
       },
     );

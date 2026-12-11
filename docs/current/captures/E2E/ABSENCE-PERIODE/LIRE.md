@@ -1,6 +1,6 @@
 # ABSENCE-PERIODE : captures de recette (R3)
 
-Ligne A3 du guide de l'enseignant (partie 6), migration `20261211294700_absence_periode.sql`. **Données de démonstration** (`test/features/absences_periode/absences_periode_test.dart`, groupe « Captures ABSENCE-PERIODE ») : aucun nom réel, aucun appel au serveur, ports fictifs. fr, ar et en ; 390 px (clair) et 1440 px (sombre). Les textes latins sont rendus avec la police de test (blocs), comme les autres captures de ce dossier.
+Ligne A3 du guide de l'enseignant (partie 6), migration `20261211294700_absence_periode.sql`. **Données de démonstration** (`test/features/absences_periode/absences_periode_test.dart`, groupe « Captures ABSENCE-PERIODE ») : aucun nom réel, aucun appel au serveur, ports fictifs. fr, ar et en ; 390 px (clair) et 1440 px (sombre). Les captures sont rendues avec les vraies polices de l'application (`chargerPolicesDuDepot`), depuis le 11/12/2026 (COHERENCE-VISUELLE) : les premières, sans elles, montraient tout le texte en blocs pleins (police de test), ce que le directeur a pris pour un écran en « carrés noirs ». L'écran lui-même était correct.
 
 | Fichier | Ce qu'il montre |
 | :--- | :--- |

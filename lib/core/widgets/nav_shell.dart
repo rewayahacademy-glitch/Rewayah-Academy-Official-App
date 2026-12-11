@@ -564,6 +564,14 @@ class NavShell extends StatelessWidget {
   /// de la pilule au droit d'un onglet ouvre cet onglet.
   static const double retraitCapsule = AppSpacing.xs;
 
+  /// COHERENCE-VISUELLE (11/12/2026) : le rayon de la capsule de l'onglet
+  /// ouvert, concentrique a la pilule : `AppRadius.interieur(rayon de la
+  /// pilule, retrait)`.
+  static final double rayonCapsule = AppRadius.interieur(
+    hauteurBarre / 2,
+    retraitCapsule,
+  );
+
   /// Epaisseur du soulignement de la destination active de la barre basse.
   /// Gardee pour la colonne laterale ; la barre flottante n'a plus de
   /// soulignement depuis NAV-REFONTE.
@@ -984,8 +992,10 @@ class _BarreFlottante extends StatelessWidget {
     final Widget pilule = DecoratedBox(
       decoration: BoxDecoration(
         // LIQUIDE-MATIERE (directeur, 11/11/2026) : la matiere de la barre,
-        // sans contour (il cassait l'illusion) ; ombre douce en clair,
-        // elevation tonale et ombre en sombre.
+        // sans contour (il cassait l'illusion). COHERENCE-VISUELLE
+        // (directeur, 11/12/2026 : l'ombre est « primitive, années 1990 ») :
+        // plus d'ombre ; la barre se detache par sa teinte
+        // ([AppPalette.surfaceMatiere]).
         color: guide
             ? palette.surfaceRaised.background
             : palette.surfaceMatiere.background,
@@ -999,7 +1009,6 @@ class _BarreFlottante extends StatelessWidget {
                 ),
               )
             : null,
-        boxShadow: AppElevation.barreBasse(palette.ombre),
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -1103,12 +1112,12 @@ class _BarreFlottante extends StatelessWidget {
       ],
       zones: <GlobalKey>[cles.pilule, if (avecCompte) cles.cercle],
       indexActif: _compteActif ? onglets.length : _actifOnglet,
-      couleur: palette.washAccent.background,
+      couleur: palette.selectionBarre.background,
       // LIQUIDE-MATIERE (directeur, 11/11/2026) : la pilule et le cercle sont
-      // une meme matiere, sans contour ; le cou qui les relie en a le fond et
-      // l'ombre, jamais la couleur de selection.
+      // une meme matiere, sans contour ; le cou qui les relie en a le fond,
+      // jamais la couleur de selection (aucune ombre depuis
+      // COHERENCE-VISUELLE, 11/12/2026).
       matiere: palette.surfaceMatiere.background,
-      ombres: AppElevation.barreBasse(palette.ombre),
       rapportDisque:
           MesuresCercle.compte.rondRepos / MesuresCercle.compte.rondChoisi,
       child: rangee,
@@ -1437,9 +1446,11 @@ class _OngletBarre extends ConsumerWidget {
     final bool nouveau = estNouveau(ref, destination.nouveaute);
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
+    // COHERENCE-VISUELLE : les encres de la barre lavande (au repos,
+    // l'encre de la barre ; ouvert, celle de la pastille).
     final Color encre = actif
-        ? palette.washAccent.onBackground
-        : palette.inkMuted.asBorderSide().color;
+        ? palette.selectionBarre.onBackground
+        : palette.surfaceMatiere.onBackground;
     final Widget icone = IconTheme(
       data: IconThemeData(color: encre, size: AppSpacing.xxl),
       child: Icon(destination.icone.resoudre(selectionne: actif)),
@@ -1481,13 +1492,19 @@ class _OngletBarre extends ConsumerWidget {
     final Animation<double>? fondu = IndicateurLiquide.fonduDestination(
       context,
     );
+    // COHERENCE-VISUELLE : rayon concentrique a la pilule (rayon de la
+    // pilule moins le retrait). Nom empile, la pilule grandit avec son nom et
+    // reste une pilule : la capsule, plus basse de deux retraits, l'est aussi.
+    final BorderRadius rayon = empile
+        ? AppRadius.arrondiFull
+        : BorderRadius.circular(NavShell.rayonCapsule);
     Widget fond({required Widget child}) => fondu == null || goutte
         ? DecoratedBox(
             decoration: BoxDecoration(
               color: goutte
-                  ? palette.washAccent.background.withValues(alpha: 0)
-                  : palette.washAccent.background,
-              borderRadius: AppRadius.arrondiFull,
+                  ? palette.selectionBarre.background.withValues(alpha: 0)
+                  : palette.selectionBarre.background,
+              borderRadius: rayon,
             ),
             child: child,
           )
@@ -1496,10 +1513,10 @@ class _OngletBarre extends ConsumerWidget {
             child: child,
             builder: (BuildContext _, Widget? enfant) => DecoratedBox(
               decoration: BoxDecoration(
-                color: palette.washAccent.background.withValues(
-                  alpha: palette.washAccent.background.a * fondu.value,
+                color: palette.selectionBarre.background.withValues(
+                  alpha: palette.selectionBarre.background.a * fondu.value,
                 ),
-                borderRadius: AppRadius.arrondiFull,
+                borderRadius: rayon,
               ),
               child: enfant,
             ),
@@ -1560,13 +1577,23 @@ class _OngletBarre extends ConsumerWidget {
         },
         libelleSemantique: destination.libelleLu(nouveau: nouveau),
         arrondiFocus: AppRadius.arrondiFull,
+        // COHERENCE-VISUELLE (directeur, 11/12/2026, regle `rayon-imbrique`) :
+        // la capsule de l'onglet ouvert remplit sa colonne, a
+        // [NavShell.retraitCapsule] des quatre bords. Centree, elle laissait
+        // 11 a 12 sur les cotes (le jeu de la colonne ouverte) contre 4 en
+        // haut et en bas.
         child: ExcludeSemantics(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(NavShell.retraitCapsule),
-              child: KeyedSubtree(key: cleDessin, child: dessin),
-            ),
-          ),
+          child: actif
+              ? Padding(
+                  padding: const EdgeInsets.all(NavShell.retraitCapsule),
+                  child: KeyedSubtree(key: cleDessin, child: dessin),
+                )
+              : Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(NavShell.retraitCapsule),
+                    child: KeyedSubtree(key: cleDessin, child: dessin),
+                  ),
+                ),
         ),
       ),
     );
@@ -1724,10 +1751,17 @@ class _CercleCompte extends StatelessWidget {
           // fois le cou rompu.
           matiere: palette.surfaceMatiere.background,
           fonduAccent: IndicateurLiquide.fonduDestination(context),
+          // COHERENCE-VISUELLE (directeur, 11/12/2026) : la pastille au
+          // premier plan, entiere par-dessus le bord ; l'evenement s'il y en
+          // a un, sinon l'engrenage (le cercle abrite aussi les reglages).
+          pastille: etat == null
+              ? const PastilleHaloCompte.reglages()
+              : PastilleHaloCompte(etat: etat),
           // Le halo entoure la photo, a sa taille du moment.
           photo: (double d) => HaloCompte(
             etat: etat,
             apparition: apparition,
+            avecPastille: false,
             diametre: d,
             child: AvatarCompte(repli: destination.libelle, diametre: d),
           ),
