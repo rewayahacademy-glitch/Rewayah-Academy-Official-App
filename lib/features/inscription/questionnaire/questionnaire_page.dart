@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/candidature/fuseau_appareil.dart';
 import '../../../core/domain/enums.dart';
 import '../../../core/i18n/strings.g.dart';
+import '../../../core/mesure/entonnoir.dart';
 import '../../../core/offres/offre_horaire.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/session/session_controleur.dart';
@@ -210,6 +211,10 @@ class _EcranQuestionState extends ConsumerState<_EcranQuestion> {
   @override
   void initState() {
     super.initState();
+    // INSCRIPTION-MESURE : cet ecran du questionnaire est vu (son nom seul).
+    ref
+        .read(portEntonnoirProvider)
+        .noter(EtapesEntonnoir.questionnaire(widget.etape.sorte.name));
     _detecterFuseau();
     // « Deduit > choisi > saisi » : la langue de l'appareil est proposee.
     if (widget.etape.sorte == SorteEtape.langue &&

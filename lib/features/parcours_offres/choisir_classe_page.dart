@@ -32,6 +32,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/mesure/entonnoir.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/port_vitrine.dart';
 import '../../core/offres/service_offres.dart';
@@ -330,6 +331,8 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       );
       if (!mounted) return;
       if (choix.reussi) {
+        // INSCRIPTION-MESURE : une place est choisie (aucune donnee de l'eleve).
+        ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.creneauChoisi);
         ref
           ..invalidate(parcoursFoyerProvider)
           ..invalidate(suivisAttenteProvider);
