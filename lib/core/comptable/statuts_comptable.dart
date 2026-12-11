@@ -47,6 +47,11 @@ enum EtatPaiementSortant {
   /// A relancer (le beneficiaire doit agir).
   aRelancer,
 
+  /// Le versement du mois attend le point de fin de seance de l'enseignant
+  /// (POINT-DE-SEANCE, P7 du guide) : le montant est calcule, l'enseignant
+  /// doit ecrire ses points ; rien ne se verse avant.
+  attentePoint,
+
   /// Annule.
   annule,
 

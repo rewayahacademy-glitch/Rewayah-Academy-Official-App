@@ -42,6 +42,7 @@ import '../../core/capacites/port_autres_revenus.dart';
 import '../../core/capacites/port_revenus_enseignant.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
+import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -59,6 +60,7 @@ import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/carte_groupee.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/etat_systeme.dart';
+import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/ligne_finance.dart';
 import '../../core/widgets/montant_argent.dart';
@@ -250,6 +252,12 @@ class RevenusEnseignantPage extends ConsumerWidget {
     'fi-revenus-remplacements-reportes',
   );
 
+  /// La cle du bloc « Versement en attente du point de fin de seance »
+  /// (POINT-DE-SEANCE, P7 du guide).
+  static const Key attentePointKey = ValueKey<String>(
+    'fi-revenus-attente-point',
+  );
+
   /// La cle de la ligne « En attente du cahier de transmission ».
   static const Key attenteCahierKey = ValueKey<String>(
     'fi-revenus-attente-cahier',
@@ -284,6 +292,12 @@ class _Corps extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _Resume(revenus: revenus),
+        // POINT-DE-SEANCE (P7 du guide) : le versement du mois attend le point
+        // de fin de seance ; les seances concernees et le geste pour l'ecrire.
+        if (revenus.attentePoint case final AttentePoint attente) ...<Widget>[
+          Ecart.vSection,
+          _AttentePoint(attente: attente),
+        ],
         Ecart.vSection,
         SectionHeader(titre: t.enseignant.revenus.classesSection),
         Text(
@@ -340,6 +354,68 @@ class _Corps extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[principal, Ecart.vSection, annexe],
+    );
+  }
+}
+
+/// Le versement du mois attend le point de fin de seance (P7 du guide de
+/// l'enseignant : « Tant que ce point manque, la paie du mois attend »). Le
+/// montant reste calcule (le resume le montre) ; chaque seance sans point est
+/// une ligne qui ouvre son point. Rendu par le serveur, jamais deduit ici.
+class _AttentePoint extends ConsumerWidget {
+  const _AttentePoint({required this.attente});
+
+  final AttentePoint attente;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    return Column(
+      key: RevenusEnseignantPage.attentePointKey,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SectionHeader(titre: t.pointSeance.revenus.titre),
+        Text(
+          t.pointSeance.revenus.phrase(n: attente.nombre),
+          style: AppPalette.of(context).inkStrong
+              .applyTo(textes.bodyMedium ?? const TextStyle()),
+        ),
+        Ecart.vSm,
+        GroupeReglages(
+          lignes: <LigneRubrique>[
+            for (final SeanceSansPoint seance in attente.seances)
+              LigneRubrique(
+                cle: ValueKey<String>('revenus-sans-point-${seance.seanceId}'),
+                icone: AppIcons.suivi,
+                libelle: t.pointSeance.aFaireLigne(
+                  classe: deDevant(
+                    seance.classe.isEmpty
+                        ? t.enseignant.journee.classe
+                        : seance.classe,
+                  ),
+                ),
+                legende: t.enseignant.journee.cahierDetail(
+                  jour: t.commun.dates.jours[seance.debut.weekday - 1]
+                      .toLowerCase(),
+                  numero: '${seance.debut.day}',
+                  mois: t.commun.dates.mois[seance.debut.month - 1],
+                  heure:
+                      '${seance.debut.hour.toString().padLeft(2, '0')}:'
+                      '${seance.debut.minute.toString().padLeft(2, '0')}',
+                ),
+                onPress: () async {
+                  await GoRouter.of(context)
+                      .push<void>(Routes.pointSeancePour(seance.seanceId));
+                  if (context.mounted) {
+                    ref
+                      ..invalidate(revenusEnseignantProvider)
+                      ..invalidate(revenusMoisEnCoursProvider);
+                  }
+                },
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

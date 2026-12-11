@@ -23,6 +23,8 @@ import 'autres_revenus_supabase.dart';
 import 'capacite_indisponible.dart';
 import 'port_autres_revenus.dart';
 import 'port_obligations_payables.dart';
+import 'port_revenus_enseignant.dart' show AttentePoint, SeanceSansPoint;
+import 'revenus_enseignant_supabase.dart';
 import 'rpc_finance_supabase.dart';
 
 const String _dependance = 'CPT-BR-01';
@@ -126,6 +128,11 @@ class ObligationsPayablesSupabase implements PortObligationsPayables {
     final String id = texteJson(e, 'enseignantId');
     final int enAttente = entierJson(e, 'seancesEnAttente');
     final Montant montant = montantJson(e['montant'], 'montant');
+    // POINT-DE-SEANCE (P7 du guide) : le mois attend le point de fin de
+    // seance ; le montant reste celui du releve.
+    final int manquants =
+        RevenusEnseignantSupabase.attentePointJson(e['attentePoint'])?.nombre ??
+        0;
     return ObligationPayable(
       id: idObligation(id, debut),
       version: '${montant.mineur}-${entierJson(e, 'seancesTenues')}-$enAttente',
@@ -136,9 +143,12 @@ class ObligationsPayablesSupabase implements PortObligationsPayables {
         type: TypeBeneficiaire.enseignant,
       ),
       montant: montant,
-      etat: enAttente > 0
+      etat: manquants > 0
+          ? EtatPaiementSortant.attentePoint
+          : enAttente > 0
           ? EtatPaiementSortant.aVerifier
           : EtatPaiementSortant.calcule,
+      pointsManquants: manquants,
       echeance: fin,
       classes: List<String>.unmodifiable(<String>[
         for (final Object? c in listeJson(e['classes'], 'classes'))
@@ -157,6 +167,12 @@ class ObligationsPayablesSupabase implements PortObligationsPayables {
     final List<LigneCalcul> lignes = <LigneCalcul>[];
     final Set<String> classes = <String>{};
     bool attente = false;
+    final AttentePoint? attentePoint =
+        RevenusEnseignantSupabase.attentePointJson(j['attentePoint']);
+    final Set<String> sansPoint = <String>{
+      for (final SeanceSansPoint s in attentePoint?.seances ?? const [])
+        s.seanceId,
+    };
     for (final Object? brutSeance in listeJson(j['seances'], 'seances')) {
       final Map<String, dynamic> s = objetJson(brutSeance, 'seance');
       final String classe = texteJson(s, 'classe');
@@ -170,7 +186,9 @@ class ObligationsPayablesSupabase implements PortObligationsPayables {
           libelle: classe,
           // Une seance en attente n'a pas de montant : la ligne vaut zero.
           montant: montant ?? Montant(0, texteJson(j, 'devise')),
-          source: enAttente
+          source: sansPoint.contains(texteJson(s, 'seanceId'))
+              ? t.pointSeance.direction.source
+              : enAttente
               ? t.etat.enAttente
               : t.tc.classe.roster.compteur(
                   presents: entierJson(s, 'elevesPresents'),
@@ -207,9 +225,12 @@ class ObligationsPayablesSupabase implements PortObligationsPayables {
         type: TypeBeneficiaire.enseignant,
       ),
       montant: total,
-      etat: attente
+      etat: attentePoint != null
+          ? EtatPaiementSortant.attentePoint
+          : attente
           ? EtatPaiementSortant.aVerifier
           : EtatPaiementSortant.calcule,
+      pointsManquants: attentePoint?.nombre ?? 0,
       echeance: dateJson(j['fin'], 'fin'),
       lignes: List<LigneCalcul>.unmodifiable(lignes),
       classes: List<String>.unmodifiable(classes.toList()..sort()),

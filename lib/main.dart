@@ -222,6 +222,8 @@ import 'core/pause_seance/pause_seance_supabase.dart';
 import 'core/pause_seance/port_pause_seance.dart';
 import 'core/photos/photo_personne.dart';
 import 'core/photos/photos_supabase.dart';
+import 'core/point_seance/point_seance_supabase.dart';
+import 'core/point_seance/port_point_seance.dart';
 import 'core/preferences/preferences_compte.dart' show portThemeCompteProvider;
 import 'core/preferences/preferences_locales.dart'
     show appliquerPreferenceLangue, langueMemoriseeAuDemarrage;
@@ -483,6 +485,11 @@ List<Override> _surchargesAppReelle() => <Override>[
   // (`etape_eleve_lecture`) ; l'eleve et sa famille passent par `ma_progression`.
   portSuiviPedagogiqueProvider.overrideWithValue(
     SuiviPedagogiqueSupabase(Supabase.instance.client),
+  ),
+  // POINT-DE-SEANCE (11/12/2026) : le point de fin de seance et l'historique
+  // des seances (migration 20261211294000).
+  portPointSeanceProvider.overrideWithValue(
+    PointSeanceSupabase(Supabase.instance.client),
   ),
   // Le reglage de la direction (heures de revision, repetitions estimees),
   // dans la feuille du contenu d'une etape.

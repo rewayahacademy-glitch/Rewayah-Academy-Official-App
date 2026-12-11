@@ -62,6 +62,7 @@ import '../../core/livres/moteur_livres.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/planning/journee.dart';
 import '../../core/planning/service_planning.dart';
+import '../../core/point_seance/port_point_seance.dart';
 import '../../core/presence/retard_en_direct.dart';
 import '../../core/presence/service_presence.dart';
 import '../../core/priere/pause_prevue.dart';
@@ -338,8 +339,15 @@ class _Corps extends ConsumerWidget {
       pauseMaximale: Duration(minutes: pause.value ?? 0),
     );
 
-    final List<CahierEnRetard> aTerminer =
-        retards.value ?? const <CahierEnRetard>[];
+    // POINT-DE-SEANCE (11/12/2026) : les points de fin de seance a ecrire
+    // passent en tete de « A terminer » ; le point tient lieu de cahier, la
+    // meme seance n'y figure donc qu'une fois (son point).
+    final List<PointAFaire> points =
+        ref.watch(pointsAFaireProvider).value ?? const <PointAFaire>[];
+    final List<CahierEnRetard> aTerminer = sansPointAEcrire(
+      retards.value ?? const <CahierEnRetard>[],
+      points,
+    );
 
     // Les alertes utiles : ce qui change ce que l'enseignant fait aujourd'hui.
     // Toutes sont calculees ; la tuile en montre deux, la page les autres.
@@ -396,7 +404,7 @@ class _Corps extends ConsumerWidget {
     // tourner la plus urgente, les autres restent en lueur fixe.
     final List<SignalAccueil<MotifEnseignant>> signaux = signauxAujourdhui(
       offresRemplacement: offres.length,
-      cahiersARemplir: aTerminer.length,
+      cahiersARemplir: aTerminer.length + points.length,
       elevesPasEntres: pasEntres.length,
     );
     NatureHalo? lumiere(MotifEnseignant motif) {
@@ -438,10 +446,11 @@ class _Corps extends ConsumerWidget {
         prochain: dominant,
         maintenant: maintenant,
       ),
-      aTerminer: aTerminer.isEmpty
+      aTerminer: aTerminer.isEmpty && points.isEmpty
           ? null
           : _ATerminer(
               cahiers: aTerminer,
+              points: points,
               lumiere: lumiere(MotifEnseignant.cahier),
               enFile:
                   ref.watch(cahiersEnFileProvider).value ?? const <String>{},
@@ -1351,11 +1360,15 @@ class _MaJournee extends StatelessWidget {
 class _ATerminer extends ConsumerWidget {
   const _ATerminer({
     required this.cahiers,
+    this.points = const <PointAFaire>[],
     this.enFile = const <String>{},
     this.lumiere,
   });
 
   final List<CahierEnRetard> cahiers;
+
+  /// Les points de fin de seance a ecrire, en tete (POINT-DE-SEANCE).
+  final List<PointAFaire> points;
 
   /// La lumiere « a preparer » (LUMIERE-ACCUEILS 3), ou `null`.
   final NatureHalo? lumiere;
@@ -1370,6 +1383,7 @@ class _ATerminer extends ConsumerWidget {
     // Doc 04 §11.4 et §33 n. 9 : du plus ancien au plus recent, trois au
     // plus ; au-dela, « Voir tout » ouvre la liste complete.
     final List<CahierEnRetard> tries = trierCahiersATerminer(cahiers);
+    final int total = points.length + tries.length;
     final Widget entete = Wrap(
       spacing: AppSpacing.xs,
       runSpacing: AppSpacing.xs,
@@ -1395,7 +1409,9 @@ class _ATerminer extends ConsumerWidget {
             Ecart.hXs,
             PointRappel(
               key: const ValueKey<String>('journee-point-rappel'),
-              libelle: t.enseignant.journee.rappelCahier,
+              libelle: points.isNotEmpty
+                  ? t.pointSeance.rappel
+                  : t.enseignant.journee.rappelCahier,
             ),
           ],
         ),
@@ -1419,7 +1435,7 @@ class _ATerminer extends ConsumerWidget {
         // titre ce qu'il restait (320 px, texte double : « termi/ner »,
         // « Obligatoi/re ») : un `OverflowBar` le met au bout de la ligne
         // quand tout tient, sous l'en-tete sinon, comme `SectionHeader`.
-        if (tries.length > maximumATerminer)
+        if (total > maximumATerminer)
           OverflowBar(
             key: const ValueKey<String>('journee-a-terminer-entete'),
             alignment: MainAxisAlignment.spaceBetween,
@@ -1445,7 +1461,9 @@ class _ATerminer extends ConsumerWidget {
           ),
         Ecart.vXs,
         Text(
-          t.enseignant.journee.aTerminerAide,
+          points.isNotEmpty
+              ? t.pointSeance.aTerminerAide
+              : t.enseignant.journee.aTerminerAide,
           style: palette.inkMuted.applyTo(
             textes.bodyMedium ?? const TextStyle(),
           ),
@@ -1454,13 +1472,38 @@ class _ATerminer extends ConsumerWidget {
         LumiereAutour(
           nature: lumiere,
           child: _LignesATerminer(
-            cahiers: tries.take(maximumATerminer).toList(growable: false),
+            points: points.take(maximumATerminer).toList(growable: false),
+            cahiers: tries
+                .take(
+                  maximumATerminer -
+                      (points.length < maximumATerminer
+                          ? points.length
+                          : maximumATerminer),
+                )
+                .toList(growable: false),
             enFile: enFile,
           ),
         ),
       ],
     );
   }
+}
+
+/// Les cahiers « A terminer » sans ceux des seances dont le point de fin de
+/// seance est a ecrire : le point tient lieu de cahier (arbitrage du
+/// 13/11/2026, n. 1), la seance n'a qu'une ligne, celle du point.
+List<CahierEnRetard> sansPointAEcrire(
+  List<CahierEnRetard> cahiers,
+  List<PointAFaire> points,
+) {
+  if (points.isEmpty) return cahiers;
+  final Set<String> ids = <String>{
+    for (final PointAFaire p in points) p.seanceId,
+  };
+  return <CahierEnRetard>[
+    for (final CahierEnRetard c in cahiers)
+      if (!ids.contains(c.seanceId)) c,
+  ];
 }
 
 /// Les cahiers « A terminer », du plus ancien au plus recent (§11.4).
@@ -1484,6 +1527,15 @@ class ListeATerminerPage extends ConsumerWidget {
     final AsyncValue<List<CahierEnRetard>> lecture = ref.watch(
       cahiersEnRetardProvider,
     );
+    // POINT-DE-SEANCE (11/12/2026) : les seances tenues qui attendent leur
+    // point de fin de seance, en tete ; une lecture ratee le dit sur sa ligne.
+    final AsyncValue<List<PointAFaire>> lecturePoints = ref.watch(
+      pointsAFaireProvider,
+    );
+    final List<PointAFaire> points =
+        lecturePoints.value ?? const <PointAFaire>[];
+    final bool pointsIllisibles =
+        lecturePoints.hasError && !lecturePoints.hasValue;
     final Widget corps;
     if (!lecture.hasValue && lecture.isLoading) {
       corps = const Skeleton.liste(lignes: 3);
@@ -1496,7 +1548,9 @@ class ListeATerminerPage extends ConsumerWidget {
         quoiHorsLigne: t.enseignant.journee.aTerminerSansDonnees,
         onReessayer: () => ref.invalidate(cahiersEnRetardProvider),
       );
-    } else if (lecture.requireValue.isEmpty) {
+    } else if (lecture.requireValue.isEmpty &&
+        points.isEmpty &&
+        !pointsIllisibles) {
       corps = EmptyState(
         key: const ValueKey<String>('a-terminer-vide'),
         message: t.enseignant.journee.aTerminerVide,
@@ -1505,7 +1559,11 @@ class ListeATerminerPage extends ConsumerWidget {
     } else {
       corps = _LignesATerminer(
         // Relue au retour d'un cahier : une ligne validee disparait.
-        cahiers: trierCahiersATerminer(lecture.requireValue),
+        cahiers: trierCahiersATerminer(
+          sansPointAEcrire(lecture.requireValue, points),
+        ),
+        points: points,
+        pointsIllisibles: pointsIllisibles,
         enFile: ref.watch(cahiersEnFileProvider).value ?? const <String>{},
       );
     }
@@ -1683,15 +1741,59 @@ class _EchecLecture extends ConsumerWidget {
 
 /// Une ligne par cahier ; l'appui ouvre le cahier de la seance.
 class _LignesATerminer extends ConsumerWidget {
-  const _LignesATerminer({required this.cahiers, required this.enFile});
+  const _LignesATerminer({
+    required this.cahiers,
+    required this.enFile,
+    this.points = const <PointAFaire>[],
+    this.pointsIllisibles = false,
+  });
 
   final List<CahierEnRetard> cahiers;
   final Set<String> enFile;
+
+  /// Les seances qui attendent leur point de fin de seance (POINT-DE-SEANCE).
+  final List<PointAFaire> points;
+
+  /// La lecture des points a echoue : une ligne le dit et relit au toucher.
+  final bool pointsIllisibles;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return GroupeReglages(
       lignes: <LigneRubrique>[
+        if (pointsIllisibles)
+          LigneRubrique(
+            cle: const ValueKey<String>('a-terminer-points-illisibles'),
+            icone: AppIcons.suivi,
+            libelle: t.pointSeance.titre,
+            legende: t.pointSeance.aFaireIllisible,
+            onPress: () => ref.invalidate(pointsAFaireProvider),
+          ),
+        for (final PointAFaire point in points)
+          LigneRubrique(
+            cle: ValueKey<String>('a-terminer-point-${point.seanceId}'),
+            icone: AppIcons.suivi,
+            libelle: t.pointSeance.aFaireLigne(
+              classe: deDevant(_nomClasse(point.classe)),
+            ),
+            legende: t.enseignant.journee.cahierDetail(
+              jour: t.commun.dates.jours[chezMoi(point.debut).weekday - 1]
+                  .toLowerCase(),
+              numero: '${chezMoi(point.debut).day}',
+              mois: t.commun.dates.mois[chezMoi(point.debut).month - 1],
+              heure: _hhmm(point.debut),
+            ),
+            onPress: () async {
+              // `push` : au retour, la liste se relit et la ligne disparait.
+              await GoRouter.of(context)
+                  .push<void>(Routes.pointSeancePour(point.seanceId));
+              if (context.mounted) {
+                ref
+                  ..invalidate(pointsAFaireProvider)
+                  ..invalidate(cahiersEnRetardProvider);
+              }
+            },
+          ),
         for (final CahierEnRetard cahier in cahiers)
           LigneRubrique(
             icone: AppIcons.cahier,

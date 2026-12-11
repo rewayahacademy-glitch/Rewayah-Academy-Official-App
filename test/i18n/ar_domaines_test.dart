@@ -23,6 +23,10 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 /// Les domaines entierement traduits, et leur nombre minimal de cles.
 const Map<String, int> _domaines = <String, int>{
   'salle': 300,
+  // POINT-DE-SEANCE (11/12/2026) : le point de fin de seance, l'attente du
+  // versement (P7 du guide) et l'historique des seances.
+  'pointSeance': 50,
+  'historiqueSeances': 15,
   // HORLOGE-ET-LIEU, partie B (H5) : la ville de chacun.
   'lieu': 30,
   'tc': 450,

@@ -138,7 +138,7 @@ Future<SalleFin> monterFin(
         ),
       ),
       GoRoute(
-        path: Routes.cahierPour(':id'),
+        path: Routes.pointSeancePour(':id'),
         builder: (BuildContext _, GoRouterState _) =>
             const Scaffold(body: Text('cahier-ouvert')),
       ),

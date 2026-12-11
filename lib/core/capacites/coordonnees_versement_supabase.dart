@@ -112,6 +112,7 @@ EnseignantSansCoordonnees _manquant(Map<String, dynamic> m) =>
       montant: montantJson(m['montant'], 'montant'),
       aucune: texteJson(m, 'raison') == 'aucune',
       aValider: texteJson(m, 'raison') == 'a_valider',
+      attentePoint: texteJson(m, 'raison') == 'attente_point',
     );
 
 /// Les coordonnees de versement servies par Supabase.
