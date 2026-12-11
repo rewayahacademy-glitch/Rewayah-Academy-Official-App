@@ -36,7 +36,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/video/pre_vol.dart' show seuilOuvertureSalle;
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/avatar_tile.dart';
+import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/carte_groupee.dart' show FiletCarte;
 import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/empty_state.dart';
@@ -751,11 +751,13 @@ class _EleveursClasse extends ConsumerWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
         for (final MembreSeance m in vus)
+          // Le cercle seul (jamais la photo d'un eleve a l'enseignant : pas
+          // d'identifiant de personne), par le composant du core.
           ExcludeSemantics(
-            child: AvatarTile(
+            child: AvatarNom.vertical(
               prenom: m.prenom!.trim(),
               diametre: AppAvatar.petit,
-              teinte: palette.teintePersonne(m.studentId),
+              afficherNom: false,
             ),
           ),
         // COUPE-MOTS-2 : chaque ligne dans un isolat a sens detecte.
