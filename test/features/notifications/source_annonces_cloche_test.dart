@@ -23,12 +23,8 @@ class _Port implements PortAnnoncesDirection {
       annonces: <AnnonceRecue>[
         AnnonceRecue(
           id: 'a1',
-          titre: 'Titre traduit',
-          texte: 'Texte traduit',
-          titreOriginal: 'عنوان',
-          texteOriginal: 'نص',
-          langueOriginale: 'ar',
-          traduite: true,
+          titre: 'Titre',
+          texte: 'Texte',
           publieeLe: DateTime.utc(2026, 11, 21),
           fermee: true,
         ),
@@ -52,7 +48,7 @@ class _Port implements PortAnnoncesDirection {
 
 void main() {
   test(
-    'la page, la suite, la traduction et la fermeture viennent du port',
+    'la page, la suite et la fermeture viennent du port',
     () async {
       final _Port port = _Port();
       final SourceAnnoncesDepuisPort source = SourceAnnoncesDepuisPort(port);
@@ -65,10 +61,7 @@ void main() {
       expect(port.pages.single, (limite: 20, avant: avant, fermees: true));
       expect(page.suite, DateTime.utc(2026, 11, 20));
       final AnnonceCloche a = page.annonces.single;
-      expect(a.titre, 'Titre traduit');
-      expect(a.aUnOriginal, isTrue);
-      expect(a.texteOriginal, 'نص');
-      expect(a.langueOriginale, 'ar');
+      expect(a.titre, 'Titre');
       expect(a.fermee, isTrue);
       await source.fermer('a1');
       await source.rouvrir('a1');

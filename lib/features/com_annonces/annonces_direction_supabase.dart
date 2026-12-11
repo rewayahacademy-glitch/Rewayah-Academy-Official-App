@@ -146,23 +146,22 @@ class AnnoncesDirectionSupabase implements PortAnnoncesDirection {
       e is PostgrestException && (e.code == 'PGRST202' || e.code == '42883');
 
   static AnnonceRecue _annonce(Map<String, dynamic> a) {
-    final String? titreOriginal = texteOptionnel(a, 'titre_original');
-    final String? texteOriginal = texteOptionnel(a, 'texte_original');
-    final String? titreRendu = texteOptionnel(a, 'titre');
-    final String? texteRendu = texteOptionnel(a, 'texte');
-    // Jamais vide : l'original quand le texte rendu manque, et inversement.
-    final String titre = titreRendu ?? titreOriginal ?? texteJson(a, 'titre');
-    final String texte = texteRendu ?? texteOriginal ?? texteJson(a, 'texte');
+    // ANNONCES-SANS-GOOGLE : le texte tel qu'ecrit ; jamais vide (repli sur les
+    // anciennes cles `titre_original` / `texte_original` si `titre` / `texte` manque).
+    final String titre =
+        texteOptionnel(a, 'titre') ??
+        texteOptionnel(a, 'titre_original') ??
+        texteJson(a, 'titre');
+    final String texte =
+        texteOptionnel(a, 'texte') ??
+        texteOptionnel(a, 'texte_original') ??
+        texteJson(a, 'texte');
     return AnnonceRecue(
       id: texteJson(a, 'id'),
       titre: titre,
       texte: texte,
       publieeLe: instantJson(a, 'publiee_le'),
       vue: a['vue'] == true,
-      titreOriginal: titreOriginal ?? titre,
-      texteOriginal: texteOriginal ?? texte,
-      langueOriginale: texteOptionnel(a, 'langue_originale'),
-      traduite: a['traduite'] == true && texteRendu != null,
       fermee: a['fermee'] == true,
     );
   }
