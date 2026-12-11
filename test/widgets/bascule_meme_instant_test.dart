@@ -1,10 +1,13 @@
 // C1-FENETRE, arbitrage du pilote du 04/12/2026 (point 1) : tout calcul de
 // T-5 passe par `ancre.a()` (l'ancre chronometree de FERMETURE-15). Une
 // horloge de l'appareil changee APRES la mesure ne fait pas basculer les
-// ecrans a des instants differents : la Journee, Mes classes et le halo (la
-// meme cadence), l'Accueil et la Classe du tuteur (`MaintenantABascule` sur
-// `heureServeurDepuisAncre`) et l'avant-salle passent ensemble a « Rejoindre
-// la salle ».
+// ecrans a des instants differents : l'Accueil et la Classe du tuteur
+// (`MaintenantABascule` sur `heureServeurDepuisAncre`) et l'avant-salle
+// passent ensemble a « Rejoindre la salle ».
+//
+// SALLE-20-ENSEIGNANT (11/12/2026, guide partie 6) : la salle de l'enseignant
+// s'ouvre a T-20. Son halo (la Journee, Mes classes : la meme cadence) est
+// donc deja allume a T-8 ; il ne bascule plus a T-5 avec les eleves.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -145,7 +148,9 @@ Future<Map<String, Duration>> _basculesApresSaut(
   }
 
   noter();
-  expect(vus, isEmpty, reason: 'a T-8, rien n est ouvert');
+  expect(vus, <String, Duration>{
+    'halo': Duration.zero,
+  }, reason: 'a T-8, seule la salle de l enseignant est ouverte');
   for (int s = 1; s <= 6 * 60 && vus.length < 3; s++) {
     reel += const Duration(seconds: 1);
     chrono.ecoule = reel;
@@ -164,11 +169,12 @@ void main() {
       const Duration(minutes: 2),
     );
     expect(vus.keys, containsAll(<String>['halo', 'accueil', 'avantSalle']));
-    expect(vus.values.toSet(), hasLength(1), reason: '$vus');
+    expect(vus['halo'], Duration.zero);
+    expect(vus['accueil'], vus['avantSalle'], reason: '$vus');
     // L'ancre de FERMETURE-15 suit une horloge qui avance de plus de 2 s
     // (veille) : le serveur lu atteint 17:55 a 60 s, au reveil commun de la
     // minute pleine du serveur.
-    expect(vus['halo'], const Duration(seconds: 60));
+    expect(vus['accueil'], const Duration(seconds: 60));
   });
 
   testWidgets('horloge de l appareil reculee de 2 min apres la mesure : '
@@ -180,9 +186,10 @@ void main() {
       const Duration(minutes: -2),
     );
     expect(vus.keys, containsAll(<String>['halo', 'accueil', 'avantSalle']));
-    expect(vus.values.toSet(), hasLength(1), reason: '$vus');
+    expect(vus['halo'], Duration.zero);
+    expect(vus['accueil'], vus['avantSalle'], reason: '$vus');
     // Une horloge qui recule ne fait jamais reculer l'heure lue : 17:55 du
     // serveur, trois minutes apres la mesure.
-    expect(vus['halo'], const Duration(minutes: 3));
+    expect(vus['accueil'], const Duration(minutes: 3));
   });
 }

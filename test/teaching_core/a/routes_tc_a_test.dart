@@ -123,8 +123,12 @@ void main() {
 
         // L'eleve lit « Rejoindre » ; l'enseignant lit son libelle de salle.
         // C1-FENETRE : avant T-5, le bouton dit « Essayer la camera et le
-        // micro » pour tous les roles (arbitrage du pilote, 03/12/2026).
-        final String libelleEntree = t.avantSalle.essayerBouton;
+        // micro » a l'eleve (arbitrage du pilote, 03/12/2026) ;
+        // SALLE-20-ENSEIGNANT (11/12/2026) : la salle de l'enseignant est
+        // deja ouverte, son bouton dit « Rejoindre la salle ».
+        final String libelleEntree = role == RoleEspaceGroupe.enseignant
+            ? t.enseignant.journee.rejoindreSalle
+            : t.avantSalle.essayerBouton;
         final Finder rejoindre = find.widgetWithText(
           ActionPrincipale,
           libelleEntree,
