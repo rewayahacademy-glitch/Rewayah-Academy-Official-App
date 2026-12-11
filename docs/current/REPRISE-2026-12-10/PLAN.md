@@ -56,6 +56,23 @@ Aucun lot ne peut augmenter un chiffre de la colonne « Cible » sans décision 
 Conséquence sur l'ordre : la scène passe avant l'entrée. La tablette (768×1024 et 1024×768) entre dans les tailles de
 preuve.
 
+### Spécification du directeur retrouvée (PDF du 01/12, PR #798) : critère d'acceptation de 1B
+
+Directeur, 10/12 : « est-ce que tu as retrouvé les specs que j'avais demandées la semaine dernière ? J'avais défini
+l'emplacement de chaque élément surtout quand le Moushaf est partagé. » Elles sont dans la PR #798 (brouillon, jamais
+fusionnée, jamais codée) : `docs/current/REFONTE-ESPACES/salle/SPEC.md` §0 (tableau « Ce qui bouge », chaque ligne citant
+le PDF du 01/12) et `EMPLACEMENTS-ACTUELS.md` (place de chaque élément, remise par le directeur le 03/12 : « son
+emplacement actuel est bon ; ce sont les détails que j'ai cités qui grincent »). **La PR 1B code ce tableau, ligne par
+ligne, et rien d'autre** : barre qui se déplie horizontalement sur toute la largeur au téléphone ; « +1 », « −1 », « 4 sur
+5 » ; île et barre d'actions qui s'effacent aussi au toucher ; connexion perdue ou rétablie dans la barre du haut ; point
+vert et « En ligne » retirés ; témoin du micro qui reste quand la barre s'efface ; Bibliothèque : ouvrir pour soi, un seul
+bouton « Partager » accroché au document, états du partage, dernier document en tête ; vignettes avec avatar et halo quand
+un document est à l'écran. Ce qui ne bouge pas reste à sa place (`EMPLACEMENTS-ACTUELS.md`).
+
+Régression signalée le même soir : le glisser de page du mushaf est « comme de l'élastique », pire qu'avant. Piste : le
+plafond de vitesse de FLUIDITE-1 (#819, `AppDefilement.plafonner`) appliqué au `PageView` du mushaf, et une page voisine
+non préparée. Lot à part, `claude/mushaf-fluide`, livré avant 1B.
+
 ### Les PR du parcours 1, une à la fois
 
 | PR | Contenu | Fonctions (`fonctions.json`) | Enlève |

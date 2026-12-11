@@ -277,6 +277,40 @@ void main() {
       expect(_journal.last, 'signaler Yusuf');
     });
 
+    testWidgets('fiche d un seul fait : une seule cellule, jamais une cellule '
+        'vide a cote', (WidgetTester tester) async {
+      final VueSeance base = _vue(RoleSeance.enseignant);
+      final VueSeance vue = base.copyWith(
+        eleves: <EleveSeance>[
+          const EleveSeance(
+            prenom: 'Adulte',
+            statut: StatutEleveSeance.connecte,
+            id: 'e1',
+            fiche: FicheEleveSeance(
+              niveau: '',
+              objectifActuel: '',
+              derniereSeance: 'Page de la classe\u00a0: 5',
+              aReprendre: '',
+              presenceRecente: '',
+              travailActuel: '',
+            ),
+          ),
+        ],
+      );
+      fixerVueCapture(tester, _tailles['desktop']!, 1);
+      await tester.pumpWidget(
+        hoteCapture(SalleSeance(vue: vue, actions: _complet)),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final Finder fiche = find.byKey(const ValueKey<String>('fiche-eleve'));
+      expect(fiche, findsOneWidget);
+      expect(
+        find.descendant(of: fiche, matching: find.byType(VerticalDivider)),
+        findsNothing,
+      );
+    });
+
     testWidgets('une action sans rappel n\'est pas rendue', (
       WidgetTester tester,
     ) async {

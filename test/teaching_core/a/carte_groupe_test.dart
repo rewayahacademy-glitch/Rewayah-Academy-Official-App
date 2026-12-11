@@ -172,12 +172,31 @@ void main() {
       tester,
       CarteGroupe(
         groupe: _groupe(
-          maintenant: DateTime.utc(2026, 9, 21, 16, 45),
+          // Fin prevue 16 h 30 + grace 15 min : 16 h 40 est encore dans la
+          // prolongation. A 16 h 45 (S08, directeur, 10/12/2026), la seance
+          // est terminee quoi que dise le statut : voir le test suivant.
+          maintenant: DateTime.utc(2026, 9, 21, 16, 40),
           seanceOuverte: true,
         ),
       ),
     );
     expect(find.textContaining(LibellesGroupe.prolongee), findsOneWidget);
+    expect(find.textContaining('-1'), findsNothing);
+  });
+
+  testWidgets('S08 : apres fin + grace, plus de bouton meme statut ouvert', (
+    WidgetTester tester,
+  ) async {
+    await _poser(
+      tester,
+      CarteGroupe(
+        groupe: _groupe(
+          maintenant: DateTime.utc(2026, 9, 21, 16, 45),
+          seanceOuverte: true,
+        ),
+      ),
+    );
+    expect(find.text(LibellesGroupe.rejoindre), findsNothing);
     expect(find.textContaining('-1'), findsNothing);
   });
 

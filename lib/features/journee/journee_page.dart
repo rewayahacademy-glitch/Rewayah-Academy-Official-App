@@ -43,7 +43,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/accueil/signaux_accueils.dart';
-import '../../core/controle/service_controle.dart' show graceApresFin;
 import '../../core/domain/enums.dart';
 import '../../core/enseignant/absence_remplacement.dart';
 import '../../core/enseignant/carte_seance.dart';
@@ -76,6 +75,8 @@ import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/emplacement_entree.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/tc_horloge/port_horloge_seance.dart'
+    show depassementClasseProvider;
 import '../../core/tc_horloge/session_clock_vm.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -213,7 +214,11 @@ class _JourneePageEtat extends ConsumerState<JourneePage> {
       lire: lire,
       instants: <DateTime>[
         for (final SeanceEnseignant s in seances)
-          ...basculesSeance(s.debut, s.fin),
+          ...basculesSeance(
+            s.debut,
+            s.fin,
+            grace: ref.watch(depassementClasseProvider(s.groupeId)),
+          ),
       ],
       entreesServeur: <DateTime>[
         for (final SeanceEnseignant s in seances) entreeSeance(s.debut),
@@ -855,8 +860,9 @@ class _CarteProchaineSeance extends ConsumerWidget {
         finPrevueUtc: cours.fin.toUtc(),
         // Le seuil de la base, jamais redeclare ici (ADR-005).
         fenetreAcces: seuilOuvertureSalle,
-        // La borne unique de core (ADR-005), jamais redeclaree ici (E6).
-        graceApresFin: graceApresFin,
+        // S08 : le depassement de la Classe (celui de la salle), le repli de
+        // core (ADR-005) tant qu'il n'est pas lu.
+        graceApresFin: ref.watch(depassementClasseProvider(cours.groupeId)),
       ),
       maintenantServeurUtc: maintenant.toUtc(),
       horlogeUtilisateur: HorlogeAffichee(

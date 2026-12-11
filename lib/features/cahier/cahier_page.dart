@@ -24,6 +24,8 @@ import '../../core/tc_coran/moteur_mushaf.dart' show souratesCoranProvider;
 import '../../core/tc_coran/port_corpus_coran.dart' show SourateVM;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/tc_horloge/port_horloge_seance.dart'
+    show depassementClasseProvider;
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
@@ -52,7 +54,7 @@ import '../fiche_groupe/sourates_classe.dart';
 import '../foyer/photo_eleve.dart';
 import '../presence_correction/presence_correction.dart';
 import '../presence_correction/presence_correction_page.dart';
-import '../salle/position_reprise.dart';
+import '../salle/page_classe.dart';
 import 'emplacement_evaluation.dart';
 import 'makharij.dart';
 import 'selecteur_reprise.dart';
@@ -129,6 +131,7 @@ class CahierPage extends ConsumerWidget {
               DateTime.now(),
               fenetreAcces: seuilOuvertureSalle,
               graceApresFin: graceApresFin,
+              graceDe: (String? g) => ref.watch(depassementClasseProvider(g)),
             ).etat ==
             EtatCtaSeance.rejoindre;
 
@@ -400,7 +403,13 @@ class _CahierState extends ConsumerState<_Cahier> {
   /// rien n'a ete presente, ou si l'enseignant la corrige.
   int? get _pageProposee => _corrigerPage
       ? null
-      : ref.watch(pageRepriseSeanceProvider(widget.seanceId)).value;
+      : ref.watch(
+          pageClasseProvider((
+            groupeId: null,
+            seanceId: widget.seanceId,
+            suivreDirect: false,
+          )),
+        );
 
   Widget _validation(VueCahier vue, {required bool large}) {
     final AppPalette palette = AppPalette.of(context);
@@ -619,7 +628,13 @@ class _CahierState extends ConsumerState<_Cahier> {
     }
     final int? page = _corrigerPage
         ? null
-        : ref.read(pageRepriseSeanceProvider(widget.seanceId)).value;
+        : ref.read(
+            pageClasseProvider((
+              groupeId: null,
+              seanceId: widget.seanceId,
+              suivreDirect: false,
+            )),
+          );
     if (page == null && _reprise.text.trim().isEmpty) {
       setState(() => _repriseManquante = true);
       if (_illisible(ref.read(souratesCoranProvider))) {
@@ -987,6 +1002,13 @@ class _Resume extends StatelessWidget {
                   ? TonEtat.avertissement
                   : TonEtat.neutre,
             ),
+            if (statuts.aConfirmer > 0)
+              StatusPill(
+                libelle: t.enseignant.cahier.statutAConfirmer(
+                  nombre: '${statuts.aConfirmer}',
+                ),
+                ton: TonEtat.avertissement,
+              ),
           ],
         ),
         if (vue.toutEstNominal) ...<Widget>[

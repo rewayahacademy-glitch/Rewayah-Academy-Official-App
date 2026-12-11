@@ -2,10 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `StreamProviderFamily` n'est pas exporte par l'entree principale de
 // `flutter_riverpod` : meme convention que `service_planning.dart`.
 import 'package:flutter_riverpod/misc.dart'
-    show FutureProviderFamily, StreamProviderFamily;
+    show FutureProviderFamily, ProviderFamily, StreamProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/env.dart';
+import '../controle/service_controle.dart' show graceApresFin;
 import 'demonstration_horloge.dart';
 import 'horloge_supabase.dart';
 import 'session_clock_vm.dart';
@@ -84,4 +85,19 @@ final StreamProviderFamily<SessionClockVM, String> horlogeGroupeProvider =
     StreamProvider.family<SessionClockVM, String>(
       (Ref ref, String groupeId) =>
           ref.watch(portHorlogeSeanceProvider).suivre(groupeId: groupeId),
+    );
+
+/// S08 : le depassement reglé par la direction pour une Classe (le meme que
+/// celui de la salle, `horloge_classe`), ou la valeur de repli de core tant
+/// qu'il n'est pas lu ou que la seance n'a pas de Classe. Toute carte qui
+/// propose un acces a la salle prend cette borne, jamais la constante seule.
+final ProviderFamily<Duration, String?> depassementClasseProvider =
+    Provider.family<Duration, String?>(
+      (Ref ref, String? groupeId) => groupeId == null
+          ? graceApresFin
+          : ref
+                    .watch(horlogeClasseLueProvider(groupeId))
+                    .value
+                    ?.graceApresFin ??
+                graceApresFin,
     );

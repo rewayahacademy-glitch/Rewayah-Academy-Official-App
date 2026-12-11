@@ -175,7 +175,7 @@ void main() {
       findsNothing,
     );
     expect(find.text(t.avantSalle.ouverte), findsNothing);
-    expect(find.text(t.avantSalle.heureInconnue), findsOneWidget);
+    expect(find.text(t.avantSalle.heureInconnue), findsNothing);
     expect(find.byKey(_demander), findsOneWidget);
     expect(find.text(t.avantSalle.demanderEntree), findsOneWidget);
     await _demonter(tester, banc);

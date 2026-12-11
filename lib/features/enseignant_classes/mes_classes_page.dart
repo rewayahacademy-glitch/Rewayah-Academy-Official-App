@@ -25,6 +25,8 @@ import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/tc_horloge/port_horloge_seance.dart'
+    show depassementClasseProvider;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/video/pre_vol.dart' show seuilOuvertureSalle;
@@ -242,7 +244,11 @@ class MesClassesPage extends ConsumerWidget {
         lire: ref.watch(maintenantJourneeProvider),
         instants: <DateTime>[
           for (final SeanceEnseignant s in seances)
-            ...basculesSeance(s.debut, s.fin),
+            ...basculesSeance(
+              s.debut,
+              s.fin,
+              grace: ref.watch(depassementClasseProvider(s.groupeId)),
+            ),
         ],
         entreesServeur: <DateTime>[
           for (final SeanceEnseignant s in seances) entreeSeance(s.debut),
@@ -282,7 +288,12 @@ class MesClassesPage extends ConsumerWidget {
                 GroupeReglages(
                   lignes: <LigneRubrique>[
                     for (final ClasseListee l in autres)
-                      _ligne(l, maintenant, appui(l)),
+                      _ligne(
+                        l,
+                        maintenant,
+                        appui(l),
+                        (String? g) => ref.read(depassementClasseProvider(g)),
+                      ),
                   ],
                 ),
             ],
@@ -328,7 +339,11 @@ class MesClassesPage extends ConsumerWidget {
 
 /// L'etat du bouton d'une Classe a [maintenant] (CTA-FIN-1, `ctaSeance`) :
 /// le seuil d'ouverture est [seuilOuvertureSalle], la source unique.
-CtaSeance? _cta(ClasseListee l, DateTime maintenant) {
+CtaSeance? _cta(
+  ClasseListee l,
+  DateTime maintenant,
+  Duration Function(String? groupeId) graceDe,
+) {
   final SeanceEnseignant? s = l.seance;
   return s == null
       ? null
@@ -337,6 +352,7 @@ CtaSeance? _cta(ClasseListee l, DateTime maintenant) {
           maintenant,
           fenetreAcces: seuilOuvertureSalle,
           graceApresFin: graceApresFin,
+          graceDe: graceDe,
         );
 }
 
@@ -395,8 +411,9 @@ LigneRubrique _ligne(
   ClasseListee l,
   DateTime maintenant,
   VoidCallback? onPress,
+  Duration Function(String? groupeId) graceDe,
 ) {
-  final bool enDirect = _cta(l, maintenant)?.enDirect ?? false;
+  final bool enDirect = _cta(l, maintenant, graceDe)?.enDirect ?? false;
   // COUPE-MOTS-2 : chaque ligne de la legende dans un isolat a sens detecte.
   return LigneRubrique(
     libelle: l.groupe.libelle,
@@ -420,7 +437,7 @@ LigneRubrique _ligne(
 /// carte a elle (K-55, separee de la liste par un ecart), avec « Rejoindre la
 /// salle » seulement quand la salle est ouverte (CTA-FIN-1). C'est le seul
 /// bouton plein de l'ecran (K-56) ; avant l'ouverture, la carte n'en a pas.
-class ClasseALaUne extends StatelessWidget {
+class ClasseALaUne extends ConsumerWidget {
   /// Cree la carte.
   const ClasseALaUne({
     required this.classe,
@@ -444,10 +461,14 @@ class ClasseALaUne extends StatelessWidget {
   final VoidCallback? onOuvrir;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
-    final CtaSeance? brut = _cta(classe, maintenant);
+    final CtaSeance? brut = _cta(
+      classe,
+      maintenant,
+      (String? g) => ref.watch(depassementClasseProvider(g)),
+    );
     final SeanceEnseignant? s0 = classe.seance;
     final CtaSeance? cta = brut == null || s0 == null
         ? brut

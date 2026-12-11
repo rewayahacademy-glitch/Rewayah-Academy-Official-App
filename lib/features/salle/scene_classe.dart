@@ -48,7 +48,12 @@ class SceneClasse extends StatelessWidget {
     this.tutoie = false,
     this.fond = false,
     this.sceneVideo = SceneVideo.ordinaire,
+    this.eleveInterrompu = false,
   });
+
+  /// S04 : un eleve est entre puis sorti du direct (meme reponse que le
+  /// panneau, `etatEleveEnSalle`) : la scene d'attente le dit.
+  final bool eleveInterrompu;
 
   /// VIDEO-SOBRE (directeur, 03/12/2026) : ce que la salle montre, pour LA
   /// politique video ([videoMontree]) : parole donnee, support a l'ecran.
@@ -215,6 +220,7 @@ class SceneClasse extends StatelessWidget {
           // Seul dans la salle : la scene d'attente, inchangee.
           ? _Seul(
               role: vue.role,
+              eleveInterrompu: eleveInterrompu,
               attendu: attendu,
               tutoie: tutoie,
               action: action,
@@ -427,6 +433,7 @@ class _CadreParticipantEtat extends ConsumerState<_CadreParticipant> {
 class _Seul extends StatelessWidget {
   const _Seul({
     required this.role,
+    this.eleveInterrompu = false,
     this.attendu,
     this.action,
     this.moi,
@@ -435,6 +442,9 @@ class _Seul extends StatelessWidget {
 
   /// AGE-SALLE : un enfant est tutoye.
   final bool tutoie;
+
+  /// S04 : l'eleve est entre puis sorti du direct.
+  final bool eleveInterrompu;
 
   /// RUBAN-TELEPHONE : soi-meme, camera allumee et sans cadre ailleurs, ou
   /// `null` : la scene d'attente seule.
@@ -518,6 +528,10 @@ class _Seul extends StatelessWidget {
         tutoie
             ? t.salle.seulEnseignantDetailTutoie
             : t.salle.seulEnseignantDetail,
+      ),
+      RoleSalle.enseignant when eleveInterrompu => (
+        t.salle.seulEleveInterrompu,
+        t.salle.seulEleveInterrompuDetail,
       ),
       RoleSalle.enseignant => (t.salle.seulEleve, t.salle.seulEleveDetail),
       RoleSalle.candidat || RoleSalle.intervieweur => (

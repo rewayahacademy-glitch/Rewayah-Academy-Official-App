@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/misc.dart'
     show ProviderFamily, ProviderOrFamily;
 
 import '../controle/service_controle.dart' show graceApresFin;
+import '../tc_horloge/port_horloge_seance.dart'
+    show depassementClasseProvider;
 import '../video/pre_vol.dart' show seuilOuvertureSalle;
 import 'cta_seance.dart';
 import 'modeles_enseignant.dart';
@@ -28,11 +30,20 @@ carteSeanceEnseignantProvider = Provider.autoDispose
             .watch(seancesEnseignantProvider)
             .value;
         if (seances == null) return null;
+        // S08 : le depassement de chaque Classe, lu une fois.
+        final Map<String?, Duration> graces = <String?, Duration>{
+          for (final String? g in <String?>{
+            for (final SeanceEnseignant s in seances) s.groupeId,
+          })
+            g: ref.watch(depassementClasseProvider(g)),
+        };
+        Duration graceDe(String? g) => graces[g] ?? graceApresFin;
         final SeanceEnseignant? seance = seanceDeLaCarte(
           seances,
           maintenant,
           fenetreAcces: seuilOuvertureSalle,
           graceApresFin: graceApresFin,
+          graceDe: graceDe,
         );
         if (seance == null) return null;
         return (
@@ -42,6 +53,7 @@ carteSeanceEnseignantProvider = Provider.autoDispose
             maintenant,
             fenetreAcces: seuilOuvertureSalle,
             graceApresFin: graceApresFin,
+            graceDe: graceDe,
           ),
         );
       },

@@ -81,22 +81,30 @@ ParticipantSalle _personne(
   qualite: QualiteLien.bonne,
 );
 
-PresenceParticipant _ligne(String id, String prenom, String role) =>
-    PresenceParticipant(
-      seanceId: 's1',
-      profilId: id,
-      role: role,
-      prenom: prenom,
-      identifiantImmuable: 'RA-26-$id',
-      etat: EtatPresence.presente,
-      consolide: false,
-      entreLe: DateTime.now(),
-    );
+// S04 : un eleve que la vue dit « present » mais que le direct ne voit pas est
+// « connexion perdue ». Quand la salle est montee sans eleve ([entre] faux),
+// la vue serveur dit donc qu'il n'est jamais entre.
+PresenceParticipant _ligne(
+  String id,
+  String prenom,
+  String role, {
+  bool entre = true,
+}) => PresenceParticipant(
+  seanceId: 's1',
+  profilId: id,
+  role: role,
+  prenom: prenom,
+  identifiantImmuable: 'RA-26-$id',
+  etat: entre ? EtatPresence.presente : EtatPresence.planifiee,
+  consolide: false,
+  entreLe: entre ? DateTime.now() : null,
+);
 
 List<Override> _surcharges(
   String role,
   FauxMoteurSalle moteur, {
   bool donnees = true,
+  bool eleves = true,
 }) => <Override>[
   sourceSessionProvider.overrideWithValue(
     FausseSourceSession(
@@ -128,8 +136,8 @@ List<Override> _surcharges(
     FauxServicePresence(
       lignes: <PresenceParticipant>[
         _ligne('t1', 'Amina', 'teacher'),
-        _ligne('e1', 'Yasmine', 'student'),
-        _ligne('e2', 'Ilyes', 'student'),
+        _ligne('e1', 'Yasmine', 'student', entre: eleves),
+        _ligne('e2', 'Ilyes', 'student', entre: eleves),
       ],
     ),
   ),
@@ -183,7 +191,7 @@ Future<FauxMoteurSalle> _monter(
   await tester.pumpWidget(
     hoteCapture(
       const SallePage(seanceId: 's1'),
-      surcharges: _surcharges(role, moteur, donnees: donnees),
+      surcharges: _surcharges(role, moteur, donnees: donnees, eleves: eleves),
       echelleTexte: texte,
       themeMode: theme,
     ),

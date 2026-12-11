@@ -1711,7 +1711,7 @@
       "statut": {
         "connecte": "متصل",
         "pasEncoreConnecte": "لم يتصل بعد",
-        "connexionInterrompue": "انقطع الاتصال"
+        "connexionInterrompue": "فُقد الاتصال"
       }
     },
     "fin": {
@@ -1879,6 +1879,8 @@
     "voirVideoEnGrand": "عرض الفيديو بحجم كبير",
     "revenirALaPage": "العودة إلى الصفحة",
     "seulEleveDetail": "ابقَ على هذه الشاشة. ستراه يظهر.",
+    "seulEleveInterrompu": "انقطع اتصال طالبك",
+    "seulEleveInterrompuDetail": "قد يعود من تلقاء نفسه. ابقَ على هذه الشاشة.",
     "seulObservation": "لم يدخل أحد هذه القاعة بعد",
     "seulObservationDetail": "لم يبدأ الدرس، أو انتهى بالفعل.",
     "refusAcces": "هذا الدرس غير مفتوح لك الآن",
@@ -2569,6 +2571,7 @@
       "statutPresents": "الحاضرون ⁨{nombre}⁩",
       "statutAbsents": "الغائبون ⁨{nombre}⁩",
       "statutEnRetard": "المتأخرون ⁨{nombre}⁩",
+      "statutAConfirmer": "للتأكيد ⁨{nombre}⁩",
       "performance": "الأداء",
       "faiblesses": "نقاط الضعف",
       "niveauARevoir": "يحتاج إلى تقوية",
@@ -3832,7 +3835,8 @@
         "aReprendre": "للاستئناف",
         "presenceRecente": "الحضور الأخير",
         "travailActuel": "العمل الحالي",
-        "page": "الصفحة ⁨{page}⁩",
+        "page": "بلغ الصفحة ⁨{page}⁩",
+        "pageClasse": "صفحة الفصل: ⁨{page}⁩",
         "travailEnCours": "العناصر: ⁨{nombre}⁩",
         "assiduite": "الدروس: ⁨{presences}⁩ من ⁨{total}⁩",
         "interfaceGuidee": "الواجهة الموجَّهة",
