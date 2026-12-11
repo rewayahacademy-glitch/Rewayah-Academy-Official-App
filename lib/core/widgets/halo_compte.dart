@@ -421,8 +421,10 @@ class _Pastille extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final EtatHaloCompte? e = etat;
+    // L'engrenage a la meme pastille pleine qu'un evenement : un disque
+    // plein (ici neutre, `surfaceInverse`) et l'icone pleine de 16.
     final AppColorPair fond = e == null
-        ? AppPalette.of(context).surfaceRaised
+        ? AppPalette.of(context).surfaceInverse
         : e.couleurs.pastille;
     return DecoratedBox(
       key: e == null ? HaloCompte.pastilleReglagesKey : HaloCompte.pastilleKey,
@@ -441,7 +443,7 @@ class _Pastille extends StatelessWidget {
         child: Center(
           child: IconTheme(
             data: IconThemeData(color: fond.onBackground, size: AppSpacing.md),
-            child: Icon(e == null ? AppIcons.reglages.repos : e.icone),
+            child: Icon(e == null ? AppIcons.reglages.actif : e.icone),
           ),
         ),
       ),
