@@ -2,7 +2,9 @@
 // `reglages_paie_direction` (migration 20261211297000), le minimum de
 // versement des remplacements fixe par `fixer_minimum_remplacement`
 // (migration 20261211261000). Le serveur garde les deux appels (direction,
-// compte valide) ; rien n'est recalcule ici.
+// compte valide) ; rien n'est recalcule ici. Les reglages du point de fin de
+// seance : `reglages_point_seance_direction` et `fixer_reglages_point_seance`
+// (migration 20261211297100).
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -10,6 +12,7 @@ import 'port_reglages_paie.dart';
 import 'rpc_finance_supabase.dart';
 
 const String _dependance = 'REGLAGES-PAIE';
+const String _dependancePoint = 'REGLAGES-PAIE-POINT-SEANCE';
 
 /// Les reglages de la paie servis par Supabase.
 class ReglagesPaieSupabase implements PortReglagesPaie {
@@ -52,6 +55,54 @@ class ReglagesPaieSupabase implements PortReglagesPaie {
       }
       rethrow;
     }
+  }
+
+  @override
+  Future<ReglagesPointSeance> lirePointSeance() async => decoderPointSeance(
+    await appelerFinance(
+      _appel,
+      'reglages_point_seance_direction',
+      _dependancePoint,
+    ),
+  );
+
+  @override
+  Future<ReglagesPointSeance> fixerPointSeance(
+    ReglagesPointSeance reglages,
+  ) async {
+    try {
+      return decoderPointSeance(
+        await appelerFinance(
+          _appel,
+          'fixer_reglages_point_seance',
+          _dependancePoint,
+          <String, dynamic>{
+            'p_modifiable_heures': reglages.modifiableHeures,
+            'p_a_suivi_par_semaine': reglages.aSuiviParSemaine,
+            'p_tient_lieu_de_cahier': reglages.tientLieuDeCahier,
+          },
+        ),
+      );
+    } on PostgrestException catch (e) {
+      if (e.code == '22023') {
+        throw const ReglagePaieRefuse(RefusReglagePaie.valeur);
+      }
+      if (e.code == '42501') {
+        throw const ReglagePaieRefuse(RefusReglagePaie.droit);
+      }
+      rethrow;
+    }
+  }
+
+  /// Decode la reponse de `reglages_point_seance_direction` et de
+  /// `fixer_reglages_point_seance`.
+  static ReglagesPointSeance decoderPointSeance(Object? brut) {
+    final Map<String, dynamic> j = objetJson(brut, 'pointSeance');
+    return ReglagesPointSeance(
+      modifiableHeures: entierJson(j, 'modifiableHeures'),
+      aSuiviParSemaine: entierJson(j, 'aSuiviParSemaine'),
+      tientLieuDeCahier: booleenJson(j, 'tientLieuDeCahier'),
+    );
   }
 
   /// Decode la reponse de `reglages_paie_direction`, sans rien recalculer.

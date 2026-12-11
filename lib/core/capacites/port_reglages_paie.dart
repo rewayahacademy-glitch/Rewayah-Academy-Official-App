@@ -55,6 +55,39 @@ class ReglagesPaie {
   final List<MinimumAVenir> minimumsAVenir;
 }
 
+/// Les reglages du point de fin de seance que la direction change
+/// (POINT-DE-SEANCE, `point_seance.*` dans `app_config` ; REGLAGES-PAIE
+/// point 2, migration 20261211297100).
+@immutable
+class ReglagesPointSeance {
+  /// Cree les reglages.
+  const ReglagesPointSeance({
+    required this.modifiableHeures,
+    required this.aSuiviParSemaine,
+    required this.tientLieuDeCahier,
+  });
+
+  /// Le delai, en heures, pendant lequel l'enseignant corrige un point
+  /// envoye (1 a 168).
+  final int modifiableHeures;
+
+  /// Combien de fois par semaine et par etape un « A suivi » laisse par
+  /// defaut compte pour une observation « Acquis » (0 a 7).
+  final int aSuiviParSemaine;
+
+  /// Vrai : une seance qui a son point n'attend plus son cahier.
+  final bool tientLieuDeCahier;
+
+  /// Les bornes du serveur.
+  static const int heuresMin = 1;
+
+  /// Une semaine au plus.
+  static const int heuresMax = 168;
+
+  /// Sept fois par semaine au plus.
+  static const int parSemaineMax = 7;
+}
+
 /// La raison d'un refus du serveur, pour une phrase vraie a l'ecran.
 enum RefusReglagePaie {
   /// Un mois passe (paie deja calculee) ou un montant hors bornes.
@@ -88,6 +121,13 @@ abstract interface class PortReglagesPaie {
     required int montantMineur,
     required DateTime mois,
   });
+
+  /// Les reglages du point de fin de seance.
+  Future<ReglagesPointSeance> lirePointSeance();
+
+  /// Change les reglages du point de fin de seance ; rend ceux que le
+  /// serveur a ecrits.
+  Future<ReglagesPointSeance> fixerPointSeance(ReglagesPointSeance reglages);
 }
 
 /// **Aucune source serveur** (demonstration, tests) : le bloc n'est pas
@@ -108,6 +148,14 @@ class ReglagesPaieIndisponibles implements PortReglagesPaie {
     required int montantMineur,
     required DateTime mois,
   }) => Future<void>.error(_manque);
+
+  @override
+  Future<ReglagesPointSeance> lirePointSeance() =>
+      Future<ReglagesPointSeance>.error(_manque);
+
+  @override
+  Future<ReglagesPointSeance> fixerPointSeance(ReglagesPointSeance reglages) =>
+      Future<ReglagesPointSeance>.error(_manque);
 }
 
 /// Le port des reglages de la paie ; `main.dart` le branche sur Supabase.
@@ -118,3 +166,9 @@ final Provider<PortReglagesPaie> portReglagesPaieProvider =
 final reglagesPaieProvider = FutureProvider.autoDispose<ReglagesPaie>(
   (Ref ref) => ref.watch(portReglagesPaieProvider).lire(),
 );
+
+/// Les reglages du point de fin de seance lus, relus apres chaque geste.
+final reglagesPointSeanceProvider =
+    FutureProvider.autoDispose<ReglagesPointSeance>(
+      (Ref ref) => ref.watch(portReglagesPaieProvider).lirePointSeance(),
+    );

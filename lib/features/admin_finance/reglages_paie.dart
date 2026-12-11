@@ -18,8 +18,11 @@
 // lecture echoue et dit « Reessayer » ; la feuille dit l'echec sans rien
 // perdre de la saisie.
 //
-// Les reglages du point de fin de seance (`point_seance.*`, PR #883) ne sont
-// pas encore ici : #883 n'est pas dans `main` le 11/12/2026.
+// Second reglage (point 2, apres la fusion de #883) : le point de fin de
+// seance (`point_seance.*`, migration 20261211297100) : delai de correction,
+// « A suivi » compte comme « Acquis » au plus N fois par semaine, le point
+// tient lieu de cahier. Deux nombres au pas a pas, un interrupteur, la meme
+// attente et la meme coche de reussite.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,8 +38,10 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/champ_etiquete.dart';
+import '../../core/widgets/choix_nombre.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/selecteur_mois.dart';
+import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../comptable/paiements/paiements_donnees.dart'
     show obligationPayableProvider, obligationsPayablesProvider;
@@ -57,15 +62,37 @@ int? minimumDepuisSaisie(String saisie, String devise) {
 
 /// Le minimum de versement des remplacements, en tete de la paie des
 /// enseignants (direction).
-class BlocReglagesPaie extends ConsumerWidget {
+class BlocReglagesPaie extends StatelessWidget {
   /// Cree le bloc.
   const BlocReglagesPaie({super.key});
 
   /// La cle du bloc.
   static const Key cle = ValueKey<String>('reglages-paie');
 
-  /// La cle du lien qui ouvre la feuille.
+  /// La cle du lien qui ouvre la feuille du minimum.
   static const Key cleChanger = ValueKey<String>('reglages-paie-changer');
+
+  /// La cle du lien qui ouvre la feuille du point de fin de seance.
+  static const Key cleChangerPoint = ValueKey<String>(
+    'reglages-paie-changer-point',
+  );
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    key: cle,
+    container: true,
+    child: const Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[_LigneMinimum(), _LignePointSeance()],
+    ),
+  );
+}
+
+/// Le minimum de versement des remplacements : une rangee au bureau,
+/// repliee en lignes sur telephone.
+class _LigneMinimum extends ConsumerWidget {
+  const _LigneMinimum();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -119,7 +146,7 @@ class BlocReglagesPaie extends ConsumerWidget {
                 style: attenue,
               ),
             LienFleche(
-              key: cleChanger,
+              key: BlocReglagesPaie.cleChanger,
               libelle: depuis == null && reglages.minimumsAVenir.isEmpty
                   ? r.fixer
                   : r.changer,
@@ -156,14 +183,10 @@ class BlocReglagesPaie extends ConsumerWidget {
     }
     // Une seule rangee au bureau (titre, valeur, a venir, lien), repliee en
     // lignes sur telephone : la liste de la paie garde sa hauteur.
-    return Semantics(
-      key: cle,
-      container: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: corps,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: corps,
     );
   }
 
@@ -369,6 +392,273 @@ class _FeuilleMinimumRemplacementEtat
           enCours: _envoi,
           reussite: _reussite,
           onPress: _fixer,
+        ),
+      ],
+    );
+  }
+}
+
+/// Les reglages du point de fin de seance (POINT-DE-SEANCE, `point_seance.*`)
+/// que la direction change elle-meme (REGLAGES-PAIE point 2) : delai de
+/// correction, « A suivi » par semaine, le point tient lieu de cahier.
+class _LignePointSeance extends ConsumerWidget {
+  const _LignePointSeance();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<ReglagesPointSeance> valeur = ref.watch(
+      reglagesPointSeanceProvider,
+    );
+    // Un serveur d'avant POINT-DE-SEANCE, ou la demonstration : rien.
+    if (valeur.hasError && valeur.error is CapaciteIndisponible) {
+      return const SizedBox.shrink();
+    }
+    final AppPalette palette = AppPalette.of(context);
+    final TextTheme textes = Theme.of(context).textTheme;
+    final p = t.admin.finance.reglagesPaie.point;
+    final Widget enTete = Semantics(
+      header: true,
+      child: Text(
+        p.titre,
+        style: palette.inkStrong.applyTo(
+          textes.titleSmall ?? const TextStyle(),
+        ),
+      ),
+    );
+    final TextStyle corps = palette.inkStrong.applyTo(
+      textes.bodyMedium ?? const TextStyle(),
+    );
+    final List<Widget> enfants;
+    if (valeur.hasValue) {
+      final ReglagesPointSeance r = valeur.requireValue;
+      enfants = <Widget>[
+        enTete,
+        Text(
+          p.resume(heures: r.modifiableHeures, n: r.aSuiviParSemaine),
+          style: corps,
+        ),
+        Text(
+          r.tientLieuDeCahier ? p.cahierOui : p.cahierNon,
+          style: palette.inkMuted.applyTo(
+            textes.bodySmall ?? const TextStyle(),
+          ),
+        ),
+        LienFleche(
+          key: BlocReglagesPaie.cleChangerPoint,
+          libelle: p.changer,
+          legende: true,
+          onPress: () async {
+            final bool fait = await ouvrirReglagesPointSeance(context, r);
+            if (fait) ref.invalidate(reglagesPointSeanceProvider);
+          },
+        ),
+      ];
+    } else if (valeur.hasError) {
+      enfants = <Widget>[
+        enTete,
+        Text(
+          p.erreurLecture,
+          style: palette.inkAlert.applyTo(
+            textes.bodyMedium ?? const TextStyle(),
+          ),
+        ),
+        LienFleche(
+          libelle: t.commun.reessayer,
+          legende: true,
+          onPress: () => ref.invalidate(reglagesPointSeanceProvider),
+        ),
+      ];
+    } else {
+      return const Padding(
+        padding: EdgeInsets.only(top: AppSpacing.sm),
+        child: Skeleton.texte(lignes: 1),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Wrap(
+        spacing: AppSpacing.lg,
+        runSpacing: AppSpacing.xs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: enfants,
+      ),
+    );
+  }
+}
+
+/// Ouvre la feuille des reglages du point ; vrai quand le serveur les a
+/// confirmes.
+Future<bool> ouvrirReglagesPointSeance(
+  BuildContext context,
+  ReglagesPointSeance reglages,
+) async {
+  final ProviderContainer portee = ProviderScope.containerOf(
+    context,
+    listen: false,
+  );
+  final bool? fait = await AppBottomSheet.ouvrir<bool>(
+    context,
+    titre: t.admin.finance.reglagesPaie.point.titre,
+    constructeur: (BuildContext _) => UncontrolledProviderScope(
+      container: portee,
+      child: FeuillePointSeance(reglages: reglages),
+    ),
+  );
+  return fait ?? false;
+}
+
+/// La feuille « Point de fin de seance » : deux nombres au pas a pas (jamais
+/// au clavier) et un interrupteur, puis « Appliquer les reglages ».
+class FeuillePointSeance extends ConsumerStatefulWidget {
+  /// Cree la feuille.
+  const FeuillePointSeance({required this.reglages, super.key});
+
+  /// Les reglages lus.
+  final ReglagesPointSeance reglages;
+
+  /// La cle du delai.
+  static const Key cleHeures = ValueKey<String>('point-seance-heures');
+
+  /// La cle de « A suivi ».
+  static const Key cleASuivi = ValueKey<String>('point-seance-a-suivi');
+
+  /// La cle de l'interrupteur du cahier.
+  static const Key cleCahier = ValueKey<String>('point-seance-cahier');
+
+  /// La cle du bouton.
+  static const Key cleConfirmer = ValueKey<String>('point-seance-confirmer');
+
+  @override
+  ConsumerState<FeuillePointSeance> createState() => _FeuillePointSeanceEtat();
+}
+
+class _FeuillePointSeanceEtat extends ConsumerState<FeuillePointSeance> {
+  late int _heures = widget.reglages.modifiableHeures.clamp(
+    ReglagesPointSeance.heuresMin,
+    ReglagesPointSeance.heuresMax,
+  );
+  late int _aSuivi = widget.reglages.aSuiviParSemaine.clamp(
+    0,
+    ReglagesPointSeance.parSemaineMax,
+  );
+  late bool _cahier = widget.reglages.tientLieuDeCahier;
+  String? _erreur;
+  bool _envoi = false;
+  Object? _reussite;
+
+  Future<void> _appliquer() async {
+    if (_envoi) return;
+    final p = t.admin.finance.reglagesPaie.point;
+    setState(() {
+      _envoi = true;
+      _erreur = null;
+    });
+    try {
+      await ref
+          .read(portReglagesPaieProvider)
+          .fixerPointSeance(
+            ReglagesPointSeance(
+              modifiableHeures: _heures,
+              aSuiviParSemaine: _aSuivi,
+              tientLieuDeCahier: _cahier,
+            ),
+          );
+      if (!mounted) return;
+      // La reussite se voit, apres la confirmation du serveur (FLUIDITE §2).
+      setState(() {
+        _envoi = false;
+        _reussite = Object();
+      });
+      await Future<void>.delayed(AppMouvement.reussiteMaintien);
+      if (mounted) Navigator.of(context).pop(true);
+    } on ReglagePaieRefuse catch (e) {
+      if (mounted) {
+        setState(() {
+          _envoi = false;
+          _erreur = switch (e.raison) {
+            RefusReglagePaie.valeur => p.erreurValeur,
+            RefusReglagePaie.droit => p.erreurDroit,
+          };
+        });
+      }
+    } on Object {
+      if (mounted) {
+        setState(() {
+          _envoi = false;
+          _erreur = p.erreurEnvoi;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = t.admin.finance.reglagesPaie.point;
+    final AppPalette palette = AppPalette.of(context);
+    final TextTheme textes = Theme.of(context).textTheme;
+    final TextStyle attenue = palette.inkMuted.applyTo(
+      textes.bodySmall ?? const TextStyle(),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(p.intro, style: textes.bodyMedium),
+        Ecart.vLg,
+        ChoixNombre(
+          key: FeuillePointSeance.cleHeures,
+          libelle: p.heures,
+          valeur: _heures,
+          min: ReglagesPointSeance.heuresMin,
+          max: ReglagesPointSeance.heuresMax,
+          affichage: (int v) => p.heuresValeur(n: v),
+          libelleMoins: p.heuresMoins,
+          libellePlus: p.heuresPlus,
+          onChange: (int v) => setState(() => _heures = v),
+        ),
+        Ecart.vXs,
+        Text(p.heuresDetail, style: attenue),
+        Ecart.vLg,
+        ChoixNombre(
+          key: FeuillePointSeance.cleASuivi,
+          libelle: p.aSuivi,
+          valeur: _aSuivi,
+          max: ReglagesPointSeance.parSemaineMax,
+          affichage: (int v) => p.aSuiviValeur(n: v),
+          libelleMoins: p.aSuiviMoins,
+          libellePlus: p.aSuiviPlus,
+          onChange: (int v) => setState(() => _aSuivi = v),
+        ),
+        Ecart.vXs,
+        Text(p.aSuiviDetail, style: attenue),
+        Ecart.vLg,
+        SettingRow(
+          title: p.cahier,
+          description: p.cahierDetail,
+          nue: true,
+          controle: Switch.adaptive(
+            key: FeuillePointSeance.cleCahier,
+            value: _cahier,
+            onChanged: (bool v) => setState(() => _cahier = v),
+          ),
+        ),
+        if (_erreur case final String e) ...<Widget>[
+          Ecart.vMd,
+          Text(
+            e,
+            style: palette.inkAlert.applyTo(
+              textes.bodyMedium ?? const TextStyle(),
+            ),
+          ),
+        ],
+        Ecart.vXl,
+        ActionPrincipale(
+          key: FeuillePointSeance.cleConfirmer,
+          libelle: p.confirmer,
+          libelleAttente: p.attente,
+          enCours: _envoi,
+          reussite: _reussite,
+          onPress: _appliquer,
         ),
       ],
     );

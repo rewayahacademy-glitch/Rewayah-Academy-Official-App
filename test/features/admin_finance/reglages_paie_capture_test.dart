@@ -53,6 +53,18 @@ class _Reglages implements PortReglagesPaie {
     required int montantMineur,
     required DateTime mois,
   }) async {}
+
+  @override
+  Future<ReglagesPointSeance> lirePointSeance() async =>
+      const ReglagesPointSeance(
+        modifiableHeures: 24,
+        aSuiviParSemaine: 1,
+        tientLieuDeCahier: true,
+      );
+
+  @override
+  Future<ReglagesPointSeance> fixerPointSeance(ReglagesPointSeance r) async =>
+      r;
 }
 
 ObligationPayable _avec(ObligationPayable o, PartRemplacement? r) =>
@@ -233,6 +245,15 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.byType(FeuilleMinimumRemplacement), findsOneWidget);
           debugPrint('PNG ${await capturer(tester, 'feuille_$nom')}');
+        });
+
+        testWidgets('point $nom', (WidgetTester tester) async {
+          fixerVueCapture(tester, Size(vue.width, 1000), 1);
+          await _monterPaie(tester);
+          await tester.tap(find.byKey(BlocReglagesPaie.cleChangerPoint));
+          await tester.pumpAndSettle();
+          expect(find.byType(FeuillePointSeance), findsOneWidget);
+          debugPrint('PNG ${await capturer(tester, 'point_$nom')}');
         });
 
         testWidgets('detail $nom', (WidgetTester tester) async {
