@@ -1791,7 +1791,11 @@ INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, week
  (pg_temp.u('cU'), pg_temp.u('b8'), 'adulte', 5, 'Conflit CP',
   -- Jour calcule (J+9) : un mercredi fixe chevauchait, certains jours de la semaine, le cours de 15 h que
   -- b8 prend deja a J+8 (« sessions_no_teacher_overlap »), et le test echouait avant son propre conflit.
-  extract(isodow FROM (now() AT TIME ZONE 'UTC')::date + 9)::int, 14, 'UTC');
+  -- SCENARIOS-ROUGES (11/12/2026) : J+6, et non J+9. Le materialiseur cree 4 semaines (matching_horizon_weeks) a
+  -- partir de la prochaine occurrence ; le jour de J+9 revient a J+2, sa derniere seance tombe a J+23 et la
+  -- requete ci-dessous (seance a plus de 25 jours) ne trouvait jamais rien, quel que soit le jour du rejeu. Le jour
+  -- de J+6 donne J+6, J+13, J+20, J+27, et reste distinct de celui de J+8 (aucun chevauchement avec b8).
+  extract(isodow FROM (now() AT TIME ZONE 'UTC')::date + 6)::int, 14, 'UTC');
 SELECT pg_temp.changer('e6', 'cN2', 'cU');
 SELECT started_at AS debut_u FROM public.sessions WHERE groupe_id = pg_temp.u('cU') AND started_at > pg_catalog.now() + interval '25 days'
  ORDER BY started_at LIMIT 1 \gset r34_
