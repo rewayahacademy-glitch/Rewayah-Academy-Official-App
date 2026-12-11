@@ -5829,52 +5829,60 @@ class _Impasse extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              dit.$1,
-              textAlign: TextAlign.center,
-              style: _encreSalle(context, textes.titleMedium),
-            ),
-            Ecart.vSm,
-            Text(
-              dit.$2,
-              textAlign: TextAlign.center,
-              style: _encreSalle(context, textes.bodyMedium),
-            ),
-            if (cause == CauseImpasse.acces)
-              if (_mentionAcces(detail) case final String mention) ...<Widget>[
-                Ecart.vXs,
-                Text(
-                  mention,
-                  textAlign: TextAlign.center,
-                  style: _encreSalle(context, textes.bodySmall),
+        // SALLE-1B (SPEC §0, PDF p. 4 : « j'ai interdit ces elements mobiles
+        // qui s'etirent sur web ») : une fenetre centree, jamais deux boutons
+        // etires sur toute la largeur d'un ordinateur.
+        child: ConstrainedBox(
+          key: const ValueKey<String>('salle-impasse-fenetre'),
+          constraints: const BoxConstraints(maxWidth: AppPage.largeurDialogue),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                dit.$1,
+                textAlign: TextAlign.center,
+                style: _encreSalle(context, textes.titleMedium),
+              ),
+              Ecart.vSm,
+              Text(
+                dit.$2,
+                textAlign: TextAlign.center,
+                style: _encreSalle(context, textes.bodyMedium),
+              ),
+              if (cause == CauseImpasse.acces)
+                if (_mentionAcces(detail)
+                    case final String mention) ...<Widget>[
+                  Ecart.vXs,
+                  Text(
+                    mention,
+                    textAlign: TextAlign.center,
+                    style: _encreSalle(context, textes.bodySmall),
+                  ),
+                ],
+              Ecart.vXxl,
+              // Une seule action principale : reessayer quand cela a un sens,
+              // rentrer sinon. Un refus d'acces ne se reessaye pas, l'heure
+              // n'aura pas change.
+              if (cause.seReessaye) ...<Widget>[
+                ActionPrincipale(
+                  libelle: t.commun.reessayer,
+                  onPress: () => unawaited(onReessayer()),
                 ),
-              ],
-            Ecart.vXxl,
-            // Une seule action principale : reessayer quand cela a un sens,
-            // rentrer sinon. Un refus d'acces ne se reessaye pas, l'heure
-            // n'aura pas change.
-            if (cause.seReessaye) ...<Widget>[
-              ActionPrincipale(
-                libelle: t.commun.reessayer,
-                onPress: () => unawaited(onReessayer()),
-              ),
-              Ecart.vMd,
-              ActionPrincipale(
-                libelle: t.salle.retourAccueil,
-                onPress: onRentrer,
-                niveau: NiveauAction.secondaire,
-              ),
-            ] else
-              ActionPrincipale(
-                libelle: t.salle.retourAccueil,
-                onPress: onRentrer,
-              ),
-          ],
+                Ecart.vMd,
+                ActionPrincipale(
+                  libelle: t.salle.retourAccueil,
+                  onPress: onRentrer,
+                  niveau: NiveauAction.secondaire,
+                ),
+              ] else
+                ActionPrincipale(
+                  libelle: t.salle.retourAccueil,
+                  onPress: onRentrer,
+                ),
+            ],
+          ),
         ),
       ),
     );

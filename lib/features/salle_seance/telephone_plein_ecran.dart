@@ -1276,19 +1276,25 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                     ],
                   )
                 else
-                  Listener(
-                    behavior: HitTestBehavior.translucent,
-                    onPointerDown: _toucherPage,
-                    child: rectPage == null
-                        ? Center(child: pagePassee)
-                        : Stack(
-                            children: <Widget>[
-                              Positioned.fromRect(
-                                rect: rectPage,
-                                child: Center(child: pagePassee),
-                              ),
-                            ],
-                          ),
+                  MasqueAuToucher(
+                    // SALLE-1B (SPEC §0) : un toucher sur la page efface la
+                    // capsule et la barre ; le pointeur de l'enseignant tient
+                    // le toucher pour lui.
+                    actif: !_outilActif(),
+                    child: Listener(
+                      behavior: HitTestBehavior.translucent,
+                      onPointerDown: _toucherPage,
+                      child: rectPage == null
+                          ? Center(child: pagePassee)
+                          : Stack(
+                              children: <Widget>[
+                                Positioned.fromRect(
+                                  rect: rectPage,
+                                  child: Center(child: pagePassee),
+                                ),
+                              ],
+                            ),
+                    ),
                   ),
                 // RUBAN-TELEPHONE : la grille qui part retrecit vers la place
                 // du ruban et s'efface (ni geste ni lecture), pendant que le
