@@ -325,6 +325,8 @@
       "ecoule": "Le temps de la pause est écoulé. La séance reprend dans un instant.",
       "derniereMinute": "On revient dans une minute.",
       "priere": "Prenez ce temps. La séance reprendra à l'heure indiquée.",
+      "materielFerme": "Votre micro et votre caméra ont été fermés pour la pause.",
+      "finMessage": "La séance reprend. Rouvrez votre micro quand vous voulez parler.",
       "p1": "C'est la pause. Je garde le chrono, promis.",
       "p2": "Je m'étire. Faites pareil, personne ne regarde.",
       "p3": "Un verre d'eau, et on repart.",
@@ -335,6 +337,8 @@
       "tu": {
         "derniereMinute": "On revient dans une minute.",
         "priere": "Prends ce temps. La séance reprendra à l'heure indiquée.",
+        "materielFerme": "Ton micro et ta caméra ont été fermés pour la pause.",
+        "finMessage": "La séance reprend. Rouvre ton micro quand tu veux parler.",
         "p1": "C'est la pause. Je garde le chrono, promis.",
         "p2": "Je m'étire. Fais pareil\u00a0!",
         "p3": "Un verre d'eau, et on repart.",
