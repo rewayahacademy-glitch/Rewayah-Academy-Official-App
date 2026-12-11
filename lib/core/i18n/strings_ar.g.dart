@@ -5113,20 +5113,20 @@ class _Traductions$enseignant$revenus$ar extends Traductions$enseignant$revenus$
 	@override String get aucunMontant => 'لا مبلغ لهذه الحصة.';
 	@override String get absentAvant => '2. الطالب الغائب لا يُحتسب';
 	@override String get absentAvantDetail => 'لا يُصرف شيء عن الطالب الغائب في تلك الحصة.';
-	@override String regleUnePhrase({required Object minutes}) => 'الطالب المتصل ${minutes} دقيقة أو أكثر يُحتسب حاضرًا؛ والغائب يُحتسب بالنصف إن كان شهره مدفوعًا، وبلا شيء إن لم يكن.';
-	@override String motifPresent({required Object minutes}) => 'حاضر، ${minutes} د';
+	@override String regleUnePhrase({required Object minutes}) => 'الطالب المتصل ⁨${minutes}⁩ د أو أكثر يُحتسب حاضرًا؛ والغائب يُحتسب بالنصف إن كان شهره مدفوعًا، وبلا شيء إن لم يكن.';
+	@override String motifPresent({required Object minutes}) => 'حاضر، ⁨${minutes}⁩ د';
 	@override String get motifAbsentMoitie => 'غائب، الشهر مدفوع: النصف';
 	@override String get motifAbsentRien => 'غائب، الشهر غير مدفوع: لا شيء';
-	@override String motifPartielleMoitie({required Object minutes}) => 'حضور جزئي، ${minutes} د، الشهر مدفوع: النصف';
-	@override String motifPartielleRien({required Object minutes}) => 'حضور جزئي، ${minutes} د، الشهر غير مدفوع: لا شيء';
-	@override String seanceClasseComptee({required Object minutes}) => 'لم يحضر أي طالب. الحصة محتسبة: كنت في القاعة ${minutes} دقيقة.';
-	@override String seanceClasseSansPreuve({required Object minutes}) => 'لم يحضر أي طالب. لا شيء مستحق: القاعة لا تُظهر وجودك في الموعد طوال ${minutes} دقيقة.';
+	@override String motifPartielleMoitie({required Object minutes}) => 'حضور جزئي، ⁨${minutes}⁩ د، الشهر مدفوع: النصف';
+	@override String motifPartielleRien({required Object minutes}) => 'حضور جزئي، ⁨${minutes}⁩ د، الشهر غير مدفوع: لا شيء';
+	@override String seanceClasseComptee({required Object minutes}) => 'لم يحضر أي طالب. الحصة محتسبة: كنت في القاعة ⁨${minutes}⁩ د.';
+	@override String seanceClasseSansPreuve({required Object minutes}) => 'لم يحضر أي طالب. لا شيء مستحق: القاعة لا تُظهر وجودك في الموعد طوال ⁨${minutes}⁩ د.';
 	@override String get seanceClasseAucunEleve => 'لم يحضر أي طالب. لا شيء مستحق: لا يوجد طالب شهره مدفوع.';
 	@override String get seanceDecidee => 'المبلغ حدّدته الإدارة.';
 	@override String get partielleCourte => '4. الحضور القصير يُحتسب غيابًا';
-	@override String partielleCourteDetail({required Object minutes}) => 'الطالب المتصل أقل من ${minutes} دقيقة يُحتسب غائبًا: النصف إن كان شهره مدفوعًا، ولا شيء إن لم يكن.';
+	@override String partielleCourteDetail({required Object minutes}) => 'الطالب المتصل أقل من ⁨${minutes}⁩ د يُحتسب غائبًا: النصف إن كان شهره مدفوعًا، ولا شيء إن لم يكن.';
 	@override String get classeVide => '5. فصل لا يحضر فيه أحد';
-	@override String classeVideDetail({required Object minutes}) => 'تكون الحصة مستحقة فقط إذا كنت في القاعة في الموعد وبقيت فيها ${minutes} دقيقة على الأقل. وتُحتسب حينئذٍ للطلاب الذين شهرهم مدفوع فقط، بالنصف.';
+	@override String classeVideDetail({required Object minutes}) => 'تكون الحصة مستحقة فقط إذا كنت في القاعة في الموعد وبقيت فيها ⁨${minutes}⁩ د على الأقل. وتُحتسب حينئذٍ للطلاب الذين شهرهم مدفوع فقط، بالنصف.';
 	@override String get partielle => '4. الحضور الجزئي يُحتسب';
 	@override String get partielleDetail => 'الطالب الذي حضر جزءًا من الحصة يُدفع عنه كالطالب الحاضر.';
 	@override String get montantSeance => 'مجموع الحصة';
@@ -37956,20 +37956,20 @@ extension on TraductionsAr {
 			'enseignant.revenus.aucunMontant' => 'لا مبلغ لهذه الحصة.',
 			'enseignant.revenus.absentAvant' => '2. الطالب الغائب لا يُحتسب',
 			'enseignant.revenus.absentAvantDetail' => 'لا يُصرف شيء عن الطالب الغائب في تلك الحصة.',
-			'enseignant.revenus.regleUnePhrase' => ({required Object minutes}) => 'الطالب المتصل ${minutes} دقيقة أو أكثر يُحتسب حاضرًا؛ والغائب يُحتسب بالنصف إن كان شهره مدفوعًا، وبلا شيء إن لم يكن.',
-			'enseignant.revenus.motifPresent' => ({required Object minutes}) => 'حاضر، ${minutes} د',
+			'enseignant.revenus.regleUnePhrase' => ({required Object minutes}) => 'الطالب المتصل ⁨${minutes}⁩ د أو أكثر يُحتسب حاضرًا؛ والغائب يُحتسب بالنصف إن كان شهره مدفوعًا، وبلا شيء إن لم يكن.',
+			'enseignant.revenus.motifPresent' => ({required Object minutes}) => 'حاضر، ⁨${minutes}⁩ د',
 			'enseignant.revenus.motifAbsentMoitie' => 'غائب، الشهر مدفوع: النصف',
 			'enseignant.revenus.motifAbsentRien' => 'غائب، الشهر غير مدفوع: لا شيء',
-			'enseignant.revenus.motifPartielleMoitie' => ({required Object minutes}) => 'حضور جزئي، ${minutes} د، الشهر مدفوع: النصف',
-			'enseignant.revenus.motifPartielleRien' => ({required Object minutes}) => 'حضور جزئي، ${minutes} د، الشهر غير مدفوع: لا شيء',
-			'enseignant.revenus.seanceClasseComptee' => ({required Object minutes}) => 'لم يحضر أي طالب. الحصة محتسبة: كنت في القاعة ${minutes} دقيقة.',
-			'enseignant.revenus.seanceClasseSansPreuve' => ({required Object minutes}) => 'لم يحضر أي طالب. لا شيء مستحق: القاعة لا تُظهر وجودك في الموعد طوال ${minutes} دقيقة.',
+			'enseignant.revenus.motifPartielleMoitie' => ({required Object minutes}) => 'حضور جزئي، ⁨${minutes}⁩ د، الشهر مدفوع: النصف',
+			'enseignant.revenus.motifPartielleRien' => ({required Object minutes}) => 'حضور جزئي، ⁨${minutes}⁩ د، الشهر غير مدفوع: لا شيء',
+			'enseignant.revenus.seanceClasseComptee' => ({required Object minutes}) => 'لم يحضر أي طالب. الحصة محتسبة: كنت في القاعة ⁨${minutes}⁩ د.',
+			'enseignant.revenus.seanceClasseSansPreuve' => ({required Object minutes}) => 'لم يحضر أي طالب. لا شيء مستحق: القاعة لا تُظهر وجودك في الموعد طوال ⁨${minutes}⁩ د.',
 			'enseignant.revenus.seanceClasseAucunEleve' => 'لم يحضر أي طالب. لا شيء مستحق: لا يوجد طالب شهره مدفوع.',
 			'enseignant.revenus.seanceDecidee' => 'المبلغ حدّدته الإدارة.',
 			'enseignant.revenus.partielleCourte' => '4. الحضور القصير يُحتسب غيابًا',
-			'enseignant.revenus.partielleCourteDetail' => ({required Object minutes}) => 'الطالب المتصل أقل من ${minutes} دقيقة يُحتسب غائبًا: النصف إن كان شهره مدفوعًا، ولا شيء إن لم يكن.',
+			'enseignant.revenus.partielleCourteDetail' => ({required Object minutes}) => 'الطالب المتصل أقل من ⁨${minutes}⁩ د يُحتسب غائبًا: النصف إن كان شهره مدفوعًا، ولا شيء إن لم يكن.',
 			'enseignant.revenus.classeVide' => '5. فصل لا يحضر فيه أحد',
-			'enseignant.revenus.classeVideDetail' => ({required Object minutes}) => 'تكون الحصة مستحقة فقط إذا كنت في القاعة في الموعد وبقيت فيها ${minutes} دقيقة على الأقل. وتُحتسب حينئذٍ للطلاب الذين شهرهم مدفوع فقط، بالنصف.',
+			'enseignant.revenus.classeVideDetail' => ({required Object minutes}) => 'تكون الحصة مستحقة فقط إذا كنت في القاعة في الموعد وبقيت فيها ⁨${minutes}⁩ د على الأقل. وتُحتسب حينئذٍ للطلاب الذين شهرهم مدفوع فقط، بالنصف.',
 			'enseignant.revenus.partielle' => '4. الحضور الجزئي يُحتسب',
 			'enseignant.revenus.partielleDetail' => 'الطالب الذي حضر جزءًا من الحصة يُدفع عنه كالطالب الحاضر.',
 			'enseignant.revenus.montantSeance' => 'مجموع الحصة',
