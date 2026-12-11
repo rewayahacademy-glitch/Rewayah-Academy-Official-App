@@ -157,15 +157,16 @@ void main() {
       expect(_reduireDock, findsNothing);
     });
 
-    testWidgets('eleve 1440 : la pilule porte « Reduire la salle » en '
-        'infobulle', (WidgetTester tester) async {
+    testWidgets('eleve 1440 : plus de fleche sans mot dans la pilule '
+        '(SALLE-1E, 15) ; « Reduire » est propose par la question de '
+        '« Quitter »', (WidgetTester tester) async {
       await _monterDock(
         tester,
         taille: const Size(1440, 400),
         role: RoleSeance.eleve,
         reduire: () {},
       );
-      expect(_reduireDock, findsOneWidget);
+      expect(_reduireDock, findsNothing);
     });
   });
 

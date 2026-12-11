@@ -198,16 +198,33 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
     setState(() {});
   }
 
+  /// La largeur que garde le centre (la page et ses fleches) quand les
+  /// panneaux de [panneaux] points (ecarts compris) sont poses en colonnes :
+  /// l'ecran moins ses marges, la barre des commandes et ces panneaux.
+  static double _centreGarde(double largeur, double panneaux) =>
+      largeur - 3 * AppSpacing.lg - _largeurBarreEstimee - panneaux;
+
+  /// La largeur d'une barre de commandes nommee (mesure du 11/12/2026).
+  static const double _largeurBarreEstimee = AppSpacing.respiration * 2;
+
   /// SALLE-1B (T06) : un panneau se pose en colonne seulement si le centre
   /// garde au moins la moitie de la largeur ; sinon il passe PAR-DESSUS la
   /// page et se ferme d'un toucher sur elle. Sans effet des
   /// [AppGabarit.seuilDesktop] (ordinateur : les colonnes ne changent pas).
   ///
-  /// SALLE-1E (4) : la mesure par le centre laissait a 1024 x 768 une page a
-  /// 37 % (les fleches de page mangent le centre) ; sous 1200 points un
-  /// panneau est donc toujours par-dessus.
+  /// SALLE-1E (4) : a 1024 x 768 la mesure laissait une page a 37 % : les deux
+  /// fleches de page (dans le centre) ne comptaient pas. Sous 1060 points,
+  /// elles sont retirees du centre avant la comparaison ; de 1060 a 1200 la
+  /// regle d'avant demeure (un contexte imbrique de l'ecran tableau y voit
+  /// 1093 points et ne doit pas basculer).
   bool _tientEnColonne(double largeur, double panneau) =>
-      largeur >= AppGabarit.seuilDesktop;
+      largeur >= AppGabarit.seuilDesktop ||
+      _centreGarde(largeur, panneau + AppSpacing.lg) -
+              (largeur < _seuilFleches ? 2 * AppSpacing.respiration : 0) >=
+          largeur / 2;
+
+  /// Sous cette largeur, les fleches de page sont comptees hors du centre.
+  static const double _seuilFleches = 1060;
 
   /// Bibliotheque demandee (tuile ou touche B). Revue de la PR 61 : quand les
   /// Commandes occupent la droite, elles se ferment et la Bibliotheque
@@ -1492,9 +1509,12 @@ class _Colonne extends ConsumerWidget {
         // (noms des tuiles, titre du support).
         final List<(bool, bool)> replis = focus
             ? const <(bool, bool)>[(false, false)]
-            // SALLE-1E (12) : la barre de l'enseignant est en icones seules,
-            // comme celle de l'eleve ; le nom est dans l'infobulle.
-            : const <(bool, bool)>[(false, true), (false, false)];
+            : const <(bool, bool)>[
+                (true, true),
+                (true, false),
+                (false, true),
+                (false, false),
+              ];
         // DYNAMIQUE-CHRONO-1 (directeur, 12/11/2026 : « le panneau cache le
         // chrono ») : la tete de la colonne n'a plus de hauteur fixe. Elle
         // porte la Dynamique chrono (au moins assez large pour sa ligne

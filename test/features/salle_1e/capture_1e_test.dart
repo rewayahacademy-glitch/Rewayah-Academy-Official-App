@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/tc_coran/corpus_service_coran.dart'
     show portCorpusCoranProvider;
 import 'package:rewayah_academy/features/cahier/cahier_page.dart';
 import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart';
+import 'package:rewayah_academy/features/salle_seance/telephone_enseignant.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/cahier_sourates.dart';
@@ -184,5 +185,41 @@ void main() {
         });
       }
     }
+
+    // Un toucher efface l'ile et la barre (6) ; le profil deplie sans point
+    // vert (7) ; la pastille du son en haut-parleur barre (20).
+    for (final (String, String) p in <(String, String)>[
+      ('adulte', 'student'),
+    ]) {
+      testWidgets('390 ${p.$1} : temoin du micro, puis un toucher efface', (
+        WidgetTester tester,
+      ) async {
+        await monterScene(tester, role: p.$2, microMoi: true);
+        await capturerVue(tester, '390x844-${p.$1}-light-temoin-micro');
+        await tester.tapAt(const Offset(195, 400));
+        await tester.pump(const Duration(milliseconds: 600));
+        await tester.pump(const Duration(milliseconds: 600));
+        await capturerVue(tester, '390x844-${p.$1}-light-toucher-efface');
+      });
+
+      testWidgets('390 ${p.$1} : pastille du son', (WidgetTester tester) async {
+        final FauxMoteurSalle moteur = await monterScene(tester, role: p.$2);
+        moteur.activerSonDebloque = false;
+        moteur.bloquerSon(bloque: true);
+        await tester.pumpAndSettle();
+        await tester.tapAt(const Offset(200, 400));
+        await tester.pumpAndSettle();
+        await capturerVue(tester, '390x844-${p.$1}-light-pastille-son');
+      });
+    }
+
+    testWidgets('390 enseignant : profil deplie, sans point vert', (
+      WidgetTester tester,
+    ) async {
+      await monterScene(tester, role: 'teacher');
+      await tester.tap(find.byKey(CapsuleVideoTelephone.cleDeplier));
+      await tester.pumpAndSettle();
+      await capturerVue(tester, '390x844-enseignant-light-profil-deplie');
+    });
   });
 }

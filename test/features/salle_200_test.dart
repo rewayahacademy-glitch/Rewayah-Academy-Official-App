@@ -1330,6 +1330,14 @@ void main() {
         ) async {
           await _monter(tester, 'teacher', largeur, texte, hauteur: 768);
           expect(tester.takeException(), isNull);
+          // SALLE-1E (4) : sous 1200 points le panneau est par-dessus la page ;
+          // on le demande.
+          if (largeur < 1200) {
+            await tester.tap(
+              find.byKey(const ValueKey<String>('salle-eleves')),
+            );
+            await tester.pumpAndSettle();
+          }
           // Plan de composition du 26/10/2026 : sur ordinateur, les Eleves
           // sont le panneau de gauche, ouvert ; une carte par eleve. La regle
           // est la meme : rien de coupe ni de colle au bord.

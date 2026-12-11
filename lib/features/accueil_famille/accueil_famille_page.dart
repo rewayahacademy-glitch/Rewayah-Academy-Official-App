@@ -308,7 +308,7 @@ class _AccueilFamillePageEtat extends ConsumerState<AccueilFamillePage>
                     color: palette.surfaceCanvas.background,
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
                       AppSpacing.lg,
                       AppSpacing.sm,
                       AppSpacing.lg,

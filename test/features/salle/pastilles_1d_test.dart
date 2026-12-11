@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/core/widgets/status_pill.dart';
 import 'package:rewayah_academy/features/salle_seance/actions_seance.dart';
+import 'package:rewayah_academy/features/salle_seance/panneau_eleves.dart';
 import 'package:rewayah_academy/features/salle_seance/resultat_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
 
@@ -55,6 +56,17 @@ String signature(WidgetTester tester, Finder texte) {
     find.descendant(of: pastille, matching: find.byType(Text)).first,
   );
   return '${deco.borderRadius} ${mot.style?.fontSize}';
+}
+
+/// SALLE-1E (4) : sous 1200 points le panneau des eleves est par-dessus la
+/// page et se demande.
+Future<void> _ouvrirEleves(WidgetTester tester) async {
+  final Finder tuile = find.byKey(const ValueKey<String>('salle-eleves'));
+  if (find.byType(PanneauEleves).evaluate().isEmpty &&
+      tuile.evaluate().isNotEmpty) {
+    await tester.tap(tuile);
+    await tester.pumpAndSettle();
+  }
 }
 
 void main() {
@@ -108,6 +120,7 @@ void main() {
           seul: false,
         );
         await tester.pump(const Duration(seconds: 1));
+        await _ouvrirEleves(tester);
         final Finder connecte = find.text(t.salle.seance.statut.connecte);
         expect(connecte, findsOneWidget);
         final String a = signature(tester, connecte);
@@ -123,6 +136,7 @@ void main() {
           taille: taille,
         );
         await tester.pump(const Duration(seconds: 1));
+        await _ouvrirEleves(tester);
         final Finder perdue = find.text(
           t.salle.seance.statut.connexionInterrompue,
         );

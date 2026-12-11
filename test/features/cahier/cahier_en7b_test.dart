@@ -103,7 +103,7 @@ void main() {
           p.libelle == t.enseignant.cahier.statutAbsents(nombre: '1'),
     );
     final StatusPill absence = pastilles.firstWhere(
-      (StatusPill p) => p.libelle == t.presence.absente,
+      (StatusPill p) => p.libelle == t.salle.seance.statutFin.absent,
     );
     expect(absents.ton, absence.ton);
     expect(absents.ton, isNot(TonEtat.alerte));
