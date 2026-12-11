@@ -42,6 +42,7 @@ import 'package:rewayah_academy/features/salle_seance/telephone_plein_ecran.dart
 import '../capture/outil_capture.dart';
 import '../support/garde_interface.dart';
 import '../support/harnais.dart';
+import '../support/scene_salle.dart' show commandesVisibles;
 import '../support/mushaf_15l.dart'
     show chargerPoliceMadina15, surchargesMadina15;
 import '../teaching_core/e/faux/faux_classe.dart';
@@ -198,6 +199,9 @@ List<ParticipantSalle> _classe({required bool camera}) => <ParticipantSalle>[
 /// DYNAMIQUE-CHRONO-1 : le coin de l'ecran est la rangee reservee de la
 /// Dynamique chrono ; le toucher se fait juste dessous, sur la page.
 Future<void> _toucher(WidgetTester tester) async {
+  // SALLE-1B : un toucher efface des commandes visibles ; on ne touche que
+  // pour les ramener quand elles sont cachees.
+  if (commandesVisibles(tester)) return;
   final Finder rangee = find.byKey(TelephonePleinEcran.cleRangeeChrono);
   final double haut = rangee.evaluate().isEmpty
       ? 0

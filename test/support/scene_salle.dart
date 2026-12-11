@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/accessibilite/commandes_masquables.dart';
 import 'package:rewayah_academy/core/coran/service_coran.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
@@ -235,3 +236,21 @@ Future<void> presenterScene(WidgetTester tester, FauxMoteurSalle moteur) async {
   await tester.pumpAndSettle();
 }
 
+
+/// Vrai quand les commandes masquables de la salle sont visibles (SALLE-1B : un
+/// toucher sur la page les EFFACE quand elles le sont, au lieu de les
+/// rappeler ; les tests qui « ramenent les commandes » ne touchent donc que
+/// lorsqu'elles sont cachees).
+bool commandesVisibles(WidgetTester tester) {
+  final Finder zone = find.byKey(CommandesMasquables.commandesKey);
+  if (zone.evaluate().isEmpty) return false;
+  bool visibles = true;
+  zone.evaluate().first.visitAncestorElements((Element a) {
+    if (a.widget is AnimatedOpacity) {
+      visibles = (a.widget as AnimatedOpacity).opacity > 0;
+      return false;
+    }
+    return true;
+  });
+  return visibles;
+}
