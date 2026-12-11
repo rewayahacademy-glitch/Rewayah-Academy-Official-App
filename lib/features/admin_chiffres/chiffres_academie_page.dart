@@ -47,6 +47,7 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import 'dessins_chiffres.dart';
 import 'lecture_chiffres.dart';
+import 'section_entonnoir.dart';
 
 /// La section « L'academie aujourd'hui » (enseignants, eleves, familles,
 /// classes, seances). UNE constante pour la retirer de la page, sur decision
@@ -525,6 +526,8 @@ class _Contenu extends StatelessWidget {
           Ecart.vMd,
           _Grille(cases: academie),
         ],
+        // INSCRIPTION-MESURE : où s'arrêtent les inscriptions (P2-F).
+        const SectionEntonnoir(),
       ],
     );
   }
