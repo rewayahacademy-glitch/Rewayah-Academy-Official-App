@@ -526,6 +526,11 @@ DO $cas$ DECLARE adm uuid; e uuid; g uuid; d uuid; t uuid; c uuid; r jsonb; n in
          ARRAY[d], t, 'classe avec son enseignante', gen_random_uuid()));
   PERFORM pg_temp.verifier((r ->> 'ok')::boolean, 'classe creee : ' || r::text);
   c := (r -> 'donnees' -> 'classe' ->> 'id')::uuid;
+  -- SCENARIOS-ROUGES (11/12/2026) : le declencheur de 0055 materialise les seances de la classe (lundi, mercredi,
+  -- vendredi a 18 h, Paris) des sa creation ; rejoue un vendredi apres-midi, la premiere tombait dans les 24 heures
+  -- et le rappel partait « trois jours avant ». Le cas pose lui-meme ses seances : les seances materialisees sont
+  -- retirees (deleted_at), annule a la fin du cas.
+  UPDATE public.sessions SET deleted_at = now() WHERE groupe_id = c AND deleted_at IS NULL;
   -- Premiere seance dans trois jours : l'affectation part (tout_est_pret), pas encore le rappel.
   PERFORM pg_temp.mk_session(c, t, now() + interval '3 days');
   PERFORM private.suivi_attente_notifier_pret(c);

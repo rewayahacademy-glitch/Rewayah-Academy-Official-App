@@ -161,9 +161,14 @@ SET CONSTRAINTS push1_candidature DEFERRED;
 INSERT INTO public.demandes_horaires_famille (id, eleve_id, type_public, langue_code, fuseau_iana,
                                               jours, heures_locales, source)
 VALUES (pg_temp.id('dh'), pg_temp.id('e1'), 'enfant', 'francais', 'Europe/Paris', '{2}', '{18}', 'personnalisee');
-SELECT pg_temp.vrai(pg_temp.n('a1', 'demande_horaire_recue', true) = 1
-                    AND (pg_temp.une('a1', 'demande_horaire_recue')).destination = '/admin/operations/demandes',
-  'demande d''horaire : geste de la direction');
+-- SCENARIOS-ROUGES (11/12/2026) : depuis CY-S1 (20261210207200, directeur, 01/12/2026), une demande nouvelle ne
+-- cree plus demande_horaire_recue (une par demande, vers l'ancienne page) : la direction recoit la notification
+-- regroupee creneaux_nouvelles_demandes, qui ouvre la demande quand elle est seule (RESTES-CL R-07a).
+SELECT pg_temp.vrai(pg_temp.n('a1', 'demande_horaire_recue') = 0
+                    AND pg_temp.n('a1', 'creneaux_nouvelles_demandes') = 1
+                    AND (pg_temp.une('a1', 'creneaux_nouvelles_demandes')).destination
+                        = '/admin/operations/demandes-creneaux/' || pg_temp.id('dh')::text,
+  'demande d''horaire : la direction est prevenue (notification regroupee, CY-S1)');
 UPDATE public.demandes_horaires_famille SET etat = 'refusee', motif = 'test' WHERE id = pg_temp.id('dh');
 SELECT pg_temp.vrai(pg_temp.n('a1', 'demande_horaire_recue', true) = 0,
   'demande d''horaire traitee : geste clos');

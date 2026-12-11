@@ -952,6 +952,210 @@ jobs:
         shell: bash
         run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_mineur_fantome_cloture.sql
 
+      # SCENARIOS-ROUGES (11/12/2026) : l'argent et les notifications, rejoues par la CI. Paie, revenus,
+      # paiement, versements, garanties, assiduite, alertes, annonces, courriels. Chacun a ete rejoue vert sur
+      # une base neuve (stub_auth.sql puis toutes les migrations), puis a la suite des scenarios ci-dessus.
+
+      - name: Scenario SQL paie_fenetre
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_paie_fenetre.sql
+
+      - name: Scenario SQL paie_minutes_reconnexion
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_paie_minutes_reconnexion.sql
+
+      - name: Scenario SQL paie_45_47
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_paie_45_47.sql
+
+      - name: Scenario SQL paie_suite
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_paie_suite.sql
+
+      - name: Scenario SQL paie_suite_minimum
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_paie_suite_minimum.sql
+
+      - name: Scenario SQL guide_prime_paie
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_guide_prime_paie.sql
+
+      - name: Scenario SQL guide_prime_assiduite
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_guide_prime_assiduite.sql
+
+      - name: Scenario SQL revenus_presence
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_revenus_presence.sql
+
+      - name: Scenario SQL revenus_duree_payee
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_revenus_duree_payee.sql
+
+      - name: Scenario SQL fac_e_tarifs_v2
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_fac_e_tarifs_v2.sql
+
+      - name: Scenario SQL paiement_famille
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_paiement_famille.sql
+
+      - name: Scenario SQL paiement_famille_acces
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_paiement_famille_acces.sql
+
+      - name: Scenario SQL paiement_plusieurs_mois
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_paiement_plusieurs_mois.sql
+
+      - name: Scenario SQL paiement_suite
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_paiement_suite.sql
+
+      - name: Scenario SQL paiement_unifie
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_paiement_unifie.sql
+
+      - name: Scenario SQL rattrapage_paiement
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_rattrapage_paiement.sql
+
+      - name: Scenario SQL vt_paiement
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_vt_paiement.sql
+
+      - name: Scenario SQL mobile_money_gh_ke
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_mobile_money_gh_ke.sql
+
+      - name: Scenario SQL be_versement
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_be_versement.sql
+
+      - name: Scenario SQL garde_versements
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_garde_versements.sql
+
+      - name: Scenario SQL pays_versement
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_pays_versement.sql
+
+      - name: Scenario SQL pays_decisions_wise
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_pays_decisions_wise.sql
+
+      - name: Scenario SQL versement_questions
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_versement_questions.sql
+
+      - name: Scenario SQL versement_cand_00013
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_versement_cand_00013.sql
+
+      - name: Scenario SQL dette_payout_methods
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_dette_payout_methods.sql
+
+      - name: Scenario SQL dette_comptable_ecritures
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_dette_comptable_ecritures.sql
+
+      - name: Scenario SQL dette_comptable_lectures
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_dette_comptable_lectures.sql
+
+      - name: Scenario SQL dette_controller_lectures
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_dette_controller_lectures.sql
+
+      - name: Scenario SQL lumiere_retard
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_lumiere_retard.sql
+
+      - name: Scenario SQL push1
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_push1.sql
+
+      - name: Scenario SQL messagerie_push
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_messagerie_push.sql
+
+      - name: Scenario SQL notif_retenu
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_notif_retenu.sql
+
+      - name: Scenario SQL notif_entretien_annule
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_notif_entretien_annule.sql
+
+      - name: Scenario SQL bienvenue_equipe
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_bienvenue_equipe.sql
+
+      - name: Scenario SQL annonces_simples
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_annonces_simples.sql
+
+      - name: Scenario SQL annonces_fermer_traduire
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_annonces_fermer_traduire.sql
+
+      - name: Scenario SQL horloge_annonces
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_horloge_annonces.sql
+
+      - name: Scenario SQL remplacement_temps_reel
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_remplacement_temps_reel.sql
+
+      - name: Scenario SQL suivi_attente
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_suivi_attente.sql
+
+      - name: Scenario SQL suivi_attente_affectations
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_suivi_attente_affectations.sql
+
+      - name: Scenario SQL cy_s1
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_cy_s1.sql
+
+      - name: Scenario SQL cy_s2
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_cy_s2.sql
+
+      - name: Scenario SQL restes_cl
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_restes_cl.sql
+
+      - name: Scenario SQL courriels
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_courriels.sql
+
+      - name: Scenario SQL courriels_langues
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_courriels_langues.sql
+
+      - name: Scenario SQL courriels_candidat_langue
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_courriels_candidat_langue.sql
+
+      - name: Scenario SQL courriels_complets
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_courriels_complets.sql
+
+      - name: Scenario SQL courriels_recrutement_hors_plafond
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_courriels_recrutement_hors_plafond.sql
+
+      - name: Scenario SQL courriel_entretien
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_courriel_entretien.sql
+
+      - name: Scenario SQL cand_prevenir_courriel
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_cand_prevenir_courriel.sql
+
   edge-r2:
     name: Fonctions Edge -- stockage R2 (Deno)
     if: github.event_name != 'pull_request' || github.base_ref == 'main' || github.base_ref == 'ccr-1b1bfa0b-m1kvkk'

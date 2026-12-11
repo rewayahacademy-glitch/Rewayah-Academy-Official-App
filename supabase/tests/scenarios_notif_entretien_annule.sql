@@ -167,14 +167,16 @@ SELECT pg_temp.vrai(pg_temp.issue_entretien('05') = 'annule' AND pg_temp.total('
   'e1 : si la notification echoue, l''entretien est tout de meme annule et le dossier revient a planifier');
 
 -- (f) La contrainte des evenements
+-- SCENARIOS-ROUGES (11/12/2026) : 62 evenements au 21/11/2026 ; les lots suivants en ont ajoute (85 au
+-- 11/12/2026). Le controle devient « au moins 62 » : la contrainte ne perd aucun evenement et garde les deux.
 SELECT pg_temp.vrai(
   (SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'notifications_evenement_check')
     LIKE '%''entretien_annule''%'
   AND (SELECT count(*) FROM regexp_matches((SELECT pg_get_constraintdef(oid) FROM pg_constraint
-        WHERE conname = 'notifications_evenement_check'), '''[a-z_]+''::text', 'g')) = 62
+        WHERE conname = 'notifications_evenement_check'), '''[a-z_]+''::text', 'g')) >= 62
   AND (SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'notifications_evenement_check')
         LIKE '%''annonce_direction''%',
-  'f1 : la contrainte compte les 62 evenements, dont annonce_direction et entretien_annule');
+  'f1 : la contrainte compte au moins 62 evenements, dont annonce_direction et entretien_annule');
 SELECT pg_temp.vrai(
   NOT pg_catalog.has_function_privilege('authenticated', 'private.candidatures_entretien_suit()', 'EXECUTE')
   AND NOT pg_catalog.has_function_privilege('anon', 'private.candidatures_entretien_suit()', 'EXECUTE'),
