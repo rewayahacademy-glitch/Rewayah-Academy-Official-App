@@ -65,7 +65,7 @@ class GroupesDemonstrationLocale implements PortGroupes {
         nomAffichage: 'Amina',
         pays: 'Sénégal',
       ),
-      nomCours: 'Regles de lecture',
+      nomCours: 'Règles de lecture',
       niveauHumain: 'Niveau 1',
       nombreMembres: 3,
       seuilMax: 4,

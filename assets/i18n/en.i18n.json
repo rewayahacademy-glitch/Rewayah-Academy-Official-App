@@ -973,9 +973,14 @@
         }
       },
       "statut": {
-        "connecte": "Connected",
-        "pasEncoreConnecte": "Not connected yet",
+        "connecte": "Online",
+        "pasEncoreConnecte": "Not arrived yet",
         "connexionInterrompue": "Connection lost"
+      },
+      "statutFin": {
+        "present": "Present",
+        "absent": "Absent",
+        "parti": "Left"
       }
     },
     "fin": {
@@ -1008,10 +1013,10 @@
         "recapitulatif": "Session summary",
         "fin": "End",
         "connectes": {
-          "one": "{n} student connected",
-          "other": "{n} students connected"
+          "one": "{n} student present",
+          "other": "{n} students present"
         },
-        "unConnecte": "{n} student connected",
+        "unConnecte": "{n} student present",
         "inscrits": "of {n} registered",
         "unInscrit": "of {n} registered",
         "cahierSeance": "Handover notebook",
@@ -1200,9 +1205,9 @@
     "mienne": "Your attendance",
     "consolide": "consolidated",
     "planifiee": "Upcoming class",
-    "enAttente": "Not here yet",
+    "enAttente": "Not arrived yet",
     "enConnexion": "Connecting",
-    "presente": "In the room",
+    "presente": "Online",
     "enRetard": "Late",
     "deconnectee": "Link lost",
     "enReconnexion": "Reconnecting",

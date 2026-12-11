@@ -4799,17 +4799,20 @@ class _Bandeaux extends StatelessWidget {
         // SALLE-CORR-3 (releve VERIF-CORR-2) : la mention se pose dans la
         // gouttiere du gabarit, comme l'entete et les commandes, jamais
         // collee au bord de l'ecran.
-        Padding(
-          padding: EdgeInsetsDirectional.symmetric(
-            horizontal: AppGabarit.de(context).gouttiere,
+        // SALLE-1E (11) : ni l'eleve ni l'enfant ne lisent « Visite de
+        // controle possible ».
+        if (vue.role != RoleSalle.eleve)
+          Padding(
+            padding: EdgeInsetsDirectional.symmetric(
+              horizontal: AppGabarit.de(context).gouttiere,
+            ),
+            child: _SurLaSalle(
+              active: encreAccessible,
+              child: encreAccessible
+                  ? const PermanentNotice()
+                  : const _EncreDeLaSalle(child: PermanentNotice()),
+            ),
           ),
-          child: _SurLaSalle(
-            active: encreAccessible,
-            child: encreAccessible
-                ? const PermanentNotice()
-                : const _EncreDeLaSalle(child: PermanentNotice()),
-          ),
-        ),
       ],
     );
   }

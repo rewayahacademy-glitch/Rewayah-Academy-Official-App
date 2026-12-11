@@ -824,6 +824,7 @@ class FeuilleElevesTelephone extends StatelessWidget {
                   actions: actions,
                   recitation: vue.recitation,
                   autorisationEcrire: vue.voitAutorisationEcrire,
+                  apresFin: vue.fin != null,
                 ),
               ),
             ],

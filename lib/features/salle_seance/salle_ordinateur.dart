@@ -828,6 +828,7 @@ class _PanneauGauche extends StatelessWidget {
         actions: actions,
         recitation: vue.recitation,
         autorisationEcrire: vue.voitAutorisationEcrire,
+        apresFin: vue.fin != null,
         visages: visages,
         tete: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

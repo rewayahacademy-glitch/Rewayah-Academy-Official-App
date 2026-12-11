@@ -973,9 +973,14 @@
         }
       },
       "statut": {
-        "connecte": "Connecté",
-        "pasEncoreConnecte": "Pas encore connecté",
+        "connecte": "En ligne",
+        "pasEncoreConnecte": "Pas encore arrivé",
         "connexionInterrompue": "Connexion perdue"
+      },
+      "statutFin": {
+        "present": "Présent",
+        "absent": "Absent",
+        "parti": "Parti"
       }
     },
     "fin": {
@@ -1008,10 +1013,10 @@
         "recapitulatif": "Récapitulatif de la séance",
         "fin": "Fin",
         "connectes": {
-          "one": "{n} élève connecté",
-          "other": "{n} élèves connectés"
+          "one": "{n} élève présent",
+          "other": "{n} élèves présents"
         },
-        "unConnecte": "{n} élève connecté",
+        "unConnecte": "{n} élève présent",
         "inscrits": "sur {n} inscrits",
         "unInscrit": "sur {n} inscrit",
         "cahierSeance": "Cahier de transmission",
@@ -1200,9 +1205,9 @@
     "mienne": "Votre présence",
     "consolide": "consolidé",
     "planifiee": "Cours à venir",
-    "enAttente": "Pas encore là",
+    "enAttente": "Pas encore arrivé",
     "enConnexion": "Connexion en cours",
-    "presente": "En salle",
+    "presente": "En ligne",
     "enRetard": "En retard",
     "deconnectee": "Lien coupé",
     "enReconnexion": "Reconnexion en cours",
