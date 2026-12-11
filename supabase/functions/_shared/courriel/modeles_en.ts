@@ -567,4 +567,5 @@ export const ANGLAIS: LangueEcrite = {
   raisons: RAISON,
   desinscription: 'Stop receiving these e-mails',
   guide: GUIDE_EN,
+  ecritEn: (n) => n ? `This message was written in ${n}; it is sent to you as written.` : 'This message is sent to you as it was written, in its original language.',
 }

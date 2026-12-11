@@ -98,7 +98,7 @@ annonces (décision du 21/11). Relevé dans `main` le 04/12 :
   `invitation_famille_importee` et `message_candidat_recu` ; en espagnol et en portugais : 48 chacun ;
 - les messages libres de la direction (`message_libre`, `nouvelles`) et les annonces passent toujours par Google ;
 - les sujets des courriels de Supabase Auth (lien de connexion) dans chaque langue : à coller par le directeur
-  (`A-COLLER-SUPABASE-AUTH.md`, PE-A1), **non vérifié** en production.
+  (`docs/current/COURRIELS/SUPABASE-AUTH-A-COLLER.md`, PE-A1), **non vérifié** en production.
 
 À faire : écrire les modèles manquants (fr, ar, en d'abord, compétence mots-rewayah), puis retirer l'appel à Google.
 Pour les messages libres et les annonces, la direction écrit chaque langue, ou une autre traduction choisie par le

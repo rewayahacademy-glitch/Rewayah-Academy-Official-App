@@ -2,7 +2,7 @@
 // detecteur, faux client). Lancer : deno test supabase/functions/_shared/annonces/
 import { assert, assertEquals } from 'jsr:@std/assert@1'
 import { type AnnonceAtraduire, type ClientRpc, traduireAnnonces, traduireUne } from './traduire_annonces.ts'
-import { protegerArabe, type Traducteur } from '../courriel/traduction.ts'
+import { protegerArabe, type Traducteur } from './google_traduction.ts'
 
 const faux: Traducteur = (textes, source, cible) => Promise.resolve(textes.map((t) => `[${source}>${cible}] ${t}`))
 

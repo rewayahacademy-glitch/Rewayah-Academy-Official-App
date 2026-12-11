@@ -65,6 +65,14 @@ export const MOTS_CONVERSION_REFUSEE_ES: MotsConversionRefusee = {
   bouton: 'Ver el horario',
 }
 
+/// La phrase courte d'un refus d'admission (meme sens que REFUS_ADMISSION_FR ; la famille ne voit jamais le motif interne).
+const REFUS_ADMISSION: Record<string, string> = {
+  refus_general: 'No podemos dar curso a su solicitud por el momento.',
+  refus_niveau: 'No podemos dar curso a su solicitud: el nivel solicitado aún no se ofrece.',
+  refus_besoins: 'No podemos dar curso a su solicitud: nuestras clases aún no responden a lo que busca.',
+  refus_sans_reponse: 'No podemos dar curso a su solicitud: no hemos recibido respuesta a nuestro último mensaje.',
+}
+
 const MODELES: Record<string, Fabrique> = {
   demande_recue: (d) => avis(d, 'Hemos recibido su solicitud', 'Hemos recibido su solicitud',
     'Hemos recibido su solicitud de horario. La dirección la estudia y le responde en la aplicación.',
@@ -358,6 +366,195 @@ const MODELES: Record<string, Fabrique> = {
       { type: 'note', texte: 'La guía se abre en la aplicación, una vez que haya iniciado sesión con esta dirección.' },
     ],
   }),
+  // COURRIELS-SANS-GOOGLE (directeur, 11/12/2026) : les 22 modeles qui manquaient en espagnol (ils partaient en anglais
+  // depuis R-09, traduits du francais avant). Ecrits a la main, memes liens, memes variables, memes blocs que
+  // modeles_en.ts et modeles_fr.ts (`modeles_parite_test.ts`).
+  retenu_entretien: (d) => avis(d, 'Su candidatura ha sido seleccionada para una entrevista', 'Conozcámonos',
+    d.creneauxOuverts === true
+      ? 'La dirección ha leído su candidatura y le propone una entrevista por videollamada, para conocernos. Elija en la aplicación el horario que le convenga.'
+      : 'La dirección ha leído su candidatura y le propone una entrevista por videollamada, para conocernos. Le escribiremos en cuanto se abran los horarios de entrevista; por ahora no tiene nada que hacer.',
+    'Ver mi candidatura', '/attente'),
+  admission_acceptee: (d) => {
+    const c = avis(d, 'Su solicitud ha sido aceptada', 'Le damos la bienvenida a Rewayah Academy',
+      'La dirección ha aceptado su solicitud. Su espacio está abierto. Esto es lo que sigue:',
+      'Elegir un horario', '/')
+    c.blocs.splice(2, 0,
+      { type: 'texte', texte: '1. Elija un horario en la aplicación, entre los que están abiertos.' },
+      { type: 'texte', texte: '2. Le avisaremos en cuanto su clase esté lista.' },
+      { type: 'texte', texte: '3. El primer pago se hace al principio, antes de la primera clase.' })
+    return c
+  },
+  admission_reprise: (d) => avis(d, 'La dirección vuelve a examinar su solicitud', 'Su solicitud',
+    d.cas === 'refus'
+      ? 'La dirección vuelve a examinar su solicitud, que había rechazado. Le escribiremos en cuanto haya una nueva respuesta.'
+      : 'La dirección vuelve a examinar su solicitud. Su espacio está cerrado mientras dura este examen. Le escribiremos en cuanto haya una nueva respuesta.',
+    'Ver mi solicitud', '/attente'),
+  horaire_ouvert: (d) => avis(d, 'Se ha abierto un horario', 'Se ha abierto un horario',
+    'Hay un horario abierto que corresponde a su solicitud. Entre en la aplicación para consultarlo y elegirlo.',
+    'Elegir un horario', '/'),
+  entretien_creneau_ouvert: (d) => avis(d, 'Hay un horario de entrevista abierto', 'Conozcámonos',
+    'Se acaba de abrir para usted un horario de entrevista por videollamada. Elija en la aplicación el que le convenga: cada horario es para la primera persona que lo elige.',
+    'Elegir mi horario', '/attente/entretien'),
+  invitation_enseignant: (d) => {
+    const code = typeof d.code === 'string' && /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(d.code) ? d.code : null
+    const fin = dateLongue(d.expire_le, PAROLE.locale)
+    const lien = `${APP}/#/connexion?mode=creer&invitation=1${code ? `&code=${code}` : ''}`
+    return {
+      sujet: 'Su invitación para enseñar en Rewayah Academy',
+      apercu: 'La dirección le invita a crear su cuenta de docente.',
+      titre: 'Tiene una invitación para enseñar en Rewayah Academy',
+      blocs: [
+        { type: 'texte', texte: bonjour(d, PAROLE) },
+        { type: 'texte', texte: 'La dirección de Rewayah Academy le invita a crear su cuenta de docente.' },
+        ...(code ? [{ type: 'texte', texte: 'Su código de invitación:' } as const, { type: 'code', code } as const] : []),
+        { type: 'bouton', libelle: 'Crear mi cuenta de docente', href: lien },
+        { type: 'texte', texte: 'Cree su cuenta con esta dirección de correo electrónico: el código solo funciona con ella. Si el botón no se abre, vaya a app.rewayahacademy.com, elija la opción del código de invitación y copie el código.' },
+        { type: 'note', texte: (fin ? `La invitación es válida hasta el ${fin} y solo sirve una vez. ` : 'La invitación solo sirve una vez. ') + 'Nada que pagar, en ninguna etapa. Si no esperaba esta invitación, ignore este mensaje.' },
+      ],
+    }
+  },
+  invitation_candidat_importe: (d) => {
+    const code = typeof d.code === 'string' && /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(d.code) ? d.code : null
+    const fin = dateLongue(d.expire_le, PAROLE.locale)
+    const promesse = d.variante === 'A'
+    const lien = `${APP}/#/connexion?mode=creer&invitation=1${code ? `&code=${code}` : ''}`
+    const sujet = 'Su invitación personal para unirse a Rewayah Academy'
+    return {
+      sujet,
+      apercu: promesse
+        ? 'Como le prometimos, aquí tiene su enlace personal para continuar su candidatura en la aplicación.'
+        : 'Aquí tiene su enlace personal para continuar su candidatura en la aplicación.',
+      titre: sujet,
+      lettre: true,
+      blocs: [
+        { type: 'texte', texte: 'Assalamu alaykum wa rahmatullah,' },
+        { type: 'texte', texte: promesse
+          ? 'A finales de octubre le prometimos un correo personal. Aquí lo tiene.'
+          : 'Gracias por haber rellenado nuestro formulario para enseñar el Corán en Rewayah Academy.' },
+        { type: 'texte', texte: 'Le invitamos a continuar su candidatura en la aplicación Rewayah. Todo se hace en un solo lugar, a su ritmo:' },
+        { type: 'texte', texte: '1. Cree su cuenta con el botón de abajo. Sus respuestas al formulario ya le esperan allí: no tiene que volver a escribir nada.\n' +
+          '2. Complete su candidatura: lea y acepte nuestros compromisos, añada su foto y su documento de identidad.\n' +
+          '3. Después elija, en la aplicación, el horario de nuestra entrevista por videollamada, «Conozcámonos».' },
+        { type: 'bouton', libelle: 'Continuar mi candidatura', href: lien },
+        ...(code ? [{ type: 'texte', texte: 'Su código personal:' } as const, { type: 'code', code } as const] : []),
+        { type: 'texte', texte: 'Cree su cuenta con esta dirección de correo electrónico: el código solo funciona con ella. Si el botón no se abre, vaya a app.rewayahacademy.com, elija la opción del código de invitación y copie el código.' },
+        { type: 'texte', texte: 'No hay nada que pagar, en ninguna etapa: enseñar en Rewayah Academy es un trabajo remunerado.' },
+        { type: 'note', texte: (fin ? `Esta invitación es válida hasta el ${fin} y solo sirve una vez. ` : 'Esta invitación solo sirve una vez. ') +
+          'Si ya no desea enseñar con nosotros, basta un clic en el enlace al pie de este mensaje, sin necesidad de explicarse.' },
+        { type: 'texte', texte: promesse
+          ? 'Que Allah le recompense por su paciencia.'
+          : 'Que Allah le recompense por su iniciativa.' },
+        { type: 'texte', texte: 'La dirección\nRewayah Academy' },
+      ],
+    }
+  },
+  admission_recue: (d) => avis(d, 'Hemos recibido su solicitud', 'Su solicitud está en curso',
+    'Hemos recibido su solicitud. La dirección lee cada solicitud antes de abrir una cuenta. No tiene nada que enviar: le escribiremos a este correo en cuanto la dirección haya respondido.',
+    'Ver mi solicitud', '/attente'),
+  admission_refusee: (d) => avis(d, 'No podemos dar curso a su solicitud', 'Su solicitud',
+    REFUS_ADMISSION[String(d.modele ?? '')] ?? REFUS_ADMISSION.refus_general,
+    'Ver mi solicitud', '/attente'),
+  admission_precisions: (d) => {
+    const c = avis(d, 'Nos falta una información', 'Nos falta una información',
+      'Para estudiar su solicitud, la dirección necesita una precisión:',
+      'Ver mi solicitud', '/attente')
+    c.blocs.splice(2, 0, { type: 'texte', texte: String(d.precisions ?? '') })
+    return c
+  },
+  compte_enseignant_valide: (d) => avis(d, 'Le damos la bienvenida al equipo', 'Le damos la bienvenida al equipo',
+    'La dirección le da la bienvenida al equipo. Entre en la aplicación: todavía debe configurar sus datos de cobro, sus disponibilidades y su foto pública. Sus clases aparecerán allí en cuanto la dirección le confíe una. Cuando una clase necesite un sustituto, la oferta se muestra en la aplicación: consúltela con regularidad y responda rápido.',
+    'Entrar en la aplicación', '/'),
+  coordonnees_versement_changees: (d) => avis(d, 'Sus datos de cobro han cambiado', 'Datos de cobro modificados',
+    'Los datos donde se ingresa su pago acaban de modificarse desde su cuenta. Se usarán después de que la dirección los valide. Si no ha sido usted, escriba enseguida a la dirección.',
+    'Ver mis datos', '/compte/paiements-recus'),
+  coordonnees_versement_validees: (d) => avis(d, 'Sus datos de cobro están validados', 'Datos de cobro validados',
+    'La dirección ha validado sus datos de cobro. Su próximo pago se ingresará allí. Si no reconoce estos datos, escriba enseguida a la dirección.',
+    'Ver mis datos', '/compte/paiements-recus'),
+  entretien_reserve: (d) => {
+    const quand = quandSeance(d, PAROLE.locale, PRECISIONS_ES.a)
+    return avis(d, 'Su entrevista está fijada', 'Su entrevista está fijada',
+      (quand ? `Su entrevista con la dirección está fijada para el ${quand}.` : 'Su entrevista con la dirección está fijada. El día y la hora están en la aplicación.')
+        + ' Llegado el momento, únase a ella desde la aplicación.',
+      'Ver mi entrevista', '/attente/entretien')
+  },
+  entretien_rappel: (d) => {
+    const quand = quandSeance(d, PAROLE.locale, PRECISIONS_ES.a)
+    const bientot = d.sorte === 'quinze'
+    return avis(d, bientot ? 'Su entrevista empieza en 15 minutos' : 'Su entrevista es mañana',
+      bientot ? 'Su entrevista empieza pronto' : 'Su entrevista es mañana',
+      (bientot ? 'Su entrevista con la dirección empieza en 15 minutos.' : `Su entrevista con la dirección es mañana${quand ? `, el ${quand}` : ''}.`)
+        + ' Únase a ella desde la aplicación, en un lugar tranquilo, con la cámara y el micrófono listos.',
+      bientot ? 'Unirme a la entrevista' : 'Ver mi entrevista', '/attente/entretien')
+  },
+  entretien_rappel_direction: (d) => {
+    const quand = quandSeance(d, PAROLE.locale, PRECISIONS_ES.a)
+    return avis(d, 'Una entrevista empieza en 15 minutos', 'Una entrevista empieza en 15 minutos',
+      `Usted dirige una entrevista que empieza en 15 minutos${quand ? `, el ${quand}` : ''}. Únase a ella desde la ficha de la candidatura.`,
+      'Ver las candidaturas', '/admin/personnes/candidatures')
+  },
+  message_candidat_recu: (d) => avis(d, 'Un candidato le ha escrito', 'Un candidato le ha escrito',
+    'Un candidato ha escrito a la dirección sobre su candidatura. Lea su mensaje y respóndale desde la aplicación.',
+    'Leer el mensaje', '/admin/operations/communications/messages'),
+  entretien_tenu: (d) => avis(d, 'Gracias por esta entrevista', 'Gracias por esta entrevista',
+    'Su entrevista se ha realizado. La dirección estudia su candidatura y le escribirá lo que sigue en la aplicación.',
+    'Ver mi candidatura', '/attente/entretien'),
+  entretien_a_replanifier: (d) => avis(d, 'Elija otro momento para su entrevista', 'Elija otro momento',
+    'Su entrevista no se ha realizado. Elija otro momento en la aplicación.',
+    'Elegir un momento', '/attente/entretien'),
+  invitation_associe: (d) => {
+    const code = typeof d.code === 'string' && /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(d.code) ? d.code : null
+    const fin = dateLongue(d.expire_le, PAROLE.locale)
+    const lien = `${APP}/#/connexion?mode=creer&invitation=1${code ? `&code=${code}` : ''}`
+    return {
+      sujet: 'Su invitación para unirse al equipo de Rewayah Academy',
+      apercu: 'La dirección le invita a crear su cuenta en el equipo.',
+      titre: 'Tiene una invitación para unirse al equipo de Rewayah Academy',
+      blocs: [
+        { type: 'texte', texte: bonjour(d, PAROLE) },
+        { type: 'texte', texte: 'La dirección de Rewayah Academy le invita a crear su cuenta para unirse al equipo.' },
+        ...(code ? [{ type: 'texte', texte: 'Su código de invitación:' } as const, { type: 'code', code } as const] : []),
+        { type: 'bouton', libelle: 'Crear mi cuenta', href: lien },
+        { type: 'texte', texte: 'Cree su cuenta con esta dirección de correo electrónico: el código solo funciona con ella. Si el botón no se abre, vaya a app.rewayahacademy.com, elija la opción del código de invitación y copie el código.' },
+        { type: 'note', texte: (fin ? `La invitación es válida hasta el ${fin} y solo sirve una vez. ` : 'La invitación solo sirve una vez. ') + 'Si no esperaba esta invitación, ignore este mensaje.' },
+      ],
+    }
+  },
+  invitation_famille_importee: (d) => ({
+    sujet: 'Su espacio en Rewayah Academy le espera',
+    apercu: 'Su inscripción ya está en la aplicación: inicie sesión con esta dirección de correo electrónico.',
+    titre: 'Su inscripción ya está en la aplicación',
+    blocs: [
+      { type: 'texte', texte: bonjour(d, PAROLE) },
+      { type: 'texte', texte: 'Su familia ya está inscrita en Rewayah Academy. Lo que sigue ocurre en la aplicación: la dirección ya ha registrado allí a su familia.' },
+      { type: 'texte', texte: 'Inicie sesión con esta dirección de correo electrónico: encontrará su hogar sin tener que volver a escribir nada.' },
+      { type: 'bouton', libelle: 'Abrir mi espacio', href: `${APP}/#/connexion` },
+      { type: 'note', texte: 'Nunca le pediremos una contraseña ni un pago por mensaje. El enlace lleva a nuestra dirección oficial, app.rewayahacademy.com. Si no conoce Rewayah Academy, ignore este mensaje.' },
+    ],
+  }),
+  attente_candidat: () => {
+    const sujet = 'Su candidatura para enseñar en Rewayah Academy: en qué punto estamos'
+    const accroche = 'Rellenó nuestro formulario para enseñar el Corán en Rewayah Academy. Gracias por su confianza: le debemos una respuesta clara.'
+    return {
+      sujet,
+      apercu: accroche,
+      titre: sujet,
+      lettre: true,
+      blocs: [
+        { type: 'texte', texte: 'Assalamu alaykum wa rahmatullah,' },
+        { type: 'texte', texte: accroche },
+        { type: 'texte', texte: 'Casi seiscientas personas han respondido. Leemos cada candidatura una por una, y solo abrimos clases con docentes a los que hemos conocido. Esto lleva tiempo, y preferimos tomarlo antes que hacerlo mal.' },
+        { type: 'texte', texte: 'Lo que va a pasar:' },
+        { type: 'texte', texte: '1. En un plazo de tres semanas recibirá un correo personal nuestro, en todos los casos.\n' +
+          '2. Si su perfil corresponde a nuestras necesidades actuales, ese correo contendrá una invitación para crear su cuenta en la aplicación Rewayah y, después, una entrevista por videollamada con la dirección.\n' +
+          '3. Si por ahora no es así, también se lo diremos, y conservaremos su candidatura para las próximas aperturas, salvo que prefiera que la borremos.' },
+        { type: 'texte', texte: 'No hay nada que pagar, ni hoy ni más adelante: enseñar en Rewayah Academy es un trabajo remunerado, nunca una formación de pago.' },
+        { type: 'texte', texte: 'Hoy no tiene nada que hacer. No es necesario escribirnos para preguntar por su expediente: le volveremos a escribir, a este correo.' },
+        { type: 'texte', texte: 'Si ya no desea enseñar con nosotros, basta un clic en el enlace al pie de este mensaje, sin necesidad de dar una razón.' },
+        { type: 'texte', texte: 'Que Allah le recompense por su esfuerzo.' },
+        { type: 'texte', texte: 'La dirección\nRewayah Academy' },
+      ],
+    }
+  },
   message_libre: (d) => libre(d, PAROLE.sujetLibre),
   nouvelles: (d) => libre(d, PAROLE.sujetLibre),
 }
@@ -367,4 +564,5 @@ export const ESPAGNOL: LangueEcrite = {
   raisons: RAISON,
   desinscription: 'Dejar de recibir estos correos',
   guide: GUIDE_ES,
+  ecritEn: (n) => n ? `Este mensaje se escribió en ${n}; se lo enviamos tal como se escribió.` : 'Le enviamos este mensaje tal como se escribió, en su idioma original.',
 }

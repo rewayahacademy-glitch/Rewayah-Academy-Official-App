@@ -54,8 +54,10 @@ export interface Contenu {
   droiteAGauche?: boolean
   /// Libelle du lien de desinscription, dans la langue du message.
   libelleDesinscription?: string
-  /// Ligne ajoutee quand le message a ete traduit a l'envoi.
-  noteTraduction?: string
+  /// COURRIELS-SANS-GOOGLE (11/12/2026) : ligne du pied, dans la langue du destinataire, quand le corps est ecrit
+  /// par une personne dans une autre langue (« Ce message de la direction est écrit en arabe. »). Aucun courriel
+  /// n'est plus traduit a l'envoi.
+  noteLangue?: string
   /// Une lettre personnelle (pilote, 25/10/2026 : la copie de test du
   /// courriel d'attente arrivait dans « Promotions » de Gmail) : rendu sobre,
   /// comme un courriel ecrit a la main ; ni image, ni carte, ni titre, police
@@ -159,7 +161,7 @@ function composerLettre(c: Contenu): { html: string; texte: string } {
   }).join('')
   const pied = [
     'Rewayah Academy · rewayahacademy.com',
-    c.noteTraduction ? echapper(c.noteTraduction) : '',
+    c.noteLangue ? echapper(c.noteLangue) : '',
     echapper(c.raison),
     c.desinscription ? `<a href="${echapper(c.desinscription)}">${echapper(desinscrire)}</a>` : '',
   ].filter(Boolean).join('<br>')
@@ -175,7 +177,7 @@ function composerLettre(c: Contenu): { html: string; texte: string } {
     ...c.blocs.map(blocTexte).flatMap((t) => [t, '']),
     '--',
     'Rewayah Academy · rewayahacademy.com',
-    c.noteTraduction ?? '',
+    c.noteLangue ?? '',
     c.raison,
     c.desinscription ? `${desinscrire} : ${c.desinscription}` : '',
   ].filter((l, i, t) => !(l === '' && t[i - 1] === '')).join('\n').trim()
@@ -191,7 +193,7 @@ export function composer(c: Contenu): { html: string; texte: string } {
   const typo = langue === 'fr' ? insecables : (h: string) => h
   const desinscrire = c.libelleDesinscription ?? 'Ne plus recevoir ces e-mails'
   const pied = [
-    c.noteTraduction ? echapper(c.noteTraduction) : '',
+    c.noteLangue ? echapper(c.noteLangue) : '',
     echapper(c.raison),
     c.desinscription
       ? `<a href="${echapper(c.desinscription)}" style="color:${C.attenue}">${echapper(desinscrire)}</a>`
@@ -225,7 +227,7 @@ export function composer(c: Contenu): { html: string; texte: string } {
     ...c.blocs.map(blocTexte).flatMap((t) => [t, '']),
     '--',
     'Rewayah Academy · rewayahacademy.com',
-    c.noteTraduction ?? '',
+    c.noteLangue ?? '',
     c.raison,
     c.desinscription ? `${desinscrire} : ${c.desinscription}` : '',
   ].filter((l, i, t) => !(l === '' && t[i - 1] === '')).join('\n').trim()
