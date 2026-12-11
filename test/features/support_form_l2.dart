@@ -11,10 +11,14 @@ import 'package:rewayah_academy/core/admin/service_programme.dart';
 import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/dossier_classe.dart'
+    show PortDossierClasse, portDossierClasseProvider;
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
 import 'package:rewayah_academy/core/widgets/champ_date.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_personne.dart';
+import 'package:rewayah_academy/features/demo/dossier_classe_demo.dart'
+    show portDossierDepuisGroupes;
 
 import '../support/gestion_eleves/faux_classes.dart'
     show portClassesDepuisGroupes;
@@ -373,10 +377,17 @@ List<Override> surchargesFormL2({
   required FauxComptesFormL2 comptes,
   FauxGroupesFormL2? groupes,
   FauxEvaluationsFormL2? evaluations,
+  PortDossierClasse? dossier,
 }) => <Override>[
   // CL-E2 : la page Classes lit `lister_classes` (le faux serveur tient la
   // liste que le faux service des groupes rend).
   portClassesDepuisGroupes(),
+  // CL-E3 : le dossier d'une classe ; un faux du test quand il enregistre
+  // les gestes, sinon relu des classes du faux service.
+  if (dossier != null)
+    portDossierClasseProvider.overrideWithValue(dossier)
+  else
+    portDossierDepuisGroupes(),
   // Horloge fixe : les bornes du calendrier de date (FORM-L4) en dependent.
   horlogeFormulairesProvider.overrideWithValue(() => aujourdhuiFormL2),
   serviceComptesProvider.overrideWithValue(comptes),

@@ -20,10 +20,8 @@ import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
-import 'package:rewayah_academy/core/formulaires/motifs_proposes.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/i18n/villes_fuseau.dart';
-import 'package:rewayah_academy/core/offres/affectation_refusee.dart';
 import 'package:rewayah_academy/core/planning/heures_classe.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
@@ -31,7 +29,6 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
-import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_motif.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_personne.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
@@ -181,21 +178,6 @@ class _GroupesAvecAlAsr extends FauxGroupesFormL2 {
       actif: true,
     ),
   ];
-}
-
-/// C1 : un port des enseignants qui compte ses lectures.
-class _EnseignantsComptes extends FauxEnseignantsClasse {
-  _EnseignantsComptes(super.rendus);
-
-  int lectures = 0;
-
-  @override
-  Future<List<EnseignantPropose>> pourClasse({
-    required TypePublicGroupe public,
-  }) {
-    lectures++;
-    return super.pourClasse(public: public);
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1102,27 +1084,6 @@ void main() {
       expect(_envoyer, findsNothing);
     });
 
-    testWidgets('cloturer une classe relit les enseignants : leurs creneaux '
-        'pris changent, la feuille ne dit plus « deja en classe »', (
-      WidgetTester tester,
-    ) async {
-      final _EnseignantsComptes port = _EnseignantsComptes(_enseignants);
-      await _ouvrir(tester, _surcharges(port: port));
-      expect(port.lectures, 1);
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await tester.pumpAndSettle();
-
-      await _presser(tester, find.byType(MenuActions).first);
-      await _presser(tester, find.text(t.admin.groupes.actionCloturer).last);
-      await _presser(tester, find.text(MotifsProposes.clotureClasse().first));
-      await _presser(
-        tester,
-        find.widgetWithText(ActionPrincipale, t.admin.groupes.cloturerEnvoyer),
-      );
-      await _presser(tester, find.byKey(ClassesPage.cleCreer));
-      expect(port.lectures, 2);
-    });
-
     testWidgets('UX-020 : l\'ecran voit la collision avant le serveur et '
         'nomme la classe qui occupe deja le creneau', (
       WidgetTester tester,
@@ -1260,179 +1221,6 @@ void main() {
       });
     },
   );
-
-  group('NOMS-CLASSES : la feuille « Changer le nom »', () {
-    Future<void> ouvrirNom(
-      WidgetTester tester,
-      FauxGroupesFormL2 groupes,
-    ) async {
-      tester.view.physicalSize = const Size(1440, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(_hote(_surcharges(groupes: groupes)));
-      await tester.pumpAndSettle();
-      await _presser(tester, find.byType(MenuActions).first);
-      await _presser(tester, find.text(t.admin.groupes.nomClasse.action).last);
-    }
-
-    Finder champ() => find.descendant(
-      of: _cle('classe-nom-changer'),
-      matching: find.byType(TextField),
-    );
-
-    testWidgets('le nom actuel est prerempli ; le nouveau nom part, avec le '
-        'seuil et le creneau inchanges', (WidgetTester tester) async {
-      final FauxGroupesFormL2 groupes = FauxGroupesFormL2();
-      await ouvrirNom(tester, groupes);
-      final GroupeAdmin g = groupeFormL2();
-      expect(tester.widget<TextField>(champ()).controller!.text, g.libelle);
-      await tester.enterText(champ(), '  Classe des mamans  ');
-      await tester.pumpAndSettle();
-      await _presser(
-        tester,
-        find.text(t.admin.groupes.nomClasse.enregistrer).last,
-      );
-      expect(groupes.libellesModifies, <String>['Classe des mamans']);
-      expect(groupes.seuilsModifies, <int>[g.seuilMax]);
-      // La feuille se ferme apres l'enregistrement.
-      expect(champ(), findsNothing);
-    });
-
-    testWidgets('un nom vide dit ce qui manque, rien ne part (bouton jamais '
-        'grise)', (WidgetTester tester) async {
-      final FauxGroupesFormL2 groupes = FauxGroupesFormL2();
-      await ouvrirNom(tester, groupes);
-      await tester.enterText(champ(), '   ');
-      await tester.pumpAndSettle();
-      await _presser(
-        tester,
-        find.text(t.admin.groupes.nomClasse.enregistrer).last,
-      );
-      expect(find.text(t.admin.groupes.nomClasse.manque), findsOneWidget);
-      expect(groupes.libellesModifies, isEmpty);
-    });
-
-    testWidgets('nom deja porte par une autre classe active (refus du '
-        'serveur) : sa phrase, la saisie reste dans le champ', (
-      WidgetTester tester,
-    ) async {
-      final FauxGroupesFormL2 groupes = FauxGroupesFormL2()
-        ..echecModification = const NomClasseDejaPris();
-      await ouvrirNom(tester, groupes);
-      await tester.enterText(champ(), 'Khadija');
-      await tester.pumpAndSettle();
-      await _presser(
-        tester,
-        find.text(t.admin.groupes.nomClasse.enregistrer).last,
-      );
-      expect(find.text(t.admin.groupes.nomClasse.dejaPris), findsOneWidget);
-      expect(tester.widget<TextField>(champ()).controller!.text, 'Khadija');
-      // Jamais le code du serveur a l'ecran.
-      expect(find.textContaining(NomClasseDejaPris.code), findsNothing);
-    });
-
-    testWidgets('liste perimee (refus d\'affectation) : sa phrase, le nom '
-        'n\'est pas change, la feuille reste ouverte', (
-      WidgetTester tester,
-    ) async {
-      final FauxGroupesFormL2 groupes = FauxGroupesFormL2()
-        ..echecModification = const AffectationRefusee(
-          MotifRefusAffectation.chevauchementClasse,
-        );
-      await ouvrirNom(tester, groupes);
-      await tester.enterText(champ(), 'Classe des mamans');
-      await tester.pumpAndSettle();
-      await _presser(
-        tester,
-        find.text(t.admin.groupes.nomClasse.enregistrer).last,
-      );
-      expect(
-        find.text(t.admin.groupes.nomClasse.erreurHoraire),
-        findsOneWidget,
-      );
-      expect(champ(), findsOneWidget);
-    });
-  });
-
-  group('La feuille « Seuil maximal » (D7, K-56)', () {
-    testWidgets('meme selecteur 1 a 6, valeur actuelle retenue, bouton actif', (
-      WidgetTester tester,
-    ) async {
-      final FauxGroupesFormL2 groupes = FauxGroupesFormL2();
-      tester.view.physicalSize = const Size(1440, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(_hote(_surcharges(groupes: groupes)));
-      await tester.pumpAndSettle();
-      await _presser(tester, find.byType(MenuActions).first);
-      await _presser(
-        tester,
-        find.text(t.admin.groupes.actionModifierSeuil).last,
-      );
-
-      for (int n = 1; n <= 6; n++) {
-        expect(find.byKey(SelecteurEntier.clePuce(n)), findsOneWidget);
-      }
-      // 1 a 6 couvre tout : pas de saisie libre.
-      expect(find.byKey(SelecteurEntier.cleAutre), findsNothing);
-      await _presser(tester, find.byKey(SelecteurEntier.clePuce(3)));
-      await _presser(
-        tester,
-        find.text(t.admin.groupes.modifierSeuilEnvoyer).last,
-      );
-      expect(groupes.seuilsModifies, <int>[3]);
-    });
-
-    // CLASSES-DUREE (23/10/2026) : la feuille renvoie l'horaire qu'elle a lu ;
-    // si la classe a ete deplacee entre-temps, le serveur repasse le predicat
-    // d'affectation et peut refuser. Une phrase par motif, jamais le SQL.
-    for (final MotifRefusAffectation motif in <MotifRefusAffectation>[
-      MotifRefusAffectation.nonDisponible,
-      MotifRefusAffectation.chevauchementClasse,
-      MotifRefusAffectation.chevauchementSeance,
-      MotifRefusAffectation.plafond,
-      MotifRefusAffectation.genreIncompatible,
-      MotifRefusAffectation.enseignantIndisponible,
-    ]) {
-      testWidgets('refus de deplacement (${motif.name}) : sa phrase, la '
-          'feuille reste ouverte, rien n\'est enregistre', (
-        WidgetTester tester,
-      ) async {
-        final FauxGroupesFormL2 groupes = FauxGroupesFormL2()
-          ..echecModification = AffectationRefusee(motif);
-        tester.view.physicalSize = const Size(1440, 1600);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await tester.pumpWidget(_hote(_surcharges(groupes: groupes)));
-        await tester.pumpAndSettle();
-        await _presser(tester, find.byType(MenuActions).first);
-        await _presser(
-          tester,
-          find.text(t.admin.groupes.actionModifierSeuil).last,
-        );
-        await _presser(tester, find.byKey(SelecteurEntier.clePuce(3)));
-        await _presser(
-          tester,
-          find.text(t.admin.groupes.modifierSeuilEnvoyer).last,
-        );
-
-        // La feuille ne change que le seuil : quel que soit le motif, sa phrase
-        // le dit (jamais « l'horaire n'est pas change »).
-        final String attendu = t.admin.groupes.refusDeplacement.seuil;
-        expect(find.text(attendu), findsOneWidget);
-        for (final String sql in <String>[
-          'enseignant non disponible',
-          'chevauchement avec',
-          'AffectationRefusee',
-          'MotifRefusAffectation',
-        ]) {
-          expect(find.textContaining(sql), findsNothing);
-        }
-        expect(groupes.seuilsModifies, isEmpty);
-        expect(find.text(t.admin.groupes.modifierSeuilEnvoyer), findsWidgets);
-      });
-    }
-  });
 
   group('CLASSE-FORM-1 : gardes de rendu', () {
     for (final (Size vue, String nom) in <(Size, String)>[
