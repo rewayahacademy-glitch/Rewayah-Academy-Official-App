@@ -11947,7 +11947,7 @@ class _Traductions$suiviDemandes$garantie$ar extends Traductions$suiviDemandes$g
 	@override String enReserve({required Object date}) => 'إن لم يبدأ أي فصل قبل ⁨${date}⁩، أو إن سحبتم الطلب، يُرد إليكم الشهر كاملًا.';
 	@override String get enReserveSansDate => 'إن لم يبدأ أي فصل، أو إن سحبتم الطلب، يُرد إليكم الشهر كاملًا.';
 	@override String get affectee => 'هذا الدفع يغطي الشهر الأول من الفصل.';
-	@override String get aRembourser => 'تردّ إليكم الإدارة هذا الشهر كاملًا، بوسيلة الدفع المستعملة.';
+	@override String get aRembourser => 'تُعيد إليكم الإدارة مبلغ هذا الشهر كاملًا، بوسيلة الدفع المستعملة.';
 	@override String get motifRetrait => 'سحبتم الطلب.';
 	@override String get motifFermee => 'أغلقت الإدارة الطلب.';
 	@override String get motifDelai => 'لم يبدأ أي فصل قبل الموعد المحدد.';
@@ -48579,7 +48579,7 @@ extension on TraductionsAr {
 			'suiviDemandes.garantie.enReserve' => ({required Object date}) => 'إن لم يبدأ أي فصل قبل ⁨${date}⁩، أو إن سحبتم الطلب، يُرد إليكم الشهر كاملًا.',
 			'suiviDemandes.garantie.enReserveSansDate' => 'إن لم يبدأ أي فصل، أو إن سحبتم الطلب، يُرد إليكم الشهر كاملًا.',
 			'suiviDemandes.garantie.affectee' => 'هذا الدفع يغطي الشهر الأول من الفصل.',
-			'suiviDemandes.garantie.aRembourser' => 'تردّ إليكم الإدارة هذا الشهر كاملًا، بوسيلة الدفع المستعملة.',
+			'suiviDemandes.garantie.aRembourser' => 'تُعيد إليكم الإدارة مبلغ هذا الشهر كاملًا، بوسيلة الدفع المستعملة.',
 			'suiviDemandes.garantie.motifRetrait' => 'سحبتم الطلب.',
 			'suiviDemandes.garantie.motifFermee' => 'أغلقت الإدارة الطلب.',
 			'suiviDemandes.garantie.motifDelai' => 'لم يبدأ أي فصل قبل الموعد المحدد.',
