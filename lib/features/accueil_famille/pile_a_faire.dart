@@ -8,6 +8,7 @@ import '../../core/capacites/consentements_supabase.dart'
     show accordsTitulaireProvider, acceptationObservation;
 import '../../core/dossier/whatsapp_famille.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/mouvement/apparition_douce.dart';
 import '../../core/offres/port_suivi_demandes.dart'
     show portSuiviDemandesProvider, suiviDemandesProvider;
 import '../../core/theme/app_spacing.dart';
@@ -45,33 +46,35 @@ class PileAFaire extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final int n = (alerte == null ? 0 : 1) + compterALaFaire(ref);
-    if (n == 0) return const SizedBox.shrink();
-    return Column(
-      key: pileKey,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Semantics(
-          header: true,
-          child: SectionHeader(
-            titre: t.tuteur.accueil.aFaireTitre,
-            compteur: n,
+    if (n == 0) return const ApparitionPresence(child: null);
+    return ApparitionPresence(
+      child: Column(
+        key: pileKey,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            child: SectionHeader(
+              titre: t.tuteur.accueil.aFaireTitre,
+              compteur: n,
+            ),
           ),
-        ),
-        Ecart.vMd,
-        ?alerte,
-        if (alerte != null) Ecart.vMd,
-        const CarteSuiviAttente(
-          chemins: CheminsAttente.tuteur,
-          repli: CarteSuiviDemandes(),
-        ),
-        const CarteDemandePresentation(),
-        // L9 : les comptes d'avant l'accord des visites y sont conduits.
-        const InviteConsentementObservation(),
-        // WHATSAPP-FAMILLE (23/11/2026) : les comptes sans numero le donnent ici.
-        const LigneWhatsappFamille(),
-        Ecart.vLg,
-      ],
+          Ecart.vMd,
+          ?alerte,
+          if (alerte != null) Ecart.vMd,
+          const CarteSuiviAttente(
+            chemins: CheminsAttente.tuteur,
+            repli: CarteSuiviDemandes(),
+          ),
+          const CarteDemandePresentation(),
+          // L9 : les comptes d'avant l'accord des visites y sont conduits.
+          const InviteConsentementObservation(),
+          // WHATSAPP-FAMILLE (23/11/2026) : les comptes sans numero le donnent ici.
+          const LigneWhatsappFamille(),
+          Ecart.vLg,
+        ],
+      ),
     );
   }
 }

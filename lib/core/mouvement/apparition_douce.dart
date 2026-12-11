@@ -95,3 +95,52 @@ class ListeEchelonnee extends StatelessWidget {
     ],
   );
 }
+
+/// Un bloc qui peut **arriver apres le premier affichage** (une carte qui
+/// n'existe qu'une fois la reponse du serveur lue) : [child] `null` ne
+/// laisse aucune place ; quand il arrive, ou repart, la place s'ouvre ou se
+/// ferme en [Mouvement.moyen] et le contenu fond (fondu seul, aucun
+/// glissement : le reste de la page ne saute pas d'un coup).
+///
+/// Ce qui est la des le premier affichage (cache, retour sur la page)
+/// s'affiche tel quel, sans mouvement. Neutralise quand les animations sont
+/// reduites (R-35, directeur, 03/12/2026 : « ca surgit sans transition »).
+class ApparitionPresence extends StatelessWidget {
+  /// Cree la presence ; [child] `null` : rien.
+  const ApparitionPresence({super.key, required this.child});
+
+  /// Le bloc, ou `null` tant qu'il n'a rien a montrer.
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget? bloc = child;
+    // Une duree nulle fait se re-muter `AnimatedSize` pendant sa mise en
+    // page : sous mouvement reduit, le bloc est rendu tel quel.
+    if (Mouvement.reduit(context)) {
+      return bloc ?? const SizedBox.shrink();
+    }
+    const Duration duree = Mouvement.moyen;
+    return AnimatedSize(
+      duration: duree,
+      curve: Mouvement.entree,
+      alignment: AlignmentDirectional.topStart,
+      child: AnimatedSwitcher(
+        duration: duree,
+        switchInCurve: Mouvement.entree,
+        switchOutCurve: Mouvement.sortie,
+        layoutBuilder: (Widget? courant, List<Widget> precedents) => Stack(
+          alignment: AlignmentDirectional.topStart,
+          children: <Widget>[
+            for (final Widget ancien in precedents)
+              PositionedDirectional(start: 0, end: 0, top: 0, child: ancien),
+            ?courant,
+          ],
+        ),
+        child: bloc == null
+            ? const SizedBox.shrink(key: ValueKey<bool>(false))
+            : KeyedSubtree(key: const ValueKey<bool>(true), child: bloc),
+      ),
+    );
+  }
+}

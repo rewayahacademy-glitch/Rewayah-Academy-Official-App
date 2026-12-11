@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/attente_classe/modele_attente.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/mouvement/apparition_douce.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_spacing.dart';
@@ -61,17 +62,19 @@ class CarteChoisirClasse extends ConsumerWidget {
     // Une demande vit deja pour cet enfant : la barre de suivi le dit.
     if (etape == EtapeVitrine.envoyee ||
         suivis.any((SuiviAttente s) => s.eleveId == apprenant.eleveId)) {
-      return const SizedBox.shrink();
+      return const ApparitionPresence(child: null);
     }
     final TextTheme textes = Theme.of(context).textTheme;
     // R-04 : sur ordinateur, jamais une carte de telephone etiree sur toute
     // la largeur : largeur de lecture bornee, calee au debut.
-    return Align(
-      alignment: AlignmentDirectional.topStart,
-      heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: largeurMax),
-        child: _carte(context, textes, etape),
+    return ApparitionPresence(
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: largeurMax),
+          child: _carte(context, textes, etape),
+        ),
       ),
     );
   }
