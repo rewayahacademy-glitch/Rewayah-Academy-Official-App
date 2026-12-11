@@ -511,7 +511,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     _piloteFinSuivi?.removeListener(_finChangee);
     _piloteFinSuivi = s?.finSeance;
     _piloteFinSuivi?.addListener(_finChangee);
-    _apresLaFin = _piloteFinSuivi?.phase != null &&
+    _apresLaFin =
+        _piloteFinSuivi?.phase != null &&
         _piloteFinSuivi!.phase != PhaseFinSalle.avant;
     if (redessiner && mounted) setState(() {});
   }
@@ -2596,16 +2597,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             : vue.role == RoleSalle.enseignant
             ? (
                 libelle: t.salle.fin.enseignant.ouvrirCahier,
-                onPress: () => unawaited(
-                  _quitter(vue, confirme: true, apresLaFin: true),
-                ),
+                onPress: () =>
+                    unawaited(_quitter(vue, confirme: true, apresLaFin: true)),
               )
             : vue.role == RoleSalle.eleve
             ? (
                 libelle: t.salle.quitterLeCours,
-                onPress: () => unawaited(
-                  _quitter(vue, confirme: true, apresLaFin: true),
-                ),
+                onPress: () =>
+                    unawaited(_quitter(vue, confirme: true, apresLaFin: true)),
               )
             : null,
         tutoie: _tutoieSalle,

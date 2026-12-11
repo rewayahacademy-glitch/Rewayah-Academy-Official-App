@@ -208,7 +208,7 @@ class _UneLigne extends StatelessWidget {
             ),
             if (large)
               Flexible(flex: 3, child: LigneEtatSalle(vue: vue))
-            else ...<Widget>[_Connexion(vue: vue)],
+            else ...<Widget>[Flexible(child: _Connexion(vue: vue))],
             if (laPastille != null) ...<Widget>[Ecart.hSm, laPastille],
             if (large)
               const Spacer()
@@ -430,6 +430,9 @@ class _Etroit extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final String? ligne = vue.ligneEtat;
     final bool retour = actions.onRetour != null;
+    // SALLE-1D (F02) : la pastille d'etat ne prend jamais plus de 40 % de la
+    // largeur : le titre garde le reste, la pastille reduit son mot avant lui.
+    final double largeurMax = MediaQuery.sizeOf(context).width * 0.4;
     final bool mention = vue.texteMention != null;
     // TB-3 (UI-01) : la capsule suit la mention sur la meme ligne quand la
     // place le permet ; sinon elle passe dessous (Wrap), rien n'est coupe.
@@ -499,7 +502,7 @@ class _Etroit extends StatelessWidget {
                     ),
                   ),
                   Ecart.hSm,
-                  _Connexion(vue: vue),
+                  _Connexion(vue: vue, largeurMax: largeurMax),
                 ],
               ),
             ),
@@ -546,7 +549,7 @@ class _Etroit extends StatelessWidget {
                 ),
               ),
               Ecart.hSm,
-              _Connexion(vue: vue),
+              _Connexion(vue: vue, largeurMax: largeurMax),
             ],
           ),
           if (ligne != null || mention || capsule || chrono)
@@ -644,17 +647,30 @@ class _Titre extends StatelessWidget {
 }
 
 class _Connexion extends StatelessWidget {
-  const _Connexion({required this.vue});
+  const _Connexion({required this.vue, this.largeurMax});
 
   final VueSeance vue;
 
+  /// La largeur que la pastille ne depasse pas (la part de la rangee qui
+  /// n'est pas le titre) ; `null` : sa largeur naturelle.
+  final double? largeurMax;
+
   @override
-  Widget build(BuildContext context) => StatusPill(
+  Widget build(BuildContext context) {
     // SALLE-1D (F02) : la pastille d'etat de la salle est LA pastille du
     // produit, au telephone comme sur ordinateur ; plus de variante a la main.
-    libelle: vue.texteConnexion,
-    ton: vue.connexion.etablie ? TonEtat.succes : TonEtat.avertissement,
-  );
+    final Widget pastille = StatusPill(
+      libelle: vue.texteConnexion,
+      ton: vue.connexion.etablie ? TonEtat.succes : TonEtat.avertissement,
+    );
+    final double? max = largeurMax;
+    return max == null
+        ? pastille
+        : ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: max),
+            child: pastille,
+          );
+  }
 }
 
 class _Retour extends StatelessWidget {

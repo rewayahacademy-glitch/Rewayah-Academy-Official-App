@@ -19,7 +19,6 @@ import 'package:rewayah_academy/features/salle_seance/resultat_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
 
 import '../../capture/outil_capture.dart';
-import '../../support/demo/demo_salle_page.dart';
 import '../../support/demo/seance_demo.dart';
 import '../../support/fin_1d.dart';
 
@@ -49,9 +48,7 @@ String signature(WidgetTester tester, Finder texte) {
     reason: 'le mot doit etre dans une StatusPill, pas dessine a la main',
   );
   final Container boite = tester.widget<Container>(
-    find
-        .descendant(of: pastille, matching: find.byType(Container))
-        .first,
+    find.descendant(of: pastille, matching: find.byType(Container)).first,
   );
   final BoxDecoration deco = boite.decoration! as BoxDecoration;
   final Text mot = tester.widget<Text>(
@@ -93,10 +90,7 @@ void main() {
         // (bandeau). Quand elle est la, c'est la pastille du produit.
         if (taille == t390 || taille == t768) expect(mot, findsWidgets);
         if (mot.evaluate().isEmpty) return;
-        expect(
-          signature(tester, mot.first),
-          reference,
-        );
+        expect(signature(tester, mot.first), reference);
         expect(tester.takeException(), isNull);
       });
     }
@@ -148,10 +142,7 @@ void main() {
                 RoleSeance.enseignant,
                 EtatDemoSalle.fin,
               ),
-              actions: const ActionsSeance(
-                onRetour: _rien,
-                onNaviguer: _aller,
-              ),
+              actions: const ActionsSeance(onRetour: _rien, onNaviguer: _aller),
               onOuvrirCahier: _rien,
               onRevenirJournee: _rien,
             ),

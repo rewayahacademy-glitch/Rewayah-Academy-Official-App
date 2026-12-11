@@ -77,11 +77,7 @@ void main() {
 
     testWidgets('avant la fin prevue, la scene attend toujours : rien ne '
         'change', (WidgetTester tester) async {
-      await monterFin(
-        tester,
-        personne: enseignantFin,
-        maintenant: avantFin,
-      );
+      await monterFin(tester, personne: enseignantFin, maintenant: avantFin);
       await tester.pump(const Duration(seconds: 1));
       // Avant la fin, l'eleve de la demonstration est entre puis sorti du
       // direct : la scene dit que sa connexion est perdue.
@@ -106,8 +102,9 @@ void main() {
     });
 
     for (final Size taille in toutes) {
-      testWidgets('enseignant ${_n(taille)} : un seul toucher mene au cahier',
-          (WidgetTester tester) async {
+      testWidgets('enseignant ${_n(taille)} : un seul toucher mene au cahier', (
+        WidgetTester tester,
+      ) async {
         final SalleFin salle = await monterFin(
           tester,
           personne: enseignantFin,
@@ -138,8 +135,9 @@ void main() {
     }
 
     for (final PersonneFin p in <PersonneFin>[adulteFin, enfantFin]) {
-      testWidgets('${p.nom} : un seul geste pour quitter, pas de question',
-          (WidgetTester tester) async {
+      testWidgets('${p.nom} : un seul geste pour quitter, pas de question', (
+        WidgetTester tester,
+      ) async {
         await monterFin(tester, personne: p, maintenant: apresFin);
         await tester.pump(const Duration(seconds: 1));
         final Finder action = find.byKey(ActionSousLaScene.cleBouton);
@@ -150,8 +148,10 @@ void main() {
         }
         // Un seul geste, sans question : l'ecran de fin de l'eleve est la,
         // et il dit « terminee » (jamais « Vous avez quitte la seance »).
-        expect(find.byKey(const ValueKey<String>('resultat-seance')),
-            findsOneWidget);
+        expect(
+          find.byKey(const ValueKey<String>('resultat-seance')),
+          findsOneWidget,
+        );
         expect(find.byType(SceneClasse), findsNothing);
         expect(find.text(t.salle.fin.quitteTitre), findsNothing);
         expect(tester.takeException(), isNull);
@@ -168,10 +168,7 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 1));
       expect(find.text(t.salle.fermeture.seanceTerminee), findsNothing);
-      expect(
-        find.text(t.salle.fin.enseignant.ouvrirCahier),
-        findsNothing,
-      );
+      expect(find.text(t.salle.fin.enseignant.ouvrirCahier), findsNothing);
     });
   });
 }

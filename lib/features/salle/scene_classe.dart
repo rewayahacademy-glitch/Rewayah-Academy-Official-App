@@ -552,32 +552,39 @@ class _Seul extends StatelessWidget {
             },
           )
         : switch (role) {
-      RoleSalle.eleve => (
-        nom == null || nom.isEmpty
-            ? (tutoie ? t.salle.seulEnseignantTutoie : t.salle.seulEnseignant)
-            : t.salle.attenteDe(deNom: deDevant(nom, cle: 'salle.attenteDe')),
-        tutoie
-            ? t.salle.seulEnseignantDetailTutoie
-            : t.salle.seulEnseignantDetail,
-      ),
-      RoleSalle.enseignant when eleveInterrompu => (
-        t.salle.seulEleveInterrompu,
-        t.salle.seulEleveInterrompuDetail,
-      ),
-      RoleSalle.enseignant => (t.salle.seulEleve, t.salle.seulEleveDetail),
-      RoleSalle.candidat || RoleSalle.intervieweur => (
-        t.salle.seulEntretien,
-        t.salle.seulEntretienDetail,
-      ),
-      RoleSalle.tuteurObservateur ||
-      RoleSalle.controleur ||
-      RoleSalle.administrateurIncognito ||
-      RoleSalle.administrateurVisible ||
-      RoleSalle.inconnu => (
-        t.salle.seulObservation,
-        t.salle.seulObservationDetail,
-      ),
-    };
+            RoleSalle.eleve => (
+              nom == null || nom.isEmpty
+                  ? (tutoie
+                        ? t.salle.seulEnseignantTutoie
+                        : t.salle.seulEnseignant)
+                  : t.salle.attenteDe(
+                      deNom: deDevant(nom, cle: 'salle.attenteDe'),
+                    ),
+              tutoie
+                  ? t.salle.seulEnseignantDetailTutoie
+                  : t.salle.seulEnseignantDetail,
+            ),
+            RoleSalle.enseignant when eleveInterrompu => (
+              t.salle.seulEleveInterrompu,
+              t.salle.seulEleveInterrompuDetail,
+            ),
+            RoleSalle.enseignant => (
+              t.salle.seulEleve,
+              t.salle.seulEleveDetail,
+            ),
+            RoleSalle.candidat || RoleSalle.intervieweur => (
+              t.salle.seulEntretien,
+              t.salle.seulEntretienDetail,
+            ),
+            RoleSalle.tuteurObservateur ||
+            RoleSalle.controleur ||
+            RoleSalle.administrateurIncognito ||
+            RoleSalle.administrateurVisible ||
+            RoleSalle.inconnu => (
+              t.salle.seulObservation,
+              t.salle.seulObservationDetail,
+            ),
+          };
 
     // SALLE-200-1 : la phrase d'attente defile plutot que de deborder quand
     // le texte est agrandi sur un petit ecran.

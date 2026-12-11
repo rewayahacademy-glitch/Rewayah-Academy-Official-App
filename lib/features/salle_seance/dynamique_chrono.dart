@@ -677,7 +677,6 @@ class LigneEtatSalle extends StatelessWidget {
           Semantics(
             container: true,
             liveRegion: true,
-            label: mot,
             // SALLE-1D (F02) : le mot d'etat est LA pastille du produit
             // (`StatusPill`), la meme que partout ailleurs ; plus de point et
             // de texte poses a la main.
