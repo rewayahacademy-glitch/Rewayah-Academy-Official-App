@@ -239,7 +239,17 @@ class FeuilleGesteDirection extends StatefulWidget {
     required this.onSucces,
     super.key,
     this.avertissementApresSucces,
+    this.motifObligatoire = true,
+    this.destructif = false,
   });
+
+  /// CL-E3 : faux pour un geste dont le motif est facultatif (fixer la date
+  /// d'une seance reportee, contrat CL-S3) ; le motif ecrit part quand meme.
+  final bool motifObligatoire;
+
+  /// CL-E3 : vrai pour un geste qui ne se defait pas (fermer une classe) : le
+  /// bouton prend le ton destructif.
+  final bool destructif;
 
   /// La phrase de contexte, en tete.
   final String intro;
@@ -311,7 +321,7 @@ class _FeuilleGesteDirectionEtat extends State<FeuilleGesteDirection> {
       });
       return;
     }
-    if (_motif.text.trim().isEmpty) {
+    if (widget.motifObligatoire && _motif.text.trim().isEmpty) {
       setState(() {
         _manque = null;
         _motifManquant = true;
@@ -376,7 +386,12 @@ class _FeuilleGesteDirectionEtat extends State<FeuilleGesteDirection> {
         Ecart.vLg,
         ...widget.champs,
         Ecart.vLg,
-        Text(t.admin.planClasse.motifRequis, style: textes.bodySmall),
+        Text(
+          widget.motifObligatoire
+              ? t.admin.planClasse.motifRequis
+              : t.admin.groupes.dossier.motifFacultatif,
+          style: textes.bodySmall,
+        ),
         Ecart.vSm,
         DecoratedBox(
           decoration: BoxDecoration(
@@ -420,6 +435,11 @@ class _FeuilleGesteDirectionEtat extends State<FeuilleGesteDirection> {
         ActionPrincipale(
           libelle: widget.libelleEnvoyer,
           enCours: _envoi,
+          niveau: widget.destructif
+              ? NiveauAction.destructive
+              : NiveauAction.principale,
+          // Une pilule d'alerte douce, jamais un simple texte.
+          doux: widget.destructif,
           onPress: () => unawaited(_envoyer()),
         ),
       ],

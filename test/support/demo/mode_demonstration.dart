@@ -74,6 +74,7 @@ import 'package:rewayah_academy/core/theme/accent_profil.dart';
 import 'package:rewayah_academy/features/admin_tableau/activite_recente.dart';
 import 'package:rewayah_academy/features/compte/donnees_compte.dart'
     show identiteTitulaireProvider;
+import 'package:rewayah_academy/features/demo/dossier_classe_demo.dart';
 import 'package:rewayah_academy/features/demo/identite/matricule_demo.dart';
 import 'package:rewayah_academy/features/demo/recherche/moteurs_demo_recherche.dart';
 import 'package:rewayah_academy/features/demo/recherche/resolution_ra_demo.dart';
@@ -437,6 +438,8 @@ List<Override> surchargesDemoAdmin({
     // la creation ecrit (CLASSE-FORM-1, en memoire) ; ajouter, retirer et
     // cloturer restent « indisponibles ».
     groupesProvider.overrideWith((Ref ref) async => creees.toutes()),
+    // CL-E3 : le dossier d'une classe, lu des memes classes fictives.
+    portDossierDepuisGroupes(),
     // R16, R17 : la liste paginee des classes, a grande echelle (30 classes
     // paralleles de meme cle, un grand volume simule, les classes creees).
     portClassesAdminProvider.overrideWithValue(classesAdminDemo),

@@ -69,6 +69,9 @@ enum CapaciteDirection {
   /// Creer, clore, fusionner une classe, changer d'enseignant ou de creneau.
   classesGerer('classes.gerer'),
 
+  /// Fixer la date d'une seance reportee, designer un remplacant (CL-S3).
+  seancesGerer('seances.gerer'),
+
   /// Organiser une classe d'evaluation.
   evaluationOrganiser('evaluation.organiser'),
 
