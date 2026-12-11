@@ -24,7 +24,6 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/planning/service_planning.dart' show Creneau;
 import '../../core/router/routes.dart';
-import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
@@ -315,14 +314,7 @@ class MesClassesPage extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              if (lignes.isNotEmpty) ...<Widget>[
-                _BasculeVue(
-                  vue: vue,
-                  onChange: ref.read(vueClassesProvider.notifier).choisir,
-                ),
-                Ecart.vLg,
-              ],
-              if (une != null)
+              if (une != null && vue == VueClasses.liste)
                 ClasseALaUne(
                   key: const ValueKey<String>('classes-a-la-une'),
                   classe: une,
@@ -330,8 +322,10 @@ class MesClassesPage extends ConsumerWidget {
                   ancre: ancre,
                   onOuvrir: appui(une),
                 ),
-              if (une != null && autres.isNotEmpty) Ecart.vSection,
-              if (autres.isNotEmpty)
+              if (une != null && vue == VueClasses.liste && autres.isNotEmpty)
+                Ecart.vSection,
+              if (autres.isNotEmpty ||
+                  (une != null && vue == VueClasses.grille))
                 vue == VueClasses.liste
                     ? _CarteLignes(
                         lignes: <Widget>[
@@ -346,6 +340,15 @@ class MesClassesPage extends ConsumerWidget {
                       )
                     : _GrilleClasses(
                         cartes: <Widget>[
+                          // La Classe a la une : la meme carte, en premier.
+                          if (une != null)
+                            ClasseALaUne(
+                              key: const ValueKey<String>('classes-a-la-une'),
+                              classe: une,
+                              maintenant: maintenant,
+                              ancre: ancre,
+                              onOuvrir: appui(une),
+                            ),
                           for (final ClasseListee l in autres)
                             _CarteClasse(
                               classe: l,
@@ -375,20 +378,34 @@ class MesClassesPage extends ConsumerWidget {
     final List<GroupeEnseignant>? lues = groupes.hasValue
         ? groupes.requireValue
         : null;
-    return PageShell(
-      titre: t.enseignant.classes.titre,
-      // « 4 classes · 18 eleves » : seulement quand les Classes sont lues.
-      sousTitre: lues == null || lues.isEmpty
-          ? null
-          : t.enseignant.classes.resume(
-              classes: t.enseignant.classes.nombreClasses(nombre: lues.length),
-              eleves: t.enseignant.classes.eleves(
-                nombre: lues.fold<int>(
-                  0,
-                  (int somme, GroupeEnseignant g) => somme + g.nbMembres,
-                ),
+    final bool avecListe = lues != null && lues.isNotEmpty;
+    // « 4 classes · 18 eleves » : seulement quand les Classes sont lues.
+    final String? resume = !avecListe
+        ? null
+        : t.enseignant.classes.resume(
+            classes: t.enseignant.classes.nombreClasses(nombre: lues.length),
+            eleves: t.enseignant.classes.eleves(
+              nombre: lues.fold<int>(
+                0,
+                (int somme, GroupeEnseignant g) => somme + g.nbMembres,
               ),
             ),
+          );
+    // Maquette : la bascule est petite, sur la ligne du titre a droite
+    // (ordinateur) ; au telephone, a droite du sous-titre.
+    final bool etroit = MediaQuery.sizeOf(context).width < 600;
+    final Widget bascule = _BasculeVue(
+      vue: vue,
+      onChange: ref.read(vueClassesProvider.notifier).choisir,
+      compacte: etroit,
+    );
+    return PageShell(
+      titre: t.enseignant.classes.titre,
+      actionsEntete: <Widget>[if (avecListe && !etroit) bascule],
+      sousTitre: etroit ? null : resume,
+      ligneSousTitre: avecListe && etroit
+          ? _LigneResume(resume: resume!, bascule: bascule)
+          : null,
       child: LayoutBuilder(
         builder: (BuildContext contexte, BoxConstraints contraintes) {
           final double facteur = math.max(
@@ -520,37 +537,6 @@ CtaSeance? _cta(
         );
 }
 
-/// La prochaine seance en clair : « jeudi 18:00 · dans 6 jours ».
-String _quand(ClasseListee l, DateTime maintenant) {
-  final DateTime? p = l.prochaine;
-  if (p == null) return t.enseignant.classes.sansProchaine;
-  final TextesCompteARebours mots = (
-    imminent: () => t.enseignant.classes.reste.imminent,
-    minutes: (int m) => LibellesGroupe.insecable(
-      t.enseignant.classes.reste.minutes(minutes: m),
-    ),
-    heures: (int h, String m) => LibellesGroupe.insecable(
-      t.enseignant.classes.reste.heures(heures: h, minutes: m),
-    ),
-    demain: (String _) => t.enseignant.classes.reste.demain,
-    jours: (int j) => t.enseignant.classes.reste.jours(jours: j),
-  );
-  // FUSEAUX (04/11/2026) : le jour et l'heure a l'heure du profil ; la
-  // difference d'instants reste sur les vrais instants.
-  final DateTime murale = chezMoi(p);
-  return enTeteArabe(
-    t.enseignant.classes.quand(
-      jour: t.disponibilites.joursLongs[murale.weekday - 1],
-      heure: heureDeLAppareil(murale),
-      reste: LibellesGroupe.compteAReboursAvec(
-        p.difference(maintenant),
-        debut: murale,
-        textes: mots,
-      ),
-    ),
-  );
-}
-
 /// « 3 élèves ».
 String _effectif(ClasseListee l) => l.groupe.nbMembres == 1
     ? t.enseignant.classes.eleveUn
@@ -564,6 +550,26 @@ String? _etape(ClasseListee l) {
   final String? nom = l.detail.etapeNom;
   if (ordre == null || nom == null || nom.trim().isEmpty) return null;
   return isolerSens(t.enseignant.classes.etape(n: ordre, nom: nom));
+}
+
+/// La teinte d'identite d'une Classe : stable (FNV-1a sur son identifiant),
+/// prise parmi les teintes d'identite pastel (claires en theme clair ; en
+/// theme sombre, toutes, deja sourdes).
+AppColorPair _teinteClasse(AppPalette palette, String cle) {
+  final List<AppColorPair> douces = <AppColorPair>[
+    for (final AppColorPair c in palette.teintesIdentite)
+      if (palette.estSombre ||
+          HSLColor.fromColor(c.background).lightness >= 0.8)
+        c,
+  ];
+  final List<AppColorPair> source = douces.isEmpty
+      ? palette.teintesIdentite
+      : douces;
+  int h = 0x811c9dc5;
+  for (final int u in cle.codeUnits) {
+    h = ((h ^ u) * 0x01000193) & 0xFFFFFFFF;
+  }
+  return source[h % source.length];
 }
 
 /// Les initiales d'un nom de Classe : « An-Nour » donne « AN ».
@@ -651,7 +657,7 @@ class _Monogramme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    final AppColorPair teinte = palette.teintePersonne(classe.groupe.id);
+    final AppColorPair teinte = _teinteClasse(palette, classe.groupe.id);
     return ExcludeSemantics(
       // Une tuile carree d'au moins un avatar ; elle grandit avec le texte
       // agrandi, jamais d'initiales coupees.
@@ -767,12 +773,17 @@ class _CarteClasse extends ConsumerWidget {
     required this.maintenant,
     required this.enDirect,
     this.onOuvrir,
+    this.pied,
   });
 
   final ClasseListee classe;
   final DateTime maintenant;
   final bool enDirect;
   final VoidCallback? onOuvrir;
+
+  /// Le bouton plein de la classe a la une (« Rejoindre la salle »), a la
+  /// place de « Ouvrir la classe » quand il s'affiche.
+  final Widget? pied;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -785,7 +796,7 @@ class _CarteClasse extends ConsumerWidget {
     final List<SeanceEnseignant> seances =
         ref.watch(seancesEnseignantProvider).value ??
         const <SeanceEnseignant>[];
-    final AppColorPair teinte = palette.teintePersonne(classe.groupe.id);
+    final AppColorPair teinte = _teinteClasse(palette, classe.groupe.id);
     return AppCard(
       onPress: onOuvrir,
       lien: onOuvrir != null,
@@ -855,13 +866,17 @@ class _CarteClasse extends ConsumerWidget {
                     Ecart.vSm,
                     Text(etape, style: doux),
                   ],
-                  if (classe.cahierAValider || onOuvrir != null) ...<Widget>[
+                  if (classe.cahierAValider ||
+                      onOuvrir != null ||
+                      pied != null) ...<Widget>[
                     Ecart.vMd,
                     const FiletCarte(),
                     Ecart.vMd,
-                    if (classe.cahierAValider)
-                      const _CahierAValider()
-                    else
+                    if (classe.cahierAValider) const _CahierAValider(),
+                    if (classe.cahierAValider && pied != null) Ecart.vMd,
+                    if (pied != null)
+                      pied!
+                    else if (!classe.cahierAValider)
                       _OuvrirClasse(style: textes.labelLarge),
                   ],
                 ],
@@ -945,7 +960,7 @@ class _LigneClasse extends ConsumerWidget {
     final List<SeanceEnseignant> seances =
         ref.watch(seancesEnseignantProvider).value ??
         const <SeanceEnseignant>[];
-    final AppColorPair teinte = palette.teintePersonne(classe.groupe.id);
+    final AppColorPair teinte = _teinteClasse(palette, classe.groupe.id);
     return Pressable.selon(
       onPress: onOuvrir,
       constructeur: (BuildContext contexte, EtatPression etat) => Padding(
@@ -999,36 +1014,79 @@ class _LigneClasse extends ConsumerWidget {
   }
 }
 
+/// Le resume « 4 classes · 18 eleves » et, a sa droite, la bascule ; sous le
+/// resume quand le texte est tres agrandi.
+class _LigneResume extends StatelessWidget {
+  const _LigneResume({required this.resume, required this.bascule});
+
+  final String resume;
+  final Widget bascule;
+
+  @override
+  Widget build(BuildContext context) {
+    final Text texte = Text(
+      resume,
+      style: AppPalette.of(context).inkMuted
+          .applyTo(Theme.of(context).textTheme.bodyMedium ?? const TextStyle()),
+    );
+    if (MediaQuery.textScalerOf(context).scale(1) >= 1.3) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[texte, Ecart.vSm, bascule],
+      );
+    }
+    return Row(
+      children: <Widget>[
+        Expanded(child: texte),
+        Ecart.hSm,
+        bascule,
+      ],
+    );
+  }
+}
+
 /// La bascule Grille / Liste.
 class _BasculeVue extends StatelessWidget {
-  const _BasculeVue({required this.vue, required this.onChange});
+  const _BasculeVue({
+    required this.vue,
+    required this.onChange,
+    required this.compacte,
+  });
+
+  /// Au telephone : les deux icones seules.
+  final bool compacte;
 
   final VueClasses vue;
   final ValueChanged<VueClasses> onChange;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.centerEnd,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 280),
+  Widget build(BuildContext context) {
+    // Texte tres agrandi : les mots ne tiennent plus, les icones restent.
+    final bool icones =
+        compacte || MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    return ConstrainedBox(
+      // Petite, compacte : sur la ligne du titre, a son bord de fin.
+      constraints: BoxConstraints(maxWidth: icones ? 112 : 240),
       child: ControleSegmente<VueClasses>(
+        dense: true,
+        iconesSeules: icones,
         valeur: vue,
         onChange: onChange,
         segments: <Segment<VueClasses>>[
           Segment<VueClasses>(
             valeur: VueClasses.grille,
             libelle: t.enseignant.classes.vueGrille,
-            icone: AppIcons.grille,
+            icone: icones ? AppIcons.grille : null,
           ),
           Segment<VueClasses>(
             valeur: VueClasses.liste,
             libelle: t.enseignant.classes.vueListe,
-            icone: AppIcons.liste,
+            icone: icones ? AppIcons.liste : null,
           ),
         ],
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// La Classe en cours ou la plus proche, en tete et mise en avant : une
@@ -1060,8 +1118,6 @@ class ClasseALaUne extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final TextTheme textes = Theme.of(context).textTheme;
-    final AppPalette palette = AppPalette.of(context);
     final CtaSeance? brut = _cta(
       classe,
       maintenant,
@@ -1084,11 +1140,12 @@ class ClasseALaUne extends ConsumerWidget {
     // C1-FENETRE (revue du pilote, 04/12/2026, point 2) : de T-20 a T-5, le
     // bouton dit ce qu'il fait ; « Rejoindre la salle » a T-5.
     final bool essai = cta?.essaiSeulement ?? false;
-    return AppCard(
-      dominante: true,
-      onPress: onOuvrir,
-      lien: onOuvrir != null,
-      actions: rejoindre
+    return _CarteClasse(
+      classe: classe,
+      maintenant: maintenant,
+      enDirect: enDirect,
+      onOuvrir: onOuvrir,
+      pied: rejoindre
           ? ActionPrincipale(
               key: const ValueKey<String>('classes-rejoindre'),
               libelle: essai
@@ -1115,47 +1172,6 @@ class ClasseALaUne extends ConsumerWidget {
               },
             )
           : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          // Lecon 8 : « An-Nour » ne se coupe jamais a son tiret.
-          TexteSansCoupure(classe.groupe.libelle, style: textes.titleMedium),
-          Ecart.vXs,
-          if (enDirect)
-            const PastilleEtatSeance(etat: EtatPastilleSeance.enDirect)
-          else
-            Text(
-              isolerSens(_quand(classe, maintenant)),
-              style: palette.inkMuted.applyTo(
-                textes.bodyMedium ?? const TextStyle(),
-              ),
-            ),
-          Ecart.vXs,
-          Text(
-            isolerSens(_effectif(classe)),
-            style: palette.inkMuted.applyTo(
-              textes.bodyMedium ?? const TextStyle(),
-            ),
-          ),
-          if (_etape(classe) != null) ...<Widget>[
-            Ecart.vXs,
-            Text(
-              _etape(classe)!,
-              style: palette.inkMuted.applyTo(
-                textes.bodyMedium ?? const TextStyle(),
-              ),
-            ),
-          ],
-          if (classe.cahierAValider || classe.detail.remplacement) ...<Widget>[
-            Ecart.vSm,
-            MarquesClasse(
-              cahierAValider: classe.cahierAValider,
-              remplacement: classe.detail.remplacement,
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

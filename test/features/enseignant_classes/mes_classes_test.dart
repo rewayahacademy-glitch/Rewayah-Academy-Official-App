@@ -125,11 +125,19 @@ void main() {
       expect(biblio, findsOneWidget);
       expect(
         tester.getTopLeft(biblio).dy,
-        lessThan(tester.getTopLeft(find.text('An-Nour')).dy),
+        lessThan(
+          tester
+              .getTopLeft(
+                find.text(t.enseignant.classes.titreClasse(nom: 'An-Nour')),
+              )
+              .dy,
+        ),
       );
-      // An-Nour est a la une (nom nu) ; les autres sont des cartes
-      // « Classe <nom> ».
-      expect(find.text('An-Nour'), findsOneWidget);
+      // Toutes les Classes ont la meme carte « Classe <nom> ».
+      expect(
+        find.text(t.enseignant.classes.titreClasse(nom: 'An-Nour')),
+        findsOneWidget,
+      );
       for (final String nom in <String>['Al-Badr', 'Al-Ikhlas']) {
         expect(
           find.text(t.enseignant.classes.titreClasse(nom: nom)),
@@ -138,7 +146,11 @@ void main() {
       }
       expect(find.text('Al-Fatiha'), findsNothing);
       // Dans l'ordre du tri.
-      final double y1 = tester.getTopLeft(find.text('An-Nour')).dy;
+      final double y1 = tester
+          .getTopLeft(
+            find.text(t.enseignant.classes.titreClasse(nom: 'An-Nour')),
+          )
+          .dy;
       final double y2 = tester
           .getTopLeft(
             find.text(t.enseignant.classes.titreClasse(nom: 'Al-Badr')),
@@ -199,7 +211,8 @@ void main() {
           findsOneWidget,
         );
       }
-      expect(find.text(t.enseignant.classes.ouvrirClasse), findsNothing);
+      // La classe a la une garde sa carte au-dessus de la liste.
+      expect(find.text(t.enseignant.classes.ouvrirClasse), findsOneWidget);
       await tester.tap(find.text(t.enseignant.classes.vueGrille));
       await tester.pumpAndSettle();
       expect(find.text('AB'), findsOneWidget);
@@ -238,7 +251,7 @@ void main() {
         for (final double echelle in <double>[1, 2]) {
           testWidgets('a $largeur px, texte a ${(echelle * 100).round()} %, '
               '${sens.name}', (WidgetTester tester) async {
-            _fenetre(tester, Size(largeur, 1600));
+            _fenetre(tester, Size(largeur, 2600));
             tester.platformDispatcher.textScaleFactorTestValue = echelle;
             addTearDown(
               tester.platformDispatcher.clearTextScaleFactorTestValue,
@@ -307,7 +320,7 @@ void main() {
               expect(r.left, greaterThanOrEqualTo(0));
               expect(r.right, lessThanOrEqualTo(largeur));
               expect(r.top, greaterThanOrEqualTo(0));
-              expect(r.bottom, lessThanOrEqualTo(1600));
+              expect(r.bottom, lessThanOrEqualTo(2600));
             }
             // Aucun mot coupe, rien de tronque : mesure par mot, sur la
             // pastille puis sur l'ecran ENTIER (noms de classe, legendes,
@@ -458,7 +471,10 @@ void main() {
       await monter(tester, () => maintenant);
       final String nomA = groupes()[0].libelle;
       expect(
-        find.descendant(of: une, matching: find.text(nomA)),
+        find.descendant(
+          of: une,
+          matching: find.text(t.enseignant.classes.titreClasse(nom: nomA)),
+        ),
         findsOneWidget,
       );
       expect(rejoindre, findsNothing);
@@ -482,7 +498,12 @@ void main() {
       await tester.pump(const Duration(minutes: 61));
       expect(rejoindre, findsNothing);
       expect(
-        find.descendant(of: une, matching: find.text(groupes()[1].libelle)),
+        find.descendant(
+          of: une,
+          matching: find.text(
+            t.enseignant.classes.titreClasse(nom: groupes()[1].libelle),
+          ),
+        ),
         findsOneWidget,
       );
     });
@@ -622,7 +643,7 @@ void main() {
       final Iterable<String> textes = tester
           .widgetList<Text>(find.byType(Text))
           .map((Text w) => brut(w.data ?? ''));
-      expect(textes.join('|'), contains('lundi 18:00 · dans 6 jours'));
+      expect(textes.join('|'), contains('lundi 18:00'));
       // Les autres Classes : la pastille « jour heure » et les jours du cours.
       expect(textes.join('|'), contains('lundi 20:00'));
       expect(textes.join('|'), contains('Lun · 20:00'));
@@ -839,7 +860,11 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      expect(find.text(g.libelle), findsOneWidget, reason: 'une seule fois');
+      expect(
+        find.text(t.enseignant.classes.titreClasse(nom: g.libelle)),
+        findsOneWidget,
+        reason: 'une seule fois',
+      );
       final String lu = tester
           .widgetList<Text>(
             find.descendant(

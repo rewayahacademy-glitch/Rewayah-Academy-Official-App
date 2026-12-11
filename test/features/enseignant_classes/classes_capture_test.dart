@@ -11,13 +11,17 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/enseignant_classes/mes_classes_page.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart'
     show maintenantJourneeProvider;
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
+import '../../router/support_routeur.dart' show sessionActive;
 import '../../support/harnais.dart';
 
 void main() {
@@ -123,42 +127,75 @@ void main() {
             ),
         ],
       ),
+      // Une session d'enseignant : la Bibliotheque et les entrees du « Commun ».
+      sourceSessionProvider.overrideWithValue(
+        FausseSourceSession(sessionActive(AppRole.teacher)),
+      ),
       detailsClassesProvider.overrideWithValue(<String, DetailClasse>{
-        'g-4': const DetailClasse(remplacement: true),
         'g-1': const DetailClasse(
           etapeOrdre: 2,
           etapeNom: 'Lire avec les voyelles',
         ),
+        'g-2': const DetailClasse(etapeOrdre: 1, etapeNom: 'Les lettres'),
+        'g-3': const DetailClasse(
+          etapeOrdre: 3,
+          etapeNom: 'Lire dans le Coran',
+        ),
+        'g-4': const DetailClasse(
+          etapeOrdre: 4,
+          etapeNom: 'Les sourates courtes',
+          remplacement: true,
+        ),
       }),
     ];
 
-    for (final (double l, double h) in <(double, double)>[
-      (412, 900),
-      (1280, 900),
+    for (final (double l, bool liste, bool sombre) in <(double, bool, bool)>[
+      (412, false, false),
+      (412, true, false),
+      (1280, false, false),
+      (1280, true, false),
+      (1280, false, true),
     ]) {
-      for (final bool liste in <bool>[false, true]) {
-        testWidgets('${l.round()} ${liste ? 'liste' : 'grille'}', (
+      {
+        testWidgets('${l.round()} ${liste ? 'liste' : 'grille'} $sombre', (
           WidgetTester tester,
         ) async {
-          tester.view.physicalSize = Size(l, h);
+          tester.view.physicalSize = Size(l, 900);
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.resetPhysicalSize);
           addTearDown(tester.view.resetDevicePixelRatio);
           await tester.pumpWidget(
-            hote(const MesClassesPage(), surcharges: surcharges()),
+            sombre
+                ? ProviderScope(
+                    overrides: surcharges(),
+                    child: TranslationProvider(
+                      child: MaterialApp(
+                        theme: AppTheme.pour(
+                          InterfaceMode.standard,
+                          Brightness.dark,
+                        ),
+                        home: const MesClassesPage(),
+                      ),
+                    ),
+                  )
+                : hote(const MesClassesPage(), surcharges: surcharges()),
           );
           for (int i = 0; i < 5; i++) {
             await tester.pump(const Duration(milliseconds: 100));
           }
           if (liste) {
-            await tester.tap(find.text(t.enseignant.classes.vueListe));
+            await tester.tap(
+              l < 600
+                  ? find.byIcon(AppIcons.liste.repos)
+                  : find.text(t.enseignant.classes.vueListe),
+            );
             for (int i = 0; i < 5; i++) {
               await tester.pump(const Duration(milliseconds: 100));
             }
           }
           await capturerVue(
             tester,
-            'classes-${liste ? 'liste' : 'grille'}-${l.round()}',
+            'classes-${liste ? 'liste' : 'grille'}-${l.round()}${sombre ? '-sombre' : ''}',
           );
         });
       }

@@ -64,6 +64,7 @@ const Map<String, String> _donneesDeDemonstration = <String, String>{
       '« Classe An-Nour » : le nom de la classe de la demonstration',
   'admin.finance.vue.alerte.quiClasse':
       '« Classe An-Nour » : le nom de la classe de la demonstration',
+  'enseignant.classes.titreClasse': '« Classe An-Nour » : le nom de la classe de la demonstration (le motif « Classe {nom} » coincide avec tout titre de classe rendu tel quel)',
   'identiteProfil.classe':
       '« Classe An-Nour » : le nom de la classe de la demonstration',
   'com.annonces.demo.classeNour':

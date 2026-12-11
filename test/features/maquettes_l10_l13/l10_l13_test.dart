@@ -89,7 +89,14 @@ void main() {
       expect(commun, findsOneWidget);
       expect(
         tester.getTopLeft(commun).dx,
-        greaterThan(tester.getTopLeft(find.text('An-Nour')).dx + 400),
+        greaterThan(
+          tester
+                  .getTopLeft(
+                    find.text(t.enseignant.classes.titreClasse(nom: 'An-Nour')),
+                  )
+                  .dx +
+              400,
+        ),
       );
       expect(find.byType(MesClassesPage), findsOneWidget);
     });
