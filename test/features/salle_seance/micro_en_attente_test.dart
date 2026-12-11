@@ -163,15 +163,6 @@ void main() {
       expect(_vue(RoleSeance.enseignant).texteMicroEnAttente, isNull);
     });
 
-    test('en attente, « Caméra désactivée pour ce profil. » ne se dit pas', () {
-      final VueSeance vue = _vue(RoleSeance.eleve)
-          .copyWith(cameraAutorisee: false);
-      expect(vue.texteCameraInterdite, isNull);
-      expect(
-        vue.copyWith(microEnAttente: false).texteCameraInterdite,
-        isNotNull,
-      );
-    });
 
     test('arabe : les phrases existent', () async {
       await LocaleSettings.setLocale(AppLocale.ar);

@@ -158,8 +158,6 @@ void main() {
         mode: InterfaceMode.standard,
       )!;
       expect(seance.commandesDock, isNot(contains(CommandeDock.camera)));
-      // La phrase du profil ne se dit pas en meme temps que celle du micro.
-      expect(seance.texteCameraInterdite, isNull);
     });
 
     test('la recitation finie : le bouton du micro revient', () {
@@ -235,7 +233,6 @@ void main() {
       expect(find.text(_phrase), findsOneWidget);
       expect(_boutonMicro, findsNothing);
       expect(_boutonCamera, findsNothing);
-      expect(find.byType(StatutCameraInterdite), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -254,13 +251,13 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Interface guidee : la phrase courte, la camera reste', (
+    testWidgets('Interface guidee : la phrase courte, micro et quitter seuls (B05)', (
       WidgetTester tester,
     ) async {
       await _monter(tester, _vue(RoleSeance.guidee), peutMontrer: true);
       expect(find.text(_phraseGuidee), findsOneWidget);
       expect(_boutonMicro, findsNothing);
-      expect(_boutonCamera, findsOneWidget);
+      expect(_boutonCamera, findsNothing);
       expect(tester.takeException(), isNull);
     });
   });

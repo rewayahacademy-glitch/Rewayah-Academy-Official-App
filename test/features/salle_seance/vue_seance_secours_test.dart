@@ -159,7 +159,7 @@ void main() {
     test('eleve standard : pas de bouton, statut non interactif', () {
       final VueSeance v = _vue(RoleSeance.eleve, EtatDemoSalle.cameraInterdite);
       expect(v.commandesDock, isNot(contains(CommandeDock.camera)));
-      expect(v.texteCameraInterdite, 'Caméra désactivée pour ce profil.');
+      // SALLE-1B : plus de phrase « Caméra désactivée pour ce profil. ».
       expect(VueSeance.optionQS1, isTrue);
     });
 
@@ -169,7 +169,6 @@ void main() {
         EtatDemoSalle.cameraInterdite,
       );
       expect(v.commandesDock, isNot(contains(CommandeDock.camera)));
-      expect(v.texteCameraInterdite, isNull);
     });
 
     test('enseignant : camera toujours la, aucun statut', () {
@@ -178,7 +177,6 @@ void main() {
         EtatDemoSalle.cameraInterdite,
       );
       expect(v.commandesDock, contains(CommandeDock.camera));
-      expect(v.texteCameraInterdite, isNull);
     });
   });
 
