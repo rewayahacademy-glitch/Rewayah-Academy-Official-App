@@ -2744,11 +2744,12 @@
   "eleveConnexion": {
     "entrerCode": "J'ai un code",
     "scanner": "Scanner le carré",
-    "choisirProfil": "Qui es-tu\u00a0?",
+    "choisirProfil": "Qui apprend aujourd'hui\u00a0?",
     "profils": {
       "phrase": "Touche ton prénom pour continuer.",
       "ajouter": "Ajouter un profil sur cet appareil",
       "ajouterLegende": "Avec le code affiché par le tuteur",
+      "tuteur": "Je suis le tuteur",
       "profilLibelle": "Continuer en tant {quePrenom}",
       "videTitre": "Aucun profil sur cet appareil",
       "vide": "Pour utiliser cet appareil, le tuteur doit afficher un nouveau code sur son propre appareil.",
@@ -9771,6 +9772,11 @@
       "identiteVide": "Vos informations ne sont pas encore disponibles. Vos préférences et la déconnexion restent accessibles.",
       "identiteEchec": "Vos informations n'ont pas pu être lues."
     },
+    "aRegler": {
+      "titre": "Finances de la famille",
+      "pastille": "À régler",
+      "rien": "Aucun paiement à régler"
+    },
     "donnees": {
       "titre": "Mes données",
       "sousTitre": "Une copie de vos données, ou la suppression de votre compte.",
@@ -10121,6 +10127,12 @@
       "troisMois": "3 derniers mois",
       "statut": "Statut",
       "tousStatuts": "Tous les statuts"
+    },
+    "table": {
+      "date": "Date",
+      "classe": "Classe",
+      "presence": "Présence",
+      "statut": "Statut"
     },
     "retour": "Retour à l'historique",
     "etat": {
@@ -10716,6 +10728,7 @@
     "observer": "Observer la séance",
     "titre": "Classe",
     "historique": "Historique",
+    "groupeSuivre": "Suivre la classe",
     "sousTitre": "{prenom} · {enseignant}",
     "indisponiblePhrase": "Le détail de la classe n'est pas encore disponible ici.",
     "introuvableTitre": "Cette classe n'est pas ouverte à ce profil",

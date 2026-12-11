@@ -77,7 +77,24 @@ class PageCompte extends StatelessWidget {
     this.titre,
     this.bandeauHorsLigne,
     this.sousDeconnexion,
+    this.apresEntete,
+    this.deuxColonnes = false,
   });
+
+  /// Ce que la page pose juste sous l'en-tete, avant les sections : ce qu'il
+  /// faut regler (L8, 11/12/2026). Nul : rien.
+  final Widget? apresEntete;
+
+  /// Vrai (L8, maquette `famille/compte.html`) : a partir de
+  /// [seuilDeuxColonnes] de large, la page se pose en deux colonnes (l'identite,
+  /// ce qu'il faut regler, Mon espace et Paiements a gauche ; Preferences,
+  /// Compte et securite, Aide et la deconnexion a droite), jamais une colonne
+  /// de telephone etiree. Memes lignes, memes etats, meme ordre de lecture.
+  /// Opt-in par role.
+  final bool deuxColonnes;
+
+  /// La largeur de contenu a partir de laquelle [deuxColonnes] s'applique.
+  static const double seuilDeuxColonnes = 840;
 
   /// L'identite de la personne connectee. `null` dans les donnees : vide.
   final AsyncValue<IdentiteCompte?> identite;
@@ -143,56 +160,99 @@ class PageCompte extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Widget> corps = <Widget>[
-      BlocAsynchrone<IdentiteCompte?>(
-        valeur: identite,
-        squelette: const Skeleton.texte(lignes: 3),
-        titreEchec: t.compte.page.identiteEchec,
-        onReessayer: onReessayer,
-        estVide: (IdentiteCompte? i) => i == null,
-        vide: EmptyState(
-          message: t.compte.page.identiteVide,
-          icone: AppIcons.profil,
-          registre: RegistreVide.subi,
-        ),
-        construire: (IdentiteCompte? i) => EnteteCompte(
-          identite: i!,
-          onChangerPhoto: onChangerPhoto,
-          photo: photo,
-          pied: piedEntete,
-        ),
+    final Widget entete = BlocAsynchrone<IdentiteCompte?>(
+      valeur: identite,
+      squelette: const Skeleton.texte(lignes: 3),
+      titreEchec: t.compte.page.identiteEchec,
+      onReessayer: onReessayer,
+      estVide: (IdentiteCompte? i) => i == null,
+      vide: EmptyState(
+        message: t.compte.page.identiteVide,
+        icone: AppIcons.profil,
+        registre: RegistreVide.subi,
       ),
-      for (final SectionCompte section in SectionCompte.values)
+      construire: (IdentiteCompte? i) => EnteteCompte(
+        identite: i!,
+        onChangerPhoto: onChangerPhoto,
+        photo: photo,
+        pied: piedEntete,
+      ),
+    );
+    final Widget deconnexion = GroupeReglages(
+      key: deconnecterKey,
+      lignes: <LigneRubrique>[
+        LigneRubrique(
+          icone: AppIcons.sortie,
+          libelle: t.compte.deconnexion,
+          destructive: true,
+          onPress: () => _deconnecter(context),
+        ),
+      ],
+    );
+    // La ligne de version, toujours, pour tous les roles (ordre du
+    // directeur, 11/11/2026 : « La ligne de version de l'app doit aussi
+    // apparaitre pour autres users que l'eleve ») : la LigneVersion de
+    // l'application, lue dans `version.json`, en anglais dans toutes les
+    // langues (decision du 03/11) ; rien seulement si elle est illisible.
+    const Widget version = Center(
+      child: KeyedSubtree(key: versionKey, child: LigneVersion()),
+    );
+    final Widget? sousSortie = sousDeconnexion;
+
+    List<Widget> sections(Iterable<SectionCompte> lesquelles) => <Widget>[
+      for (final SectionCompte section in lesquelles)
         if (_section(section) case final Widget contenu) contenu,
-      GroupeReglages(
-        key: deconnecterKey,
-        lignes: <LigneRubrique>[
-          LigneRubrique(
-            icone: AppIcons.sortie,
-            libelle: t.compte.deconnexion,
-            destructive: true,
-            onPress: () => _deconnecter(context),
-          ),
-        ],
-      ),
-      ?sousDeconnexion,
-      // La ligne de version, toujours, pour tous les roles (ordre du
-      // directeur, 11/11/2026 : « La ligne de version de l'app doit aussi
-      // apparaitre pour autres users que l'eleve ») : la LigneVersion de
-      // l'application, lue dans `version.json`, en anglais dans toutes les
-      // langues (decision du 03/11) ; rien seulement si elle est illisible.
-      const Center(
-        child: KeyedSubtree(key: versionKey, child: LigneVersion()),
-      ),
     ];
+    Widget pile(List<Widget> enfants) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xl,
+      children: enfants,
+    );
 
     return PageShell(
       titre: titre ?? t.compte.titre,
       bandeauHorsLigne: bandeauHorsLigne ?? const OfflineBanner(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.xl,
-        children: corps,
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints contraintes) {
+          if (deuxColonnes && contraintes.maxWidth >= seuilDeuxColonnes) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpacing.xxl,
+              children: <Widget>[
+                Expanded(
+                  child: pile(<Widget>[
+                    entete,
+                    ?apresEntete,
+                    ...sections(const <SectionCompte>[
+                      SectionCompte.monEspace,
+                      SectionCompte.paiements,
+                    ]),
+                  ]),
+                ),
+                Expanded(
+                  child: pile(<Widget>[
+                    ...sections(const <SectionCompte>[
+                      SectionCompte.preferences,
+                      SectionCompte.compteSecurite,
+                      SectionCompte.aide,
+                    ]),
+                    deconnexion,
+                    ?sousSortie,
+                    version,
+                  ]),
+                ),
+              ],
+            );
+          }
+          return pile(<Widget>[
+            entete,
+            ?apresEntete,
+            ...sections(SectionCompte.values),
+            deconnexion,
+            ?sousSortie,
+            version,
+          ]);
+        },
       ),
     );
   }

@@ -8,7 +8,6 @@ import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/service_groupes.dart' show TypePublicGroupe;
 import '../../core/communications/modeles_communication.dart';
 import '../../core/domain/enums.dart' show StatutSeance;
-import '../../core/enseignant/depot_cahiers.dart' show cahiersEnFileProvider;
 import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/service_enseignant.dart';
 import '../../core/fraicheur/classe_disparue.dart';
@@ -711,8 +710,6 @@ class _Preparation extends ConsumerWidget {
     // SALLE-1D (F04) : la transmission de la derniere seance de la Classe,
     // lue sur les seances de l'enseignant (le serveur dit si son cahier est
     // depose) ; « En attente d'envoi » tant qu'il reste sur cet appareil.
-    final Set<String> enFile =
-        ref.watch(cahiersEnFileProvider).value ?? const <String>{};
     final SeanceEnseignant? derniere = _derniereATransmettre(
       ref.watch(seancesEnseignantProvider).value,
       groupeId,
@@ -720,9 +717,7 @@ class _Preparation extends ConsumerWidget {
     final String? transmission = derniere == null
         ? null
         : derniere.attendSonCahier
-        ? (enFile.contains(derniere.id)
-              ? t.enseignant.cahier.enFileTitre
-              : t.enseignant.ficheGroupe.cahierAttendu)
+        ? t.enseignant.ficheGroupe.cahierAttendu
         : t.enseignant.ficheGroupe.cahierEnvoye;
 
     final List<(String, String?)> candidates = <(String, String?)>[

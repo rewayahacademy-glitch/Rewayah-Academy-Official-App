@@ -297,6 +297,12 @@
       "statut": "الحالة",
       "tousStatuts": "كل الحالات"
     },
+    "table": {
+      "date": "التاريخ",
+      "classe": "الفصل",
+      "presence": "الحضور",
+      "statut": "الحالة"
+    },
     "retour": "العودة إلى السجل",
     "etat": {
       "presence": "حضور",
@@ -877,6 +883,7 @@
     "observer": "متابعة الحصة",
     "titre": "الفصل",
     "historique": "السجل",
+    "groupeSuivre": "متابعة الفصل",
     "sousTitre": "⁨{prenom}⁩ · ⁨{enseignant}⁩",
     "indisponiblePhrase": "تفاصيل الفصل غير متاحة هنا بعد.",
     "introuvableTitre": "هذا الفصل غير مفتوح لهذا الملف",
@@ -2851,6 +2858,11 @@
       "matricule": "رقم التسجيل ⁨{valeur}⁩",
       "identiteVide": "معلوماتك غير متاحة بعد. تبقى تفضيلاتك وتسجيل الخروج متاحة.",
       "identiteEchec": "تعذّرت قراءة معلوماتك."
+    },
+    "aRegler": {
+      "titre": "مالية العائلة",
+      "pastille": "مستحق",
+      "rien": "لا توجد مدفوعات للتسديد"
     },
     "donnees": {
       "titre": "بياناتي",
@@ -12562,11 +12574,12 @@
   "eleveConnexion": {
     "entrerCode": "لدي رمز",
     "scanner": "مسح المربع",
-    "choisirProfil": "من أنت؟",
+    "choisirProfil": "من يتعلّم اليوم؟",
     "profils": {
       "phrase": "المس اسمك للمتابعة.",
       "ajouter": "إضافة ملف على هذا الجهاز",
       "ajouterLegende": "بالرمز الذي يعرضه وليّ الأمر",
+      "tuteur": "أنا وليّ الأمر",
       "profilLibelle": "المتابعة باسم ⁨{quePrenom}⁩",
       "videTitre": "لا ملف على هذا الجهاز",
       "vide": "لاستخدام هذا الجهاز، يجب أن يعرض وليّ الأمر رمزًا جديدًا على جهازه.",

@@ -2744,11 +2744,12 @@
   "eleveConnexion": {
     "entrerCode": "I have a code",
     "scanner": "Scan the square",
-    "choisirProfil": "Who are you?",
+    "choisirProfil": "Who is learning today?",
     "profils": {
       "phrase": "Tap your first name to continue.",
       "ajouter": "Add a profile on this device",
       "ajouterLegende": "With the code shown by the guardian",
+      "tuteur": "I am the guardian",
       "profilLibelle": "Continue as {quePrenom}",
       "videTitre": "No profile on this device",
       "vide": "To use this device, the guardian must show a new code on their own device.",
@@ -9774,6 +9775,11 @@
       "identiteVide": "Your information is not available yet. Your preferences and signing out remain accessible.",
       "identiteEchec": "Your information could not be loaded."
     },
+    "aRegler": {
+      "titre": "Family finances",
+      "pastille": "Due",
+      "rien": "No payment due"
+    },
     "donnees": {
       "titre": "My data",
       "sousTitre": "A copy of your data, or the deletion of your account.",
@@ -10124,6 +10130,12 @@
       "troisMois": "Last 3 months",
       "statut": "Status",
       "tousStatuts": "All statuses"
+    },
+    "table": {
+      "date": "Date",
+      "classe": "Class",
+      "presence": "Attendance",
+      "statut": "Status"
     },
     "retour": "Back to the history",
     "etat": {
@@ -10725,6 +10737,7 @@
     "observer": "Observe the session",
     "titre": "Class",
     "historique": "History",
+    "groupeSuivre": "Follow the class",
     "sousTitre": "{prenom} · {enseignant}",
     "indisponiblePhrase": "The class details are not yet available here.",
     "introuvableTitre": "This class is not open to this profile",

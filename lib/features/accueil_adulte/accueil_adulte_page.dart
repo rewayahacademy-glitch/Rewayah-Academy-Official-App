@@ -222,6 +222,13 @@ class AccueilAdultePage extends ConsumerWidget {
   /// Le nombre de dernieres seances et de ressources montrees.
   static const int limite = 3;
 
+  /// La cle du corps de l'accueil (une colonne, ou deux sur grand ecran).
+  static const Key corpsKey = Key('adulte.accueil.corps');
+
+  /// Largeur minimale (texte 100 %) de la colonne de droite : elle y lit ses
+  /// lignes sans couper un mot (comme la pile « A faire » de l'accueil famille).
+  static const double largeurMinColonneDroite = 300;
+
   /// La cle du bloc « rien a afficher » hors ligne (EA-HL-DOUBLE-1).
   static const Key sansDonneesKey = Key('adulte.accueil.sansDonnees');
 
@@ -611,65 +618,79 @@ class _Sections extends StatelessWidget {
       onVoirTout: voir == null ? null : () => voir(groupeId),
     );
 
-    // BENTO-3 : la grille Bento partagee, disposition de DASH_STRATEGIE.md
-    // §3.7, en hauteur de contenu (comme l'accueil famille, BENTO-2). Rang 1
-    // Prochaine seance, rang 2 « Avant le prochain cours » (s'il y en a), en
-    // grandes tuiles ; rang 3 « Mon parcours » en large ; rangs 4 et 5
-    // dernieres seances et ressources en grandes tuiles. Deux grandes tuiles
-    // ne partagent leur bande que si chaque moitie offre
-    // [largeurMinCarteClasse] x echelle du texte (regle BENTO-2b de la carte
-    // classe famille) ; sinon chacune passe en pleine largeur et aucun mot
-    // n'est coupe. Une tuile seule dans sa bande s'y etire (placerBento).
+    // L9 (maquettes famille/eleve.html, « Adulte apprenant : Aujourd'hui »,
+    // 11/12/2026) : deux colonnes, la Classe a gauche (trois cinquiemes : sa
+    // seance, « Mon parcours », les dernieres seances), ce qui se prepare a
+    // droite (deux cinquiemes : « Avant le prochain cours », les ressources).
+    // La colonne de droite exige [largeurMinColonneDroite] x echelle du texte ;
+    // dessous, une seule colonne, dans l'ordre d'avant (seance, avant,
+    // parcours, dernieres seances, ressources). Aucune section n'est retiree :
+    // sans « Avant », la colonne de droite ne porte que les ressources.
     final double echelle = MediaQuery.textScalerOf(context).scale(1);
     Widget section(List<Widget> enfants) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: enfants,
     );
-    return LayoutBuilder(
+        return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints contraintes) {
-        final bool coteACote =
-            (contraintes.maxWidth - GrilleBento.ecart) / 2 >=
-            largeurMinCarteClasse * math.max(1, echelle);
-        final EtendueBento? grande = coteACote
+        final double utile = contraintes.maxWidth - GrilleBento.ecart;
+        final bool colonnes =
+            utile * 2 / 5 >=
+            AccueilAdultePage.largeurMinColonneDroite * math.max(1, echelle);
+        final Widget bSeance = section(seance);
+        final Widget? bAvant = avant.isEmpty ? null : section(avant);
+        final Widget? bParcours = ligneParcours.isEmpty
             ? null
-            : const EtendueBento(4, 1);
-        TuileBento tuileGrande(List<Widget> enfants, {bool seule = false}) =>
-            TuileBento(
-              etendue: EtendueBento.grande,
-              etendueLarge: seule ? const EtendueBento(4, 1) : grande,
-              child: section(enfants),
-            );
-        final List<TuileBento> tuiles = <TuileBento>[
-          // Sans « Avant », la seance prend toute sa bande : sinon la tuile
-          // suivante (dernieres seances) monterait a cote d'elle, avant
-          // « Mon parcours » (ordre de §3.7, D2).
-          tuileGrande(seance, seule: avant.isEmpty),
-          if (avant.isNotEmpty) tuileGrande(avant),
-          if (ligneParcours.isNotEmpty)
-            TuileBento(
-              etendue: EtendueBento.large,
-              etendueLarge: const EtendueBento(4, 1),
-              child: section(ligneParcours),
-            ),
-          if (dernieres.isNotEmpty) tuileGrande(dernieres),
-          tuileGrande(<Widget>[ressources]),
-        ];
-        // D14 : deux tuiles ou moins, pas de Bento ; une colonne, ecart 16.
-        if (tuiles.length <= 2) {
+            : section(ligneParcours);
+        final Widget? bDernieres = dernieres.isEmpty ? null : section(dernieres);
+        final Widget bRessources = section(<Widget>[ressources]);
+        List<Widget> pile(List<Widget?> blocs) {
+          final List<Widget> presents = blocs.whereType<Widget>().toList();
+          return <Widget>[
+            for (final (int i, Widget bloc) in presents.indexed) ...<Widget>[
+              if (i > 0) Ecart.vSection,
+              bloc,
+            ],
+          ];
+        }
+        if (!colonnes) {
           return Column(
+            key: AccueilAdultePage.corpsKey,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              for (final (int i, TuileBento tuile)
-                  in tuiles.indexed) ...<Widget>[
-                if (i > 0) const SizedBox(height: GrilleBento.ecart),
-                tuile.child,
-              ],
-            ],
+            children: pile(<Widget?>[
+              bSeance,
+              bAvant,
+              bParcours,
+              bDernieres,
+              bRessources,
+            ]),
           );
         }
-        return GrilleBento(hauteurContenu: true, tuiles: tuiles);
+        return Row(
+          key: AccueilAdultePage.corpsKey,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(
+              flex: 3,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: pile(<Widget?>[bSeance, bParcours, bDernieres]),
+              ),
+            ),
+            const SizedBox(width: GrilleBento.ecart),
+            Expanded(
+              flex: 2,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: pile(<Widget?>[bAvant, bRessources]),
+              ),
+            ),
+          ],
+        );
       },
     );
   }

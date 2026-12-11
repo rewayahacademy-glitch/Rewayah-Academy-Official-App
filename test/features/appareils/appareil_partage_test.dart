@@ -26,7 +26,6 @@ import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
-import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/pin_pad.dart';
@@ -433,7 +432,10 @@ void main() {
         expect(_message(t.eleveConnexion.pin.echec), findsOneWidget);
         expect(find.byType(PinPad), findsOneWidget);
         expect(find.text(t.eleveConnexion.pin.ouverture), findsNothing);
-        expect(find.byType(DisqueRetour), findsOneWidget);
+        expect(
+          find.byKey(EleveConnexionPage.changerProfilKey),
+          findsOneWidget,
+        );
         expect(m.service.jetonsOuverts, isEmpty);
         expect(tester.takeException(), isNull);
       },
@@ -457,8 +459,12 @@ void main() {
         await stabiliser(tester);
         expect(_message(t.eleveConnexion.pin.echec), findsOneWidget);
         expect(find.byType(PinPad), findsOneWidget);
-        expect(find.byType(DisqueRetour), findsOneWidget);
-        await _taper(tester, find.byType(DisqueRetour));
+        // L9 : « Changer de profil », en haut du code, a la place du disque.
+        expect(
+          find.byKey(EleveConnexionPage.changerProfilKey),
+          findsOneWidget,
+        );
+        await _taper(tester, find.byKey(EleveConnexionPage.changerProfilKey));
         expect(find.text(t.eleveConnexion.choisirProfil), findsOneWidget);
       },
     );
@@ -562,11 +568,12 @@ void main() {
       await _taper(tester, find.text(t.eleveConnexion.pin.changerProfil));
       expect(find.text(t.eleveConnexion.choisirProfil), findsOneWidget);
 
-      // Disque retour : du pave au choix, du choix a la connexion.
+      // L9 : « Changer de profil » du pave au choix, « Je suis le tuteur » du
+      // choix a la connexion (ils remplacent le disque retour).
       await _taper(tester, find.byKey(EleveConnexionPage.carteKey('e1')));
-      await _taper(tester, find.byType(DisqueRetour));
+      await _taper(tester, find.byKey(EleveConnexionPage.changerProfilKey));
       expect(find.text(t.eleveConnexion.choisirProfil), findsOneWidget);
-      await _taper(tester, find.byType(DisqueRetour));
+      await _taper(tester, find.byKey(EleveConnexionPage.tuteurKey));
       expect(m.lieu, Routes.connexion);
     });
 
@@ -586,34 +593,33 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('bureau 1440 : panneau centre, jamais une feuille etiree', (
+    testWidgets('bureau 1440 : colonne centree, sans carte, jamais etiree', (
       WidgetTester tester,
     ) async {
       await _monterAppareil(tester, taille: const Size(1440, 900));
       await _versChoix(tester);
-      final Finder panneau = find
-          .ancestor(
-            of: find.byKey(EleveConnexionPage.carteKey('e1')),
-            matching: find.byType(AppCard),
-          )
-          .last;
-      final Rect r = tester.getRect(panneau);
-      expect(r.width, lessThanOrEqualTo(560));
-      expect(r.center.dx, closeTo(720, 40));
-      // Meme composition que la saisie et le scanner : le disque retour et le
-      // titre sont alignes sur le panneau, pas en haut a gauche de la page.
-      final Rect cadre = tester.getRect(
-        find.byKey(PanneauAppareilEleve.panneauKey),
+      // L9 : plus de carte-panneau autour des profils ; une colonne centree
+      // de 800 au plus, le titre centre dessus.
+      final Rect colonne = tester.getRect(
+        find.byKey(EleveConnexionPage.colonneKey),
       );
-      expect(
-        tester.getRect(find.byType(DisqueRetour)).left,
-        closeTo(cadre.left, 1),
-      );
+      expect(colonne.width, lessThanOrEqualTo(800));
+      expect(colonne.center.dx, closeTo(720, 40));
+      expect(find.byKey(PanneauAppareilEleve.panneauKey), findsNothing);
       final Rect titre = tester.getRect(
         find.text(t.eleveConnexion.choisirProfil),
       );
-      expect(titre.left, greaterThan(cadre.left));
-      expect(titre.right, lessThanOrEqualTo(cadre.right));
+      expect(titre.center.dx, closeTo(colonne.center.dx, 1));
+      expect(titre.left, greaterThanOrEqualTo(colonne.left));
+      expect(titre.right, lessThanOrEqualTo(colonne.right));
+      // Une seule rangee : les deux profils et « Ajouter » cote a cote.
+      final Rect e1 = tester.getRect(
+        find.byKey(EleveConnexionPage.carteKey('e1')),
+      );
+      final Rect e2 = tester.getRect(
+        find.byKey(EleveConnexionPage.carteKey('e2')),
+      );
+      expect(e2.top, closeTo(e1.top, 1));
       expect(tester.takeException(), isNull);
     });
   });

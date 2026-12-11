@@ -19,6 +19,7 @@ import '../accueil_famille/ancre_horloge_serveur.dart';
 import '../accueil_famille/bascule_serveur.dart';
 import '../com_annonces/annonces_de_classe.dart';
 import '../com_messages/entree_messages_contexte.dart';
+import '../suivi_foyer/carte_suivi_pedagogique.dart';
 import '../tc_espace_groupe/bloc_cartes_classe.dart';
 import 'carte_seance_classe.dart';
 import 'contexte_classe.dart';
@@ -157,36 +158,67 @@ class _Contenu extends ConsumerWidget {
       onReessayerSeance: () => ref.invalidate(prochaineSeanceProvider(eleveId)),
     );
 
-    final Widget rubriques = GroupeReglages(
-      lignes: <LigneRubrique>[
-        for (final (String segment, AppIcon icone, String libelle)
-            in <(String, AppIcon, String)>[
-              ('planning', AppIcons.journee, t.classe.planning),
-              ('travail', AppIcons.lecon, t.classe.travail),
-              ('ressources', AppIcons.bibliotheque, t.classe.ressources),
-              ('progression', AppIcons.suivi, t.classe.progression),
-            ])
-          LigneRubrique(
-            icone: icone,
-            libelle: libelle,
-            onPress: () => routeur.go(cheminClasse(classeId, eleveId, segment)),
-          ),
-        // L'Historique filtre sur l'eleve et la classe (mapping 7.1, ligne
-        // 26) : la destination Historique de la coquille, pas une copie.
-        LigneRubrique(
-          icone: AppIcons.historique,
-          libelle: t.classe.historique,
-          onPress: () => routeur.go(
-            Uri(
-              path: Routes.tuteurSuivi,
-              queryParameters: <String, String>{
-                'eleve': eleveId,
-                'classe': classeId,
-              },
-            ).toString(),
-          ),
+    // L5 (11/12/2026) : les rubriques en deux groupes, ce qu'on suit d'un
+    // regard (planning, travail, progression, historique), puis les documents.
+    // Memes lignes, memes adresses (`segmentsClasse`) : seul le regroupement
+    // change.
+    final Widget rubriques = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        GroupeReglages(
+          titre: t.classe.groupeSuivre,
+          lignes: <LigneRubrique>[
+            for (final (String segment, AppIcon icone, String libelle)
+                in <(String, AppIcon, String)>[
+                  ('planning', AppIcons.journee, t.classe.planning),
+                  ('travail', AppIcons.lecon, t.classe.travail),
+                  ('progression', AppIcons.suivi, t.classe.progression),
+                ])
+              LigneRubrique(
+                icone: icone,
+                libelle: libelle,
+                onPress: () =>
+                    routeur.go(cheminClasse(classeId, eleveId, segment)),
+              ),
+            // L'Historique filtre sur l'eleve et la classe (mapping 7.1,
+            // ligne 26) : la destination Historique de la coquille, pas une
+            // copie.
+            LigneRubrique(
+              icone: AppIcons.historique,
+              libelle: t.classe.historique,
+              onPress: () => routeur.go(
+                Uri(
+                  path: Routes.tuteurSuivi,
+                  queryParameters: <String, String>{
+                    'eleve': eleveId,
+                    'classe': classeId,
+                  },
+                ).toString(),
+              ),
+            ),
+          ],
+        ),
+        Ecart.vLg,
+        GroupeReglages(
+          lignes: <LigneRubrique>[
+            LigneRubrique(
+              icone: AppIcons.bibliotheque,
+              libelle: t.classe.ressources,
+              onPress: () =>
+                  routeur.go(cheminClasse(classeId, eleveId, 'ressources')),
+            ),
+          ],
         ),
       ],
+    );
+
+    // L5 : « Ou en est {prenom} », la priorite n 1 de la vision du 05/11,
+    // reprise du bloc de l'Historique (`suivi_pedagogique_eleve`, jamais un
+    // calcul ici). Sans source, rien : le bloc se tait de lui-meme.
+    final Widget ouEnEst = CarteSuiviPedagogique(
+      eleveId: eleveId,
+      prenom: contexte.eleve.prenom,
     );
 
     // CARTES-PERSO-1 : les cartes que l'enseignant de la Classe compose, en
@@ -224,6 +256,7 @@ class _Contenu extends ConsumerWidget {
                 carte,
                 annonces,
                 Ecart.vLg,
+                ouEnEst,
                 rubriques,
                 messages,
                 if (cartesOuvertes) ...<Widget>[Ecart.vSection, cartes],
@@ -232,13 +265,14 @@ class _Contenu extends ConsumerWidget {
                 annonces,
                 carte,
                 Ecart.vLg,
+                ouEnEst,
                 rubriques,
                 messages,
                 if (cartesOuvertes) ...<Widget>[Ecart.vSection, cartes],
               ],
       );
     }
-    // Tablette large et bureau : deux colonnes, environ 62 / 38, comme
+    // Tablette large et bureau : deux colonnes, 3/5 · 2/5, comme
     // l'Accueil bureau (V2 A) ; la carte a gauche, les rubriques a droite.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -251,13 +285,15 @@ class _Contenu extends ConsumerWidget {
             // R-16 : seance en tete, les annonces suivent la carte, dans sa
             // colonne.
             Expanded(
-              flex: 62,
+              flex: 60,
               // CARTES-PERSO-1 : les cartes de la Classe sous sa carte.
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   carte,
+                  Ecart.vLg,
+                  ouEnEst,
                   if (seanceEnTete) annonces,
                   if (cartesOuvertes) ...<Widget>[Ecart.vSection, cartes],
                 ],
@@ -265,7 +301,7 @@ class _Contenu extends ConsumerWidget {
             ),
             Ecart.hLg,
             Expanded(
-              flex: 38,
+              flex: 40,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,

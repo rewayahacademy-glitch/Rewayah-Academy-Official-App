@@ -199,8 +199,13 @@ class _Liste extends ConsumerWidget {
                 onFiltres(const FiltresHistorique<StatutObservation>()),
           )
         else ...<Widget>[
-          CarteLignes(
-            lignes: <Widget>[
+          ListeHistorique(
+            entetes: (
+              date: t.historique.table.date,
+              classe: t.historique.table.classe,
+              statut: t.historique.table.statut,
+            ),
+            entrees: <EntreeHistorique>[
               for (final ObservationsSeance o in retenues)
                 _ligne(context, o, classes[o.groupeId]),
             ],
@@ -215,7 +220,7 @@ class _Liste extends ConsumerWidget {
     );
   }
 
-  Widget _ligne(
+  EntreeHistorique _ligne(
     BuildContext context,
     ObservationsSeance o,
     GroupSummaryVM? classe,
@@ -223,8 +228,8 @@ class _Liste extends ConsumerWidget {
     final String nom = classe?.libelle ?? t.historique.classeInconnue;
     final StatutObservation statut = statutObservationDe(o);
     final DateTime entree = premiereEntree(o);
-    return LigneHistorique(
-      key: ValueKey<String>('observation-${o.seanceId}-${o.enfantId}'),
+    return EntreeHistorique(
+      cle: ValueKey<String>('observation-${o.seanceId}-${o.enfantId}'),
       date: dateCourte(chezMoi(entree)),
       meta: resumeVisites(o),
       titre: nom,
