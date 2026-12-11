@@ -163,7 +163,6 @@ void main() {
       expect(_vue(RoleSeance.enseignant).texteMicroEnAttente, isNull);
     });
 
-
     test('arabe : les phrases existent', () async {
       await LocaleSettings.setLocale(AppLocale.ar);
       expect(

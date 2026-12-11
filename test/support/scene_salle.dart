@@ -213,7 +213,12 @@ Future<FauxMoteurSalle> monterScene(
   await tester.pumpAndSettle();
   final List<ParticipantSalle> classe = seul
       ? <ParticipantSalle>[
-          _personneScene(profilScene(role), role, local: true, camera: cameraSeul),
+          _personneScene(
+            profilScene(role),
+            role,
+            local: true,
+            camera: cameraSeul,
+          ),
         ]
       : classeScene(role, cameraMoi: cameraMoi, microMoi: microMoi);
   moteur.publier(classe);
@@ -235,7 +240,6 @@ Future<void> presenterScene(WidgetTester tester, FauxMoteurSalle moteur) async {
   moteur.publierContenu(page42Scene);
   await tester.pumpAndSettle();
 }
-
 
 /// Vrai quand les commandes masquables de la salle sont visibles (SALLE-1B : un
 /// toucher sur la page les EFFACE quand elles le sont, au lieu de les

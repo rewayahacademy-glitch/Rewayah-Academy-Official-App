@@ -261,16 +261,12 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
     final AppPalette palette = AppPalette.of(context);
     return <Widget>[
       Positioned.fill(
-        child: Semantics(
-          button: true,
-          label: t.salle.seance.fermerPanneau,
-          child: GestureDetector(
-            key: SalleOrdinateur.cleVoile,
-            behavior: HitTestBehavior.opaque,
-            onTap: onFermer,
-            child: ColoredBox(
-              color: palette.surfaceInverse.background.withValues(alpha: 0.28),
-            ),
+        child: Pressable(
+          key: SalleOrdinateur.cleVoile,
+          onPress: onFermer,
+          libelleSemantique: t.salle.seance.fermerPanneau,
+          child: ColoredBox(
+            color: palette.surfaceInverse.background.withValues(alpha: 0.28),
           ),
         ),
       ),

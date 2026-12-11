@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/icons/app_icons.dart';
 import '../../core/theme/app_mouvement.dart';
+import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import 'media_salle.dart';
 
@@ -87,7 +88,7 @@ class _Dessin extends StatelessWidget {
                   height: AppSpacing.lg * (parle ? voix[i] : repos[i]),
                   decoration: BoxDecoration(
                     color: couleur,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: AppRadius.arrondiXs,
                   ),
                 ),
             ],

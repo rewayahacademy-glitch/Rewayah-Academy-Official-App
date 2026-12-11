@@ -60,7 +60,9 @@ void main() {
       WidgetTester tester,
     ) async {
       await monterScene(tester, role: 'teacher', taille: _tailles[3]);
-      await tester.tap(find.byKey(const ValueKey<String>('salle-bibliotheque')));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('salle-bibliotheque')),
+      );
       await tester.pumpAndSettle();
       await capturerVue(tester, '1024x768-enseignant-light-t06-bibliotheque');
     });
@@ -105,17 +107,21 @@ void main() {
       await capturerVue(tester, '390x844-eleve-light-t04-camera-eteinte');
     });
 
-    testWidgets('1440 enseignant : camera eteinte, « Vous » plus petit (T04, T08)', (
-      WidgetTester tester,
-    ) async {
-      await monterScene(
-        tester,
-        role: 'teacher',
-        taille: _tailles[5],
-        cameraMoi: false,
-      );
-      await capturerVue(tester, '1440x900-enseignant-light-t08-camera-eteinte');
-    });
+    testWidgets(
+      '1440 enseignant : camera eteinte, « Vous » plus petit (T04, T08)',
+      (WidgetTester tester) async {
+        await monterScene(
+          tester,
+          role: 'teacher',
+          taille: _tailles[5],
+          cameraMoi: false,
+        );
+        await capturerVue(
+          tester,
+          '1440x900-enseignant-light-t08-camera-eteinte',
+        );
+      },
+    );
 
     testWidgets('390 eleve : micro ouvert, temoin dans la barre du haut', (
       WidgetTester tester,

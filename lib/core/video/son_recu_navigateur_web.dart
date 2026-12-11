@@ -16,10 +16,10 @@ bool sonRecuMuetDansLeNavigateur() {
     final int n = liste.getProperty<JSNumber>('length'.toJS).toDartInt;
     for (int i = 0; i < n; i++) {
       final JSObject element = liste.callMethod<JSObject>('item'.toJS, i.toJS);
-      final bool attache = !element.getProperty<JSAny?>('srcObject'.toJS).isNull;
-      final bool enPause = element
-          .getProperty<JSBoolean>('paused'.toJS)
-          .toDart;
+      final bool attache = !element
+          .getProperty<JSAny?>('srcObject'.toJS)
+          .isNull;
+      final bool enPause = element.getProperty<JSBoolean>('paused'.toJS).toDart;
       if (attache && enPause) {
         return true;
       }

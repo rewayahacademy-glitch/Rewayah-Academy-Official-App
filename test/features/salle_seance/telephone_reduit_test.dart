@@ -28,7 +28,6 @@ import 'package:rewayah_academy/core/widgets/pressable.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle_seance/dock_seance.dart'
     show DockSeance;
-import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
 import 'package:rewayah_academy/features/salle_seance/panneau_seance.dart'
     show PanneauSeance;
 import 'package:rewayah_academy/features/salle_seance/telephone_enseignant.dart';

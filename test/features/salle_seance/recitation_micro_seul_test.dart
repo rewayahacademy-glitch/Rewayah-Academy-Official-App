@@ -251,14 +251,15 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Interface guidee : la phrase courte, micro et quitter seuls (B05)', (
-      WidgetTester tester,
-    ) async {
-      await _monter(tester, _vue(RoleSeance.guidee), peutMontrer: true);
-      expect(find.text(_phraseGuidee), findsOneWidget);
-      expect(_boutonMicro, findsNothing);
-      expect(_boutonCamera, findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+    testWidgets(
+      'Interface guidee : la phrase courte, micro et quitter seuls (B05)',
+      (WidgetTester tester) async {
+        await _monter(tester, _vue(RoleSeance.guidee), peutMontrer: true);
+        expect(find.text(_phraseGuidee), findsOneWidget);
+        expect(_boutonMicro, findsNothing);
+        expect(_boutonCamera, findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }
