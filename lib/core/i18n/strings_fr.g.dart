@@ -146,6 +146,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$nosEnseignants$fr nosEnseignants = Traductions$nosEnseignants$fr.internal(_root);
 	late final Traductions$horairesMinutes$fr horairesMinutes = Traductions$horairesMinutes$fr.internal(_root);
 	late final Traductions$vtDemandeRang$fr vtDemandeRang = Traductions$vtDemandeRang$fr.internal(_root);
+	late final Traductions$guidePrime$fr guidePrime = Traductions$guidePrime$fr.internal(_root);
 }
 
 // Path: commun
@@ -5922,6 +5923,16 @@ class Traductions$vtDemandeRang$fr {
 
 	/// fr: 'Ce créneau ouvre plus vite'
 	String get ouvrePlusVite => 'Ce créneau ouvre plus vite';
+}
+
+// Path: guidePrime
+class Traductions$guidePrime$fr {
+	Traductions$guidePrime$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$guidePrime$notifications$fr notifications = Traductions$guidePrime$notifications$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -32932,6 +32943,33 @@ class Traductions$nosEnseignants$fiche$fr {
 	String get erreur => 'La présentation n\'a pas pu être lue. Réessayez dans un instant.';
 }
 
+// Path: guidePrime.notifications
+class Traductions$guidePrime$notifications$fr {
+	Traductions$guidePrime$notifications$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Avertissement : vous avez été remplacé sans avoir prévenu. Si cela continue, la classe passera à un autre enseignant.'
+	String get avertissement => 'Avertissement : vous avez été remplacé sans avoir prévenu. Si cela continue, la classe passera à un autre enseignant.';
+
+	/// fr: 'Avertissement {rang} sur {max} : vous avez été remplacé sans avoir prévenu. Si cela continue, la classe passera à un autre enseignant.'
+	String avertissementRang({required Object rang, required Object max}) => 'Avertissement ${rang} sur ${max} : vous avez été remplacé sans avoir prévenu. Si cela continue, la classe passera à un autre enseignant.';
+
+	/// fr: 'Un enseignant a été remplacé trop souvent sans prévenir : sa classe est à confier à un autre enseignant.'
+	String get classeARetirer => 'Un enseignant a été remplacé trop souvent sans prévenir : sa classe est à confier à un autre enseignant.';
+
+	/// fr: '{enseignant} a été remplacé trop souvent sans prévenir : la classe {classe} est à confier à un autre enseignant.'
+	String classeARetirerNom({required Object enseignant, required Object classe}) => '${enseignant} a été remplacé trop souvent sans prévenir : la classe ${classe} est à confier à un autre enseignant.';
+
+	/// fr: 'Un enseignant est sorti de sa salle pendant son cours.'
+	String get enseignantSorti => 'Un enseignant est sorti de sa salle pendant son cours.';
+
+	/// fr: '{enseignant} est sorti de la salle pendant le cours de la classe {classe}.'
+	String enseignantSortiNom({required Object enseignant, required Object classe}) => '${enseignant} est sorti de la salle pendant le cours de la classe ${classe}.';
+}
+
 // Path: commun.etats.recharge1
 class Traductions$commun$etats$recharge1$fr {
 	Traductions$commun$etats$recharge1$fr.internal(this._root);
@@ -59308,8 +59346,8 @@ class Traductions$recrutement$parcours$q$languesExplication$fr {
 	/// fr: 'Dans quelles langues pouvez-vous expliquer et corriger ?'
 	String get titre => 'Dans quelles langues pouvez-vous expliquer et corriger ?';
 
-	/// fr: 'Choisissez toutes les langues dans lesquelles vous savez expliquer une règle à un élève et corriger ses erreurs, sans limite de nombre. L'élève ou son parent choisit sa langue à l'inscription, et l'académie lui confie un enseignant qui la parle : plus vous en parlez, plus vous pouvez enseigner. L'arabe n'est pas une langue de cours : il n'est pas dans cette liste.'
-	String get explication => 'Choisissez toutes les langues dans lesquelles vous savez expliquer une règle à un élève et corriger ses erreurs, sans limite de nombre. L\'élève ou son parent choisit sa langue à l\'inscription, et l\'académie lui confie un enseignant qui la parle : plus vous en parlez, plus vous pouvez enseigner. L\'arabe n\'est pas une langue de cours : il n\'est pas dans cette liste.';
+	/// fr: 'Choisissez toutes les langues dans lesquelles vous savez expliquer une règle à un élève et corriger ses erreurs, sans limite de nombre. L'élève ou son parent choisit sa langue à l'inscription, et l'académie lui confie un enseignant qui la parle : plus vous en parlez, plus vous pouvez enseigner. L'arabe est une langue de cours : une classe d'élèves arabophones reçoit un enseignant arabophone.'
+	String get explication => 'Choisissez toutes les langues dans lesquelles vous savez expliquer une règle à un élève et corriger ses erreurs, sans limite de nombre. L\'élève ou son parent choisit sa langue à l\'inscription, et l\'académie lui confie un enseignant qui la parle : plus vous en parlez, plus vous pouvez enseigner. L\'arabe est une langue de cours : une classe d\'élèves arabophones reçoit un enseignant arabophone.';
 
 	/// fr: 'Langues d'explication'
 	String get court => 'Langues d\'explication';
@@ -72844,7 +72882,7 @@ extension on Traductions {
 			'recrutement.parcours.q.langueMaternelle.explication' => 'C\'est la langue que vous parlez depuis l\'enfance. Cette question est facultative : vous pouvez continuer sans répondre.',
 			'recrutement.parcours.q.langueMaternelle.court' => 'Langue maternelle',
 			'recrutement.parcours.q.languesExplication.titre' => 'Dans quelles langues pouvez-vous expliquer et corriger ?',
-			'recrutement.parcours.q.languesExplication.explication' => 'Choisissez toutes les langues dans lesquelles vous savez expliquer une règle à un élève et corriger ses erreurs, sans limite de nombre. L\'élève ou son parent choisit sa langue à l\'inscription, et l\'académie lui confie un enseignant qui la parle : plus vous en parlez, plus vous pouvez enseigner. L\'arabe n\'est pas une langue de cours : il n\'est pas dans cette liste.',
+			'recrutement.parcours.q.languesExplication.explication' => 'Choisissez toutes les langues dans lesquelles vous savez expliquer une règle à un élève et corriger ses erreurs, sans limite de nombre. L\'élève ou son parent choisit sa langue à l\'inscription, et l\'académie lui confie un enseignant qui la parle : plus vous en parlez, plus vous pouvez enseigner. L\'arabe est une langue de cours : une classe d\'élèves arabophones reçoit un enseignant arabophone.',
 			'recrutement.parcours.q.languesExplication.court' => 'Langues d\'explication',
 			'recrutement.parcours.q.niveauMemorisationDeclare.titre' => 'Combien du Coran avez-vous mémorisé ?',
 			'recrutement.parcours.q.niveauMemorisationDeclare.explication' => 'Vous le déclarez ici. Avoir mémorisé et avoir une ijaza sont deux choses différentes : l\'ijaza vous est demandée un peu plus loin.',
@@ -87031,6 +87069,12 @@ extension on Traductions {
 			'horairesMinutes.serveurSansMinute' => 'Le serveur n\'accepte pas encore les minutes. Choisissez une heure pleine, par exemple 21:00, ou réessayez plus tard.',
 			'horairesMinutes.doublonMinute' => 'Un créneau existe déjà ces jours-là dans la même heure. Les minutes ne distinguent pas encore deux créneaux de la même heure : retirez l\'autre d\'abord, ou changez les jours.',
 			'vtDemandeRang.ouvrePlusVite' => 'Ce créneau ouvre plus vite',
+			'guidePrime.notifications.avertissement' => 'Avertissement : vous avez été remplacé sans avoir prévenu. Si cela continue, la classe passera à un autre enseignant.',
+			'guidePrime.notifications.avertissementRang' => ({required Object rang, required Object max}) => 'Avertissement ${rang} sur ${max} : vous avez été remplacé sans avoir prévenu. Si cela continue, la classe passera à un autre enseignant.',
+			'guidePrime.notifications.classeARetirer' => 'Un enseignant a été remplacé trop souvent sans prévenir : sa classe est à confier à un autre enseignant.',
+			'guidePrime.notifications.classeARetirerNom' => ({required Object enseignant, required Object classe}) => '${enseignant} a été remplacé trop souvent sans prévenir : la classe ${classe} est à confier à un autre enseignant.',
+			'guidePrime.notifications.enseignantSorti' => 'Un enseignant est sorti de sa salle pendant son cours.',
+			'guidePrime.notifications.enseignantSortiNom' => ({required Object enseignant, required Object classe}) => '${enseignant} est sorti de la salle pendant le cours de la classe ${classe}.',
 			_ => null,
 		};
 	}

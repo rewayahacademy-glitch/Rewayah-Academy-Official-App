@@ -37,6 +37,12 @@ enum RegleHorsApplication {
   /// Sortie de la salle apres le delai (l'eleve).
   sortieApresDelai,
 
+  /// GUIDE-PRIME (11/12/2026, guide de l'enseignant, partie 10 : « si vous
+  /// quittez la salle plus de 30 secondes pendant votre cours, l'application
+  /// vous en sort et previent la direction ») : qui conduit un cours sort de
+  /// la salle apres le delai, et la direction est prevenue.
+  sortieEnseignant,
+
   /// Pas concerne : aucun appel tenu, ou un observateur (tuteur, controleur).
   horsRegle,
 }
@@ -53,7 +59,9 @@ enum IssueRetour {
 /// La regle de l'appel tenu, lue sur les capacites que le serveur a signees
 /// (jamais sur un role) :
 ///
-/// - [peutModerer] : celui qui conduit la seance n'est jamais coupe ;
+/// - [peutModerer] : celui qui conduit un cours sort apres le delai et la
+///   direction est prevenue (GUIDE-PRIME, 11/12/2026 : le guide de
+///   l'enseignant prime sur HORS-SALLE-1, ou il n'etait jamais coupe) ;
 /// - [entretien] (QUALITE-ENTRETIEN, directeur, 15/11/2026) : dans un
 ///   entretien, personne n'est coupe, ni qui le mene ni le candidat : la
 ///   regle du delai est faite pour les enfants d'un cours, et la personne
@@ -72,7 +80,11 @@ RegleHorsApplication regleHorsApplication({
   bool entretien = false,
 }) {
   if (!appelTenu) return RegleHorsApplication.horsRegle;
-  if (peutModerer) return RegleHorsApplication.jamaisCoupe;
+  if (peutModerer) {
+    return entretien
+        ? RegleHorsApplication.jamaisCoupe
+        : RegleHorsApplication.sortieEnseignant;
+  }
   if (entretien && !invisible) return RegleHorsApplication.jamaisCoupe;
   if (invisible || !(peutPublier || publicationDifferee)) {
     return RegleHorsApplication.horsRegle;
@@ -92,9 +104,13 @@ RegleHorsApplication regleHorsApplication({
 ///   annonce, puis deconnexion). Un navigateur peut geler les minuteries
 ///   d'une page cachee : au retour, la duree reellement passee cachee est
 ///   relue sur l'horloge et la meme regle s'applique.
-/// - Qui modere ([RegleHorsApplication.jamaisCoupe]) : jamais coupe ; deux
-///   traces sans identite ([signaler]) disent ce que le telephone a fait de
-///   l'appel pendant l'absence.
+/// - Qui mene un entretien ([RegleHorsApplication.jamaisCoupe]) : jamais
+///   coupe ; deux traces sans identite ([signaler]) disent ce que le
+///   telephone a fait de l'appel pendant l'absence.
+/// - L'enseignant d'un cours ([RegleHorsApplication.sortieEnseignant],
+///   GUIDE-PRIME) : comme l'eleve, [delai] puis [sortir] ; ensuite
+///   [signalerDirection] recoit la duree de l'absence (le serveur previent la
+///   direction).
 /// - [coupureSuspendue] vrai : aucune sortie (porte d'un geste futur).
 /// - HORS-SALLE-2 : au retour de l'eleve, qu'il soit sorti de la salle ou non,
 ///   [noter] recoit la duree mesuree par l'horloge et le drapeau de la sortie
@@ -113,6 +129,7 @@ class GardeHorsApplication {
     this.reprises = _zero,
     this.sonBloque = _jamais,
     this.noter = _rienANoter,
+    this.signalerDirection = _rienANoter1,
     DateTime Function()? maintenant,
     Timer Function(Duration, void Function())? minuterie,
   }) : _maintenant = maintenant ?? DateTime.now,
@@ -145,6 +162,11 @@ class GardeHorsApplication {
   /// HORS-SALLE-2 : une absence de l'eleve, au retour (duree mesuree par
   /// l'horloge, et vrai quand elle l'a fait sortir de la salle).
   final void Function(Duration absence, bool sortieSalle) noter;
+
+  /// GUIDE-PRIME : l'enseignant d'un cours vient d'etre sorti de la salle
+  /// apres le delai ; la duree de son absence part au serveur, qui previent
+  /// la direction.
+  final void Function(Duration absence) signalerDirection;
 
   final DateTime Function() _maintenant;
   final Timer Function(Duration, void Function()) _minuterie;
@@ -198,7 +220,7 @@ class GardeHorsApplication {
     }
     // La minuterie a pu etre gelee par le navigateur : l'horloge tranche.
     if (!_sortieFaite && absence >= delai()) {
-      await _couper();
+      await _couper(absence);
     }
     final bool sortie = _sortieFaite;
     _sortieFaite = false;
@@ -218,15 +240,24 @@ class GardeHorsApplication {
     _cacheeA = null;
   }
 
-  Future<void> _couper() async {
+  Future<void> _couper([Duration? absence]) async {
     _attente = null;
+    final RegleHorsApplication r = regle();
     if (_sortieFaite ||
         coupureSuspendue() ||
-        regle() != RegleHorsApplication.sortieApresDelai) {
+        (r != RegleHorsApplication.sortieApresDelai &&
+            r != RegleHorsApplication.sortieEnseignant)) {
       return;
     }
+    final DateTime? depuis = _cacheeA;
     _sortieFaite = true;
     await sortir();
+    if (r == RegleHorsApplication.sortieEnseignant) {
+      signalerDirection(
+        absence ??
+            (depuis == null ? delai() : _maintenant().difference(depuis)),
+      );
+    }
   }
 
   /// Libere la minuterie.
@@ -237,4 +268,5 @@ class GardeHorsApplication {
   static int _zero() => 0;
   static void _rienASignaler(String _, Map<String, Object?> _) {}
   static void _rienANoter(Duration _, bool _) {}
+  static void _rienANoter1(Duration _) {}
 }

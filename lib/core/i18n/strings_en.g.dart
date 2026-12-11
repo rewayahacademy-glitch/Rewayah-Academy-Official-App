@@ -144,6 +144,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$nosEnseignants$en nosEnseignants = _Traductions$nosEnseignants$en._(_root);
 	@override late final _Traductions$horairesMinutes$en horairesMinutes = _Traductions$horairesMinutes$en._(_root);
 	@override late final _Traductions$vtDemandeRang$en vtDemandeRang = _Traductions$vtDemandeRang$en._(_root);
+	@override late final _Traductions$guidePrime$en guidePrime = _Traductions$guidePrime$en._(_root);
 }
 
 // Path: commun
@@ -3072,6 +3073,16 @@ class _Traductions$vtDemandeRang$en extends Traductions$vtDemandeRang$fr {
 
 	// Translations
 	@override String get ouvrePlusVite => 'This time slot opens sooner';
+}
+
+// Path: guidePrime
+class _Traductions$guidePrime$en extends Traductions$guidePrime$fr {
+	_Traductions$guidePrime$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$guidePrime$notifications$en notifications = _Traductions$guidePrime$notifications$en._(_root);
 }
 
 // Path: commun.langue
@@ -15765,6 +15776,21 @@ class _Traductions$nosEnseignants$fiche$en extends Traductions$nosEnseignants$fi
 	@override String get introuvableDetail => 'They may have left the academy.';
 	@override String get retour => 'Back to Our teachers';
 	@override String get erreur => 'The introduction could not be read. Try again in a moment.';
+}
+
+// Path: guidePrime.notifications
+class _Traductions$guidePrime$notifications$en extends Traductions$guidePrime$notifications$fr {
+	_Traductions$guidePrime$notifications$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get avertissement => 'Warning: you were replaced without letting us know beforehand. If this continues, the class will go to another teacher.';
+	@override String avertissementRang({required Object rang, required Object max}) => 'Warning ${rang} of ${max}: you were replaced without letting us know beforehand. If this continues, the class will go to another teacher.';
+	@override String get classeARetirer => 'A teacher was replaced too often without notice: their class is to be given to another teacher.';
+	@override String classeARetirerNom({required Object enseignant, required Object classe}) => '${enseignant} was replaced too often without notice: class ${classe} is to be given to another teacher.';
+	@override String get enseignantSorti => 'A teacher left their room during their class.';
+	@override String enseignantSortiNom({required Object enseignant, required Object classe}) => '${enseignant} left the room during the class of ${classe}.';
 }
 
 // Path: commun.etats.recharge1
@@ -29297,7 +29323,7 @@ class _Traductions$recrutement$parcours$q$languesExplication$en extends Traducti
 
 	// Translations
 	@override String get titre => 'In which languages can you explain and correct?';
-	@override String get explication => 'Choose all the languages in which you can explain a rule to a student and correct their mistakes, with no limit on the number. The student or their parent chooses their language at sign-up, and the academy assigns them a teacher who speaks it: the more you speak, the more you can teach. Arabic is not a class language: it is not in this list.';
+	@override String get explication => 'Choose all the languages in which you can explain a rule to a student and correct their mistakes, with no limit on the number. The student or their parent chooses their language at sign-up, and the academy assigns them a teacher who speaks it: the more you speak, the more you can teach. Arabic is a class language: a class of Arabic-speaking students gets an Arabic-speaking teacher.';
 	@override String get court => 'Languages of explanation';
 }
 
@@ -38397,7 +38423,7 @@ extension on TraductionsEn {
 			'recrutement.parcours.q.langueMaternelle.explication' => 'It is the language you have spoken since childhood. This question is optional: you can continue without answering.',
 			'recrutement.parcours.q.langueMaternelle.court' => 'Mother tongue',
 			'recrutement.parcours.q.languesExplication.titre' => 'In which languages can you explain and correct?',
-			'recrutement.parcours.q.languesExplication.explication' => 'Choose all the languages in which you can explain a rule to a student and correct their mistakes, with no limit on the number. The student or their parent chooses their language at sign-up, and the academy assigns them a teacher who speaks it: the more you speak, the more you can teach. Arabic is not a class language: it is not in this list.',
+			'recrutement.parcours.q.languesExplication.explication' => 'Choose all the languages in which you can explain a rule to a student and correct their mistakes, with no limit on the number. The student or their parent chooses their language at sign-up, and the academy assigns them a teacher who speaks it: the more you speak, the more you can teach. Arabic is a class language: a class of Arabic-speaking students gets an Arabic-speaking teacher.',
 			'recrutement.parcours.q.languesExplication.court' => 'Languages of explanation',
 			'recrutement.parcours.q.niveauMemorisationDeclare.titre' => 'How much of the Quran have you memorised?',
 			'recrutement.parcours.q.niveauMemorisationDeclare.explication' => 'You declare it here. Having memorised and having an ijaza are two different things: the ijaza is asked a little further on.',
@@ -52584,6 +52610,12 @@ extension on TraductionsEn {
 			'horairesMinutes.serveurSansMinute' => 'The server does not accept minutes yet. Choose a whole hour, for example 21:00, or try again later.',
 			'horairesMinutes.doublonMinute' => 'A time slot already exists on these days within the same hour. Minutes do not yet tell two slots of the same hour apart: remove the other one first, or change the days.',
 			'vtDemandeRang.ouvrePlusVite' => 'This time slot opens sooner',
+			'guidePrime.notifications.avertissement' => 'Warning: you were replaced without letting us know beforehand. If this continues, the class will go to another teacher.',
+			'guidePrime.notifications.avertissementRang' => ({required Object rang, required Object max}) => 'Warning ${rang} of ${max}: you were replaced without letting us know beforehand. If this continues, the class will go to another teacher.',
+			'guidePrime.notifications.classeARetirer' => 'A teacher was replaced too often without notice: their class is to be given to another teacher.',
+			'guidePrime.notifications.classeARetirerNom' => ({required Object enseignant, required Object classe}) => '${enseignant} was replaced too often without notice: class ${classe} is to be given to another teacher.',
+			'guidePrime.notifications.enseignantSorti' => 'A teacher left their room during their class.',
+			'guidePrime.notifications.enseignantSortiNom' => ({required Object enseignant, required Object classe}) => '${enseignant} left the room during the class of ${classe}.',
 			_ => null,
 		};
 	}

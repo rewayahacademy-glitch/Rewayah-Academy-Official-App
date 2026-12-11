@@ -84,8 +84,8 @@ Dans l'application, chacun ne voit que **sa** partie : l'élève et son tuteur v
 - **Réglages de l'application** :
   - 3 cours par semaine ;
   - 60 minutes pour les moins de 18 ans (5 minutes de pause), 90 minutes pour les adultes ;
-  - 5 enfants, 6 adultes, 4 débutants par classe au plus ;
-  - 4 élèves pour ouvrir une classe (la base dit encore 3, écart à corriger).
+  - 3 à 5 enfants, 3 à 6 adultes par classe (guide de l'enseignant, partie 4 ; le guide prime, directeur, 11/12/2026). La base porte encore un plafond de 4 débutants (règle du 30/09) : écart au guide, à corriger par une nouvelle version de la politique (lot suivant de GUIDE-PRIME) ;
+  - 3 élèves pour ouvrir une classe (le guide ; la base dit 3 ; l'ancienne règle des 4 élèves est caduque).
 - **Cohortes** : 6-9, 10-13, 14-17, 18+ (déjà corrigées en base).
 - **Âge minimum** : 6 ans, avec une exception possible accordée par l'administration.
 
@@ -143,7 +143,7 @@ Quand on te pose une de ces questions, tu réponds exactement ceci, même dans u
 |---|---|
 | À partir de quel âge ? | 6 ans ; avant 6 ans, seulement par exception de l'administration. |
 | Combien de cours ? | 3 par semaine, toujours avec le même enseignant ; 60 minutes avant 18 ans (avec une courte pause), 90 minutes pour les adultes. |
-| Combien d'élèves par classe ? | 5 enfants, 6 adultes, 4 débutants au plus ; une classe s'ouvre à partir de 4 élèves. |
+| Combien d'élèves par classe ? | 3 à 5 enfants, 3 à 6 adultes ; une classe s'ouvre à partir de 3 élèves (le guide de l'enseignant prime, 11/12/2026). |
 | Par quoi commence un débutant ? | Par le livre de lecture de Rewayah, seul, jusqu'à la chadda (6-9 ans). Dès 10 ans, Al-Fatiha s'y ajoute dès la première semaine. |
 | Quelles sont les étapes des bases ? | 1. Les lettres ; 2. Lire avec les voyelles ; 3. Lire dans le Coran ; 4. Les sourates courtes, d'Al-Masad à Az-Zalzalah. Puis l'examen de fin des bases. |
 | Combien de temps durent les bases ? | Prévu : 37 semaines (6-9 ans), 28 (10-13), 24 (14-17), 15 (adultes). Date limite : 48, 36, 31, 20 semaines. |
@@ -173,6 +173,7 @@ Quand on te pose une de ces questions, tu réponds exactement ceci, même dans u
 | 12/11/2026 | Page du programme : l'élève voit son niveau, les objectifs à atteindre pour chaque niveau, les dates importantes ; jamais les valeurs d'une autre tranche d'âge ni rien d'un autre élève | Directeur, 12/11/2026 |
 | 13/11/2026 | Décidés par le directeur : règles élémentaires du tajwid réparties avant ou pendant les 17 sourates ; livres rédigés par des agents après validation du programme ; prière et ablutions selon ce qui est enseigné en Arabie saoudite, sans école juridique pour des débutants. Arbitrés par l'architecte : les neuf règles et leur place ; le point de fin de séance à la place du cahier (proposition du directeur) ; le chemin (demande du directeur) | Directeur, 13/11/2026 ; `docs/current/pedagogie/ARBITRAGES.md`, partie 9 |
 | 13/11/2026 | « Le nom école n'est jamais utilisé, c'est l'académie » ; programme découpé au jour près, séance par séance (règles arbitrées : unité la séance, date calculée par le serveur, plan de la classe, écart libre de 2 leçons) | Directeur, 13/11/2026 ; `docs/current/pedagogie/ARBITRAGES.md`, partie 9 |
+| 11/12/2026 | « Le guide est déjà en vigueur [...] Donc, il prime » : une classe s'ouvre à 3 élèves, 3 à 5 enfants, 3 à 6 adultes (guide de l'enseignant, partie 4) | Directeur, 11/12/2026 ; lot GUIDE-PRIME, `CANDIDATURES/LETTRE-CANDIDATS/REGLES-NOUVELLES.md` |
 
 ## Références
 

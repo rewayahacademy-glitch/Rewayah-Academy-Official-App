@@ -72,6 +72,18 @@ class FauxJournalSorties implements PortJournalSorties {
     return true;
   }
 
+  /// GUIDE-PRIME : les sorties d'enseignant signalees (seance, secondes).
+  final List<(String, int)> signalements = <(String, int)>[];
+
+  @override
+  Future<bool> signalerSortieEnseignant({
+    required String seanceId,
+    required int secondes,
+  }) async {
+    signalements.add((seanceId, secondes));
+    return true;
+  }
+
   @override
   Future<List<SortieApp>> sortiesSeance(String seanceId) async => sorties;
 

@@ -56,9 +56,9 @@ import '../admin_candidature/libelles_candidature.dart' show libelleEtatCourant;
 import '../candidature/libelles_parcours.dart' show nomDeLangue;
 
 /// Le nom d'une langue de cours, en minuscules en français (« en français »).
-/// L'arabe n'est pas une langue de cours : il n'apparaît jamais ici.
-String? nomLangueEntretien(String code) {
-  if (code == 'ar') return null;
+/// L'arabe est une langue de cours (GUIDE-PRIME, 11/12/2026 : le guide de
+/// l'enseignant prime).
+String nomLangueEntretien(String code) {
   final String nom = nomDeLangue(code) ?? code;
   if (LocaleSettings.currentLocale != AppLocale.fr || nom.isEmpty) return nom;
   return nom[0].toLowerCase() + nom.substring(1);
@@ -84,7 +84,7 @@ String phraseSegment(SegmentDebloque s) {
   return r.segment(
     cote: cote,
     tranche: tranche,
-    langue: nomLangueEntretien(s.langue) ?? s.langue,
+    langue: nomLangueEntretien(s.langue),
   );
 }
 
@@ -107,11 +107,10 @@ String phraseDebloque(LigneEntretienAFaire l) {
   return phraseSegment(p);
 }
 
-/// Les langues de cours d'un candidat, par leurs noms (jamais l'arabe).
-String languesDe(LigneEntretienAFaire l) => <String>[
-  for (final String c in l.langues)
-    if (nomLangueEntretien(c) case final String nom) nom,
-].join(', ');
+/// Les langues de cours d'un candidat, par leurs noms.
+String languesDe(LigneEntretienAFaire l) =>
+    <String>[for (final String c in l.langues) nomLangueEntretien(c)]
+        .join(', ');
 
 /// La vue « Entretiens à faire en premier ».
 class SectionEntretiensPremier extends ConsumerStatefulWidget {
