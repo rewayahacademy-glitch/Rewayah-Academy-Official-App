@@ -91,7 +91,7 @@ void main() {
       ) async {
         final FauxMoteurSalle m = await monterScene(tester, role: role);
         m.poser(EtatSalle.retabli);
-        await tester.pump(const Duration(milliseconds: 800));
+        await tester.pump(const Duration(milliseconds: 350));
         await tester.pump();
         await capturerVue(
           tester,
