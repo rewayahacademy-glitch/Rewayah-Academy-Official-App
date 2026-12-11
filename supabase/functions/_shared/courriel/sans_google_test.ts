@@ -3,7 +3,7 @@
 //
 // 1. Statique : le graphe des imports du travailleur `courriels-envoi`, pour sa partie courriel (rendre, composer,
 //    envoyer, preparer l'adresse invitee), ne contient aucun fichier qui parle a Google Traduction ou lit sa cle ; et
-//    aucun module de `_shared/courriel/` n'importe le traducteur des annonces de l'application.
+//    aucun module de `_shared/courriel/` n'importe un module des annonces.
 // 2. A l'execution : chaque modele, dans chaque langue (et dans une langue absente du registre), et chaque texte libre
 //    ecrit dans une autre langue que celle du destinataire, se rend et se compose sans un seul appel reseau.
 //
@@ -41,7 +41,7 @@ function graphe(departs: URL[]): Map<string, string> {
   return vus
 }
 
-Deno.test('statique : aucun module des courriels ne parle a Google ni n importe le traducteur des annonces', () => {
+Deno.test('statique : aucun module des courriels ne parle a Google ni n importe un module des annonces', () => {
   for (const f of Deno.readDirSync(ici)) {
     if (!f.isFile || !f.name.endsWith('.ts')) continue
     const texte = Deno.readTextFileSync(new URL(f.name, ici))
@@ -59,21 +59,46 @@ Deno.test('statique : aucun module des courriels ne parle a Google ni n importe 
   assertEquals(existe, false, '_shared/courriel/traduction.ts doit rester supprime')
 })
 
+/// ANNONCES-SANS-GOOGLE (11/12/2026) : plus aucune fonction Edge ni module partage ne parle a Google Traduction.
+Deno.test('statique : aucun fichier de supabase/functions ne parle a Google Traduction', () => {
+  const motif = /translation\.googleapis|translate\/v2|GOOGLE_TRADUCTION|google_traduction|traducteurGoogle|detecteurGoogle|traduire_annonces/
+  const vus: string[] = []
+  const parcourir = (dossier: URL) => {
+    for (const f of Deno.readDirSync(dossier)) {
+      const u = new URL(f.name + (f.isDirectory ? '/' : ''), dossier)
+      if (f.isDirectory) parcourir(u)
+      else if (f.name.endsWith('.ts') && f.name !== 'sans_google_test.ts') {
+        vus.push(u.pathname)
+        assert(!motif.test(Deno.readTextFileSync(u)), `${u.pathname} : reference a Google Traduction`)
+      }
+    }
+  }
+  parcourir(fonctions)
+  assert(vus.length > 20, `${vus.length} fichiers lus`)
+  for (const mort of ['_shared/annonces/google_traduction.ts', '_shared/annonces/traduire_annonces.ts']) {
+    let existe = true
+    try {
+      Deno.statSync(new URL(mort, fonctions))
+    } catch {
+      existe = false
+    }
+    assertEquals(existe, false, `${mort} doit rester supprime`)
+  }
+})
+
 Deno.test('statique : le chemin d envoi de courriels-envoi n atteint jamais Google', () => {
   const travailleur = new URL('courriels-envoi/index.ts', fonctions)
   const source = Deno.readTextFileSync(travailleur)
   // Le travailleur n'importe aucun traducteur de courriel.
   assert(!/traduction\.ts|traduireContenu|traduireDepuis/.test(source), 'courriels-envoi traduit encore un courriel')
-  // Seule la traduction des annonces de l'application (la cloche) part du meme passage, AVANT la boucle des
-  // courriels ; la boucle elle-meme ne la touche pas.
   const sansCommentaires = source.replace(/^\s*\/\/.*$/gm, '')
   const boucle = sansCommentaires.slice(sansCommentaires.indexOf('while ('))
   assert(boucle.length > 100, 'boucle des courriels introuvable')
   assert(!/traduire|Traducteur|translat|google/i.test(boucle), 'la boucle des courriels appelle une traduction')
-  // Tout ce que le travailleur importe, sauf la seule traduction des annonces de l'application, et tout ce que ces
+  // Tout ce que le travailleur importe, et tout ce que ces
   // fichiers importent a leur tour : aucun ne parle a Google.
-  const departs = importsLocaux(source, travailleur).filter((u) => !u.pathname.endsWith('/_shared/annonces/traduire_annonces.ts'))
-  assertEquals(importsLocaux(source, travailleur).length - departs.length, 1, 'une seule exception : les annonces de l application')
+  const departs = importsLocaux(source, travailleur)
+  assert(!departs.some((u) => u.pathname.includes('/_shared/annonces/')), 'courriels-envoi importe un module des annonces')
   const atteints = graphe(departs)
   assert([...atteints.keys()].some((k) => k.endsWith('/_shared/courriel/modeles.ts')), 'modeles.ts atteint')
   assert([...atteints.keys()].some((k) => k.endsWith('/_shared/courriel/transport.ts')), 'transport.ts atteint')

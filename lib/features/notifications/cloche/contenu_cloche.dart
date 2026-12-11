@@ -113,11 +113,6 @@ class ContenuCloche extends ConsumerStatefulWidget {
     'cloche-retour-liste',
   );
 
-  /// La cle de « Voir le texte original », pour les tests.
-  static const ValueKey<String> cleOriginal = ValueKey<String>(
-    'cloche-original',
-  );
-
   /// La cle de la ligne d'un element, pour les tests.
   static ValueKey<String> cleLigne(String cle) =>
       ValueKey<String>('cloche-ligne-$cle');
@@ -138,9 +133,6 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
 
   /// La cle de l'element ouvert en detail, ou nul.
   String? _detail;
-
-  /// Le detail d'une annonce traduite montre l'original.
-  bool _original = false;
 
   /// Les annonces qui montrent « Annuler », et leur minuteur.
   final Map<String, Timer> _annulations = <String, Timer>{};
@@ -889,7 +881,6 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
             unawaited(_voirAnnonce(a));
             setState(() {
               _detail = e.cle;
-              _original = false;
             });
           },
         );
@@ -957,18 +948,12 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
     TextTheme textes,
   ) {
     final c = t.notifications.cloche;
-    final bool original = _original && a.aUnOriginal;
-    final String titre = original ? (a.titreOriginal ?? a.titre) : a.titre;
-    final String texte = original ? (a.texteOriginal ?? a.texte) : a.texte;
+    final String titre = a.titre;
+    final String texte = a.texte;
     final bool fermable =
         ref.watch(sourceAnnoncesClocheProvider).fermetureServie && !a.fermee;
     final OuvreurOnglet? ouvreur = ref.watch(ouvreurOngletProvider);
     final List<Uri> liens = liensHttps(texte);
-    // L'original garde le sens de sa langue (l'arabe de droite a gauche dans
-    // une interface en francais, et l'inverse).
-    final TextDirection? sens = !original || a.langueOriginale == null
-        ? null
-        : (a.langueOriginale == 'ar' ? TextDirection.rtl : TextDirection.ltr);
     return Column(
       key: ValueKey<String>('cloche-detail-annonce-${a.id}'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -980,7 +965,6 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
             width: double.infinity,
             child: Text(
               titre,
-              textDirection: sens,
               style: palette.inkStrong.applyTo(
                 textes.titleMedium ?? const TextStyle(),
               ),
@@ -997,30 +981,12 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
             textes.bodySmall ?? const TextStyle(),
           ),
         ),
-        if (a.aUnOriginal) ...<Widget>[
-          Ecart.vSm,
-          Text(
-            c.traduite,
-            style: palette.inkMuted.applyTo(
-              textes.bodySmall ?? const TextStyle(),
-            ),
-          ),
-          LienFleche(
-            key: ContenuCloche.cleOriginal,
-            annonceLien: false,
-            libelle: original ? c.voirTraduction : c.voirOriginal,
-            fleche: false,
-            alignerEnDebut: true,
-            onPress: () => setState(() => _original = !_original),
-          ),
-        ],
         Ecart.vMd,
         SizedBox(
           width: double.infinity,
           child: Text(
             // Les adresses ne s'affichent pas : le bouton les ouvre.
             texteSansLiens(texte),
-            textDirection: sens,
             style: palette.inkStrong.applyTo(
               textes.bodyMedium ?? const TextStyle(),
             ),
