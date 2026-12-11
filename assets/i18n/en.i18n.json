@@ -10903,6 +10903,7 @@
       "eleveUn": "1 student",
       "prochaine": "Next session: {jour} at {heure}",
       "sansProchaine": "No session planned",
+      "commun": "Shared by all your classes",
       "quand": "{jour} {heure} · {reste}",
       "reste": {
         "imminent": "now",
@@ -10936,6 +10937,9 @@
       "nonRenseigne": "Not provided",
       "signaler": "Report a need",
       "signalerAide": "A need to pass on to the academy, without copying the context.",
+      "ouIlEnEst": "Where they are",
+      "ouIlVa": "Where they are going",
+      "agir": "Act",
       "etape": "Program stage",
       "objectifsEtape": "Stage goals",
       "aFinirAvant": "To finish before",
@@ -11090,6 +11094,8 @@
       "cahierLigne": "Handover notebook {classe}",
       "cahierDetail": "Session of {jour} {mois} {numero} at {heure}",
       "alertesUtiles": "Useful alerts",
+      "avantDeRentrer": "Before you enter",
+      "cePrevu": "What is planned",
       "alertesVide": "No useful alerts right now.",
       "alertesSansDonnees": "The attendance alerts could not be loaded",
       "alertesErreur": "The attendance alerts could not be loaded. Try again in a moment.",
@@ -11487,6 +11493,10 @@
       "horsLigneFeuille": "This slot cannot be saved now. Your choices stay displayed: come back to save it when sending is possible again."
     },
     "ficheGroupe": {
+      "reglagesClasse": "Class settings",
+      "reglagesClasseDetail": "Break during the session, class cards, surahs to withdraw",
+      "reglagesDeplier": "Open",
+      "reglagesReplier": "Close",
       "creneauHebdo": "{jour} at {heure}, every week",
       "aucunMembre": "No student in this class",
       "aucunMembreDetail": "The administration forms the classes: this one has no student yet.",

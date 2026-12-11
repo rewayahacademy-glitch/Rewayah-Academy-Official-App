@@ -33,6 +33,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -85,6 +86,9 @@ String titreRemplacementPreparation(DateTime debut) {
 
 /// L'ecran « Remplacements ».
 class RemplacementsPage extends ConsumerStatefulWidget {
+  /// La largeur maximale de la page sur ordinateur (deux colonnes de cartes).
+  static const double largeurPage = 1120;
+
   /// Cree l'ecran.
   const RemplacementsPage({super.key});
 
@@ -247,7 +251,12 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppPage.largeurReglages),
+          // L13 (maquette `enseignant/remplacement.html`) : sur ordinateur, les
+          // cartes se posent sur deux colonnes ; la page n'est plus bornee a la
+          // largeur d'un reglage.
+          constraints: const BoxConstraints(
+            maxWidth: RemplacementsPage.largeurPage,
+          ),
           child: BlocAsynchrone<List<OffreCommune>>(
             key: const ValueKey<String>('remplacements-bloc'),
             valeur: offres,
@@ -353,9 +362,9 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
       // ALERTE-1 : l'urgence en tete, avant tout autre bloc. Les plus proches
       // d'abord ; un seul bouton plein, sur la premiere (K-56).
       if (ouvertes.isNotEmpty)
-        PileCartes(
+        _CartesEnColonnes(
           key: const ValueKey<String>('remplacements-urgents'),
-          children: <Widget>[
+          cartes: <Widget>[
             for (final (int i, OffreRemplacement o) in trierRemplacements(
               ouvertes,
             ).indexed)
@@ -378,9 +387,9 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
       // premiere offre ouverte ; sans offre ouverte, a la premiere
       // preparation (K-56).
       if (preparations.isNotEmpty)
-        PileCartes(
+        _CartesEnColonnes(
           key: const ValueKey<String>('remplacements-preparation'),
-          children: <Widget>[
+          cartes: <Widget>[
             for (final (int i, OffreRemplacement o) in trierRemplacements(
               preparations,
             ).indexed)
@@ -495,10 +504,52 @@ class _Section extends StatelessWidget {
           ),
           Ecart.vLg,
         ],
-        PileCartes(children: cartes),
+        _CartesEnColonnes(cartes: cartes),
       ],
     );
   }
+}
+
+/// Les cartes d'une section : deux colonnes quand chacune garde 400 de large
+/// au moins (texte agrandi compris), une seule sinon. Chaque rangee prend la
+/// hauteur de sa carte la plus haute ; aucune hauteur fixe.
+class _CartesEnColonnes extends StatelessWidget {
+  const _CartesEnColonnes({required this.cartes, super.key});
+
+  final List<Widget> cartes;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext contexte, BoxConstraints contraintes) {
+      final double facteur = math.max(
+        1,
+        MediaQuery.textScalerOf(contexte).scale(1),
+      );
+      if (contraintes.maxWidth / facteur < 2 * 400 + AppSpacing.lg ||
+          cartes.length < 2) {
+        return PileCartes(children: cartes);
+      }
+      return PileCartes(
+        children: <Widget>[
+          for (int i = 0; i < cartes.length; i += 2)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Expanded(child: cartes[i]),
+                  Ecart.hLg,
+                  Expanded(
+                    child: i + 1 < cartes.length
+                        ? cartes[i + 1]
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      );
+    },
+  );
 }
 
 /// La carte d'alerte d'une offre ouverte (ALERTE-1, REMPL-1).

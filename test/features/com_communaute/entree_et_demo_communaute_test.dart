@@ -12,7 +12,6 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
-import 'package:rewayah_academy/core/widgets/grille_bento.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/features/com_communaute/communaute_page.dart';
 import 'package:rewayah_academy/features/com_communaute/composer_publication.dart';
@@ -77,8 +76,10 @@ void main() {
         expect(lien, findsOneWidget);
         expect(find.text(t.com.socle.lexique.communaute), findsOneWidget);
         // K-42 : l'entree n'ajoute pas de bloc, elle vit dans « Ma journee ».
-        final GrilleBento grille = tester.widget(find.byType(GrilleBento));
-        expect(grille.tuiles.length, lessThanOrEqualTo(4));
+        // L10 : la page n'a plus de grille ; la regle des quatre blocs se
+        // lit sur « Ma journee » (qui porte la ligne) et sur l'absence d'un
+        // bloc Communaute a part.
+        expect(find.text(t.com.socle.lexique.communaute), findsOneWidget);
         expect(
           find.ancestor(
             of: lien,

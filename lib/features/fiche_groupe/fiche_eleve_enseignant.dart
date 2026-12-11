@@ -36,6 +36,7 @@ import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/groupe_reglages.dart';
+import '../../core/widgets/section_header.dart';
 import '../../core/widgets/selecteur_motif.dart';
 import '../../core/widgets/zone_saisie.dart';
 import '../foyer/photo_eleve.dart';
@@ -209,23 +210,19 @@ class FicheEleveEnseignant extends StatelessWidget {
             ),
           ),
         ),
+        // L12 (maquette `enseignant/eleve.html`, VISION-ECOLE) : la fiche se
+        // lit dans l'ordre des questions du suivi. Chaque donnee garde sa
+        // ligne ; « Comment on le mesure » et « A quelle vitesse » n'ont encore
+        // ni donnee ni ecran cote serveur : rien n'est invente a leur place.
         Ecart.vXl,
+        SectionHeader(titre: t.enseignant.eleve.ouIlEnEst),
+        Ecart.vSm,
         GroupeReglages(
           lignes: <LigneRubrique>[
             LigneRubrique(
               icone: AppIcons.suivi,
               libelle: t.enseignant.eleve.niveau,
               legende: texte(membre.niveau),
-            ),
-            LigneRubrique(
-              icone: AppIcons.marqueur,
-              libelle: t.enseignant.eleve.objectif,
-              legende: texte(p?.objectif),
-            ),
-            LigneRubrique(
-              icone: AppIcons.journee,
-              libelle: t.enseignant.eleve.presence,
-              legende: texte(p?.presenceRecente),
             ),
             LigneRubrique(
               icone: AppIcons.livreOuvert,
@@ -255,8 +252,22 @@ class FicheEleveEnseignant extends StatelessWidget {
         if (eleve.groupeId case final String groupeId) ...<Widget>[
           Ecart.vXl,
           BlocEtapeEleve(groupeId: groupeId, studentId: membre.studentId),
-          // NON-BRANCHE-LIVRAISON 1 : ce que le dernier cahier a note pour
-          // cet eleve (points a renforcer, pret pour le petit bilan).
+        ],
+        Ecart.vXl,
+        SectionHeader(titre: t.enseignant.eleve.ouIlVa),
+        Ecart.vSm,
+        GroupeReglages(
+          lignes: <LigneRubrique>[
+            LigneRubrique(
+              icone: AppIcons.marqueur,
+              libelle: t.enseignant.eleve.objectif,
+              legende: texte(p?.objectif),
+            ),
+          ],
+        ),
+        // NON-BRANCHE-LIVRAISON 1 : ce que le dernier cahier a note pour
+        // cet eleve (points a renforcer, pret pour le petit bilan).
+        if (eleve.groupeId case final String groupeId) ...<Widget>[
           Ecart.vXl,
           BlocObservationsEleve(
             groupeId: groupeId,
@@ -264,6 +275,18 @@ class FicheEleveEnseignant extends StatelessWidget {
           ),
         ],
         Ecart.vXl,
+        GroupeReglages(
+          lignes: <LigneRubrique>[
+            LigneRubrique(
+              icone: AppIcons.journee,
+              libelle: t.enseignant.eleve.presence,
+              legende: texte(p?.presenceRecente),
+            ),
+          ],
+        ),
+        Ecart.vXl,
+        SectionHeader(titre: t.enseignant.eleve.agir),
+        Ecart.vSm,
         Text(
           t.enseignant.eleve.signalerAide,
           style: palette.inkMuted.applyTo(
