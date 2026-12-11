@@ -239,10 +239,14 @@ class BarreFiltresHistorique<S> extends StatelessWidget {
 /// « carte groupee = un seul rectangle »).
 class CarteLignes extends StatelessWidget {
   /// Cree la carte.
-  const CarteLignes({required this.lignes, super.key});
+  const CarteLignes({required this.lignes, super.key, this.entete});
 
   /// Les lignes, dans l'ordre d'affichage.
   final List<Widget> lignes;
+
+  /// Un en-tete de colonnes pose au-dessus de la premiere ligne, separe d'elle
+  /// par un filet (table de l'Historique, L7).
+  final Widget? entete;
 
   @override
   Widget build(BuildContext context) {
@@ -252,12 +256,13 @@ class CarteLignes extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
+          ?entete,
           // Les premieres lignes apparaissent en decale (au plus
           // Mouvement.maxEchelonnes), les suivantes sans animation.
           for (int i = 0; i < lignes.length; i++)
             ElementEchelonne(
               index: i,
-              child: i == 0
+              child: i == 0 && entete == null
                   ? lignes[i]
                   : DecoratedBox(
                       position: DecorationPosition.foreground,
@@ -294,7 +299,12 @@ class LigneHistorique extends StatelessWidget {
     required this.onPress,
     super.key,
     this.annulee = false,
+    this.enTable = false,
   });
+
+  /// Vrai (L7, 11/12/2026) : la ligne est une ligne de table, en colonnes
+  /// alignees sur [EnteteTableHistorique] ; faux : la ligne de telephone.
+  final bool enTable;
 
   /// Vrai quand la seance est annulee : pastille « Annulee » et horaire barre
   /// (ANNUL-VIS-1).
@@ -375,6 +385,45 @@ class LigneHistorique extends StatelessWidget {
       data: palette.inkMuted.asIconTheme(size: AppSpacing.xl),
       child: Icon(AppIcons.chevron.repos),
     );
+
+    if (enTable) {
+      return ColoredBox(
+        color: etat.survole || etat.presse
+            ? Color.alphaBlend(
+                palette.calqueInteraction(presse: etat.presse),
+                palette.surfaceRaised.background,
+              )
+            : palette.surfaceRaised.background,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppTouchTarget.standard),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
+            child: ExcludeSemantics(
+              child: Row(
+                children: <Widget>[
+                  Expanded(flex: _flexDate, child: blocDate),
+                  Ecart.hLg,
+                  Expanded(flex: _flexClasse, child: blocClasse),
+                  Ecart.hLg,
+                  Expanded(
+                    flex: _flexStatut,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: pastille,
+                    ),
+                  ),
+                  Ecart.hXs,
+                  chevron,
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return ColoredBox(
       color: etat.survole || etat.presse
@@ -481,11 +530,178 @@ class LigneHistorique extends StatelessWidget {
     );
   }
 
+  /// Les parts des trois colonnes de la table (L7), communes aux lignes et a
+  /// l'en-tete pour que tout reste aligne.
+  static const int _flexDate = 3;
+  static const int _flexClasse = 4;
+  static const int _flexStatut = 3;
+
   /// La largeur de ligne a partir de laquelle la pastille tient a droite.
   static const double _largeurPastilleADroite = AppPage.largeurDialogue;
 
   /// La part de la ligne que la pastille peut prendre a droite.
   static const double _partPastilleADroite = 0.28;
+}
+
+/// Ce qu'une ligne d'Historique dit, sans dire comment elle se dessine : la
+/// meme donnee devient une ligne de telephone ou une ligne de table
+/// ([ListeHistorique]). Rien n'est calcule ici.
+@immutable
+class EntreeHistorique {
+  /// Cree l'entree.
+  const EntreeHistorique({
+    required this.cle,
+    required this.date,
+    required this.meta,
+    required this.titre,
+    required this.sousTitre,
+    required this.statut,
+    required this.ton,
+    required this.semantique,
+    required this.onPress,
+    this.annulee = false,
+  });
+
+  /// La cle de la ligne rendue (retrouvee par les tests et les robots).
+  final Key cle;
+
+  /// Voir [LigneHistorique.date].
+  final String date;
+
+  /// Voir [LigneHistorique.meta].
+  final String meta;
+
+  /// Voir [LigneHistorique.titre].
+  final String titre;
+
+  /// Voir [LigneHistorique.sousTitre].
+  final String sousTitre;
+
+  /// Voir [LigneHistorique.statut].
+  final String statut;
+
+  /// Voir [LigneHistorique.ton].
+  final TonEtat ton;
+
+  /// Voir [LigneHistorique.semantique].
+  final String semantique;
+
+  /// Voir [LigneHistorique.onPress].
+  final VoidCallback onPress;
+
+  /// Voir [LigneHistorique.annulee].
+  final bool annulee;
+
+  /// La ligne de telephone ou, [enTable], la ligne de table.
+  LigneHistorique ligne({bool enTable = false}) => LigneHistorique(
+    key: cle,
+    date: date,
+    meta: meta,
+    titre: titre,
+    sousTitre: sousTitre,
+    statut: statut,
+    ton: ton,
+    semantique: semantique,
+    onPress: onPress,
+    annulee: annulee,
+    enTable: enTable,
+  );
+}
+
+/// Les trois libelles de colonne d'une table d'Historique.
+typedef EntetesHistorique = ({String date, String classe, String statut});
+
+/// La liste d'Historique (L7, 11/12/2026) : des lignes sur telephone, une
+/// table (en-tete de colonnes, lignes alignees) des que la largeur le permet,
+/// jamais une colonne de telephone etiree. Le texte tres agrandi garde les
+/// lignes (les colonnes couperaient les mots). La page defile : la table
+/// n'est jamais un cadre a defilement propre.
+class ListeHistorique extends StatelessWidget {
+  /// Cree la liste.
+  const ListeHistorique({
+    required this.entrees,
+    required this.entetes,
+    super.key,
+  });
+
+  /// Les lignes, dans l'ordre d'affichage.
+  final List<EntreeHistorique> entrees;
+
+  /// Les libelles des colonnes de la table.
+  final EntetesHistorique entetes;
+
+  /// La table de l'Historique.
+  static const Key tableKey = Key('historique.table');
+
+  /// La largeur a partir de laquelle les lignes deviennent une table.
+  static const double seuilTable = 640;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool texteGrand =
+        MediaQuery.textScalerOf(context).scale(AppSpacing.lg) / AppSpacing.lg >=
+        AppGabarit.seuilTexteColonne;
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints contraintes) {
+        if (contraintes.maxWidth < seuilTable || texteGrand) {
+          return CarteLignes(
+            lignes: <Widget>[
+              for (final EntreeHistorique e in entrees) e.ligne(),
+            ],
+          );
+        }
+        return CarteLignes(
+          key: tableKey,
+          entete: EnteteTableHistorique(entetes: entetes),
+          lignes: <Widget>[
+            for (final EntreeHistorique e in entrees) e.ligne(enTable: true),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// L'en-tete des colonnes de la table : meme remplissage et memes parts que
+/// [LigneHistorique] en table. Lu comme un en-tete, jamais comme une cible.
+class EnteteTableHistorique extends StatelessWidget {
+  /// Cree l'en-tete.
+  const EnteteTableHistorique({required this.entetes, super.key});
+
+  /// Les libelles.
+  final EntetesHistorique entetes;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final TextStyle style = palette.inkMuted.applyTo(
+      Theme.of(context).textTheme.labelMedium ?? const TextStyle(),
+    );
+    Widget colonne(int flex, String texte) => Expanded(
+      flex: flex,
+      child: Semantics(header: true, child: Text(texte, style: style)),
+    );
+    return ColoredBox(
+      color: palette.surfaceRaised.background,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        child: Row(
+          children: <Widget>[
+            colonne(LigneHistorique._flexDate, entetes.date),
+            Ecart.hLg,
+            colonne(LigneHistorique._flexClasse, entetes.classe),
+            Ecart.hLg,
+            colonne(LigneHistorique._flexStatut, entetes.statut),
+            // La place du chevron des lignes.
+            const SizedBox(width: AppSpacing.xl + AppSpacing.xs),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// La phrase de fuseau, en pied de liste ou de detail : l'heure affichee est

@@ -31,6 +31,7 @@ import '../../core/widgets/status_pill.dart';
 import '../foyer/photo_eleve.dart';
 import '../nos_enseignants/ligne_nos_enseignants.dart';
 import '../nos_enseignants/routes_nos_enseignants.dart';
+import 'carte_a_regler.dart';
 import 'carte_rubriques.dart' show SurfaceCarte;
 import 'donnees_compte.dart';
 import 'ligne_matricule.dart';
@@ -134,6 +135,9 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
         identite: identite,
         onReessayer: () => ref.invalidate(identiteTitulaireProvider),
         onDeconnecter: _deconnecter,
+        // L8 : ce qu'il faut regler, en tete, puis deux colonnes au bureau.
+        apresEntete: const CarteAReglerCompte(),
+        deuxColonnes: true,
         sousDeconnexion: _echecDeconnexion
             ? Semantics(
                 liveRegion: true,

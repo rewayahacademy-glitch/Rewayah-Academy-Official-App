@@ -9758,6 +9758,11 @@
       "identiteVide": "Vos informations ne sont pas encore disponibles. Vos préférences et la déconnexion restent accessibles.",
       "identiteEchec": "Vos informations n'ont pas pu être lues."
     },
+    "aRegler": {
+      "titre": "Finances de la famille",
+      "pastille": "À régler",
+      "rien": "Aucun paiement à régler"
+    },
     "donnees": {
       "titre": "Mes données",
       "sousTitre": "Une copie de vos données, ou la suppression de votre compte.",
@@ -10108,6 +10113,12 @@
       "troisMois": "3 derniers mois",
       "statut": "Statut",
       "tousStatuts": "Tous les statuts"
+    },
+    "table": {
+      "date": "Date",
+      "classe": "Classe",
+      "presence": "Présence",
+      "statut": "Statut"
     },
     "retour": "Retour à l'historique",
     "etat": {
@@ -10703,6 +10714,7 @@
     "observer": "Observer la séance",
     "titre": "Classe",
     "historique": "Historique",
+    "groupeSuivre": "Suivre la classe",
     "sousTitre": "{prenom} · {enseignant}",
     "indisponiblePhrase": "Le détail de la classe n'est pas encore disponible ici.",
     "introuvableTitre": "Cette classe n'est pas ouverte à ce profil",
