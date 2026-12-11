@@ -8470,6 +8470,7 @@
         "rembSansRetour": "The money goes to the payment provider, and this refund cannot be cancelled.",
         "rembQuestion": "Refund {montant} to {prenom}?",
         "rembRien": "Nothing to give back on this payment.",
+        "rembRegleGarantie": "First month paid for a slot request, never used: it is refunded in full.",
         "rembReglePrepaiement": "Plan paid in advance: months begun are due at the normal monthly price, with no discount; the rest is returned.",
         "rembRegleDelai(param=jours)": {
           "one": "Paid less than a day ago: what was paid is returned, minus the sessions attended.",
@@ -13665,6 +13666,30 @@
     }
   },
   "suiviDemandes": {
+    "garantie": {
+      "titre": "First month",
+      "etatAPayer": "To pay",
+      "etatEnReserve": "Paid, waiting for a Class",
+      "etatAffectee": "Paid for the Class",
+      "etatARembourser": "To refund",
+      "etatRemboursee": "Refunded",
+      "montant": "Amount",
+      "aPayer": "Paying now secures your request. If no Class starts, or if you withdraw the request, the month is refunded in full.",
+      "payer": "Pay the first month",
+      "payerPour": "Pay the first month for {prenom}",
+      "titulaireSeul": "Only the account holder of the household can pay.",
+      "enReserve": "If no Class starts before {date}, or if you withdraw the request, the month is refunded in full.",
+      "enReserveSansDate": "If no Class starts, or if you withdraw the request, the month is refunded in full.",
+      "affectee": "This payment covers the first month of the Class.",
+      "aRembourser": "The administration refunds this month in full, to the payment method used.",
+      "motifRetrait": "You withdrew the request.",
+      "motifFermee": "The administration closed the request.",
+      "motifDelai": "No Class started before the planned date.",
+      "motifDouble": "This month was paid twice.",
+      "remboursee": "This month has been refunded to you.",
+      "erreur": "The payment for this request could not be read. Try again in a moment.",
+      "horsLigne": "The payment for this request can be read once the connection is back."
+    },
     "titre": "Tracking of time slot requests",
     "contexte": "Each request moves forward step by step. You are notified at each stage.",
     "carteTitre": "{dePrenom}'s time slot request",

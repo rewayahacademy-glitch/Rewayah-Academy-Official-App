@@ -305,6 +305,7 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
             p.rembRegleDelai(jours: x.delaiJours ?? 0),
           ),
           RegleRemboursement.prepaiement => p.rembReglePrepaiement,
+          RegleRemboursement.garantie => p.rembRegleGarantie,
           _ => p.rembRien,
         },
         style: AppPalette.of(context).inkMuted.applyTo(
