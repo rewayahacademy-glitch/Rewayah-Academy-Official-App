@@ -16,6 +16,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/pause_seance/port_pause_seance.dart'
+    show MotifPause, PauseSeance, StatutPause;
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_palette.dart';
@@ -29,6 +31,7 @@ import '../../core/widgets/grille_visages.dart';
 import '../../core/widgets/porte_lumiere.dart';
 import '../../core/widgets/scene_attente.dart';
 import '../salle_seance/media_salle.dart';
+import 'scene_pause.dart';
 import 'vue_salle.dart';
 
 /// La scene : les visages en grille, soi-meme en dernier, et ce qui
@@ -52,7 +55,13 @@ class SceneClasse extends StatelessWidget {
     this.eleveInterrompu = false,
     this.apresLaFin = false,
     this.actionApresFin,
+    this.pause,
   });
+
+  /// L17 : la pause de la seance, telle que le serveur la rend. Quand elle
+  /// est EN COURS, la scene de la classe cede la place a la scene de la pause
+  /// (Praxis, le compte a rebours de la reprise servie).
+  final PauseSeance? pause;
 
   /// S04 : un eleve est entre puis sorti du direct (meme reponse que le
   /// panneau, `etatEleveEnSalle`) : la scene d'attente le dit.
@@ -219,6 +228,25 @@ class SceneClasse extends StatelessWidget {
     };
     final ({String libelle, VoidCallback onPress})? action =
         ActionSousLaScene.de(context);
+
+    // L17 : la pause en cours prend la scene. Le serveur seul dit qu'elle a
+    // commence ; la reprise est son heure, jamais une heure de l'appareil.
+    final DateTime? reprise = pause?.repriseUtc;
+    if (pause?.statut == StatutPause.enCours && reprise != null) {
+      return Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.lg,
+          0,
+          AppSpacing.lg,
+          AppSpacing.lg,
+        ),
+        child: ScenePause(
+          repriseUtc: reprise,
+          priere: pause!.motif == MotifPause.priere,
+          tutoie: tutoie,
+        ),
+      );
+    }
 
     // VIDEO-TUILE-1 : aucun cadre ne touche le bord de l'ecran (16 de
     // chaque cote) ni ne passe sous les commandes (16 dessous).

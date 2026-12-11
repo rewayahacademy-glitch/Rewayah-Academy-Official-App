@@ -25,6 +25,17 @@ enum HumeurPraxisCandidat {
 
   /// Un blocage a signaler (piece refusee) : serieux, jamais triste.
   soucieux,
+
+  /// Content : un grand sourire (la pause, « C'est reparti »).
+  heureux,
+
+  /// Curieux : la tete penchee (il compte les secondes).
+  curieux,
+
+  /// Les yeux fermes un instant (la pause : « les yeux aussi ont droit a leur
+  /// pause »). Le dessin d'origine des yeux ne change pas : ils se ferment le
+  /// long de leur propre ovale.
+  dort,
 }
 
 /// L'avatar de Praxis, en petit, pour l'accueil du candidat.
@@ -101,6 +112,9 @@ class _EtatAvatarPraxisCandidat extends State<AvatarPraxisCandidat> {
     final HumeurPraxis humeur = switch (widget.humeur) {
       HumeurPraxisCandidat.calme => HumeurPraxis.calme,
       HumeurPraxisCandidat.soucieux => HumeurPraxis.soucieux,
+      HumeurPraxisCandidat.heureux => HumeurPraxis.heureux,
+      HumeurPraxisCandidat.curieux => HumeurPraxis.curieux,
+      HumeurPraxisCandidat.dort => HumeurPraxis.dort,
     };
     // Pose : le dessin rendu « effets reduits » se fige yeux ouverts, sans
     // souffle ; une cle neuve le pose d'emblee.

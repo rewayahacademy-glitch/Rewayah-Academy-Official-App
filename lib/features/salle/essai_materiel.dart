@@ -20,6 +20,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:just_audio/just_audio.dart' as ja;
 import 'package:livekit_client/livekit_client.dart' as lk;
 
 import '../../core/observabilite/journal_dev.dart';
@@ -89,6 +90,125 @@ abstract interface class PistesEssai {
   /// Ferme les pistes : la camera s'eteint, le micro se libere.
   Future<void> fermer();
 }
+
+/// Les deux interrupteurs de l'essai (R-12, directeur 03/12/2026 : « Ma camera
+/// (ou mon avatar si elle est fermee), deux boutons : micro, camera »).
+///
+/// Des pistes qui les offrent implementent aussi cette interface : l'ecran ne
+/// propose les interrupteurs qu'a elles. Fermer la camera l'ETEINT (le voyant
+/// de l'appareil s'eteint) ; couper le micro le rend muet, la barre retombe a 0.
+abstract interface class PistesReglables {
+  /// Vrai quand la personne a ferme sa camera ici.
+  bool get cameraCoupee;
+
+  /// Vrai quand la personne a coupe son micro ici.
+  bool get microCoupe;
+
+  /// Ferme ([actif] faux) ou rouvre la camera. La camera n'est jamais exigee :
+  /// un echec a la reouverture laisse la camera fermee.
+  Future<void> reglerCamera({required bool actif});
+
+  /// Coupe ou rend le micro.
+  Future<void> reglerMicro({required bool actif});
+}
+
+/// Le son d'essai du haut-parleur (« Ecouter un son »).
+///
+/// Un bip court et doux, joue par l'appareil sur sa sortie par defaut : rien
+/// ne part sur le reseau. La sortie ne se CHOISIT pas ici (c'est du moteur
+/// video, SALLE-1E point 8).
+abstract interface class SonDeTest {
+  /// Joue le son. Leve si l'appareil ne peut pas le jouer.
+  Future<void> jouer();
+}
+
+/// Le son d'essai reel : une note de 440 Hz de 0,6 s, ecrite en memoire
+/// (aucun fichier a livrer), jouee par `just_audio`.
+class SonDeTestReel implements SonDeTest {
+  /// Cree le son.
+  SonDeTestReel();
+
+  ja.AudioPlayer? _lecteur;
+
+  /// Les octets d'un fichier WAV mono 16 bits, 22 050 Hz, [secondes] de sinus
+  /// a [frequence], enveloppe douce (jamais un claquement).
+  static Uint8List note({double frequence = 440, double secondes = 0.6}) {
+    const int cadence = 22050;
+    final int n = (cadence * secondes).round();
+    final ByteData d = ByteData(44 + n * 2);
+    void texte(int o, String s) {
+      for (int i = 0; i < s.length; i++) {
+        d.setUint8(o + i, s.codeUnitAt(i));
+      }
+    }
+
+    texte(0, 'RIFF');
+    d.setUint32(4, 36 + n * 2, Endian.little);
+    texte(8, 'WAVE');
+    texte(12, 'fmt ');
+    d.setUint32(16, 16, Endian.little);
+    d.setUint16(20, 1, Endian.little);
+    d.setUint16(22, 1, Endian.little);
+    d.setUint32(24, cadence, Endian.little);
+    d.setUint32(28, cadence * 2, Endian.little);
+    d.setUint16(32, 2, Endian.little);
+    d.setUint16(34, 16, Endian.little);
+    texte(36, 'data');
+    d.setUint32(40, n * 2, Endian.little);
+    for (int i = 0; i < n; i++) {
+      // Montee et descente en sinus : aucun claquement au debut ni a la fin.
+      final double enveloppe = math.sin(math.pi * i / n);
+      final double v =
+          math.sin(2 * math.pi * frequence * i / cadence) * enveloppe * 0.35;
+      d.setInt16(44 + i * 2, (v * 32767).round(), Endian.little);
+    }
+    return d.buffer.asUint8List();
+  }
+
+  @override
+  Future<void> jouer() async {
+    final ja.AudioPlayer lecteur = _lecteur ??= ja.AudioPlayer();
+    await lecteur.setAudioSource(_SourceNote(note()));
+    await lecteur.seek(Duration.zero);
+    unawaited(lecteur.play());
+  }
+
+  /// Rend le lecteur quand l'ecran s'en va.
+  Future<void> liberer() async {
+    final ja.AudioPlayer? lecteur = _lecteur;
+    _lecteur = null;
+    await lecteur?.dispose();
+  }
+}
+
+// ignore: experimental_member_use
+class _SourceNote extends ja.StreamAudioSource {
+  _SourceNote(this._octets);
+
+  final Uint8List _octets;
+
+  @override
+  // ignore: experimental_member_use
+  Future<ja.StreamAudioResponse> request([int? start, int? end]) async {
+    final int debut = start ?? 0;
+    final int fin = end ?? _octets.length;
+    // ignore: experimental_member_use
+    return ja.StreamAudioResponse(
+      sourceLength: _octets.length,
+      contentLength: fin - debut,
+      offset: debut,
+      stream: Stream<List<int>>.value(_octets.sublist(debut, fin)),
+      contentType: 'audio/wav',
+    );
+  }
+}
+
+/// Le son d'essai ; les tests et la demonstration le remplacent.
+final Provider<SonDeTest> sonDeTestProvider = Provider<SonDeTest>((Ref ref) {
+  final SonDeTestReel son = SonDeTestReel();
+  ref.onDispose(() => unawaited(son.liberer()));
+  return son;
+});
 
 /// L'essai de la camera et du micro.
 abstract interface class EssaiMateriel {
@@ -190,12 +310,25 @@ class EssaiMaterielLiveKit implements EssaiMateriel {
     final _PistesLiveKit pistes = _PistesLiveKit(
       audio,
       video,
-      cameraId: cameraId,
-      microId: microId,
+      // L'appareil reellement ouvert : celui demande, sinon celui que le
+      // navigateur a choisi (pour dire son nom a la personne).
+      cameraId: cameraId ?? _idDe(video),
+      microId: microId ?? _idDe(audio),
       cameraRefusee: cameraRefusee,
     );
     await pistes.ecouter();
     return pistes;
+  }
+
+  /// L'identifiant de l'appareil que la piste a ouvert, ou `null` (jamais une
+  /// erreur : le nom de l'appareil est un confort, pas une exigence).
+  static String? _idDe(lk.LocalTrack? piste) {
+    try {
+      final Object? id = piste?.mediaStreamTrack.getSettings()['deviceId'];
+      return id is String && id.isNotEmpty ? id : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   static bool _estUnRefus(Object e) {
@@ -206,7 +339,7 @@ class EssaiMaterielLiveKit implements EssaiMateriel {
   }
 }
 
-class _PistesLiveKit implements PistesEssai {
+class _PistesLiveKit implements PistesEssai, PistesReglables {
   _PistesLiveKit(
     this._audio,
     this._video, {
@@ -216,7 +349,9 @@ class _PistesLiveKit implements PistesEssai {
   });
 
   final lk.LocalAudioTrack _audio;
-  final lk.LocalVideoTrack? _video;
+  lk.LocalVideoTrack? _video;
+  bool _cameraCoupee = false;
+  bool _microCoupe = false;
   lk.AudioVisualizer? _visualiseur;
   lk.EventsListener<lk.AudioVisualizerEvent>? _ecoute;
   final ValueNotifier<double> _niveau = ValueNotifier<double>(0);
@@ -228,7 +363,60 @@ class _PistesLiveKit implements PistesEssai {
   final String? microId;
 
   @override
-  final bool cameraRefusee;
+  bool cameraRefusee;
+
+  @override
+  bool get cameraCoupee => _cameraCoupee;
+
+  @override
+  bool get microCoupe => _microCoupe;
+
+  @override
+  Future<void> reglerCamera({required bool actif}) async {
+    if (!actif) {
+      if (_cameraCoupee) return;
+      final lk.LocalVideoTrack? v = _video;
+      _video = null;
+      _cameraCoupee = true;
+      await v?.stop();
+      await v?.dispose();
+      return;
+    }
+    if (!_cameraCoupee) return;
+    try {
+      final lk.LocalVideoTrack creee =
+          await lk.LocalVideoTrack.createCameraTrack(
+            lk.CameraCaptureOptions(deviceId: cameraId),
+          );
+      _video = await demarrerOuLiberer(
+        creee,
+        demarrer: creee.start,
+        liberer: () async {
+          await creee.stop();
+          await creee.dispose();
+        },
+      );
+      _cameraCoupee = false;
+      cameraRefusee = false;
+    } catch (e) {
+      // La camera ne se rouvre pas : elle reste fermee, et la phrase le dit.
+      journalDev('essai : camera non rouverte : $e');
+      cameraRefusee = EssaiMaterielLiveKit._estUnRefus(e);
+    }
+  }
+
+  @override
+  Future<void> reglerMicro({required bool actif}) async {
+    _microCoupe = !actif;
+    // `stopOnMute: false` : la piste reste ouverte (aucune nouvelle demande
+    // d'acces), seule la capture est suspendue.
+    if (actif) {
+      await _audio.unmute(stopOnMute: false);
+    } else {
+      await _audio.mute(stopOnMute: false);
+      _niveau.value = 0;
+    }
+  }
 
   Future<void> ecouter() async {
     try {
