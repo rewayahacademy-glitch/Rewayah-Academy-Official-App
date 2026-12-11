@@ -1366,8 +1366,8 @@
     "lienEnvoyeDetail": "Ouvrez le message envoyé à {courriel}, puis suivez le lien. Vous pouvez laisser cette page ouverte.",
     "integre": {
       "avantTitre": "Restez sur cette page",
-      "avantPhrase": "Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres\u00a0: revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, où vos réponses ne sont pas.",
-      "avantPhraseConnexion": "Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres\u00a0: revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici.",
+      "avantPhrase": "Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres\u00a0: revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, où vos réponses ne sont pas. Pour vous connecter avec Google, ouvrez cette page dans votre navigateur (Chrome, Safari) : menu, puis « Ouvrir dans le navigateur ».",
+      "avantPhraseConnexion": "Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres\u00a0: revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici. Pour vous connecter avec Google, ouvrez cette page dans votre navigateur (Chrome, Safari) : menu, puis « Ouvrir dans le navigateur ».",
       "apresTitre": "Saisissez le code ici, pas le lien",
       "apresPhrase": "Ouvrez le message, copiez le code à 6 chiffres, puis revenez sur cette page. Le lien du message s'ouvrirait dans un autre navigateur, où vos réponses ne sont pas.",
       "apresPhraseConnexion": "Ouvrez le message, copiez le code à 6 chiffres, puis revenez sur cette page. Le lien du message s'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici.",

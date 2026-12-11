@@ -896,7 +896,11 @@ declare
     -- C3 PHOTOS DU CHAT (20261210212000, 03/12) : plafond d'images lues en secours ; garde auth.uid(), 1 a 12 par appel
     -- (ou une image complete), seau md5 de l'uid. Ecrit une ligne de public.rate_limits (seau a fuite, poids miniature 1,
     -- image complete 20, 6 000 points par heure), jamais effacee. Relue par l'agent du lot le 04/12/2026.
-    'message_images_octets_debit(integer,integer)'
+    'message_images_octets_debit(integer,integer)',
+    -- R-03 INSCRIPTION-BROUILLON-SERVEUR (20261211170000, 11/12) : ecrit les reponses du parcours d'inscription de
+    -- l'appelant (garde auth.uid(), 42501 sans session), sans effet si le profil existe, liste blanche de cles, valeurs
+    -- de 120 caracteres au plus, une ligne par compte. Relue par le pilote le 11/12/2026.
+    'inscription_brouillon_ecrire(jsonb)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

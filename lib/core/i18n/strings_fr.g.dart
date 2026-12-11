@@ -8035,11 +8035,11 @@ class Traductions$connexion$integre$fr {
 	/// fr: 'Restez sur cette page'
 	String get avantTitre => 'Restez sur cette page';
 
-	/// fr: 'Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres : revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, où vos réponses ne sont pas.'
-	String get avantPhrase => 'Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres : revenez ici pour le saisir. Son lien s\'ouvrirait dans un autre navigateur, où vos réponses ne sont pas.';
+	/// fr: 'Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres : revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, où vos réponses ne sont pas. Pour vous connecter avec Google, ouvrez cette page dans votre navigateur (Chrome, Safari) : menu, puis « Ouvrir dans le navigateur ».'
+	String get avantPhrase => 'Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres : revenez ici pour le saisir. Son lien s\'ouvrirait dans un autre navigateur, où vos réponses ne sont pas. Pour vous connecter avec Google, ouvrez cette page dans votre navigateur (Chrome, Safari) : menu, puis « Ouvrir dans le navigateur ».';
 
-	/// fr: 'Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres : revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici.'
-	String get avantPhraseConnexion => 'Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres : revenez ici pour le saisir. Son lien s\'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici.';
+	/// fr: 'Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres : revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici. Pour vous connecter avec Google, ouvrez cette page dans votre navigateur (Chrome, Safari) : menu, puis « Ouvrir dans le navigateur ».'
+	String get avantPhraseConnexion => 'Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres : revenez ici pour le saisir. Son lien s\'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici. Pour vous connecter avec Google, ouvrez cette page dans votre navigateur (Chrome, Safari) : menu, puis « Ouvrir dans le navigateur ».';
 
 	/// fr: 'Saisissez le code ici, pas le lien'
 	String get apresTitre => 'Saisissez le code ici, pas le lien';
@@ -70704,8 +70704,8 @@ extension on Traductions {
 			'connexion.lienEnvoye' => 'Lien envoyé',
 			'connexion.lienEnvoyeDetail' => ({required Object courriel}) => 'Ouvrez le message envoyé à ${courriel}, puis suivez le lien. Vous pouvez laisser cette page ouverte.',
 			'connexion.integre.avantTitre' => 'Restez sur cette page',
-			'connexion.integre.avantPhrase' => 'Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres : revenez ici pour le saisir. Son lien s\'ouvrirait dans un autre navigateur, où vos réponses ne sont pas.',
-			'connexion.integre.avantPhraseConnexion' => 'Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres : revenez ici pour le saisir. Son lien s\'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici.',
+			'connexion.integre.avantPhrase' => 'Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres : revenez ici pour le saisir. Son lien s\'ouvrirait dans un autre navigateur, où vos réponses ne sont pas. Pour vous connecter avec Google, ouvrez cette page dans votre navigateur (Chrome, Safari) : menu, puis « Ouvrir dans le navigateur ».',
+			'connexion.integre.avantPhraseConnexion' => 'Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres : revenez ici pour le saisir. Son lien s\'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici. Pour vous connecter avec Google, ouvrez cette page dans votre navigateur (Chrome, Safari) : menu, puis « Ouvrir dans le navigateur ».',
 			'connexion.integre.apresTitre' => 'Saisissez le code ici, pas le lien',
 			'connexion.integre.apresPhrase' => 'Ouvrez le message, copiez le code à 6 chiffres, puis revenez sur cette page. Le lien du message s\'ouvrirait dans un autre navigateur, où vos réponses ne sont pas.',
 			'connexion.integre.apresPhraseConnexion' => 'Ouvrez le message, copiez le code à 6 chiffres, puis revenez sur cette page. Le lien du message s\'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici.',
