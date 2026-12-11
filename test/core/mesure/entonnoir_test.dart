@@ -223,7 +223,7 @@ void main() {
 
     test('une reponse qui n\'est pas une liste est une erreur', () {
       expect(
-        () => EntonnoirInscription.json(<String, Object?>{}),
+        () => EntonnoirInscription.json(const <String, Object?>{}),
         throwsFormatException,
       );
     });
