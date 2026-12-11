@@ -12,13 +12,14 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/avatar_tile.dart';
-import 'package:rewayah_academy/features/salle_seance/avis_son_muet.dart';
 import 'package:rewayah_academy/features/salle/essai_materiel.dart'
     show AppareilEssai;
 import 'package:rewayah_academy/features/salle/noms_appareils.dart';
+import 'package:rewayah_academy/features/salle_seance/avis_son_muet.dart';
+import 'package:rewayah_academy/features/salle_seance/dock_seance.dart';
+import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
 import 'package:rewayah_academy/features/salle_seance/media_salle.dart'
     show ActionSousLaScene;
-import 'package:rewayah_academy/features/salle_seance/dock_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/panneau_eleves.dart';
 import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
 import 'package:rewayah_academy/features/tc_espace_groupe/emplacements_groupe.dart';
@@ -28,8 +29,6 @@ import '../../support/fin_1d.dart';
 import '../../support/mushaf_15l.dart' show chargerPoliceMadina15;
 import '../../support/scene_salle.dart';
 import '../cahier/cahier_1d_test.dart' show etats1d, monterCahier1d;
-
-import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
 
 const List<Size> _toutes = <Size>[
   Size(390, 844),
