@@ -900,12 +900,22 @@ declare
     -- R-03 INSCRIPTION-BROUILLON-SERVEUR (20261211170000, 11/12) : ecrit les reponses du parcours d'inscription de
     -- l'appelant (garde auth.uid(), 42501 sans session), sans effet si le profil existe, liste blanche de cles, valeurs
     -- de 120 caracteres au plus, une ligne par compte. Relue par le pilote le 11/12/2026.
-    'inscription_brouillon_ecrire(jsonb)'
+    'inscription_brouillon_ecrire(jsonb)',
+    -- INSCRIPTION-MESURE (20261211250000, 11/12) : note un passage d'etape du parcours d'inscription, sans donnee
+    -- personnelle (etape de la liste blanche private.inscription_etapes, identifiant de visite au hasard, navigateur
+    -- integre oui/non, langue fr/en/ar). Ouverte aussi a anon (voir v_anon_ok). Ecrit une ligne de
+    -- public.inscription_evenements et debite le seau entonnoir:global de public.rate_limits ; 80 par visite et par
+    -- heure, 6 000 par heure au total ; etape inconnue = 22023. Relue par l'agent du lot le 11/12/2026.
+    'inscription_etape_noter(text,uuid,boolean,text)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.
   v_anon_ok text[] := array['agent_pre_request()', 'courriel_desinscrire(text)',
-    'avis_deposer(text,text,text,text,date,integer,text,text,boolean)'];
+    'avis_deposer(text,text,text,text,date,integer,text,text,boolean)',
+    -- INSCRIPTION-MESURE : la personne qui ouvre l'inscription n'a pas encore de compte ; sans cette porte, tout ce
+    -- qui precede le compte reste invisible (audit A1, P2-F). Aucun texte libre ne peut passer (etape de liste
+    -- blanche, uuid, booleen, langue a trois valeurs), plafonnee par visite et au total, aucune lecture ouverte.
+    'inscription_etape_noter(text,uuid,boolean,text)'];
   v_hors_liste text;
   v_anon text;
 begin

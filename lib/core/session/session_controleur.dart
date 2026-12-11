@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/env.dart';
 import '../domain/enums.dart';
+import '../mesure/entonnoir.dart';
 import '../tc_classe/controleur_recitation.dart';
 import '../tc_classe/rappel_discret.dart';
 import '../tc_coran/etat_lecture_coran.dart';
@@ -93,9 +94,27 @@ class SessionControleur extends Notifier<SessionState> {
       if (avant != null && avant.profileId != apres.profileId) {
         oublierMemoireDeSalle(ref);
       }
+      _noterConnexion(avant, apres);
     });
 
     return const SessionState.chargement();
+  }
+
+  /// INSCRIPTION-MESURE : la session s'ouvre. On note le passage d'une
+  /// personne deconnectee a une personne connectee, ou l'arrivee sans profil
+  /// apres un rechargement (le lien du courriel recharge la page) : jamais
+  /// celle d'un compte etabli qui rouvre l'application, pour ne pas noyer la
+  /// mesure. Sans donnee personnelle.
+  void _noterConnexion(SessionState? avant, SessionState apres) {
+    if (avant == null || apres.profileId == null || _demoActive) return;
+    final bool etaitDehors =
+        avant.porte == PorteAcces.deconnecte && avant.profileId == null;
+    final bool sansProfil = apres.porte == PorteAcces.inscription;
+    if (etaitDehors || (sansProfil && avant.profileId == null)) {
+      ref
+          .read(portEntonnoirProvider)
+          .noter(EtapesEntonnoir.connexionReussie);
+    }
   }
 
   /// S'abonne aux etats de [source].
