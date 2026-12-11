@@ -393,7 +393,9 @@ void main() {
     });
   });
 
-  group('C1-FENETRE : essai de T-20 a T-5, salle a T-5', () {
+  // SALLE-20-ENSEIGNANT (11/12/2026, guide partie 6 : « la salle est ouverte
+  // 20 minutes avant ») : l'enseignant n'a plus d'etape « essai seulement ».
+  group('SALLE-20-ENSEIGNANT : la salle de l enseignant des T-20', () {
     CtaSeance a(DateTime m) => ctaSeance(
       maintenant: m,
       debut: _debut,
@@ -404,14 +406,11 @@ void main() {
       graceApresFin: _grace,
     );
 
-    test('T-15 : Rejoindre, mais l avant-salle seule', () {
-      final CtaSeance c = a(_debut.subtract(const Duration(minutes: 15)));
-      expect(c.etat, EtatCtaSeance.rejoindre);
-      expect(c.essaiSeulement, isTrue);
-    });
-
-    test('T-5 pile et T-4 : la salle, plus l essai', () {
+    test('T-20, T-15, T-5 et T-4 : Rejoindre, jamais l essai', () {
       for (final Duration avant in <Duration>[
+        const Duration(minutes: 20),
+        const Duration(minutes: 15),
+        const Duration(minutes: 5, seconds: 1),
         const Duration(minutes: 5),
         const Duration(minutes: 4),
       ]) {
@@ -419,11 +418,10 @@ void main() {
         expect(c.etat, EtatCtaSeance.rejoindre);
         expect(c.essaiSeulement, isFalse);
       }
-      // Une seconde avant T-5 : encore l'essai.
+      // Une seconde avant T-20 : preparer.
       expect(
-        a(_debut.subtract(const Duration(minutes: 5, seconds: 1)))
-            .essaiSeulement,
-        isTrue,
+        a(_debut.subtract(const Duration(minutes: 20, seconds: 1))).etat,
+        EtatCtaSeance.preparer,
       );
     });
 
@@ -432,42 +430,22 @@ void main() {
       expect(a(_fin.add(const Duration(minutes: 1))).essaiSeulement, isFalse);
     });
 
-    // Revue du pilote (04/12/2026, point 1) : T-5 a l'heure du SERVEUR.
-    test('ctaSelonServeur : l appareil en avance de 3 min ne fait pas '
-        'entrer avant T-5 du serveur ; sans heure du serveur, l essai', () {
+    test('ctaSelonServeur : avec ou sans heure du serveur, jamais l essai', () {
       const Duration avance = Duration(minutes: 3);
-      // L'appareil lit T-5 ; le serveur est a T-2 - 3 = T-8.
-      final DateTime appareil = _debut.subtract(const Duration(minutes: 5));
-      final CtaSeance c = ctaSelonServeur(
-        a(appareil),
-        debut: _debut,
-        maintenantAppareil: appareil,
-        maintenantServeur: appareil.subtract(avance),
-      );
-      expect(c.etat, EtatCtaSeance.rejoindre);
-      expect(c.essaiSeulement, isTrue);
-      // L'appareil lit T-2 : le serveur est a T-5 pile, la salle.
-      final DateTime plusTard = _debut.subtract(const Duration(minutes: 2));
-      expect(
-        ctaSelonServeur(
-          a(plusTard),
+      final DateTime appareil = _debut.subtract(const Duration(minutes: 15));
+      for (final DateTime? serveur in <DateTime?>[
+        appareil.subtract(avance),
+        null,
+      ]) {
+        final CtaSeance c = ctaSelonServeur(
+          a(appareil),
           debut: _debut,
-          maintenantAppareil: plusTard,
-          maintenantServeur: plusTard.subtract(avance),
-        ).essaiSeulement,
-        isFalse,
-      );
-      // Sans ancre : l'essai jusqu'au debut, jamais une entree affirmee
-      // sur l'horloge de l'appareil.
-      expect(
-        ctaSelonServeur(
-          a(plusTard),
-          debut: _debut,
-          maintenantAppareil: plusTard,
-          maintenantServeur: null,
-        ).essaiSeulement,
-        isTrue,
-      );
+          maintenantAppareil: appareil,
+          maintenantServeur: serveur,
+        );
+        expect(c.etat, EtatCtaSeance.rejoindre);
+        expect(c.essaiSeulement, isFalse);
+      }
       // En direct : rien ne change.
       final CtaSeance direct = a(_debut);
       expect(

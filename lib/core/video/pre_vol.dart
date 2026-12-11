@@ -56,8 +56,16 @@ const Duration seuilEntreeSalle = Duration(minutes: 5);
 ///
 /// La seule regle des etiquettes de phase de T-20 a T-5 (« Essai possible »,
 /// jamais « Salle ouverte ») : un ecran ne refait pas ce calcul.
-bool seuleAvantSalleOuverte(Duration? restant) =>
-    restant != null && restant > seuilEntreeSalle;
+///
+/// SALLE-20-ENSEIGNANT (11/12/2026, guide de l'enseignant, partie 6 : « la
+/// salle est ouverte 20 minutes avant ») : pour l'[enseignant] de la seance,
+/// la salle s'ouvre avec l'avant-salle ; il n'a pas d'etape « essai
+/// seulement » (faux). Le serveur seul decide
+/// (`private.salle_porte_ouverte`, reglage `salle_ouverture_enseignant_minutes`
+/// de `app_config`, migration 20261211291000) ; s'il refuse, la salle attend
+/// dans l'avant-salle l'heure qu'il donne.
+bool seuleAvantSalleOuverte(Duration? restant, {bool enseignant = false}) =>
+    !enseignant && restant != null && restant > seuilEntreeSalle;
 
 /// Ce que le pre-vol a trouve.
 ///
