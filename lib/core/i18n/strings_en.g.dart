@@ -145,6 +145,8 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$horairesMinutes$en horairesMinutes = _Traductions$horairesMinutes$en._(_root);
 	@override late final _Traductions$vtDemandeRang$en vtDemandeRang = _Traductions$vtDemandeRang$en._(_root);
 	@override late final _Traductions$guidePrime$en guidePrime = _Traductions$guidePrime$en._(_root);
+	@override late final _Traductions$pointSeance$en pointSeance = _Traductions$pointSeance$en._(_root);
+	@override late final _Traductions$historiqueSeances$en historiqueSeances = _Traductions$historiqueSeances$en._(_root);
 	@override late final _Traductions$alertesServeur$en alertesServeur = _Traductions$alertesServeur$en._(_root);
 }
 
@@ -3085,6 +3087,90 @@ class _Traductions$guidePrime$en extends Traductions$guidePrime$fr {
 
 	// Translations
 	@override late final _Traductions$guidePrime$notifications$en notifications = _Traductions$guidePrime$notifications$en._(_root);
+}
+
+// Path: pointSeance
+class _Traductions$pointSeance$en extends Traductions$pointSeance$fr {
+	_Traductions$pointSeance$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'End-of-session check';
+	@override String sousTitre({required Object classe, required Object jour, required Object numero, required Object mois}) => '${classe}, session of ${jour} ${numero} ${mois}';
+	@override String get intro => 'Every student present is marked “Followed”. Tap only those who “Need reinforcing”.';
+	@override String get paieAttend => 'As long as this check is missing, the month\'s pay waits. It takes less than 20 seconds.';
+	@override String get arretTitre => 'Where the class stopped';
+	@override String get arretPage => 'Quran page';
+	@override String get arretSalle => 'Page noted by the room during the session. Correct it if needed.';
+	@override String get arretSansPage => 'Leave empty if the class is not yet reading in the Quran.';
+	@override String arretDepart({required Object page}) => 'At the previous check, the class had stopped at page ${page}.';
+	@override String arretLu({required Object page}) => 'Page ${page}';
+	@override String get arretAucune => 'No page noted';
+	@override String get pageInvalide => 'Write a Quran page, from 1 to 604, or leave it empty.';
+	@override String get tireTitre => 'To listen to today';
+	@override String tireAide({required Object prenom}) => 'Listen to ${prenom} on a passage already studied, outside today\'s lesson, then tap “Acquired” or “Needs reinforcing”.';
+	@override String reponseDe({required Object prenom}) => 'Answer for ${prenom}';
+	@override String get aSuivi => 'Followed';
+	@override String get aRenforcer => 'Needs reinforcing';
+	@override String get acquis => 'Acquired';
+	@override String get pasEcoute => 'No time to listen';
+	@override String get presentsTitre => 'Students present';
+	@override String horsPoint({required Object noms}) => 'Not in the check: ${noms}.';
+	@override String horsAbsent({required Object prenom}) => '${prenom} (absent)';
+	@override String horsPartiel({required Object prenom}) => '${prenom} (present for part of it)';
+	@override String horsInconnu({required Object prenom}) => '${prenom} (attendance not known yet)';
+	@override String get noteLibelle => 'Note (optional)';
+	@override String get noteAide => 'Read by you and the management. Never shown to the family.';
+	@override String get envoyer => 'Send the check';
+	@override String get corriger => 'Save the correction';
+	@override String manqueTire({required Object prenom}) => 'To send the check, tap “Acquired” or “Needs reinforcing” for ${prenom}.';
+	@override String get envoyeTitre => 'Check sent';
+	@override String envoyeCorrigible({required Object mois, required Object numero, required Object heure}) => 'You can correct it until ${mois} ${numero} at ${heure}.';
+	@override String get envoyeFige => 'The correction period is over. To change an answer, write to the management.';
+	@override String get pasEncoreEnvoye => 'The teacher has not sent the check for this session yet.';
+	@override String get nonTenueTitre => 'The session is not over';
+	@override String get nonTenue => 'The check is done as soon as the session ends. Come back here after the class.';
+	@override String get aucunPresent => 'No student was present for at least half of the class. There is no check to do for this session.';
+	@override String get erreur => 'The check for this session could not be read. Try again in a moment.';
+	@override String get sansDonnees => 'The check for this session';
+	@override String get refusDelai => 'The correction period is over. To change an answer, write to the management.';
+	@override String get refusPresents => 'The list of students present has changed. The page was reloaded: check your answers, then send again.';
+	@override String get refusAcces => 'This check belongs to the session\'s teacher. If that is you, sign in again, then try again.';
+	@override String get refusReseau => 'Sending is not confirmed. Send again in a moment.';
+	@override String aFaireLigne({required Object classe}) => 'End-of-session check ${classe}';
+	@override String get aFaireIllisible => 'The end-of-session checks to write could not be read. Tap to reload.';
+	@override String get aTerminerAide => 'The end-of-session check takes less than 20 seconds. As long as it is missing, the month\'s pay waits.';
+	@override String get rappel => 'End-of-session checks are waiting to be written';
+	@override late final _Traductions$pointSeance$revenus$en revenus = _Traductions$pointSeance$revenus$en._(_root);
+	@override late final _Traductions$pointSeance$direction$en direction = _Traductions$pointSeance$direction$en._(_root);
+}
+
+// Path: historiqueSeances
+class _Traductions$historiqueSeances$en extends Traductions$historiqueSeances$fr {
+	_Traductions$historiqueSeances$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Session history';
+	@override String aRenforcerDepuis({required Object mois, required Object numero}) => 'Needs reinforcing since the class of ${mois} ${numero}';
+	@override String get rienARenforcer => 'Nothing to reinforce';
+	@override String acquisCompte({required Object n}) => '“Acquired” observations at this stage: ${n}';
+	@override String travailCible({required Object mois, required Object numero}) => 'Before the next class: review what was studied in the class of ${mois} ${numero}.';
+	@override String get travailRelire => 'Before the next class: reread what was studied.';
+	@override String get deuxDeSuite => '“Needs reinforcing” at two end-of-session checks in a row.';
+	@override String date({required Object jour, required Object mois, required Object numero}) => '${jour} ${mois} ${numero}';
+	@override String get present => 'Present';
+	@override String get partiel => 'Present for part of it';
+	@override String get absent => 'Absent';
+	@override String get inconnu => 'Attendance not known yet';
+	@override String get sansPoint => 'End-of-session check not done yet';
+	@override String arret({required Object page}) => 'The class stopped at page ${page}';
+	@override String get ecoute => 'Listened to on a passage already studied';
+	@override String noteDe({required Object note}) => 'Teacher\'s note: ${note}';
+	@override String get vide => 'No past session yet.';
+	@override String get illisible => 'The session history could not be read. Tap to reload.';
 }
 
 // Path: alertesServeur
@@ -15873,6 +15959,37 @@ class _Traductions$guidePrime$notifications$en extends Traductions$guidePrime$no
 	@override String enseignantSortiNom({required Object enseignant, required Object classe}) => '${enseignant} left the room during the class of ${classe}.';
 }
 
+// Path: pointSeance.revenus
+class _Traductions$pointSeance$revenus$en extends Traductions$pointSeance$revenus$fr {
+	_Traductions$pointSeance$revenus$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Payment waiting for the end-of-session check';
+	@override String phrase({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'The end-of-session check is missing for ${n} session this month. The amount is calculated; it is paid to you as soon as the check is written.',
+		other: 'The end-of-session check is missing for ${n} sessions this month. The amount is calculated; it is paid to you as soon as the checks are written.',
+	);
+}
+
+// Path: pointSeance.direction
+class _Traductions$pointSeance$direction$en extends Traductions$pointSeance$direction$fr {
+	_Traductions$pointSeance$direction$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get statut => 'Waiting for the check';
+	@override String get source => 'End-of-session check to write';
+	@override String phrase({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Payment on hold: the end-of-session check is missing for ${n} session. The teacher writes it from “To finish”.',
+		other: 'Payment on hold: the end-of-session check is missing for ${n} sessions. The teacher writes them from “To finish”.',
+	);
+	@override String get wise => 'End-of-session check missing, month\'s payment on hold';
+	@override String get noter => 'This month cannot be paid yet: an end-of-session check is missing. As soon as the teacher has written it, record the payment.';
+}
+
 // Path: alertesServeur.notifications
 class _Traductions$alertesServeur$notifications$en extends Traductions$alertesServeur$notifications$fr {
 	_Traductions$alertesServeur$notifications$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -16537,7 +16654,7 @@ class _Traductions$salle$fin$enseignant$en extends Traductions$salle$fin$enseign
 
 	// Translations
 	@override String get terminee => 'Ended';
-	@override String get phrase => 'The handover notebook is ready with the session\'s information.';
+	@override String get phrase => 'The end-of-session check is waiting for you. As long as it is missing, the month\'s pay waits.';
 	@override String get recapitulatif => 'Session summary';
 	@override String get fin => 'End';
 	@override String connectes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -16547,12 +16664,12 @@ class _Traductions$salle$fin$enseignant$en extends Traductions$salle$fin$enseign
 	@override String unConnecte({required Object n}) => '${n} student present';
 	@override String inscrits({required Object n}) => 'of ${n} registered';
 	@override String unInscrit({required Object n}) => 'of ${n} registered';
-	@override String get cahierSeance => 'Handover notebook';
-	@override String get cahierACompleter => 'To complete';
-	@override String get ouvrirCahier => 'Open the handover notebook';
+	@override String get cahierSeance => 'End-of-session check';
+	@override String get cahierACompleter => 'To write';
+	@override String get ouvrirCahier => 'Write the end-of-session check';
 	@override String get revenirJournee => 'Back to my day';
 	@override late final _Traductions$salle$fin$enseignant$recharge1$en recharge1 = _Traductions$salle$fin$enseignant$recharge1$en._(_root);
-	@override String get erreurCahier => 'The handover notebook cannot be opened right now. Try again in a moment.';
+	@override String get erreurCahier => 'The end-of-session check cannot be opened right now. Try again in a moment.';
 }
 
 // Path: inscription.questionnaire.acces
@@ -29323,7 +29440,7 @@ class _Traductions$salle$fin$enseignant$recharge1$en extends Traductions$salle$f
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get erreurCahier => 'The handover notebook does not open from this screen. Go back to your day: you will fill it in from the session card.';
+	@override String get erreurCahier => 'The end-of-session check does not open from this screen. Go back to your day: you will write it from “To finish”.';
 }
 
 // Path: recrutement.dossier3.situation.aFaire
@@ -36537,19 +36654,19 @@ extension on TraductionsEn {
 			'salle.fin.titreGuidee' => 'The session is over.',
 			'salle.fin.retourAccueil' => 'Back to home',
 			'salle.fin.enseignant.terminee' => 'Ended',
-			'salle.fin.enseignant.phrase' => 'The handover notebook is ready with the session\'s information.',
+			'salle.fin.enseignant.phrase' => 'The end-of-session check is waiting for you. As long as it is missing, the month\'s pay waits.',
 			'salle.fin.enseignant.recapitulatif' => 'Session summary',
 			'salle.fin.enseignant.fin' => 'End',
 			'salle.fin.enseignant.connectes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} student present', other: '${n} students present', ), 
 			'salle.fin.enseignant.unConnecte' => ({required Object n}) => '${n} student present',
 			'salle.fin.enseignant.inscrits' => ({required Object n}) => 'of ${n} registered',
 			'salle.fin.enseignant.unInscrit' => ({required Object n}) => 'of ${n} registered',
-			'salle.fin.enseignant.cahierSeance' => 'Handover notebook',
-			'salle.fin.enseignant.cahierACompleter' => 'To complete',
-			'salle.fin.enseignant.ouvrirCahier' => 'Open the handover notebook',
+			'salle.fin.enseignant.cahierSeance' => 'End-of-session check',
+			'salle.fin.enseignant.cahierACompleter' => 'To write',
+			'salle.fin.enseignant.ouvrirCahier' => 'Write the end-of-session check',
 			'salle.fin.enseignant.revenirJournee' => 'Back to my day',
-			'salle.fin.enseignant.recharge1.erreurCahier' => 'The handover notebook does not open from this screen. Go back to your day: you will fill it in from the session card.',
-			'salle.fin.enseignant.erreurCahier' => 'The handover notebook cannot be opened right now. Try again in a moment.',
+			'salle.fin.enseignant.recharge1.erreurCahier' => 'The end-of-session check does not open from this screen. Go back to your day: you will write it from “To finish”.',
+			'salle.fin.enseignant.erreurCahier' => 'The end-of-session check cannot be opened right now. Try again in a moment.',
 			'salle.fin.quitteTitreGuidee' => 'You left the session.',
 			'salle.fin.accesRetireTitreGuidee' => 'Your access to this session has ended.',
 			'salle.micro' => 'Microphone',
@@ -53166,6 +53283,79 @@ extension on TraductionsEn {
 			'guidePrime.notifications.classeARetirerNom' => ({required Object enseignant, required Object classe}) => '${enseignant} was replaced too often without notice: class ${classe} is to be given to another teacher.',
 			'guidePrime.notifications.enseignantSorti' => 'A teacher left their room during their class.',
 			'guidePrime.notifications.enseignantSortiNom' => ({required Object enseignant, required Object classe}) => '${enseignant} left the room during the class of ${classe}.',
+			'pointSeance.titre' => 'End-of-session check',
+			'pointSeance.sousTitre' => ({required Object classe, required Object jour, required Object numero, required Object mois}) => '${classe}, session of ${jour} ${numero} ${mois}',
+			'pointSeance.intro' => 'Every student present is marked “Followed”. Tap only those who “Need reinforcing”.',
+			'pointSeance.paieAttend' => 'As long as this check is missing, the month\'s pay waits. It takes less than 20 seconds.',
+			'pointSeance.arretTitre' => 'Where the class stopped',
+			'pointSeance.arretPage' => 'Quran page',
+			'pointSeance.arretSalle' => 'Page noted by the room during the session. Correct it if needed.',
+			'pointSeance.arretSansPage' => 'Leave empty if the class is not yet reading in the Quran.',
+			'pointSeance.arretDepart' => ({required Object page}) => 'At the previous check, the class had stopped at page ${page}.',
+			'pointSeance.arretLu' => ({required Object page}) => 'Page ${page}',
+			'pointSeance.arretAucune' => 'No page noted',
+			'pointSeance.pageInvalide' => 'Write a Quran page, from 1 to 604, or leave it empty.',
+			'pointSeance.tireTitre' => 'To listen to today',
+			'pointSeance.tireAide' => ({required Object prenom}) => 'Listen to ${prenom} on a passage already studied, outside today\'s lesson, then tap “Acquired” or “Needs reinforcing”.',
+			'pointSeance.reponseDe' => ({required Object prenom}) => 'Answer for ${prenom}',
+			'pointSeance.aSuivi' => 'Followed',
+			'pointSeance.aRenforcer' => 'Needs reinforcing',
+			'pointSeance.acquis' => 'Acquired',
+			'pointSeance.pasEcoute' => 'No time to listen',
+			'pointSeance.presentsTitre' => 'Students present',
+			'pointSeance.horsPoint' => ({required Object noms}) => 'Not in the check: ${noms}.',
+			'pointSeance.horsAbsent' => ({required Object prenom}) => '${prenom} (absent)',
+			'pointSeance.horsPartiel' => ({required Object prenom}) => '${prenom} (present for part of it)',
+			'pointSeance.horsInconnu' => ({required Object prenom}) => '${prenom} (attendance not known yet)',
+			'pointSeance.noteLibelle' => 'Note (optional)',
+			'pointSeance.noteAide' => 'Read by you and the management. Never shown to the family.',
+			'pointSeance.envoyer' => 'Send the check',
+			'pointSeance.corriger' => 'Save the correction',
+			'pointSeance.manqueTire' => ({required Object prenom}) => 'To send the check, tap “Acquired” or “Needs reinforcing” for ${prenom}.',
+			'pointSeance.envoyeTitre' => 'Check sent',
+			'pointSeance.envoyeCorrigible' => ({required Object mois, required Object numero, required Object heure}) => 'You can correct it until ${mois} ${numero} at ${heure}.',
+			'pointSeance.envoyeFige' => 'The correction period is over. To change an answer, write to the management.',
+			'pointSeance.pasEncoreEnvoye' => 'The teacher has not sent the check for this session yet.',
+			_ => null,
+		} ?? switch (path) {
+			'pointSeance.nonTenueTitre' => 'The session is not over',
+			'pointSeance.nonTenue' => 'The check is done as soon as the session ends. Come back here after the class.',
+			'pointSeance.aucunPresent' => 'No student was present for at least half of the class. There is no check to do for this session.',
+			'pointSeance.erreur' => 'The check for this session could not be read. Try again in a moment.',
+			'pointSeance.sansDonnees' => 'The check for this session',
+			'pointSeance.refusDelai' => 'The correction period is over. To change an answer, write to the management.',
+			'pointSeance.refusPresents' => 'The list of students present has changed. The page was reloaded: check your answers, then send again.',
+			'pointSeance.refusAcces' => 'This check belongs to the session\'s teacher. If that is you, sign in again, then try again.',
+			'pointSeance.refusReseau' => 'Sending is not confirmed. Send again in a moment.',
+			'pointSeance.aFaireLigne' => ({required Object classe}) => 'End-of-session check ${classe}',
+			'pointSeance.aFaireIllisible' => 'The end-of-session checks to write could not be read. Tap to reload.',
+			'pointSeance.aTerminerAide' => 'The end-of-session check takes less than 20 seconds. As long as it is missing, the month\'s pay waits.',
+			'pointSeance.rappel' => 'End-of-session checks are waiting to be written',
+			'pointSeance.revenus.titre' => 'Payment waiting for the end-of-session check',
+			'pointSeance.revenus.phrase' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'The end-of-session check is missing for ${n} session this month. The amount is calculated; it is paid to you as soon as the check is written.', other: 'The end-of-session check is missing for ${n} sessions this month. The amount is calculated; it is paid to you as soon as the checks are written.', ), 
+			'pointSeance.direction.statut' => 'Waiting for the check',
+			'pointSeance.direction.source' => 'End-of-session check to write',
+			'pointSeance.direction.phrase' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Payment on hold: the end-of-session check is missing for ${n} session. The teacher writes it from “To finish”.', other: 'Payment on hold: the end-of-session check is missing for ${n} sessions. The teacher writes them from “To finish”.', ), 
+			'pointSeance.direction.wise' => 'End-of-session check missing, month\'s payment on hold',
+			'pointSeance.direction.noter' => 'This month cannot be paid yet: an end-of-session check is missing. As soon as the teacher has written it, record the payment.',
+			'historiqueSeances.titre' => 'Session history',
+			'historiqueSeances.aRenforcerDepuis' => ({required Object mois, required Object numero}) => 'Needs reinforcing since the class of ${mois} ${numero}',
+			'historiqueSeances.rienARenforcer' => 'Nothing to reinforce',
+			'historiqueSeances.acquisCompte' => ({required Object n}) => '“Acquired” observations at this stage: ${n}',
+			'historiqueSeances.travailCible' => ({required Object mois, required Object numero}) => 'Before the next class: review what was studied in the class of ${mois} ${numero}.',
+			'historiqueSeances.travailRelire' => 'Before the next class: reread what was studied.',
+			'historiqueSeances.deuxDeSuite' => '“Needs reinforcing” at two end-of-session checks in a row.',
+			'historiqueSeances.date' => ({required Object jour, required Object mois, required Object numero}) => '${jour} ${mois} ${numero}',
+			'historiqueSeances.present' => 'Present',
+			'historiqueSeances.partiel' => 'Present for part of it',
+			'historiqueSeances.absent' => 'Absent',
+			'historiqueSeances.inconnu' => 'Attendance not known yet',
+			'historiqueSeances.sansPoint' => 'End-of-session check not done yet',
+			'historiqueSeances.arret' => ({required Object page}) => 'The class stopped at page ${page}',
+			'historiqueSeances.ecoute' => 'Listened to on a passage already studied',
+			'historiqueSeances.noteDe' => ({required Object note}) => 'Teacher\'s note: ${note}',
+			'historiqueSeances.vide' => 'No past session yet.',
+			'historiqueSeances.illisible' => 'The session history could not be read. Tap to reload.',
 			'alertesServeur.notifications.versementManquant' => 'A pay transfer for last month is not recorded yet: pay is sent by the 5th at the latest.',
 			'alertesServeur.notifications.versementManquantUn' => ({required Object enseignant, required Object mois}) => 'No transfer is recorded for ${enseignant} for last month\'s pay (${mois}): pay is sent by the 5th at the latest.',
 			'alertesServeur.notifications.versementManquantPlusieurs' => ({required Object nombre, required Object mois}) => 'No transfer is recorded for ${nombre} teachers for last month\'s pay (${mois}): pay is sent by the 5th at the latest.',

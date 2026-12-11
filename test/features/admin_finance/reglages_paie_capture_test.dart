@@ -88,6 +88,7 @@ ObligationPayable _avec(ObligationPayable o, PartRemplacement? r) =>
       permissions: o.permissions,
       classes: o.classes,
       remplacement: r,
+      pointsManquants: o.pointsManquants,
     );
 
 const PartRemplacement _retenu = PartRemplacement(

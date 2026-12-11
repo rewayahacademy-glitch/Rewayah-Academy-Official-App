@@ -331,6 +331,14 @@ List<Widget> _alertes(ObligationPayable o, VoidCallback? onVoirProfil) {
         titre: libelleRaisonBlocage(RaisonBlocage.validationRequise),
         message: d.alerteLieeOperateur,
       ),
+    // POINT-DE-SEANCE (P7 du guide) : le versement attend les points de fin
+    // de seance de l'enseignant ; le montant, lui, est calcule.
+    if (o.pointsManquants > 0)
+      BandeauAttention(
+        key: const ValueKey<String>('detail-attente-point'),
+        titre: libellePaiementSortant(EtatPaiementSortant.attentePoint),
+        message: t.pointSeance.direction.phrase(n: o.pointsManquants),
+      ),
     if (o.etat == EtatPaiementSortant.echoue)
       BandeauAttention(
         titre: libellePaiementSortant(EtatPaiementSortant.echoue),

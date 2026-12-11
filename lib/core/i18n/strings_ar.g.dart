@@ -145,6 +145,8 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$horairesMinutes$ar horairesMinutes = _Traductions$horairesMinutes$ar._(_root);
 	@override late final _Traductions$vtDemandeRang$ar vtDemandeRang = _Traductions$vtDemandeRang$ar._(_root);
 	@override late final _Traductions$guidePrime$ar guidePrime = _Traductions$guidePrime$ar._(_root);
+	@override late final _Traductions$pointSeance$ar pointSeance = _Traductions$pointSeance$ar._(_root);
+	@override late final _Traductions$historiqueSeances$ar historiqueSeances = _Traductions$historiqueSeances$ar._(_root);
 	@override late final _Traductions$alertesServeur$ar alertesServeur = _Traductions$alertesServeur$ar._(_root);
 }
 
@@ -3168,6 +3170,90 @@ class _Traductions$guidePrime$ar extends Traductions$guidePrime$fr {
 
 	// Translations
 	@override late final _Traductions$guidePrime$notifications$ar notifications = _Traductions$guidePrime$notifications$ar._(_root);
+}
+
+// Path: pointSeance
+class _Traductions$pointSeance$ar extends Traductions$pointSeance$fr {
+	_Traductions$pointSeance$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'ملخّص نهاية الحصة';
+	@override String sousTitre({required Object classe, required Object jour, required Object numero, required Object mois}) => '⁨${classe}⁩، حصة ⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩';
+	@override String get intro => 'كل الحاضرين مسجَّلون «تابَع الدرس». المس فقط من «يحتاج إلى تقوية».';
+	@override String get paieAttend => 'ما دام هذا الملخّص ناقصًا، يبقى راتب الشهر معلَّقًا. لا يستغرق أكثر من 20 ثانية.';
+	@override String get arretTitre => 'أين توقّف الفصل';
+	@override String get arretPage => 'صفحة المصحف';
+	@override String get arretSalle => 'الصفحة التي سجّلتها القاعة أثناء الحصة. صحّحها عند الحاجة.';
+	@override String get arretSansPage => 'اتركها فارغة إن لم يبدأ الفصل القراءة في المصحف بعد.';
+	@override String arretDepart({required Object page}) => 'في الملخّص السابق، توقّف الفصل عند الصفحة ⁨${page}⁩.';
+	@override String arretLu({required Object page}) => 'الصفحة ⁨${page}⁩';
+	@override String get arretAucune => 'لم تُسجَّل أي صفحة';
+	@override String get pageInvalide => 'اكتب صفحة من المصحف، من 1 إلى 604، أو اتركها فارغة.';
+	@override String get tireTitre => 'من نستمع إليه اليوم';
+	@override String tireAide({required Object prenom}) => 'استمع إلى ⁨${prenom}⁩ في مقطع سبقت دراسته، من غير درس اليوم، ثم المس «مكتسَب» أو «يحتاج إلى تقوية».';
+	@override String reponseDe({required Object prenom}) => 'الإجابة عن ⁨${prenom}⁩';
+	@override String get aSuivi => 'تابَع الدرس';
+	@override String get aRenforcer => 'يحتاج إلى تقوية';
+	@override String get acquis => 'مكتسَب';
+	@override String get pasEcoute => 'لم يتّسع الوقت للاستماع إليه';
+	@override String get presentsTitre => 'الطلاب الحاضرون';
+	@override String horsPoint({required Object noms}) => 'غير مذكورين في الملخّص: ⁨${noms}⁩.';
+	@override String horsAbsent({required Object prenom}) => '⁨${prenom}⁩ (غائب)';
+	@override String horsPartiel({required Object prenom}) => '⁨${prenom}⁩ (حضر جزءًا من الحصة)';
+	@override String horsInconnu({required Object prenom}) => '⁨${prenom}⁩ (الحضور غير معروف بعد)';
+	@override String get noteLibelle => 'ملاحظة (اختيارية)';
+	@override String get noteAide => 'تقرؤها أنت والإدارة. لا تُعرض على الأسرة أبدًا.';
+	@override String get envoyer => 'إرسال الملخّص';
+	@override String get corriger => 'حفظ التصحيح';
+	@override String manqueTire({required Object prenom}) => 'لإرسال الملخّص، المس «مكتسَب» أو «يحتاج إلى تقوية» عن ⁨${prenom}⁩.';
+	@override String get envoyeTitre => 'تم إرسال الملخّص';
+	@override String envoyeCorrigible({required Object numero, required Object mois, required Object heure}) => 'يمكنك تصحيحه حتى ⁨${numero}⁩ ⁨${mois}⁩ الساعة ⁨${heure}⁩.';
+	@override String get envoyeFige => 'انتهت مهلة التصحيح. لتغيير إجابة، اكتب إلى الإدارة.';
+	@override String get pasEncoreEnvoye => 'لم يرسل المعلّم ملخّص هذه الحصة بعد.';
+	@override String get nonTenueTitre => 'الحصة لم تنتهِ بعد';
+	@override String get nonTenue => 'يُعَدّ الملخّص فور انتهاء الحصة. عُد إلى هنا بعد الدرس.';
+	@override String get aucunPresent => 'لم يحضر أي طالب نصف الحصة على الأقل. لا ملخّص مطلوب لهذه الحصة.';
+	@override String get erreur => 'تعذّرت قراءة ملخّص هذه الحصة. أعد المحاولة بعد لحظة.';
+	@override String get sansDonnees => 'ملخّص هذه الحصة';
+	@override String get refusDelai => 'انتهت مهلة التصحيح. لتغيير إجابة، اكتب إلى الإدارة.';
+	@override String get refusPresents => 'تغيّرت قائمة الحاضرين. أُعيدت قراءة الصفحة: راجع إجاباتك ثم أرسل من جديد.';
+	@override String get refusAcces => 'هذا الملخّص يخصّ معلّم الحصة. إن كنت أنت، سجّل الدخول من جديد ثم أعد المحاولة.';
+	@override String get refusReseau => 'لم يتأكّد الإرسال. أرسل من جديد بعد لحظة.';
+	@override String aFaireLigne({required Object classe}) => 'ملخّص نهاية حصة ⁨${classe}⁩';
+	@override String get aFaireIllisible => 'تعذّرت قراءة ملخّصات نهاية الحصص المطلوبة. المس لإعادة القراءة.';
+	@override String get aTerminerAide => 'ملخّص نهاية الحصة لا يستغرق أكثر من 20 ثانية. ما دام ناقصًا، يبقى راتب الشهر معلَّقًا.';
+	@override String get rappel => 'ملخّصات نهاية حصص تنتظر الكتابة';
+	@override late final _Traductions$pointSeance$revenus$ar revenus = _Traductions$pointSeance$revenus$ar._(_root);
+	@override late final _Traductions$pointSeance$direction$ar direction = _Traductions$pointSeance$direction$ar._(_root);
+}
+
+// Path: historiqueSeances
+class _Traductions$historiqueSeances$ar extends Traductions$historiqueSeances$fr {
+	_Traductions$historiqueSeances$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الحصص السابقة';
+	@override String aRenforcerDepuis({required Object numero, required Object mois}) => 'يحتاج إلى تقوية منذ درس ⁨${numero}⁩ ⁨${mois}⁩';
+	@override String get rienARenforcer => 'لا شيء يحتاج إلى تقوية';
+	@override String acquisCompte({required Object n}) => 'ملاحظات «مكتسَب» في هذه المرحلة: ⁨${n}⁩';
+	@override String travailCible({required Object numero, required Object mois}) => 'قبل الدرس القادم: مراجعة ما دُرس في درس ⁨${numero}⁩ ⁨${mois}⁩.';
+	@override String get travailRelire => 'قبل الدرس القادم: إعادة قراءة ما دُرس.';
+	@override String get deuxDeSuite => '«يحتاج إلى تقوية» في ملخّصين متتاليين.';
+	@override String date({required Object jour, required Object numero, required Object mois}) => '⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩';
+	@override String get present => 'حاضر';
+	@override String get partiel => 'حضر جزءًا من الحصة';
+	@override String get absent => 'غائب';
+	@override String get inconnu => 'الحضور غير معروف بعد';
+	@override String get sansPoint => 'ملخّص نهاية الحصة لم يُعَدّ بعد';
+	@override String arret({required Object page}) => 'توقّف الفصل عند الصفحة ⁨${page}⁩';
+	@override String get ecoute => 'استُمع إليه في مقطع سبقت دراسته';
+	@override String noteDe({required Object note}) => 'ملاحظة المعلّم: ⁨${note}⁩';
+	@override String get vide => 'لا حصص سابقة حتى الآن.';
+	@override String get illisible => 'تعذّرت قراءة الحصص السابقة. المس لإعادة القراءة.';
 }
 
 // Path: alertesServeur
@@ -16469,6 +16555,45 @@ class _Traductions$guidePrime$notifications$ar extends Traductions$guidePrime$no
 	@override String enseignantSortiNom({required Object enseignant, required Object classe}) => 'خرج ⁨${enseignant}⁩ من القاعة أثناء درس الفصل ⁨${classe}⁩.';
 }
 
+// Path: pointSeance.revenus
+class _Traductions$pointSeance$revenus$ar extends Traductions$pointSeance$revenus$fr {
+	_Traductions$pointSeance$revenus$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'صرف الراتب بانتظار ملخّص نهاية الحصة';
+	@override String phrase({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.',
+		one: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّص.',
+		two: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصتين من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.',
+		few: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصص من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.',
+		many: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.',
+		other: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.',
+	);
+}
+
+// Path: pointSeance.direction
+class _Traductions$pointSeance$direction$ar extends Traductions$pointSeance$direction$fr {
+	_Traductions$pointSeance$direction$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get statut => 'بانتظار الملخّص';
+	@override String get source => 'ملخّص نهاية الحصة لم يُكتب';
+	@override String phrase({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة. يكتبها المعلّم من «للإتمام».',
+		one: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة. يكتبه المعلّم من «للإتمام».',
+		two: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصتين. يكتبها المعلّم من «للإتمام».',
+		few: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصص. يكتبها المعلّم من «للإتمام».',
+		many: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة. يكتبها المعلّم من «للإتمام».',
+		other: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة. يكتبها المعلّم من «للإتمام».',
+	);
+	@override String get wise => 'ملخّص نهاية حصة ناقص، صرف الشهر معلَّق';
+	@override String get noter => 'لا يُصرف هذا الشهر بعد: ينقص ملخّص نهاية حصة. سجّل الصرف حين يكتبه المعلّم.';
+}
+
 // Path: alertesServeur.notifications
 class _Traductions$alertesServeur$notifications$ar extends Traductions$alertesServeur$notifications$fr {
 	_Traductions$alertesServeur$notifications$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -17261,7 +17386,7 @@ class _Traductions$salle$fin$enseignant$ar extends Traductions$salle$fin$enseign
 
 	// Translations
 	@override String get terminee => 'منتهية';
-	@override String get phrase => 'دفتر المتابعة جاهز بمعلومات الحصة.';
+	@override String get phrase => 'ملخّص نهاية الحصة بانتظارك. ما دام ناقصًا، يبقى راتب الشهر معلَّقًا.';
 	@override String get recapitulatif => 'ملخص الحصة';
 	@override String get fin => 'النهاية';
 	@override String connectes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
@@ -17275,12 +17400,12 @@ class _Traductions$salle$fin$enseignant$ar extends Traductions$salle$fin$enseign
 	@override String unConnecte({required Object n}) => 'الحاضرون: ⁨${n}⁩';
 	@override String inscrits({required Object n}) => 'من أصل ⁨${n}⁩';
 	@override String unInscrit({required Object n}) => 'من ⁨${n}⁩ مسجَّل';
-	@override String get cahierSeance => 'دفتر المتابعة';
-	@override String get cahierACompleter => 'بانتظار الإكمال';
-	@override String get ouvrirCahier => 'فتح دفتر المتابعة';
+	@override String get cahierSeance => 'ملخّص نهاية الحصة';
+	@override String get cahierACompleter => 'بانتظار الكتابة';
+	@override String get ouvrirCahier => 'كتابة ملخّص نهاية الحصة';
 	@override String get revenirJournee => 'العودة إلى يومي';
 	@override late final _Traductions$salle$fin$enseignant$recharge1$ar recharge1 = _Traductions$salle$fin$enseignant$recharge1$ar._(_root);
-	@override String get erreurCahier => 'تعذّر فتح دفتر المتابعة الآن. أعد المحاولة بعد لحظة.';
+	@override String get erreurCahier => 'تعذّر فتح ملخّص نهاية الحصة الآن. أعد المحاولة بعد لحظة.';
 }
 
 // Path: salle.informationControle.e1
@@ -30460,7 +30585,7 @@ class _Traductions$salle$fin$enseignant$recharge1$ar extends Traductions$salle$f
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get erreurCahier => 'لا يُفتح دفتر التسليم من هذه الشاشة. عُد إلى يومك، وستملؤه من بطاقة الحصة.';
+	@override String get erreurCahier => 'لا يُفتح ملخّص نهاية الحصة من هذه الشاشة. عُد إلى يومك، وستكتبه من «للإتمام».';
 }
 
 // Path: enseignant.journee.absence.etats
@@ -38269,19 +38394,19 @@ extension on TraductionsAr {
 			'salle.fin.titreGuidee' => 'انتهت الحصة.',
 			'salle.fin.retourAccueil' => 'العودة إلى الصفحة الرئيسية',
 			'salle.fin.enseignant.terminee' => 'منتهية',
-			'salle.fin.enseignant.phrase' => 'دفتر المتابعة جاهز بمعلومات الحصة.',
+			'salle.fin.enseignant.phrase' => 'ملخّص نهاية الحصة بانتظارك. ما دام ناقصًا، يبقى راتب الشهر معلَّقًا.',
 			'salle.fin.enseignant.recapitulatif' => 'ملخص الحصة',
 			'salle.fin.enseignant.fin' => 'النهاية',
 			'salle.fin.enseignant.connectes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'الطلاب المتصلون: ⁨${n}⁩', one: 'الحاضرون: ⁨${n}⁩', two: 'الطلاب المتصلون: ⁨${n}⁩', few: 'الطلاب المتصلون: ⁨${n}⁩', many: 'الطلاب المتصلون: ⁨${n}⁩', other: 'الحاضرون: ⁨${n}⁩', ), 
 			'salle.fin.enseignant.unConnecte' => ({required Object n}) => 'الحاضرون: ⁨${n}⁩',
 			'salle.fin.enseignant.inscrits' => ({required Object n}) => 'من أصل ⁨${n}⁩',
 			'salle.fin.enseignant.unInscrit' => ({required Object n}) => 'من ⁨${n}⁩ مسجَّل',
-			'salle.fin.enseignant.cahierSeance' => 'دفتر المتابعة',
-			'salle.fin.enseignant.cahierACompleter' => 'بانتظار الإكمال',
-			'salle.fin.enseignant.ouvrirCahier' => 'فتح دفتر المتابعة',
+			'salle.fin.enseignant.cahierSeance' => 'ملخّص نهاية الحصة',
+			'salle.fin.enseignant.cahierACompleter' => 'بانتظار الكتابة',
+			'salle.fin.enseignant.ouvrirCahier' => 'كتابة ملخّص نهاية الحصة',
 			'salle.fin.enseignant.revenirJournee' => 'العودة إلى يومي',
-			'salle.fin.enseignant.recharge1.erreurCahier' => 'لا يُفتح دفتر التسليم من هذه الشاشة. عُد إلى يومك، وستملؤه من بطاقة الحصة.',
-			'salle.fin.enseignant.erreurCahier' => 'تعذّر فتح دفتر المتابعة الآن. أعد المحاولة بعد لحظة.',
+			'salle.fin.enseignant.recharge1.erreurCahier' => 'لا يُفتح ملخّص نهاية الحصة من هذه الشاشة. عُد إلى يومك، وستكتبه من «للإتمام».',
+			'salle.fin.enseignant.erreurCahier' => 'تعذّر فتح ملخّص نهاية الحصة الآن. أعد المحاولة بعد لحظة.',
 			'salle.fin.quitteTitreGuidee' => 'لقد غادرت الحصة.',
 			'salle.fin.accesRetireTitreGuidee' => 'انتهى وصولك إلى هذه الحصة.',
 			'salle.micro' => 'الميكروفون',
@@ -54316,6 +54441,79 @@ extension on TraductionsAr {
 			'guidePrime.notifications.classeARetirerNom' => ({required Object enseignant, required Object classe}) => 'استُبدل المعلّم ⁨${enseignant}⁩ كثيرًا دون إبلاغ: يُسند الفصل ⁨${classe}⁩ إلى معلّم آخر.',
 			'guidePrime.notifications.enseignantSorti' => 'خرج معلّم من قاعته أثناء درسه.',
 			'guidePrime.notifications.enseignantSortiNom' => ({required Object enseignant, required Object classe}) => 'خرج ⁨${enseignant}⁩ من القاعة أثناء درس الفصل ⁨${classe}⁩.',
+			'pointSeance.titre' => 'ملخّص نهاية الحصة',
+			'pointSeance.sousTitre' => ({required Object classe, required Object jour, required Object numero, required Object mois}) => '⁨${classe}⁩، حصة ⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩',
+			'pointSeance.intro' => 'كل الحاضرين مسجَّلون «تابَع الدرس». المس فقط من «يحتاج إلى تقوية».',
+			'pointSeance.paieAttend' => 'ما دام هذا الملخّص ناقصًا، يبقى راتب الشهر معلَّقًا. لا يستغرق أكثر من 20 ثانية.',
+			'pointSeance.arretTitre' => 'أين توقّف الفصل',
+			'pointSeance.arretPage' => 'صفحة المصحف',
+			'pointSeance.arretSalle' => 'الصفحة التي سجّلتها القاعة أثناء الحصة. صحّحها عند الحاجة.',
+			'pointSeance.arretSansPage' => 'اتركها فارغة إن لم يبدأ الفصل القراءة في المصحف بعد.',
+			'pointSeance.arretDepart' => ({required Object page}) => 'في الملخّص السابق، توقّف الفصل عند الصفحة ⁨${page}⁩.',
+			'pointSeance.arretLu' => ({required Object page}) => 'الصفحة ⁨${page}⁩',
+			'pointSeance.arretAucune' => 'لم تُسجَّل أي صفحة',
+			'pointSeance.pageInvalide' => 'اكتب صفحة من المصحف، من 1 إلى 604، أو اتركها فارغة.',
+			'pointSeance.tireTitre' => 'من نستمع إليه اليوم',
+			'pointSeance.tireAide' => ({required Object prenom}) => 'استمع إلى ⁨${prenom}⁩ في مقطع سبقت دراسته، من غير درس اليوم، ثم المس «مكتسَب» أو «يحتاج إلى تقوية».',
+			'pointSeance.reponseDe' => ({required Object prenom}) => 'الإجابة عن ⁨${prenom}⁩',
+			'pointSeance.aSuivi' => 'تابَع الدرس',
+			'pointSeance.aRenforcer' => 'يحتاج إلى تقوية',
+			'pointSeance.acquis' => 'مكتسَب',
+			'pointSeance.pasEcoute' => 'لم يتّسع الوقت للاستماع إليه',
+			'pointSeance.presentsTitre' => 'الطلاب الحاضرون',
+			'pointSeance.horsPoint' => ({required Object noms}) => 'غير مذكورين في الملخّص: ⁨${noms}⁩.',
+			'pointSeance.horsAbsent' => ({required Object prenom}) => '⁨${prenom}⁩ (غائب)',
+			'pointSeance.horsPartiel' => ({required Object prenom}) => '⁨${prenom}⁩ (حضر جزءًا من الحصة)',
+			'pointSeance.horsInconnu' => ({required Object prenom}) => '⁨${prenom}⁩ (الحضور غير معروف بعد)',
+			'pointSeance.noteLibelle' => 'ملاحظة (اختيارية)',
+			'pointSeance.noteAide' => 'تقرؤها أنت والإدارة. لا تُعرض على الأسرة أبدًا.',
+			'pointSeance.envoyer' => 'إرسال الملخّص',
+			'pointSeance.corriger' => 'حفظ التصحيح',
+			'pointSeance.manqueTire' => ({required Object prenom}) => 'لإرسال الملخّص، المس «مكتسَب» أو «يحتاج إلى تقوية» عن ⁨${prenom}⁩.',
+			'pointSeance.envoyeTitre' => 'تم إرسال الملخّص',
+			'pointSeance.envoyeCorrigible' => ({required Object numero, required Object mois, required Object heure}) => 'يمكنك تصحيحه حتى ⁨${numero}⁩ ⁨${mois}⁩ الساعة ⁨${heure}⁩.',
+			'pointSeance.envoyeFige' => 'انتهت مهلة التصحيح. لتغيير إجابة، اكتب إلى الإدارة.',
+			'pointSeance.pasEncoreEnvoye' => 'لم يرسل المعلّم ملخّص هذه الحصة بعد.',
+			_ => null,
+		} ?? switch (path) {
+			'pointSeance.nonTenueTitre' => 'الحصة لم تنتهِ بعد',
+			'pointSeance.nonTenue' => 'يُعَدّ الملخّص فور انتهاء الحصة. عُد إلى هنا بعد الدرس.',
+			'pointSeance.aucunPresent' => 'لم يحضر أي طالب نصف الحصة على الأقل. لا ملخّص مطلوب لهذه الحصة.',
+			'pointSeance.erreur' => 'تعذّرت قراءة ملخّص هذه الحصة. أعد المحاولة بعد لحظة.',
+			'pointSeance.sansDonnees' => 'ملخّص هذه الحصة',
+			'pointSeance.refusDelai' => 'انتهت مهلة التصحيح. لتغيير إجابة، اكتب إلى الإدارة.',
+			'pointSeance.refusPresents' => 'تغيّرت قائمة الحاضرين. أُعيدت قراءة الصفحة: راجع إجاباتك ثم أرسل من جديد.',
+			'pointSeance.refusAcces' => 'هذا الملخّص يخصّ معلّم الحصة. إن كنت أنت، سجّل الدخول من جديد ثم أعد المحاولة.',
+			'pointSeance.refusReseau' => 'لم يتأكّد الإرسال. أرسل من جديد بعد لحظة.',
+			'pointSeance.aFaireLigne' => ({required Object classe}) => 'ملخّص نهاية حصة ⁨${classe}⁩',
+			'pointSeance.aFaireIllisible' => 'تعذّرت قراءة ملخّصات نهاية الحصص المطلوبة. المس لإعادة القراءة.',
+			'pointSeance.aTerminerAide' => 'ملخّص نهاية الحصة لا يستغرق أكثر من 20 ثانية. ما دام ناقصًا، يبقى راتب الشهر معلَّقًا.',
+			'pointSeance.rappel' => 'ملخّصات نهاية حصص تنتظر الكتابة',
+			'pointSeance.revenus.titre' => 'صرف الراتب بانتظار ملخّص نهاية الحصة',
+			'pointSeance.revenus.phrase' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', one: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّص.', two: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصتين من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', few: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصص من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', many: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', other: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', ), 
+			'pointSeance.direction.statut' => 'بانتظار الملخّص',
+			'pointSeance.direction.source' => 'ملخّص نهاية الحصة لم يُكتب',
+			'pointSeance.direction.phrase' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة. يكتبها المعلّم من «للإتمام».', one: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة. يكتبه المعلّم من «للإتمام».', two: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصتين. يكتبها المعلّم من «للإتمام».', few: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصص. يكتبها المعلّم من «للإتمام».', many: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة. يكتبها المعلّم من «للإتمام».', other: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة. يكتبها المعلّم من «للإتمام».', ), 
+			'pointSeance.direction.wise' => 'ملخّص نهاية حصة ناقص، صرف الشهر معلَّق',
+			'pointSeance.direction.noter' => 'لا يُصرف هذا الشهر بعد: ينقص ملخّص نهاية حصة. سجّل الصرف حين يكتبه المعلّم.',
+			'historiqueSeances.titre' => 'الحصص السابقة',
+			'historiqueSeances.aRenforcerDepuis' => ({required Object numero, required Object mois}) => 'يحتاج إلى تقوية منذ درس ⁨${numero}⁩ ⁨${mois}⁩',
+			'historiqueSeances.rienARenforcer' => 'لا شيء يحتاج إلى تقوية',
+			'historiqueSeances.acquisCompte' => ({required Object n}) => 'ملاحظات «مكتسَب» في هذه المرحلة: ⁨${n}⁩',
+			'historiqueSeances.travailCible' => ({required Object numero, required Object mois}) => 'قبل الدرس القادم: مراجعة ما دُرس في درس ⁨${numero}⁩ ⁨${mois}⁩.',
+			'historiqueSeances.travailRelire' => 'قبل الدرس القادم: إعادة قراءة ما دُرس.',
+			'historiqueSeances.deuxDeSuite' => '«يحتاج إلى تقوية» في ملخّصين متتاليين.',
+			'historiqueSeances.date' => ({required Object jour, required Object numero, required Object mois}) => '⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩',
+			'historiqueSeances.present' => 'حاضر',
+			'historiqueSeances.partiel' => 'حضر جزءًا من الحصة',
+			'historiqueSeances.absent' => 'غائب',
+			'historiqueSeances.inconnu' => 'الحضور غير معروف بعد',
+			'historiqueSeances.sansPoint' => 'ملخّص نهاية الحصة لم يُعَدّ بعد',
+			'historiqueSeances.arret' => ({required Object page}) => 'توقّف الفصل عند الصفحة ⁨${page}⁩',
+			'historiqueSeances.ecoute' => 'استُمع إليه في مقطع سبقت دراسته',
+			'historiqueSeances.noteDe' => ({required Object note}) => 'ملاحظة المعلّم: ⁨${note}⁩',
+			'historiqueSeances.vide' => 'لا حصص سابقة حتى الآن.',
+			'historiqueSeances.illisible' => 'تعذّرت قراءة الحصص السابقة. المس لإعادة القراءة.',
 			'alertesServeur.notifications.versementManquant' => 'لم يُسجَّل بعدُ تحويل راتب الشهر الماضي: يُصرف الراتب في اليوم الخامس على الأكثر.',
 			'alertesServeur.notifications.versementManquantUn' => ({required Object enseignant, required Object mois}) => 'لم يُسجَّل أي تحويل للمعلّم ⁨${enseignant}⁩ عن راتب ⁨${mois}⁩: يُصرف الراتب في اليوم الخامس على الأكثر.',
 			'alertesServeur.notifications.versementManquantPlusieurs' => ({required Object nombre, required Object mois}) => 'لم يُسجَّل أي تحويل لعدد ⁨${nombre}⁩ من المعلّمين عن راتب ⁨${mois}⁩: يُصرف الراتب في اليوم الخامس على الأكثر.',

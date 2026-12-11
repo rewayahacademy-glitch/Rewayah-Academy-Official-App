@@ -36,6 +36,7 @@ class ObligationPayable {
     this.permissions = PermissionsFinance.lectureSeule,
     this.classes = const <String>[],
     this.remplacement,
+    this.pointsManquants = 0,
   });
 
   /// L'identifiant.
@@ -82,6 +83,10 @@ class ObligationPayable {
   /// La part des remplacements du mois (P5 du guide), quand l'enseignant en
   /// a fait ou en a en report ; `null` sinon.
   final PartRemplacement? remplacement;
+
+  /// Le nombre de seances du mois dont le point de fin de seance manque
+  /// (POINT-DE-SEANCE, P7 du guide) : au-dessus de 0, le versement attend.
+  final int pointsManquants;
 }
 
 /// La part des remplacements d'un enseignant pour un mois (PAIE-SUITE,

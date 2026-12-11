@@ -7,6 +7,10 @@
 -- Rejoué sur une base neuve, après stub_auth.sql et toutes les migrations. Tout est annulé à la fin.
 -- Un échec lève 'ADULTE-STANDARD ROUGE : ...'. Données de test seulement, aucun nom réel.
 BEGIN;
+-- SCENARIOS-ROUGES (11/12/2026) : le stub d'Auth (stub_auth.sql) n'a pas auth.users.created_at, que le pas 4
+-- ecrit (comme la vraie table d'Auth). Sur une base neuve, le scenario ne passait qu'apres un autre scenario qui
+-- l'ajoute ; il l'ajoute lui-meme, comme scenarios_admission_fiches_auto.sql (annule a la fin).
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS created_at timestamptz;
 
 INSERT INTO auth.users (id, email) VALUES
   ('ad500000-0000-4000-8000-000000000001', 'adulte-std-tuteur@example.test'),
