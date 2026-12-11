@@ -19407,6 +19407,9 @@ class Traductions$tuteur$accueil$fr {
 	/// fr: 'Ajoutez un profil élève pour choisir une classe et suivre ses séances.'
 	String get foyerVidePhrase => 'Ajoutez un profil élève pour choisir une classe et suivre ses séances.';
 
+	/// fr: 'À faire'
+	String get aFaireTitre => 'À faire';
+
 	/// fr: 'Ouvrir mon espace élève'
 	String get ouvrirEspaceEleve => 'Ouvrir mon espace élève';
 
@@ -77911,6 +77914,7 @@ extension on Traductions {
 			'tuteur.accueil.financesPhrase' => 'Solde, prochain débit et ce qu\'il reste à financer.',
 			'tuteur.accueil.foyerVideTitre' => 'Aucun profil élève pour l\'instant',
 			'tuteur.accueil.foyerVidePhrase' => 'Ajoutez un profil élève pour choisir une classe et suivre ses séances.',
+			'tuteur.accueil.aFaireTitre' => 'À faire',
 			'tuteur.accueil.ouvrirEspaceEleve' => 'Ouvrir mon espace élève',
 			'tuteur.accueil.autreAppareilFeuille.phrase' => 'Votre compte vous suit sur tous vos appareils. Sur l\'autre appareil, ouvrez l\'application à cette adresse, puis connectez-vous avec la même adresse de connexion.',
 			'tuteur.accueil.autreAppareilFeuille.aucunCode' => 'Aucun code à saisir : c\'est votre propre compte.',
