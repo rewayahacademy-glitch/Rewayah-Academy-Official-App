@@ -10288,9 +10288,6 @@
       "voirTout": "Voir tout",
       "voirToutPage": "Voir tout dans la page des notifications",
       "ouvrirLien": "Ouvrir le lien",
-      "voirOriginal": "Voir le texte original",
-      "voirTraduction": "Voir la traduction",
-      "traduite": "Traduite automatiquement",
       "retourListe": "Retour aux notifications",
       "hier": "Hier",
       "videToutTitre": "Rien de nouveau",
@@ -12219,7 +12216,9 @@
         "focus": "Focus",
         "choisir": "Mode de lecture",
         "versets": "v. {debut} à {fin}",
-        "versetsEntre": "{debut} à {fin}"
+        "versetsEntre": "{debut} à {fin}",
+        "unePage": "Une page",
+        "deuxPages": "Deux pages"
       },
       "mushaf": {
         "coteDroite": "Page de droite",
@@ -12250,10 +12249,16 @@
         "ouvrir": "Aller à une page",
         "champ": "Page, sourate, juz ou référence",
         "indice": "Par exemple 18, Al-Kahf, juz 15, 2:255",
-        "limite": "La recherche porte sur les numéros de page, les références et les noms de sourate. La recherche dans le texte du Coran n'est pas encore disponible.",
+        "limite": "La recherche porte sur les numéros de page, les juz, les références et les noms de sourate.",
         "aucunResultat": "Aucune référence trouvée",
         "aucunResultatDetail": "Essayez un numéro de page, un nom de sourate, ou une référence comme 2:255.",
-        "pageNumero": "Page {page}"
+        "pageNumero": "Page {page}",
+        "onglets": {
+          "choisir": "Parcourir",
+          "sourates": "Sourates",
+          "juz": "Juz",
+          "marquePages": "Signets"
+        }
       },
       "sommaire": {
         "titre": "Sourates",
@@ -12263,6 +12268,25 @@
         "indisponibleDetail": "La connexion a peut-être été coupée.",
         "absent": "Le texte du Coran n'est pas installé",
         "absentDetail": "Il n'y a rien à afficher."
+      },
+      "marquePages": {
+        "poser": "Poser un marque-page sur cette page",
+        "retirer": "Retirer le marque-page de cette page",
+        "pose": "Marque-page posé",
+        "retire": "Marque-page retiré",
+        "vide": "Aucun marque-page",
+        "videDetail": "Touchez le marque-page en haut de l'écran, ou un verset, pour en poser un.",
+        "surAppareil": "Gardés sur cet appareil seulement.",
+        "reprise": "Reprise, page {page}",
+        "retirerUn": "Retirer le marque-page, {lieu}"
+      },
+      "menuVerset": {
+        "titre": "{sourate}, verset {verset}",
+        "marquer": "Poser un marque-page ici",
+        "demarquer": "Retirer ce marque-page",
+        "agrandir": "Lire ce verset en grand",
+        "copier": "Copier la référence {reference}",
+        "copie": "Référence {reference} copiée"
       },
       "reprise": {
         "groupe": "Reprendre le cours",
@@ -16983,7 +17007,7 @@
         "sujetAide": "120 caractères au plus.",
         "corps": "Message",
         "corpsAide": "Texte simple, 5000 caractères au plus. Une ligne vide fait un nouveau paragraphe.",
-        "traduction": "Chaque destinataire le reçoit dans sa langue : le message est traduit automatiquement à l'envoi.",
+        "traduction": "Chaque destinataire le reçoit tel que vous l'avez écrit : le message n'est pas traduit.",
         "envoyer": "Envoyer le message",
         "erreurCategories": "Les catégories n'ont pas pu être chargées. Réessayez.",
         "sansDonneesCategories": "Les catégories n'ont pas pu être chargées",

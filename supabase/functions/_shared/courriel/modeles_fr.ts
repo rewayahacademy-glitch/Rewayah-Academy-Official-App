@@ -579,9 +579,9 @@ export const MODELES: Record<string, Fabrique> = {
   },
   // B3.1 (Boucle 3) : les candidats des formulaires Google, prevenus de ce qui
   // va se passer. Texte valide par le directeur le 24/10/2026, mot pour mot :
-  // docs/current/CANDIDATURES/COURRIEL_ATTENTE_2026-10-24.md. Ecrit une seule
-  // fois, en francais : chaque candidat le recoit traduit dans sa langue a
-  // l'envoi (traduction.ts), jamais trois langues dans un message. Categorie
+  // docs/current/CANDIDATURES/COURRIEL_ATTENTE_2026-10-24.md. Ecrit a la main
+  // dans chaque langue (aucune traduction automatique depuis le 11/12/2026),
+  // jamais trois langues dans un message. Campagne close le 29/10 : plus aucun envoi. Categorie
   // `recrutement`, non essentielle : lien de desinscription en un clic.
   attente_candidat: () => {
     const sujet = 'Votre candidature pour enseigner à Rewayah Academy : où nous en sommes'
@@ -662,4 +662,5 @@ export const FRANCAIS: LangueEcrite = {
   raisons: RAISON,
   desinscription: 'Ne plus recevoir ces e-mails',
   guide: GUIDE_FR,
+  ecritEn: (n) => n ? `Ce message a été écrit en ${n} ; il vous est envoyé tel quel.` : 'Ce message vous est envoyé tel qu’il a été écrit, dans sa langue d’origine.',
 }

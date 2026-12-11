@@ -2,11 +2,10 @@
 -- (migration 20261130976000_annonces_fermer_traduire.sql ; DECISION-ANNONCES-NOTIFS-2026-11-21.md, section 2).
 --
 -- Prouve :
---   1. a l'envoi, chaque annonce generale entre en file de traduction (fr, en, ar) ;
---   2. le travailleur (service_role) reserve, consigne : la langue d'ecriture devient « originale »,
---      les autres « faite » ; un echec se rejoue plus tard, jamais tout de suite ;
---   3. le lecteur recoit le texte dans la langue demandee, puis dans celle de son compte, l'original a
---      cote ; sans traduction, l'original (jamais un vide), traduite = faux ;
+--   1. a l'envoi, plus aucune annonce n'entre en file de traduction (ANNONCES-SANS-GOOGLE, 11/12/2026) ;
+--   2. (supprime : la reservation du travailleur ne sert plus ; ses fonctions restent, inutilisees) ;
+--   3. le lecteur recoit toujours l'original, quelle que soit la langue demandee ou celle de son compte,
+--      traduite = faux ;
 --   4. fermer : l'annonce quitte le fil « non fermees », reste dans « toutes » avec fermee = vrai ;
 --      fermer deux fois et rouvrir deux fois ne changent rien de plus ; rouvrir la rend au fil ;
 --      la fermeture d'une personne ne ferme rien chez une autre ;
@@ -103,88 +102,32 @@ CREATE TEMP TABLE a AS SELECT (SELECT (r ->> 'id')::uuid FROM envoi_1) AS a1,
                               (SELECT (r ->> 'id')::uuid FROM envoi_2) AS a2;
 GRANT SELECT ON a TO authenticated, anon, service_role;
 SELECT pg_temp.vrai(
-  (SELECT count(*) FROM public.com_annonce_traductions t, a
-    WHERE t.annonce_id IN (a.a1, a.a2) AND t.etat = 'a_faire') = 6,
-  '1. deux annonces envoyees : six langues a traduire (fr, en, ar chacune)');
+  (SELECT count(*) FROM public.com_annonce_traductions t, a WHERE t.annonce_id IN (a.a1, a.a2)) = 0,
+  '1. ANNONCES-SANS-GOOGLE (20261211240000) : une annonce envoyee n''entre plus en file de traduction');
 
 -- ------------------------------------------------------------------
--- 2. Le travailleur traduit l'annonce 1 ; l'annonce 2 echoue
--- ------------------------------------------------------------------
-SELECT pg_temp.vrai(pg_temp.refus('SELECT public.com_annonce_traductions_reserver(5)') = '42501',
-  '2. sans role de service, la reservation est refusee');
-SELECT pg_temp.en_tant_que_service();
-SET LOCAL ROLE service_role;
-CREATE TEMP TABLE reserve_1 AS SELECT public.com_annonce_traductions_reserver(5) AS r;
-SELECT pg_temp.vrai(
-  (SELECT jsonb_array_length(r) FROM reserve_1) >= 2
-  AND (SELECT x -> 'langues' FROM reserve_1, jsonb_array_elements(r) x, a
-        WHERE (x ->> 'annonce_id')::uuid = a.a1) = '["ar", "en", "fr"]'::jsonb
-  AND (SELECT x ->> 'texte' FROM reserve_1, jsonb_array_elements(r) x, a
-        WHERE (x ->> 'annonce_id')::uuid = a.a1) = 'La rentree est lundi.',
-  '2. la reservation rend le texte et les trois langues');
-SELECT pg_temp.vrai(
-  (SELECT jsonb_array_length(public.com_annonce_traductions_reserver(5))) = 0,
-  '2. une annonce reservee ne se reserve pas deux fois');
-SELECT pg_temp.vrai(
-  public.com_annonce_traduction_consigner((SELECT a1 FROM a), 'fr',
-    '{"en": {"titre": "Back to school", "texte": "School starts on Monday."},
-      "ar": {"titre": "العودة", "texte": "تبدأ الدراسة يوم الاثنين."}}'::jsonb, NULL) = 0,
-  '2. annonce 1 : plus rien a faire');
-SELECT pg_temp.vrai(
-  public.com_annonce_traduction_consigner((SELECT a2 FROM a), NULL, NULL,
-    'configuration absente : GOOGLE_TRADUCTION_CLE') = 3,
-  '2. annonce 2 : echec, trois langues encore a faire');
-SELECT pg_temp.vrai(
-  (SELECT jsonb_array_length(public.com_annonce_traductions_reserver(5))) = 0,
-  '2. un echec ne se rejoue pas tout de suite');
-RESET ROLE;
-SELECT pg_temp.vrai(
-  (SELECT etat FROM public.com_annonce_traductions t, a WHERE t.annonce_id = a.a1 AND t.langue = 'fr') = 'originale'
-  AND (SELECT etat FROM public.com_annonce_traductions t, a WHERE t.annonce_id = a.a1 AND t.langue = 'en') = 'faite'
-  AND (SELECT bool_and(etat = 'a_faire' AND prochain_essai > now() AND derniere_erreur LIKE 'configuration absente%')
-         FROM public.com_annonce_traductions t, a WHERE t.annonce_id = a.a2),
-  '2. etats : originale, faite ; l''echec garde sa cause et sa prochaine date');
-
--- ------------------------------------------------------------------
--- 3. La langue du lecteur, l'original a cote, jamais vide
+-- 3. Plus de traduction : l'original, dans la langue d'ecriture, pour tout le monde
 -- ------------------------------------------------------------------
 SELECT pg_temp.en_tant_que(pg_temp.u('e2')::text, 'student');
 SET LOCAL ROLE authenticated;
 CREATE TEMP TABLE fil_en AS SELECT public.com_mes_annonces(20, NULL, 'en', false) AS f;
 SELECT pg_temp.vrai(
-  (SELECT pg_temp.une(f, a.a1) ->> 'texte' FROM fil_en, a) = 'School starts on Monday.'
-  AND (SELECT pg_temp.une(f, a.a1) ->> 'titre' FROM fil_en, a) = 'Back to school'
+  (SELECT pg_temp.une(f, a.a1) ->> 'texte' FROM fil_en, a) = 'La rentree est lundi.'
+  AND (SELECT pg_temp.une(f, a.a1) ->> 'titre' FROM fil_en, a) = 'Rentree'
   AND (SELECT pg_temp.une(f, a.a1) ->> 'texte_original' FROM fil_en, a) = 'La rentree est lundi.'
-  AND (SELECT pg_temp.une(f, a.a1) ->> 'titre_original' FROM fil_en, a) = 'Rentree'
-  AND (SELECT pg_temp.une(f, a.a1) ->> 'langue_originale' FROM fil_en, a) = 'fr'
-  AND (SELECT (pg_temp.une(f, a.a1) ->> 'traduite')::boolean FROM fil_en, a)
+  AND (SELECT (pg_temp.une(f, a.a1) ->> 'traduite')::boolean FROM fil_en, a) = false
   AND (SELECT (pg_temp.une(f, a.a1) ->> 'fermee')::boolean FROM fil_en, a) = false,
-  '3. en anglais : le texte traduit, l''original et sa langue a cote');
+  '3. meme en demandant l''anglais : l''original, traduite = faux');
 SELECT pg_temp.vrai(
   (SELECT pg_temp.une(f, a.a2) ->> 'texte' FROM fil_en, a) = 'Les horaires changent.'
-  AND (SELECT (pg_temp.une(f, a.a2) ->> 'traduite')::boolean FROM fil_en, a) = false
-  AND (SELECT pg_temp.une(f, a.a2) -> 'langue_originale' FROM fil_en, a) = 'null'::jsonb,
-  '3. sans traduction : l''original, jamais un vide, traduite = faux');
-SELECT pg_temp.vrai(
-  (SELECT pg_temp.une(public.com_mes_annonces(20, NULL, 'fr', false), a.a1) ->> 'texte' FROM a) = 'La rentree est lundi.'
-  AND (SELECT (pg_temp.une(public.com_mes_annonces(20, NULL, 'fr', false), a.a1) ->> 'traduite')::boolean FROM a) = false,
-  '3. dans la langue d''ecriture : l''original, traduite = faux');
+  AND (SELECT (pg_temp.une(f, a.a2) ->> 'traduite')::boolean FROM fil_en, a) = false,
+  '3. l''autre annonce aussi : l''original, jamais un vide');
 RESET ROLE;
--- La langue du compte sert quand l'ecran n'en demande pas.
 UPDATE public.profiles SET langue_communication = 'ar' WHERE id = pg_temp.u('e2');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(
-  (SELECT pg_temp.une(public.com_mes_annonces(20), a.a1) ->> 'texte' FROM a) = 'تبدأ الدراسة يوم الاثنين.',
-  '3. sans langue demandee : celle du compte (ar)');
-SELECT pg_temp.vrai(
-  (SELECT pg_temp.une(public.com_mes_annonces(20, NULL, 'xx', false), a.a1) ->> 'texte' FROM a) = 'تبدأ الدراسة يوم الاثنين.',
-  '3. une langue inconnue est ignoree : celle du compte');
-RESET ROLE;
-UPDATE public.profiles SET langue_communication = 'es' WHERE id = pg_temp.u('e2');
-SET LOCAL ROLE authenticated;
-SELECT pg_temp.vrai(
   (SELECT pg_temp.une(public.com_mes_annonces(20), a.a1) ->> 'texte' FROM a) = 'La rentree est lundi.',
-  '3. un compte dans une langue non servie (es) recoit l''original');
+  '3. un compte en arabe recoit l''original, pas une traduction');
 
 -- ------------------------------------------------------------------
 -- 4. Fermer, rouvrir

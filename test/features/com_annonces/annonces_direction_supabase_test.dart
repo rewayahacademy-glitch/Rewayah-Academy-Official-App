@@ -1,5 +1,5 @@
 // ANNONCES-SERVEUR (21/11/2026, DECISION-ANNONCES-NOTIFS-2026-11-21.md §2) :
-// l'adaptateur lit le contrat du fil pagine et traduit, ferme et rouvre ; il
+// l'adaptateur lit le contrat du fil pagine (sans traduction depuis le 11/12/2026), ferme et rouvre ; il
 // retombe sur l'ancien fil tant que la migration 20261130976000 n'est pas
 // installee.
 
@@ -26,18 +26,17 @@ class _Appels {
 
 Map<String, dynamic> _annonce({
   String id = _id1,
-  String titre = 'Back to school',
-  String texte = 'School starts on Monday.',
-  bool traduite = true,
+  String titre = 'Rentree',
+  String texte = 'La rentree est lundi.',
   bool fermee = false,
 }) => <String, dynamic>{
   'id': id,
   'titre': titre,
   'texte': texte,
-  'titre_original': 'Rentree',
-  'texte_original': 'La rentree est lundi.',
-  'langue_originale': 'fr',
-  'traduite': traduite,
+  'titre_original': titre,
+  'texte_original': texte,
+  'langue_originale': null,
+  'traduite': false,
   'publiee_le': '2026-11-21T10:00:00+00:00',
   'vue': false,
   'fermee': fermee,
@@ -66,11 +65,8 @@ void main() {
     });
     expect(page.suite, DateTime.utc(2026, 11, 20, 9));
     final AnnonceRecue r = page.annonces.single;
-    expect(r.texte, 'School starts on Monday.');
-    expect(r.texteOriginal, 'La rentree est lundi.');
-    expect(r.titreOriginal, 'Rentree');
-    expect(r.langueOriginale, 'fr');
-    expect(r.traduite, isTrue);
+    expect(r.texte, 'La rentree est lundi.');
+    expect(r.titre, 'Rentree');
     expect(r.fermee, isFalse);
   });
 
@@ -92,10 +88,16 @@ void main() {
     expect(page.suite, isNull);
   });
 
-  test('jamais vide : sans texte rendu, l\'original', () async {
+  test('jamais vide : sans texte, l\'ancienne cle original', () async {
     final _Appels a = _Appels(
       (_, _) => <String, dynamic>{
-        'annonces': <Object>[_annonce(titre: '', texte: '', traduite: true)],
+        'annonces': <Object>[
+          <String, dynamic>{
+            ..._annonce(titre: '', texte: ''),
+            'titre_original': 'Rentree',
+            'texte_original': 'La rentree est lundi.',
+          },
+        ],
         'suite': null,
       },
     );
@@ -105,7 +107,6 @@ void main() {
     ).mesAnnonces()).annonces.single;
     expect(r.titre, 'Rentree');
     expect(r.texte, 'La rentree est lundi.');
-    expect(r.traduite, isFalse);
   });
 
   test('l\'ancien serveur (sans les nouveaux champs) se lit encore', () async {
@@ -136,8 +137,6 @@ void main() {
     );
     final AnnonceRecue r = page.annonces.single;
     expect(r.texte, 'Les horaires changent.');
-    expect(r.texteOriginal, 'Les horaires changent.');
-    expect(r.traduite, isFalse);
     expect(r.fermee, isFalse);
     expect(r.vue, isTrue);
     expect(page.suite, isNull);
@@ -182,19 +181,10 @@ void main() {
       titre: 'T',
       texte: 'X',
       publieeLe: DateTime.utc(2026),
-      titreOriginal: 'TO',
-      texteOriginal: 'XO',
-      langueOriginale: 'ar',
-      traduite: true,
     );
     final AnnonceRecue f = r.avecFermee(true);
     expect(f.fermee, isTrue);
-    expect(
-      <Object?>[f.id, f.titre, f.texte, f.titreOriginal, f.texteOriginal],
-      <Object?>[_id1, 'T', 'X', 'TO', 'XO'],
-    );
-    expect(f.langueOriginale, 'ar');
-    expect(f.traduite, isTrue);
+    expect(<Object?>[f.id, f.titre, f.texte], <Object?>[_id1, 'T', 'X']);
     expect(f.avecFermee(false).fermee, isFalse);
   });
 }

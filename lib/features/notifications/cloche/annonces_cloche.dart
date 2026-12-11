@@ -1,9 +1,9 @@
 // Les annonces de l'academie, telles que la cloche les lit (CLOCHE-C,
 // decision du directeur du 21/11/2026, `DECISION-ANNONCES-NOTIFS-2026-11-21`
-// §2 : 20 a la fois, annonces qu'on ferme, texte traduit et original).
+// §2 : 20 a la fois, annonces qu'on ferme, annonces ecrites dans leur langue, jamais traduites : ANNONCES-SANS-GOOGLE, 11/12/2026).
 //
 // Le contrat serveur (`com_mes_annonces` pagine, `com_annonce_fermer`,
-// `com_annonce_rouvrir`, champs de traduction) est porte par le lot
+// `com_annonce_rouvrir`, sans traduction) est porte par le lot
 // ANNONCES-SERVEUR (PR 694), dans `PortAnnoncesDirection`. Les ecrans ne
 // lisent que cette source ; une source qui ne sait pas fermer
 // ([SourceAnnoncesCloche.fermetureServie] faux) ne montre aucune croix (un
@@ -25,10 +25,6 @@ class AnnonceCloche {
     required this.publieeLe,
     this.vue = false,
     this.fermee = false,
-    this.traduite = false,
-    this.titreOriginal,
-    this.texteOriginal,
-    this.langueOriginale,
   });
 
   /// L'annonce telle que le port la rend (contrat du 21/11).
@@ -39,19 +35,15 @@ class AnnonceCloche {
     publieeLe: a.publieeLe,
     vue: a.vue,
     fermee: a.fermee,
-    traduite: a.traduite,
-    titreOriginal: a.titreOriginal,
-    texteOriginal: a.texteOriginal,
-    langueOriginale: a.langueOriginale,
   );
 
   /// Identifiant.
   final String id;
 
-  /// Le titre, dans la langue du compte (ou l'original).
+  /// Le titre, dans sa langue d'ecriture.
   final String titre;
 
-  /// Le texte, dans la langue du compte (ou l'original).
+  /// Le texte, dans sa langue d'ecriture.
   final String texte;
 
   /// L'instant de diffusion (UTC).
@@ -63,21 +55,6 @@ class AnnonceCloche {
   /// Vrai si la personne l'a fermee : elle quitte « Tout » et l'accueil, et
   /// reste lisible dans « Annonces ».
   final bool fermee;
-
-  /// Vrai si [titre] et [texte] sont une traduction.
-  final bool traduite;
-
-  /// Le titre original, quand l'annonce est traduite.
-  final String? titreOriginal;
-
-  /// Le texte original, quand l'annonce est traduite.
-  final String? texteOriginal;
-
-  /// La langue de l'original (`fr`, `en`, `ar`), quand elle est connue.
-  final String? langueOriginale;
-
-  /// Vrai quand « Voir le texte original » a quelque chose a montrer.
-  bool get aUnOriginal => traduite && (texteOriginal ?? '').trim().isNotEmpty;
 
   /// La meme annonce, vue.
   AnnonceCloche vueOui() => _copie(vue: true);
@@ -92,10 +69,6 @@ class AnnonceCloche {
     publieeLe: publieeLe,
     vue: vue ?? this.vue,
     fermee: fermee ?? this.fermee,
-    traduite: traduite,
-    titreOriginal: titreOriginal,
-    texteOriginal: texteOriginal,
-    langueOriginale: langueOriginale,
   );
 }
 

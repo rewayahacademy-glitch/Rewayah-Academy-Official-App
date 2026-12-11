@@ -10291,9 +10291,6 @@
       "voirTout": "See all",
       "voirToutPage": "See all in the notifications page",
       "ouvrirLien": "Open the link",
-      "voirOriginal": "Show the original text",
-      "voirTraduction": "Show the translation",
-      "traduite": "Translated automatically",
       "retourListe": "Back to notifications",
       "hier": "Yesterday",
       "videToutTitre": "Nothing new",
@@ -12231,7 +12228,9 @@
         "focus": "Focus",
         "choisir": "Reading mode",
         "versets": "v. {debut} to {fin}",
-        "versetsEntre": "{debut} to {fin}"
+        "versetsEntre": "{debut} to {fin}",
+        "unePage": "One page",
+        "deuxPages": "Two pages"
       },
       "mushaf": {
         "coteDroite": "Right-hand page",
@@ -12262,10 +12261,16 @@
         "ouvrir": "Go to a page",
         "champ": "Page, surah, juz or reference",
         "indice": "For example 18, Al-Kahf, juz 15, 2:255",
-        "limite": "The search covers page numbers, references and surah names. Searching within the Quran text is not available yet.",
+        "limite": "The search covers page numbers, juz, references and surah names.",
         "aucunResultat": "No reference found",
         "aucunResultatDetail": "Try a page number, a surah name, or a reference like 2:255.",
-        "pageNumero": "Page {page}"
+        "pageNumero": "Page {page}",
+        "onglets": {
+          "choisir": "Browse",
+          "sourates": "Surahs",
+          "juz": "Juz",
+          "marquePages": "Bookmarks"
+        }
       },
       "sommaire": {
         "titre": "Surahs",
@@ -12275,6 +12280,25 @@
         "indisponibleDetail": "The connection may have been cut.",
         "absent": "The Quran text is not installed",
         "absentDetail": "There is nothing to display."
+      },
+      "marquePages": {
+        "poser": "Bookmark this page",
+        "retirer": "Remove the bookmark from this page",
+        "pose": "Bookmark added",
+        "retire": "Bookmark removed",
+        "vide": "No bookmarks",
+        "videDetail": "Tap the bookmark at the top of the screen, or a verse, to add one.",
+        "surAppareil": "Kept on this device only.",
+        "reprise": "Resume, page {page}",
+        "retirerUn": "Remove the bookmark, {lieu}"
+      },
+      "menuVerset": {
+        "titre": "{sourate}, verse {verset}",
+        "marquer": "Bookmark here",
+        "demarquer": "Remove this bookmark",
+        "agrandir": "Read this verse enlarged",
+        "copier": "Copy the reference {reference}",
+        "copie": "Reference {reference} copied"
       },
       "reprise": {
         "groupe": "Resume the class",
@@ -16995,7 +17019,7 @@
         "sujetAide": "120 characters at most.",
         "corps": "Message",
         "corpsAide": "Plain text, 5000 characters at most. An empty line makes a new paragraph.",
-        "traduction": "Each recipient receives it in their language: the message is translated automatically when sent.",
+        "traduction": "Each recipient receives it as you wrote it: the message is not translated.",
         "envoyer": "Send the message",
         "erreurCategories": "The categories could not be loaded. Try again.",
         "sansDonneesCategories": "The categories could not be loaded",

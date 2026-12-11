@@ -13,7 +13,6 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/tc_coran/corpus_service_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_lignes_indisponible.dart';
 import 'package:rewayah_academy/core/tc_coran/navigation_coran.dart';
-import 'package:rewayah_academy/core/tc_coran/page_mushaf_vm.dart';
 import 'package:rewayah_academy/core/theme/app_contour.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_section.dart';
 import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
@@ -197,19 +196,19 @@ void main() {
     testWidgets('le bouton de l en-tete deplie le choix du rendu et la '
         'mention, et le choix change le rendu', (WidgetTester tester) async {
       await monter(tester, taille: const Size(320, 568), echelle: 2);
-      expect(find.byType(SelecteurSection<ModeRenduCoran>), findsNothing);
+      expect(find.byType(SelecteurSection<ChoixAffichageMushaf>), findsNothing);
       expect(find.byTooltip(t.tc.coran.modes.choisir), findsOneWidget);
 
       await tester.tap(find.byKey(MushafPage.optionsKey));
       await tester.pump();
-      expect(find.byType(SelecteurSection<ModeRenduCoran>), findsOneWidget);
+      expect(find.byType(SelecteurSection<ChoixAffichageMushaf>), findsOneWidget);
       expect(find.text(t.tc.coran.zoom.renvoiLectureAgrandie), findsOneWidget);
       verifierEcranSansMotCoupe(tester);
 
       // Replie de nouveau : la place revient aux versets.
       await tester.tap(find.byKey(MushafPage.optionsKey));
       await tester.pump();
-      expect(find.byType(SelecteurSection<ModeRenduCoran>), findsNothing);
+      expect(find.byType(SelecteurSection<ChoixAffichageMushaf>), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });
@@ -234,7 +233,7 @@ void main() {
         'gardent leur forme d avant', (WidgetTester tester) async {
       await monter(tester, taille: const Size(1440, 900), echelle: 1);
       expect(find.byKey(MushafPage.optionsKey), findsNothing);
-      expect(find.byType(SelecteurSection<ModeRenduCoran>), findsOneWidget);
+      expect(find.byType(SelecteurSection<ChoixAffichageMushaf>), findsOneWidget);
       expect(find.text(t.tc.coran.zoom.renvoiLectureAgrandie), findsOneWidget);
       expect(find.text(t.tc.coran.navigation.ouvrir), findsOneWidget);
       expect(tester.takeException(), isNull);

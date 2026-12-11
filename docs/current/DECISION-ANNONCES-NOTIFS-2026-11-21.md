@@ -1,5 +1,7 @@
 # Annonces et notifications : panneau de la cloche, annonces qu'on ferme, traduction automatique
 
+> **11/12/2026, directeur : Google Traduction désactivé (coût) ; une annonce s'affiche dans sa langue d'écriture. Prévaut sur la règle 6 (traduction automatique).** Livré par le lot ANNONCES-SANS-GOOGLE : plus de fonction Edge ni de module de traduction ; la cloche et la page des annonces montrent le texte tel qu'écrit, sans bandeau « traduite automatiquement » ni bouton « texte original » ; migration `20261211240000_annonces_sans_google.sql` (la table `com_annonce_traductions` et ses lignes restent, inutilisées).
+
 **Directeur, 21/11/2026.** Ce document prévaut sur toute règle antérieure sur l'affichage des annonces et des
 notifications, en particulier sur « annonces (jusqu'à 5, jamais masquables) » (`PARCOURS-ENSEIGNANT/PLAN.md` §2 et §4.2),
 qui est **abrogée**.

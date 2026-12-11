@@ -32,7 +32,8 @@ Deno.test('C4 : chaque courriel de candidat porte le lien du guide, une fois, da
       assert(texte.includes(GUIDE), `${l} ${m} : texte brut`)
       // Un seul bouton : le guide n'en ajoute jamais un second.
       assertEquals(r.contenu.blocs.filter((b) => b.type === 'bouton').length, 1, `${l} ${m} : un bouton`)
-      if (r.traduireDepuis === undefined && l !== 'fr') {
+      assertEquals(r.contenu.langue, l, `${l} ${m} : ecrit a la main`)
+      if (l !== 'fr') {
         const g = r.contenu.blocs.find((b) => b.type === 'lien' || b.type === 'bouton')
         assert(g !== undefined)
         assert(!/lisez le guide|Lire le guide/.test(JSON.stringify(r.contenu.blocs)), `${l} ${m} : guide en francais`)
@@ -53,7 +54,7 @@ Deno.test('C4 : les courriels qui ne sont pas pour un candidat ne recoivent pas 
 Deno.test('C4 : accuse de reception, cinq langues, sans delai chiffre ni acceptation', () => {
   for (const l of ECRITES) {
     const r = rendre(ligne('candidature_recue'), l)
-    assertEquals(r.traduireDepuis, undefined, `${l} : ecrit a la main`)
+    assertEquals(r.contenu.langue, l, `${l} : ecrit a la main`)
     const { html, texte } = composer(r.contenu)
     assert(html.includes(`<html lang="${l}" dir="${l === 'ar' ? 'rtl' : 'ltr'}">`), l)
     const bouton = r.contenu.blocs.find((b) => b.type === 'bouton')
@@ -74,7 +75,6 @@ Deno.test('C4 : accuse de reception, cinq langues, sans delai chiffre ni accepta
 
 Deno.test('R-09 : une langue sans modele recoit la ligne du guide en anglais, son adresse ne bouge pas', () => {
   const r = rendre(ligne('retenu_entretien'), 'sw')
-  assertEquals(r.traduireDepuis, undefined)
   assertEquals(r.contenu.langue, 'en')
   const lien = r.contenu.blocs.find((b) => b.type === 'lien')
   assert(lien?.type === 'lien', 'lien present')

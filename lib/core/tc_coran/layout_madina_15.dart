@@ -193,7 +193,11 @@ LayoutPage analyserPageMadina15(
               for (final String s in ligne.substring(sep + 1).split('¦'))
                 _segment(s),
             ],
-            centree: flags & 1 != 0,
+            // MUSHAF-L18 (diagnostic D4, correctif 3.1) : les pages 1 et 2
+            // de l'edition ont des lignes courtes et centrees ; le fichier ne
+            // marque que la page 1. Corrige a la lecture : les fichiers de
+            // `web/livres/` et leur empreinte ne changent pas.
+            centree: flags & 1 != 0 || numeroPage == 2,
             termineLaSourate: flags & 2 != 0,
           ),
         );
