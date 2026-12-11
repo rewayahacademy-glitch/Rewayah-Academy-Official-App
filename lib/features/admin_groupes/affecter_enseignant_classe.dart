@@ -8,6 +8,10 @@
 // familles. L'ecran ne decide rien : la liste est classee pour aider, un refus
 // du serveur se dit en une phrase par code (`ge.codes`).
 //
+// CL-E3 : la meme feuille change l'enseignant d'une classe qui en a deja un
+// (le meme geste enveloppe alors `reaffecter_enseignant_classe` : les seances
+// a venir passent au nouvel enseignant, familles et enseignants prevenus).
+//
 // La cle d'envoi est tiree a l'ouverture : un envoi sans reponse se renvoie
 // avec la meme cle (rien n'est fait deux fois) ; apres un refus du serveur,
 // une cle neuve part avec le nouveau choix.
@@ -23,6 +27,8 @@ import '../../core/admin/service_comptes.dart';
 import '../../core/admin/service_groupes.dart';
 import '../../core/capacites/port_enseignants_classe.dart';
 import '../../core/formulaires/motifs_proposes.dart';
+import '../../core/gestion_eleves/dossier_classe.dart'
+    show dossierClasseProvider;
 import '../../core/gestion_eleves/lecture_classes.dart';
 import '../../core/gestion_eleves/port_placement.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
@@ -49,7 +55,8 @@ String phraseEchecGeste(Object erreur, {required String nonConfirme}) =>
     };
 
 /// Ouvre « Affecter un enseignant » pour la classe [classe], qui attend le
-/// sien. [apres] : appele apres l'affectation, la feuille fermee.
+/// sien, ou « Changer d'enseignant » pour une classe qui en a un (CL-E3).
+/// [apres] : appele apres l'affectation, la feuille fermee.
 void ouvrirAffecterEnseignant(
   BuildContext context,
   WidgetRef ref,
@@ -59,7 +66,9 @@ void ouvrirAffecterEnseignant(
   unawaited(
     AppBottomSheet.ouvrir<void>(
       context,
-      titre: t.admin.groupes.affecter.titre,
+      titre: classe.sansEnseignant
+          ? t.admin.groupes.affecter.titre
+          : t.admin.groupes.dossier.changer.titre,
       constructeur: (BuildContext _) => FeuilleAffecterEnseignant(
         classe: classe,
         onAffecte: () {
@@ -69,6 +78,7 @@ void ouvrirAffecterEnseignant(
           ref
             ..invalidate(groupesProvider)
             ..invalidate(pageClassesAdminProvider)
+            ..invalidate(dossierClasseProvider(classe.id))
             // La charge et les creneaux pris de l'enseignant changent.
             ..invalidate(enseignantsDuPortProvider);
           if (apres != null) {
@@ -191,8 +201,15 @@ class _FeuilleAffecterEnseignantEtat
           )
         : const AsyncLoading<List<PersonneProposee>>();
     final a = t.admin.groupes.affecter;
+    final c = t.admin.groupes.dossier.changer;
+    final bool premier = widget.classe.sansEnseignant;
     return FeuilleGesteDirection(
-      intro: a.intro(nom: widget.classe.nom),
+      intro: premier
+          ? a.intro(nom: widget.classe.nom)
+          : c.intro(
+              nom: widget.classe.nom,
+              enseignant: widget.classe.enseignant ?? '',
+            ),
       champs: <Widget>[
         SelecteurPersonne(
           sorte: SortePersonne.enseignant,
@@ -209,7 +226,7 @@ class _FeuilleAffecterEnseignantEtat
       ],
       manque: () => _manque(lignes.value),
       motifs: MotifsProposes.affectationEnseignant(),
-      libelleEnvoyer: a.envoyer,
+      libelleEnvoyer: premier ? a.envoyer : c.envoyer,
       onEnvoyer: _envoyer,
       messageErreur: (Object e) =>
           phraseEchecGeste(e, nonConfirme: a.nonConfirme),

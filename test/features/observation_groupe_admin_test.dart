@@ -13,6 +13,8 @@ import 'package:rewayah_academy/core/tc_observation/port_politique_observation.d
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_groupes/feuille_observation_groupe.dart';
+import 'package:rewayah_academy/features/demo/dossier_classe_demo.dart'
+    show portDossierDepuisGroupes;
 
 import '../support/gestion_eleves/faux_classes.dart'
     show portClassesDepuisGroupes;
@@ -115,6 +117,7 @@ class _FauxGroupes implements ServiceGroupes {
 
 List<Override> _surcharges(FauxPortPolitique port) => <Override>[
   portClassesDepuisGroupes(),
+  portDossierDepuisGroupes(),
   serviceGroupesProvider.overrideWithValue(_FauxGroupes()),
   serviceConfigurationProvider.overrideWithValue(_FauxConfiguration()),
   portPolitiqueObservationProvider.overrideWithValue(port),
