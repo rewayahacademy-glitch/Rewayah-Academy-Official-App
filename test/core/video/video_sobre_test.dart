@@ -493,9 +493,10 @@ void main() {
         moi: 'e1',
         scene: partage,
       );
-      // L'enseignant a coupe sa camera (pilote) ; s'il la rallume, elle est
-      // recue : c'est son choix.
-      expect(_recues(eleve), <String, QualiteVideoRecue>{'t1': _h});
+      // L16 (regle 7 du directeur, 30/11 ; ordre du pilote du 11/12) : un
+      // document a l'ecran, l'eleve ne recoit la video de personne, pas meme
+      // celle de l'enseignant qui aurait rallume sa camera.
+      expect(_recues(eleve), isEmpty);
     });
 
     test('support partage, mais la grille des visages demandee a l\'ecran : '
@@ -525,7 +526,8 @@ void main() {
     });
 
     test('faire reciter : seule la video du recitant (et de l\'enseignant), '
-        'chez tous, support a l\'ecran ou non', () async {
+        'chez l\'enseignant et le tuteur, support a l\'ecran ou non ; chez '
+        'l\'eleve, rien quand le support est a l\'ecran (L16)', () async {
       for (final SceneVideo scene in const <SceneVideo>[
         SceneVideo.ordinaire,
         SceneVideo(partage: true, vignettesSeulement: true),
@@ -543,7 +545,14 @@ void main() {
           scene: scene,
           recitant: 'e3',
         );
-        expect(_recues(eleve), <String, QualiteVideoRecue>{'t1': _h, 'e3': _h});
+        // L16 : un document a l'ecran, l'eleve ne recoit aucune video ; la
+        // grille des visages garde l'enseignant et le recitant.
+        expect(
+          _recues(eleve),
+          scene.vignettesSeulement
+              ? <String, QualiteVideoRecue>{}
+              : <String, QualiteVideoRecue>{'t1': _h, 'e3': _h},
+        );
         final List<_Piste> tuteur = await _vue(
           'guardian_observer',
           scene: scene,

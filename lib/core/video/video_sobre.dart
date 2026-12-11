@@ -121,6 +121,14 @@ String? aLaParole({String? recitant, String? paroleDonnee}) {
 ///    [plafond] (repli du reseau, « audio seul ») la baisse. Le role de qui
 ///    regarde suffit : il vient du jeton signe, quand celui de l'autre est
 ///    lu dans des metadonnees qui peuvent manquer ;
+/// 1 ter. L16 (directeur, 30/11/2026, regle 7 : « la vignette doit afficher
+///    l'avatar ou la photo avec le halo actuel pour dire qu'il parle mais pas
+///    la video elle-meme » ; ordre du pilote du 11/12/2026 : « quand un
+///    document est a l'ecran, l'eleve ne recoit jamais la video d'un
+///    autre ») : un eleve qui a le support ou le tableau a l'ecran
+///    ([vignettesSeulement]) ne recoit aucune video, ni de l'enseignant ni du
+///    camarade qui a la parole. L'ecart D-VS-1 (le recitant garde sa video)
+///    ne vaut plus que pour l'enseignant, le tuteur et le controleur ;
 /// 2. l'enseignant qui conduit : haute (sa camera, coupee pendant un
 ///    partage, ne publie que s'il l'a rallumee lui-meme) ;
 /// 3. l'eleve qui a la parole ([parole] : recite ou main levee acceptee) :
@@ -149,6 +157,8 @@ QualiteVideoRecue qualiteVideoRecue({
     decision = QualiteVideoRecue.aucune;
   } else if (AccesSalle.rolesEntretien.contains(roleLocal)) {
     decision = QualiteVideoRecue.haute;
+  } else if (roleLocal == AccesSalle.roleEleve && vignettesSeulement) {
+    decision = QualiteVideoRecue.aucune;
   } else if (roleDistant == roleQuiConduit) {
     decision = QualiteVideoRecue.haute;
   } else if (parole != null && parole.isNotEmpty && identite == parole) {

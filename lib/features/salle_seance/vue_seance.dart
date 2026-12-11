@@ -24,6 +24,7 @@ import '../../core/tc_outils/annotation_layer.dart'
 import '../../core/theme/app_gabarit.dart';
 import '../../core/video/seuils_reseau.dart' show EtatReseau;
 import '../salle/vue_salle.dart';
+import '../salle_enseignant/partage_support.dart' show PartageSupport;
 
 /// Le role effectif devant l'ecran : colonnes ES, IG et EN de la matrice.
 enum RoleSeance {
@@ -633,6 +634,7 @@ class VueSeance {
     this.releveTenu = false,
     this.affichage = AffichagePartage.avecNotes,
     this.supportPresente,
+    this.partageSupport,
     this.tableauLibre,
     this.enregistrement = EtatEnregistrement.inconnu,
     this.controle,
@@ -879,6 +881,11 @@ class VueSeance {
   /// Le support a page fixe presente a la classe, ou `null` : aucun (un
   /// seul a la fois, TB2).
   final SupportPageFixe? supportPresente;
+
+  /// L16 : le partage du document ouvert par l'enseignant (sa page, ce que
+  /// la classe voit, le seul geste utile), ou `null` : aucun document ouvert
+  /// par lui. Dit par la capsule du partage (`partage_support.dart`).
+  final PartageSupport? partageSupport;
 
   /// Le tableau libre de la seance, ou `null` : non connu de cette vue.
   final TableauLibre? tableauLibre;
@@ -1808,6 +1815,7 @@ class VueSeance {
     AffichagePartage? affichage,
     SupportPageFixe? supportPresente,
     bool sansSupportPresente = false,
+    PartageSupport? partageSupport,
     TableauLibre? tableauLibre,
     EtatEnregistrement? enregistrement,
     EtatControle? controle,
@@ -1864,6 +1872,9 @@ class VueSeance {
     supportPresente: sansSupportPresente
         ? null
         : supportPresente ?? this.supportPresente,
+    partageSupport: sansSupportPresente
+        ? null
+        : partageSupport ?? this.partageSupport,
     tableauLibre: tableauLibre ?? this.tableauLibre,
     enregistrement: enregistrement ?? this.enregistrement,
     controle: sansControle ? null : controle ?? this.controle,
