@@ -208,9 +208,11 @@ import 'core/observabilite/journal_dev.dart';
 import 'core/observabilite/supervision.dart';
 import 'core/offres/demandes_suivi_supabase.dart';
 import 'core/offres/frise_demandes_supabase.dart';
+import 'core/offres/garantie_demande_supabase.dart';
 import 'core/offres/offres_admin_supabase.dart';
 import 'core/offres/page_regroupements.dart';
 import 'core/offres/port_frise_demande.dart';
+import 'core/offres/port_garantie_demande.dart';
 import 'core/offres/port_offres_admin.dart';
 import 'core/offres/port_regroupements_admin.dart';
 import 'core/offres/port_suivi_demandes.dart';
@@ -696,6 +698,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   ),
   portSuiviDemandesProvider.overrideWithValue(
     DemandesSuiviSupabase(Supabase.instance.client),
+  ),
+  // VT-PAIEMENT : le premier mois paye des l'envoi d'une demande de creneau.
+  portGarantieDemandeProvider.overrideWithValue(
+    GarantieDemandeSupabase(Supabase.instance.client),
   ),
   // VT-F : « Choisir la classe », la vitrine des classes pour la famille.
   portVitrineProvider.overrideWithValue(
