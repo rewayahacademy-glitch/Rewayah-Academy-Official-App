@@ -43,6 +43,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/accueil/signaux_accueils.dart';
 import '../../core/domain/enums.dart';
 import '../../core/enseignant/absence_remplacement.dart';
@@ -1903,27 +1904,19 @@ class _BandeauUrgent extends StatelessWidget {
                   GoRouter.of(context).go(Routes.enseignantRemplacements),
               child: Row(
                 children: <Widget>[
-                  ExcludeSemantics(
-                    child: Icon(
-                      AppIcons.cours.repos,
-                      size: AppSpacing.xl,
-                      color: palette.washAlert.onBackground,
-                    ),
-                  ),
-                  Ecart.hMd,
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        Text(
+                        TexteSansCoupure(
                           titreRemplacementUrgent(offre.debut),
                           style: palette.washAlert.applyTo(
                             textes.titleSmall ?? const TextStyle(),
                           ),
                         ),
                         Ecart.vXs,
-                        Text(
+                        TexteSansCoupure(
                           offre.classe,
                           style: palette.washAlert.applyTo(
                             textes.bodyMedium ?? const TextStyle(),
