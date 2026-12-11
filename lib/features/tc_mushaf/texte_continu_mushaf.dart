@@ -30,8 +30,16 @@ class ColonneContinueMushaf extends StatelessWidget {
     required this.policeKfgqpc,
     this.surlignes = const <String>{},
     this.selectionnable = true,
+    this.papier = false,
     super.key,
   });
+
+  /// MUSHAF-L20 (directeur, PDF du 01/12, p. 13 : « lecture agrandie est
+  /// trop brute ») : le texte sur le papier de la page (`surfaceRaised`,
+  /// filet net, aucune ombre), dans le cadre a deux filets. Le flux reste un
+  /// seul texte continu (MUSHAF-MODES, regles g et h) : le cartouche de
+  /// sourate n'y entre pas. Faux : la colonne nue (focus de la classe).
+  final bool papier;
 
   /// Les versets, dans l'ordre : KFGQPC avec [policeKfgqpc], Tanzil sinon.
   final List<VersetTexte> versets;
@@ -75,52 +83,56 @@ class ColonneContinueMushaf extends StatelessWidget {
                   interligne: ratioInterligneModes,
                 ),
         );
-        final Widget texte = Directionality(
-          textDirection: TextDirection.rtl,
-          child: Text.rich(
-            TextSpan(
-              children: <InlineSpan>[
-                for (final VersetTexte verset in versets) ...<InlineSpan>[
-                  TextSpan(
-                    text: verset.texte,
-                    style: surlignes.contains(verset.reference)
-                        ? TextStyle(
-                            backgroundColor: palette.washAccent.background,
-                          )
-                        : null,
-                  ),
-                  // Une espace insecable : la rosace ne passe jamais seule sur
-                  // une ligne, elle reste collee au dernier mot du verset.
-                  const TextSpan(text: '\u00A0'),
-                  WidgetSpan(
-                    alignment: PlaceholderAlignment.middle,
-                    child: Semantics(
-                      label: verset.reference,
-                      excludeSemantics: true,
-                      // `UnconstrainedBox` : la rosace centre son chiffre par un
-                      // `Container` a `alignment`, qui prendrait toute la
-                      // largeur de la ligne et passerait seul sur la sienne.
-                      child: UnconstrainedBox(
-                        child: RosaceVerset(
-                          numero: verset.numero,
-                          echelle: metrique.echelleRosace,
-                          encre: palette.inkAccent,
-                        ),
+        Widget flux(List<VersetTexte> versets) => Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              for (final VersetTexte verset in versets) ...<InlineSpan>[
+                TextSpan(
+                  text: verset.texte,
+                  style: surlignes.contains(verset.reference)
+                      ? TextStyle(
+                          backgroundColor: palette.washAccent.background,
+                        )
+                      : null,
+                ),
+                // Une espace insecable : la rosace ne passe jamais seule sur
+                // une ligne, elle reste collee au dernier mot du verset.
+                const TextSpan(text: '\u00A0'),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: Semantics(
+                    label: verset.reference,
+                    excludeSemantics: true,
+                    // `UnconstrainedBox` : la rosace centre son chiffre par un
+                    // `Container` a `alignment`, qui prendrait toute la
+                    // largeur de la ligne et passerait seul sur la sienne.
+                    child: UnconstrainedBox(
+                      child: RosaceVerset(
+                        numero: verset.numero,
+                        echelle: metrique.echelleRosace,
+                        encre: palette.inkAccent,
                       ),
                     ),
                   ),
-                  const TextSpan(text: ' '),
-                ],
+                ),
+                const TextSpan(text: ' '),
               ],
-            ),
-            // A droite, espacement naturel : jamais de justification etiree.
-            textAlign: TextAlign.start,
-            style: style,
-            // Une interligne forcee : identique d'une ligne a l'autre, meme
-            // quand un glyphe de repli est plus haut.
-            strutStyle: StrutStyle.fromTextStyle(style, forceStrutHeight: true),
+            ],
           ),
+          // A droite, espacement naturel : jamais de justification etiree.
+          textAlign: TextAlign.start,
+          style: style,
+          // Une interligne forcee : identique d'une ligne a l'autre, meme
+          // quand un glyphe de repli est plus haut.
+          strutStyle: StrutStyle.fromTextStyle(style, forceStrutHeight: true),
         );
+        final Widget texte = Directionality(
+          textDirection: TextDirection.rtl,
+          child: flux(versets),
+        );
+        final Widget colonne = selectionnable
+            ? SelectionArea(child: texte)
+            : texte;
 
         return SingleChildScrollView(
           padding: EdgeInsetsDirectional.symmetric(
@@ -130,11 +142,61 @@ class ColonneContinueMushaf extends StatelessWidget {
           child: Center(
             child: SizedBox(
               width: metrique.largeurColonne,
-              child: selectionnable ? SelectionArea(child: texte) : texte,
+              child: papier ? _Papier(child: colonne) : colonne,
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// Le papier de la lecture agrandie : celui de la page du mushaf, son filet
+/// net et ses deux filets de cadre, sans ombre.
+class _Papier extends StatelessWidget {
+  const _Papier({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final Color violet = palette.surfacePrimary.background;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: palette.surfaceRaised.background,
+        border: Border.fromBorderSide(palette.borderResting.asBorderSide()),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xs),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.fromBorderSide(
+              BorderSide(color: violet, width: 1.5),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xs / 2),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.fromBorderSide(
+                  BorderSide(
+                    color: violet.withValues(alpha: violet.a * 0.55),
+                    width: 0.75,
+                  ),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.lg,
+                ),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

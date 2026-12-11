@@ -40,10 +40,19 @@ class VueVersetAgrandi extends ConsumerWidget {
   ///
   /// [pageFeuilletee] : la page a rendre quand ce rendu est un feuillet d'un
   /// feuilletage (MUSHAF-MODES) ; `null`, la page ouverte du lecteur.
-  const VueVersetAgrandi({this.pageFeuilletee, super.key});
+  const VueVersetAgrandi({
+    this.pageFeuilletee,
+    this.lecteur = false,
+    super.key,
+  });
 
   /// La page du feuillet, ou `null` pour la page ouverte.
   final int? pageFeuilletee;
+
+  /// MUSHAF-L20 (directeur, PDF du 01/12, p. 13 : « lecture agrandie est
+  /// trop brute ») : dans le lecteur, le texte agrandi est pose sur le meme
+  /// papier, dans le meme cadre que la page.
+  final bool lecteur;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -78,6 +87,7 @@ class VueVersetAgrandi extends ConsumerWidget {
         vue: vue,
         zoom: etat.zoomLocal,
         selectionnable: pageFeuilletee == null,
+        papier: lecteur,
       );
     }
     return ColonneVersetsReflow(
@@ -96,8 +106,12 @@ class ColonneContinueDeLaPage extends ConsumerWidget {
     required this.zoom,
     this.surlignes = const <String>{},
     this.selectionnable = true,
+    this.papier = false,
     super.key,
   });
+
+  /// Voir [ColonneContinueMushaf.papier].
+  final bool papier;
 
   /// La page.
   final PageMushafVM vue;
@@ -126,6 +140,7 @@ class ColonneContinueDeLaPage extends ConsumerWidget {
       policeKfgqpc: police,
       surlignes: surlignes,
       selectionnable: selectionnable,
+      papier: papier,
     );
   }
 }
