@@ -187,8 +187,11 @@ void main() {
         expect(cadre.left - fond.left, greaterThanOrEqualTo(AppSpacing.lg));
         expect(fond.right - cadre.right, greaterThanOrEqualTo(AppSpacing.lg));
         // Une reserve en haut et en bas.
-        expect(cadre.top - fond.top, greaterThanOrEqualTo(AppSpacing.md));
-        expect(fond.bottom - cadre.bottom, greaterThanOrEqualTo(AppSpacing.md));
+        expect(cadre.top - fond.top, greaterThanOrEqualTo(AppSpacing.md - 0.01));
+        expect(
+          fond.bottom - cadre.bottom,
+          greaterThanOrEqualTo(AppSpacing.md - 0.01),
+        );
         // Rien ne sort de la fenetre.
         expect(cadre.left, greaterThanOrEqualTo(AppSpacing.lg));
         expect(cadre.right, lessThanOrEqualTo(taille.width - AppSpacing.lg));

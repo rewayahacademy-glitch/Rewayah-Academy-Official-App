@@ -634,7 +634,7 @@ void main() {
       );
       for (final Finder f in <Finder>[
         find.byType(PermanentNotice),
-        find.byKey(LigneEtatSalle.cleMot),
+        // SALLE-1B : plus de mot « En ligne » ; la mention seule.
       ]) {
         expect(f, findsOneWidget);
         final Rect r = tester.getRect(f);

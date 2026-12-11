@@ -12,6 +12,7 @@ import 'fermeture_salle.dart';
 import 'publication_differee.dart';
 import 'repli_audio.dart';
 import 'service_video.dart';
+import 'son_recu_navigateur.dart';
 import 'video_camarades.dart';
 import 'video_session_provider.dart';
 import 'video_sobre.dart';
@@ -584,6 +585,12 @@ class LiveKitSessionProvider
   @override
   Stream<bool> get sonBloqueChange => _sonBloqueFlux.stream;
 
+  /// SALLE-1B (T01) : le son recu est-il REELLEMENT bloque ? `canPlaybackAudio`
+  /// reste faux sur Safari (iPad) alors que le son passe : il ne dit « bloque »
+  /// que si un element audio de la salle est aussi en pause dans le navigateur.
+  bool _sonReelBloque(lk.Room salle) =>
+      !salle.canPlaybackAudio && sonRecuMuetDansLeNavigateur();
+
   void _poserSonBloque(bool bloque) {
     if (_sonBloque == bloque) {
       return;
@@ -609,7 +616,7 @@ class LiveKitSessionProvider
     } catch (e) {
       journalDev('son recu non relance : $e');
     }
-    _poserSonBloque(!salle.canPlaybackAudio);
+    _poserSonBloque(_sonReelBloque(salle));
   }
 
   /// HORS-SALLE-1 : [relancerSonRecu] sur la salle ouverte.
@@ -620,7 +627,7 @@ class LiveKitSessionProvider
     }
     await relancerSonRecu(
       demarrer: salle.startAudio,
-      peutJouer: () => salle.canPlaybackAudio,
+      peutJouer: () => !_sonReelBloque(salle),
       poser: (bool bloque) {
         // La salle a change entre-temps (sortie, autre reprise) : rien a dire.
         if (identical(_salle, salle)) _poserSonBloque(bloque);
@@ -803,7 +810,7 @@ class LiveKitSessionProvider
       // aurait leve [EntreeInterrompue].
       throw const EntreeInterrompue();
     }
-    _poserSonBloque(!salle.canPlaybackAudio);
+    _poserSonBloque(_sonReelBloque(salle));
 
     // **Rien ne publie a l'entree, et c'est un invariant, pas une preference.**
     // Le catalogue d'ecrans le porte depuis la refonte et la fiche produit
@@ -2286,7 +2293,7 @@ class LiveKitSessionProvider
     final lk.EventsListener<lk.RoomEvent> ecouteur = salle.createListener();
     _ecouteur = ecouteur;
     _brancher(ecouteur);
-    _poserSonBloque(!salle.canPlaybackAudio);
+    _poserSonBloque(_sonReelBloque(salle));
     // MICRO-AVANT-ENSEIGNANT : la salle rouverte dit ce que le serveur
     // accorde maintenant (le jeton de l'entree peut etre un jeton differe) ;
     // les ecrans le lisent, et le filet redemande le droit si l'enseignant

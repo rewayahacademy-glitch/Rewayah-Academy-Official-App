@@ -2143,6 +2143,7 @@
     "titulaireSansDonnees": "Your account holder information could not be loaded",
     "inscriptionIllisible": "Each student's current registration is not shown on this page yet.",
     "appareilsPartages": "Shared devices",
+    "actionsUtiles": "Useful actions",
     "appareilsFoyer": "Household devices",
     "appareilsFoyerLegende": "Connect a device, see those that are linked, remove one",
     "creerMonProfil": "Create my student profile",
@@ -6424,7 +6425,8 @@
         "action": "Assign a teacher",
         "titre": "Assign a teacher",
         "intro": "The class {nom} is waiting for its teacher. As soon as one is assigned, its sessions are set and families receive the date of the first session.",
-        "aide": "Only a teacher who has declared availability at the class time can take it.",
+        "aide": "The teacher must fit the class (language, audience, limits, free times). A declared availability is not required: if it is missing, you are told.",
+        "sansDisponibilite": "Teacher assigned. Note: they have not declared availability at this class's time. Let them know.",
         "envoyer": "Assign the teacher",
         "nonConfirme": "The assignment is not confirmed: the server's answer did not arrive. Press again: nothing will be done twice."
       }

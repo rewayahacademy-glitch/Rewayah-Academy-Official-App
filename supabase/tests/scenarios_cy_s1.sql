@@ -402,7 +402,8 @@ DO $cas$ DECLARE adm uuid; d1 uuid; d2 uuid; d3 uuid; d4 uuid; n integer; BEGIN
   PERFORM pg_temp.verifier(pg_temp.nb_notif(adm, 'creneaux_nouvelles_demandes') = 1
     AND pg_temp.nb_notif(adm, 'demande_horaire_recue') = 0, 'une notification regroupee, plus une par demande');
   PERFORM pg_temp.verifier((SELECT destination FROM public.notifications WHERE destinataire = adm AND evenement = 'creneaux_nouvelles_demandes')
-    = '/admin/operations/demandes-creneaux', 'vers la page nouvelle');
+    = '/admin/operations/demandes-creneaux/' || d1::text,
+    'vers la demande elle-meme (RESTES-CL R-07a : une seule demande, la notification poussee l''ouvre ; regroupee, la page)');
   d2 := pg_temp.dem(pg_temp.fam(), ARRAY[1, 3, 5], 18);
   d3 := pg_temp.dem(pg_temp.fam(), ARRAY[1, 3, 5], 18);
   PERFORM pg_temp.verifier(pg_temp.nb_notif(adm, 'creneaux_nouvelles_demandes') = 1

@@ -240,6 +240,7 @@ class DemandeEntiere {
     this.propositionFuseau,
     this.enseignantsDisponibles = 0,
     this.placesRestantes = 0,
+    this.alerteHeures = 48,
   });
 
   /// Lit la reponse du serveur.
@@ -276,6 +277,7 @@ class DemandeEntiere {
       fuseauFamille: texte(famille['fuseau']),
       contactPermis: famille['contact_permis'] == true,
       aLaMinute: j['a_la_minute'] == true,
+      alerteHeures: entier(j['alerte_heures']) ?? 48,
       groupe: groupe.isEmpty
           ? null
           : CreneauDuGroupe(
@@ -361,6 +363,10 @@ class DemandeEntiere {
 
   /// Vrai quand la personne a le droit de voir les coordonnees.
   final bool contactPermis;
+
+  /// Le delai prevu avant l'alerte d'attente, en heures (RESTES-CL R-07b ;
+  /// reglage du serveur, 48 par defaut).
+  final int alerteHeures;
 
   /// Vrai quand le creneau tombe a la minute (aucun regroupement encore).
   final bool aLaMinute;

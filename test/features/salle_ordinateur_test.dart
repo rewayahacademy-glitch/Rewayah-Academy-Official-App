@@ -763,7 +763,8 @@ void main() {
           'panneau (directeur, 11/11 soir), au plus le sixieme de l ecran ; '
           'aucune autre vignette',
           (WidgetTester tester) async {
-            await _monter(tester);
+            // SALLE-1B (T08) : camera allumee, sinon le cadre se reduit.
+            await _monter(tester, cameraEnseignant: true);
             final Finder panneau = find.byKey(
               const ValueKey<String>('salle-ordinateur-eleves'),
             );

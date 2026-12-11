@@ -28,12 +28,12 @@ import '../../core/tc_horloge/mon_horloge.dart' show monHorlogeProvider;
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
+import '../../core/widgets/champ_heure.dart';
 import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/menu_actions.dart';
-import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/skeleton.dart';
 import '../creneaux/plages.dart' show jourCapitalise;
 import 'bas_de_feuille.dart';
@@ -86,7 +86,7 @@ String libelleCreneauClasse(
       jour: c.jour,
       heure: c.heure,
       fuseau: fuseauClasse,
-    )),
+    ), minute: c.minute),
   );
   final int? duree = c.duree;
   return duree == null
@@ -128,12 +128,14 @@ class _FeuilleReglagesClasseEtat extends ConsumerState<FeuilleReglagesClasse> {
   _Vue _vue = _Vue.liste;
   CreneauClasse? _cible;
   int? _jour;
-  int? _heure;
+
+  /// L'heure saisie, en minutes depuis minuit (RESTES-CL R-08 : 18:30 = 1110).
+  int? _minutes;
 
   /// Le jour et l'heure de depart de la saisie, dans le fuseau de saisie : la
   /// duree seule change quand ils ne bougent pas.
   int? _jourInitial;
-  int? _heureInitial;
+  int? _minutesInitial;
 
   /// La duree du creneau modifie, en minutes ; nulle pour celle de la classe.
   int? _duree;
@@ -152,34 +154,40 @@ class _FeuilleReglagesClasseEtat extends ConsumerState<FeuilleReglagesClasse> {
 
   /// Le creneau enregistre, lu dans le fuseau de saisie (celui de la personne,
   /// sinon celui de la classe) ; `null` quand il ne peut pas l'etre.
-  ({int jour, int heure})? _enSaisie(CreneauClasse? c) {
+  ({int jour, int minutes})? _enSaisie(CreneauClasse? c) {
     if (c == null) return null;
     final String classe = widget.groupe.creneau.fuseau;
     final String saisie = fuseauDeSaisieLu(
       ref.read(monHorlogeProvider).value,
       classe,
     );
-    if (saisie == classe) return (jour: c.jour, heure: c.heure);
+    if (saisie == classe) {
+      return (jour: c.jour, minutes: c.heure * 60 + c.minute);
+    }
     final FuseauVu? origine = ref.read(fuseauVuProvider(classe)).value;
     final FuseauVu? vers = ref.read(fuseauVuProvider(saisie)).value;
     if (origine == null || vers == null) return null;
-    return creneauDansFuseau(
+    final ({int jour, int heure, int minute})? lu = creneauDansFuseau(
       jour: c.jour,
       heure: c.heure,
+      minute: c.minute,
       origine: origine,
       vers: vers,
       maintenant: maintenantDesCreneaux(),
     );
+    return lu == null
+        ? null
+        : (jour: lu.jour, minutes: lu.heure * 60 + lu.minute);
   }
 
   void _ouvrir(_Vue vue, {CreneauClasse? cible}) => setState(() {
     _vue = vue;
     _cible = cible;
-    final ({int jour, int heure})? depart = _enSaisie(cible);
+    final ({int jour, int minutes})? depart = _enSaisie(cible);
     _jour = depart?.jour;
-    _heure = depart?.heure;
+    _minutes = depart?.minutes;
     _jourInitial = _jour;
-    _heureInitial = _heure;
+    _minutesInitial = _minutes;
     _duree = cible?.duree;
     _genreChoisi = null;
     _motif.clear();
@@ -205,10 +213,10 @@ class _FeuilleReglagesClasseEtat extends ConsumerState<FeuilleReglagesClasse> {
     final String motif = _motif.text.trim();
     final CreneauClasse? cible = _cible;
     final int? jour = _jour;
-    final int? heure = _heure;
+    final int? minutes = _minutes;
     final GenreClasse? genre = _genreChoisi;
     final String? manque = switch (_vue) {
-      _Vue.modifier when jour == null || heure == null =>
+      _Vue.modifier when jour == null || minutes == null =>
         t.admin.groupes.formulaire.manqueCreneau,
       _Vue.genre when genre == null => r.manqueGenre,
       _ when motif.isEmpty => r.manqueMotif,
@@ -232,7 +240,12 @@ class _FeuilleReglagesClasseEtat extends ConsumerState<FeuilleReglagesClasse> {
           final int n = await service.modifier(
             groupeId: widget.groupe.id,
             ancien: cible!,
-            nouveau: (jour: jour!, heure: heure!, duree: _duree),
+            nouveau: (
+              jour: jour!,
+              heure: minutes! ~/ 60,
+              minute: minutes % 60,
+              duree: _duree,
+            ),
             motif: motif,
             fuseau: fuseauDeSaisieLu(
               ref.read(monHorlogeProvider).value,
@@ -242,7 +255,7 @@ class _FeuilleReglagesClasseEtat extends ConsumerState<FeuilleReglagesClasse> {
           );
           // La duree seule : les seances a venir sont realignees, aucune
           // n'est annulee ni creee.
-          fait = jour == _jourInitial && heure == _heureInitial
+          fait = jour == _jourInitial && minutes == _minutesInitial
               ? r.faitDuree(n: n)
               : r.faitModifie(n: n);
         case _Vue.retirer:
@@ -447,27 +460,20 @@ class _FeuilleReglagesClasseEtat extends ConsumerState<FeuilleReglagesClasse> {
           Ecart.vSm,
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: MenuFiltre<int>(
-              key: const ValueKey<String>('reglages-heure'),
-              libelle: f.heure,
-              valeur: _heure,
-              entrees: <EntreeFiltre<int>>[
-                for (final int h in heuresClasse)
-                  EntreeFiltre<int>(
-                    valeur: h,
-                    libelle: LibellesGroupe.insecable(
-                      f.heureValeur(heure: heureClasseDeuxChiffres(h)),
-                    ),
-                  ),
-              ],
-              onChoix: (int? h) {
-                if (h != null) {
-                  setState(() {
-                    _heure = h;
-                    _erreur = null;
-                  });
-                }
-              },
+            child: ConstrainedBox(
+              constraints: contrainteChampHeureClasse(context),
+              child: ChampHeure.minutes(
+                key: const ValueKey<String>('reglages-heure'),
+                libelle: f.heure,
+                minutes: _minutes,
+                indice: t.horairesMinutes.indice,
+                erreurIllisible: t.horairesMinutes.invalide,
+                libelleMinutes: libelleHeureClasse,
+                onChangeMinutes: (int? m) => setState(() {
+                  _minutes = m;
+                  _erreur = null;
+                }),
+              ),
             ),
           ),
           Ecart.vSm,
@@ -478,7 +484,8 @@ class _FeuilleReglagesClasseEtat extends ConsumerState<FeuilleReglagesClasse> {
           LigneEquivalentMecque(
             fuseauSaisie: fuseauSaisie,
             jour: _jour,
-            heure: _heure,
+            heure: _minutes == null ? null : _minutes! ~/ 60,
+            minute: _minutes == null ? 0 : _minutes! % 60,
           ),
           Ecart.vLg,
           TexteSansCoupure(f.duree, style: textes.labelLarge),

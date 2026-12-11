@@ -586,38 +586,66 @@ class _Fiche extends StatelessWidget {
     TextStyle style(TextStyle? base) =>
         palette.inkMuted.applyTo(base ?? const TextStyle());
 
+    Widget boutonPartager() => ActionPrincipale(
+      key: ValueKey<String>(
+        aLaReprise
+            ? 'bibliotheque-reprendre-${support.id}'
+            : 'bibliotheque-presenter-${support.id}',
+      ),
+      libelle: aLaReprise
+          ? t.salle.etagere.partagerPage(page: page)
+          : t.salle.etagere.partager,
+      libelleSemantique: aLaReprise
+          ? t.salle.etagere.partagerPageSemantique(page: page)
+          : t.salle.etagere.partagerSemantique(titre: support.titre),
+      onPress: partager,
+      pleineLargeur: true,
+      niveau: plein,
+    );
+    Widget boutonAfficher() => ActionPrincipale(
+      key: ValueKey<String>('bibliotheque-afficher-${support.id}'),
+      libelle: t.salle.etagere.afficher,
+      libelleSemantique: t.salle.etagere.afficherSemantique(
+        titre: support.titre,
+      ),
+      onPress: afficher,
+      pleineLargeur: true,
+      niveau: NiveauAction.secondaire,
+    );
+
     return Column(
       key: ValueKey<String>('bibliotheque-fiche-${support.id}'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: LienFleche(
-            key: const ValueKey<String>('bibliotheque-revenir-etagere'),
-            libelle: t.salle.etagere.revenir,
-            icone: AppIcons.retour,
-            fleche: false,
-            alignerEnDebut: true,
-            onPress: onRevenir,
-          ),
+        // SALLE-1B : au telephone de 390, « Afficher » passait sous la barre
+        // du bas dans la feuille. Le retour est une icone devant le titre, et
+        // les deux actions sont cote a cote : la fiche tient dans la feuille.
+        Row(
+          spacing: AppSpacing.sm,
+          children: <Widget>[
+            BoutonIcone(
+              key: const ValueKey<String>('bibliotheque-revenir-etagere'),
+              forme: FormeBoutonIcone.nue,
+              icone: AppIcons.retour,
+              libelle: t.salle.etagere.revenir,
+              infobulle: t.salle.etagere.revenir,
+              onPress: onRevenir,
+            ),
+            Expanded(
+              child: Text(
+                support.titre,
+                style: palette.inkStrong.applyTo(
+                  textes.titleMedium ?? const TextStyle(),
+                ),
+              ),
+            ),
+          ],
         ),
-        Ecart.vMd,
-        // Le nom et l'endroit de la classe, puis les actions : elles sont
-        // toujours dans la vue, jamais sous un defilement interne
-        // (DECISION-DEFILEMENT, 01/11/2026). La couverture et les notes
-        // viennent apres.
-        Text(
-          support.titre,
-          style: palette.inkStrong.applyTo(
-            textes.titleMedium ?? const TextStyle(),
-          ),
-        ),
-        Ecart.vXs,
         Text(
           page == null ? support.detail : t.salle.etagere.reprise(page: page),
           style: style(textes.bodySmall),
         ),
-        Ecart.vMd,
+        Ecart.vSm,
         // S03 : un seul texte, celui de l'etat reel (jamais les deux).
         if (partager != null || afficher != null) ...<Widget>[
           Text(
@@ -629,44 +657,27 @@ class _Fiche extends StatelessWidget {
           ),
           Ecart.vSm,
         ],
-        if (partager != null) ...<Widget>[
-          ActionPrincipale(
-            key: ValueKey<String>(
-              aLaReprise
-                  ? 'bibliotheque-reprendre-${support.id}'
-                  : 'bibliotheque-presenter-${support.id}',
-            ),
-            libelle: aLaReprise
-                ? t.salle.etagere.partagerPage(page: page)
-                : t.salle.etagere.partager,
-            libelleSemantique: aLaReprise
-                ? t.salle.etagere.partagerPageSemantique(page: page)
-                : t.salle.etagere.partagerSemantique(titre: support.titre),
-            onPress: partager,
-            pleineLargeur: true,
-            niveau: plein,
-          ),
-          if (aLaReprise && presenter != null) ...<Widget>[
-            Ecart.vSm,
-            LienFleche(
-              key: ValueKey<String>('bibliotheque-presenter-${support.id}'),
-              libelle: t.salle.etagere.choisirDebut,
-              onPress: presenter,
-            ),
-          ],
-        ] else if (afficher != null)
+        if (partager != null && afficher != null)
+          Row(
+            spacing: AppSpacing.sm,
+            children: <Widget>[
+              Expanded(child: boutonPartager()),
+              Expanded(child: boutonAfficher()),
+            ],
+          )
+        else if (partager != null)
+          boutonPartager()
+        else if (afficher != null) ...<Widget>[
           Text(t.salle.etagere.nonPartageable, style: style(textes.bodySmall)),
-        if (afficher != null) ...<Widget>[
-          Ecart.vLg,
-          ActionPrincipale(
-            key: ValueKey<String>('bibliotheque-afficher-${support.id}'),
-            libelle: t.salle.etagere.afficher,
-            libelleSemantique: t.salle.etagere.afficherSemantique(
-              titre: support.titre,
-            ),
-            onPress: afficher,
-            pleineLargeur: true,
-            niveau: NiveauAction.secondaire,
+          Ecart.vSm,
+          boutonAfficher(),
+        ],
+        if (partager != null && aLaReprise && presenter != null) ...<Widget>[
+          Ecart.vXs,
+          LienFleche(
+            key: ValueKey<String>('bibliotheque-presenter-${support.id}'),
+            libelle: t.salle.etagere.choisirDebut,
+            onPress: presenter,
           ),
         ],
         if (partager == null && afficher == null)

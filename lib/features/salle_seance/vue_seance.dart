@@ -1198,17 +1198,9 @@ class VueSeance {
       ? null
       : t.salle.secours.indisponible(commande: commande);
 
-  /// Le statut non interactif de l'eleve standard sans camera (P10.3), ou
-  /// `null`. Guidee : ni bouton ni explication ; enseignant : sans objet.
-  String? get texteCameraInterdite =>
-      role == RoleSeance.eleve &&
-          !cameraAutorisee &&
-          optionQS1 &&
-          // En attente de l'enseignant, la camera est fermee par cette
-          // attente, pas par le profil : la phrase du profil serait fausse.
-          !microEnAttente
-      ? t.salle.secours.cameraInterdite
-      : null;
+  // SALLE-1B (SPEC §0) : « Camera desactivee pour ce profil. » n'existe plus.
+  // Un texte d'etat interne ; le bouton de la camera n'est tout simplement pas
+  // rendu pour qui n'y a pas droit.
 
   /// MICRO-AVANT-ENSEIGNANT (directeur, 11/11/2026) : la phrase rendue a la
   /// place du bouton du micro tant que l'enseignant n'est pas dans la salle,
@@ -1558,9 +1550,15 @@ class VueSeance {
       CommandeDock.tableau,
       CommandeDock.quitter,
     ],
-    RoleSeance.eleve || RoleSeance.guidee => <CommandeDock>[
+    RoleSeance.eleve => <CommandeDock>[
       CommandeDock.micro,
       if (cameraAutorisee) CommandeDock.camera,
+      CommandeDock.quitter,
+    ],
+    // SALLE-1B (B05) : l'enfant en Interface guidee suit la page partagee, avec
+    // le micro et quitter, rien d'autre a toucher.
+    RoleSeance.guidee => const <CommandeDock>[
+      CommandeDock.micro,
       CommandeDock.quitter,
     ],
   };

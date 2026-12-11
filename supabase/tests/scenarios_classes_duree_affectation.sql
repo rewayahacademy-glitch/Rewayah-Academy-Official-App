@@ -659,16 +659,16 @@ SELECT pg_temp.vrai(
     WHERE etape = 'enfant'
       AND teacher_id IN (pg_temp.t('te2e_ok'), pg_temp.t('te2e_ko'), pg_temp.t('te2e_trou'))) = 3,
   '(j) ... et pour une Classe d''enfants de 18 h, la seule heure 18 suffit : les trois enseignants (heures 18 et 19, heure 18 seule, heures 18 et 20) y figurent');
--- L'affectation (c11bis) : acceptee avec deux heures, refusee avec une.
-SELECT pg_temp.qui(pg_temp.t('admin'), 'admin');
-SET LOCAL ROLE authenticated;
-SELECT pg_temp.refus(format($$SELECT public.affecter_enseignant_classe_c11bis(%L, %L)$$, pg_temp.c('A18_e2e'), pg_temp.t('te2e_ko')),
+-- RESTES-CL R-07d (11/12/2026) : l'affectation (c11bis) n'exige plus la disponibilite declaree (scenarios_restes_cl) ;
+-- la regle de couverture reste celle du predicat, passe ici avec la disponibilite exigee (comme le deplacement d'une
+-- Classe qui a son enseignant) : couvert avec deux heures, refuse avec une.
+RESET ROLE;
+SELECT pg_temp.refus(format($$SELECT app_private.verifier_affectation_enseignant_base(%L, %L, true)$$, pg_temp.c('A18_e2e'), pg_temp.t('te2e_ko')),
   'P0001', 'enseignant non disponible: jour 3, heure 18',
-  '(j) affecter_enseignant_classe_c11bis refuse l''enseignant de la seule heure 18 pour une Classe d''adultes de 90 minutes');
-SELECT pg_temp.refus(format($$SELECT public.affecter_enseignant_classe_c11bis(%L, %L)$$, pg_temp.c('A18_e2e_trou'), pg_temp.t('te2e_trou')),
+  '(j) le predicat (disponibilite exigee) refuse l''enseignant de la seule heure 18 pour une Classe d''adultes de 90 minutes');
+SELECT pg_temp.refus(format($$SELECT app_private.verifier_affectation_enseignant_base(%L, %L, true)$$, pg_temp.c('A18_e2e_trou'), pg_temp.t('te2e_trou')),
   'P0001', 'enseignant non disponible: jour 3, heure 18',
   '(j) ... et l''enseignant des heures 18 et 20 (un trou)');
-RESET ROLE;
 SELECT pg_temp.vrai((SELECT teacher_id IS NULL AND etat = 'en_attente_enseignant' FROM public.groupes WHERE id = pg_temp.c('A18_e2e'))
   AND NOT EXISTS (SELECT 1 FROM public.sessions WHERE groupe_id IN (pg_temp.c('A18_e2e'), pg_temp.c('A18_e2e_trou'))),
   '(j) les refus ne laissent rien : la Classe attend toujours, sans enseignant ni seance');
@@ -756,6 +756,28 @@ AS $f$
   SELECT public.instant_creneau_reference(
     p_weekday, p_hour, p_tz, p_semaine_offset,
     coalesce(nullif(pg_catalog.current_setting('test.now', true), '')::timestamptz, pg_catalog.now()));
+$f$;
+
+-- RESTES-CL R-08 (11/12/2026) : le predicat mesure maintenant les creneaux a la minute par private.hmc_instant (reference
+-- passee par l'appelant, maintenant) : meme remplacement, meme horloge fixee par test.now, annule avec la transaction.
+CREATE OR REPLACE FUNCTION private.hmc_instant(
+  p_weekday integer, p_hour integer, p_minute integer, p_tz text, p_semaine_offset integer, p_reference_at timestamptz)
+RETURNS timestamptz
+LANGUAGE sql STABLE SET search_path TO ''
+AS $f$
+  WITH reference AS (
+    SELECT coalesce(nullif(pg_catalog.current_setting('test.now', true), '')::timestamptz, p_reference_at) AS ref
+  ), lundi AS (
+    SELECT pg_catalog.date_trunc('week', r.ref AT TIME ZONE p_tz)::date AS lundi_local, r.ref FROM reference r
+  ), candidat AS (
+    SELECT (l.lundi_local + (p_weekday - 1)
+            + pg_catalog.make_interval(hours => p_hour, mins => coalesce(p_minute, 0)))::timestamp without time zone AS local, l.ref
+      FROM lundi l
+  ), prochaine AS (
+    SELECT CASE WHEN c.local AT TIME ZONE p_tz <= c.ref THEN c.local + interval '7 days' ELSE c.local END AS local
+      FROM candidat c
+  )
+  SELECT (p.local + (p_semaine_offset * interval '7 days')) AT TIME ZONE p_tz FROM prochaine p;
 $f$;
 
 CREATE FUNCTION pg_temp.horloge(p_instant timestamptz) RETURNS void

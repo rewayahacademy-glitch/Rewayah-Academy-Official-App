@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/accessibilite/commandes_masquables.dart';
 import 'package:rewayah_academy/core/coran/service_coran.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -241,6 +242,21 @@ double _basRangee(WidgetTester tester) =>
 /// la Dynamique chrono (en haut de la page), plus dans le coin de l'ecran,
 /// qui est maintenant la rangee elle-meme.
 Future<void> _toucher(WidgetTester tester) async {
+  // SALLE-1B : un toucher sur la page EFFACE des commandes visibles ; on ne
+  // touche donc que pour les ramener quand elles sont cachees.
+  final Finder zone = find.byKey(CommandesMasquables.commandesKey);
+  bool visibles = false;
+  if (zone.evaluate().isNotEmpty) {
+    visibles = true;
+    zone.evaluate().first.visitAncestorElements((Element a) {
+      if (a.widget is AnimatedOpacity) {
+        visibles = (a.widget as AnimatedOpacity).opacity > 0;
+        return false;
+      }
+      return true;
+    });
+  }
+  if (visibles) return;
   await tester.tapAt(Offset(10, _basRangee(tester) + 10));
   await tester.pumpAndSettle();
 }
@@ -448,8 +464,11 @@ void main() {
             final Rect p = tester.getRect(
               find.byKey(TelephonePleinEcran.clePage),
             );
-            expect(p.top, moreOrLessEquals(_basRangee(tester), epsilon: 1));
-            expect(p.bottom, moreOrLessEquals(taille.height, epsilon: 1));
+            // SALLE-1B (T02, T03) : la page se pose ENTRE la capsule (sous la
+            // rangee du chrono) et la barre d'appel ; elle ne va plus
+            // jusqu'en bas, la barre ne couvre aucune ligne de versets.
+            expect(p.top, greaterThanOrEqualTo(_basRangee(tester) - 1));
+            expect(p.bottom, lessThan(taille.height));
             verifierSansChevauchement(tester, <Finder>[
               _rangee,
               find.byKey(TelephonePleinEcran.clePage),
@@ -523,6 +542,8 @@ void main() {
                 capsule,
                 // DYNAMIQUE-CHRONO-1 : la rangee de la barre, au-dessus.
                 _rangee,
+                // SALLE-1B : le zoom de la tablette, dans la bande du haut.
+                find.byType(PiluleZoomSalle),
               ]).where((h) => h.cadre.top <= c.bottom),
               isEmpty,
               reason: 'en haut hors de la capsule',
@@ -733,8 +754,9 @@ void main() {
             final Rect p = tester.getRect(
               find.byKey(TelephonePleinEcran.clePage),
             );
-            expect(p.top, moreOrLessEquals(_basRangee(tester), epsilon: 1));
-            expect(p.bottom, moreOrLessEquals(taille.height, epsilon: 1));
+            // SALLE-1B : la page s'arrete sous la capsule et sous le bandeau.
+            expect(p.top, greaterThanOrEqualTo(_basRangee(tester) - 1));
+            expect(p.bottom, lessThan(taille.height));
             // Au toucher, la capsule se place sous le bandeau.
             await _toucher(tester);
             expect(bandeau.hitTestable(), findsOneWidget);
@@ -1598,32 +1620,19 @@ void main() {
               find.byKey(const ValueKey<String>('salle-zoom-plus')),
               findsOneWidget,
             );
-            expect(z.width, moreOrLessEquals(z.height, epsilon: 0.5));
-            // Au bord de fin, a mi-hauteur.
+            // SALLE-1B (faute 8 de la tablette) : le zoom n'est plus a cheval
+            // sur le bord de la page : il est dans la bande du haut, au bord
+            // de fin, a hauteur de la capsule ; aucune ligne de versets.
             expect(
               _ltr() ? taille.width - z.right : z.left,
               moreOrLessEquals(16, epsilon: 1),
             );
-            // DYNAMIQUE-CHRONO-1 : a mi-hauteur de la place laissee sous la
-            // rangee reservee de la Dynamique chrono.
-            final double milieu = (_basRangee(tester) + taille.height) / 2;
-            if (texte == 1) {
-              expect(z.center.dy, moreOrLessEquals(milieu, epsilon: 1));
-            } else {
-              // Texte agrandi (cas limite) : remonte au besoin, jamais sur
-              // « Commandes » ni sur la pilule.
-              expect(z.center.dy, lessThanOrEqualTo(milieu + 1));
-              expect(
-                z.bottom,
-                lessThanOrEqualTo(
-                  tester
-                      .getRect(
-                        find.byKey(TelephonePleinEcran.cleCommandesToucher),
-                      )
-                      .top,
-                ),
-              );
-            }
+            expect(
+              z.bottom,
+              lessThanOrEqualTo(
+                tester.getRect(find.byKey(TelephonePleinEcran.clePage)).top + 1,
+              ),
+            );
             // Jamais sur un panneau ouvert ni sur le profil.
             await tester.tap(
               find.byKey(TelephonePleinEcran.cleCommandesToucher),

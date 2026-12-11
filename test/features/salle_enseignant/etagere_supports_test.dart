@@ -194,6 +194,30 @@ void main() {
     verifierUnSeulBoutonPlein(tester);
   });
 
+  testWidgets('SALLE-1B : au telephone de 390, la fiche du Coran avec reprise '
+      'et « choisir le debut » tient avec « Afficher » entier dans la feuille '
+      'du bas (60 % de l ecran)', (WidgetTester tester) async {
+    final _Rappels r = _Rappels();
+    await _monter(
+      tester,
+      EtagereSupports(supports: _supportsDemo(r, reprise: true)),
+      taille: const Size(390, 844),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
+    );
+    await tester.pumpAndSettle();
+    final Rect fiche = tester.getRect(
+      find.byKey(const ValueKey<String>('bibliotheque-fiche-coran')),
+    );
+    final Rect afficher = tester.getRect(
+      find.byKey(const ValueKey<String>('bibliotheque-afficher-coran')),
+    );
+    // La feuille laisse a la fiche 265 points sous son titre (mesure de la
+    // capture 390 x 844 de la PR 1A) : « Afficher » y finit.
+    expect(afficher.bottom - fiche.top, lessThanOrEqualTo(265));
+  });
+
   testWidgets('fiche : les actions sont dans la vue d une feuille basse, '
       'sans defilement interne', (WidgetTester tester) async {
     final _Rappels r = _Rappels();

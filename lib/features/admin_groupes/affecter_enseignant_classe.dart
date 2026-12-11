@@ -63,6 +63,8 @@ void ouvrirAffecterEnseignant(
       constructeur: (BuildContext _) => FeuilleAffecterEnseignant(
         classe: classe,
         onAffecte: () {
+          // La page peut avoir disparu pendant que l'avertissement etait lu.
+          if (!context.mounted) return;
           relireListesClasses(ref);
           ref
             ..invalidate(groupesProvider)
@@ -70,7 +72,9 @@ void ouvrirAffecterEnseignant(
             // La charge et les creneaux pris de l'enseignant changent.
             ..invalidate(enseignantsDuPortProvider);
           if (apres != null) {
-            WidgetsBinding.instance.addPostFrameCallback((_) => apres());
+            WidgetsBinding.instance
+              ..addPostFrameCallback((_) => apres())
+              ..ensureVisualUpdate();
           }
         },
       ),
@@ -103,6 +107,10 @@ class _FeuilleAffecterEnseignantEtat
     extends ConsumerState<FeuilleAffecterEnseignant> {
   String? _enseignantId;
   String _cle = nouvelleCleEnvoi();
+
+  /// RESTES-CL R-07d : vrai quand le serveur a affecte l'enseignant sans que
+  /// sa disponibilite declaree couvre l'horaire de la classe.
+  bool _sansDisponibilite = false;
 
   TypePublicGroupe get _type => widget.classe.groupe.type;
 
@@ -146,7 +154,7 @@ class _FeuilleAffecterEnseignantEtat
   Future<void> _envoyer(String motif) async {
     final String enseignant = _enseignantId!;
     try {
-      await ref
+      final ReponseGeste reponse = await ref
           .read(portPlacementProvider)
           .changerEnseignantClasse(
             widget.classe.id,
@@ -154,6 +162,7 @@ class _FeuilleAffecterEnseignantEtat
             motif: motif,
             cle: _cle,
           );
+      _sansDisponibilite = reponse.donnees['sansDisponibilite'] == true;
     } on GesteRefuse {
       // Refus definitif : le prochain choix part avec une cle neuve.
       _cle = nouvelleCleEnvoi();
@@ -191,8 +200,7 @@ class _FeuilleAffecterEnseignantEtat
           choisie: _enseignantId,
           obligatoire: true,
           aide: a.aide,
-          onChoix: (PersonneProposee p) =>
-              setState(() => _enseignantId = p.id),
+          onChoix: (PersonneProposee p) => setState(() => _enseignantId = p.id),
           onReessayer: () {
             ref.invalidate(enseignantsDuPortProvider(_type));
             ref.invalidate(comptesProvider);
@@ -206,6 +214,8 @@ class _FeuilleAffecterEnseignantEtat
       messageErreur: (Object e) =>
           phraseEchecGeste(e, nonConfirme: a.nonConfirme),
       onSucces: widget.onAffecte,
+      avertissementApresSucces: () =>
+          _sansDisponibilite ? a.sansDisponibilite : null,
     );
   }
 }

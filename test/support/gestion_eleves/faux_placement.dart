@@ -13,6 +13,9 @@ class FauxPlacement implements PortPlacement {
   /// Une erreur a lever a chaque geste.
   Exception? erreurGeste;
 
+  /// RESTES-CL R-07d : `changer_enseignant_classe` rend `sansDisponibilite`.
+  bool sansDisponibilite = false;
+
   /// Le resultat des gestes groupes.
   ResultatPlacements resultat = const ResultatPlacements(
     ok: true,
@@ -151,10 +154,17 @@ class FauxPlacement implements PortPlacement {
     String enseignant, {
     required String motif,
     required String cle,
-  }) async => _fait('changerEnseignant', <String, Object?>{
-    'classe': classe,
-    'enseignant': enseignant,
-    'motif': motif,
-    'cle': cle,
-  });
+  }) async {
+    final ReponseGeste r = _fait('changerEnseignant', <String, Object?>{
+      'classe': classe,
+      'enseignant': enseignant,
+      'motif': motif,
+      'cle': cle,
+    });
+    return ReponseGeste(
+      ok: r.ok,
+      code: r.code,
+      donnees: <String, Object?>{'sansDisponibilite': sansDisponibilite},
+    );
+  }
 }

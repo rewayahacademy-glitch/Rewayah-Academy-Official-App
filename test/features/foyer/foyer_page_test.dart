@@ -1017,10 +1017,11 @@ void main() {
   });
 
   group('Foyer : bureau', () {
-    // FI-5b (guide V4 §5.1 « Desktop », maquette 05) : les membres occupent
-    // toute la largeur utile ; les appareils passent dessous, dans la
-    // rangee des annexes, a leur largeur de colonne.
-    testWidgets('1440 : membres sur toute la largeur, appareils dessous, '
+    // FI-5b (guide V4 §5.1 « Desktop », maquette 05), puis L3 (11/12/2026,
+    // maquette famille) : les membres tiennent la colonne de gauche (3/5), les
+    // appareils partages et les actions utiles celle de droite (2/5), a la
+    // hauteur du haut des membres.
+    testWidgets('1440 : membres a gauche, appareils a droite, '
         'onglet par la barre laterale', (WidgetTester tester) async {
       final GoRouter routeur = await _monter(
         tester,
@@ -1034,8 +1035,9 @@ void main() {
 
       final Rect membres = tester.getRect(find.byKey(FoyerPage.membresKey));
       final Rect appareils = tester.getRect(find.byKey(FoyerPage.appareilsKey));
-      expect(appareils.top, greaterThan(membres.bottom));
-      expect(appareils.width, lessThan(membres.width * 0.5));
+      expect(appareils.left, greaterThan(membres.right));
+      expect(appareils.top, moreOrLessEquals(membres.top, epsilon: 1));
+      expect(appareils.width, lessThan(membres.width));
       expect(tester.takeException(), isNull);
     });
 

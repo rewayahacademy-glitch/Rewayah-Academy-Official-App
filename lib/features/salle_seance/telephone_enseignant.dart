@@ -25,7 +25,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/panneau_glissant.dart';
@@ -325,12 +324,16 @@ class ProfilTelephone extends StatelessWidget {
         ),
       ],
     );
-    final Widget reduire = BoutonReduire(
+    // SALLE-1B (B01) : le profil se deplie EN LARGEUR, sur toute la largeur de
+    // la capsule, dans la meme hauteur qu'elle ; il ne descend plus sur la
+    // page. « Reduire » est une icone a la fin, comme la fleche de retour de
+    // la capsule est une icone au debut.
+    final Widget reduire = BoutonIcone(
       key: cleReduire,
-      mot: t.salle.seance.contexte.reduire,
-      semantique: t.salle.seance.contexte.reduireInformations,
+      forme: FormeBoutonIcone.appel,
       icone: AppIcons.replier,
-      sur: palette.coucheSalle,
+      libelle: t.salle.seance.contexte.reduireInformations,
+      infobulle: t.salle.seance.contexte.reduire,
       onPress: onReduire,
     );
     final Widget photo = VignetteVideo(
@@ -339,99 +342,24 @@ class ProfilTelephone extends StatelessWidget {
       avecSignal: false,
       avecNom: false,
     );
-    final TextScaler echelle = MediaQuery.textScalerOf(context);
     return DecoratedBox(
       decoration: palette.coucheSalle.decoration(
         borderRadius: AppRadius.arrondiLg,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            // COUPE-MOTS-1 : quand le mot le plus long du nom ou du role ne
-            // tient plus a cote de « Reduire », « Reduire » passe dessous, au
-            // bord de fin, plutot que de couper le nom.
-            LayoutBuilder(
-              builder: (BuildContext contexte, BoxConstraints c) {
-                final double mot = math.max(
-                  largeurMotLePlusLong(
-                    contexte,
-                    vue.nomEnseignant,
-                    textes.titleSmall,
-                    echelle,
-                  ),
-                  largeurMotLePlusLong(
-                    contexte,
-                    role,
-                    textes.bodySmall,
-                    echelle,
-                  ),
-                );
-                final double largeurReduire = math.max(
-                  AppSpacing.titreEcran,
-                  largeurMotLePlusLong(
-                        contexte,
-                        t.salle.seance.contexte.reduire,
-                        textes.labelLarge,
-                        echelle,
-                      ) +
-                      AppSpacing.xs +
-                      AppSpacing.xl +
-                      2 * AppSpacing.sm,
-                );
-                const double video = CapsuleVideoTelephone.largeurVideo;
-                final bool photoACote =
-                    video + AppSpacing.md + mot <= c.maxWidth;
-                final bool aCote =
-                    photoACote &&
-                    video + mot + largeurReduire + 2 * AppSpacing.md <=
-                        c.maxWidth;
-                if (aCote) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: AppSpacing.md,
-                    children: <Widget>[
-                      photo,
-                      Expanded(child: identite),
-                      reduire,
-                    ],
-                  );
-                }
-                // Etroit ou texte agrandi : « Reduire » sous le nom, au bord
-                // de fin ; tres etroit, le nom passe aussi sous la photo.
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AppSpacing.sm,
-                  children: <Widget>[
-                    if (photoACote)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: AppSpacing.md,
-                        children: <Widget>[
-                          photo,
-                          Expanded(child: identite),
-                        ],
-                      )
-                    else ...<Widget>[
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: photo,
-                      ),
-                      identite,
-                    ],
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: reduire,
-                    ),
-                  ],
-                );
-              },
-            ),
-            // DYNAMIQUE-CHRONO-1 : la ligne d'etat n'est plus redite ici ; la
-            // Dynamique chrono reste visible au-dessus, a sa place reservee.
-          ],
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: CapsuleVideoTelephone.hauteur(context),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          child: Row(
+            spacing: AppSpacing.md,
+            children: <Widget>[
+              photo,
+              Expanded(child: identite),
+              reduire,
+            ],
+          ),
         ),
       ),
     );
