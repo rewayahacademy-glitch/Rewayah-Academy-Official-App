@@ -15,6 +15,29 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import 'media_salle.dart';
 
+/// La voix locale lue sur l'appareil (`ParticipantSalle.parle`) : [builder]
+/// recoit vrai tant que la personne parle. Rien n'est envoye.
+class VoixLocale extends StatelessWidget {
+  /// Cree le lecteur de voix.
+  const VoixLocale({required this.builder, super.key});
+
+  /// Ce qui se dessine selon la voix.
+  final Widget Function(BuildContext context, bool parle) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final PorteeMediaSalle? media = PorteeMediaSalle.de(context);
+    final String? moi = media?.identiteMoi;
+    final Stream<bool>? voix = moi == null ? null : media?.parle?.call(moi);
+    return StreamBuilder<bool>(
+      stream: voix,
+      initialData: false,
+      builder: (BuildContext contexte, AsyncSnapshot<bool> etat) =>
+          builder(contexte, etat.data ?? false),
+    );
+  }
+}
+
 /// L'anneau et les trois barres du micro ouvert.
 class TemoinMicro extends StatelessWidget {
   /// Cree le temoin, dans [couleur].
@@ -30,31 +53,8 @@ class TemoinMicro extends StatelessWidget {
   static const Key cleAnneau = ValueKey<String>('temoin-micro-anneau');
 
   @override
-  Widget build(BuildContext context) {
-    final PorteeMediaSalle? media = PorteeMediaSalle.de(context);
-    final String? moi = media?.identiteMoi;
-    final Stream<bool>? voix = moi == null ? null : media?.parle?.call(moi);
-    return StreamBuilder<bool>(
-      stream: voix,
-      initialData: false,
-      builder: (BuildContext contexte, AsyncSnapshot<bool> etat) =>
-          _Dessin(couleur: couleur, parle: etat.data ?? false),
-    );
-  }
-}
-
-class _Dessin extends StatelessWidget {
-  const _Dessin({required this.couleur, required this.parle});
-
-  final Color couleur;
-  final bool parle;
-
-  @override
-  Widget build(BuildContext context) {
-    final Duration duree = AppMouvement.duree(context, AppMouvement.apparition);
-    const List<double> repos = <double>[0.3, 0.45, 0.3];
-    const List<double> voix = <double>[0.55, 1, 0.7];
-    return Row(
+  Widget build(BuildContext context) => VoixLocale(
+    builder: (BuildContext _, bool parle) => Row(
       key: TemoinMicro.cle,
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.xs,
@@ -73,28 +73,57 @@ class _Dessin extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(
-          height: AppSpacing.lg,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            spacing: 2,
-            children: <Widget>[
-              for (int i = 0; i < 3; i++)
-                AnimatedContainer(
-                  duration: duree,
-                  curve: AppMouvement.entree,
-                  width: 3,
-                  height: AppSpacing.lg * (parle ? voix[i] : repos[i]),
-                  decoration: BoxDecoration(
-                    color: couleur,
-                    borderRadius: AppRadius.arrondiXs,
-                  ),
-                ),
-            ],
-          ),
-        ),
+        BarresVoix(couleur: couleur, parle: parle),
       ],
+    ),
+  );
+}
+
+/// Les trois barres qui suivent la voix (hautes quand la personne parle).
+/// Mouvement reduit : elles changent de hauteur sans animation.
+class BarresVoix extends StatelessWidget {
+  /// Cree les barres, dans [couleur], de [hauteur].
+  const BarresVoix({
+    required this.couleur,
+    required this.parle,
+    this.hauteur = AppSpacing.lg,
+    super.key,
+  });
+
+  /// L'encre des barres.
+  final Color couleur;
+
+  /// Vrai tant que la personne parle.
+  final bool parle;
+
+  /// La hauteur de la plus grande barre.
+  final double hauteur;
+
+  @override
+  Widget build(BuildContext context) {
+    final Duration duree = AppMouvement.duree(context, AppMouvement.apparition);
+    const List<double> repos = <double>[0.3, 0.45, 0.3];
+    const List<double> voix = <double>[0.55, 1, 0.7];
+    return SizedBox(
+      height: hauteur,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        spacing: 2,
+        children: <Widget>[
+          for (int i = 0; i < 3; i++)
+            AnimatedContainer(
+              duration: duree,
+              curve: AppMouvement.entree,
+              width: 3,
+              height: hauteur * (parle ? voix[i] : repos[i]),
+              decoration: BoxDecoration(
+                color: couleur,
+                borderRadius: AppRadius.arrondiXs,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

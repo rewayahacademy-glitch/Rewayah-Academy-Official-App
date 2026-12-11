@@ -245,7 +245,7 @@ void _verifierRangee(WidgetTester tester, Size ecran, {required bool droite}) {
   }
   expect(r.top, greaterThanOrEqualTo(0));
   expect(r.bottom, lessThanOrEqualTo(ecran.height));
-  // A l'oeil, la languette ne fait que 24 de large.
+  // A l'oeil, la languette fait 32 de large (SALLE-L14-L15, defaut 18).
   final Rect visible = tester.getRect(
     find.descendant(
       of: _languette,
