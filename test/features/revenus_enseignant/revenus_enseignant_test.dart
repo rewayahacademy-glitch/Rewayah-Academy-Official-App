@@ -363,9 +363,12 @@ void main() {
       await _deplierCalcul(tester);
       expect(find.text(t.enseignant.revenus.partielle), findsOneWidget);
       expect(find.text(t.commun.paieEnseignant.present), findsOneWidget);
-      expect(find.text(t.commun.paieEnseignant.absent), findsOneWidget);
+      // La demonstration est celle d'un mois paye avec l'ancienne regle (aucune
+      // regle d'absence rendue : PAIE-45-47, en vigueur le 01/01/2027) : un
+      // absent n'est pas paye, dit tel quel.
+      expect(find.text(t.enseignant.revenus.absentAvant), findsOneWidget);
       expect(find.text(t.commun.paieEnseignant.minimum), findsOneWidget);
-      expect(find.text(t.commun.paieEnseignant.absentDetail), findsOneWidget);
+      expect(find.text(t.enseignant.revenus.absentAvantDetail), findsOneWidget);
       for (final String faux in <String>[
         'garantie',
         'occupation',

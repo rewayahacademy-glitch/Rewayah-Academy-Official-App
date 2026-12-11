@@ -3,7 +3,11 @@
 //
 // **Une estimation, marquee comme telle** (FI20). Regle de paie en vigueur
 // (DECISION-TARIFS-2026-10-18, 19/10, redite le 06/11) : par seance, par eleve
-// present et par heure ; un absent n'est jamais paye ; aucun minimum. Aide
+// present et par heure ; aucun minimum. Depuis la decision du 03/12/2026
+// (PAIE-45-47, version v2.3.0) un absent compte pour moitie quand son mois est
+// paye, pour rien sinon, et chaque seance porte son motif ecrit par le
+// serveur (`mes_motifs_paie_enseignant`) ; avant, un absent n'etait jamais
+// paye. Aide
 // Internet a part ; jamais un solde de famille ni un montant paye par une
 // famille. Tout montant vient du serveur (`mes_revenus_enseignant`, lu dans
 // la paie ecrite par seance) ou du double de demonstration, jamais d'un
@@ -139,9 +143,10 @@ enum AttenteVersement {
   direction,
 }
 
-/// La presence d'un eleve a une seance, telle que la paie la compte
-/// (`private.presence_temps_reel`) : une presence partielle est payee comme
-/// une presence (REVENUS, 07/11/2026).
+/// La presence d'un eleve a une seance, telle que la mesure la salle
+/// (`private.presence_temps_reel`). Une presence partielle etait payee comme une
+/// presence (REVENUS, 07/11/2026) ; avec PAIE-45-47 le motif ecrit par le
+/// serveur ([MotifPaieEleve]) dit ce qui est paye.
 enum PresenceRevenus {
   /// Present toute la seance.
   presente,
@@ -149,7 +154,8 @@ enum PresenceRevenus {
   /// Present une partie de la seance : paye comme present.
   partielle,
 
-  /// Absent : jamais paye.
+  /// Absent : paye a moitie ou pas du tout selon le motif ecrit par le
+  /// serveur (PAIE-45-47) ; avant, jamais paye.
   absente;
 
   /// Lit la valeur du serveur ; `null` pour une valeur absente ou inconnue.
@@ -159,6 +165,88 @@ enum PresenceRevenus {
     'absente' => PresenceRevenus.absente,
     _ => null,
   };
+}
+
+/// Le motif de la paie d'un eleve a une seance, ecrit par le serveur avec le
+/// montant (PAIE-45-47, `paie_seance_eleves.motif`). L'ecran le dit, il ne le
+/// deduit jamais.
+enum MotifPaieEleve {
+  /// Connecte assez longtemps (ou presence corrigee par la direction) : la
+  /// seance est payee en entier pour cet eleve.
+  present,
+
+  /// Absent, mois paye : la moitie.
+  absentMoitie,
+
+  /// Absent, mois non paye : rien.
+  absentRien,
+
+  /// Connecte moins que le seuil, mois paye : compte absent, la moitie.
+  partielleMoitie,
+
+  /// Connecte moins que le seuil, mois non paye : compte absent, rien.
+  partielleRien;
+
+  /// Lit la valeur du serveur ; `null` pour une valeur absente ou inconnue.
+  static MotifPaieEleve? depuisJson(Object? valeur) => switch (valeur) {
+    'present' => MotifPaieEleve.present,
+    'absent_moitie' => MotifPaieEleve.absentMoitie,
+    'absent_rien' => MotifPaieEleve.absentRien,
+    'partielle_moitie' => MotifPaieEleve.partielleMoitie,
+    'partielle_rien' => MotifPaieEleve.partielleRien,
+    _ => null,
+  };
+}
+
+/// Le motif de la paie d'une seance, ecrit par le serveur (PAIE-45-47,
+/// `paie_seances_motifs.motif`).
+enum MotifPaieSeance {
+  /// Au moins un eleve present : le detail par eleve dit tout.
+  normale,
+
+  /// Aucun eleve venu, mais l'enseignant etait dans la salle a l'heure le
+  /// temps voulu : la seance est comptee.
+  classeAbsenteComptee,
+
+  /// Aucun eleve venu, et la salle ne prouve pas la presence de l'enseignant
+  /// a l'heure : rien n'est du.
+  classeAbsenteSansPreuve,
+
+  /// Aucun eleve venu, et aucun n'est a jour de son mois : rien n'est du.
+  classeAbsenteAucunEleveAJour,
+
+  /// Montant fixe par la direction.
+  decideeDirection;
+
+  /// Lit la valeur du serveur ; `null` pour une valeur absente ou inconnue.
+  static MotifPaieSeance? depuisJson(Object? valeur) => switch (valeur) {
+    'normale' => MotifPaieSeance.normale,
+    'classe_absente_comptee' => MotifPaieSeance.classeAbsenteComptee,
+    'classe_absente_sans_preuve' => MotifPaieSeance.classeAbsenteSansPreuve,
+    'classe_absente_aucun_eleve_a_jour' =>
+      MotifPaieSeance.classeAbsenteAucunEleveAJour,
+    'decidee_direction' => MotifPaieSeance.decideeDirection,
+    _ => null,
+  };
+}
+
+/// Les seuils de la regle de paie du mois, rendus par le serveur
+/// (`politique_regles_paie`) : l'ecran les dit, il ne les connait pas. `null`
+/// pour un mois paye avec l'ancienne regle (un absent n'etait jamais paye).
+@immutable
+class RegleAbsence {
+  /// Cree la regle.
+  const RegleAbsence({
+    required this.presenceMinutes,
+    required this.classeVideMinutes,
+  });
+
+  /// Les minutes de connexion a partir desquelles un eleve compte present.
+  final int presenceMinutes;
+
+  /// Les minutes de presence de l'enseignant qui prouvent une classe entiere
+  /// absente.
+  final int classeVideMinutes;
 }
 
 /// Ce qu'un eleve inscrit a rapporte a une seance.
@@ -171,6 +259,8 @@ class RevenusEleveSeance {
     required this.present,
     required this.montant,
     this._presence,
+    this.motif,
+    this.minutesConnecte,
   });
 
   /// L'identifiant de l'eleve.
@@ -188,6 +278,15 @@ class RevenusEleveSeance {
   final Montant? montant;
 
   final PresenceRevenus? _presence;
+
+  /// Le motif de sa paie pour cette seance, ecrit par le serveur (PAIE-45-47) ;
+  /// `null` pour une seance payee avant cette regle : l'ecran garde alors la
+  /// presence seule.
+  final MotifPaieEleve? motif;
+
+  /// Ses minutes de connexion a la seance, mesurees par la salle ; `null`
+  /// quand le serveur ne les rend pas.
+  final int? minutesConnecte;
 
   /// Present, present en partie ou absent. Rendu par le serveur ; un serveur
   /// plus ancien ne rend que [present] : un present est alors dit present.
@@ -213,6 +312,9 @@ class RevenusSeance {
     this.enRemplacement = false,
     this.minutesPayees,
     this.minutesConnectees,
+    this.motifPaie,
+    this.minutesEnseignantPreuve,
+    this.minutesPreuveRequises,
   });
 
   /// L'identifiant de la seance.
@@ -244,6 +346,18 @@ class RevenusSeance {
   /// Les minutes de connexion DANS la fenetre payable, en minutes ; `null`
   /// quand la fenetre est inconnue ou la lecture absente.
   final int? minutesConnectees;
+
+  /// Le motif de la paie de la seance, ecrit par le serveur (PAIE-45-47) ;
+  /// `null` pour une seance payee avant cette regle.
+  final MotifPaieSeance? motifPaie;
+
+  /// Les minutes de presence de l'enseignant mesurees pour la preuve d'une
+  /// classe entiere absente ; `null` hors de ce cas.
+  final int? minutesEnseignantPreuve;
+
+  /// Les minutes de presence exigees par la regle du mois pour une classe
+  /// entiere absente (rendues par le serveur) ; `null` hors de ce cas.
+  final int? minutesPreuveRequises;
 
   /// Le montant ecrit par le serveur pour la seance (0 sans eleve present) ;
   /// `null` quand la direction doit encore trancher.
@@ -297,6 +411,7 @@ class RevenusEnseignant {
     this.totalARecevoir,
     this.totalAttenteCahier,
     this.seancesSansDureePayee,
+    this.regleAbsence,
   });
 
   /// Le debut de la periode.
@@ -346,6 +461,10 @@ class RevenusEnseignant {
   /// duree payee affirmable par le serveur (REVENUS-DUREE-PAYEE) ; `null`
   /// avec un serveur plus ancien. Le serveur compte, l'ecran le dit.
   final int? seancesSansDureePayee;
+
+  /// La regle d'absence du mois (PAIE-45-47), rendue par le serveur ; `null`
+  /// pour un mois paye avec l'ancienne regle ou quand la lecture manque.
+  final RegleAbsence? regleAbsence;
 }
 
 /// Les revenus de l'enseignant connecte.

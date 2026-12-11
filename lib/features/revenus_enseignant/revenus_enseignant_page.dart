@@ -1,8 +1,11 @@
 // Revenus de l'enseignant (FI-10, guide Finance V4 §1.4, §4 et §8 F6 ;
 // maquette 17_finance/V/08). Titre « Mes revenus » et detail par seance et
 // par eleve depuis REVENUS-VERITE (pilote, 06/11/2026, points 2 a 4) : la
-// paie se fait par seance, par eleve present et par heure ; un absent n'est
-// jamais paye ; aucun minimum (DECISION-TARIFS-2026-10-18, 19/10). Le jour de
+// paie se fait par seance, par eleve present et par heure ; aucun minimum
+// (DECISION-TARIFS-2026-10-18, 19/10). Depuis la decision du 03/12/2026
+// (PAIE-45-47) un absent compte pour moitie quand son mois est paye, pour rien
+// sinon : chaque seance et chaque eleve portent le motif ecrit par le serveur,
+// et la regle est dite en une phrase, ses seuils venant du serveur. Le jour de
 // paie est lu au serveur (`paie.fenetre_versement`).
 //
 // **Une estimation, jamais une paie definitive** : le mot est ecrit en tete,
@@ -279,6 +282,17 @@ class _Corps extends StatelessWidget {
             Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
           ),
         ),
+        // PAIE-45-47 : la regle du mois en une phrase, seuil du serveur.
+        if (revenus.regleAbsence case final RegleAbsence regle) ...<Widget>[
+          Ecart.vXs,
+          Text(
+            t.enseignant.revenus.regleUnePhrase(minutes: regle.presenceMinutes),
+            key: const ValueKey<String>('revenus-regle-une-phrase'),
+            style: AppPalette.of(context).inkMuted.applyTo(
+              Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+            ),
+          ),
+        ],
         Ecart.vSm,
         KeyedSubtree(
           key: const ValueKey<String>('revenus-detail'),
@@ -289,7 +303,7 @@ class _Corps extends StatelessWidget {
     final Widget annexe = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        const _CalculRepliable(),
+        _CalculRepliable(regle: revenus.regleAbsence),
         Ecart.vSection,
         SectionHeader(titre: t.enseignant.revenus.autresSection),
         _Autres(revenus: revenus),
@@ -791,9 +805,30 @@ class _SectionSeance extends StatelessWidget {
             valeurEnFin: true,
           ),
         for (final RevenusEleveSeance e in seance.eleves)
+          // PAIE-45-47 : quand le serveur a ecrit un motif, il est dit avec la
+          // part rendue par le serveur (une part nulle : pas de montant).
+          if (e.motif != null)
+            if ((e.montant?.mineur ?? 0) > 0)
+              LigneFinance(
+                key: ValueKey<String>(
+                  'revenus-eleve-${seance.seanceId}-${e.eleveId}',
+                ),
+                libelle: e.prenom,
+                detail: _motifEleve(e),
+                montant: e.montant!,
+              )
+            else
+              LigneCleValeur(
+                key: ValueKey<String>(
+                  'revenus-eleve-${seance.seanceId}-${e.eleveId}',
+                ),
+                cle: e.prenom,
+                valeur: _motifEleve(e),
+                valeurEnFin: true,
+              )
           // Une part seulement quand la seance a un montant : un absent, ou
           // une seance sans montant, n'affiche aucun montant.
-          if (aUnMontant &&
+          else if (aUnMontant &&
               e.presence != PresenceRevenus.absente &&
               e.montant != null)
             LigneFinance(
@@ -821,6 +856,13 @@ class _SectionSeance extends StatelessWidget {
             AttenteVersement.cahier => r.attenteCahierDetail,
             AttenteVersement.direction => r.attenteDirectionDetail,
           }, style: attenue),
+        ] else if (_phraseSeance(seance) case final String phrase) ...<Widget>[
+          Ecart.vXs,
+          Text(
+            phrase,
+            key: ValueKey<String>('revenus-motif-seance-${seance.seanceId}'),
+            style: attenue,
+          ),
         ] else if (!aUnMontant) ...<Widget>[
           Ecart.vXs,
           Text(
@@ -829,13 +871,48 @@ class _SectionSeance extends StatelessWidget {
             style: attenue,
           ),
         ],
-        if (aUnMontant && partiel) ...<Widget>[
+        if (aUnMontant && partiel && seance.motifPaie == null) ...<Widget>[
           Ecart.vXs,
           Text(r.partielleNote, style: attenue),
         ],
       ],
     );
   }
+}
+
+/// Le motif de la paie d'un eleve, ecrit par le serveur (PAIE-45-47), avec ses
+/// minutes quand elles sont rendues.
+String _motifEleve(RevenusEleveSeance e) {
+  final r = t.enseignant.revenus;
+  final int? minutes = e.minutesConnecte;
+  return switch (e.motif!) {
+    MotifPaieEleve.present =>
+      minutes == null ? r.present : r.motifPresent(minutes: minutes),
+    MotifPaieEleve.absentMoitie => r.motifAbsentMoitie,
+    MotifPaieEleve.absentRien => r.motifAbsentRien,
+    MotifPaieEleve.partielleMoitie => r.motifPartielleMoitie(
+      minutes: minutes ?? 0,
+    ),
+    MotifPaieEleve.partielleRien => r.motifPartielleRien(minutes: minutes ?? 0),
+  };
+}
+
+/// La phrase du motif d'une seance, quand le serveur en a ecrit un qui merite
+/// d'etre dit : une classe ou personne n'est venu, ou un montant fixe par la
+/// direction. `null` pour une seance ordinaire.
+String? _phraseSeance(RevenusSeance s) {
+  final r = t.enseignant.revenus;
+  return switch (s.motifPaie) {
+    MotifPaieSeance.classeAbsenteComptee => r.seanceClasseComptee(
+      minutes: s.minutesEnseignantPreuve ?? 0,
+    ),
+    MotifPaieSeance.classeAbsenteSansPreuve => r.seanceClasseSansPreuve(
+      minutes: s.minutesPreuveRequises ?? 0,
+    ),
+    MotifPaieSeance.classeAbsenteAucunEleveAJour => r.seanceClasseAucunEleve,
+    MotifPaieSeance.decideeDirection => r.seanceDecidee,
+    MotifPaieSeance.normale || null => null,
+  };
 }
 
 /// Le mot de la presence d'un eleve.
@@ -856,7 +933,10 @@ String _type(TypeClasseRevenus type) => switch (type) {
 /// regle reste dite en une phrase dans l'en-tete de la page ; le titre est le
 /// bouton, l'etat deplie est annonce.
 class _CalculRepliable extends StatefulWidget {
-  const _CalculRepliable();
+  const _CalculRepliable({required this.regle});
+
+  /// La regle d'absence du mois, rendue par le serveur ; `null` : l'ancienne.
+  final RegleAbsence? regle;
 
   @override
   State<_CalculRepliable> createState() => _CalculRepliableState();
@@ -920,9 +1000,9 @@ class _CalculRepliableState extends State<_CalculRepliable> {
           alignment: AlignmentDirectional.topStart,
           child: !_deplie
               ? const SizedBox(width: double.infinity)
-              : const Padding(
-                  padding: EdgeInsets.only(top: AppSpacing.sm),
-                  child: _Calcul(),
+              : Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: _Calcul(regle: widget.regle),
                 ),
         ),
       ],
@@ -992,31 +1072,62 @@ class _Releve extends ConsumerWidget {
 /// minimum. Aucun montant ici : les montants du mois viennent du serveur, et
 /// aucune valeur de reference n'est ecrite dans l'application.
 class _Calcul extends StatelessWidget {
-  const _Calcul();
+  const _Calcul({required this.regle});
+
+  /// La regle d'absence du mois, rendue par le serveur ; `null` pour un mois
+  /// paye avec l'ancienne regle.
+  final RegleAbsence? regle;
 
   @override
-  Widget build(BuildContext context) => CarteGroupee(
-    sections: <Widget>[
-      _Etape(
-        titre: t.commun.paieEnseignant.present,
-        detail: t.commun.paieEnseignant.presentDetail,
-      ),
-      _Etape(
-        titre: t.commun.paieEnseignant.absent,
-        detail: t.commun.paieEnseignant.absentDetail,
-      ),
-      _Etape(
-        titre: t.commun.paieEnseignant.minimum,
-        detail: t.commun.paieEnseignant.minimumDetail,
-      ),
-      // REVENUS (07/11/2026) : la paie compte une presence partielle comme
-      // une presence (`private.pai_eleves_presents`).
-      _Etape(
-        titre: t.enseignant.revenus.partielle,
-        detail: t.enseignant.revenus.partielleDetail,
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final RegleAbsence? r = regle;
+    final e = t.enseignant.revenus;
+    if (r == null) {
+      // Un mois paye avec l'ancienne regle : un absent n'est jamais paye, une
+      // presence en partie compte comme une presence.
+      return CarteGroupee(
+        sections: <Widget>[
+          _Etape(
+            titre: t.commun.paieEnseignant.present,
+            detail: t.commun.paieEnseignant.presentDetail,
+          ),
+          _Etape(titre: e.absentAvant, detail: e.absentAvantDetail),
+          _Etape(
+            titre: t.commun.paieEnseignant.minimum,
+            detail: t.commun.paieEnseignant.minimumDetail,
+          ),
+          // REVENUS (07/11/2026) : la paie compte une presence partielle comme
+          // une presence (`private.pai_eleves_presents`).
+          _Etape(titre: e.partielle, detail: e.partielleDetail),
+        ],
+      );
+    }
+    // PAIE-45-47 : la regle du 03/12/2026, seuils lus du serveur.
+    return CarteGroupee(
+      sections: <Widget>[
+        _Etape(
+          titre: t.commun.paieEnseignant.present,
+          detail: t.commun.paieEnseignant.presentDetail,
+        ),
+        _Etape(
+          titre: t.commun.paieEnseignant.absent,
+          detail: t.commun.paieEnseignant.absentDetail,
+        ),
+        _Etape(
+          titre: t.commun.paieEnseignant.minimum,
+          detail: t.commun.paieEnseignant.minimumDetail,
+        ),
+        _Etape(
+          titre: e.partielleCourte,
+          detail: e.partielleCourteDetail(minutes: r.presenceMinutes),
+        ),
+        _Etape(
+          titre: e.classeVide,
+          detail: e.classeVideDetail(minutes: r.classeVideMinutes),
+        ),
+      ],
+    );
+  }
 }
 
 class _Etape extends StatelessWidget {

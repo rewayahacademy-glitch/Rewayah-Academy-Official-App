@@ -187,10 +187,15 @@ void main() {
       // sans reponse pour elle, les durees restent nulles (rien d'invente).
       expect(faux.appels.first.$1, 'mes_revenus_enseignant');
       expect(faux.appels.first.$2, <String, dynamic>{'p_mois': null});
-      expect(faux.appels.last.$1, 'mes_durees_payees_enseignant');
-      expect(faux.appels, hasLength(2));
+      expect(faux.appels[1].$1, 'mes_durees_payees_enseignant');
+      // PAIE-45-47 : une troisieme lecture, celle des motifs de la paie ; sans
+      // reponse pour elle, ni motif ni regle (rien d'invente).
+      expect(faux.appels.last.$1, 'mes_motifs_paie_enseignant');
+      expect(faux.appels, hasLength(3));
       expect(s1.minutesPayees, isNull);
       expect(s1.minutesConnectees, isNull);
+      expect(s1.motifPaie, isNull);
+      expect(r.regleAbsence, isNull);
     });
 
     test('REVENUS-DUREE-PAYEE : la duree payee et les minutes connectees '
