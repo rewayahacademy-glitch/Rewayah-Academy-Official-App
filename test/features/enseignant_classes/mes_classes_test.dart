@@ -118,9 +118,9 @@ void main() {
       // Trois Classes : Al-Fatiha n'est qu'une offre de remplacement, pas
       // encore acceptee (E1, E7). PROFILS P3 : la Bibliotheque a sa propre
       // ligne, en tete, au-dessus des Classes.
-      // Avant PROFILS P3 : un seul GroupeReglages ; la Bibliotheque en ajoute
-      // un, le sien, et rien d'autre.
-      expect(find.byType(GroupeReglages), findsNWidgets(2));
+      // L11 : les Classes sont des cartes ; le seul GroupeReglages est celui de
+      // la Bibliotheque.
+      expect(find.byType(GroupeReglages), findsOneWidget);
       final Finder biblio = find.byKey(EntreeBibliothequeMaClasse.ligneKey);
       expect(biblio, findsOneWidget);
       expect(
@@ -273,16 +273,9 @@ void main() {
               }
               expect(libelle, isNotNull);
               final Rect nom = libelle!;
-              if (echelle == 1) {
-                // En fin de ligne : a cote du texte, du cote de fin.
-                if (sens == TextDirection.ltr) {
-                  expect(marque.left, greaterThan(nom.right));
-                } else {
-                  expect(marque.right, lessThan(nom.left));
-                }
-              } else {
-                expect(marque.top, greaterThanOrEqualTo(nom.bottom));
-              }
+              // L11 : la marque est une ligne de la carte, SOUS le nom de la
+              // Classe, a toutes les echelles.
+              expect(marque.top, greaterThanOrEqualTo(nom.bottom));
             }
             // Une seule ligne a 1280 x1 ici ; a x2, la police de test (un em
             // par lettre) ne le permet pas : la ligne unique a 1280 x2 est
@@ -298,7 +291,9 @@ void main() {
                 ))
                   b.top.round(),
               };
-              expect(lignes, hasLength(1));
+              // L11 : la marque est dans une carte a deux colonnes ; elle passe
+              // a la ligne entre les mots (verifie plus haut), sur deux lignes au plus.
+              expect(lignes.length, lessThanOrEqualTo(2));
             }
             // Ellipse effective : aucune, nulle part (CORR-SUITE-2).
             for (final RenderParagraph p

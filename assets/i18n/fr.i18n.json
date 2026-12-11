@@ -10879,6 +10879,7 @@
       "eleveUn": "1 élève",
       "prochaine": "Prochaine séance\u00a0: {jour} à {heure}",
       "sansProchaine": "Aucune séance prévue",
+      "commun": "Commun à toutes vos classes",
       "quand": "{jour} {heure} · {reste}",
       "reste": {
         "imminent": "maintenant",
@@ -10912,6 +10913,9 @@
       "nonRenseigne": "Non renseigné",
       "signaler": "Signaler un besoin",
       "signalerAide": "Un besoin à remonter à l'académie, sans recopier le contexte.",
+      "ouIlEnEst": "Où il en est",
+      "ouIlVa": "Où il va",
+      "agir": "Agir",
       "etape": "Étape du programme",
       "objectifsEtape": "Objectifs de l'étape",
       "aFinirAvant": "À finir avant le",
@@ -11063,6 +11067,8 @@
       "cahierLigne": "Cahier de transmission {classe}",
       "cahierDetail": "Séance du {jour} {numero} {mois} à {heure}",
       "alertesUtiles": "Alertes utiles",
+      "avantDeRentrer": "Avant de rentrer",
+      "cePrevu": "Ce qui est prévu",
       "alertesVide": "Aucune alerte utile en ce moment.",
       "alertesSansDonnees": "Les alertes de présence n'ont pas pu être lues",
       "alertesErreur": "Les alertes de présence n'ont pas pu être lues. Réessayez dans un instant.",
@@ -11457,6 +11463,10 @@
       "horsLigneFeuille": "Cette plage ne peut pas être enregistrée maintenant. Vos choix restent affichés\u00a0: revenez l'enregistrer quand l'envoi sera de nouveau possible."
     },
     "ficheGroupe": {
+      "reglagesClasse": "Réglages de la classe",
+      "reglagesClasseDetail": "Pause pendant la séance, cartes de la classe, sourates à retirer",
+      "reglagesDeplier": "Ouvrir",
+      "reglagesReplier": "Replier",
       "creneauHebdo": "{jour} à {heure}, chaque semaine",
       "aucunMembre": "Aucun élève dans cette classe",
       "aucunMembreDetail": "L'administration compose les classes\u00a0: celle-ci n'a pas encore d'élève.",

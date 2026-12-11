@@ -175,6 +175,10 @@ class _CorpsState extends ConsumerState<_Corps> {
   /// L'eleve dont la fiche occupe la colonne des eleves, sur bureau (EN-4).
   String? _ouvert;
 
+  /// L11 : « Reglages de la classe » (pause programmee, cartes, sourates a
+  /// retirer) : les reglages rares sont replies derriere une seule ligne.
+  bool _reglagesOuverts = false;
+
   /// Vrai quand l'Espace Classe tient sur deux colonnes : la fiche s'ouvre
   /// alors en panneau, a la place du roster ; sinon, en feuille.
   bool _large = false;
@@ -355,27 +359,47 @@ class _CorpsState extends ConsumerState<_Corps> {
       seance,
       Ecart.vSection,
       preparation,
-      // CORRIGER-SOURATE-DIRECTION : les sourates que l'enseignant a validees
-      // dans les 24 dernieres heures se retirent ici aussi ; rien quand il n'y
-      // en a pas (le serveur en decide, jamais le role).
-      SouratesRetirablesClasse(
-        groupeId: groupe.id,
-        afficherSiVide: false,
-        ecartAvant: Ecart.vSection,
-        noms: <String, String>{
-          for (final MembreSeance m in membres.requireValue)
-            m.studentId: m.prenom ?? m.identifiantImmuable,
-        },
-      ),
-      // PORTS-CARTES-CLASSE : sans serveur, ni bloc de cartes ni son ecart.
-      if (ref.watch(cartesClasseOuvertesProvider)) ...<Widget>[
-        Ecart.vSection,
-        cartes,
-      ],
-      // LIVE-PAUSE-01 : la pause programmee de la Classe (la capacite vient de
-      // la lecture du reglage, jamais du role).
+      // L11 (maquette `enseignant/classe.html`, `LOTS-MAQUETTES` L11) : les
+      // reglages rares sont derriere « Reglages de la classe » ; chacun garde
+      // son contenu, sa capacite et ses regles (E-14).
       Ecart.vSection,
-      BlocPauseClasse(groupeId: groupe.id),
+      GroupeReglages(
+        lignes: <LigneRubrique>[
+          LigneRubrique(
+            cle: const ValueKey<String>('fiche-reglages-classe'),
+            libelle: t.enseignant.ficheGroupe.reglagesClasse,
+            legende: t.enseignant.ficheGroupe.reglagesClasseDetail,
+            icone: AppIcons.reglages,
+            valeur: _reglagesOuverts
+                ? t.enseignant.ficheGroupe.reglagesReplier
+                : t.enseignant.ficheGroupe.reglagesDeplier,
+            onPress: () => setState(() => _reglagesOuverts = !_reglagesOuverts),
+          ),
+        ],
+      ),
+      if (_reglagesOuverts) ...<Widget>[
+        // CORRIGER-SOURATE-DIRECTION : les sourates que l'enseignant a validees
+        // dans les 24 dernieres heures se retirent ici aussi ; rien quand il n'y
+        // en a pas (le serveur en decide, jamais le role).
+        SouratesRetirablesClasse(
+          groupeId: groupe.id,
+          afficherSiVide: false,
+          ecartAvant: Ecart.vSection,
+          noms: <String, String>{
+            for (final MembreSeance m in membres.requireValue)
+              m.studentId: m.prenom ?? m.identifiantImmuable,
+          },
+        ),
+        // PORTS-CARTES-CLASSE : sans serveur, ni bloc de cartes ni son ecart.
+        if (ref.watch(cartesClasseOuvertesProvider)) ...<Widget>[
+          Ecart.vSection,
+          cartes,
+        ],
+        // LIVE-PAUSE-01 : la pause programmee de la Classe (la capacite vient de
+        // la lecture du reglage, jamais du role).
+        Ecart.vSection,
+        BlocPauseClasse(groupeId: groupe.id),
+      ],
       // NON-BRANCHE-LIVRAISON 5 : le Retour eclair des eleves, agrege et
       // anonyme, au-dessus du seuil du serveur. Une lecture, aucune corvee.
       Ecart.vSection,

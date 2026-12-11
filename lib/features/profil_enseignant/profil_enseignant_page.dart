@@ -200,6 +200,9 @@ class ProfilEnseignantPage extends ConsumerWidget {
         acceptationCodeConduite(acceptations.requireValue) == null;
 
     return PageCompte(
+      // L13 (maquette `famille/compte.html`, meme gabarit que L8) : deux
+      // colonnes sur ordinateur, memes lignes, meme ordre de lecture.
+      deuxColonnes: true,
       identite: identite,
       onReessayer: () => ref.invalidate(profilEnseignantProvider),
       onDeconnecter: () async {

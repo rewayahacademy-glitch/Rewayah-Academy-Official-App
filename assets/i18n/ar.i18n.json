@@ -2256,6 +2256,8 @@
       "cahierLigne": "دفتر متابعة ⁨{classe}⁩",
       "cahierDetail": "حصة ⁨{jour}⁩ ⁨{numero}⁩ ⁨{mois}⁩ الساعة ⁨{heure}⁩",
       "alertesUtiles": "تنبيهات مفيدة",
+      "avantDeRentrer": "قبل الدخول",
+      "cePrevu": "ما هو مقرَّر",
       "alertesVide": "لا تنبيهات مفيدة الآن.",
       "alertesErreur": "تعذّرت قراءة تنبيهات الحضور: لم يستجب الاتصال أو الخادم. أعد المحاولة بعد لحظة.",
       "voirAutreAlerte": "عرض التنبيه الآخر",
@@ -2300,6 +2302,10 @@
       "erreurPartielleCahiers": "تعذّر تحميل دفاتر المتابعة التي تنتظر الإنهاء: ربما لم يصل الطلب إلى Rewayah. حصصك المعروضة محدَّثة: فهي لا تعتمد عليها. أعد المحاولة بعد لحظات."
     },
     "ficheGroupe": {
+      "reglagesClasse": "إعدادات الفصل",
+      "reglagesClasseDetail": "الاستراحة أثناء الحصة، بطاقات الفصل، السور المراد سحبها",
+      "reglagesDeplier": "فتح",
+      "reglagesReplier": "طيّ",
       "elevesTitre": "الطلاب",
       "preparationTitre": "للتحضير",
       "supportPrevu": "المادة المقررة",
@@ -2358,6 +2364,7 @@
       },
       "prochaine": "الحصة القادمة: ⁨{jour}⁩ الساعة ⁨{heure}⁩",
       "sansProchaine": "لا حصة مقررة",
+      "commun": "مشترك بين كل فصولك",
       "quand": "⁨{jour}⁩ ⁨{heure}⁩ · ⁨{reste}⁩",
       "reste": {
         "imminent": "الآن",
@@ -2391,6 +2398,9 @@
       "nonRenseigne": "غير محدد",
       "signaler": "الإشارة إلى حاجة",
       "signalerAide": "حاجة تُرفع إلى الأكاديمية، دون إعادة كتابة السياق.",
+      "ouIlEnEst": "أين وصل",
+      "ouIlVa": "إلى أين يتجه",
+      "agir": "تصرّف",
       "etape": "مرحلة البرنامج",
       "objectifsEtape": "أهداف المرحلة",
       "aFinirAvant": "تنتهي قبل",
