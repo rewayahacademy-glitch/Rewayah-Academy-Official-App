@@ -29,8 +29,8 @@ UPDATE public.politiques_commerciales
 -- REMB-14 (migration 20261106100000) : ce scenario eprouve la v2 en
 -- vigueur ; la v2.1.0 (copie de la v2, delai de 14 jours) est retiree le
 -- temps du scenario, annule a la fin.
-DELETE FROM public.repartitions_paiement WHERE politique_version IN ('v2.1.0', 'v2.2.0');
-DELETE FROM public.politiques_commerciales WHERE version IN ('v2.1.0', 'v2.2.0');
+DELETE FROM public.repartitions_paiement WHERE politique_version IN ('v2.1.0', 'v2.2.0', 'v2.3.0');
+DELETE FROM public.politiques_commerciales WHERE version IN ('v2.1.0', 'v2.2.0', 'v2.3.0');
 ALTER TABLE public.politiques_commerciales ENABLE TRIGGER politiques_commerciales_immuable;
 
 CREATE FUNCTION pg_temp.qui(p_id uuid, p_role text, p_foyer uuid DEFAULT NULL)

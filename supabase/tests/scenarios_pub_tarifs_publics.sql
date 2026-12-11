@@ -12,8 +12,8 @@ BEGIN;
 
 ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commerciales_immuable;
 -- PAIEMENT-FAMILLE-PRIX : v2.1.0 et v2.2.0 partent AVANT les deplacements de dates (date d'effet unique).
-DELETE FROM public.repartitions_paiement WHERE politique_version IN ('v2.1.0', 'v2.2.0');
-DELETE FROM public.politiques_commerciales WHERE version IN ('v2.1.0', 'v2.2.0');
+DELETE FROM public.repartitions_paiement WHERE politique_version IN ('v2.1.0', 'v2.2.0', 'v2.3.0');
+DELETE FROM public.politiques_commerciales WHERE version IN ('v2.1.0', 'v2.2.0', 'v2.3.0');
 -- FAC-C-DATE (30/11/2026) : v2.0.0 d'abord, v1.0.0 ensuite. `date_effet` est unique et verifiee ligne par ligne :
 -- v1.0.0 -> mois precedent heurtait la date d'origine de v2.0.0 (1er novembre) tant que v2.0.0 n'avait pas quitte
 -- sa place (« duplicate key ... politiques_commerciales_date_effet_key » des le 1er decembre).
