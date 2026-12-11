@@ -9226,6 +9226,7 @@ class _Traductions$tuteur$accueil$en extends Traductions$tuteur$accueil$fr {
 	@override String get financesPhrase => 'Balance, next debit and what remains to be funded.';
 	@override String get foyerVideTitre => 'No student profile yet';
 	@override String get foyerVidePhrase => 'Add a student profile to choose a class and follow their sessions.';
+	@override String get aFaireTitre => 'To do';
 	@override String get ouvrirEspaceEleve => 'Open my student space';
 	@override late final _Traductions$tuteur$accueil$autreAppareilFeuille$en autreAppareilFeuille = _Traductions$tuteur$accueil$autreAppareilFeuille$en._(_root);
 	@override String get autreAppareil => 'Use another device';
@@ -43694,6 +43695,7 @@ extension on TraductionsEn {
 			'tuteur.accueil.financesPhrase' => 'Balance, next debit and what remains to be funded.',
 			'tuteur.accueil.foyerVideTitre' => 'No student profile yet',
 			'tuteur.accueil.foyerVidePhrase' => 'Add a student profile to choose a class and follow their sessions.',
+			'tuteur.accueil.aFaireTitre' => 'To do',
 			'tuteur.accueil.ouvrirEspaceEleve' => 'Open my student space',
 			'tuteur.accueil.autreAppareilFeuille.phrase' => 'Your account follows you on all your devices. On the other device, open the app at this address, then sign in with the same sign-in address.',
 			'tuteur.accueil.autreAppareilFeuille.aucunCode' => 'No code to enter: it is your own account.',
