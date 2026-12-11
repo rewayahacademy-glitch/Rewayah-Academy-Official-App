@@ -211,7 +211,9 @@ void main() {
       expect(choix, findsOneWidget);
       Finder dans(String texte) =>
           find.descendant(of: choix, matching: find.text(texte));
-      expect(dans(t.tc.coran.modes.mushaf), findsOneWidget);
+      // MUSHAF-L20 : « Page du mushaf » devient « Une page » (et « Deux
+      // pages » la ou elles tiennent).
+      expect(dans(t.tc.coran.modes.unePage), findsOneWidget);
       expect(dans(t.tc.coran.modes.verset), findsOneWidget);
       expect(find.text(t.tc.coran.modes.focus), findsNothing);
       expect(tester.takeException(), isNull);

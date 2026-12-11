@@ -1,10 +1,17 @@
 // Le registre des langues des e-mails et le choix du texte a envoyer
 // (COURRIELS-1 et 2). Les textes vivent un par langue : `modeles_fr.ts`
 // (reference), `modeles_en.ts`, `modeles_ar.ts`, `modeles_es.ts`,
-// `modeles_pt.ts`. Les outils communs sont dans `outils.ts`. Une langue non
-// ecrite prend le modele anglais, puis francais : jamais une traduction automatique
-// (R-09, 11/12/2026). Seuls les messages libres de la direction (`message_libre`,
-// `nouvelles`), ecrits par une personne dans une langue, se traduisent encore (traduction.ts).
+// `modeles_pt.ts`. Les outils communs sont dans `outils.ts`.
+//
+// COURRIELS-SANS-GOOGLE (directeur, 11/12/2026 : « Pour les emails, on doit desactiver Google Traduction parce que
+// ca coute trop cher. Il faut preparer tous les scenarios, tous les templates. ») : AUCUN courriel n'est plus
+// traduit automatiquement.
+// - Un courriel a modele part dans la langue du destinataire ; chaque modele existe dans les cinq langues
+//   (`modeles_parite_test.ts`). Une langue absente du registre (le pulaar, par exemple) prend l'anglais, puis le
+//   francais.
+// - Un texte ecrit par une personne (`message_libre`, `nouvelles` : messages de la direction, annonces envoyees par
+//   courriel, prospection) part dans la langue ou il a ete ecrit, tel quel. Son cadre (la raison du pied, le lien de
+//   desinscription, et la ligne « Ce message de la direction est ecrit en … ») est dans la langue du destinataire.
 
 import { type Contenu, SITE } from './gabarit.ts'
 import { FRANCAIS, MODELES, RAISON } from './modeles_fr.ts'
@@ -13,7 +20,7 @@ import { ARABE } from './modeles_ar.ts'
 import { ESPAGNOL } from './modeles_es.ts'
 import { PORTUGAIS } from './modeles_pt.ts'
 import type { Fabrique, LangueEcrite, Ligne } from './outils.ts'
-import { blocGuide, GUIDE, GUIDE_FR } from './outils.ts'
+import { blocGuide, GUIDE, GUIDE_FR, langueDuTexte, nomDeLangue } from './outils.ts'
 
 export type { LangueEcrite, Ligne }
 export { FRANCAIS }
@@ -26,52 +33,76 @@ export const LANGUES: Record<string, LangueEcrite> = {
   pt: PORTUGAIS,
 }
 
-/// Ce que le travailleur doit faire pour une ligne de la file : le contenu,
-/// et la langue d'ou le traduire. Pour un courriel a modele, jamais : une langue
-/// sans modele prend l'anglais puis le francais (R-09).
+/// Ce que le travailleur envoie pour une ligne de la file. Jamais de traduction : le contenu est pret.
 export interface Rendu {
   contenu: Contenu
-  /// Langue source a traduire vers `langue` ; absente quand rien n'est a traduire.
-  /// Posee seulement pour un message libre de la direction ecrit dans une autre langue.
-  traduireDepuis?: string
 }
 
 export function contenuPour(l: Ligne, langue = 'fr'): Contenu {
   return rendre(l, langue).contenu
 }
 
+/// La langue ecrite qui lit le cadre d'un courriel : celle du destinataire, sinon l'anglais, sinon le francais.
+export function langueDuLecteur(langue: string): string {
+  return [langue, 'en', 'fr'].find((x) => LANGUES[x] !== undefined) ?? 'fr'
+}
+
+/// La langue d'ecriture d'un texte libre : celle que le serveur pose (`langue_source`), sinon lue sur place
+/// (`langueDuTexte`), sinon nulle (inconnue).
+export function langueSource(d: Record<string, unknown>): string | null {
+  const posee = typeof d.langue_source === 'string' ? d.langue_source.trim().toLowerCase().split('-')[0] : ''
+  if (/^[a-z]{2,3}$/.test(posee)) return posee
+  const texte = `${typeof d.sujet === 'string' ? d.sujet : ''}\n${typeof d.corps === 'string' ? d.corps : ''}`
+  return langueDuTexte(texte)
+}
+
 export function rendre(l: Ligne, langue = 'fr'): Rendu {
   const d = l.donnees ?? {}
-  // Un message ecrit par la direction est dans sa langue d'ecriture.
   const libre = l.modele === 'message_libre' || l.modele === 'nouvelles'
-  const source = libre && typeof d.langue_source === 'string' ? d.langue_source : 'fr'
-  // R-09 : langue du destinataire, sinon anglais, sinon francais. Le texte rendu garde la langue de son modele.
-  const ordre: string[] = libre ? [source, 'fr'] : [langue, 'en', 'fr']
-  const choix = ordre.find((x) => LANGUES[x]?.modeles[l.modele] !== undefined)
-  const base: LangueEcrite = choix ? LANGUES[choix] : FRANCAIS
-  const m = choix ? LANGUES[choix].modeles[l.modele] : undefined
-  if (!m) throw new Error(`modele inconnu : ${l.modele}`)
-  // Un message libre garde la langue ecrite par la direction, meme inconnue du registre (il se traduit alors).
-  const langueDuTexte = libre ? source : (choix ?? 'fr')
-  const c = avecGuide(l.modele, m(d), base)
+  const lecteur = langueDuLecteur(langue)
   const jeton = typeof d.jeton_desinscription === 'string' ? d.jeton_desinscription : null
-  // Les chrome (raison, desinscription) suivent la langue du texte rendu.
-  const chrome = libre ? (LANGUES[source] ?? FRANCAIS) : base
-  const contenu: Contenu = {
-    ...c,
-    // PROSPECTION-IMAGE (27/11/2026) : un message de la direction peut dire lui-meme pourquoi
-    // la personne le recoit (une organisation qui n'a jamais suivi « les nouvelles »).
-    raison: libre && typeof d.raison === 'string' && d.raison.trim() !== ''
-      ? d.raison.trim().slice(0, 300)
-      : chrome.raisons[l.categorie] ?? chrome.raisons.direction ?? RAISON.direction,
-    libelleDesinscription: chrome.desinscription,
-    langue: langueDuTexte,
-    droiteAGauche: (LANGUES[langueDuTexte]?.droiteAGauche) ?? false,
-    desinscription: !l.essentielle && jeton
-      ? `${SITE}/fr/courriels/desinscription?jeton=${encodeURIComponent(jeton)}`
-      : undefined,
+  const desinscription = !l.essentielle && jeton
+    ? `${SITE}/fr/courriels/desinscription?jeton=${encodeURIComponent(jeton)}`
+    : undefined
+
+  if (libre) {
+    // Le corps reste dans sa langue d'ecriture ; le cadre suit le destinataire. Aucune traduction.
+    const source = langueSource(d)
+    const cadre = LANGUES[lecteur]
+    const corps = (LANGUES[source ?? ''] ?? cadre).modeles[l.modele](d)
+    return {
+      contenu: {
+        ...corps,
+        // PROSPECTION-IMAGE (27/11/2026) : un message de la direction peut dire lui-meme pourquoi
+        // la personne le recoit (une organisation qui n'a jamais suivi « les nouvelles »).
+        raison: typeof d.raison === 'string' && d.raison.trim() !== ''
+          ? d.raison.trim().slice(0, 300)
+          : cadre.raisons[l.categorie] ?? cadre.raisons.direction ?? RAISON.direction,
+        libelleDesinscription: cadre.desinscription,
+        noteLangue: source !== null && source !== lecteur ? cadre.ecritEn(nomDeLangue(source, lecteur)) : undefined,
+        langue: source ?? lecteur,
+        droiteAGauche: source !== null ? (LANGUES[source]?.droiteAGauche ?? source === 'ar') : (LANGUES[lecteur].droiteAGauche ?? false),
+        desinscription,
+      },
+    }
   }
-  return libre && langueDuTexte !== langue ? { contenu, traduireDepuis: langueDuTexte } : { contenu }
+
+  // Un courriel a modele : la langue du destinataire, sinon l'anglais, sinon le francais.
+  const choix = [langue, 'en', 'fr'].find((x) => LANGUES[x]?.modeles[l.modele] !== undefined)
+  const m = choix ? LANGUES[choix].modeles[l.modele] : undefined
+  if (!choix || !m) throw new Error(`modele inconnu : ${l.modele}`)
+  const base = LANGUES[choix]
+  const c = avecGuide(l.modele, m(d), base)
+  return {
+    contenu: {
+      ...c,
+      raison: base.raisons[l.categorie] ?? base.raisons.direction ?? RAISON.direction,
+      libelleDesinscription: base.desinscription,
+      langue: choix,
+      droiteAGauche: base.droiteAGauche ?? false,
+      desinscription,
+    },
+  }
 }
 
 export const modelesConnus = Object.keys(MODELES)

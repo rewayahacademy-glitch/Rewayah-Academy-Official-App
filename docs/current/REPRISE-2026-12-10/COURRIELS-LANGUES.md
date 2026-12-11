@@ -1,5 +1,10 @@
 # Courriels : une langue, un modèle écrit (lot R-09, 11/12/2026)
 
+> **Suite, le même jour (lot COURRIELS-SANS-GOOGLE, directeur, 11/12/2026 : « Pour les emails, on doit désactiver
+> Google Traduction parce que ça coûte trop cher ») :** les 22 modèles manquants sont écrits en espagnol et en
+> portugais, et les messages libres ne sont plus traduits (ils partent dans leur langue d'écriture, cadre dans la
+> langue du destinataire). Ce qui suit décrit l'état d'avant. État à jour : `docs/current/COURRIELS/MODELES-2026-12-11.md`.
+
 Le directeur a demandé le 04/12 d'arrêter Google Traduction, et ordonné le 11/12 de finir tous les lots.
 Ce document dit ce qui est fait, ce qui reste, et ce qui n'est **pas** touché.
 
@@ -85,6 +90,6 @@ langue à la main, ou on choisit un autre traducteur ?
 
 - La clé `GOOGLE_TRADUCTION_CLE` reste en place : les annonces et les messages libres s'en servent encore. Aucun
   secret n'est modifié. La retirer sera possible seulement quand la question ci-dessus aura une réponse.
-- R-10 (sujets des courriels de Supabase Auth par langue, `A-COLLER-SUPABASE-AUTH.md`) : geste du directeur,
+- R-10 (sujets des courriels de Supabase Auth par langue, `docs/current/COURRIELS/SUPABASE-AUTH-A-COLLER.md`) : geste du directeur,
   non vérifié en production, non traité ici.
 - Déploiement de la fonction `courriels-envoi` : fait par le workflow à la fusion.

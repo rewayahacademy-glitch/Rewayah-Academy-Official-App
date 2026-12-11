@@ -16,6 +16,8 @@ import 'package:rewayah_academy/core/livres/catalogue_livres.dart';
 import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
 import 'package:rewayah_academy/core/livres/polices_livres.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
+import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
+    show StockagePreferencesMemoire;
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/page_differee.dart';
 import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart'
@@ -23,6 +25,8 @@ import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart'
 import 'package:rewayah_academy/core/widgets/halo_lumiere.dart';
 import 'package:rewayah_academy/core/widgets/scene_attente.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/routes_demandes_creneaux.dart';
+import 'package:rewayah_academy/features/tc_mushaf/preferences_mushaf.dart'
+    show fabriqueStockageMushaf;
 import 'package:rewayah_academy/features/tc_mushaf/routes_tc_c.dart';
 
 import 'support/garde_ancres_execution.dart';
@@ -43,6 +47,10 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // tout de suite, et aucun minuteur de reprise ne survit a un test. Les tests
   // de la reprise donnent leurs delais (`delaisReprisePageProvider`).
   delaisReprisePageParDefaut = const <Duration>[];
+  // MUSHAF-L18-L20 : les reglages du lecteur (affichage, marque-pages) dans
+  // une memoire neuve par conteneur ; la base locale de l'appareil ne repond
+  // jamais sous test (son minuteur survivrait au test).
+  fabriqueStockageMushaf = StockagePreferencesMemoire.new;
   // Les polices du Coran passent par le moteur des livres (LIVRES-1), comme
   // dans l'application : declarees dans la section `fonts`, rien n'est
   // charge ici ; deplacees dans `assets`, elles sont chargees depuis leur

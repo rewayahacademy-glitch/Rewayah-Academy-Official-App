@@ -4,11 +4,13 @@
 // Le declencheur de la migration 20261130976000 met l'annonce en file des son insertion ; cette fonction,
 // appelee par `courriels-envoi` a chaque passage de la tache unique (une fois par minute), reserve les
 // annonces en attente, detecte la langue d'ecriture, traduit titre et texte vers les autres langues par
-// Google (`GOOGLE_TRADUCTION_CLE`, memes protections que les courriels : la marque, et l'arabe d'un texte
-// qui n'est ni ecrit ni traduit en arabe), puis consigne. Une langue qui echoue est rejouee plus tard par
+// Google (`GOOGLE_TRADUCTION_CLE`, protections de `google_traduction.ts` : la marque, et l'arabe d'un texte
+// qui n'est ni ecrit ni traduit en arabe), puis consigne. Les annonces envoyees AUSSI par courriel (case « courriel »)
+// partent, elles, sans traduction : le courriel `message_libre` garde la langue d'ecriture (COURRIELS-SANS-GOOGLE,
+// 11/12/2026). Une langue qui echoue est rejouee plus tard par
 // le serveur ; le lecteur recoit l'original en attendant, jamais un vide.
 
-import { type Detecteur, detecteurGoogle, type Traducteur, traducteurGoogle } from '../courriel/traduction.ts'
+import { type Detecteur, detecteurGoogle, type Traducteur, traducteurGoogle } from './google_traduction.ts'
 
 /// Une annonce reservee par `com_annonce_traductions_reserver`.
 export interface AnnonceAtraduire {
