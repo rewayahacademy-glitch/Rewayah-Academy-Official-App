@@ -38,6 +38,12 @@ set local search_path = public, pg_catalog;
 do $$
 declare
   v_liste text[] := array[
+    -- GUIDE-PRIME (11/12/2026, A6 du guide de l'enseignant) : l'enseignant sorti de la salle apres le delai hors de
+    -- l'application. Qui peut appeler : un enseignant (app_role() = 'teacher', app_account_valid()), enseignant
+    -- effectif (private.c29_enseignant_effectif_session) d'un cours standard ou enfant en cours ; absence au moins
+    -- egale a salle.sorties.delai_secondes. Ce qu'elle ecrit : une ligne de public.sorties_enseignant_salle (heure du
+    -- serveur, une au plus par seance et par 2 minutes) et une notification par administrateur actif. Relue par l'agent.
+    'signaler_sortie_enseignant(uuid,integer)',
     -- GE-COMPTES (29/11/2026, V1-S-COMPTES) : les sept gestes de correction de compte. Qui peut appeler : la
     -- personne qui a la capacite comptes.corriger (private.exiger_capacite, via private.ge_ouvrir : compte valide,
     -- rôle admin, associe, teacher ou accountant, jamais un tuteur ni un eleve), cle d'idempotence obligatoire, motif

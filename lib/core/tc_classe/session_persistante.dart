@@ -240,6 +240,7 @@ class ControleurSessionPersistante
     void Function(String evenement, Map<String, Object?> donnees)?
     signalerAbsence,
     this.noterSortieApp,
+    this.signalerSortieEnseignant,
     this._fabriqueCompagnon,
   }) : _ecran = ecranEveille ?? EcranEveille.dePlateforme() {
     _garde = GardeHorsApplication(
@@ -260,6 +261,7 @@ class ControleurSessionPersistante
         _ => false,
       },
       noter: _noterSortie,
+      signalerDirection: _signalerSortieEnseignant,
       maintenant: maintenant,
       minuterie: minuterie,
     );
@@ -296,6 +298,24 @@ class ControleurSessionPersistante
     String? eleveId,
   })?
   noterSortieApp;
+
+  /// GUIDE-PRIME (11/12/2026, guide de l'enseignant, partie 10) : signale au
+  /// serveur que l'enseignant d'un cours a ete sorti de la salle apres le
+  /// delai ; le serveur verifie tout et previent la direction.
+  final Future<bool> Function({
+    required String seanceId,
+    required int secondes,
+  })?
+  signalerSortieEnseignant;
+
+  /// GUIDE-PRIME : l'enseignant vient d'etre sorti de la salle ; rien ne
+  /// s'affiche de plus, quoi que le serveur reponde.
+  void _signalerSortieEnseignant(Duration absence) {
+    final SessionEnCours? cours = _coursCache ?? _etat.cours;
+    final signaler = signalerSortieEnseignant;
+    if (cours == null || signaler == null) return;
+    unawaited(signaler(seanceId: cours.sessionId, secondes: absence.inSeconds));
+  }
 
   /// HORS-SALLE-2 : la seance tenue quand la page a ete cachee (apres une
   /// sortie de la salle, l'etat ne la porte plus).
@@ -774,53 +794,58 @@ class ControleurSessionPersistante
 ///
 /// **Un seul, racine, comme `moteurSalleProvider`.** Deux controleurs donneraient
 /// deux barres « Seance toujours en direct » qui se contrediraient.
-final Provider<ControleurSessionPersistante> controleurSessionProvider =
-    Provider<ControleurSessionPersistante>((Ref ref) {
-      final ControleurSessionPersistante controleur =
-          ControleurSessionPersistante(
-            ref.watch(moteurSalleProvider),
-            // Lu au moment d'ouvrir ou de quitter, jamais a la construction :
-            // la barre lit ce controleur sur tous les ecrans, et le service
-            // video reel ouvre Supabase (31/10/2026).
-            _ServiceVideoDiffere(() => ref.read(serviceVideoProvider)),
-            // HORS-SALLE-1 : lus a chaque absence, pour qu'un reglage de la
-            // direction s'applique sans recreer le controleur.
-            delaiHorsApplication: () => ref.read(delaiHorsApplicationProvider),
-            coupureSuspendue: () => ref.read(coupureSuspendueProvider),
-            // HORS-SALLE-2 : le journal des sorties, lu au moment de noter.
-            noterSortieApp:
-                ({
-                  required String seanceId,
-                  required int secondes,
-                  required bool sortieSalle,
-                  String? eleveId,
-                }) => ref
-                    .read(portJournalSortiesProvider)
-                    .noterSortie(
-                      seanceId: seanceId,
-                      secondes: secondes,
-                      sortieSalle: sortieSalle,
-                      eleveId: eleveId,
-                    ),
-            // SYNCHRO-SESSION : la synchronisation de la salle et la
-            // Dynamique chrono vivent avec l'appel, pas avec l'ecran.
-            fabriqueCompagnon:
-                ({
-                  required SessionEnCours cours,
-                  required AccesSalle acces,
-                  required VideoSessionProvider moteur,
-                }) => creerSeanceVivante(
-                  cours: cours,
-                  acces: acces,
-                  moteur: moteur,
-                  lire: ref.read,
-                  relirePause: () =>
-                      ref.invalidate(pauseSeanceProvider(cours.sessionId)),
-                ),
-          );
-      ref.onDispose(controleur.liberer);
-      return controleur;
-    });
+final Provider<ControleurSessionPersistante>
+controleurSessionProvider = Provider<ControleurSessionPersistante>((Ref ref) {
+  final ControleurSessionPersistante controleur = ControleurSessionPersistante(
+    ref.watch(moteurSalleProvider),
+    // Lu au moment d'ouvrir ou de quitter, jamais a la construction :
+    // la barre lit ce controleur sur tous les ecrans, et le service
+    // video reel ouvre Supabase (31/10/2026).
+    _ServiceVideoDiffere(() => ref.read(serviceVideoProvider)),
+    // HORS-SALLE-1 : lus a chaque absence, pour qu'un reglage de la
+    // direction s'applique sans recreer le controleur.
+    delaiHorsApplication: () => ref.read(delaiHorsApplicationProvider),
+    coupureSuspendue: () => ref.read(coupureSuspendueProvider),
+    // HORS-SALLE-2 : le journal des sorties, lu au moment de noter.
+    noterSortieApp:
+        ({
+          required String seanceId,
+          required int secondes,
+          required bool sortieSalle,
+          String? eleveId,
+        }) => ref
+            .read(portJournalSortiesProvider)
+            .noterSortie(
+              seanceId: seanceId,
+              secondes: secondes,
+              sortieSalle: sortieSalle,
+              eleveId: eleveId,
+            ),
+    // GUIDE-PRIME : l'enseignant sorti de la salle, la direction
+    // prevenue par le serveur.
+    signalerSortieEnseignant:
+        ({required String seanceId, required int secondes}) => ref
+            .read(portJournalSortiesProvider)
+            .signalerSortieEnseignant(seanceId: seanceId, secondes: secondes),
+    // SYNCHRO-SESSION : la synchronisation de la salle et la
+    // Dynamique chrono vivent avec l'appel, pas avec l'ecran.
+    fabriqueCompagnon:
+        ({
+          required SessionEnCours cours,
+          required AccesSalle acces,
+          required VideoSessionProvider moteur,
+        }) => creerSeanceVivante(
+          cours: cours,
+          acces: acces,
+          moteur: moteur,
+          lire: ref.read,
+          relirePause: () =>
+              ref.invalidate(pauseSeanceProvider(cours.sessionId)),
+        ),
+  );
+  ref.onDispose(controleur.liberer);
+  return controleur;
+});
 
 /// Le port, pour qui n'a pas besoin des commandes du controleur.
 final Provider<PortSessionPersistante> portSessionPersistanteProvider =

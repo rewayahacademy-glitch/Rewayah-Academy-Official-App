@@ -3767,7 +3767,7 @@
         },
         "languesExplication": {
           "titre": "Dans quelles langues pouvez-vous expliquer et corriger\u00a0?",
-          "explication": "Choisissez toutes les langues dans lesquelles vous savez expliquer une règle à un élève et corriger ses erreurs, sans limite de nombre. L'élève ou son parent choisit sa langue à l'inscription, et l'académie lui confie un enseignant qui la parle\u00a0: plus vous en parlez, plus vous pouvez enseigner. L'arabe n'est pas une langue de cours\u00a0: il n'est pas dans cette liste.",
+          "explication": "Choisissez toutes les langues dans lesquelles vous savez expliquer une règle à un élève et corriger ses erreurs, sans limite de nombre. L'élève ou son parent choisit sa langue à l'inscription, et l'académie lui confie un enseignant qui la parle\u00a0: plus vous en parlez, plus vous pouvez enseigner. L'arabe est une langue de cours\u00a0: une Classe d'élèves arabophones reçoit un enseignant arabophone.",
           "court": "Langues d'explication"
         },
         "niveauMemorisationDeclare": {
@@ -21518,5 +21518,15 @@
   },
   "vtDemandeRang": {
     "ouvrePlusVite": "Ce créneau ouvre plus vite"
+  },
+  "guidePrime": {
+    "notifications": {
+      "avertissement": "Avertissement\u00a0: vous avez été remplacé sans avoir prévenu. Si cela continue, la classe passera à un autre enseignant.",
+      "avertissementRang": "Avertissement {rang} sur {max}\u00a0: vous avez été remplacé sans avoir prévenu. Si cela continue, la classe passera à un autre enseignant.",
+      "classeARetirer": "Un enseignant a été remplacé trop souvent sans prévenir\u00a0: sa classe est à confier à un autre enseignant.",
+      "classeARetirerNom": "{enseignant} a été remplacé trop souvent sans prévenir\u00a0: la classe {classe} est à confier à un autre enseignant.",
+      "enseignantSorti": "Un enseignant est sorti de sa salle pendant son cours.",
+      "enseignantSortiNom": "{enseignant} est sorti de la salle pendant le cours de la classe {classe}."
+    }
   }
 }

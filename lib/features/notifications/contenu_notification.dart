@@ -334,6 +334,21 @@ NotificationContenu contenuNotificationPour(
           ? evenements.titulaireEnRetardDirection
           : evenements.titulaireEnRetard,
     'remplacant_arrive' => evenements.remplacantArrive,
+    // GUIDE-PRIME (11/12/2026) : le guide de l'enseignant prime (parties 6
+    // et 10).
+    'assiduite_avertissement' => _assiduiteAvertissement(params),
+    'assiduite_classe_a_retirer' => _guidePrimeDirection(
+      params,
+      sansNom: t.guidePrime.notifications.classeARetirer,
+      avecNom: (String enseignant, String classe) => t.guidePrime.notifications
+          .classeARetirerNom(enseignant: enseignant, classe: classe),
+    ),
+    'enseignant_sorti_salle' => _guidePrimeDirection(
+      params,
+      sansNom: t.guidePrime.notifications.enseignantSorti,
+      avecNom: (String enseignant, String classe) => t.guidePrime.notifications
+          .enseignantSortiNom(enseignant: enseignant, classe: classe),
+    ),
     'classe_supprimee' => selonPortee(
       soi: evenements.classeSupprimeeSoi,
       foyer: evenements.classeSupprimeeFoyer,
@@ -675,6 +690,33 @@ String _fermeture(Map<String, dynamic> params, {required bool levee}) {
         : n.levee.abandonUne(quand: quand);
   }
   return n.levee.mixte(retablies: retablies, abandonnees: abandonnees);
+}
+
+/// GUIDE-PRIME : l'avertissement d'assiduite, avec son rang quand le serveur
+/// le donne.
+String _assiduiteAvertissement(Map<String, dynamic> params) {
+  final int? rang = int.tryParse('${params['rang'] ?? ''}');
+  final int? max = int.tryParse('${params['max'] ?? ''}');
+  if (rang == null || max == null || rang < 1 || max < 1) {
+    return t.guidePrime.notifications.avertissement;
+  }
+  return t.guidePrime.notifications.avertissementRang(
+    rang: '$rang',
+    max: '$max',
+  );
+}
+
+/// GUIDE-PRIME : une alerte de la direction, nommee quand le serveur donne
+/// l'enseignant et la classe.
+String _guidePrimeDirection(
+  Map<String, dynamic> params, {
+  required String sansNom,
+  required String Function(String enseignant, String classe) avecNom,
+}) {
+  final String enseignant = '${params['enseignant'] ?? ''}'.trim();
+  final String classe = '${params['classe'] ?? ''}'.trim();
+  if (enseignant.isEmpty || classe.isEmpty) return sansNom;
+  return avecNom(enseignant, classe);
 }
 
 /// La direction : une seance n'est plus sous une fermeture mais ne peut pas etre

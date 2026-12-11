@@ -18,7 +18,8 @@ import '../../teaching_core/e/faux/faux_classe.dart';
 /// lui donner un moment sans couper ».
 void main() {
   group('la regle, lue sur les capacites (jamais un role)', () {
-    test('qui modere n est jamais coupe', () {
+    test('GUIDE-PRIME : qui conduit un cours sort apres le delai, la '
+        'direction prevenue ; qui mene un entretien n est jamais coupe', () {
       expect(
         regleHorsApplication(
           appelTenu: true,
@@ -26,6 +27,17 @@ void main() {
           peutPublier: true,
           publicationDifferee: false,
           invisible: false,
+        ),
+        RegleHorsApplication.sortieEnseignant,
+      );
+      expect(
+        regleHorsApplication(
+          appelTenu: true,
+          peutModerer: true,
+          peutPublier: true,
+          publicationDifferee: false,
+          invisible: false,
+          entretien: true,
         ),
         RegleHorsApplication.jamaisCoupe,
       );
@@ -253,35 +265,79 @@ void main() {
     });
   });
 
-  group('qui modere la seance (l enseignant)', () {
-    test('cache 10 min : jamais sorti ; deux traces sans identite', () async {
-      final List<(String, Map<String, Object?>)> traces =
-          <(String, Map<String, Object?>)>[];
-      final _Banc b = _Banc.enseignant(traces: traces);
+  // GUIDE-PRIME (11/12/2026, guide de l'enseignant, partie 10) : « si vous
+  // quittez la salle plus de 30 secondes pendant votre cours, l'application
+  // vous en sort et previent la direction ».
+  group('l enseignant d un cours (GUIDE-PRIME)', () {
+    test('cache 29 s puis revenu : rien, aucun signalement', () async {
+      final _Banc b = _Banc.enseignant(
+        traces: <(String, Map<String, Object?>)>[],
+      );
       b.cacher();
-      b.moteur.poser(EtatSalle.reconnexion);
-      await _vider();
-      b.moteur.poser(EtatSalle.retabli);
-      await _vider();
-      b.avancer(const Duration(minutes: 10));
+      b.avancer(const Duration(seconds: 29));
       await b.montrer();
       expect(b.video.sorties, isEmpty);
       expect(b.moteur.departs, 0);
+      expect(b.signalements, isEmpty);
       expect(b.controleur.etatCourant.cours, isNotNull);
+    });
+
+    test('cache 31 s : sorti de la salle, la direction prevenue avec la '
+        'duree', () async {
+      final _Banc b = _Banc.enseignant(
+        traces: <(String, Map<String, Object?>)>[],
+      );
+      b.cacher();
+      b.avancer(const Duration(seconds: 31));
+      await _vider();
+      await _vider();
+      expect(b.moteur.departs, 1);
+      expect(b.signalements, <(String, int)>[('s1', 31)]);
+      await b.montrer();
+      expect(b.signalements, hasLength(1));
+      expect(b.notes, isEmpty);
+    });
+
+    test('minuterie gelee par le navigateur, retour apres 5 min : sorti au '
+        'retour, la direction prevenue une fois', () async {
+      final _Banc b = _Banc.enseignant(
+        traces: <(String, Map<String, Object?>)>[],
+      );
+      b.cacher();
+      b.horloge = b.horloge.add(const Duration(minutes: 5));
+      await b.montrer();
+      expect(b.moteur.departs, 1);
+      expect(b.signalements, <(String, int)>[('s1', 300)]);
+    });
+  });
+
+  group('qui mene un entretien (jamais coupe)', () {
+    test('cache 10 min : jamais sorti ; deux traces sans identite', () async {
+      final List<(String, Map<String, Object?>)> traces =
+          <(String, Map<String, Object?>)>[];
+      final _FausseMinuterie minuterie = _FausseMinuterie();
+      DateTime horloge = DateTime.utc(2026, 11, 12, 21);
+      int sorties = 0;
+      final GardeHorsApplication garde = GardeHorsApplication(
+        regle: () => RegleHorsApplication.jamaisCoupe,
+        sortir: () async => sorties++,
+        delai: () => const Duration(seconds: 30),
+        signaler: (String e, Map<String, Object?> d) => traces.add((e, d)),
+        etatConnexion: () => 'retabli',
+        maintenant: () => horloge,
+        minuterie: minuterie.creer,
+      );
+      garde.cachee();
+      horloge = horloge.add(const Duration(minutes: 10));
+      minuterie.avancer(const Duration(minutes: 10));
+      await garde.revenue();
+      expect(sorties, 0);
       expect(traces.map(((String, Map<String, Object?>) t) => t.$1), <String>[
         'page_cachee',
         'page_revenue',
       ]);
-      final Map<String, Object?> retour = traces.last.$2;
-      expect(retour['secondes'], 600);
-      expect(retour['reprises'], 1);
-      expect(retour['connexion'], 'retabli');
-      expect(retour['son_bloque'], isFalse);
-      // Jamais une identite : ni seance, ni eleve, ni profil.
-      for (final (String _, Map<String, Object?> d) in traces) {
-        expect(d.values, isNot(contains('s1')));
-        expect(d.values, isNot(contains('e1')));
-      }
+      expect(traces.last.$2['secondes'], 600);
+      expect(traces.last.$2['connexion'], 'retabli');
     });
 
     test('aucune trace de ce genre pour un eleve', () async {
@@ -431,6 +487,11 @@ class _Banc {
             notes.add((seanceId, secondes, sortieSalle, eleveId));
             return noteAcceptee;
           },
+      signalerSortieEnseignant:
+          ({required String seanceId, required int secondes}) async {
+            signalements.add((seanceId, secondes));
+            return true;
+          },
     );
     addTearDown(controleur.liberer);
     if (adopter) controleur.adopter(cours: _cours, acces: acces);
@@ -454,6 +515,9 @@ class _Banc {
   }) => _Banc._(_accesEnseignant(), traces: traces);
 
   final List<String> journal = <String>[];
+
+  /// GUIDE-PRIME : les sorties de l'enseignant signalees au serveur.
+  final List<(String, int)> signalements = <(String, int)>[];
 
   /// HORS-SALLE-2 : les sorties envoyees au journal.
   final List<(String, int, bool, String?)> notes =

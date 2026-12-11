@@ -233,6 +233,16 @@ abstract interface class PortJournalSorties {
     String? eleveId,
   });
 
+  /// GUIDE-PRIME (11/12/2026, guide de l'enseignant, partie 10) : l'enseignant
+  /// d'un cours a ete sorti de la salle apres [secondes] hors de
+  /// l'application ; le serveur (`signaler_sortie_enseignant`) verifie qu'il
+  /// est l'enseignant du cours en cours, ecrit l'heure et previent la
+  /// direction. Vrai quand c'est note ; faux sinon, jamais d'exception.
+  Future<bool> signalerSortieEnseignant({
+    required String seanceId,
+    required int secondes,
+  });
+
   /// Les sorties d'une seance que l'appelant a le droit de lire (bornees par
   /// le serveur). Liste vide quand rien n'est lisible ou en cas d'echec.
   Future<List<SortieApp>> sortiesSeance(String seanceId);
