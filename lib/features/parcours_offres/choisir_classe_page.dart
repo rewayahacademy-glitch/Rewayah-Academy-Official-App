@@ -66,6 +66,7 @@ class ChoisirClassePage extends ConsumerStatefulWidget {
   /// ([libelleTranche]) ; [onQuitter] ramene a l'Accueil sans rien perdre.
   const ChoisirClassePage({
     required this.eleveId,
+    this.soi = false,
     required this.fuseau,
     required this.prenom,
     required this.onQuitter,
@@ -77,6 +78,11 @@ class ChoisirClassePage extends ConsumerStatefulWidget {
 
   /// L'eleve.
   final String eleveId;
+
+  /// Vrai quand l'eleve est la personne qui regarde (un adulte qui
+  /// s'inscrit lui-meme) : le parcours lui parle a la deuxieme personne
+  /// (INSCRIPTIONS-P2, R-04).
+  final bool soi;
 
   /// Le fuseau d'affichage confirme.
   final String fuseau;
@@ -337,7 +343,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         return;
       }
       final RefusChoixVitrine refus = choix.refus!;
-      final String phrase = phraseRefus(refus, prenom);
+      final String phrase = phraseRefus(refus, prenom, soi: widget.soi);
       switch (refus) {
         case RefusChoixVitrine.cartePerimee ||
             RefusChoixVitrine.placePrise ||
@@ -403,13 +409,17 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     _sujet = sujet;
     final BrouillonVitrine b = _amorce(brut);
     final String prenom = sujet.prenom.isEmpty ? widget.prenom : sujet.prenom;
+    final bool soi = widget.soi;
 
     // Ce que le parcours ne regle pas sur place (un paiement, le compte) :
     // dit une fois, avec le geste quand il y en a un.
     final String? bloque = b.courante == EtapeVitrine.envoyee
         ? null
         : sujet.prerequis
-              .map((PrerequisVitrine p) => phrasePrerequisBloquant(p, prenom))
+              .map(
+                (PrerequisVitrine p) =>
+                    phrasePrerequisBloquant(p, prenom, soi: soi),
+              )
               .whereType<String>()
               .firstOrNull;
     if (bloque != null) {
@@ -453,6 +463,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       b: b,
       sujet: sujet,
       prenom: prenom,
+      soi: soi,
       numero: numero(courante).clamp(1, total),
       total: total,
       horsLigne: horsLigne,
@@ -529,7 +540,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     return PageParcours(
       numero: c.numero,
       total: c.total,
-      question: t.vitrine.genreQuestion(prenom: c.prenom),
+      question: c.soi
+          ? t.vitrine.genreQuestionSoi
+          : t.vitrine.genreQuestion(prenom: c.prenom),
       explication: t.vitrine.genreRaison,
       libelleAction: t.commun.continuer,
       onAction: genre == null ? null : () => unawaited(_envoyerGenre(genre)),
@@ -580,7 +593,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         2 => t.vitrine.jours3,
         _ => t.vitrine.joursPrets,
       },
-      explication: t.vitrine.joursRaison(prenom: c.prenom),
+      explication: c.soi
+          ? t.vitrine.joursRaisonSoi
+          : t.vitrine.joursRaison(prenom: c.prenom),
       libelleAction: t.commun.continuer,
       onAction: rang == 3 ? () => _aller(EtapeVitrine.heure) : null,
       pourquoiInactif: t.vitrine.joursAttente,
@@ -691,7 +706,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         Semantics(
           header: true,
           child: TexteSansCoupure(
-            t.vitrine.rechercheTitre(prenom: c.prenom),
+            c.soi
+                ? t.vitrine.rechercheTitreSoi
+                : t.vitrine.rechercheTitre(prenom: c.prenom),
             style:
                 Theme.of(context).textTheme.headlineSmall ?? const TextStyle(),
           ),
@@ -700,6 +717,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         RechercheVitrine(
           cle: _cleVoeu(c.b),
           prenom: c.prenom,
+          soi: c.soi,
           jours: c.b.jours,
           heure: libelleHeureVitrine(c.b.heure ?? 0, c.b.minute),
           langue: nomLangueVitrine(widget.langue, lues),
@@ -826,7 +844,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       return PageParcours(
         numero: c.numero,
         total: c.total,
-        question: t.vitrine.placesTitre(prenom: c.prenom),
+        question: c.soi
+            ? t.vitrine.placesTitreSoi
+            : t.vitrine.placesTitre(prenom: c.prenom),
         libelleAction: t.vitrine.choisir,
         onAction: null,
         pourquoiInactif: t.vitrine.videDetail,
@@ -850,7 +870,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     final String? curseur = page.curseurSuivant;
     return _pageListe(
       c,
-      question: t.vitrine.placesTitre(prenom: c.prenom),
+      question: c.soi
+          ? t.vitrine.placesTitreSoi
+          : t.vitrine.placesTitre(prenom: c.prenom),
       cartes: cartes,
       avant: aLHeure
           ? null
@@ -923,7 +945,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         : Text(t.vitrine.autresFin, style: textes.bodyMedium);
     return _pageListe(
       c,
-      question: t.vitrine.autresTitre(prenom: c.prenom),
+      question: c.soi
+          ? t.vitrine.autresTitreSoi
+          : t.vitrine.autresTitre(prenom: c.prenom),
       cartes: enCours && cartes.isEmpty ? const <CarteVitrine>[] : cartes,
       avant: Text(t.vitrine.autresDetail, style: textes.bodyMedium),
       apres: apres,
@@ -938,7 +962,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     return PageParcours(
       numero: c.numero,
       total: c.total,
-      question: t.vitrine.photoQuestion(dePrenom: deDevant(c.prenom)),
+      question: c.soi
+          ? t.vitrine.photoQuestionSoi
+          : t.vitrine.photoQuestion(dePrenom: deDevant(c.prenom)),
       explication: t.vitrine.photoRaison,
       libelleAction: t.commun.continuer,
       onAction: eleve?.cleAvatar == null
@@ -955,7 +981,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
           // Un profil hors de la liste du foyer : sa fiche porte la photo.
           // On y va par-dessus le parcours, qui reste derriere.
           : LienFleche(
-              libelle: t.vitrine.prerequis.photo(prenom: c.prenom),
+              libelle: c.soi
+                  ? t.vitrine.prerequis.photoSoi
+                  : t.vitrine.prerequis.photo(prenom: c.prenom),
               alignerEnDebut: true,
               onPress: () => GoRouter.of(
                 context,
@@ -1100,6 +1128,7 @@ class _Contexte {
     required this.b,
     required this.sujet,
     required this.prenom,
+    required this.soi,
     required this.numero,
     required this.total,
     required this.horsLigne,
@@ -1109,6 +1138,9 @@ class _Contexte {
   final BrouillonVitrine b;
   final SujetVitrine sujet;
   final String prenom;
+
+  /// Vrai quand l'eleve est la personne qui regarde.
+  final bool soi;
   final int numero;
   final int total;
   final bool horsLigne;

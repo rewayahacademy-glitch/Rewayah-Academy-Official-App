@@ -12,26 +12,37 @@ import 'dart:convert';
 
 import 'memoire_appareil.dart';
 
-/// La clef de la memoire de l'appareil.
+/// La clef de la memoire de l'appareil (ecran d'acces du questionnaire).
 const String clefEnvoiQuestionnaire = 'rewayah.inscription.envoi';
+
+/// La clef de `/connexion` et de la recuperation d'acces (INSCRIPTIONS-P2,
+/// R-03) : meme garde, autre ecran, autre clef (un envoi du questionnaire ne
+/// rouvre pas la connexion, et inversement).
+const String clefEnvoiConnexion = 'rewayah.connexion.envoi';
 
 /// Au-dela, l'envoi est oublie (le code du courriel n'est plus valable).
 const Duration dureeEnvoiGarde = Duration(hours: 1);
 
 /// Retient l'envoi du lien et du code a [courriel].
-void retenirEnvoiQuestionnaire(String courriel, {DateTime? maintenant}) =>
-    ecrireMemoireAppareil(
-      clefEnvoiQuestionnaire,
-      jsonEncode(<String, String>{
-        'courriel': courriel.trim(),
-        'depuis': (maintenant ?? DateTime.now()).toUtc().toIso8601String(),
-      }),
-    );
+void retenirEnvoiQuestionnaire(
+  String courriel, {
+  DateTime? maintenant,
+  String clef = clefEnvoiQuestionnaire,
+}) => ecrireMemoireAppareil(
+  clef,
+  jsonEncode(<String, String>{
+    'courriel': courriel.trim(),
+    'depuis': (maintenant ?? DateTime.now()).toUtc().toIso8601String(),
+  }),
+);
 
 /// L'adresse du dernier envoi, s'il date de moins de [dureeEnvoiGarde] ;
 /// `null` sinon (l'envoi expire est oublie).
-String? envoiQuestionnaireRetenu({DateTime? maintenant}) {
-  final String? brut = lireMemoireAppareil(clefEnvoiQuestionnaire);
+String? envoiQuestionnaireRetenu({
+  DateTime? maintenant,
+  String clef = clefEnvoiQuestionnaire,
+}) {
+  final String? brut = lireMemoireAppareil(clef);
   if (brut == null) return null;
   try {
     final Object? v = jsonDecode(brut);
@@ -42,16 +53,23 @@ String? envoiQuestionnaireRetenu({DateTime? maintenant}) {
         courriel is! String ||
         courriel.isEmpty ||
         (maintenant ?? DateTime.now()).difference(depuis) > dureeEnvoiGarde) {
-      oublierEnvoiQuestionnaire();
+      oublierEnvoiQuestionnaire(clef: clef);
       return null;
     }
     return courriel;
   } on Object {
-    oublierEnvoiQuestionnaire();
+    oublierEnvoiQuestionnaire(clef: clef);
     return null;
   }
 }
 
 /// Oublie l'envoi retenu.
-void oublierEnvoiQuestionnaire() =>
-    effacerMemoireAppareil(clefEnvoiQuestionnaire);
+void oublierEnvoiQuestionnaire({String clef = clefEnvoiQuestionnaire}) =>
+    effacerMemoireAppareil(clef);
+
+/// Oublie tout envoi retenu, questionnaire et connexion : la session est
+/// ouverte, le code ou le lien a servi.
+void oublierTousLesEnvois() {
+  oublierEnvoiQuestionnaire();
+  oublierEnvoiQuestionnaire(clef: clefEnvoiConnexion);
+}
