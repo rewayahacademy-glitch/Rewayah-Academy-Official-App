@@ -62,7 +62,7 @@ const Duration seuilEntreeSalle = Duration(minutes: 5);
 /// la salle s'ouvre avec l'avant-salle ; il n'a pas d'etape « essai
 /// seulement » (faux). Le serveur seul decide
 /// (`private.salle_porte_ouverte`, reglage `salle_ouverture_enseignant_minutes`
-/// de `app_config`, migration 20261211291000) ; s'il refuse, la salle attend
+/// de `app_config`, migration 20261211296000) ; s'il refuse, la salle attend
 /// dans l'avant-salle l'heure qu'il donne.
 bool seuleAvantSalleOuverte(Duration? restant, {bool enseignant = false}) =>
     !enseignant && restant != null && restant > seuilEntreeSalle;

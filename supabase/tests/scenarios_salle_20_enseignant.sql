@@ -1,5 +1,5 @@
 -- SALLE-20-ENSEIGNANT (11/12/2026, guide de l'enseignant partie 6 : « la salle est ouverte 20 minutes
--- avant »). Migration 20261211291000_salle_20_enseignant.sql.
+-- avant »). Migration 20261211296000_salle_20_enseignant.sql.
 --
 --   S1  T-15 : jeton delivre a l'enseignant ; T-25 : refuse, et son motif dit debut - 20 ;
 --   S2  T-15, enseignant hors de la salle : jeton refuse a l'eleve, son motif dit debut - 5 ;
