@@ -122,16 +122,25 @@ String rangJour(int rang, int jour) => switch (rang) {
 };
 
 /// La phrase d'un choix refuse : une phrase par code, qui dit quoi faire.
-String phraseRefus(RefusChoixVitrine refus, String prenom) => switch (refus) {
-  RefusChoixVitrine.eleveNonOfficiel => t.vitrine.prerequis.nonAccepte(
-    prenom: prenom,
-  ),
-  RefusChoixVitrine.dejaEnClasse => t.vitrine.prerequis.dejaClasse(
-    prenom: prenom,
-  ),
+String phraseRefus(
+  RefusChoixVitrine refus,
+  String prenom, {
+  bool soi = false,
+}) => switch (refus) {
+  RefusChoixVitrine.eleveNonOfficiel =>
+    soi
+        ? t.vitrine.prerequis.nonAccepteSoi
+        : t.vitrine.prerequis.nonAccepte(prenom: prenom),
+  RefusChoixVitrine.dejaEnClasse =>
+    soi
+        ? t.vitrine.prerequis.dejaClasseSoi
+        : t.vitrine.prerequis.dejaClasse(prenom: prenom),
   RefusChoixVitrine.compteNonValide => t.vitrine.prerequis.compte,
   RefusChoixVitrine.familleEnDette => t.vitrine.prerequis.dette,
-  RefusChoixVitrine.photoManquante => t.vitrine.prerequis.photo(prenom: prenom),
+  RefusChoixVitrine.photoManquante =>
+    soi
+        ? t.vitrine.prerequis.photoSoi
+        : t.vitrine.prerequis.photo(prenom: prenom),
   RefusChoixVitrine.fuseauInconnu => t.vitrine.prerequis.fuseau,
   RefusChoixVitrine.langueInconnue => t.vitrine.refus.langueInconnue,
   RefusChoixVitrine.creneauManquant => t.vitrine.refus.creneauManquant,
@@ -145,22 +154,26 @@ String phraseRefus(RefusChoixVitrine refus, String prenom) => switch (refus) {
 /// La phrase d'un prerequis qui bloque le choix et que le parcours ne regle
 /// pas sur place (le genre et la photo se demandent sur place) ; `null` pour
 /// ceux-la.
-String? phrasePrerequisBloquant(PrerequisVitrine p, String prenom) =>
-    switch (p) {
-      PrerequisVitrine.ficheACompleter ||
-      PrerequisVitrine.photoManquante => null,
-      PrerequisVitrine.familleEnDette => t.vitrine.prerequis.dette,
-      PrerequisVitrine.compteNonValide => t.vitrine.prerequis.compte,
-      PrerequisVitrine.dossierAVerifier => t.vitrine.prerequis.dossier,
-      PrerequisVitrine.pasEncoreAccepte => t.vitrine.prerequis.nonAccepte(
-        prenom: prenom,
-      ),
-      PrerequisVitrine.dejaEnClasse => t.vitrine.prerequis.dejaClasse(
-        prenom: prenom,
-      ),
-      PrerequisVitrine.fuseauInconnu => t.vitrine.prerequis.fuseau,
-      PrerequisVitrine.autre => t.vitrine.prerequis.autre,
-    };
+String? phrasePrerequisBloquant(
+  PrerequisVitrine p,
+  String prenom, {
+  bool soi = false,
+}) => switch (p) {
+  PrerequisVitrine.ficheACompleter || PrerequisVitrine.photoManquante => null,
+  PrerequisVitrine.familleEnDette => t.vitrine.prerequis.dette,
+  PrerequisVitrine.compteNonValide => t.vitrine.prerequis.compte,
+  PrerequisVitrine.dossierAVerifier => t.vitrine.prerequis.dossier,
+  PrerequisVitrine.pasEncoreAccepte =>
+    soi
+        ? t.vitrine.prerequis.nonAccepteSoi
+        : t.vitrine.prerequis.nonAccepte(prenom: prenom),
+  PrerequisVitrine.dejaEnClasse =>
+    soi
+        ? t.vitrine.prerequis.dejaClasseSoi
+        : t.vitrine.prerequis.dejaClasse(prenom: prenom),
+  PrerequisVitrine.fuseauInconnu => t.vitrine.prerequis.fuseau,
+  PrerequisVitrine.autre => t.vitrine.prerequis.autre,
+};
 
 /// La ligne « N enseignants disponibles pour ce creneau » : `null` (aucune
 /// ligne) quand le serveur ne rend rien ou rend 0 ; « Plus de 20 » pour 21 ;

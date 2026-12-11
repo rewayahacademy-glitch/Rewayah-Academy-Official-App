@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/auth/anti_robot.dart';
+import '../../core/auth/navigateur_integre.dart';
 import '../../core/auth/service_auth.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/routes.dart';
@@ -16,7 +17,11 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/controle_anti_robot.dart';
 import '../../core/widgets/lien_fleche.dart';
+import '../inscription/brouillon_persistant.dart'
+    show persistanceBrouillonProvider;
+import '../inscription/questionnaire/envoi_garde.dart';
 import 'coquille_entree.dart';
+import 'saisie_code_courriel.dart';
 
 /// Pourquoi l'usager arrive sur la recuperation d'acces.
 ///
@@ -226,6 +231,18 @@ class _RecuperationPageState extends ConsumerState<RecuperationPage> {
   void initState() {
     super.initState();
     _controle = ref.read(fabriqueControleurAntiRobotProvider)();
+    // INSCRIPTIONS-P2 (R-03) : un envoi de moins d'une heure rouvre l'etat
+    // « envoye » avec son champ du code, sauf quand la page arrive d'un lien
+    // en echec (la personne doit alors en demander un autre).
+    if (ref.read(persistanceBrouillonProvider) &&
+        widget.motif == null &&
+        widget.courrielInitial == null) {
+      final String? retenu = envoiQuestionnaireRetenu(clef: clefEnvoiConnexion);
+      if (retenu != null) {
+        _courriel.text = retenu;
+        _envoye = true;
+      }
+    }
   }
 
   @override
@@ -277,6 +294,9 @@ class _RecuperationPageState extends ConsumerState<RecuperationPage> {
       await ref
           .read(serviceAuthProvider)
           .envoyerLienCourriel(_courriel.text, jetonControle: jeton);
+      if (ref.read(persistanceBrouillonProvider)) {
+        retenirEnvoiQuestionnaire(_courriel.text, clef: clefEnvoiConnexion);
+      }
       if (mounted) {
         setState(() {
           _envoye = true;
@@ -306,6 +326,9 @@ class _RecuperationPageState extends ConsumerState<RecuperationPage> {
   Widget build(BuildContext context) {
     final MotifRecuperation? motif = _motif(context);
     final String? cle = ref.watch(cleTurnstileProvider).value;
+    // R-03 : dans le navigateur d'une application, le lien s'ouvrirait
+    // ailleurs : le code a 6 chiffres est le seul chemin.
+    final bool integre = ref.watch(navigateurIntegreProvider);
     final Widget? controle = cle == null
         ? null
         : ControleAntiRobot(
@@ -321,6 +344,7 @@ class _RecuperationPageState extends ConsumerState<RecuperationPage> {
       formulaire: (bool bureau) => _envoye
           ? _Envoye(
               bureau: bureau,
+              integre: integre,
               controle: controle,
               courriel: _courriel.text.trim(),
               renvoye: _renvoye,
@@ -328,6 +352,7 @@ class _RecuperationPageState extends ConsumerState<RecuperationPage> {
               erreur: _erreurEnvoi,
               onRenvoyer: () => unawaited(_envoyer(renvoi: true)),
               onAutreAdresse: () => setState(() {
+                oublierEnvoiQuestionnaire(clef: clefEnvoiConnexion);
                 _envoye = false;
                 _renvoye = false;
                 _erreurEnvoi = null;
@@ -336,6 +361,7 @@ class _RecuperationPageState extends ConsumerState<RecuperationPage> {
             )
           : _Saisie(
               bureau: bureau,
+              integre: integre,
               controle: controle,
               motif: motif,
               courriel: _courriel,
@@ -373,6 +399,7 @@ class _PhraseErreur extends StatelessWidget {
 class _Saisie extends StatelessWidget {
   const _Saisie({
     required this.bureau,
+    required this.integre,
     required this.controle,
     required this.motif,
     required this.courriel,
@@ -385,6 +412,9 @@ class _Saisie extends StatelessWidget {
   });
 
   final bool bureau;
+
+  /// Vrai dans le navigateur d'une application : un code, pas un lien.
+  final bool integre;
 
   /// Mene a la saisie du code d'invitation (page de creation de compte, champ
   /// du code deja ouvert).
@@ -457,7 +487,12 @@ class _Saisie extends StatelessWidget {
           ),
           Ecart.vLg,
         ],
-        Text(t.connexion.recuperation.intro, style: discret),
+        Text(
+          integre
+              ? t.connexion.recuperation.introCode
+              : t.connexion.recuperation.intro,
+          style: discret,
+        ),
         Ecart.vXxl,
         ChampEntree(
           cle: 'recuperation-courriel',
@@ -477,7 +512,9 @@ class _Saisie extends StatelessWidget {
         BoutonEntree(
           bureau: bureau,
           child: ActionPrincipale(
-            libelle: t.connexion.recuperation.envoyer,
+            libelle: integre
+                ? t.connexion.integre.recevoirCode
+                : t.connexion.recuperation.envoyer,
             onPress: onEnvoyer,
             enCours: envoi,
             affirmee: true,
@@ -499,6 +536,7 @@ class _Saisie extends StatelessWidget {
 class _Envoye extends StatelessWidget {
   const _Envoye({
     required this.bureau,
+    required this.integre,
     required this.controle,
     required this.courriel,
     required this.renvoye,
@@ -510,6 +548,9 @@ class _Envoye extends StatelessWidget {
   });
 
   final bool bureau;
+
+  /// Vrai dans le navigateur d'une application : un code, pas un lien.
+  final bool integre;
 
   /// Le controle anti-robot, ou nul (aucun controle : l'ecran d'avant).
   final Widget? controle;
@@ -533,16 +574,27 @@ class _Envoye extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         TexteSansCoupure(
-          t.connexion.recuperation.envoyeTitre,
+          integre
+              ? t.connexion.integre.codeEnvoye
+              : t.connexion.recuperation.envoyeTitre,
           style: textes.headlineMedium,
         ),
         Ecart.vMd,
         Semantics(
           liveRegion: true,
           child: Text(
-            renvoye
-                ? t.connexion.renvoye(courriel: courriel)
-                : t.connexion.recuperation.envoye(courriel: courriel),
+            switch ((integre, renvoye)) {
+              (true, true) => t.connexion.integre.renvoyeCode(
+                courriel: courriel,
+              ),
+              (true, false) => t.connexion.integre.envoyeDetail(
+                courriel: courriel,
+              ),
+              (false, true) => t.connexion.renvoye(courriel: courriel),
+              (false, false) => t.connexion.recuperation.envoye(
+                courriel: courriel,
+              ),
+            },
             key: const ValueKey<String>('recuperation-envoye'),
             style: discret,
           ),
@@ -550,11 +602,17 @@ class _Envoye extends StatelessWidget {
         Ecart.vMd,
         Text(t.connexion.recuperation.envoyeEncart, style: discret),
         if (erreur != null) ...<Widget>[Ecart.vMd, _PhraseErreur(erreur!)],
+        // R-03 : le code a 6 chiffres du message, saisi ici, ouvre la session
+        // meme quand le lien s'ouvre dans un autre navigateur.
+        Ecart.vXl,
+        SaisieCodeCourriel(courriel: courriel, codeSeul: integre),
         Ecart.vXxl,
         BoutonEntree(
           bureau: bureau,
           child: ActionPrincipale(
-            libelle: t.connexion.renvoyer,
+            libelle: integre
+                ? t.connexion.integre.renvoyerCode
+                : t.connexion.renvoyer,
             onPress: onRenvoyer,
             enCours: envoi,
             niveau: NiveauAction.secondaire,

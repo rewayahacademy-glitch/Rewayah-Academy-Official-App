@@ -28,6 +28,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/lien_fleche.dart';
+import '../inscription/questionnaire/envoi_garde.dart';
 import 'coquille_entree.dart';
 
 /// Le nombre de chiffres du code du courriel de connexion.
@@ -131,6 +132,8 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
           .read(serviceAuthProvider)
           .verifierCodeCourriel(widget.courriel, code);
       _accepte = true;
+      // R-03 : le code a servi ; l'envoi retenu ne rouvre plus rien.
+      oublierTousLesEnvois();
       // L1-SESSION : si l'ecran est encore la dans 8 s, la personne n'attend
       // pas un bouton qui tourne sans fin ; on lui dit quoi faire.
       _attenteSortie = Timer(AppDelais.chargementProlonge, () {
