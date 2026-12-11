@@ -72,6 +72,7 @@ class CreneauFiche {
   const CreneauFiche({
     required this.jour,
     required this.heure,
+    this.minute = 0,
     this.dureeMinutes,
   });
 
@@ -80,6 +81,10 @@ class CreneauFiche {
 
   /// L'heure pleine, dans le fuseau de la classe.
   final int heure;
+
+  /// La minute de l'heure : 0, 15, 30 ou 45 (HORAIRES-MINUTES-FIN : une classe a
+  /// 18:30). 0 pour une heure pleine et pour une reponse qui ne la rend pas.
+  final int minute;
 
   /// La duree, quand le serveur la dit.
   final int? dureeMinutes;
@@ -392,11 +397,15 @@ class PaiementFiche {
       );
     }
     RemiseFiche? remise;
-    if (r is Map && mois(r['mois_fin']) != null && _texte(r['nature']) != null) {
+    if (r is Map &&
+        mois(r['mois_fin']) != null &&
+        _texte(r['nature']) != null) {
       remise = RemiseFiche(
         nature: _texte(r['nature'])!,
         moisFin: mois(r['mois_fin'])!,
-        pourMille: r['pour_mille'] is num ? (r['pour_mille'] as num).toInt() : null,
+        pourMille: r['pour_mille'] is num
+            ? (r['pour_mille'] as num).toInt()
+            : null,
         montantMineur: r['montant_mineur'] is num
             ? (r['montant_mineur'] as num).toInt()
             : null,
@@ -556,6 +565,7 @@ class FicheEleveDirection {
                     CreneauFiche(
                       jour: (k['jour'] as num).toInt(),
                       heure: (k['heure'] as num).toInt(),
+                      minute: (k['minute'] as num?)?.toInt() ?? 0,
                       dureeMinutes: (k['duree'] as num?)?.toInt(),
                     ),
               ],

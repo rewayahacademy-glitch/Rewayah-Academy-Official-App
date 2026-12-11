@@ -1,5 +1,5 @@
 // L'adaptateur Supabase du tableau de pilotage de la direction (R7, R9,
-// R17, R19), sur la RPC `pilotage_admin_page` (migration 20261016100200).
+// R17, R19), sur la RPC `pilotage_admin_page` (migrations 20261016100200 et 20261211230000, l'horaire a la minute).
 //
 // Le serveur calcule chaque ligne (classes, remplissage, demandes,
 // enseignants libres et manquants par genre), le tri, le resume et les
@@ -100,6 +100,8 @@ LignePilotage lignePilotageJson(Map<String, dynamic> l) => LignePilotage(
   creneau: Creneau(
     jour: _entier(l['jour']),
     heure: _entier(l['heure']),
+    // HORAIRES-MINUTES-FIN : la minute de l'horaire (une classe a 18:30 a sa ligne) ; absente d'une ancienne reponse = 0.
+    minute: _entier(l['minute']),
     fuseau: l['fuseau'] as String? ?? 'Europe/Paris',
   ),
   type: TypePublicGroupe.depuisSql(l['type'] as String?),
