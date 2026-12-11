@@ -23,6 +23,10 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 /// Les domaines entierement traduits, et leur nombre minimal de cles.
 const Map<String, int> _domaines = <String, int>{
   'salle': 300,
+  // POINT-DE-SEANCE (11/12/2026) : le point de fin de seance, l'attente du
+  // versement (P7 du guide) et l'historique des seances.
+  'pointSeance': 50,
+  'historiqueSeances': 15,
   // HORLOGE-ET-LIEU, partie B (H5) : la ville de chacun.
   'lieu': 30,
   'tc': 450,
@@ -196,6 +200,8 @@ const Map<String, int> _domaines = <String, int>{
   // GUIDE-PRIME (11/12/2026) : avertissements d'assiduite et enseignant sorti
   // de la salle (notifications).
   'guidePrime': 5,
+  // ALERTES-SERVEUR (11/12/2026) : les alertes du serveur a la direction.
+  'alertesServeur': 4,
 };
 
 /// Les domaines francais venus de ccr sans tranche arabe (reunion du 10/10) ;

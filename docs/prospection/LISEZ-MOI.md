@@ -9,3 +9,7 @@ Une tâche programmée lit chaque jour à 8 h 31 (Paris) :
 
 Feuille de suivi : « Rewayah – Chasse familles, semaine 1 », onglet « Vague e-mail », colonne M.
 Lettres espagnoles et portugaises : en attente de l'accord du directeur, non programmées.
+
+## Retrait des destinataires (pilote, 11/12/2026)
+
+Les fichiers `envois/` et `relances/` (adresses et noms d'organisations tierces, envois passés du 23/11 au 01/12) sont retirés de ce dépôt public, comme les destinataires de `supabase/migrations/20261205100000_prospection_v3_jour1.sql`. Les envois faits restent dans la production (`courriels_sortants`). Les anciennes versions restent dans l'historique Git : seul le directeur peut le purger, ou rendre le dépôt privé.

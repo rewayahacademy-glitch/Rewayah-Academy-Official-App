@@ -348,6 +348,11 @@ void main() {
         find.byKey(const ValueKey<String>('scene-pause-reprise')),
         findsOne,
       );
+      // L17 : la scene dit que le micro et la camera ont ete fermes.
+      expect(
+        tester.widget<Text>(find.byKey(ScenePause.cleMateriel)).data,
+        t.salle.scenePause.materielFerme,
+      );
       expect(find.text(t.salle.scenePause.titre), findsOneWidget);
       expect(
         repliquesDePause(tutoie: false).map((Replique r) => r.phrase),

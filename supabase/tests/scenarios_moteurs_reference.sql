@@ -114,7 +114,10 @@ EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('7', SQLERRM = 
 END $cas$;
 
 -- ===== Cas 8 : classe mixte d'enfants, reglage eteint
+-- SCENARIOS-ROUGES (11/12/2026) : MIX-ACTIVER (20261210207400, directeur, 03/12/2026) allume classes.mixite_enfants par
+-- defaut ; le cas l'eteint lui-meme, comme scenarios_cl_s2.sql (annule avec le cas).
 DO $cas$ DECLARE e uuid; c1 uuid; c2 uuid; r jsonb; BEGIN
+  UPDATE public.app_config SET value = 'false'::jsonb WHERE key = 'classes.mixite_enfants';
   PERFORM pg_temp.admin();
   e := pg_temp.eleve_e();
   c1 := pg_temp.mk_classe('Classe mixte', 'enfant', 'indetermine', 'francais', 'lecture_lente', ARRAY[1, 3, 5], ARRAY[18, 18, 18],

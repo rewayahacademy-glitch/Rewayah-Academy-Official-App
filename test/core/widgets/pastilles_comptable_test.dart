@@ -26,8 +26,10 @@ void _motsDistincts<T>(List<T> valeurs, String Function(T) libelle) {
 void main() {
   setUpAll(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
-  test('15 etats de paiement sortant, un mot chacun (§15)', () {
-    expect(EtatPaiementSortant.values, hasLength(15));
+  // POINT-DE-SEANCE (11/12/2026) : un seizieme etat, « En attente du point »
+  // (P7 du guide de l'enseignant).
+  test('16 etats de paiement sortant, un mot chacun (§15)', () {
+    expect(EtatPaiementSortant.values, hasLength(16));
     _motsDistincts(EtatPaiementSortant.values, libellePaiementSortant);
     expect(
       libellePaiementSortant(EtatPaiementSortant.validationRequise),

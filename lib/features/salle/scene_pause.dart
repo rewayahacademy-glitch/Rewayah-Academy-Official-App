@@ -14,9 +14,9 @@
 // suite, une nouvelle toutes les 20 secondes environ. Pause de priere : une
 // seule phrase, paisible, aucune plaisanterie.
 //
-// NON FAIT ici : la fermeture des micros et des cameras de tous pendant la
-// pause (c'est au serveur de visio de la tenir) ; la scene n'affirme donc rien
-// a ce sujet.
+// L17 (11/12/2026) : la salle ferme le micro et la camera de chaque appareil
+// au debut de la pause (`SallePage._suivrePause`) et annonce la fin ; la scene
+// le dit. Le serveur de visio, lui, n'empeche personne de les rouvrir.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -98,6 +98,9 @@ class ScenePause extends ConsumerStatefulWidget {
 
   /// La cle de la replique de Praxis.
   static const Key cleReplique = ValueKey<String>('scene-pause-replique');
+
+  /// L17 : la phrase « micro et camera fermes pour la pause ».
+  static const Key cleMateriel = ValueKey<String>('scene-pause-materiel');
 
   @override
   ConsumerState<ScenePause> createState() => _EtatScenePause();
@@ -226,6 +229,17 @@ class _EtatScenePause extends ConsumerState<ScenePause> {
                     ),
                   ),
                 ],
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  widget.tutoie
+                      ? t.salle.scenePause.tu.materielFerme
+                      : t.salle.scenePause.materielFerme,
+                  key: ScenePause.cleMateriel,
+                  textAlign: TextAlign.center,
+                  style: palette.surfaceSunken.applyTo(
+                    textes.bodySmall ?? const TextStyle(),
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(
                   dite.phrase,

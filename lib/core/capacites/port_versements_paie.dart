@@ -173,3 +173,13 @@ final Provider<PortVersementsPaie> portVersementsPaieProvider =
     Provider<PortVersementsPaie>(
       (Ref _) => const VersementsPaieIndisponibles(),
     );
+
+/// Le serveur refuse de noter le versement : le mois attend un point de fin
+/// de seance de l'enseignant (POINT-DE-SEANCE, P7 du guide de l'enseignant).
+class VersementAttentePoint implements Exception {
+  /// Cree le refus.
+  const VersementAttentePoint();
+
+  @override
+  String toString() => 'VersementAttentePoint';
+}

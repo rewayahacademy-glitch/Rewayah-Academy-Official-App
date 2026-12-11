@@ -325,6 +325,8 @@
       "ecoule": "Le temps de la pause est écoulé. La séance reprend dans un instant.",
       "derniereMinute": "On revient dans une minute.",
       "priere": "Prenez ce temps. La séance reprendra à l'heure indiquée.",
+      "materielFerme": "Votre micro et votre caméra ont été fermés pour la pause.",
+      "finMessage": "La séance reprend. Rouvrez votre micro quand vous voulez parler.",
       "p1": "C'est la pause. Je garde le chrono, promis.",
       "p2": "Je m'étire. Faites pareil, personne ne regarde.",
       "p3": "Un verre d'eau, et on repart.",
@@ -335,6 +337,8 @@
       "tu": {
         "derniereMinute": "On revient dans une minute.",
         "priere": "Prends ce temps. La séance reprendra à l'heure indiquée.",
+        "materielFerme": "Ton micro et ta caméra ont été fermés pour la pause.",
+        "finMessage": "La séance reprend. Rouvre ton micro quand tu veux parler.",
         "p1": "C'est la pause. Je garde le chrono, promis.",
         "p2": "Je m'étire. Fais pareil\u00a0!",
         "p3": "Un verre d'eau, et on repart.",
@@ -1046,7 +1050,7 @@
       "retourAccueil": "Retour à l'accueil",
       "enseignant": {
         "terminee": "Terminée",
-        "phrase": "Le cahier de transmission est prêt avec les informations de la séance.",
+        "phrase": "Le point de fin de séance vous attend. Tant qu'il manque, la paie du mois attend.",
         "recapitulatif": "Récapitulatif de la séance",
         "fin": "Fin",
         "connectes": {
@@ -1056,14 +1060,14 @@
         "unConnecte": "{n} élève présent",
         "inscrits": "sur {n} inscrits",
         "unInscrit": "sur {n} inscrit",
-        "cahierSeance": "Cahier de transmission",
-        "cahierACompleter": "À compléter",
-        "ouvrirCahier": "Ouvrir le cahier de transmission",
+        "cahierSeance": "Point de fin de séance",
+        "cahierACompleter": "À écrire",
+        "ouvrirCahier": "Écrire le point de fin de séance",
         "revenirJournee": "Revenir à ma journée",
         "recharge1": {
-          "erreurCahier": "Le cahier de transmission ne s'ouvre pas depuis cet écran. Revenez à votre journée\u00a0: vous le remplirez depuis la carte de la séance."
+          "erreurCahier": "Le point de fin de séance ne s'ouvre pas depuis cet écran. Revenez à votre journée\u00a0: vous l'écrirez depuis «\u00a0À terminer\u00a0»."
         },
-        "erreurCahier": "Le cahier de transmission ne peut pas être ouvert pour le moment. Réessayez dans un instant."
+        "erreurCahier": "Le point de fin de séance ne peut pas être ouvert pour le moment. Réessayez dans un instant."
       },
       "quitteTitreGuidee": "Tu as quitté la séance.",
       "accesRetireTitreGuidee": "Ton accès à cette séance a pris fin."
@@ -21696,6 +21700,100 @@
       "classeARetirerNom": "{enseignant} a été remplacé trop souvent sans prévenir\u00a0: la classe {classe} est à confier à un autre enseignant.",
       "enseignantSorti": "Un enseignant est sorti de sa salle pendant son cours.",
       "enseignantSortiNom": "{enseignant} est sorti de la salle pendant le cours de la classe {classe}."
+    }
+  },
+  "pointSeance": {
+    "titre": "Point de fin de séance",
+    "sousTitre": "{classe}, séance du {jour} {numero} {mois}",
+    "intro": "Tous les présents sont marqués «\u00a0A suivi\u00a0». Touchez seulement ceux qui sont «\u00a0À renforcer\u00a0».",
+    "paieAttend": "Tant que ce point manque, la paie du mois attend. Il prend moins de 20 secondes.",
+    "arretTitre": "Où la classe s'est arrêtée",
+    "arretPage": "Page du Coran",
+    "arretSalle": "Page notée par la salle pendant la séance. Corrigez-la si besoin.",
+    "arretSansPage": "Laissez vide si la classe n'est pas encore dans le Coran.",
+    "arretDepart": "Au point précédent, la classe s'était arrêtée page {page}.",
+    "arretLu": "Page {page}",
+    "arretAucune": "Aucune page notée",
+    "pageInvalide": "Écrivez une page du Coran, de 1 à 604, ou laissez vide.",
+    "tireTitre": "À écouter aujourd'hui",
+    "tireAide": "Écoutez {prenom} sur un passage déjà vu, hors de la leçon du jour, puis touchez «\u00a0Acquis\u00a0» ou «\u00a0À renforcer\u00a0».",
+    "reponseDe": "Réponse pour {prenom}",
+    "aSuivi": "A suivi",
+    "aRenforcer": "À renforcer",
+    "acquis": "Acquis",
+    "pasEcoute": "Pas eu le temps de l'écouter",
+    "presentsTitre": "Élèves présents",
+    "horsPoint": "Ne figurent pas au point\u00a0: {noms}.",
+    "horsAbsent": "{prenom} (absent)",
+    "horsPartiel": "{prenom} (présent en partie)",
+    "horsInconnu": "{prenom} (présence pas encore connue)",
+    "noteLibelle": "Note (facultative)",
+    "noteAide": "Lue par vous et par la direction. Jamais montrée à la famille.",
+    "envoyer": "Envoyer le point",
+    "corriger": "Enregistrer la correction",
+    "manqueTire": "Pour envoyer le point, touchez «\u00a0Acquis\u00a0» ou «\u00a0À renforcer\u00a0» pour {prenom}.",
+    "envoyeTitre": "Point envoyé",
+    "envoyeCorrigible": "Vous pouvez le corriger jusqu'au {numero} {mois} à {heure}.",
+    "envoyeFige": "Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.",
+    "pasEncoreEnvoye": "L'enseignant n'a pas encore envoyé le point de cette séance.",
+    "nonTenueTitre": "La séance n'est pas terminée",
+    "nonTenue": "Le point se fait dès la fin de la séance. Revenez ici après le cours.",
+    "aucunPresent": "Aucun élève n'a été présent pendant au moins la moitié du cours. Il n'y a pas de point à faire pour cette séance.",
+    "erreur": "Le point de cette séance n'a pas pu être lu. Réessayez dans un instant.",
+    "sansDonnees": "Le point de cette séance",
+    "refusDelai": "Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.",
+    "refusPresents": "La liste des présents a changé. La page a été relue\u00a0: vérifiez vos réponses, puis envoyez de nouveau.",
+    "refusAcces": "Ce point revient à l'enseignant de la séance. Si c'est vous, reconnectez-vous puis réessayez.",
+    "refusReseau": "L'envoi n'est pas confirmé. Envoyez de nouveau dans un instant.",
+    "aFaireLigne": "Point de fin de séance {classe}",
+    "aFaireIllisible": "Les points de fin de séance à écrire n'ont pas pu être lus. Touchez pour relire.",
+    "aTerminerAide": "Le point de fin de séance prend moins de 20 secondes. Tant qu'il manque, la paie du mois attend.",
+    "rappel": "Des points de fin de séance attendent d'être écrits",
+    "revenus": {
+      "titre": "Versement en attente du point de fin de séance",
+      "phrase": {
+        "one": "Le point de fin de séance manque pour {n} séance de ce mois. Le montant est calculé\u00a0; il vous est versé dès que le point est écrit.",
+        "other": "Le point de fin de séance manque pour {n} séances de ce mois. Le montant est calculé\u00a0; il vous est versé dès que les points sont écrits."
+      }
+    },
+    "direction": {
+      "statut": "En attente du point",
+      "source": "Point de fin de séance à écrire",
+      "phrase": {
+        "one": "Versement en attente\u00a0: le point de fin de séance manque pour {n} séance. L'enseignant l'écrit depuis «\u00a0À terminer\u00a0».",
+        "other": "Versement en attente\u00a0: le point de fin de séance manque pour {n} séances. L'enseignant les écrit depuis «\u00a0À terminer\u00a0»."
+      },
+      "wise": "Point de fin de séance manquant, versement du mois en attente",
+      "noter": "Ce mois ne se verse pas encore\u00a0: un point de fin de séance manque. Dès que l'enseignant l'a écrit, notez le versement."
+    }
+  },
+  "historiqueSeances": {
+    "titre": "Historique des séances",
+    "aRenforcerDepuis": "À renforcer depuis le cours du {numero} {mois}",
+    "rienARenforcer": "Rien à renforcer",
+    "acquisCompte": "Observations «\u00a0Acquis\u00a0» sur cette étape\u00a0: {n}",
+    "travailCible": "Avant le prochain cours\u00a0: revoir ce qui a été vu au cours du {numero} {mois}.",
+    "travailRelire": "Avant le prochain cours\u00a0: relire ce qui a été vu.",
+    "deuxDeSuite": "«\u00a0À renforcer\u00a0» à deux points de fin de séance de suite.",
+    "date": "{jour} {numero} {mois}",
+    "present": "Présent",
+    "partiel": "Présent en partie",
+    "absent": "Absent",
+    "inconnu": "Présence pas encore connue",
+    "sansPoint": "Point de fin de séance pas encore fait",
+    "arret": "La classe s'est arrêtée page {page}",
+    "ecoute": "Écouté sur un passage déjà vu",
+    "noteDe": "Note de l'enseignant\u00a0: {note}",
+    "vide": "Aucune séance passée pour le moment.",
+    "illisible": "L'historique des séances n'a pas pu être lu. Touchez pour relire."
+  },
+  "alertesServeur": {
+    "notifications": {
+      "versementManquant": "Un versement de paie du mois écoulé n'est pas encore noté\u00a0: la paie se verse au plus tard le 5.",
+      "versementManquantUn": "Aucun versement n'est noté pour {enseignant} pour la paie du mois écoulé ({mois})\u00a0: la paie se verse au plus tard le 5.",
+      "versementManquantPlusieurs": "Aucun versement n'est noté pour {nombre} enseignants pour la paie du mois écoulé ({mois})\u00a0: la paie se verse au plus tard le 5.",
+      "remboursementDu": "Un premier mois payé pour une demande de créneau est à rembourser\u00a0: confirmez le remboursement dans Finance.",
+      "remboursementDuDelai": "Aucune classe n'a été trouvée à temps pour une demande de créneau\u00a0: le premier mois payé est à rembourser. Confirmez le remboursement dans Finance."
     }
   }
 }
