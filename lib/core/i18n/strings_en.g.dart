@@ -824,6 +824,7 @@ class _Traductions$foyer$en extends Traductions$foyer$fr {
 	@override String get titulaireSansDonnees => 'Your account holder information could not be loaded';
 	@override String get inscriptionIllisible => 'Each student\'s current registration is not shown on this page yet.';
 	@override String get appareilsPartages => 'Shared devices';
+	@override String get actionsUtiles => 'Useful actions';
 	@override String get appareilsFoyer => 'Household devices';
 	@override String get appareilsFoyerLegende => 'Connect a device, see those that are linked, remove one';
 	@override String get creerMonProfil => 'Create my student profile';
@@ -36853,6 +36854,7 @@ extension on TraductionsEn {
 			'foyer.titulaireSansDonnees' => 'Your account holder information could not be loaded',
 			'foyer.inscriptionIllisible' => 'Each student\'s current registration is not shown on this page yet.',
 			'foyer.appareilsPartages' => 'Shared devices',
+			'foyer.actionsUtiles' => 'Useful actions',
 			'foyer.appareilsFoyer' => 'Household devices',
 			'foyer.appareilsFoyerLegende' => 'Connect a device, see those that are linked, remove one',
 			'foyer.creerMonProfil' => 'Create my student profile',
@@ -37192,9 +37194,9 @@ extension on TraductionsEn {
 			'creneaux.eleves' => ({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(nombre, one: '${nombre} student', other: '${nombre} students', ), 
 			'priere.fajr' => 'Fajr',
 			'priere.dhuhr' => 'Dhuhr',
-			'priere.asr' => 'Asr',
 			_ => null,
 		} ?? switch (path) {
+			'priere.asr' => 'Asr',
 			'priere.maghrib' => 'Maghrib',
 			'priere.isha' => 'Isha',
 			'priere.entree' => ({required Object priere, required Object minutes}) => '${priere}, ${minutes} min',
@@ -37706,9 +37708,9 @@ extension on TraductionsEn {
 			'recrutement.signature.horsLigne' => 'The contract is not signed. Try again in a moment.',
 			'recrutement.signature.erreur' => 'The signature is not confirmed. Check whether the contract appears signed before trying again.',
 			'recrutement.signature.nonConnecte' => 'Your session has expired. Sign in again to sign.',
-			'recrutement.signature.introuvable' => 'No contract is published for now. Let the management know.',
 			_ => null,
 		} ?? switch (path) {
+			'recrutement.signature.introuvable' => 'No contract is published for now. Let the management know.',
 			'recrutement.signature.erreurLecture' => 'The contract could not be loaded. Try again in a moment.',
 			'recrutement.signature.sansDonnees' => 'The contract cannot be read offline.',
 			'recrutement.signature.indisponible' => 'Signing the contract will be available once the server is connected.',
@@ -38220,9 +38222,9 @@ extension on TraductionsEn {
 			'recrutement.parcours.q.riwayat.options.hisham.description' => 'Transmitted from Ibn Amir',
 			'recrutement.parcours.q.riwayat.options.ibn_dhakwan.libelle' => 'Ibn Dhakwan',
 			'recrutement.parcours.q.riwayat.options.ibn_dhakwan.description' => 'Transmitted from Ibn Amir',
-			'recrutement.parcours.q.riwayat.options.khalaf_an_hamza.libelle' => 'Khalaf (Hamza)',
 			_ => null,
 		} ?? switch (path) {
+			'recrutement.parcours.q.riwayat.options.khalaf_an_hamza.libelle' => 'Khalaf (Hamza)',
 			'recrutement.parcours.q.riwayat.options.khalaf_an_hamza.description' => 'Transmitted from Hamza',
 			'recrutement.parcours.q.riwayat.options.khallad.libelle' => 'Khallad',
 			'recrutement.parcours.q.riwayat.options.khallad.description' => 'Transmitted from Hamza',
@@ -38734,9 +38736,9 @@ extension on TraductionsEn {
 			'admin.listeEnseignants.sansDonnees' => 'the list of teachers',
 			'admin.listeEnseignants.resume' => ({required Object debut, required Object fin, required Object total}) => '${debut} to ${fin} of ${total}',
 			'admin.listeEnseignants.attendCourt.candidat' => 'The candidate',
-			'admin.listeEnseignants.attendCourt.direction' => 'Management',
 			_ => null,
 		} ?? switch (path) {
+			'admin.listeEnseignants.attendCourt.direction' => 'Management',
 			'admin.listeEnseignants.attendCourt.enseignant' => 'The teacher',
 			'admin.candidatures.entretiensPremier.menu' => 'Interviews first',
 			'admin.candidatures.entretiensPremier.titre' => 'Interviews to hold first',
@@ -39248,9 +39250,9 @@ extension on TraductionsEn {
 			'admin.candidatures.erreurs.transition' => ({required Object etat}) => 'This action is not possible from the status "${etat}". Nothing was done. Refresh the application.',
 			'admin.candidatures.erreurs.conflit' => 'This application changed since it was opened. Refresh it before acting.',
 			'admin.candidatures.erreurs.horsPortee' => 'You do not have access to this application. Go back to the applications list.',
-			'admin.candidatures.erreurs.absente' => 'This application does not exist, or no longer exists. Go back to the applications list.',
 			_ => null,
 		} ?? switch (path) {
+			'admin.candidatures.erreurs.absente' => 'This application does not exist, or no longer exists. Go back to the applications list.',
 			'admin.candidatures.erreurs.horsLigne' => 'Actions return as soon as the network is back: try again then.',
 			'admin.candidatures.erreurs.motifRequis' => 'Nothing was done. Give the reason.',
 			'admin.candidatures.erreurs.modeleRequis' => 'Nothing was done. Choose the message the person will read.',
@@ -39762,9 +39764,9 @@ extension on TraductionsEn {
 			'admin.traitement.natureReaffectation' => 'Request · Teacher change',
 			'admin.traitement.naturePlafond' => 'Request · Student ceiling',
 			'admin.traitement.natureRegle' => 'Request · Rule change',
-			'admin.traitement.natureDemande' => 'Request',
 			_ => null,
 		} ?? switch (path) {
+			'admin.traitement.natureDemande' => 'Request',
 			'admin.traitement.cleDepot' => 'Submission date',
 			'admin.traitement.clePiece' => 'ID document',
 			'admin.traitement.pieceAVerifier' => 'Submitted, to verify',

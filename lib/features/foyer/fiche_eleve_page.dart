@@ -32,6 +32,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pastille_financiere.dart';
 import '../../core/widgets/selecteur_couleur_profil.dart';
 import '../../core/widgets/skeleton.dart';
+import '../appareils/liste_appareils_eleve.dart' show EncartAppareils;
 import '../compte/ligne_matricule.dart';
 import 'finances_foyer.dart';
 import 'foyer_page.dart';
@@ -341,6 +342,9 @@ class FicheElevePage extends ConsumerWidget {
   /// Le groupe des appareils.
   static const Key appareilsKey = Key('ficheEleve.appareils');
 
+  /// Le rappel du choix du profil et du code personnel (appareil partage).
+  static const Key rappelCodeKey = Key('ficheEleve.rappelCode');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return PageFiche(
@@ -429,30 +433,77 @@ class _ContenuFiche extends ConsumerWidget {
           ),
           Ecart.vXxl,
         ],
-        KeyedSubtree(
-          key: FicheElevePage.enteteKey,
-          child: _Entete(
-            profil: profil,
-            classe: texteClasse(classe),
-            accent: accentLu(ref.watch(accentsProfilsProvider), profil.eleveId),
-          ),
-        ),
-        Ecart.vXxl,
-        ColonnesFiche(
-          principal: parametres,
-          // SUPPRIMER : un profil cree par le foyer se supprime ici ; le
-          // titulaire, jamais (il passe par « Mes donnees »).
-          annexe: profil.nature == NatureProfilEleve.membreDuFoyer
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    appareils,
-                    Ecart.vXxl,
-                    SupprimerProfilEleve(profil: profil, onAller: aller),
-                  ],
-                )
-              : appareils,
+        // L4 (maquette fiche-enfant, 11/12/2026) : sur bureau, deux colonnes
+        // des le haut de la page. A gauche, l'identite puis les parametres ;
+        // a droite, les appareils, le rappel du choix du profil et du code,
+        // et la suppression. Sous 1200, la pile d'avant : identite,
+        // parametres, appareils, rappel, suppression. Aucune ligne retiree.
+        Builder(
+          builder: (BuildContext context) {
+            final Widget entete = KeyedSubtree(
+              key: FicheElevePage.enteteKey,
+              child: _Entete(
+                profil: profil,
+                classe: texteClasse(classe),
+                accent: accentLu(
+                  ref.watch(accentsProfilsProvider),
+                  profil.eleveId,
+                ),
+              ),
+            );
+            final Widget rappelCode = SurfaceFiche(
+              key: FicheElevePage.rappelCodeKey,
+              child: EncartAppareils(
+                icone: AppIcons.verrou,
+                titre: t.appareils.eleve.partageTitre,
+                phrase: t.appareils.eleve.partage,
+              ),
+            );
+            // SUPPRIMER : un profil cree par le foyer se supprime ici ; le
+            // titulaire, jamais (il passe par « Mes donnees »).
+            final Widget droite = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                appareils,
+                Ecart.vXxl,
+                rappelCode,
+                if (profil.nature ==
+                    NatureProfilEleve.membreDuFoyer) ...<Widget>[
+                  Ecart.vXxl,
+                  SupprimerProfilEleve(profil: profil, onAller: aller),
+                ],
+              ],
+            );
+            if (bureau) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    flex: 3,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[entete, Ecart.vXxl, parametres],
+                    ),
+                  ),
+                  Ecart.hXxl,
+                  Expanded(flex: 2, child: droite),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                entete,
+                Ecart.vXxl,
+                parametres,
+                Ecart.vXxl,
+                droite,
+              ],
+            );
+          },
         ),
       ],
     );

@@ -1429,6 +1429,7 @@ class _Traductions$foyer$ar extends Traductions$foyer$fr {
 	@override String get relireClasses => 'إعادة قراءة الفصول';
 	@override String get inscriptionIllisible => 'التسجيل الجاري لكل طالب لا يظهر في هذه الصفحة بعد.';
 	@override String get appareilsPartages => 'الأجهزة المشتركة';
+	@override String get actionsUtiles => 'إجراءات مفيدة';
 	@override String get appareilsFoyer => 'أجهزة الأسرة';
 	@override String get appareilsFoyerLegende => 'ربط جهاز، عرض الأجهزة المربوطة، إزالة أحدها';
 	@override String get creerMonProfil => 'إنشاء ملفي كطالب';
@@ -46912,6 +46913,7 @@ extension on TraductionsAr {
 			'foyer.relireClasses' => 'إعادة قراءة الفصول',
 			'foyer.inscriptionIllisible' => 'التسجيل الجاري لكل طالب لا يظهر في هذه الصفحة بعد.',
 			'foyer.appareilsPartages' => 'الأجهزة المشتركة',
+			'foyer.actionsUtiles' => 'إجراءات مفيدة',
 			'foyer.appareilsFoyer' => 'أجهزة الأسرة',
 			'foyer.appareilsFoyerLegende' => 'ربط جهاز، عرض الأجهزة المربوطة، إزالة أحدها',
 			'foyer.creerMonProfil' => 'إنشاء ملفي كطالب',

@@ -230,9 +230,17 @@ class FoyerPage extends ConsumerWidget {
     // adulte a la meme composition (E-11, R1-06) : sa carte et sa place en
     // tete, puis la meme synthese et les memes cartes.
     final bool large = gabarit.estLarge;
+    // L3 : sur bureau, la synthese des soldes et la dette de la famille
+    // gardent TOUTE la largeur, en tete, au-dessus des deux colonnes
+    // (« quatre blocs cote a cote », FI-5, R1-03 ; la dette en tete, F-36).
+    // Elles ne sont posees la que quand les profils sont rendus, comme
+    // avant ; le titulaire adulte garde sa carte en tete (E6) : pour lui, la
+    // synthese reste dans la colonne des profils.
+    final bool teteHaute =
+        bureau && adulte == null && profilsRendus(lireProfilsFoyer(ref));
     final Widget profils = KeyedSubtree(
       key: membresKey,
-      child: _Membres(aller, grille: large),
+      child: _Membres(aller, grille: large, avecTete: !teteHaute),
     );
     final VoidCallback? nouvelleDemande = onNouvelleDemande;
     final Widget membres = adulte == null
@@ -291,50 +299,34 @@ class FoyerPage extends ConsumerWidget {
               if (!bureau) ...<Widget>[Ecart.vLg, ajouter],
             ],
           );
-    final Widget annexes = Column(
+    // L3 (maquettes famille, 11/12/2026) : ce qui n'est pas un profil se
+    // range en deux blocs, « Appareils partages » et « Actions utiles » (les
+    // gestes de la famille : inviter, paiements du foyer), suivis des deux
+    // liens du pied. Ordinateur : colonne de droite ; tablette : deux colonnes
+    // sous les profils ; telephone : l'un sous l'autre. Aucune ligne retiree.
+    final Widget appareilFamilial = KeyedSubtree(
+      key: appareilsKey,
+      child: GroupeReglages(
+        titre: t.foyer.appareilsPartages,
+        lignes: <LigneRubrique>[
+          LigneRubrique(
+            icone: AppIcons.appareil,
+            libelle: t.foyer.appareilsFoyer,
+            legende: t.foyer.appareilsFoyerLegende,
+            onPress: () => aller(Routes.tuteurFoyerAppareils),
+          ),
+        ],
+      ),
+    );
+    final Widget pied = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Une ligne vers la page des paiements du foyer (EA-9), sur tous
-        // les gabarits. Les soldes ne sont plus repetes ici : la synthese et
-        // les cartes des enfants les portent, comme pour le tuteur (E-11,
-        // revue FI-VAGUE-R R1-06 ; `SoldesFoyerSection` retiree du Foyer).
-        if (adulte != null) ...<Widget>[
-          GroupeReglages(
-            key: paiementsFoyerKey,
-            lignes: <LigneRubrique>[
-              LigneRubrique(
-                icone: AppIcons.finance,
-                libelle: t.adulte.famille.paiementsFoyer,
-                onPress: onPaiementsFoyer,
-              ),
-            ],
-          ),
-          Ecart.vSection,
-        ],
-        // N2 (FA1, FA3) : inviter (titulaire) ou demander la reprise (second
-        // adulte), selon `mon_role_foyer()`.
-        LignesSecondAdulte(aller: aller),
-        KeyedSubtree(
-          key: appareilsKey,
-          child: GroupeReglages(
-            titre: t.foyer.appareilsPartages,
-            lignes: <LigneRubrique>[
-              LigneRubrique(
-                icone: AppIcons.appareil,
-                libelle: t.foyer.appareilsFoyer,
-                legende: t.foyer.appareilsFoyerLegende,
-                onPress: () => aller(Routes.tuteurFoyerAppareils),
-              ),
-            ],
-          ),
-        ),
         // Garde pour le titulaire adulte aussi (planche 2.3 G, decision E6).
         // Il ouvre `CreerMonProfilPage` (N2, FA5), qui lit l'existence du
         // profil et le cree (`creer_profil_eleve_titulaire`, 0052).
         // « A propos du forfait famille » le precede, en lien d'information
         // au pied de la page (planche 2.1 P, decision E6).
-        Ecart.vXxl,
         if (adulte != null) ...<Widget>[
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -360,6 +352,43 @@ class FoyerPage extends ConsumerWidget {
           ),
       ],
     );
+    Widget actionsUtiles({required bool espaceDessus}) => _ActionsUtiles(
+      aller: aller,
+      adulte: adulte != null,
+      onPaiementsFoyer: onPaiementsFoyer,
+      espaceDessus: espaceDessus,
+    );
+    final Widget droite = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        appareilFamilial,
+        actionsUtiles(espaceDessus: true),
+        Ecart.vXxl,
+        pied,
+      ],
+    );
+    // Sous le bureau : tablette, deux colonnes egales ; telephone, une pile.
+    final Widget annexes = gabarit == Gabarit.tablette
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(child: appareilFamilial),
+              Ecart.hXxl,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    actionsUtiles(espaceDessus: false),
+                    Ecart.vXxl,
+                    pied,
+                  ],
+                ),
+              ),
+            ],
+          )
+        : droite;
 
     return PageShell(
       // En-tete sobre (K-42 point 5) : « Ma famille » pour le titulaire
@@ -385,11 +414,24 @@ class FoyerPage extends ConsumerWidget {
               children: <Widget>[
                 // N2 : ce qui attend une reponse, en tete (alerte d'abord).
                 AlertesSecondAdulte(aller: aller),
-                membres,
-                Ecart.vSection,
-                _RangeeBureau(
+                if (teteHaute)
+                  SyntheseSoldesFoyer(
+                    onRechargerPlusieurs: () =>
+                        aller(Routes.tuteurFoyerRecharge),
+                  ),
+                if (teteHaute) const CarteDetteFamille(),
+                if (bureau)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Expanded(flex: 3, child: membres),
+                      Ecart.hXxl,
+                      Expanded(flex: 2, child: droite),
+                    ],
+                  )
+                else ...<Widget>[membres, Ecart.vSection, annexes],
+                _FinancesFoyer(
                   aller: aller,
-                  annexes: annexes,
                   bureau: bureau,
                   onVoirTout: adulte == null ? null : onPaiementsFoyer,
                 ),
@@ -409,23 +451,19 @@ class FoyerPage extends ConsumerWidget {
   }
 }
 
-/// Sous la grille, des la tablette : « Vue financiere du foyer », « Dernieres
-/// transactions » et les annexes (appareils partages, « Creer mon profil
-/// eleve »). Sur bureau, cote a cote (maquette 05) ; a la tablette, l'un sous
-/// l'autre, jamais trois colonnes serrees (R1-04). Sans source (production),
-/// les annexes seules, a leur largeur de colonne : jamais une colonne etiree
-/// sur toute la page.
-class _RangeeBureau extends ConsumerWidget {
-  const _RangeeBureau({
+/// Sous les profils, des la tablette : « Vue financiere du foyer » et
+/// « Dernieres transactions » (FI-5b, R1-04). Sur bureau, cote a cote
+/// (maquette 05) sur toute la largeur, sous les deux colonnes ; a la tablette,
+/// l'un sous l'autre, jamais deux colonnes serrees. Sans source (production),
+/// rien : aucun bloc d'argent.
+class _FinancesFoyer extends ConsumerWidget {
+  const _FinancesFoyer({
     required this.aller,
-    required this.annexes,
     required this.bureau,
     this.onVoirTout,
   });
 
   final void Function(String chemin) aller;
-
-  final Widget annexes;
 
   final bool bureau;
 
@@ -437,43 +475,84 @@ class _RangeeBureau extends ConsumerWidget {
       ref.watch(derniersMouvementsFoyerProvider),
     );
     final bool avecVue = financesDisponibles(ref.watch(financesFoyerProvider));
+    if (!avecVue && !avecTransactions) return const SizedBox.shrink();
+    final Widget vue = VueFinanciereFoyer(
+      onNosPrix: () => aller(Routes.tuteurFoyerPrix),
+    );
     final Widget transactions = DernieresTransactionsFoyer(
       aller: aller,
       onVoirTout: onVoirTout,
     );
     if (!bureau) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (avecVue) ...<Widget>[
-            VueFinanciereFoyer(onNosPrix: () => aller(Routes.tuteurFoyerPrix)),
-            Ecart.vSection,
+      return Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.section),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (avecVue) ...<Widget>[vue, Ecart.vSection],
+            if (avecTransactions) transactions,
           ],
-          if (avecTransactions) ...<Widget>[transactions, Ecart.vSection],
-          annexes,
-        ],
+        ),
       );
     }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        if (avecVue) ...<Widget>[
-          Expanded(
-            flex: 2,
-            child: VueFinanciereFoyer(
-              onNosPrix: () => aller(Routes.tuteurFoyerPrix),
-            ),
-          ),
-          Ecart.hXxl,
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.section),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          if (avecVue) Expanded(flex: 2, child: vue),
+          if (avecVue && avecTransactions) Ecart.hXxl,
+          if (avecTransactions) Expanded(flex: 3, child: transactions),
+          // Une seule des deux : sa largeur de colonne, jamais etiree.
+          if (!avecVue || !avecTransactions) const Spacer(flex: 2),
         ],
-        if (avecTransactions) ...<Widget>[
-          Expanded(flex: 3, child: transactions),
-          Ecart.hXxl,
-        ],
-        Expanded(flex: 2, child: annexes),
-        if (!avecVue && !avecTransactions) const Spacer(flex: 3),
-      ],
+      ),
+    );
+  }
+}
+
+/// « Actions utiles » (L3, maquette famille) : les gestes de la famille qui ne
+/// concernent pas un profil, en UN groupe a filets. Inviter un second adulte
+/// (ou demander la reprise), « Paiements du foyer » du titulaire adulte. Sans
+/// geste : rien, jamais un titre sans ligne.
+class _ActionsUtiles extends ConsumerWidget {
+  const _ActionsUtiles({
+    required this.aller,
+    required this.adulte,
+    required this.espaceDessus,
+    this.onPaiementsFoyer,
+  });
+
+  final void Function(String chemin) aller;
+
+  final bool adulte;
+
+  final VoidCallback? onPaiementsFoyer;
+
+  /// Vrai : l'ecart de section au-dessus (le bloc suit un autre).
+  final bool espaceDessus;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final LigneRubrique? secondAdulte = LignesSecondAdulte.ligne(ref, aller);
+    final List<LigneRubrique> lignes = <LigneRubrique>[
+      ?secondAdulte,
+      // Une ligne vers la page des paiements du foyer (EA-9), sur tous les
+      // gabarits. Les soldes ne sont plus repetes ici : la synthese et les
+      // cartes des enfants les portent (E-11, revue FI-VAGUE-R R1-06).
+      if (adulte)
+        LigneRubrique(
+          cle: paiementsFoyerKey,
+          icone: AppIcons.finance,
+          libelle: t.adulte.famille.paiementsFoyer,
+          onPress: onPaiementsFoyer,
+        ),
+    ];
+    if (lignes.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsets.only(top: espaceDessus ? AppSpacing.section : 0),
+      child: GroupeReglages(titre: t.foyer.actionsUtiles, lignes: lignes),
     );
   }
 }
@@ -562,8 +641,32 @@ bool monProfilEleveConfirme(WidgetRef ref) {
   return existe.hasValue && !existe.hasError && existe.requireValue;
 }
 
+/// Les profils eleves du foyer, tels que la page les lit : la source
+/// (`profils_du_foyer_v`) d'abord, pour que son echec se dise au lieu d'un
+/// squelette sans fin (demande B-3).
+AsyncValue<List<ProfilEleveFoyer>> lireProfilsFoyer(WidgetRef ref) {
+  final AsyncValue<List<EleveDuFoyer>> source = ref.watch(
+    elevesDuFoyerProvider,
+  );
+  return source.hasError
+      ? AsyncValue<List<ProfilEleveFoyer>>.error(
+          source.error!,
+          source.stackTrace ?? StackTrace.empty,
+        )
+      : ref.watch(profilsElevesFoyerProvider);
+}
+
+/// Vrai quand la lecture rend au moins un profil : le contenu, ni chargement,
+/// ni erreur, ni vide.
+bool profilsRendus(AsyncValue<List<ProfilEleveFoyer>> profils) =>
+    profils.hasValue && !profils.hasError && profils.requireValue.isNotEmpty;
+
 class _Membres extends ConsumerWidget {
-  const _Membres(this.aller, {this.grille = false});
+  const _Membres(this.aller, {this.grille = false, this.avecTete = true});
+
+  /// Faux : la synthese des soldes et la dette sont posees au-dessus par la
+  /// page (bureau, L3).
+  final bool avecTete;
 
   final void Function(String chemin) aller;
 
@@ -580,15 +683,7 @@ class _Membres extends ConsumerWidget {
     // sans exposer l'echec (mesure : test `foyer_page_test.dart`, etat
     // « erreur »). L'echec de la source est donc lu ici, tel quel, pour que
     // la page dise l'erreur au lieu d'un squelette sans fin (demande B-3).
-    final AsyncValue<List<EleveDuFoyer>> source = ref.watch(
-      elevesDuFoyerProvider,
-    );
-    final AsyncValue<List<ProfilEleveFoyer>> profils = source.hasError
-        ? AsyncValue<List<ProfilEleveFoyer>>.error(
-            source.error!,
-            source.stackTrace ?? StackTrace.empty,
-          )
-        : ref.watch(profilsElevesFoyerProvider);
+    final AsyncValue<List<ProfilEleveFoyer>> profils = lireProfilsFoyer(ref);
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final bool monProfil = monProfilEleveConfirme(ref);
 
@@ -625,13 +720,20 @@ class _Membres extends ConsumerWidget {
               phrase: t.foyer.vide.phrase,
             ),
       construire: (List<ProfilEleveFoyer> p) =>
-          _ListeMembres(p, aller, grille: grille),
+          _ListeMembres(p, aller, grille: grille, avecTete: avecTete),
     );
   }
 }
 
 class _ListeMembres extends ConsumerWidget {
-  const _ListeMembres(this.profils, this.aller, {required this.grille});
+  const _ListeMembres(
+    this.profils,
+    this.aller, {
+    required this.grille,
+    required this.avecTete,
+  });
+
+  final bool avecTete;
 
   final List<ProfilEleveFoyer> profils;
 
@@ -752,12 +854,14 @@ class _ListeMembres extends ConsumerWidget {
       children: <Widget>[
         // FI-4 (guide V4 §5.1, maquette 03) : la synthese des soldes en tete,
         // puis les cartes des enfants.
-        SyntheseSoldesFoyer(
-          onRechargerPlusieurs: () => aller(Routes.tuteurFoyerRecharge),
-        ),
-        // PAIEMENT-FAMILLE-ACCES (D7) : la dette de la famille, quand elle
-        // existe ; rien sinon.
-        const CarteDetteFamille(),
+        if (avecTete) ...<Widget>[
+          SyntheseSoldesFoyer(
+            onRechargerPlusieurs: () => aller(Routes.tuteurFoyerRecharge),
+          ),
+          // PAIEMENT-FAMILLE-ACCES (D7) : la dette de la famille, quand elle
+          // existe ; rien sinon.
+          const CarteDetteFamille(),
+        ],
         // Une carte par enfant (maquette 11, K-62), separees par l'ecart des
         // jetons (K-55).
         Semantics(

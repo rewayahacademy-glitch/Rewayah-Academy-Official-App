@@ -1278,7 +1278,19 @@ void main() {
         find.byKey(FicheElevePage.appareilsKey),
       );
       expect(appareils.left, greaterThan(parametres.right));
-      expect((appareils.top - parametres.top).abs(), lessThan(1));
+      // L4 (11/12/2026) : deux colonnes des le haut de la page. L'identite
+      // est a gauche, au-dessus des parametres ; les appareils, a droite, a
+      // la hauteur de l'identite.
+      final Rect entete = tester.getRect(find.byKey(FicheElevePage.enteteKey));
+      expect(entete.bottom, lessThan(parametres.top));
+      expect(entete.right, lessThan(appareils.left));
+      expect((appareils.top - entete.top).abs(), lessThan(1));
+      // Le rappel du choix du profil et du code, sous les appareils.
+      final Rect rappel = tester.getRect(
+        find.byKey(FicheElevePage.rappelCodeKey),
+      );
+      expect(rappel.top, greaterThan(appareils.bottom));
+      expect(rappel.left, moreOrLessEquals(appareils.left, epsilon: 1));
 
       await _toucher(tester, find.text(t.ficheEleve.lignes.informations));
       final Rect identite = tester.getRect(
