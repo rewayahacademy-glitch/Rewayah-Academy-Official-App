@@ -78624,16 +78624,14 @@ extension on Traductions {
 			'classe.entree.annonce.fenetreOuverte' => 'La salle est ouverte',
 			'classe.entree.annonce.attente' => 'Vous êtes dans la salle',
 			'classe.entree.demo.titre' => 'Entrée en classe',
-			_ => null,
-		} ?? switch (path) {
 			'classe.entree.demo.mention' => 'Démonstration',
 			'classe.entree.demo.intro' => 'Données fictives, aucun appel serveur. Chaque lien montre ce que dit l\'emplacement d\'entrée pour un rôle et un moment.',
 			'classe.entree.demo.roles.eleve' => 'Élève',
+			_ => null,
+		} ?? switch (path) {
 			'classe.entree.demo.roles.guidee' => 'Élève, Interface guidée',
 			'classe.entree.demo.roles.enseignant' => 'Enseignant',
 			'classe.entree.demo.etats.aVenir' => 'À venir',
-			_ => null,
-		} ?? switch (path) {
 			'classe.entree.demo.etats.fenetreOuverte' => 'Fenêtre ouverte',
 			'classe.entree.demo.etats.preparation' => 'Préparation en cours',
 			'classe.entree.demo.etats.attente' => 'Attente avant le début',
@@ -79140,16 +79138,14 @@ extension on Traductions {
 			'enseignant.cahier.repriseRequise' => 'Indiquez où la classe s\'est arrêtée : un remplaçant reprendra ici.',
 			'enseignant.cahier.repriseChoisir' => 'Choisir la sourate et le verset',
 			'enseignant.cahier.repriseConsigne' => 'Choisissez la sourate, puis le verset où la classe s\'est arrêtée.',
-			_ => null,
-		} ?? switch (path) {
 			'enseignant.cahier.repriseRecherche' => 'Chercher une sourate par son nom ou son numéro',
 			'enseignant.cahier.repriseSourate' => ({required Object numero, required Object nom}) => '${numero}. ${nom}',
 			'enseignant.cahier.repriseVersets' => ({required Object n}) => '${n} versets',
+			_ => null,
+		} ?? switch (path) {
 			'enseignant.cahier.repriseRestantes' => ({required Object n}) => 'Encore ${n} sourates : précisez la recherche.',
 			'enseignant.cahier.repriseVerset' => 'Verset',
 			'enseignant.cahier.repriseVersetBornes' => ({required Object n}) => 'Entre 1 et ${n}',
-			_ => null,
-		} ?? switch (path) {
 			'enseignant.cahier.repriseRetenir' => 'Retenir cette position',
 			'enseignant.cahier.repriseIncomplete' => 'Choisissez la sourate puis le verset.',
 			'enseignant.cahier.repriseAucune' => 'Aucune sourate ne correspond',
@@ -79656,16 +79652,14 @@ extension on Traductions {
 			'controleur.demo.espaces' => 'Espaces et accès',
 			'controleur.demo.espacesIntro' => 'Le même compte, plusieurs espaces : Enseignant ou Admin passent en Contrôle par Compte, puis Espaces.',
 			'controleur.demo.enseignantControle' => 'Enseignant-Contrôleur, espace Contrôle',
-			_ => null,
-		} ?? switch (path) {
 			'controleur.demo.enseignantPrincipal' => 'Enseignant-Contrôleur, espace Enseignant',
 			'controleur.demo.adminControle' => 'Admin-Contrôleur, espace Contrôle',
 			'controleur.demo.adminPrincipal' => 'Admin-Contrôleur, espace Admin',
+			_ => null,
+		} ?? switch (path) {
 			'controleur.demo.missionEnCours' => 'Visite en cours, retour à l\'espace principal',
 			'controleur.demo.accesRevoque' => 'Accès révoqué pendant la navigation',
 			'controleur.demo.sansCapacite' => 'Enseignant sans capacité Contrôle',
-			_ => null,
-		} ?? switch (path) {
 			'controleur.demo.compteRenduIndisponible' => 'Compte rendu, visite plus proposée',
 			'controleur.acces.revoque' => 'Votre accès au contrôle n\'est plus actif.',
 			'controleur.acces.revenir' => 'Revenir à mon espace',
@@ -80175,11 +80169,11 @@ extension on Traductions {
 			'tc.observation.visite.agrandir' => 'Agrandir',
 			'tc.observation.visite.reduire' => 'Réduire',
 			'tc.observation.visite.cameraFermee' => 'Caméra fermée',
+			_ => null,
+		} ?? switch (path) {
 			'tc.observation.visite.pasEncoreLa' => 'Pas encore dans la salle',
 			'tc.observation.visite.parle' => ({required Object nom}) => '${nom} parle',
 			'tc.observation.visite.quitterQuestion' => 'Quitter la visite ?',
-			_ => null,
-		} ?? switch (path) {
 			'tc.observation.visite.quitterConsequence' => ({required Object duree}) => 'Il vous reste ${duree}. Une visite quittée avant la fin compte comme une visite entière : le temps non utilisé n\'est pas reporté.',
 			'tc.observation.visite.quitterConsequenceSansTemps' => 'Une visite quittée avant la fin compte comme une visite entière : le temps non utilisé n\'est pas reporté.',
 			'tc.observation.visite.quitterConfirmer' => 'Quitter la visite',
@@ -80195,8 +80189,6 @@ extension on Traductions {
 			'tc.observation.resultat.interrompue' => 'Observation interrompue',
 			'tc.observation.resultat.continuePour' => ({required Object prenom}) => 'La séance continue pour ${prenom}.',
 			'tc.observation.resultat.continueSansPrenom' => 'La séance continue.',
-			_ => null,
-		} ?? switch (path) {
 			'tc.observation.resultat.resteUne' => ({required Object duree}) => 'Il vous reste une visite de ${duree}. Revenez plus tard pour l\'écouter.',
 			'tc.observation.resultat.restent' => ({required num n, required Object duree}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il vous reste ${n} visite de ${duree}. Revenez plus tard pour l\'écouter.', other: 'Il vous reste ${n} visites de ${duree}. Revenez plus tard pour l\'écouter.', ), 
 			'tc.observation.resultat.resteUneSansDuree' => 'Il vous reste une visite. Revenez plus tard pour l\'écouter.',
@@ -80691,11 +80683,11 @@ extension on Traductions {
 			'adulte.reprise.titulaire.refusEchecTitre' => 'Le refus n\'a pas été confirmé.',
 			'adulte.reprise.titulaire.horsLigne' => 'Rien n\'est envoyé. Vous pourrez refuser la demande vous-même quand la connexion sera revenue.',
 			'adulte.reprise.titulaire.refusee' => 'Vous avez refusé cette demande. L\'administration en est informée. Aucune permission de votre foyer n\'est transférée.',
+			_ => null,
+		} ?? switch (path) {
 			'adulte.reprise.notifications.refuseeParTitulaire' => 'Le titulaire du foyer a refusé votre demande de reprise du foyer.',
 			'adulte.reprise.notifications.attenteAdministration' => 'Votre demande de reprise du foyer est en attente de l\'administration.',
 			'adulte.reprise.notifications.validee' => 'Votre demande de reprise du foyer a été validée.',
-			_ => null,
-		} ?? switch (path) {
 			'adulte.reprise.notifications.refusee' => 'Votre demande de reprise du foyer a été refusée.',
 			'adulte.demo.titre' => 'Démonstration de l\'élève adulte',
 			'adulte.demo.mention' => 'Les données sont fictives et rien n\'est envoyé.',
@@ -80711,8 +80703,6 @@ extension on Traductions {
 			'adulte.demo.invitationSansCompte' => 'L\'invitation ouverte sans compte.',
 			'adulte.demo.reseauCoupe' => 'Le réseau est coupé : l\'Accueil et Ma classe hors ligne.',
 			'adulte.demo.donnees.soldeTitulaire' => 'Solde de démonstration 1',
-			_ => null,
-		} ?? switch (path) {
 			'adulte.demo.donnees.soldeSecondAdulte' => 'Solde de démonstration 2',
 			'adulte.demo.donnees.soldeAicha' => 'Solde de démonstration 3',
 			'adulte.demo.donnees.soldeOumar' => 'Solde de démonstration 4',
@@ -81207,11 +81197,11 @@ extension on Traductions {
 			'com.socle.composants.etats.permissionRefusee' => 'Vous n\'avez pas accès à ce contenu.',
 			'com.socle.composants.espace.ouvrirPanneau' => 'Ouvrir le panneau de contexte',
 			'com.socle.composants.espace.fermerPanneau' => 'Fermer le panneau de contexte',
+			_ => null,
+		} ?? switch (path) {
 			'com.socle.composants.espace.panneauContexte' => 'Contexte',
 			'com.socle.composants.espace.retourListe' => 'Retour à la liste',
 			'com.socle.lexique.messages' => 'Messages',
-			_ => null,
-		} ?? switch (path) {
 			'com.socle.lexique.messagesMetier' => 'Messages',
 			'com.socle.lexique.communaute' => 'Communauté enseignants',
 			'com.socle.lexique.studio' => 'Le Studio',
@@ -81227,8 +81217,6 @@ extension on Traductions {
 			'com.socle.lexique.quitterFocus' => 'Quitter le focus',
 			'com.socle.lexique.aTraiter' => 'À traiter',
 			'com.socle.lexique.actionRequise' => 'Action requise',
-			_ => null,
-		} ?? switch (path) {
 			'com.socle.lexique.brouillon' => 'Brouillon',
 			'com.socle.lexique.elementsEpingles' => 'Éléments épinglés',
 			'com.socle.lexique.fichiersPartages' => 'Fichiers partagés',
@@ -81723,11 +81711,11 @@ extension on Traductions {
 			'com.studio.aujourdhui.blocs.acces' => 'Accès rapides',
 			'com.studio.aujourdhui.videsBlocs.aTraiter' => 'Rien à traiter aujourd\'hui.',
 			'com.studio.aujourdhui.videsBlocs.mentions' => 'Aucune mention ni réponse en attente.',
+			_ => null,
+		} ?? switch (path) {
 			'com.studio.aujourdhui.videsBlocs.decisions' => 'Aucune décision en attente.',
 			'com.studio.aujourdhui.videsBlocs.echeances' => 'Aucune échéance proche.',
 			'com.studio.aujourdhui.videsBlocs.activite' => 'Aucune activité récente.',
-			_ => null,
-		} ?? switch (path) {
 			'com.studio.aujourdhui.videTitre' => 'Rien à traiter pour le moment',
 			'com.studio.aujourdhui.dansCanal' => ({required Object nom}) => 'Dans ${nom}',
 			'com.studio.aujourdhui.echeance' => ({required Object date}) => 'Échéance le ${date}',
@@ -81743,8 +81731,6 @@ extension on Traductions {
 			'com.studio.aujourdhui.modules.communications' => 'Administration des communications',
 			'com.studio.aujourdhui.acces.messages' => _root.com.socle.lexique.messagesMetier,
 			'com.studio.aujourdhui.acces.messagesDetail' => 'Les conversations avec les familles, les enseignants et les contrôleurs',
-			_ => null,
-		} ?? switch (path) {
 			'com.studio.aujourdhui.acces.annonces' => 'Annonces',
 			'com.studio.aujourdhui.acces.annoncesDetail' => 'Publier et suivre les annonces',
 			'com.studio.aujourdhui.acces.dossiers' => 'Dossiers à valider',
@@ -82239,11 +82225,11 @@ extension on Traductions {
 			'comptable.commun.activiteInitiateurDate' => ({required Object initiateur, required Object date}) => '${initiateur} · ${date}',
 			'comptable.commun.activiteTransition' => ({required Object avant, required Object apres}) => '${avant} → ${apres}',
 			'comptable.commun.activiteReference' => ({required Object reference}) => 'Réf. ${reference}',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.commun.relancePreparee' => 'Relance préparée (démonstration)',
 			'comptable.commun.prestataireDemonstration' => ({required Object nom}) => '${nom} (démonstration)',
 			'comptable.commun.date' => ({required Object jour, required Object mois, required Object annee}) => '${jour} ${mois} ${annee}',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.commun.aucuneValeur' => 'Non renseigné',
 			'comptable.coffres.fondsClientsEngages' => 'Fonds clients engagés',
 			'comptable.coffres.paieADecaisser' => 'Paie à décaisser',
@@ -82259,8 +82245,6 @@ extension on Traductions {
 			'comptable.statuts.paiement.verificationRequise' => 'Vérification paiement requise',
 			'comptable.statuts.paiement.pretAPayer' => 'Prêt à payer',
 			'comptable.statuts.paiement.validationRequise' => 'Validation supplémentaire requise',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.statuts.paiement.soumis' => 'Soumis',
 			'comptable.statuts.paiement.enTransit' => 'En transit',
 			'comptable.statuts.paiement.reussi' => 'Réussi',
@@ -82755,11 +82739,11 @@ extension on Traductions {
 			'comptable.beneficiaires.profil.erreurAction' => 'L\'action n\'est pas confirmée : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
 			'comptable.beneficiaires.profil.erreurIndisponible' => 'Cette action n\'est pas encore branchée sur le service qui la traite. Réessayez plus tard.',
 			'comptable.beneficiaires.profil.suspensionTitre' => ({required Object nom}) => 'Suspendre les paiements de ${nom} ?',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.beneficiaires.profil.suspensionContexte' => 'Aucun versement ne partira vers ce bénéficiaire tant que vous ne les reprenez pas. Ses coordonnées ne changent pas. Choisissez le motif : il sera inscrit au journal du profil.',
 			'comptable.beneficiaires.profil.motifVerifier' => 'Coordonnées à vérifier',
 			'comptable.beneficiaires.profil.motifVerifierDetail' => 'La méthode semble incorrecte ou n\'a pas pu être confirmée.',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.beneficiaires.profil.motifAnomalie' => 'Anomalie signalée',
 			'comptable.beneficiaires.profil.motifAnomalieDetail' => 'Un paiement récent a échoué ou un écart a été signalé.',
 			'comptable.beneficiaires.profil.motifDemande' => 'Demande du bénéficiaire',
@@ -82775,8 +82759,6 @@ extension on Traductions {
 			'comptable.beneficiaires.recevoir.noticeDetail' => 'Ajoutez une méthode de paiement pour que l\'académie puisse vous verser votre prochain paiement.',
 			'comptable.beneficiaires.recevoir.phraseAucunMoyen' => 'Vous n\'avez encore aucune méthode de paiement. Ajoutez-en une pour recevoir vos versements.',
 			'comptable.beneficiaires.recevoir.phraseIncomplet' => 'Votre méthode de paiement est incomplète. Complétez-la pour recevoir votre prochain versement.',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.beneficiaires.recevoir.phraseEnVerification' => 'Votre nouvelle méthode est en cours de vérification. Son état se met à jour ici.',
 			'comptable.beneficiaires.recevoir.phraseVerifie' => 'Votre méthode de paiement est vérifiée. Vos prochains versements y seront envoyés.',
 			'comptable.beneficiaires.recevoir.phraseSuspendu' => 'Vos versements sont suspendus. Contactez l\'académie pour en connaître la raison.',
@@ -83271,11 +83253,11 @@ extension on Traductions {
 			'recherche.resultatsPour' => ({required Object requete}) => 'Résultats pour « ${requete} »',
 			'recherche.categoriesAffichees' => ({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(nombre, one: '${nombre} catégorie affichée', other: '${nombre} catégories affichées', ), 
 			'recherche.domaines.classes' => 'Classes',
+			_ => null,
+		} ?? switch (path) {
 			'recherche.domaines.supports' => 'Supports',
 			'recherche.domaines.personnes' => 'Personnes',
 			'recherche.domaines.enseignants' => 'Enseignants',
-			_ => null,
-		} ?? switch (path) {
 			'recherche.domaines.pedagogie' => 'Élèves',
 			'recherche.domaines.controle' => 'Contrôle',
 			'recherche.domaines.finances' => 'Finances',
@@ -83291,8 +83273,6 @@ extension on Traductions {
 			'recherche.etats.domaineIndisponible.phrase' => 'Les autres catégories restent consultables.',
 			'recherche.etats.domaineIndisponible.action' => 'Réessayer ce domaine',
 			'recherche.etats.erreur.titre' => 'Impossible d\'effectuer la recherche.',
-			_ => null,
-		} ?? switch (path) {
 			'recherche.etats.erreur.phrase' => 'Votre accès a été revérifié. Réessayez dans un instant.',
 			'recherche.etats.delai.titre' => 'La recherche prend trop de temps.',
 			'recherche.etats.delai.phrase' => 'Précisez le domaine ou réessayez.',
@@ -83787,11 +83767,11 @@ extension on Traductions {
 			'admissions.recueLe' => 'Reçue le',
 			'admissions.reponses.titulaireTitre' => 'Titulaire de la demande',
 			'admissions.reponses.nom' => 'Nom',
+			_ => null,
+		} ?? switch (path) {
 			'admissions.reponses.apprenantsTitre' => ({required Object n}) => 'Apprenants (${n})',
 			'admissions.reponses.aucunApprenant' => 'Aucun apprenant n\'est rattaché à cette demande.',
 			'admissions.reponses.titulaireRole' => 'Titulaire de la demande',
-			_ => null,
-		} ?? switch (path) {
 			'admissions.reponses.enfantRole' => 'Enfant de la famille',
 			'admissions.reponses.age' => 'Âge',
 			'admissions.reponses.ageValeur' => ({required Object age}) => '${age} ans',
@@ -83807,8 +83787,6 @@ extension on Traductions {
 			'admissions.reponses.langue' => 'Langue du cours',
 			'admissions.reponses.titulaireLigne' => 'Titulaire de la demande',
 			'admissions.reponses.oui' => 'Oui',
-			_ => null,
-		} ?? switch (path) {
 			'admissions.reponses.non' => 'Non',
 			'admissions.reponses.nonRenseigne' => 'Non renseigné',
 			'admissions.reponses.lecture' => 'Lecture du Coran',
@@ -84303,11 +84281,11 @@ extension on Traductions {
 			'candidatsFlux.importFormulaires.confirmation.nonConfirme' => 'L\'import n\'est pas confirmé : il est possible qu\'il ne soit pas parvenu jusqu\'à Rewayah. Touchez de nouveau « Importer les réponses » : la même demande ne s\'enregistre qu\'une fois.',
 			'candidatsFlux.importFormulaires.confirmation.jetonPerime' => 'Le fichier ou ses réglages ont changé depuis l\'aperçu. Relancez l\'analyse pour continuer.',
 			'candidatsFlux.importFormulaires.confirmation.choixInvalide' => 'Un choix de doublon ne correspond plus au fichier. Relancez l\'analyse, puis choisissez de nouveau.',
+			_ => null,
+		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.confirmation.cleReutilisee' => 'Cette demande ne peut pas être rejouée telle quelle. Relancez l\'analyse pour recommencer proprement.',
 			'candidatsFlux.importFormulaires.confirmation.refus' => 'Le serveur refuse cet import. Vérifiez que vous êtes connecté avec la double vérification, puis réessayez.',
 			'candidatsFlux.importFormulaires.confirmation.titreNonConfirme' => 'Import non confirmé',
-			_ => null,
-		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.confirmation.titreARefaire' => 'L\'analyse est à refaire',
 			'candidatsFlux.importFormulaires.confirmation.relancer' => 'Relancer l\'analyse',
 			'candidatsFlux.importFormulaires.rapport.titre' => 'Import terminé',
@@ -84323,8 +84301,6 @@ extension on Traductions {
 			'candidatsFlux.importFormulaires.rapport.lignes.reference' => ({required Object reference}) => 'Réponse du ${reference}',
 			'candidatsFlux.importFormulaires.rapport.lignes.sansReference' => 'Sans référence',
 			'candidatsFlux.importFormulaires.rapport.plus' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Voir ${n} ligne de plus', other: 'Voir ${n} lignes de plus', ), 
-			_ => null,
-		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.rapport.autreFichier' => 'Importer un autre fichier',
 			'candidatsFlux.prevenir.lien' => 'Prévenir par e-mail',
 			'candidatsFlux.prevenir.titre' => 'Prévenir par e-mail',
@@ -84819,11 +84795,11 @@ extension on Traductions {
 			'calendrier.dates.notification.quandMecque' => ({required Object jour, required Object heure}) => '${jour} à ${heure}, heure de La Mecque',
 			'calendrier.dates.notification.annoncee.une' => ({required Object du, required Object au, required Object quand}) => 'L\'académie est fermée du ${du} au ${au}. La séance du ${quand} n\'aura pas lieu.',
 			'calendrier.dates.notification.annoncee.plusieurs' => ({required Object du, required Object au, required Object n, required Object quand}) => 'L\'académie est fermée du ${du} au ${au}. Séances qui n\'auront pas lieu : ${n}, dont celle du ${quand}.',
+			_ => null,
+		} ?? switch (path) {
 			'calendrier.dates.notification.levee.une' => ({required Object quand}) => 'La fermeture de l\'académie est retirée. La séance du ${quand} est rétablie.',
 			'calendrier.dates.notification.levee.plusieurs' => ({required Object n, required Object quand}) => 'La fermeture de l\'académie est retirée. Séances rétablies : ${n}, dont celle du ${quand}.',
 			'calendrier.dates.notification.levee.abandonUne' => ({required Object quand}) => 'La fermeture de l\'académie est retirée, mais la séance du ${quand} n\'aura pas lieu.',
-			_ => null,
-		} ?? switch (path) {
 			'calendrier.dates.notification.levee.abandonPlusieurs' => ({required Object n, required Object quand}) => 'La fermeture de l\'académie est retirée, mais des séances n\'auront pas lieu : ${n}, dont celle du ${quand}.',
 			'calendrier.dates.notification.levee.mixte' => ({required Object retablies, required Object abandonnees}) => 'La fermeture de l\'académie est retirée. Séances rétablies : ${retablies}. Séances qui n\'auront pas lieu : ${abandonnees}. Ouvrez la classe pour les voir.',
 			'calendrier.dates.concernees.titre' => 'Séances concernées',
@@ -84839,8 +84815,6 @@ extension on Traductions {
 			'calendrier.dates.conflits.autreSansNom' => ({required Object quand}) => 'Autre cours à la même heure, ${quand}',
 			'calendrier.dates.conflits.abandonner' => ({required Object n}) => 'Retirer la fermeture et abandonner ces séances (${n})',
 			'calendrier.dates.refus.fermetureTropLongue' => 'Cette fermeture est plus longue que le maximum permis (Ramadan : 20 jours, Aïd al-Adha : 10 jours). Raccourcissez-la.',
-			_ => null,
-		} ?? switch (path) {
 			'calendrier.dates.refus.fermetureCommencee' => 'Cette fermeture a déjà commencé ou est passée : elle ne peut plus être retirée, raccourcie ni déplacée. Vous pouvez seulement la prolonger.',
 			'calendrier.dates.refus.fermeturePassee' => 'Cette fermeture commence avant aujourd\'hui : elle ne peut pas être publiée. Choisissez une date à partir d\'aujourd\'hui.',
 			'calendrier.dates.refus.retraitConflits' => 'La fermeture n\'est pas retirée : des séances mises de côté ne peuvent pas être rétablies. Lisez la liste, puis libérez l\'enseignant ou confirmez l\'abandon de ces séances.',
@@ -85335,11 +85309,11 @@ extension on Traductions {
 			'ge.vitrine.interrupteur.lecture' => 'L\'état de ce réglage n\'a pas pu être lu. Rien n\'est changé.',
 			'ge.vitrine.publier.action' => 'Publier ce créneau',
 			'ge.vitrine.publier.titre' => 'Publier ce créneau dans la vitrine ?',
+			_ => null,
+		} ?? switch (path) {
 			'ge.vitrine.publier.phrase' => ({required Object n, required Object creneau}) => '${n} familles ont demandé ce créneau : ${creneau}. Une fois publié, il apparaît dans la vitrine de toutes les familles du même public et de la même langue.',
 			'ge.vitrine.publier.confirmer' => 'Publier dans la vitrine',
 			'ge.vitrine.publier.fait' => 'Le créneau est publié dans la vitrine.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.vitrine.publier.doublon' => 'Ce créneau est déjà dans la vitrine.',
 			'ge.vitrine.publier.creeSansPublier' => 'Le créneau est créé mais pas encore publié : ouvrez Offres pour le publier.',
 			'ge.vitrine.publier.refus' => ({required Object message}) => 'Le créneau n\'a pas pu être publié : ${message}',
@@ -85355,8 +85329,6 @@ extension on Traductions {
 			'ge.equipe.collaborateurs.videPhrase' => 'Invitez une personne : elle recevra un e-mail, créera son compte, et vous choisissez ce qu\'elle peut faire.',
 			'ge.equipe.collaborateurs.capacites' => ({required Object n}) => 'Capacités : ${n}',
 			'ge.equipe.collaborateurs.dossiers' => ({required Object n}) => 'Dossiers : ${n}',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.collaborateurs.missions' => ({required Object n}) => 'Missions : ${n}',
 			'ge.equipe.collaborateurs.depuis' => ({required Object date}) => 'Depuis le ${date}',
 			'ge.equipe.collaborateurs.compteInactif' => 'Compte inactif',
@@ -85851,11 +85823,11 @@ extension on Traductions {
 			'ge.barre.refuses' => 'Refusés',
 			'ge.barre.eleves' => 'Élèves',
 			'ge.barre.familles' => 'Familles',
+			_ => null,
+		} ?? switch (path) {
 			'ge.barre.sansClasse' => 'Sans classe',
 			'ge.barre.enPause' => 'En pause',
 			'ge.barre.partis' => 'Partis',
-			_ => null,
-		} ?? switch (path) {
 			'ge.barre.seancesReportees' => 'Séances reportées',
 			'ge.barre.demandesFamilles' => 'Demandes des familles',
 			'ge.barre.equipeDirection' => 'Équipe de la direction',
@@ -85871,8 +85843,6 @@ extension on Traductions {
 			'ge.classes.vues' => 'Vues des classes',
 			'ge.classes.vue.ouvertes' => 'Ouvertes',
 			'ge.classes.vue.aSurveiller' => 'À surveiller',
-			_ => null,
-		} ?? switch (path) {
 			'ge.classes.vue.sansEnseignant' => 'Sans enseignant',
 			'ge.classes.vue.placesLibres' => 'Places libres',
 			'ge.classes.vue.sousMinimum' => 'Sous le minimum',
@@ -86367,11 +86337,11 @@ extension on Traductions {
 			'ge.comptes.menuDe' => ({required Object nom}) => 'Corriger le compte : ${nom}',
 			'ge.comptes.gestes.k1.titre' => 'Changer cet élève en tuteur',
 			'ge.comptes.gestes.k1.phrase' => 'Pour un adulte inscrit comme élève par erreur : il devient tuteur de sa famille et son profil d\'élève est retiré.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.gestes.k1.cote' => 'À sa prochaine ouverture de session, la personne voit l\'accueil d\'un tuteur. Elle est prévenue dans l\'application.',
 			'ge.comptes.gestes.k2.titre' => 'Retirer le profil d\'élève',
 			'ge.comptes.gestes.k2.phrase' => 'Le compte de la personne reste ; seul son profil d\'élève est retiré. Rien n\'est supprimé : il peut être rétabli.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.gestes.k2.cote' => 'La personne garde son compte et n\'a plus de profil d\'élève. Elle est prévenue dans l\'application.',
 			'ge.comptes.gestes.k3.titre' => 'Corriger l\'identité',
 			'ge.comptes.gestes.k3.phrase' => 'Prénom, nom, genre ou année de naissance. Le matricule ne change jamais.',
@@ -86387,8 +86357,6 @@ extension on Traductions {
 			'ge.comptes.gestes.k5.cote' => 'La personne ou ses tuteurs sont prévenus dans l\'application. Le prix change à la prochaine facture.',
 			'ge.comptes.gestes.k2Tuteur.titre' => 'Ne suit pas de cours (tuteur seulement)',
 			'ge.comptes.gestes.k2Tuteur.phrase' => 'La personne reste tuteur de sa famille, et titulaire si elle l\'est ; seul son profil d\'élève est retiré. Rien n\'est supprimé : il peut être rétabli.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.gestes.k2Tuteur.cote' => 'La personne garde son compte de tuteur et n\'a plus de profil d\'élève. Elle est prévenue dans l\'application.',
 			'ge.comptes.gestes.retablir.titre' => 'Rétablir le profil d\'élève',
 			'ge.comptes.gestes.retablir.phrase' => 'Rouvre le profil d\'élève qui avait été retiré. Les classes quittées et les factures annulées ne reviennent pas : placez de nouveau la personne si besoin.',
@@ -86883,11 +86851,11 @@ extension on Traductions {
 			'cy.detail.creneau' => 'Le créneau demandé',
 			'cy.detail.historique' => 'Ce qui a déjà été fait',
 			'cy.detail.gestes' => 'Gestes',
+			_ => null,
+		} ?? switch (path) {
 			'cy.detail.groupe' => 'Les demandes du même créneau',
 			'cy.detail.age' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} an', other: '${n} ans', ), 
 			'cy.detail.ageCle' => 'Âge',
-			_ => null,
-		} ?? switch (path) {
 			'cy.detail.genre' => 'Genre',
 			'cy.detail.genres.garcon' => 'Garçon',
 			'cy.detail.genres.fille' => 'Fille',
@@ -86903,8 +86871,6 @@ extension on Traductions {
 			'cy.detail.courriel' => 'Courriel',
 			'cy.detail.whatsapp' => 'WhatsApp',
 			'cy.detail.contactReserve' => 'Les coordonnées ne s\'affichent qu\'aux personnes qui ont le droit de les voir.',
-			_ => null,
-		} ?? switch (path) {
 			'cy.detail.contactAucun' => 'Aucune coordonnée enregistrée pour cette famille.',
 			'cy.detail.dossierFamille' => 'Ouvrir la page de la famille',
 			'cy.detail.recue' => ({required Object date}) => 'Reçue le ${date}',
