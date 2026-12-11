@@ -8,11 +8,15 @@
 //   * L13 : valeur proposee ecrite telle quelle, saisie libre bornee.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/config_edition.dart';
 import 'package:rewayah_academy/core/admin/service_configuration.dart';
 import 'package:rewayah_academy/core/formulaires/motifs_proposes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
+import 'package:rewayah_academy/core/gestion_eleves/dossier_classe.dart';
+import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/choix_nombre.dart';
@@ -20,7 +24,10 @@ import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_motif.dart';
 import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
+import 'package:rewayah_academy/features/demo/dossier_classe_demo.dart'
+    show DossierClasseDemo;
 
+import '../support/gestion_eleves/faux_capacites.dart';
 import '../support/harnais.dart';
 import 'support_form_l2.dart';
 
@@ -53,15 +60,23 @@ Widget _hoteTexte(Widget enfant, {double echelle = 1}) => hote(
   ),
 );
 
-/// Les classes : retient aussi les clotures.
-class _Groupes extends FauxGroupesFormL2 {
-  final List<String> clotures = <String>[];
+/// CL-E3 : le dossier des classes du faux service ; retient les motifs de
+/// fermeture (`fermer_classe`).
+class _Dossier extends DossierClasseDemo {
+  _Dossier(super.classes);
+
+  final List<String> fermetures = <String>[];
 
   @override
-  Future<void> cloturer({
-    required String groupeId,
+  Future<ReponseGeste> fermerClasse(
+    String classe,
+    NatureFermeture nature, {
     required String motif,
-  }) async => clotures.add(motif);
+    required String cle,
+  }) async {
+    fermetures.add(motif);
+    return const ReponseGeste(ok: true, code: 'fait');
+  }
 }
 
 class _Configuration implements ServiceConfiguration {
@@ -399,33 +414,46 @@ void main() {
     testWidgets('clore : « Autre » vide n aboutit pas, son texte part', (
       WidgetTester tester,
     ) async {
-      final _Groupes groupes = _Groupes();
-      await monter(
-        tester,
-        surchargesFormL2(
+      final FauxGroupesFormL2 groupes = FauxGroupesFormL2();
+      final _Dossier dossier = _Dossier(groupes.groupes);
+      await monter(tester, <Override>[
+        ...surchargesFormL2(
           comptes: FauxComptesFormL2(comptesFormL2),
           groupes: groupes,
+          dossier: dossier,
         ),
-      );
+        // CL-E3 : « Fermer la classe » exige `classes.gerer`.
+        capacitesDirectionProvider.overrideWith(
+          (Ref _) => FauxCapacites.toutes().lire(),
+        ),
+      ]);
       await _presser(tester, find.byType(MenuActions).first);
-      await _presser(tester, find.text(t.admin.groupes.actionCloturer).last);
+      await _presser(
+        tester,
+        find.text(t.admin.groupes.dossier.fermer.action).last,
+      );
       final Finder envoyer = find.widgetWithText(
         ActionPrincipale,
-        t.admin.groupes.cloturerEnvoyer,
+        t.admin.groupes.dossier.fermer.envoyer,
       );
       expect(tester.widget<ActionPrincipale>(envoyer).onPress, isNotNull);
       for (final String m in MotifsProposes.clotureClasse()) {
         expect(find.text(m), findsOneWidget);
       }
+      // La raison de la fermeture, propre au geste.
+      await _presser(
+        tester,
+        find.text(t.admin.groupes.dossier.fermer.natureFin),
+      );
 
       await _presser(tester, find.byKey(SelecteurMotif.cleAutre));
       await _presser(tester, envoyer);
       expect(find.text(t.formulaire.motif.autreVide), findsOneWidget);
-      expect(groupes.clotures, isEmpty);
+      expect(dossier.fermetures, isEmpty);
 
       await tester.enterText(find.byType(TextField).last, 'Fusion des deux');
       await _presser(tester, envoyer);
-      expect(groupes.clotures, <String>['Fusion des deux']);
+      expect(dossier.fermetures, <String>['Fusion des deux']);
     });
   });
 

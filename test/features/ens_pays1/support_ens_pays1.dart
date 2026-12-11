@@ -25,6 +25,8 @@ import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.da
 import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_comptes/comptes_page.dart';
 import 'package:rewayah_academy/features/classe_tuteur/classe_tuteur_page.dart';
+import 'package:rewayah_academy/features/demo/dossier_classe_demo.dart'
+    show portDossierDepuisGroupes;
 import 'package:rewayah_academy/features/suivi_eleve/suivi_eleve_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/detail_seance_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/suivi_foyer_page.dart';
@@ -236,6 +238,7 @@ List<EcranPays> ecransPays() => <EcranPays>[
     construire: () => const ClassesPage(),
     surcharges: <Override>[
       portClassesDepuisGroupes(),
+      portDossierDepuisGroupes(),
       serviceGroupesProvider.overrideWithValue(
         _Groupes(<GroupeAdmin>[
           _groupe('g1', 'Classe Al-Badr', 'Ibrahim', pays: 'Guinée'),
