@@ -26,6 +26,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/observabilite/journal_dev.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/tc_horloge/cadence_seance.dart' show prochaineMinutePleine;
 import '../../core/tc_horloge/mon_horloge.dart';
@@ -40,8 +41,7 @@ import '../accueil_famille/ancre_horloge_serveur.dart';
 import '../candidature/praxis_candidat.dart';
 import 'essai_materiel.dart';
 import 'noms_appareils.dart';
-import 'preparation_enseignant.dart'
-    show IconeEtatPreparation, TonPreparation, seuilDeuxVolets;
+import 'preparation_enseignant.dart' show seuilDeuxVolets;
 
 /// Les conseils de Praxis, dans l'ordre ou ils tournent.
 ///
@@ -108,6 +108,18 @@ enum EtatEssai {
   aucunMicro,
 }
 
+/// Ou en est le son d'essai du haut-parleur.
+enum _EtatSon {
+  /// Pas encore joue.
+  repos,
+
+  /// Joue : la phrase demande si on l'entend.
+  joue,
+
+  /// L'appareil n'a pas pu le jouer.
+  echec,
+}
+
 /// Ou en est l'entree quand l'avant-salle sert d'attente (SALLE-1C, E01 et
 /// E04) : une personne qui touche « Rejoindre » ne change pas d'ecran, elle
 /// garde son image et son micro devant elle, et une phrase dit ce qu'on attend.
@@ -143,10 +155,14 @@ class AvantSalleAncree extends ConsumerWidget {
     this.tutoiement = false,
     this.suitLeCours = true,
     this.entree,
+    this.nomClasse,
   });
 
   /// Voir [AvantSalle.entree].
   final EtapeEntree? entree;
+
+  /// Voir [AvantSalle.nomClasse].
+  final String? nomClasse;
 
   /// L'heure d'ouverture, donnee par le serveur.
   final DateTime ouvertureUtc;
@@ -190,6 +206,7 @@ class AvantSalleAncree extends ConsumerWidget {
         tutoiement: tutoiement,
         suitLeCours: suitLeCours,
         entree: entree,
+        nomClasse: nomClasse,
       );
     }
     final AsyncValue<AncreServeur?> lue = ref.watch(
@@ -209,6 +226,7 @@ class AvantSalleAncree extends ConsumerWidget {
       tutoiement: tutoiement,
       suitLeCours: suitLeCours,
       entree: entree,
+      nomClasse: nomClasse,
     );
   }
 }
@@ -229,7 +247,13 @@ class AvantSalle extends ConsumerStatefulWidget {
     this.tutoiement = false,
     this.suitLeCours = true,
     this.entree,
+    this.nomClasse,
   });
+
+  /// Le nom de la Classe de la seance, lu par la salle : montre sous le titre
+  /// (R-12, spec D3 §7 : « La classe, l'heure, l'enseignant »). `null` ou
+  /// vide : rien n'est montre, jamais un nom invente.
+  final String? nomClasse;
 
   /// Non nul : l'entree est en cours, l'ecran est l'attente (SALLE-1C). Une
   /// phrase dit ce qu'on attend ; ni heure, ni bouton, ni conseil. L'image et
@@ -311,6 +335,12 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
 
   bool _attenteLongue = false;
   List<AppareilEssai> _appareils = const <AppareilEssai>[];
+
+  /// Le micro a deja entendu la voix pendant cet essai : « On vous entend ».
+  bool _entendu = false;
+
+  /// Le son d'essai du haut-parleur.
+  _EtatSon _son = _EtatSon.repos;
 
   /// Vrai des le premier appui sur l'entree : les appuis suivants sont
   /// ignores, l'entree ne part qu'une fois (revue du 04/12/2026, point 1).
@@ -438,11 +468,30 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     return _ouvrir(cameraId: cameraId, microId: microId);
   }
 
+  /// La voix passe le seuil : le micro entend (une fois par essai).
+  void _surNiveau() {
+    final PistesEssai? p = _pistes;
+    if (p == null || _entendu || !mounted) return;
+    if (p.niveau.value > 0.12) setState(() => _entendu = true);
+  }
+
+  Future<void> _ecouterSon() async {
+    try {
+      await ref.read(sonDeTestProvider).jouer();
+      if (mounted) setState(() => _son = _EtatSon.joue);
+    } on Object catch (e) {
+      journalDev('essai : son du haut-parleur : $e');
+      if (mounted) setState(() => _son = _EtatSon.echec);
+    }
+  }
+
   Future<void> _ouvrir({String? cameraId, String? microId}) async {
     final PistesEssai? avant = _pistes;
+    avant?.niveau.removeListener(_surNiveau);
     setState(() {
       _essai = EtatEssai.ouverture;
       _pistes = null;
+      _entendu = false;
     });
     await avant?.fermer();
     final EssaiMateriel essai = ref.read(essaiMaterielProvider);
@@ -466,6 +515,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
         await pistes.fermer();
         return;
       }
+      pistes.niveau.addListener(_surNiveau);
       setState(() {
         _pistes = pistes;
         _appareils = appareils;
@@ -483,9 +533,11 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
 
   Future<void> _arreterEssai() async {
     final PistesEssai? pistes = _pistes;
+    pistes?.niveau.removeListener(_surNiveau);
     setState(() {
       _pistes = null;
       _essai = EtatEssai.repos;
+      _entendu = false;
     });
     await pistes?.fermer();
   }
@@ -505,6 +557,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     _ouvertureMinuteur?.cancel();
     _conseils?.cancel();
     _lente?.cancel();
+    _pistes?.niveau.removeListener(_surNiveau);
     unawaited(_pistes?.fermer());
     super.dispose();
   }
@@ -527,13 +580,19 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
         final bool enColonnes = contraintes.maxWidth >= 600 && hauteur < 600;
         // L'image garde la place de la phrase et du niveau du micro : elle ne
         // pousse jamais le niveau du micro hors de l'ecran (SALLE-1C, E01).
+        // Ordinateur, hors entree : l'essai prend toute la largeur sous la
+        // ligne de l'heure et de Praxis, l'image a gauche, les reglages a
+        // droite (R-12) ; l'image garde ce que la hauteur permet.
+        final bool essaiLarge = bureau && !enEntree && !enColonnes;
         final double hauteurImage = math.max(
           140,
           enColonnes
               ? hauteur - 250
               : enEntree
               ? hauteur - 430
-              : hauteur - 510,
+              : essaiLarge
+              ? hauteur - 480
+              : hauteur - 570,
         );
         // SALLE-1C : en entree, l'ecran est une seule colonne (la phrase, puis
         // l'image et le micro) ; aucune heure, aucun bouton, aucun conseil.
@@ -542,7 +601,13 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
             : _heure(textes, palette, horsLigne);
         final Widget praxis = _praxis(textes, palette);
         final Widget? essai = widget.testerMateriel
-            ? _essaiCarte(textes, palette, bureau, hauteurImage)
+            ? _essaiCarte(
+                textes,
+                palette,
+                bureau,
+                hauteurImage,
+                deuxColonnes: essaiLarge,
+              )
             : null;
         final Widget retour = Align(
           alignment: AlignmentDirectional.centerStart,
@@ -563,6 +628,16 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
             ),
           ),
         );
+        final String? classe = widget.nomClasse?.trim();
+        final Widget? nomClasse = classe == null || classe.isEmpty
+            ? null
+            : Text(
+                t.avantSalle.classeDe(nom: classe),
+                key: const ValueKey<String>('avant-salle-classe'),
+                style: palette.inkMuted.applyTo(
+                  textes.bodyMedium ?? const TextStyle(),
+                ),
+              );
         final Widget intro = Text(
           !widget.testerMateriel
               ? t.avantSalle.introSansEssai
@@ -600,6 +675,10 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                           retour,
                           Ecart.vMd,
                           titre,
+                          if (nomClasse != null) ...<Widget>[
+                            Ecart.vXs,
+                            nomClasse,
+                          ],
                           if (!enEntree) ...<Widget>[Ecart.vSm, intro],
                           Ecart.vLg,
                           heure,
@@ -626,20 +705,20 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                 ],
               )
             : bureau
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Expanded(
-                    child: Column(
+                  IntrinsicHeight(
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        heure,
-                        if (essai != null) ...<Widget>[Ecart.vLg, essai],
+                        Expanded(child: heure),
+                        Ecart.hLg,
+                        Expanded(child: praxis),
                       ],
                     ),
                   ),
-                  Ecart.hLg,
-                  Expanded(child: praxis),
+                  if (essai != null) ...<Widget>[Ecart.vLg, essai],
                 ],
               )
             : Column(
@@ -666,6 +745,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                   retour,
                   Ecart.vMd,
                   titre,
+                  if (nomClasse != null) ...<Widget>[Ecart.vXs, nomClasse],
                   if (!enEntree) ...<Widget>[Ecart.vSm, intro],
                   Ecart.vXxl,
                   corps,
@@ -701,7 +781,14 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               liveRegion: true,
               child: Row(
                 children: <Widget>[
-                  const IconeEtatPreparation(ton: TonPreparation.verification),
+                  // L-17 : Praxis accompagne l'attente et « dit » la phrase
+                  // de l'etape, une a la fois (l'etape vient du moteur, jamais
+                  // d'une supposition). Le Praxis unique de `core/vivant/`,
+                  // pose apres un moment (aucune image produite pour rien).
+                  AvatarPraxisCandidat(
+                    sujet: phrase,
+                    taille: AppSpacing.section,
+                  ),
                   Ecart.hMd,
                   Expanded(
                     child: Text(
@@ -825,12 +912,20 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     TextTheme textes,
     AppPalette palette,
     bool bureau,
-    double hauteurImage,
-  ) {
+    double hauteurImage, {
+    bool deuxColonnes = false,
+  }) {
     final PistesEssai? pistes = _pistes;
     final Widget? apercu = pistes?.apercu();
+    // R-12 : les deux interrupteurs (camera, micro), seulement quand les
+    // pistes les offrent ; en entree, il n'y a plus rien a regler.
+    final PistesReglables? reglable = pistes is PistesReglables
+        ? pistes as PistesReglables
+        : null;
+    final bool cameraCoupee = reglable?.cameraCoupee ?? false;
+    final bool microCoupe = reglable?.microCoupe ?? false;
     final bool cameraRefusee =
-        apercu == null && (pistes?.cameraRefusee ?? false);
+        apercu == null && !cameraCoupee && (pistes?.cameraRefusee ?? false);
     final List<AppareilEssai> cameras = <AppareilEssai>[
       for (final AppareilEssai a in _appareils)
         if (a.camera) a,
@@ -945,7 +1040,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
           ],
         ]);
       case EtatEssai.ouvert:
-        lignes.addAll(<Widget>[
+        final List<Widget> tout = <Widget>[
           _cadreImage(
             palette,
             bureau,
@@ -958,7 +1053,37 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                   )
                 : Padding(
                     padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: cameraRefusee
+                    child: cameraCoupee
+                        // R-12 : « mon avatar si elle est fermee » : la
+                        // camera fermee ICI se dit, elle n'est pas une panne.
+                        ? Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              ExcludeSemantics(
+                                child: IconTheme(
+                                  data: palette.inkMuted.asIconTheme(
+                                    size: AppSpacing.section,
+                                  ),
+                                  child: Icon(AppIcons.cameraCoupee.repos),
+                                ),
+                              ),
+                              Ecart.vSm,
+                              Semantics(
+                                liveRegion: true,
+                                child: Text(
+                                  widget.tutoiement
+                                      ? t.avantSalle.tu.cameraCoupee
+                                      : t.avantSalle.cameraCoupee,
+                                  key: const ValueKey<String>(
+                                    'avant-salle-camera-coupee',
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  style: corps,
+                                ),
+                              ),
+                            ],
+                          )
+                        : cameraRefusee
                         // Revue du 04/12/2026, point 4 : la camera refusee,
                         // micro accorde, se nomme ; elle se repare dans les
                         // reglages du site.
@@ -1002,17 +1127,94 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               ),
             ),
           ],
+          const _Coupure(),
+          if (reglable != null && widget.entree == null) ...<Widget>[
+            Ecart.vMd,
+            _Interrupteur(
+              key: const ValueKey<String>('avant-salle-interrupteur-camera'),
+              libelle: t.avantSalle.reglages.camera,
+              etat: cameraCoupee
+                  ? t.avantSalle.reglages.fermee
+                  : t.avantSalle.reglages.ouverte,
+              detail: _nomChoisi(cameras, nomsCameras, pistes?.cameraId),
+              actif: !cameraCoupee,
+              onChange: (bool v) async {
+                await reglable.reglerCamera(actif: v);
+                if (mounted) setState(() {});
+              },
+            ),
+          ],
           Ecart.vLg,
           Text(_microTitre, style: corps),
           Ecart.vSm,
           _NiveauMicro(niveau: pistes!.niveau, titre: _microTitre),
           Ecart.vXs,
-          Text(
-            widget.tutoiement
-                ? t.avantSalle.tu.microParlez
-                : t.avantSalle.microParlez,
-            style: discret,
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              microCoupe
+                  ? (widget.tutoiement
+                        ? t.avantSalle.tu.microCoupe
+                        : t.avantSalle.microCoupe)
+                  : _entendu
+                  ? (widget.tutoiement
+                        ? t.avantSalle.tu.microEntendu
+                        : t.avantSalle.microEntendu)
+                  : (widget.tutoiement
+                        ? t.avantSalle.tu.microParlez
+                        : t.avantSalle.microParlez),
+              key: const ValueKey<String>('avant-salle-micro-phrase'),
+              style: discret,
+            ),
           ),
+          if (reglable != null && widget.entree == null) ...<Widget>[
+            Ecart.vMd,
+            _Interrupteur(
+              key: const ValueKey<String>('avant-salle-interrupteur-micro'),
+              libelle: t.avantSalle.reglages.micro,
+              etat: microCoupe
+                  ? t.avantSalle.reglages.coupe
+                  : t.avantSalle.reglages.ouvert,
+              detail: _nomChoisi(micros, nomsMicros, pistes.microId),
+              actif: !microCoupe,
+              onChange: (bool v) async {
+                await reglable.reglerMicro(actif: v);
+                if (mounted) setState(() {});
+              },
+            ),
+          ],
+          // R-12 : « Haut-parleur : Ecouter un son ». Un bip court joue par
+          // l'appareil sur sa sortie par defaut ; rien ne part sur le reseau.
+          if (widget.entree == null) ...<Widget>[
+            Ecart.vSm,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LienFleche(
+                key: const ValueKey<String>('avant-salle-son'),
+                libelle: t.avantSalle.ecouterSon,
+                icone: AppIcons.libelleAudio,
+                fleche: false,
+                onPress: () => unawaited(_ecouterSon()),
+              ),
+            ),
+            if (_son != _EtatSon.repos)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _son == _EtatSon.echec
+                      ? t.avantSalle.sonEchec
+                      : (widget.tutoiement
+                            ? t.avantSalle.tu.sonJoue
+                            : t.avantSalle.sonJoue),
+                  key: const ValueKey<String>('avant-salle-son-phrase'),
+                  style: _son == _EtatSon.echec
+                      ? palette.inkAlert.applyTo(
+                          textes.bodySmall ?? const TextStyle(),
+                        )
+                      : discret,
+                ),
+              ),
+          ],
           if (widget.entree == null) ...<Widget>[
             Ecart.vLg,
             Wrap(
@@ -1062,7 +1264,40 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               ],
             ),
           ],
-        ]);
+        ];
+        final int coupure = tout.indexWhere((Widget w) => w is _Coupure);
+        if (deuxColonnes) {
+          final List<Widget> droite = tout.sublist(coupure + 1);
+          if (droite.isNotEmpty && droite.first is SizedBox) {
+            droite.removeAt(0);
+          }
+          // Ordinateur (spec D3 §7) : l'image a gauche ; la camera, le micro, le
+          // son et les appareils a droite ; tout tient sans defiler.
+          lignes.add(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(
+                  flex: 5,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: tout.sublist(0, coupure),
+                  ),
+                ),
+                Ecart.hLg,
+                Expanded(
+                  flex: 4,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: droite,
+                  ),
+                ),
+              ],
+            ),
+          );
+        } else {
+          lignes.addAll(tout.where((Widget w) => w is! _Coupure));
+        }
     }
     return AppCard(
       child: Column(
@@ -1070,6 +1305,15 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
         children: lignes,
       ),
     );
+  }
+
+  /// Le nom lisible de l'appareil ouvert : celui dont l'identifiant est [id],
+  /// ou l'unique appareil de la liste ; `null` sinon (jamais un nom devine).
+  String? _nomChoisi(List<AppareilEssai> liste, List<String> noms, String? id) {
+    for (int i = 0; i < liste.length; i++) {
+      if (id != null && liste[i].id == id) return noms[i];
+    }
+    return liste.length == 1 ? noms.first : null;
   }
 
   /// Le cadre de l'image : carre au telephone, 4/3 sur grand ecran (regle des
@@ -1158,6 +1402,70 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Le repere qui coupe la carte de l'essai en deux colonnes sur ordinateur ;
+/// jamais dessine.
+class _Coupure extends StatelessWidget {
+  const _Coupure();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// Un interrupteur de l'essai : le nom, son etat en toutes lettres, l'appareil
+/// choisi s'il est connu, et l'interrupteur. Un seul geste, une cible de 48.
+class _Interrupteur extends StatelessWidget {
+  const _Interrupteur({
+    required this.libelle,
+    required this.etat,
+    required this.actif,
+    required this.onChange,
+    super.key,
+    this.detail,
+  });
+
+  final String libelle;
+  final String etat;
+
+  /// L'appareil choisi (« Camera avant »), ou `null`.
+  final String? detail;
+  final bool actif;
+  final Future<void> Function(bool) onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    final AppPalette palette = AppPalette.of(context);
+    return MergeSemantics(
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  '$libelle · $etat',
+                  style: palette.inkStrong.applyTo(
+                    textes.bodyMedium ?? const TextStyle(),
+                  ),
+                ),
+                if (detail != null && detail!.isNotEmpty)
+                  Text(
+                    detail!,
+                    style: palette.inkMuted.applyTo(
+                      textes.bodySmall ?? const TextStyle(),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Ecart.hMd,
+          Switch(value: actif, onChanged: (bool v) => unawaited(onChange(v))),
         ],
       ),
     );

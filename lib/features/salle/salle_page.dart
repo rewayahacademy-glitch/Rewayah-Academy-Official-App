@@ -2469,6 +2469,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       choix: _scenePremierPlan,
     );
     final bool basculable = presentee != null || tableau;
+    // L17 : le serveur dit que la pause est en cours (et quand elle finit).
+    final bool pauseEnCours =
+        pause?.statut == StatutPause.enCours && pause?.repriseUtc != null;
     // Point 2 (30/10/2026) : l'eleve qui a la parole, chez tous.
     final ParoleSalle? parole = synchro?.parole.value;
     // SYNCHRO-SESSION, ligne 3.1 : qui recite pour la video et le cadre mis
@@ -2587,6 +2590,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             },
       scene: SceneClasse(
         vue: vue,
+        pause: pause,
         attendu: enseignant ? null : seance.nomEnseignant,
         // S04 : la meme reponse que le panneau des eleves.
         eleveInterrompu:
@@ -2632,7 +2636,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         // l'occupent (`modeSceneDe`).
         fond: true,
       ),
-      scenePremierPlan: scenePremierPlan,
+      // L17 : la pause en cours prend l'ecran (la scene de la pause), meme si
+      // un document ou le tableau etait montre.
+      scenePremierPlan: scenePremierPlan || pauseEnCours,
       onBasculerScene: basculable
           ? () => setState(() => _scenePremierPlan = !scenePremierPlan)
           : null,
@@ -3359,6 +3365,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             ouverture ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
         testerMateriel: apercu,
         entree: entree,
+        // R-12 : le nom de la Classe, sous le titre de l'avant-salle.
+        nomClasse: _nomClasse(
+          ref,
+          session.role == AppRole.teacher
+              ? RoleSalle.enseignant
+              : RoleSalle.eleve,
+        ),
         // Revue finale du pilote (04/12/2026, point 3) : les conseils
         // d'eleve et l'introduction selon la capacite de suivre le cours
         // (eleve, ou adulte autonome), celle qui ouvre deja la preparation

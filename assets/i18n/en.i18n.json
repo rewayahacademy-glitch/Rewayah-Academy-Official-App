@@ -317,6 +317,33 @@
     "saisieVide": "Write the first name {prenom} to confirm"
   },
   "salle": {
+    "scenePause": {
+      "titre": "The class is on a break",
+      "titrePriere": "Prayer break",
+      "reprise": "Back at {heure}",
+      "tempsRestant": "Time left",
+      "ecoule": "The break time is over. The class resumes in a moment.",
+      "derniereMinute": "We are back in a minute.",
+      "priere": "Take this time. The class resumes at the time shown.",
+      "p1": "It is break time. I am keeping the timer, promise.",
+      "p2": "I am stretching. Do the same, nobody is watching.",
+      "p3": "A glass of water, and we go on.",
+      "p4": "Let us take a deep breath.",
+      "p5": "I am keeping your seats.",
+      "p6": "I am counting the seconds. I am at a lot.",
+      "p7": "Eyes deserve a break too.",
+      "tu": {
+        "derniereMinute": "We are back in a minute.",
+        "priere": "Take this time. The class resumes at the time shown.",
+        "p1": "It is break time. I am keeping the timer, promise.",
+        "p2": "I am stretching. Do the same!",
+        "p3": "A glass of water, and we go on.",
+        "p4": "Let us take a deep breath.",
+        "p5": "I am keeping your seat.",
+        "p6": "I am counting the seconds. I am at a lot.",
+        "p7": "Your eyes deserve a break too."
+      }
+    },
     "passage": {
       "compris": "Understood",
       "titre": "Another device wants to join",
@@ -21280,7 +21307,27 @@
     "titre": "Before class",
     "heureInconnue": "The server time cannot be read right now. You can ask to enter: the room lets you in if it is open.",
     "demanderEntree": "Ask to enter",
+    "reglages": {
+      "camera": "Camera",
+      "micro": "Microphone",
+      "ouverte": "On",
+      "fermee": "Off",
+      "coupe": "Muted",
+      "ouvert": "On"
+    },
+    "cameraCoupee": "Your camera is off. No one can see you.",
+    "microCoupe": "Your microphone is muted. No one can hear you.",
+    "microEntendu": "We can hear you.",
+    "ecouterSon": "Play a sound",
+    "sonJoue": "Do you hear a sound? If not, turn up the volume or check the audio output in the device settings.",
+    "sonEchec": "The sound does not play on this device. Check the volume, then try again.",
+    "classeDe": "Class: {nom}",
     "tu": {
+      "cameraCoupee": "Your camera is off. No one can see you.",
+      "microCoupe": "Your microphone is muted. No one can hear you.",
+      "microEntendu": "We can hear you.",
+      "sonJoue": "Do you hear a sound? If not, turn up the volume or check the audio output in the device settings.",
+      "sonEchec": "The sound does not play on this device. Check the volume, then try again.",
       "revenirAvant": "This class is not open to you yet. Come back any time from 20 minutes before the class time to test your camera and microphone; the room opens 5 minutes before.",
       "intro": "You can already test your camera and microphone. Nothing is shared: no one sees or hears you.",
       "essaiTitre": "Your camera and microphone",
