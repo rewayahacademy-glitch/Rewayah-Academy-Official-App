@@ -206,12 +206,13 @@ abstract final class DonneesFinanceDemo {
     // allocation Internet : le guide n'en fixe pas, la demonstration n'en
     // invente pas.
     joursRelance: const <int>[7, 3, 1],
-    // Paie de l'enseignant par eleve present et par heure : 47 % du prix
-    // (1,99 $ enfant, 1,57 $ adulte, decision du 19/10/2026), plafond egal au
-    // taux, seance due des 45 et 70 minutes.
-    tauxEleveHeureEnfant: const Montant(199, devise),
+    // Paie de l'enseignant par eleve present et par heure : 45 % du prix pour
+    // un enfant (1,90 $) et 47 % pour un adulte (1,57 $), decision du
+    // 03/12/2026 (PAIE-45-47, v2.3.0), plafond egal au taux, seance due des 45
+    // et 70 minutes.
+    tauxEleveHeureEnfant: const Montant(190, devise),
     tauxEleveHeureAdulte: const Montant(157, devise),
-    plafondEleveHeureEnfant: const Montant(199, devise),
+    plafondEleveHeureEnfant: const Montant(190, devise),
     plafondEleveHeureAdulte: const Montant(157, devise),
     dureeDueEnfantMinutes: 45,
     dureeDueAdulteMinutes: 70,
@@ -1384,7 +1385,7 @@ abstract final class DonneesFinanceDemo {
   /// present rapporte le taux enfant de la politique pour une heure ; une
   /// absente, 0. Le serveur fait ce partage en production.
   static List<RevenusSeance> seancesDemo(PolitiqueCommerciale p) {
-    final Montant taux = p.tauxEleveHeureEnfant ?? const Montant(199, devise);
+    final Montant taux = p.tauxEleveHeureEnfant ?? const Montant(190, devise);
     RevenusEleveSeance eleve(String prenom, {bool present = true}) =>
         RevenusEleveSeance(
           eleveId: 'demo-fi-eleve-${prenom.toLowerCase()}',

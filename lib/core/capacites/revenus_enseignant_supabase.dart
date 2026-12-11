@@ -46,7 +46,29 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
         'p_mois': mois == null ? null : _jour(DateTime(mois.year, mois.month)),
       },
     );
-    return decoderRevenus(brut, await _durees(mois));
+    return decoderRevenus(brut, await _durees(mois), await _motifs(mois));
+  }
+
+  /// PAIE-45-47 : la regle du mois et, par seance, le motif de la paie et celui
+  /// de chaque eleve (`mes_motifs_paie_enseignant`). Une lecture absente
+  /// (migration non installee) ou en echec ne casse pas les revenus : sans
+  /// motifs, l'ecran garde la presence seule et ne dit aucune regle.
+  Future<Map<String, dynamic>> _motifs(DateTime? mois) async {
+    try {
+      final Object? brut = await appelerFinance(
+        _appel,
+        'mes_motifs_paie_enseignant',
+        _dependance,
+        <String, dynamic>{
+          'p_mois': mois == null
+              ? null
+              : _jour(DateTime(mois.year, mois.month)),
+        },
+      );
+      return objetJson(brut, 'motifs');
+    } on Object {
+      return const <String, dynamic>{};
+    }
   }
 
   /// REVENUS-DUREE-PAYEE : la duree payee et les minutes connectees dans la
@@ -96,11 +118,22 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
   ///
   /// [durees] : les durees payees par seance (`mes_durees_payees_enseignant`),
   /// vides quand la lecture manque.
+  /// [motifs] : la lecture de `mes_motifs_paie_enseignant` (PAIE-45-47), vide
+  /// quand elle manque.
   static RevenusEnseignant decoderRevenus(
     Object? brut, [
     Map<String, Map<String, dynamic>> durees =
         const <String, Map<String, dynamic>>{},
+    Map<String, dynamic> motifs = const <String, dynamic>{},
   ]) {
+    final RegleAbsence? regle = _regle(motifs['regle']);
+    final Map<String, Map<String, dynamic>> parSeance =
+        <String, Map<String, dynamic>>{
+          if (motifs['seances'] is List<dynamic>)
+            for (final Object? m in motifs['seances'] as List<dynamic>)
+              if (m is Map<String, dynamic> && m['seanceId'] is String)
+                m['seanceId'] as String: m,
+        };
     final Map<String, dynamic> j = objetJson(brut, 'revenus');
     if (j['regle'] == null) throw const CapaciteIndisponible(_dependance);
     final Map<String, dynamic> t = objetJson(j['total'], 'total');
@@ -115,7 +148,7 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
       seances: List<RevenusSeance>.unmodifiable(<RevenusSeance>[
         if (j['seances'] != null)
           for (final Object? s in listeJson(j['seances'], 'seances'))
-            _seance(objetJson(s, 'seance'), durees),
+            _seance(objetJson(s, 'seance'), durees, parSeance, regle),
       ]),
       total: TotalRevenus(
         minutesAssurees: entierJson(t, 'minutesAssurees'),
@@ -149,6 +182,19 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
       seancesSansDureePayee: j['seancesSansDureePayee'] is num
           ? (j['seancesSansDureePayee'] as num).toInt()
           : null,
+      // PAIE-45-47 (migration 20261211143000) : absente avant.
+      regleAbsence: regle,
+    );
+  }
+
+  static RegleAbsence? _regle(Object? r) {
+    if (r is! Map<String, dynamic>) return null;
+    final Object? presence = r['presenceMinutes'];
+    final Object? classeVide = r['classeVideMinutes'];
+    if (presence is! num || classeVide is! num) return null;
+    return RegleAbsence(
+      presenceMinutes: presence.toInt(),
+      classeVideMinutes: classeVide.toInt(),
     );
   }
 
@@ -187,7 +233,30 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
   static RevenusSeance _seance(
     Map<String, dynamic> s,
     Map<String, Map<String, dynamic>> durees,
+    Map<String, Map<String, dynamic>> motifs,
+    RegleAbsence? regle,
+  ) {
+    final Map<String, dynamic>? m = motifs[s['seanceId']];
+    final Map<String, Map<String, dynamic>> elevesMotif =
+        <String, Map<String, dynamic>>{
+          if (m?['eleves'] is List<dynamic>)
+            for (final Object? e in m!['eleves'] as List<dynamic>)
+              if (e is Map<String, dynamic> && e['eleveId'] is String)
+                e['eleveId'] as String: e,
+        };
+    return _seanceAvecMotifs(s, durees, m, elevesMotif, regle);
+  }
+
+  static RevenusSeance _seanceAvecMotifs(
+    Map<String, dynamic> s,
+    Map<String, Map<String, dynamic>> durees,
+    Map<String, dynamic>? m,
+    Map<String, Map<String, dynamic>> elevesMotif,
+    RegleAbsence? regle,
   ) => RevenusSeance(
+    motifPaie: MotifPaieSeance.depuisJson(m?['motif']),
+    minutesPreuveRequises: regle?.classeVideMinutes,
+    minutesEnseignantPreuve: _minutesOuNul(m, 'enseignantMinutes'),
     seanceId: texteJson(s, 'seanceId'),
     minutesPayees: _minutesOuNul(durees[s['seanceId']], 'minutesPayees'),
     minutesConnectees: _minutesOuNul(
@@ -209,18 +278,30 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
     enRemplacement: booleenJson(s, 'enRemplacement'),
     eleves: List<RevenusEleveSeance>.unmodifiable(<RevenusEleveSeance>[
       for (final Object? e in listeJson(s['eleves'], 'eleves'))
-        _eleve(objetJson(e, 'eleve')),
+        _eleve(objetJson(e, 'eleve'), elevesMotif),
     ]),
   );
 
-  static RevenusEleveSeance _eleve(Map<String, dynamic> e) =>
-      RevenusEleveSeance(
-        eleveId: texteJson(e, 'eleveId'),
-        prenom: texteJson(e, 'prenom'),
-        present: booleenJson(e, 'present'),
-        montant: montantNullableJson(e['montant'], 'montant'),
-        presence: PresenceRevenus.depuisJson(e['presence']),
-      );
+  static RevenusEleveSeance _eleve(
+    Map<String, dynamic> e,
+    Map<String, Map<String, dynamic>> elevesMotif,
+  ) {
+    // PAIE-45-47 : quand le serveur a ecrit un motif pour cet eleve, sa part et
+    // son motif viennent de la lecture des motifs ; sinon la lecture d'avant.
+    final Map<String, dynamic>? m = elevesMotif[e['eleveId']];
+    final Object? part = m?['part'];
+    return RevenusEleveSeance(
+      eleveId: texteJson(e, 'eleveId'),
+      prenom: texteJson(e, 'prenom'),
+      present: booleenJson(e, 'present'),
+      montant: part == null
+          ? montantNullableJson(e['montant'], 'montant')
+          : montantJson(part, 'part'),
+      presence: PresenceRevenus.depuisJson(e['presence']),
+      motif: MotifPaieEleve.depuisJson(m?['motif']),
+      minutesConnecte: _minutesOuNul(m, 'minutes'),
+    );
+  }
 
   static String _jour(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-'
