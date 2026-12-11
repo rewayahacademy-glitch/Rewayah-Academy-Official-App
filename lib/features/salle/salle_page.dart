@@ -23,6 +23,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/passage_salle.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/pause_seance/port_pause_seance.dart';
+import '../../core/planning/service_planning.dart' show seancesProvider;
 import '../../core/presence/service_presence.dart';
 import '../../core/presence/vue_presence.dart';
 import '../../core/profil/service_profil_enseignant.dart'
@@ -47,6 +48,8 @@ import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/port_groupes.dart';
 import '../../core/tc_horloge/chrono_seance.dart' show BornesChrono;
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/tc_horloge/port_horloge_seance.dart'
+    show horlogeClasseLueProvider;
 import '../../core/tc_observation/port_annonce_observation.dart';
 import '../../core/tc_outils/etat_outils.dart';
 import '../../core/tc_outils/operations_personnelles.dart';
@@ -74,6 +77,7 @@ import '../../core/video/repli_audio.dart';
 import '../../core/video/service_video.dart';
 import '../../core/video/seuils_reseau.dart';
 import '../../core/video/video_session_provider.dart';
+import '../../core/video/video_sobre.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/bouton_icone.dart';
@@ -96,6 +100,8 @@ import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/texte_protege.dart';
 import '../accueil_eleve/apres_seance_accessibilite.dart';
+import '../accueil_famille/ancre_horloge_serveur.dart'
+    show AncreServeur, ancreServeurMesureeProvider, horlogeAppareilProvider;
 import '../controleur/compte_rendu_controle.dart' show adresseCompteRendu;
 import '../fiche_groupe/etape_eleve.dart' show etapesElevesClasseProvider;
 import '../fiche_groupe/fiche_eleve_enseignant.dart' show signalementDisponible;
@@ -111,6 +117,8 @@ import '../salle_enseignant/presentation_coran.dart'
 import '../salle_seance/actions_seance.dart';
 import '../salle_seance/annonce_geste.dart';
 import '../salle_seance/bornes_salle.dart';
+import '../salle_seance/chrono_salle.dart'
+    show horlogeChronoProvider, maintenantProvider;
 import '../salle_seance/depuis_salle.dart';
 import '../salle_seance/ecriture_seance.dart'
     show
@@ -134,9 +142,12 @@ import '../tc_flux_academique/carte_feedback_seance.dart';
 import '../tc_mes_groupes/chemins_tc_a.dart';
 import '../tc_observation_ui/indicateur_observation.dart';
 import 'annuaire_seance.dart';
+import 'avant_salle.dart';
 import 'camarades_salle.dart';
 import 'fiche_seance.dart';
+import 'fin_seance_salle.dart';
 import 'memoire_page_classe.dart';
+import 'page_classe.dart';
 import 'passage_second_appareil.dart';
 import 'position_reprise.dart';
 import 'preparation_eleve.dart';
@@ -193,7 +204,14 @@ class SallePage extends ConsumerStatefulWidget {
     this.interfaceGuidee = false,
     this.cheminCompteRenduControle = Routes.controleurCompteRendu,
     this.retour,
+    this.tutoiement = false,
   });
+
+  /// Vrai quand l'ecran d'origine tutoie l'eleve (mineur ou Interface
+  /// guidee : la regle de l'Accueil de l'eleve), lu dans le billet : les
+  /// phrases de l'avant-salle le tutoient aussi (revue du pilote, 04/12/2026,
+  /// point 5).
+  final bool tutoiement;
 
   /// VISION-RECRUTEMENT (14/11/2026) : l'ecran d'ou l'on vient (le dossier
   /// du candidat pour un entretien), lu dans le billet. Quand il est la, la
@@ -288,6 +306,71 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// (`SonRecuBloque` du moteur).
   StreamSubscription<bool>? _sSon;
   bool _sonBloque = false;
+
+  /// VIDEO-SOBRE (directeur, 30/11 et 03/12/2026) : la coupure automatique
+  /// de la camera (`VideoSobreDeLaSalle` du moteur), dite par une annonce
+  /// discrete.
+  StreamSubscription<RaisonCoupureCamera?>? _sCoupureCamera;
+
+  /// La coupure automatique en cours, ou `null` : l'image n'est pas envoyee
+  /// (arbitrage du pilote du 04/12/2026 : la commande le dit, jamais
+  /// « Camera eteinte »).
+  RaisonCoupureCamera? _coupureCamera;
+
+  /// Pose au moteur ce que la salle montre ([SceneVideo]) : LA politique
+  /// video (`video_sobre.dart`) coupe la camera et les abonnements. Pose
+  /// hors du dessin (le moteur publie ensuite ses participants). La scene
+  /// de reference est celle du moteur : remise a l'ordinaire a la sortie,
+  /// elle est reposee a la prochaine entree.
+  void _poserSceneVideo(SceneVideo scene) {
+    if (_moteur case final VideoSobreDeLaSalle sobre) {
+      if (sobre.sceneVideo == scene) return;
+      // Jamais apres la fermeture de l'ecran : la scene « salle fermee »
+      // posee par [dispose] ne doit pas etre ecrasee.
+      scheduleMicrotask(() {
+        if (mounted) sobre.reglerSceneVideo(scene);
+      });
+    }
+  }
+
+  /// VIDEO-SOBRE : l'image de l'enseignant n'est plus envoyee pendant un
+  /// partage ; une annonce discrete dit pourquoi et comment l'envoyer de
+  /// nouveau. Arbitrage du pilote du 04/12/2026 (« le voyant doit dire la
+  /// verite ») : jamais « camera eteinte » ni « camera coupee », la capture
+  /// pouvant encore tourner (2 minutes au plus).
+  void _direCoupureCamera(RaisonCoupureCamera? raison) {
+    if (mounted && raison != _coupureCamera) {
+      setState(() => _coupureCamera = raison);
+    }
+    if (raison == RaisonCoupureCamera.aRallumer) {
+      // Revue finale du 04/12 (point 1) : la capture arretee au bout de
+      // 2 minutes ne repart que d'un geste ; l'annonce dit lequel.
+      _annoncer(
+        AnnonceGeste(
+          cle: const ValueKey<String>('video-sobre-image-a-renvoyer'),
+          titre: _tutoieSalle
+              ? t.videoSobre.imageARenvoyerTitreTutoie
+              : t.videoSobre.imageARenvoyerTitre,
+          message: _tutoieSalle
+              ? t.videoSobre.imageARenvoyerTutoie
+              : t.videoSobre.imageARenvoyer,
+        ),
+      );
+      return;
+    }
+    if (raison != RaisonCoupureCamera.partage) return;
+    _annoncer(
+      AnnonceGeste(
+        cle: const ValueKey<String>('video-sobre-camera-coupee'),
+        titre: _tutoieSalle
+            ? t.videoSobre.imageNonEnvoyeeTitreTutoie
+            : t.videoSobre.imageNonEnvoyeeTitre,
+        message: _tutoieSalle
+            ? t.videoSobre.imageNonEnvoyeePartageTutoie
+            : t.videoSobre.imageNonEnvoyeePartage,
+      ),
+    );
+  }
 
   /// HORS-SALLE-1 (directeur, 12/11/2026 au soir) : le controleur de session
   /// dit que l'eleve est sorti de la salle apres une absence hors de
@@ -443,6 +526,27 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   /// La preparation de l'enseignant est a l'ecran : rien n'est connecte.
   bool _enPreparation = false;
+
+  /// C1-FENETRE (directeur, 03/12/2026) : l'heure d'ouverture que le serveur
+  /// a donnee en refusant le jeton (`pas_encore_ouverte`). Non nulle :
+  /// l'avant-salle est a l'ecran, rien n'est connecte a LiveKit, et plus rien
+  /// n'est demande au serveur avant « Rejoindre la salle ».
+  DateTime? _avantSalle;
+
+  /// Une entree est en cours (revue du 04/12/2026, point 1) : un second
+  /// appel concurrent a [_entrer] est ignore, un seul jeton est demande.
+  bool _entreeEnCours = false;
+
+  /// L'heure du serveur, lue par l'ancre deja mesuree (`ancre.a()`), a
+  /// defaut celle de l'appareil. Aucune lecture de plus.
+  DateTime _maintenantServeur() {
+    final DateTime appareil = ref.read(horlogeAppareilProvider)();
+    // Jamais de mesure declenchee ici : seulement l'ancre deja lue.
+    final AncreServeur? ancre = ref.exists(ancreServeurMesureeProvider)
+        ? ref.read(ancreServeurMesureeProvider).value
+        : null;
+    return (ancre?.a(appareil) ?? appareil).toUtc();
+  }
 
   /// Vrai pour qui suit le cours : l'eleve, et le compte adulte dont le
   /// serveur sert la capacite « eleve autonome » (EA-ROLE-1, C-24). Un
@@ -619,6 +723,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   // mot sans rien couper ; le moteur doit d'abord savoir couper la lecture
   // des pistes recues (ligne BR de CT-BR.md).
 
+  bool _memoireAmorcee = false;
+
   @override
   void initState() {
     super.initState();
@@ -690,6 +796,20 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       _sSon = son.sonBloqueChange.listen((bool bloque) {
         if (mounted) setState(() => _sonBloque = bloque);
       });
+    }
+    // VIDEO-SOBRE : la camera coupee d'elle-meme se dit, une fois.
+    if (_moteur case final VideoSobreDeLaSalle sobre) {
+      // Une coupure deja en cours (page rouverte pendant l'appel) se lit
+      // tout de suite : la commande dit l'image non envoyee.
+      _coupureCamera = sobre.raisonCoupureCamera;
+      _sCoupureCamera = sobre.coupureCameraChange.listen(_direCoupureCamera);
+      // Retour sur la page apres un arret de la capture : l'annonce dit de
+      // toucher Camera (revue finale du 04/12, point 1).
+      if (_coupureCamera == RaisonCoupureCamera.aRallumer) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _direCoupureCamera(RaisonCoupureCamera.aRallumer);
+        });
+      }
     }
     _sQualite = _moteur.qualite.listen((QualiteLien lien) {
       if (mounted) {
@@ -854,6 +974,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     unawaited(_sQualite?.cancel());
     unawaited(_sAcces?.cancel());
     unawaited(_sSon?.cancel());
+    unawaited(_sCoupureCamera?.cancel());
     unawaited(_sHorsApplication?.cancel());
     _veilleCamera?.cancel();
     // Directeur, 31/10/2026 : un appel ouvert et confie continue hors de
@@ -863,8 +984,62 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // ferme avec l'ecran, pour ne jamais laisser un micro ouvert sans barre.
     if (!_tenu) {
       unawaited(_moteur.quitter());
+    } else if (_moteur case final VideoSobreDeLaSalle sobre) {
+      // VIDEO-SOBRE (directeur, 30/11/2026, regle 6) : l'appel continue sur
+      // un autre ecran ; la camera s'arrete et plus aucune video n'est
+      // recue, la voix continue. La salle rouverte repose sa scene.
+      final SceneVideo derniere = sobre.sceneVideo;
+      sobre.reglerSceneVideo(
+        SceneVideo(
+          partage: derniere.partage,
+          paroleDonnee: derniere.paroleDonnee,
+          salleAffichee: false,
+        ),
+      );
     }
     super.dispose();
+  }
+
+  /// Les bornes de la seance, depuis les seances que l'Accueil ou la Journee
+  /// ont deja lues (la meme lecture que le chrono de la salle, mise en cache :
+  /// aucune lecture de plus quand on arrive de l'Accueil). Lecture en echec ou
+  /// trop lente : `null`, et le pre-vol reste.
+  Future<BornesChrono?> _bornesConnues({required bool enseignant}) async {
+    try {
+      await (enseignant
+              ? ref.read(seancesEnseignantProvider.future)
+              : ref.read(seancesProvider.future))
+          .timeout(const Duration(seconds: 2));
+    } on Object {
+      return null;
+    }
+    if (!mounted) return null;
+    return ref.read(
+      bornesSalleProvider((
+        seanceId: widget.seanceId,
+        groupeId: widget.groupeId,
+        enseignant: enseignant,
+      )),
+    );
+  }
+
+  /// Le pre-vol de qui parle : `false` si l'entree s'arrete (impasse du
+  /// materiel, ecran parti).
+  Future<bool> _preVolAvantJeton() async {
+    final ResultatPreVol mesure = await ref.refresh(preVolProvider.future);
+    if (!mounted) {
+      return false;
+    }
+    // SITUATIONS-GRAVES (11/11/2026) : la permission du micro, lue avant
+    // l'entree, nomme la cause de l'impasse ; entre sans micro, la feuille
+    // « micro bloque » la dit deja au premier appui.
+    _microRefuseAvant = mesure.permissionRefusee;
+    if (mesure.permissionRefusee) _causeMicro = CauseMicroBloque.refuse;
+    if (!mesure.peutEntrer && !_sansMicro) {
+      setState(() => _impasse = CauseImpasse.materiel);
+      return false;
+    }
+    return true;
   }
 
   /// Les trois temps de l'entree : le materiel, le jeton, la salle.
@@ -874,6 +1049,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// l'une est muette sans savoir pourquoi. Verifier le micro pendant que l'on
   /// est encore seul devant son ecran coute une seconde et evite cela.
   Future<void> _entrer() async {
+    if (_entreeEnCours) return;
+    _entreeEnCours = true;
+    try {
+      await _entrerUneFois();
+    } finally {
+      _entreeEnCours = false;
+    }
+  }
+
+  Future<void> _entrerUneFois() async {
     _veilleCamera?.cancel();
     _veilleCamera = null;
     setState(() {
@@ -917,24 +1102,30 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (!mounted) {
       return;
     }
+    // FERMETURE-15, revue finale du 04/12 (point 3) : l'heure du serveur se
+    // relit a chaque entree dans la salle, pour tous les roles ; une ancre
+    // mesuree a l'Accueil il y a longtemps ne decide pas de la coupure.
+    ref.invalidate(ancreServeurMesureeProvider);
     final bool observateur =
         compte != null &&
         !_suitLesCours(ref.read(sessionProvider)) &&
         compte != AppRole.teacher;
-    if (!observateur) {
-      final ResultatPreVol mesure = await ref.refresh(preVolProvider.future);
-      if (!mounted) {
-        return;
-      }
-      // SITUATIONS-GRAVES (11/11/2026) : la permission du micro, lue avant
-      // l'entree, nomme la cause de l'impasse ; entre sans micro, la feuille
-      // « micro bloque » la dit deja au premier appui.
-      _microRefuseAvant = mesure.permissionRefusee;
-      if (mesure.permissionRefusee) _causeMicro = CauseMicroBloque.refuse;
-      if (!mesure.peutEntrer && !_sansMicro) {
-        setState(() => _impasse = CauseImpasse.materiel);
-        return;
-      }
+    // Revue du 04/12/2026, point 3 : avant T-20 (bornes deja servies, heure
+    // de l'ancre), aucune permission du micro n'est demandee ; le serveur
+    // refusera le jeton et dira l'heure. Bornes inconnues : le pre-vol reste.
+    final BornesChrono? bornes = await _bornesConnues(
+      enseignant: compte == AppRole.teacher,
+    );
+    if (!mounted) {
+      return;
+    }
+    final bool avantEssai =
+        bornes != null &&
+        _maintenantServeur().isBefore(
+          bornes.debutUtc.subtract(seuilOuvertureSalle),
+        );
+    if (!observateur && !avantEssai) {
+      if (!await _preVolAvantJeton()) return;
     }
     setState(() => _materielPret = true);
 
@@ -947,6 +1138,50 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // SITUATIONS-GRAVES : un refus du serveur ne se reprend pas au
       // prochain rechargement.
       if (echec.motif == MotifRefusSalle.acces) RepriseSalle.oublier();
+      // C1-FENETRE : avant T-5, le serveur refuse le jeton et donne l'heure
+      // d'ouverture. Ce n'est pas une impasse : l'avant-salle l'attend, sans
+      // rien redemander au serveur.
+      final DateTime? ouverture = echec.detail?.ouvertureUtc;
+      if (mounted &&
+          echec.detail?.motif == MotifServeurSalle.pasEncoreOuverte &&
+          ouverture != null) {
+        // Revue du pilote (04/12/2026, point 1) : a chaque entree dans
+        // l'avant-salle, l'heure du serveur est relue. Une ancre lue plus tot
+        // (a l'Accueil) peut avoir derive ; apres un refus recu alors que
+        // l'ecran se croyait ouvert, l'ecart etait faux. Tant que la nouvelle
+        // mesure n'est pas arrivee, « Rejoindre la salle » ne s'affiche pas :
+        // aucune boucle de demandes de jeton.
+        //
+        // Revue adverse finale (04/12/2026, point 3) : ouverture a plus de
+        // 15 minutes (avant T-20, heure de l'ancre) : l'etat « pas encore
+        // ouverte » avec l'heure, comme avant ce lot, a la place de
+        // l'avant-salle. L'heure est celle de l'ancre deja lue ; sans ancre,
+        // la mesure que l'avant-salle aurait faite de toute facon (aucune
+        // lecture de plus).
+        final bool ancreLue =
+            ref.exists(ancreServeurMesureeProvider) &&
+            ref.read(ancreServeurMesureeProvider).hasValue;
+        final DateTime maintenant;
+        if (ancreLue) {
+          maintenant = _maintenantServeur();
+          ref.invalidate(ancreServeurMesureeProvider);
+        } else {
+          final AncreServeur? ancre = await ref.read(
+            ancreServeurMesureeProvider.future,
+          );
+          if (!mounted) return;
+          final DateTime appareil = ref.read(horlogeAppareilProvider)();
+          maintenant = (ancre?.a(appareil) ?? appareil).toUtc();
+        }
+        if (ouverture.difference(maintenant) <=
+            seuilOuvertureSalle - seuilEntreeSalle) {
+          setState(() {
+            _materielPret = false;
+            _avantSalle = ouverture;
+          });
+          return;
+        }
+      }
       if (mounted) {
         setState(() {
           _impasse = CauseImpasse.depuis(echec.motif);
@@ -957,6 +1192,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
     if (!mounted) {
       return;
+    }
+    // Les bornes disaient « avant T-20 » et le serveur a donne le jeton : le
+    // pre-vol saute se fait maintenant, avant toute connexion.
+    if (!observateur && avantEssai) {
+      if (!await _preVolAvantJeton()) return;
     }
     // Le jeton tranche pour l'observateur presume (l'administration peut
     // entrer visible, micro permis) : s'il autorise la voix, le micro
@@ -1033,17 +1273,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     final AccesSalle? acces = _acces;
     final RoleSalle role = RoleSalle.depuis(acces?.role);
     if (role != RoleSalle.eleve && role != RoleSalle.enseignant) return;
-    final BornesChrono? bornes = ref.read(
-      bornesSalleProvider((
-        seanceId: widget.seanceId,
-        groupeId: widget.groupeId,
-        enseignant: role == RoleSalle.enseignant,
-      )),
+    // FERMETURE-15 (point 2) : la fin prevue servie a l'entree d'abord.
+    final FinDeSalle? fin = finDeSalle(
+      acces: acces,
+      bornes: _bornesLues(watch: false),
+      depassementLu: _depassementLu(watch: false),
     );
-    if (bornes == null ||
-        DateTime.now().toUtc().isBefore(bornes.finPrevueUtc)) {
-      return;
-    }
+    // Revue adverse finale du 04/12 (point 4) : l'heure du chrono, ancree
+    // au serveur, jamais celle de l'appareil.
+    final DateTime maintenant = ref.read(horlogeChronoProvider)();
+    if (fin == null || maintenant.isBefore(fin.finPrevueUtc)) return;
     _verificationFin = true;
     try {
       await ref
@@ -1094,8 +1333,21 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       mode: AppMetriques.of(context).mode,
       presence: ref.read(presenceSeanceProvider(widget.seanceId)).value,
       monProfil: ref.read(sessionProvider).profileId,
-      // UX-043 : le serveur a dit la seance terminee.
-      fin: FinSeance(finA: fin ?? DateTime.now(), cahierACompleter: true),
+      // UX-043 : le serveur a dit la seance terminee. Revue adverse finale
+      // du 04/12 (point 6) : l'heure dite est celle de la fin de la seance
+      // (la fin prevue servie a l'entree, celle de la cloche), jamais celle
+      // de la coupure ; sans fin prevue connue seulement, l'horloge ancree au
+      // serveur (arbitrage de 05:20, a).
+      fin: FinSeance(
+        finA:
+            fin ??
+            finDeSalle(
+              acces: _acces,
+              bornes: _bornesLues(watch: false),
+            )?.finPrevueUtc ??
+            ref.read(horlogeChronoProvider)(),
+        cahierACompleter: true,
+      ),
     );
     if (vue != null) setState(() => _finEnseignant = vue);
   }
@@ -1107,7 +1359,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// (tuteur, controle, direction) lisent « La seance est terminee. » sur
   /// l'ecran d'impasse, avec le retour.
   void _seanceFermee() {
-    if (!mounted) return;
+    // Une seule fois : la coupure locale et l'evenement du moteur peuvent
+    // arriver ensemble.
+    if (!mounted || _etape() == _EtapeSalle.fin) return;
     final RoleSalle role = RoleSalle.depuis(_acces?.role);
     if (role != RoleSalle.eleve && role != RoleSalle.enseignant) return;
     _veilleCamera?.cancel();
@@ -1258,7 +1512,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             monProfil: ref.read(sessionProvider).profileId,
             // UX-040 : apres « Quitter », la seance continue (FN-006).
             fin: FinSeance(
-              finA: DateTime.now(),
+              finA: ref.read(horlogeChronoProvider)(),
               cahierACompleter: true,
               close: false,
             ),
@@ -2163,6 +2417,22 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // salle, ecrites par le serveur) ; `parole` ne garde que le prenom et
     // les alertes.
     final String? recitant = vivante?.recitant;
+    // VIDEO-SOBRE (directeur, 30/11 et 03/12/2026) : ce que la salle montre,
+    // pour LA politique video (`video_sobre.dart`), a un seul endroit :
+    // - un support presente ou le tableau ouvert pour la classe coupe la
+    //   camera de l'enseignant (il peut la rallumer) ;
+    // - support ou tableau a l'ecran (et non la grille des visages), les
+    //   vignettes des eleves montrent l'avatar et le halo, sans recevoir
+    //   leur video ;
+    // - la parole donnee (main levee acceptee) : seul cet eleve est en
+    //   video, avec l'enseignant.
+    final bool partage = presentee != null || tableau;
+    final SceneVideo sceneVideo = SceneVideo(
+      partage: partage,
+      vignettesSeulement: partage && !scenePremierPlan,
+      paroleDonnee: parole?.profilId,
+    );
+    _poserSceneVideo(sceneVideo);
     return PorteeMediaSalle(
       // S0.2 : l'en-tete tient sur une ligne ; la presence de l'eleve y
       // passe en pastille (section 6.6, la sienne seulement) ; la liste de
@@ -2174,7 +2444,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               // PARTAGE-GENERIQUE : les autres supports que la salle sait
               // partager (aucun en production le 11/11/2026).
               for (final SupportDeSalle s in supportsConnus)
-                _supportDeLaBibliotheque(s),
+                _supportDeLaBibliotheque(s, partage: supportOuvert?.id == s.id),
             ]
           : const <SupportBibliotheque>[],
       messageEleves: enseignant ? (_echecGeste ?? _echecRappel) : null,
@@ -2259,8 +2529,19 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       scene: SceneClasse(
         vue: vue,
         attendu: enseignant ? null : seance.nomEnseignant,
+        // S04 : la meme reponse que le panneau des eleves.
+        eleveInterrompu:
+            enseignant &&
+            seance.eleves.any(
+              (EleveSeance e) =>
+                  e.statut == StatutEleveSeance.connexionInterrompue,
+            ) &&
+            !seance.eleves.any(
+              (EleveSeance e) => e.statut == StatutEleveSeance.connecte,
+            ),
         tutoie: _tutoieSalle,
         recitant: recitant,
+        sceneVideo: sceneVideo,
         menuPour: _menuGestes,
         // Une personne, un cadre (defaut D-1, cahier §8) : l'image de
         // l'enseignant est deja sa vignette (en tete du panneau des eleves
@@ -2288,7 +2569,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // chez un eleve, la camera d'un camarade seulement pendant qu'il
       // recite.
       video: (String identite) =>
-          videoMontree(vue, identite, recitant: recitant)
+          videoMontree(vue, identite, recitant: recitant, scene: sceneVideo)
           ? moteur.renduVideo(identite)
           : null,
       // RUBAN-ORDINATEUR : la parole de chacun, pour l'anneau des cadres du
@@ -2321,6 +2602,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             libelleNom: libelleNom,
             coin: coin,
             detache: detache,
+            sceneVideo: sceneVideo,
           ),
       // PHOTOS-A (04/11/2026) : la photo de la vignette se lit par
       // identiteVignette (l'id), dans VignetteVideo ; plus de cle copiee.
@@ -2341,6 +2623,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               key: SallePage.pageEleveKey,
               numero: support.page,
               surCarte: true,
+              // Revue finale (04/12) : qui ne presente pas la page est
+              // renvoye vers son enseignant, jamais vers la direction.
+              pourEleve: !_panneauEnseignant(vue),
+              tutoie: _tutoieSalle,
             ),
       onZoom: (double z) => setState(() => _zoom = z),
       // Reference 4 : les grandes fleches de part et d'autre de la page.
@@ -2362,6 +2648,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               local: EtatLocalSeance(
                 microOuvert: moi?.micro ?? false,
                 cameraAllumee: moi?.camera ?? false,
+                imageRetenue: _coupureCamera != null,
                 zoom: _zoom,
                 agrandi: _agrandi,
               ),
@@ -2443,7 +2730,18 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     return (
       etapes: ref.watch(etapesElevesClasseProvider(groupe)),
       observations: ref.watch(observationsClasseProvider(groupe)),
-      pageClasse: ref.watch(pageRepriseClasseProvider(groupe)),
+      // S01 : la page de la Classe est celle de `pageClasseProvider` ; l'etat
+      // d'echec du serveur ne se dit que si aucune page n'est connue.
+      pageClasse: switch (ref.watch(
+        pageClasseProvider((
+          groupeId: groupe,
+          seanceId: widget.seanceId,
+          suivreDirect: true,
+        )),
+      )) {
+        final int page => AsyncData<int?>(page),
+        null => ref.watch(pageRepriseClasseProvider(groupe)),
+      },
     );
   }
 
@@ -2542,21 +2840,32 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   /// La page retenue pour la Classe : celle de cet appareil d'abord, sinon
   /// celle du serveur (CAHIER-C1, autre appareil ou remplacant).
-  int? _pageRetenue() {
-    final String? groupe = widget.groupeId;
-    final int? locale = groupe == null
-        ? null
-        : ref.read(memoirePageClasseProvider).lire(groupe);
-    return locale ?? ref.read(pageRepriseSeanceProvider(widget.seanceId)).value;
+  ///
+  /// S01 : une seule lecture, [pageClasseProvider] ; [ecoute] vrai depuis
+  /// une construction (abonnement), faux depuis un geste.
+  int? _pageRetenue({bool ecoute = false}) {
+    final CleClasse cle = (
+      groupeId: widget.groupeId,
+      seanceId: widget.seanceId,
+      suivreDirect: true,
+    );
+    return ecoute
+        ? ref.watch(pageClasseProvider(cle))
+        : ref.read(pageClasseProvider(cle));
   }
 
   /// Le Coran dans la Bibliotheque de l'ordinateur : « Presenter » choisit
   /// la sourate et le verset ; « Reprendre page N » la page retenue pour la
   /// Classe.
   SupportBibliotheque _coranDeLaBibliotheque(int? pagePresentee) {
-    final int? retenue = _pageRetenue();
+    final int? retenue = _pageRetenue(ecoute: true);
+    // « Reprendre page N » n'a de sens que si la classe ne voit pas deja
+    // cette page : sinon le seul bouton est « Partager » (S03).
+    final int? reprise = retenue == pagePresentee ? null : retenue;
     return SupportBibliotheque(
       id: 'coran',
+      // S03 : partage veut dire que la classe voit une page du Coran.
+      partage: pagePresentee != null,
       titre: t.salle.supports.coran,
       detail: retenue == null
           // SUPPORTS-ETAGERE : « Partager » et « Afficher » s'expliquent sur
@@ -2568,10 +2877,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           : t.cahierC1.onReprendPage(page: retenue),
       couverture: CouvertureRessource.coran(t.salle.supports.coran),
       onPresenter: () => unawaited(_ouvrirCoran()),
-      pageReprise: retenue,
-      onReprendre: retenue == null
+      pageReprise: reprise,
+      onReprendre: reprise == null
           ? null
-          : () => unawaited(_presenterPage(retenue)),
+          : () => unawaited(_presenterPage(reprise)),
       presenterSecondaire:
           pagePresentee != null && pagePresenteeEnErreur(ref, pagePresentee),
       // SUPPORTS-ETAGERE (11/11/2026) : « Afficher », la page lue par
@@ -2631,13 +2940,17 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// PARTAGE-GENERIQUE : un support de la salle sur l'etagere, avec le meme
   /// mecanisme que le Coran : « Partager » (a la page retenue, sinon la
   /// premiere), « Afficher » pour soi, « Partager page N ».
-  SupportBibliotheque _supportDeLaBibliotheque(SupportDeSalle support) {
+  SupportBibliotheque _supportDeLaBibliotheque(
+    SupportDeSalle support, {
+    required bool partage,
+  }) {
     final int? retenue = _pageRetenueDe(support);
     // Le serveur ne sait pas encore retenir la page de ce support (migration
     // non installee) : une phrase le dit, jamais une erreur.
     final bool nonRetenue = ref.watch(repriseSupportNonRetenueProvider);
     return SupportBibliotheque(
       id: support.id,
+      partage: partage,
       titre: support.titre,
       detail: support.detail ?? t.salle.etagere.jamaisOuvert,
       note: nonRetenue ? t.salle.support.repriseNonRetenue : null,
@@ -2788,16 +3101,90 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                   ? FaconPassage.depuisIle
                   : FaconPassage.aucune,
               choisir: _passage,
-              child: _construireSalle(context),
+              child: _finDeSeance(_construireSalle(context)),
             ),
           ),
         ),
       );
 
+  /// FERMETURE-15 (directeur, 03/12/2026) : la cloche a la fin prevue, puis
+  /// l'avertissement et le compte a rebours, sur l'heure de la coupure servie
+  /// par le serveur (`fin_seance_salle.dart`). Rien hors de la salle.
+  ///
+  /// Revue du pilote du 04/12/2026 : la fin et la coupure viennent de la
+  /// reponse du serveur qui a ouvert la salle (point 2, jamais une valeur de
+  /// repli) ; l'avertissement et le grand compte a rebours vont a celui qui
+  /// a la capacite d'animer, jamais au role (point 7) ; la coupure passee
+  /// sans nouvelle du serveur, la salle se quitte d'elle-meme (point 4).
+  Widget _finDeSeance(Widget salle) {
+    final AccesSalle? acces = _acces;
+    return CoucheFinSeance(
+      seanceId: widget.seanceId,
+      enseignant: acces?.capacites.peutModerer ?? false,
+      actif: _etape() == _EtapeSalle.salle,
+      fin: finDeSalle(
+        acces: acces,
+        bornes: _bornesLues(watch: true),
+        depassementLu: _depassementLu(watch: true),
+      ),
+      surCoupure: () => unawaited(_coupureLocale()),
+      // Revue finale du 04/12 (point 1) : la fin vit avec l'appel ; la page
+      // l'affiche et la precise, la salle reduite la garde.
+      pilote: _seance?.finSeance,
+      child: salle,
+    );
+  }
+
+  /// S09 : le depassement regle par la direction pour cette Classe, tel que
+  /// le serveur l'a servi (`horloge_classe`), ou `null` tant qu'il n'est pas lu.
+  Duration? _depassementLu({required bool watch}) {
+    final String? groupe = widget.groupeId;
+    if (groupe == null) return null;
+    return (watch
+            ? ref.watch(horlogeClasseLueProvider(groupe))
+            : ref.read(horlogeClasseLueProvider(groupe)))
+        .value
+        ?.graceApresFin;
+  }
+
+  /// Les bornes que les lectures de seances servent deja (FN-023), sans la
+  /// coupure servie a l'entree.
+  BornesChrono? _bornesLues({required bool watch}) {
+    final CleBornesSalle cle = (
+      seanceId: widget.seanceId,
+      groupeId: widget.groupeId,
+      enseignant: RoleSalle.depuis(_acces?.role) == RoleSalle.enseignant,
+    );
+    return watch
+        ? ref.watch(bornesSalleProvider(cle))
+        : ref.read(bornesSalleProvider(cle));
+  }
+
+  /// FERMETURE-15, point 4 : l'heure de la coupure est passee et la salle est
+  /// encore la (reseau coupe a la coupure, serveur muet). Le moteur la quitte
+  /// sur cet appareil, et l'ecran de fin de chaque role prend la main (le
+  /// cahier de transmission pour l'enseignant), meme sans reseau.
+  Future<void> _coupureLocale() async {
+    if (!mounted) return;
+    if (_moteur case final FermetureParLeServeur fermeture) {
+      // Revue finale du 04/12 (point 1) : le pilote de l'appel a deja fait
+      // sortir le moteur ; la page ne fait que prendre son ecran de fin.
+      if (!fermeture.salleFermee) {
+        if (_etape() != _EtapeSalle.salle) return;
+        await fermeture.fermerLocalement();
+      }
+    } else {
+      await _moteur.quitter();
+    }
+    if (!mounted || _etape() == _EtapeSalle.fin) return;
+    setState(() => _impasse = CauseImpasse.seanceTerminee);
+    _seanceFermee();
+  }
+
   /// TRANSITIONS-SALLE : l'etape de l'ecran, lue sur l'etat deja tenu.
   _EtapeSalle _etape() {
     if (_finEnseignant != null || _sortieEleve != null) return _EtapeSalle.fin;
-    if (_enPreparation) return _EtapeSalle.preparation;
+    if (_enPreparation || _avantSalle != null) return _EtapeSalle.preparation;
     final PhaseSalle phase = VueSalle.depuis(
       materielPret: _materielPret,
       acces: _acces,
@@ -2900,6 +3287,49 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                 : Routes.groupePour(groupe),
           );
         },
+      );
+    }
+
+    // C1-FENETRE : l'avant-salle, de T-20 a T-5 (aucune connexion).
+    final DateTime? ouvertureSalle = _avantSalle;
+    if (ouvertureSalle != null) {
+      return PageShell(
+        defilante: false,
+        actionsCoquille: false,
+        // L'avant-salle porte son propre message hors ligne.
+        bandeauHorsLigne: const SizedBox.shrink(),
+        child: AvantSalleAncree(
+          ouvertureUtc: ouvertureSalle,
+          // Revue du pilote (04/12/2026, point 6) : l'essai de la camera et
+          // du micro est offert a toute personne qui arrive ici (tuteur seul,
+          // direction compris). Il reste sur l'appareil : rien n'est publie,
+          // aucun eleve n'est exige. Le bouton « Essayer » dit donc vrai
+          // partout.
+          testerMateriel: true,
+          // Revue finale du pilote (04/12/2026, point 3) : les conseils
+          // d'eleve et l'introduction selon la capacite de suivre le cours
+          // (eleve, ou adulte autonome), celle qui ouvre deja la preparation
+          // de l'eleve ; qui enseigne ou observe lit sa variante.
+          suitLeCours: _suitLesCours(session),
+          onRejoindre: () {
+            setState(() {
+              _avantSalle = null;
+            });
+            unawaited(_entrer());
+          },
+          onRetour: _rentrer,
+          // Revue du pilote (04/12/2026, points 3 et 5) : la regle de
+          // l'Accueil de l'eleve, mineur ou Interface guidee. Le billet le
+          // dit (Accueil de l'eleve, standard et Accessibilite ; tuteur pour
+          // son enfant) ; a defaut, l'age lu sur le serveur, celui que la
+          // salle lit deja (MA-TUTOIEMENT-1), ou l'Interface guidee du compte.
+          tutoiement:
+              widget.tutoiement ||
+              widget.interfaceGuidee ||
+              ref.watch(sessionProvider).interfaceMode ==
+                  InterfaceMode.enfant ||
+              _ageDeLEleve().tutoiement,
+        ),
       );
     }
 
@@ -3049,16 +3479,18 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         vue.role == RoleSalle.eleve &&
         ref.watch(modeAccessibiliteActifProvider);
 
+    // S06 : l'heure de la seance, lue a une seule source.
+    final DateTime maintenantSeance = ref.watch(maintenantProvider)();
     final List<_Presence> lignes = _Presence.composer(
       presence: presence,
       vue: vue,
       monProfil: monProfil,
-      maintenant: DateTime.now(),
+      maintenant: maintenantSeance,
       annuaire: annuaire,
     );
     final VuePresence mienne = VuePresence.depuis(
       ligne: maPresence(presence, monProfil),
-      maintenant: DateTime.now(),
+      maintenant: maintenantSeance,
     );
 
     // **Le tuteur de cet enfant observe-t-il ?** Question posee au serveur, qui
@@ -3145,26 +3577,45 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // PARTAGE-GENERIQUE : la page d'un autre support ne s'ecrit jamais
       // dans la memoire du Coran (elle ecraserait la page du Coran de la
       // Classe) ; elle a la sienne, par Classe et par support.
-      if (vue.role == RoleSalle.enseignant && presentee != null) {
-        if (presentee.estCoran) {
-          ref
-              .read(memoirePageClasseProvider)
-              .ecrire(groupe, presentee.page, sessionId: widget.seanceId);
-        } else if (supportDeSalleDe(
-              presentee,
-              ref.read(supportsDeSalleProvider),
-            )
-            case final SupportDeSalle ouvert) {
-          ref
-              .read(memoireRepriseSupportProvider)
-              .ecrire(
-                groupe,
-                support: ouvert.id,
-                version: ouvert.version,
-                page: presentee.page,
-                pages: ouvert.pages,
-                sessionId: widget.seanceId,
-              );
+      // S01 : l'ecriture de la memoire sort de `build()` ; elle part par un
+      // ecouteur, a chaque page presentee (et a l'entree, `fireImmediately`).
+      if (vue.role == RoleSalle.enseignant) {
+        void retenir(ContenuPresente? presentee) {
+          if (presentee == null) return;
+          if (presentee.estCoran) {
+            ref
+                .read(memoirePageClasseProvider)
+                .ecrire(groupe, presentee.page, sessionId: widget.seanceId);
+          } else if (supportDeSalleDe(
+                presentee,
+                ref.read(supportsDeSalleProvider),
+              )
+              case final SupportDeSalle ouvert) {
+            ref
+                .read(memoireRepriseSupportProvider)
+                .ecrire(
+                  groupe,
+                  support: ouvert.id,
+                  version: ouvert.version,
+                  page: presentee.page,
+                  pages: ouvert.pages,
+                  sessionId: widget.seanceId,
+                );
+          }
+        }
+
+        ref.listen<AsyncValue<ContenuPresente?>>(
+          contenuPresenteProvider,
+          (AsyncValue<ContenuPresente?>? _, AsyncValue<ContenuPresente?> n) =>
+              retenir(n.value),
+        );
+        // La page deja presentee a l'entree : une fois, apres la
+        // construction (jamais pendant).
+        if (!_memoireAmorcee && presentee != null) {
+          _memoireAmorcee = true;
+          WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+            if (mounted) retenir(ref.read(contenuPresenteProvider).value);
+          });
         }
       }
       // CAHIER-C1 : la page retenue au serveur, lue une fois a l'entree, pour
@@ -3213,19 +3664,24 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             MediaQuery.sizeOf(context).width >= AppGabarit.seuilEtendu,
         // FN-023 : le chrono du temps restant, sur les bornes que le serveur
         // sert deja (seances de l'enseignant ou de l'eleve).
-        chrono: ref.watch(
-          bornesSalleProvider((
-            seanceId: widget.seanceId,
-            groupeId: widget.groupeId,
-            enseignant: vue.role == RoleSalle.enseignant,
-          )),
-        ),
+        // FERMETURE-15 (point 2) : le chrono s'arrete a l'heure de la coupure
+        // servie a l'entree quand le serveur l'a donnee.
+        chrono: bornesDuChrono(_bornesLues(watch: true), _acces),
       );
       // FERMETURE-SALLE : le moteur apprend la fin du depassement autorise
       // (servie par le serveur) ; a ce moment, il demande au serveur de
       // relire la regle. Il ne ferme rien lui-meme.
       if (_moteur case final FermetureParLeServeur fermeture) {
-        fermeture.finPorteUtc = seance?.chrono?.finDepassementUtc;
+        // FERMETURE-15 : l'heure du serveur, dite sur l'horloge de l'appareil
+        // (la veille compte sur celle-ci, le chrono sur celle du serveur).
+        // Revue adverse du 04/12 (H) : l'heure de la coupure servie a
+        // l'entree (`coupure_a`) d'abord ; les bornes des listes de seances
+        // seulement a defaut. Sans liste lue (tuteur, direction, seance hors
+        // Classe), la veille est quand meme armee.
+        fermeture.finPorteUtc = heureServeurSurAppareil(
+          _acces?.coupureUtc ?? seance?.chrono?.finDepassementUtc,
+          ref.read(horlogeChronoProvider),
+        );
       }
       if (seance != null) {
         return _salleDeSeance(
@@ -3287,7 +3743,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           // dans la salle, ailleurs) : l'etat n'est pas affiche.
           mienne:
               vue.role == RoleSalle.eleve &&
-                  _impasse != CauseImpasse.ouverteAilleurs
+                  _impasse != CauseImpasse.ouverteAilleurs &&
+                  !etatAvantEntree(mienne.etat)
               ? mienne
               : null,
           // Le bouton n'existe que pour qui a droit a la liste ET n'a pas la
@@ -3354,6 +3811,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                     ? PageCoranSalle(
                         key: SallePage.pageEleveKey,
                         numero: pageEleve.page,
+                        // L'eleve : « dites-le a votre enseignant ».
+                        pourEleve: true,
+                        tutoie: _tutoieSalle,
                       )
                     : KeyedSubtree(
                         key: SallePage.pageEleveKey,
@@ -3736,7 +4196,10 @@ List<MarqueChrono> marquesPresence({
   // encore la », « En retard »...). RESEAU-ELEVES (defaut C6-4) : la
   // reconnexion et la coupure de ma propre connexion sont dites par la ligne
   // d'etat ; la marque ne les redit pas.
+  // S04 : qui est dans la salle n'y est plus « pas encore la » ; tant que la
+  // vue du serveur n'a pas rattrape l'entree, ni point ni mot ne le disent.
   final bool ditAilleurs =
+      etatAvantEntree(mienne.etat) ||
       mienne.etat == EtatPresence.presente ||
       mienne.etat == EtatPresence.enReconnexion ||
       mienne.etat == EtatPresence.deconnectee;
@@ -3752,6 +4215,15 @@ List<MarqueChrono> marquesPresence({
     if (p != null) MarqueChrono.recitation(libelle: titreRecitation(p.prenom)),
   ];
 }
+
+/// S04 : un etat « avant l'entree » ; dans la salle, il ne se montre ni ne se
+/// lit (le lecteur d'ecran n'a pas a entendre « Pas encore la » d'une personne
+/// qui est en ligne).
+@visibleForTesting
+bool etatAvantEntree(EtatPresence etat) =>
+    etat == EtatPresence.planifiee ||
+    etat == EtatPresence.enAttente ||
+    etat == EtatPresence.enConnexion;
 
 /// D14 : la camera n'a pas pu s'allumer ; sa cause probable et quoi faire
 /// (K-59), sous l'en-tete. La phrase exacte du navigateur ne s'affiche plus

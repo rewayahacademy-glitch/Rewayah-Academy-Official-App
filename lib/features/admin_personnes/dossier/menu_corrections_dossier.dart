@@ -266,8 +266,27 @@ class FeuilleCorrection extends ConsumerStatefulWidget {
     required this.cible,
     this.origine = OrigineCorrection.famille,
     this.surFait,
+    required this.choixFamille,
+    required this.rechercheFamille,
+    required this.rechercheVisible,
     super.key,
   });
+
+  /// FLUIDITE-2 : la recherche d'une famille, posee dans l'en-tete fixe de
+  /// la feuille ([ouvrir], le seul chemin qui cree la feuille). Creee pour
+  /// tous les gestes ; seul le rattachement l'affiche.
+  final RechercheFamille rechercheFamille;
+
+  /// FLUIDITE-2 : vrai tant que la feuille cherche une famille (la feuille
+  /// garde alors toute sa hauteur) ; passe a faux quand la famille est
+  /// choisie.
+  final ValueNotifier<bool> choixFamille;
+
+  /// FLUIDITE-2 (arbitrage du pilote du 04/12/2026, point 3a) : vrai tant
+  /// que la feuille est a l'etape de saisie ; le champ et « Rechercher »
+  /// restent alors en tete, au-dessus de « Famille choisie », comme sur
+  /// `main`. Faux a l'apercu et a la fin, ou `main` ne les montrait pas.
+  final ValueNotifier<bool> rechercheVisible;
 
   /// Le geste.
   final GesteCorrection geste;
@@ -314,21 +333,154 @@ class FeuilleCorrection extends ConsumerStatefulWidget {
     required CibleCorrection cible,
     OrigineCorrection origine = OrigineCorrection.famille,
     VoidCallback? surFait,
-  }) => AppBottomSheet.ouvrir<void>(
-    context,
-    titre: textesCorrection(geste, cible).titre,
-    libelleFermer: t.ge.comptes.etapes.fermer,
-    constructeur: (BuildContext _) => FeuilleCorrection(
-      geste: geste,
-      cible: cible,
-      origine: origine,
-      surFait: surFait,
-    ),
-  );
+  }) {
+    // FLUIDITE-2 (revue du pilote, 04/12/2026) : seul le rattachement cherche
+    // une famille. La recherche part sur « Rechercher » ou a la validation du
+    // champ, jamais pendant la frappe ; ses resultats changent alors la
+    // hauteur du contenu, et la feuille garde toute la sienne tant que la
+    // liste des familles existe. La famille choisie, le reste (apercu,
+    // confirmation) reprend la hauteur de son contenu, en douceur.
+    // Arbitrages du pilote du 04/12/2026 : le champ (avec son aide, juste
+    // sous lui, comme sur `main`) et « Rechercher » sont seuls l'en-tete fixe
+    // de la feuille ; la phrase d'explication est dans le corps qui defile.
+    // Le champ reste en tete pendant toute la saisie, famille choisie
+    // comprise, comme sur `main`.
+    final bool rattacher = geste == GesteCorrection.rattacherEnfant;
+    final ValueNotifier<bool> choixFamille = ValueNotifier<bool>(rattacher);
+    final ValueNotifier<bool> rechercheVisible = ValueNotifier<bool>(rattacher);
+    final RechercheFamille recherche = RechercheFamille();
+    return AppBottomSheet.ouvrir<void>(
+      context,
+      titre: textesCorrection(geste, cible).titre,
+      libelleFermer: t.ge.comptes.etapes.fermer,
+      hauteurPleineSi: choixFamille,
+      enteteVisibleSi: rechercheVisible,
+      // Revue adverse de 6d6bbd36 (point 3) : pas de `rechercheFixe`. Les
+      // familles ne changent qu'avec « Rechercher » : la liste remonte en
+      // haut a l'arrivee des resultats (`_chercher`), jamais a la frappe.
+      enteteFixe: rattacher
+          ? (BuildContext _) => _ChampRechercheFamille(recherche: recherche)
+          : null,
+      constructeur: (BuildContext _) => LibererAvecLaFeuille(
+        objets: <ChangeNotifier>[choixFamille, rechercheVisible, recherche],
+        child: FeuilleCorrection(
+          geste: geste,
+          cible: cible,
+          origine: origine,
+          surFait: surFait,
+          choixFamille: choixFamille,
+          rechercheFamille: recherche,
+          rechercheVisible: rechercheVisible,
+        ),
+      ),
+    );
+  }
 
   @override
   ConsumerState<FeuilleCorrection> createState() => _EtatCorrection();
 }
+
+/// FLUIDITE-2 (revue finale, point 5) : la recherche d'une famille, partagee
+/// entre l'en-tete fixe (le champ, « Rechercher ») et la feuille (qui
+/// interroge le serveur et montre les familles).
+class RechercheFamille extends ChangeNotifier {
+  /// La saisie.
+  final TextEditingController saisie = TextEditingController();
+
+  bool _enCours = false;
+
+  /// Vrai pendant la requete : « Rechercher » montre son attente.
+  bool get enCours => _enCours;
+  set enCours(bool valeur) {
+    if (valeur == _enCours) return;
+    _enCours = valeur;
+    notifyListeners();
+  }
+
+  /// La recherche de la feuille ; posee par elle.
+  VoidCallback? lancer;
+
+  /// Appele a chaque frappe (efface l'erreur de la feuille).
+  VoidCallback? surFrappe;
+
+  @override
+  void dispose() {
+    saisie.dispose();
+    super.dispose();
+  }
+}
+
+/// Le champ de recherche d'une famille, avec son aide juste sous lui (comme
+/// sur `main`), et son bouton « Rechercher » : l'en-tete fixe de la feuille.
+/// Sur une seule ligne quand la largeur le permet (tablette, ordinateur) ;
+/// sinon (telephone, texte agrandi) le bouton reste sous le champ, a la place
+/// que lui donne `main`.
+class _ChampRechercheFamille extends StatelessWidget {
+  const _ChampRechercheFamille({required this.recherche});
+
+  final RechercheFamille recherche;
+
+  /// La largeur sous laquelle le champ et le bouton ne tiennent plus sur
+  /// une ligne (a l'echelle du texte) : le libelle du bouton est long
+  /// (« Chercher une famille »), et le champ garde une largeur utile.
+  static const double _largeurUneLigne = 480;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = t.ge.comptes.champs;
+    final Widget champ = ChampEtiquete(
+      key: cleRechercheFamille,
+      libelle: k.rechercher,
+      aide: k.rechercherAide,
+      controller: recherche.saisie,
+      onChanged: (String _) => recherche.surFrappe?.call(),
+      onSubmitted: (String _) => recherche.lancer?.call(),
+    );
+    final Widget bouton = ListenableBuilder(
+      listenable: recherche,
+      builder: (BuildContext _, Widget? _) => ActionPrincipale(
+        libelle: k.rechercher,
+        niveau: NiveauAction.secondaire,
+        pleineLargeur: false,
+        enCours: recherche.enCours,
+        onPress: () => recherche.lancer?.call(),
+      ),
+    );
+    return LayoutBuilder(
+      builder: (BuildContext contexte, BoxConstraints c) {
+        final double echelle = MediaQuery.textScalerOf(contexte).scale(1);
+        if (c.maxWidth >= _largeurUneLigne * (echelle < 1 ? 1 : echelle)) {
+          // Le bouton aligne sur la boite du champ, pas sur son aide.
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(child: champ),
+              Ecart.hMd,
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: AppSpacing.xl),
+                child: bouton,
+              ),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            champ,
+            Ecart.vSm,
+            Align(alignment: AlignmentDirectional.centerStart, child: bouton),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// La cle du champ de recherche d'une famille (tests).
+const Key cleRechercheFamille = ValueKey<String>(
+  'correction-recherche-famille',
+);
 
 class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
   final TextEditingController _prenom = TextEditingController();
@@ -336,7 +488,8 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
   final TextEditingController _annee = TextEditingController();
   final TextEditingController _preuve = TextEditingController();
   final TextEditingController _motif = TextEditingController();
-  final TextEditingController _recherche = TextEditingController();
+  RechercheFamille get _rechercheFamille => widget.rechercheFamille;
+  TextEditingController get _recherche => _rechercheFamille.saisie;
 
   /// Une cle par intention, creee a l'ouverture de la feuille (§4.1).
   final String _cle = const Uuid().v4();
@@ -345,7 +498,6 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
   TypeEleve _type = TypeEleve.mineur;
   LigneFamille? _famille;
   List<LigneFamille>? _resultats;
-  bool _rechercheEnCours = false;
   bool _rechercheEchec = false;
   String? _langue;
   String? _niveau;
@@ -359,6 +511,16 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
   CibleCorrection get _c => widget.cible;
 
   @override
+  void initState() {
+    super.initState();
+    _rechercheFamille
+      ..lancer = _chercher
+      ..surFrappe = () {
+        if (mounted && _erreur != null) setState(() => _erreur = null);
+      };
+  }
+
+  @override
   void dispose() {
     for (final TextEditingController c in <TextEditingController>[
       _prenom,
@@ -366,10 +528,13 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
       _annee,
       _preuve,
       _motif,
-      _recherche,
     ]) {
       c.dispose();
     }
+    // La recherche est liberee avec la feuille ([LibererAvecLaFeuille]).
+    _rechercheFamille
+      ..lancer = null
+      ..surFrappe = null;
     super.dispose();
   }
 
@@ -484,6 +649,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
     setState(() {
       _erreur = null;
       _etape = _Etape.apercu;
+      widget.rechercheVisible.value = false;
       // Pour K4 a, la lecture serveur prend le foyer a la place du profil
       // (`private.ge_comptes_verif_ajout(p_foyer, ...)`).
       _apercu = ref
@@ -595,6 +761,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
         setState(() {
           _reponse = r;
           _etape = _Etape.fait;
+          widget.rechercheVisible.value = false;
         });
       }
     } on Object catch (e) {
@@ -646,10 +813,8 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
   Future<void> _chercher() async {
     final String q = _recherche.text.trim();
     if (q.length < 2) return;
-    setState(() {
-      _rechercheEnCours = true;
-      _rechercheEchec = false;
-    });
+    setState(() => _rechercheEchec = false);
+    _rechercheFamille.enCours = true;
     try {
       final r = await ref
           .read(portFamillesProvider)
@@ -661,11 +826,16 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
               if (f.id != _c.foyerId) f,
           ],
         );
+        // De nouvelles familles : la liste (le corps qui defile sous le
+        // champ fixe) repart de son debut. Jamais en vue basse, ou c'est
+        // toute la feuille qui defile : le champ resterait ou il est
+        // (revue adverse finale, arbitrage 1).
+        AppBottomSheet.remonterLeCorps(context);
       }
     } on Object {
       if (mounted) setState(() => _rechercheEchec = true);
     } finally {
-      if (mounted) setState(() => _rechercheEnCours = false);
+      if (mounted) _rechercheFamille.enCours = false;
     }
   }
 
@@ -851,25 +1021,6 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
         champAnnee,
       ],
       GesteCorrection.rattacherEnfant => <Widget>[
-        ChampEtiquete(
-          libelle: k.rechercher,
-          aide: k.rechercherAide,
-          controller: _recherche,
-          onChanged: efface,
-          onSubmitted: (String _) => _chercher(),
-        ),
-        Ecart.vSm,
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: ActionPrincipale(
-            libelle: k.rechercher,
-            niveau: NiveauAction.secondaire,
-            pleineLargeur: false,
-            enCours: _rechercheEnCours,
-            onPress: _chercher,
-          ),
-        ),
-        Ecart.vMd,
         if (_famille case final LigneFamille f)
           Text(
             k.choisie(nom: isolerSens(f.nom)),
@@ -902,6 +1053,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
                         pleineLargeur: false,
                         onPress: () => setState(() {
                           _famille = f;
+                          widget.choixFamille.value = false;
                           _erreur = null;
                         }),
                       ),
@@ -1165,7 +1317,10 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
                     libelle: k.retour,
                     niveau: NiveauAction.secondaire,
                     pleineLargeur: false,
-                    onPress: () => setState(() => _etape = _Etape.saisie),
+                    onPress: () => setState(() {
+                      _etape = _Etape.saisie;
+                      widget.rechercheVisible.value = true;
+                    }),
                   ),
                 ),
               ],
@@ -1224,6 +1379,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
                   pleineLargeur: false,
                   onPress: () => setState(() {
                     _etape = _Etape.saisie;
+                    widget.rechercheVisible.value = true;
                     _erreur = null;
                   }),
                 ),
@@ -1242,6 +1398,8 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        // La phrase en tete du corps, toujours a la meme place (arbitrage du
+        // pilote du 04/12/2026, point 2).
         Text(textesCorrection(_g, _c).phrase, style: textes.bodyMedium),
         if (!sansChamp) ...<Widget>[Ecart.vLg, ..._saisie(context)],
         Ecart.vLg,

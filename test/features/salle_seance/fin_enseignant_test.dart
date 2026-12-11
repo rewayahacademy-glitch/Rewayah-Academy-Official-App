@@ -91,11 +91,14 @@ AccesSalle _acces(String role) => AccesSalle(
   expireLe: DateTime.now().add(const Duration(minutes: 10)),
 );
 
-VueSalle _salle(String role) => VueSalle.depuis(
+VueSalle _salle(
+  String role, {
+  List<ParticipantSalle> participants = const <ParticipantSalle>[],
+}) => VueSalle.depuis(
   materielPret: true,
   acces: _acces(role),
   etatMoteur: EtatSalle.connecte,
-  participants: const <ParticipantSalle>[],
+  participants: participants,
   qualite: QualiteLien.bonne,
 );
 
@@ -427,7 +430,22 @@ void main() {
 
     test('presence : jamais absent, et le compteur suit la liste', () {
       final VueSeance? vue = DepuisSalle.vue(
-        salle: _salle('teacher'),
+        // S04 : le direct LiveKit prime ; Mariam y est, Aicha n'y est plus.
+        salle: _salle(
+          'teacher',
+          participants: const <ParticipantSalle>[
+            ParticipantSalle(
+              identite: 'p-Mariam',
+              nom: 'Mariam',
+              role: 'student',
+              estLocal: false,
+              micro: false,
+              camera: false,
+              parle: false,
+              qualite: QualiteLien.bonne,
+            ),
+          ],
+        ),
         mode: InterfaceMode.standard,
         presence: <PresenceParticipant>[
           _ligne('Amina', 'teacher', EtatPresence.presente),

@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart'
+    show ValueListenable, kIsWeb, visibleForTesting;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -83,7 +86,58 @@ class AppBottomSheet extends StatefulWidget {
     this.forme = FormeModale.feuille,
     this.libelleFermer,
     this.actionTitre,
+    this.enteteFixe,
+    this.hauteurPleine = false,
+    this.hauteurPleineSi,
+    this.rechercheFixe,
+    this.enteteVisibleSi,
   });
+
+  /// FLUIDITE-2 (arbitrage du pilote du 04/12/2026, point 3a) : quand il
+  /// est donne, c'est lui, et non [hauteurPleineSi], qui dit si
+  /// l'[enteteFixe] s'affiche. Le rattachement a une famille garde ainsi son
+  /// champ et « Rechercher » au-dessus de « Famille choisie » pendant toute
+  /// la saisie, comme sur `main`, alors que la feuille reprend la hauteur de
+  /// son contenu. Nul : l'en-tete part avec la liste de choix.
+  final ValueListenable<bool>? enteteVisibleSi;
+
+  /// FLUIDITE-2 (directeur, 03/12/2026, video du telephone : la feuille
+  /// sautait de hauteur a chaque frappe, et la recherche partait avec la
+  /// liste) : un en-tete pose sous le titre, HORS du defilement (une
+  /// recherche, un filtre court). Le titre reste alors fixe lui aussi, au-dessus.
+  /// Arbitrage du pilote du 04/12/2026 (FLUIDITE-2, PR #821,
+  /// `docs/current/REFONTE-ESPACES/ORCHESTRATION-2026-12-03.md`, « Feuille
+  /// modale avec recherche, defilement » ; DECISION-DEFILEMENT ne parle pas
+  /// des feuilles) : une feuille du bas est sa propre page, avec un seul
+  /// defilement, le sien ; seuls le titre et UNE ligne de recherche ou de
+  /// filtres restent fixes au-dessus. Jamais un bloc de texte ici. Nul : rien
+  /// ne change.
+  final Widget? enteteFixe;
+
+  /// FLUIDITE-2 : vrai pour une feuille de choix dont le contenu change sous
+  /// le doigt (une recherche, une liste qui se filtre ou se charge) : la
+  /// feuille prend d'emblee toute sa hauteur permise
+  /// ([hauteurMaxFeuille]) et la garde, quel que soit le nombre de lignes,
+  /// clavier ouvert ou non. Faux (par defaut) : la feuille a la hauteur de son
+  /// contenu ; quand il raccourcit, elle descend en douceur.
+  final bool hauteurPleine;
+
+  /// FLUIDITE-2 (revue du pilote, 04/12/2026) : la hauteur pleine ne vaut
+  /// que pendant que la liste de choix existe. Une feuille qui passe d'une
+  /// recherche a un court formulaire (l'eleve ou la famille choisis) donne
+  /// ici un interrupteur : vrai, hauteur pleine ; faux, la feuille reprend
+  /// la hauteur de son contenu et descend en douceur. Prevaut sur
+  /// [hauteurPleine] quand il est donne. L'appelant le cree avant
+  /// [ouvrir] et le libere avec la feuille ([LibererAvecLaFeuille]).
+  /// L'[enteteFixe] (la recherche de la liste) ne s'affiche que tant qu'il
+  /// est vrai, sauf si [enteteVisibleSi] est donne.
+  final ValueListenable<bool>? hauteurPleineSi;
+
+  /// FLUIDITE-2 (revue du pilote, 04/12/2026) : la saisie de la recherche
+  /// posee dans [enteteFixe]. Quand son texte change, la liste revient en
+  /// haut : une nouvelle recherche montre ses premiers resultats, jamais le
+  /// milieu d'une liste deja defilee. Nulle : rien ne change.
+  final ValueListenable<TextEditingValue>? rechercheFixe;
 
   /// CLOCHE-C (pilote, 21/11/2026) : une action courte posee sur la rangee
   /// du titre, au bord de fin, avant la croix (« Tout marquer comme lu »).
@@ -130,6 +184,8 @@ class AppBottomSheet extends StatefulWidget {
     required Widget Function(BuildContext context) constructeur,
     Widget Function(BuildContext context)? actions,
     String? libelleFermer,
+    Widget Function(BuildContext context)? enteteFixe,
+    ValueListenable<TextEditingValue>? rechercheFixe,
   }) => showDialog<T>(
     context: context,
     barrierLabel: libelleFermer ?? t.commun.fermer,
@@ -162,6 +218,8 @@ class AppBottomSheet extends StatefulWidget {
                 forme: FormeModale.panneau,
                 actions: actions?.call(contexte),
                 libelleFermer: libelleFermer ?? t.commun.fermer,
+                enteteFixe: enteteFixe?.call(contexte),
+                rechercheFixe: rechercheFixe,
                 child: constructeur(contexte),
               ),
             ),
@@ -170,6 +228,12 @@ class AppBottomSheet extends StatefulWidget {
       ),
     ),
   );
+
+  /// FLUIDITE-2 : vrai quand le retrait du clavier s'anime, c'est-a-dire
+  /// sur le web seulement (voir [ouvrir]). Modifiable par un test, qui le
+  /// remet en place a la fin.
+  @visibleForTesting
+  static bool clavierAnime = kIsWeb;
 
   /// PE-D3 : la part de la hauteur de l'ecran qu'une feuille ne depasse
   /// jamais (Material 3 et Apple HIG : la page reste visible au-dessus).
@@ -231,6 +295,11 @@ class AppBottomSheet extends StatefulWidget {
     String? libelleFermer,
     bool panneauLateral = false,
     Widget Function(BuildContext context)? actionTitre,
+    Widget Function(BuildContext context)? enteteFixe,
+    bool hauteurPleine = false,
+    ValueListenable<bool>? hauteurPleineSi,
+    ValueListenable<TextEditingValue>? rechercheFixe,
+    ValueListenable<bool>? enteteVisibleSi,
   }) {
     final AppPalette palette = AppPalette.of(context);
     // WEB-BUREAU (B9, P2 ; M3 bottom sheets : « Use bottom sheets in compact
@@ -253,6 +322,8 @@ class AppBottomSheet extends StatefulWidget {
         constructeur: constructeur,
         actions: actions,
         libelleFermer: libelleFermer,
+        enteteFixe: enteteFixe,
+        rechercheFixe: rechercheFixe,
       );
     }
 
@@ -269,12 +340,20 @@ class AppBottomSheet extends StatefulWidget {
         // TRANSITIONS : une fenetre au-dessus, zoom leger et fondu.
         builder: (BuildContext contexte) => AppTransitions.zoomDeFenetre(
           contexte,
+          // FLUIDITE-2 (arbitrage du pilote du 04/12/2026, point 3b) : la
+          // boite prend la taille de son contenu, comme sur `main`, et ne
+          // devient la fenetre entiere que si ce contenu ne tient pas.
           _CadreDialogue(
             child: AppBottomSheet(
               titre: titre,
               forme: FormeModale.dialogue,
               actions: actions?.call(contexte),
               libelleFermer: libelleFermer,
+              enteteFixe: enteteFixe?.call(contexte),
+              hauteurPleine: hauteurPleine,
+              hauteurPleineSi: hauteurPleineSi,
+              rechercheFixe: rechercheFixe,
+              enteteVisibleSi: enteteVisibleSi,
               child: constructeur(contexte),
             ),
           ),
@@ -339,10 +418,14 @@ class AppBottomSheet extends StatefulWidget {
       // Sans ce retrait, a 390 le clavier recouvrait le champ et les actions
       // d'une feuille de saisie (HL-A-4) ; le corps defile, titre et actions
       // restent au-dessus du clavier.
-      builder: (BuildContext contexte) => Padding(
-        padding: EdgeInsetsDirectional.only(
-          bottom: MediaQuery.viewInsetsOf(contexte).bottom,
-        ),
+      // FLUIDITE-2 (directeur, 03/12/2026 ; reprise du pilote, 04/12) : sur
+      // le web seulement ([clavierAnime]), le retrait s'anime : la fenetre du
+      // navigateur saute d'un coup a l'arrivee du clavier, et une bande vide
+      // apparaissait. Sur Android et iOS natifs, `viewInsets` suit deja le
+      // clavier image par image : un second amorti ferait passer le champ un
+      // instant sous le clavier, d'ou un retrait simple. Nul en mouvement
+      // reduit, comme toute duree du produit.
+      builder: (BuildContext contexte) => _RetraitClavier(
         child: _BarreEffaceeTantQueVisible(
           barre: barre,
           premierBail: rendreBarre,
@@ -353,6 +436,11 @@ class AppBottomSheet extends StatefulWidget {
               actions: actions?.call(contexte),
               libelleFermer: libelleFermer,
               actionTitre: actionTitre?.call(contexte),
+              enteteFixe: enteteFixe?.call(contexte),
+              hauteurPleine: hauteurPleine,
+              hauteurPleineSi: hauteurPleineSi,
+              rechercheFixe: rechercheFixe,
+              enteteVisibleSi: enteteVisibleSi,
               child: constructeur(contexte),
             ),
           ),
@@ -474,6 +562,15 @@ class AppBottomSheet extends StatefulWidget {
     );
   }
 
+  /// Ramene en haut le seul corps defilant de la feuille qui contient
+  /// [context] (une nouvelle liste de resultats, par exemple), sans toucher
+  /// au reste : en vue basse, ou la feuille entiere defile avec le champ, on
+  /// ne fait rien, pour que le champ ne quitte pas l'ecran (revue de
+  /// 82a04da9, point 1).
+  static void remonterLeCorps(BuildContext context) {
+    context.findAncestorStateOfType<_AppBottomSheetEtat>()?._remonterLeCorps();
+  }
+
   @override
   State<AppBottomSheet> createState() => _AppBottomSheetEtat();
 }
@@ -485,6 +582,11 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
   /// parent et son etat partait.
   final GlobalKey _cleCorps = GlobalKey();
 
+  /// FLUIDITE-2 : l'en-tete fixe garde lui aussi son etat (la saisie, le
+  /// focus, le clavier) quand la surface change de forme (boite devenue la
+  /// fenetre, vue tres basse).
+  final GlobalKey _cleEntete = GlobalKey();
+
   /// Le defilement unique de la surface (titre et corps).
   final ScrollController _defilement = ScrollController();
 
@@ -492,8 +594,68 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
   /// titre (qui defile) pour la barre fine du haut, toujours visible.
   bool _deborde = false;
 
+  /// L'en-tete fixe tel qu'il s'affiche : avec [AppBottomSheet.hauteurPleineSi],
+  /// il n'existe que pendant la liste de choix (la recherche part avec
+  /// elle).
+  Widget? get _enteteActif =>
+      (widget.enteteVisibleSi ?? widget.hauteurPleineSi)?.value ?? true
+      ? widget.enteteFixe
+      : null;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.hauteurPleineSi?.addListener(_surHauteurPleine);
+    widget.enteteVisibleSi?.addListener(_surHauteurPleine);
+    _texteRecherche = widget.rechercheFixe?.value.text;
+    widget.rechercheFixe?.addListener(_surRecherche);
+  }
+
+  @override
+  void didUpdateWidget(AppBottomSheet ancien) {
+    super.didUpdateWidget(ancien);
+    if (ancien.hauteurPleineSi != widget.hauteurPleineSi) {
+      ancien.hauteurPleineSi?.removeListener(_surHauteurPleine);
+      widget.hauteurPleineSi?.addListener(_surHauteurPleine);
+    }
+    if (ancien.enteteVisibleSi != widget.enteteVisibleSi) {
+      ancien.enteteVisibleSi?.removeListener(_surHauteurPleine);
+      widget.enteteVisibleSi?.addListener(_surHauteurPleine);
+    }
+    if (ancien.rechercheFixe != widget.rechercheFixe) {
+      ancien.rechercheFixe?.removeListener(_surRecherche);
+      _texteRecherche = widget.rechercheFixe?.value.text;
+      widget.rechercheFixe?.addListener(_surRecherche);
+    }
+  }
+
+  /// Le dernier texte lu de [AppBottomSheet.rechercheFixe] : un simple
+  /// deplacement du curseur ne ramene pas la liste en haut.
+  String? _texteRecherche;
+
+  void _surRecherche() {
+    final String? texte = widget.rechercheFixe?.value.text;
+    if (texte == _texteRecherche) return;
+    _texteRecherche = texte;
+    if (mounted && _defilement.hasClients) _defilement.jumpTo(0);
+  }
+
+  void _surHauteurPleine() {
+    if (mounted) setState(() {});
+  }
+
+  /// Voir [AppBottomSheet.remonterLeCorps].
+  void _remonterLeCorps() {
+    if (!mounted || _basse || !_defilement.hasClients) return;
+    _defilement.jumpTo(0);
+  }
+
   @override
   void dispose() {
+    // Permis meme si l'interrupteur est deja libere (ChangeNotifier).
+    widget.hauteurPleineSi?.removeListener(_surHauteurPleine);
+    widget.enteteVisibleSi?.removeListener(_surHauteurPleine);
+    widget.rechercheFixe?.removeListener(_surRecherche);
     _defilement.dispose();
     super.dispose();
   }
@@ -529,14 +691,93 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext contexte, BoxConstraints contraintes) =>
+        _construire(contexte, contraintes.maxHeight),
+  );
+
+  /// La hauteur mesuree de la colonne de la surface (sans ses marges).
+  double? _hauteurColonne;
+
+  /// La hauteur mesuree de la partie qui defile (le corps seul en vue
+  /// basse).
+  double? _hauteurZone;
+
+  /// La vue basse decidee a la derniere construction.
+  bool _basse = false;
+
+  /// La hauteur permise a la derniere construction, et les marges du haut et
+  /// du bas de la surface.
+  double _dispo = double.infinity;
+  double _margesVerticales = 0;
+
+  /// Ce qui ne defile pas (titre et en-tete fixes, poignee, actions,
+  /// ecarts), mesure a l'image precedente ; nul avant la premiere mesure.
+  double? get _hauteurFixe {
+    final double? colonne = _hauteurColonne;
+    final double? zone = _hauteurZone;
+    if (colonne == null || zone == null) return null;
+    return colonne - zone;
+  }
+
+  /// Arbitrage du pilote du 04/12/2026 (revue adverse finale de #821,
+  /// point 1) : la vue basse se decide sur la place REELLEMENT disponible,
+  /// clavier retire ([dispo], la hauteur que la route laisse a la surface).
+  /// Quand la partie fixe et une ligne de liste n'y tiennent plus (375x667
+  /// avec un clavier de 260, 844x390 avec un clavier de 200), toute la
+  /// feuille defile d'un bloc ([_defilerSiBasse]) : plus de champ sous le
+  /// clavier, plus de liste de hauteur nulle.
+  bool _vueBasse(double dispo, double hauteurVue, double echelleTexte) {
+    // AD-11 : une vue tres basse defile toujours d'un bloc.
+    if (hauteurVue < _seuilVueBasse) return true;
+    final double? fixe = _hauteurFixe;
+    if (fixe == null) {
+      // Avant la premiere mesure : le seuil d'avant, qui grandit avec le
+      // texte quand un en-tete fixe existe.
+      return _enteteActif != null &&
+          hauteurVue < _seuilVueBasse * (echelleTexte < 1 ? 1 : echelleTexte);
+    }
+    if (!dispo.isFinite) return false;
+    return dispo < fixe + _margesVerticales + _placeLigne(echelleTexte);
+  }
+
+  /// Relit la decision apres une mesure : si la partie fixe a change au
+  /// point de changer la vue, la surface se reconstruit a l'image suivante.
+  void _surMesure() {
+    if (!mounted) return;
+    final double? fixe = _hauteurFixe;
+    if (fixe == null || !_dispo.isFinite) return;
+    final bool basse =
+        _dispo < fixe + _margesVerticales + _placeLigne(_echelle);
+    // On ne sort de la vue basse que par une construction (le clavier qui
+    // se ferme change la place permise) : jamais d'aller-retour sur une
+    // mesure.
+    if (basse && !_basse) {
+      SchedulerBinding.instance.addPostFrameCallback((Duration _) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  Widget _construire(BuildContext context, double dispo) {
     final AppPalette palette = AppPalette.of(context);
     final AppMetriques metriques = AppMetriques.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final bool dialogue = widget.forme == FormeModale.dialogue;
     final Widget corps = KeyedSubtree(key: _cleCorps, child: widget.child);
-    // Meme seuil que la tete defilante de PageShell.
-    final bool basse = MediaQuery.sizeOf(context).height < 360;
+    final double hauteurVue = MediaQuery.sizeOf(context).height;
+    final double echelleTexte = MediaQuery.textScalerOf(context).scale(1);
+    _dispo = dispo;
+    _echelle = echelleTexte;
+    _margesVerticales = dialogue
+        ? 2 * AppSpacing.xxl
+        : 2 * metriques.marge + MediaQuery.paddingOf(context).bottom;
+    final bool basse = _vueBasse(dispo, hauteurVue, echelleTexte);
+    _basse = basse;
+    _alignerEnteteSiClavier(
+      basse && _enteteActif != null,
+      MediaQuery.viewInsetsOf(context).bottom > 0,
+    );
     // La boite de dialogue prend la surface des superpositions (plus claire
     // que la carte en sombre) et arrondit ses quatre coins : elle n'est
     // ancree a aucun bord.
@@ -558,7 +799,35 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
       );
     }
     final Widget? croix = _croix(context, palette, parDefaut: pleineFenetre);
-    final bool croixEnBarre = croix != null && _deborde && !basse;
+    final Widget? enteteFixe = _enteteActif == null
+        ? null
+        : KeyedSubtree(key: _cleEntete, child: _enteteActif!);
+    // FLUIDITE-2 : avec un en-tete fixe, le titre est fixe lui aussi ; la
+    // croix reste alors a cote de lui, toujours visible, jamais dans la barre
+    // fine.
+    // Revue adverse de 6d6bbd36 (point 5) : une feuille qui a un en-tete
+    // fixe garde son titre fixe quand l'en-tete part (eleve ou famille
+    // choisis) ; la place de l'en-tete descend alors en douceur, avec le
+    // corps, au lieu de tomber d'un coup.
+    final bool titreFixe =
+        widget.actionTitre != null || widget.enteteFixe != null;
+    // La boite devenue la fenetre garde sa croix en haut, seule : jamais une
+    // seconde croix a cote du titre.
+    // Revue de 82a04da9 (point 2) : la place de la croix ne depend plus de
+    // l'en-tete du moment (qui part et revient d'une etape a l'autre), mais
+    // de la feuille : avec un titre fixe, elle reste a cote de lui pendant
+    // tout le parcours ; sans titre fixe, la regle de `main` (barre fine des
+    // que le contenu deborde, a sens unique). Seule la boite du bureau
+    // devenue la fenetre la porte en haut, seule, comme sur `main`.
+    final bool croixEnBarre =
+        croix != null && _deborde && !basse && (!titreFixe || pleineFenetre);
+    // FLUIDITE-2 : la hauteur pleine vaut ici pour la feuille du telephone
+    // et de la tablette ; la boite du bureau garde la taille de son contenu,
+    // comme sur `main` (arbitrage du pilote du 04/12/2026, point 3b).
+    final bool pleine =
+        (widget.hauteurPleineSi?.value ?? widget.hauteurPleine) &&
+        !dialogue &&
+        !basse;
     final Widget titre = _titre(surface, textes);
     final Widget? action = widget.actionTitre;
     final Widget tete = (croix == null || croixEnBarre) && action == null
@@ -595,7 +864,25 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
       return _pleineFenetre(surface, croix, tete, corps);
     }
 
-    return DecoratedBox(
+    final Widget defilant = NotificationListener<ScrollMetricsNotification>(
+      onNotification: (ScrollMetricsNotification _) {
+        _mesurerApres();
+        return false;
+      },
+      child: SingleChildScrollView(
+        controller: _defilement,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (!titreFixe) ...<Widget>[tete, Ecart.vLg],
+            corps,
+          ],
+        ),
+      ),
+    );
+
+    final Widget feuille = DecoratedBox(
       // Un filet ET une ombre, composes en une fois : une feuille est une
       // surface elevee, et une surface elevee ne porte jamais l'un sans
       // l'autre (`01-systeme-visuel.md` section 2). Niveau 3 pour les deux
@@ -621,78 +908,113 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
               ),
         child: _defilerSiBasse(
           basse,
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              // La poignee dit que la feuille se glisse. Elle est decorative :
-              // le glissement double toujours un bouton ou la touche Echap,
-              // aucun geste n'est le seul chemin (`06-accessibilite.md` section 2).
-              // Une boite de dialogue ne se glisse pas : pas de poignee.
-              // La barre fine du haut : la poignee, et la croix quand le
-              // contenu deborde (elle ne cache aucune ligne : le corps
-              // commence dessous).
-              // CLOCHE-C : avec une action de titre, la rangee titre, action
-              // et croix reste fixe en haut (sous la poignee), le corps defile
-              // dessous : jamais de croix seule dans la barre fine.
-              if (!dialogue || (croixEnBarre && action == null)) ...<Widget>[
-                _barreFine(
-                  palette,
-                  dialogue,
-                  croixEnBarre && action == null ? croix : null,
-                ),
-                action == null ? Ecart.vLg : Ecart.vSm,
-              ],
-              if (action != null && !basse) ...<Widget>[
-                if (croixEnBarre)
-                  Row(
-                    children: <Widget>[
-                      Expanded(child: titre),
-                      Ecart.hSm,
-                      // L'action ne prend jamais plus de 40 % de la rangee : le titre
-                      // garde sa place (aucun mot coupe a 200 %).
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+          _Mesure(
+            surTaille: (Size taille) {
+              _hauteurColonne = taille.height;
+              _surMesure();
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                // La poignee dit que la feuille se glisse. Elle est decorative :
+                // le glissement double toujours un bouton ou la touche Echap,
+                // aucun geste n'est le seul chemin (`06-accessibilite.md` section 2).
+                // Une boite de dialogue ne se glisse pas : pas de poignee.
+                // La barre fine du haut : la poignee, et la croix quand le
+                // contenu deborde (elle ne cache aucune ligne : le corps
+                // commence dessous).
+                // CLOCHE-C : avec une action de titre, la rangee titre, action
+                // et croix reste fixe en haut (sous la poignee), le corps defile
+                // dessous : jamais de croix seule dans la barre fine.
+                if (!dialogue || (croixEnBarre && action == null)) ...<Widget>[
+                  _barreFine(
+                    palette,
+                    dialogue,
+                    croixEnBarre && action == null ? croix : null,
+                  ),
+                  action == null ? Ecart.vLg : Ecart.vSm,
+                ],
+                if (titreFixe && !basse) ...<Widget>[
+                  if (croixEnBarre && action != null)
+                    Row(
+                      children: <Widget>[
+                        Expanded(child: titre),
+                        Ecart.hSm,
+                        // L'action ne prend jamais plus de 40 % de la rangee : le titre
+                        // garde sa place (aucun mot coupe a 200 %).
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+                          ),
+                          child: action,
                         ),
-                        child: action,
-                      ),
-                      Ecart.hMd,
-                      croix,
-                    ],
-                  )
-                else
+                        Ecart.hMd,
+                        croix,
+                      ],
+                    )
+                  else
+                    tete,
+                  Ecart.vLg,
+                  if (widget.enteteFixe != null)
+                    _HauteurQuiDescend(
+                      child: enteteFixe == null
+                          ? const SizedBox.shrink()
+                          : Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[enteteFixe, Ecart.vLg],
+                            ),
+                    ),
+                ],
+                if (basse) ...<Widget>[
                   tete,
-                Ecart.vLg,
-              ],
-              if (basse) ...<Widget>[tete, Ecart.vLg, corps] else
-                Flexible(
-                  child: NotificationListener<ScrollMetricsNotification>(
-                    onNotification: (ScrollMetricsNotification _) {
-                      _mesurerApres();
-                      return false;
-                    },
-                    child: SingleChildScrollView(
-                      controller: _defilement,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          if (action == null) ...<Widget>[tete, Ecart.vLg],
-                          corps,
-                        ],
-                      ),
+                  Ecart.vLg,
+                  if (enteteFixe != null) ...<Widget>[enteteFixe, Ecart.vLg],
+                  _Mesure(
+                    surTaille: (Size taille) => _hauteurZone = taille.height,
+                    child: corps,
+                  ),
+                ] else
+                  // FLUIDITE-2 : en hauteur pleine, la hauteur est fixe, le
+                  // corps prend le reste (`FlexFit.tight`) et defile seul ;
+                  // rien ne bouge quand il change. Le meme arbre sert aux deux
+                  // cas : quand la hauteur pleine s'eteint ([hauteurPleineSi]),
+                  // la feuille descend en douceur, sans reconstruire le corps.
+                  // Sinon, une feuille a la hauteur de son contenu qui
+                  // raccourcit (une recherche sans resultat, une ligne qui
+                  // part) descend en douceur, jamais d'une image a l'autre.
+                  // Quand elle grandit, elle prend sa hauteur tout de suite :
+                  // une `AnimatedSize` rognait le contenu arrive pendant
+                  // 180 ms, et un toucher sur le bouton qui venait d'entrer
+                  // tombait sur le fond et fermait la boite (CI de #821,
+                  // calendrier_page_test, « Modifier »).
+                  Flexible(
+                    fit: pleine ? FlexFit.tight : FlexFit.loose,
+                    child: _Mesure(
+                      surTaille: (Size taille) => _hauteurZone = taille.height,
+                      child: _HauteurQuiDescend(child: defilant),
                     ),
                   ),
-                ),
-              if (widget.actions != null) ...<Widget>[
-                Ecart.vXxl,
-                widget.actions!,
+                if (widget.actions != null) ...<Widget>[
+                  Ecart.vXxl,
+                  widget.actions!,
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
+    );
+    // FLUIDITE-2 : toute la hauteur que la route permet (90 % de l'ecran,
+    // moins le clavier quand il est ouvert). Le haut de la feuille ne bouge
+    // donc pas a la frappe. En vue basse aussi (toute la feuille defile) :
+    // une recherche sans resultat laisse la feuille a sa hauteur.
+    final bool hauteurFixe =
+        (widget.hauteurPleineSi?.value ?? widget.hauteurPleine) && !dialogue;
+    return SizedBox(
+      height: hauteurFixe ? double.infinity : null,
+      child: feuille,
     );
   }
 
@@ -743,18 +1065,45 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
                 child: croix,
               ),
             ),
-          Expanded(
-            child: SingleChildScrollView(
-              controller: _defilement,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xxl,
-                vertical: AppSpacing.xxl,
+          // FLUIDITE-2 : le titre et l'en-tete fixe restent en haut, hors du
+          // defilement.
+          if (_enteteActif case final Widget fixe)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.xxl,
+                AppSpacing.xxl,
+                AppSpacing.xxl,
+                AppSpacing.lg,
               ),
               child: colonne(
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[tete, Ecart.vLg, corps],
+                  children: <Widget>[
+                    tete,
+                    Ecart.vLg,
+                    KeyedSubtree(key: _cleEntete, child: fixe),
+                  ],
+                ),
+              ),
+            ),
+          Expanded(
+            child: SingleChildScrollView(
+              controller: _defilement,
+              padding: EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.xxl,
+                _enteteActif == null ? AppSpacing.xxl : 0,
+                AppSpacing.xxl,
+                AppSpacing.xxl,
+              ),
+              child: colonne(
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    if (_enteteActif == null) ...<Widget>[tete, Ecart.vLg],
+                    corps,
+                  ],
                 ),
               ),
             ),
@@ -841,6 +1190,78 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
         ],
       ),
     );
+  }
+
+  /// La hauteur sous laquelle une vue est « tres basse » (AD-11).
+  static const double _seuilVueBasse = 360;
+
+  /// La place d'une ligne de liste sous la partie fixe : une cible de 48 et
+  /// ses marges (AppSpacing.lg dessus et dessous), a l'echelle du texte.
+  static const double _placeDUneLigne =
+      AppTouchTarget.standard + 2 * AppSpacing.lg;
+
+  /// [_placeDUneLigne] a l'echelle du texte de [echelle].
+  static double _placeLigne(double echelle) =>
+      _placeDUneLigne * (echelle < 1 ? 1 : echelle);
+
+  /// L'echelle du texte a la derniere construction.
+  double _echelle = 1;
+
+  /// Vrai quand l'en-tete a deja ete place en haut pour ce clavier.
+  bool _enteteAlignee = false;
+
+  /// FLUIDITE-2 (revue du pilote, 04/12/2026) : vue basse, clavier ouvert
+  /// sur le champ de l'en-tete. Le champ ramene seul au-dessus du clavier se
+  /// pose tout en bas de ce qui reste, et la liste passe sous le clavier. On
+  /// le pose donc en HAUT de la partie visible, une fois par ouverture du
+  /// clavier (jamais contre un defilement de la personne) : la liste se voit
+  /// dessous.
+  void _alignerEnteteSiClavier(bool enteteDefile, bool clavier) {
+    if (!enteteDefile || !clavier) {
+      _enteteAlignee = false;
+      return;
+    }
+    if (_enteteAlignee) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final BuildContext? entete = _cleEntete.currentContext;
+      final BuildContext? focus = FocusManager.instance.primaryFocus?.context;
+      if (!mounted || _enteteAlignee || entete == null || focus == null) {
+        return;
+      }
+      bool dansEntete = false;
+      BuildContext? boite;
+      focus.visitAncestorElements((Element e) {
+        if (boite == null && e.widget is InputDecorator) boite = e;
+        dansEntete = identical(e, entete);
+        return !dansEntete;
+      });
+      if (!dansEntete) return;
+      _enteteAlignee = true;
+      // L'en-tete entier en haut s'il laisse la place d'une ligne dessous ;
+      // sinon (texte a 200 %, etiquette au-dessus du champ), la boite du
+      // champ seule : l'etiquette passe au-dessus, la liste reste visible.
+      // La place est celle qui restera au-dessus du clavier : sur le web, le
+      // retrait de la feuille s'anime encore quand ceci s'execute.
+      final RenderObject? rendu = entete.findRenderObject();
+      final ScrollableState? defilement = Scrollable.maybeOf(entete);
+      final RenderObject? vue = defilement?.context.findRenderObject();
+      bool tient = false;
+      if (rendu is RenderBox && vue is RenderBox && defilement != null) {
+        final MediaQueryData media = MediaQuery.of(context);
+        final double basUtile =
+            media.size.height -
+            media.viewInsets.bottom -
+            AppMetriques.of(context).marge;
+        final double haut = vue.localToGlobal(Offset.zero).dy;
+        final double place = math.min(
+          defilement.position.viewportDimension,
+          basUtile - haut,
+        );
+        tient = rendu.size.height + _placeLigne(_echelle) <= place;
+      }
+      final BuildContext cible = tient ? entete : (boite ?? entete);
+      if (cible.mounted) Scrollable.ensureVisible(cible);
+    });
   }
 
   /// AD-11 (1.4.10) : sur une vue tres basse (1280x1024 a 400 %, 256 de
@@ -946,6 +1367,238 @@ class _BarreEffaceeTantQueVisibleEtat
   Widget build(BuildContext context) => widget.child;
 }
 
+/// Rapporte la taille de son enfant a chaque mise en page (FLUIDITE-2 : la
+/// partie fixe d'une feuille, pour decider la vue basse).
+class _Mesure extends SingleChildRenderObjectWidget {
+  const _Mesure({required this.surTaille, required super.child});
+
+  final ValueChanged<Size> surTaille;
+
+  @override
+  _RenduMesure createRenderObject(BuildContext context) =>
+      _RenduMesure(surTaille);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenduMesure renderObject) {
+    renderObject.surTaille = surTaille;
+  }
+}
+
+class _RenduMesure extends RenderProxyBox {
+  _RenduMesure(this.surTaille);
+
+  ValueChanged<Size> surTaille;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    surTaille(size);
+  }
+}
+
+/// FLUIDITE-2 : la hauteur du corps d'une feuille ajustee a son contenu.
+/// Elle descend en douceur quand le contenu raccourcit, et prend tout de
+/// suite la hauteur d'un contenu qui grandit. Le contenu n'est donc jamais
+/// rogne : tout ce qui est peint se touche, a chaque image. Duree nulle en
+/// mouvement reduit ([AppMouvement.duree]).
+class _HauteurQuiDescend extends StatefulWidget {
+  const _HauteurQuiDescend({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_HauteurQuiDescend> createState() => _HauteurQuiDescendEtat();
+}
+
+class _HauteurQuiDescendEtat extends State<_HauteurQuiDescend>
+    with SingleTickerProviderStateMixin {
+  @override
+  Widget build(BuildContext context) => _HauteurQuiDescendObjet(
+    vsync: this,
+    duree: AppMouvement.duree(context, AppMouvement.apparition),
+    child: widget.child,
+  );
+}
+
+class _HauteurQuiDescendObjet extends SingleChildRenderObjectWidget {
+  const _HauteurQuiDescendObjet({
+    required this.vsync,
+    required this.duree,
+    required super.child,
+  });
+
+  final TickerProvider vsync;
+  final Duration duree;
+
+  @override
+  _RenduHauteurQuiDescend createRenderObject(BuildContext context) =>
+      _RenduHauteurQuiDescend(vsync: vsync, duree: duree);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenduHauteurQuiDescend renderObject,
+  ) {
+    renderObject
+      ..vsync = vsync
+      ..duree = duree;
+  }
+}
+
+class _RenduHauteurQuiDescend extends RenderProxyBox {
+  _RenduHauteurQuiDescend({
+    required TickerProvider vsync,
+    required Duration duree,
+  }) : _duree = duree,
+       _vsync = vsync,
+       _controleur = AnimationController(vsync: vsync, duration: duree) {
+    _controleur.addListener(() {
+      if (_controleur.value != _derniere) markNeedsLayout();
+    });
+  }
+
+  final AnimationController _controleur;
+  double _derniere = 0;
+  double? _depart;
+  double? _cible;
+
+  TickerProvider _vsync;
+  set vsync(TickerProvider valeur) {
+    if (identical(valeur, _vsync)) return;
+    _vsync = valeur;
+    _controleur.resync(valeur);
+  }
+
+  Duration _duree;
+  set duree(Duration valeur) {
+    if (valeur == _duree) return;
+    _duree = valeur;
+    _controleur.duration = valeur;
+  }
+
+  double get _affichee {
+    final double cible = _cible ?? 0;
+    if (!_controleur.isAnimating || _depart == null) return cible;
+    return _depart! +
+        (cible - _depart!) * AppMouvement.entree.transform(_controleur.value);
+  }
+
+  @override
+  void performLayout() {
+    final RenderBox? enfant = child;
+    if (enfant == null) {
+      size = constraints.smallest;
+      return;
+    }
+    enfant.layout(constraints, parentUsesSize: true);
+    final double hauteur = enfant.size.height;
+    final double actuelle = _affichee;
+    if (_cible == null || hauteur >= actuelle || _duree == Duration.zero) {
+      // Premiere mesure, contenu qui grandit, ou mouvement reduit : la
+      // hauteur du contenu, tout de suite.
+      _controleur.stop();
+      _depart = null;
+      _cible = hauteur;
+    } else if (hauteur != _cible) {
+      _depart = actuelle;
+      _cible = hauteur;
+      _derniere = 0;
+      _controleur.forward(from: 0);
+    }
+    _derniere = _controleur.value;
+    // Jamais plus bas que le contenu : rien n'est rogne.
+    size = constraints.constrain(
+      Size(enfant.size.width, _affichee < hauteur ? hauteur : _affichee),
+    );
+  }
+
+  @override
+  void detach() {
+    _controleur.stop();
+    super.detach();
+  }
+
+  @override
+  void dispose() {
+    _controleur.dispose();
+    super.dispose();
+  }
+}
+
+/// Le retrait du clavier sous une feuille du bas (FLUIDITE-2) : anime sur le
+/// web ([AppBottomSheet.clavierAnime]), simple ailleurs, ou le systeme anime
+/// deja `viewInsets`. Sur le web, le champ qui a le focus revient a l'ecran a
+/// la fin du retrait.
+class _RetraitClavier extends StatefulWidget {
+  const _RetraitClavier({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_RetraitClavier> createState() => _RetraitClavierEtat();
+}
+
+class _RetraitClavierEtat extends State<_RetraitClavier> {
+  double _dernier = 0;
+
+  /// Vrai entre l'arrivee du clavier et la fin du retrait anime.
+  bool _clavierArrive = false;
+
+  /// Revue adverse de #821 (pilote, 04/12/2026) : quand le clavier arrive,
+  /// le champ recale son curseur a l'image suivante, alors que le retrait
+  /// anime vaut encore presque zero ; la zone qui defile retrecit ensuite, et
+  /// un champ du bas finissait sous le clavier jusqu'a la premiere frappe. A
+  /// la fin du retrait, le champ qui a le focus revient donc a l'ecran, en
+  /// entier (son cadre, pas seulement le texte), sans animation, et
+  /// seulement apres une arrivee du clavier.
+  void _ramenerLeChamp() {
+    if (!_clavierArrive) return;
+    _clavierArrive = false;
+    // `onEnd` part avant la mise en page de l'image : la zone qui defile n'a
+    // pas encore sa taille finale. On attend la fin de l'image.
+    SchedulerBinding.instance
+      ..addPostFrameCallback((Duration _) => _montrerLeChamp())
+      ..ensureVisualUpdate();
+  }
+
+  void _montrerLeChamp() {
+    if (!mounted) return;
+    final BuildContext? focus = FocusManager.instance.primaryFocus?.context;
+    if (focus == null || !focus.mounted) return;
+    RenderObject? cible = focus.findRenderObject();
+    focus.visitAncestorElements((Element e) {
+      if (e.widget is InputDecorator) {
+        cible = e.findRenderObject();
+        return false;
+      }
+      return e.widget is! BottomSheet;
+    });
+    final RenderObject? objet = cible;
+    if (objet != null && objet.attached) objet.showOnScreen();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final double bas = MediaQuery.viewInsetsOf(context).bottom;
+    if (bas > _dernier) _clavierArrive = true;
+    if (bas < _dernier) _clavierArrive = false;
+    _dernier = bas;
+    final EdgeInsetsDirectional retrait = EdgeInsetsDirectional.only(
+      bottom: bas,
+    );
+    if (!AppBottomSheet.clavierAnime) {
+      return Padding(padding: retrait, child: widget.child);
+    }
+    return AnimatedPadding(
+      duration: AppMouvement.duree(context, AppMouvement.apparition),
+      curve: AppMouvement.entree,
+      padding: retrait,
+      onEnd: _ramenerLeChamp,
+      child: widget.child,
+    );
+  }
+}
+
 /// Retient le glissement d'une feuille qu'une `PopScope` interdit de fermer.
 ///
 /// Le glissement de `BottomSheet` ferme par `Navigator.pop`, qui ignore
@@ -1026,7 +1679,7 @@ class _CadreDialogueEtat extends State<_CadreDialogue> {
   /// DEFIL-FEUILLE-bis : vrai quand le contenu de la boite ne tient pas ; la
   /// boite prend alors toute la fenetre. A sens unique, comme la mesure de
   /// la feuille.
-  final ValueNotifier<bool> _deborde = ValueNotifier<bool>(false);
+  late final ValueNotifier<bool> _deborde = ValueNotifier<bool>(false);
 
   @override
   void dispose() {
@@ -1309,4 +1962,45 @@ class _PanneauAncre extends StatelessWidget {
       ],
     );
   }
+}
+
+/// FLUIDITE-2 : libere, quand la feuille quitte l'ecran, les objets que son
+/// en-tete fixe et son corps se partagent (le controleur d'une recherche).
+///
+/// L'en-tete et le corps sont deux enfants distincts de la feuille : aucun des
+/// deux ne peut posseder seul la saisie que l'autre lit. On enveloppe l'en-tete
+/// de ce widget ; il vit exactement autant que la feuille (meme apres
+/// l'animation de sortie, quand le resultat est deja rendu), et l'en-tete
+/// garde son etat quand la surface change de forme ([AppBottomSheet] le tient
+/// par une cle globale). Retirer un ecouteur d'un objet deja libere est
+/// permis : le corps peut partir apres lui.
+class LibererAvecLaFeuille extends StatefulWidget {
+  /// Enveloppe [child] et liberera [objets] a son retrait.
+  const LibererAvecLaFeuille({
+    required this.objets,
+    required this.child,
+    super.key,
+  });
+
+  /// Les objets a liberer.
+  final List<ChangeNotifier> objets;
+
+  /// L'en-tete.
+  final Widget child;
+
+  @override
+  State<LibererAvecLaFeuille> createState() => _LibererAvecLaFeuilleEtat();
+}
+
+class _LibererAvecLaFeuilleEtat extends State<LibererAvecLaFeuille> {
+  @override
+  void dispose() {
+    for (final ChangeNotifier objet in widget.objets) {
+      objet.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

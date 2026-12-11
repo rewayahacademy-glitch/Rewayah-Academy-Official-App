@@ -67,7 +67,7 @@ FicheEleveSeance ficheAvecSuivi(
     final AsyncValue<int?> p = suivi.pageClasse;
     if (p.hasError && !p.hasValue) return nonDisponible;
     final int? page = p.value;
-    return page == null ? '' : t.tc.classe.fiche.page(page: page);
+    return page == null ? '' : t.tc.classe.fiche.pageClasse(page: page);
   }
 
   return FicheEleveSeance(

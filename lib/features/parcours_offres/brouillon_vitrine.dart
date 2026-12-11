@@ -50,6 +50,7 @@ class BrouillonVitrine {
     this.pile = const <EtapeVitrine>[],
     this.jours = const <int>[],
     this.heure,
+    this.minute = 0,
     this.genre,
     this.choisie,
     this.curseurs = const <String>[],
@@ -65,6 +66,13 @@ class BrouillonVitrine {
 
   /// L'heure choisie chez la famille.
   final int? heure;
+
+  /// HORAIRES-MINUTES (directeur, 01/12/2026 : « choisir 21h 30 ») : la minute
+  /// de [heure] (0, 15, 30 ou 45).
+  final int minute;
+
+  /// L'heure et sa minute, en minutes depuis minuit, ou `null`.
+  int? get minutes => heure == null ? null : heure! * 60 + minute;
 
   /// Le genre touche a l'etape du genre (`female`, `male`), avant l'envoi.
   final String? genre;
@@ -86,18 +94,20 @@ class BrouillonVitrine {
       ? VoeuVitrine(
           creneaux: <CreneauVoeu>[
             for (final int j in List<int>.of(jours)..sort())
-              CreneauVoeu(jour: j, heure: heure!),
+              CreneauVoeu(jour: j, heure: heure!, minute: minute),
           ],
           fuseau: fuseau,
         )
       : null;
 
   /// Une copie modifiee. Passer `null` a [heure], [genre] ou [choisie]
-  /// l'efface ; ne pas les passer les garde.
+  /// l'efface ; ne pas les passer les garde. [minute] suit [heure] : effacer
+  /// l'heure remet la minute a 0.
   BrouillonVitrine copie({
     List<EtapeVitrine>? pile,
     List<int>? jours,
     Object? heure = _garder,
+    int? minute,
     Object? genre = _garder,
     Object? choisie = _garder,
     List<String>? curseurs,
@@ -106,6 +116,9 @@ class BrouillonVitrine {
     pile: pile ?? this.pile,
     jours: jours ?? this.jours,
     heure: identical(heure, _garder) ? this.heure : heure as int?,
+    minute: identical(heure, _garder) || heure != null
+        ? (minute ?? this.minute)
+        : 0,
     genre: identical(genre, _garder) ? this.genre : genre as String?,
     choisie: identical(choisie, _garder)
         ? this.choisie

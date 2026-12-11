@@ -299,7 +299,10 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
         PhaseVisite.refusee => EmptyState(
           message: etat.motifRefus == null
               ? t.tc.observation.refus.indisponible
-              : libelleRefusObservation(etat.motifRefus!),
+              : libelleRefusObservation(
+                  etat.motifRefus!,
+                  ouvertureUtc: etat.ouvertureUtc,
+                ),
           icone: AppIcons.avertissement,
           registre: RegistreVide.subi,
         ),

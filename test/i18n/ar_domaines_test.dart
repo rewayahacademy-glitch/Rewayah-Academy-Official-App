@@ -58,6 +58,8 @@ const Map<String, int> _domaines = <String, int>{
   'eleve': 55,
   'presence': 20,
   'priere': 10,
+  // C1-FENETRE (03/12/2026) : l'avant-salle, de T-20 a T-5.
+  'avantSalle': 40,
   // AR-FAMILLE-1.
   'compte': 180,
   // Menage du 17/10 (passation point 8) : les libelles orphelins des
@@ -178,6 +180,19 @@ const Map<String, int> _domaines = <String, int>{
   // CY-E1 (01/12/2026) : « Demandes de creneaux », ses gestes, ses
   // notifications, la contre-proposition de la famille.
   'cy': 150,
+  // C6-CHARGEMENT (03/12/2026) : l'ouverture et la mise a jour avec Praxis.
+  'chargementPraxis': 5,
+  // C4 CANDIDATS (03/12/2026) : la carte du guide de l'enseignant du candidat.
+  'guideCandidat': 5,
+  // VIDEO-SOBRE (directeur, 03/12/2026) : la camera eteinte pendant le partage.
+  'videoSobre': 1,
+  // NOS-ENSEIGNANTS (DRAPEAUX-ENSEIGNANTS, 03/12/2026) : la page des
+  // enseignants et sa fiche.
+  'nosEnseignants': 45,
+  // HORAIRES-MINUTES (03/12/2026) : l'heure a la minute (21:30), ses refus.
+  'horairesMinutes': 4,
+  // VT-DEMANDE-RANG (03/12/2026) : « Ce creneau ouvre plus vite ».
+  'vtDemandeRang': 0,
 };
 
 /// Les domaines francais venus de ccr sans tranche arabe (reunion du 10/10) ;

@@ -1,0 +1,72 @@
+VT-DEMANDE-RANG, journal de preuve locale (R3), 03-04/12/2026
+=============================================================
+
+Directeur, 01/12/2026 : « plus un creneau est choisi plus il remonte dans la file des vitrines ? [...]
+est-ce que le creneau signale que "ce creneau ouvre plus vite" pour inciter a completer ? »
+
+Ce qui est FAUX, BLOQUE OU NON PROUVE
+- Rien n'est prouve en production : la migration 20261210209100 n'est pas installee (B7, le pilote
+  installe), et elle suppose HORAIRES-MINUTES (20261210209000) installee avant elle.
+- Le reglage vitrine.poids_demandes est seme a 1 : une seule demande vivante suffit, et 5 demandes ne
+  passent PAS devant 1 (meme poids). « Plus un creneau est choisi plus il remonte » n'est vrai qu'en
+  montant le reglage a N (scenario E : poids 2, deux demandes devant une). Decision du directeur.
+- Un creneau publie a la minute (21:30) ne porte jamais le badge et ne passe pas devant : une classe ne
+  porte pas encore de minute, il ne peut donc pas ouvrir (zone CL). Ses demandes sont pourtant comptees
+  sur son jeton (CY-S2).
+- La maquette citee par le cahier (docs/current/GESTION-CLASSES/maquettes/classes.html, carteV) n'existe
+  pas dans le depot (seule parcours-famille.html y est) : la carte suit la carte existante, un badge en
+  plus, sans comparaison possible avec la maquette.
+- Sur une carte deja choisie, les pastilles d'accent (« Choisie » et le badge) n'ont pas de fond visible
+  (meme couleur que la carte choisie) ; « Choisie » etait deja ainsi avant ce lot.
+- La suite Flutter complete n'est pas jouee en local (machine partagee) : la CI la joue sur la PR.
+
+Serveur (migration 20261210209100_vt_demande_rang.sql, md5 ef8f209dacf54789905e3e55094535d0,
+0 DELETE/DROP/TRUNCATE, 0 BEGIN/COMMIT)
+- Ordre : bande, score, vraies classes d'abord, puis least(demandes vivantes, poids) decroissant, puis
+  le rang du moteur. Cellules : communs, ecart, puis least(demandes, poids), puis n.
+- Le comptage est celui de CY-S1/CY-S2 (private.cy_demandes_par_jeton), appele UNE fois par vitrine
+  (CTE materialisee), jamais une requete par carte ; joint sur le jeton (md5 de la cle).
+- La reponse publique porte un booleen ouvre_plus_vite, jamais un nombre (R11).
+
+Scenarios (Postgres 16 nu : stub_auth, toutes les migrations, puis le scenario)
+  scenarios_vt_demande_rang.sql : 10 cas verts sur 10 (0, A a H, K).
+  Il tombe sans la migration (9 cas rouges sur une base du lot 1 seul).
+  Rejeu complet sur la branche (main 3045da8fe1 + HORAIRES-MINUTES + ce lot) : 210 scenarios,
+  tous verts sauf cy_s1 I-deux-courriels (rouge aussi sur main : depend de l'heure du rejeu) et le cas H
+  ci-dessous. (Au rejeu du lot 1 seul, vt_admin K-mesure etait rouge sous charge, sur main aussi ; il
+  est vert ici.)
+  Corrige le 04/12 : le cas H supposait que le creneau publie d'abord passait devant l'autre ; les deux
+  sont publies dans la meme transaction (meme publiee_at), l'egalite se tranche sur l'identifiant tire
+  au hasard. Le cas prend maintenant celui qui est derriere, le fait demander, et verifie qu'il y reste.
+
+Mesures (EXPLAIN ANALYZE BUFFERS, 400 candidates, 12 creneaux publies, 30 demandes vivantes ; machine
+partagee par 4 agents, charge 3,5 a 9 : bruit de plusieurs dizaines de ms)
+  Cinq tours entrelaces main / lot 1 / lot 2, 04/12, charge 3,5 a 9. Mediane (plage) :
+  vitrine_pour_eleve sans voeu (15) : main 337 ms (320-400) ; lot 1 356 ms (328-686) ; lot 2 363 ms
+    (336-444). Tampons : 6 598 ; 6 610 ; 6 698.
+  vitrine_pour_eleve, voeu 17:00 (10) : main 432 ms ; lot 1 411 ms ; lot 2 409 ms.
+  vitrine_profil_direction (9) : main 338 ms ; lot 1 336 ms ; lot 2 362 ms. Tampons 11 109 ; 11 144 ;
+    11 238.
+  choisir_carte_vitrine, transaction annulee (9) : main 303 ms ; lot 1 320 ms ; lot 2 341 ms. Tampons
+    5 205 ; 5 235 ; 5 374.
+  Le cout du lot : le comptage des demandes (private.cy_demandes_par_jeton), 7,3 a 7,6 ms par appel
+  (auto_explain imbrique), un appel pour les cartes et un pour les cellules ; +88 a +139 tampons.
+  Tout reste sous 1 s.
+
+Ecrans (tests widget, donnees de demonstration, sans serveur)
+  CAPTURE_DIR=docs/current/captures/E2E/VT-DEMANDE-RANG/2026-12-03 \
+    flutter test --no-pub test/capture/vt_demande_rang_capture_test.dart
+  famille_<etat>_* : etape des places de « Choisir un creneau » : chargement, contenu (badge « Ce creneau
+    ouvre plus vite »), vide, erreur, hors_ligne ; 390, 1280, 1440 en francais clair, 390 et 1440 en arabe
+    sombre.
+  direction_* : « Creneaux de la vitrine » (profil), meme vues.
+  carte_320_* (04/12) : la carte seule a 320 px, texte x1 et x2, francais clair et arabe sombre, avec
+    « Dernieres places », « Choisie » et le badge ensemble.
+  Corrige le 04/12 : a 320 px, la ligne du haut de la carte debordait de 119 px (texte x1) des que
+  « Dernieres places » et « Choisie » s'y trouvaient ensemble ; le defaut existait avant ce lot. Les deux
+  pastilles passent dans un Wrap ; la ligne d'etat aussi (etat + badge). Prouve par les tests widget
+  (aucune exception de debordement) et par les 4 captures relues.
+
+Tests locaux (04/12) : test/features/parcours_offres (ouvre_plus_vite_test, 8), test/parcours,
+  champ_heure, admin_demandes_creneaux, coupe_mots_4, admin_offres, vitrine_direction, test/i18n,
+  test/garde, test/core/i18n, garde_fous ; dart analyze --fatal-infos sans remarque.

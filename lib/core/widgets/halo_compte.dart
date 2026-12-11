@@ -55,6 +55,10 @@ class EtatHaloCompte {
   /// salle avec Yasmine », « Rejoindre la salle ») et [agir] le geste de
   /// l'ecran qui sait entrer (le meme que son bouton) ; [chemin] est l'ecran
   /// de ce bouton, lu si le geste manque.
+  ///
+  /// C1-FENETRE : de T-20 a T-5, seule l'avant-salle est ouverte ; aucun
+  /// halo de la salle ne s'allume (`halo_salle.dart` rend `null`). Ce halo
+  /// dit toujours « la salle est ouverte ».
   EtatHaloCompte.salle({
     required this.action,
     required this.chemin,

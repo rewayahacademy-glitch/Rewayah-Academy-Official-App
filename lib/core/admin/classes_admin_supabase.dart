@@ -134,6 +134,8 @@ ClasseListee classeListeeJson(Map<String, dynamic> l) {
       creneau: Creneau(
         jour: _entier(l['weekday']),
         heure: _entier(l['hour_local']),
+        // HORAIRES-MINUTES : rendue depuis 20261210216000, 0 avant.
+        minute: _entier(l['minute_local']),
         fuseau: l['timezone_iana'] as String? ?? 'Europe/Paris',
       ),
       nombreMembres: _entier(l['nombre_membres']),

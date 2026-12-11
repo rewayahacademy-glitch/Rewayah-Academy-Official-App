@@ -99,6 +99,59 @@ void main() {
     );
   });
 
+  test('CY-E2 : la minute de chaque jour se lit (CY-S2), sinon l heure '
+      'pile', () {
+    final ContrePropositionFamille? c = ContrePropositionFamille.depuisJson(
+      <String, Object?>{
+        'jours': <Object?>[2, 4],
+        'heures_locales': <Object?>[19, 19],
+        'minutes_locales': <Object?>[30, 45],
+      },
+    );
+    expect(c!.minutes, <int>[30, 45]);
+    expect(c.minuteAu(0), 30);
+    expect(c.minuteAu(1), 45);
+    expect(c.minuteAu(2), 0);
+    // Avant CY-S2, ou une liste qui ne correspond pas : l'heure pile.
+    final ContrePropositionFamille? sans = ContrePropositionFamille.depuisJson(
+      <String, Object?>{
+        'jours': <Object?>[2, 4],
+        'heures_locales': <Object?>[19, 19],
+        'minutes_locales': <Object?>[30],
+      },
+    );
+    expect(sans!.minutes, isEmpty);
+    expect(sans.minuteAu(0), 0);
+    // Une minute hors bornes ne s'affiche jamais.
+    expect(
+      const ContrePropositionFamille(
+        jours: <int>[2],
+        heures: <int>[19],
+        minutes: <int>[75],
+      ).minuteAu(0),
+      0,
+    );
+  });
+
+  testWidgets('CY-E2 : l autre creneau dit la minute (19:30)', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      _demande(
+        contre: const ContrePropositionFamille(
+          jours: <int>[2, 4],
+          heures: <int>[19, 19],
+          minutes: <int>[30, 30],
+        ),
+      ),
+      surcharges: <Override>[
+        portContrePropositionProvider.overrideWithValue(_FauxReponse()),
+      ],
+    );
+    expect(find.textContaining('19:30'), findsOneWidget);
+  });
+
   testWidgets('prise en charge : « La direction etudie votre demande »', (
     WidgetTester tester,
   ) async {

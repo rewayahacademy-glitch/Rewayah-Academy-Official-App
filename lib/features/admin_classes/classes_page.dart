@@ -48,6 +48,7 @@ import '../../core/widgets/controle_segmente.dart' show Segment;
 import '../../core/widgets/data_collection.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/filter_pill.dart';
+import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
@@ -64,6 +65,7 @@ import '../creneaux/plages.dart' show jourCapitalise;
 import 'libelles_classes.dart';
 import 'ligne_vers_classe.dart';
 import 'par_horaire_classes.dart';
+import 'reglages_classes.dart';
 import 'vues_classes.dart';
 
 /// La presentation de la page : la meme liste vue de trois facons.
@@ -110,6 +112,9 @@ class ClassesPage extends ConsumerStatefulWidget {
 
   /// La cle du bouton de la projection.
   static const Key cleProjection = ValueKey<String>('classes-projection');
+
+  /// « Reglages des classes » (CL-SANS-PROF), avec la capacite seulement.
+  static const Key cleReglages = ValueKey<String>('classes-reglages');
 
   /// La cle de la recherche.
   static const Key cleRecherche = ValueKey<String>('classes-recherche');
@@ -610,6 +615,23 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     onPress: () => unawaited(context.push<void>(Routes.adminClassesProjection)),
   );
 
+  /// « Reglages des classes » (CL-SANS-PROF) : rendu seulement avec la
+  /// capacite que les deux gestes exigent.
+  bool get _peutRegler =>
+      ref
+          .watch(capacitesDirectionProvider)
+          .value
+          ?.a(CapaciteDirection.reglagesMixiteEnfants) ??
+      false;
+
+  Widget _boutonReglages() => BoutonIcone(
+    key: ClassesPage.cleReglages,
+    icone: AppIcons.reglages,
+    forme: FormeBoutonIcone.carre,
+    libelle: t.ge.classes.reglages.action,
+    onPress: () => ouvrirReglagesClasses(context),
+  );
+
   Widget _boutonCreer() => ActionPrincipale(
     key: ClassesPage.cleCreer,
     libelle: t.ge.classes.creer,
@@ -650,6 +672,19 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
           Ecart.vMd,
           if (actifs.isNotEmpty) ...<Widget>[
             FiltresActifs(filtres: actifs, onToutEffacer: _toutEffacer),
+            Ecart.vMd,
+          ],
+          // Au telephone, « Reglages des classes » en lien, sous les filtres.
+          if (_peutRegler) ...<Widget>[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LienFleche(
+                key: ClassesPage.cleReglages,
+                libelle: t.ge.classes.reglages.action,
+                alignerEnDebut: true,
+                onPress: () => ouvrirReglagesClasses(context),
+              ),
+            ),
             Ecart.vMd,
           ],
         ] else ...<Widget>[
@@ -747,6 +782,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   List<Widget> _actionsEntete(bool bureau, int retenus) => <Widget>[
     if (bureau) ...<Widget>[
       _boutonFiltres(retenus),
+      if (_peutRegler) _boutonReglages(),
       _boutonProjection(),
       _boutonCreer(),
     ],
@@ -978,6 +1014,13 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
 
 // ------------------------------------------------------------------ vues
 
+/// CL-SANS-PROF : vrai quand la colonne Enseignant dit deja « Sans
+/// enseignant » ; la phase n'est alors pas redite a cote du nom.
+bool _phaseDiteParEnseignant(LigneClasse c) =>
+    c.phase == PhaseClasse.sansEnseignant &&
+    !c.fermee &&
+    nomEnseignantClasse(c) == null;
+
 /// La liste en tableau (cartes sur telephone) : `DataCollection`, le composant
 /// des listes de la direction.
 class _Tableau extends ConsumerWidget {
@@ -1045,13 +1088,19 @@ class _Tableau extends ConsumerWidget {
           role: RoleColonne.identifiante,
           flex: bureau ? 6 : 3,
           texte: nomDeClasse,
-          // Au bureau : le cercle, le nom, la phase dessous.
+          // Au bureau : le cercle, le nom, la phase a cote. CL-SANS-PROF :
+          // « Sans enseignant » n'y est pas redit, la colonne Enseignant le
+          // dit deja. A cote du nom, cette pastille debordait la colonne a
+          // 1280 et 1366 ; sous le nom, elle grandissait chaque ligne (plus
+          // que 9 lignes entieres a 1440 x 900, LISTES-1 en veut 10).
           rendu: bureau
               ? (BuildContext _, LigneClasse c) => AvatarNom.enLigne(
                   prenom: c.libelle,
                   nom: nomDeClasse(c),
                   diametre: AppAvatar.petit,
-                  fin: PastillePhase(phase: c.phase),
+                  fin: _phaseDiteParEnseignant(c)
+                      ? null
+                      : PastillePhase(phase: c.phase),
                 )
               : null,
         ),
@@ -1072,12 +1121,12 @@ class _Tableau extends ConsumerWidget {
           texte: (LigneClasse c) => c.fermee
               ? ''
               : (nomEnseignantClasse(c) ?? t.ge.classes.sansEnseignant),
-          // Au telephone, le texte et le pays : une pastille a cote du nom ne
+          // Au telephone, le texte seul : une pastille a cote du nom ne
           // tient pas a 320.
           rendu: (BuildContext _, LigneClasse c) {
             if (c.fermee) return const SizedBox.shrink();
             final String? ens = nomEnseignantClasse(c);
-            if (ens != null) return EnseignantEtPays(classe: c);
+            if (ens != null) return EnseignantDeLaClasse(classe: c);
             if (!bureau) return Text(t.ge.classes.sansEnseignant);
             return Align(
               alignment: AlignmentDirectional.centerStart,

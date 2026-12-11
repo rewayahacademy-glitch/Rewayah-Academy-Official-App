@@ -48,6 +48,7 @@ import '../../core/widgets/languette_bord.dart';
 import '../tc_mushaf/fleches_page_mushaf.dart';
 import '../tc_mushaf/page_madina_15.dart' show ratioHauteurPageMadina15;
 import 'actions_seance.dart';
+import 'annonce_geste.dart' show EviteParAnnonce;
 import 'commandes_pedagogiques.dart';
 import 'dock_seance.dart';
 import 'dynamique_chrono.dart';
@@ -60,6 +61,7 @@ import 'surface_page_fixe.dart';
 import 'telephone_enseignant.dart';
 import 'vignette_video.dart';
 import 'vue_seance.dart';
+import 'zone_protegee.dart' show ReserveFinSeance;
 import 'zone_support.dart'
     show ZoneSupport, coteFlechesSalle, modeSceneDe, surfaceAMontrer;
 
@@ -1132,31 +1134,35 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
           // DYNAMIQUE-CHRONO-2 (relecture du 13/11/2026) : la capsule ne se
           // rend pas tant que la Dynamique chrono est depliee par-dessus ;
           // elle revient quand la barre se replie.
-          final Widget laCapsule = CacheSousDynamique(
-            child: _profil
-                ? KeyedSubtree(
-                    key: _cleProfil,
-                    child: ProfilTelephone(vue: vue, onReduire: _replier),
-                  )
-                : Center(
-                    child: CapsuleVideoTelephone(
-                      vue: vue,
-                      onDeplier: _deplierProfil,
-                      onRevenirPage: revenirPage,
-                      oeil: !sceneDevant || revenirPage != null,
-                      // RUBAN-TELEPHONE (MODES-AFFICHAGE §4) : en mode
-                      // Document ou Tableau, l'eleve qui recite ; en mode
-                      // Classe il est deja dans la grille (une personne, un
-                      // cadre) : l'enseignant lui-meme.
-                      recitant: sceneDevant ? null : media?.identiteRecitant,
-                      nomRecitant: vue.recitantPrenom,
-                      // SORTIE-SALLE, Q1 : seulement si l'appel continue hors
-                      // de l'ecran ; jamais en Interface guidee.
-                      onReduireSalle: vue.role == RoleSeance.guidee
-                          ? null
-                          : actions.onRetour,
+          // VIDEO-SOBRE (arbitrage du pilote du 04/12/2026) : l'annonce ne
+          // passe jamais sous la capsule ; elle se pose dessous.
+          final Widget laCapsule = EviteParAnnonce(
+            child: CacheSousDynamique(
+              child: _profil
+                  ? KeyedSubtree(
+                      key: _cleProfil,
+                      child: ProfilTelephone(vue: vue, onReduire: _replier),
+                    )
+                  : Center(
+                      child: CapsuleVideoTelephone(
+                        vue: vue,
+                        onDeplier: _deplierProfil,
+                        onRevenirPage: revenirPage,
+                        oeil: !sceneDevant || revenirPage != null,
+                        // RUBAN-TELEPHONE (MODES-AFFICHAGE §4) : en mode
+                        // Document ou Tableau, l'eleve qui recite ; en mode
+                        // Classe il est deja dans la grille (une personne, un
+                        // cadre) : l'enseignant lui-meme.
+                        recitant: sceneDevant ? null : media?.identiteRecitant,
+                        nomRecitant: vue.recitantPrenom,
+                        // SORTIE-SALLE, Q1 : seulement si l'appel continue hors
+                        // de l'ecran ; jamais en Interface guidee.
+                        onReduireSalle: vue.role == RoleSeance.guidee
+                            ? null
+                            : actions.onRetour,
+                      ),
                     ),
-                  ),
+            ),
           );
           final Widget capsuleEnHaut = PositionedDirectional(
             top: 0,
@@ -1216,6 +1222,11 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       haut,
+                      // FERMETURE-15, second passage (point 3) : la place de
+                      // la phrase de la fin, sous le haut, au-dessus des
+                      // visages ; sans elle, la phrase tombait sous le
+                      // dernier visage, sur la barre des commandes.
+                      const ReserveFinSeance(),
                       Expanded(
                         child: SafeArea(
                           top: false,
@@ -2816,6 +2827,7 @@ class _Bas extends StatelessWidget {
       actions: actions,
       microOuvert: local.microOuvert,
       cameraAllumee: local.cameraAllumee,
+      imageRetenue: local.imageRetenue,
       agrandi: local.agrandi,
       statutEnTete: statutEnTete,
       plus:

@@ -16,6 +16,7 @@ import '../../core/seance_famille/seance_famille.dart';
 import '../../core/tc_groupe/concierge_seance.dart' show refusEntreeProvider;
 import '../../core/tc_horloge/horloge_vivante.dart';
 import '../../core/tc_horloge/session_clock_vm.dart';
+import '../../core/video/pre_vol.dart' show seuleAvantSalleOuverte;
 import '../acces_finance/acces_finance.dart'
     show OuvertureSeances, accesEleveProvider, ouvertureSeances;
 import '../classe_tuteur/rejoindre_avec_eleve.dart'
@@ -65,6 +66,28 @@ class SalleDeLEleve {
 
   /// Vrai quand l'eleve peut entrer maintenant.
   bool get rejoignable => parSeance || parClasse;
+
+  /// C1-FENETRE (revue adverse, 03/12/2026, points 2 et 3) : vrai quand la
+  /// salle est REELLEMENT ouverte a [maintenantServeurUtc], c'est-a-dire
+  /// rejoignable et pas seulement en avant-salle (de T-20 a T-5, seul l'essai
+  /// de la camera et du micro l'est). Par la seance : son debut ; par la
+  /// Classe (seance pas encore creee) : son horloge. Un instant ou une heure
+  /// inconnus ne prouvent rien : faux, aucun halo vert sans preuve.
+  bool reellementOuverte(DateTime? maintenantServeurUtc) {
+    if (!rejoignable) return false;
+    final SeanceFamille? s = seance;
+    if (parSeance) {
+      if (s == null || maintenantServeurUtc == null) return false;
+      return !seuleAvantSalleOuverte(
+        s.debutUtc.toUtc().difference(maintenantServeurUtc.toUtc()),
+      );
+    }
+    final SessionClockVM? h = horlogeClasse;
+    if (h == null) return false;
+    if (h.phase != PhaseSeance.salleOuverte) return true;
+    final Duration? restant = h.restant;
+    return restant != null && !seuleAvantSalleOuverte(restant);
+  }
 }
 
 /// La salle d'un eleve du foyer, **seule source** de « salle rejoignable »
@@ -118,8 +141,11 @@ final ProviderFamily<SalleDeLEleve, CleSalleEleve> salleDeLEleveProvider =
     });
 
 /// Le premier eleve du foyer (dans l'ordre stable des profils) dont la salle
-/// est rejoignable, avec cette salle ; `null` quand aucune ne l'est, ou que
-/// les profils ne se lisent pas encore.
+/// est REELLEMENT ouverte ([SalleDeLEleve.reellementOuverte] : pas seulement
+/// l'avant-salle de T-20 a T-5), avec cette salle ; `null` quand aucune ne
+/// l'est, ou que les profils ne se lisent pas encore. Le filtre est dans la
+/// boucle (revue adverse, 03/12/2026, point 3) : l'essai d'un premier enfant
+/// ne cache pas la salle ouverte d'un second.
 final ProviderFamily<
   ({ProfilEleveFoyer eleve, SalleDeLEleve salle})?,
   DateTime?
@@ -139,7 +165,9 @@ salleOuverteDuFoyerProvider = Provider.autoDispose
             maintenantServeurUtc: maintenantServeurUtc,
           )),
         );
-        if (salle.rejoignable) return (eleve: eleve, salle: salle);
+        if (salle.reellementOuverte(maintenantServeurUtc)) {
+          return (eleve: eleve, salle: salle);
+        }
       }
       return null;
     });

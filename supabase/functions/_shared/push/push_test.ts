@@ -203,6 +203,14 @@ const NOUVEAUX = [
 const RECRUTEMENT = [
   'bienvenue_equipe', 'retenu_entretien', 'entretien_reserve', 'entretien_rappel', 'entretien_tenu', 'entretien_a_replanifier',
 ]
+// CY-S1 / CY-S2 (03/12/2026) : le cycle d'une demande de creneau. Leur contrainte est posee par une migration qui
+// relit la contrainte en place (CY-S1, 20261210207000 : `%s OR evenement = ANY (ARRAY[...])`) : la liste est donc ecrite
+// ici, comme celle du recrutement.
+const CYCLE_DIRECTION = [
+  'creneaux_nouvelles_demandes', 'creneaux_classe_peut_ouvrir', 'creneaux_demande_attend', 'creneaux_resume_matin',
+  'creneaux_reponse_famille', 'creneaux_demande_annulee',
+]
+const CYCLE_FAMILLE = ['demande_prise_en_charge', 'creneau_contre_propose', 'places_disponibles', 'premier_cours_demain']
 const EVENEMENTS = [
   'seance_annulee', 'seance_deplacee', 'enseignante_absente', 'remplacement_propose', 'remplacement_pris',
   'remplacement_designe_admin', 'remplacement_pre_alerte', 'remplacement_avertissement', 'remplacement_inutile',
@@ -210,7 +218,8 @@ const EVENEMENTS = [
   'classe_supprimee', 'enseignant_affecte', 'tout_est_pret', 'premier_cours_demain', 'enseignant_change', 'eleve_inscrit', 'eleve_retire', 'demande_recue',
   'demande_close', 'demande_presentation', 'controle_mission_attribuee', 'controle_mission_non_controlee',
   'paiement_relance', 'acces_suspendu_paiement', 'acces_retabli_paiement', 'paiement_recu', 'remboursement_effectue',
-  'litige_ouvert', 'litige_clos', 'message_academie_eleve', ...NOUVEAUX, ...RECRUTEMENT,
+  'litige_ouvert', 'litige_clos', 'message_academie_eleve', ...NOUVEAUX, ...RECRUTEMENT, ...CYCLE_DIRECTION,
+  ...CYCLE_FAMILLE.filter((e) => e !== 'premier_cours_demain'),
 ]
 const PORTEES = ['direction', 'comptable', 'soi', 'foyer', 'classe', 'heure_ete', 'heure_hiver', 'heure_classe', 'conversion_refusee', null]
 const EMOJI = /\p{Extended_Pictographic}/u
@@ -502,7 +511,7 @@ async function evenementsQuiPeuventPousser(): Promise<Set<string>> {
       // RECRUTEMENT ci-dessus.
       if (liste.length === 0) continue
       assert(liste.length > 30, `${nom} : liste d'evenements trop courte (${liste.length})`)
-      return new Set([...liste, ...RECRUTEMENT])
+      return new Set([...liste, ...RECRUTEMENT, ...CYCLE_DIRECTION, ...CYCLE_FAMILLE])
     }
   }
   throw new Error('aucune contrainte notifications_evenement_check litterale trouvee')
@@ -552,4 +561,33 @@ Deno.test('creneau_change : le push de l annonce du changement d heure', () => {
   assertEquals(texteDuPush('creneau_change', 'foyer', 'fr', 1).texte,
     'L\'horaire de la classe change : consultez le nouvel horaire dans l\'application.')
   assert(texteDuPush('creneau_change', 'conversion_refusee', 'fr', 1).texte.includes('La Mecque'))
+})
+
+// CY-S2 (03/12/2026) : les neuf evenements du cycle d'une demande de creneau ont leur texte propre, en francais et en
+// arabe ; la direction et la famille ne lisent pas la meme phrase ; sur l'ecran verrouille, ni nombre (une alerte
+// regroupee pousse une fois, a la premiere, et sa phrase reste vraie quel que soit le nombre), ni heure, ni prenom.
+Deno.test('textes du cycle d une demande de creneau : direction et famille, FR et AR', () => {
+  const lire = (e: string, l: string) => texteDuPush(e, null, l, 1).texte
+  const vus = new Set<string>()
+  for (const e of [...CYCLE_DIRECTION, ...CYCLE_FAMILLE]) {
+    assert(TEXTES[e], `${e} sans texte`)
+    for (const l of ['fr', 'ar']) {
+      const t = lire(e, l)
+      assertNotEquals(t, GENERIQUE[l as 'fr' | 'ar'], `${e}/${l} : texte generique`)
+      assert(!/\d/.test(t), `${e}/${l} : un nombre ou une heure sur l'ecran verrouille`)
+      assert(!vus.has(t), `${e}/${l} : meme phrase qu'un autre evenement`)
+      vus.add(t)
+    }
+  }
+  // La famille est vouvoyee et lit ce qu'elle a a faire ; la direction lit le fait, jamais « votre demande ».
+  for (const e of CYCLE_FAMILLE) assert(/vous|votre|\p{L}+ez\b/iu.test(lire(e, 'fr')), `${e} : la famille est vouvoyee`)
+  for (const e of CYCLE_DIRECTION) assert(!/votre demande/i.test(lire(e, 'fr')), `${e} : phrase de la famille`)
+  assertEquals(lire('demande_prise_en_charge', 'fr'),
+    'La direction étudie votre demande de créneau : suivez-la dans l\'application.')
+  assertEquals(lire('creneau_contre_propose', 'fr'),
+    'La direction vous propose un autre créneau : répondez dans l\'application avant l\'échéance.')
+  // R11 : jamais le nombre de familles, dans aucune langue.
+  for (const e of [...CYCLE_DIRECTION, ...CYCLE_FAMILLE]) {
+    assert(!/familles|أسر\b/.test(lire(e, 'fr') + lire(e, 'ar')), `${e} : nombre de familles`)
+  }
 })

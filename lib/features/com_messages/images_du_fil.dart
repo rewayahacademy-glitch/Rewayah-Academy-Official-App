@@ -2,6 +2,7 @@
 // du port des Messages metier. Un seul assemblage, pour tous les ecrans qui
 // posent un `FilContextuel`.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/age_eleve.dart';
@@ -9,7 +10,16 @@ import 'port_messages_metier.dart';
 
 /// Les adresses d'images d'un fil, lues par le port : les miniatures en UNE
 /// demande par fil, l'image complete a l'ouverture.
-class SourceImagesPort implements SourceImagesFil {
+///
+/// C3 PHOTOS DU CHAT (03/12/2026) : elle rend aussi les octets par le serveur
+/// quand le port le sait ([OctetsImagesMessages]) ; sinon `null`.
+class SourceImagesPort
+    implements
+        SourceImagesFil,
+        SecoursImagesFil,
+        EcouteImagesFil,
+        AbandonImagesFil,
+        DepotsEnAttenteFil {
   /// Cree la source du fil [filId].
   const SourceImagesPort(this._port, this.filId);
 
@@ -24,14 +34,95 @@ class SourceImagesPort implements SourceImagesFil {
 
   @override
   Future<AdresseImage?> image(String imageId) => _port.urlImage(filId, imageId);
+
+  @override
+  Future<AdresseImage?> octetsMiniature(String imageId) {
+    final PortMessagesMetier port = _port;
+    return port is OctetsImagesMessages
+        ? (port as OctetsImagesMessages).octetsMiniature(filId, imageId)
+        : Future<AdresseImage?>.value();
+  }
+
+  @override
+  AdresseImage? miniatureGardee(String imageId) {
+    final PortMessagesMetier port = _port;
+    return port is OctetsImagesMessages
+        ? (port as OctetsImagesMessages).octetsMiniatureGardes(filId, imageId)
+        : null;
+  }
+
+  @override
+  Listenable get octetsArrives {
+    final PortMessagesMetier port = _port;
+    return port is OctetsImagesMessages
+        ? (port as OctetsImagesMessages).octetsArrives
+        : const _Silence();
+  }
+
+  @override
+  AdresseImage? octetsGardes(String imageId) {
+    final PortMessagesMetier port = _port;
+    if (port is! OctetsImagesMessages) return null;
+    final OctetsImagesMessages o = port as OctetsImagesMessages;
+    return o.octetsMiniatureGardes(filId, imageId) ??
+        o.octetsImageGardes(filId, imageId);
+  }
+
+  @override
+  Future<Duration?> ageDepot(String imageId) {
+    final PortMessagesMetier port = _port;
+    return port is OctetsImagesMessages
+        ? (port as OctetsImagesMessages).ageDepotImage(imageId)
+        : Future<Duration?>.value();
+  }
+
+  @override
+  Future<IssueAbandon> abandonnerDepot(String imageId) {
+    final PortMessagesMetier port = _port;
+    return port is OctetsImagesMessages
+        ? (port as OctetsImagesMessages).abandonnerDepotImage(imageId)
+        : Future<IssueAbandon>.error(
+            const EchecImage(RefusImage.demandeInvalide),
+          );
+  }
+
+  @override
+  void abandonnerImage(String imageId) {
+    final PortMessagesMetier port = _port;
+    if (port is OctetsImagesMessages) {
+      (port as OctetsImagesMessages).abandonnerOctetsImage(filId, imageId);
+    }
+  }
+
+  @override
+  Future<AdresseImage?> octetsImage(String imageId) {
+    final PortMessagesMetier port = _port;
+    return port is OctetsImagesMessages
+        ? (port as OctetsImagesMessages).octetsImage(filId, imageId)
+        : Future<AdresseImage?>.value();
+  }
+}
+
+/// Rien n'arrive jamais (un port sans secours).
+class _Silence implements Listenable {
+  const _Silence();
+
+  @override
+  void addListener(VoidCallback listener) {}
+
+  @override
+  void removeListener(VoidCallback listener) {}
 }
 
 /// Les trois branchements d'un fil : adresses, coeurs, envoi d'une image.
 class ImagesDuFil {
   /// Assemble les branchements du fil [filId].
-  ImagesDuFil(PortMessagesMetier port, this.filId, {required this.peutJoindre})
-    : _port = port,
-      source = SourceImagesPort(port, filId);
+  ImagesDuFil(
+    PortMessagesMetier port,
+    this.filId, {
+    required this.peutJoindre,
+  }) : _port = port,
+       source = SourceImagesPort(port, filId);
 
   final PortMessagesMetier _port;
 

@@ -359,6 +359,49 @@ export const TEXTES: Record<string, Ligne> = {
     fr: 'Votre entretien n\'a pas eu lieu : choisissez un autre moment dans l\'application.',
     ar: 'لم تُعقد مقابلتكم: اختاروا موعدًا آخر في التطبيق.',
   },
+
+  // CY-S2 (03/12/2026) : le cycle d'une demande de creneau. Memes mots que les
+  // notifications de l'application (cle cy.notifications) ; ni prenom, ni
+  // nombre de familles, ni heure sur l'ecran verrouille. Les alertes de la
+  // direction sont regroupees dans l'application (une seule ligne mise a jour) :
+  // le push part une fois, a la premiere, et sa phrase reste vraie quel que soit
+  // le nombre.
+  creneaux_nouvelles_demandes: {
+    fr: 'Une nouvelle demande de créneau est à traiter : examinez-la dans l\'application.',
+    ar: 'طلب موعد جديد بانتظار المعالجة: ادرسوه في التطبيق.',
+  },
+  creneaux_classe_peut_ouvrir: {
+    fr: 'Un créneau a assez de demandes : la classe peut ouvrir, consultez-le dans l\'application.',
+    ar: 'لموعدٍ طلبات كافية ويمكن فتح الفصل: اطّلعوا عليه في التطبيق.',
+  },
+  creneaux_demande_attend: {
+    fr: 'Une ou plusieurs demandes de créneau attendent leur prise en charge : ouvrez la liste dans l\'application.',
+    ar: 'طلب موعد أو أكثر ينتظر التكفّل: افتحوا القائمة في التطبيق.',
+  },
+  creneaux_resume_matin: {
+    fr: 'Le point du matin sur les demandes de créneaux est prêt : consultez-le dans l\'application.',
+    ar: 'ملخص الصباح لطلبات المواعيد جاهز: اطّلعوا عليه في التطبيق.',
+  },
+  creneaux_reponse_famille: {
+    fr: 'Une famille a répondu au créneau proposé : consultez sa réponse dans l\'application.',
+    ar: 'أجابت أسرة عن الموعد المقترح: اطّلعوا على جوابها في التطبيق.',
+  },
+  creneaux_demande_annulee: {
+    fr: 'Une famille a retiré une demande déjà prise en charge : consultez la liste dans l\'application.',
+    ar: 'سحبت أسرة طلبًا كان قيد المتابعة: اطّلعوا على القائمة في التطبيق.',
+  },
+  demande_prise_en_charge: {
+    fr: 'La direction étudie votre demande de créneau : suivez-la dans l\'application.',
+    ar: 'تدرس الإدارة طلب الموعد الخاص بكم: تابعوه في التطبيق.',
+  },
+  creneau_contre_propose: {
+    fr: 'La direction vous propose un autre créneau : répondez dans l\'application avant l\'échéance.',
+    ar: 'تقترح عليكم الإدارة موعدًا آخر: أجيبوا في التطبيق قبل انقضاء المهلة.',
+  },
+  places_disponibles: {
+    fr: 'Des places sont libres dans la vitrine : choisissez un créneau dans l\'application.',
+    ar: 'توجد مقاعد متاحة في الواجهة: اختاروا موعدًا في التطبيق.',
+  },
 }
 
 export const GENERIQUE: Record<Langue, string> = {

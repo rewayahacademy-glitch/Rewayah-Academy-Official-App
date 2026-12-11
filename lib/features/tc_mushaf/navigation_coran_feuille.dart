@@ -33,9 +33,14 @@ class FeuilleNavigationCoran extends ConsumerStatefulWidget {
   /// Cree la feuille.
   const FeuilleNavigationCoran({
     required this.onAller,
+    required this.saisie,
     this.onAPropos,
     super.key,
   });
+
+  /// La saisie, posee dans l'en-tete fixe de la feuille (FLUIDITE-2) : elle
+  /// reste en haut quand on fait defiler les resultats ou les sourates.
+  final TextEditingController saisie;
 
   /// Appele avec la page choisie.
   final void Function(int page) onAller;
@@ -52,12 +57,39 @@ class FeuilleNavigationCoran extends ConsumerStatefulWidget {
     BuildContext context, {
     required void Function(int page) onAller,
     VoidCallback? onAPropos,
-  }) => AppBottomSheet.ouvrir<void>(
-    context,
-    titre: t.tc.coran.navigation.titre,
-    constructeur: (BuildContext context) =>
-        FeuilleNavigationCoran(onAller: onAller, onAPropos: onAPropos),
-  );
+  }) {
+    final TextEditingController saisie = TextEditingController();
+    return AppBottomSheet.ouvrir<void>(
+      context,
+      titre: t.tc.coran.navigation.titre,
+      // FLUIDITE-2 (directeur, 03/12/2026) : la feuille garde sa hauteur
+      // quand les resultats changent, et la recherche reste en haut.
+      hauteurPleine: true,
+      rechercheFixe: saisie,
+      enteteFixe: (BuildContext _) => LibererAvecLaFeuille(
+        objets: <ChangeNotifier>[saisie],
+        child: TextField(
+          controller: saisie,
+          // SOMMAIRE-SOURATES : plus de clavier ouvert d'office, il cachait
+          // la table des sourates au telephone. On touche le champ pour
+          // chercher, ou une sourate pour y aller.
+          textInputAction: TextInputAction.search,
+          // Arbitrage du pilote du 04/12/2026 (revue finale de #821, point
+          // 3c) : l'aide reste dans le champ, comme sur `main`.
+          decoration: InputDecoration(
+            labelText: t.tc.coran.navigation.champ,
+            helperText: t.tc.coran.navigation.indice,
+            helperMaxLines: 2,
+          ),
+        ),
+      ),
+      constructeur: (BuildContext context) => FeuilleNavigationCoran(
+        onAller: onAller,
+        onAPropos: onAPropos,
+        saisie: saisie,
+      ),
+    );
+  }
 
   @override
   ConsumerState<FeuilleNavigationCoran> createState() =>
@@ -66,14 +98,30 @@ class FeuilleNavigationCoran extends ConsumerStatefulWidget {
 
 class _FeuilleNavigationCoranEtat
     extends ConsumerState<FeuilleNavigationCoran> {
-  final TextEditingController _saisie = TextEditingController();
   List<ResultatRechercheCoran> _resultats = const <ResultatRechercheCoran>[];
   bool _aCherche = false;
+  String _derniere = '';
+
+  @override
+  void initState() {
+    super.initState();
+    widget.saisie.addListener(_surSaisie);
+  }
 
   @override
   void dispose() {
-    _saisie.dispose();
+    // Permis meme si l'en-tete a deja libere la saisie.
+    widget.saisie.removeListener(_surSaisie);
     super.dispose();
+  }
+
+  /// La saisie change (frappe, effacement) : on cherche. Un simple
+  /// deplacement du curseur ne relance rien.
+  void _surSaisie() {
+    final String texte = widget.saisie.text;
+    if (texte == _derniere) return;
+    _derniere = texte;
+    _chercher(texte);
   }
 
   Future<void> _chercher(String requete) async {
@@ -98,21 +146,6 @@ class _FeuilleNavigationCoranEtat
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        TextField(
-          controller: _saisie,
-          // SOMMAIRE-SOURATES : plus de clavier ouvert d'office, il cachait
-          // la table des sourates au telephone. On touche le champ pour
-          // chercher, ou une sourate pour y aller.
-          textInputAction: TextInputAction.search,
-          decoration: InputDecoration(
-            labelText: t.tc.coran.navigation.champ,
-            helperText: t.tc.coran.navigation.indice,
-            helperMaxLines: 2,
-          ),
-          onChanged: _chercher,
-          onSubmitted: _chercher,
-        ),
-        const SizedBox(height: AppSpacing.md),
         Text(
           t.tc.coran.navigation.limite,
           style: palette.inkMuted.applyTo(

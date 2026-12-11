@@ -25,6 +25,8 @@ import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/tc_horloge/port_horloge_seance.dart'
+    show depassementClasseProvider;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/video/pre_vol.dart' show seuilOuvertureSalle;
@@ -37,6 +39,10 @@ import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/point_rappel.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../accueil_famille/ancre_horloge_serveur.dart'
+    show AncreServeur, ancreServeurMesureeProvider;
+import '../accueil_famille/bascule_serveur.dart'
+    show heureServeurParAncre, serveurAuMoment;
 import '../attente_classe/entree_presentation_classes.dart';
 import '../com_messages/entree_messages_contexte.dart';
 import '../journee/journee_page.dart'
@@ -231,12 +237,23 @@ class MesClassesPage extends ConsumerWidget {
       // Mes classes (directeur, 30/10/2026) : l'ordre se recalcule a chaque
       // bascule (ouverture a T-20, debut, fin) et a chaque minute, sans
       // recharger.
+      // C1-FENETRE (revue du pilote, 04/12/2026, point 1) : T-5 a l'heure du
+      // serveur, lue dans l'ancre (une seule lecture par session).
+      final AncreServeur? ancre = ref.watch(ancreServeurMesureeProvider).value;
       corps = CadenceSeance(
         lire: ref.watch(maintenantJourneeProvider),
         instants: <DateTime>[
           for (final SeanceEnseignant s in seances)
-            ...basculesSeance(s.debut, s.fin),
+            ...basculesSeance(
+              s.debut,
+              s.fin,
+              grace: ref.watch(depassementClasseProvider(s.groupeId)),
+            ),
         ],
+        entreesServeur: <DateTime>[
+          for (final SeanceEnseignant s in seances) entreeSeance(s.debut),
+        ],
+        heureServeur: heureServeurParAncre(ancre),
         constructeur: (DateTime maintenant) {
           final List<ClasseListee> lignes = classesTriees(
             groupes: groupes.requireValue,
@@ -263,6 +280,7 @@ class MesClassesPage extends ConsumerWidget {
                   key: const ValueKey<String>('classes-a-la-une'),
                   classe: une,
                   maintenant: maintenant,
+                  ancre: ancre,
                   onOuvrir: appui(une),
                 ),
               if (une != null && autres.isNotEmpty) Ecart.vSection,
@@ -270,7 +288,12 @@ class MesClassesPage extends ConsumerWidget {
                 GroupeReglages(
                   lignes: <LigneRubrique>[
                     for (final ClasseListee l in autres)
-                      _ligne(l, maintenant, appui(l)),
+                      _ligne(
+                        l,
+                        maintenant,
+                        appui(l),
+                        (String? g) => ref.read(depassementClasseProvider(g)),
+                      ),
                   ],
                 ),
             ],
@@ -316,7 +339,11 @@ class MesClassesPage extends ConsumerWidget {
 
 /// L'etat du bouton d'une Classe a [maintenant] (CTA-FIN-1, `ctaSeance`) :
 /// le seuil d'ouverture est [seuilOuvertureSalle], la source unique.
-CtaSeance? _cta(ClasseListee l, DateTime maintenant) {
+CtaSeance? _cta(
+  ClasseListee l,
+  DateTime maintenant,
+  Duration Function(String? groupeId) graceDe,
+) {
   final SeanceEnseignant? s = l.seance;
   return s == null
       ? null
@@ -325,6 +352,7 @@ CtaSeance? _cta(ClasseListee l, DateTime maintenant) {
           maintenant,
           fenetreAcces: seuilOuvertureSalle,
           graceApresFin: graceApresFin,
+          graceDe: graceDe,
         );
 }
 
@@ -383,8 +411,9 @@ LigneRubrique _ligne(
   ClasseListee l,
   DateTime maintenant,
   VoidCallback? onPress,
+  Duration Function(String? groupeId) graceDe,
 ) {
-  final bool enDirect = _cta(l, maintenant)?.enDirect ?? false;
+  final bool enDirect = _cta(l, maintenant, graceDe)?.enDirect ?? false;
   // COUPE-MOTS-2 : chaque ligne de la legende dans un isolat a sens detecte.
   return LigneRubrique(
     libelle: l.groupe.libelle,
@@ -408,13 +437,14 @@ LigneRubrique _ligne(
 /// carte a elle (K-55, separee de la liste par un ecart), avec « Rejoindre la
 /// salle » seulement quand la salle est ouverte (CTA-FIN-1). C'est le seul
 /// bouton plein de l'ecran (K-56) ; avant l'ouverture, la carte n'en a pas.
-class ClasseALaUne extends StatelessWidget {
+class ClasseALaUne extends ConsumerWidget {
   /// Cree la carte.
   const ClasseALaUne({
     required this.classe,
     required this.maintenant,
     super.key,
     this.onOuvrir,
+    this.ancre,
   });
 
   /// La Classe.
@@ -423,19 +453,39 @@ class ClasseALaUne extends StatelessWidget {
   /// L'heure de l'ecran.
   final DateTime maintenant;
 
+  /// L'ecart « serveur moins appareil » mesure par l'ancre, ou `null` : sans
+  /// lui, le bouton dit « Essayer » jusqu'au debut (C1-FENETRE, point 1).
+  final AncreServeur? ancre;
+
   /// Ouvre la Classe ; `null` pour une Classe sans destination.
   final VoidCallback? onOuvrir;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
-    final CtaSeance? cta = _cta(classe, maintenant);
+    final CtaSeance? brut = _cta(
+      classe,
+      maintenant,
+      (String? g) => ref.watch(depassementClasseProvider(g)),
+    );
+    final SeanceEnseignant? s0 = classe.seance;
+    final CtaSeance? cta = brut == null || s0 == null
+        ? brut
+        : ctaSelonServeur(
+            brut,
+            debut: s0.debut,
+            maintenantAppareil: maintenant,
+            maintenantServeur: serveurAuMoment(ancre, maintenant),
+          );
     final bool enDirect = cta?.enDirect ?? false;
     final SeanceEnseignant? seance = classe.seance;
     final String groupeId = classe.groupe.id;
     final bool rejoindre =
         cta?.etat == EtatCtaSeance.rejoindre && seance != null;
+    // C1-FENETRE (revue du pilote, 04/12/2026, point 2) : de T-20 a T-5, le
+    // bouton dit ce qu'il fait ; « Rejoindre la salle » a T-5.
+    final bool essai = cta?.essaiSeulement ?? false;
     return AppCard(
       dominante: true,
       onPress: onOuvrir,
@@ -443,10 +493,14 @@ class ClasseALaUne extends StatelessWidget {
       actions: rejoindre
           ? ActionPrincipale(
               key: const ValueKey<String>('classes-rejoindre'),
-              libelle: t.enseignant.journee.rejoindreSalle,
-              libelleSemantique: t.enseignant.journee.rejoindreSalleLecteur(
-                classe: classe.groupe.libelle,
-              ),
+              libelle: essai
+                  ? t.avantSalle.essayerBouton
+                  : t.enseignant.journee.rejoindreSalle,
+              libelleSemantique: essai
+                  ? t.avantSalle.essayerLecteur(classe: classe.groupe.libelle)
+                  : t.enseignant.journee.rejoindreSalleLecteur(
+                      classe: classe.groupe.libelle,
+                    ),
               pleineLargeur: true,
               onPress: () {
                 final GoRouter routeur = GoRouter.of(context);

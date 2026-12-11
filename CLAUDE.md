@@ -4,6 +4,10 @@ Application de cours de Coran en visio par **classes stables** (groupe, horaire 
 enseignant attitré). Remise à plat documentaire du 23 septembre 2026 : les seules
 spécifications actives sont dans `docs/current/`. Tout le reste est archivé.
 
+## PAUSE (directeur, 04/12/2026) : rien de nouveau avant le jeudi 10/12/2026, sauf ordre « réactiver »
+
+Tout ce qui n'est pas commencé attend le jeudi 10/12/2026 ou l'ordre du directeur. Seul chantier ouvert : **les inscriptions bloquées et la relance des comptes sans profil** (non prouvé réglé : 71 comptes sans profil lus le 04/12). La liste complète, pour ne rien perdre : `docs/current/EN-PAUSE-JUSQU-A-JEUDI-2026-12-10.md`.
+
 ## Mission en cours, décision du directeur du 24/10/2026 : Boucle 1 avant tout
 
 Tant que `docs/current/BOUCLE-1_PLAN_2026-10-24.md` n'a pas ses quatre phrases vraies, ce plan
@@ -31,6 +35,8 @@ boucle ou répète une erreur passée, l'agent le dit avant d'obéir, avec le fa
 
 | Tâche | Lire |
 | :--- | :--- |
+| **Refonte des espaces à partir des maquettes (directeur, 04/12/2026) : on garde TOUS les détails existants (couleur de chaque profil, paiement, navigation et ses spécificités…), on ne prend des maquettes que le layout et le style global** | `docs/current/REFONTE-ESPACES/LOTS-MAQUETTES-SUITE-2026-12-04.md` |
+| **ALERTE (directeur, 01/12/2026 : « Pour tout ce qui reste à faire, il faut le mettre sur GitHub pour les prochains agents ») : ce qui reste à faire, dans l'ordre ; en tête, créer une classe et placer des élèves SANS enseignant (aujourd'hui impossible), puis la salle et la vidéo (coûts), les documents, et l'harmonisation des parcours élève, enseignant, direction de l'inscription à la création de classe** | `docs/current/RESTE-A-FAIRE-2026-12-01.md`, puis `docs/current/GESTION-CLASSES/CYCLE-DEMANDE-CRENEAU.md` (le cycle complet d'une demande de créneau : la référence de toute fonctionnalité qui touche la vitrine, les demandes, les notifications) et `docs/current/GESTION-CLASSES/VT-STOCK.md`. Règle du directeur (01/12) : une vision globale de chaque fonctionnalité (famille, enseignant, direction, notifications, volumes) AVANT tout code |
 | **ALERTE (directeur, 28/11/2026, vidéo : « je tourne en rond ») : refonte totale de la gestion des élèves. Les personnes pas encore acceptées sortent de la liste officielle (« Arrivées »), l'effectif officiel devient « Élèves », avec affectation à une classe depuis le dossier ; ensuite le même modèle pour l'équipe** | `docs/current/GESTION-ELEVES/LIRE_D_ABORD.md`, puis **`ETUDE-DOMAINE.md`** (famille, états, 33 situations, paiement, barre latérale, ordre des chantiers, 28 décisions ; relu par Fable), puis `SUIVI.md` (huit cases par lot, une preuve par case) et `CAHIERS-AGENTS.md`. Maquettes : `docs/current/GESTION-ELEVES/maquettes/gestion-eleves.html`. **Aucun chantier ne démarre avant les réponses datées du directeur au §11 de l'étude.** Aucune nouvelle page à côté d'une ancienne : le lot qui livre redirige l'ancienne adresse |
 | **ALERTE À TRAITER DANS LES JOURS QUI VIENNENT (directeur, 21/11/2026 : « pour la contradiction guide/app il faut le mentionner où les prochains agents le verront pour que ça soit traité ») : le guide de l'enseignant, en ligne depuis le 21/11, promet ce que l'application ne fait pas** | `docs/current/CANDIDATURES/LETTRE-CANDIDATS/REGLES-NOUVELLES.md`. Les plus graves, **contraires** à une règle écrite : **P1** part de l'enseignant « environ 45 % » pour les enfants (47 % pour tous dans `DECISION-TARIFS`) ; **P2** élève absent payé à moitié (`absence_eleve_payee: false`) ; **P3** montants en dollars donnés aux candidats (pourcentages seulement depuis le 22/10) ; **L1** l'arabe langue de cours (refusé le 22/10). Puis les **absents** : A2 avertissements avant perte de la classe, A5 enseigner ailleurs permis, A6 sortie de plus de 30 s signalée à la direction, P5 montant minimum versé au remplaçant. Pour chaque ligne : demander au directeur de trancher (le guide change, ou la règle et le code changent), écrire la décision datée dans la source nommée, puis coder, et fermer la ligne avec le numéro de PR. Le premier agent qui touche à la paie, aux langues, au remplacement ou au guide pose la question au directeur avant toute autre chose |
 | **ALERTE (directeur, 21/11/2026, « j'ai tout détesté ») : la page « Personnes », son bureau, est à refaire** | `docs/current/PARCOURS-ENSEIGNANT/RESTE-A-FAIRE.md` §0 bis : aperçu inutile (photo, ce qui manque, badge vert « complet », synthèse pour agir sans ouvrir le dossier), liste coupée qui n'affiche que 4 à 5 lignes sur un 14 pouces, vues et filtres en menus déroulants sur la ligne des onglets, « Personnes » doit s'ouvrir d'un clic depuis la barre réduite. Montrer des références au directeur avant de coder. **Règle répétée depuis 3 mois (21/11/2026) : sur ordinateur, jamais une carte ou une colonne de téléphone étirée sur toute la largeur** ; vérifier chaque écran à 1280 et 1440 avant de dire qu'il est fini |
@@ -129,7 +135,10 @@ flutter test
 dart run tool/verifier_jetons.dart
 dart run tool/verifier_branchement.dart
 dart run tool/verifier_conversations.dart
+dart run tool/trier_libelles_sources.dart --verifier
 ```
+
+`tool/libelles_sources.json` est trié par clé (#833) : après un ajout, `dart run tool/trier_libelles_sources.dart` ; en cas de conflit de fusion sur ce fichier, prendre la version de `main` puis `dart run tool/trier_libelles_sources.dart --union <version de la PR>`.
 
 `verifier_branchement` (décision du 01/11/2026, `docs/current/DECISION-BRANCHEMENT-2026-11-01.md`) :
 aucun fichier de `lib/` sans chemin depuis `lib/main.dart`, hors `tool/branchement_tolere.txt`, qui

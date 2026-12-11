@@ -21,6 +21,7 @@ library;
 
 import '../domain/enums.dart';
 import '../tc_horloge/fenetre_seance.dart';
+import '../video/pre_vol.dart' show seuleAvantSalleOuverte;
 import 'modeles_enseignant.dart';
 
 /// Le sens du bouton principal d'une seance.
@@ -46,7 +47,11 @@ enum EtatCtaSeance {
 /// L'etat du bouton, avec ce qu'il faut pour la pastille.
 class CtaSeance {
   /// Cree un etat de bouton.
-  const CtaSeance({required this.etat, required this.enDirect});
+  const CtaSeance({
+    required this.etat,
+    required this.enDirect,
+    this.essaiSeulement = false,
+  });
 
   /// Le sens du bouton.
   final EtatCtaSeance etat;
@@ -54,6 +59,11 @@ class CtaSeance {
   /// Vrai quand la seance se tient (de T0 a la fermeture de la salle,
   /// prolongation comprise) : la pastille « En direct » se montre.
   final bool enDirect;
+
+  /// C1-FENETRE (revue du pilote, 04/12/2026, point 2) : vrai de T-20 a T-5,
+  /// quand [etat] vaut [EtatCtaSeance.rejoindre] mais que seule l'avant-salle
+  /// est ouverte : le bouton dit « Essayer la camera et le micro ».
+  final bool essaiSeulement;
 }
 
 /// Ce que la base dit de la salle, a partir du statut de la seance.
@@ -105,9 +115,12 @@ CtaSeance ctaSeance({
       etat: EtatCtaSeance.preparer,
       enDirect: false,
     ),
-    PhaseSeance.salleOuverte || PhaseSeance.attenteAvantT0 => const CtaSeance(
+    PhaseSeance.salleOuverte || PhaseSeance.attenteAvantT0 => CtaSeance(
       etat: EtatCtaSeance.rejoindre,
       enDirect: false,
+      essaiSeulement:
+          phase == PhaseSeance.salleOuverte &&
+          seuleAvantSalleOuverte(fenetre.debutUtc.difference(instant)),
     ),
     PhaseSeance.enCours || PhaseSeance.prolongee => const CtaSeance(
       etat: EtatCtaSeance.rejoindre,
@@ -122,12 +135,35 @@ CtaSeance ctaSeance({
   };
 }
 
+/// C1-FENETRE (revue du pilote, 04/12/2026, point 1) : « Essayer la camera et
+/// le micro » ou « Rejoindre la salle » se decide a l'heure du SERVEUR
+/// ([maintenantServeur], l'ancre deja mesuree), jamais a celle de l'appareil
+/// ([maintenantAppareil], qui ne sert qu'aux autres etats). Sans heure du
+/// serveur, le bouton dit « Essayer » jusqu'au debut : le serveur decide a
+/// l'appui. Un bouton autre que « Rejoindre », ou deja « En direct », reste
+/// tel quel.
+CtaSeance ctaSelonServeur(
+  CtaSeance cta, {
+  required DateTime debut,
+  required DateTime maintenantAppareil,
+  required DateTime? maintenantServeur,
+}) {
+  if (cta.etat != EtatCtaSeance.rejoindre || cta.enDirect) return cta;
+  final bool essai = maintenantServeur == null
+      ? debut.toUtc().isAfter(maintenantAppareil.toUtc())
+      : seuleAvantSalleOuverte(
+          debut.toUtc().difference(maintenantServeur.toUtc()),
+        );
+  return CtaSeance(etat: cta.etat, enDirect: false, essaiSeulement: essai);
+}
+
 /// Le meme calcul, depuis une [SeanceEnseignant].
 CtaSeance ctaDeSeance(
   SeanceEnseignant seance,
   DateTime maintenant, {
   required Duration fenetreAcces,
   required Duration graceApresFin,
+  Duration Function(String? groupeId)? graceDe,
 }) => ctaSeance(
   maintenant: maintenant,
   debut: seance.debut,
@@ -137,7 +173,8 @@ CtaSeance ctaDeSeance(
   cahierDepose: seance.cahierAJour,
   statut: seance.statut,
   fenetreAcces: fenetreAcces,
-  graceApresFin: graceApresFin,
+  // S08 : le depassement reglage de la Classe, quand il est lu ; sinon le repli.
+  graceApresFin: graceDe?.call(seance.groupeId) ?? graceApresFin,
 );
 
 /// La seance que la carte « Prochaine seance » doit montrer.
@@ -158,7 +195,10 @@ SeanceEnseignant? seanceDeLaCarte(
   DateTime maintenant, {
   required Duration fenetreAcces,
   required Duration graceApresFin,
+  Duration Function(String? groupeId)? graceDe,
 }) {
+  Duration graceDeLaSeance(SeanceEnseignant s) =>
+      graceDe?.call(s.groupeId) ?? graceApresFin;
   final List<SeanceEnseignant> retenues =
       <SeanceEnseignant>[
         for (final SeanceEnseignant s in seances)
@@ -166,7 +206,8 @@ SeanceEnseignant? seanceDeLaCarte(
               s.statut != StatutSeance.enseignantAbsent &&
               // Un cours sans seance en base, fini sans que personne n'y
               // entre, n'a ni cahier ni salle : il quitte la carte.
-              !(s.aCreer && !maintenant.isBefore(s.fin.add(graceApresFin))))
+              !(s.aCreer &&
+                  !maintenant.isBefore(s.fin.add(graceDeLaSeance(s)))))
             s,
       ]..sort(
         (SeanceEnseignant a, SeanceEnseignant b) => a.debut.compareTo(b.debut),
@@ -177,6 +218,7 @@ SeanceEnseignant? seanceDeLaCarte(
     maintenant,
     fenetreAcces: fenetreAcces,
     graceApresFin: graceApresFin,
+    graceDe: graceDe,
   );
   bool memeJour(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;

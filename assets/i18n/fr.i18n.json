@@ -164,9 +164,6 @@
       "clair": "Thème clair",
       "sombre": "Thème sombre"
     },
-    "demarrage": {
-      "ouverture": "Ouverture de Rewayah"
-    },
     "fuseaux": {
       "europeParis": "Paris",
       "europeZurich": "Zurich",
@@ -494,6 +491,8 @@
     "coran": {
       "indisponible": "La page du Coran ne s'affiche pas sur cet appareil",
       "indisponibleDetail": "L'écriture de l'édition de Médine n'a pas pu se charger. Réessayez\u00a0; si rien ne change, prévenez la direction.",
+      "indisponibleDetailEleve": "L'écriture de l'édition de Médine n'a pas pu se charger. Réessayez ; si rien ne change, dites-le à votre enseignant.",
+      "indisponibleDetailEleveTu": "L'écriture de l'édition de Médine n'a pas pu se charger. Réessaie ; si rien ne change, dis-le à ton enseignant.",
       "titrePage": "Le Coran, édition de Médine"
     },
     "preparation": {
@@ -976,7 +975,7 @@
       "statut": {
         "connecte": "Connecté",
         "pasEncoreConnecte": "Pas encore connecté",
-        "connexionInterrompue": "Connexion interrompue"
+        "connexionInterrompue": "Connexion perdue"
       }
     },
     "fin": {
@@ -1064,6 +1063,25 @@
       "seanceTerminee": "La séance est terminée.",
       "seanceTermineeDetail": "La salle est fermée. Vous pouvez revenir à l'accueil."
     },
+    "finSeance": {
+      "entendreCloche": "Entendre la cloche",
+      "finieTitre": "La séance est finie.",
+      "fermeA": "La salle ferme à {heure}.",
+      "fermeDansTitre(plural)": {
+        "one": "La salle ferme dans {n}\u00a0minute",
+        "other": "La salle ferme dans {n}\u00a0minutes"
+      },
+      "fermeDansMoinsUneMinute": "La salle ferme dans moins d'une minute",
+      "fermeDansCinq": "À {heure}, la salle se ferme pour toute la classe.",
+      "compteTitre(plural)": {
+        "one": "La salle ferme dans {n}\u00a0s",
+        "other": "La salle ferme dans {n}\u00a0s"
+      },
+      "compteEnseignant": "Ensuite, votre écran de fin de séance s'ouvre.",
+      "compteClasse": "La séance se termine.",
+      "compteSemantique": "La salle ferme dans moins d'une minute.",
+      "coupureTitre": "La salle se ferme."
+    },
     "gestes": {
       "menu": "Gestes pour {prenom}",
       "couperMicro": "Couper le micro {dePrenom}",
@@ -1120,6 +1138,8 @@
     "voirVideoEnGrand": "Voir la vidéo en grand",
     "revenirALaPage": "Revenir à la page",
     "seulEleveDetail": "Restez sur cet écran. Vous le verrez apparaître.",
+    "seulEleveInterrompu": "La connexion de votre élève est perdue",
+    "seulEleveInterrompuDetail": "Il peut revenir de lui-même. Restez sur cet écran.",
     "seulObservation": "Personne n'est encore entré dans cette salle",
     "seulObservationDetail": "Le cours n'a pas commencé, ou il est déjà terminé.",
     "refusAcces": "Ce cours ne vous est pas ouvert en ce moment",
@@ -1208,7 +1228,7 @@
     "suspendu": "Votre compte est suspendu.",
     "contacterAcademie": "Contacter l'académie",
     "deposeLe": "Déposé le {date}",
-    "delai": "La vérification prend en général moins de 48 heures.",
+    "delai": "La direction vous écrit dès que la vérification est faite.",
     "aFournir": "À fournir",
     "pieceIdentite": "Une pièce d'identité",
     "signatureContrat": "La signature du contrat",
@@ -1333,6 +1353,22 @@
     "ou": "ou",
     "lienEnvoye": "Lien envoyé",
     "lienEnvoyeDetail": "Ouvrez le message envoyé à {courriel}, puis suivez le lien. Vous pouvez laisser cette page ouverte.",
+    "integre": {
+      "avantTitre": "Restez sur cette page",
+      "avantPhrase": "Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres\u00a0: revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, où vos réponses ne sont pas.",
+      "avantPhraseConnexion": "Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres\u00a0: revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici.",
+      "apresTitre": "Saisissez le code ici, pas le lien",
+      "apresPhrase": "Ouvrez le message, copiez le code à 6 chiffres, puis revenez sur cette page. Le lien du message s'ouvrirait dans un autre navigateur, où vos réponses ne sont pas.",
+      "apresPhraseConnexion": "Ouvrez le message, copiez le code à 6 chiffres, puis revenez sur cette page. Le lien du message s'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici.",
+      "accesDit": "Dernière étape\u00a0: à quelle adresse puis-je envoyer votre code\u00a0?",
+      "envoyeDit": "Le code est parti. Revenez sur cette page pour le saisir.",
+      "recevoirCode": "Recevoir le code",
+      "renvoyerCode": "Renvoyer le code",
+      "envoiCode": "Envoi du code…",
+      "codeEnvoye": "Code envoyé",
+      "envoyeDetail": "Le message envoyé à {courriel} contient un code à 6 chiffres.",
+      "renvoyeCode": "Un nouveau code est parti à {courriel}. Utilisez celui du message le plus récent."
+    },
     "changerAdresse": "Utiliser une autre adresse",
     "erreurCourriel": "Cette adresse ne semble pas valide.",
     "erreurEnvoi": "L'envoi n'a pas abouti. Réessayez dans un instant.",
@@ -1349,7 +1385,11 @@
       "valider": "Valider le code",
       "erreurLongueur": "Il manque des chiffres : le code en compte 6. Saisissez-le en entier, tel qu'il figure dans le message le plus récent.",
       "erreurCode": "Ce code n'est pas bon ou n'est plus valable. Vérifiez le message le plus récent, ou demandez un nouveau lien.",
-      "erreurReseau": "La vérification n'a pas abouti, sans doute faute de connexion. Réessayez dans un instant."
+      "erreurReseau": "La vérification n'a pas abouti, sans doute faute de connexion. Réessayez dans un instant.",
+      "sansSuite": "Votre code a bien été accepté, mais la page ne s'est pas ouverte. Rechargez la page pour entrer, sans saisir de nouveau code.",
+      "titreSeul": "Saisissez le code reçu",
+      "aideSeul": "Le code à 6 chiffres est dans le message le plus récent.",
+      "erreurCodeSeul": "Ce code n'est pas bon ou n'est plus valable. Vérifiez le message le plus récent, ou demandez un nouveau code."
     },
     "revoirReponses": "Revoir mes réponses",
     "inscriptionFermee": "Les inscriptions se font pour l'instant sur invitation. Vous avez proposé votre candidature pour enseigner ? Vous recevrez un courriel personnel de notre part : vous n'avez rien à faire. Vous êtes une famille ? Les inscriptions rouvrent bientôt.",
@@ -1545,7 +1585,10 @@
       "enseignerDescription": "Déposer votre candidature d'enseignant. L'académie l'étudie avant toute classe.",
       "enseignerExemple": "vous avez reçu une invitation de l'académie par courriel.",
       "espaceEnseignant": "Candidature d'enseignant",
-      "espaceEleve": "Inscription d'un élève"
+      "espaceEleve": "Inscription d'un élève",
+      "ailleursTitre": "Vous avez déjà répondu aux questions\u00a0?",
+      "ailleursPhrase": "Si vous avez répondu dans une application (Facebook, Instagram…) ou dans un autre navigateur, vos réponses y sont restées et ne sont pas arrivées ici. Votre compte est prêt\u00a0: reprenez les questions ici, environ deux minutes.",
+      "ailleursReprendre": "Reprendre les questions"
     },
     "recap": {
       "usage": "Type de compte",
@@ -1807,7 +1850,6 @@
       "demoSansTexte": "Le texte du Coran n'est pas chargé dans la démonstration",
       "demoSansTexteDetail": "Ce n'est pas une panne\u00a0: la démonstration ne contient pas le texte. Tu n'as rien à faire. Dans l'application, le Coran s'ouvre ici, à ta page, et tes réglages de lecture restent enregistrés.",
       "demoSansTexteDetailVous": "Ce n'est pas une panne\u00a0: la démonstration ne contient pas le texte. Vous n'avez rien à faire. Dans l'application, le Coran s'ouvre ici, à votre page, et vos réglages de lecture restent enregistrés.",
-      "indisponibleDetailVous": "Dès que le réseau revient, votre page se rouvre ici.",
       "absentDetailVous": "Le texte n'a pas été installé sur cette page. Signalez-le\u00a0: ce n'est pas vous."
     },
     "maClasse": {
@@ -3308,7 +3350,7 @@
         "cadreDetail": "Le cadre dit ce que l'académie enseigne et comment. Vous le lisez en entier, puis vous l'acceptez.",
         "accordsDetail": "Le contrat d'enseignant, l'avis sur les visites de contrôle et le code de conduite. Vous les lisez et vous les acceptez sur une seule page.",
         "pieceDetail": "Une photo nette de votre passeport ou de votre carte d'identité, en cours de validité. Exemple : la page qui porte votre photo, entière et sans reflet.",
-        "photoDetail": "Une photo de vous, de face. Elle sert à vous présenter aux familles, seulement avec votre accord.",
+        "photoDetail": "Une photo de vous, de face. Dans l'application, elle vous présente aux familles et aux élèves, sur la page «\u00a0Nos enseignants\u00a0». Hors de l'application, seulement avec votre accord.",
         "reponsesDetail": "Vos langues, votre récitation, vos disponibilités et votre versement. Vous pouvez enregistrer et revenir plus tard."
       },
       "praxis": {
@@ -3330,18 +3372,14 @@
       "messages": {
         "intro": "Écrivez à l'académie : elle vous répond ici.",
         "vide": "La messagerie s'ouvrira ici dès que votre candidature sera enregistrée.",
-        "sections": {"libelle": "Rubriques des messages", "messages": "Messages", "annonces": "Annonces", "savoir": "À savoir"},
+        "sections": {"libelle": "Rubriques des messages", "messages": "Messages", "annonces": "Annonces"},
         "nonLus(plural, param=n)": {"one": "{n} message non lu", "other": "{n} messages non lus"},
-        "annonces": {"lire": "Lire l'annonce\u00a0: {titre}", "vide": "Aucune annonce pour l'instant. Les annonces de la direction s'afficheront ici."},
-        "savoir": {"intro": "Les réponses aux questions des candidats, quand la direction les publiera."}
+        "annonces": {"lire": "Lire l'annonce\u00a0: {titre}", "vide": "Aucune annonce pour l'instant. Les annonces de la direction s'afficheront ici."}
       },
       "academie": {
         "titre": "L'académie",
         "annoncesVide": "Aucune annonce pour l'instant. Les annonces de l'académie s'afficheront ici.",
         "savoirTitre": "Ce qu'il faut savoir",
-        "cours": "Le déroulement des cours",
-        "entretiens": "L'organisation des entretiens",
-        "bientot": "S'affichera ici quand la direction le rendra public.",
         "reglages": "Réglages",
         "reglagesLegende": "Langue, versement, retrait de la candidature"
       },
@@ -6350,6 +6388,7 @@
         "jour": "Jour",
         "heure": "Heure",
         "heureValeur": "{heure}:00",
+        "heureMinuteValeur": "{heure}:{minutes}",
         "fuseauEnseignant": "Heures lues dans le fuseau {fuseau}, celui de l'enseignant.",
         "fuseauDefaut": "Heures lues dans le fuseau {fuseau}, retenu par défaut.",
         "fuseauNonTransmis": "Heures lues dans le fuseau {fuseau}, celui que le serveur retient pour l'instant. Le fuseau de l'enseignant sera pris en compte dès que le serveur l'acceptera.",
@@ -6372,7 +6411,21 @@
         "manqueEnseignantGenreInconnu": "{nom} n'a pas de genre renseigné dans son profil\u00a0: aucune classe ne peut lui être confiée. Choisissez une autre personne dans la liste.",
         "manqueListeEnseignants": "La liste des enseignants n'est pas encore à jour, donc l'enseignant choisi n'a pas pu être vérifié\u00a0: attendez qu'elle s'affiche, puis pressez de nouveau.",
         "horsLigne": "La classe pourra être créée quand la connexion sera revenue. Vos choix restent affichés.",
-        "seuilHorsLigne": "Le seuil pourra être enregistré quand la connexion sera revenue. Votre choix reste affiché."
+        "seuilHorsLigne": "Le seuil pourra être enregistré quand la connexion sera revenue. Votre choix reste affiché.",
+        "titreEnseignantChoix": "Enseignant de la classe",
+        "avecEnseignant": "Avec son enseignant",
+        "avecEnseignantDetail": "Vous le choisissez dans la liste ci-dessous\u00a0: les séances de la classe sont posées dès sa création.",
+        "sansEnseignant": "Sans enseignant pour l'instant",
+        "sansEnseignantDetail": "La classe attend son enseignant\u00a0: vous y placez déjà des élèves, et aucune séance n'a lieu avant que vous l'affectiez depuis la fiche de la classe.",
+        "sansEnseignantPhrase": "La classe sera créée «\u00a0En attente d'enseignant\u00a0». Les familles des élèves placés y voient «\u00a0Classe confirmée, enseignant à venir\u00a0», et aucune facture ne part pour cette classe tant qu'elle attend son premier enseignant."
+      },
+      "affecter": {
+        "action": "Affecter un enseignant",
+        "titre": "Affecter un enseignant",
+        "intro": "La classe {nom} attend son enseignant. Dès qu'il est affecté, ses séances sont posées et les familles reçoivent la date de la première séance.",
+        "aide": "Seul un enseignant qui a déclaré une disponibilité à l'horaire de la classe peut la prendre.",
+        "envoyer": "Affecter l'enseignant",
+        "nonConfirme": "L'affectation n'est pas confirmée\u00a0: la réponse du serveur n'est pas arrivée. Pressez de nouveau\u00a0: rien ne sera fait deux fois."
       }
     },
     "offres": {
@@ -9807,6 +9860,13 @@
     "accessibilite": "Accessibilité",
     "animations": "Réduire les animations",
     "animationsDetail": "Limite les mouvements à l'écran",
+    "mouvementEtat": {
+      "systeme": "Votre appareil demande de réduire les animations : l'application les réduit.",
+      "reduceMotion": "Votre appareil demande de réduire les mouvements : l'application réduit les animations.",
+      "preference": "Vous avez choisi « Réduire les animations » : l'application les réduit.",
+      "deuxSources": "Votre appareil et votre choix « Réduire les animations » demandent tous deux de réduire les animations : l'application les réduit. Tant que l'appareil le demande, couper ce choix n'y change rien.",
+      "aucune": "Aucune demande de réduire les animations n'est détectée sur cet appareil : l'application les joue."
+    },
     "effets": "Réduire les effets",
     "effetsDetail": "Limite les transparences et les ombres",
     "lisibiliteDetail": "La taille du texte suit le réglage de votre appareil.",
@@ -9916,6 +9976,7 @@
         "fuseau": "Fuseau des séances",
         "fuseauIndisponible": "Non chargé",
         "fuseauAppareil": "Heure de cet appareil",
+        "pays": "Pays",
         "note": "Ces informations sont tenues par l'académie. Elles ne se modifient pas encore depuis l'application.",
         "modifier": "Modifier mes informations",
         "enregistrer": "Enregistrer",
@@ -10393,7 +10454,6 @@
       "reprendreDetail": "Tu en étais page {page}",
       "chargement": "Le texte arrive",
       "indisponible": "Le texte n'a pas pu être chargé",
-      "indisponibleDetail": "Dès que le réseau revient, ta page se rouvre ici.",
       "reessayer": "Réessayer",
       "absent": "Cette page est vide",
       "absentDetail": "Le texte n'a pas été installé sur cette page. Signale-le\u00a0: ce n'est pas toi.",
@@ -10530,7 +10590,14 @@
       "acces": "Accès",
       "aucunEnfant": "Aucun enfant dans le foyer",
       "aucunEnfantDetail": "Ajoutez votre premier enfant pour commencer.",
-      "erreur": "Le foyer n'a pas pu être lu en entier. Réessayez dans un instant."
+      "erreur": "Le foyer n'a pas pu être lu en entier. Réessayez dans un instant.",
+      "classeAttente": {
+        "titre": "Classe confirmée, enseignant à venir",
+        "phrase": "{prenom} a sa place dans la classe {classe}. Son enseignant n'est pas encore choisi\u00a0: la première séance vous sera annoncée dès qu'il le sera.",
+        "horaire": "Horaire",
+        "erreur": "La classe n'a pas pu être lue. Réessayez dans un instant.",
+        "sansDonnees": "La classe n'a pas pu être lue"
+      }
     },
     "reglages": {
       "titre": "Réglages par enfant",
@@ -10901,7 +10968,7 @@
     },
     "photo": {
       "titre": "Photo professionnelle",
-      "aide": "Votre photo est obligatoire\u00a0: les familles ne confient pas leurs enfants à un inconnu sur internet. Elle est visible des familles de vos élèves.",
+      "aide": "Votre photo est obligatoire\u00a0: les familles ne confient pas leurs enfants à un inconnu sur internet. Dans l'application, elle est visible des familles et des élèves, sur la page «\u00a0Nos enseignants\u00a0» et dans vos classes.",
       "obligatoireLecteur": "Photo obligatoire",
       "voile": "Une photo avec le niqab est acceptée.",
       "notice": "N'utilisez pas votre pièce d'identité.",
@@ -11075,8 +11142,6 @@
       "sourateDetail": "Sourate {numero} · {versets} versets",
       "souratesIndisponibles": "La liste des sourates n'a pas pu être lue",
       "souratesIndisponiblesDetail": "Ce que votre classe voit n'a pas changé. Réessayez.",
-      "pageIndisponible": "Cette page n'a pas pu être lue",
-      "pageIndisponibleDetail": "Le texte n'est pas arrivé jusqu'ici. Votre classe voit toujours la page présentée.",
       "corpusAbsent": "Le texte du Coran n'est pas installé",
       "corpusAbsentDetail": "Il n'y a rien à présenter.",
       "echecPresentation": "Ce verset n'a pas pu être situé dans le mushaf. Rien n'a été envoyé à votre classe.",
@@ -11152,6 +11217,7 @@
       "statutPresents": "Présents {nombre}",
       "statutAbsents": "Absents {nombre}",
       "statutEnRetard": "En retard {nombre}",
+      "statutAConfirmer": "À confirmer {nombre}",
       "performance": "Performance",
       "faiblesses": "Faiblesses",
       "niveauARevoir": "À renforcer",
@@ -11990,6 +12056,57 @@
       }
     },
     "coran": {
+      "echecPage": {
+        "titreArrivee": "La page {page} n'est pas arrivée",
+        "titreServeur": "La page {page} ne s'ouvre pas pour l'instant",
+        "titreIntegrite": "La page {page} n'a pas pu être vérifiée",
+        "titreHorsLigne": "La page {page} n'est pas encore gardée sur cet appareil",
+        "reseau": "Ton appareil n'a pas pu la recevoir\u00a0: le réseau est peut-être lent ou coupé. Réessaie.",
+        "reseauVous": "Votre appareil n'a pas pu la recevoir\u00a0: le réseau est peut-être lent ou coupé. Réessayez.",
+        "serveur": "L'académie a reçu ta demande mais n'a pas pu donner la page. Ce n'est pas ton réseau. Réessaie dans un instant\u00a0; si rien ne change, dis-le à ton enseignant.",
+        "integrite": "Le fichier reçu n'est pas celui attendu\u00a0; il n'a pas été utilisé. Réessaie\u00a0; si rien ne change, dis-le à ton enseignant.",
+        "serveurEleveVous": "L'académie a reçu votre demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Réessayez dans un instant ; si rien ne change, dites-le à votre enseignant.",
+        "integriteEleveVous": "Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, dites-le à votre enseignant.",
+        "inconnue": "Réessaie.",
+        "inconnueVous": "Réessayez.",
+        "horsLigne": "Les pages déjà ouvertes restent lisibles. Celle-ci s'ouvrira d'elle-même quand le réseau reviendra.",
+        "horsLigneVous": "Les pages déjà ouvertes restent lisibles. Celle-ci s'ouvrira d'elle-même quand le réseau reviendra.",
+        "salleReseau": "Votre appareil n'a pas pu recevoir la page\u00a0: le réseau est peut-être lent ou coupé. Le cours continue. Réessayez.",
+        "salleServeur": "L'académie a reçu la demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Le cours continue. Réessayez dans un instant\u00a0; si rien ne change, prévenez la direction.",
+        "salleIntegrite": "Le fichier reçu n'est pas celui attendu\u00a0; il n'a pas été utilisé. Le cours continue. Réessayez\u00a0; si rien ne change, prévenez la direction.",
+        "salleInconnue": "Le cours continue. Réessayez.",
+        "salleTitreHorsLigne": "Vous êtes hors ligne",
+        "salleHorsLigne": "La page {page} s'affichera d'elle-même quand le réseau reviendra.",
+        "compositionTitre": "La page {page} est arrivée sans sa composition de Médine",
+        "compositionReseau": "Le texte est là, mais la composition n'a pas pu être téléchargée\u00a0: le réseau est peut-être lent ou coupé. Le cours continue. Réessayez.",
+        "compositionServeur": "Le texte est là, mais l'académie n'a pas pu donner la composition. Ce n'est pas votre réseau. Le cours continue. Réessayez\u00a0; si rien ne change, prévenez la direction.",
+        "compositionIntegrite": "Le texte est là, mais la composition reçue n'est pas celle attendue\u00a0; elle n'a pas été utilisée. Le cours continue. Réessayez\u00a0; si rien ne change, prévenez la direction.",
+        "compositionInconnue": "Le texte est là, mais la composition de Médine ne s'affiche pas. Le cours continue. Réessayez\u00a0; si rien ne change, prévenez la direction.",
+        "salleAbsenteTitre": "Le texte de la page {page} n'est pas installé",
+        "salleAbsente": "Réessayer n'y changera rien\u00a0: la direction doit l'installer. Prévenez-la.",
+        "salleHorsEditionTitre": "La page {page} n'existe pas dans cette édition",
+        "salleHorsEdition": "L'édition de Médine compte 604 pages.",
+        "salleAttendreReseau": "Réessayez quand le réseau sera revenu.",
+        "eleveServeur": "L'académie a reçu la demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Le cours continue. Réessayez dans un instant ; si rien ne change, dites-le à votre enseignant.",
+        "eleveIntegrite": "Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.",
+        "eleveAbsente": "Réessayer n'y changera rien : le texte doit être installé. Dites-le à votre enseignant.",
+        "eleveCompositionServeur": "Le texte est là, mais l'académie n'a pas pu donner la composition. Ce n'est pas votre réseau. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.",
+        "eleveCompositionIntegrite": "Le texte est là, mais la composition reçue n'est pas celle attendue ; elle n'a pas été utilisée. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.",
+        "eleveCompositionInconnue": "Le texte est là, mais la composition de Médine ne s'affiche pas. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.",
+        "eleveTuReseau": "Ton appareil n'a pas pu recevoir la page : le réseau est peut-être lent ou coupé. Le cours continue. Réessaie.",
+        "eleveTuServeur": "L'académie a reçu ta demande mais n'a pas pu donner la page. Ce n'est pas ton réseau. Le cours continue. Réessaie dans un instant ; si rien ne change, dis-le à ton enseignant.",
+        "eleveTuIntegrite": "Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.",
+        "eleveTuInconnue": "Le cours continue. Réessaie.",
+        "eleveTuTitreHorsLigne": "Tu es hors ligne",
+        "eleveTuAttendreReseau": "Réessaie quand le réseau sera revenu.",
+        "eleveTuAbsente": "Réessayer n'y changera rien : le texte doit être installé. Dis-le à ton enseignant.",
+        "eleveTuCompositionReseau": "Le texte est là, mais la composition n'a pas pu être téléchargée : le réseau est peut-être lent ou coupé. Le cours continue. Réessaie.",
+        "eleveTuCompositionServeur": "Le texte est là, mais l'académie n'a pas pu donner la composition. Ce n'est pas ton réseau. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.",
+        "eleveTuCompositionIntegrite": "Le texte est là, mais la composition reçue n'est pas celle attendue ; elle n'a pas été utilisée. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.",
+        "eleveTuCompositionInconnue": "Le texte est là, mais la composition de Médine ne s'affiche pas. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.",
+        "presentation": "La page {page} n'a pas pu être lue. Rien n'a été envoyé à votre classe.",
+        "presentationVide": "La page {page} n'a pas de texte installé. Rien n'a été envoyé à votre classe."
+      },
       "modes": {
         "mushaf": "Page du mushaf",
         "verset": "Lecture agrandie",
@@ -12152,7 +12269,8 @@
         "aReprendre": "À reprendre",
         "presenceRecente": "Présence récente",
         "travailActuel": "Travail actuel",
-        "page": "Page {page}",
+        "page": "Page {page} atteinte",
+        "pageClasse": "Page de la classe\u00a0: {page}",
         "travailEnCours": "{nombre} élément(s)",
         "assiduite": "{presences} / {total} cours",
         "interfaceGuidee": "Interface guidée",
@@ -13197,6 +13315,17 @@
         "niveau": "Le niveau de la classe ne semble plus adapté.",
         "suite": "L'académie reviendra vers vous pour en parler."
       }
+    },
+    "affectationEnseignant": {
+      "recrute": "Enseignant recruté pour cette classe",
+      "disponible": "Enseignant devenu disponible à cet horaire",
+      "direction": "Choix de la direction"
+    },
+    "reglagesClasses": {
+      "direction": "Décision de la direction",
+      "manque": "Enseignants d'un genre en nombre insuffisant",
+      "essai": "Essai sur une période",
+      "retour": "Retour au réglage précédent"
     }
   },
   "suiviFamille": {
@@ -13851,6 +13980,11 @@
         "enregistrer": "Enregistrer l'image",
         "enregistree": "Image enregistrée",
         "enregistrementEchec": "L'enregistrement de l'image n'est pas confirmé. Votre appareil ou votre navigateur a refusé le fichier\u00a0: réessayez dans un instant.",
+        "enregistrementServeur": "Le stockage des images n'a pas rendu cette photo pour le moment : ce n'est pas votre appareil. Réessayez dans quelques minutes.",
+        "enregistrementReseau": "L'image n'a pas pu être récupérée pour être enregistrée. Réessayez dans un instant.",
+        "enregistrementDelai": "L'image a mis trop de temps à arriver. Réessayez dans un instant.",
+        "enregistrementLimite": "Beaucoup de photos ont été ouvertes dans l'heure : l'image ne peut pas être enregistrée pour le moment. Réessayez dans quelques minutes.",
+        "enregistrementAbsente": "Cette image n'est plus disponible : elle ne peut pas être enregistrée.",
         "imageJointe": "Image jointe au message",
         "chargement": "Chargement de l'image",
         "envoiEnCours": "Envoi de l'image\u00a0: {pourcent} %",
@@ -13865,8 +13999,20 @@
         "coeurEchec": "Votre «\u00a0J'aime\u00a0» n'est pas confirmé. Réessayez dans un instant.",
         "photoApercu": "Photo",
         "nonConfirmeToucher": "Non confirmé · Toucher pour réessayer",
+        "envoiAttente": "Cette photo n'est pas encore arrivée.",
+        "abandonReseau": "La photo n'a pas été supprimée. Réessayez dans un instant.",
+        "abandonServeur": "La photo n'a pas été supprimée : le serveur ne l'a pas permis pour le moment. Réessayez dans quelques minutes.",
+        "abandonDelai": "La suppression n'a pas été confirmée à temps. Réessayez dans un instant.",
+        "abandonEnCours": "La photo n'a pas été supprimée : son envoi est peut-être encore en cours depuis un autre appareil. Réessayez dans quelques minutes.",
+        "abandonIndisponible": "La photo n'a pas été supprimée : elle n'est plus en attente d'envoi. Rouvrez la conversation pour la voir telle qu'elle est.",
+        "abandonApplication": "La photo n'a pas été supprimée : l'application n'a pas pu faire la demande. Fermez puis rouvrez la conversation, puis réessayez.",
+        "envoiInabouti": "L'envoi de cette photo n'a pas abouti.",
         "supprimerEchec": "Supprimer",
         "actionsEchec": "Actions du message non confirmé",
+        "affichageEchec": "La photo ne s'affiche pas pour le moment.",
+        "choixRefuse": "L'accès à vos photos est refusé. Autorisez-le dans les réglages de votre appareil, puis réessayez.",
+        "choixEchec": "Le choix de la photo n'a pas abouti. Fermez la fenêtre de choix si elle est encore ouverte, puis réessayez.",
+        "preparationBloquee": "La photo n'a pas pu être préparée sur votre appareil. Réessayez, ou choisissez une autre photo.",
         "refus": {
           "demandeInvalide": "Cette image n'est pas confirmée\u00a0: ses dimensions ou son format ne sont pas ceux attendus. Choisissez une autre photo.",
           "typeRefuse": "Ce type de fichier n'est pas accepté. Choisissez une photo JPEG, PNG ou WebP.",
@@ -13876,6 +14022,7 @@
           "limiteHoraire": "Vous avez envoyé 20 images dans l'heure\u00a0: c'est la limite. Réessayez dans une heure.",
           "dejaUneImage": "Ce message a déjà reçu son image, ou son dépôt a été abandonné. Écrivez un nouveau message pour joindre une image.",
           "depotIndisponible": "Le dépôt de cette image n'est plus valable (trop ancien, ou déjà terminé). Écrivez un nouveau message pour joindre l'image.",
+          "depotEnCours": "Le dépôt de cette image est peut-être encore en cours depuis un autre appareil. Réessayez dans quelques minutes.",
           "contenuDifferent": "Ce fichier n'est pas une image du type annoncé. Choisissez une vraie photo.",
           "objetIntrouvable": "L'image n'est pas arrivée entière sur le serveur. Réessayez.",
           "stockageIndisponible": "Le stockage des images n'a pas pris l'envoi pour le moment\u00a0: ce n'est pas votre appareil. Réessayez dans quelques minutes.",
@@ -13884,7 +14031,8 @@
           "envoiStockage": "L'envoi de l'image n'a pas abouti. Réessayez plus tard.",
           "reseau": "Il est possible que l'image ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
           "imageTropGrosse": "Cette photo pèse plus de 15 Mo, ou reste trop lourde après réduction. Choisissez-en une plus légère.",
-          "imageIllisible": "Cette photo ne peut pas être lue. Choisissez une autre photo."
+          "imageIllisible": "Cette photo ne peut pas être lue. Choisissez une autre photo.",
+          "limiteLecture": "Beaucoup de photos ont été ouvertes dans l'heure\u00a0: cette photo ne s'affiche pas pour le moment. Touchez «\u00a0Réessayer\u00a0» dans quelques minutes."
         }
       },
       "demo": {
@@ -18094,15 +18242,15 @@
     },
     "presentation": {
       "titre": "Ce que les familles voient de vous",
-      "phrase": "Les familles de vos classes voient déjà, comme partout dans l'application, votre civilité, votre prénom, la langue du cours, votre photo et votre pays, s'il est renseigné. Ce réglage ne concerne que la carte du suivi de leur demande\u00a0: vous choisissez d'y montrer aussi vos deux pays et un mot de présentation, quand vous les avez saisis.",
-      "montrer": "Montrer mes pays et mon mot sur la carte du suivi",
+      "phrase": "Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Les familles et les élèves de l'académie voient aussi, sur la page «\u00a0Nos enseignants\u00a0», votre prénom et l'initiale de votre nom, votre photo, vos langues, le pays de votre fuseau horaire, votre mot de présentation et le parcours coranique déclaré à votre candidature. Ce réglage ne concerne que la carte du suivi de leur demande\u00a0: vous choisissez d'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.",
+      "montrer": "Montrer mon pays de résidence et mon mot sur la carte du suivi",
       "paysOrigine": "Pays d'origine",
       "paysResidence": "Pays de résidence",
       "choisirPays": "Choisir un pays",
       "nonRenseigne": "Non renseigné",
       "mot": "Mon mot de présentation",
       "motAide": "500 caractères au plus. Les familles le lisent tel que vous l'écrivez.",
-      "nonConfirme": "Vous n'avez pas encore confirmé ce choix. Tant que vous ne l'avez pas fait, vos pays et votre mot, s'ils sont saisis, sont montrés sur la carte du suivi.",
+      "nonConfirme": "Vous n'avez pas encore confirmé ce choix. Tant que vous ne l'avez pas fait, votre pays de résidence et votre mot, s'ils sont saisis, sont montrés sur la carte du suivi.",
       "enregistrer": "Enregistrer",
       "enregistre": "Enregistré.",
       "erreur": "Votre choix n'est pas confirmé\u00a0: il n'est peut-être pas parvenu jusqu'à Rewayah. Réessayez dans un instant.",
@@ -19617,7 +19765,11 @@
       "garde_pas_eleve": "Le profil à garder n'est pas élève : choisissez un autre profil de la famille.",
       "historique_a_fusionner": "Ce profil porte de l'argent ou un suivi pédagogique : il ne se retire pas, il se fusionne. Laissez les deux profils tels quels : la fusion des comptes n'existe pas encore.",
       "facture_sans_equivalent": "Une facture d'un mois passé ou du mois en cours n'existe que sur ce profil : c'est une vraie dette, elle ne disparaît pas. Elle doit d'abord être réglée ; recommencez ensuite.",
-      "bourse_a_reporter": "Ce profil a une bourse ou un tarif particulier que le profil gardé n'a pas à l'identique. Reportez d'abord la bourse sur le profil gardé (même nature, au moins les mêmes mois, une remise au moins égale), puis recommencez."
+      "bourse_a_reporter": "Ce profil a une bourse ou un tarif particulier que le profil gardé n'a pas à l'identique. Reportez d'abord la bourse sur le profil gardé (même nature, au moins les mêmes mois, une remise au moins égale), puis recommencez.",
+      "enseignant_indisponible": "Cet enseignant n'a pas déclaré de disponibilité à l'horaire de la classe\u00a0: demandez-lui d'ajouter ce créneau dans «\u00a0Mes disponibilités\u00a0», ou choisissez une autre personne.",
+      "enseignant_incompatible": "Cet enseignant ne peut pas prendre cette classe (genre de la classe, public, ou compte qui n'est pas actif)\u00a0: choisissez une autre personne dans la liste.",
+      "chevauchement": "Cette personne a déjà une classe ou une séance à cet horaire\u00a0: choisissez une autre personne, ou changez l'horaire de la classe.",
+      "classe_indisponible": "Cette classe n'attend plus d'enseignant, ou elle n'est plus ouverte\u00a0: rechargez la page pour voir son état."
     },
     "barre": {
       "aDecider": "À décider",
@@ -19750,6 +19902,26 @@
         "libres": "Enseignants libres",
         "manquants": "Enseignants manquants",
         "resume": "Vue d’ensemble"
+      },
+      "reglages": {
+        "action": "Réglages des classes",
+        "titre": "Réglages des classes",
+        "contexte": "Ces deux réglages valent pour toutes les classes de l'académie. Chaque changement demande un motif et reste dans l'historique de la direction.",
+        "mixiteTitre": "Classes mixtes pour les enfants de 6 à 13 ans",
+        "mixiteActive": "Activé\u00a0: une classe d'enfants de 6 à 13 ans peut réunir garçons et filles. À partir de 14 ans, une classe d'enfants n'est jamais mixte.",
+        "mixiteEteinte": "Éteint\u00a0: chaque enfant est placé dans une classe de garçons ou de filles, et aucune classe d'enfants mixte ne se crée.",
+        "photoTitre": "Photo de l'enfant obligatoire pour le placer",
+        "photoActive": "Activé\u00a0: un enfant sans photo dans son dossier ne peut pas être placé dans une classe.",
+        "photoEteinte": "Éteint\u00a0: un enfant peut être placé même sans photo dans son dossier.",
+        "etatActif": "Activé",
+        "etatEteint": "Éteint",
+        "activerTitre": "Activer ce réglage",
+        "eteindreTitre": "Éteindre ce réglage",
+        "envoyerActiver": "Activer le réglage",
+        "envoyerEteindre": "Éteindre le réglage",
+        "erreur": "Les réglages des classes n'ont pas pu être lus. Réessayez dans un instant.",
+        "sansDonnees": "Les réglages des classes n'ont pas pu être lus",
+        "nonConfirme": "Le réglage n'est pas confirmé\u00a0: la réponse du serveur n'est pas arrivée. Pressez de nouveau\u00a0: rien ne sera fait deux fois."
       }
     },
     "inscriptions": {
@@ -20832,7 +21004,68 @@
       "prise": "Vous suivez cette demande. La famille sait que la direction l'étudie.",
       "priseAutre": "Prise en charge par {nom}.",
       "priseNonConfirmee": "La prise en charge n'est pas confirmée\u00a0: il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Elle sera refaite à la prochaine ouverture.",
-      "raison": "Ce que la famille a dit"
+      "raison": "Ce que la famille a dit",
+      "contexte": "La demande en entier\u00a0: l'élève, la famille, le créneau, ce qui a déjà été fait et les gestes possibles.",
+      "retour": "Revenir aux demandes",
+      "sansDonnees": "la demande",
+      "introuvable": "Cette demande n'existe plus, ou vous n'avez pas le droit de la voir.",
+      "eleve": "L'élève",
+      "famille": "La famille",
+      "creneau": "Le créneau demandé",
+      "historique": "Ce qui a déjà été fait",
+      "gestes": "Gestes",
+      "groupe": "Les demandes du même créneau",
+      "age": {
+        "one": "{n} an",
+        "other": "{n} ans"
+      },
+      "ageCle": "Âge",
+      "genre": "Genre",
+      "genres": {
+        "garcon": "Garçon",
+        "fille": "Fille",
+        "homme": "Homme",
+        "femme": "Femme"
+      },
+      "niveau": "Niveau déclaré par la famille",
+      "matricule": "Matricule",
+      "langueCours": "Langue du cours",
+      "tranche": "Tranche d'âge",
+      "titulaire": "Titulaire",
+      "langueFamille": "Langue de la famille",
+      "fuseau": "Fuseau de la famille",
+      "courriel": "Courriel",
+      "whatsapp": "WhatsApp",
+      "contactReserve": "Les coordonnées ne s'affichent qu'aux personnes qui ont le droit de les voir.",
+      "contactAucun": "Aucune coordonnée enregistrée pour cette famille.",
+      "dossierFamille": "Ouvrir la page de la famille",
+      "recue": "Reçue le {date}",
+      "recueCle": "Reçue",
+      "aLaMinute": "Ce créneau tombe à la minute\u00a0: il n'entre encore dans aucun regroupement. Pour ouvrir une classe avec d'autres familles, proposez un créneau à l'heure pile.",
+      "proposition": "Créneau proposé à la famille",
+      "sansGroupe": "Aucune autre demande sur ce créneau pour l'instant.",
+      "uneFamille": "Une seule famille a demandé ce créneau\u00a0: la classe attend une autre famille avant de pouvoir ouvrir.",
+      "familles": {
+        "one": "{n} famille",
+        "other": "{n} familles"
+      },
+      "tronquees": "Seules les 50 plus anciennes sont affichées.",
+      "creerPossible": "Ce créneau a assez de demandes, de plusieurs familles\u00a0: la classe peut ouvrir.",
+      "cetteDemande": "{prenom}, cette demande",
+      "hist": {
+        "envoyee": "Demande envoyée par la famille",
+        "prendreEnCharge": "Prise en charge",
+        "contreProposer": "Autre créneau proposé",
+        "reponse": "Réponse de la famille",
+        "fermer": "Demande fermée",
+        "inviter": "Invitation à choisir dans la vitrine",
+        "placer": "Placée dans la classe choisie",
+        "creerClasse": "Classe créée avec cette demande",
+        "autre": "Geste enregistré"
+      },
+      "histPar": "par {par}",
+      "histAgent": "par un agent",
+      "aucunGeste": "Aucun geste n'est possible sur cette demande pour l'instant."
     },
     "proposer": {
       "titre": "Proposer un autre créneau",
@@ -20900,7 +21133,12 @@
       "contrePropose": "La direction vous propose un autre créneau. Répondez dans l'application.",
       "contreProposeCreneau": "La direction vous propose un autre créneau\u00a0: {creneau}. Répondez dans l'application.",
       "placesDisponibles": "Des places sont libres dans la vitrine. Choisissez un créneau.",
-      "placesDisponiblesPour": "Des places sont libres dans la vitrine pour {prenom}. Choisissez un créneau."
+      "placesDisponiblesPour": "Des places sont libres dans la vitrine pour {prenom}. Choisissez un créneau.",
+      "demandesAttendent": "{nb} demandes attendent leur prise en charge depuis plus de {heures} heures.",
+      "demandesAttendentSans": "{nb} demandes attendent leur prise en charge.",
+      "reponses": "{nb} réponses de familles aux créneaux proposés (acceptées\u00a0: {acceptees}, refusées\u00a0: {refusees}).",
+      "reponsesSans": "{nb} réponses de familles aux créneaux proposés.",
+      "demandesAnnulees": "{nb} demandes déjà prises en charge ont été retirées par leur famille."
     },
     "gestes": {
       "traiter": "Traiter les demandes",
@@ -20929,5 +21167,187 @@
       "titre": "Règles {dePrenom}",
       "fermer": "Fermer"
     }
+  },
+  "chargementPraxis": {
+    "titre": "Ouverture de l'application",
+    "lent": "Ouverture plus longue que d'habitude",
+    "miseAJourTitre": "Mise à jour de l'application",
+    "scene": "Praxis devant la porte de Rewayah",
+    "ditLent": "Je m'en occupe, merci de patienter.",
+    "ditMiseAJour": "C'est parti. Je m'en occupe.",
+    "miseAJourLente": "Le chargement est lent…",
+    "recharger": "Recharger"
+  },
+  "guideCandidat": {
+    "titre": "Le guide de l'enseignant",
+    "phrase": "À lire en premier\u00a0: la paie, les heures, l'attente d'une classe et nos règles. Environ 15 minutes.",
+    "lu": "Lu",
+    "pasLu": "Pas encore lu",
+    "lire": "Lire le guide",
+    "relire": "Relire le guide"
+  },
+  "avantSalle": {
+    "titre": "Avant la classe",
+    "heureInconnue": "L'heure du serveur ne se lit pas pour le moment. Vous pouvez demander à entrer : la salle vous laisse passer si elle est ouverte.",
+    "demanderEntree": "Demander à entrer",
+    "tu": {
+      "revenirAvant": "Ce cours ne t'est pas encore ouvert. Reviens à partir de 20 minutes avant l'heure du cours pour essayer ta caméra et ton micro ; la salle ouvre 5 minutes avant.",
+      "intro": "Tu peux déjà essayer ta caméra et ton micro. Rien n'est partagé : personne ne te voit ni ne t'entend.",
+      "essaiTitre": "Ta caméra et ton micro",
+      "microTitre": "Niveau de ton micro",
+      "essaiRien": "L'essai reste sur cet appareil. Le navigateur peut te demander l'accès à la caméra et au micro : accepte.",
+      "essaiRefus": "Le navigateur refuse l'accès à la caméra ou au micro. Autorise-le dans les réglages du site (l'icône à gauche de l'adresse), puis réessaie.",
+      "essaiAucunMicro": "Aucun micro ne s'ouvre sur cet appareil. Branche des écouteurs avec micro, ou essaie un autre appareil, puis réessaie.",
+      "cameraAucune": "Aucune caméra ne s'ouvre. Tu pourras suivre le cours à la voix.",
+      "cameraRefusee": "Le navigateur refuse l'accès à la caméra. Autorise-la dans les réglages du site (l'icône à gauche de l'adresse), puis réessaie. Le micro fonctionne.",
+      "microParlez": "Parle : la barre bouge si ton micro t'entend.",
+      "horsLigne": "Tu es hors ligne. La salle ne pourra pas s'ouvrir sur cet appareil tant que la connexion n'est pas revenue.",
+      "entreeEssai": "Tu peux essayer ta caméra et ton micro. La salle ouvre 5 minutes avant ; la séance commence dans {duree}.",
+      "heureInconnue": "L'heure du serveur ne se lit pas pour le moment. Tu peux demander à entrer : la salle te laisse passer si elle est ouverte.",
+      "conseils": {
+        "calme": "Installe-toi dans un endroit calme, loin de la télévision et des bruits de la maison.",
+        "ecouteurs": "Avec des écouteurs, tu entends mieux l'enseignant, et la classe n'entend pas d'écho.",
+        "eau": "Garde un verre d'eau près de toi : réciter longtemps fatigue la voix.",
+        "posture": "Assieds-toi le dos droit, l'écran à hauteur des yeux : ta voix porte mieux.",
+        "lumiere": "Place la lumière devant toi, pas derrière : l'enseignant voit ton visage.",
+        "batterie": "Branche ton appareil, ou vérifie sa batterie, avant le début du cours.",
+        "page": "Ouvre ta page avant l'heure : le cours commence plus vite."
+      }
+    },
+    "essayerBouton": "Essayer la caméra et le micro",
+    "essayerAvec": "Essayer la caméra et le micro avec {prenom}",
+    "essayerLecteur": "{classe} : essayer la caméra et le micro avant l'ouverture",
+    "phaseCourt": "Essai possible",
+    "phaseLigne": "Essai possible · {reste}",
+    "haloTitre": "Essai de la caméra et du micro possible",
+    "carteOuvre": "Essai de la caméra et du micro dès {heure}. La salle ouvre à {classe}.",
+    "entreeEssai": "Vous pouvez essayer votre caméra et votre micro. La salle ouvre 5 minutes avant ; la séance commence dans {duree}.",
+    "intro": "Vous pouvez déjà essayer votre caméra et votre micro. Rien n'est partagé : personne ne vous voit ni ne vous entend.",
+    "introSansEssai": "La salle n'est pas encore ouverte. Vous pourrez la rejoindre dès son ouverture.",
+    "introEncadrement": "Vous pouvez déjà essayer votre caméra et votre micro. Rien n'est partagé avec la classe : personne ne vous voit ni ne vous entend.",
+    "conseilsEncadrement": {
+      "ecouteurs": "Avec des écouteurs, la classe n'entend pas d'écho.",
+      "lumiere": "Placez la lumière devant vous, pas derrière : la classe voit votre visage."
+    },
+    "retour": "Retour",
+    "ouvreA": "La salle ouvre à {heure}",
+    "dansUneMinute": "Dans moins d'une minute",
+    "dansMinutes": "Dans {n} min",
+    "ouverte": "La salle est ouverte.",
+    "rejoindre": "Rejoindre la salle",
+    "horsLigne": "Vous êtes hors ligne. La salle ne pourra pas s'ouvrir sur cet appareil tant que la connexion n'est pas revenue.",
+    "revenirAvant": "Ce cours ne vous est pas encore ouvert. Revenez à partir de 20 minutes avant l'heure du cours pour essayer votre caméra et votre micro ; la salle ouvre 5 minutes avant.",
+    "essaiTitre": "Votre caméra et votre micro",
+    "essaiRien": "L'essai reste sur cet appareil. Le navigateur peut vous demander l'accès à la caméra et au micro : acceptez.",
+    "essayer": "Essayer ma caméra et mon micro",
+    "essaiOuverture": "Ouverture de la caméra et du micro…",
+    "essaiRefus": "Le navigateur refuse l'accès à la caméra ou au micro. Autorisez-le dans les réglages du site (l'icône à gauche de l'adresse), puis réessayez.",
+    "essaiAucunMicro": "Aucun micro ne s'ouvre sur cet appareil. Branchez des écouteurs avec micro, ou essayez un autre appareil, puis réessayez.",
+    "reessayer": "Réessayer",
+    "cameraAucune": "Aucune caméra ne s'ouvre. Vous pourrez suivre le cours à la voix.",
+    "cameraRefusee": "Le navigateur refuse l'accès à la caméra. Autorisez-la dans les réglages du site (l'icône à gauche de l'adresse), puis réessayez. Le micro fonctionne.",
+    "microTitre": "Niveau de votre micro",
+    "microParlez": "Parlez : la barre bouge si votre micro vous entend.",
+    "changerCamera": "Changer de caméra",
+    "changerMicro": "Changer de micro",
+    "cameraNumero": "Caméra {n}",
+    "microNumero": "Micro {n}",
+    "arreter": "Arrêter l'essai",
+    "conseilTitre": "Le conseil de Praxis",
+    "conseilSuivant": "Conseil suivant",
+    "conseils": {
+      "calme": "Installez-vous dans un endroit calme, loin de la télévision et des bruits de la maison.",
+      "ecouteurs": "Avec des écouteurs, vous entendez mieux l'enseignant, et la classe n'entend pas d'écho.",
+      "eau": "Gardez un verre d'eau près de vous : réciter longtemps fatigue la voix.",
+      "posture": "Asseyez-vous le dos droit, l'écran à hauteur des yeux : votre voix porte mieux.",
+      "lumiere": "Placez la lumière devant vous, pas derrière : l'enseignant voit votre visage.",
+      "batterie": "Branchez votre appareil, ou vérifiez sa batterie, avant le début du cours.",
+      "page": "Ouvrez votre page avant l'heure : le cours commence plus vite.",
+      "chaqueJour": "Réviser un peu chaque jour aide davantage que réviser longtemps en une seule fois.",
+      "voixHaute": "Réciter à voix haute ce que l'on révise aide à le retenir.",
+      "deMemoire": "Se réciter de mémoire, sans regarder, fait mieux retenir que relire.",
+      "sommeil": "Le sommeil aide à fixer ce que l'on a appris dans la journée."
+    }
+  },
+  "videoSobre": {
+    "imageNonEnvoyeeTitre": "Votre image n'est pas envoyée pendant le partage",
+    "imageNonEnvoyeePartage": "Pour garder une connexion légère, votre image n'est pas envoyée quand vous montrez un document ou le tableau. Touchez Caméra pour l'envoyer de nouveau.",
+    "imageNonEnvoyeeTitreTutoie": "Ton image n'est pas envoyée pendant le partage",
+    "imageNonEnvoyeePartageTutoie": "Pour garder une connexion légère, ton image n'est pas envoyée quand tu montres un document ou le tableau. Touche Caméra pour l'envoyer de nouveau.",
+    "imageNonEnvoyee": "Image non envoyée",
+    "envoyerImage": "Envoyer de nouveau votre image",
+    "envoyerImageTutoie": "Envoyer de nouveau ton image",
+    "imageARenvoyerTitre": "Votre image n'est pas envoyée",
+    "imageARenvoyer": "Touchez Caméra pour envoyer de nouveau votre image.",
+    "imageARenvoyerTitreTutoie": "Ton image n'est pas envoyée",
+    "imageARenvoyerTutoie": "Touche Caméra pour envoyer de nouveau ton image."
+  },
+  "nosEnseignants": {
+    "titre": "Nos enseignants",
+    "intro": "Les enseignants de l'académie. Touchez une personne pour lire sa présentation.",
+    "ligne": "Nos enseignants",
+    "ligneDetail": "Les enseignants de l'académie, leurs langues et leur parcours",
+    "recherche": "Chercher un prénom",
+    "filtres": {
+      "genre": "Genre",
+      "tousGenres": "Tous",
+      "femmes": "Femmes",
+      "hommes": "Hommes",
+      "langue": "Langue",
+      "toutesLangues": "Toutes les langues",
+      "pays": "Pays",
+      "tousPays": "Tous les pays"
+    },
+    "statut": {
+      "academie": "Enseignant de l'académie",
+      "academieF": "Enseignante de l'académie"
+    },
+    "col": {
+      "personne": "Prénom",
+      "langues": "Langues"
+    },
+    "suite": "Voir les enseignants suivants",
+    "suiteErreur": "Les enseignants suivants n'ont pas pu être lus. Réessayez dans un instant.",
+    "vide": "Aucun enseignant à présenter pour l'instant",
+    "videDetail": "La page se remplit quand un enseignant rejoint l'académie.",
+    "videRecherche": "Personne ne correspond à ces critères",
+    "videRechercheDetail": "Changez la recherche ou retirez un filtre.",
+    "effacer": "Tout effacer",
+    "erreur": "La liste des enseignants n'a pas pu être lue. Réessayez dans un instant.",
+    "indisponible": "Cette page est réservée aux familles, aux élèves et à la direction.",
+    "fiche": {
+      "titre": "Présentation",
+      "langues": "Langues",
+      "pays": "Pays",
+      "genre": "Genre",
+      "femme": "Femme",
+      "homme": "Homme",
+      "mot": "Mot de présentation",
+      "parcours": "Parcours coranique déclaré",
+      "parcoursDetail": "Ce que l'enseignant a déclaré en rejoignant l'académie.",
+      "memorisation": "Mémorisation",
+      "lecture": "Lecture et tajwid",
+      "riwayat": "Riwayat",
+      "ijaza": "Ijaza",
+      "lectureValeurs": {
+        "lecture_sans_regles_tajwid": "Lit sans appliquer les règles du tajwid",
+        "tajwid_applique": "Applique les règles du tajwid",
+        "tajwid_enseigne": "Applique le tajwid et sait l'enseigner"
+      },
+      "introuvable": "Cette personne n'est plus présentée sur la page.",
+      "introuvableDetail": "Elle a peut-être quitté l'académie.",
+      "retour": "Revenir à Nos enseignants",
+      "erreur": "La présentation n'a pas pu être lue. Réessayez dans un instant."
+    }
+  },
+  "horairesMinutes": {
+    "indice": "Par exemple 21:30",
+    "invalide": "Écrivez l'heure et ses minutes (00, 15, 30 ou 45), par exemple 21:30.",
+    "minuteRefusee": "Le serveur n'accepte que les minutes 00, 15, 30 ou 45. Choisissez l'une d'elles.",
+    "serveurSansMinute": "Le serveur n'accepte pas encore les minutes. Choisissez une heure pleine, par exemple 21:00, ou réessayez plus tard.",
+    "doublonMinute": "Un créneau existe déjà ces jours-là dans la même heure. Les minutes ne distinguent pas encore deux créneaux de la même heure : retirez l'autre d'abord, ou changez les jours."
+  },
+  "vtDemandeRang": {
+    "ouvrePlusVite": "Ce créneau ouvre plus vite"
   }
 }

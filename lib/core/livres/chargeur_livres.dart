@@ -2,35 +2,111 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' show sha256;
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show ValueListenable, ValueNotifier, VoidCallback, visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 
 import '../observabilite/journal_dev.dart';
+import '../theme/app_delais.dart';
 import 'plateforme_livres_autre.dart'
     if (dart.library.js_interop) 'plateforme_livres_web.dart'
     as plateforme;
 import 'ressource_livre.dart';
 
 /// Pourquoi une ressource n'a pas pu etre donnee.
+///
+/// CHARGEMENT-CODE-1 (03/12/2026, K-59, LOT-DEPOT-SIMPLE : « jamais
+/// « connexion » pour un refus du serveur ») : une cause par fait prouve, et
+/// [inconnue] quand on ne sait pas. Avant ce lot, tout echec du telechargement
+/// etait range en [reseau], refus du serveur compris.
 enum MotifEchecLivre {
-  /// Le fichier n'a pas pu etre telecharge (hors ligne, serveur).
+  /// Aucune reponse n'est arrivee : le transport a echoue (appareil hors
+  /// ligne, reseau coupe ou trop lent).
   reseau,
+
+  /// Le serveur a repondu, par un refus (un statut autre que 200).
+  serveur,
 
   /// Le fichier recu n'est pas celui du catalogue.
   integrite,
+
+  /// La lecture a echoue sans cause connue : on ne la devine pas.
+  inconnue,
 }
+
+/// Le serveur a repondu, mais par un refus : le fichier n'est pas venu.
+class RefusServeurLivre implements Exception {
+  /// Cree le refus.
+  const RefusServeurLivre(this.statut, this.adresse);
+
+  /// Le statut HTTP rendu.
+  final int statut;
+
+  /// L'adresse demandee.
+  final Uri adresse;
+
+  @override
+  String toString() => 'RefusServeurLivre($statut, $adresse)';
+}
+
+/// La cause d'un echec de lecture, d'apres l'erreur levee.
+///
+/// - [EchecLivre] : sa cause ;
+/// - [RefusServeurLivre] : le serveur a refuse ; sauf le 511 (RFC 6585, un
+///   portail captif demande une connexion au reseau), qui est le reseau. Un
+///   403 venu d'un portail ne se distingue pas : on ne devine rien de plus ;
+/// - une coupure prouvee du transport ([plateforme.estCoupure] : la
+///   `SocketException` sur l'appareil) : le reseau ;
+/// - `http.ClientException` : sur l'appareil, le paquet `http` y range
+///   l'erreur de socket, donc le reseau ; **dans le navigateur, elle ne
+///   prouve rien** (un 403 de R2 ou du CDN sans en-tete CORS arrive ainsi,
+///   l'eleve etant en ligne) : [MotifEchecLivre.inconnue]. L'ecran la dit
+///   « reseau » seulement si l'appareil se sait hors ligne (`causeEchecDe`) ;
+/// - tout le reste : [MotifEchecLivre.inconnue], jamais une cause devinee
+///   (une attente trop longue comprise).
+///
+/// [navigateur] : la plateforme courante ; un test le force pour simuler le
+/// navigateur.
+MotifEchecLivre motifEchecDe(
+  Object? erreur, {
+  bool navigateur = plateforme.estNavigateur,
+}) => switch (erreur) {
+  EchecLivre(:final MotifEchecLivre motif) => motif,
+  RefusServeurLivre(statut: 511) => MotifEchecLivre.reseau,
+  RefusServeurLivre() => MotifEchecLivre.serveur,
+  _ when plateforme.estCoupure(erreur) => MotifEchecLivre.reseau,
+  http.ClientException() =>
+    navigateur ? MotifEchecLivre.inconnue : MotifEchecLivre.reseau,
+  _ => MotifEchecLivre.inconnue,
+};
+
+/// Revue adverse finale (04/12, point 4) : vrai quand [statut] est un refus
+/// definitif du serveur (4xx), que relire ne changerait pas. 408 (delai de la
+/// requete) et 429 (trop de requetes) ne le sont pas : un nouvel essai, plus
+/// tard, peut passer.
+bool refusDefinitif(int? statut) =>
+    statut != null &&
+    statut >= 400 &&
+    statut < 500 &&
+    statut != 408 &&
+    statut != 429;
 
 /// Une ressource qui n'a pas pu etre donnee.
 class EchecLivre implements Exception {
   /// Cree l'echec.
-  const EchecLivre(this.motif, this.raison);
+  const EchecLivre(this.motif, this.raison, {this.statut});
 
   /// Pourquoi.
   final MotifEchecLivre motif;
 
   /// Ce qui a echoue, en une phrase technique.
   final String raison;
+
+  /// Revue adverse finale (04/12, point 4) : le statut HTTP du refus du
+  /// serveur, quand il a repondu ; `null` sinon. Un refus 4xx (hors 408 et
+  /// 429) n'est pas repris : relire rendrait le meme refus.
+  final int? statut;
 
   @override
   String toString() => 'EchecLivre(${motif.name}): $raison';
@@ -79,8 +155,8 @@ class ChargeurLivres {
     this.limiteOctets = 150 * 1024 * 1024,
     this.fichiersAppLocaux = plateforme.fichiersAppSurLAppareil,
   }) : _lireAsset = lireAsset ?? _lireAssetParDefaut,
-       _telecharger = telecharger ?? _telechargerParDefaut,
-       _lireWeb = lireWeb ?? lectureWebDesTests ?? _lireWebParDefaut,
+       _telechargerInjecte = telecharger,
+       _lireWebInjecte = lireWeb ?? lectureWebDesTests,
        _empreinte = empreinte ?? empreinteSha256,
        _horloge = horloge ?? DateTime.now;
 
@@ -96,8 +172,8 @@ class ChargeurLivres {
 
   final DepotLivres _depot;
   final LectureAsset _lireAsset;
-  final Telechargement _telecharger;
-  final LectureWeb _lireWeb;
+  final Telechargement? _telechargerInjecte;
+  final LectureWeb? _lireWebInjecte;
   final CalculEmpreinte _empreinte;
   final DateTime Function() _horloge;
 
@@ -110,13 +186,53 @@ class ChargeurLivres {
 
   final Map<String, Future<Uint8List>> _enVol = <String, Future<Uint8List>>{};
 
+  final Map<String, ValueNotifier<int>> _progresParCle =
+      <String, ValueNotifier<int>>{};
+
+  int _epoque = 0;
+
+  /// CHARGEMENT-CODE-1 (revue adverse finale, 04/12, point 2) : le signal
+  /// « le telechargement de CETTE ressource avance », par cle de version
+  /// ([RessourceLivre.cle]). Il change a chaque reponse ou morceau recu pour
+  /// cette ressource seulement : le prechargement du livre, les polices ou les
+  /// pages voisines ne le touchent pas. Un ecran qui attend une page ecoute
+  /// les ressources de cette page, et dit « pas arrivee » apres
+  /// [AppDelais.requeteMax] **sans aucun octet recu pour elle**.
+  ValueListenable<int> progresDe(String cle) =>
+      _progresParCle.putIfAbsent(cle, () => ValueNotifier<int>(0));
+
+  /// L'epoque des lectures : elle change a chaque [relancer]. Une lecture en
+  /// vol d'une epoque passee n'est plus partagee (voir `LecteurLivre`).
+  int get epoque => _epoque;
+
+  /// « Reessayer » : abandonne toutes les lectures en vol, pour que la
+  /// prochaine demande envoie une **nouvelle** requete au lieu de se
+  /// raccrocher a celle qui est bloquee. L'ancienne requete finit seule (son
+  /// propre delai) sans rien retirer de la nouvelle.
+  void relancer() {
+    _epoque++;
+    _enVol.clear();
+  }
+
+  void _signaler(String cle) {
+    final ValueNotifier<int>? progres = _progresParCle[cle];
+    if (progres != null) progres.value++;
+  }
+
   /// Les octets de [ressource]. Leve [EchecLivre].
-  Future<Uint8List> obtenir(RessourceLivre ressource) =>
-      _enVol[ressource.cle] ??= _obtenir(ressource).whenComplete(() {
-        // Un bloc, pas une fleche : `remove` rend ce futur lui-meme, et
-        // `whenComplete` attendrait sa propre fin.
+  Future<Uint8List> obtenir(RessourceLivre ressource) {
+    final Future<Uint8List>? enVol = _enVol[ressource.cle];
+    if (enVol != null) return enVol;
+    late final Future<Uint8List> futur;
+    futur = _obtenir(ressource).whenComplete(() {
+      // Un bloc, pas une fleche. Ne retire que sa propre entree : apres
+      // `relancer`, la cle porte la nouvelle lecture.
+      if (identical(_enVol[ressource.cle], futur)) {
         _enVol.remove(ressource.cle);
-      });
+      }
+    });
+    return _enVol[ressource.cle] = futur;
+  }
 
   /// Vrai quand une version intacte de [ressource] est sur l'appareil : elle
   /// s'ouvrira hors ligne.
@@ -146,12 +262,16 @@ class ChargeurLivres {
     try {
       recus = switch (r.source) {
         SourceApplication(:final String chemin) => await _lireAsset(chemin),
-        SourceWeb(:final String chemin) => await _lireWeb(chemin),
+        SourceWeb(:final String chemin) => await _lireWeb(r, chemin),
         SourceAdresse(:final Future<Uri> Function() resoudre) =>
-          await _telecharger(await resoudre()),
+          await _telecharger(r, await resoudre()),
       };
     } on Object catch (erreur) {
-      throw EchecLivre(MotifEchecLivre.reseau, '${r.id} : $erreur');
+      throw EchecLivre(
+        motifEchecDe(erreur),
+        '${r.id} : $erreur',
+        statut: erreur is RefusServeurLivre ? erreur.statut : null,
+      );
     }
     if (!await _intacte(r, recus)) {
       if (r.source is SourceApplication) {
@@ -162,6 +282,20 @@ class ChargeurLivres {
     }
     await _sansEchec(() => _garder(r, recus));
     return recus;
+  }
+
+  Future<Uint8List> _lireWeb(RessourceLivre r, String chemin) {
+    final LectureWeb? injectee = _lireWebInjecte;
+    return injectee != null
+        ? injectee(chemin)
+        : _lireWebParDefaut(chemin, surOctets: () => _signaler(r.cle));
+  }
+
+  Future<Uint8List> _telecharger(RessourceLivre r, Uri adresse) {
+    final Telechargement? injecte = _telechargerInjecte;
+    return injecte != null
+        ? injecte(adresse)
+        : _telechargerParDefaut(adresse, surOctets: () => _signaler(r.cle));
   }
 
   Future<bool> _intacte(RessourceLivre r, Uint8List octets) async =>
@@ -229,20 +363,62 @@ class ChargeurLivres {
     return d.buffer.asUint8List(d.offsetInBytes, d.lengthInBytes);
   }
 
-  static Future<Uint8List> _telechargerParDefaut(Uri adresse) async {
-    final http.Response r = await http.get(adresse);
-    if (r.statusCode != 200) {
-      throw http.ClientException('statut ${r.statusCode}', adresse);
+  /// Telecharge [adresse].
+  ///
+  /// CHARGEMENT-CODE-1 (revue du pilote, 04/12) : une requete bloquee gardait
+  /// sa place dans `_enVol`, et « Reessayer » s'y raccrochait sans rien
+  /// relancer. Le delai [AppDelais.requeteMax] vaut **sans nouvelle** : pour
+  /// la reponse, puis entre deux morceaux recus. Un telechargement lent qui
+  /// avance n'est jamais coupe ; une requete muette echoue en
+  /// `TimeoutException`, rangee « inconnue » (on ne sait pas si c'est le
+  /// reseau ou le serveur).
+  ///
+  /// [surOctets] est appele a la reponse puis a chaque morceau recu.
+  Future<Uint8List> _telechargerParDefaut(
+    Uri adresse, {
+    VoidCallback? surOctets,
+  }) async {
+    final http.Client client = http.Client();
+    try {
+      final http.StreamedResponse r = await client
+          .send(http.Request('GET', adresse))
+          .timeout(AppDelais.requeteMax);
+      if (r.statusCode != 200) {
+        // Une reponse est arrivee : le reseau a marche, le serveur a refuse.
+        throw RefusServeurLivre(r.statusCode, adresse);
+      }
+      surOctets?.call();
+      final BytesBuilder octets = BytesBuilder(copy: false);
+      final StreamIterator<List<int>> morceaux = StreamIterator<List<int>>(
+        r.stream,
+      );
+      try {
+        while (await morceaux.moveNext().timeout(AppDelais.requeteMax)) {
+          octets.add(morceaux.current);
+          surOctets?.call();
+        }
+      } on Object {
+        // Delai ou erreur : on lache le flux, sans attendre sa fermeture
+        // (un flux muet ne la donnerait jamais). Fini normalement, il n'y a
+        // rien a lacher.
+        unawaited(morceaux.cancel());
+        rethrow;
+      }
+      return octets.takeBytes();
+    } finally {
+      client.close();
     }
-    return r.bodyBytes;
   }
 
-  static Future<Uint8List> _lireWebParDefaut(String chemin) {
+  Future<Uint8List> _lireWebParDefaut(
+    String chemin, {
+    VoidCallback? surOctets,
+  }) {
     final Uri? adresse = plateforme.adresseFichierWeb(chemin);
     if (adresse == null) {
       throw StateError('aucune adresse pour $chemin hors du site');
     }
-    return _telechargerParDefaut(adresse);
+    return _telechargerParDefaut(adresse, surOctets: surOctets);
   }
 }
 

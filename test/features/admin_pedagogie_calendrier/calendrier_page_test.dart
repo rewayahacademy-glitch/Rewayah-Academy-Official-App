@@ -16,10 +16,13 @@ import 'package:rewayah_academy/core/calendrier/port_calendrier.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
 import 'package:rewayah_academy/core/widgets/champ_date.dart'
     show horlogeFormulairesProvider;
 import 'package:rewayah_academy/core/widgets/offline_banner.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
+import 'package:rewayah_academy/features/admin_pedagogie_calendrier/feuille_exception_pause.dart'
+    show cleRechercheExceptionPause;
 
 import '../../support/calendrier_pauses_faux.dart';
 import '../../support/garde_interface.dart';
@@ -853,6 +856,97 @@ void main() {
         await _versPauses(tester);
         expect(find.text('Mariam Benali'), findsOneWidget);
         expect(tester.takeException(), isNull);
+      },
+    );
+  });
+
+  // FLUIDITE-2, revue finale de #821 (points 5 et 6) : sur la vraie feuille,
+  // la recherche de l'eleve est l'en-tete fixe, la feuille garde toute sa
+  // hauteur tant qu'on cherche, et descend quand l'eleve est choisi.
+  group('pause d exception au telephone (FLUIDITE-2)', () {
+    testWidgets(
+      '412x1400 : hauteur pleine et recherche fixe pendant la recherche ; '
+      'l eleve choisi, la feuille descend et la recherche part ; « Changer » '
+      'les ramene',
+      (WidgetTester tester) async {
+        // Une vue haute : le court formulaire y tient sans remplir la
+        // feuille, la descente se mesure.
+        const Size telephone = Size(412, 1400);
+        await _monter(tester, taille: telephone);
+        await _versPauses(tester);
+        await _toucher(
+          tester,
+          find.byKey(const ValueKey<String>('pause-exception')),
+        );
+        await _pause(tester);
+        await tester.pumpAndSettle();
+        Rect feuille() => tester.getRect(find.byType(AppBottomSheet));
+        final double pleine = feuille().height;
+        // Toute la hauteur permise : 90 % de l'ecran, moins la zone sure.
+        expect(
+          pleine,
+          closeTo(AppBottomSheet.hauteurMaxFeuille(telephone.height), 1),
+        );
+        // La recherche est fixe : elle ne defile pas avec le corps.
+        final Finder champ = find.byKey(cleRechercheExceptionPause);
+        expect(champ, findsOneWidget);
+        expect(
+          find.ancestor(of: champ, matching: find.byType(Scrollable)),
+          findsNothing,
+        );
+        // Revue de 82a04da9 (point 3) : l'aide de la recherche reste sous le
+        // champ, comme sur `main`, et monte avec lui dans l'en-tete fixe ;
+        // la phrase d'explication est dans le corps qui defile, sous le
+        // champ.
+        final Finder aide = find.text(
+          t.calendrier.pauses.exceptionRechercheAide,
+        );
+        expect(aide, findsOneWidget);
+        expect(
+          find.ancestor(of: aide, matching: find.byType(Scrollable)),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: champ,
+            matching: find.text(t.calendrier.pauses.exceptionRechercheAide),
+          ),
+          findsOneWidget,
+        );
+        final Finder phrase = find.text(t.calendrier.pauses.exceptionPhrase);
+        expect(phrase, findsOneWidget);
+        expect(
+          find.ancestor(of: phrase, matching: find.byType(Scrollable)),
+          findsOneWidget,
+        );
+        expect(
+          tester.getRect(champ).bottom,
+          lessThanOrEqualTo(tester.getRect(phrase).top),
+        );
+        // La phrase, a l'interieur du corps : sa place avant le choix.
+        Rect corps() => tester.getRect(
+          find.ancestor(of: phrase, matching: find.byType(Scrollable)),
+        );
+        final double ecartAvant = tester.getTopLeft(phrase).dy - corps().top;
+        await tester.enterText(
+          find.descendant(of: champ, matching: find.byType(TextField)),
+          'Om',
+        );
+        await _pause(tester);
+        expect(feuille().height, pleine);
+        await _toucher(tester, find.text('Omar Saidi').last);
+        await tester.pumpAndSettle();
+        // L'eleve choisi : un court formulaire, la feuille a sa hauteur.
+        expect(feuille().height, lessThan(pleine));
+        expect(champ, findsNothing);
+        // Point 3d : la phrase reste en tete du corps, a la meme place dans
+        // le corps, quel que soit le choix de l'eleve.
+        expect(phrase, findsOneWidget);
+        expect(tester.getTopLeft(phrase).dy - corps().top, ecartAvant);
+        await _toucher(tester, find.text(t.calendrier.pauses.exceptionChanger));
+        await tester.pumpAndSettle();
+        expect(feuille().height, pleine);
+        expect(champ, findsOneWidget);
       },
     );
   });

@@ -13,6 +13,8 @@ import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
 import 'package:rewayah_academy/core/widgets/pastille_etat_seance.dart';
 import 'package:rewayah_academy/core/widgets/point_rappel.dart';
 import 'package:rewayah_academy/core/widgets/status_pill.dart';
+import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart'
+    show AncreServeur, ancreServeurMesureeProvider;
 import 'package:rewayah_academy/features/com_messages/entree_messages_contexte.dart';
 import 'package:rewayah_academy/features/enseignant_classes/mes_classes_page.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart'
@@ -20,7 +22,15 @@ import 'package:rewayah_academy/features/journee/journee_page.dart'
 import 'package:rewayah_academy/features/suivi_eleve/entree_bibliotheque.dart';
 
 import '../../capture/outil_capture.dart'
-    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
+    show
+        capturer,
+        capturerVue,
+        chargerPolicesDuDepot,
+        fixerVueCapture,
+        hoteCapture,
+        masquerRubanDebug,
+        sautSansCapture,
+        stabiliser;
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/demo/demo_enseignant_page.dart';
 import '../../support/demo/enseignant_demo.dart';
@@ -347,6 +357,7 @@ void main() {
       DateTime Function() horloge, {
       double largeur = 390,
       double echelle = 1,
+      Duration? ecartServeur = Duration.zero,
     }) async {
       _fenetre(tester, Size(largeur, 1600));
       tester.platformDispatcher.textScaleFactorTestValue = echelle;
@@ -356,6 +367,15 @@ void main() {
         hote(
           const MesClassesPage(),
           surcharges: <Override>[
+            // C1-FENETRE (point 1) : l'heure du serveur decide de T-5.
+            ancreServeurMesureeProvider.overrideWith(
+              (Ref _) async => ecartServeur == null
+                  ? null
+                  : AncreServeur(
+                      serveurUtc: DateTime.utc(2026).add(ecartServeur),
+                      appareil: DateTime.utc(2026),
+                    ),
+            ),
             maintenantJourneeProvider.overrideWithValue(horloge),
             groupesEnseignantProvider.overrideWith((Ref _) async => gs),
             seancesEnseignantProvider.overrideWith(
@@ -422,6 +442,125 @@ void main() {
       expect(rejoindre, findsNothing);
       maintenant = t0.subtract(const Duration(minutes: 20));
       await tester.pump(const Duration(seconds: 40));
+      expect(rejoindre, findsOneWidget);
+    });
+
+    testWidgets('C1-FENETRE : appareil en avance de 3 min, « Rejoindre » a '
+        'T-5 du serveur ; sans heure du serveur, « Essayer »', (
+      WidgetTester tester,
+    ) async {
+      DateTime maintenant = t0.subtract(const Duration(minutes: 5));
+      await monter(
+        tester,
+        () => maintenant,
+        ecartServeur: const Duration(minutes: -3),
+      );
+      expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
+      maintenant = t0.subtract(const Duration(minutes: 2));
+      await tester.pump(const Duration(minutes: 3));
+      expect(find.text(t.avantSalle.essayerBouton), findsNothing);
+      expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      maintenant = t0.subtract(const Duration(minutes: 4));
+      await monter(tester, () => maintenant, ecartServeur: null);
+      expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
+    });
+
+    // C1-FENETRE, revue du pilote (04/12/2026, point 7) : captures R3 de
+    // T-20 a T-5, fr et ar : le bouton « Essayer la camera et le micro ».
+    group('C1-FENETRE : captures R3 de l essai', skip: sautSansCapture, () {
+      setUpAll(() async {
+        await chargerPolicesDuDepot();
+        // L'arabe se charge a la demande : hors du temps simule du test.
+        await LocaleSettings.setLocale(AppLocale.ar);
+        await LocaleSettings.setLocale(AppLocale.fr);
+      });
+      for (final Size taille in const <Size>[
+        Size(412, 915),
+        Size(1280, 800),
+        Size(1440, 900),
+      ]) {
+        final String l = '${taille.width.toInt()}x${taille.height.toInt()}';
+        for (final AppLocale langue in <AppLocale>[
+          AppLocale.fr,
+          AppLocale.ar,
+        ]) {
+          final String code = langue.languageCode;
+          testWidgets('mes classes $l $code : T-15, « Essayer »', (
+            WidgetTester tester,
+          ) async {
+            LocaleSettings.setLocaleSync(langue);
+            addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+            fixerVueCapture(tester, taille, 1);
+            final List<GroupeEnseignant> gs = groupes();
+            await tester.pumpWidget(
+              hoteCapture(
+                const MesClassesPage(),
+                surcharges: <Override>[
+                  ancreServeurMesureeProvider.overrideWith(
+                    (Ref _) async => AncreServeur(
+                      serveurUtc: DateTime.utc(2026),
+                      appareil: DateTime.utc(2026),
+                    ),
+                  ),
+                  maintenantJourneeProvider.overrideWithValue(
+                    () => t0.subtract(const Duration(minutes: 15)),
+                  ),
+                  groupesEnseignantProvider.overrideWith((Ref _) async => gs),
+                  seancesEnseignantProvider.overrideWith(
+                    (Ref _) async => seances(gs),
+                  ),
+                  cahiersEnRetardProvider.overrideWith(
+                    (Ref _) async => const <CahierEnRetard>[],
+                  ),
+                ],
+              ),
+            );
+            await stabiliser(tester);
+            final Finder essayer = find.text(t.avantSalle.essayerBouton);
+            expect(essayer, findsOneWidget);
+            await tester.ensureVisible(essayer);
+            await stabiliser(tester);
+            debugPrint(
+              'PNG ${await capturer(tester, 'c1_mes_classes_${code}_${l}_t15_essayer')}',
+            );
+            await tester.pumpWidget(const SizedBox());
+          });
+        }
+      }
+    });
+
+    testWidgets('C1-FENETRE : a T-15 « Essayer la camera et le micro », a '
+        'T-5 pile puis T-4 « Rejoindre la salle », sans recharger', (
+      WidgetTester tester,
+    ) async {
+      DateTime maintenant = t0.subtract(const Duration(minutes: 15));
+      await monter(tester, () => maintenant);
+      expect(rejoindre, findsOneWidget);
+      expect(
+        find.descendant(
+          of: rejoindre,
+          matching: find.text(t.avantSalle.essayerBouton),
+        ),
+        findsOneWidget,
+      );
+      // T-5 pile : la bascule se voit a l'instant.
+      maintenant = t0.subtract(const Duration(minutes: 5, seconds: 20));
+      await tester.pump(const Duration(minutes: 9, seconds: 40));
+      expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
+      maintenant = t0.subtract(const Duration(minutes: 5));
+      await tester.pump(const Duration(seconds: 20));
+      expect(find.text(t.avantSalle.essayerBouton), findsNothing);
+      expect(
+        find.descendant(
+          of: rejoindre,
+          matching: find.text(t.enseignant.journee.rejoindreSalle),
+        ),
+        findsOneWidget,
+      );
+      maintenant = t0.subtract(const Duration(minutes: 4));
+      await tester.pump(const Duration(minutes: 1));
+      expect(find.text(t.avantSalle.essayerBouton), findsNothing);
       expect(rejoindre, findsOneWidget);
     });
 

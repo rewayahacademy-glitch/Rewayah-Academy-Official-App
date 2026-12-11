@@ -154,7 +154,8 @@ Future<List<String>> _appuyerEnseignant(
   await tester.pumpAndSettle();
   final Finder bouton = find.widgetWithText(
     ActionPrincipale,
-    t.enseignant.journee.rejoindreSalle,
+    // C1-FENETRE : a T-15, avant-salle seule ; le bouton dit ce qu'il fait.
+    t.avantSalle.essayerBouton,
   );
   expect(bouton, findsOneWidget, reason: 'le bouton est rendu, jamais grise');
   await tester.ensureVisible(bouton);
@@ -204,7 +205,8 @@ Future<BilletSalle?> _appuyerEleve(
     await tester.pumpAndSettle();
     final Finder bouton = find.widgetWithText(
       ActionPrincipale,
-      t.classe.entree.rejoindre,
+      // C1-FENETRE : a T-15, avant-salle seule ; le bouton dit ce qu'il fait.
+      t.avantSalle.essayerBouton,
     );
     expect(bouton, findsOneWidget, reason: 'le bouton est rendu, jamais grise');
     await tester.ensureVisible(bouton);
@@ -271,7 +273,7 @@ void main() {
       expect(concierge.appels, <String>[_groupeId]);
       expect(entrees, isEmpty);
       expect(find.byKey(EmplacementEntreeVue.cleRefus), findsOneWidget);
-      expect(find.text(t.classe.entree.revenirAvant), findsOneWidget);
+      expect(find.text(t.avantSalle.revenirAvant), findsOneWidget);
     });
 
     testWidgets('refus du serveur : la phrase de la salle, sans entrer', (
@@ -286,7 +288,7 @@ void main() {
         concierge: concierge,
       );
       expect(entrees, isEmpty);
-      expect(find.text(t.classe.entree.revenirAvant), findsOneWidget);
+      expect(find.text(t.avantSalle.revenirAvant), findsOneWidget);
     });
 
     testWidgets('panne : la phrase de la seance illisible, sans entrer', (
@@ -363,7 +365,7 @@ void main() {
         expect(concierge.appels, <String>[_groupeId]);
         expect(billet, isNull);
         expect(find.byKey(surface.$3), findsOneWidget);
-        expect(find.text(t.classe.entree.revenirAvant), findsOneWidget);
+        expect(find.text(t.avantSalle.revenirAvant), findsOneWidget);
       });
 
       testWidgets('refus du serveur : la phrase, sans entrer', (
@@ -379,7 +381,7 @@ void main() {
           concierge: concierge,
         );
         expect(billet, isNull);
-        expect(find.text(t.classe.entree.revenirAvant), findsOneWidget);
+        expect(find.text(t.avantSalle.revenirAvant), findsOneWidget);
       });
     });
   }

@@ -1,0 +1,6 @@
+== L1-SESSION : code de connexion accepte, flux de session muet : 2026-12-03 ; flutter test (rendu local, vrai routeur, services factices, aucun Supabase)
+Commande : CAPTURE_DIR=docs/current/captures/E2E/L1-SESSION flutter test test/features/connexion/code_accepte_sortie_test.dart
+-- 390, connexion par code
+  01_code_saisi_390.png          « Lien envoye », code saisi, avant l'appui
+  02_apres_code_accepte_390.png  apres l'appui : l'ecran du code est quitte (accueil du tuteur), sans aucun evenement du flux
+Limite : capture de test, pas un navigateur ni la production. La preuve en production reste celle du directeur.

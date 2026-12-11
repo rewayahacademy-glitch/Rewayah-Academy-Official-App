@@ -160,24 +160,44 @@ class CarteVitrineVue extends ConsumerWidget {
                   child: Icon(iconeMoment(heure).repos),
                 ),
               ),
-              // CY-E1 : moins d'une classe de places restantes (le serveur
-              // le dit) ; la seule ligne ajoutee a la carte de #791.
-              if (carte.dernieresPlaces) ...<Widget>[
+              // VT-DEMANDE-RANG (03/12/2026) : « Dernieres places » et
+              // « Choisie » ensemble debordaient de la carte au telephone
+              // (119 points a 320, texte x1) ; elles passent a la ligne,
+              // « Choisie » reste au bout de la ligne.
+              if (carte.dernieresPlaces || choisie) ...<Widget>[
                 Ecart.hSm,
-                StatusPill(
-                  key: const ValueKey<String>('carte-dernieres-places'),
-                  libelle: t.cy.vitrine.dernieresPlaces,
-                  ton: TonEtat.avertissement,
+                Expanded(
+                  child: Wrap(
+                    alignment: carte.dernieresPlaces
+                        ? WrapAlignment.spaceBetween
+                        : WrapAlignment.end,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: <Widget>[
+                      // CY-E1 : moins d'une classe de places restantes (le
+                      // serveur le dit) ; la seule ligne ajoutee a la carte
+                      // de #791.
+                      if (carte.dernieresPlaces)
+                        StatusPill(
+                          key: const ValueKey<String>('carte-dernieres-places'),
+                          libelle: t.cy.vitrine.dernieresPlaces,
+                          ton: TonEtat.avertissement,
+                        ),
+                      if (choisie)
+                        StatusPill(
+                          key: const ValueKey<String>('carte-choisie'),
+                          libelle: t.vitrine.placeChoisie,
+                          ton: TonEtat.accent,
+                          marqueur: Icon(
+                            AppIcons.succes.repos,
+                            size: AppSpacing.lg,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ],
-              const Spacer(),
-              if (choisie)
-                StatusPill(
-                  key: const ValueKey<String>('carte-choisie'),
-                  libelle: t.vitrine.placeChoisie,
-                  ton: TonEtat.accent,
-                  marqueur: Icon(AppIcons.succes.repos, size: AppSpacing.lg),
-                ),
             ],
           ),
           Ecart.vSm,
@@ -203,10 +223,27 @@ class CarteVitrineVue extends ConsumerWidget {
             style: textes.titleMedium,
           ),
           Ecart.vMd,
-          StatusPill(
-            key: ValueKey<String>('carte-etat-${carte.jeton}'),
-            libelle: etatCarteVitrine(carte),
-            ton: TonEtat.succes,
+          // VT-DEMANDE-RANG (03/12/2026) : la ligne d'etat de la maquette
+          // (`carteV`) : l'etat, puis « Ce creneau ouvre plus vite » quand le
+          // serveur le dit (d'autres familles ont deja demande ce creneau ;
+          // jamais leur nombre, R11). Meme carte pour toute place, un badge
+          // de plus.
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: <Widget>[
+              StatusPill(
+                key: ValueKey<String>('carte-etat-${carte.jeton}'),
+                libelle: etatCarteVitrine(carte),
+                ton: TonEtat.succes,
+              ),
+              if (carte.ouvrePlusVite)
+                StatusPill(
+                  key: ValueKey<String>('carte-ouvre-plus-vite-${carte.jeton}'),
+                  libelle: t.vtDemandeRang.ouvrePlusVite,
+                  ton: TonEtat.accent,
+                ),
+            ],
           ),
           if (details.isNotEmpty) ...<Widget>[
             Ecart.vSm,

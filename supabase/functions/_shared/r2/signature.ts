@@ -477,6 +477,100 @@ export async function lireEnteteObjet(
   }
 }
 
+/// C3 PHOTOS DU CHAT (03/12/2026) : lit un objet ENTIER, d'au plus
+/// `maxOctets`, par une requete signee du serveur (le meme chemin que la
+/// lecture de tete de la confirmation). Sert au secours des images du chat,
+/// quand le navigateur ne peut pas lire l'URL signee. Les octets ne sont ni
+/// conserves ni journalises : ils repartent vers le participant du fil.
+///
+/// Rend `null` pour un objet absent (404). Un objet plus gros que `maxOctets`
+/// est coupe et refuse (le depot borne deja la taille : ceinture).
+export async function lireObjetBorne(
+  domaine: DomaineStockage,
+  cle: string,
+  maxOctets: number,
+  env?: LecteurEnvironnement,
+): Promise<EnteteObjet | null> {
+  const { config, aws } = clientDe(domaine, env)
+  const url = urlObjet(config, cle)
+  let reponse: Response
+  try {
+    // C3 (revue) : jamais une lecture pendante, 10 s au plus.
+    reponse = await aws.fetch(url.toString(), { method: 'GET', signal: AbortSignal.timeout(10_000) })
+  } catch (e) {
+    console.error('lecture d objet impossible', { domaine, classe: (e as Error)?.name ?? 'inconnue' })
+    throw new ErreurStockageR2('signature', domaine, 'lecture impossible')
+  }
+  if (reponse.status === 404) {
+    await reponse.body?.cancel()
+    return null
+  }
+  if (reponse.status !== 200) {
+    await reponse.body?.cancel()
+    console.error('lecture d objet : reponse inattendue', { domaine, statut: reponse.status })
+    throw new ErreurStockageR2('signature', domaine, 'lecture impossible')
+  }
+  const morceaux: Uint8Array[] = []
+  let total = 0
+  const lecteur = reponse.body?.getReader()
+  if (lecteur) {
+    try {
+      while (true) {
+        const { done, value } = await lecteur.read()
+        if (done || !value) break
+        total += value.length
+        if (total > maxOctets) {
+          throw new ErreurStockageR2('validation', domaine, 'objet trop lourd')
+        }
+        morceaux.push(value)
+      }
+    } finally {
+      await lecteur.cancel().catch(() => {})
+    }
+  }
+  const octets = new Uint8Array(total)
+  let position = 0
+  for (const m of morceaux) {
+    octets.set(m, position)
+    position += m.length
+  }
+  return { octets, typeContenu: reponse.headers.get('content-type') }
+}
+
+/// Ce que R2 repond a une URL de lecture signee, vu du serveur : le statut,
+/// le `<Code>` d'erreur S3 s'il y en a un, et l'en-tete CORS rendu pour
+/// l'origine rejouee. Ni l'URL ni le corps ne sortent d'ici.
+export interface SondeLectureSignee {
+  readonly statut: number
+  readonly codeR2: string | null
+  readonly corsAutorise: string | null
+  readonly typeContenu: string | null
+}
+
+/// C3 PHOTOS DU CHAT : rejoue, depuis le serveur, le GET qu'un navigateur fait
+/// sur une URL signee (16 premiers octets seulement), avec son origine.
+export async function sonderLectureSignee(
+  url: string,
+  origine: string | null,
+  extraireCode: (xml: string) => string | null,
+): Promise<SondeLectureSignee> {
+  const enTetes: Record<string, string> = { Range: 'bytes=0-15' }
+  if (origine) enTetes.Origin = origine
+  const reponse = await fetch(url, { method: 'GET', headers: enTetes, signal: AbortSignal.timeout(5_000) })
+  let codeR2: string | null = null
+  if (reponse.status >= 300) {
+    codeR2 = extraireCode((await reponse.text()).slice(0, 2048))
+  } else {
+    await reponse.body?.cancel()
+  }
+  return {
+    statut: reponse.status,
+    codeR2,
+    corsAutorise: reponse.headers.get('access-control-allow-origin'),
+    typeContenu: reponse.headers.get('content-type'),
+  }
+}
+
 // ============================================================
 // Observabilite
 // ============================================================

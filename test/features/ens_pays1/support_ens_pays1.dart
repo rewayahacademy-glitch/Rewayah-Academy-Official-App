@@ -1,6 +1,7 @@
 // ENS-PAYS-1 : les ecrans ou un enseignant se presente a un autre role,
-// montes avec des donnees ou l'enseignant a declare son pays. Partages par le
-// test fonctionnel et par les captures.
+// montes avec des donnees ou l'enseignant a declare son pays. Depuis la
+// decision du directeur du 03/12/2026 (21 h 40), le test verifie qu'aucun
+// pays ni drapeau n'y apparait plus sous un nom.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -19,8 +20,6 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/suivi/service_suivi.dart';
 import 'package:rewayah_academy/core/tc_horloge/demonstration_horloge.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
-import 'package:rewayah_academy/core/widgets/nav_shell.dart';
-import 'package:rewayah_academy/core/widgets/pays_enseignant.dart';
 import 'package:rewayah_academy/features/accueil_eleve/accueil_eleve_page.dart';
 import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.dart';
 import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
@@ -32,7 +31,7 @@ import 'package:rewayah_academy/features/suivi_foyer/suivi_foyer_page.dart';
 import 'package:rewayah_academy/features/tc_espace_groupe/espace_groupe_page.dart';
 import 'package:rewayah_academy/features/tc_mes_groupes/mes_groupes_page.dart';
 
-import '../../capture/outil_capture.dart' show cadreCapture, stabiliser;
+import '../../capture/outil_capture.dart' show cadreCapture;
 import '../../support/demo/accessibilite_demo.dart';
 import '../../support/demo/controleur_demo.dart';
 import '../../support/demo/demo_accessibilite_page.dart';
@@ -366,32 +365,6 @@ List<Override> _surchargesSuiviFoyer() => <Override>[
   ),
 ];
 
-/// Fait defiler l'ecran jusqu'a la premiere ligne du pays, posee au tiers de
-/// la vue : ni sous un en-tete colle, ni sous la barre de navigation (K-61,
-/// verification croisee du 04/10). Sans ligne de pays, ne fait rien.
-Future<void> montrerPays(WidgetTester tester) async {
-  final Finder lignes = find.byKey(PaysEnseignant.ligneKey);
-  if (lignes.evaluate().isEmpty) return;
-  final BuildContext contexte = lignes.evaluate().first;
-  if (Scrollable.maybeOf(contexte) != null) {
-    await Scrollable.ensureVisible(contexte, alignment: 0.3);
-    await stabiliser(tester);
-  }
-}
-
-/// Vrai quand la premiere ligne du pays est entierement dans la vue et au
-/// dessus de la barre de navigation basse, s'il y en a une.
-Rect? rectangleVisibleDuPays(WidgetTester tester, Size vue) {
-  final Finder lignes = find.byKey(PaysEnseignant.ligneKey);
-  if (lignes.evaluate().isEmpty) return null;
-  final Rect r = tester.getRect(lignes.first);
-  final Finder barre = find.byKey(NavShell.barreBasseKey);
-  final double bas = barre.evaluate().isEmpty
-      ? vue.height
-      : tester.getRect(barre).top;
-  return r.top >= 0 && r.bottom <= bas + 0.5 ? r : null;
-}
-
 /// L'hote d'un ecran recense : vrai theme clair ou sombre, echelle de texte,
 /// sens de lecture, et un routeur (les ecrans du tuteur en lisent un).
 Widget hotePays(
@@ -434,29 +407,4 @@ Widget hotePays(
       ),
     ),
   );
-}
-
-/// Laisse les images de drapeau (ENS-DRAPEAU-1) finir leur decodage, qui
-/// tourne hors du temps simule des tests, puis redessine : sans cela, une
-/// capture prise tout de suite montrerait la place du drapeau vide.
-Future<void> chargerDrapeaux(WidgetTester tester) async {
-  final List<Element> images = find
-      .byKey(PaysEnseignant.drapeauKey)
-      .evaluate()
-      .expand(
-        (Element e) => find
-            .descendant(
-              of: find.byWidget(e.widget),
-              matching: find.byType(Image),
-            )
-            .evaluate(),
-      )
-      .toList();
-  if (images.isEmpty) return;
-  await tester.runAsync(() async {
-    for (final Element e in images) {
-      await precacheImage((e.widget as Image).image, e);
-    }
-  });
-  await tester.pump();
 }

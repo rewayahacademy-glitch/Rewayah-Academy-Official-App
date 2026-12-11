@@ -22,6 +22,7 @@ class Creneau {
     required this.heure,
     required this.fuseau,
     this.poseLe,
+    this.minute = 0,
   });
 
   /// Lit une ligne de `weekly_availability`.
@@ -37,8 +38,13 @@ class Creneau {
   /// Jour ISO, 1 pour lundi.
   final int jour;
 
-  /// Heure locale pleine, de 0 a 23.
+  /// Heure locale, de 0 a 23.
   final int heure;
+
+  /// La minute de l'heure : 0, 15, 30 ou 45 (HORAIRES-MINUTES, 04/12/2026 :
+  /// une classe a 18:30). 0 pour une heure pleine, et pour toute source qui ne
+  /// la rend pas.
+  final int minute;
 
   /// Le fuseau IANA dans lequel cette heure se lit.
   final String fuseau;
@@ -62,10 +68,11 @@ class Creneau {
       other is Creneau &&
       other.jour == jour &&
       other.heure == heure &&
+      other.minute == minute &&
       other.fuseau == fuseau;
 
   @override
-  int get hashCode => Object.hash(jour, heure, fuseau);
+  int get hashCode => Object.hash(jour, heure, minute, fuseau);
 }
 
 /// Une seance, telle que `mes_seances_v` l'expose aux trois roles.

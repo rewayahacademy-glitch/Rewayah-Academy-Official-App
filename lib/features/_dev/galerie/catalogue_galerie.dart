@@ -4038,6 +4038,20 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
           ),
         ),
       ),
+      // HORAIRES-MINUTES (directeur, 01/12/2026 : « choisir 21h 30 ») : le
+      // meme champ au quart d'heure.
+      EtatGalerie(
+        'a la minute, 21:30 choisie',
+        (BuildContext _) => _surfaceMaterielle(
+          const ChampHeure.minutes(
+            libelle: 'Heure de debut',
+            minutes: 21 * 60 + 30,
+            indice: 'Par exemple 21:30',
+            libelleMinutes: _minutesGalerie,
+            onChangeMinutes: _heureIgnoree,
+          ),
+        ),
+      ),
     ],
   ),
   // FORM-CORR-1 : un champ de texte a etiquette au-dessus, sur plusieurs lignes.
@@ -4144,27 +4158,18 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
 
-  // ENS-PAYS-1 : le pays de l'enseignant, sous son nom, pour tous les roles.
-  // Le drapeau ne se dessine que si l'appareil le peut (mesure) ; le nom est
-  // toujours ecrit ; rien quand le pays n'est pas declare.
+  // DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : le pays du
+  // fuseau et son drapeau, seulement dans le detail d'un profil, nom toujours
+  // ecrit ; rien quand le fuseau est absent, generique ou partage. Plus
+  // jamais sous un avatar ni dans une liste.
   EntreeGalerie(
     nom: 'PaysEnseignant',
     famille: FamilleComposant.composantEtat,
     etats: <EtatGalerie>[
       EtatGalerie(
-        'pays de la liste (avec son drapeau)',
-        (BuildContext _) =>
-            _surfaceMaterielle(const PaysEnseignant(pays: 'Guinée')),
-      ),
-      EtatGalerie(
-        'sous un avatar en ligne',
+        'pays du fuseau (avec son drapeau)',
         (BuildContext _) => _surfaceMaterielle(
-          const AvatarNom.enLigne(
-            prenom: 'Ibrahim',
-            nom: 'Sayyid Ibrahim',
-            pays: "Côte d'Ivoire",
-            role: 'Coran, niveau 2',
-          ),
+          const PaysEnseignant.duFuseau(fuseau: 'Africa/Conakry'),
         ),
       ),
       EtatGalerie(
@@ -4173,14 +4178,9 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
             _surfaceMaterielle(const PaysEnseignant(pays: 'Comores')),
       ),
       EtatGalerie(
-        'non declare : rien',
-        (BuildContext _) => _surfaceMaterielle(
-          const AvatarNom.enLigne(
-            prenom: 'Khadija',
-            nom: 'Sayyida Khadija',
-            role: 'Coran, niveau 3',
-          ),
-        ),
+        'fuseau generique : rien',
+        (BuildContext _) =>
+            _surfaceMaterielle(const PaysEnseignant.duFuseau(fuseau: 'UTC')),
       ),
     ],
   ),
@@ -5171,6 +5171,9 @@ void _dateIgnoree(DateTime jour) {}
 void _heureIgnoree(int? heure) {}
 
 String _heureGalerie(int heure) => '${heure.toString().padLeft(2, '0')}:00';
+
+String _minutesGalerie(int m) =>
+    '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
 
 /// Sept personnes factices : une de plus que `maximumAffiche`, pour que la
 /// phrase « et N autres » se voie. Identifiants au format `[ROLE]-[INITIALES]-[SEQ]`.

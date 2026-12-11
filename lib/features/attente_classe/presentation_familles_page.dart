@@ -4,8 +4,10 @@
 /// Avant le premier cours, les familles d'une classe voient la civilite, le
 /// prenom, la langue du cours et la photo de l'enseignant (la meme que partout
 /// dans l'application : ce reglage ne la masque pas). L'enseignant choisit de
-/// montrer aussi son pays d'origine, son pays de residence et un mot de
-/// presentation, quand il les a saisis. Le choix est vrai par defaut pour tous ;
+/// montrer aussi son pays de residence et un mot de presentation, quand il les
+/// a saisis. DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : le pays
+/// d'origine n'est plus demande ni affiche ; celui deja saisi reste au serveur,
+/// renvoye tel quel a l'enregistrement (aucune donnee effacee). Le choix est vrai par defaut pour tous ;
 /// tant qu'il n'est pas confirme, l'ecran le dit (`nonConfirme`). Aucun texte ne
 /// promet un masquage que le serveur ne fait pas.
 ///
@@ -85,7 +87,9 @@ class _Formulaire extends ConsumerStatefulWidget {
 
 class _FormulaireEtat extends ConsumerState<_Formulaire> {
   late bool _montre = widget.initial.montre;
-  late String? _origine = widget.initial.paysOrigine;
+  // Le pays d'origine n'est plus demande (03/12/2026) : celui deja saisi est
+  // renvoye tel quel, jamais efface par cet ecran.
+  late final String? _origine = widget.initial.paysOrigine;
   late String? _residence = widget.initial.paysResidence;
   late final TextEditingController _mot = TextEditingController(
     text: widget.initial.mot ?? '',
@@ -99,22 +103,32 @@ class _FormulaireEtat extends ConsumerState<_Formulaire> {
     super.dispose();
   }
 
-  Future<void> _choisirPays({required bool origine}) async {
+  Future<void> _choisirPays() async {
+    final f = t.avis.form.pays;
+    // FLUIDITE-2 : la recherche reste en haut, la feuille garde sa hauteur.
+    final TextEditingController recherche = TextEditingController();
     final String? code = await AppBottomSheet.ouvrir<String>(
       context,
       titre: t.suiviAttente.presentation.choisirPays,
-      constructeur: (BuildContext contexte) =>
-          _ListePays(onChoix: (String c) => Navigator.of(contexte).pop(c)),
+      hauteurPleine: true,
+      rechercheFixe: recherche,
+      enteteFixe: (BuildContext _) => LibererAvecLaFeuille(
+        objets: <ChangeNotifier>[recherche],
+        child: ChampRecherche(
+          controleur: recherche,
+          libelle: f.rechercheLibelle,
+          aide: f.rechercheAide,
+        ),
+      ),
+      constructeur: (BuildContext contexte) => _ListePays(
+        recherche: recherche,
+        onChoix: (String c) => Navigator.of(contexte).pop(c),
+      ),
     );
     if (code == null || !mounted) return;
     setState(() {
       // Le code vide (« Ne pas renseigner ») efface le pays.
-      final String? valeur = code.isEmpty ? null : code;
-      if (origine) {
-        _origine = valeur;
-      } else {
-        _residence = valeur;
-      }
+      _residence = code.isEmpty ? null : code;
       _reussi = null;
     });
   }
@@ -182,16 +196,10 @@ class _FormulaireEtat extends ConsumerState<_Formulaire> {
           CarteLignes(
             lignes: <Widget>[
               SettingRow(
-                key: const ValueKey<String>('presentation-origine'),
-                title: f.paysOrigine,
-                value: pays(_origine),
-                onPress: () => unawaited(_choisirPays(origine: true)),
-              ),
-              SettingRow(
                 key: const ValueKey<String>('presentation-residence'),
                 title: f.paysResidence,
                 value: pays(_residence),
-                onPress: () => unawaited(_choisirPays(origine: false)),
+                onPress: () => unawaited(_choisirPays()),
               ),
             ],
           ),
@@ -232,62 +240,47 @@ class _FormulaireEtat extends ConsumerState<_Formulaire> {
   }
 }
 
-/// La liste des pays et sa recherche : meme forme que les coordonnees de
-/// versement et le formulaire d'avis. Le premier choix efface le pays.
-class _ListePays extends StatefulWidget {
-  const _ListePays({required this.onChoix});
+/// La liste des pays, filtree par la recherche de l'en-tete fixe : meme forme
+/// que les coordonnees de versement et le formulaire d'avis. Le premier choix
+/// efface le pays.
+class _ListePays extends StatelessWidget {
+  const _ListePays({required this.recherche, required this.onChoix});
 
+  final TextEditingController recherche;
   final ValueChanged<String> onChoix;
 
   @override
-  State<_ListePays> createState() => _ListePaysEtat();
-}
-
-class _ListePaysEtat extends State<_ListePays> {
-  final TextEditingController _recherche = TextEditingController();
-
-  @override
-  void dispose() {
-    _recherche.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final f = t.avis.form.pays;
-    final List<PaysIso> pays = chercherPays(_recherche.text);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        ChampRecherche(
-          controleur: _recherche,
-          libelle: f.rechercheLibelle,
-          aide: f.rechercheAide,
-          onChange: (String _) => setState(() {}),
-        ),
-        Ecart.vLg,
-        CarteLignes(
-          lignes: <Widget>[
-            if (_recherche.text.trim().isEmpty)
-              SettingRow(
-                key: const ValueKey<String>('presentation-pays-aucun'),
-                title: t.suiviAttente.presentation.effacerPays,
-                onPress: () => widget.onChoix(''),
-              ),
-            for (final PaysIso p in pays)
-              SettingRow(
-                key: ValueKey<String>('presentation-pays-${p.code}'),
-                title: p.nom,
-                onPress: () => widget.onChoix(p.code),
-              ),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: recherche,
+    builder: (BuildContext context, Widget? _) {
+      final f = t.avis.form.pays;
+      final List<PaysIso> pays = chercherPays(recherche.text);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          CarteLignes(
+            lignes: <Widget>[
+              if (recherche.text.trim().isEmpty)
+                SettingRow(
+                  key: const ValueKey<String>('presentation-pays-aucun'),
+                  title: t.suiviAttente.presentation.effacerPays,
+                  onPress: () => onChoix(''),
+                ),
+              for (final PaysIso p in pays)
+                SettingRow(
+                  key: ValueKey<String>('presentation-pays-${p.code}'),
+                  title: p.nom,
+                  onPress: () => onChoix(p.code),
+                ),
+            ],
+          ),
+          if (pays.isEmpty) ...<Widget>[
+            Ecart.vMd,
+            Text(f.aucun, style: Theme.of(context).textTheme.bodyMedium),
           ],
-        ),
-        if (pays.isEmpty) ...<Widget>[
-          Ecart.vMd,
-          Text(f.aucun, style: Theme.of(context).textTheme.bodyMedium),
         ],
-      ],
-    );
-  }
+      );
+    },
+  );
 }

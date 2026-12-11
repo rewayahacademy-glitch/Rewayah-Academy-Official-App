@@ -26,7 +26,7 @@ import 'package:rewayah_academy/core/widgets/empty_state.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../core/accessibilite/coran_tutoiement_ma_test.dart'
-    show EtatSansTexte, surchargesSansTexte;
+    show EtatSansTexte, pageHorsReference, surchargesSansTexte;
 import '../../support/demo/accessibilite_demo.dart';
 import '../../support/demo/demo_accessibilite_page.dart';
 import '../../teaching_core/c/goldens/corpus_reference.dart';
@@ -84,11 +84,11 @@ void main() {
 
   String invitation(EtatSansTexte etat) => etat == EtatSansTexte.absent
       ? t.accessibilite.coran.absentDetailVous
-      : t.accessibilite.coran.indisponibleDetailVous;
+      : t.tc.coran.echecPage.inconnueVous;
 
   String titre(EtatSansTexte etat) => etat == EtatSansTexte.absent
       ? t.eleve.coran.absent
-      : t.eleve.coran.indisponible;
+      : t.tc.coran.echecPage.titreArrivee(page: pageHorsReference(reference));
 
   for (final EtatSansTexte etat in EtatSansTexte.values) {
     for (final bool grande in <bool>[false, true]) {

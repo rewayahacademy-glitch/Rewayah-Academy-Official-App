@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/video/video_camarades.dart';
 import '../../core/video/video_session_provider.dart';
+import '../../core/video/video_sobre.dart';
 import '../../core/widgets/action_principale.dart';
 import '../salle/vue_salle.dart';
 import 'marque_chrono.dart';
@@ -106,7 +107,18 @@ ModeScene calculerModeScene({
 /// Le moteur tient la meme regle ([videoRecue]) et ne s'abonne pas a la
 /// camera d'un camarade qui ne recite pas : l'ecran ne cache pas une image
 /// recue, il ne la recoit pas.
-bool videoMontree(VueSalle vue, String identite, {String? recitant}) {
+///
+/// VIDEO-SOBRE (directeur, 03/12/2026) : [scene] porte ce que la salle
+/// montre (support ou tableau a l'ecran, parole donnee) ; c'est LA politique
+/// de `video_sobre.dart`. Support ou tableau a l'ecran : les vignettes des
+/// eleves montrent l'avatar et le halo de la parole, sauf l'eleve qui a la
+/// parole. Un eleve a la parole : lui seul est en video, avec l'enseignant.
+bool videoMontree(
+  VueSalle vue,
+  String identite, {
+  String? recitant,
+  SceneVideo scene = SceneVideo.ordinaire,
+}) {
   for (final ParticipantSalle p in vue.participantsListes) {
     if (p.identite == identite) {
       return videoRecue(
@@ -115,6 +127,7 @@ bool videoMontree(VueSalle vue, String identite, {String? recitant}) {
         roleDistant: p.role,
         identite: p.identite,
         recitant: recitant,
+        scene: scene,
       );
     }
   }

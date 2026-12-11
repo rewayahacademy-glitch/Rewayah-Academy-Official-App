@@ -52,7 +52,7 @@ final Provider<PortPositionReprise> portPositionRepriseProvider =
 /// La page de reprise d'une Classe, par `groupeId`. `null` en lecture, en
 /// echec ou sans page : rien n'est affiche plutot qu'une page supposee.
 final FutureProviderFamily<int?, String> pageRepriseClasseProvider =
-    FutureProvider.family<int?, String>(
+    FutureProvider.autoDispose.family<int?, String>(
       (Ref ref, String groupeId) =>
           ref.watch(portPositionRepriseProvider).pageDeLaClasse(groupeId),
       retry: (int _, Object _) => null,
@@ -60,7 +60,7 @@ final FutureProviderFamily<int?, String> pageRepriseClasseProvider =
 
 /// La page de reprise de la Classe d'une seance, par `sessionId`.
 final FutureProviderFamily<int?, String> pageRepriseSeanceProvider =
-    FutureProvider.family<int?, String>(
+    FutureProvider.autoDispose.family<int?, String>(
       (Ref ref, String sessionId) =>
           ref.watch(portPositionRepriseProvider).pageDeLaSeance(sessionId),
       retry: (int _, Object _) => null,

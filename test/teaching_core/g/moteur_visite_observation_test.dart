@@ -1,8 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart'
+    show heureChezMoi;
 import 'package:rewayah_academy/core/tc_observation/echec_observation.dart';
 import 'package:rewayah_academy/core/tc_observation/guardian_session_visit.dart';
+import 'package:rewayah_academy/core/tc_observation/libelles_observation.dart';
 import 'package:rewayah_academy/core/tc_observation/moteur_visite_observation.dart';
 import 'package:rewayah_academy/core/tc_observation/port_politique_observation.dart';
 import 'package:rewayah_academy/core/tc_observation/port_visite_observation.dart';
@@ -69,6 +73,57 @@ void main() {
       // Aucun abonnement de budget : il n'y a pas de visite a surveiller.
       expect(politique.abonnements, 0);
     });
+
+    // C1-FENETRE (relecture du pilote, 03/12/2026, point 8) : l'observation
+    // garde T-5 ; un refus `hors_fenetre` d'une seance a venir porte l'heure
+    // d'ouverture du serveur, et l'ecran dit « La salle ouvre a HH:MM ».
+    test('hors fenetre, seance a venir : l heure d ouverture du serveur, '
+        'jamais « pas ouverte a cette heure » seul', () async {
+      final DateTime ouverture = DateTime.utc(2026, 12, 3, 16, 55);
+      visites.reponse = ResultatEntreeObservation.depuisJson(
+        const <String, dynamic>{
+          'autorise': false,
+          'motif_refus': 'hors_fenetre',
+          'ouverture_utc': '2026-12-03T16:55:00+00:00',
+        },
+      );
+
+      await entrer();
+
+      expect(moteur.etat.phase, PhaseVisite.refusee);
+      expect(moteur.etat.motifRefus, MotifRefusObservation.horsFenetre);
+      expect(moteur.etat.ouvertureUtc, ouverture);
+      final String message = libelleRefusObservation(
+        moteur.etat.motifRefus!,
+        ouvertureUtc: moteur.etat.ouvertureUtc,
+      );
+      expect(message, t.avantSalle.ouvreA(heure: heureChezMoi(ouverture)));
+      expect(message, isNot(t.tc.observation.refus.horsFenetre));
+    });
+
+    test(
+      'hors fenetre, seance finie : aucune heure, la phrase de refus',
+      () async {
+        visites.reponse = ResultatEntreeObservation.depuisJson(
+          const <String, dynamic>{
+            'autorise': false,
+            'motif_refus': 'hors_fenetre',
+            'ouverture_utc': null,
+          },
+        );
+
+        await entrer();
+
+        expect(moteur.etat.ouvertureUtc, isNull);
+        expect(
+          libelleRefusObservation(
+            moteur.etat.motifRefus!,
+            ouvertureUtc: moteur.etat.ouvertureUtc,
+          ),
+          t.tc.observation.refus.horsFenetre,
+        );
+      },
+    );
 
     test('un quota de visites epuise refuse l\'entree', () async {
       visites.reponse = ResultatEntreeObservation(

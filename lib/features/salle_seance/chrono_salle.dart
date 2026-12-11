@@ -39,19 +39,78 @@ import 'marque_chrono.dart';
 import 'pilote_dynamique.dart' show heureDeLaBarre, pauseALInstant;
 import 'vue_seance.dart' show ConnexionSeance;
 
-/// L'instant courant UTC du chrono : l'horloge serveur lue une fois a
-/// l'ouverture, avancee du temps ecoule sur l'appareil, ou l'horloge de
-/// l'appareil quand aucune horloge serveur ne repond. Les tests la
-/// remplacent par une horloge factice.
+/// L'instant courant UTC du chrono : l'horloge serveur lue une fois,
+/// avancee du temps ecoule sur l'appareil DEPUIS LA RECEPTION de la reponse
+/// (revue adverse du 04/12, A : jamais depuis la construction de ce
+/// fournisseur), ou l'horloge de l'appareil quand aucune horloge serveur ne
+/// repond. Les tests la remplacent par une horloge factice.
+///
+/// Revue adverse finale du 04/12 (point 2) : quand l'heure lue suit
+/// l'horloge de l'appareil (saut en avant, veille), l'heure du serveur se
+/// relit, une fois par ancre ; un echec garde l'ancre et relit avec un recul
+/// borne ([ancreServeurMesureeProvider]).
 final Provider<DateTime Function()> horlogeChronoProvider =
     Provider<DateTime Function()>((Ref ref) {
-      final DateTime? ancre = ref.watch(ancreServeurProvider).value;
+      final DateTime Function() appareil = ref.watch(horlogeAppareilProvider);
+      final AncreServeur? ancre = ref.watch(ancreServeurMesureeProvider).value;
       if (ancre == null) {
-        return () => DateTime.now().toUtc();
+        return () => appareil().toUtc();
       }
-      final DateTime appareilALAncre = DateTime.now();
-      return () => ancre.add(DateTime.now().difference(appareilALAncre));
+      return () {
+        final DateTime instant = appareil();
+        if (ancre.suitLHorlogeMurale(instant) &&
+            _relectureDemandee[ancre] != true) {
+          _relectureDemandee[ancre] = true;
+          scheduleMicrotask(() {
+            if (ref.mounted) ref.invalidate(ancreServeurMesureeProvider);
+          });
+        }
+        return ancre.a(instant).toUtc();
+      };
     });
+
+/// S06 (reprise du 10/12/2026) : LA lecture de « maintenant » de la salle
+/// (ancre du serveur, sinon horloge de l'appareil, sans aucun message). Le
+/// chrono, la fin de seance et la presence la lisent ; aucun ecran ne lit
+/// `DateTime.now()` pour l'heure de la seance.
+final Provider<DateTime Function()> maintenantProvider = horlogeChronoProvider;
+
+/// Les ancres dont la relecture a deja ete demandee apres un saut.
+final Expando<bool> _relectureDemandee = Expando<bool>('relecture');
+
+/// Revue adverse finale du 04/12 (point 2) : vrai quand la salle peut se
+/// quitter d'elle-meme a la coupure : l'heure du serveur est connue
+/// ([heureServeurConnueProvider]) et l'heure lue ne suit pas l'horloge de
+/// l'appareil (saut en avant non encore corrige par une relecture). Sinon,
+/// aucune sortie locale anticipee : la coupure du serveur fait foi.
+final Provider<bool Function()> sortieLocalePermiseProvider =
+    Provider<bool Function()>((Ref ref) {
+      final bool connue = ref.watch(heureServeurConnueProvider);
+      final bool Function() confirmee = ref.watch(heureConfirmeeProvider);
+      return () => connue && confirmee();
+    });
+
+/// Revue adverse finale du 04/12, second passage (point 4) : faux tant que
+/// l'heure lue suit un saut en avant de l'horloge de l'appareil qu'aucune
+/// relecture reussie de l'heure du serveur n'a encore corrige. D'ici la, la
+/// fin de la seance (cloche, « La seance est finie », avertissement, compte
+/// a rebours) ne part pas de l'heure sautee. Sans heure du serveur du tout,
+/// aucun saut ne se voit : vrai (l'horloge de l'appareil, comme avant).
+final Provider<bool Function()> heureConfirmeeProvider =
+    Provider<bool Function()>((Ref ref) {
+      final AncreServeur? ancre = ref.watch(ancreServeurMesureeProvider).value;
+      final DateTime Function() appareil = ref.watch(horlogeAppareilProvider);
+      return () => !(ancre?.suitLHorlogeMurale(appareil()) ?? false);
+    });
+
+/// Vrai quand l'horloge du chrono repose sur une heure du serveur (une ancre
+/// a ete recue). FERMETURE-15, revue adverse du 04/12 (B, arbitrage du
+/// pilote) : sans elle, aucune sortie locale de la salle ; seules la
+/// verification aupres du serveur et la coupure du serveur font foi. Les
+/// tests la remplacent avec [horlogeChronoProvider].
+final Provider<bool> heureServeurConnueProvider = Provider<bool>(
+  (Ref ref) => ref.watch(ancreServeurMesureeProvider).value != null,
+);
 
 /// Le chrono de la salle, pour les [bornes] d'une seance.
 class ChronoSalle extends StatefulWidget {

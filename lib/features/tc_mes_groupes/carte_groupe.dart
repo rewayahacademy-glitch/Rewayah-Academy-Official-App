@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/accessibilite/signaler_manque.dart';
+import '../../core/i18n/strings.g.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_groupe/palette_groupe.dart';
@@ -10,6 +11,7 @@ import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/video/pre_vol.dart' show seuleAvantSalleOuverte;
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/avatar_nom.dart';
@@ -132,6 +134,12 @@ class CarteGroupe extends StatelessWidget {
             onRejoindre: rejoindre,
             attente: attenteEntree,
             refus: refusEntree,
+            // C1-FENETRE (arbitrage du pilote, 03/12/2026) : de T-20 a T-5,
+            // le bouton dit ce qu'il fait (essai de la camera et du micro).
+            essai:
+                horloge != null &&
+                horloge.phase == PhaseSeance.salleOuverte &&
+                seuleAvantSalleOuverte(horloge.restant),
           ),
         _ => null,
       },
@@ -175,9 +183,15 @@ class CarteGroupe extends StatelessWidget {
 /// posee, l'appui n'entre pas : il dit la phrase sous le bouton (region
 /// live) et l'annonce au lecteur d'ecran.
 class _Rejoindre extends StatefulWidget {
-  const _Rejoindre({required this.onRejoindre, this.attente, this.refus});
+  const _Rejoindre({
+    required this.onRejoindre,
+    this.attente,
+    this.refus,
+    this.essai = false,
+  });
 
   final VoidCallback onRejoindre;
+  final bool essai;
   final String? attente;
   final String? refus;
 
@@ -211,7 +225,12 @@ class _RejoindreEtat extends State<_Rejoindre> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        ActionPrincipale(libelle: LibellesGroupe.rejoindre, onPress: _appui),
+        ActionPrincipale(
+          libelle: widget.essai
+              ? t.avantSalle.essayerBouton
+              : LibellesGroupe.rejoindre,
+          onPress: _appui,
+        ),
         if (_attenteDite && attente != null) ...<Widget>[
           Ecart.vSm,
           Semantics(
@@ -356,7 +375,6 @@ class _Enseignant extends StatelessWidget {
         AvatarNom.enLigne(
           prenom: enseignant.nomAffichage,
           nom: LibellesGroupe.enseignantNomme(enseignant),
-          pays: enseignant.pays,
           role: coursEtNiveau.isEmpty ? null : coursEtNiveau,
           ecart: AppSpacing.lg,
           styleNom: textes.titleSmall,

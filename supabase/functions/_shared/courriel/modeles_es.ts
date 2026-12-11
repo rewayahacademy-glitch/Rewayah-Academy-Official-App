@@ -2,11 +2,18 @@
 // du francais (`modeles_fr.ts`) ; memes liens, memes boutons. Competence `mots-rewayah`.
 
 import { APP } from './gabarit.ts'
+import { GUIDE, type MotsGuide } from './outils.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
 import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible,
   precisions, type Precisions, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
+
+/// C4 CANDIDATS (03/12/2026) : la ligne du guide de l'enseignant, dans cette langue.
+export const GUIDE_ES: MotsGuide = {
+  texte: 'Antes de seguir, lea la guía del docente: el pago, las horas, la espera de una clase y nuestras normas. Se abre en la aplicación, una vez que haya iniciado sesión.',
+  libelle: 'Leer la guía del docente',
+}
 
 const PAROLE: Parole = {
   salut: 'Hola',
@@ -334,6 +341,23 @@ const MODELES: Record<string, Fabrique> = {
       ],
     }
   },
+  // C4 CANDIDATS (03/12/2026) : l'accuse de reception d'une candidature d'enseignant ; meme sens que le francais.
+  candidature_recue: (d) => ({
+    sujet: 'Hemos recibido su candidatura',
+    apercu: 'Gracias. La dirección va a leer su expediente.',
+    titre: 'Hemos recibido su candidatura',
+    blocs: [
+      { type: 'texte', texte: bonjour(d, PAROLE) },
+      { type: 'texte', texte: 'Hemos recibido su candidatura para enseñar el Corán en Rewayah Academy. Gracias por su confianza.' },
+      { type: 'texte', texte: 'La dirección lee cada expediente, uno por uno. Su candidatura aún no está aceptada: no podemos darle un plazo, porque depende del número de expedientes y de las clases que abrimos.' },
+      { type: 'texte', texte: 'Lo que sigue:\n1. La dirección examina su expediente.\n2. Si su perfil corresponde a las clases que abrimos, le propone una entrevista por videollamada, «Conozcámonos». Recibirá entonces un correo y elegirá su momento en la aplicación.\n3. Puede seguir su candidatura en todo momento en la aplicación, pestaña «Dossier».' },
+      { type: 'texte', texte: 'Mientras tanto, lea la guía del docente: el pago, las horas, la espera de una clase y nuestras normas. Responde a la mayoría de las preguntas.' },
+      { type: 'bouton', libelle: GUIDE_ES.libelle, href: GUIDE },
+      { type: 'texte', texte: '¿Una pregunta o una dificultad? Escriba a la dirección desde la pestaña «Messages» de la aplicación.' },
+      { type: 'texte', texte: 'No hay nada que pagar, en ninguna etapa.' },
+      { type: 'note', texte: 'La guía se abre en la aplicación, una vez que haya iniciado sesión con esta dirección.' },
+    ],
+  }),
   message_libre: (d) => libre(d, PAROLE.sujetLibre),
   nouvelles: (d) => libre(d, PAROLE.sujetLibre),
 }
@@ -342,4 +366,5 @@ export const ESPAGNOL: LangueEcrite = {
   modeles: MODELES,
   raisons: RAISON,
   desinscription: 'Dejar de recibir estos correos',
+  guide: GUIDE_ES,
 }

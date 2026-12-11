@@ -126,7 +126,8 @@ Map<String, DonneeSeanceDemonstration> seancesDemonstration() {
       sessionId: 'demo-seance-al-fatiha',
     ),
 
-    // 11:45 UTC : dans 13 minutes, donc la salle est ouverte depuis 11:25.
+    // 11:45 UTC : dans 13 minutes, donc l'avant-salle (essai de la camera et du
+    // micro) est ouverte depuis 11:25 ; la salle ouvrira a 11:40 (C1-FENETRE).
     // Un seul fuseau des deux cotes : la contrepartie est volontairement nulle.
     GroupesDemonstration.anNour: DonneeSeanceDemonstration(
       fenetre: FenetreSeance(

@@ -1,8 +1,9 @@
 /// SUIVI-ATTENTE (S4) : la carte de l'enseignant, a l'etape 4 seulement.
 ///
 /// Ce que la famille voit : son nom, la langue du cours et, **s'il l'a
-/// autorise**, sa photo, son pays d'origine, son pays de residence et son mot
-/// de presentation. Rien d'autre : ni ville, ni telephone, ni courriel, ni date
+/// autorise**, sa photo, son pays de residence et son mot de presentation.
+/// DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : un seul pays ;
+/// le pays d'origine n'est plus affiche (la donnee reste au serveur). Rien d'autre : ni ville, ni telephone, ni courriel, ni date
 /// de naissance, ni piece. Sans autorisation, la carte ne montre que le nom et
 /// la langue du cours (le serveur n'envoie alors rien d'autre).
 ///
@@ -62,7 +63,6 @@ class CarteEnseignantAttenteVue extends StatelessWidget {
       textes.bodyMedium ?? const TextStyle(),
     );
     final String? langue = enseignant.langueCours;
-    final String? origine = enseignant.paysOrigine;
     final String? residence = enseignant.paysResidence;
     final String? mot = enseignant.mot;
     final String? id = enseignant.enseignantId;
@@ -122,12 +122,6 @@ class CarteEnseignantAttenteVue extends StatelessWidget {
               t.suiviAttente.enseignant.langue,
               TexteSansCoupure(langue, style: valeur),
               const ValueKey<String>('attente-enseignant-langue'),
-            ),
-          if (origine != null)
-            ligne(
-              t.suiviAttente.enseignant.origine,
-              PaysEnseignant.parCode(codeIso: origine),
-              const ValueKey<String>('attente-enseignant-origine'),
             ),
           if (residence != null)
             ligne(

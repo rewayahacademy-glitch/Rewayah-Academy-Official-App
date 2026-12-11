@@ -2,6 +2,7 @@ import '../i18n/dates_appareil.dart';
 import '../i18n/strings.g.dart';
 import '../tc_horloge/mon_horloge.dart';
 import '../tc_horloge/session_clock_vm.dart';
+import '../video/pre_vol.dart' show seuleAvantSalleOuverte;
 import 'group_summary_vm.dart';
 
 /// Les libelles et la mise en forme du domaine Groupe.
@@ -162,8 +163,16 @@ abstract final class LibellesGroupe {
   static String get terminee => t.tc.groupe.temps.terminee;
 
   /// Le mot d'etat d'une phase, pour la pastille de la carte.
-  static String phase(PhaseSeance phase) => switch (phase) {
+  ///
+  /// C1-FENETRE : [restant] (temps jusqu'au debut) dit si seul l'essai est
+  /// ouvert (T-20 a T-5) : « Essai possible », jamais « Salle ouverte ».
+  static String phase(
+    PhaseSeance phase, {
+    Duration? restant,
+  }) => switch (phase) {
     PhaseSeance.avantFenetre => prochainCours,
+    PhaseSeance.salleOuverte when seuleAvantSalleOuverte(restant) =>
+      t.avantSalle.phaseCourt,
     PhaseSeance.salleOuverte => salleOuverteCourt,
     PhaseSeance.attenteAvantT0 => enSalle,
     PhaseSeance.enCours => enDirect,
@@ -458,6 +467,10 @@ abstract final class LibellesGroupe {
                 debut: chezMoi(horloge.debutUtc),
                 heureRendue: horloge.horlogeUtilisateur.heureLocaleRendue,
               ),
+      // C1-FENETRE : de T-20 a T-5, seul l'essai est ouvert ; la classe
+      // ouvre a T-5.
+      PhaseSeance.salleOuverte when seuleAvantSalleOuverte(restant) =>
+        t.avantSalle.phaseLigne(reste: compteARebours(restant!)),
       PhaseSeance.salleOuverte => salleOuverte(
         restant == null ? salleOuverteCourt : compteARebours(restant),
       ),

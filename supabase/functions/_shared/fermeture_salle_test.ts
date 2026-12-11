@@ -6,7 +6,10 @@ import {
   ecrireSansEnseignant,
   elevesQuiPublient,
   FERMER_A_LA_CLOTURE_MEME_AVEC_ENSEIGNANT,
+  FERMER_A_LA_FIN_MEME_AVEC_ENSEIGNANT,
+  fermerSalleQuiDemarre,
   finDeSeance,
+  heureDeCoupureMs,
   lireDepassement,
   lireSallesASurveiller,
   lireSansEnseignant,
@@ -163,7 +166,9 @@ Deno.test('la fin de seance : pas avant la fin prevue plus le depassement', () =
   assertEquals(finDeSeance(seance(30), T), 'non')
   // Fin prevue passee de 14 minutes : le depassement autorise court encore.
   assertEquals(finDeSeance(seance(-14), T), 'non')
-  assertEquals(finDeSeance(seance(-15), T), 'non')
+  // Arbitrage du 04/12 : la salle vit sur [ouverture, coupure[ ; a l'heure, fermee.
+  assertEquals(finDeSeance(seance(-15), T - 1), 'non')
+  assertEquals(finDeSeance(seance(-15), T), 'depassement')
   assertEquals(finDeSeance(seance(-16), T), 'depassement')
   for (const statut of ['ended', 'canceled', 'canceled_late', 'teacher_absent', 'tech_failure']) {
     assertEquals(finDeSeance(seance(30, statut), T), 'cloture')
@@ -175,14 +180,33 @@ Deno.test('la fin de seance : pas avant la fin prevue plus le depassement', () =
 
 // --- Pendant la seance ------------------------------------------------------
 
-Deno.test('l\'enseignant est la : rien n\'est ferme, a aucun moment de la seance', () => {
+Deno.test('l\'enseignant est la : rien n\'est ferme avant l\'heure de la coupure, qui est annoncee', () => {
   const salle = [enseignant, eleve('a'), eleve('b')]
-  for (const s of [seance(30), seance(-10), seance(-20), null]) {
-    assertEquals(
-      deciderSalle({ maintenantMs: T, participants: salle, marque: null, seance: s }),
-      { action: 'rien' },
-    )
-  }
+  // FERMETURE-15 : le serveur dit combien de temps reste avant la coupure
+  // (fin prevue + depassement), pour que l'application redemande a l'heure.
+  assertEquals(
+    deciderSalle({ maintenantMs: T, participants: salle, marque: null, seance: seance(30) }),
+    { action: 'rien', resteMs: 45 * MIN },
+  )
+  assertEquals(
+    deciderSalle({ maintenantMs: T, participants: salle, marque: null, seance: seance(-10) }),
+    { action: 'rien', resteMs: 5 * MIN },
+  )
+  // Arbitrage du 04/12 : la salle vit sur [ouverture, coupure[. Une seconde
+  // avant l'heure, rien ; pile a l'heure, fermee.
+  assertEquals(
+    deciderSalle({ maintenantMs: T - 1000, participants: salle, marque: null, seance: seance(-15) }),
+    { action: 'rien', resteMs: 1000 },
+  )
+  assertEquals(
+    deciderSalle({ maintenantMs: T, participants: salle, marque: null, seance: seance(-15) }),
+    { action: 'fermer_salle', motif: 'depassement' },
+  )
+  // Sans seance lisible : rien, jamais.
+  assertEquals(
+    deciderSalle({ maintenantMs: T, participants: salle, marque: null, seance: null }),
+    { action: 'rien' },
+  )
 })
 
 Deno.test('l\'enseignant sort : rien n\'est retire, le serveur note seulement l\'instant', () => {
@@ -329,41 +353,89 @@ Deno.test('depassement passe et enseignant parti depuis le delai : la salle se f
   )
 })
 
-Deno.test('depassement passe, l\'enseignant vient de sortir : le delai de grace court d\'abord', () => {
-  // Une coupure du reseau de l'enseignant pendant un cours qui deborde ne
-  // ferme pas la salle a la seconde.
+Deno.test('FERMETURE-15 : heure de la coupure passee, l\'enseignant vient de sortir : la salle se ferme sans attendre', () => {
+  // Le delai sans enseignant (deux minutes) ne retarde plus la coupure : le
+  // chrono et la coupure coincident (directeur, 03/12/2026).
   assertEquals(
     deciderSalle({ maintenantMs: T, participants: [eleve('a')], marque: null, seance: seance(-20) }),
-    { action: 'poser_echeance', depuis: T, resteMs: DELAI },
+    { action: 'fermer_salle', motif: 'depassement' },
   )
   assertEquals(
     deciderSalle({
-      maintenantMs: T + DELAI - 1,
+      maintenantMs: T,
       participants: [eleve('a')],
-      marque: { depuis: T },
+      marque: null,
       seance: seance(-20),
-    }),
-    { action: 'rien', resteMs: 1 },
-  )
-  assertEquals(
-    deciderSalle({
-      maintenantMs: T + DELAI,
-      participants: [eleve('a')],
-      marque: { depuis: T },
-      seance: seance(-20),
+      departEnseignant: true,
     }),
     { action: 'fermer_salle', motif: 'depassement' },
   )
 })
 
-Deno.test('un cours qui se tient encore apres le depassement n\'est pas coupe', () => {
+Deno.test('FERMETURE-15 : a fin + 15, la salle se ferme meme avec l\'enseignant', () => {
+  assertEquals(FERMER_A_LA_FIN_MEME_AVEC_ENSEIGNANT, true)
+  const s = seance(-15)
+  assertEquals(heureDeCoupureMs(s), T)
+  // Une milliseconde apres l'heure de la coupure : fermee pour tous.
+  for (const salle of [[enseignant, eleve('a')], [enseignant], [enseignant, eleve('a'), tuteur, direction]]) {
+    assertEquals(
+      deciderSalle({ maintenantMs: T + 1, participants: salle, marque: null, seance: s }),
+      { action: 'fermer_salle', motif: 'depassement' },
+    )
+  }
+  // Une marque sans enseignant qui traine ne change rien.
+  assertEquals(
+    deciderSalle({ maintenantMs: T + 1, participants: [enseignant, eleve('a')], marque: { depuis: T - MIN }, seance: s }),
+    { action: 'fermer_salle', motif: 'depassement' },
+  )
+  // Seance deja close en base (cloture automatique a fin + 30) : meme chose.
+  assertEquals(
+    deciderSalle({ maintenantMs: T, participants: [enseignant, eleve('a')], marque: null, seance: seance(-45, 'ended') }),
+    { action: 'fermer_salle', motif: 'cloture' },
+  )
+})
+
+Deno.test('FERMETURE-15 : rien n\'est coupe avant l\'heure, a aucun moment', () => {
+  const salle = [enseignant, eleve('a'), eleve('b')]
+  for (const finDansMin of [60, 30, 1, 0, -1, -5, -10, -14]) {
+    const d = deciderSalle({ maintenantMs: T, participants: salle, marque: null, seance: seance(finDansMin) })
+    assertEquals(d.action, 'rien')
+  }
+  assertEquals(
+    deciderSalle({ maintenantMs: T - 1, participants: salle, marque: null, seance: seance(-15) }).action,
+    'rien',
+  )
+  // Le depassement regle a 10 minutes : la coupure suit le reglage.
+  const dix: SeanceVue = { ...seance(-10), depassementMin: 10 }
+  assertEquals(
+    deciderSalle({ maintenantMs: T - 1, participants: salle, marque: null, seance: dix }).action,
+    'rien',
+  )
+  assertEquals(
+    deciderSalle({ maintenantMs: T, participants: salle, marque: null, seance: dix }),
+    { action: 'fermer_salle', motif: 'depassement' },
+  )
+})
+
+Deno.test('l\'interrupteur a faux : un cours qui se tient encore apres le depassement n\'est pas coupe (regle du 11/11)', () => {
   assertEquals(FERMER_A_LA_CLOTURE_MEME_AVEC_ENSEIGNANT, false)
   for (const s of [seance(-20), seance(-45, 'ended'), seance(-45, 'tech_failure')]) {
     assertEquals(
-      deciderSalle({ maintenantMs: T, participants: [enseignant, eleve('a')], marque: null, seance: s }),
+      deciderSalle({
+        maintenantMs: T,
+        participants: [enseignant, eleve('a')],
+        marque: null,
+        seance: s,
+        fermerALaFin: false,
+      }),
       { action: 'rien' },
     )
   }
+  // Et sans enseignant, le delai de grace court d'abord.
+  assertEquals(
+    deciderSalle({ maintenantMs: T, participants: [eleve('a')], marque: null, seance: seance(-20), fermerALaFin: false }),
+    { action: 'poser_echeance', depuis: T, resteMs: DELAI },
+  )
 })
 
 Deno.test('seance close en base, sans enseignant : la salle se ferme sans attendre', () => {
@@ -399,6 +471,7 @@ Deno.test('l\'interrupteur du directeur : a la cloture, la salle se ferme meme a
       marque: null,
       seance: seance(-20),
       fermerAvecEnseignant: true,
+      fermerALaFin: false,
     }),
     { action: 'rien' },
   )
@@ -482,4 +555,26 @@ Deno.test('les salles rendues par la base : une ligne incomplete est ecartee, ja
   assertEquals(lues[1].seance.statut, 'ended')
   assertEquals(lireSallesASurveiller(null, 15), [])
   assertEquals(lireSallesASurveiller({}, 15), [])
+})
+
+// Revue adverse finale du 04/12, second passage (point 5) : une salle qui
+// demarre apres l'heure de la coupure (jeton rafraichi par LiveKit, salle
+// recreee a l'entree) est fermee aussitot ; avant, jamais.
+Deno.test('second passage (5) : salle qui demarre apres la coupure', () => {
+  const cours: SeanceVue = {
+    cours: true,
+    statut: 'live',
+    finPrevueMs: Date.UTC(2026, 11, 3, 18),
+    depassementMin: 3,
+  }
+  const coupure = heureDeCoupureMs(cours)
+  assertEquals(fermerSalleQuiDemarre(cours, coupure - 1), false)
+  assertEquals(fermerSalleQuiDemarre(cours, coupure), true)
+  assertEquals(fermerSalleQuiDemarre(cours, coupure + 9 * 60_000), true)
+  // Fin prevue passee, depassement en cours : la salle peut rouvrir.
+  assertEquals(fermerSalleQuiDemarre(cours, cours.finPrevueMs + 60_000), false)
+  // Un entretien, une seance illisible, la regle desactivee : jamais.
+  assertEquals(fermerSalleQuiDemarre({ ...cours, cours: false }, coupure + 1), false)
+  assertEquals(fermerSalleQuiDemarre(null, coupure + 1), false)
+  assertEquals(fermerSalleQuiDemarre(cours, coupure + 1, false), false)
 })

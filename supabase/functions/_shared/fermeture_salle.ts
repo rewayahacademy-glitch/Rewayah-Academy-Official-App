@@ -23,20 +23,26 @@
 //   * **la seance est finie** (fin prevue + depassement autorise
 //     `grace_after_end_minutes`, ou seance close en base) **et l'enseignant
 //     n'est plus la** : la salle est fermee pour tous (`deleteRoom`) ;
-//   * **l'enseignant est encore la apres la fin** : la salle n'est PAS fermee.
-//     Aucune regle ecrite ne dit de couper un cours qui se tient encore
-//     (D-003 borne le chrono et ferme la porte d'entree, pas le cours). La
-//     question est posee au directeur (D-018) ; l'interrupteur est
-//     `FERMER_A_LA_CLOTURE_MEME_AVEC_ENSEIGNANT` ;
+//   * **FERMETURE-15 (directeur, 03/12/2026 : « Il faut que le chrono et la
+//     coupure coincident »)** : a la fin prevue plus le depassement autorise
+//     (`grace_after_end_minutes`, 15 en production), la salle est fermee pour
+//     tous, **meme avec l'enseignant** (`FERMER_A_LA_FIN_MEME_AVEC_ENSEIGNANT`).
+//     Le chrono de la salle s'arrete au meme instant : ils lisent la meme
+//     heure, servie par le serveur. Cette regle remplace la regle 5 de D-018
+//     (« un cours qui se tient encore n'est jamais coupe ») ;
+//   * **seance close en base avant cette heure, enseignant present** (il a
+//     termine la seance lui-meme, par exemple) : la salle n'est pas fermee
+//     avant l'heure (`FERMER_A_LA_CLOTURE_MEME_AVEC_ENSEIGNANT`, a faux) ;
 //   * **dans le doute, rien n'est ferme** : seance illisible en base, LiveKit
 //     muet, metadonnees illisibles : la salle reste comme elle est.
 //
 // Le delai ne vit pas dans le webhook (LiveKit livre ses webhooks un par un :
 // attendre dedans retarderait le retour de l'enseignant). L'echeance est une
 // date ecrite dans la salle ; elle est appliquee par le prochain appel qui
-// lit la salle : la tache planifiee `observation-coupure` (en production, au
-// 11/11/2026, seulement quand un tuteur observe une seance : voir l'en-tete
-// de cette fonction), l'application d'un eleve qui demande au serveur de
+// lit la salle : la tache planifiee `observation-coupure` (chaque minute tant
+// qu'une salle de cours peut etre ouverte, depuis la migration 20261210215000
+// de FERMETURE-15 ; avant elle, seulement quand un tuteur observe une
+// seance), l'application d'un participant qui demande au serveur de
 // verifier
 // (`create-room-token`, action `verifier_salle`), ou un evenement de la
 // salle. La decision lit toujours l'etat de la salle chez LiveKit, jamais
@@ -70,6 +76,37 @@ export const DELAI_SANS_ENSEIGNANT_S = 120
 /// pas ecrit** (question posee dans D-018). A vrai, une seance close en base
 /// ferme la salle pour tous, enseignant compris.
 export const FERMER_A_LA_CLOTURE_MEME_AVEC_ENSEIGNANT = false
+
+/// FERMETURE-15 (directeur, 03/12/2026, journal D-018, reponse a la question
+/// 1) : a la fin prevue plus le depassement autorise, la salle est fermee pour
+/// tous, **enseignant compris**, sans attendre le delai sans enseignant. Le
+/// chrono et la coupure lisent la meme heure. A faux, on revient a la regle du
+/// 11/11 (un cours qui se tient n'est jamais coupe). Reversible ici seulement.
+export const FERMER_A_LA_FIN_MEME_AVEC_ENSEIGNANT = true
+
+/// L'heure de la coupure : la fin prevue plus le depassement autorise, en
+/// millisecondes. C'est la meme heure que celle ou le chrono de la salle
+/// s'arrete (`BornesChrono.finDepassementUtc`, cote application).
+export function heureDeCoupureMs(seance: SeanceVue): number {
+  return seance.finPrevueMs + seance.depassementMin * 60_000
+}
+
+/// Revue adverse finale du 04/12, second passage (point 5) : vrai quand une
+/// salle qui DEMARRE (`room_started`) doit etre fermee aussitot. LiveKit cree
+/// une salle a la premiere entree (creation automatique, reglage du projet,
+/// qu'aucun droit du jeton n'interdit) et rafraichit lui-meme les jetons des
+/// connectes (un jeton rafraichi vit au moins dix minutes) : apres le
+/// `deleteRoom` de la coupure, une reconnexion peut recreer la salle.
+/// Passe l'heure de la coupure (fin prevue + depassement), un cours ne
+/// rouvre jamais. Un entretien, une reunion ou une seance illisible : non.
+export function fermerSalleQuiDemarre(
+  seance: SeanceVue | null,
+  maintenantMs: number,
+  fermerALaFin: boolean = FERMER_A_LA_FIN_MEME_AVEC_ENSEIGNANT,
+): boolean {
+  if (seance === null || !seance.cours || !fermerALaFin) return false
+  return maintenantMs >= heureDeCoupureMs(seance)
+}
 
 /// Les statuts d'une seance qui ne reprendra pas : la base refuse alors tout
 /// jeton (`autoriser_jeton_video`) ou a deja clos la seance.
@@ -195,7 +232,7 @@ export function finDeSeance(
 ): 'non' | 'depassement' | 'cloture' {
   if (seance === null) return 'non'
   if ((STATUTS_FINAUX as readonly string[]).includes(seance.statut)) return 'cloture'
-  return maintenantMs > seance.finPrevueMs + seance.depassementMin * 60_000
+  return maintenantMs >= seance.finPrevueMs + seance.depassementMin * 60_000
     ? 'depassement'
     : 'non'
 }
@@ -211,7 +248,8 @@ export function elevesQuiPublient(participants: readonly ParticipantVu[]): strin
 
 /// Ce que le serveur doit faire d'une salle, maintenant.
 export type DecisionSalle =
-  /// Rien a faire.
+  /// Rien a faire. [resteMs] : le temps avant l'echeance qui court (delai
+  /// sans enseignant, ou, l'enseignant present, l'heure de la coupure).
   | { action: 'rien'; resteMs?: number }
   /// L'enseignant est la : la marque est levee (les droits sont rendus par
   /// `retablirPublication`).
@@ -236,6 +274,9 @@ export function deciderSalle(entree: {
   seance: SeanceVue | null
   delaiS?: number
   fermerAvecEnseignant?: boolean
+  /// FERMETURE-15 : fermer a l'heure de la coupure meme avec l'enseignant
+  /// (par defaut [FERMER_A_LA_FIN_MEME_AVEC_ENSEIGNANT]).
+  fermerALaFin?: boolean
   /// L'evenement traite est le depart de l'enseignant lui-meme : le delai
   /// repart de maintenant, meme si une vieille marque trainait dans la salle
   /// (une marque non levee ne doit jamais fermer une classe a la premiere
@@ -253,22 +294,38 @@ export function deciderSalle(entree: {
   if (presents.length === 0) return { action: 'rien' }
 
   const fin = finDeSeance(seance, maintenantMs)
+  const fermerALaFin = entree.fermerALaFin ?? FERMER_A_LA_FIN_MEME_AVEC_ENSEIGNANT
+  // FERMETURE-15 : l'heure de la coupure est passee. La salle se ferme pour
+  // tous, enseignant compris, et sans attendre le delai sans enseignant.
+  const coupure = seance !== null && fermerALaFin &&
+    maintenantMs >= heureDeCoupureMs(seance)
 
   if (enseignantPresent(presents)) {
-    // Un cours qui se tient n'est jamais coupe ici, meme apres la fin prevue
-    // et le depassement : voir l'en-tete et D-018.
+    if (coupure) {
+      return { action: 'fermer_salle', motif: fin === 'cloture' ? 'cloture' : 'depassement' }
+    }
+    // Seance close en base AVANT l'heure de la coupure, enseignant present :
+    // la salle n'est pas fermee avant l'heure (voir l'en-tete et D-018).
     if (
       fin === 'cloture' &&
       (entree.fermerAvecEnseignant ?? FERMER_A_LA_CLOTURE_MEME_AVEC_ENSEIGNANT)
     ) {
       return { action: 'fermer_salle', motif: 'cloture' }
     }
-    return entree.marque === null ? { action: 'rien' } : { action: 'lever_echeance' }
+    if (entree.marque !== null) return { action: 'lever_echeance' }
+    // L'application qui a demande la verification un peu tot (son horloge
+    // avance) apprend quand redemander : a l'heure de la coupure.
+    if (seance !== null && fermerALaFin && fin === 'non') {
+      return { action: 'rien', resteMs: heureDeCoupureMs(seance) - maintenantMs }
+    }
+    return { action: 'rien' }
   }
 
   // Sans enseignant, seance close en base : personne ne reviendra (la base
   // refuse tout jeton). La salle se ferme sans attendre.
   if (fin === 'cloture') return { action: 'fermer_salle', motif: 'cloture' }
+  // Sans enseignant, heure de la coupure passee : la salle se ferme.
+  if (coupure) return { action: 'fermer_salle', motif: 'depassement' }
 
   // Sans enseignant : l'instant est note a la premiere vue. Une marque
   // posee dans le futur (horloge deplacee) est reprise a maintenant.

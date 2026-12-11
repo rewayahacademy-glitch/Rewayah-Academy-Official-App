@@ -5,8 +5,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/admin/service_groupes.dart'
-    show GroupeAdmin, groupesProvider;
 import '../../core/gestion_eleves/modeles_classes.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
@@ -18,7 +16,6 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/avatar_nom.dart';
-import '../../core/widgets/pays_enseignant.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/status_pill.dart';
 import 'libelles_classes.dart';
@@ -161,7 +158,7 @@ String horaireDeClasse(LigneClasse c, Map<String, FuseauVu?> fuseaux) => c
           jour: k.jour.clamp(1, 7),
           heure: k.heure,
           fuseau: c.fuseau,
-        )),
+        ), minute: k.minute),
       ),
     )
     .join('\n');
@@ -179,6 +176,7 @@ Creneau? premierCreneau(LigneClasse c) => c.creneaux.isEmpty
     : Creneau(
         jour: c.creneaux.first.jour,
         heure: c.creneaux.first.heure,
+        minute: c.creneaux.first.minute,
         fuseau: c.fuseau,
       );
 
@@ -251,7 +249,7 @@ class CarteClasse extends StatelessWidget {
                           t.ge.classes.sansEnseignant,
                           style: textes.bodyMedium,
                         )
-                      : EnseignantEtPays(
+                      : EnseignantDeLaClasse(
                           classe: classe,
                           style: textes.bodyMedium,
                         ),
@@ -345,29 +343,12 @@ class MentionHeures extends StatelessWidget {
   );
 }
 
-/// Le pays de chaque enseignant, par son identifiant. `lister_classes` ne le
-/// rend pas encore : on le lit dans la lecture des classes de la direction
-/// (ENS-PAYS-1). Une lecture qui echoue ne rend rien : jamais un pays invente.
-final FutureProvider<Map<String, String>> paysDesEnseignantsProvider =
-    FutureProvider<Map<String, String>>((Ref ref) async {
-      try {
-        final List<GroupeAdmin> groupes = await ref.watch(
-          groupesProvider.future,
-        );
-        return <String, String>{
-          for (final GroupeAdmin g in groupes)
-            if (g.teacherId.isNotEmpty && (g.teacherPays ?? '').isNotEmpty)
-              g.teacherId: g.teacherPays!,
-        };
-      } on Object {
-        return const <String, String>{};
-      }
-    });
-
-/// Le nom de l'enseignant d'une classe et, dessous, son pays (ENS-PAYS-1).
-class EnseignantEtPays extends ConsumerWidget {
+/// Le nom de l'enseignant d'une classe. DRAPEAUX (decision du directeur du
+/// 03/12/2026, 21 h 40) : plus de pays ni de drapeau sous le nom dans une
+/// liste ; le bloc ne lit donc plus `groupes_admin()` pour un pays.
+class EnseignantDeLaClasse extends StatelessWidget {
   /// Cree le bloc.
-  const EnseignantEtPays({required this.classe, this.style, super.key});
+  const EnseignantDeLaClasse({required this.classe, this.style, super.key});
 
   /// La classe.
   final LigneClasse classe;
@@ -376,20 +357,11 @@ class EnseignantEtPays extends ConsumerWidget {
   final TextStyle? style;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final EnseignantLigneClasse? e = classe.enseignant;
+  Widget build(BuildContext context) {
     final String? nom = nomEnseignantClasse(classe);
-    if (e == null || nom == null) return const SizedBox.shrink();
-    final String? pays =
-        e.pays ?? ref.watch(paysDesEnseignantsProvider).value?[e.id];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Text(nom, style: style),
-        if (PaysEnseignant.nomAffichable(pays) != null)
-          PaysEnseignant(pays: pays),
-      ],
-    );
+    if (classe.enseignant == null || nom == null) {
+      return const SizedBox.shrink();
+    }
+    return Text(nom, style: style);
   }
 }

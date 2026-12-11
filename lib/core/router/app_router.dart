@@ -49,6 +49,7 @@ import '../../features/admin_courriels/courriels_page.dart'
     deferred as d_courriels_page;
 import '../../features/admin_demandes_creneaux/demandes_creneaux_page.dart'
     deferred as d_demandes_creneaux_page;
+import '../../features/admin_demandes_creneaux/routes_demandes_creneaux.dart';
 import '../../features/admin_dossiers/dossiers_page.dart'
     deferred as d_dossiers_page;
 import '../../features/admin_eleves/eleves_page.dart' deferred as d_eleves_page;
@@ -263,6 +264,7 @@ import '../../features/journee/journee_page.dart';
 import '../../features/juridique/juridique_pages.dart';
 import '../../features/juridique/textes_juridiques.dart';
 import '../../features/mfa_controleur/mfa_controleur_page.dart';
+import '../../features/nos_enseignants/routes_nos_enseignants.dart';
 import '../../features/notifications/halo_salle.dart';
 import '../../features/notifications/non_lues.dart';
 import '../../features/notifications/notifications_page.dart';
@@ -882,6 +884,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
+      // NOS-ENSEIGNANTS (directeur, 03/12/2026) : la page des enseignants,
+      // pour l'eleve et la direction (le tuteur l'a sous `/tuteur/compte`).
+      ...routesNosEnseignants(
+        chemin: RoutesNosEnseignants.liste,
+        cheminAbsolu: RoutesNosEnseignants.liste,
+        retour: Routes.compte,
+        habiller: (Widget page) => _CoquilleSecondaire(child: page),
+      ),
       GoRouteSure(
         path: Routes.compteProfils,
         redirect: (BuildContext _, GoRouterState _) => Routes.compte,
@@ -1000,7 +1010,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 builder: (BuildContext _, GoRouterState _) => PageDifferee(
                   cle: 'd_mushaf_page',
                   charger: d_mushaf_page.loadLibrary,
-                  construire: () => d_mushaf_page.MushafPage(),
+                  // Route de l'eleve : ses phrases suivent son registre.
+                  construire: () => d_mushaf_page.MushafPage(pourEleve: true),
                 ),
               ),
               // N2 (E1) : Ma classe de l'eleve adulte, sous Apprendre. Apres le
@@ -1618,6 +1629,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       (GoRouterState _) => const AccordSortiesPage(),
                     ),
                   ),
+                  // NOS-ENSEIGNANTS (directeur, 03/12/2026).
+                  ...routesNosEnseignants(
+                    chemin: RoutesNosEnseignants.segment,
+                    cheminAbsolu: RoutesNosEnseignants.listeTuteur,
+                    retour: Routes.tuteurCompte,
+                  ),
                   GoRouteSure(
                     path: 'mes-donnees',
                     pageBuilder: glissee(
@@ -2120,6 +2137,10 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: Routes.adminOperationsDemandes,
         redirect: (BuildContext _, GoRouterState _) =>
             Routes.adminOperationsDemandesCreneaux,
+      ),
+      // CY-E2 (03/12/2026) : une demande en entier (G8, une ligne).
+      ...routesDemandesCreneaux(
+        (Widget p) => _CoquilleAdmin(domaine: AdminDomaine.classes, child: p),
       ),
       // COM-F : l'Administration des communications, sous Operations
       // (QUESTIONS Q4), jamais un neuvieme domaine. Trois onglets pairs
@@ -3518,6 +3539,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 eleveId: billet?.eleveId,
                 interfaceGuidee: billet?.interfaceGuidee ?? false,
                 retour: billet?.retour,
+                tutoiement: billet?.tutoiement ?? false,
               ),
             ),
           );

@@ -21,6 +21,7 @@ import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/capacites/port_partage_pedagogique.dart'
     show CompteRenduFamille, EtatCompteRendu;
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/classes_attente_foyer.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
@@ -51,9 +52,12 @@ import 'package:rewayah_academy/core/widgets/selecteur_profils.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/core/widgets/status_pill.dart';
 import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.dart';
+import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart'
+    show AncreServeur, ancreServeurMesureeProvider, horlogeAppareilProvider;
 import 'package:rewayah_academy/features/accueil_famille/bandeau_blocage.dart';
 import 'package:rewayah_academy/features/accueil_famille/bloc_seance.dart';
 import 'package:rewayah_academy/features/accueil_famille/carte_choisir_classe.dart';
+import 'package:rewayah_academy/features/accueil_famille/carte_classe_attente.dart';
 import 'package:rewayah_academy/features/accueil_famille/carte_classe_seance.dart';
 import 'package:rewayah_academy/features/accueil_famille/ligne_bibliotheque_classe.dart';
 import 'package:rewayah_academy/features/accueil_famille/ligne_derniere_seance.dart';
@@ -314,6 +318,20 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
   await stabiliser(tester);
 }
 
+/// CL-SANS-PROF : les classes sans enseignant du foyer, en memoire.
+class _FauxAttente implements PortClassesAttenteFoyer {
+  _FauxAttente(this.lignes, {this.erreur = false});
+
+  final List<ClasseAttenteFoyer> lignes;
+  final bool erreur;
+
+  @override
+  Future<List<ClasseAttenteFoyer>> lire() async {
+    if (erreur) throw Exception('lecture');
+    return lignes;
+  }
+}
+
 String _lieu(GoRouter routeur) =>
     routeur.routerDelegate.currentConfiguration.uri.toString();
 
@@ -345,9 +363,11 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Meme source pour le selecteur et la carte : « Salle ouverte » dans les
-      // deux, jamais « En seance » au-dessus d'un compte a rebours.
-      expect(find.text(LibellesGroupe.salleOuverteCourt), findsNWidgets(2));
+      // Meme source pour le selecteur et la carte, jamais « En seance »
+      // au-dessus d'un compte a rebours. C1-FENETRE (03/12/2026) : a T-10,
+      // seul l'essai de la camera et du micro est ouvert, les deux le disent.
+      expect(find.text(t.avantSalle.phaseCourt), findsNWidgets(2));
+      expect(find.text(LibellesGroupe.salleOuverteCourt), findsNothing);
       expect(find.text(LibellesGroupe.dansMinutes(10)), findsOneWidget);
       expect(
         find.text(LibellesGroupe.heureEtVille(heure: '18:10', ville: 'Paris')),
@@ -425,6 +445,75 @@ void main() {
       // l'etat sans classe est le dernier.
       await _toucher(tester, find.text(t.parcours.voirHoraires).last);
       expect(_lieu(routeur), Routes.parcoursPour(_a2));
+    });
+
+    testWidgets('CL-SANS-PROF : place dans une classe qui attend son '
+        'enseignant, l\'eleve voit « Classe confirmee, enseignant a venir », '
+        'jamais « Aucune classe »', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        autres: <Override>[
+          portClassesAttenteFoyerProvider.overrideWithValue(
+            _FauxAttente(<ClasseAttenteFoyer>[
+              const ClasseAttenteFoyer(
+                eleveId: _a2,
+                groupeId: 'g-attente',
+                libelle: 'Classe fictive en attente',
+                fuseau: 'Europe/Paris',
+                creneaux: <({int jour, int heure, int minute})>[
+                  (jour: 3, heure: 18, minute: 0),
+                ],
+              ),
+            ]),
+          ),
+        ],
+      );
+      await _ouvrirAccueilParLaBarre(tester);
+      await _toucher(
+        tester,
+        find.descendant(
+          of: find.byType(SelecteurProfils),
+          matching: find.text('Élève A2'),
+        ),
+      );
+      final k = t.tuteur.accueil.classeAttente;
+      expect(find.byKey(BlocClasseAttente.cleCarte), findsOneWidget);
+      expect(find.text(k.titre), findsOneWidget);
+      expect(
+        find.text(
+          k.phrase(prenom: 'Élève A2', classe: 'Classe fictive en attente'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(t.tuteur.accueil.sansClasseTitre(prenom: 'Élève A2')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('CL-SANS-PROF : lecture des classes en attente en echec : '
+        '« Reessayer », jamais « Aucune classe »', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        autres: <Override>[
+          portClassesAttenteFoyerProvider.overrideWithValue(
+            _FauxAttente(const <ClasseAttenteFoyer>[], erreur: true),
+          ),
+        ],
+      );
+      await _ouvrirAccueilParLaBarre(tester);
+      await _toucher(
+        tester,
+        find.descendant(
+          of: find.byType(SelecteurProfils),
+          matching: find.text('Élève A2'),
+        ),
+      );
+      expect(find.text(t.tuteur.accueil.classeAttente.erreur), findsOneWidget);
+      expect(
+        find.text(t.tuteur.accueil.sansClasseTitre(prenom: 'Élève A2')),
+        findsNothing,
+      );
     });
 
     testWidgets('« Ajouter » du selecteur ouvre le meme flux que le Foyer', (
@@ -730,9 +819,11 @@ void main() {
       expect(find.byType(BandeauBlocage), findsNothing);
       final List<ActionPrincipale> seules = principales(tester).toList();
       expect(seules, hasLength(1));
+      // C1-FENETRE (arbitrage du pilote, 03/12/2026) : la seance des
+      // fixtures est dans l'avant-salle ; le bouton dit ce qu'il fait.
       expect(
         seules.single.libelle,
-        t.classe.seance.rejoindreAvec(prenom: 'Élève A1'),
+        t.avantSalle.essayerAvec(prenom: 'Élève A1'),
       );
       expect(
         find.descendant(
@@ -1258,10 +1349,17 @@ void main() {
         _prochaine(),
         maintenantServeurUtc: instantServeurFige,
       );
+      // C1-FENETRE (03/12/2026) : a T-10, seul l'essai est ouvert.
       expect(salle.etat, EtatSeanceFamille.salleOuverte);
-      expect(salle.etatCourt, t.tuteur.accueil.etatCourt.salleOuverte);
-      expect(salle.point, PointStatut.succes);
+      expect(salle.etatCourt, t.avantSalle.phaseCourt);
+      expect(salle.point, PointStatut.neutre);
       expect(salle.ligneEtat, LibellesGroupe.dansMinutes(10));
+      final AffichageSeance ouverte = AffichageSeance.depuis(
+        _prochaine(avant: const Duration(minutes: 4)),
+        maintenantServeurUtc: instantServeurFige,
+      );
+      expect(ouverte.etatCourt, t.tuteur.accueil.etatCourt.salleOuverte);
+      expect(ouverte.point, PointStatut.succes);
       expect(
         salle.fuseau,
         t.tuteur.accueil.heureDe(deVille: deDevant('Paris')),
@@ -1443,6 +1541,61 @@ void main() {
       expect(rejoindre, findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
+
+    // C1-FENETRE, revue du pilote (04/12/2026, point 5) : « Rejoindre la
+    // salle avec » parait a T-5 pile, pas au battement de 30 s suivant. La
+    // seance est connue de la famille (chemin 1) : l'instant est celui de
+    // l'ancre serveur, avance par l'horloge simulee du test.
+    testWidgets('seance de la famille : a T-5 moins 1 s « Essayer … avec », a '
+        'T-5 pile « Rejoindre la salle avec », sans recharger', (
+      WidgetTester tester,
+    ) async {
+      final DateTime debut = instantServeurFige.add(
+        const Duration(minutes: 5, seconds: 10),
+      );
+      await _monter(
+        tester,
+        depart: Routes.tuteurAccueil,
+        seances: <SeanceFamille>[
+          _prochaine(avant: debut.difference(instantServeurFige)),
+          _passee(),
+        ],
+        autres: <Override>[
+          horlogeAppareilProvider.overrideWithValue(
+            () => tester.binding.clock.now(),
+          ),
+        ],
+      );
+      final AncreServeur ancre = ProviderScope.containerOf(
+        tester.element(find.byType(AccueilFamillePage)),
+      ).read(ancreServeurMesureeProvider).value!;
+      DateTime serveur() => ancre.a(tester.binding.clock.now());
+      final Finder bouton = find.descendant(
+        of: find.byKey(AccueilFamillePage.rejoindreKey),
+        matching: find.byType(ActionPrincipale),
+      );
+      String libelle() => tester.widget<ActionPrincipale>(bouton).libelle;
+      expect(libelle(), t.avantSalle.essayerAvec(prenom: 'Élève A1'));
+      final Duration avantEntree = debut
+          .subtract(const Duration(minutes: 5))
+          .difference(serveur());
+      expect(avantEntree, greaterThan(const Duration(seconds: 1)));
+      await tester.pump(avantEntree - const Duration(seconds: 1));
+      await tester.pump();
+      expect(
+        libelle(),
+        t.avantSalle.essayerAvec(prenom: 'Élève A1'),
+        reason: 'T-5 moins 1 s',
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(
+        libelle(),
+        t.classe.seance.rejoindreAvec(prenom: 'Élève A1'),
+        reason: 'T-5 pile',
+      );
+      await tester.pumpWidget(const SizedBox());
+    });
   });
 
   // Captures du directeur (30/10/2026) : UNE classe a deux creneaux par
@@ -1547,21 +1700,27 @@ void main() {
           ],
         );
         expect(
-          find.text(t.classe.seance.salleOuvreA(heure: '17:40')),
+          // C1-FENETRE : l'essai a T-20, la classe a T-5.
+          find.text(t.avantSalle.carteOuvre(heure: '17:40', classe: '17:55')),
           findsOneWidget,
         );
         // Sur un appareil en UTC (CI), l'heure de l'appareil serait 16:40.
         final String appareil = heureDeLAppareil(
           debut.subtract(const Duration(minutes: 20)).toLocal(),
         );
+        final String classeAppareil = heureDeLAppareil(
+          debut.subtract(const Duration(minutes: 5)).toLocal(),
+        );
         if (appareil != '17:40') {
           expect(
-            find.text(t.classe.seance.salleOuvreA(heure: appareil)),
+            find.text(
+              t.avantSalle.carteOuvre(heure: appareil, classe: classeAppareil),
+            ),
             findsNothing,
           );
         }
         expect(
-          find.text(t.classe.seance.salleOuvreA(heure: '16:40')),
+          find.text(t.avantSalle.carteOuvre(heure: '16:40', classe: '16:55')),
           findsNothing,
         );
         await tester.pumpWidget(const SizedBox());
@@ -1736,11 +1895,28 @@ void main() {
     testWidgets('salle ouverte : lueur verte sur « Rejoindre la salle »', (
       WidgetTester tester,
     ) async {
-      await _monter(tester);
+      await _monter(
+        tester,
+        seances: <SeanceFamille>[_prochaine(avant: const Duration(minutes: 4))],
+      );
       await _ouvrirAccueilParLaBarre(tester);
       expect(halos(tester, NatureHalo.salle), 1);
       // La lueur n'est jamais coupee (LUMIERE-DOUCE, 11/11/2026).
       verifierLumieresEntieres(tester);
+    });
+
+    // C1-FENETRE (04/12/2026) : de T-20 a T-5, seul l'essai de la camera et
+    // du micro est ouvert : aucun vert, comme le cercle Compte et la Classe.
+    testWidgets('C1-FENETRE : a T-10, l essai seulement, pas de vert', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, seances: <SeanceFamille>[_prochaine()]);
+      await _ouvrirAccueilParLaBarre(tester);
+      expect(
+        find.text(t.avantSalle.essayerAvec(prenom: 'Élève A1')),
+        findsOneWidget,
+      );
+      expect(halos(tester, NatureHalo.salle), 0);
     });
 
     testWidgets('salle fermee (seance dans 3 h) : pas de vert', (
@@ -2096,5 +2272,157 @@ void main() {
         }
       }
     });
+  });
+
+  // C1-FENETRE, revue du pilote (04/12/2026, point 7) : captures R3 de T-20 a
+  // T-5, fr et ar : la carte « La salle ouvre a ... » (carteOuvre) et la
+  // pastille de l'essai.
+  group('C1-FENETRE : captures R3 de l essai', skip: sautSansCapture, () {
+    setUpAll(() async {
+      await chargerPolicesDuDepot();
+      // L'arabe se charge a la demande : hors du temps simule du test.
+      await LocaleSettings.setLocale(AppLocale.ar);
+      await LocaleSettings.setLocale(AppLocale.fr);
+    });
+    setUp(masquerRubanDebug);
+    for (final Size taille in const <Size>[
+      Size(412, 915),
+      Size(1280, 800),
+      Size(1440, 900),
+    ]) {
+      final String l = '${taille.width.toInt()}x${taille.height.toInt()}';
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        final String code = langue.languageCode;
+        for (final (String nom, Duration avant) cas in <(String, Duration)>[
+          // T-30 : la carte dit l'heure de l'essai et de la salle.
+          ('t30_carte_ouvre', const Duration(minutes: 30)),
+          // T-10 : la pastille « Essai possible », le bouton de l'essai.
+          ('t10', const Duration(minutes: 10)),
+        ]) {
+          testWidgets('accueil famille $l $code : ${cas.$1}', (
+            WidgetTester tester,
+          ) async {
+            LocaleSettings.setLocaleSync(langue);
+            addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+            await _monter(
+              tester,
+              depart: Routes.tuteurAccueil,
+              taille: taille,
+              direction: langue == AppLocale.ar
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              seances: <SeanceFamille>[_prochaine(avant: cas.$2)],
+            );
+            if (find.byKey(NavShell.barreBasseKey).evaluate().isNotEmpty) {
+              await _ouvrirAccueilParLaBarre(tester);
+            }
+            expect(find.byType(AccueilFamillePage), findsOneWidget);
+            expect(tester.takeException(), isNull);
+            final Finder ouvre = find.byKey(CarteClasseSeance.salleOuvreKey);
+            if (ouvre.evaluate().isNotEmpty) {
+              await tester.ensureVisible(ouvre);
+              await stabiliser(tester);
+            }
+            await capturerVue(
+              tester,
+              'c1_accueil_famille_${code}_${l}_${cas.$1}',
+            );
+            await tester.pumpWidget(const SizedBox());
+          });
+        }
+      }
+    }
+    // Revue adverse finale (04/12/2026, point 7) : la pastille « Essai
+    // possible » a T-10, a 390 (clair et sombre) et a 1440 en sombre.
+    for (final (Size taille, ThemeMode theme) vue in <(Size, ThemeMode)>[
+      (const Size(390, 844), ThemeMode.light),
+      (const Size(390, 844), ThemeMode.dark),
+      (const Size(1440, 900), ThemeMode.dark),
+    ]) {
+      final String l = '${vue.$1.width.toInt()}x${vue.$1.height.toInt()}';
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        final String code = langue.languageCode;
+        testWidgets('accueil famille $l $code ${vue.$2.name} : t10', (
+          WidgetTester tester,
+        ) async {
+          LocaleSettings.setLocaleSync(langue);
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          await _monter(
+            tester,
+            depart: Routes.tuteurAccueil,
+            taille: vue.$1,
+            theme: vue.$2,
+            direction: langue == AppLocale.ar
+                ? TextDirection.rtl
+                : TextDirection.ltr,
+            seances: <SeanceFamille>[
+              _prochaine(avant: const Duration(minutes: 10)),
+            ],
+          );
+          if (find.byKey(NavShell.barreBasseKey).evaluate().isNotEmpty) {
+            await _ouvrirAccueilParLaBarre(tester);
+          }
+          expect(find.byType(AccueilFamillePage), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await capturerVue(
+            tester,
+            'c1_accueil_famille_${code}_${l}_t10_${vue.$2.name}',
+          );
+          await tester.pumpWidget(const SizedBox());
+        });
+      }
+    }
+  });
+
+  // CL-SANS-PROF, captures R3 (CAPTURE_DIR=docs/current/captures/E2E/
+  // CL-SANS-PROF) : l'eleve A2 est place dans une classe qui attend son
+  // enseignant. Sautees sans CAPTURE_DIR.
+  group('captures CL-SANS-PROF', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+
+    for (final (String nom, Size taille) in const <(String, Size)>[
+      ('390', Size(390, 844)),
+      ('1280', Size(1280, 800)),
+      ('1440', Size(1440, 900)),
+    ]) {
+      testWidgets('accueil famille classe en attente $nom', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          depart: Routes.tuteurAccueil,
+          taille: taille,
+          autres: <Override>[
+            portClassesAttenteFoyerProvider.overrideWithValue(
+              _FauxAttente(<ClasseAttenteFoyer>[
+                const ClasseAttenteFoyer(
+                  eleveId: _a2,
+                  groupeId: 'g-attente',
+                  libelle: 'Al-Huda',
+                  fuseau: 'Europe/Paris',
+                  creneaux: <({int jour, int heure, int minute})>[
+                    (jour: 1, heure: 18, minute: 0),
+                    (jour: 3, heure: 18, minute: 30),
+                  ],
+                ),
+              ]),
+            ),
+          ],
+        );
+        await _toucher(
+          tester,
+          find.descendant(
+            of: find.byType(SelecteurProfils),
+            matching: find.text('Élève A2'),
+          ),
+        );
+        expect(find.byKey(BlocClasseAttente.cleCarte), findsOneWidget);
+        // HORAIRES-MINUTES : le creneau de 18:30 se lit a 18:30.
+        expect(find.textContaining('18:30'), findsOneWidget);
+        await capturerVue(tester, 'accueil_famille_classe_attente_fr_$nom');
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
   });
 }

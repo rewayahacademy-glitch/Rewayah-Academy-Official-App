@@ -1,0 +1,87 @@
+HORAIRES-MINUTES, journal de preuve locale (R3), 03/12/2026
+==========================================================
+
+Directeur, 01/12/2026 : « Je veux changer un creneau et choisir 21h 30 mais je ne vois nulle part ou
+choisir les minutes alors que je l'avais explicitement demande. »
+
+Ce qui est FAUX, BLOQUE OU NON PROUVE
+- Rien n'est prouve en production : la migration n'est pas installee (B7, le pilote installe).
+- Une classe ne porte pas de minute (groupes, groupe_creneaux : zone CL) : un creneau a 21:30 se publie
+  et se montre a la famille, mais « Creer la classe » le refuse (OffreALaMinute, que creer_classe rend en
+  regle_refusee). creer_classe, creer_classe_creneaux_admin et creer_classe_depuis_demandes ne prennent
+  aucune minute (lu, pas touche).
+- Rebase sur main 3097e64bfa (CY-S2, #803, installee) : la demande prise sur une carte porte maintenant
+  sa minute (demandes_horaires_famille.minutes_locales, la colonne de CY-S2 ; NULL si toutes a 0). Par
+  la regle de prudence de CY-S2, une demande a la minute n'a PAS de cle de regroupement : « Creer la
+  classe » depuis les demandes la refuse. Son jeton suit la minute : la vitrine la compte sur le creneau
+  de 21:30. La frise de la famille (suivi_demandes_horaires_foyer, zone CY) montre encore 21:00.
+- La regle de prudence de CY-S2 lit la minute chez la famille, pas a Paris (zone CY, non corrigee) :
+  (a) une famille en Inde (UTC+5:30) qui prend une place a l'heure pleine de Paris a une minute locale
+  de 30, donc plus de cle ; (b) une famille de Terre-Neuve (UTC-3:30) qui prend 21:30 a Paris a 17:00
+  pile chez elle, donc une cle : « Creer la classe » depuis ces demandes pourrait ouvrir une classe a
+  la mauvaise heure.
+- L'index unique offres_horaires_motif_unique ignore la minute : 21:30 est refuse si 21:00 vit deja aux
+  memes jours, meme public, meme langue, meme fuseau. Le remplacer demande d'effacer l'index : decision
+  du directeur. La phrase de refus le dit (horairesMinutes.doublonMinute).
+- Pas de geste « modifier un creneau publie » : on retire puis on cree.
+- La feuille de contre-proposition (feuille_contre_proposer, ecrans CY) reste a l'heure entiere, alors
+  que contre_proposer accepte la minute depuis CY-S2 ; son champ refuse maintenant « 17:30 » au lieu de
+  le lire 17 en silence.
+
+Ecrans (tests widget, donnees de demonstration, sans serveur)
+  CAPTURE_DIR=docs/current/captures/E2E/HORAIRES-MINUTES/2026-12-03 \
+    flutter test --no-pub test/capture/horaires_minutes_capture_test.dart   -> 29 tests verts, 64 PNG
+  famille_* : etape « A quelle heure ? » de « Choisir un creneau » (390, 1280, 1440 ; fr clair, ar sombre)
+    1_vide (etat vide), 2_menu_21 (« 21: » ecrit : 21:00, 21:15, 21:30, 21:45), 3_refus_2120 (erreur),
+    4_2130 (contenu), 5_recherche (chargement), 6_places_2130 (« Pas de place a 21:30 ; voici les plus
+    proches. »), 1_vide_hors_ligne (hors ligne).
+  direction_* : « Nouvelle offre » (meme vues) : chargement, contenu_menu_21, contenu_refus_2120,
+    contenu_2130, erreur, hors_ligne.
+  Corrige en chemin (vu sur les captures) : le menu reecrivait le texte a chaque frappe (« 2 » devenait
+  « 02:00 » avant le second chiffre ; le champ a l'heure entiere de VT-STOCK-E avait le meme defaut) ;
+  le menu pouvait rester ouvert sur le bouton de la page ; un texte hors du pas ouvrait une boite vide.
+
+Base (Postgres nu : stub_auth, toutes les migrations, puis les scenarios)
+  scenarios_horaires_minutes       9 cas verts sur 9
+  scenarios_vt_stock              10 cas verts sur 10
+  scenarios_vt_admin               6 cas verts sur 6
+  scenarios_cy_s1                 13 sur 14 : « I-deux-courriels : trois jours avant : pas de rappel (1) »,
+                                  meme cas rouge sur main sans la migration (depend de l'heure, 03/12 ~21 h UTC)
+  202 scenarios nommes par ci.yml  202 verts (af_liste_blanche_volatiles compris, ligne ajoutee)
+  scenarios_horaires_minutes n'est pas dans ci.yml (.github/ interdit aux agents) : au pilote de l'ajouter.
+
+Mesure de public.vitrine_pour_eleve (meme machine, 4 CPU ; fixture : 377 candidats, 8 recrutes,
+12 creneaux publies, 30 demandes vivantes ; role authenticated, tuteur ; EXPLAIN (ANALYZE, BUFFERS))
+  avant (main)                 364.8 / 353.1 / 357.5 ms   shared hit 6458-6610, temp written 278
+  avant, voeu 17:00            407.3 / 470.7 ms
+  apres                        415.5 / 353.5 / 396.0 ms   shared hit 6470-6622 (+12), temp written 278
+  apres, voeu 17:00            430.6 / 488.9 ms
+  apres, 6 creneaux a :30      439.0 / 361.1 ms ; voeu 17:30 : 412.5 / 411.0 ms
+  Le plan de tete est un Result (appel de fonction) ; auto_explain imbrique : vitrine_cellules ~415 ms
+  dont of_nombres_profil ~287 ms (deja le centre de cout sur main). Objectif < 1 s tenu.
+  La minute ne fait aucune jointure de plus : une colonne lue sur la ligne d'offre deja lue, une
+  expression en ligne (pas de fonction appelee par cellule).
+
+Controles Flutter
+  dart run slang ; dart run build_runner build --delete-conflicting-outputs ; dart analyze --fatal-infos
+  (aucun probleme) ; dart run tool/verifier_jetons.dart (aucune violation) ; verifier_branchement (aucun
+  nouveau) ; verifier_conversations (tous dans la matrice) ; flutter test --no-pub (suite entiere :
+  voir la PR).
+
+Reprise du 04/12/2026 (apres le redemarrage du conteneur)
+  Fusion de main 3045da8fe1 (CL-SANS-PROF serveur, #807) : aucun conflit ; #807 ne retouche aucune des neuf
+  fonctions de ce lot. Base nue de main actuel (stub_auth, toutes les migrations) : les neuf md5 « avant » de la
+  migration sont ceux de main (aucun NOTICE « deja retouchee ») ; la migration posee par-dessus (ordre de la
+  production : apres CY-S2 et CL-SANS-PROF) donne les neuf md5 « apres » attendus.
+  Rejeu complet sur une base nue de la branche : 209 scenarios (horaires_minutes, cy_s2, cl_sans_prof, cy_s1,
+  vt_stock, vt_admin, vitrine_cloisonnement, puis les 202 de ci.yml) : 207 verts, 2 rouges, les memes sur la base
+  de main seul : cy_s1 « I-deux-courriels » (heure du rejeu) et vt_admin « K-mesure » (machine partagee chargee,
+  charge 13 a 15 sur 4 CPU ; la vitrine d'un profil passe 1 s sur main comme ici).
+  Mesure reprise machine calme (charge 3 a 6), 5 tours entrelaces main / lot, EXPLAIN (ANALYZE, BUFFERS) :
+    vitrine_pour_eleve sans voeu   main mediane 337 ms (320-400) ; lot 356 ms (328-686) ; shared hit 6598 -> 6610
+    vitrine_pour_eleve voeu 17:00  main mediane 432 ms (371-556) ; lot 411 ms (384-469)
+    vitrine_profil_direction       main mediane 338 ms (324-383) ; lot 336 ms (334-393) ; shared hit 11109 -> 11144
+    choisir_carte_vitrine          main mediane 303 ms (291-348) ; lot 320 ms (299-384) ; transaction annulee
+  Corrige : horairesMinutes.doublonMinute portait une espace secable avant « : » (garde typographie_fr) ; le
+  domaine horairesMinutes est declare dans test/i18n/ar_domaines_test.dart (AR-COMPLET-1).
+  Suite Flutter complete : jouee par la CI sur la PR (consigne du pilote : pas en local, machine partagee).

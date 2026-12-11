@@ -17,13 +17,16 @@
 // CETTE FONCTION EST APPELEE. C'est la voie qui ne depend de la bonne foi
 // d'aucun client.
 //
-// VRAI AU 11/11/2026 (revue du garde-cap, B4) : en production, la tache
-// planifiee n'appelle cette fonction que lorsqu'un tuteur observe une seance
-// ou vient d'en etre coupe (clause WHERE de la migration 20261105500000,
-// lignes 266 a 279). Sans tuteur en observation, ce passage n'a donc PAS
-// lieu : la regle des salles tient alors par le webhook et par l'application
-// d'un participant (`create-room-token`, action `verifier_salle`). Elargir
-// cette clause demande une migration (lot FERMETURE-CRON, a venir).
+// FERMETURE-15 (directeur, 03/12/2026) : la tache planifiee appelle cette
+// fonction chaque minute tant qu'un cours d'une classe peut avoir sa salle
+// ouverte (`private.fermeture_salles_a_passer`, migration
+// 20261210215000), et plus seulement quand un tuteur observe une seance
+// (clause d'origine de la migration 20261105500000, lignes 266 a 279). La
+// salle d'un cours est fermee a la fin prevue plus le depassement autorise,
+// meme avec l'enseignant : la seconde voie, `verifier_salle` (application),
+// le fait a la seconde ; ce passage-ci au plus une minute apres.
+// Avant cette migration, ce passage n'a lieu qu'avec un tuteur en
+// observation.
 //
 // 3. Les salles ouvertes chez LiveKit sont relues une a une
 //    (`_shared/fermeture_salle.ts`) : enseignant parti depuis le delai de
@@ -42,7 +45,7 @@ import {
   urlDe,
   videoConfiguree,
 } from '../_shared/livekit.ts'
-import { sallesASurveiller } from '../_shared/seance_salle.ts'
+import { annonceurDeFermeture, sallesASurveiller } from '../_shared/seance_salle.ts'
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return refus('methode', 405)
@@ -100,7 +103,7 @@ async function surveiller(
 ): Promise<BilanSurveillance | null> {
   if (!videoConfiguree()) return null
   try {
-    return await surveillerSalles(await sallesASurveiller(db))
+    return await surveillerSalles(await sallesASurveiller(db), Date.now(), annonceurDeFermeture(db))
   } catch (e) {
     console.error('surveillance des salles en echec', { erreur: (e as Error).message })
     return null

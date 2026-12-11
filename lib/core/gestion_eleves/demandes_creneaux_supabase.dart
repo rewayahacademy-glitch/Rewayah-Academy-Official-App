@@ -53,11 +53,15 @@ class DemandesCreneauxSupabase implements PortDemandesCreneaux {
     required String? fuseau,
     required String motif,
     required String cle,
+    int minute = 0,
   }) => appelerGeste(_client, 'contre_proposer', <String, Object?>{
     'p_demande': demande,
     'p_creneau': <String, Object?>{
       'jours': jours,
       'heure': heure,
+      // CY-S2 : la minute (15, 30 ou 45 ; absente = 0). Un serveur d'avant
+      // CY-S2 l'ignorerait : CY-S2 et CY-E2 s'installent ensemble.
+      if (minute != 0) 'minute': minute,
       'fuseau': ?fuseau,
     },
     'p_motif': motif,

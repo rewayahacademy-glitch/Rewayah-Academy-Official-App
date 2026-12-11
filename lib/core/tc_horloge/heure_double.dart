@@ -3,7 +3,8 @@
 //
 // La sienne d'abord, puis celle de chaque interlocuteur :
 //   famille : « Chez vous 08:00 Paris » puis « Chez Sayyid Karim 06:00
-//   Abidjan » (titre enregistre, jamais deduit, et le drapeau du pays) ;
+//   Abidjan » (titre enregistre, jamais deduit, et le nom du pays, sans
+//   drapeau : decision du directeur du 03/12/2026, 21 h 40) ;
 //   enseignant : « Chez vous 06:00 Abidjan » puis « 2 familles 08:00 Paris »,
 //   jamais un nom ;
 //   direction : les deux.
@@ -18,7 +19,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../accessibilite/texte_sans_coupure.dart';
 import '../i18n/isolat_bidi.dart';
+import '../i18n/pays_du_fuseau.dart' show paysDuFuseau;
+import '../i18n/pays_iso.dart' show nomDuPays;
 import '../i18n/strings.g.dart';
 import '../i18n/villes_fuseau.dart';
 import '../tc_groupe/libelles_tc_groupe.dart';
@@ -58,7 +62,7 @@ class LigneHeure {
   /// La ville du fuseau, dans la langue de l'interface.
   final String ville;
 
-  /// Le pays de l'enseignant (code ISO ou nom), sinon `null`.
+  /// Le pays du fuseau de l'enseignant (code ISO), sinon `null`.
   final String? pays;
 }
 
@@ -107,7 +111,9 @@ List<LigneHeure> lignesInterlocuteurs(
             : LibellesGroupe.chezEnseignant(nomme),
         heure: fe.heureA(instantUtc),
         ville: villeDuFuseauLibelle(fe.fuseau),
-        pays: e.fuseauDeLaClasse ? null : e.pays,
+        // Un seul pays, celui du fuseau (directeur, 03/12/2026, 21 h 40),
+        // jamais le pays declare : la ville et le pays disent le meme lieu.
+        pays: e.fuseauDeLaClasse ? null : paysDuFuseau(fe.fuseau),
         fuseau: fe.fuseau,
       ),
     );
@@ -443,7 +449,13 @@ class _Ligne extends StatelessWidget {
       annoncer: annoncer,
       style: AppTypography.tabulaire(textes.titleSmall ?? const TextStyle()),
     );
-    final String? pays = ligne.pays;
+    // DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : le drapeau
+    // vit seulement dans le detail d'un profil ; ici, le nom du pays seul.
+    final String? pays = ligne.pays == null
+        ? null
+        : PaysEnseignant.codeValide(ligne.pays) != null
+        ? nomDuPays(PaysEnseignant.codeValide(ligne.pays)!)
+        : nomPaysDansLaLangue(PaysEnseignant.nomAffichable(ligne.pays));
     return MergeSemantics(
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
@@ -461,10 +473,7 @@ class _Ligne extends StatelessWidget {
                 isolerDansInterface(ligne.libelle, Directionality.of(context)),
                 style: styleLibelle,
               ),
-              if (pays != null)
-                PaysEnseignant.codeValide(pays) != null
-                    ? PaysEnseignant.parCode(codeIso: pays, style: styleLibelle)
-                    : PaysEnseignant(pays: pays, style: styleLibelle),
+              if (pays != null) TexteSansCoupure(pays, style: styleLibelle),
             ],
           ),
           if (vivante)

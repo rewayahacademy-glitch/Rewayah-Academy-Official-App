@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_color_pair.dart';
+import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -51,7 +52,13 @@ class AvatarTile extends StatelessWidget {
     this.urlSignee,
     this.diametre,
     this.teinte,
+    this.imageDeTest,
   });
+
+  /// FLUIDITE-4 : une image fournie par un test (decodage differe), a la
+  /// place de l'URL signee. Jamais utilisee par l'application.
+  @visibleForTesting
+  final ImageProvider? imageDeTest;
 
   /// VISAGES (directeur, 12/11/2026) : la couleur de la personne pour le
   /// repli sans photo (le cadre de visage de la salle), ou `null` : la
@@ -81,20 +88,23 @@ class AvatarTile extends StatelessWidget {
       taille: taille,
     );
 
-    final Widget contenu = urlSignee == null || urlSignee!.isEmpty
+    final ImageProvider? image =
+        imageDeTest ??
+        (urlSignee == null || urlSignee!.isEmpty
+            ? null
+            : NetworkImage(urlSignee!));
+    // FLUIDITE-4 (revue adverse de #829) : l'etat de la photo vit avec
+    // l'OBJET photographie, jamais avec la place dans la liste. Une autre
+    // personne (autre objet) repart de zero : ses initiales, puis sa photo ;
+    // jamais le visage de la precedente sous un nouveau nom. Une nouvelle
+    // signature du MEME objet garde l'etat, et la photo reste a l'ecran.
+    final Widget contenu = image == null
         ? repli
-        : Image.network(
-            urlSignee!,
-            width: taille,
-            height: taille,
-            fit: BoxFit.cover,
-            // Meme repli que l'absence de photo : identique, jamais une erreur.
-            errorBuilder: (BuildContext _, Object _, StackTrace? _) => repli,
-            loadingBuilder: (
-              BuildContext _,
-              Widget enfant,
-              ImageChunkEvent? progression,
-            ) => progression == null ? enfant : repli,
+        : _Photo(
+            key: ValueKey<Object>(memeObjetPhoto(image)),
+            image: image,
+            repli: repli,
+            taille: taille,
           );
 
     return SizedBox(
@@ -114,6 +124,113 @@ class AvatarTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// FLUIDITE-4 : l'identite stable d'une photo, pour savoir si une nouvelle
+/// adresse montre le MEME objet (une nouvelle signature) ou un autre.
+///
+/// Une URL signee change a chaque signature (sa requete : jeton, expiration),
+/// jamais son chemin, qui est la cle de l'objet R2. On compare donc l'adresse
+/// sans sa requete ni son fragment. Toute autre image se compare par
+/// egalite.
+@visibleForTesting
+Object memeObjetPhoto(ImageProvider image) {
+  if (image is NetworkImage) {
+    final Uri? adresse = Uri.tryParse(image.url);
+    if (adresse != null) {
+      return adresse.replace(query: '', fragment: '').toString();
+    }
+  }
+  return image;
+}
+
+/// FLUIDITE-4 : la photo, posee AU-DESSUS des initiales, le temps du fondu.
+///
+/// Directeur, 03/12/2026 (video de son telephone, carte « A regarder ») :
+/// l'avatar passait par trois etats, la lettre, puis un cercle vide, puis la
+/// photo. Le cercle vide venait du `loadingBuilder` : il rendait l'image des
+/// que le telechargement finissait, AVANT son premier decodage, donc une image
+/// encore vide. Desormais les initiales restent dessous tant qu'aucune image
+/// n'est peinte (`frame == null`), et la photo arrive par un fondu
+/// ([AppMouvement.apparition]) ; le fondu fini, la photo reste SEULE (une
+/// photo transparente ne laisse pas voir les lettres, et le lecteur d'ecran
+/// ne lit pas les initiales). Deja en memoire (`wasSynchronouslyLoaded`),
+/// elle s'affiche seule, sans fondu ; en mouvement reduit, sans fondu non
+/// plus.
+///
+/// `gaplessPlayback` : l'etat est cle sur l'objet photographie
+/// ([memeObjetPhoto]) ; il ne sert donc qu'a une nouvelle signature de la
+/// MEME photo, qui reste a l'ecran jusqu'a la suivante. Une autre personne a
+/// un autre etat et une autre image : jamais l'ancien visage.
+class _Photo extends StatefulWidget {
+  const _Photo({
+    required this.image,
+    required this.repli,
+    required this.taille,
+    super.key,
+  });
+
+  final ImageProvider image;
+  final Widget repli;
+  final double taille;
+
+  @override
+  State<_Photo> createState() => _PhotoEtat();
+}
+
+class _PhotoEtat extends State<_Photo> {
+  /// Vrai des qu'une image a ete peinte.
+  bool _vue = false;
+
+  /// Vrai quand les initiales ont ete montrees en attendant l'image : son
+  /// arrivee passe alors par un fondu.
+  bool _attente = false;
+
+  /// Vrai quand le fondu est fini : la photo reste seule.
+  bool _posee = false;
+
+  void _surFinDuFondu() {
+    if (mounted && _vue && !_posee) setState(() => _posee = true);
+  }
+
+  @override
+  Widget build(BuildContext context) => Image(
+    image: widget.image,
+    width: widget.taille,
+    height: widget.taille,
+    fit: BoxFit.cover,
+    gaplessPlayback: true,
+    // Meme repli que l'absence de photo : identique, jamais une erreur.
+    errorBuilder: (BuildContext _, Object _, StackTrace? _) => widget.repli,
+    frameBuilder:
+        (BuildContext contexte, Widget enfant, int? image, bool synchrone) {
+          if (image != null) _vue = true;
+          // En memoire, deja peinte sans attente, ou fondu fini : la photo
+          // seule.
+          // Mouvement reduit : aucun fondu, la photo remplace les initiales.
+          if (synchrone ||
+              _posee ||
+              (_vue && (!_attente || AppMouvement.mouvementReduit(contexte)))) {
+            return enfant;
+          }
+          if (!_vue) _attente = true;
+          return Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              // Pendant le fondu, les initiales ne sont qu'un fond : le
+              // lecteur d'ecran ne les lit pas.
+              ExcludeSemantics(excluding: _vue, child: widget.repli),
+              AnimatedOpacity(
+                opacity: _vue ? 1 : 0,
+                duration: AppMouvement.duree(contexte, AppMouvement.apparition),
+                curve: AppMouvement.entree,
+                onEnd: _surFinDuFondu,
+                child: enfant,
+              ),
+            ],
+          );
+        },
+  );
 }
 
 class _Initiales extends StatelessWidget {

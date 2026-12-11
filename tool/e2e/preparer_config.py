@@ -63,6 +63,15 @@ for f in mig.iterdir():
     if f.suffix == '.sql':
         texte = f.read_text()
         corrige = re.sub(r'CREATE FUNCTION pg_temp\.', 'CREATE OR REPLACE FUNCTION pg_temp.', texte)
+        # Meme cause, autre ecart : `pg_temp.empreinte` change de signature ou de
+        # nom de parametre d'une migration a l'autre (SQLSTATE 42P13). On retire
+        # toute version existante juste avant chaque creation (copie seulement).
+        corrige = re.sub(
+            r'(?m)^CREATE OR REPLACE FUNCTION pg_temp\.(\w+)\(',
+            lambda m: ("DO $nettoyer$ DECLARE r record; BEGIN FOR r IN SELECT p.oid::regprocedure AS f FROM pg_proc p "
+                       "WHERE p.pronamespace = pg_my_temp_schema() AND p.proname = '" + m.group(1) + "' LOOP "
+                       "EXECUTE 'DROP FUNCTION ' || r.f; END LOOP; END $nettoyer$;\n" + m.group(0)),
+            corrige)
         if corrige != texte:
             f.write_text(corrige)
 # Les fonctions Edge telechargent leurs modules (jsr.io, npm) a travers le

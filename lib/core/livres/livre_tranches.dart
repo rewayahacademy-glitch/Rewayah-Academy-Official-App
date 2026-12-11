@@ -90,7 +90,11 @@ class LecteurLivre<S extends Object, T extends Object> {
   final S Function(Map<String, Object?> json) _lireSommaire;
   final T Function(Map<String, Object?> json, int premierePage) _lireTranche;
 
-  final Map<String, Future<Object>> _enVol = <String, Future<Object>>{};
+  /// Les lectures en vol, avec l'epoque du chargeur qui les a lancees : apres
+  /// un `relancer` (« Reessayer »), une lecture d'une epoque passee n'est
+  /// plus partagee.
+  final Map<String, ({int epoque, Future<Object> futur})> _enVol =
+      <String, ({int epoque, Future<Object> futur})>{};
 
   /// Le sommaire. Leve [EchecLivre].
   Future<S> sommaire() => _lire<S>(livre.sommaire, _lireSommaire);
@@ -121,12 +125,20 @@ class LecteurLivre<S extends Object, T extends Object> {
   ) async {
     final Object? deja = _decodes[r.cle];
     if (deja != null) return deja as R;
-    final Object lu = await (_enVol[r.cle] ??= _chargerEtDecoder(r, decoder)
-        .whenComplete(() {
-          // Un bloc, pas une fleche : `remove` rend ce futur lui-meme.
-          _enVol.remove(r.cle);
-        }));
-    return lu as R;
+    final ({int epoque, Future<Object> futur})? enVol = _enVol[r.cle];
+    final Future<Object> futur;
+    if (enVol != null && enVol.epoque == _chargeur.epoque) {
+      futur = enVol.futur;
+    } else {
+      late final Future<Object> neuf;
+      neuf = _chargerEtDecoder(r, decoder).whenComplete(() {
+        // Un bloc, pas une fleche. Ne retire que sa propre entree.
+        if (identical(_enVol[r.cle]?.futur, neuf)) _enVol.remove(r.cle);
+      });
+      _enVol[r.cle] = (epoque: _chargeur.epoque, futur: neuf);
+      futur = neuf;
+    }
+    return await futur as R;
   }
 
   Future<Object> _chargerEtDecoder(

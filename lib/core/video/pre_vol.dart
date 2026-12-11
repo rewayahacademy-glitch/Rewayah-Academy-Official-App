@@ -29,7 +29,35 @@ import 'permission_micro_natif.dart'
 /// du serveur (`app_config_int('join_window_minutes', 20)`, qui pose
 /// `sessions.join_opens_at`). A dix, l'enseignant et le tuteur voyaient la
 /// salle fermee dix minutes de trop alors que le serveur l'ouvrait deja.
+///
+/// C1-FENETRE (directeur, 03/12/2026) : ces vingt minutes ouvrent desormais
+/// l'AVANT-SALLE (essai de la camera et du micro sur l'appareil, Praxis),
+/// sans aucune connexion a LiveKit ; la salle elle-meme ouvre a
+/// [seuilEntreeSalle].
 const Duration seuilOuvertureSalle = Duration(minutes: 20);
+
+/// C1-FENETRE (directeur, 03/12/2026 : « Elle doit ouvrir 5 minutes
+/// avant ») : la salle d'un cours (le jeton LiveKit) s'ouvre cinq minutes
+/// avant le debut. Le meme chiffre que le serveur
+/// (`private.salle_ouverture`, migration 20261210211000), qui seul decide ;
+/// ici il ne sert qu'a dire l'heure juste sur les cartes, et l'avant-salle
+/// lit l'heure exacte que le serveur rend en refusant le jeton.
+///
+/// DEUX SOURCES (revue du pilote, 04/12/2026, point 6) : ce chiffre et
+/// `private.salle_ouverture` (le serveur, qui decide) ; changer l'un impose
+/// l'autre, un test les garde egaux. Le `join_opens_at_utc` (debut - 20) des
+/// horloges serveur veut dire « essai possible », jamais « entree ».
+const Duration seuilEntreeSalle = Duration(minutes: 5);
+
+/// C1-FENETRE : vrai quand il reste plus de [seuilEntreeSalle] avant le
+/// debut, c'est-a-dire quand seule l'avant-salle est ouverte (essai de la
+/// camera et du micro) et que la classe ne l'est pas encore. [restant] est le
+/// temps jusqu'au debut ; `null` (inconnu) ne dit rien de sur : faux.
+///
+/// La seule regle des etiquettes de phase de T-20 a T-5 (« Essai possible »,
+/// jamais « Salle ouverte ») : un ecran ne refait pas ce calcul.
+bool seuleAvantSalleOuverte(Duration? restant) =>
+    restant != null && restant > seuilEntreeSalle;
 
 /// Ce que le pre-vol a trouve.
 ///

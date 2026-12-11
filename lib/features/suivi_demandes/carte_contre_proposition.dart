@@ -18,7 +18,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../admin_demandes_creneaux/libelles_demandes_creneaux.dart'
-    show creneauEnMots, dateCourte;
+    show creneauEnMots, dateDansPhrase;
 
 /// Le bloc de la contre-proposition, dans la carte d'une demande.
 class BlocContreProposition extends ConsumerStatefulWidget {
@@ -77,7 +77,7 @@ class _EtatBloc extends ConsumerState<BlocContreProposition> {
     final k = t.cy.famille;
     final String creneau = creneauEnMots(<JourHeure>[
       for (int i = 0; i < c.jours.length; i++)
-        JourHeure(jour: c.jours[i], heure: c.heures[i]),
+        JourHeure(jour: c.jours[i], heure: c.heures[i], minute: c.minuteAu(i)),
     ]);
     final bool repondu = _retour != null && !_echec;
     return Column(
@@ -100,7 +100,7 @@ class _EtatBloc extends ConsumerState<BlocContreProposition> {
           )
         else if (c.echeance case final DateTime fin)
           Text(
-            k.echeance(date: dateCourte(fin)),
+            k.echeance(date: dateDansPhrase(fin)),
             key: ValueKey<String>('demande-echeance-${d.demandeId}'),
             style: palette.inkMuted.applyTo(
               textes.bodyMedium ?? const TextStyle(),

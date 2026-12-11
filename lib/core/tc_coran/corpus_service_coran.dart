@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../coran/service_coran.dart';
+import '../livres/chargeur_livres.dart' show EchecLivre;
 import 'port_corpus_coran.dart';
 
 /// Le nombre de juz du mushaf.
@@ -56,7 +57,17 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
     if (numeroPage < 1 || numeroPage > pagesMushafMedine) {
       return null;
     }
-    final PageCoran? lue = await _service.page(numeroPage);
+    final PageCoran? lue;
+    try {
+      lue = await _service.page(numeroPage);
+    } on EchecLivre catch (erreur) {
+      // CHARGEMENT-CODE-1 : la cause suit l'echec jusqu'a l'ecran.
+      throw EchecCorpusCoran(
+        'page $numeroPage illisible : ${erreur.raison}',
+        cause: erreur.motif,
+        statut: erreur.statut,
+      );
+    }
     if (lue == null) {
       throw EchecCorpusCoran('page $numeroPage illisible');
     }
