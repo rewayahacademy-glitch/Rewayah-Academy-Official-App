@@ -147,6 +147,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$horairesMinutes$fr horairesMinutes = Traductions$horairesMinutes$fr.internal(_root);
 	late final Traductions$vtDemandeRang$fr vtDemandeRang = Traductions$vtDemandeRang$fr.internal(_root);
 	late final Traductions$guidePrime$fr guidePrime = Traductions$guidePrime$fr.internal(_root);
+	late final Traductions$alertesServeur$fr alertesServeur = Traductions$alertesServeur$fr.internal(_root);
 }
 
 // Path: commun
@@ -5934,6 +5935,16 @@ class Traductions$guidePrime$fr {
 
 	// Translations
 	late final Traductions$guidePrime$notifications$fr notifications = Traductions$guidePrime$notifications$fr.internal(_root);
+}
+
+// Path: alertesServeur
+class Traductions$alertesServeur$fr {
+	Traductions$alertesServeur$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$alertesServeur$notifications$fr notifications = Traductions$alertesServeur$notifications$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -33123,6 +33134,30 @@ class Traductions$guidePrime$notifications$fr {
 
 	/// fr: '{enseignant} est sorti de la salle pendant le cours de la classe {classe}.'
 	String enseignantSortiNom({required Object enseignant, required Object classe}) => '${enseignant} est sorti de la salle pendant le cours de la classe ${classe}.';
+}
+
+// Path: alertesServeur.notifications
+class Traductions$alertesServeur$notifications$fr {
+	Traductions$alertesServeur$notifications$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Un versement de paie du mois écoulé n'est pas encore noté : la paie se verse au plus tard le 5.'
+	String get versementManquant => 'Un versement de paie du mois écoulé n\'est pas encore noté : la paie se verse au plus tard le 5.';
+
+	/// fr: 'Aucun versement n'est noté pour {enseignant} pour la paie du mois écoulé ({mois}) : la paie se verse au plus tard le 5.'
+	String versementManquantUn({required Object enseignant, required Object mois}) => 'Aucun versement n\'est noté pour ${enseignant} pour la paie du mois écoulé (${mois}) : la paie se verse au plus tard le 5.';
+
+	/// fr: 'Aucun versement n'est noté pour {nombre} enseignants pour la paie du mois écoulé ({mois}) : la paie se verse au plus tard le 5.'
+	String versementManquantPlusieurs({required Object nombre, required Object mois}) => 'Aucun versement n\'est noté pour ${nombre} enseignants pour la paie du mois écoulé (${mois}) : la paie se verse au plus tard le 5.';
+
+	/// fr: 'Un premier mois payé pour une demande de créneau est à rembourser : confirmez le remboursement dans Finance.'
+	String get remboursementDu => 'Un premier mois payé pour une demande de créneau est à rembourser : confirmez le remboursement dans Finance.';
+
+	/// fr: 'Aucune classe n'a été trouvée à temps pour une demande de créneau : le premier mois payé est à rembourser. Confirmez le remboursement dans Finance.'
+	String get remboursementDuDelai => 'Aucune classe n\'a été trouvée à temps pour une demande de créneau : le premier mois payé est à rembourser. Confirmez le remboursement dans Finance.';
 }
 
 // Path: commun.etats.recharge1
@@ -87853,6 +87888,11 @@ extension on Traductions {
 			'guidePrime.notifications.classeARetirerNom' => ({required Object enseignant, required Object classe}) => '${enseignant} a été remplacé trop souvent sans prévenir : la classe ${classe} est à confier à un autre enseignant.',
 			'guidePrime.notifications.enseignantSorti' => 'Un enseignant est sorti de sa salle pendant son cours.',
 			'guidePrime.notifications.enseignantSortiNom' => ({required Object enseignant, required Object classe}) => '${enseignant} est sorti de la salle pendant le cours de la classe ${classe}.',
+			'alertesServeur.notifications.versementManquant' => 'Un versement de paie du mois écoulé n\'est pas encore noté : la paie se verse au plus tard le 5.',
+			'alertesServeur.notifications.versementManquantUn' => ({required Object enseignant, required Object mois}) => 'Aucun versement n\'est noté pour ${enseignant} pour la paie du mois écoulé (${mois}) : la paie se verse au plus tard le 5.',
+			'alertesServeur.notifications.versementManquantPlusieurs' => ({required Object nombre, required Object mois}) => 'Aucun versement n\'est noté pour ${nombre} enseignants pour la paie du mois écoulé (${mois}) : la paie se verse au plus tard le 5.',
+			'alertesServeur.notifications.remboursementDu' => 'Un premier mois payé pour une demande de créneau est à rembourser : confirmez le remboursement dans Finance.',
+			'alertesServeur.notifications.remboursementDuDelai' => 'Aucune classe n\'a été trouvée à temps pour une demande de créneau : le premier mois payé est à rembourser. Confirmez le remboursement dans Finance.',
 			_ => null,
 		};
 	}
