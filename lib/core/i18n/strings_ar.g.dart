@@ -54436,12 +54436,12 @@ extension on TraductionsAr {
 			'historiqueSeances.travailRelire' => 'قبل الدرس القادم: إعادة قراءة ما دُرس.',
 			'historiqueSeances.deuxDeSuite' => '«يحتاج إلى تقوية» في ملخّصين متتاليين.',
 			'historiqueSeances.date' => ({required Object jour, required Object numero, required Object mois}) => '⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩',
+			_ => null,
+		} ?? switch (path) {
 			'historiqueSeances.present' => 'حاضر',
 			'historiqueSeances.partiel' => 'حضر جزءًا من الحصة',
 			'historiqueSeances.absent' => 'غائب',
 			'historiqueSeances.inconnu' => 'الحضور غير معروف بعد',
-			_ => null,
-		} ?? switch (path) {
 			'historiqueSeances.sansPoint' => 'ملخّص نهاية الحصة لم يُعَدّ بعد',
 			'historiqueSeances.arret' => ({required Object page}) => 'توقّف الفصل عند الصفحة ⁨${page}⁩',
 			'historiqueSeances.ecoute' => 'استُمع إليه في مقطع سبقت دراسته',

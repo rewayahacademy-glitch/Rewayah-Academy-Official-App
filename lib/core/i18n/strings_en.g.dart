@@ -53278,12 +53278,12 @@ extension on TraductionsEn {
 			'historiqueSeances.travailRelire' => 'Before the next class: reread what was studied.',
 			'historiqueSeances.deuxDeSuite' => '“Needs reinforcing” at two end-of-session checks in a row.',
 			'historiqueSeances.date' => ({required Object jour, required Object mois, required Object numero}) => '${jour} ${mois} ${numero}',
+			_ => null,
+		} ?? switch (path) {
 			'historiqueSeances.present' => 'Present',
 			'historiqueSeances.partiel' => 'Present for part of it',
 			'historiqueSeances.absent' => 'Absent',
 			'historiqueSeances.inconnu' => 'Attendance not known yet',
-			_ => null,
-		} ?? switch (path) {
 			'historiqueSeances.sansPoint' => 'End-of-session check not done yet',
 			'historiqueSeances.arret' => ({required Object page}) => 'The class stopped at page ${page}',
 			'historiqueSeances.ecoute' => 'Listened to on a passage already studied',

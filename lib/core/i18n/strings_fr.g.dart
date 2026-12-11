@@ -88225,12 +88225,12 @@ extension on Traductions {
 			'historiqueSeances.travailRelire' => 'Avant le prochain cours : relire ce qui a été vu.',
 			'historiqueSeances.deuxDeSuite' => '« À renforcer » à deux points de fin de séance de suite.',
 			'historiqueSeances.date' => ({required Object jour, required Object numero, required Object mois}) => '${jour} ${numero} ${mois}',
+			_ => null,
+		} ?? switch (path) {
 			'historiqueSeances.present' => 'Présent',
 			'historiqueSeances.partiel' => 'Présent en partie',
 			'historiqueSeances.absent' => 'Absent',
 			'historiqueSeances.inconnu' => 'Présence pas encore connue',
-			_ => null,
-		} ?? switch (path) {
 			'historiqueSeances.sansPoint' => 'Point de fin de séance pas encore fait',
 			'historiqueSeances.arret' => ({required Object page}) => 'La classe s\'est arrêtée page ${page}',
 			'historiqueSeances.ecoute' => 'Écouté sur un passage déjà vu',
