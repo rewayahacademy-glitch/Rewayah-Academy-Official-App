@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 
 import 'garde_fermeture_natif.dart'
     if (dart.library.js_interop) 'garde_fermeture_web.dart'
@@ -42,7 +43,29 @@ abstract final class GardeFermeture {
     if (appel == _armee) return;
     _armee = appel;
     plateforme.poserGardeFermeture(armee: appel);
-    suivi.value = appel;
+    _annoncer(appel);
+  }
+
+  /// C7-BUGS 1 (reprise du 11/12/2026) : `SallePage.initState` arme la garde
+  /// en pleine construction, et ceux qui ecoutent [suivi] (l'avis de version,
+  /// pose sous le routeur) se reconstruisent : « setState() called during
+  /// build ». La mention est donc rangee apres l'image quand une construction
+  /// est en cours ; [armee] et le navigateur, eux, changent tout de suite.
+  static void _annoncer(bool appel) {
+    SchedulerPhase phase;
+    try {
+      phase = SchedulerBinding.instance.schedulerPhase;
+    } on Object {
+      suivi.value = appel;
+      return;
+    }
+    if (phase != SchedulerPhase.persistentCallbacks) {
+      suivi.value = appel;
+      return;
+    }
+    SchedulerBinding.instance.addPostFrameCallback((Duration _) {
+      suivi.value = _armee;
+    });
   }
 
   /// Desarme et oublie le suivi (tests).

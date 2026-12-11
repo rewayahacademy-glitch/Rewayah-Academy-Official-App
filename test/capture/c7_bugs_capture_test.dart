@@ -1,6 +1,6 @@
 // Captures du lot C7-BUGS (directeur, PDF du 01/12/2026) : le halo « A lire »
 // du profil (bug 3 : pastille, menu du pied) et l'ombre de la barre du bas
-// (bug 5), a 412 x 915, 1280 x 800 et 1440 x 900, avec le VRAI NavShell et les
+// (bug 5), a 390 x 844, 1280 x 800 et 1440 x 900, avec le VRAI NavShell et les
 // vraies destinations de l'enseignant. `C7_PHASE` (avant, apres) prefixe les
 // noms pour poser cote a cote le rendu d'avant et celui d'apres le correctif.
 // Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
@@ -26,14 +26,21 @@ void main() {
     setUpAll(chargerPolicesDuDepot);
 
     for (final Size taille in <Size>[
-      const Size(412, 915),
+      const Size(390, 844),
       const Size(1280, 800),
       const Size(1440, 900),
     ]) {
-      for (final bool menu in <bool>[false, true]) {
+      for (final (bool menu, bool sombre) cas in <(bool, bool)>[
+        (false, false),
+        (true, false),
+        (false, true),
+        (true, true),
+      ]) {
+        final bool menu = cas.$1;
+        final bool sombre = cas.$2;
         final String nom =
             'c7_${_phase}_halo_${taille.width.toInt()}'
-            '${menu ? '_menu' : ''}';
+            '_${sombre ? 'sombre' : 'clair'}${menu ? '_menu' : ''}';
         testWidgets(nom, (WidgetTester tester) async {
           fixerVueCapture(tester, taille, 1);
           final List<Destination> destinations = destinationsPour(
@@ -62,6 +69,7 @@ void main() {
                 ),
               ),
               surcharges: <Override>[sansPersonneConnectee()],
+              themeMode: sombre ? ThemeMode.dark : ThemeMode.light,
             ),
           );
           await tester.pumpAndSettle();
