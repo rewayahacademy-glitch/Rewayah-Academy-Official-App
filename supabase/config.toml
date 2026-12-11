@@ -275,6 +275,43 @@ content_path = "./supabase/templates/email_change.html"
 subject = "Votre code de vérification"
 content_path = "./supabase/templates/reauthentication.html"
 
+# COURRIELS-COMPLETS (11/12/2026) : courriels de securite (pile locale). En production, ils se reglent dans le
+# tableau de bord : docs/current/COURRIELS/SUPABASE-AUTH-A-COLLER.md.
+[auth.email.notification.password_changed]
+enabled = true
+subject = "Votre mot de passe a été changé"
+content_path = "./supabase/templates/password_changed_notification.html"
+
+[auth.email.notification.email_changed]
+enabled = true
+subject = "L’adresse e-mail de votre compte a été changée"
+content_path = "./supabase/templates/email_changed_notification.html"
+
+[auth.email.notification.phone_changed]
+enabled = true
+subject = "Le numéro de téléphone de votre compte a été changé"
+content_path = "./supabase/templates/phone_changed_notification.html"
+
+[auth.email.notification.identity_linked]
+enabled = true
+subject = "Une méthode de connexion a été ajoutée à votre compte"
+content_path = "./supabase/templates/identity_linked_notification.html"
+
+[auth.email.notification.identity_unlinked]
+enabled = true
+subject = "Une méthode de connexion a été retirée de votre compte"
+content_path = "./supabase/templates/identity_unlinked_notification.html"
+
+[auth.email.notification.mfa_factor_enrolled]
+enabled = true
+subject = "Une méthode de vérification a été ajoutée à votre compte"
+content_path = "./supabase/templates/mfa_factor_enrolled_notification.html"
+
+[auth.email.notification.mfa_factor_unenrolled]
+enabled = true
+subject = "Une méthode de vérification a été retirée de votre compte"
+content_path = "./supabase/templates/mfa_factor_unenrolled_notification.html"
+
 [auth.sms]
 # Allow/disallow new user signups via SMS to your project.
 enable_signup = false

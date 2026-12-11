@@ -18,3 +18,24 @@
 
 [reauthentication]
 {{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Your verification code{{ else if eq $l "ar" }}رمز التحقق الخاص بك{{ else if eq $l "es" }}Su código de verificación{{ else if eq $l "pt" }}O seu código de verificação{{ else }}Votre code de vérification{{ end }}
+
+[password_changed_notification]
+{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Your password was changed{{ else if eq $l "ar" }}تغيّرت كلمة مرورك{{ else if eq $l "es" }}Su contraseña ha sido cambiada{{ else if eq $l "pt" }}A sua palavra-passe foi alterada{{ else }}Votre mot de passe a été changé{{ end }}
+
+[email_changed_notification]
+{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Your account’s e-mail address was changed{{ else if eq $l "ar" }}تغيّر عنوان البريد الإلكتروني لحسابك{{ else if eq $l "es" }}La dirección de correo de su cuenta ha sido cambiada{{ else if eq $l "pt" }}O endereço de e-mail da sua conta foi alterado{{ else }}L’adresse e-mail de votre compte a été changée{{ end }}
+
+[phone_changed_notification]
+{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Your account’s phone number was changed{{ else if eq $l "ar" }}تغيّر رقم هاتف حسابك{{ else if eq $l "es" }}El número de teléfono de su cuenta ha sido cambiado{{ else if eq $l "pt" }}O número de telefone da sua conta foi alterado{{ else }}Le numéro de téléphone de votre compte a été changé{{ end }}
+
+[identity_linked_notification]
+{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}A sign-in method was added to your account{{ else if eq $l "ar" }}أُضيفت طريقة تسجيل دخول إلى حسابك{{ else if eq $l "es" }}Se ha añadido un método de acceso a su cuenta{{ else if eq $l "pt" }}Foi adicionado um método de acesso à sua conta{{ else }}Une méthode de connexion a été ajoutée à votre compte{{ end }}
+
+[identity_unlinked_notification]
+{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}A sign-in method was removed from your account{{ else if eq $l "ar" }}أُزيلت طريقة تسجيل دخول من حسابك{{ else if eq $l "es" }}Se ha retirado un método de acceso de su cuenta{{ else if eq $l "pt" }}Foi retirado um método de acesso da sua conta{{ else }}Une méthode de connexion a été retirée de votre compte{{ end }}
+
+[mfa_factor_enrolled_notification]
+{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}A verification method was added to your account{{ else if eq $l "ar" }}أُضيفت طريقة تحقق إلى حسابك{{ else if eq $l "es" }}Se ha añadido un método de verificación a su cuenta{{ else if eq $l "pt" }}Foi adicionado um método de verificação à sua conta{{ else }}Une méthode de vérification a été ajoutée à votre compte{{ end }}
+
+[mfa_factor_unenrolled_notification]
+{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}A verification method was removed from your account{{ else if eq $l "ar" }}أُزيلت طريقة تحقق من حسابك{{ else if eq $l "es" }}Se ha retirado un método de verificación de su cuenta{{ else if eq $l "pt" }}Foi retirado um método de verificação da sua conta{{ else }}Une méthode de vérification a été retirée de votre compte{{ end }}

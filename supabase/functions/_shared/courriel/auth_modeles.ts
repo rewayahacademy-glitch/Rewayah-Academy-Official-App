@@ -21,7 +21,7 @@
 // moteur de modeles Go de la bibliotheque standard (voir la PR), pas par
 // Supabase Auth ; un premier envoi reel doit le confirmer.
 
-import { type Contenu, composer } from './gabarit.ts'
+import { APP, type Contenu, composer } from './gabarit.ts'
 
 export const LANGUES_AUTH = ['en', 'ar', 'es', 'pt'] as const
 export type LangueAuth = typeof LANGUES_AUTH[number]
@@ -47,6 +47,88 @@ function lien(sujet: string, titre: string, phrase: string, bouton: string, note
       { type: 'lien', texte: 'Le bouton ne fonctionne pas ?', libelle: 'Ouvrir le lien', href: '{{ .ConfirmationURL }}' },
     ],
   }
+}
+
+// COURRIELS-COMPLETS (directeur, 11/12/2026 : « tu sais qu'il y en a plus ») : les courriels de securite de
+// Supabase Auth (documentation Supabase, « Security notification email templates » : password_changed,
+// email_changed, phone_changed, identity_linked, identity_unlinked, mfa_factor_enrolled, mfa_factor_unenrolled).
+// Ils ne partent que si la notification est activee dans le tableau de bord. Aucun lien a usage unique : ils disent
+// ce qui a change, et quoi faire si ce n'est pas vous. Variables propres a chacun (documentation Supabase) :
+// .Email, .OldEmail, .Phone, .OldPhone, .Provider, .FactorType.
+export const NOTIFICATIONS_AUTH = [
+  'password_changed_notification', 'email_changed_notification', 'phone_changed_notification',
+  'identity_linked_notification', 'identity_unlinked_notification',
+  'mfa_factor_enrolled_notification', 'mfa_factor_unenrolled_notification',
+] as const
+type NotificationAuth = typeof NOTIFICATIONS_AUTH[number]
+
+/// La variable Supabase que chaque message doit porter (garde de `courriel_test.ts`).
+export const VARIABLE_AUTH: Record<string, string> = {
+  magic_link: '{{ .ConfirmationURL }}', confirmation: '{{ .ConfirmationURL }}', invite: '{{ .ConfirmationURL }}',
+  recovery: '{{ .ConfirmationURL }}', email_change: '{{ .ConfirmationURL }}', reauthentication: '{{ .Token }}',
+  password_changed_notification: '{{ .Email }}', email_changed_notification: '{{ .OldEmail }}',
+  phone_changed_notification: '{{ .Phone }}', identity_linked_notification: '{{ .Provider }}',
+  identity_unlinked_notification: '{{ .Provider }}', mfa_factor_enrolled_notification: '{{ .FactorType }}',
+  mfa_factor_unenrolled_notification: '{{ .FactorType }}',
+}
+
+/// Les mots d'une langue pour les sept courriels de securite.
+interface TextesNotifications {
+  langue?: LangueAuth
+  droiteAGauche?: boolean
+  salut: string
+  /// « Si c'est vous, il n'y a rien a faire. »
+  siVous: string
+  /// Quoi faire si ce n'est pas vous.
+  pasVous: string
+  /// Le lien vers l'application.
+  ouvrir: [string, string]
+  raison: string
+  /// [sujet, phrase] par message.
+  messages: Record<NotificationAuth, [string, string]>
+}
+
+function notifications(t: TextesNotifications): Record<string, Contenu> {
+  const sortie: Record<string, Contenu> = {}
+  for (const nom of NOTIFICATIONS_AUTH) {
+    const [sujet, phrase] = t.messages[nom]
+    sortie[nom] = {
+      ...(t.langue ? { langue: t.langue, droiteAGauche: t.droiteAGauche ?? false } : {}),
+      sujet, apercu: phrase, titre: sujet, raison: t.raison,
+      blocs: [
+        { type: 'texte', texte: t.salut },
+        { type: 'texte', texte: phrase },
+        { type: 'texte', texte: t.siVous },
+        { type: 'note', texte: t.pasVous },
+        { type: 'lien', texte: t.ouvrir[0], libelle: t.ouvrir[1], href: APP },
+      ],
+    }
+  }
+  return sortie
+}
+
+const TEXTES_NOTIFICATIONS_FR: TextesNotifications = {
+  salut: 'Bonjour,',
+  siVous: 'Si c’est vous, il n’y a rien à faire.',
+  pasVous: 'Si ce n’est pas vous, répondez à cet e-mail pour prévenir la direction de Rewayah Academy.',
+  ouvrir: ['Votre compte :', 'Ouvrir Rewayah Academy'],
+  raison: 'Vous recevez cet e-mail parce qu’il concerne la sécurité de votre compte Rewayah Academy.',
+  messages: {
+    password_changed_notification: ['Votre mot de passe a été changé',
+      'Le mot de passe de votre compte Rewayah Academy ({{ .Email }}) vient d’être changé.'],
+    email_changed_notification: ['L’adresse e-mail de votre compte a été changée',
+      'L’adresse e-mail de votre compte Rewayah Academy a été changée : {{ .OldEmail }} est remplacée par {{ .Email }}.'],
+    phone_changed_notification: ['Le numéro de téléphone de votre compte a été changé',
+      'Le numéro de téléphone de votre compte Rewayah Academy a été changé : {{ .OldPhone }} est remplacé par {{ .Phone }}.'],
+    identity_linked_notification: ['Une méthode de connexion a été ajoutée à votre compte',
+      'Une méthode de connexion ({{ .Provider }}) a été ajoutée à votre compte Rewayah Academy.'],
+    identity_unlinked_notification: ['Une méthode de connexion a été retirée de votre compte',
+      'Une méthode de connexion ({{ .Provider }}) a été retirée de votre compte Rewayah Academy.'],
+    mfa_factor_enrolled_notification: ['Une méthode de vérification a été ajoutée à votre compte',
+      'Une méthode de vérification ({{ .FactorType }}) a été ajoutée à votre compte Rewayah Academy.'],
+    mfa_factor_unenrolled_notification: ['Une méthode de vérification a été retirée de votre compte',
+      'Une méthode de vérification ({{ .FactorType }}) a été retirée de votre compte Rewayah Academy.'],
+  },
 }
 
 export const MODELES_AUTH: Record<string, Contenu> = {
@@ -75,6 +157,7 @@ export const MODELES_AUTH: Record<string, Contenu> = {
       { type: 'note', texte: 'Le code est valable une heure. Ne le communiquez à personne : la direction ne vous le demandera jamais.' },
     ],
   },
+  ...notifications(TEXTES_NOTIFICATIONS_FR),
 }
 
 /// Les mots d'une langue pour les six messages Auth.
@@ -98,7 +181,7 @@ interface TextesAuth {
   reauthentication: [string, string, string, string]
 }
 
-function jeu(langue: LangueAuth, t: TextesAuth): Record<string, Contenu> {
+function jeu(langue: LangueAuth, t: TextesAuth, n: TextesNotifications): Record<string, Contenu> {
   const base = { langue, droiteAGauche: t.droiteAGauche ?? false }
   const lien = ([sujet, titre, phrase, bouton, note]: [string, string, string, string, string], avecCode = false): Contenu => ({
     ...base, sujet, apercu: phrase, titre, raison: t.raison,
@@ -127,6 +210,7 @@ function jeu(langue: LangueAuth, t: TextesAuth): Record<string, Contenu> {
         { type: 'note', texte: rn },
       ],
     },
+    ...notifications({ ...n, langue, droiteAGauche: t.droiteAGauche }),
   }
 }
 
@@ -155,6 +239,28 @@ export const MODELES_AUTH_LANGUES: Record<LangueAuth, Record<string, Contenu>> =
     reauthentication: ['Your verification code', 'The code to enter to confirm your action.',
       'Enter this code in the app to confirm your action:',
       'The code is valid for one hour. Do not share it with anyone: the management will never ask you for it.'],
+  }, {
+    salut: 'Hello,',
+    siVous: 'If it was you, there is nothing to do.',
+    pasVous: 'If it was not you, reply to this e-mail to let the management of Rewayah Academy know.',
+    ouvrir: ['Your account:', 'Open Rewayah Academy'],
+    raison: 'You are receiving this e-mail because it concerns the security of your Rewayah Academy account.',
+    messages: {
+      password_changed_notification: ['Your password was changed',
+        'The password of your Rewayah Academy account ({{ .Email }}) has just been changed.'],
+      email_changed_notification: ['Your account’s e-mail address was changed',
+        'The e-mail address of your Rewayah Academy account was changed: {{ .OldEmail }} is replaced by {{ .Email }}.'],
+      phone_changed_notification: ['Your account’s phone number was changed',
+        'The phone number of your Rewayah Academy account was changed: {{ .OldPhone }} is replaced by {{ .Phone }}.'],
+      identity_linked_notification: ['A sign-in method was added to your account',
+        'A sign-in method ({{ .Provider }}) was added to your Rewayah Academy account.'],
+      identity_unlinked_notification: ['A sign-in method was removed from your account',
+        'A sign-in method ({{ .Provider }}) was removed from your Rewayah Academy account.'],
+      mfa_factor_enrolled_notification: ['A verification method was added to your account',
+        'A verification method ({{ .FactorType }}) was added to your Rewayah Academy account.'],
+      mfa_factor_unenrolled_notification: ['A verification method was removed from your account',
+        'A verification method ({{ .FactorType }}) was removed from your Rewayah Academy account.'],
+    },
   }),
   ar: jeu('ar', {
     codeLien: 'الرابط لا يُفتح في المتصفح المناسب؟ أدخل هذا الرمز في شاشة التطبيق التي طلبتَ منها الرابط:',
@@ -180,6 +286,28 @@ export const MODELES_AUTH_LANGUES: Record<LangueAuth, Record<string, Contenu>> =
     reauthentication: ['رمز التحقق الخاص بك', 'الرمز الذي تُدخله لتأكيد إجراءك.',
       'أدخل هذا الرمز في التطبيق لتأكيد إجراءك:',
       'الرمز صالح لمدة ساعة. لا تعطه لأحد: لن تطلبه منك الإدارة أبدًا.'],
+  }, {
+    salut: 'مرحبًا،',
+    siVous: 'إن كنت أنت، فلا شيء عليك فعله.',
+    pasVous: 'إن لم تكن أنت، فردّ على هذه الرسالة لإبلاغ إدارة Rewayah Academy.',
+    ouvrir: ['حسابك:', 'فتح Rewayah Academy'],
+    raison: 'وصلتك هذه الرسالة لأنها تتعلق بأمان حسابك في Rewayah Academy.',
+    messages: {
+      password_changed_notification: ['تغيّرت كلمة مرورك',
+        'تغيّرت للتو كلمة مرور حسابك في Rewayah Academy ({{ .Email }}).'],
+      email_changed_notification: ['تغيّر عنوان البريد الإلكتروني لحسابك',
+        'تغيّر عنوان البريد الإلكتروني لحسابك في Rewayah Academy: حلّ {{ .Email }} محلّ {{ .OldEmail }}.'],
+      phone_changed_notification: ['تغيّر رقم هاتف حسابك',
+        'تغيّر رقم هاتف حسابك في Rewayah Academy: حلّ {{ .Phone }} محلّ {{ .OldPhone }}.'],
+      identity_linked_notification: ['أُضيفت طريقة تسجيل دخول إلى حسابك',
+        'أُضيفت طريقة تسجيل دخول ({{ .Provider }}) إلى حسابك في Rewayah Academy.'],
+      identity_unlinked_notification: ['أُزيلت طريقة تسجيل دخول من حسابك',
+        'أُزيلت طريقة تسجيل دخول ({{ .Provider }}) من حسابك في Rewayah Academy.'],
+      mfa_factor_enrolled_notification: ['أُضيفت طريقة تحقق إلى حسابك',
+        'أُضيفت طريقة تحقق ({{ .FactorType }}) إلى حسابك في Rewayah Academy.'],
+      mfa_factor_unenrolled_notification: ['أُزيلت طريقة تحقق من حسابك',
+        'أُزيلت طريقة تحقق ({{ .FactorType }}) من حسابك في Rewayah Academy.'],
+    },
   }),
   es: jeu('es', {
     codeLien: '¿El enlace no se abre en el navegador correcto? Introduzca este código en la pantalla de la aplicación donde pidió el enlace:',
@@ -206,6 +334,28 @@ export const MODELES_AUTH_LANGUES: Record<LangueAuth, Record<string, Contenu>> =
     reauthentication: ['Su código de verificación', 'El código que debe introducir para confirmar su acción.',
       'Introduzca este código en la aplicación para confirmar su acción:',
       'El código es válido durante una hora. No se lo comunique a nadie: la dirección nunca se lo pedirá.'],
+  }, {
+    salut: 'Hola,',
+    siVous: 'Si ha sido usted, no tiene nada que hacer.',
+    pasVous: 'Si no ha sido usted, responda a este correo electrónico para avisar a la dirección de Rewayah Academy.',
+    ouvrir: ['Su cuenta:', 'Abrir Rewayah Academy'],
+    raison: 'Recibe este correo electrónico porque concierne a la seguridad de su cuenta de Rewayah Academy.',
+    messages: {
+      password_changed_notification: ['Su contraseña ha sido cambiada',
+        'La contraseña de su cuenta de Rewayah Academy ({{ .Email }}) acaba de cambiarse.'],
+      email_changed_notification: ['La dirección de correo de su cuenta ha sido cambiada',
+        'La dirección de correo electrónico de su cuenta de Rewayah Academy ha sido cambiada: {{ .OldEmail }} se sustituye por {{ .Email }}.'],
+      phone_changed_notification: ['El número de teléfono de su cuenta ha sido cambiado',
+        'El número de teléfono de su cuenta de Rewayah Academy ha sido cambiado: {{ .OldPhone }} se sustituye por {{ .Phone }}.'],
+      identity_linked_notification: ['Se ha añadido un método de acceso a su cuenta',
+        'Se ha añadido un método de acceso ({{ .Provider }}) a su cuenta de Rewayah Academy.'],
+      identity_unlinked_notification: ['Se ha retirado un método de acceso de su cuenta',
+        'Se ha retirado un método de acceso ({{ .Provider }}) de su cuenta de Rewayah Academy.'],
+      mfa_factor_enrolled_notification: ['Se ha añadido un método de verificación a su cuenta',
+        'Se ha añadido un método de verificación ({{ .FactorType }}) a su cuenta de Rewayah Academy.'],
+      mfa_factor_unenrolled_notification: ['Se ha retirado un método de verificación de su cuenta',
+        'Se ha retirado un método de verificación ({{ .FactorType }}) de su cuenta de Rewayah Academy.'],
+    },
   }),
   pt: jeu('pt', {
     codeLien: 'A ligação não abre no navegador certo? Introduza este código no ecrã da aplicação onde pediu a ligação:',
@@ -232,6 +382,28 @@ export const MODELES_AUTH_LANGUES: Record<LangueAuth, Record<string, Contenu>> =
     reauthentication: ['O seu código de verificação', 'O código a introduzir para confirmar a sua ação.',
       'Introduza este código na aplicação para confirmar a sua ação:',
       'O código é válido durante uma hora. Não o partilhe com ninguém: a direção nunca lho pedirá.'],
+  }, {
+    salut: 'Olá,',
+    siVous: 'Se foi você, não tem nada a fazer.',
+    pasVous: 'Se não foi você, responda a este e-mail para avisar a direção da Rewayah Academy.',
+    ouvrir: ['A sua conta:', 'Abrir a Rewayah Academy'],
+    raison: 'Recebe este e-mail porque diz respeito à segurança da sua conta na Rewayah Academy.',
+    messages: {
+      password_changed_notification: ['A sua palavra-passe foi alterada',
+        'A palavra-passe da sua conta na Rewayah Academy ({{ .Email }}) acabou de ser alterada.'],
+      email_changed_notification: ['O endereço de e-mail da sua conta foi alterado',
+        'O endereço de e-mail da sua conta na Rewayah Academy foi alterado: {{ .OldEmail }} é substituído por {{ .Email }}.'],
+      phone_changed_notification: ['O número de telefone da sua conta foi alterado',
+        'O número de telefone da sua conta na Rewayah Academy foi alterado: {{ .OldPhone }} é substituído por {{ .Phone }}.'],
+      identity_linked_notification: ['Foi adicionado um método de acesso à sua conta',
+        'Foi adicionado um método de acesso ({{ .Provider }}) à sua conta na Rewayah Academy.'],
+      identity_unlinked_notification: ['Foi retirado um método de acesso da sua conta',
+        'Foi retirado um método de acesso ({{ .Provider }}) da sua conta na Rewayah Academy.'],
+      mfa_factor_enrolled_notification: ['Foi adicionado um método de verificação à sua conta',
+        'Foi adicionado um método de verificação ({{ .FactorType }}) à sua conta na Rewayah Academy.'],
+      mfa_factor_unenrolled_notification: ['Foi retirado um método de verificação da sua conta',
+        'Foi retirado um método de verificação ({{ .FactorType }}) da sua conta na Rewayah Academy.'],
+    },
   }),
 }
 

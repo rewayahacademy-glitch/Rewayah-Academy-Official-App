@@ -5,6 +5,10 @@ plus de tokens. » Ce fichier liste, dans l'ordre, ce qui est prévu et pas fait
 d'ici le jour même (numéro de PR). Registre détaillé : `docs/current/GESTION-ELEVES/LIGNE/taches.json` (branche
 `claude/student-management-redesign-c8uhaq`).
 
+## Mise à jour du 11/12/2026 (branche `claude/vt-paiement`) : VT-PAIEMENT codé, rien installé, rien essayé
+
+Ce qui est faux, bloqué ou non prouvé, d'abord : **rien n'est fusionné ni installé**, le directeur n'a rien essayé, aucun paiement réel. Le serveur proposait déjà un mois à une demande vivante (`rch_etat`) : la phrase « le serveur refuse toute avance sans classe » du §3 était fausse pour une demande de la vitrine. Codé : le mois payé est suivi pour la demande (`garanties_demande`, journal en ajout seul), servi à la Classe au placement, à rembourser en entier si la famille retire, si la direction ferme, si aucune Classe n'est placée avant le délai de remboursement de la politique (14 jours, arbitrage de l'agent : aucun délai écrit), ou en cas de double paiement ; le second mois est refusé ; la direction rembourse par « Rembourser » (FN-115c, règle « garantie »). **Reste** : prévenir la direction d'un remboursement dû (événement de notification à créer) ; ajouter `scenarios_vt_paiement.sql` à `ci.yml` (directeur) ; un paiement réel de bout en bout.
+
 ## Mise à jour du 11/12/2026 (branche `claude/horaires-minutes-fin`) : derniers restes des horaires à la minute codés, rien installé, rien essayé
 
 Ce qui est faux, bloqué ou non prouvé, d'abord : **rien n'est fusionné ni installé**, le directeur n'a rien essayé. Migration
