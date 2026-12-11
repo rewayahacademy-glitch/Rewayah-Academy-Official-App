@@ -108,35 +108,47 @@ class _EtatBloc extends ConsumerState<BlocContreProposition> {
           ),
         if (!c.echeanceDepassee && !repondu) ...<Widget>[
           Ecart.vLg,
-          Wrap(
-            spacing: AppSpacing.lg,
-            runSpacing: AppSpacing.sm,
-            children: <Widget>[
-              ActionPrincipale(
+          // L6 : le bouton n'est plus « compact » (34 points visibles) mais a sa
+          // vraie hauteur (52), et les deux boutons ne se disputent plus une
+          // ligne etroite : empiles a pleine largeur sous 480 points, cote a
+          // cote au-dela. Aucun ne sort de la carte, a 200 % de texte non plus.
+          LayoutBuilder(
+            builder: (BuildContext contexte, BoxConstraints place) {
+              final bool etroit = place.maxWidth < 480;
+              final Widget accepter = ActionPrincipale(
                 key: ValueKey<String>('demande-accepter-${d.demandeId}'),
                 libelle: k.accepter,
                 libelleSemantique: k.accepterPour(prenom: d.prenom),
-                pleineLargeur: false,
-                compacte: true,
+                pleineLargeur: etroit,
                 niveau: NiveauAction.secondaire,
                 enCours: _enCours ?? false,
                 onPress: _enCours != null
                     ? null
                     : () => unawaited(_repondre(true)),
-              ),
-              ActionPrincipale(
+              );
+              final Widget refuser = ActionPrincipale(
                 key: ValueKey<String>('demande-refuser-${d.demandeId}'),
                 libelle: k.refuser,
                 libelleSemantique: k.refuserPour(prenom: d.prenom),
-                pleineLargeur: false,
-                compacte: true,
+                pleineLargeur: etroit,
                 niveau: NiveauAction.tertiaire,
                 enCours: _enCours == false,
                 onPress: _enCours != null
                     ? null
                     : () => unawaited(_repondre(false)),
-              ),
-            ],
+              );
+              return etroit
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[accepter, Ecart.vSm, refuser],
+                    )
+                  : Wrap(
+                      spacing: AppSpacing.lg,
+                      runSpacing: AppSpacing.sm,
+                      children: <Widget>[accepter, refuser],
+                    );
+            },
           ),
         ],
         if (_retour case final String r) ...<Widget>[
