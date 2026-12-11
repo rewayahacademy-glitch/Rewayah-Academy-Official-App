@@ -560,7 +560,7 @@ void main() {
     // L17 : l'eleve a son micro et sa camera ouverts avant la pause.
     moteur.publier(<ParticipantSalle>[
       _personne('t1', 'teacher'),
-      ParticipantSalle(
+      const ParticipantSalle(
         identite: 'e1',
         nom: '',
         role: 'student',
