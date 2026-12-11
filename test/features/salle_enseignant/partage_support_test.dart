@@ -6,7 +6,6 @@
 // CAPTURE_DIR seulement.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/features/salle_enseignant/partage_support.dart';
@@ -146,23 +145,25 @@ void main() {
       });
     }
 
-    testWidgets('ecart : l appui long ramene a la page de la classe, et le '
-        'lecteur d ecran a la meme action', (WidgetTester tester) async {
+    testWidgets('ecart : toucher ou appui long sur la phrase ramene a la '
+        'page de la classe ; le lecteur d ecran le dit', (
+      WidgetTester tester,
+    ) async {
       final _Gestes g = _Gestes();
       final SemanticsHandle semantique = tester.ensureSemantics();
       await _monter(tester, _partage(EtatPartage.ecart, g));
-      await tester.longPress(
-        find.text(t.salle.partage.ecart(classe: 457, moi: 460)),
-      );
+      await tester.longPress(find.byKey(CapsulePartage.cleEcart));
       await tester.pumpAndSettle();
       expect(g.revenir, 1);
+      await tester.tap(find.byKey(CapsulePartage.cleEcart));
+      await tester.pumpAndSettle();
+      expect(g.revenir, 2);
+      expect(g.partager, 0);
       expect(
-        tester.getSemantics(find.byKey(CapsulePartage.cleEcart)),
-        isSemantics(
-          customActions: <CustomSemanticsAction>[
-            CustomSemanticsAction(label: t.salle.partage.revenirClasse),
-          ],
+        find.bySemanticsLabel(
+          RegExp(RegExp.escape(t.salle.partage.revenirClasse)),
         ),
+        findsOneWidget,
       );
       semantique.dispose();
     });

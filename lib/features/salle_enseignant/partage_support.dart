@@ -20,7 +20,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 
 import '../../core/domain/enums.dart';
 import '../../core/i18n/strings.g.dart';
@@ -32,6 +31,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/action_principale.dart';
+import '../../core/widgets/pressable.dart';
 
 /// Les etats du partage d'un document ouvert par l'enseignant (SPEC §8).
 enum EtatPartage {
@@ -195,7 +195,8 @@ class CapsulePartage extends StatelessWidget {
   /// La cle de la capsule (tests, captures).
   static const Key cle = ValueKey<String>('salle-capsule-partage');
 
-  /// La cle de l'ecart (appui long, action du lecteur d'ecran).
+  /// La cle de l'ecart (toucher ou appui long : revenir a la page de la
+  /// classe).
   static const Key cleEcart = ValueKey<String>('salle-capsule-partage-ecart');
 
   /// La cle du geste.
@@ -229,7 +230,7 @@ class CapsulePartage extends StatelessWidget {
     final AppColorPair fond = partage.etat == EtatPartage.partage
         ? palette.surfaceCanvas
         : palette.surfaceRaised;
-    final Widget phrase = Semantics(
+    final Widget phraseSeule = Semantics(
       liveRegion: true,
       label: uneLigne ? partage.phrase : null,
       child: Text(
@@ -239,6 +240,19 @@ class CapsulePartage extends StatelessWidget {
         style: fond.applyTo(textes.bodyMedium ?? const TextStyle()),
       ),
     );
+    // L'ecart : toucher (ou appui long) la phrase ramene l'enseignant a la
+    // page que la classe voit ; le lecteur d'ecran dit ce que fait le geste.
+    final Widget phrase = revenir == null
+        ? phraseSeule
+        : Pressable(
+            key: cleEcart,
+            onPress: revenir,
+            onLongPress: revenir,
+            libelleSemantique:
+                '${partage.phrase}. ${t.salle.partage.revenirClasse}',
+            arrondiFocus: AppRadius.arrondiSm,
+            child: ExcludeSemantics(child: phraseSeule),
+          );
     final Widget? icone = partage.etat == EtatPartage.cache
         ? Icon(
             AppIcons.masquer.repos,
@@ -260,7 +274,7 @@ class CapsulePartage extends StatelessWidget {
           );
     // La phrase et le geste sur une ligne quand ils tiennent ; sinon le geste
     // passe dessous (telephone etroit, texte agrandi) : rien ne deborde.
-    Widget corps = LayoutBuilder(
+    final Widget corps = LayoutBuilder(
       builder: (BuildContext _, BoxConstraints c) {
         const double marges = AppSpacing.lg + AppSpacing.xs;
         final double largeur = c.maxWidth.isFinite
@@ -308,18 +322,6 @@ class CapsulePartage extends StatelessWidget {
         );
       },
     );
-    // L'ecart : l'appui long ramene l'enseignant a la page de la classe ; le
-    // lecteur d'ecran a la meme action, nommee.
-    if (revenir != null) {
-      corps = Semantics(
-        key: cleEcart,
-        container: true,
-        customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
-          CustomSemanticsAction(label: t.salle.partage.revenirClasse): revenir,
-        },
-        child: GestureDetector(onLongPress: revenir, child: corps),
-      );
-    }
     return DecoratedBox(
       key: cle,
       decoration: fond.decoration(
