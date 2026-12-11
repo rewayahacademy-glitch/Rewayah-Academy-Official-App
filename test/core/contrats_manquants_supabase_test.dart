@@ -252,6 +252,21 @@ void main() {
     expect(l.tauxRemplissage, 70);
     expect(p.resume.enseignantsManquants, 2);
     expect(p.compteurs[SignalPilotage.sousMinimum], 0);
+    expect(l.creneau.minute, 0, reason: 'sans minute dans la reponse : 0');
+    // HORAIRES-MINUTES-FIN : une classe a 18:30 a sa ligne, la minute est lue.
+    final LignePilotage l30 = lignePilotageJson(<String, dynamic>{
+      'id': 'enfant|1|18|Europe/Paris|30',
+      'jour': 1,
+      'heure': 18,
+      'minute': 30,
+      'fuseau': 'Europe/Paris',
+      'type': 'enfant',
+      'classes': 1,
+      'effectif': 0,
+      'capacite': 5,
+    });
+    expect(l30.creneau.minute, 30);
+    expect(l30.id, 'enfant|1|18|Europe/Paris|30');
   });
 
   test('invitations : forme et quatre issues de la verification', () {

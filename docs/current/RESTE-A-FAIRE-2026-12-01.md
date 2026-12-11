@@ -5,6 +5,17 @@ plus de tokens. » Ce fichier liste, dans l'ordre, ce qui est prévu et pas fait
 d'ici le jour même (numéro de PR). Registre détaillé : `docs/current/GESTION-ELEVES/LIGNE/taches.json` (branche
 `claude/student-management-redesign-c8uhaq`).
 
+## Mise à jour du 11/12/2026 (branche `claude/horaires-minutes-fin`) : derniers restes des horaires à la minute codés, rien installé, rien essayé
+
+Ce qui est faux, bloqué ou non prouvé, d'abord : **rien n'est fusionné ni installé**, le directeur n'a rien essayé. Migration
+`20261211230000_horaires_minutes_fin` (après `20261211150100`) et scénario `supabase/tests/scenarios_horaires_minutes_fin.sql`
+(7 cas), rejoués sur un Postgres 16 nu (la CI joue la 17). Codé : le pilotage compte libres et occupés à la minute,
+`pilotage_admin_page` rend `minute`, les créneaux d'une même classe se comparent à la minute, `enseignants_pour_classe` et
+`enseignants_pour_public` lisent la minute, la fiche élève de la direction affiche 18:30. **Décidé, pas un oubli** : les
+disponibilités déclarées restent des heures entières. **Reste** : la lecture de la prière sur un créneau
+(`priere_lecture_classe`), l'annonce de changement d'heure d'été, le déclencheur de notification sur `minute_local` seule,
+`scenarios_horaires_minutes_fin` absent de la liste de `ci.yml` (le fichier est interdit à cet agent).
+
 ## Mise à jour du 11/12/2026 (branche `claude/restes-classes-horaires`) : restes R-07 et R-08 codés, rien d'installé, rien essayé
 
 Ce qui est faux, bloqué ou non prouvé, d'abord : **rien n'est fusionné ni installé**, le directeur n'a rien essayé. Deux
