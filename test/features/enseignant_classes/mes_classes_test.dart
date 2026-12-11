@@ -127,14 +127,28 @@ void main() {
         tester.getTopLeft(biblio).dy,
         lessThan(tester.getTopLeft(find.text('An-Nour')).dy),
       );
-      for (final String nom in <String>['An-Nour', 'Al-Badr', 'Al-Ikhlas']) {
-        expect(find.text(nom), findsOneWidget);
+      // An-Nour est a la une (nom nu) ; les autres sont des cartes
+      // « Classe <nom> ».
+      expect(find.text('An-Nour'), findsOneWidget);
+      for (final String nom in <String>['Al-Badr', 'Al-Ikhlas']) {
+        expect(
+          find.text(t.enseignant.classes.titreClasse(nom: nom)),
+          findsOneWidget,
+        );
       }
       expect(find.text('Al-Fatiha'), findsNothing);
       // Dans l'ordre du tri.
       final double y1 = tester.getTopLeft(find.text('An-Nour')).dy;
-      final double y2 = tester.getTopLeft(find.text('Al-Badr')).dy;
-      final double y4 = tester.getTopLeft(find.text('Al-Ikhlas')).dy;
+      final double y2 = tester
+          .getTopLeft(
+            find.text(t.enseignant.classes.titreClasse(nom: 'Al-Badr')),
+          )
+          .dy;
+      final double y4 = tester
+          .getTopLeft(
+            find.text(t.enseignant.classes.titreClasse(nom: 'Al-Ikhlas')),
+          )
+          .dy;
       expect(y1 < y2 && y2 < y4, isTrue);
       // Pas de pastille « Remplacement » : l'offre d'Al-Fatiha n'est pas
       // encore acceptee (decision EN-RC).
@@ -151,6 +165,44 @@ void main() {
       // Ni creation, ni filtre (E18, rectification ENS-09).
       expect(find.textContaining('Nouvelle'), findsNothing);
       expect(find.text('Toutes'), findsNothing);
+    });
+
+    testWidgets('la carte : classe, public, jours ; la bascule Liste garde '
+        'les memes donnees', (WidgetTester tester) async {
+      _fenetre(tester, const Size(1280, 1200));
+      await tester.pumpWidget(
+        hote(const CoquilleEnseignantDemo(ecran: EcranDemoEnseignant.classes)),
+      );
+      await tester.pumpAndSettle();
+
+      // L'en-tete : « N classes · N eleves ».
+      expect(
+        find.textContaining(t.enseignant.classes.nombreClasses(nombre: 3)),
+        findsWidgets,
+      );
+      // Une carte : monogramme, public, jours et pied.
+      expect(find.text('AB'), findsOneWidget);
+      expect(
+        find.textContaining(t.enseignant.classes.publicEnfants),
+        findsWidgets,
+      );
+      expect(
+        find.textContaining(RegExp('(Lun|Mar|Mer|Jeu|Ven|Sam|Dim) · ')),
+        findsWidgets,
+      );
+      await tester.tap(find.text(t.enseignant.classes.vueListe));
+      await tester.pumpAndSettle();
+      // Memes Classes, en lignes d'une seule carte.
+      for (final String nom in <String>['Al-Badr', 'Al-Ikhlas']) {
+        expect(
+          find.text(t.enseignant.classes.titreClasse(nom: nom)),
+          findsOneWidget,
+        );
+      }
+      expect(find.text(t.enseignant.classes.ouvrirClasse), findsNothing);
+      await tester.tap(find.text(t.enseignant.classes.vueGrille));
+      await tester.pumpAndSettle();
+      expect(find.text('AB'), findsOneWidget);
     });
 
     testWidgets('aucune Classe : une phrase calme, aucun bouton', (
@@ -244,7 +296,13 @@ void main() {
             expect(texte.overflow, isNot(TextOverflow.ellipsis));
             // Les quatre bords : en arabe, c'est le bord gauche qui deborde ;
             // le haut et le bas restent dans la fenetre (1600 de haut).
-            for (final Finder f in <Finder>[mot, find.byType(StatusPill)]) {
+            for (final Finder f in <Finder>[
+              mot,
+              find.widgetWithText(
+                StatusPill,
+                t.enseignant.classes.remplacement,
+              ),
+            ]) {
               final Rect r = tester.getRect(f);
               expect(r.left, greaterThanOrEqualTo(0));
               expect(r.right, lessThanOrEqualTo(largeur));
@@ -266,7 +324,10 @@ void main() {
               // Le nom de la classe de la MEME ligne : le plus proche au-dessus
               // (ou au niveau) de la marque.
               Rect? libelle;
-              for (final Element e in find.text(badr.libelle).evaluate()) {
+              for (final Element e
+                  in find
+                      .text(t.enseignant.classes.titreClasse(nom: badr.libelle))
+                      .evaluate()) {
                 final Rect r = tester.getRect(find.byWidget(e.widget).first);
                 if (r.top > marque.top + 1) continue;
                 if (libelle == null || r.top > libelle.top) libelle = r;
@@ -562,7 +623,9 @@ void main() {
           .widgetList<Text>(find.byType(Text))
           .map((Text w) => brut(w.data ?? ''));
       expect(textes.join('|'), contains('lundi 18:00 · dans 6 jours'));
-      expect(textes.join('|'), contains('lundi 20:00 · dans 6 jours'));
+      // Les autres Classes : la pastille « jour heure » et les jours du cours.
+      expect(textes.join('|'), contains('lundi 20:00'));
+      expect(textes.join('|'), contains('Lun · 20:00'));
       expect(textes.join('|'), contains('3 élèves'));
     });
 
@@ -681,9 +744,7 @@ void main() {
         final RenderParagraph p = tester
             .renderObjectList<RenderParagraph>(find.byType(RichText))
             .firstWhere(
-              (RenderParagraph r) =>
-                  r.text.toPlainText().contains(effectif.split(' ').last) &&
-                  r.text.toPlainText().contains('${nour.nbMembres}'),
+              (RenderParagraph r) => r.text.toPlainText().contains(effectif),
             );
         final String texte = p.text.toPlainText();
         final int chiffre = texte.indexOf('${nour.nbMembres} ');
