@@ -19,6 +19,7 @@ class EspacePaiements {
     required this.liste,
     required this.detail,
     this.beneficiaire,
+    this.reglagesPaie = false,
     this._indexOnglet,
   });
 
@@ -43,6 +44,7 @@ class EspacePaiements {
     titre: t.admin.finance.paieEnseignants,
     liste: Routes.adminFinancePaie,
     detail: Routes.adminFinancePaieObligationPour,
+    reglagesPaie: true,
   );
 
   /// Les onglets de l'en-tete.
@@ -60,6 +62,11 @@ class EspacePaiements {
   /// L'adresse du profil de paiement d'un beneficiaire, ou `null` quand
   /// l'espace n'en a pas (la direction) : le lien n'est alors pas rendu.
   final String Function(String beneficiaireId)? beneficiaire;
+
+  /// Vrai dans la Finance de la direction : les reglages de la paie
+  /// (REGLAGES-PAIE, minimum de versement des remplacements) ouvrent la
+  /// liste. Le serveur reste seul juge du droit de les changer.
+  final bool reglagesPaie;
 
   final int? _indexOnglet;
 

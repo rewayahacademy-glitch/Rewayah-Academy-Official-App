@@ -49,6 +49,7 @@ import '../../../core/widgets/pile_cartes.dart';
 import '../../../core/widgets/rangee_filtres.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/sous_navigation_domaine.dart';
+import '../../admin_finance/reglages_paie.dart';
 import '../graphiques/action_export.dart';
 import 'confirmation/confirmation_payout.dart';
 import 'espace_paiements.dart';
@@ -205,6 +206,11 @@ class _PaiementsAEffectuerPageState
     final EspacePaiements espace = _espace;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final bool bureau = AppGabarit.de(context) == Gabarit.desktop;
+    // Au bureau, le tableau du Comptable defile seul sous son en-tete. Dans
+    // la Finance de la direction, les reglages de la paie s'ajoutent en tete :
+    // la page defile, tableau compris (DECISION-DEFILEMENT : la liste est la
+    // page), au lieu de laisser au tableau quelques lignes (REGLAGES-PAIE).
+    final bool tableauSeul = bureau && !espace.reglagesPaie;
     final AsyncValue<List<ObligationPayable>> valeur = ref.watch(
       obligationsPayablesProvider(_filtreSource),
     );
@@ -266,6 +272,7 @@ class _PaiementsAEffectuerPageState
           obligations: visibles,
           gestes: gestes,
           bureau: bureau,
+          defileSeul: tableauSeul,
           onSelectionnerPrets: gestes.selectionActive
               ? () => _selectionnerPrets(visibles)
               : null,
@@ -307,7 +314,7 @@ class _PaiementsAEffectuerPageState
       actionsEntete: const <Widget>[BasculeMontants(avecEtat: true)],
       // Au bureau, le tableau defile lui-meme sous son en-tete de colonnes ;
       // ailleurs, la page defile et porte les cartes.
-      defilante: !bureau,
+      defilante: !tableauSeul,
       actions: _selection.isEmpty
           ? null
           : BarreSelection(
@@ -333,9 +340,15 @@ class _PaiementsAEffectuerPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          // REGLAGES-PAIE : le minimum de versement des remplacements, que la
+          // direction fixe elle-meme, au-dessus de la paie qu'il change.
+          if (espace.reglagesPaie) ...<Widget>[
+            const BlocReglagesPaie(),
+            Ecart.vMd,
+          ],
           filtres,
           Ecart.vLg,
-          if (bureau) Expanded(child: bloc) else bloc,
+          if (tableauSeul) Expanded(child: bloc) else bloc,
         ],
       ),
     );
@@ -484,12 +497,17 @@ class _Liste extends StatelessWidget {
     required this.obligations,
     required this.gestes,
     required this.bureau,
+    required this.defileSeul,
     required this.onSelectionnerPrets,
   });
 
   final List<ObligationPayable> obligations;
   final GestesObligation gestes;
   final bool bureau;
+
+  /// Vrai : le tableau defile seul sous son en-tete ; faux : il prend la
+  /// hauteur de ses lignes et defile avec la page.
+  final bool defileSeul;
   final VoidCallback? onSelectionnerPrets;
 
   @override
@@ -524,20 +542,19 @@ class _Liste extends StatelessWidget {
       ],
     );
     if (bureau) {
+      final Widget tableau = DataCollection<ObligationPayable>(
+        colonnes: colonnesObligations(gestes),
+        lignes: obligations,
+        cle: (ObligationPayable o) => ValueKey<String>('obligation-${o.id}'),
+        onSelectionner: gestes.ouvrir,
+        defileAvecLaPage: !defileSeul,
+      );
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           tete,
           Ecart.vMd,
-          Expanded(
-            child: DataCollection<ObligationPayable>(
-              colonnes: colonnesObligations(gestes),
-              lignes: obligations,
-              cle: (ObligationPayable o) =>
-                  ValueKey<String>('obligation-${o.id}'),
-              onSelectionner: gestes.ouvrir,
-            ),
-          ),
+          if (defileSeul) Expanded(child: tableau) else tableau,
         ],
       );
     }

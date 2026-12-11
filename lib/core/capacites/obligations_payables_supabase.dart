@@ -154,6 +154,34 @@ class ObligationsPayablesSupabase implements PortObligationsPayables {
         for (final Object? c in listeJson(e['classes'], 'classes'))
           if (c is String && c.isNotEmpty) c,
       ]),
+      remplacement: remplacementJson(e['remplacement']),
+    );
+  }
+
+  /// La part des remplacements (PAIE-SUITE, P5), `null` quand le serveur
+  /// n'en rend pas (aucun remplacement ni report, ou serveur d'avant).
+  static PartRemplacement? remplacementJson(Object? brut) {
+    if (brut == null) return null;
+    final Map<String, dynamic> r = objetJson(brut, 'remplacement');
+    return PartRemplacement(
+      gainsMois: montantJson(r['gainsMois'], 'gainsMois'),
+      reportEntrant: montantJson(r['reportEntrant'], 'reportEntrant'),
+      minimum: montantJson(r['minimum'], 'minimum'),
+      verse: montantJson(r['verse'], 'verse'),
+      retenu: montantJson(r['retenu'], 'retenu'),
+    );
+  }
+
+  /// La correction de paie d'une seance (PAIE-SUITE), `null` sans
+  /// correction.
+  static CorrectionPaie? correctionJson(Object? brut) {
+    if (brut == null) return null;
+    final Map<String, dynamic> c = objetJson(brut, 'correction');
+    return CorrectionPaie(
+      ancien: montantJson(c['ancien'], 'ancien'),
+      nouveau: montantJson(c['nouveau'], 'nouveau'),
+      ecart: montantJson(c['ecart'], 'ecart'),
+      motif: texteJson(c, 'motif'),
     );
   }
 
@@ -195,6 +223,7 @@ class ObligationsPayablesSupabase implements PortObligationsPayables {
                   attendus: entierJson(s, 'elevesInscrits'),
                 ),
           date: instantJson(s['debut'], 'debut'),
+          correction: correctionJson(s['correction']),
         ),
       );
     }
@@ -234,6 +263,7 @@ class ObligationsPayablesSupabase implements PortObligationsPayables {
       echeance: dateJson(j['fin'], 'fin'),
       lignes: List<LigneCalcul>.unmodifiable(lignes),
       classes: List<String>.unmodifiable(classes.toList()..sort()),
+      remplacement: remplacementJson(j['remplacement']),
     );
   }
 

@@ -311,6 +311,7 @@ class LigneCalcul {
     this.validation,
     this.date,
     this.route,
+    this.correction,
   });
 
   /// L'identifiant de la ligne (pour « Signaler un ecart »).
@@ -336,4 +337,34 @@ class LigneCalcul {
 
   /// La route de la source quand elle en a une dans l'application.
   final String? route;
+
+  /// La correction de paie de la seance (PAIE-SUITE, 11/12/2026), quand le
+  /// serveur en a ecrit une : le [montant] est deja le nouveau.
+  final CorrectionPaie? correction;
+}
+
+/// Une correction de paie d'une seance (PAIE-SUITE, migration
+/// 20261211260000) : l'ancien et le nouveau montant, l'ecart et le motif,
+/// tels que le serveur les a ecrits.
+@immutable
+class CorrectionPaie {
+  /// Cree la correction.
+  const CorrectionPaie({
+    required this.ancien,
+    required this.nouveau,
+    required this.ecart,
+    required this.motif,
+  });
+
+  /// Le montant paye avant la correction.
+  final Montant ancien;
+
+  /// Le montant apres la correction.
+  final Montant nouveau;
+
+  /// L'ecart signe (nouveau moins ancien).
+  final Montant ecart;
+
+  /// Le motif ecrit par le serveur.
+  final String motif;
 }

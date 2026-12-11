@@ -60,6 +60,12 @@ declare
     -- qu'elle ecrit : une ligne de public.paie_minimum_remplacement (mois en cours ou a venir, jamais un mois passe,
     -- montant 0 a 10 000 000) et une ligne de journal (log_sensitive_access). Relue par l'agent.
     'fixer_minimum_remplacement(bigint,date)',
+    -- REGLAGES-PAIE (11/12/2026, point 2) : la direction change les reglages du point de fin de seance. Qui peut
+    -- appeler : admin (app_role() = 'admin', app_account_valid()). Ce qu'elle ecrit : au plus trois lignes de
+    -- public.app_config (point_seance.modifiable_heures 1 a 168, point_seance.a_suivi_par_semaine 0 a 7,
+    -- point_seance.tient_lieu_de_cahier), journalisees par app_config_history, et une ligne de journal
+    -- (log_sensitive_access). Relue par l'agent.
+    'fixer_reglages_point_seance(integer,integer,boolean)',
     -- GUIDE-PRIME (11/12/2026, A6 du guide de l'enseignant) : l'enseignant sorti de la salle apres le delai hors de
     -- l'application. Qui peut appeler : un enseignant (app_role() = 'teacher', app_account_valid()), enseignant
     -- effectif (private.c29_enseignant_effectif_session) d'un cours standard ou enfant en cours ; absence au moins
