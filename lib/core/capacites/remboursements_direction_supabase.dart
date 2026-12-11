@@ -136,6 +136,7 @@ PaiementRemboursable paiementRemboursableJson(Object? v) {
       'delai' => RegleRemboursement.delai,
       'prepaiement' => RegleRemboursement.prepaiement,
       'hors_delai' => RegleRemboursement.horsDelai,
+      'garantie' => RegleRemboursement.garantie,
       _ => RegleRemboursement.aucune,
     },
     dejaRendu: deja > 0 ? Montant(deja, devise) : null,
