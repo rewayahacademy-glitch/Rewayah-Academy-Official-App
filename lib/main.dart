@@ -46,8 +46,10 @@ import 'core/apprendre/programme_publie.dart';
 import 'core/apprendre/programme_publie_supabase.dart';
 import 'core/attente_classe/attente_supabase.dart';
 import 'core/attente_classe/modele_attente.dart';
+import 'core/auth/agent_utilisateur.dart';
 import 'core/auth/anti_robot.dart';
 import 'core/auth/anti_robot_supabase.dart';
+import 'core/auth/navigateur_integre.dart';
 import 'core/calendrier/calendrier_supabase.dart';
 import 'core/calendrier/pauses_supabase.dart';
 import 'core/calendrier/port_calendrier.dart';
@@ -194,6 +196,8 @@ import 'core/import_inscriptions/port_import_inscriptions.dart';
 import 'core/import_inscriptions/port_reclamation_preinscription.dart';
 import 'core/import_inscriptions/reclamation_preinscription_supabase.dart';
 import 'core/livres/prechargement_livres.dart';
+import 'core/mesure/entonnoir.dart';
+import 'core/mesure/entonnoir_lecture.dart';
 import 'core/mouvement/retour_navigateur.dart';
 import 'core/navigation/retour_ferme_feuille.dart';
 import 'core/nouveautes/nouveautes.dart';
@@ -334,6 +338,7 @@ import 'features/foyer/role_foyer.dart';
 import 'features/foyer/role_foyer_supabase.dart';
 import 'features/inscription/brouillon_persistant.dart';
 import 'features/inscription/brouillon_serveur.dart';
+import 'features/inscription/questionnaire/memoire_appareil.dart';
 import 'features/nos_enseignants/nos_enseignants_supabase.dart';
 import 'features/nos_enseignants/port_nos_enseignants.dart';
 import 'features/profil_enseignant/photo_publique.dart';
@@ -603,6 +608,21 @@ List<Override> _surchargesAppReelle() => <Override>[
   ),
   portPilotageProvider.overrideWithValue(
     PilotageSupabase(Supabase.instance.client),
+  ),
+  // INSCRIPTION-MESURE : l'entonnoir de l'inscription, ecrit sans donnee
+  // personnelle (visite au hasard gardee sur l'appareil) et lu par la direction.
+  portEntonnoirProvider.overrideWithValue(
+    EntonnoirServeur(
+      appel: (String f, Map<String, dynamic> p) =>
+          Supabase.instance.client.rpc<Object?>(f, params: p),
+      lire: lireMemoireAppareil,
+      ecrire: ecrireMemoireAppareil,
+      integre: () => estNavigateurIntegre(agentUtilisateur()),
+      langue: () => LocaleSettings.currentLocale.languageCode,
+    ),
+  ),
+  portEntonnoirInscriptionProvider.overrideWithValue(
+    EntonnoirInscriptionSupabase(Supabase.instance.client),
   ),
   // CHIFFRES-ACADEMIE : la vitrine en chiffres, une lecture par minute.
   portChiffresAcademieProvider.overrideWithValue(

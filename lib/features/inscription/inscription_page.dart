@@ -8,6 +8,7 @@ import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/import_inscriptions/accueil_inscrits.dart';
 import '../../core/import_inscriptions/port_reclamation_preinscription.dart';
+import '../../core/mesure/entonnoir.dart';
 import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/deconnexion.dart';
@@ -348,6 +349,11 @@ class CoquilleEtape extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
+    // INSCRIPTION-MESURE : cet ecran de l'inscription est vu (son nom seul ;
+    // le port ne note qu'une fois par ecran et ignore ce qu'il ne connait pas).
+    ref
+        .read(portEntonnoirProvider)
+        .noter(EtapesEntonnoir.inscription(route.split('/').last));
     // I1 : une deconnexion efface aussi l'invitation en cours sur l'appareil.
     void deconnecter() => unawaited(
       seDeconnecter(context, ref).then((bool sortie) {
