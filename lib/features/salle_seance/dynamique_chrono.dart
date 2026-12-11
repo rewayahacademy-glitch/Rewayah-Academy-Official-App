@@ -37,7 +37,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/i18n/strings.g.dart';
-import '../../core/icons/app_icons.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_elevation.dart';
 import '../../core/theme/app_mouvement.dart';
@@ -662,29 +661,12 @@ class LigneEtatSalle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final TextStyle style = palette.inkMuted.applyTo(
-      Theme.of(context).textTheme.labelMedium ?? const TextStyle(),
-    );
     final String mot = motDe(context, vue);
     // SALLE-1B (SPEC §0, directeur, PDF du 01/12 p. 3 : « le point vert, et la
     // notice "en ligne" » doublonnent les barres du reseau) : quand le lien
     // tient et que rien n'est a dire, ni point vert ni « En ligne » ; la ligne
     // ne parle que d'une situation (reconnexion, image coupee).
     final bool nominal = vue.connexion.etablie && !vue.reseauADire;
-    // Jamais la couleur seule : un disque quand le lien tient, l'icone
-    // d'avertissement sinon ; le mot a cote.
-    final Widget signe = vue.connexion.etablie
-        ? SizedBox.square(
-            dimension: AppSpacing.sm,
-            child: DecoratedBox(
-              decoration: palette.pointsStatut.succes.pastille(),
-            ),
-          )
-        : IconTheme(
-            data: palette.inkMuted.asIconTheme(size: AppSpacing.lg),
-            child: Icon(AppIcons.avertissement.repos),
-          );
     return Wrap(
       key: cle,
       spacing: AppSpacing.md,
@@ -696,19 +678,17 @@ class LigneEtatSalle extends StatelessWidget {
             container: true,
             liveRegion: true,
             label: mot,
-            child: ExcludeSemantics(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  signe,
-                  Ecart.hSm,
-                  Flexible(
-                    child: FonduLiquide(
-                      cle: mot,
-                      child: Text(mot, key: cleMot, style: style),
-                    ),
-                  ),
-                ],
+            // SALLE-1D (F02) : le mot d'etat est LA pastille du produit
+            // (`StatusPill`), la meme que partout ailleurs ; plus de point et
+            // de texte poses a la main.
+            child: FonduLiquide(
+              cle: mot,
+              child: StatusPill(
+                key: cleMot,
+                libelle: mot,
+                // Seule une situation a dire (reconnexion, reseau faible,
+                // image coupee) s'affiche : toujours a surveiller.
+                ton: TonEtat.avertissement,
               ),
             ),
           ),

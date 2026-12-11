@@ -1015,7 +1015,7 @@
         "inscrits": "sur {n} inscrits",
         "unInscrit": "sur {n} inscrit",
         "cahierSeance": "Cahier de transmission",
-        "cahierACompleter": "Cahier de transmission à compléter",
+        "cahierACompleter": "À compléter",
         "ouvrirCahier": "Ouvrir le cahier de transmission",
         "revenirJournee": "Revenir à ma journée",
         "recharge1": {
@@ -1052,6 +1052,10 @@
     "retireDetail": "Vous pourrez revenir quand votre enseignant vous aura réadmis. Touchez alors «\u00a0Réessayer\u00a0».",
     "ouverteAilleurs": "Ce compte est déjà dans la salle sur un autre appareil",
     "ouverteAilleursDetail": "Quittez la salle sur l'autre appareil, ou touchez «\u00a0Réessayer\u00a0» pour la rejoindre ici\u00a0: l'autre appareil sortira de la salle.",
+    "apresFin": {
+      "detailEleve": "Vous pouvez quitter la salle.",
+      "detailEleveTutoie": "Tu peux quitter la salle."
+    },
     "fermeture": {
       "sansEnseignantTitre": "Votre enseignant n'est plus dans la salle",
       "sansEnseignantTitreTutoie": "Ton enseignant n'est plus dans la salle",

@@ -1015,7 +1015,7 @@
         "inscrits": "of {n} registered",
         "unInscrit": "of {n} registered",
         "cahierSeance": "Handover notebook",
-        "cahierACompleter": "Handover notebook to complete",
+        "cahierACompleter": "To complete",
         "ouvrirCahier": "Open the handover notebook",
         "revenirJournee": "Back to my day",
         "recharge1": {
@@ -1052,6 +1052,10 @@
     "retireDetail": "You can come back when your teacher has readmitted you. Then tap \"Try again\".",
     "ouverteAilleurs": "This account is already in the room on another device",
     "ouverteAilleursDetail": "Leave the room on the other device, or tap \"Try again\" to join it here: the other device will leave the room.",
+    "apresFin": {
+      "detailEleve": "You can leave the room.",
+      "detailEleveTutoie": "You can leave the room."
+    },
     "fermeture": {
       "sansEnseignantTitre": "Your teacher is no longer in the room",
       "sansEnseignantTitreTutoie": "Your teacher is no longer in the room",

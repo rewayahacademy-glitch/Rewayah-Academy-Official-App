@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/icons/app_icons.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_palette.dart';
@@ -49,11 +50,23 @@ class SceneClasse extends StatelessWidget {
     this.fond = false,
     this.sceneVideo = SceneVideo.ordinaire,
     this.eleveInterrompu = false,
+    this.apresLaFin = false,
+    this.actionApresFin,
   });
 
   /// S04 : un eleve est entre puis sorti du direct (meme reponse que le
   /// panneau, `etatEleveEnSalle`) : la scene d'attente le dit.
   final bool eleveInterrompu;
+
+  /// SALLE-1D (F01) : la fin prevue est passee. Seul dans la salle, on ne
+  /// dit plus « pas encore arrive » (la seance est finie, plus personne
+  /// n'est attendu) : la scene dit la fin et porte l'action de sortie.
+  final bool apresLaFin;
+
+  /// SALLE-1D (F01) : le seul geste de la scene apres la fin, seul dans la
+  /// salle : l'enseignant ouvre le cahier de transmission, l'eleve quitte.
+  /// Il remplace « Ouvrir le Coran » : on ne presente plus rien.
+  final ({String libelle, VoidCallback onPress})? actionApresFin;
 
   /// VIDEO-SOBRE (directeur, 03/12/2026) : ce que la salle montre, pour LA
   /// politique video ([videoMontree]) : parole donnee, support a l'ecran.
@@ -221,9 +234,10 @@ class SceneClasse extends StatelessWidget {
           ? _Seul(
               role: vue.role,
               eleveInterrompu: eleveInterrompu,
+              apresLaFin: apresLaFin,
               attendu: attendu,
               tutoie: tutoie,
-              action: action,
+              action: apresLaFin ? actionApresFin : action,
               // RUBAN-TELEPHONE (MODES-AFFICHAGE §3, precise le 11/11) :
               // camera allumee, son propre cadre sous la scene d'attente.
               moi: moi,
@@ -434,11 +448,15 @@ class _Seul extends StatelessWidget {
   const _Seul({
     required this.role,
     this.eleveInterrompu = false,
+    this.apresLaFin = false,
     this.attendu,
     this.action,
     this.moi,
     this.tutoie = false,
   });
+
+  /// SALLE-1D (F01) : la seance est finie ; la scene ne dit plus qui on attend.
+  final bool apresLaFin;
 
   /// AGE-SALLE : un enfant est tutoye.
   final bool tutoie;
@@ -519,8 +537,21 @@ class _Seul extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final String? nom = attendu?.trim();
 
-    // Qui manque depend de qui attend.
-    final (String, String) phrase = switch (role) {
+    // Qui manque depend de qui attend. Apres la fin prevue, plus personne
+    // n'est attendu : la fin se dit, et le cahier de transmission attend
+    // l'enseignant (SALLE-1D, F01).
+    final (String, String) phrase = apresLaFin
+        ? (
+            t.salle.fermeture.seanceTerminee,
+            switch (role) {
+              RoleSalle.enseignant => t.salle.fin.enseignant.phrase,
+              _ =>
+                tutoie
+                    ? t.salle.apresFin.detailEleveTutoie
+                    : t.salle.apresFin.detailEleve,
+            },
+          )
+        : switch (role) {
       RoleSalle.eleve => (
         nom == null || nom.isEmpty
             ? (tutoie ? t.salle.seulEnseignantTutoie : t.salle.seulEnseignant)
@@ -565,12 +596,24 @@ class _Seul extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                SceneAttente(
-                  cote: math.min(
-                    SceneAttente.coteStandard,
-                    c.biggest.shortestSide / 2,
+                if (apresLaFin)
+                  // La fin : un repos, plus d'ondes qui attendent quelqu'un.
+                  ExcludeSemantics(
+                    child: IconTheme(
+                      data: IconThemeData(
+                        color: palette.surfaceSunken.onBackground,
+                        size: AppSpacing.section * 2,
+                      ),
+                      child: Icon(AppIcons.succes.repos),
+                    ),
+                  )
+                else
+                  SceneAttente(
+                    cote: math.min(
+                      SceneAttente.coteStandard,
+                      c.biggest.shortestSide / 2,
+                    ),
                   ),
-                ),
                 Ecart.vLg,
                 Text(
                   phrase.$1,

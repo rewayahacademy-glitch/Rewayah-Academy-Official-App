@@ -1763,7 +1763,7 @@
         "inscrits": "من أصل ⁨{n}⁩",
         "unInscrit": "من ⁨{n}⁩ مسجَّل",
         "cahierSeance": "دفتر المتابعة",
-        "cahierACompleter": "دفتر المتابعة بانتظار الإكمال",
+        "cahierACompleter": "بانتظار الإكمال",
         "ouvrirCahier": "فتح دفتر المتابعة",
         "revenirJournee": "العودة إلى يومي",
         "recharge1": {
@@ -1785,6 +1785,10 @@
     "retireDetail": "يمكنك العودة بعد أن يعيد معلمك قبولك. اضغط حينها «إعادة المحاولة».",
     "ouverteAilleurs": "هذا الحساب موجود في القاعة على جهاز آخر",
     "ouverteAilleursDetail": "اخرج من القاعة على الجهاز الآخر، أو اضغط «إعادة المحاولة» للانضمام من هنا: سيخرج الجهاز الآخر من القاعة.",
+    "apresFin": {
+      "detailEleve": "يمكنك مغادرة القاعة.",
+      "detailEleveTutoie": "يمكنك مغادرة القاعة."
+    },
     "fermeture": {
       "sansEnseignantTitre": "معلمك ليس في القاعة الآن",
       "sansEnseignantTitreTutoie": "معلمك ليس في القاعة الآن",
