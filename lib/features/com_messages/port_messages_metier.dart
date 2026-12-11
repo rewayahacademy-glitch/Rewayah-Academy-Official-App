@@ -474,6 +474,43 @@ bool plusAucunNouveauApres(CurseurFils curseur, DateTime maintenant) {
   return activite.isBefore(maintenant.subtract(AppDelais.ageFilNouveau));
 }
 
+/// C3 PHOTOS DU CHAT (03/12/2026) : un port qui sait rendre les OCTETS des
+/// images d'un fil, lus par le serveur, quand le navigateur ne lit pas
+/// l'adresse signee. Facultatif (teste par `is`) : les autres ports gardent
+/// le comportement d'avant. L'[AdresseImage] rendue porte ses `octets`.
+abstract interface class OctetsImagesMessages {
+  /// Les octets de la miniature [imageId] du fil [filId] ; les demandes d'un
+  /// meme fil arrivees ensemble partent en UN appel. `null` : rien a rendre.
+  Future<AdresseImage?> octetsMiniature(String filId, String imageId);
+
+  /// Les octets de l'image complete [imageId] ; `null` : rien a rendre.
+  Future<AdresseImage?> octetsImage(String filId, String imageId);
+
+  /// Les octets de la miniature [imageId] deja lus et encore valables, sans
+  /// attendre (l'apercu en grand les montre en attendant l'image complete).
+  AdresseImage? octetsMiniatureGardes(String filId, String imageId);
+
+  /// Les octets de l'image complete [imageId] deja lus et encore valables.
+  AdresseImage? octetsImageGardes(String filId, String imageId);
+
+  /// Notifie a chaque image gardee (revue du 04/12, point 2).
+  Listenable get octetsArrives;
+
+  /// Revue finale du 04/12, point 4 : abandonne la lecture de l'image
+  /// complete [imageId] si elle attend encore son tour et que plus personne
+  /// ne l'attend.
+  void abandonnerOctetsImage(String filId, String imageId);
+
+  /// Revue adverse finale du 04/12, point 2 : l'age du depot de l'image
+  /// [imageId], calcule par la base (`age_s` de `message_image_lire_depot`),
+  /// ou `null` s'il ne se lit pas.
+  Future<Duration?> ageDepotImage(String imageId);
+
+  /// Relecture adverse du 04/12, point 2 : abandonne le depot en attente de
+  /// [imageId] et dit ce qu'il est devenu (verification du 04/12, point 1).
+  Future<IssueAbandon> abandonnerDepotImage(String imageId);
+}
+
 /// Les cinq gestes d'images et de coeurs, tous refuses : pour les faux et les
 /// ports qui ne portent pas encore le lot.
 mixin SansImagesMessages {

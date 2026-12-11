@@ -83,7 +83,12 @@ class SupportBibliotheque {
     this.aValider = false,
     this.repere,
     this.note,
+    this.partage = false,
   });
+
+  /// S03 : la classe voit ce support en ce moment (`contenuPresenteProvider`
+  /// non nul pour lui). Seul le texte de cet etat se dit sur la fiche.
+  final bool partage;
 
   /// K-56 (pilote, 26/10/2026) : la page presentee est en erreur et son
   /// « Reessayer » est le seul bouton plein ; « Partager » passe en
@@ -597,69 +602,34 @@ class _Fiche extends StatelessWidget {
           ),
         ),
         Ecart.vMd,
-        // La couverture et ce qu'il faut savoir, cote a cote : les deux
-        // actions restent dans la vue, au telephone comme dans le panneau.
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            SizedBox(
-              width: _Planches.largeurLivre,
-              child: CouvertureSupport(
-                titre: support.titre,
-                couverture: support.couverture,
-                mention: support.aValider ? t.salle.etagere.aValider : null,
-                repere: support.repere,
-              ),
-            ),
-            Ecart.hLg,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    support.titre,
-                    style: palette.inkStrong.applyTo(
-                      textes.titleMedium ?? const TextStyle(),
-                    ),
-                  ),
-                  Ecart.vXs,
-                  Text(
-                    page == null
-                        ? support.detail
-                        : t.salle.etagere.reprise(page: page),
-                    style: style(textes.bodySmall),
-                  ),
-                  if (support.note case final String note) ...<Widget>[
-                    Ecart.vSm,
-                    Text(
-                      note,
-                      key: ValueKey<String>('bibliotheque-note-${support.id}'),
-                      style: style(textes.bodySmall),
-                    ),
-                  ],
-                  if (support.aValider) ...<Widget>[
-                    Ecart.vSm,
-                    Text(
-                      t.salle.etagere.aValiderDetail,
-                      style: palette.inkWarning.applyTo(
-                        textes.bodySmall ?? const TextStyle(),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
+        // Le nom et l'endroit de la classe, puis les actions : elles sont
+        // toujours dans la vue, jamais sous un defilement interne
+        // (DECISION-DEFILEMENT, 01/11/2026). La couverture et les notes
+        // viennent apres.
+        Text(
+          support.titre,
+          style: palette.inkStrong.applyTo(
+            textes.titleMedium ?? const TextStyle(),
+          ),
         ),
-        Ecart.vLg,
-        if (partager != null) ...<Widget>[
+        Ecart.vXs,
+        Text(
+          page == null ? support.detail : t.salle.etagere.reprise(page: page),
+          style: style(textes.bodySmall),
+        ),
+        Ecart.vMd,
+        // S03 : un seul texte, celui de l'etat reel (jamais les deux).
+        if (partager != null || afficher != null) ...<Widget>[
           Text(
-            aLaReprise
-                ? t.salle.etagere.partagerPageDetail
-                : t.salle.etagere.partagerDetail,
+            support.partage
+                ? t.salle.etagere.partagerDetail
+                : t.salle.etagere.afficherDetail,
+            key: const ValueKey<String>('bibliotheque-etat-partage'),
             style: style(textes.bodySmall),
           ),
           Ecart.vSm,
+        ],
+        if (partager != null) ...<Widget>[
           ActionPrincipale(
             key: ValueKey<String>(
               aLaReprise
@@ -688,8 +658,6 @@ class _Fiche extends StatelessWidget {
           Text(t.salle.etagere.nonPartageable, style: style(textes.bodySmall)),
         if (afficher != null) ...<Widget>[
           Ecart.vLg,
-          Text(t.salle.etagere.afficherDetail, style: style(textes.bodySmall)),
-          Ecart.vSm,
           ActionPrincipale(
             key: ValueKey<String>('bibliotheque-afficher-${support.id}'),
             libelle: t.salle.etagere.afficher,
@@ -703,6 +671,45 @@ class _Fiche extends StatelessWidget {
         ],
         if (partager == null && afficher == null)
           Text(t.salle.etagere.nonOuvrable, style: style(textes.bodySmall)),
+        Ecart.vLg,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            SizedBox(
+              width: _Planches.largeurLivre,
+              child: CouvertureSupport(
+                titre: support.titre,
+                couverture: support.couverture,
+                mention: support.aValider ? t.salle.etagere.aValider : null,
+                repere: support.repere,
+              ),
+            ),
+            Ecart.hLg,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  if (support.note case final String note) ...<Widget>[
+                    Text(
+                      note,
+                      key: ValueKey<String>('bibliotheque-note-${support.id}'),
+                      style: style(textes.bodySmall),
+                    ),
+                  ],
+                  if (support.aValider) ...<Widget>[
+                    Ecart.vSm,
+                    Text(
+                      t.salle.etagere.aValiderDetail,
+                      style: palette.inkWarning.applyTo(
+                        textes.bodySmall ?? const TextStyle(),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }

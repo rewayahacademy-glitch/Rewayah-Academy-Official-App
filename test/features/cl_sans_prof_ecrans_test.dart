@@ -672,7 +672,9 @@ void main() {
       groupeId: 'g-attente',
       libelle: 'Al-Huda',
       fuseau: _paris,
-      creneaux: <({int jour, int heure})>[(jour: 3, heure: 18)],
+      creneaux: <({int jour, int heure, int minute})>[
+        (jour: 3, heure: 18, minute: 0),
+      ],
     );
 
     Future<void> monterBloc(
@@ -725,7 +727,9 @@ void main() {
       );
       expect(c.libelle, 'Al-Huda');
       expect(c.fuseau, _paris);
-      expect(c.creneaux, <({int jour, int heure})>[(jour: 3, heure: 18)]);
+      expect(c.creneaux, <({int jour, int heure, int minute})>[
+        (jour: 3, heure: 18, minute: 0),
+      ]);
     });
 
     test('le bloc ne prend la place des blocs « sans classe » que s\'il a '

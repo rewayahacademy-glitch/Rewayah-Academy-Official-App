@@ -12,16 +12,52 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../controle/service_controle.dart' show graceApresFin;
-import '../video/pre_vol.dart' show seuilOuvertureSalle;
+import '../video/pre_vol.dart' show seuilEntreeSalle, seuilOuvertureSalle;
 
 /// Les instants ou l'etat d'une seance change : ouverture de la salle (le
 /// seuil unique [seuilOuvertureSalle]), debut, fin prevue, fin de la grace.
-List<DateTime> basculesSeance(DateTime debut, DateTime fin) => <DateTime>[
+///
+/// [grace] est le depassement de la Classe (S08), ou le repli de core.
+List<DateTime> basculesSeance(
+  DateTime debut,
+  DateTime fin, {
+  Duration grace = graceApresFin,
+}) => <DateTime>[
   debut.subtract(seuilOuvertureSalle),
   debut,
   fin,
-  fin.add(graceApresFin),
+  fin.add(grace),
 ];
+
+/// L'entree dans la salle a T-5 ([seuilEntreeSalle]), une heure du SERVEUR :
+/// le bouton passe de « Essayer la camera et le micro » a « Rejoindre la
+/// salle » a l'instant exact (C1-FENETRE, revue du pilote du 04/12/2026,
+/// points 1 et 2). A donner a [CadenceSeance.entreesServeur], qui la
+/// convertit a chaque armement par `ancre.a()` (arbitrage du pilote du
+/// 04/12/2026, point 1). Pour les ecrans qui ne font que se redessiner aux
+/// bascules (Journee, Mes classes, halo) : un ecran qui RELIT a chaque
+/// bascule ne la prend pas (consigne 29).
+DateTime entreeSeance(DateTime debut) => debut.subtract(seuilEntreeSalle);
+
+/// L'heure du serveur a l'instant `appareil` de l'appareil (`ancre.a()`), ou
+/// `null` quand elle ne se lit pas.
+typedef HeureServeur = DateTime? Function(DateTime appareil);
+
+/// La minute pleine qui suit [instant].
+///
+/// C1-FENETRE (arbitrage du pilote du 04/12/2026, point 1) : chaque ecran qui
+/// attend T-5 se reveille aux minutes pleines de l'heure du SERVEUR
+/// (`ancre.a()`), la meme grille pour tous (Journee, Mes classes, halo,
+/// Accueil, Classe du tuteur, avant-salle). T-5 tombe sur cette grille ; une
+/// horloge de l'appareil remise a l'heure apres la mesure est donc vue par
+/// tous les ecrans au meme reveil, et ils basculent ensemble.
+DateTime prochaineMinutePleine(DateTime instant) => DateTime.utc(
+  instant.year,
+  instant.month,
+  instant.day,
+  instant.hour,
+  instant.minute,
+).add(const Duration(minutes: 1));
 
 /// Reconstruit [constructeur] a la prochaine bascule de [instants] et a chaque
 /// minute pleine, avec l'heure lue par [lire].
@@ -31,6 +67,8 @@ class CadenceSeance extends StatefulWidget {
     required this.lire,
     required this.constructeur,
     this.instants = const <DateTime>[],
+    this.entreesServeur = const <DateTime>[],
+    this.heureServeur,
     super.key,
   });
 
@@ -39,6 +77,17 @@ class CadenceSeance extends StatefulWidget {
 
   /// Les bascules a voir a l'instant exact (voir [basculesSeance]).
   final List<DateTime> instants;
+
+  /// Des bascules a l'heure du SERVEUR (voir [entreeSeance]) : comparees a
+  /// [heureServeur] a chaque armement du minuteur, jamais converties une fois
+  /// pour toutes.
+  final List<DateTime> entreesServeur;
+
+  /// L'heure du serveur (`ancre.a()`). Donnee, le minuteur se reveille aux
+  /// minutes pleines du SERVEUR ([prochaineMinutePleine]) et non plus de
+  /// l'appareil. `null`, ou une lecture qui rend `null` : [entreesServeur] ne
+  /// s'arment pas, l'ecran garde « Essayer ».
+  final HeureServeur? heureServeur;
 
   /// L'ecran, a l'heure donnee.
   final Widget Function(DateTime maintenant) constructeur;
@@ -54,13 +103,21 @@ class _CadenceSeanceEtat extends State<CadenceSeance> with CadenceSeanceEtat {
   @override
   void initState() {
     super.initState();
-    suivreBascules(widget.instants);
+    suivreBascules(
+      widget.instants,
+      serveur: widget.entreesServeur,
+      heureServeur: widget.heureServeur,
+    );
   }
 
   @override
   void didUpdateWidget(CadenceSeance ancien) {
     super.didUpdateWidget(ancien);
-    suivreBascules(widget.instants);
+    suivreBascules(
+      widget.instants,
+      serveur: widget.entreesServeur,
+      heureServeur: widget.heureServeur,
+    );
   }
 
   @override
@@ -74,6 +131,8 @@ class _CadenceSeanceEtat extends State<CadenceSeance> with CadenceSeanceEtat {
 mixin CadenceSeanceEtat<T extends StatefulWidget> on State<T> {
   Timer? _minuteurCadence;
   List<DateTime> _instantsCadence = const <DateTime>[];
+  List<DateTime> _serveurCadence = const <DateTime>[];
+  HeureServeur? _heureServeur;
   bool _armeCadence = false;
 
   /// L'horloge (`DateTime.now` en production, simulee dans les tests).
@@ -84,9 +143,23 @@ mixin CadenceSeanceEtat<T extends StatefulWidget> on State<T> {
 
   /// Les bascules a voir a l'instant exact. Sans effet si elles n'ont pas
   /// change : peut s'appeler a chaque `build`.
-  void suivreBascules(List<DateTime> instants) {
-    if (_armeCadence && _memes(instants, _instantsCadence)) return;
+  ///
+  /// [serveur] : des bascules a l'heure du serveur, lues par [heureServeur]
+  /// a chaque armement (voir [CadenceSeance.entreesServeur]).
+  void suivreBascules(
+    List<DateTime> instants, {
+    List<DateTime> serveur = const <DateTime>[],
+    HeureServeur? heureServeur,
+  }) {
+    if (_armeCadence &&
+        _memes(instants, _instantsCadence) &&
+        _memes(serveur, _serveurCadence) &&
+        identical(heureServeur, _heureServeur)) {
+      return;
+    }
     _instantsCadence = List<DateTime>.of(instants);
+    _serveurCadence = List<DateTime>.of(serveur);
+    _heureServeur = heureServeur;
     _armeCadence = true;
     _armer();
   }
@@ -102,14 +175,25 @@ mixin CadenceSeanceEtat<T extends StatefulWidget> on State<T> {
   void _armer() {
     _minuteurCadence?.cancel();
     final DateTime m = lireCadence();
-    DateTime prochain = DateTime(
-      m.year,
-      m.month,
-      m.day,
-      m.hour,
-      m.minute,
-    ).add(const Duration(minutes: 1));
-    for (final DateTime i in _instantsCadence) {
+    final DateTime? serveur = _heureServeur?.call(m)?.toUtc();
+    // Sans heure du serveur, les minutes pleines de l'appareil ; avec, celles
+    // du serveur, en heure de l'appareil (la grille commune a tous les
+    // ecrans), et T-5 lu a l'heure du serveur.
+    DateTime prochain = serveur == null
+        ? DateTime(
+            m.year,
+            m.month,
+            m.day,
+            m.hour,
+            m.minute,
+          ).add(const Duration(minutes: 1))
+        : m.add(prochaineMinutePleine(serveur).difference(serveur));
+    for (final DateTime i in <DateTime>[
+      ..._instantsCadence,
+      if (serveur != null)
+        for (final DateTime s in _serveurCadence)
+          m.add(s.toUtc().difference(serveur)),
+    ]) {
       if (i.isAfter(m) && i.isBefore(prochain)) prochain = i;
     }
     _minuteurCadence = Timer(prochain.difference(m), () {

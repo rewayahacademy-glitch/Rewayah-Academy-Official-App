@@ -56,8 +56,11 @@ final Provider<PortAgeEleve> portAgeEleveProvider = Provider<PortAgeEleve>(
 
 /// Lit l'age d'UN eleve sur le serveur (son type : mineur ou autonome).
 abstract interface class PortLectureAgeEleve {
-  /// L'age de l'eleve [eleveId]. Ne lance jamais : une lecture impossible
-  /// rend [AgeEleve.inconnu] (vouvoiement).
+  /// L'age de l'eleve [eleveId]. Une ligne illisible (aucun droit, aucune
+  /// fiche) rend [AgeEleve.inconnu] (vouvoiement) : c'est une reponse. Un
+  /// ECHEC de la lecture (reseau) lance : [ageEleveProvider] ne le garde pas,
+  /// et l'ecran se relit au lieu de vouvoyer l'eleve toute la session (revue
+  /// finale, 04/12, point 4).
   Future<AgeEleve> lire(String eleveId);
 }
 
@@ -74,8 +77,18 @@ class LectureAgeEleveInconnue implements PortLectureAgeEleve {
 final Provider<PortLectureAgeEleve> portLectureAgeEleveProvider =
     Provider<PortLectureAgeEleve>((Ref ref) => const LectureAgeEleveInconnue());
 
-/// L'age de l'eleve [eleveId], lu une fois puis garde.
-final ageEleveProvider = FutureProvider.family<AgeEleve, String>(
-  (Ref ref, String eleveId) =>
-      ref.watch(portLectureAgeEleveProvider).lire(eleveId),
-);
+/// L'age de l'eleve [eleveId], lu une fois puis garde le temps de la session.
+///
+/// Seule une reponse du serveur est gardee. Un echec passager de la lecture
+/// n'est jamais garde : le fournisseur n'est pas conserve (il se relit a
+/// l'ecoute suivante) et Riverpod le relance de lui-meme tant qu'on l'ecoute.
+final ageEleveProvider = FutureProvider.autoDispose.family<AgeEleve, String>((
+  Ref ref,
+  String eleveId,
+) async {
+  final AgeEleve age = await ref
+      .watch(portLectureAgeEleveProvider)
+      .lire(eleveId);
+  ref.keepAlive();
+  return age;
+});

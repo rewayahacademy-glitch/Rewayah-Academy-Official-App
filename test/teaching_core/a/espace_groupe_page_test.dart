@@ -7,6 +7,7 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
+import 'package:rewayah_academy/core/tc_groupe/pastille_groupe.dart';
 import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
 import 'package:rewayah_academy/core/tc_horloge/demonstration_horloge.dart';
 import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart';
@@ -21,6 +22,10 @@ import 'package:rewayah_academy/features/tc_espace_groupe/espace_groupe_page.dar
 import 'faux/faux_groupes.dart';
 import 'faux/faux_reseau.dart';
 import 'support/hote_tc_a.dart';
+
+/// Le haut de la carte Session, mesure sur main (liseré de 32 de haut) a 390
+/// de large : le titre ne doit rien deplacer.
+const double hauteurSousTitreMesureeSurMain = 312;
 
 Future<void> _poser(
   WidgetTester tester, {
@@ -99,6 +104,34 @@ void main() {
         expect(find.byType(NavigationRail), findsNothing);
         expect(find.byType(Drawer), findsNothing);
         expect(find.byType(BottomNavigationBar), findsNothing);
+      });
+    });
+
+    testWidgets('le titre porte la pastille ronde de la classe, sans barre', (
+      WidgetTester tester,
+    ) async {
+      await avecLargeur(tester, largeurMobile, () async {
+        await _poser(tester);
+        expect(find.byType(PastilleGroupe), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(EspaceGroupePage),
+            matching: find.byWidgetPredicate(
+              (Widget w) => w is PositionedDirectional,
+            ),
+          ),
+          findsNothing,
+        );
+      });
+    });
+
+    testWidgets('LEVRE : la ligne du titre garde la hauteur mesuree sur main', (
+      WidgetTester tester,
+    ) async {
+      await avecLargeur(tester, largeurMobile, () async {
+        await _poser(tester);
+        final double haut = tester.getTopLeft(find.byType(CarteSession)).dy;
+        expect(haut, hauteurSousTitreMesureeSurMain);
       });
     });
 
@@ -243,7 +276,7 @@ void main() {
           groupeId: GroupesDemonstration.anNour,
           onRejoindre: (_) {},
         );
-        expect(find.text(LibellesGroupe.rejoindre), findsOneWidget);
+        expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
       });
     });
 

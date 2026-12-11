@@ -99,12 +99,14 @@ export type CodeRefus =
   | 'limite_horaire'
   | 'deja_une_image'
   | 'depot_indisponible'
+  | 'depot_en_cours'
   | 'confirmation_mal_reglee'
   | 'confirmation_indisponible'
   | 'contenu_different'
   | 'objet_introuvable'
   | 'stockage_indisponible'
   | 'depot_impossible'
+  | 'limite_lecture'
 
 export interface Refus {
   readonly code: CodeRefus
@@ -122,12 +124,16 @@ const TEXTES: Record<CodeRefus, [string, number]> = {
   limite_horaire: ['20 images par heure au plus', 429],
   deja_une_image: ['une seule image par message', 409],
   depot_indisponible: ['depot inconnu, deja confirme ou expire', 410],
+  // C3, verification du 04/12, point 2 : un depot de moins de 10 minutes (a
+  // l'horloge de la base) peut encore etre en cours sur un autre appareil.
+  depot_en_cours: ['depot peut-etre encore en cours, abandon refuse avant 10 minutes', 409],
   confirmation_mal_reglee: ['confirmation mal reglee', 503],
   confirmation_indisponible: ['confirmation indisponible', 503],
   contenu_different: ['le contenu n\'est pas du type annonce', 422],
   objet_introuvable: ['objet depose introuvable', 422],
   stockage_indisponible: ['stockage indisponible', 503],
   depot_impossible: ['depot impossible', 500],
+  limite_lecture: ['trop d\'images lues par le serveur dans l\'heure pour ce compte', 429],
 }
 
 export function refusDe(code: CodeRefus): Refus {
@@ -144,6 +150,7 @@ export function refusBase(erreur: { message?: string; code?: string } | null | u
   if (message.includes('ImageLimiteHoraire')) return refusDe('limite_horaire')
   if (message.includes('ImageDejaPourMessage')) return refusDe('deja_une_image')
   if (message.includes('ImageIntentionIndisponible')) return refusDe('depot_indisponible')
+  if (message.includes('ImageDepotEnCours')) return refusDe('depot_en_cours')
   if (message.includes('ImageConfirmationNonAutorisee')) return refusDe('confirmation_mal_reglee')
   if (message.includes('ImageParametresInvalides')) return refusDe('demande_invalide')
   if (message.includes('ImageNonAutorise') || message.includes('ImageMessageIntrouvable')) {
@@ -151,6 +158,52 @@ export function refusBase(erreur: { message?: string; code?: string } | null | u
   }
   if (erreur?.code === '42501') return refusDe('non_autorise')
   return refusDe('depot_impossible')
+}
+
+/// Reponse d'une base appelee par RPC : `{ data, error }`.
+export type ReponseRpc = { data: unknown; error: { message?: string; code?: string } | null }
+
+/// L'issue de l'action Edge `annuler` (revue adverse finale 3 du 04/12, point 1).
+/// `retirer` : la ligne est passee a « supprimee », les objets peuvent partir.
+export type IssueAnnulation =
+  | { retirer: true; corps: { annule: true } }
+  | { retirer: false; corps: { annule: false; abandon_pose?: true } }
+  | { retirer: false; refus: Refus }
+
+/// Abandon d'un depot par `annuler`, au nom de l'appelant. La RPC d'abandon
+/// passe d'abord. Si elle refuse un depot trop recent (ImageDepotEnCours), un
+/// client qui ne pose pas lui-meme l'intention (application d'avant la revue 2,
+/// encore en circulation, face a la nouvelle base) perdrait sa suppression :
+/// l'intention est alors posee par `message_image_poser_abandon`, avec le meme
+/// jeton et le meme controle d'auteur. Le depot est masque a son auteur et la
+/// purge le retire passe la borne ; rien n'est retire tout de suite.
+export async function annulerDepot(
+  appelerAnnuler: () => PromiseLike<ReponseRpc>,
+  appelerPoserAbandon: () => PromiseLike<ReponseRpc>,
+): Promise<IssueAnnulation> {
+  const annule = await appelerAnnuler()
+  if (annule.error) {
+    const refus = refusBase(annule.error)
+    if (refus.code !== 'depot_en_cours') return { retirer: false, refus }
+    const pose = await appelerPoserAbandon()
+    if (pose.error) return { retirer: false, refus: refusBase(pose.error) }
+    const lu = pose.data as Record<string, unknown> | null
+    if (lu?.etat === 'en_attente' && lu.abandon_demande === true) {
+      return { retirer: false, corps: { annule: false, abandon_pose: true } }
+    }
+    // Confirmee ou retiree entre-temps : rien d'abandonne ici.
+    return { retirer: false, corps: { annule: false } }
+  }
+  if (annule.data !== true) return { retirer: false, corps: { annule: false } }
+  return { retirer: true, corps: { annule: true } }
+}
+
+/// C3, verification du 04/12, point 2 : vrai quand l'age d'un depot, rendu par
+/// la base (`age_s` de message_image_lire_depot), est sous [bornes] secondes.
+/// Un age absent ou illisible ne bloque pas : la base refuse elle-meme
+/// (message_image_annuler, ImageDepotEnCours).
+export function depotTropRecent(ageS: unknown, borne = 600): boolean {
+  return typeof ageS === 'number' && Number.isFinite(ageS) && ageS < borne
 }
 
 function entier(v: unknown): number {
@@ -268,4 +321,147 @@ export async function purger(dep: DependancesPurge): Promise<BilanPurge> {
     if (faits.length === 0 || lot.length < LOT_PURGE) break
   }
   return bilan
+}
+
+// ============================================================
+// C3 PHOTOS DU CHAT (03/12/2026) : les octets par le serveur, en secours
+// ============================================================
+//
+// Constat du directeur en production : plus aucune photo du chat ne se peint,
+// ni chez l'expediteur ni chez le destinataire, anciennes comprises. Le serveur
+// rend bien les URL signees (`message-images-lecture` 200, objets confirmes) et
+// la bulle peint une image servie par un autre site, avec ou sans en-tete CORS
+// (Chromium, build release) : c'est le GET du NAVIGATEUR vers R2 qui n'aboutit
+// pas. Le secours lit l'objet cote serveur (meme chemin que la confirmation,
+// qui marche) et rend ses octets ; la premiere lecture de chaque appel sonde
+// aussi l'URL signee depuis le serveur, avec l'origine du navigateur, et
+// journalise la reponse de R2 (statut, code d'erreur, en-tete CORS) : la cause
+// exacte se lit ensuite dans les journaux de la fonction.
+
+/// Au plus 12 miniatures par appel de secours : 12 x 100 Ko = 1,2 Mo d'octets
+/// (1,6 Mo en base64), une seule demande pour toutes les bulles visibles.
+export const SECOURS_MINIATURES_MAX = 12
+
+export interface DemandeOctets {
+  /// Les images demandees (miniatures), ou une seule image complete.
+  readonly ids: readonly string[]
+  readonly complete: boolean
+}
+
+/// Lit `{ fil_id, octets: true, image_ids: [...] }` (miniatures) ou
+/// `{ fil_id, octets: true, image_id }` (image complete). Rend `null` pour
+/// une demande invalide (liste vide, trop longue, identifiant mal forme).
+export function lireDemandeOctets(corps: Record<string, unknown>): DemandeOctets | null {
+  if (corps.octets !== true) return null
+  if (corps.image_id !== undefined && corps.image_id !== null) {
+    const id = typeof corps.image_id === 'string' ? corps.image_id.trim().toLowerCase() : ''
+    return estUuid(id) ? { ids: [id], complete: true } : null
+  }
+  const liste = corps.image_ids
+  if (!Array.isArray(liste) || liste.length < 1 || liste.length > SECOURS_MINIATURES_MAX) return null
+  const ids: string[] = []
+  for (const v of liste) {
+    const id = typeof v === 'string' ? v.trim().toLowerCase() : ''
+    if (!estUuid(id)) return null
+    if (!ids.includes(id)) ids.push(id)
+  }
+  return { ids, complete: false }
+}
+
+/// Le `<Code>` d'une reponse d'erreur S3 / R2 (`SignatureDoesNotMatch`,
+/// `AccessDenied`, `NoSuchKey`...), ou `null`. Seulement des lettres, 64 au
+/// plus : rien d'autre de la reponse n'est journalise.
+export function codeErreurR2(xml: string): string | null {
+  const m = /<Code>([A-Za-z]{1,64})<\/Code>/.exec(xml)
+  return m ? m[1] : null
+}
+
+/// Une origine de navigateur sure a rejouer vers R2 (`https://hote[:port]`,
+/// ou `http://localhost[:port]`), sinon `null` : jamais un en-tete arbitraire.
+export function origineSure(origine: string | null): string | null {
+  if (!origine) return null
+  return /^https:\/\/[a-z0-9.-]{1,253}(:\d{1,5})?$/i.test(origine) ||
+      /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/i.test(origine)
+    ? origine
+    : null
+}
+
+/// Base64, par tranches (jamais `String.fromCharCode` sur 2 Mo d'un coup).
+export function enBase64(octets: Uint8Array): string {
+  let binaire = ''
+  const tranche = 0x8000
+  for (let i = 0; i < octets.length; i += tranche) {
+    binaire += String.fromCharCode(...octets.subarray(i, i + tranche))
+  }
+  return btoa(binaire)
+}
+
+/// C3 : le plafond des lectures d'octets (`message_images_octets_debit`, seau a
+/// fuite de 6 000 points par compte et par heure). `true` : permis. Une reponse autre que
+/// `true` ou `false` (base muette) est une panne, jamais un permis.
+export function verdictDebit(data: unknown): 'permis' | 'plafond' | 'panne' {
+  if (data === true) return 'permis'
+  if (data === false) return 'plafond'
+  return 'panne'
+}
+
+/// C3 : ce que le NAVIGATEUR a vu en lisant l'adresse signee, envoye par
+/// l'application dans `diag` (`http:403`, `erreur:ClientException`,
+/// `erreur:Timeout`...). Lettres, chiffres, `:`, `_`, `.` ou `-`, 40 au plus ;
+/// sinon `null` : jamais un texte libre dans les journaux.
+export function diagNavigateur(v: unknown): string | null {
+  return typeof v === 'string' && /^[A-Za-z0-9:_.-]{1,40}$/.test(v) ? v : null
+}
+
+
+/// C3 (revue du 04/12) : le debit d'un appel de secours, pondere par la taille
+/// (une miniature, 100 Ko au plus, vaut 1 point ; une image complete, 2 Mo au
+/// plus, vaut 20 points dans la base).
+export function debitDe(
+  complete: boolean,
+  nombre: number,
+): { p_miniatures: number; p_completes: number } {
+  return complete
+    ? { p_miniatures: 0, p_completes: 1 }
+    : { p_miniatures: nombre, p_completes: 0 }
+}
+
+/// C3 (revue du 04/12) : la sonde du serveur rejoue une adresse au plus une fois
+/// par [SONDE_INTERVALLE_MS] et par instance de la fonction ; elle n'est
+/// jamais attendue par la reponse.
+export const SONDE_INTERVALLE_MS = 60_000
+
+/// Vrai quand une sonde du serveur peut partir a [maintenant] (ms), la
+/// derniere etant partie a [derniere] (`null` : aucune).
+export function sondeDue(maintenant: number, derniere: number | null): boolean {
+  return derniere === null || maintenant - derniere >= SONDE_INTERVALLE_MS
+}
+
+/// C3 (revue du 04/12, point 3) : ce qu'une image du secours devient dans la
+/// reponse. Un objet ABSENT (404, vide, trop lourd) n'y figure pas : c'est un
+/// vide prouve. Une lecture de R2 en ECHEC (reseau, delai, reponse inattendue)
+/// est dite pour cette image, `erreur: 'lecture_passagere'` : le client la
+/// relira, et ne la retient jamais comme vide.
+export type EntreeSecours =
+  | { id: string; mime: string; octets_base64: string }
+  | { id: string; erreur: 'lecture_passagere' }
+  | null
+
+/// Lit une image du secours par [lire] (qui rend `null` pour un objet absent),
+/// sans jamais lever : voir [EntreeSecours].
+export async function entreeSecours(
+  id: string,
+  mime: string,
+  lire: () => Promise<{ octets: Uint8Array } | null>,
+): Promise<EntreeSecours> {
+  let objet: { octets: Uint8Array } | null
+  try {
+    objet = await lire()
+  } catch (e) {
+    // Trop lourd : la meme lecture echouera toujours, c'est un vide.
+    if ((e as { classe?: unknown })?.classe === 'validation') return null
+    return { id, erreur: 'lecture_passagere' }
+  }
+  if (!objet || objet.octets.length === 0) return null
+  return { id, mime, octets_base64: enBase64(objet.octets) }
 }

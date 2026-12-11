@@ -6,21 +6,28 @@
 // echoue et les reponses du questionnaire, gardees dans l'appareil, n'y sont
 // pas ; la personne repartait du debut. Le courriel porte aussi un code a 6
 // chiffres : saisi ici, dans le MEME navigateur, il ouvre la session sans
-// passer par un autre. La session ouverte, le routeur fait le reste (aucun
-// retour a l'ecran d'avant).
+// passer par un autre. La session ouverte, l'ecran la relit lui-meme et
+// demande au routeur la suite (L1-SESSION : sans attendre le flux).
 library;
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
+import '../../core/agent/recharger_adresse.dart';
 import '../../core/auth/service_auth.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/observabilite/journal_dev.dart';
+import '../../core/observabilite/supervision.dart';
+import '../../core/session/session_controleur.dart';
+import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
+import '../../core/widgets/lien_fleche.dart';
 import 'coquille_entree.dart';
 
 /// Le nombre de chiffres du code du courriel de connexion.
@@ -41,8 +48,15 @@ class SaisieCodeCourriel extends ConsumerStatefulWidget {
   const SaisieCodeCourriel({
     required this.courriel,
     this.surCarte = false,
+    this.codeSeul = false,
     super.key,
   });
+
+  /// INSCRIPTION-FACEBOOK (revue du pilote, 04/12/2026) : vrai dans le
+  /// navigateur d'une application (Facebook, Instagram), ou le code est le
+  /// seul chemin : le titre ne dit plus « Ou », l'aide ne parle plus du lien,
+  /// et l'echec demande un nouveau code.
+  final bool codeSeul;
 
   /// L'adresse a laquelle le courriel est parti.
   final String courriel;
@@ -57,6 +71,10 @@ class SaisieCodeCourriel extends ConsumerStatefulWidget {
   /// La cle du bouton de validation (tests).
   static const Key cleBouton = ValueKey<String>('connexion-code-valider');
 
+  /// La cle du lien « Recharger la page », apres un code accepte resté sans
+  /// suite (tests).
+  static const Key cleRecharger = ValueKey<String>('connexion-code-recharger');
+
   @override
   ConsumerState<SaisieCodeCourriel> createState() => _SaisieCodeState();
 }
@@ -64,10 +82,18 @@ class SaisieCodeCourriel extends ConsumerStatefulWidget {
 class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
   final TextEditingController _code = TextEditingController();
   bool _enCours = false;
+  bool _accepte = false;
   String? _erreur;
+
+  /// Vrai quand le code a ete accepte mais que l'ecran est encore la
+  /// [AppDelais.chargementProlonge] plus tard (relecture en echec et aucun
+  /// evenement de connexion) : la phrase et « Recharger la page » s'affichent.
+  bool _sansSuite = false;
+  Timer? _attenteSortie;
 
   @override
   void dispose() {
+    _attenteSortie?.cancel();
     _code.dispose();
     super.dispose();
   }
@@ -86,7 +112,9 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
   }
 
   Future<void> _valider() async {
-    if (_enCours) {
+    // L1-SESSION : apres un code accepte, plus aucun envoi. Le code a servi ;
+    // le renvoyer, c'est se le faire refuser (U08, 01/12/2026).
+    if (_enCours || _accepte) {
       return;
     }
     final String code = chiffresDuCode(_code.text);
@@ -102,19 +130,56 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
       await ref
           .read(serviceAuthProvider)
           .verifierCodeCourriel(widget.courriel, code);
-      // Session ouverte : le routeur emmene la personne la ou elle allait.
+      _accepte = true;
+      // L1-SESSION : si l'ecran est encore la dans 8 s, la personne n'attend
+      // pas un bouton qui tourne sans fin ; on lui dit quoi faire.
+      _attenteSortie = Timer(AppDelais.chargementProlonge, () {
+        if (mounted) {
+          setState(() => _sansSuite = true);
+        }
+      });
+      await _sortirApresCodeAccepte();
     } on AuthException {
       if (mounted) {
-        setState(() => _erreur = t.connexion.code.erreurCode);
+        setState(
+          () => _erreur = widget.codeSeul
+              ? t.connexion.code.erreurCodeSeul
+              : t.connexion.code.erreurCode,
+        );
       }
     } on Object {
       if (mounted) {
         setState(() => _erreur = t.connexion.code.erreurReseau);
       }
     } finally {
-      if (mounted) {
+      // Un code accepte garde le bouton en cours : il ne redevient jamais
+      // actif, l'ecran s'en va.
+      if (mounted && !_accepte) {
         setState(() => _enCours = false);
       }
+    }
+  }
+
+  /// L1-SESSION (audit A1, P0-A, 03/12/2026) : le code est accepte, la
+  /// session existe dans ce navigateur. On ne compte plus sur un evenement du
+  /// flux d'authentification pour quitter l'ecran (il pouvait ne jamais
+  /// venir) : la session est relue et publiee tout de suite, puis le routeur
+  /// redecide de la page (il emmene la personne la ou elle allait).
+  Future<void> _sortirApresCodeAccepte() async {
+    try {
+      await ref.read(sessionProvider.notifier).relireSession();
+    } on Object catch (e) {
+      // Le type seul : ni adresse, ni code, ni jeton.
+      final String type = e.runtimeType.toString();
+      journalDev('Code accepte, relecture de session en echec ($type).');
+      Supervision.miette(
+        categorie: 'session',
+        message: 'code_accepte_relecture_echec',
+        donnees: <String, Object?>{'type': type},
+      );
+    }
+    if (mounted) {
+      GoRouter.maybeOf(context)?.refresh();
     }
   }
 
@@ -127,11 +192,16 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
       children: <Widget>[
         Semantics(
           header: true,
-          child: Text(t.connexion.code.titre, style: textes.titleMedium),
+          child: Text(
+            widget.codeSeul
+                ? t.connexion.code.titreSeul
+                : t.connexion.code.titre,
+            style: textes.titleMedium,
+          ),
         ),
         Ecart.vSm,
         Text(
-          t.connexion.code.aide,
+          widget.codeSeul ? t.connexion.code.aideSeul : t.connexion.code.aide,
           style: palette.inkMuted.applyTo(
             textes.bodyMedium ?? const TextStyle(),
           ),
@@ -158,6 +228,22 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
           affirmee: widget.surCarte,
           pleineLargeur: true,
         ),
+        if (_sansSuite) ...<Widget>[
+          Ecart.vLg,
+          Semantics(
+            liveRegion: true,
+            child: Text(t.connexion.code.sansSuite, style: textes.bodyMedium),
+          ),
+          Ecart.vSm,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LienFleche(
+              key: SaisieCodeCourriel.cleRecharger,
+              libelle: t.connexion.controle.rechargerPage,
+              onPress: rechargerAdresse,
+            ),
+          ),
+        ],
       ],
     );
   }

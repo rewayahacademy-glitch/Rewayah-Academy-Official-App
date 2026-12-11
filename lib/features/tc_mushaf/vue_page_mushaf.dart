@@ -7,6 +7,10 @@ import '../../core/coran/service_coran.dart';
 import '../../core/coran/vue_lecteur.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/livres/moteur_livres.dart';
+import '../../core/livres/polices_livres.dart';
+import '../../core/mouvement/attente_apres_echec.dart';
+import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/tc_coran/etat_lecture_coran.dart';
 import '../../core/tc_coran/metrique_texte_coran.dart';
 import '../../core/tc_coran/moteur_mushaf.dart';
@@ -14,6 +18,7 @@ import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/tc_coran/port_layout_mushaf.dart';
 import '../../core/tc_coran/port_navigation_coran.dart';
 import '../../core/theme/app_color_pair.dart';
+import '../../core/theme/app_defilement.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
@@ -24,7 +29,9 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/rosace_verset.dart';
 import '../../core/widgets/skeleton.dart';
 import 'page_madina_15.dart';
+import 'page_non_arrivee.dart';
 import 'police_mushaf.dart';
+import 'preparation_pages_madina15.dart';
 import 'textes_lecteur_coran.dart';
 
 /// Le rendu « page du mushaf ».
@@ -139,6 +146,13 @@ class _FeuilleteurEtat extends ConsumerState<_Feuilleteur> {
       },
     );
 
+    // MUSHAF-FLUIDE (10/12/2026) : la physique native du feuilletage
+    // (`AppDefilement.feuilletage`), et une ouverture montee pendant le
+    // glisser hors de la vue composee au repos (`PageConstruiteAuRepos`).
+    return AppDefilement.feuilletage(context, child: _pages(context));
+  }
+
+  Widget _pages(BuildContext context) {
     return Directionality(
       // Le sens de lecture appartient au document, pas a l'application : on
       // tourne les pages d'un mushaf de la droite vers la gauche, meme quand
@@ -153,11 +167,18 @@ class _FeuilleteurEtat extends ConsumerState<_Feuilleteur> {
         onPageChanged: (int feuillet) => ref
             .read(lectureCoranProvider.notifier)
             .allerA(_pageDe(feuillet), origine: OrigineNavigation.personnelle),
-        itemBuilder: (BuildContext context, int feuillet) => OuvertureMushaf(
-          pageDeDroite: _pageDe(feuillet),
-          doublePage: widget.doublePage,
-          gouttiere: widget.gouttiere,
-        ),
+        // MUSHAF-FLUIDE : une ouverture montee pendant le glisser, hors de la
+        // vue, se compose au repos.
+        itemBuilder: (BuildContext context, int feuillet) =>
+            PageConstruiteAuRepos(
+              controleur: _controleur,
+              feuillet: feuillet,
+              child: OuvertureMushaf(
+                pageDeDroite: _pageDe(feuillet),
+                doublePage: widget.doublePage,
+                gouttiere: widget.gouttiere,
+              ),
+            ),
       ),
     );
   }
@@ -187,6 +208,15 @@ class OuvertureMushaf extends ConsumerWidget {
     final int? numeroGauche = doublePage
         ? GeometrieMushaf.pageDeGaucheDe(pageDeDroite)
         : null;
+    // Revue adverse finale (04/12, point 3) : une page en echec en cache se
+    // relit a l'arrivee.
+    return RelectureALArrivee(
+      pages: <int>[pageDeDroite, ?numeroGauche],
+      child: _corps(context, ref, numeroGauche),
+    );
+  }
+
+  Widget _corps(BuildContext context, WidgetRef ref, int? numeroGauche) {
     // Le texte KFGQPC va avec UthmanicHafs, et seulement avec elle : sans la
     // police, la page de Medine ne se dessine pas, la page du mushaf rend le
     // texte Tanzil simple en police arabe de l'application.
@@ -421,18 +451,24 @@ class _ContenuDePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // MA-TUTOIEMENT-1 : l'enrobage peut fournir ses phrases (vouvoiement).
     final TextesLecteurCoran? enrobage = TextesLecteurCoran.de(context);
-    return switch (vue.etat) {
+    final Widget contenu = switch (vue.etat) {
       // LIVRES-2 : la page (texte et mise en page) arrive du moteur des
       // livres ; pendant l'attente, le squelette, comme pour la police.
-      EtatLecteur.chargement => const Skeleton.texte(lignes: 6),
+      // CHARGEMENT-CODE-1 : passe 20 s sans reponse, la page est dite « pas
+      // arrivee », sans cause (A8).
+      EtatLecteur.chargement => AttentePageCoran(
+        page: vue.numero,
+        attente: const Skeleton.texte(lignes: 6),
+        onReessayer: () => relireSourcesDeLaPage(ref, vue.numero),
+        registre: registrePageNonArrivee(enrobage),
+      ),
+      // CHARGEMENT-CODE-1 (K-59) : une phrase vraie par cause.
       EtatLecteur.indisponible => EtatSansTexteLecteur(
-        EmptyState(
-          message: t.eleve.coran.indisponible,
-          invitation:
-              enrobage?.indisponibleDetail ?? t.eleve.coran.indisponibleDetail,
-          icone: AppIcons.horsLigne,
-          libelleAction: t.eleve.coran.reessayer,
-          onAction: () => relireSourcesDeLaPage(ref, vue.numero),
+        PageNonArrivee(
+          page: vue.numero,
+          cause: vue.causeEchec ?? CauseEchecPage.inconnue,
+          onReessayer: () => relireSourcesDeLaPage(ref, vue.numero),
+          registre: registrePageNonArrivee(enrobage),
         ),
       ),
       EtatLecteur.corpusAbsent => EtatSansTexteLecteur(
@@ -444,6 +480,13 @@ class _ContenuDePage extends ConsumerWidget {
       ),
       EtatLecteur.lecture => TexteDePage(vue: vue, largeur: largeur),
     };
+    // Revue finale (04/12, point F) : echec, attente, echec ne clignote pas.
+    return AttenteApresEchec(
+      identite: vue.numero,
+      estEchec: (Widget w) => w is EtatSansTexteLecteur,
+      estAttente: (Widget w) => w is AttentePageCoran,
+      child: contenu,
+    );
   }
 }
 
@@ -471,6 +514,10 @@ class TexteDePage extends ConsumerWidget {
     'mushaf-page-indisponible',
   );
 
+  static bool _estEchecPolice(Widget w) => w.key == cleCoranIndisponible;
+
+  static bool _estAttentePolice(Widget w) => w is Skeleton;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<bool> lecturePolice = ref.watch(
@@ -486,16 +533,62 @@ class TexteDePage extends ConsumerWidget {
     // dit ce qui manque et quoi faire (K-59). Pendant sa lecture, un squelette
     // plutot qu'un eclair de texte continu.
     if (vue.estMadina15 && !police) {
-      if (!lecturePolice.hasValue && !lecturePolice.hasError) {
-        return const Skeleton.texte(lignes: 6);
+      // Relance comprise : l'ancienne phrase d'echec ne reste pas a l'ecran.
+      if (policeEnLecture(lecturePolice)) {
+        return AttenteApresEchec(
+          identite: vue.numero,
+          estEchec: _estEchecPolice,
+          estAttente: _estAttentePolice,
+          child: const Skeleton.texte(lignes: 6),
+        );
       }
-      return EmptyState(
-        key: cleCoranIndisponible,
-        message: t.salle.coran.indisponible,
-        invitation: t.salle.coran.indisponibleDetail,
-        icone: AppIcons.rienAAfficher,
-        libelleAction: t.commun.reessayer,
-        onAction: () => ref.invalidate(policeMushafDisponibleProvider),
+      // Revue du 04/12, point 2 : la phrase suit le registre de l'enrobage
+      // (eleve au vouvoiement, eleve au tutoiement, enseignant), et
+      // « Reessayer » relance aussi la preparation, comme dans la salle.
+      final TextesLecteurCoran? enrobage = TextesLecteurCoran.de(context);
+      final bool eleve = enrobage?.pourEleve ?? false;
+      final bool vous = enrobage?.vouvoiement ?? false;
+      void relancerPolice() {
+        // Comme dans la salle : la lecture bloquee est abandonnee, puis la
+        // preparation des polices repart.
+        ref.read(chargeurLivresProvider).relancer();
+        PolicesLivres.relancer();
+        ref.invalidate(policeMushafDisponibleProvider);
+      }
+
+      // Revue adverse finale (04/12, point 5) : hors ligne d'abord, comme
+      // partout ailleurs. « Vous etes hors ligne », jamais « prevenez la
+      // direction » ; la preparation repart seule au retour du reseau.
+      if (ref.watch(horsLigneProvider).value ?? false) {
+        return AttenteApresEchec(
+          identite: vue.numero,
+          estEchec: _estEchecPolice,
+          estAttente: _estAttentePolice,
+          child: PageNonArrivee(
+            key: cleCoranIndisponible,
+            page: vue.numero,
+            cause: CauseEchecPage.reseau,
+            onReessayer: relancerPolice,
+            registre: registrePageNonArrivee(enrobage),
+          ),
+        );
+      }
+      return AttenteApresEchec(
+        identite: vue.numero,
+        estEchec: _estEchecPolice,
+        estAttente: _estAttentePolice,
+        child: EmptyState(
+          key: cleCoranIndisponible,
+          message: t.salle.coran.indisponible,
+          invitation: !eleve
+              ? t.salle.coran.indisponibleDetail
+              : vous
+              ? t.salle.coran.indisponibleDetailEleve
+              : t.salle.coran.indisponibleDetailEleveTu,
+          icone: AppIcons.rienAAfficher,
+          libelleAction: t.commun.reessayer,
+          onAction: relancerPolice,
+        ),
       );
     }
     if (vue.estMadina15 && police) {
@@ -705,8 +798,10 @@ class _PiedDePage extends ConsumerWidget {
     final AsyncValue<bool> lecture = ref.watch(policeMushafDisponibleProvider);
     // LIVRES-1 : pendant le chargement de la police, la composition n'est pas
     // dite indisponible ; seul un echec le dit.
-    final bool police =
-        lecture.value ?? (!lecture.hasValue && !lecture.hasError);
+    // Revue finale (04/12, point B) : pendant une relance de la police, la
+    // composition n'est pas dite « approchee » (`policeEnLecture`, comme le
+    // texte de la page) ; seul un echec le dit.
+    final bool police = policeEnLecture(lecture) || lecture.value == true;
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
 

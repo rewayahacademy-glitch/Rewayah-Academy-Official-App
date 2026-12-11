@@ -33,6 +33,16 @@ abstract final class AppMouvement {
   /// Passage d'une page a l'autre.
   static const Duration navigation = Duration(milliseconds: 220);
 
+  /// MUSHAF-FLUIDE (10/12/2026) : apres un tour de page du mushaf, le temps
+  /// laisse a l'animation du feuilletage (environ 700 ms, ressort de
+  /// `PageScrollPhysics`) avant de mesurer les pages voisines : la mesure ne
+  /// tombe jamais dans une image du tour.
+  static const Duration preparationPagesVoisines = Duration(milliseconds: 800);
+
+  /// MUSHAF-FLUIDE : entre deux pages voisines mesurees, une image libre : la
+  /// preparation ne bloque jamais l'ecran plus d'une page a la fois.
+  static const Duration preparationEntrePages = Duration(milliseconds: 50);
+
   /// Combien de temps un retour du navigateur colore la transition qui le
   /// suit : plus que la plus longue sortie de page (2/3 de 280 ms).
   static const Duration fenetreRetourNavigateur = Duration(milliseconds: 600);
@@ -60,6 +70,13 @@ abstract final class AppMouvement {
   /// des eleves (directeur, 29/11/2026 : la recherche partait en cours de
   /// frappe). La touche « Rechercher » du clavier part tout de suite.
   static const Duration delaiRecherche = Duration(milliseconds: 500);
+
+  /// C3 PHOTOS DU CHAT (03/12/2026) : les miniatures d'un fil dont l'adresse
+  /// ne se lit pas dans le navigateur se demandent au serveur ensemble ; une
+  /// bulle en echec attend au plus ce delai les autres bulles du meme fil
+  /// (consigne 29 : une demande groupee, jamais une par image). Deux images
+  /// a 60 Hz : invisible a l'oeil.
+  static const Duration regroupementSecoursImages = Duration(milliseconds: 32);
 
   /// Plafond absolu. Une animation plus longue que ca n'explique plus, elle
   /// fait attendre.

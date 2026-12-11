@@ -108,3 +108,27 @@ export async function sallesASurveiller(
     return []
   }
 }
+
+/// FERMETURE-15 (directeur, 03/12/2026) : avant de fermer une salle, le
+/// serveur inscrit la fin de la presence de chacun (`annoncer_fermeture_salle`,
+/// source `server`), sur le modele de « Quitter » (`quitter_salle`, source
+/// `user_action`). Sans elle, le webhook de sortie de chaque participant
+/// noterait toute la classe « deconnectee ». Les minutes de presence ne
+/// changent pas : elles sont bornees a la fin prevue (`presence_temps_reel`).
+///
+/// Rend une fonction a passer a `tenirFermeture` ; une erreur remonte a
+/// l'appelant, qui la consigne et ferme quand meme.
+export function annonceurDeFermeture(
+  service: SupabaseClient,
+): (salle: string, identites: string[]) => Promise<void> {
+  return async (salle: string, identites: string[]) => {
+    // Revue finale du 04/12 (point 8) : les identites que LiveKit voit dans
+    // la salle (l'identite EST le profile_id) ; la base ignore celles qui ne
+    // sont pas des profils.
+    const { error } = await service.rpc('annoncer_fermeture_salle', {
+      p_room_name: salle,
+      p_identites: identites,
+    })
+    if (error) throw new Error(error.message)
+  }
+}

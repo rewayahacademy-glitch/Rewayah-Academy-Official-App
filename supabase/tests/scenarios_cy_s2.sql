@@ -3,8 +3,8 @@
 -- Prenoms et noms FICTIFS ; aucun nom reel. Chaque cas est une sous-transaction annulee.
 --  0. installation : colonne et contrainte des minutes, table privee sous RLS, droits, catalogue.
 --  A. un creneau propose a la minute : valide (0, 15, 30, 45), enseignants comptes sur toutes les heures touchees, « meme
---     creneau » compare les minutes, acceptation qui garde la minute, aucune cle de regroupement a la minute (la classe
---     n'est jamais creee a la mauvaise heure), minute 0 acceptee : minutes_locales reste NULL.
+--     creneau » compare les minutes, acceptation qui garde la minute, une cle de regroupement a la minute depuis
+--     20261210216000 (la classe n'est jamais creee a la mauvaise heure), minute 0 acceptee : minutes_locales reste NULL.
 --  B. les reponses et les retraits des familles : UNE notification regroupee par evenement (nb, acceptees, refusees) ;
 --     apres lecture, la suivante en ouvre une autre.
 --  C. « attend depuis plus de 48 h » : une seule notification pour six demandes, jamais deux fois la meme ; le nombre
@@ -196,17 +196,26 @@ DO $cas$ DECLARE adm uuid; e uuid; e2 uuid; g uuid; d uuid; d2 uuid; r jsonb; l 
   SELECT x INTO s FROM pg_temp.suivi(e) x WHERE x ->> 'demande_id' = d::text;
   PERFORM pg_temp.verifier(s -> 'contre_proposition' = 'null'::jsonb AND s -> 'occurrences' -> 0 ->> 'minute' = '30',
     'apres reponse : plus d''autre creneau, occurrences a la minute : ' || s::text);
-  -- La direction lit la minute ; la demande a la minute n'a pas de cle : ni regroupement ni « Creer la classe ».
+  -- La direction lit la minute. HORAIRES-MINUTES classes (20261210216000) : la demande a la minute a une cle, faite des
+  -- instants de 18:30 ; seule de son creneau, elle n'ouvre pas « Creer la classe » (une seule famille).
   PERFORM pg_temp.redevenir_admin(adm);
   l := pg_temp.ligne_de(pg_temp.file('toutes'), d);
   PERFORM pg_temp.verifier(l -> 'creneau_famille' -> 'creneaux' -> 0 ->> 'minute' = '30'
-    AND l -> 'creneau_paris' -> 0 ->> 'minute' = '30' AND l ->> 'demandes_meme_creneau' IS NULL
+    AND l -> 'creneau_paris' -> 0 ->> 'minute' = '30' AND (l ->> 'demandes_meme_creneau')::integer = 1
     AND NOT (l -> 'gestes' ? 'creer_classe_depuis_demandes'), 'ligne a la minute : ' || l::text);
-  PERFORM pg_temp.verifier((SELECT v.cle IS NULL AND v.jeton IS NOT NULL FROM private.cy_vivantes(NULL, NULL, NULL, NULL) v WHERE v.id = d),
-    'jeton decale, aucune cle');
-  r := pg_temp.q(pg_catalog.format('SELECT public.creer_classe_depuis_demandes(%L, NULL, NULL, %L, %L)',
-         ARRAY[d], 'classe a la minute', gen_random_uuid()));
-  PERFORM pg_temp.verifier(r ->> 'code' = 'creneaux_differents', 'jamais une classe a la mauvaise heure : ' || r::text);
+  PERFORM pg_temp.verifier((SELECT v.cle IS NOT NULL AND v.jeton IS NOT NULL FROM private.cy_vivantes(NULL, NULL, NULL, NULL) v WHERE v.id = d),
+    'jeton decale, et une cle');
+  -- Jamais une classe a la mauvaise heure : creee depuis cette demande, elle est a 18:30 (essai annule).
+  BEGIN
+    r := pg_temp.q(pg_catalog.format('SELECT public.creer_classe_depuis_demandes(%L, NULL, NULL, %L, %L)',
+           ARRAY[d], 'classe a la minute', gen_random_uuid()));
+    PERFORM pg_temp.verifier((r ->> 'ok')::boolean
+      AND (SELECT g.hour_local = 18 AND g.minute_local = 30 FROM public.groupes g
+            WHERE g.id = (r -> 'donnees' -> 'classe' ->> 'id')::uuid), 'jamais une classe a la mauvaise heure : ' || r::text);
+    RAISE EXCEPTION 'HMC_ANNULER';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'HMC_ANNULER' THEN RAISE; END IF;
+  END;
   PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM public.demandes_horaires_famille WHERE id = d AND groupe_id IS NOT NULL),
     'la demande reste sans classe');
   -- Une seconde famille a la meme minute : meme jeton (les places se comptent a la minute).

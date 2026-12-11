@@ -114,6 +114,9 @@ class _LienPaysVersementState extends ConsumerState<LienPaysVersement> {
       context,
       titre: t.recrutement.portail.paysVersementTitre,
       panneauLateral: true,
+      // FLUIDITE-2 : la liste des pays se filtre a la frappe ; au telephone,
+      // la feuille garde sa hauteur.
+      hauteurPleine: true,
       constructeur: (BuildContext contexte) =>
           _ContenuVersement(saisie: saisie),
       // Le bouton reste dans le pied du panneau : jamais sous la liste.
@@ -338,6 +341,7 @@ class _ContenuVersement extends ConsumerWidget {
           Ecart.vSm,
           ChoixAvecRecherche(
             cle: 'pays-versement-portail',
+            alignerEnHaut: true,
             courants: <ElementChoix>[
               for (final String c in paysCourants)
                 if (parCode[c] case final ElementChoix e) e,

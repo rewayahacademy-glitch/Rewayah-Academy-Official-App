@@ -11,6 +11,7 @@ import { ARABE } from './modeles_ar.ts'
 import { ESPAGNOL } from './modeles_es.ts'
 import { PORTUGAIS } from './modeles_pt.ts'
 import type { Fabrique, LangueEcrite, Ligne } from './outils.ts'
+import { blocGuide, GUIDE, GUIDE_FR } from './outils.ts'
 
 export type { LangueEcrite, Ligne }
 export { FRANCAIS }
@@ -46,7 +47,7 @@ export function rendre(l: Ligne, langue = 'fr'): Rendu {
   const m = fabrique ?? FRANCAIS.modeles[l.modele]
   if (!m) throw new Error(`modele inconnu : ${l.modele}`)
   const langueDuTexte = libre ? source : (fabrique !== undefined ? langue : 'fr')
-  const c = m(d)
+  const c = avecGuide(l.modele, m(d), base)
   const jeton = typeof d.jeton_desinscription === 'string' ? d.jeton_desinscription : null
   // Les chrome (raison, desinscription) suivent la langue du texte rendu.
   const chrome = libre ? (LANGUES[source] ?? FRANCAIS) : base
@@ -68,3 +69,31 @@ export function rendre(l: Ligne, langue = 'fr'): Rendu {
 }
 
 export const modelesConnus = Object.keys(MODELES)
+
+/// C4 CANDIDATS (directeur, 03/12/2026 : « Le lien du guide doit etre dans les e-mails qu'ils recoivent ») : les courriels
+/// ecrits a un candidat enseignant (ou a la personne invitee a le devenir, ou au candidat tout juste accueilli). Chacun
+/// porte la ligne du guide, dans sa langue, posee ici une fois pour toutes les langues ; un modele qui la pose lui-meme
+/// (`candidature_recue`, dont le guide est le bouton) ne la recoit pas une seconde fois.
+/// Hors liste, et pourquoi : `attente_candidat` (texte valide mot pour mot le 24/10, campagne close le 29/10, plus
+/// aucun envoi) ; `entretien_rappel_direction` et `message_candidat_recu` (ecrits a la direction).
+//
+// Revue du 03/12/2026 (arbitrage du pilote) : lien_inscription, invitation_candidat_importe et invitation_enseignant n'ont
+// PAS le guide. Leurs destinataires n'ont pas encore de compte : le guide ne leur ouvre pas (connexion et accords exiges),
+// et le lien leur ferait perdre leur code d'invitation (l'adresse du guide ne porte ni code ni candidature=1). Le guide
+// reviendra dans ces trois courriels quand public.lire_guide_public sera allumee, avec un lien public.
+export const MODELES_CANDIDAT: readonly string[] = [
+  'candidature_recue', 'retenu_entretien', 'entretien_creneau_ouvert', 'entretien_reserve', 'entretien_rappel',
+  'entretien_tenu', 'entretien_a_replanifier', 'compte_enseignant_valide',
+]
+
+/// Ajoute la ligne du guide a un courriel de candidat : avant la premiere note qui suit le bouton (le geste principal reste
+/// en tete), sinon, pour une lettre, avant la benediction et la signature, sinon a la fin.
+export function avecGuide(modele: string, c: Omit<Contenu, 'raison'>, langue: LangueEcrite): Omit<Contenu, 'raison'> {
+  if (!MODELES_CANDIDAT.includes(modele)) return c
+  if (c.blocs.some((b) => (b.type === 'lien' || b.type === 'bouton') && b.href === GUIDE)) return c
+  const bloc = blocGuide(langue.guide ?? GUIDE_FR)
+  const bouton = c.blocs.findIndex((b) => b.type === 'bouton')
+  const note = c.blocs.findIndex((b, i) => b.type === 'note' && i > bouton)
+  const place = note >= 0 ? note : c.lettre && c.blocs.length >= 2 ? c.blocs.length - 2 : c.blocs.length
+  return { ...c, blocs: [...c.blocs.slice(0, place), bloc, ...c.blocs.slice(place)] }
+}

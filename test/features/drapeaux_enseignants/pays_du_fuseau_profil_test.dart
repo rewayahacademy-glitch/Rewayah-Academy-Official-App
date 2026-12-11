@@ -225,6 +225,8 @@ void main() {
       // Le composant lui-meme.
       'lib/core/widgets/pays_enseignant.dart',
       'lib/features/compte/informations_page.dart',
+      // NOS-ENSEIGNANTS : la fiche d'une personne (detail de profil).
+      'lib/features/nos_enseignants/fiche_enseignant_vitrine_page.dart',
       // La galerie de developpement (derriere GALERIE, jamais en production).
       'lib/features/_dev/galerie/catalogue_galerie.dart',
     };

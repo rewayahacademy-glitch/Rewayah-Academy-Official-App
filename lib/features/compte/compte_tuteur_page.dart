@@ -29,6 +29,8 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/page_compte.dart';
 import '../../core/widgets/status_pill.dart';
 import '../foyer/photo_eleve.dart';
+import '../nos_enseignants/ligne_nos_enseignants.dart';
+import '../nos_enseignants/routes_nos_enseignants.dart';
 import 'carte_rubriques.dart' show SurfaceCarte;
 import 'donnees_compte.dart';
 import 'ligne_matricule.dart';
@@ -177,6 +179,13 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
               libelle: t.compte.profils,
               legende: t.compte.profilsDetail,
               onPress: () => aller(Routes.tuteurFoyer),
+            ),
+            // NOS-ENSEIGNANTS (directeur, 03/12/2026) : la page des
+            // enseignants de l'academie et des candidats en cours.
+            ?ligneNosEnseignants(
+              context,
+              ref,
+              chemin: RoutesNosEnseignants.listeTuteur,
             ),
             // Le meme flux que le Foyer (`?pour=moi`), jamais une copie ;
             // masque quand le profil existe deja.

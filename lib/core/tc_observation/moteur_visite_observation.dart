@@ -47,6 +47,7 @@ class EtatVisiteObservation {
     this.fin,
     this.budgetIncertain = false,
     this.sortieConfirmee = true,
+    this.ouvertureUtc,
   });
 
   /// L'etat au repos.
@@ -94,6 +95,11 @@ class EtatVisiteObservation {
   /// doit fermer un quota.
   final bool sortieConfirmee;
 
+  /// C1-FENETRE : l'heure d'ouverture que le serveur rend avec un refus
+  /// `hors_fenetre` d'une seance a venir ; l'ecran dit « La salle ouvre a
+  /// HH:MM » au lieu de « pas ouverte a cette heure ».
+  final DateTime? ouvertureUtc;
+
   /// Le meme etat, avec quelques champs changes.
   EtatVisiteObservation copieAvec({
     PhaseVisite? phase,
@@ -106,6 +112,7 @@ class EtatVisiteObservation {
     FinDeVisite? fin,
     bool? budgetIncertain,
     bool? sortieConfirmee,
+    DateTime? ouvertureUtc,
   }) => EtatVisiteObservation(
     phase: phase ?? this.phase,
     visite: visite ?? this.visite,
@@ -117,6 +124,7 @@ class EtatVisiteObservation {
     fin: fin ?? this.fin,
     budgetIncertain: budgetIncertain ?? this.budgetIncertain,
     sortieConfirmee: sortieConfirmee ?? this.sortieConfirmee,
+    ouvertureUtc: ouvertureUtc ?? this.ouvertureUtc,
   );
 }
 
@@ -220,6 +228,7 @@ class MoteurVisiteObservation {
           phase: PhaseVisite.refusee,
           motifRefus: resultat.motifRefus,
           budget: resultat.budget,
+          ouvertureUtc: resultat.ouvertureUtc,
         ),
       );
       return;

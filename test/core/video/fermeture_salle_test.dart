@@ -17,10 +17,10 @@ import 'package:rewayah_academy/core/video/service_video.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/features/salle/vue_salle.dart';
 
-AccesSalle _acces(String role, {bool publier = true}) =>
+AccesSalle _acces(String role, {bool publier = true, String jeton = 'jeton'}) =>
     AccesSalle.depuisJson(<String, dynamic>{
       'ws_url': 'wss://exemple',
-      'token': 'jeton',
+      'token': jeton,
       'room_name': 'salle',
       'provider': 'cloud',
       'role': role,
@@ -321,7 +321,7 @@ void main() {
         veille.finPorteUtc = debut.add(const Duration(minutes: 10));
         temps.elapse(const Duration(minutes: 10));
         expect(demandes, 0);
-        temps.elapse(VeilleFermeture.delaiPremiereDemande);
+        temps.elapse(VeilleFermeture.margeFin);
         expect(demandes, 1);
         temps.elapse(VeilleFermeture.ecartApresLaFin);
         expect(demandes, 2);
@@ -329,6 +329,58 @@ void main() {
         veille.arreter();
         temps.elapse(const Duration(minutes: 10));
         expect(demandes, 2);
+      });
+    });
+
+    test('FERMETURE-15 : demandee trop tot (horloge en avance), la '
+        'verification revient a l\'heure que le serveur annonce', () {
+      fakeAsync((FakeAsync temps) {
+        final List<Duration> instants = <Duration>[];
+        final DateTime debut = DateTime.utc(2026, 11, 11, 12);
+        int appels = 0;
+        final VeilleFermeture veille = VeilleFermeture((AccesSalle _) async {
+          instants.add(temps.elapsed);
+          appels++;
+          // Premier appel : le serveur dit qu'il reste 3 s avant la coupure.
+          return appels == 1 ? 3 : null;
+        }, maintenant: () => debut.add(temps.elapsed));
+        veille.observer(acces: _acces('student'), enseignantPresent: true);
+        veille.finPorteUtc = debut.add(const Duration(minutes: 1));
+        temps.elapse(const Duration(minutes: 1) + VeilleFermeture.margeFin);
+        expect(instants, <Duration>[
+          const Duration(minutes: 1) + VeilleFermeture.margeFin,
+        ]);
+        temps.elapse(const Duration(seconds: 3) + VeilleFermeture.margeFin);
+        expect(instants.length, 2, reason: 'redemandee a l\'heure annoncee');
+        veille.arreter();
+      });
+    });
+
+    test('FERMETURE-15 (revue du 04/12) : apres la coupure, des dizaines de '
+        'reconstructions qui reposent la meme heure a quelques microsecondes '
+        'pres ne declenchent qu\'une demande par periode', () {
+      fakeAsync((FakeAsync temps) {
+        int demandes = 0;
+        final DateTime debut = DateTime.utc(2026, 11, 11, 12);
+        final VeilleFermeture veille = VeilleFermeture((AccesSalle _) async {
+          demandes++;
+          return null;
+        }, maintenant: () => debut.add(temps.elapsed));
+        veille.observer(acces: _acces('teacher'), enseignantPresent: true);
+        final DateTime fin = debut.add(const Duration(minutes: 1));
+        veille.finPorteUtc = fin;
+        temps.elapse(const Duration(minutes: 1) + VeilleFermeture.margeFin);
+        expect(demandes, 1);
+        // Trente secondes de reconstructions, une par seconde, chacune avec
+        // l'heure convertie a nouveau (ecart de quelques microsecondes).
+        for (int i = 1; i <= 30; i++) {
+          veille.finPorteUtc = fin.add(Duration(microseconds: i * 37));
+          temps.elapse(const Duration(seconds: 1));
+        }
+        expect(demandes, 1, reason: 'aucune demande de plus dans la periode');
+        temps.elapse(VeilleFermeture.ecartApresLaFin);
+        expect(demandes, 2, reason: 'une demande par minute');
+        veille.arreter();
       });
     });
 
@@ -347,6 +399,241 @@ void main() {
         veille.finPorteUtc = debut;
         temps.elapse(const Duration(hours: 1));
         expect(demandes, 0, reason: 'hors salle');
+      });
+    });
+  });
+
+  group('FERMETURE-15, point 10 : un refus definitif arrete tout', () {
+    test('le 403 de verifier_salle : definitif seulement sur un motif de la '
+        'liste blanche ; sans motif, motif inconnu, acces suspendu, compte '
+        'invalide, reseau, 5xx, 409 et 401 sont passagers', () {
+      expect(
+        refusDefinitifDeVerification(403, <String, dynamic>{
+          'error': 'acces a la salle refuse',
+          'motif': 'terminee',
+          'salle': 'ouverte',
+        }),
+        isTrue,
+      );
+      for (final String motif in motifsDefinitifs) {
+        expect(
+          refusDefinitifDeVerification(403, <String, dynamic>{'motif': motif}),
+          isTrue,
+          reason: motif,
+        );
+      }
+      expect(
+        motifsDefinitifs,
+        containsAll(<String>[
+          'terminee',
+          'annulee',
+          'seance_reportee',
+          'non_inscrit',
+          'sorti',
+          'observation_terminee',
+          'acces_perdu',
+          'titulaire_entre',
+          'remplacant_entre',
+        ]),
+      );
+      expect(refusDefinitifDeVerification(403, null), isFalse);
+      expect(
+        refusDefinitifDeVerification(403, '<html>403 Forbidden</html>'),
+        isFalse,
+        reason: 'corps d\'une passerelle',
+      );
+      for (final String motif in <String>[
+        motifPasEncoreOuverte,
+        'acces_suspendu',
+        'compte_invalide',
+        'motif_inconnu',
+      ]) {
+        expect(
+          refusDefinitifDeVerification(403, <String, dynamic>{'motif': motif}),
+          isFalse,
+          reason: motif,
+        );
+      }
+      for (final int statut in <int>[401, 409, 500, 502, 503]) {
+        expect(
+          refusDefinitifDeVerification(statut, <String, dynamic>{
+            'motif': 'terminee',
+          }),
+          isFalse,
+        );
+      }
+    });
+
+    test('un 403 sans motif : personne ne sort, la demande est refaite avec '
+        'recul', () {
+      fakeAsync((FakeAsync temps) {
+        int demandes = 0;
+        int fins = 0;
+        final DateTime debut = DateTime.utc(2026, 12, 3, 16);
+        // Le service rend `null` sur un 403 qui n'est pas definitif.
+        final VeilleFermeture veille = VeilleFermeture(
+          (AccesSalle _) async {
+            demandes++;
+            return null;
+          },
+          maintenant: () => debut.add(temps.elapsed),
+        )..surFinDefinitive = () => fins++;
+        veille.observer(acces: _acces('teacher'), enseignantPresent: true);
+        veille.finPorteUtc = debut;
+        temps.elapse(VeilleFermeture.margeFin);
+        expect(demandes, 1);
+        temps.elapse(VeilleFermeture.ecartApresLaFin);
+        expect(demandes, 2);
+        temps.elapse(VeilleFermeture.ecartApresLaFin);
+        expect(demandes, 2, reason: 'recul : deux minutes cette fois');
+        temps.elapse(VeilleFermeture.ecartApresLaFin);
+        expect(demandes, 3);
+        expect(fins, 0, reason: 'personne ne sort');
+        veille.arreter();
+      });
+    });
+
+    test('un 403 « seance close » a la coupure : zero nouvelle demande, '
+        'jamais, et le moteur est prevenu une fois', () {
+      fakeAsync((FakeAsync temps) {
+        int demandes = 0;
+        int fins = 0;
+        final DateTime debut = DateTime.utc(2026, 12, 3, 16);
+        final VeilleFermeture veille = VeilleFermeture(
+          (AccesSalle _) async {
+            demandes++;
+            throw const FinDefinitiveSalle('terminee');
+          },
+          maintenant: () => debut.add(temps.elapsed),
+        )..surFinDefinitive = () => fins++;
+        final AccesSalle acces = _acces('teacher');
+        veille.observer(acces: acces, enseignantPresent: true);
+        veille.finPorteUtc = debut.add(const Duration(minutes: 1));
+        temps.elapse(const Duration(minutes: 1) + VeilleFermeture.margeFin);
+        expect(demandes, 1);
+        expect(fins, 1);
+        // Trois heures et demie, comme la seance 05deefe6 du 03/12.
+        temps.elapse(const Duration(hours: 3, minutes: 30));
+        expect(demandes, 1, reason: 'zero nouvelle demande');
+        // Meme une sortie puis une nouvelle entree dans la meme seance ne
+        // redemande rien.
+        veille.arreter();
+        veille.observer(acces: acces, enseignantPresent: false);
+        veille.finPorteUtc = debut;
+        temps.elapse(const Duration(hours: 1));
+        expect(demandes, 1);
+        expect(fins, 1);
+        veille.arreter();
+      });
+    });
+
+    test('revue adverse (I) : sorti, puis readmis avec un nouveau jeton : '
+        'la veille reprend pour cette seance', () {
+      fakeAsync((FakeAsync temps) {
+        int demandes = 0;
+        bool refuser = true;
+        final DateTime debut = DateTime.utc(2026, 12, 3, 16);
+        final VeilleFermeture veille = VeilleFermeture((AccesSalle _) async {
+          demandes++;
+          if (refuser) throw const FinDefinitiveSalle('sorti');
+          return null;
+        }, maintenant: () => debut.add(temps.elapsed));
+        veille.observer(acces: _acces('student'), enseignantPresent: false);
+        temps.elapse(const Duration(seconds: 6));
+        expect(demandes, 1);
+        // Le meme jeton : toujours rien.
+        veille.observer(acces: _acces('student'), enseignantPresent: true);
+        veille.observer(acces: _acces('student'), enseignantPresent: false);
+        temps.elapse(const Duration(minutes: 2));
+        expect(demandes, 1);
+        // Readmis : un nouveau jeton pour la meme seance.
+        refuser = false;
+        veille.observer(acces: null, enseignantPresent: false);
+        veille.observer(
+          acces: _acces('student', jeton: 'jeton-readmis'),
+          enseignantPresent: false,
+        );
+        temps.elapse(const Duration(seconds: 6));
+        expect(demandes, 2, reason: 'la veille reprend apres la readmission');
+        veille.arreter();
+      });
+    });
+
+    test('l\'eleve sans enseignant recoit le meme refus : zero nouvelle '
+        'demande', () {
+      fakeAsync((FakeAsync temps) {
+        int demandes = 0;
+        final VeilleFermeture veille = VeilleFermeture((AccesSalle _) async {
+          demandes++;
+          throw const FinDefinitiveSalle();
+        });
+        veille.observer(acces: _acces('student'), enseignantPresent: false);
+        temps.elapse(const Duration(hours: 2));
+        expect(demandes, 1);
+        veille.arreter();
+      });
+    });
+
+    test('revue adverse (C) : apres un echec, un evenement de LiveKit ne '
+        'relance pas la demande avant le recul', () {
+      fakeAsync((FakeAsync temps) {
+        final List<Duration> instants = <Duration>[];
+        final DateTime debut = DateTime.utc(2026, 12, 3, 16);
+        final VeilleFermeture veille = VeilleFermeture((AccesSalle _) async {
+          instants.add(temps.elapsed);
+          throw StateError('503');
+        }, maintenant: () => debut.add(temps.elapsed));
+        veille.observer(acces: _acces('teacher'), enseignantPresent: true);
+        veille.finPorteUtc = debut;
+        temps.elapse(const Duration(seconds: 2));
+        expect(instants, hasLength(1));
+        // Une rafale d'evenements pendant les 59 secondes du recul.
+        for (int i = 0; i < 50; i++) {
+          veille.observer(acces: _acces('teacher'), enseignantPresent: true);
+          temps.elapse(const Duration(seconds: 1));
+        }
+        expect(instants, hasLength(1));
+        temps.elapse(const Duration(seconds: 10));
+        expect(instants, hasLength(2));
+        veille.arreter();
+      });
+    });
+
+    test('une panne passagere : recul progressif, plafond, puis silence', () {
+      fakeAsync((FakeAsync temps) {
+        final List<Duration> instants = <Duration>[];
+        final DateTime debut = DateTime.utc(2026, 12, 3, 16);
+        final VeilleFermeture veille = VeilleFermeture((AccesSalle _) async {
+          instants.add(temps.elapsed);
+          throw StateError('503');
+        }, maintenant: () => debut.add(temps.elapsed));
+        veille.observer(acces: _acces('teacher'), enseignantPresent: true);
+        veille.finPorteUtc = debut;
+        temps.elapse(const Duration(hours: 4));
+        final List<Duration> ecarts = <Duration>[
+          for (int i = 1; i < instants.length; i++)
+            instants[i] - instants[i - 1],
+        ];
+        expect(instants, hasLength(VeilleFermeture.demandesSansReponseMax));
+        // Revue adverse du 04/12 (C) : 8 echecs, puis 100 evenements de
+        // participants (chacun repasse par observer) : 0 nouvelle demande.
+        for (int i = 0; i < 100; i++) {
+          veille.observer(
+            acces: _acces('teacher'),
+            enseignantPresent: i.isEven,
+          );
+          temps.elapse(const Duration(seconds: 1));
+        }
+        temps.elapse(const Duration(hours: 1));
+        expect(instants, hasLength(VeilleFermeture.demandesSansReponseMax));
+        expect(ecarts.first, VeilleFermeture.ecartApresLaFin);
+        expect(ecarts[1], VeilleFermeture.ecartApresLaFin * 2);
+        expect(ecarts.last, VeilleFermeture.plafondRecul);
+        for (int i = 1; i < ecarts.length; i++) {
+          expect(ecarts[i] >= ecarts[i - 1], isTrue);
+          expect(ecarts[i] <= VeilleFermeture.plafondRecul, isTrue);
+        }
+        veille.arreter();
       });
     });
   });

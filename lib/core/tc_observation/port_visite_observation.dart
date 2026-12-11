@@ -19,12 +19,14 @@ class ResultatEntreeObservation {
     this.motifRefus,
     this.visite,
     this.budget,
+    this.ouvertureUtc,
   });
 
   /// Lit la reponse du serveur.
   factory ResultatEntreeObservation.depuisJson(Map<String, dynamic> json) {
     final Object? visite = json['visite'];
     final Object? budget = json['budget'];
+    final Object? ouverture = json['ouverture_utc'];
     return ResultatEntreeObservation(
       autorise: json['autorise'] as bool? ?? false,
       motifRefus: MotifRefusObservation.depuisSql(
@@ -35,6 +37,9 @@ class ResultatEntreeObservation {
           : null,
       budget: budget is Map<String, dynamic>
           ? BudgetObservation.depuisJson(budget)
+          : null,
+      ouvertureUtc: ouverture is String
+          ? DateTime.tryParse(ouverture)?.toUtc()
           : null,
     );
   }
@@ -50,6 +55,11 @@ class ResultatEntreeObservation {
 
   /// Ce qui reste apres cette entree.
   final BudgetObservation? budget;
+
+  /// C1-FENETRE (relecture du pilote, 03/12/2026) : l'heure a laquelle la
+  /// salle ouvre, rendue par le serveur avec un refus `hors_fenetre` quand la
+  /// seance est encore a venir (debut - 5 pour un cours) ; `null` sinon.
+  final DateTime? ouvertureUtc;
 }
 
 /// L'ouverture et la fermeture d'un intervalle d'observation.

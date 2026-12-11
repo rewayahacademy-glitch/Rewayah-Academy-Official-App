@@ -4,6 +4,10 @@ Application de cours de Coran en visio par **classes stables** (groupe, horaire 
 enseignant attitré). Remise à plat documentaire du 23 septembre 2026 : les seules
 spécifications actives sont dans `docs/current/`. Tout le reste est archivé.
 
+## PAUSE (directeur, 04/12/2026) : rien de nouveau avant le jeudi 10/12/2026, sauf ordre « réactiver »
+
+Tout ce qui n'est pas commencé attend le jeudi 10/12/2026 ou l'ordre du directeur. Seul chantier ouvert : **les inscriptions bloquées et la relance des comptes sans profil** (non prouvé réglé : 71 comptes sans profil lus le 04/12). La liste complète, pour ne rien perdre : `docs/current/EN-PAUSE-JUSQU-A-JEUDI-2026-12-10.md`.
+
 ## Mission en cours, décision du directeur du 24/10/2026 : Boucle 1 avant tout
 
 Tant que `docs/current/BOUCLE-1_PLAN_2026-10-24.md` n'a pas ses quatre phrases vraies, ce plan
@@ -31,6 +35,7 @@ boucle ou répète une erreur passée, l'agent le dit avant d'obéir, avec le fa
 
 | Tâche | Lire |
 | :--- | :--- |
+| **Refonte des espaces à partir des maquettes (directeur, 04/12/2026) : on garde TOUS les détails existants (couleur de chaque profil, paiement, navigation et ses spécificités…), on ne prend des maquettes que le layout et le style global** | `docs/current/REFONTE-ESPACES/LOTS-MAQUETTES-SUITE-2026-12-04.md` |
 | **Drapeaux (directeur, 03/12/2026, remplace les règles précédentes du même jour) : aucun drapeau sur un avatar ; un seul drapeau, celui du pays du fuseau horaire de la personne, et seulement dans le détail d'un profil** | `docs/current/DECISION-DRAPEAUX-2026-12-03.md` (correspondance fuseau IANA vers pays, cas sans drapeau, pays écrit en toutes lettres) |
 | **INTERDIT PARTOUT (directeur, 03/12/2026) : la « lèvre » (barre ou bordure de couleur sur un seul côté d'une carte, d'une ligne, d'un bandeau ou d'un élément actif) et tout motif générique d'IA ; et rien ne se déplace sans son ordre (« son emplacement actuel est bon ce sont les détails que j'ai cités qui grincent »)** | `docs/current/DECISION-ANTI-GENERIQUE-2026-12-03.md` : la liste des motifs interdits et leur remplacement, le tableau obligatoire « Ce qui bouge par rapport à l'application actuelle » avec la phrase du directeur, le contrôle avant de dire qu'un écran est fini. À lire avant toute maquette, tout écran, tout composant, tout courriel |
 | **ALERTE (directeur, 01/12/2026 : « Pour tout ce qui reste à faire, il faut le mettre sur GitHub pour les prochains agents ») : ce qui reste à faire, dans l'ordre ; en tête, créer une classe et placer des élèves SANS enseignant (aujourd'hui impossible), puis la salle et la vidéo (coûts), les documents, et l'harmonisation des parcours élève, enseignant, direction de l'inscription à la création de classe** | `docs/current/RESTE-A-FAIRE-2026-12-01.md`, puis `docs/current/GESTION-CLASSES/CYCLE-DEMANDE-CRENEAU.md` (le cycle complet d'une demande de créneau : la référence de toute fonctionnalité qui touche la vitrine, les demandes, les notifications) et `docs/current/GESTION-CLASSES/VT-STOCK.md`. Règle du directeur (01/12) : une vision globale de chaque fonctionnalité (famille, enseignant, direction, notifications, volumes) AVANT tout code |
@@ -132,7 +137,10 @@ flutter test
 dart run tool/verifier_jetons.dart
 dart run tool/verifier_branchement.dart
 dart run tool/verifier_conversations.dart
+dart run tool/trier_libelles_sources.dart --verifier
 ```
+
+`tool/libelles_sources.json` est trié par clé (#833) : après un ajout, `dart run tool/trier_libelles_sources.dart` ; en cas de conflit de fusion sur ce fichier, prendre la version de `main` puis `dart run tool/trier_libelles_sources.dart --union <version de la PR>`.
 
 `verifier_branchement` (décision du 01/11/2026, `docs/current/DECISION-BRANCHEMENT-2026-11-01.md`) :
 aucun fichier de `lib/` sans chemin depuis `lib/main.dart`, hors `tool/branchement_tolere.txt`, qui

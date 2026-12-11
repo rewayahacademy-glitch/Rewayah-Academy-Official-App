@@ -217,97 +217,104 @@ class _TelephoneEtapeState extends ConsumerState<TelephoneEtape> {
 }
 
 /// Ouvre la liste des pays, avec une recherche en tete ; rend le code choisi.
-Future<String?> choisirPays(BuildContext context, String? choisi) =>
-    AppBottomSheet.ouvrir<String>(
-      context,
-      titre: t.inscription.telephone.choisirPays,
-      constructeur: (BuildContext contexte) => _ListePays(choisi: choisi),
-    );
+///
+/// FLUIDITE-2 (directeur, 03/12/2026) : la recherche reste en haut (en-tete
+/// fixe) et la feuille garde sa hauteur, quel que soit le nombre de pays
+/// trouves, clavier ouvert ou non.
+Future<String?> choisirPays(BuildContext context, String? choisi) {
+  final TextEditingController saisie = TextEditingController();
+  return AppBottomSheet.ouvrir<String>(
+    context,
+    titre: t.inscription.telephone.choisirPays,
+    hauteurPleine: true,
+    rechercheFixe: saisie,
+    enteteFixe: (BuildContext _) => LibererAvecLaFeuille(
+      objets: <ChangeNotifier>[saisie],
+      child: TextField(
+        key: TelephoneEtape.rechercheKey,
+        controller: saisie,
+        autofocus: true,
+        decoration: InputDecoration(
+          prefixIcon: Icon(AppIcons.recherche.repos),
+          hintText: t.inscription.telephone.rechercherPays,
+        ),
+      ),
+    ),
+    constructeur: (BuildContext contexte) =>
+        _ListePays(choisi: choisi, saisie: saisie),
+  );
+}
 
 /// La recherche (nom en francais ou en arabe, ou indicatif) puis les pays :
 /// drapeau, nom, indicatif, et une coche sur le pays choisi.
-class _ListePays extends StatefulWidget {
-  const _ListePays({required this.choisi});
+class _ListePays extends StatelessWidget {
+  const _ListePays({required this.choisi, required this.saisie});
 
   final String? choisi;
 
-  @override
-  State<_ListePays> createState() => _ListePaysState();
-}
-
-class _ListePaysState extends State<_ListePays> {
-  String _saisie = '';
+  /// La recherche, posee dans l'en-tete fixe de la feuille.
+  final TextEditingController saisie;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: saisie,
+    builder: (BuildContext context, Widget? _) => _liste(context),
+  );
+
+  Widget _liste(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     // PE-B8 : noms francais, arabe et anglais, autres noms courants, code et
     // indicatif, un mot n'importe ou dans le nom (`chercherPaysTelephone`).
-    final List<PaysIso> pays = chercherPaysTelephone(_saisie);
+    final List<PaysIso> pays = chercherPaysTelephone(saisie.text);
+    // FLUIDITE-2 : une simple colonne ; le defilement est celui de la
+    // feuille, sous la recherche fixe (plus de liste dans un cadre).
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        TextField(
-          key: TelephoneEtape.rechercheKey,
-          autofocus: true,
-          onChanged: (String v) => setState(() => _saisie = v),
-          decoration: InputDecoration(
-            prefixIcon: Icon(AppIcons.recherche.repos),
-            hintText: t.inscription.telephone.rechercherPays,
-          ),
-        ),
-        Ecart.vSm,
-        Flexible(
-          child: ListView(
-            shrinkWrap: true,
-            children: <Widget>[
-              for (final PaysIso p in pays)
-                Pressable(
-                  key: TelephoneEtape.paysKey(p.code),
-                  selectionne: p.code == widget.choisi,
-                  libelleSemantique: '${p.nom}, +${indicatifDuPays(p.code)}',
-                  onPress: () => Navigator.of(context).pop(p.code),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: AppSpacing.sm,
-                    ),
-                    child: Row(
-                      children: <Widget>[
-                        Drapeau(code: p.code),
-                        Ecart.hMd,
-                        Expanded(
-                          child: Text(
-                            '${p.nom} (${indicatifAffiche(indicatifDuPays(p.code)!)})',
-                            style: p.code == widget.choisi
-                                ? textes.titleSmall
-                                : textes.bodyLarge,
-                          ),
-                        ),
-                        if (p.code == widget.choisi)
-                          IconTheme(
-                            data: palette.inkAccent.asIconTheme(),
-                            child: Icon(AppIcons.succes.repos),
-                          ),
-                      ],
+        for (final PaysIso p in pays)
+          Pressable(
+            key: TelephoneEtape.paysKey(p.code),
+            selectionne: p.code == choisi,
+            libelleSemantique: '${p.nom}, +${indicatifDuPays(p.code)}',
+            onPress: () => Navigator.of(context).pop(p.code),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: <Widget>[
+                  Drapeau(code: p.code),
+                  Ecart.hMd,
+                  Expanded(
+                    child: Text(
+                      '${p.nom} (${indicatifAffiche(indicatifDuPays(p.code)!)})',
+                      style: p.code == choisi
+                          ? textes.titleSmall
+                          : textes.bodyLarge,
                     ),
                   ),
-                ),
-              if (pays.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Text(
-                    t.recrutement.parcours.pays.aucun,
-                    style: palette.inkMuted.applyTo(
-                      textes.bodyMedium ?? const TextStyle(),
+                  if (p.code == choisi)
+                    IconTheme(
+                      data: palette.inkAccent.asIconTheme(),
+                      child: Icon(AppIcons.succes.repos),
                     ),
-                  ),
-                ),
-            ],
+                ],
+              ),
+            ),
           ),
-        ),
+        if (pays.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Text(
+              t.recrutement.parcours.pays.aucun,
+              style: palette.inkMuted.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+          ),
       ],
     );
   }

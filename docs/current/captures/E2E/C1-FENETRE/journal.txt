@@ -1,0 +1,100 @@
+C1-FENETRE, captures de l'avant-salle (03/12/2026)
+
+Ordre du directeur (03/12/2026) : « Elle doit ouvrir 5 minutes avant. [...] les 20 minutes avant, on ne permet
+pas de rentrer dans la classe, mais tu dois permettre aux utilisateurs de tester leur caméra et leur micro. »
+
+Rendu : tests de widgets, polices du dépôt, densité 1, données fictives. Ce ne sont PAS des captures Playwright
+(voir verdict.json). Commande :
+  CAPTURE_DIR=$PWD/docs/current/captures/E2E/C1-FENETRE \
+    flutter test test/capture/c1_avant_salle_capture_test.dart
+
+Pour chaque taille (412x915, 1280x800, 1440x900) et chaque langue (fr, ar) :
+  *_1_attente.png  : « La classe ouvre à 16:55 », « Dans 7 min », l'essai à lancer, le conseil de Praxis.
+  *_2_essai.png    : l'essai ouvert ; l'aperçu est SIMULÉ (cadre vide), la barre du micro à 60 %, « Changer de
+                     caméra » (deux caméras), « Arrêter l'essai ».
+  *_3_ouverte.png  : la classe est ouverte : « Rejoindre la salle », seul bouton plein de l'écran.
+  *_4_hors_ligne.png : hors ligne : la phrase rouge sous l'heure (« Vous êtes hors ligne… »). La salle est une
+                     PageImmersive, sans bandeau hors ligne : salle_test le prouve (« aucun bandeau »).
+Sur 1280 et 1440 : deux colonnes bornées (heure et essai, Praxis), jamais une carte de téléphone étirée.
+
+Ce que les images ne prouvent pas : l'image réelle de la caméra, le mouvement réel de la barre du micro dans un
+navigateur, le passage réel à T-5 en production (avant_salle_test.dart le prouve sur l'horloge simulée).
+
+Relecture du pilote (03/12/2026, point 3) : la carte de la Classe du tuteur, T-18 contre T-4. Commande :
+  CAPTURE_DIR=$PWD/docs/current/captures/E2E/C1-FENETRE \
+    flutter test test/features/classe_tuteur/classe_tuteur_capture_test.dart --plain-name C1-FENETRE
+
+Pour chaque taille (412x915, 1280x800, 1440x900), en fr :
+  c1_classe_*_t18_essai_neutre.png  : « Essai possible », point gris, fond neutre, aucun vert ; le cercle Compte
+                                      SANS halo (seul l'essai est ouvert).
+  c1_classe_*_t4_salle_ouverte.png  : « Salle ouverte », point et fond verts ; le halo vert du cercle Compte allumé.
+L'heure « 18:10 Paris » est le libellé fixe de la donnée fictive, pas un calcul : elle ne varie pas d'une image à l'autre.
+
+Reprise après la revue adverse (04/12/2026, point 4, arbitrage du pilote, consigne 34) : les trois images
+c1_classe_*_t18_essai_neutre.png sont refaites. À T-18, le bouton dit ce qu'il fait : « Essayer la caméra et le
+micro avec Élève A1 » (il disait « Rejoindre la salle avec Élève A1 »). À T-4, inchangé : « Rejoindre la salle avec
+Élève A1 ». Même commande que ci-dessus.
+
+Revue finale du pilote (04/12/2026, points 3, 4 et 7). Commande :
+  CAPTURE_DIR=$PWD/docs/current/captures/E2E/C1-FENETRE \
+    flutter test test/capture/c1_avant_salle_capture_test.dart
+Les 24 images c1_avant_salle_* sont refaites : « La salle ouvre à 16:55 » et « La salle est ouverte. » (le mot
+« classe » ne désigne plus la salle, point 7). Six images nouvelles, c1_avant_salle_{fr,ar}_*_5_heure_inconnue_tu.png :
+l'élève en Interface guidée, tutoyé en français (intro, « Ta caméra et ton micro », conseil de Praxis), et l'heure du
+serveur illisible : ni « Dans N min » ni « Rejoindre la salle », la phrase « L'heure du serveur ne se lit pas pour le
+moment. Tu peux demander à entrer : la salle te laisse passer si elle est ouverte. » et « Demander à entrer » (le
+serveur accorde ou refuse à l'appui). En arabe, pas de tutoiement distinct : le texte est celui du singulier déjà
+employé.
+
+Reprise de la verification finale du pilote (04/12/2026, points 1 a 7, et les deux causes rouges de la CI).
+Commandes (CAPTURE_DIR=$PWD/docs/current/captures/E2E/C1-FENETRE) :
+  flutter test test/features/journee_test.dart --plain-name "C1-FENETRE : captures R3"
+  flutter test test/features/enseignant_classes/mes_classes_test.dart --plain-name "C1-FENETRE : captures R3"
+  flutter test test/features/accueil_famille_test.dart --plain-name "C1-FENETRE : captures R3"
+  flutter test test/features/accueil_eleve/tutoiement_billet_test.dart --plain-name "C1-FENETRE : captures R3"
+  flutter test test/features/classe_tuteur/classe_tuteur_capture_test.dart --plain-name "t18_essai"
+  flutter test test/capture/c1_avant_salle_capture_test.dart
+Images nouvelles, fr et ar, 412x915, 1280x800, 1440x900 :
+  c1_journee_{fr,ar}_*_t15_essayer.png      : Journee de l'enseignant a T-15, « Essayer la camera et le micro ».
+  c1_mes_classes_{fr,ar}_*_t15_essayer.png  : Mes classes a T-15, le meme bouton.
+  c1_accueil_famille_{fr,ar}_*_t30_carte_ouvre.png : Accueil famille a T-30, la phrase carteOuvre (essai a 17:50,
+                                              salle a 18:05 pour un cours a 18:10).
+  c1_accueil_famille_{fr,ar}_*_t10.png      : Accueil famille a T-10, pastille « Essai possible » et bouton de l'essai,
+                                              SANS lueur verte (corrige dans cette reprise : la lueur verte ne
+                                              s'allume qu'a T-5, comme le cercle Compte et la Classe).
+  c1_accueil_eleve_{fr,ar}_*_essai_{tu,vous}.png : Accueil de l'eleve (Mode Accessibilite) a T-15, ligne entreeEssai,
+                                              tutoyee pour la mineure, vouvoyee pour l'adulte (en arabe, meme texte).
+  c1_classe_ar_*_t18_essai.png              : carte du tuteur en arabe a T-18.
+  c1_avant_salle_{fr,ar}_*_6_hors_ligne_tu.png : avant-salle hors ligne, tutoyee, une seule cause.
+Les 30 images c1_avant_salle_*_{1..5}_* sont refaites : un seul bouton plein, l'action de l'instant. Avant T-5,
+« Essayer ma camera et mon micro » est plein ; des T-5, « Rejoindre la salle » est plein et l'essai passe en
+contour ; « Demander a entrer » est en contour.
+
+Revue adverse finale de 322c1a4d (pilote, 04/12/2026), 12 images ajoutees :
+  c1_avant_salle_{fr,ar}_*_7_ouverte_hors_ligne.png : salle ouverte, appareil hors ligne : l'essai seul bouton plein,
+                                              aucun « Rejoindre » (point 5). Au retour du reseau : etat 3 (Rejoindre plein,
+                                              essai en contour), prouve par test (avant_salle_test).
+  c1_avant_salle_{fr,ar}_*_8_enseigne_observe.png : qui enseigne ou observe : introduction et conseils de sa variante,
+                                              aucun conseil d'eleve (point 3).
+
+Revue adverse finale de b8392267 (pilote, 04/12/2026, point 7), 34 images ajoutees, 6 refaites :
+Commandes en plus (CAPTURE_DIR=$PWD/docs/current/captures/E2E/C1-FENETRE) :
+  flutter test test/capture/c1_pas_encore_ouverte_capture_test.dart
+  (et les deux commandes deja listees pour c1_avant_salle et accueil_famille)
+  c1_avant_salle_{fr,ar}_{390x844_light,390x844_dark,1440x900_dark}_1_attente.png : carte de Praxis.
+  c1_avant_salle_{fr,ar}_..._2_essai.png        : barre du micro.
+  c1_avant_salle_{fr,ar}_..._4_hors_ligne.png   : hors ligne.
+  c1_avant_salle_{fr,ar}_..._9_camera_refusee.png : camera refusee, micro accorde : le refus nomme, reparable
+                                              dans les reglages du site, « Reessayer » en contour (point 4).
+  c1_accueil_famille_{fr,ar}_{390x844_t10_light,390x844_t10_dark,1440x900_t10_dark}.png : pastille « Essai possible ».
+  c1_pas_encore_ouverte_{fr,ar}_390_{light,dark}.png : ouverture dans 30 min (avant T-20) : l'etat « pas encore
+                                              ouverte » avec l'heure, comme avant ce lot, a la place de l'avant-salle
+                                              (point 3). La salle peint ses impasses dans le registre inverse (sombre en
+                                              theme clair, clair en theme sombre), comme les autres impasses de la salle
+                                              (entree-robuste) : ce n'est pas une inversion des noms de fichiers.
+Defaut vu sur les images sombres et corrige : le cadre de l'apercu et la piste de la barre du micro
+(`surfaceSunken`) se confondaient avec la carte en sombre ; ils prennent le fond de la page (`surfaceCanvas`),
+visuellement identique en clair. Les 6 images c1_avant_salle_*_2_essai (412, 1280, 1440, clair) sont refaites pour
+cette raison.
+Vu et laisse (hors lot, existant) : a 1440, le bouton de l'essai de l'Accueil famille occupe toute la largeur de sa
+carte.

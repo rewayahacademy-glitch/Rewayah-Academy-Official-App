@@ -84,23 +84,35 @@ void main() {
   });
 
   group('ctaSeance : un cours qui deborde', () {
+    // S08 (directeur, 10/12/2026) : apres fin prevue + delai (grace), plus
+    // aucun bouton d'acces actif, meme si le statut serveur dit encore
+    // « en cours ». Dans la grace, « Rejoindre » reste.
     test(
-      'salle ouverte apres la fin prevue : Rejoindre, meme apres la grace',
+      'salle ouverte : Rejoindre dans la grace, plus apres fin + grace (S08)',
       () {
         for (final DateTime m in <DateTime>[
           DateTime(2026, 9, 28, 18, 15),
           DateTime(2026, 9, 28, 18, 29),
-          DateTime(2026, 9, 28, 19, 30),
         ]) {
           final CtaSeance c = _cta(m, statut: StatutSeance.enCours);
           expect(c.etat, EtatCtaSeance.rejoindre, reason: '$m');
           expect(c.enDirect, isTrue, reason: '$m');
         }
+        for (final DateTime m in <DateTime>[
+          DateTime(2026, 9, 28, 18, 30),
+          DateTime(2026, 9, 28, 19, 30),
+        ]) {
+          final CtaSeance c = _cta(m, statut: StatutSeance.enCours);
+          expect(c.etat, EtatCtaSeance.remplirCahier, reason: '$m');
+          expect(c.enDirect, isFalse, reason: '$m');
+        }
       },
     );
 
     test('la salle se ferme : le bouton passe au cahier', () {
-      final DateTime m = DateTime(2026, 9, 28, 18, 30);
+      // Dans la grace (18 h 29), le statut serveur decide ; a fin + grace
+      // (18 h 30), S08 ferme meme un statut encore « en cours ».
+      final DateTime m = DateTime(2026, 9, 28, 18, 29);
       expect(
         _cta(m, statut: StatutSeance.enCours).etat,
         EtatCtaSeance.rejoindre,
@@ -377,6 +389,131 @@ void main() {
           graceApresFin: _grace,
         ).etat,
         EtatCtaSeance.remplirCahier,
+      );
+    });
+  });
+
+  group('C1-FENETRE : essai de T-20 a T-5, salle a T-5', () {
+    CtaSeance a(DateTime m) => ctaSeance(
+      maintenant: m,
+      debut: _debut,
+      fin: _fin,
+      cahierDepose: false,
+      statut: StatutSeance.planifiee,
+      fenetreAcces: const Duration(minutes: 20),
+      graceApresFin: _grace,
+    );
+
+    test('T-15 : Rejoindre, mais l avant-salle seule', () {
+      final CtaSeance c = a(_debut.subtract(const Duration(minutes: 15)));
+      expect(c.etat, EtatCtaSeance.rejoindre);
+      expect(c.essaiSeulement, isTrue);
+    });
+
+    test('T-5 pile et T-4 : la salle, plus l essai', () {
+      for (final Duration avant in <Duration>[
+        const Duration(minutes: 5),
+        const Duration(minutes: 4),
+      ]) {
+        final CtaSeance c = a(_debut.subtract(avant));
+        expect(c.etat, EtatCtaSeance.rejoindre);
+        expect(c.essaiSeulement, isFalse);
+      }
+      // Une seconde avant T-5 : encore l'essai.
+      expect(
+        a(_debut.subtract(const Duration(minutes: 5, seconds: 1)))
+            .essaiSeulement,
+        isTrue,
+      );
+    });
+
+    test('en direct et apres : jamais l essai', () {
+      expect(a(_debut).essaiSeulement, isFalse);
+      expect(a(_fin.add(const Duration(minutes: 1))).essaiSeulement, isFalse);
+    });
+
+    // Revue du pilote (04/12/2026, point 1) : T-5 a l'heure du SERVEUR.
+    test('ctaSelonServeur : l appareil en avance de 3 min ne fait pas '
+        'entrer avant T-5 du serveur ; sans heure du serveur, l essai', () {
+      const Duration avance = Duration(minutes: 3);
+      // L'appareil lit T-5 ; le serveur est a T-2 - 3 = T-8.
+      final DateTime appareil = _debut.subtract(const Duration(minutes: 5));
+      final CtaSeance c = ctaSelonServeur(
+        a(appareil),
+        debut: _debut,
+        maintenantAppareil: appareil,
+        maintenantServeur: appareil.subtract(avance),
+      );
+      expect(c.etat, EtatCtaSeance.rejoindre);
+      expect(c.essaiSeulement, isTrue);
+      // L'appareil lit T-2 : le serveur est a T-5 pile, la salle.
+      final DateTime plusTard = _debut.subtract(const Duration(minutes: 2));
+      expect(
+        ctaSelonServeur(
+          a(plusTard),
+          debut: _debut,
+          maintenantAppareil: plusTard,
+          maintenantServeur: plusTard.subtract(avance),
+        ).essaiSeulement,
+        isFalse,
+      );
+      // Sans ancre : l'essai jusqu'au debut, jamais une entree affirmee
+      // sur l'horloge de l'appareil.
+      expect(
+        ctaSelonServeur(
+          a(plusTard),
+          debut: _debut,
+          maintenantAppareil: plusTard,
+          maintenantServeur: null,
+        ).essaiSeulement,
+        isTrue,
+      );
+      // En direct : rien ne change.
+      final CtaSeance direct = a(_debut);
+      expect(
+        ctaSelonServeur(
+          direct,
+          debut: _debut,
+          maintenantAppareil: _debut,
+          maintenantServeur: null,
+        ),
+        same(direct),
+      );
+    });
+  });
+
+  group('S08 : le depassement regle pour la Classe, pas le quart d heure', () {
+    SeanceEnseignant ouverte() => SeanceEnseignant.depuisJson(<String, dynamic>{
+      'session_id': 's',
+      'groupe_id': 'g1',
+      'started_at': _debut.toUtc().toIso8601String(),
+      'ended_at': _fin.toUtc().toIso8601String(),
+      'status': 'in_progress',
+      'cahier_depose': false,
+    });
+    final DateTime apres = _fin.add(const Duration(minutes: 4));
+
+    test('delai de 1 min : plus de bouton ni de direct 4 min apres la fin', () {
+      final CtaSeance cta = ctaDeSeance(
+        ouverte(),
+        apres,
+        fenetreAcces: _fenetre,
+        graceApresFin: _grace,
+        graceDe: (String? g) => const Duration(minutes: 1),
+      );
+      expect(cta.etat, isNot(EtatCtaSeance.rejoindre));
+      expect(cta.enDirect, isFalse);
+    });
+
+    test('sans delai lu, le repli de core reste le quart d heure', () {
+      expect(
+        ctaDeSeance(
+          ouverte(),
+          apres,
+          fenetreAcces: _fenetre,
+          graceApresFin: _grace,
+        ).etat,
+        EtatCtaSeance.rejoindre,
       );
     });
   });

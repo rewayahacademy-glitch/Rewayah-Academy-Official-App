@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
 import '../../core/auth/anti_robot.dart';
+import '../../core/auth/navigateur_integre.dart';
 import '../../core/auth/service_auth.dart';
 import '../../core/config/env.dart';
 import '../../core/i18n/strings.g.dart';
@@ -155,6 +156,18 @@ class ConnexionPage extends ConsumerStatefulWidget {
   /// utilise, refuse), la connexion l'envoie a la recuperation avec le motif
   /// au lieu de le laisser sur un formulaire muet (C03 section 9).
   final Uri? urlRetour;
+
+  /// La cle du bandeau « Restez sur cette page » (navigateur d'une
+  /// application).
+  static const Key cleIntegreAvant = ValueKey<String>(
+    'connexion-integre-avant',
+  );
+
+  /// La cle du bandeau « Saisissez le code ici » (navigateur d'une
+  /// application).
+  static const Key cleIntegreApres = ValueKey<String>(
+    'connexion-integre-apres',
+  );
 
   @override
   ConsumerState<ConnexionPage> createState() => _ConnexionPageState();
@@ -576,6 +589,10 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
 
   @override
   Widget build(BuildContext context) {
+    // INSCRIPTION-FACEBOOK (revue du pilote, 04/12/2026, point 4) : dans le
+    // navigateur d'une application (Facebook, Instagram), Google est refuse
+    // et le lien du courriel s'ouvre ailleurs : tout passe par le code.
+    final bool integre = ref.watch(navigateurIntegreProvider);
     final String? cle = ref.watch(cleTurnstileProvider).value;
     Widget? controle(bool enCours) => cle == null
         ? null
@@ -583,7 +600,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
             cle: cle,
             controleur: _controle,
             envoiEnCours: enCours,
-            googlePropose: !_envoye && !_demo,
+            googlePropose: !_envoye && !_demo && !integre,
           );
     // ENTREE-PRAXIS : la porte s'eteint quand l'appareil perd la connexion,
     // et se rallume quand elle revient.
@@ -608,6 +625,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
       formulaire: (bool bureau) => _envoye
           ? _LienEnvoye(
               pli: _pli,
+              integre: integre,
               controle: controle(_renvoi),
               courriel: _courriel.text.trim(),
               renvoi: _renvoi,
@@ -624,6 +642,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
           : _Saisie(
               bureau: bureau,
               pli: _pli,
+              integre: integre,
               lienAilleurs: _lienAilleurs,
               controle: controle(_envoi),
               courriel: _courriel,
@@ -739,6 +758,7 @@ class _Saisie extends StatelessWidget {
   const _Saisie({
     required this.bureau,
     required this.pli,
+    required this.integre,
     required this.lienAilleurs,
     required this.controle,
     required this.courriel,
@@ -769,6 +789,10 @@ class _Saisie extends StatelessWidget {
 
   /// ENTREE-PRAXIS : la cle du dernier bouton du premier ecran.
   final GlobalKey pli;
+
+  /// Vrai dans le navigateur d'une application (Facebook, Instagram) :
+  /// bandeau « Restez sur cette page », ni Google ni « lien ».
+  final bool integre;
 
   /// FN-111 : le lien de connexion a ete ouvert sur un autre appareil ou dans
   /// un autre navigateur ; la page le dit avant tout le reste.
@@ -821,6 +845,24 @@ class _Saisie extends StatelessWidget {
     );
     final bool versLien = chemin == CheminConnexion.lien;
     final bool creation = mode == ModeConnexion.creation;
+    // CONNEXION-UX (directeur, 03/11/2026) : l'entree de l'eleve devient
+    // un bouton, a cote de Google (avant lui dans le sens de lecture) ;
+    // la feuille qui s'ouvre explique le code. L4 : en creation, elle
+    // s'efface (reservee aux comptes existants).
+    final Widget? eleve = demo || creation
+        ? null
+        : ActionPrincipale(
+            key: const ValueKey<String>('connexion-appareil-eleve'),
+            libelle: t.connexion.appareilEleve,
+            onPress: onEleve,
+            niveau: NiveauAction.secondaire,
+            // Le meme filet que Google, juste au-dessus.
+            filetPale: true,
+            pleineLargeur: true,
+            margeHorizontaleReduite: true,
+            libelleReduit: false,
+            prefixe: Icon(AppIcons.enfant.repos, size: AppSpacing.xl),
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -844,6 +886,15 @@ class _Saisie extends StatelessWidget {
                 )
               : const SizedBox.shrink(),
         ),
+        if (integre && versLien)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.lg),
+            child: BandeauAttention(
+              key: ConnexionPage.cleIntegreAvant,
+              titre: t.connexion.integre.avantTitre,
+              message: t.connexion.integre.avantPhraseConnexion,
+            ),
+          ),
         // FN-111 (31/10/2026) : sans ce bandeau, la personne arrivait ici
         // sans un mot, et croyait le lien casse.
         if (lienAilleurs)
@@ -1024,6 +1075,8 @@ class _Saisie extends StatelessWidget {
                 ? t.connexion.entrerDemo
                 : reessayer
                 ? t.commun.reessayer
+                : integre
+                ? t.connexion.integre.recevoirCode
                 : creation
                 ? t.connexion.envoyerLienCreation
                 : t.connexion.envoyerLien,
@@ -1031,7 +1084,11 @@ class _Saisie extends StatelessWidget {
             enCours: envoi,
             // ENTREE-PRAXIS (maquette, pilote 20/11) : pendant l'envoi, le
             // bouton reste plein et violet et dit « Envoi du lien… ».
-            libelleAttente: versLien ? t.connexion.envoiEnCours : null,
+            libelleAttente: !versLien
+                ? null
+                : integre
+                ? t.connexion.integre.envoiCode
+                : t.connexion.envoiEnCours,
             // Sur la marque, l'aplat blanc a encre violette ; sur le volet
             // caramel, le violet a encre blanche (fiche, sections 3 et 4).
             affirmee: true,
@@ -1042,8 +1099,13 @@ class _Saisie extends StatelessWidget {
             // largeur sur telephone, il garde son texte (garde-cap, 04/11).
             libelleReduit: false,
           ),
+          // Google refuse la connexion depuis le navigateur d'une
+          // application : le bouton n'est pas rendu la ou il ne peut pas
+          // aboutir.
           secondaire: demo
               ? null
+              : integre
+              ? (eleve == null ? null : KeyedSubtree(key: pli, child: eleve))
               : ActionPrincipale(
                   key: pli,
                   libelle: t.connexion.avecGoogle,
@@ -1064,24 +1126,10 @@ class _Saisie extends StatelessWidget {
                       ? const LogoGoogle()
                       : const _LogoGoogleSurBlanc(),
                 ),
-          // CONNEXION-UX (directeur, 03/11/2026) : l'entree de l'eleve devient
-          // un bouton, a cote de Google (avant lui dans le sens de lecture) ;
-          // la feuille qui s'ouvre explique le code. L4 : en creation, elle
-          // s'efface (reservee aux comptes existants).
-          tierce: demo || creation
-              ? null
-              : ActionPrincipale(
-                  key: const ValueKey<String>('connexion-appareil-eleve'),
-                  libelle: t.connexion.appareilEleve,
-                  onPress: onEleve,
-                  niveau: NiveauAction.secondaire,
-                  // Le meme filet que Google, juste au-dessus.
-                  filetPale: true,
-                  pleineLargeur: true,
-                  margeHorizontaleReduite: true,
-                  libelleReduit: false,
-                  prefixe: Icon(AppIcons.enfant.repos, size: AppSpacing.xl),
-                ),
+          // Dans le navigateur d'une application, l'entree de l'eleve prend
+          // la place de Google (sans action secondaire, [ActionsEntree] ne
+          // pose pas la tierce).
+          tierce: integre ? null : eleve,
         ),
       ],
     );
@@ -1091,6 +1139,7 @@ class _Saisie extends StatelessWidget {
 class _LienEnvoye extends StatelessWidget {
   const _LienEnvoye({
     required this.pli,
+    required this.integre,
     required this.controle,
     required this.courriel,
     required this.renvoi,
@@ -1103,6 +1152,9 @@ class _LienEnvoye extends StatelessWidget {
 
   /// ENTREE-PRAXIS : la cle du dernier bouton du premier ecran.
   final GlobalKey pli;
+
+  /// Vrai dans le navigateur d'une application : la regle, puis le code.
+  final bool integre;
 
   /// Le controle anti-robot, ou nul (aucun controle : l'ecran d'avant).
   final Widget? controle;
@@ -1122,14 +1174,26 @@ class _LienEnvoye extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(t.connexion.lienEnvoye, style: textes.headlineMedium),
+        Text(
+          integre ? t.connexion.integre.codeEnvoye : t.connexion.lienEnvoye,
+          style: textes.headlineMedium,
+        ),
         Ecart.vMd,
         Semantics(
           liveRegion: true,
           child: Text(
-            renvoye
-                ? t.connexion.renvoye(courriel: courriel)
-                : t.connexion.lienEnvoyeDetail(courriel: courriel),
+            switch ((integre, renvoye)) {
+              (true, true) => t.connexion.integre.renvoyeCode(
+                courriel: courriel,
+              ),
+              (true, false) => t.connexion.integre.envoyeDetail(
+                courriel: courriel,
+              ),
+              (false, true) => t.connexion.renvoye(courriel: courriel),
+              (false, false) => t.connexion.lienEnvoyeDetail(
+                courriel: courriel,
+              ),
+            },
             key: const ValueKey<String>('connexion-envoye-detail'),
             style: palette.inkMuted.applyTo(
               textes.bodyMedium ?? const TextStyle(),
@@ -1152,8 +1216,20 @@ class _LienEnvoye extends StatelessWidget {
         ],
         // ONBOARDING-BOUCLE (14/11/2026) : le code du message, saisi dans ce
         // navigateur, ouvre la session meme si le lien s'ouvre ailleurs.
+        if (integre) ...<Widget>[
+          Ecart.vLg,
+          BandeauAttention(
+            key: ConnexionPage.cleIntegreApres,
+            titre: t.connexion.integre.apresTitre,
+            message: t.connexion.integre.apresPhraseConnexion,
+          ),
+        ],
         Ecart.vXl,
-        SaisieCodeCourriel(courriel: courriel, surCarte: true),
+        SaisieCodeCourriel(
+          courriel: courriel,
+          surCarte: true,
+          codeSeul: integre,
+        ),
         Ecart.vXxl,
         // ALIGN-RENVOI (04/11/2026) : le bouton seul a la largeur du champ,
         // sur ordinateur comme sur telephone (meme regle que CONNEXION-ALIGN).
@@ -1161,7 +1237,9 @@ class _LienEnvoye extends StatelessWidget {
           key: pli,
           child: ActionPrincipale(
             key: const ValueKey<String>('connexion-renvoyer'),
-            libelle: t.connexion.renvoyer,
+            libelle: integre
+                ? t.connexion.integre.renvoyerCode
+                : t.connexion.renvoyer,
             onPress: onRenvoyer,
             enCours: renvoi,
             niveau: NiveauAction.secondaire,

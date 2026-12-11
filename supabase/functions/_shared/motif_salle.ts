@@ -61,6 +61,14 @@ function sansHeures(motif: MotifSalle): DetailRefusSalle {
   return { motif, fin_utc: null, ouverture_utc: null, grace_minutes: null }
 }
 
+/// FERMETURE-15 (arbitrage du 04/12/2026) : la base a autorise, mais le jeton
+/// durerait moins d'une seconde (la coupure tombe a cet instant). La salle
+/// est fermee : le refus porte le motif `terminee` et la fin prevue servie
+/// par la base (`fin_prevue_a`), jamais une panne.
+export function refusSalleFermee(autorisation: Record<string, unknown>): DetailRefusSalle {
+  return { ...sansHeures('terminee'), fin_utc: horodatage(autorisation.fin_prevue_a) }
+}
+
 /// SITUATIONS-GRAVES : le refus qui ne depend que de l'appelant, lu dans la
 /// raison levee par `autoriser_jeton_video` (ou sa variante tuteur). Chacune
 /// n'est levee qu'APRES que la base a reconnu l'appelant comme eleve, enseignant

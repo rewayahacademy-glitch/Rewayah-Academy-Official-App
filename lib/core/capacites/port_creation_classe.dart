@@ -82,15 +82,17 @@ class CreationClasseParServiceGroupes implements PortCreationClasse {
     required int seuilMax,
     List<Creneau> autresCreneaux = const <Creneau>[],
     List<int?> durees = const <int?>[],
-  }) => _service.creer(
-    teacherId:
-        teacherId ??
-        (throw ArgumentError.notNull('teacherId')),
-    type: type,
-    libelle: libelle,
-    creneau: creneau,
-    seuilMax: seuilMax,
-  );
+  }) => <Creneau>[creneau, ...autresCreneaux].any((Creneau c) => c.minute != 0)
+      // HORAIRES-MINUTES : `creer_groupe` ne garde que l'heure pleine ; une
+      // classe a 18:30 n'y part jamais a 18:00.
+      ? throw ArgumentError.value(creneau, 'creneau', 'minute non retenue')
+      : _service.creer(
+          teacherId: teacherId ?? (throw ArgumentError.notNull('teacherId')),
+          type: type,
+          libelle: libelle,
+          creneau: creneau,
+          seuilMax: seuilMax,
+        );
 }
 
 /// La creation employee par l'application : `creer_classe_creneaux_admin`

@@ -1,11 +1,23 @@
 import '../i18n/strings.g.dart';
 import '../tc_groupe/libelles_tc_groupe.dart';
+import '../tc_horloge/mon_horloge.dart' show heureChezMoi;
 import 'disponibilite_observation.dart';
 import 'guardian_session_visit.dart';
 import 'port_politique_observation.dart';
 
 /// Le message qui correspond a un refus serveur d'entree en observation.
-String libelleRefusObservation(MotifRefusObservation motif) => switch (motif) {
+///
+/// C1-FENETRE (relecture du pilote, 03/12/2026) : un refus `hors_fenetre`
+/// d'une seance encore a venir porte l'heure d'ouverture rendue par le
+/// serveur ([ouvertureUtc]) ; le message dit alors « La salle ouvre a
+/// HH:MM », jamais « pas ouverte a cette heure » seul. La fenetre ne
+/// s'elargit pas : c'est le serveur qui decide, l'ecran ne fait que le dire.
+String libelleRefusObservation(
+  MotifRefusObservation motif, {
+  DateTime? ouvertureUtc,
+}) => switch (motif) {
+  MotifRefusObservation.horsFenetre when ouvertureUtc != null =>
+    t.avantSalle.ouvreA(heure: heureChezMoi(ouvertureUtc)),
   MotifRefusObservation.policyDesactivee =>
     t.tc.observation.refus.politiqueDesactivee,
   MotifRefusObservation.quotaVisitesAtteint =>

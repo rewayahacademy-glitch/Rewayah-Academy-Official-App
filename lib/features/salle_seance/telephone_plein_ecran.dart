@@ -48,6 +48,7 @@ import '../../core/widgets/languette_bord.dart';
 import '../tc_mushaf/fleches_page_mushaf.dart';
 import '../tc_mushaf/page_madina_15.dart' show ratioHauteurPageMadina15;
 import 'actions_seance.dart';
+import 'annonce_geste.dart' show EviteParAnnonce;
 import 'commandes_pedagogiques.dart';
 import 'dock_seance.dart';
 import 'dynamique_chrono.dart';
@@ -60,6 +61,7 @@ import 'surface_page_fixe.dart';
 import 'telephone_enseignant.dart';
 import 'vignette_video.dart';
 import 'vue_seance.dart';
+import 'zone_protegee.dart' show ReserveFinSeance;
 import 'zone_support.dart'
     show ZoneSupport, coteFlechesSalle, modeSceneDe, surfaceAMontrer;
 
@@ -136,6 +138,22 @@ EdgeInsets margesPageSalle(Size boite) {
 
 /// PAGES-FLUIDES : l'arrondi d'une page de document en plein cadre.
 const BorderRadius arrondiPageSalle = AppRadius.arrondiSm;
+
+/// MUSHAF-FLUIDE (10/12/2026) : la feuille vide qui arrive du cote oppose
+/// quand l'enseignant tourne la page au doigt ([GlisserPage.papier]) : le
+/// papier et l'arrondi de la page du Coran de la salle (`surfaceQuran`,
+/// [arrondiPageSalle]), jamais un trou ni du noir.
+class PapierPageSalle extends StatelessWidget {
+  /// Cree la feuille.
+  const PapierPageSalle({super.key});
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: AppPalette.of(context).surfaceQuran
+        .decoration(borderRadius: arrondiPageSalle),
+    child: const SizedBox.expand(),
+  );
+}
 
 /// La marge d'une grande fleche de page, sa place comprise.
 const double margeFlechePage = coteFlechesSalle + AppSpacing.sm;
@@ -485,6 +503,20 @@ Widget? pageSalle(
           key: const ValueKey<String>('glisser-page-salle'),
           onPrecedente: precedente,
           onSuivante: suivante,
+          // MUSHAF-FLUIDE : la page partie reste dehors jusqu'a l'arrivee de
+          // la suivante ; la feuille qui arrive a la taille, la marge et le
+          // papier de la page.
+          cle: support.page,
+          papier: SizedBox.fromSize(
+            size: boite,
+            child: Padding(
+              padding: marges,
+              child: Theme(
+                data: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+                child: const PapierPageSalle(),
+              ),
+            ),
+          ),
           child: page,
         )
       // Lot CORAN-ELEVE (directeur, 11/11/2026) : l'eleve suit la page de
@@ -1132,31 +1164,35 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
           // DYNAMIQUE-CHRONO-2 (relecture du 13/11/2026) : la capsule ne se
           // rend pas tant que la Dynamique chrono est depliee par-dessus ;
           // elle revient quand la barre se replie.
-          final Widget laCapsule = CacheSousDynamique(
-            child: _profil
-                ? KeyedSubtree(
-                    key: _cleProfil,
-                    child: ProfilTelephone(vue: vue, onReduire: _replier),
-                  )
-                : Center(
-                    child: CapsuleVideoTelephone(
-                      vue: vue,
-                      onDeplier: _deplierProfil,
-                      onRevenirPage: revenirPage,
-                      oeil: !sceneDevant || revenirPage != null,
-                      // RUBAN-TELEPHONE (MODES-AFFICHAGE §4) : en mode
-                      // Document ou Tableau, l'eleve qui recite ; en mode
-                      // Classe il est deja dans la grille (une personne, un
-                      // cadre) : l'enseignant lui-meme.
-                      recitant: sceneDevant ? null : media?.identiteRecitant,
-                      nomRecitant: vue.recitantPrenom,
-                      // SORTIE-SALLE, Q1 : seulement si l'appel continue hors
-                      // de l'ecran ; jamais en Interface guidee.
-                      onReduireSalle: vue.role == RoleSeance.guidee
-                          ? null
-                          : actions.onRetour,
+          // VIDEO-SOBRE (arbitrage du pilote du 04/12/2026) : l'annonce ne
+          // passe jamais sous la capsule ; elle se pose dessous.
+          final Widget laCapsule = EviteParAnnonce(
+            child: CacheSousDynamique(
+              child: _profil
+                  ? KeyedSubtree(
+                      key: _cleProfil,
+                      child: ProfilTelephone(vue: vue, onReduire: _replier),
+                    )
+                  : Center(
+                      child: CapsuleVideoTelephone(
+                        vue: vue,
+                        onDeplier: _deplierProfil,
+                        onRevenirPage: revenirPage,
+                        oeil: !sceneDevant || revenirPage != null,
+                        // RUBAN-TELEPHONE (MODES-AFFICHAGE §4) : en mode
+                        // Document ou Tableau, l'eleve qui recite ; en mode
+                        // Classe il est deja dans la grille (une personne, un
+                        // cadre) : l'enseignant lui-meme.
+                        recitant: sceneDevant ? null : media?.identiteRecitant,
+                        nomRecitant: vue.recitantPrenom,
+                        // SORTIE-SALLE, Q1 : seulement si l'appel continue hors
+                        // de l'ecran ; jamais en Interface guidee.
+                        onReduireSalle: vue.role == RoleSeance.guidee
+                            ? null
+                            : actions.onRetour,
+                      ),
                     ),
-                  ),
+            ),
           );
           final Widget capsuleEnHaut = PositionedDirectional(
             top: 0,
@@ -1216,6 +1252,11 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       haut,
+                      // FERMETURE-15, second passage (point 3) : la place de
+                      // la phrase de la fin, sous le haut, au-dessus des
+                      // visages ; sans elle, la phrase tombait sous le
+                      // dernier visage, sur la barre des commandes.
+                      const ReserveFinSeance(),
                       Expanded(
                         child: SafeArea(
                           top: false,
@@ -2816,6 +2857,7 @@ class _Bas extends StatelessWidget {
       actions: actions,
       microOuvert: local.microOuvert,
       cameraAllumee: local.cameraAllumee,
+      imageRetenue: local.imageRetenue,
       agrandi: local.agrandi,
       statutEnTete: statutEnTete,
       plus:

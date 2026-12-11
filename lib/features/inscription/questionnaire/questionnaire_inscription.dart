@@ -8,6 +8,7 @@ import '../../../core/identite/lien_titulaire.dart';
 import '../../../core/observabilite/journal_dev.dart';
 import '../../../core/offres/offre_horaire.dart';
 import '../brouillon_inscription.dart' show UsageInscription;
+import 'envoi_garde.dart';
 import 'memoire_appareil.dart';
 import 'onboarding_donnees.dart';
 
@@ -898,6 +899,7 @@ class QuestionnaireControleur extends Notifier<QuestionnaireInscription> {
   void effacer() {
     state = const QuestionnaireInscription();
     effacerMemoireAppareil(clefQuestionnaire);
+    oublierEnvoiQuestionnaire();
   }
 }
 

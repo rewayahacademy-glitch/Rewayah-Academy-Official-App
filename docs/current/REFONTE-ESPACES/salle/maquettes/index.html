@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D3 : maquettes de la salle</title>
+<style>
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:#12101C;color:#F3EFFB}
+main{max-width:1480px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0 0 6px}
+p{color:#B5AEC9;margin:0 0 10px;max-width:90ch}
+.reglages{position:sticky;top:0;background:#12101Cf2;padding:10px 0;display:flex;gap:18px;flex-wrap:wrap;border-bottom:1px solid #35304A;z-index:2}
+.reglages label{display:flex;gap:6px;align-items:center}
+select{font:inherit;background:#1D1A2B;color:inherit;border:1px solid #35304A;border-radius:8px;padding:4px 8px}
+table{border-collapse:collapse;width:100%}td,th{text-align:start;padding:8px 10px;border-bottom:1px solid #35304A;vertical-align:top}
+a{color:#BA98FB;font-weight:600}
+iframe{border:1px solid #35304A;border-radius:12px;width:100%;height:940px;background:#0B0A12;margin-top:14px}
+</style></head><body><main>
+<h1>D3 : la salle de classe en visio</h1>
+<p>Maquettes animées, à valider par le directeur avant tout code. Une seule page (<code>salle.html</code>) joue toutes les scènes : choisissez le rôle, l'appareil et le thème, puis une scène. Chaque scène tourne en boucle et sa légende dit ce qui se passe. Chaque élément est à sa place actuelle dans l'application ; seuls les détails cités par le directeur changent (SPEC §0). Au téléphone, on peut toucher la page (l'île et la barre du bas s'effacent) et la barre du haut (le détail s'ouvre). La page du Coran est un gabarit vide : la vraie page est le travail du lot D4. Aucun prénom : les personnes sont nommées par leur rôle (« Élève A », « votre enseignant »). Aucun drapeau dans la salle (décision du 03/12 au soir).</p>
+<div class="reglages">
+<label>Rôle <select id="vue"><option value="eleve">Élève</option><option value="enseignant">Enseignant</option></select></label>
+<label>Appareil <select id="format"><option value="tel">Téléphone 412</option><option value="ordi">Ordinateur (ouvrir seule, fenêtre de 1280 ou 1440)</option></select></label>
+<label>Thème <select id="theme"><option value="sombre">Sombre</option><option value="clair">Clair</option></select></label>
+</div>
+<table id="t"></table>
+<iframe id="vueDirecte" title="Scène choisie"></iframe>
+</main><script>
+const scenes=[
+['cours','Le cours','Rangée du haut, effet du micro ouvert, tout s\'efface au toucher ou après 3 s (PDF p. 2 et 3).'],
+['barre','La barre dynamique','Repliée, dépliée sur la largeur (+1, sortie, pause proche ou proposée), agrandie vers le bas (PDF p. 2 et 3).'],
+['reseau','Le réseau dans la barre','Faible, interrompue, rétablie, détail ; « La caméra ne s\'allume pas » dans la même barre (PDF p. 3 et 6).'],
+['pause','La pause avec Praxis','Annonce, coupure des micros et des caméras, compte à rebours, retour (PDF p. 2).'],
+['priere','La pause de prière','La même, sans plaisanterie.'],
+['entree','L\'entrée en salle','Praxis arrive avec une pancarte qui donne le contexte (PDF p. 2).'],
+['attente','En attendant, dans la salle','La pancarte à la place du logo et des anneaux.'],
+['avant','L\'avant-salle','De 20 à 5 minutes avant : test de la caméra et du micro, anecdotes de Praxis (ordre du 03/12).'],
+['biblio','La bibliothèque en salle','Le dernier document en premier ; ouvrir pour soi, « Partager » d\'un toucher ; partagé, écart, caché (PDF p. 4 et 5).'],
+['autre','« Vous continuez sur l\'autre appareil »','Une fenêtre centrée sur ordinateur, jamais un écran de téléphone étiré (PDF p. 4).']];
+const v=id=>document.getElementById(id).value;
+const url=s=>`salle.html?vue=${v('vue')}&format=${v('format')}&theme=${v('theme')}&scene=${s}`;
+let courante='barre';
+function montrer(){document.getElementById('vueDirecte').src=url(courante)}
+function rendre(){document.getElementById('t').innerHTML='<tr><th>Scène</th><th>Ce qu\'elle montre</th><th></th></tr>'+scenes.map(([s,n,d])=>`<tr><td><a href="#" data-s="${s}">${n}</a></td><td>${d}</td><td><a target="_blank" href="${url(s)}">Ouvrir seule</a></td></tr>`).join('');
+ document.querySelectorAll('[data-s]').forEach(a=>a.onclick=e=>{e.preventDefault();courante=a.dataset.s;montrer()});montrer()}
+['vue','format','theme'].forEach(i=>document.getElementById(i).onchange=rendre);rendre();
+</script></body></html>

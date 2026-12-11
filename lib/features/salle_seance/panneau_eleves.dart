@@ -688,15 +688,18 @@ class _GrilleFiche extends StatelessWidget {
         style: palette.inkMuted.applyTo(_styleFiche(context)),
       );
     }
+    // Une seule colonne quand tous les faits tiennent d'un cote : jamais une
+    // cellule vide a cote d'une cellule pleine.
+    final bool deuxColonnes = gauches.isNotEmpty && droites.isNotEmpty;
     final Widget gauche = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: ecart,
-      children: gauches.isEmpty ? droites : gauches,
+      children: deuxColonnes ? gauches : <Widget>[...gauches, ...droites],
     );
     final Widget droite = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: ecart,
-      children: gauches.isEmpty ? const <Widget>[] : droites,
+      children: droites,
     );
     return DecoratedBox(
       key: const ValueKey<String>('fiche-eleve'),
@@ -706,8 +709,10 @@ class _GrilleFiche extends StatelessWidget {
       ),
       // 390 a texte agrandi : une seule colonne, pour que les mots ne se
       // coupent pas (W-144, W-1410 ; meme seuil que groupe_reglages).
-      child:
-          serre && MediaQuery.textScalerOf(context).scale(1) > seuilTexteEmpile
+      child: !deuxColonnes
+          ? Padding(padding: marge, child: gauche)
+          : serre &&
+                MediaQuery.textScalerOf(context).scale(1) > seuilTexteEmpile
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[

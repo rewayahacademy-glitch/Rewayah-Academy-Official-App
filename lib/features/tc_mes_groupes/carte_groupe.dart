@@ -1,50 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../../core/accessibilite/signaler_manque.dart';
+import '../../core/i18n/strings.g.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
-import '../../core/tc_groupe/palette_groupe.dart';
+import '../../core/tc_groupe/pastille_groupe.dart';
 import '../../core/tc_horloge/heure_double.dart';
 import '../../core/tc_horloge/session_clock_vm.dart';
-import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
-import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/video/pre_vol.dart' show seuleAvantSalleOuverte;
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/status_pill.dart';
 import 'photo_enseignant.dart';
-
-/// Le repere de couleur du groupe.
-///
-/// **Jamais le seul identifiant.** Il est pose a cote du nom, pas a sa place,
-/// et il n'est pas expose aux technologies d'assistance : une couleur ne se lit
-/// pas a voix haute, et la doubler d'un libelle de couleur n'apprendrait rien.
-/// C'est l'invariant `J7` du depot.
-class LisereGroupe extends StatelessWidget {
-  /// Cree un repere de couleur.
-  const LisereGroupe({required this.jeton, super.key});
-
-  /// Le jeton de la palette administree.
-  final JetonCouleurGroupe jeton;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppColorPair teinte = PaletteGroupe.paire(context, jeton);
-    return ExcludeSemantics(
-      child: ClipRRect(
-        borderRadius: AppRadius.arrondiFull,
-        child: SizedBox(
-          width: AppSpacing.xs,
-          height: AppSpacing.xxl,
-          child: ColoredBox(color: teinte.background),
-        ),
-      ),
-    );
-  }
-}
 
 /// La carte du Groupe dans « Mes groupes ».
 ///
@@ -54,7 +25,7 @@ class LisereGroupe extends StatelessWidget {
 ///
 /// Ce que la carte montre, et pourquoi :
 ///
-/// - un repere de couleur **et** le nom du groupe, jamais la couleur seule ;
+/// - une pastille de couleur **et** le nom du groupe, jamais la couleur seule ;
 /// - la photo de l'enseignant, obligatoire, dont l'absence est **dite** ;
 /// - le titre Sayyid ou Sayyida, jamais Ustaz (decision `D-02`) ;
 /// - le cours et le niveau en langage humain, jamais un code interne ;
@@ -132,6 +103,12 @@ class CarteGroupe extends StatelessWidget {
             onRejoindre: rejoindre,
             attente: attenteEntree,
             refus: refusEntree,
+            // C1-FENETRE (arbitrage du pilote, 03/12/2026) : de T-20 a T-5,
+            // le bouton dit ce qu'il fait (essai de la camera et du micro).
+            essai:
+                horloge != null &&
+                horloge.phase == PhaseSeance.salleOuverte &&
+                seuleAvantSalleOuverte(horloge.restant),
           ),
         _ => null,
       },
@@ -175,9 +152,15 @@ class CarteGroupe extends StatelessWidget {
 /// posee, l'appui n'entre pas : il dit la phrase sous le bouton (region
 /// live) et l'annonce au lecteur d'ecran.
 class _Rejoindre extends StatefulWidget {
-  const _Rejoindre({required this.onRejoindre, this.attente, this.refus});
+  const _Rejoindre({
+    required this.onRejoindre,
+    this.attente,
+    this.refus,
+    this.essai = false,
+  });
 
   final VoidCallback onRejoindre;
+  final bool essai;
   final String? attente;
   final String? refus;
 
@@ -211,7 +194,12 @@ class _RejoindreEtat extends State<_Rejoindre> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        ActionPrincipale(libelle: LibellesGroupe.rejoindre, onPress: _appui),
+        ActionPrincipale(
+          libelle: widget.essai
+              ? t.avantSalle.essayerBouton
+              : LibellesGroupe.rejoindre,
+          onPress: _appui,
+        ),
         if (_attenteDite && attente != null) ...<Widget>[
           Ecart.vSm,
           Semantics(
@@ -305,8 +293,10 @@ class _Entete extends StatelessWidget {
         final Widget ligneNom = Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
-            LisereGroupe(jeton: groupe.couleurJeton),
-            Ecart.hMd,
+            // Pastille ronde de 8 (jamais une barre) ; 8 + 8 = 16, la place
+            // de l'ancien liseré : le nom ne bouge pas.
+            PastilleGroupe(jeton: groupe.couleurJeton),
+            Ecart.hSm,
             Expanded(child: nom),
             if (aCote) ...<Widget>[Ecart.hMd, valeur],
           ],

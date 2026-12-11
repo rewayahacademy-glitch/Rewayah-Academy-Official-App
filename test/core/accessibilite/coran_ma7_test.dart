@@ -158,7 +158,17 @@ void main() {
           find.text(t.accessibilite.coran.demoSansTexteDetail),
           findsOneWidget,
         );
-        expect(find.text(t.eleve.coran.indisponibleDetail), findsNothing);
+        // Aucune phrase de reseau, a aucun registre : ni celle du reseau (tu,
+        // vous), ni « La page N n'est pas arrivee » (la cause n'est pas le
+        // reseau, et la page n'a pas ete demandee au serveur).
+        expect(find.text(t.tc.coran.echecPage.reseau), findsNothing);
+        expect(find.text(t.tc.coran.echecPage.reseauVous), findsNothing);
+        expect(
+          find.textContaining(
+            t.tc.coran.echecPage.titreArrivee(page: 0).split('0').last.trim(),
+          ),
+          findsNothing,
+        );
         expect(find.text(t.eleve.coran.reessayer), findsNothing);
         expect(find.byType(LecteurCoranAccessibilite), findsNothing);
         // Retour a l'entree (MA-CMD-1 : icone seule, trouvee par son nom).

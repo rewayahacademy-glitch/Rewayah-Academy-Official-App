@@ -9,6 +9,9 @@ import '../../core/tc_coran/etat_lecture_coran.dart';
 import '../../core/tc_coran/moteur_mushaf.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/skeleton.dart';
+import 'page_non_arrivee.dart';
+import 'textes_lecteur_coran.dart';
 import 'vue_verset_agrandi.dart';
 
 /// Le rendu « focus », pret pour la classe.
@@ -29,6 +32,16 @@ class VueFocusClasse extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final int numero = pageFeuilletee ?? ref.watch(lectureCoranProvider).page;
+    // Revue adverse finale (04/12, point 3) : une page en echec en cache se
+    // relit a l'arrivee.
+    return RelectureALArrivee(
+      pages: <int>[numero],
+      child: _corps(context, ref),
+    );
+  }
+
+  Widget _corps(BuildContext context, WidgetRef ref) {
     final EtatLectureCoran etat = ref.watch(lectureCoranProvider);
     final AsyncValue<PageMushafVM> page = ref.watch(
       pageMushafProvider(pageFeuilletee ?? etat.page),
@@ -41,13 +54,24 @@ class VueFocusClasse extends ConsumerWidget {
 
     if (vue.etat == EtatLecteur.indisponible) {
       return Center(
-        child: EmptyState(
-          message: t.eleve.coran.indisponible,
-          invitation: t.eleve.coran.indisponibleDetail,
-          icone: AppIcons.horsLigne,
-          libelleAction: t.eleve.coran.reessayer,
-          onAction: () => relireSourcesDeLaPage(ref, vue.numero),
+        // CHARGEMENT-CODE-1 (K-59) : une phrase vraie par cause.
+        child: PageNonArrivee(
+          page: vue.numero,
+          cause: vue.causeEchec ?? CauseEchecPage.inconnue,
+          onReessayer: () => relireSourcesDeLaPage(ref, vue.numero),
+          registre: registrePageNonArrivee(TextesLecteurCoran.de(context)),
         ),
+      );
+    }
+    // Revue du pilote (04/12, point 6) : la page qui arrive n'est pas une
+    // page vide. Le squelette, puis au-dela de 20 s « la page n'est pas
+    // arrivee » et « Reessayer », comme le lecteur.
+    if (vue.etat == EtatLecteur.chargement) {
+      return AttentePageCoran(
+        page: vue.numero,
+        attente: const Skeleton.texte(lignes: 6),
+        onReessayer: () => relireSourcesDeLaPage(ref, vue.numero),
+        registre: registrePageNonArrivee(TextesLecteurCoran.de(context)),
       );
     }
     if (vue.etat != EtatLecteur.lecture) {

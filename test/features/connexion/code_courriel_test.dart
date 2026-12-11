@@ -93,7 +93,10 @@ void main() {
     await tester.pump();
     await tester.ensureVisible(find.byKey(SaisieCodeCourriel.cleBouton));
     await tester.tap(find.byKey(SaisieCodeCourriel.cleBouton));
-    await tester.pumpAndSettle();
+    // L1-SESSION : un code accepte garde le bouton en cours (il ne redevient
+    // jamais actif) ; sans routeur, l'ecran reste : pas de `pumpAndSettle`.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(auth.codesVerifies, hasLength(1));
     expect(auth.codesVerifies.single.courriel, 'famille@exemple.com');
