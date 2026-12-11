@@ -246,7 +246,8 @@ void main() {
           ),
           findsOneWidget,
         );
-        if (vue.cameraAutorisee) {
+        // SALLE-1B (B05) : l'enfant n'a pas de camera.
+        if (vue.cameraAutorisee && vue.role != RoleSeance.guidee) {
           expect(_boutonDock('Caméra'), findsOneWidget);
           expect(_infobulleDock('Caméra allumée'), findsOneWidget);
           await tester.tap(_boutonDock('Caméra'), warnIfMissed: false);

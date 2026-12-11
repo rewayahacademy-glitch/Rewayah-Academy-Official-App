@@ -1028,9 +1028,11 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
               !(media?.pageEnErreur ?? false);
           final double hautReserve = !pageReservee
               ? 0
-              : math.max(
-                      MediaQuery.paddingOf(context).top +
-                          AppSpacing.lg +
+              : MediaQuery.paddingOf(context).top +
+                    math.max(
+                      // La capsule et ses deux marges : la place ne change pas
+                      // quand la barre depliee la cache un instant.
+                      2 * AppSpacing.lg +
                           CapsuleVideoTelephone.hauteur(context),
                       _hauteurHautEns ?? 0,
                     ) +
