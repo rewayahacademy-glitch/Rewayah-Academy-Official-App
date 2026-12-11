@@ -139,7 +139,9 @@ void main() {
         for (int i = 0; i < 20; i++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
-        expect(salle.adresse, '/enseignant/seance/s1/cahier');
+        // POINT-DE-SEANCE (11/12/2026) : la sortie mene au point de fin de
+        // seance.
+        expect(salle.adresse, '/enseignant/seance/s1/point');
         expect(find.text('cahier-ouvert'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });

@@ -21,6 +21,7 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../pause_famille/entree_pause.dart';
+import '../point_seance/historique_seances.dart';
 import 'carte_messages_academie.dart';
 import 'carte_suivi_pedagogique.dart';
 import 'composants_historique.dart';
@@ -186,6 +187,13 @@ class _Corps extends ConsumerWidget {
         // CALENDRIER-ET-PAUSES (12/11/2026) : le tuteur demande la pause.
         EntreePause(eleveId: retenu.eleveId),
         CarteMessagesAcademie(eleveId: retenu.eleveId, prenom: retenu.prenom),
+        // POINT-DE-SEANCE : ce qui est a renforcer, ce qui est acquis, ou la
+        // classe s'est arretee, seance par seance, ecrit par le systeme.
+        BlocHistoriqueSeances(
+          eleveId: retenu.eleveId,
+          lignesMax: 4,
+          seulementPoints: true,
+        ),
         seances,
       ],
     );

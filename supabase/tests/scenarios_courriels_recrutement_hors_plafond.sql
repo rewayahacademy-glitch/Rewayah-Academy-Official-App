@@ -36,7 +36,10 @@ END $$;
 UPDATE public.app_config SET value = '1'::jsonb WHERE key = 'courriels.non_essentiels_par_jour';
 -- La file reelle : des envois en nombre plus anciens, puis les messages du
 -- recrutement.
-UPDATE public.courriels_sortants SET statut = 'envoye', reserve_le = now() - interval '2 days'
+-- SCENARIOS-ROUGES (11/12/2026) : depuis PROSPECTION-V3 (20261205100000) une base neuve a deja des lettres en
+-- file ; « envoye » exige une date d'envoi (courriels_sortants_check), posee avec la date de reservation.
+UPDATE public.courriels_sortants SET statut = 'envoye', reserve_le = now() - interval '2 days',
+       envoye_le = coalesce(envoye_le, now() - interval '2 days')
  WHERE statut IN ('en_attente', 'envoi') OR reserve_le > now() - interval '24 hours';
 SELECT public.courriel_enfiler('recrutement', 'lien_inscription', 'hp-' || g || '@test.invalid', NULL,
          '{}'::jsonb, 'hp-lien-' || g)

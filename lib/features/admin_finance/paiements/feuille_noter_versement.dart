@@ -78,6 +78,9 @@ class _FeuilleNoterVersementEtat extends ConsumerState<FeuilleNoterVersement> {
   final Set<String> _erreurs = <String>{};
   bool _enCours = false;
   bool _echec = false;
+
+  /// Le serveur a refuse : le mois attend un point de fin de seance.
+  bool _attentePoint = false;
   bool _fait = false;
 
   // La devise source du fichier Wise ; un versement dans une autre devise se
@@ -115,6 +118,7 @@ class _FeuilleNoterVersementEtat extends ConsumerState<FeuilleNoterVersement> {
         ..clear()
         ..addAll(erreurs);
       _echec = false;
+      _attentePoint = false;
     });
     if (erreurs.isNotEmpty) return;
     setState(() => _enCours = true);
@@ -134,6 +138,13 @@ class _FeuilleNoterVersementEtat extends ConsumerState<FeuilleNoterVersement> {
             ),
           );
       if (mounted) setState(() => _fait = true);
+    } on VersementAttentePoint {
+      if (mounted) {
+        setState(() {
+          _echec = true;
+          _attentePoint = true;
+        });
+      }
     } on Object {
       if (mounted) setState(() => _echec = true);
     } finally {
@@ -265,7 +276,9 @@ class _FeuilleNoterVersementEtat extends ConsumerState<FeuilleNoterVersement> {
         if (_echec) ...<Widget>[
           BandeauAttention(
             titre: a.noterTitre,
-            message: a.erreurNoter,
+            message: _attentePoint
+                ? t.pointSeance.direction.noter
+                : a.erreurNoter,
             ton: TonEtat.alerte,
           ),
           Ecart.vLg,

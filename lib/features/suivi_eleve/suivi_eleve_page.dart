@@ -27,6 +27,7 @@ import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../pause_famille/entree_pause.dart';
+import '../point_seance/historique_seances.dart';
 import '../suivi_foyer/carte_messages_academie.dart';
 import '../suivi_foyer/carte_suivi_pedagogique.dart';
 import '../suivi_foyer/filtres_historique.dart' show libelleStatut, statutDe;
@@ -167,6 +168,9 @@ class _Corps extends StatelessWidget {
         // CALENDRIER-ET-PAUSES (12/11/2026) : l'eleve adulte demande sa pause ;
         // jamais rendue a un enfant.
         EntreePause(),
+        // POINT-DE-SEANCE : l'historique des seances (rien pour le compte
+        // d'un enfant de 6 a 9 ans : le serveur ne l'ouvre pas).
+        BlocHistoriqueSeances(lignesMax: 4, seulementPoints: true),
         CarteMessagesAcademie(),
       ],
     );

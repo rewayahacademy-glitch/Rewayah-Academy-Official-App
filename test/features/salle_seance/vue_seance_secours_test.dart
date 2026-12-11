@@ -276,7 +276,7 @@ void main() {
         find.byKey(const ValueKey<String>('fin-seance-enseignant')),
         findsOne,
       );
-      await tester.tap(find.text('Ouvrir le cahier de transmission'));
+      await tester.tap(find.text('Écrire le point de fin de séance'));
       expect(sorties, 1);
     });
   });

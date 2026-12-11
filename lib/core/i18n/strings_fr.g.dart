@@ -147,6 +147,9 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$horairesMinutes$fr horairesMinutes = Traductions$horairesMinutes$fr.internal(_root);
 	late final Traductions$vtDemandeRang$fr vtDemandeRang = Traductions$vtDemandeRang$fr.internal(_root);
 	late final Traductions$guidePrime$fr guidePrime = Traductions$guidePrime$fr.internal(_root);
+	late final Traductions$pointSeance$fr pointSeance = Traductions$pointSeance$fr.internal(_root);
+	late final Traductions$historiqueSeances$fr historiqueSeances = Traductions$historiqueSeances$fr.internal(_root);
+	late final Traductions$alertesServeur$fr alertesServeur = Traductions$alertesServeur$fr.internal(_root);
 }
 
 // Path: commun
@@ -5935,6 +5938,229 @@ class Traductions$guidePrime$fr {
 
 	// Translations
 	late final Traductions$guidePrime$notifications$fr notifications = Traductions$guidePrime$notifications$fr.internal(_root);
+}
+
+// Path: pointSeance
+class Traductions$pointSeance$fr {
+	Traductions$pointSeance$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Point de fin de séance'
+	String get titre => 'Point de fin de séance';
+
+	/// fr: '{classe}, séance du {jour} {numero} {mois}'
+	String sousTitre({required Object classe, required Object jour, required Object numero, required Object mois}) => '${classe}, séance du ${jour} ${numero} ${mois}';
+
+	/// fr: 'Tous les présents sont marqués « A suivi ». Touchez seulement ceux qui sont « À renforcer ».'
+	String get intro => 'Tous les présents sont marqués « A suivi ». Touchez seulement ceux qui sont « À renforcer ».';
+
+	/// fr: 'Tant que ce point manque, la paie du mois attend. Il prend moins de 20 secondes.'
+	String get paieAttend => 'Tant que ce point manque, la paie du mois attend. Il prend moins de 20 secondes.';
+
+	/// fr: 'Où la classe s'est arrêtée'
+	String get arretTitre => 'Où la classe s\'est arrêtée';
+
+	/// fr: 'Page du Coran'
+	String get arretPage => 'Page du Coran';
+
+	/// fr: 'Page notée par la salle pendant la séance. Corrigez-la si besoin.'
+	String get arretSalle => 'Page notée par la salle pendant la séance. Corrigez-la si besoin.';
+
+	/// fr: 'Laissez vide si la classe n'est pas encore dans le Coran.'
+	String get arretSansPage => 'Laissez vide si la classe n\'est pas encore dans le Coran.';
+
+	/// fr: 'Au point précédent, la classe s'était arrêtée page {page}.'
+	String arretDepart({required Object page}) => 'Au point précédent, la classe s\'était arrêtée page ${page}.';
+
+	/// fr: 'Page {page}'
+	String arretLu({required Object page}) => 'Page ${page}';
+
+	/// fr: 'Aucune page notée'
+	String get arretAucune => 'Aucune page notée';
+
+	/// fr: 'Écrivez une page du Coran, de 1 à 604, ou laissez vide.'
+	String get pageInvalide => 'Écrivez une page du Coran, de 1 à 604, ou laissez vide.';
+
+	/// fr: 'À écouter aujourd'hui'
+	String get tireTitre => 'À écouter aujourd\'hui';
+
+	/// fr: 'Écoutez {prenom} sur un passage déjà vu, hors de la leçon du jour, puis touchez « Acquis » ou « À renforcer ».'
+	String tireAide({required Object prenom}) => 'Écoutez ${prenom} sur un passage déjà vu, hors de la leçon du jour, puis touchez « Acquis » ou « À renforcer ».';
+
+	/// fr: 'Réponse pour {prenom}'
+	String reponseDe({required Object prenom}) => 'Réponse pour ${prenom}';
+
+	/// fr: 'A suivi'
+	String get aSuivi => 'A suivi';
+
+	/// fr: 'À renforcer'
+	String get aRenforcer => 'À renforcer';
+
+	/// fr: 'Acquis'
+	String get acquis => 'Acquis';
+
+	/// fr: 'Pas eu le temps de l'écouter'
+	String get pasEcoute => 'Pas eu le temps de l\'écouter';
+
+	/// fr: 'Élèves présents'
+	String get presentsTitre => 'Élèves présents';
+
+	/// fr: 'Ne figurent pas au point : {noms}.'
+	String horsPoint({required Object noms}) => 'Ne figurent pas au point : ${noms}.';
+
+	/// fr: '{prenom} (absent)'
+	String horsAbsent({required Object prenom}) => '${prenom} (absent)';
+
+	/// fr: '{prenom} (présent en partie)'
+	String horsPartiel({required Object prenom}) => '${prenom} (présent en partie)';
+
+	/// fr: '{prenom} (présence pas encore connue)'
+	String horsInconnu({required Object prenom}) => '${prenom} (présence pas encore connue)';
+
+	/// fr: 'Note (facultative)'
+	String get noteLibelle => 'Note (facultative)';
+
+	/// fr: 'Lue par vous et par la direction. Jamais montrée à la famille.'
+	String get noteAide => 'Lue par vous et par la direction. Jamais montrée à la famille.';
+
+	/// fr: 'Envoyer le point'
+	String get envoyer => 'Envoyer le point';
+
+	/// fr: 'Enregistrer la correction'
+	String get corriger => 'Enregistrer la correction';
+
+	/// fr: 'Pour envoyer le point, touchez « Acquis » ou « À renforcer » pour {prenom}.'
+	String manqueTire({required Object prenom}) => 'Pour envoyer le point, touchez « Acquis » ou « À renforcer » pour ${prenom}.';
+
+	/// fr: 'Point envoyé'
+	String get envoyeTitre => 'Point envoyé';
+
+	/// fr: 'Vous pouvez le corriger jusqu'au {numero} {mois} à {heure}.'
+	String envoyeCorrigible({required Object numero, required Object mois, required Object heure}) => 'Vous pouvez le corriger jusqu\'au ${numero} ${mois} à ${heure}.';
+
+	/// fr: 'Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.'
+	String get envoyeFige => 'Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.';
+
+	/// fr: 'L'enseignant n'a pas encore envoyé le point de cette séance.'
+	String get pasEncoreEnvoye => 'L\'enseignant n\'a pas encore envoyé le point de cette séance.';
+
+	/// fr: 'La séance n'est pas terminée'
+	String get nonTenueTitre => 'La séance n\'est pas terminée';
+
+	/// fr: 'Le point se fait dès la fin de la séance. Revenez ici après le cours.'
+	String get nonTenue => 'Le point se fait dès la fin de la séance. Revenez ici après le cours.';
+
+	/// fr: 'Aucun élève n'a été présent pendant au moins la moitié du cours. Il n'y a pas de point à faire pour cette séance.'
+	String get aucunPresent => 'Aucun élève n\'a été présent pendant au moins la moitié du cours. Il n\'y a pas de point à faire pour cette séance.';
+
+	/// fr: 'Le point de cette séance n'a pas pu être lu. Réessayez dans un instant.'
+	String get erreur => 'Le point de cette séance n\'a pas pu être lu. Réessayez dans un instant.';
+
+	/// fr: 'Le point de cette séance'
+	String get sansDonnees => 'Le point de cette séance';
+
+	/// fr: 'Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.'
+	String get refusDelai => 'Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.';
+
+	/// fr: 'La liste des présents a changé. La page a été relue : vérifiez vos réponses, puis envoyez de nouveau.'
+	String get refusPresents => 'La liste des présents a changé. La page a été relue : vérifiez vos réponses, puis envoyez de nouveau.';
+
+	/// fr: 'Ce point revient à l'enseignant de la séance. Si c'est vous, reconnectez-vous puis réessayez.'
+	String get refusAcces => 'Ce point revient à l\'enseignant de la séance. Si c\'est vous, reconnectez-vous puis réessayez.';
+
+	/// fr: 'L'envoi n'est pas confirmé. Envoyez de nouveau dans un instant.'
+	String get refusReseau => 'L\'envoi n\'est pas confirmé. Envoyez de nouveau dans un instant.';
+
+	/// fr: 'Point de fin de séance {classe}'
+	String aFaireLigne({required Object classe}) => 'Point de fin de séance ${classe}';
+
+	/// fr: 'Les points de fin de séance à écrire n'ont pas pu être lus. Touchez pour relire.'
+	String get aFaireIllisible => 'Les points de fin de séance à écrire n\'ont pas pu être lus. Touchez pour relire.';
+
+	/// fr: 'Le point de fin de séance prend moins de 20 secondes. Tant qu'il manque, la paie du mois attend.'
+	String get aTerminerAide => 'Le point de fin de séance prend moins de 20 secondes. Tant qu\'il manque, la paie du mois attend.';
+
+	/// fr: 'Des points de fin de séance attendent d'être écrits'
+	String get rappel => 'Des points de fin de séance attendent d\'être écrits';
+
+	late final Traductions$pointSeance$revenus$fr revenus = Traductions$pointSeance$revenus$fr.internal(_root);
+	late final Traductions$pointSeance$direction$fr direction = Traductions$pointSeance$direction$fr.internal(_root);
+}
+
+// Path: historiqueSeances
+class Traductions$historiqueSeances$fr {
+	Traductions$historiqueSeances$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Historique des séances'
+	String get titre => 'Historique des séances';
+
+	/// fr: 'À renforcer depuis le cours du {numero} {mois}'
+	String aRenforcerDepuis({required Object numero, required Object mois}) => 'À renforcer depuis le cours du ${numero} ${mois}';
+
+	/// fr: 'Rien à renforcer'
+	String get rienARenforcer => 'Rien à renforcer';
+
+	/// fr: 'Observations « Acquis » sur cette étape : {n}'
+	String acquisCompte({required Object n}) => 'Observations « Acquis » sur cette étape : ${n}';
+
+	/// fr: 'Avant le prochain cours : revoir ce qui a été vu au cours du {numero} {mois}.'
+	String travailCible({required Object numero, required Object mois}) => 'Avant le prochain cours : revoir ce qui a été vu au cours du ${numero} ${mois}.';
+
+	/// fr: 'Avant le prochain cours : relire ce qui a été vu.'
+	String get travailRelire => 'Avant le prochain cours : relire ce qui a été vu.';
+
+	/// fr: '« À renforcer » à deux points de fin de séance de suite.'
+	String get deuxDeSuite => '« À renforcer » à deux points de fin de séance de suite.';
+
+	/// fr: '{jour} {numero} {mois}'
+	String date({required Object jour, required Object numero, required Object mois}) => '${jour} ${numero} ${mois}';
+
+	/// fr: 'Présent'
+	String get present => 'Présent';
+
+	/// fr: 'Présent en partie'
+	String get partiel => 'Présent en partie';
+
+	/// fr: 'Absent'
+	String get absent => 'Absent';
+
+	/// fr: 'Présence pas encore connue'
+	String get inconnu => 'Présence pas encore connue';
+
+	/// fr: 'Point de fin de séance pas encore fait'
+	String get sansPoint => 'Point de fin de séance pas encore fait';
+
+	/// fr: 'La classe s'est arrêtée page {page}'
+	String arret({required Object page}) => 'La classe s\'est arrêtée page ${page}';
+
+	/// fr: 'Écouté sur un passage déjà vu'
+	String get ecoute => 'Écouté sur un passage déjà vu';
+
+	/// fr: 'Note de l'enseignant : {note}'
+	String noteDe({required Object note}) => 'Note de l\'enseignant : ${note}';
+
+	/// fr: 'Aucune séance passée pour le moment.'
+	String get vide => 'Aucune séance passée pour le moment.';
+
+	/// fr: 'L'historique des séances n'a pas pu être lu. Touchez pour relire.'
+	String get illisible => 'L\'historique des séances n\'a pas pu être lu. Touchez pour relire.';
+}
+
+// Path: alertesServeur
+class Traductions$alertesServeur$fr {
+	Traductions$alertesServeur$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$alertesServeur$notifications$fr notifications = Traductions$alertesServeur$notifications$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -33159,6 +33385,75 @@ class Traductions$guidePrime$notifications$fr {
 	String enseignantSortiNom({required Object enseignant, required Object classe}) => '${enseignant} est sorti de la salle pendant le cours de la classe ${classe}.';
 }
 
+// Path: pointSeance.revenus
+class Traductions$pointSeance$revenus$fr {
+	Traductions$pointSeance$revenus$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Versement en attente du point de fin de séance'
+	String get titre => 'Versement en attente du point de fin de séance';
+
+	/// fr: '(one) {Le point de fin de séance manque pour {n} séance de ce mois. Le montant est calculé ; il vous est versé dès que le point est écrit.} (other) {Le point de fin de séance manque pour {n} séances de ce mois. Le montant est calculé ; il vous est versé dès que les points sont écrits.}'
+	String phrase({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Le point de fin de séance manque pour ${n} séance de ce mois. Le montant est calculé ; il vous est versé dès que le point est écrit.',
+		other: 'Le point de fin de séance manque pour ${n} séances de ce mois. Le montant est calculé ; il vous est versé dès que les points sont écrits.',
+	);
+}
+
+// Path: pointSeance.direction
+class Traductions$pointSeance$direction$fr {
+	Traductions$pointSeance$direction$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'En attente du point'
+	String get statut => 'En attente du point';
+
+	/// fr: 'Point de fin de séance à écrire'
+	String get source => 'Point de fin de séance à écrire';
+
+	/// fr: '(one) {Versement en attente : le point de fin de séance manque pour {n} séance. L'enseignant l'écrit depuis « À terminer ».} (other) {Versement en attente : le point de fin de séance manque pour {n} séances. L'enseignant les écrit depuis « À terminer ».}'
+	String phrase({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Versement en attente : le point de fin de séance manque pour ${n} séance. L\'enseignant l\'écrit depuis « À terminer ».',
+		other: 'Versement en attente : le point de fin de séance manque pour ${n} séances. L\'enseignant les écrit depuis « À terminer ».',
+	);
+
+	/// fr: 'Point de fin de séance manquant, versement du mois en attente'
+	String get wise => 'Point de fin de séance manquant, versement du mois en attente';
+
+	/// fr: 'Ce mois ne se verse pas encore : un point de fin de séance manque. Dès que l'enseignant l'a écrit, notez le versement.'
+	String get noter => 'Ce mois ne se verse pas encore : un point de fin de séance manque. Dès que l\'enseignant l\'a écrit, notez le versement.';
+}
+
+// Path: alertesServeur.notifications
+class Traductions$alertesServeur$notifications$fr {
+	Traductions$alertesServeur$notifications$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Un versement de paie du mois écoulé n'est pas encore noté : la paie se verse au plus tard le 5.'
+	String get versementManquant => 'Un versement de paie du mois écoulé n\'est pas encore noté : la paie se verse au plus tard le 5.';
+
+	/// fr: 'Aucun versement n'est noté pour {enseignant} pour la paie du mois écoulé ({mois}) : la paie se verse au plus tard le 5.'
+	String versementManquantUn({required Object enseignant, required Object mois}) => 'Aucun versement n\'est noté pour ${enseignant} pour la paie du mois écoulé (${mois}) : la paie se verse au plus tard le 5.';
+
+	/// fr: 'Aucun versement n'est noté pour {nombre} enseignants pour la paie du mois écoulé ({mois}) : la paie se verse au plus tard le 5.'
+	String versementManquantPlusieurs({required Object nombre, required Object mois}) => 'Aucun versement n\'est noté pour ${nombre} enseignants pour la paie du mois écoulé (${mois}) : la paie se verse au plus tard le 5.';
+
+	/// fr: 'Un premier mois payé pour une demande de créneau est à rembourser : confirmez le remboursement dans Finance.'
+	String get remboursementDu => 'Un premier mois payé pour une demande de créneau est à rembourser : confirmez le remboursement dans Finance.';
+
+	/// fr: 'Aucune classe n'a été trouvée à temps pour une demande de créneau : le premier mois payé est à rembourser. Confirmez le remboursement dans Finance.'
+	String get remboursementDuDelai => 'Aucune classe n\'a été trouvée à temps pour une demande de créneau : le premier mois payé est à rembourser. Confirmez le remboursement dans Finance.';
+}
+
 // Path: commun.etats.recharge1
 class Traductions$commun$etats$recharge1$fr {
 	Traductions$commun$etats$recharge1$fr.internal(this._root);
@@ -34335,8 +34630,8 @@ class Traductions$salle$fin$enseignant$fr {
 	/// fr: 'Terminée'
 	String get terminee => 'Terminée';
 
-	/// fr: 'Le cahier de transmission est prêt avec les informations de la séance.'
-	String get phrase => 'Le cahier de transmission est prêt avec les informations de la séance.';
+	/// fr: 'Le point de fin de séance vous attend. Tant qu'il manque, la paie du mois attend.'
+	String get phrase => 'Le point de fin de séance vous attend. Tant qu\'il manque, la paie du mois attend.';
 
 	/// fr: 'Récapitulatif de la séance'
 	String get recapitulatif => 'Récapitulatif de la séance';
@@ -34359,22 +34654,22 @@ class Traductions$salle$fin$enseignant$fr {
 	/// fr: 'sur {n} inscrit'
 	String unInscrit({required Object n}) => 'sur ${n} inscrit';
 
-	/// fr: 'Cahier de transmission'
-	String get cahierSeance => 'Cahier de transmission';
+	/// fr: 'Point de fin de séance'
+	String get cahierSeance => 'Point de fin de séance';
 
-	/// fr: 'À compléter'
-	String get cahierACompleter => 'À compléter';
+	/// fr: 'À écrire'
+	String get cahierACompleter => 'À écrire';
 
-	/// fr: 'Ouvrir le cahier de transmission'
-	String get ouvrirCahier => 'Ouvrir le cahier de transmission';
+	/// fr: 'Écrire le point de fin de séance'
+	String get ouvrirCahier => 'Écrire le point de fin de séance';
 
 	/// fr: 'Revenir à ma journée'
 	String get revenirJournee => 'Revenir à ma journée';
 
 	late final Traductions$salle$fin$enseignant$recharge1$fr recharge1 = Traductions$salle$fin$enseignant$recharge1$fr.internal(_root);
 
-	/// fr: 'Le cahier de transmission ne peut pas être ouvert pour le moment. Réessayez dans un instant.'
-	String get erreurCahier => 'Le cahier de transmission ne peut pas être ouvert pour le moment. Réessayez dans un instant.';
+	/// fr: 'Le point de fin de séance ne peut pas être ouvert pour le moment. Réessayez dans un instant.'
+	String get erreurCahier => 'Le point de fin de séance ne peut pas être ouvert pour le moment. Réessayez dans un instant.';
 }
 
 // Path: inscription.questionnaire.acces
@@ -59379,8 +59674,8 @@ class Traductions$salle$fin$enseignant$recharge1$fr {
 
 	// Translations
 
-	/// fr: 'Le cahier de transmission ne s'ouvre pas depuis cet écran. Revenez à votre journée : vous le remplirez depuis la carte de la séance.'
-	String get erreurCahier => 'Le cahier de transmission ne s\'ouvre pas depuis cet écran. Revenez à votre journée : vous le remplirez depuis la carte de la séance.';
+	/// fr: 'Le point de fin de séance ne s'ouvre pas depuis cet écran. Revenez à votre journée : vous l'écrirez depuis « À terminer ».'
+	String get erreurCahier => 'Le point de fin de séance ne s\'ouvre pas depuis cet écran. Revenez à votre journée : vous l\'écrirez depuis « À terminer ».';
 }
 
 // Path: recrutement.dossier3.situation.aFaire
@@ -71298,19 +71593,19 @@ extension on Traductions {
 			'salle.fin.titreGuidee' => 'La séance est terminée.',
 			'salle.fin.retourAccueil' => 'Retour à l\'accueil',
 			'salle.fin.enseignant.terminee' => 'Terminée',
-			'salle.fin.enseignant.phrase' => 'Le cahier de transmission est prêt avec les informations de la séance.',
+			'salle.fin.enseignant.phrase' => 'Le point de fin de séance vous attend. Tant qu\'il manque, la paie du mois attend.',
 			'salle.fin.enseignant.recapitulatif' => 'Récapitulatif de la séance',
 			'salle.fin.enseignant.fin' => 'Fin',
 			'salle.fin.enseignant.connectes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} élève présent', other: '${n} élèves présents', ), 
 			'salle.fin.enseignant.unConnecte' => ({required Object n}) => '${n} élève présent',
 			'salle.fin.enseignant.inscrits' => ({required Object n}) => 'sur ${n} inscrits',
 			'salle.fin.enseignant.unInscrit' => ({required Object n}) => 'sur ${n} inscrit',
-			'salle.fin.enseignant.cahierSeance' => 'Cahier de transmission',
-			'salle.fin.enseignant.cahierACompleter' => 'À compléter',
-			'salle.fin.enseignant.ouvrirCahier' => 'Ouvrir le cahier de transmission',
+			'salle.fin.enseignant.cahierSeance' => 'Point de fin de séance',
+			'salle.fin.enseignant.cahierACompleter' => 'À écrire',
+			'salle.fin.enseignant.ouvrirCahier' => 'Écrire le point de fin de séance',
 			'salle.fin.enseignant.revenirJournee' => 'Revenir à ma journée',
-			'salle.fin.enseignant.recharge1.erreurCahier' => 'Le cahier de transmission ne s\'ouvre pas depuis cet écran. Revenez à votre journée : vous le remplirez depuis la carte de la séance.',
-			'salle.fin.enseignant.erreurCahier' => 'Le cahier de transmission ne peut pas être ouvert pour le moment. Réessayez dans un instant.',
+			'salle.fin.enseignant.recharge1.erreurCahier' => 'Le point de fin de séance ne s\'ouvre pas depuis cet écran. Revenez à votre journée : vous l\'écrirez depuis « À terminer ».',
+			'salle.fin.enseignant.erreurCahier' => 'Le point de fin de séance ne peut pas être ouvert pour le moment. Réessayez dans un instant.',
 			'salle.fin.quitteTitreGuidee' => 'Tu as quitté la séance.',
 			'salle.fin.accesRetireTitreGuidee' => 'Ton accès à cette séance a pris fin.',
 			'salle.micro' => 'Micro',
@@ -87895,6 +88190,84 @@ extension on Traductions {
 			'guidePrime.notifications.classeARetirerNom' => ({required Object enseignant, required Object classe}) => '${enseignant} a été remplacé trop souvent sans prévenir : la classe ${classe} est à confier à un autre enseignant.',
 			'guidePrime.notifications.enseignantSorti' => 'Un enseignant est sorti de sa salle pendant son cours.',
 			'guidePrime.notifications.enseignantSortiNom' => ({required Object enseignant, required Object classe}) => '${enseignant} est sorti de la salle pendant le cours de la classe ${classe}.',
+			'pointSeance.titre' => 'Point de fin de séance',
+			'pointSeance.sousTitre' => ({required Object classe, required Object jour, required Object numero, required Object mois}) => '${classe}, séance du ${jour} ${numero} ${mois}',
+			'pointSeance.intro' => 'Tous les présents sont marqués « A suivi ». Touchez seulement ceux qui sont « À renforcer ».',
+			'pointSeance.paieAttend' => 'Tant que ce point manque, la paie du mois attend. Il prend moins de 20 secondes.',
+			'pointSeance.arretTitre' => 'Où la classe s\'est arrêtée',
+			'pointSeance.arretPage' => 'Page du Coran',
+			'pointSeance.arretSalle' => 'Page notée par la salle pendant la séance. Corrigez-la si besoin.',
+			'pointSeance.arretSansPage' => 'Laissez vide si la classe n\'est pas encore dans le Coran.',
+			'pointSeance.arretDepart' => ({required Object page}) => 'Au point précédent, la classe s\'était arrêtée page ${page}.',
+			'pointSeance.arretLu' => ({required Object page}) => 'Page ${page}',
+			'pointSeance.arretAucune' => 'Aucune page notée',
+			'pointSeance.pageInvalide' => 'Écrivez une page du Coran, de 1 à 604, ou laissez vide.',
+			'pointSeance.tireTitre' => 'À écouter aujourd\'hui',
+			'pointSeance.tireAide' => ({required Object prenom}) => 'Écoutez ${prenom} sur un passage déjà vu, hors de la leçon du jour, puis touchez « Acquis » ou « À renforcer ».',
+			'pointSeance.reponseDe' => ({required Object prenom}) => 'Réponse pour ${prenom}',
+			'pointSeance.aSuivi' => 'A suivi',
+			'pointSeance.aRenforcer' => 'À renforcer',
+			'pointSeance.acquis' => 'Acquis',
+			'pointSeance.pasEcoute' => 'Pas eu le temps de l\'écouter',
+			'pointSeance.presentsTitre' => 'Élèves présents',
+			'pointSeance.horsPoint' => ({required Object noms}) => 'Ne figurent pas au point : ${noms}.',
+			'pointSeance.horsAbsent' => ({required Object prenom}) => '${prenom} (absent)',
+			'pointSeance.horsPartiel' => ({required Object prenom}) => '${prenom} (présent en partie)',
+			'pointSeance.horsInconnu' => ({required Object prenom}) => '${prenom} (présence pas encore connue)',
+			'pointSeance.noteLibelle' => 'Note (facultative)',
+			'pointSeance.noteAide' => 'Lue par vous et par la direction. Jamais montrée à la famille.',
+			'pointSeance.envoyer' => 'Envoyer le point',
+			'pointSeance.corriger' => 'Enregistrer la correction',
+			'pointSeance.manqueTire' => ({required Object prenom}) => 'Pour envoyer le point, touchez « Acquis » ou « À renforcer » pour ${prenom}.',
+			'pointSeance.envoyeTitre' => 'Point envoyé',
+			'pointSeance.envoyeCorrigible' => ({required Object numero, required Object mois, required Object heure}) => 'Vous pouvez le corriger jusqu\'au ${numero} ${mois} à ${heure}.',
+			'pointSeance.envoyeFige' => 'Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.',
+			'pointSeance.pasEncoreEnvoye' => 'L\'enseignant n\'a pas encore envoyé le point de cette séance.',
+			'pointSeance.nonTenueTitre' => 'La séance n\'est pas terminée',
+			'pointSeance.nonTenue' => 'Le point se fait dès la fin de la séance. Revenez ici après le cours.',
+			'pointSeance.aucunPresent' => 'Aucun élève n\'a été présent pendant au moins la moitié du cours. Il n\'y a pas de point à faire pour cette séance.',
+			'pointSeance.erreur' => 'Le point de cette séance n\'a pas pu être lu. Réessayez dans un instant.',
+			'pointSeance.sansDonnees' => 'Le point de cette séance',
+			'pointSeance.refusDelai' => 'Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.',
+			'pointSeance.refusPresents' => 'La liste des présents a changé. La page a été relue : vérifiez vos réponses, puis envoyez de nouveau.',
+			'pointSeance.refusAcces' => 'Ce point revient à l\'enseignant de la séance. Si c\'est vous, reconnectez-vous puis réessayez.',
+			'pointSeance.refusReseau' => 'L\'envoi n\'est pas confirmé. Envoyez de nouveau dans un instant.',
+			'pointSeance.aFaireLigne' => ({required Object classe}) => 'Point de fin de séance ${classe}',
+			'pointSeance.aFaireIllisible' => 'Les points de fin de séance à écrire n\'ont pas pu être lus. Touchez pour relire.',
+			'pointSeance.aTerminerAide' => 'Le point de fin de séance prend moins de 20 secondes. Tant qu\'il manque, la paie du mois attend.',
+			'pointSeance.rappel' => 'Des points de fin de séance attendent d\'être écrits',
+			'pointSeance.revenus.titre' => 'Versement en attente du point de fin de séance',
+			'pointSeance.revenus.phrase' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Le point de fin de séance manque pour ${n} séance de ce mois. Le montant est calculé ; il vous est versé dès que le point est écrit.', other: 'Le point de fin de séance manque pour ${n} séances de ce mois. Le montant est calculé ; il vous est versé dès que les points sont écrits.', ), 
+			'pointSeance.direction.statut' => 'En attente du point',
+			'pointSeance.direction.source' => 'Point de fin de séance à écrire',
+			'pointSeance.direction.phrase' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Versement en attente : le point de fin de séance manque pour ${n} séance. L\'enseignant l\'écrit depuis « À terminer ».', other: 'Versement en attente : le point de fin de séance manque pour ${n} séances. L\'enseignant les écrit depuis « À terminer ».', ), 
+			'pointSeance.direction.wise' => 'Point de fin de séance manquant, versement du mois en attente',
+			'pointSeance.direction.noter' => 'Ce mois ne se verse pas encore : un point de fin de séance manque. Dès que l\'enseignant l\'a écrit, notez le versement.',
+			'historiqueSeances.titre' => 'Historique des séances',
+			'historiqueSeances.aRenforcerDepuis' => ({required Object numero, required Object mois}) => 'À renforcer depuis le cours du ${numero} ${mois}',
+			'historiqueSeances.rienARenforcer' => 'Rien à renforcer',
+			'historiqueSeances.acquisCompte' => ({required Object n}) => 'Observations « Acquis » sur cette étape : ${n}',
+			'historiqueSeances.travailCible' => ({required Object numero, required Object mois}) => 'Avant le prochain cours : revoir ce qui a été vu au cours du ${numero} ${mois}.',
+			'historiqueSeances.travailRelire' => 'Avant le prochain cours : relire ce qui a été vu.',
+			'historiqueSeances.deuxDeSuite' => '« À renforcer » à deux points de fin de séance de suite.',
+			'historiqueSeances.date' => ({required Object jour, required Object numero, required Object mois}) => '${jour} ${numero} ${mois}',
+			'historiqueSeances.present' => 'Présent',
+			'historiqueSeances.partiel' => 'Présent en partie',
+			'historiqueSeances.absent' => 'Absent',
+			'historiqueSeances.inconnu' => 'Présence pas encore connue',
+			_ => null,
+		} ?? switch (path) {
+			'historiqueSeances.sansPoint' => 'Point de fin de séance pas encore fait',
+			'historiqueSeances.arret' => ({required Object page}) => 'La classe s\'est arrêtée page ${page}',
+			'historiqueSeances.ecoute' => 'Écouté sur un passage déjà vu',
+			'historiqueSeances.noteDe' => ({required Object note}) => 'Note de l\'enseignant : ${note}',
+			'historiqueSeances.vide' => 'Aucune séance passée pour le moment.',
+			'historiqueSeances.illisible' => 'L\'historique des séances n\'a pas pu être lu. Touchez pour relire.',
+			'alertesServeur.notifications.versementManquant' => 'Un versement de paie du mois écoulé n\'est pas encore noté : la paie se verse au plus tard le 5.',
+			'alertesServeur.notifications.versementManquantUn' => ({required Object enseignant, required Object mois}) => 'Aucun versement n\'est noté pour ${enseignant} pour la paie du mois écoulé (${mois}) : la paie se verse au plus tard le 5.',
+			'alertesServeur.notifications.versementManquantPlusieurs' => ({required Object nombre, required Object mois}) => 'Aucun versement n\'est noté pour ${nombre} enseignants pour la paie du mois écoulé (${mois}) : la paie se verse au plus tard le 5.',
+			'alertesServeur.notifications.remboursementDu' => 'Un premier mois payé pour une demande de créneau est à rembourser : confirmez le remboursement dans Finance.',
+			'alertesServeur.notifications.remboursementDuDelai' => 'Aucune classe n\'a été trouvée à temps pour une demande de créneau : le premier mois payé est à rembourser. Confirmez le remboursement dans Finance.',
 			_ => null,
 		};
 	}

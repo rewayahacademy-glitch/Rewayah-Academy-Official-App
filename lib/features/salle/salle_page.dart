@@ -1583,7 +1583,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // SALLE-1D (F01) : apres la fin, un seul toucher mene au cahier ; si
       // le cahier ne peut pas s'ouvrir, l'ecran de fin le dit.
       if (apresLaFin &&
-          cheminCahierOuvrable(
+          cheminPointOuvrable(
                 GoRouter.of(context).configuration,
                 widget.seanceId,
               ) !=
@@ -1885,11 +1885,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   ///
   /// `go` ne leve rien pour une adresse inconnue : il afficherait la page
   /// d'erreur du routeur. Le chemin est donc **verifie avant** d'y aller
-  /// ([cheminCahierOuvrable]) ; sans seance ou sans route, CLV-10 reste
+  /// ([cheminPointOuvrable]) ; sans seance ou sans route, CLV-10 reste
   /// affiche avec son message et « Reessayer ».
   void _ouvrirCahier() {
     final GoRouter routeur = GoRouter.of(context);
-    final String? chemin = cheminCahierOuvrable(
+    final String? chemin = cheminPointOuvrable(
       routeur.configuration,
       widget.seanceId,
     );
@@ -6153,12 +6153,16 @@ class _Impasse extends StatelessWidget {
   }
 }
 
-/// Le chemin du cahier de [seanceId], ou `null` s'il ne peut pas s'ouvrir :
-/// seance inconnue, ou aucune route du [routeur] ne le reconnait.
+/// Le chemin du point de fin de seance de [seanceId], ou `null` s'il ne peut
+/// pas s'ouvrir : seance inconnue, ou aucune route du [routeur] ne le reconnait.
 @visibleForTesting
-String? cheminCahierOuvrable(RouteConfiguration routeur, String seanceId) {
+String? cheminPointOuvrable(RouteConfiguration routeur, String seanceId) {
   if (seanceId.isEmpty) return null;
-  final String chemin = Routes.cahierPour(seanceId);
+  // POINT-DE-SEANCE (11/12/2026) : la sortie de la salle mene au point de fin
+  // de seance, qui remplace le cahier (directeur, 13/11/2026 : « le cahier me
+  // fatigue » ; guide de l'enseignant, partie 5). Le cahier reste ouvert
+  // depuis « A terminer » et la carte de la seance.
+  final String chemin = Routes.pointSeancePour(seanceId);
   return routeur.findMatch(Uri.parse(chemin)).isEmpty ? null : chemin;
 }
 
