@@ -44,7 +44,6 @@ import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/avatar_nom.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
-import 'package:rewayah_academy/core/widgets/grille_bento.dart';
 import 'package:rewayah_academy/core/widgets/halo_lumiere.dart';
 import 'package:rewayah_academy/core/widgets/ligne_presence.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
@@ -1051,7 +1050,9 @@ void main() {
         find.text(t.tuteur.accueil.avantProchainCours),
       );
       expect(avant.dx, greaterThan(classe.dx + 400));
-      expect((avant.dy - classe.dy).abs(), lessThan(200));
+      // L2 : la pile « A faire » ouvre la colonne de droite ; « Avant le
+      // prochain cours » est dessous, dans la meme bande que la carte.
+      expect((avant.dy - classe.dy).abs(), lessThan(450));
       expect(find.text(t.tuteur.accueil.prochaineSeance), findsOneWidget);
       expect(find.byType(NavShell), findsOneWidget);
     });
@@ -1094,7 +1095,7 @@ void main() {
           expect(tester.takeException(), isNull);
           // BENTO-2c (m4) : la mesure porte sur quelque chose. La grille est
           // la, et la ligne « Duree » qu'elle doit proteger aussi.
-          final Finder grille = find.byType(GrilleBento);
+          final Finder grille = find.byKey(AccueilFamillePage.corpsKey);
           expect(grille, findsOneWidget);
           expect(
             find.descendant(
@@ -1111,21 +1112,23 @@ void main() {
       }
     }
 
-    /// Vrai si la carte classe partage sa bande (moins de la moitie de la
-    /// grille).
+    /// Vrai si la carte classe partage sa bande (L2 : trois cinquiemes du
+    /// corps, la pile « A faire » a sa droite) ; sinon, pleine largeur.
     bool coteACote(WidgetTester tester) =>
         tester.getSize(find.byType(CarteClasseSeance)).width <
-        tester.getSize(find.byType(GrilleBento)).width / 2;
+        tester.getSize(find.byKey(AccueilFamillePage.corpsKey)).width * 0.75;
 
-    // BENTO-2c (m2, m3) : la carte partage sa bande des que chaque moitie de
-    // la grille offre 360 px x echelle. Avec le rail (80) et les gouttieres
-    // (2 x 24), la grille fait 736 px a 864 px d'ecran : bascule entre 863
-    // et 864 ; a 1024 px la carte est deja cote a cote ; a texte double, il
-    // faut une grille de 1472 px, donc 1440 reste en pleine largeur.
+    // L2 (maquettes famille) : la carte partage sa bande des que la colonne de
+    // droite (deux cinquiemes du corps) offre 300 px x echelle. Avec le rail
+    // (80) et les gouttieres (2 x 24), le corps fait 756 px a 884 px d'ecran
+    // et 772 px a 900 : bascule entre 884 et 900 ; a 1024 px la carte est deja
+    // cote a cote ; a texte double, il faut un corps de 1516 px, donc 1440
+    // reste en pleine largeur.
     for (final (double, double, bool) cas in const <(double, double, bool)>[
       (768, 1, false),
-      (863, 1, false),
-      (864, 1, true),
+      (864, 1, false),
+      (884, 1, false),
+      (900, 1, true),
       (1024, 1, true),
       (1440, 1, true),
       (1440, 2, false),
@@ -1145,7 +1148,9 @@ void main() {
         if (!cas.$3) {
           expect(
             tester.getSize(find.byType(CarteClasseSeance)).width,
-            moreOrLessEquals(tester.getSize(find.byType(GrilleBento)).width),
+            moreOrLessEquals(
+              tester.getSize(find.byKey(AccueilFamillePage.corpsKey)).width,
+            ),
           );
         }
       });
@@ -2423,6 +2428,70 @@ void main() {
         await capturerVue(tester, 'accueil_famille_classe_attente_fr_$nom');
         await tester.pumpWidget(const SizedBox());
       });
+    }
+  });
+
+  // L2 (maquettes famille, 11/12/2026), captures R3 avant / apres. Sautees
+  // sans CAPTURE_DIR. Trois etats : une chose a faire, salle ouverte, calme.
+  group('captures L2 accueil famille', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    const List<(String, Size)> tailles = <(String, Size)>[
+      ('390', Size(390, 844)),
+      ('768', Size(768, 1024)),
+      ('1280', Size(1280, 800)),
+      ('1440', Size(1440, 900)),
+      ('390-page', Size(390, 2600)),
+      ('768-page', Size(768, 2000)),
+      ('1280-page', Size(1280, 1500)),
+      ('1440-page', Size(1440, 1500)),
+    ];
+    for (final String etat in <String>['a-faire', 'salle-ouverte', 'calme']) {
+      for (final (String nom, Size taille) in tailles) {
+        for (final ThemeMode theme in <ThemeMode>[
+          ThemeMode.light,
+          ThemeMode.dark,
+        ]) {
+          final String th = theme == ThemeMode.light ? 'clair' : 'sombre';
+          testWidgets('$etat $nom $th', (WidgetTester tester) async {
+            await _monter(
+              tester,
+              depart: Routes.tuteurAccueil,
+              taille: taille,
+              theme: theme,
+              appareils: etat == 'a-faire' ? <AppareilAppaire>[] : null,
+              seances: <SeanceFamille>[
+                _prochaine(
+                  avant: etat == 'a-faire'
+                      ? const Duration(minutes: 50)
+                      : etat == 'calme'
+                      ? const Duration(days: 2)
+                      : const Duration(minutes: 10),
+                ),
+                _passee(),
+              ],
+              travail: etat == 'calme'
+                  ? null
+                  : const _FauxTravail(<SlotAction>[
+                      SlotAction(id: 'a', libelle: 'Action fictive 1'),
+                    ]),
+              autres: <Override>[
+                compteRenduFamilleProvider.overrideWith(
+                  (Ref ref, CleCompteRendu cle) async =>
+                      const CompteRenduFamille(etat: EtatCompteRendu.partage),
+                ),
+              ],
+            );
+            if (find.byKey(NavShell.barreBasseKey).evaluate().isNotEmpty) {
+              await _ouvrirAccueilParLaBarre(tester);
+            }
+            expect(find.byType(AccueilFamillePage), findsOneWidget);
+            expect(tester.takeException(), isNull);
+            await capturerVue(tester, 'accueil-$etat-$nom-$th');
+            await tester.pumpWidget(const SizedBox());
+          });
+        }
+      }
     }
   });
 }
