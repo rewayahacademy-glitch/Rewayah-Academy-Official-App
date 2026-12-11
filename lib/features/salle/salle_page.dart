@@ -5827,15 +5827,18 @@ class _Impasse extends StatelessWidget {
       ),
     };
 
+    // C7-BUGS 4 (directeur, 01/12/2026 : « j'ai interdit ces elements mobiles
+    // qui s'etirent sur web ») : la colonne de l'impasse garde la largeur
+    // d'un ecran resultat (`AppPage.largeurEtatVide`, celle d'EcranResultat) ;
+    // a 1280, « Reessayer » prenait toute la largeur de la fenetre.
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xxl),
-        // SALLE-1B (SPEC §0, PDF p. 4 : « j'ai interdit ces elements mobiles
-        // qui s'etirent sur web ») : une fenetre centree, jamais deux boutons
-        // etires sur toute la largeur d'un ordinateur.
+        // SALLE-1B et C7-BUGS 4 : une fenetre centree a la largeur d'un ecran
+        // resultat, jamais deux boutons etires sur un ordinateur.
         child: ConstrainedBox(
           key: const ValueKey<String>('salle-impasse-fenetre'),
-          constraints: const BoxConstraints(maxWidth: AppPage.largeurDialogue),
+          constraints: const BoxConstraints(maxWidth: AppPage.largeurEtatVide),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,

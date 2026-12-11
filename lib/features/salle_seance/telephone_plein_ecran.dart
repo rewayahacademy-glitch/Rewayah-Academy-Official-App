@@ -139,6 +139,22 @@ EdgeInsets margesPageSalle(Size boite) {
 /// PAGES-FLUIDES : l'arrondi d'une page de document en plein cadre.
 const BorderRadius arrondiPageSalle = AppRadius.arrondiSm;
 
+/// MUSHAF-FLUIDE (10/12/2026) : la feuille vide qui arrive du cote oppose
+/// quand l'enseignant tourne la page au doigt ([GlisserPage.papier]) : le
+/// papier et l'arrondi de la page du Coran de la salle (`surfaceQuran`,
+/// [arrondiPageSalle]), jamais un trou ni du noir.
+class PapierPageSalle extends StatelessWidget {
+  /// Cree la feuille.
+  const PapierPageSalle({super.key});
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: AppPalette.of(context).surfaceQuran
+        .decoration(borderRadius: arrondiPageSalle),
+    child: const SizedBox.expand(),
+  );
+}
+
 /// La marge d'une grande fleche de page, sa place comprise.
 const double margeFlechePage = coteFlechesSalle + AppSpacing.sm;
 
@@ -471,6 +487,20 @@ Widget? pageSalle(
           key: const ValueKey<String>('glisser-page-salle'),
           onPrecedente: precedente,
           onSuivante: suivante,
+          // MUSHAF-FLUIDE : la page partie reste dehors jusqu'a l'arrivee de
+          // la suivante ; la feuille qui arrive a la taille, la marge et le
+          // papier de la page.
+          cle: support.page,
+          papier: SizedBox.fromSize(
+            size: boite,
+            child: Padding(
+              padding: marges,
+              child: Theme(
+                data: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+                child: const PapierPageSalle(),
+              ),
+            ),
+          ),
           child: page,
         )
       // Lot CORAN-ELEVE (directeur, 11/11/2026) : l'eleve suit la page de

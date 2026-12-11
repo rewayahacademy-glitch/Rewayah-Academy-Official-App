@@ -657,39 +657,6 @@ export const MODELES: Record<string, Fabrique> = {
   nouvelles: (d) => libre(d),
 }
 
-/// PE-A1 (20/11/2026) : une langue peut ecrire a la main un modele de cette liste (l'anglais ecrit
-/// retenu_entretien, invitation_candidat_importe, invitation_enseignant et entretien_creneau_ouvert) : il part
-/// alors sans traduction ; les tests verifient chaque langue qui l'ecrit.
-/// Les modeles ecrits en francais et traduits a l'envoi vers la langue du
-/// destinataire (decision du directeur, 24/10/2026), sauf vers une langue qui
-/// les ecrit a la main : `attente_candidat` est ecrit en arabe (pilote,
-/// 25/10/2026), traduit vers en, es, pt et les autres ; `admission_recue`
-/// (lot B de l'admission, 29/10/2026) et les trois modeles du lot C (30/10),
-/// ecrits en francais et en arabe.
-export const TRADUITS_A_L_ENVOI: readonly string[] = [
-  'attente_candidat', 'admission_recue', 'admission_acceptee', 'admission_refusee', 'admission_precisions',
-  // AUDIT-FAMILLE-4 et 7 (22/11/2026) : ecrits en francais, en anglais et en arabe ; espagnol et portugais traduits a l'envoi.
-  'admission_reprise', 'horaire_ouvert',
-  // D2 (30/10/2026) : ecrit en francais et en arabe.
-  'compte_enseignant_valide',
-  // SALLE-1 (07/11/2026) : ecrit en francais et en arabe.
-  'retenu_entretien',
-  // FINANCE-ENSEIGNANT (06/11/2026) : ecrits en francais et en arabe.
-  'coordonnees_versement_changees', 'coordonnees_versement_validees',
-  // I1 (02/11/2026) : ecrits en francais seulement, traduits a l'envoi.
-  'invitation_enseignant', 'invitation_famille_importee', 'invitation_associe',
-  // INVITATIONS-PERSONNELLES (07/11/2026) : ecrit en francais et a la main en
-  // arabe ; anglais et portugais traduits a l'envoi, « Rewayah Academy »
-  // protege par traduction.ts.
-  'invitation_candidat_importe',
-  // SALLE-2-ENTRETIEN (07/11/2026) : ecrits en francais et en arabe.
-  'entretien_reserve', 'entretien_rappel', 'entretien_rappel_direction', 'entretien_tenu', 'entretien_a_replanifier',
-  // MESSAGERIE-PUSH (14/11/2026) : ecrit en francais et en arabe.
-  'message_candidat_recu',
-  // PE-A7 (20/11/2026) : ecrit en francais, en arabe et en anglais ; espagnol et portugais traduits a l'envoi.
-  'entretien_creneau_ouvert',
-]
-
 export const FRANCAIS: LangueEcrite = {
   modeles: MODELES,
   raisons: RAISON,

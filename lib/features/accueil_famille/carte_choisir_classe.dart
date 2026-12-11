@@ -31,10 +31,22 @@ String nomEtapeVitrine(EtapeVitrine e) => switch (e) {
 /// La carte « Choisir un creneau » de l'enfant choisi, a l'Accueil du tuteur.
 class CarteChoisirClasse extends ConsumerWidget {
   /// Cree la carte de [apprenant], dont l'etape est « Horaire a choisir ».
-  const CarteChoisirClasse({required this.apprenant, super.key});
+  const CarteChoisirClasse({
+    required this.apprenant,
+    this.soi = false,
+    super.key,
+  });
+
+  /// Vrai quand l'apprenant est la personne qui regarde (un adulte qui
+  /// s'inscrit lui-meme) : la carte lui parle a la deuxieme personne, sans
+  /// son prenom a la troisieme (INSCRIPTIONS-P2, R-04).
+  final bool soi;
 
   /// L'apprenant.
   final ParcoursApprenant apprenant;
+
+  /// La largeur maximale de la carte sur grand ecran.
+  static const double largeurMax = 520;
 
   /// La cle du bouton (« Choisir un creneau » ou « Reprendre »).
   static const Key boutonKey = ValueKey<String>('carte-choisir-classe-bouton');
@@ -52,14 +64,29 @@ class CarteChoisirClasse extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final TextTheme textes = Theme.of(context).textTheme;
+    // R-04 : sur ordinateur, jamais une carte de telephone etiree sur toute
+    // la largeur : largeur de lecture bornee, calee au debut.
+    return Align(
+      alignment: AlignmentDirectional.topStart,
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: largeurMax),
+        child: _carte(context, textes, etape),
+      ),
+    );
+  }
+
+  Widget _carte(BuildContext context, TextTheme textes, EtapeVitrine? etape) {
     return BentoTile(
       key: const ValueKey<String>('carte-choisir-classe'),
       contourFort: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(apprenant.prenom, style: textes.bodySmall),
-          Ecart.vXs,
+          if (!soi) ...<Widget>[
+            Text(apprenant.prenom, style: textes.bodySmall),
+            Ecart.vXs,
+          ],
           Text(t.vitrine.titre, style: textes.titleMedium),
           Ecart.vSm,
           Text(
@@ -68,6 +95,7 @@ class CarteChoisirClasse extends ConsumerWidget {
                     EtapeParcours.horaireAChoisir,
                     prenom: apprenant.prenom,
                     minimumLancement: null,
+                    soi: soi,
                   )
                 : t.vitrine.carteReprise(etape: nomEtapeVitrine(etape)),
             style: textes.bodyMedium,

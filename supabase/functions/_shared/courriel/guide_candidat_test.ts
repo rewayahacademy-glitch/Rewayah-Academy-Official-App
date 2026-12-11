@@ -5,7 +5,7 @@ import { assert, assertEquals } from 'jsr:@std/assert@1'
 import { composer } from './gabarit.ts'
 import { LANGUES, MODELES_CANDIDAT, modelesConnus, rendre } from './modeles.ts'
 import { GUIDE } from './outils.ts'
-import { type Traducteur, traduireContenu } from './traduction.ts'
+
 
 const ECRITES = ['fr', 'en', 'ar', 'es', 'pt']
 const DONNEES = { prenom: 'Khadija', jours_avant: 3, expire_le: '2026-12-30T10:00:00Z', date_reponse: '2026-10-14T09:12:00Z',
@@ -72,19 +72,15 @@ Deno.test('C4 : accuse de reception, cinq langues, sans delai chiffre ni accepta
   }
 })
 
-Deno.test('C4 : la ligne du guide se traduit a l envoi, son adresse ne bouge pas', async () => {
+Deno.test('R-09 : une langue sans modele recoit la ligne du guide en anglais, son adresse ne bouge pas', () => {
   const r = rendre(ligne('retenu_entretien'), 'sw')
-  assertEquals(r.traduireDepuis, 'fr')
-  const faux: Traducteur = async (textes, _source, vers) => textes.map((t) => `[${vers}] ${t}`)
-  const c = await traduireContenu(r.contenu, 'fr', 'sw', faux)
-  const lien = c.blocs.find((b) => b.type === 'lien')
+  assertEquals(r.traduireDepuis, undefined)
+  assertEquals(r.contenu.langue, 'en')
+  const lien = r.contenu.blocs.find((b) => b.type === 'lien')
   assert(lien?.type === 'lien', 'lien present')
-  assert(lien.texte.startsWith('[sw] Avant d’aller plus loin'), lien.texte)
-  assert(lien.libelle.startsWith('[sw] Lire le guide'), lien.libelle)
+  assert(lien.texte.startsWith('Before going further'), lien.texte)
+  assert(lien.libelle.startsWith('Read the teacher’s guide'), lien.libelle)
   assertEquals(lien.href, GUIDE)
-  // Les autres textes gardent leur place.
-  const bouton = c.blocs.find((b) => b.type === 'bouton')
-  assert(bouton?.type === 'bouton' && bouton.libelle === '[sw] Voir ma candidature', JSON.stringify(bouton))
 })
 
 Deno.test('C4 : l arabe garde son sens de lecture et le lien du guide', () => {

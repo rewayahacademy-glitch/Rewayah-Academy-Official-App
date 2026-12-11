@@ -21,7 +21,10 @@
 // - un lancer plus lent que le plafond : meme distance qu'avant ;
 // - les ordinateurs (souris, molette, pave tactile) : rien n'est pose ;
 // - ce qui n'est pas dans une `PageShell` : feuilles du bas
-//   (`AppBottomSheet`, ouvertes dans leur propre route), salle, mushaf.
+//   (`AppBottomSheet`, ouvertes dans leur propre route), salle, mushaf ;
+// - le feuilletage du mushaf, partout (MUSHAF-FLUIDE, 10/12/2026) : il pose
+//   la physique native par [AppDefilement.feuilletage], meme dans une
+//   `PageShell`.
 
 import 'dart:math' as math;
 
@@ -61,6 +64,40 @@ abstract final class AppDefilement {
     }
     return ScrollConfiguration(behavior: comportement, child: child);
   }
+
+  /// MUSHAF-FLUIDE (directeur, 10/12/2026) : le feuilletage d'un mushaf
+  /// (`PageView`) garde la physique native de la plateforme, quel que soit
+  /// l'ecran qui l'entoure : `PageScrollPhysics` sur la physique par defaut
+  /// de la plateforme (`BouncingScrollPhysics` sur iOS, `ClampingScrollPhysics`
+  /// ailleurs), sans le plafond du lancer de [plafonner] ni aucune physique
+  /// posee plus haut. Tout le reste du comportement (barres, appareils de
+  /// glisser) reste celui de [context].
+  ///
+  /// Stable d'une reconstruction a l'autre, comme [plafonner] : le meme
+  /// comportement tant que le parent ne change pas.
+  static Widget feuilletage(BuildContext context, {required Widget child}) {
+    final ScrollBehavior parent = ScrollConfiguration.of(context);
+    final ScrollPhysics native = const ScrollBehavior().getScrollPhysics(
+      context,
+    );
+    final ({ScrollPhysics physique, ScrollBehavior comportement})? connu =
+        _feuilletages[parent];
+    final ScrollBehavior comportement;
+    if (connu != null && identical(connu.physique, native)) {
+      comportement = connu.comportement;
+    } else {
+      comportement = parent.copyWith(physics: native);
+      _feuilletages[parent] = (physique: native, comportement: comportement);
+    }
+    return ScrollConfiguration(behavior: comportement, child: child);
+  }
+
+  /// Le comportement de feuilletage deja cree pour un comportement parent.
+  static final Expando<({ScrollPhysics physique, ScrollBehavior comportement})>
+  _feuilletages =
+      Expando<({ScrollPhysics physique, ScrollBehavior comportement})>(
+        'feuilletage natif',
+      );
 
   /// Le comportement plafonne deja cree pour un comportement parent, avec la
   /// physique du parent a sa creation.

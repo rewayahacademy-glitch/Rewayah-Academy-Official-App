@@ -15,6 +15,7 @@
 // Jamais la couleur seule : la vitesse (rapide, un seul tour), la pastille
 // d'icone de 18 sur le bord, et le nom lu (« Compte, une alerte urgente »).
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -105,6 +106,23 @@ class EtatHaloCompte {
   /// Le nombre de nouveautes, pour [NatureHalo.nouveau].
   final int? nombre;
 
+  /// Le toucher du cercle a-t-il deux destinations reelles ? Seul ce cas
+  /// ouvre la feuille « En ce moment » (arbitrages du pilote du 03/12/2026,
+  /// voir [toucherHalo]) :
+  ///
+  /// - une alerte urgente reste allumee tant que la situation dure : le
+  ///   cercle mene a l'alerte ET au Compte, qui sinon serait inaccessible au
+  ///   telephone. La feuille : l'alerte d'abord, puis « Mon compte » ;
+  /// - une ou plusieurs nouveautes : une seule destination (la page des
+  ///   notifications) ; le toucher les marque vues, le halo s'eteint, et le
+  ///   toucher suivant ouvre le Compte ;
+  /// - la salle ouverte reste allumee toute la seance, comme l'alerte : le
+  ///   cercle mene a la salle ET au Compte. La feuille : « Rejoindre la
+  ///   salle » d'abord, puis « Mon compte » (pilote, 03/12/2026). On entre
+  ///   toujours en un toucher par la carte de la seance sur l'accueil.
+  bool get plusieursDestinations =>
+      _sorte == _SorteCercle.urgent || _sorte == _SorteCercle.salle;
+
   /// Les notifications non lues que ce halo signale, pour
   /// [NatureHalo.nouveau] : toucher le cercle les marque vues, et le halo
   /// « Nouveau » s'eteint jusqu'a la prochaine nouveaute (arbitrage du
@@ -191,8 +209,18 @@ class HaloCompte extends StatefulWidget {
   /// La cle de la lueur fixe (tests) : celle de [HaloLumiere].
   static const Key lueurKey = HaloLumiere.lueurKey;
 
-  /// Diametre de la pastille d'etat.
-  static const double diametrePastille = 18;
+  /// Diametre de la pastille d'etat, cerclage compris.
+  ///
+  /// C7-BUGS 3 (directeur, 01/12/2026 : « la bordure du cercle de profil se
+  /// met sur l'icone ») : a 18, le cerclage de 2 laissait un disque de 14
+  /// pour une icone de 12, un seul point de couleur autour : la bordure
+  /// touchait la cloche. A 22, trois points de couleur entourent l'icone.
+  static const double diametrePastille = 22;
+
+  /// Le debord de la pastille hors de la boite du cercle : son centre se pose
+  /// sur le bord du cercle (comme un badge), au lieu de couvrir le visage et
+  /// le contour de la photo.
+  static const double debordPastille = AppSpacing.xs;
 
   /// Le cerclage de la pastille, de la couleur de la surface : il la detache
   /// de la photo.
@@ -314,8 +342,8 @@ class _EtatHaloCompte extends State<HaloCompte>
               child: widget.child,
             ),
           PositionedDirectional(
-            end: 0,
-            bottom: 0,
+            end: -HaloCompte.debordPastille,
+            bottom: -HaloCompte.debordPastille,
             child: _Pastille(etat: etat, cerclage: palette.surfaceRaised),
           ),
         ],
@@ -457,6 +485,54 @@ Future<void> ouvrirFeuilleEnCeMoment(
     if (context.mounted) etat.agir?.call(context);
   } else if (aller != null) {
     onAller(aller);
+  }
+}
+
+/// Le toucher d'un halo, partout ou il apparait (cercle Compte de la barre du
+/// bas et du rail, menu du pied du panneau). Consigne 34 du pilote
+/// (C7-BUGS 3, directeur, 01/12/2026 : le halo « ne mene nulle part ») :
+///
+/// - une seule destination (une ou plusieurs nouveautes, qui menent toutes a
+///   la page des notifications) : on y va tout droit, sans feuille
+///   ([allerAuHalo]). Arbitrage du pilote du 03/12 : « 2 nouveautes a lire »
+///   ne passe plus par une feuille d'une seule ligne ;
+/// - deux destinations ([EtatHaloCompte.plusieursDestinations] : l'alerte
+///   urgente ou la salle ouverte, et le Compte) : la feuille « En ce
+///   moment », l'alerte ou la salle d'abord.
+void toucherHalo(
+  BuildContext context, {
+  required EtatHaloCompte etat,
+  required String cheminCompte,
+  required void Function(String chemin) onAller,
+}) {
+  if (!etat.plusieursDestinations) {
+    allerAuHalo(context, etat: etat, onAller: onAller);
+    return;
+  }
+  unawaited(
+    ouvrirFeuilleEnCeMoment(
+      context,
+      etat: etat,
+      cheminCompte: cheminCompte,
+      onAller: onAller,
+    ),
+  );
+}
+
+/// Va tout droit a ce que le halo signale : son geste ([EtatHaloCompte.agir],
+/// entrer dans la salle), sinon son chemin. Le menu du pied de la colonne
+/// (ordinateur) l'emploie directement : le Compte y est deja une entree du
+/// menu, la feuille n'y ajouterait rien.
+void allerAuHalo(
+  BuildContext context, {
+  required EtatHaloCompte etat,
+  required void Function(String chemin) onAller,
+}) {
+  final void Function(BuildContext contexte)? agir = etat.agir;
+  if (agir != null) {
+    agir(context);
+  } else {
+    onAller(etat.chemin);
   }
 }
 

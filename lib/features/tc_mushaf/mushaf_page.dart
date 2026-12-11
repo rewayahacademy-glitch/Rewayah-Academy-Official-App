@@ -23,6 +23,7 @@ import '../../core/tc_coran/port_layout_mushaf.dart';
 import '../../core/tc_coran/port_navigation_coran.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_contour.dart';
+import '../../core/theme/app_defilement.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
@@ -649,6 +650,11 @@ class _FeuilletageDesModesEtat extends State<FeuilletageDesModes> {
   @override
   Widget build(BuildContext context) {
     final TextDirection sens = Directionality.of(context);
+    // MUSHAF-FLUIDE (10/12/2026) : la physique native du feuilletage.
+    return AppDefilement.feuilletage(context, child: _pages(sens));
+  }
+
+  Widget _pages(TextDirection sens) {
     return Directionality(
       // Le sens de lecture appartient au document, pas a l'application.
       textDirection: TextDirection.rtl,

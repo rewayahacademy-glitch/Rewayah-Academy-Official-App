@@ -211,25 +211,65 @@ void main() {
       expect(find.text(t.compte.deconnexion), findsNothing);
     });
 
-    testWidgets('avec un halo : « En ce moment » en tete du menu', (
+    // C7-BUGS 3 (directeur, 01/12/2026 : « le halo [...] ne mene nulle
+    // part ») et arbitrage du pilote du 03/12 : l'entree du halo reste en
+    // tete du menu, a la meme place, porte le titre du halo (« 2 nouveautes a
+    // lire ») et mene tout droit a la page, sans feuille intermediaire.
+    testWidgets('avec un halo : son titre en tete du menu, et il y mene', (
       WidgetTester tester,
     ) async {
-      final List<EtatHaloCompte> touches = <EtatHaloCompte>[];
+      final List<String> allers = <String>[];
       tester.view.physicalSize = const Size(1440, 900);
+      final EtatHaloCompte halo = EtatHaloCompte.nouveau(
+        nombre: 2,
+        chemin: '/notifications',
+      );
       await _monter(
         tester,
         taille: const Size(1440, 900),
-        halo: EtatHaloCompte.nouveau(nombre: 2, chemin: '/notifications'),
+        halo: halo,
+        onAller: allers.add,
       );
-      expect(touches, isEmpty);
       await tester.tap(_pied());
       await tester.pumpAndSettle();
-      final Finder enCeMoment = find.text(t.nav.halo.enCeMoment);
-      expect(enCeMoment, findsOneWidget);
+      final Finder entree = find.text(halo.titre);
+      expect(entree, findsOneWidget);
       expect(
-        tester.getTopLeft(enCeMoment).dy,
+        tester.getTopLeft(entree).dy,
         lessThan(tester.getTopLeft(find.text(t.commun.theme.sombre)).dy),
       );
+      await tester.tap(entree);
+      await tester.pumpAndSettle();
+      expect(find.text(t.nav.halo.enCeMoment), findsNothing);
+      expect(allers, contains('/notifications'));
+    });
+
+    // Arbitrage du pilote du 03/12 : sur ordinateur, une alerte allumee ne
+    // passe pas par la feuille ; le Compte reste une entree du menu du pied.
+    testWidgets('alerte allumee : l entree mene tout droit a l alerte, le '
+        'Compte reste au menu', (WidgetTester tester) async {
+      final List<String> allers = <String>[];
+      final EtatHaloCompte halo = EtatHaloCompte.urgent(
+        titre: 'Remplacement a confirmer',
+        chemin: '/alerte',
+      );
+      await _monter(
+        tester,
+        taille: const Size(1440, 900),
+        halo: halo,
+        onAller: allers.add,
+      );
+      await tester.tap(_pied());
+      await tester.pumpAndSettle();
+      final Destination compte = _enseignant().firstWhere(
+        (Destination x) => x.compte,
+      );
+      // L'entree du Compte, dans le menu (le pied porte aussi son nom).
+      expect(find.text(compte.libelle), findsNWidgets(2));
+      await tester.tap(find.text(halo.titre));
+      await tester.pumpAndSettle();
+      expect(find.text(t.nav.halo.enCeMoment), findsNothing);
+      expect(allers, <String>['/alerte']);
     });
   });
 

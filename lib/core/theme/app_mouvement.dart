@@ -33,6 +33,16 @@ abstract final class AppMouvement {
   /// Passage d'une page a l'autre.
   static const Duration navigation = Duration(milliseconds: 220);
 
+  /// MUSHAF-FLUIDE (10/12/2026) : apres un tour de page du mushaf, le temps
+  /// laisse a l'animation du feuilletage (environ 700 ms, ressort de
+  /// `PageScrollPhysics`) avant de mesurer les pages voisines : la mesure ne
+  /// tombe jamais dans une image du tour.
+  static const Duration preparationPagesVoisines = Duration(milliseconds: 800);
+
+  /// MUSHAF-FLUIDE : entre deux pages voisines mesurees, une image libre : la
+  /// preparation ne bloque jamais l'ecran plus d'une page a la fois.
+  static const Duration preparationEntrePages = Duration(milliseconds: 50);
+
   /// Combien de temps un retour du navigateur colore la transition qui le
   /// suit : plus que la plus longue sortie de page (2/3 de 280 ms).
   static const Duration fenetreRetourNavigateur = Duration(milliseconds: 600);
@@ -406,6 +416,13 @@ abstract final class AppMouvement {
   /// coute plus cher qu'il ne rassure (`02-regles-ux.md` section 6). Porte par
   /// `Skeleton` lui-meme, pour qu'aucun ecran n'ait a s'en souvenir.
   static const Duration delaiSquelette = apparition;
+
+  /// C7-BUGS 2 (directeur, 01/12/2026 : « une ligne tres rapide [...] coupait
+  /// l'ecran en moins de 0,3 s ») : delai avant la barre fine « la page
+  /// demandee se lit » de la salle (`PageCoranSalle`). Une lecture de page
+  /// ordinaire dure moins que cela : la barre ne s'allume que pour une vraie
+  /// attente, au lieu de traverser la page en un eclair a chaque tour.
+  static const Duration delaiBarrePreparation = Duration(milliseconds: 400);
 
   /// Tout ce qui entre. Rapide au depart, s'installe doucement.
   static const Curve selection = Curves.easeOut;

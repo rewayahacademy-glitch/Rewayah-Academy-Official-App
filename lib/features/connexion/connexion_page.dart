@@ -28,7 +28,10 @@ import '../../core/widgets/proposition_courriel.dart';
 import '../../core/widgets/status_pill.dart' show TonEtat;
 import '../demo/mode_demonstration.dart';
 import '../demo/racine_demonstrable.dart';
+import '../inscription/brouillon_persistant.dart'
+    show persistanceBrouillonProvider;
 import '../inscription/invitation_en_cours.dart';
+import '../inscription/questionnaire/envoi_garde.dart';
 import '../inscription/questionnaire/questionnaire_inscription.dart'
     show questionnaireInscriptionProvider;
 import '../juridique/textes_juridiques.dart';
@@ -334,6 +337,23 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
             }['invitation'] ==
             '1');
     _lienAilleurs = lienOuvertAilleursIci(retour);
+    // INSCRIPTIONS-P2 (R-03) : un envoi de moins d'une heure, garde sur
+    // l'appareil, rouvre l'etat « envoye » et son champ du code apres un
+    // rechargement de l'onglet (navigateur d'une application). Jamais quand
+    // la page arrive par un lien d'invitation ou un retour en echec : ils
+    // disent autre chose.
+    if (ref.read(persistanceBrouillonProvider) &&
+        _invitation == null &&
+        !_candidat &&
+        !_lienAilleurs &&
+        motifDepuisUrlRetour(retour) == null &&
+        !inscriptionFermeeDepuisUrlRetour(retour)) {
+      final String? retenu = envoiQuestionnaireRetenu(clef: clefEnvoiConnexion);
+      if (retenu != null) {
+        _courriel.text = retenu;
+        _envoye = true;
+      }
+    }
     // Google refuse un nouveau compte quand les inscriptions sont fermees :
     // la phrase se dit ici, la recuperation d'acces n'y peut rien.
     if (inscriptionFermeeDepuisUrlRetour(retour)) {
@@ -436,6 +456,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
       await ref
           .read(serviceAuthProvider)
           .envoyerLienCourriel(_courriel.text, jetonControle: controle.jeton);
+      _retenirEnvoi();
       if (mounted) {
         setState(() {
           _envoye = true;
@@ -458,6 +479,13 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
     }
   }
 
+  /// Garde l'envoi sur l'appareil pendant [dureeEnvoiGarde] (R-03).
+  void _retenirEnvoi() {
+    if (ref.read(persistanceBrouillonProvider)) {
+      retenirEnvoiQuestionnaire(_courriel.text, clef: clefEnvoiConnexion);
+    }
+  }
+
   /// « Renvoyer le lien » : la meme demande, dite differemment une fois
   /// partie (le message le plus recent est le seul a suivre).
   Future<void> _renvoyerLien() async {
@@ -475,6 +503,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
       await ref
           .read(serviceAuthProvider)
           .envoyerLienCourriel(_courriel.text, jetonControle: controle.jeton);
+      _retenirEnvoi();
       if (mounted) {
         setState(() => _renvoye = true);
       }
@@ -633,6 +662,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
               erreurRenvoi: _erreurRenvoi,
               onRenvoyer: () => unawaited(_renvoyerLien()),
               onChangerAdresse: () => setState(() {
+                oublierEnvoiQuestionnaire(clef: clefEnvoiConnexion);
                 _envoye = false;
                 _renvoye = false;
                 _erreurRenvoi = null;

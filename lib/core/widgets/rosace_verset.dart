@@ -39,10 +39,23 @@ class RosaceVerset extends StatelessWidget {
   /// verrait comme une coquille, et briserait la ligne de base.
   final double echelle;
 
-  /// L'encre du cercle et du chiffre, quand la page en choisit une autre que
-  /// celle des reperes (la rosace du Mushaf de Medine prend l'encre d'accent) ;
-  /// par defaut, les jetons de repere.
+  /// L'encre du cercle, quand la page en choisit une autre que celle des
+  /// reperes (la rosace du Mushaf de Medine prend l'encre d'accent) ; par
+  /// defaut, le jeton de repere.
+  ///
+  /// MUSHAF-FLUIDE (directeur, 10/12/2026 : « les bornes qui contiennent les
+  /// numeros de versets ou de pages en violet, toujours difficiles a lire ») :
+  /// avec une [encre] de page (la borne violette du mushaf), le chiffre ne
+  /// prend plus cette encre. Il est ecrit dans l'encre forte du texte
+  /// ([AppPalette.inkStrong], la meme que les versets), en gras et plus grand
+  /// ([tailleChiffre]) ; seul le cercle garde la couleur de la marque. Sans
+  /// encre (rosaces grises des autres rendus), rien ne change : chiffre de 12
+  /// a l'encre douce, dont le contraste passe deja.
   final AppInkColor? encre;
+
+  /// Le corps du chiffre d'une borne violette a l'echelle 1, dans un cercle
+  /// de `AppSpacing.xl` : 14 (12 avant MUSHAF-FLUIDE).
+  static const double tailleChiffre = 14;
 
   /// Les chiffres arabo-indiens, de zero a neuf.
   static const List<String> _chiffres = <String>[
@@ -89,9 +102,19 @@ class RosaceVerset extends StatelessWidget {
       child: Text(
         enChiffresArabes(numero),
         textAlign: TextAlign.center,
-        style: (encre ?? palette.inkMuted).applyTo(
-          AppTypography.document(taille: 12 * echelle, interligne: 1.1),
-        ),
+        style: encre == null
+            ? palette.inkMuted.applyTo(
+                AppTypography.document(taille: 12 * echelle, interligne: 1.1),
+              )
+            : palette.inkStrong.applyTo(
+                AppTypography.graisse(
+                  AppTypography.document(
+                    taille: tailleChiffre * echelle,
+                    interligne: 1.1,
+                  ),
+                  FontWeight.w700,
+                ),
+              ),
       ),
     );
   }

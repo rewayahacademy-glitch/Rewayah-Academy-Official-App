@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -9,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/app.dart';
 import 'package:rewayah_academy/core/accessibilite/age_eleve.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart'
     show TypePublicGroupe;
@@ -26,10 +28,13 @@ import 'package:rewayah_academy/core/mouvement/passage_salle.dart';
 import 'package:rewayah_academy/core/photos/photo_personne.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
+import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/profil/service_profil_enseignant.dart'
     show ProfilEnseignant, profilEnseignantParIdProvider;
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/app_router.dart'
+    show routeurProvider;
 import 'package:rewayah_academy/core/router/billet_salle.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
@@ -6317,6 +6322,329 @@ void main() {
       }
     }
   }, skip: sautSansCapture);
+
+  // C7-BUGS 1 (directeur, 01/12/2026 : « j'ai change le theme de l'appareil
+  // en plein cours et l'app a plante ») : la salle suit le theme du systeme ;
+  // le passage clair vers sombre, puis retour, ne jette rien.
+  // C7-BUGS 4 (directeur, 01/12/2026 : « j'ai interdit ces elements mobiles
+  // qui s'etirent sur web ») : l'impasse de la salle (« Vous continuez sur
+  // l'autre appareil », lien coupe...) garde ses boutons a la largeur d'un
+  // ecran resultat, jamais celle de la fenetre.
+  for (final Size taille in <Size>[
+    const Size(390, 844),
+    const Size(1280, 800),
+    const Size(1440, 900),
+  ]) {
+    for (final bool sombre in <bool>[false, true]) {
+      testWidgets('C7-BUGS 4 : l impasse ne s etire pas a '
+          '${taille.width.toInt()}${sombre ? ' sombre' : ''}', (
+        WidgetTester tester,
+      ) async {
+        if (dossierCapture != null) {
+          await tester.runAsync(chargerPolicesDuDepot);
+          masquerRubanDebug();
+        }
+        tester.view.physicalSize = taille;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await _monterSalle(
+          tester,
+          themeMode: sombre ? ThemeMode.dark : ThemeMode.light,
+          surcharges: _surcharges(
+            video: FauxServiceVideo(acces0: _acces('student')),
+            moteur: FauxMoteurSalle()..erreurEntree = StateError('lien coupe'),
+            preVol: FauxServicePreVol(),
+          ),
+        );
+        if (dossierCapture != null) {
+          await capturerVue(
+            tester,
+            'c7_${Platform.environment['C7_PHASE'] ?? 'apres'}_impasse_'
+            '${taille.width.toInt()}_${sombre ? 'sombre' : 'clair'}',
+          );
+        }
+        final Finder boutons = find.byType(ActionPrincipale);
+        expect(boutons, findsWidgets);
+        for (final Element e in boutons.evaluate()) {
+          expect(
+            tester.getSize(find.byWidget(e.widget)).width,
+            lessThanOrEqualTo(AppPage.largeurEtatVide),
+          );
+        }
+      });
+    }
+  }
+
+  group('C7-BUGS 1 : changer le theme de l appareil en pleine seance', () {
+    for (final String role in <String>['teacher', 'student']) {
+      for (final Size taille in <Size>[
+        const Size(1280, 800),
+        const Size(412, 915),
+      ]) {
+        for (final bool page in <bool>[false, true]) {
+          testWidgets('$role, ${taille.width.toInt()}, page $page : clair, '
+              'sombre, clair', (WidgetTester tester) async {
+            tester.view.physicalSize = taille;
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+            tester.platformDispatcher.platformBrightnessTestValue =
+                Brightness.light;
+            addTearDown(
+              tester.platformDispatcher.clearPlatformBrightnessTestValue,
+            );
+            final FauxMoteurSalle moteur = FauxMoteurSalle();
+            await _monterSalle(
+              tester,
+              themeMode: ThemeMode.system,
+              surcharges: <Override>[
+                ..._surcharges(
+                  video: FauxServiceVideo(acces0: _acces(role)),
+                  moteur: moteur,
+                  preVol: FauxServicePreVol(),
+                  role: role == 'teacher' ? AppRole.teacher : AppRole.student,
+                ),
+                ...surchargesMadina15(page: 43),
+                pageCoranProvider.overrideWith(
+                  (Ref _, int n) async => PageCoran(
+                    numero: n,
+                    versets: <VersetCoran>[
+                      VersetCoran(
+                        sourateNumero: 2,
+                        numero: 1,
+                        texte: 'verset',
+                        pageNumero: n,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+            if (page) await moteur.presenterContenu(_contenu());
+            moteur.publier(<ParticipantSalle>[
+              _personne(
+                identite: 't1',
+                role: 'teacher',
+                nom: 'Omar',
+                local: role == 'teacher',
+              ),
+              _personne(
+                identite: 'e1',
+                role: 'student',
+                nom: 'Khadija',
+                local: role == 'student',
+              ),
+            ]);
+            await tester.pumpAndSettle();
+            expect(find.byType(SalleSeance), findsOneWidget);
+            for (final Brightness b in <Brightness>[
+              Brightness.dark,
+              Brightness.light,
+              Brightness.dark,
+            ]) {
+              tester.platformDispatcher.platformBrightnessTestValue = b;
+              for (int i = 0; i < 12; i++) {
+                await tester.pump(const Duration(milliseconds: 25));
+                expect(tester.takeException(), isNull, reason: '$b image $i');
+              }
+              await tester.pumpAndSettle();
+              expect(tester.takeException(), isNull);
+              expect(find.byType(SalleSeance), findsOneWidget);
+            }
+          });
+        }
+      }
+    }
+  });
+
+  // C7-BUGS 1, revue independante du pilote : les 16 cas ci-dessus ne passent
+  // ni par la racine de production (`RewayahApp`, son `builder`, son
+  // `AnimatedTheme`) ni par un rendu video. Ici : la VRAIE racine, le VRAI
+  // routeur, une sonde a la place de l'image video, et le theme change par
+  // deux entrees reelles : le controleur des preferences (celui qu'ecrivent
+  // la bascule soleil / lune et la page Apparence), puis le theme de
+  // l'appareil sous « Systeme » (le geste du directeur). La salle ne doit ni
+  // se remonter, ni liberer son moteur, ni remonter la video.
+  // Constat : dans la vraie `/salle` a 1280, ni l'enseignant (colonne) ni
+  // l'eleve (en-tete plein cadre) n'affichent de `BasculeTheme` ; la bascule
+  // se teste donc par le controleur qu'elle appelle.
+  for (final (String role, bool parAppareil) cas in <(String, bool)>[
+    ('teacher', false),
+    ('student', false),
+    ('teacher', true),
+    ('student', true),
+  ]) {
+    final String role = cas.$1;
+    final bool parAppareil = cas.$2;
+    testWidgets('C7-BUGS 1 : chaine reelle, $role, theme change par '
+        '${parAppareil ? 'l appareil' : 'les preferences'}', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      SondeVideo.remettreAZero();
+      final _MoteurSonde moteur = _MoteurSonde();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: <Override>[
+            ..._surcharges(
+              video: FauxServiceVideo(acces0: _acces(role)),
+              moteur: moteur,
+              preVol: FauxServicePreVol(),
+              role: role == 'teacher' ? AppRole.teacher : AppRole.student,
+            ),
+            ...surchargesMadina15(page: 43),
+          ],
+          child: TranslationProvider(child: const RewayahApp()),
+        ),
+      );
+      await tester.pump();
+      final ProviderContainer conteneur = ProviderScope.containerOf(
+        tester.element(find.byType(RewayahApp)),
+      );
+      conteneur
+          .read(routeurProvider)
+          .go(
+            Routes.salle,
+            extra: BilletSalle(sessionId: _seance, emisA: DateTime.now()),
+          );
+      for (int i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      moteur.publier(<ParticipantSalle>[
+        _personne(
+          identite: 't1',
+          role: 'teacher',
+          nom: 'Omar',
+          local: role == 'teacher',
+          camera: true,
+        ),
+        _personne(
+          identite: 'e1',
+          role: 'student',
+          nom: 'Khadija',
+          local: role == 'student',
+          camera: true,
+        ),
+      ]);
+      for (int i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SalleSeance), findsOneWidget);
+      expect(SondeVideo.montages, greaterThan(0), reason: 'video rendue');
+      final State<SallePage> salle = tester.state<State<SallePage>>(
+        find.byType(SallePage),
+      );
+      final int montages = SondeVideo.montages;
+      final int demontages = SondeVideo.demontages;
+      final int constructions = SondeVideo.constructions;
+
+      for (final PreferenceTheme theme in <PreferenceTheme>[
+        PreferenceTheme.sombre,
+        PreferenceTheme.clair,
+      ]) {
+        if (parAppareil) {
+          // Preference « Systeme » (le defaut) : le theme suit l'appareil.
+          tester.platformDispatcher.platformBrightnessTestValue =
+              theme == PreferenceTheme.sombre
+              ? Brightness.dark
+              : Brightness.light;
+        } else {
+          // Ce que fait chaque segment de la `BasculeTheme`.
+          conteneur.read(preferencesLocalesProvider.notifier).theme(theme);
+        }
+        for (int i = 0; i < 16; i++) {
+          await tester.pump(const Duration(milliseconds: 25));
+          expect(tester.takeException(), isNull, reason: '$theme image $i');
+        }
+        expect(
+          Theme.of(tester.element(find.byType(SalleSeance))).brightness,
+          theme == PreferenceTheme.sombre ? Brightness.dark : Brightness.light,
+        );
+        expect(
+          tester.state<State<SallePage>>(find.byType(SallePage)),
+          same(salle),
+          reason: 'la salle ne se remonte pas ($theme)',
+        );
+      }
+      expect(moteur.liberations, 0, reason: 'le moteur n est pas libere');
+      expect(SondeVideo.montages, montages, reason: 'video non remontee');
+      expect(SondeVideo.demontages, demontages, reason: 'video non demontee');
+      expect(
+        SondeVideo.constructions,
+        greaterThanOrEqualTo(constructions),
+        reason: 'la video se redessine sur place',
+      );
+    });
+  }
+}
+
+/// C7-BUGS 1 : la sonde posee a la place de l'image video. Elle compte ses
+/// montages, demontages et constructions.
+class SondeVideo extends StatefulWidget {
+  /// Cree la sonde de [identite].
+  const SondeVideo({required this.identite, super.key});
+
+  /// La personne filmee.
+  final String identite;
+
+  /// Nombre d'`initState`.
+  static int montages = 0;
+
+  /// Nombre de `dispose`.
+  static int demontages = 0;
+
+  /// Nombre de `build`.
+  static int constructions = 0;
+
+  /// Remet les compteurs a zero.
+  static void remettreAZero() {
+    montages = 0;
+    demontages = 0;
+    constructions = 0;
+  }
+
+  @override
+  State<SondeVideo> createState() => _EtatSondeVideo();
+}
+
+class _EtatSondeVideo extends State<SondeVideo> {
+  @override
+  void initState() {
+    super.initState();
+    SondeVideo.montages++;
+  }
+
+  @override
+  void dispose() {
+    SondeVideo.demontages++;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    SondeVideo.constructions++;
+    return const SizedBox.expand();
+  }
+}
+
+/// C7-BUGS 1 : le faux moteur dont l'image video est une [SondeVideo], et qui
+/// compte ses liberations.
+class _MoteurSonde extends FauxMoteurSalle {
+  int liberations = 0;
+
+  @override
+  Widget? renduVideo(String identite) =>
+      SondeVideo(key: ValueKey<String>('sonde-$identite'), identite: identite);
+
+  @override
+  Future<void> liberer() async {
+    liberations++;
+    await super.liberer();
+  }
 }
 
 /// TRANSITIONS-SALLE : un moteur dont l'entree attend qu'on lui ouvre la

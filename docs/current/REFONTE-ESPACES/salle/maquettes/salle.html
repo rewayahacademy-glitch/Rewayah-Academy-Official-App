@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette D3 : la salle</title>
+<style>
+/* Maquette autonome (aucun fichier externe). Valeurs proches des jetons de l'application ;
+   dans Flutter, tout vient d'AppPalette et d'AppMouvement, rien n'est recopie d'ici. */
+:root{--violet:#8652E6;--lavande:#BA98FB;--lilas:#DCCAFD;--encre-p:#110E20;--pale:#EEE6FA;
+  --sortie:cubic-bezier(.23,1,.32,1);--deplace:cubic-bezier(.32,.72,0,1);
+  --couche:#17141FE8;--couche-encre:#F3EFFB;--couche-trait:#3A3550;--page:#FBF8F1;--page-encre:#2A2438}
+[data-theme=sombre]{--fond:#12101C;--surface:#1D1A2B;--surface2:#272338;--encre:#F3EFFB;--encre2:#B5AEC9;
+  --trait:#35304A;--accent:#BA98FB;--accent-fond:#3A2C63;--sur-accent:#110E20;--ambre:#F0B658;--corail:#FF8FA3;--halo:#BA98FB}
+[data-theme=clair]{--fond:#F3F0F9;--surface:#FFFFFF;--surface2:#ECE7F6;--encre:#110E20;--encre2:#5D5673;
+  --trait:#DDD6EC;--accent:#8652E6;--accent-fond:#E9DFFC;--sur-accent:#FFFFFF;--ambre:#9A6400;--corail:#C4244A;--halo:#8652E6}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:15px/1.4 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0B0A12;color:var(--encre);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+[data-format=ordi] body{background:var(--fond)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:active{transform:scale(.97)}
+.num{font-variant-numeric:tabular-nums}
+svg{display:block}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- cadres ---------- */
+.tel{width:412px;height:892px;background:var(--fond);position:relative;overflow:hidden;border-radius:28px;
+  display:flex;flex-direction:column;border:1px solid #2a2640}
+.os{height:28px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:12px;color:var(--encre2)}
+.ordi{width:100vw;height:100vh;background:var(--fond);display:flex;gap:16px;padding:16px;position:relative;overflow:hidden}
+
+/* ---------- la barre dynamique ---------- */
+.rangee{flex:none;height:50px;display:flex;align-items:flex-start;gap:8px;padding:6px 10px 0;position:relative;z-index:36}
+.mention{flex:none;font-size:12px;color:var(--encre2);padding:0 14px 6px;display:flex;gap:6px;align-items:center}
+.mention::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--encre2);opacity:.6;flex:none}
+.dyn{background:var(--surface);border:1px solid var(--trait);border-radius:22px;min-height:44px;max-width:210px;
+  flex:0 1 auto;overflow:hidden;transition:max-width .36s var(--deplace),opacity .2s ease,border-color .2s ease;
+  cursor:pointer}
+.dyn .ligne{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px 0 8px;white-space:nowrap}
+.anneau{width:26px;height:26px;flex:none;transform:rotate(-90deg)}
+.anneau circle{fill:none;stroke-width:3}
+.anneau .fond{stroke:var(--trait)}.anneau .reste{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:63;stroke-dashoffset:18}
+.temps{font-weight:700;font-size:15px}.temps small{font-weight:500;color:var(--encre2);font-size:13px;margin-inline-end:3px}
+.temoins{display:flex;align-items:center;gap:8px;margin-inline-start:auto;color:var(--encre2)}
+.temoins .ico{width:17px;height:17px}
+.reseau{display:flex;align-items:flex-end;gap:2px;height:14px}
+.reseau i{width:3px;border-radius:1px;background:var(--trait);transition:background .25s ease,height .25s ease}
+.reseau i:nth-child(1){height:5px}.reseau i:nth-child(2){height:9px}.reseau i:nth-child(3){height:14px}
+.reseau[data-n="3"] i,.reseau[data-n="2"] i:nth-child(-n+2){background:var(--encre2)}
+.reseau[data-n="1"] i:nth-child(1){background:var(--ambre)}
+.reseau[data-n="0"] i{background:var(--corail);animation:cherche 1.2s ease-in-out infinite}
+.reseau[data-n="0"] i:nth-child(2){animation-delay:.15s}.reseau[data-n="0"] i:nth-child(3){animation-delay:.3s}
+@keyframes cherche{0%,100%{opacity:.25}50%{opacity:1}}
+/* l'evenement : la barre prend toute la largeur */
+.evt{display:flex;align-items:center;gap:8px;min-width:0;flex:1;opacity:0;transform:translateX(-6px);
+  transition:opacity .22s ease .08s,transform .3s var(--sortie) .08s;max-width:0;overflow:hidden}
+.evt b{font-weight:700}.evt .txt{overflow:hidden;text-overflow:ellipsis}
+.evt .plus{font-weight:800;color:var(--accent);font-size:16px;display:inline-block}
+.evt .compte{margin-inline-start:auto;color:var(--encre2);font-size:13px;flex:none}
+.evt .ico{width:18px;height:18px;flex:none}
+.evt .btns{margin-inline-start:auto;display:flex;gap:6px;flex:none}
+.evt .btns button{height:36px;min-width:52px;padding:0 14px;border-radius:18px;font-weight:700;font-size:13px;background:var(--surface2)}
+.evt .btns button.oui{background:var(--accent);color:var(--sur-accent)}
+.sep{width:1px;height:18px;background:var(--trait);flex:none;display:none}
+.dyn[data-etat=evt],.dyn[data-etat=details]{max-width:100%;flex:1 1 100%}
+.dyn[data-etat=evt] .evt{opacity:1;transform:none;max-width:none}
+.dyn[data-etat=evt] .sep{display:block}
+.dyn[data-etat=evt] .temoins{display:none}
+.dyn[data-etat=evt] .temps small{display:none}
+.dyn[data-ton=alerte]{border-color:var(--ambre)}.dyn[data-ton=alerte] .evt .ico{color:var(--ambre)}
+.dyn[data-ton=grave]{border-color:var(--corail)}.dyn[data-ton=grave] .evt .ico{color:var(--corail)}
+.dyn[data-ton=bon] .evt .ico{color:var(--accent)}
+@keyframes roule{from{transform:translateY(70%);opacity:0}to{transform:none;opacity:1}}
+.roule{animation:roule .35s var(--sortie)}
+/* le detail : la barre s'agrandit vers le bas */
+.detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s var(--deplace)}
+.detail>div{overflow:hidden}
+.dyn[data-etat=details] .detail{grid-template-rows:1fr}
+.dl{border-top:1px solid var(--trait);padding:4px 12px 10px}
+.dl .r{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--trait);font-size:14px;opacity:0;transform:translateY(6px);transition:opacity .25s ease,transform .3s var(--sortie)}
+.dl .r:last-child{border-bottom:0}
+.dyn[data-etat=details] .dl .r{opacity:1;transform:none}
+.dyn[data-etat=details] .dl .r:nth-child(2){transition-delay:.04s}.dyn[data-etat=details] .dl .r:nth-child(3){transition-delay:.08s}
+.dyn[data-etat=details] .dl .r:nth-child(4){transition-delay:.12s}.dyn[data-etat=details] .dl .r:nth-child(5){transition-delay:.16s}
+.dl .r .ico{width:18px;height:18px;color:var(--encre2);flex:none}
+.dl .r span{color:var(--encre2);font-size:13px;display:block}
+.dl .r .fin{margin-inline-start:auto;flex:none}
+.dl .action{height:34px;padding:0 14px;border-radius:17px;background:var(--accent);color:var(--sur-accent);font-weight:700;font-size:13px}
+.pastilles{display:flex}.pastilles .av{margin-inline-start:-6px;width:24px;height:24px;font-size:10px;border:2px solid var(--surface)}
+.pastilles .av.abs{opacity:.35}
+.t-micro{display:none;align-items:flex-end;gap:2px;height:12px;color:var(--accent)}
+.t-micro i{width:2.5px;height:12px;background:currentColor;border-radius:1px;transform-origin:bottom;animation:voix .7s ease-in-out infinite}
+.t-micro i:nth-child(2){animation-delay:.12s}.t-micro i:nth-child(3){animation-delay:.24s}
+@keyframes voix{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+
+/* ---------- l'ile (place actuelle : flottante, en haut au centre de la page) ---------- */
+.ile{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:6px;padding:6px;border-radius:18px;
+  background:var(--couche);color:var(--couche-encre);transition:opacity .18s ease,transform .28s var(--sortie)}
+.ile .rond-i{width:40px;height:52px;display:flex;align-items:center;justify-content:center}
+.ile .cadre{width:60px;height:56px;border-radius:12px;background:#3D3852;display:flex;align-items:center;justify-content:center;position:relative}
+.ile .cadre .reseau{position:absolute;top:5px;inset-inline-end:5px;height:11px}
+.ile .cadre .reseau i{background:#ffffff38}
+.ile .cadre .reseau[data-n="3"] i{background:#EDE8F8}
+.ile .cadre .mc{position:absolute;bottom:1px;left:50%;transform:translateX(-50%);opacity:.8}
+.ile .cadre .mc .ico{width:12px;height:12px}
+.av{width:36px;height:36px;border-radius:50%;background:#5B3FA8;color:#fff;font-weight:700;font-size:13px;
+  display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+.av.b{background:#8A6238}.av.c{background:#3A706E}.av.d{background:#8F4860}.av.e{background:#465A96}
+.av.parle::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2.5px solid var(--lavande);animation:halo 1.1s ease-in-out infinite}
+@keyframes halo{0%,100%{transform:scale(.94);opacity:.55}50%{transform:scale(1.04);opacity:1}}
+
+/* ---------- la scene ---------- */
+.scene{flex:1;position:relative;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding:4px 8px 0}
+.feuille{background:var(--page);color:var(--page-encre);border-radius:6px;border:1px solid var(--trait);position:relative;
+  aspect-ratio:0.64;height:min(100%,640px);padding:26px 22px;display:flex;flex-direction:column;gap:0;justify-content:space-between}
+.feuille::before{content:"";position:absolute;inset:8px;border:1.5px solid #C9B27A;border-radius:3px;pointer-events:none}
+.feuille .tete{display:flex;justify-content:space-between;font-size:10px;color:#8A7B55;padding:0 4px}
+.feuille .l{height:5px;border-radius:3px;background:#3D3550;opacity:.78}
+.feuille .l.c{width:62%;align-self:center}
+.feuille .pied{text-align:center;font-size:10px;color:#8A7B55}
+.pointeur{position:absolute;width:22px;height:22px;border-radius:50%;background:#E0375A;opacity:.85;border:5px solid #F3B4C2;background-clip:padding-box;
+  left:60%;top:38%;animation:pointe 5s var(--deplace) infinite}
+@keyframes pointe{0%,20%{left:62%;top:36%}40%,60%{left:30%;top:36%}80%,100%{left:55%;top:41%}}
+.touche{position:absolute;inset:0;z-index:5}
+
+/* ---------- la barre d'actions ---------- */
+.actions{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:26px;
+  background:var(--couche);color:var(--couche-encre);z-index:20;transition:transform .32s var(--deplace),opacity .2s ease}
+.btn{width:58px;height:56px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:600;position:relative}
+.btn.coupe{background:var(--violet);color:#fff}
+.btn.quitter{background:#B3203F;color:#fff}
+.btn.inactif{opacity:.4}
+/* effet du micro ouvert : un anneau fixe (ouvert), qui respire avec la voix (on m'entend), et trois barres */
+.btn.micro.ouvert::before{content:"";position:absolute;inset:3px;border-radius:17px;border:2px solid var(--lavande);opacity:.55}
+.btn.micro.ouvert.voix::before{animation:respire .9s ease-in-out infinite}
+@keyframes respire{0%,100%{transform:scale(.96);opacity:.45}50%{transform:scale(1.03);opacity:1}}
+.btn .eq{display:none;align-items:flex-end;gap:2px;height:9px;position:absolute;top:8px;right:9px;color:var(--lavande)}
+.btn .eq i{width:2.5px;height:9px;border-radius:1px;background:currentColor;transform-origin:bottom;transform:scaleY(.25)}
+.btn.micro.ouvert .eq{display:flex}
+.btn.micro.ouvert.voix .eq i{animation:voix .6s ease-in-out infinite}
+.btn.micro.ouvert.voix .eq i:nth-child(2){animation-delay:.1s}.btn.micro.ouvert.voix .eq i:nth-child(3){animation-delay:.2s}
+
+/* ---------- l'etat du partage (enseignant), accroche au document ---------- */
+.partage{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:19;display:flex;align-items:center;gap:10px;
+  padding:4px 4px 4px 14px;border-radius:24px;background:var(--couche);color:var(--couche-encre);font-size:13px;min-height:48px;white-space:nowrap;
+  transition:transform .32s var(--deplace),opacity .2s ease,background .25s ease}
+.partage .ico{width:17px;height:17px}
+.partage button{height:40px;padding:0 18px;border-radius:20px;font-weight:700;font-size:13px;background:var(--lavande);color:#110E20}
+.partage button.second{background:#ffffff1f;color:#fff}
+.partage[data-e=partage]{background:var(--pale);color:#110E20}
+.partage[data-e=partage] button{background:#110E2014;color:#110E20}
+
+/* lecture : tout s'efface au toucher ou apres 3 s */
+.immersif .actions{transform:translate(-50%,140%);opacity:0}
+.immersif .partage{transform:translate(-50%,300%);opacity:0}
+.immersif .ile{opacity:0;transform:translate(-50%,-14px);pointer-events:none}
+
+/* ---------- feuille de la bibliotheque ---------- */
+.voile{position:absolute;inset:0;background:#0007;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.tiroir{position:absolute;left:0;right:0;bottom:0;z-index:41;background:var(--surface);border-radius:22px 22px 0 0;padding:10px 16px 20px;
+  transform:translateY(102%);transition:transform .36s var(--deplace)}
+.biblio .voile{opacity:1}.biblio .tiroir{transform:none}
+.tiroir h3{font-size:17px;margin:8px 0 12px}
+.poignee{width:36px;height:4px;border-radius:2px;background:var(--trait);margin:0 auto}
+.reprendre{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--accent-fond);margin-bottom:14px}
+.reprendre .txt{flex:1;font-size:14px}.reprendre .txt span{display:block;color:var(--encre2);font-size:13px}
+.reprendre button{height:40px;padding:0 18px;border-radius:20px;background:var(--accent);color:var(--sur-accent);font-weight:700}
+.couv{width:54px;height:74px;border-radius:5px;background:#472D8C;border:2px solid #C9B27A55;flex:none;
+  display:flex;align-items:center;justify-content:center;color:#E9D9A8;font-size:9px;text-align:center}
+.couv.b{background:#7446D0}.couv.c{background:#315A73}.couv.d{background:#74482F}
+.etagere{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.etagere div{font-size:12px;color:var(--encre2)}.etagere .couv{width:100%;height:auto;aspect-ratio:.73;margin-bottom:6px}
+
+/* ---------- scenes de Praxis ---------- */
+.plein{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 24px 110px;text-align:center;position:relative;min-height:0}
+.plein h2{font-size:21px;line-height:1.25;max-width:22ch}
+.plein p{color:var(--encre2);max-width:34ch}
+.lueur{display:none}
+.praxis{position:relative;width:190px;flex:none}
+.praxis svg{width:100%;overflow:visible}
+.praxis .corps{transform-origin:100px 200px;animation:souffle 4s ease-in-out infinite}
+@keyframes souffle{0%,100%{transform:scale(1)}50%{transform:scale(1.012,1.018)}}
+.praxis .oeil{transform-box:fill-box;transform-origin:center;animation:cligne 5.2s infinite}
+@keyframes cligne{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.085)}}
+.praxis .pompon{transform-origin:176px 32px;animation:pendule 3.2s ease-in-out infinite}
+@keyframes pendule{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+.praxis .main{transition:transform .6s var(--deplace)}
+.praxis.arrive{animation:arrive .9s var(--sortie) both}
+@keyframes arrive{from{transform:translateX(-150px) rotate(-6deg);opacity:0}60%{transform:translateX(6px) rotate(2deg);opacity:1}to{transform:none}}
+.praxis[data-g=etire] .mg{transform:translate(18px,-150px)}.praxis[data-g=etire] .md{transform:translate(-18px,-150px)}
+.praxis[data-g=salut] .md{transform:translate(-8px,-112px)}
+.praxis[data-g=montre] .mg{transform:translate(52px,-6px)}
+.praxis[data-g=boit] .md{transform:translate(-62px,-14px)}
+.praxis[data-g=compte] .mg{transform:translate(40px,-60px)}.praxis[data-g=compte] .md{transform:translate(-40px,-60px)}
+.praxis[data-g=pancarte] .mg{transform:translate(22px,28px)}.praxis[data-g=pancarte] .md{transform:translate(-22px,28px)}
+.praxis[data-g=ecoute] .md{transform:translate(-14px,-58px)}
+.praxis .acc{opacity:0;transition:opacity .3s ease}
+.praxis[data-g=montre] .a-montre,.praxis[data-g=boit] .a-verre{opacity:1}
+.praxis[data-g=pancarte]{z-index:3}.praxis[data-g=pancarte] .pied{opacity:0}
+.pancarte{margin-top:-20px;position:relative;z-index:2;background:var(--pale);color:#110E20;border:3px solid #110E20;border-radius:14px;
+  padding:14px 18px;font-weight:700;font-size:17px;line-height:1.3;max-width:300px;min-width:230px;
+  transition:transform .4s var(--sortie)}
+.symbole{fill:#8652E6;display:block}
+[data-theme=sombre] .symbole{fill:#fff}
+/* le moment de l'arche (existant, EntreeArche) : l'ecran sombre, la porte claire, le symbole violet dessus, immobile */
+.arche{display:none;width:150px;height:210px;border-radius:75px 75px 0 0;background:#F1EFF4;align-items:center;justify-content:center}
+.arche .symbole{width:72px;fill:#8652E6}
+.plein.porte::before{content:"";position:absolute;inset:-1200px;background:#16161E}
+.arche{position:relative;z-index:1}
+.plein.porte .arche{display:flex}
+.plein.porte .praxis,.plein.porte .pancarte{display:none}
+.signature{margin-top:14px}.signature .symbole{width:28px}
+.pancarte small{display:block;font-weight:500;font-size:13px;color:#4B4460;margin-top:4px}
+.pancarte.change{animation:tourne .5s var(--sortie)}
+@keyframes tourne{0%{transform:rotateX(0)}50%{transform:rotateX(88deg)}100%{transform:rotateX(0)}}
+.bulle{background:var(--surface);border:1px solid var(--trait);border-radius:16px;padding:10px 14px;font-size:15px;max-width:280px;position:relative}
+.bulle.change{animation:roule .35s var(--sortie)}
+.rebours{font-size:54px;font-weight:800;letter-spacing:-1px;line-height:1}
+.rebours+small{color:var(--encre2);font-size:14px}
+.cadran{position:relative;width:132px;height:132px;margin-top:-22px;z-index:2}
+.cadran svg{width:100%;height:100%;transform:rotate(-90deg)}
+.cadran circle{fill:var(--surface);stroke:var(--trait);stroke-width:7}
+.cadran .reste{fill:none;stroke:var(--accent);stroke-linecap:round;stroke-dasharray:352;transition:stroke-dashoffset 1s linear}
+.cadran b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800}
+.bandeau-pause{position:absolute;inset:0;z-index:35;background:var(--fond);display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;transition:opacity .35s ease}
+.en-pause .bandeau-pause{opacity:1;pointer-events:auto}
+.pied-pause{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:10px;padding:0 20px}
+.b1,.b2{height:48px;padding:0 22px;border-radius:24px;font-weight:700}
+.b1{background:var(--accent);color:var(--sur-accent)}.b2{background:var(--surface2);color:var(--encre)}
+.b1[disabled]{opacity:.45;cursor:default}
+
+/* ---------- avant-salle ---------- */
+.avant{flex:1;display:flex;flex-direction:column;gap:12px;padding:8px 16px 16px;min-height:0;overflow:hidden}
+.entete b{display:block;font-size:17px}.entete span{display:block;color:var(--encre2);font-size:13px}
+.ouvre{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:var(--accent-fond);font-weight:600}
+.ouvre b{font-size:20px}
+.apercu{border-radius:18px;background:#211D31;aspect-ratio:16/10;position:relative;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.apercu .av{width:84px;height:84px;font-size:28px}
+.apercu .outils{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.rond{width:44px;height:44px;border-radius:50%;background:#ffffff22;color:#fff;display:flex;align-items:center;justify-content:center}
+.rond.coupe{background:var(--violet)}
+.verifs{border-radius:14px;background:var(--surface);border:1px solid var(--trait)}
+.verif{display:flex;align-items:center;gap:10px;padding:11px 12px;font-size:14px}
+.verif+.verif{border-top:1px solid var(--trait)}
+.verif .fin{margin-inline-start:auto;color:var(--encre2);font-size:13px;display:flex;align-items:center;gap:8px}
+.jauge{width:92px;height:6px;border-radius:3px;background:var(--surface2);overflow:hidden}
+.jauge i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left;animation:jauge 1.4s ease-in-out infinite}
+[dir=rtl] .jauge i{transform-origin:right}
+@keyframes jauge{0%,100%{transform:scaleX(.15)}30%{transform:scaleX(.8)}55%{transform:scaleX(.4)}75%{transform:scaleX(.95)}}
+.lien{color:var(--accent);font-weight:700;font-size:13px}
+.anecdote{display:flex;gap:10px;align-items:flex-end}.avant>.b1{margin-top:auto}
+.anecdote .praxis{width:92px}
+.anecdote .bulle{flex:1;max-width:none;text-align:start;font-size:14px}
+.anecdote .bulle small{display:block;color:var(--encre2);font-size:12px;margin-bottom:2px}
+
+/* ---------- ordinateur : disposition actuelle (CORAN-GRAND, 11/11) ---------- */
+.o-barre{width:158px;flex:none;display:flex;flex-direction:column;gap:8px;position:relative;z-index:36}
+.o-titre{font-size:12px;color:var(--encre2);padding:0 4px}
+.o-barre .dyn{max-width:none!important;opacity:1!important;flex:none;border-radius:18px}
+.o-barre .dyn .ligne{flex-wrap:wrap;height:auto;min-height:44px;white-space:normal;padding:8px 10px;gap:6px}
+.o-barre .dyn .evt{flex-basis:100%;order:-1;flex-wrap:wrap;font-size:14px}
+.o-barre .dyn[data-etat=evt] .evt{max-width:none}
+.o-barre .dyn .sep{display:none!important}
+.o-barre .dyn[data-etat=evt] .temoins{display:flex}
+.o-barre .dyn[data-etat=evt] .temps small{display:inline}
+.o-barre .evt .btns{margin:4px 0 2px;flex-basis:100%}
+.o-barre .evt .compte{margin:0}
+.o-barre .dl{padding:2px 10px 8px}.o-barre .dl .r{font-size:12.5px;flex-wrap:wrap;gap:6px}.o-barre .pastilles{display:none}
+.o-barre .dl .r .fin{margin:0}
+.o-barre .mention{padding:0 4px}
+.tuiles{background:#17141F;color:#F3EFFB;border-radius:22px;padding:8px;display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
+.tuiles .btn{width:100%;height:52px;border-radius:14px}
+.tuiles hr{border:0;border-top:1px solid #3A3550;margin:1px 6px}
+.tuiles .pousse{flex:1}
+.o-eleves{width:300px;flex:none;background:var(--surface);border:1px solid var(--trait);border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.o-eleves h4{font-size:16px;display:flex;align-items:center;gap:8px}
+.vid{border-radius:14px;background:#2B2738;color:#fff;height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:13px;flex:none}
+.vid .av{width:48px;height:48px;font-size:16px}
+.carte-e{border:1px solid var(--trait);border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:12px;font-size:14px;position:relative}
+.carte-e .reseau{margin-inline-start:auto}
+.carte-e.absent{opacity:.5;border-style:dashed}
+.carte-e span{color:var(--encre2);font-size:12px;display:block}
+.o-scene{flex:1;position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;min-height:0}
+.o-scene .feuille{height:100%;max-height:none}
+.o-barre .partage{position:static;transform:none;flex-wrap:wrap;white-space:normal;border-radius:16px;padding:8px 10px;gap:6px;font-size:12.5px;min-height:0}
+.o-barre .partage .ico{display:none}
+.o-barre .partage button{width:100%;height:36px}
+.ordi .bandeau-pause{left:190px}
+.ordi.eleve .bandeau-pause{left:0}
+.ordi.eleve .o-barre{position:absolute;top:16px;inset-inline-start:16px;width:230px}
+.o-biblio{width:320px;flex:none;background:var(--surface);border:1px solid var(--trait);border-radius:22px;padding:14px 16px;margin-inline-end:-336px;
+  opacity:0;transition:margin .34s var(--deplace),opacity .2s ease}
+.biblio .o-biblio{margin-inline-end:0;opacity:1}
+.o-biblio .etagere{grid-template-columns:repeat(2,1fr)}
+.o-biblio .reprendre{flex-wrap:wrap}
+.o-plein{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
+.carte{background:var(--surface);border:1px solid var(--trait);border-radius:24px;padding:28px 32px;width:min(460px,90vw);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;position:relative}
+.carte .rang{display:flex;gap:10px;margin-top:8px}
+.o-avant{flex:1;display:grid;grid-template-columns:minmax(0,560px) 380px;gap:28px;align-content:center;justify-content:center;padding:32px}
+.o-avant .apercu{aspect-ratio:16/10}
+.o-avant .droite{display:flex;flex-direction:column;gap:12px}
+.legende{position:fixed;left:calc(50% + 230px);top:50%;transform:translateY(-50%);font-size:14px;line-height:1.45;color:#a9a3c0;width:210px;z-index:99;pointer-events:none}
+[data-format=ordi] .legende{left:auto;right:16px;top:auto;bottom:2px;transform:none;width:420px;text-align:end;font-size:11px;font-size:12px;color:var(--encre2)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="racine"></div>
+<div class="legende" id="legende"></div>
+<script>
+/* Parametres : ?vue=eleve|enseignant &format=tel|ordi &theme=sombre|clair &scene=... &pas=N (fige l'etape N, pour les captures) */
+const Q=new URLSearchParams(location.search);
+const vue=Q.get('vue')||'eleve',format=Q.get('format')||'tel',theme=Q.get('theme')||'sombre',scene=Q.get('scene')||'cours';
+const pasFige=Q.has('pas')?+Q.get('pas'):null;
+const H=document.documentElement;H.dataset.theme=theme;H.dataset.format=format;
+const ens=vue==='enseignant';
+const $=(s,r=document)=>r.querySelector(s);
+
+/* --- icones (traits simples) --- */
+const I={
+ micro:'<path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>',
+ microCoupe:'<path d="M9 9v2a3 3 0 0 0 5 2M15 10V6a3 3 0 0 0-5.7-1.3M6 11a6 6 0 0 0 9.5 4.9M18 11a6 6 0 0 1-.4 2.2M12 17v4M4 4l16 16"/>',
+ camera:'<rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3z"/>',
+ cameraCoupe:'<path d="M15 13v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2M11 7h2a2 2 0 0 1 2 2v2l6-3v8M4 4l16 16"/>',
+ eleves:'<circle cx="9" cy="9" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="8" r="2.4"/><path d="M16 14.2A5 5 0 0 1 21 19"/>',
+ pointeur:'<path d="M6 4l5 15 2.4-6 6-2.4z"/>',
+ plus:'<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',
+ retour:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+ ecrire:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
+ quitter:'<path d="M4 15c5-5 11-5 16 0l-2.5 2.5-3-2v-2.2a8 8 0 0 0-5 0v2.2l-3 2z"/>',
+ oeil:'<path d="M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/>',
+ livre:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+ partage:'<path d="M4 17a8 8 0 0 1 8-8h7M15 5l4 4-4 4"/>',
+ cadenas:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ cache:'<path d="M3 3l18 18M10.6 6.7A9.7 9.7 0 0 1 12 6.5c6 0 10 5.5 10 5.5a17 17 0 0 1-3 3.3M6.3 8.3A17 17 0 0 0 2 12s4 5.500 10 5.500a9.600 9.600 0 0 0 3.300-.6"/>',
+ entre:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M3 12h11M10 8l4 4-4 4"/>',
+ sort:'<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M9 12h12M17 8l4 4-4 4"/>',
+ pause:'<path d="M8 5v14M16 5v14"/>',
+ reseauFaible:'<path d="M12 4l9 16H3z"/><path d="M12 10v5M12 17.5v.5"/>',
+ coupure:'<path d="M3 9a14 14 0 0 1 18 0M6.500 12.500a9 9 0 0 1 11 0M10 16a4 4 0 0 1 4 0M4 4l16 16"/>',
+ coche:'<path d="M5 12.5l4.500 4.500L19 7.500"/>',
+ son:'<path d="M4 10v4h4l5 4V6l-5 4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>',
+ horloge:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>'
+};
+const ico=n=>`<svg class="ico" viewBox="0 0 24 24">${I[n]}</svg>`;
+
+/* --- Praxis : construit d'apres la fiche de la competence praxis-rewayah (boite de 200 ; yeux 26 x 36 en (84,128) et (122,128),
+       pupilles r 6 ; bouche en (103,166) ; calotte au-dessus des yeux ; mains r 19 ; pieds d'encre). Aplats et un degrade :
+       c'est une maquette, le seul Praxis de l'application reste lib/core/vivant. --- */
+function praxis(g='',expr='sourire',cls=''){
+ const bouche={sourire:'<path d="M89 163q14 10 28 0" fill="none" stroke="#110E20" stroke-width="4" stroke-linecap="round"/>',
+  joie:'<path d="M88 160q15 20 30 0z" fill="#110E20"/><path d="M96 168q7 5 14 0q-7 -5 -14 0z" fill="#E0375A"/>',
+  paisible:'<path d="M90 164q13 8 26 0" fill="none" stroke="#110E20" stroke-width="4" stroke-linecap="round"/>',
+  attente:'<path d="M91 166h24" fill="none" stroke="#110E20" stroke-width="4" stroke-linecap="round"/>',
+  etonne:'<ellipse cx="103" cy="167" rx="7" ry="8" fill="#110E20"/>'}[expr];
+ const yeux=expr==='paisible'
+  ?'<path d="M72 130q12 -9 24 0M110 130q12 -9 24 0" fill="none" stroke="#110E20" stroke-width="4" stroke-linecap="round"/>'
+  :'<g class="oeil"><ellipse cx="84" cy="128" rx="13" ry="18" fill="#110E20"/><circle cx="84" cy="128" r="6" fill="#fff"/></g><g class="oeil"><ellipse cx="122" cy="128" rx="13" ry="18" fill="#110E20"/><circle cx="122" cy="128" r="6" fill="#fff"/></g>';
+ return `<div class="praxis ${cls}" data-g="${g}"><svg viewBox="-30 0 260 215" role="img" aria-label="Praxis">
+ <defs><radialGradient id="pg" cx=".34" cy=".26" r=".9"><stop offset="0" stop-color="#F1E9FF"/><stop offset=".45" stop-color="#DCCAFD"/><stop offset=".85" stop-color="#C2ACEE"/><stop offset="1" stop-color="#A994DB"/></radialGradient></defs>
+ <ellipse class="pied" cx="78" cy="201" rx="19.500" ry="8.800" fill="#110E20"/><ellipse class="pied" cx="124" cy="201" rx="19.500" ry="8.800" fill="#110E20"/>
+ <g class="corps"><circle cx="100" cy="108" r="86" fill="url(#pg)"/>
+ <path d="M25 66A86 86 0 0 1 175 66Q100 86 25 66Z" fill="#110E20"/>
+ <path d="M32 42 112 24 176 38 98 58Z" fill="#110E20"/><path d="M32 36 112 18 176 32 98 52Z" fill="#DCCAFD" stroke="#110E20" stroke-width="4" stroke-linejoin="round"/>
+ <circle cx="104" cy="35" r="4" fill="#110E20"/><path d="M104 35 176 32" stroke="#110E20" stroke-width="2.500"/>
+ <g class="pompon"><path d="M176 32v29" stroke="#110E20" stroke-width="2"/><rect x="170" y="61" width="12" height="19" rx="3" fill="#110E20"/></g>
+ ${yeux}${bouche}</g>
+ <g class="acc a-verre"><path d="M118 142h18l-2.500 22h-13z" fill="#EEE6FA" stroke="#110E20" stroke-width="3" stroke-linejoin="round"/></g>
+ <circle class="main mg" cx="2" cy="166" r="19" fill="url(#pg)"/><circle class="main md" cx="198" cy="166" r="19" fill="url(#pg)"/>
+ <g class="acc a-montre"><circle cx="54" cy="160" r="11" fill="#fff" stroke="#110E20" stroke-width="3"/><path d="M54 154v6l4 3" stroke="#110E20" stroke-width="2.500" fill="none" stroke-linecap="round"/></g>
+ </svg></div>`;
+}
+
+/* --- briques --- */
+const noms=['Élève A','Élève B','Élève C','Élève D','Élève E'],cl=['b','c','d','e',''];
+const av=(i,x='')=>`<div class="av ${cl[i]} ${x}">${noms[i].slice(-1)}</div>`;
+function barre(){
+ return `<div class="dyn" data-etat="replie" id="dyn"><div class="ligne">
+  <svg class="anneau" viewBox="0 0 26 26"><circle class="fond" cx="13" cy="13" r="10"/><circle class="reste" cx="13" cy="13" r="10"/></svg>
+  <div class="temps num"><small>Reste</small><span id="reste">1:26:22</span></div>
+  <i class="sep"></i><div class="evt" id="evt"></div>
+  <div class="temoins"><span class="t-micro"><i></i><i></i><i></i></span><span class="reseau" id="res" data-n="3" title="Votre connexion"><i></i><i></i><i></i></span></div>
+ </div><div class="detail"><div><div class="dl" id="dl"></div></div></div></div>`;
+}
+function details(quoi){
+ const r=(i,t,s,fin='')=>`<div class="r"><div>${t}${s?`<span>${s}</span>`:''}</div>${fin?`<div class="fin">${fin}</div>`:''}</div>`;
+ const presents=`<div class="pastilles">${av(0)}${av(1)}${av(2)}${av(3)}${av(4,'abs')}</div>`;
+ if(quoi==='reseau')return r('reseauFaible','Votre connexion est faible','Rapprochez-vous du Wi-Fi ou fermez les autres applications.')
+  +r('camera','La voix passe avant l\'image','Les caméras sont coupées le temps que la connexion revienne.')
+  +(ens?r('eleves','Élève A entend peut-être mal','Parlez un peu plus lentement.'):r('coche','Votre enseignant : bonne connexion',''));
+ if(quoi==='camera')return r('cameraCoupe','La caméra ne s\'allume pas','Aucune caméra n\'est trouvée sur cet appareil. Branchez-en une, puis touchez de nouveau la caméra.','<button class="action">Réessayer</button>');
+ return r('horloge','Fin prévue à 18:30','Commencée à 16:30')
+  +r('eleves','4 élèves sur 5 présents',ens?'Élève E n\'est pas encore arrivée':'',presents)
+  +r('pause','Pause de prière à 17:40',ens?'10 min, pour toute la classe':'10 min',ens?'<button class="action">Démarrer la pause</button>':'')
+  +r('coche',ens?'Votre connexion : bonne':'Votre connexion : bonne',ens?'Tous vos élèves vous entendent bien':'Votre enseignant : bonne connexion')
+  +r('oeil','Visite de contrôle possible.',ens?'':'Votre présence est comptée.');
+}
+function ile(){
+ /* place et contenu actuels : retour, la capsule de l'enseignant (avatar, barres de reseau, micro), l'oeil cote enseignant.
+    Retire : le point vert. Ajoutes : le drapeau, le halo de parole (decision du 30/11). */
+ return `<div class="ile" title="${ens?'Vous':'Votre enseignant'}"><button class="rond-i" title="Sortir sans couper">${ico('retour')}</button>
+  <div class="cadre"><div class="av ${ens?'':'parle'}">S</div><span class="reseau" data-n="3" title="Sa connexion"><i></i><i></i><i></i></span>${ens?`<span class="mc">${ico('microCoupe')}</span>`:''}</div>
+  ${ens?`<button class="rond-i" title="Afficher">${ico('oeil')}</button>`:''}</div>`;
+}
+function feuille(extra=''){
+ let l='';for(let i=0;i<15;i++)l+=`<div class="l ${i===14?'c':''}"></div>`;
+ return `<div class="feuille ${extra}"><div class="tete"><span>Page 457</span><span>Exemple de page</span></div>${l}<div class="pied">457</div></div>`;
+}
+const bt=(c,i,t)=>`<button class="btn ${c}">${ico(i)}<span class="eq"><i></i><i></i><i></i></span>${t}</button>`;
+function actions(){
+ /* telephone : les six cases actuelles (Micro, Camera, Eleves, Pointeur, Plus, Quitter) ; la Bibliotheque reste sous « Plus » */
+ return `<div class="actions">${bt('micro coupe','microCoupe','Micro')}${bt('cam coupe','cameraCoupe','Caméra')}${ens?bt('','eleves','Élèves'):''}${bt('','pointeur','Pointeur')}${bt('biblio-b','plus','Plus')}${bt('quitter','quitter','Quitter')}</div>`;
+}
+function tuiles(){
+ /* ordinateur, enseignant : la colonne actuelle, memes groupes, meme ordre */
+ return `<div class="tuiles">${bt('micro coupe','microCoupe','Micro')}${bt('cam coupe','cameraCoupe','Caméra')}<hr>${bt('','eleves','Élèves')}<hr>${bt('biblio-b','livre','Bibliothèque')}<hr>${bt('','pointeur','Pointeur')}${bt('','ecrire','Écrire')}<span class="pousse"></span>${bt('','retour','Sortir')}${bt('quitter','quitter','Quitter')}</div>`;
+}
+const partageHtml=`<div class="partage" id="partage" data-e="prive"></div>`;
+function poserPartage(e){
+ const p=$('#partage');if(!p)return;p.dataset.e=e;
+ p.innerHTML={prive:`${ico('cadenas')}<span>Vous seul voyez la page</span><button>Partager</button>`,
+  partage:`${ico('partage')}<span>La classe voit la page 457</span><button>Cacher</button>`,
+  ecart:`${ico('partage')}<span>Classe : p. 457 · vous : p. 460</span><button>Amener la classe ici</button>`,
+  cache:`${ico('cache')}<span>Page cachée à la classe</span><button>Montrer</button>`,
+  envoi:`${ico('partage')}<span>Partage en cours…</span>`}[e];
+}
+const tiroirContenu=`<h3>Bibliothèque</h3>
+ <div class="reprendre"><div class="couv">Coran</div><div class="txt"><b>Reprendre : Coran, mushaf de Médine</b><span>La classe s'était arrêtée page 457.</span></div><button>Ouvrir</button></div>
+ <div class="etagere"><div><div class="couv">Coran</div>Coran</div><div><div class="couv b">Lettres</div>Les lettres</div><div><div class="couv c">Voyelles</div>Lire avec les voyelles</div><div><div class="couv d">Prière</div>Les paroles de la prière</div></div>`;
+
+/* --- pilotage de la barre --- */
+function etat(e,o={}){
+ const d=$('#dyn');if(!d)return;d.dataset.etat=e;d.dataset.ton=o.ton||'';
+ if(e==='evt'){$('#evt').innerHTML=`${o.icone?ico(o.icone):''}<span class="txt">${o.html}</span>${o.fin||''}`;}
+ if(e==='details')$('#dl').innerHTML=details(o.quoi);
+ if(o.reseau!==undefined)$('#res').dataset.n=o.reseau;
+}
+const evtPlus=(n,p,c)=>({icone:'entre',ton:'bon',html:`<b class="plus roule">+${n}</b> ${p}`,fin:`<span class="compte num">${c} sur 5</span>`});
+const evtOuiNon={icone:'pause',html:'<b>Pause 10 min ?</b>',fin:'<span class="btns"><button>Non</button><button class="oui">Oui</button></span>'};
+
+/* --- rendu des cadres --- */
+const mention=`<div class="mention">${ens?'':'En salle · '}Visite de contrôle possible.</div>`;
+function salleTel(contenu,avecPartage){
+ return `<div class="tel" id="cadre"><div class="os"><span class="num">17:33</span><span>5G</span></div>
+ <div class="rangee">${barre()}</div>${mention}
+ <div class="scene">${contenu}<div class="touche" id="touche"></div>${ile()}</div>
+ ${avecPartage?partageHtml:''}${actions()}
+ <div class="bandeau-pause" id="pause"></div>
+ <div class="voile"></div><div class="tiroir"><div class="poignee"></div>${tiroirContenu}</div></div>`;
+}
+function salleOrdi(avecPartage,contenu){
+ const page=contenu||`${feuille()}<div class="pointeur"></div>`;
+ if(!ens)return `<div class="ordi eleve" id="cadre"><div class="o-barre">${barre()}${mention}</div>
+  <div class="o-scene">${page}${ile()}${actions()}</div><div class="bandeau-pause" id="pause"></div></div>`;
+ const cartes=noms.map((n,i)=>`<div class="carte-e ${i===4?'absent':''}">${av(i,i===0?'parle':'')}<div>${n}<span>${i===4?'Pas encore là':'Dans la salle'}</span></div>${i===0?'<span class="reseau" data-n="1" title="Réseau faible"><i></i><i></i><i></i></span>':''}</div>`).join('');
+ return `<div class="ordi" id="cadre"><div class="o-barre"><div class="o-titre">Coran · Page 457</div>${avecPartage?partageHtml:''}${barre()}${mention}${tuiles()}</div>
+ <div class="o-eleves"><h4>${ico('eleves')}Élèves 4/5</h4><div class="vid"><div class="av">S</div>Vous</div>${cartes}</div>
+ <div class="o-scene">${page}</div>
+ <div class="o-biblio">${tiroirContenu}</div>
+ <div class="bandeau-pause" id="pause"></div></div>`;
+}
+const cadrePlein=h=>format==='tel'?`<div class="tel" id="cadre"><div class="os"><span class="num">16:48</span><span>5G</span></div>${h}</div>`:`<div class="ordi" id="cadre">${h}</div>`;
+
+/* --- la pause --- */
+function pauseHtml(p){
+ return `<div class="plein"><div class="lueur"></div>${praxis(p.g,p.x)}
+ ${p.cadran?`<div class="cadran"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="56"/><circle class="reste" cx="66" cy="66" r="56" style="stroke-dashoffset:${p.off}"/></svg><b class="num">${p.cadran}</b></div>`:''}
+ <div class="bulle change">${p.mot}</div><p>${p.sous}</p></div>
+ <div class="pied-pause">${ens?'<button class="b2">Ajouter 2 min</button><button class="b1">Reprendre le cours</button>':'<button class="b2">Micros et caméras fermés pendant la pause</button>'}</div>`;
+}
+/* --- scenes : chaque scene est une suite d'etapes [duree ms, legende, action] --- */
+let etapes=[];
+const R=$('#racine');
+function monter(){
+ if(scene==='avant'){
+  const verifs=`<div class="verifs"><div class="verif">Micro<div class="fin"><div class="jauge"><i></i></div>On vous entend</div></div>
+   <div class="verif">Haut-parleur<div class="fin"><button class="lien">Écouter un son</button></div></div>
+   <div class="verif">Connexion<div class="fin"><span class="reseau" data-n="3"><i></i><i></i><i></i></span>Bonne</div></div></div>`;
+  const apercu=`<div class="apercu"><div class="av b">A</div><div class="outils"><button class="rond">${ico('micro')}</button><button class="rond coupe">${ico('cameraCoupe')}</button></div></div>`;
+  const anec=`<div class="anecdote">${praxis('salut','sourire')}<div class="bulle" id="anec"></div></div>`;
+  const ouvre=`<div class="ouvre">${ico('horloge')}<div id="ouvre"></div></div>`;
+  const entete=`<header class="entete"><div><b>Classe du mardi, 17:00</b><span>${ens?'5 élèves inscrits':'Avec votre enseignant'}</span></div></header>`;
+  R.innerHTML=format==='tel'?cadrePlein(`<div class="avant">${entete}${ouvre}${apercu}${verifs}${anec}<button class="b1" id="rej" disabled>Rejoindre</button></div>`)
+   :cadrePlein(`<div class="o-avant"><div>${apercu}</div><div class="droite">${entete}${ouvre}${verifs}${anec}<button class="b1" id="rej" disabled style="align-self:flex-start">Rejoindre</button></div></div>`);
+  const A=(t,src)=>{$('#anec').className='bulle change';$('#anec').innerHTML=`${t} <button class="lien">Une autre</button>`;void $('#anec').offsetWidth;};
+  etapes=[[4200,'Avant-salle, de 20 à 5 minutes avant : on teste, on ne peut pas encore entrer.',()=>{$('#ouvre').innerHTML='La salle ouvre dans <b class="num">7 min</b>';$('#rej').disabled=true;$('#rej').textContent='Rejoindre à 16:55';A('Le saviez-vous ? Le mushaf de Médine compte 604 pages.')}],
+   [4200,'Praxis propose une autre anecdote (textes à valider par le directeur).',()=>{$('#ouvre').innerHTML='La salle ouvre dans <b class="num">2 min</b>';A('Le saviez-vous ? Le Coran compte 114 sourates.')}],
+   [4500,'À 5 minutes du début, le bouton s\'ouvre sans recharger la page.',()=>{$('#ouvre').innerHTML='<b>La salle est ouverte</b>';$('#rej').disabled=false;$('#rej').textContent='Rejoindre';$('.anecdote .praxis').dataset.g='etire';A('C\'est l\'heure. Je vous ouvre la porte.')}]];
+  return;
+ }
+const symbole=`<svg class="symbole" viewBox="0 0 716 707" aria-hidden="true"><path d="M358.001 224.899C439.702 224.9 505.934 291.141 505.934 372.856V677.323C474.613 691.913 440.814 702.074 405.34 707V379.088L234.877 349.349L352.825 417.135V641.266L210.066 681.263V372.856C210.066 362.694 209.991 346.678 213.759 337.213C230.829 273.982 289.641 224.899 358.001 224.899Z"/><path d="M358.001 0C555.719 0.000448656 716 159.979 716 357.32C716 398.175 709.132 437.429 696.482 473.993C696.376 474.3 696.266 474.608 696.159 474.915C668.13 555.215 612.201 622.469 539.959 665.107V368.416C539.958 267.907 458.494 186.429 358.001 186.429C257.508 186.429 176.042 267.907 176.041 368.416V665.107C70.6694 602.915 0.000276088 488.355 0 357.32C0.000131573 159.979 160.283 0.000168623 358.001 0Z"/></svg>`;
+ if(scene==='entree'||scene==='attente'){
+  const dedans=scene==='attente';
+  const corps=`<div class="plein" style="${dedans?(format==='tel'||!ens?'padding-top:96px':''):'padding-bottom:40px'}"><div class="lueur"></div><div class="arche">${symbole}</div>${praxis('pancarte','sourire','arrive')}<div class="pancarte" id="pan"></div>${dedans?`<div class="signature">${symbole}</div>`:''}</div>`;
+  R.innerHTML=dedans?(format==='tel'?salleTel(corps,false):salleOrdi(false,corps))
+   :cadrePlein(format==='tel'?corps:`<div class="o-plein">${corps}</div>`);
+  const Pn=(t,s,x)=>{const p=$('#pan');p.className='pancarte change';p.innerHTML=`${t}<small>${s}</small>`;void p.offsetWidth;};
+  etapes=dedans?[[5000,'Dans la salle, en attendant : Praxis garde la pancarte au centre, à la place de la route et des anneaux. Le symbole de la marque reste, petit, sous la pancarte.',()=>Pn(ens?'Vos élèves ne sont pas encore en classe':'Votre enseignant arrive bientôt',ens?'Restez ici : vous les verrez arriver.':'Votre micro s\'ouvrira à son arrivée.')],
+    [4500,'La pancarte se retourne quand la situation change.',()=>{Pn(ens?'Élève A vient d\'arriver':'Votre enseignant est là',ens?'4 élèves sont encore attendus.':'Le cours commence.');etat('evt',ens?evtPlus(1,'Élève A',1):{icone:'entre',ton:'bon',html:'Votre enseignant est là'})}],
+    [1500,'',()=>etat('replie')]]
+   :[[2600,'Entrée : le moment de l\'arche, tel qu\'il existe aujourd\'hui (une fois, 700 ms, puis immobile). Le symbole est le vrai fichier de la marque.',()=>{$('.plein').classList.add('porte')}],
+    [3600,'Puis Praxis arrive avec une pancarte pendant le vrai délai de connexion, jamais plus longtemps.',()=>{$('.plein').classList.remove('porte');Pn('Je vous ouvre la salle','Classe du mardi, 17:00')}],
+    [4200,'La pancarte donne le contexte lu sur le serveur.',()=>Pn(ens?'Vos élèves ne sont pas encore en classe':'Votre enseignant arrive bientôt',ens?'Vous êtes le premier arrivé.':'Deux camarades sont déjà là.')],
+    [4200,'Autre contexte possible.',()=>Pn(ens?'3 élèves vous attendent':'Le cours a commencé',ens?'Ils vous verront dès votre entrée.':'Entrez sans bruit : votre micro est fermé.')]];
+  return;
+ }
+ if(scene==='autre'){
+  const c=`<div class="carte">${praxis('salut','sourire')}<h2 style="font-size:20px">Vous continuez sur l'autre appareil</h2><p style="color:var(--encre2)">Cet appareil a laissé la place à l'autre. Vous pouvez revenir dans la classe quand vous le voulez : l'autre appareil sera prévenu.</p><div class="rang"><button class="b2">Revenir à mon accueil</button><button class="b1">Revenir dans la classe ici</button></div></div>`;
+  R.innerHTML=cadrePlein(format==='tel'?`<div class="plein" style="padding-bottom:24px">${c.replace('class="carte"','class="carte" style="border:0;background:none;padding:0"').replace('class="rang"','class="rang" style="flex-direction:column-reverse;align-self:stretch"')}</div>`:`<div class="o-plein">${c}</div>`);
+  etapes=[[6000,'Sur ordinateur : une fenêtre centrée de 460 points, deux boutons à leur largeur, jamais une colonne de téléphone étirée.',()=>{}]];return;
+ }
+ const avecPartage=ens&&(scene==='biblio');
+ R.innerHTML=format==='tel'?salleTel(feuille()+'<div class="pointeur"></div>',avecPartage):salleOrdi(avecPartage);
+ const C=$('#cadre'),mic=$('.btn.micro');
+ const micro=(ouvert,voix)=>{mic.classList.toggle('coupe',!ouvert);mic.classList.toggle('ouvert',ouvert);mic.classList.toggle('voix',!!voix);mic.querySelector('.ico').innerHTML=I[ouvert?'micro':'microCoupe'];$('#dyn').classList.toggle('micro-ouvert',ouvert)};
+ const imm=v=>{C.classList.toggle('immersif',v)};
+ if(format==='tel'&&pasFige===null){$('#touche').onclick=()=>imm(!C.classList.contains('immersif'));$('#dyn').onclick=()=>{const d=$('#dyn');etat(d.dataset.etat==='details'?'replie':'details',{})};}
+ if(scene==='cours')etapes=[
+  [3000,'Au repos : chaque élément est à sa place actuelle. Le point vert et « En ligne » ont disparu ; le réseau est dans la barre.',()=>{imm(false);micro(false)}],
+  [3600,'Micro ouvert : un anneau lavande reste (ouvert), il respire avec la voix, trois barres bougent.',()=>micro(true,true)],
+  [3200,'Micro ouvert, silence : l\'anneau reste, plus rien ne bouge.',()=>micro(true,false)],
+  [4000,'Un toucher sur la page (en plus des 3 s) : l\'île et la barre d\'actions s\'effacent, pour voir le Coran et les gestes. La barre du haut ne bouge pas.',()=>imm(true)],
+  [2500,'Un toucher : tout revient.',()=>imm(false)]];
+ if(scene==='barre')etapes=[
+  [2600,'Repliée, à sa place actuelle : le temps et votre réseau. Une seule fois chacun.',()=>etat('replie')],
+  [4000,'Quelqu\'un entre : la barre se déplie sur toute la largeur, « +1 », le nombre de présents, puis se replie seule (4 s).',()=>etat('evt',ens?evtPlus(1,'Élève A',4):evtPlus(1,'Un élève',4))],
+  [1200,'',()=>etat('replie')],
+  [4000,'Quelqu\'un sort (après 8 s d\'absence, pour ne pas annoncer une simple coupure).',()=>etat('evt',{icone:'sort',html:ens?'<b class="plus roule" style="color:inherit">−1</b> Élève B':'<b class="plus roule" style="color:inherit">−1</b> Un élève',fin:'<span class="compte num">3 sur 5</span>'})],
+  [1200,'',()=>etat('replie')],
+  [4500,ens?'La pause est proposée : Oui ou Non, dans la barre.':'La pause approche : tout le monde est prévenu.',()=>etat('evt',ens?evtOuiNon:{icone:'pause',html:'Pause de prière <b>dans 5 min</b>'})],
+  [1200,'',()=>etat('replie')],
+  [6000,'Un toucher sur la barre : elle s\'agrandit vers le bas pour le détail, puis se replie seule (5 s).',()=>etat('details',{})],
+  [1500,'',()=>etat('replie')]];
+ if(scene==='reseau')etapes=[
+  [2600,'Bonne connexion : trois barres neutres, aucun mot, aucun point vert.',()=>etat('replie',{reseau:3})],
+  [4500,'Réseau faible depuis 8 s : la barre se déplie et le dit, une fois.',()=>etat('evt',{icone:'reseauFaible',ton:'alerte',html:'<b>Réseau faible.</b> La voix passe avant l\'image.',reseau:1})],
+  [2600,'Elle se replie ; la barre ambre reste tant que c\'est vrai.',()=>etat('replie',{reseau:1})],
+  [5000,'Connexion interrompue : affiché tout de suite, et tant que ça dure.',()=>etat('evt',{icone:'coupure',ton:'grave',html:'<b>Reconnexion en cours…</b>',reseau:0})],
+  [3500,'Connexion rétablie : 4 s, puis plus rien.',()=>etat('evt',{icone:'coche',ton:'bon',html:'Connexion rétablie',reseau:3})],
+  [1200,'',()=>etat('replie',{reseau:3})],
+  [5500,'Au toucher, le détail : quoi faire, et qui entend mal.',()=>etat('details',{quoi:'reseau',reseau:1})],
+  [1200,'',()=>etat('replie',{reseau:3})],
+  [5000,'La même barre porte « La caméra ne s\'allume pas » ; le détail s\'ouvre au toucher.',()=>etat('evt',{icone:'cameraCoupe',ton:'alerte',html:'<b>La caméra ne s\'allume pas</b>',fin:'<span class="btns"><button>Détails</button></span>'})],
+  [5000,'',()=>etat('details',{quoi:'camera'})]];
+ if(scene==='pause'||scene==='priere'){
+  const pr=scene==='priere';const P=$('#pause');
+  const poser=p=>{C.classList.add('en-pause');P.innerHTML=pauseHtml(p);document.querySelectorAll('.btn.micro,.btn.cam').forEach(b=>b.classList.add('inactif'));etat('evt',{icone:'pause',html:`<b>${pr?'Pause de prière':'Pause'}</b> · reprise à 17:50`})};
+  etapes=pr?[
+   [3500,'Pause de prière : annoncée à tous, cinq secondes avant la coupure.',()=>{C.classList.remove('en-pause');etat('evt',{icone:'pause',html:'<b>Pause de prière</b> dans 5 s',fin:ens?'<span class="btns"><button>Annuler</button></span>':''})}],
+   [6000,'Pause de prière : Praxis reste calme, sans plaisanterie.',()=>poser({g:'compte',x:'paisible',cadran:'9:58',off:4,mot:'Pause de prière.',sous:'Reprise à 17:50. Micros et caméras sont fermés.'})],
+   [5000,'Le retour, annoncé une minute avant.',()=>poser({g:'montre',x:'sourire',cadran:'0:58',off:318,mot:'Le cours reprend dans une minute.',sous:'Reprise à 17:50.'})]]
+  :[
+   [3500,'« Démarrer la pause » : tous sont prévenus, cinq secondes pour finir sa phrase.',()=>{C.classList.remove('en-pause');document.querySelectorAll('.btn.inactif').forEach(b=>b.classList.remove('inactif'));etat('evt',{icone:'pause',html:'<b>Pause de 10 min</b> dans 5 s',fin:ens?'<span class="btns"><button>Annuler</button></span>':''})}],
+   [4500,'Micros et caméras se ferment ; Praxis tient le compte à rebours.',()=>poser({g:'compte',x:'sourire',cadran:'9:58',off:4,mot:'C\'est la pause. Je garde le chrono, promis.',sous:'Reprise à 17:50. Micros et caméras sont fermés.'})],
+   [4500,'Il change de geste et de mot toutes les 20 s environ.',()=>poser({g:'etire',x:'joie',cadran:'7:12',off:98,mot:'Je m\'étire. Faites pareil, personne ne regarde.',sous:'Reprise à 17:50.'})],
+   [4500,'',()=>poser({g:'boit',x:'paisible',cadran:'4:40',off:187,mot:'Un verre d\'eau, et on repart.',sous:'Reprise à 17:50.'})],
+   [4500,'Une minute avant : il regarde sa montre.',()=>poser({g:'montre',x:'attente',cadran:'0:58',off:318,mot:'On revient dans une minute. Je range mon verre.',sous:'Reprise à 17:50.'})],
+   [4500,'Le retour : il le dit, et annonce que les micros sont disponibles. Aucun micro ne s\'ouvre seul.',()=>poser({g:'salut',x:'joie',cadran:'0:00',off:352,mot:'C\'est reparti. Les micros sont de nouveau disponibles.',sous:ens?'Votre caméra reste fermée tant que vous ne la rallumez pas.':'Ouvrez votre micro quand votre enseignant vous le demande.'})],
+   [3000,'',()=>{C.classList.remove('en-pause');document.querySelectorAll('.btn.inactif').forEach(b=>b.classList.remove('inactif'));etat('evt',{icone:'coche',ton:'bon',html:'La pause est finie. Micros disponibles.'})}]];
+ }
+ if(scene==='biblio'){
+  if(ens)etapes=[
+   [4200,'Bibliothèque, à sa place actuelle (sous « Plus » au téléphone, panneau de droite sur ordinateur) : le dernier document utilisé est proposé en premier.',()=>{C.classList.add('biblio');poserPartage('prive');$('#partage').style.display='none'}],
+   [4500,'Le document est ouvert pour lui seul. L\'état et le geste sont accrochés au document, toujours au même endroit.',()=>{C.classList.remove('biblio');$('#partage').style.display='';poserPartage('prive')}],
+   [1400,'Un toucher sur « Partager ».',()=>poserPartage('envoi')],
+   [4200,'Partagé : la classe reçoit la page ; la barre le dit une fois.',()=>{poserPartage('partage');etat('evt',{icone:'partage',ton:'bon',html:'La classe voit la <b>page 457</b>'})}],
+   [4200,'Il feuillette seul : la classe garde sa page ; un geste l\'amène à lui.',()=>{etat('replie');poserPartage('ecart')}],
+   [4200,'Cacher : la classe ne voit plus la page, lui la garde.',()=>poserPartage('cache')]];
+  else etapes=[
+   [4500,'Chez l\'élève : la page arrive, la barre le dit une fois (6 s).',()=>etat('evt',{icone:'livre',ton:'bon',html:'Votre enseignant partage le <b>Coran, page 457</b>'})],
+   [3000,'',()=>etat('replie')],
+   [4500,'Page cachée par l\'enseignant.',()=>etat('evt',{icone:'cache',html:'Votre enseignant a caché la page'})]];
+ }
+}
+monter();
+function jouer(i){
+ const e=etapes[i%etapes.length];e[2]();if(e[1])$('#legende').textContent=e[1];
+ if(pasFige===null)setTimeout(()=>jouer(i+1),e[0]);
+}
+if(pasFige!==null){for(let k=0;k<=Math.min(pasFige,etapes.length-1);k++){etapes[k][2]();if(etapes[k][1])$('#legende').textContent=etapes[k][1];}if(Q.has('nu'))$('#legende').remove();}
+else jouer(0);
+</script>
+</body>
+</html>
