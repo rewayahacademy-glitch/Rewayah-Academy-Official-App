@@ -79861,11 +79861,11 @@ extension on Traductions {
 			'controleur.observation.rosterIndisponible' => 'La liste des élèves présents n\'est pas reçue. Réessayez, ou choisissez « Classe entière » ou « Aucun participant précis ». Vos autres réponses sont gardées.',
 			'controleur.observation.rosterVide' => 'Aucun élève présent n\'apparaît dans la liste de cette visite. Choisissez « Classe entière » ou « Aucun participant précis ».',
 			'controleur.observation.questionTexte' => 'Qu\'avez-vous observé ?',
+			_ => null,
+		} ?? switch (path) {
 			'controleur.observation.texteObligatoire' => 'Votre texte est nécessaire pour cette observation.',
 			'controleur.observation.texteFacultatif' => 'Ce texte est facultatif.',
 			'controleur.observation.libelleTexte' => 'Votre remarque',
-			_ => null,
-		} ?? switch (path) {
 			'controleur.observation.aideTexte' => 'Décrivez seulement ce que vous avez observé.',
 			'controleur.observation.texteRequis' => 'Écrivez ce que vous avez observé pour continuer.',
 			'controleur.observation.questionRecap' => 'Vérifiez votre observation avant l\'envoi.',
@@ -80375,11 +80375,11 @@ extension on Traductions {
 			'tc.observation.disponibilite.enfantAbsentTitre' => 'Votre enfant n\'est pas dans la séance',
 			'tc.observation.disponibilite.enfantAbsent' => 'L\'observation s\'ouvre quand votre enfant est présent.',
 			'tc.observation.disponibilite.presenceTitre' => 'Présence en cours de vérification',
+			_ => null,
+		} ?? switch (path) {
 			'tc.observation.disponibilite.presence' => 'L\'observation s\'ouvre dès que la présence de votre enfant est confirmée.',
 			'tc.observation.disponibilite.visiteOuverteTitre' => 'Une visite est déjà ouverte',
 			'tc.observation.disponibilite.visiteOuverte' => 'Une de vos visites est encore ouverte pour cette séance, sur cet appareil ou sur un autre. Elle compte parmi vos visites.',
-			_ => null,
-		} ?? switch (path) {
 			'tc.observation.disponibilite.fermeeTitre' => 'Observation pas encore ouverte',
 			'tc.observation.disponibilite.fermee' => 'L\'observation des séances par les parents n\'est pas encore ouverte. Elle sera proposée ici dès son ouverture.',
 			'tc.observation.disponibilite.reseauTitre' => 'Vérification impossible',
@@ -80889,11 +80889,11 @@ extension on Traductions {
 			'adulte.sortie.notificationRetiree' => ({required Object dePrenom}) => 'Vous avez été retirée du forfait famille ${dePrenom}.',
 			'adulte.sortie.notificationRetire' => ({required Object dePrenom}) => 'Vous avez été retiré du forfait famille ${dePrenom}.',
 			'adulte.sortie.delaiTitre' => 'Nouvelle invitation indisponible',
+			_ => null,
+		} ?? switch (path) {
 			'adulte.sortie.delaiPhrase' => ({required Object date}) => 'Une nouvelle demande pourra être déposée à partir du ${date}. Elle devra ensuite être validée par l\'administration.',
 			'adulte.sortie.pourquoi' => 'Pourquoi cette attente ?',
 			'adulte.sortie.pourquoiPhrase' => 'Cette mesure permet de garantir la sécurité des foyers et la bonne gestion des accès des enfants.',
-			_ => null,
-		} ?? switch (path) {
 			'adulte.sortie.foyerPersonnel' => 'Un foyer personnel a été créé pour vous : vous y retrouvez votre compte et vos élèves.',
 			'adulte.reprise.titre' => 'Demande de reprise du foyer',
 			'adulte.reprise.explication' => 'Utilisez cette démarche si le titulaire du foyer est décédé. La demande sera signalée au compte concerné et examinée par l\'administration.',
@@ -81403,11 +81403,11 @@ extension on Traductions {
 			'com.socle.composants.badge.mention' => 'Mention',
 			'com.socle.composants.badge.mentionSemantique' => 'Une mention vous concerne',
 			'com.socle.composants.pieceJointe.joindre' => 'Joindre un fichier',
+			_ => null,
+		} ?? switch (path) {
 			'com.socle.composants.pieceJointe.joindreIndisponible' => 'L\'ajout de fichiers n\'est pas encore disponible ici.',
 			'com.socle.composants.pieceJointe.ouvrir' => 'Ouvrir',
 			'com.socle.composants.pieceJointe.ouvrirLecteur' => ({required Object nom}) => 'Ouvrir ${nom}',
-			_ => null,
-		} ?? switch (path) {
 			'com.socle.composants.pieceJointe.retirer' => 'Retirer',
 			'com.socle.composants.pieceJointe.retirerLecteur' => ({required Object nom}) => 'Retirer ${nom}',
 			'com.socle.composants.pieceJointe.tailleOctets' => ({required Object taille}) => '${taille} octets',
@@ -81917,11 +81917,11 @@ extension on Traductions {
 			'com.communaute.demo.f.mariam' => 'Mariam Benali',
 			'com.communaute.demo.f.fonctionMariam' => 'Enseignante, classe An-Nas',
 			'com.communaute.demo.f.hamza' => 'Hamza Ouali',
+			_ => null,
+		} ?? switch (path) {
 			'com.communaute.demo.f.fonctionHamza' => 'Enseignant, classe Al-Ikhlas',
 			'com.communaute.demo.f.memorisationTitre' => 'Idées pour la mémorisation ?',
 			'com.communaute.demo.f.memorisationTexte' => 'Quels rituels ou activités fonctionnent bien pour aider les élèves à mémoriser les sourates ? Je cherche des retours d\'expérience : jeux, supports visuels, répétition en binôme. Merci pour vos idées !',
-			_ => null,
-		} ?? switch (path) {
 			'com.communaute.demo.f.cartesTitre' => 'Retour sur les cartes de répétition',
 			'com.communaute.demo.f.cartesTexte' => 'J\'utilise des cartes de répétition depuis la rentrée et cela fonctionne très bien, même avec les plus jeunes. Je joins le modèle que je remplis avant chaque séance.',
 			'com.communaute.demo.f.cartesFichier' => 'Cartes_repetition.pdf',
@@ -82431,11 +82431,11 @@ extension on Traductions {
 			'comptable.graphiques.rapportsTitre' => 'Rapports',
 			'comptable.graphiques.rapportsSousTitre' => 'Les entrées, les sorties et la trésorerie dans la durée.',
 			'comptable.graphiques.vide' => 'Aucune donnée à dessiner',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.graphiques.videDetail' => 'Les graphiques apparaîtront ici dès que des encaissements ou des paiements auront été enregistrés.',
 			'comptable.graphiques.erreur' => 'Les graphiques n\'ont pas pu être lus : il est possible que la lecture ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
 			'comptable.graphiques.sansDonnees' => 'Les graphiques n\'ont pas pu être chargés',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.graphiques.exporterRapport' => 'Exporter le rapport',
 			'comptable.graphiques.exporterSelection' => 'Exporter la sélection',
 			'comptable.graphiques.exportIndisponible' => 'Les exports ne sont pas encore disponibles : ils s\'ouvriront dès le branchement serveur.',
@@ -82945,11 +82945,11 @@ extension on Traductions {
 			'comptable.encaissements.sousTitre' => 'Un paiement n\'est confirmé qu\'après le prestataire.',
 			'comptable.encaissements.detailTitre' => 'Détail de l\'encaissement',
 			'comptable.encaissements.rapprochementTitre' => 'Rapprochement',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.encaissements.rapprochementSousTitre' => 'Relier chaque transaction à ce qui l\'attendait.',
 			'comptable.beneficiaires.intro' => 'Le profil de paiement de chaque enseignant et de chaque contractuel. Seul le bénéficiaire saisit ou modifie ses coordonnées : vous pouvez le relancer, lui demander une mise à jour ou suspendre ses paiements.',
 			'comptable.beneficiaires.filtreTous' => 'Tous',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.beneficiaires.filtreInfos' => 'Infos manquantes',
 			'comptable.beneficiaires.filtreVerification' => 'En vérification',
 			'comptable.beneficiaires.filtreSuspendus' => 'Suspendus',
@@ -83459,11 +83459,11 @@ extension on Traductions {
 			'presentationTuteur.echecReponse' => 'Votre réponse n\'a pas pu être confirmée. La demande reste en attente : réessayez.',
 			'presentationTuteur.vide' => 'Aucune demande de présentation en attente.',
 			'presentationTuteur.erreur' => 'Les demandes n\'ont pas pu être chargées. Réessayez.',
+			_ => null,
+		} ?? switch (path) {
 			'presentationTuteur.sansDonnees' => 'les demandes de présentation',
 			'presentationTuteur.accueil.titre' => 'Demande de présentation',
 			'presentationTuteur.accueil.voir' => 'Répondre',
-			_ => null,
-		} ?? switch (path) {
 			'presentationTuteur.notification' => ({required Object prenom}) => '${prenom} demande la présentation standard',
 			'reprisesAdmin.onglet' => 'Reprises',
 			'reprisesAdmin.titre' => 'Reprises de foyer',
@@ -83973,11 +83973,11 @@ extension on Traductions {
 			'courriels.admin.file.origine.auto' => 'Automatique',
 			'courriels.admin.file.origine.manuel' => 'Manuel',
 			'courriels.admin.file.messageAuto' => 'Message automatique',
+			_ => null,
+		} ?? switch (path) {
 			'courriels.admin.file.champs.destinataire' => 'À',
 			'courriels.admin.file.champs.categorie' => 'Catégorie',
 			'courriels.admin.file.champs.origine' => 'Origine',
-			_ => null,
-		} ?? switch (path) {
 			'courriels.admin.file.champs.creeLe' => 'Mis en file le',
 			'courriels.admin.file.champs.envoyeLe' => 'Envoyé le',
 			'courriels.admin.file.champs.tentatives' => 'Essais',
@@ -84487,11 +84487,11 @@ extension on Traductions {
 			'candidatsFlux.importFormulaires.avertissement.langueMaternelleVersAutre' => 'langue maternelle inconnue, classée en autre langue',
 			'candidatsFlux.importFormulaires.avertissement.langueInconnueVersAutre' => 'une langue d\'explication inconnue est classée en autre langue',
 			'candidatsFlux.importFormulaires.avertissement.arabeRetire' => 'l\'arabe est retiré des langues d\'explication (ce n\'est pas une langue de cours)',
+			_ => null,
+		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.avertissement.libelleInconnu' => 'une réponse à choix n\'est pas reconnue',
 			'candidatsFlux.importFormulaires.avertissement.ijazaDeclareeEnG' => 'ijaza déclarée comme mémorisation : la mémorisation est à renseigner par la personne',
 			'candidatsFlux.importFormulaires.avertissement.experiencePretTest' => '« prêt à un test » n\'a pas d\'équivalent pour l\'expérience : à renseigner par la personne',
-			_ => null,
-		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.avertissement.moinsDe3Heures' => 'moins de 3 heures par semaine : cela ne fait pas une classe, à renseigner par la personne',
 			'candidatsFlux.importFormulaires.avertissement.creneauxContradictoires' => 'créneaux contradictoires, gardés tels quels',
 			'candidatsFlux.importFormulaires.comptes.question' => 'Ces nombres sont-ils ceux que vous attendiez ?',
@@ -85001,11 +85001,11 @@ extension on Traductions {
 			'calendrier.dates.videTitre' => 'Aucune date saisie',
 			'calendrier.dates.videDetail' => 'Ajoutez les fermetures de l\'année, les rencontres de récitation et les dates d\'évaluation.',
 			'calendrier.dates.type.fermeture' => 'Fermeture',
+			_ => null,
+		} ?? switch (path) {
 			'calendrier.dates.type.rencontre' => 'Rencontre de récitation',
 			'calendrier.dates.type.evaluation' => 'Évaluation',
 			'calendrier.dates.type.autre' => 'Autre date',
-			_ => null,
-		} ?? switch (path) {
 			'calendrier.dates.categorie.ramadan' => 'Ramadan, 20 jours au plus',
 			'calendrier.dates.categorie.aidAlAdha' => 'Aïd al-Adha, 10 jours au plus',
 			'calendrier.dates.categorie.autre' => 'Autre fermeture',
@@ -85515,11 +85515,11 @@ extension on Traductions {
 			'ge.vitrine.file.titre' => 'Classes choisies par les familles',
 			'ge.vitrine.file.intro' => 'Chaque ligne est un élève dont la famille a choisi une classe dans la vitrine. Placer l\'élève d\'un clic le met dans cette classe ; le serveur refuse si la classe ne peut plus le recevoir.',
 			'ge.vitrine.file.erreur' => 'La liste des classes choisies n\'a pas pu être lue. Rien n\'est placé. Réessayez dans un instant.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.vitrine.file.vide' => 'Aucun choix de classe en attente',
 			'ge.vitrine.file.videDetail' => 'Quand une famille choisit une classe dans la vitrine, son choix arrive ici.',
 			'ge.vitrine.file.placer' => 'Placer',
-			_ => null,
-		} ?? switch (path) {
 			'ge.vitrine.file.placerPour' => ({required Object prenom, required Object classe}) => 'Placer ${prenom} dans ${classe}',
 			'ge.vitrine.file.eleveSansNom' => 'Un élève',
 			'ge.vitrine.file.places' => ({required Object effectif, required Object max}) => '${effectif} sur ${max} places prises',
@@ -86029,11 +86029,11 @@ extension on Traductions {
 			'ge.codes.capacite_non_delegable' => 'Ce droit ne se délègue pas.',
 			'ge.codes.courriel_invalide' => 'Cette adresse e‑mail n\'est pas valable.',
 			'ge.codes.deja_invite' => 'Cette personne est déjà invitée.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.pas_collaborateur' => 'Cette personne n\'est pas un collaborateur.',
 			'ge.codes.responsable_invalide' => 'Cette personne ne peut pas être responsable d\'un dossier.',
 			'ge.codes.double_verification_requise' => 'Ce geste demande la double vérification de votre compte.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.compte_existant' => 'Un compte existe déjà pour cette adresse.',
 			'ge.codes.autre' => 'Cette version de l\'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.',
 			'ge.codes.prenom_du_titulaire' => 'Le prénom de l\'enfant ne peut pas être celui du titulaire.',
@@ -86543,11 +86543,11 @@ extension on Traductions {
 			'ge.eleves.dossier.raisons.niveauEloigne' => 'Niveau éloigné',
 			'ge.eleves.dossier.raisons.niveauInconnu' => 'Niveau inconnu',
 			'ge.eleves.dossier.raisons.etapeIdentique' => 'Même étape',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.etapeVoisine' => 'Étape voisine',
 			'ge.eleves.dossier.raisons.etapeEloignee' => 'Étape éloignée',
 			'ge.eleves.dossier.raisons.ageMemeTranche' => 'Même tranche d\'âge',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.ageTrancheVoisine' => 'Tranche d\'âge voisine',
 			'ge.eleves.dossier.raisons.ageClasseVide' => 'Classe encore vide',
 			'ge.eleves.dossier.raisons.ageInconnu' => 'Âge inconnu',
@@ -87057,11 +87057,11 @@ extension on Traductions {
 			'cy.ligne.creneau' => 'Créneau',
 			'cy.ligne.origine' => 'Origine',
 			'cy.ligne.attente' => 'Attente',
+			_ => null,
+		} ?? switch (path) {
 			'cy.ligne.prisePar' => 'Prise en charge',
 			'cy.ligne.sansNom' => 'Élève sans nom',
 			'cy.ligne.personne' => 'Personne',
-			_ => null,
-		} ?? switch (path) {
 			'cy.ligne.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} min', other: '${n} min', ), 
 			'cy.ligne.heures' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} h', other: '${n} h', ), 
 			'cy.ligne.jours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} j', other: '${n} j', ), 
