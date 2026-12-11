@@ -22,6 +22,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/strings.g.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/video/garde_passage.dart';
@@ -36,6 +37,37 @@ import '../../core/widgets/status_pill.dart' show TonEtat;
 String phraseDemandeAutreAppareil(String libelle) => libelle.isEmpty
     ? t.salle.passage.demandeSansNom
     : t.salle.passage.demande(appareil: libelle);
+
+/// Les boutons d'une fenetre de l'autre appareil (L17, PDF du 01/12/2026 p. 4 :
+/// « j'ai interdit ces elements mobiles qui s'etirent sur web des dizaines de
+/// fois »). Au telephone, une colonne de boutons pleine largeur ; sur grand
+/// ecran, des boutons a leur taille, ranges au bord de fin, l'action
+/// secondaire d'abord et l'action de l'instant en dernier.
+Widget _boutonsFenetre(BuildContext context, List<ActionPrincipale> boutons) {
+  if (AppGabarit.de(context) == Gabarit.mobile) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        for (int i = 0; i < boutons.length; i++) ...<Widget>[
+          if (i > 0) Ecart.vSm,
+          boutons[i],
+        ],
+      ],
+    );
+  }
+  return Align(
+    alignment: AlignmentDirectional.centerEnd,
+    child: Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      alignment: WrapAlignment.end,
+      children: <Widget>[
+        for (final ActionPrincipale b in boutons.reversed)
+          IntrinsicWidth(child: b),
+      ],
+    ),
+  );
+}
 
 /// Sur le PREMIER appareil : un autre appareil, avec le meme compte, demande a
 /// entrer. « Accepter » : cet appareil sort proprement ; « Refuser » : il reste.
@@ -120,19 +152,20 @@ class DialogueAutreAppareil extends StatelessWidget {
                 ),
               ],
               Ecart.vLg,
-              ActionPrincipale(
-                key: accepterKey,
-                libelle: t.salle.passage.accepter,
-                enCours: enCours,
-                onPress: enCours ? null : onAccepter,
-              ),
-              Ecart.vSm,
-              ActionPrincipale(
-                key: refuserKey,
-                libelle: t.salle.passage.refuser,
-                niveau: NiveauAction.secondaire,
-                onPress: enCours ? null : onRefuser,
-              ),
+              _boutonsFenetre(context, <ActionPrincipale>[
+                ActionPrincipale(
+                  key: accepterKey,
+                  libelle: t.salle.passage.accepter,
+                  enCours: enCours,
+                  onPress: enCours ? null : onAccepter,
+                ),
+                ActionPrincipale(
+                  key: refuserKey,
+                  libelle: t.salle.passage.refuser,
+                  niveau: NiveauAction.secondaire,
+                  onPress: enCours ? null : onRefuser,
+                ),
+              ]),
             ],
           ),
         ),
@@ -224,12 +257,14 @@ class AttentePassageAppareil extends StatelessWidget {
                     else
                       const Skeleton.liste(lignes: 1),
                     Ecart.vLg,
-                    ActionPrincipale(
-                      key: annulerKey,
-                      libelle: t.commun.annuler,
-                      niveau: NiveauAction.secondaire,
-                      onPress: onAnnuler,
-                    ),
+                    _boutonsFenetre(context, <ActionPrincipale>[
+                      ActionPrincipale(
+                        key: annulerKey,
+                        libelle: t.commun.annuler,
+                        niveau: NiveauAction.secondaire,
+                        onPress: onAnnuler,
+                      ),
+                    ]),
                   ],
                 ),
               ),
@@ -305,12 +340,14 @@ class CarteCessionAppareil extends StatelessWidget {
                 ),
               ),
               Ecart.vLg,
-              ActionPrincipale(
-                key: comprisKey,
-                libelle: t.salle.passage.compris,
-                niveau: NiveauAction.secondaire,
-                onPress: onCompris,
-              ),
+              _boutonsFenetre(context, <ActionPrincipale>[
+                ActionPrincipale(
+                  key: comprisKey,
+                  libelle: t.salle.passage.compris,
+                  niveau: NiveauAction.secondaire,
+                  onPress: onCompris,
+                ),
+              ]),
             ],
           ),
         ),

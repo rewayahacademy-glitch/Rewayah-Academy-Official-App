@@ -317,6 +317,33 @@
     "saisieVide": "Écrivez le prénom {prenom} pour confirmer"
   },
   "salle": {
+    "scenePause": {
+      "titre": "La séance est en pause",
+      "titrePriere": "Pause de prière",
+      "reprise": "Reprise à {heure}",
+      "tempsRestant": "Temps restant",
+      "ecoule": "Le temps de la pause est écoulé. La séance reprend dans un instant.",
+      "derniereMinute": "On revient dans une minute.",
+      "priere": "Prenez ce temps. La séance reprendra à l'heure indiquée.",
+      "p1": "C'est la pause. Je garde le chrono, promis.",
+      "p2": "Je m'étire. Faites pareil, personne ne regarde.",
+      "p3": "Un verre d'eau, et on repart.",
+      "p4": "On respire un bon coup.",
+      "p5": "Je garde vos places.",
+      "p6": "Je compte les secondes. J'en suis à beaucoup.",
+      "p7": "Les yeux aussi ont droit à leur pause.",
+      "tu": {
+        "derniereMinute": "On revient dans une minute.",
+        "priere": "Prends ce temps. La séance reprendra à l'heure indiquée.",
+        "p1": "C'est la pause. Je garde le chrono, promis.",
+        "p2": "Je m'étire. Fais pareil\u00a0!",
+        "p3": "Un verre d'eau, et on repart.",
+        "p4": "On respire un bon coup.",
+        "p5": "Je garde ta place.",
+        "p6": "Je compte les secondes. J'en suis à beaucoup.",
+        "p7": "Tes yeux aussi ont droit à leur pause."
+      }
+    },
     "passage": {
       "compris": "Compris",
       "titre": "Un autre appareil veut entrer",
@@ -21258,7 +21285,27 @@
     "titre": "Avant la classe",
     "heureInconnue": "L'heure du serveur ne se lit pas pour le moment. Vous pouvez demander à entrer : la salle vous laisse passer si elle est ouverte.",
     "demanderEntree": "Demander à entrer",
+    "reglages": {
+      "camera": "Caméra",
+      "micro": "Micro",
+      "ouverte": "Ouverte",
+      "fermee": "Fermée",
+      "coupe": "Coupé",
+      "ouvert": "Ouvert"
+    },
+    "cameraCoupee": "Votre caméra est fermée. Personne ne vous voit.",
+    "microCoupe": "Votre micro est coupé. Personne ne vous entend.",
+    "microEntendu": "On vous entend.",
+    "ecouterSon": "Écouter un son",
+    "sonJoue": "Vous entendez un son\u00a0? Sinon, montez le volume de l'appareil ou vérifiez sa sortie audio dans ses réglages.",
+    "sonEchec": "Le son ne se lance pas sur cet appareil. Vérifiez le volume, puis réessayez.",
+    "classeDe": "Classe\u00a0: {nom}",
     "tu": {
+      "cameraCoupee": "Ta caméra est fermée. Personne ne te voit.",
+      "microCoupe": "Ton micro est coupé. Personne ne t'entend.",
+      "microEntendu": "On t'entend.",
+      "sonJoue": "Tu entends un son\u00a0? Sinon, monte le volume de l'appareil ou vérifie sa sortie audio dans ses réglages.",
+      "sonEchec": "Le son ne se lance pas sur cet appareil. Vérifie le volume, puis réessaie.",
       "revenirAvant": "Ce cours ne t'est pas encore ouvert. Reviens à partir de 20 minutes avant l'heure du cours pour essayer ta caméra et ton micro ; la salle ouvre 5 minutes avant.",
       "intro": "Tu peux déjà essayer ta caméra et ton micro. Rien n'est partagé : personne ne te voit ni ne t'entend.",
       "essaiTitre": "Ta caméra et ton micro",
