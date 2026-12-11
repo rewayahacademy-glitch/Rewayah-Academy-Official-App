@@ -80,6 +80,33 @@ import 'parcours_du_profil_choisi.dart';
 import 'pile_a_faire.dart';
 import 'salle_rejoignable.dart';
 
+/// SALLE-1D (E06, reprise du 10/12/2026) : le bouton « Rejoindre » de l'Accueil
+/// du parent, epingle en bas de l'ecran au telephone, au-dessus de la barre
+/// basse : sous le pouce, dans la moitie basse, comme le bouton « Participer »
+/// de Meet. Le corps de l'Accueil le publie ; la page le pose. Rien d'autre ne
+/// change de place : l'ordre du reste de l'Accueil est celui d'avant.
+final Provider<ValueNotifier<Widget?>> actionEpingleeAccueilProvider =
+    Provider<ValueNotifier<Widget?>>((Ref ref) {
+      final ValueNotifier<Widget?> epinglee = ValueNotifier<Widget?>(null);
+      ref.onDispose(epinglee.dispose);
+      return epinglee;
+    });
+
+/// Pose (ou retire, avec `null`) le bouton epingle, une fois l'image dessinee :
+/// jamais pendant la construction.
+void publierActionEpinglee(WidgetRef ref, Widget? action) {
+  final ValueNotifier<Widget?> epinglee = ref.read(
+    actionEpingleeAccueilProvider,
+  );
+  WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+    if (epinglee.value != null || action != null) epinglee.value = action;
+  });
+}
+
+/// La hauteur d'ecran sous laquelle le bouton n'est plus epingle (telephone
+/// couche) : il resterait trop peu de place pour la page.
+const double hauteurMinEpingle = 560;
+
 /// La classe courante d'un eleve (contrat K6), `null` s'il n'en a pas.
 ///
 /// Un eleve n'a qu'une classe active a la fois (`groupe_membres_actif_uidx`,
@@ -208,7 +235,7 @@ class _AccueilFamillePageEtat extends ConsumerState<AccueilFamillePage>
       }
     });
 
-    return PageShell(
+    final Widget page = PageShell(
       titre: t.tuteur.accueil.titre,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -248,6 +275,26 @@ class _AccueilFamillePageEtat extends ConsumerState<AccueilFamillePage>
           ),
         ],
       ),
+    );
+    // SALLE-1D (E06) : le bouton « Rejoindre » epingle, s'il y en a un.
+    return Stack(
+      children: <Widget>[
+        Positioned.fill(child: page),
+        ValueListenableBuilder<Widget?>(
+          valueListenable: ref.read(actionEpingleeAccueilProvider),
+          builder: (BuildContext context, Widget? epinglee, Widget? _) =>
+              epinglee == null
+              ? const SizedBox.shrink()
+              : PositionedDirectional(
+                  start: AppSpacing.lg,
+                  end: AppSpacing.lg,
+                  // Au-dessus de la barre basse flottante et de la zone sure :
+                  // le corps de la page les compte deja dans son encart.
+                  bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
+                  child: epinglee,
+                ),
+        ),
+      ],
     );
   }
 }
@@ -373,6 +420,7 @@ class _ContenuEtat extends ConsumerState<_Contenu> {
         widget.profils.any((ProfilEleveFoyer p) => p.eleveId == _affiche)
         ? _affiche
         : null;
+    if (montre == null) publierActionEpinglee(ref, null);
     return BasculeEtat(
       etat: montre == null,
       child: montre == null
@@ -576,6 +624,7 @@ class _CorpsAccueilA extends ConsumerWidget {
       ],
     );
     if (sansClasse) {
+      publierActionEpinglee(ref, null);
       return contenuProfil(selecteur, <Widget>[
         Ecart.vXl,
         // L2 : ce qui attend un geste (demande, presentation, accord des
@@ -724,6 +773,12 @@ class _CorpsAccueilA extends ConsumerWidget {
                     )
                   : null);
     final Widget? bandeau = actionSeance ?? alerte;
+    // SALLE-1D (E06) : au telephone (portrait), le bouton « Rejoindre » est
+    // epingle en bas de la page, sous le pouce ; la carte ne le porte plus.
+    final bool epingler =
+        actionSeance != null &&
+        compact &&
+        MediaQuery.sizeOf(context).height >= hauteurMinEpingle;
 
     // PHOTOS-B : la photo vient de `photoPersonneProvider`, jamais de la cle
     // copiee dans le profil ; posee ailleurs, elle apparait ici sans recharger.
@@ -846,19 +901,23 @@ class _CorpsAccueilA extends ConsumerWidget {
     // (BENTO-2b) ; sinon tout s'empile, comme sur tablette etroite.
     final double marge = compact ? AppSpacing.lg : AppSpacing.xxl;
     final double echelle = MediaQuery.textScalerOf(context).scale(1);
-    final Widget colonneSeance = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        if (actionSeance != null) ...<Widget>[
-          LumiereAutour(
+    final Widget? lumiereAction = actionSeance == null
+        ? null
+        : LumiereAutour(
             nature:
                 lumierePourFamille(signaux, MotifFamille.acces) ??
                 lumierePourFamille(signaux, MotifFamille.salle),
             // Pleine largeur : sinon la lueur, calee sur la tuile, se voit a
             // cote d'une carte plus etroite.
             child: SizedBox(width: double.infinity, child: actionSeance),
-          ),
+          );
+    publierActionEpinglee(ref, epingler ? lumiereAction : null);
+    final Widget colonneSeance = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (lumiereAction != null && !epingler) ...<Widget>[
+          lumiereAction,
           Ecart.vLg,
         ],
         carte,
@@ -897,7 +956,8 @@ class _CorpsAccueilA extends ConsumerWidget {
           // colonne de droite garde de quoi lire sa pile (BENTO-2b).
           final double utile = contraintes.maxWidth - GrilleBento.ecart;
           final bool colonnes =
-              utile * 2 / 5 >= AccueilFamillePage.largeurMinColonneAFaire * math.max(1, echelle);
+              utile * 2 / 5 >=
+              AccueilFamillePage.largeurMinColonneAFaire * math.max(1, echelle);
           if (!colonnes) {
             return Column(
               key: AccueilFamillePage.corpsKey,
@@ -911,6 +971,10 @@ class _CorpsAccueilA extends ConsumerWidget {
                 colonneDerniere,
                 Ecart.vXl,
                 finances,
+                // Le bouton epingle couvre le bas de la page : la fin du
+                // contenu se lit au-dessus de lui (E06).
+                if (epingler)
+                  const SizedBox(height: AppSpacing.respiration * 2),
               ],
             );
           }

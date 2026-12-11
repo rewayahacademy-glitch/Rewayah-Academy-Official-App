@@ -742,7 +742,17 @@ class _CarteRecapitulatif extends StatelessWidget {
       _LigneRecap(
         icone: AppIcons.cahier,
         haut: Text(t.salle.fin.enseignant.cahierSeance, style: simple),
-        bas: fin.cahierACompleter ? const _BadgeCahier() : null,
+        bas: fin.cahierACompleter
+            // SALLE-1D (F02) : la pastille du produit, comme partout.
+            ? Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: StatusPill(
+                  key: const ValueKey<String>('fin-cahier-a-completer'),
+                  libelle: t.salle.fin.enseignant.cahierACompleter,
+                  ton: TonEtat.avertissement,
+                ),
+              )
+            : null,
       ),
       // LIVE-PAUSE-01 : le systeme dit si la pause a ete prise ou non. Rien
       // n'est rendu quand aucune pause n'etait prevue.
@@ -846,51 +856,6 @@ class _LigneRecap extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Le badge doux « Cahier a completer » : point d'attention + texte, sur la
-/// paire douce d'avertissement. Jamais un fond plein.
-class _BadgeCahier extends StatelessWidget {
-  const _BadgeCahier();
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: DecoratedBox(
-        decoration: palette.washWarning.decoration(
-          borderRadius: AppRadius.arrondiFull,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.xs,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              SizedBox.square(
-                dimension: StatusPill.diametrePastille,
-                child: DecoratedBox(
-                  decoration: palette.pointsStatut.attention.pastille(),
-                ),
-              ),
-              Ecart.hSm,
-              Flexible(
-                child: Text(
-                  t.salle.fin.enseignant.cahierACompleter,
-                  style: palette.washWarning.applyTo(
-                    Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

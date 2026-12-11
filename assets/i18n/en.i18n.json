@@ -1015,7 +1015,7 @@
         "inscrits": "of {n} registered",
         "unInscrit": "of {n} registered",
         "cahierSeance": "Handover notebook",
-        "cahierACompleter": "Handover notebook to complete",
+        "cahierACompleter": "To complete",
         "ouvrirCahier": "Open the handover notebook",
         "revenirJournee": "Back to my day",
         "recharge1": {
@@ -1052,6 +1052,13 @@
     "retireDetail": "You can come back when your teacher has readmitted you. Then tap \"Try again\".",
     "ouverteAilleurs": "This account is already in the room on another device",
     "ouverteAilleursDetail": "Leave the room on the other device, or tap \"Try again\" to join it here: the other device will leave the room.",
+    "apresFin": {
+      "titreEnseignant": "The handover notebook is waiting for you",
+      "detailEnseignant": "It is ready with the session's information.",
+      "titreEleve": "You can leave the room",
+      "titreEleveTutoie": "You can leave the room",
+      "detailEleve": "Thank you for following the session."
+    },
     "fermeture": {
       "sansEnseignantTitre": "Your teacher is no longer in the room",
       "sansEnseignantTitreTutoie": "Your teacher is no longer in the room",
@@ -11184,7 +11191,7 @@
     "cahier": {
       "titre": "Handover notebook",
       "obligatoire": "Required",
-      "sousTitre": "Required after each session",
+      "sousTitre": "After each session",
       "description": "Note where each student stands (surah, verse, rule worked on). If another teacher replaces you, they pick up exactly where the session stopped.",
       "duree": "{minutes} min of class",
       "dureeEtInterruption": "{minutes} min of class, including {interruption} min of interruption",
@@ -11247,7 +11254,10 @@
       "exceptionSucces": "Exception recorded. It will go with the handover notebook.",
       "exceptionErreur": "The exception could not be recorded.",
       "exceptionHorsLigne": "Without network, an exception cannot be confirmed. The handover notebook still goes.",
-      "aValider": "To approve",
+      "premierException": "Look at the flagged student first, then approve.",
+      "premierExceptions": "Look at the flagged students first, then approve.",
+      "premierReprise": "First say where the class stopped, then approve.",
+      "premierValider": "All set: approve the handover notebook.",
       "statutPresents": "Present {nombre}",
       "statutAbsents": "Absent {nombre}",
       "statutEnRetard": "Late {nombre}",
@@ -11478,6 +11488,9 @@
       "revue": "Open the class review",
       "elevesTitre": "Students",
       "preparationTitre": "To prepare",
+      "cahierTitre": "Last handover notebook",
+      "cahierEnvoye": "Sent",
+      "cahierAttendu": "To complete",
       "supportPrevu": "Planned material",
       "positionReprise": "Resume position",
       "objectif": "Goal",

@@ -55,6 +55,7 @@ import '../foyer/photo_eleve.dart';
 import '../presence_correction/presence_correction.dart';
 import '../presence_correction/presence_correction_page.dart';
 import '../salle/page_classe.dart';
+import '../salle/position_reprise.dart';
 import 'emplacement_evaluation.dart';
 import 'makharij.dart';
 import 'selecteur_reprise.dart';
@@ -360,7 +361,9 @@ class _CahierState extends ConsumerState<_Cahier> {
                 libelleAction: t.commun.reessayer,
                 onAction: _relire,
               ),
-              validation: _validation(vue, large: false),
+              // F03 : « Reessayer » est LA action pleine de l'ecran ; deposer
+              // sans le constat est la sortie de secours, au second rang.
+              validation: _validation(vue, large: false, secondaire: true),
             ),
             EtatCahier.vide => _SansConstat(
               etat: EmptyState(
@@ -384,7 +387,7 @@ class _CahierState extends ConsumerState<_Cahier> {
                     const <SortieApp>[],
               ),
               lectureSeule: lectureSeule,
-              aValider: !lectureSeule && !_enCorrection,
+              consigne: !lectureSeule && !_enCorrection ? _consigne(vue) : null,
               onAjuster: _ajuster,
               onCorriger: _corriger,
               onRetour: _retourJournee,
@@ -411,7 +414,27 @@ class _CahierState extends ConsumerState<_Cahier> {
           )),
         );
 
-  Widget _validation(VueCahier vue, {required bool large}) {
+  /// SALLE-1D (F03) : la premiere chose a faire. Les eleves a regarder
+  /// d'abord (ils demandent un regard), puis la reprise si elle manque, puis
+  /// le seul bouton plein.
+  String _consigne(VueCahier vue) {
+    final int exceptions = vue.exceptions.length;
+    if (exceptions == 1) return t.enseignant.cahier.premierException;
+    if (exceptions > 1) return t.enseignant.cahier.premierExceptions;
+    final bool repriseConnue =
+        _pageProposee != null ||
+        _position != null ||
+        _reprise.text.trim().isNotEmpty;
+    return repriseConnue
+        ? t.enseignant.cahier.premierValider
+        : t.enseignant.cahier.premierReprise;
+  }
+
+  Widget _validation(
+    VueCahier vue, {
+    required bool large,
+    bool secondaire = false,
+  }) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final int? page = _pageProposee;
@@ -496,6 +519,9 @@ class _CahierState extends ConsumerState<_Cahier> {
             child: ActionPrincipale(
               key: const ValueKey<String>('cahier-valider'),
               libelle: libelle,
+              niveau: secondaire
+                  ? NiveauAction.secondaire
+                  : NiveauAction.principale,
               pleineLargeur: !large,
               enCours: _envoiEnCours,
               onPress: _envoiEnCours ? null : () => unawaited(_deposer(vue)),
@@ -537,14 +563,36 @@ class _CahierState extends ConsumerState<_Cahier> {
         erreur: _repriseManquante ? t.enseignant.cahier.repriseRequise : null,
         maxLignes: 3,
         actionClavier: TextInputAction.done,
-        onChanged: (String valeur) {
+        // La consigne de tete suit la reprise (F03) : elle se relit a chaque
+        // frappe.
+        onChanged: (String valeur) => setState(() {
           if (_repriseManquante && valeur.trim().isNotEmpty) {
-            setState(() => _repriseManquante = false);
+            _repriseManquante = false;
           }
-        },
+        }),
       ),
     ],
   );
+
+  /// F04 : apres l'envoi, la page de reprise confirmee est retenue au serveur
+  /// pour la Classe (jamais une page supposee : seulement celle que le cahier
+  /// vient de porter), puis les lectures de la page de la classe sont relues.
+  Future<void> _publierTransmission(int? page, String? groupeId) async {
+    if (page != null) {
+      try {
+        await ref
+            .read(portPositionRepriseProvider)
+            .enregistrer(sessionId: widget.seanceId, page: page);
+      } on Object {
+        // Le cahier est parti ; la page se relit telle que le serveur l'a.
+      }
+    }
+    if (!mounted) return;
+    ref
+      ..invalidate(seancesEnseignantProvider)
+      ..invalidate(pageRepriseSeanceProvider(widget.seanceId));
+    if (groupeId != null) ref.invalidate(pageRepriseClasseProvider(groupeId));
+  }
 
   void _retourJournee() => GoRouter.of(context).go(Routes.enseignantJournee);
 
@@ -674,6 +722,12 @@ class _CahierState extends ConsumerState<_Cahier> {
       ref
         ..invalidate(cahiersEnRetardProvider)
         ..invalidate(cahiersEnFileProvider);
+      if (sort == SortCahier.envoye) {
+        // F04 : le cahier est parti ; la page de la classe le montre (la
+        // seance n'attend plus son cahier) et dit la page de reprise que
+        // l'enseignant vient de confirmer.
+        unawaited(_publierTransmission(page, vue.brouillon?.groupeId));
+      }
       final bool correction = _enCorrection;
       setState(() {
         _envoiEnCours = false;
@@ -718,7 +772,7 @@ class _Constat extends StatelessWidget {
     required this.projections,
     required this.lectureSeule,
     this.sorties = const <String, ResumeSorties>{},
-    required this.aValider,
+    required this.consigne,
     required this.onAjuster,
     required this.onCorriger,
     required this.onRetour,
@@ -732,7 +786,10 @@ class _Constat extends StatelessWidget {
   /// HORS-SALLE-2 : le resume des sorties de l'application, par eleve.
   final Map<String, ResumeSorties> sorties;
   final bool lectureSeule;
-  final bool aValider;
+
+  /// SALLE-1D (F03) : ce qu'il faut faire EN PREMIER, ou `null` en lecture
+  /// seule (rien a faire).
+  final String? consigne;
   final Future<void> Function(ParticipantBrouillon participant) onAjuster;
   final VoidCallback onCorriger;
   final VoidCallback onRetour;
@@ -757,7 +814,7 @@ class _Constat extends StatelessWidget {
         final Widget resume = _Resume(
           brouillon: brouillon,
           vue: vue,
-          aValider: aValider,
+          consigne: consigne,
         );
         final Widget? aRegarder = vue.exceptions.isEmpty
             ? null
@@ -910,12 +967,14 @@ class _Resume extends StatelessWidget {
   const _Resume({
     required this.brouillon,
     required this.vue,
-    required this.aValider,
+    required this.consigne,
   });
 
   final BrouillonCahier brouillon;
   final VueCahier vue;
-  final bool aValider;
+
+  /// SALLE-1D (F03) : la premiere chose a faire, dite en une phrase.
+  final String? consigne;
 
   @override
   Widget build(BuildContext context) {
@@ -926,7 +985,7 @@ class _Resume extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (aValider) ...<Widget>[
+        if (consigne case final String premiere) ...<Widget>[
           Row(
             children: <Widget>[
               PointRappel(
@@ -934,13 +993,14 @@ class _Resume extends StatelessWidget {
                 libelle: t.enseignant.classes.rappelCahier,
               ),
               Ecart.hSm,
+              // F03 : « A valider » ne disait pas quoi faire ; la phrase dit
+              // la premiere chose a faire, puis le seul bouton plein valide.
               Flexible(
-                child: ExcludeSemantics(
-                  child: Text(
-                    t.enseignant.cahier.aValider,
-                    style: palette.inkMuted.applyTo(
-                      textes.labelLarge ?? const TextStyle(),
-                    ),
+                child: Text(
+                  premiere,
+                  key: const ValueKey<String>('cahier-consigne'),
+                  style: palette.inkStrong.applyTo(
+                    textes.labelLarge ?? const TextStyle(),
                   ),
                 ),
               ),

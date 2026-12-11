@@ -60,6 +60,7 @@ import 'package:rewayah_academy/features/accueil_famille/carte_classe_attente.da
 import 'package:rewayah_academy/features/accueil_famille/carte_classe_seance.dart';
 import 'package:rewayah_academy/features/accueil_famille/ligne_bibliotheque_classe.dart';
 import 'package:rewayah_academy/features/accueil_famille/ligne_derniere_seance.dart';
+import 'package:rewayah_academy/features/accueil_famille/liste_preparation.dart';
 import 'package:rewayah_academy/features/classe_tuteur/classe_tuteur_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/bloc_compte_rendu.dart'
     show CleCompteRendu, compteRenduFamilleProvider;
@@ -835,8 +836,8 @@ void main() {
 
     // SALLE-1C (E06, reprise du 10/12/2026) : le parent presse entre en UN
     // toucher, d'une main : l'heure locale se lit une fois dans le bloc de la
-    // seance, puis le seul bouton plein, large au telephone. La position du
-    // bouton dans la hauteur de l'ecran n'est pas tenue (tiers haut).
+    // seance, puis le seul bouton plein, large au telephone. SALLE-1D : au
+    // telephone, ce bouton est epingle dans la moitie basse (sous le pouce).
     for (final Size taille in const <Size>[
       Size(390, 844),
       Size(844, 390),
@@ -889,11 +890,31 @@ void main() {
           reason: 'le bouton est visible sans defiler',
         );
         if (taille.width < 600) {
-          // Une grande cible, sur presque toute la largeur. Sa hauteur dans
-          // l'ecran n'est PAS asserree : le bouton est dans le tiers haut de
-          // l'ecran (voir `LIRE.md`, SALLE-1C), ce qui ne tient pas « d'une
-          // main » sur un grand telephone.
+          // Une grande cible, sur presque toute la largeur.
           expect(zone.width, greaterThan(taille.width * 0.6));
+          // SALLE-1D (E06, « d'une main ») : le bouton est epingle dans la
+          // MOITIE BASSE de l'ecran, sous le pouce, au-dessus de la barre
+          // basse (jamais dessous), et rien d'autre ne change d'ordre.
+          expect(
+            zone.center.dy,
+            greaterThan(ecran.height / 2),
+            reason: 'le bouton est sous le pouce, dans la moitie basse',
+          );
+          final Rect barre = tester.getRect(find.byKey(NavShell.barreBasseKey));
+          expect(
+            zone.bottom,
+            lessThanOrEqualTo(barre.top),
+            reason: 'le bouton ne passe pas sous la barre basse',
+          );
+          // Le reste de l'Accueil garde son ordre : la carte de la classe,
+          // « A preparer », puis la derniere seance.
+          final double carte = tester
+              .getTopLeft(find.byType(CarteClasseSeance))
+              .dy;
+          final double preparation = tester
+              .getTopLeft(find.byType(ListePreparation))
+              .dy;
+          expect(carte, lessThan(preparation));
         }
       });
     }

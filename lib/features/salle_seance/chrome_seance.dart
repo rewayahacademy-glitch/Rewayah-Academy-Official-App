@@ -6,7 +6,6 @@ import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
-import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
@@ -209,7 +208,7 @@ class _UneLigne extends StatelessWidget {
             ),
             if (large)
               Flexible(flex: 3, child: LigneEtatSalle(vue: vue))
-            else ...<Widget>[_Connexion(vue: vue, compacte: true)],
+            else ...<Widget>[Flexible(child: _Connexion(vue: vue))],
             if (laPastille != null) ...<Widget>[Ecart.hSm, laPastille],
             if (large)
               const Spacer()
@@ -431,6 +430,9 @@ class _Etroit extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final String? ligne = vue.ligneEtat;
     final bool retour = actions.onRetour != null;
+    // SALLE-1D (F02) : la pastille d'etat ne prend jamais plus de 40 % de la
+    // largeur : le titre garde le reste, la pastille reduit son mot avant lui.
+    final double largeurMax = MediaQuery.sizeOf(context).width * 0.4;
     final bool mention = vue.texteMention != null;
     // TB-3 (UI-01) : la capsule suit la mention sur la meme ligne quand la
     // place le permet ; sinon elle passe dessous (Wrap), rien n'est coupe.
@@ -500,7 +502,7 @@ class _Etroit extends StatelessWidget {
                     ),
                   ),
                   Ecart.hSm,
-                  _Connexion(vue: vue, compacte: true),
+                  _Connexion(vue: vue, largeurMax: largeurMax),
                 ],
               ),
             ),
@@ -547,7 +549,7 @@ class _Etroit extends StatelessWidget {
                 ),
               ),
               Ecart.hSm,
-              _Connexion(vue: vue, compacte: true),
+              _Connexion(vue: vue, largeurMax: largeurMax),
             ],
           ),
           if (ligne != null || mention || capsule || chrono)
@@ -645,56 +647,29 @@ class _Titre extends StatelessWidget {
 }
 
 class _Connexion extends StatelessWidget {
-  const _Connexion({required this.vue, this.compacte = false});
+  const _Connexion({required this.vue, this.largeurMax});
 
   final VueSeance vue;
 
-  /// Telephone et web etroit : la petite pastille des images, marges serrees.
-  final bool compacte;
+  /// La largeur que la pastille ne depasse pas (la part de la rangee qui
+  /// n'est pas le titre) ; `null` : sa largeur naturelle.
+  final double? largeurMax;
 
   @override
   Widget build(BuildContext context) {
-    final bool enLigne = vue.connexion.etablie;
-    final TonEtat ton = enLigne ? TonEtat.succes : TonEtat.avertissement;
-    if (!compacte) return StatusPill(libelle: vue.texteConnexion, ton: ton);
-
-    final AppPalette palette = AppPalette.of(context);
-    final AppColorPair fond = palette.paireDe(ton);
-    return Semantics(
-      label: vue.texteConnexion,
-      excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: fond.decoration(borderRadius: AppRadius.arrondiFull),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.xs,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              SizedBox.square(
-                dimension: StatusPill.diametrePastille,
-                child: DecoratedBox(
-                  decoration:
-                      (enLigne
-                              ? palette.pointsStatut.succes
-                              : palette.pointsStatut.attention)
-                          .pastille(),
-                ),
-              ),
-              Ecart.hXs,
-              Text(
-                vue.texteConnexion,
-                style: fond.applyTo(
-                  Theme.of(context).textTheme.labelSmall ?? const TextStyle(),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    // SALLE-1D (F02) : la pastille d'etat de la salle est LA pastille du
+    // produit, au telephone comme sur ordinateur ; plus de variante a la main.
+    final Widget pastille = StatusPill(
+      libelle: vue.texteConnexion,
+      ton: vue.connexion.etablie ? TonEtat.succes : TonEtat.avertissement,
     );
+    final double? max = largeurMax;
+    return max == null
+        ? pastille
+        : ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: max),
+            child: pastille,
+          );
   }
 }
 

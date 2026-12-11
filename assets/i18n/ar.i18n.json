@@ -1770,7 +1770,7 @@
         "inscrits": "من أصل ⁨{n}⁩",
         "unInscrit": "من ⁨{n}⁩ مسجَّل",
         "cahierSeance": "دفتر المتابعة",
-        "cahierACompleter": "دفتر المتابعة بانتظار الإكمال",
+        "cahierACompleter": "بانتظار الإكمال",
         "ouvrirCahier": "فتح دفتر المتابعة",
         "revenirJournee": "العودة إلى يومي",
         "recharge1": {
@@ -1792,6 +1792,13 @@
     "retireDetail": "يمكنك العودة بعد أن يعيد معلمك قبولك. اضغط حينها «إعادة المحاولة».",
     "ouverteAilleurs": "هذا الحساب موجود في القاعة على جهاز آخر",
     "ouverteAilleursDetail": "اخرج من القاعة على الجهاز الآخر، أو اضغط «إعادة المحاولة» للانضمام من هنا: سيخرج الجهاز الآخر من القاعة.",
+    "apresFin": {
+      "titreEnseignant": "دفتر المتابعة بانتظارك",
+      "detailEnseignant": "هو جاهز بمعلومات الحصة.",
+      "titreEleve": "يمكنك مغادرة القاعة",
+      "titreEleveTutoie": "يمكنك مغادرة القاعة",
+      "detailEleve": "شكرًا لمتابعتك الحصة."
+    },
     "fermeture": {
       "sansEnseignantTitre": "معلمك ليس في القاعة الآن",
       "sansEnseignantTitreTutoie": "معلمك ليس في القاعة الآن",
@@ -2302,6 +2309,9 @@
     "ficheGroupe": {
       "elevesTitre": "الطلاب",
       "preparationTitre": "للتحضير",
+      "cahierTitre": "آخر دفتر متابعة",
+      "cahierEnvoye": "أُرسل",
+      "cahierAttendu": "بانتظار الإكمال",
       "supportPrevu": "المادة المقررة",
       "positionReprise": "موضع الاستئناف",
       "objectif": "الهدف",
@@ -2508,7 +2518,7 @@
     "cahier": {
       "titre": "دفتر المتابعة",
       "obligatoire": "إلزامي",
-      "sousTitre": "إلزامي بعد كل حصة",
+      "sousTitre": "بعد كل حصة",
       "description": "دوّن أين وصل كل طالب (السورة، الآية، القاعدة التي عُمل عليها). إن استخلفك معلم آخر، يستأنف تمامًا من حيث توقفت الحصة.",
       "duree": "⁨{minutes}⁩ د من الدرس",
       "dureeEtInterruption": "⁨{minutes}⁩ د من الدرس، منها ⁨{interruption}⁩ د انقطاع",
@@ -2587,7 +2597,10 @@
       "exceptionSucces": "دُوِّن الاستثناء. سيُرسل مع دفتر المتابعة.",
       "exceptionErreur": "تعذّر تدوين الاستثناء.",
       "exceptionHorsLigne": "دون شبكة، لا يمكن تأكيد استثناء. أما دفتر المتابعة فيُرسل على كل حال.",
-      "aValider": "للتأكيد",
+      "premierException": "انظر أولاً إلى الطالب المشار إليه، ثم أكّد.",
+      "premierExceptions": "انظر أولاً إلى الطلاب المشار إليهم، ثم أكّد.",
+      "premierReprise": "حدّد أولاً أين توقف الفصل، ثم أكّد.",
+      "premierValider": "كل شيء جاهز: أكّد دفتر المتابعة.",
       "statutPresents": "الحاضرون ⁨{nombre}⁩",
       "statutAbsents": "الغائبون ⁨{nombre}⁩",
       "statutEnRetard": "المتأخرون ⁨{nombre}⁩",
