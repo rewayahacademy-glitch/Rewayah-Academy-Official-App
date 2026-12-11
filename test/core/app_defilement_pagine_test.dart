@@ -14,10 +14,10 @@
 //    defilement d'une `PageShell`), mais son bord ne change pas : aucun
 //    rebond, aucun depassement.
 //
-// Les contre-epreuves sont dans le meme fichier : un rebond pose a la main
-// sur le champ de texte, ou donne au `PageView` du mushaf par un
-// `ScrollConfiguration` (le chemin par lequel il y arriverait), depasse, et
-// la chaine de physique le montre (le test saurait le voir).
+// La contre-epreuve est dans le meme fichier : un rebond pose a la main sur
+// le champ de texte depasse (le test saurait le voir). MUSHAF-FLUIDE
+// (10/12/2026) : un rebond donne au `PageView` du mushaf par un
+// `ScrollConfiguration` ne l'atteint plus (`AppDefilement.feuilletage`).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -182,8 +182,13 @@ void main() {
       await _deuxSensMushaf(tester);
     }, variant: _android);
 
-    testWidgets('contre-epreuve, page 604 : un rebond donne au '
-        'PageView depasse, et la chaine la montre', (
+    // MUSHAF-FLUIDE (10/12/2026) : le feuilletage pose lui-meme la physique
+    // native (`AppDefilement.feuilletage`). Une physique donnee plus haut par
+    // un `ScrollConfiguration` (le chemin par lequel le plafond de
+    // `PageShell` y arriverait) ne l'atteint plus : la contre-epreuve
+    // d'avant (le rebond y arrivait et depassait) est devenue la preuve.
+    testWidgets('page 604 : un rebond donne plus haut par un '
+        'ScrollConfiguration n\'atteint plus le PageView', (
       WidgetTester tester,
     ) async {
       await monterPageMadina15(
@@ -193,26 +198,7 @@ void main() {
         enrober: (Widget vue) =>
             ScrollConfiguration(behavior: const _Rebond(), child: vue),
       );
-      final ScrollableState defileur = tester.state<ScrollableState>(
-        find
-            .descendant(
-              of: find.byType(VuePageMushaf),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      expect(_physiqueChangee(defileur.position.physics), isTrue);
-      final Offset centre = tester.getCenter(find.byType(VuePageMushaf));
-      double pire = 0;
-      for (final Offset sens in const <Offset>[
-        Offset(300, 0),
-        Offset(-300, 0),
-      ]) {
-        final m = await _lancer(tester, defileur.position, centre, sens);
-        if (m.depassement > pire) pire = m.depassement;
-      }
-      expect(pire, greaterThan(0.5), reason: 'le test voit un depassement');
-      await tester.pumpAndSettle();
+      await _deuxSensMushaf(tester);
     }, variant: _android);
 
     testWidgets('defilement interieur (page sans police) : physique d\'avant, '
@@ -282,7 +268,7 @@ void main() {
 }
 
 /// Un rebond donne par un `ScrollBehavior` a tout defilement en
-/// dessous : la contre-epreuve du `PageView` du mushaf.
+/// dessous : il n'atteint pas le `PageView` du mushaf (MUSHAF-FLUIDE).
 class _Rebond extends MaterialScrollBehavior {
   const _Rebond();
 
