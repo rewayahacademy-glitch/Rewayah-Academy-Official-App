@@ -1354,114 +1354,55 @@ void main() {
       maintenant = DateTime(2026, 9, 28, 17, 11);
       await tester.pump(const Duration(minutes: 1));
       await tester.pumpAndSettle();
-      // C1-FENETRE : de T-20 a T-5, l'essai de la camera et du micro.
-      expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
-      expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
+      // SALLE-20-ENSEIGNANT (11/12/2026) : la salle de l'enseignant s'ouvre
+      // a T-20, jamais « Essayer ».
+      expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
+      expect(find.text(t.avantSalle.essayerBouton), findsNothing);
       expect(find.text(t.enseignant.journee.preparerSeance), findsNothing);
     });
 
-    // Revue du pilote (04/12/2026, point 1) : T-5 a l'heure du SERVEUR.
-    testWidgets('C1-FENETRE : appareil en avance de 3 min, « Rejoindre la '
-        'salle » a T-5 du serveur, pas a T-5 de l appareil', (
-      WidgetTester tester,
-    ) async {
-      final DateTime debut = _anNour().debut;
-      // L'appareil avance de 3 min : le serveur est a appareil - 3 min.
-      DateTime appareil = debut.subtract(const Duration(minutes: 6));
-      _fenetre(tester, const Size(390, 2400));
-      await tester.pumpWidget(
-        hote(
-          const JourneePage(),
-          surcharges: _surcharges(
-            horloge: () => appareil,
-            ecartServeur: const Duration(minutes: -3),
-            enseignant: FauxServiceEnseignant()
-              ..groupesRendus = DonneesEnseignantDemo.groupes()
-              ..seancesRendues = <SeanceEnseignant>[_anNour()],
+    // SALLE-20-ENSEIGNANT (11/12/2026, guide partie 6) : de T-20 a T-5,
+    // « Rejoindre la salle », avec ou sans heure du serveur, sans recharger.
+    for (final Duration? ecart in <Duration?>[
+      const Duration(minutes: -3),
+      null,
+    ]) {
+      testWidgets('SALLE-20-ENSEIGNANT : T-15, T-6 et T-4, « Rejoindre la '
+          'salle », jamais « Essayer » (ecart serveur $ecart)', (
+        WidgetTester tester,
+      ) async {
+        final DateTime debut = _anNour().debut;
+        DateTime appareil = debut.subtract(const Duration(minutes: 15));
+        _fenetre(tester, const Size(390, 2400));
+        await tester.pumpWidget(
+          hote(
+            const JourneePage(),
+            surcharges: _surcharges(
+              horloge: () => appareil,
+              ecartServeur: ecart,
+              enseignant: FauxServiceEnseignant()
+                ..groupesRendus = DonneesEnseignantDemo.groupes()
+                ..seancesRendues = <SeanceEnseignant>[_anNour()],
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
-      // T-5 de l'appareil (T-8 du serveur) : encore l'essai.
-      appareil = debut.subtract(const Duration(minutes: 5));
-      await tester.pump(const Duration(minutes: 1));
-      await tester.pump();
-      expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
-      expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
-      // T-2 de l'appareil = T-5 pile du serveur : la salle.
-      appareil = debut.subtract(const Duration(minutes: 2));
-      await tester.pump(const Duration(minutes: 3));
-      await tester.pump();
-      expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
-    });
-
-    testWidgets('C1-FENETRE : sans heure du serveur, « Essayer » jusqu au '
-        'debut, jamais « Rejoindre » sur l horloge de l appareil', (
-      WidgetTester tester,
-    ) async {
-      final DateTime debut = _anNour().debut;
-      DateTime appareil = debut.subtract(const Duration(minutes: 4));
-      _fenetre(tester, const Size(390, 2400));
-      await tester.pumpWidget(
-        hote(
-          const JourneePage(),
-          surcharges: _surcharges(
-            horloge: () => appareil,
-            ecartServeur: null,
-            enseignant: FauxServiceEnseignant()
-              ..groupesRendus = DonneesEnseignantDemo.groupes()
-              ..seancesRendues = <SeanceEnseignant>[_anNour()],
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
-      expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
-      // Au debut, « Rejoindre la salle » (En direct) : la seance commence.
-      appareil = debut;
-      await tester.pump(const Duration(minutes: 4));
-      await tester.pump();
-      expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
-    });
-
-    testWidgets('C1-FENETRE : a T-15 « Essayer la camera et le micro », a '
-        'T-5 pile « Rejoindre la salle », sans recharger', (
-      WidgetTester tester,
-    ) async {
-      final DateTime debut = _anNour().debut;
-      DateTime maintenant = debut.subtract(const Duration(minutes: 15));
-      _fenetre(tester, const Size(390, 2400));
-      await tester.pumpWidget(
-        hote(
-          const JourneePage(),
-          surcharges: _surcharges(
-            horloge: () => maintenant,
-            enseignant: FauxServiceEnseignant()
-              ..groupesRendus = DonneesEnseignantDemo.groupes()
-              ..seancesRendues = <SeanceEnseignant>[_anNour()],
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
-      expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
-      // T-5 pile : la bascule est vue a l'instant, pas a la minute suivante.
-      maintenant = debut.subtract(const Duration(minutes: 5, seconds: 20));
-      await tester.pump(const Duration(minutes: 9, seconds: 40));
-      await tester.pump();
-      expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
-      maintenant = debut.subtract(const Duration(minutes: 5));
-      await tester.pump(const Duration(seconds: 20));
-      await tester.pump();
-      expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
-      expect(find.text(t.avantSalle.essayerBouton), findsNothing);
-      // T-4 : toujours « Rejoindre la salle ».
-      maintenant = debut.subtract(const Duration(minutes: 4));
-      await tester.pump(const Duration(minutes: 1));
-      await tester.pump();
-      expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
-    });
+        );
+        await tester.pumpAndSettle();
+        for (final Duration avant in <Duration>[
+          const Duration(minutes: 15),
+          const Duration(minutes: 6),
+          const Duration(minutes: 4),
+        ]) {
+          appareil = debut.subtract(avant);
+          await tester.pump(const Duration(minutes: 1));
+          await tester.pump();
+          expect(
+            find.text(t.enseignant.journee.rejoindreSalle),
+            findsOneWidget,
+          );
+          expect(find.text(t.avantSalle.essayerBouton), findsNothing);
+        }
+      });
+    }
 
     testWidgets('pas de bouton a T-21, le bouton a T-20 pile : le minuteur '
         'vise la bascule, pas la minute suivante', (WidgetTester tester) async {
@@ -1492,11 +1433,12 @@ void main() {
       await tester.pump(const Duration(minutes: 1));
       await tester.pump();
       expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
-      // 40 s plus tard, T-20 pile : le bouton (l'essai, C1-FENETRE).
+      // 40 s plus tard, T-20 pile : le bouton (SALLE-20-ENSEIGNANT : la
+      // salle de l'enseignant, pas l'essai).
       maintenant = ouverture;
       await tester.pump(const Duration(seconds: 40));
       await tester.pump();
-      expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
+      expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
     });
 
     final List<(String, Size, double, Brightness)>
@@ -2522,9 +2464,10 @@ void main() {
     });
   });
 
-  // C1-FENETRE, revue du pilote (04/12/2026, point 7) : captures R3 de T-20 a
-  // T-5, fr et ar : le bouton « Essayer la camera et le micro ».
-  group('C1-FENETRE : captures R3 de l essai', skip: sautSansCapture, () {
+  // SALLE-20-ENSEIGNANT (11/12/2026) : captures R3 de T-20 a T-5, fr et ar :
+  // le bouton « Rejoindre la salle » de l'enseignant (il remplace « Essayer la
+  // camera et le micro » de C1-FENETRE, revue du pilote du 04/12, point 7).
+  group('SALLE-20-ENSEIGNANT : captures R3', skip: sautSansCapture, () {
     setUpAll(() async {
       await chargerPolicesDuDepot();
       // L'arabe se charge a la demande : hors du temps simule du test.
@@ -2532,14 +2475,14 @@ void main() {
       await LocaleSettings.setLocale(AppLocale.fr);
     });
     for (final Size taille in const <Size>[
-      Size(412, 915),
+      Size(390, 844),
       Size(1280, 800),
       Size(1440, 900),
     ]) {
       final String l = '${taille.width.toInt()}x${taille.height.toInt()}';
       for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
         final String code = langue.languageCode;
-        testWidgets('journee $l $code : T-15, « Essayer »', (
+        testWidgets('journee $l $code : T-15, « Rejoindre la salle »', (
           WidgetTester tester,
         ) async {
           LocaleSettings.setLocaleSync(langue);
@@ -2558,12 +2501,15 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          final Finder essayer = find.text(t.avantSalle.essayerBouton);
-          expect(essayer, findsOneWidget);
-          await tester.ensureVisible(essayer);
+          final Finder rejoindre = find.text(
+            t.enseignant.journee.rejoindreSalle,
+          );
+          expect(rejoindre, findsOneWidget);
+          expect(find.text(t.avantSalle.essayerBouton), findsNothing);
+          await tester.ensureVisible(rejoindre);
           await tester.pumpAndSettle();
           debugPrint(
-            'PNG ${await capturer(tester, 'c1_journee_${code}_${l}_t15_essayer')}',
+            'PNG ${await capturer(tester, 'salle20_journee_${code}_${l}_t15_rejoindre')}',
           );
           await tester.pumpWidget(const SizedBox());
         });

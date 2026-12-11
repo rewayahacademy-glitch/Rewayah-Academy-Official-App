@@ -1,15 +1,15 @@
 -- C1-FENETRE (directeur, 03/12/2026) : la salle d'un cours s'ouvre 5 minutes avant le debut et se ferme
 -- 15 minutes au plus apres la fin prevue. Migration 20261210211000_c1_salle_ouvre_5_minutes_avant.sql.
 --
---   F1  T-6 : jeton refuse a l'enseignant et a l'eleve (« salle pas encore ouverte »), meme avec
---       `join_opens_at` a T-20 (l'avant-salle) ;
+--   F1  T-6 : jeton refuse a l'eleve (« salle pas encore ouverte »), meme avec `join_opens_at` a T-20
+--       (l'avant-salle) ; delivre a l'enseignant depuis SALLE-20-ENSEIGNANT (11/12/2026) ;
 --   F2  T-6 : `motif_refus_salle` dit `pas_encore_ouverte` et l'heure du serveur, T-5 (pas T-20) ;
 --   F3  T-5 : jeton delivre a l'enseignant et a l'eleve ;
 --   F4  fin + 14 min 59 s : jeton delivre a l'enseignant et a l'eleve (arbitrage du pilote, 04/12/2026 :
 --       un jeton jusqu'a fin + 14 min 59 s, aucun a la coupure ni apres ; la borne exacte de
 --       fin + 15 est eprouvee par scenarios_fermeture_15, apres FERMETURE-15) ;
 --   F5  fin + 16 : jeton refuse a l'enseignant et a l'eleve (« salle fermee ») ;
---   F6  le geste de l'enseignant sur un eleve est refuse a T-6 (« salle fermee ») ;
+--   F6  le geste de l'enseignant sur un eleve est refuse avant SON ouverture, a T-25 (« salle fermee ») ;
 --   F7  un entretien garde son ouverture (aucune regle de cours) ;
 --   F8  la fermeture se regle de 0 a 15 minutes, refus au-dela ;
 --   F9  droits : `private.salle_ouverture` n'est ouverte a aucun client.
@@ -102,11 +102,13 @@ BEGIN
 END;
 $$;
 
--- F1 : T-6, refuse aux deux.
-SELECT pg_temp.attendre(pg_temp.jeton('c1a00000-0000-4000-8000-000000000006', 'c1f00000-0000-4000-8000-000000000001'),
-  'refus:salle pas encore ouverte', 'F1 enseignant a T-6');
+-- F1 : T-6, refuse a l'eleve. L'enseignant, lui, entre des T-20 depuis SALLE-20-ENSEIGNANT
+-- (11/12/2026, guide partie 6) : voir scenarios_salle_20_enseignant.sql. L'eleve est teste d'abord,
+-- l'enseignant n'est pas dans la salle.
 SELECT pg_temp.attendre(pg_temp.jeton('c1a00000-0000-4000-8000-000000000006', 'c1f00000-0000-4000-8000-000000000011'),
   'refus:salle pas encore ouverte', 'F1 eleve a T-6');
+SELECT pg_temp.attendre(pg_temp.jeton('c1a00000-0000-4000-8000-000000000006', 'c1f00000-0000-4000-8000-000000000001'),
+  'jeton:teacher', 'F1 enseignant a T-6 (SALLE-20-ENSEIGNANT)');
 
 -- F2 : le motif dit l'heure du serveur, debut - 5.
 DO $f2$
@@ -139,20 +141,24 @@ SELECT pg_temp.attendre(pg_temp.jeton('c1a00000-0000-4000-8000-000000000016', 'c
 SELECT pg_temp.attendre(pg_temp.jeton('c1a00000-0000-4000-8000-000000000016', 'c1f00000-0000-4000-8000-000000000014'),
   'refus:salle fermee', 'F5 eleve a fin + 16');
 
--- F6 : le geste de l'enseignant a T-6.
+-- F6 : le geste de l'enseignant, avant l'ouverture de SA salle (T-25 : seance s25 ci-dessous).
+INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, join_opens_at) VALUES
+  ('c1a00000-0000-4000-8000-000000000025', 'c1f00000-0000-4000-8000-000000000003',
+   now() + interval '25 minutes', now() + interval '85 minutes', 'planned', 'standard', now() + interval '5 minutes');
+-- (la porte se juge avant la cible : aucun eleve inscrit n'est necessaire pour ce refus)
 DO $f6$
 BEGIN
   BEGIN
-    PERFORM public.autoriser_geste_salle('c1a00000-0000-4000-8000-000000000006',
-      'c1f00000-0000-4000-8000-000000000001', 'c1f00000-0000-4000-8000-000000000011', 'couper_micro');
+    PERFORM public.autoriser_geste_salle('c1a00000-0000-4000-8000-000000000025',
+      'c1f00000-0000-4000-8000-000000000003', 'c1f00000-0000-4000-8000-000000000012', 'couper_micro');
   EXCEPTION WHEN OTHERS THEN
     IF SQLERRM = 'salle fermee' THEN
-      RAISE NOTICE 'C1 OK F6 geste refuse a T-6';
+      RAISE NOTICE 'C1 OK F6 geste refuse a T-25';
       RETURN;
     END IF;
     RAISE EXCEPTION 'C1 ROUGE F6 : refus inattendu %', SQLERRM;
   END;
-  RAISE EXCEPTION 'C1 ROUGE F6 : geste accepte a T-6';
+  RAISE EXCEPTION 'C1 ROUGE F6 : geste accepte a T-25';
 END;
 $f6$;
 

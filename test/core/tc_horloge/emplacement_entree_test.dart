@@ -50,7 +50,7 @@ void main() {
     });
 
     test(
-      'fenetre ouverte : Rejoindre (eleve, guidee), Preparer (enseignant)',
+      'fenetre ouverte : Rejoindre (eleve, guidee), la salle (enseignant)',
       () {
         final DateTime m = t0.subtract(const Duration(minutes: 8));
         for (final RoleEntree role in <RoleEntree>[
@@ -86,8 +86,18 @@ void main() {
             'La salle est ouverte. La séance commence dans 4\u00A0min.',
           );
         }
+        // SALLE-20-ENSEIGNANT (11/12/2026, guide partie 6) : la salle de
+        // l'enseignant s'ouvre avec l'avant-salle, jamais « Essayer ».
         final EmplacementEntree ens = a(m, role: RoleEntree.enseignant);
-        expect(ens.libelle, 'Essayer la caméra et le micro');
+        expect(ens.libelle, 'Rejoindre la salle');
+        expect(ens.essaiSeulement, isFalse);
+        expect(
+          a(
+            t0.subtract(const Duration(minutes: 18)),
+            role: RoleEntree.enseignant,
+          ).libelle,
+          'Rejoindre la salle',
+        );
         expect(
           a(
             t0.subtract(const Duration(minutes: 5)),
