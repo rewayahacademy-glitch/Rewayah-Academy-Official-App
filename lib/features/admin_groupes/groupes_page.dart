@@ -15,11 +15,12 @@ import '../../core/admin/service_plan_classe.dart';
 import '../../core/capacites/port_creation_classe.dart';
 import '../../core/capacites/port_enseignants_classe.dart';
 import '../../core/formulaires/motifs_proposes.dart';
+import '../../core/gestion_eleves/capacites_direction.dart';
+import '../../core/gestion_eleves/dossier_classe.dart';
 import '../../core/gestion_eleves/lecture_classes.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
-import '../../core/offres/affectation_refusee.dart';
 import '../../core/planning/heures_classe.dart';
 import '../../core/planning/service_planning.dart' show Creneau;
 import '../../core/router/routes.dart';
@@ -47,6 +48,7 @@ import '../../core/widgets/selecteur_motif.dart';
 import '../../core/widgets/selecteur_personne.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../admin_classes/ligne_vers_classe.dart' show classeListeDeLigne;
 import '../admin_fusion/feuilles_fusion.dart';
 import '../creneaux/plages.dart' show jourCapitalise, nommerHeure;
 import '../fiche_groupe/sourates_retirables_classe.dart';
@@ -55,13 +57,13 @@ import '../suivi_demandes/libelles_suivi_demandes.dart' show deFuseau;
 import 'affecter_enseignant_classe.dart';
 import 'bas_de_feuille.dart';
 import 'cahiers_classe.dart';
+import 'dossier_classe_sections.dart';
 import 'duree_creneau.dart';
 import 'feuille_observation_groupe.dart';
 import 'feuille_reglages_classe.dart';
 import 'genre_classe_libelles.dart';
 import 'niveau_classe.dart';
 import 'refus_creation_classe_libelles.dart';
-import 'refus_deplacement_libelles.dart';
 import 'refus_serveur_libelles.dart';
 import 'reglage_partage.dart';
 
@@ -90,29 +92,30 @@ class FicheClasseAdminPage extends ConsumerWidget {
   /// La cle du corps de la fiche.
   static const Key cleFiche = ValueKey<String>('classe-fiche');
 
-  /// « Clôturer la classe », en dernier dans la fiche.
-  static const Key cleCloturer = ValueKey<String>('classe-fiche-cloturer');
+  /// « Fermer la classe », en dernier dans la fiche (CL-E3).
+  static const Key cleFermer = ValueKey<String>('classe-fiche-fermer');
 
   /// « Affecter un enseignant », sous la ligne de l'enseignant (CL-SANS-PROF).
   static const Key cleAffecter = ValueKey<String>('classe-fiche-affecter');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ClasseListee? connue = classe;
-    final AsyncValue<List<GroupeAdmin>> groupes = connue == null
-        ? ref.watch(groupesProvider)
-        : const AsyncValue<List<GroupeAdmin>>.data(<GroupeAdmin>[]);
-    final GroupeAdmin? relu = groupes.value
-        ?.where((GroupeAdmin g) => g.id == groupeId)
-        .firstOrNull;
-    final ClasseListee? fiche =
-        connue ??
-        (relu == null
-            ? null
-            : ClasseListee(
-                groupe: relu,
-                sansEnseignant: relu.teacherId.isEmpty,
-              ));
+    // CL-E3 : la classe est lue par son dossier (`dossier_classe`), qui rend
+    // aussi une classe sans enseignant (`groupes_admin()`, qui joint
+    // l'enseignant, ne la trouvait pas par un lien direct). La ligne de la
+    // liste, quand on vient d'elle, s'affiche en attendant.
+    final AsyncValue<DossierClasse?> dossier = ref.watch(
+      dossierClasseProvider(groupeId),
+    );
+    final CapacitesDirection capacites =
+        ref.watch(capacitesDirectionProvider).value ??
+        CapacitesDirection.aucune;
+    final DossierClasse? lu = dossier.value;
+    final ClasseListee? fiche = lu == null
+        ? classe
+        : classeListeDeLigne(lu.classe, capacites);
+    final bool gerer =
+        lu?.droits.gerer ?? capacites.a(CapaciteDirection.classesGerer);
     final GoRouter routeur = GoRouter.of(context);
     // PLAN-DE-CLASSE A : le libelle du geste suit ce que le serveur dit de la
     // classe (donner une etape, ou changer celle qu'elle a).
@@ -151,10 +154,17 @@ class FicheClasseAdminPage extends ConsumerWidget {
             nom: c.nom,
           ),
           onAjouter: () => _ouvrirAjout(context, ref, c.groupe, nom: c.nom),
-          onModifierSeuil: () =>
-              _ouvrirModifierSeuil(context, ref, c.groupe, nom: c.nom),
-          onChangerNom: () =>
-              _ouvrirChangerNom(context, ref, c.groupe, nom: c.nom),
+          // CL-E3 : nom, capacite et langue en un geste (`regler_classe`).
+          onRegler: gerer
+              ? () => ouvrirReglerClasse(
+                  context,
+                  ref,
+                  classeId: c.id,
+                  nom: lu?.reglages.nom ?? c.groupe.libelle,
+                  capacite: lu?.reglages.capacite ?? c.groupe.seuilMax,
+                  langue: lu?.reglages.langue,
+                )
+              : null,
           onAjouterCreneau: () => ouvrirReglagesClasse(
             context,
             ref,
@@ -170,33 +180,38 @@ class FicheClasseAdminPage extends ConsumerWidget {
             groupeId: c.groupe.id,
             nomClasse: c.nom,
           ),
-          // CL-SANS-PROF : la classe qui attend son enseignant le recoit.
-          onAffecter: c.peutAffecterEnseignant
+          // CL-SANS-PROF : la classe qui attend son enseignant le recoit ;
+          // CL-E3 : celle qui en a un en change (meme geste, meme feuille).
+          onAffecter: c.groupe.actif && gerer
               ? () => ouvrirAffecterEnseignant(
                   context,
                   ref,
                   c,
+                  // La classe qui recoit son premier enseignant change de
+                  // ligne : retour a la liste. Un changement reste ici.
+                  apres: c.sansEnseignant ? retourListe : null,
+                )
+              : null,
+          // CL-E3 : la classe fermee (`fermer_classe`) quitte la vue
+          // Ouvertes : retour a la liste, relue.
+          onFermer: gerer
+              ? () => ouvrirFermerClasse(
+                  context,
+                  ref,
+                  classeId: c.id,
+                  nom: c.nom,
                   apres: retourListe,
                 )
               : null,
-          // La classe close quitte la vue Ouvertes : retour a la liste,
-          // relue.
-          onCloturer: () => _ouvrirCloture(
-            context,
-            ref,
-            c.groupe,
-            nom: c.nom,
-            apres: retourListe,
-          ),
         ),
-        null when groupes.hasError => EmptyState(
-          message: t.admin.groupes.erreur,
+        null when dossier.hasError => EmptyState(
+          message: t.admin.groupes.dossier.erreur,
           icone: AppIcons.avertissement,
           libelleAction: t.commun.reessayer,
-          onAction: () => ref.invalidate(groupesProvider),
+          onAction: () => ref.invalidate(dossierClasseProvider(groupeId)),
         ),
-        null when groupes.hasValue => EmptyState(
-          message: t.admin.groupes.aucunAvecCeFiltre,
+        null when dossier.hasValue => EmptyState(
+          message: t.admin.groupes.dossier.introuvable,
           icone: AppIcons.rienAAfficher,
         ),
         null => const Skeleton.liste(lignes: 4),
@@ -212,36 +227,37 @@ class _CorpsFiche extends ConsumerWidget {
     required this.aUneEtape,
     required this.onRetirer,
     required this.onAjouter,
-    required this.onModifierSeuil,
-    required this.onChangerNom,
     required this.onAjouterCreneau,
     required this.onObservation,
     required this.onDonnerEtape,
-    required this.onCloturer,
+    this.onRegler,
+    this.onFermer,
     this.onAffecter,
     super.key,
   });
 
   final ClasseListee classe;
 
-  /// CL-SANS-PROF : « Affecter un enseignant », rendu seulement quand la
-  /// classe attend le sien et que le geste est ouvert a la personne.
+  /// CL-SANS-PROF : « Affecter un enseignant » quand la classe attend le
+  /// sien ; CL-E3 : « Changer d'enseignant » quand elle en a un. Rendu
+  /// seulement quand le geste est ouvert a la personne (`classes.gerer`).
   final VoidCallback? onAffecter;
+
+  /// CL-E3 : « Regler la classe » (`classes.gerer`).
+  final VoidCallback? onRegler;
+
+  /// CL-E3 : « Fermer la classe » (`classes.gerer`).
+  final VoidCallback? onFermer;
 
   /// Vrai quand le serveur dit que la classe porte deja une etape.
   final bool aUneEtape;
   final void Function(String studentId, String prenom) onRetirer;
   final VoidCallback onAjouter;
-  final VoidCallback onModifierSeuil;
-
-  /// NOMS-CLASSES : le nom choisi par le serveur se change ici.
-  final VoidCallback onChangerNom;
   final VoidCallback onAjouterCreneau;
   final VoidCallback onObservation;
 
   /// PLAN-DE-CLASSE A : donner (ou changer) l'etape de la classe.
   final VoidCallback onDonnerEtape;
-  final VoidCallback onCloturer;
 
   GroupeAdmin get groupe => classe.groupe;
 
@@ -270,7 +286,9 @@ class _CorpsFiche extends ConsumerWidget {
             alignment: AlignmentDirectional.centerEnd,
             child: ActionPrincipale(
               key: FicheClasseAdminPage.cleAffecter,
-              libelle: t.admin.groupes.affecter.action,
+              libelle: classe.sansEnseignant
+                  ? t.admin.groupes.affecter.action
+                  : t.admin.groupes.dossier.changer.action,
               niveau: NiveauAction.secondaire,
               pleineLargeur: false,
               onPress: affecter,
@@ -303,6 +321,9 @@ class _CorpsFiche extends ConsumerWidget {
         // PLAN-DE-CLASSE A : l'etape du programme de la classe, lue du serveur.
         LigneEtapeClasse(groupeId: groupe.id),
         Ecart.vXxl,
+        // CL-E3 : seances a reprogrammer, prochaines seances, journal.
+        SectionsDossierClasse(classeId: groupe.id),
+        Ecart.vXxl,
         _FeuilleDetail(groupe: groupe, onRetirer: onRetirer),
         if (groupe.actif) ...<Widget>[
           // Les eleves, 16, puis les actions qui agissent sur la classe.
@@ -315,14 +336,11 @@ class _CorpsFiche extends ConsumerWidget {
                 points: true,
                 objet: classe.nom,
                 actions: <EntreeAction>[
-                  EntreeAction(
-                    libelle: t.admin.groupes.actionModifierSeuil,
-                    onChoix: onModifierSeuil,
-                  ),
-                  EntreeAction(
-                    libelle: t.admin.groupes.nomClasse.action,
-                    onChoix: onChangerNom,
-                  ),
+                  if (onRegler case final VoidCallback regler)
+                    EntreeAction(
+                      libelle: t.admin.groupes.dossier.regler.action,
+                      onChoix: regler,
+                    ),
                   EntreeAction(
                     libelle: t.admin.groupes.reglagesClasse.action,
                     onChoix: onAjouterCreneau,
@@ -351,23 +369,25 @@ class _CorpsFiche extends ConsumerWidget {
               ),
             ],
           ),
-          // Constat du directeur (01/11/2026) : « Clôturer la classe » ne se
+          // Constat du directeur (01/11/2026) : fermer la classe ne se
           // trouvait pas, range dans le menu. Il est ici en dernier, a part,
-          // destructif, avec la meme confirmation (motif) et le meme appel
-          // (`cloturer_groupe`) que le menu de la ligne.
-          Ecart.vXxl,
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: ActionPrincipale(
-              key: FicheClasseAdminPage.cleCloturer,
-              libelle: t.admin.groupes.actionCloturer,
-              niveau: NiveauAction.destructive,
-              // Pleine (pilule d'alerte douce), jamais un simple texte.
-              doux: true,
-              pleineLargeur: false,
-              onPress: onCloturer,
+          // destructif ; CL-E3 : le geste `fermer_classe` (raison et motif),
+          // le meme que le menu de la ligne.
+          if (onFermer case final VoidCallback fermer) ...<Widget>[
+            Ecart.vXxl,
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: ActionPrincipale(
+                key: FicheClasseAdminPage.cleFermer,
+                libelle: t.admin.groupes.dossier.fermer.action,
+                niveau: NiveauAction.destructive,
+                // Pleine (pilule d'alerte douce), jamais un simple texte.
+                doux: true,
+                pleineLargeur: false,
+                onPress: fermer,
+              ),
             ),
-          ),
+          ],
         ],
       ],
     );
@@ -445,33 +465,54 @@ String _message(Object erreur) => phraseEchecServeurClasse(erreur);
 void ouvrirCreationClasse(BuildContext context, WidgetRef ref) =>
     _ouvrirCreation(context, ref);
 
-/// Les gestes d'une ligne de la liste, ceux de l'ancienne liste, dans le meme
-/// ordre : ajouter un eleve, capacite, nom, reglages, observation, fusion,
-/// transfert et historique, puis fermer (destructif, en dernier). Le dossier
-/// d'une classe (CL-E3) les remplacera.
+/// Les gestes d'une ligne de la liste, les memes que le dossier de la classe
+/// (CL-E3) : enseignant, ajouter un eleve, regler, creneaux et genre,
+/// observation, fusion, transfert et historique, puis fermer (destructif, en
+/// dernier). Les gestes de `classes.gerer` ne sont rendus qu'avec elle.
 List<EntreeAction> entreesGestesClasse(
   BuildContext context,
   WidgetRef ref,
   ClasseListee c,
-) => <EntreeAction>[
-  // CL-SANS-PROF : la classe qui attend son enseignant le recoit ici.
-  if (c.peutAffecterEnseignant)
+) {
+  final bool gerer =
+      ref
+          .read(capacitesDirectionProvider)
+          .value
+          ?.a(CapaciteDirection.classesGerer) ??
+      false;
+  return _entreesGestes(context, ref, c, gerer: gerer);
+}
+
+List<EntreeAction> _entreesGestes(
+  BuildContext context,
+  WidgetRef ref,
+  ClasseListee c, {
+  required bool gerer,
+}) => <EntreeAction>[
+  // CL-SANS-PROF : la classe qui attend son enseignant le recoit ici ;
+  // CL-E3 : celle qui en a un en change.
+  if (gerer && c.groupe.actif)
     EntreeAction(
-      libelle: t.admin.groupes.affecter.action,
+      libelle: c.sansEnseignant
+          ? t.admin.groupes.affecter.action
+          : t.admin.groupes.dossier.changer.action,
       onChoix: () => ouvrirAffecterEnseignant(context, ref, c),
     ),
   EntreeAction(
     libelle: t.admin.groupes.actionAjouter,
     onChoix: () => _ouvrirAjout(context, ref, c.groupe, nom: c.nom),
   ),
-  EntreeAction(
-    libelle: t.admin.groupes.actionModifierSeuil,
-    onChoix: () => _ouvrirModifierSeuil(context, ref, c.groupe, nom: c.nom),
-  ),
-  EntreeAction(
-    libelle: t.admin.groupes.nomClasse.action,
-    onChoix: () => _ouvrirChangerNom(context, ref, c.groupe, nom: c.nom),
-  ),
+  if (gerer)
+    EntreeAction(
+      libelle: t.admin.groupes.dossier.regler.action,
+      onChoix: () => ouvrirReglerClasse(
+        context,
+        ref,
+        classeId: c.id,
+        nom: c.groupe.libelle,
+        capacite: c.groupe.seuilMax,
+      ),
+    ),
   EntreeAction(
     libelle: t.admin.groupes.reglagesClasse.action,
     onChoix: () => ouvrirReglagesClasse(
@@ -487,11 +528,13 @@ List<EntreeAction> entreesGestesClasse(
     onChoix: () => _ouvrirObservation(context, ref, c.groupe, nom: c.nom),
   ),
   ..._actionsFusion(context, c),
-  EntreeAction(
-    libelle: t.admin.groupes.actionCloturer,
-    destructif: true,
-    onChoix: () => _ouvrirCloture(context, ref, c.groupe, nom: c.nom),
-  ),
+  if (gerer)
+    EntreeAction(
+      libelle: t.admin.groupes.dossier.fermer.action,
+      destructif: true,
+      onChoix: () =>
+          ouvrirFermerClasse(context, ref, classeId: c.id, nom: c.nom),
+    ),
 ];
 
 void _ouvrirCreation(BuildContext context, WidgetRef ref) {
@@ -575,51 +618,6 @@ void _ouvrirRetrait(
   );
 }
 
-void _ouvrirModifierSeuil(
-  BuildContext context,
-  WidgetRef ref,
-  GroupeAdmin groupe, {
-  String? nom,
-}) {
-  AppBottomSheet.ouvrir<void>(
-    context,
-    titre: t.admin.groupes.modifierSeuilTitre(
-      deLibelle: deDevant(nom ?? groupe.libelle),
-    ),
-    constructeur: (BuildContext contexte) => _FeuilleSeuil(
-      groupe: groupe,
-      onModifie: () => ref
-        ..invalidate(groupesProvider)
-        ..invalidate(pageClassesAdminProvider)
-        ..invalidate(listeClassesProvider)
-        ..invalidate(horairesClassesProvider),
-    ),
-  );
-}
-
-/// NOMS-CLASSES (08/11/2026) : la direction change le nom d'une classe, que
-/// le serveur avait choisi dans la banque des noms (decision du 25/10/2026 :
-/// « elle peut le changer apres coup »).
-void _ouvrirChangerNom(
-  BuildContext context,
-  WidgetRef ref,
-  GroupeAdmin groupe, {
-  String? nom,
-}) {
-  AppBottomSheet.ouvrir<void>(
-    context,
-    titre: t.admin.groupes.nomClasse.titre(nom: nom ?? groupe.libelle),
-    constructeur: (BuildContext contexte) => _FeuilleNom(
-      groupe: groupe,
-      onModifie: () => ref
-        ..invalidate(groupesProvider)
-        ..invalidate(pageClassesAdminProvider)
-        ..invalidate(listeClassesProvider)
-        ..invalidate(horairesClassesProvider),
-    ),
-  );
-}
-
 /// Le reglage de l'observation par les tuteurs, groupe par groupe.
 ///
 /// **Ici et pas dans Configuration** : la RPC `definir_politique_observation_
@@ -643,41 +641,6 @@ void _ouvrirObservation(
         ..invalidate(pageClassesAdminProvider)
         ..invalidate(listeClassesProvider)
         ..invalidate(horairesClassesProvider),
-    ),
-  );
-}
-
-void _ouvrirCloture(
-  BuildContext context,
-  WidgetRef ref,
-  GroupeAdmin groupe, {
-  String? nom,
-  VoidCallback? apres,
-}) {
-  AppBottomSheet.ouvrir<void>(
-    context,
-    titre: t.admin.groupes.cloturerTitre(libelle: nom ?? groupe.libelle),
-    constructeur: (BuildContext contexte) => _FeuilleMotif(
-      motifs: MotifsProposes.clotureClasse(),
-      libelleEnvoyer: t.admin.groupes.cloturerEnvoyer,
-      detail: t.admin.groupes.cloturerDetail,
-      onEnvoyer: (String motif) => ref
-          .read(serviceGroupesProvider)
-          .cloturer(groupeId: groupe.id, motif: motif),
-      messageErreur: t.admin.groupes.cloturerErreur,
-      destructif: true,
-      onSucces: () {
-        ref
-          ..invalidate(groupesProvider)
-          ..invalidate(pageClassesAdminProvider)
-          ..invalidate(listeClassesProvider)
-          ..invalidate(horairesClassesProvider)
-          // C1 (02/11/2026) : la classe close libere les creneaux de son
-          // enseignant ; sans cela, « Nouvelle classe » le disait encore
-          // « deja en classe a ce creneau » jusqu'au rechargement de la page.
-          ..invalidate(enseignantsDuPortProvider);
-        apres?.call();
-      },
     ),
   );
 }
@@ -1727,198 +1690,7 @@ class _FeuilleAjoutEtat extends State<_FeuilleAjout> {
   }
 }
 
-/// Le formulaire du seuil maximal : le meme selecteur 1 a 6 que la creation
-/// (D7), et un bouton qui ne se grise plus (K-56) : sans valeur, le presser
-/// dit ce qui manque.
-class _FeuilleSeuil extends ConsumerStatefulWidget {
-  const _FeuilleSeuil({required this.groupe, required this.onModifie});
-
-  final GroupeAdmin groupe;
-  final VoidCallback onModifie;
-
-  @override
-  ConsumerState<_FeuilleSeuil> createState() => _FeuilleSeuilEtat();
-}
-
-class _FeuilleSeuilEtat extends ConsumerState<_FeuilleSeuil> {
-  // Une valeur hors du domaine 1..6 (donnee ancienne) n'est pas retenue :
-  // l'admin en choisit une, rien n'est arrondi en silence.
-  late int? _seuil = _seuilsProposes.contains(widget.groupe.seuilMax)
-      ? widget.groupe.seuilMax
-      : null;
-  bool _envoi = false;
-  String? _erreur;
-
-  Future<void> _modifier() async {
-    final int? seuil = _seuil;
-    if (seuil == null) {
-      setState(() => _erreur = t.admin.groupes.formulaire.manqueSeuil);
-      return;
-    }
-    setState(() {
-      _envoi = true;
-      _erreur = null;
-    });
-    try {
-      await ref
-          .read(serviceGroupesProvider)
-          .modifier(
-            groupeId: widget.groupe.id,
-            libelle: widget.groupe.libelle,
-            seuilMax: seuil,
-            creneau: widget.groupe.creneau,
-          );
-      widget.onModifie();
-      if (mounted) Navigator.of(context).pop();
-    } on AffectationRefusee {
-      // Le serveur a repondu non (CLASSES-DUREE) : l'horaire envoye par cette
-      // feuille n'est plus celui de la classe (liste perimee) et le predicat
-      // d'affectation le refuse. Cette feuille ne change que le seuil : sa
-      // phrase le dit (jamais « l'horaire n'est pas change », ni le texte SQL).
-      if (mounted) setState(() => _erreur = phraseRefusSeuil());
-    } catch (erreur) {
-      if (mounted) {
-        setState(
-          () => _erreur = t.admin.groupes.modifierSeuilErreur(
-            message: _message(erreur),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _envoi = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textes = Theme.of(context).textTheme;
-    final f = t.admin.groupes.formulaire;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        TexteSansCoupure(f.seuilDetail, style: textes.bodyMedium),
-        Ecart.vMd,
-        SelecteurEntier(
-          proposees: _seuilsProposes,
-          min: 1,
-          max: 6,
-          affichage: (int n) => f.seuilValeur(n: n),
-          valeurInitiale: _seuil,
-          onChange: (int? v) => setState(() {
-            _seuil = v;
-            _erreur = null;
-          }),
-        ),
-        if (_erreur case final String erreur) ...<Widget>[
-          Ecart.vMd,
-          MessageAlerte(erreur),
-        ],
-        Ecart.vXxl,
-        BasDeFeuille(
-          libelle: t.admin.groupes.modifierSeuilEnvoyer,
-          enCours: _envoi,
-          horsLigne: f.seuilHorsLigne,
-          onPress: _modifier,
-        ),
-      ],
-    );
-  }
-}
-
-/// NOMS-CLASSES : le nom d'une classe, un seul champ, prerempli.
-class _FeuilleNom extends ConsumerStatefulWidget {
-  const _FeuilleNom({required this.groupe, required this.onModifie});
-
-  final GroupeAdmin groupe;
-  final VoidCallback onModifie;
-
-  @override
-  ConsumerState<_FeuilleNom> createState() => _FeuilleNomEtat();
-}
-
-class _FeuilleNomEtat extends ConsumerState<_FeuilleNom> {
-  late final TextEditingController _nom = TextEditingController(
-    text: widget.groupe.libelle,
-  );
-  bool _envoi = false;
-  String? _erreur;
-
-  @override
-  void dispose() {
-    _nom.dispose();
-    super.dispose();
-  }
-
-  Future<void> _enregistrer() async {
-    final n = t.admin.groupes.nomClasse;
-    final String nom = _nom.text.trim();
-    if (nom.isEmpty) {
-      setState(() => _erreur = n.manque);
-      return;
-    }
-    setState(() {
-      _envoi = true;
-      _erreur = null;
-    });
-    try {
-      await ref
-          .read(serviceGroupesProvider)
-          .modifier(
-            groupeId: widget.groupe.id,
-            libelle: nom,
-            seuilMax: widget.groupe.seuilMax,
-            creneau: widget.groupe.creneau,
-          );
-      widget.onModifie();
-      if (mounted) Navigator.of(context).pop();
-    } on NomClasseDejaPris {
-      // Le serveur refuse un nom deja porte par une autre classe active ; la
-      // saisie reste dans le champ.
-      if (mounted) setState(() => _erreur = n.dejaPris);
-    } on AffectationRefusee {
-      // Meme cas que le seuil : la liste etait perimee et l'horaire envoye
-      // n'est plus celui de la classe ; le nom n'est pas change.
-      if (mounted) setState(() => _erreur = n.erreurHoraire);
-    } catch (erreur) {
-      if (mounted) {
-        setState(() => _erreur = n.erreur(message: _message(erreur)));
-      }
-    } finally {
-      if (mounted) setState(() => _envoi = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final n = t.admin.groupes.nomClasse;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        ChampEtiquete(
-          key: const ValueKey<String>('classe-nom-changer'),
-          libelle: n.champ,
-          controller: _nom,
-          obligatoire: true,
-          aide: n.aide,
-          onChanged: (String _) => setState(() => _erreur = null),
-        ),
-        if (_erreur case final String erreur) ...<Widget>[
-          Ecart.vMd,
-          MessageAlerte(erreur),
-        ],
-        Ecart.vXxl,
-        BasDeFeuille(
-          libelle: n.enregistrer,
-          enCours: _envoi,
-          horsLigne: n.horsLigne,
-          onPress: _enregistrer,
-        ),
-      ],
-    );
-  }
-}
-
-/// Une feuille generique « motif requis, un bouton » : retrait ou cloture.
+/// Une feuille generique « motif requis, un bouton » : le retrait d'un eleve.
 class _FeuilleMotif extends StatefulWidget {
   const _FeuilleMotif({
     required this.motifs,
@@ -1926,15 +1698,7 @@ class _FeuilleMotif extends StatefulWidget {
     required this.onEnvoyer,
     required this.messageErreur,
     required this.onSucces,
-    this.detail,
-    this.destructif = false,
   });
-
-  /// Vrai pour un geste qui ne s'annule pas (la cloture) : le bouton prend
-  /// l'apparence pleine d'une action destructive active (pilule sur le fond
-  /// doux d'alerte, `ActionPrincipale.doux`), jamais le violet pale qu'on
-  /// prenait pour un bouton grise (constat du directeur, 01/11/2026).
-  final bool destructif;
 
   /// Les motifs proposes en puces (FORM-L1), « Autre » en dernier.
   final List<String> motifs;
@@ -1942,7 +1706,6 @@ class _FeuilleMotif extends StatefulWidget {
   final Future<void> Function(String motif) onEnvoyer;
   final String Function({required String message}) messageErreur;
   final VoidCallback onSucces;
-  final String? detail;
 
   @override
   State<_FeuilleMotif> createState() => _FeuilleMotifEtat();
@@ -1994,10 +1757,6 @@ class _FeuilleMotifEtat extends State<_FeuilleMotif> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (widget.detail != null) ...<Widget>[
-          Text(widget.detail!, style: Theme.of(context).textTheme.bodyMedium),
-          Ecart.vMd,
-        ],
         Text(
           t.admin.groupes.motifRequis,
           style: Theme.of(context).textTheme.bodySmall,
@@ -2045,10 +1804,6 @@ class _FeuilleMotifEtat extends State<_FeuilleMotif> {
         ActionPrincipale(
           key: const ValueKey<String>('feuille-motif-envoyer'),
           libelle: widget.libelleEnvoyer,
-          niveau: widget.destructif
-              ? NiveauAction.destructive
-              : NiveauAction.principale,
-          doux: widget.destructif,
           enCours: _envoi,
           onPress: _envoyer,
         ),

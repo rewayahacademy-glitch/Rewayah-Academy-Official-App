@@ -15,6 +15,8 @@ import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
 import 'package:rewayah_academy/core/widgets/champ_date.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_personne.dart';
+import 'package:rewayah_academy/features/demo/dossier_classe_demo.dart'
+    show portDossierDepuisGroupes;
 
 import '../support/gestion_eleves/faux_classes.dart'
     show portClassesDepuisGroupes;
@@ -377,6 +379,7 @@ List<Override> surchargesFormL2({
   // CL-E2 : la page Classes lit `lister_classes` (le faux serveur tient la
   // liste que le faux service des groupes rend).
   portClassesDepuisGroupes(),
+  portDossierDepuisGroupes(),
   // Horloge fixe : les bornes du calendrier de date (FORM-L4) en dependent.
   horlogeFormulairesProvider.overrideWithValue(() => aujourdhuiFormL2),
   serviceComptesProvider.overrideWithValue(comptes),

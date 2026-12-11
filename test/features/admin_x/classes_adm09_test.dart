@@ -14,23 +14,27 @@
 // reste alignee sur les autres.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/formulaires/motifs_proposes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/dossier_classe.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_classes.dart'
     show LigneClasse;
+import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/data_collection.dart';
-import 'package:rewayah_academy/core/widgets/selecteur_motif.dart';
 import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart'
     show FicheClasseAdminPage;
+import 'package:rewayah_academy/features/demo/dossier_classe_demo.dart'
+    show DossierClasseDemo;
 
 import '../../support/garde_interface.dart';
 import '../../support/gestion_eleves/faux_classes.dart';
@@ -125,6 +129,29 @@ class _Groupes implements ServiceGroupes {
   }) async => clotures.add(groupeId);
 }
 
+/// Le dossier des classes du faux service ; la fermeture le previent.
+class _Dossier extends DossierClasseDemo {
+  _Dossier(super.classes, this.service);
+
+  final _Groupes service;
+
+  /// Les raisons de fermeture recues.
+  final List<NatureFermeture> natures = <NatureFermeture>[];
+
+  @override
+  Future<ReponseGeste> fermerClasse(
+    String classe,
+    NatureFermeture nature, {
+    required String motif,
+    required String cle,
+  }) async {
+    if (motif.trim().isEmpty) throw const GesteRefuse('motif_requis');
+    natures.add(nature);
+    service.clotures.add(classe);
+    return const ReponseGeste(ok: true, code: 'fait');
+  }
+}
+
 class _GroupesVides extends _Groupes {
   @override
   Future<List<GroupeAdmin>> groupes() async => const <GroupeAdmin>[];
@@ -150,6 +177,14 @@ Future<void> _monter(
         // CL-E2 : la liste lit `lister_classes` ; le faux serveur tient la
         // meme liste que le faux service des groupes.
         portClassesDepuisGroupes(),
+        // CL-E3 : le dossier relit les memes classes ; « Fermer la classe »
+        // passe par `fermer_classe`, que le faux service enregistre.
+        portDossierClasseProvider.overrideWith(
+          (Ref ref) => _Dossier(
+            () => ref.read(groupesProvider.future),
+            service ?? _Groupes(),
+          ),
+        ),
       ],
     ),
   );
@@ -256,79 +291,60 @@ void main() {
     },
   );
 
-  testWidgets('fiche : « Clôturer la classe » en dernier ; la classe quitte '
-      'la vue Ouvertes', (WidgetTester tester) async {
+  testWidgets('fiche : « Fermer la classe » en dernier (CL-E3, '
+      'fermer_classe) ; la classe quitte la vue Ouvertes', (
+    WidgetTester tester,
+  ) async {
     final _Groupes service = _Groupes();
     await _monter(tester, const Size(1440, 900), service: service);
     await tester.tap(find.text('Classe An-Nour'));
     await tester.pumpAndSettle();
-    final Finder cloturer = find.byKey(FicheClasseAdminPage.cleCloturer);
-    expect(cloturer, findsOneWidget);
+    final Finder fermer = find.byKey(FicheClasseAdminPage.cleFermer);
+    expect(fermer, findsOneWidget);
     // En dernier dans la fiche : sous « Ajouter un élève ».
     expect(
-      tester.getRect(cloturer).top,
+      tester.getRect(fermer).top,
       greaterThan(
         tester.getRect(find.text(t.admin.groupes.actionAjouter).last).bottom,
       ),
     );
-    await tester.ensureVisible(cloturer);
-    await tester.tap(cloturer);
+    await tester.ensureVisible(fermer);
+    await tester.tap(fermer);
     await tester.pumpAndSettle();
-    // La confirmation existante : un motif, puis l'envoi.
-    await tester.tap(find.text(MotifsProposes.clotureClasse().first));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.widgetWithText(ActionPrincipale, t.admin.groupes.cloturerEnvoyer),
-    );
-    await tester.pumpAndSettle();
-    expect(service.clotures, <String>['a']);
-    // Retour a la liste relue : la classe close n'est plus dans les ouvertes.
-    expect(find.byKey(FicheClasseAdminPage.cleFiche), findsNothing);
-    expect(find.text('Classe Al-Furqan'), findsOneWidget);
-    expect(find.text('Classe An-Nour'), findsNothing);
-  });
-
-  testWidgets('cloture sans motif : rien ne part, le message est juste '
-      'au-dessus du bouton, le focus va sur les motifs', (
-    WidgetTester tester,
-  ) async {
-    final _Groupes service = _Groupes();
-    await _monter(tester, const Size(1366, 768), service: service);
-    await tester.tap(find.text('Classe An-Nour'));
-    await tester.pumpAndSettle();
-    final Finder cloturer = find.byKey(FicheClasseAdminPage.cleCloturer);
-    await tester.ensureVisible(cloturer);
-    await tester.tap(cloturer);
-    await tester.pumpAndSettle();
-    final Finder envoyer = find.byKey(
-      const ValueKey<String>('feuille-motif-envoyer'),
-    );
-    // Apparence pleine d'une action destructive active, jamais le violet pale.
+    // Le bouton de la feuille (la fiche porte le meme libelle, dessous).
+    final Finder envoyer = find
+        .widgetWithText(
+          ActionPrincipale,
+          t.admin.groupes.dossier.fermer.envoyer,
+        )
+        .last;
+    // Le bouton du geste : destructif, plein (pilule d'alerte douce).
     final ActionPrincipale bouton = tester.widget<ActionPrincipale>(envoyer);
     expect(bouton.niveau, NiveauAction.destructive);
     expect(bouton.doux, isTrue);
-    expect(bouton.onPress, isNotNull);
-
+    // Sans raison : rien ne part, la phrase le dit.
+    await tester.ensureVisible(envoyer);
     await tester.tap(envoyer);
     await tester.pumpAndSettle();
     expect(service.clotures, isEmpty);
-    final Finder message = find.text(t.formulaire.motif.manque);
-    expect(message, findsOneWidget);
-    // Juste au-dessus du bouton : rien entre les deux.
-    final double ecart =
-        tester.getRect(envoyer).top - tester.getRect(message).bottom;
-    expect(ecart, inInclusiveRange(0, 48));
-    // Le filet d'alerte autour des motifs : apres un clic, l'anneau de focus
-    // ne se peint pas ; c'est lui qui montre ou agir.
-    final DecoratedBox cadre = tester.widget<DecoratedBox>(
-      find.byKey(const ValueKey<String>('feuille-motif-cadre')),
+    expect(find.text(t.admin.groupes.dossier.fermer.manqueNature), findsOne);
+    // La raison, un motif, puis l'envoi.
+    await tester.ensureVisible(
+      find.text(t.admin.groupes.dossier.fermer.natureFin),
     );
-    expect((cadre.decoration as BoxDecoration).border, isNotNull);
-    // Le focus est sur la liste des motifs ; aucun motif choisi a sa place.
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      SelecteurMotif.focusPremierePuce,
-    );
+    await tester.tap(find.text(t.admin.groupes.dossier.fermer.natureFin));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(MotifsProposes.clotureClasse().first));
+    await tester.tap(find.text(MotifsProposes.clotureClasse().first));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(envoyer);
+    await tester.tap(envoyer);
+    await tester.pumpAndSettle();
+    expect(service.clotures, <String>['a']);
+    // Retour a la liste relue : la classe fermee n'est plus dans les ouvertes.
+    expect(find.byKey(FicheClasseAdminPage.cleFiche), findsNothing);
+    expect(find.text('Classe Al-Furqan'), findsOneWidget);
+    expect(find.text('Classe An-Nour'), findsNothing);
   });
 
   testWidgets('fiche : membres illisibles, une phrase', (
