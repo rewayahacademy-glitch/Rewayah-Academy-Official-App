@@ -195,8 +195,7 @@ void main() {
   });
 
   group('Gestes', () {
-    testWidgets('toucher une annonce ouvre son detail, la compte vue, montre '
-        'l original ; le retour ramene a la liste', (
+    testWidgets('toucher une annonce ouvre son detail, la compte vue ; le retour ramene a la liste', (
       WidgetTester tester,
     ) async {
       final FausseSourceAnnonces source = FausseSourceAnnonces(annoncesDemo());
@@ -215,10 +214,9 @@ void main() {
         find.textContaining('Tout sur les séances', findRichText: true),
         findsWidgets,
       );
-      await tester.tap(find.byKey(ContenuCloche.cleOriginal));
-      await pas(tester);
-      expect(find.text('دليل المعلم متاح في التطبيق'), findsOneWidget);
-      expect(find.text(t.notifications.cloche.voirTraduction), findsOneWidget);
+      // ANNONCES-SANS-GOOGLE : aucune traduction, donc aucun « texte original ».
+      expect(find.text('Voir le texte original'), findsNothing);
+      expect(find.textContaining('automatiquement'), findsNothing);
       await tester.tap(find.byKey(ContenuCloche.cleRetourListe));
       await pas(tester);
       expect(_ligne('a-a1'), findsOneWidget);

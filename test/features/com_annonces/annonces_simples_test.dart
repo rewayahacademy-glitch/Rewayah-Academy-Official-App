@@ -317,7 +317,7 @@ void main() {
   }, skip: sautSansCapture);
 
   // ANNONCES-SERVEUR (21/11/2026) : le fil existant, nourri par la nouvelle
-  // page du port (PageAnnonces), avec une annonce traduite par le serveur.
+  // page du port (PageAnnonces), avec une annonce ecrite en francais, affichee telle quelle (sans traduction).
   // L'ecran ne change pas (les nouveaux ecrans sont le lot CLOCHE-C) : ces
   // captures prouvent qu'il lit toujours le fil apres le changement de port.
   group('captures fil apres le port pagine', () {
@@ -341,15 +341,9 @@ void main() {
               recues: <AnnonceRecue>[
                 AnnonceRecue(
                   id: 'a1',
-                  titre: ar ? 'العودة إلى الدراسة' : 'Rentrée',
-                  texte: ar
-                      ? 'تبدأ الدراسة يوم الاثنين.'
-                      : 'La rentrée est lundi.',
+                  titre: 'Rentrée',
+                  texte: 'La rentrée est lundi.',
                   publieeLe: _le,
-                  titreOriginal: 'Rentrée',
-                  texteOriginal: 'La rentrée est lundi.',
-                  langueOriginale: 'fr',
-                  traduite: ar,
                 ),
               ],
             ),

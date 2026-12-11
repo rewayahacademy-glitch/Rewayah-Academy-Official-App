@@ -131,7 +131,7 @@ void main() {
       _cas('11-detail-390', 390, 844),
       _cas('11-detail-390-ar', 390, 844, langue: AppLocale.ar),
     ]) {
-      testWidgets('${c.nom} : detail d une annonce traduite, puis l original', (
+      testWidgets('${c.nom} : detail d une annonce', (
         WidgetTester tester,
       ) async {
         await _monter(tester, c);
@@ -139,11 +139,6 @@ void main() {
         await tester.tap(_titreA1());
         await pas(tester);
         await capturer(tester, c.nom);
-        if (find.byKey(ContenuCloche.cleOriginal).evaluate().isNotEmpty) {
-          await tester.tap(find.byKey(ContenuCloche.cleOriginal));
-          await pas(tester);
-          await capturer(tester, '${c.nom}-original');
-        }
       });
     }
 
