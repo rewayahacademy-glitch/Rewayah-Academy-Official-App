@@ -18279,7 +18279,7 @@ class _Traductions$tc$coran$marquePages$ar extends Traductions$tc$coran$marquePa
 	@override String get retire => 'أُزيلت العلامة';
 	@override String get vide => 'لا توجد علامات';
 	@override String get videDetail => 'المس العلامة في أعلى الشاشة، أو آية، لتضع علامة.';
-	@override String get surAppareil => 'محفوظة على هذا الجهاز فقط.';
+	@override String get surAppareil => 'تبقى على هذا الجهاز فقط.';
 	@override String reprise({required Object page}) => 'متابعة القراءة، الصفحة ⁨${page}⁩';
 	@override String retirerUn({required Object lieu}) => 'أزل العلامة، ⁨${lieu}⁩';
 }
@@ -39553,7 +39553,7 @@ extension on TraductionsAr {
 			'tc.coran.marquePages.retire' => 'أُزيلت العلامة',
 			'tc.coran.marquePages.vide' => 'لا توجد علامات',
 			'tc.coran.marquePages.videDetail' => 'المس العلامة في أعلى الشاشة، أو آية، لتضع علامة.',
-			'tc.coran.marquePages.surAppareil' => 'محفوظة على هذا الجهاز فقط.',
+			'tc.coran.marquePages.surAppareil' => 'تبقى على هذا الجهاز فقط.',
 			'tc.coran.marquePages.reprise' => ({required Object page}) => 'متابعة القراءة، الصفحة ⁨${page}⁩',
 			'tc.coran.marquePages.retirerUn' => ({required Object lieu}) => 'أزل العلامة، ⁨${lieu}⁩',
 			'tc.coran.menuVerset.titre' => ({required Object sourate, required Object verset}) => '⁨${sourate}⁩، الآية ⁨${verset}⁩',
