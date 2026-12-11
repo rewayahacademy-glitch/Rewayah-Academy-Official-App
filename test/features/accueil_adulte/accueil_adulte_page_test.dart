@@ -747,13 +747,7 @@ void main() {
       await tester.tap(lien);
       await tester.pumpAndSettle();
       expect(find.byType(AccueilAdultePage), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(AccueilAdultePage),
-          matching: find.byType(GrilleBento),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byKey(AccueilAdultePage.corpsKey), findsOneWidget);
       expect(find.byType(CarteSession), findsOneWidget);
     });
 
@@ -771,8 +765,8 @@ void main() {
     final Finder ressources = find.byType(BlocBibliotheque);
 
     for (final double largeur in const <double>[390, 768]) {
-      testWidgets('${largeur.toInt()} px : une tuile par bande, dans l\'ordre '
-          'de §3.7', (WidgetTester tester) async {
+      testWidgets('${largeur.toInt()} px : une seule colonne, dans l\'ordre '
+          'de l\'accueil', (WidgetTester tester) async {
         taille(tester, Size(largeur, 3000));
         await monterCoquille(
           tester,
@@ -788,15 +782,8 @@ void main() {
           ])
             rect(tester, f),
         ];
-        // BENTO-3b (m3 de BENTO-3-R) : la disposition vient bien de la
-        // grille, pas d'une colonne qui donnerait le meme ordre.
-        expect(
-          find.descendant(
-            of: find.byType(AccueilAdultePage),
-            matching: find.byType(GrilleBento),
-          ),
-          findsOneWidget,
-        );
+        // L9 : une seule colonne sous le seuil des deux colonnes.
+        expect(find.byKey(AccueilAdultePage.corpsKey), findsOneWidget);
         for (int i = 1; i < r.length; i++) {
           // Chaque tuile sous la precedente, avec au moins l'ecart de 16.
           expect(r[i].top, greaterThanOrEqualTo(r[i - 1].bottom));
@@ -805,10 +792,9 @@ void main() {
     }
 
     for (final TextDirection sens in TextDirection.values) {
-      testWidgets('1440 px, ${sens.name} : seance puis « Avant » cote a cote, '
-          'parcours dessous, puis dernieres seances et ressources', (
-        WidgetTester tester,
-      ) async {
+      testWidgets('1440 px, ${sens.name} : la Classe a gauche (seance, '
+          'parcours, dernieres seances), « Avant » et les ressources a '
+          'droite (L9)', (WidgetTester tester) async {
         taille(tester, const Size(1440, 3000));
         await monterCoquille(
           tester,
@@ -823,28 +809,21 @@ void main() {
         final Rect p = rect(tester, parcours);
         final Rect d = rect(tester, dernieres);
         final Rect b = rect(tester, ressources);
-        // BENTO-3b (m3 de BENTO-3-R) : la disposition vient bien de la
-        // grille, pas d'une colonne qui donnerait le meme ordre.
-        expect(
-          find.descendant(
-            of: find.byType(AccueilAdultePage),
-            matching: find.byType(GrilleBento),
-          ),
-          findsOneWidget,
-        );
+        expect(find.byKey(AccueilAdultePage.corpsKey), findsOneWidget);
         expect(apres(s, a), isTrue, reason: '« Avant » apres la seance');
-        // Le parcours s'etend sous la seance ET sous « Avant » (etendue
-        // large), ce qu'aucune colonne ne donne.
-        bool sous(Rect haut) => p.left < haut.right && p.right > haut.left;
-        expect(sous(s), isTrue, reason: 'parcours sous la seance');
-        expect(sous(a), isTrue, reason: 'parcours sous « Avant »');
-        expect(a.top, moreOrLessEquals(s.top, epsilon: 1));
-        expect(p.top, greaterThan(math.max(s.bottom, a.bottom)));
+        // Les deux colonnes partent du meme haut (le titre de « Avant » a son
+        // propre air de 25 px sous celui de la seance).
+        expect((a.top - s.top).abs(), lessThan(32));
+        // Colonne de gauche : seance, parcours, dernieres seances.
+        expect(p.top, greaterThan(s.bottom));
         expect(d.top, greaterThan(p.bottom));
-        expect(apres(d, b), isTrue, reason: 'ressources apres les seances');
-        // Meme bande : la liste des seances commence avant la fin des
-        // ressources.
-        expect(d.top, lessThan(b.bottom));
+        expect(p.left, greaterThanOrEqualTo(s.left - 1));
+        // Colonne de droite : « Avant », puis les ressources.
+        expect(b.top, greaterThan(a.bottom));
+        expect(apres(p, b), isTrue, reason: 'ressources dans la 2e colonne');
+        expect(apres(d, b), isTrue);
+        // La colonne de droite garde de quoi lire sa liste.
+        expect(a.width, greaterThanOrEqualTo(300));
       });
     }
 
@@ -856,32 +835,26 @@ void main() {
     group('polices du depot (BENTO-3c)', () {
       setUpAll(chargerPolicesDuDepot);
 
-      // BENTO-3c (ORD-3 de BENTO-3b-R) : la bascule cote a cote a texte x1.
-      // Avec les polices du depot (la largeur du rail suit ses libelles), la
-      // grille de l'accueil adulte fait l'ecran moins 128 px (rail et
-      // gouttieres) : 736 px a 864 px d'ecran, soit deux moities de
-      // 360 = [largeurMinCarteClasse] plus l'ecart de 16. Un pixel de moins et
-      // les deux grandes tuiles s'empilent. A 390 et 768 la geometrie est celle
-      // d'une colonne : ces deux cas-ci prouvent que la grille bascule bien.
+      // L9 : la bascule en deux colonnes a texte x1. La colonne de droite
+      // (deux cinquiemes de la place, moins l'ecart de 16) exige 300 px :
+      // (largeur - 16) x 2/5 >= 300, soit 766 px de corps, donc 894 px d'ecran
+      // (le corps fait l'ecran moins 128 px : rail et gouttieres). Un pixel de
+      // moins et tout s'empile.
       for (final (double, bool) cas in const <(double, bool)>[
-        (863, false),
-        (864, true),
+        (893, false),
+        (894, true),
       ]) {
         testWidgets('${cas.$1.toInt()} px, texte x1 : seance et « Avant » '
-            '${cas.$2 ? 'cote a cote' : 'empiles'} (grille de '
+            '${cas.$2 ? 'cote a cote' : 'empiles'} (corps de '
             '${cas.$1.toInt() - 128} px)', (WidgetTester tester) async {
           taille(tester, Size(cas.$1, 3000));
           await monterCoquille(
             tester,
             adresseDemoAdulte(EcranDemoAdulte.accueil),
           );
-          // Contexte : la grille a bien la largeur annoncee, de part et
-          // d'autre du seuil 2 x largeurMinCarteClasse + ecart.
-          expect(tester.getSize(find.byType(GrilleBento)).width, cas.$1 - 128);
           expect(
-            largeurMinCarteClasse * 2 + GrilleBento.ecart,
-            736,
-            reason: 'seuil de la bascule',
+            tester.getSize(find.byKey(AccueilAdultePage.corpsKey)).width,
+            cas.$1 - 128,
           );
           final Rect s = rect(tester, seance);
           final Rect a = rect(tester, avant);
@@ -889,18 +862,15 @@ void main() {
           if (cas.$2) {
             expect(a.left, greaterThanOrEqualTo(s.right));
             expect(a.top, moreOrLessEquals(s.top, epsilon: 1));
-            // Chaque moitie : exactement 360 px.
-            expect(
-              a.width,
-              moreOrLessEquals(largeurMinCarteClasse, epsilon: 1),
-            );
+            expect(a.width, greaterThanOrEqualTo(300));
           } else {
             expect(a.top, greaterThan(s.bottom));
             expect(a.left, moreOrLessEquals(s.left, epsilon: 1));
             // « Avant » seul dans sa bande, en pleine largeur.
             expect(a.width, moreOrLessEquals(cas.$1 - 128, epsilon: 1));
           }
-          expect(p.top, greaterThan(math.max(s.bottom, a.bottom)));
+          // Le parcours est toujours sous la seance.
+          expect(p.top, greaterThan(s.bottom));
         });
       }
 
@@ -915,13 +885,14 @@ void main() {
             direction: sens,
           );
           expect(tester.takeException(), isNull);
-          final Rect grille = tester.getRect(find.byType(GrilleBento));
-          expect(grille.width, 1120);
+          final Rect corps = tester.getRect(
+            find.byKey(AccueilAdultePage.corpsKey),
+          );
+          expect(corps.width, 1120);
           final Rect s = rect(tester, seance);
           final Rect a = rect(tester, avant);
           expect(a.top, greaterThan(s.bottom), reason: '« Avant » dessous');
-          expect(s.width, moreOrLessEquals(grille.width, epsilon: 1));
-          expect(a.width, moreOrLessEquals(grille.width, epsilon: 1));
+          expect(a.width, moreOrLessEquals(corps.width, epsilon: 1));
         });
       }
     });
@@ -961,31 +932,35 @@ void main() {
       expect(find.byType(CarteSession), findsOneWidget);
     }
 
-    testWidgets('1440 px sans « Avant » : la seance seule dans sa bande, '
-        'puis parcours, puis dernieres seances et ressources', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('1440 px sans « Avant » : la Classe a gauche, les ressources '
+        'seules a droite (L9)', (WidgetTester tester) async {
       await monterSans(tester, parcoursEtDernieres: true);
-      expect(find.byType(GrilleBento), findsOneWidget);
-      // La carte de seance ferme la tuile Prochaine seance.
+      expect(find.byKey(AccueilAdultePage.corpsKey), findsOneWidget);
       final Rect s = rect(tester, find.byType(CarteSession));
       final Rect p = rect(tester, parcours);
       final Rect d = rect(tester, dernieres);
       final Rect b = rect(tester, ressources);
       expect(p.top, greaterThan(s.bottom));
       expect(d.top, greaterThan(p.bottom));
-      // Dernieres seances et ressources dans la meme bande.
-      expect(d.top, lessThan(b.bottom));
-      expect(b.top, lessThan(d.bottom));
+      // Les ressources sont la seule carte de la colonne de droite, en haut.
+      expect(b.left, greaterThanOrEqualTo(d.right));
+      expect(
+        b.top,
+        moreOrLessEquals(
+          rect(tester, seance).top,
+          epsilon: 1,
+        ),
+      );
     });
 
-    testWidgets('D14 : seance et ressources seules, pas de Bento, une '
-        'colonne', (WidgetTester tester) async {
+    testWidgets('seance et ressources seules : les deux colonnes, rien '
+        'd\'autre a afficher', (WidgetTester tester) async {
       await monterSans(tester, parcoursEtDernieres: false);
+      expect(find.byKey(AccueilAdultePage.corpsKey), findsOneWidget);
       expect(find.byType(GrilleBento), findsNothing);
       expect(
-        rect(tester, ressources).top,
-        greaterThan(rect(tester, seance).bottom),
+        rect(tester, ressources).left,
+        greaterThanOrEqualTo(rect(tester, seance).right),
       );
     });
 
@@ -1011,8 +986,11 @@ void main() {
               direction: sens,
             );
             expect(tester.takeException(), isNull);
-            expect(find.byType(GrilleBento), findsOneWidget);
-            verifierAucunMotCoupe(tester, find.byType(GrilleBento));
+            expect(find.byKey(AccueilAdultePage.corpsKey), findsOneWidget);
+            verifierAucunMotCoupe(
+              tester,
+              find.byKey(AccueilAdultePage.corpsKey),
+            );
           });
         }
       }
