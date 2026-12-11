@@ -18,6 +18,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
+import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -31,6 +32,7 @@ import '../../core/widgets/confirm_destructive.dart';
 import 'actions_seance.dart';
 import 'barre_support.dart' show NomsFocus, nomsFocus;
 import 'feuille_micro_bloque.dart';
+import 'temoin_micro.dart' show BarresVoix, VoixLocale;
 import 'vue_seance.dart';
 
 /// Pilote (26/10/2026, C1, C2, C4) : les commandes posees sur la page (la
@@ -923,7 +925,7 @@ class _BoutonMicroState extends State<_BoutonMicro> {
     // en guidee) reste dit par l'indisponibilite (reconnexion) et par l'acte
     // lu.
     final String libelle = ouvert ? t.salle.microOuvert : t.salle.microCoupe;
-    return BoutonAppel(
+    final Widget bouton = BoutonAppel(
       key: const ValueKey<String>('bouton-micro'),
       focusNode: _focus,
       icone: ouvert ? AppIcons.micro : AppIcons.microCoupe,
@@ -939,6 +941,92 @@ class _BoutonMicroState extends State<_BoutonMicro> {
       nom: ouvert ? widget.nom : widget.nomCoupe ?? widget.nom,
       raccourci: widget.raccourci,
       onPress: vue.microBloque ? _ouvrirFeuille : widget.onMicro,
+    );
+    if (!ouvert) return bouton;
+    return TemoinBoutonMicro(rond: widget.nom == null, child: bouton);
+  }
+}
+
+/// SALLE-L14-L15 (PDF du 01/12 p. 2 : « ajouter un petit effet quand le micro
+/// est allume pour permettre de le voir d'un coup en plus de la couleur
+/// violette qui disparait ») : sur le bouton Micro ouvert, trois barres qui
+/// suivent la voix dans une pastille au coin, et, quand la personne parle, un
+/// anneau autour du bouton rond (comme Google Meet). Rien ne change de place ni
+/// de taille : la pastille et l'anneau sont peints par-dessus le bord. L'etat
+/// reste dit par le mot et l'icone (« Micro ouvert »), jamais par la couleur
+/// seule ; la pastille n'est pas lue (elle redirait le meme etat).
+class TemoinBoutonMicro extends StatelessWidget {
+  /// Pose le temoin sur [child] ; [rond] : le bouton est un disque (anneau).
+  const TemoinBoutonMicro({required this.child, this.rond = true, super.key});
+
+  /// Le bouton Micro.
+  final Widget child;
+
+  /// Vrai : le bouton est un disque, l'anneau en suit le bord.
+  final bool rond;
+
+  /// La pastille des barres (tests).
+  static const Key clePastille = ValueKey<String>('bouton-micro-voix');
+
+  /// L'anneau de la voix (tests).
+  static const Key cleAnneau = ValueKey<String>('bouton-micro-anneau');
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final Duration duree = AppMouvement.duree(context, AppMouvement.apparition);
+    return VoixLocale(
+      builder: (BuildContext _, bool parle) => Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          child,
+          if (rond)
+            PositionedDirectional(
+              start: -AppSpacing.xs,
+              top: -AppSpacing.xs,
+              end: -AppSpacing.xs,
+              bottom: -AppSpacing.xs,
+              child: IgnorePointer(
+                child: AnimatedOpacity(
+                  key: cleAnneau,
+                  opacity: parle ? 1 : 0,
+                  duration: duree,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: palette.surfaceSuccess.background,
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          PositionedDirectional(
+            top: -AppSpacing.xs,
+            end: -AppSpacing.xs,
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: DecoratedBox(
+                  key: clePastille,
+                  decoration: palette.surfaceSuccess.decoration(
+                    borderRadius: AppRadius.arrondiFull,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.xs),
+                    child: BarresVoix(
+                      couleur: palette.surfaceSuccess.onBackground,
+                      parle: parle,
+                      hauteur: AppSpacing.sm,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

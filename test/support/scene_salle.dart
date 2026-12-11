@@ -31,7 +31,11 @@ import 'mushaf_15l.dart' show surchargesMadina15;
 const String seanceScene = 's1';
 
 /// L'acces rendu par le serveur pour [role] (les tests d'entree le tiennent).
-AccesSalle accesScene(String role, {bool differee = false}) => AccesSalle(
+AccesSalle accesScene(
+  String role, {
+  bool differee = false,
+  bool moderer = false,
+}) => AccesSalle(
   urlServeur: 'wss://exemple.invalid',
   jeton: 'jeton.signe',
   nomSalle: 'r_0123456789abcdef0123456789abcdef',
@@ -43,6 +47,9 @@ AccesSalle accesScene(String role, {bool differee = false}) => AccesSalle(
     peutPublierDonnees: role == 'teacher',
     peutRecevoir: true,
     invisible: role == 'masked_controller',
+    // SALLE-L14-L15 : la capacite de conduire (arrivees et departs dans la
+    // barre), donnee par le serveur ; faux par defaut (tests anciens).
+    peutModerer: moderer,
   ),
   publicationDifferee: differee,
   expireLe: DateTime.now().add(const Duration(minutes: 10)),
@@ -94,6 +101,7 @@ List<Override> surchargesScene(
   EssaiMateriel? essai,
   ServicePreVol? preVol,
   ServiceVideo? video,
+  bool moderer = false,
 }) => <Override>[
   essaiMaterielProvider.overrideWithValue(essai ?? FauxEssaiMateriel()),
   sourceSessionProvider.overrideWithValue(
@@ -115,7 +123,10 @@ List<Override> surchargesScene(
   ),
   servicePreVolProvider.overrideWithValue(preVol ?? FauxServicePreVol()),
   serviceVideoProvider.overrideWithValue(
-    video ?? FauxServiceVideo(acces0: accesScene(role, differee: differee)),
+    video ??
+        FauxServiceVideo(
+          acces0: accesScene(role, differee: differee, moderer: moderer),
+        ),
   ),
   moteurSalleProvider.overrideWithValue(moteur),
   servicePresenceProvider.overrideWithValue(
@@ -202,6 +213,7 @@ Future<FauxMoteurSalle> monterScene(
   bool? cameraMoi,
   bool microMoi = false,
   InterfaceMode mode = InterfaceMode.standard,
+  bool moderer = false,
 }) async {
   fixerVueCapture(tester, taille, 1);
   if (mouvementReduit) {
@@ -214,7 +226,13 @@ Future<FauxMoteurSalle> monterScene(
   await tester.pumpWidget(
     hoteCapture(
       const SallePage(seanceId: seanceScene),
-      surcharges: surchargesScene(role, moteur, differee: differee, mode: mode),
+      surcharges: surchargesScene(
+        role,
+        moteur,
+        differee: differee,
+        mode: mode,
+        moderer: moderer,
+      ),
       themeMode: theme,
       interfaceMode: mode,
     ),
