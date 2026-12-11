@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart'
+    show BoxHitTestResult, HitTestEntry, RenderMetaData;
 
 import '../../core/coran/service_coran.dart';
 import '../../core/i18n/strings.g.dart';
@@ -316,8 +319,28 @@ class PageMadina15 extends StatefulWidget {
     this.hauteur,
     this.versetsSurlignes = const <String>{},
     this.pleineHauteur = false,
+    this.papier = false,
+    this.bornesEnMarge = false,
+    this.onVerset,
     super.key,
   });
+
+  /// MUSHAF-L18 (directeur, PDF du 01/12, p. 1 : « il faut que la page du
+  /// coran se detache un peu de l'arriere plan » ; « un cadre plus solide ») :
+  /// la page sur un papier clair (`surfaceRaised`), bord net, sans ombre, et
+  /// un cadre ferme sur les quatre cotes. Le lecteur seulement : la salle
+  /// garde son parchemin (`surfaceQuran`) et son cadre.
+  final bool papier;
+
+  /// MUSHAF-L18 (SPEC §4) : la mention du quart de hizb (« نصف الحزب ٤٧ »)
+  /// dans la marge exterieure, hors du cadre, a la hauteur de la ligne du
+  /// signe ۞, au lieu de la tete de page. Tablette et ordinateur : au
+  /// telephone, la marge est trop etroite, la mention reste dans la tete.
+  final bool bornesEnMarge;
+
+  /// MUSHAF-L19 : un verset touche, avec le rectangle du mot touche (a
+  /// l'ecran) ; `null` : la page ne reagit pas au toucher (salle).
+  final void Function(String verset, Rect ancre)? onVerset;
 
   /// S0.2d (directeur, 24/10/2026) : la page prend TOUTE la [hauteur] donnee
   /// (salle au telephone, « une page A4 = un ecran de smartphone ») :
@@ -346,6 +369,35 @@ class _EtatPageMadina15 extends State<PageMadina15> {
   List<LigneMesureeMadina15> _lignesMesurees() =>
       MesuresMadina15.de(widget.vue);
 
+  /// MUSHAF-L19 : un toucher sur la page. Le mot touche (son `MetaData`) dit
+  /// le verset ; un toucher entre deux mots ne choisit rien.
+  ///
+  /// Une ecoute pour la page entiere, et pas un `Pressable` par mot : `Pressable`
+  /// ne dit pas ou l'on a touche, et cent zones animees par page (un
+  /// controleur d'animation, un noeud de focus, une region de souris chacune)
+  /// alourdiraient la composition de chaque page, que MUSHAF-FLUIDE garde
+  /// legere. Le geste horizontal reste au feuilletage : un glisser n'est
+  /// jamais un toucher.
+  Offset? _pose;
+
+  void _surToucher(Offset global) {
+    final void Function(String verset, Rect ancre)? surVerset = widget.onVerset;
+    final RenderObject? racine = context.findRenderObject();
+    if (surVerset == null || racine is! RenderBox || !racine.hasSize) return;
+    final BoxHitTestResult resultat = BoxHitTestResult();
+    racine.hitTest(resultat, position: racine.globalToLocal(global));
+    for (final HitTestEntry entree in resultat.path) {
+      final Object cible = entree.target;
+      if (cible is RenderMetaData && cible.metaData is _VersetTouche) {
+        surVerset(
+          (cible.metaData as _VersetTouche).verset,
+          cible.localToGlobal(Offset.zero) & cible.size,
+        );
+        return;
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // SYNCHRO-SESSION (13/11/2026) : une place nulle, le temps d'une mise en
@@ -356,8 +408,11 @@ class _EtatPageMadina15 extends State<PageMadina15> {
       return const SizedBox.shrink();
     }
     final AppPalette palette = AppPalette.of(context);
-    // Le papier est la surface de l'application, l'encre celle de son texte.
-    final Color encre = palette.surfaceCanvas.onBackground;
+    // Le papier est la surface de l'application, l'encre celle de son texte ;
+    // sur le papier clair du lecteur (MUSHAF-L18), l'encre de ce papier.
+    final Color encre = widget.papier
+        ? palette.surfaceRaised.onBackground
+        : palette.surfaceCanvas.onBackground;
     final PageMushafVM vue = widget.vue;
     final List<LigneMesureeMadina15> mesures = _lignesMesurees();
 
@@ -394,16 +449,28 @@ class _EtatPageMadina15 extends State<PageMadina15> {
       hauteurPage: hauteurDePlace,
     );
     final double bande = cadre.epaisseur;
-    // Pas de bords lateraux : le cadre n'est qu'en haut et en bas.
-    const double lateral = 0;
+    // Sans papier, pas de bords lateraux : le cadre n'est qu'en haut et en
+    // bas. Sur le papier du lecteur, le cadre est ferme (MUSHAF-L18) : ses
+    // filets lateraux prennent une bande de chaque cote.
+    final double lateral = widget.papier ? bande : 0;
+    // La borne de marge (MUSHAF-L18) : une colonne hors du cadre, du cote
+    // exterieur de la page, quand la page commence un quart de hizb.
+    final _BorneMarge? borne = widget.bornesEnMarge
+        ? _BorneMarge.de(vue)
+        : null;
 
     // L'echelle : la largeur la fixe, sauf si la hauteur tient moins bien. Le
     // texte demande la hauteur de ses lignes (huit seulement pour les pages 1
     // et 2) ; le cadre, lui, est toujours celui de quinze lignes.
     final int lignes = vue.nombreLignes;
     final double largeurLogiquePage = reference + 2 * _tailleBase * _margeTexte;
+    // Reservee sur toute page du lecteur large, avec ou sans borne : deux pages
+    // en vis-a-vis gardent le meme corps.
+    final double margeBorne = widget.bornesEnMarge
+        ? _tailleBase * _largeurBorne
+        : 0;
     final double parLargeur =
-        (widget.largeur - 2 * lateral) / largeurLogiquePage;
+        (widget.largeur - 2 * lateral) / (largeurLogiquePage + margeBorne);
     final double hauteurNaturelle =
         2 * bande +
         (_fixesParCorps + lignesPageMadina15 * _hauteurLigne) *
@@ -450,7 +517,11 @@ class _EtatPageMadina15 extends State<PageMadina15> {
         children: <Widget>[
           Positioned.fill(
             child: ExcludeSemantics(
-              child: CadreMushaf(geometrie: cadre, couleur: violet),
+              child: CadreMushaf(
+                geometrie: cadre,
+                couleur: violet,
+                ferme: widget.papier,
+              ),
             ),
           ),
           Padding(
@@ -471,6 +542,7 @@ class _EtatPageMadina15 extends State<PageMadina15> {
                       vue: vue,
                       echelle: echelle,
                       palette: palette,
+                      sansHizb: borne != null,
                     ),
                   ),
                 ),
@@ -505,6 +577,7 @@ class _EtatPageMadina15 extends State<PageMadina15> {
                                 palette: palette,
                                 encre: encre,
                                 surlignes: widget.versetsSurlignes,
+                                onVerset: widget.onVerset,
                               ),
                             },
                           ),
@@ -537,26 +610,101 @@ class _EtatPageMadina15 extends State<PageMadina15> {
       ),
     );
 
+    final Widget feuille = widget.papier
+        ? DecoratedBox(
+            // Un papier pose, pas flottant : un filet net, aucune ombre.
+            decoration: BoxDecoration(
+              color: palette.surfaceRaised.background,
+              border: Border.fromBorderSide(
+                palette.borderResting.asBorderSide(),
+              ),
+            ),
+            child: page,
+          )
+        : page;
+    final Widget composee = !widget.bornesEnMarge
+        ? feuille
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            // La marge exterieure : a droite d'une page impaire, a gauche
+            // d'une page paire (sens physique, pas celui de la langue).
+            textDirection: TextDirection.ltr,
+            children: <Widget>[
+              if (vue.numero.isEven)
+                _ColonneBorne(
+                  borne: borne,
+                  largeur: margeBorne * echelle,
+                  hauteur: hauteurPage,
+                  haut:
+                      bande +
+                      corps * (0.25 + _hauteurEntete + 0.3) +
+                      (borne?.ligne ?? 0) * hauteurLigne,
+                  hauteurLigne: hauteurLigne,
+                  corps: corps,
+                  couleur: violet,
+                ),
+              feuille,
+              if (vue.numero.isOdd)
+                _ColonneBorne(
+                  borne: borne,
+                  largeur: margeBorne * echelle,
+                  hauteur: hauteurPage,
+                  haut:
+                      bande +
+                      corps * (0.25 + _hauteurEntete + 0.3) +
+                      (borne?.ligne ?? 0) * hauteurLigne,
+                  hauteurLigne: hauteurLigne,
+                  corps: corps,
+                  couleur: violet,
+                ),
+            ],
+          );
+
     // Une page est un dessin : la rosace elle-meme (son numero) ne suit pas
     // l'echelle de texte du systeme, ou la hauteur d'une ligne changerait.
-    return MediaQuery(
+    final Widget dessinee = MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: ColoredBox(
           color: palette.surfaceCanvas.background,
           child: widget.hauteur == null
-              ? Center(child: page)
+              ? Center(child: composee)
               : SizedBox(
                   // La place est partagee, pas la largeur : deux pages en
                   // vis-a-vis se touchent par la reliure, comme sur un livre.
                   height: widget.hauteur,
-                  child: Center(child: page),
+                  child: Center(child: composee),
                 ),
         ),
       ),
     );
+    if (widget.onVerset == null) return dessinee;
+    // Une ecoute des pointeurs, hors de l'arene des gestes : le feuilletage
+    // garde tout le glisser, exactement comme sans menu (MUSHAF-FLUIDE). Un
+    // toucher est un doigt leve la ou il s'est pose (sous le seuil du
+    // glisser) ; tout le reste est un glisser, qui ne choisit rien.
+    return Listener(
+      onPointerDown: (PointerDownEvent e) => _pose = e.position,
+      onPointerUp: (PointerUpEvent e) {
+        final Offset? pose = _pose;
+        _pose = null;
+        if (pose != null && (e.position - pose).distance < kTouchSlop) {
+          _surToucher(e.position);
+        }
+      },
+      onPointerCancel: (PointerCancelEvent _) => _pose = null,
+      child: dessinee,
+    );
   }
+}
+
+/// Le verset d'un mot, pour le toucher (MUSHAF-L19).
+@immutable
+class _VersetTouche {
+  const _VersetTouche(this.verset);
+
+  final String verset;
 }
 
 /// Le rapport hauteur sur largeur d'une page sans hauteur imposee : il ne sert
@@ -580,7 +728,10 @@ class _LigneTexte extends StatelessWidget {
     required this.palette,
     required this.encre,
     required this.surlignes,
+    this.onVerset,
   });
+
+  final void Function(String verset, Rect ancre)? onVerset;
 
   final LigneMesureeMadina15 mesure;
   final double largeurLogique;
@@ -593,10 +744,26 @@ class _LigneTexte extends StatelessWidget {
   /// Une fin de sourate plus courte que ce rapport reste courte et centree.
   static const double _seuilFinDeSourate = 0.88;
 
+  /// MUSHAF-L18 (diagnostic D4, correctif 3.2) : au-dela de cet ecart entre
+  /// deux mots (en corps), une ligne n'est plus ecartelee : elle reste courte
+  /// et centree, comme une fin de sourate.
+  static const double _ecartMaximal = 1.5;
+
+  /// Vrai quand justifier la ligne ecarterait ses mots de plus de
+  /// [_ecartMaximal] corps.
+  bool get _tropVide {
+    final int n = mesure.elements.length;
+    if (n < 2) return true;
+    final double somme =
+        mesure.largeurNaturelle - (n - 1) * _tailleBase * _ecartMinimal;
+    return (largeurLogique - somme) / (n - 1) > _tailleBase * _ecartMaximal;
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool centree =
         mesure.ligne.centree ||
+        _tropVide ||
         (mesure.ligne.termineLaSourate &&
             mesure.largeurNaturelle < largeurLogique * _seuilFinDeSourate);
     final TextStyle style = styleTexteMadina15(encre);
@@ -607,6 +774,7 @@ class _LigneTexte extends StatelessWidget {
           style: style,
           palette: palette,
           surligne: surlignes.contains(e.verset),
+          onVerset: onVerset,
         ),
     ];
     final Widget rangee = SizedBox(
@@ -640,7 +808,10 @@ class _Element extends StatelessWidget {
     required this.style,
     required this.palette,
     required this.surligne,
+    this.onVerset,
   });
+
+  final void Function(String verset, Rect ancre)? onVerset;
 
   final ElementLigneMadina15 element;
   final TextStyle style;
@@ -649,6 +820,19 @@ class _Element extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Widget dessin = _dessin();
+    final void Function(String verset, Rect ancre)? surVerset = onVerset;
+    if (surVerset == null) return dessin;
+    // MUSHAF-L19 : le mot porte son verset ; le toucher est lu par la page
+    // ([_EtatPageMadina15._surToucher]), une seule ecoute pour cent mots.
+    return MetaData(
+      metaData: _VersetTouche(element.verset),
+      behavior: HitTestBehavior.opaque,
+      child: dessin,
+    );
+  }
+
+  Widget _dessin() {
     if (element.numeroRosace != null) {
       return SizedBox(
         width: element.largeur,
@@ -773,14 +957,18 @@ class _EntetePage extends StatelessWidget {
     required this.vue,
     required this.echelle,
     required this.palette,
+    this.sansHizb = false,
   });
 
   final PageMushafVM vue;
   final double echelle;
   final AppPalette palette;
 
+  /// Vrai quand la mention du quart est dans la marge (MUSHAF-L18).
+  final bool sansHizb;
+
   String? _reperHizb() {
-    if (vue.quartsDebutes.isEmpty) return null;
+    if (sansHizb || vue.quartsDebutes.isEmpty) return null;
     final int q = vue.quartsDebutes.first;
     return ReperesMadina15.quartDeHizb(
       q,
@@ -891,4 +1079,112 @@ class _SemantiqueVersets extends StatelessWidget {
       ),
     );
   }
+}
+
+/// La largeur de la colonne de la borne de marge, en fraction du corps.
+const double _largeurBorne = 1.6;
+
+/// La borne de marge d'une page (MUSHAF-L18, SPEC §4) : la mention du quart
+/// de hizb qui commence sur la page, et la ligne ou la poser.
+@immutable
+class _BorneMarge {
+  const _BorneMarge({required this.texte, required this.ligne});
+
+  /// La mention, telle que l'edition l'ecrit (« نصف الحزب ٤٧ »).
+  final String texte;
+
+  /// L'index (0 a 14) de la ligne qui porte le signe ۞, ou, sans signe (un
+  /// quart qui commence avec une sourate), la premiere ligne de texte.
+  final int ligne;
+
+  static _BorneMarge? de(PageMushafVM vue) {
+    if (vue.quartsDebutes.isEmpty || vue.numero <= 2) return null;
+    final int q = vue.quartsDebutes.first;
+    int? index;
+    int? premierTexte;
+    for (int i = 0; i < vue.lignes.length; i++) {
+      final SectionLigne l = vue.lignes[i];
+      if (l.type != TypeLigneMushaf.texte) {
+        // Sans signe, le quart commence avec la sourate : sa premiere ligne
+        // de texte, apres le cartouche et la basmala (SPEC §4).
+        if (l.type == TypeLigneMushaf.enteteSourate) premierTexte = null;
+        continue;
+      }
+      premierTexte ??= i;
+      if (l.segments.any(
+        (SegmentVersetLigne s) => s.texte.contains('\u06DE'),
+      )) {
+        index = i;
+        break;
+      }
+    }
+    final int? ligne = index ?? premierTexte;
+    if (ligne == null) return null;
+    return _BorneMarge(
+      texte: ReperesMadina15.quartDeHizb(
+        q,
+        RosaceVerset.enChiffresArabes((q - 1) ~/ 4 + 1),
+      ),
+      ligne: ligne,
+    );
+  }
+}
+
+/// La colonne de la borne : hors du cadre, sans fond ni trait, la mention
+/// en face de sa ligne, dans le violet du cadre.
+class _ColonneBorne extends StatelessWidget {
+  const _ColonneBorne({
+    required this.borne,
+    required this.largeur,
+    required this.hauteur,
+    required this.haut,
+    required this.hauteurLigne,
+    required this.corps,
+    required this.couleur,
+  });
+
+  final _BorneMarge? borne;
+  final double largeur;
+  final double hauteur;
+  final double haut;
+  final double hauteurLigne;
+  final double corps;
+  final Color couleur;
+
+  @override
+  Widget build(BuildContext context) {
+    final _BorneMarge? b = borne;
+    if (b == null) return SizedBox(width: largeur, height: hauteur);
+    return _colonne(b);
+  }
+
+  Widget _colonne(_BorneMarge borne) => SizedBox(
+    width: largeur,
+    height: hauteur,
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: <Widget>[
+        PositionedDirectional(
+          start: 0,
+          end: 0,
+          top: haut,
+          child: Semantics(
+            label: borne.texte,
+            child: ExcludeSemantics(
+              child: Text(
+                // Un mot par ligne : la colonne est etroite.
+                borne.texte.replaceAll(' ', '\n'),
+                textAlign: TextAlign.center,
+                textScaler: TextScaler.noScaling,
+                style: AppTypography.mushaf15L(
+                  taille: corps * 0.5,
+                  interligne: 1.2,
+                ).copyWith(color: couleur),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

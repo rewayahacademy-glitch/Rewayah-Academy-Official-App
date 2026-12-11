@@ -5,13 +5,16 @@
 // constant. La cle de service ne sert qu'aux deux RPC du travailleur.
 //
 // ANNONCES-SERVEUR (21/11/2026) : au meme passage, et avant les courriels, les annonces generales en attente
-// sont traduites (fr, en, ar ; 10 s au plus). Un echec de la traduction n'arrete jamais les courriels.
+// sont traduites pour l'APPLICATION (la cloche : fr, en, ar ; 10 s au plus ; `_shared/annonces/`). Un echec de
+// cette traduction n'arrete jamais les courriels.
+//
+// COURRIELS-SANS-GOOGLE (directeur, 11/12/2026) : aucun courriel n'est traduit. Le chemin d'envoi ci-dessous
+// (rendre, composer, envoyer) n'importe aucun traducteur ; garde : `_shared/courriel/sans_google_test.ts`.
 
 import { clientService, json, refus } from '../_shared/clients.ts'
 import { composer } from '../_shared/courriel/gabarit.ts'
 import { rendre } from '../_shared/courriel/modeles.ts'
 import { porteLiberationReelle, preparerAdresseInvitee } from '../_shared/invitation/liberer_adresse.ts'
-import { traduireContenu } from '../_shared/courriel/traduction.ts'
 import { envoyer, lienUnClic } from '../_shared/courriel/transport.ts'
 import { type Bilan, traduireAnnonces } from '../_shared/annonces/traduire_annonces.ts'
 
@@ -77,13 +80,11 @@ Deno.serve(async (req) => {
         if ((await preparerAdresseInvitee(l.modele, l.donnees, l.a, liberation, l.langue)) === 'echec') {
           throw new Error('adresse invitee non preparee')
         }
-        // R-09 : dans la langue du destinataire, sinon l'anglais, puis le francais ; aucun courriel a modele
-        // n'est traduit automatiquement. Seul un message libre de la direction, ecrit dans une autre langue, l'est.
+        // COURRIELS-SANS-GOOGLE (11/12/2026) : un modele part dans la langue du destinataire (sinon l'anglais, puis
+        // le francais) ; un texte ecrit par une personne part dans sa langue d'ecriture, cadre dans celle du
+        // destinataire. Rien n'est traduit.
         const langue = l.langue ?? 'fr'
-        const r = rendre({ modele: l.modele, categorie: l.categorie, donnees: l.donnees, essentielle: l.essentielle }, langue)
-        const c = r.traduireDepuis
-          ? { ...(await traduireContenu(r.contenu, r.traduireDepuis, langue)), droiteAGauche: l.droite_a_gauche === true }
-          : r.contenu
+        const c = rendre({ modele: l.modele, categorie: l.categorie, donnees: l.donnees, essentielle: l.essentielle }, langue).contenu
         const { html, texte } = composer(c)
         const jeton = typeof l.donnees.jeton_desinscription === 'string' ? l.donnees.jeton_desinscription : null
         const envoi = await envoyer({

@@ -20,16 +20,20 @@ export interface Ligne {
 
 /// Une langue ecrite a la main : ses modeles, ses raisons, son libelle de
 /// desinscription. Le francais est la reference ; les autres langues
-/// s'enregistrent dans `LANGUES` (fichier `modeles.ts`). Une langue
-/// absente, ou un modele absent d'une langue, est traduit du francais a
-/// l'envoi (COURRIELS-2).
+/// s'enregistrent dans `LANGUES` (fichier `modeles.ts`). Aucune traduction
+/// automatique (COURRIELS-SANS-GOOGLE, 11/12/2026) : chaque modele est ecrit
+/// dans chaque langue (`modeles_parite_test.ts`) ; une langue absente du
+/// registre prend l'anglais, puis le francais.
 export interface LangueEcrite {
   modeles: Record<string, Fabrique>
   raisons: Record<string, string>
   desinscription: string
   droiteAGauche?: boolean
-  /// C4 : la ligne du guide de l'enseignant dans cette langue (absente : le francais, traduit a l'envoi).
+  /// C4 : la ligne du guide de l'enseignant dans cette langue.
   guide?: MotsGuide
+  /// COURRIELS-SANS-GOOGLE (11/12/2026) : la ligne du pied d'un message ecrit par une personne dans une autre
+  /// langue (`nomLangue` : le nom de cette langue dans la langue du destinataire, ou nul s'il est inconnu).
+  ecritEn: (nomLangue: string | null) => string
 }
 
 /// Les mots fixes d'une langue autour d'un message court.
@@ -327,4 +331,40 @@ export const GUIDE_FR: MotsGuide = {
 /// Le bloc du guide (un lien discret, jamais un second bouton : un seul geste principal par courriel).
 export function blocGuide(m: MotsGuide = GUIDE_FR): Bloc {
   return { type: 'lien', texte: m.texte, libelle: m.libelle, href: GUIDE }
+}
+
+/// COURRIELS-SANS-GOOGLE (directeur, 11/12/2026) : la langue d'ecriture d'un texte libre (annonce, message de la
+/// direction) quand le serveur ne la pose pas (`langue_source` absente), lue sur place, sans aucun service payant.
+/// L'arabe se reconnait a son ecriture ; le francais, l'anglais, l'espagnol et le portugais a leurs petits mots
+/// les plus frequents. Nul quand rien n'est sur : on ne dit alors jamais « ecrit en … ».
+const PETITS_MOTS: Record<string, readonly string[]> = {
+  fr: ['le', 'les', 'des', 'est', 'et', 'une', 'du', 'pour', 'dans', 'vous', 'nous', 'pas', 'sur', 'au', 'avec', 'ce',
+    'qui', 'votre', 'sont', 'cette'],
+  en: ['the', 'and', 'is', 'are', 'you', 'your', 'we', 'our', 'to', 'of', 'for', 'with', 'this', 'that', 'will', 'be',
+    'it', 'have', 'not', 'from'],
+  es: ['el', 'los', 'las', 'es', 'y', 'una', 'del', 'usted', 'su', 'con', 'por', 'está', 'muy', 'sus', 'pero', 'como',
+    'más', 'al', 'ustedes', 'esta'],
+  pt: ['o', 'os', 'é', 'e', 'uma', 'da', 'você', 'seu', 'sua', 'com', 'não', 'em', 'dos', 'das', 'mais', 'ao', 'na',
+    'nas', 'essa', 'vocês'],
+}
+
+export function langueDuTexte(texte: string): string | null {
+  const arabe = (texte.match(/[؀-ۿݐ-ݿࢠ-ࣿ]/g) ?? []).length
+  const latin = (texte.match(/[A-Za-zÀ-ÿ]/g) ?? []).length
+  if (arabe > 0 && arabe >= latin) return 'ar'
+  const mots = texte.toLowerCase().match(/[a-zà-ÿ]+/g) ?? []
+  const scores = Object.entries(PETITS_MOTS).map(([l, liste]) => [l, mots.filter((m) => liste.includes(m)).length] as const)
+    .sort((a, b) => b[1] - a[1])
+  const [premier, second] = scores
+  return premier[1] >= 3 && premier[1] >= 2 * second[1] ? premier[0] : null
+}
+
+/// Le nom d'une langue (`ar`) dans la langue `locale` (« arabe », « Arabic », « العربية ») ; nul si inconnu.
+export function nomDeLangue(code: string, locale: string): string | null {
+  try {
+    const nom = new Intl.DisplayNames([locale], { type: 'language' }).of(code)
+    return nom && nom !== code ? nom : null
+  } catch {
+    return null
+  }
 }

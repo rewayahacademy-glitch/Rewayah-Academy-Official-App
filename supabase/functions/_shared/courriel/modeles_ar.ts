@@ -588,4 +588,5 @@ export const ARABE: LangueEcrite = {
   desinscription: 'إيقاف تلقي هذه الرسائل',
   guide: GUIDE_AR,
   droiteAGauche: true,
+  ecritEn: (n) => n ? `كُتبت هذه الرسالة باللغة ${n}، وتصلك كما كُتبت.` : 'تصلك هذه الرسالة كما كُتبت، بلغتها الأصلية.',
 }

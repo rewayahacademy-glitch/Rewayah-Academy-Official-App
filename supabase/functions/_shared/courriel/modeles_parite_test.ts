@@ -1,13 +1,17 @@
-// R-09 (11/12/2026) : plus aucun courriel a modele ne passe par une traduction automatique. Ce test garde la
-// promesse : chaque modele du francais (la reference) existe en anglais et en arabe, avec les memes variables
-// (les cles de donnees lues), les memes liens et les memes types de blocs ; et une langue sans modele prend
-// l'anglais, puis le francais, jamais une traduction.
+// COURRIELS-SANS-GOOGLE (directeur, 11/12/2026 : « Pour les emails, on doit desactiver Google Traduction parce que ca
+// coute trop cher. Il faut preparer tous les scenarios, tous les templates. ») : plus aucun courriel ne passe par une
+// traduction automatique. Ce test garde la promesse : chaque modele du francais (la reference) existe dans chacune
+// des cinq langues ecrites (fr, en, ar, es, pt), avec les memes variables (les cles de donnees lues), les memes liens
+// et les memes types de blocs ; une langue absente du registre prend l'anglais ; un texte ecrit par une personne
+// garde sa langue d'ecriture.
 
 import { assert, assertEquals } from 'jsr:@std/assert@1'
 import { composer } from './gabarit.ts'
 import { LANGUES, modelesConnus, rendre } from './modeles.ts'
 
-const PRINCIPALES = ['fr', 'en', 'ar'] as const
+/// Les langues que l'application propose pour les courriels (`public.langues_communication`, migration
+/// 20261023140000) et qui sont ecrites a la main. Le pulaar (`ff`) y figure aussi, sans modele : il prend l'anglais.
+const ECRITES = ['fr', 'en', 'ar', 'es', 'pt'] as const
 
 // Des donnees assez riches pour que chaque branche d'un modele lise toutes ses variables.
 const RICHES: Record<string, unknown> = {
@@ -37,51 +41,94 @@ function variablesLues(langue: string, modele: string): string[] {
 
 const liens = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((x) => x[1]).sort()
 
-Deno.test('R-09 : chaque modele existe en francais, en anglais et en arabe', () => {
+Deno.test('parite : chaque modele existe dans chacune des cinq langues', () => {
+  assertEquals(Object.keys(LANGUES).sort(), [...ECRITES].sort())
   const manques: string[] = []
   for (const m of modelesConnus) {
-    for (const l of PRINCIPALES) if (typeof LANGUES[l].modeles[m] !== 'function') manques.push(`${l}:${m}`)
+    for (const l of ECRITES) if (typeof LANGUES[l].modeles[m] !== 'function') manques.push(`${l}:${m}`)
   }
   assertEquals(manques, [], `modeles manquants : ${manques.join(', ')}`)
+  // Aucune langue n'a de modele que le francais ignore.
+  for (const l of ECRITES) {
+    const en_trop = Object.keys(LANGUES[l].modeles).filter((m) => !modelesConnus.includes(m))
+    assertEquals(en_trop, [], `${l} : modeles inconnus du francais`)
+  }
 })
 
-Deno.test('R-09 : memes variables, memes liens, memes blocs que le francais', () => {
+Deno.test('parite : memes variables, memes liens, memes blocs que le francais, dans sa propre langue', () => {
   for (const m of modelesConnus) {
     const ref = variablesLues('fr', m)
     const base = { modele: m, categorie: 'classes', essentielle: false, donnees: { ...RICHES, langue_source: 'fr' } }
     const rf = composer(rendre(base, 'fr').contenu)
     const cf = rendre(base, 'fr').contenu
-    for (const l of ['en', 'ar'] as const) {
+    for (const l of ECRITES) {
       assertEquals(variablesLues(l, m), ref, `${l} ${m} : variables differentes du francais`)
       // Un message libre s'ecrit dans sa langue d'ecriture : on la donne ici egale a la langue demandee.
       const r = rendre({ ...base, donnees: { ...base.donnees, langue_source: l } }, l)
-      assertEquals(r.traduireDepuis, undefined, `${l} ${m} : jamais traduit`)
       assertEquals(r.contenu.langue, l, `${l} ${m} : langue du texte`)
+      assertEquals(r.contenu.noteLangue, undefined, `${l} ${m} : aucune note de langue`)
+      assertEquals(r.contenu.droiteAGauche === true, l === 'ar', `${l} ${m} : sens de lecture`)
       assertEquals(liens(composer(r.contenu).html), liens(rf.html), `${l} ${m} : liens`)
       assertEquals(r.contenu.blocs.map((b) => b.type), cf.blocs.map((b) => b.type), `${l} ${m} : blocs`)
       assert(r.contenu.sujet.trim() !== '' && r.contenu.titre.trim() !== '', `${l} ${m} : sujet et titre`)
+      assert(!JSON.stringify(r.contenu).includes('undefined'), `${l} ${m} : « undefined » dans le texte`)
     }
   }
 })
 
-Deno.test('R-09 : une langue sans modele prend l anglais, puis le francais, jamais une traduction', () => {
+Deno.test('parite : chaque langue a ses raisons, son lien de desinscription et sa ligne de langue', () => {
+  const categories = Object.keys(LANGUES.fr.raisons)
+  for (const l of ECRITES) {
+    for (const c of categories) assert((LANGUES[l].raisons[c] ?? '').length > 20, `${l} : raison ${c}`)
+    assert(LANGUES[l].desinscription.length > 5, `${l} : desinscription`)
+    assert(LANGUES[l].ecritEn('X').includes('X') && LANGUES[l].ecritEn(null).length > 20, `${l} : ligne de langue`)
+  }
+})
+
+Deno.test('une langue absente du registre prend l anglais, jamais une traduction', () => {
   for (const m of modelesConnus) {
-    for (const l of ['es', 'pt', 'ff', 'de']) {
-      const r = rendre({ modele: m, categorie: 'classes', essentielle: false, donnees: { ...RICHES, langue_source: 'fr' } }, l)
-      if (m === 'message_libre' || m === 'nouvelles') continue
-      assertEquals(r.traduireDepuis, undefined, `${l} ${m}`)
-      const attendue = LANGUES[l]?.modeles[m] ? l : 'en'
-      assertEquals(r.contenu.langue, attendue, `${l} ${m}`)
-      assertEquals(r.contenu.noteTraduction, undefined, `${l} ${m}`)
+    if (m === 'message_libre' || m === 'nouvelles') continue
+    for (const l of ['ff', 'de', 'sw']) {
+      const r = rendre({ modele: m, categorie: 'classes', essentielle: false, donnees: { ...RICHES } }, l)
+      assertEquals(r.contenu.langue, 'en', `${l} ${m}`)
+      assertEquals(r.contenu.noteLangue, undefined, `${l} ${m}`)
     }
   }
 })
 
-Deno.test('R-09 : seuls les messages libres de la direction gardent une traduction', () => {
-  const libre = (modele: string, source: string) =>
-    rendre({ modele, categorie: 'direction', essentielle: true, donnees: { sujet: 'S', corps: 'C', langue_source: source } }, 'en')
+Deno.test('un texte ecrit par une personne garde sa langue ; le cadre suit le destinataire', () => {
+  const libre = (modele: string, donnees: Record<string, unknown>, langue: string) =>
+    rendre({ modele, categorie: 'direction', essentielle: true, donnees }, langue).contenu
   for (const m of ['message_libre', 'nouvelles']) {
-    assertEquals(libre(m, 'fr').traduireDepuis, 'fr', m)
-    assertEquals(libre(m, 'en').traduireDepuis, undefined, m)
+    // Meme langue : aucune ligne de langue.
+    const meme = libre(m, { sujet: 'Hi', corps: 'Hello.', langue_source: 'en' }, 'en')
+    assertEquals([meme.langue, meme.noteLangue], ['en', undefined], m)
+    // Ecrit en arabe, lu en francais : corps arabe de droite a gauche, cadre francais.
+    const ar = libre(m, { sujet: 'إعلان', corps: 'تبدأ الدراسة يوم الاثنين.', langue_source: 'ar' }, 'fr')
+    assertEquals(ar.langue, 'ar', m)
+    assertEquals(ar.droiteAGauche, true, m)
+    assertEquals(ar.blocs, [{ type: 'texte', texte: 'تبدأ الدراسة يوم الاثنين.' }], m)
+    assertEquals(ar.raison, LANGUES.fr.raisons.direction, m)
+    assertEquals(ar.libelleDesinscription, LANGUES.fr.desinscription, m)
+    assertEquals(ar.noteLangue, 'Ce message a été écrit en arabe ; il vous est envoyé tel quel.', m)
+    // Pour chaque destinataire ecrit : la ligne de langue dans SA langue.
+    for (const l of ECRITES) {
+      const c = libre(m, { sujet: 'S', corps: 'La rentrée est lundi.', langue_source: l === 'fr' ? 'en' : 'fr' }, l)
+      assertEquals(c.noteLangue, LANGUES[l].ecritEn(new Intl.DisplayNames([l], { type: 'language' }).of(l === 'fr' ? 'en' : 'fr') ?? null), `${m} ${l}`)
+      assertEquals(c.raison, LANGUES[l].raisons.direction, `${m} ${l}`)
+    }
   }
+})
+
+Deno.test('langue d ecriture absente : lue sur place (arabe, francais, anglais, espagnol, portugais), sinon inconnue', () => {
+  const lu = (corps: string, langue = 'fr') =>
+    rendre({ modele: 'message_libre', categorie: 'nouvelles', essentielle: true, donnees: { sujet: '', corps } }, langue).contenu
+  assertEquals(lu('السلام عليكم، تبدأ الدراسة يوم الاثنين بإذن الله.').langue, 'ar')
+  assertEquals(lu('Les cours reprennent lundi pour tous les élèves de la classe et nous vous attendons.', 'en').langue, 'fr')
+  assertEquals(lu('Classes start again on Monday for all the students and we are waiting for you.').langue, 'en')
+  assertEquals(lu('Las clases vuelven el lunes para todos los alumnos y usted está invitado con su familia.').langue, 'es')
+  assertEquals(lu('As aulas voltam na segunda-feira e você é bem-vindo com a sua família e os seus filhos.').langue, 'pt')
+  // Rien de sur : aucune ligne de langue (jamais « ecrit en … » au hasard), cadre et balise dans la langue du lecteur.
+  const inconnu = lu('OK', 'es')
+  assertEquals([inconnu.langue, inconnu.noteLangue], ['es', undefined])
 })
