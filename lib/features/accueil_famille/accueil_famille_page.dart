@@ -61,15 +61,9 @@ import '../../core/widgets/skeleton.dart';
 import '../acces_finance/acces_finance.dart'
     show BandeauPlace, OuvertureSeances, accesEleveProvider, ouvertureSeances;
 import '../acces_finance/carte_acces_finance.dart';
-import '../attente_classe/carte_suivi_attente.dart';
-import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
 import '../classe_tuteur/rejoindre_avec_eleve.dart';
-import '../consentements/consentement_observation_page.dart';
 import '../foyer/foyer_second_adulte.dart';
 import '../foyer/invitation_conjoint.dart' show invitationRecueProvider;
-import '../presentation_tuteur/demandes_presentation_page.dart'
-    show CarteDemandePresentation;
-import '../suivi_demandes/carte_suivi_demandes.dart';
 import '../suivi_foyer/bloc_compte_rendu.dart' show compteRenduFamilleProvider;
 import 'ancre_horloge_serveur.dart';
 import 'bandeau_blocage.dart';
@@ -81,9 +75,9 @@ import 'carte_classe_seance.dart';
 import 'feuille_autre_appareil.dart';
 import 'ligne_bibliotheque_classe.dart';
 import 'ligne_derniere_seance.dart';
-import 'ligne_whatsapp_famille.dart';
 import 'liste_preparation.dart';
 import 'parcours_du_profil_choisi.dart';
+import 'pile_a_faire.dart';
 import 'salle_rejoignable.dart';
 
 /// La classe courante d'un eleve (contrat K6), `null` s'il n'en a pas.
@@ -154,6 +148,14 @@ class AccueilFamillePage extends ConsumerStatefulWidget {
   /// Le lien discret « Utiliser un autre appareil » du titulaire sans appareil
   /// jumele (jamais une alerte).
   static const Key autreAppareilKey = Key('tuteur.accueil.autreAppareil');
+
+  /// Le corps de l'Accueil (carte, pile « A faire », derniere seance,
+  /// finances), a toute largeur : une colonne ou deux (L2).
+  static const Key corpsKey = Key('tuteur.accueil.corps');
+
+  /// Largeur minimale (texte 100 %) de la colonne de droite (pile « A faire »
+  /// et « Avant le prochain cours ») pour que les deux colonnes s'ouvrent.
+  static const double largeurMinColonneAFaire = 300;
 
   /// Le squelette de la page, tant que les lectures de la porte ne sont pas
   /// toutes arrivees.
@@ -576,15 +578,10 @@ class _CorpsAccueilA extends ConsumerWidget {
     if (sansClasse) {
       return contenuProfil(selecteur, <Widget>[
         Ecart.vXl,
-        const CarteSuiviAttente(
-          chemins: CheminsAttente.tuteur,
-          repli: CarteSuiviDemandes(),
-        ),
-        const CarteDemandePresentation(),
-        // L9 : les comptes d'avant l'accord des visites y sont conduits.
-        const InviteConsentementObservation(),
-        // WHATSAPP-FAMILLE (23/11/2026) : les comptes sans numero le donnent ici.
-        const LigneWhatsappFamille(),
+        // L2 : ce qui attend un geste (demande, presentation, accord des
+        // visites, WhatsApp) vit dans la pile « A faire », jamais empile
+        // au-dessus de la carte.
+        const PileAFaire(),
         // CL-SANS-PROF (03/12/2026) : place dans une classe qui attend son
         // enseignant, l'eleve a sa classe ; « Aucune classe » serait faux.
         // Sur ordinateur, la carte prend la place de la carte de la classe
@@ -684,6 +681,50 @@ class _CorpsAccueilA extends ConsumerWidget {
         ? prochaine
         : AsyncValue<SeanceFamille?>.data(coursDuMoment);
 
+    // D6 et R8 (24/10/2026) : salle ouverte ou seance en direct, la tache
+    // immediate est d'y entrer ; le bouton reste dans sa propre carte, au-dessus
+    // de celle de la seance (jamais un bouton dans la carte-lien, DASH-TUT-CTA
+    // ; L2, question ouverte F-15 du 04/12 non tranchee). L'alerte d'acces ou
+    // d'appareil, elle, ouvre la pile « A faire » (L2, R2 et R9).
+    final Widget? actionSeance = rejoindre
+        ? AppCard(
+            key: AccueilFamillePage.rejoindreKey,
+            marge: compact ? AppSpacing.lg : AppSpacing.xxl,
+            child: BoutonRejoindreAvecEleve(
+              // `parSeance` n'est vrai qu'avec une seance.
+              seance: seanceOuverte!,
+              eleve: profil,
+              // C1-FENETRE : de T-20 a T-5, « Essayer la camera et le micro ».
+              essai: !salle.reellementOuverte(maintenantServeurUtc),
+            ),
+          )
+        : salle.parClasse
+        ? AppCard(
+            key: AccueilFamillePage.rejoindreKey,
+            marge: compact ? AppSpacing.lg : AppSpacing.xxl,
+            child: BoutonRejoindreClasseAvecEleve(
+              // `parClasse` n'est vrai qu'avec une Classe et son horloge.
+              groupeId: groupeId!,
+              sessionId: horlogeClasse!.sessionId,
+              eleve: profil,
+              essai: !salle.reellementOuverte(maintenantServeurUtc),
+            ),
+          )
+        : null;
+    // Lot (B), 02/11/2026 : seances fermees pour paiement, la famille lit
+    // pourquoi et peut payer d'ici (bandeau existant, « Payer »).
+    final Widget? alerte = actionSeance != null
+        ? null
+        : bandeauPlace ??
+              (blocage
+                  ? BandeauBlocage(
+                      prenom: profil.prenom,
+                      onConnecter: () =>
+                          routeur.go(Routes.appairerPour(eleveId)),
+                    )
+                  : null);
+    final Widget? bandeau = actionSeance ?? alerte;
+
     // PHOTOS-B : la photo vient de `photoPersonneProvider`, jamais de la cle
     // copiee dans le profil ; posee ailleurs, elle apparait ici sans recharger.
     final Widget carte = CarteClasseSeance(
@@ -742,40 +783,6 @@ class _CorpsAccueilA extends ConsumerWidget {
       debutDerniereUtc: derniere.value?.debutUtc,
     );
 
-    final Widget? bandeau = rejoindre
-        ? AppCard(
-            key: AccueilFamillePage.rejoindreKey,
-            marge: compact ? AppSpacing.lg : AppSpacing.xxl,
-            child: BoutonRejoindreAvecEleve(
-              // `parSeance` n'est vrai qu'avec une seance.
-              seance: seanceOuverte!,
-              eleve: profil,
-              // C1-FENETRE : de T-20 a T-5, « Essayer la camera et le micro ».
-              essai: !salle.reellementOuverte(maintenantServeurUtc),
-            ),
-          )
-        : salle.parClasse
-        ? AppCard(
-            key: AccueilFamillePage.rejoindreKey,
-            marge: compact ? AppSpacing.lg : AppSpacing.xxl,
-            child: BoutonRejoindreClasseAvecEleve(
-              // `parClasse` n'est vrai qu'avec une Classe et son horloge.
-              groupeId: groupeId!,
-              sessionId: horlogeClasse!.sessionId,
-              eleve: profil,
-              essai: !salle.reellementOuverte(maintenantServeurUtc),
-            ),
-          )
-        // Lot (B), 02/11/2026 : seances fermees pour paiement, la famille lit
-        // pourquoi et peut payer d'ici (bandeau existant, « Payer »).
-        : bandeauPlace ??
-              (blocage
-                  ? BandeauBlocage(
-                      prenom: profil.prenom,
-                      onConnecter: () =>
-                          routeur.go(Routes.appairerPour(eleveId)),
-                    )
-                  : null);
     final Widget? autreAppareil = lienAutreAppareil && bandeau == null
         ? Align(
             alignment: AlignmentDirectional.centerStart,
@@ -830,87 +837,104 @@ class _CorpsAccueilA extends ConsumerWidget {
       onPress: () => routeur.go(Routes.ficheEleveSousPage(eleveId, 'finances')),
     );
 
-    // BENTO-2 : la grille Bento partagee, disposition de DASH_STRATEGIE.md
-    // §3.4. Le blocage, s'il existe, d'abord et en large ; la classe et sa
-    // prochaine seance, puis « Avant le prochain cours », en grandes tuiles
-    // cote a cote sur quatre colonnes ; la derniere seance en large. Chaque
-    // tuile garde la hauteur de son contenu ; sur telephone, une colonne.
-    // BENTO-2b : cote a cote seulement si chaque moitie offre
-    // [largeurMinCarteClasse] x echelle du texte (grille de 736 px x echelle,
-    // ecran de 864 px a texte 100 %) ; sinon (tablette de 600 a 863 px,
-    // texte agrandi) la carte et « Avant le prochain cours » passent en
-    // pleine largeur, comme avant BENTO-2. La ligne « 18:10 | Duree 45 min »
-    // se protege en plus elle-meme (BENTO-2c, `BlocSeance`).
+    // L2 (maquettes famille, accueil.html) : sur ordinateur, deux colonnes ;
+    // a gauche la carte de la seance (qui porte le temporaire) et la
+    // Bibliotheque, a droite la pile « A faire » et « Avant le prochain
+    // cours » ; dessous, la derniere seance et les finances. Sur telephone,
+    // une colonne, dans cet ordre. Les deux colonnes ne s'ouvrent que si la
+    // carte de la classe garde [largeurMinCarteClasse] x echelle du texte
+    // (BENTO-2b) ; sinon tout s'empile, comme sur tablette etroite.
     final double marge = compact ? AppSpacing.lg : AppSpacing.xxl;
     final double echelle = MediaQuery.textScalerOf(context).scale(1);
+    final Widget colonneSeance = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (actionSeance != null) ...<Widget>[
+          LumiereAutour(
+            nature:
+                lumierePourFamille(signaux, MotifFamille.acces) ??
+                lumierePourFamille(signaux, MotifFamille.salle),
+            // Pleine largeur : sinon la lueur, calee sur la tuile, se voit a
+            // cote d'une carte plus etroite.
+            child: SizedBox(width: double.infinity, child: actionSeance),
+          ),
+          Ecart.vLg,
+        ],
+        carte,
+        // PROFILS P2 : la Bibliotheque, sous la classe du profil choisi.
+        const LigneBibliothequeClasse(),
+      ],
+    );
+    final Widget pile = PileAFaire(
+      alerte: alerte == null
+          ? null
+          : LumiereAutour(
+              nature:
+                  lumierePourFamille(signaux, MotifFamille.acces) ??
+                  lumierePourFamille(signaux, MotifFamille.salle),
+              child: SizedBox(width: double.infinity, child: alerte),
+            ),
+    );
+    final Widget cartePreparation = LumiereAutour(
+      nature: lumierePourFamille(signaux, MotifFamille.preparer),
+      child: AppCard(marge: marge, child: preparation),
+    );
+    final Widget colonnePreparation = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[pile, cartePreparation],
+    );
+    final Widget colonneDerniere = LumiereAutour(
+      nature: lumierePourFamille(signaux, MotifFamille.cahier),
+      child: AppCard(marge: marge, child: derniereSeance),
+    );
     return contenuProfil(selecteurAvec(horlogeClasse), <Widget>[
       Ecart.vXl,
-      const CarteSuiviAttente(
-        chemins: CheminsAttente.tuteur,
-        repli: CarteSuiviDemandes(),
-      ),
-      const CarteDemandePresentation(),
-      // L9 : les comptes d'avant l'accord des visites y sont conduits.
-      const InviteConsentementObservation(),
-      // WHATSAPP-FAMILLE (23/11/2026) : les comptes sans numero le donnent ici.
-      const LigneWhatsappFamille(),
       LayoutBuilder(
         builder: (BuildContext _, BoxConstraints contraintes) {
-          final bool coteACote =
-              (contraintes.maxWidth - GrilleBento.ecart) / 2 >=
-              largeurMinCarteClasse * math.max(1, echelle);
-          final EtendueBento? pleine = coteACote
-              ? null
-              : const EtendueBento(4, 1);
-          return GrilleBento(
-            hauteurContenu: true,
-            tuiles: <TuileBento>[
-              if (bandeau != null)
-                TuileBento(
-                  etendue: EtendueBento.large,
-                  etendueLarge: const EtendueBento(4, 1),
-                  child: LumiereAutour(
-                    nature:
-                        lumierePourFamille(signaux, MotifFamille.acces) ??
-                        lumierePourFamille(signaux, MotifFamille.salle),
-                    // Pleine largeur : sinon la lueur, calee sur la tuile,
-                    // se voit a cote d'une carte plus etroite (« Rejoindre »
-                    // est une carte au contenu).
-                    child: SizedBox(width: double.infinity, child: bandeau),
-                  ),
-                ),
-              TuileBento(
-                etendue: EtendueBento.grande,
-                etendueLarge: pleine,
-                // PROFILS P2 : la Bibliotheque, sous la classe du profil choisi.
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[carte, const LigneBibliothequeClasse()],
-                ),
+          // Gauche 3/5, droite 2/5 : la carte garde la plus grande place, et la
+          // colonne de droite garde de quoi lire sa pile (BENTO-2b).
+          final double utile = contraintes.maxWidth - GrilleBento.ecart;
+          final bool colonnes =
+              utile * 2 / 5 >= AccueilFamillePage.largeurMinColonneAFaire * math.max(1, echelle);
+          if (!colonnes) {
+            return Column(
+              key: AccueilFamillePage.corpsKey,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                colonneSeance,
+                Ecart.vXl,
+                colonnePreparation,
+                Ecart.vXl,
+                colonneDerniere,
+                Ecart.vXl,
+                finances,
+              ],
+            );
+          }
+          return Column(
+            key: AccueilFamillePage.corpsKey,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(flex: 3, child: colonneSeance),
+                  const SizedBox(width: GrilleBento.ecart),
+                  Expanded(flex: 2, child: colonnePreparation),
+                ],
               ),
-              TuileBento(
-                etendue: EtendueBento.grande,
-                etendueLarge: pleine,
-                child: LumiereAutour(
-                  nature: lumierePourFamille(signaux, MotifFamille.preparer),
-                  child: AppCard(marge: marge, child: preparation),
-                ),
-              ),
-              TuileBento(
-                etendue: EtendueBento.large,
-                etendueLarge: const EtendueBento(4, 1),
-                child: LumiereAutour(
-                  nature: lumierePourFamille(signaux, MotifFamille.cahier),
-                  child: AppCard(marge: marge, child: derniereSeance),
-                ),
-              ),
-              // Pleine largeur, apres la derniere seance : jamais cote a
-              // cote avec une carte de meme taille.
-              TuileBento(
-                etendue: EtendueBento.large,
-                etendueLarge: const EtendueBento(4, 1),
-                child: finances,
+              Ecart.vXl,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(flex: 3, child: colonneDerniere),
+                  const SizedBox(width: GrilleBento.ecart),
+                  Expanded(flex: 2, child: finances),
+                ],
               ),
             ],
           );
