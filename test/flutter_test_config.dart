@@ -22,6 +22,7 @@ import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/page_differee.dart';
 import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart'
     show delaisReprisePageParDefaut;
+import 'package:rewayah_academy/core/vivant/entree/praxis_pancarte.dart';
 import 'package:rewayah_academy/core/widgets/halo_lumiere.dart';
 import 'package:rewayah_academy/core/widgets/scene_attente.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/routes_demandes_creneaux.dart';
@@ -42,6 +43,10 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // VISAGES (12/11/2026) : la lumiere de l'orateur ondule tant que la
   // personne parle ; dans la suite, ses vagues restent posees (meme raison).
   HaloLumiere.boucleVoix = false;
+  // PRAXIS-PANCARTE (11/12/2026) : Praxis balance sa pancarte tant que
+  // l'attente dure ; dans la suite, il la tient levee, immobile (meme
+  // raison). Le test du composant rallume la boucle.
+  PraxisPancarte.boucle = false;
   // CHARGEMENT-CODE-1 (revue finale du 04/12, point A) : une page du Coran
   // qui echoue n'est pas relue toute seule dans la suite ; l'echec se dit
   // tout de suite, et aucun minuteur de reprise ne survit a un test. Les tests

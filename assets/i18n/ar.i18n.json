@@ -1040,6 +1040,15 @@
     }
   },
   "salle": {
+    "pancarte": {
+      "premierArrive": "أنت أول من وصل.",
+      "premierArriveTutoie": "أنت أول من وصل.",
+      "enseignantBientot": "سيصل معلمك قريبًا.",
+      "enseignantBientotTutoie": "سيصل معلمك قريبًا.",
+      "elevesPasEncore": "لم يصل طلابك إلى الحصة بعد",
+      "observation": "أنت تتابع الحصة.",
+      "observationDetail": "يبقى الميكروفون والكاميرا مغلقين."
+    },
     "scenePause": {
       "titre": "الحصة في استراحة",
       "titrePriere": "استراحة الصلاة",
