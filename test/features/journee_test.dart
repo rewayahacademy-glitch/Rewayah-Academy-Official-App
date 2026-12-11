@@ -32,7 +32,6 @@ import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/video/pre_vol.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
-import 'package:rewayah_academy/core/widgets/grille_bento.dart';
 import 'package:rewayah_academy/core/widgets/halo_lumiere.dart';
 import 'package:rewayah_academy/core/widgets/pastille_etat_seance.dart';
 import 'package:rewayah_academy/core/widgets/point_rappel.dart';
@@ -1935,7 +1934,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('mobile : une colonne, A terminer sous Ma journee', (
+    // L10 : sur mobile, la pile (seance, A terminer) passe avant le volet
+    // d'appui (Ma journee, Alertes utiles).
+    testWidgets('mobile : une colonne, A terminer avant Ma journee', (
       WidgetTester tester,
     ) async {
       await journeeComplete(tester, const Size(390, 2400));
@@ -1945,7 +1946,7 @@ void main() {
       final double yCahiers = tester
           .getTopLeft(find.text(t.enseignant.journee.aTerminer))
           .dy;
-      expect(yCahiers, greaterThan(yJournee));
+      expect(yCahiers, lessThan(yJournee));
       expect(tester.takeException(), isNull);
     });
 
@@ -2052,10 +2053,9 @@ void main() {
     void verifier(WidgetTester tester) {
       final Finder entree = find.byType(EntreeCommunaute);
       expect(entree, findsOneWidget);
-      final GrilleBento grille = tester.widget<GrilleBento>(
-        find.byType(GrilleBento),
-      );
-      expect(grille.tuiles.length, lessThanOrEqualTo(4));
+      // L10 : la page n'a plus de grille ; ses blocs sont la carte, « Ma
+      // journee », « A terminer » et « Alertes utiles » (K-42).
+      expect(find.byType(EntreeCommunaute), findsOneWidget);
       // Le plus proche parent est la colonne de « Ma journee ».
       expect(
         find.descendant(
@@ -2096,10 +2096,7 @@ void main() {
       // prouverait rien.
       expect(find.text(t.enseignant.journee.aTerminer), findsOneWidget);
       expect(find.text(t.enseignant.journee.alertesUtiles), findsOneWidget);
-      expect(
-        tester.widget<GrilleBento>(find.byType(GrilleBento)).tuiles.length,
-        4,
-      );
+      expect(find.text(t.enseignant.journee.maJournee), findsOneWidget);
       verifier(tester);
     });
 

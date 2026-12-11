@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/dossier/whatsapp_famille.dart';
 import '../../core/i18n/pays_du_fuseau.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/mouvement/apparition_douce.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -32,32 +33,34 @@ class LigneWhatsappFamille extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final EtatWhatsapp? etat = ref.watch(monWhatsappProvider).value;
     if (etat == null || !etat.possible || etat.numero != null) {
-      return const SizedBox.shrink();
+      return const ApparitionPresence(child: null);
     }
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    return Padding(
-      key: cleLigne,
-      padding: const EdgeInsets.only(top: AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          LienFleche(
-            libelle: t.whatsapp.accueilLigne,
-            onPress: () => AppBottomSheet.ouvrir<void>(
-              context,
-              titre: t.whatsapp.titreFeuille,
-              constructeur: (BuildContext _) => const _FeuilleWhatsapp(),
+    return ApparitionPresence(
+      child: Padding(
+        key: cleLigne,
+        padding: const EdgeInsets.only(top: AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            LienFleche(
+              libelle: t.whatsapp.accueilLigne,
+              onPress: () => AppBottomSheet.ouvrir<void>(
+                context,
+                titre: t.whatsapp.titreFeuille,
+                constructeur: (BuildContext _) => const _FeuilleWhatsapp(),
+              ),
             ),
-          ),
-          Text(
-            t.whatsapp.accueilPourquoi,
-            style: palette.inkMuted.applyTo(
-              textes.bodySmall ?? const TextStyle(),
+            Text(
+              t.whatsapp.accueilPourquoi,
+              style: palette.inkMuted.applyTo(
+                textes.bodySmall ?? const TextStyle(),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

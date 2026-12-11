@@ -421,7 +421,10 @@ void main() {
     final Finder colonne = find.byWidgetPredicate(
       (Widget w) =>
           w is ConstrainedBox &&
-          w.constraints.maxWidth == AppPage.largeurReglages,
+          // L13 : Remplacements pose ses cartes sur deux colonnes, donc sa
+          // colonne bornee est plus large (RemplacementsPage.largeurPage).
+          (w.constraints.maxWidth == AppPage.largeurReglages ||
+              w.constraints.maxWidth == RemplacementsPage.largeurPage),
     );
     for (final MapEntry<String, (Widget, List<_Etat>)> page in pages.entries) {
       testWidgets(page.key, (WidgetTester tester) async {
