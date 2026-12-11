@@ -33,6 +33,8 @@ class Creneau {
     // (FUSEAU-IDENTITE-PRO, garde-cap, 12/11/2026 ; il disait Paris).
     fuseau: json['timezone_iana'] as String,
     poseLe: DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal(),
+    // HORAIRES-MINUTES-FIN : un creneau pris d'une classe porte sa minute ; une ligne de weekly_availability n'en a pas (0).
+    minute: (json['minute_local'] as num?)?.toInt() ?? 0,
   );
 
   /// Jour ISO, 1 pour lundi.
