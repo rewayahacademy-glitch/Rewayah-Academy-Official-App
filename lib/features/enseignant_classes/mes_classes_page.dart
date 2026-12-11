@@ -553,13 +553,16 @@ String? _etape(ClasseListee l) {
 }
 
 /// La teinte d'identite d'une Classe : stable (FNV-1a sur son identifiant),
-/// prise parmi les teintes d'identite pastel (claires en theme clair ; en
-/// theme sombre, toutes, deja sourdes).
+/// prise parmi les teintes d'identite pastel (les plus douces, en clair comme en
+/// sombre).
 AppColorPair _teinteClasse(AppPalette palette, String cle) {
   final List<AppColorPair> douces = <AppColorPair>[
     for (final AppColorPair c in palette.teintesIdentite)
-      if (palette.estSombre ||
-          HSLColor.fromColor(c.background).lightness >= 0.8)
+      // Meme douceur que le lilas et le peche : clair 0,88 et plus ; sombre
+      // 0,2 au plus.
+      if (palette.estSombre
+          ? HSLColor.fromColor(c.background).lightness <= 0.2
+          : HSLColor.fromColor(c.background).lightness >= 0.88)
         c,
   ];
   final List<AppColorPair> source = douces.isEmpty
