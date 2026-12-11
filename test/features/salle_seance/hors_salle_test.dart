@@ -215,9 +215,10 @@ void main() {
       final BancHorsSalle b = await monterHorsSalle(tester);
       b.moteur.bloquerSon(bloque: true);
       await tester.pumpAndSettle();
-      // Sur la salle, c'est la salle qui le dit, une fois.
+      // Sur la salle, aucune carte (SALLE-1B, T01) : le toucher relance le
+      // son en silence ; l'avis ne vient que si le son reste muet apres lui.
       expect(find.byKey(BandeauSonBloqueHorsSalle.cle), findsNothing);
-      expect(find.byKey(SallePage.sonBloqueKey), findsOneWidget);
+      expect(find.byKey(SallePage.sonBloqueKey), findsNothing);
 
       await reduireSalle(tester, b);
       expect(find.byKey(BandeauSonBloqueHorsSalle.cle), findsOneWidget);
