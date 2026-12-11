@@ -21878,7 +21878,7 @@ class Traductions$enseignant$revenus$fr {
 	String get partielleCourte => '4. Une présence courte compte absente';
 
 	/// fr: 'Un élève connecté moins de {minutes} minutes compte absent : moitié si son mois est payé, rien sinon.'
-	String partielleCourteDetail({required Object minutes}) => 'Un élève connecté moins de ${minutes} minutes compte absent : moitié si son mois est payé, rien sinon.';
+	String partielleCourteDetail({required Object minutes}) => 'Un élève connecté moins de ${minutes} minutes compte absent : moitié si son mois est payé, rien sinon.';
 
 	/// fr: '5. Une classe où personne ne vient'
 	String get classeVide => '5. Une classe où personne ne vient';
@@ -78825,7 +78825,7 @@ extension on Traductions {
 			'enseignant.revenus.seanceClasseAucunEleve' => 'Aucun élève n\'est venu. Rien n\'est dû : aucun élève n\'est à jour de son mois.',
 			'enseignant.revenus.seanceDecidee' => 'Montant fixé par la direction.',
 			'enseignant.revenus.partielleCourte' => '4. Une présence courte compte absente',
-			'enseignant.revenus.partielleCourteDetail' => ({required Object minutes}) => 'Un élève connecté moins de ${minutes} minutes compte absent : moitié si son mois est payé, rien sinon.',
+			'enseignant.revenus.partielleCourteDetail' => ({required Object minutes}) => 'Un élève connecté moins de ${minutes} minutes compte absent : moitié si son mois est payé, rien sinon.',
 			'enseignant.revenus.classeVide' => '5. Une classe où personne ne vient',
 			'enseignant.revenus.classeVideDetail' => ({required Object minutes}) => 'La séance est due seulement si vous étiez dans la salle à l\'heure et y êtes resté au moins ${minutes} minutes. Elle ne compte alors que pour les élèves dont le mois est payé, à moitié.',
 			'enseignant.revenus.partielle' => '4. Une présence en partie compte',

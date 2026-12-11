@@ -11551,7 +11551,7 @@
       "seanceClasseAucunEleve": "Aucun élève n'est venu. Rien n'est dû\u00a0: aucun élève n'est à jour de son mois.",
       "seanceDecidee": "Montant fixé par la direction.",
       "partielleCourte": "4. Une présence courte compte absente",
-      "partielleCourteDetail": "Un élève connecté moins de {minutes} minutes compte absent : moitié si son mois est payé, rien sinon.",
+      "partielleCourteDetail": "Un élève connecté moins de {minutes} minutes compte absent : moitié si son mois est payé, rien sinon.",
       "classeVide": "5. Une classe où personne ne vient",
       "classeVideDetail": "La séance est due seulement si vous étiez dans la salle à l'heure et y êtes resté au moins {minutes} minutes. Elle ne compte alors que pour les élèves dont le mois est payé, à moitié.",
       "partielle": "4. Une présence en partie compte",
