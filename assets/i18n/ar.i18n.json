@@ -12093,7 +12093,8 @@
   "pin": {
     "titre": "أدخل رمزك",
     "erreur": "هذا الرمز غير مطابق",
-    "effacer": "مسح"
+    "effacer": "مسح",
+    "clavier": "اكتب رمزك أو المس الأرقام"
   },
   "enfant": {
     "titre": "إضافة ملف طالب",
@@ -12432,6 +12433,7 @@
     "finAjouterDetail": "هل يرغب شخص آخر من الأسرة في التعلم؟",
     "finAjouterProfil": "إضافة ملف طالب",
     "ageQuestion": "كم عمر ⁨{prenom}⁩؟",
+    "ageQuestionSoi": "كم عمرك؟",
     "ageRaison": "العمر يحدد مدة الحصص وعدد الطلاب في الفصل. لا نطلب تاريخ الميلاد: يكفي العمر بالسنوات.",
     "ageAide": "اختر العمر بالسنوات من القائمة، كما عند إضافة الملف.",
     "ageSansTranche": "لا يوجد فصل مخصص لهذا العمر حاليًا. يمكن لفريق الأكاديمية توجيهكم.",
@@ -12441,6 +12443,7 @@
     "lieuRaison": "نستخدمها فقط لنعرض لك المواعيد بتوقيتك المحلي. لا نطلب أبدًا موقعك الدقيق، ولا تغادر هذه الإجابة ملفك.",
     "lieuSuggere": "مقترح حسب توقيت جهازك",
     "niveauQuestion": "أين وصل ⁨{prenom}⁩ اليوم؟",
+    "niveauQuestionSoi": "أين وصلت اليوم؟",
     "niveauRaison": "إجابتك توجّه المقترحات الأولى. لا تحدد المستوى الرسمي: تحدده الأكاديمية بعد لقاء مع معلم.",
     "niveauDebutLettres": "نبدأ بالحروف",
     "niveauLettresAvecAide": "الحروف معروفة، والقراءة تحتاج إلى مساعدة",
@@ -12490,15 +12493,19 @@
     "refusEnregistre": "تم التسجيل. سنعلمك إن فُتح موعد مناسب.",
     "etatAPersonnaliser": "مسار للتخصيص",
     "etatAPersonnaliserDetail": "بعض الأسئلة، ولن نعرض لك إلا ما يناسب ⁨{prenom}⁩.",
+    "etatAPersonnaliserDetailSoi": "بعض الأسئلة، ولن نعرض لك إلا ما يناسبك.",
     "etatHoraireAChoisir": "موعد للاختيار",
     "etatHoraireAChoisirDetail": "المواعيد المفتوحة لـ⁨{prenom}⁩ بانتظارك.",
     "etatHoraireAChoisirDetailSoi": "المواعيد المفتوحة بانتظارك.",
     "etatOffreIndisponible": "هذا الموعد لم يعد مقترحًا",
     "etatOffreIndisponibleDetail": "سُحب الموعد المختار لـ⁨{prenom}⁩ قبل تكوين فصل. اختر موعدًا آخر: لم يضِع شيء.",
+    "etatOffreIndisponibleDetailSoi": "سُحب الموعد الذي اخترته قبل تكوين فصل. اختر موعدًا آخر: لم يضِع شيء.",
     "etatDiagnosticRequis": "التفضيل محفوظ",
     "etatDiagnosticRequisDetail": "بقي لقاء مع معلم لتحديد مستوى ⁨{dePrenom}⁩. ستقترح عليك الأكاديمية موعدًا.",
+    "etatDiagnosticRequisDetailSoi": "بقي لقاء مع معلم لتحديد مستواك. ستقترح عليك الأكاديمية موعدًا.",
     "etatDiagnosticEnAttente": "الموعد مجدول",
     "etatDiagnosticEnAttenteDetail": "لقاء مجدول لتحديد مستوى ⁨{dePrenom}⁩.",
+    "etatDiagnosticEnAttenteDetailSoi": "لقاء مجدول لتحديد مستواك.",
     "etatClasseEnFormation": "الفصل قيد التكوين",
     "etatClasseEnFormationDetail(param=minimum)": {
       "zero": "يبدأ الفصل دون حد أدنى من الطلاب. سنعلمك بمجرد تأكيده.",
@@ -12511,6 +12518,7 @@
     "etatClasseEnFormationDetailSansMinimum": "يبدأ الفصل ابتداءً من عدد معين من الطلاب. سنعلمك بمجرد تأكيده.",
     "etatClasseConfirmee": "الفصل مؤكَّد",
     "etatClasseConfirmeeDetail": "تكوّن فصل ⁨{dePrenom}⁩. ستجد حصصه في مساحته.",
+    "etatClasseConfirmeeDetailSoi": "تكوّن فصلك. ستجد حصصه في مساحتك.",
     "fuseauChange": "تغيّر مكانك منذ هذا الاختيار",
     "fuseauChangeDetail": "الموعد نفسه عند الأكاديمية، لكنه لم يعد يقع في الساعة نفسها عندك. تحقّق من أنه ما زال يناسبك.",
     "voirHoraires": "عرض المواعيد",

@@ -189,22 +189,26 @@ String detailEtape(
   required int? minimumLancement,
   bool soi = false,
 }) => switch (etape) {
-  EtapeParcours.aPersonnaliser => t.parcours.etatAPersonnaliserDetail(
-    prenom: prenom,
-  ),
+  EtapeParcours.aPersonnaliser =>
+    soi
+        ? t.parcours.etatAPersonnaliserDetailSoi
+        : t.parcours.etatAPersonnaliserDetail(prenom: prenom),
   EtapeParcours.horaireAChoisir =>
     soi
         ? t.parcours.etatHoraireAChoisirDetailSoi
         : t.parcours.etatHoraireAChoisirDetail(prenom: prenom),
-  EtapeParcours.offreIndisponible => t.parcours.etatOffreIndisponibleDetail(
-    prenom: prenom,
-  ),
-  EtapeParcours.diagnosticRequis => t.parcours.etatDiagnosticRequisDetail(
-    dePrenom: deDevant(prenom),
-  ),
-  EtapeParcours.diagnosticEnAttente => t.parcours.etatDiagnosticEnAttenteDetail(
-    dePrenom: deDevant(prenom),
-  ),
+  EtapeParcours.offreIndisponible =>
+    soi
+        ? t.parcours.etatOffreIndisponibleDetailSoi
+        : t.parcours.etatOffreIndisponibleDetail(prenom: prenom),
+  EtapeParcours.diagnosticRequis =>
+    soi
+        ? t.parcours.etatDiagnosticRequisDetailSoi
+        : t.parcours.etatDiagnosticRequisDetail(dePrenom: deDevant(prenom)),
+  EtapeParcours.diagnosticEnAttente =>
+    soi
+        ? t.parcours.etatDiagnosticEnAttenteDetailSoi
+        : t.parcours.etatDiagnosticEnAttenteDetail(dePrenom: deDevant(prenom)),
   // Le minimum vient d'`app_config` par `regles_academie()`, jamais d'une
   // constante ecrite ici : il change par decision d'exploitation. Tant que
   // la regle n'est pas encore chargee, ne rien affirmer sur un chiffre
@@ -213,9 +217,10 @@ String detailEtape(
     minimumLancement == null
         ? t.parcours.etatClasseEnFormationDetailSansMinimum
         : t.parcours.etatClasseEnFormationDetail(minimum: minimumLancement),
-  EtapeParcours.groupeConfirme => t.parcours.etatClasseConfirmeeDetail(
-    dePrenom: deDevant(prenom),
-  ),
+  EtapeParcours.groupeConfirme =>
+    soi
+        ? t.parcours.etatClasseConfirmeeDetailSoi
+        : t.parcours.etatClasseConfirmeeDetail(dePrenom: deDevant(prenom)),
 };
 
 /// La tranche d'age qui couvre [age], parmi les [cohortes] rendues par le
