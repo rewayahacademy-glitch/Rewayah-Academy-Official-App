@@ -5,6 +5,7 @@
 // famille mene a chacun de ses eleves.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -155,6 +156,23 @@ void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
   group('lecture du serveur', () {
+    test('HORAIRES-MINUTES-FIN : la minute du creneau est lue (18:30)', () {
+      final Map<String, dynamic> j =
+          jsonDecode(jsonEncode(_json)) as Map<String, dynamic>;
+      final List<dynamic> classes = j['classes'] as List<dynamic>;
+      final Map<String, dynamic> creneau =
+          ((classes.single as Map<String, dynamic>)['creneaux']
+                      as List<dynamic>)
+                  .single
+              as Map<String, dynamic>;
+      creneau
+        ..['heure'] = 18
+        ..['minute'] = 30;
+      final FicheEleveDirection f = FicheEleveDirection.depuisJson(j)!;
+      expect(f.classes.single.creneaux.single.heure, 18);
+      expect(f.classes.single.creneaux.single.minute, 30);
+    });
+
     test('lit chaque section, sans rien inventer', () {
       final FicheEleveDirection f = FicheEleveDirection.depuisJson(_json)!;
       expect(f.libelle, 'Yasmine Benali');
@@ -162,6 +180,11 @@ void main() {
       expect(f.tuteur?.matricule, 'RA-26-4001');
       expect(f.admission?.age, 9);
       expect(f.classes.single.creneaux.single.heure, 20);
+      expect(
+        f.classes.single.creneaux.single.minute,
+        0,
+        reason: 'sans minute dans la reponse : heure pleine',
+      );
       expect(f.classes.single.enseignant, 'Salma Idrissi');
       expect(f.presences.total, 3);
       expect(f.presences.dernieres, hasLength(1));

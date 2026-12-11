@@ -621,7 +621,7 @@ class _SectionClasse extends ConsumerWidget {
               jour: cr.jour.clamp(1, 7),
               heure: cr.heure,
               fuseau: c.fuseau,
-            )),
+            ), minute: cr.minute),
             chiffres: true,
           ),
         );
