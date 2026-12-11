@@ -135,6 +135,10 @@ void main(List<String> arguments) {
     'wrap-filtres',
     'case-recomposee',
     'cadre-defilant',
+    'retour-en-dur',
+    'detail-sans-pile',
+    'etat-appel-unique',
+    'composant-non-registre',
   };
   final String? filtre = arguments
       .where((String a) => a.startsWith('--regle='))
@@ -200,6 +204,18 @@ void main(List<String> arguments) {
   }
   if (regles.contains('bouton-recompose')) {
     violations.addAll(_boutonsRecomposes());
+  }
+  if (regles.contains('retour-en-dur')) {
+    violations.addAll(_retoursEnDur());
+  }
+  if (regles.contains('detail-sans-pile')) {
+    violations.addAll(_detailsSansPile());
+  }
+  if (regles.contains('etat-appel-unique')) {
+    violations.addAll(_etatsAppelRecomposes());
+  }
+  if (regles.contains('composant-non-registre')) {
+    violations.addAll(_composantsHorsRegistre());
   }
   if (regles.contains('selecteur-theme-recompose')) {
     violations.addAll(_selecteursThemeRecomposes());
@@ -658,6 +674,231 @@ List<Violation> _cadresDefilants() {
     }
   }
   return v;
+}
+
+// --- GARDE-FOUS-COHERENCE (11/12/2026) -------------------------------------
+//
+// Quatre controles de source ajoutes par le lot GARDE-FOUS-COHERENCE. Comme
+// les autres, ils ne corrigent rien : l'existant est fige dans
+// `tool/revue_socle.txt` (qui ne fait que retrecir) et seul un cas nouveau
+// rougit.
+
+/// L'argument `onRetour:` d'un ecran.
+final RegExp _argumentRetour = RegExp(r'\bonRetour\s*:');
+
+/// Un `go(` de GoRouter (`context.go(`, `GoRouter.of(context).go(`,
+/// `routeur?.go(`).
+final RegExp _appelGo = RegExp(r'\.go\s*\(');
+
+/// Le bon outil du retour (`lib/core/router/retour_bureau.dart`).
+final RegExp _outilRetour = RegExp(r'\bretour(?:Logique)?Bureau\b');
+
+/// Vrai pour un fichier de `lib/features/admin*` (le bureau de la direction a
+/// son propre contrat de navigation, BUREAU-NAV du 20/11/2026).
+bool _estAdmin(String chemin) =>
+    RegExp(r'(?:^|/)lib/features/admin[^/]*/').hasMatch(chemin);
+
+/// `retour-en-dur` : un `onRetour:` dont le corps fait `.go(` vers une
+/// adresse fixe, au lieu de [retourBureau] / [retourLogiqueBureau]. Un `go`
+/// ne depile rien : la page d'en dessous (ses filtres, sa position) est
+/// perdue, et le retour du navigateur rouvre la page fermee. Hors
+/// `lib/features/admin*`.
+List<Violation> _retoursEnDur() {
+  final List<Violation> v = <Violation>[];
+  for (final File f in _sourcesFeatures()) {
+    final String chemin = f.path.replaceAll(r'\', '/');
+    if (_estAdmin(chemin)) continue;
+    final String t = _sansCommentaires(f);
+    for (final RegExpMatch m in _argumentRetour.allMatches(t)) {
+      final String corps = _argument(t, m.end);
+      if (!_appelGo.hasMatch(corps) || _outilRetour.hasMatch(corps)) continue;
+      v.add(
+        Violation(
+          chemin,
+          _ligneDe(t, m.start),
+          'retour-en-dur',
+          'onRetour: ${corps.replaceAll(RegExp(r'\s+'), ' ').trim()}',
+        ),
+      );
+    }
+  }
+  return v;
+}
+
+/// Une adresse de detail : un constructeur d'adresse a identifiant
+/// (`Routes.classePour(`, `Routes.adminFilPour(`...), hors
+/// `Routes.racinePour(` (une racine de role n'est pas un detail), ou une
+/// chaine qui interpole un identifiant apres une barre (`'$liste/$id'`,
+/// `'/x/${e.id}'`).
+final RegExp _adresseDetail = RegExp(
+  r'\bRoutes\.(?!racinePour\b)\w+Pour\s*\(|'
+  r"""['"][^'"]*/\$\{?[A-Za-z_]""",
+);
+
+/// `detail-sans-pile` : un detail (sous-page avec un identifiant) ouvert par
+/// `.go(` au lieu de `.push(`. Heuristique de source, documentee ici :
+///
+/// - on lit l'argument de chaque `.go(` de `lib/features` ;
+/// - c'est un detail s'il construit une adresse par un `Routes.xxxPour(`
+///   (sauf `racinePour`) ou par une chaine qui interpole un identifiant apres
+///   une barre ;
+/// - un `.go(` pose dans un `onRetour:` releve de `retour-en-dur`, pas d'ici.
+///
+/// Ce que la regle ne voit pas : une adresse de detail calculee ailleurs et
+/// passee par une variable (`go(cible)`), et un `go` legitime vers un detail
+/// (lien profond, redirection apres creation) : ce dernier entre au socle
+/// avec sa raison. Un `go` vide la pile : le retour ne ramene plus a la
+/// liste d'ou l'on vient (contrat BUREAU-NAV §4).
+List<Violation> _detailsSansPile() {
+  final List<Violation> v = <Violation>[];
+  for (final File f in _sourcesFeatures()) {
+    final String chemin = f.path.replaceAll(r'\', '/');
+    final String t = _sansCommentaires(f);
+    final List<(int, int)> retours = <(int, int)>[
+      for (final RegExpMatch m in _argumentRetour.allMatches(t))
+        (m.end, m.end + _argument(t, m.end).length),
+    ];
+    for (final RegExpMatch m in _appelGo.allMatches(t)) {
+      if (retours.any(((int, int) r) => m.start >= r.$1 && m.start < r.$2)) {
+        continue;
+      }
+      final String adresse = _argument(t, m.end);
+      if (!_adresseDetail.hasMatch(adresse)) continue;
+      v.add(
+        Violation(
+          chemin,
+          _ligneDe(t, m.start),
+          'detail-sans-pile',
+          'go(${adresse.replaceAll(RegExp(r'\s+'), ' ').trim()})',
+        ),
+      );
+    }
+  }
+  return v;
+}
+
+/// Les deux seuls fichiers qui choisissent la couleur d'un etat d'appel
+/// (micro, camera, tableau) : `TonAppel` et `TonTuileSalle`.
+const Set<String> _fichiersEtatAppel = <String>{
+  'lib/core/widgets/bouton_icone.dart',
+  'lib/core/widgets/commande_salle.dart',
+};
+
+/// Un etat de micro, de camera ou de tableau (`microOuvert`, `cameraEteinte`,
+/// `_microOuvertEntendu`, `tableauOuvert`...).
+final RegExp _etatAppel = RegExp(
+  r'\b\w*(?:[mM]icro|[cC]amera|[tT]ableau|[mM]ic|[cC]am)'
+  r'(?:Ouvert|Ouverte|Coupe|Coupee|Actif|Active|Allume|Allumee|Eteint|'
+  r'Eteinte|Ferme|Fermee|Montre)\w*',
+);
+
+/// Les couleurs que `TonAppel` donne aux etats (sombre neutre, violet de
+/// marque, rouge de Quitter).
+final RegExp _couleurEtatAppel = RegExp(
+  r'\.(?:surfaceInverse|surfacePrimary|surfaceAlert)\b',
+);
+
+/// Une couleur choisie d'apres l'etat, juste avant elle : ternaire, `if`,
+/// branche de `switch`.
+final RegExp _choixSurEtat = RegExp(r'(?:\?[^?;]*$)|(?:=>\s*$)');
+
+/// `etat-appel-unique` (decision du directeur du 25/10/2026, lot salle 3
+/// §1.2) : la couleur d'un etat de micro, de camera ou de tableau ne se
+/// choisit que dans `TonAppel` ([BoutonIcone]) et `TonTuileSalle`
+/// ([CommandeSalle]) ; et `eteintEnRouge: true` est interdit : le rouge est
+/// reserve a « Quitter ».
+///
+/// Heuristique : hors des deux fichiers, une des trois couleurs d'etat
+/// (`surfaceInverse`, `surfacePrimary`, `surfaceAlert`) precedee, dans la
+/// meme instruction (300 caracteres au plus), d'une condition qui nomme un
+/// etat d'appel (`microOuvert ? ... :`, `if (cameraEteinte)`,
+/// `microCoupe => ...`).
+List<Violation> _etatsAppelRecomposes() {
+  final List<Violation> v = <Violation>[];
+  for (final File f in _sourcesLib()) {
+    final String chemin = f.path.replaceAll(r'\', '/');
+    if (_fichiersEtatAppel.contains(chemin)) continue;
+    final String t = _sansCommentaires(f);
+    for (final RegExpMatch m in RegExp(
+      r'\beteintEnRouge\s*:\s*true\b',
+    ).allMatches(t)) {
+      v.add(
+        Violation(
+          chemin,
+          _ligneDe(t, m.start),
+          'etat-appel-unique',
+          'eteintEnRouge: true (rouge reserve a Quitter, 25/10/2026)',
+        ),
+      );
+    }
+    for (final RegExpMatch m in _couleurEtatAppel.allMatches(t)) {
+      int debut = (m.start - 300).clamp(0, t.length);
+      final int borne = t.lastIndexOf(RegExp(r'[;{}]'), m.start);
+      if (borne >= debut) debut = borne + 1;
+      final String avant = t.substring(debut, m.start);
+      final RegExpMatch? etat = _etatAppel.allMatches(avant).lastOrNull;
+      if (etat == null) continue;
+      final String apresEtat = avant.substring(etat.start);
+      final bool choisi =
+          _choixSurEtat.hasMatch(
+            apresEtat.split(RegExp(r'[,(]\s*\w+\s*:')).last,
+          ) ||
+          RegExp(r'\bif\s*\(').hasMatch(avant.substring(0, etat.start));
+      if (!choisi) continue;
+      v.add(
+        Violation(
+          chemin,
+          _ligneDe(t, m.start),
+          'etat-appel-unique',
+          '${etat.group(0)} -> ${m.group(0)!.substring(1)} : TonAppel ou '
+              'TonTuileSalle',
+        ),
+      );
+    }
+  }
+  return v;
+}
+
+/// Le registre des composants partages (un chemin par ligne, trie ; `#`
+/// commente).
+const String _fichierRegistreComposants = 'tool/registre_composants.txt';
+
+/// `composant-non-registre` : tout fichier de `lib/core/widgets/` est
+/// inscrit au registre ; une ligne du registre qui ne nomme plus aucun
+/// fichier est aussi une violation (le registre dit vrai). Ajouter un
+/// composant, c'est l'ecrire au registre dans la meme PR, apres avoir
+/// cherche s'il n'en existe pas deja un qui fait la meme chose (lib/CLAUDE.md,
+/// « on les ameliore, on n'en recree pas »).
+List<Violation> _composantsHorsRegistre() {
+  final File registre = File(_fichierRegistreComposants);
+  final Set<String> inscrits = registre.existsSync()
+      ? registre
+            .readAsLinesSync()
+            .map((String l) => l.trim())
+            .where((String l) => l.isNotEmpty && !l.startsWith('#'))
+            .toSet()
+      : <String>{};
+  final Set<String> presents = Directory('lib/core/widgets')
+      .listSync(recursive: true)
+      .whereType<File>()
+      .map((File f) => f.path.replaceAll(r'\', '/'))
+      .toSet();
+  return <Violation>[
+    for (final String p in presents.difference(inscrits).toList()..sort())
+      Violation(
+        p,
+        1,
+        'composant-non-registre',
+        'absent de $_fichierRegistreComposants',
+      ),
+    for (final String p in inscrits.difference(presents).toList()..sort())
+      Violation(
+        _fichierRegistreComposants,
+        1,
+        'composant-non-registre',
+        '$p : inscrit, mais aucun fichier',
+      ),
+  ];
 }
 
 String _sansCommentaires(File f) => f
