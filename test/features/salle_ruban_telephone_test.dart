@@ -48,9 +48,9 @@ import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
 
 import '../capture/outil_capture.dart';
 import '../support/harnais.dart';
-import '../support/scene_salle.dart' show commandesVisibles;
 import '../support/mushaf_15l.dart'
     show chargerPoliceMadina15, surchargesMadina15;
+import '../support/scene_salle.dart' show commandesVisibles;
 import '../teaching_core/e/faux/faux_classe.dart';
 
 const String _seance = 's1';

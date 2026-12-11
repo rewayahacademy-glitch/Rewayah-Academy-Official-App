@@ -22,9 +22,9 @@ import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 
 import '../capture/outil_capture.dart';
+import '../teaching_core/e/faux/faux_classe.dart';
 import 'harnais.dart';
 import 'mushaf_15l.dart' show surchargesMadina15;
-import '../teaching_core/e/faux/faux_classe.dart';
 
 const String seanceScene = 's1';
 

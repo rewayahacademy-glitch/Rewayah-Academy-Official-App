@@ -37,9 +37,9 @@ import '../../capture/outil_capture.dart';
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart';
-import '../../support/scene_salle.dart' show commandesVisibles;
 import '../../support/mushaf_15l.dart'
     show chargerPoliceMadina15, surchargesMadina15;
+import '../../support/scene_salle.dart' show commandesVisibles;
 import '../../teaching_core/e/faux/faux_classe.dart';
 
 AccesSalle _acces(String role, {bool donnees = true}) => AccesSalle(

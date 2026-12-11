@@ -43,9 +43,9 @@ import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart'
 import '../capture/outil_capture.dart';
 import '../support/garde_interface.dart';
 import '../support/harnais.dart';
-import '../support/scene_salle.dart' show commandesVisibles;
 import '../support/mushaf_15l.dart'
     show chargerPoliceMadina15, surchargesMadina15;
+import '../support/scene_salle.dart' show commandesVisibles;
 import '../teaching_core/e/faux/faux_classe.dart';
 
 AccesSalle _acces(String role) => AccesSalle(
