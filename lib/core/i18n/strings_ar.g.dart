@@ -23537,7 +23537,7 @@ class _Traductions$admin$chiffres$entonnoirEtapes$ar extends Traductions$admin$c
 	@override String get qLecture => 'قراءة القرآن';
 	@override String get qMemorise => 'القدر المحفوظ';
 	@override String get qDetail => 'الأجزاء أو السور';
-	@override String get qObjectif => 'الهدف';
+	@override String get qObjectif => 'هدف المتعلّم';
 	@override String get qDepart => 'نقطة البداية';
 	@override String get qLangue => 'لغة الشرح';
 	@override String get qLangueSecours => 'اللغة البديلة';
@@ -44585,7 +44585,7 @@ extension on TraductionsAr {
 			'admin.chiffres.entonnoirEtapes.qLecture' => 'قراءة القرآن',
 			'admin.chiffres.entonnoirEtapes.qMemorise' => 'القدر المحفوظ',
 			'admin.chiffres.entonnoirEtapes.qDetail' => 'الأجزاء أو السور',
-			'admin.chiffres.entonnoirEtapes.qObjectif' => 'الهدف',
+			'admin.chiffres.entonnoirEtapes.qObjectif' => 'هدف المتعلّم',
 			'admin.chiffres.entonnoirEtapes.qDepart' => 'نقطة البداية',
 			'admin.chiffres.entonnoirEtapes.qLangue' => 'لغة الشرح',
 			'admin.chiffres.entonnoirEtapes.qLangueSecours' => 'اللغة البديلة',

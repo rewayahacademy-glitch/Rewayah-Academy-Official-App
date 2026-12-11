@@ -20962,7 +20962,7 @@ class _Traductions$admin$chiffres$entonnoirEtapes$en extends Traductions$admin$c
 	@override String get qLecture => 'Qur\'an reading';
 	@override String get qMemorise => 'Part memorised';
 	@override String get qDetail => 'Juz or surahs';
-	@override String get qObjectif => 'Goal';
+	@override String get qObjectif => 'Learner\'s goal';
 	@override String get qDepart => 'Starting point';
 	@override String get qLangue => 'Language of explanations';
 	@override String get qLangueSecours => 'Fallback language';
@@ -42523,7 +42523,7 @@ extension on TraductionsEn {
 			'admin.chiffres.entonnoirEtapes.qLecture' => 'Qur\'an reading',
 			'admin.chiffres.entonnoirEtapes.qMemorise' => 'Part memorised',
 			'admin.chiffres.entonnoirEtapes.qDetail' => 'Juz or surahs',
-			'admin.chiffres.entonnoirEtapes.qObjectif' => 'Goal',
+			'admin.chiffres.entonnoirEtapes.qObjectif' => 'Learner\'s goal',
 			'admin.chiffres.entonnoirEtapes.qDepart' => 'Starting point',
 			'admin.chiffres.entonnoirEtapes.qLangue' => 'Language of explanations',
 			'admin.chiffres.entonnoirEtapes.qLangueSecours' => 'Fallback language',

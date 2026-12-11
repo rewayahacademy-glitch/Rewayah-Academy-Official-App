@@ -43705,8 +43705,8 @@ class Traductions$admin$chiffres$entonnoirEtapes$fr {
 	/// fr: 'Juz ou sourates'
 	String get qDetail => 'Juz ou sourates';
 
-	/// fr: 'Objectif'
-	String get qObjectif => 'Objectif';
+	/// fr: 'Objectif de l'apprenant'
+	String get qObjectif => 'Objectif de l\'apprenant';
 
 	/// fr: 'Point de départ'
 	String get qDepart => 'Point de départ';
@@ -77184,7 +77184,7 @@ extension on Traductions {
 			'admin.chiffres.entonnoirEtapes.qLecture' => 'Lecture du Coran',
 			'admin.chiffres.entonnoirEtapes.qMemorise' => 'Part mémorisée',
 			'admin.chiffres.entonnoirEtapes.qDetail' => 'Juz ou sourates',
-			'admin.chiffres.entonnoirEtapes.qObjectif' => 'Objectif',
+			'admin.chiffres.entonnoirEtapes.qObjectif' => 'Objectif de l\'apprenant',
 			'admin.chiffres.entonnoirEtapes.qDepart' => 'Point de départ',
 			'admin.chiffres.entonnoirEtapes.qLangue' => 'Langue des explications',
 			'admin.chiffres.entonnoirEtapes.qLangueSecours' => 'Langue de secours',
