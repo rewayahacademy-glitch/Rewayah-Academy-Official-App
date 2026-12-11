@@ -365,7 +365,9 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
                   Ecart.hXs,
                   Flexible(
                     child: Text(
-                      k.attenteDepassee(heures: '${d.alerteHeures}'),
+                      LibellesGroupe.insecable(
+                        k.attenteDepassee(heures: '${d.alerteHeures}'),
+                      ),
                       style: AppPalette.of(context).inkAlert.applyTo(
                         Theme.of(context).textTheme.bodyMedium ??
                             const TextStyle(),

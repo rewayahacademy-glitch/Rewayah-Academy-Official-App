@@ -363,6 +363,7 @@ class _FeuilleGesteDirectionEtat extends State<FeuilleGesteDirection> {
           Ecart.vLg,
           ActionPrincipale(
             libelle: t.commun.fermer,
+            niveau: NiveauAction.secondaire,
             onPress: () => Navigator.of(context).pop(),
           ),
         ],
