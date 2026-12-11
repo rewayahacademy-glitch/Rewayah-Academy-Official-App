@@ -349,6 +349,12 @@ NotificationContenu contenuNotificationPour(
       avecNom: (String enseignant, String classe) => t.guidePrime.notifications
           .enseignantSortiNom(enseignant: enseignant, classe: classe),
     ),
+    // ALERTES-SERVEUR (11/12/2026) : a la direction, poses par le serveur.
+    'paie_versement_manquant' => _versementManquant(params),
+    'remboursement_du' =>
+      params['motif'] == 'delai_depasse'
+          ? t.alertesServeur.notifications.remboursementDuDelai
+          : t.alertesServeur.notifications.remboursementDu,
     'classe_supprimee' => selonPortee(
       soi: evenements.classeSupprimeeSoi,
       foyer: evenements.classeSupprimeeFoyer,
@@ -708,6 +714,22 @@ String _assiduiteAvertissement(Map<String, dynamic> params) {
 
 /// GUIDE-PRIME : une alerte de la direction, nommee quand le serveur donne
 /// l'enseignant et la classe.
+/// ALERTES-SERVEUR (P9) : un versement de paie manquant pour le mois ecoule.
+/// Le nom quand un seul enseignant manque, le nombre sinon ; la phrase
+/// generale quand le mois ne se lit pas.
+String _versementManquant(Map<String, dynamic> params) {
+  final n = t.alertesServeur.notifications;
+  final String? mois = moisDepuisCle(params['mois']);
+  final int? nombre = int.tryParse('${params['nombre'] ?? ''}');
+  final String enseignant = '${params['enseignant'] ?? ''}'.trim();
+  if (mois == null || nombre == null || nombre < 1) return n.versementManquant;
+  if (nombre == 1 && enseignant.isNotEmpty) {
+    return n.versementManquantUn(enseignant: enseignant, mois: mois);
+  }
+  if (nombre == 1) return n.versementManquant;
+  return n.versementManquantPlusieurs(nombre: nombre, mois: mois);
+}
+
 String _guidePrimeDirection(
   Map<String, dynamic> params, {
   required String sansNom,

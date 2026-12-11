@@ -69,10 +69,13 @@ GRANT EXECUTE ON FUNCTION pg_temp.vrai(boolean, text), pg_temp.en_tant_que(text,
   pg_temp.personne(), pg_temp.refus(text), pg_temp.nb_fils_cand(), pg_temp.nb_fils() TO authenticated;
 
 -- 0. Les fonctions que l'ouverture ne devait pas toucher.
+-- SCENARIOS-ROUGES (11/12/2026) : PERSONNES-PERF (20261130968000) a reecrit com_est_partie et com_profil_valide de
+-- LANGUAGE sql en plpgsql, meme requete (sa migration controle l'ancienne empreinte avant de remplacer) : les
+-- empreintes attendues sont celles d'apres PERSONNES-PERF ; com_appelant n'a pas change.
 SELECT pg_temp.vrai(
   (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = 'private.com_appelant()'::regprocedure) = '228d6c8b9ced797a5de12cae4b2251fb'
-  AND (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = 'private.com_est_partie(uuid,text,uuid,text,text,uuid)'::regprocedure) = '1c3cb14974bc909fa4f870d20707a62f'
-  AND (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = 'private.com_profil_valide(uuid,text)'::regprocedure) = '50b93d06d9034e69cd3f3fa422c02072',
+  AND (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = 'private.com_est_partie(uuid,text,uuid,text,text,uuid)'::regprocedure) = '171baa52a8622c9107595756490108fe'
+  AND (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = 'private.com_profil_valide(uuid,text)'::regprocedure) = 'fa1c9fb8dfc9ef04233dc3149e4c71de',
   '0. com_appelant, com_est_partie et com_profil_valide sont ceux de production');
 SELECT pg_temp.vrai(NOT EXISTS (
   SELECT 1 FROM pg_proc p WHERE p.pronamespace IN ('public'::regnamespace, 'private'::regnamespace)

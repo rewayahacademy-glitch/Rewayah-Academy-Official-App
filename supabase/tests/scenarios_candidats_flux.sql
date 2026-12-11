@@ -15,6 +15,10 @@
 -- Chaque controle leve 'CANDIDATS-FLUX ROUGE : ...' s'il echoue. A rejouer sur
 -- une base NEUVE ; le scenario annule tout a la fin.
 BEGIN;
+-- SCENARIOS-ROUGES (11/12/2026) : ce scenario part d'une file des courriels vide. Depuis PROSPECTION-V3
+-- (20261205100000), une base neuve y trouve deja les lettres de prospection enfilees par la migration ; elles
+-- sont retirees le temps du scenario (annule a la fin), aucune autre donnee n'est touchee.
+DELETE FROM public.courriels_sortants;
 CREATE FUNCTION pg_temp.qui(p_id uuid, p_role text) RETURNS void
 LANGUAGE plpgsql AS $$
 DECLARE v_jwt text;

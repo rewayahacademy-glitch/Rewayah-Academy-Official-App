@@ -24,14 +24,23 @@ BEGIN;
 -- immediat ici, sinon ALTER TABLE sessions refuse les evenements en attente.
 SET CONSTRAINTS ALL IMMEDIATE;
 
+-- SCENARIOS-ROUGES (11/12/2026) : ce scenario mesure la paie de v2.0.0 (1,99 $ enfant, 1,57 $ adulte, eleve
+-- absent non paye). Les versions publiees apres lui (v2.1.0, v2.2.0 au 1er decembre 2026, v2.3.0 de PAIE-45-47 et
+-- sa paie anticipee au 1er decembre par GUIDE-PRIME, toute autre a venir) sortent du siecle, avec leur date de paie
+-- anticipee : sans cela, v2.0.0 placee au 1er du mois heurtait `politiques_commerciales_date_effet_key` (v2.2.0 en
+-- decembre), et la paie du mois aurait ete celle de v2.3.0. Annule a la fin comme tout le reste.
 ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commerciales_immuable;
-UPDATE public.politiques_commerciales
-   SET date_effet = (date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date) - interval '1 month')::date
- WHERE version = 'v1.0.0';
+UPDATE public.politiques_commerciales SET date_effet = date_effet + 36500;
 UPDATE public.politiques_commerciales
    SET date_effet = date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date)::date
  WHERE version = 'v2.0.0';
+UPDATE public.politiques_commerciales
+   SET date_effet = (date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date) - interval '1 month')::date
+ WHERE version = 'v1.0.0';
 ALTER TABLE public.politiques_commerciales ENABLE TRIGGER politiques_commerciales_immuable;
+ALTER TABLE public.politique_paie_effet DISABLE TRIGGER politique_paie_effet_immuable;
+UPDATE public.politique_paie_effet SET date_effet_paie = date_trunc('month', date_effet_paie + 36500)::date;
+ALTER TABLE public.politique_paie_effet ENABLE TRIGGER politique_paie_effet_immuable;
 
 CREATE FUNCTION pg_temp.qui(p_id uuid, p_role text) RETURNS void LANGUAGE plpgsql AS $$
 DECLARE v_jwt text := pg_catalog.json_build_object('aal', 'aal1', 'app_metadata',

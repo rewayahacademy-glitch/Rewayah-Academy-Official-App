@@ -298,6 +298,12 @@ $avant_pret$;
 UPDATE public.groupes
    SET teacher_id = '5a000000-0000-0000-0000-000000000003', etat = 'active'
  WHERE id = '5afffff0-0000-0000-0000-0000000000a1';
+-- SCENARIOS-ROUGES (11/12/2026) : le declencheur de 0055 materialise les seances de la classe des que
+-- l'enseignant est pose ; selon le jour et l'heure du rejeu, l'une d'elles chevauchait la seance posee ici
+-- (sessions_no_teacher_overlap). Le scenario pose lui-meme sa premiere seance : les seances materialisees sont
+-- retirees (deleted_at), annule a la fin.
+UPDATE public.sessions SET deleted_at = pg_catalog.now()
+ WHERE groupe_id = '5afffff0-0000-0000-0000-0000000000a1' AND deleted_at IS NULL;
 INSERT INTO public.sessions (id, teacher_id, groupe_id, started_at, ended_at, status)
 VALUES ('5afffff0-0000-0000-0000-0000000000b1', '5a000000-0000-0000-0000-000000000003',
         '5afffff0-0000-0000-0000-0000000000a1',
@@ -488,11 +494,13 @@ BEGIN
               WHERE nn.params ->> 'portee' = 'classe' AND pp.role = 'student') THEN
     RAISE EXCEPTION 'SUIVI-ATTENTE : aucun message de classe vers un eleve';
   END IF;
-  -- Le courriel part pour l'enseignant et pour la famille (trace).
+  -- Le courriel part pour l'enseignant. SCENARIOS-ROUGES (11/12/2026) : CY-S1 (20261210207300, directeur,
+  -- 10/12/2026) remet l'affectation dans l'application pour la famille et l'adulte (portees foyer et soi) ; leur
+  -- courriel est tout_est_pret. Le controle suit la regle en vigueur.
   IF NOT private.notification_avec_courriel('enseignant_affecte', 'classe')
-     OR NOT private.notification_avec_courriel('enseignant_affecte', 'foyer')
-     OR NOT private.notification_avec_courriel('enseignant_affecte', 'soi') THEN
-    RAISE EXCEPTION 'SUIVI-ATTENTE : le courriel d affectation doit partir (enseignant, foyer, adulte)';
+     OR private.notification_avec_courriel('enseignant_affecte', 'foyer')
+     OR private.notification_avec_courriel('enseignant_affecte', 'soi') THEN
+    RAISE EXCEPTION 'SUIVI-ATTENTE : le courriel d affectation part pour l enseignant seul (CY-S1)';
   END IF;
 END
 $notification$;
@@ -832,20 +840,21 @@ BEGIN
                        AND cle_idempotence = 'sa-direction-ok') THEN
     RAISE EXCEPTION 'SUIVI-ATTENTE : l adulte, le tuteur, l enseignant et la direction recoivent leur courriel';
   END IF;
-  -- Le tuteur recoit son propre courriel par la portee « foyer », pour chaque
-  -- evenement ou l'eleve avait une portee « soi » et pour ceux de ce lot.
-  IF NOT private.notification_avec_courriel('classe_creee', 'foyer')
-     OR NOT private.notification_avec_courriel('classe_validee', 'foyer')
-     OR NOT private.notification_avec_courriel('eleve_inscrit', 'foyer')
-     OR NOT private.notification_avec_courriel('enseignant_affecte', 'foyer')
+  -- Le tuteur recoit son propre courriel par la portee « foyer ». SCENARIOS-ROUGES (11/12/2026) : depuis CY-S1
+  -- (20261210207300, directeur, 10/12/2026), la famille ne recoit que deux courriels d'inscription (tout_est_pret,
+  -- premier_cours_demain) ; classe_creee, classe_validee, eleve_inscrit et enseignant_affecte restent dans
+  -- l'application pour elle. Le controle suit la regle en vigueur.
+  IF private.notification_avec_courriel('classe_creee', 'foyer')
+     OR private.notification_avec_courriel('classe_validee', 'foyer')
+     OR private.notification_avec_courriel('eleve_inscrit', 'foyer')
+     OR private.notification_avec_courriel('enseignant_affecte', 'foyer')
      OR NOT private.notification_avec_courriel('tout_est_pret', 'foyer') THEN
-    RAISE EXCEPTION 'SUIVI-ATTENTE : le tuteur recoit son courriel par la portee foyer';
+    RAISE EXCEPTION 'SUIVI-ATTENTE : le tuteur ne recoit par courriel que « tout est pret » (CY-S1)';
   END IF;
-  -- Et le courriel du flux reel : le tuteur a recu celui de l'affectation et
-  -- celui de « tout est pret ».
-  IF NOT EXISTS (SELECT 1 FROM public.courriels_sortants
-                  WHERE destinataire_profil = '5a000000-0000-0000-0000-000000000001'
-                    AND modele = 'enseignant_affecte')
+  -- Et le courriel du flux reel : le tuteur a recu celui de « tout est pret », pas celui de l'affectation.
+  IF EXISTS (SELECT 1 FROM public.courriels_sortants
+              WHERE destinataire_profil = '5a000000-0000-0000-0000-000000000001'
+                AND modele = 'enseignant_affecte')
      OR NOT EXISTS (SELECT 1 FROM public.courriels_sortants
                      WHERE destinataire_profil = '5a000000-0000-0000-0000-000000000001'
                        AND modele = 'tout_est_pret'
@@ -937,24 +946,24 @@ BEGIN
                     AND params ->> 'portee' = 'foyer') THEN
     RAISE EXCEPTION 'SUIVI-ATTENTE : notification d affectation du tuteur absente';
   END IF;
-  -- Adulte : un courriel, du flux reel.
-  IF (SELECT count(*) FROM public.courriels_sortants cs
-       WHERE cs.destinataire_profil = '5a000000-0000-0000-0000-000000000006'
-         AND cs.modele = 'enseignant_affecte'
-         AND cs.cle_idempotence LIKE 'notification:%') <> 1 THEN
-    RAISE EXCEPTION 'SUIVI-ATTENTE : l eleve adulte recoit UN courriel « enseignant affecte »';
+  -- Adulte : SCENARIOS-ROUGES (11/12/2026) : depuis CY-S1 (20261210207300, directeur, 10/12/2026), l'affectation
+  -- reste dans l'application pour l'adulte (portee soi) ; son courriel est « tout est pret ». Aucun courriel
+  -- « enseignant affecte » pour lui, comme pour le tuteur ci-dessous.
+  IF EXISTS (SELECT 1 FROM public.courriels_sortants cs
+              WHERE cs.destinataire_profil = '5a000000-0000-0000-0000-000000000006'
+                AND cs.modele = 'enseignant_affecte') THEN
+    RAISE EXCEPTION 'SUIVI-ATTENTE : l eleve adulte ne recoit aucun courriel « enseignant affecte » (CY-S1)';
   END IF;
   -- Mineur : aucun, malgre la meme ligne de portee « soi ».
   IF EXISTS (SELECT 1 FROM public.courriels_sortants cs
               WHERE cs.destinataire_profil = '5a000000-0000-0000-0000-000000000002') THEN
     RAISE EXCEPTION 'SUIVI-ATTENTE : le mineur ne recoit aucun courriel';
   END IF;
-  -- Tuteur : un courriel par la portee « foyer ».
-  IF (SELECT count(*) FROM public.courriels_sortants cs
-       WHERE cs.destinataire_profil = '5a000000-0000-0000-0000-000000000001'
-         AND cs.modele = 'enseignant_affecte'
-         AND cs.donnees ->> 'portee' = 'foyer') <> 1 THEN
-    RAISE EXCEPTION 'SUIVI-ATTENTE : le tuteur du mineur recoit UN courriel « enseignant affecte » par le foyer';
+  -- Tuteur : aucun courriel « enseignant affecte » par la portee « foyer » depuis CY-S1 (application seulement).
+  IF EXISTS (SELECT 1 FROM public.courriels_sortants cs
+              WHERE cs.destinataire_profil = '5a000000-0000-0000-0000-000000000001'
+                AND cs.modele = 'enseignant_affecte') THEN
+    RAISE EXCEPTION 'SUIVI-ATTENTE : le tuteur du mineur ne recoit aucun courriel « enseignant affecte » (CY-S1)';
   END IF;
 END
 $trois_cas$;

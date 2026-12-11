@@ -194,6 +194,7 @@ class EnseignantSansCoordonnees {
     required this.aucune,
     this.matricule,
     this.aValider = false,
+    this.attentePoint = false,
   });
 
   /// L'enseignant.
@@ -214,6 +215,10 @@ class EnseignantSansCoordonnees {
 
   /// Vrai si ses coordonnees sont completes mais pas encore validees.
   final bool aValider;
+
+  /// Vrai si le versement du mois attend son point de fin de seance
+  /// (POINT-DE-SEANCE, P7 du guide) : aucune ligne n'est ecrite pour lui.
+  final bool attentePoint;
 }
 
 /// Le fichier de paie Wise d'un mois, rendu par le serveur.
