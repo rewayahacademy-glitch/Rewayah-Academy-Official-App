@@ -240,6 +240,16 @@ class RevenusEnseignantPage extends ConsumerWidget {
   /// La cle de la ligne du jour de paie.
   static const Key versementKey = ValueKey<String>('fi-revenus-versement');
 
+  /// La cle de la phrase des gains de remplacement gardes (PAIE-SUITE).
+  static const Key remplacementsGardesKey = ValueKey<String>(
+    'fi-revenus-remplacements-gardes',
+  );
+
+  /// La cle de la phrase des gains de remplacement reportes (PAIE-SUITE).
+  static const Key remplacementsReportesKey = ValueKey<String>(
+    'fi-revenus-remplacements-reportes',
+  );
+
   /// La cle de la ligne « En attente du cahier de transmission ».
   static const Key attenteCahierKey = ValueKey<String>(
     'fi-revenus-attente-cahier',
@@ -425,6 +435,35 @@ class _Resume extends StatelessWidget {
               ],
             ),
           ),
+          // PAIE-SUITE (P5 du guide) : les gains de remplacement gardes sous le
+          // montant minimum fixe par la direction, et ceux des mois
+          // precedents verses ce mois-ci. Le serveur calcule, l'ecran le dit.
+          if (revenus.remplacements case final RemplacementsVersement rv
+              when rv.retenu.mineur > 0) ...<Widget>[
+            Ecart.vSm,
+            Text(
+              t.enseignant.revenus.remplacementsGardes(
+                montant: formaterMontant(rv.retenu),
+                minimum: formaterMontant(rv.minimum),
+              ),
+              key: RevenusEnseignantPage.remplacementsGardesKey,
+              style: palette.inkStrong.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+          ],
+          if (revenus.remplacements case final RemplacementsVersement rv
+              when rv.reportEntrant.mineur > 0 &&
+                  rv.verse.mineur > 0) ...<Widget>[
+            Ecart.vSm,
+            Text(
+              t.enseignant.revenus.remplacementsReportes(
+                montant: formaterMontant(rv.reportEntrant),
+              ),
+              key: RevenusEnseignantPage.remplacementsReportesKey,
+              style: attenue,
+            ),
+          ],
           // Ce qui attend le cahier : affiche, mais a part du total.
           if (revenus.totalAttenteCahier case final Montant cahier
               when cahier.mineur > 0) ...<Widget>[
@@ -854,6 +893,19 @@ class _SectionSeance extends StatelessWidget {
             ),
         if (total != null)
           LigneFinance(libelle: r.montantSeance, montant: total, total: true),
+        // PAIE-SUITE : la correction ecrite par le serveur (seance payee sous
+        // l'ancienne regle) ; le montant ci-dessus la compte deja.
+        if (seance.correction case final CorrectionPaie c) ...<Widget>[
+          Ecart.vXs,
+          Text(
+            r.correctionSeance(
+              ancien: formaterMontant(c.ancien),
+              nouveau: formaterMontant(c.nouveau),
+            ),
+            key: ValueKey<String>('revenus-correction-${seance.seanceId}'),
+            style: attenue,
+          ),
+        ],
         if (seance.attente case final AttenteVersement a) ...<Widget>[
           Ecart.vXs,
           Text(switch (a) {

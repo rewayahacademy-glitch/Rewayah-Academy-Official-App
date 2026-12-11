@@ -10364,6 +10364,9 @@ class _Traductions$enseignant$revenus$en extends Traductions$enseignant$revenus$
 	@override String seanceClasseSansPreuve({required Object minutes}) => 'No student came. Nothing is due: the room does not show you there on time for ${minutes} minutes.';
 	@override String get seanceClasseAucunEleve => 'No student came. Nothing is due: no student has a paid month.';
 	@override String get seanceDecidee => 'Amount set by the management.';
+	@override String correctionSeance({required Object ancien, required Object nouveau}) => 'Amount corrected under the guide in force from 1 December 2026: ${ancien} before, ${nouveau} now.';
+	@override String remplacementsGardes({required Object montant, required Object minimum}) => 'Replacement earnings kept for later: ${montant}. They are sent to you once they reach ${minimum}, the minimum amount set by the management.';
+	@override String remplacementsReportes({required Object montant}) => 'Included in this total, replacement earnings kept from previous months: ${montant}.';
 	@override String get partielleCourte => '4. A short attendance counts as absent';
 	@override String partielleCourteDetail({required Object minutes}) => 'A student connected for less than ${minutes} minutes counts as absent: half if their month is paid, nothing otherwise.';
 	@override String get classeVide => '5. A class where nobody comes';
@@ -45093,6 +45096,9 @@ extension on TraductionsEn {
 			'enseignant.revenus.seanceClasseSansPreuve' => ({required Object minutes}) => 'No student came. Nothing is due: the room does not show you there on time for ${minutes} minutes.',
 			'enseignant.revenus.seanceClasseAucunEleve' => 'No student came. Nothing is due: no student has a paid month.',
 			'enseignant.revenus.seanceDecidee' => 'Amount set by the management.',
+			'enseignant.revenus.correctionSeance' => ({required Object ancien, required Object nouveau}) => 'Amount corrected under the guide in force from 1 December 2026: ${ancien} before, ${nouveau} now.',
+			'enseignant.revenus.remplacementsGardes' => ({required Object montant, required Object minimum}) => 'Replacement earnings kept for later: ${montant}. They are sent to you once they reach ${minimum}, the minimum amount set by the management.',
+			'enseignant.revenus.remplacementsReportes' => ({required Object montant}) => 'Included in this total, replacement earnings kept from previous months: ${montant}.',
 			'enseignant.revenus.partielleCourte' => '4. A short attendance counts as absent',
 			'enseignant.revenus.partielleCourteDetail' => ({required Object minutes}) => 'A student connected for less than ${minutes} minutes counts as absent: half if their month is paid, nothing otherwise.',
 			'enseignant.revenus.classeVide' => '5. A class where nobody comes',
@@ -45277,11 +45283,11 @@ extension on TraductionsEn {
 			'controleur.observation.questionTexte' => 'What did you observe?',
 			'controleur.observation.texteObligatoire' => 'Your text is required for this observation.',
 			'controleur.observation.texteFacultatif' => 'This text is optional.',
+			_ => null,
+		} ?? switch (path) {
 			'controleur.observation.libelleTexte' => 'Your remark',
 			'controleur.observation.aideTexte' => 'Describe only what you observed.',
 			'controleur.observation.texteRequis' => 'Write what you observed to continue.',
-			_ => null,
-		} ?? switch (path) {
 			'controleur.observation.questionRecap' => 'Check your observation before sending.',
 			'controleur.observation.cleNature' => 'Nature',
 			'controleur.observation.cleDomaine' => 'Area',
@@ -45791,11 +45797,11 @@ extension on TraductionsEn {
 			'tc.observation.disponibilite.presenceTitre' => 'Attendance being checked',
 			'tc.observation.disponibilite.presence' => 'Observation opens as soon as your child\'s attendance is confirmed.',
 			'tc.observation.disponibilite.visiteOuverteTitre' => 'A visit is already open',
+			_ => null,
+		} ?? switch (path) {
 			'tc.observation.disponibilite.visiteOuverte' => 'One of your visits is still open for this session, on this device or another. It counts among your visits.',
 			'tc.observation.disponibilite.fermeeTitre' => 'Observation not open yet',
 			'tc.observation.disponibilite.fermee' => 'Observation of sessions by parents is not open yet. It will be offered here as soon as it opens.',
-			_ => null,
-		} ?? switch (path) {
 			'tc.observation.disponibilite.reseauTitre' => 'Check impossible',
 			'tc.observation.disponibilite.reseau' => 'The availability of observation could not be checked. No visit has started.',
 			'tc.observation.disponibilite.capaciteTitre' => 'Observation unavailable',
@@ -46305,11 +46311,11 @@ extension on TraductionsEn {
 			'adulte.sortie.delaiTitre' => 'New invitation unavailable',
 			'adulte.sortie.delaiPhrase' => ({required Object date}) => 'A new request can be made from ${date}. It will then have to be approved by the administration.',
 			'adulte.sortie.pourquoi' => 'Why this wait?',
+			_ => null,
+		} ?? switch (path) {
 			'adulte.sortie.pourquoiPhrase' => 'This measure ensures the safety of households and the proper management of children\'s access.',
 			'adulte.sortie.foyerPersonnel' => 'A personal household was created for you: you will find your account and your students there.',
 			'adulte.reprise.titre' => 'Household takeover request',
-			_ => null,
-		} ?? switch (path) {
 			'adulte.reprise.explication' => 'Use this process if the household account holder has passed away. The request will be reported to the account concerned and reviewed by the administration.',
 			'adulte.reprise.reprisTitre' => 'What will be taken over',
 			'adulte.reprise.repris.profils' => 'The existing minor profiles',
@@ -46819,11 +46825,11 @@ extension on TraductionsEn {
 			'argent.acces.pastilleSuspendu' => 'Suspended',
 			'argent.acces.pastilleReactive' => 'Reactivated',
 			'identiteProfil.age' => ({required Object n}) => '${n} years old',
+			_ => null,
+		} ?? switch (path) {
 			'identiteProfil.classe' => ({required Object classe}) => 'Class ${classe}',
 			'identiteProfil.ageEtClasse' => ({required Object age, required Object classe}) => '${age} · ${classe}',
 			'identiteProfil.lecteurEnfant' => ({required Object prenom}) => '${prenom}, child profile',
-			_ => null,
-		} ?? switch (path) {
 			'identiteProfil.lecteurAdulte' => ({required Object prenom}) => '${prenom}, adult profile',
 			'identiteProfil.lecteurAvecClasse' => ({required Object profil, required Object classe}) => '${profil}, ${classe}',
 			'com.socle.composants.lecture.pieceJointe' => ({required Object nom}) => 'Attachment: ${nom}',
@@ -47333,11 +47339,11 @@ extension on TraductionsEn {
 			'com.communaute.demo.vide' => 'No post',
 			'com.communaute.demo.lectureEchouee' => 'Read failed',
 			'com.communaute.demo.indisponible' => 'Service not available yet',
+			_ => null,
+		} ?? switch (path) {
 			'com.communaute.demo.horsLigne' => 'Offline',
 			'com.communaute.demo.envoiNonConfirme' => 'Sending not confirmed',
 			'com.communaute.demo.moderationIndisponible' => 'Moderation unavailable',
-			_ => null,
-		} ?? switch (path) {
 			'com.communaute.demo.lecteurSeul' => 'Read-only, no posting',
 			'com.communaute.demo.f.categoriePedagogie' => 'Teaching',
 			'com.communaute.demo.f.categorieRessources' => 'Resources',
@@ -47847,11 +47853,11 @@ extension on TraductionsEn {
 			'comptable.graphiques.voirValeurs' => 'See the values',
 			'comptable.graphiques.masquerValeurs' => 'Hide the values',
 			'comptable.graphiques.repartitionTitre' => 'Breakdown by vault',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.graphiques.repartitionResume' => ({required Object n}) => 'Breakdown across ${n} vaults.',
 			'comptable.graphiques.mensuelTitre' => 'Inflows and outflows over 6 months',
 			'comptable.graphiques.mensuelResume' => ({required Object debut, required Object fin}) => 'Inflows and outflows from ${debut} to ${fin}.',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.graphiques.fluxTitre' => 'Cash flow over 30 days',
 			'comptable.graphiques.fluxResume' => ({required Object debut, required Object fin}) => 'Collections and disbursements from ${debut} to ${fin}.',
 			'comptable.graphiques.evolutionTitre' => 'Trend over 6 months',
@@ -48361,11 +48367,11 @@ extension on TraductionsEn {
 			'comptable.encaissements.rap.journal' => 'Transaction log',
 			'comptable.encaissements.rap.journalVide' => 'No operation recorded for this transaction.',
 			'comptable.encaissements.rap.beneficiaire' => 'Beneficiary',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.encaissements.rap.motif' => 'Reason',
 			'comptable.encaissements.rap.montant' => 'Amount',
 			'comptable.encaissements.rap.source' => 'Source',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.encaissements.rap.demandeLe' => ({required Object date}) => 'Requested on ${date}',
 			'comptable.encaissements.rap.approbationRequise' => 'Approval required by the policy',
 			'comptable.encaissements.rap.approbationNon' => 'No approval required by the policy',
@@ -48875,11 +48881,11 @@ extension on TraductionsEn {
 			'comptable.direction.reserve' => 'Strategic reserve policy',
 			'comptable.direction.delegation' => 'Financial delegation',
 			'comptable.demo.titre' => 'Accountant demo',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.demo.mention' => 'Fictional data, no payment, nothing is sent.',
 			'comptable.demo.intro' => 'Choose an Accountant screen. Amounts are hidden by default; the "amounts shown" variant reveals them for the duration of the page.',
 			'comptable.demo.montantsMasques' => 'Amounts hidden',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.demo.montantsAffiches' => 'Amounts shown',
 			'comptable.demo.groupeComptable' => 'Accountant shell',
 			'comptable.demo.groupeCompte' => 'Account and beneficiary',
@@ -49389,11 +49395,11 @@ extension on TraductionsEn {
 			'courriels.admin.ecrire.champ.categorie' => 'Choose a category.',
 			'courriels.admin.ecrire.champ.sujet' => 'Give a subject of 1 to 120 characters.',
 			'courriels.admin.ecrire.champ.corps' => 'Write a message of 1 to 5000 characters.',
+			_ => null,
+		} ?? switch (path) {
 			'courriels.admin.ecrire.champ.destinataireExclu' => 'This person cannot receive this email: child account or unsubscribed.',
 			'courriels.admin.ecrire.retour.misEnFile' => 'Sending within the minute. Follow it in the list of sendings.',
 			'courriels.admin.ecrire.retour.voir' => 'See the sendings',
-			_ => null,
-		} ?? switch (path) {
 			'courriels.admin.ecrire.retour.refus' => 'Only the signed-in management can write an email.',
 			'courriels.admin.ecrire.retour.echec' => 'The sending is not confirmed. Look at the list of sendings before trying again: the same email will not be queued twice.',
 			'courriels.admin.ecrire.retour.horsLigne' => 'Nothing was sent: there is no network. Try again as soon as it is back.',
@@ -49903,11 +49909,11 @@ extension on TraductionsEn {
 			'candidatsFlux.importFormulaires.controle.ignorees.aide' => 'Empty rows or rows repeated identically.',
 			'candidatsFlux.importFormulaires.controle.ligne' => ({required Object ligne, required Object motif}) => 'Row ${ligne}: ${motif}',
 			'candidatsFlux.importFormulaires.controle.plus' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'See ${n} more row', other: 'See ${n} more rows', ), 
+			_ => null,
+		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.motif.ligneVide' => 'empty row',
 			'candidatsFlux.importFormulaires.motif.horodatageIllisible' => 'the date of the answer is unreadable',
 			'candidatsFlux.importFormulaires.motif.genreIllisible' => 'the gender is not recognized',
-			_ => null,
-		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.motif.nomAbsent' => 'the name is missing',
 			'candidatsFlux.importFormulaires.motif.nomTropLong' => 'the name is too long',
 			'candidatsFlux.importFormulaires.motif.memeReferenceMemeContenu' => 'row repeated identically',
@@ -50417,11 +50423,11 @@ extension on TraductionsEn {
 			'journalSorties.rapport.minutesSecondes' => ({required Object m, required Object s}) => '${m} min ${s} s',
 			'journalSorties.rapport.resume' => ({required Object nombre, required Object duree}) => '${nombre}, ${duree}',
 			'journalSorties.rapport.ligneEleve' => ({required Object resume}) => 'Exits from the app: ${resume}',
+			_ => null,
+		} ?? switch (path) {
 			'journalSorties.reglages.section' => 'Exits from the app during a session',
 			'journalSorties.reglages.intro' => 'The delay applies to all students. The exits log records nothing without the agreement of the guardian, or of the adult student.',
 			'journalSorties.reglages.journal' => 'Record exits from the app',
-			_ => null,
-		} ?? switch (path) {
 			'journalSorties.reglages.journalDetail' => 'Turn on only after the director has validated the agreement texts. Once on, the guardian and the adult student see the agreement page in their Account.',
 			'journalSorties.reglages.delai' => 'Delay before leaving the room',
 			'journalSorties.reglages.delaiDetail' => 'The time a student is given outside the app before they leave the room.',
@@ -50931,11 +50937,11 @@ extension on TraductionsEn {
 			'onboarding.fin.dit' => 'It is sent. Thank you for your trust, the administration will read your request.',
 			'onboarding.fin.titre' => 'Your request is in progress',
 			'onboarding.fin.maintenant' => 'What happens now?',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.fin.un' => '1. The administration reads your request.',
 			'onboarding.fin.deux' => '2. If it is accepted, the profile is created without retyping anything.',
 			'onboarding.fin.deuxPlusieurs' => '2. If it is accepted, the students\' profiles are created without retyping anything.',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.fin.trois' => '3. Only your days and times remain. Everything else is already noted.',
 			'onboarding.fin.fratrie' => 'Each child will have their own class and their own teacher: if a teacher is absent, the others continue, and one tablet is enough, taking turns.',
 			'onboarding.fin.suivre' => 'Follow my request',
@@ -51445,11 +51451,11 @@ extension on TraductionsEn {
 			'ge.codes.genre_incompatible' => 'This class\'s gender does not match the student\'s: choose a class of their gender.',
 			'ge.codes.fratrie_meme_classe' => 'Two children of the same family do not go in the same class: choose another class.',
 			'ge.codes.photo_manquante' => 'The child\'s photo is missing: ask the guardian for it, or turn the rule off in Configuration, Features.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.horaire_impossible' => 'This class overlaps a session already planned for this student: choose another time.',
 			'ge.codes.fiche_non_creee' => 'The student\'s profile could not be created: try again from their file.',
 			'ge.codes.pas_dans_cette_classe' => 'This student is not in this class.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.deja_parti' => 'This student has already left.',
 			'ge.codes.capacite_manquante' => 'You are not allowed to do this. Ask the management.',
 			'ge.codes.age_hors_bornes' => 'The age given is not possible.',
@@ -51959,11 +51965,11 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.journal.gestes.autre' => 'Other action',
 			'ge.eleves.dossier.ecrire.action' => 'Write an e-mail',
 			'ge.eleves.dossier.ecrire.titre' => ({required Object nom}) => 'Write an e-mail to ${nom}',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.ecrire.contexte' => 'A free-form e-mail, sent to the family\'s address. Nothing else changes.',
 			'ge.eleves.dossier.ecrire.sujet' => 'Subject',
 			'ge.eleves.dossier.ecrire.message' => 'Message',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.ecrire.envoyer' => 'Send the e-mail',
 			'ge.eleves.dossier.ecrire.manque' => 'Write a subject and a message.',
 			'ge.eleves.dossier.ecrire.fait' => ({required Object nom}) => 'The e-mail to ${nom} is on its way.',
@@ -52473,11 +52479,11 @@ extension on TraductionsEn {
 			'cy.creneau.places' => 'Places left',
 			'cy.creneau.pret' => 'Ready to open',
 			'cy.creneau.seuilAtteint' => 'Enough requests, no free teacher',
+			_ => null,
+		} ?? switch (path) {
 			'cy.creneau.enAttente' => 'Waiting for more requests',
 			'cy.creneau.demandeDe' => ({required Object prenom, required Object date}) => '${prenom}, on ${date}',
 			'cy.creneau.creer' => 'Create the class with these requests',
-			_ => null,
-		} ?? switch (path) {
 			'cy.creneau.creerPour' => ({required Object creneau}) => 'Create the class with the requests for ${creneau}',
 			'cy.creer.titre' => 'Create the class',
 			'cy.creer.contexte' => ({required Object nb}) => 'The class brings these ${nb} requests together. Each family is told in the app.',

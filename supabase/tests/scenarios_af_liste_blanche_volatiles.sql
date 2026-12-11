@@ -38,6 +38,11 @@ set local search_path = public, pg_catalog;
 do $$
 declare
   v_liste text[] := array[
+    -- PAIE-SUITE (11/12/2026, P5 du guide de l'enseignant) : la direction fixe le montant minimum a partir duquel les
+    -- gains de remplacement sont verses. Qui peut appeler : admin (app_role() = 'admin', app_account_valid()). Ce
+    -- qu'elle ecrit : une ligne de public.paie_minimum_remplacement (mois en cours ou a venir, jamais un mois passe,
+    -- montant 0 a 10 000 000) et une ligne de journal (log_sensitive_access). Relue par l'agent.
+    'fixer_minimum_remplacement(bigint,date)',
     -- GUIDE-PRIME (11/12/2026, A6 du guide de l'enseignant) : l'enseignant sorti de la salle apres le delai hors de
     -- l'application. Qui peut appeler : un enseignant (app_role() = 'teacher', app_account_valid()), enseignant
     -- effectif (private.c29_enseignant_effectif_session) d'un cours standard ou enfant en cours ; absence au moins

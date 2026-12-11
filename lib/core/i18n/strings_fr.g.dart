@@ -22165,6 +22165,15 @@ class Traductions$enseignant$revenus$fr {
 	/// fr: 'Montant fixé par la direction.'
 	String get seanceDecidee => 'Montant fixé par la direction.';
 
+	/// fr: 'Montant corrigé selon le guide en vigueur au 1er décembre 2026 : {ancien} avant, {nouveau} maintenant.'
+	String correctionSeance({required Object ancien, required Object nouveau}) => 'Montant corrigé selon le guide en vigueur au 1er décembre 2026 : ${ancien} avant, ${nouveau} maintenant.';
+
+	/// fr: 'Gains de remplacement gardés pour plus tard : {montant}. Ils vous sont envoyés quand ils atteignent {minimum}, le montant minimum fixé par la direction.'
+	String remplacementsGardes({required Object montant, required Object minimum}) => 'Gains de remplacement gardés pour plus tard : ${montant}. Ils vous sont envoyés quand ils atteignent ${minimum}, le montant minimum fixé par la direction.';
+
+	/// fr: 'Compris dans ce total, gains de remplacement gardés les mois précédents : {montant}.'
+	String remplacementsReportes({required Object montant}) => 'Compris dans ce total, gains de remplacement gardés les mois précédents : ${montant}.';
+
 	/// fr: '4. Une présence courte compte absente'
 	String get partielleCourte => '4. Une présence courte compte absente';
 
@@ -79728,6 +79737,9 @@ extension on Traductions {
 			'enseignant.revenus.seanceClasseSansPreuve' => ({required Object minutes}) => 'Aucun élève n\'est venu. Rien n\'est dû : la salle ne montre pas votre présence à l\'heure pendant ${minutes} minutes.',
 			'enseignant.revenus.seanceClasseAucunEleve' => 'Aucun élève n\'est venu. Rien n\'est dû : aucun élève n\'est à jour de son mois.',
 			'enseignant.revenus.seanceDecidee' => 'Montant fixé par la direction.',
+			'enseignant.revenus.correctionSeance' => ({required Object ancien, required Object nouveau}) => 'Montant corrigé selon le guide en vigueur au 1er décembre 2026 : ${ancien} avant, ${nouveau} maintenant.',
+			'enseignant.revenus.remplacementsGardes' => ({required Object montant, required Object minimum}) => 'Gains de remplacement gardés pour plus tard : ${montant}. Ils vous sont envoyés quand ils atteignent ${minimum}, le montant minimum fixé par la direction.',
+			'enseignant.revenus.remplacementsReportes' => ({required Object montant}) => 'Compris dans ce total, gains de remplacement gardés les mois précédents : ${montant}.',
 			'enseignant.revenus.partielleCourte' => '4. Une présence courte compte absente',
 			'enseignant.revenus.partielleCourteDetail' => ({required Object minutes}) => 'Un élève connecté moins de ${minutes} minutes compte absent : moitié si son mois est payé, rien sinon.',
 			'enseignant.revenus.classeVide' => '5. Une classe où personne ne vient',
@@ -79912,11 +79924,11 @@ extension on Traductions {
 			'controleur.observation.questionTexte' => 'Qu\'avez-vous observé ?',
 			'controleur.observation.texteObligatoire' => 'Votre texte est nécessaire pour cette observation.',
 			'controleur.observation.texteFacultatif' => 'Ce texte est facultatif.',
+			_ => null,
+		} ?? switch (path) {
 			'controleur.observation.libelleTexte' => 'Votre remarque',
 			'controleur.observation.aideTexte' => 'Décrivez seulement ce que vous avez observé.',
 			'controleur.observation.texteRequis' => 'Écrivez ce que vous avez observé pour continuer.',
-			_ => null,
-		} ?? switch (path) {
 			'controleur.observation.questionRecap' => 'Vérifiez votre observation avant l\'envoi.',
 			'controleur.observation.cleNature' => 'Nature',
 			'controleur.observation.cleDomaine' => 'Domaine',
@@ -80426,11 +80438,11 @@ extension on Traductions {
 			'tc.observation.disponibilite.presenceTitre' => 'Présence en cours de vérification',
 			'tc.observation.disponibilite.presence' => 'L\'observation s\'ouvre dès que la présence de votre enfant est confirmée.',
 			'tc.observation.disponibilite.visiteOuverteTitre' => 'Une visite est déjà ouverte',
+			_ => null,
+		} ?? switch (path) {
 			'tc.observation.disponibilite.visiteOuverte' => 'Une de vos visites est encore ouverte pour cette séance, sur cet appareil ou sur un autre. Elle compte parmi vos visites.',
 			'tc.observation.disponibilite.fermeeTitre' => 'Observation pas encore ouverte',
 			'tc.observation.disponibilite.fermee' => 'L\'observation des séances par les parents n\'est pas encore ouverte. Elle sera proposée ici dès son ouverture.',
-			_ => null,
-		} ?? switch (path) {
 			'tc.observation.disponibilite.reseauTitre' => 'Vérification impossible',
 			'tc.observation.disponibilite.reseau' => 'La disponibilité de l\'observation n\'a pas pu être vérifiée. Aucune visite n\'a commencé.',
 			'tc.observation.disponibilite.capaciteTitre' => 'Observation indisponible',
@@ -80940,11 +80952,11 @@ extension on Traductions {
 			'adulte.sortie.delaiTitre' => 'Nouvelle invitation indisponible',
 			'adulte.sortie.delaiPhrase' => ({required Object date}) => 'Une nouvelle demande pourra être déposée à partir du ${date}. Elle devra ensuite être validée par l\'administration.',
 			'adulte.sortie.pourquoi' => 'Pourquoi cette attente ?',
+			_ => null,
+		} ?? switch (path) {
 			'adulte.sortie.pourquoiPhrase' => 'Cette mesure permet de garantir la sécurité des foyers et la bonne gestion des accès des enfants.',
 			'adulte.sortie.foyerPersonnel' => 'Un foyer personnel a été créé pour vous : vous y retrouvez votre compte et vos élèves.',
 			'adulte.reprise.titre' => 'Demande de reprise du foyer',
-			_ => null,
-		} ?? switch (path) {
 			'adulte.reprise.explication' => 'Utilisez cette démarche si le titulaire du foyer est décédé. La demande sera signalée au compte concerné et examinée par l\'administration.',
 			'adulte.reprise.reprisTitre' => 'Ce qui sera repris',
 			'adulte.reprise.repris.profils' => 'Les profils mineurs existants',
@@ -81454,11 +81466,11 @@ extension on Traductions {
 			'argent.acces.pastilleSuspendu' => 'Suspendu',
 			'argent.acces.pastilleReactive' => 'Réactivé',
 			'identiteProfil.age' => ({required Object n}) => '${n} ans',
+			_ => null,
+		} ?? switch (path) {
 			'identiteProfil.classe' => ({required Object classe}) => 'Classe ${classe}',
 			'identiteProfil.ageEtClasse' => ({required Object age, required Object classe}) => '${age} · ${classe}',
 			'identiteProfil.lecteurEnfant' => ({required Object prenom}) => '${prenom}, profil enfant',
-			_ => null,
-		} ?? switch (path) {
 			'identiteProfil.lecteurAdulte' => ({required Object prenom}) => '${prenom}, profil adulte',
 			'identiteProfil.lecteurAvecClasse' => ({required Object profil, required Object classe}) => '${profil}, ${classe}',
 			'com.socle.composants.lecture.pieceJointe' => ({required Object nom}) => 'Pièce jointe : ${nom}',
@@ -81968,11 +81980,11 @@ extension on Traductions {
 			'com.communaute.demo.vide' => 'Aucune publication',
 			'com.communaute.demo.lectureEchouee' => 'Lecture en échec',
 			'com.communaute.demo.indisponible' => 'Service pas encore disponible',
+			_ => null,
+		} ?? switch (path) {
 			'com.communaute.demo.horsLigne' => 'Hors ligne',
 			'com.communaute.demo.envoiNonConfirme' => 'Envoi non confirmé',
 			'com.communaute.demo.moderationIndisponible' => 'Modération indisponible',
-			_ => null,
-		} ?? switch (path) {
 			'com.communaute.demo.lecteurSeul' => 'Lecture seule, sans publication',
 			'com.communaute.demo.f.categoriePedagogie' => 'Pédagogie',
 			'com.communaute.demo.f.categorieRessources' => 'Ressources',
@@ -82482,11 +82494,11 @@ extension on Traductions {
 			'comptable.graphiques.voirValeurs' => 'Voir les valeurs',
 			'comptable.graphiques.masquerValeurs' => 'Masquer les valeurs',
 			'comptable.graphiques.repartitionTitre' => 'Répartition par coffre',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.graphiques.repartitionResume' => ({required Object n}) => 'Répartition entre ${n} coffres.',
 			'comptable.graphiques.mensuelTitre' => 'Entrées et sorties sur 6 mois',
 			'comptable.graphiques.mensuelResume' => ({required Object debut, required Object fin}) => 'Entrées et sorties de ${debut} à ${fin}.',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.graphiques.fluxTitre' => 'Flux de trésorerie sur 30 jours',
 			'comptable.graphiques.fluxResume' => ({required Object debut, required Object fin}) => 'Encaissements et décaissements du ${debut} au ${fin}.',
 			'comptable.graphiques.evolutionTitre' => 'Évolution sur 6 mois',
@@ -82996,11 +83008,11 @@ extension on Traductions {
 			'comptable.encaissements.rap.journal' => 'Journal de la transaction',
 			'comptable.encaissements.rap.journalVide' => 'Aucune opération enregistrée pour cette transaction.',
 			'comptable.encaissements.rap.beneficiaire' => 'Bénéficiaire',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.encaissements.rap.motif' => 'Motif',
 			'comptable.encaissements.rap.montant' => 'Montant',
 			'comptable.encaissements.rap.source' => 'Source',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.encaissements.rap.demandeLe' => ({required Object date}) => 'Demandé le ${date}',
 			'comptable.encaissements.rap.approbationRequise' => 'Approbation requise par la politique',
 			'comptable.encaissements.rap.approbationNon' => 'Sans approbation selon la politique',
@@ -83510,11 +83522,11 @@ extension on Traductions {
 			'comptable.direction.reserve' => 'Politique de la Réserve stratégique',
 			'comptable.direction.delegation' => 'Délégation financière',
 			'comptable.demo.titre' => 'Démonstration Comptable',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.demo.mention' => 'Données fictives, aucun paiement, aucun envoi.',
 			'comptable.demo.intro' => 'Choisissez un écran du Comptable. Les montants sont masqués par défaut ; la variante « montants affichés » les révèle pour la durée de la page.',
 			'comptable.demo.montantsMasques' => 'Montants masqués',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.demo.montantsAffiches' => 'Montants affichés',
 			'comptable.demo.groupeComptable' => 'Coquille du Comptable',
 			'comptable.demo.groupeCompte' => 'Compte et bénéficiaire',
@@ -84024,11 +84036,11 @@ extension on Traductions {
 			'courriels.admin.ecrire.champ.categorie' => 'Choisissez une catégorie.',
 			'courriels.admin.ecrire.champ.sujet' => 'Donnez un sujet de 1 à 120 caractères.',
 			'courriels.admin.ecrire.champ.corps' => 'Écrivez un message de 1 à 5000 caractères.',
+			_ => null,
+		} ?? switch (path) {
 			'courriels.admin.ecrire.champ.destinataireExclu' => 'Cette personne ne peut pas recevoir cet e-mail : compte d\'enfant ou désinscription.',
 			'courriels.admin.ecrire.retour.misEnFile' => 'Envoi dans la minute. Suivez-le dans la liste des envois.',
 			'courriels.admin.ecrire.retour.voir' => 'Voir les envois',
-			_ => null,
-		} ?? switch (path) {
 			'courriels.admin.ecrire.retour.refus' => 'Seule la direction connectée peut écrire un e-mail.',
 			'courriels.admin.ecrire.retour.echec' => 'L\'envoi n\'est pas confirmé. Regardez la liste des envois avant de recommencer : le même e-mail ne sera pas mis en file deux fois.',
 			'courriels.admin.ecrire.retour.horsLigne' => 'Rien n\'est parti : le réseau est absent. Réessayez dès son retour.',
@@ -84538,11 +84550,11 @@ extension on Traductions {
 			'candidatsFlux.importFormulaires.controle.ignorees.aide' => 'Lignes vides ou répétées à l\'identique.',
 			'candidatsFlux.importFormulaires.controle.ligne' => ({required Object ligne, required Object motif}) => 'Ligne ${ligne} : ${motif}',
 			'candidatsFlux.importFormulaires.controle.plus' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Voir ${n} ligne de plus', other: 'Voir ${n} lignes de plus', ), 
+			_ => null,
+		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.motif.ligneVide' => 'ligne vide',
 			'candidatsFlux.importFormulaires.motif.horodatageIllisible' => 'la date de la réponse est illisible',
 			'candidatsFlux.importFormulaires.motif.genreIllisible' => 'le genre n\'est pas reconnu',
-			_ => null,
-		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.motif.nomAbsent' => 'le nom est absent',
 			'candidatsFlux.importFormulaires.motif.nomTropLong' => 'le nom est trop long',
 			'candidatsFlux.importFormulaires.motif.memeReferenceMemeContenu' => 'ligne répétée à l\'identique',
@@ -85052,11 +85064,11 @@ extension on Traductions {
 			'journalSorties.rapport.minutesSecondes' => ({required Object m, required Object s}) => '${m} min ${s} s',
 			'journalSorties.rapport.resume' => ({required Object nombre, required Object duree}) => '${nombre}, ${duree}',
 			'journalSorties.rapport.ligneEleve' => ({required Object resume}) => 'Sorties de l\'application : ${resume}',
+			_ => null,
+		} ?? switch (path) {
 			'journalSorties.reglages.section' => 'Sorties de l\'application pendant une séance',
 			'journalSorties.reglages.intro' => 'Le délai vaut pour tous les élèves. Le relevé des sorties ne note rien sans l\'accord du tuteur, ou de l\'élève adulte.',
 			'journalSorties.reglages.journal' => 'Noter les sorties de l\'application',
-			_ => null,
-		} ?? switch (path) {
 			'journalSorties.reglages.journalDetail' => 'N\'allumez qu\'après la validation des textes de l\'accord par le directeur. Allumé, le tuteur et l\'élève adulte voient la page de l\'accord dans leur Compte.',
 			'journalSorties.reglages.delai' => 'Délai avant la sortie de la salle',
 			'journalSorties.reglages.delaiDetail' => 'Le temps laissé à l\'élève hors de l\'application avant qu\'il sorte de la salle.',
@@ -85566,11 +85578,11 @@ extension on Traductions {
 			'onboarding.fin.dit' => 'C\'est envoyé. Merci de votre confiance, la direction va lire votre demande.',
 			'onboarding.fin.titre' => 'Votre demande est en cours',
 			'onboarding.fin.maintenant' => 'Et maintenant ?',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.fin.un' => '1. La direction lit votre demande.',
 			'onboarding.fin.deux' => '2. Si elle est acceptée, le profil est créé sans rien ressaisir.',
 			'onboarding.fin.deuxPlusieurs' => '2. Si elle est acceptée, les profils des élèves sont créés sans rien ressaisir.',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.fin.trois' => '3. Il ne reste que vos jours et vos horaires. Tout le reste est déjà noté.',
 			'onboarding.fin.fratrie' => 'Chaque enfant aura sa propre classe et son propre enseignant : si un enseignant est absent, les autres continuent, et une seule tablette suffit à tour de rôle.',
 			'onboarding.fin.suivre' => 'Suivre ma demande',
@@ -86080,11 +86092,11 @@ extension on Traductions {
 			'ge.codes.genre_incompatible' => 'Le genre de cette classe ne correspond pas à celui de l\'élève : choisissez une classe de son genre.',
 			'ge.codes.fratrie_meme_classe' => 'Deux enfants d\'une même famille ne vont pas dans la même classe : choisissez une autre classe.',
 			'ge.codes.photo_manquante' => 'La photo de l\'enfant manque : demandez-la au tuteur, ou désactivez la règle dans Configuration, Fonctionnalités.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.horaire_impossible' => 'Cette classe tombe en même temps qu\'une séance déjà prévue pour cet élève : choisissez un autre horaire.',
 			'ge.codes.fiche_non_creee' => 'Le profil de l\'élève n\'a pas pu être créé : réessayez depuis son dossier.',
 			'ge.codes.pas_dans_cette_classe' => 'Cet élève n\'est pas dans cette classe.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.deja_parti' => 'Cet élève est déjà parti.',
 			'ge.codes.capacite_manquante' => 'Vous n\'avez pas le droit de faire ce geste. Demandez-le à la direction.',
 			'ge.codes.age_hors_bornes' => 'L\'âge indiqué n\'est pas possible.',
@@ -86594,11 +86606,11 @@ extension on Traductions {
 			'ge.eleves.dossier.journal.gestes.autre' => 'Autre geste',
 			'ge.eleves.dossier.ecrire.action' => 'Écrire un e-mail',
 			'ge.eleves.dossier.ecrire.titre' => ({required Object nom}) => 'Écrire un e-mail à ${nom}',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.ecrire.contexte' => 'Un e-mail libre, envoyé à l\'adresse de la famille. Rien d\'autre ne change.',
 			'ge.eleves.dossier.ecrire.sujet' => 'Objet',
 			'ge.eleves.dossier.ecrire.message' => 'Message',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.ecrire.envoyer' => 'Envoyer l\'e-mail',
 			'ge.eleves.dossier.ecrire.manque' => 'Écrivez un objet et un message.',
 			'ge.eleves.dossier.ecrire.fait' => ({required Object nom}) => 'L\'e-mail à ${nom} est en route.',
@@ -87108,11 +87120,11 @@ extension on Traductions {
 			'cy.creneau.places' => 'Places restantes',
 			'cy.creneau.pret' => 'Prête à ouvrir',
 			'cy.creneau.seuilAtteint' => 'Assez de demandes, aucun enseignant libre',
+			_ => null,
+		} ?? switch (path) {
 			'cy.creneau.enAttente' => 'En attente d\'autres demandes',
 			'cy.creneau.demandeDe' => ({required Object prenom, required Object date}) => '${prenom}, le ${date}',
 			'cy.creneau.creer' => 'Créer la classe avec ces demandes',
-			_ => null,
-		} ?? switch (path) {
 			'cy.creneau.creerPour' => ({required Object creneau}) => 'Créer la classe avec les demandes de ${creneau}',
 			'cy.creer.titre' => 'Créer la classe',
 			'cy.creer.contexte' => ({required Object nb}) => 'La classe réunit ces ${nb} demandes. Chaque famille est prévenue dans l\'application.',
