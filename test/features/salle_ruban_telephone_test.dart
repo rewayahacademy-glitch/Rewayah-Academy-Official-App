@@ -48,6 +48,7 @@ import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
 
 import '../capture/outil_capture.dart';
 import '../support/harnais.dart';
+import '../support/scene_salle.dart' show commandesVisibles;
 import '../support/mushaf_15l.dart'
     show chargerPoliceMadina15, surchargesMadina15;
 import '../teaching_core/e/faux/faux_classe.dart';
@@ -267,6 +268,8 @@ Future<void> _parole(
 
 /// Un toucher de l'ecran : les commandes reviennent.
 Future<void> _toucher(WidgetTester tester) async {
+  // SALLE-1B : un toucher efface des commandes visibles.
+  if (commandesVisibles(tester)) return;
   await tester.tapAt(const Offset(4, 4));
   await tester.pumpAndSettle();
 }
@@ -779,13 +782,28 @@ void main() {
           const ValueKey<String>('statut-micro-en-attente'),
         );
         expect(statut, findsOneWidget);
-        expect(
-          find.descendant(of: find.byKey(cleStatutEnHaut), matching: statut),
-          findsOneWidget,
-        );
-        expect(tester.getRect(statut).top, lessThan(taille.height / 4));
+        if (taille.width >= taille.height) {
+          // Sur les cotes : en haut de la bande, jamais sur la pilule.
+          expect(
+            find.descendant(of: find.byKey(cleStatutEnHaut), matching: statut),
+            findsOneWidget,
+          );
+          expect(tester.getRect(statut).top, lessThan(taille.height / 4));
+        } else {
+          // SALLE-1B : en portrait, la page se pose entre ses rangees ; la
+          // phrase a la place reservee au-dessus de la pilule, sous la page,
+          // jamais dessus.
+          expect(
+            tester.getRect(statut).top,
+            greaterThanOrEqualTo(
+              tester.getRect(find.byKey(TelephonePleinEcran.clePage)).bottom - 1,
+            ),
+          );
+        }
         final Finder dock = find.byKey(const ValueKey<String>('dock-seance'));
-        expect(find.descendant(of: dock, matching: statut), findsNothing);
+        if (taille.width >= taille.height) {
+          expect(find.descendant(of: dock, matching: statut), findsNothing);
+        }
       });
     }
   });
