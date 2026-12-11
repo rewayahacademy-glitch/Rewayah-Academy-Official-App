@@ -21784,6 +21784,81 @@
       "enseignantSortiNom": "{enseignant} left the room during the class of {classe}."
     }
   },
+  "absencePeriode": {
+    "periode": "From {depart} to {retour}",
+    "etats": {
+      "aVenir": "Upcoming",
+      "enCours": "In progress",
+      "terminee": "Over",
+      "annulee": "Cancelled"
+    },
+    "details": {
+      "seances": "Sessions concerned: {n}",
+      "confiees": "Handed over for replacement: {n}",
+      "prises": "Taught by a replacement: {n}",
+      "retourAvance": "Return brought forward (first announced for {jour})"
+    },
+    "enseignant": {
+      "titre": "My absences",
+      "ligne": "My absences",
+      "ligneDetail": "Let us know before a trip, a family event, an illness",
+      "intro": "A trip, a family event, an illness: let us know beforehand, with your departure date and your return date. A replacement teaches your Classes in the meantime and is paid for their sessions. When you return, you take your Classes back.",
+      "perte": "If you do not come back on the announced date, you lose the Class. You do not lose your place at the academy: you stay, and another Class may be given to you later.",
+      "sectionAnnoncer": "Announce an absence",
+      "sectionListe": "Announced absences",
+      "vide": "No absence announced.",
+      "champDepart": "Departure date",
+      "aideDepart": "The first day you do not teach. At the earliest {jour}.",
+      "champRetour": "Return date",
+      "aideRetour": "The day you resume your lessons. At most {jours} days of absence.",
+      "circuit": "Each session in the period goes to replacement {heures} hours before it starts, like a declared absence.",
+      "choisirDates": "Choose the departure date and the return date.",
+      "annoncee": "Absence announced. The management has been informed.",
+      "annoncer": "Announce my absence",
+      "erreurLecture": "Your absences could not be read. Try again in a moment."
+    },
+    "feuille": {
+      "dejaConfiees": "Sessions already handed over for replacement stay with the replacement.",
+      "champRetour": "New return date",
+      "aideRetour": "Before {jour}, and not before today.",
+      "choisirRetour": "Choose the new return date.",
+      "annuler": "Cancel this absence",
+      "avancer": "Bring my return forward"
+    },
+    "refus": {
+      "preavis": "The departure is too close. For a closer absence, declare it session by session.",
+      "preavisJour": "The departure is too close: at the earliest {jour}. For a closer absence, declare it session by session.",
+      "tropLongue": "This absence is too long.",
+      "tropLongueJours": "An absence lasts {n} days at most.",
+      "tropLoin": "The departure is too far away. Announce it closer to the date.",
+      "chevauchement": "Another announced absence already covers these days.",
+      "dates": "The return date must follow the departure date and cannot be in the past.",
+      "commencee": "This absence has started: it can no longer be cancelled. You can bring your return forward.",
+      "terminee": "This absence is over.",
+      "introuvable": "This absence no longer exists. Reload the page.",
+      "nonAutorisee": "Your account does not allow this action.",
+      "inconnu": "The request did not go through. Try again."
+    },
+    "direction": {
+      "section": "Announced absences",
+      "intro": "Absences announced by teachers, in progress and upcoming. Each session in the period goes to replacement, like a declared absence. When a teacher has not come back on the date, their Class is to be given to someone else.",
+      "sansNom": "A teacher",
+      "nonRevenu": "Not back on the date",
+      "aConfier": "A Class is to be given to another teacher.",
+      "aConfierNom": "Class {classe}: to be given to another teacher.",
+      "erreurLecture": "Announced absences could not be read. Try again in a moment."
+    },
+    "notifications": {
+      "declaree": "A teacher announces an absence.",
+      "declareeNom": "{enseignant} announces an absence from {depart} to {retour}.",
+      "ecourtee": "A teacher brings their return forward.",
+      "ecourteeNom": "{enseignant} brings their return forward to {retour}.",
+      "annulee": "A teacher cancels an announced absence.",
+      "annuleeNom": "{enseignant} cancels their absence from {depart} to {retour}.",
+      "nonRetour": "A teacher did not come back on the announced date: their Class is to be given to another teacher.",
+      "nonRetourNom": "{enseignant} did not come back on the announced date: class {classe} is to be given to another teacher."
+    }
+  },
   "pointSeance": {
     "titre": "End-of-session check",
     "sousTitre": "{classe}, session of {jour} {numero} {mois}",

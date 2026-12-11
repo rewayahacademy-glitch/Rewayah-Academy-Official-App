@@ -147,6 +147,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$horairesMinutes$fr horairesMinutes = Traductions$horairesMinutes$fr.internal(_root);
 	late final Traductions$vtDemandeRang$fr vtDemandeRang = Traductions$vtDemandeRang$fr.internal(_root);
 	late final Traductions$guidePrime$fr guidePrime = Traductions$guidePrime$fr.internal(_root);
+	late final Traductions$absencePeriode$fr absencePeriode = Traductions$absencePeriode$fr.internal(_root);
 	late final Traductions$pointSeance$fr pointSeance = Traductions$pointSeance$fr.internal(_root);
 	late final Traductions$historiqueSeances$fr historiqueSeances = Traductions$historiqueSeances$fr.internal(_root);
 	late final Traductions$alertesServeur$fr alertesServeur = Traductions$alertesServeur$fr.internal(_root);
@@ -5938,6 +5939,26 @@ class Traductions$guidePrime$fr {
 
 	// Translations
 	late final Traductions$guidePrime$notifications$fr notifications = Traductions$guidePrime$notifications$fr.internal(_root);
+}
+
+// Path: absencePeriode
+class Traductions$absencePeriode$fr {
+	Traductions$absencePeriode$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Du {depart} au {retour}'
+	String periode({required Object depart, required Object retour}) => 'Du ${depart} au ${retour}';
+
+	late final Traductions$absencePeriode$etats$fr etats = Traductions$absencePeriode$etats$fr.internal(_root);
+	late final Traductions$absencePeriode$details$fr details = Traductions$absencePeriode$details$fr.internal(_root);
+	late final Traductions$absencePeriode$enseignant$fr enseignant = Traductions$absencePeriode$enseignant$fr.internal(_root);
+	late final Traductions$absencePeriode$feuille$fr feuille = Traductions$absencePeriode$feuille$fr.internal(_root);
+	late final Traductions$absencePeriode$refus$fr refus = Traductions$absencePeriode$refus$fr.internal(_root);
+	late final Traductions$absencePeriode$direction$fr direction = Traductions$absencePeriode$direction$fr.internal(_root);
+	late final Traductions$absencePeriode$notifications$fr notifications = Traductions$absencePeriode$notifications$fr.internal(_root);
 }
 
 // Path: pointSeance
@@ -33397,6 +33418,243 @@ class Traductions$guidePrime$notifications$fr {
 
 	/// fr: '{enseignant} est sorti de la salle pendant le cours de la classe {classe}.'
 	String enseignantSortiNom({required Object enseignant, required Object classe}) => '${enseignant} est sorti de la salle pendant le cours de la classe ${classe}.';
+}
+
+// Path: absencePeriode.etats
+class Traductions$absencePeriode$etats$fr {
+	Traductions$absencePeriode$etats$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'À venir'
+	String get aVenir => 'À venir';
+
+	/// fr: 'En cours'
+	String get enCours => 'En cours';
+
+	/// fr: 'Terminée'
+	String get terminee => 'Terminée';
+
+	/// fr: 'Annulée'
+	String get annulee => 'Annulée';
+}
+
+// Path: absencePeriode.details
+class Traductions$absencePeriode$details$fr {
+	Traductions$absencePeriode$details$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Séances concernées : {n}'
+	String seances({required Object n}) => 'Séances concernées : ${n}';
+
+	/// fr: 'Confiées au remplacement : {n}'
+	String confiees({required Object n}) => 'Confiées au remplacement : ${n}';
+
+	/// fr: 'Assurées par un remplaçant : {n}'
+	String prises({required Object n}) => 'Assurées par un remplaçant : ${n}';
+
+	/// fr: 'Retour avancé (annoncé d'abord pour le {jour})'
+	String retourAvance({required Object jour}) => 'Retour avancé (annoncé d\'abord pour le ${jour})';
+}
+
+// Path: absencePeriode.enseignant
+class Traductions$absencePeriode$enseignant$fr {
+	Traductions$absencePeriode$enseignant$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Mes absences'
+	String get titre => 'Mes absences';
+
+	/// fr: 'Mes absences'
+	String get ligne => 'Mes absences';
+
+	/// fr: 'Prévenir avant un voyage, un événement de famille, une maladie'
+	String get ligneDetail => 'Prévenir avant un voyage, un événement de famille, une maladie';
+
+	/// fr: 'Un voyage, un événement de famille, une maladie : prévenez avant, avec votre date de départ et votre date de retour. Un remplaçant tient vos Classes pendant ce temps, et il est payé pour ses séances. À votre retour, vous reprenez vos Classes.'
+	String get intro => 'Un voyage, un événement de famille, une maladie : prévenez avant, avec votre date de départ et votre date de retour. Un remplaçant tient vos Classes pendant ce temps, et il est payé pour ses séances. À votre retour, vous reprenez vos Classes.';
+
+	/// fr: 'Si vous ne revenez pas à la date annoncée, vous perdez la Classe. Vous ne perdez pas votre place à l'académie : vous restez, et une autre Classe peut vous être confiée plus tard.'
+	String get perte => 'Si vous ne revenez pas à la date annoncée, vous perdez la Classe. Vous ne perdez pas votre place à l\'académie : vous restez, et une autre Classe peut vous être confiée plus tard.';
+
+	/// fr: 'Annoncer une absence'
+	String get sectionAnnoncer => 'Annoncer une absence';
+
+	/// fr: 'Absences annoncées'
+	String get sectionListe => 'Absences annoncées';
+
+	/// fr: 'Aucune absence annoncée.'
+	String get vide => 'Aucune absence annoncée.';
+
+	/// fr: 'Date de départ'
+	String get champDepart => 'Date de départ';
+
+	/// fr: 'Le premier jour où vous n'enseignez pas. Au plus tôt le {jour}.'
+	String aideDepart({required Object jour}) => 'Le premier jour où vous n\'enseignez pas. Au plus tôt le ${jour}.';
+
+	/// fr: 'Date de retour'
+	String get champRetour => 'Date de retour';
+
+	/// fr: 'Le jour où vous reprenez vos cours. {jours} jours d'absence au plus.'
+	String aideRetour({required Object jours}) => 'Le jour où vous reprenez vos cours. ${jours} jours d\'absence au plus.';
+
+	/// fr: 'Chaque séance de la période part au remplacement {heures} heures avant son début, comme une absence déclarée.'
+	String circuit({required Object heures}) => 'Chaque séance de la période part au remplacement ${heures} heures avant son début, comme une absence déclarée.';
+
+	/// fr: 'Choisissez la date de départ et la date de retour.'
+	String get choisirDates => 'Choisissez la date de départ et la date de retour.';
+
+	/// fr: 'Absence annoncée. La direction est prévenue.'
+	String get annoncee => 'Absence annoncée. La direction est prévenue.';
+
+	/// fr: 'Annoncer mon absence'
+	String get annoncer => 'Annoncer mon absence';
+
+	/// fr: 'Vos absences n'ont pas pu être lues. Réessayez dans un instant.'
+	String get erreurLecture => 'Vos absences n\'ont pas pu être lues. Réessayez dans un instant.';
+}
+
+// Path: absencePeriode.feuille
+class Traductions$absencePeriode$feuille$fr {
+	Traductions$absencePeriode$feuille$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les séances déjà confiées au remplacement restent au remplaçant.'
+	String get dejaConfiees => 'Les séances déjà confiées au remplacement restent au remplaçant.';
+
+	/// fr: 'Nouvelle date de retour'
+	String get champRetour => 'Nouvelle date de retour';
+
+	/// fr: 'Avant le {jour}, et pas avant aujourd'hui.'
+	String aideRetour({required Object jour}) => 'Avant le ${jour}, et pas avant aujourd\'hui.';
+
+	/// fr: 'Choisissez la nouvelle date de retour.'
+	String get choisirRetour => 'Choisissez la nouvelle date de retour.';
+
+	/// fr: 'Annuler cette absence'
+	String get annuler => 'Annuler cette absence';
+
+	/// fr: 'Avancer mon retour'
+	String get avancer => 'Avancer mon retour';
+}
+
+// Path: absencePeriode.refus
+class Traductions$absencePeriode$refus$fr {
+	Traductions$absencePeriode$refus$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le départ est trop proche. Pour une absence plus proche, déclarez-la séance par séance.'
+	String get preavis => 'Le départ est trop proche. Pour une absence plus proche, déclarez-la séance par séance.';
+
+	/// fr: 'Le départ est trop proche : au plus tôt le {jour}. Pour une absence plus proche, déclarez-la séance par séance.'
+	String preavisJour({required Object jour}) => 'Le départ est trop proche : au plus tôt le ${jour}. Pour une absence plus proche, déclarez-la séance par séance.';
+
+	/// fr: 'Cette absence est trop longue.'
+	String get tropLongue => 'Cette absence est trop longue.';
+
+	/// fr: 'Une absence dure {n} jours au plus.'
+	String tropLongueJours({required Object n}) => 'Une absence dure ${n} jours au plus.';
+
+	/// fr: 'Le départ est trop loin. Annoncez-le plus près de la date.'
+	String get tropLoin => 'Le départ est trop loin. Annoncez-le plus près de la date.';
+
+	/// fr: 'Une autre absence annoncée couvre déjà ces jours.'
+	String get chevauchement => 'Une autre absence annoncée couvre déjà ces jours.';
+
+	/// fr: 'La date de retour doit suivre la date de départ, et ne peut pas être passée.'
+	String get dates => 'La date de retour doit suivre la date de départ, et ne peut pas être passée.';
+
+	/// fr: 'Cette absence a commencé : elle ne s'annule plus. Vous pouvez avancer votre retour.'
+	String get commencee => 'Cette absence a commencé : elle ne s\'annule plus. Vous pouvez avancer votre retour.';
+
+	/// fr: 'Cette absence est finie.'
+	String get terminee => 'Cette absence est finie.';
+
+	/// fr: 'Cette absence n'existe plus. Relisez la page.'
+	String get introuvable => 'Cette absence n\'existe plus. Relisez la page.';
+
+	/// fr: 'Votre compte ne permet pas ce geste.'
+	String get nonAutorisee => 'Votre compte ne permet pas ce geste.';
+
+	/// fr: 'La demande n'a pas abouti. Réessayez.'
+	String get inconnu => 'La demande n\'a pas abouti. Réessayez.';
+}
+
+// Path: absencePeriode.direction
+class Traductions$absencePeriode$direction$fr {
+	Traductions$absencePeriode$direction$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Absences annoncées'
+	String get section => 'Absences annoncées';
+
+	/// fr: 'Les absences annoncées par les enseignants, en cours et à venir. Chaque séance de la période part au remplacement, comme une absence déclarée. Quand un enseignant n'est pas revenu à la date, sa Classe est à confier.'
+	String get intro => 'Les absences annoncées par les enseignants, en cours et à venir. Chaque séance de la période part au remplacement, comme une absence déclarée. Quand un enseignant n\'est pas revenu à la date, sa Classe est à confier.';
+
+	/// fr: 'Un enseignant'
+	String get sansNom => 'Un enseignant';
+
+	/// fr: 'Pas revenu à la date'
+	String get nonRevenu => 'Pas revenu à la date';
+
+	/// fr: 'Une Classe est à confier à un autre enseignant.'
+	String get aConfier => 'Une Classe est à confier à un autre enseignant.';
+
+	/// fr: 'Classe {classe} : à confier à un autre enseignant.'
+	String aConfierNom({required Object classe}) => 'Classe ${classe} : à confier à un autre enseignant.';
+
+	/// fr: 'Les absences annoncées n'ont pas pu être lues. Réessayez dans un instant.'
+	String get erreurLecture => 'Les absences annoncées n\'ont pas pu être lues. Réessayez dans un instant.';
+}
+
+// Path: absencePeriode.notifications
+class Traductions$absencePeriode$notifications$fr {
+	Traductions$absencePeriode$notifications$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Un enseignant annonce une absence.'
+	String get declaree => 'Un enseignant annonce une absence.';
+
+	/// fr: '{enseignant} annonce une absence du {depart} au {retour}.'
+	String declareeNom({required Object enseignant, required Object depart, required Object retour}) => '${enseignant} annonce une absence du ${depart} au ${retour}.';
+
+	/// fr: 'Un enseignant avance son retour.'
+	String get ecourtee => 'Un enseignant avance son retour.';
+
+	/// fr: '{enseignant} avance son retour au {retour}.'
+	String ecourteeNom({required Object enseignant, required Object retour}) => '${enseignant} avance son retour au ${retour}.';
+
+	/// fr: 'Un enseignant annule une absence annoncée.'
+	String get annulee => 'Un enseignant annule une absence annoncée.';
+
+	/// fr: '{enseignant} annule son absence du {depart} au {retour}.'
+	String annuleeNom({required Object enseignant, required Object depart, required Object retour}) => '${enseignant} annule son absence du ${depart} au ${retour}.';
+
+	/// fr: 'Un enseignant n'est pas revenu à la date annoncée : sa Classe est à confier à un autre enseignant.'
+	String get nonRetour => 'Un enseignant n\'est pas revenu à la date annoncée : sa Classe est à confier à un autre enseignant.';
+
+	/// fr: '{enseignant} n'est pas revenu à la date annoncée : la Classe {classe} est à confier à un autre enseignant.'
+	String nonRetourNom({required Object enseignant, required Object classe}) => '${enseignant} n\'est pas revenu à la date annoncée : la Classe ${classe} est à confier à un autre enseignant.';
 }
 
 // Path: pointSeance.revenus
@@ -88453,6 +88711,65 @@ extension on Traductions {
 			'guidePrime.notifications.classeARetirerNom' => ({required Object enseignant, required Object classe}) => '${enseignant} a été remplacé trop souvent sans prévenir : la classe ${classe} est à confier à un autre enseignant.',
 			'guidePrime.notifications.enseignantSorti' => 'Un enseignant est sorti de sa salle pendant son cours.',
 			'guidePrime.notifications.enseignantSortiNom' => ({required Object enseignant, required Object classe}) => '${enseignant} est sorti de la salle pendant le cours de la classe ${classe}.',
+			'absencePeriode.periode' => ({required Object depart, required Object retour}) => 'Du ${depart} au ${retour}',
+			'absencePeriode.etats.aVenir' => 'À venir',
+			'absencePeriode.etats.enCours' => 'En cours',
+			'absencePeriode.etats.terminee' => 'Terminée',
+			'absencePeriode.etats.annulee' => 'Annulée',
+			'absencePeriode.details.seances' => ({required Object n}) => 'Séances concernées : ${n}',
+			'absencePeriode.details.confiees' => ({required Object n}) => 'Confiées au remplacement : ${n}',
+			'absencePeriode.details.prises' => ({required Object n}) => 'Assurées par un remplaçant : ${n}',
+			'absencePeriode.details.retourAvance' => ({required Object jour}) => 'Retour avancé (annoncé d\'abord pour le ${jour})',
+			'absencePeriode.enseignant.titre' => 'Mes absences',
+			'absencePeriode.enseignant.ligne' => 'Mes absences',
+			'absencePeriode.enseignant.ligneDetail' => 'Prévenir avant un voyage, un événement de famille, une maladie',
+			'absencePeriode.enseignant.intro' => 'Un voyage, un événement de famille, une maladie : prévenez avant, avec votre date de départ et votre date de retour. Un remplaçant tient vos Classes pendant ce temps, et il est payé pour ses séances. À votre retour, vous reprenez vos Classes.',
+			'absencePeriode.enseignant.perte' => 'Si vous ne revenez pas à la date annoncée, vous perdez la Classe. Vous ne perdez pas votre place à l\'académie : vous restez, et une autre Classe peut vous être confiée plus tard.',
+			'absencePeriode.enseignant.sectionAnnoncer' => 'Annoncer une absence',
+			'absencePeriode.enseignant.sectionListe' => 'Absences annoncées',
+			'absencePeriode.enseignant.vide' => 'Aucune absence annoncée.',
+			'absencePeriode.enseignant.champDepart' => 'Date de départ',
+			'absencePeriode.enseignant.aideDepart' => ({required Object jour}) => 'Le premier jour où vous n\'enseignez pas. Au plus tôt le ${jour}.',
+			'absencePeriode.enseignant.champRetour' => 'Date de retour',
+			'absencePeriode.enseignant.aideRetour' => ({required Object jours}) => 'Le jour où vous reprenez vos cours. ${jours} jours d\'absence au plus.',
+			'absencePeriode.enseignant.circuit' => ({required Object heures}) => 'Chaque séance de la période part au remplacement ${heures} heures avant son début, comme une absence déclarée.',
+			'absencePeriode.enseignant.choisirDates' => 'Choisissez la date de départ et la date de retour.',
+			'absencePeriode.enseignant.annoncee' => 'Absence annoncée. La direction est prévenue.',
+			'absencePeriode.enseignant.annoncer' => 'Annoncer mon absence',
+			'absencePeriode.enseignant.erreurLecture' => 'Vos absences n\'ont pas pu être lues. Réessayez dans un instant.',
+			'absencePeriode.feuille.dejaConfiees' => 'Les séances déjà confiées au remplacement restent au remplaçant.',
+			'absencePeriode.feuille.champRetour' => 'Nouvelle date de retour',
+			'absencePeriode.feuille.aideRetour' => ({required Object jour}) => 'Avant le ${jour}, et pas avant aujourd\'hui.',
+			'absencePeriode.feuille.choisirRetour' => 'Choisissez la nouvelle date de retour.',
+			'absencePeriode.feuille.annuler' => 'Annuler cette absence',
+			'absencePeriode.feuille.avancer' => 'Avancer mon retour',
+			'absencePeriode.refus.preavis' => 'Le départ est trop proche. Pour une absence plus proche, déclarez-la séance par séance.',
+			'absencePeriode.refus.preavisJour' => ({required Object jour}) => 'Le départ est trop proche : au plus tôt le ${jour}. Pour une absence plus proche, déclarez-la séance par séance.',
+			'absencePeriode.refus.tropLongue' => 'Cette absence est trop longue.',
+			'absencePeriode.refus.tropLongueJours' => ({required Object n}) => 'Une absence dure ${n} jours au plus.',
+			'absencePeriode.refus.tropLoin' => 'Le départ est trop loin. Annoncez-le plus près de la date.',
+			'absencePeriode.refus.chevauchement' => 'Une autre absence annoncée couvre déjà ces jours.',
+			'absencePeriode.refus.dates' => 'La date de retour doit suivre la date de départ, et ne peut pas être passée.',
+			'absencePeriode.refus.commencee' => 'Cette absence a commencé : elle ne s\'annule plus. Vous pouvez avancer votre retour.',
+			'absencePeriode.refus.terminee' => 'Cette absence est finie.',
+			'absencePeriode.refus.introuvable' => 'Cette absence n\'existe plus. Relisez la page.',
+			'absencePeriode.refus.nonAutorisee' => 'Votre compte ne permet pas ce geste.',
+			'absencePeriode.refus.inconnu' => 'La demande n\'a pas abouti. Réessayez.',
+			'absencePeriode.direction.section' => 'Absences annoncées',
+			'absencePeriode.direction.intro' => 'Les absences annoncées par les enseignants, en cours et à venir. Chaque séance de la période part au remplacement, comme une absence déclarée. Quand un enseignant n\'est pas revenu à la date, sa Classe est à confier.',
+			'absencePeriode.direction.sansNom' => 'Un enseignant',
+			'absencePeriode.direction.nonRevenu' => 'Pas revenu à la date',
+			'absencePeriode.direction.aConfier' => 'Une Classe est à confier à un autre enseignant.',
+			'absencePeriode.direction.aConfierNom' => ({required Object classe}) => 'Classe ${classe} : à confier à un autre enseignant.',
+			'absencePeriode.direction.erreurLecture' => 'Les absences annoncées n\'ont pas pu être lues. Réessayez dans un instant.',
+			'absencePeriode.notifications.declaree' => 'Un enseignant annonce une absence.',
+			'absencePeriode.notifications.declareeNom' => ({required Object enseignant, required Object depart, required Object retour}) => '${enseignant} annonce une absence du ${depart} au ${retour}.',
+			'absencePeriode.notifications.ecourtee' => 'Un enseignant avance son retour.',
+			'absencePeriode.notifications.ecourteeNom' => ({required Object enseignant, required Object retour}) => '${enseignant} avance son retour au ${retour}.',
+			'absencePeriode.notifications.annulee' => 'Un enseignant annule une absence annoncée.',
+			'absencePeriode.notifications.annuleeNom' => ({required Object enseignant, required Object depart, required Object retour}) => '${enseignant} annule son absence du ${depart} au ${retour}.',
+			'absencePeriode.notifications.nonRetour' => 'Un enseignant n\'est pas revenu à la date annoncée : sa Classe est à confier à un autre enseignant.',
+			'absencePeriode.notifications.nonRetourNom' => ({required Object enseignant, required Object classe}) => '${enseignant} n\'est pas revenu à la date annoncée : la Classe ${classe} est à confier à un autre enseignant.',
 			'pointSeance.titre' => 'Point de fin de séance',
 			'pointSeance.sousTitre' => ({required Object classe, required Object jour, required Object numero, required Object mois}) => '${classe}, séance du ${jour} ${numero} ${mois}',
 			'pointSeance.intro' => 'Tous les présents sont marqués « A suivi ». Touchez seulement ceux qui sont « À renforcer ».',

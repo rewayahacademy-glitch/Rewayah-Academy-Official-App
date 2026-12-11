@@ -337,12 +337,24 @@ NotificationContenu contenuNotificationPour(
     // GUIDE-PRIME (11/12/2026) : le guide de l'enseignant prime (parties 6
     // et 10).
     'assiduite_avertissement' => _assiduiteAvertissement(params),
+    // ABSENCE-PERIODE (11/12/2026) : la meme alerte quand l'enseignant n'est
+    // pas revenu a la date annoncee (motif « non_retour »).
+    'assiduite_classe_a_retirer' when params['motif'] == 'non_retour' =>
+      _guidePrimeDirection(
+        params,
+        sansNom: t.absencePeriode.notifications.nonRetour,
+        avecNom: (String enseignant, String classe) => t
+            .absencePeriode
+            .notifications
+            .nonRetourNom(enseignant: enseignant, classe: classe),
+      ),
     'assiduite_classe_a_retirer' => _guidePrimeDirection(
       params,
       sansNom: t.guidePrime.notifications.classeARetirer,
       avecNom: (String enseignant, String classe) => t.guidePrime.notifications
           .classeARetirerNom(enseignant: enseignant, classe: classe),
     ),
+    'absence_periode' => _absencePeriode(params),
     'enseignant_sorti_salle' => _guidePrimeDirection(
       params,
       sansNom: t.guidePrime.notifications.enseignantSorti,
@@ -710,6 +722,40 @@ String _assiduiteAvertissement(Map<String, dynamic> params) {
     rang: '$rang',
     max: '$max',
   );
+}
+
+/// ABSENCE-PERIODE (11/12/2026) : une absence annoncee, avancee ou annulee
+/// par un enseignant, dite a la direction ; nommee et datee quand le serveur
+/// le donne.
+String _absencePeriode(Map<String, dynamic> params) {
+  final n = t.absencePeriode.notifications;
+  final String enseignant = '${params['enseignant'] ?? ''}'.trim();
+  final DateTime? depart = jourDepuisSql(params['depart']);
+  final DateTime? retour = jourDepuisSql(params['retour']);
+  final bool complet =
+      enseignant.isNotEmpty && depart != null && retour != null;
+  return switch (params['geste']) {
+    'ecourtee' =>
+      complet
+          ? n.ecourteeNom(enseignant: enseignant, retour: jourEnMots(retour))
+          : n.ecourtee,
+    'annulee' =>
+      complet
+          ? n.annuleeNom(
+              enseignant: enseignant,
+              depart: jourEnMots(depart),
+              retour: jourEnMots(retour),
+            )
+          : n.annulee,
+    _ =>
+      complet
+          ? n.declareeNom(
+              enseignant: enseignant,
+              depart: jourEnMots(depart),
+              retour: jourEnMots(retour),
+            )
+          : n.declaree,
+  };
 }
 
 /// GUIDE-PRIME : une alerte de la direction, nommee quand le serveur donne

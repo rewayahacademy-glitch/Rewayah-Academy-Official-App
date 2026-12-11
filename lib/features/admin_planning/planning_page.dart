@@ -27,6 +27,7 @@ import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/classes/nom_classe_distinct.dart';
 import '../../core/domain/enums.dart' show StatutSeance;
+import '../../core/enseignant/port_absences_periode.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -52,6 +53,7 @@ import 'feuille_reaffectation.dart';
 import 'feuille_remplacant.dart';
 import 'ligne_seance_direction.dart';
 import 'planning_libelles.dart';
+import 'section_absences_annoncees.dart';
 import 'section_seances_reportees.dart';
 
 /// L'ecran « Planning ».
@@ -79,7 +81,8 @@ class _PlanningPageEtat extends ConsumerState<PlanningPage> {
   void _relire() => ref
     ..invalidate(planningSemaineProvider)
     ..invalidate(remplacementsSemaineProvider)
-    ..invalidate(seancesReporteesProvider);
+    ..invalidate(seancesReporteesProvider)
+    ..invalidate(absencesDirectionProvider);
 
   @override
   Widget build(BuildContext context) {
@@ -116,6 +119,9 @@ class _PlanningPageEtat extends ConsumerState<PlanningPage> {
           // SNT (03/11/2026) : les seances reportees, un geste attendu, en
           // tete ; rien quand il n'y en a pas.
           const SectionSeancesReportees(),
+          // ABSENCE-PERIODE (11/12/2026) : les absences annoncees par les
+          // enseignants, en cours et a venir ; rien quand il n'y en a pas.
+          const SectionAbsencesAnnoncees(),
           BarrePrecedentSuivant(
             key: const ValueKey<String>('planning-navigation'),
             position: semaine,

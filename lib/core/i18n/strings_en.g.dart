@@ -145,6 +145,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$horairesMinutes$en horairesMinutes = _Traductions$horairesMinutes$en._(_root);
 	@override late final _Traductions$vtDemandeRang$en vtDemandeRang = _Traductions$vtDemandeRang$en._(_root);
 	@override late final _Traductions$guidePrime$en guidePrime = _Traductions$guidePrime$en._(_root);
+	@override late final _Traductions$absencePeriode$en absencePeriode = _Traductions$absencePeriode$en._(_root);
 	@override late final _Traductions$pointSeance$en pointSeance = _Traductions$pointSeance$en._(_root);
 	@override late final _Traductions$historiqueSeances$en historiqueSeances = _Traductions$historiqueSeances$en._(_root);
 	@override late final _Traductions$alertesServeur$en alertesServeur = _Traductions$alertesServeur$en._(_root);
@@ -3088,6 +3089,23 @@ class _Traductions$guidePrime$en extends Traductions$guidePrime$fr {
 
 	// Translations
 	@override late final _Traductions$guidePrime$notifications$en notifications = _Traductions$guidePrime$notifications$en._(_root);
+}
+
+// Path: absencePeriode
+class _Traductions$absencePeriode$en extends Traductions$absencePeriode$fr {
+	_Traductions$absencePeriode$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String periode({required Object depart, required Object retour}) => 'From ${depart} to ${retour}';
+	@override late final _Traductions$absencePeriode$etats$en etats = _Traductions$absencePeriode$etats$en._(_root);
+	@override late final _Traductions$absencePeriode$details$en details = _Traductions$absencePeriode$details$en._(_root);
+	@override late final _Traductions$absencePeriode$enseignant$en enseignant = _Traductions$absencePeriode$enseignant$en._(_root);
+	@override late final _Traductions$absencePeriode$feuille$en feuille = _Traductions$absencePeriode$feuille$en._(_root);
+	@override late final _Traductions$absencePeriode$refus$en refus = _Traductions$absencePeriode$refus$en._(_root);
+	@override late final _Traductions$absencePeriode$direction$en direction = _Traductions$absencePeriode$direction$en._(_root);
+	@override late final _Traductions$absencePeriode$notifications$en notifications = _Traductions$absencePeriode$notifications$en._(_root);
 }
 
 // Path: pointSeance
@@ -15977,6 +15995,127 @@ class _Traductions$guidePrime$notifications$en extends Traductions$guidePrime$no
 	@override String classeARetirerNom({required Object enseignant, required Object classe}) => '${enseignant} was replaced too often without notice: class ${classe} is to be given to another teacher.';
 	@override String get enseignantSorti => 'A teacher left their room during their class.';
 	@override String enseignantSortiNom({required Object enseignant, required Object classe}) => '${enseignant} left the room during the class of ${classe}.';
+}
+
+// Path: absencePeriode.etats
+class _Traductions$absencePeriode$etats$en extends Traductions$absencePeriode$etats$fr {
+	_Traductions$absencePeriode$etats$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get aVenir => 'Upcoming';
+	@override String get enCours => 'In progress';
+	@override String get terminee => 'Over';
+	@override String get annulee => 'Cancelled';
+}
+
+// Path: absencePeriode.details
+class _Traductions$absencePeriode$details$en extends Traductions$absencePeriode$details$fr {
+	_Traductions$absencePeriode$details$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String seances({required Object n}) => 'Sessions concerned: ${n}';
+	@override String confiees({required Object n}) => 'Handed over for replacement: ${n}';
+	@override String prises({required Object n}) => 'Taught by a replacement: ${n}';
+	@override String retourAvance({required Object jour}) => 'Return brought forward (first announced for ${jour})';
+}
+
+// Path: absencePeriode.enseignant
+class _Traductions$absencePeriode$enseignant$en extends Traductions$absencePeriode$enseignant$fr {
+	_Traductions$absencePeriode$enseignant$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'My absences';
+	@override String get ligne => 'My absences';
+	@override String get ligneDetail => 'Let us know before a trip, a family event, an illness';
+	@override String get intro => 'A trip, a family event, an illness: let us know beforehand, with your departure date and your return date. A replacement teaches your Classes in the meantime and is paid for their sessions. When you return, you take your Classes back.';
+	@override String get perte => 'If you do not come back on the announced date, you lose the Class. You do not lose your place at the academy: you stay, and another Class may be given to you later.';
+	@override String get sectionAnnoncer => 'Announce an absence';
+	@override String get sectionListe => 'Announced absences';
+	@override String get vide => 'No absence announced.';
+	@override String get champDepart => 'Departure date';
+	@override String aideDepart({required Object jour}) => 'The first day you do not teach. At the earliest ${jour}.';
+	@override String get champRetour => 'Return date';
+	@override String aideRetour({required Object jours}) => 'The day you resume your lessons. At most ${jours} days of absence.';
+	@override String circuit({required Object heures}) => 'Each session in the period goes to replacement ${heures} hours before it starts, like a declared absence.';
+	@override String get choisirDates => 'Choose the departure date and the return date.';
+	@override String get annoncee => 'Absence announced. The management has been informed.';
+	@override String get annoncer => 'Announce my absence';
+	@override String get erreurLecture => 'Your absences could not be read. Try again in a moment.';
+}
+
+// Path: absencePeriode.feuille
+class _Traductions$absencePeriode$feuille$en extends Traductions$absencePeriode$feuille$fr {
+	_Traductions$absencePeriode$feuille$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get dejaConfiees => 'Sessions already handed over for replacement stay with the replacement.';
+	@override String get champRetour => 'New return date';
+	@override String aideRetour({required Object jour}) => 'Before ${jour}, and not before today.';
+	@override String get choisirRetour => 'Choose the new return date.';
+	@override String get annuler => 'Cancel this absence';
+	@override String get avancer => 'Bring my return forward';
+}
+
+// Path: absencePeriode.refus
+class _Traductions$absencePeriode$refus$en extends Traductions$absencePeriode$refus$fr {
+	_Traductions$absencePeriode$refus$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get preavis => 'The departure is too close. For a closer absence, declare it session by session.';
+	@override String preavisJour({required Object jour}) => 'The departure is too close: at the earliest ${jour}. For a closer absence, declare it session by session.';
+	@override String get tropLongue => 'This absence is too long.';
+	@override String tropLongueJours({required Object n}) => 'An absence lasts ${n} days at most.';
+	@override String get tropLoin => 'The departure is too far away. Announce it closer to the date.';
+	@override String get chevauchement => 'Another announced absence already covers these days.';
+	@override String get dates => 'The return date must follow the departure date and cannot be in the past.';
+	@override String get commencee => 'This absence has started: it can no longer be cancelled. You can bring your return forward.';
+	@override String get terminee => 'This absence is over.';
+	@override String get introuvable => 'This absence no longer exists. Reload the page.';
+	@override String get nonAutorisee => 'Your account does not allow this action.';
+	@override String get inconnu => 'The request did not go through. Try again.';
+}
+
+// Path: absencePeriode.direction
+class _Traductions$absencePeriode$direction$en extends Traductions$absencePeriode$direction$fr {
+	_Traductions$absencePeriode$direction$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get section => 'Announced absences';
+	@override String get intro => 'Absences announced by teachers, in progress and upcoming. Each session in the period goes to replacement, like a declared absence. When a teacher has not come back on the date, their Class is to be given to someone else.';
+	@override String get sansNom => 'A teacher';
+	@override String get nonRevenu => 'Not back on the date';
+	@override String get aConfier => 'A Class is to be given to another teacher.';
+	@override String aConfierNom({required Object classe}) => 'Class ${classe}: to be given to another teacher.';
+	@override String get erreurLecture => 'Announced absences could not be read. Try again in a moment.';
+}
+
+// Path: absencePeriode.notifications
+class _Traductions$absencePeriode$notifications$en extends Traductions$absencePeriode$notifications$fr {
+	_Traductions$absencePeriode$notifications$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get declaree => 'A teacher announces an absence.';
+	@override String declareeNom({required Object enseignant, required Object depart, required Object retour}) => '${enseignant} announces an absence from ${depart} to ${retour}.';
+	@override String get ecourtee => 'A teacher brings their return forward.';
+	@override String ecourteeNom({required Object enseignant, required Object retour}) => '${enseignant} brings their return forward to ${retour}.';
+	@override String get annulee => 'A teacher cancels an announced absence.';
+	@override String annuleeNom({required Object enseignant, required Object depart, required Object retour}) => '${enseignant} cancels their absence from ${depart} to ${retour}.';
+	@override String get nonRetour => 'A teacher did not come back on the announced date: their Class is to be given to another teacher.';
+	@override String nonRetourNom({required Object enseignant, required Object classe}) => '${enseignant} did not come back on the announced date: class ${classe} is to be given to another teacher.';
 }
 
 // Path: pointSeance.revenus
@@ -53377,6 +53516,65 @@ extension on TraductionsEn {
 			'guidePrime.notifications.classeARetirerNom' => ({required Object enseignant, required Object classe}) => '${enseignant} was replaced too often without notice: class ${classe} is to be given to another teacher.',
 			'guidePrime.notifications.enseignantSorti' => 'A teacher left their room during their class.',
 			'guidePrime.notifications.enseignantSortiNom' => ({required Object enseignant, required Object classe}) => '${enseignant} left the room during the class of ${classe}.',
+			'absencePeriode.periode' => ({required Object depart, required Object retour}) => 'From ${depart} to ${retour}',
+			'absencePeriode.etats.aVenir' => 'Upcoming',
+			'absencePeriode.etats.enCours' => 'In progress',
+			'absencePeriode.etats.terminee' => 'Over',
+			'absencePeriode.etats.annulee' => 'Cancelled',
+			'absencePeriode.details.seances' => ({required Object n}) => 'Sessions concerned: ${n}',
+			'absencePeriode.details.confiees' => ({required Object n}) => 'Handed over for replacement: ${n}',
+			'absencePeriode.details.prises' => ({required Object n}) => 'Taught by a replacement: ${n}',
+			'absencePeriode.details.retourAvance' => ({required Object jour}) => 'Return brought forward (first announced for ${jour})',
+			'absencePeriode.enseignant.titre' => 'My absences',
+			'absencePeriode.enseignant.ligne' => 'My absences',
+			'absencePeriode.enseignant.ligneDetail' => 'Let us know before a trip, a family event, an illness',
+			'absencePeriode.enseignant.intro' => 'A trip, a family event, an illness: let us know beforehand, with your departure date and your return date. A replacement teaches your Classes in the meantime and is paid for their sessions. When you return, you take your Classes back.',
+			'absencePeriode.enseignant.perte' => 'If you do not come back on the announced date, you lose the Class. You do not lose your place at the academy: you stay, and another Class may be given to you later.',
+			'absencePeriode.enseignant.sectionAnnoncer' => 'Announce an absence',
+			'absencePeriode.enseignant.sectionListe' => 'Announced absences',
+			'absencePeriode.enseignant.vide' => 'No absence announced.',
+			'absencePeriode.enseignant.champDepart' => 'Departure date',
+			'absencePeriode.enseignant.aideDepart' => ({required Object jour}) => 'The first day you do not teach. At the earliest ${jour}.',
+			'absencePeriode.enseignant.champRetour' => 'Return date',
+			'absencePeriode.enseignant.aideRetour' => ({required Object jours}) => 'The day you resume your lessons. At most ${jours} days of absence.',
+			'absencePeriode.enseignant.circuit' => ({required Object heures}) => 'Each session in the period goes to replacement ${heures} hours before it starts, like a declared absence.',
+			'absencePeriode.enseignant.choisirDates' => 'Choose the departure date and the return date.',
+			'absencePeriode.enseignant.annoncee' => 'Absence announced. The management has been informed.',
+			'absencePeriode.enseignant.annoncer' => 'Announce my absence',
+			'absencePeriode.enseignant.erreurLecture' => 'Your absences could not be read. Try again in a moment.',
+			'absencePeriode.feuille.dejaConfiees' => 'Sessions already handed over for replacement stay with the replacement.',
+			'absencePeriode.feuille.champRetour' => 'New return date',
+			'absencePeriode.feuille.aideRetour' => ({required Object jour}) => 'Before ${jour}, and not before today.',
+			'absencePeriode.feuille.choisirRetour' => 'Choose the new return date.',
+			'absencePeriode.feuille.annuler' => 'Cancel this absence',
+			'absencePeriode.feuille.avancer' => 'Bring my return forward',
+			'absencePeriode.refus.preavis' => 'The departure is too close. For a closer absence, declare it session by session.',
+			'absencePeriode.refus.preavisJour' => ({required Object jour}) => 'The departure is too close: at the earliest ${jour}. For a closer absence, declare it session by session.',
+			'absencePeriode.refus.tropLongue' => 'This absence is too long.',
+			'absencePeriode.refus.tropLongueJours' => ({required Object n}) => 'An absence lasts ${n} days at most.',
+			'absencePeriode.refus.tropLoin' => 'The departure is too far away. Announce it closer to the date.',
+			'absencePeriode.refus.chevauchement' => 'Another announced absence already covers these days.',
+			'absencePeriode.refus.dates' => 'The return date must follow the departure date and cannot be in the past.',
+			'absencePeriode.refus.commencee' => 'This absence has started: it can no longer be cancelled. You can bring your return forward.',
+			'absencePeriode.refus.terminee' => 'This absence is over.',
+			'absencePeriode.refus.introuvable' => 'This absence no longer exists. Reload the page.',
+			'absencePeriode.refus.nonAutorisee' => 'Your account does not allow this action.',
+			'absencePeriode.refus.inconnu' => 'The request did not go through. Try again.',
+			'absencePeriode.direction.section' => 'Announced absences',
+			'absencePeriode.direction.intro' => 'Absences announced by teachers, in progress and upcoming. Each session in the period goes to replacement, like a declared absence. When a teacher has not come back on the date, their Class is to be given to someone else.',
+			'absencePeriode.direction.sansNom' => 'A teacher',
+			'absencePeriode.direction.nonRevenu' => 'Not back on the date',
+			'absencePeriode.direction.aConfier' => 'A Class is to be given to another teacher.',
+			'absencePeriode.direction.aConfierNom' => ({required Object classe}) => 'Class ${classe}: to be given to another teacher.',
+			'absencePeriode.direction.erreurLecture' => 'Announced absences could not be read. Try again in a moment.',
+			'absencePeriode.notifications.declaree' => 'A teacher announces an absence.',
+			'absencePeriode.notifications.declareeNom' => ({required Object enseignant, required Object depart, required Object retour}) => '${enseignant} announces an absence from ${depart} to ${retour}.',
+			'absencePeriode.notifications.ecourtee' => 'A teacher brings their return forward.',
+			'absencePeriode.notifications.ecourteeNom' => ({required Object enseignant, required Object retour}) => '${enseignant} brings their return forward to ${retour}.',
+			'absencePeriode.notifications.annulee' => 'A teacher cancels an announced absence.',
+			'absencePeriode.notifications.annuleeNom' => ({required Object enseignant, required Object depart, required Object retour}) => '${enseignant} cancels their absence from ${depart} to ${retour}.',
+			'absencePeriode.notifications.nonRetour' => 'A teacher did not come back on the announced date: their Class is to be given to another teacher.',
+			'absencePeriode.notifications.nonRetourNom' => ({required Object enseignant, required Object classe}) => '${enseignant} did not come back on the announced date: class ${classe} is to be given to another teacher.',
 			'pointSeance.titre' => 'End-of-session check',
 			'pointSeance.sousTitre' => ({required Object classe, required Object jour, required Object numero, required Object mois}) => '${classe}, session of ${jour} ${numero} ${mois}',
 			'pointSeance.intro' => 'Every student present is marked “Followed”. Tap only those who “Need reinforcing”.',

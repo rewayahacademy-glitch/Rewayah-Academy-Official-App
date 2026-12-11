@@ -145,6 +145,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$horairesMinutes$ar horairesMinutes = _Traductions$horairesMinutes$ar._(_root);
 	@override late final _Traductions$vtDemandeRang$ar vtDemandeRang = _Traductions$vtDemandeRang$ar._(_root);
 	@override late final _Traductions$guidePrime$ar guidePrime = _Traductions$guidePrime$ar._(_root);
+	@override late final _Traductions$absencePeriode$ar absencePeriode = _Traductions$absencePeriode$ar._(_root);
 	@override late final _Traductions$pointSeance$ar pointSeance = _Traductions$pointSeance$ar._(_root);
 	@override late final _Traductions$historiqueSeances$ar historiqueSeances = _Traductions$historiqueSeances$ar._(_root);
 	@override late final _Traductions$alertesServeur$ar alertesServeur = _Traductions$alertesServeur$ar._(_root);
@@ -3171,6 +3172,23 @@ class _Traductions$guidePrime$ar extends Traductions$guidePrime$fr {
 
 	// Translations
 	@override late final _Traductions$guidePrime$notifications$ar notifications = _Traductions$guidePrime$notifications$ar._(_root);
+}
+
+// Path: absencePeriode
+class _Traductions$absencePeriode$ar extends Traductions$absencePeriode$fr {
+	_Traductions$absencePeriode$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String periode({required Object depart, required Object retour}) => 'من ⁨${depart}⁩ إلى ⁨${retour}⁩';
+	@override late final _Traductions$absencePeriode$etats$ar etats = _Traductions$absencePeriode$etats$ar._(_root);
+	@override late final _Traductions$absencePeriode$details$ar details = _Traductions$absencePeriode$details$ar._(_root);
+	@override late final _Traductions$absencePeriode$enseignant$ar enseignant = _Traductions$absencePeriode$enseignant$ar._(_root);
+	@override late final _Traductions$absencePeriode$feuille$ar feuille = _Traductions$absencePeriode$feuille$ar._(_root);
+	@override late final _Traductions$absencePeriode$refus$ar refus = _Traductions$absencePeriode$refus$ar._(_root);
+	@override late final _Traductions$absencePeriode$direction$ar direction = _Traductions$absencePeriode$direction$ar._(_root);
+	@override late final _Traductions$absencePeriode$notifications$ar notifications = _Traductions$absencePeriode$notifications$ar._(_root);
 }
 
 // Path: pointSeance
@@ -16573,6 +16591,127 @@ class _Traductions$guidePrime$notifications$ar extends Traductions$guidePrime$no
 	@override String classeARetirerNom({required Object enseignant, required Object classe}) => 'استُبدل المعلّم ⁨${enseignant}⁩ كثيرًا دون إبلاغ: يُسند الفصل ⁨${classe}⁩ إلى معلّم آخر.';
 	@override String get enseignantSorti => 'خرج معلّم من قاعته أثناء درسه.';
 	@override String enseignantSortiNom({required Object enseignant, required Object classe}) => 'خرج ⁨${enseignant}⁩ من القاعة أثناء درس الفصل ⁨${classe}⁩.';
+}
+
+// Path: absencePeriode.etats
+class _Traductions$absencePeriode$etats$ar extends Traductions$absencePeriode$etats$fr {
+	_Traductions$absencePeriode$etats$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get aVenir => 'قادم';
+	@override String get enCours => 'جارٍ';
+	@override String get terminee => 'انتهى';
+	@override String get annulee => 'أُلغي';
+}
+
+// Path: absencePeriode.details
+class _Traductions$absencePeriode$details$ar extends Traductions$absencePeriode$details$fr {
+	_Traductions$absencePeriode$details$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String seances({required Object n}) => 'الحصص المعنية: ⁨${n}⁩';
+	@override String confiees({required Object n}) => 'أُسندت إلى الاستبدال: ⁨${n}⁩';
+	@override String prises({required Object n}) => 'قدّمها معلّم بديل: ⁨${n}⁩';
+	@override String retourAvance({required Object jour}) => 'قُدّم موعد العودة (أُعلن أوّلًا ليوم ⁨${jour}⁩)';
+}
+
+// Path: absencePeriode.enseignant
+class _Traductions$absencePeriode$enseignant$ar extends Traductions$absencePeriode$enseignant$fr {
+	_Traductions$absencePeriode$enseignant$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'غياباتي';
+	@override String get ligne => 'غياباتي';
+	@override String get ligneDetail => 'أبلِغ مسبقًا قبل سفر أو مناسبة عائلية أو مرض';
+	@override String get intro => 'سفر، مناسبة عائلية، مرض: أبلِغ مسبقًا بتاريخ ذهابك وتاريخ عودتك. يتولّى معلّم بديل فصولك خلال ذلك، ويُصرف له الراتب عن حصصه. وعند عودتك تستعيد فصولك.';
+	@override String get perte => 'إن لم تعد في التاريخ المعلن، تفقد الفصل. ولا تفقد مكانك في الأكاديمية: تبقى، وقد يُسند إليك فصل آخر لاحقًا.';
+	@override String get sectionAnnoncer => 'الإعلان عن غياب';
+	@override String get sectionListe => 'الغيابات المعلنة';
+	@override String get vide => 'لا يوجد غياب معلن.';
+	@override String get champDepart => 'تاريخ الذهاب';
+	@override String aideDepart({required Object jour}) => 'أوّل يوم لا تُدرّس فيه. في أقرب تقدير يوم ⁨${jour}⁩.';
+	@override String get champRetour => 'تاريخ العودة';
+	@override String aideRetour({required Object jours}) => 'اليوم الذي تستأنف فيه دروسك. أقصى مدّة للغياب بالأيام: ⁨${jours}⁩.';
+	@override String circuit({required Object heures}) => 'تُحال كلّ حصة من الفترة إلى الاستبدال قبل بدايتها، كالغياب المصرَّح به. المهلة بالساعات: ⁨${heures}⁩.';
+	@override String get choisirDates => 'اختر تاريخ الذهاب وتاريخ العودة.';
+	@override String get annoncee => 'أُعلن الغياب. وقد أُبلغت الإدارة.';
+	@override String get annoncer => 'الإعلان عن غيابي';
+	@override String get erreurLecture => 'تعذّرت قراءة غياباتك. أعد المحاولة بعد قليل.';
+}
+
+// Path: absencePeriode.feuille
+class _Traductions$absencePeriode$feuille$ar extends Traductions$absencePeriode$feuille$fr {
+	_Traductions$absencePeriode$feuille$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get dejaConfiees => 'الحصص التي أُسندت إلى الاستبدال تبقى للمعلّم البديل.';
+	@override String get champRetour => 'تاريخ العودة الجديد';
+	@override String aideRetour({required Object jour}) => 'قبل يوم ⁨${jour}⁩، وليس قبل اليوم.';
+	@override String get choisirRetour => 'اختر تاريخ العودة الجديد.';
+	@override String get annuler => 'إلغاء هذا الغياب';
+	@override String get avancer => 'تقديم موعد عودتي';
+}
+
+// Path: absencePeriode.refus
+class _Traductions$absencePeriode$refus$ar extends Traductions$absencePeriode$refus$fr {
+	_Traductions$absencePeriode$refus$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get preavis => 'موعد الذهاب قريب جدًّا. لغياب أقرب، صرّح به حصةً حصة.';
+	@override String preavisJour({required Object jour}) => 'موعد الذهاب قريب جدًّا: في أقرب تقدير يوم ⁨${jour}⁩. لغياب أقرب، صرّح به حصةً حصة.';
+	@override String get tropLongue => 'هذا الغياب طويل جدًّا.';
+	@override String tropLongueJours({required Object n}) => 'أقصى مدّة للغياب بالأيام: ⁨${n}⁩.';
+	@override String get tropLoin => 'موعد الذهاب بعيد جدًّا. أعلِنه حين يقترب التاريخ.';
+	@override String get chevauchement => 'غياب معلن آخر يشمل هذه الأيام.';
+	@override String get dates => 'يجب أن يلي تاريخُ العودة تاريخَ الذهاب، وألّا يكون قد مضى.';
+	@override String get commencee => 'بدأ هذا الغياب: لم يعد ممكنًا إلغاؤه. يمكنك تقديم موعد عودتك.';
+	@override String get terminee => 'انتهى هذا الغياب.';
+	@override String get introuvable => 'هذا الغياب لم يعد موجودًا. أعد تحميل الصفحة.';
+	@override String get nonAutorisee => 'حسابك لا يسمح بهذا الإجراء.';
+	@override String get inconnu => 'لم يصل الطلب. أعد المحاولة.';
+}
+
+// Path: absencePeriode.direction
+class _Traductions$absencePeriode$direction$ar extends Traductions$absencePeriode$direction$fr {
+	_Traductions$absencePeriode$direction$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get section => 'الغيابات المعلنة';
+	@override String get intro => 'الغيابات التي أعلنها المعلّمون، الجارية والقادمة. تُحال كلّ حصة من الفترة إلى الاستبدال، كالغياب المصرَّح به. وإذا لم يعد المعلّم في التاريخ، يُسند فصله إلى غيره.';
+	@override String get sansNom => 'معلّم';
+	@override String get nonRevenu => 'لم يعد في التاريخ';
+	@override String get aConfier => 'فصل يُسند إلى معلّم آخر.';
+	@override String aConfierNom({required Object classe}) => 'الفصل ⁨${classe}⁩: يُسند إلى معلّم آخر.';
+	@override String get erreurLecture => 'تعذّرت قراءة الغيابات المعلنة. أعد المحاولة بعد قليل.';
+}
+
+// Path: absencePeriode.notifications
+class _Traductions$absencePeriode$notifications$ar extends Traductions$absencePeriode$notifications$fr {
+	_Traductions$absencePeriode$notifications$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get declaree => 'معلّم يعلن عن غياب.';
+	@override String declareeNom({required Object enseignant, required Object depart, required Object retour}) => 'المعلّم ⁨${enseignant}⁩ يعلن عن غياب من ⁨${depart}⁩ إلى ⁨${retour}⁩.';
+	@override String get ecourtee => 'معلّم يقدّم موعد عودته.';
+	@override String ecourteeNom({required Object enseignant, required Object retour}) => 'المعلّم ⁨${enseignant}⁩ يقدّم موعد عودته إلى ⁨${retour}⁩.';
+	@override String get annulee => 'معلّم يلغي غيابًا معلنًا.';
+	@override String annuleeNom({required Object enseignant, required Object depart, required Object retour}) => 'المعلّم ⁨${enseignant}⁩ يلغي غيابه من ⁨${depart}⁩ إلى ⁨${retour}⁩.';
+	@override String get nonRetour => 'لم يعد معلّم في التاريخ المعلن: يُسند فصله إلى معلّم آخر.';
+	@override String nonRetourNom({required Object enseignant, required Object classe}) => 'لم يعد المعلّم ⁨${enseignant}⁩ في التاريخ المعلن: يُسند الفصل ⁨${classe}⁩ إلى معلّم آخر.';
 }
 
 // Path: pointSeance.revenus
@@ -54535,6 +54674,65 @@ extension on TraductionsAr {
 			'guidePrime.notifications.classeARetirerNom' => ({required Object enseignant, required Object classe}) => 'استُبدل المعلّم ⁨${enseignant}⁩ كثيرًا دون إبلاغ: يُسند الفصل ⁨${classe}⁩ إلى معلّم آخر.',
 			'guidePrime.notifications.enseignantSorti' => 'خرج معلّم من قاعته أثناء درسه.',
 			'guidePrime.notifications.enseignantSortiNom' => ({required Object enseignant, required Object classe}) => 'خرج ⁨${enseignant}⁩ من القاعة أثناء درس الفصل ⁨${classe}⁩.',
+			'absencePeriode.periode' => ({required Object depart, required Object retour}) => 'من ⁨${depart}⁩ إلى ⁨${retour}⁩',
+			'absencePeriode.etats.aVenir' => 'قادم',
+			'absencePeriode.etats.enCours' => 'جارٍ',
+			'absencePeriode.etats.terminee' => 'انتهى',
+			'absencePeriode.etats.annulee' => 'أُلغي',
+			'absencePeriode.details.seances' => ({required Object n}) => 'الحصص المعنية: ⁨${n}⁩',
+			'absencePeriode.details.confiees' => ({required Object n}) => 'أُسندت إلى الاستبدال: ⁨${n}⁩',
+			'absencePeriode.details.prises' => ({required Object n}) => 'قدّمها معلّم بديل: ⁨${n}⁩',
+			'absencePeriode.details.retourAvance' => ({required Object jour}) => 'قُدّم موعد العودة (أُعلن أوّلًا ليوم ⁨${jour}⁩)',
+			'absencePeriode.enseignant.titre' => 'غياباتي',
+			'absencePeriode.enseignant.ligne' => 'غياباتي',
+			'absencePeriode.enseignant.ligneDetail' => 'أبلِغ مسبقًا قبل سفر أو مناسبة عائلية أو مرض',
+			'absencePeriode.enseignant.intro' => 'سفر، مناسبة عائلية، مرض: أبلِغ مسبقًا بتاريخ ذهابك وتاريخ عودتك. يتولّى معلّم بديل فصولك خلال ذلك، ويُصرف له الراتب عن حصصه. وعند عودتك تستعيد فصولك.',
+			'absencePeriode.enseignant.perte' => 'إن لم تعد في التاريخ المعلن، تفقد الفصل. ولا تفقد مكانك في الأكاديمية: تبقى، وقد يُسند إليك فصل آخر لاحقًا.',
+			'absencePeriode.enseignant.sectionAnnoncer' => 'الإعلان عن غياب',
+			'absencePeriode.enseignant.sectionListe' => 'الغيابات المعلنة',
+			'absencePeriode.enseignant.vide' => 'لا يوجد غياب معلن.',
+			'absencePeriode.enseignant.champDepart' => 'تاريخ الذهاب',
+			'absencePeriode.enseignant.aideDepart' => ({required Object jour}) => 'أوّل يوم لا تُدرّس فيه. في أقرب تقدير يوم ⁨${jour}⁩.',
+			'absencePeriode.enseignant.champRetour' => 'تاريخ العودة',
+			'absencePeriode.enseignant.aideRetour' => ({required Object jours}) => 'اليوم الذي تستأنف فيه دروسك. أقصى مدّة للغياب بالأيام: ⁨${jours}⁩.',
+			'absencePeriode.enseignant.circuit' => ({required Object heures}) => 'تُحال كلّ حصة من الفترة إلى الاستبدال قبل بدايتها، كالغياب المصرَّح به. المهلة بالساعات: ⁨${heures}⁩.',
+			'absencePeriode.enseignant.choisirDates' => 'اختر تاريخ الذهاب وتاريخ العودة.',
+			'absencePeriode.enseignant.annoncee' => 'أُعلن الغياب. وقد أُبلغت الإدارة.',
+			'absencePeriode.enseignant.annoncer' => 'الإعلان عن غيابي',
+			'absencePeriode.enseignant.erreurLecture' => 'تعذّرت قراءة غياباتك. أعد المحاولة بعد قليل.',
+			'absencePeriode.feuille.dejaConfiees' => 'الحصص التي أُسندت إلى الاستبدال تبقى للمعلّم البديل.',
+			'absencePeriode.feuille.champRetour' => 'تاريخ العودة الجديد',
+			'absencePeriode.feuille.aideRetour' => ({required Object jour}) => 'قبل يوم ⁨${jour}⁩، وليس قبل اليوم.',
+			'absencePeriode.feuille.choisirRetour' => 'اختر تاريخ العودة الجديد.',
+			'absencePeriode.feuille.annuler' => 'إلغاء هذا الغياب',
+			'absencePeriode.feuille.avancer' => 'تقديم موعد عودتي',
+			'absencePeriode.refus.preavis' => 'موعد الذهاب قريب جدًّا. لغياب أقرب، صرّح به حصةً حصة.',
+			'absencePeriode.refus.preavisJour' => ({required Object jour}) => 'موعد الذهاب قريب جدًّا: في أقرب تقدير يوم ⁨${jour}⁩. لغياب أقرب، صرّح به حصةً حصة.',
+			'absencePeriode.refus.tropLongue' => 'هذا الغياب طويل جدًّا.',
+			'absencePeriode.refus.tropLongueJours' => ({required Object n}) => 'أقصى مدّة للغياب بالأيام: ⁨${n}⁩.',
+			'absencePeriode.refus.tropLoin' => 'موعد الذهاب بعيد جدًّا. أعلِنه حين يقترب التاريخ.',
+			'absencePeriode.refus.chevauchement' => 'غياب معلن آخر يشمل هذه الأيام.',
+			'absencePeriode.refus.dates' => 'يجب أن يلي تاريخُ العودة تاريخَ الذهاب، وألّا يكون قد مضى.',
+			'absencePeriode.refus.commencee' => 'بدأ هذا الغياب: لم يعد ممكنًا إلغاؤه. يمكنك تقديم موعد عودتك.',
+			'absencePeriode.refus.terminee' => 'انتهى هذا الغياب.',
+			'absencePeriode.refus.introuvable' => 'هذا الغياب لم يعد موجودًا. أعد تحميل الصفحة.',
+			'absencePeriode.refus.nonAutorisee' => 'حسابك لا يسمح بهذا الإجراء.',
+			'absencePeriode.refus.inconnu' => 'لم يصل الطلب. أعد المحاولة.',
+			'absencePeriode.direction.section' => 'الغيابات المعلنة',
+			'absencePeriode.direction.intro' => 'الغيابات التي أعلنها المعلّمون، الجارية والقادمة. تُحال كلّ حصة من الفترة إلى الاستبدال، كالغياب المصرَّح به. وإذا لم يعد المعلّم في التاريخ، يُسند فصله إلى غيره.',
+			'absencePeriode.direction.sansNom' => 'معلّم',
+			'absencePeriode.direction.nonRevenu' => 'لم يعد في التاريخ',
+			'absencePeriode.direction.aConfier' => 'فصل يُسند إلى معلّم آخر.',
+			'absencePeriode.direction.aConfierNom' => ({required Object classe}) => 'الفصل ⁨${classe}⁩: يُسند إلى معلّم آخر.',
+			'absencePeriode.direction.erreurLecture' => 'تعذّرت قراءة الغيابات المعلنة. أعد المحاولة بعد قليل.',
+			'absencePeriode.notifications.declaree' => 'معلّم يعلن عن غياب.',
+			'absencePeriode.notifications.declareeNom' => ({required Object enseignant, required Object depart, required Object retour}) => 'المعلّم ⁨${enseignant}⁩ يعلن عن غياب من ⁨${depart}⁩ إلى ⁨${retour}⁩.',
+			'absencePeriode.notifications.ecourtee' => 'معلّم يقدّم موعد عودته.',
+			'absencePeriode.notifications.ecourteeNom' => ({required Object enseignant, required Object retour}) => 'المعلّم ⁨${enseignant}⁩ يقدّم موعد عودته إلى ⁨${retour}⁩.',
+			'absencePeriode.notifications.annulee' => 'معلّم يلغي غيابًا معلنًا.',
+			'absencePeriode.notifications.annuleeNom' => ({required Object enseignant, required Object depart, required Object retour}) => 'المعلّم ⁨${enseignant}⁩ يلغي غيابه من ⁨${depart}⁩ إلى ⁨${retour}⁩.',
+			'absencePeriode.notifications.nonRetour' => 'لم يعد معلّم في التاريخ المعلن: يُسند فصله إلى معلّم آخر.',
+			'absencePeriode.notifications.nonRetourNom' => ({required Object enseignant, required Object classe}) => 'لم يعد المعلّم ⁨${enseignant}⁩ في التاريخ المعلن: يُسند الفصل ⁨${classe}⁩ إلى معلّم آخر.',
 			'pointSeance.titre' => 'ملخّص نهاية الحصة',
 			'pointSeance.sousTitre' => ({required Object classe, required Object jour, required Object numero, required Object mois}) => '⁨${classe}⁩، حصة ⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩',
 			'pointSeance.intro' => 'كل الحاضرين مسجَّلون «تابَع الدرس». المس فقط من «يحتاج إلى تقوية».',
