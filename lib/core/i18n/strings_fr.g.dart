@@ -23035,6 +23035,8 @@ class Traductions$tc$coran$fr {
 	late final Traductions$tc$coran$zoom$fr zoom = Traductions$tc$coran$zoom$fr.internal(_root);
 	late final Traductions$tc$coran$navigation$fr navigation = Traductions$tc$coran$navigation$fr.internal(_root);
 	late final Traductions$tc$coran$sommaire$fr sommaire = Traductions$tc$coran$sommaire$fr.internal(_root);
+	late final Traductions$tc$coran$marquePages$fr marquePages = Traductions$tc$coran$marquePages$fr.internal(_root);
+	late final Traductions$tc$coran$menuVerset$fr menuVerset = Traductions$tc$coran$menuVerset$fr.internal(_root);
 	late final Traductions$tc$coran$reprise$fr reprise = Traductions$tc$coran$reprise$fr.internal(_root);
 	late final Traductions$tc$coran$focus$fr focus = Traductions$tc$coran$focus$fr.internal(_root);
 }
@@ -46073,6 +46075,12 @@ class Traductions$tc$coran$modes$fr {
 
 	/// fr: '{debut} à {fin}'
 	String versetsEntre({required Object debut, required Object fin}) => '${debut} à ${fin}';
+
+	/// fr: 'Une page'
+	String get unePage => 'Une page';
+
+	/// fr: 'Deux pages'
+	String get deuxPages => 'Deux pages';
 }
 
 // Path: tc.coran.mushaf
@@ -46154,8 +46162,8 @@ class Traductions$tc$coran$navigation$fr {
 	/// fr: 'Par exemple 18, Al-Kahf, juz 15, 2:255'
 	String get indice => 'Par exemple 18, Al-Kahf, juz 15, 2:255';
 
-	/// fr: 'La recherche porte sur les numéros de page, les références et les noms de sourate. La recherche dans le texte du Coran n'est pas encore disponible.'
-	String get limite => 'La recherche porte sur les numéros de page, les références et les noms de sourate. La recherche dans le texte du Coran n\'est pas encore disponible.';
+	/// fr: 'La recherche porte sur les numéros de page, les juz, les références et les noms de sourate.'
+	String get limite => 'La recherche porte sur les numéros de page, les juz, les références et les noms de sourate.';
 
 	/// fr: 'Aucune référence trouvée'
 	String get aucunResultat => 'Aucune référence trouvée';
@@ -46165,6 +46173,8 @@ class Traductions$tc$coran$navigation$fr {
 
 	/// fr: 'Page {page}'
 	String pageNumero({required Object page}) => 'Page ${page}';
+
+	late final Traductions$tc$coran$navigation$onglets$fr onglets = Traductions$tc$coran$navigation$onglets$fr.internal(_root);
 }
 
 // Path: tc.coran.sommaire
@@ -46195,6 +46205,69 @@ class Traductions$tc$coran$sommaire$fr {
 
 	/// fr: 'Il n'y a rien à afficher.'
 	String get absentDetail => 'Il n\'y a rien à afficher.';
+}
+
+// Path: tc.coran.marquePages
+class Traductions$tc$coran$marquePages$fr {
+	Traductions$tc$coran$marquePages$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Poser un marque-page sur cette page'
+	String get poser => 'Poser un marque-page sur cette page';
+
+	/// fr: 'Retirer le marque-page de cette page'
+	String get retirer => 'Retirer le marque-page de cette page';
+
+	/// fr: 'Marque-page posé'
+	String get pose => 'Marque-page posé';
+
+	/// fr: 'Marque-page retiré'
+	String get retire => 'Marque-page retiré';
+
+	/// fr: 'Aucun marque-page'
+	String get vide => 'Aucun marque-page';
+
+	/// fr: 'Touchez le marque-page en haut de l'écran, ou un verset, pour en poser un.'
+	String get videDetail => 'Touchez le marque-page en haut de l\'écran, ou un verset, pour en poser un.';
+
+	/// fr: 'Gardés sur cet appareil seulement.'
+	String get surAppareil => 'Gardés sur cet appareil seulement.';
+
+	/// fr: 'Reprise, page {page}'
+	String reprise({required Object page}) => 'Reprise, page ${page}';
+
+	/// fr: 'Retirer le marque-page, {lieu}'
+	String retirerUn({required Object lieu}) => 'Retirer le marque-page, ${lieu}';
+}
+
+// Path: tc.coran.menuVerset
+class Traductions$tc$coran$menuVerset$fr {
+	Traductions$tc$coran$menuVerset$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '{sourate}, verset {verset}'
+	String titre({required Object sourate, required Object verset}) => '${sourate}, verset ${verset}';
+
+	/// fr: 'Poser un marque-page ici'
+	String get marquer => 'Poser un marque-page ici';
+
+	/// fr: 'Retirer ce marque-page'
+	String get demarquer => 'Retirer ce marque-page';
+
+	/// fr: 'Lire ce verset en grand'
+	String get agrandir => 'Lire ce verset en grand';
+
+	/// fr: 'Copier la référence {reference}'
+	String copier({required Object reference}) => 'Copier la référence ${reference}';
+
+	/// fr: 'Référence {reference} copiée'
+	String copie({required Object reference}) => 'Référence ${reference} copiée';
 }
 
 // Path: tc.coran.reprise
@@ -63009,6 +63082,27 @@ class Traductions$tc$coran$mushaf$page15$fr {
 	String get aProposTanzil => 'Tanzil demande que la source soit clairement indiquée et que tanzil.net soit joignable.';
 }
 
+// Path: tc.coran.navigation.onglets
+class Traductions$tc$coran$navigation$onglets$fr {
+	Traductions$tc$coran$navigation$onglets$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Parcourir'
+	String get choisir => 'Parcourir';
+
+	/// fr: 'Sourates'
+	String get sourates => 'Sourates';
+
+	/// fr: 'Juz'
+	String get juz => 'Juz';
+
+	/// fr: 'Signets'
+	String get marquePages => 'Signets';
+}
+
 // Path: tc.outils.dock.position
 class Traductions$tc$outils$dock$position$fr {
 	Traductions$tc$outils$dock$position$fr.internal(this._root);
@@ -79794,6 +79888,8 @@ extension on Traductions {
 			'tc.coran.modes.choisir' => 'Mode de lecture',
 			'tc.coran.modes.versets' => ({required Object debut, required Object fin}) => 'v. ${debut} à ${fin}',
 			'tc.coran.modes.versetsEntre' => ({required Object debut, required Object fin}) => '${debut} à ${fin}',
+			'tc.coran.modes.unePage' => 'Une page',
+			'tc.coran.modes.deuxPages' => 'Deux pages',
 			'tc.coran.mushaf.coteDroite' => 'Page de droite',
 			'tc.coran.mushaf.coteGauche' => 'Page de gauche',
 			'tc.coran.mushaf.ouverture' => ({required Object droite, required Object gauche}) => 'Ouverture, pages ${droite} et ${gauche}',
@@ -79814,10 +79910,14 @@ extension on Traductions {
 			'tc.coran.navigation.ouvrir' => 'Aller à une page',
 			'tc.coran.navigation.champ' => 'Page, sourate, juz ou référence',
 			'tc.coran.navigation.indice' => 'Par exemple 18, Al-Kahf, juz 15, 2:255',
-			'tc.coran.navigation.limite' => 'La recherche porte sur les numéros de page, les références et les noms de sourate. La recherche dans le texte du Coran n\'est pas encore disponible.',
+			'tc.coran.navigation.limite' => 'La recherche porte sur les numéros de page, les juz, les références et les noms de sourate.',
 			'tc.coran.navigation.aucunResultat' => 'Aucune référence trouvée',
 			'tc.coran.navigation.aucunResultatDetail' => 'Essayez un numéro de page, un nom de sourate, ou une référence comme 2:255.',
 			'tc.coran.navigation.pageNumero' => ({required Object page}) => 'Page ${page}',
+			'tc.coran.navigation.onglets.choisir' => 'Parcourir',
+			'tc.coran.navigation.onglets.sourates' => 'Sourates',
+			'tc.coran.navigation.onglets.juz' => 'Juz',
+			'tc.coran.navigation.onglets.marquePages' => 'Signets',
 			'tc.coran.sommaire.titre' => 'Sourates',
 			'tc.coran.sommaire.detail' => ({required Object versets, required Object page}) => '${versets} versets · page ${page}',
 			'tc.coran.sommaire.allerA' => ({required Object sourate, required Object page}) => 'Aller à la sourate ${sourate}, page ${page}',
@@ -79825,6 +79925,21 @@ extension on Traductions {
 			'tc.coran.sommaire.indisponibleDetail' => 'La connexion a peut-être été coupée.',
 			'tc.coran.sommaire.absent' => 'Le texte du Coran n\'est pas installé',
 			'tc.coran.sommaire.absentDetail' => 'Il n\'y a rien à afficher.',
+			'tc.coran.marquePages.poser' => 'Poser un marque-page sur cette page',
+			'tc.coran.marquePages.retirer' => 'Retirer le marque-page de cette page',
+			'tc.coran.marquePages.pose' => 'Marque-page posé',
+			'tc.coran.marquePages.retire' => 'Marque-page retiré',
+			'tc.coran.marquePages.vide' => 'Aucun marque-page',
+			'tc.coran.marquePages.videDetail' => 'Touchez le marque-page en haut de l\'écran, ou un verset, pour en poser un.',
+			'tc.coran.marquePages.surAppareil' => 'Gardés sur cet appareil seulement.',
+			'tc.coran.marquePages.reprise' => ({required Object page}) => 'Reprise, page ${page}',
+			'tc.coran.marquePages.retirerUn' => ({required Object lieu}) => 'Retirer le marque-page, ${lieu}',
+			'tc.coran.menuVerset.titre' => ({required Object sourate, required Object verset}) => '${sourate}, verset ${verset}',
+			'tc.coran.menuVerset.marquer' => 'Poser un marque-page ici',
+			'tc.coran.menuVerset.demarquer' => 'Retirer ce marque-page',
+			'tc.coran.menuVerset.agrandir' => 'Lire ce verset en grand',
+			'tc.coran.menuVerset.copier' => ({required Object reference}) => 'Copier la référence ${reference}',
+			'tc.coran.menuVerset.copie' => ({required Object reference}) => 'Référence ${reference} copiée',
 			'tc.coran.reprise.groupe' => 'Reprendre le cours',
 			'tc.coran.reprise.groupeDetail' => ({required Object page}) => 'La classe en était page ${page}',
 			'tc.coran.focus.aucunePlage' => 'Aucun passage mis en avant',
@@ -80035,6 +80150,8 @@ extension on Traductions {
 			'tc.observation.visite.agrandir' => 'Agrandir',
 			'tc.observation.visite.reduire' => 'Réduire',
 			'tc.observation.visite.cameraFermee' => 'Caméra fermée',
+			_ => null,
+		} ?? switch (path) {
 			'tc.observation.visite.pasEncoreLa' => 'Pas encore dans la salle',
 			'tc.observation.visite.parle' => ({required Object nom}) => '${nom} parle',
 			'tc.observation.visite.quitterQuestion' => 'Quitter la visite ?',
@@ -80549,6 +80666,8 @@ extension on Traductions {
 			'adulte.reprise.titulaire.refusEchecTitre' => 'Le refus n\'a pas été confirmé.',
 			'adulte.reprise.titulaire.horsLigne' => 'Rien n\'est envoyé. Vous pourrez refuser la demande vous-même quand la connexion sera revenue.',
 			'adulte.reprise.titulaire.refusee' => 'Vous avez refusé cette demande. L\'administration en est informée. Aucune permission de votre foyer n\'est transférée.',
+			_ => null,
+		} ?? switch (path) {
 			'adulte.reprise.notifications.refuseeParTitulaire' => 'Le titulaire du foyer a refusé votre demande de reprise du foyer.',
 			'adulte.reprise.notifications.attenteAdministration' => 'Votre demande de reprise du foyer est en attente de l\'administration.',
 			'adulte.reprise.notifications.validee' => 'Votre demande de reprise du foyer a été validée.',
@@ -81063,6 +81182,8 @@ extension on Traductions {
 			'com.socle.composants.etats.permissionRefusee' => 'Vous n\'avez pas accès à ce contenu.',
 			'com.socle.composants.espace.ouvrirPanneau' => 'Ouvrir le panneau de contexte',
 			'com.socle.composants.espace.fermerPanneau' => 'Fermer le panneau de contexte',
+			_ => null,
+		} ?? switch (path) {
 			'com.socle.composants.espace.panneauContexte' => 'Contexte',
 			'com.socle.composants.espace.retourListe' => 'Retour à la liste',
 			'com.socle.lexique.messages' => 'Messages',
@@ -81577,6 +81698,8 @@ extension on Traductions {
 			'com.studio.aujourdhui.blocs.acces' => 'Accès rapides',
 			'com.studio.aujourdhui.videsBlocs.aTraiter' => 'Rien à traiter aujourd\'hui.',
 			'com.studio.aujourdhui.videsBlocs.mentions' => 'Aucune mention ni réponse en attente.',
+			_ => null,
+		} ?? switch (path) {
 			'com.studio.aujourdhui.videsBlocs.decisions' => 'Aucune décision en attente.',
 			'com.studio.aujourdhui.videsBlocs.echeances' => 'Aucune échéance proche.',
 			'com.studio.aujourdhui.videsBlocs.activite' => 'Aucune activité récente.',
@@ -82091,6 +82214,8 @@ extension on Traductions {
 			'comptable.commun.activiteInitiateurDate' => ({required Object initiateur, required Object date}) => '${initiateur} · ${date}',
 			'comptable.commun.activiteTransition' => ({required Object avant, required Object apres}) => '${avant} → ${apres}',
 			'comptable.commun.activiteReference' => ({required Object reference}) => 'Réf. ${reference}',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.commun.relancePreparee' => 'Relance préparée (démonstration)',
 			'comptable.commun.prestataireDemonstration' => ({required Object nom}) => '${nom} (démonstration)',
 			'comptable.commun.date' => ({required Object jour, required Object mois, required Object annee}) => '${jour} ${mois} ${annee}',
@@ -82605,6 +82730,8 @@ extension on Traductions {
 			'comptable.beneficiaires.profil.erreurAction' => 'L\'action n\'est pas confirmée : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
 			'comptable.beneficiaires.profil.erreurIndisponible' => 'Cette action n\'est pas encore branchée sur le service qui la traite. Réessayez plus tard.',
 			'comptable.beneficiaires.profil.suspensionTitre' => ({required Object nom}) => 'Suspendre les paiements de ${nom} ?',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.beneficiaires.profil.suspensionContexte' => 'Aucun versement ne partira vers ce bénéficiaire tant que vous ne les reprenez pas. Ses coordonnées ne changent pas. Choisissez le motif : il sera inscrit au journal du profil.',
 			'comptable.beneficiaires.profil.motifVerifier' => 'Coordonnées à vérifier',
 			'comptable.beneficiaires.profil.motifVerifierDetail' => 'La méthode semble incorrecte ou n\'a pas pu être confirmée.',
@@ -83119,6 +83246,8 @@ extension on Traductions {
 			'recherche.resultatsPour' => ({required Object requete}) => 'Résultats pour « ${requete} »',
 			'recherche.categoriesAffichees' => ({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(nombre, one: '${nombre} catégorie affichée', other: '${nombre} catégories affichées', ), 
 			'recherche.domaines.classes' => 'Classes',
+			_ => null,
+		} ?? switch (path) {
 			'recherche.domaines.supports' => 'Supports',
 			'recherche.domaines.personnes' => 'Personnes',
 			'recherche.domaines.enseignants' => 'Enseignants',
@@ -83633,6 +83762,8 @@ extension on Traductions {
 			'admissions.recueLe' => 'Reçue le',
 			'admissions.reponses.titulaireTitre' => 'Titulaire de la demande',
 			'admissions.reponses.nom' => 'Nom',
+			_ => null,
+		} ?? switch (path) {
 			'admissions.reponses.apprenantsTitre' => ({required Object n}) => 'Apprenants (${n})',
 			'admissions.reponses.aucunApprenant' => 'Aucun apprenant n\'est rattaché à cette demande.',
 			'admissions.reponses.titulaireRole' => 'Titulaire de la demande',
@@ -84147,6 +84278,8 @@ extension on Traductions {
 			'candidatsFlux.importFormulaires.confirmation.nonConfirme' => 'L\'import n\'est pas confirmé : il est possible qu\'il ne soit pas parvenu jusqu\'à Rewayah. Touchez de nouveau « Importer les réponses » : la même demande ne s\'enregistre qu\'une fois.',
 			'candidatsFlux.importFormulaires.confirmation.jetonPerime' => 'Le fichier ou ses réglages ont changé depuis l\'aperçu. Relancez l\'analyse pour continuer.',
 			'candidatsFlux.importFormulaires.confirmation.choixInvalide' => 'Un choix de doublon ne correspond plus au fichier. Relancez l\'analyse, puis choisissez de nouveau.',
+			_ => null,
+		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.confirmation.cleReutilisee' => 'Cette demande ne peut pas être rejouée telle quelle. Relancez l\'analyse pour recommencer proprement.',
 			'candidatsFlux.importFormulaires.confirmation.refus' => 'Le serveur refuse cet import. Vérifiez que vous êtes connecté avec la double vérification, puis réessayez.',
 			'candidatsFlux.importFormulaires.confirmation.titreNonConfirme' => 'Import non confirmé',
@@ -84661,6 +84794,8 @@ extension on Traductions {
 			'calendrier.dates.notification.quandMecque' => ({required Object jour, required Object heure}) => '${jour} à ${heure}, heure de La Mecque',
 			'calendrier.dates.notification.annoncee.une' => ({required Object du, required Object au, required Object quand}) => 'L\'académie est fermée du ${du} au ${au}. La séance du ${quand} n\'aura pas lieu.',
 			'calendrier.dates.notification.annoncee.plusieurs' => ({required Object du, required Object au, required Object n, required Object quand}) => 'L\'académie est fermée du ${du} au ${au}. Séances qui n\'auront pas lieu : ${n}, dont celle du ${quand}.',
+			_ => null,
+		} ?? switch (path) {
 			'calendrier.dates.notification.levee.une' => ({required Object quand}) => 'La fermeture de l\'académie est retirée. La séance du ${quand} est rétablie.',
 			'calendrier.dates.notification.levee.plusieurs' => ({required Object n, required Object quand}) => 'La fermeture de l\'académie est retirée. Séances rétablies : ${n}, dont celle du ${quand}.',
 			'calendrier.dates.notification.levee.abandonUne' => ({required Object quand}) => 'La fermeture de l\'académie est retirée, mais la séance du ${quand} n\'aura pas lieu.',
@@ -85175,6 +85310,8 @@ extension on Traductions {
 			'ge.vitrine.interrupteur.lecture' => 'L\'état de ce réglage n\'a pas pu être lu. Rien n\'est changé.',
 			'ge.vitrine.publier.action' => 'Publier ce créneau',
 			'ge.vitrine.publier.titre' => 'Publier ce créneau dans la vitrine ?',
+			_ => null,
+		} ?? switch (path) {
 			'ge.vitrine.publier.phrase' => ({required Object n, required Object creneau}) => '${n} familles ont demandé ce créneau : ${creneau}. Une fois publié, il apparaît dans la vitrine de toutes les familles du même public et de la même langue.',
 			'ge.vitrine.publier.confirmer' => 'Publier dans la vitrine',
 			'ge.vitrine.publier.fait' => 'Le créneau est publié dans la vitrine.',
@@ -85689,6 +85826,8 @@ extension on Traductions {
 			'ge.barre.refuses' => 'Refusés',
 			'ge.barre.eleves' => 'Élèves',
 			'ge.barre.familles' => 'Familles',
+			_ => null,
+		} ?? switch (path) {
 			'ge.barre.sansClasse' => 'Sans classe',
 			'ge.barre.enPause' => 'En pause',
 			'ge.barre.partis' => 'Partis',
@@ -86203,6 +86342,8 @@ extension on Traductions {
 			'ge.comptes.menuDe' => ({required Object nom}) => 'Corriger le compte : ${nom}',
 			'ge.comptes.gestes.k1.titre' => 'Changer cet élève en tuteur',
 			'ge.comptes.gestes.k1.phrase' => 'Pour un adulte inscrit comme élève par erreur : il devient tuteur de sa famille et son profil d\'élève est retiré.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.gestes.k1.cote' => 'À sa prochaine ouverture de session, la personne voit l\'accueil d\'un tuteur. Elle est prévenue dans l\'application.',
 			'ge.comptes.gestes.k2.titre' => 'Retirer le profil d\'élève',
 			'ge.comptes.gestes.k2.phrase' => 'Le compte de la personne reste ; seul son profil d\'élève est retiré. Rien n\'est supprimé : il peut être rétabli.',
@@ -86717,6 +86858,8 @@ extension on Traductions {
 			'cy.detail.creneau' => 'Le créneau demandé',
 			'cy.detail.historique' => 'Ce qui a déjà été fait',
 			'cy.detail.gestes' => 'Gestes',
+			_ => null,
+		} ?? switch (path) {
 			'cy.detail.groupe' => 'Les demandes du même créneau',
 			'cy.detail.age' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} an', other: '${n} ans', ), 
 			'cy.detail.ageCle' => 'Âge',

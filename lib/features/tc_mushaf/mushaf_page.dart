@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/age_eleve.dart';
 import '../../core/coran/service_coran.dart';
+import '../../core/coran/vue_lecteur.dart' show SectionSourate;
 import '../../core/domain/enums.dart' show InterfaceMode;
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
@@ -46,7 +48,9 @@ import '../accueil_eleve/coran_accessibilite.dart'
     show AttributionCoranCompacte;
 import 'a_propos_edition.dart';
 import 'fleches_page_mushaf.dart';
+import 'menu_verset_mushaf.dart';
 import 'navigation_coran_feuille.dart';
+import 'preferences_mushaf.dart';
 import 'textes_lecteur_coran.dart';
 import 'vue_focus_classe.dart';
 import 'vue_page_mushaf.dart';
@@ -119,6 +123,37 @@ class MushafPage extends ConsumerStatefulWidget {
   /// Le choix du rendu (« Mode de lecture »).
   static const Key choixModeKey = ValueKey<String>('mushaf-choix-mode');
 
+  /// Le marque-page de l'en-tete : pose ou retire un marque-page sur la page
+  /// lue (MUSHAF-L19).
+  static const Key marquePageKey = ValueKey<String>('mushaf-marque-page');
+
+  /// La hauteur que l'en-tete large et les marges prennent au-dessus de la
+  /// page : de quoi savoir, depuis l'en-tete, si deux pages tiendront.
+  static const double _hauteurHabillage = 160;
+
+  /// Vrai sur un telephone couche (MUSHAF-L20, defaut 1 du parcours 1) :
+  /// l'ecran est bas et plus large que haut. Le lecteur y prend la forme du
+  /// telephone (en-tete d'une ligne, glisser) et la page y prend la largeur.
+  static bool telephoneCouche(BuildContext context) {
+    final Size ecran = MediaQuery.sizeOf(context);
+    return ecran.height < 500 && ecran.width > ecran.height;
+  }
+
+  /// Vrai quand « Deux pages » peut etre offert : deux pages lisibles
+  /// tiennent entre les fleches, sous l'en-tete.
+  static bool deuxPagesOffertes(BuildContext context) {
+    if (telephoneCouche(context)) return false;
+    final Size ecran = MediaQuery.sizeOf(context);
+    final double cible = AppMetriques.of(context).cibleTactile;
+    return VuePageMushaf.deuxPagesTiennent(
+      BoxConstraints(
+        maxWidth: ecran.width - 2 * cible,
+        maxHeight: ecran.height - _hauteurHabillage,
+      ),
+      AppGabarit.de(context),
+    );
+  }
+
   /// Vrai quand le texte est agrandi jusqu'au seuil des rangees compactes
   /// (CORAN-320-1) : en-tete, mentions et pagination se resserrent alors pour
   /// laisser la hauteur aux versets.
@@ -174,18 +209,103 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     });
   }
 
-  /// Le court message « Taille maximale atteinte » (retour local).
+  /// Le court message local (« Taille maximale atteinte », « Marque-page
+  /// pose »).
   String? _messageTaille;
   bool _alterne = false;
 
-  void _direTailleMaximale() {
+  void _direTailleMaximale() => _dire(t.tc.coran.zoom.maximale);
+
+  void _dire(String message) {
     // Deux appuis de suite rejouent le message : le texte change d'un signe
     // invisible.
     _alterne = !_alterne;
-    setState(
-      () => _messageTaille =
-          '${t.tc.coran.zoom.maximale}${_alterne ? '\u200B' : ''}',
+    setState(() => _messageTaille = '$message${_alterne ? '\u200B' : ''}');
+  }
+
+  /// L'icone de l'en-tete (MUSHAF-L19) : pose un marque-page sur la page lue,
+  /// ou retire ceux qu'elle porte.
+  void _basculerMarquePage(int page) {
+    final ControleurPreferencesMushaf marques = ref.read(
+      preferencesMushafProvider.notifier,
     );
+    if (ref.read(preferencesMushafProvider).pageMarquee(page)) {
+      marques.retirerPage(page);
+      _dire(t.tc.coran.marquePages.retire);
+    } else {
+      marques.basculer(MarquePageMushaf(page: page));
+      _dire(t.tc.coran.marquePages.pose);
+    }
+  }
+
+  /// La page (lue ou voisine) qui porte le verset [reference].
+  PageMushafVM? _pageDuVerset(String reference) {
+    final int page = ref.read(lectureCoranProvider).page;
+    for (final int p in <int>[page, page + 1, page - 1]) {
+      final PageMushafVM? vue = ref.read(pageMushafProvider(p)).value;
+      if (vue != null &&
+          vue.versets.any((VersetCoran v) => v.reference == reference)) {
+        return vue;
+      }
+    }
+    return null;
+  }
+
+  /// Un verset touche (MUSHAF-L19) : il se surligne, un petit menu s'ouvre
+  /// pres de lui.
+  Future<void> _surVerset(String reference, Rect ancre) async {
+    final PageMushafVM? vue = _pageDuVerset(reference);
+    final int page = vue?.numero ?? ref.read(lectureCoranProvider).page;
+    final List<String> parts = reference.split(':');
+    final int? numeroSourate = int.tryParse(parts.first);
+    final String sourate =
+        vue?.sections
+            .where((SectionSourate s) => s.sourateNumero == numeroSourate)
+            .map<String?>((SectionSourate s) => s.sourate?.nomTranslittere)
+            .whereType<String>()
+            .firstOrNull ??
+        t.eleve.coran.titre;
+    final MarquePageMushaf marque = MarquePageMushaf(
+      page: page,
+      verset: reference,
+    );
+    final ControleurVersetChoisi choisi = ref.read(
+      versetChoisiMushafProvider.notifier,
+    );
+    choisi.poser(reference);
+    final ActionVerset? action = await ouvrirMenuVerset(
+      context,
+      reference: reference,
+      titre: t.tc.coran.menuVerset.titre(
+        sourate: sourate,
+        verset: parts.length > 1 ? parts[1] : reference,
+      ),
+      marque: ref.read(preferencesMushafProvider).marquePages.contains(marque),
+      ancre: ancre,
+    );
+    if (!mounted) return;
+    choisi.poser(null);
+    switch (action) {
+      case ActionVerset.marquePage:
+        final bool pose = ref
+            .read(preferencesMushafProvider.notifier)
+            .basculer(marque);
+        _dire(
+          pose ? t.tc.coran.marquePages.pose : t.tc.coran.marquePages.retire,
+        );
+      case ActionVerset.agrandir:
+        _allerA(page, origine: OrigineNavigation.personnelle);
+        ref
+            .read(lectureCoranProvider.notifier)
+            .changerMode(ModeRenduCoran.versetAgrandi);
+      case ActionVerset.copier:
+        await Clipboard.setData(ClipboardData(text: reference));
+        if (mounted) {
+          _dire(t.tc.coran.menuVerset.copie(reference: reference));
+        }
+      case null:
+        break;
+    }
   }
 
   @override
@@ -325,7 +445,10 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     // echelle de texte, pas seulement des 130 % : la part des versets ne
     // saute plus d'un seuil a l'autre, et elle tient au moins la moitie de
     // l'ecran a 320 x 568 des le texte de base.
-    final bool compact = MushafPage.texteAgrandi(context) || !large;
+    // MUSHAF-L20 (defaut 1 du parcours 1) : le telephone couche garde la
+    // forme du telephone.
+    final bool couche = MushafPage.telephoneCouche(context);
+    final bool compact = MushafPage.texteAgrandi(context) || !large || couche;
     // MUSHAF-15L (retours du directeur du 11/10) et MUSHAF-MODES : avec la
     // mise en page de Medine, dans les trois rendus, on tourne les pages sans
     // barre ni « 544 / 604 ». Sur telephone, au glisser (un PageView, avec des
@@ -333,8 +456,11 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     // chaque cote de la page et les touches gauche et droite. Le numero de
     // page est la rosace au pied de la page ; le menu (aller a, a propos) et le
     // reglage de taille sont dans l'en-tete, la zone de lecture prend le reste.
-    final bool balayage = madina15 && !large;
-    final bool fleches = madina15 && large;
+    final bool balayage = madina15 && (!large || couche);
+    final bool fleches = madina15 && large && !couche;
+    final PreferencesMushaf preferences = ref.watch(preferencesMushafProvider);
+    final bool marquee = preferences.pageMarquee(etat.page);
+    void onMarquePage() => _basculerMarquePage(etat.page);
     final double cible = AppMetriques.of(context).cibleTactile;
     // Au grossissement maximal que la colonne tient : « Agrandir » se grise au
     // dela (la borne d'integrite du mot reste, la notice a disparu).
@@ -363,6 +489,7 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
         onAPropos: madina15
             ? () => unawaited(FeuilleAProposEdition.ouvrir(context))
             : null,
+        pageReprise: _positionPersonnelle?.page,
       ),
     );
     final Widget reglage = _ReglageTaille(zoom: etat.zoomLocal, onZoom: zoomer);
@@ -393,6 +520,8 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
                   : null,
               onMenu: madina15 ? ouvrirNavigation : null,
               onReprise: retrouverReprise,
+              marquee: marquee,
+              onMarquePage: onMarquePage,
             ),
       commandes: compact || madina15 ? null : commandes,
       child: Column(
@@ -405,6 +534,8 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
               mode: mode,
               onMenu: madina15 ? ouvrirNavigation : null,
               onReprise: retrouverReprise,
+              marquee: marquee,
+              onMarquePage: onMarquePage,
               zoom: etat.zoomLocal,
               onReduire: mode == ModeRenduCoran.mushaf
                   ? null
@@ -423,6 +554,9 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
                     balayage: balayage,
                     page: etat.page,
                     nombrePages: vue?.nombrePages ?? pagesMushafMedine,
+                    affichage: preferences.affichage,
+                    onVerset: (String verset, Rect ancre) =>
+                        unawaited(_surVerset(verset, ancre)),
                     onAller: (int p) =>
                         _allerA(p, origine: OrigineNavigation.personnelle),
                   ),
@@ -507,7 +641,15 @@ class _Corps extends StatelessWidget {
     required this.page,
     required this.nombrePages,
     required this.onAller,
+    this.affichage,
+    this.onVerset,
   });
+
+  /// Le choix « Une page · Deux pages » (MUSHAF-L20).
+  final AffichagePagesMushaf? affichage;
+
+  /// Le menu du verset (MUSHAF-L19).
+  final void Function(String verset, Rect ancre)? onVerset;
 
   final ModeRenduCoran mode;
 
@@ -539,8 +681,8 @@ class _Corps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget rendu = switch (mode) {
-      ModeRenduCoran.mushaf => const VuePageMushaf(),
-      ModeRenduCoran.versetAgrandi => const VueVersetAgrandi(),
+      ModeRenduCoran.mushaf => VuePageMushaf(lecteur: true, onVerset: onVerset),
+      ModeRenduCoran.versetAgrandi => const VueVersetAgrandi(lecteur: true),
       ModeRenduCoran.focus => const VueFocusClasse(),
     };
     if (fleches) {
@@ -557,6 +699,7 @@ class _Corps extends StatelessWidget {
                   maxHeight: contraintes.maxHeight,
                 ),
                 gabarit,
+                affichage: affichage,
               );
           final int? precedente = _precedente(deuxPages: deuxPages);
           final int? suivante = _suivante(deuxPages: deuxPages);
@@ -668,6 +811,7 @@ class _FeuilletageDesModesEtat extends State<FeuilletageDesModes> {
           child: switch (widget.mode) {
             ModeRenduCoran.versetAgrandi => VueVersetAgrandi(
               pageFeuilletee: feuillet + 1,
+              lecteur: true,
             ),
             ModeRenduCoran.focus => VueFocusClasse(
               pageFeuilletee: feuillet + 1,
@@ -711,12 +855,20 @@ class _Entete extends ConsumerWidget {
     this.reglage,
     this.onMenu,
     this.onReprise,
+    this.marquee = false,
+    this.onMarquePage,
     super.key,
   });
 
   /// Rappelle la reprise effacee (lot CORAN-ELEVE) ; `null` sans reprise
   /// ou quand elle est deja montree.
   final VoidCallback? onReprise;
+
+  /// Vrai quand la page lue porte un marque-page (icone pleine).
+  final bool marquee;
+
+  /// Pose ou retire le marque-page de la page lue (MUSHAF-L19).
+  final VoidCallback? onMarquePage;
 
   final PageMushafVM? vue;
   final ModeRenduCoran mode;
@@ -764,7 +916,10 @@ class _Entete extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (reglage == null && onMenu == null && onReprise == null)
+        if (reglage == null &&
+            onMenu == null &&
+            onReprise == null &&
+            onMarquePage == null)
           _ChoixMode(mode: mode)
         else
           Row(
@@ -774,10 +929,12 @@ class _Entete extends ConsumerWidget {
               if (onReprise != null)
                 BoutonIcone(
                   key: MushafPage.signetRepriseKey,
-                  icone: AppIcons.signet,
+                  icone: AppIcons.historique,
                   libelle: t.salle.coranEleve.retrouverReprise,
                   onPress: onReprise!,
                 ),
+              if (onMarquePage != null)
+                _BoutonMarquePage(marquee: marquee, onPress: onMarquePage!),
               ?reglage,
               if (onMenu != null) ...<Widget>[
                 const SizedBox(width: AppSpacing.sm),
@@ -813,6 +970,8 @@ class _EnteteCompact extends StatefulWidget {
     this.onAgrandir,
     this.onMenu,
     this.onReprise,
+    this.marquee = false,
+    this.onMarquePage,
     super.key,
   });
 
@@ -821,6 +980,12 @@ class _EnteteCompact extends StatefulWidget {
 
   /// Voir [_Entete.onReprise].
   final VoidCallback? onReprise;
+
+  /// Voir [_Entete.marquee].
+  final bool marquee;
+
+  /// Voir [_Entete.onMarquePage].
+  final VoidCallback? onMarquePage;
 
   /// Le menu du lecteur, discret, dans l'en-tete : quand la pagination n'a plus
   /// de barre (MUSHAF-15L), c'est par lui que l'on va a une page, une sourate,
@@ -841,6 +1006,10 @@ class _EnteteCompact extends StatefulWidget {
   @override
   State<_EnteteCompact> createState() => _EnteteCompactEtat();
 }
+
+/// En lecture agrandie, sous cette largeur, l'en-tete serre n'a pas la place
+/// du marque-page (CORAN-320-1b : le nom de la sourate ne se coupe jamais).
+const double _largeurMarquePageAgrandie = 400;
 
 class _EnteteCompactEtat extends State<_EnteteCompact> {
   bool _deplie = false;
@@ -913,9 +1082,21 @@ class _EnteteCompactEtat extends State<_EnteteCompact> {
                 if (widget.onReprise != null)
                   BoutonIcone(
                     key: MushafPage.signetRepriseKey,
-                    icone: AppIcons.signet,
+                    icone: AppIcons.historique,
                     libelle: t.salle.coranEleve.retrouverReprise,
                     onPress: widget.onReprise!,
+                  ),
+                // Au plus etroit, en lecture agrandie (deux boutons de taille
+                // de plus), la ligne ne tient pas un bouton de plus sans
+                // couper le nom de la sourate : le marque-page se pose alors
+                // depuis la page du mushaf.
+                if (widget.onMarquePage != null &&
+                    (widget.onReduire == null ||
+                        MediaQuery.sizeOf(context).width >=
+                            _largeurMarquePageAgrandie))
+                  _BoutonMarquePage(
+                    marquee: widget.marquee,
+                    onPress: widget.onMarquePage!,
                   ),
                 if (widget.onMenu != null)
                   BoutonIcone(
@@ -974,7 +1155,44 @@ class _EnteteCompactEtat extends State<_EnteteCompact> {
   }
 }
 
-/// Le choix du rendu.
+/// Le marque-page de l'en-tete : plein quand la page lue en porte un.
+class _BoutonMarquePage extends StatelessWidget {
+  const _BoutonMarquePage({required this.marquee, required this.onPress});
+
+  final bool marquee;
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context) => BoutonIcone(
+    key: MushafPage.marquePageKey,
+    icone: AppIcons.signet,
+    selectionne: marquee,
+    libelle: marquee
+        ? t.tc.coran.marquePages.retirer
+        : t.tc.coran.marquePages.poser,
+    onPress: onPress,
+  );
+}
+
+/// Les choix d'affichage du lecteur (MUSHAF-L20) : une page, deux pages, la
+/// lecture agrandie.
+enum ChoixAffichageMushaf {
+  /// Une page par ecran.
+  unePage,
+
+  /// Deux pages en vis-a-vis.
+  deuxPages,
+
+  /// La lecture agrandie.
+  lectureAgrandie,
+}
+
+/// Le choix du rendu (directeur, PDF du 01/12, p. 12 : « l'affichage a deux
+/// page doit reste, mais a combiner avec celui d'une page par ecran ») :
+/// « Une page · Deux pages · Lecture agrandie ». « Deux pages » n'est offert
+/// que la ou deux pages lisibles tiennent. Le choix est garde sur l'appareil,
+/// pour la personne ([preferencesMushafProvider]) ; une page recue de la
+/// classe s'affiche toujours en page du mushaf.
 class _ChoixMode extends ConsumerWidget {
   const _ChoixMode({required this.mode});
 
@@ -984,30 +1202,58 @@ class _ChoixMode extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Les rendus offerts (directeur, 11/11/2026 : le focus du lecteur est
     // retire) : un controle segmente (ou un menu quand les libelles ne
-    // tiennent pas), jamais une rangee qui defile (ONGLETS-1). Un seul rendu
-    // offert : pas de selecteur.
+    // tiennent pas), jamais une rangee qui defile (ONGLETS-1).
     if (modesRenduOfferts.length < 2) return const SizedBox.shrink();
-    return SelecteurSection<ModeRenduCoran>(
+    final bool deux = MushafPage.deuxPagesOffertes(context);
+    final AffichagePagesMushaf? affichage = ref.watch(
+      preferencesMushafProvider.select((PreferencesMushaf p) => p.affichage),
+    );
+    final ChoixAffichageMushaf valeur =
+        modeRenduOffert(mode) == ModeRenduCoran.versetAgrandi
+        ? ChoixAffichageMushaf.lectureAgrandie
+        : (deux && affichage != AffichagePagesMushaf.unePage
+              ? ChoixAffichageMushaf.deuxPages
+              : ChoixAffichageMushaf.unePage);
+    return SelecteurSection<ChoixAffichageMushaf>(
       key: MushafPage.choixModeKey,
       libelle: t.tc.coran.modes.choisir,
-      valeur: modeRenduOffert(mode),
-      sections: <Segment<ModeRenduCoran>>[
-        for (final ModeRenduCoran candidat in modesRenduOfferts)
-          Segment<ModeRenduCoran>(
-            valeur: candidat,
-            libelle: _libelle(candidat),
+      valeur: valeur,
+      sections: <Segment<ChoixAffichageMushaf>>[
+        Segment<ChoixAffichageMushaf>(
+          valeur: ChoixAffichageMushaf.unePage,
+          libelle: t.tc.coran.modes.unePage,
+        ),
+        if (deux)
+          Segment<ChoixAffichageMushaf>(
+            valeur: ChoixAffichageMushaf.deuxPages,
+            libelle: t.tc.coran.modes.deuxPages,
           ),
+        Segment<ChoixAffichageMushaf>(
+          valeur: ChoixAffichageMushaf.lectureAgrandie,
+          libelle: t.tc.coran.modes.verset,
+        ),
       ],
-      onChange: (ModeRenduCoran candidat) =>
-          ref.read(lectureCoranProvider.notifier).changerMode(candidat),
+      onChange: (ChoixAffichageMushaf choix) {
+        final ControleurLectureCoran lecture = ref.read(
+          lectureCoranProvider.notifier,
+        );
+        switch (choix) {
+          case ChoixAffichageMushaf.unePage:
+            ref
+                .read(preferencesMushafProvider.notifier)
+                .choisirAffichage(AffichagePagesMushaf.unePage);
+            lecture.changerMode(ModeRenduCoran.mushaf);
+          case ChoixAffichageMushaf.deuxPages:
+            ref
+                .read(preferencesMushafProvider.notifier)
+                .choisirAffichage(AffichagePagesMushaf.deuxPages);
+            lecture.changerMode(ModeRenduCoran.mushaf);
+          case ChoixAffichageMushaf.lectureAgrandie:
+            lecture.changerMode(ModeRenduCoran.versetAgrandi);
+        }
+      },
     );
   }
-
-  static String _libelle(ModeRenduCoran mode) => switch (mode) {
-    ModeRenduCoran.mushaf => t.tc.coran.modes.mushaf,
-    ModeRenduCoran.versetAgrandi => t.tc.coran.modes.verset,
-    ModeRenduCoran.focus => t.tc.coran.modes.focus,
-  };
 }
 
 /// Les deux reprises : la sienne, et celle du groupe.
