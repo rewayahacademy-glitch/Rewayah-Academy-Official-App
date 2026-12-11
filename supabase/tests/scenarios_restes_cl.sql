@@ -1,5 +1,5 @@
--- RESTES-CL (R-07 et R-08, 11/12/2026) : scenarios des migrations 20261211100000_restes_cl_demande_classe_sans_prof
--- et 20261211100100_restes_cl_horaires_minutes. Prenoms et noms FICTIFS. Chaque cas est une sous-transaction annulee.
+-- RESTES-CL (R-07 et R-08, 11/12/2026) : scenarios des migrations 20261211150000_restes_cl_demande_classe_sans_prof
+-- et 20261211150100_restes_cl_horaires_minutes. Prenoms et noms FICTIFS. Chaque cas est une sous-transaction annulee.
 --  A. R-07a : la notification d'UNE demande porte l'adresse de la demande (cloche ET file d'envoi poussee) ; regroupee,
 --     l'adresse de la page ; l'adresse d'une demande est admise par le CHECK, une adresse mal formee refusee.
 --  B. R-07b : la lecture d'une demande en entier rend attente_depassee (vrai au-dela de 48 h) et alerte_heures.

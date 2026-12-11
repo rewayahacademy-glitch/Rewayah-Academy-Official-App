@@ -8,7 +8,7 @@ d'ici le jour même (numéro de PR). Registre détaillé : `docs/current/GESTION
 ## Mise à jour du 11/12/2026 (branche `claude/restes-classes-horaires`) : restes R-07 et R-08 codés, rien d'installé, rien essayé
 
 Ce qui est faux, bloqué ou non prouvé, d'abord : **rien n'est fusionné ni installé**, le directeur n'a rien essayé. Deux
-migrations nouvelles (`20261211100000_restes_cl_demande_classe_sans_prof`, `20261211100100_restes_cl_horaires_minutes`),
+migrations nouvelles (`20261211150000_restes_cl_demande_classe_sans_prof`, `20261211150100_restes_cl_horaires_minutes`),
 rejouées sur un Postgres 16 nu (la CI joue la 17) avec le scénario `supabase/tests/scenarios_restes_cl.sql` (9 cas).
 Codé : la notification poussée d'une seule demande ouvre la demande (R-07a) ; « attente dépassée » et le délai prévu sur la
 page d'une demande (R-07b) ; `groupes_admin()` rend une classe sans enseignant (R-07c) ; « Affecter un enseignant » n'exige
