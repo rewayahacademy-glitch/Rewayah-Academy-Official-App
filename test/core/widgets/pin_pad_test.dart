@@ -163,6 +163,9 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       await monter(tester);
       expect(find.text(t.pin.clavier), findsNothing);
+      // Remis avant la fin du corps : le contrôle des variables de débogage
+      // passe avant les addTearDown.
+      debugDefaultTargetPlatformOverride = null;
     });
 
     testWidgets('clavier et toucher se melangent', (WidgetTester tester) async {
