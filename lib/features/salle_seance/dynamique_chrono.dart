@@ -33,6 +33,7 @@
 // (`BarreSeanceEnDirect`) pose la meme ligne repliee (`ChronoSalle`).
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -139,6 +140,11 @@ class DynamiqueChrono extends StatefulWidget {
 
   /// L'alerte passagere (tests).
   static const Key cleAlerte = ValueKey<String>('dynamique-chrono-alerte');
+
+  /// SALLE-L14-L15 : la barre depliee sur toute la largeur (tests).
+  static const Key cleSurLaLargeur = ValueKey<String>(
+    'dynamique-chrono-sur-la-largeur',
+  );
 
   /// Le nombre qui roule d'une alerte (« +2 ») (tests).
   static const Key cleCompte = ValueKey<String>('dynamique-chrono-compte');
@@ -310,6 +316,8 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     final PiloteDynamique? pilote = _pilote;
     final AlerteChrono? alerte = pilote?.alerte ?? _alerte;
     final bool deplie = alerte != null || _deplie;
+    final bool alerteSeuleEnPlace =
+        widget.enPlace && alerte != null && !_deplie;
     final bool enPlace = widget.enPlace;
     // Depliee par-dessus le contenu, la capsule devient opaque et cernee
     // (la surface relevee, son filet et une ombre douce) : la page ne se lit
@@ -443,18 +451,31 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
             start: AppSpacing.md,
             end: AppSpacing.md,
             top: avecChrono ? 0 : AppSpacing.md,
-            bottom: avecChrono && !deplie ? 0 : AppSpacing.md,
+            // SALLE-L14-L15 : dans la colonne de l'ordinateur, une alerte de
+            // passage seule (sans depli au toucher) n'ajoute pas la marge du
+            // bas : la colonne n'en a pas la place (+1 debordait de 7 pt a
+            // 1280 x 800).
+            bottom: avecChrono && (!deplie || alerteSeuleEnPlace)
+                ? 0
+                : AppSpacing.md,
           ),
           child: enfant,
         );
 
-    Widget? blocAlerte() {
+    Widget? blocAlerte({bool sansMarge = false}) {
       final AlerteChrono? a = alerte;
       if (a == null) return null;
       final TextStyle titre = fond.applyTo(
         Theme.of(context).textTheme.titleSmall ?? const TextStyle(),
       );
       final int? compte = a.compte;
+      // SALLE-L14-L15 : un depart se compte en negatif (« −1 », signe moins
+      // U+2212, chiffres de gauche a droite meme en arabe).
+      final String? nombre = compte == null
+          ? null
+          : compte < 0
+          ? '\u2212${-compte}'
+          : '+$compte';
       void choisir(ActionAlerteChrono action) {
         action.onPress();
         if (pilote != null) {
@@ -466,7 +487,13 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
 
       return Padding(
         key: DynamiqueChrono.cleAlerte,
-        padding: const EdgeInsets.only(top: AppSpacing.md),
+        padding: EdgeInsets.only(
+          top: sansMarge
+              ? 0
+              : widget.enPlace
+              ? AppSpacing.sm
+              : AppSpacing.md,
+        ),
         // Lue une fois, a son arrivee : une alerte neuve est un noeud neuf.
         child: Semantics(
           key: ValueKey<String>('alerte-${a.id}'),
@@ -481,27 +508,44 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
               // dans la salle ») : les chiffres roulants seuls seraient lus
               // caractere par caractere.
               Semantics(
-                label: compte == null ? null : '+$compte ${a.titre}',
+                label: nombre == null ? null : '$nombre ${a.titre}',
                 child: ExcludeSemantics(
                   excluding: compte != null,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      if (compte != null) ...<Widget>[
+                      if (nombre != null) ...<Widget>[
                         ChiffresRoulants(
                           key: DynamiqueChrono.cleCompte,
-                          texte: '+$compte',
+                          texte: nombre,
                           style: titre,
                         ),
                         Ecart.hSm,
                       ],
-                      Flexible(child: Text(a.titre, style: titre)),
+                      Flexible(
+                        child: Text(
+                          a.titre,
+                          style: titre,
+                          // SALLE-L14-L15 : dans la colonne de l'ordinateur,
+                          // une ligne (la place de la tete est comptee ; le
+                          // lecteur d'ecran lit la phrase entiere).
+                          maxLines: widget.enPlace ? 1 : null,
+                          overflow: widget.enPlace
+                              ? TextOverflow.ellipsis
+                              : null,
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
-              if (a.detail case final String detail) Text(detail, style: style),
+              // SALLE-L14-L15 : la phrase de detail (« 3 eleves dans la
+              // salle ») au telephone et a la tablette ; dans la colonne de
+              // l'ordinateur, le panneau Eleves le dit deja (pastille).
+              if (a.detail case final String detail
+                  when !widget.enPlace || a.actions.isNotEmpty)
+                Text(detail, style: style),
               if (a.actions.isNotEmpty)
                 Wrap(
                   spacing: AppSpacing.md,
@@ -537,6 +581,30 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
       children: <Widget>[?blocAlerte(), contenu],
     );
 
+    // SALLE-L14-L15 (critere du lot : « la barre du chrono ne change ni de
+    // place ni de taille ») : dans la colonne de l'ordinateur, une alerte de
+    // passage sans bouton (« +1 », « −1 ») s'ecrit A LA PLACE de la ligne du
+    // temps, le temps de son passage, dans la meme hauteur : la colonne des
+    // commandes ne bouge pas et ne deborde jamais. Le temps revient seul.
+    final AlerteChrono? passage = alerte;
+    final bool aLaPlace =
+        alerteSeuleEnPlace &&
+        avecChrono &&
+        passage != null &&
+        passage.actions.isEmpty;
+    Widget aLaPlaceDuTemps() => Stack(
+      key: DynamiqueChrono.cleDepliee,
+      children: <Widget>[
+        Opacity(opacity: 0, child: ExcludeSemantics(child: contenu)),
+        Positioned.fill(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: blocAlerte(sansMarge: true),
+          ),
+        ),
+      ],
+    );
+
     final double largeur = widget.largeurMax;
 
     // Telephone et tablette (et colonne trop serree) : la place reste celle
@@ -557,7 +625,14 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: largeur),
         child: enPlace
-            ? capsule(deplie ? depliee() : contenu, cle: widget.cle)
+            ? capsule(
+                aLaPlace
+                    ? aLaPlaceDuTemps()
+                    : deplie
+                    ? depliee()
+                    : contenu,
+                cle: widget.cle,
+              )
             : deplie
             ? SizedBox(
                 key: widget.cle,
@@ -570,6 +645,24 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
               ),
       ),
     );
+    // SALLE-L14-L15 (PDF du 01/12 p. 2 : « sur mobile elle doit se deplier
+    // horizontalement pour prendre toute la largeur de l'ecran et afficher les
+    // infos non permanentes ») : au telephone et a la tablette, une alerte
+    // (sans depli au toucher) deplie la barre sur toute la largeur, avec la
+    // meme marge des deux cotes ; le detail au toucher garde sa largeur.
+    double? pleine;
+    if (parDessus && alerte != null && !_deplie) {
+      final RenderObject? rendu = context.findRenderObject();
+      if (rendu is RenderBox && rendu.hasSize && rendu.attached) {
+        final double ecran = MediaQuery.sizeOf(context).width;
+        final double x = rendu.localToGlobal(Offset.zero).dx;
+        final double marge = Directionality.of(context) == TextDirection.rtl
+            ? ecran - x - rendu.size.width
+            : x;
+        final double l = ecran - 2 * math.max(0, marge);
+        if (l > 0) pleine = l;
+      }
+    }
     return OverlayPortal(
       controller: _portail,
       overlayChildBuilder: (BuildContext _) => !parDessus
@@ -582,14 +675,22 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
                 targetAnchor: ancre,
                 followerAnchor: ancre,
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: largeur),
+                  constraints: BoxConstraints(
+                    maxWidth: math.max(largeur, pleine ?? 0),
+                  ),
                   child: Material(
                     type: MaterialType.transparency,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        capsule(depliee(), cernee: true),
+                        SizedBox(
+                          key: pleine == null
+                              ? null
+                              : DynamiqueChrono.cleSurLaLargeur,
+                          width: pleine,
+                          child: capsule(depliee(), cernee: true),
+                        ),
                         if (ligneGardee != null)
                           Padding(
                             padding: const EdgeInsets.only(top: AppSpacing.xs),

@@ -495,6 +495,16 @@
         "one": "One more student in the room",
         "other": "{n} more students in the room"
       },
+      "departPrenom": "{prenom} has left the room",
+      "departs(plural, param=n)": {
+        "one": "student has left the room",
+        "other": "students have left the room"
+      },
+      "presents(plural, param=n)": {
+        "zero": "No students left in the room",
+        "one": "One student in the room",
+        "other": "{n} students in the room"
+      },
       "unEleveRecite": "A student is reciting",
       "pauseQuestion": "A {minutes}-min break?",
       "oui": "Yes",

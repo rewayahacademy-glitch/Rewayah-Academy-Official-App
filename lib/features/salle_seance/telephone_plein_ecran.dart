@@ -562,6 +562,9 @@ class TelephonePleinEcran extends StatelessWidget {
   /// « Eleves » dans la barre de l'enseignant.
   static const Key cleEleves = BarreCommandesTelephone.cleEleves;
 
+  /// SALLE-L14-L15 : la scene sans page, au-dessus des commandes (tests).
+  static const Key cleSceneSansPage = ValueKey<String>('scene-sans-page');
+
   /// La rangee reservee de la Dynamique chrono (tests de geometrie).
   static const Key cleRangeeChrono = ValueKey<String>('rangee-chrono');
 
@@ -1285,22 +1288,29 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       // dernier visage, sur la barre des commandes.
                       const ReserveFinSeance(),
                       Expanded(
-                        child: SafeArea(
-                          top: false,
-                          // RUBAN-TELEPHONE : au retour en mode Classe, la
-                          // grille revient en grandissant depuis la
-                          // vignette, plus vite (deux tiers).
-                          child: PassageVisages(
-                            key: ValueKey<String>('scene-arrivee-$_passage'),
-                            jouer: _versGrille,
-                            facon: FaconVisages.entree,
-                            duree: AppMouvement.deplacementSortie,
-                            alignement: placeRuban,
-                            echelle: echelleRuban,
-                            child: ZoneSupport(
-                              vue: vue,
-                              zoom: local.zoom,
-                              geste: _declencheur(actions, vue),
+                        // SALLE-L14-L15 (defaut « hors liste » du 11/12) : au
+                        // telephone couche, la barre du bas depasse le tiers
+                        // de la hauteur et passe par-dessus ; les visages
+                        // s'arretent au-dessus d'elle (la pastille
+                        // « Quitter » recouvrait la tuile apres la fin).
+                        child: _AuDessusDesCommandes(
+                          child: SafeArea(
+                            top: false,
+                            // RUBAN-TELEPHONE : au retour en mode Classe, la
+                            // grille revient en grandissant depuis la
+                            // vignette, plus vite (deux tiers).
+                            child: PassageVisages(
+                              key: ValueKey<String>('scene-arrivee-$_passage'),
+                              jouer: _versGrille,
+                              facon: FaconVisages.entree,
+                              duree: AppMouvement.deplacementSortie,
+                              alignement: placeRuban,
+                              echelle: echelleRuban,
+                              child: ZoneSupport(
+                                vue: vue,
+                                zoom: local.zoom,
+                                geste: _declencheur(actions, vue),
+                              ),
                             ),
                           ),
                         ),
@@ -1772,6 +1782,27 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
       ),
     );
   }
+}
+
+/// SALLE-L14-L15 : la scene sans page s'arrete au-dessus des commandes quand
+/// elles passent par-dessus ([CommandesMasquables.recouvrementDe] : au
+/// telephone couche, la barre du bas depasse le tiers de la hauteur). Ailleurs
+/// le recouvrement vaut 0 et rien ne change.
+class _AuDessusDesCommandes extends StatelessWidget {
+  const _AuDessusDesCommandes({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(
+      bottom: CommandesMasquables.recouvrementDe(context),
+    ),
+    child: KeyedSubtree(
+      key: TelephonePleinEcran.cleSceneSansPage,
+      child: child,
+    ),
+  );
 }
 
 /// RUBAN-TELEPHONE (directeur, 11/11/2026, cahier §8 : « messages tantot en
