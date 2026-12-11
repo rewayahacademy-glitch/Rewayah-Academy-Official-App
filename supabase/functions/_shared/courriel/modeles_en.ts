@@ -234,6 +234,19 @@ const MODELES: Record<string, Fabrique> = {
       `No teacher joined the room${classe}${quand ? `, session of ${quand}` : ''}${delai}: the session is postponed.${ens} Set the new date in the schedule.`,
       'See the schedule', '/admin/operations/planning')
   },
+  // ALERTES-SERVEUR (11/12/2026) : to the direction, posted by the server.
+  paie_versement_manquant: (d) => {
+    const n = typeof d.nombre === 'number' && d.nombre > 1 ? d.nombre : 1
+    return avis(d, 'A pay transfer is not recorded yet', 'Pay transfer to record',
+      (n > 1 ? `No transfer is recorded for ${n} teachers for last month’s pay.` : 'A pay transfer for last month is not recorded yet.')
+        + ' Pay is sent by the 5th at the latest.',
+      'Record a transfer', '/admin/finance/paiements')
+  },
+  remboursement_du: (d) => avis(d, 'A first month paid is to be refunded', 'Refund to confirm',
+    d.motif === 'delai_depasse'
+      ? 'No class was found in time for a time slot request: the first month paid is to be refunded.'
+      : 'A first month paid for a time slot request is to be refunded.',
+    'Confirm the refund', '/admin/finance/paiements'),
   remplacement_personne_en_salle: (d) => {
     const quand = quandSeance(d, 'en-GB', 'at')
     const classe = typeof d.classe === 'string' ? ` of the class ${d.classe}` : ''

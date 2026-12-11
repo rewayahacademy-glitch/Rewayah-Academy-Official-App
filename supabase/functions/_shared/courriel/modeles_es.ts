@@ -235,6 +235,19 @@ const MODELES: Record<string, Fabrique> = {
       `Ningún profesor entró en la sala${classe}${quand ? `, sesión del ${quand}` : ''}${delai}: la sesión se aplaza.${ens} Fije la nueva fecha en el calendario.`,
       'Ver el calendario', '/admin/operations/planning')
   },
+  // ALERTES-SERVEUR (11/12/2026) : a la direction, poses par le serveur.
+  paie_versement_manquant: (d) => {
+    const n = typeof d.nombre === 'number' && d.nombre > 1 ? d.nombre : 1
+    return avis(d, 'Una transferencia de pago aún no está anotada', 'Transferencia de pago por anotar',
+      (n > 1 ? `No hay ninguna transferencia anotada para ${n} profesores por el pago del mes pasado.` : 'Una transferencia de pago del mes pasado aún no está anotada.')
+        + ' El pago se envía a más tardar el día 5.',
+      'Anotar una transferencia', '/admin/finance/paiements')
+  },
+  remboursement_du: (d) => avis(d, 'Un primer mes pagado debe reembolsarse', 'Reembolso por confirmar',
+    d.motif === 'delai_depasse'
+      ? 'No se encontró ninguna clase a tiempo para una solicitud de horario: el primer mes pagado debe reembolsarse.'
+      : 'Un primer mes pagado para una solicitud de horario debe reembolsarse.',
+    'Confirmar el reembolso', '/admin/finance/paiements'),
   remplacement_personne_en_salle: (d) => {
     const quand = quandSeance(d, 'es-ES', 'a las')
     const classe = typeof d.classe === 'string' ? ` de la clase ${d.classe}` : ''

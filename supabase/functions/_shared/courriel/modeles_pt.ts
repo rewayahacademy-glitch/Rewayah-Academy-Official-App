@@ -236,6 +236,19 @@ const MODELES: Record<string, Fabrique> = {
       `Nenhum professor entrou na sala${classe}${quand ? `, sessão de ${quand}` : ''}${delai}: a sessão é adiada.${ens} Defina a nova data no calendário.`,
       'Ver o calendário', '/admin/operations/planning')
   },
+  // ALERTES-SERVEUR (11/12/2026) : a la direction, poses par le serveur.
+  paie_versement_manquant: (d) => {
+    const n = typeof d.nombre === 'number' && d.nombre > 1 ? d.nombre : 1
+    return avis(d, 'Uma transferência de pagamento ainda não foi registada', 'Transferência de pagamento a registar',
+      (n > 1 ? `Nenhuma transferência registada para ${n} professores pelo pagamento do mês passado.` : 'Uma transferência de pagamento do mês passado ainda não foi registada.')
+        + ' O pagamento é enviado até ao dia 5, no máximo.',
+      'Registar uma transferência', '/admin/finance/paiements')
+  },
+  remboursement_du: (d) => avis(d, 'Um primeiro mês pago deve ser reembolsado', 'Reembolso a confirmar',
+    d.motif === 'delai_depasse'
+      ? 'Nenhuma turma foi encontrada a tempo para um pedido de horário: o primeiro mês pago deve ser reembolsado.'
+      : 'Um primeiro mês pago para um pedido de horário deve ser reembolsado.',
+    'Confirmar o reembolso', '/admin/finance/paiements'),
   remplacement_personne_en_salle: (d) => {
     const quand = quandSeance(d, 'pt-PT', 'às')
     const classe = typeof d.classe === 'string' ? ` da turma ${d.classe}` : ''

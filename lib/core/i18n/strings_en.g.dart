@@ -145,6 +145,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$horairesMinutes$en horairesMinutes = _Traductions$horairesMinutes$en._(_root);
 	@override late final _Traductions$vtDemandeRang$en vtDemandeRang = _Traductions$vtDemandeRang$en._(_root);
 	@override late final _Traductions$guidePrime$en guidePrime = _Traductions$guidePrime$en._(_root);
+	@override late final _Traductions$alertesServeur$en alertesServeur = _Traductions$alertesServeur$en._(_root);
 }
 
 // Path: commun
@@ -3083,6 +3084,16 @@ class _Traductions$guidePrime$en extends Traductions$guidePrime$fr {
 
 	// Translations
 	@override late final _Traductions$guidePrime$notifications$en notifications = _Traductions$guidePrime$notifications$en._(_root);
+}
+
+// Path: alertesServeur
+class _Traductions$alertesServeur$en extends Traductions$alertesServeur$fr {
+	_Traductions$alertesServeur$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$alertesServeur$notifications$en notifications = _Traductions$alertesServeur$notifications$en._(_root);
 }
 
 // Path: commun.langue
@@ -15805,6 +15816,20 @@ class _Traductions$guidePrime$notifications$en extends Traductions$guidePrime$no
 	@override String classeARetirerNom({required Object enseignant, required Object classe}) => '${enseignant} was replaced too often without notice: class ${classe} is to be given to another teacher.';
 	@override String get enseignantSorti => 'A teacher left their room during their class.';
 	@override String enseignantSortiNom({required Object enseignant, required Object classe}) => '${enseignant} left the room during the class of ${classe}.';
+}
+
+// Path: alertesServeur.notifications
+class _Traductions$alertesServeur$notifications$en extends Traductions$alertesServeur$notifications$fr {
+	_Traductions$alertesServeur$notifications$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get versementManquant => 'A pay transfer for last month is not recorded yet: pay is sent by the 5th at the latest.';
+	@override String versementManquantUn({required Object enseignant, required Object mois}) => 'No transfer is recorded for ${enseignant} for last month\'s pay (${mois}): pay is sent by the 5th at the latest.';
+	@override String versementManquantPlusieurs({required Object nombre, required Object mois}) => 'No transfer is recorded for ${nombre} teachers for last month\'s pay (${mois}): pay is sent by the 5th at the latest.';
+	@override String get remboursementDu => 'A first month paid for a time slot request is to be refunded: confirm the refund in Finance.';
+	@override String get remboursementDuDelai => 'No class was found in time for a time slot request: the first month paid is to be refunded. Confirm the refund in Finance.';
 }
 
 // Path: commun.etats.recharge1
@@ -52800,6 +52825,11 @@ extension on TraductionsEn {
 			'guidePrime.notifications.classeARetirerNom' => ({required Object enseignant, required Object classe}) => '${enseignant} was replaced too often without notice: class ${classe} is to be given to another teacher.',
 			'guidePrime.notifications.enseignantSorti' => 'A teacher left their room during their class.',
 			'guidePrime.notifications.enseignantSortiNom' => ({required Object enseignant, required Object classe}) => '${enseignant} left the room during the class of ${classe}.',
+			'alertesServeur.notifications.versementManquant' => 'A pay transfer for last month is not recorded yet: pay is sent by the 5th at the latest.',
+			'alertesServeur.notifications.versementManquantUn' => ({required Object enseignant, required Object mois}) => 'No transfer is recorded for ${enseignant} for last month\'s pay (${mois}): pay is sent by the 5th at the latest.',
+			'alertesServeur.notifications.versementManquantPlusieurs' => ({required Object nombre, required Object mois}) => 'No transfer is recorded for ${nombre} teachers for last month\'s pay (${mois}): pay is sent by the 5th at the latest.',
+			'alertesServeur.notifications.remboursementDu' => 'A first month paid for a time slot request is to be refunded: confirm the refund in Finance.',
+			'alertesServeur.notifications.remboursementDuDelai' => 'No class was found in time for a time slot request: the first month paid is to be refunded. Confirm the refund in Finance.',
 			_ => null,
 		};
 	}

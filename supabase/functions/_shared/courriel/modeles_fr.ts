@@ -397,6 +397,19 @@ export const MODELES: Record<string, Fabrique> = {
       `Aucun enseignant n’a rejoint la salle${classe}${quand ? `, séance du ${quand}` : ''}${delai} : la séance est reportée.${ens} Fixez la nouvelle date dans le planning.`,
       'Voir le planning', '/admin/operations/planning')
   },
+  // ALERTES-SERVEUR (11/12/2026) : a la direction, poses par le serveur (application seulement par defaut).
+  paie_versement_manquant: (d) => {
+    const n = typeof d.nombre === 'number' && d.nombre > 1 ? d.nombre : 1
+    return avis(d, 'Un versement de paie n’est pas encore noté', 'Versement de paie à noter',
+      (n > 1 ? `Aucun versement n’est noté pour ${n} enseignants pour la paie du mois écoulé.` : 'Un versement de paie du mois écoulé n’est pas encore noté.')
+        + ' La paie se verse au plus tard le 5.',
+      'Noter un versement fait', '/admin/finance/paiements')
+  },
+  remboursement_du: (d) => avis(d, 'Un premier mois payé est à rembourser', 'Remboursement à confirmer',
+    d.motif === 'delai_depasse'
+      ? 'Aucune classe n’a été trouvée à temps pour une demande de créneau : le premier mois payé est à rembourser.'
+      : 'Un premier mois payé pour une demande de créneau est à rembourser.',
+    'Confirmer le remboursement', '/admin/finance/paiements'),
   remplacement_personne_en_salle: (d) => {
     const quand = quandSeance(d)
     const classe = typeof d.classe === 'string' ? ` de la classe ${d.classe}` : ''

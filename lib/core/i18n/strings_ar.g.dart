@@ -145,6 +145,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$horairesMinutes$ar horairesMinutes = _Traductions$horairesMinutes$ar._(_root);
 	@override late final _Traductions$vtDemandeRang$ar vtDemandeRang = _Traductions$vtDemandeRang$ar._(_root);
 	@override late final _Traductions$guidePrime$ar guidePrime = _Traductions$guidePrime$ar._(_root);
+	@override late final _Traductions$alertesServeur$ar alertesServeur = _Traductions$alertesServeur$ar._(_root);
 }
 
 // Path: notifications
@@ -3166,6 +3167,16 @@ class _Traductions$guidePrime$ar extends Traductions$guidePrime$fr {
 
 	// Translations
 	@override late final _Traductions$guidePrime$notifications$ar notifications = _Traductions$guidePrime$notifications$ar._(_root);
+}
+
+// Path: alertesServeur
+class _Traductions$alertesServeur$ar extends Traductions$alertesServeur$fr {
+	_Traductions$alertesServeur$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$alertesServeur$notifications$ar notifications = _Traductions$alertesServeur$notifications$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -16394,6 +16405,20 @@ class _Traductions$guidePrime$notifications$ar extends Traductions$guidePrime$no
 	@override String classeARetirerNom({required Object enseignant, required Object classe}) => 'استُبدل المعلّم ⁨${enseignant}⁩ كثيرًا دون إبلاغ: يُسند الفصل ⁨${classe}⁩ إلى معلّم آخر.';
 	@override String get enseignantSorti => 'خرج معلّم من قاعته أثناء درسه.';
 	@override String enseignantSortiNom({required Object enseignant, required Object classe}) => 'خرج ⁨${enseignant}⁩ من القاعة أثناء درس الفصل ⁨${classe}⁩.';
+}
+
+// Path: alertesServeur.notifications
+class _Traductions$alertesServeur$notifications$ar extends Traductions$alertesServeur$notifications$fr {
+	_Traductions$alertesServeur$notifications$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get versementManquant => 'لم يُسجَّل بعدُ تحويل راتب الشهر الماضي: يُصرف الراتب في اليوم الخامس على الأكثر.';
+	@override String versementManquantUn({required Object enseignant, required Object mois}) => 'لم يُسجَّل أي تحويل للمعلّم ⁨${enseignant}⁩ عن راتب ⁨${mois}⁩: يُصرف الراتب في اليوم الخامس على الأكثر.';
+	@override String versementManquantPlusieurs({required Object nombre, required Object mois}) => 'لم يُسجَّل أي تحويل لعدد ⁨${nombre}⁩ من المعلّمين عن راتب ⁨${mois}⁩: يُصرف الراتب في اليوم الخامس على الأكثر.';
+	@override String get remboursementDu => 'شهر أول مدفوع لطلب موعد يجب استرداده: أكّدوا الاسترداد في قسم المالية.';
+	@override String get remboursementDuDelai => 'لم يُعثر على فصل في الوقت المحدّد لطلب موعد: يجب استرداد الشهر الأول المدفوع. أكّدوا الاسترداد في قسم المالية.';
 }
 
 // Path: commun.etats.recharge1
@@ -53943,6 +53968,11 @@ extension on TraductionsAr {
 			'guidePrime.notifications.classeARetirerNom' => ({required Object enseignant, required Object classe}) => 'استُبدل المعلّم ⁨${enseignant}⁩ كثيرًا دون إبلاغ: يُسند الفصل ⁨${classe}⁩ إلى معلّم آخر.',
 			'guidePrime.notifications.enseignantSorti' => 'خرج معلّم من قاعته أثناء درسه.',
 			'guidePrime.notifications.enseignantSortiNom' => ({required Object enseignant, required Object classe}) => 'خرج ⁨${enseignant}⁩ من القاعة أثناء درس الفصل ⁨${classe}⁩.',
+			'alertesServeur.notifications.versementManquant' => 'لم يُسجَّل بعدُ تحويل راتب الشهر الماضي: يُصرف الراتب في اليوم الخامس على الأكثر.',
+			'alertesServeur.notifications.versementManquantUn' => ({required Object enseignant, required Object mois}) => 'لم يُسجَّل أي تحويل للمعلّم ⁨${enseignant}⁩ عن راتب ⁨${mois}⁩: يُصرف الراتب في اليوم الخامس على الأكثر.',
+			'alertesServeur.notifications.versementManquantPlusieurs' => ({required Object nombre, required Object mois}) => 'لم يُسجَّل أي تحويل لعدد ⁨${nombre}⁩ من المعلّمين عن راتب ⁨${mois}⁩: يُصرف الراتب في اليوم الخامس على الأكثر.',
+			'alertesServeur.notifications.remboursementDu' => 'شهر أول مدفوع لطلب موعد يجب استرداده: أكّدوا الاسترداد في قسم المالية.',
+			'alertesServeur.notifications.remboursementDuDelai' => 'لم يُعثر على فصل في الوقت المحدّد لطلب موعد: يجب استرداد الشهر الأول المدفوع. أكّدوا الاسترداد في قسم المالية.',
 			_ => null,
 		};
 	}
