@@ -22,6 +22,7 @@ import 'package:rewayah_academy/core/widgets/ligne_cle_valeur.dart';
 import 'package:rewayah_academy/core/widgets/ligne_finance.dart';
 import 'package:rewayah_academy/core/widgets/pressable.dart';
 import 'package:rewayah_academy/features/revenus_enseignant/revenus_enseignant_page.dart';
+import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/demo/finance_demo.dart';
@@ -208,7 +209,9 @@ void main() {
       expect(
         find.descendant(
           of: _ligne('p-1', 'e1'),
-          matching: find.text(r_.motifPresent(minutes: 60)),
+          matching: find.text(
+            LibellesGroupe.insecable(r_.motifPresent(minutes: 60)),
+          ),
         ),
         findsOneWidget,
       );
@@ -248,7 +251,9 @@ void main() {
       expect(
         find.descendant(
           of: _ligne('p-1', 'e4'),
-          matching: find.text(r_.motifPartielleRien(minutes: 9)),
+          matching: find.text(
+            LibellesGroupe.insecable(r_.motifPartielleRien(minutes: 9)),
+          ),
         ),
         findsOneWidget,
       );
@@ -263,8 +268,18 @@ void main() {
       await _monter(tester, r);
       await _deplierClasse(tester, r.seances.first.classeId);
       final r_ = t.enseignant.revenus;
-      expect(find.text(r_.seanceClasseComptee(minutes: 60)), findsOneWidget);
-      expect(find.text(r_.seanceClasseSansPreuve(minutes: 15)), findsOneWidget);
+      expect(
+        find.text(
+          LibellesGroupe.insecable(r_.seanceClasseComptee(minutes: 60)),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          LibellesGroupe.insecable(r_.seanceClasseSansPreuve(minutes: 15)),
+        ),
+        findsOneWidget,
+      );
       expect(find.text(r_.seanceClasseAucunEleve), findsOneWidget);
       // Les seances sans montant n'affichent pas la phrase generique.
       expect(find.text(r_.aucunMontant), findsNothing);
@@ -281,7 +296,7 @@ void main() {
       await _monter(tester, r);
       final r_ = t.enseignant.revenus;
       expect(
-        find.text(r_.regleUnePhrase(minutes: 12)),
+        find.text(LibellesGroupe.insecable(r_.regleUnePhrase(minutes: 12))),
         findsOneWidget,
         reason: 'le seuil vient du serveur, jamais d\'un nombre de l\'ecran',
       );
@@ -294,9 +309,17 @@ void main() {
       await _attendre(tester);
       expect(find.text(t.commun.paieEnseignant.absent), findsOneWidget);
       expect(find.text(r_.partielleCourte), findsOneWidget);
-      expect(find.text(r_.partielleCourteDetail(minutes: 12)), findsOneWidget);
+      expect(
+        find.text(
+          LibellesGroupe.insecable(r_.partielleCourteDetail(minutes: 12)),
+        ),
+        findsOneWidget,
+      );
       expect(find.text(r_.classeVide), findsOneWidget);
-      expect(find.text(r_.classeVideDetail(minutes: 20)), findsOneWidget);
+      expect(
+        find.text(LibellesGroupe.insecable(r_.classeVideDetail(minutes: 20))),
+        findsOneWidget,
+      );
       expect(find.text(r_.absentAvant), findsNothing);
     });
 

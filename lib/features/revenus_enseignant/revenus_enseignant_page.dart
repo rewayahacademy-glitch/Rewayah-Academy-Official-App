@@ -286,7 +286,11 @@ class _Corps extends StatelessWidget {
         if (revenus.regleAbsence case final RegleAbsence regle) ...<Widget>[
           Ecart.vXs,
           Text(
-            t.enseignant.revenus.regleUnePhrase(minutes: regle.presenceMinutes),
+            LibellesGroupe.insecable(
+              t.enseignant.revenus.regleUnePhrase(
+                minutes: regle.presenceMinutes,
+              ),
+            ),
             key: const ValueKey<String>('revenus-regle-une-phrase'),
             style: AppPalette.of(context).inkMuted.applyTo(
               Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
@@ -887,13 +891,17 @@ String _motifEleve(RevenusEleveSeance e) {
   final int? minutes = e.minutesConnecte;
   return switch (e.motif!) {
     MotifPaieEleve.present =>
-      minutes == null ? r.present : r.motifPresent(minutes: minutes),
+      minutes == null
+          ? r.present
+          : LibellesGroupe.insecable(r.motifPresent(minutes: minutes)),
     MotifPaieEleve.absentMoitie => r.motifAbsentMoitie,
     MotifPaieEleve.absentRien => r.motifAbsentRien,
-    MotifPaieEleve.partielleMoitie => r.motifPartielleMoitie(
-      minutes: minutes ?? 0,
+    MotifPaieEleve.partielleMoitie => LibellesGroupe.insecable(
+      r.motifPartielleMoitie(minutes: minutes ?? 0),
     ),
-    MotifPaieEleve.partielleRien => r.motifPartielleRien(minutes: minutes ?? 0),
+    MotifPaieEleve.partielleRien => LibellesGroupe.insecable(
+      r.motifPartielleRien(minutes: minutes ?? 0),
+    ),
   };
 }
 
@@ -903,11 +911,11 @@ String _motifEleve(RevenusEleveSeance e) {
 String? _phraseSeance(RevenusSeance s) {
   final r = t.enseignant.revenus;
   return switch (s.motifPaie) {
-    MotifPaieSeance.classeAbsenteComptee => r.seanceClasseComptee(
-      minutes: s.minutesEnseignantPreuve ?? 0,
+    MotifPaieSeance.classeAbsenteComptee => LibellesGroupe.insecable(
+      r.seanceClasseComptee(minutes: s.minutesEnseignantPreuve ?? 0),
     ),
-    MotifPaieSeance.classeAbsenteSansPreuve => r.seanceClasseSansPreuve(
-      minutes: s.minutesPreuveRequises ?? 0,
+    MotifPaieSeance.classeAbsenteSansPreuve => LibellesGroupe.insecable(
+      r.seanceClasseSansPreuve(minutes: s.minutesPreuveRequises ?? 0),
     ),
     MotifPaieSeance.classeAbsenteAucunEleveAJour => r.seanceClasseAucunEleve,
     MotifPaieSeance.decideeDirection => r.seanceDecidee,
@@ -1119,11 +1127,15 @@ class _Calcul extends StatelessWidget {
         ),
         _Etape(
           titre: e.partielleCourte,
-          detail: e.partielleCourteDetail(minutes: r.presenceMinutes),
+          detail: LibellesGroupe.insecable(
+            e.partielleCourteDetail(minutes: r.presenceMinutes),
+          ),
         ),
         _Etape(
           titre: e.classeVide,
-          detail: e.classeVideDetail(minutes: r.classeVideMinutes),
+          detail: LibellesGroupe.insecable(
+            e.classeVideDetail(minutes: r.classeVideMinutes),
+          ),
         ),
       ],
     );
