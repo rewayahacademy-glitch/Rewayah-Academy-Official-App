@@ -122,9 +122,7 @@ void main() {
     for (final String role in roles) {
       for (final Size taille in <Size>[t390, t768]) {
         testWidgets('B02 $role ${_n(taille)} : « Connexion retablie » et la '
-            'reconnexion ne couvrent pas la page', (
-          WidgetTester tester,
-        ) async {
+            'reconnexion ne couvrent pas la page', (WidgetTester tester) async {
           final FauxMoteurSalle moteur = await monterScene(
             tester,
             role: role,
@@ -189,8 +187,7 @@ void main() {
     ) async {
       await monterScene(tester, role: 'student', cameraMoi: false);
       final Finder coupee = find.byWidgetPredicate(
-        (Widget w) =>
-            w is BoutonIcone && w.icone == AppIcons.cameraCoupee,
+        (Widget w) => w is BoutonIcone && w.icone == AppIcons.cameraCoupee,
       );
       expect(coupee, findsOneWidget);
       expect((tester.widget(coupee) as BoutonIcone).tonAppel, TonAppel.eteint);
@@ -218,19 +215,29 @@ void main() {
     testWidgets('ordinateur : la tuile « Camera » eteinte est rouge', (
       WidgetTester tester,
     ) async {
-      await monterScene(tester, role: 'teacher', taille: t1440, cameraMoi: false);
+      await monterScene(
+        tester,
+        role: 'teacher',
+        taille: t1440,
+        cameraMoi: false,
+      );
       final Finder tuile = find.byWidgetPredicate(
         (Widget w) =>
             w is TuileCommandeSalle && w.icone == AppIcons.cameraCoupee.repos,
       );
       expect(tuile, findsOneWidget);
-      expect((tester.widget(tuile) as TuileCommandeSalle).ton,
-          TonTuileSalle.eteint);
+      expect(
+        (tester.widget(tuile) as TuileCommandeSalle).ton,
+        TonTuileSalle.eteint,
+      );
     });
   });
 
   group('T05 : la barre de gauche suit le theme', () {
-    for (final ThemeMode theme in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
+    for (final ThemeMode theme in <ThemeMode>[
+      ThemeMode.light,
+      ThemeMode.dark,
+    ]) {
       testWidgets('${theme.name} 1024 : claire en clair, sombre en sombre', (
         WidgetTester tester,
       ) async {
@@ -254,7 +261,9 @@ void main() {
           .where((TuileCommandeSalle t) => t.ton == TonTuileSalle.ouvert)
           .length;
       expect(marques(), 1, reason: 'Eleves ouvert d\'office');
-      await tester.tap(find.byKey(const ValueKey<String>('salle-bibliotheque')));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('salle-bibliotheque')),
+      );
       await tester.pumpAndSettle();
       expect(marques(), 1, reason: 'la Bibliotheque a remplace les Eleves');
     });
@@ -319,12 +328,17 @@ void main() {
     ) async {
       await monterScene(tester, role: 'teacher', taille: t844);
       expect(tester.takeException(), isNull);
-      final Rect barre = tester.getRect(find.byKey(SalleOrdinateur.cleCommandes));
+      final Rect barre = tester.getRect(
+        find.byKey(SalleOrdinateur.cleCommandes),
+      );
       for (final Element e in find.byType(TuileCommandeSalle).evaluate()) {
         final Rect r = tester.getRect(find.byWidget(e.widget));
-        expect(barre.inflate(1).contains(r.topLeft) &&
-            barre.inflate(1).contains(r.bottomRight), isTrue,
-            reason: 'tuile $r hors de la barre $barre');
+        expect(
+          barre.inflate(1).contains(r.topLeft) &&
+              barre.inflate(1).contains(r.bottomRight),
+          isTrue,
+          reason: 'tuile $r hors de la barre $barre',
+        );
         expect(r.height, greaterThanOrEqualTo(48));
       }
       final Rect centre = tester.getRect(find.byKey(SalleOrdinateur.cleCentre));
@@ -348,10 +362,19 @@ void main() {
           expect(s.width, 48);
           expect(s.height, lessThanOrEqualTo(48));
         }
+        // « Ranger » est une tuile NOMMEE de la barre, plus une croix muette.
+        final Finder ranger = find.byKey(
+          const ValueKey<String>('salle-ranger-support'),
+        );
+        expect(ranger, findsOneWidget);
+        final Finder tuile = find.descendant(
+          of: ranger,
+          matching: find.byType(TuileCommandeSalle),
+        );
+        expect(tuile, findsOneWidget);
         expect(
-          find.byKey(const ValueKey<String>('salle-ranger-support')),
-          findsNothing,
-          reason: 'la croix du support, qui ne dit pas ce qu\'elle ferme',
+          (tester.widget(tuile) as TuileCommandeSalle).nom,
+          t.salle.seance.rangement.rangerCourt,
         );
       });
     }
@@ -361,9 +384,10 @@ void main() {
     ) async {
       await monterScene(tester, role: 'teacher', taille: t1440);
       expect(find.byKey(SalleOrdinateur.cleFermerEleves), findsOneWidget);
-      expect(find.byIcon(AppIcons.fermer.repos), findsNWidgets(
-        find.byIcon(AppIcons.fermer.repos).evaluate().length,
-      ));
+      expect(
+        find.byIcon(AppIcons.fermer.repos),
+        findsNWidgets(find.byIcon(AppIcons.fermer.repos).evaluate().length),
+      );
       // Aucune autre croix pleine (forme appel) a cote de la page.
       expect(
         find.byWidgetPredicate(
@@ -430,10 +454,16 @@ void main() {
         final Finder profil = find.byKey(ProfilTelephone.cle);
         expect(profil, findsOneWidget);
         final Rect p = tester.getRect(profil);
-        expect(p.width, greaterThanOrEqualTo(taille.width - 40),
-            reason: 'toute la largeur : $p');
-        expect(p.height, lessThanOrEqualTo(capsule.height + 4),
-            reason: 'meme hauteur que la capsule : $p / $capsule');
+        expect(
+          p.width,
+          greaterThanOrEqualTo(taille.width - 40),
+          reason: 'toute la largeur : $p',
+        );
+        expect(
+          p.height,
+          lessThanOrEqualTo(capsule.height + 4),
+          reason: 'meme hauteur que la capsule : $p / $capsule',
+        );
         rienNeCouvre(tester, 'profil deplie');
       });
     }
@@ -469,12 +499,13 @@ void main() {
         for (final Element e in find.byType(ClipRect).evaluate()) {
           final RenderBox clip = e.renderObject! as RenderBox;
           final Rect cadre = clip.localToGlobal(Offset.zero) & clip.size;
-          for (final Element t in find
-              .descendant(
-                of: find.byWidget(e.widget),
-                matching: find.byType(Text),
-              )
-              .evaluate()) {
+          for (final Element t
+              in find
+                  .descendant(
+                    of: find.byWidget(e.widget),
+                    matching: find.byType(Text),
+                  )
+                  .evaluate()) {
             final RenderBox b = t.renderObject! as RenderBox;
             final Rect vu = (b.localToGlobal(Offset.zero) & b.size).intersect(
               cadre,
@@ -490,7 +521,8 @@ void main() {
               expect(
                 inter.isEmpty || inter.height < 1.5,
                 isTrue,
-                reason: 'image $i, case ${c.key} : ${c.value[a]} et '
+                reason:
+                    'image $i, case ${c.key} : ${c.value[a]} et '
                     '${c.value[b]} se chevauchent',
               );
             }
@@ -517,8 +549,11 @@ void main() {
         final Set<AppIcon> icones = boutons
             .map((BoutonIcone b) => b.icone)
             .toSet();
-        expect(icones.contains(AppIcons.microCoupe) ||
-            icones.contains(AppIcons.micro), isTrue);
+        expect(
+          icones.contains(AppIcons.microCoupe) ||
+              icones.contains(AppIcons.micro),
+          isTrue,
+        );
         expect(icones.contains(AppIcons.camera), isFalse);
         expect(icones.contains(AppIcons.cameraCoupee), isFalse);
         expect(icones.contains(AppIcons.zoomPlus), isFalse);
@@ -536,10 +571,16 @@ void main() {
     ) async {
       for (final Size taille in toutes) {
         await monterScene(tester, role: 'teacher', taille: taille);
-        expect(find.text(t.salle.seance.enLigne), findsNothing,
-            reason: _n(taille));
-        expect(find.byKey(LigneEtatSalle.cleMot), findsNothing,
-            reason: _n(taille));
+        expect(
+          find.text(t.salle.seance.enLigne),
+          findsNothing,
+          reason: _n(taille),
+        );
+        expect(
+          find.byKey(LigneEtatSalle.cleMot),
+          findsNothing,
+          reason: _n(taille),
+        );
         await tester.pumpWidget(const SizedBox());
       }
     });
@@ -549,8 +590,10 @@ void main() {
     ) async {
       await monterScene(tester, role: 'student', cameraMoi: false);
       expect(find.text(t.salle.secours.cameraInterdite), findsNothing);
-      expect(find.byKey(const ValueKey<String>('statut-camera-interdite')),
-          findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('statut-camera-interdite')),
+        findsNothing,
+      );
     });
 
     testWidgets('le temoin du micro (anneau et barres) reste dans la barre '

@@ -1278,6 +1278,9 @@ class _Colonne extends ConsumerWidget {
     bool dock(CommandeDock c) => vue.commandesDock.contains(c);
     final bool tableau =
         actions.onTableau != null && dock(CommandeDock.tableau);
+    // SALLE-1B (T07) : « Ranger » est une tuile NOMMEE du groupe du support,
+    // plus une croix sans nom dans la marge de la page.
+    final bool rangerPossible = vue.voitRanger && actions.onRanger != null;
 
     // Les noms des tuiles, groupe par groupe (la mesure de la colonne).
     final List<List<String>> nomsDebut = <List<String>>[
@@ -1292,6 +1295,7 @@ class _Colonne extends ConsumerWidget {
       <String>[
         if (livres != null) t.salle.seance.commandes.bibliotheque,
         if (tableau) t.salle.seance.commandes.affichageTableau,
+        if (rangerPossible) t.salle.seance.rangement.rangerCourt,
       ],
     ].where((List<String> g) => g.isNotEmpty).toList();
     final List<List<String>> nomsFin = <List<String>>[
@@ -1420,6 +1424,14 @@ class _Colonne extends ConsumerWidget {
             onPress: livres,
           ),
         if (tableau) dockSeance(const <CommandeDock>[CommandeDock.tableau]),
+        if (rangerPossible)
+          BoutonAppel(
+            key: const ValueKey<String>('salle-ranger-support'),
+            icone: AppIcons.replier,
+            libelle: t.salle.seance.rangement.ranger,
+            nom: t.salle.seance.rangement.rangerCourt,
+            onPress: actions.onRanger!,
+          ),
       ]),
       if (outils)
         groupe(clePage, t.salle.barre.groupes.page, <Widget>[

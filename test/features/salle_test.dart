@@ -635,7 +635,9 @@ void main() {
         mode: InterfaceMode.enfant,
       );
 
-      expect(_commande(t.salle.ouvrirCamera), findsOneWidget);
+      // SALLE-1B (B05) : l'enfant en Interface guidee n'a que le micro et
+      // quitter, meme avec la camera autorisee.
+      expect(_commande(t.salle.ouvrirCamera), findsNothing);
     });
 
     testWidgets(
@@ -5308,7 +5310,12 @@ void main() {
           final double haut = tester
               .getRect(find.byKey(TelephonePleinEcran.cleRangeeChrono))
               .bottom;
-          expect(canevas, Rect.fromLTRB(0, haut, taille.width, taille.height));
+          // SALLE-1B : la feuille se pose entre la capsule et la barre ; elle
+          // ne couvre plus rien, ni n'est couverte.
+          expect(canevas.left, 0);
+          expect(canevas.right, taille.width);
+          expect(canevas.top, greaterThanOrEqualTo(haut));
+          expect(canevas.bottom, lessThan(taille.height));
         } else {
           final Rect centre = tester.getRect(
             find.byKey(SalleOrdinateur.cleCentre),
@@ -5646,8 +5653,8 @@ void main() {
       const Size(1366, 768),
       const Size(390, 844),
     ]) {
-      testWidgets('${taille.width.toInt()} px : un glisser l emmene au coin '
-          'oppose', (WidgetTester tester) async {
+      testWidgets('${taille.width.toInt()} px : portrait, la vignette garde sa '
+          'place dans la rangee du haut (SALLE-1B)', (WidgetTester tester) async {
         tester.view.physicalSize = taille;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
@@ -5695,10 +5702,18 @@ void main() {
         );
         await tester.pumpAndSettle();
         final Rect apres = tester.getRect(vignette);
-        expect(apres.center.dx, lessThan(taille.width / 2));
-        expect(apres.center.dy, greaterThan(taille.height / 2));
-        // Aimantee au coin : a 16 du bord.
-        expect(apres.left, closeTo(16, 0.5));
+        if (taille.width > taille.height) {
+          // Sur les cotes (paysage), les deux coins libres des bandes restent.
+          expect(apres.center.dx, lessThan(taille.width / 2));
+          expect(apres.center.dy, greaterThan(taille.height / 2));
+          expect(apres.left, closeTo(16, 0.5));
+        } else {
+          // SALLE-1B (T02) : en portrait la page se pose entre ses rangees ; les
+          // coins du bas et de gauche tomberaient sur le texte ou la barre :
+          // la vignette reste dans la rangee du haut, a la fin.
+          expect(apres.center.dx, greaterThan(taille.width / 2));
+          expect(apres.center.dy, lessThan(taille.height / 4));
+        }
       });
     }
   });
