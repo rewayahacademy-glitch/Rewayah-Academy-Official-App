@@ -1420,7 +1420,7 @@
     "recuperation": {
       "titre": "Retrouver mon accès",
       "intro": "Il n'y a pas de mot de passe à réinitialiser\u00a0: indiquez votre adresse, nous vous envoyons un nouveau lien de connexion.",
-      "introCode": "Il n'y a pas de mot de passe à réinitialiser : indiquez votre adresse, nous vous envoyons un code à 6 chiffres.",
+      "introCode": "Il n'y a pas de mot de passe à réinitialiser : indiquez votre adresse, nous vous envoyons un code à 6 chiffres.",
       "lienExpireTitre": "Ce lien n'est plus valable",
       "lienExpire": "Un lien de connexion ne sert qu'une fois et expire au bout d'un moment. Demandez-en un nouveau ci-dessous.",
       "lienRefuseTitre": "La connexion n'a pas abouti",

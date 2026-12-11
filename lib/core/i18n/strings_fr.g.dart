@@ -8140,7 +8140,7 @@ class Traductions$connexion$recuperation$fr {
 	String get intro => 'Il n\'y a pas de mot de passe à réinitialiser : indiquez votre adresse, nous vous envoyons un nouveau lien de connexion.';
 
 	/// fr: 'Il n'y a pas de mot de passe à réinitialiser : indiquez votre adresse, nous vous envoyons un code à 6 chiffres.'
-	String get introCode => 'Il n\'y a pas de mot de passe à réinitialiser : indiquez votre adresse, nous vous envoyons un code à 6 chiffres.';
+	String get introCode => 'Il n\'y a pas de mot de passe à réinitialiser : indiquez votre adresse, nous vous envoyons un code à 6 chiffres.';
 
 	/// fr: 'Ce lien n'est plus valable'
 	String get lienExpireTitre => 'Ce lien n\'est plus valable';
@@ -70493,7 +70493,7 @@ extension on Traductions {
 			'connexion.aideEntree' => ({required Object adresse}) => 'Une difficulté pour entrer ? Écrivez à ${adresse}',
 			'connexion.recuperation.titre' => 'Retrouver mon accès',
 			'connexion.recuperation.intro' => 'Il n\'y a pas de mot de passe à réinitialiser : indiquez votre adresse, nous vous envoyons un nouveau lien de connexion.',
-			'connexion.recuperation.introCode' => 'Il n\'y a pas de mot de passe à réinitialiser : indiquez votre adresse, nous vous envoyons un code à 6 chiffres.',
+			'connexion.recuperation.introCode' => 'Il n\'y a pas de mot de passe à réinitialiser : indiquez votre adresse, nous vous envoyons un code à 6 chiffres.',
 			'connexion.recuperation.lienExpireTitre' => 'Ce lien n\'est plus valable',
 			'connexion.recuperation.lienExpire' => 'Un lien de connexion ne sert qu\'une fois et expire au bout d\'un moment. Demandez-en un nouveau ci-dessous.',
 			'connexion.recuperation.lienRefuseTitre' => 'La connexion n\'a pas abouti',
