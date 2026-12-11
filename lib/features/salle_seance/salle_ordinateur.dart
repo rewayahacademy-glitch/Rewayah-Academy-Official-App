@@ -124,6 +124,12 @@ class SalleOrdinateur extends ConsumerStatefulWidget {
   static const Key cleTete = ValueKey<String>('salle-ordinateur-tete');
   static const Key cleFocus = ValueKey<String>('salle-ordinateur-focus');
 
+  /// SALLE-1B (T06) : le panneau pose par-dessus la page, et son voile.
+  static const Key cleSuperpose = ValueKey<String>(
+    'salle-ordinateur-superpose',
+  );
+  static const Key cleVoile = ValueKey<String>('salle-ordinateur-voile');
+
   /// Directeur, 11/11/2026 : la video de l'enseignant, en tete du panneau
   /// des Eleves. CORAN-GRAND : ranger et focus dans la marge de fin de la
   /// page ([cleSupport]) ; le titre du support en tete de la colonne des
@@ -169,12 +175,43 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
           as bool? ??
       defaut;
 
-  void _basculer(String cle, bool defaut) => _poser(cle, !_lire(cle, defaut));
+  /// SALLE-1B (T06) : sous [AppGabarit.seuilDesktop], un seul panneau a la
+  /// fois (tablette, telephone couche) : en ouvrir un referme l'autre, et un
+  /// seul onglet de la barre est marque actif. Au-dela, les deux se posent
+  /// cote a cote comme avant.
+  bool get _unSeulPanneau =>
+      MediaQuery.sizeOf(context).width < AppGabarit.seuilDesktop;
+
+  void _basculer(String cle, bool defaut, {String? autre}) {
+    final bool ouvre = !_lire(cle, defaut);
+    if (ouvre && autre != null && _unSeulPanneau) {
+      PageStorage.maybeOf(context)
+          ?.writeState(context, false, identifier: autre);
+    }
+    _poser(cle, ouvre);
+  }
 
   void _poser(String cle, bool ouvert) {
     PageStorage.maybeOf(context)?.writeState(context, ouvert, identifier: cle);
     setState(() {});
   }
+
+  /// La largeur que garde le centre (la page et ses fleches) quand les
+  /// panneaux de [panneaux] points (ecarts compris) sont poses en colonnes :
+  /// l'ecran moins ses marges, la barre des commandes et ces panneaux.
+  static double _centreGarde(double largeur, double panneaux) =>
+      largeur - 3 * AppSpacing.lg - _largeurBarreEstimee - panneaux;
+
+  /// La largeur d'une barre de commandes nommee (mesure du 11/12/2026).
+  static const double _largeurBarreEstimee = AppSpacing.respiration * 2;
+
+  /// SALLE-1B (T06) : un panneau se pose en colonne seulement si le centre
+  /// garde au moins la moitie de la largeur ; sinon il passe PAR-DESSUS la
+  /// page et se ferme d'un toucher sur elle. Sans effet des
+  /// [AppGabarit.seuilDesktop] (ordinateur : les colonnes ne changent pas).
+  bool _tientEnColonne(double largeur, double panneau) =>
+      largeur >= AppGabarit.seuilDesktop ||
+      _centreGarde(largeur, panneau + AppSpacing.lg) >= largeur / 2;
 
   /// Bibliotheque demandee (tuile ou touche B). Revue de la PR 61 : quand les
   /// Commandes occupent la droite, elles se ferment et la Bibliotheque
@@ -184,7 +221,7 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
       widget.actions.onCommandes?.call();
       _poser(_cleBibliotheque, true);
     } else {
-      _basculer(_cleBibliotheque, _bibliothequeDefaut);
+      _basculer(_cleBibliotheque, _bibliothequeDefaut, autre: _cleEleves);
     }
   }
 
@@ -195,6 +232,10 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
     if (widget.vue.panneau == PanneauOuvert.commandes) {
       widget.actions.onCommandes?.call();
     }
+    if (_unSeulPanneau) {
+      PageStorage.maybeOf(context)
+          ?.writeState(context, false, identifier: _cleEleves);
+    }
     _poser(_cleBibliotheque, true);
   }
 
@@ -203,17 +244,61 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
   bool get _bibliothequeDefaut =>
       MediaQuery.sizeOf(context).width >= AppGabarit.seuilDesktop;
 
+  /// Les Eleves sont ouverts d'office quand leur colonne tient (SALLE-1B) :
+  /// sur un telephone couche, ils attendent d'etre demandes.
+  bool get _elevesDefaut =>
+      _tientEnColonne(MediaQuery.sizeOf(context).width, largeurPanneauGauche);
+
+  /// SALLE-1B (T06) : un panneau pose PAR-DESSUS la page (largeur qui manque) :
+  /// un voile cliquable sur la page, qui ferme le panneau d'un toucher, et le
+  /// panneau colle a son bord. Rien ne change de taille sous lui.
+  List<Widget> _superposition({
+    required Widget panneau,
+    required bool fin,
+    required double largeur,
+    required VoidCallback? onFermer,
+  }) {
+    final AppPalette palette = AppPalette.of(context);
+    return <Widget>[
+      Positioned.fill(
+        child: Semantics(
+          button: true,
+          label: t.salle.seance.fermerPanneau,
+          child: GestureDetector(
+            key: SalleOrdinateur.cleVoile,
+            behavior: HitTestBehavior.opaque,
+            onTap: onFermer,
+            child: ColoredBox(
+              color: palette.surfaceInverse.background.withValues(alpha: 0.28),
+            ),
+          ),
+        ),
+      ),
+      PositionedDirectional(
+        key: SalleOrdinateur.cleSuperpose,
+        top: 0,
+        bottom: 0,
+        start: fin ? null : 0,
+        end: fin ? 0 : null,
+        width: largeur,
+        child: _Panneau(child: panneau),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final VueSeance vue = widget.vue;
     final EtatLocalSeance local = widget.local;
     final PorteeMediaSalle? media = PorteeMediaSalle.de(context);
     final bool focus = local.agrandi;
-    final bool eleves = _lire(_cleEleves, true);
+    final double largeurEcran = MediaQuery.sizeOf(context).width;
+    final bool eleves = _lire(_cleEleves, _elevesDefaut);
     final bool bibliotheque = _lire(_cleBibliotheque, _bibliothequeDefaut);
     final bool peutBibliotheque = widget.actions.onBibliotheque != null;
     final ActionsSeance actions = widget.actions.avecPanneaux(
-      onEleves: () => _basculer(_cleEleves, true),
+      onEleves: () =>
+          _basculer(_cleEleves, _elevesDefaut, autre: _cleBibliotheque),
       onBibliotheque: peutBibliotheque ? _bibliotheque : null,
     );
     final bool commandes = vue.panneau == PanneauOuvert.commandes;
@@ -230,8 +315,30 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
     final AppPalette palette = AppPalette.of(context);
     final Widget? alerte = media?.alerte;
     final bool ecrire = barreOutilsVisible(ref, vue);
-    final Widget? gauche = !focus && eleves
+    final Widget? gaucheOuvert = !focus && eleves
         ? _PanneauGauche(vue: vue, actions: actions, local: local)
+        : null;
+    // SALLE-1B (T06) : un panneau qui ferait passer la page sous la moitie
+    // de la largeur se pose PAR-DESSUS elle ; il se ferme d'un toucher sur
+    // la page, ou par sa tete.
+    final bool gaucheSuperpose =
+        gaucheOuvert != null &&
+        !_tientEnColonne(largeurEcran, largeurPanneauGauche);
+    final bool droiteSuperposee =
+        droite != null && !_tientEnColonne(largeurEcran, largeurPanneauDroit);
+    final Widget? gauche = gaucheSuperpose ? null : gaucheOuvert;
+    final Widget? droiteEnColonne = droiteSuperposee ? null : droite;
+    final Widget? superpose = gaucheSuperpose
+        ? gaucheOuvert
+        : droiteSuperposee
+        ? droite
+        : null;
+    final VoidCallback? fermerSuperpose = gaucheSuperpose
+        ? actions.onEleves
+        : droiteSuperposee
+        ? (droite is PanneauBibliothequeSalle
+              ? _bibliotheque
+              : widget.actions.onCommandes)
         : null;
     final Widget salle = Material(
       color: palette.surfaceCanvas.background,
@@ -285,90 +392,105 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
                     // ou a 0 : aucune place.
                     const ReserveFinSeance(),
                     Expanded(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        // TRANSITIONS-SALLE : l'ecart de 16 entre un panneau
-                        // et la page vit dans le panneau ([PanneauGlissant]),
-                        // qui l'ouvre et le ferme avec lui : aucun saut.
+                      child: Stack(
+                        fit: StackFit.expand,
                         children: <Widget>[
-                          // Directeur, 11/11/2026 : la video de l'enseignant
-                          // est dans le panneau des Eleves ; panneau ferme ou
-                          // focus, elle part avec lui.
-                          //
-                          // CORAN-GRAND : quand l'enseignant ecrit, la palette
-                          // prend la place du panneau des Eleves (garde en
-                          // vie, cache), contre la page : la page ne perd pas
-                          // un point. Panneau ferme, elle prend sa propre
-                          // place, comme avant (lot BARRE-ORDINATEUR).
-                          // TRANSITIONS-SALLE (11/11/2026) : le panneau
-                          // glisse depuis son bord sur le ressort sans
-                          // rebond ; la page change de largeur sur le meme
-                          // ressort, sans saut.
-                          PanneauGlissant(
-                            ouvert: gauche != null,
-                            largeur: largeurPanneauGauche,
-                            ecart: AppSpacing.lg,
-                            child: gauche == null
-                                ? null
-                                : SizedBox(
-                                    key: SalleOrdinateur.cleGauche,
-                                    width: largeurPanneauGauche,
-                                    child: ecrire
-                                        ? Stack(
-                                            fit: StackFit.expand,
-                                            children: <Widget>[
-                                              Visibility(
-                                                visible: false,
-                                                maintainState: true,
-                                                child: gauche,
-                                              ),
-                                              Align(
-                                                alignment: AlignmentDirectional
-                                                    .topStart,
-                                                child: BarreOutilsSalle(
-                                                  vue: vue,
-                                                ),
-                                              ),
-                                            ],
-                                          )
-                                        : gauche,
-                                  ),
-                          ),
-                          if (gauche == null && ecrire)
-                            Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                end: AppSpacing.lg,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            // TRANSITIONS-SALLE : l'ecart de 16 entre un panneau
+                            // et la page vit dans le panneau ([PanneauGlissant]),
+                            // qui l'ouvre et le ferme avec lui : aucun saut.
+                            children: <Widget>[
+                              // Directeur, 11/11/2026 : la video de l'enseignant
+                              // est dans le panneau des Eleves ; panneau ferme ou
+                              // focus, elle part avec lui.
+                              //
+                              // CORAN-GRAND : quand l'enseignant ecrit, la palette
+                              // prend la place du panneau des Eleves (garde en
+                              // vie, cache), contre la page : la page ne perd pas
+                              // un point. Panneau ferme, elle prend sa propre
+                              // place, comme avant (lot BARRE-ORDINATEUR).
+                              // TRANSITIONS-SALLE (11/11/2026) : le panneau
+                              // glisse depuis son bord sur le ressort sans
+                              // rebond ; la page change de largeur sur le meme
+                              // ressort, sans saut.
+                              PanneauGlissant(
+                                ouvert: gauche != null,
+                                largeur: largeurPanneauGauche,
+                                ecart: AppSpacing.lg,
+                                child: gauche == null
+                                    ? null
+                                    : SizedBox(
+                                        key: SalleOrdinateur.cleGauche,
+                                        width: largeurPanneauGauche,
+                                        child: ecrire
+                                            ? Stack(
+                                                fit: StackFit.expand,
+                                                children: <Widget>[
+                                                  Visibility(
+                                                    visible: false,
+                                                    maintainState: true,
+                                                    child: gauche,
+                                                  ),
+                                                  Align(
+                                                    alignment:
+                                                        AlignmentDirectional
+                                                            .topStart,
+                                                    child: BarreOutilsSalle(
+                                                      vue: vue,
+                                                    ),
+                                                  ),
+                                                ],
+                                              )
+                                            : gauche,
+                                      ),
                               ),
-                              child: Align(
-                                alignment: AlignmentDirectional.topStart,
-                                child: BarreOutilsSalle(vue: vue),
-                              ),
-                            ),
-                          Expanded(
-                            child: _Centre(
-                              vue: vue,
-                              actions: actions,
-                              local: local,
-                              ouvrirBibliotheque: peutBibliotheque
-                                  ? _ouvrirBibliotheque
-                                  : null,
-                              bibliothequeOuverte:
-                                  droite is PanneauBibliothequeSalle,
-                            ),
-                          ),
-                          PanneauGlissant(
-                            ouvert: droite != null,
-                            largeur: largeurPanneauDroit,
-                            ecart: AppSpacing.lg,
-                            bord: BordPanneau.fin,
-                            child: droite == null
-                                ? null
-                                : SizedBox(
-                                    key: SalleOrdinateur.cleDroite,
-                                    width: largeurPanneauDroit,
-                                    child: _Panneau(child: droite),
+                              if (gauche == null && ecrire)
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    end: AppSpacing.lg,
                                   ),
+                                  child: Align(
+                                    alignment: AlignmentDirectional.topStart,
+                                    child: BarreOutilsSalle(vue: vue),
+                                  ),
+                                ),
+                              Expanded(
+                                child: _Centre(
+                                  vue: vue,
+                                  actions: actions,
+                                  local: local,
+                                  ouvrirBibliotheque: peutBibliotheque
+                                      ? _ouvrirBibliotheque
+                                      : null,
+                                  bibliothequeOuverte:
+                                      droite is PanneauBibliothequeSalle,
+                                ),
+                              ),
+                              PanneauGlissant(
+                                ouvert: droiteEnColonne != null,
+                                largeur: largeurPanneauDroit,
+                                ecart: AppSpacing.lg,
+                                bord: BordPanneau.fin,
+                                child: droiteEnColonne == null
+                                    ? null
+                                    : SizedBox(
+                                        key: SalleOrdinateur.cleDroite,
+                                        width: largeurPanneauDroit,
+                                        child: _Panneau(child: droiteEnColonne),
+                                      ),
+                              ),
+                            ],
                           ),
+                          if (superpose != null)
+                            ..._superposition(
+                              panneau: superpose,
+                              fin: !gaucheSuperpose,
+                              largeur: gaucheSuperpose
+                                  ? largeurPanneauGauche
+                                  : largeurPanneauDroit,
+                              onFermer: fermerSuperpose,
+                            ),
                         ],
                       ),
                     ),
@@ -382,7 +504,7 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
                 focus: focus,
                 eleves: eleves,
                 panneauEleves: gauche != null,
-                panneauDroit: droite != null,
+                panneauDroit: droiteEnColonne != null,
                 bibliotheque: bibliotheque && !commandes,
                 raccourcis: widget.raccourcis,
                 etatHorsColonne: _etatHorsColonne,
@@ -573,14 +695,13 @@ Widget? _outilsSupport(
   bool zoom = false,
 }) {
   final VoidCallback? agrandir = actions.onAgrandir;
-  final bool ranger = vue.voitRanger && actions.onRanger != null;
   // GRILLE-COMMANDES (directeur, 11/11/2026) : le zoom rejoint les autres
   // outils de la page, dans la meme pile, les memes boutons ronds. Plus de
   // pilule blanche a part, avec une case vide quand un seul sens est permis.
   final VoidCallback? plus = zoom ? actions.onZoomPlus : null;
   final VoidCallback? moins = zoom ? actions.onZoomMoins : null;
   final bool aZoom = plus != null || moins != null;
-  if (agrandir == null && !ranger && !aZoom) return null;
+  if (agrandir == null && !aZoom) return null;
   final NomsFocus noms = nomsFocus(context, agrandi: local.agrandi);
   final double diametre = diametreBoutonAppel(context);
   return Semantics(
@@ -592,18 +713,10 @@ Widget? _outilsSupport(
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.sm,
       children: <Widget>[
-        // Lot salle 3 (directeur, 25/10/2026) : un support ouvert se
-        // ferme ; la croix « Ranger dans la bibliotheque ».
-        if (ranger)
-          BoutonIcone(
-            key: const ValueKey<String>('salle-ranger-support'),
-            forme: FormeBoutonIcone.appel,
-            icone: AppIcons.fermer,
-            diametre: diametreBoutonAppel(context),
-            libelle: t.salle.seance.rangement.ranger,
-            infobulle: t.salle.seance.rangement.ranger,
-            onPress: actions.onRanger,
-          ),
+        // SALLE-1B (T07) : plus de croix dans la marge de la page. Elle ne
+        // disait pas ce qu'elle fermait (le support, un panneau ?) ; un panneau
+        // se ferme par SA tete, et « Ranger le support » reste dans les
+        // Commandes (menu du support), avec son nom.
         if (agrandir != null)
           BoutonIcone(
             key: SalleOrdinateur.cleFocus,
@@ -653,7 +766,7 @@ Widget? _outilsSupport(
 }
 
 /// La hauteur de [nombre] outils de [_outilsSupport] et de leurs ecarts.
-double _hauteurOutilsSupport(BuildContext context, {int nombre = 2}) =>
+double _hauteurOutilsSupport(BuildContext context, {int nombre = 1}) =>
     nombre * diametreBoutonAppel(context) + (nombre - 1) * AppSpacing.sm;
 
 /// Vrai quand la scene video prend le centre (aucune page, ou la scene mise
@@ -908,7 +1021,7 @@ class _Centre extends StatelessWidget {
             // focus, puis le zoom quand la hauteur le permet (Ctrl + molette
             // et le pincement restent).
             final Widget? pile =
-                peutZoomer && voie >= _hauteurOutilsSupport(contexte, nombre: 4)
+                peutZoomer && voie >= _hauteurOutilsSupport(contexte, nombre: 3)
                 ? _outilsSupport(
                     contexte,
                     vue: vue,
@@ -1244,7 +1357,7 @@ class _Colonne extends ConsumerWidget {
       child: Divider(
         height: 1,
         thickness: 1,
-        color: palette.surfaceInverse.onBackground.withValues(alpha: 0.3),
+        color: palette.surfaceRaised.onBackground.withValues(alpha: 0.3),
       ),
     );
     Widget dockSeance(List<CommandeDock> commandes) => DockSeance(
@@ -1476,6 +1589,17 @@ class _Colonne extends ConsumerWidget {
           }
           if (trouve) break;
         }
+        // SALLE-1B (B04, telephone couche : 844 x 390) : meme sans noms, les
+        // huit tuiles ne tiennent pas sur une colonne. La barre passe alors sur
+        // DEUX colonnes d'icones (aucun bouton coupe, aucun defilement) et le
+        // centre, la page, garde la plus grande part.
+        final bool deuxColonnes = !trouve;
+        if (deuxColonnes) {
+          largeur = math.max(
+            largeur,
+            2 * (AppTouchTarget.standard + AppSpacing.sm) + 3 * AppSpacing.sm,
+          );
+        }
         if (etatHorsColonne.value != serre) {
           final bool valeur = serre;
           WidgetsBinding.instance.addPostFrameCallback((Duration _) {
@@ -1522,43 +1646,89 @@ class _Colonne extends ConsumerWidget {
                         avecNom && hauteurBarre(true) <= cb.maxHeight;
                     return DecoratedBox(
                       key: SalleOrdinateur.cleCommandes,
-                      decoration: palette.surfaceInverse.decoration(
+                      // SALLE-1B (T05) : la barre suit le theme (claire en
+                      // clair, sombre en sombre). `surfaceInverse` est
+                      // l'inverse du theme : une barre CLAIRE en theme sombre.
+                      decoration: palette.surfaceRaised.decoration(
                         borderRadius: AppRadius.arrondiLg,
+                        side: palette.borderHairline.asBorderSide(),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.sm),
                         child: SurfaceTuilesSalle(
-                          surface: palette.surfaceInverse,
-                          sansNom: !noms,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: <Widget>[
-                              KeyedSubtree(
-                                key: const ValueKey<String>(
-                                  'salle-commandes-gauche',
-                                ),
-                                child: Column(
+                          surface: palette.surfaceRaised,
+                          sansNom: !noms || deuxColonnes,
+                          egale: deuxColonnes,
+                          child: deuxColonnes
+                              ? Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  spacing: AppSpacing.sm,
+                                  children: <Widget>[
+                                    Expanded(
+                                      child: KeyedSubtree(
+                                        key: const ValueKey<String>(
+                                          'salle-commandes-gauche',
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          spacing: AppSpacing.sm,
+                                          children: <Widget>[
+                                            for (final Widget g in debut)
+                                              if (g.key != clePage) g,
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: KeyedSubtree(
+                                        key: const ValueKey<String>(
+                                          'salle-commandes-droite',
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          spacing: AppSpacing.sm,
+                                          children: <Widget>[
+                                            for (final Widget g in debut)
+                                              if (g.key == clePage) g,
+                                            ...fin,
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : Column(
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: avecFilets(debut),
+                                  children: <Widget>[
+                                    KeyedSubtree(
+                                      key: const ValueKey<String>(
+                                        'salle-commandes-gauche',
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: avecFilets(debut),
+                                      ),
+                                    ),
+                                    Ecart.vSm,
+                                    const Spacer(),
+                                    KeyedSubtree(
+                                      key: const ValueKey<String>(
+                                        'salle-commandes-droite',
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: avecFilets(fin),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                              Ecart.vSm,
-                              const Spacer(),
-                              KeyedSubtree(
-                                key: const ValueKey<String>(
-                                  'salle-commandes-droite',
-                                ),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: avecFilets(fin),
-                                ),
-                              ),
-                            ],
-                          ),
                         ),
                       ),
                     );

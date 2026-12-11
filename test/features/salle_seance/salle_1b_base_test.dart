@@ -15,8 +15,8 @@ void main() {
   for (final role in ['teacher', 'student']) {
     for (final t in tailles) {
       testWidgets('$role ${t.width.toInt()}x${t.height.toInt()}', (tester) async {
-        await monterScene(tester, role: role, taille: t);
-        await capturerVue(tester, '${role}_${t.width.toInt()}x${t.height.toInt()}');
+        await monterScene(tester, role: role, taille: t, theme: ThemeMode.light);
+        await capturerVue(tester, '${role}_${t.width.toInt()}x${t.height.toInt()}_c');
       });
     }
   }

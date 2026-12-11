@@ -602,8 +602,10 @@ Widget _avecFleches(
   );
 }
 
-/// Le cote des grandes fleches de la salle (NAV-FLECHES-1 : 48 au moins).
-const double coteFlechesSalle = AppSpacing.respiration;
+/// Le cote des grandes fleches de la salle : 48 points (NAV-FLECHES-1 : 48 au
+/// moins ; SALLE-1B, T07 : 48 et pas plus, les fleches de 64 ecrasaient la
+/// page sur la tablette).
+const double coteFlechesSalle = AppTouchTarget.standard;
 
 /// S0 : la scene video de `/salle` a la place de la page, et « Revenir a
 /// la page » en coin quand une page attend derriere.

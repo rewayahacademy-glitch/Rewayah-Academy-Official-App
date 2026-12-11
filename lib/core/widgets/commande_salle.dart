@@ -488,6 +488,9 @@ enum TonTuileSalle {
   /// rouge).
   coupe,
 
+  /// SALLE-1B (T04) : camera eteinte : rouge d'alerte, icone barree.
+  eteint,
+
   /// Quitter : le seul rouge de la barre.
   quitter,
 
@@ -689,6 +692,7 @@ class TuileCommandeSalle extends StatelessWidget {
       // Telephone (fiche 1, ligne 4) : jamais d'aplat violet ; l'icone
       // barree et le nom disent l'etat.
       TonTuileSalle.coupe => rond ? null : claire.surfacePrimary,
+      TonTuileSalle.eteint => rond ? null : claire.surfaceAlert,
       TonTuileSalle.quitter => claire.surfaceAlert,
       TonTuileSalle.ouvert => null,
     };

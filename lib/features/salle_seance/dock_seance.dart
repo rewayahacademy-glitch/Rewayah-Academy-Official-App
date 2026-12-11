@@ -229,8 +229,13 @@ class BoutonAppel extends StatelessWidget {
     this.ouvert,
     this.iconePleine = false,
     this.raccourci,
+    this.eteintEnRouge = false,
     super.key,
   });
+
+  /// SALLE-1B (T04) : eteinte, la bascule prend le rouge d'alerte (la camera) ;
+  /// sinon le violet de fermeture (le micro, le tableau).
+  final bool eteintEnRouge;
 
   /// BARRE-ORDINATEUR (directeur, 11/11/2026), tuile nommee seulement : un
   /// panneau ouvert ou le tableau montre ([TonTuileSalle.ouvert], un trait
@@ -297,6 +302,7 @@ class BoutonAppel extends StatelessWidget {
       // Un panneau ou un outil n'est jamais « coupe » : retenu, il prend
       // l'aplat lilas de la tuile ; sinon, la tuile au repos.
       _ when retenu != null => TonAppel.actif,
+      false when eteintEnRouge => TonAppel.eteint,
       false => TonAppel.coupe,
       _ => TonAppel.actif,
     };
@@ -320,6 +326,7 @@ class BoutonAppel extends StatelessWidget {
         ton: switch (ton) {
           TonAppel.quitter => TonTuileSalle.quitter,
           TonAppel.coupe => TonTuileSalle.coupe,
+          TonAppel.eteint => TonTuileSalle.eteint,
           _ when retenu ?? false => TonTuileSalle.retenu,
           _ when ouvert ?? false => TonTuileSalle.ouvert,
           _ => TonTuileSalle.repos,
@@ -465,6 +472,7 @@ class DockSeance extends StatelessWidget {
         return BoutonAppel(
           icone: (cameraAllumee ? AppIcons.camera : AppIcons.cameraCoupee),
           bascule: cameraAllumee,
+          eteintEnRouge: true,
           // Le mot d'etat sous l'icone (ETATS-BTN-1) ; la reconnexion garde
           // le nom de la commande, qu'elle dit indisponible.
           libelle: cameraAllumee

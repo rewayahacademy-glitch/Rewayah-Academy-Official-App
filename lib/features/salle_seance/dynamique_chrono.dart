@@ -671,6 +671,11 @@ class LigneEtatSalle extends StatelessWidget {
       Theme.of(context).textTheme.labelMedium ?? const TextStyle(),
     );
     final String mot = motDe(context, vue);
+    // SALLE-1B (SPEC §0, directeur, PDF du 01/12 p. 3 : « le point vert, et la
+    // notice "en ligne" » doublonnent les barres du reseau) : quand le lien
+    // tient et que rien n'est a dire, ni point vert ni « En ligne » ; la ligne
+    // ne parle que d'une situation (reconnexion, image coupee).
+    final bool nominal = vue.connexion.etablie && !vue.reseauADire;
     // Jamais la couleur seule : un disque quand le lien tient, l'icone
     // d'avertissement sinon ; le mot a cote.
     final Widget signe = vue.connexion.etablie
@@ -690,26 +695,27 @@ class LigneEtatSalle extends StatelessWidget {
       runSpacing: AppSpacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
-        Semantics(
-          container: true,
-          liveRegion: true,
-          label: mot,
-          child: ExcludeSemantics(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                signe,
-                Ecart.hSm,
-                Flexible(
-                  child: FonduLiquide(
-                    cle: mot,
-                    child: Text(mot, key: cleMot, style: style),
+        if (!nominal)
+          Semantics(
+            container: true,
+            liveRegion: true,
+            label: mot,
+            child: ExcludeSemantics(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  signe,
+                  Ecart.hSm,
+                  Flexible(
+                    child: FonduLiquide(
+                      cle: mot,
+                      child: Text(mot, key: cleMot, style: style),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
         if (vue.texteMention != null)
           MentionSeance(vue: vue, lienSousLaLigne: false),
       ],
