@@ -22180,6 +22180,15 @@ class Traductions$enseignant$revenus$fr {
 	/// fr: 'Montant fixé par la direction.'
 	String get seanceDecidee => 'Montant fixé par la direction.';
 
+	/// fr: 'Montant corrigé selon le guide en vigueur au 1er décembre 2026 : {ancien} avant, {nouveau} maintenant.'
+	String correctionSeance({required Object ancien, required Object nouveau}) => 'Montant corrigé selon le guide en vigueur au 1er décembre 2026 : ${ancien} avant, ${nouveau} maintenant.';
+
+	/// fr: 'Gains de remplacement gardés pour plus tard : {montant}. Ils vous sont envoyés quand ils atteignent {minimum}, le montant minimum fixé par la direction.'
+	String remplacementsGardes({required Object montant, required Object minimum}) => 'Gains de remplacement gardés pour plus tard : ${montant}. Ils vous sont envoyés quand ils atteignent ${minimum}, le montant minimum fixé par la direction.';
+
+	/// fr: 'Compris dans ce total, gains de remplacement gardés les mois précédents : {montant}.'
+	String remplacementsReportes({required Object montant}) => 'Compris dans ce total, gains de remplacement gardés les mois précédents : ${montant}.';
+
 	/// fr: '4. Une présence courte compte absente'
 	String get partielleCourte => '4. Une présence courte compte absente';
 
@@ -79667,6 +79676,9 @@ extension on Traductions {
 			'enseignant.revenus.seanceClasseSansPreuve' => ({required Object minutes}) => 'Aucun élève n\'est venu. Rien n\'est dû : la salle ne montre pas votre présence à l\'heure pendant ${minutes} minutes.',
 			'enseignant.revenus.seanceClasseAucunEleve' => 'Aucun élève n\'est venu. Rien n\'est dû : aucun élève n\'est à jour de son mois.',
 			'enseignant.revenus.seanceDecidee' => 'Montant fixé par la direction.',
+			'enseignant.revenus.correctionSeance' => ({required Object ancien, required Object nouveau}) => 'Montant corrigé selon le guide en vigueur au 1er décembre 2026 : ${ancien} avant, ${nouveau} maintenant.',
+			'enseignant.revenus.remplacementsGardes' => ({required Object montant, required Object minimum}) => 'Gains de remplacement gardés pour plus tard : ${montant}. Ils vous sont envoyés quand ils atteignent ${minimum}, le montant minimum fixé par la direction.',
+			'enseignant.revenus.remplacementsReportes' => ({required Object montant}) => 'Compris dans ce total, gains de remplacement gardés les mois précédents : ${montant}.',
 			'enseignant.revenus.partielleCourte' => '4. Une présence courte compte absente',
 			'enseignant.revenus.partielleCourteDetail' => ({required Object minutes}) => 'Un élève connecté moins de ${minutes} minutes compte absent : moitié si son mois est payé, rien sinon.',
 			'enseignant.revenus.classeVide' => '5. Une classe où personne ne vient',

@@ -10373,6 +10373,9 @@ class _Traductions$enseignant$revenus$en extends Traductions$enseignant$revenus$
 	@override String seanceClasseSansPreuve({required Object minutes}) => 'No student came. Nothing is due: the room does not show you there on time for ${minutes} minutes.';
 	@override String get seanceClasseAucunEleve => 'No student came. Nothing is due: no student has a paid month.';
 	@override String get seanceDecidee => 'Amount set by the management.';
+	@override String correctionSeance({required Object ancien, required Object nouveau}) => 'Amount corrected under the guide in force from 1 December 2026: ${ancien} before, ${nouveau} now.';
+	@override String remplacementsGardes({required Object montant, required Object minimum}) => 'Replacement earnings kept for later: ${montant}. They are sent to you once they reach ${minimum}, the minimum amount set by the management.';
+	@override String remplacementsReportes({required Object montant}) => 'Included in this total, replacement earnings kept from previous months: ${montant}.';
 	@override String get partielleCourte => '4. A short attendance counts as absent';
 	@override String partielleCourteDetail({required Object minutes}) => 'A student connected for less than ${minutes} minutes counts as absent: half if their month is paid, nothing otherwise.';
 	@override String get classeVide => '5. A class where nobody comes';
@@ -45072,6 +45075,9 @@ extension on TraductionsEn {
 			'enseignant.revenus.seanceClasseSansPreuve' => ({required Object minutes}) => 'No student came. Nothing is due: the room does not show you there on time for ${minutes} minutes.',
 			'enseignant.revenus.seanceClasseAucunEleve' => 'No student came. Nothing is due: no student has a paid month.',
 			'enseignant.revenus.seanceDecidee' => 'Amount set by the management.',
+			'enseignant.revenus.correctionSeance' => ({required Object ancien, required Object nouveau}) => 'Amount corrected under the guide in force from 1 December 2026: ${ancien} before, ${nouveau} now.',
+			'enseignant.revenus.remplacementsGardes' => ({required Object montant, required Object minimum}) => 'Replacement earnings kept for later: ${montant}. They are sent to you once they reach ${minimum}, the minimum amount set by the management.',
+			'enseignant.revenus.remplacementsReportes' => ({required Object montant}) => 'Included in this total, replacement earnings kept from previous months: ${montant}.',
 			'enseignant.revenus.partielleCourte' => '4. A short attendance counts as absent',
 			'enseignant.revenus.partielleCourteDetail' => ({required Object minutes}) => 'A student connected for less than ${minutes} minutes counts as absent: half if their month is paid, nothing otherwise.',
 			'enseignant.revenus.classeVide' => '5. A class where nobody comes',

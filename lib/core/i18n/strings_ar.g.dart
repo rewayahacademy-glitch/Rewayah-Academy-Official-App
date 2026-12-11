@@ -5224,6 +5224,9 @@ class _Traductions$enseignant$revenus$ar extends Traductions$enseignant$revenus$
 	@override String seanceClasseSansPreuve({required Object minutes}) => 'لم يحضر أي طالب. لا شيء مستحق: القاعة لا تُظهر وجودك في الموعد طوال ⁨${minutes}⁩ د.';
 	@override String get seanceClasseAucunEleve => 'لم يحضر أي طالب. لا شيء مستحق: لا يوجد طالب شهره مدفوع.';
 	@override String get seanceDecidee => 'المبلغ حدّدته الإدارة.';
+	@override String correctionSeance({required Object ancien, required Object nouveau}) => 'صُحّح المبلغ وفق الدليل المعمول به منذ 1 ديسمبر 2026: ⁨${ancien}⁩ قبل، و⁨${nouveau}⁩ الآن.';
+	@override String remplacementsGardes({required Object montant, required Object minimum}) => 'أرباح الاستخلاف المحفوظة لوقت لاحق: ⁨${montant}⁩. تُرسل إليك عندما تبلغ ⁨${minimum}⁩، وهو الحد الأدنى الذي حدّدته الإدارة.';
+	@override String remplacementsReportes({required Object montant}) => 'ضمن هذا المجموع، أرباح الاستخلاف المحفوظة من الأشهر السابقة: ⁨${montant}⁩.';
 	@override String get partielleCourte => '4. الحضور القصير يُحتسب غيابًا';
 	@override String partielleCourteDetail({required Object minutes}) => 'الطالب المتصل أقل من ⁨${minutes}⁩ د يُحتسب غائبًا: النصف إن كان شهره مدفوعًا، ولا شيء إن لم يكن.';
 	@override String get classeVide => '5. فصل لا يحضر فيه أحد';
@@ -38355,6 +38358,9 @@ extension on TraductionsAr {
 			'enseignant.revenus.seanceClasseSansPreuve' => ({required Object minutes}) => 'لم يحضر أي طالب. لا شيء مستحق: القاعة لا تُظهر وجودك في الموعد طوال ⁨${minutes}⁩ د.',
 			'enseignant.revenus.seanceClasseAucunEleve' => 'لم يحضر أي طالب. لا شيء مستحق: لا يوجد طالب شهره مدفوع.',
 			'enseignant.revenus.seanceDecidee' => 'المبلغ حدّدته الإدارة.',
+			'enseignant.revenus.correctionSeance' => ({required Object ancien, required Object nouveau}) => 'صُحّح المبلغ وفق الدليل المعمول به منذ 1 ديسمبر 2026: ⁨${ancien}⁩ قبل، و⁨${nouveau}⁩ الآن.',
+			'enseignant.revenus.remplacementsGardes' => ({required Object montant, required Object minimum}) => 'أرباح الاستخلاف المحفوظة لوقت لاحق: ⁨${montant}⁩. تُرسل إليك عندما تبلغ ⁨${minimum}⁩، وهو الحد الأدنى الذي حدّدته الإدارة.',
+			'enseignant.revenus.remplacementsReportes' => ({required Object montant}) => 'ضمن هذا المجموع، أرباح الاستخلاف المحفوظة من الأشهر السابقة: ⁨${montant}⁩.',
 			'enseignant.revenus.partielleCourte' => '4. الحضور القصير يُحتسب غيابًا',
 			'enseignant.revenus.partielleCourteDetail' => ({required Object minutes}) => 'الطالب المتصل أقل من ⁨${minutes}⁩ د يُحتسب غائبًا: النصف إن كان شهره مدفوعًا، ولا شيء إن لم يكن.',
 			'enseignant.revenus.classeVide' => '5. فصل لا يحضر فيه أحد',
