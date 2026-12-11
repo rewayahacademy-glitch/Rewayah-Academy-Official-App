@@ -128,6 +128,7 @@ import 'core/capacites/port_politiques_commerciales.dart';
 import 'core/capacites/port_profil_eleve_titulaire.dart';
 import 'core/capacites/port_progression_famille.dart';
 import 'core/capacites/port_recharge_foyer.dart';
+import 'core/capacites/port_reglages_paie.dart';
 import 'core/capacites/port_remboursements_direction.dart';
 import 'core/capacites/port_retraits_comptes.dart';
 import 'core/capacites/port_revenus_enseignant.dart';
@@ -140,6 +141,7 @@ import 'core/capacites/port_versements_paie.dart';
 import 'core/capacites/profil_eleve_titulaire_supabase.dart';
 import 'core/capacites/progression_famille_supabase.dart';
 import 'core/capacites/recharge_foyer_supabase.dart';
+import 'core/capacites/reglages_paie_supabase.dart';
 import 'core/capacites/remboursements_direction_supabase.dart';
 import 'core/capacites/retraits_comptes_supabase.dart';
 import 'core/capacites/revenus_enseignant_supabase.dart';
@@ -872,6 +874,11 @@ List<Override> _surchargesAppReelle() => <Override>[
   // primes et les missions attribuees par la direction.
   portAutresRevenusProvider.overrideWithValue(
     AutresRevenusSupabase(Supabase.instance.client),
+  ),
+  // REGLAGES-PAIE (migration 20261211297000) : le minimum de versement des
+  // remplacements, lu et fixe par la direction sur la paie des enseignants.
+  portReglagesPaieProvider.overrideWithValue(
+    ReglagesPaieSupabase(Supabase.instance.client),
   ),
   portMesFinancesProvider.overrideWithValue(
     MesFinancesSupabase(Supabase.instance.client),

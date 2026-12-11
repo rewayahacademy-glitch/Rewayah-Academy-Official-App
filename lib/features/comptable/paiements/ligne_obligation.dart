@@ -79,6 +79,46 @@ String destinationCourte(DestinationMasquee? d) => d == null
 String typeEtPeriode(ObligationPayable o) =>
     '${libelleTypeBeneficiaire(o.beneficiaire.type)} · ${o.periode}';
 
+/// Ce que les remplacements changent au versement du mois (REGLAGES-PAIE,
+/// P5 du guide), en une phrase sans montant (les montants se lisent dans le
+/// detail, masquables) ; `null` quand ils ne changent rien.
+String? resumeRemplacement(ObligationPayable o) {
+  final PartRemplacement? r = o.remplacement;
+  if (r == null) return null;
+  if (r.retenu.mineur > 0) return t.comptable.paiements.remplacementRetenu;
+  if (r.verse.mineur > r.gainsMois.mineur) {
+    return t.comptable.paiements.remplacementVerse;
+  }
+  return null;
+}
+
+/// Le montant d'une ligne et, dessous, ce que les remplacements y changent.
+class _MontantEtRemplacement extends StatelessWidget {
+  const _MontantEtRemplacement(this.obligation);
+
+  final ObligationPayable obligation;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? remplacement = resumeRemplacement(obligation);
+    if (remplacement == null) return MontantSensible(obligation.montant);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        MontantSensible(obligation.montant),
+        Ecart.vXs,
+        Text(
+          remplacement,
+          style: AppPalette.of(context).inkMuted.applyTo(
+            Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Les colonnes du tableau W02 (spec §30), dans l'ordre : selection,
 /// beneficiaire, type, periode / objet, montant, destination, echeance,
 /// statut, action.
@@ -117,8 +157,7 @@ List<ColonneDonnees<ObligationPayable>> colonnesObligations(
       texte: (ObligationPayable o) => t.comptable.commun.montantMasque,
       flex: 3,
       tabulaire: true,
-      rendu: (BuildContext _, ObligationPayable o) =>
-          MontantSensible(o.montant),
+      rendu: (BuildContext _, ObligationPayable o) => _MontantEtRemplacement(o),
     ),
     ColonneDonnees<ObligationPayable>(
       titre: c.destination,
@@ -366,6 +405,10 @@ class CarteObligation extends StatelessWidget {
                     PastillePaiementSortant(o.etat),
                   ],
                 ),
+                if (resumeRemplacement(o) case final String r) ...<Widget>[
+                  Ecart.vXs,
+                  Text(r, style: attenue),
+                ],
                 Ecart.vSm,
                 Text(
                   '${t.comptable.paiements.colonnes.echeance} : '

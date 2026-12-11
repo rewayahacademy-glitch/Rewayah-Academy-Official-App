@@ -49,6 +49,7 @@ import '../../../core/widgets/pile_cartes.dart';
 import '../../../core/widgets/rangee_filtres.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/sous_navigation_domaine.dart';
+import '../../admin_finance/reglages_paie.dart';
 import '../graphiques/action_export.dart';
 import 'confirmation/confirmation_payout.dart';
 import 'espace_paiements.dart';
@@ -330,9 +331,18 @@ class _PaiementsAEffectuerPageState
                   ? null
                   : () => _payer(retenues),
             ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      // REGLAGES-PAIE : quand les reglages, les filtres et la tete ne laissent
+      // plus au tableau de quoi se lire, la page defile au lieu de le reduire
+      // (ColonneCorps, PAGESHELL-200-1b).
+      child: ColonneCorps(
+        minimumEtire: bureau ? DataCollection.minimumLisible(context) : 0,
         children: <Widget>[
+          // REGLAGES-PAIE : le minimum de versement des remplacements, que la
+          // direction fixe elle-meme, au-dessus de la paie qu'il change.
+          if (espace.reglagesPaie) ...<Widget>[
+            const BlocReglagesPaie(),
+            Ecart.vMd,
+          ],
           filtres,
           Ecart.vLg,
           if (bureau) Expanded(child: bloc) else bloc,
