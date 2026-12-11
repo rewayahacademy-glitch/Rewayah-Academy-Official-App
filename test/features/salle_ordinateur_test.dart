@@ -31,6 +31,7 @@ import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
 import 'package:rewayah_academy/core/widgets/commande_salle.dart'
     show TonTuileSalle, TuileCommandeSalle;
 import 'package:rewayah_academy/features/salle/salle_page.dart';
+import 'package:rewayah_academy/features/salle_enseignant/partage_support.dart';
 import 'package:rewayah_academy/features/salle_seance/barre_outils_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/dock_seance.dart'
     show BoutonPlusAppel;
@@ -327,14 +328,13 @@ void main() {
       await capturerVue(tester, 'salle-1440-eleve-deplie');
     }
 
+    // L16 : la couverture ouvre le Coran pour l'enseignant, a la page que
+    // la classe voit ; la capsule le dit et porte « Cacher ».
     await tester.tap(
       find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
     );
     await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey<String>('bibliotheque-presenter-coran')),
-      findsOneWidget,
-    );
+    expect(find.byKey(CapsulePartage.cle), findsOneWidget);
     verifierUnSeulBoutonPlein(tester);
     if (dossierCapture != null) {
       await capturerVue(tester, 'salle-1440-bibliotheque-depliee');
@@ -357,20 +357,17 @@ void main() {
   });
 
   // K-56 (pilote, 26/10/2026) : la page presentee en erreur garde
-  // « Reessayer » comme seul bouton plein ; « Presenter » passe en contour.
+  // « Reessayer » comme seul bouton plein ; L16 : « Ouvrir » du dernier
+  // document et le geste de la capsule sont en contour.
   testWidgets('page en erreur, Bibliotheque depliee : un seul bouton plein', (
     WidgetTester tester,
   ) async {
     await _monter(tester, pageLisible: false);
-    expect(find.text(t.commun.reessayer), findsOneWidget);
-    await tester.tap(
-      find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
+    expect(find.text(t.commun.reessayer), findsWidgets);
+    final ActionPrincipale ouvrir = tester.widget<ActionPrincipale>(
+      find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
     );
-    await tester.pumpAndSettle();
-    final ActionPrincipale presenter = tester.widget<ActionPrincipale>(
-      find.byKey(const ValueKey<String>('bibliotheque-presenter-coran')),
-    );
-    expect(presenter.niveau, NiveauAction.secondaire);
+    expect(ouvrir.niveau, NiveauAction.secondaire);
     verifierUnSeulBoutonPlein(tester);
   });
 

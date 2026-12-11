@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 import '../salle_enseignant/etagere_supports.dart';
 
 export '../salle_enseignant/etagere_supports.dart'
-    show EtatEtagere, FiltreBibliotheque, LecteurSupport, SupportBibliotheque;
+    show EtatEtagere, FiltreBibliotheque, SupportBibliotheque;
 
 /// La Bibliotheque de la salle, dans son panneau.
 class PanneauBibliothequeSalle extends StatelessWidget {
