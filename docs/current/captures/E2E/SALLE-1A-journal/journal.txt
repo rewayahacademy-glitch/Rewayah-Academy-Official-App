@@ -1,43 +1,19 @@
-== Salle 1A : une seule verite : 2026-12-10T22:52:59.185Z ; Chromium 158.0.8127.88 ; http://127.0.0.1:8090
+== Salle 1A : une seule verite : 2026-12-11T00:21:44.697Z ; Chromium 158.0.8127.88 ; http://127.0.0.1:8090
 
 == Passe 390x844 (complete)
   [390x844] S04-avant : vu (390x844-enseignant-s04-avant-entree-eleve.png) scène « flt-semantics:Votre élève n'est pas encore arrivé » ; panneau « button:Afficher la fiche d'Adulte, Pas encore connecté »
-  [390x844] S04-apres : vu (390x844-enseignant-s04-apres-entree-eleve.png) enseignant : panneau « button:Afficher la fiche d'Adulte, Connecté », scène « aucun message d'attente » ; élève voit : flt-semantics:Pas encore là / flt-semantics:En ligne / flt-semantics:Sayyid E2E Enseignant, Micro coupé, Sans image / Pas encore là (390x844-eleve-s04-apres-entree-eleve.png)
-  fiche (avant partage) : group:Coran, Mushaf de Médine Coran, Mushaf de Médine Pas encore ouvert dans cette classe. Vous le regardez seul. La classe ne voit rien. ; boutons : button:Partager Coran, Mushaf de Médine avec la classe | button:Afficher Coran, Mushaf de Médine pour vous seul | button:Ouvrir le micro, Micro coupé
+  [390x844] S04-apres : vu (390x844-enseignant-s04-apres-entree-eleve.png) enseignant : panneau « button:Afficher la fiche d'Adulte, Connecté », scène « aucun message d'attente » ; élève voit : flt-semantics:En ligne / flt-semantics:Sayyid E2E Enseignant, Micro coupé, Sans image / En ligne / Sayyid E2E Enseignant, Micro coupé, Sans image (390x844-eleve-s04-apres-entree-eleve.png)
+  fiche (avant partage) : group:Coran, Mushaf de Médine Pas encore ouvert dans cette classe. Vous le regardez seul. La classe ne voit rien. Coran, Mushaf de Médine ; boutons : button:Partager Coran, Mushaf de Médine avec la classe | button:Afficher Coran, Mushaf de Médine pour vous seul | button:Ouvrir le micro, Micro coupé
   pas de « Page suivante » ; visibles : flt-semantics:Le Coran, édition de Médine, page 2 sur 604 ‫Page 2 sur 604‬ | button:Plus : la bibliothèque et le tableau
   -1 page(s) tournée(s) ; enseignant : flt-semantics:Le Coran, édition de Médine, page 50 sur 604 ‫Page 50 sur 604‬ | Le Coran, édition de Médine, page 50 sur 604 ‫Page 50 sur 604‬ ; élève : flt-semantics:Le Coran, édition de Médine, page 50 sur 604 ‫Page 50 sur 604‬ | Le Coran, édition de Médine, page 50 sur 604 ‫Page 50 sur 604‬
-  [390x844] S01 : vu (390x844-enseignant-s01-bibliotheque-apres-N.png) page tournée/choisie N=50 ; Bibliothèque : « group:Coran, Mushaf de Médine Coran, Mushaf de Médine La classe s'était arrêtée page 50. La classe le voit maintenant. » ; élève voit page 50
-  [390x844] S03 : vu (390x844-enseignant-s01-bibliotheque-apres-N.png) textes de partage visibles : La classe le voit maintenant (avant partage : group:Coran, Mushaf de Médine Coran, Mushaf de Médine Pas encore ouvert dans cette classe. Vous le regardez seul. La classe ne voit rien. ; 390x844-enseignant-s03-fiche-coran-avant-partage.png)
+  [390x844] S01 : vu (390x844-enseignant-s01-bibliotheque-apres-N.png) page tournée/choisie N=50 ; Bibliothèque : « group:Coran, Mushaf de Médine On reprend page 50 La classe le voit maintenant. Coran, Mushaf de Médine » ; élève voit page 50
+  [390x844] S03 : vu (390x844-enseignant-s01-bibliotheque-apres-N.png) textes de partage visibles : La classe le voit maintenant (avant partage : group:Coran, Mushaf de Médine Pas encore ouvert dans cette classe. Vous le regardez seul. La classe ne voit rien. Coran, Mushaf de Médine ; 390x844-enseignant-s03-fiche-coran-avant-partage.png)
   [390x844] S01-page-classe : vu (390x844-enseignant-s01-page-de-la-classe.png) page de la classe : « flt-semantics:Position de reprise On reprend page 50 » ; salle : page 50
   [390x844] S04-onglet : vu (390x844-enseignant-s04-onglet-eleve-ferme.png) panneau « button:Masquer la fiche d'Adulte, Connexion perdue » ; scène « flt-semantics:La connexion de votre élève est perdue »
-  seance b3f8b359-45a6-43fc-bfeb-befe2a087a73 : 2026-12-10 21:45:00+00 -> 2026-12-10 22:58:15.930787+00 (maintenant 2026-12-10 22:56:16.061627+00) ; delai de grace : 1 min
+  seance f5844c90-572d-469e-9915-59dc6da25762 : 2026-12-10 23:15:00+00 -> 2026-12-11 00:27:02.812209+00 (maintenant 2026-12-11 00:25:02.922006+00) ; delai de grace : 1 min
   avant la fin : enseignant en salle true, élève en salle true
-  [390x844] S08-salle : vu (390x844-enseignant-s08-apres-fin-grace.png) la salle se ferme : enseignant 65 s apres la fin prevue (390x844-enseignant-s08-apres-fin-grace.png), élève 65 s apres la fin prevue (390x844-eleve-s08-apres-fin-grace.png) 
-  [390x844] S08-bouton : faux (390x844-eleve-s08-accueil-eleve-apres-fin.png) accueil élève : pas de Rejoindre ; Aujourd'hui enseignant : button:Rejoindre la salle de la classe E2E Classe adultes salle 1A (390x844-enseignant-s08-journee-enseignant-apres-fin.png)
+  [390x844] S08-salle : vu (390x844-enseignant-s08-apres-fin-grace.png) la salle se ferme : enseignant 66 s apres la fin prevue (390x844-enseignant-s08-apres-fin-grace.png), élève 66 s apres la fin prevue (390x844-eleve-s08-apres-fin-grace.png) 
+  [390x844] S08-bouton : vu (390x844-eleve-s08-accueil-eleve-apres-fin.png) accueil élève : pas de Rejoindre ; Aujourd'hui enseignant : pas de Rejoindre la salle (390x844-enseignant-s08-journee-enseignant-apres-fin.png)
   [390x844] S08-page-classe : vu (390x844-enseignant-s08-page-classes-enseignant-apres-fin.png) onglet Classes : pas de Rejoindre la salle
-  [390x844] S09 : vu (390x844-enseignant-s09-cahier.png) Présents 0 + Absents 0 + En retard 0 + À confirmer 1 = 1 ; élèves : 1 élève ; base : 1 inscrit(s)
-
-== Passe 1440x900 (complete)
-  [1440x900] S04-avant : vu (1440x900-enseignant-s04-avant-entree-eleve.png) scène « flt-semantics:Votre élève n'est pas encore arrivé » ; panneau « button:Afficher la fiche d'Adulte, Pas encore connecté »
-  [1440x900] S04-apres : vu (1440x900-enseignant-s04-apres-entree-eleve.png) enseignant : panneau « button:Afficher la fiche d'Adulte, Connecté », scène « aucun message d'attente » ; élève voit : flt-semantics:Pas encore là / flt-semantics:En ligne / flt-semantics:Sayyid E2E Enseignant, Micro coupé, Sans image / Pas encore là (1440x900-eleve-s04-apres-entree-eleve.png)
-  fiche (avant partage) : group:Coran, Mushaf de Médine Coran, Mushaf de Médine Pas encore ouvert dans cette classe. Vous le regardez seul. La classe ne voit rien. ; boutons : button:Ouvrir le micro, Micro coupé (touche M) | button:Ouvrir le tableau pour la classe (touche T) | button:Afficher la fiche d'Adulte, Connecté | button:Partager Coran, Mushaf de Médine avec la classe | button:Afficher Coran, Mushaf de Médine pour vous seul
-  3 page(s) tournée(s) ; enseignant : flt-semantics:Le Coran, édition de Médine, page 5 sur 604 ‫Page 5 sur 604‬ | Le Coran, édition de Médine, page 5 sur 604 ‫Page 5 sur 604‬ ; élève : flt-semantics:Le Coran, édition de Médine, page 5 sur 604 ‫Page 5 sur 604‬ | Le Coran, édition de Médine, page 5 sur 604 ‫Page 5 sur 604‬
-  [1440x900] S01 : vu (1440x900-enseignant-s01-bibliotheque-apres-N.png) page tournée/choisie N=5 ; Bibliothèque : « group:Coran, Mushaf de Médine Coran, Mushaf de Médine La classe s'était arrêtée page 5. La classe le voit maintenant. » ; élève voit page 5
-  [1440x900] S03 : vu (1440x900-enseignant-s01-bibliotheque-apres-N.png) textes de partage visibles : La classe le voit maintenant (avant partage : group:Coran, Mushaf de Médine Coran, Mushaf de Médine Pas encore ouvert dans cette classe. Vous le regardez seul. La classe ne voit rien. ; 1440x900-enseignant-s03-fiche-coran-avant-partage.png)
-  [1440x900] S01-page-classe : vu (1440x900-enseignant-s01-page-de-la-classe.png) page de la classe : « flt-semantics:Position de reprise On reprend page 5 » ; salle : page 5
-  [1440x900] S04-onglet : faux (1440x900-enseignant-s04-onglet-eleve-ferme.png) panneau « button:Masquer la fiche d'Adulte, Connexion perdue » ; scène « - »
-  seance 64d83c66-f229-4f75-abe7-82be25434fd2 : 2026-12-10 22:00:00+00 -> 2026-12-10 23:05:12.648407+00 (maintenant 2026-12-10 23:03:12.77363+00) ; delai de grace : 1 min
-  avant la fin : enseignant en salle true, élève en salle true
-  [1440x900] S08-salle : vu (1440x900-enseignant-s08-apres-fin-grace.png) la salle se ferme : enseignant 62 s apres la fin prevue (1440x900-enseignant-s08-apres-fin-grace.png), élève 62 s apres la fin prevue (1440x900-eleve-s08-apres-fin-grace.png) 
-  [1440x900] S08-bouton : faux (1440x900-eleve-s08-accueil-eleve-apres-fin.png) accueil élève : pas de Rejoindre ; Aujourd'hui enseignant : button:Rejoindre la salle de la classe E2E Classe adultes salle 1A (1440x900-enseignant-s08-journee-enseignant-apres-fin.png)
-  [1440x900] S08-page-classe : vu (1440x900-enseignant-s08-page-classes-enseignant-apres-fin.png) onglet Classes : pas de Rejoindre la salle
-  [1440x900] S09 : vu (1440x900-enseignant-s09-cahier.png) Présents 0 + Absents 0 + En retard 0 + À confirmer 1 = 1 ; élèves : 1 élève ; base : 1 inscrit(s)
-
-== Passe 844x390 (captures cles)
-  [844x390] S04-avant : vu (844x390-enseignant-s04-avant-entree-eleve.png) scène « flt-semantics:Votre élève n'est pas encore arrivé » ; panneau « button:Afficher la fiche d'Adulte, Pas encore connecté »
-  [844x390] S04-apres : vu (844x390-enseignant-s04-apres-entree-eleve.png) enseignant : panneau « button:Afficher la fiche d'Adulte, Connecté », scène « aucun message d'attente » ; élève voit : flt-semantics:Pas encore là / flt-semantics:En ligne / flt-semantics:Sayyid E2E Enseignant, Micro coupé, Sans image / Pas encore là (844x390-eleve-s04-apres-entree-eleve.png)
-
-== Passe 1024x768 (captures cles)
-  [1024x768] S04-avant : vu (1024x768-enseignant-s04-avant-entree-eleve.png) scène « flt-semantics:Votre élève n'est pas encore arrivé » ; panneau « button:Afficher la fiche d'Adulte, Pas encore connecté »
-  [1024x768] S04-apres : vu (1024x768-enseignant-s04-apres-entree-eleve.png) enseignant : panneau « button:Afficher la fiche d'Adulte, Connecté », scène « aucun message d'attente » ; élève voit : flt-semantics:Pas encore là / flt-semantics:En ligne / flt-semantics:Sayyid E2E Enseignant, Micro coupé, Sans image / Pas encore là (1024x768-eleve-s04-apres-entree-eleve.png)
+  [390x844] S09 : vu (390x844-enseignant-s09-cahier.png) Présents 1 + Absents 0 + En retard 0 + À confirmer 0 = 1 ; élèves : 1 élève ; base : 1 inscrit(s)
 == Salle 1A : une seule verite : vert

@@ -9,7 +9,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { parcours, connecter, cliquer, trouver, libelles, sql, activerSemantique, alleger, amenerEnVue, DEPOT } from './commun.mjs';
 
-const TAILLES = process.argv.slice(2).length ? process.argv.slice(2) : ['390x844', '1440x900', '844x390', '1024x768'];
+const TAILLES = process.argv.slice(2).length ? process.argv.slice(2) : ['390x844', '1440x900', '844x390', '768x1024', '1024x768', '1280x800'];
 const PLEINES = new Set(['390x844', '1440x900']);   // passe complete ; les autres : captures cles
 const DONNEES = path.join(DEPOT, 'tool/e2e/salle_1a_donnees.sh');
 const SORTIE = path.join(DEPOT, 'docs/current/captures/E2E/SALLE-1A');
@@ -113,7 +113,6 @@ async function passe(taille) {
   const vuParEleve = await cherche(a.page, /Sayyid E2E Enseignant|Pas encore là|En ligne/);
   noter(taille, 'S04-apres', enLigneE ? 'vu' : 'faux', f1e,
     `enseignant : panneau « ${panneau1[0] ?? '-'} », scène « ${sceneE1[0] ?? 'aucun message d\'attente'} » ; élève voit : ${vuParEleve.slice(0, 4).join(' / ')} (${f1a})`);
-  if (!pleine) { await a.ctx.close(); await e.ctx.close(); return; }
 
   // --- S01 / S03 : le Coran, N pages plus loin, puis la Bibliotheque.
   const fermerPanneau = async () => {
@@ -157,6 +156,7 @@ async function passe(taille) {
   const sourate = await trouver(e.page, /^Présenter le début d.Al-Baqara/, { delai: 5000, role: 'button' });
   if (sourate) { await toucher(sourate); await e.page.waitForTimeout(5000); await activerSemantique(e.page); }
   await cap(taille, e, 's01-coran-presente'); await cap(taille, a, 's01-coran-presente');
+  if (!pleine) { await a.ctx.close(); await e.ctx.close(); return; }
   // N pages plus loin : trois fois « Page suivante ».
   const SUIV = /^(Page suivante|Présenter la page suivante)/;
   let tournees = 0;
@@ -179,7 +179,14 @@ async function passe(taille) {
     // Telephone : aucune commande « Page suivante » dans la salle (relevé). On saute a un autre endroit.
     await ficheCoran();
     await cap(taille, e, 's01-saut-fiche');
-    const ailleurs = await trouver(e.page, /^Partager à partir d.un autre endroit/, { delai: 3000, role: 'button' });
+    let ailleurs = await trouver(e.page, /^Partager à partir d.un autre endroit/, { delai: 3000, role: 'button' });
+    if (!ailleurs) {
+      // Fiche actuelle : « Partager » / « Afficher » seulement. On range le document puis on repartage depuis la liste des sourates.
+      const rg = await trouver(e.page, /^Ranger (le document|dans la bibliothèque)/, { delai: 2500, role: 'button' });
+      if (rg) { await toucher(rg); await e.page.waitForTimeout(2500); await activerSemantique(e.page); }
+      await ficheCoran();
+      ailleurs = await trouver(e.page, /^Partager à partir d.un autre endroit/, { delai: 4000, role: 'button' });
+    }
     if (ailleurs) {
       await e.page.mouse.move(W / 2, H * 0.7); await e.page.mouse.wheel(0, 400); await e.page.waitForTimeout(1000);
       await cap(taille, e, 's01-fiche-defilee-sous-la-feuille');
@@ -197,8 +204,8 @@ async function passe(taille) {
   // Retour a la Bibliotheque : elle doit dire N.
   await ficheCoran();
   const f1 = await cap(taille, e, 's01-bibliotheque-apres-N');
-  const arret = await cherche(e.page, /s'était arrêtée page \d+|Partager page \d+|Page de la classe/i);
-  const nArret = (arret.join(' ').match(/page (\d+)/i) ?? [])[1];
+  const arret = await cherche(e.page, /s'était arrêtée page \d+|On reprend page.\d+|Partager page \d+/i);
+  const nArret = (arret.join(' ').match(/page.(\d+)/i) ?? [])[1];
   const nVueEleve = (pagesA.join(' ').match(/page (\d+) sur 604/i) ?? [])[1];
   const nEns = (pagesE.join(' ').match(/page (\d+) sur 604/i) ?? [])[1];
   noter(taille, 'S01', arret.length && nArret === nEns && nVueEleve === nEns ? 'vu' : 'faux', f1,
@@ -220,8 +227,9 @@ async function passe(taille) {
     if (retourSalle) { await toucher(retourSalle); await e.page.waitForTimeout(5000); await activerSemantique(e.page); }
   }
   // Document range : la scene redit alors l'etat de l'eleve (S04, onglet ferme).
-  let ranger = await trouver(e.page, /^Ranger le document/, { delai: 1500, role: 'button' });
-  if (!ranger) { await bib(); ranger = await trouver(e.page, /^Ranger le document/, { delai: 2500, role: 'button' }); }
+  let ranger = await trouver(e.page, /^Ranger (le document|dans la bibliothèque)/, { delai: 1500, role: 'button' });
+  if (!ranger) { await bib(); ranger = await trouver(e.page, /^Ranger (le document|dans la bibliothèque)/, { delai: 2500, role: 'button' }); }
+  if (!ranger) { p.dire(`  « Ranger le document » introuvable ; boutons : ${(await libelles(e.page)).filter((x) => /^button/.test(x)).slice(0, 30).join(' | ')}`); await cap(taille, e, 's04-ranger-introuvable'); }
   if (ranger) { await toucher(ranger); await e.page.waitForTimeout(2500); await activerSemantique(e.page); }
   await fermerPanneau();
 
@@ -304,6 +312,8 @@ async function passe(taille) {
   await e.page.evaluate((id) => { location.hash = `#/enseignant/seance/${id}/cahier`; }, seance);
   await e.page.waitForTimeout(7000); await activerSemantique(e.page);
   const fcah = await cap(taille, e, 's09-cahier');
+  await e.page.mouse.move(W / 2, H / 2); await e.page.mouse.wheel(0, 6000); await e.page.waitForTimeout(1500);
+  await cap(taille, e, 's09-cahier-bas');
   const txt = await toutLeTexte(e.page);
   const nb = (re) => { const m = txt.map((x) => x.match(re)).find(Boolean); return m ? Number(m[1]) : 0; };
   const pr = nb(/Présents (\d+)/), ab = nb(/Absents (\d+)/), re = nb(/En retard (\d+)/), ac = nb(/À confirmer (\d+)/);

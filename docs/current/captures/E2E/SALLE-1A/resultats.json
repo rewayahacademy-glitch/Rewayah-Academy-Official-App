@@ -1,5 +1,131 @@
 [
   {
+    "taille": "844x390",
+    "id": "S04-avant",
+    "verdict": "vu",
+    "preuve": "844x390-enseignant-s04-avant-entree-eleve.png",
+    "detail": "scène « flt-semantics:Votre élève n'est pas encore arrivé » ; panneau « button:Afficher la fiche d'Adulte, Pas encore connecté »"
+  },
+  {
+    "taille": "844x390",
+    "id": "S04-apres",
+    "verdict": "vu",
+    "preuve": "844x390-enseignant-s04-apres-entree-eleve.png",
+    "detail": "enseignant : panneau « button:Afficher la fiche d'Adulte, Connecté », scène « aucun message d'attente » ; élève voit : flt-semantics:En ligne / flt-semantics:Sayyid E2E Enseignant, Micro coupé, Sans image / En ligne / Sayyid E2E Enseignant, Micro coupé, Sans image (844x390-eleve-s04-apres-entree-eleve.png)"
+  },
+  {
+    "taille": "768x1024",
+    "id": "S04-avant",
+    "verdict": "vu",
+    "preuve": "768x1024-enseignant-s04-avant-entree-eleve.png",
+    "detail": "scène « flt-semantics:Votre élève n'est pas encore arrivé » ; panneau « button:Afficher la fiche d'Adulte, Pas encore connecté »"
+  },
+  {
+    "taille": "768x1024",
+    "id": "S04-apres",
+    "verdict": "vu",
+    "preuve": "768x1024-enseignant-s04-apres-entree-eleve.png",
+    "detail": "enseignant : panneau « button:Afficher la fiche d'Adulte, Connecté », scène « aucun message d'attente » ; élève voit : flt-semantics:En ligne / flt-semantics:Sayyid E2E Enseignant, Micro coupé, Sans image / En ligne / Sayyid E2E Enseignant, Micro coupé, Sans image (768x1024-eleve-s04-apres-entree-eleve.png)"
+  },
+  {
+    "taille": "1024x768",
+    "id": "S04-avant",
+    "verdict": "vu",
+    "preuve": "1024x768-enseignant-s04-avant-entree-eleve.png",
+    "detail": "scène « flt-semantics:Votre élève n'est pas encore arrivé » ; panneau « button:Afficher la fiche d'Adulte, Pas encore connecté »"
+  },
+  {
+    "taille": "1024x768",
+    "id": "S04-apres",
+    "verdict": "vu",
+    "preuve": "1024x768-enseignant-s04-apres-entree-eleve.png",
+    "detail": "enseignant : panneau « button:Afficher la fiche d'Adulte, Connecté », scène « aucun message d'attente » ; élève voit : flt-semantics:En ligne / flt-semantics:Sayyid E2E Enseignant, Micro coupé, Sans image / En ligne / Sayyid E2E Enseignant, Micro coupé, Sans image (1024x768-eleve-s04-apres-entree-eleve.png)"
+  },
+  {
+    "taille": "1280x800",
+    "id": "S04-avant",
+    "verdict": "vu",
+    "preuve": "1280x800-enseignant-s04-avant-entree-eleve.png",
+    "detail": "scène « flt-semantics:Votre élève n'est pas encore arrivé » ; panneau « button:Afficher la fiche d'Adulte, Pas encore connecté »"
+  },
+  {
+    "taille": "1280x800",
+    "id": "S04-apres",
+    "verdict": "vu",
+    "preuve": "1280x800-enseignant-s04-apres-entree-eleve.png",
+    "detail": "enseignant : panneau « button:Afficher la fiche d'Adulte, Connecté », scène « aucun message d'attente » ; élève voit : flt-semantics:En ligne / flt-semantics:Sayyid E2E Enseignant, Micro coupé, Sans image / En ligne / Sayyid E2E Enseignant, Micro coupé, Sans image (1280x800-eleve-s04-apres-entree-eleve.png)"
+  },
+  {
+    "taille": "1440x900",
+    "id": "S04-avant",
+    "verdict": "vu",
+    "preuve": "1440x900-enseignant-s04-avant-entree-eleve.png",
+    "detail": "scène « flt-semantics:Votre élève n'est pas encore arrivé » ; panneau « button:Afficher la fiche d'Adulte, Pas encore connecté »"
+  },
+  {
+    "taille": "1440x900",
+    "id": "S04-apres",
+    "verdict": "vu",
+    "preuve": "1440x900-enseignant-s04-apres-entree-eleve.png",
+    "detail": "enseignant : panneau « button:Afficher la fiche d'Adulte, Connecté », scène « aucun message d'attente » ; élève voit : flt-semantics:En ligne / flt-semantics:Sayyid E2E Enseignant, Micro coupé, Sans image / En ligne / Sayyid E2E Enseignant, Micro coupé, Sans image (1440x900-eleve-s04-apres-entree-eleve.png)"
+  },
+  {
+    "taille": "1440x900",
+    "id": "S01",
+    "verdict": "vu",
+    "preuve": "1440x900-enseignant-s01-bibliotheque-apres-N.png",
+    "detail": "page tournée/choisie N=5 ; Bibliothèque : « group:Coran, Mushaf de Médine On reprend page 5 La classe le voit maintenant. Coran, Mushaf de Médine » ; élève voit page 5"
+  },
+  {
+    "taille": "1440x900",
+    "id": "S03",
+    "verdict": "vu",
+    "preuve": "1440x900-enseignant-s01-bibliotheque-apres-N.png",
+    "detail": "textes de partage visibles : La classe le voit maintenant (avant partage : group:Coran, Mushaf de Médine Pas encore ouvert dans cette classe. Vous le regardez seul. La classe ne voit rien. Coran, Mushaf de Médine ; 1440x900-enseignant-s03-fiche-coran-avant-partage.png)"
+  },
+  {
+    "taille": "1440x900",
+    "id": "S01-page-classe",
+    "verdict": "vu",
+    "preuve": "1440x900-enseignant-s01-page-de-la-classe.png",
+    "detail": "page de la classe : « flt-semantics:Position de reprise On reprend page 5 » ; salle : page 5"
+  },
+  {
+    "taille": "1440x900",
+    "id": "S04-onglet",
+    "verdict": "vu",
+    "preuve": "1440x900-enseignant-s04-onglet-eleve-ferme.png",
+    "detail": "panneau « button:Masquer la fiche d'Adulte, Connexion perdue » ; scène « flt-semantics:La connexion de votre élève est perdue »"
+  },
+  {
+    "taille": "1440x900",
+    "id": "S08-salle",
+    "verdict": "vu",
+    "preuve": "1440x900-enseignant-s08-apres-fin-grace.png",
+    "detail": "la salle se ferme : enseignant 68 s apres la fin prevue (1440x900-enseignant-s08-apres-fin-grace.png), élève 68 s apres la fin prevue (1440x900-eleve-s08-apres-fin-grace.png) "
+  },
+  {
+    "taille": "1440x900",
+    "id": "S08-bouton",
+    "verdict": "vu",
+    "preuve": "1440x900-eleve-s08-accueil-eleve-apres-fin.png",
+    "detail": "accueil élève : pas de Rejoindre ; Aujourd'hui enseignant : pas de Rejoindre la salle (1440x900-enseignant-s08-journee-enseignant-apres-fin.png)"
+  },
+  {
+    "taille": "1440x900",
+    "id": "S08-page-classe",
+    "verdict": "vu",
+    "preuve": "1440x900-enseignant-s08-page-classes-enseignant-apres-fin.png",
+    "detail": "onglet Classes : pas de Rejoindre la salle"
+  },
+  {
+    "taille": "1440x900",
+    "id": "S09",
+    "verdict": "vu",
+    "preuve": "1440x900-enseignant-s09-cahier.png",
+    "detail": "Présents 1 + Absents 0 + En retard 0 + À confirmer 0 = 1 ; élèves : 1 élève ; base : 1 inscrit(s)"
+  },
+  {
     "taille": "390x844",
     "id": "S04-avant",
     "verdict": "vu",
@@ -11,21 +137,21 @@
     "id": "S04-apres",
     "verdict": "vu",
     "preuve": "390x844-enseignant-s04-apres-entree-eleve.png",
-    "detail": "enseignant : panneau « button:Afficher la fiche d'Adulte, Connecté », scène « aucun message d'attente » ; élève voit : flt-semantics:Pas encore là / flt-semantics:En ligne / flt-semantics:Sayyid E2E Enseignant, Micro coupé, Sans image / Pas encore là (390x844-eleve-s04-apres-entree-eleve.png)"
+    "detail": "enseignant : panneau « button:Afficher la fiche d'Adulte, Connecté », scène « aucun message d'attente » ; élève voit : flt-semantics:En ligne / flt-semantics:Sayyid E2E Enseignant, Micro coupé, Sans image / En ligne / Sayyid E2E Enseignant, Micro coupé, Sans image (390x844-eleve-s04-apres-entree-eleve.png)"
   },
   {
     "taille": "390x844",
     "id": "S01",
     "verdict": "vu",
     "preuve": "390x844-enseignant-s01-bibliotheque-apres-N.png",
-    "detail": "page tournée/choisie N=50 ; Bibliothèque : « group:Coran, Mushaf de Médine Coran, Mushaf de Médine La classe s'était arrêtée page 50. La classe le voit maintenant. » ; élève voit page 50"
+    "detail": "page tournée/choisie N=50 ; Bibliothèque : « group:Coran, Mushaf de Médine On reprend page 50 La classe le voit maintenant. Coran, Mushaf de Médine » ; élève voit page 50"
   },
   {
     "taille": "390x844",
     "id": "S03",
     "verdict": "vu",
     "preuve": "390x844-enseignant-s01-bibliotheque-apres-N.png",
-    "detail": "textes de partage visibles : La classe le voit maintenant (avant partage : group:Coran, Mushaf de Médine Coran, Mushaf de Médine Pas encore ouvert dans cette classe. Vous le regardez seul. La classe ne voit rien. ; 390x844-enseignant-s03-fiche-coran-avant-partage.png)"
+    "detail": "textes de partage visibles : La classe le voit maintenant (avant partage : group:Coran, Mushaf de Médine Pas encore ouvert dans cette classe. Vous le regardez seul. La classe ne voit rien. Coran, Mushaf de Médine ; 390x844-enseignant-s03-fiche-coran-avant-partage.png)"
   },
   {
     "taille": "390x844",
@@ -46,14 +172,14 @@
     "id": "S08-salle",
     "verdict": "vu",
     "preuve": "390x844-enseignant-s08-apres-fin-grace.png",
-    "detail": "la salle se ferme : enseignant 65 s apres la fin prevue (390x844-enseignant-s08-apres-fin-grace.png), élève 65 s apres la fin prevue (390x844-eleve-s08-apres-fin-grace.png) "
+    "detail": "la salle se ferme : enseignant 66 s apres la fin prevue (390x844-enseignant-s08-apres-fin-grace.png), élève 66 s apres la fin prevue (390x844-eleve-s08-apres-fin-grace.png) "
   },
   {
     "taille": "390x844",
     "id": "S08-bouton",
-    "verdict": "faux",
+    "verdict": "vu",
     "preuve": "390x844-eleve-s08-accueil-eleve-apres-fin.png",
-    "detail": "accueil élève : pas de Rejoindre ; Aujourd'hui enseignant : button:Rejoindre la salle de la classe E2E Classe adultes salle 1A (390x844-enseignant-s08-journee-enseignant-apres-fin.png)"
+    "detail": "accueil élève : pas de Rejoindre ; Aujourd'hui enseignant : pas de Rejoindre la salle (390x844-enseignant-s08-journee-enseignant-apres-fin.png)"
   },
   {
     "taille": "390x844",
@@ -67,104 +193,6 @@
     "id": "S09",
     "verdict": "vu",
     "preuve": "390x844-enseignant-s09-cahier.png",
-    "detail": "Présents 0 + Absents 0 + En retard 0 + À confirmer 1 = 1 ; élèves : 1 élève ; base : 1 inscrit(s)"
-  },
-  {
-    "taille": "1440x900",
-    "id": "S04-avant",
-    "verdict": "vu",
-    "preuve": "1440x900-enseignant-s04-avant-entree-eleve.png",
-    "detail": "scène « flt-semantics:Votre élève n'est pas encore arrivé » ; panneau « button:Afficher la fiche d'Adulte, Pas encore connecté »"
-  },
-  {
-    "taille": "1440x900",
-    "id": "S04-apres",
-    "verdict": "vu",
-    "preuve": "1440x900-enseignant-s04-apres-entree-eleve.png",
-    "detail": "enseignant : panneau « button:Afficher la fiche d'Adulte, Connecté », scène « aucun message d'attente » ; élève voit : flt-semantics:Pas encore là / flt-semantics:En ligne / flt-semantics:Sayyid E2E Enseignant, Micro coupé, Sans image / Pas encore là (1440x900-eleve-s04-apres-entree-eleve.png)"
-  },
-  {
-    "taille": "1440x900",
-    "id": "S01",
-    "verdict": "vu",
-    "preuve": "1440x900-enseignant-s01-bibliotheque-apres-N.png",
-    "detail": "page tournée/choisie N=5 ; Bibliothèque : « group:Coran, Mushaf de Médine Coran, Mushaf de Médine La classe s'était arrêtée page 5. La classe le voit maintenant. » ; élève voit page 5"
-  },
-  {
-    "taille": "1440x900",
-    "id": "S03",
-    "verdict": "vu",
-    "preuve": "1440x900-enseignant-s01-bibliotheque-apres-N.png",
-    "detail": "textes de partage visibles : La classe le voit maintenant (avant partage : group:Coran, Mushaf de Médine Coran, Mushaf de Médine Pas encore ouvert dans cette classe. Vous le regardez seul. La classe ne voit rien. ; 1440x900-enseignant-s03-fiche-coran-avant-partage.png)"
-  },
-  {
-    "taille": "1440x900",
-    "id": "S01-page-classe",
-    "verdict": "vu",
-    "preuve": "1440x900-enseignant-s01-page-de-la-classe.png",
-    "detail": "page de la classe : « flt-semantics:Position de reprise On reprend page 5 » ; salle : page 5"
-  },
-  {
-    "taille": "1440x900",
-    "id": "S04-onglet",
-    "verdict": "faux",
-    "preuve": "1440x900-enseignant-s04-onglet-eleve-ferme.png",
-    "detail": "panneau « button:Masquer la fiche d'Adulte, Connexion perdue » ; scène « - »"
-  },
-  {
-    "taille": "1440x900",
-    "id": "S08-salle",
-    "verdict": "vu",
-    "preuve": "1440x900-enseignant-s08-apres-fin-grace.png",
-    "detail": "la salle se ferme : enseignant 62 s apres la fin prevue (1440x900-enseignant-s08-apres-fin-grace.png), élève 62 s apres la fin prevue (1440x900-eleve-s08-apres-fin-grace.png) "
-  },
-  {
-    "taille": "1440x900",
-    "id": "S08-bouton",
-    "verdict": "faux",
-    "preuve": "1440x900-eleve-s08-accueil-eleve-apres-fin.png",
-    "detail": "accueil élève : pas de Rejoindre ; Aujourd'hui enseignant : button:Rejoindre la salle de la classe E2E Classe adultes salle 1A (1440x900-enseignant-s08-journee-enseignant-apres-fin.png)"
-  },
-  {
-    "taille": "1440x900",
-    "id": "S08-page-classe",
-    "verdict": "vu",
-    "preuve": "1440x900-enseignant-s08-page-classes-enseignant-apres-fin.png",
-    "detail": "onglet Classes : pas de Rejoindre la salle"
-  },
-  {
-    "taille": "1440x900",
-    "id": "S09",
-    "verdict": "vu",
-    "preuve": "1440x900-enseignant-s09-cahier.png",
-    "detail": "Présents 0 + Absents 0 + En retard 0 + À confirmer 1 = 1 ; élèves : 1 élève ; base : 1 inscrit(s)"
-  },
-  {
-    "taille": "844x390",
-    "id": "S04-avant",
-    "verdict": "vu",
-    "preuve": "844x390-enseignant-s04-avant-entree-eleve.png",
-    "detail": "scène « flt-semantics:Votre élève n'est pas encore arrivé » ; panneau « button:Afficher la fiche d'Adulte, Pas encore connecté »"
-  },
-  {
-    "taille": "844x390",
-    "id": "S04-apres",
-    "verdict": "vu",
-    "preuve": "844x390-enseignant-s04-apres-entree-eleve.png",
-    "detail": "enseignant : panneau « button:Afficher la fiche d'Adulte, Connecté », scène « aucun message d'attente » ; élève voit : flt-semantics:Pas encore là / flt-semantics:En ligne / flt-semantics:Sayyid E2E Enseignant, Micro coupé, Sans image / Pas encore là (844x390-eleve-s04-apres-entree-eleve.png)"
-  },
-  {
-    "taille": "1024x768",
-    "id": "S04-avant",
-    "verdict": "vu",
-    "preuve": "1024x768-enseignant-s04-avant-entree-eleve.png",
-    "detail": "scène « flt-semantics:Votre élève n'est pas encore arrivé » ; panneau « button:Afficher la fiche d'Adulte, Pas encore connecté »"
-  },
-  {
-    "taille": "1024x768",
-    "id": "S04-apres",
-    "verdict": "vu",
-    "preuve": "1024x768-enseignant-s04-apres-entree-eleve.png",
-    "detail": "enseignant : panneau « button:Afficher la fiche d'Adulte, Connecté », scène « aucun message d'attente » ; élève voit : flt-semantics:Pas encore là / flt-semantics:En ligne / flt-semantics:Sayyid E2E Enseignant, Micro coupé, Sans image / Pas encore là (1024x768-eleve-s04-apres-entree-eleve.png)"
+    "detail": "Présents 1 + Absents 0 + En retard 0 + À confirmer 0 = 1 ; élèves : 1 élève ; base : 1 inscrit(s)"
   }
 ]
