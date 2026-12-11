@@ -81,6 +81,7 @@ import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle/synchro_salle.dart'
     show typeParoleSalle;
 import 'package:rewayah_academy/features/salle_enseignant/page_coran_salle.dart';
+import 'package:rewayah_academy/features/salle_enseignant/partage_support.dart';
 import 'package:rewayah_academy/features/salle_seance/barre_outils_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/bornes_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart'
@@ -5840,19 +5841,15 @@ void main() {
       expect(moteur.contenusPresentesDemandes.length, avant);
       expect(find.byKey(_croixRanger), findsNothing);
 
-      // Plan de composition du 26/10/2026 : la Bibliotheque du panneau de
-      // droite, « Reprendre page 604 ».
+      // L16 : la Bibliotheque du panneau de droite ouvre le Coran pour
+      // l'enseignant seul, a la page 604 ; « Partager » l'envoie.
       await tester.tap(
-        find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
+        find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
       );
       await tester.pumpAndSettle();
-      await tester.ensureVisible(
-        find.byKey(const ValueKey<String>('bibliotheque-reprendre-coran')),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey<String>('bibliotheque-reprendre-coran')),
-      );
+      expect(moteur.contenusPresentesDemandes.length, avant);
+      expect(find.text(t.salle.partage.pourMoiSeul), findsOneWidget);
+      await tester.tap(find.byKey(CapsulePartage.cleGeste));
       await tester.pumpAndSettle();
       expect(moteur.contenusPresentesDemandes.length, avant + 1);
       expect(moteur.contenusPresentesDemandes.last.page, 604);
@@ -5894,8 +5891,11 @@ void main() {
         findsOneWidget,
       );
 
-      // Fermer : un contenu retire part a la classe, la croix disparait.
+      // Fermer : la classe voit le document, la fermeture se confirme (L16) ;
+      // un contenu retire part a la classe, la croix disparait.
       await tester.tap(find.byKey(_croixRanger));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.salle.partage.fermerConfirmer).last);
       await tester.pumpAndSettle();
       expect(moteur.contenusPresentesDemandes.last.estRetire, isTrue);
       expect(find.byKey(_croixRanger), findsNothing);

@@ -151,12 +151,12 @@ void main() {
     expect(_cadre(tester, 'e1').image, isNull);
   });
 
-  testWidgets('eleve, support a l\'ecran : l\'enseignant en video, le '
-      'camarade qui parle en avatar avec son halo', (
-    WidgetTester tester,
-  ) async {
+  // L16 (regle 7 du directeur, 30/11 ; ordre du pilote du 11/12/2026) : un
+  // document a l'ecran, l'eleve ne recoit la video de personne.
+  testWidgets('eleve, support a l\'ecran : l\'enseignant et le camarade qui '
+      'parle en avatar, le halo garde', (WidgetTester tester) async {
     await _monter(tester, role: 'student', scene: _support);
-    expect(_cadre(tester, 't1').image, isNotNull);
+    expect(_cadre(tester, 't1').image, isNull);
     expect(_cadre(tester, 'e2').image, isNull);
     expect(_anneau(tester, 'e2'), 1);
   });
