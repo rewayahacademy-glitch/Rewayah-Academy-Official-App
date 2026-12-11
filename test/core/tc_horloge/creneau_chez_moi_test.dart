@@ -203,15 +203,16 @@ void main() {
   test(
     'creneauDansFuseau : le creneau de La Mecque lu dans le fuseau saisi',
     () {
-      final ({int jour, int heure})? lu = creneauDansFuseau(
+      final ({int jour, int heure, int minute})? lu = creneauDansFuseau(
         jour: 3,
         heure: 21,
         origine: _f(_riyad),
         vers: _f(_parisJson),
         maintenant: _novembre,
       );
-      expect(lu, (jour: 3, heure: 19));
-      // Heure sans equivalent entier (Delhi) : rien.
+      expect(lu, (jour: 3, heure: 19, minute: 0));
+      // RESTES-CL R-08 : un fuseau a la demi-heure (Delhi) se lit a la minute
+      // (21:00 a Riyad = 23:30 a Delhi), plus de « rien ».
       expect(
         creneauDansFuseau(
           jour: 3,
@@ -220,7 +221,19 @@ void main() {
           vers: _f(_delhi),
           maintenant: _novembre,
         ),
-        isNull,
+        (jour: 3, heure: 23, minute: 30),
+      );
+      // Et la minute du creneau compte : 21:30 a Riyad = 00:00 le lendemain a Delhi.
+      expect(
+        creneauDansFuseau(
+          jour: 3,
+          heure: 21,
+          minute: 30,
+          origine: _f(_riyad),
+          vers: _f(_delhi),
+          maintenant: _novembre,
+        ),
+        (jour: 4, heure: 0, minute: 0),
       );
     },
   );

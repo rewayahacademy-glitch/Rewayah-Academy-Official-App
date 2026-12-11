@@ -142,27 +142,30 @@ CreneauChezMoi? creneauChezMoi({
   );
 }
 
-/// Le jour et l'heure du prochain cours d'un creneau lus dans un AUTRE fuseau
-/// ([vers]) : pour comparer une heure saisie dans un fuseau a l'horaire d'une
-/// classe enregistre dans un autre. `null` quand l'heure n'est pas entiere
-/// ou pas sure.
-({int jour, int heure})? creneauDansFuseau({
+/// Le jour, l'heure et la minute du prochain cours d'un creneau lus dans un
+/// AUTRE fuseau ([vers]) : pour comparer une heure saisie dans un fuseau a
+/// l'horaire d'une classe enregistre dans un autre. [minute] : celle du
+/// creneau (RESTES-CL R-08, 0 pour une heure pleine). `null` quand la minute
+/// lue n'est pas un quart d'heure ou que le calcul n'est pas sur.
+({int jour, int heure, int minute})? creneauDansFuseau({
   required int jour,
   required int heure,
   required FuseauVu origine,
   required FuseauVu vers,
   required DateTime maintenant,
+  int minute = 0,
 }) {
   final DateTime? instant = prochainCoursUtc(
     jour: jour,
     heure: heure,
+    minute: minute,
     fuseauCreneau: origine,
     maintenant: maintenant,
   );
   if (instant == null) return null;
   final DateTime? murale = vers.muraleA(instant);
-  if (murale == null || murale.minute != 0) return null;
-  return (jour: murale.weekday, heure: murale.hour);
+  if (murale == null || murale.minute % 15 != 0) return null;
+  return (jour: murale.weekday, heure: murale.hour, minute: murale.minute);
 }
 
 /// Le mot avec sa premiere lettre en capitale (l'arabe n'en a pas : inchange).

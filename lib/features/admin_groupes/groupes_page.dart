@@ -122,13 +122,15 @@ class FicheClasseAdminPage extends ConsumerWidget {
     final bool aUneEtape = etape.value?.niveauId != null;
     // La classe close, ou qui a recu son enseignant, change de ligne : retour
     // a la liste, relue.
-    void retourListe() => WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (routeur.canPop()) {
-        routeur.pop();
-      } else {
-        routeur.go(Routes.adminOperationsGroupes);
-      }
-    });
+    void retourListe() => WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (routeur.canPop()) {
+          routeur.pop();
+        } else {
+          routeur.go(Routes.adminOperationsGroupes);
+        }
+      })
+      ..ensureVisualUpdate();
 
     return PageShell(
       titre: fiche?.nom ?? t.admin.groupes.titre,
@@ -879,19 +881,20 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
       return g.creneau.jour == _jour &&
           g.creneau.heure * 60 + g.creneau.minute == minutes;
     }
-    // D'un fuseau a l'autre, la lecture ne se fait qu'a l'heure pleine.
-    if (g.creneau.minute != 0 || minutes % 60 != 0) return false;
     final FuseauVu? origine = _fuseauxLus[g.creneau.fuseau];
     final FuseauVu? vers = _fuseauxLus[_fuseauSaisie];
     if (origine == null || vers == null) return false;
-    final ({int jour, int heure})? lu = creneauDansFuseau(
+    final ({int jour, int heure, int minute})? lu = creneauDansFuseau(
       jour: g.creneau.jour,
       heure: g.creneau.heure,
+      minute: g.creneau.minute,
       origine: origine,
       vers: vers,
       maintenant: maintenantDesCreneaux(),
     );
-    return lu != null && lu.jour == _jour && lu.heure * 60 == minutes;
+    return lu != null &&
+        lu.jour == _jour &&
+        lu.heure * 60 + lu.minute == minutes;
   }
 
   /// Vrai quand la classe part sans enseignant : choisi par la direction, et

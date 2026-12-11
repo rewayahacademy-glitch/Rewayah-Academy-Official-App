@@ -84,6 +84,7 @@ class _PortApercu implements PortApercuCreneau {
     required int jour,
     required int heure,
     String? fuseauCreneau,
+    int minute = 0,
   }) async {
     // L'equivalent a La Mecque d'un mercredi 19:00 a Paris : 21:00 ; puis la
     // vue de Paris, avant et apres son changement d'heure.
@@ -136,6 +137,7 @@ class _FauxCreneaux implements ServiceCreneauxClasse {
     required String groupeId,
     required int jour,
     required int heure,
+    int minute = 0,
     String? fuseau,
     String? fuseauClasse,
   }) async {
@@ -145,7 +147,7 @@ class _FauxCreneaux implements ServiceCreneauxClasse {
 
   @override
   Future<List<CreneauClasse>> lister(String groupeId) async => <CreneauClasse>[
-    (jour: 3, heure: 21, duree: null),
+    (jour: 3, heure: 21, minute: 0, duree: null),
   ];
 
   @override

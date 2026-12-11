@@ -92,8 +92,8 @@ void main() {
 
   Future<int> deplacer({String fuseau = 'Europe/Paris'}) => service.modifier(
     groupeId: 'c1',
-    ancien: (jour: 2, heure: 17, duree: null),
-    nouveau: (jour: 3, heure: 18, duree: null),
+    ancien: (jour: 2, heure: 17, minute: 0, duree: null),
+    nouveau: (jour: 3, heure: 18, minute: 0, duree: null),
     motif: 'deplacement',
     fuseau: fuseau,
     fuseauClasse: 'Europe/Paris',
@@ -109,6 +109,35 @@ void main() {
           (serveur.requetes.single.corps! as Map<String, Object?>)['p_fuseau'],
           'America/New_York',
         );
+      },
+    );
+
+    test(
+      'RESTES-CL R-08 : la minute part avec la fonction avec fuseau',
+      () async {
+        await service.ajouter(
+          groupeId: 'c1',
+          jour: 2,
+          heure: 17,
+          minute: 45,
+          fuseau: 'Europe/Paris',
+          fuseauClasse: 'Europe/Paris',
+        );
+        final Map<String, Object?> corps =
+            serveur.requetes.single.corps! as Map<String, Object?>;
+        expect(corps['p_minute_local'], 45);
+        await service.modifier(
+          groupeId: 'c1',
+          ancien: (jour: 2, heure: 17, minute: 45, duree: null),
+          nouveau: (jour: 2, heure: 17, minute: 30, duree: 60),
+          motif: 'minute seule',
+          fuseau: 'Europe/Paris',
+          fuseauClasse: 'Europe/Paris',
+        );
+        final Map<String, Object?> modif =
+            serveur.requetes.last.corps! as Map<String, Object?>;
+        expect(modif['p_nouvelle_minute'], 30);
+        expect(modif['p_nouvelle_duree'], 60);
       },
     );
 
@@ -135,9 +164,13 @@ void main() {
     test(
       'ajouter, fuseau de la classe : l\'ancienne fonction fait juste',
       () async {
+        // La variante a la minute est absente, l'ancienne variante avec
+        // fuseau l'est aussi : l'ancienne fonction fait juste.
+        absente();
         absente();
         await ajouter();
         expect(chemins(), <String>[
+          'rpc/ajouter_creneau_classe_fuseau',
           'rpc/ajouter_creneau_classe_fuseau',
           'rpc/ajouter_creneau_classe_admin',
         ]);
@@ -147,6 +180,7 @@ void main() {
     test(
       'ajouter, autre fuseau : refus du client, rien d\'ancien n\'est appele',
       () async {
+        absente();
         absente();
         await expectLater(
           ajouter(fuseau: 'America/New_York'),
@@ -158,16 +192,44 @@ void main() {
             ),
           ),
         );
-        expect(chemins(), <String>['rpc/ajouter_creneau_classe_fuseau']);
+        expect(chemins(), <String>[
+          'rpc/ajouter_creneau_classe_fuseau',
+          'rpc/ajouter_creneau_classe_fuseau',
+        ]);
       },
     );
+
+    test('RESTES-CL R-08 : une minute sur un serveur pas migre : refus du '
+        'client, aucune fonction d\'avant n\'est appelee', () async {
+      absente();
+      await expectLater(
+        service.ajouter(
+          groupeId: 'c1',
+          jour: 2,
+          heure: 17,
+          minute: 30,
+          fuseau: 'Europe/Paris',
+          fuseauClasse: 'Europe/Paris',
+        ),
+        throwsA(
+          isA<CreneauRefuse>().having(
+            (CreneauRefuse r) => r.motif,
+            'motif',
+            MotifRefusCreneau.conversionIndisponible,
+          ),
+        ),
+      );
+      expect(chemins(), <String>['rpc/ajouter_creneau_classe_fuseau']);
+    });
 
     test(
       'modifier, fuseau de la classe : l\'ancienne fonction fait juste',
       () async {
         absente();
+        absente();
         await deplacer();
         expect(chemins(), <String>[
+          'rpc/modifier_creneau_classe_fuseau',
           'rpc/modifier_creneau_classe_fuseau',
           'rpc/modifier_creneau_classe_admin',
         ]);
@@ -177,6 +239,7 @@ void main() {
     test(
       'modifier, autre fuseau : refus du client, rien d\'ancien n\'est appele',
       () async {
+        absente();
         absente();
         await expectLater(
           deplacer(fuseau: 'America/New_York'),
@@ -188,7 +251,10 @@ void main() {
             ),
           ),
         );
-        expect(chemins(), <String>['rpc/modifier_creneau_classe_fuseau']);
+        expect(chemins(), <String>[
+          'rpc/modifier_creneau_classe_fuseau',
+          'rpc/modifier_creneau_classe_fuseau',
+        ]);
       },
     );
   });

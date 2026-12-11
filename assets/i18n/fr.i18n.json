@@ -6424,7 +6424,8 @@
         "action": "Affecter un enseignant",
         "titre": "Affecter un enseignant",
         "intro": "La classe {nom} attend son enseignant. Dès qu'il est affecté, ses séances sont posées et les familles reçoivent la date de la première séance.",
-        "aide": "Seul un enseignant qui a déclaré une disponibilité à l'horaire de la classe peut la prendre.",
+        "aide": "L'enseignant doit être compatible avec la classe (langue, public, plafonds, horaires libres). Sa disponibilité déclarée n'est pas exigée : si elle manque, on vous le dit.",
+        "sansDisponibilite": "Enseignant affecté. Attention : il n'a pas déclaré de disponibilité à l'horaire de cette classe. Prévenez-le.",
         "envoyer": "Affecter l'enseignant",
         "nonConfirme": "L'affectation n'est pas confirmée\u00a0: la réponse du serveur n'est pas arrivée. Pressez de nouveau\u00a0: rien ne sera fait deux fois."
       }
