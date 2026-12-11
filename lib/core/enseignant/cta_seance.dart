@@ -163,6 +163,7 @@ CtaSeance ctaDeSeance(
   DateTime maintenant, {
   required Duration fenetreAcces,
   required Duration graceApresFin,
+  Duration Function(String? groupeId)? graceDe,
 }) => ctaSeance(
   maintenant: maintenant,
   debut: seance.debut,
@@ -172,7 +173,8 @@ CtaSeance ctaDeSeance(
   cahierDepose: seance.cahierAJour,
   statut: seance.statut,
   fenetreAcces: fenetreAcces,
-  graceApresFin: graceApresFin,
+  // S08 : le depassement reglage de la Classe, quand il est lu ; sinon le repli.
+  graceApresFin: graceDe?.call(seance.groupeId) ?? graceApresFin,
 );
 
 /// La seance que la carte « Prochaine seance » doit montrer.
@@ -193,7 +195,10 @@ SeanceEnseignant? seanceDeLaCarte(
   DateTime maintenant, {
   required Duration fenetreAcces,
   required Duration graceApresFin,
+  Duration Function(String? groupeId)? graceDe,
 }) {
+  Duration graceDeLaSeance(SeanceEnseignant s) =>
+      graceDe?.call(s.groupeId) ?? graceApresFin;
   final List<SeanceEnseignant> retenues =
       <SeanceEnseignant>[
         for (final SeanceEnseignant s in seances)
@@ -201,7 +206,8 @@ SeanceEnseignant? seanceDeLaCarte(
               s.statut != StatutSeance.enseignantAbsent &&
               // Un cours sans seance en base, fini sans que personne n'y
               // entre, n'a ni cahier ni salle : il quitte la carte.
-              !(s.aCreer && !maintenant.isBefore(s.fin.add(graceApresFin))))
+              !(s.aCreer &&
+                  !maintenant.isBefore(s.fin.add(graceDeLaSeance(s)))))
             s,
       ]..sort(
         (SeanceEnseignant a, SeanceEnseignant b) => a.debut.compareTo(b.debut),
@@ -212,6 +218,7 @@ SeanceEnseignant? seanceDeLaCarte(
     maintenant,
     fenetreAcces: fenetreAcces,
     graceApresFin: graceApresFin,
+    graceDe: graceDe,
   );
   bool memeJour(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;

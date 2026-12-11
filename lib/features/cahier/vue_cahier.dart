@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/coran/service_coran.dart' show PositionLecture;
 import '../../core/enseignant/modeles_enseignant.dart';
+import '../../core/presence/etat_eleve_en_salle.dart';
 import '../../core/presence/service_presence.dart';
 
 /// Ce que l'ecran du cahier de transmission (`ENS-04`) montre, a un instant
@@ -191,7 +192,10 @@ PresenceParticipant ligneDePresence({
   role: 'student',
   prenom: participant.membre.libelle,
   identifiantImmuable: participant.membre.identifiantImmuable,
-  etat: participant.presence,
+  etat: etatPresenceApresSeance(
+    participant.presence,
+    entreLe: participant.entreLe,
+  ),
   consolide: false,
   entreLe: participant.entreLe,
   derniereTraceLe: participant.derniereTraceLe,
@@ -201,14 +205,15 @@ PresenceParticipant ligneDePresence({
 /// Les trois pastilles de statut du cahier (planche 4 : Presents, Absents,
 /// En retard), comptees sur l'etat de presence deja derive, jamais ressaisi.
 ///
-/// Une presence `inconnu` n'est comptee nulle part : elle n'est pas une
-/// absence (invariant J3), elle reste une ligne « A regarder ».
+/// Une presence `inconnu` n'est jamais une absence (invariant J3) : elle est
+/// comptee dans « A confirmer » (S05) et reste une ligne « A regarder ».
 @immutable
 class StatutsCahier {
   const StatutsCahier._({
     required this.presents,
     required this.absents,
     required this.enRetard,
+    required this.aConfirmer,
   });
 
   /// Compte les statuts des participants.
@@ -216,24 +221,37 @@ class StatutsCahier {
     int presents = 0;
     int absents = 0;
     int enRetard = 0;
+    int aConfirmer = 0;
     for (final ParticipantBrouillon p in participants) {
-      switch (p.presence) {
+      switch (etatPresenceApresSeance(p.presence, entreLe: p.entreLe)) {
         case EtatPresence.presente ||
             EtatPresence.reconnectee ||
             EtatPresence.finalisee:
+          presents++;
+        // S04 / S05 : entre puis sorti (ou coupe) est venu : il est compte
+        // present, comme la ligne qui dit « A quitte le cours » le laisse
+        // entendre. Jamais entre, il reste « a confirmer » (invariant J3).
+        case EtatPresence.sortie ||
+                EtatPresence.deconnectee ||
+                EtatPresence.enReconnexion
+            when p.entreLe != null:
           presents++;
         case EtatPresence.absente || EtatPresence.excusee:
           absents++;
         case EtatPresence.enRetard:
           enRetard++;
+        // S05 : tout autre etat (attente, coupure, sortie, a confirmer,
+        // inconnu...) est compte, jamais perdu : la somme des quatre
+        // compteurs egale le nombre d'eleves.
         default:
-          break;
+          aConfirmer++;
       }
     }
     return StatutsCahier._(
       presents: presents,
       absents: absents,
       enRetard: enRetard,
+      aConfirmer: aConfirmer,
     );
   }
 
@@ -245,6 +263,12 @@ class StatutsCahier {
 
   /// Eleves en retard.
   final int enRetard;
+
+  /// Eleves dont l'etat reste a confirmer (tous les autres etats).
+  final int aConfirmer;
+
+  /// La somme des quatre compteurs : le nombre d'eleves.
+  int get total => presents + absents + enRetard + aConfirmer;
 }
 
 /// La position de reprise proposee (doc 04 §20.1) : la position de lecture

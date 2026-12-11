@@ -84,23 +84,35 @@ void main() {
   });
 
   group('ctaSeance : un cours qui deborde', () {
+    // S08 (directeur, 10/12/2026) : apres fin prevue + delai (grace), plus
+    // aucun bouton d'acces actif, meme si le statut serveur dit encore
+    // « en cours ». Dans la grace, « Rejoindre » reste.
     test(
-      'salle ouverte apres la fin prevue : Rejoindre, meme apres la grace',
+      'salle ouverte : Rejoindre dans la grace, plus apres fin + grace (S08)',
       () {
         for (final DateTime m in <DateTime>[
           DateTime(2026, 9, 28, 18, 15),
           DateTime(2026, 9, 28, 18, 29),
-          DateTime(2026, 9, 28, 19, 30),
         ]) {
           final CtaSeance c = _cta(m, statut: StatutSeance.enCours);
           expect(c.etat, EtatCtaSeance.rejoindre, reason: '$m');
           expect(c.enDirect, isTrue, reason: '$m');
         }
+        for (final DateTime m in <DateTime>[
+          DateTime(2026, 9, 28, 18, 30),
+          DateTime(2026, 9, 28, 19, 30),
+        ]) {
+          final CtaSeance c = _cta(m, statut: StatutSeance.enCours);
+          expect(c.etat, EtatCtaSeance.remplirCahier, reason: '$m');
+          expect(c.enDirect, isFalse, reason: '$m');
+        }
       },
     );
 
     test('la salle se ferme : le bouton passe au cahier', () {
-      final DateTime m = DateTime(2026, 9, 28, 18, 30);
+      // Dans la grace (18 h 29), le statut serveur decide ; a fin + grace
+      // (18 h 30), S08 ferme meme un statut encore « en cours ».
+      final DateTime m = DateTime(2026, 9, 28, 18, 29);
       expect(
         _cta(m, statut: StatutSeance.enCours).etat,
         EtatCtaSeance.rejoindre,
@@ -466,6 +478,42 @@ void main() {
           maintenantServeur: null,
         ),
         same(direct),
+      );
+    });
+  });
+
+  group('S08 : le depassement regle pour la Classe, pas le quart d heure', () {
+    SeanceEnseignant ouverte() => SeanceEnseignant.depuisJson(<String, dynamic>{
+      'session_id': 's',
+      'groupe_id': 'g1',
+      'started_at': _debut.toUtc().toIso8601String(),
+      'ended_at': _fin.toUtc().toIso8601String(),
+      'status': 'in_progress',
+      'cahier_depose': false,
+    });
+    final DateTime apres = _fin.add(const Duration(minutes: 4));
+
+    test('delai de 1 min : plus de bouton ni de direct 4 min apres la fin', () {
+      final CtaSeance cta = ctaDeSeance(
+        ouverte(),
+        apres,
+        fenetreAcces: _fenetre,
+        graceApresFin: _grace,
+        graceDe: (String? g) => const Duration(minutes: 1),
+      );
+      expect(cta.etat, isNot(EtatCtaSeance.rejoindre));
+      expect(cta.enDirect, isFalse);
+    });
+
+    test('sans delai lu, le repli de core reste le quart d heure', () {
+      expect(
+        ctaDeSeance(
+          ouverte(),
+          apres,
+          fenetreAcces: _fenetre,
+          graceApresFin: _grace,
+        ).etat,
+        EtatCtaSeance.rejoindre,
       );
     });
   });

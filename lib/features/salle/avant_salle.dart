@@ -586,16 +586,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
           // Hors ligne, une seule cause (revue du pilote, 04/12/2026, point
           // 4) : ni « heure illisible » ni « Demander a entrer ».
           if (widget.heureInconnue && !horsLigne) ...<Widget>[
-            Ecart.vSm,
-            Text(
-              widget.tutoiement
-                  ? t.avantSalle.tu.heureInconnue
-                  : t.avantSalle.heureInconnue,
-              key: const ValueKey<String>('avant-salle-heure-inconnue'),
-              style: palette.inkMuted.applyTo(
-                textes.bodyMedium ?? const TextStyle(),
-              ),
-            ),
+            // S06 : aucune phrase sur l'heure du serveur ; l'essai reste
+            // l'action de l'instant, l'entree reste possible.
             Ecart.vLg,
             Align(
               alignment: AlignmentDirectional.centerEnd,
