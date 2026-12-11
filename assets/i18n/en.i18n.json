@@ -325,6 +325,8 @@
       "ecoule": "The break time is over. The class resumes in a moment.",
       "derniereMinute": "We are back in a minute.",
       "priere": "Take this time. The class resumes at the time shown.",
+      "materielFerme": "Your microphone and camera were turned off for the break.",
+      "finMessage": "The session resumes. Turn your microphone back on when you want to speak.",
       "p1": "It is break time. I am keeping the timer, promise.",
       "p2": "I am stretching. Do the same, nobody is watching.",
       "p3": "A glass of water, and we go on.",
@@ -335,6 +337,8 @@
       "tu": {
         "derniereMinute": "We are back in a minute.",
         "priere": "Take this time. The class resumes at the time shown.",
+        "materielFerme": "Your microphone and camera were turned off for the break.",
+        "finMessage": "The session resumes. Turn your microphone back on when you want to speak.",
         "p1": "It is break time. I am keeping the timer, promise.",
         "p2": "I am stretching. Do the same!",
         "p3": "A glass of water, and we go on.",

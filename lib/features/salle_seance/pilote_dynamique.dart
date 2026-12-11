@@ -541,7 +541,13 @@ class PilotePause {
     required this.dynamique,
     required this.maintenant,
     this.commandes,
-  });
+    bool Function()? tutoie,
+  }) : _tutoie = tutoie ?? _jamais;
+
+  static bool _jamais() => false;
+
+  /// L17 : le tutoiement de la salle (Interface guidee), lu au moment de dire.
+  final bool Function() _tutoie;
 
   /// La barre qui montre les alertes.
   final PiloteDynamique dynamique;
@@ -656,7 +662,12 @@ class PilotePause {
         AlerteChrono(
           id: 'pause-fin-${_debutVu?.millisecondsSinceEpoch}',
           titre: d.pauseFinie,
-          duree: AppMouvement.alerteChronoBreve,
+          // L17 (directeur, PDF du 01/12, p. 2 : « quand c'est l'heure de
+          // revenir il le dit et informe que les micros disponibles ») : la
+          // salle avait ferme le micro au debut de la pause.
+          detail: _tutoie()
+              ? t.salle.scenePause.tu.finMessage
+              : t.salle.scenePause.finMessage,
         ),
       );
     }
