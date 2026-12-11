@@ -92,7 +92,8 @@ List<String> _motsAffiches(WidgetTester tester) => tester
 void _verifierPilule(WidgetTester tester, Size taille, {bool guidee = false}) {
   expect(_motsAffiches(tester), isEmpty, reason: 'mot dans le dock');
   expect(_bouton(_motsMicro), findsOneWidget);
-  expect(_bouton(_motsCamera), findsOneWidget);
+  // SALLE-1B (B05) : l'Interface guidee n'a que le micro et quitter.
+  expect(_bouton(_motsCamera), guidee ? findsNothing : findsOneWidget);
   expect(_quitter(), findsOneWidget);
   // Interface guidee (Mode Accessibilite) : la cible du mode, 72, l'emporte.
   final double cote = guidee ? 72 : (taille.width < 600 ? 56 : 48);
@@ -106,7 +107,7 @@ void _verifierPilule(WidgetTester tester, Size taille, {bool guidee = false}) {
   for (final Rect r in <Rect>[
     dock,
     tester.getRect(_bouton(_motsMicro)),
-    tester.getRect(_bouton(_motsCamera)),
+    if (!guidee) tester.getRect(_bouton(_motsCamera)),
     tester.getRect(_quitter()),
   ]) {
     expect(r.left, greaterThanOrEqualTo(-0.5));
@@ -151,13 +152,13 @@ void main() {
                   findsNothing,
                 );
 
-                // La pilule peut passer sur deux rangees : micro et camera
-                // restent sur la meme, l'ordre suit le sens de lecture.
+                // SALLE-1B (B05) : micro et quitter seuls ; l'ordre suit le
+                // sens de lecture.
                 final Rect micro = tester.getRect(_bouton(_motsMicro));
-                final Rect camera = tester.getRect(_bouton(_motsCamera));
-                expect(micro.top, moreOrLessEquals(camera.top, epsilon: 0.5));
+                final Rect quitter = tester.getRect(_quitter());
+                expect(micro.top, moreOrLessEquals(quitter.top, epsilon: 0.5));
                 expect(
-                  rtl ? micro.left > camera.left : micro.left < camera.left,
+                  rtl ? micro.left > quitter.left : micro.left < quitter.left,
                   isTrue,
                 );
               },
@@ -206,11 +207,12 @@ void main() {
           expect(tester.takeException(), isNull);
           _verifierPilule(tester, taille, guidee: true);
           final Rect micro = tester.getRect(_bouton(_motsMicro));
-          final Rect camera = tester.getRect(_bouton(_motsCamera));
-          // Meme rangee : centres a la meme hauteur.
+          // SALLE-1B (B05) : pas de camera pour l'enfant ; micro et quitter
+          // sont sur la meme rangee.
+          final Rect quitter = tester.getRect(_quitter());
           expect(
             micro.center.dy,
-            moreOrLessEquals(camera.center.dy, epsilon: 0.5),
+            moreOrLessEquals(quitter.center.dy, epsilon: 0.5),
           );
         },
       );
