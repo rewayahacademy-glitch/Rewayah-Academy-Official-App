@@ -314,7 +314,9 @@ class ProfilTelephone extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.sm,
           children: <Widget>[
-            PointEtatTelephone(vue: vue),
+            // SALLE-1E (7) : plus de point vert ; le point d'etat ne reste que
+            // rouge (enregistrement). Les barres de reseau disent le lien.
+            if (PointEtatTelephone.rouge(vue)) PointEtatTelephone(vue: vue),
             if (vue.voitSignalVideo)
               SignalVideo(
                 key: const ValueKey<String>('telephone-profil-signal'),
@@ -824,6 +826,7 @@ class FeuilleElevesTelephone extends StatelessWidget {
                   actions: actions,
                   recitation: vue.recitation,
                   autorisationEcrire: vue.voitAutorisationEcrire,
+                  apresFin: vue.apresLaFin || vue.fin != null,
                 ),
               ),
             ],

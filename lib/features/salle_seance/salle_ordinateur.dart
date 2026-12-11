@@ -211,9 +211,20 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
   /// garde au moins la moitie de la largeur ; sinon il passe PAR-DESSUS la
   /// page et se ferme d'un toucher sur elle. Sans effet des
   /// [AppGabarit.seuilDesktop] (ordinateur : les colonnes ne changent pas).
+  ///
+  /// SALLE-1E (4) : a 1024 x 768 la mesure laissait une page a 37 % : les deux
+  /// fleches de page (dans le centre) ne comptaient pas. Sous 1060 points,
+  /// elles sont retirees du centre avant la comparaison ; de 1060 a 1200 la
+  /// regle d'avant demeure (un contexte imbrique de l'ecran tableau y voit
+  /// 1093 points et ne doit pas basculer).
   bool _tientEnColonne(double largeur, double panneau) =>
       largeur >= AppGabarit.seuilDesktop ||
-      _centreGarde(largeur, panneau + AppSpacing.lg) >= largeur / 2;
+      _centreGarde(largeur, panneau + AppSpacing.lg) -
+              (largeur < _seuilFleches ? 2 * AppSpacing.respiration : 0) >=
+          largeur / 2;
+
+  /// Sous cette largeur, les fleches de page sont comptees hors du centre.
+  static const double _seuilFleches = 1060;
 
   /// Bibliotheque demandee (tuile ou touche B). Revue de la PR 61 : quand les
   /// Commandes occupent la droite, elles se ferment et la Bibliotheque
@@ -828,6 +839,7 @@ class _PanneauGauche extends StatelessWidget {
         actions: actions,
         recitation: vue.recitation,
         autorisationEcrire: vue.voitAutorisationEcrire,
+        apresFin: vue.apresLaFin || vue.fin != null,
         visages: visages,
         tete: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1399,12 +1411,15 @@ class _Colonne extends ConsumerWidget {
     );
 
     final List<Widget> debut = <Widget>[
-      groupe(cleVoix, t.salle.barre.groupes.voix, <Widget>[
-        dockSeance(const <CommandeDock>[
-          CommandeDock.micro,
-          CommandeDock.camera,
+      // SALLE-1E (13) : apres la fin, plus de micro ni de camera : le groupe
+      // n'existe plus (ni sa place vide, ni ses deux filets).
+      if (dock(CommandeDock.micro) || dock(CommandeDock.camera))
+        groupe(cleVoix, t.salle.barre.groupes.voix, <Widget>[
+          dockSeance(const <CommandeDock>[
+            CommandeDock.micro,
+            CommandeDock.camera,
+          ]),
         ]),
-      ]),
       if (lesEleves != null)
         groupe(cleClasse, t.salle.barre.groupes.classe, <Widget>[
           BoutonAppel(

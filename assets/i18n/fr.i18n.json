@@ -973,9 +973,14 @@
         }
       },
       "statut": {
-        "connecte": "Connecté",
-        "pasEncoreConnecte": "Pas encore connecté",
+        "connecte": "En ligne",
+        "pasEncoreConnecte": "Pas encore arrivé",
         "connexionInterrompue": "Connexion perdue"
+      },
+      "statutFin": {
+        "present": "Présent",
+        "absent": "Absent",
+        "parti": "Parti"
       }
     },
     "fin": {
@@ -1008,10 +1013,10 @@
         "recapitulatif": "Récapitulatif de la séance",
         "fin": "Fin",
         "connectes": {
-          "one": "{n} élève connecté",
-          "other": "{n} élèves connectés"
+          "one": "{n} élève présent",
+          "other": "{n} élèves présents"
         },
-        "unConnecte": "{n} élève connecté",
+        "unConnecte": "{n} élève présent",
         "inscrits": "sur {n} inscrits",
         "unInscrit": "sur {n} inscrit",
         "cahierSeance": "Cahier de transmission",
@@ -1022,7 +1027,9 @@
           "erreurCahier": "Le cahier de transmission ne s'ouvre pas depuis cet écran. Revenez à votre journée\u00a0: vous le remplirez depuis la carte de la séance."
         },
         "erreurCahier": "Le cahier de transmission ne peut pas être ouvert pour le moment. Réessayez dans un instant."
-      }
+      },
+      "quitteTitreGuidee": "Tu as quitté la séance.",
+      "accesRetireTitreGuidee": "Ton accès à cette séance a pris fin."
     },
     "micro": "Micro",
     "scene": {
@@ -1200,9 +1207,9 @@
     "mienne": "Votre présence",
     "consolide": "consolidé",
     "planifiee": "Cours à venir",
-    "enAttente": "Pas encore là",
+    "enAttente": "Pas encore arrivé",
     "enConnexion": "Connexion en cours",
-    "presente": "En salle",
+    "presente": "En ligne",
     "enRetard": "En retard",
     "deconnectee": "Lien coupé",
     "enReconnexion": "Reconnexion en cours",
@@ -1359,8 +1366,8 @@
     "lienEnvoyeDetail": "Ouvrez le message envoyé à {courriel}, puis suivez le lien. Vous pouvez laisser cette page ouverte.",
     "integre": {
       "avantTitre": "Restez sur cette page",
-      "avantPhrase": "Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres\u00a0: revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, où vos réponses ne sont pas.",
-      "avantPhraseConnexion": "Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres\u00a0: revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici.",
+      "avantPhrase": "Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres\u00a0: revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, où vos réponses ne sont pas. Pour vous connecter avec Google, ouvrez cette page dans votre navigateur (Chrome, Safari) : menu, puis « Ouvrir dans le navigateur ».",
+      "avantPhraseConnexion": "Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres\u00a0: revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici. Pour vous connecter avec Google, ouvrez cette page dans votre navigateur (Chrome, Safari) : menu, puis « Ouvrir dans le navigateur ».",
       "apresTitre": "Saisissez le code ici, pas le lien",
       "apresPhrase": "Ouvrez le message, copiez le code à 6 chiffres, puis revenez sur cette page. Le lien du message s'ouvrirait dans un autre navigateur, où vos réponses ne sont pas.",
       "apresPhraseConnexion": "Ouvrez le message, copiez le code à 6 chiffres, puis revenez sur cette page. Le lien du message s'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici.",

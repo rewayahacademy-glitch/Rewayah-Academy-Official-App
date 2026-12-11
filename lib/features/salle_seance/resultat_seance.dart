@@ -109,8 +109,13 @@ class ResultatSeance extends StatelessWidget {
         ? t.salle.fin.titreGuidee
         : switch (issue) {
             IssueSeance.terminee => t.salle.fin.titre,
-            IssueSeance.quittee => t.salle.fin.quitteTitre,
-            IssueSeance.accesRetire => t.salle.fin.accesRetireTitre,
+            // SALLE-1E (25) : l'enfant est tutoye jusqu'au bout.
+            IssueSeance.quittee =>
+              guidee ? t.salle.fin.quitteTitreGuidee : t.salle.fin.quitteTitre,
+            IssueSeance.accesRetire =>
+              guidee
+                  ? t.salle.fin.accesRetireTitreGuidee
+                  : t.salle.fin.accesRetireTitre,
             IssueSeance.horsApplication =>
               guidee
                   ? t.salle.fin.horsApplication.titreGuidee

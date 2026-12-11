@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../icons/app_icons.dart';
 import '../theme/app_color_pair.dart';
 import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
@@ -279,6 +280,17 @@ class _Initiales extends StatelessWidget {
     // debordaient et le cercle les coupait (« MA » lu « M », capture 0b du
     // 24/09/2026). Elles tiennent desormais dans le carre inscrit du disque,
     // reduites seulement si elles n'y tiennent pas.
+    // SALLE-1E (16) : sans prenom connu, un cercle vide ne dit rien : la
+    // silhouette d'une personne tient la place des initiales.
+    if (_lettres.isEmpty) {
+      return Center(
+        child: Icon(
+          AppIcons.personne.repos,
+          size: taille * 0.5,
+          color: paire.onBackground,
+        ),
+      );
+    }
     return Center(
       child: SizedBox.square(
         dimension: taille * 0.7,

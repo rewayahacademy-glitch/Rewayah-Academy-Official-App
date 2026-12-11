@@ -83,25 +83,25 @@
   },
   "enseignant": {
     "taux_par_eleve_present_heure_mineur": {
-      "enfant": 199,
+      "enfant": 190,
       "adulte": 157
     },
     "part_du_prix_pour_mille": {
-      "enfant": 470,
+      "enfant": 450,
       "adulte": 470
     },
     "paie_mois_eleve_present_toutes_seances_mineur": {
-      "enfant": 2587,
+      "enfant": 2470,
       "adulte": 3062
     },
-    "decision_part": "2026-10-19",
+    "decision_part": "2026-12-03",
     "groupe_plein_heure_mineur": {
-      "enfant": 995,
+      "enfant": 950,
       "adulte": 942
     },
     "palier_retention": null,
     "plafond": {
-      "enfant": 199,
+      "enfant": 190,
       "adulte": 157
     },
     "duo_paye_comme_presents": 3,
@@ -111,7 +111,18 @@
     ],
     "frais_de_transfert": "a la charge de l'academie",
     "verrou_coordonnees_heures": 48,
-    "absence_eleve_payee": false,
+    "absence_eleve_payee": "moitie",
+    "paie_presence": {
+      "decision": "2026-12-03",
+      "version_politique": "v2.3.0",
+      "date_effet": "2027-01-01",
+      "presence_minutes_min": 10,
+      "absent_mois_paye_pour_mille": 500,
+      "absent_mois_non_paye_pour_mille": 0,
+      "classe_vide_preuve_minutes": 15,
+      "classe_vide_retard_max_minutes": 5,
+      "classe_vide_retard_max_statut": "propose_a_confirmer"
+    },
     "paie_en_attente_si_cahier_hebdomadaire_manque": true
   },
   "regles_publiques": {

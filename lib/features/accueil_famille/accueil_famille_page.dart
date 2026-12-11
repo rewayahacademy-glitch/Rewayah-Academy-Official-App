@@ -45,6 +45,7 @@ import '../../core/tc_horloge/session_clock_vm.dart';
 import '../../core/tc_parcours/port_travail_a_venir.dart';
 import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_gabarit.dart';
+import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/video/pre_vol.dart' show seuilEntreeSalle;
 import '../../core/widgets/app_card.dart';
@@ -277,24 +278,49 @@ class _AccueilFamillePageEtat extends ConsumerState<AccueilFamillePage>
       ),
     );
     // SALLE-1D (E06) : le bouton « Rejoindre » epingle, s'il y en a un.
-    return Stack(
-      children: <Widget>[
-        Positioned.fill(child: page),
-        ValueListenableBuilder<Widget?>(
-          valueListenable: ref.read(actionEpingleeAccueilProvider),
-          builder: (BuildContext context, Widget? epinglee, Widget? _) =>
-              epinglee == null
-              ? const SizedBox.shrink()
-              : PositionedDirectional(
-                  start: AppSpacing.lg,
-                  end: AppSpacing.lg,
-                  // Au-dessus de la barre basse flottante et de la zone sure :
-                  // le corps de la page les compte deja dans son encart.
-                  bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
-                  child: epinglee,
+    // SALLE-1E (29) : il a un fond plein et le contenu lui reserve sa place en
+    // bas : rien ne passe sous lui.
+    final AppPalette palette = AppPalette.of(context);
+    return ValueListenableBuilder<Widget?>(
+      valueListenable: ref.read(actionEpingleeAccueilProvider),
+      builder: (BuildContext context, Widget? epinglee, Widget? _) {
+        final double bas = MediaQuery.paddingOf(context).bottom;
+        final double reserve = epinglee == null
+            ? 0
+            : AppTouchTarget.standard + 2 * AppSpacing.sm + AppSpacing.xs;
+        return Stack(
+          children: <Widget>[
+            Positioned.fill(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: reserve),
+                child: page,
+              ),
+            ),
+            if (epinglee != null)
+              PositionedDirectional(
+                start: 0,
+                end: 0,
+                // Au-dessus de la barre basse flottante et de la zone sure :
+                // le corps de la page les compte deja dans son encart.
+                bottom: bas,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: palette.surfaceCanvas.background,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      AppSpacing.lg,
+                      AppSpacing.sm,
+                      AppSpacing.lg,
+                      AppSpacing.sm,
+                    ),
+                    child: epinglee,
+                  ),
                 ),
-        ),
-      ],
+              ),
+          ],
+        );
+      },
     );
   }
 }

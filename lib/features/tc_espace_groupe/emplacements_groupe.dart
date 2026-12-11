@@ -33,12 +33,10 @@ class EmplacementNonBranche extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return EmptyState(
-      message: LibellesGroupe.emplacementNonBranche,
-      invitation: LibellesGroupe.emplacementNonBrancheDetail,
-      icone: AppIcons.rienAAfficher,
-      registre: RegistreVide.subi,
-    );
+    // SALLE-1E (28) : un bloc vide ne montre plus « Bientot disponible » ; il
+    // n'est pas dessine tant que son port n'est pas branche (le manque reste
+    // dit dans l'inventaire des emplacements, pas devant la famille).
+    return const SizedBox.shrink();
   }
 }
 
@@ -70,6 +68,7 @@ class EmplacementAvantProchainCours extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!portBranche) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[

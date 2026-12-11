@@ -839,13 +839,28 @@ class _CompteFort extends StatelessWidget {
                     ),
                   ),
                   Ecart.hMd,
+                  // SALLE-1E (24) : le meme texte a toutes les tailles (le
+                  // titre et la suite), seule la mise en page change.
                   Expanded(
-                    child: TexteSansCoupure(
-                      t.salle.finSeance.compteClasse,
-                      maxLignes: 1,
-                      style: paire.applyTo(
-                        textes.titleSmall ?? const TextStyle(),
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        TexteSansCoupure(
+                          t.salle.finSeance.compteSemantique,
+                          maxLignes: 2,
+                          style: paire.applyTo(
+                            textes.titleSmall ?? const TextStyle(),
+                          ),
+                        ),
+                        TexteSansCoupure(
+                          t.salle.finSeance.compteEnseignant,
+                          maxLignes: 2,
+                          style: paire.applyTo(
+                            textes.bodySmall ?? const TextStyle(),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

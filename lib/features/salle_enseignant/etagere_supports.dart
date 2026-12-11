@@ -338,6 +338,9 @@ class _EtatEtagere extends State<EtagereSupports> {
         children: <Widget>[
           Expanded(
             child: RangeeFiltres(
+              // SALLE-1E (31) : jamais de defilement horizontal (la page
+              // defile, une seule barre) : les puces passent a la ligne.
+              enPanneau: true,
               replier: false,
               filtres: <Widget>[
                 filtre(
