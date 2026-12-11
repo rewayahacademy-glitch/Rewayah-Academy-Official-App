@@ -362,20 +362,30 @@ void main() {
           expect(s.width, 48);
           expect(s.height, lessThanOrEqualTo(48));
         }
-        // « Ranger » est une tuile NOMMEE de la barre, plus une croix muette.
-        final Finder ranger = find.byKey(
-          const ValueKey<String>('salle-ranger-support'),
-        );
-        expect(ranger, findsOneWidget);
-        final Finder tuile = find.descendant(
-          of: ranger,
-          matching: find.byType(TuileCommandeSalle),
-        );
-        expect(tuile, findsOneWidget);
+        // « Ranger le document » a son nom, dans la Bibliotheque ; aucune
+        // croix de la marge de la page n'existe plus.
         expect(
-          (tester.widget(tuile) as TuileCommandeSalle).nom,
-          t.salle.seance.rangement.rangerCourt,
+          find.byWidgetPredicate(
+            (Widget w) =>
+                w is BoutonIcone &&
+                w.icone == AppIcons.fermer &&
+                w.forme == FormeBoutonIcone.appel,
+          ),
+          findsNothing,
         );
+        if (taille.width >= 1280) {
+          final Finder ranger = find.byKey(
+            const ValueKey<String>('salle-ranger-support'),
+          );
+          expect(ranger, findsOneWidget);
+          expect(
+            find.descendant(
+              of: ranger,
+              matching: find.text(t.salle.seance.rangement.rangerSupport),
+            ),
+            findsOneWidget,
+          );
+        }
       });
     }
 

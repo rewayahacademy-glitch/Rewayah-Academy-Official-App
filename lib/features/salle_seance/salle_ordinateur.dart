@@ -53,6 +53,7 @@ import '../../core/widgets/commande_salle.dart'
     show SurfaceTuilesSalle, TuileCommandeSalle;
 import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/pressable.dart';
+import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/tete_panneau.dart';
 import '../tc_mushaf/page_madina_15.dart' show ratioHauteurPageMadina15;
 import 'actions_seance.dart';
@@ -68,6 +69,7 @@ import 'panneau_eleves.dart';
 import 'panneau_seance.dart' show largeurPanneauSeance;
 import 'salle_seance.dart'
     show BandeauSecours, EtatLocalSeance, RaccourcisPleinEcran;
+import 'telephone_enseignant.dart' show TiroirCommandesTelephone;
 import 'telephone_plein_ecran.dart';
 import 'vue_seance.dart';
 import 'zone_protegee.dart' show ReserveFinSeance;
@@ -306,6 +308,18 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
         ? PanneauBibliothequeSalle(
             supports: media?.supports ?? const <SupportBibliotheque>[],
             onFermer: () => _basculer(_cleBibliotheque, _bibliothequeDefaut),
+            // SALLE-1B (T07) : « Ranger le document » a son nom, dans la
+            // Bibliotheque ou le document vit ; plus de croix muette dans la
+            // marge de la page.
+            entete: <Widget>[
+              if (vue.voitRanger && actions.onRanger != null)
+                SettingRow(
+                  key: TiroirCommandesTelephone.cleRanger,
+                  icon: AppIcons.fermer,
+                  title: t.salle.seance.rangement.rangerSupport,
+                  onPress: actions.onRanger,
+                ),
+            ],
           )
         : null;
     final AppPalette palette = AppPalette.of(context);
@@ -1274,9 +1288,6 @@ class _Colonne extends ConsumerWidget {
     bool dock(CommandeDock c) => vue.commandesDock.contains(c);
     final bool tableau =
         actions.onTableau != null && dock(CommandeDock.tableau);
-    // SALLE-1B (T07) : « Ranger » est une tuile NOMMEE du groupe du support,
-    // plus une croix sans nom dans la marge de la page.
-    final bool rangerPossible = vue.voitRanger && actions.onRanger != null;
 
     // Les noms des tuiles, groupe par groupe (la mesure de la colonne).
     final List<List<String>> nomsDebut = <List<String>>[
@@ -1291,7 +1302,6 @@ class _Colonne extends ConsumerWidget {
       <String>[
         if (livres != null) t.salle.seance.commandes.bibliotheque,
         if (tableau) t.salle.seance.commandes.affichageTableau,
-        if (rangerPossible) t.salle.seance.rangement.rangerCourt,
       ],
     ].where((List<String> g) => g.isNotEmpty).toList();
     final List<List<String>> nomsFin = <List<String>>[
@@ -1420,14 +1430,6 @@ class _Colonne extends ConsumerWidget {
             onPress: livres,
           ),
         if (tableau) dockSeance(const <CommandeDock>[CommandeDock.tableau]),
-        if (rangerPossible)
-          BoutonAppel(
-            key: const ValueKey<String>('salle-ranger-support'),
-            icone: AppIcons.replier,
-            libelle: t.salle.seance.rangement.ranger,
-            nom: t.salle.seance.rangement.rangerCourt,
-            onPress: actions.onRanger!,
-          ),
       ]),
       if (outils)
         groupe(clePage, t.salle.barre.groupes.page, <Widget>[
