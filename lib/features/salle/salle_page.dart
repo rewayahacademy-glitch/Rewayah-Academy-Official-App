@@ -692,6 +692,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// L16 : l'enseignant a cache la page a la classe ; il la garde ouverte.
   bool _cachePartage = false;
 
+  /// L17 : la pause en cours, telle que la salle l'a vue a la derniere
+  /// construction (pour agir une fois au debut et une fois a la fin).
+  bool _pauseVue = false;
+
   /// Plan de composition du 26/10/2026 : le dernier rappel discret qui n'a
   /// pas pu partir depuis le panneau Eleves, ou `null`.
   String? _echecRappel;
@@ -708,6 +712,38 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   /// Le tutoiement de la salle affichee (lu a la composition).
   bool _tutoieSalle = false;
+
+  /// L17 : au debut de la pause, ferme le micro et la camera de cet
+  /// appareil (le serveur de visio ne les ferme pas pour tous : chaque
+  /// appareil le fait pour lui). Une fois par debut de pause.
+  void _suivrePause(bool enCours, ParticipantSalle? moi) {
+    if (enCours == _pauseVue) return;
+    _pauseVue = enCours;
+    final bool micro = moi?.micro ?? false;
+    final bool camera = moi?.camera ?? false;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (!mounted) return;
+      // La fin se dit dans la Dynamique chrono (« La pause est finie »,
+      // `PilotePause`), avec le micro a rouvrir : une seule annonce.
+      if (enCours) {
+        unawaited(_fermerPourLaPause(micro: micro, camera: camera));
+      }
+    });
+  }
+
+  Future<void> _fermerPourLaPause({
+    required bool micro,
+    required bool camera,
+  }) async {
+    try {
+      if (micro) await _moteur.reglerMicro(actif: false);
+      if (camera) await _moteur.reglerCamera(actif: false);
+    } on Object catch (erreur) {
+      // La pause continue ; le micro reste ce qu'il etait, la scene ne dit
+      // rien de faux (elle ne parle que de ce qui a ete ferme).
+      journalDev('pause : fermeture du micro ou de la camera : $erreur');
+    }
+  }
 
   void _annoncer(AnnonceGeste annonce) {
     if (!mounted) return;
@@ -2508,6 +2544,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // L17 : le serveur dit que la pause est en cours (et quand elle finit).
     final bool pauseEnCours =
         pause?.statut == StatutPause.enCours && pause?.repriseUtc != null;
+    // L17 (directeur, PDF du 01/12, p. 2 : « ça coupe toutes les caméras,
+    // les micros » ; « quand c'est l'heure de revenir il le dit et informe que
+    // les micros disponibles ») : chaque appareil ferme son micro et sa
+    // camera au debut de la pause, et dit la fin de la pause.
+    _suivrePause(pauseEnCours, vue.moi);
     // Point 2 (30/10/2026) : l'eleve qui a la parole, chez tous.
     final ParoleSalle? parole = synchro?.parole.value;
     // SYNCHRO-SESSION, ligne 3.1 : qui recite pour la video et le cadre mis
