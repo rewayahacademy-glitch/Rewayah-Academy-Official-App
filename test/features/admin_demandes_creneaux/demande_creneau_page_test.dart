@@ -177,7 +177,9 @@ void main() {
       );
       expect(_cle('cy-detail-attente-depassee'), findsOneWidget);
       expect(
-        find.text(t.cy.ligne.attenteDepassee(heures: '72')),
+        find.text(
+          LibellesGroupe.insecable(t.cy.ligne.attenteDepassee(heures: '72')),
+        ),
         findsOneWidget,
       );
     });
