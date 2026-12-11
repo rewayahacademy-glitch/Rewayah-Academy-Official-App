@@ -8472,7 +8472,7 @@
       "reglagesPaie": {
         "point": {
           "titre": "Point de fin de séance",
-          "resume": "Corrigeable {heures} h après l'envoi · « A suivi » compte au plus {n} fois par semaine",
+          "resume": "Corrigeable {heures} h après l'envoi · «\u00a0A suivi\u00a0» compte au plus {n} fois par semaine",
           "cahierOui": "Tient lieu de cahier",
           "cahierNon": "Ne remplace pas le cahier",
           "changer": "Changer les réglages du point",
@@ -8482,7 +8482,7 @@
           "heuresValeur": "{n} h",
           "heuresMoins": "Une heure de moins",
           "heuresPlus": "Une heure de plus",
-          "aSuivi": "« A suivi » compté comme « Acquis »",
+          "aSuivi": "«\u00a0A suivi\u00a0» compté comme «\u00a0Acquis\u00a0»",
           "aSuiviDetail": "Au plus ce nombre de fois par semaine et par étape. 0 : jamais.",
           "aSuiviValeur": "{n} par semaine",
           "aSuiviMoins": "Une fois de moins",
@@ -8491,7 +8491,7 @@
           "cahierDetail": "Une séance qui a son point n'attend plus son cahier.",
           "confirmer": "Appliquer les réglages",
           "attente": "Envoi des réglages…",
-          "erreurValeur": "Rewayah a refusé ces réglages : une valeur sort de ses bornes. Vérifiez le délai (1 à 168 h) et « A suivi » (0 à 7).",
+          "erreurValeur": "Rewayah a refusé ces réglages : une valeur sort de ses bornes. Vérifiez le délai (1 à 168 h) et «\u00a0A suivi\u00a0» (0 à 7).",
           "erreurDroit": "Seule la direction change ces réglages. Reconnectez-vous avec le compte de la direction.",
           "erreurEnvoi": "Les réglages ne sont pas confirmés : la demande n'est peut-être pas parvenue jusqu'à Rewayah. Réessayez.",
           "erreurLecture": "Les réglages du point de fin de séance n'ont pas pu être lus : la demande n'est peut-être pas parvenue jusqu'à Rewayah. Réessayez dans un instant."

@@ -62855,7 +62855,7 @@ class Traductions$admin$finance$reglagesPaie$point$fr {
 	String get titre => 'Point de fin de séance';
 
 	/// fr: 'Corrigeable {heures} h après l'envoi · « A suivi » compte au plus {n} fois par semaine'
-	String resume({required Object heures, required Object n}) => 'Corrigeable ${heures} h après l\'envoi · « A suivi » compte au plus ${n} fois par semaine';
+	String resume({required Object heures, required Object n}) => 'Corrigeable ${heures} h après l\'envoi · « A suivi » compte au plus ${n} fois par semaine';
 
 	/// fr: 'Tient lieu de cahier'
 	String get cahierOui => 'Tient lieu de cahier';
@@ -62885,7 +62885,7 @@ class Traductions$admin$finance$reglagesPaie$point$fr {
 	String get heuresPlus => 'Une heure de plus';
 
 	/// fr: '« A suivi » compté comme « Acquis »'
-	String get aSuivi => '« A suivi » compté comme « Acquis »';
+	String get aSuivi => '« A suivi » compté comme « Acquis »';
 
 	/// fr: 'Au plus ce nombre de fois par semaine et par étape. 0 : jamais.'
 	String get aSuiviDetail => 'Au plus ce nombre de fois par semaine et par étape. 0 : jamais.';
@@ -62912,7 +62912,7 @@ class Traductions$admin$finance$reglagesPaie$point$fr {
 	String get attente => 'Envoi des réglages…';
 
 	/// fr: 'Rewayah a refusé ces réglages : une valeur sort de ses bornes. Vérifiez le délai (1 à 168 h) et « A suivi » (0 à 7).'
-	String get erreurValeur => 'Rewayah a refusé ces réglages : une valeur sort de ses bornes. Vérifiez le délai (1 à 168 h) et « A suivi » (0 à 7).';
+	String get erreurValeur => 'Rewayah a refusé ces réglages : une valeur sort de ses bornes. Vérifiez le délai (1 à 168 h) et « A suivi » (0 à 7).';
 
 	/// fr: 'Seule la direction change ces réglages. Reconnectez-vous avec le compte de la direction.'
 	String get erreurDroit => 'Seule la direction change ces réglages. Reconnectez-vous avec le compte de la direction.';
@@ -77753,7 +77753,7 @@ extension on Traductions {
 			'admin.finance.aValider' => 'À valider',
 			'admin.finance.paiements' => 'Paiements',
 			'admin.finance.reglagesPaie.point.titre' => 'Point de fin de séance',
-			'admin.finance.reglagesPaie.point.resume' => ({required Object heures, required Object n}) => 'Corrigeable ${heures} h après l\'envoi · « A suivi » compte au plus ${n} fois par semaine',
+			'admin.finance.reglagesPaie.point.resume' => ({required Object heures, required Object n}) => 'Corrigeable ${heures} h après l\'envoi · « A suivi » compte au plus ${n} fois par semaine',
 			'admin.finance.reglagesPaie.point.cahierOui' => 'Tient lieu de cahier',
 			'admin.finance.reglagesPaie.point.cahierNon' => 'Ne remplace pas le cahier',
 			'admin.finance.reglagesPaie.point.changer' => 'Changer les réglages du point',
@@ -77763,7 +77763,7 @@ extension on Traductions {
 			'admin.finance.reglagesPaie.point.heuresValeur' => ({required Object n}) => '${n} h',
 			'admin.finance.reglagesPaie.point.heuresMoins' => 'Une heure de moins',
 			'admin.finance.reglagesPaie.point.heuresPlus' => 'Une heure de plus',
-			'admin.finance.reglagesPaie.point.aSuivi' => '« A suivi » compté comme « Acquis »',
+			'admin.finance.reglagesPaie.point.aSuivi' => '« A suivi » compté comme « Acquis »',
 			'admin.finance.reglagesPaie.point.aSuiviDetail' => 'Au plus ce nombre de fois par semaine et par étape. 0 : jamais.',
 			'admin.finance.reglagesPaie.point.aSuiviValeur' => ({required Object n}) => '${n} par semaine',
 			'admin.finance.reglagesPaie.point.aSuiviMoins' => 'Une fois de moins',
@@ -77772,7 +77772,7 @@ extension on Traductions {
 			'admin.finance.reglagesPaie.point.cahierDetail' => 'Une séance qui a son point n\'attend plus son cahier.',
 			'admin.finance.reglagesPaie.point.confirmer' => 'Appliquer les réglages',
 			'admin.finance.reglagesPaie.point.attente' => 'Envoi des réglages…',
-			'admin.finance.reglagesPaie.point.erreurValeur' => 'Rewayah a refusé ces réglages : une valeur sort de ses bornes. Vérifiez le délai (1 à 168 h) et « A suivi » (0 à 7).',
+			'admin.finance.reglagesPaie.point.erreurValeur' => 'Rewayah a refusé ces réglages : une valeur sort de ses bornes. Vérifiez le délai (1 à 168 h) et « A suivi » (0 à 7).',
 			'admin.finance.reglagesPaie.point.erreurDroit' => 'Seule la direction change ces réglages. Reconnectez-vous avec le compte de la direction.',
 			'admin.finance.reglagesPaie.point.erreurEnvoi' => 'Les réglages ne sont pas confirmés : la demande n\'est peut-être pas parvenue jusqu\'à Rewayah. Réessayez.',
 			'admin.finance.reglagesPaie.point.erreurLecture' => 'Les réglages du point de fin de séance n\'ont pas pu être lus : la demande n\'est peut-être pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
