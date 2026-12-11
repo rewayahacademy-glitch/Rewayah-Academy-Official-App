@@ -6,7 +6,7 @@
 // Picture) : glissee vers le bord, la video se range et laisse une languette ;
 // toucher ou tirer la languette la ramene. WCAG 2.5.7 : le glissement a une
 // alternative au simple appui (ce composant) ; WCAG 2.5.8 : la cible fait 48
-// sur 48 alors que la languette ne fait que 24 de large a l'oeil.
+// sur 48 alors que la languette fait 32 de large a l'oeil.
 
 import 'package:flutter/material.dart';
 
@@ -21,7 +21,7 @@ import 'pressable.dart';
 /// d'apres le sens de lecture.
 enum BordLanguette { gauche, droite }
 
-/// Une languette collee a un bord de l'ecran : petite a l'oeil (24 de large,
+/// Une languette collee a un bord de l'ecran : petite a l'oeil (32 de large,
 /// 48 de haut), cible tactile de 48 sur 48 qui deborde vers l'interieur.
 ///
 /// Elle est sombre dans les deux themes (la couche des commandes de la salle,
@@ -40,8 +40,10 @@ class LanguetteBord extends StatelessWidget {
     super.key,
   });
 
-  /// La largeur visible de la languette.
-  static const double largeurVisible = AppSpacing.xxl;
+  /// La largeur visible de la languette. SALLE-L14-L15 (defaut 18 du
+  /// 11/12 : « languette de 22 pt ») : 32, dans la meme cible de 48 sur 48
+  /// (la place prise dans la salle ne change pas : rien ne deborde).
+  static const double largeurVisible = AppSpacing.xxxl;
 
   /// La hauteur de la languette, celle de sa cible.
   static const double hauteur = AppTouchTarget.standard;
@@ -103,7 +105,7 @@ class LanguetteBord extends StatelessWidget {
                 child: IconTheme(
                   data: IconThemeData(
                     color: palette.coucheSalle.onBackground,
-                    size: AppSpacing.lg,
+                    size: AppSpacing.xl,
                   ),
                   child: glyphe,
                 ),

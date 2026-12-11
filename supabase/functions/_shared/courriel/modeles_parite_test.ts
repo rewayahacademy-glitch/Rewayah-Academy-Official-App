@@ -132,3 +132,34 @@ Deno.test('langue d ecriture absente : lue sur place (arabe, francais, anglais, 
   const inconnu = lu('OK', 'es')
   assertEquals([inconnu.langue, inconnu.noteLangue], ['es', undefined])
 })
+
+// COURRIELS-COMPLETS (directeur, 11/12/2026 : « elargis ta liste ») : chaque avis du quotidien (`modeles_quotidien.ts`)
+// existe dans chaque langue avec TOUTES ses variantes (aucune langue ne retombe sur une autre variante), et la variante
+// choisie suit les donnees de la notification.
+Deno.test('quotidien : chaque variante ecrite dans les cinq langues, et choisie par les donnees', async () => {
+  const { QUOTIDIEN } = await import('./modeles_quotidien.ts')
+  const cles = Object.keys(QUOTIDIEN)
+  assertEquals(cles.length, 35)
+  for (const cle of cles) {
+    assert(modelesConnus.includes(cle), `${cle} : absent du registre`)
+    const ref = Object.keys(QUOTIDIEN[cle].textes.fr).sort()
+    for (const l of ECRITES) {
+      assertEquals(Object.keys(QUOTIDIEN[cle].textes[l]).sort(), ref, `${l} ${cle} : variantes`)
+      for (const quatre of Object.values(QUOTIDIEN[cle].textes[l])) {
+        assert(quatre.every((x) => x.trim() !== ''), `${l} ${cle} : texte vide`)
+      }
+    }
+  }
+  const phrase = (m: string, d: Record<string, unknown>, l = 'fr') =>
+    JSON.stringify(rendre({ modele: m, categorie: 'classes', essentielle: false, donnees: d }, l).contenu.blocs)
+  assert(phrase('pause_repondue', { decision: 'acceptee' }).includes('est acceptée'))
+  assert(phrase('pause_repondue', { decision: 'refusee' }).includes('n’est pas acceptée'))
+  assert(phrase('capacites_changees', { invitation: true }, 'ar').includes('تدعوك الإدارة'))
+  assert(phrase('paiement_echoue', { portee: 'direction' }, 'es').includes('Un pago ha fallado'))
+  assert(phrase('creneaux_reponse_famille', { reponse: 'refusee' }, 'pt').includes('recusou'))
+  // L'arabe se lit de droite a gauche ; le lien suit la destination de la notification.
+  const r = rendre({ modele: 'creneau_contre_propose', categorie: 'inscription', essentielle: false,
+    donnees: { destination: '/tuteur/demandes' } }, 'ar').contenu
+  assertEquals(r.droiteAGauche, true)
+  assert(composer(r).html.includes('https://app.rewayahacademy.com/#/tuteur/demandes'))
+})

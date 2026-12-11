@@ -132,12 +132,12 @@ void main() {
       expect(CapacitesDirection.depuisJson('x').vide, isTrue);
     });
 
-    test('les 42 codes de l\'enum sont uniques et au bon format', () {
+    test('les 43 codes de l\'enum sont uniques et au bon format', () {
       final Set<String> codes = <String>{
         for (final CapaciteDirection c in CapaciteDirection.values) c.code,
       };
       expect(codes.length, CapaciteDirection.values.length);
-      expect(codes.length, 42);
+      expect(codes.length, 43);
       for (final String c in codes) {
         expect(RegExp(r'^[a-z]+\.[a-z_]+$').hasMatch(c), isTrue, reason: c);
       }

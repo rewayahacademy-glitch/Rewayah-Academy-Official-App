@@ -11,6 +11,7 @@ import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, 
   precisions, type Precisions, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
+import { quotidien } from './modeles_quotidien.ts'
 
 /// C4 CANDIDATS (03/12/2026) : la ligne du guide de l'enseignant, dans cette langue.
 export const GUIDE_AR: MotsGuide = {
@@ -78,6 +79,8 @@ export const MOTS_CONVERSION_REFUSEE_AR: MotsConversionRefusee = {
 }
 
 const MODELES: Record<string, Fabrique> = {
+  // COURRIELS-COMPLETS (11/12/2026) : les avis du quotidien (modeles_quotidien.ts), ecrits a la main.
+  ...quotidien('ar', avis),
   // AUDIT-FAMILLE-6 (22/11/2026) : voir modeles_fr.ts.
   admission_acceptee: (d) => {
     const c = avis(d, 'قُبل طلبك', 'أهلا بك في أكاديمية الرواية',

@@ -495,6 +495,16 @@
         "one": "One more student in the room",
         "other": "{n} more students in the room"
       },
+      "departPrenom": "{prenom} has left the room",
+      "departs(plural, param=n)": {
+        "one": "student has left the room",
+        "other": "students have left the room"
+      },
+      "presents(plural, param=n)": {
+        "zero": "No students left in the room",
+        "one": "One student in the room",
+        "other": "{n} students in the room"
+      },
       "unEleveRecite": "A student is reciting",
       "pauseQuestion": "A {minutes}-min break?",
       "oui": "Yes",
@@ -6460,6 +6470,78 @@
         "sansEnseignantDetail": "The class waits for its teacher: you can already place students in it, and no session takes place before you assign one from the class page.",
         "sansEnseignantPhrase": "The class will be created as “Waiting for a teacher”. Families of the students placed in it see “Class confirmed, teacher to come”, and no invoice is issued for this class while it waits for its first teacher."
       },
+        "dossier": {
+          "erreur": "The class record could not be read. Try again in a moment.",
+          "introuvable": "This class does not exist or no longer exists.",
+          "dateSeance": "{jour}, {heure}",
+          "aReprogrammer": "Sessions to reschedule",
+          "aReprogrammerDetail": "These sessions were postponed and have no new date yet. Times are those of this device.",
+          "seanceSansDate": "Postponed session",
+          "seancePrevue": "Postponed session: {date}",
+          "prochaines": "Upcoming sessions",
+          "aucuneProchaine": "No session planned in the next 28 days.",
+          "remplacee": "with a substitute",
+          "jourFerme": "closure day",
+          "journal": "Class log",
+          "journalVide": "No action written in this class's log yet.",
+          "refuse": "refused",
+          "motifFacultatif": "Reason (optional), written in the class log",
+          "nonConfirme": "The action is not confirmed: the server's answer did not arrive. Press again: nothing will be done twice.",
+          "gestes": {
+            "creer": "Class created",
+            "changerEnseignant": "Teacher changed",
+            "regler": "Settings changed",
+            "creneaux": "Time slots changed",
+            "fermer": "Class closed",
+            "fixerDate": "New date set",
+            "remplacant": "Substitute named",
+            "placer": "Student placed",
+            "retirer": "Student removed",
+            "autre": "Management action"
+          },
+          "changer": {
+            "action": "Change teacher",
+            "titre": "Change teacher",
+            "intro": "The class {nom} is taught by {enseignant}. The new teacher takes over its upcoming sessions; families and both teachers are notified.",
+            "envoyer": "Change teacher"
+          },
+          "regler": {
+            "action": "Class settings",
+            "titre": "Class settings",
+            "intro": "{nom}: the name, capacity and teaching language. Gender is set in \"Time slots and gender\".",
+            "champNom": "Class name",
+            "champCapacite": "Capacity",
+            "champLangue": "Teaching language",
+            "manqueNom": "The class name is missing: type it in the field.",
+            "rienAChanger": "Nothing changed: edit the name, capacity or language.",
+            "envoyer": "Apply settings"
+          },
+          "fermer": {
+            "action": "Close the class",
+            "titre": "Close {nom}",
+            "intro": "Students leave the class and its upcoming sessions are cancelled, with the reason. Families and the teacher are notified. The class stays in the history: nothing is deleted.",
+            "champNature": "Reason for closing",
+            "natureFin": "End of the class",
+            "natureFauteEleves": "Too few students",
+            "natureFusionnee": "Merged with another class",
+            "natureScindee": "Split into several classes",
+            "natureErreur": "Created by mistake",
+            "manqueNature": "Choose the reason for closing.",
+            "envoyer": "Close the class"
+          },
+          "fixer": {
+            "action": "Set the date",
+            "titre": "Set the new date",
+            "intro": "Postponed session: {date}. Choose its new date. The teacher and families are notified.",
+            "introSansDate": "Choose the new date of this session. The teacher and families are notified.",
+            "champJour": "Day",
+            "champHeure": "Time (this device's time)",
+            "manqueJour": "Choose the day of the session.",
+            "manqueHeure": "Choose the time of the session.",
+            "manqueAVenir": "This date has passed: choose a future date.",
+            "envoyer": "Set the date"
+          }
+        },
       "affecter": {
         "action": "Assign a teacher",
         "titre": "Assign a teacher",
@@ -8388,6 +8470,7 @@
         "rembSansRetour": "The money goes to the payment provider, and this refund cannot be cancelled.",
         "rembQuestion": "Refund {montant} to {prenom}?",
         "rembRien": "Nothing to give back on this payment.",
+        "rembRegleGarantie": "First month paid for a slot request, never used: it is refunded in full.",
         "rembReglePrepaiement": "Plan paid in advance: months begun are due at the normal monthly price, with no discount; the rest is returned.",
         "rembRegleDelai(param=jours)": {
           "one": "Paid less than a day ago: what was paid is returned, minus the sessions attended.",
@@ -13583,6 +13666,30 @@
     }
   },
   "suiviDemandes": {
+    "garantie": {
+      "titre": "First month",
+      "etatAPayer": "To pay",
+      "etatEnReserve": "Paid, waiting for a Class",
+      "etatAffectee": "Paid for the Class",
+      "etatARembourser": "To refund",
+      "etatRemboursee": "Refunded",
+      "montant": "Amount",
+      "aPayer": "Paying now secures your request. If no Class starts, or if you withdraw the request, the month is refunded in full.",
+      "payer": "Pay the first month",
+      "payerPour": "Pay the first month for {prenom}",
+      "titulaireSeul": "Only the account holder of the household can pay.",
+      "enReserve": "If no Class starts before {date}, or if you withdraw the request, the month is refunded in full.",
+      "enReserveSansDate": "If no Class starts, or if you withdraw the request, the month is refunded in full.",
+      "affectee": "This payment covers the first month of the Class.",
+      "aRembourser": "The administration refunds this month in full, to the payment method used.",
+      "motifRetrait": "You withdrew the request.",
+      "motifFermee": "The administration closed the request.",
+      "motifDelai": "No Class started before the planned date.",
+      "motifDouble": "This month was paid twice.",
+      "remboursee": "This month has been refunded to you.",
+      "erreur": "The payment for this request could not be read. Try again in a moment.",
+      "horsLigne": "The payment for this request can be read once the connection is back."
+    },
     "titre": "Tracking of time slot requests",
     "contexte": "Each request moves forward step by step. You are notified at each stage.",
     "carteTitre": "{dePrenom}'s time slot request",
@@ -19859,6 +19966,15 @@
       }
     },
     "codes": {
+        "langue_inconnue": "This teaching language does not exist or is no longer offered.",
+        "capacite_debutant": "A beginners' class has exactly {capacite} places.",
+        "capacite_sous_effectif": "The capacity cannot be below the number of students already in the class.",
+        "genre_invalide": "This gender is not valid for this class.",
+        "nom_deja_pris": "Another class already has this name: choose another one.",
+        "date_invalide": "This date is not valid: it must be in the future.",
+        "date_fermee": "The class has no lesson that day: a calendar closure applies to it.",
+        "date_deja_fixee": "This session already has a new date.",
+        "regle_refusee": "A server rule refuses this action. Nothing changed.",
       "classe_complete": "This class is full: choose another slot.",
       "placement_impossible": "This student cannot join this class. Choose another slot.",
       "creneaux_invalides": "This slot cannot be read: it needs as many days as the request, and a time from 0 to 23.",

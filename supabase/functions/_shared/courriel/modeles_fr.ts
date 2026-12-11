@@ -14,6 +14,7 @@ import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from '.
 import { GUIDE, GUIDE_FR } from './outils.ts'
 import { avec, avisDans, bonjour, dateLongue, type Donnees, type Fabrique, type LangueEcrite, libre, PAROLE_FR, montantLisible,
   precisions, type Precisions, quandLocal, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
+import { quotidien } from './modeles_quotidien.ts'
 
 export const RAISON: Record<string, string> = {
   compte: 'Vous recevez cet e-mail parce qu’il concerne votre compte Rewayah Academy.',
@@ -86,6 +87,8 @@ export const MOTS_CONVERSION_REFUSEE_FR: MotsConversionRefusee = {
 }
 
 export const MODELES: Record<string, Fabrique> = {
+  // COURRIELS-COMPLETS (11/12/2026) : les avis du quotidien (modeles_quotidien.ts), ecrits a la main.
+  ...quotidien('fr', avis),
   demande_recue: (d) => avis(d, 'Votre demande est bien reçue', 'Votre demande est bien reçue',
     'Nous avons reçu votre demande de créneau. La direction l’étudie et vous répond dans l’application.',
     'Suivre ma demande', '/tuteur/demandes'),

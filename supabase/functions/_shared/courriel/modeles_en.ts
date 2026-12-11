@@ -8,6 +8,7 @@ import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, 
   precisions, type Precisions, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
+import { quotidien } from './modeles_quotidien.ts'
 
 /// C4 CANDIDATS (03/12/2026) : la ligne du guide de l'enseignant, dans cette langue.
 export const GUIDE_EN: MotsGuide = {
@@ -73,6 +74,8 @@ export const MOTS_CONVERSION_REFUSEE_EN: MotsConversionRefusee = {
 }
 
 const MODELES: Record<string, Fabrique> = {
+  // COURRIELS-COMPLETS (11/12/2026) : les avis du quotidien (modeles_quotidien.ts), ecrits a la main.
+  ...quotidien('en', avis),
   demande_recue: (d) => avis(d, 'We have received your request', 'We have received your request',
     'We have received your request for a time slot. The management is reviewing it and will reply in the app.',
     'Follow my request', '/tuteur/demandes'),
