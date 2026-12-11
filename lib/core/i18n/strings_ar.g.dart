@@ -3180,7 +3180,7 @@ class _Traductions$pointSeance$ar extends Traductions$pointSeance$fr {
 	@override String get titre => 'ملخّص نهاية الحصة';
 	@override String sousTitre({required Object classe, required Object jour, required Object numero, required Object mois}) => '⁨${classe}⁩، حصة ⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩';
 	@override String get intro => 'كل الحاضرين مسجَّلون «تابَع الدرس». المس فقط من «يحتاج إلى تقوية».';
-	@override String get paieAttend => 'ما دام هذا الملخّص ناقصًا، يبقى أجر الشهر معلَّقًا. لا يستغرق أكثر من 20 ثانية.';
+	@override String get paieAttend => 'ما دام هذا الملخّص ناقصًا، يبقى راتب الشهر معلَّقًا. لا يستغرق أكثر من 20 ثانية.';
 	@override String get arretTitre => 'أين توقّف الفصل';
 	@override String get arretPage => 'صفحة المصحف';
 	@override String get arretSalle => 'الصفحة التي سجّلتها القاعة أثناء الحصة. صحّحها عند الحاجة.';
@@ -3213,15 +3213,15 @@ class _Traductions$pointSeance$ar extends Traductions$pointSeance$fr {
 	@override String get nonTenueTitre => 'الحصة لم تنتهِ بعد';
 	@override String get nonTenue => 'يُعَدّ الملخّص فور انتهاء الحصة. عُد إلى هنا بعد الدرس.';
 	@override String get aucunPresent => 'لم يحضر أي طالب نصف الحصة على الأقل. لا ملخّص مطلوب لهذه الحصة.';
-	@override String get erreur => 'تعذّرت قراءة ملخّص هذه الحصة. تحقّق من اتصالك ثم أعد المحاولة.';
+	@override String get erreur => 'تعذّرت قراءة ملخّص هذه الحصة. أعد المحاولة بعد لحظة.';
 	@override String get sansDonnees => 'ملخّص هذه الحصة';
 	@override String get refusDelai => 'انتهت مهلة التصحيح. لتغيير إجابة، اكتب إلى الإدارة.';
 	@override String get refusPresents => 'تغيّرت قائمة الحاضرين. أُعيدت قراءة الصفحة: راجع إجاباتك ثم أرسل من جديد.';
 	@override String get refusAcces => 'هذا الملخّص يخصّ معلّم الحصة. إن كنت أنت، سجّل الدخول من جديد ثم أعد المحاولة.';
-	@override String get refusReseau => 'لم يتأكّد الإرسال. تحقّق من اتصالك ثم أرسل من جديد.';
+	@override String get refusReseau => 'لم يتأكّد الإرسال. أرسل من جديد بعد لحظة.';
 	@override String aFaireLigne({required Object classe}) => 'ملخّص نهاية حصة ⁨${classe}⁩';
 	@override String get aFaireIllisible => 'تعذّرت قراءة ملخّصات نهاية الحصص المطلوبة. المس لإعادة القراءة.';
-	@override String get aTerminerAide => 'ملخّص نهاية الحصة لا يستغرق أكثر من 20 ثانية. ما دام ناقصًا، يبقى أجر الشهر معلَّقًا.';
+	@override String get aTerminerAide => 'ملخّص نهاية الحصة لا يستغرق أكثر من 20 ثانية. ما دام ناقصًا، يبقى راتب الشهر معلَّقًا.';
 	@override String get rappel => 'ملخّصات نهاية حصص تنتظر الكتابة';
 	@override late final _Traductions$pointSeance$revenus$ar revenus = _Traductions$pointSeance$revenus$ar._(_root);
 	@override late final _Traductions$pointSeance$direction$ar direction = _Traductions$pointSeance$direction$ar._(_root);
@@ -16489,7 +16489,7 @@ class _Traductions$pointSeance$revenus$ar extends Traductions$pointSeance$revenu
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'صرف الأجر بانتظار ملخّص نهاية الحصة';
+	@override String get titre => 'صرف الراتب بانتظار ملخّص نهاية الحصة';
 	@override String phrase({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.',
 		one: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّص.',
@@ -17299,7 +17299,7 @@ class _Traductions$salle$fin$enseignant$ar extends Traductions$salle$fin$enseign
 
 	// Translations
 	@override String get terminee => 'منتهية';
-	@override String get phrase => 'ملخّص نهاية الحصة بانتظارك. ما دام ناقصًا، يبقى أجر الشهر معلَّقًا.';
+	@override String get phrase => 'ملخّص نهاية الحصة بانتظارك. ما دام ناقصًا، يبقى راتب الشهر معلَّقًا.';
 	@override String get recapitulatif => 'ملخص الحصة';
 	@override String get fin => 'النهاية';
 	@override String connectes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
@@ -38145,7 +38145,7 @@ extension on TraductionsAr {
 			'salle.fin.titreGuidee' => 'انتهت الحصة.',
 			'salle.fin.retourAccueil' => 'العودة إلى الصفحة الرئيسية',
 			'salle.fin.enseignant.terminee' => 'منتهية',
-			'salle.fin.enseignant.phrase' => 'ملخّص نهاية الحصة بانتظارك. ما دام ناقصًا، يبقى أجر الشهر معلَّقًا.',
+			'salle.fin.enseignant.phrase' => 'ملخّص نهاية الحصة بانتظارك. ما دام ناقصًا، يبقى راتب الشهر معلَّقًا.',
 			'salle.fin.enseignant.recapitulatif' => 'ملخص الحصة',
 			'salle.fin.enseignant.fin' => 'النهاية',
 			'salle.fin.enseignant.connectes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'الطلاب المتصلون: ⁨${n}⁩', one: 'الحاضرون: ⁨${n}⁩', two: 'الطلاب المتصلون: ⁨${n}⁩', few: 'الطلاب المتصلون: ⁨${n}⁩', many: 'الطلاب المتصلون: ⁨${n}⁩', other: 'الحاضرون: ⁨${n}⁩', ), 
@@ -54071,7 +54071,7 @@ extension on TraductionsAr {
 			'pointSeance.titre' => 'ملخّص نهاية الحصة',
 			'pointSeance.sousTitre' => ({required Object classe, required Object jour, required Object numero, required Object mois}) => '⁨${classe}⁩، حصة ⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩',
 			'pointSeance.intro' => 'كل الحاضرين مسجَّلون «تابَع الدرس». المس فقط من «يحتاج إلى تقوية».',
-			'pointSeance.paieAttend' => 'ما دام هذا الملخّص ناقصًا، يبقى أجر الشهر معلَّقًا. لا يستغرق أكثر من 20 ثانية.',
+			'pointSeance.paieAttend' => 'ما دام هذا الملخّص ناقصًا، يبقى راتب الشهر معلَّقًا. لا يستغرق أكثر من 20 ثانية.',
 			'pointSeance.arretTitre' => 'أين توقّف الفصل',
 			'pointSeance.arretPage' => 'صفحة المصحف',
 			'pointSeance.arretSalle' => 'الصفحة التي سجّلتها القاعة أثناء الحصة. صحّحها عند الحاجة.',
@@ -54104,17 +54104,17 @@ extension on TraductionsAr {
 			'pointSeance.nonTenueTitre' => 'الحصة لم تنتهِ بعد',
 			'pointSeance.nonTenue' => 'يُعَدّ الملخّص فور انتهاء الحصة. عُد إلى هنا بعد الدرس.',
 			'pointSeance.aucunPresent' => 'لم يحضر أي طالب نصف الحصة على الأقل. لا ملخّص مطلوب لهذه الحصة.',
-			'pointSeance.erreur' => 'تعذّرت قراءة ملخّص هذه الحصة. تحقّق من اتصالك ثم أعد المحاولة.',
+			'pointSeance.erreur' => 'تعذّرت قراءة ملخّص هذه الحصة. أعد المحاولة بعد لحظة.',
 			'pointSeance.sansDonnees' => 'ملخّص هذه الحصة',
 			'pointSeance.refusDelai' => 'انتهت مهلة التصحيح. لتغيير إجابة، اكتب إلى الإدارة.',
 			'pointSeance.refusPresents' => 'تغيّرت قائمة الحاضرين. أُعيدت قراءة الصفحة: راجع إجاباتك ثم أرسل من جديد.',
 			'pointSeance.refusAcces' => 'هذا الملخّص يخصّ معلّم الحصة. إن كنت أنت، سجّل الدخول من جديد ثم أعد المحاولة.',
-			'pointSeance.refusReseau' => 'لم يتأكّد الإرسال. تحقّق من اتصالك ثم أرسل من جديد.',
+			'pointSeance.refusReseau' => 'لم يتأكّد الإرسال. أرسل من جديد بعد لحظة.',
 			'pointSeance.aFaireLigne' => ({required Object classe}) => 'ملخّص نهاية حصة ⁨${classe}⁩',
 			'pointSeance.aFaireIllisible' => 'تعذّرت قراءة ملخّصات نهاية الحصص المطلوبة. المس لإعادة القراءة.',
-			'pointSeance.aTerminerAide' => 'ملخّص نهاية الحصة لا يستغرق أكثر من 20 ثانية. ما دام ناقصًا، يبقى أجر الشهر معلَّقًا.',
+			'pointSeance.aTerminerAide' => 'ملخّص نهاية الحصة لا يستغرق أكثر من 20 ثانية. ما دام ناقصًا، يبقى راتب الشهر معلَّقًا.',
 			'pointSeance.rappel' => 'ملخّصات نهاية حصص تنتظر الكتابة',
-			'pointSeance.revenus.titre' => 'صرف الأجر بانتظار ملخّص نهاية الحصة',
+			'pointSeance.revenus.titre' => 'صرف الراتب بانتظار ملخّص نهاية الحصة',
 			'pointSeance.revenus.phrase' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', one: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّص.', two: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصتين من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', few: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصص من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', many: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', other: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', ), 
 			'pointSeance.direction.statut' => 'بانتظار الملخّص',
 			'pointSeance.direction.source' => 'ملخّص نهاية الحصة لم يُكتب',

@@ -3130,12 +3130,12 @@ class _Traductions$pointSeance$en extends Traductions$pointSeance$fr {
 	@override String get nonTenueTitre => 'The session is not over';
 	@override String get nonTenue => 'The check is done as soon as the session ends. Come back here after the class.';
 	@override String get aucunPresent => 'No student was present for at least half of the class. There is no check to do for this session.';
-	@override String get erreur => 'The check for this session could not be read. Check your connection, then try again.';
+	@override String get erreur => 'The check for this session could not be read. Try again in a moment.';
 	@override String get sansDonnees => 'The check for this session';
 	@override String get refusDelai => 'The correction period is over. To change an answer, write to the management.';
 	@override String get refusPresents => 'The list of students present has changed. The page was reloaded: check your answers, then send again.';
 	@override String get refusAcces => 'This check belongs to the session\'s teacher. If that is you, sign in again, then try again.';
-	@override String get refusReseau => 'Sending is not confirmed. Check your connection, then send again.';
+	@override String get refusReseau => 'Sending is not confirmed. Send again in a moment.';
 	@override String aFaireLigne({required Object classe}) => 'End-of-session check ${classe}';
 	@override String get aFaireIllisible => 'The end-of-session checks to write could not be read. Tap to reload.';
 	@override String get aTerminerAide => 'The end-of-session check takes less than 20 seconds. As long as it is missing, the month\'s pay waits.';
@@ -52953,12 +52953,12 @@ extension on TraductionsEn {
 			'pointSeance.nonTenueTitre' => 'The session is not over',
 			'pointSeance.nonTenue' => 'The check is done as soon as the session ends. Come back here after the class.',
 			'pointSeance.aucunPresent' => 'No student was present for at least half of the class. There is no check to do for this session.',
-			'pointSeance.erreur' => 'The check for this session could not be read. Check your connection, then try again.',
+			'pointSeance.erreur' => 'The check for this session could not be read. Try again in a moment.',
 			'pointSeance.sansDonnees' => 'The check for this session',
 			'pointSeance.refusDelai' => 'The correction period is over. To change an answer, write to the management.',
 			'pointSeance.refusPresents' => 'The list of students present has changed. The page was reloaded: check your answers, then send again.',
 			'pointSeance.refusAcces' => 'This check belongs to the session\'s teacher. If that is you, sign in again, then try again.',
-			'pointSeance.refusReseau' => 'Sending is not confirmed. Check your connection, then send again.',
+			'pointSeance.refusReseau' => 'Sending is not confirmed. Send again in a moment.',
 			'pointSeance.aFaireLigne' => ({required Object classe}) => 'End-of-session check ${classe}',
 			'pointSeance.aFaireIllisible' => 'The end-of-session checks to write could not be read. Tap to reload.',
 			'pointSeance.aTerminerAide' => 'The end-of-session check takes less than 20 seconds. As long as it is missing, the month\'s pay waits.',

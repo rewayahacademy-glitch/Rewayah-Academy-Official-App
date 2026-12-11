@@ -6053,8 +6053,8 @@ class Traductions$pointSeance$fr {
 	/// fr: 'Aucun élève n'a été présent pendant au moins la moitié du cours. Il n'y a pas de point à faire pour cette séance.'
 	String get aucunPresent => 'Aucun élève n\'a été présent pendant au moins la moitié du cours. Il n\'y a pas de point à faire pour cette séance.';
 
-	/// fr: 'Le point de cette séance n'a pas pu être lu. Vérifiez votre connexion, puis réessayez.'
-	String get erreur => 'Le point de cette séance n\'a pas pu être lu. Vérifiez votre connexion, puis réessayez.';
+	/// fr: 'Le point de cette séance n'a pas pu être lu. Réessayez dans un instant.'
+	String get erreur => 'Le point de cette séance n\'a pas pu être lu. Réessayez dans un instant.';
 
 	/// fr: 'Le point de cette séance'
 	String get sansDonnees => 'Le point de cette séance';
@@ -6068,8 +6068,8 @@ class Traductions$pointSeance$fr {
 	/// fr: 'Ce point revient à l'enseignant de la séance. Si c'est vous, reconnectez-vous puis réessayez.'
 	String get refusAcces => 'Ce point revient à l\'enseignant de la séance. Si c\'est vous, reconnectez-vous puis réessayez.';
 
-	/// fr: 'L'envoi n'est pas confirmé. Vérifiez votre connexion, puis envoyez de nouveau.'
-	String get refusReseau => 'L\'envoi n\'est pas confirmé. Vérifiez votre connexion, puis envoyez de nouveau.';
+	/// fr: 'L'envoi n'est pas confirmé. Envoyez de nouveau dans un instant.'
+	String get refusReseau => 'L\'envoi n\'est pas confirmé. Envoyez de nouveau dans un instant.';
 
 	/// fr: 'Point de fin de séance {classe}'
 	String aFaireLigne({required Object classe}) => 'Point de fin de séance ${classe}';
@@ -87691,12 +87691,12 @@ extension on Traductions {
 			'pointSeance.nonTenueTitre' => 'La séance n\'est pas terminée',
 			'pointSeance.nonTenue' => 'Le point se fait dès la fin de la séance. Revenez ici après le cours.',
 			'pointSeance.aucunPresent' => 'Aucun élève n\'a été présent pendant au moins la moitié du cours. Il n\'y a pas de point à faire pour cette séance.',
-			'pointSeance.erreur' => 'Le point de cette séance n\'a pas pu être lu. Vérifiez votre connexion, puis réessayez.',
+			'pointSeance.erreur' => 'Le point de cette séance n\'a pas pu être lu. Réessayez dans un instant.',
 			'pointSeance.sansDonnees' => 'Le point de cette séance',
 			'pointSeance.refusDelai' => 'Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.',
 			'pointSeance.refusPresents' => 'La liste des présents a changé. La page a été relue : vérifiez vos réponses, puis envoyez de nouveau.',
 			'pointSeance.refusAcces' => 'Ce point revient à l\'enseignant de la séance. Si c\'est vous, reconnectez-vous puis réessayez.',
-			'pointSeance.refusReseau' => 'L\'envoi n\'est pas confirmé. Vérifiez votre connexion, puis envoyez de nouveau.',
+			'pointSeance.refusReseau' => 'L\'envoi n\'est pas confirmé. Envoyez de nouveau dans un instant.',
 			'pointSeance.aFaireLigne' => ({required Object classe}) => 'Point de fin de séance ${classe}',
 			'pointSeance.aFaireIllisible' => 'Les points de fin de séance à écrire n\'ont pas pu être lus. Touchez pour relire.',
 			'pointSeance.aTerminerAide' => 'Le point de fin de séance prend moins de 20 secondes. Tant qu\'il manque, la paie du mois attend.',
