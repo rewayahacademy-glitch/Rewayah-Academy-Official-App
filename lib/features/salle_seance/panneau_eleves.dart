@@ -31,6 +31,7 @@ import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/bouton_outil.dart';
 import '../../core/widgets/cadre_visage.dart';
 import '../../core/widgets/pressable.dart';
+import '../../core/widgets/status_pill.dart';
 import '../foyer/photo_eleve.dart';
 import 'actions_seance.dart';
 import 'vignette_video.dart' show SignalVideo;
@@ -48,6 +49,13 @@ String libelleStatutEleve(StatutEleveSeance statut) => switch (statut) {
 /// La cle d'un inscrit dans le panneau : son identifiant d'academie ; a
 /// defaut (demonstration, sans identifiant), son prenom.
 String cleEleveSeance(EleveSeance eleve) => eleve.id ?? eleve.prenom;
+
+/// Le ton de la pastille d'un statut (SALLE-1D, F02).
+TonEtat _tonStatut(StatutEleveSeance statut) => switch (statut) {
+  StatutEleveSeance.connecte => TonEtat.succes,
+  StatutEleveSeance.pasEncoreConnecte => TonEtat.avertissement,
+  StatutEleveSeance.connexionInterrompue => TonEtat.alerte,
+};
 
 AppInkColor _encreStatut(AppPalette palette, StatutEleveSeance statut) =>
     switch (statut) {
@@ -354,7 +362,6 @@ class _EnTeteEleve extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final bool connecte = eleve.statut == StatutEleveSeance.connecte;
-    final AppInkColor encre = _encreStatut(palette, eleve.statut);
     final String statut = libelleStatutEleve(eleve.statut);
     // Verification TB-10 : en arabe a 320 x2, « Peut ecrire » etait
     // tronque en « الكتاب… » (une ligne et points de suspension). Les
@@ -365,20 +372,12 @@ class _EnTeteEleve extends StatelessWidget {
       runSpacing: AppSpacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            _Pastille(couleur: _couleurPastille(palette, eleve.statut)),
-            Ecart.hXs,
-            Flexible(
-              child: TexteSansCoupure(
-                statut,
-                style: (connecte ? encre : palette.inkMuted).applyTo(
-                  _styleFiche(context),
-                ),
-              ),
-            ),
-          ],
+        // SALLE-1D (F02) : le statut de l'eleve est LA pastille du produit
+        // (`StatusPill`), la meme que celle de la salle et du cahier.
+        StatusPill(
+          key: ValueKey<String>('statut-${cleEleveSeance(eleve)}'),
+          libelle: statut,
+          ton: _tonStatut(eleve.statut),
         ),
         // RESEAU-ELEVES (directeur, 11/11/2026) : le reseau de l'eleve,
         // les memes barres que la video (`SignalVideo`) : nombre de

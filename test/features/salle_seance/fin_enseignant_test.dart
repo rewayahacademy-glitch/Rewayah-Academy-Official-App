@@ -199,7 +199,7 @@ void main() {
           '2 élèves connectés',
           'sur 3 inscrits',
           'Cahier de transmission',
-          'Cahier de transmission à compléter',
+          'À compléter',
           'Ouvrir le cahier de transmission',
           'Revenir à ma journée',
         ]) {

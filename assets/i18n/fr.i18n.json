@@ -1015,7 +1015,7 @@
         "inscrits": "sur {n} inscrits",
         "unInscrit": "sur {n} inscrit",
         "cahierSeance": "Cahier de transmission",
-        "cahierACompleter": "Cahier de transmission à compléter",
+        "cahierACompleter": "À compléter",
         "ouvrirCahier": "Ouvrir le cahier de transmission",
         "revenirJournee": "Revenir à ma journée",
         "recharge1": {
@@ -1052,6 +1052,13 @@
     "retireDetail": "Vous pourrez revenir quand votre enseignant vous aura réadmis. Touchez alors «\u00a0Réessayer\u00a0».",
     "ouverteAilleurs": "Ce compte est déjà dans la salle sur un autre appareil",
     "ouverteAilleursDetail": "Quittez la salle sur l'autre appareil, ou touchez «\u00a0Réessayer\u00a0» pour la rejoindre ici\u00a0: l'autre appareil sortira de la salle.",
+    "apresFin": {
+      "titreEnseignant": "Le cahier de transmission vous attend",
+      "detailEnseignant": "Il est prêt avec les informations de la séance.",
+      "titreEleve": "Vous pouvez quitter la salle",
+      "titreEleveTutoie": "Tu peux quitter la salle",
+      "detailEleve": "Merci d'avoir suivi la séance."
+    },
     "fermeture": {
       "sansEnseignantTitre": "Votre enseignant n'est plus dans la salle",
       "sansEnseignantTitreTutoie": "Ton enseignant n'est plus dans la salle",
@@ -2730,11 +2737,12 @@
   "eleveConnexion": {
     "entrerCode": "J'ai un code",
     "scanner": "Scanner le carré",
-    "choisirProfil": "Qui es-tu\u00a0?",
+    "choisirProfil": "Qui apprend aujourd'hui\u00a0?",
     "profils": {
       "phrase": "Touche ton prénom pour continuer.",
       "ajouter": "Ajouter un profil sur cet appareil",
       "ajouterLegende": "Avec le code affiché par le tuteur",
+      "tuteur": "Je suis le tuteur",
       "profilLibelle": "Continuer en tant {quePrenom}",
       "videTitre": "Aucun profil sur cet appareil",
       "vide": "Pour utiliser cet appareil, le tuteur doit afficher un nouveau code sur son propre appareil.",
@@ -11178,7 +11186,7 @@
     "cahier": {
       "titre": "Cahier de transmission",
       "obligatoire": "Obligatoire",
-      "sousTitre": "Obligatoire après chaque séance",
+      "sousTitre": "Après chaque séance",
       "description": "Notez où en est chaque élève (sourate, verset, règle travaillée). Si un autre enseignant vous remplace, il reprend exactement là où la séance s'est arrêtée.",
       "duree": "{minutes} min de cours",
       "dureeEtInterruption": "{minutes} min de cours, dont {interruption} min d'interruption",
@@ -11241,7 +11249,10 @@
       "exceptionSucces": "Exception consignée. Elle partira avec le cahier de transmission.",
       "exceptionErreur": "L'exception n'a pas pu être consignée.",
       "exceptionHorsLigne": "Sans réseau, une exception ne peut pas être confirmée. Le cahier de transmission, lui, part quand même.",
-      "aValider": "À valider",
+      "premierException": "Regardez d'abord l'élève signalé, puis validez.",
+      "premierExceptions": "Regardez d'abord les élèves signalés, puis validez.",
+      "premierReprise": "Indiquez d'abord où la classe s'est arrêtée, puis validez.",
+      "premierValider": "Tout est prêt\u00a0: validez le cahier de transmission.",
       "statutPresents": "Présents {nombre}",
       "statutAbsents": "Absents {nombre}",
       "statutEnRetard": "En retard {nombre}",
@@ -11476,6 +11487,9 @@
       "revue": "Ouvrir la revue de la classe",
       "elevesTitre": "Élèves",
       "preparationTitre": "À préparer",
+      "cahierTitre": "Dernier cahier de transmission",
+      "cahierEnvoye": "Envoyé",
+      "cahierAttendu": "À compléter",
       "supportPrevu": "Support prévu",
       "positionReprise": "Position de reprise",
       "objectif": "Objectif",

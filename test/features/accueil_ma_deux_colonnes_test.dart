@@ -149,20 +149,27 @@ double _largeurUtile(WidgetTester tester) => tester
 Rect _rect(WidgetTester tester, String texte) =>
     tester.getRect(find.text(texte));
 
-/// Deux colonnes : la rangee existe ; « Avant le prochain cours » et « Lire
-/// le Coran » partent a la meme hauteur, les taches au debut de la ligne de
-/// lecture, le Coran a sa fin ; l'aide sous le Coran.
+/// Deux colonnes (L9, 11/12/2026) : la Classe a gauche (sa seance, puis
+/// « Lire le Coran » et l'aide), « Avant le prochain cours » a droite, au
+/// meme niveau que « Prochaine seance ». Le Coran est sous la seance, l'aide
+/// sous le Coran.
 void _verifierDeuxColonnes(WidgetTester tester, TextDirection sens) {
   expect(find.byKey(AccueilAccessibilite.cleDeuxColonnes), findsOneWidget);
+  final Rect seance = _rect(tester, t.accessibilite.accueil.prochaineSeance);
   final Rect taches = _rect(tester, LibellesGroupe.avantProchainCours);
   final Rect coran = _rect(tester, t.accessibilite.accueil.lireCoran);
   final Rect aide = _rect(tester, t.accessibilite.accueil.aide);
-  expect(coran.top, lessThan(taches.bottom), reason: 'Coran a cote');
+  expect(
+    (taches.top - seance.top).abs(),
+    lessThan(2),
+    reason: 'les taches partent a cote de la seance',
+  );
   if (sens == TextDirection.ltr) {
-    expect(coran.left, greaterThan(taches.right));
+    expect(taches.left, greaterThan(coran.right));
   } else {
-    expect(coran.right, lessThan(taches.left));
+    expect(taches.right, lessThan(coran.left));
   }
+  expect(coran.top, greaterThan(seance.bottom), reason: 'Coran sous la seance');
   expect(aide.top, greaterThan(coran.bottom), reason: 'aide en dernier');
 }
 

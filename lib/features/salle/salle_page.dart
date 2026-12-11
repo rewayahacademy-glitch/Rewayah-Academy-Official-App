@@ -149,6 +149,7 @@ import 'fin_seance_salle.dart';
 import 'memoire_page_classe.dart';
 import 'page_classe.dart';
 import 'passage_second_appareil.dart';
+import 'pilote_fin_seance.dart';
 import 'position_reprise.dart';
 import 'preparation_eleve.dart';
 import 'preparation_enseignant.dart';
@@ -506,7 +507,31 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     _seanceSuivie?.removeListener(_seanceChange);
     _seanceSuivie = s;
     s?.addListener(_seanceChange);
+    // SALLE-1D (F01) : la fin de la seance se suit sur le pilote de l'appel.
+    _piloteFinSuivi?.removeListener(_finChangee);
+    _piloteFinSuivi = s?.finSeance;
+    _piloteFinSuivi?.addListener(_finChangee);
+    _apresLaFin =
+        _piloteFinSuivi?.phase != null &&
+        _piloteFinSuivi!.phase != PhaseFinSalle.avant;
     if (redessiner && mounted) setState(() {});
+  }
+
+  /// SALLE-1D (F01) : le pilote de la fin suivi par la page.
+  PiloteFinSeance? _piloteFinSuivi;
+
+  /// SALLE-1D (F01) : la fin prevue est passee (`finie`, l'avertissement, le
+  /// compte a rebours ou la coupure). Jamais devine : tant que le serveur
+  /// n'a pas servi l'heure de la fin, la phase reste `avant`.
+  bool _apresLaFin = false;
+
+  void _finChangee() {
+    final PiloteFinSeance? pilote = _piloteFinSuivi;
+    if (pilote == null || !mounted) return;
+    final bool apres = pilote.phase != PhaseFinSalle.avant;
+    if (apres == _apresLaFin) return;
+    _apresLaFin = apres;
+    _seanceChange();
   }
 
   void _seanceChange() {
@@ -958,6 +983,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // (salle reduite), seule celle de la page seule meurt avec elle.
     _seanceSuivie?.removeListener(_seanceChange);
     _seanceSuivie = null;
+    _piloteFinSuivi?.removeListener(_finChangee);
+    _piloteFinSuivi = null;
     _seanceLocale?.arreterSonnerie();
     _libererSeanceLocale();
     RelaisRappelSalle.retirer(_envoyerRappel);
@@ -1478,7 +1505,15 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   ///
   /// [confirme] : la question a deja ete posee (le dock de la salle de
   /// seance, `confirmerQuitterSeance`).
-  Future<void> _quitter(VueSalle vue, {bool confirme = false}) async {
+  ///
+  /// [apresLaFin] (SALLE-1D, F01) : la fin prevue est passee et la scene le
+  /// dit : l'enseignant va droit au cahier de transmission, sans l'ecran de
+  /// recapitulatif entre les deux ; l'eleve lit « La seance est terminee. ».
+  Future<void> _quitter(
+    VueSalle vue, {
+    bool confirme = false,
+    bool apresLaFin = false,
+  }) async {
     if (vue.role == RoleSalle.controleur) {
       return _quitterControle();
     }
@@ -1528,6 +1563,17 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       return;
     }
     if (fin != null) {
+      // SALLE-1D (F01) : apres la fin, un seul toucher mene au cahier ; si
+      // le cahier ne peut pas s'ouvrir, l'ecran de fin le dit.
+      if (apresLaFin &&
+          cheminCahierOuvrable(
+                GoRouter.of(context).configuration,
+                widget.seanceId,
+              ) !=
+              null) {
+        _ouvrirCahier();
+        return;
+      }
       // CLV-10 d'abord, puis le cahier : « Ouvrir le cahier » (`_ouvrirCahier`).
       setState(() => _finEnseignant = fin);
       return;
@@ -1539,7 +1585,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (eleveSorti) {
       // CLV-09 : « Vous avez quitte la seance. » (guidee : « La seance est
       // terminee. »), puis le retour a la racine de son role.
-      setState(() => _sortieEleve = IssueSeance.quittee);
+      setState(
+        () => _sortieEleve = apresLaFin
+            ? IssueSeance.terminee
+            : IssueSeance.quittee,
+      );
       return;
     }
     _rentrer();
@@ -1923,6 +1973,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   void _veillerEnseignant(List<ParticipantSalle> liste) {
     if (_acces?.role != AccesSalle.roleEleve) return;
     if (!liste.any((ParticipantSalle p) => p.estLocal)) return;
+    // SALLE-1D (F01) : la seance est finie, plus personne n'est attendu.
+    if (_apresLaFin) return;
     final AnnonceGeste? annonce = _veille.observer(
       enseignantPresent: enseignantDansLaSalle(liste),
       // Seul dans la salle, la scene d'attente dit deja « Votre professeur
@@ -2534,6 +2586,27 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             !seance.eleves.any(
               (EleveSeance e) => e.statut == StatutEleveSeance.connecte,
             ),
+        // SALLE-1D (F01) : la fin prevue est passee ; seul dans la salle, la
+        // scene dit la fin et n'attend plus personne. L'enseignant ouvre le
+        // cahier d'un toucher ; l'eleve quitte la salle.
+        apresLaFin:
+            _apresLaFin &&
+            (vue.role == RoleSalle.enseignant || vue.role == RoleSalle.eleve),
+        actionApresFin: !_apresLaFin
+            ? null
+            : vue.role == RoleSalle.enseignant
+            ? (
+                libelle: t.salle.fin.enseignant.ouvrirCahier,
+                onPress: () =>
+                    unawaited(_quitter(vue, confirme: true, apresLaFin: true)),
+              )
+            : vue.role == RoleSalle.eleve
+            ? (
+                libelle: t.salle.quitterLeCours,
+                onPress: () =>
+                    unawaited(_quitter(vue, confirme: true, apresLaFin: true)),
+              )
+            : null,
         tutoie: _tutoieSalle,
         recitant: recitant,
         sceneVideo: sceneVideo,

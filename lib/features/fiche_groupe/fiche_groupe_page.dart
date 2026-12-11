@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/service_groupes.dart' show TypePublicGroupe;
 import '../../core/communications/modeles_communication.dart';
+import '../../core/domain/enums.dart' show StatutSeance;
 import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/service_enseignant.dart';
 import '../../core/fraicheur/classe_disparue.dart';
@@ -694,6 +695,26 @@ class _Seance extends ConsumerWidget {
       );
 }
 
+/// SALLE-1D (F04) : la derniere seance terminee de la Classe [groupeId], dont
+/// le cahier est depose, couvert par la semaine ou attendu ; `null` sans seance de ce genre.
+SeanceEnseignant? _derniereATransmettre(
+  List<SeanceEnseignant>? seances,
+  String groupeId,
+) {
+  SeanceEnseignant? retenue;
+  for (final SeanceEnseignant s in seances ?? const <SeanceEnseignant>[]) {
+    if (s.groupeId != groupeId || s.aCreer) continue;
+    // Seule une seance terminee a un cahier : jamais une seance a venir.
+    final bool terminee =
+        s.statut == StatutSeance.terminee ||
+        s.statut == StatutSeance.eleveAbsent ||
+        s.statut == StatutSeance.incidentTechnique;
+    if (!terminee) continue;
+    if (retenue == null || s.fin.isAfter(retenue.fin)) retenue = s;
+  }
+  return retenue;
+}
+
 /// La preparation de la prochaine seance : support prevu, position de
 /// reprise, objectif. Aucun lien « Modifier » : aucune destination d'edition
 /// n'existe encore.
@@ -710,6 +731,19 @@ class _Preparation extends ConsumerWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
 
+    // SALLE-1D (F04) : la transmission de la derniere seance de la Classe,
+    // lue sur les seances de l'enseignant (le serveur dit si son cahier est
+    // depose) ; « En attente d'envoi » tant qu'il reste sur cet appareil.
+    final SeanceEnseignant? derniere = _derniereATransmettre(
+      ref.watch(seancesEnseignantProvider).value,
+      groupeId,
+    );
+    final String? transmission = derniere == null
+        ? null
+        : derniere.attendSonCahier
+        ? t.enseignant.ficheGroupe.cahierAttendu
+        : t.enseignant.ficheGroupe.cahierEnvoye;
+
     final List<(String, String?)> candidates = <(String, String?)>[
       (t.enseignant.ficheGroupe.supportPrevu, preparation?.supportPrevu),
       (
@@ -721,6 +755,7 @@ class _Preparation extends ConsumerWidget {
             },
       ),
       (t.enseignant.ficheGroupe.objectif, preparation?.objectif),
+      (t.enseignant.ficheGroupe.cahierTitre, transmission),
     ];
     final List<(String, String)> lignes = <(String, String)>[
       for (final (String libelle, String? valeur) in candidates)
