@@ -2,7 +2,7 @@
 import { assert, assertEquals, assertThrows } from 'jsr:@std/assert@1'
 import { composer } from './gabarit.ts'
 import { contenuPour, modelesConnus } from './modeles.ts'
-import { htmlAuth, LANGUES_AUTH, MODELES_AUTH, MODELES_AUTH_LANGUES, sujetAuth, sujetsAuthTexte } from './auth_modeles.ts'
+import { htmlAuth, LANGUES_AUTH, MODELES_AUTH, MODELES_AUTH_LANGUES, NOTIFICATIONS_AUTH, sujetAuth, sujetsAuthTexte, VARIABLE_AUTH } from './auth_modeles.ts'
 import { FRANCAIS, LANGUES } from './modeles.ts'
 import { VILLES_FUSEAU_AR, VILLES_FUSEAU_FR, villeDuFuseau } from './villes_fuseau.ts'
 
@@ -98,7 +98,7 @@ Deno.test('modeles Auth : a jour et porteurs des variables Supabase', () => {
   for (const nom of Object.keys(MODELES_AUTH)) {
     const fichier = Deno.readTextFileSync(new URL(`../../../templates/${nom}.html`, import.meta.url))
     assertEquals(fichier, htmlAuth(nom) + '\n', `${nom} : relancer supabase/templates/generer.ts`)
-    assert(fichier.includes(nom === 'reauthentication' ? '{{ .Token }}' : '{{ .ConfirmationURL }}'), nom)
+    assert(fichier.includes(VARIABLE_AUTH[nom]), nom)
     // Une branche par langue ecrite, le francais en repli, fichier raisonnable.
     for (const l of LANGUES_AUTH) assert(fichier.includes(`eq $l "${l}"`) && fichier.includes(`lang="${l}"`), `${nom} ${l}`)
     assert(fichier.includes('{{ else }}<!doctype html><html lang="fr"') && fichier.endsWith('{{ end }}\n'), nom)
@@ -109,13 +109,13 @@ Deno.test('modeles Auth : a jour et porteurs des variables Supabase', () => {
   }
 })
 
-Deno.test('modeles Auth : chaque langue a les six messages, sans francais restant', () => {
+Deno.test('modeles Auth : chaque langue a les treize messages, sans francais restant', () => {
   for (const l of LANGUES_AUTH) {
     assertEquals(Object.keys(MODELES_AUTH_LANGUES[l]).sort(), Object.keys(MODELES_AUTH).sort(), l)
     for (const [nom, c] of Object.entries(MODELES_AUTH_LANGUES[l])) {
       const { html, texte } = composer(c)
       assert(html.includes(`lang="${l}"`) && html.includes(l === 'ar' ? 'dir="rtl"' : 'dir="ltr"'), `${nom} ${l}`)
-      assert(texte.includes(nom === 'reauthentication' ? '{{ .Token }}' : '{{ .ConfirmationURL }}'), `${nom} ${l}`)
+      assert(texte.includes(VARIABLE_AUTH[nom]), `${nom} ${l}`)
       if (l !== 'ar') assert(!/Bonjour|Vous recevez|Copiez|valable/.test(texte), `${nom} ${l} : du francais reste`)
     }
   }
@@ -797,6 +797,27 @@ Deno.test('PE-A1 : le nom du formulaire n est cite que dans sa propre ecriture',
   assert(!avec('Enseignants 2026', 'ar').includes('Enseignants'), avec('Enseignants 2026', 'ar'))
   assert(avec('استمارة المعلمين', 'ar').includes('«استمارة المعلمين»'), avec('استمارة المعلمين', 'ar'))
   for (const l of ['en', 'es', 'pt']) assert(!avec('Enseignants 2026', l).includes('Enseignants'), l)
+})
+
+Deno.test('COURRIELS-COMPLETS : les sept courriels de securite de Supabase Auth, avec leurs variables', () => {
+  assertEquals(Object.keys(MODELES_AUTH).length, 13)
+  assertEquals(Object.keys(VARIABLE_AUTH).sort(), Object.keys(MODELES_AUTH).sort())
+  const attendues: Record<string, string[]> = {
+    password_changed_notification: ['{{ .Email }}'],
+    email_changed_notification: ['{{ .OldEmail }}', '{{ .Email }}'],
+    phone_changed_notification: ['{{ .OldPhone }}', '{{ .Phone }}'],
+    identity_linked_notification: ['{{ .Provider }}'], identity_unlinked_notification: ['{{ .Provider }}'],
+    mfa_factor_enrolled_notification: ['{{ .FactorType }}'], mfa_factor_unenrolled_notification: ['{{ .FactorType }}'],
+  }
+  for (const nom of NOTIFICATIONS_AUTH) {
+    const fichier = htmlAuth(nom)
+    for (const v of attendues[nom]) {
+      // Chaque langue porte la variable : cinq fois au moins dans le fichier.
+      assert(fichier.split(v).length - 1 >= 5, `${nom} : ${v}`)
+    }
+    // Aucun lien a usage unique dans un avis de securite.
+    assert(!fichier.includes('.ConfirmationURL') && !fichier.includes('.Token'), nom)
+  }
 })
 
 Deno.test('PE-A1 : sujets Auth, une ligne par message ramifiee par langue, fichier a jour, aucun caractere echappe', () => {
