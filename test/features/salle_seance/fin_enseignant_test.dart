@@ -120,9 +120,9 @@ PresenceParticipant _ligne(
 void main() {
   group('CLV-10 : retours de relecture T7', () {
     test('0 et 1 au singulier, puis pluriel', () {
-      expect(libelleConnectes(0), '0 élève connecté');
-      expect(libelleConnectes(1), '1 élève connecté');
-      expect(libelleConnectes(2), '2 élèves connectés');
+      expect(libelleConnectes(0), '0 élève présent');
+      expect(libelleConnectes(1), '1 élève présent');
+      expect(libelleConnectes(2), '2 élèves présents');
       expect(libelleInscrits(0), 'sur 0 inscrit');
       expect(libelleInscrits(3), 'sur 3 inscrits');
     });
@@ -196,7 +196,7 @@ void main() {
           // HEURE-PROFIL : sans fuseau de profil lu (ce test), l'heure est
           // celle de l'appareil, et l'ecran le dit.
           '18:45 · Heure de cet appareil',
-          '2 élèves connectés',
+          '2 élèves présents',
           'sur 3 inscrits',
           'Cahier de transmission',
           'À compléter',
@@ -210,7 +210,8 @@ void main() {
         // Aucune mention d'enregistrement, aucune presence au sens J3.
         expect(find.text(t.salle.bandeauPermanent), findsNothing);
         expect(find.textContaining('bsent'), findsNothing);
-        expect(find.textContaining('résent'), findsNothing);
+        // SALLE-1E (21) : apres la fin, « Present » dit l'etat (les chiffres
+        // viennent de la liste du serveur) ; « absent » reste exclu ici.
         expect(find.textContaining('Foyer'), findsNothing);
         final bool desktop = taille.key == 'desktop';
         // En-tete « Terminee » et rail : desktop seulement (images).
@@ -307,7 +308,7 @@ void main() {
         ],
       );
       await _monterFin(tester, const Size(1440, 900), vue: vue);
-      expect(find.text('1 élève connecté'), findsOneWidget);
+      expect(find.text('1 élève présent'), findsOneWidget);
       expect(find.text('sur 4 inscrits'), findsOneWidget);
       expect(vue.connectesAuMoinsUneFois, 1);
       expect(vue.inscrits, vue.eleves.length);
@@ -340,7 +341,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ResultatSeance), findsOneWidget);
       expect(find.byKey(_recap), findsNothing);
-      expect(find.textContaining('connecté'), findsNothing);
+      expect(find.textContaining('présent'), findsNothing);
     });
   });
 

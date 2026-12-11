@@ -835,9 +835,11 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
       for (final AppareilEssai a in _appareils)
         if (a.camera) a,
     ];
+    // SALLE-1E (8) : un haut-parleur ou un ecouteur est une sortie, pas un
+    // micro : « Changer de micro » ne les propose plus.
     final List<AppareilEssai> micros = <AppareilEssai>[
       for (final AppareilEssai a in _appareils)
-        if (!a.camera) a,
+        if (!a.camera && !estSortieAudio(a.libelle)) a,
     ];
     // E03 : « Camera avant », « Haut-parleur », jamais « camera 1, facing
     // front ».
@@ -1025,6 +1027,10 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                     actions: <EntreeAction>[
                       for (int i = 0; i < cameras.length; i++)
                         EntreeAction(
+                          // SALLE-1E (8) : une coche sur l'appareil choisi.
+                          icone: cameras[i].id == pistes.cameraId
+                              ? AppIcons.succes
+                              : null,
                           libelle: nomsCameras[i],
                           onChoix: () =>
                               unawaited(_ouvrirEssai(cameraId: cameras[i].id)),
@@ -1038,6 +1044,9 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                     actions: <EntreeAction>[
                       for (int i = 0; i < micros.length; i++)
                         EntreeAction(
+                          icone: micros[i].id == pistes.microId
+                              ? AppIcons.succes
+                              : null,
                           libelle: nomsMicros[i],
                           onChoix: () =>
                               unawaited(_ouvrirEssai(microId: micros[i].id)),
@@ -1171,10 +1180,16 @@ class _NiveauMicro extends StatelessWidget {
       label: titre,
       child: ClipRRect(
         borderRadius: AppRadius.arrondiXs,
+        // SALLE-1E (27) : un rail contraste (filet fort sur fond creux), plus
+        // haut : sur la carte il disparaissait.
         child: SizedBox(
-          height: AppSpacing.sm,
-          child: ColoredBox(
-            color: palette.surfaceCanvas.background,
+          height: AppSpacing.md,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: palette.surfaceSunken.background,
+              border: Border.fromBorderSide(palette.borderStrong.asBorderSide()),
+              borderRadius: AppRadius.arrondiXs,
+            ),
             child: ValueListenableBuilder<double>(
               valueListenable: niveau,
               builder: (BuildContext context, double valeur, Widget? _) =>

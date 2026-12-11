@@ -99,7 +99,16 @@ void main() {
           expect(find.byType(PanneauEleves), findsNothing);
           expect(find.byType(PanneauSeance), findsNothing);
           expect(find.text(t.salle.seance.eleves), findsNothing);
-          expect(find.text(t.salle.seance.statut.connecte), findsNothing);
+          // SALLE-1E (21) : « En ligne » est aussi le mot de la connexion ; on
+          // cherche les pastilles de statut du panneau (cle `statut-...`).
+          expect(
+            find.byWidgetPredicate(
+              (Widget w) =>
+                  w.key is ValueKey<String> &&
+                  (w.key! as ValueKey<String>).value.startsWith('statut-'),
+            ),
+            findsNothing,
+          );
           expect(find.text(t.tc.classe.fiche.aReprendre), findsNothing);
         });
       }

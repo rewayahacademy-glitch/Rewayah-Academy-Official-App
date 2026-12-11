@@ -30,6 +30,23 @@ String nettoyerLibelleAppareil(String libelle) {
   return net.trim();
 }
 
+/// SALLE-1E (8) : vrai quand le libelle est celui d'une SORTIE (haut-parleur,
+/// ecouteur de telephone) : ce n'est pas un micro, il n'a pas sa place dans
+/// « Changer de micro ». Le choix de la sortie son est un autre reglage du
+/// systeme (non branche ici).
+bool estSortieAudio(String libelle) => _contient(
+  nettoyerLibelleAppareil(libelle),
+  <String>[
+    'speakerphone',
+    'speaker',
+    'haut-parleur',
+    'haut parleur',
+    'earpiece',
+    'ecouteur',
+    'écouteur',
+  ],
+);
+
 /// Le nom lisible d'un appareil de [camera] (vrai) ou de micro (faux), ou
 /// `null` quand le libelle n'en dit rien de plus que son rang.
 String? _nomLisible(String libelle, {required bool camera}) {

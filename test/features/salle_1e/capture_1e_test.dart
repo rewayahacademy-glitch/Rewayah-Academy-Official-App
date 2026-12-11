@@ -9,7 +9,6 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 
 import '../../capture/outil_capture.dart';
-import '../../support/harnais.dart';
 import '../../support/mushaf_15l.dart' show chargerPoliceMadina15;
 import '../../support/scene_salle.dart';
 

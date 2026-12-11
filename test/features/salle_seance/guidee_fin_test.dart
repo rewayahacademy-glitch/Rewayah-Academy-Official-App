@@ -422,7 +422,7 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         expect(find.text('La séance est terminée.'), findsNothing);
-        expect(find.text('Vous avez quitté la séance.'), findsOneWidget);
+        expect(find.text('Tu as quitté la séance.'), findsOneWidget);
         expect(find.byKey(ResultatSeance.revenirKey), findsOneWidget);
         final EcranResultat ecran = tester.widget<EcranResultat>(
           find.byType(EcranResultat),

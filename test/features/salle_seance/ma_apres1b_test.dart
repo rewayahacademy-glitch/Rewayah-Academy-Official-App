@@ -103,7 +103,7 @@ void main() {
   });
 
   testWidgets('MA-APRES-1b : vraie salle, Classe de forme production (sans '
-      'horloge), travail non branche : non relie et phrase neutre', (
+      'horloge), travail non branche : rien n\'est dit de non relie, phrase neutre', (
     WidgetTester tester,
   ) async {
     await quitterLaSalleMa(
@@ -113,11 +113,12 @@ void main() {
     );
     expect(find.byType(ApresSeanceAccessibilite), findsOneWidget);
     _jamaisPasProgrammee();
+    // SALLE-1E (28) : « pas encore relie » n'est plus dit a l'eleve.
     expect(
       find.byKey(ApresSeanceAccessibilite.cleTravailNonRelie),
-      findsOneWidget,
+      findsNothing,
     );
-    expect(find.text(t.tc.parcours.avant.nonBranche), findsOneWidget);
+    expect(find.text(t.tc.parcours.avant.nonBranche), findsNothing);
     expect(find.text(t.accessibilite.apres.prochaineInconnue), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

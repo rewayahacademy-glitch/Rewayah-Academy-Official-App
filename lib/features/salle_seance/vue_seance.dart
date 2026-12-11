@@ -1271,10 +1271,7 @@ class VueSeance {
 
   /// Le texte de la mention d'enregistrement, ou `null` (non confirme, fin).
   String? get texteMention {
-    // SALLE-1E (11) : « Visite de controle possible » n'est plus montree a
-    // l'eleve ni a l'enfant ; l'enseignant la garde (forme en attente de la
-    // decision du directeur).
-    if (!enregistrementConfirme || estFinie || !_enseignant) return null;
+    if (!enregistrementConfirme || estFinie) return null;
     return t.salle.bandeauPermanent;
   }
 

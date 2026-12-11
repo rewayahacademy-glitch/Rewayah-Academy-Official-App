@@ -600,8 +600,11 @@ class DockSeance extends StatelessWidget {
     // geste de sortie : un enfant seul ne doit pas laisser l'appel ouvert
     // sans le voir.
     // SALLE-1E (14) : apres la fin, une seule facon de sortir.
+    // SALLE-1E (15) : l'eleve n'a pas une fleche sans mot dans sa barre ;
+    // « Reduire » lui est propose par la question de « Quitter ».
     if (reduire == null ||
         vue.apresLaFin ||
+        (!nommee && vue.role == RoleSeance.eleve) ||
         rond ||
         !avecReduire ||
         vue.role == RoleSeance.guidee) {

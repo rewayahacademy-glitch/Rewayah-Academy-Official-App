@@ -41,7 +41,10 @@ class LanguetteBord extends StatelessWidget {
   });
 
   /// La largeur visible de la languette.
-  static const double largeurVisible = AppSpacing.xxl;
+  ///
+  /// SALLE-1E (18) : 44 de large (elle en faisait 24) : la cible se voit en
+  /// entier, jamais une fine bande collee au bord.
+  static const double largeurVisible = AppTouchTarget.standard - 4;
 
   /// La hauteur de la languette, celle de sa cible.
   static const double hauteur = AppTouchTarget.standard;
