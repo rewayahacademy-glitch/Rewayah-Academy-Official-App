@@ -4151,8 +4151,8 @@ class _Traductions$connexion$integre$en extends Traductions$connexion$integre$fr
 
 	// Translations
 	@override String get avantTitre => 'Stay on this page';
-	@override String get avantPhrase => 'You are inside an app (Facebook, Instagram…). The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, where your answers are not.';
-	@override String get avantPhraseConnexion => 'You are inside an app (Facebook, Instagram…). The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, which would not sign you in here.';
+	@override String get avantPhrase => 'You are inside an app (Facebook, Instagram…). The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, where your answers are not. To sign in with Google, open this page in your browser (Chrome, Safari): menu, then “Open in browser”.';
+	@override String get avantPhraseConnexion => 'You are inside an app (Facebook, Instagram…). The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, which would not sign you in here. To sign in with Google, open this page in your browser (Chrome, Safari): menu, then “Open in browser”.';
 	@override String get apresTitre => 'Enter the code here, not the link';
 	@override String get apresPhrase => 'Open the message, copy the 6-digit code, then come back to this page. The link in the message would open in another browser, where your answers are not.';
 	@override String get apresPhraseConnexion => 'Open the message, copy the 6-digit code, then come back to this page. The link in the message would open in another browser, which would not sign you in here.';
@@ -36341,8 +36341,8 @@ extension on TraductionsEn {
 			'connexion.lienEnvoye' => 'Link sent',
 			'connexion.lienEnvoyeDetail' => ({required Object courriel}) => 'Open the message sent to ${courriel}, then follow the link. You can leave this page open.',
 			'connexion.integre.avantTitre' => 'Stay on this page',
-			'connexion.integre.avantPhrase' => 'You are inside an app (Facebook, Instagram…). The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, where your answers are not.',
-			'connexion.integre.avantPhraseConnexion' => 'You are inside an app (Facebook, Instagram…). The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, which would not sign you in here.',
+			'connexion.integre.avantPhrase' => 'You are inside an app (Facebook, Instagram…). The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, where your answers are not. To sign in with Google, open this page in your browser (Chrome, Safari): menu, then “Open in browser”.',
+			'connexion.integre.avantPhraseConnexion' => 'You are inside an app (Facebook, Instagram…). The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, which would not sign you in here. To sign in with Google, open this page in your browser (Chrome, Safari): menu, then “Open in browser”.',
 			'connexion.integre.apresTitre' => 'Enter the code here, not the link',
 			'connexion.integre.apresPhrase' => 'Open the message, copy the 6-digit code, then come back to this page. The link in the message would open in another browser, where your answers are not.',
 			'connexion.integre.apresPhraseConnexion' => 'Open the message, copy the 6-digit code, then come back to this page. The link in the message would open in another browser, which would not sign you in here.',

@@ -35,30 +35,64 @@ final Provider<bool> persistanceBrouillonProvider = Provider<bool>(
   (Ref _) => false,
 );
 
+/// Les reponses du brouillon sous forme de JSON : ce qu'on garde sur
+/// l'appareil, et ce que le serveur garde pour la personne connectee
+/// (R-03, `inscription_brouillon_ecrire`). Jamais la case de confidentialite.
+Map<String, Object?> brouillonVersJson(BrouillonInscription b) =>
+    <String, Object?>{
+      'usage': b.usage?.name,
+      'prenom': b.prenom,
+      'nom': b.nom,
+      'nomLatin': b.nomLatin,
+      'genre': b.genre?.valeurSql,
+      'parentSuitDesCours': b.parentSuitDesCours,
+      'paysTelephone': b.paysTelephone,
+      'numeroTelephone': b.numeroTelephone,
+      'sansCode': b.sansCode,
+    };
+
+/// Vrai quand rien n'a encore ete saisi ni choisi.
+bool brouillonVide(BrouillonInscription b) =>
+    b.usage == null &&
+    b.prenom.isEmpty &&
+    b.nom.isEmpty &&
+    b.genre == null &&
+    b.paysTelephone == null &&
+    b.numeroTelephone.isEmpty;
+
+/// Relit un brouillon depuis son JSON ; `null` quand il est vide ou illisible.
+BrouillonInscription? brouillonDepuisJson(Object? v) {
+  if (v is! Map) return null;
+  String texte(String cle) => v[cle] is String ? v[cle] as String : '';
+  UsageInscription? usage;
+  for (final UsageInscription u in UsageInscription.values) {
+    if (u.name == v['usage']) usage = u;
+  }
+  final BrouillonInscription b = BrouillonInscription(
+    usage: usage,
+    prenom: texte('prenom'),
+    nom: texte('nom'),
+    nomLatin: texte('nomLatin'),
+    genre: Genre.depuisSql(v['genre'] as String?),
+    parentSuitDesCours: v['parentSuitDesCours'] is bool
+        ? v['parentSuitDesCours'] as bool
+        : null,
+    paysTelephone: v['paysTelephone'] is String
+        ? v['paysTelephone'] as String
+        : null,
+    numeroTelephone: texte('numeroTelephone'),
+    sansCode: v['sansCode'] == true,
+  );
+  return brouillonVide(b) ? null : b;
+}
+
 /// Ecrit le brouillon, ou l'efface s'il est vide.
 void ecrireBrouillonInscription(
   BrouillonInscription b, {
   DateTime? maintenant,
 }) {
-  final Map<String, Object?> j = <String, Object?>{
-    'usage': b.usage?.name,
-    'prenom': b.prenom,
-    'nom': b.nom,
-    'nomLatin': b.nomLatin,
-    'genre': b.genre?.valeurSql,
-    'parentSuitDesCours': b.parentSuitDesCours,
-    'paysTelephone': b.paysTelephone,
-    'numeroTelephone': b.numeroTelephone,
-    'sansCode': b.sansCode,
-  };
-  final bool vide =
-      b.usage == null &&
-      b.prenom.isEmpty &&
-      b.nom.isEmpty &&
-      b.genre == null &&
-      b.paysTelephone == null &&
-      b.numeroTelephone.isEmpty;
-  if (vide) {
+  final Map<String, Object?> j = brouillonVersJson(b);
+  if (brouillonVide(b)) {
     oublierBrouillonInscription();
     return;
   }
@@ -80,26 +114,7 @@ BrouillonInscription? lireBrouillonInscription({DateTime? maintenant}) {
       oublierBrouillonInscription();
       return null;
     }
-    String texte(String cle) => v[cle] is String ? v[cle] as String : '';
-    UsageInscription? usage;
-    for (final UsageInscription u in UsageInscription.values) {
-      if (u.name == v['usage']) usage = u;
-    }
-    return BrouillonInscription(
-      usage: usage,
-      prenom: texte('prenom'),
-      nom: texte('nom'),
-      nomLatin: texte('nomLatin'),
-      genre: Genre.depuisSql(v['genre'] as String?),
-      parentSuitDesCours: v['parentSuitDesCours'] is bool
-          ? v['parentSuitDesCours'] as bool
-          : null,
-      paysTelephone: v['paysTelephone'] is String
-          ? v['paysTelephone'] as String
-          : null,
-      numeroTelephone: texte('numeroTelephone'),
-      sansCode: v['sansCode'] == true,
-    );
+    return brouillonDepuisJson(v);
   } on Object {
     return null;
   }

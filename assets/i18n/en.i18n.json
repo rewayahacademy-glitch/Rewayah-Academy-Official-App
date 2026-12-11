@@ -1359,8 +1359,8 @@
     "lienEnvoyeDetail": "Open the message sent to {courriel}, then follow the link. You can leave this page open.",
     "integre": {
       "avantTitre": "Stay on this page",
-      "avantPhrase": "You are inside an app (Facebook, Instagram…). The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, where your answers are not.",
-      "avantPhraseConnexion": "You are inside an app (Facebook, Instagram…). The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, which would not sign you in here.",
+      "avantPhrase": "You are inside an app (Facebook, Instagram…). The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, where your answers are not. To sign in with Google, open this page in your browser (Chrome, Safari): menu, then “Open in browser”.",
+      "avantPhraseConnexion": "You are inside an app (Facebook, Instagram…). The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, which would not sign you in here. To sign in with Google, open this page in your browser (Chrome, Safari): menu, then “Open in browser”.",
       "apresTitre": "Enter the code here, not the link",
       "apresPhrase": "Open the message, copy the 6-digit code, then come back to this page. The link in the message would open in another browser, where your answers are not.",
       "apresPhraseConnexion": "Open the message, copy the 6-digit code, then come back to this page. The link in the message would open in another browser, which would not sign you in here.",

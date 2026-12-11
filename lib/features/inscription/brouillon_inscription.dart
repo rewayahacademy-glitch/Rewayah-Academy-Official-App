@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/candidature/nom_latin.dart';
@@ -5,6 +7,7 @@ import '../../core/domain/enums.dart';
 import '../../core/i18n/indicatifs_telephoniques.dart';
 import '../../core/router/routes.dart';
 import 'brouillon_persistant.dart';
+import 'brouillon_serveur.dart';
 
 /// Ce que l'etape d'usage peut repondre.
 ///
@@ -238,14 +241,51 @@ class BrouillonInscriptionControleur extends Notifier<BrouillonInscription> {
   @override
   BrouillonInscription build() {
     _persistant = ref.watch(persistanceBrouillonProvider);
-    return (_persistant ? lireBrouillonInscription() : null) ??
-        const BrouillonInscription();
+    final BrouillonInscription? local = _persistant
+        ? lireBrouillonInscription()
+        : null;
+    // R-03 : sans brouillon sur cet appareil, on cherche celui du serveur
+    // (compte commence dans un autre navigateur, ou un autre appareil).
+    if (local == null) unawaited(_restaurerDuServeur());
+    return local ?? const BrouillonInscription();
+  }
+
+  /// R-03 : reprend les reponses gardees par le serveur, si la personne n'a
+  /// rien saisi entre-temps. Une panne ne change rien.
+  Future<void> _restaurerDuServeur() async {
+    final PortBrouillonServeur? port = ref.read(portBrouillonServeurProvider);
+    if (port == null) return;
+    try {
+      final BrouillonInscription? serveur = await port.lire();
+      if (serveur == null || !ref.mounted || !brouillonVide(state)) return;
+      state = state.copier(
+        usage: serveur.usage,
+        prenom: serveur.prenom,
+        nom: serveur.nom,
+        nomLatin: serveur.nomLatin,
+        genre: serveur.genre,
+        parentSuitDesCours: serveur.parentSuitDesCours,
+        paysTelephone: serveur.paysTelephone,
+        numeroTelephone: serveur.numeroTelephone,
+        sansCode: serveur.sansCode,
+      );
+      if (_persistant) ecrireBrouillonInscription(state);
+    } on Object {
+      // Le serveur est un secours.
+    }
+  }
+
+  void _garderSurLeServeur(BrouillonInscription b) {
+    final PortBrouillonServeur? port = ref.read(portBrouillonServeurProvider);
+    if (port == null) return;
+    unawaited(port.ecrire(b).catchError((Object _) {}));
   }
 
   /// Pose le brouillon, et le garde sur l'appareil quand c'est ouvert.
   void _poser(BrouillonInscription b) {
     state = b;
     if (_persistant) ecrireBrouillonInscription(b);
+    _garderSurLeServeur(b);
   }
 
   /// Retient l'usage. Choisir un usage par son propre chemin (le code d'une
@@ -274,6 +314,7 @@ class BrouillonInscriptionControleur extends Notifier<BrouillonInscription> {
   void noterInscriptionEnvoyee() {
     state = state.copier(inscriptionEnvoyee: true);
     oublierBrouillonInscription();
+    _garderSurLeServeur(const BrouillonInscription());
   }
 
   /// Retient si le parent suit aussi des cours.
@@ -303,6 +344,7 @@ class BrouillonInscriptionControleur extends Notifier<BrouillonInscription> {
   void noterProfilCree() {
     state = state.copier(profilCree: true);
     oublierBrouillonInscription();
+    _garderSurLeServeur(const BrouillonInscription());
   }
 }
 
