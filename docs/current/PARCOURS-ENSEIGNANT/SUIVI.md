@@ -162,7 +162,7 @@ Rien de ce qui suit n'est prouvé par le directeur en production.
 
 | PR | Lot | État | Avant de fusionner |
 | :--- | :--- | :--- | :--- |
-| 654 | PE-A1 langue des courriels, migration `20261130940000` | corrigée après relecture | lire la CI ; installer ; le rattrapage `private.auth_langue_rattraper()` ne s'appelle que sur accord écrit du directeur ; coller les sujets Auth (`A-COLLER-SUPABASE-AUTH.md`) |
+| 654 | PE-A1 langue des courriels, migration `20261130940000` | corrigée après relecture | lire la CI ; installer ; le rattrapage `private.auth_langue_rattraper()` ne s'appelle que sur accord écrit du directeur ; coller les sujets Auth (`docs/current/COURRIELS/SUPABASE-AUTH-A-COLLER.md`) |
 | 655 | PE-A7 avis de créneau, migration `20261130942000` | NE PAS FUSIONNER sans décision du directeur | un créneau prévient tous les candidats sans créneau (100 courriels pour une place) |
 | 657 | PE-D1 messagerie fiable, migration `20261130960000` | renvoyée à l'agent : un message disparaît après une page ancienne ; panne dite comme refus ; réessai inopérant en web compilé ; fichiers partagés partiels | seconde relecture après correction |
 | 658 | PE-C4 liste, gestes groupés, migration `20261130930000` | renvoyée à l'agent : « admettre » en lot échoue (clé de courriel de plus de 120 signes) ; « écrire » peut partir deux fois | seconde relecture après correction |
@@ -211,7 +211,7 @@ Rien de ce qui suit n'est prouvé par le directeur en production.
 | Lot | PR | Migration (nom dans le dépôt) | Vérifié en production |
 | :--- | :--- | :--- | :--- |
 | Formulaire du candidat (PE-B1, PE-B8, PE-A8) | 660 | `20261130920000_juz_nombre_exact` | empreintes après : `questionnaire_permis` `48d457e9…`, `questionnaire_options` `4da898bb…` ; aucun droit client |
-| Courriels dans la langue du candidat (PE-A1) | 654 | `20261130966000_courriels_langue_candidat` (renommée, ex 940000) | empreinte après `b94cabac…` ; deux déclencheurs actifs ; rattrapage NON lancé (accord écrit du directeur requis) ; sujets Auth à coller par le directeur (`A-COLLER-SUPABASE-AUTH.md`) ; redéploiement de `courriels-envoi` non vérifié |
+| Courriels dans la langue du candidat (PE-A1) | 654 | `20261130966000_courriels_langue_candidat` (renommée, ex 940000) | empreinte après `b94cabac…` ; deux déclencheurs actifs ; rattrapage NON lancé (accord écrit du directeur requis) ; sujets Auth à coller par le directeur (`docs/current/COURRIELS/SUPABASE-AUTH-A-COLLER.md`) ; redéploiement de `courriels-envoi` non vérifié |
 | Page d'entrée « Praxis vous accueille » | 664 | aucune | page vue en ligne à 390 et 1440 ; aucune demande de lien observée depuis ; porte de trois quarts à l'ordinateur (`Geo.troisQuarts`, retour à la version de face en une ligne) |
 
 **En cours** : PR 661 (dossier côté direction, migration renommée `20261130965000_dossier_direction`, recalée, CI verte, relecture adverse lancée) ; PE-B10 première moitié (branche `claude/pe-depot-piece`, horodatage réservé 967000) ; PE-B3 (branche `claude/pe-saisie-sortie`, sans migration).

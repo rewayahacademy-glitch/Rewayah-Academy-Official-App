@@ -39,8 +39,16 @@ class CadreMushaf extends StatelessWidget {
   const CadreMushaf({
     required this.geometrie,
     required this.couleur,
+    this.ferme = false,
     super.key,
   });
+
+  /// MUSHAF-L18 (directeur, PDF du 01/12, p. 1 : « ajoute aussi un cadre plus
+  /// solide ») : le cadre est ferme sur les quatre cotes, deux filets (le
+  /// second plus fin, a 55 %). Les ornements du haut et du bas restent ceux
+  /// de la marque (03/12 : « ne supprime pas non plus tout le branding »).
+  /// Faux : le cadre d'origine, en haut et en bas seulement (la salle).
+  final bool ferme;
 
   /// Les cotes du cadre.
   final GeometrieCadreMushaf geometrie;
@@ -51,17 +59,26 @@ class CadreMushaf extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RepaintBoundary(
     child: CustomPaint(
-      painter: _PeintreCadre(epaisseur: geometrie.epaisseur, couleur: couleur),
+      painter: _PeintreCadre(
+        epaisseur: geometrie.epaisseur,
+        couleur: couleur,
+        ferme: ferme,
+      ),
       size: Size.infinite,
     ),
   );
 }
 
 class _PeintreCadre extends CustomPainter {
-  _PeintreCadre({required this.epaisseur, required this.couleur});
+  _PeintreCadre({
+    required this.epaisseur,
+    required this.couleur,
+    required this.ferme,
+  });
 
   final double epaisseur;
   final Color couleur;
+  final bool ferme;
 
   /// Un ornement plein entre deux contours, un filet de chaque cote, en haut et
   /// en bas. Les ornements sont peints dans leur sens d'origine, jamais
@@ -100,11 +117,38 @@ class _PeintreCadre extends CustomPainter {
         );
       }
     }
+    if (ferme) {
+      // Les deux cotes du premier filet, puis le second filet, fin et clair,
+      // ferme sur les quatre cotes, sous les ornements.
+      for (final double x in <double>[e * 0.5, size.width - e * 0.5]) {
+        canvas.drawLine(
+          Offset(x, e * 0.5),
+          Offset(x, size.height - e * 0.5),
+          filet,
+        );
+      }
+      final Paint second = Paint()
+        ..color = couleur.withValues(alpha: couleur.a * 0.55)
+        ..isAntiAlias = true
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(0.5, e * 0.035);
+      canvas.drawRect(
+        Rect.fromLTRB(
+          e * 0.95,
+          e * 0.95,
+          size.width - e * 0.95,
+          size.height - e * 0.95,
+        ),
+        second,
+      );
+    }
   }
 
   @override
   bool shouldRepaint(_PeintreCadre ancien) =>
-      ancien.epaisseur != epaisseur || ancien.couleur != couleur;
+      ancien.epaisseur != epaisseur ||
+      ancien.couleur != couleur ||
+      ancien.ferme != ferme;
 }
 
 /// Le cartouche d'un nom de sourate : deux filets, et l'ornement plein de la
