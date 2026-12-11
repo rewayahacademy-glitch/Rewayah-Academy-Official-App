@@ -28,6 +28,7 @@ import '../../../core/capacites/port_payout.dart' show payoutOuvertProvider;
 import '../../../core/comptable/modeles_comptable.dart';
 import '../../../core/comptable/navigation_comptable.dart';
 import '../../../core/comptable/statuts_comptable.dart';
+import '../../../core/finance/montant.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/icons/app_icons.dart';
 import '../../../core/reseau/service_reseau.dart';
@@ -239,6 +240,12 @@ class _Contenu extends StatelessWidget {
         ),
         Ecart.vLg,
         _CarteLignes(obligation: o, onSignaler: onSignaler),
+        // REGLAGES-PAIE : la part des remplacements (P5 du guide), quand
+        // l'enseignant en a fait ce mois ou en a en report.
+        if (o.remplacement case final PartRemplacement r) ...<Widget>[
+          Ecart.vLg,
+          _CarteRemplacement(part: r),
+        ],
         // REVENUS-VERITE point 5 : l'aide Internet, les primes et les
         // missions du mois de cet enseignant, attribuees par la direction.
         if (o.beneficiaire.type == TypeBeneficiaire.enseignant)
@@ -622,6 +629,10 @@ class _LigneDeCalcul extends StatelessWidget {
             onPress: () => context.push(route),
           ),
         ],
+        if (ligne.correction case final CorrectionPaie c) ...<Widget>[
+          Ecart.vXs,
+          _Correction(correction: c),
+        ],
       ],
     );
     return Padding(
@@ -639,6 +650,110 @@ class _LigneDeCalcul extends StatelessWidget {
                 montant,
               ],
             ),
+    );
+  }
+}
+
+/// La correction de paie d'une seance (PAIE-SUITE, decembre 2026) : le
+/// motif ecrit par le serveur, puis l'ancien montant, le nouveau et l'ecart,
+/// masquables comme le reste du detail.
+class _Correction extends StatelessWidget {
+  const _Correction({required this.correction});
+
+  final CorrectionPaie correction;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final TextTheme textes = Theme.of(context).textTheme;
+    final d = t.comptable.paiements.detail;
+    final TextStyle attenue = palette.inkMuted.applyTo(
+      textes.bodySmall ?? const TextStyle(),
+    );
+    final String motif = correction.motif;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(
+          '${d.correction} · '
+          '${motif.isEmpty ? motif : motif[0].toUpperCase() + motif.substring(1)}',
+          style: palette.inkStrong.applyTo(
+            textes.bodySmall ?? const TextStyle(),
+          ),
+        ),
+        Ecart.vXs,
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            Text(d.correctionAvant, style: attenue),
+            MontantSensible(correction.ancien, attenue: true),
+            Text(d.correctionApres, style: attenue),
+            MontantSensible(correction.nouveau, attenue: true),
+            Text(d.correctionEcart, style: attenue),
+            MontantSensible(correction.ecart, signe: true, attenue: true),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// La part des remplacements du mois (P5 du guide de l'enseignant) : gains,
+/// report, minimum, verse et retenu, tels que le serveur les rend.
+class _CarteRemplacement extends StatelessWidget {
+  const _CarteRemplacement({required this.part});
+
+  final PartRemplacement part;
+
+  /// La cle de la carte.
+  static const Key cle = ValueKey<String>('detail-remplacement');
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final TextTheme textes = Theme.of(context).textTheme;
+    final d = t.comptable.paiements.detail;
+    Widget ligne(String libelle, Montant montant) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Wrap(
+        spacing: AppSpacing.md,
+        runSpacing: AppSpacing.xs,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: <Widget>[
+          Text(
+            libelle,
+            style: palette.inkStrong.applyTo(
+              textes.bodyMedium ?? const TextStyle(),
+            ),
+          ),
+          MontantSensible(montant),
+        ],
+      ),
+    );
+    return AppCard(
+      key: cle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          SectionHeader(titre: d.remplacementTitre),
+          Text(
+            d.remplacementIntro,
+            style: palette.inkMuted.applyTo(
+              textes.bodySmall ?? const TextStyle(),
+            ),
+          ),
+          Ecart.vSm,
+          ligne(d.remplacementGains, part.gainsMois),
+          ligne(d.remplacementReport, part.reportEntrant),
+          ligne(d.remplacementMinimum, part.minimum),
+          ligne(d.remplacementVerse, part.verse),
+          ligne(d.remplacementRetenu, part.retenu),
+        ],
+      ),
     );
   }
 }

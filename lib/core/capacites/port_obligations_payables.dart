@@ -35,6 +35,7 @@ class ObligationPayable {
     this.prestatairePrevu,
     this.permissions = PermissionsFinance.lectureSeule,
     this.classes = const <String>[],
+    this.remplacement,
     this.pointsManquants = 0,
   });
 
@@ -79,9 +80,44 @@ class ObligationPayable {
   /// Les Classes concernees (filtre et detail analytique seulement).
   final List<String> classes;
 
+  /// La part des remplacements du mois (P5 du guide), quand l'enseignant en
+  /// a fait ou en a en report ; `null` sinon.
+  final PartRemplacement? remplacement;
+
   /// Le nombre de seances du mois dont le point de fin de seance manque
   /// (POINT-DE-SEANCE, P7 du guide) : au-dessus de 0, le versement attend.
   final int pointsManquants;
+}
+
+/// La part des remplacements d'un enseignant pour un mois (PAIE-SUITE,
+/// migration 20261211261000) : les gains de remplacement s'additionnent et
+/// sont verses quand leur total atteint le minimum fixe par la direction.
+/// Chaque montant vient du serveur.
+@immutable
+class PartRemplacement {
+  /// Cree la part.
+  const PartRemplacement({
+    required this.gainsMois,
+    required this.reportEntrant,
+    required this.minimum,
+    required this.verse,
+    required this.retenu,
+  });
+
+  /// Les gains de remplacement du mois.
+  final Montant gainsMois;
+
+  /// Le report des mois precedents, retenu jusque-la.
+  final Montant reportEntrant;
+
+  /// Le minimum de versement du mois.
+  final Montant minimum;
+
+  /// Ce qui est verse ce mois (report et gains, minimum atteint).
+  final Montant verse;
+
+  /// Ce qui reste retenu et passe au mois suivant.
+  final Montant retenu;
 }
 
 /// Le filtre de la liste W02, lu depuis l'adresse par la page.
