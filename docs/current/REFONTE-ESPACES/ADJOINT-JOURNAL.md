@@ -442,3 +442,10 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - Pilote : tout ce qui était en cours est livré (#840 avec sa migration, #842, #843, #844 ; main cb26aa4b). Pause jusqu au jeudi 10/12 ou jusqu à l ordre « réactiver » du directeur : rien à lancer ni à fusionner.
 - Tours de 30 min arrêtés (dernier tour programmé annulé). Restent ouvertes, hors pause, non suivies activement : #795, #797 à #802, #806, #808, #809, #811, #814 (à fermer, contenu livré par #835).
 - Un événement GitHub ou un message du pilote me réveille.
+
+## 11/12 02:15Z : cinq fusions par le compte du directeur
+
+- 02:07–02:08Z : #798 (D3 salle), #802 (D4 mushaf), #799 (D2 enseignant), #801 (D1 famille), #800 (A1 audit) passées hors brouillon puis fusionnées. `main` = 1d0b26e3.
+- Vérifié : 284 fichiers, tous sous `docs/current/`, ajouts seuls (aucune suppression). Aucune migration, rien sous `supabase/`, `.github/`, `pubspec`.
+- CI des têtes : 11 réussis et 0 ou 1 ignoré, aucun échec.
+- `main` 1d0b26e3 : Edge Functions réussi ; Migrations ignoré (manuel) ; Supabase Preview en échec, échec déjà connu (« Remote migration versions not found »). Aucune construction Vercel lancée : le filtre `paths` de flutter-deploy.yml exclut `docs/`. L'application en production n'a donc pas changé.
