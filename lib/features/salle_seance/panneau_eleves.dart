@@ -398,10 +398,7 @@ class _EnTeteEleve extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final bool connecte = eleve.statut == StatutEleveSeance.connecte;
-    final String statut = libelleStatutEleve(
-      eleve.statut,
-      apresFin: apresFin,
-    );
+    final String statut = libelleStatutEleve(eleve.statut, apresFin: apresFin);
     // Verification TB-10 : en arabe a 320 x2, « Peut ecrire » etait
     // tronque en « الكتاب… » (une ligne et points de suspension). Les
     // deux mentions d'etat se lisent entieres : le droit d'ecrire passe

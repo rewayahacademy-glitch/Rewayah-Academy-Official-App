@@ -285,8 +285,7 @@ class _AccueilFamillePageEtat extends ConsumerState<AccueilFamillePage>
       valueListenable: ref.read(actionEpingleeAccueilProvider),
       builder: (BuildContext context, Widget? epinglee, Widget? _) {
         final double bas = MediaQuery.paddingOf(context).bottom;
-        final double reserve =
-            epinglee == null
+        final double reserve = epinglee == null
             ? 0
             : AppTouchTarget.standard + 2 * AppSpacing.sm + AppSpacing.xs;
         return Stack(

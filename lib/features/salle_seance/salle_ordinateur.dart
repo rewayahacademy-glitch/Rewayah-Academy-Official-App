@@ -822,7 +822,7 @@ class _PanneauGauche extends StatelessWidget {
         actions: actions,
         recitation: vue.recitation,
         autorisationEcrire: vue.voitAutorisationEcrire,
-        apresFin: vue.fin != null,
+        apresFin: vue.apresLaFin || vue.fin != null,
         visages: visages,
         tete: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1394,12 +1394,15 @@ class _Colonne extends ConsumerWidget {
     );
 
     final List<Widget> debut = <Widget>[
-      groupe(cleVoix, t.salle.barre.groupes.voix, <Widget>[
-        dockSeance(const <CommandeDock>[
-          CommandeDock.micro,
-          CommandeDock.camera,
+      // SALLE-1E (13) : apres la fin, plus de micro ni de camera : le groupe
+      // n'existe plus (ni sa place vide, ni ses deux filets).
+      if (dock(CommandeDock.micro) || dock(CommandeDock.camera))
+        groupe(cleVoix, t.salle.barre.groupes.voix, <Widget>[
+          dockSeance(const <CommandeDock>[
+            CommandeDock.micro,
+            CommandeDock.camera,
+          ]),
         ]),
-      ]),
       if (lesEleves != null)
         groupe(cleClasse, t.salle.barre.groupes.classe, <Widget>[
           BoutonAppel(

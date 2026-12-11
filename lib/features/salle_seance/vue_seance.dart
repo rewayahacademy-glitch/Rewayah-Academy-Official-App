@@ -605,6 +605,7 @@ class VueSeance {
     this.pause,
     this.echecPause,
     this.apresLaFin = false,
+    this.sortieSurLaScene = false,
     this.connexion = ConnexionSeance.enLigne,
     this.videoSuspendue = false,
     this.reseauDansIle = false,
@@ -752,6 +753,11 @@ class VueSeance {
   /// camera a commander, et une seule facon de sortir : « Quitter » (plus
   /// de « Reduire »).
   final bool apresLaFin;
+
+  /// SALLE-1E (14) : seul dans la salle apres la fin, la sortie est le
+  /// bouton de la scene (« Ouvrir le cahier », « Quitter le cours ») : la
+  /// barre n'a plus de « Quitter ».
+  final bool sortieSurLaScene;
   final ConnexionSeance connexion;
 
   /// Lot salle 3 (audit reseau du 25/10/2026) : le repli audio est en cours
@@ -1556,7 +1562,10 @@ class VueSeance {
   List<CommandeDock> _sansVoixApresFin(List<CommandeDock> toutes) => apresLaFin
       ? <CommandeDock>[
           for (final CommandeDock c in toutes)
-            if (c != CommandeDock.micro && c != CommandeDock.camera) c,
+            if (c != CommandeDock.micro &&
+                c != CommandeDock.camera &&
+                !(sortieSurLaScene && c == CommandeDock.quitter))
+              c,
         ]
       : toutes;
 
@@ -1774,6 +1783,7 @@ class VueSeance {
     bool sansPause = false,
     String? echecPause,
     bool? apresLaFin,
+    bool? sortieSurLaScene,
     ConnexionSeance? connexion,
     bool? videoSuspendue,
     bool? reseauDansIle,
@@ -1823,6 +1833,7 @@ class VueSeance {
     pause: sansPause ? null : pause ?? this.pause,
     echecPause: echecPause ?? this.echecPause,
     apresLaFin: apresLaFin ?? this.apresLaFin,
+    sortieSurLaScene: sortieSurLaScene ?? this.sortieSurLaScene,
     connexion: connexion ?? this.connexion,
     videoSuspendue: videoSuspendue ?? this.videoSuspendue,
     reseauDansIle: reseauDansIle ?? this.reseauDansIle,

@@ -1815,7 +1815,7 @@ class _SalleEnseignant extends StatelessWidget {
               large: colonne,
               serre: forme == FormePanneau.feuille,
               autorisationEcrire: vue.voitAutorisationEcrire,
-              apresFin: vue.fin != null,
+              apresFin: vue.apresLaFin || vue.fin != null,
               entete: vue.contexteOuvert
                   ? SectionContexte(vue: vue, actions: actions)
                   : null,

@@ -7,12 +7,17 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
+import 'package:rewayah_academy/core/widgets/avatar_tile.dart';
+import 'package:rewayah_academy/features/salle_seance/avis_son_muet.dart';
 import 'package:rewayah_academy/features/salle/essai_materiel.dart'
     show AppareilEssai;
 import 'package:rewayah_academy/features/salle/noms_appareils.dart';
+import 'package:rewayah_academy/features/salle_seance/media_salle.dart'
+    show ActionSousLaScene;
 import 'package:rewayah_academy/features/salle_seance/dock_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/panneau_eleves.dart';
 import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
@@ -21,7 +26,10 @@ import 'package:rewayah_academy/features/tc_espace_groupe/emplacements_groupe.da
 import '../../capture/outil_capture.dart';
 import '../../support/fin_1d.dart';
 import '../../support/mushaf_15l.dart' show chargerPoliceMadina15;
+import '../../support/scene_salle.dart';
 import '../cahier/cahier_1d_test.dart' show etats1d, monterCahier1d;
+
+import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
 
 const List<Size> _toutes = <Size>[
   Size(390, 844),
@@ -58,23 +66,29 @@ void main() {
       );
     });
 
-    test('apres la fin : Present, Absent, et Parti (jamais Connexion perdue)', () {
-      expect(
-        libelleStatutEleve(StatutEleveSeance.connecte, apresFin: true),
-        'Présent',
-      );
-      expect(
-        libelleStatutEleve(StatutEleveSeance.pasEncoreConnecte, apresFin: true),
-        'Absent',
-      );
-      expect(
-        libelleStatutEleve(
-          StatutEleveSeance.connexionInterrompue,
-          apresFin: true,
-        ),
-        'Parti',
-      );
-    });
+    test(
+      'apres la fin : Present, Absent, et Parti (jamais Connexion perdue)',
+      () {
+        expect(
+          libelleStatutEleve(StatutEleveSeance.connecte, apresFin: true),
+          'Présent',
+        );
+        expect(
+          libelleStatutEleve(
+            StatutEleveSeance.pasEncoreConnecte,
+            apresFin: true,
+          ),
+          'Absent',
+        );
+        expect(
+          libelleStatutEleve(
+            StatutEleveSeance.connexionInterrompue,
+            apresFin: true,
+          ),
+          'Parti',
+        );
+      },
+    );
 
     test('la presence dit « En ligne » comme le panneau', () {
       expect(t.presence.presente, t.salle.seance.statut.connecte);
@@ -95,7 +109,10 @@ void main() {
             seul: false,
           );
           await tester.pump(const Duration(seconds: 1));
-          expect(find.byKey(const ValueKey<String>('bouton-micro')), findsWidgets);
+          expect(
+            find.byKey(const ValueKey<String>('bouton-micro')),
+            findsWidgets,
+          );
           await tester.pumpWidget(const SizedBox());
           await monterFin(
             tester,
@@ -105,7 +122,10 @@ void main() {
             seul: false,
           );
           await tester.pump(const Duration(seconds: 1));
-          expect(find.byKey(const ValueKey<String>('bouton-micro')), findsNothing);
+          expect(
+            find.byKey(const ValueKey<String>('bouton-micro')),
+            findsNothing,
+          );
           expect(find.byIcon(AppIcons.camera.repos), findsNothing);
           expect(find.byIcon(AppIcons.cameraCoupee.repos), findsNothing);
           expect(find.byKey(DockSeance.cleReduire), findsNothing);
@@ -132,6 +152,139 @@ void main() {
     }
   });
 
+  group('5 : la barre du chrono est rendue (SPEC §1)', () {
+    for (final PersonneFin p in <PersonneFin>[enseignantFin, adulteFin]) {
+      for (final Size taille in _toutes) {
+        testWidgets('${p.nom} ${_n(taille)} : avant la fin et +05:10 apres', (
+          WidgetTester tester,
+        ) async {
+          await monterFin(
+            tester,
+            personne: p,
+            maintenant: _avantFin,
+            taille: taille,
+            seul: false,
+          );
+          await tester.pump(const Duration(seconds: 1));
+          expect(find.byType(DynamiqueChrono), findsWidgets);
+          await tester.pumpWidget(const SizedBox());
+          await monterFin(
+            tester,
+            personne: p,
+            maintenant: finDemo.add(const Duration(minutes: 5, seconds: 10)),
+            taille: taille,
+            seul: false,
+          );
+          await tester.pump(const Duration(seconds: 1));
+          expect(find.byType(DynamiqueChrono), findsWidgets);
+        });
+      }
+    }
+  });
+
+  group('6 : un toucher efface l\'ile et la barre', () {
+    testWidgets('eleve 390 : visibles, puis effaces par un toucher sur la '
+        'page', (WidgetTester tester) async {
+      await monterScene(tester, role: 'student', microMoi: true);
+      expect(commandesVisibles(tester), isTrue);
+      await tester.tapAt(const Offset(195, 400));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(commandesVisibles(tester), isFalse);
+      await tester.tapAt(const Offset(195, 400));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(commandesVisibles(tester), isTrue);
+    });
+  });
+
+  group('14, 25 : seul apres la fin, une seule sortie, l\'enfant tutoye', () {
+    for (final PersonneFin p in personnesFin) {
+      for (final Size taille in <Size>[_toutes[0], _toutes[4]]) {
+        testWidgets('${p.nom} ${_n(taille)} : la scene porte la sortie, la '
+            'barre n\'a plus de « Quitter »', (WidgetTester tester) async {
+          await monterFin(
+            tester,
+            personne: p,
+            maintenant: _apresFin,
+            taille: taille,
+          );
+          await tester.pump(const Duration(seconds: 1));
+          expect(find.byKey(ActionSousLaScene.cleBouton), findsOneWidget);
+          expect(find.byIcon(AppIcons.raccrocher.repos), findsNothing);
+          if (p.mode == InterfaceMode.enfant) {
+            expect(
+              find.text(t.salle.apresFin.titreEleveTutoie),
+              findsOneWidget,
+            );
+            expect(find.text(t.salle.apresFin.titreEleve), findsNothing);
+          }
+        });
+      }
+    }
+  });
+
+  group('21 : apres la fin, le panneau dit Present', () {
+    testWidgets('enseignant 1280 : un eleve en ligne est « Present »', (
+      WidgetTester tester,
+    ) async {
+      await monterFin(
+        tester,
+        personne: enseignantFin,
+        maintenant: _apresFin,
+        taille: _toutes[4],
+        seul: false,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(t.salle.seance.statutFin.present), findsWidgets);
+      expect(find.text(t.salle.seance.statut.connecte), findsNothing);
+    });
+  });
+
+  group('31 : la Bibliotheque ne defile pas a l\'horizontale', () {
+    testWidgets('enseignant 1280 : aucun defilement horizontal dans la '
+        'Bibliotheque', (WidgetTester tester) async {
+      await monterScene(tester, role: 'teacher', taille: _toutes[4]);
+      final Finder biblio = find.byKey(
+        const ValueKey<String>('bibliotheque-filtre-tous'),
+      );
+      expect(biblio, findsOneWidget);
+      final Finder defilements = find.descendant(
+        of: find.byKey(const ValueKey<String>('bibliotheque-filtre-tous')),
+        matching: find.byType(Scrollable),
+      );
+      expect(defilements, findsNothing);
+      final Finder horizontal = find.ancestor(
+        of: biblio,
+        matching: find.byWidgetPredicate(
+          (Widget w) =>
+              w is SingleChildScrollView &&
+              w.scrollDirection == Axis.horizontal,
+        ),
+      );
+      expect(horizontal, findsNothing);
+    });
+  });
+
+  group('16, 20 : tuile sans nom et pastille du son', () {
+    testWidgets('un avatar sans prenom montre une silhouette', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        hoteCapture(const Center(child: AvatarTile(prenom: ''))),
+      );
+      await tester.pump();
+      expect(find.byIcon(AppIcons.personne.repos), findsOneWidget);
+    });
+
+    testWidgets('la pastille du son est un haut-parleur barre, sans '
+        'triangle', (WidgetTester tester) async {
+      await tester.pumpWidget(hoteCapture(AvisSonMuet(onPress: () {})));
+      await tester.pump();
+      expect(find.byIcon(AppIcons.audio.repos), findsOneWidget);
+      expect(find.byIcon(AppIcons.avertissement.repos), findsNothing);
+      expect(find.byType(Tooltip), findsOneWidget);
+    });
+  });
+
   group('8 : « Changer de micro » ne propose que des micros', () {
     test('un haut-parleur et un ecouteur sont des sorties', () {
       expect(estSortieAudio('Speakerphone'), isTrue);
@@ -155,9 +308,7 @@ void main() {
     testWidgets('un emplacement non branche ne dit rien', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(
-        hoteCapture(const EmplacementNonBranche()),
-      );
+      await tester.pumpWidget(hoteCapture(const EmplacementNonBranche()));
       await tester.pump();
       expect(find.text('Bientôt disponible'), findsNothing);
       expect(find.byType(Text), findsNothing);

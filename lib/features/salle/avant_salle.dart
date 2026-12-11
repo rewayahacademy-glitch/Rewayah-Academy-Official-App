@@ -1187,7 +1187,9 @@ class _NiveauMicro extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: palette.surfaceSunken.background,
-              border: Border.fromBorderSide(palette.borderStrong.asBorderSide()),
+              border: Border.fromBorderSide(
+                palette.borderStrong.asBorderSide(),
+              ),
               borderRadius: AppRadius.arrondiXs,
             ),
             child: ValueListenableBuilder<double>(

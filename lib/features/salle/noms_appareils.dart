@@ -34,18 +34,16 @@ String nettoyerLibelleAppareil(String libelle) {
 /// ecouteur de telephone) : ce n'est pas un micro, il n'a pas sa place dans
 /// « Changer de micro ». Le choix de la sortie son est un autre reglage du
 /// systeme (non branche ici).
-bool estSortieAudio(String libelle) => _contient(
-  nettoyerLibelleAppareil(libelle),
-  <String>[
-    'speakerphone',
-    'speaker',
-    'haut-parleur',
-    'haut parleur',
-    'earpiece',
-    'ecouteur',
-    'écouteur',
-  ],
-);
+bool estSortieAudio(String libelle) =>
+    _contient(nettoyerLibelleAppareil(libelle), <String>[
+      'speakerphone',
+      'speaker',
+      'haut-parleur',
+      'haut parleur',
+      'earpiece',
+      'ecouteur',
+      'écouteur',
+    ]);
 
 /// Le nom lisible d'un appareil de [camera] (vrai) ou de micro (faux), ou
 /// `null` quand le libelle n'en dit rien de plus que son rang.

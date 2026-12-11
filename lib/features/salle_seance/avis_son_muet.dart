@@ -42,7 +42,11 @@ class AvisSonMuet extends StatelessWidget {
             child: Center(
               child: CustomPaint(
                 foregroundPainter: _Barre(encre),
-                child: Icon(AppIcons.audio.repos, size: AppSpacing.xl, color: encre),
+                child: Icon(
+                  AppIcons.audio.repos,
+                  size: AppSpacing.xl,
+                  color: encre,
+                ),
               ),
             ),
           ),

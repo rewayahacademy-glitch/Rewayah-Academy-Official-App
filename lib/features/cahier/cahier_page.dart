@@ -17,6 +17,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/journal_sorties/libelles_sorties.dart';
 import '../../core/journal_sorties/port_journal_sorties.dart';
+import '../../core/presence/service_presence.dart' show EtatPresence;
 import '../../core/presence/vue_presence.dart';
 import '../../core/router/billet_salle.dart';
 import '../../core/router/routes.dart';
@@ -940,7 +941,7 @@ class _Constat extends StatelessWidget {
         (null, null) => null,
       },
       marque: StatusPill(
-        libelle: LignePresence.libelle(presence.etat),
+        libelle: _motApresSeance(presence.etat),
         ton: tonCahier(presence.ton),
       ),
       onPress: lectureSeule ? null : () => unawaited(onAjuster(p)),
@@ -2072,3 +2073,13 @@ class _IntroCahier extends StatelessWidget {
     );
   }
 }
+
+/// SALLE-1E (21) : la seance est finie, un seul mot par etat : « Present »,
+/// « Absent », « Parti » ; les autres etats gardent leur mot.
+String _motApresSeance(EtatPresence etat) => switch (etat) {
+  EtatPresence.presente ||
+  EtatPresence.reconnectee => t.salle.seance.statutFin.present,
+  EtatPresence.absente => t.salle.seance.statutFin.absent,
+  EtatPresence.sortie => t.salle.seance.statutFin.parti,
+  _ => LignePresence.libelle(etat),
+};
