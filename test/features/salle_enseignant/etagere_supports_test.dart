@@ -1,12 +1,13 @@
-// Lot SUPPORTS-ETAGERE (directeur, 11/11/2026 ; CAHIER-SALLE §7) :
-// l'etagere des supports, la fiche, « Afficher » et « Partager ».
+// Lot SUPPORTS-ETAGERE (directeur, 11/11/2026 ; CAHIER-SALLE §7) : l'etagere
+// des supports. L16 (refonte des espaces, 04/12/2026 ; salle/SPEC.md §8) : le
+// dernier document en tete, une couverture ouvre le document pour
+// l'enseignant seul ; plus de fiche, ni « Afficher », ni liste de pages.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/couverture_ressource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
-import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/couverture_support.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/salle_enseignant/etagere_supports.dart';
@@ -14,36 +15,26 @@ import 'package:rewayah_academy/features/salle_enseignant/etagere_supports.dart'
 import '../../capture/outil_capture.dart';
 import '../../support/garde_interface.dart';
 
-/// Le Coran et deux demonstrations « a valider » (CAHIER-SALLE §7) ; les
-/// rappels comptent ce qui est demande.
+/// Ce que la salle a recu : les documents ouverts pour l'enseignant seul.
 class _Rappels {
-  int presenter = 0;
-  int reprendre = 0;
-  final List<int> pagesPartagees = <int>[];
+  final List<String> ouverts = <String>[];
 }
 
 List<SupportBibliotheque> _supportsDemo(
   _Rappels r, {
-  bool reprise = false,
-  bool peutPresenter = true,
+  int? arret,
+  bool partage = false,
 }) => <SupportBibliotheque>[
   SupportBibliotheque(
     id: 'coran',
     titre: t.salle.supports.coran,
-    detail: reprise
-        ? t.cahierC1.onReprendPage(page: 42)
+    detail: arret != null
+        ? t.cahierC1.onReprendPage(page: arret)
         : t.salle.supports.coranDetail,
     couverture: CouvertureRessource.coran(t.salle.supports.coran),
-    onPresenter: peutPresenter ? () => r.presenter++ : null,
-    pageReprise: reprise ? 42 : null,
-    onReprendre: reprise && peutPresenter ? () => r.reprendre++ : null,
-    lecteur: LecteurSupport(
-      pages: 604,
-      pageDepart: 1,
-      page: (BuildContext _, int n) =>
-          SizedBox(height: 200, child: Text('page $n')),
-      partagerPage: peutPresenter ? r.pagesPartagees.add : null,
-    ),
+    onOuvrir: () => r.ouverts.add('coran'),
+    pageArret: arret,
+    partage: partage,
   ),
   SupportBibliotheque(
     id: 'lettres',
@@ -101,6 +92,9 @@ void main() {
     await _monter(tester, EtagereSupports(supports: _supportsDemo(r)));
     expect(find.byType(CouvertureSupport), findsNWidgets(3));
     expect(find.text(t.salle.etagere.aValider), findsNWidgets(2));
+    // La mention de la direction, autrefois sur la fiche, reste lisible sous
+    // chaque demonstration (rien n'est perdu).
+    expect(find.text(t.salle.etagere.aValiderDetail), findsNWidgets(2));
     // LISTES-1 : la recherche reste fermee sous huit supports, la loupe
     // l'ouvre.
     expect(
@@ -116,201 +110,70 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('S03 : partage en cours, seul « La classe le voit maintenant »', (
-    WidgetTester tester,
-  ) async {
-    final _Rappels r = _Rappels();
-    final List<SupportBibliotheque> base = _supportsDemo(r);
-    final SupportBibliotheque c = base.first;
-    await _monter(
-      tester,
-      EtagereSupports(
-        supports: <SupportBibliotheque>[
-          SupportBibliotheque(
-            id: c.id,
-            titre: c.titre,
-            detail: c.detail,
-            couverture: c.couverture,
-            onPresenter: c.onPresenter,
-            lecteur: c.lecteur,
-            partage: true,
-          ),
-        ],
-      ),
-    );
-    await tester.tap(
-      find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text(t.salle.etagere.partagerDetail), findsOneWidget);
-    expect(find.text(t.salle.etagere.afficherDetail), findsNothing);
-  });
-
-  testWidgets('la fiche du Coran : « Partager » seul bouton plein, '
-      '« Afficher » en contour, chacun explique', (WidgetTester tester) async {
+  testWidgets('L16 : un toucher sur la couverture ouvre le document pour '
+      'soi ; plus de fiche ni d « Afficher »', (WidgetTester tester) async {
     final _Rappels r = _Rappels();
     await _monter(tester, EtagereSupports(supports: _supportsDemo(r)));
     await tester.tap(
       find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
     );
     await tester.pumpAndSettle();
-    final ActionPrincipale partager = tester.widget<ActionPrincipale>(
-      find.byKey(const ValueKey<String>('bibliotheque-presenter-coran')),
-    );
-    expect(partager.niveau, NiveauAction.principale);
-    final ActionPrincipale afficher = tester.widget<ActionPrincipale>(
-      find.byKey(const ValueKey<String>('bibliotheque-afficher-coran')),
-    );
-    expect(afficher.niveau, NiveauAction.secondaire);
-    // S03 : un seul texte, celui de l'etat reel (ici : non partage).
-    expect(find.text(t.salle.etagere.partagerDetail), findsNothing);
-    expect(find.text(t.salle.etagere.afficherDetail), findsOneWidget);
-    verifierUnSeulBoutonPlein(tester);
-    await tester.tap(
-      find.byKey(const ValueKey<String>('bibliotheque-presenter-coran')),
-    );
-    expect(r.presenter, 1);
-  });
-
-  testWidgets('avec une reprise, « Partager page 42 » reprend la ou la '
-      'classe s est arretee ; un autre endroit devient un lien', (
-    WidgetTester tester,
-  ) async {
-    final _Rappels r = _Rappels();
-    await _monter(
-      tester,
-      EtagereSupports(supports: _supportsDemo(r, reprise: true)),
-    );
-    await tester.tap(
-      find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text(t.salle.etagere.reprise(page: 42)), findsOneWidget);
-    await tester.tap(
-      find.byKey(const ValueKey<String>('bibliotheque-reprendre-coran')),
-    );
-    expect(r.reprendre, 1);
-    expect(r.presenter, 0);
-    verifierUnSeulBoutonPlein(tester);
-  });
-
-  testWidgets('SALLE-1B : au telephone de 390, la fiche du Coran avec reprise '
-      'et « choisir le debut » tient avec « Afficher » entier dans la feuille '
-      'du bas (60 % de l ecran)', (WidgetTester tester) async {
-    final _Rappels r = _Rappels();
-    await _monter(
-      tester,
-      EtagereSupports(supports: _supportsDemo(r, reprise: true)),
-      taille: const Size(390, 844),
-    );
-    await tester.tap(
-      find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
-    );
-    await tester.pumpAndSettle();
-    final Rect fiche = tester.getRect(
+    expect(r.ouverts, <String>['coran']);
+    expect(
       find.byKey(const ValueKey<String>('bibliotheque-fiche-coran')),
+      findsNothing,
     );
-    final Rect afficher = tester.getRect(
-      find.byKey(const ValueKey<String>('bibliotheque-afficher-coran')),
+    // Sans page retenue, pas de « dernier document » en tete.
+    expect(
+      find.byKey(const ValueKey<String>('bibliotheque-dernier')),
+      findsNothing,
     );
-    // La feuille laisse a la fiche 265 points sous son titre (mesure de la
-    // capture 390 x 844 de la PR 1A) : « Afficher » y finit.
-    expect(afficher.bottom - fiche.top, lessThanOrEqualTo(265));
   });
 
-  testWidgets('fiche : les actions sont dans la vue d une feuille basse, '
-      'sans defilement interne', (WidgetTester tester) async {
+  testWidgets('L16 : le dernier document en tete, « Ouvrir » a la page '
+      'ou la classe s est arretee', (WidgetTester tester) async {
     final _Rappels r = _Rappels();
     await _monter(
       tester,
-      EtagereSupports(supports: _supportsDemo(r, reprise: true)),
-      taille: const Size(390, 330),
+      EtagereSupports(supports: _supportsDemo(r, arret: 457)),
     );
+    expect(
+      find.byKey(const ValueKey<String>('bibliotheque-dernier')),
+      findsOneWidget,
+    );
+    expect(
+      find.text(t.salle.etagere.dernierTitre(titre: t.salle.supports.coran)),
+      findsOneWidget,
+    );
+    expect(find.text(t.salle.etagere.reprise(page: 457)), findsWidgets);
     await tester.tap(
-      find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
+      find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
     );
     await tester.pumpAndSettle();
-    for (final String cle in <String>[
-      'bibliotheque-reprendre-coran',
-      'bibliotheque-presenter-coran',
-    ]) {
-      final Rect r0 = tester.getRect(find.byKey(ValueKey<String>(cle)));
-      expect(r0.bottom, lessThanOrEqualTo(330), reason: cle);
-    }
+    expect(r.ouverts, <String>['coran']);
+    verifierUnSeulBoutonPlein(tester);
   });
 
-  testWidgets('« Afficher » : la page pour l enseignant seul, les fleches, '
-      'puis « Partager page N »', (WidgetTester tester) async {
-    final _Rappels r = _Rappels();
-    await _monter(
-      tester,
-      EtagereSupports(supports: _supportsDemo(r, reprise: true)),
-    );
-    await tester.tap(
-      find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const ValueKey<String>('bibliotheque-afficher-coran')),
-    );
-    await tester.pumpAndSettle();
-    // La lecture part de la reprise ; rien n'est partage en l'ouvrant.
-    expect(find.text('page 42'), findsOneWidget);
-    expect(find.text(t.salle.etagere.seulVous), findsOneWidget);
-    expect(r.pagesPartagees, isEmpty);
-    await tester.tap(find.bySemanticsLabel(t.salle.etagere.pageSuivante));
-    await tester.pumpAndSettle();
-    expect(find.text('page 43'), findsOneWidget);
-    await tester.tap(
-      find.byKey(const ValueKey<String>('bibliotheque-partager-page-coran')),
-    );
-    expect(r.pagesPartagees, <int>[43]);
-  });
-
-  testWidgets('sans le droit de presenter : ni « Partager » ni « Partager '
-      'page N », une phrase le dit ; « Afficher » reste', (
+  testWidgets('L16 : la classe voit le document : « La classe voit la page »', (
     WidgetTester tester,
   ) async {
     final _Rappels r = _Rappels();
     await _monter(
       tester,
-      EtagereSupports(supports: _supportsDemo(r, peutPresenter: false)),
+      EtagereSupports(supports: _supportsDemo(r, arret: 12, partage: true)),
     );
-    await tester.tap(
-      find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey<String>('bibliotheque-presenter-coran')),
-      findsNothing,
-    );
-    expect(find.text(t.salle.etagere.nonPartageable), findsOneWidget);
-    await tester.tap(
-      find.byKey(const ValueKey<String>('bibliotheque-afficher-coran')),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey<String>('bibliotheque-partager-page-coran')),
-      findsNothing,
-    );
+    expect(find.text(t.salle.etagere.classeVoit(page: 12)), findsWidgets);
   });
 
-  testWidgets('un support « a valider » sans lecture ni partage : aucun '
-      'bouton, la fiche dit pourquoi', (WidgetTester tester) async {
+  testWidgets('un support qui ne s ouvre pas : sa couverture ne se touche '
+      'pas, sa legende le dit', (WidgetTester tester) async {
     final _Rappels r = _Rappels();
     await _monter(tester, EtagereSupports(supports: _supportsDemo(r)));
-    await tester.tap(
+    expect(
       find.byKey(const ValueKey<String>('bibliotheque-deplier-lettres')),
+      findsNothing,
     );
-    await tester.pumpAndSettle();
-    expect(find.byType(ActionPrincipale), findsNothing);
-    expect(find.text(t.salle.etagere.aValiderDetail), findsOneWidget);
-    expect(find.text(t.salle.etagere.nonOuvrable), findsOneWidget);
-    await tester.tap(
-      find.byKey(const ValueKey<String>('bibliotheque-revenir-etagere')),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(CouvertureSupport), findsNWidgets(3));
+    expect(find.text(t.salle.etagere.nonOuvrable), findsNWidgets(2));
   });
 
   testWidgets('etats : chargement (Skeleton), vide, erreur avec Reessayer, '
@@ -352,23 +215,15 @@ void main() {
 
   for (final ThemeMode theme in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
     testWidgets('320 points, texte x2, ${theme.name} : rien ne deborde, '
-        'etagere et fiche', (WidgetTester tester) async {
+        'avec le dernier document', (WidgetTester tester) async {
       final _Rappels r = _Rappels();
       await _monter(
         tester,
-        EtagereSupports(
-          supports: _supportsDemo(r, reprise: true),
-          onFermer: () {},
-        ),
+        EtagereSupports(supports: _supportsDemo(r, arret: 42), onFermer: () {}),
         taille: const Size(320, 800),
         texte: 2,
         theme: theme,
       );
-      expect(tester.takeException(), isNull);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
-      );
-      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       verifierUnSeulBoutonPlein(tester);
     });

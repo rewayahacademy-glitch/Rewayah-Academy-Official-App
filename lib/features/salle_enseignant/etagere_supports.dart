@@ -1,21 +1,19 @@
 // Lot SUPPORTS-ETAGERE (directeur, 11/11/2026 ; CAHIER-SALLE §7) :
-// l'etagere des supports de la salle, leur fiche, « Afficher » et
-// « Partager ».
+// l'etagere des supports de la salle.
 //
 // Le support est generique : le Coran n'est qu'un support parmi d'autres. Ce
 // fichier ne connait aucun support en particulier ; chacun arrive avec sa
-// couverture, ce qu'il sait faire (se lire seul : [LecteurSupport] ; se
-// partager : `onPresenter`) et sa reprise. Un support qui ne sait pas encore
-// se partager n'a pas de bouton « Partager » : une phrase le dit.
+// couverture et son geste d'ouverture.
 //
-// Trois vues dans le meme panneau, rien ne s'ouvre au milieu de la salle
-// (composition du 26/10/2026) :
-// 1. l'etagere : les couvertures sur des planches, la recherche et les
-//    filtres en retrait (LISTES-1 : le contenu d'abord) ;
-// 2. la fiche d'un support : couverture, titre, reprise, « Partager »
-//    (le seul bouton plein) et « Afficher » ;
-// 3. la lecture seule (« Afficher ») : la page, ses fleches, et « Partager
-//    page N » ; la classe ne voit rien tant qu'on ne partage pas.
+// L16 (refonte des espaces, 04/12/2026 ; salle/SPEC.md §8) : la fiche,
+// « Afficher », la liste des pages et « Partager a partir d'un autre
+// endroit » disparaissent. Directeur, PDF du 01/12 p. 4 et 5 : « pourquoi
+// d'ailleurs ne pas permettre au prof d'afficher le mushaf pour lui sans
+// qu'il le partage ? » ; « diminuer les actions unitiles » ; « Le systeme doit
+// toujours aussi proposer le dernier document a etre utilise ». En tete, le
+// dernier document de la classe et « Ouvrir » ; une couverture touchee ouvre
+// le document pour l'enseignant seul, au centre de la salle ; « Partager »
+// est accroche au document (`partage_support.dart`).
 //
 // Reutilisable tel quel dans « Ma classe » : aucune dependance a la seance.
 
@@ -30,42 +28,15 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
-import '../../core/widgets/barre_precedent_suivant.dart';
 import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/champ_recherche.dart';
 import '../../core/widgets/couverture_support.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/filter_pill.dart';
-import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/tete_panneau.dart';
-
-/// La lecture seule d'un support pagine (« Afficher ») : le Coran, demain le
-/// livre des lettres. La classe ne voit rien de ce qui s'y lit.
-@immutable
-class LecteurSupport {
-  const LecteurSupport({
-    required this.pages,
-    required this.pageDepart,
-    required this.page,
-    this.partagerPage,
-  });
-
-  /// Le nombre de pages du support.
-  final int pages;
-
-  /// La page ouverte d'abord (la reprise de la classe, sinon 1).
-  final int pageDepart;
-
-  /// Rend la page [numero], pour l'enseignant seul.
-  final Widget Function(BuildContext context, int numero) page;
-
-  /// Partage la page lue a la classe ; `null` quand ce support ne se
-  /// partage pas encore, ou sans le droit de presenter.
-  final void Function(int numero)? partagerPage;
-}
 
 /// Un support de la Bibliotheque de la salle.
 @immutable
@@ -75,48 +46,33 @@ class SupportBibliotheque {
     required this.titre,
     required this.detail,
     required this.couverture,
-    this.onPresenter,
-    this.pageReprise,
-    this.onReprendre,
-    this.presenterSecondaire = false,
-    this.lecteur,
+    this.onOuvrir,
+    this.pageArret,
     this.aValider = false,
     this.repere,
     this.note,
     this.partage = false,
   });
 
-  /// S03 : la classe voit ce support en ce moment (`contenuPresenteProvider`
-  /// non nul pour lui). Seul le texte de cet etat se dit sur la fiche.
+  /// S03 : la classe voit ce support en ce moment.
   final bool partage;
-
-  /// K-56 (pilote, 26/10/2026) : la page presentee est en erreur et son
-  /// « Reessayer » est le seul bouton plein ; « Partager » passe en
-  /// secondaire (contour) tant que l'erreur est affichee.
-  final bool presenterSecondaire;
 
   final String id;
   final String titre;
 
-  /// La ligne sous le titre (« On reprend page 24 »).
+  /// La ligne sous la couverture quand aucune page n'est retenue (« Pas
+  /// encore ouvert dans cette classe »).
   final String detail;
   final CouvertureRessource couverture;
 
-  /// « Partager » : le support s'ouvre pour toute la classe (le Coran : le
-  /// choix de la sourate). `null` : ce support ne se partage pas, ou
-  /// l'enseignant n'a pas le droit de presenter (droit du jeton, verifie au
-  /// point d'insertion) ; le bouton n'est pas rendu.
-  final VoidCallback? onPresenter;
+  /// L16 : ouvre le support pour l'enseignant seul, au centre de la salle, a
+  /// la page ou la classe s'est arretee ; `null` quand le support ne s'ouvre
+  /// pas encore dans la salle (une phrase le dit, la couverture ne se touche
+  /// pas).
+  final VoidCallback? onOuvrir;
 
-  /// La page retenue pour cette Classe, ou `null`.
-  final int? pageReprise;
-
-  /// Partage a la page retenue, ou `null`.
-  final VoidCallback? onReprendre;
-
-  /// « Afficher » : la lecture seule ; `null` quand le support ne s'ouvre
-  /// pas encore dans la salle.
-  final LecteurSupport? lecteur;
+  /// La page ou la classe s'est arretee (ou celle qu'elle voit), ou `null`.
+  final int? pageArret;
 
   /// Support de demonstration a valider par la direction (CAHIER-SALLE §7) :
   /// jamais presente comme officiel.
@@ -126,13 +82,25 @@ class SupportBibliotheque {
   /// couverture, ou `null`.
   final String? repere;
 
-  /// PARTAGE-GENERIQUE (11/11/2026) : une phrase a dire sur la fiche, sous
-  /// la reprise (« La page de ce support n'est pas encore retenue d'une
-  /// seance a l'autre »), ou `null`. Une information, jamais une erreur.
+  /// PARTAGE-GENERIQUE (11/11/2026) : une phrase a dire sous la couverture
+  /// (« La page de ce support n'est pas encore retenue d'une seance a
+  /// l'autre »), ou `null`. Une information, jamais une erreur.
   final String? note;
 
-  /// Presente dans cette Classe (une page est retenue).
-  bool get recent => pageReprise != null;
+  /// Ouvert dans cette Classe (une page est retenue).
+  bool get recent => pageArret != null;
+}
+
+/// L16 : le dernier document de la classe, pour l'en-tete de l'etagere : celui
+/// que la classe voit, sinon le premier dont une page est retenue, ou `null`.
+SupportBibliotheque? dernierDocument(List<SupportBibliotheque> supports) {
+  for (final SupportBibliotheque s in supports) {
+    if (s.partage && s.pageArret != null && s.onOuvrir != null) return s;
+  }
+  for (final SupportBibliotheque s in supports) {
+    if (s.pageArret != null && s.onOuvrir != null) return s;
+  }
+  return null;
 }
 
 /// Les filtres de la Bibliotheque.
@@ -182,20 +150,11 @@ class _EtatEtagere extends State<EtagereSupports> {
   final TextEditingController _recherche = TextEditingController();
   FiltreBibliotheque _filtre = FiltreBibliotheque.tous;
   bool _rechercheOuverte = false;
-  String? _choisi;
-  int? _pageLue;
 
   @override
   void dispose() {
     _recherche.dispose();
     super.dispose();
-  }
-
-  SupportBibliotheque? get _support {
-    for (final SupportBibliotheque s in widget.supports) {
-      if (s.id == _choisi) return s;
-    }
-    return null;
   }
 
   List<SupportBibliotheque> get _visibles {
@@ -208,65 +167,18 @@ class _EtatEtagere extends State<EtagereSupports> {
     ];
   }
 
-  void _ouvrir(String id) => setState(() {
-    _choisi = id;
-    _pageLue = null;
-  });
-
-  void _revenir() => setState(() {
-    _choisi = null;
-    _pageLue = null;
-  });
-
   @override
-  Widget build(BuildContext context) {
-    final SupportBibliotheque? support = _support;
-    final int? page = _pageLue;
-    final LecteurSupport? lecteur = support?.lecteur;
-    final List<Widget> vue = support == null
-        ? _etagere(context)
-        : lecteur != null && page != null
-        ? <Widget>[
-            _Lecture(
-              support: support,
-              lecteur: lecteur,
-              page: page,
-              onPage: (int p) => setState(() => _pageLue = p),
-              onRevenir: () => setState(() => _pageLue = null),
-            ),
-          ]
-        : <Widget>[
-            _Fiche(
-              support: support,
-              onRevenir: _revenir,
-              onAfficher: lecteur == null
-                  ? null
-                  : () => setState(
-                      () =>
-                          _pageLue = support.pageReprise ?? lecteur.pageDepart,
-                    ),
-            ),
-          ];
-    return ListView(
-      // Une vue neuve repart du haut : la fiche ne s'ouvre pas au milieu de
-      // l'etagere.
-      key: widget.cle,
-      children: <Widget>[
-        ...widget.entete,
-        if (widget.onFermer case final VoidCallback fermer) ...<Widget>[
-          _Languette(onFermer: fermer),
-          Ecart.vLg,
-        ],
-        KeyedSubtree(
-          key: ValueKey<String>('etagere-vue-${support?.id}-${page != null}'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: vue,
-          ),
-        ),
+  Widget build(BuildContext context) => ListView(
+    key: widget.cle,
+    children: <Widget>[
+      ...widget.entete,
+      if (widget.onFermer case final VoidCallback fermer) ...<Widget>[
+        _Languette(onFermer: fermer),
+        Ecart.vLg,
       ],
-    );
-  }
+      ..._etagere(context),
+    ],
+  );
 
   List<Widget> _etagere(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
@@ -325,7 +237,13 @@ class _EtatEtagere extends State<EtagereSupports> {
       retenue: _filtre == f,
       onPress: () => setState(() => _filtre = f),
     );
+    final SupportBibliotheque? dernier = dernierDocument(widget.supports);
     return <Widget>[
+      if (dernier != null)
+        if (dernier.onOuvrir case final VoidCallback ouvrir) ...<Widget>[
+          _Dernier(support: dernier, onOuvrir: ouvrir),
+          Ecart.vXl,
+        ],
       Text(
         t.salle.etagere.intro,
         style: palette.inkMuted.applyTo(textes.bodySmall ?? const TextStyle()),
@@ -395,20 +313,11 @@ class _EtatEtagere extends State<EtagereSupports> {
           builder: (BuildContext context, BoxConstraints c) => _Planches(
             largeur: c.maxWidth,
             livres: <Widget>[
-              for (final SupportBibliotheque s in visibles)
-                _Livre(support: s, onOuvrir: () => _ouvrir(s.id)),
+              for (final SupportBibliotheque s in visibles) _Livre(support: s),
             ],
             legendes: <Widget>[
               for (final SupportBibliotheque s in visibles)
-                Text(
-                  switch (s.pageReprise) {
-                    final int page => t.salle.etagere.reprise(page: page),
-                    null => s.detail,
-                  },
-                  style: palette.inkMuted.applyTo(
-                    textes.bodySmall ?? const TextStyle(),
-                  ),
-                ),
+                _Legende(support: s),
             ],
           ),
         ),
@@ -528,287 +437,152 @@ class _Planches extends StatelessWidget {
 }
 
 /// Un livre de l'etagere : sa couverture, qui se touche tout entiere et
-/// ouvre la fiche.
+/// ouvre le document pour l'enseignant seul (L16). Un support qui ne s'ouvre
+/// pas encore n'est pas touchable : sa legende le dit.
 class _Livre extends StatelessWidget {
-  const _Livre({required this.support, required this.onOuvrir});
+  const _Livre({required this.support});
 
   final SupportBibliotheque support;
-  final VoidCallback onOuvrir;
 
   @override
   Widget build(BuildContext context) {
+    final Widget couverture = CouvertureSupport(
+      key: ValueKey<String>('bibliotheque-support-${support.id}'),
+      titre: support.titre,
+      couverture: support.couverture,
+      mention: support.aValider ? t.salle.etagere.aValider : null,
+      repere: support.repere,
+    );
+    final VoidCallback? ouvrir = support.onOuvrir;
+    if (ouvrir == null) return couverture;
     return Pressable(
       key: ValueKey<String>('bibliotheque-deplier-${support.id}'),
-      onPress: onOuvrir,
+      onPress: ouvrir,
       libelleSemantique:
-          '${t.salle.etagere.ouvrirFiche(titre: support.titre)}, '
+          '${t.salle.etagere.ouvrirPourSoi(titre: support.titre)}, '
           '${support.detail}',
       arrondiFocus: AppRadius.arrondiXs,
-      child: ExcludeSemantics(
-        child: CouvertureSupport(
-          key: ValueKey<String>('bibliotheque-support-${support.id}'),
-          titre: support.titre,
-          couverture: support.couverture,
-          mention: support.aValider ? t.salle.etagere.aValider : null,
-          repere: support.repere,
-        ),
-      ),
+      child: ExcludeSemantics(child: couverture),
     );
   }
 }
 
-/// La fiche courte d'un support : couverture, titre, reprise, puis
-/// « Partager » (le seul bouton plein, K-56 : le geste le plus courant en
-/// cours) et « Afficher », chacun avec sa consequence (K-58).
-class _Fiche extends StatelessWidget {
-  const _Fiche({
-    required this.support,
-    required this.onRevenir,
-    required this.onAfficher,
-  });
+/// La legende d'un livre, sous sa planche : la page ou la classe s'est
+/// arretee (sinon le detail), la note du support, et la mention de la
+/// direction quand le support est a valider. Rien n'est perdu de l'ancienne
+/// fiche.
+class _Legende extends StatelessWidget {
+  const _Legende({required this.support});
 
   final SupportBibliotheque support;
-  final VoidCallback onRevenir;
-  final VoidCallback? onAfficher;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    final int? page = support.pageReprise;
-    final VoidCallback? reprendre = support.onReprendre;
-    final VoidCallback? presenter = support.onPresenter;
-    final VoidCallback? afficher = onAfficher;
-    // Avec une reprise, « Partager » reprend la ou la classe s'est arretee ;
-    // choisir un autre endroit devient un lien.
-    final bool aLaReprise = reprendre != null && page != null;
-    final VoidCallback? partager = aLaReprise ? reprendre : presenter;
-    final NiveauAction plein = support.presenterSecondaire
-        ? NiveauAction.secondaire
-        : NiveauAction.principale;
-    TextStyle style(TextStyle? base) =>
-        palette.inkMuted.applyTo(base ?? const TextStyle());
-
-    Widget boutonPartager() => ActionPrincipale(
-      key: ValueKey<String>(
-        aLaReprise
-            ? 'bibliotheque-reprendre-${support.id}'
-            : 'bibliotheque-presenter-${support.id}',
-      ),
-      libelle: aLaReprise
-          ? t.salle.etagere.partagerPage(page: page)
-          : t.salle.etagere.partager,
-      libelleSemantique: aLaReprise
-          ? t.salle.etagere.partagerPageSemantique(page: page)
-          : t.salle.etagere.partagerSemantique(titre: support.titre),
-      onPress: partager,
-      pleineLargeur: true,
-      niveau: plein,
+    final TextStyle style = palette.inkMuted.applyTo(
+      textes.bodySmall ?? const TextStyle(),
     );
-    Widget boutonAfficher() => ActionPrincipale(
-      key: ValueKey<String>('bibliotheque-afficher-${support.id}'),
-      libelle: t.salle.etagere.afficher,
-      libelleSemantique: t.salle.etagere.afficherSemantique(
-        titre: support.titre,
-      ),
-      onPress: afficher,
-      pleineLargeur: true,
-      niveau: NiveauAction.secondaire,
-    );
-
     return Column(
-      key: ValueKey<String>('bibliotheque-fiche-${support.id}'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.xs,
       children: <Widget>[
-        // SALLE-1B : au telephone de 390, « Afficher » passait sous la barre
-        // du bas dans la feuille. Le retour est une icone devant le titre, et
-        // les deux actions sont cote a cote : la fiche tient dans la feuille.
-        Row(
-          spacing: AppSpacing.sm,
-          children: <Widget>[
-            BoutonIcone(
-              key: const ValueKey<String>('bibliotheque-revenir-etagere'),
-              forme: FormeBoutonIcone.nue,
-              icone: AppIcons.retour,
-              libelle: t.salle.etagere.revenir,
-              infobulle: t.salle.etagere.revenir,
-              onPress: onRevenir,
-            ),
-            Expanded(
-              child: Text(
-                support.titre,
-                style: palette.inkStrong.applyTo(
-                  textes.titleMedium ?? const TextStyle(),
-                ),
-              ),
-            ),
-          ],
-        ),
-        Text(
-          page == null ? support.detail : t.salle.etagere.reprise(page: page),
-          style: style(textes.bodySmall),
-        ),
-        Ecart.vSm,
-        // S03 : un seul texte, celui de l'etat reel (jamais les deux).
-        if (partager != null || afficher != null) ...<Widget>[
+        Text(switch ((support.pageArret, support.partage)) {
+          (final int page, true) => t.salle.etagere.classeVoit(page: page),
+          (final int page, false) => t.salle.etagere.reprise(page: page),
+          (null, _) =>
+            support.onOuvrir == null
+                ? t.salle.etagere.nonOuvrable
+                : support.detail,
+        }, style: style),
+        if (support.note case final String note)
           Text(
-            support.partage
-                ? t.salle.etagere.partagerDetail
-                : t.salle.etagere.afficherDetail,
-            key: const ValueKey<String>('bibliotheque-etat-partage'),
-            style: style(textes.bodySmall),
+            note,
+            key: ValueKey<String>('bibliotheque-note-${support.id}'),
+            style: style,
           ),
-          Ecart.vSm,
-        ],
-        if (partager != null && afficher != null)
-          Row(
-            spacing: AppSpacing.sm,
-            children: <Widget>[
-              Expanded(child: boutonPartager()),
-              Expanded(child: boutonAfficher()),
-            ],
-          )
-        else if (partager != null)
-          boutonPartager()
-        else if (afficher != null) ...<Widget>[
-          Text(t.salle.etagere.nonPartageable, style: style(textes.bodySmall)),
-          Ecart.vSm,
-          boutonAfficher(),
-        ],
-        if (partager != null && aLaReprise && presenter != null) ...<Widget>[
-          Ecart.vXs,
-          LienFleche(
-            key: ValueKey<String>('bibliotheque-presenter-${support.id}'),
-            libelle: t.salle.etagere.choisirDebut,
-            onPress: presenter,
+        if (support.aValider)
+          Text(
+            t.salle.etagere.aValiderDetail,
+            style: palette.inkWarning.applyTo(
+              textes.bodySmall ?? const TextStyle(),
+            ),
           ),
-        ],
-        if (partager == null && afficher == null)
-          Text(t.salle.etagere.nonOuvrable, style: style(textes.bodySmall)),
-        Ecart.vLg,
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            SizedBox(
-              width: _Planches.largeurLivre,
-              child: CouvertureSupport(
-                titre: support.titre,
-                couverture: support.couverture,
-                mention: support.aValider ? t.salle.etagere.aValider : null,
-                repere: support.repere,
-              ),
-            ),
-            Ecart.hLg,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  if (support.note case final String note) ...<Widget>[
-                    Text(
-                      note,
-                      key: ValueKey<String>('bibliotheque-note-${support.id}'),
-                      style: style(textes.bodySmall),
-                    ),
-                  ],
-                  if (support.aValider) ...<Widget>[
-                    Ecart.vSm,
-                    Text(
-                      t.salle.etagere.aValiderDetail,
-                      style: palette.inkWarning.applyTo(
-                        textes.bodySmall ?? const TextStyle(),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }
 }
 
-/// « Afficher » : la page, pour l'enseignant seul, ses fleches, et
-/// « Partager page N » quand le support se partage.
-class _Lecture extends StatelessWidget {
-  const _Lecture({
-    required this.support,
-    required this.lecteur,
-    required this.page,
-    required this.onPage,
-    required this.onRevenir,
-  });
+/// L16 : le dernier document de la classe, en tete de l'etagere : « Reprendre
+/// : Coran », la page ou la classe s'est arretee, et « Ouvrir ».
+class _Dernier extends StatelessWidget {
+  const _Dernier({required this.support, required this.onOuvrir});
 
   final SupportBibliotheque support;
-  final LecteurSupport lecteur;
-  final int page;
-  final ValueChanged<int> onPage;
-  final VoidCallback onRevenir;
+  final VoidCallback onOuvrir;
+
+  /// La cle du dernier document.
+  static const Key cle = ValueKey<String>('bibliotheque-dernier');
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    final void Function(int)? partager = lecteur.partagerPage;
-    return Column(
-      key: ValueKey<String>('bibliotheque-lecture-${support.id}'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final int page = support.pageArret ?? 1;
+    return Row(
+      key: cle,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.lg,
       children: <Widget>[
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: LienFleche(
-            key: const ValueKey<String>('bibliotheque-revenir-fiche'),
-            libelle: t.salle.etagere.revenirFiche,
-            icone: AppIcons.retour,
-            fleche: false,
-            alignerEnDebut: true,
-            onPress: onRevenir,
-          ),
-        ),
-        Ecart.vSm,
-        Text(
-          support.titre,
-          style: palette.inkStrong.applyTo(
-            textes.titleSmall ?? const TextStyle(),
-          ),
-        ),
-        Ecart.vXs,
-        Text(
-          t.salle.etagere.seulVous,
-          style: palette.inkMuted.applyTo(
-            textes.bodySmall ?? const TextStyle(),
-          ),
-        ),
-        Ecart.vMd,
-        BarrePrecedentSuivant(
-          position: t.salle.seance.page(page: page, pages: lecteur.pages),
-          positionSemantique: t.salle.seance.pageSemantique(
-            page: page,
-            pages: lecteur.pages,
-          ),
-          libellePrecedent: t.salle.etagere.pagePrecedente,
-          libelleSuivant: t.salle.etagere.pageSuivante,
-          onPrecedent: page > 1 ? () => onPage(page - 1) : null,
-          onSuivant: page < lecteur.pages ? () => onPage(page + 1) : null,
-        ),
-        Ecart.vSm,
-        lecteur.page(context, page),
-        if (partager != null) ...<Widget>[
-          Ecart.vLg,
-          ActionPrincipale(
-            key: ValueKey<String>('bibliotheque-partager-page-${support.id}'),
-            libelle: t.salle.etagere.partagerPage(page: page),
-            libelleSemantique: t.salle.etagere.partagerPageSemantique(
-              page: page,
+        SizedBox(
+          width: _Planches.largeurLivre * 0.6,
+          child: ExcludeSemantics(
+            child: CouvertureSupport(
+              titre: support.titre,
+              couverture: support.couverture,
+              mention: support.aValider ? t.salle.etagere.aValider : null,
+              repere: support.repere,
             ),
-            onPress: () => partager(page),
-            pleineLargeur: true,
-            niveau: support.presenterSecondaire
-                ? NiveauAction.secondaire
-                : NiveauAction.principale,
           ),
-        ],
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.xs,
+            children: <Widget>[
+              Text(
+                t.salle.etagere.dernierTitre(titre: support.titre),
+                style: palette.inkStrong.applyTo(
+                  textes.titleSmall ?? const TextStyle(),
+                ),
+              ),
+              Text(
+                support.partage
+                    ? t.salle.etagere.classeVoit(page: page)
+                    : t.salle.etagere.reprise(page: page),
+                style: palette.inkMuted.applyTo(
+                  textes.bodySmall ?? const TextStyle(),
+                ),
+              ),
+              Ecart.vXs,
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ActionPrincipale(
+                  key: ValueKey<String>('bibliotheque-ouvrir-${support.id}'),
+                  libelle: t.salle.etagere.ouvrir,
+                  libelleSemantique: t.salle.etagere.ouvrirSemantique(
+                    titre: support.titre,
+                    page: page,
+                  ),
+                  onPress: onOuvrir,
+                  // K-56 : la page presentee en erreur garde « Reessayer »
+                  // comme seul bouton plein de l'ecran.
+                  niveau: NiveauAction.secondaire,
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

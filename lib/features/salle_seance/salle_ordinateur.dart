@@ -55,6 +55,7 @@ import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/tete_panneau.dart';
+import '../salle_enseignant/partage_support.dart';
 import '../tc_mushaf/page_madina_15.dart' show ratioHauteurPageMadina15;
 import 'actions_seance.dart';
 import 'barre_outils_salle.dart';
@@ -1026,6 +1027,15 @@ class _Centre extends StatelessWidget {
         if (!scene && support != null) {
           final bool fleches =
               media?.onPagePrecedente != null || media?.onPageSuivante != null;
+          // L16 (salle/SPEC.md §8) : la capsule du partage, accrochee au
+          // document, posee sur le bas de la page, comme les commandes du
+          // telephone. Arbitrage de l'agent du lot (11/12/2026) : la SPEC la
+          // voulait sous le titre, en tete de la colonne ; mesure faite a
+          // 1280 x 800, la colonne n'a plus la place des noms des commandes
+          // (560 points pour 647). Sous la page, elle prenait la hauteur du
+          // Coran (CORAN-GRAND, directeur, 11/11/2026 : « Sur PC, il faut que
+          // le Coran soit grand »). Sur le bas de la page, elle ne retire rien.
+          final PartageSupport? partage = vue.partageSupport;
           final double h = math.max(
             0,
             math.min(
@@ -1070,29 +1080,37 @@ class _Centre extends StatelessWidget {
                 : voie >= _hauteurOutilsSupport(contexte)
                 ? outils
                 : null;
-            return Center(
-              child: SizedBox(
-                width: boite.width + 2 * coteFlechesSalle,
-                height: h,
-                child: Stack(
-                  children: <Widget>[
-                    Center(
-                      child: ClipRRect(
-                        borderRadius: AppRadius.arrondiLg,
-                        child: page,
+            final Widget surPage = SizedBox(
+              width: boite.width + 2 * coteFlechesSalle,
+              height: h,
+              child: Stack(
+                children: <Widget>[
+                  Center(
+                    child: ClipRRect(
+                      borderRadius: AppRadius.arrondiLg,
+                      child: page,
+                    ),
+                  ),
+                  if (pile != null)
+                    PositionedDirectional(
+                      top: 0,
+                      end: 0,
+                      width: coteFlechesSalle,
+                      child: Center(child: pile),
+                    ),
+                  if (partage != null)
+                    PositionedDirectional(
+                      start: coteFlechesSalle,
+                      end: coteFlechesSalle,
+                      bottom: AppSpacing.md,
+                      child: Center(
+                        child: CapsulePartage(partage: partage, uneLigne: true),
                       ),
                     ),
-                    if (pile != null)
-                      PositionedDirectional(
-                        top: 0,
-                        end: 0,
-                        width: coteFlechesSalle,
-                        child: Center(child: pile),
-                      ),
-                  ],
-                ),
+                ],
               ),
             );
+            return Center(child: surPage);
           }
         }
         // Le tableau ou la scene : les outils dans une marge de fin.

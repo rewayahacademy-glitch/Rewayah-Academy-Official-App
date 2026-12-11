@@ -10,7 +10,8 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/accessibilite/age_eleve.dart';
 import '../../core/accessibilite/mode_accessibilite.dart';
-import '../../core/coran/service_coran.dart' show pagesMushafMedine;
+import '../../core/coran/service_coran.dart'
+    show pageDuVersetProvider, pagesMushafMedine;
 import '../../core/coran/vue_lecteur.dart' show EtatLecteur;
 import '../../core/domain/enums.dart';
 import '../../core/enseignant/modeles_enseignant.dart'
@@ -111,8 +112,9 @@ import '../ma_classe_adulte/ma_classe_adulte_page.dart'
     show ParticipantClasseAdulte, maClasseAdulteProvider;
 import '../salle_enseignant/page_coran_salle.dart';
 import '../salle_enseignant/panneau_enseignant.dart';
+import '../salle_enseignant/partage_support.dart';
 import '../salle_enseignant/presentation_coran.dart'
-    show contenuPresenteProvider, presentateurCoranProvider;
+    show SortPresentation, contenuPresenteProvider, presentateurCoranProvider;
 import '../salle_seance/actions_seance.dart';
 import '../salle_seance/annonce_geste.dart';
 import '../salle_seance/avis_son_muet.dart';
@@ -674,6 +676,21 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   /// S0.3 : l'enseignant a ouvert le tableau blanc (ferme par defaut).
   bool _tableau = false;
+
+  /// L16 (salle/SPEC.md §8) : le document que l'enseignant regarde, pour lui
+  /// seul, ou `null` : il voit ce que la classe voit. Jamais envoye : la
+  /// classe ne recoit que « Partager ».
+  ContenuPresente? _lecture;
+
+  /// L16 : le partage part (aucun geste le temps de l'envoi).
+  bool _envoiPartage = false;
+
+  /// L16 : le dernier partage n'a pas ete confirme (droit refuse, delai,
+  /// panne) : « Reessayer ».
+  bool _echecPartage = false;
+
+  /// L16 : l'enseignant a cache la page a la classe ; il la garde ouverte.
+  bool _cachePartage = false;
 
   /// Plan de composition du 26/10/2026 : le dernier rappel discret qui n'a
   /// pas pu partir depuis le panneau Eleves, ou `null`.
@@ -2221,6 +2238,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     VueSalle vue,
     VueSeance base,
     ContenuPresente? presentee, {
+    required ContenuPresente? classe,
     required List<_Presence> lignes,
     required VuePresence mienne,
   }) {
@@ -2306,6 +2324,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // SALLE-1E (14) : seul dans la salle apres la fin, la scene porte l'unique
     // sortie ; la barre ne la redit pas.
     final VueSeance seance = seanceBrute.copyWith(
+      // L16 : la capsule du partage du document que l'enseignant regarde.
+      partageSupport: enseignant
+          ? _partageDe(presentee, classe, peutPresenter: vue.peutPresenter)
+          : null,
       apresLaFin: _apresLaFin,
       sortieSurLaScene:
           _apresLaFin && vue.dominant == null && vue.autres.isEmpty,
@@ -2321,6 +2343,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       supportsDeSalleProvider,
     );
     final int? pageCoran = (presentee?.estCoran ?? false) ? page : null;
+    // L16 : la page du Coran que la classe voit (l'enseignant peut en
+    // regarder une autre, pour lui seul).
+    final int? pageCoranClasse = (classe?.estCoran ?? false)
+        ? classe?.page
+        : null;
+    final SupportDeSalle? supportClasse = classe == null
+        ? null
+        : supportDeSalleDe(classe, supportsConnus);
     final SupportDeSalle? supportOuvert = presentee == null
         ? null
         : supportDeSalleDe(presentee, supportsConnus);
@@ -2433,8 +2463,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           : null,
       // Lot salle 3 (directeur, 25/10/2026) : un support ouvert se ferme ;
       // la classe revient au tableau ou a la scene.
+      // L16 : fermer le document que l'enseignant regarde ; si la classe le
+      // voit, le partage s'arrete apres confirmation.
       onRanger: enseignant && presentee != null
-          ? () => unawaited(ref.read(presentateurCoranProvider).fermer())
+          ? () => unawaited(_fermerDocument(presentee, classe))
           : null,
       onContexte: (ContexteOuvert c) => setState(() {
         _contexte = c;
@@ -2447,11 +2479,15 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // support que cet appareil ne connait pas ne se tourne pas d'ici.
       onPagePrecedente:
           enseignant && presentee != null && page != null && page > 1
-          ? () => unawaited(_tournerPage(presentee, supportOuvert, page - 1))
+          ? () => unawaited(
+              _tournerLue(presentee, classe, supportOuvert, page - 1),
+            )
           : null,
       onPageSuivante:
           enseignant && presentee != null && page != null && page < dernierePage
-          ? () => unawaited(_tournerPage(presentee, supportOuvert, page + 1))
+          ? () => unawaited(
+              _tournerLue(presentee, classe, supportOuvert, page + 1),
+            )
           : null,
     );
     // La scene en grand : choisie, sinon chez l'eleve tant que rien n'est
@@ -2488,7 +2524,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     //   leur video ;
     // - la parole donnee (main levee acceptee) : seul cet eleve est en
     //   video, avec l'enseignant.
-    final bool partage = presentee != null || tableau;
+    // L16 : le partage, c'est ce que la classe voit ; le document que
+    // l'enseignant regarde seul ne coupe pas sa camera.
+    final bool partage = (enseignant ? classe : presentee) != null || tableau;
     final SceneVideo sceneVideo = SceneVideo(
       partage: partage,
       vignettesSeulement: partage && !scenePremierPlan,
@@ -2502,11 +2540,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       pleinCadre: true,
       supports: enseignant && vue.peutPresenter
           ? <SupportBibliotheque>[
-              _coranDeLaBibliotheque(pageCoran),
+              _coranDeLaBibliotheque(pageCoranClasse),
               // PARTAGE-GENERIQUE : les autres supports que la salle sait
               // partager (aucun en production le 11/11/2026).
               for (final SupportDeSalle s in supportsConnus)
-                _supportDeLaBibliotheque(s, partage: supportOuvert?.id == s.id),
+                _supportDeLaBibliotheque(
+                  s,
+                  partage: supportClasse?.id == s.id ? classe?.page : null,
+                ),
             ]
           : const <SupportBibliotheque>[],
       messageEleves: enseignant ? (_echecGeste ?? _echecRappel) : null,
@@ -2647,7 +2688,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       actionScene: enseignant && presentee == null && vue.peutPresenter
           ? (
               libelle: t.salle.seance.commandes.bibliotheque,
-              onPress: () => unawaited(_ouvrirCoran()),
+              onPress: () => unawaited(_ouvrirCoranPourSoi()),
             )
           : null,
       // CAMARADES (directeur, 12/11/2026) : la vignette, la capsule et la
@@ -2951,51 +2992,221 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         : ref.read(pageClasseProvider(cle));
   }
 
-  /// Le Coran dans la Bibliotheque de l'ordinateur : « Presenter » choisit
-  /// la sourate et le verset ; « Reprendre page N » la page retenue pour la
-  /// Classe.
-  SupportBibliotheque _coranDeLaBibliotheque(int? pagePresentee) {
+  /// Le Coran dans la Bibliotheque de la salle. L16 : la couverture (ou
+  /// « Ouvrir » du dernier document) ouvre le Coran pour l'enseignant seul, a
+  /// la page que la classe voit, sinon a la page ou elle s'est arretee, sinon
+  /// au choix de la sourate et du verset. [pageClasse] : la page du Coran que
+  /// la classe voit, ou `null`.
+  SupportBibliotheque _coranDeLaBibliotheque(int? pageClasse) {
     final int? retenue = _pageRetenue(ecoute: true);
-    // « Reprendre page N » n'a de sens que si la classe ne voit pas deja
-    // cette page : sinon le seul bouton est « Partager » (S03).
-    final int? reprise = retenue == pagePresentee ? null : retenue;
+    final int? arret = pageClasse ?? retenue;
     return SupportBibliotheque(
       id: 'coran',
       // S03 : partage veut dire que la classe voit une page du Coran.
-      partage: pagePresentee != null,
+      partage: pageClasse != null,
       titre: t.salle.supports.coran,
       detail: retenue == null
-          // SUPPORTS-ETAGERE : « Partager » et « Afficher » s'expliquent sur
-          // la fiche ; la legende dit seulement ou en est la classe.
           ? t.salle.etagere.jamaisOuvert
           // CAHIER-C1 (06/11/2026) : la page retenue au serveur se dit
           // « On reprend page N », pour le titulaire comme pour le
           // remplacant qui entre dans la salle.
           : t.cahierC1.onReprendPage(page: retenue),
       couverture: CouvertureRessource.coran(t.salle.supports.coran),
-      onPresenter: () => unawaited(_ouvrirCoran()),
-      pageReprise: reprise,
-      onReprendre: reprise == null
-          ? null
-          : () => unawaited(_presenterPage(reprise)),
-      presenterSecondaire:
-          pagePresentee != null && pagePresenteeEnErreur(ref, pagePresentee),
-      // SUPPORTS-ETAGERE (11/11/2026) : « Afficher », la page lue par
-      // l'enseignant seul ; « Partager page N » la presente a la classe.
-      lecteur: LecteurSupport(
-        pages: pagesMushafMedine,
-        pageDepart: retenue ?? pagePresentee ?? 1,
-        // PAGES-FLUIDES : sans cle par numero, la page lue reste a l'ecran
-        // pendant que la suivante se lit, puis le fondu (`PageCoranSalle`).
-        page: (BuildContext _, int numero) => PageCoranSalle(numero: numero),
-        partagerPage: (int numero) => unawaited(_presenterPage(numero)),
-      ),
+      pageArret: arret,
+      onOuvrir: arret == null
+          ? () => unawaited(_ouvrirCoranPourSoi())
+          : () => _ouvrirPourSoi(_contenuCoran(arret)),
     );
   }
 
-  Future<void> _presenterPage(int page) async {
-    setState(() => _scenePremierPlan = null);
-    await ref.read(presentateurCoranProvider).presenterPage(page);
+  /// L16 : une page du Coran, pour l'enseignant seul (rien ne part).
+  ContenuPresente _contenuCoran(int page) => ContenuPresente(
+    page: page,
+    sourate: 0,
+    verset: 0,
+    presentePar: ref.read(sessionProvider).profileId ?? '',
+    emisLe: DateTime.now(),
+  );
+
+  /// L16 : la meme adresse que [contenu], a la page [page].
+  ContenuPresente _contenuALaPage(ContenuPresente contenu, int page) =>
+      contenu.estCoran
+      ? _contenuCoran(page)
+      : ContenuPresente.deSupport(
+          support: contenu.support,
+          version: contenu.version,
+          page: page,
+          total: contenu.total ?? page,
+          presentePar: ref.read(sessionProvider).profileId ?? '',
+          emisLe: DateTime.now(),
+        );
+
+  /// L16 (directeur, PDF du 01/12 p. 4 : « pourquoi d'ailleurs ne pas
+  /// permettre au prof d'afficher le mushaf pour lui sans qu'il le
+  /// partage ? ») : le document s'ouvre au centre pour l'enseignant seul ;
+  /// la classe garde ce qu'elle voit. Au telephone, le tiroir se referme.
+  void _ouvrirPourSoi(ContenuPresente contenu) => setState(() {
+    _lecture = contenu;
+    _scenePremierPlan = null;
+    _envoiPartage = false;
+    _echecPartage = false;
+    _cachePartage = false;
+    if (_panneau == PanneauOuvert.commandes) _panneau = PanneauOuvert.aucun;
+  });
+
+  /// L16 : le choix de la sourate et du verset, puis leur page, pour
+  /// l'enseignant seul.
+  Future<void> _ouvrirCoranPourSoi() async {
+    final ({int sourate, int verset})? choix = await choisirVersetCoran(
+      context,
+    );
+    if (choix == null || !mounted) return;
+    final int? page = await ref.read(
+      pageDuVersetProvider((sourate: choix.sourate, verset: choix.verset))
+          .future,
+    );
+    if (page == null || !mounted) return;
+    _ouvrirPourSoi(_contenuCoran(page));
+  }
+
+  /// L16 : l'etat du partage du document [lue] que l'enseignant regarde,
+  /// face a ce que la classe voit ([classe]) ; `null` sans document.
+  PartageSupport? _partageDe(
+    ContenuPresente? lue,
+    ContenuPresente? classe, {
+    required bool peutPresenter,
+  }) {
+    if (lue == null) return null;
+    final bool connu =
+        lue.estCoran ||
+        supportDeSalleDe(lue, ref.read(supportsDeSalleProvider)) != null;
+    final bool partageable = peutPresenter && connu;
+    final bool memeDocument = classe != null && classe.support == lue.support;
+    return PartageSupport(
+      etat: etatPartage(
+        supportMoi: lue.support,
+        pageMoi: lue.page,
+        supportClasse: classe?.support,
+        pageClasse: classe?.page,
+        partageable: partageable,
+        envoi: _envoiPartage,
+        echec: _echecPartage,
+        cache: _cachePartage,
+      ),
+      pageMoi: lue.page,
+      pageClasse: memeDocument ? classe.page : null,
+      onPartager: partageable ? () => unawaited(_partagerLue(lue)) : null,
+      onCacher: partageable ? () => unawaited(_cacherLue(lue)) : null,
+      onRevenirClasse: memeDocument
+          ? () => setState(() => _lecture = null)
+          : null,
+    );
+  }
+
+  /// L16 : « Partager », « Montrer », « Amener la classe ici »,
+  /// « Reessayer » : la classe recoit la page que l'enseignant regarde. Action
+  /// instantanee (DECISION-FLUIDITE) : l'etat le dit tout de suite ; sans
+  /// confirmation dans le delai, « Reessayer ».
+  Future<void> _partagerLue(ContenuPresente lue) async {
+    setState(() {
+      _lecture ??= lue;
+      _envoiPartage = true;
+      _echecPartage = false;
+      _scenePremierPlan = null;
+    });
+    bool envoye = false;
+    try {
+      if (lue.estCoran) {
+        envoye =
+            await ref
+                .read(presentateurCoranProvider)
+                .presenterPage(lue.page)
+                .timeout(AppDelais.requeteMax) ==
+            SortPresentation.envoye;
+      } else if (supportDeSalleDe(lue, ref.read(supportsDeSalleProvider))
+          case final SupportDeSalle support) {
+        await _partagerSupport(support, lue.page).timeout(AppDelais.requeteMax);
+        envoye = true;
+      }
+    } on Object {
+      envoye = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _envoiPartage = false;
+      _echecPartage = !envoye;
+      if (envoye) _cachePartage = false;
+    });
+  }
+
+  /// L16 : « Cacher » : la classe ne voit plus la page ; l'enseignant la
+  /// garde ouverte, et « Montrer » la rend a la classe.
+  Future<void> _cacherLue(ContenuPresente lue) async {
+    setState(() {
+      _lecture ??= lue;
+      _envoiPartage = true;
+      _echecPartage = false;
+    });
+    bool cachee = false;
+    try {
+      await ref
+          .read(presentateurCoranProvider)
+          .fermer()
+          .timeout(AppDelais.requeteMax);
+      cachee = true;
+    } on Object {
+      cachee = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _envoiPartage = false;
+      _cachePartage = cachee;
+    });
+  }
+
+  /// L16 : fermer le document que l'enseignant regarde. Si la classe le voit,
+  /// le partage s'arrete pour toute la classe, apres confirmation.
+  Future<void> _fermerDocument(
+    ContenuPresente lue,
+    ContenuPresente? classe,
+  ) async {
+    if (classe != null && classe.support == lue.support) {
+      final bool accepte = await ConfirmDestructive.demander(
+        context,
+        question: t.salle.partage.fermerTitre,
+        consequence: t.salle.partage.fermerDetail,
+        libelleConfirmer: t.salle.partage.fermerConfirmer,
+      );
+      if (!accepte || !mounted) return;
+      await ref.read(presentateurCoranProvider).fermer();
+    }
+    if (!mounted) return;
+    setState(() {
+      _lecture = null;
+      _envoiPartage = false;
+      _echecPartage = false;
+      _cachePartage = false;
+    });
+  }
+
+  /// L16 : tourner la page du document que l'enseignant regarde. Quand la
+  /// classe voit la meme page, elle tourne pour toute la classe (D9) ; sinon
+  /// pour l'enseignant seul (l'ecart se dit dans la capsule).
+  Future<void> _tournerLue(
+    ContenuPresente lue,
+    ContenuPresente? classe,
+    SupportDeSalle? support,
+    int numero,
+  ) async {
+    final ContenuPresente? privee = _lecture;
+    if (privee == null) return _tournerPage(lue, support, numero);
+    final bool suit =
+        classe != null &&
+        classe.support == privee.support &&
+        classe.page == privee.page &&
+        !_cachePartage;
+    setState(() => _lecture = _contenuALaPage(privee, numero));
+    if (suit) await _tournerPage(classe, support, numero);
   }
 
   /// PARTAGE-GENERIQUE : la page [support] rendue par le lecteur de son
@@ -3035,39 +3246,34 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   }
 
   /// PARTAGE-GENERIQUE : un support de la salle sur l'etagere, avec le meme
-  /// mecanisme que le Coran : « Partager » (a la page retenue, sinon la
-  /// premiere), « Afficher » pour soi, « Partager page N ».
+  /// mecanisme que le Coran. L16 : la couverture l'ouvre pour l'enseignant
+  /// seul, a la page que la classe voit ([partage]), sinon a la page retenue,
+  /// sinon a la premiere.
   SupportBibliotheque _supportDeLaBibliotheque(
     SupportDeSalle support, {
-    required bool partage,
+    required int? partage,
   }) {
     final int? retenue = _pageRetenueDe(support);
+    final int? arret = partage ?? retenue;
     // Le serveur ne sait pas encore retenir la page de ce support (migration
     // non installee) : une phrase le dit, jamais une erreur.
     final bool nonRetenue = ref.watch(repriseSupportNonRetenueProvider);
     return SupportBibliotheque(
       id: support.id,
-      partage: partage,
+      partage: partage != null,
       titre: support.titre,
       detail: support.detail ?? t.salle.etagere.jamaisOuvert,
       note: nonRetenue ? t.salle.support.repriseNonRetenue : null,
       couverture: support.couverture,
       aValider: support.aValider,
       repere: support.repere,
-      onPresenter: () => unawaited(_partagerSupport(support, 1)),
-      pageReprise: retenue,
-      onReprendre: retenue == null
-          ? null
-          : () => unawaited(_partagerSupport(support, retenue)),
-      lecteur: LecteurSupport(
-        pages: support.pages,
-        pageDepart: retenue ?? 1,
-        page: (BuildContext contexte, int numero) => AspectRatio(
-          aspectRatio: support.largeurPage / support.hauteurPage,
-          child: support.page(contexte, numero),
+      pageArret: arret,
+      onOuvrir: () => _ouvrirPourSoi(
+        support.contenu(
+          numero: arret ?? 1,
+          presentePar: ref.read(sessionProvider).profileId ?? '',
+          emisLe: DateTime.now(),
         ),
-        partagerPage: (int numero) =>
-            unawaited(_partagerSupport(support, numero)),
       ),
     );
   }
@@ -3130,21 +3336,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ) ??
         false;
     if (!coran || !mounted) return;
+    // L16 : le Coran s'ouvre pour l'enseignant seul ; « Partager » est
+    // accroche au document.
     final int? retenue = _pageRetenue();
-    if (retenue == null) return _ouvrirCoran();
-    setState(() => _scenePremierPlan = null);
-    await ref.read(presentateurCoranProvider).presenterPage(retenue);
-  }
-
-  Future<void> _ouvrirCoran() async {
-    final ({int sourate, int verset})? choix = await choisirVersetCoran(
-      context,
-    );
-    if (choix == null || !mounted) return;
-    setState(() => _scenePremierPlan = null);
-    await ref
-        .read(presentateurCoranProvider)
-        .presenterVerset(sourate: choix.sourate, verset: choix.verset);
+    if (retenue == null) return _ouvrirCoranPourSoi();
+    _ouvrirPourSoi(_contenuCoran(retenue));
   }
 
   void _basculerPanneau(PanneauOuvert cible) => setState(() {
@@ -3707,6 +3903,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           vue.role == RoleSalle.eleve || _panneauEnseignant(vue)
           ? ref.watch(contenuPresenteProvider).value
           : null;
+      // L16 : ce que l'enseignant regarde : le document ouvert pour lui seul,
+      // sinon ce que la classe voit. L'eleve voit ce que la classe voit.
+      final ContenuPresente? lue = _panneauEnseignant(vue)
+          ? (_lecture ?? presentee)
+          : presentee;
       // Lot salle 2 : la page que l'enseignant presente est retenue pour la
       // classe. Lot salle 3 (directeur, 25/10/2026) : elle ne se rouvre plus
       // seule a l'entree ; « Ouvrir le Coran » la propose (choix de
@@ -3790,9 +3991,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         age: _ageDeLEleve(),
         releveTenu: _envoiReleve.tenuParLeServeur,
         // PARTAGE-GENERIQUE : le support presente, quel qu'il soit.
-        supportPresente: presentee == null
+        supportPresente: lue == null
             ? null
-            : supportPresenteDe(presentee, ref.watch(supportsDeSalleProvider)),
+            : supportPresenteDe(lue, ref.watch(supportsDeSalleProvider)),
         videoSuspendue: _repliAffiche.videoSuspendue,
         // RESEAU-ELEVES : le reseau de chacun, filtre (barres, alerte).
         reseaux: _suiviReseau.etats(),
@@ -3828,7 +4029,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         return _salleDeSeance(
           vue,
           seance,
-          presentee,
+          lue,
+          classe: presentee,
           lignes: lignes,
           mienne: mienne,
         );

@@ -45,6 +45,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/languette_bord.dart';
+import '../salle_enseignant/partage_support.dart';
 import '../tc_mushaf/fleches_page_mushaf.dart';
 import '../tc_mushaf/page_madina_15.dart' show ratioHauteurPageMadina15;
 import 'actions_seance.dart';
@@ -2781,11 +2782,33 @@ class _Bas extends StatelessWidget {
     // barre aux cases egales (Micro, Camera, Eleves, Pointeur, Plus,
     // Quitter) ; la palette du tableau ouvert reste juste au-dessus.
     if (enseignantTelephone) {
-      final Widget barre = _BarreEnseignant(
+      final Widget barreSeule = _BarreEnseignant(
         vue: vue,
         actions: actions,
         local: local,
       );
+      // L16 (salle/SPEC.md §8) : la capsule du partage, accrochee au document,
+      // juste au-dessus de la barre d'actions ; elle s'efface et revient avec
+      // elle.
+      final PartageSupport? partage = vue.partageSupport;
+      final Widget barre = partage == null
+          ? barreSeule
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
+                  child: Center(
+                    heightFactor: 1,
+                    child: CapsulePartage(partage: partage, uneLigne: true),
+                  ),
+                ),
+                Ecart.vSm,
+                barreSeule,
+              ],
+            );
       if (!paletteAuDessus || !vue.tableauOuvert || actions.onTableau == null) {
         return barre;
       }
