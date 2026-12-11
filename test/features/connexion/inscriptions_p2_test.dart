@@ -18,6 +18,7 @@ import 'package:rewayah_academy/core/auth/navigateur_integre.dart';
 import 'package:rewayah_academy/core/auth/service_auth.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
+import 'package:rewayah_academy/core/offres/vitrine.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart'
     show demoAuthActiveProvider;
 import 'package:rewayah_academy/features/accueil_famille/carte_choisir_classe.dart';
@@ -26,6 +27,7 @@ import 'package:rewayah_academy/features/connexion/recuperation_page.dart';
 import 'package:rewayah_academy/features/connexion/saisie_code_courriel.dart';
 import 'package:rewayah_academy/features/inscription/brouillon_persistant.dart';
 import 'package:rewayah_academy/features/inscription/questionnaire/envoi_garde.dart';
+import 'package:rewayah_academy/features/parcours_offres/libelles_vitrine.dart';
 
 import '../../capture/outil_capture.dart'
     show
@@ -333,6 +335,45 @@ void main() {
         expect(largeur, greaterThan(300));
       });
     }
+  });
+
+  group('R-04 phrases du parcours a la deuxieme personne', () {
+    test('un refus parle a la personne quand l eleve, c est elle', () {
+      final String soi = phraseRefus(
+        RefusChoixVitrine.eleveNonOfficiel,
+        'Mamadou',
+        soi: true,
+      );
+      expect(soi, t.vitrine.prerequis.nonAccepteSoi);
+      expect(soi, isNot(contains('Mamadou')));
+      expect(
+        phraseRefus(RefusChoixVitrine.dejaEnClasse, 'Mamadou', soi: true),
+        t.vitrine.prerequis.dejaClasseSoi,
+      );
+      expect(
+        phraseRefus(RefusChoixVitrine.photoManquante, 'Mamadou', soi: true),
+        t.vitrine.prerequis.photoSoi,
+      );
+      expect(
+        phraseRefus(RefusChoixVitrine.eleveNonOfficiel, 'Mamadou'),
+        t.vitrine.prerequis.nonAccepte(prenom: 'Mamadou'),
+      );
+    });
+
+    test('un prerequis bloquant, de meme', () {
+      expect(
+        phrasePrerequisBloquant(
+          PrerequisVitrine.pasEncoreAccepte,
+          'Mamadou',
+          soi: true,
+        ),
+        t.vitrine.prerequis.nonAccepteSoi,
+      );
+      expect(
+        phrasePrerequisBloquant(PrerequisVitrine.dejaEnClasse, 'Mamadou'),
+        t.vitrine.prerequis.dejaClasse(prenom: 'Mamadou'),
+      );
+    });
   });
 
   // R3 : captures, sautees sans CAPTURE_DIR.

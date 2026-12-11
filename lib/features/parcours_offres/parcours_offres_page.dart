@@ -42,10 +42,18 @@ import 'libelles_vitrine.dart';
 /// l'identifiant. La reposer serait redemander une information connue.
 class ParcoursOffresPage extends ConsumerStatefulWidget {
   /// Cree le parcours pour un apprenant.
-  const ParcoursOffresPage({required this.eleveId, super.key});
+  const ParcoursOffresPage({
+    required this.eleveId,
+    this.soi = false,
+    super.key,
+  });
 
   /// L'apprenant concerne.
   final String eleveId;
+
+  /// Vrai quand l'apprenant est la personne connectee (un adulte qui
+  /// s'inscrit lui-meme) : le parcours lui parle a la deuxieme personne.
+  final bool soi;
 
   /// Le choix de l'age, pose seulement si la fiche n'a pas de tranche.
   static const Key ageKey = Key('parcours.age');
@@ -291,6 +299,7 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
     if (_surLaClasse) {
       return ChoisirClassePage(
         eleveId: widget.eleveId,
+        soi: widget.soi,
         fuseau: _fuseauVu,
         prenom: _prenom,
         langue: _langue,

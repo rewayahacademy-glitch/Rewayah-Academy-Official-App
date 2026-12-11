@@ -39,7 +39,6 @@ import '../../core/offres/vitrine.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
-import '../../core/session/session_controleur.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -67,6 +66,7 @@ class ChoisirClassePage extends ConsumerStatefulWidget {
   /// ([libelleTranche]) ; [onQuitter] ramene a l'Accueil sans rien perdre.
   const ChoisirClassePage({
     required this.eleveId,
+    this.soi = false,
     required this.fuseau,
     required this.prenom,
     required this.onQuitter,
@@ -78,6 +78,11 @@ class ChoisirClassePage extends ConsumerStatefulWidget {
 
   /// L'eleve.
   final String eleveId;
+
+  /// Vrai quand l'eleve est la personne qui regarde (un adulte qui
+  /// s'inscrit lui-meme) : le parcours lui parle a la deuxieme personne
+  /// (INSCRIPTIONS-P2, R-04).
+  final bool soi;
 
   /// Le fuseau d'affichage confirme.
   final String fuseau;
@@ -309,10 +314,6 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     _aller(photo ? EtapeVitrine.photo : EtapeVitrine.verifier);
   }
 
-  /// INSCRIPTIONS-P2 (R-04) : l'eleve est la personne qui regarde (un adulte
-  /// qui s'inscrit lui-meme) : le parcours lui parle a la deuxieme personne.
-  bool get _soi => ref.read(sessionProvider).profileId == widget.eleveId;
-
   Future<void> _envoyer(CarteVitrine carte, String prenom) async {
     final PortVitrine? port = ref.read(portVitrineProvider);
     if (port == null || _envoi) return;
@@ -342,7 +343,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         return;
       }
       final RefusChoixVitrine refus = choix.refus!;
-      final String phrase = phraseRefus(refus, prenom, soi: _soi);
+      final String phrase = phraseRefus(refus, prenom, soi: widget.soi);
       switch (refus) {
         case RefusChoixVitrine.cartePerimee ||
             RefusChoixVitrine.placePrise ||
@@ -408,7 +409,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     _sujet = sujet;
     final BrouillonVitrine b = _amorce(brut);
     final String prenom = sujet.prenom.isEmpty ? widget.prenom : sujet.prenom;
-    final bool soi = ref.watch(sessionProvider).profileId == widget.eleveId;
+    final bool soi = widget.soi;
 
     // Ce que le parcours ne regle pas sur place (un paiement, le compte) :
     // dit une fois, avec le geste quand il y en a un.

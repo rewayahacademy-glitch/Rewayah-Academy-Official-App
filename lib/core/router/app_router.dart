@@ -1492,8 +1492,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
               GoRouteSure(
                 path: '${Routes.tuteurParcours}/:eleveId',
                 pageBuilder: glissee(
-                  (GoRouterState etat) =>
-                      ParcoursOffresPage(eleveId: _parametre(etat, 'eleveId')),
+                  (GoRouterState etat) => ParcoursOffresPage(
+                    eleveId: _parametre(etat, 'eleveId'),
+                    // R-04 : un adulte qui s'inscrit lui-meme est tutoye.
+                    soi:
+                        ref.read(sessionProvider).profileId ==
+                        _parametre(etat, 'eleveId'),
+                  ),
                 ),
               ),
             ],
