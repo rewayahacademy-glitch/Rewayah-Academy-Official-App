@@ -1053,8 +1053,11 @@
     "ouverteAilleurs": "This account is already in the room on another device",
     "ouverteAilleursDetail": "Leave the room on the other device, or tap \"Try again\" to join it here: the other device will leave the room.",
     "apresFin": {
-      "detailEleve": "You can leave the room.",
-      "detailEleveTutoie": "You can leave the room."
+      "titreEnseignant": "The handover notebook is waiting for you",
+      "detailEnseignant": "It is ready with the session's information.",
+      "titreEleve": "You can leave the room",
+      "titreEleveTutoie": "You can leave the room",
+      "detailEleve": "Thank you for following the session."
     },
     "fermeture": {
       "sansEnseignantTitre": "Your teacher is no longer in the room",

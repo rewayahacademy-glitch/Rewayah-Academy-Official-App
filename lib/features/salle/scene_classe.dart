@@ -541,16 +541,18 @@ class _Seul extends StatelessWidget {
     // n'est attendu : la fin se dit, et le cahier de transmission attend
     // l'enseignant (SALLE-1D, F01).
     final (String, String) phrase = apresLaFin
-        ? (
-            t.salle.fermeture.seanceTerminee,
-            switch (role) {
-              RoleSalle.enseignant => t.salle.fin.enseignant.phrase,
-              _ =>
-                tutoie
-                    ? t.salle.apresFin.detailEleveTutoie
-                    : t.salle.apresFin.detailEleve,
-            },
-          )
+        ? switch (role) {
+            RoleSalle.enseignant => (
+              t.salle.apresFin.titreEnseignant,
+              t.salle.apresFin.detailEnseignant,
+            ),
+            _ => (
+              tutoie
+                  ? t.salle.apresFin.titreEleveTutoie
+                  : t.salle.apresFin.titreEleve,
+              t.salle.apresFin.detailEleve,
+            ),
+          }
         : switch (role) {
             RoleSalle.eleve => (
               nom == null || nom.isEmpty

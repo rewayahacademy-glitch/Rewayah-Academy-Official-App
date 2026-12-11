@@ -1786,8 +1786,11 @@
     "ouverteAilleurs": "هذا الحساب موجود في القاعة على جهاز آخر",
     "ouverteAilleursDetail": "اخرج من القاعة على الجهاز الآخر، أو اضغط «إعادة المحاولة» للانضمام من هنا: سيخرج الجهاز الآخر من القاعة.",
     "apresFin": {
-      "detailEleve": "يمكنك مغادرة القاعة.",
-      "detailEleveTutoie": "يمكنك مغادرة القاعة."
+      "titreEnseignant": "دفتر المتابعة بانتظارك",
+      "detailEnseignant": "هو جاهز بمعلومات الحصة.",
+      "titreEleve": "يمكنك مغادرة القاعة",
+      "titreEleveTutoie": "يمكنك مغادرة القاعة",
+      "detailEleve": "شكرًا لمتابعتك الحصة."
     },
     "fermeture": {
       "sansEnseignantTitre": "معلمك ليس في القاعة الآن",

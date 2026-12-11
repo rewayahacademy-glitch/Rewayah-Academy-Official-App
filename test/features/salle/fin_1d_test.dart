@@ -62,11 +62,22 @@ void main() {
           ]) {
             expect(find.text(mot), findsNothing, reason: mot);
           }
-          // La scene dit que la seance est finie (une fois, dans la scene).
+          // La scene dit ce qui reste a faire (une fois, dans la scene) : le
+          // cahier pour l'enseignant, quitter la salle pour l'eleve.
+          // Le tutoiement de l'enfant vient de l'age lu au serveur, pas de la
+          // fenetre : l'une ou l'autre forme dit la meme chose.
+          final List<String> titres = p.role == 'teacher'
+              ? <String>[t.salle.apresFin.titreEnseignant]
+              : <String>[
+                  t.salle.apresFin.titreEleve,
+                  t.salle.apresFin.titreEleveTutoie,
+                ];
           expect(
             find.descendant(
               of: find.byType(SceneClasse),
-              matching: find.text(t.salle.fermeture.seanceTerminee),
+              matching: find.byWidgetPredicate(
+                (Widget w) => w is Text && titres.contains(w.data),
+              ),
             ),
             findsOneWidget,
           );
@@ -82,7 +93,7 @@ void main() {
       // Avant la fin, l'eleve de la demonstration est entre puis sorti du
       // direct : la scene dit que sa connexion est perdue.
       expect(find.text(t.salle.seulEleveInterrompu), findsOneWidget);
-      expect(find.text(t.salle.fermeture.seanceTerminee), findsNothing);
+      expect(find.text(t.salle.apresFin.titreEnseignant), findsNothing);
       expect(find.byKey(ActionSousLaScene.cleBouton), findsOneWidget);
       expect(find.text(t.salle.seance.commandes.bibliotheque), findsWidgets);
     });
@@ -98,7 +109,7 @@ void main() {
       expect(find.text(t.salle.seulEleveInterrompu), findsOneWidget);
       await avancer(tester, salle, const Duration(minutes: 11));
       expect(find.text(t.salle.seulEleveInterrompu), findsNothing);
-      expect(find.text(t.salle.fermeture.seanceTerminee), findsWidgets);
+      expect(find.text(t.salle.apresFin.titreEnseignant), findsOneWidget);
     });
 
     for (final Size taille in toutes) {

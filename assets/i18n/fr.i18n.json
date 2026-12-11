@@ -1053,8 +1053,11 @@
     "ouverteAilleurs": "Ce compte est déjà dans la salle sur un autre appareil",
     "ouverteAilleursDetail": "Quittez la salle sur l'autre appareil, ou touchez «\u00a0Réessayer\u00a0» pour la rejoindre ici\u00a0: l'autre appareil sortira de la salle.",
     "apresFin": {
-      "detailEleve": "Vous pouvez quitter la salle.",
-      "detailEleveTutoie": "Tu peux quitter la salle."
+      "titreEnseignant": "Le cahier de transmission vous attend",
+      "detailEnseignant": "Il est prêt avec les informations de la séance.",
+      "titreEleve": "Vous pouvez quitter la salle",
+      "titreEleveTutoie": "Tu peux quitter la salle",
+      "detailEleve": "Merci d'avoir suivi la séance."
     },
     "fermeture": {
       "sansEnseignantTitre": "Votre enseignant n'est plus dans la salle",
