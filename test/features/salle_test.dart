@@ -2642,27 +2642,55 @@ void main() {
         expect(moteur.echecsSignales, hasLength(1));
       });
 
-      testWidgets('(e) le son recu bloque par le navigateur : « Activer le '
-          'son » apparait, le toucher le relance, et l annonce disparait', (
+      testWidgets('(e) SALLE-1B T01 : le son bloque ne montre plus aucune '
+          'carte ; le premier toucher le relance en silence', (
         WidgetTester tester,
       ) async {
         final FauxMoteurSalle moteur = FauxMoteurSalle();
         await _monterSalle(tester, surcharges: surcharges(moteur));
         expect(find.byKey(SallePage.sonBloqueKey), findsNothing);
 
+        // Le navigateur dit « bloque » (canPlaybackAudio faux sur Safari) :
+        // ni carte, ni texte « Le son est coupe par le navigateur ».
         moteur.bloquerSon(bloque: true);
         await tester.pumpAndSettle();
+        expect(find.byKey(SallePage.sonBloqueKey), findsNothing);
+        expect(find.text(t.salle.sonBloque), findsNothing);
 
-        expect(find.byKey(SallePage.sonBloqueKey), findsOneWidget);
-        expect(find.text(t.salle.sonBloque), findsOneWidget);
-        expect(find.text(t.salle.activerSon), findsOneWidget);
-
-        await tester.tap(find.text(t.salle.activerSon));
+        // Un toucher n'importe ou : le son est relance, sans rien montrer.
+        await tester.tapAt(const Offset(200, 300));
         await tester.pumpAndSettle();
-
         expect(moteur.activationsSon, 1);
         expect(find.byKey(SallePage.sonBloqueKey), findsNothing);
-        expect(find.text(t.salle.activerSon), findsNothing);
+        expect(find.byKey(SallePage.activerSonKey), findsNothing);
+      });
+
+      testWidgets('(e2) SALLE-1B T01 : le son reellement muet apres le '
+          'toucher : une pastille d\'icone seule, hors du texte ; elle part '
+          'quand le son passe', (WidgetTester tester) async {
+        final FauxMoteurSalle moteur = FauxMoteurSalle()
+          ..activerSonDebloque = false;
+        await _monterSalle(tester, surcharges: surcharges(moteur));
+        moteur.bloquerSon(bloque: true);
+        await tester.pumpAndSettle();
+        expect(find.byKey(SallePage.sonBloqueKey), findsNothing);
+
+        await tester.tapAt(const Offset(200, 300));
+        await tester.pumpAndSettle();
+        // Toujours muet apres le geste : l'avis se montre, petit.
+        expect(find.byKey(SallePage.sonBloqueKey), findsOneWidget);
+        expect(find.text(t.salle.sonBloque), findsNothing);
+        final Size taille = tester.getSize(
+          find.byKey(SallePage.activerSonKey),
+        );
+        expect(taille.width, lessThanOrEqualTo(64));
+        expect(taille.height, lessThanOrEqualTo(64));
+
+        // Le son passe enfin : l'avis disparait.
+        moteur.activerSonDebloque = true;
+        await tester.tap(find.byKey(SallePage.activerSonKey));
+        await tester.pumpAndSettle();
+        expect(find.byKey(SallePage.sonBloqueKey), findsNothing);
       });
 
       // Directeur, 12/11/2026 au soir : le meme compte deja dans la salle sur

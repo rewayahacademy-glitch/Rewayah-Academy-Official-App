@@ -116,6 +116,7 @@ import '../salle_enseignant/presentation_coran.dart'
     show contenuPresenteProvider, presentateurCoranProvider;
 import '../salle_seance/actions_seance.dart';
 import '../salle_seance/annonce_geste.dart';
+import '../salle_seance/avis_son_muet.dart';
 import '../salle_seance/bornes_salle.dart';
 import '../salle_seance/chrono_salle.dart'
     show horlogeChronoProvider, maintenantProvider;
@@ -393,32 +394,44 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     return true;
   }
 
-  /// ENTREE-ROBUSTE : l'annonce « Le son est coupe par le navigateur », avec
-  /// « Activer le son », tant que le son recu est bloque dans une salle
-  /// ouverte ; `null` sinon. Elle reste a la place des annonces de geste
-  /// (en tete de la salle) : ne rien entendre passe avant tout.
-  AnnonceGeste? get _annonceSon => _sonBloque && _impasse == null
-      ? AnnonceGeste(
-          cle: SallePage.sonBloqueKey,
-          titre: t.salle.sonBloque,
-          message: '',
-          ton: TonEtat.avertissement,
-          action: LienFleche(
-            key: SallePage.activerSonKey,
-            libelle: t.salle.activerSon,
-            onPress: () => unawaited(_activerSon()),
+  /// SALLE-1B (T01) : le premier toucher n'importe ou dans la salle relance
+  /// le son recu, en silence : le navigateur ne le lit que sur un geste. Plus
+  /// aucune carte « Le son est coupe » : elle etait fausse sur iPad (Safari
+  /// laisse `canPlaybackAudio` a faux alors que le son passe).
+  bool _sonTouche = false;
+
+  void _debloquerSonAuToucher() {
+    if (_sonTouche && !_sonBloque) return;
+    _sonTouche = true;
+    if (_moteur case final SonRecuBloque son) {
+      unawaited(_activerSon(son));
+    }
+  }
+
+  /// Relance la lecture ; le moteur relit ensuite l'etat REEL des elements
+  /// audio du navigateur.
+  Future<void> _activerSon(SonRecuBloque son) async {
+    await son.activerSon();
+    if (mounted) setState(() => _sonBloque = son.sonBloque);
+  }
+
+  /// SALLE-1B (T01) : l'avis du son, petit et hors du texte (coin de fin du
+  /// haut de l'ecran, au-dessus de la page), seulement quand le son recu
+  /// reste muet APRES un toucher. Il disparait seul des que le son passe.
+  Widget? get _avisSon => _sonBloque && _sonTouche && _impasse == null
+      ? PositionedDirectional(
+          key: SallePage.sonBloqueKey,
+          top: AppSpacing.xs,
+          end: AppSpacing.sm,
+          child: SafeArea(
+            bottom: false,
+            child: AvisSonMuet(
+              key: SallePage.activerSonKey,
+              onPress: _debloquerSonAuToucher,
+            ),
           ),
         )
       : null;
-
-  /// ENTREE-ROBUSTE : « Activer le son », sur le geste de la personne (le
-  /// navigateur ne relance la lecture que sur un geste).
-  Future<void> _activerSon() async {
-    if (_moteur case final SonRecuBloque son) {
-      await son.activerSon();
-      if (mounted) setState(() => _sonBloque = son.sonBloque);
-    }
-  }
 
   /// SYNCHRO-SESSION (13/11/2026, `HARMONIE-2026-11-13.md` section 7) : la
   /// synchronisation de la salle et LA Dynamique chrono de la seance
@@ -2637,21 +2650,31 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         // DYNAMIQUE-CHRONO-2, point 6 : toucher l'ecran arrete la sonnerie.
         child: Listener(
           behavior: HitTestBehavior.translucent,
-          onPointerDown: (PointerDownEvent _) => vivante?.arreterSonnerie(),
+          onPointerDown: (PointerDownEvent _) {
+            vivante?.arreterSonnerie();
+            // SALLE-1B (T01) : le premier toucher relance le son, en silence.
+            _debloquerSonAuToucher();
+          },
           child: CoucheAnnonceGeste(
             // ENTREE-ROBUSTE : le son bloque passe avant l'annonce d'un geste.
-            annonce: _annonceSon ?? _annonce,
-            child: SalleSeance(
-              key: const ValueKey<String>('salle-de-seance'),
-              vue: seance,
-              actions: actions,
-              local: EtatLocalSeance(
-                microOuvert: moi?.micro ?? false,
-                cameraAllumee: moi?.camera ?? false,
-                imageRetenue: _coupureCamera != null,
-                zoom: _zoom,
-                agrandi: _agrandi,
-              ),
+            annonce: _annonce,
+            child: Stack(
+              fit: StackFit.expand,
+              children: <Widget>[
+                SalleSeance(
+                  key: const ValueKey<String>('salle-de-seance'),
+                  vue: seance,
+                  actions: actions,
+                  local: EtatLocalSeance(
+                    microOuvert: moi?.micro ?? false,
+                    cameraAllumee: moi?.camera ?? false,
+                    imageRetenue: _coupureCamera != null,
+                    zoom: _zoom,
+                    agrandi: _agrandi,
+                  ),
+                ),
+                ?_avisSon,
+              ],
             ),
           ),
         ),
@@ -3701,7 +3724,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // meme grisee (UX_REVIEW_08 n° 4 f).
     if (vue.role == RoleSalle.controleur && !enImpasse) {
       return CoucheAnnonceGeste(
-        annonce: _annonceSon,
+        annonce: null,
         child: PageImmersive(
           registre: RegistreImmersif.salle,
           entete: _EnteteControle(
@@ -3726,7 +3749,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // ENTREE-ROBUSTE : la meme annonce du son bloque que dans la salle de
     // seance (tuteur observateur, autres roles).
     return CoucheAnnonceGeste(
-      annonce: _annonceSon,
+      annonce: null,
       child: PageImmersive(
         registre: RegistreImmersif.salle,
         lateraleEnPaysage: pageEleveLisible || pageEnseignant,

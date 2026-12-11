@@ -1340,10 +1340,14 @@ class FauxMoteurSalle
   @override
   Stream<bool> get sonBloqueChange => _sonBloque.stream;
 
+  /// SALLE-1B (T01) : faux, le navigateur refuse encore apres le geste (le
+  /// son reste muet) : l'avis du son doit alors se montrer.
+  bool activerSonDebloque = true;
+
   @override
   Future<void> activerSon() async {
     activationsSon++;
-    bloquerSon(bloque: false);
+    if (activerSonDebloque) bloquerSon(bloque: false);
   }
 
   /// Les identites pour lesquelles une image existe.
