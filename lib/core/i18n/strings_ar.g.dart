@@ -1421,6 +1421,7 @@ class _Traductions$foyer$ar extends Traductions$foyer$fr {
 	@override String get relireClasses => 'إعادة قراءة الفصول';
 	@override String get inscriptionIllisible => 'التسجيل الجاري لكل طالب لا يظهر في هذه الصفحة بعد.';
 	@override String get appareilsPartages => 'الأجهزة المشتركة';
+	@override String get actionsUtiles => 'إجراءات مفيدة';
 	@override String get appareilsFoyer => 'أجهزة الأسرة';
 	@override String get appareilsFoyerLegende => 'ربط جهاز، عرض الأجهزة المربوطة، إزالة أحدها';
 	@override String get creerMonProfil => 'إنشاء ملفي كطالب';
@@ -46892,6 +46893,7 @@ extension on TraductionsAr {
 			'foyer.relireClasses' => 'إعادة قراءة الفصول',
 			'foyer.inscriptionIllisible' => 'التسجيل الجاري لكل طالب لا يظهر في هذه الصفحة بعد.',
 			'foyer.appareilsPartages' => 'الأجهزة المشتركة',
+			'foyer.actionsUtiles' => 'إجراءات مفيدة',
 			'foyer.appareilsFoyer' => 'أجهزة الأسرة',
 			'foyer.appareilsFoyerLegende' => 'ربط جهاز، عرض الأجهزة المربوطة، إزالة أحدها',
 			'foyer.creerMonProfil' => 'إنشاء ملفي كطالب',
@@ -47063,9 +47065,9 @@ extension on TraductionsAr {
 			'adulte.recharge.explication.mois.separateur' => '، ',
 			'adulte.recharge.explication.mois.et' => ({required Object liste, required Object dernier}) => '⁨${liste}⁩ و⁨${dernier}⁩',
 			'adulte.recharge.explication.mois.plage' => ({required Object debut, required Object fin}) => 'من ⁨${debut}⁩ إلى ⁨${fin}⁩',
-			'adulte.recharge.explication.ligne.prix' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'سعر ⁨${n}⁩ شهر', one: 'سعر الشهر', other: 'سعر ⁨${n}⁩ شهر', two: 'سعر شهرين', few: 'سعر ⁨${n}⁩ أشهر', many: 'سعر ⁨${n}⁩ شهرًا', ), 
 			_ => null,
 		} ?? switch (path) {
+			'adulte.recharge.explication.ligne.prix' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'سعر ⁨${n}⁩ شهر', one: 'سعر الشهر', other: 'سعر ⁨${n}⁩ شهر', two: 'سعر شهرين', few: 'سعر ⁨${n}⁩ أشهر', many: 'سعر ⁨${n}⁩ شهرًا', ), 
 			'adulte.recharge.explication.ligne.remiseFamille' => ({required Object rang, required Object taux}) => 'خصم العائلة، المسجَّل رقم ⁨${rang}⁩ (⁨${taux}⁩)',
 			'adulte.recharge.explication.ligne.remisePrepaiement' => ({required Object taux}) => 'خصم الدفع المقدّم (⁨${taux}⁩)',
 			'adulte.recharge.explication.ligne.plafond' => ({required Object taux}) => 'الخصومات محدّدة بـ⁨${taux}⁩ من السعر',
@@ -47577,9 +47579,9 @@ extension on TraductionsAr {
 			'kyc.carteIdentite' => 'بطاقة هوية',
 			'kyc.passeport' => 'جواز سفر',
 			'kyc.titreSejour' => 'بطاقة إقامة',
-			'kyc.autrePiece' => 'وثيقة رسمية أخرى',
 			_ => null,
 		} ?? switch (path) {
+			'kyc.autrePiece' => 'وثيقة رسمية أخرى',
 			'kyc.explicationCarteIdentite' => 'بطاقة الهوية الوطنية لبلدك، سارية المفعول.',
 			'kyc.explicationPasseport' => 'جواز سفرك الساري المفعول.',
 			'kyc.explicationTitreSejour' => 'بطاقة البلد الذي تقيم فيه دون أن تحمل جنسيته، سارية المفعول.',
@@ -48091,9 +48093,9 @@ extension on TraductionsAr {
 			'suiviDemandes.close.choisirAutre' => ({required Object prenom}) => 'اختيار موعد آخر لـ⁨${prenom}⁩',
 			'suiviDemandes.vide' => 'لا طلبات مواعيد جارية.',
 			'suiviDemandes.erreur' => 'تعذّر عرض متابعة طلباتكم: ربما لم تصل القراءة إلى رواية. هذا الإخفاق يخص عرض المتابعة فقط ولا يقول شيئًا عن طلبات مواعيدكم. أعيدوا المحاولة بعد قليل.',
-			'suiviDemandes.sansDonnees' => 'تعذّر تحميل متابعة الطلبات',
 			_ => null,
 		} ?? switch (path) {
+			'suiviDemandes.sansDonnees' => 'تعذّر تحميل متابعة الطلبات',
 			'suiviDemandes.accueil.titre' => 'طلبات مواعيدكم',
 			'suiviDemandes.accueil.ligne' => ({required Object prenom, required Object etat}) => '⁨${prenom}⁩: ⁨${etat}⁩',
 			'suiviDemandes.accueil.voir' => 'عرض متابعة الطلبات',
@@ -48605,9 +48607,9 @@ extension on TraductionsAr {
 			'recrutement.partage.enregistrer' => 'حفظ الصورة',
 			'recrutement.partage.copier' => 'نسخ الرابط',
 			'recrutement.partage.lien' => ({required Object lien}) => 'رابط العرض: ⁨${lien}⁩',
-			'recrutement.partage.sansMenu' => 'لا يتيح هذا الجهاز المشاركة المباشرة. احفظ الصورة لترسلها بنفسك، أو انسخ الرابط.',
 			_ => null,
 		} ?? switch (path) {
+			'recrutement.partage.sansMenu' => 'لا يتيح هذا الجهاز المشاركة المباشرة. احفظ الصورة لترسلها بنفسك، أو انسخ الرابط.',
 			'recrutement.partage.lienSeul' => 'يشارك هذا الجهاز الرابط دون الصورة. احفظ الصورة إن أردت إرسالها أيضًا.',
 			'recrutement.partage.fait.partage' => 'تمت مشاركة البطاقة.',
 			'recrutement.partage.fait.enregistre' => 'تم تسجيل الصورة.',
@@ -49119,9 +49121,9 @@ extension on TraductionsAr {
 			'recrutement.parcours.q.moyensAccessibles.explication' => 'هذه هي الوسائل التي تعرفها الأكاديمية. اختر ما هو شائع في بلدك، إن وُجد.',
 			'recrutement.parcours.q.moyensAccessibles.court' => 'وسائل الدفع في بلدك',
 			'recrutement.parcours.classes.libelle' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا فصل', one: 'فصل واحد', two: 'فصلان', few: '⁨${n}⁩ فصول', many: '⁨${n}⁩ فصلًا', other: '⁨${n}⁩ فصل', ), 
-			'recrutement.parcours.classes.seances' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا حصص في الأسبوع.', one: 'حصة واحدة في الأسبوع.', two: 'حصتان في الأسبوع.', few: '⁨${n}⁩ حصص في الأسبوع.', many: '⁨${n}⁩ حصة في الأسبوع.', other: '⁨${n}⁩ حصة في الأسبوع.', ), 
 			_ => null,
 		} ?? switch (path) {
+			'recrutement.parcours.classes.seances' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا حصص في الأسبوع.', one: 'حصة واحدة في الأسبوع.', two: 'حصتان في الأسبوع.', few: '⁨${n}⁩ حصص في الأسبوع.', many: '⁨${n}⁩ حصة في الأسبوع.', other: '⁨${n}⁩ حصة في الأسبوع.', ), 
 			'recrutement.parcours.classes.heuresEnfants' => ({required Object heures}) => 'أي ⁨${heures}⁩ في الأسبوع مع الأطفال.',
 			'recrutement.parcours.classes.heuresAdultes' => ({required Object heures}) => 'أي ⁨${heures}⁩ في الأسبوع مع الكبار.',
 			'recrutement.parcours.classes.heuresLesDeux' => ({required Object enfants, required Object adultes}) => 'أي ⁨${enfants}⁩ في الأسبوع مع الأطفال، أو ⁨${adultes}⁩ مع الكبار.',
@@ -49633,9 +49635,9 @@ extension on TraductionsAr {
 			'avis.form.erreurChamp' => 'هناك حقل غير مقبول. راجع النموذج ثم أرسل من جديد.',
 			'avis.form.echec' => 'تعذّر تأكيد وصول رأيك. ربما انقطع الاتصال. تحقق منه ثم المس «إرسال رأيي» من جديد.',
 			'avis.form.horsLigne' => 'لم يُرسل شيء وما كتبته باقٍ على هذه الشاشة. أرسل رأيك عند عودة الشبكة.',
-			'avis.form.ferme.titre' => 'هذا الرابط لم يعد يقبل آراء',
 			_ => null,
 		} ?? switch (path) {
+			'avis.form.ferme.titre' => 'هذا الرابط لم يعد يقبل آراء',
 			'avis.form.ferme.phrase' => ({required Object courriel}) => 'إما أنه أُغلق، أو انتهت مدته، أو بلغ عدد الآراء المقرر. لتشاركنا رأيك اطلب رابطًا جديدًا من الإدارة: ⁨${courriel}⁩.',
 			'avis.form.envoye.titre' => 'شكرًا على رأيك',
 			'avis.form.envoye.phrase' => ({required Object courriel}) => 'ستقرأ الإدارة رأيك قبل نشره على الموقع مع اسمك الظاهر وبلدك والتاريخ. لطلب سحبه، اكتب إلى ⁨${courriel}⁩.',
@@ -50147,9 +50149,9 @@ extension on TraductionsAr {
 			'payUx.ouCarte' => 'أو ادفع بالبطاقة',
 			'payUx.enCours' => 'جارٍ الدفع',
 			'payUx.refus' => 'لم يتمّ الدفع: لعلّ إحدى بيانات البطاقة ناقصة أو مرفوضة. تحقّق منها، ثم اضغط «ادفع» من جديد. لم يُدفع شيء.',
-			'cahierC1.onReprendPage' => ({required Object page}) => 'نستأنف من الصفحة ⁨${page}⁩',
 			_ => null,
 		} ?? switch (path) {
+			'cahierC1.onReprendPage' => ({required Object page}) => 'نستأنف من الصفحة ⁨${page}⁩',
 			'cahierC3.arretPage' => ({required Object page}) => 'توقف الفصل عند الصفحة ⁨${page}⁩ من المصحف.',
 			'cahierC3.arretAide' => 'هذه آخر صفحة عُرضت في القاعة. إن كانت صحيحة فاعتمد، وإلا فصحّح.',
 			'cahierC3.corriger' => 'تصحيح الموضع الذي توقف عنده الفصل',
@@ -50661,9 +50663,9 @@ extension on TraductionsAr {
 			'apprendre.bibliotheque.type.audio' => 'صوت',
 			'apprendre.bibliotheque.type.video' => 'فيديو',
 			'apprendre.bibliotheque.type.lienExterne' => 'رابط خارجي',
-			'apprendre.bibliotheque.aucunResultat.message' => 'لا توجد وثيقة من هذا النوع حاليًا',
 			_ => null,
 		} ?? switch (path) {
+			'apprendre.bibliotheque.aucunResultat.message' => 'لا توجد وثيقة من هذا النوع حاليًا',
 			'apprendre.bibliotheque.aucunResultat.invitation' => 'أزل التصفية لتعرض كل الوثائق من جديد.',
 			'apprendre.bibliotheque.coran.titre' => 'القرآن الكريم',
 			'apprendre.bibliotheque.coran.edition' => 'طبعة المدينة المنورة',
@@ -51175,9 +51177,9 @@ extension on TraductionsAr {
 			'reprisesAdmin.titre' => 'استلام الأسرة',
 			'reprisesAdmin.sousTitre' => 'طلبات بالغ ثانٍ ليصبح صاحب حساب الأسرة. تقرر الإدارة.',
 			'reprisesAdmin.demandeur' => 'مقدِّم الطلب',
-			'reprisesAdmin.foyer' => 'الأسرة',
 			_ => null,
 		} ?? switch (path) {
+			'reprisesAdmin.foyer' => 'الأسرة',
 			'reprisesAdmin.deposeeLe' => 'قُدِّم في',
 			'reprisesAdmin.etat.aExaminer' => 'بانتظار الدراسة',
 			'reprisesAdmin.etat.refuseeParTitulaire' => 'رفضه صاحب الحساب',
@@ -51689,9 +51691,9 @@ extension on TraductionsAr {
 			'ge.equipe.invitation.cheminNouvelleAide' => 'اختره لمن لا حساب له: تكتب بريده الإلكتروني فيصله رابط لإنشاء حساب.',
 			'ge.equipe.invitation.rechercher' => 'البحث عن شخص',
 			'ge.equipe.invitation.rechercheAide' => 'اسمه أو رقمه أو بريده الإلكتروني كاملًا.',
-			'ge.equipe.invitation.rechercheVide' => 'لا يوجد شخص مسجَّل مطابق. تحقق من الكتابة، أو ادعُه ببريده الإلكتروني في «شخص جديد».',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.invitation.rechercheVide' => 'لا يوجد شخص مسجَّل مطابق. تحقق من الكتابة، أو ادعُه ببريده الإلكتروني في «شخص جديد».',
 			'ge.equipe.invitation.rechercheErreur' => 'تعذّر إجراء البحث. أعد المحاولة بعد لحظة.',
 			'ge.equipe.invitation.personneManquante' => 'اختر الشخص المراد دعوته.',
 			'ge.equipe.invitation.capacitesAideInscrite' => 'المربعات معلَّمة وفق القيم الافتراضية. لا تُمنح للشخص إلا إذا قبل الدعوة.',
@@ -52203,9 +52205,9 @@ extension on TraductionsAr {
 			'ge.classes.reglages.mixiteEteinte' => 'متوقف: يوضع كل طفل في فصل للبنين أو للبنات، ولا يُنشأ أي فصل أطفال مختلط.',
 			'ge.classes.reglages.photoTitre' => 'صورة الطفل شرط لوضعه في فصل',
 			'ge.classes.reglages.photoActive' => 'مفعّل: لا يمكن وضع طفل في فصل إن لم تكن صورته في ملفه.',
-			'ge.classes.reglages.photoEteinte' => 'متوقف: يمكن وضع الطفل في فصل حتى دون صورة في ملفه.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.classes.reglages.photoEteinte' => 'متوقف: يمكن وضع الطفل في فصل حتى دون صورة في ملفه.',
 			'ge.classes.reglages.etatActif' => 'مفعّل',
 			'ge.classes.reglages.etatEteint' => 'متوقف',
 			'ge.classes.reglages.activerTitre' => 'تفعيل هذا الإعداد',
@@ -52717,9 +52719,9 @@ extension on TraductionsAr {
 			'ge.comptes.etapes.historique.souratesValidees' => ({required Object n}) => 'سور مصادق عليها: ⁨${n}⁩',
 			'ge.comptes.etapes.historique.resumes' => ({required Object n}) => 'ملخصات حصص: ⁨${n}⁩',
 			'ge.comptes.etapes.historique.observations' => ({required Object n}) => 'ملاحظات المعلم: ⁨${n}⁩',
-			'ge.comptes.etapes.historique.devoirs' => ({required Object n}) => 'أعمال للتحضير: ⁨${n}⁩',
 			_ => null,
 		} ?? switch (path) {
+			'ge.comptes.etapes.historique.devoirs' => ({required Object n}) => 'أعمال للتحضير: ⁨${n}⁩',
 			'ge.comptes.etapes.historique.notes' => ({required Object n}) => 'ملاحظات داخلية: ⁨${n}⁩',
 			'ge.comptes.etapes.historique.progression' => ({required Object n}) => 'قيود التقدم: ⁨${n}⁩',
 			'ge.comptes.etapes.historique.messages' => ({required Object n}) => 'رسائل مكتوبة: ⁨${n}⁩',
@@ -53231,9 +53233,9 @@ extension on TraductionsAr {
 			'cy.gestes.traiter' => 'معالجة الطلبات',
 			'cy.gestes.voirVitrine' => 'عرض الواجهة',
 			'cy.famille.etudiee' => 'تدرس الإدارة طلبكم.',
-			'cy.famille.etatEtudiee' => 'قيد دراسة الإدارة',
 			_ => null,
 		} ?? switch (path) {
+			'cy.famille.etatEtudiee' => 'قيد دراسة الإدارة',
 			'cy.famille.etatProposee' => 'اقتُرح موعد آخر',
 			'cy.famille.propose' => ({required Object creneau}) => 'تقترح عليكم الإدارة: ⁨${creneau}⁩',
 			'cy.famille.echeance' => ({required Object date}) => 'أجيبوا قبل ⁨${date}⁩.',

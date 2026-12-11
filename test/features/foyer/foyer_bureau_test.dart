@@ -130,23 +130,28 @@ void main() {
       final List<Rect> cartes = _cartes(tester);
       expect(cartes, hasLength(DonneesFinanceDemo.profils(_jeu).length));
       final int colonnes = _colonnes(cartes);
-      expect(colonnes, greaterThanOrEqualTo(2));
-      // Cote a cote, separees de 16 au moins, jamais superposees.
-      expect(cartes[1].left, greaterThanOrEqualTo(cartes[0].right + 16 - 1));
-      // La synthese et la grille occupent la meme largeur utile, bien plus
-      // large que l'ancienne colonne principale (~650).
+      // L3 (11/12/2026) : les profils tiennent la colonne de gauche (3/5),
+      // « Appareils partages » et « Actions utiles » celle de droite. A 1200,
+      // une colonne de cartes ; a 1440, deux.
+      expect(colonnes, greaterThanOrEqualTo(largeur >= 1440 ? 2 : 1));
+      if (colonnes >= 2) {
+        // Cote a cote, separees de 16 au moins, jamais superposees.
+        expect(cartes[1].left, greaterThanOrEqualTo(cartes[0].right + 16 - 1));
+      }
+      // La synthese garde toute la largeur utile, en tete (FI-5, R1-03) ; la
+      // grille tient la colonne de gauche, sous elle, a cote des annexes.
       final Rect synthese = tester.getRect(find.byKey(SyntheseSoldesFoyer.cle));
       final Rect membres = tester.getRect(find.byKey(FoyerPage.membresKey));
-      expect(synthese.width, moreOrLessEquals(membres.width, epsilon: 1));
       expect(synthese.width, greaterThan(800));
+      expect(membres.width, lessThan(synthese.width));
+      expect(membres.top, greaterThanOrEqualTo(synthese.bottom));
+      final Rect appareils = tester.getRect(find.byKey(FoyerPage.appareilsKey));
+      expect(appareils.left, greaterThan(membres.right));
+      expect(appareils.top, moreOrLessEquals(membres.top, epsilon: 1));
       final double gauche = cartes
           .map((Rect r) => r.left)
           .reduce((double a, double b) => a < b ? a : b);
-      final double droite = cartes
-          .map((Rect r) => r.right)
-          .reduce((double a, double b) => a > b ? a : b);
       expect(gauche, moreOrLessEquals(synthese.left, epsilon: 1));
-      expect(droite, moreOrLessEquals(synthese.right, epsilon: 1));
       debugPrint(
         'FI-5b ${largeur.toInt()} : $colonnes colonnes, synthese '
         '${synthese.width.toStringAsFixed(0)} px, carte '
@@ -183,10 +188,11 @@ void main() {
         findsWidgets,
       );
     }
-    // A cote des annexes, sous la grille.
+    // Sous les deux colonnes (profils | appareils et actions), sur toute la
+    // largeur (L3).
     final Rect transactions = tester.getRect(bloc);
     final Rect appareils = tester.getRect(find.byKey(FoyerPage.appareilsKey));
-    expect(appareils.left, greaterThan(transactions.right));
+    expect(transactions.top, greaterThan(appareils.bottom));
     final Rect derniereCarte = _cartes(tester).last;
     expect(transactions.top, greaterThan(derniereCarte.bottom));
 
@@ -289,10 +295,12 @@ void main() {
     expect(find.byKey(VueFinanciereFoyer.cle), findsNothing);
     expect(find.byType(LigneTransaction), findsNothing);
     expect(_colonnes(_cartes(tester)), greaterThanOrEqualTo(2));
-    // Les annexes gardent leur largeur de colonne, jamais etirees.
+    // Les annexes gardent leur largeur de colonne (2/5), a droite des
+    // profils, jamais etirees.
     final Rect appareils = tester.getRect(find.byKey(FoyerPage.appareilsKey));
     final Rect membres = tester.getRect(find.byKey(FoyerPage.membresKey));
-    expect(appareils.width, lessThan(membres.width * 0.5));
+    expect(appareils.width, lessThan(membres.width));
+    expect(appareils.left, greaterThan(membres.right));
   });
 
   testWidgets('1440, texte x2 : moins de colonnes, aucun debordement', (
@@ -325,14 +333,14 @@ void main() {
       } else {
         expect(cartes[0].left, greaterThan(cartes[1].left));
       }
-      final Rect transactions = tester.getRect(
-        find.byKey(DernieresTransactionsFoyer.cle),
-      );
+      // La colonne des appareils et des actions est au bord de fin, apres les
+      // profils (L3).
+      final Rect membres = tester.getRect(find.byKey(FoyerPage.membresKey));
       final Rect appareils = tester.getRect(find.byKey(FoyerPage.appareilsKey));
       expect(
         direction == TextDirection.ltr
-            ? transactions.left < appareils.left
-            : transactions.left > appareils.left,
+            ? appareils.left > membres.right
+            : appareils.right < membres.left,
         isTrue,
       );
     });
