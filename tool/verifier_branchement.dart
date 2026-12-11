@@ -17,7 +17,11 @@
 //   * une ligne toleree n'a pas d'issue datee (regle R2) ;
 //   * l'echeance d'une ligne toleree est depassee (pilote, 11/11/2026) ;
 //   * le fichier de tolerance a plus de lignes qu'au premier releve
-//     (plafond ecrit en tete du fichier).
+//     (plafond ecrit en tete du fichier) ;
+//   * `corriger-pas-recreer` (directeur, 11/12/2026 : « interdit de refaire
+//     tout, tu corriges ») : un fichier .dart de lib/ suivi par git et absent
+//     de origin/main, sans sa ligne justifiee dans
+//     tool/nouveaux_fichiers_autorises.txt (voir [nouveauxFichiers]).
 //
 // Dart pur, aucune dependance (pubspec.yaml appartient au directeur).
 //
@@ -29,6 +33,109 @@ import 'dart:io';
 const String nomPaquet = 'rewayah_academy';
 const String racine = 'lib/main.dart';
 const String fichierTolere = 'tool/branchement_tolere.txt';
+
+/// `corriger-pas-recreer` : les nouveaux fichiers de lib/ admis, un par ligne,
+/// `lib/chemin.dart | justification` (`#` commente). Vide au depart.
+const String fichierNouveauxAutorises = 'tool/nouveaux_fichiers_autorises.txt';
+
+/// Une ligne de [fichierNouveauxAutorises] : un chemin, puis une
+/// justification d'au moins un mot.
+final RegExp ligneNouveauAutorise = RegExp(
+  r'^(lib/\S+\.dart)\s*\|\s*(\S.*?)\s*$',
+);
+
+/// Le code genere (build_runner, slang) suit sa source : il n'est pas compte
+/// (sa source, elle, l'est).
+bool estGenere(String chemin) =>
+    chemin.endsWith('.g.dart') || chemin.endsWith('.freezed.dart');
+
+/// `corriger-pas-recreer` (directeur, 11/12/2026 : « interdit de refaire
+/// tout, tu corriges ») : les manquements de la regle.
+///
+/// Un fichier .dart de lib/ est NOUVEAU s'il est suivi par git
+/// (`git ls-files`) et absent de `origin/main` (`git ls-tree`). Un renommage
+/// compte comme un nouveau fichier. Les tests (test/) ne sont pas concernes.
+/// Un nouveau fichier est refuse sauf s'il a sa ligne dans
+/// [fichierNouveauxAutorises], avec une justification : d'abord corriger le
+/// fichier qui fait deja la chose ; un fichier neuf se justifie (et, s'il
+/// remplace un ecran, l'ancien est supprime dans la meme PR).
+///
+/// Sans `origin/main` local (CI qui ne clone qu'un commit), le script tente
+/// `git fetch --depth=1 origin main` ; s'il ne peut toujours pas lire main, il
+/// le dit et saute la regle.
+List<String> nouveauxFichiers() {
+  final erreurs = <String>[];
+  final autorises = <String>{};
+  final fichier = File(fichierNouveauxAutorises);
+  if (!fichier.existsSync()) {
+    return <String>['$fichierNouveauxAutorises absent.'];
+  }
+  var numero = 0;
+  for (final brute in fichier.readAsLinesSync()) {
+    numero++;
+    final ligne = brute.trim();
+    if (ligne.isEmpty || ligne.startsWith('#')) continue;
+    final m = ligneNouveauAutorise.firstMatch(ligne);
+    if (m == null) {
+      erreurs.add(
+        '$fichierNouveauxAutorises:$numero  ligne sans '
+        'justification (`lib/chemin.dart | justification`) : $ligne',
+      );
+      continue;
+    }
+    autorises.add(m.group(1)!);
+  }
+
+  List<String>? deMain() {
+    final r = Process.runSync('git', <String>[
+      'ls-tree',
+      '-r',
+      '--name-only',
+      'origin/main',
+      '--',
+      'lib/',
+    ]);
+    return r.exitCode == 0 ? (r.stdout as String).split('\n') : null;
+  }
+
+  var main = deMain();
+  if (main == null) {
+    Process.runSync('git', <String>[
+      'fetch',
+      '--quiet',
+      '--depth=1',
+      'origin',
+      'main:refs/remotes/origin/main',
+    ]);
+    main = deMain();
+  }
+  if (main == null) {
+    stdout.writeln(
+      'Branchement : origin/main illisible, regle '
+      'corriger-pas-recreer sautee (copie sans git ou sans reseau).',
+    );
+    return erreurs;
+  }
+  final suivis = Process.runSync('git', <String>['ls-files', '--', 'lib/']);
+  if (suivis.exitCode != 0) {
+    stdout.writeln(
+      'Branchement : git ls-files impossible, regle '
+      'corriger-pas-recreer sautee.',
+    );
+    return erreurs;
+  }
+  final surMain = main.map((l) => l.trim()).toSet();
+  for (final f in (suivis.stdout as String).split('\n').map((l) => l.trim())) {
+    if (!f.endsWith('.dart') || estGenere(f) || surMain.contains(f)) continue;
+    if (autorises.contains(f)) continue;
+    erreurs.add(
+      '$f  nouveau fichier (absent de main) [corriger-pas-recreer] : '
+      'corriger le fichier existant qui fait la chose, ou inscrire '
+      '« $f | justification » dans $fichierNouveauxAutorises.',
+    );
+  }
+  return erreurs;
+}
 
 /// Outils de developpement, absents de l'application de production : la
 /// demonstration (`Env.demoCompilee`, constante fausse en production) et la
@@ -260,6 +367,8 @@ void main(List<String> arguments) {
         'comparaison avec main sautée (premier relevé, ou copie sans git).');
   }
 
+  erreurs.addAll(nouveauxFichiers());
+
   final restants = nonAtteints.toSet();
   for (final t in tolere) {
     if (!restants.contains(t)) {
@@ -271,7 +380,8 @@ void main(List<String> arguments) {
 
   if (erreurs.isEmpty) {
     stdout.writeln('Branchement : ${nonAtteints.length} fichiers non atteints, '
-        'tous tolérés avec une issue datée. Aucun nouveau.');
+        'tous tolérés avec une issue datée. Aucun nouveau. '
+        'Aucun nouveau fichier de lib/ hors autorisés.');
     return;
   }
   erreurs.forEach(stderr.writeln);
