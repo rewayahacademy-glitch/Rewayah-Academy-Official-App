@@ -158,7 +158,7 @@ void main() {
       expect(g.revenir, 1);
       expect(
         tester.getSemantics(find.byKey(CapsulePartage.cleEcart)),
-        containsSemantics(
+        isSemantics(
           customActions: <CustomSemanticsAction>[
             CustomSemanticsAction(label: t.salle.partage.revenirClasse),
           ],
