@@ -3767,7 +3767,7 @@
         },
         "languesExplication": {
           "titre": "Dans quelles langues pouvez-vous expliquer et corriger\u00a0?",
-          "explication": "Choisissez toutes les langues dans lesquelles vous savez expliquer une règle à un élève et corriger ses erreurs, sans limite de nombre. L'élève ou son parent choisit sa langue à l'inscription, et l'académie lui confie un enseignant qui la parle\u00a0: plus vous en parlez, plus vous pouvez enseigner. L'arabe est une langue de cours\u00a0: une classe d'élèves arabophones reçoit un enseignant arabophone.",
+          "explication": "Choisissez toutes les langues dans lesquelles vous savez expliquer une règle à un élève et corriger ses erreurs, sans limite de nombre. L'élève ou son parent choisit sa langue à l'inscription, et l'académie lui confie un enseignant qui la parle\u00a0: plus vous en parlez, plus vous pouvez enseigner. L'arabe est une langue de cours\u00a0: une Classe d'élèves arabophones reçoit un enseignant arabophone.",
           "court": "Langues d'explication"
         },
         "niveauMemorisationDeclare": {
