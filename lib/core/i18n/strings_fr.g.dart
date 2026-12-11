@@ -61766,8 +61766,8 @@ class Traductions$admin$groupes$dossier$regler$fr {
 	/// fr: 'Régler la classe'
 	String get titre => 'Régler la classe';
 
-	/// fr: 'Le nom, la capacité et la langue de cours de {nom}. Le genre se règle dans « Créneaux et genre ».'
-	String intro({required Object nom}) => 'Le nom, la capacité et la langue de cours de ${nom}. Le genre se règle dans « Créneaux et genre ».';
+	/// fr: '{nom} : le nom, la capacité et la langue de cours. Le genre se règle dans « Créneaux et genre ».'
+	String intro({required Object nom}) => '${nom} : le nom, la capacité et la langue de cours. Le genre se règle dans « Créneaux et genre ».';
 
 	/// fr: 'Nom de la classe'
 	String get champNom => 'Nom de la classe';
@@ -75303,7 +75303,7 @@ extension on Traductions {
 			'admin.groupes.dossier.changer.envoyer' => 'Changer d\'enseignant',
 			'admin.groupes.dossier.regler.action' => 'Régler la classe',
 			'admin.groupes.dossier.regler.titre' => 'Régler la classe',
-			'admin.groupes.dossier.regler.intro' => ({required Object nom}) => 'Le nom, la capacité et la langue de cours de ${nom}. Le genre se règle dans « Créneaux et genre ».',
+			'admin.groupes.dossier.regler.intro' => ({required Object nom}) => '${nom} : le nom, la capacité et la langue de cours. Le genre se règle dans « Créneaux et genre ».',
 			'admin.groupes.dossier.regler.champNom' => 'Nom de la classe',
 			'admin.groupes.dossier.regler.champCapacite' => 'Capacité',
 			'admin.groupes.dossier.regler.champLangue' => 'Langue de cours',

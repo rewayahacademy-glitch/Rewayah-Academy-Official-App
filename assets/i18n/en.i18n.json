@@ -6498,7 +6498,7 @@
           "regler": {
             "action": "Class settings",
             "titre": "Class settings",
-            "intro": "The name, capacity and teaching language of {nom}. Gender is set in \"Time slots and gender\".",
+            "intro": "{nom}: the name, capacity and teaching language. Gender is set in \"Time slots and gender\".",
             "champNom": "Class name",
             "champCapacite": "Capacity",
             "champLangue": "Teaching language",

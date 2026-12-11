@@ -30702,7 +30702,7 @@ class _Traductions$admin$groupes$dossier$regler$en extends Traductions$admin$gro
 	// Translations
 	@override String get action => 'Class settings';
 	@override String get titre => 'Class settings';
-	@override String intro({required Object nom}) => 'The name, capacity and teaching language of ${nom}. Gender is set in "Time slots and gender".';
+	@override String intro({required Object nom}) => '${nom}: the name, capacity and teaching language. Gender is set in "Time slots and gender".';
 	@override String get champNom => 'Class name';
 	@override String get champCapacite => 'Capacity';
 	@override String get champLangue => 'Teaching language';
@@ -40674,7 +40674,7 @@ extension on TraductionsEn {
 			'admin.groupes.dossier.changer.envoyer' => 'Change teacher',
 			'admin.groupes.dossier.regler.action' => 'Class settings',
 			'admin.groupes.dossier.regler.titre' => 'Class settings',
-			'admin.groupes.dossier.regler.intro' => ({required Object nom}) => 'The name, capacity and teaching language of ${nom}. Gender is set in "Time slots and gender".',
+			'admin.groupes.dossier.regler.intro' => ({required Object nom}) => '${nom}: the name, capacity and teaching language. Gender is set in "Time slots and gender".',
 			'admin.groupes.dossier.regler.champNom' => 'Class name',
 			'admin.groupes.dossier.regler.champCapacite' => 'Capacity',
 			'admin.groupes.dossier.regler.champLangue' => 'Teaching language',

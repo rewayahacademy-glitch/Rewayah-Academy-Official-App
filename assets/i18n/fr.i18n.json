@@ -6498,7 +6498,7 @@
           "regler": {
             "action": "Régler la classe",
             "titre": "Régler la classe",
-            "intro": "Le nom, la capacité et la langue de cours de {nom}. Le genre se règle dans « Créneaux et genre ».",
+            "intro": "{nom} : le nom, la capacité et la langue de cours. Le genre se règle dans « Créneaux et genre ».",
             "champNom": "Nom de la classe",
             "champCapacite": "Capacité",
             "champLangue": "Langue de cours",

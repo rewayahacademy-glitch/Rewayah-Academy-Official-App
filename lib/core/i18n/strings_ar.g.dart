@@ -31889,7 +31889,7 @@ class _Traductions$admin$groupes$dossier$regler$ar extends Traductions$admin$gro
 	// Translations
 	@override String get action => 'إعدادات الفصل';
 	@override String get titre => 'إعدادات الفصل';
-	@override String intro({required Object nom}) => 'اسم ⁨${nom}⁩ وسعته ولغة الدرس فيه. يُضبط الجنس من «المواعيد والجنس».';
+	@override String intro({required Object nom}) => '⁨${nom}⁩: الاسم والسعة ولغة الدرس. يُضبط الجنس من «المواعيد والجنس».';
 	@override String get champNom => 'اسم الفصل';
 	@override String get champCapacite => 'السعة';
 	@override String get champLangue => 'لغة الدرس';
@@ -43132,7 +43132,7 @@ extension on TraductionsAr {
 			'admin.groupes.dossier.changer.envoyer' => 'تغيير المعلم',
 			'admin.groupes.dossier.regler.action' => 'إعدادات الفصل',
 			'admin.groupes.dossier.regler.titre' => 'إعدادات الفصل',
-			'admin.groupes.dossier.regler.intro' => ({required Object nom}) => 'اسم ⁨${nom}⁩ وسعته ولغة الدرس فيه. يُضبط الجنس من «المواعيد والجنس».',
+			'admin.groupes.dossier.regler.intro' => ({required Object nom}) => '⁨${nom}⁩: الاسم والسعة ولغة الدرس. يُضبط الجنس من «المواعيد والجنس».',
 			'admin.groupes.dossier.regler.champNom' => 'اسم الفصل',
 			'admin.groupes.dossier.regler.champCapacite' => 'السعة',
 			'admin.groupes.dossier.regler.champLangue' => 'لغة الدرس',
