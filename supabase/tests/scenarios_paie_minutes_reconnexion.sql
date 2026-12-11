@@ -61,6 +61,11 @@ END $$;
 
 CREATE FUNCTION pg_temp.mois() RETURNS date LANGUAGE sql AS
   $$ SELECT date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date)::date $$;
+-- Premier jour (decalage depuis le 1er) de s1 et s2 : le 11 et le 12 du mois, sauf si le rejeu tombe ces
+-- jours-la (s3 commence 30 minutes avant le rejeu et chevaucherait s1 ou s2) : alors le 20 et le 21.
+CREATE FUNCTION pg_temp.j0() RETURNS integer LANGUAGE sql AS
+  $$ SELECT CASE WHEN extract(day FROM (now() AT TIME ZONE 'Europe/Paris'))::int BETWEEN 10 AND 13
+                THEN 19 ELSE 10 END $$;
 CREATE FUNCTION pg_temp.u(p text) RETURNS uuid LANGUAGE sql AS
   $$ SELECT ('b9000000-0000-4000-8000-0000000000' || p)::uuid $$;
 -- Debut d'une seance des fixtures.
@@ -101,14 +106,19 @@ SELECT pg_temp.u(x), 'minor'::public.student_type, 'standard'::public.interface_
   FROM unnest(ARRAY['e1','e2','e3','e4','e5','e6','e7','e8','e9']) AS x;
 INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana) VALUES
  (pg_temp.u('c1'), pg_temp.u('b1'), 'enfant', 6, 'An-Nour PMR', 1, 17, 'Europe/Paris');
+-- La classe a un enseignant : le declencheur de 0055 cree ses seances des 4 semaines a venir. Selon le jour
+-- et l'heure du rejeu, l'une d'elles chevauche s3 (sessions_no_teacher_overlap). Le scenario ne les lit
+-- pas : elles sont retirees (deleted_at), comme dans cy_s1 et suivi_attente (SCENARIOS-ROUGES, 11/12/2026).
+UPDATE public.sessions SET deleted_at = now()
+ WHERE teacher_id = pg_temp.u('b1') AND deleted_at IS NULL;
 -- s1 et s2 : passees, dans le mois. s3 : commencee il y a 30 minutes.
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, status, groupe_id)
 VALUES (pg_temp.u('51'), pg_temp.u('b1'),
-        pg_temp.mois() + interval '10 days 17 hours',
-        pg_temp.mois() + interval '10 days 18 hours', 'planned', pg_temp.u('c1')),
+        pg_temp.mois() + make_interval(days => pg_temp.j0(), hours => 17),
+        pg_temp.mois() + make_interval(days => pg_temp.j0(), hours => 18), 'planned', pg_temp.u('c1')),
        (pg_temp.u('52'), pg_temp.u('b1'),
-        pg_temp.mois() + interval '11 days 17 hours',
-        pg_temp.mois() + interval '11 days 18 hours', 'planned', pg_temp.u('c1')),
+        pg_temp.mois() + make_interval(days => pg_temp.j0() + 1, hours => 17),
+        pg_temp.mois() + make_interval(days => pg_temp.j0() + 1, hours => 18), 'planned', pg_temp.u('c1')),
        (pg_temp.u('53'), pg_temp.u('b1'),
         date_trunc('second', now()) - interval '30 minutes',
         date_trunc('second', now()) + interval '30 minutes', 'planned', pg_temp.u('c1'));
