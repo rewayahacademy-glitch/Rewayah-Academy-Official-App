@@ -317,6 +317,15 @@
     "saisieVide": "Write the first name {prenom} to confirm"
   },
   "salle": {
+    "pancarte": {
+      "premierArrive": "You are the first to arrive.",
+      "premierArriveTutoie": "You are the first to arrive.",
+      "enseignantBientot": "Your teacher will be here soon.",
+      "enseignantBientotTutoie": "Your teacher will be here soon.",
+      "elevesPasEncore": "Your students are not in class yet",
+      "observation": "You are observing the session.",
+      "observationDetail": "Your microphone and camera stay off."
+    },
     "scenePause": {
       "titre": "The class is on a break",
       "titrePriere": "Prayer break",

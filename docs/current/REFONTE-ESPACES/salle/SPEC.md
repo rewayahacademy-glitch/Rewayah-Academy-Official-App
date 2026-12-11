@@ -373,6 +373,7 @@ yeux ; lavande, blanc, violet, encre (le corail pour la langue seulement).
 | Geste | Usage | Dessin |
 | :-- | :-- | :-- |
 | **Tenir une pancarte** | Entrée, attente | Les deux mains sur le bord haut d'un panneau lilas pâle cerné d'encre ; le texte est du vrai texte (traduit, lu par le lecteur d'écran) |
+| ↳ **Décidé (directeur, 11/12/2026)** | Entrée, attente | « Pour la pancarte je préfère B mais praxis devra faire des mouvements avec et ne pas rester figé. » La proposition B remplace la ligne précédente : un panneau lilas pâle cerné d'encre au bout d'un manche, tenu d'une main et levé à côté de lui, l'autre main au repos ; en arabe, de l'autre côté. Il la lève à l'apparition, la balance avec un léger rebond, la retourne quand la phrase change, la baisse quand il part (lot PRAXIS-PANCARTE, `lib/core/vivant/entree/praxis_pancarte.dart`) |
 | **Arriver avec la pancarte** | Entrée | La marche existante, la pancarte portée devant lui |
 | **Retourner la pancarte** | Changement de situation | Le panneau pivote sur son axe, la phrase change au milieu du tour |
 | **Tenir le cadran** | Pause | Les deux mains de part et d'autre de l'anneau du compte à rebours |

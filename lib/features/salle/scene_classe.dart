@@ -20,12 +20,15 @@ import '../../core/pause_seance/port_pause_seance.dart'
     show MotifPause, PauseSeance, StatutPause;
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
+import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/video/livekit_session_provider.dart';
 import '../../core/video/video_session_provider.dart';
 import '../../core/video/video_sobre.dart';
+import '../../core/vivant/entree/praxis_pancarte.dart';
+import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/cadre_visage.dart';
 import '../../core/widgets/grille_visages.dart';
 import '../../core/widgets/porte_lumiere.dart';
@@ -257,80 +260,216 @@ class SceneClasse extends StatelessWidget {
         AppSpacing.lg,
         AppSpacing.lg,
       ),
-      child: distants.isEmpty
-          // Seul dans la salle : la scene d'attente, inchangee.
-          ? _Seul(
-              role: vue.role,
-              eleveInterrompu: eleveInterrompu,
-              apresLaFin: apresLaFin,
-              attendu: attendu,
-              tutoie: tutoie,
-              action: apresLaFin ? actionApresFin : action,
-              // RUBAN-TELEPHONE (MODES-AFFICHAGE §3, precise le 11/11) :
-              // camera allumee, son propre cadre sous la scene d'attente.
-              moi: moi,
-            )
-          : Stack(
-              children: <Widget>[
-                if (fond) const Positioned.fill(child: _FondDoux()),
-                Positioned.fill(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Expanded(
-                        child: GrilleVisages(
-                          cadres: <EntreeGrille>[
-                            for (final ParticipantSalle p in distants)
-                              EntreeGrille(
-                                cle: ValueKey<String>(p.identite),
-                                cadre: _CadreParticipant(
-                                  participant: p,
-                                  moi: p.estLocal,
-                                  recite: p.identite == recitant,
-                                  // CAMARADES (12/11/2026) : chez un eleve,
-                                  // un camarade est en video seulement
-                                  // pendant qu'il recite ([videoMontree]).
-                                  videoPermise: videoMontree(
-                                    vue,
-                                    p.identite,
-                                    recitant: recitant,
-                                    scene: sceneVideo,
-                                  ),
-                                  menu: menuPour?.call(
-                                    p,
-                                    recite: p.identite == recitant,
-                                  ),
-                                ),
+      // PRAXIS-PANCARTE : le relais garde la memoire de la scene (quelqu'un
+      // est-il deja venu ?) et laisse Praxis baisser sa pancarte quand
+      // l'attente s'en va ; la grille est la, entiere, des la premiere image.
+      child: _RelaisPancarte(
+        seul: distants.isEmpty,
+        pancarte: fond && !apresLaFin,
+        construireSeul: (GlobalKey cle, {required bool premier}) => _Seul(
+          role: vue.role,
+          eleveInterrompu: eleveInterrompu,
+          apresLaFin: apresLaFin,
+          attendu: attendu,
+          tutoie: tutoie,
+          action: apresLaFin ? actionApresFin : action,
+          // RUBAN-TELEPHONE (MODES-AFFICHAGE §3, precise le 11/11) :
+          // camera allumee, son propre cadre sous la scene d'attente.
+          moi: moi,
+          pancarte: fond,
+          premier: premier,
+          clePraxis: cle,
+        ),
+        grille: () => Stack(
+          children: <Widget>[
+            if (fond) const Positioned.fill(child: _FondDoux()),
+            Positioned.fill(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Expanded(
+                    child: GrilleVisages(
+                      cadres: <EntreeGrille>[
+                        for (final ParticipantSalle p in distants)
+                          EntreeGrille(
+                            cle: ValueKey<String>(p.identite),
+                            cadre: _CadreParticipant(
+                              participant: p,
+                              moi: p.estLocal,
+                              recite: p.identite == recitant,
+                              // CAMARADES (12/11/2026) : chez un eleve,
+                              // un camarade est en video seulement
+                              // pendant qu'il recite ([videoMontree]).
+                              videoPermise: videoMontree(
+                                vue,
+                                p.identite,
+                                recitant: recitant,
+                                scene: sceneVideo,
                               ),
-                            if (moi case final ParticipantSalle local)
-                              EntreeGrille(
-                                cle: ValueKey<String>(local.identite),
-                                // Couper sa camera retire son cadre tout de suite.
-                                attendreAuDepart: false,
-                                cadre: _CadreParticipant(
-                                  participant: local,
-                                  moi: true,
-                                ),
+                              menu: menuPour?.call(
+                                p,
+                                recite: p.identite == recitant,
                               ),
-                          ],
-                        ),
-                      ),
-                      // « Ouvrir le Coran » : sous la grille, centre, jamais sur un
-                      // visage (MODES-AFFICHAGE §3).
-                      if (action != null) ...<Widget>[
-                        Ecart.vLg,
-                        Center(
-                          key: cleAction,
-                          child: ActionSousLaScene.bouton(action),
-                        ),
+                            ),
+                          ),
+                        if (moi case final ParticipantSalle local)
+                          EntreeGrille(
+                            cle: ValueKey<String>(local.identite),
+                            // Couper sa camera retire son cadre tout de suite.
+                            attendreAuDepart: false,
+                            cadre: _CadreParticipant(
+                              participant: local,
+                              moi: true,
+                            ),
+                          ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                  // « Ouvrir le Coran » : sous la grille, centre, jamais sur un
+                  // visage (MODES-AFFICHAGE §3).
+                  if (action != null) ...<Widget>[
+                    Ecart.vLg,
+                    Center(
+                      key: cleAction,
+                      child: ActionSousLaScene.bouton(action),
+                    ),
+                  ],
+                ],
+              ),
             ),
+          ],
+        ),
+      ),
     );
   }
+}
+
+/// PRAXIS-PANCARTE (directeur, 11/12/2026 : « il la baisse quand il
+/// disparait ») : entre l'attente et la grille.
+///
+/// - Seul : l'attente, avec « premier arrive » tant que personne d'autre
+///   n'est venu dans cette scene.
+/// - Quelqu'un arrive : la grille est montee tout de suite, utilisable ; par
+///   dessus, sans recevoir aucun geste et hors de la semantique, Praxis
+///   baisse sa pancarte a l'endroit ou il etait et s'efface
+///   ([AppMouvement.baissePancarte]). Rien ne se rejoue sous « Reduire les
+///   animations ».
+class _RelaisPancarte extends StatefulWidget {
+  const _RelaisPancarte({
+    required this.seul,
+    required this.pancarte,
+    required this.construireSeul,
+    required this.grille,
+  });
+
+  final bool seul;
+
+  /// La pancarte peut paraitre dans cette scene.
+  final bool pancarte;
+
+  final Widget Function(GlobalKey cle, {required bool premier}) construireSeul;
+  final Widget Function() grille;
+
+  @override
+  State<_RelaisPancarte> createState() => _EtatRelaisPancarte();
+}
+
+class _EtatRelaisPancarte extends State<_RelaisPancarte>
+    with SingleTickerProviderStateMixin {
+  final GlobalKey _clePraxis = GlobalKey(debugLabel: 'praxis-pancarte');
+  late final AnimationController _sortie = AnimationController(
+    vsync: this,
+    duration: AppMouvement.baissePancarte,
+  );
+  late bool _accompagne = !widget.seul;
+
+  /// Praxis tel qu'il etait au depart de l'attente, et ou.
+  PraxisPancarte? _partant;
+  Offset _ou = Offset.zero;
+
+  @override
+  void didUpdateWidget(_RelaisPancarte ancien) {
+    super.didUpdateWidget(ancien);
+    if (widget.seul) return;
+    if (ancien.seul) {
+      // L'attente part : on releve Praxis avant qu'il soit retire.
+      final Widget? praxis = _clePraxis.currentWidget;
+      final RenderObject? boite = _clePraxis.currentContext?.findRenderObject();
+      final RenderObject? ici = context.findRenderObject();
+      if (praxis is PraxisPancarte &&
+          boite is RenderBox &&
+          boite.hasSize &&
+          ici is RenderBox &&
+          !AppMouvement.mouvementReduit(context)) {
+        _partant = praxis;
+        _ou = boite.localToGlobal(Offset.zero, ancestor: ici);
+        _sortie.forward(from: 0);
+      }
+    }
+    _accompagne = true;
+  }
+
+  @override
+  void dispose() {
+    _sortie.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.seul) {
+      return widget.construireSeul(_clePraxis, premier: !_accompagne);
+    }
+    // La meme structure a chaque image : la grille n'est jamais remontee
+    // quand Praxis a fini de partir.
+    return Stack(
+      fit: StackFit.passthrough,
+      children: <Widget>[
+        widget.grille(),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: AnimatedBuilder(
+                animation: _sortie,
+                builder: (BuildContext context, Widget? _) {
+                  final PraxisPancarte? p = _partant;
+                  if (p == null || !_sortie.isAnimating) {
+                    return const SizedBox.shrink();
+                  }
+                  return CustomSingleChildLayout(
+                    delegate: _PoseAuPoint(_ou),
+                    child: PraxisPancarte(
+                      phrase: p.phrase,
+                      precision: p.precision,
+                      largeur: p.largeur,
+                      presente: false,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Pose un enfant, a sa taille, a un point donne de la scene.
+class _PoseAuPoint extends SingleChildLayoutDelegate {
+  _PoseAuPoint(this.point);
+
+  final Offset point;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) => point;
+
+  @override
+  bool shouldRelayout(_PoseAuPoint ancien) => ancien.point != point;
 }
 
 /// Le fond doux de la scene en mode Classe (VISAGES, point 8) : le visuel de
@@ -481,7 +620,23 @@ class _Seul extends StatelessWidget {
     this.action,
     this.moi,
     this.tutoie = false,
+    this.pancarte = false,
+    this.premier = true,
+    this.clePraxis,
   });
+
+  /// PRAXIS-PANCARTE (directeur, 11/12/2026) : Praxis tient la pancarte au
+  /// centre de la scene, le symbole de la marque dessous (spec de la salle,
+  /// §6). Vrai seulement pour LA scene du mode Classe (aucun document ouvert,
+  /// [SceneClasse.fond]) et avant la fin prevue.
+  final bool pancarte;
+
+  /// Personne d'autre n'est encore venu dans cette scene : « Vous etes le
+  /// premier arrive. » ne se dit qu'alors.
+  final bool premier;
+
+  /// La cle de Praxis, pour que le relais le retrouve quand l'attente part.
+  final GlobalKey? clePraxis;
 
   /// SALLE-1D (F01) : la seance est finie ; la scene ne dit plus qui on attend.
   final bool apresLaFin;
@@ -523,10 +678,25 @@ class _Seul extends StatelessWidget {
     (String, String) phrase, {
     required bool avecAction,
   }) {
-    final TextTheme textes = Theme.of(context).textTheme;
     final double utile = math.max(0, c.maxWidth - 2 * AppSpacing.xxl);
     final double cible = math.min(SceneClasse.largeurMoiSeul, utile);
     if (!c.maxHeight.isFinite) return cible;
+    final double reste =
+        c.maxHeight - _pris(context, c, phrase, avecAction: avecAction);
+    if (reste < coteMinCadre) return null;
+    return math.min(cible, (reste * 4 / 3).floorToDouble());
+  }
+
+  /// La hauteur que prend deja l'attente, sans son propre cadre : les
+  /// marges, le symbole, les deux phrases, les ecarts et l'action.
+  double _pris(
+    BuildContext context,
+    BoxConstraints c,
+    (String, String) phrase, {
+    required bool avecAction,
+  }) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    final double utile = math.max(0, c.maxWidth - 2 * AppSpacing.xxl);
     double hauteurDe(String texte, TextStyle? style) {
       final TextPainter mesure = TextPainter(
         text: TextSpan(text: texte, style: style),
@@ -543,8 +713,7 @@ class _Seul extends StatelessWidget {
       SceneAttente.coteStandard,
       c.biggest.shortestSide / 2,
     );
-    final double pris =
-        2 * AppSpacing.xxl +
+    return 2 * AppSpacing.xxl +
         cote +
         AppSpacing.lg +
         hauteurDe(phrase.$1, textes.titleMedium) +
@@ -554,9 +723,92 @@ class _Seul extends StatelessWidget {
         (avecAction
             ? AppSpacing.lg + AppMetriques.of(context).cibleTactile
             : 0);
-    final double reste = c.maxHeight - pris;
-    if (reste < coteMinCadre) return null;
-    return math.min(cible, (reste * 4 / 3).floorToDouble());
+  }
+
+  /// PRAXIS-PANCARTE : la place libre au-dessus du symbole, dans la scene
+  /// d'attente de [cote] : Praxis s'y tient, les pieds juste au-dessus du
+  /// symbole, sur les ondes (qui ne sont qu'un decor).
+  static double _auDessusDuSymbole(double cote) =>
+      cote / 2 -
+      math.max(BrandLogo.minimumSymbole, cote / 4) / 2 -
+      AppSpacing.sm;
+
+  /// PRAXIS-PANCARTE : la largeur de Praxis et celle de son propre cadre.
+  ///
+  /// Praxis prend d'abord la place qui reste une fois l'attente posee (son
+  /// propre cadre compris) : rien de ce qui existe ne change. S'il n'y en a
+  /// pas assez (telephone, camera allumee : le cadre prend toute la hauteur
+  /// libre), arbitrage du lot (11/12/2026) : Praxis garde sa plus petite
+  /// taille lisible et le cadre prend le reste, tant qu'il garde le plancher
+  /// d'un cadre de la grille ; sinon, Praxis n'est pas pose et la scene reste
+  /// celle d'avant. Rend (largeur de Praxis ou `null`, largeur du cadre).
+  (double?, double?) _placerPraxis(
+    BuildContext context,
+    BoxConstraints c,
+    (String, String) phrase,
+    (String, String?) pancarte, {
+    required bool avecAction,
+    required double? largeurMoi,
+  }) {
+    final double utile = math.max(0, c.maxWidth - 2 * AppSpacing.xxl);
+    final Size panneau = PraxisPancarte.panneau(
+      context,
+      pancarte.$1,
+      pancarte.$2,
+      largeurMax: math.min(PraxisPancarte.largeurPanneauMax, utile),
+    );
+    // Praxis au milieu de la scene, la pancarte d'un cote : la composition
+    // peut deborder des marges du bloc, jamais du bloc.
+    final double place = math.max(0, c.maxWidth - 2 * AppSpacing.lg);
+    double largeurAuPlus = PraxisPancarte.largeurStandard;
+    while (largeurAuPlus >= PraxisPancarte.largeurMinimale &&
+        PraxisPancarte.largeurCentree(largeurAuPlus, panneau) > place) {
+      largeurAuPlus -= AppSpacing.xs;
+    }
+    if (largeurAuPlus < PraxisPancarte.largeurMinimale) {
+      return (null, largeurMoi);
+    }
+    if (!c.maxHeight.isFinite) return (largeurAuPlus, largeurMoi);
+    // La hauteur de la composition croit avec la largeur de Praxis : le
+    // panneau seul a largeur nulle, puis une pente fixe.
+    final double h0 = PraxisPancarte.taillePour(0, panneau).height;
+    final double pente =
+        (PraxisPancarte.taillePour(
+              PraxisPancarte.largeurStandard,
+              panneau,
+            ).height -
+            h0) /
+        PraxisPancarte.largeurStandard;
+    final double cote = math.min(
+      SceneAttente.coteStandard,
+      c.biggest.shortestSide / 2,
+    );
+    final double libre = _auDessusDuSymbole(cote);
+    final double sansCadre =
+        c.maxHeight - _pris(context, c, phrase, avecAction: avecAction);
+    final double cadre = largeurMoi == null ? 0 : largeurMoi * 3 / 4;
+    final double largeur = math.min(
+      largeurAuPlus,
+      ((sansCadre - cadre + libre - h0) / pente).floorToDouble(),
+    );
+    if (largeur >= PraxisPancarte.largeurMinimale) {
+      return (largeur, largeurMoi);
+    }
+    if (largeurMoi == null) return (null, null);
+    final double depasse = math.max(
+      0,
+      PraxisPancarte.taillePour(
+            PraxisPancarte.largeurMinimale,
+            panneau,
+          ).height -
+          libre,
+    );
+    final double reduit = math.min(
+      largeurMoi,
+      ((sansCadre - depasse) * 4 / 3).floorToDouble(),
+    );
+    if (reduit < coteMinCadre) return (null, largeurMoi);
+    return (PraxisPancarte.largeurMinimale, reduit);
   }
 
   @override
@@ -616,6 +868,44 @@ class _Seul extends StatelessWidget {
             ),
           };
 
+    // PRAXIS-PANCARTE (directeur, 11/12/2026) : la phrase de la pancarte,
+    // celle de la spec de la salle (§6). Chaque phrase dit seulement ce que
+    // la salle sait : « premier arrive » tant que personne d'autre n'est
+    // venu. Une situation sans phrase validee (l'eleve dont la connexion est
+    // perdue, l'entretien, la direction, le controle) n'a pas de pancarte :
+    // sa phrase actuelle est deja le titre de l'attente, l'ecrire deux fois
+    // n'apprendrait rien (arbitrage du lot, 11/12/2026).
+    final (String, String?)? texteDePancarte = !pancarte || apresLaFin
+        ? null
+        : switch (role) {
+            RoleSalle.eleve when premier => (
+              tutoie
+                  ? t.salle.pancarte.premierArriveTutoie
+                  : t.salle.pancarte.premierArrive,
+              tutoie
+                  ? t.salle.pancarte.enseignantBientotTutoie
+                  : t.salle.pancarte.enseignantBientot,
+            ),
+            RoleSalle.eleve => (
+              tutoie
+                  ? t.salle.pancarte.enseignantBientotTutoie
+                  : t.salle.pancarte.enseignantBientot,
+              null,
+            ),
+            RoleSalle.enseignant when eleveInterrompu => null,
+            RoleSalle.enseignant => (t.salle.pancarte.elevesPasEncore, null),
+            RoleSalle.tuteurObservateur => (
+              t.salle.pancarte.observation,
+              t.salle.pancarte.observationDetail,
+            ),
+            RoleSalle.candidat ||
+            RoleSalle.intervieweur ||
+            RoleSalle.controleur ||
+            RoleSalle.administrateurIncognito ||
+            RoleSalle.administrateurVisible ||
+            RoleSalle.inconnu => null,
+          };
+
     // SALLE-200-1 : la phrase d'attente defile plutot que de deborder quand
     // le texte est agrandi sur un petit ecran.
     // Directeur, 11/11/2026 : l'attente porte le symbole de la marque au
@@ -626,99 +916,182 @@ class _Seul extends StatelessWidget {
         borderRadius: AppRadius.arrondiLg,
       ),
       child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints c) => Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.xxl),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                if (apresLaFin)
-                  // La fin : un repos, plus d'ondes qui attendent quelqu'un.
-                  ExcludeSemantics(
-                    child: IconTheme(
-                      data: IconThemeData(
-                        color: palette.surfaceSunken.onBackground,
-                        size: AppSpacing.section * 2,
+        builder: (BuildContext context, BoxConstraints c) {
+          final double? cadreSeul = moi == null
+              ? null
+              : _largeurMoiSeul(context, c, phrase, avecAction: action != null);
+          final (
+            double? largeurPraxis,
+            double? largeurMoi,
+          ) = texteDePancarte == null
+              ? (null, cadreSeul)
+              : _placerPraxis(
+                  context,
+                  c,
+                  phrase,
+                  texteDePancarte,
+                  avecAction: action != null,
+                  largeurMoi: cadreSeul,
+                );
+          final double cote = math.min(
+            SceneAttente.coteStandard,
+            c.biggest.shortestSide / 2,
+          );
+          return Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.xxl),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  if (apresLaFin)
+                    // La fin : un repos, plus d'ondes qui attendent quelqu'un.
+                    ExcludeSemantics(
+                      child: IconTheme(
+                        data: IconThemeData(
+                          color: palette.surfaceSunken.onBackground,
+                          size: AppSpacing.section * 2,
+                        ),
+                        child: Icon(AppIcons.succes.repos),
                       ),
-                      child: Icon(AppIcons.succes.repos),
-                    ),
-                  )
-                else
-                  SceneAttente(
-                    cote: math.min(
-                      SceneAttente.coteStandard,
-                      c.biggest.shortestSide / 2,
-                    ),
-                  ),
-                Ecart.vLg,
-                Text(
-                  phrase.$1,
-                  textAlign: TextAlign.center,
-                  style: palette.surfaceSunken.applyTo(
-                    textes.titleMedium ?? const TextStyle(),
-                  ),
-                ),
-                Ecart.vSm,
-                Text(
-                  phrase.$2,
-                  textAlign: TextAlign.center,
-                  style: palette.surfaceSunken.applyTo(
-                    textes.bodyMedium ?? const TextStyle(),
-                  ),
-                ),
-                // RUBAN-TELEPHONE : son propre cadre, centre, borne a 240,
-                // dans la mise en page (rien ne flotte) : on verifie son
-                // image avant l'arrivee des autres.
-                if ((
-                      moi,
-                      moi == null
-                          ? null
-                          : _largeurMoiSeul(
-                              context,
-                              c,
-                              phrase,
-                              avecAction: action != null,
-                            ),
                     )
-                    case (
-                      final ParticipantSalle local,
-                      final double largeurMoi,
-                    )) ...<Widget>[
-                  Ecart.vLg,
-                  SizedBox(
-                    key: SceneClasse.cleMoiSeul,
-                    // Directeur, 11/11/2026 (soir) : « ca reste random la
-                    // ou il est place ». Le cadre prend toute la largeur du
-                    // bloc d'attente (les memes bords que la phrase), borne
-                    // comme un cadre de la grille ; 4:3.
-                    //
-                    // Et jamais plus haut que ce qui reste du bloc : sur un
-                    // ecran large et bas, la hauteur commande et le cadre
-                    // s'arrete a la marge du bas (il etait coupe a 1440 x
-                    // 900, vu par le test « eleve sur ordinateur »).
-                    width: largeurMoi,
-                    child: AspectRatio(
-                      aspectRatio: 4 / 3,
-                      // Pose seul sur une surface de la meme couleur que
-                      // son fond : son bord se dessine (WCAG 1.4.11), pour
-                      // que « Vous » ne flotte jamais sans cadre tant que
-                      // l'image n'est pas arrivee.
-                      child: _CadreParticipant(
-                        participant: local,
-                        moi: true,
-                        detache: true,
+                  else if ((texteDePancarte, largeurPraxis) case (
+                    final (String, String?) texte,
+                    final double largeur,
+                  ))
+                    // PRAXIS-PANCARTE (spec de la salle, §6) : Praxis et sa
+                    // pancarte au centre de la scene, le symbole de la marque
+                    // dessous ; la scene d'attente garde sa taille.
+                    _PraxisSurLeSymbole(
+                      cote: cote,
+                      libre: _auDessusDuSymbole(cote),
+                      praxis: PraxisPancarte(
+                        key: clePraxis,
+                        phrase: texte.$1,
+                        precision: texte.$2,
+                        largeur: largeur,
                       ),
+                    )
+                  else
+                    SceneAttente(cote: cote),
+                  Ecart.vLg,
+                  Text(
+                    phrase.$1,
+                    textAlign: TextAlign.center,
+                    style: palette.surfaceSunken.applyTo(
+                      textes.titleMedium ?? const TextStyle(),
                     ),
                   ),
+                  Ecart.vSm,
+                  Text(
+                    phrase.$2,
+                    textAlign: TextAlign.center,
+                    style: palette.surfaceSunken.applyTo(
+                      textes.bodyMedium ?? const TextStyle(),
+                    ),
+                  ),
+                  // RUBAN-TELEPHONE : son propre cadre, centre, borne a 240,
+                  // dans la mise en page (rien ne flotte) : on verifie son
+                  // image avant l'arrivee des autres.
+                  if ((moi, largeurMoi) case (
+                    final ParticipantSalle local,
+                    final double largeurMoi,
+                  )) ...<Widget>[
+                    Ecart.vLg,
+                    SizedBox(
+                      key: SceneClasse.cleMoiSeul,
+                      // Directeur, 11/11/2026 (soir) : « ca reste random la
+                      // ou il est place ». Le cadre prend toute la largeur du
+                      // bloc d'attente (les memes bords que la phrase), borne
+                      // comme un cadre de la grille ; 4:3.
+                      //
+                      // Et jamais plus haut que ce qui reste du bloc : sur un
+                      // ecran large et bas, la hauteur commande et le cadre
+                      // s'arrete a la marge du bas (il etait coupe a 1440 x
+                      // 900, vu par le test « eleve sur ordinateur »).
+                      width: largeurMoi,
+                      child: AspectRatio(
+                        aspectRatio: 4 / 3,
+                        // Pose seul sur une surface de la meme couleur que
+                        // son fond : son bord se dessine (WCAG 1.4.11), pour
+                        // que « Vous » ne flotte jamais sans cadre tant que
+                        // l'image n'est pas arrivee.
+                        child: _CadreParticipant(
+                          participant: local,
+                          moi: true,
+                          detache: true,
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (action
+                      case final ({String libelle, VoidCallback onPress})
+                          a) ...<Widget>[
+                    Ecart.vLg,
+                    ActionSousLaScene.bouton(a),
+                  ],
                 ],
-                if (action
-                    case final ({String libelle, VoidCallback onPress})
-                        a) ...<Widget>[Ecart.vLg, ActionSousLaScene.bouton(a)],
-              ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// PRAXIS-PANCARTE : la scene d'attente ([SceneAttente], a sa taille) et
+/// Praxis debout au-dessus du symbole. Ce qui depasse de la place libre
+/// au-dessus du symbole ([libre]) agrandit le bloc vers le haut ; rien ne
+/// rapetisse.
+class _PraxisSurLeSymbole extends StatelessWidget {
+  const _PraxisSurLeSymbole({
+    required this.cote,
+    required this.libre,
+    required this.praxis,
+  });
+
+  final double cote;
+  final double libre;
+  final PraxisPancarte praxis;
+
+  @override
+  Widget build(BuildContext context) {
+    final Size panneau = PraxisPancarte.panneau(
+      context,
+      praxis.phrase,
+      praxis.precision,
+    );
+    final Size taille = PraxisPancarte.taillePour(praxis.largeur, panneau);
+    final bool rtl = Directionality.of(context) == TextDirection.rtl;
+    // Le corps de Praxis au milieu, au-dessus du symbole ; la pancarte
+    // deborde d'un cote (a droite, a gauche en arabe).
+    final double decalage =
+        taille.width / 2 -
+        PraxisPancarte.centreDuCorps(praxis.largeur, panneau, rtl: rtl);
+    final double depasse = math.max(0, taille.height - libre);
+    return SizedBox(
+      width: math.max(cote, taille.width),
+      height: cote + depasse,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
+        children: <Widget>[
+          SizedBox.square(
+            dimension: cote,
+            child: SceneAttente(cote: cote),
+          ),
+          Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: EdgeInsets.only(top: math.max(0, libre - taille.height)),
+              child: Transform.translate(
+                offset: Offset(decalage, 0),
+                child: praxis,
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
