@@ -1,5 +1,11 @@
 // Traduction a l'envoi (COURRIELS-2, directeur 23/10/2026 : Google Traduction).
 //
+// R-09 (directeur, 04/12/2026 : « on doit arreter google translate ») : plus AUCUN courriel a modele ne passe
+// ici ; chacun est ecrit a la main en francais, anglais et arabe (une langue sans modele prend l'anglais puis le
+// francais, voir `modeles.ts`). Ce fichier ne sert plus qu'a deux cas ecrits par une personne, sans modele :
+// les messages libres de la direction (`message_libre`, `nouvelles`) et les annonces (`traduire_annonces.ts`,
+// decision du 21/11/2026, a conserver sauf decision contraire du directeur).
+//
 // Un seul appel par e-mail : tous les textes visibles partent ensemble a
 // l'API Cloud Translation v2 (`GOOGLE_TRADUCTION_CLE`). Les passages en
 // ecriture arabe d'un texte qui n'est pas traduit vers l'arabe (versets,
