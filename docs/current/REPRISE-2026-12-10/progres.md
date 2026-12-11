@@ -35,16 +35,29 @@
 | Lot | PR / branche | État |
 | :-- | :-- | :-- |
 | 1A vérité | #846 | fusionnée, en production |
-| MUSHAF-FLUIDE (glisser, élastique, bornes) | #849 | tests en cours, puis fusion |
-| LÈVRE (R-22) | #811 | main fusionné dedans, tests en cours, puis fusion |
-| 1B scène libre (T01-T08, B01-B05, SPEC §0) | `claude/salle-1b-scene` | en construction (Sonnet) |
-| Inscriptions P2 (R-01, R-03, R-04, R-05) | `claude/inscriptions-p2` | en construction (Sonnet) ; migration R-05 à installer par le pilote |
-| C7 (R-21) | #806 | reprise (Sonnet) |
-| 1C entrée, 1D fin | à venir | après 1B |
-| C2 vidéo sobre (R-11), R-12, R-13 | à venir | après 1B (même zone) |
-| P3 Google Traduction (R-09) | à venir | après P2 |
-| P5 maquettes (R-34, L0-L20) | à venir | après salle |
-| P6 (paie, Praxis OAuth, GE, EV) | décision du directeur | liste groupée à la fin |
+| MUSHAF-FLUIDE (glisser, élastique, bornes) | #849 | fusionnée |
+| LÈVRE (R-22) | #811 | fusionnée |
+| C7 (R-21) | #806 | fusionnée |
+| Courriels en anglais, arabe (R-09 en partie) | #852 | fusionnée ; annonces et message libre encore par Google (question au directeur) |
+| Inscriptions P2 (R-01, R-03, R-04, R-05) | #851 | fusionnée ; migration `20261211100000` installée par le pilote |
+| Petits restes (L1 clavier, L6 52 px) | #854 | fusionnée |
+| Restes CL (notification, attente dépassée, minutes) | #855 | fusionnée ; migrations `20261211150000` et `150100` installées |
+| PAIE-45-47 | #853 | fusionnée ; migration `20261211143000` installée ; politique `v2.3.0` au 01/01/2027 (date à confirmer) |
+| L2 accueil famille | #856 | fusionnée |
+| L3-L4 foyer, fiche enfant | #857 | fusionnée |
+| 1B scène libre | #858 | fusionnée |
+| 1C entrée | #859 | fusionnée |
+| L5-L7-L8 historique, compte | #860 | fusionnée |
+| 1D fin de séance | #861 | fusionnée |
+| L9 espace élève | #862 | tests en cours, puis fusion |
+| 1E défauts de la revue du parcours 1 (51, dont 12 bloquants) | `claude/salle-1e-revue` | en construction |
+| L10-L13 espace enseignant | `claude/maquettes-l10-l13-enseignant` | en construction |
+| C2 vidéo sobre (R-11), R-12, R-13 | à venir | après 1E (même zone) |
+| R-35 fluidité, L0, L14-L20 | à venir | après 1E |
+| Scénarios courriels et paie dans `ci.yml` | bloqué | `.github/` interdit au garde-fou : directeur |
+| P6 (Praxis OAuth, GE, EV) | décision du directeur | liste groupée à la fin |
+
+Non prouvé à ce jour : 1B, 1C, 1D n'ont aucune preuve dans un vrai navigateur ; le directeur fait les essais à la fin.
 
 Agents lancés depuis le début : 1 audit, 1 relevé, 1 constructeur 1A, 2 correcteurs 1A, 1 preuve 1A (Sonnet) ;
 1 mushaf (Opus) ; 1 relecteur #849 (Sonnet) ; 1B, inscriptions, C7 (Sonnet).
