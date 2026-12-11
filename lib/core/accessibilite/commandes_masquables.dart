@@ -342,6 +342,12 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
     _montrer();
   }
 
+  /// SALLE-1B : les contacts poses SUR une commande (bouton, vignette) : un
+  /// toucher sur une commande ne l'efface pas (voir [MasqueAuToucher]).
+  final Set<int> _surCommandes = <int>{};
+
+  void _noterCommande(PointerDownEvent e) => _surCommandes.add(e.pointer);
+
   /// SALLE-1B (SPEC §0, directeur : « il faut faire en sorte qu'elle disparaisse
   /// au clique ») : un toucher sur le CONTENU efface les commandes tout de
   /// suite, au lieu de seulement les laisser disparaitre au delai. Jamais
@@ -467,7 +473,9 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
             duration: Mouvement.reduit(context)
                 ? Duration.zero
                 : Mouvement.moyen,
-            child: commandes,
+            // SALLE-1B : note les contacts qui tombent sur une commande (rien
+            // pour une zone vide : `deferToChild`).
+            child: Listener(onPointerDown: _noterCommande, child: commandes),
           ),
         ),
       ),
@@ -644,6 +652,10 @@ class _MasqueAuToucherState extends State<MasqueAuToucher> {
   void _annule(PointerCancelEvent e) {
     _contacts = _contacts > 0 ? _contacts - 1 : 0;
     _pointeur = null;
+    context
+        .findAncestorStateOfType<_CommandesMasquablesState>()
+        ?._surCommandes
+        .remove(e.pointer);
   }
 
   @override

@@ -1621,7 +1621,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
               // la languette vit au bord de la bande, hors de la page. En
               // Interface guidee (rangees), l'enfant garde toujours le visage
               // de son enseignant : pas de rangement.
-              rangeable: cote,
+              rangeable: cote || vue.role != RoleSeance.guidee,
               arrivee: _versRuban,
             ),
           // RUBAN-TELEPHONE (MODES-AFFICHAGE §4) : sur un ecran large, la bande

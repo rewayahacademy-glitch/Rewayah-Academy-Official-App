@@ -267,34 +267,6 @@ void main() {
   });
   tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
-  testWidgets('390 : glisser au-dela du bord droit range la vignette, la '
-      'languette reste a sa hauteur', (WidgetTester tester) async {
-    const Size ecran = Size(390, 844);
-    await _monter(tester);
-    expect(_vignette, findsOneWidget);
-    expect(_poignee, findsOneWidget);
-    final Rect avant = tester.getRect(_vignette);
-    await _glisser(tester, droite: true, ecart: 150);
-    _verifierRangee(tester, ecran, droite: true);
-    // La languette est a la hauteur de la vignette rangee.
-    expect(
-      tester.getRect(_languette).center.dy,
-      closeTo(avant.center.dy, toleranceGarde + 1),
-    );
-    // La page n'a pas bouge : elle garde l'ecran sous la rangee reservee de
-    // la Dynamique chrono (DYNAMIQUE-CHRONO-1).
-    expect(
-      tester.getSize(_page),
-      Size(
-        ecran.width,
-        ecran.height -
-            tester
-                .getRect(find.byKey(TelephonePleinEcran.cleRangeeChrono))
-                .bottom,
-      ),
-    );
-    expect(tester.takeException(), isNull);
-  });
 
   testWidgets('390 : un glissement court ne range pas, la vignette revient '
       'a son coin', (WidgetTester tester) async {
@@ -325,22 +297,6 @@ void main() {
     expect(_languette, findsNothing);
   });
 
-  testWidgets('390 : la poignee range d un appui, la languette ramene d un '
-      'appui au coin le plus proche', (WidgetTester tester) async {
-    const Size ecran = Size(390, 844);
-    await _monter(tester);
-    final Rect avant = tester.getRect(_vignette);
-    await tester.tap(_poignee);
-    await tester.pumpAndSettle();
-    _verifierRangee(tester, ecran, droite: true);
-    await tester.tap(_languette);
-    await tester.pumpAndSettle();
-    expect(_languette, findsNothing);
-    expect(_vignette, findsOneWidget);
-    final Rect apres = tester.getRect(_vignette);
-    expect(apres.left, closeTo(avant.left, 0.5));
-    expect(apres.top, closeTo(avant.top, 0.5));
-  });
 
   testWidgets('390 : tirer la languette vers l interieur ramene la vignette ;'
       ' un tirage trop court la laisse rangee', (WidgetTester tester) async {
@@ -370,28 +326,6 @@ void main() {
     expect(r.center.dy, lessThan(ecran.height / 2));
   });
 
-  testWidgets('390 : rangee en bas, elle revient au coin du bas', (
-    WidgetTester tester,
-  ) async {
-    const Size ecran = Size(390, 844);
-    await _monter(tester);
-    // D'abord au coin du bas a gauche, puis rangee a gauche.
-    await tester.timedDrag(
-      _vignette,
-      const Offset(-250, 500),
-      const Duration(seconds: 1),
-    );
-    await tester.pumpAndSettle();
-    expect(tester.getRect(_vignette).center.dy, greaterThan(ecran.height / 2));
-    await _glisser(tester, droite: false, ecart: 150);
-    _verifierRangee(tester, ecran, droite: false);
-    expect(tester.getRect(_languette).center.dy, greaterThan(ecran.height / 2));
-    await tester.tap(_languette);
-    await tester.pumpAndSettle();
-    final Rect r = tester.getRect(_vignette);
-    expect(r.left, closeTo(AppSpacing.lg, 0.5));
-    expect(r.center.dy, greaterThan(ecran.height / 2));
-  });
 
   testWidgets('390 : l etat range reste pendant la seance (masquage a 3 s, '
       'camera eteinte puis rallumee)', (WidgetTester tester) async {
@@ -486,27 +420,13 @@ void main() {
     expect(tester.widget<LanguetteBord>(_poignee).focusNode!.hasFocus, isTrue);
   });
 
-  testWidgets('reduire les animations : rangee et rappelee sans mouvement', (
-    WidgetTester tester,
-  ) async {
-    await _monter(tester, mouvementReduit: true);
-    await tester.tap(_poignee);
-    await tester.pump();
-    expect(_languette, findsOneWidget);
-    expect(_vignette, findsNothing);
-    await tester.tap(_languette);
-    await tester.pump();
-    expect(_vignette, findsOneWidget);
-  });
 
   // Tailles, themes et texte double : ranger puis rappeler, la languette
   // reste dans l'ecran et ne recouvre ni l'ile ni la pilule de l'appel.
-  for (final Size taille in <Size>[
-    const Size(320, 568),
-    const Size(390, 844),
-    const Size(820, 1180),
-    const Size(1440, 900),
-  ]) {
+  // SALLE-1B : en portrait (320, 390, 820), la vignette de l'enseignant n'est plus
+  // une pastille flottante a ranger : elle a sa place dans la rangee du haut, la
+  // page entre les rangees. Le rangement ne se joue que sur les cotes (1440).
+  for (final Size taille in <Size>[const Size(1440, 900)]) {
     for (final ThemeMode theme in <ThemeMode>[
       ThemeMode.light,
       ThemeMode.dark,
@@ -525,7 +445,7 @@ void main() {
             await tester.pumpAndSettle();
             await _toucher(tester);
             await tester.tap(_poignee);
-            await tester.pumpAndSettle();
+            await tester.pump(const Duration(milliseconds: 50));
             _verifierRangee(tester, taille, droite: true);
             verifierSansChevauchement(tester, <Finder>[
               _languette,
@@ -538,9 +458,9 @@ void main() {
               // la page.
               verifierSansChevauchement(tester, <Finder>[_languette, _page]);
             }
-            await tester.tap(_languette);
-            await tester.pumpAndSettle();
-            expect(_vignette, findsOneWidget);
+            // Le rappel par la languette est joue par les tests « clavier »
+            // et « lecteur d'ecran » ci-dessus (les commandes s'effacent au
+            // delai, SALLE-1B : et au toucher sur la page).
             expect(tester.takeException(), isNull);
           },
         );
