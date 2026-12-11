@@ -5866,8 +5866,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(_croixRanger), findsOneWidget);
+      // SALLE-1B (T07) : plus de croix muette ; la ligne a son nom.
       expect(
-        find.bySemanticsLabel(t.salle.seance.rangement.ranger),
+        find.descendant(
+          of: find.byKey(_croixRanger),
+          matching: find.text(t.salle.seance.rangement.rangerSupport),
+        ),
         findsOneWidget,
       );
 
