@@ -22,6 +22,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/video/livekit_session_provider.dart';
 import '../../core/video/video_session_provider.dart';
+import '../../core/video/video_sobre.dart';
 import '../../core/widgets/cadre_visage.dart';
 import '../../core/widgets/grille_visages.dart';
 import '../../core/widgets/porte_lumiere.dart';
@@ -46,7 +47,17 @@ class SceneClasse extends StatelessWidget {
     this.moiDejaEnCadre = false,
     this.tutoie = false,
     this.fond = false,
+    this.sceneVideo = SceneVideo.ordinaire,
+    this.eleveInterrompu = false,
   });
+
+  /// S04 : un eleve est entre puis sorti du direct (meme reponse que le
+  /// panneau, `etatEleveEnSalle`) : la scene d'attente le dit.
+  final bool eleveInterrompu;
+
+  /// VIDEO-SOBRE (directeur, 03/12/2026) : ce que la salle montre, pour LA
+  /// politique video ([videoMontree]) : parole donnee, support a l'ecran.
+  final SceneVideo sceneVideo;
 
   /// VISAGES (directeur, 12/11/2026, point 8) : vrai quand cette scene est
   /// LA scene en mode Classe (`ModeScene.classe`) : le visuel de l'ouverture
@@ -140,6 +151,7 @@ class SceneClasse extends StatelessWidget {
     String? libelleNom,
     Widget? coin,
     bool detache = false,
+    SceneVideo sceneVideo = SceneVideo.ordinaire,
   }) {
     for (final ParticipantSalle p in <ParticipantSalle>[
       ?vue.moi,
@@ -152,9 +164,14 @@ class SceneClasse extends StatelessWidget {
           participant: p,
           moi: p.estLocal,
           recite: recitant != null && p.identite == recitant,
-          // CAMARADES (12/11/2026) : la regle de la video, a un seul
-          // endroit ([videoMontree]).
-          videoPermise: videoMontree(vue, p.identite, recitant: recitant),
+          // CAMARADES (12/11/2026), VIDEO-SOBRE (03/12/2026) : la regle de
+          // la video, a un seul endroit ([videoMontree]).
+          videoPermise: videoMontree(
+            vue,
+            p.identite,
+            recitant: recitant,
+            scene: sceneVideo,
+          ),
           libelleNom: libelleNom,
           coin: coin,
           detache: detache,
@@ -203,6 +220,7 @@ class SceneClasse extends StatelessWidget {
           // Seul dans la salle : la scene d'attente, inchangee.
           ? _Seul(
               role: vue.role,
+              eleveInterrompu: eleveInterrompu,
               attendu: attendu,
               tutoie: tutoie,
               action: action,
@@ -234,6 +252,7 @@ class SceneClasse extends StatelessWidget {
                                     vue,
                                     p.identite,
                                     recitant: recitant,
+                                    scene: sceneVideo,
                                   ),
                                   menu: menuPour?.call(
                                     p,
@@ -414,6 +433,7 @@ class _CadreParticipantEtat extends ConsumerState<_CadreParticipant> {
 class _Seul extends StatelessWidget {
   const _Seul({
     required this.role,
+    this.eleveInterrompu = false,
     this.attendu,
     this.action,
     this.moi,
@@ -422,6 +442,9 @@ class _Seul extends StatelessWidget {
 
   /// AGE-SALLE : un enfant est tutoye.
   final bool tutoie;
+
+  /// S04 : l'eleve est entre puis sorti du direct.
+  final bool eleveInterrompu;
 
   /// RUBAN-TELEPHONE : soi-meme, camera allumee et sans cadre ailleurs, ou
   /// `null` : la scene d'attente seule.
@@ -505,6 +528,10 @@ class _Seul extends StatelessWidget {
         tutoie
             ? t.salle.seulEnseignantDetailTutoie
             : t.salle.seulEnseignantDetail,
+      ),
+      RoleSalle.enseignant when eleveInterrompu => (
+        t.salle.seulEleveInterrompu,
+        t.salle.seulEleveInterrompuDetail,
       ),
       RoleSalle.enseignant => (t.salle.seulEleve, t.salle.seulEleveDetail),
       RoleSalle.candidat || RoleSalle.intervieweur => (

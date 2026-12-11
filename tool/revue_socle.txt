@@ -510,7 +510,6 @@ libelle-sans-source|assets/i18n/fr.i18n.json|eleve.coran.absentDetail : Le texte
 libelle-sans-source|assets/i18n/fr.i18n.json|eleve.coran.edition : Mushaf de Médine, riwaya Hafs
 libelle-sans-source|assets/i18n/fr.i18n.json|eleve.coran.fermerReglages : Fermer les réglages
 libelle-sans-source|assets/i18n/fr.i18n.json|eleve.coran.indisponible : Le texte n'a pas pu être chargé
-libelle-sans-source|assets/i18n/fr.i18n.json|eleve.coran.indisponibleDetail : Dès que le réseau revient, ta page se rouvre ici.
 libelle-sans-source|assets/i18n/fr.i18n.json|eleve.coran.mecquoise : Révélée à La Mecque
 libelle-sans-source|assets/i18n/fr.i18n.json|eleve.coran.medinoise : Révélée à Médine
 libelle-sans-source|assets/i18n/fr.i18n.json|eleve.coran.reduire : Réduire le texte

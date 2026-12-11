@@ -108,6 +108,16 @@ String dateCourte(DateTime d) {
   );
 }
 
+/// La meme date au milieu d'une phrase (« Zakaria, le dimanche 29
+/// novembre », « avant le mardi 1 decembre ») : en francais, le jour prend
+/// une minuscule ; l'anglais garde sa majuscule, l'arabe n'en a pas (CY-E2,
+/// capture du 03/12/2026 : « le Dimanche »).
+String dateDansPhrase(DateTime d) {
+  final String s = dateCourte(d);
+  if (LocaleSettings.currentLocale != AppLocale.fr || s.isEmpty) return s;
+  return s[0].toLowerCase() + s.substring(1);
+}
+
 /// L'etat du cycle, en mots.
 String etatEnMots(EtatCycle e) => switch (e) {
   EtatCycle.aTraiter => t.cy.etats.aTraiter,

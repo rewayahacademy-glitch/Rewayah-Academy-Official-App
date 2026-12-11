@@ -59,8 +59,9 @@ BEGIN
   IF (SELECT count(*) FROM private.capacites_catalogue WHERE defaut_collaborateur) <> 15 THEN
     RAISE EXCEPTION 'S1 : 15 valeurs par defaut attendues';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.app_config WHERE key = 'classes.mixite_enfants' AND value = 'false'::jsonb) THEN
-    RAISE EXCEPTION 'S1 : classes.mixite_enfants doit etre faux';
+  -- MIX-ACTIVER (20261210207400, 03/12/2026) : le reglage est allume apres toutes les migrations.
+  IF NOT EXISTS (SELECT 1 FROM public.app_config WHERE key = 'classes.mixite_enfants' AND value = 'true'::jsonb) THEN
+    RAISE EXCEPTION 'S1 : classes.mixite_enfants doit etre vrai (MIX-ACTIVER)';
   END IF;
   RAISE NOTICE 'S1 ok : catalogue';
 END

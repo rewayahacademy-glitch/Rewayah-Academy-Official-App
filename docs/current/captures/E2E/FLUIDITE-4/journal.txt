@@ -1,0 +1,20 @@
+FLUIDITE-4, captures R3 (04/12/2026)
+
+Demande du directeur (video de son telephone Android, 03/12/2026, carte « A regarder ») : l'avatar
+passait par trois etats, la lettre, puis un cercle vide, puis la photo.
+
+Rendu : test de widgets, polices du depot, densite 1. La « photo » est une image de test dessinee
+(aucun visage, aucune donnee personnelle) ; son decodage est retenu par le test pour figer chaque moment.
+Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/FLUIDITE-4 \
+    flutter test test/capture/fluidite_4_capture_test.dart
+
+Les trois tailles d'AvatarTile (petit 32, moyen 48, grand 64), a 412 et 1280, clair et sombre :
+  fluidite4_1_attente_*  la photo n'est pas encore decodee : les initiales (avant : un cercle vide).
+  fluidite4_2_fondu_*    48 ms apres l'arrivee de la photo : elle apparait en fondu AU-DESSUS des
+                         initiales, qui restent visibles dessous.
+  fluidite4_3_photo_*    la photo posee.
+
+Ce que ces images ne prouvent pas : le comportement sur le reseau reel (URL signee, cache, nouvelle
+signature) ni sur le telephone du directeur ; la suite d'images est mesuree par
+test/core/widgets/avatar_sans_clignotement_test.dart.

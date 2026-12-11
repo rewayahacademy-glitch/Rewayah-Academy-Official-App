@@ -1,6 +1,7 @@
-// ENS-PAYS-1 (demande du directeur du 04/10/2026) : le pays de chaque
-// enseignant apparait sur sa carte, pour tous les roles ; rien s'il n'est pas
-// declare ; jamais deux lettres orphelines a la place d'un drapeau.
+// ENS-PAYS-1 (demande du directeur du 04/10/2026) : le composant du pays ;
+// rien s'il n'est pas declare ; jamais deux lettres orphelines a la place d'un
+// drapeau. Depuis la decision du 03/12/2026 (21 h 40), il ne s'ecrit plus sous
+// les noms : seulement dans le detail d'un profil (pays du fuseau).
 // ENS-DRAPEAU-1 (decision Q-5 du 05/10/2026) : le drapeau est une image
 // embarquee, la meme sur toutes les plateformes, Windows compris.
 
@@ -15,7 +16,6 @@ import 'package:rewayah_academy/core/widgets/pays_enseignant.dart';
 import 'package:rewayah_academy/features/profil_enseignant/declaration_choix.dart';
 
 import '../../capture/outil_capture.dart';
-import '../../support/aucun_mot_coupe.dart';
 import 'support_ens_pays1.dart';
 
 Future<void> _monter(
@@ -42,13 +42,6 @@ Future<void> _monter(
     await stabiliser(tester);
   }
 }
-
-/// Les pays rendus a l'ecran : chaque ligne `PaysEnseignant` montee.
-List<String> _paysRendus(WidgetTester tester) => tester
-    .widgetList<PaysEnseignant>(find.byType(PaysEnseignant))
-    .map((PaysEnseignant p) => PaysEnseignant.nomAffichable(p.pays))
-    .whereType<String>()
-    .toList();
 
 /// Le chemin de l'image du drapeau a l'ecran (un seul attendu).
 String? _imageDuDrapeau(WidgetTester tester) {
@@ -134,26 +127,19 @@ void main() {
       expect(find.byKey(PaysEnseignant.ligneKey), findsNothing);
     });
 
-    testWidgets('identite masquee (prenom vide) : pas de pays seul', (
+    // DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : l'avatar
+    // n'ecrit plus jamais de pays ni de drapeau sous le nom.
+    testWidgets('AvatarNom n ecrit aucun pays, aucun drapeau', (
       WidgetTester tester,
     ) async {
-      for (final String prenom in <String>['', '  ']) {
-        await tester.pumpWidget(
-          _seul(AvatarNom.enLigne(prenom: prenom, nom: 'Sayyid', pays: 'Mali')),
-        );
-        expect(find.byKey(PaysEnseignant.ligneKey), findsNothing);
-        expect(find.byType(Image), findsNothing);
-        await tester.pumpWidget(
-          _seul(AvatarNom.vertical(prenom: prenom, pays: 'Mali')),
-        );
-        expect(find.byKey(PaysEnseignant.ligneKey), findsNothing);
-        expect(find.byType(Image), findsNothing);
-      }
       await tester.pumpWidget(
-        _seul(const AvatarNom.enLigne(prenom: 'Oumar', pays: 'Mali')),
+        _seul(const AvatarNom.enLigne(prenom: 'Oumar', nom: 'Sayyid Oumar')),
       );
-      expect(find.byKey(PaysEnseignant.ligneKey), findsOneWidget);
-      expect(_imageDuDrapeau(tester), 'assets/flags/ml.png');
+      expect(find.byType(PaysEnseignant), findsNothing);
+      expect(find.byType(Image), findsNothing);
+      await tester.pumpWidget(_seul(const AvatarNom.vertical(prenom: 'Oumar')));
+      expect(find.byType(PaysEnseignant), findsNothing);
+      expect(find.byType(Image), findsNothing);
     });
 
     // ENS-DRAPEAU-1 : un seul rendu, l'image embarquee, sur TOUTES les
@@ -278,77 +264,29 @@ void main() {
     });
   });
 
-  group('le pays sur chaque carte recensee, pour chaque role', () {
+  // DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : « aucun
+  // drapeau sur un avatar, nulle part » ; le pays du fuseau et son drapeau
+  // seulement dans le detail d'un profil. Les ecrans ou ENS-PAYS-1 ecrivait le
+  // pays declare sous le nom de l'enseignant n'ecrivent plus rien : la donnee
+  // reste au serveur, l'affichage s'en va.
+  group('plus aucun pays sous le nom, sur chaque carte recensee', () {
     for (final EcranPays e in ecransPays()) {
-      testWidgets('${e.role} / ${e.nom} : pays sous le nom', (
+      testWidgets('${e.role} / ${e.nom} : ni pays ni drapeau sous le nom', (
         WidgetTester tester,
       ) async {
         await _monter(tester, e);
-        expect(tester.takeException(), isNull);
-        await montrerPays(tester);
-        expect(
-          rectangleVisibleDuPays(tester, const Size(390, 844)),
-          isNotNull,
-          reason: '${e.nom} : la ligne du pays est visible apres defilement',
-        );
-        final List<String> rendus = _paysRendus(tester);
-        for (final String p in e.pays) {
-          expect(rendus, contains(p), reason: '${e.nom} : $p');
-          expect(
-            find.text(p, findRichText: true),
-            findsWidgets,
-            reason: '${e.nom} : $p a l ecran',
-          );
-        }
-      });
-
-      testWidgets('${e.role} / ${e.nom} : 320 px, texte x2, arabe', (
-        WidgetTester tester,
-      ) async {
-        await _monter(
-          tester,
-          e,
-          taille: Size(320, e.hauteur320),
-          echelle: 2,
-          sens: TextDirection.rtl,
-        );
-        final Object? exception = tester.takeException();
-        if (!e.debordementDeBase) expect(exception, isNull);
-        expect(find.byKey(PaysEnseignant.ligneKey), findsWidgets);
-        await montrerPays(tester);
         tester.takeException();
-        expect(
-          rectangleVisibleDuPays(tester, Size(320, e.hauteur320)),
-          isNotNull,
-          reason: '${e.nom} : la ligne du pays est visible a 320 x2',
-        );
-        // La ligne du pays elle-meme reste dans l'ecran.
-        for (final Element l
-            in find.byKey(PaysEnseignant.ligneKey).evaluate()) {
-          final Rect r = tester.getRect(find.byWidget(l.widget));
-          expect(r.left, greaterThanOrEqualTo(0), reason: e.nom);
-          expect(r.right, lessThanOrEqualTo(320.5), reason: e.nom);
-        }
-        verifierAucunMotCoupe(tester, find.byKey(PaysEnseignant.ligneKey));
+        expect(find.byType(PaysEnseignant), findsNothing, reason: e.nom);
+        expect(find.byKey(PaysEnseignant.drapeauKey), findsNothing);
+        final Iterable<Image> drapeaux = tester
+            .widgetList<Image>(find.byType(Image))
+            .where(
+              (Image i) =>
+                  i.image is AssetImage &&
+                  (i.image as AssetImage).assetName.startsWith('assets/flags/'),
+            );
+        expect(drapeaux, isEmpty, reason: '${e.nom} : aucun drapeau');
       });
     }
-
-    testWidgets('eleve : pays non declare, aucune ligne de pays', (
-      WidgetTester tester,
-    ) async {
-      await _monter(tester, accueilEleve(pays: null));
-      expect(find.text('Aminata', findRichText: true), findsNothing);
-      expect(find.byKey(PaysEnseignant.ligneKey), findsNothing);
-    });
-
-    testWidgets('admin : la ligne sans pays declare n a rien', (
-      WidgetTester tester,
-    ) async {
-      final EcranPays groupes = ecransPays().firstWhere(
-        (EcranPays e) => e.nom == 'admin_groupes',
-      );
-      await _monter(tester, groupes, taille: const Size(1440, 900));
-      expect(find.byKey(PaysEnseignant.ligneKey), findsOneWidget);
-    });
   });
 }

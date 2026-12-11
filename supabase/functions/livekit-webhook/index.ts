@@ -32,6 +32,7 @@
 import { clientService, json } from '../_shared/clients.ts'
 import {
   conduitLaSeance,
+  fermerSiDemarreApresCoupure,
   type Fournisseur,
   retablirPublication,
   type RouteSalle,
@@ -39,7 +40,7 @@ import {
   urlDe,
   verifierWebhookSigne,
 } from '../_shared/livekit.ts'
-import { seanceDeLaSalle } from '../_shared/seance_salle.ts'
+import { annonceurDeFermeture, seanceDeLaSalle } from '../_shared/seance_salle.ts'
 import { entrerArchiveSiEgressTermine } from '../_shared/r2/ingestion_archive.ts'
 
 Deno.serve(async (requete: Request) => {
@@ -190,6 +191,9 @@ Deno.serve(async (requete: Request) => {
         // maintenant (ses metadonnees sont signees par le serveur).
         departEnseignant: type === 'participant_left' &&
           conduitLaSeance(participant?.metadata ? String(participant.metadata) : null),
+        // FERMETURE-15 : une salle fermee ici l'est apres l'inscription de
+        // la fin de la presence de chacun (source `server`).
+        annoncerFermeture: annonceurDeFermeture(service),
       })
       fermeture = {
         action: bilan.action,
@@ -204,7 +208,27 @@ Deno.serve(async (requete: Request) => {
     }
   }
 
-  return json({ applique: data === true, archive, publication, fermeture })
+  // Revue adverse finale du 04/12, second passage (point 5) : LiveKit
+  // rafraichit lui-meme le jeton des connectes (un jeton rafraichi vit au
+  // moins dix minutes) et cree une salle a la premiere entree. Une salle qui
+  // demarre apres l'heure de la coupure est donc une salle fermee que
+  // quelqu'un recree : elle est fermee aussitot. Meme regle : un echec est
+  // consigne et ne change pas la reponse.
+  let recreee: boolean | null = null
+  if (type === 'room_started' && salle) {
+    try {
+      const route = await routeDeLaSalle(service, String(salle), fournisseur)
+      const { seance } = await seanceDeLaSalle(service, { salle: String(salle) })
+      recreee = await fermerSiDemarreApresCoupure(route, seance)
+    } catch (e) {
+      console.error('salle recreee apres la coupure non fermee (webhook)', {
+        salle,
+        erreur: (e as Error).message,
+      })
+    }
+  }
+
+  return json({ applique: data === true, archive, publication, fermeture, recreee })
 })
 
 /// La route LiveKit de la salle annoncee : celle que la base a figee a la

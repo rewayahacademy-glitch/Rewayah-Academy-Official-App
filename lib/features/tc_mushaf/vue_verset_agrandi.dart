@@ -18,6 +18,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/rosace_verset.dart';
 import '../../core/widgets/skeleton.dart';
+import 'page_non_arrivee.dart';
 import 'police_mushaf.dart';
 import 'texte_continu_mushaf.dart';
 import 'textes_lecteur_coran.dart';
@@ -46,6 +47,16 @@ class VueVersetAgrandi extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final int numero = pageFeuilletee ?? ref.watch(lectureCoranProvider).page;
+    // Revue adverse finale (04/12, point 3) : une page en echec en cache se
+    // relit a l'arrivee.
+    return RelectureALArrivee(
+      pages: <int>[numero],
+      child: _corps(context, ref),
+    );
+  }
+
+  Widget _corps(BuildContext context, WidgetRef ref) {
     final EtatLectureCoran etat = ref.watch(lectureCoranProvider);
     final AsyncValue<PageMushafVM> page = ref.watch(
       pageMushafProvider(pageFeuilletee ?? etat.page),
@@ -131,7 +142,15 @@ class _EtatNonLisible extends ConsumerWidget {
     final TextesLecteurCoran? enrobage = TextesLecteurCoran.de(context);
     return switch (vue.etat) {
       // LIVRES-2 : la page arrive du moteur des livres ; le squelette.
-      EtatLecteur.chargement => const Skeleton.texte(lignes: 6),
+      // Revue finale (04/12, point 6) : passe 20 s sans un octet recu, « la
+      // page n'est pas arrivee » et « Reessayer », comme le lecteur et la vue
+      // de la classe ; jamais un squelette sans fin.
+      EtatLecteur.chargement => AttentePageCoran(
+        page: vue.numero,
+        attente: const Skeleton.texte(lignes: 6),
+        onReessayer: () => relireSourcesDeLaPage(ref, vue.numero),
+        registre: registrePageNonArrivee(enrobage),
+      ),
       EtatLecteur.corpusAbsent => EtatSansTexteLecteur(
         EmptyState(
           message: t.eleve.coran.absent,
@@ -139,14 +158,13 @@ class _EtatNonLisible extends ConsumerWidget {
           icone: AppIcons.rienAAfficher,
         ),
       ),
+      // CHARGEMENT-CODE-1 (K-59) : une phrase vraie par cause.
       EtatLecteur.indisponible || EtatLecteur.lecture => EtatSansTexteLecteur(
-        EmptyState(
-          message: t.eleve.coran.indisponible,
-          invitation:
-              enrobage?.indisponibleDetail ?? t.eleve.coran.indisponibleDetail,
-          icone: AppIcons.horsLigne,
-          libelleAction: t.eleve.coran.reessayer,
-          onAction: () => relireSourcesDeLaPage(ref, vue.numero),
+        PageNonArrivee(
+          page: vue.numero,
+          cause: vue.causeEchec ?? CauseEchecPage.inconnue,
+          onReessayer: () => relireSourcesDeLaPage(ref, vue.numero),
+          registre: registrePageNonArrivee(enrobage),
         ),
       ),
     };

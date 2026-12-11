@@ -30,7 +30,14 @@ class BandeauAttention extends StatelessWidget {
     super.key,
     this.ton = TonEtat.avertissement,
     this.action,
+    this.compact = false,
   });
+
+  /// Vrai : une seule ligne serree, le titre seul (le [message] n'est pas
+  /// dit), le lien ([action]) au bout de la ligne. FERMETURE-15, revue
+  /// finale du 04/12 (point 5) : au telephone, la fin de la seance ne cache
+  /// pas la video de l'enseignant.
+  final bool compact;
 
   /// Ce qui se passe, en quelques mots.
   final String titre;
@@ -63,61 +70,94 @@ class BandeauAttention extends StatelessWidget {
       child: DecoratedBox(
         decoration: paire.decoration(borderRadius: AppRadius.arrondiMd),
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          // Compact avec un lien : la cible de 48 du lien fait la hauteur de
+          // la ligne, sans marge verticale de plus.
+          padding: compact
+              ? EdgeInsetsDirectional.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: action == null ? AppSpacing.sm : 0,
+                )
+              : const EdgeInsets.all(AppSpacing.lg),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: compact
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
             children: <Widget>[
               ExcludeSemantics(
                 child: IconTheme(
                   data: IconThemeData(
                     color: paire.onBackground,
-                    size: AppSpacing.xl,
+                    size: compact ? AppSpacing.lg : AppSpacing.xl,
                   ),
                   child: Icon(icone.repos),
                 ),
               ),
               Ecart.hMd,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Semantics(
-                      // Noeud propre : sans `container`, le drapeau d'en-tete
-                      // remonte au noeud du bandeau, qui devient un titre
-                      // entier, et le lien ([action]) n'est plus un bouton
-                      // atteignable sur le web (N2, 03/11/2026).
-                      container: true,
-                      header: true,
-                      // R8-03 : entre les mots, jamais dans un mot
-                      // (« temporaire / ment »).
-                      child: TexteSansCoupure(
-                        titre,
-                        style: paire.applyTo(
-                          textes.titleSmall ?? const TextStyle(),
-                        ),
+              if (compact) ...<Widget>[
+                Expanded(
+                  child: Semantics(
+                    container: true,
+                    header: true,
+                    child: TexteSansCoupure(
+                      titre,
+                      maxLignes: 1,
+                      style: paire.applyTo(
+                        textes.titleSmall ?? const TextStyle(),
                       ),
                     ),
-                    // ENTREE-ROBUSTE (12/11/2026) : un titre qui dit tout et un
-                    // lien qui regle la situation se passent d'une phrase vide.
-                    if (message.isNotEmpty) ...<Widget>[
-                      Ecart.vXs,
-                      TexteSansCoupure(
-                        message,
-                        style: paire.applyTo(
-                          textes.bodyMedium ?? const TextStyle(),
+                  ),
+                ),
+                if (action case final Widget a) ...<Widget>[
+                  Ecart.hSm,
+                  // Au plus la moitie de la ligne, a sa largeur de texte.
+                  Flexible(
+                    child: IntrinsicWidth(
+                      child: Semantics(container: true, child: a),
+                    ),
+                  ),
+                ],
+              ] else
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Semantics(
+                        // Noeud propre : sans `container`, le drapeau d'en-tete
+                        // remonte au noeud du bandeau, qui devient un titre
+                        // entier, et le lien ([action]) n'est plus un bouton
+                        // atteignable sur le web (N2, 03/11/2026).
+                        container: true,
+                        header: true,
+                        // R8-03 : entre les mots, jamais dans un mot
+                        // (« temporaire / ment »).
+                        child: TexteSansCoupure(
+                          titre,
+                          style: paire.applyTo(
+                            textes.titleSmall ?? const TextStyle(),
+                          ),
                         ),
                       ),
+                      // ENTREE-ROBUSTE (12/11/2026) : un titre qui dit tout et un
+                      // lien qui regle la situation se passent d'une phrase vide.
+                      if (message.isNotEmpty) ...<Widget>[
+                        Ecart.vXs,
+                        TexteSansCoupure(
+                          message,
+                          style: paire.applyTo(
+                            textes.bodyMedium ?? const TextStyle(),
+                          ),
+                        ),
+                      ],
+                      if (action case final Widget a) ...<Widget>[
+                        Ecart.vSm,
+                        // Noeud propre : le lien est un bouton a part, nomme
+                        // par son seul libelle, jamais fondu dans le bandeau.
+                        Semantics(container: true, child: a),
+                      ],
                     ],
-                    if (action case final Widget a) ...<Widget>[
-                      Ecart.vSm,
-                      // Noeud propre : le lien est un bouton a part, nomme
-                      // par son seul libelle, jamais fondu dans le bandeau.
-                      Semantics(container: true, child: a),
-                    ],
-                  ],
+                  ),
                 ),
-              ),
             ],
           ),
         ),

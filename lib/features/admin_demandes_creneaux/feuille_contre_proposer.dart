@@ -66,7 +66,11 @@ class _EtatContreProposer extends ConsumerState<FeuilleContreProposer> {
   final String _cle = const Uuid().v4();
   final TextEditingController _motif = TextEditingController();
   final List<int> _jours = <int>[];
-  int? _heure;
+
+  /// L'heure et ses minutes, en minutes depuis minuit (19:30 rend 1170), au
+  /// quart d'heure (CY-S2 ; `ChampHeure.minutes`, HORAIRES-MINUTES #820 : un
+  /// seul champ, plus de choix de la minute a part).
+  int? _minutes;
   bool _enCours = false;
   bool _tente = false;
   String? _echecTexte;
@@ -93,7 +97,7 @@ class _EtatContreProposer extends ConsumerState<FeuilleContreProposer> {
   }
 
   Future<void> _envoyer() async {
-    if (_jours.length != _total || _heure == null || !_motifValide) {
+    if (_jours.length != _total || _minutes == null || !_motifValide) {
       setState(() => _tente = true);
       return;
     }
@@ -107,7 +111,8 @@ class _EtatContreProposer extends ConsumerState<FeuilleContreProposer> {
           .contreProposer(
             widget.ligne.id,
             jours: List<int>.of(_jours)..sort(),
-            heure: _heure!,
+            heure: _minutes! ~/ 60,
+            minute: _minutes! % 60,
             fuseau: widget.ligne.fuseauFamille,
             motif: _motif.text.trim(),
             cle: _cle,
@@ -184,15 +189,18 @@ class _EtatContreProposer extends ConsumerState<FeuilleContreProposer> {
           ),
           Ecart.vLg,
         ],
-        ChampHeure(
+        ChampHeure.minutes(
           key: ValueKey<String>('cy-proposer-heure-$id'),
           libelle: k.heure,
-          valeur: _heure,
-          indice: t.vitrine.heureIndice,
-          erreurIllisible: t.vitrine.heureInvalide,
-          libelleHeure: libelleHeureVitrine,
-          onChange: (int? h) => setState(() => _heure = h),
+          minutes: _minutes,
+          indice: t.horairesMinutes.indice,
+          erreurIllisible: t.horairesMinutes.invalide,
+          libelleMinutes: (int m) => libelleHeureVitrine(m ~/ 60, m % 60),
+          onChangeMinutes: (int? m) => setState(() => _minutes = m),
         ),
+        // HORAIRES-MINUTES (20261210216000) : une heure a la minute (19:30) se
+        // regroupe avec les demandes de la meme minute ; la phrase « ne se
+        // regroupe pas encore » est retiree.
         Ecart.vLg,
         SelecteurMotif(
           motifs: k.motifs,
@@ -204,7 +212,7 @@ class _EtatContreProposer extends ConsumerState<FeuilleContreProposer> {
         ),
         Ecart.vMd,
         contexteFeuille(context, k.delai),
-        if (_tente && (_jours.length != _total || _heure == null))
+        if (_tente && (_jours.length != _total || _minutes == null))
           echecFeuille(
             context,
             LibellesGroupe.insecable(k.incomplet(total: '$_total')),

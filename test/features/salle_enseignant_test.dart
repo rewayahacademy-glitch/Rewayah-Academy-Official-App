@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:rewayah_academy/core/coran/service_coran.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/livres/chargeur_livres.dart'
+    show EchecLivre, MotifEchecLivre;
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
@@ -16,6 +20,8 @@ import 'package:rewayah_academy/features/salle_enseignant/panneau_enseignant.dar
 import 'package:rewayah_academy/features/salle_enseignant/vue_presentation.dart';
 import 'package:rewayah_academy/features/tc_mushaf/police_mushaf.dart';
 
+import '../capture/outil_capture.dart'
+    show capturer, chargerPolicesDuDepot, hoteCapture, sautSansCapture;
 import '../support/harnais.dart';
 
 const String _seance = 's1';
@@ -27,6 +33,7 @@ class _FauxCoran implements ServiceCoran {
     this.catalogue,
     this.pagesDeReference = const <String, int>{},
     this.delai = Duration.zero,
+    this.erreurs = const <int, Object>{},
   });
 
   /// Le temps que met une page a arriver.
@@ -35,6 +42,9 @@ class _FauxCoran implements ServiceCoran {
   /// vide, et **l'etat de chargement n'existe jamais** : c'est la meme raison
   /// qui fait exister `FauxServiceEnseignant.delai` dans le harnais.
   final Duration delai;
+
+  /// CHARGEMENT-CODE-1 : les pages dont la lecture leve cette erreur.
+  final Map<int, Object> erreurs;
 
   /// Les versets par page. Une page absente rend `null` : lecture impossible.
   /// Une page presente et vide dit que le corpus n'est pas importe.
@@ -65,6 +75,10 @@ class _FauxCoran implements ServiceCoran {
     if (delai > Duration.zero) {
       await Future<void>.delayed(delai);
     }
+    final Object? erreur = erreurs[numero];
+    // Les vraies erreurs du chargeur (EchecLivre, ClientException).
+    // ignore: only_throw_errors
+    if (erreur != null) throw erreur;
     final List<VersetCoran>? versets = pages[numero];
     return versets == null ? null : PageCoran(numero: numero, versets: versets);
   }
@@ -148,6 +162,7 @@ ContenuPresente _contenu({int page = 42, int sourate = 2, int verset = 255}) =>
 List<Override> _surcharges({
   required FauxMoteurSalle moteur,
   required _FauxCoran coran,
+  bool police = false,
 }) => <Override>[
   sourceSessionProvider.overrideWithValue(
     FausseSourceSession(
@@ -165,7 +180,7 @@ List<Override> _surcharges({
   // D9 : la police du mushaf se lit dans `FontManifest.json`, une lecture
   // reelle que l'horloge des tests n'attend pas toujours ; on la fixe. Sans
   // elle, la page dit qu'elle ne peut pas s'afficher (etat visible).
-  policeMushafDisponibleProvider.overrideWith((Ref _) async => false),
+  policeMushafDisponibleProvider.overrideWith((Ref _) async => police),
 ];
 
 /// Le numero de la page du mushaf montree, ou `null` (D9 : la page se rend
@@ -187,6 +202,7 @@ Future<void> _monter(
   required List<Override> surcharges,
   Size taille = const Size(390, 844),
   TextScaler echelle = TextScaler.noScaling,
+  bool capture = false,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -194,7 +210,7 @@ Future<void> _monter(
   addTearDown(tester.view.resetDevicePixelRatio);
 
   await tester.pumpWidget(
-    hote(
+    (capture ? hoteCapture : hote)(
       Builder(
         builder: (BuildContext context) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: echelle),
@@ -627,6 +643,179 @@ void main() {
       expect(find.text(t.enseignant.salle.echecPresentation), findsOneWidget);
     });
 
+    // CHARGEMENT-CODE-1 : une PAGE qui n'a pas pu etre lue parle d'une page,
+    // et dit sa cause ; « ce verset » ne vaut que pour un verset choisi.
+    // Phrases en clair : ce test se compile aussi sur `main`, ou il echoue.
+    testWidgets('une page suivante illisible se dit comme une page, avec sa '
+        'cause, et rien ne part', (WidgetTester tester) async {
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      await moteur.rejoindre(_acces());
+      final _FauxCoran coran = _FauxCoran(
+        pages: <int, List<VersetCoran>>{
+          42: <VersetCoran>[_verset(sourate: 2, numero: 255, page: 42)],
+        },
+        catalogue: const <Sourate>[_baqara],
+        erreurs: <int, Object>{43: http.ClientException('coupure')},
+      );
+      await _monter(
+        tester,
+        surcharges: _surcharges(moteur: moteur, coran: coran),
+      );
+      moteur.publierContenu(_contenu());
+      await tester.pumpAndSettle();
+
+      await tester.tap(_fleche('nav-suivant'));
+      await tester.pumpAndSettle();
+
+      expect(moteur.contenusPresentesDemandes, isEmpty);
+      expect(find.text(t.enseignant.salle.echecPresentation), findsNothing);
+      expect(
+        find.textContaining(
+          "La page 43 n'a pas pu être lue. Rien n'a été envoyé à votre classe.",
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('le réseau est peut-être lent ou coupé'),
+        findsOneWidget,
+      );
+    });
+
+    // CHARGEMENT-CODE-1 : la voisine prechargee a echoue (le reseau), puis le
+    // reseau revient ; le toucher relit la page et la presente. Avant, le
+    // panneau attendait une relance arretee et restait « en cours ».
+    testWidgets('une page voisine en echec se relit au toucher, et part', (
+      WidgetTester tester,
+    ) async {
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      await moteur.rejoindre(_acces());
+      final Map<int, Object> erreurs = <int, Object>{
+        43: http.ClientException('coupure'),
+      };
+      final _FauxCoran coran = _FauxCoran(
+        pages: <int, List<VersetCoran>>{
+          42: <VersetCoran>[_verset(sourate: 2, numero: 255, page: 42)],
+          43: <VersetCoran>[_verset(sourate: 2, numero: 257, page: 43)],
+        },
+        catalogue: const <Sourate>[_baqara],
+        erreurs: erreurs,
+      );
+      await _monter(
+        tester,
+        surcharges: _surcharges(moteur: moteur, coran: coran),
+      );
+      moteur.publierContenu(_contenu());
+      await tester.pumpAndSettle();
+
+      erreurs.clear();
+      await tester.tap(_fleche('nav-suivant'));
+      await tester.pumpAndSettle();
+
+      expect(moteur.contenusPresentesDemandes.length, 1);
+      expect(moteur.contenusPresentesDemandes.single.page, 43);
+      expect(find.textContaining("n'a pas pu être lue"), findsNothing);
+    });
+
+    // Revue du pilote (04/12, points 3 et 4) : la phrase vient de la lecture
+    // qui vient d'echouer, jamais d'une erreur plus ancienne en cache ; hors
+    // ligne passe avant toute cause ; une page lue mais vide le dit.
+    Future<(FauxMoteurSalle, Map<int, Object>, Map<int, List<VersetCoran>>)>
+    monterAvecVoisineEnEchec(
+      WidgetTester tester, {
+      bool horsLigne = false,
+    }) async {
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      await moteur.rejoindre(_acces());
+      final Map<int, Object> erreurs = <int, Object>{
+        43: http.ClientException('coupure'),
+      };
+      final Map<int, List<VersetCoran>> pages = <int, List<VersetCoran>>{
+        42: <VersetCoran>[_verset(sourate: 2, numero: 255, page: 42)],
+      };
+      final _FauxCoran coran = _FauxCoran(
+        pages: pages,
+        catalogue: const <Sourate>[_baqara],
+        erreurs: erreurs,
+      );
+      await _monter(
+        tester,
+        surcharges: <Override>[
+          ..._surcharges(moteur: moteur, coran: coran),
+          if (horsLigne)
+            horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(true)),
+        ],
+      );
+      moteur.publierContenu(_contenu());
+      await tester.pumpAndSettle();
+      return (moteur, erreurs, pages);
+    }
+
+    testWidgets('la cause dite est celle de la relecture, pas l ancienne', (
+      WidgetTester tester,
+    ) async {
+      final (FauxMoteurSalle moteur, Map<int, Object> erreurs, _) =
+          await monterAvecVoisineEnEchec(tester);
+      // Prechargee : le reseau. Relue au toucher : le serveur refuse.
+      erreurs[43] = const EchecLivre(MotifEchecLivre.serveur, 'p43 : 403');
+      await tester.tap(_fleche('nav-suivant'));
+      await tester.pumpAndSettle();
+
+      expect(moteur.contenusPresentesDemandes, isEmpty);
+      expect(
+        find.textContaining(t.tc.coran.echecPage.salleServeur),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(t.tc.coran.echecPage.salleReseau),
+        findsNothing,
+      );
+    });
+
+    testWidgets('hors ligne passe avant la cause : jamais « ce n est pas '
+        'votre reseau »', (WidgetTester tester) async {
+      final (FauxMoteurSalle moteur, Map<int, Object> erreurs, _) =
+          await monterAvecVoisineEnEchec(tester, horsLigne: true);
+      erreurs[43] = const EchecLivre(MotifEchecLivre.serveur, 'p43 : 403');
+      await tester.tap(_fleche('nav-suivant'));
+      await tester.pumpAndSettle();
+
+      expect(moteur.contenusPresentesDemandes, isEmpty);
+      expect(
+        find.textContaining(t.tc.coran.echecPage.salleAttendreReseau),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(t.tc.coran.echecPage.salleServeur),
+        findsNothing,
+      );
+    });
+
+    testWidgets('relue mais vide : la page vide, pas l ancienne erreur', (
+      WidgetTester tester,
+    ) async {
+      final (
+        FauxMoteurSalle moteur,
+        Map<int, Object> erreurs,
+        Map<int, List<VersetCoran>> pages,
+      ) = await monterAvecVoisineEnEchec(
+        tester,
+      );
+      erreurs.clear();
+      pages[43] = <VersetCoran>[];
+      await tester.tap(_fleche('nav-suivant'));
+      await tester.pumpAndSettle();
+
+      expect(moteur.contenusPresentesDemandes, isEmpty);
+      expect(
+        find.textContaining(t.tc.coran.echecPage.presentationVide(page: 43)),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(t.tc.coran.echecPage.salleReseau),
+        findsNothing,
+      );
+    });
+
     testWidgets('le texte qui arrive se dit par un squelette', (
       WidgetTester tester,
     ) async {
@@ -683,7 +872,10 @@ void main() {
       moteur.publierContenu(_contenu());
       await tester.pumpAndSettle();
 
-      expect(find.text(t.enseignant.salle.pageIndisponible), findsOneWidget);
+      expect(
+        find.text(t.tc.coran.echecPage.titreArrivee(page: 42)),
+        findsOneWidget,
+      );
       expect(find.text(t.commun.reessayer), findsOneWidget);
       // La reference reste : le groupe voit toujours cette page, meme si le
       // texte n'est pas arrive jusqu'ici.
@@ -803,5 +995,59 @@ void main() {
       expect(position.dx, lessThan(suivante.dx));
       expect(tester.takeException(), isNull);
     });
+  });
+
+  // CHARGEMENT-CODE-1, revue finale (04/12, point 1) : le panneau de
+  // l'enseignant, tel qu'il se rend, pour la planche de recette.
+  group('Captures CHARGEMENT-CODE-1 (panneau)', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+
+    for (final Size taille in const <Size>[Size(412, 915), Size(1280, 800)]) {
+      final int l = taille.width.toInt();
+      for (final bool horsLigne in <bool>[false, true]) {
+        testWidgets('page illisible, rien envoye, '
+            '${horsLigne ? 'hors ligne' : 'reseau'} $l', (
+          WidgetTester tester,
+        ) async {
+          final FauxMoteurSalle moteur = FauxMoteurSalle();
+          await moteur.rejoindre(_acces());
+          final _FauxCoran coran = _FauxCoran(
+            pages: <int, List<VersetCoran>>{
+              42: <VersetCoran>[_verset(sourate: 2, numero: 255, page: 42)],
+            },
+            catalogue: const <Sourate>[_baqara],
+            erreurs: <int, Object>{43: http.ClientException('coupure')},
+          );
+          await _monter(
+            tester,
+            surcharges: <Override>[
+              // La police de l'edition est la (le harnais la dit absente) :
+              // la planche montre la page presentee, pas l'etat de la police.
+              ..._surcharges(moteur: moteur, coran: coran, police: true),
+              if (horsLigne)
+                horsLigneProvider.overrideWith(
+                  (Ref _) => Stream<bool>.value(true),
+                ),
+            ],
+            taille: taille,
+            capture: true,
+          );
+          moteur.publierContenu(_contenu());
+          await tester.pumpAndSettle();
+          await tester.tap(_fleche('nav-suivant'));
+          await tester.pumpAndSettle();
+          expect(
+            find.textContaining('Rien n\'a été envoyé à votre classe'),
+            findsOneWidget,
+          );
+          await capturer(
+            tester,
+            horsLigne
+                ? 'panneau-rien-envoye-hors-ligne_$l'
+                : 'panneau-rien-envoye_$l',
+          );
+        });
+      }
+    }
   });
 }

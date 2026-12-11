@@ -18,8 +18,11 @@ import 'package:rewayah_academy/core/livres/polices_livres.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/page_differee.dart';
+import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart'
+    show delaisReprisePageParDefaut;
 import 'package:rewayah_academy/core/widgets/halo_lumiere.dart';
 import 'package:rewayah_academy/core/widgets/scene_attente.dart';
+import 'package:rewayah_academy/features/admin_demandes_creneaux/routes_demandes_creneaux.dart';
 import 'package:rewayah_academy/features/tc_mushaf/routes_tc_c.dart';
 
 import 'support/garde_ancres_execution.dart';
@@ -35,6 +38,11 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // VISAGES (12/11/2026) : la lumiere de l'orateur ondule tant que la
   // personne parle ; dans la suite, ses vagues restent posees (meme raison).
   HaloLumiere.boucleVoix = false;
+  // CHARGEMENT-CODE-1 (revue finale du 04/12, point A) : une page du Coran
+  // qui echoue n'est pas relue toute seule dans la suite ; l'echec se dit
+  // tout de suite, et aucun minuteur de reprise ne survit a un test. Les tests
+  // de la reprise donnent leurs delais (`delaisReprisePageProvider`).
+  delaisReprisePageParDefaut = const <Duration>[];
   // Les polices du Coran passent par le moteur des livres (LIVRES-1), comme
   // dans l'application : declarees dans la section `fonts`, rien n'est
   // charge ici ; deplacees dans `assets`, elles sont chargees depuis leur
@@ -53,6 +61,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   for (final (String cle, Future<void> Function() charger) in <MorceauDiffere>[
     ...morceauxDifferesRouteur,
     ...morceauxDifferesTcC,
+    ...morceauxDifferesDemandesCreneaux,
   ]) {
     await PageDifferee.precharger(cle, charger);
   }

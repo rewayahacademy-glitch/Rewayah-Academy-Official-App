@@ -116,6 +116,36 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('S03 : partage en cours, seul « La classe le voit maintenant »', (
+    WidgetTester tester,
+  ) async {
+    final _Rappels r = _Rappels();
+    final List<SupportBibliotheque> base = _supportsDemo(r);
+    final SupportBibliotheque c = base.first;
+    await _monter(
+      tester,
+      EtagereSupports(
+        supports: <SupportBibliotheque>[
+          SupportBibliotheque(
+            id: c.id,
+            titre: c.titre,
+            detail: c.detail,
+            couverture: c.couverture,
+            onPresenter: c.onPresenter,
+            lecteur: c.lecteur,
+            partage: true,
+          ),
+        ],
+      ),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(t.salle.etagere.partagerDetail), findsOneWidget);
+    expect(find.text(t.salle.etagere.afficherDetail), findsNothing);
+  });
+
   testWidgets('la fiche du Coran : « Partager » seul bouton plein, '
       '« Afficher » en contour, chacun explique', (WidgetTester tester) async {
     final _Rappels r = _Rappels();
@@ -132,7 +162,8 @@ void main() {
       find.byKey(const ValueKey<String>('bibliotheque-afficher-coran')),
     );
     expect(afficher.niveau, NiveauAction.secondaire);
-    expect(find.text(t.salle.etagere.partagerDetail), findsOneWidget);
+    // S03 : un seul texte, celui de l'etat reel (ici : non partage).
+    expect(find.text(t.salle.etagere.partagerDetail), findsNothing);
     expect(find.text(t.salle.etagere.afficherDetail), findsOneWidget);
     verifierUnSeulBoutonPlein(tester);
     await tester.tap(
@@ -161,6 +192,27 @@ void main() {
     expect(r.reprendre, 1);
     expect(r.presenter, 0);
     verifierUnSeulBoutonPlein(tester);
+  });
+
+  testWidgets('fiche : les actions sont dans la vue d une feuille basse, '
+      'sans defilement interne', (WidgetTester tester) async {
+    final _Rappels r = _Rappels();
+    await _monter(
+      tester,
+      EtagereSupports(supports: _supportsDemo(r, reprise: true)),
+      taille: const Size(390, 330),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
+    );
+    await tester.pumpAndSettle();
+    for (final String cle in <String>[
+      'bibliotheque-reprendre-coran',
+      'bibliotheque-presenter-coran',
+    ]) {
+      final Rect r0 = tester.getRect(find.byKey(ValueKey<String>(cle)));
+      expect(r0.bottom, lessThanOrEqualTo(330), reason: cle);
+    }
   });
 
   testWidgets('« Afficher » : la page pour l enseignant seul, les fleches, '

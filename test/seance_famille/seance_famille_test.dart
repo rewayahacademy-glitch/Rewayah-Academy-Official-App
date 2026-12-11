@@ -121,16 +121,25 @@ void main() {
     );
 
     test(
-      'une seance que le serveur dit en cours reste prolongee apres la grace',
+      'une seance que le serveur dit en cours : prolongee dans la grace, '
+      'terminee apres (S08)',
       () {
         final SeanceFamille enCours = seanceFictive(
           debutUtc: _t0,
           statut: StatutSeance.enCours,
         );
 
+        // Dans la grace (fin prevue passee, fin + grace non atteinte).
+        expect(
+          _etat(enCours, const Duration(minutes: 50)),
+          EtatSeanceFamille.prolongee,
+        );
+        // S08 (directeur, 10/12/2026) : apres fin + grace, la seance est
+        // terminee meme si le serveur dit encore « en cours » ; l'ancien
+        // comportement laissait le bouton actif indefiniment.
         expect(
           _etat(enCours, const Duration(minutes: 90)),
-          EtatSeanceFamille.prolongee,
+          EtatSeanceFamille.terminee,
         );
         // Ouverte par l'enseignant avant la fenetre : la salle est ouverte.
         expect(

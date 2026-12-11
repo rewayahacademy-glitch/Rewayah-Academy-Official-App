@@ -2,11 +2,18 @@
 // (`modeles_fr.ts`) ; memes liens, memes boutons. Competence `mots-rewayah`.
 
 import { APP } from './gabarit.ts'
+import { GUIDE, type MotsGuide } from './outils.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
 import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible,
   precisions, type Precisions, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
+
+/// C4 CANDIDATS (03/12/2026) : la ligne du guide de l'enseignant, dans cette langue.
+export const GUIDE_EN: MotsGuide = {
+  texte: 'Before going further, read the teacher’s guide: pay, hours, waiting for a class, and our rules. It opens in the app, once you are signed in.',
+  libelle: 'Read the teacher’s guide',
+}
 
 const PAROLE: Parole = {
   salut: 'Hello',
@@ -419,6 +426,23 @@ const MODELES: Record<string, Fabrique> = {
       ],
     }
   },
+  // C4 CANDIDATS (03/12/2026) : l'accuse de reception d'une candidature d'enseignant ; meme sens que le francais.
+  candidature_recue: (d) => ({
+    sujet: 'Your application has been received',
+    apercu: 'Thank you. The management will read your application.',
+    titre: 'Your application has been received',
+    blocs: [
+      { type: 'texte', texte: bonjour(d, PAROLE) },
+      { type: 'texte', texte: 'We have received your application to teach the Qur’an at Rewayah Academy. Thank you for your trust.' },
+      { type: 'texte', texte: 'The management reads every application, one by one. Your application is not accepted yet: we cannot give you a date, because it depends on the number of applications and on the classes we open.' },
+      { type: 'texte', texte: 'What happens next:\n1. The management reviews your application.\n2. If your profile matches the classes we open, it offers you a video interview, “Let’s get to know each other”. You will then receive an e-mail, and you will choose your time in the app.\n3. You can follow your application at any time in the app, in the File tab.' },
+      { type: 'texte', texte: 'In the meantime, read the teacher’s guide: pay, hours, waiting for a class, and our rules. It answers most questions.' },
+      { type: 'bouton', libelle: GUIDE_EN.libelle, href: GUIDE },
+      { type: 'texte', texte: 'A question or a problem? Write to the management from the Messages tab of the app.' },
+      { type: 'texte', texte: 'There is nothing to pay, at any step.' },
+      { type: 'note', texte: 'The guide opens in the app, once you are signed in with this address.' },
+    ],
+  }),
   message_libre: (d) => libre(d, PAROLE.sujetLibre),
   nouvelles: (d) => libre(d, PAROLE.sujetLibre),
 }
@@ -427,4 +451,5 @@ export const ANGLAIS: LangueEcrite = {
   modeles: MODELES,
   raisons: RAISON,
   desinscription: 'Stop receiving these e-mails',
+  guide: GUIDE_EN,
 }

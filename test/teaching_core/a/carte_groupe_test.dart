@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/photos/photo_personne.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
@@ -172,10 +173,29 @@ void main() {
         onRejoindre: () {},
       ),
     );
-    expect(find.text(LibellesGroupe.rejoindre), findsOneWidget);
+    expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
   });
 
   testWidgets('en depassement, aucun compte a rebours negatif', (
+    WidgetTester tester,
+  ) async {
+    await _poser(
+      tester,
+      CarteGroupe(
+        groupe: _groupe(
+          // Fin prevue 16 h 30 + grace 15 min : 16 h 40 est encore dans la
+          // prolongation. A 16 h 45 (S08, directeur, 10/12/2026), la seance
+          // est terminee quoi que dise le statut : voir le test suivant.
+          maintenant: DateTime.utc(2026, 9, 21, 16, 40),
+          seanceOuverte: true,
+        ),
+      ),
+    );
+    expect(find.textContaining(LibellesGroupe.prolongee), findsOneWidget);
+    expect(find.textContaining('-1'), findsNothing);
+  });
+
+  testWidgets('S08 : apres fin + grace, plus de bouton meme statut ouvert', (
     WidgetTester tester,
   ) async {
     await _poser(
@@ -187,7 +207,7 @@ void main() {
         ),
       ),
     );
-    expect(find.textContaining(LibellesGroupe.prolongee), findsOneWidget);
+    expect(find.text(LibellesGroupe.rejoindre), findsNothing);
     expect(find.textContaining('-1'), findsNothing);
   });
 
@@ -296,7 +316,7 @@ void main() {
     );
     final Finder rejoindre = find.widgetWithText(
       ActionPrincipale,
-      LibellesGroupe.rejoindre,
+      t.avantSalle.essayerBouton,
     );
     expect(tester.widget<ActionPrincipale>(rejoindre).onPress, isNotNull);
     await tester.tap(rejoindre);

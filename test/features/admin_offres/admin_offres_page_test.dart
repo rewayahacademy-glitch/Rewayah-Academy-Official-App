@@ -77,6 +77,7 @@ class _Faux extends OffresAdminDemo {
     required List<int> jours,
     required int heureLocale,
     int? dureeMinutes,
+    int minuteLocale = 0,
   }) async {
     if (refus != null) throw refus!;
     creations.add(<String, Object?>{
@@ -85,6 +86,7 @@ class _Faux extends OffresAdminDemo {
       'fuseau': fuseauIana,
       'jours': jours,
       'heure': heureLocale,
+      'minute': minuteLocale,
       'duree': dureeMinutes,
     });
     return super.creer(
@@ -94,6 +96,7 @@ class _Faux extends OffresAdminDemo {
       jours: jours,
       heureLocale: heureLocale,
       dureeMinutes: dureeMinutes,
+      minuteLocale: minuteLocale,
     );
   }
 
@@ -395,6 +398,7 @@ void main() {
       expect(c['public'], 'adulte');
       expect(c['jours'], <int>[1, 3, 5]);
       expect(c['heure'], 18);
+      expect(c['minute'], 0);
       expect(c['fuseau'], 'Asia/Riyadh');
       expect(c['duree'], 90);
       // Retour a la vitrine : le creneau est publie dans le meme geste, et
@@ -402,6 +406,36 @@ void main() {
       expect(port.publications, hasLength(1));
       expect(_cle('offres-contenu'), findsOneWidget);
       expect(find.text(t.admin.offres.creee), findsOneWidget);
+    });
+
+    // HORAIRES-MINUTES (directeur, 01/12/2026 : « Je veux changer un creneau
+    // et choisir 21h 30 mais je ne vois nulle part ou choisir les minutes ») :
+    // un seul champ, on ecrit « 21:30 », la minute part au serveur.
+    testWidgets('« 21:30 » ecrit dans le champ : heure 21, minute 30', (
+      WidgetTester tester,
+    ) async {
+      final _Faux port = _Faux();
+      await _monter(tester, port: port);
+      await _ouvrirCreation(tester);
+      for (final int j in <int>[1, 3, 5]) {
+        await _toucher(tester, _cle('offre-jour-$j'));
+      }
+      final Finder champ = find.descendant(
+        of: _cle('offre-heure'),
+        matching: find.byType(TextField),
+      );
+      await tester.ensureVisible(champ);
+      await tester.enterText(champ, '21:20');
+      await tester.pumpAndSettle();
+      expect(find.text(t.horairesMinutes.invalide), findsWidgets);
+      await _toucher(tester, _boutonCreer());
+      expect(port.creations, isEmpty);
+      await tester.enterText(champ, '21:30');
+      await tester.pumpAndSettle();
+      await _toucher(tester, _boutonCreer());
+      expect(port.creations, hasLength(1));
+      expect(port.creations.single['heure'], 21);
+      expect(port.creations.single['minute'], 30);
     });
 
     testWidgets(

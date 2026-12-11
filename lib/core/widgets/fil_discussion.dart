@@ -79,6 +79,7 @@ import 'dart:ui' show FlutterView;
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../accessibilite/sens_du_contenu.dart';
 import '../accessibilite/texte_agrandi.dart';
@@ -90,6 +91,7 @@ import '../communications/persistance_brouillon.dart';
 import '../communications/phrases_images.dart';
 import '../communications/port_brouillons.dart';
 import '../communications/texte_contact_masque.dart';
+import '../communications/trace_envoi_image.dart';
 import '../fichiers/compression_image.dart';
 import '../fichiers/selecteur_image.dart';
 import '../fluidite/action_anticipee.dart';
@@ -98,8 +100,10 @@ import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../mouvement/apparition_douce.dart';
 import '../mouvement/mouvement.dart';
+import '../reseau/service_reseau.dart' show horsLigneProvider;
 import '../tc_horloge/mon_horloge.dart';
 import '../theme/app_color_pair.dart';
+import '../theme/app_delais.dart';
 import '../theme/app_elevation.dart';
 import '../theme/app_gabarit.dart';
 import '../theme/app_metriques.dart';
@@ -427,6 +431,11 @@ class _MessageLocal {
   /// Prete (reduite, miniature faite) : la place de l'image est connue.
   ImagePrete? prete;
 
+  /// C3 (revue adverse du 04/12, point 8) : la preparation en cours, gardee
+  /// apres sa borne : « Reessayer » l'attend de nouveau au lieu de relancer
+  /// une compression. Oubliee si elle echoue.
+  Future<ImagePrete>? preparation;
+
   /// L'envoi de l'image, de 0 a 1.
   final ValueNotifier<double> progression = ValueNotifier<double>(0);
 
@@ -512,6 +521,7 @@ class FilDiscussion extends StatefulWidget {
     this.onEnvoyerImage,
     this.onAnnulerImage,
     this.choisirImage = choisirImageSysteme,
+    this.preparer = preparerImage,
     this.deuxChoixPhoto,
     this.plusAnciens = false,
     this.onPlusAnciens,
@@ -553,6 +563,10 @@ class FilDiscussion extends StatefulWidget {
 
   /// Le choix d'une photo (le selecteur du systeme ; les tests le remplacent).
   final ChoixImage choisirImage;
+
+  /// La preparation d'une photo sur l'appareil ([preparerImage] ; les tests la
+  /// remplacent).
+  final Future<ImagePrete> Function(Uint8List source) preparer;
 
   /// Vrai : l'icone image ouvre deux choix (« Prendre une photo », « Choisir
   /// dans la galerie »). `null` : vrai sur Android et iOS hors navigateur.
@@ -804,6 +818,24 @@ class FilDiscussion extends StatefulWidget {
   /// La cle de l'icone « Joindre une image », pour les tests.
   static const Key cleImage = ValueKey<String>('fil-discussion-image');
 
+  /// C3 (revue finale du 04/12, point 1) : la phrase d'une photo dont l'envoi
+  /// n'a pas abouti (image « en attente » rendue a son auteur, sans brouillon
+  /// local : application fermee pendant l'envoi).
+  static const Key cleEnvoiInabouti = ValueKey<String>(
+    'fil-discussion-envoi-inabouti',
+  );
+
+  /// Relecture adverse du 04/12, point 1 : la ligne d'une photo encore en
+  /// attente dont l'abandon n'est pas prouve.
+  static const Key cleEnvoiEnAttente = ValueKey<String>(
+    'fil-discussion-envoi-en-attente',
+  );
+
+  /// C3 (revue du 04/12) : la phrase d'un choix de photo en echec.
+  static const Key cleChoixEchec = ValueKey<String>(
+    'fil-discussion-choix-echec',
+  );
+
   static const Key cleMicro = ValueKey<String>('fil-discussion-micro');
 
   /// Le retour de la ligne compacte (constat 8), pour les tests.
@@ -851,6 +883,14 @@ class _FilDiscussionState extends State<FilDiscussion> {
   /// Une lecture des miniatures a abouti : une image sans adresse n'en aura
   /// pas, l'image complete prend le relais (IMAGES-CORRECTIF).
   bool _miniaturesLues = false;
+
+  /// Revue adverse finale du 04/12, point 4 : la derniere lecture de la
+  /// liste a echoue (delai, refus du serveur, reseau). Les photos sans
+  /// adresse lancent alors leur repli et le secours du serveur, et disent
+  /// leur phrase avec « Reessayer » s'ils echouent aussi ; la liste est
+  /// relue au retour du reseau.
+  bool _listeEnEchec = false;
+  ProviderSubscription<AsyncValue<bool>>? _reseauListe;
   DateTime _derniereLectureMiniatures = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// IMAGES-MESSAGERIE : les coeurs affiches tout de suite, avant la reponse
@@ -858,6 +898,10 @@ class _FilDiscussionState extends State<FilDiscussion> {
   final Map<String, EtatCoeur> _coeursLocaux = <String, EtatCoeur>{};
   final Set<String> _coeursEnVol = <String>{};
   bool _coeurEchec = false;
+
+  /// C3 (revue du 04/12) : le selecteur de photo a echoue ; la phrase vraie
+  /// reste sous le champ jusqu'au prochain choix.
+  String? _choixEchec;
   // DOUBLON-ENVOI (directeur, 16/11/2026) : lu a l'ouverture, dans
   // [initState]. Un `late final` paresseux n'etait lu qu'au premier besoin :
   // dans une conversation vide, ce besoin venait avec le retour du serveur du
@@ -1259,6 +1303,13 @@ class _FilDiscussionState extends State<FilDiscussion> {
 
   @override
   void dispose() {
+    for (final Timer m in <Timer>[
+      ..._relecturesAge.values,
+      ..._relancesAbandon.values,
+    ]) {
+      m.cancel();
+    }
+    _reseauListe?.close();
     // Un envoi encore en vol se termine (brouillon compris) ; plus personne
     // n'ecoute sa bulle.
     for (final _MessageLocal m in _locaux) {
@@ -1356,7 +1407,7 @@ class _FilDiscussionState extends State<FilDiscussion> {
     final DateTime maintenant = DateTime.now();
     final Set<String> visibles = <String>{
       for (final MessageFil m in widget.messages)
-        if (m.image case final ImageMessage i
+        if (_imageDe(m) case final ImageMessage i
             when i.etat == EtatImageMessage.confirmee)
           i.id,
     };
@@ -1385,19 +1436,47 @@ class _FilDiscussionState extends State<FilDiscussion> {
     lecture().then<void>(
       (Map<String, AdresseImage> lues) {
         if (!mounted) return;
+        _reseauListe?.close();
+        _reseauListe = null;
         setState(() {
           _miniatures = lues;
           _miniaturesLues = true;
+          _listeEnEchec = false;
           _miniaturesEnCours = false;
         });
       },
       onError: (Object _) {
-        // Rien n'est affirme : la couleur moyenne reste, la prochaine
-        // ouverture redemande.
+        // Revue adverse finale du 04/12, point 4 : rien n'est affirme sur
+        // l'adresse, mais chaque photo sans adresse cherche par ses autres
+        // sources (repli, secours du serveur) au lieu d'attendre la liste
+        // sans fin ; la liste est relue au retour du reseau.
         _miniaturesEnCours = false;
         _idsDemandes.removeAll(visibles);
+        if (!mounted) return;
+        setState(() => _listeEnEchec = true);
+        _ecouterReseauListe();
       },
     );
+  }
+
+  /// Revue adverse finale du 04/12, point 4 : apres un echec de la liste, le
+  /// retour du reseau la relit. Sans `ProviderScope` (tests isoles), rien.
+  void _ecouterReseauListe() {
+    if (_reseauListe != null) return;
+    final ProviderContainer conteneur;
+    try {
+      conteneur = ProviderScope.containerOf(context, listen: false);
+    } on Object {
+      return;
+    }
+    _reseauListe = conteneur.listen<AsyncValue<bool>>(horsLigneProvider, (
+      AsyncValue<bool>? avant,
+      AsyncValue<bool> apres,
+    ) {
+      final bool etaitHors = avant?.hasValue == true && avant!.value == true;
+      final bool revenu = apres.hasValue && apres.value == false;
+      if (etaitHors && revenu && _listeEnEchec) _lireMiniatures();
+    });
   }
 
   /// IMAGE-CANDIDAT : un message dont le texte n'est que le remplissage d'une
@@ -1451,7 +1530,7 @@ class _FilDiscussionState extends State<FilDiscussion> {
 
   void _ouvrirImage(MessageFil m) {
     final SourceImagesFil? source = widget.images;
-    final ImageMessage? image = m.image;
+    final ImageMessage? image = _imageDe(m);
     if (source == null ||
         image == null ||
         image.etat != EtatImageMessage.confirmee) {
@@ -1462,7 +1541,17 @@ class _FilDiscussionState extends State<FilDiscussion> {
         context,
         image: image,
         adresseComplete: () => source.image(image.id),
-        miniature: _miniatures[image.id],
+        secoursComplet: source is SecoursImagesFil
+            ? () => (source as SecoursImagesFil).octetsImage(image.id)
+            : null,
+        // C3 (revue) : les octets de miniature deja lus par le serveur
+        // remplissent l'apercu en attendant (l'adresse, elle, ne se lisait pas).
+        miniature:
+            switch (source) {
+              final SecoursImagesFil s => s.miniatureGardee(image.id),
+              _ => null,
+            } ??
+            _miniatures[image.id],
         texte: _texteAffiche(m),
       ),
     );
@@ -1473,8 +1562,27 @@ class _FilDiscussionState extends State<FilDiscussion> {
   /// avant l'envoi. Le texte du champ part dans le meme message.
   Future<void> _joindreImage([SourceImage source = SourceImage.galerie]) async {
     if (_vocalOuvert || widget.onEnvoyerImage == null) return;
-    final Uint8List? octets = await widget.choisirImage(source);
+    // C3 (revue) : chaque etape laisse une trace, sans donnee personnelle.
+    debutEtapeEnvoiImage(EtapeEnvoiImage.choix);
+    if (_choixEchec != null) setState(() => _choixEchec = null);
+    final Uint8List? octets;
+    try {
+      octets = await widget.choisirImage(source);
+    } on Object catch (e) {
+      // Un selecteur qui echoue ne laissait aucune trace ni aucune phrase :
+      // permission refusee, selecteur deja ouvert...
+      echecEtapeEnvoiImage(EtapeEnvoiImage.choix, e);
+      if (mounted) {
+        setState(
+          () => _choixEchec = accesPhotosRefuse(e)
+              ? t.com.messages.images.choixRefuse
+              : t.com.messages.images.choixEchec,
+        );
+      }
+      return;
+    }
     if (octets == null || !mounted) return;
+    final Uint8List choisie = octets;
     final String id = 'local-${_compteurSession++}';
     final String saisi = _champ.text.trim();
     final String texte = saisi.isEmpty ? texteImageSeule : saisi;
@@ -1490,7 +1598,29 @@ class _FilDiscussionState extends State<FilDiscussion> {
           m.refus = null;
           m.precision = null;
           try {
-            final ImagePrete prete = m.prete ??= await preparerImage(octets);
+            ImagePrete? prete = m.prete;
+            if (prete == null) {
+              debutEtapeEnvoiImage(EtapeEnvoiImage.preparation);
+              // C3 (revue adverse du 04/12, point 8) : « Reessayer » reprend la
+              // preparation deja en cours, jamais une seconde compression.
+              final Future<ImagePrete> preparation = m.preparation ??=
+                  widget.preparer(choisie)..ignore();
+              try {
+                // C3 (revue du 04/12) : une preparation figee s'arrete a sa
+                // borne (TimeoutException), avec sa phrase et « Reessayer ».
+                prete = m.prete = await preparation.timeout(
+                  AppDelais.preparationImageMax,
+                );
+              } on TimeoutException catch (e) {
+                echecEtapeEnvoiImage(EtapeEnvoiImage.preparation, e);
+                m.precision = t.com.messages.images.preparationBloquee;
+                rethrow;
+              } on Object catch (e) {
+                m.preparation = null;
+                echecEtapeEnvoiImage(EtapeEnvoiImage.preparation, e);
+                rethrow;
+              }
+            }
             if (mounted) setState(() {});
             await widget.onEnvoyerImage!(
               cle,
@@ -1523,7 +1653,7 @@ class _FilDiscussionState extends State<FilDiscussion> {
         },
       ),
       cree: widget.horloge(),
-      source: octets,
+      source: choisie,
     );
     m.action.addListener(() {
       if (mounted) setState(() {});
@@ -1600,20 +1730,244 @@ class _FilDiscussionState extends State<FilDiscussion> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _allerEnBas(true));
   }
 
-  /// IMAGES-CORRECTIF : « Supprimer » sur une bulle en echec. Le depot de
-  /// l'image est abandonne cote serveur (sans attendre), puis la bulle
-  /// disparait ; le texte n'est pas remis dans le champ.
+  /// C3 (revue finale du 04/12, point 1) : les messages dont l'auteur a
+  /// supprime la photo en attente ; le serveur ne les rend plus (depot
+  /// abandonne, `com_fil_json`), ils disparaissent ici tout de suite. Revue
+  /// adverse finale du 04/12, point 3 : un message reste masque tant que son
+  /// abandon est seulement differe par le serveur (`depot_en_cours`).
+  final Set<String> _inaboutisSupprimes = <String>{};
+
+  /// Revue adverse finale du 04/12, point 2 : l'age des depots « en
+  /// attente », RENDU PAR LA BASE (`age_s`) ; `null` tant qu'il n'est pas lu.
+  /// Jamais l'horloge de l'appareil : l'abandon n'est declare que sur un age
+  /// rendu par la base ; une minuterie fait seulement relire cet age au
+  /// moment ou il devrait passer la borne.
+  final Map<String, Duration?> _agesDepots = <String, Duration?>{};
+  final Map<String, Timer> _relecturesAge = <String, Timer>{};
+
+  /// Revue adverse finale du 04/12, point 3 : les abandons differes par le
+  /// serveur, relances quand son delai est ecoule (par message).
+  final Map<String, Timer> _relancesAbandon = <String, Timer>{};
+
+  /// Les messages dont la suppression a echoue pour une cause vraie : la
+  /// bulle revient avec sa phrase et « Supprimer ».
+  final Set<String> _suppressionsEchouees = <String>{};
+
+  /// Relecture adverse du 04/12, point 2 : l'issue de « Supprimer » : la
+  /// phrase d'un echec, par message ; les images confirmees entre-temps
+  /// (le serveur a repondu que le depot n'etait plus en attente) ; les
+  /// abandons en vol.
+  final Map<String, String> _inaboutisErreurs = <String, String>{};
+  final Set<String> _inaboutisConfirmes = <String>{};
+  final Set<String> _inaboutisEnVol = <String>{};
+
+  DepotsEnAttenteFil? get _depots => switch (widget.images) {
+    final DepotsEnAttenteFil d => d,
+    _ => null,
+  };
+
+  /// L'abandon d'un depot : par la source du fil quand elle le sait, sinon
+  /// par l'annulation donnee au fil.
+  Future<IssueAbandon> Function(String imageId)? get _abandonner {
+    final DepotsEnAttenteFil? d = _depots;
+    if (d != null) return d.abandonnerDepot;
+    final Future<void> Function(String)? annuler = widget.onAnnulerImage;
+    if (annuler == null) return null;
+    return (String imageId) =>
+        annuler(imageId).then((_) => IssueAbandon.abandonne);
+  }
+
+  /// L'image de [m] telle qu'elle s'affiche : confirmee si le serveur l'a dit
+  /// pendant « Supprimer ».
+  ImageMessage? _imageDe(MessageFil m) {
+    final ImageMessage? i = m.image;
+    if (i == null || !_inaboutisConfirmes.contains(i.id)) return i;
+    return ImageMessage(
+      id: i.id,
+      largeur: i.largeur,
+      hauteur: i.hauteur,
+      couleurMoyenne: i.couleurMoyenne,
+    );
+  }
+
+  /// Relecture adverse du 04/12, point 1 : l'abandon n'est prouve que si le
+  /// depot a plus que la borne totale d'un envoi, avec une marge large
+  /// ([AppDelais.depotImageAbandonne]). Revue adverse finale du 04/12, point
+  /// 2 : cet age est celui que rend la BASE ; sans lui, jamais.
+  bool _abandonProuve(ImageMessage i) {
+    final Duration? age = _agesDepots[i.id];
+    return age != null && age >= AppDelais.depotImageAbandonne;
+  }
+
+  /// Lit l'age du depot de [i] (une fois), puis le relit quand il devrait
+  /// passer la borne ; illisible, il est relu apres
+  /// [AppDelais.relectureAgeDepot].
+  void _lireAgeDepot(ImageMessage i) {
+    final DepotsEnAttenteFil? depots = _depots;
+    if (depots == null || _agesDepots.containsKey(i.id)) return;
+    _agesDepots[i.id] = null;
+    depots
+        .ageDepot(i.id)
+        .then<void>(
+          (Duration? age) => _ageLu(i.id, age),
+          onError: (Object _) => _ageLu(i.id, null),
+        );
+  }
+
+  void _ageLu(String imageId, Duration? age) {
+    if (!mounted) return;
+    if (age != null && age >= AppDelais.depotImageAbandonne) {
+      setState(() => _agesDepots[imageId] = age);
+      return;
+    }
+    final Duration attente = age == null
+        ? AppDelais.relectureAgeDepot
+        : AppDelais.depotImageAbandonne - age + AppDelais.margeAgeDepot;
+    _relecturesAge[imageId]?.cancel();
+    _relecturesAge[imageId] = Timer(attente, () {
+      _relecturesAge.remove(imageId);
+      if (!mounted) return;
+      // L'age est relu a la prochaine image du fil, si elle est toujours en
+      // attente.
+      setState(() => _agesDepots.remove(imageId));
+    });
+  }
+
+  /// La phrase vraie d'un abandon refuse, par cause (verification du 04/12,
+  /// point 1) ; la connexion n'est nommee que pour un echec du reseau.
+  String _phraseAbandon(Object e) {
+    final images = t.com.messages.images;
+    return switch (e) {
+      EchecImage(refus: RefusImage.depotEnCours) => images.abandonEnCours,
+      EchecImage(refus: RefusImage.depotIndisponible) =>
+        images.abandonIndisponible,
+      EchecImage(refus: RefusImage.demandeInvalide) =>
+        images.abandonApplication,
+      EchecImage(refus: RefusImage.reseau) => images.abandonReseau,
+      EchecImage() => images.abandonServeur,
+      TimeoutException() => images.abandonDelai,
+      _ => images.abandonReseau,
+    };
+  }
+
+  /// C3 (relecture adverse du 04/12, point 2) : « Supprimer » sur une photo
+  /// dont l'abandon est prouve, ou dont la suppression a echoue. La reponse
+  /// du serveur est attendue : depot abandonne, le message disparait ; image
+  /// confirmee entre-temps, elle s'affiche ; abandon differe par le serveur,
+  /// le message reste masque et l'abandon est relance ; echec, une phrase
+  /// vraie par cause sous la bulle.
+  Future<void> _supprimerInabouti(MessageFil m, ImageMessage image) async {
+    if (_abandonner == null || !_inaboutisEnVol.add(m.id)) return;
+    setState(() => _inaboutisErreurs.remove(m.id));
+    try {
+      await _abandonnerDepot(m.id, image.id);
+    } finally {
+      _inaboutisEnVol.remove(m.id);
+    }
+  }
+
+  /// Revue adverse finale du 04/12, point 3 : abandonne le depot [imageId]
+  /// du message [idMessage] et en tire la suite. La source pose d'abord
+  /// l'intention en base (revue adverse finale 2, point 1) ; le serveur
+  /// differe le retrait d'un depot de moins de 10 minutes (`depot_en_cours`) :
+  /// le message reste masque pour son auteur et l'abandon est relance quand
+  /// l'age rendu par la base passe la borne. Un echec vrai (intention non
+  /// enregistree) fait revenir la bulle, avec sa phrase et « Supprimer ».
+  Future<void> _abandonnerDepot(String idMessage, String imageId) async {
+    final Future<IssueAbandon> Function(String)? abandonner = _abandonner;
+    if (abandonner == null) return;
+    _relancesAbandon.remove(idMessage)?.cancel();
+    try {
+      final IssueAbandon issue = await abandonner(imageId);
+      if (!mounted) return;
+      final bool confirmee = issue == IssueAbandon.confirmee;
+      setState(() {
+        _suppressionsEchouees.remove(idMessage);
+        if (confirmee) {
+          _inaboutisSupprimes.remove(idMessage);
+          _inaboutisConfirmes.add(imageId);
+        } else {
+          // Abandonne, ou deja retiree : le message n'est plus montre.
+          _inaboutisSupprimes.add(idMessage);
+        }
+      });
+      if (confirmee) _lireMiniatures();
+    } on EchecImage catch (e) {
+      if (e.refus == RefusImage.depotEnCours) {
+        await _differerAbandon(idMessage, imageId);
+      } else {
+        _abandonEchoue(idMessage, e);
+      }
+    } on Object catch (e) {
+      _abandonEchoue(idMessage, e);
+    }
+  }
+
+  /// Le serveur a differe le retrait (`depot_en_cours`) : l'intention
+  /// d'abandon est deja posee EN BASE (revue adverse finale 2, point 1), le
+  /// message n'est plus rendu a son auteur, fil ferme ou non, et la purge
+  /// retirera les objets. Le message reste masque ici, et l'abandon repart
+  /// quand l'age du depot rendu par la base passe la borne, pour retirer les
+  /// objets plus tot : une acceleration, rien de plus. Age illisible : apres
+  /// [AppDelais.relectureAgeDepot].
+  Future<void> _differerAbandon(String idMessage, String imageId) async {
+    if (!mounted) return;
+    setState(() {
+      _inaboutisSupprimes.add(idMessage);
+      _suppressionsEchouees.remove(idMessage);
+      _inaboutisErreurs.remove(idMessage);
+    });
+    Duration? age;
+    try {
+      age = await _depots?.ageDepot(imageId);
+    } on Object {
+      age = null;
+    }
+    if (!mounted) return;
+    final Duration attente = age == null
+        ? AppDelais.relectureAgeDepot
+        : age >= AppDelais.depotImageAbandonne
+        ? AppDelais.margeAgeDepot
+        : AppDelais.depotImageAbandonne - age + AppDelais.margeAgeDepot;
+    _relancesAbandon.remove(idMessage)?.cancel();
+    _relancesAbandon[idMessage] = Timer(attente, () {
+      _relancesAbandon.remove(idMessage);
+      if (mounted) unawaited(_abandonnerDepot(idMessage, imageId));
+    });
+  }
+
+  void _abandonEchoue(String idMessage, Object e) {
+    if (!mounted) return;
+    setState(() {
+      _inaboutisSupprimes.remove(idMessage);
+      _suppressionsEchouees.add(idMessage);
+      _inaboutisErreurs[idMessage] = _phraseAbandon(e);
+    });
+  }
+
+  /// IMAGES-CORRECTIF : « Supprimer » sur une bulle en echec. La bulle
+  /// disparait tout de suite ; le texte n'est pas remis dans le champ. Revue
+  /// adverse finale du 04/12, point 3 : la copie du serveur reste masquee
+  /// pendant l'abandon du depot, attendu puis relance s'il est differe ; un
+  /// echec vrai la fait revenir avec sa phrase et « Supprimer ».
   void _supprimerLocal(_MessageLocal m) {
     final String? imageId = m.idImage;
-    final Future<void> Function(String)? annuler = widget.onAnnulerImage;
-    if (imageId != null && annuler != null) {
-      unawaited(annuler(imageId).catchError((Object _) {}));
-    }
+    final String? idMessage = m.idMessage;
+    final bool abandon = imageId != null && _abandonner != null;
     final CleBrouillon? cle = widget.cleBrouillon;
     if (cle != null && m.source == null) {
       unawaited(_persistance?.effacerSi(cle, m.brut) ?? Future<void>.value());
     }
-    setState(() => _locaux.remove(m));
+    setState(() {
+      _locaux.remove(m);
+      if (abandon && idMessage != null) _inaboutisSupprimes.add(idMessage);
+    });
+    if (abandon) {
+      // Sans identifiant de message (cas qui ne se produit pas : l'image est
+      // demandee pour un message deja cree), l'abandon part quand meme ; il
+      // n'y a aucune copie du serveur ou dire un echec.
+      unawaited(_abandonnerDepot(idMessage ?? 'local:${m.id}', imageId));
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       m.action.dispose();
       m.progression.dispose();
@@ -1850,8 +2204,40 @@ class _FilDiscussionState extends State<FilDiscussion> {
         RemiseMessage.lu => x.lu ?? t.com.socle.composants.composer.lu,
         RemiseMessage.envoye || RemiseMessage.enCours => x.envoye,
       };
+      // C3 (relecture adverse du 04/12, points 1 et 2) : une photo « en
+      // attente » rendue par le serveur, sans brouillon local (ceux-la
+      // masquent la copie du serveur). Elle avance peut-etre ailleurs (autre
+      // appareil, fil rouvert) : tant que l'abandon n'est pas prouve par son
+      // age, une ligne d'attente honnete, sans reflet ; ensuite la phrase de
+      // l'envoi qui n'a pas abouti, et « Supprimer » pour son auteur.
+      final ImageMessage? image = _imageDe(m);
+      final ImageMessage? enAttente = image?.etat == EtatImageMessage.enAttente
+          ? image
+          : null;
+      // Revue adverse finale 2 du 04/12, point 5 : l'age d'un depot ne se lit
+      // que pour un message de soi (la base ne le rend qu'a son auteur).
+      if (enAttente != null && m.deSoi) _lireAgeDepot(enAttente);
+      // Revue adverse finale du 04/12, point 3 : une suppression qui a
+      // echoue pour une cause vraie rend la bulle et « Supprimer ».
+      final bool inaboutie =
+          enAttente != null &&
+          (_abandonProuve(enAttente) || _suppressionsEchouees.contains(m.id));
+      final bool supprimable = inaboutie && m.deSoi && _abandonner != null;
       return _Bulle(
         key: ValueKey<String>('message-${m.id}'),
+        envoiInabouti: inaboutie,
+        envoiEnAttente: enAttente != null && !inaboutie,
+        echec: supprimable,
+        ligneEchec: _inaboutisErreurs[m.id],
+        actionsEchec: !supprimable
+            ? null
+            : <EntreeAction>[
+                EntreeAction(
+                  libelle: t.com.messages.images.supprimerEchec,
+                  destructif: true,
+                  onChoix: () => unawaited(_supprimerInabouti(m, enAttente)),
+                ),
+              ],
         auteur: m.auteur,
         afficherNom: l.avecNom || m.avatarAuteur != null,
         avatar: m.avatarAuteur,
@@ -1859,22 +2245,51 @@ class _FilDiscussionState extends State<FilDiscussion> {
             ? null
             : EspaceTravailAdaptatif.ouvrirContexteDe(context),
         texte: _texteAffiche(m),
-        image: m.image,
-        adresse: m.image == null ? null : _miniatures[m.image!.id],
-        repli: widget.images == null || m.image == null
+        image: image,
+        adresse: image == null ? null : _miniatures[image.id],
+        repli: widget.images == null || image == null
             ? null
-            : () => widget.images!.image(m.image!.id),
+            : () => widget.images!.image(image.id),
+        // C3 PHOTOS DU CHAT : les octets par le serveur, si l'adresse ne se
+        // lit pas dans le navigateur.
+        secours: image == null
+            ? null
+            : switch (widget.images) {
+                final SecoursImagesFil s => () => s.octetsMiniature(image.id),
+                _ => null,
+              },
+        secoursComplet: image == null
+            ? null
+            : switch (widget.images) {
+                final SecoursImagesFil s => () => s.octetsImage(image.id),
+                _ => null,
+              },
+        ecouteOctets: switch (widget.images) {
+          final EcouteImagesFil e when image != null => e.octetsArrives,
+          _ => null,
+        },
+        octetsGardes: switch (widget.images) {
+          final EcouteImagesFil e when image != null => () => e.octetsGardes(
+            image.id,
+          ),
+          _ => null,
+        },
+        abandonComplet: switch (widget.images) {
+          final AbandonImagesFil a when image != null =>
+            () => a.abandonnerImage(image.id),
+          _ => null,
+        },
         adresseIntrouvable:
-            _miniaturesLues &&
-            m.image != null &&
-            m.image!.etat == EtatImageMessage.confirmee &&
-            _miniatures[m.image!.id] == null,
+            (_miniaturesLues || _listeEnEchec) &&
+            image != null &&
+            image.etat == EtatImageMessage.confirmee &&
+            _miniatures[image.id] == null,
         coeurs: _coeursLocaux[m.id]?.coeurs ?? m.coeurs,
         aime: _coeursLocaux[m.id]?.aimeParMoi ?? m.aimeParMoi,
         groupe: widget.afficherAuteur,
         onOuvrirImage:
-            m.image != null &&
-                m.image!.etat == EtatImageMessage.confirmee &&
+            image != null &&
+                image.etat == EtatImageMessage.confirmee &&
                 widget.images != null
             ? () => _ouvrirImage(m)
             : null,
@@ -2156,6 +2571,7 @@ class _FilDiscussionState extends State<FilDiscussion> {
     final Set<String> masques = <String>{
       for (final _MessageLocal m in locauxMontres)
         if (m.idMessage != null) m.idMessage!,
+      ..._inaboutisSupprimes,
     };
     final List<_Ligne> lignes = _lignesDuFil(locauxMontres, masques);
     final Widget? enteteDonne = widget.entete;
@@ -2196,6 +2612,19 @@ class _FilDiscussionState extends State<FilDiscussion> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        if (_choixEchec case final String phrase)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                phrase,
+                key: FilDiscussion.cleChoixEchec,
+                style: AppPalette.of(context).inkAlert
+                    .applyTo(styles.bodySmall ?? const TextStyle()),
+              ),
+            ),
+          ),
         if (_coeurEchec)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -2586,8 +3015,15 @@ class _Bulle extends StatelessWidget {
     this.progression,
     this.enPreparation = false,
     this.repli,
+    this.secours,
+    this.secoursComplet,
+    this.ecouteOctets,
+    this.octetsGardes,
+    this.abandonComplet,
     this.adresseIntrouvable = false,
     this.attendImage = true,
+    this.envoiInabouti = false,
+    this.envoiEnAttente = false,
     this.coeurs = 0,
     this.aime = false,
     this.groupe = false,
@@ -2604,8 +3040,21 @@ class _Bulle extends StatelessWidget {
   final ValueListenable<double>? progression;
   final bool enPreparation;
   final Future<AdresseImage?> Function()? repli;
+  final Future<AdresseImage?> Function()? secours;
+  final Future<AdresseImage?> Function()? secoursComplet;
+  final Listenable? ecouteOctets;
+  final AdresseImage? Function()? octetsGardes;
+  final VoidCallback? abandonComplet;
   final bool adresseIntrouvable;
   final bool attendImage;
+
+  /// C3 (revue finale du 04/12, point 1) : l'envoi de la photo n'a pas abouti ;
+  /// une phrase a la place du cadre, jamais un reflet sans fin.
+  final bool envoiInabouti;
+
+  /// Relecture adverse du 04/12, point 1 : l'image est encore en attente et
+  /// son abandon n'est pas prouve ; une ligne d'attente, sans cadre ni reflet.
+  final bool envoiEnAttente;
 
   /// Le coeur : son compte, le mien, et si le fil a plus de deux personnes.
   final int coeurs;
@@ -2677,7 +3126,8 @@ class _Bulle extends StatelessWidget {
       final ImageMessage? image = this.image;
       final bool imageRetiree =
           image != null && image.etat == EtatImageMessage.supprimee;
-      final bool imageVisible = image != null && !imageRetiree;
+      final bool inaboutie = image != null && (envoiInabouti || envoiEnAttente);
+      final bool imageVisible = image != null && !imageRetiree && !inaboutie;
       final TailleImageBulle? tailleImage = !imageVisible
           ? null
           : tailleImageBulle(
@@ -2688,7 +3138,11 @@ class _Bulle extends StatelessWidget {
               ),
             );
       final bool aDuContenu =
-          afficherNom || texte.isNotEmpty || complement != null || imageRetiree;
+          afficherNom ||
+          texte.isNotEmpty ||
+          complement != null ||
+          imageRetiree ||
+          inaboutie;
       final Widget? contenu = !aDuContenu
           ? null
           : Padding(
@@ -2712,7 +3166,25 @@ class _Bulle extends StatelessWidget {
                     // vide, une fine ligne discrete la dit ; le texte reste
                     // lisible dessous.
                     if (imageRetiree) ...<Widget>[
-                      const LigneImageRetiree(),
+                      LigneImageRetiree(
+                        encre: deSoi ? fond.onBackground : null,
+                      ),
+                      if (afficherNom || texte.isNotEmpty) Ecart.vSm,
+                    ],
+                    if (inaboutie) ...<Widget>[
+                      LigneImageRetiree(
+                        key: envoiInabouti
+                            ? FilDiscussion.cleEnvoiInabouti
+                            : FilDiscussion.cleEnvoiEnAttente,
+                        texte: envoiInabouti
+                            ? t.com.messages.images.envoiInabouti
+                            : t.com.messages.images.envoiAttente,
+                        // Verification du 04/12, point 5 : une photo pas
+                        // encore arrivee porte l'horloge, jamais l'icone de
+                        // l'image retiree.
+                        icone: envoiInabouti ? null : AppIcons.horloge,
+                        encre: deSoi ? fond.onBackground : null,
+                      ),
                       if (afficherNom || texte.isNotEmpty) Ecart.vSm,
                     ],
                     // Seuls le nom et le texte suivent le sens du message : la
@@ -2754,7 +3226,10 @@ class _Bulle extends StatelessWidget {
                         ),
                       ),
                     if (complement case final Widget complement) ...<Widget>[
-                      if (afficherNom || texte.isNotEmpty || imageRetiree)
+                      if (afficherNom ||
+                          texte.isNotEmpty ||
+                          imageRetiree ||
+                          inaboutie)
                         Ecart.vSm,
                       // IMAGE-CANDIDAT : dans MA bulle (fond violet), les liens
                       // prennent l'encre de la bulle, la meme que le texte.
@@ -2794,6 +3269,11 @@ class _Bulle extends StatelessWidget {
                         progression: progression,
                         enPreparation: enPreparation,
                         repli: repli,
+                        secours: secours,
+                        secoursComplet: secoursComplet,
+                        ecouteOctets: ecouteOctets,
+                        octetsGardes: octetsGardes,
+                        abandonComplet: abandonComplet,
                         adresseIntrouvable: adresseIntrouvable,
                         attend: attendImage,
                       ),

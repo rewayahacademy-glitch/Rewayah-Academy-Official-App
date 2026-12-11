@@ -5,11 +5,18 @@
 // Chiffres latins, comme dans l'application ; dates en `ar-u-nu-latn`.
 
 import { APP } from './gabarit.ts'
+import { GUIDE, type MotsGuide } from './outils.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
 import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible,
   precisions, type Precisions, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
+
+/// C4 CANDIDATS (03/12/2026) : la ligne du guide de l'enseignant, dans cette langue.
+export const GUIDE_AR: MotsGuide = {
+  texte: 'قبل أن تمضي أبعد، اقرأ دليل المعلّم: المكافأة، وساعات العمل، وانتظار الفصل، وقواعدنا. يُفتح في التطبيق بعد تسجيل الدخول.',
+  libelle: 'اقرأ دليل المعلّم',
+}
 
 const PAROLE: Parole = {
   salut: 'مرحبًا',
@@ -535,6 +542,23 @@ const MODELES: Record<string, Fabrique> = {
       ],
     }
   },
+  // C4 CANDIDATS (03/12/2026) : l'accuse de reception d'une candidature d'enseignant ; meme sens que le francais.
+  candidature_recue: (d) => ({
+    sujet: 'وصلنا طلبك',
+    apercu: 'شكرًا لك. ستقرأ الإدارة ملفك.',
+    titre: 'وصلنا طلبك',
+    blocs: [
+      { type: 'texte', texte: bonjour(d, PAROLE) },
+      { type: 'texte', texte: 'وصلنا طلبك لتعليم القرآن في Rewayah Academy. جزاك الله خيرًا على ثقتك.' },
+      { type: 'texte', texte: 'تقرأ الإدارة كل ملف على حدة. لم يُقبل طلبك بعد، ولا نستطيع أن نعطيك موعدًا، لأن ذلك يتوقف على عدد الطلبات وعلى الفصول التي نفتحها.' },
+      { type: 'texte', texte: 'ما يأتي بعد ذلك:\n1. تدرس الإدارة ملفك.\n2. إن وافق ملفك الفصول التي نفتحها، تقترح عليك مقابلة بالفيديو، «لنتعارف». ستصلك حينها رسالة، وتختار موعدك في التطبيق.\n3. تتابع طلبك في أي وقت من التطبيق، في تبويب «الملف».' },
+      { type: 'texte', texte: 'وإلى ذلك الحين، اقرأ دليل المعلّم: المكافأة، وساعات العمل، وانتظار الفصل، وقواعدنا. فيه جواب أكثر الأسئلة.' },
+      { type: 'bouton', libelle: GUIDE_AR.libelle, href: GUIDE },
+      { type: 'texte', texte: 'عندك سؤال أو واجهتك صعوبة؟ اكتب إلى الإدارة من تبويب «الرسائل» في التطبيق.' },
+      { type: 'texte', texte: 'لا يُطلب منك أي مبلغ، في أي مرحلة.' },
+      { type: 'note', texte: 'يُفتح الدليل في التطبيق بعد تسجيل الدخول بهذا العنوان.' },
+    ],
+  }),
   message_libre: (d) => libre(d, PAROLE.sujetLibre),
   nouvelles: (d) => libre(d, PAROLE.sujetLibre),
 }
@@ -543,5 +567,6 @@ export const ARABE: LangueEcrite = {
   modeles: MODELES,
   raisons: RAISON,
   desinscription: 'إيقاف تلقي هذه الرسائل',
+  guide: GUIDE_AR,
   droiteAGauche: true,
 }

@@ -377,35 +377,38 @@ void main() {
   });
 
   group('la carte de l\'enseignant (S4)', () {
-    testWidgets('a l\'etape 4 : nom, langue, deux pays, mot ; rien d\'autre', (
-      WidgetTester tester,
-    ) async {
-      await _avecSuivi(tester, suiviToutEstPret());
-      expect(_cle('attente-carte-enseignant'), findsOneWidget);
-      // Civilite et prenom ; jamais le nom de famille (revue du 13/11).
-      expect(find.text('Sayyid Ibrahim'), findsOneWidget);
-      expect(find.textContaining('Camara'), findsNothing);
-      expect(_cle('attente-enseignant-langue'), findsOneWidget);
-      expect(find.text('Français'), findsOneWidget);
-      expect(_cle('attente-enseignant-origine'), findsOneWidget);
-      expect(find.textContaining('Guinée'), findsOneWidget);
-      expect(_cle('attente-enseignant-residence'), findsOneWidget);
-      expect(find.textContaining('France'), findsOneWidget);
-      expect(_cle('attente-enseignant-mot'), findsOneWidget);
-      expect(find.text('Je suis heureux de vous retrouver.'), findsOneWidget);
-      expect(_cle('attente-enseignant-photo'), findsOneWidget);
-      expect(_cle('attente-enseignant-presenter'), findsOneWidget);
-      // Ni ville, ni telephone, ni courriel, ni naissance, ni piece : le
-      // modele ne les porte pas, donc l'ecran ne peut pas les montrer.
-      for (final String mot in <String>[
-        '@',
-        'Ville',
-        'Téléphone',
-        'naissance',
-      ]) {
-        expect(find.textContaining(mot), findsNothing);
-      }
-    });
+    // DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : un seul
+    // pays, la residence ; le pays d'origine n'est plus affiche.
+    testWidgets(
+      'a l\'etape 4 : nom, langue, un seul pays, mot ; rien d\'autre',
+      (WidgetTester tester) async {
+        await _avecSuivi(tester, suiviToutEstPret());
+        expect(_cle('attente-carte-enseignant'), findsOneWidget);
+        // Civilite et prenom ; jamais le nom de famille (revue du 13/11).
+        expect(find.text('Sayyid Ibrahim'), findsOneWidget);
+        expect(find.textContaining('Camara'), findsNothing);
+        expect(_cle('attente-enseignant-langue'), findsOneWidget);
+        expect(find.text('Français'), findsOneWidget);
+        expect(_cle('attente-enseignant-origine'), findsNothing);
+        expect(find.textContaining('Guinée'), findsNothing);
+        expect(_cle('attente-enseignant-residence'), findsOneWidget);
+        expect(find.textContaining('France'), findsOneWidget);
+        expect(_cle('attente-enseignant-mot'), findsOneWidget);
+        expect(find.text('Je suis heureux de vous retrouver.'), findsOneWidget);
+        expect(_cle('attente-enseignant-photo'), findsOneWidget);
+        expect(_cle('attente-enseignant-presenter'), findsOneWidget);
+        // Ni ville, ni telephone, ni courriel, ni naissance, ni piece : le
+        // modele ne les porte pas, donc l'ecran ne peut pas les montrer.
+        for (final String mot in <String>[
+          '@',
+          'Ville',
+          'Téléphone',
+          'naissance',
+        ]) {
+          expect(find.textContaining(mot), findsNothing);
+        }
+      },
+    );
 
     testWidgets(
       'l\'enseignant qui ne montre ni pays ni mot : civilite, prenom, langue, photo',
@@ -440,8 +443,11 @@ void main() {
           ),
         ),
       );
-      expect(_cle('attente-enseignant-origine'), findsOneWidget);
+      // Seule l'origine est connue : elle n'est plus affichee, et rien ne
+      // prend sa place.
+      expect(_cle('attente-enseignant-origine'), findsNothing);
       expect(_cle('attente-enseignant-residence'), findsNothing);
+      expect(find.textContaining('Guinée'), findsNothing);
       expect(find.textContaining('nconnu'), findsNothing);
     });
   });

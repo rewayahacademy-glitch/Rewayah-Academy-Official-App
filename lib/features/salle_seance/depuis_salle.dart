@@ -10,6 +10,7 @@ import '../../core/accessibilite/age_eleve.dart';
 import '../../core/coran/service_coran.dart' show pagesMushafMedine;
 import '../../core/domain/enums.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/presence/etat_eleve_en_salle.dart';
 import '../../core/presence/service_presence.dart';
 import '../../core/tc_groupe/group_summary_vm.dart' show TitreEnseignant;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -211,7 +212,13 @@ abstract final class DepuisSalle {
             if (RoleSalle.depuis(p.role) == RoleSalle.eleve)
               EleveSeance(
                 prenom: p.prenom,
-                statut: statut(p),
+                statut: statut(
+                  p,
+                  dansLiveKit: salle.participantsListes.any(
+                    (ParticipantSalle l) =>
+                        l.identite.isNotEmpty && l.identite == p.profilId,
+                  ),
+                ),
                 // Le matricule : la fiche et ses actions (rappel,
                 // recitation) visent l'eleve par lui.
                 id: p.identifiantImmuable.isEmpty
@@ -305,17 +312,17 @@ abstract final class DepuisSalle {
 
   /// Le statut d'un inscrit pendant la seance, depuis l'etat derive en base.
   /// Jamais « absent » : qui n'est pas venu est « pas encore connecte » (I-6).
-  static StatutEleveSeance statut(PresenceParticipant p) => switch (p.etat) {
-    EtatPresence.presente ||
-    EtatPresence.enRetard ||
-    EtatPresence.reconnectee => StatutEleveSeance.connecte,
-    EtatPresence.deconnectee ||
-    EtatPresence.enReconnexion ||
-    EtatPresence.sortie => StatutEleveSeance.connexionInterrompue,
-    _ =>
-      p.entreLe == null
-          ? StatutEleveSeance.pasEncoreConnecte
-          : StatutEleveSeance.connexionInterrompue,
+  ///
+  /// S04 : la reponse vient de [etatEleveEnSalle] (le direct LiveKit prime),
+  /// la meme pour la scene et le panneau.
+  static StatutEleveSeance statut(
+    PresenceParticipant p, {
+    bool dansLiveKit = false,
+  }) => switch (etatEleveEnSalle(p, dansLiveKit)) {
+    EtatEleveEnSalle.enLigne => StatutEleveSeance.connecte,
+    EtatEleveEnSalle.pasEncoreArrive => StatutEleveSeance.pasEncoreConnecte,
+    EtatEleveEnSalle.connexionInterrompue =>
+      StatutEleveSeance.connexionInterrompue,
   };
 
   /// « SA » pour « Sayyida Amina ».

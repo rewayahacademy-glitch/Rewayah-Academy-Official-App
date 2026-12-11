@@ -17,6 +17,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/env.dart';
 import '../i18n/dates_appareil.dart';
+import '../session/source_session.dart' show journaliserErreurFluxSession;
 import 'fuseaux_interlocuteurs.dart';
 
 /// Le fuseau du profil de la personne connectee, tel que le serveur le rend.
@@ -195,6 +196,23 @@ bool compteAChange(
   _ => false,
 };
 
+/// Ecoute [flux] (`onAuthStateChange`) et appelle [relire] quand le compte
+/// change par rapport a [compteLu].
+///
+/// L1-SESSION (audit A1, P0-A, 03/12/2026) : le flux porte aussi des erreurs
+/// (echange d'un lien en echec), rejouees a tout abonne. Sans `onError`,
+/// chacune remontait comme une erreur non traitee. Elle est journalisee
+/// (type seul) et l'ecoute continue.
+StreamSubscription<AuthState> ecouterChangementCompte(
+  Stream<AuthState> flux, {
+  required String? compteLu,
+  required void Function() relire,
+}) => flux.listen((AuthState e) {
+  if (compteAChange(e.event, e.session?.user.id, compteLu)) {
+    relire();
+  }
+}, onError: journaliserErreurFluxSession);
+
 /// Pose la lecture courante, pour les tests.
 void poserMonHorlogePourTest(MonHorloge? lecture) => _derniere = lecture;
 
@@ -215,14 +233,11 @@ final FutureProvider<MonHorloge?> monHorlogeProvider =
       // deja lu) : relire sur ce rejeu relancait la lecture sans fin (des
       // centaines d'appels a la seconde, constat du 05/11/2026).
       final String? compteLu = client.auth.currentUser?.id;
-      final StreamSubscription<AuthState> abonnement = client
-          .auth
-          .onAuthStateChange
-          .listen((AuthState e) {
-            if (compteAChange(e.event, e.session?.user.id, compteLu)) {
-              ref.invalidateSelf();
-            }
-          });
+      final StreamSubscription<AuthState> abonnement = ecouterChangementCompte(
+        client.auth.onAuthStateChange,
+        compteLu: compteLu,
+        relire: ref.invalidateSelf,
+      );
       ref.onDispose(abonnement.cancel);
       if (client.auth.currentSession == null) return _derniere = null;
       MonHorloge? lu;

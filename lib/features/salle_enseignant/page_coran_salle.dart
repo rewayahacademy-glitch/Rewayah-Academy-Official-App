@@ -14,9 +14,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/coran/service_coran.dart' show pagesMushafMedine;
+import '../../core/coran/vue_lecteur.dart' show CauseEchecPage, EtatLecteur;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/livres/moteur_livres.dart' show progresPageCoranProvider;
+import '../../core/mouvement/attente_apres_echec.dart';
 import '../../core/mouvement/passage_salle.dart' show FonduAuChangement;
+import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/tc_coran/moteur_mushaf.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/theme/app_color_pair.dart';
@@ -29,6 +34,7 @@ import '../../core/widgets/skeleton.dart';
 import '../salle_seance/telephone_plein_ecran.dart'
     show arrondiPageSalle, pleinEcranSalle;
 import '../tc_mushaf/page_madina_15.dart';
+import '../tc_mushaf/page_non_arrivee.dart';
 import '../tc_mushaf/police_mushaf.dart';
 
 /// Vrai quand la page [numero] se compose vraiment (mise en page Madina et
@@ -47,7 +53,7 @@ bool pageCoranEnErreur(WidgetRef ref, int numero) {
   final AsyncValue<bool> police = ref.watch(policeMushafDisponibleProvider);
   final bool resolues =
       (page.hasValue || page.hasError) &&
-      (police.hasValue || police.hasError) &&
+      !policeEnLecture(police) &&
       !_miseEnPageEnLecture(ref, numero);
   return resolues && !pageCoranLisible(ref, numero);
 }
@@ -56,7 +62,8 @@ bool pageCoranEnErreur(WidgetRef ref, int numero) {
 /// source promet) n'est pas encore lue. La page calculee se resout alors
 /// sans lignes : ce n'est pas une erreur, c'est une attente.
 bool _miseEnPageEnLecture(WidgetRef ref, int numero) {
-  bool attend(AsyncValue<Object?> v) => !v.hasValue && !v.hasError;
+  bool attend(AsyncValue<Object?> v) =>
+      (!v.hasValue && !v.hasError) || (v.isLoading && !v.hasValue);
   return attend(ref.watch(layoutPageProvider(numero))) ||
       attend(ref.watch(disponibiliteLayoutProvider));
 }
@@ -100,8 +107,19 @@ class PageCoranSalle extends ConsumerStatefulWidget {
     required this.numero,
     this.surCarte = false,
     this.enPreparation = false,
+    this.pourEleve = false,
+    this.tutoie = false,
     super.key,
   });
+
+  /// Revue finale (04/12, point 2) : vrai quand la salle montre cette page a
+  /// qui ne la presente pas (l'eleve) : la phrase l'envoie vers son
+  /// enseignant, jamais vers la direction. Fourni par la salle, qui sait qui
+  /// presente ; ce widget ne lit aucun role.
+  final bool pourEleve;
+
+  /// Le tutoiement de la salle (Interface guidee), lu par la salle.
+  final bool tutoie;
 
   /// S0 : posee dans la surface a page fixe de la salle de seance.
   final bool surCarte;
@@ -134,16 +152,91 @@ class PageCoranSalle extends ConsumerStatefulWidget {
   ConsumerState<PageCoranSalle> createState() => _EtatPageCoranSalle();
 }
 
-class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
+class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
+    with WidgetsBindingObserver {
   /// La derniere page composee : elle reste a l'ecran pendant que la
   /// suivante se lit.
   PageMushafVM? _montree;
+
+  /// Revue du pilote (04/12, point 2) : la page demandee pendant que
+  /// l'ancienne reste montree, et son delai de 20 s (A8).
+  int? _attendue;
+  late final DelaiSansNouvelle _delai;
+  bool _perdue = false;
+
+  RegistrePageNonArrivee get _registre =>
+      registreSalle(pourEleve: widget.pourEleve, tutoie: widget.tutoie);
+
+  @override
+  void initState() {
+    super.initState();
+    // Revue finale (04/12, point 3) : « pas arrivee » apres 20 s sans aucun
+    // octet recu pour CETTE page, jamais pendant qu'elle avance.
+    WidgetsBinding.instance.addObserver(this);
+    _delai = DelaiSansNouvelle(
+      surPerdu: () {
+        if (mounted) setState(() => _perdue = true);
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _delai.arreter();
+    super.dispose();
+  }
+
+  /// Revue finale (04/12, point A) : une page, ou sa voisine preparee, qui a
+  /// echoue pendant une coupure se relit sans appui, au tour de page et au
+  /// retour de l'application au premier plan.
+  void _relireLesEchecs() {
+    for (final int n in <int>[widget.numero, ...pagesVoisines(widget.numero)]) {
+      relireSiEnEchec(ref, n);
+    }
+  }
+
+  @override
+  void didUpdateWidget(PageCoranSalle ancien) {
+    super.didUpdateWidget(ancien);
+    if (ancien.numero != widget.numero) _relireLesEchecs();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState etat) {
+    if (etat == AppLifecycleState.resumed) _relireLesEchecs();
+  }
+
+  /// Arme le delai de [numero], une fois par page demandee.
+  void _attendre(int numero) {
+    if (_attendue == numero) return;
+    _attendue = numero;
+    _perdue = false;
+    _delai.armer(ref.read(progresPageCoranProvider(numero)));
+  }
+
+  /// La page demandee est la, ou on la relit : plus de delai.
+  void _finAttente() {
+    _delai.arreter();
+    _attendue = null;
+    _perdue = false;
+  }
 
   @override
   Widget build(BuildContext context) =>
       widget.surCarte ? SurCarteSalle(child: _page()) : _page();
 
-  Widget _page() => Builder(builder: _rendu);
+  // Revue finale (04/12, point F) : echec, attente, echec ne clignote pas.
+  Widget _page() => Builder(
+    builder: (BuildContext context) => AttenteApresEchec(
+      identite: widget.numero,
+      estEchec: (Widget w) =>
+          w is PageNonArrivee || w.key == PageCoranSalle.cleIndisponible,
+      estAttente: (Widget w) =>
+          w is AttentePageCoran || w.key == PageCoranSalle.cleSquelette,
+      child: _rendu(context),
+    ),
+  );
 
   /// Lit en avance les pages voisines de [numero]. Les familles de pages ne
   /// se jettent pas : une lecture faite reste en cache pour le tour suivant.
@@ -162,12 +255,24 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
     final AsyncValue<bool> police = ref.watch(policeMushafDisponibleProvider);
     // Les etats sans page se posent sur le fond de la salle (SALLE-ENCRE-1).
     final AppColorPair salle = encreSalle(context);
+    // Revue du pilote (04/12, point mineur) : un numero hors de l'edition
+    // n'est pas une page « pas arrivee » ; « Reessayer » n'y changerait rien.
+    if (numero < 1 || numero > pagesMushafMedine) {
+      _montree = null;
+      _finAttente();
+      return EmptyState(
+        key: PageCoranSalle.cleIndisponible,
+        message: t.tc.coran.echecPage.salleHorsEditionTitre(page: numero),
+        invitation: t.tc.coran.echecPage.salleHorsEdition,
+        icone: AppIcons.rienAAfficher,
+        encre: salle,
+      );
+    }
     _prechargerVoisines(numero);
 
     // `hasValue` et non le type d'execution (piege deja paye, lib/CLAUDE.md).
     final bool resolue =
-        (page.hasValue || page.hasError) &&
-        (police.hasValue || police.hasError);
+        (page.hasValue || page.hasError) && !policeEnLecture(police);
     final PageMushafVM? vue = page.value;
     final bool lisible =
         resolue &&
@@ -177,37 +282,232 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
         police.value == true;
     if (lisible) {
       _montree = vue;
+      _finAttente();
       return _composee(context, vue);
     }
     // En lecture (premiere lecture, ou relecture apres un changement de
     // source) : l'ancienne page reste ; sans ancienne page, la forme d'une
     // page.
+    // Revue adverse finale (04/12, point 1) : un echec connu de CETTE page se
+    // dit tout de suite, meme si la police se prepare encore (ou se relance
+    // apres « Reessayer ») ; il n'attend pas la borne de la police.
+    final bool echecConnu =
+        vue != null &&
+        vue.numero == numero &&
+        vue.etat == EtatLecteur.indisponible &&
+        !page.isLoading;
     final bool enLecture =
-        !resolue ||
-        _miseEnPageEnLecture(ref, numero) ||
-        (page.isLoading && !page.hasError);
+        !echecConnu &&
+        (!resolue ||
+            _miseEnPageEnLecture(ref, numero) ||
+            (page.isLoading && !page.hasError) ||
+            // Revue finale (04/12, point 2) : une relecture apres un echec
+            // rend une page en chargement (la source se relit) : une attente,
+            // jamais l'ancienne cause.
+            (vue != null &&
+                vue.numero == numero &&
+                vue.etat == EtatLecteur.chargement));
     if (enLecture) {
       final PageMushafVM? ancienne = _montree;
+      // Revue finale (04/12, point 1) : la page est arrivee (sans echec), la
+      // mise en page aussi, et c'est la police qui se prepare encore. Le delai de 20 s ne vaut que
+      // quand c'est la PAGE qui manque : ici, une attente sans phrase
+      // d'echec, et sans bouton qui ne relancerait rien. La preparation de la
+      // police a sa propre borne (90 s) ; a cette borne, la phrase de la
+      // police s'affiche (plus bas).
+      final bool policeSeule =
+          vue != null &&
+          vue.numero == numero &&
+          vue.etat != EtatLecteur.chargement &&
+          vue.etat != EtatLecteur.indisponible &&
+          page.hasValue &&
+          policeEnLecture(police) &&
+          !_miseEnPageEnLecture(ref, numero);
+      if (policeSeule) {
+        _finAttente();
+        return ancienne == null
+            ? _squelette(context)
+            : _composee(
+                context,
+                ancienne,
+                enAttente: ancienne.numero != numero,
+              );
+      }
+      // Revue du pilote (04/12, point 2) : l'ancienne page reste, mais la
+      // barre dit que la page demandee se lit, et passe 20 s sans reponse,
+      // « la page N n'est pas arrivee » et « Reessayer » (A8).
+      // Le delai vit ici, et non dans `AttentePageCoran` : envelopper la
+      // page changerait l'arbre, et la nouvelle page perdrait son fondu.
+      if (ancienne != null && ancienne.numero != numero) {
+        _attendre(numero);
+        if (_perdue) {
+          return PageNonArrivee(
+            key: PageCoranSalle.cleIndisponible,
+            page: numero,
+            cause: CauseEchecPage.inconnue,
+            onReessayer: () {
+              setState(_finAttente);
+              _relire(numero);
+            },
+            registre: _registre,
+            encre: salle,
+          );
+        }
+        return _composee(context, ancienne, enAttente: true);
+      }
+      _finAttente();
       return ancienne != null
           ? _composee(context, ancienne)
-          : _squelette(context);
+          : AttentePageCoran(
+              // CHARGEMENT-CODE-1 : passe 20 s sans reponse, la page est dite
+              // « pas arrivee », sans cause (A8).
+              page: numero,
+              attente: _squelette(context),
+              onReessayer: () => _relire(numero),
+              registre: _registre,
+              encre: salle,
+            );
     }
     _montree = null;
-    return EmptyState(
+    _finAttente();
+    if (vue != null && vue.numero == numero) {
+      // Revue du pilote (04/12, point mineur) : le texte de cette page n'est
+      // pas installe. Reessayer n'y changerait rien : la phrase le dit, sans
+      // bouton.
+      if (vue.etat == EtatLecteur.corpusAbsent) {
+        return EmptyState(
+          key: PageCoranSalle.cleIndisponible,
+          message: t.tc.coran.echecPage.salleAbsenteTitre(page: numero),
+          invitation: switch (_registre) {
+            RegistrePageNonArrivee.salleEleve =>
+              t.tc.coran.echecPage.eleveAbsente,
+            RegistrePageNonArrivee.salleEleveTutoiement =>
+              t.tc.coran.echecPage.eleveTuAbsente,
+            _ => t.tc.coran.echecPage.salleAbsente,
+          },
+          icone: AppIcons.rienAAfficher,
+          encre: salle,
+        );
+      }
+      // Revue du pilote (04/12, point 5) : le texte est arrive, la
+      // composition de Medine non. La phrase le dit, avec sa cause ; ce
+      // n'est pas une page « pas arrivee ».
+      if (vue.etat == EtatLecteur.lecture && !vue.estMadina15) {
+        // Revue finale (04/12, point 4) : hors ligne d'abord, comme la page
+        // « pas arrivee » et le panneau : « Vous etes hors ligne », sans
+        // bouton, et la page se relit seule au retour du reseau.
+        if (ref.watch(horsLigneProvider).value ?? false) {
+          return PageNonArrivee(
+            key: PageCoranSalle.cleIndisponible,
+            page: numero,
+            cause: CauseEchecPage.reseau,
+            onReessayer: () => _relire(numero),
+            registre: _registre,
+            encre: salle,
+          );
+        }
+        return EmptyState(
+          key: PageCoranSalle.cleIndisponible,
+          message: t.tc.coran.echecPage.compositionTitre(page: numero),
+          invitation: _phraseComposition(vue.causeComposition, _registre),
+          icone: AppIcons.rienAAfficher,
+          libelleAction: t.commun.reessayer,
+          onAction: () => _relire(numero),
+          encre: salle,
+        );
+      }
+    }
+    // CHARGEMENT-CODE-1 (K-59) : la phrase de la police seulement quand c'est
+    // la police qui manque ; une page qui n'est pas arrivee dit sa cause.
+    final bool pageEnDefaut = vue == null || vue.numero != numero
+        ? page.hasError
+        : vue.etat == EtatLecteur.indisponible;
+    final bool policeEnDefaut =
+        !policeEnLecture(police) && (police.hasError || police.value == false);
+    if (policeEnDefaut && !pageEnDefaut) {
+      // Revue adverse finale (04/12, point 5) : hors ligne d'abord, comme
+      // partout ailleurs ; jamais « prevenez la direction » hors ligne.
+      if (ref.watch(horsLigneProvider).value ?? false) {
+        return PageNonArrivee(
+          key: PageCoranSalle.cleIndisponible,
+          page: numero,
+          cause: CauseEchecPage.reseau,
+          onReessayer: () => _relire(numero),
+          registre: _registre,
+          encre: salle,
+        );
+      }
+      return EmptyState(
+        key: PageCoranSalle.cleIndisponible,
+        message: t.salle.coran.indisponible,
+        invitation: switch (_registre) {
+          RegistrePageNonArrivee.salleEleve =>
+            t.salle.coran.indisponibleDetailEleve,
+          RegistrePageNonArrivee.salleEleveTutoiement =>
+            t.salle.coran.indisponibleDetailEleveTu,
+          _ => t.salle.coran.indisponibleDetail,
+        },
+        icone: AppIcons.rienAAfficher,
+        libelleAction: t.commun.reessayer,
+        onAction: () => _relire(numero),
+        encre: salle,
+      );
+    }
+    return PageNonArrivee(
       key: PageCoranSalle.cleIndisponible,
-      message: t.salle.coran.indisponible,
-      invitation: t.salle.coran.indisponibleDetail,
-      icone: AppIcons.rienAAfficher,
-      libelleAction: t.commun.reessayer,
-      // RECHARGE-1 (03/11/2026) : la page se calcule a partir de quatre
-      // lectures ; une source en echec restait en echec si on n'invalidait
-      // que la page. On relit tout, police comprise.
-      onAction: () {
-        ref.invalidate(policeMushafDisponibleProvider);
-        relireSourcesDeLaPage(ref, numero);
-      },
+      page: numero,
+      cause: vue != null && vue.numero == numero
+          ? vue.causeEchec ?? CauseEchecPage.inconnue
+          : causeEchecDe(
+              page.error,
+              horsLigne: ref.watch(horsLigneProvider).value ?? false,
+            ),
+      onReessayer: () => _relire(numero),
+      registre: _registre,
       encre: salle,
     );
+  }
+
+  /// La phrase de la composition manquante, selon sa cause et selon qui la
+  /// lit : qui ne presente pas la page est renvoye vers son enseignant. (Hors
+  /// ligne, l'appelant n'arrive pas ici.)
+  static String _phraseComposition(
+    CauseEchecPage? cause,
+    RegistrePageNonArrivee registre,
+  ) {
+    final e = t.tc.coran.echecPage;
+    final bool tu = registre == RegistrePageNonArrivee.salleEleveTutoiement;
+    final bool eleve = registre == RegistrePageNonArrivee.salleEleve || tu;
+    return switch (cause) {
+      CauseEchecPage.reseau =>
+        tu ? e.eleveTuCompositionReseau : e.compositionReseau,
+      CauseEchecPage.serveur =>
+        tu
+            ? e.eleveTuCompositionServeur
+            : eleve
+            ? e.eleveCompositionServeur
+            : e.compositionServeur,
+      CauseEchecPage.integrite =>
+        tu
+            ? e.eleveTuCompositionIntegrite
+            : eleve
+            ? e.eleveCompositionIntegrite
+            : e.compositionIntegrite,
+      CauseEchecPage.inconnue || null =>
+        tu
+            ? e.eleveTuCompositionInconnue
+            : eleve
+            ? e.eleveCompositionInconnue
+            : e.compositionInconnue,
+    };
+  }
+
+  /// RECHARGE-1 (03/11/2026) : la page se calcule a partir de quatre
+  /// lectures ; une source en echec restait en echec si on n'invalidait que
+  /// la page. On relit tout, police comprise.
+  void _relire(int numero) {
+    ref.invalidate(policeMushafDisponibleProvider);
+    relireSourcesDeLaPage(ref, numero);
   }
 
   /// PAGES-FLUIDES : le premier affichage, a la forme d'une page entiere
@@ -232,7 +532,11 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
     );
   }
 
-  Widget _composee(BuildContext context, PageMushafVM vue) {
+  Widget _composee(
+    BuildContext context,
+    PageMushafVM vue, {
+    bool enAttente = false,
+  }) {
     final AppPalette palette = AppPalette.of(context);
     final AppMetriques metriques = AppMetriques.of(context);
     final bool plein = pleinEcranSalle(context);
@@ -271,7 +575,7 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
                     ),
               ),
             ),
-            if (widget.enPreparation)
+            if (widget.enPreparation || enAttente)
               PositionedDirectional(
                 top: 0,
                 start: 0,

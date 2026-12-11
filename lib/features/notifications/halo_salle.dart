@@ -18,9 +18,12 @@ import '../../core/router/routes.dart';
 import '../../core/tc_groupe/group_home_vm.dart' show RoleEspaceGroupe;
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/emplacement_entree.dart';
+import '../../core/tc_horloge/port_horloge_seance.dart'
+    show depassementClasseProvider;
 import '../../core/widgets/halo_compte.dart';
 import '../accueil_adulte/accueil_adulte_page.dart' show accueilAdulteProvider;
 import '../accueil_famille/ancre_horloge_serveur.dart';
+import '../accueil_famille/bascule_serveur.dart';
 import '../accueil_famille/salle_rejoignable.dart';
 import '../journee/journee_page.dart'
     show maintenantJourneeProvider, rejoindreSeanceEnseignant;
@@ -85,23 +88,55 @@ class _EtatHaloVivant extends ConsumerState<HaloVivant>
   Widget build(BuildContext context) => switch (widget.source) {
     // Le tuteur : l'instant de l'HorlogeServeurPartagee de la coquille, celui
     // de l'Accueil et de la Classe.
-    SourceSalle.foyer => _avec(_haloTuteur(ref, maintenantServeur())),
+    // C1-FENETRE (revue du pilote, 04/12/2026, point 2) : le cercle s'allume
+    // a T-5 pile, au meme instant que le bouton de l'Accueil et de la Classe
+    // (meme minuteur unique, sur l'ancre serveur).
+    SourceSalle.foyer => BasculeEntreeEleves(
+      eleveIds: <String>[
+        for (final ProfilEleveFoyer e
+            in ref.watch(profilsElevesFoyerProvider).value ??
+                const <ProfilEleveFoyer>[])
+          e.eleveId,
+      ],
+      maintenantServeurUtc: maintenantServeur(),
+      constructeur: (DateTime? instant) => Consumer(
+        builder: (BuildContext _, WidgetRef r, Widget? _) =>
+            _avec(_haloTuteur(r, instant)),
+      ),
+    ),
     // L'enseignant : la cadence de la Journee (meme horloge, memes bascules
     // a l'instant exact, chaque minute pleine), jamais un autre battement.
-    SourceSalle.journee => CadenceSeance(
-      lire: ref.watch(maintenantJourneeProvider),
-      instants: <DateTime>[
-        for (final SeanceEnseignant s
-            in ref.watch(seancesEnseignantProvider).value ??
-                const <SeanceEnseignant>[])
-          ...basculesSeance(s.debut, s.fin),
-      ],
-      constructeur: (DateTime maintenant) =>
-          _avec(_haloEnseignant(ref, maintenant)),
+    // C1-FENETRE (revue du pilote, 04/12/2026, point 1) : T-5 a l'heure du
+    // serveur ; sans ancre, le halo reste eteint jusqu'au debut.
+    SourceSalle.journee => _journee(
+      ref.watch(ancreServeurMesureeProvider).value,
     ),
     SourceSalle.adulte => _avec(_haloAdulte(ref)),
     null => _avec(null),
   };
+
+  Widget _journee(AncreServeur? ancre) {
+    final List<SeanceEnseignant> seances =
+        ref.watch(seancesEnseignantProvider).value ??
+        const <SeanceEnseignant>[];
+    return CadenceSeance(
+      lire: ref.watch(maintenantJourneeProvider),
+      instants: <DateTime>[
+        for (final SeanceEnseignant s in seances)
+          ...basculesSeance(
+            s.debut,
+            s.fin,
+            grace: ref.watch(depassementClasseProvider(s.groupeId)),
+          ),
+      ],
+      entreesServeur: <DateTime>[
+        for (final SeanceEnseignant s in seances) entreeSeance(s.debut),
+      ],
+      heureServeur: heureServeurParAncre(ancre),
+      constructeur: (DateTime maintenant) =>
+          _avec(_haloEnseignant(ref, maintenant, ancre)),
+    );
+  }
 
   Widget _avec(EtatHaloCompte? salle) => widget.construire(
     context,
@@ -115,6 +150,8 @@ EtatHaloCompte? _haloTuteur(WidgetRef ref, DateTime? instant) {
   );
   if (ouverte == null) return null;
   final ProfilEleveFoyer eleve = ouverte.eleve;
+  // C1-FENETRE : le filtre de l'avant-salle (T-20 a T-5) est dans
+  // `salleOuverteDuFoyerProvider`, par enfant (revue adverse, points 2 et 3).
   return EtatHaloCompte.salle(
     action: t.classe.seance.rejoindreAvec(prenom: eleve.prenom),
     chemin: Routes.tuteurAccueil,
@@ -127,11 +164,23 @@ EtatHaloCompte? _haloTuteur(WidgetRef ref, DateTime? instant) {
   );
 }
 
-EtatHaloCompte? _haloEnseignant(WidgetRef ref, DateTime instant) {
+EtatHaloCompte? _haloEnseignant(
+  WidgetRef ref,
+  DateTime instant,
+  AncreServeur? ancre,
+) {
   final CarteSeanceEnseignant? carte = ref.watch(
     carteSeanceEnseignantProvider(instant),
   );
   if (carte == null || carte.cta.etat != EtatCtaSeance.rejoindre) return null;
+  if (ctaSelonServeur(
+    carte.cta,
+    debut: carte.seance.debut,
+    maintenantAppareil: instant,
+    maintenantServeur: serveurAuMoment(ancre, instant),
+  ).essaiSeulement) {
+    return null;
+  }
   return EtatHaloCompte.salle(
     action: t.enseignant.journee.rejoindreSalle,
     chemin: Routes.enseignantJournee,
@@ -164,7 +213,10 @@ EtatHaloCompte? _haloAdulte(WidgetRef ref) {
     )),
   );
   final EmplacementEntree? emplacement = entree?.emplacement;
-  if (entree == null || emplacement == null || !entree.rejoignable) {
+  if (entree == null ||
+      emplacement == null ||
+      !entree.rejoignable ||
+      emplacement.essaiSeulement) {
     return null;
   }
   return EtatHaloCompte.salle(

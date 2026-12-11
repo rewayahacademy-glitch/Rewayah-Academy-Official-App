@@ -164,9 +164,6 @@
       "clair": "Light theme",
       "sombre": "Dark theme"
     },
-    "demarrage": {
-      "ouverture": "Opening Rewayah"
-    },
     "fuseaux": {
       "europeParis": "Paris",
       "europeZurich": "Zurich",
@@ -494,6 +491,8 @@
     "coran": {
       "indisponible": "The Quran page is not showing on this device",
       "indisponibleDetail": "The Madinah edition's script could not load. Try again; if nothing changes, tell the management.",
+      "indisponibleDetailEleve": "The Madinah edition's script could not load. Try again; if nothing changes, tell your teacher.",
+      "indisponibleDetailEleveTu": "The Madinah edition's script could not load. Try again; if nothing changes, tell your teacher.",
       "titrePage": "The Quran, Madinah edition"
     },
     "preparation": {
@@ -976,7 +975,7 @@
       "statut": {
         "connecte": "Connected",
         "pasEncoreConnecte": "Not connected yet",
-        "connexionInterrompue": "Connection interrupted"
+        "connexionInterrompue": "Connection lost"
       }
     },
     "fin": {
@@ -1064,6 +1063,25 @@
       "seanceTerminee": "The session is over.",
       "seanceTermineeDetail": "The room is closed. You can go back to home."
     },
+    "finSeance": {
+      "entendreCloche": "Hear the bell",
+      "finieTitre": "The session is over.",
+      "fermeA": "The room closes at {heure}.",
+      "fermeDansTitre(plural)": {
+        "one": "The room closes in {n}\u00a0minute",
+        "other": "The room closes in {n}\u00a0minutes"
+      },
+      "fermeDansMoinsUneMinute": "The room closes in less than a minute",
+      "fermeDansCinq": "At {heure}, the room closes for the whole class.",
+      "compteTitre(plural)": {
+        "one": "The room closes in {n}\u00a0s",
+        "other": "The room closes in {n}\u00a0s"
+      },
+      "compteEnseignant": "Then your end-of-session screen opens.",
+      "compteClasse": "The session is ending.",
+      "compteSemantique": "The room closes in less than a minute.",
+      "coupureTitre": "The room is closing."
+    },
     "gestes": {
       "menu": "Actions for {prenom}",
       "couperMicro": "Mute {dePrenom}'s microphone",
@@ -1120,6 +1138,8 @@
     "voirVideoEnGrand": "See the video larger",
     "revenirALaPage": "Back to the page",
     "seulEleveDetail": "Stay on this screen. You will see them appear.",
+    "seulEleveInterrompu": "Your student's connection is lost",
+    "seulEleveInterrompuDetail": "They may come back on their own. Stay on this screen.",
     "seulObservation": "No one has entered this room yet",
     "seulObservationDetail": "The class has not started, or it has already ended.",
     "refusAcces": "This class is not open to you right now",
@@ -1208,7 +1228,7 @@
     "suspendu": "Your account is suspended.",
     "contacterAcademie": "Contact the academy",
     "deposeLe": "Submitted on {date}",
-    "delai": "Review usually takes less than 48 hours.",
+    "delai": "The management will write to you as soon as the check is done.",
     "aFournir": "To provide",
     "pieceIdentite": "An ID document",
     "signatureContrat": "Signing the contract",
@@ -1333,6 +1353,22 @@
     "ou": "or",
     "lienEnvoye": "Link sent",
     "lienEnvoyeDetail": "Open the message sent to {courriel}, then follow the link. You can leave this page open.",
+    "integre": {
+      "avantTitre": "Stay on this page",
+      "avantPhrase": "You are inside an app (Facebook, Instagram…). The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, where your answers are not.",
+      "avantPhraseConnexion": "You are inside an app (Facebook, Instagram…). The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, which would not sign you in here.",
+      "apresTitre": "Enter the code here, not the link",
+      "apresPhrase": "Open the message, copy the 6-digit code, then come back to this page. The link in the message would open in another browser, where your answers are not.",
+      "apresPhraseConnexion": "Open the message, copy the 6-digit code, then come back to this page. The link in the message would open in another browser, which would not sign you in here.",
+      "accesDit": "Last step: where can I send your code?",
+      "envoyeDit": "The code has been sent. Come back to this page to enter it.",
+      "recevoirCode": "Get the code",
+      "renvoyerCode": "Resend the code",
+      "envoiCode": "Sending the code…",
+      "codeEnvoye": "Code sent",
+      "envoyeDetail": "The message sent to {courriel} contains a 6-digit code.",
+      "renvoyeCode": "A new code was sent to {courriel}. Use the one in the most recent message."
+    },
     "changerAdresse": "Use another address",
     "erreurCourriel": "This address does not look valid.",
     "erreurEnvoi": "The message was not sent. Try again in a moment.",
@@ -1349,7 +1385,11 @@
       "valider": "Confirm the code",
       "erreurLongueur": "Some digits are missing: the code has 6. Copy it from the most recent message.",
       "erreurCode": "This code is wrong or no longer valid. Check the most recent message, or ask for a new link.",
-      "erreurReseau": "The check did not go through, probably because the connection dropped. Try again in a moment."
+      "erreurReseau": "The check did not go through, probably because the connection dropped. Try again in a moment.",
+      "sansSuite": "Your code was accepted, but the page did not open. Reload the page to come in, without entering a new code.",
+      "titreSeul": "Enter the code you received",
+      "aideSeul": "The 6-digit code is in the most recent message.",
+      "erreurCodeSeul": "This code is wrong or no longer valid. Check the most recent message, or ask for a new code."
     },
     "revoirReponses": "Review my answers",
     "inscriptionFermee": "Sign-ups are currently by invitation only. Did you apply to teach? You will receive a personal email from us: there is nothing for you to do. Are you a family? Sign-ups reopen soon.",
@@ -1545,7 +1585,10 @@
       "enseignerDescription": "Submit your teacher application. The academy reviews it before any class.",
       "enseignerExemple": "you received an invitation from the academy by email.",
       "espaceEnseignant": "Teacher application",
-      "espaceEleve": "Student enrolment"
+      "espaceEleve": "Student enrolment",
+      "ailleursTitre": "Already answered the questions?",
+      "ailleursPhrase": "If you answered in an app (Facebook, Instagram…) or in another browser, your answers stayed there and did not reach this page. Your account is ready: answer the questions again here, about two minutes.",
+      "ailleursReprendre": "Answer the questions again"
     },
     "recap": {
       "usage": "Account type",
@@ -1807,7 +1850,6 @@
       "demoSansTexte": "The Quran text is not loaded in the demo",
       "demoSansTexteDetail": "This is not a fault: the demo does not contain the text. You have nothing to do. In the app, the Quran opens here, at your page, and your reading settings stay saved.",
       "demoSansTexteDetailVous": "This is not a fault: the demo does not contain the text. You have nothing to do. In the app, the Quran opens here, at your page, and your reading settings stay saved.",
-      "indisponibleDetailVous": "As soon as the network is back, your page reopens here.",
       "absentDetailVous": "The text has not been installed on this page. Report it: it is not you."
     },
     "maClasse": {
@@ -3308,7 +3350,7 @@
         "cadreDetail": "The framework says what the academy teaches and how. You read it in full, then you accept it.",
         "accordsDetail": "The teacher contract, the notice about quality visits and the code of conduct. You read and accept them on a single page.",
         "pieceDetail": "A clear photo of your passport or identity card, still valid. Example: the page with your photo, whole and without glare.",
-        "photoDetail": "A photo of you, facing the camera. It introduces you to families, only with your consent.",
+        "photoDetail": "A photo of you, facing the camera. In the app, it introduces you to families and students on the “Our teachers” page. Outside the app, only with your consent.",
         "reponsesDetail": "Your languages, your recitation, your availability and your payout. You can save and come back later."
       },
       "praxis": {
@@ -3330,18 +3372,14 @@
       "messages": {
         "intro": "Write to the academy: it answers you here.",
         "vide": "Messaging will open here as soon as your application is recorded.",
-        "sections": {"libelle": "Message sections", "messages": "Messages", "annonces": "Announcements", "savoir": "Good to know"},
+        "sections": {"libelle": "Message sections", "messages": "Messages", "annonces": "Announcements"},
         "nonLus(plural, param=n)": {"one": "{n} unread message", "other": "{n} unread messages"},
-        "annonces": {"lire": "Read the announcement: {titre}", "vide": "No announcement for now. The management's announcements will appear here."},
-        "savoir": {"intro": "Answers to candidates' questions, once the management publishes them."}
+        "annonces": {"lire": "Read the announcement: {titre}", "vide": "No announcement for now. The management's announcements will appear here."}
       },
       "academie": {
         "titre": "The academy",
         "annoncesVide": "No announcement for now. The academy's announcements will appear here.",
         "savoirTitre": "What you need to know",
-        "cours": "How lessons run",
-        "entretiens": "How interviews are organised",
-        "bientot": "Will appear here when the management makes it public.",
         "reglages": "Settings",
         "reglagesLegende": "Language, payout, withdrawing the application"
       },
@@ -6350,6 +6388,7 @@
         "jour": "Day",
         "heure": "Time",
         "heureValeur": "{heure}:00",
+        "heureMinuteValeur": "{heure}:{minutes}",
         "fuseauEnseignant": "Times read in the {fuseau} time zone, the teacher's.",
         "fuseauDefaut": "Times read in the {fuseau} time zone, kept by default.",
         "fuseauNonTransmis": "Times read in the {fuseau} time zone, the one the server keeps for now. The teacher's time zone will be taken into account as soon as the server accepts it.",
@@ -6372,7 +6411,21 @@
         "manqueEnseignantGenreInconnu": "{nom} has no gender filled in on their profile: no class can be entrusted to them. Choose another person from the list.",
         "manqueListeEnseignants": "The teachers list is not up to date yet, so the teacher chosen could not be checked: wait for it to display, then press again.",
         "horsLigne": "The class can be created when the connection has returned. Your choices stay displayed.",
-        "seuilHorsLigne": "The ceiling can be saved when the connection has returned. Your choice stays displayed."
+        "seuilHorsLigne": "The ceiling can be saved when the connection has returned. Your choice stays displayed.",
+        "titreEnseignantChoix": "Teacher of the class",
+        "avecEnseignant": "With its teacher",
+        "avecEnseignantDetail": "You choose them from the list below: the class sessions are set as soon as it is created.",
+        "sansEnseignant": "No teacher for now",
+        "sansEnseignantDetail": "The class waits for its teacher: you can already place students in it, and no session takes place before you assign one from the class page.",
+        "sansEnseignantPhrase": "The class will be created as “Waiting for a teacher”. Families of the students placed in it see “Class confirmed, teacher to come”, and no invoice is issued for this class while it waits for its first teacher."
+      },
+      "affecter": {
+        "action": "Assign a teacher",
+        "titre": "Assign a teacher",
+        "intro": "The class {nom} is waiting for its teacher. As soon as one is assigned, its sessions are set and families receive the date of the first session.",
+        "aide": "Only a teacher who has declared availability at the class time can take it.",
+        "envoyer": "Assign the teacher",
+        "nonConfirme": "The assignment is not confirmed: the server's answer did not arrive. Press again: nothing will be done twice."
       }
     },
     "offres": {
@@ -9810,6 +9863,13 @@
     "accessibilite": "Accessibility",
     "animations": "Reduce animations",
     "animationsDetail": "Limits movement on screen",
+    "mouvementEtat": {
+      "systeme": "Your device asks to reduce animations: the app reduces them.",
+      "reduceMotion": "Your device asks to reduce motion: the app reduces animations.",
+      "preference": "You chose “Reduce animations”: the app reduces them.",
+      "deuxSources": "Your device and your choice “Reduce animations” both ask to reduce animations: the app reduces them. As long as the device asks for it, turning off this choice changes nothing.",
+      "aucune": "No request to reduce animations is detected on this device: the app plays them."
+    },
     "effets": "Reduce effects",
     "effetsDetail": "Limits transparency and shadows",
     "lisibiliteDetail": "Text size follows your device setting.",
@@ -9919,6 +9979,7 @@
         "fuseau": "Time zone of sessions",
         "fuseauIndisponible": "Not loaded",
         "fuseauAppareil": "This device's time",
+        "pays": "Country",
         "note": "This information is held by the academy. It cannot yet be changed from the app.",
         "modifier": "Edit my information",
         "enregistrer": "Save",
@@ -10399,7 +10460,6 @@
       "reprendreDetail": "You were on page {page}",
       "chargement": "The text is on its way",
       "indisponible": "The text could not be loaded",
-      "indisponibleDetail": "As soon as the network is back, your page reopens here.",
       "reessayer": "Try again",
       "absent": "This page is empty",
       "absentDetail": "The text has not been installed on this page. Report it: it is not you.",
@@ -10536,7 +10596,14 @@
       "acces": "Access",
       "aucunEnfant": "No child in the household",
       "aucunEnfantDetail": "Add your first child to get started.",
-      "erreur": "The household could not be loaded completely. Try again in a moment."
+      "erreur": "The household could not be loaded completely. Try again in a moment.",
+      "classeAttente": {
+        "titre": "Class confirmed, teacher to come",
+        "phrase": "{prenom} has a place in the class {classe}. Their teacher is not chosen yet: the first session will be announced to you as soon as they are.",
+        "horaire": "Schedule",
+        "erreur": "The class could not be read. Try again in a moment.",
+        "sansDonnees": "The class could not be read"
+      }
     },
     "reglages": {
       "titre": "Settings per child",
@@ -10910,7 +10977,7 @@
     },
     "photo": {
       "titre": "Professional photo",
-      "aide": "Your photo is required: families do not entrust their children to a stranger on the internet. It is visible to the families of your students.",
+      "aide": "Your photo is required: families do not entrust their children to a stranger on the internet. In the app, families and students see it on the “Our teachers” page and in your classes.",
       "obligatoireLecteur": "Photo required",
       "voile": "A photo wearing the niqab is accepted.",
       "notice": "Do not use your ID document.",
@@ -11087,8 +11154,6 @@
       "sourateDetail": "Surah {numero} · {versets} verses",
       "souratesIndisponibles": "The surah list could not be loaded",
       "souratesIndisponiblesDetail": "What your class sees has not changed. Try again.",
-      "pageIndisponible": "This page could not be loaded",
-      "pageIndisponibleDetail": "The text did not arrive. Your class still sees the page presented.",
       "corpusAbsent": "The Quran text is not installed",
       "corpusAbsentDetail": "There is nothing to present.",
       "echecPresentation": "This verse could not be located in the mushaf. Nothing was sent to your class.",
@@ -11164,6 +11229,7 @@
       "statutPresents": "Present {nombre}",
       "statutAbsents": "Absent {nombre}",
       "statutEnRetard": "Late {nombre}",
+      "statutAConfirmer": "To confirm {nombre}",
       "performance": "Performance",
       "faiblesses": "Weaknesses",
       "niveauARevoir": "To reinforce",
@@ -12002,6 +12068,57 @@
       }
     },
     "coran": {
+      "echecPage": {
+        "titreArrivee": "Page {page} did not arrive",
+        "titreServeur": "Page {page} cannot open right now",
+        "titreIntegrite": "Page {page} could not be verified",
+        "titreHorsLigne": "Page {page} is not saved on this device yet",
+        "reseau": "Your device could not receive it: the network may be slow or down. Try again.",
+        "reseauVous": "Your device could not receive it: the network may be slow or down. Try again.",
+        "serveur": "The academy received your request but could not provide the page. It is not your network. Try again in a moment; if nothing changes, tell your teacher.",
+        "integrite": "The file received is not the expected one; it was not used. Try again; if nothing changes, tell your teacher.",
+        "serveurEleveVous": "The academy received your request but could not provide the page. It is not your network. Try again in a moment; if nothing changes, tell your teacher.",
+        "integriteEleveVous": "The file received is not the expected one; it was not used. Try again; if nothing changes, tell your teacher.",
+        "inconnue": "Try again.",
+        "inconnueVous": "Try again.",
+        "horsLigne": "Pages already opened stay readable. This one will open by itself when the network comes back.",
+        "horsLigneVous": "Pages already opened stay readable. This one will open by itself when the network comes back.",
+        "salleReseau": "Your device could not receive the page: the network may be slow or down. The lesson continues. Try again.",
+        "salleServeur": "The academy received the request but could not provide the page. It is not your network. The lesson continues. Try again in a moment; if nothing changes, tell the management.",
+        "salleIntegrite": "The file received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell the management.",
+        "salleInconnue": "The lesson continues. Try again.",
+        "salleTitreHorsLigne": "You are offline",
+        "salleHorsLigne": "Page {page} will appear by itself when the network comes back.",
+        "compositionTitre": "Page {page} arrived without its Madinah layout",
+        "compositionReseau": "The text is here, but the layout could not be downloaded: the network may be slow or down. The lesson continues. Try again.",
+        "compositionServeur": "The text is here, but the academy could not provide the layout. It is not your network. The lesson continues. Try again; if nothing changes, tell the management.",
+        "compositionIntegrite": "The text is here, but the layout received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell the management.",
+        "compositionInconnue": "The text is here, but the Madinah layout does not display. The lesson continues. Try again; if nothing changes, tell the management.",
+        "salleAbsenteTitre": "The text of page {page} is not installed",
+        "salleAbsente": "Trying again will not change anything: the management must install it. Let them know.",
+        "salleHorsEditionTitre": "Page {page} does not exist in this edition",
+        "salleHorsEdition": "The Madinah edition has 604 pages.",
+        "salleAttendreReseau": "Try again when the network is back.",
+        "eleveServeur": "The academy received the request but could not provide the page. It is not your network. The lesson continues. Try again in a moment; if nothing changes, tell your teacher.",
+        "eleveIntegrite": "The file received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell your teacher.",
+        "eleveAbsente": "Trying again will not change anything: the text must be installed. Tell your teacher.",
+        "eleveCompositionServeur": "The text is here, but the academy could not provide the layout. It is not your network. The lesson continues. Try again; if nothing changes, tell your teacher.",
+        "eleveCompositionIntegrite": "The text is here, but the layout received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell your teacher.",
+        "eleveCompositionInconnue": "The text is here, but the Madinah layout does not display. The lesson continues. Try again; if nothing changes, tell your teacher.",
+        "eleveTuReseau": "Your device could not receive the page: the network may be slow or down. The lesson continues. Try again.",
+        "eleveTuServeur": "The academy received the request but could not provide the page. It is not your network. The lesson continues. Try again in a moment; if nothing changes, tell your teacher.",
+        "eleveTuIntegrite": "The file received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell your teacher.",
+        "eleveTuInconnue": "The lesson continues. Try again.",
+        "eleveTuTitreHorsLigne": "You are offline",
+        "eleveTuAttendreReseau": "Try again when the network is back.",
+        "eleveTuAbsente": "Trying again will not change anything: the text must be installed. Tell your teacher.",
+        "eleveTuCompositionReseau": "The text is here, but the layout could not be downloaded: the network may be slow or down. The lesson continues. Try again.",
+        "eleveTuCompositionServeur": "The text is here, but the academy could not provide the layout. It is not your network. The lesson continues. Try again; if nothing changes, tell your teacher.",
+        "eleveTuCompositionIntegrite": "The text is here, but the layout received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell your teacher.",
+        "eleveTuCompositionInconnue": "The text is here, but the Madinah layout does not display. The lesson continues. Try again; if nothing changes, tell your teacher.",
+        "presentation": "Page {page} could not be read. Nothing was sent to your class.",
+        "presentationVide": "Page {page} has no text installed. Nothing was sent to your class."
+      },
       "modes": {
         "mushaf": "Mushaf page",
         "verset": "Enlarged reading",
@@ -12164,7 +12281,8 @@
         "aReprendre": "To resume",
         "presenceRecente": "Recent attendance",
         "travailActuel": "Current work",
-        "page": "Page {page}",
+        "page": "Page {page} reached",
+        "pageClasse": "Class page: {page}",
         "travailEnCours": "{nombre} item(s)",
         "assiduite": "{presences} / {total} classes",
         "interfaceGuidee": "Guided interface",
@@ -13209,6 +13327,17 @@
         "niveau": "The class level no longer seems suitable.",
         "suite": "The academy will get back to you to discuss it."
       }
+    },
+    "affectationEnseignant": {
+      "recrute": "Teacher recruited for this class",
+      "disponible": "Teacher now available at this time",
+      "direction": "Management's choice"
+    },
+    "reglagesClasses": {
+      "direction": "Management's decision",
+      "manque": "Not enough teachers of one gender",
+      "essai": "Trial for a period",
+      "retour": "Back to the previous setting"
     }
   },
   "suiviFamille": {
@@ -13863,6 +13992,11 @@
         "enregistrer": "Save image",
         "enregistree": "Image saved",
         "enregistrementEchec": "Saving the image is not confirmed. Your device or browser refused the file: try again in a moment.",
+        "enregistrementServeur": "The image storage did not return this photo for now: it is not your device. Try again in a few minutes.",
+        "enregistrementReseau": "The image could not be retrieved to be saved. Try again in a moment.",
+        "enregistrementDelai": "The image took too long to arrive. Try again in a moment.",
+        "enregistrementLimite": "Many photos have been opened this hour: the image cannot be saved for now. Try again in a few minutes.",
+        "enregistrementAbsente": "This image is no longer available: it cannot be saved.",
         "imageJointe": "Image attached to the message",
         "chargement": "Loading image",
         "envoiEnCours": "Sending image: {pourcent}%",
@@ -13877,8 +14011,20 @@
         "coeurEchec": "Your like is not confirmed. Try again in a moment.",
         "photoApercu": "Photo",
         "nonConfirmeToucher": "Not confirmed · Tap to try again",
+        "envoiAttente": "This photo has not arrived yet.",
+        "abandonReseau": "The photo was not deleted. Try again in a moment.",
+        "abandonServeur": "The photo was not deleted: the server did not allow it for now. Try again in a few minutes.",
+        "abandonDelai": "The deletion was not confirmed in time. Try again in a moment.",
+        "abandonEnCours": "The photo was not deleted: it may still be uploading from another device. Try again in a few minutes.",
+        "abandonIndisponible": "The photo was not deleted: it is no longer waiting to be sent. Reopen the conversation to see it as it is.",
+        "abandonApplication": "The photo was not deleted: the app could not make the request. Close and reopen the conversation, then try again.",
+        "envoiInabouti": "This photo was not sent.",
         "supprimerEchec": "Delete",
         "actionsEchec": "Actions for the unconfirmed message",
+        "affichageEchec": "The photo cannot be shown right now.",
+        "choixRefuse": "Access to your photos is denied. Allow it in your device settings, then try again.",
+        "choixEchec": "Choosing the photo did not complete. Close the photo picker if it is still open, then try again.",
+        "preparationBloquee": "The photo could not be prepared on your device. Try again, or choose another photo.",
         "refus": {
           "demandeInvalide": "This image is not confirmed: its size or format is not what was expected. Choose another photo.",
           "typeRefuse": "This file type is not accepted. Choose a JPEG, PNG or WebP photo.",
@@ -13888,6 +14034,7 @@
           "limiteHoraire": "You have sent 20 images in the last hour: that is the limit. Try again in an hour.",
           "dejaUneImage": "This message already received its image, or its upload was abandoned. Write a new message to attach an image.",
           "depotIndisponible": "This image upload is no longer valid (too old, or already finished). Write a new message to attach the image.",
+          "depotEnCours": "This image may still be uploading from another device. Try again in a few minutes.",
           "contenuDifferent": "This file is not an image of the announced type. Choose a real photo.",
           "objetIntrouvable": "The image did not arrive whole on the server. Try again.",
           "stockageIndisponible": "Image storage is not answering right now: it is not your device. Try again in a few minutes.",
@@ -13896,7 +14043,8 @@
           "envoiStockage": "The image could not be sent. Try again later.",
           "reseau": "The image may not have reached Rewayah. Try again in a moment.",
           "imageTropGrosse": "This photo is over 15 MB, or stays too heavy after shrinking. Choose a lighter one.",
-          "imageIllisible": "This photo cannot be read. Choose another photo."
+          "imageIllisible": "This photo cannot be read. Choose another photo.",
+          "limiteLecture": "Many photos have been opened this hour: this photo cannot be shown for now. Tap \"Try again\" in a few minutes."
         }
       },
       "demo": {
@@ -18106,15 +18254,15 @@
     },
     "presentation": {
       "titre": "What families see of you",
-      "phrase": "The families of your classes already see, as everywhere in the app, your title, first name, class language, photo and country if it is filled in. This setting only concerns the card tracking their request: you choose to also show your two countries and an introduction there, when you have entered them.",
-      "montrer": "Show my countries and my introduction on the tracking card",
+      "phrase": "The families of your classes already see your title, first name, class language and photo. The academy's families and students also see, on the “Our teachers” page, your first name and the initial of your last name, your photo, your languages, the country of your time zone, your introduction and the Quranic background declared in your application. This setting only concerns the card tracking their request: you choose to also show your country of residence and an introduction there, when you have entered them.",
+      "montrer": "Show my country of residence and my introduction on the tracking card",
       "paysOrigine": "Country of origin",
       "paysResidence": "Country of residence",
       "choisirPays": "Choose a country",
       "nonRenseigne": "Not provided",
       "mot": "My introduction",
       "motAide": "500 characters at most. Families read it exactly as you write it.",
-      "nonConfirme": "You have not confirmed this choice yet. Until you do, your countries and your introduction, if entered, are shown on the tracking card.",
+      "nonConfirme": "You have not confirmed this choice yet. Until you do, your country of residence and your introduction, if entered, are shown on the tracking card.",
       "enregistrer": "Save",
       "enregistre": "Saved.",
       "erreur": "Your choice is not confirmed: it may not have reached Rewayah. Try again in a moment.",
@@ -19629,7 +19777,11 @@
       "garde_pas_eleve": "The profile to keep is not a student: choose another profile of the family.",
       "historique_a_fusionner": "This profile carries money or learning records: it is not removed, it is merged. Leave both profiles as they are: account merging does not exist yet.",
       "facture_sans_equivalent": "A past or current-month invoice exists only on this profile: it is a real debt, it does not disappear. It must be paid first; then try again.",
-      "bourse_a_reporter": "This profile has a grant or special price that the kept profile does not have in the same form. First carry the grant over to the kept profile (same kind, at least the same months, an equal or larger discount), then try again."
+      "bourse_a_reporter": "This profile has a grant or special price that the kept profile does not have in the same form. First carry the grant over to the kept profile (same kind, at least the same months, an equal or larger discount), then try again.",
+      "enseignant_indisponible": "This teacher has not declared availability at the class time: ask them to add this slot in “My availability”, or choose another person.",
+      "enseignant_incompatible": "This teacher cannot take this class (class gender, audience, or an account that is not active): choose another person from the list.",
+      "chevauchement": "This person already has a class or a session at this time: choose another person, or change the class time.",
+      "classe_indisponible": "This class is no longer waiting for a teacher, or it is no longer open: reload the page to see its state."
     },
     "barre": {
       "aDecider": "To decide",
@@ -19762,6 +19914,26 @@
         "libres": "Free teachers",
         "manquants": "Missing teachers",
         "resume": "Overview"
+      },
+      "reglages": {
+        "action": "Class settings",
+        "titre": "Class settings",
+        "contexte": "These two settings apply to every class of the academy. Each change asks for a reason and stays in the management history.",
+        "mixiteTitre": "Mixed classes for children aged 6 to 13",
+        "mixiteActive": "On: a class of children aged 6 to 13 can bring boys and girls together. From 14, a children's class is never mixed.",
+        "mixiteEteinte": "Off: each child is placed in a class of boys or of girls, and no mixed children's class is created.",
+        "photoTitre": "Child's photo required to place them",
+        "photoActive": "On: a child without a photo in their file cannot be placed in a class.",
+        "photoEteinte": "Off: a child can be placed even without a photo in their file.",
+        "etatActif": "On",
+        "etatEteint": "Off",
+        "activerTitre": "Turn this setting on",
+        "eteindreTitre": "Turn this setting off",
+        "envoyerActiver": "Turn the setting on",
+        "envoyerEteindre": "Turn the setting off",
+        "erreur": "The class settings could not be read. Try again in a moment.",
+        "sansDonnees": "The class settings could not be read",
+        "nonConfirme": "The setting is not confirmed: the server's answer did not arrive. Press again: nothing will be done twice."
       }
     },
     "inscriptions": {
@@ -20844,7 +21016,68 @@
       "prise": "You are following this request. The family knows the administration is looking at it.",
       "priseAutre": "Taken on by {nom}.",
       "priseNonConfirmee": "Taking it on is not confirmed: the server did not answer. It will be done again next time you open it.",
-      "raison": "What the family said"
+      "raison": "What the family said",
+      "contexte": "The whole request: the student, the family, the slot, what has already been done and the possible actions.",
+      "retour": "Back to the requests",
+      "sansDonnees": "the request",
+      "introuvable": "This request no longer exists, or you are not allowed to see it.",
+      "eleve": "The student",
+      "famille": "The family",
+      "creneau": "The requested slot",
+      "historique": "What has already been done",
+      "gestes": "Actions",
+      "groupe": "Requests for the same slot",
+      "age": {
+        "one": "{n} year old",
+        "other": "{n} years old"
+      },
+      "ageCle": "Age",
+      "genre": "Gender",
+      "genres": {
+        "garcon": "Boy",
+        "fille": "Girl",
+        "homme": "Man",
+        "femme": "Woman"
+      },
+      "niveau": "Level declared by the family",
+      "matricule": "Student number",
+      "langueCours": "Course language",
+      "tranche": "Age group",
+      "titulaire": "Account holder",
+      "langueFamille": "Family language",
+      "fuseau": "Family time zone",
+      "courriel": "Email",
+      "whatsapp": "WhatsApp",
+      "contactReserve": "Contact details are shown only to people who are allowed to see them.",
+      "contactAucun": "No contact details are recorded for this family.",
+      "dossierFamille": "Open the family page",
+      "recue": "Received on {date}",
+      "recueCle": "Received",
+      "aLaMinute": "This slot falls on a specific minute: it is not grouped with other requests yet. To open a class with other families, propose a slot on the hour.",
+      "proposition": "Slot proposed to the family",
+      "sansGroupe": "No other request for this slot yet.",
+      "uneFamille": "Only one family has requested this slot: the class is waiting for another family before it can open.",
+      "familles": {
+        "one": "{n} family",
+        "other": "{n} families"
+      },
+      "tronquees": "Only the 50 oldest are shown.",
+      "creerPossible": "This slot has enough requests, from several families: the class can open.",
+      "cetteDemande": "{prenom}, this request",
+      "hist": {
+        "envoyee": "Request sent by the family",
+        "prendreEnCharge": "Taken on",
+        "contreProposer": "Other slot proposed",
+        "reponse": "The family's answer",
+        "fermer": "Request closed",
+        "inviter": "Invitation to choose in the showcase",
+        "placer": "Placed in the chosen class",
+        "creerClasse": "Class created with this request",
+        "autre": "Action recorded"
+      },
+      "histPar": "by {par}",
+      "histAgent": "by an agent",
+      "aucunGeste": "No action is possible on this request for now."
     },
     "proposer": {
       "titre": "Propose another slot",
@@ -20912,7 +21145,12 @@
       "contrePropose": "The administration proposes another slot. Answer in the app.",
       "contreProposeCreneau": "The administration proposes another slot: {creneau}. Answer in the app.",
       "placesDisponibles": "Places are free in the showcase. Choose a slot.",
-      "placesDisponiblesPour": "Places are free in the showcase for {prenom}. Choose a slot."
+      "placesDisponiblesPour": "Places are free in the showcase for {prenom}. Choose a slot.",
+      "demandesAttendent": "{nb} requests have been waiting to be taken on for more than {heures} hours.",
+      "demandesAttendentSans": "{nb} requests are waiting to be taken on.",
+      "reponses": "{nb} family answers to proposed slots (accepted: {acceptees}, declined: {refusees}).",
+      "reponsesSans": "{nb} family answers to proposed slots.",
+      "demandesAnnulees": "{nb} requests already taken on were withdrawn by their family."
     },
     "gestes": {
       "traiter": "Handle the requests",
@@ -20941,5 +21179,187 @@
       "titre": "{dePrenom}'s rules",
       "fermer": "Close"
     }
+  },
+  "chargementPraxis": {
+    "titre": "Opening the app",
+    "lent": "Opening is taking longer than usual",
+    "miseAJourTitre": "Updating the app",
+    "scene": "Praxis in front of the Rewayah door",
+    "ditLent": "I'm on it, thank you for waiting.",
+    "ditMiseAJour": "Here we go. I'll take care of it.",
+    "miseAJourLente": "Loading is slow…",
+    "recharger": "Reload"
+  },
+  "guideCandidat": {
+    "titre": "The teacher's guide",
+    "phrase": "Read it first: pay, hours, waiting for a class, and our rules. About 15 minutes.",
+    "lu": "Read",
+    "pasLu": "Not read yet",
+    "lire": "Read the guide",
+    "relire": "Read the guide again"
+  },
+  "avantSalle": {
+    "titre": "Before class",
+    "heureInconnue": "The server time cannot be read right now. You can ask to enter: the room lets you in if it is open.",
+    "demanderEntree": "Ask to enter",
+    "tu": {
+      "revenirAvant": "This class is not open to you yet. Come back any time from 20 minutes before the class time to test your camera and microphone; the room opens 5 minutes before.",
+      "intro": "You can already test your camera and microphone. Nothing is shared: no one sees or hears you.",
+      "essaiTitre": "Your camera and microphone",
+      "microTitre": "Your microphone level",
+      "essaiRien": "The test stays on this device. Your browser may ask for access to the camera and microphone: accept.",
+      "essaiRefus": "Your browser refuses access to the camera or microphone. Allow it in the site settings (the icon to the left of the address), then try again.",
+      "essaiAucunMicro": "No microphone opens on this device. Plug in headphones with a microphone, or try another device, then try again.",
+      "cameraAucune": "No camera opens. You will be able to follow the class by voice.",
+      "cameraRefusee": "Your browser refuses access to the camera. Allow it in the site settings (the icon to the left of the address), then try again. The microphone works.",
+      "microParlez": "Speak: the bar moves if your microphone hears you.",
+      "horsLigne": "You are offline. The room cannot open on this device until the connection is back.",
+      "entreeEssai": "You can test your camera and microphone. The room opens 5 minutes before; the session starts in {duree}.",
+      "heureInconnue": "The server time cannot be read right now. You can ask to enter: the room lets you in if it is open.",
+      "conseils": {
+        "calme": "Sit in a quiet place, away from the television and household noise.",
+        "ecouteurs": "With headphones, you hear the teacher better, and the class hears no echo.",
+        "eau": "Keep a glass of water nearby: reciting for a long time tires the voice.",
+        "posture": "Sit up straight, with the screen at eye level: your voice carries better.",
+        "lumiere": "Put the light in front of you, not behind: the teacher sees your face.",
+        "batterie": "Plug in your device, or check its battery, before the class starts.",
+        "page": "Open your page before the time: the class starts sooner."
+      }
+    },
+    "essayerBouton": "Test the camera and microphone",
+    "essayerAvec": "Test the camera and microphone with {prenom}",
+    "essayerLecteur": "{classe}: test the camera and microphone before it opens",
+    "phaseCourt": "Test available",
+    "phaseLigne": "Test available · {reste}",
+    "haloTitre": "Camera and microphone test available",
+    "carteOuvre": "Camera and microphone test from {heure}. The room opens at {classe}.",
+    "entreeEssai": "You can test your camera and microphone. The room opens 5 minutes before; the session starts in {duree}.",
+    "intro": "You can already test your camera and microphone. Nothing is shared: no one sees or hears you.",
+    "introSansEssai": "The room is not open yet. You will be able to join it as soon as it opens.",
+    "introEncadrement": "You can already test your camera and microphone. Nothing is shared with the class: no one sees or hears you.",
+    "conseilsEncadrement": {
+      "ecouteurs": "With headphones, the class hears no echo.",
+      "lumiere": "Put the light in front of you, not behind: the class sees your face."
+    },
+    "retour": "Back",
+    "ouvreA": "The room opens at {heure}",
+    "dansUneMinute": "In less than a minute",
+    "dansMinutes": "In {n} min",
+    "ouverte": "The room is open.",
+    "rejoindre": "Join the room",
+    "horsLigne": "You are offline. The room cannot open on this device until the connection is back.",
+    "revenirAvant": "This class is not open to you yet. Come back any time from 20 minutes before the class time to test your camera and microphone; the room opens 5 minutes before.",
+    "essaiTitre": "Your camera and microphone",
+    "essaiRien": "The test stays on this device. Your browser may ask for access to the camera and microphone: accept.",
+    "essayer": "Test my camera and microphone",
+    "essaiOuverture": "Opening the camera and microphone…",
+    "essaiRefus": "Your browser refuses access to the camera or microphone. Allow it in the site settings (the icon to the left of the address), then try again.",
+    "essaiAucunMicro": "No microphone opens on this device. Plug in headphones with a microphone, or try another device, then try again.",
+    "reessayer": "Try again",
+    "cameraAucune": "No camera opens. You will be able to follow the class by voice.",
+    "cameraRefusee": "Your browser refuses access to the camera. Allow it in the site settings (the icon to the left of the address), then try again. The microphone works.",
+    "microTitre": "Your microphone level",
+    "microParlez": "Speak: the bar moves if your microphone hears you.",
+    "changerCamera": "Change camera",
+    "changerMicro": "Change microphone",
+    "cameraNumero": "Camera {n}",
+    "microNumero": "Microphone {n}",
+    "arreter": "Stop the test",
+    "conseilTitre": "Praxis's tip",
+    "conseilSuivant": "Next tip",
+    "conseils": {
+      "calme": "Sit in a quiet place, away from the television and household noise.",
+      "ecouteurs": "With headphones, you hear the teacher better, and the class hears no echo.",
+      "eau": "Keep a glass of water nearby: reciting for a long time tires the voice.",
+      "posture": "Sit up straight, with the screen at eye level: your voice carries better.",
+      "lumiere": "Put the light in front of you, not behind: the teacher sees your face.",
+      "batterie": "Plug in your device, or check its battery, before the class starts.",
+      "page": "Open your page before the time: the class starts sooner.",
+      "chaqueJour": "Revising a little every day helps more than revising for a long time all at once.",
+      "voixHaute": "Reciting aloud what you revise helps you remember it.",
+      "deMemoire": "Reciting from memory, without looking, helps you remember better than rereading.",
+      "sommeil": "Sleep helps fix what you learned during the day."
+    }
+  },
+  "videoSobre": {
+    "imageNonEnvoyeeTitre": "Your picture is not sent while sharing",
+    "imageNonEnvoyeePartage": "To keep the connection light, your picture is not sent while you show a document or the whiteboard. Tap Camera to send it again.",
+    "imageNonEnvoyeeTitreTutoie": "Your picture is not sent while sharing",
+    "imageNonEnvoyeePartageTutoie": "To keep the connection light, your picture is not sent while you show a document or the whiteboard. Tap Camera to send it again.",
+    "imageNonEnvoyee": "Picture not sent",
+    "envoyerImage": "Send your picture again",
+    "envoyerImageTutoie": "Send your picture again",
+    "imageARenvoyerTitre": "Your picture is not being sent",
+    "imageARenvoyer": "Tap Camera to send your picture again.",
+    "imageARenvoyerTitreTutoie": "Your picture is not being sent",
+    "imageARenvoyerTutoie": "Tap Camera to send your picture again."
+  },
+  "nosEnseignants": {
+    "titre": "Our teachers",
+    "intro": "The academy's teachers. Tap a person to read their introduction.",
+    "ligne": "Our teachers",
+    "ligneDetail": "The academy's teachers, their languages and their background",
+    "recherche": "Search a first name",
+    "filtres": {
+      "genre": "Gender",
+      "tousGenres": "All",
+      "femmes": "Women",
+      "hommes": "Men",
+      "langue": "Language",
+      "toutesLangues": "All languages",
+      "pays": "Country",
+      "tousPays": "All countries"
+    },
+    "statut": {
+      "academie": "Academy teacher",
+      "academieF": "Academy teacher"
+    },
+    "col": {
+      "personne": "First name",
+      "langues": "Languages"
+    },
+    "suite": "See the next teachers",
+    "suiteErreur": "The next teachers could not be read. Try again in a moment.",
+    "vide": "No teacher to introduce yet",
+    "videDetail": "The page fills up when a teacher joins the academy.",
+    "videRecherche": "No one matches these criteria",
+    "videRechercheDetail": "Change the search or remove a filter.",
+    "effacer": "Clear all",
+    "erreur": "The list of teachers could not be read. Try again in a moment.",
+    "indisponible": "This page is for families, students and the management.",
+    "fiche": {
+      "titre": "Introduction",
+      "langues": "Languages",
+      "pays": "Country",
+      "genre": "Gender",
+      "femme": "Woman",
+      "homme": "Man",
+      "mot": "Introduction",
+      "parcours": "Declared Quranic background",
+      "parcoursDetail": "What the teacher declared when joining the academy.",
+      "memorisation": "Memorisation",
+      "lecture": "Reading and tajwid",
+      "riwayat": "Riwayat",
+      "ijaza": "Ijaza",
+      "lectureValeurs": {
+        "lecture_sans_regles_tajwid": "Reads without applying the tajwid rules",
+        "tajwid_applique": "Applies the tajwid rules",
+        "tajwid_enseigne": "Applies tajwid and can teach it"
+      },
+      "introuvable": "This person is no longer introduced on the page.",
+      "introuvableDetail": "They may have left the academy.",
+      "retour": "Back to Our teachers",
+      "erreur": "The introduction could not be read. Try again in a moment."
+    }
+  },
+  "horairesMinutes": {
+    "indice": "For example 21:30",
+    "invalide": "Type the hour and its minutes (00, 15, 30 or 45), for example 21:30.",
+    "minuteRefusee": "The server only accepts the minutes 00, 15, 30 or 45. Choose one of them.",
+    "serveurSansMinute": "The server does not accept minutes yet. Choose a whole hour, for example 21:00, or try again later.",
+    "doublonMinute": "A time slot already exists on these days within the same hour. Minutes do not yet tell two slots of the same hour apart: remove the other one first, or change the days."
+  },
+  "vtDemandeRang": {
+    "ouvrePlusVite": "This time slot opens sooner"
   }
 }

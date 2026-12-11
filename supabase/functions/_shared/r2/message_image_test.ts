@@ -7,7 +7,20 @@ import { DOMAINES, type LecteurEnvironnement, prefixeSecrets, seauAttendu } from
 import { signerDepot, signerLecture } from './signature.ts'
 import { signatureConfirmationUpload } from './confirmation_hmac.ts'
 import {
+  annulerDepot,
   cleImageValide,
+  debitDe,
+  depotTropRecent,
+  entreeSecours,
+  SONDE_INTERVALLE_MS,
+  sondeDue,
+  codeErreurR2,
+  diagNavigateur,
+  enBase64,
+  lireDemandeOctets,
+  origineSure,
+  SECOURS_MINIATURES_MAX,
+  verdictDebit,
   DOMAINE_CONFIRMATION_IMAGE,
   enteteConforme,
   estRefus,
@@ -17,6 +30,7 @@ import {
   lireLotPurge,
   purger,
   refusBase,
+  refusDe,
   TAILLE_IMAGE_MAX_OCTETS,
   TAILLE_MINIATURE_MAX_OCTETS,
   TYPES_IMAGE_MESSAGE,
@@ -93,6 +107,7 @@ Deno.test('image messagerie : chaque refus de la base a son code et son statut',
     ['ImageLimiteHoraire', 'limite_horaire', 429],
     ['ImageDejaPourMessage', 'deja_une_image', 409],
     ['ImageIntentionIndisponible', 'depot_indisponible', 410],
+    ['ImageDepotEnCours', 'depot_en_cours', 409],
     ['ImageConfirmationNonAutorisee', 'confirmation_mal_reglee', 503],
     ['ImageParametresInvalides', 'demande_invalide', 400],
     ['ImageNonAutorise', 'non_autorise', 403],
@@ -305,4 +320,193 @@ Deno.test('image messagerie : un lot sans aucune reussite arrete la boucle', asy
   })
   assertEquals(lus, 1)
   assertEquals(bilan, { retirees: 0, echecs: LOT_PURGE, lots: 1 })
+})
+
+// C3 PHOTOS DU CHAT (03/12/2026) : le secours par octets.
+
+const U1 = '11111111-1111-4111-8111-111111111111'
+const U2 = '22222222-2222-4222-8222-222222222222'
+
+Deno.test('C3 secours : miniatures groupees, dedoublonnees, bornees a 12', () => {
+  assertEquals(lireDemandeOctets({ octets: true, image_ids: [U1, U2, U1.toUpperCase()] }), {
+    ids: [U1, U2],
+    complete: false,
+  })
+  const trop = Array.from({ length: SECOURS_MINIATURES_MAX + 1 }, () => U1)
+  assertEquals(lireDemandeOctets({ octets: true, image_ids: trop }), null)
+  assertEquals(lireDemandeOctets({ octets: true, image_ids: [] }), null)
+  assertEquals(lireDemandeOctets({ octets: true, image_ids: ['pas-un-uuid'] }), null)
+  assertEquals(lireDemandeOctets({ image_ids: [U1] }), null)
+})
+
+Deno.test('C3 secours : image complete par image_id', () => {
+  assertEquals(lireDemandeOctets({ octets: true, image_id: U2 }), { ids: [U2], complete: true })
+  assertEquals(lireDemandeOctets({ octets: true, image_id: 'x' }), null)
+})
+
+Deno.test('C3 sonde : seul le code R2 est extrait, jamais le reste', () => {
+  assertEquals(
+    codeErreurR2('<?xml version="1.0"?><Error><Code>SignatureDoesNotMatch</Code><Message>x</Message></Error>'),
+    'SignatureDoesNotMatch',
+  )
+  assertEquals(codeErreurR2('<Code>a b</Code>'), null)
+  assertEquals(codeErreurR2('rien'), null)
+})
+
+Deno.test('C3 sonde : origine du navigateur rejouee seulement si sure', () => {
+  assertEquals(origineSure('https://app.rewayahacademy.com'), 'https://app.rewayahacademy.com')
+  assertEquals(origineSure('http://localhost:8080'), 'http://localhost:8080')
+  assertEquals(origineSure('http://evil.example'), null)
+  assertEquals(origineSure('https://a.com/chemin'), null)
+  assertEquals(origineSure(null), null)
+})
+
+Deno.test('C3 secours : base64 par tranches, identique a btoa', () => {
+  const petit = new Uint8Array([0, 1, 2, 250, 255])
+  assertEquals(enBase64(petit), btoa(String.fromCharCode(...petit)))
+  const gros = new Uint8Array(100_000).map((_, i) => i % 256)
+  const attendu = btoa(Array.from(gros, (o) => String.fromCharCode(o)).join(''))
+  assertEquals(enBase64(gros), attendu)
+})
+
+Deno.test('C3 debit : verdict de la base, 429 limite_lecture au-dela du plafond', () => {
+  assertEquals(verdictDebit(true), 'permis')
+  assertEquals(verdictDebit(false), 'plafond')
+  // Une base muette n'est jamais un permis.
+  assertEquals(verdictDebit(null), 'panne')
+  assertEquals(verdictDebit('true'), 'panne')
+  const r = refusDe('limite_lecture')
+  assertEquals(r.statut, 429)
+  assertEquals(r.code, 'limite_lecture')
+})
+
+Deno.test('C3 diag : seul un code court du navigateur entre dans le journal', () => {
+  assertEquals(diagNavigateur('http:403'), 'http:403')
+  assertEquals(diagNavigateur('erreur:ClientException'), 'erreur:ClientException')
+  assertEquals(diagNavigateur('https://r2.example/cle?X-Amz-Signature=abc'), null)
+  assertEquals(diagNavigateur('x'.repeat(41)), null)
+  assertEquals(diagNavigateur(403), null)
+})
+
+
+Deno.test('C3 debit pondere : une miniature 1 point, une image complete 20 (dans la base)', () => {
+  assertEquals(debitDe(false, 12), { p_miniatures: 12, p_completes: 0 })
+  assertEquals(debitDe(false, 1), { p_miniatures: 1, p_completes: 0 })
+  assertEquals(debitDe(true, 1), { p_miniatures: 0, p_completes: 1 })
+})
+
+Deno.test('C3 sonde du serveur : une fois par minute au plus et par instance', () => {
+  assertEquals(sondeDue(1_000, null), true)
+  assertEquals(sondeDue(1_000 + SONDE_INTERVALLE_MS - 1, 1_000), false)
+  assertEquals(sondeDue(1_000 + SONDE_INTERVALLE_MS, 1_000), true)
+})
+
+Deno.test('C3 revue du 04/12, point 3 : une lecture R2 en echec est dite, un objet absent est un vide', async () => {
+  // Lecture en echec (reseau, delai) : l'image est dite passagere.
+  assertEquals(
+    await entreeSecours(IMAGE, 'image/jpeg', () => Promise.reject(new Error('lecture impossible'))),
+    { id: IMAGE, erreur: 'lecture_passagere' },
+  )
+  // Objet absent (404) ou vide : rien, c'est un vide prouve.
+  assertEquals(await entreeSecours(IMAGE, 'image/jpeg', () => Promise.resolve(null)), null)
+  assertEquals(
+    await entreeSecours(IMAGE, 'image/jpeg', () => Promise.resolve({ octets: new Uint8Array(0) })),
+    null,
+  )
+  // Trop lourd (erreur de validation) : la meme lecture echouera toujours.
+  const tropLourd = Object.assign(new Error('objet trop lourd'), { classe: 'validation' })
+  assertEquals(await entreeSecours(IMAGE, 'image/jpeg', () => Promise.reject(tropLourd)), null)
+  // Lu : les octets en base64.
+  assertEquals(
+    await entreeSecours(IMAGE, 'image/png', () => Promise.resolve({ octets: new Uint8Array([1, 2, 3]) })),
+    { id: IMAGE, mime: 'image/png', octets_base64: 'AQID' },
+  )
+})
+
+Deno.test('C3 verification du 04/12 : un depot de moins de 10 minutes ne s\'abandonne pas', () => {
+  assert(depotTropRecent(0))
+  assert(depotTropRecent(599))
+  assert(!depotTropRecent(600))
+  assert(!depotTropRecent(86_000))
+  // Age absent ou illisible : la base refuse elle-meme (ImageDepotEnCours).
+  assert(!depotTropRecent(undefined))
+  assert(!depotTropRecent('12'))
+  assert(!depotTropRecent(Number.NaN))
+})
+
+// Revue adverse finale 3 du 04/12, point 1 : l'ancien client face a la
+// nouvelle base. Son « Supprimer » n'appelle que `annuler` ; sous 10 minutes,
+// la RPC refuse et l'intention est posee au nom du meme appelant.
+Deno.test('annuler : depot trop recent, l\'intention est posee au lieu du 409', async () => {
+  const appels: string[] = []
+  const issue = await annulerDepot(
+    () => {
+      appels.push('annuler')
+      return Promise.resolve({ data: null, error: { message: 'ImageDepotEnCours', code: '55000' } })
+    },
+    () => {
+      appels.push('poser')
+      return Promise.resolve({
+        data: { image_id: 'x', etat: 'en_attente', abandon_demande: true },
+        error: null,
+      })
+    },
+  )
+  assertEquals(appels, ['annuler', 'poser'])
+  assertEquals(issue, { retirer: false, corps: { annule: false, abandon_pose: true } })
+})
+
+Deno.test('annuler : abandon accepte, les objets partent, sans poser l\'intention', async () => {
+  let pose = false
+  const issue = await annulerDepot(
+    () => Promise.resolve({ data: true, error: null }),
+    () => {
+      pose = true
+      return Promise.resolve({ data: null, error: null })
+    },
+  )
+  assertEquals(pose, false)
+  assertEquals(issue, { retirer: true, corps: { annule: true } })
+})
+
+Deno.test('annuler : course perdue (faux), rien n\'est retire', async () => {
+  const issue = await annulerDepot(
+    () => Promise.resolve({ data: false, error: null }),
+    () => Promise.reject(new Error('jamais appele')),
+  )
+  assertEquals(issue, { retirer: false, corps: { annule: false } })
+})
+
+Deno.test('annuler : un autre refus que depot_en_cours remonte, sans poser', async () => {
+  const issue = await annulerDepot(
+    () => Promise.resolve({ data: null, error: { message: 'ImageNonAutorise', code: '42501' } }),
+    () => Promise.reject(new Error('jamais appele')),
+  )
+  assert('refus' in issue)
+  if ('refus' in issue) assertEquals(issue.refus.code, 'non_autorise')
+})
+
+Deno.test('annuler : depot trop recent, un autre auteur : le refus de l\'intention remonte', async () => {
+  const issue = await annulerDepot(
+    () => Promise.resolve({ data: null, error: { message: 'ImageDepotEnCours', code: '55000' } }),
+    () =>
+      Promise.resolve({
+        data: null,
+        error: { message: 'ImageIntentionIndisponible', code: '42501' },
+      }),
+  )
+  assert('refus' in issue)
+  if ('refus' in issue) assertEquals(issue.refus.code, 'depot_indisponible')
+})
+
+Deno.test('annuler : depot trop recent mais confirme entre-temps : rien d\'abandonne', async () => {
+  const issue = await annulerDepot(
+    () => Promise.resolve({ data: null, error: { message: 'ImageDepotEnCours', code: '55000' } }),
+    () =>
+      Promise.resolve({
+        data: { image_id: 'x', etat: 'confirmee', abandon_demande: false },
+        error: null,
+      }),
+  )
+  assertEquals(issue, { retirer: false, corps: { annule: false } })
 })

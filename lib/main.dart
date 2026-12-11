@@ -66,6 +66,7 @@ import 'core/candidature/import_candidatures_supabase.dart';
 import 'core/candidature/inscription_candidat_supabase.dart';
 import 'core/candidature/interactions_guide_supabase.dart';
 import 'core/candidature/invitations_personnelles_supabase.dart';
+import 'core/candidature/lecture_guide_supabase.dart';
 import 'core/candidature/lettre_supabase.dart';
 import 'core/candidature/ma_candidature_supabase.dart';
 import 'core/candidature/nom_latin_supabase.dart';
@@ -235,6 +236,7 @@ import 'core/router/routes.dart';
 import 'core/session/client_http_garde.dart';
 import 'core/session/port_capacite_eleve.dart';
 import 'core/session/port_capacite_eleve_supabase.dart';
+import 'core/session/retour_auth.dart';
 import 'core/session/session_controleur.dart';
 import 'core/session/session_state.dart';
 import 'core/session/source_session.dart' show terminerSessionRefusee;
@@ -273,6 +275,7 @@ import 'core/tc_telechargement/telechargement_supabase.dart';
 import 'core/theme/app_delais.dart';
 import 'core/video/releve_qualite.dart';
 import 'core/video/releve_qualite_supabase.dart';
+import 'core/vivant/entree/signal_lancement.dart';
 import 'core/vus/vus_compte.dart' show VusSupabase, portVusProvider;
 import 'features/_dev/playground/playground_racine.dart';
 import 'features/accueil_adulte/espace_adulte_supabase.dart';
@@ -282,6 +285,7 @@ import 'features/admin_invitations/familles_importees.dart';
 import 'features/admin_invitations/familles_importees_supabase.dart';
 import 'features/bienvenue_enseignant/prerequis_enseignant_supabase.dart';
 import 'features/candidature/lettre/port_interactions_guide.dart';
+import 'features/candidature/lettre/port_lecture_guide.dart';
 import 'features/candidature/lettre/port_lettre.dart';
 import 'features/com_annonces/annonces_direction_supabase.dart';
 import 'features/com_annonces/annonces_supabase.dart';
@@ -327,6 +331,8 @@ import 'features/foyer/reprise_foyer_supabase.dart';
 import 'features/foyer/role_foyer.dart';
 import 'features/foyer/role_foyer_supabase.dart';
 import 'features/inscription/brouillon_persistant.dart';
+import 'features/nos_enseignants/nos_enseignants_supabase.dart';
+import 'features/nos_enseignants/port_nos_enseignants.dart';
 import 'features/profil_enseignant/photo_publique.dart';
 import 'features/recherche/domaines/familles_eleves/port_resolution_ra.dart';
 import 'features/recherche/domaines/familles_eleves/resolution_ra_supabase.dart';
@@ -360,6 +366,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   // Defaut 1.8 : le brouillon de l'inscription se garde sur l'appareil le
   // temps de l'inscription (un rechargement ne perd plus le prenom).
   persistanceBrouillonProvider.overrideWithValue(true),
+  // NOS-ENSEIGNANTS (03/12/2026) : la page des enseignants lue au serveur.
+  portNosEnseignantsProvider.overrideWithValue(
+    NosEnseignantsSupabase(Supabase.instance.client),
+  ),
   portEquipeProvider.overrideWithValue(
     EquipeSupabase(Supabase.instance.client),
   ),
@@ -631,6 +641,11 @@ List<Override> _surchargesAppReelle() => <Override>[
   // serveur a qui a le droit de la lire (`lire_lettre_candidats`).
   portLettreProvider.overrideWithValue(
     LettreSupabase(Supabase.instance.client),
+  ),
+  // C4 CANDIDATS (03/12/2026) : « Lu » / « Pas encore lu » du guide, pose
+  // par le serveur (`guide_lecture_etat`, `marquer_guide_lu`).
+  portLectureGuideProvider.overrideWithValue(
+    LectureGuideSupabase(Supabase.instance.client),
   ),
   // GUIDE-AVIS (21/11/2026) : les « J'aime » et « Pas clair » du guide, servis
   // par le serveur (`lire_interactions_guide`, `donner_avis_guide`).
@@ -1149,9 +1164,14 @@ List<Override> _surchargesAppReelle() => <Override>[
       appelRpcSupabase(Supabase.instance.client),
       libelles: const LibellesCommunicationSlang(),
       fonctions: appelFonctionSupabase(Supabase.instance.client),
+      // C3 (revue du 04/12, point 4) : une image deja confirmee est envoyee.
+      etatImageDuMessage: etatImageDuMessageSupabase(Supabase.instance.client),
+      lireDepot: depotImageSupabase(Supabase.instance.client),
       // PE-D1 : un envoi refuse faute de session demande de se reconnecter.
       sessionOuverte: () =>
           Supabase.instance.client.auth.currentSession != null,
+      // C3 PHOTOS DU CHAT : les images gardees sont celles de ce compte.
+      utilisateur: () => Supabase.instance.client.auth.currentUser?.id,
     ),
   ),
   // MESSAGES-CANDIDAT (CAND-Q06) : l'identifiant de ma candidature, pour
@@ -1250,7 +1270,7 @@ Future<void> main() async {
   // ne tient pas cette promesse, il disparait de la version compilee et laisse
   // l'application demarrer pour mourir plus loin sur un ecran gris.
   if (!Env.configuree) {
-    runApp(const EcranConfigurationAbsente());
+    _lancer(const EcranConfigurationAbsente());
     return;
   }
 
@@ -1270,7 +1290,7 @@ Future<void> main() async {
   if (Env.demoCompilee && demoTuteurActiveIci) {
     final ({EtatRevueDemo dossiers, String titulaire})? titulaireDemo =
         dossierTitulaireDemoPour(Uri.base);
-    runApp(
+    _lancer(
       ProviderScope(
         overrides: surchargesDemoTuteur(
           dossiers: titulaireDemo?.dossiers,
@@ -1290,7 +1310,7 @@ Future<void> main() async {
   // Demonstration admin (AD-4) : `?demo=admin`, meme garde et meme repere.
   // Aucun adaptateur serveur des ports de revue n'est branche (K-28).
   if (Env.demoCompilee && demoAdminActiveIci) {
-    runApp(
+    _lancer(
       ProviderScope(
         overrides: surchargesDemoAdmin(
           etat: etatRevueDemoPour(Uri.base),
@@ -1309,7 +1329,7 @@ Future<void> main() async {
   }
 
   if (Env.playgroundActif) {
-    runApp(
+    _lancer(
       ProviderScope(
         child: TranslationProvider(child: const PlaygroundRacine()),
       ),
@@ -1321,7 +1341,7 @@ Future<void> main() async {
   // `Env.demoCompilee` est une constante, la branche de la demonstration
   // n'est pas compilee. Hors production, la racine porte l'entree « Essayer
   // la demonstration » (P2-07).
-  runApp(
+  _lancer(
     Env.demoCompilee
         ? RacineDemonstrable(surchargesReelles: _surchargesAppReelle())
         : RacineReelle(surcharges: _surchargesAppReelle()),
@@ -1348,6 +1368,11 @@ Future<void> _initialiserSupabase() async {
     await Supabase.initialize(
       url: Env.supabaseUrl,
       publishableKey: Env.supabaseAnonKey,
+      // L1-SESSION (P0-A) : seul un vrai retour PKCE est echange ; le code
+      // d'une invitation, dans le fragment, ne l'est plus.
+      authOptions: const FlutterAuthClientOptions(
+        detectSessionInUriPredicate: estRetourAuthentification,
+      ),
       // Une session finie cote serveur ramene a « Se connecter » (prod du
       // 01/11/2026 : 401 en boucle, ecran sans issue).
       httpClient: ClientHttpGarde(
@@ -1390,7 +1415,7 @@ Future<void> _demarrerObservation(String jeton) async {
 
   if (echec != null) {
     await _initialiserSupabase();
-    runApp(
+    _lancer(
       ProviderScope(
         overrides: <Override>[
           echecAgentProvider.overrideWithValue(echec),
@@ -1412,7 +1437,7 @@ Future<void> _demarrerObservation(String jeton) async {
     accessToken: porteur.jetonFrais,
   );
 
-  runApp(
+  _lancer(
     ProviderScope(
       overrides: <Override>[
         sourceSessionProvider.overrideWithValue(
@@ -1423,4 +1448,12 @@ Future<void> _demarrerObservation(String jeton) async {
       child: TranslationProvider(child: const RewayahApp()),
     ),
   );
+}
+
+/// `runApp`, apres avoir prevenu l'ouverture HTML que le demarrage est fini :
+/// une erreur du code ne compte qu'a partir de la (`web/index.html`,
+/// [signalerLancement]).
+void _lancer(Widget app) {
+  signalerLancement();
+  runApp(app);
 }

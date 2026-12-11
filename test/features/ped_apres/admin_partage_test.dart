@@ -26,6 +26,7 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart'
     show horsLigneProvider;
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
+import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
 import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_groupes/apercu_familial.dart';
@@ -533,7 +534,71 @@ void main() {
       expect(find.text('Eleve genere 7'), findsOneWidget);
       // Toujours dans le meme contexte : une feuille, pas une route.
       expect(find.byType(FeuilleExceptionsPartage), findsOneWidget);
+      // FLUIDITE-2 (revue finale de #821, point 5) : la recherche est
+      // l'en-tete fixe de la feuille, hors du defilement de la liste.
+      expect(
+        find.ancestor(
+          of: find.byKey(const ValueKey<String>('partage-recherche-eleve')),
+          matching: find.byType(Scrollable),
+        ),
+        findsNothing,
+      );
+      // Revue adverse finale (arbitrage du pilote du 04/12/2026, point 2) :
+      // le champ seul est fixe ; les deux phrases d'explication sont en tete
+      // du corps qui defile, dans l'ordre de `main`, une fois chacune.
+      double haut(Finder f) => tester.getRect(f).top;
+      Finder dansFeuille(String texte) => find.descendant(
+        of: find.byType(AppBottomSheet),
+        matching: find.text(texte),
+      );
+      final Finder aide = dansFeuille(p.exceptionsAide);
+      final Finder priorite = dansFeuille(p.priorite);
+      final Finder champ = find.byKey(
+        const ValueKey<String>('partage-recherche-eleve'),
+      );
+      for (final Finder phrase in <Finder>[aide, priorite]) {
+        expect(phrase, findsOneWidget);
+        expect(
+          find.ancestor(of: phrase, matching: find.byType(Scrollable)),
+          findsOneWidget,
+        );
+      }
+      expect(haut(aide), lessThan(haut(priorite)));
+      expect(tester.getRect(champ).bottom, lessThanOrEqualTo(haut(aide)));
     });
+  });
+
+  // FLUIDITE-2 (pilote, 04/12/2026, arbitrage 3) : une recherche sans
+  // resultat ne dit plus « Cette classe n'a encore aucun eleve ».
+  testWidgets('exceptions : une recherche sans resultat dit une phrase vraie', (
+    WidgetTester tester,
+  ) async {
+    await _monterGroupe(tester, _serveur(), taille: const Size(900, 2000));
+    await tester.tap(find.text(p.gererExceptions));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('partage-recherche-eleve')),
+      'zzz',
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(t.commun.selecteurPersonne.aucunResultat(recherche: 'zzz')),
+      findsOneWidget,
+    );
+    expect(find.text(p.classeVide), findsNothing);
+    // Effacer la recherche rend la liste, sans phrase d'absence.
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('partage-recherche-eleve')),
+      '',
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.text('Mariam Ali'), findsOneWidget);
+    expect(
+      find.text(t.commun.selecteurPersonne.aucunResultat(recherche: 'zzz')),
+      findsNothing,
+    );
   });
 
   group('ADM-PED-APR-03 : apercu familial et partage manuel', () {

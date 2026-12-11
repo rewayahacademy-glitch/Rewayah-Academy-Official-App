@@ -214,6 +214,44 @@ String? destinationDuDossier(String? destination, Object? reference) {
 /// que celle du serveur (`candidatures.reference`).
 final RegExp _referenceDossier = RegExp(r'^CAND-[0-9]{5,14}$');
 
+/// La page des demandes de créneaux de la direction (CY-S1).
+const String _pageDemandesCreneaux = '/admin/operations/demandes-creneaux';
+
+final RegExp _uuid = RegExp(
+  r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+);
+
+/// CY-E2 (03/12/2026) : une notification des demandes de créneaux ouvre la
+/// demande elle-même quand elle n'en concerne qu'une, sinon la page filtrée,
+/// jamais une demande prise au hasard. La destination enregistrée reste la
+/// page (la contrainte du serveur n'admet que des chemins fixes) ; le serveur
+/// (CY-S2) pose `demande_id` seulement quand `nb = 1` ; CY-S1 posait
+/// `derniere_id` et `nb`. Sans identifiant lisible, la page filtrée. Pure.
+String? destinationDemandeCreneau(
+  String? destination,
+  Map<dynamic, dynamic> params,
+  String evenement,
+) {
+  if (destination != _pageDemandesCreneaux) return destination;
+  final Object? brutNb = params['nb'];
+  final int? nb = brutNb is num ? brutNb.toInt() : null;
+  final bool groupe = params['groupe'] == true;
+  String? uuid(Object? v) => v is String && _uuid.hasMatch(v) ? v : null;
+  final String? une =
+      (!groupe || nb == 1 ? uuid(params['demande_id']) : null) ??
+      (nb == 1 ? uuid(params['derniere_id']) : null);
+  if (une != null) return '$destination/$une';
+  return switch (evenement) {
+    'creneaux_classe_peut_ouvrir' => '$destination?vue=par_creneau',
+    'creneaux_reponse_famille' => '$destination?vue=une_par_une&etat=vivantes',
+    'creneaux_demande_annulee' => '$destination?vue=une_par_une&etat=fermee',
+    'creneaux_nouvelles_demandes' ||
+    'creneaux_demande_attend' ||
+    'creneaux_resume_matin' => '$destination?vue=une_par_une&etat=a_traiter',
+    _ => destination,
+  };
+}
+
 /// Adaptateur Supabase de la boîte privée de notifications.
 class NotificationsSupabase
     implements
@@ -513,9 +551,13 @@ NotificationTuteur notificationDepuis(
       row['ecartee_le'] == null &&
       row['geste_fait_le'] == null;
   final Object? classe = params['classe'];
-  final String? destinationRetenue = destinationDuDossier(
-    destinationNotificationAutorisee(destination) ? destination : null,
-    rawParams['reference'],
+  final String? destinationRetenue = destinationDemandeCreneau(
+    destinationDuDossier(
+      destinationNotificationAutorisee(destination) ? destination : null,
+      rawParams['reference'],
+    ),
+    rawParams,
+    evenement,
   );
 
   return NotificationTuteur(
@@ -575,10 +617,28 @@ Map<String, dynamic> _parametresAffichables(Map<dynamic, dynamic> bruts) {
     'extrait',
   };
   // FN-028 : des comptes et un drapeau, jamais un identifiant.
-  const Set<String> clesNombres = <String>{'presents', 'inscrits'};
+  // CY-E2 : les nombres des notifications des demandes de creneaux (CY-S1,
+  // CY-S2) : combien de demandes, depuis combien d'heures, combien
+  // acceptees ou refusees. Avant CY-E2, ils etaient ecartes ici et les
+  // textes retombaient toujours sur la phrase sans nombre.
+  const Set<String> clesNombres = <String>{
+    'presents',
+    'inscrits',
+    'nb',
+    'heures',
+    'a_traiter',
+    'nouvelles_24h',
+    'acceptees',
+    'refusees',
+  };
   // PAIEMENT-UNIFIE P6 : `premier` dit que la demande de paiement est la
   // premiere (« derniere etape »), un drapeau, jamais un montant.
-  const Set<String> clesDrapeaux = <String>{'cahier_depose', 'premier'};
+  // CY-S2 : `groupe` dit qu'une notification regroupe plusieurs demandes.
+  const Set<String> clesDrapeaux = <String>{
+    'cahier_depose',
+    'premier',
+    'groupe',
+  };
   final Map<String, dynamic> valeurs = <String, dynamic>{};
   for (final MapEntry<dynamic, dynamic> entree in bruts.entries) {
     final Object? cle = entree.key;
@@ -591,9 +651,44 @@ Map<String, dynamic> _parametresAffichables(Map<dynamic, dynamic> bruts) {
       valeurs[cle] = brut;
     } else if (clesDrapeaux.contains(cle) && brut is bool) {
       valeurs[cle] = brut;
+    } else if (cle == 'reponse' && (brut == 'acceptee' || brut == 'refusee')) {
+      // CY-S1 : la reponse de la famille a un autre creneau, un mot ferme.
+      valeurs[cle] = brut;
+    } else if (cle == 'creneau') {
+      // CY-S1 : l'autre creneau propose a la famille, des nombres seulement.
+      final Map<String, List<int>>? creneau = _creneauAffichable(brut);
+      if (creneau != null) valeurs[cle] = creneau;
     }
   }
   return Map<String, dynamic>.unmodifiable(valeurs);
+}
+
+/// Le creneau d'une contre-proposition (`jours`, `heures_locales`,
+/// `minutes_locales`), reduit a des listes d'entiers bornes ; `null` s'il ne
+/// se lit pas. Jamais un texte du serveur.
+Map<String, List<int>>? _creneauAffichable(Object? brut) {
+  if (brut is! Map) return null;
+  List<int>? entiers(Object? v, int max) {
+    if (v is! List || v.isEmpty || v.length > 7) return null;
+    final List<int> r = <int>[
+      for (final Object? x in v)
+        if (x is int && x >= 0 && x <= max) x,
+    ];
+    return r.length == v.length ? r : null;
+  }
+
+  final List<int>? jours = entiers(brut['jours'], 7);
+  final List<int>? heures = entiers(brut['heures_locales'], 23);
+  if (jours == null || heures == null || jours.length != heures.length) {
+    return null;
+  }
+  final List<int>? minutes = entiers(brut['minutes_locales'], 59);
+  return <String, List<int>>{
+    'jours': jours,
+    'heures_locales': heures,
+    if (minutes != null && minutes.length == jours.length)
+      'minutes_locales': minutes,
+  };
 }
 
 TypeNotification _typePour(String evenement) => switch (evenement) {

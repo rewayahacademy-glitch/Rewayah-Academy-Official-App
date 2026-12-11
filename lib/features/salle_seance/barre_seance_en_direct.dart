@@ -20,6 +20,7 @@ import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/tc_classe/port_session_persistante.dart';
 import '../../core/tc_classe/session_persistante.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../core/tc_horloge/chrono_seance.dart' show BornesChrono;
 import '../../core/tc_horloge/session_clock_vm.dart';
 import '../../core/theme/app_color_pair.dart';
@@ -36,6 +37,8 @@ import '../../core/widgets/ile_liquide.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/pressable.dart';
+import '../salle/fin_seance_salle.dart' show bornesDuChrono, titreFermeDans;
+import '../salle/pilote_fin_seance.dart';
 import '../salle/seance_vivante.dart';
 import '../salle/synchro_salle.dart' show ParoleSalle;
 import 'bornes_salle.dart';
@@ -103,6 +106,16 @@ class BarreSeanceEnDirect extends StatefulWidget {
 
   /// Le chrono de l'ile.
   static const Key cleChrono = ValueKey<String>('ile-seance-chrono');
+
+  /// Revue finale du 04/12 (point 1) : la phrase de la fin de la seance
+  /// (cloche, avertissement, compte a rebours), salle reduite.
+  static const Key cleFin = ValueKey<String>('ile-seance-fin');
+
+  /// Second passage du 04/12 (point 7) : « Entendre la cloche », salle
+  /// reduite, quand l'appareil a refuse le son de la cloche.
+  static const Key cleEntendreCloche = ValueKey<String>(
+    'ile-seance-entendre-cloche',
+  );
 
   /// La page courante.
   final Widget child;
@@ -474,9 +487,11 @@ class _BarreEtat extends ConsumerState<_Barre> {
     if (!identical(s, _seanceSuivie)) {
       _seanceSuivie?.removeListener(_seanceChange);
       _seanceSuivie?.dynamique.removeListener(_seanceChange);
+      _seanceSuivie?.finSeance?.removeListener(_finChange);
       _seanceSuivie = s;
       s?.addListener(_seanceChange);
       s?.dynamique.addListener(_seanceChange);
+      s?.finSeance?.addListener(_finChange);
     }
     return s;
   }
@@ -491,6 +506,63 @@ class _BarreEtat extends ConsumerState<_Barre> {
       return;
     }
     setState(() {});
+  }
+
+  /// Revue finale du 04/12 (point 1) : la fin de la seance, salle reduite.
+  /// L'ile se deplie d'elle-meme pour la dire (comme pour la fin prevue chez
+  /// qui conduit), et se replie quand il n'y a plus rien a dire. Rien ne
+  /// bouge : la phrase prend la place de l'etat qui se dit.
+  bool _finDepliee = false;
+
+  /// Second passage du 04/12 (point 6) : le dernier affichage de la fin vu
+  /// par l'ile. Elle ne se deplie d'elle-meme qu'au CHANGEMENT d'affichage
+  /// (rien, finie, avertissement, compte, coupure), jamais a chaque
+  /// seconde : repliee par la personne, elle le reste jusqu'au suivant.
+  AfficheFinSeance _finVue = AfficheFinSeance.rien;
+
+  void _finChange() {
+    _seanceChange();
+    SchedulerBinding.instance.addPostFrameCallback((Duration _) {
+      if (!mounted) return;
+      final AfficheFinSeance a =
+          _seanceSuivie?.finSeance?.affiche ?? AfficheFinSeance.rien;
+      if (a == _finVue) return;
+      _finVue = a;
+      if (a != AfficheFinSeance.rien && !_deplie) {
+        _replier?.cancel();
+        setState(() {
+          _deplie = true;
+          _depliAuto = true;
+          _finDepliee = true;
+        });
+      } else if (a == AfficheFinSeance.rien &&
+          _finDepliee &&
+          _depliAuto &&
+          !_horsLigne(widget.etat)) {
+        setState(() {
+          _deplie = false;
+          _depliAuto = false;
+          _finDepliee = false;
+        });
+      }
+    });
+  }
+
+  /// La phrase de la fin de la seance, ou `null`.
+  static String? _phraseFin(PiloteFinSeance? fin) {
+    if (fin == null) return null;
+    final t0 = t.salle.finSeance;
+    final DateTime? coupure = fin.coupure;
+    return switch (fin.affiche) {
+      AfficheFinSeance.rien => null,
+      AfficheFinSeance.finie => t0.finieTitre,
+      AfficheFinSeance.avertissement =>
+        coupure == null ? null : titreFermeDans(coupure, fin.instant),
+      AfficheFinSeance.compte => LibellesGroupe.insecable(
+        t0.compteTitre(n: fin.secondes),
+      ),
+      AfficheFinSeance.coupure => t0.coupureTitre,
+    };
   }
 
   void _libererSeanceLocale() {
@@ -529,6 +601,7 @@ class _BarreEtat extends ConsumerState<_Barre> {
     _replier?.cancel();
     _seanceSuivie?.removeListener(_seanceChange);
     _seanceSuivie?.dynamique.removeListener(_seanceChange);
+    _seanceSuivie?.finSeance?.removeListener(_finChange);
     _seanceSuivie = null;
     _libererSeanceLocale();
     super.dispose();
@@ -586,8 +659,16 @@ class _BarreEtat extends ConsumerState<_Barre> {
   }
 
   /// Les bornes du chrono : les memes que celles de la salle (seances deja
-  /// servies), sinon l'horloge du cours. `null` : pas de temps restant.
-  BornesChrono? _bornes(SessionEnCours cours, {required bool conduit}) {
+  /// servies), sinon l'horloge du cours ; puis, comme dans la salle ouverte
+  /// (revue adverse finale du 04/12, point 3), alignees sur la fin prevue et
+  /// la coupure servies avec l'acces ([bornesDuChrono]) : l'ile s'arrete a
+  /// `coupure_a`, jamais sur un depassement de repli. `null` : pas de temps
+  /// restant.
+  BornesChrono? _bornes(
+    SessionEnCours cours, {
+    required bool conduit,
+    AccesSalle? acces,
+  }) {
     final BornesChrono? servies = ref.watch(
       bornesSalleProvider((
         seanceId: cours.sessionId,
@@ -595,7 +676,10 @@ class _BarreEtat extends ConsumerState<_Barre> {
         enseignant: conduit,
       )),
     );
-    if (servies != null) return servies;
+    return bornesDuChrono(servies ?? _repli(cours), acces);
+  }
+
+  BornesChrono? _repli(SessionEnCours cours) {
     final SessionClockVM? h = cours.horloge;
     if (h == null || h.finPrevueUtc.isBefore(h.debutUtc)) return null;
     return BornesChrono(
@@ -622,7 +706,11 @@ class _BarreEtat extends ConsumerState<_Barre> {
       textes.bodyMedium ?? const TextStyle(),
     );
     final String? nom = _nomClasse(widget.cours, conduit: conduit);
-    final BornesChrono? bornes = _bornes(widget.cours, conduit: conduit);
+    final BornesChrono? bornes = _bornes(
+      widget.cours,
+      conduit: conduit,
+      acces: etat.acces,
+    );
     // DYNAMIQUE-CHRONO-2 : la pause, lue au serveur par qui conduit, recue
     // par le relais chez les autres.
     // SYNCHRO-SESSION : la pause recue (de qui conduit seulement, ligne
@@ -674,15 +762,17 @@ class _BarreEtat extends ConsumerState<_Barre> {
           );
 
     final EtatChronoVivant? etatChrono = _etatChrono;
+    final String? phraseFin = _phraseFin(vivante?.finSeance);
     final String? phrase = horsLigne
         ? t.salle.secours.reconnexion
-        : !conduit
-        ? null
-        : etatChrono == EtatChronoVivant.bientot
-        ? t.salle.ile.conclure
-        : etatChrono == EtatChronoVivant.depassement
-        ? t.salle.ile.finAtteinte
-        : null;
+        : phraseFin ??
+              (!conduit
+                  ? null
+                  : etatChrono == EtatChronoVivant.bientot
+                  ? t.salle.ile.conclure
+                  : etatChrono == EtatChronoVivant.depassement
+                  ? t.salle.ile.finAtteinte
+                  : null);
 
     final bool texteAgrandi = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final Widget etatCompact = FonduLiquide(
@@ -821,7 +911,46 @@ class _BarreEtat extends ConsumerState<_Barre> {
                     ),
                   ),
                 if (nom != null) Ecart.vXs,
-                Text(phrase ?? t.tc.groupe.temps.prolongee, style: style),
+                // Second passage du 04/12 (point 2) : le compte a rebours
+                // change chaque seconde ; l'ile est une region vivante. Comme
+                // dans la salle ouverte, un libelle fixe pour une seule
+                // annonce, les secondes hors de la lecture.
+                if (vivante?.finSeance?.affiche == AfficheFinSeance.compte &&
+                    phraseFin != null &&
+                    !horsLigne)
+                  Semantics(
+                    container: true,
+                    label: t.salle.finSeance.compteSemantique,
+                    child: ExcludeSemantics(
+                      child: Text(
+                        phraseFin,
+                        key: BarreSeanceEnDirect.cleFin,
+                        style: style,
+                      ),
+                    ),
+                  )
+                else
+                  Text(
+                    phrase ?? t.tc.groupe.temps.prolongee,
+                    key: phraseFin != null ? BarreSeanceEnDirect.cleFin : null,
+                    style: style,
+                  ),
+                // Point 7 : le son de la cloche refuse, le meme lien que
+                // dans la salle ouverte (ce toucher est le geste que le
+                // navigateur attend).
+                if (vivante?.finSeance case final PiloteFinSeance fin
+                    when !horsLigne &&
+                        fin.affiche == AfficheFinSeance.finie &&
+                        fin.clocheMuette) ...<Widget>[
+                  Ecart.vXs,
+                  LienFleche(
+                    key: BarreSeanceEnDirect.cleEntendreCloche,
+                    libelle: t.salle.finSeance.entendreCloche,
+                    fleche: false,
+                    icone: AppIcons.audio,
+                    onPress: () => unawaited(fin.entendreCloche()),
+                  ),
+                ],
                 if (peutParler && !horsLigne) ...<Widget>[
                   Ecart.vXs,
                   _MicroDeLaBarre(moteur: moteur, mot: true, style: style),

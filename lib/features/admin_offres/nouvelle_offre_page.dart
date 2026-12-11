@@ -7,8 +7,10 @@
 ///
 /// Ce que l'ecran lit au serveur (port) et n'ecrit jamais en dur : les langues
 /// de cours, le nombre de seances par semaine (le serveur refuse un autre
-/// nombre de jours), les durees par defaut. L'heure est une heure pleine
-/// (0 a 23), comme `offres_horaires.heure_locale`.
+/// nombre de jours), les durees par defaut. L'heure se choisit ou s'ecrit au
+/// quart d'heure dans un seul champ (`ChampHeure.minutes`, HORAIRES-MINUTES,
+/// directeur, 01/12/2026 : « choisir 21h 30 ») : `heure_locale` et
+/// `minute_locale` de `offres_horaires`.
 ///
 /// Refus honnetes (K-59) : le bouton reste actif, la phrase sous lui dit ce
 /// qui manque (« Choisissez au moins un jour ») ou ce que le serveur a refuse ;
@@ -33,6 +35,7 @@ import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/champ_etiquete.dart' show TitreChamp;
+import '../../core/widgets/champ_heure.dart';
 import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/menu_filtre.dart';
@@ -58,7 +61,7 @@ class _NouvelleOffrePageEtat extends ConsumerState<NouvelleOffrePage> {
   String? _langue;
   String _fuseau = fuseauParDefaut;
   final Set<int> _jours = <int>{};
-  int _heure = heureParDefaut;
+  int? _minutes = heureParDefaut * 60;
   int? _duree;
   bool _envoi = false;
   String? _message;
@@ -81,6 +84,8 @@ class _NouvelleOffrePageEtat extends ConsumerState<NouvelleOffrePage> {
         ? f.manqueJour
         : (attendu != null && _jours.length != attendu)
         ? LibellesGroupe.insecable(f.manqueNombre(n: '$attendu'))
+        : _minutes == null
+        ? t.horairesMinutes.invalide
         : null;
     if (manque != null) {
       setState(() => _message = manque);
@@ -126,7 +131,8 @@ class _NouvelleOffrePageEtat extends ConsumerState<NouvelleOffrePage> {
         langueCode: langue,
         fuseauIana: _fuseau,
         jours: (_jours.toList()..sort()),
-        heureLocale: _heure,
+        heureLocale: _minutes! ~/ 60,
+        minuteLocale: _minutes! % 60,
         dureeMinutes: _duree ?? regles?.dureeParDefaut(_public),
       );
       await port.publier(id);
@@ -303,21 +309,17 @@ class _NouvelleOffrePageEtat extends ConsumerState<NouvelleOffrePage> {
         Ecart.vXxl,
         TitreChamp(f.heure, style: textes.titleMedium, obligatoire: true),
         Ecart.vMd,
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: MenuFiltre<int>(
-            key: const ValueKey<String>('offre-heure'),
-            libelle: f.heure,
-            valeur: _heure,
-            entrees: <EntreeFiltre<int>>[
-              for (int h = 0; h < 24; h++)
-                EntreeFiltre<int>(valeur: h, libelle: libelleHeureMinute(h, 0)),
-            ],
-            onChoix: (int? h) => setState(() {
-              _heure = h ?? heureParDefaut;
-              _message = null;
-            }),
-          ),
+        ChampHeure.minutes(
+          key: const ValueKey<String>('offre-heure'),
+          libelle: f.heure,
+          minutes: _minutes,
+          indice: t.horairesMinutes.indice,
+          erreurIllisible: t.horairesMinutes.invalide,
+          libelleMinutes: (int m) => libelleHeureMinute(m ~/ 60, m % 60),
+          onChangeMinutes: (int? m) => setState(() {
+            _minutes = m;
+            _message = null;
+          }),
         ),
         Ecart.vXxl,
         TitreChamp(f.duree, style: textes.titleMedium),

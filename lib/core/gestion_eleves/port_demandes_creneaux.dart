@@ -408,6 +408,8 @@ class GroupeCreneau {
     this.placesRestantes = 0,
     this.pretAOuvrir = false,
     this.seuilAtteint = false,
+    this.familles,
+    this.creerPossible = false,
   });
 
   /// Lit un groupe du serveur.
@@ -433,6 +435,13 @@ class GroupeCreneau {
       placesRestantes: entier('places_restantes'),
       pretAOuvrir: j['pret_a_ouvrir'] == true,
       seuilAtteint: j['seuil_atteint'] == true,
+      familles: j['familles'] is num ? (j['familles'] as num).toInt() : null,
+      // CY-S2 : « Creer la classe » seulement avec le seuil ET au moins deux
+      // familles. Un serveur d'avant CY-S2 ne rend pas la cle : le drapeau du
+      // seuil, deja rendu, en tient lieu (jamais un calcul de l'ecran).
+      creerPossible: j.containsKey('creer_possible')
+          ? j['creer_possible'] == true
+          : j['seuil_atteint'] == true,
       demandes: <DemandeDuCreneau>[
         if (j['demandes'] is List)
           for (final Object? d in j['demandes'] as List)
@@ -485,6 +494,13 @@ class GroupeCreneau {
 
   /// Assez de demandes.
   final bool seuilAtteint;
+
+  /// CY-S2 : le nombre de familles distinctes du creneau (nul avant CY-S2).
+  final int? familles;
+
+  /// CY-S2 : le serveur permet « Creer la classe avec ces demandes » (seuil
+  /// atteint et au moins deux familles ; jamais pour une famille seule).
+  final bool creerPossible;
 
   /// Les demandes, les plus anciennes d'abord.
   final List<DemandeDuCreneau> demandes;
@@ -552,6 +568,7 @@ abstract interface class PortDemandesCreneaux {
   Future<ReponseGeste> prendreEnCharge(String demande, {required String cle});
 
   /// Proposer a la famille un autre creneau reel (jours ISO, heure, fuseau).
+  /// CY-S2 : [minute] par pas de 15 (0 par defaut).
   Future<ReponseGeste> contreProposer(
     String demande, {
     required List<int> jours,
@@ -559,6 +576,7 @@ abstract interface class PortDemandesCreneaux {
     required String? fuseau,
     required String motif,
     required String cle,
+    int minute = 0,
   });
 
   /// Fermer une demande avec une raison ecrite.

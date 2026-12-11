@@ -122,9 +122,9 @@ void main() {
         await tester.pump();
 
         // L'eleve lit « Rejoindre » ; l'enseignant lit son libelle de salle.
-        final String libelleEntree = role == RoleEspaceGroupe.eleve
-            ? t.classe.entree.rejoindre
-            : t.enseignant.journee.rejoindreSalle;
+        // C1-FENETRE : avant T-5, le bouton dit « Essayer la camera et le
+        // micro » pour tous les roles (arbitrage du pilote, 03/12/2026).
+        final String libelleEntree = t.avantSalle.essayerBouton;
         final Finder rejoindre = find.widgetWithText(
           ActionPrincipale,
           libelleEntree,

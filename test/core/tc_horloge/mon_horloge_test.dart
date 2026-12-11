@@ -2,9 +2,12 @@
 // sinon de l'appareil, dit comme tel ; jamais une heure fausse apres un
 // changement d'heure non decrit.
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show AuthChangeEvent;
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show AuthChangeEvent, AuthException, AuthState;
 
 void main() {
   tearDown(() => poserMonHorlogePourTest(null));
@@ -74,4 +77,29 @@ void main() {
       expect(compteAChange(AuthChangeEvent.initialSession, 'a', 'a'), isFalse);
     });
   });
+
+  // L1-SESSION (audit A1, P0-A, 03/12/2026) : une erreur du flux
+  // d'authentification ne remonte plus en erreur non traitee, et l'ecoute
+  // continue : la connexion d'un autre compte relit toujours l'horloge.
+  test(
+    'une erreur du flux ne coupe pas l ecoute du changement de compte',
+    () async {
+      final StreamController<AuthState> flux = StreamController<AuthState>();
+      addTearDown(flux.close);
+      int relectures = 0;
+      final StreamSubscription<AuthState> abonnement = ecouterChangementCompte(
+        flux.stream,
+        compteLu: 'a',
+        relire: () => relectures++,
+      );
+      addTearDown(abonnement.cancel);
+
+      flux.addError(const AuthException('invalid flow state'));
+      await pumpEventQueue();
+      flux.add(const AuthState(AuthChangeEvent.signedOut, null));
+      await pumpEventQueue();
+
+      expect(relectures, 1);
+    },
+  );
 }

@@ -82,12 +82,21 @@ export async function traduireContenu(
   const textes: string[] = [c.sujet, c.apercu, c.titre, c.raison, c.libelleDesinscription ?? 'Ne plus recevoir ces e-mails',
     'Ce message a été traduit automatiquement.']
   const places: number[] = []
+  // C4 (03/12/2026) : la phrase et le texte d'un lien (la ligne du guide) se traduisent aussi ; son adresse ne bouge pas.
+  // Ils passent APRES tous les autres textes : l'ordre des autres ne change pas.
+  const liens: number[] = []
   c.blocs.forEach((b, i) => {
     if (b.type === 'texte' || b.type === 'note' || b.type === 'bouton') {
       places.push(i)
       textes.push(b.type === 'bouton' ? b.libelle : b.texte)
+    } else if (b.type === 'lien') {
+      liens.push(i)
     }
   })
+  for (const i of liens) {
+    const b = c.blocs[i]
+    if (b.type === 'lien') textes.push(b.texte, b.libelle)
+  }
   const t = await traduire(textes, source, cible)
   const blocs: Bloc[] = c.blocs.map((b) => ({ ...b }))
   places.forEach((i, k) => {
@@ -95,6 +104,13 @@ export async function traduireContenu(
     const v = t[6 + k]
     if (b.type === 'bouton') b.libelle = v
     else if (b.type === 'texte' || b.type === 'note') b.texte = v
+  })
+  liens.forEach((i, k) => {
+    const b = blocs[i]
+    if (b.type === 'lien') {
+      b.texte = t[6 + places.length + 2 * k]
+      b.libelle = t[6 + places.length + 2 * k + 1]
+    }
   })
   return { ...c, sujet: t[0], apercu: t[1], titre: t[2], raison: t[3], libelleDesinscription: t[4], noteTraduction: t[5], blocs, langue: cible }
 }

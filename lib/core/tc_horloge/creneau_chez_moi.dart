@@ -73,14 +73,16 @@ class CreneauChezMoi {
   int get hashCode => Object.hash(jour, heure, mecque);
 }
 
-/// L'instant (UTC) du prochain cours d'un creneau : jour ISO [jour], heure pleine
-/// [heure] dans [fuseauCreneau]. `null` quand un changement d'heure rend le
-/// decalage incertain.
+/// L'instant (UTC) du prochain cours d'un creneau : jour ISO [jour], heure
+/// [heure] et [minute] (HORAIRES-MINUTES, 04/12/2026 : 18:30) dans
+/// [fuseauCreneau]. `null` quand un changement d'heure rend le decalage
+/// incertain.
 DateTime? prochainCoursUtc({
   required int jour,
   required int heure,
   required FuseauVu fuseauCreneau,
   required DateTime maintenant,
+  int minute = 0,
 }) {
   final DateTime utc = maintenant.toUtc();
   final DateTime? locale = fuseauCreneau.muraleA(utc);
@@ -99,6 +101,7 @@ DateTime? prochainCoursUtc({
       jourLocal.month,
       jourLocal.day,
       heure,
+      minute,
     );
     final Duration? premier = fuseauCreneau.decalageA(
       murale.subtract(fuseauCreneau.decalage),
@@ -121,10 +124,12 @@ CreneauChezMoi? creneauChezMoi({
   required int heure,
   required FuseauVu fuseauCreneau,
   required DateTime maintenant,
+  int minute = 0,
 }) {
   final DateTime? instant = prochainCoursUtc(
     jour: jour,
     heure: heure,
+    minute: minute,
     fuseauCreneau: fuseauCreneau,
     maintenant: maintenant,
   );
@@ -183,15 +188,21 @@ String libelleCreneauChezMoi(CreneauChezMoi c, {bool capitale = false}) {
 /// Le jour et l'heure d'un creneau, a mettre dans une phrase (« {jour} a {heure} »).
 /// Avec la lecture : le jour et l'heure chez la personne, puis « Heure de La
 /// Mecque » en second. Sans elle : l'heure du creneau et la ville de son fuseau.
+///
+/// [minute] : la minute du creneau (HORAIRES-MINUTES, 04/12/2026), 0 pour une
+/// heure pleine.
 ({String jour, String heure}) partiesDuCreneau(
   CreneauChezMoi? lu,
-  CleCreneau c,
-) {
+  CleCreneau c, {
+  int minute = 0,
+}) {
   if (lu == null) {
     return (
       jour: t.disponibilites.joursLongs[c.jour - 1],
       heure: t.tc.groupe.horloges.heureDeVille(
-        heure: '${c.heure.toString().padLeft(2, '0')}:00',
+        heure:
+            '${c.heure.toString().padLeft(2, '0')}:'
+            '${minute.toString().padLeft(2, '0')}',
         deVille: deDevant(nomFuseauClasse(c.fuseau)),
       ),
     );
@@ -327,8 +338,13 @@ String libelleDuCreneau(
   CreneauChezMoi? lu,
   CleCreneau c, {
   bool capitale = true,
+  int minute = 0,
 }) {
-  final ({String jour, String heure}) p = partiesDuCreneau(lu, c);
+  final ({String jour, String heure}) p = partiesDuCreneau(
+    lu,
+    c,
+    minute: minute,
+  );
   return '${capitale ? _capitale(p.jour) : p.jour} ${p.heure}';
 }
 
@@ -347,13 +363,19 @@ Map<String, FuseauVu?> fuseauxDesCreneaux(
 }
 
 /// Le creneau [c] lu a partir de fuseaux deja lus ([fuseauxDesCreneaux]).
-CreneauChezMoi? creneauLu(Map<String, FuseauVu?> fuseaux, CleCreneau c) {
+/// [minute] : la minute du creneau (HORAIRES-MINUTES), 0 pour une heure pleine.
+CreneauChezMoi? creneauLu(
+  Map<String, FuseauVu?> fuseaux,
+  CleCreneau c, {
+  int minute = 0,
+}) {
   final FuseauVu? f = fuseaux[c.fuseau];
   return f == null
       ? null
       : creneauChezMoi(
           jour: c.jour,
           heure: c.heure,
+          minute: minute,
           fuseauCreneau: f,
           maintenant: _maintenant(),
         );
@@ -364,7 +386,13 @@ String libelleCreneauLu(
   Map<String, FuseauVu?> fuseaux,
   CleCreneau c, {
   bool capitale = true,
-}) => libelleDuCreneau(creneauLu(fuseaux, c), c, capitale: capitale);
+  int minute = 0,
+}) => libelleDuCreneau(
+  creneauLu(fuseaux, c, minute: minute),
+  c,
+  capitale: capitale,
+  minute: minute,
+);
 
 /// Le fuseau dans lequel une personne saisit une heure de classe (HORLOGE-ET-LIEU,
 /// correction B2) : le sien (celui de sa ville, quand elle l'a choisie), sinon le

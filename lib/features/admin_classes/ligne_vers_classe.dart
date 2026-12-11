@@ -33,6 +33,7 @@ ClasseListee classeListeDeLigne(LigneClasse c, CapacitesDirection capacites) {
       creneau: Creneau(
         jour: premier?.jour ?? 0,
         heure: premier?.heure ?? 0,
+        minute: premier?.minute ?? 0,
         fuseau: c.fuseau,
       ),
       nombreMembres: c.effectif,
@@ -48,7 +49,9 @@ ClasseListee classeListeDeLigne(LigneClasse c, CapacitesDirection capacites) {
       _ => GenreClasse.indetermine,
     },
     sansEnseignant: e == null,
-    peutAffecterEnseignant: ouverte && e == null,
+    // CL-SANS-PROF : `changer_enseignant_classe` exige `classes.gerer`.
+    peutAffecterEnseignant:
+        ouverte && e == null && capacites.a(CapaciteDirection.classesGerer),
     // Une action n'existe que si une capacite l'ouvre (le serveur la garde
     // aussi) : `fusionner_classes` exige `classes.gerer`, `transferer_eleve`
     // exige `classes.transferer`.

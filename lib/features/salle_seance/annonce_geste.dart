@@ -60,8 +60,115 @@ class AnnonceGeste {
   int get hashCode => Object.hash(titre, message, ton, cle);
 }
 
+/// VIDEO-SOBRE (arbitrage du pilote du 04/12/2026) : ce qui ne doit jamais
+/// passer sous l'annonce (la capsule de la video de l'enseignant au
+/// telephone). L'annonce se pose sous lui, a sa place reservee ; lui ne
+/// bouge pas.
+class EviteParAnnonce extends StatefulWidget {
+  /// Cree la zone evitee.
+  const EviteParAnnonce({required this.child, super.key});
+
+  /// Ce que l'annonce ne recouvre pas.
+  final Widget child;
+
+  @override
+  State<EviteParAnnonce> createState() => _EviteParAnnonceState();
+}
+
+class _EviteParAnnonceState extends State<EviteParAnnonce> {
+  _ReserveAnnonce? _reserve;
+
+  void _mesurer(Duration _) {
+    if (!mounted) return;
+    final _ReserveAnnonce? reserve = _reserve;
+    final RenderObject? moi = context.findRenderObject();
+    final RenderObject? couche = reserve?.cleCouche.currentContext
+        ?.findRenderObject();
+    if (reserve == null ||
+        moi is! RenderBox ||
+        couche is! RenderBox ||
+        !moi.hasSize ||
+        !moi.attached ||
+        !couche.attached) {
+      return;
+    }
+    final double bas = couche
+        .globalToLocal(moi.localToGlobal(Offset(0, moi.size.height)))
+        .dy;
+    reserve.poser(this, bas);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final _ReserveAnnonce? reserve = context
+        .dependOnInheritedWidgetOfExactType<_ReserveAnnonce>();
+    if (!identical(reserve, _reserve)) _reserve?.retirer(this);
+    _reserve = reserve;
+  }
+
+  @override
+  void dispose() {
+    _reserve?.retirer(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback(_mesurer);
+    return widget.child;
+  }
+}
+
+class _ReserveAnnonce extends InheritedWidget {
+  const _ReserveAnnonce({
+    required this.cleCouche,
+    required this.bas,
+    required this.vivante,
+    required super.child,
+  });
+
+  final GlobalKey cleCouche;
+  final ValueNotifier<double?> bas;
+
+  /// Faux quand la couche est retiree : plus rien ne se publie.
+  final ValueGetter<bool> vivante;
+
+  static final Expando<Map<State, double>> _zones =
+      Expando<Map<State, double>>();
+
+  Map<State, double> get _mesures => _zones[bas] ??= <State, double>{};
+
+  void poser(State zone, double y) {
+    _mesures[zone] = y;
+    _publier();
+  }
+
+  /// Appele au retrait de la zone (arbre verrouille) : la publication
+  /// attend la fin de l'image.
+  void retirer(State zone) {
+    if (_mesures.remove(zone) == null) return;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((Duration _) => _publier())
+      ..ensureVisualUpdate();
+  }
+
+  void _publier() {
+    if (!vivante()) return;
+    final Iterable<double> ys = _mesures.values;
+    final double? v = ys.isEmpty
+        ? null
+        : ys.reduce((double a, double b) => a > b ? a : b);
+    if (bas.value != v) bas.value = v;
+  }
+
+  @override
+  bool updateShouldNotify(_ReserveAnnonce old) =>
+      old.cleCouche != cleCouche || old.bas != bas;
+}
+
 /// La salle ([child]) et, par-dessus, l'annonce du dernier geste.
-class CoucheAnnonceGeste extends StatelessWidget {
+class CoucheAnnonceGeste extends StatefulWidget {
   /// Cree la couche.
   const CoucheAnnonceGeste({
     required this.annonce,
@@ -79,17 +186,51 @@ class CoucheAnnonceGeste extends StatelessWidget {
   static const Key cle = ValueKey<String>('annonce-geste');
 
   @override
-  Widget build(BuildContext context) {
-    final AnnonceGeste? a = annonce;
+  State<CoucheAnnonceGeste> createState() => _CoucheAnnonceGesteState();
+}
+
+class _CoucheAnnonceGesteState extends State<CoucheAnnonceGeste> {
+  final GlobalKey _cleCouche = GlobalKey();
+  final ValueNotifier<double?> _bas = ValueNotifier<double?>(null);
+
+  @override
+  void dispose() {
+    _bas.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    key: _cleCouche,
+    fit: StackFit.expand,
+    children: <Widget>[
+      _ReserveAnnonce(
+        cleCouche: _cleCouche,
+        bas: _bas,
+        vivante: () => mounted,
+        child: widget.child,
+      ),
+      ValueListenableBuilder<double?>(
+        valueListenable: _bas,
+        builder: (BuildContext context, double? bas, Widget? _) =>
+            _annonce(context, bas),
+      ),
+    ],
+  );
+
+  /// L'annonce, en tete ; sous la zone evitee quand il y en a une
+  /// ([EviteParAnnonce]), a sa place reservee.
+  Widget _annonce(BuildContext context, double? bas) {
+    final AnnonceGeste? a = widget.annonce;
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        child,
         PositionedDirectional(
-          top: 0,
+          top: bas == null ? 0 : bas + AppSpacing.sm - AppSpacing.lg,
           start: 0,
           end: 0,
           child: SafeArea(
+            top: bas == null,
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Align(
@@ -119,7 +260,7 @@ class CoucheAnnonceGeste extends StatelessWidget {
                             container: true,
                             liveRegion: true,
                             child: KeyedSubtree(
-                              key: cle,
+                              key: CoucheAnnonceGeste.cle,
                               child: BandeauAttention(
                                 key: a.cle,
                                 titre: a.titre,

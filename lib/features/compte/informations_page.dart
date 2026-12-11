@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/port_identite_titulaire.dart';
 import '../../core/fluidite/action_anticipee.dart';
+import '../../core/i18n/pays_du_fuseau.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
 import '../../core/icons/app_icons.dart';
@@ -23,6 +24,7 @@ import '../../core/widgets/champ_etiquete.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/pays_enseignant.dart';
 import '../../core/widgets/skeleton.dart';
 import 'carte_rubriques.dart';
 import 'donnees_compte.dart';
@@ -40,6 +42,11 @@ import 'lignes_compte.dart';
 /// 12/11/2026) : sans fuseau de profil, la ligne dit « Heure de cet
 /// appareil », jamais une ville supposee (`mon_fuseau()` se repliait sur
 /// Paris).
+///
+/// Le pays est celui de ce fuseau, lu dans la table standard embarquee
+/// (DRAPEAUX-ENSEIGNANTS, directeur, 03/12/2026 : un seul pays, celui du
+/// fuseau ; le drapeau dans le detail du profil, a cote du nom du pays) : un
+/// fuseau absent, generique ou partage n'ecrit aucune ligne de pays.
 class InformationsComptePage extends ConsumerStatefulWidget {
   /// Cree la page.
   const InformationsComptePage({super.key, this.onRetour});
@@ -68,6 +75,9 @@ class InformationsComptePage extends ConsumerStatefulWidget {
 
   /// La phrase hors ligne, a la place de « Modifier ».
   static const Key horsLigneKey = Key('informations.horsLigne');
+
+  /// La ligne du pays du fuseau (DRAPEAUX-ENSEIGNANTS).
+  static const Key paysKey = Key('informations.pays');
 
   @override
   ConsumerState<InformationsComptePage> createState() =>
@@ -175,6 +185,9 @@ class _InformationsComptePageState
         },
       _ => t.compte.tuteur.pageInformations.fuseauIndisponible,
     };
+    // Le pays du fuseau du profil, sans appel de plus : la meme lecture.
+    final String? fuseauProfil = horloge.value?.moi?.fuseau;
+    final bool paysConnu = paysDuFuseau(fuseauProfil) != null;
 
     return PageShell(
       titre: t.compte.tuteur.pageInformations.titre,
@@ -220,6 +233,18 @@ class _InformationsComptePageState
                       libelle: t.compte.tuteur.pageInformations.fuseau,
                       valeur: valeurFuseau,
                     ),
+                    if (paysConnu)
+                      LigneRubrique(
+                        cle: InformationsComptePage.paysKey,
+                        icone: AppIcons.langue,
+                        libelle: t.compte.tuteur.pageInformations.pays,
+                        marque: PaysEnseignant.duFuseau(
+                          fuseau: fuseauProfil,
+                          style: palette.inkMuted.applyTo(
+                            textes.bodyMedium ?? const TextStyle(),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
                 if (peutModifier) ...<Widget>[

@@ -1,8 +1,9 @@
 // DRAPEAUX (04/11/2026) : le pays de l'enseignant arrive dans la salle par
 // l'annuaire de la seance (la Classe de la famille ou son propre profil),
-// puis la vue de la seance, et s'ecrit sous son nom (capsule, compte).
-// Jamais avec le seul prenom de la presence ; jamais pour le compte d'un
-// eleve.
+// puis la vue de la seance. Jamais avec le seul prenom de la presence ;
+// jamais pour le compte d'un eleve. Depuis la decision du directeur du
+// 03/12/2026 (21 h 40), il ne s'ecrit plus sous le nom : aucun drapeau sur un
+// avatar, nulle part, la salle comprise.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -104,7 +105,7 @@ void main() {
     });
   });
 
-  testWidgets('la capsule ecrit le pays et son drapeau sous le nom', (
+  testWidgets('la capsule n ecrit plus ni pays ni drapeau sous le nom', (
     WidgetTester tester,
   ) async {
     final VueSeance vue = _vue('student', _annuaire(pays: 'Maroc'));
@@ -116,7 +117,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(PaysEnseignant), findsOneWidget);
-    expect(find.text('Maroc'), findsOneWidget);
+    expect(find.byType(PaysEnseignant), findsNothing);
+    expect(find.text('Maroc'), findsNothing);
+    expect(find.text('Sayyida Amina'), findsWidgets);
   });
 }

@@ -45,6 +45,7 @@ import '../../core/offres/offre_horaire.dart' show LangueCours;
 import '../../core/offres/service_offres.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/etat_routeur_sur.dart' show adresseRouteurSur;
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
@@ -67,6 +68,7 @@ import 'feuille_contre_proposer.dart';
 import 'feuille_creer_classe.dart';
 import 'feuilles_demande.dart';
 import 'libelles_demandes_creneaux.dart';
+import 'routes_demandes_creneaux.dart';
 
 /// Les deux vues de la page.
 enum VueDemandes {
@@ -110,6 +112,33 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
 
   /// La phrase du dernier geste (retour local).
   String? _retour;
+
+  /// CY-E2 : l'adresse deja appliquee (une notification regroupee ouvre la
+  /// page filtree : `?vue=une_par_une&etat=a_traiter`).
+  String? _requeteAppliquee;
+
+  /// L'adresse de la page, ou `null` hors routeur (tests, galerie) ; jamais
+  /// `GoRouterState.of` directement (boucle possible, GOROUTERSTATE-SUR).
+  Uri? _adresse() => adresseRouteurSur(context);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final Uri? adresse = _adresse();
+    if (adresse == null || adresse.query == _requeteAppliquee) return;
+    _requeteAppliquee = adresse.query;
+    final Map<String, String> q = adresse.queryParameters;
+    final VueDemandes? vue = switch (q['vue']) {
+      'une_par_une' => VueDemandes.uneParUne,
+      'par_creneau' => VueDemandes.parCreneau,
+      _ => null,
+    };
+    final FiltreEtatDemandes? etat = filtreDepuisAdresse(q['etat']);
+    if (vue == null && etat == null) return;
+    _vue = vue ?? (etat == null ? _vue : VueDemandes.uneParUne);
+    if (etat != null) _etat = etat;
+    _oublierSuite();
+  }
 
   void _oublierSuite() {
     _lignesSuite.clear();
@@ -469,8 +498,7 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
         lues: lues,
         alerteHeures: page.alerteHeures,
         pied: _piedSuite(page.curseurSuivant),
-        onVoir: (LigneDemandeCreneau l) =>
-            unawaited(ouvrirDemande(context, ligne: l, onChange: _relire)),
+        onVoir: (LigneDemandeCreneau l) => unawaited(_ouvrir(l)),
         onGeste: _geste,
       );
     }
@@ -480,11 +508,19 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
     return _SansListe(tete: tete, child: const Skeleton.tableDense(lignes: 6));
   }
 
+  /// CY-E2 : la demande en entier, sur sa propre page (elle remplace la
+  /// feuille de CY-E1). La page prend en charge une demande a traiter, une
+  /// fois ; au retour, la liste relit une fois.
+  Future<void> _ouvrir(LigneDemandeCreneau l) async {
+    await GoRouter.of(context).push(RoutesDemandesCreneaux.demandePour(l.id));
+    if (mounted) _relire();
+  }
+
   /// Un geste du menu d'une ligne.
   Future<void> _geste(LigneDemandeCreneau l, String geste) async {
     switch (geste) {
       case 'voir':
-        await ouvrirDemande(context, ligne: l, onChange: _relire);
+        await _ouvrir(l);
       case 'dossier':
         unawaited(
           GoRouter.of(context).push(Routes.adminPersonnesElevePour(l.eleveId)),
@@ -496,7 +532,7 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
           prenom: prenomEleve(l),
         );
       case 'prendre_en_charge':
-        await ouvrirDemande(context, ligne: l, onChange: _relire);
+        await _ouvrir(l);
       case 'contre_proposer':
         _apresGeste(await ouvrirContreProposer(context, ligne: l));
       case 'fermer_demande':
@@ -645,7 +681,7 @@ class _TableCreneaux extends StatelessWidget {
                       ? (d.prenom ?? t.cy.ligne.sansNom)
                       : k.demandeDe(
                           prenom: d.prenom ?? t.cy.ligne.sansNom,
-                          date: dateCourte(d.creeLe!),
+                          date: dateDansPhrase(d.creeLe!),
                         ),
                   key: ValueKey<String>('cy-creneau-demande-${d.id}'),
                   style: _muet(c),
@@ -669,8 +705,10 @@ class _TableCreneaux extends StatelessWidget {
           titre: t.commun.listes.actions,
           flex: 4,
           action: true,
-          texte: (GroupeCreneau g) => g.demandes.isEmpty ? '' : k.creer,
-          rendu: (BuildContext c, GroupeCreneau g) => g.demandes.isEmpty
+          // CY-E2 : seulement quand le serveur le permet (seuil atteint, au
+          // moins deux familles) ; jamais pour une famille seule.
+          texte: (GroupeCreneau g) => g.creerPossible ? k.creer : '',
+          rendu: (BuildContext c, GroupeCreneau g) => !g.creerPossible
               ? const SizedBox.shrink()
               : ActionPrincipale(
                   key: ValueKey<String>('cy-creer-${g.cle}'),
@@ -880,4 +918,15 @@ class _TableFile extends StatelessWidget {
       piedCollant: pied,
     );
   }
+}
+
+/// CY-E2 : le filtre d'etat lu dans l'adresse (`etat=a_traiter`), ou `null`.
+/// « avant_vitrine » nomme le filtre des demandes d'avant la vitrine. Pure.
+FiltreEtatDemandes? filtreDepuisAdresse(String? valeur) {
+  if (valeur == null || valeur.isEmpty) return null;
+  if (valeur == 'avant_vitrine') return FiltreEtatDemandes.avantVitrine;
+  for (final FiltreEtatDemandes f in FiltreEtatDemandes.values) {
+    if (f.sql == valeur) return f;
+  }
+  return null;
 }

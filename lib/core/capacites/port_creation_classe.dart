@@ -26,14 +26,20 @@ abstract interface class PortCreationClasse {
   /// Vrai quand le fuseau du creneau est transmis au serveur.
   bool get retientFuseau;
 
+  /// Vrai quand la classe peut naitre sans enseignant (CL-SANS-PROF,
+  /// directeur, 01/12/2026) : elle attend alors le sien (etat serveur
+  /// `en_attente_enseignant`), sans seance ni facture avant son affectation.
+  bool get accepteSansEnseignant;
+
   /// Cree la classe et rend son identifiant. [creneau] est le premier
   /// creneau de la semaine (l'ancre) ; [autresCreneaux], les suivants
   /// (classe a plusieurs creneaux, decision D2 du 29/10/2026).
   /// [durees] : la duree en minutes de chaque creneau, dans l'ordre
   /// ([creneau] puis [autresCreneaux]) ; nulle ou absente, la duree de la
-  /// classe (30/10/2026).
+  /// classe (30/10/2026). [teacherId] nul : une classe sans enseignant, que
+  /// seul un adaptateur qui l'accepte ([accepteSansEnseignant]) recoit.
   Future<String> creer({
-    required String teacherId,
+    required String? teacherId,
     required TypePublicGroupe type,
     required GenreClasse genre,
     required String libelle,
@@ -60,11 +66,15 @@ class CreationClasseParServiceGroupes implements PortCreationClasse {
   @override
   bool get retientFuseau => false;
 
+  /// `creer_groupe` exige un enseignant.
+  @override
+  bool get accepteSansEnseignant => false;
+
   /// Un seul creneau : [autresCreneaux] et [durees] ne partent pas avec
   /// `creer_groupe`.
   @override
   Future<String> creer({
-    required String teacherId,
+    required String? teacherId,
     required TypePublicGroupe type,
     required GenreClasse genre,
     required String libelle,
@@ -72,13 +82,17 @@ class CreationClasseParServiceGroupes implements PortCreationClasse {
     required int seuilMax,
     List<Creneau> autresCreneaux = const <Creneau>[],
     List<int?> durees = const <int?>[],
-  }) => _service.creer(
-    teacherId: teacherId,
-    type: type,
-    libelle: libelle,
-    creneau: creneau,
-    seuilMax: seuilMax,
-  );
+  }) => <Creneau>[creneau, ...autresCreneaux].any((Creneau c) => c.minute != 0)
+      // HORAIRES-MINUTES : `creer_groupe` ne garde que l'heure pleine ; une
+      // classe a 18:30 n'y part jamais a 18:00.
+      ? throw ArgumentError.value(creneau, 'creneau', 'minute non retenue')
+      : _service.creer(
+          teacherId: teacherId ?? (throw ArgumentError.notNull('teacherId')),
+          type: type,
+          libelle: libelle,
+          creneau: creneau,
+          seuilMax: seuilMax,
+        );
 }
 
 /// La creation employee par l'application : `creer_classe_creneaux_admin`

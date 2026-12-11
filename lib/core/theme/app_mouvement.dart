@@ -61,6 +61,13 @@ abstract final class AppMouvement {
   /// frappe). La touche « Rechercher » du clavier part tout de suite.
   static const Duration delaiRecherche = Duration(milliseconds: 500);
 
+  /// C3 PHOTOS DU CHAT (03/12/2026) : les miniatures d'un fil dont l'adresse
+  /// ne se lit pas dans le navigateur se demandent au serveur ensemble ; une
+  /// bulle en echec attend au plus ce delai les autres bulles du meme fil
+  /// (consigne 29 : une demande groupee, jamais une par image). Deux images
+  /// a 60 Hz : invisible a l'oeil.
+  static const Duration regroupementSecoursImages = Duration(milliseconds: 32);
+
   /// Plafond absolu. Une animation plus longue que ca n'explique plus, elle
   /// fait attendre.
   static const Duration plafond = Duration(milliseconds: 400);

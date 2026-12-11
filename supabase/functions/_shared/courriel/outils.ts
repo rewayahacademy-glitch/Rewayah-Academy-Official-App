@@ -28,6 +28,8 @@ export interface LangueEcrite {
   raisons: Record<string, string>
   desinscription: string
   droiteAGauche?: boolean
+  /// C4 : la ligne du guide de l'enseignant dans cette langue (absente : le francais, traduit a l'envoi).
+  guide?: MotsGuide
 }
 
 /// Les mots fixes d'une langue autour d'un message court.
@@ -303,4 +305,26 @@ export function imageLibre(v: unknown): Bloc | undefined {
   const entier = (x: unknown, defaut: number) =>
     typeof x === 'number' && Number.isInteger(x) && x > 0 && x <= 1200 ? x : defaut
   return { type: 'image', src, alt: alt.slice(0, 200), largeur: entier(o.largeur, 600), hauteur: entier(o.hauteur, 315) }
+}
+
+/// C4 CANDIDATS (directeur, 03/12/2026 : « Le lien du guide doit etre dans les e-mails qu'ils recoivent ») : l'adresse
+/// stable du guide de l'enseignant dans l'application. C'est la route `Routes.lettreEnseignants` (`/lire/guide-enseignant`,
+/// lib/core/router/routes.dart) sous la strategie d'adresse de l'application (fragment `#/`, comme chaque lien de ces
+/// courriels). Sans session, l'application passe par la connexion et revient au guide (`deciderRedirection`).
+export const GUIDE = `${APP}/#/lire/guide-enseignant`
+
+/// La ligne du guide, dans la langue d'un courriel : une phrase et le texte du lien.
+export interface MotsGuide {
+  texte: string
+  libelle: string
+}
+
+export const GUIDE_FR: MotsGuide = {
+  texte: 'Avant d’aller plus loin, lisez le guide de l’enseignant : la paie, les heures, l’attente d’une classe et nos règles. Il s’ouvre dans l’application, une fois connecté.',
+  libelle: 'Lire le guide de l’enseignant',
+}
+
+/// Le bloc du guide (un lien discret, jamais un second bouton : un seul geste principal par courriel).
+export function blocGuide(m: MotsGuide = GUIDE_FR): Bloc {
+  return { type: 'lien', texte: m.texte, libelle: m.libelle, href: GUIDE }
 }

@@ -1,0 +1,388 @@
+// CY-E2 (03/12/2026) : la page d'une demande de creneau en entier. Ce qu'elle
+// montre (enfant, famille, creneau, demandes du meme creneau, historique),
+// le geste juste selon l'origine (jamais « Creer la classe » pour une
+// famille seule ; « Inviter a choisir dans la vitrine » avant la vitrine),
+// la prise en charge une fois, la minute d'un autre creneau propose, les
+// etats (introuvable, droit, erreur), un seul bouton plein, et les largeurs
+// 390, 1280 et 1440. Noms fictifs.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart'
+    show LibellesGroupe;
+import 'package:rewayah_academy/core/widgets/champ_heure.dart';
+import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
+import 'package:rewayah_academy/features/admin_demandes_creneaux/demande_creneau_page.dart';
+import 'package:rewayah_academy/features/admin_demandes_creneaux/libelles_demandes_creneaux.dart'
+    show dateCourte, dateDansPhrase;
+import 'package:rewayah_academy/features/admin_demandes_creneaux/routes_demandes_creneaux.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
+
+import '../../support/faux_demandes_creneaux.dart';
+import '../../support/garde_interface.dart';
+import '../../support/harnais.dart';
+
+Future<void> _monter(
+  WidgetTester tester, {
+  FauxDemandesCreneaux? port,
+  FauxDemandeEntiere? entiere,
+  String id = 'd1',
+  double largeur = 1440,
+  double hauteur = 900,
+}) async {
+  tester.view.physicalSize = Size(largeur, hauteur);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(
+    hoteRoutant(
+      depart: RoutesDemandesCreneaux.demandePour(id),
+      routes: <RouteBase>[
+        GoRoute(
+          path: RoutesDemandesCreneaux.liste,
+          builder: (BuildContext _, GoRouterState etat) =>
+              Text('liste:${etat.uri}'),
+        ),
+        GoRoute(
+          path: RoutesDemandesCreneaux.demande,
+          builder: (BuildContext _, GoRouterState etat) =>
+              DemandeCreneauPage(demandeId: etat.pathParameters['demandeId']!),
+        ),
+        GoRoute(
+          path: '/admin/eleves/:id',
+          builder: (BuildContext _, GoRouterState etat) =>
+              Text('temoin:${etat.uri.path}'),
+        ),
+        GoRoute(
+          path: '/admin/familles/:id',
+          builder: (BuildContext _, GoRouterState etat) =>
+              Text('temoin:${etat.uri.path}'),
+        ),
+      ],
+      surcharges: surchargesDemandesCreneaux(
+        port ?? FauxDemandesCreneaux(),
+        entiere: entiere,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Finder _cle(String cle) => find.byKey(ValueKey<String>(cle));
+
+Future<void> _toucher(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  group('Contenu', () {
+    testWidgets('l\'enfant, la famille, le creneau, les demandes du meme '
+        'creneau et ce qui a deja ete fait, en un appel', (
+      WidgetTester tester,
+    ) async {
+      final FauxDemandeEntiere entiere = FauxDemandeEntiere(
+        demandes: <String, Map<String, Object?>>{
+          'd1': demandeEntiereJson('d1', etat: 'prise_en_charge'),
+        },
+      );
+      await _monter(tester, entiere: entiere);
+      expect(entiere.lectures, <String>['d1']);
+      for (final String c in <String>[
+        'cy-detail-creneau',
+        'cy-detail-eleve',
+        'cy-detail-famille',
+        'cy-detail-groupe',
+        'cy-detail-historique',
+        'cy-detail-gestes',
+      ]) {
+        expect(_cle(c), findsOneWidget, reason: c);
+      }
+      expect(
+        find.text(LibellesGroupe.insecable(t.cy.detail.age(n: 8))),
+        findsOneWidget,
+      );
+      expect(find.text(t.cy.detail.genres.garcon), findsOneWidget);
+      expect(find.textContaining('famille@example.org'), findsOneWidget);
+      for (final String geste in <String>[
+        t.cy.detail.hist.envoyee,
+        t.cy.detail.hist.prendreEnCharge,
+      ]) {
+        expect(
+          find.descendant(
+            of: _cle('cy-detail-historique'),
+            matching: find.text(geste),
+          ),
+          findsOneWidget,
+          reason: geste,
+        );
+      }
+      expect(find.text(t.cy.detail.creerPossible), findsOneWidget);
+      // L'autre demande du meme creneau s'ouvre d'un toucher.
+      expect(_cle('cy-detail-groupe-d4'), findsOneWidget);
+    });
+
+    testWidgets('sans le droit de voir le contact : une phrase, aucune '
+        'coordonnee', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        entiere: FauxDemandeEntiere(
+          demandes: <String, Map<String, Object?>>{
+            'd1': demandeEntiereJson('d1', contact: false),
+          },
+        ),
+      );
+      expect(_cle('cy-detail-contact-reserve'), findsOneWidget);
+      expect(find.textContaining('example.org'), findsNothing);
+    });
+
+    testWidgets('un creneau a la minute : la phrase qui dit qu\'il ne se '
+        'regroupe pas', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        entiere: FauxDemandeEntiere(
+          demandes: <String, Map<String, Object?>>{
+            'd1': demandeEntiereJson(
+              'd1',
+              aLaMinute: true,
+              avecGroupe: false,
+              creerPossible: false,
+            ),
+          },
+        ),
+      );
+      expect(_cle('cy-detail-a-la-minute'), findsOneWidget);
+      expect(find.text(t.cy.detail.sansGroupe), findsOneWidget);
+    });
+
+    testWidgets('les liens vers le dossier de l\'eleve et la page de la '
+        'famille', (WidgetTester tester) async {
+      await _monter(tester);
+      await _toucher(tester, _cle('cy-detail-dossier-eleve'));
+      expect(find.text('temoin:/admin/eleves/eleve-d1'), findsOneWidget);
+      GoRouter.of(tester.element(find.textContaining('temoin:'))).pop();
+      await tester.pumpAndSettle();
+      await _toucher(tester, _cle('cy-detail-dossier-famille'));
+      expect(find.text('temoin:/admin/familles/foyer-1'), findsOneWidget);
+    });
+  });
+
+  group('Prise en charge', () {
+    testWidgets('ouvrir une demande a traiter la prend en charge une fois, '
+        'puis relit une fois', (WidgetTester tester) async {
+      final FauxDemandesCreneaux port = FauxDemandesCreneaux();
+      final FauxDemandeEntiere entiere = FauxDemandeEntiere();
+      await _monter(tester, port: port, entiere: entiere);
+      expect(port.appels.where((String a) => a == 'prendre:d1'), hasLength(1));
+      expect(find.text(t.cy.detail.prise), findsOneWidget);
+      // Une lecture a l'ouverture, une apres le geste : jamais de boucle.
+      expect(entiere.lectures, <String>['d1', 'd1']);
+      await tester.pump(const Duration(minutes: 2));
+      expect(entiere.lectures, hasLength(2));
+    });
+  });
+
+  group('Le geste juste selon l\'origine', () {
+    testWidgets('creneau pret (plusieurs familles) : « Creer la classe avec '
+        'ces demandes », le seul bouton plein', (WidgetTester tester) async {
+      final FauxDemandesCreneaux port = FauxDemandesCreneaux();
+      await _monter(tester, port: port);
+      verifierUnSeulBoutonPlein(tester);
+      final Finder creer = _cle('cy-detail-principal-creer');
+      expect(creer, findsOneWidget);
+      await _toucher(tester, creer);
+      await _toucher(tester, _cle('cy-envoyer-creer-c1'));
+      expect(port.appels, contains('creer:d1,d4:null'));
+      expect(find.text(t.cy.creer.fait), findsOneWidget);
+    });
+
+    testWidgets('une seule famille : jamais « Creer la classe »', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        entiere: FauxDemandeEntiere(
+          demandes: <String, Map<String, Object?>>{
+            'd1': demandeEntiereJson(
+              'd1',
+              familles: 1,
+              creerPossible: false,
+              etat: 'prise_en_charge',
+            ),
+          },
+        ),
+      );
+      expect(_cle('cy-detail-principal-creer'), findsNothing);
+      expect(find.text(t.cy.creneau.creer), findsNothing);
+      expect(find.text(t.cy.detail.uneFamille), findsOneWidget);
+      // Le geste mis en avant devient « Proposer un autre creneau ».
+      expect(_cle('cy-detail-principal-proposer'), findsOneWidget);
+      verifierUnSeulBoutonPlein(tester);
+    });
+
+    testWidgets('meme si le serveur rendait le geste, rien sans '
+        '« creer_possible »', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        entiere: FauxDemandeEntiere(
+          demandes: <String, Map<String, Object?>>{
+            'd1': demandeEntiereJson(
+              'd1',
+              familles: 1,
+              creerPossible: false,
+              etat: 'prise_en_charge',
+              gestes: <Object?>[
+                'contre_proposer',
+                'fermer_demande',
+                'creer_classe_depuis_demandes',
+              ],
+            ),
+          },
+        ),
+      );
+      expect(_cle('cy-detail-principal-creer'), findsNothing);
+    });
+
+    testWidgets('avant la vitrine : « Inviter a choisir dans la vitrine », '
+        'ni creneau a proposer ni regroupement', (WidgetTester tester) async {
+      final FauxDemandesCreneaux port = FauxDemandesCreneaux();
+      await _monter(
+        tester,
+        port: port,
+        id: 'd3',
+        entiere: FauxDemandeEntiere(
+          demandes: <String, Map<String, Object?>>{
+            'd3': demandeEntiereJson(
+              'd3',
+              prenom: 'Idris',
+              origine: 'avant_vitrine',
+            ),
+          },
+        ),
+      );
+      expect(_cle('cy-detail-principal-inviter'), findsOneWidget);
+      expect(_cle('cy-detail-proposer'), findsNothing);
+      expect(_cle('cy-detail-groupe'), findsNothing);
+      await _toucher(tester, _cle('cy-detail-principal-inviter'));
+      await _toucher(tester, find.text(t.cy.inviter.motifs.first));
+      await _toucher(tester, _cle('cy-envoyer-inviter-d3'));
+      expect(port.appels, contains('inviter:d3'));
+      expect(find.text(t.cy.inviter.fait), findsOneWidget);
+    });
+
+    testWidgets('proposer un autre creneau a la minute (CY-S2)', (
+      WidgetTester tester,
+    ) async {
+      final FauxDemandesCreneaux port = FauxDemandesCreneaux();
+      await _monter(tester, port: port);
+      await _toucher(tester, _cle('cy-detail-proposer'));
+      for (final int j in <int>[2, 4, 6]) {
+        await _toucher(tester, _cle('cy-proposer-jour-$j'));
+      }
+      // HORAIRES-MINUTES (#820) : l'heure et ses minutes dans un seul
+      // champ. Depuis 20261210216000, une demande a la minute se regroupe :
+      // plus aucune phrase « ne se regroupe pas encore ».
+      final Finder champ = find.descendant(
+        of: find.byKey(ChampHeure.champKey),
+        matching: find.byType(TextField),
+      );
+      await tester.ensureVisible(champ);
+      await tester.enterText(champ, '19:20');
+      await tester.pumpAndSettle();
+      expect(find.text(t.horairesMinutes.invalide), findsWidgets);
+      await tester.enterText(champ, '19:30');
+      await tester.pumpAndSettle();
+      expect(find.text(t.horairesMinutes.invalide), findsNothing);
+      await _toucher(tester, find.text(t.cy.proposer.motifs.first));
+      await _toucher(tester, _cle('cy-envoyer-proposer-d1'));
+      expect(port.appels, contains('proposer:d1:2,4,6:19:30'));
+    });
+  });
+
+  group('Etats', () {
+    testWidgets('introuvable : une phrase et le retour aux demandes', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        entiere: FauxDemandeEntiere(
+          demandes: const <String, Map<String, Object?>>{},
+        ),
+      );
+      expect(_cle('cy-detail-introuvable'), findsOneWidget);
+      await _toucher(tester, find.text(t.cy.detail.retour));
+      expect(find.textContaining('liste:'), findsOneWidget);
+    });
+
+    testWidgets('droit manquant : l\'etat du droit, pas une erreur', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        entiere: FauxDemandeEntiere(
+          erreur: const PostgrestException(message: 'refus', code: '42501'),
+        ),
+      );
+      expect(_cle('cy-detail-droit'), findsOneWidget);
+    });
+
+    testWidgets('erreur : l echec commun du serveur et « Reessayer »', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        entiere: FauxDemandeEntiere(
+          erreur: const PostgrestException(message: 'panne', code: '500'),
+        ),
+      );
+      final EtatSysteme etat = tester.widget<EtatSysteme>(
+        find.byType(EtatSysteme),
+      );
+      expect(etat.nature, NatureEtat.echecServeur);
+      expect(
+        find.text(EtatSysteme.libelleActionPar(NatureEtat.echecServeur)),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('Largeurs (390, 1280, 1440)', () {
+    for (final double largeur in <double>[390, 1280, 1440]) {
+      testWidgets('$largeur : aucun debordement, deux colonnes au bureau', (
+        WidgetTester tester,
+      ) async {
+        await _monter(tester, largeur: largeur);
+        expect(tester.takeException(), isNull);
+        final double gauche = tester.getTopLeft(_cle('cy-detail-creneau')).dx;
+        final double gestes = tester.getTopLeft(_cle('cy-detail-gestes')).dx;
+        if (largeur >= 1280) {
+          // Le volet des gestes est a cote de la demande, jamais dessous.
+          expect(gestes, greaterThan(gauche));
+          expect(
+            tester.getSize(_cle('cy-detail-creneau')).width,
+            lessThan(largeur * 0.75),
+          );
+        } else {
+          expect(gestes, gauche);
+        }
+        verifierUnSeulBoutonPlein(tester);
+      });
+    }
+  });
+
+  test(
+    'une date au milieu d une phrase : « le dimanche 29 novembre »',
+    () async {
+      final DateTime d = DateTime(2026, 11, 29, 12);
+      expect(dateCourte(d), startsWith('Dimanche'));
+      expect(dateDansPhrase(d), startsWith('dimanche 29'));
+      await LocaleSettings.setLocale(AppLocale.en);
+      addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+      expect(dateDansPhrase(d), startsWith('Sunday'));
+    },
+  );
+}

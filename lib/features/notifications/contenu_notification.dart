@@ -437,8 +437,13 @@ String texteDemandeCreneau(String evenement, Map<String, dynamic> params) {
       final int nb when nb > 0 => k.classePeutOuvrirNb(nb: '$nb'),
       _ => k.classePeutOuvrir,
     },
-    'creneaux_demande_attend' => switch (entier('heures')) {
-      final int h when h > 0 => LibellesGroupe.insecable(
+    // CY-S2 : une notification regroupee dit le nombre de demandes ; seule
+    // une demande garde la phrase au singulier.
+    'creneaux_demande_attend' => switch ((entier('nb'), entier('heures'))) {
+      (final int nb, final int h) when nb > 1 && h > 0 =>
+        LibellesGroupe.insecable(k.demandesAttendent(nb: '$nb', heures: '$h')),
+      (final int nb, _) when nb > 1 => k.demandesAttendentSans(nb: '$nb'),
+      (_, final int h) when h > 0 => LibellesGroupe.insecable(
         k.demandeAttend(heures: '$h'),
       ),
       _ => k.demandeAttendSans,
@@ -453,12 +458,27 @@ String texteDemandeCreneau(String evenement, Map<String, dynamic> params) {
       ),
       _ => k.resumeMatinSans,
     },
-    'creneaux_reponse_famille' => switch (params['reponse']) {
-      'acceptee' => k.reponseAcceptee,
-      'refusee' => k.reponseRefusee,
-      _ => k.reponse,
+    'creneaux_reponse_famille' => switch ((
+      entier('nb'),
+      entier('acceptees'),
+      entier('refusees'),
+    )) {
+      (final int nb, final int a, final int r) when nb > 1 => k.reponses(
+        nb: '$nb',
+        acceptees: '$a',
+        refusees: '$r',
+      ),
+      (final int nb, _, _) when nb > 1 => k.reponsesSans(nb: '$nb'),
+      _ => switch (params['reponse']) {
+        'acceptee' => k.reponseAcceptee,
+        'refusee' => k.reponseRefusee,
+        _ => k.reponse,
+      },
     },
-    'creneaux_demande_annulee' => k.demandeAnnulee,
+    'creneaux_demande_annulee' => switch (entier('nb')) {
+      final int nb when nb > 1 => k.demandesAnnulees(nb: '$nb'),
+      _ => k.demandeAnnulee,
+    },
     'demande_prise_en_charge' => k.priseEnCharge,
     'creneau_contre_propose' => switch (creneauDeNotification(
       params['creneau'],
@@ -475,12 +495,13 @@ String texteDemandeCreneau(String evenement, Map<String, dynamic> params) {
 }
 
 /// « Mardi, jeudi, samedi a 19:00 » depuis le creneau d'une
-/// contre-proposition (`jours`, `heures_locales`), a l'heure de la famille ;
-/// `null` s'il ne se lit pas.
+/// contre-proposition (`jours`, `heures_locales`, et depuis CY-S2
+/// `minutes_locales`), a l'heure de la famille ; `null` s'il ne se lit pas.
 String? creneauDeNotification(Object? brut) {
   if (brut is! Map) return null;
   final Object? jours = brut['jours'];
   final Object? heures = brut['heures_locales'];
+  final Object? minutes = brut['minutes_locales'];
   if (jours is! List || heures is! List || jours.isEmpty) return null;
   if (jours.length != heures.length) return null;
   final List<JourHeure> c = <JourHeure>[
@@ -489,6 +510,9 @@ String? creneauDeNotification(Object? brut) {
         JourHeure(
           jour: (jours[i] as num).toInt(),
           heure: (heures[i] as num).toInt(),
+          minute: minutes is List && i < minutes.length && minutes[i] is num
+              ? (minutes[i] as num).toInt()
+              : 0,
         ),
   ];
   if (c.length != jours.length) return null;

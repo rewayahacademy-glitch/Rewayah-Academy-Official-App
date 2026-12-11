@@ -46,12 +46,28 @@ const CleEntreeGroupe _cle = (
   seanceParServeur: true,
 );
 
-List<Override> _surcharges(EtatDemoClasse etat, {bool ferme = false}) {
-  final GroupSummaryVM groupe = DonneesClasseDemo.groupe(etat);
+List<Override> _surcharges(
+  EtatDemoClasse etat, {
+  bool ferme = false,
+  Duration? avant,
+}) {
+  // `avant` : un instant serveur impose (le debut moins `avant`), pour les
+  // situations que la demonstration ne nomme pas (avant-salle a T-8).
+  final SessionClockVM horloge = avant == null
+      ? DonneesClasseDemo.horloge(etat)
+      : SessionClockVM.depuisFenetre(
+          fenetre: DonneesClasseDemo.fenetre,
+          maintenantServeurUtc: DonneesClasseDemo.debutUtc.subtract(avant),
+          horlogeUtilisateur: DonneesClasseDemo.horlogeUtilisateur,
+          sessionId: 'demo-seance-an-nour',
+        );
+  final GroupSummaryVM groupe = DonneesClasseDemo.groupe(
+    etat,
+  ).avecHorloge(horloge);
   return <Override>[
     groupeProvider(_id).overrideWith((Ref _) async => groupe),
     horlogeGroupeProvider(_id).overrideWith(
-      (Ref _) => Stream<SessionClockVM>.value(DonneesClasseDemo.horloge(etat)),
+      (Ref _) => Stream<SessionClockVM>.value(horloge),
     ),
     horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
     seanceAnnuleeProvider(_id).overrideWithValue(false),
@@ -146,27 +162,41 @@ void main() {
       );
     });
 
-    testWidgets('eleve adulte : halo vert quand la carte offre « Rejoindre »', (
-      WidgetTester tester,
-    ) async {
-      EtatHaloCompte? vu;
-      await tester.pumpWidget(
-        hote(
-          HaloVivant(
-            source: SourceSalle.adulte,
-            notifications: null,
-            construire: (BuildContext _, EtatHaloCompte? h) {
-              vu = h;
-              return const SizedBox();
-            },
-          ),
-          surcharges: _surcharges(EtatDemoClasse.fenetreOuverte),
-        ),
+    // C1-FENETRE (03/12/2026) : de T-20 a T-5 (ici T-8), seul l'essai de la
+    // camera et du micro est ouvert : aucun halo vert ; a T-4 (la
+    // demonstration `fenetreOuverte`) et en direct, la carte offre
+    // « Rejoindre » et le halo s'allume.
+    for (final (EtatDemoClasse etat, Duration? avant, NatureHalo? attendu) cas
+        in <(EtatDemoClasse, Duration?, NatureHalo?)>[
+          (EtatDemoClasse.fenetreOuverte, const Duration(minutes: 8), null),
+          (EtatDemoClasse.fenetreOuverte, null, NatureHalo.salle),
+          (EtatDemoClasse.enDirect, null, NatureHalo.salle),
+        ]) {
+      testWidgets(
+        'eleve adulte, ${cas.$1.name}'
+        '${cas.$2 == null ? '' : ' a T-${cas.$2!.inMinutes}'} : '
+        'halo ${cas.$3?.name ?? 'eteint'}',
+        (WidgetTester tester) async {
+          EtatHaloCompte? vu;
+          await tester.pumpWidget(
+            hote(
+              HaloVivant(
+                source: SourceSalle.adulte,
+                notifications: null,
+                construire: (BuildContext _, EtatHaloCompte? h) {
+                  vu = h;
+                  return const SizedBox();
+                },
+              ),
+              surcharges: _surcharges(cas.$1, avant: cas.$2),
+            ),
+          );
+          await tester.pump();
+          await tester.pump();
+          expect(vu?.nature, cas.$3);
+        },
       );
-      await tester.pump();
-      await tester.pump();
-      expect(vu?.nature, NatureHalo.salle);
-    });
+    }
 
     testWidgets('eleve adulte, seances fermees : aucun halo vert', (
       WidgetTester tester,

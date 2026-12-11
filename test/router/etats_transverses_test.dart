@@ -408,31 +408,35 @@ void main() {
       await monterRouteur(tester, null, source: source);
 
       expect(find.byType(EcranDemarrage), findsOneWidget);
-      // Lot ouverture rapide (29/10/2026) : le logo d'ouverture seul sur la
-      // surface de marque, ni porte ni roue.
-      final Finder logo = find.byKey(const ValueKey<String>('demarrage-logo'));
-      expect(logo, findsOneWidget);
+      // C6-CHARGEMENT (03/12/2026) : Praxis devant la porte, la scene de
+      // l'ouverture HTML, ni porte du logo ni roue.
+      final Finder scene = find.byKey(EcranDemarrage.cleScene);
+      expect(scene, findsOneWidget);
       expect(find.byType(PorteLumiere), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(
-        find.bySemanticsLabel(t.commun.demarrage.ouverture),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel(t.chargementPraxis.scene), findsOneWidget);
       expect(find.text(t.aConstruire.titre), findsNothing);
-      expect(etat(NatureEtat.chargementProlonge), findsNothing);
+      expect(find.byKey(EcranDemarrage.cleRelancer), findsNothing);
 
       await tester.pump(AppDelais.chargementProlonge);
       await tester.pump();
-      expect(etat(NatureEtat.chargementProlonge), findsOneWidget);
-      // Le message arrive sous le logo, qui reste.
-      expect(logo, findsOneWidget);
+      // Revue finale du 04/12/2026 : une seule phrase, celle du pied, sans
+      // accuser la connexion ; seconde reprise : « Recharger » dessous,
+      // comme l'ouverture HTML ; la scene reste.
+      expect(etat(NatureEtat.chargementProlonge), findsNothing);
+      expect(find.text(t.commun.etats.chargementProlonge.titre), findsNothing);
+      expect(find.text(t.chargementPraxis.lent), findsOneWidget);
+      expect(scene, findsOneWidget);
       expect(
-        tester.getRect(etat(NatureEtat.chargementProlonge)).top,
-        greaterThanOrEqualTo(tester.getRect(logo).bottom),
+        tester.getRect(find.byKey(EcranDemarrage.cleRelancer)).top,
+        greaterThanOrEqualTo(
+          tester
+              .getRect(find.byKey(const ValueKey<String>('scene-pleine-titre')))
+              .bottom,
+        ),
       );
-      await tester.tap(find.text(t.commun.etats.actions.reessayer));
-      await tester.pump();
-      expect(source.rafraichissements, 1);
+      expect(find.text(t.chargementPraxis.recharger), findsOneWidget);
+      expect(find.text(t.commun.etats.actions.reessayer), findsNothing);
     });
   });
 }

@@ -12,6 +12,8 @@
 -- Rejoue sur une base neuve, apres stub_auth.sql et toutes les migrations. Tout est annule. Donnees fictives seulement.
 \set ON_ERROR_STOP on
 \ir _moteurs_fixtures.sql
+-- MIX-ACTIVER (20261210207400, 03/12/2026) allume classes.mixite_enfants ; ce scenario part d'un reglage eteint.
+UPDATE public.app_config SET value = 'false'::jsonb WHERE key = 'classes.mixite_enfants';
 
 CREATE FUNCTION pg_temp.ok(p_cond boolean, p_msg text) RETURNS void LANGUAGE plpgsql AS $f$
 BEGIN

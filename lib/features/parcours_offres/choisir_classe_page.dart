@@ -187,6 +187,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       pile: _pileDeDepart(s),
       jours: connu ? jours : null,
       heure: connu && b.heure == null ? s.voeu.first.heure : b.heure,
+      minute: connu && b.heure == null ? s.voeu.first.minute : b.minute,
     );
   }
 
@@ -661,14 +662,21 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     pourquoiInactif: t.vitrine.heureAttente,
     onRetour: _retour,
     onQuitter: _quitter,
-    enfant: ChampHeure(
+    // HORAIRES-MINUTES (directeur, 01/12/2026 : « choisir 21h 30 ») : le
+    // meme champ, au quart d'heure ; le voeu part au serveur avec sa minute.
+    enfant: ChampHeure.minutes(
       libelle: t.vitrine.heureChamp,
-      valeur: c.b.heure,
-      indice: t.vitrine.heureIndice,
-      erreurIllisible: t.vitrine.heureInvalide,
-      libelleHeure: libelleHeureVitrine,
-      onChange: (int? h) =>
-          _changer((BrouillonVitrine b) => b.copie(heure: h, choisie: null)),
+      minutes: c.b.minutes,
+      indice: t.horairesMinutes.indice,
+      erreurIllisible: t.horairesMinutes.invalide,
+      libelleMinutes: (int m) => libelleHeureVitrine(m ~/ 60, m % 60),
+      onChangeMinutes: (int? m) => _changer(
+        (BrouillonVitrine b) => b.copie(
+          heure: m == null ? null : m ~/ 60,
+          minute: m == null ? 0 : m % 60,
+          choisie: null,
+        ),
+      ),
     ),
   );
 
@@ -693,7 +701,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
           cle: _cleVoeu(c.b),
           prenom: c.prenom,
           jours: c.b.jours,
-          heure: libelleHeureVitrine(c.b.heure ?? 0),
+          heure: libelleHeureVitrine(c.b.heure ?? 0, c.b.minute),
           langue: nomLangueVitrine(widget.langue, lues),
           tranche: widget.tranche,
           onTrouve: onTrouve,
@@ -833,9 +841,11 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       );
     }
     final int heure = c.b.heure ?? 0;
+    final int minute = c.b.minute;
     final bool aLHeure = cartes.any(
-      (CarteVitrine k) =>
-          k.creneaux.any((CreneauVitrine x) => x.heure == heure),
+      (CarteVitrine k) => k.creneaux.any(
+        (CreneauVitrine x) => x.heure == heure && x.minute == minute,
+      ),
     );
     final String? curseur = page.curseurSuivant;
     return _pageListe(
@@ -845,7 +855,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       avant: aLHeure
           ? null
           : Text(
-              t.vitrine.placesProches(heure: libelleHeureVitrine(heure)),
+              t.vitrine.placesProches(
+                heure: libelleHeureVitrine(heure, minute),
+              ),
               key: const ValueKey<String>('vitrine-proches'),
               style: textes.titleSmall,
             ),

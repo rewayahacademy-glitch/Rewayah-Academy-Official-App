@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/enums.dart';
+import '../observabilite/journal_dev.dart';
+import '../observabilite/supervision.dart';
 import '../theme/app_delais.dart';
 import 'claims_jwt.dart';
 import 'session_state.dart';
@@ -35,6 +37,22 @@ final ValueNotifier<bool> sessionTermineeParLeServeur = ValueNotifier<bool>(
   false,
 );
 
+/// Journalise une erreur du flux de session, sans le fermer (L1-SESSION).
+///
+/// En production aussi : une miette de supervision (categorie `session`),
+/// jointe a la prochaine erreur envoyee. Seul le TYPE de l'erreur est ecrit :
+/// le message d'une erreur d'authentification peut porter une adresse, un
+/// code ou un jeton, et rien de cela ne quitte l'appareil.
+void journaliserErreurFluxSession(Object erreur, [StackTrace? _]) {
+  final String type = erreur.runtimeType.toString();
+  journalDev('Flux de session : erreur ignoree ($type).');
+  Supervision.miette(
+    categorie: 'session',
+    message: 'flux_auth_erreur_ignoree',
+    donnees: <String, Object?>{'type': type},
+  );
+}
+
 /// La source reelle : Supabase.
 class SourceSessionSupabase implements SourceSession {
   /// Cree la source a partir d'un client Supabase.
@@ -46,7 +64,17 @@ class SourceSessionSupabase implements SourceSession {
   Stream<SessionState> etats() async* {
     yield await _resoudre(_client.auth.currentSession);
 
-    await for (final AuthState evenement in _client.auth.onAuthStateChange) {
+    // L1-SESSION (audit A1, P0-A, 03/12/2026) : `onAuthStateChange` porte
+    // aussi des ERREURS (un echange de lien en echec, `notifyException`), et
+    // il les rejoue a tout nouvel abonne (`ReplaySubject`). Sans ce filtre,
+    // la premiere erreur terminait ce generateur : plus aucune connexion
+    // n'etait vue, le code accepte par le serveur laissait l'ecran sur
+    // « Lien envoye », et le code retape etait refuse. L'erreur est
+    // journalisee, le flux continue.
+    await for (final AuthState evenement
+        in _client.auth.onAuthStateChange.handleError(
+          journaliserErreurFluxSession,
+        )) {
       yield await _resoudre(evenement.session);
     }
   }
