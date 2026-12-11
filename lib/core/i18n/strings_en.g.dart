@@ -52982,6 +52982,8 @@ extension on TraductionsEn {
 			'historiqueSeances.partiel' => 'Present for part of it',
 			'historiqueSeances.absent' => 'Absent',
 			'historiqueSeances.inconnu' => 'Attendance not known yet',
+			_ => null,
+		} ?? switch (path) {
 			'historiqueSeances.sansPoint' => 'End-of-session check not done yet',
 			'historiqueSeances.arret' => ({required Object page}) => 'The class stopped at page ${page}',
 			'historiqueSeances.ecoute' => 'Listened to on a passage already studied',

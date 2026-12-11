@@ -54133,6 +54133,8 @@ extension on TraductionsAr {
 			'historiqueSeances.partiel' => 'حضر جزءًا من الحصة',
 			'historiqueSeances.absent' => 'غائب',
 			'historiqueSeances.inconnu' => 'الحضور غير معروف بعد',
+			_ => null,
+		} ?? switch (path) {
 			'historiqueSeances.sansPoint' => 'ملخّص نهاية الحصة لم يُعَدّ بعد',
 			'historiqueSeances.arret' => ({required Object page}) => 'توقّف الفصل عند الصفحة ⁨${page}⁩',
 			'historiqueSeances.ecoute' => 'استُمع إليه في مقطع سبقت دراسته',

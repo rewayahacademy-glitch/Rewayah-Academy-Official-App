@@ -87720,6 +87720,8 @@ extension on Traductions {
 			'historiqueSeances.partiel' => 'Présent en partie',
 			'historiqueSeances.absent' => 'Absent',
 			'historiqueSeances.inconnu' => 'Présence pas encore connue',
+			_ => null,
+		} ?? switch (path) {
 			'historiqueSeances.sansPoint' => 'Point de fin de séance pas encore fait',
 			'historiqueSeances.arret' => ({required Object page}) => 'La classe s\'est arrêtée page ${page}',
 			'historiqueSeances.ecoute' => 'Écouté sur un passage déjà vu',
