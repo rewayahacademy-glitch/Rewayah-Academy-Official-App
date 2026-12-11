@@ -169,6 +169,9 @@ const Set<String> _destinationsAutorisees = <String>{
   '/comptable/tresorerie/paiements-familles',
   '/comptable/paiements/beneficiaires',
   '/compte/paiements-recus',
+  // GUIDE-PRIME (A2, 11/12/2026) : « une Classe à confier » ouvre l'équipe
+  // de la direction (la contrainte SQL l'admet déjà).
+  '/admin/equipe',
   // SALLE-2-ENTRETIEN : « Faisons connaissance » du candidat, les
   // candidatures de la direction.
   '/attente/entretien',

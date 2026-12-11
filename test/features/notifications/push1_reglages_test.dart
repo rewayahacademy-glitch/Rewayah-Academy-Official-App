@@ -444,6 +444,7 @@ void main() {
         '/comptable/tresorerie/paiements-familles',
         '/comptable/paiements/beneficiaires',
         '/compte/paiements-recus',
+        '/admin/equipe',
       ]) {
         expect(destinationNotificationAutorisee(d), isTrue, reason: d);
       }
