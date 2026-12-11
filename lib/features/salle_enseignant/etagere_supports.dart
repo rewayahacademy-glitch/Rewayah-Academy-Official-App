@@ -601,7 +601,10 @@ class _Fiche extends StatelessWidget {
             onPress: onRevenir,
           ),
         ),
-        Ecart.vMd,
+        // SALLE-1B : au telephone de 390, la fiche et ses deux actions tiennent
+        // dans la feuille du bas (60 % de l'ecran), « Afficher » compris, meme
+        // avec le lien « choisir le debut » : des ecarts serres.
+        Ecart.vXs,
         // Le nom et l'endroit de la classe, puis les actions : elles sont
         // toujours dans la vue, jamais sous un defilement interne
         // (DECISION-DEFILEMENT, 01/11/2026). La couverture et les notes
@@ -617,7 +620,7 @@ class _Fiche extends StatelessWidget {
           page == null ? support.detail : t.salle.etagere.reprise(page: page),
           style: style(textes.bodySmall),
         ),
-        Ecart.vMd,
+        Ecart.vSm,
         // S03 : un seul texte, celui de l'etat reel (jamais les deux).
         if (partager != null || afficher != null) ...<Widget>[
           Text(
@@ -627,7 +630,7 @@ class _Fiche extends StatelessWidget {
             key: const ValueKey<String>('bibliotheque-etat-partage'),
             style: style(textes.bodySmall),
           ),
-          Ecart.vSm,
+          Ecart.vXs,
         ],
         if (partager != null) ...<Widget>[
           ActionPrincipale(
@@ -647,7 +650,7 @@ class _Fiche extends StatelessWidget {
             niveau: plein,
           ),
           if (aLaReprise && presenter != null) ...<Widget>[
-            Ecart.vSm,
+            Ecart.vXs,
             LienFleche(
               key: ValueKey<String>('bibliotheque-presenter-${support.id}'),
               libelle: t.salle.etagere.choisirDebut,
@@ -657,7 +660,7 @@ class _Fiche extends StatelessWidget {
         ] else if (afficher != null)
           Text(t.salle.etagere.nonPartageable, style: style(textes.bodySmall)),
         if (afficher != null) ...<Widget>[
-          Ecart.vLg,
+          Ecart.vSm,
           ActionPrincipale(
             key: ValueKey<String>('bibliotheque-afficher-${support.id}'),
             libelle: t.salle.etagere.afficher,

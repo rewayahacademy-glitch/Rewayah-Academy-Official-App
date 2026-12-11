@@ -415,8 +415,10 @@ class ChiffresRoulants extends StatelessWidget {
             AnimatedSwitcher(
               key: ValueKey<int>(n - i),
               duration: duree,
-              switchInCurve: AppMouvement.entree,
-              switchOutCurve: AppMouvement.sortie,
+              // Courbe symetrique pour l'entrant et le sortant : a chaque
+              // instant leurs decalages se completent (une case entiere).
+              switchInCurve: Curves.easeInOut,
+              switchOutCurve: Curves.easeInOut,
               // SALLE-1B (B03) : l'ancien chiffre monte et sort de sa case
               // pendant que le nouveau y monte du dessous ; a chaque instant
               // ils sont separes d'une case entiere, jamais l'un sur l'autre.

@@ -56,12 +56,13 @@ ParticipantSalle _personneScene(
   String role, {
   required bool local,
   bool camera = true,
+  bool micro = false,
 }) => ParticipantSalle(
   identite: id,
   nom: '',
   role: role,
   estLocal: local,
-  micro: false,
+  micro: micro,
   camera: camera,
   parle: false,
   qualite: QualiteLien.bonne,
@@ -83,6 +84,7 @@ List<Override> surchargesScene(
   String role,
   FauxMoteurSalle moteur, {
   bool differee = false,
+  InterfaceMode mode = InterfaceMode.standard,
 }) => <Override>[
   sourceSessionProvider.overrideWithValue(
     FausseSourceSession(
@@ -97,6 +99,7 @@ List<Override> surchargesScene(
         profileId: profilScene(role),
         accountStatus: AccountStatus.active,
         lectureProfil: LectureProfil.presente,
+        interfaceMode: mode,
       ),
     ),
   ),
@@ -146,12 +149,29 @@ List<Override> surchargesScene(
 ];
 
 /// La classe : l'enseignant, deux eleves, et la personne devant l'ecran.
-List<ParticipantSalle> classeScene(String role, {bool seul = false}) {
+List<ParticipantSalle> classeScene(
+  String role, {
+  bool seul = false,
+  bool? cameraMoi,
+  bool microMoi = false,
+}) {
   final String moi = profilScene(role);
   return <ParticipantSalle>[
     if (!seul) ...<ParticipantSalle>[
-      _personneScene('t1', 'teacher', local: moi == 't1'),
-      _personneScene('e1', 'student', local: moi == 'e1'),
+      _personneScene(
+        't1',
+        'teacher',
+        local: moi == 't1',
+        camera: moi == 't1' ? (cameraMoi ?? true) : true,
+        micro: moi == 't1' && microMoi,
+      ),
+      _personneScene(
+        'e1',
+        'student',
+        local: moi == 'e1',
+        camera: moi == 'e1' ? (cameraMoi ?? true) : true,
+        micro: moi == 'e1' && microMoi,
+      ),
       _personneScene('e2', 'student', local: false),
     ],
     if (seul || (moi != 't1' && moi != 'e1'))
@@ -169,6 +189,9 @@ Future<FauxMoteurSalle> monterScene(
   bool cameraSeul = true,
   bool differee = false,
   bool mouvementReduit = false,
+  bool? cameraMoi,
+  bool microMoi = false,
+  InterfaceMode mode = InterfaceMode.standard,
 }) async {
   fixerVueCapture(tester, taille, 1);
   if (mouvementReduit) {
@@ -181,8 +204,9 @@ Future<FauxMoteurSalle> monterScene(
   await tester.pumpWidget(
     hoteCapture(
       const SallePage(seanceId: seanceScene),
-      surcharges: surchargesScene(role, moteur, differee: differee),
+      surcharges: surchargesScene(role, moteur, differee: differee, mode: mode),
       themeMode: theme,
+      interfaceMode: mode,
     ),
   );
   await tester.pumpAndSettle();
@@ -190,7 +214,7 @@ Future<FauxMoteurSalle> monterScene(
       ? <ParticipantSalle>[
           _personneScene(profilScene(role), role, local: true, camera: cameraSeul),
         ]
-      : classeScene(role);
+      : classeScene(role, cameraMoi: cameraMoi, microMoi: microMoi);
   moteur.publier(classe);
   moteur.publierQualite(QualiteLien.bonne);
   await tester.pumpAndSettle();
