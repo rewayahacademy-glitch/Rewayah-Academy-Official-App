@@ -25,8 +25,14 @@ import '../capture/outil_capture.dart';
 import 'harnais.dart' show FauxMoteurSalle;
 import 'salle_chrono.dart';
 
-/// La fin prevue de la seance de demonstration (heure du serveur).
-final DateTime finDemo = DateTime.utc(2026, 12, 11, 18);
+/// La fin prevue de la seance de demonstration (heure du serveur) : demain,
+/// a l'heure pleine. La veille de fermeture compte sur l'horloge reelle de
+/// l'appareil (`heureServeurSurAppareil`) : une date fixe faisait echouer les
+/// tests des que l'heure reelle la depassait (11/12/2026, 18 h UTC).
+final DateTime finDemo = () {
+  final DateTime n = DateTime.now().toUtc().add(const Duration(days: 1));
+  return DateTime.utc(n.year, n.month, n.day, n.hour);
+}();
 
 /// L'heure de la coupure : quinze minutes apres la fin prevue.
 final DateTime coupureDemo = finDemo.add(const Duration(minutes: 15));
