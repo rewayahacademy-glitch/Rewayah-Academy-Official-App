@@ -22,6 +22,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/import_inscriptions/accueil_inscrits.dart';
 import '../../core/import_inscriptions/port_reclamation_preinscription.dart';
+import '../../core/mouvement/bascule_etat.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/deconnexion.dart';
 import '../../core/session/session_controleur.dart';
@@ -271,22 +272,26 @@ class EtatReclamationVue extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     void reessayer() => ref.read(accueilInscritsProvider.notifier).reessayer();
-    return switch (etat) {
-      AccueilEnEchec() => EtatSysteme(
-        key: echecKey,
-        nature: NatureEtat.echecServeur,
-        titre: t.accueilInscrits.echecTitre,
-        phrase: t.accueilInscrits.echecPhrase,
-        onAction: reessayer,
-        libelleSecondaire: t.inscription.seDeconnecter,
-        onSecondaire: () => unawaited(seDeconnecter(context, ref)),
-      ),
-      AccueilHorsLigne() => EtatSysteme.sansDonnees(
-        key: horsLigneKey,
-        quoi: t.accueilInscrits.sansDonnees,
-        onAction: reessayer,
-      ),
-      _ => const Skeleton.liste(key: chargementKey),
-    };
+    // R-35 : verification, echec, hors ligne : un fondu court entre les trois.
+    return BasculeEtat(
+      etat: etat.runtimeType,
+      child: switch (etat) {
+        AccueilEnEchec() => EtatSysteme(
+          key: echecKey,
+          nature: NatureEtat.echecServeur,
+          titre: t.accueilInscrits.echecTitre,
+          phrase: t.accueilInscrits.echecPhrase,
+          onAction: reessayer,
+          libelleSecondaire: t.inscription.seDeconnecter,
+          onSecondaire: () => unawaited(seDeconnecter(context, ref)),
+        ),
+        AccueilHorsLigne() => EtatSysteme.sansDonnees(
+          key: horsLigneKey,
+          quoi: t.accueilInscrits.sansDonnees,
+          onAction: reessayer,
+        ),
+        _ => const Skeleton.liste(key: chargementKey),
+      },
+    );
   }
 }
