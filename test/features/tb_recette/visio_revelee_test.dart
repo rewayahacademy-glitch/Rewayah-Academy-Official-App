@@ -122,14 +122,16 @@ void main() {
         if (role != RoleSeance.enseignant) {
           final List<String> ordre = <String>[
             micro,
-            t.salle.cameraAllumee,
+            // SALLE-1B (B05) : l'enfant n'a que le micro et quitter.
+            if (role != RoleSeance.guidee) t.salle.cameraAllumee,
             t.salle.quitter,
           ];
           final List<double> x = <double>[
             for (final String l in ordre) tester.getCenter(_bouton(l)).dx,
           ];
-          expect(x[0], lessThan(x[1]));
-          expect(x[1], lessThan(x[2]));
+          for (int i = 1; i < x.length; i++) {
+            expect(x[i - 1], lessThan(x[i]));
+          }
         }
         expect(find.byTooltip(micro), findsWidgets);
         expect(_question, findsNothing);

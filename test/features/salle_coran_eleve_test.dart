@@ -45,6 +45,7 @@ import '../support/garde_interface.dart';
 import '../support/harnais.dart';
 import '../support/mushaf_15l.dart'
     show chargerPoliceMadina15, surchargesMadina15;
+import '../support/scene_salle.dart' show commandesVisibles;
 import '../teaching_core/e/faux/faux_classe.dart';
 
 AccesSalle _acces(String role) => AccesSalle(
@@ -204,6 +205,9 @@ Future<FauxMoteurSalle> _monterEleve(
 /// DYNAMIQUE-CHRONO-1 : en portrait, le coin de l'ecran est la rangee
 /// reservee de la Dynamique chrono ; le toucher se fait juste dessous.
 Future<void> _toucher(WidgetTester tester) async {
+  // SALLE-1B : un toucher efface des commandes visibles ; on ne touche que
+  // pour les ramener quand elles sont cachees.
+  if (commandesVisibles(tester)) return;
   final Finder rangee = find.byKey(TelephonePleinEcran.cleRangeeChrono);
   final double haut = rangee.evaluate().isEmpty
       ? 0
@@ -334,9 +338,19 @@ void main() {
                   find.byKey(TelephonePleinEcran.cleRangeeChrono),
                 );
                 final Rect page = tester.getRect(_page);
-                expect(page.width, moreOrLessEquals(taille.width));
-                expect(page.top, moreOrLessEquals(rangee.bottom));
-                expect(page.bottom, moreOrLessEquals(taille.height));
+                // SALLE-1B (T02, T03) : en portrait la page se pose ENTRE la
+                // rangee du haut (vignette, zoom) et la barre d'appel, ces
+                // places restant reservees quand elles s'effacent : aucune
+                // ligne de versets n'est jamais couverte.
+                expect(page.width, lessThanOrEqualTo(taille.width + 0.5));
+                expect(page.top, greaterThanOrEqualTo(rangee.bottom - 0.5));
+                expect(page.bottom, lessThan(taille.height));
+                if (_dock.evaluate().isNotEmpty) {
+                  expect(
+                    page.bottom,
+                    lessThanOrEqualTo(tester.getRect(_dock).top + 0.5),
+                  );
+                }
                 verifierSansChevauchement(tester, <Finder>[
                   find.byKey(TelephonePleinEcran.cleRangeeChrono),
                   _page,
@@ -518,7 +532,9 @@ void main() {
         ', ligne ${ligne.width.toStringAsFixed(0)} x '
         '${ligne.height.toStringAsFixed(1)}',
       );
-      expect(ligne.width, closeTo(lignes[taille.width]!, toleranceGarde));
+      // SALLE-1B : la page se pose entre ses rangees (rien ne la couvre), la
+      // ligne perd au plus 20 % de sa largeur d'avant.
+      expect(ligne.width, greaterThanOrEqualTo(lignes[taille.width]! * 0.8));
     });
   }
 

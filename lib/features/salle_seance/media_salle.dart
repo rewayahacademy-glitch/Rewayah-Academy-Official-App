@@ -163,6 +163,7 @@ class PorteeMediaSalle extends InheritedWidget {
     this.pageEnErreur = false,
     this.cadre,
     this.identiteRecitant,
+    this.identiteMoi,
     super.key,
   });
 
@@ -186,6 +187,10 @@ class PorteeMediaSalle extends InheritedWidget {
   /// mode Document ou Tableau ; la bande de cote de l'eleve le montre apres
   /// l'enseignant.
   final String? identiteRecitant;
+
+  /// SALLE-1B : l'identite de la personne devant l'ecran, pour son temoin du
+  /// micro (barres de voix) ; `null` : pas de temoin vivant.
+  final String? identiteMoi;
 
   /// Directeur, 26/10/2026 : la photo du profil montre dans la vignette
   /// (URL signee), quand la camera est fermee ; `null` : les initiales.

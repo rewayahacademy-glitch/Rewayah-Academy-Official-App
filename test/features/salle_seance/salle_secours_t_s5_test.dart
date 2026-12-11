@@ -4,13 +4,10 @@
 // `cl7_{09,05,10}_acces_retire_*`.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/widgets/pressable.dart';
-import 'package:rewayah_academy/core/widgets/status_pill.dart';
 import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
 
 import '../../capture/outil_capture.dart';
@@ -39,7 +36,6 @@ const _Taille _petite = _Taille(
   EdgeInsets.zero,
 );
 
-const String _texteCamera = 'Caméra désactivée pour ce profil.';
 const String _poursuit = 'La séance se poursuit.';
 const String _accesRetire = 'Votre accès à cette séance a pris fin.';
 
@@ -79,164 +75,11 @@ Future<void> _monter(
   await tester.pump(const Duration(milliseconds: 300));
 }
 
-final Finder _statut = find.byKey(
-  const ValueKey<String>('statut-camera-interdite'),
-);
 final Finder _dock = find.byKey(const ValueKey<String>('dock-seance'));
 
-/// Le bouton Camera du dock : icone seule (standard des commandes d'appel,
-/// 24/10/2026), « Camera allumee » en infobulle quand la camera est allumee.
-Finder get _boutonCamera =>
-    find.descendant(of: _dock, matching: find.byTooltip('Caméra allumée'));
-
 void main() {
-  group('P10 camera interdite', () {
-    for (final _Taille taille in _tailles) {
-      testWidgets('ES ${taille.nom} : pas de bouton, statut non tappable', (
-        WidgetTester tester,
-      ) async {
-        await _monter(
-          tester,
-          RoleSeance.eleve,
-          EtatDemoSalle.cameraInterdite,
-          taille: taille,
-        );
-        expect(tester.takeException(), isNull);
-        expect(_boutonCamera, findsNothing);
-        expect(_statut, findsOneWidget);
-        expect(find.text(_texteCamera), findsOneWidget);
-        // Non interactif : aucun Pressable, ton neutre.
-        expect(
-          find.descendant(of: _statut, matching: find.byType(Pressable)),
-          findsNothing,
-        );
-        expect(
-          find.ancestor(of: _statut, matching: find.byType(Pressable)),
-          findsNothing,
-        );
-        // Texte d'etat discret (correction T-S6) : aucune pilule, hors du
-        // dock, au-dessus de lui (une ligne : captures TS6, vraies polices).
-        expect(
-          find.descendant(of: _statut, matching: find.byType(StatusPill)),
-          findsNothing,
-        );
-        expect(find.descendant(of: _dock, matching: _statut), findsNothing);
-        expect(
-          tester.getBottomLeft(_statut).dy,
-          lessThanOrEqualTo(tester.getTopLeft(_dock).dy),
-        );
-        // Taper le statut ne sort pas et ne leve rien.
-        await tester.tap(find.text(_texteCamera), warnIfMissed: false);
-        await tester.pump();
-        expect(_sorties, 0);
-        expect(tester.takeException(), isNull);
-      });
-    }
-
-    testWidgets('ES : lu par le lecteur d\'ecran, sans action', (
-      WidgetTester tester,
-    ) async {
-      final SemanticsHandle poignee = tester.ensureSemantics();
-      await _monter(tester, RoleSeance.eleve, EtatDemoSalle.cameraInterdite);
-      final SemanticsNode noeud = tester.getSemantics(find.text(_texteCamera));
-      expect(noeud.label, _texteCamera);
-      expect(noeud.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
-      poignee.dispose();
-    });
-
-    testWidgets('ES : le statut est au-dessus du dock a 390', (
-      WidgetTester tester,
-    ) async {
-      await _monter(tester, RoleSeance.eleve, EtatDemoSalle.cameraInterdite);
-      expect(
-        tester.getBottomLeft(_statut).dy,
-        lessThanOrEqualTo(tester.getTopLeft(_dock).dy),
-      );
-    });
-
-    // Standard des commandes d'appel (24/10/2026) : la pilule est centree et
-    // le statut la surplombe, centre sur elle (plus aligne sur son debut).
-    testWidgets('ES 1440 : le statut est centre sur la pilule du dock', (
-      WidgetTester tester,
-    ) async {
-      await _monter(
-        tester,
-        RoleSeance.eleve,
-        EtatDemoSalle.cameraInterdite,
-        taille: _tailles.last,
-      );
-      expect(
-        tester.getCenter(_statut).dx,
-        moreOrLessEquals(tester.getCenter(_dock).dx),
-      );
-    });
-
-    // Texte 200 % aux trois tailles, reflow 320 a 100 % (W2 1.4.10) et
-    // 320 a 200 % sur une hauteur longue (precedent revue CL-R).
-    for (final (_Taille taille, double zoom) in <(_Taille, double)>[
-      (_petite, 2),
-      (_tailles[1], 2),
-      (_tailles[2], 2),
-      (const _Taille('320x640@1', Size(320, 640), 1, EdgeInsets.zero), 1),
-      (const _Taille('320x1400@1', Size(320, 1400), 1, EdgeInsets.zero), 2),
-    ]) {
-      testWidgets('ES ${taille.nom} zoom $zoom : aucun debordement', (
-        WidgetTester tester,
-      ) async {
-        await _monter(
-          tester,
-          RoleSeance.eleve,
-          EtatDemoSalle.cameraInterdite,
-          taille: taille,
-          echelleTexte: zoom,
-        );
-        expect(tester.takeException(), isNull);
-        expect(_statut, findsOneWidget);
-      });
-    }
-
-    for (final _Taille taille in _tailles) {
-      testWidgets('IG ${taille.nom} : ni bouton ni explication', (
-        WidgetTester tester,
-      ) async {
-        await _monter(
-          tester,
-          RoleSeance.guidee,
-          EtatDemoSalle.cameraInterdite,
-          taille: taille,
-        );
-        expect(tester.takeException(), isNull);
-        expect(_boutonCamera, findsNothing);
-        expect(_statut, findsNothing);
-        expect(find.text(_texteCamera), findsNothing);
-      });
-    }
-
-    testWidgets('ES camera autorisee (standard des commandes d\'appel) : '
-        'bouton, pas de statut', (WidgetTester tester) async {
-      await _monter(tester, RoleSeance.eleve, EtatDemoSalle.repos);
-      expect(_boutonCamera, findsOneWidget);
-      expect(_statut, findsNothing);
-    });
-
-    testWidgets('EN : jamais de statut camera', (WidgetTester tester) async {
-      await _monter(
-        tester,
-        RoleSeance.enseignant,
-        EtatDemoSalle.repos,
-        taille: _tailles.last,
-      );
-      expect(_statut, findsNothing);
-      expect(
-        DonneesSeanceDemo.vue(
-          RoleSeance.enseignant,
-          EtatDemoSalle.cameraInterdite,
-        ).texteCameraInterdite,
-        isNull,
-      );
-    });
-  });
-
+  // SALLE-1B : « Camera desactivee pour ce profil. » n'existe plus (texte d'etat
+  // interne) ; le bouton de la camera n'est simplement pas rendu.
   group('P11 seance prolongee', () {
     for (final RoleSeance role in <RoleSeance>[
       RoleSeance.eleve,

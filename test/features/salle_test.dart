@@ -640,7 +640,9 @@ void main() {
         mode: InterfaceMode.enfant,
       );
 
-      expect(_commande(t.salle.ouvrirCamera), findsOneWidget);
+      // SALLE-1B (B05) : l'enfant en Interface guidee n'a que le micro et
+      // quitter, meme avec la camera autorisee.
+      expect(_commande(t.salle.ouvrirCamera), findsNothing);
     });
 
     testWidgets(
@@ -2647,27 +2649,55 @@ void main() {
         expect(moteur.echecsSignales, hasLength(1));
       });
 
-      testWidgets('(e) le son recu bloque par le navigateur : « Activer le '
-          'son » apparait, le toucher le relance, et l annonce disparait', (
+      testWidgets('(e) SALLE-1B T01 : le son bloque ne montre plus aucune '
+          'carte ; le premier toucher le relance en silence', (
         WidgetTester tester,
       ) async {
         final FauxMoteurSalle moteur = FauxMoteurSalle();
         await _monterSalle(tester, surcharges: surcharges(moteur));
         expect(find.byKey(SallePage.sonBloqueKey), findsNothing);
 
+        // Le navigateur dit « bloque » (canPlaybackAudio faux sur Safari) :
+        // ni carte, ni texte « Le son est coupe par le navigateur ».
         moteur.bloquerSon(bloque: true);
         await tester.pumpAndSettle();
+        expect(find.byKey(SallePage.sonBloqueKey), findsNothing);
+        expect(find.text(t.salle.sonBloque), findsNothing);
 
-        expect(find.byKey(SallePage.sonBloqueKey), findsOneWidget);
-        expect(find.text(t.salle.sonBloque), findsOneWidget);
-        expect(find.text(t.salle.activerSon), findsOneWidget);
-
-        await tester.tap(find.text(t.salle.activerSon));
+        // Un toucher n'importe ou : le son est relance, sans rien montrer.
+        await tester.tapAt(const Offset(200, 300));
         await tester.pumpAndSettle();
-
         expect(moteur.activationsSon, 1);
         expect(find.byKey(SallePage.sonBloqueKey), findsNothing);
-        expect(find.text(t.salle.activerSon), findsNothing);
+        expect(find.byKey(SallePage.activerSonKey), findsNothing);
+      });
+
+      testWidgets('(e2) SALLE-1B T01 : le son reellement muet apres le '
+          'toucher : une pastille d\'icone seule, hors du texte ; elle part '
+          'quand le son passe', (WidgetTester tester) async {
+        final FauxMoteurSalle moteur = FauxMoteurSalle()
+          ..activerSonDebloque = false;
+        await _monterSalle(tester, surcharges: surcharges(moteur));
+        moteur.bloquerSon(bloque: true);
+        await tester.pumpAndSettle();
+        expect(find.byKey(SallePage.sonBloqueKey), findsNothing);
+
+        await tester.tapAt(const Offset(200, 300));
+        await tester.pumpAndSettle();
+        // Toujours muet apres le geste : l'avis se montre, petit.
+        expect(find.byKey(SallePage.sonBloqueKey), findsOneWidget);
+        expect(find.text(t.salle.sonBloque), findsNothing);
+        final Size taille = tester.getSize(
+          find.byKey(SallePage.activerSonKey),
+        );
+        expect(taille.width, lessThanOrEqualTo(64));
+        expect(taille.height, lessThanOrEqualTo(64));
+
+        // Le son passe enfin : l'avis disparait.
+        moteur.activerSonDebloque = true;
+        await tester.tap(find.byKey(SallePage.activerSonKey));
+        await tester.pumpAndSettle();
+        expect(find.byKey(SallePage.sonBloqueKey), findsNothing);
       });
 
       // Directeur, 12/11/2026 au soir : le meme compte deja dans la salle sur
@@ -5285,7 +5315,12 @@ void main() {
           final double haut = tester
               .getRect(find.byKey(TelephonePleinEcran.cleRangeeChrono))
               .bottom;
-          expect(canevas, Rect.fromLTRB(0, haut, taille.width, taille.height));
+          // SALLE-1B : la feuille se pose entre la capsule et la barre ; elle
+          // ne couvre plus rien, ni n'est couverte.
+          expect(canevas.left, 0);
+          expect(canevas.right, taille.width);
+          expect(canevas.top, greaterThanOrEqualTo(haut));
+          expect(canevas.bottom, lessThan(taille.height));
         } else {
           final Rect centre = tester.getRect(
             find.byKey(SalleOrdinateur.cleCentre),
@@ -5623,8 +5658,8 @@ void main() {
       const Size(1366, 768),
       const Size(390, 844),
     ]) {
-      testWidgets('${taille.width.toInt()} px : un glisser l emmene au coin '
-          'oppose', (WidgetTester tester) async {
+      testWidgets('${taille.width.toInt()} px : portrait, la vignette garde sa '
+          'place dans la rangee du haut (SALLE-1B)', (WidgetTester tester) async {
         tester.view.physicalSize = taille;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
@@ -5672,10 +5707,18 @@ void main() {
         );
         await tester.pumpAndSettle();
         final Rect apres = tester.getRect(vignette);
-        expect(apres.center.dx, lessThan(taille.width / 2));
-        expect(apres.center.dy, greaterThan(taille.height / 2));
-        // Aimantee au coin : a 16 du bord.
-        expect(apres.left, closeTo(16, 0.5));
+        if (taille.width > taille.height) {
+          // Sur les cotes (paysage), les deux coins libres des bandes restent.
+          expect(apres.center.dx, lessThan(taille.width / 2));
+          expect(apres.center.dy, greaterThan(taille.height / 2));
+          expect(apres.left, closeTo(16, 0.5));
+        } else {
+          // SALLE-1B (T02) : en portrait la page se pose entre ses rangees ; les
+          // coins du bas et de gauche tomberaient sur le texte ou la barre :
+          // la vignette reste dans la rangee du haut, a la fin.
+          expect(apres.center.dx, greaterThan(taille.width / 2));
+          expect(apres.center.dy, lessThan(taille.height / 4));
+        }
       });
     }
   });
@@ -5828,8 +5871,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(_croixRanger), findsOneWidget);
+      // SALLE-1B (T07) : plus de croix muette ; la ligne a son nom.
       expect(
-        find.bySemanticsLabel(t.salle.seance.rangement.ranger),
+        find.descendant(
+          of: find.byKey(_croixRanger),
+          matching: find.text(t.salle.seance.rangement.rangerSupport),
+        ),
         findsOneWidget,
       );
 

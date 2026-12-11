@@ -159,7 +159,6 @@ void main() {
         for (final String bouton in <String>[
           // ETATS-BTN-1 : le mot d'etat des deux bascules.
           'Micro ouvert',
-          'Caméra allumée',
           'Quitter',
         ]) {
           expect(_bouton(bouton), findsOneWidget, reason: bouton);
@@ -185,8 +184,8 @@ void main() {
                 .evaluate())
           (e.renderObject! as RenderBox).size,
       ];
-      // TB-2 : Micro, Camera, Quitter.
-      expect(tailles, hasLength(3));
+      // SALLE-1B (B05) : Micro et Quitter seuls.
+      expect(tailles, hasLength(2));
       for (final Size s in tailles) {
         expect(s, tailles.first);
         expect(s.width, s.height);
@@ -304,7 +303,8 @@ void main() {
         tester.getRect(trouves.at(i)),
     ]..sort((Rect a, Rect b) => a.left.compareTo(b.left));
     // TB-2 : Micro, Camera, Quitter (Agrandir a quitte la barre).
-    expect(disques.length, 3);
+    // SALLE-1B (B05) : Micro et Quitter seuls pour l'enfant.
+    expect(disques.length, 2);
     // Un ecart de 16 entre deux boutons (bureau), sans aucun mot dessous.
     for (int i = 1; i < disques.length; i++) {
       expect(disques[i].left - disques[i - 1].right, closeTo(16, 0.5));

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -341,6 +342,22 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
     _montrer();
   }
 
+  /// SALLE-1B : les contacts poses SUR une commande (bouton, vignette) : un
+  /// toucher sur une commande ne l'efface pas (voir [MasqueAuToucher]).
+  final Set<int> _surCommandes = <int>{};
+
+  void _noterCommande(PointerDownEvent e) => _surCommandes.add(e.pointer);
+
+  /// SALLE-1B (SPEC §0, directeur : « il faut faire en sorte qu'elle disparaisse
+  /// au clique ») : un toucher sur le CONTENU efface les commandes tout de
+  /// suite, au lieu de seulement les laisser disparaitre au delai. Jamais
+  /// quand elles sont retenues (panneau ouvert, lecteur d'ecran, clavier).
+  void masquerParToucher() {
+    if (!mounted || !_visibles || _toujoursVisibles(context)) return;
+    setState(() => _visibles = false);
+    _synchroniserBarre();
+  }
+
   /// Fin du geste : le delai repart.
   void _surFinContact(PointerEvent evenement) {
     _contacts.remove(evenement.pointer);
@@ -456,7 +473,9 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
             duration: Mouvement.reduit(context)
                 ? Duration.zero
                 : Mouvement.moyen,
-            child: commandes,
+            // SALLE-1B : note les contacts qui tombent sur une commande (rien
+            // pour une zone vide : `deferToChild`).
+            child: Listener(onPointerDown: _noterCommande, child: commandes),
           ),
         ),
       ),
@@ -579,4 +598,72 @@ class _MargeCommandes extends InheritedWidget {
   @override
   bool updateShouldNotify(_MargeCommandes ancien) =>
       ancien.marge != marge || ancien.recouvrement != recouvrement;
+}
+
+/// SALLE-1B : pose sur le contenu d'un [CommandesMasquables] : un TOUCHER bref
+/// (sans glissement : tourner la page, pincer ne changent rien) fait disparaitre
+/// les commandes visibles, tout de suite ; le toucher suivant les ramene.
+/// Sans effet hors de [CommandesMasquables], ou quand [actif] est faux (le
+/// pointeur de l'enseignant tient le toucher).
+class MasqueAuToucher extends StatefulWidget {
+  /// Cree la zone.
+  const MasqueAuToucher({required this.child, this.actif = true, super.key});
+
+  /// Le contenu touche.
+  final Widget child;
+
+  /// Faux : le toucher ne masque rien.
+  final bool actif;
+
+  @override
+  State<MasqueAuToucher> createState() => _MasqueAuToucherState();
+}
+
+class _MasqueAuToucherState extends State<MasqueAuToucher> {
+  int? _pointeur;
+  Offset _depart = Offset.zero;
+  bool _visibleAvant = false;
+  int _contacts = 0;
+
+  void _bas(PointerDownEvent e) {
+    _contacts++;
+    // Le premier doigt seulement (un pincement n'est pas un toucher), et
+    // l'etat d'AVANT ce toucher (il fait revenir les commandes cachees).
+    if (_contacts > 1) {
+      _pointeur = null;
+      return;
+    }
+    _pointeur = e.pointer;
+    _depart = e.position;
+    _visibleAvant = CommandesMasquables.visiblesDe(context);
+  }
+
+  void _haut(PointerUpEvent e) {
+    _contacts = _contacts > 0 ? _contacts - 1 : 0;
+    final bool bref =
+        e.pointer == _pointeur && (e.position - _depart).distance <= kTouchSlop;
+    _pointeur = null;
+    if (!widget.actif || !_visibleAvant || !bref) return;
+    context
+        .findAncestorStateOfType<_CommandesMasquablesState>()
+        ?.masquerParToucher();
+  }
+
+  void _annule(PointerCancelEvent e) {
+    _contacts = _contacts > 0 ? _contacts - 1 : 0;
+    _pointeur = null;
+    context
+        .findAncestorStateOfType<_CommandesMasquablesState>()
+        ?._surCommandes
+        .remove(e.pointer);
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    behavior: HitTestBehavior.translucent,
+    onPointerDown: _bas,
+    onPointerUp: _haut,
+    onPointerCancel: _annule,
+    child: widget.child,
+  );
 }

@@ -51,6 +51,12 @@ enum TonAppel {
   /// [quitter] seul.
   coupe,
 
+  /// SALLE-1B (T04, pilote du 10/12/2026, tablette du directeur) : la camera
+  /// ETEINTE se lit comme un etat coupe, jamais comme un bouton actif : rouge
+  /// d'alerte, icone barree (choisie par l'appelant). Le micro garde son
+  /// violet de fermeture (`docs/current/REFONTE-ESPACES/salle/SPEC.md` §4).
+  eteint,
+
   /// Ouvert (tableau) : rempli de la couleur primaire.
   ouvert,
 
@@ -147,6 +153,7 @@ class BoutonIcone extends StatelessWidget {
     final AppColorPair plein = switch (tonAppel) {
       TonAppel.actif => palette.boutonAppelActif,
       TonAppel.coupe => AppPalette.claire().surfacePrimary,
+      TonAppel.eteint => AppPalette.claire().surfaceAlert,
       TonAppel.quitter => AppPalette.claire().surfaceAlert,
       TonAppel.ouvert => palette.surfacePrimary,
     };
