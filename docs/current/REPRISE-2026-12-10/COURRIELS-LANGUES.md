@@ -7,10 +7,12 @@ Ce document dit ce qui est fait, ce qui reste, et ce qui n'est **pas** touché.
 
 - Rien n'est prouvé en production : le code est sur la branche `claude/courriels-sans-traduction`, non fusionnée,
   aucun courriel réel n'a été envoyé avec ce changement.
-- Le relevé du 04/12 (70 / 69 / 55 / 48) est resté vrai pour le fond, mais les quatre « refus_* » comptés comme
-  manquants en anglais ne sont pas des modèles : ce sont des clés de données de `admission_refusee`, déjà écrites
-  (table `REFUS_ADMISSION`, désormais présente aussi en anglais). Les modèles manquants en anglais étaient 15.
-- **Espagnol et portugais : aucun modèle écrit dans ce lot.** Ils restent à 48 des 70 modèles du français, et
+- Le relevé du 04/12 (70 / 69 / 55 / 48) ne se retrouve pas dans le code de `main` au 11/12 : le décompte réel est
+  fr 63, ar 62, en 48, es 41, pt 41 (clés de `modeles`, `message_libre` et `nouvelles` comprises ; le relevé
+  comptait sans doute aussi les clés de textes fixes). Les écarts, eux, étaient justes : 15 modèles manquaient en
+  anglais, 1 en arabe. Les quatre « refus_* » ne sont pas des modèles mais des clés de données de
+  `admission_refusee`, déjà écrites (table `REFUS_ADMISSION`, ajoutée aussi en anglais).
+- **Espagnol et portugais : aucun modèle écrit dans ce lot.** Ils restent à 41 des 63 modèles du français, et
   les 22 autres partent en anglais (repli explicite, voir plus bas). C'est la consigne de repli du lot ; l'écriture
   de ces 44 textes (22 par langue) est une suite possible, à valider mot à mot.
 - La CI ne lance pas les tests Deno des courriels (`.github/workflows/ci.yml` n'exécute que `_shared/r2/` et
@@ -22,15 +24,17 @@ Ce document dit ce qui est fait, ce qui reste, et ce qui n'est **pas** touché.
 ## Inventaire des modèles par langue (avant / après)
 
 Registre : `supabase/functions/_shared/courriel/modeles_<langue>.ts` ; la référence est `modeles_fr.ts`
-(`MODELES`, hors `message_libre` et `nouvelles`, qui sont des messages libres).
+(`MODELES`).
 
 | Langue | Avant | Écrits dans ce lot | Après | Manque |
 | :--- | ---: | ---: | ---: | :--- |
-| fr | 70 (+ 2 libres) | 0 | 70 | rien |
-| en | 55 (+ 2 libres) | 15 | 70 | rien |
-| ar | 69 (+ 2 libres) | 1 | 70 | rien |
-| es | 48 (+ 2 libres) | 0 | 48 | 22 (repli anglais) |
-| pt | 48 (+ 2 libres) | 0 | 48 | 22 (repli anglais) |
+| fr | 63 | 0 | 63 | rien |
+| en | 48 | 15 | 63 | rien |
+| ar | 62 | 1 | 63 | rien |
+| es | 41 | 0 | 41 | 22 (repli anglais) |
+| pt | 41 | 0 | 41 | 22 (repli anglais) |
+
+(Décompte des clés de `modeles`, dont `message_libre` et `nouvelles`, qui existent dans chaque langue.)
 
 Modèles ajoutés en anglais (15) : `admission_precisions`, `admission_recue`, `admission_refusee`, `attente_candidat`,
 `compte_enseignant_valide`, `coordonnees_versement_changees`, `coordonnees_versement_validees`,
