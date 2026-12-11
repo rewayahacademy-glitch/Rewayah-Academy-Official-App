@@ -175,7 +175,7 @@ class _EtatCercleSelectionnable extends State<CercleSelectionnable>
                 shape: BoxShape.circle,
                 color: Color.lerp(clair, accent, tCouleur),
                 boxShadow: widget.ombre
-                    ? AppElevation.niveau1(palette.ombre)
+                    ? AppElevation.barreBasse(palette.ombre)
                     : null,
               ),
               child: SizedBox.square(

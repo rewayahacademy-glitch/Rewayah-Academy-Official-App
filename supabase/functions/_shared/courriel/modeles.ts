@@ -2,7 +2,9 @@
 // (COURRIELS-1 et 2). Les textes vivent un par langue : `modeles_fr.ts`
 // (reference), `modeles_en.ts`, `modeles_ar.ts`, `modeles_es.ts`,
 // `modeles_pt.ts`. Les outils communs sont dans `outils.ts`. Une langue non
-// ecrite part traduite du francais a l'envoi (traduction.ts).
+// ecrite prend le modele anglais, puis francais : jamais une traduction automatique
+// (R-09, 11/12/2026). Seuls les messages libres de la direction (`message_libre`,
+// `nouvelles`), ecrits par une personne dans une langue, se traduisent encore (traduction.ts).
 
 import { type Contenu, SITE } from './gabarit.ts'
 import { FRANCAIS, MODELES, RAISON } from './modeles_fr.ts'
@@ -25,10 +27,12 @@ export const LANGUES: Record<string, LangueEcrite> = {
 }
 
 /// Ce que le travailleur doit faire pour une ligne de la file : le contenu,
-/// et la langue d'ou le traduire si la langue demandee n'est pas ecrite.
+/// et la langue d'ou le traduire. Pour un courriel a modele, jamais : une langue
+/// sans modele prend l'anglais puis le francais (R-09).
 export interface Rendu {
   contenu: Contenu
   /// Langue source a traduire vers `langue` ; absente quand rien n'est a traduire.
+  /// Posee seulement pour un message libre de la direction ecrit dans une autre langue.
   traduireDepuis?: string
 }
 
@@ -41,12 +45,14 @@ export function rendre(l: Ligne, langue = 'fr'): Rendu {
   // Un message ecrit par la direction est dans sa langue d'ecriture.
   const libre = l.modele === 'message_libre' || l.modele === 'nouvelles'
   const source = libre && typeof d.langue_source === 'string' ? d.langue_source : 'fr'
-  const ecrite: LangueEcrite | undefined = libre ? LANGUES[source] ?? FRANCAIS : LANGUES[langue]
-  const fabrique: Fabrique | undefined = ecrite?.modeles[l.modele]
-  const base: LangueEcrite = fabrique !== undefined && ecrite !== undefined ? ecrite : FRANCAIS
-  const m = fabrique ?? FRANCAIS.modeles[l.modele]
+  // R-09 : langue du destinataire, sinon anglais, sinon francais. Le texte rendu garde la langue de son modele.
+  const ordre: string[] = libre ? [source, 'fr'] : [langue, 'en', 'fr']
+  const choix = ordre.find((x) => LANGUES[x]?.modeles[l.modele] !== undefined)
+  const base: LangueEcrite = choix ? LANGUES[choix] : FRANCAIS
+  const m = choix ? LANGUES[choix].modeles[l.modele] : undefined
   if (!m) throw new Error(`modele inconnu : ${l.modele}`)
-  const langueDuTexte = libre ? source : (fabrique !== undefined ? langue : 'fr')
+  // Un message libre garde la langue ecrite par la direction, meme inconnue du registre (il se traduit alors).
+  const langueDuTexte = libre ? source : (choix ?? 'fr')
   const c = avecGuide(l.modele, m(d), base)
   const jeton = typeof d.jeton_desinscription === 'string' ? d.jeton_desinscription : null
   // Les chrome (raison, desinscription) suivent la langue du texte rendu.
@@ -65,7 +71,7 @@ export function rendre(l: Ligne, langue = 'fr'): Rendu {
       ? `${SITE}/fr/courriels/desinscription?jeton=${encodeURIComponent(jeton)}`
       : undefined,
   }
-  return langueDuTexte === langue ? { contenu } : { contenu, traduireDepuis: langueDuTexte }
+  return libre && langueDuTexte !== langue ? { contenu, traduireDepuis: langueDuTexte } : { contenu }
 }
 
 export const modelesConnus = Object.keys(MODELES)

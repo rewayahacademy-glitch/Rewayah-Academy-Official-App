@@ -20,6 +20,11 @@ abstract final class AppDelais {
   /// declenche jamais le message.
   static const Duration chargementProlonge = Duration(seconds: 8);
 
+  /// MUSHAF-FLUIDE (10/12/2026) : apres un tour de page au doigt dans la
+  /// salle, le temps laisse a la page suivante pour arriver (partage de la
+  /// page, puis sa lecture) ; au-dela, la page partie revient a sa place.
+  static const Duration pageGlisseeSansReponse = Duration(seconds: 2);
+
   /// Au-dela, une requete sans reponse est tenue pour perdue : l'ecran passe a
   /// l'etat d'echec et propose de reessayer, une fois, jamais en boucle.
   ///

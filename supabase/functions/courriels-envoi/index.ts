@@ -77,8 +77,8 @@ Deno.serve(async (req) => {
         if ((await preparerAdresseInvitee(l.modele, l.donnees, l.a, liberation, l.langue)) === 'echec') {
           throw new Error('adresse invitee non preparee')
         }
-        // COURRIELS-2 : dans la langue du destinataire ; traduit du francais (ou de
-        // la langue d'ecriture de la direction) quand elle n'est pas ecrite.
+        // R-09 : dans la langue du destinataire, sinon l'anglais, puis le francais ; aucun courriel a modele
+        // n'est traduit automatiquement. Seul un message libre de la direction, ecrit dans une autre langue, l'est.
         const langue = l.langue ?? 'fr'
         const r = rendre({ modele: l.modele, categorie: l.categorie, donnees: l.donnees, essentielle: l.essentielle }, langue)
         const c = r.traduireDepuis

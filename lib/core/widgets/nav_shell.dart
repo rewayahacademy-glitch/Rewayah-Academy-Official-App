@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -1000,7 +999,7 @@ class _BarreFlottante extends StatelessWidget {
                 ),
               )
             : null,
-        boxShadow: AppElevation.niveau1(palette.ombre),
+        boxShadow: AppElevation.barreBasse(palette.ombre),
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -1109,7 +1108,7 @@ class _BarreFlottante extends StatelessWidget {
       // une meme matiere, sans contour ; le cou qui les relie en a le fond et
       // l'ombre, jamais la couleur de selection.
       matiere: palette.surfaceMatiere.background,
-      ombres: AppElevation.niveau1(palette.ombre),
+      ombres: AppElevation.barreBasse(palette.ombre),
       rapportDisque:
           MesuresCercle.compte.rondRepos / MesuresCercle.compte.rondChoisi,
       child: rangee,
@@ -1743,13 +1742,11 @@ class _CercleCompte extends StatelessWidget {
             ? () => onAller(destination.chemin)
             : () {
                 onHaloTouche?.call(etat);
-                unawaited(
-                  ouvrirFeuilleEnCeMoment(
-                    context,
-                    etat: etat,
-                    cheminCompte: destination.chemin,
-                    onAller: onAller,
-                  ),
+                toucherHalo(
+                  context,
+                  etat: etat,
+                  cheminCompte: destination.chemin,
+                  onAller: onAller,
                 );
               },
         libelleSemantique: etat == null
@@ -2432,20 +2429,17 @@ class PiedComptePanneau extends ConsumerWidget {
     );
 
     final List<EntreeAction> actions = <EntreeAction>[
+      // C7-BUGS 3 (directeur, 01/12/2026 : « le halo [...] ne mene nulle
+      // part ») : la premiere entree porte le titre du halo et y mene tout
+      // droit, alerte comprise : le Compte est l'entree suivante de ce menu,
+      // aucune feuille n'est utile ici (allerAuHalo).
       if (etat != null)
         EntreeAction(
-          libelle: t.nav.halo.enCeMoment,
+          libelle: etat.titre,
           icone: AppIcons.notifications,
           onChoix: () {
             onHaloTouche?.call(etat);
-            unawaited(
-              ouvrirFeuilleEnCeMoment(
-                context,
-                etat: etat,
-                cheminCompte: destination.chemin,
-                onAller: onAller,
-              ),
-            );
+            allerAuHalo(context, etat: etat, onAller: onAller);
           },
         ),
       EntreeAction(

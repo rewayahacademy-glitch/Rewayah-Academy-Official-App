@@ -264,6 +264,9 @@ void main() {
         await tester.pump();
         expect(moteur.dernierContenuPresente?.page, 43);
         expect(_pageLue(tester), 43);
+        // C7-BUGS 2 : pas d'eclair, la barre attend une vraie attente.
+        expect(find.byKey(PageCoranSalle.clePreparation), findsNothing);
+        await tester.pump(AppMouvement.delaiBarrePreparation);
         expect(find.byKey(PageCoranSalle.clePreparation), findsOneWidget);
         expect(find.byKey(PageCoranSalle.cleSquelette), findsNothing);
 
@@ -278,6 +281,41 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+  });
+
+  group('C7-BUGS 2 : aucun eclair de la barre de preparation', () {
+    testWidgets('une page lue en moins du delai ne montre jamais la barre', (
+      WidgetTester tester,
+    ) async {
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      await moteur.rejoindre(_acces());
+      final _CoranCompte coran = _CoranCompte();
+      final Completer<void> page44 = Completer<void>();
+      coran.retenues[44] = page44;
+      await _monterPanneau(tester, _surcharges(moteur: moteur, coran: coran));
+      moteur.publierContenu(_contenu(42));
+      await tester.pumpAndSettle();
+      await tester.tap(_suivant);
+      await tester.pumpAndSettle();
+      // La 44 n'est pas prechargee : sa lecture dure 250 ms (le cas qui
+      // faisait l'eclair, moins de 0,3 s).
+      await tester.tap(_suivant);
+      for (int i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 25));
+        expect(
+          find.byKey(PageCoranSalle.clePreparation),
+          findsNothing,
+          reason: 'image ${i + 1}',
+        );
+      }
+      page44.complete();
+      await tester.pump();
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(_pageLue(tester), 44);
+      expect(find.byKey(PageCoranSalle.clePreparation), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('PAGES-FLUIDES : la page recue (eleve) et le fondu', () {

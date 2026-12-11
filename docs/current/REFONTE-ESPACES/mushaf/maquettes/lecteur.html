@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mushaf : maquette du lecteur</title>
+<link rel="stylesheet" href="mushaf.css">
+<link rel="stylesheet" href="lecteur.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="donnees-pages.js"></script>
+<script src="mushaf.js"></script>
+<script>
+/* Parametres de l'adresse :
+ *   ctx    = hors (defaut) | ens (enseignant en salle) | eleve (eleve en salle)
+ *   mode   = une | deux | agrandie      (defaut : deux si la place en tient deux, sinon une)
+ *   page   = numero de page (parmi les quinze pages des maquettes)
+ *   theme  = clair | sombre
+ *   feuille= aller        ouvre « Aller a »
+ *   onglet = sourates | juz | marques
+ *   sel    = 40:4         un verset choisi, avec son menu
+ *   reprise= 1            la languette « Reprendre »
+ *   encre  = renforcee    l'essai d'encre plus dense
+ */
+const Q = new URLSearchParams(location.search);
+const D = window.DONNEES_MUSHAF;
+const I = {
+  retour: '<path d="M15 5l-7 7 7 7"/>', suiv: '<path d="M9 5l7 7-7 7"/>', prec: '<path d="M15 5l-7 7 7 7"/>',
+  liste: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6"/><circle cx="4" cy="12" r=".6"/><circle cx="4" cy="18" r=".6"/>',
+  signet: '<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>',
+  aa: '<path d="M2.5 18l4.8-12h1.4l4.8 12M4.3 14h7.4"/><path d="M21.5 18v-5.2a2.6 2.6 0 0 0-5.2 0M21.5 15.2a2.7 2.7 0 1 1-5.4 0 2.7 2.7 0 0 1 5.4 0z"/>',
+  une: '<rect x="6.5" y="3.5" width="11" height="17" rx="1.5"/><path d="M9.5 8h5M9.5 11.5h5M9.5 15h5"/>',
+  deux: '<path d="M12 6.2C10.4 5 8 4.5 3.5 4.5v14c4.5 0 6.900.5 8.5 1.700M12 6.200c1.600-1.200 4-1.700 8.500-1.700v14c-4.500 0-6.900.5-8.500 1.700M12 6.200v14"/>',
+  grand: '<path d="M4 7V4.500h13V7M10.500 4.500v15M8 19.500h5"/><path d="M19 11v8M16 16l3 3 3-3"/>',
+  loupe: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
+  reglages: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  focus: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  zoomP: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5"/>',
+  zoomM: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5"/>',
+  micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',
+  camera: '<rect x="2.500" y="6.500" width="13" height="11" rx="2"/><path d="M15.500 10.500l6-3v9l-6-3"/>',
+  eleves: '<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.8-3.300 3.400-5 6.500-5s5.700 1.700 6.500 5M16 5.200a3.500 3.500 0 0 1 0 6.600M18.500 14.800c1.600.8 2.600 2.300 3 4.700"/>',
+  biblio: '<path d="M4.500 4v16M9 4v16M13 5l4.500 14.500"/><path d="M4.500 4H9M4.500 20H9"/>',
+  tableau: '<rect x="3" y="4.500" width="18" height="12" rx="1.500"/><path d="M8 20.500l4-4 4 4"/>',
+  pointeur: '<path d="M5 3.500l5 16 2.500-6.500 6.500-2.500z"/>',
+  ecrire: '<path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/><path d="M14 6.500l3.500 3.500"/>',
+  surligner: '<path d="M9 13l-2 5h6l1-2M9 13l7.500-8.500 4 4L13 16zM4 21h6"/>',
+  quitter: '<path d="M14 4.500H5.500v15H14M10.500 12H21M17.500 8.500L21 12l-3.500 3.500"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', moins: '<path d="M5 12h14"/>',
+  copier: '<rect x="8.500" y="8.500" width="11" height="11" rx="2"/><path d="M5.500 15.500h-1v-11h11v1"/>',
+  montrer: '<path d="M2.500 12s3.500-6.500 9.500-6.500 9.500 6.500 9.500 6.500-3.500 6.500-9.500 6.500S2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',
+  reprendre: '<path d="M4 12a8 8 0 1 0 2.600-5.900M4 4.500V8.500h4"/>',
+};
+const ic = (n, c) => '<svg class="ic' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + I[n].replace(/(\d)\.(\d)00/g, '$1.$2').replace(/\.500/g, '.5') + '</svg>';
+
+const W = innerWidth, H = innerHeight;
+const gabarit = W < 600 ? 'tel' : (W < 1024 && H > W ? 'tabp' : 'large');
+const ctx = Q.get('ctx') || 'hors';
+document.body.dataset.theme = Q.get('theme') || 'clair';
+document.body.classList.add(gabarit);
+if (ctx !== 'hors') document.body.classList.add('salle', ctx);
+let page = +(Q.get('page') || 467);
+let mode = Q.get('mode') || (gabarit === 'large' ? 'deux' : 'une');
+if (mode === 'deux' && gabarit !== 'large') mode = 'une';
+const sel = Q.get('sel');
+const surlignes = sel ? new Set([sel]) : null;
+const encre = Q.get('encre') || 'normale';
+const app = document.getElementById('app');
+
+function infos(n) {
+  const p = analyserPageMushaf(n);
+  const s = D.sourates[p.sourate - 1];
+  return { p, nom: s[2], juz: p.juz, hizb: p.hizb, sous: 'Juz ' + p.juz + ' · Hizb ' + p.hizb + ' · Page ' + n + ' sur 604' };
+}
+function droite(n) { return n % 2 ? n : n - 1; } // en deux pages, la page de droite est impaire
+
+function segAffichage() {
+  // Le choix du rendu, a sa place actuelle. « Deux pages » ne s'offre que la ou deux pages tiennent.
+  const b = (m, l) => '<button aria-pressed="' + (mode === m) + '" data-mode="' + m + '">' + l + '</button>';
+  return '<div class="seg" role="group" aria-label="Choisir l\'affichage">' + b('une', 'Une page') + (gabarit === 'large' ? b('deux', 'Deux pages') : '') + b('agrandie', 'Lecture agrandie') + '</div>';
+}
+
+function panneauAller(onglet) {
+  onglet = onglet || 'sourates';
+  const inf = infos(page);
+  let corps = '';
+  if (onglet === 'sourates') {
+    const debut = Math.max(0, inf.p.sourate - 3);
+    corps = '<div class="liste">' + D.sourates.slice(debut, debut + 12).map((s) =>
+      '<div class="rg' + (s[0] === inf.p.sourate ? ' ici' : '') + '"><span class="no">' + s[0] + '</span><div class="nm"><b>' + s[2] + '</b><span>Page ' + s[5] + ' · ' + s[4] + ' versets</span></div><span class="arabe">' + D.noms[s[0] - 1] + '</span></div>').join('') + '</div>';
+  } else if (onglet === 'juz') {
+    corps = '<div class="grille-juz">' + D.juz.map((j) => '<button class="' + (j[0] === inf.juz ? 'ici' : '') + '" aria-label="Juz ' + j[0] + ', page ' + j[3] + '">' + j[0] + '</button>').join('') + '</div>' +
+      '<p style="padding:8px 16px;color:var(--encre-douce);font-size:13px">Juz ' + inf.juz + ' : de la page ' + D.juz[inf.juz - 1][3] + ' à la page ' + ((D.juz[inf.juz] || [0, 0, 0, 605])[3] - 1) + '.</p>';
+  } else {
+    corps = '<div class="liste" style="padding:0 16px">' + marques() + '</div>';
+  }
+  const o = (id, l) => '<button aria-pressed="' + (onglet === id) + '">' + l + '</button>';
+  return '<div class="aller"><div class="aller-tete"><h2>Aller à<button class="bi" aria-label="Fermer" style="margin:-12px -12px -12px 0">' + ic('x') + '</button></h2>' +
+    '<div class="champ">' + ic('loupe') + 'Page, sourate, juz ou référence</div>' +
+    '<button class="lien apropos">À propos de cette édition</button>' +
+    '<div class="seg" role="group">' + o('sourates', 'Sourates') + o('juz', 'Juz') + o('marques', 'Marque-pages') + '</div></div>' + corps + '</div>';
+}
+function marques() {
+  const l = [[281, 'Al-Isra', 'Juz 15 · posé hier'], [50, 'Aal-i-Imraan', 'Juz 3 · posé le 28 novembre'], [106, 'An-Nisaa', 'Juz 6 · posé le 20 novembre']];
+  return l.map((m) => '<div class="lg">' + ic('signet', 'plein') + '<div><b>Page ' + m[0] + ' · ' + m[1] + '</b><span>' + m[2] + '</span></div></div>').join('');
+}
+
+function hautHors(inf) {
+  // Les memes elements qu'aujourd'hui, aux memes places. Seul ajout : « Deux pages » dans le choix du rendu.
+  const pose = Q.get('marque');
+  const signet = '<button class="bi' + (pose ? ' actif' : '') + '" aria-label="Marque-pages">' + ic('signet', pose ? 'plein' : '') + '</button>';
+  if (gabarit !== 'tel') {
+    const taille = mode === 'agrandie' ? '<div class="reglage"><button class="lien">Réduire le texte</button><span>100 %</span><button class="lien">Agrandir le texte</button></div>' : '';
+    return '<header class="haut"><div class="titre"><h1>' + inf.nom + '</h1><p>Page ' + page + ' sur 604 . Juz ' + inf.juz + '</p></div>' +
+      '<div class="haut-rang">' + segAffichage() + '<span class="pousse"></span>' + signet + taille +
+      '<button class="bi cercle" aria-label="Aller à">' + ic('menu') + '</button></div></header>';
+  }
+  const zoom = mode === 'agrandie' ? '<button class="bi" aria-label="Réduire le texte">' + ic('zoomM') + '</button><button class="bi" aria-label="Agrandir le texte">' + ic('zoomP') + '</button>' : '';
+  const deplie = Q.get('options') === '1';
+  return '<header class="haut"><div class="titre"><h1>' + inf.nom + '</h1></div>' + zoom + signet +
+    '<button class="bi" aria-label="Aller à">' + ic('menu') + '</button>' +
+    '<button class="bi" aria-label="Choisir l\'affichage" aria-expanded="' + deplie + '">' + ic('reglages') + '</button></header>' +
+    (deplie ? '<div class="deplie">' + segAffichage() + (mode === 'agrandie' ? '<p>100 %</p>' : '<p>Pour grossir le texte, passez en lecture agrandie.</p>') + '</div>' : '');
+}
+
+function scene(optsPage) {
+  const fl = gabarit !== 'tel';
+  const deux = mode === 'deux';
+  const pd = deux ? droite(page) : page;
+  return '<div class="scene">' +
+    (fl ? '<button class="fleche' + (pd + (deux ? 1 : 0) >= 604 ? ' vide' : '') + '" aria-label="Page suivante">' + ic('prec') + '</button>' : '') +
+    '<div class="planche' + (deux ? ' deux' : '') + '"><div class="hote" data-page="' + pd + '"></div>' + (deux ? '<div class="hote" data-page="' + (pd + 1) + '"></div>' : '') + '</div>' +
+    (fl ? '<button class="fleche' + (pd <= 1 ? ' vide' : '') + '" aria-label="Page précédente">' + ic('suiv') + '</button>' : '') +
+    (Q.get('reprise') ? '<div class="reprise">' + ic('reprendre') + 'Reprendre page 281, Al-Isra<button aria-label="Fermer">' + ic('x') + '</button></div>' : '') +
+    '</div>';
+}
+function sceneAgrandie() {
+  const inf = infos(page);
+  const fl = gabarit !== 'tel';
+  return '<div class="la-scene">' + (fl ? '<button class="fleche" aria-label="Page suivante">' + ic('prec') + '</button>' : '') +
+    '<div class="la-papier"><div class="la-reperes"><span>سُورَةُ ' + D.noms[inf.p.sourate - 1] + '</span><span>الجزء ' + chiffresArabes(inf.juz) + '</span></div><div class="la" id="la"></div>' +
+    '<div class="la-pied"><span class="mp-num" style="font-size:15px;margin:0">' + chiffresArabes(page) + '</span></div></div>' +
+    (fl ? '<button class="fleche" aria-label="Page précédente">' + ic('suiv') + '</button>' : '') + '</div>';
+}
+
+function construire() {
+  const inf = infos(page);
+  let html = '';
+  if (ctx === 'hors') {
+    html += hautHors(inf);
+    html += '<div class="milieu">' + (mode === 'agrandie' ? sceneAgrandie() : scene()) + '</div>';
+    // « Aller a » garde sa forme actuelle (feuille du bas sous 840, boite au-dela), en plus leger.
+    if (Q.get('feuille') === 'aller') {
+      const boite = W >= 840;
+      html += '<div class="voile"></div><div class="feuille' + (boite ? ' boite' : '') + '">' + (boite ? '' : '<div class="poignee"></div>') + panneauAller(Q.get('onglet')) + '</div>';
+    }
+  } else if (ctx === 'ens') {
+    const t = (i, l, c) => '<button class="tuile ' + (c || '') + '">' + ic(i) + l + '</button>';
+    html += '<nav class="colonne"><div class="col-tete"><b>Classe</b><span>Le Coran</span></div><div class="ile">24:10</div>' + t('micro', 'Micro') + t('camera', 'Caméra') + '<hr>' + t('eleves', 'Élèves') + '<hr>' + t('biblio', 'Bibliothèque') + t('tableau', 'Tableau') + '<hr>' + t('pointeur', 'Pointeur') + t('ecrire', 'Écrire', 'retenu') + t('quitter', 'Quitter', 'quitter') + '</nav>';
+    const outilsPage = '<div class="outils-page"><button aria-label="Ranger le document">' + ic('x') + '</button><button aria-label="Focus">' + ic('focus') + '</button><button aria-label="Agrandir">' + ic('zoomP') + '</button></div>';
+    html += '<div class="salle-centre">' +
+      '<div class="milieu">' + scene().replace(/<\/div>$/, outilsPage + '</div>') + '<aside class="ruban"><h2>Élèves · 3</h2>' +
+      ['A', 'B', 'C'].map((x, i) => '<div class="visage"><i>' + x + '</i><span>Élève ' + (i + 1) + '</span></div>').join('') + '</aside></div></div>';
+  } else {
+    html += '<div class="salle-tete-eleve">' + (gabarit === 'large' ? '' : '<div class="capsule"><i>S</i></div>') + '</div>';
+    html += '<div class="milieu">' + scene() + (gabarit === 'large' ? '<aside class="ruban"><h2>La classe</h2><div class="visage"><i>S</i><span>Votre enseignant</span></div><div class="visage"><i>A</i><span>Vous</span></div></aside>' : '') + '</div>';
+    html += '<div class="barre-appel"><button aria-label="Micro coupé" class="coupe">' + ic('micro') + '</button><button aria-label="Caméra allumée">' + ic('camera') + '</button><button aria-label="Quitter" class="quitter">' + ic('quitter') + '</button></div>';
+  }
+  app.innerHTML = html;
+}
+
+function peindre() {
+  if (mode === 'agrandie' && ctx === 'hors') {
+    const la = document.getElementById('la');
+    la.style.fontSize = (gabarit === 'tel' ? 30 : gabarit === 'tabp' ? 40 : 38) + 'px';
+    texteContinuMushaf(la, page, { surlignes });
+    return;
+  }
+  const hotes = [...document.querySelectorAll('.hote')];
+  const o = { cote: hotes.length === 1 ? 'gauche' : undefined, regle: 'proposee', marges: gabarit === 'tel' ? 'serree' : 'large', surlignes, encre, pleineHauteur: gabarit === 'tel' };
+  // Deux pages en vis-a-vis ont le meme corps : le plus petit des deux.
+  const ems = hotes.map((h) => (composerPageMushaf(h, +h.dataset.page, o) || {}).em).filter(Boolean);
+  if (hotes.length > 1) hotes.forEach((h) => composerPageMushaf(h, +h.dataset.page, Object.assign({ em: Math.min(...ems) }, o)));
+  // Le verset choisi : une bande continue par ligne, derriere les mots.
+  document.querySelectorAll('.mp-l').forEach((l) => {
+    const m = l.querySelectorAll('.mp-sur');
+    if (!m.length) return;
+    const a = m[0].getBoundingClientRect(), z = m[m.length - 1].getBoundingClientRect(), b = l.getBoundingClientRect();
+    const bande = document.createElement('i'); bande.className = 'mp-bande';
+    bande.style.left = (z.left - b.left - 4) + 'px'; bande.style.width = (a.right - z.left + 8) + 'px';
+    l.style.position = 'relative'; l.insertBefore(bande, l.firstChild);
+  });
+  // Le menu du verset choisi, pose sous son dernier mot.
+  if (sel) {
+    const mots = document.querySelectorAll('.mp-sur');
+    if (mots.length) {
+      const r = mots[mots.length - 1].getBoundingClientRect();
+      const sc = document.querySelector('.scene'), rs = sc.getBoundingClientRect();
+      const m = document.createElement('div'); m.className = 'menu-verset';
+      const ens = ctx === 'ens';
+      m.innerHTML = '<header>' + D.sourates[+sel.split(':')[0] - 1][2] + ', verset ' + sel.split(':')[1] + '</header>' +
+        (ens ? '<button class="survol">' + ic('montrer') + 'Montrer ce verset à la classe</button>' : '') +
+        '<button' + (ens ? '' : ' class="survol"') + '>' + ic('signet') + 'Poser un marque-page ici</button>' +
+        '<button>' + ic('grand') + 'Lire ce verset en grand</button><button>' + ic('copier') + 'Copier la référence ' + sel + '</button>';
+      sc.appendChild(m);
+      const lm = 256;
+      m.style.left = Math.max(8, Math.min(rs.width - lm - 8, r.left - rs.left + r.width / 2 - lm / 2)) + 'px';
+      m.style.top = Math.min(rs.height - m.offsetHeight - 8, r.bottom - rs.top + 12) + 'px';
+    }
+  }
+  // En salle, chez l'enseignant : un trait de surligneur et un trait d'ecriture, pour montrer les annotations.
+  if (ctx === 'ens') {
+    const mp = document.querySelector('.mp');
+    const l = mp.querySelectorAll('.mp-l')[6].getBoundingClientRect(), b = mp.getBoundingClientRect();
+    const svg = '<svg class="annot" viewBox="0 0 ' + b.width + ' ' + b.height + '"><path d="M' + (b.width * .52) + ' ' + (l.bottom - b.top - 2) + ' q ' + (b.width * .1) + ' 5 ' + (b.width * .2) + ' 0 t ' + (b.width * .16) + ' 1" fill="none" stroke="#B01B3C" stroke-width="2.5" stroke-linecap="round"/></svg>';
+    mp.insertAdjacentHTML('beforeend', svg);
+  }
+}
+
+policeMushafPrete().then(() => { construire(); peindre(); document.body.dataset.pret = '1'; });
+</script>
+</body>
+</html>

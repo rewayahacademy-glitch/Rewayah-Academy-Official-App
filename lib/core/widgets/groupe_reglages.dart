@@ -253,18 +253,9 @@ class _Ligne extends StatelessWidget {
               ));
 
     return DecoratedBox(
-      // La selection ne tient pas a la seule teinte : une barre de 4 au bord
-      // de debut, en encre d'accent (jeton existant).
-      decoration: BoxDecoration(
-        color: fond,
-        border: choisie
-            ? BorderDirectional(
-                start: palette.inkAccent.asBorderSide(width: AppSpacing.xs),
-              )
-            : null,
-      ),
-      // Le filet d'une decoration ne prend aucune place : le retrait reste le
-      // meme, selectionnee ou non (le contenu ne saute pas de 4).
+      // La selection se lit au fond teinte entier et a la coche, jamais a une
+      // barre sur un seul cote (DECISION-ANTI-GENERIQUE, 03/12/2026).
+      decoration: BoxDecoration(color: fond),
       child: Padding(
         padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg),
         child: Row(

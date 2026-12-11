@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mushaf : la page, aujourd'hui et proposée</title>
+<link rel="stylesheet" href="mushaf.css">
+<style>
+  body { overflow: auto; }
+  .bloc { padding: 32px; background: var(--canvas); color: var(--encre); }
+  h1 { font-family: "DM Sans"; font-size: 28px; letter-spacing: -.02em; margin-bottom: 24px; }
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; max-width: 1500px; }
+  .cas h2 { font-family: "DM Sans"; font-size: 17px; margin-bottom: 4px; }
+  .cas p { color: var(--encre-douce); font-size: 14px; margin-bottom: 16px; min-height: 60px; }
+  .hote { height: 740px; display: flex; justify-content: center; align-items: flex-start; }
+</style>
+</head>
+<body>
+<div class="bloc" data-theme="clair"><h1>La page : aujourd'hui, proposée, et l'essai d'encre (clair)</h1><div class="trio"></div></div>
+<div class="bloc" data-theme="sombre"><h1>La page : aujourd'hui, proposée, et l'essai d'encre (sombre)</h1><div class="trio"></div></div>
+<script src="donnees-pages.js"></script>
+<script src="mushaf.js"></script>
+<script>
+const CAS = [
+  ['Aujourd\'hui', 'Le papier a la couleur du fond de l\'écran (#F1EFF4 en clair) : la page se fond. Le cadre n\'existe qu\'en haut et en bas. Les bornes n\'ont qu\'une ligne de texte en tête.', { regle: 'actuelle', ancien: true }],
+  ['Proposée', 'Papier plus clair que le fond (blanc en clair, #272734 en sombre), bord net, sans ombre, cadre fermé à deux filets, bandes de tête et de pied, borne dans la marge.', { regle: 'proposee' }],
+  ['Proposée, encre renforcée', 'La même, avec un trait de contour de 1,2 % du corps autour des lettres : le texte est plus dense sans changer de police. « À modérer » : au directeur de choisir.', { regle: 'proposee', encre: 'renforcee' }],
+];
+policeMushafPrete().then(() => {
+  document.querySelectorAll('.trio').forEach((t) => {
+    for (const [titre, texte, opts] of CAS) {
+      const d = document.createElement('div'); d.className = 'cas';
+      d.innerHTML = '<h2>' + titre + '</h2><p>' + texte + '</p><div class="hote"></div>';
+      t.appendChild(d);
+      composerPageMushaf(d.querySelector('.hote'), 467, opts);
+    }
+  });
+  document.body.dataset.pret = '1';
+});
+</script>
+</body>
+</html>

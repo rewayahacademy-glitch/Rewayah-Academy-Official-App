@@ -126,8 +126,9 @@ TextStyle styleTexteMadina15(Color encre) =>
 @visibleForTesting
 List<LigneMesureeMadina15> mesurerLignesMadina15(
   List<SectionLigne> lignes,
-  TextStyle style,
-) {
+  TextStyle style, {
+  Map<String, double>? largeurs,
+}) {
   double largeurMot(String mot) {
     final TextPainter tp = TextPainter(
       text: TextSpan(text: mot, style: style),
@@ -139,7 +140,7 @@ List<LigneMesureeMadina15> mesurerLignesMadina15(
     return l;
   }
 
-  final Map<String, double> memo = <String, double>{};
+  final Map<String, double> memo = largeurs ?? <String, double>{};
   return <LigneMesureeMadina15>[
     for (final SectionLigne l in lignes)
       if (l.type == TypeLigneMushaf.texte)
@@ -179,6 +180,91 @@ List<LigneMesureeMadina15> mesurerLignesMadina15(
           );
         }(),
   ];
+}
+
+/// MUSHAF-FLUIDE (directeur, 10/12/2026 : « comme de l'elastique », « une
+/// sorte de blocage comme si ca plantait un peu avant d'afficher l'autre
+/// page ») : les mesures des pages, gardees hors des ecrans.
+///
+/// Mesurer une page, c'est mesurer chacun de ses mots (un `TextPainter` par
+/// mot, une centaine par page). Avant ce lot, la mesure vivait dans l'etat de
+/// chaque [PageMadina15] : la page qui entre dans le feuilletage (le
+/// `PageView` monte la page N+2 des le premier point du glisser) se mesurait
+/// pendant le geste, dans l'image meme ou la page devait suivre le doigt
+/// (mesure dans un navigateur, 10/12 : 30 a 40 ms par page sur un ordinateur,
+/// quatre a cinq fois plus sur un telephone).
+///
+/// Ici, la largeur d'un mot ne depend ni de la page ni de l'encre : elle se
+/// garde pour toute la visite (les mots du Coran reviennent d'une page a
+/// l'autre), et les mesures d'une page se gardent pour les dernieres pages
+/// vues. [preparer] mesure une page voisine a l'avance, quand l'appareil ne
+/// fait rien ([PreparationPagesMadina15]).
+///
+/// **N'est appele qu'une fois la police de l'edition chargee** : une mesure
+/// faite avec la police de repli serait fausse et resterait en cache.
+abstract final class MesuresMadina15 {
+  /// Les pages gardees : la page lue et ses voisines, des deux cotes, avec
+  /// de la marge (double page comprise).
+  static const int pagesGardees = 16;
+
+  static final Map<String, double> _largeurs = <String, double>{};
+
+  static final Map<
+    int,
+    ({List<SectionLigne> lignes, List<LigneMesureeMadina15> mesures})
+  >
+  _pages =
+      <
+        int,
+        ({List<SectionLigne> lignes, List<LigneMesureeMadina15> mesures})
+      >{};
+
+  /// Le style de mesure : celui de la page, sans encre (la largeur d'un mot
+  /// ne depend pas de sa couleur).
+  static final TextStyle _style = AppTypography.mushaf15L(taille: _tailleBase);
+
+  /// Les lignes mesurees de [vue], mesurees ici si elles ne le sont pas.
+  static List<LigneMesureeMadina15> de(PageMushafVM vue) {
+    final int numero = vue.numero;
+    final ({List<SectionLigne> lignes, List<LigneMesureeMadina15> mesures})?
+    connue = _pages.remove(numero);
+    final List<LigneMesureeMadina15> mesures =
+        connue != null && identical(connue.lignes, vue.lignes)
+        ? connue.mesures
+        : _mesurer(vue);
+    // Reposee en dernier : les plus anciennes sortent les premieres.
+    _pages[numero] = (lignes: vue.lignes, mesures: mesures);
+    while (_pages.length > pagesGardees) {
+      _pages.remove(_pages.keys.first);
+    }
+    return mesures;
+  }
+
+  static List<LigneMesureeMadina15> _mesurer(PageMushafVM vue) {
+    mesuresFaites++;
+    return mesurerLignesMadina15(vue.lignes, _style, largeurs: _largeurs);
+  }
+
+  /// Le nombre de pages mesurees depuis le debut (tests : aucune mesure ne
+  /// doit tomber dans une image du glisser).
+  @visibleForTesting
+  static int mesuresFaites = 0;
+
+  /// Vrai quand les mesures de [vue] sont deja faites.
+  static bool estPrete(PageMushafVM vue) =>
+      identical(_pages[vue.numero]?.lignes, vue.lignes);
+
+  /// Mesure [vue] a l'avance, si elle ne l'est pas deja.
+  static void preparer(PageMushafVM vue) {
+    if (vue.estMadina15 && !estPrete(vue)) de(vue);
+  }
+
+  /// Oublie tout (tests).
+  @visibleForTesting
+  static void vider() {
+    _largeurs.clear();
+    _pages.clear();
+  }
 }
 
 /// La hauteur de l'en-tete de page, en fraction du corps.
@@ -255,21 +341,10 @@ class PageMadina15 extends StatefulWidget {
 }
 
 class _EtatPageMadina15 extends State<PageMadina15> {
-  List<LigneMesureeMadina15>? _mesures;
-  int? _page;
-  Color? _encre;
-
-  List<LigneMesureeMadina15> _lignesMesurees(Color encre) {
-    if (_mesures == null || _page != widget.vue.numero || _encre != encre) {
-      _mesures = mesurerLignesMadina15(
-        widget.vue.lignes,
-        styleTexteMadina15(encre),
-      );
-      _page = widget.vue.numero;
-      _encre = encre;
-    }
-    return _mesures!;
-  }
+  // MUSHAF-FLUIDE : les mesures vivent hors de l'etat, preparees a l'avance
+  // pour les pages voisines ([MesuresMadina15]).
+  List<LigneMesureeMadina15> _lignesMesurees() =>
+      MesuresMadina15.de(widget.vue);
 
   @override
   Widget build(BuildContext context) {
@@ -284,7 +359,7 @@ class _EtatPageMadina15 extends State<PageMadina15> {
     // Le papier est la surface de l'application, l'encre celle de son texte.
     final Color encre = palette.surfaceCanvas.onBackground;
     final PageMushafVM vue = widget.vue;
-    final List<LigneMesureeMadina15> mesures = _lignesMesurees(encre);
+    final List<LigneMesureeMadina15> mesures = _lignesMesurees();
 
     // La largeur logique de la page : celle de la ligne la plus large. Les
     // lignes plus courtes sont justifiees jusqu'a elle, la plus large n'a que

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mushaf : preuve des mots étirés</title>
+<link rel="stylesheet" href="mushaf.css">
+<style>
+  body { overflow: auto; padding: 32px; }
+  h1 { font-family: "DM Sans"; font-size: 28px; letter-spacing: -.02em; margin-bottom: 8px; }
+  .intro { max-width: 880px; color: var(--encre-douce); font-size: 15px; margin-bottom: 32px; }
+  .paire { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 48px; max-width: 1240px; }
+  .cas h2 { font-family: "DM Sans"; font-size: 18px; margin-bottom: 4px; }
+  .cas p { color: var(--encre-douce); margin-bottom: 16px; min-height: 40px; }
+  .hote { height: 760px; display: flex; justify-content: center; }
+  .avant h2 { color: var(--alerte); }
+</style>
+</head>
+<body>
+<h1>Les mots étirés : avant, après</h1>
+<p class="intro">À gauche, la composition de l'application aujourd'hui (même règle que <code>page_madina_15.dart</code>) dans le cadre proposé. À droite, la règle proposée dans <code>DIAGNOSTIC-ENCODAGE.md</code>. Le texte et la police sont ceux de l'application.</p>
+<div id="cas"></div>
+<script src="donnees-pages.js"></script>
+<script src="mushaf.js"></script>
+<script>
+const CAS = [
+  [2, 'Page 2, Al-Baqara 2:5', 'La dernière ligne (« هُمُ ٱلۡمُفۡلِحُونَ ») est écartelée sur toute la largeur : 5,25 corps entre deux mots, le pire cas des 8 752 lignes.', 'Les lignes de la page 2 sont centrées, comme dans l\'édition imprimée et comme la page 1.'],
+  [604, 'Page 604, An-Nas 114:5', 'Avant-dernière ligne : 2,14 corps entre les mots.', 'La ligne qui ne peut pas remplir le cadre reste courte et centrée.'],
+  [467, 'Page 467, Ghafir (la page du PDF du directeur)', 'Ligne 9 (« مِنۢ بَعۡدِهِمۡۖ وَهَمَّتۡ ») : 1,20 corps entre les mots, cinq fois une espace normale.', 'Les mots s\'élargissent de 4 % au plus : l\'écart de la ligne 9 passe de 1,20 à 1,04 corps. Amélioration modeste, à juger à l\'œil.'],
+];
+policeMushafPrete().then(() => {
+  const racine = document.getElementById('cas');
+  for (const [n, titre, avant, apres] of CAS) {
+    const d = document.createElement('div'); d.className = 'paire';
+    d.innerHTML = '<div class="cas avant"><h2>' + titre + ' : aujourd\'hui</h2><p>' + avant + '</p><div class="hote"></div></div>' +
+      '<div class="cas"><h2>' + titre + ' : proposé</h2><p>' + apres + '</p><div class="hote"></div></div>';
+    racine.appendChild(d);
+    const h = d.querySelectorAll('.hote');
+    composerPageMushaf(h[0], n, { regle: 'actuelle' });
+    composerPageMushaf(h[1], n, { regle: 'proposee' });
+  }
+  document.body.dataset.pret = '1';
+});
+</script>
+</body>
+</html>
