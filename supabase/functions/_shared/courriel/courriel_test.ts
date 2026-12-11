@@ -4,7 +4,6 @@ import { composer } from './gabarit.ts'
 import { contenuPour, modelesConnus } from './modeles.ts'
 import { htmlAuth, LANGUES_AUTH, MODELES_AUTH, MODELES_AUTH_LANGUES, sujetAuth, sujetsAuthTexte } from './auth_modeles.ts'
 import { FRANCAIS, LANGUES } from './modeles.ts'
-import { TRADUITS_A_L_ENVOI } from './modeles_fr.ts'
 import { VILLES_FUSEAU_AR, VILLES_FUSEAU_FR, villeDuFuseau } from './villes_fuseau.ts'
 
 // Les evenements de la contrainte notifications_evenement_check (etat au
@@ -148,13 +147,20 @@ import { traduireContenu, type Traducteur } from './traduction.ts'
 
 const fauxTraducteur: Traducteur = (textes, _source, cible) => Promise.resolve(textes.map((t) => `[${cible}] ${t}`))
 
-Deno.test('une langue non ecrite part traduite du francais, liens intacts, note de traduction', async () => {
-  const r = rendre({ modele: 'classe_validee', categorie: 'inscription', essentielle: true, donnees: { prenom: 'Awa' } }, 'ff')
-  assertEquals(r.traduireDepuis, 'fr')
-  const c = await traduireContenu(r.contenu, 'fr', 'ff', fauxTraducteur)
-  const { html } = composer(c)
-  assert(c.sujet.startsWith('[ff] ') && c.noteTraduction === '[ff] Ce message a été traduit automatiquement.')
-  assert(html.includes('lang="ff"') && html.includes('https://app.rewayahacademy.com/#/tuteur/demandes'))
+// R-09 (11/12/2026) : plus aucune traduction automatique d'un courriel a modele. Une langue sans modele prend
+// l'anglais, puis le francais ; le contenu dit sa langue et ne porte aucune note de traduction.
+Deno.test('R-09 : une langue sans modele prend l anglais, jamais une traduction ; liens intacts', () => {
+  // `horaire_ouvert` n'est pas encore ecrit en espagnol ni en portugais : repli anglais explicite.
+  const ligne = { modele: 'horaire_ouvert', categorie: 'inscription', essentielle: true, donnees: { prenom: 'Awa' } }
+  for (const l of ['ff', 'es', 'pt', 'de']) {
+    const r = rendre(ligne, l)
+    assertEquals(r.traduireDepuis, undefined, l)
+    assertEquals(r.contenu.langue, 'en', l)
+    assertEquals(r.contenu.noteTraduction, undefined, l)
+    assertEquals(r.contenu.droiteAGauche, false, l)
+    const { html } = composer(r.contenu)
+    assert(html.includes('lang="en"') && html.includes('https://app.rewayahacademy.com/#/'), l)
+  }
 })
 
 // SALLE-1 (07/11/2026, double lecture du garde-cap) : retenu_entretien n'est
@@ -162,30 +168,18 @@ Deno.test('une langue non ecrite part traduite du francais, liens intacts, note 
 // portugais, il part du francais, traduit a l'envoi : jamais vide, jamais en
 // erreur de modele ; si la traduction echoue, rien ne part (rejoue plus tard),
 // jamais un courriel vide ni dans une autre langue.
-Deno.test('retenu_entretien vers es, pt : le francais traduit a l envoi, jamais vide', async () => {
-  // COURRIEL-ENTRETIEN (16/11/2026) : sans `creneauxOuverts`, le texte n'invite pas a choisir.
+Deno.test('retenu_entretien vers es, pt : l anglais ecrit, jamais vide, jamais traduit', () => {
   const ligne = { modele: 'retenu_entretien', categorie: 'recrutement', essentielle: false,
     donnees: { prenom: 'Awa', jeton_desinscription: 'abc', creneauxOuverts: true } }
   const fr = composer(rendre(ligne, 'fr').contenu)
   assert(fr.texte.includes('Choisissez dans l’application le créneau qui vous convient.'), fr.texte)
-  // PE-A1 (20/11/2026) : l'anglais est ecrit a la main (test plus bas).
   for (const cible of ['es', 'pt']) {
     const r = rendre(ligne, cible)
-    assertEquals(r.traduireDepuis, 'fr', cible)
-    assertEquals(r.contenu.langue, 'fr', cible)
+    assertEquals(r.traduireDepuis, undefined, cible)
+    assertEquals(r.contenu.langue, 'en', cible)
     assert(r.contenu.sujet.length > 0 && r.contenu.blocs.length > 0, `${cible} : vide`)
-    const c = await traduireContenu(r.contenu, 'fr', cible, fauxTraducteur)
-    const { html, texte } = composer(c)
-    assert(c.sujet === `[${cible}] Votre candidature est retenue pour un entretien`, `${cible} : ${c.sujet}`)
-    assert(texte.includes(`[${cible}] La direction a lu votre candidature`), `${cible} : corps`)
-    assert(html.includes(`lang="${cible}"`) && html.includes('https://app.rewayahacademy.com/#/attente'), `${cible} : lien`)
-    let echec = false
-    try {
-      await traduireContenu(r.contenu, 'fr', cible, () => Promise.reject(new Error('traduction indisponible')))
-    } catch (_) {
-      echec = true
-    }
-    assert(echec, `${cible} : un echec de traduction remonte (rien ne part)`)
+    const { html } = composer(r.contenu)
+    assert(html.includes('lang="en"') && html.includes('https://app.rewayahacademy.com/#/attente'), `${cible} : lien`)
   }
 })
 
@@ -223,8 +217,8 @@ Deno.test('chaque langue ecrite a tous les modeles et toutes les raisons', () =>
     const L = LANGUES[l]
     assert(L, l)
     for (const m of modelesConnus) {
-      // Traduit a l'envoi vers les langues qui ne l'ecrivent pas : verifie plus bas.
-      if (l !== 'fr' && l !== 'ar' && TRADUITS_A_L_ENVOI.includes(m) && !L.modeles[m]) continue
+      // R-09 : fr, en et ar ecrivent tous les modeles ; es et pt repliquent vers l'anglais (voir plus bas).
+      if ((l === 'es' || l === 'pt') && !L.modeles[m]) continue
       assert(typeof L.modeles[m] === 'function', `${l} : modele ${m}`)
     }
     for (const c of CATEGORIES) assert(L.raisons[c] && L.raisons[c].length > 20, `${l} : raison ${c}`)
@@ -238,9 +232,10 @@ Deno.test('chaque modele dans chaque langue : leger, bonne langue, bonne directi
     for (const m of modelesConnus) {
       const base = { modele: m, categorie: 'classes', essentielle: false, donnees: { ...DONNEES, jeton_desinscription: 'abc', langue_source: l } }
       const r = rendre(base, l)
-      // PE-A1 : une langue peut ecrire a la main un modele de la liste ; sinon il part traduit.
-      if (l !== 'fr' && l !== 'ar' && TRADUITS_A_L_ENVOI.includes(m) && !LANGUES[l].modeles[m]) {
-        assertEquals(r.traduireDepuis, 'fr', `${l} ${m} : traduit a l envoi`)
+      // R-09 : un modele que es ou pt n'ecrit pas part en anglais, sans traduction.
+      if ((l === 'es' || l === 'pt') && !LANGUES[l].modeles[m]) {
+        assertEquals(r.traduireDepuis, undefined, `${l} ${m}`)
+        assertEquals(r.contenu.langue, 'en', `${l} ${m} : repli anglais`)
         continue
       }
       assertEquals(r.traduireDepuis, undefined, `${l} ${m}`)
@@ -292,9 +287,10 @@ Deno.test('PAIEMENT-UNIFIE P6 : la premiere demande de paiement dit « derniere 
   assert(p('fr', { jours_avant: 3 }).includes('dans 3 jours') && !p('fr', { jours_avant: 3 }).includes('Dernière étape'))
 })
 
-Deno.test('langue non ecrite : traduite du francais ; francais inchange', () => {
+Deno.test('langue non ecrite : repli anglais sans traduction ; francais inchange', () => {
   const l = { modele: 'classe_validee', categorie: 'inscription', essentielle: true, donnees: { prenom: 'Awa' } }
-  assertEquals(rendre(l, 'ff').traduireDepuis, 'fr')
+  assertEquals(rendre(l, 'ff').traduireDepuis, undefined)
+  assertEquals(rendre(l, 'ff').contenu.langue, 'en')
   assertEquals(rendre(l, 'en').traduireDepuis, undefined)
   const fr = rendre(l, 'fr').contenu
   assertEquals(fr.sujet, 'Votre classe est prête')
@@ -326,10 +322,12 @@ Deno.test('attente_candidat : le texte valide par le directeur, mot pour mot', a
   assert(!c.blocs.some((b) => b.type === 'bouton'))
 })
 
-Deno.test('attente_candidat : rendu en anglais et en peul par le faux traducteur, une langue par message', async () => {
+// R-09 : le mecanisme de traduction ne sert plus qu'aux messages libres de la direction ; on l'essaie ici sur le
+// contenu francais du courriel d'attente, qui n'est plus jamais traduit en production.
+Deno.test('mecanisme de traduction (messages libres) : une langue par message, un seul appel', async () => {
   for (const cible of ['en', 'ff']) {
-    const r = rendre(ATTENTE, cible)
-    assertEquals(r.traduireDepuis, 'fr', cible)
+    const r = rendre(ATTENTE, 'fr')
+    assertEquals(r.traduireDepuis, undefined, cible)
     const envoyes: string[][] = []
     // Comme le vrai : les passages en ecriture arabe sont proteges sauf vers l'arabe.
     const capture: Traducteur = async (textes, source, vers) => {
@@ -363,7 +361,7 @@ Deno.test('le nom de la marque n est jamais traduit, vers aucune langue', async 
     assertEquals(sortie, 'ENSEIGNER À Rewayah Academy, DANS L’APPLICATION Rewayah.', `arabe protege : ${arabeProtege}`)
   }
   // Le sujet du courriel d'attente traduit garde le nom en latin.
-  const r = rendre({ ...ATTENTE }, 'en')
+  const r = rendre({ ...ATTENTE }, 'fr')
   const c = await traduireContenu(r.contenu, 'fr', 'en', async (textes, _s, vers) =>
     textes.map((t) => depuisHtml(brouiller(versHtml(t, vers !== 'ar')))))
   assert(c.sujet.includes('Rewayah Academy') && !c.sujet.includes('روايا'), c.sujet)
@@ -645,7 +643,6 @@ Deno.test('invitation_candidat_importe en arabe : ecrit a la main, jamais tradui
   assert(!/Bonjour|Assalamou|Poursuivre/.test(texte), texte)
   const b = composer(rendre(INV_CAND('B'), 'ar').contenu).texte
   assert(!b.includes('وعدناكم') && b.includes('جزاكم الله خيرًا على مبادرتكم.'), b)
-  assert(TRADUITS_A_L_ENVOI.includes('invitation_candidat_importe'))
 })
 
 // SALLE-2-ENTRETIEN (07/11/2026) : les avis de l'entretien disent l'heure
@@ -853,8 +850,8 @@ Deno.test('PE-A7 : entretien_creneau_ouvert, fr, ar et en, un seul bouton vers l
     assert(html.includes('/courriels/desinscription?jeton=j'), `${l} : desinscription`)
     assert(!/salle|examen|vérification|undefined/i.test(texte), `${l} : mot interdit\n${texte}`)
   }
-  for (const l of ['es', 'pt']) assertEquals(rendre(ligne, l).traduireDepuis, 'fr', l)
-  assert(TRADUITS_A_L_ENVOI.includes('entretien_creneau_ouvert') && modelesConnus.includes('entretien_creneau_ouvert'))
+  for (const l of ['es', 'pt']) assertEquals(rendre(ligne, l).traduireDepuis, undefined, l)
+  assert(modelesConnus.includes('entretien_creneau_ouvert'))
 })
 
 Deno.test('PE-A1 : le nom du formulaire n est cite que dans sa propre ecriture', () => {
@@ -900,7 +897,7 @@ Deno.test('audit famille : acceptation avec la suite, reprise, horaire ouvert (f
   const acceptation = composer(rendu('admission_reprise', 'fr', { cas: 'acceptation' }).contenu).texte
   assert(refus.includes('qu’elle avait refusée') && !acceptation.includes('refusée') && acceptation.includes('Votre espace est fermé'))
   for (const l of ['es', 'pt']) {
-    for (const m of ['admission_reprise', 'horaire_ouvert']) assertEquals(rendu(m, l).traduireDepuis, 'fr', `${l} ${m}`)
+    for (const m of ['admission_reprise', 'horaire_ouvert']) assertEquals(rendu(m, l).traduireDepuis, undefined, `${l} ${m}`)
   }
 })
 

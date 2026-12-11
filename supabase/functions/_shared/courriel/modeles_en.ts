@@ -43,6 +43,13 @@ const RAISON: Record<string, string> = {
   nouvelles: 'You are receiving this e-mail because you follow the news from Rewayah Academy.',
 }
 
+const REFUS_ADMISSION: Record<string, string> = {
+  refus_general: 'We are unable to follow up on your request for the moment.',
+  refus_niveau: 'We are unable to follow up on your request: the level requested is not offered yet.',
+  refus_besoins: 'We are unable to follow up on your request: our classes do not yet match what you are looking for.',
+  refus_sans_reponse: 'We are unable to follow up on your request: we did not receive a reply to our last message.',
+}
+
 export const MOTS_CHANGEMENT_HEURE_EN: MotsChangementHeure = {
   locale: 'en-GB',
   un: (date, jour, avant, apres, foyer) => `From ${date}, ${foyer ? 'the class session' : 'your class'} on ${jour} moves from ${avant} to ${apres}.`,
@@ -443,6 +450,114 @@ const MODELES: Record<string, Fabrique> = {
       { type: 'note', texte: 'The guide opens in the app, once you are signed in with this address.' },
     ],
   }),
+  // R-09 (11/12/2026) : les modeles qui manquaient en anglais ; plus aucun courriel a modele ne passe par une traduction automatique.
+  admission_recue: (d) => avis(d, 'Your request is received', 'Your request is in progress',
+    'We have received your request. The management reads every request before opening an account. You have nothing to send: we will write to you at this address as soon as the management has replied.',
+    'See my request', '/attente'),
+  admission_refusee: (d) => avis(d, 'We are unable to follow up', 'Your request',
+    REFUS_ADMISSION[String(d.modele ?? '')] ?? REFUS_ADMISSION.refus_general,
+    'See my request', '/attente'),
+  admission_precisions: (d) => {
+    const c = avis(d, 'We are missing some information', 'We are missing some information',
+      'To review your request, the management needs one clarification:',
+      'See my request', '/attente')
+    c.blocs.splice(2, 0, { type: 'texte', texte: String(d.precisions ?? '') })
+    return c
+  },
+  compte_enseignant_valide: (d) => avis(d, 'Welcome to the team', 'Welcome to the team',
+    'The management welcomes you to the team. Open the app: you still need to set up your payment details, your availability and your public photo. Your classes will appear there as soon as the management entrusts one to you. When a class needs a replacement, the offer is shown in the app: check it regularly and answer quickly.',
+    'Open the app', '/'),
+  coordonnees_versement_changees: (d) => avis(d, 'Your payment details have changed', 'Payment details changed',
+    'The details where your pay is sent have just been changed from your account. They will be used once the management has validated them. If this was not you, write to the management right away.',
+    'See my details', '/compte/paiements-recus'),
+  coordonnees_versement_validees: (d) => avis(d, 'Your payment details are validated', 'Payment details validated',
+    'The management has validated your payment details. Your next pay will be sent there. If you do not recognise these details, write to the management right away.',
+    'See my details', '/compte/paiements-recus'),
+  entretien_reserve: (d) => {
+    const quand = quandSeance(d, PAROLE.locale, PRECISIONS_EN.a)
+    return avis(d, 'Your interview is set', 'Your interview is set',
+      (quand ? `Your interview with the management is set for ${quand}.` : 'Your interview with the management is set. The day and time are in the app.')
+        + ' When the time comes, join it from the app.',
+      'See my interview', '/attente/entretien')
+  },
+  entretien_rappel: (d) => {
+    const quand = quandSeance(d, PAROLE.locale, PRECISIONS_EN.a)
+    const bientot = d.sorte === 'quinze'
+    return avis(d, bientot ? 'Your interview starts in 15 minutes' : 'Your interview is tomorrow',
+      bientot ? 'Your interview starts soon' : 'Your interview is tomorrow',
+      (bientot ? 'Your interview with the management starts in 15 minutes.' : `Your interview with the management is tomorrow${quand ? `, ${quand}` : ''}.`)
+        + ' Join it from the app, in a quiet place, with your camera and microphone ready.',
+      bientot ? 'Join the interview' : 'See my interview', '/attente/entretien')
+  },
+  entretien_rappel_direction: (d) => {
+    const quand = quandSeance(d, PAROLE.locale, PRECISIONS_EN.a)
+    return avis(d, 'An interview starts in 15 minutes', 'An interview starts in 15 minutes',
+      `You are leading an interview that starts in 15 minutes${quand ? `, ${quand}` : ''}. Join it from the application’s page.`,
+      'See the applications', '/admin/personnes/candidatures')
+  },
+  message_candidat_recu: (d) => avis(d, 'A candidate has written to you', 'A candidate has written to you',
+    'A candidate has written to the management about their application. Read the message and reply from the app.',
+    'Read the message', '/admin/operations/communications/messages'),
+  entretien_tenu: (d) => avis(d, 'Thank you for this interview', 'Thank you for this interview',
+    'Your interview took place. The management is reviewing your application and will write to you with what comes next in the app.',
+    'See my application', '/attente/entretien'),
+  entretien_a_replanifier: (d) => avis(d, 'Choose another time for your interview', 'Choose another time',
+    'Your interview did not take place. Choose another time in the app.',
+    'Choose a time', '/attente/entretien'),
+  invitation_associe: (d) => {
+    const code = typeof d.code === 'string' && /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(d.code) ? d.code : null
+    const fin = dateLongue(d.expire_le, PAROLE.locale)
+    const lien = `${APP}/#/connexion?mode=creer&invitation=1${code ? `&code=${code}` : ''}`
+    return {
+      sujet: 'Your invitation to join the Rewayah Academy team',
+      apercu: 'The management invites you to create your account in the team.',
+      titre: 'You are invited to join the Rewayah Academy team',
+      blocs: [
+        { type: 'texte', texte: bonjour(d, PAROLE) },
+        { type: 'texte', texte: 'The management of Rewayah Academy invites you to create your account to join the team.' },
+        ...(code ? [{ type: 'texte', texte: 'Your invitation code:' } as const, { type: 'code', code } as const] : []),
+        { type: 'bouton', libelle: 'Create my account', href: lien },
+        { type: 'texte', texte: 'Create your account with this e-mail address: the code only works with it. If the button does not open, go to app.rewayahacademy.com, tap “I have an invitation code” and copy the code.' },
+        { type: 'note', texte: (fin ? `The invitation is valid until ${fin} and can only be used once. ` : 'The invitation can only be used once. ') + 'If you were not expecting this invitation, ignore this message.' },
+      ],
+    }
+  },
+  invitation_famille_importee: (d) => ({
+    sujet: 'Your Rewayah Academy space is waiting for you',
+    apercu: 'Your registration is already in the app: sign in with this e-mail address.',
+    titre: 'Your registration is already in the app',
+    blocs: [
+      { type: 'texte', texte: bonjour(d, PAROLE) },
+      { type: 'texte', texte: 'You are already registered at Rewayah Academy. What comes next happens in the app: the management has already recorded your family there.' },
+      { type: 'texte', texte: 'Sign in with this e-mail address: you will find your household without having to enter anything again.' },
+      { type: 'bouton', libelle: 'Open my space', href: `${APP}/#/connexion` },
+      { type: 'note', texte: 'We will never ask you for a password or a payment by message. The link leads to our official address, app.rewayahacademy.com. If you do not know Rewayah Academy, ignore this message.' },
+    ],
+  }),
+  attente_candidat: () => {
+    const sujet = 'Your application to teach at Rewayah Academy: where we stand'
+    const accroche = 'You filled in our form to teach the Qur’an at Rewayah Academy. Thank you for your trust: we owe you a clear answer.'
+    return {
+      sujet,
+      apercu: accroche,
+      titre: sujet,
+      lettre: true,
+      blocs: [
+        { type: 'texte', texte: 'Assalamu alaykum wa rahmatullah,' },
+        { type: 'texte', texte: accroche },
+        { type: 'texte', texte: 'Nearly six hundred of you have answered. We read every application one by one, and we only open classes with teachers we have met. This takes time, and we would rather take it than do it badly.' },
+        { type: 'texte', texte: 'What will happen:' },
+        { type: 'texte', texte: '1. Within three weeks, you will receive a personal e-mail from us, in every case.\n' +
+          '2. If your profile matches our current needs, that e-mail will contain an invitation to create your account in the Rewayah app, then a video interview with the management.\n' +
+          '3. If it does not for now, we will tell you so too, and we will keep your application for the next openings, unless you would rather we erase it.' },
+        { type: 'texte', texte: 'There is nothing to pay, today or later: teaching at Rewayah Academy is paid work, never a paid course.' },
+        { type: 'texte', texte: 'You have nothing to do today. There is no need to write to ask where your file stands: we will come back to you, at this address.' },
+        { type: 'texte', texte: 'If you no longer wish to teach with us, one click on the link at the bottom of this message is enough, with no reason needed.' },
+        { type: 'texte', texte: 'May Allah reward you for your effort.' },
+        { type: 'texte', texte: 'The management\nRewayah Academy' },
+      ],
+    }
+  },
   message_libre: (d) => libre(d, PAROLE.sujetLibre),
   nouvelles: (d) => libre(d, PAROLE.sujetLibre),
 }
