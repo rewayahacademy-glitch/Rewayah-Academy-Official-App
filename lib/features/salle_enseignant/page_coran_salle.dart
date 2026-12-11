@@ -9,6 +9,7 @@
 // visible dit ce qui manque et quoi faire (K-59), jamais un texte continu
 // illisible.
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -599,19 +600,51 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
 /// PAGES-FLUIDES : la barre fine qui dit « la page demandee se lit ». Sous
 /// « reduire les animations », une barre fixe : l'information reste, sans
 /// mouvement.
-class _BarrePreparation extends StatelessWidget {
+///
+/// C7-BUGS 2 (directeur, 01/12/2026) : elle ne s'allume qu'apres
+/// [AppMouvement.delaiBarrePreparation]. Avant, elle naissait des la demande
+/// et disparaissait des la page lue (souvent moins de 0,3 s) : un trait
+/// anime traversait toute la largeur de la page en un eclair, a chaque tour
+/// de page non prechargee. Meme regle que le squelette
+/// ([AppMouvement.delaiSquelette]) : sous le delai, on n'affiche rien.
+class _BarrePreparation extends StatefulWidget {
   const _BarrePreparation({required this.palette});
 
   final AppPalette palette;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: LinearProgressIndicator(
-      key: PageCoranSalle.clePreparation,
-      value: AppMouvement.mouvementReduit(context) ? 1 : null,
-      minHeight: AppSpacing.xs,
-      color: palette.surfacePrimary.background,
-      backgroundColor: palette.surfaceSunken.background,
-    ),
-  );
+  State<_BarrePreparation> createState() => _EtatBarrePreparation();
+}
+
+class _EtatBarrePreparation extends State<_BarrePreparation> {
+  Timer? _minuteur;
+  bool _visible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _minuteur = Timer(AppMouvement.delaiBarrePreparation, () {
+      if (mounted) setState(() => _visible = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _minuteur?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_visible) return const SizedBox.shrink();
+    return ExcludeSemantics(
+      child: LinearProgressIndicator(
+        key: PageCoranSalle.clePreparation,
+        value: AppMouvement.mouvementReduit(context) ? 1 : null,
+        minHeight: AppSpacing.xs,
+        color: widget.palette.surfacePrimary.background,
+        backgroundColor: widget.palette.surfaceSunken.background,
+      ),
+    );
+  }
 }
