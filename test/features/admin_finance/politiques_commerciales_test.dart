@@ -2345,9 +2345,9 @@ void main() {
         ),
       );
       // La paie se prerempli en dollars avec centimes, virgule francaise.
-      expect(_saisie(tester, 'tauxEleveEnfant'), '1,99');
+      expect(_saisie(tester, 'tauxEleveEnfant'), '1,90');
       expect(_saisie(tester, 'tauxEleveAdulte'), '1,57');
-      expect(_saisie(tester, 'plafondEleveEnfant'), '1,99');
+      expect(_saisie(tester, 'plafondEleveEnfant'), '1,90');
       expect(_saisie(tester, 'plafondEleveAdulte'), '1,57');
       expect(
         tester.widget<TextField>(_champ('tauxEleveEnfant')).keyboardType,
@@ -2371,7 +2371,7 @@ void main() {
       expect(_saisie(tester, 'tarifEnfant'), '${v2.tarifEnfant.mineur ~/ 100}');
       expect(_saisie(tester, 'tarifAdulte'), '${v2.tarifAdulte.mineur ~/ 100}');
       // La paie de la demonstration se lit dans un champ modifiable.
-      expect(_saisie(tester, 'tauxEleveEnfant'), '1,99');
+      expect(_saisie(tester, 'tauxEleveEnfant'), '1,90');
       expect(tester.takeException(), isNull);
     });
 
@@ -2467,7 +2467,7 @@ void main() {
       final PolitiqueCommerciale envoye = port.publies.single;
       expect(envoye.tauxEleveHeureEnfant, const Montant(105, 'USD'));
       expect(envoye.tauxEleveHeureAdulte, const Montant(110, 'USD'));
-      expect(envoye.plafondEleveHeureEnfant, const Montant(199, 'USD'));
+      expect(envoye.plafondEleveHeureEnfant, const Montant(190, 'USD'));
       expect(envoye.plafondEleveHeureAdulte, const Montant(157, 'USD'));
     });
 
@@ -2478,25 +2478,25 @@ void main() {
       final _Port port = _avecCeBrouillon(brouillonV2());
       await tester.pumpWidget(_hote(surcharges: _avec(port)));
       await tester.pumpAndSettle();
-      await tester.enterText(_champ('plafondEleveEnfant'), '1,90');
+      await tester.enterText(_champ('plafondEleveEnfant'), '1,89');
       await tester.pumpAndSettle();
       expect(
         erreur(tester, 'plafondEleveEnfant'),
         pol.erreurPlafondEleve(
           taux: pol.parHeure(
-            montant: formaterMontant(const Montant(199, 'USD')),
+            montant: formaterMontant(const Montant(190, 'USD')),
           ),
         ),
       );
       // Egal au taux : accepte.
-      await tester.enterText(_champ('plafondEleveEnfant'), '1,99');
+      await tester.enterText(_champ('plafondEleveEnfant'), '1,90');
       await tester.pumpAndSettle();
       expect(erreur(tester, 'plafondEleveEnfant'), isNull);
       // Monter le taux adulte au-dessus du plafond adulte est aussi refuse.
       await tester.enterText(_champ('tauxEleveAdulte'), '1,60');
       await tester.pumpAndSettle();
       expect(erreur(tester, 'plafondEleveAdulte'), isNotNull);
-      await tester.enterText(_champ('plafondEleveEnfant'), '1,90');
+      await tester.enterText(_champ('plafondEleveEnfant'), '1,89');
       await tester.pumpAndSettle();
       await _publier(tester);
       expect(port.publies, isEmpty);
@@ -2510,14 +2510,14 @@ void main() {
       final _Port port = _avecCeBrouillon(brouillonV2());
       await tester.pumpWidget(_hote(surcharges: _avec(port)));
       await tester.pumpAndSettle();
-      // 1,99 enfant, 1,57 adulte : la meme part d'un prix plus bas sur moins
-      // d'heures ; aucun avertissement, aucune erreur de champ.
+      // 1,90 enfant (45 %), 1,57 adulte (47 %) : une part d'un prix plus bas sur
+      // moins d'heures ; aucun avertissement, aucune erreur de champ.
       expect(find.byType(BandeauAttention), findsNothing);
       expect(erreur(tester, 'tauxEleveEnfant'), isNull);
       await _publier(tester);
       expect(
         port.publies.single.tauxEleveHeureEnfant,
-        const Montant(199, 'USD'),
+        const Montant(190, 'USD'),
       );
     });
 
