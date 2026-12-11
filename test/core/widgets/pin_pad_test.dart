@@ -4,7 +4,9 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/pin_pad.dart';
@@ -84,5 +86,94 @@ void main() {
     // Le libelle de la touche d'effacement est toujours nomme.
     expect(find.semantics.byLabel(t.pin.effacer), findsOne);
     semantique.dispose();
+  });
+
+  // Lot L1 : le clavier physique saisit comme un toucher, sans le doubler.
+  group('clavier physique', () {
+    Future<List<String>> monter(WidgetTester tester) async {
+      final List<String> codes = <String>[];
+      await tester.pumpWidget(
+        hote(
+          Scaffold(
+            body: SingleChildScrollView(
+              child: PinPad(onCodeComplet: codes.add),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return codes;
+    }
+
+    testWidgets('rangee du haut et pave numerique, focus des l ouverture', (
+      WidgetTester tester,
+    ) async {
+      final List<String> codes = await monter(tester);
+      for (final LogicalKeyboardKey k in <LogicalKeyboardKey>[
+        LogicalKeyboardKey.digit1,
+        LogicalKeyboardKey.numpad2,
+        LogicalKeyboardKey.digit3,
+        LogicalKeyboardKey.numpad0,
+      ]) {
+        await tester.sendKeyEvent(k);
+      }
+      expect(codes, <String>['1230']);
+    });
+
+    testWidgets('retour arriere efface, Echap et lettres ne font rien', (
+      WidgetTester tester,
+    ) async {
+      final List<String> codes = await monter(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit4);
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit5);
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit6);
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit7);
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit8);
+      expect(codes, <String>['4678']);
+    });
+
+    testWidgets('une touche maintenue ne double pas la saisie', (
+      WidgetTester tester,
+    ) async {
+      final List<String> codes = await monter(tester);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.digit9);
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.digit9);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.digit9);
+      for (final LogicalKeyboardKey k in <LogicalKeyboardKey>[
+        LogicalKeyboardKey.digit1,
+        LogicalKeyboardKey.digit2,
+        LogicalKeyboardKey.digit3,
+      ]) {
+        await tester.sendKeyEvent(k);
+      }
+      expect(codes, <String>['9123']);
+    });
+
+    testWidgets('la phrase du clavier : ordinateur seulement', (
+      WidgetTester tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await monter(tester);
+      expect(find.text(t.pin.clavier), findsOneWidget);
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      await monter(tester);
+      expect(find.text(t.pin.clavier), findsNothing);
+    });
+
+    testWidgets('clavier et toucher se melangent', (WidgetTester tester) async {
+      final List<String> codes = await monter(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit1);
+      await tester.tap(find.text('2'));
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit3);
+      await tester.tap(find.text('4'));
+      await tester.pump();
+      expect(codes, <String>['1234']);
+    });
   });
 }

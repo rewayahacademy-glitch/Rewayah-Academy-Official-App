@@ -638,6 +638,48 @@ void main() {
     });
   });
 
+  // R-04 (reste) : un adulte qui s'inscrit pour lui-meme est parle a la
+  // deuxieme personne, jamais par son prenom a la troisieme.
+  group('un adulte qui s inscrit pour lui-meme est vouvoye', () {
+    testWidgets('l age et le niveau se demandent sans prenom', (
+      WidgetTester tester,
+    ) async {
+      final FauxServiceOffres faux = FauxServiceOffres(
+        parcoursRendu: <ParcoursApprenant>[apprenantDeTest()],
+      );
+      await tester.pumpWidget(
+        hote(
+          const ParcoursOffresPage(eleveId: 'e1', soi: true),
+          surcharges: _avec(faux),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(t.parcours.ageQuestionSoi), findsOneWidget);
+      expect(find.textContaining('Amina'), findsNothing);
+      expect(find.text(t.parcours.ageQuestion(prenom: 'Amina')), findsNothing);
+    });
+
+    test('chaque etat dit « vous » et ne contient pas le prenom', () {
+      for (final EtapeParcours e in EtapeParcours.values) {
+        final String tiers = detailEtape(
+          e,
+          prenom: 'Amina',
+          minimumLancement: 4,
+        );
+        final String soi = detailEtape(
+          e,
+          prenom: 'Amina',
+          minimumLancement: 4,
+          soi: true,
+        );
+        expect(soi, isNot(contains('Amina')), reason: '$e');
+        if (tiers.contains('Amina')) {
+          expect(soi, isNot(equals(tiers)), reason: '$e : a reecrire');
+        }
+      }
+    });
+  });
+
   group('le parcours ne demande jamais d horaire sur mesure', () {
     testWidgets('aucun champ de saisie, aucune carte Autre', (
       WidgetTester tester,

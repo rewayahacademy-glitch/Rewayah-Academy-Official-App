@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -65,6 +66,64 @@ class _PinPadState extends State<PinPad> {
     }
   }
 
+  /// Chiffre porte par une touche du clavier physique (rangee du haut ou pave
+  /// numerique), ou `null`. Echap, lettres et le reste ne font rien.
+  static int? _chiffreDe(LogicalKeyboardKey touche) {
+    final Map<LogicalKeyboardKey, int> table = <LogicalKeyboardKey, int>{
+      LogicalKeyboardKey.digit0: 0,
+      LogicalKeyboardKey.digit1: 1,
+      LogicalKeyboardKey.digit2: 2,
+      LogicalKeyboardKey.digit3: 3,
+      LogicalKeyboardKey.digit4: 4,
+      LogicalKeyboardKey.digit5: 5,
+      LogicalKeyboardKey.digit6: 6,
+      LogicalKeyboardKey.digit7: 7,
+      LogicalKeyboardKey.digit8: 8,
+      LogicalKeyboardKey.digit9: 9,
+      LogicalKeyboardKey.numpad0: 0,
+      LogicalKeyboardKey.numpad1: 1,
+      LogicalKeyboardKey.numpad2: 2,
+      LogicalKeyboardKey.numpad3: 3,
+      LogicalKeyboardKey.numpad4: 4,
+      LogicalKeyboardKey.numpad5: 5,
+      LogicalKeyboardKey.numpad6: 6,
+      LogicalKeyboardKey.numpad7: 7,
+      LogicalKeyboardKey.numpad8: 8,
+      LogicalKeyboardKey.numpad9: 9,
+    };
+    return table[touche];
+  }
+
+  /// Clavier physique (lot L1) : un appui de touche saisit un chiffre, comme un
+  /// toucher ; la repetition d'une touche maintenue ne saisit rien de plus.
+  /// Le focus reste sur le pave : aucun champ texte, donc aucun clavier a
+  /// l'ecran sur telephone, et aucun collage possible.
+  KeyEventResult _surTouche(FocusNode noeud, KeyEvent evenement) {
+    if (evenement is! KeyDownEvent) {
+      return KeyEventResult.ignored;
+    }
+    final LogicalKeyboardKey touche = evenement.logicalKey;
+    final HardwareKeyboard clavier = HardwareKeyboard.instance;
+    if (clavier.isControlPressed ||
+        clavier.isMetaPressed ||
+        clavier.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
+    final int? chiffre = _chiffreDe(touche);
+    if (chiffre != null) {
+      _ajouter(chiffre);
+      return KeyEventResult.handled;
+    }
+    if (touche == LogicalKeyboardKey.backspace ||
+        touche == LogicalKeyboardKey.delete) {
+      _effacer();
+      return KeyEventResult.handled;
+    }
+    // Entree : le code se valide a la derniere pastille (comme au toucher),
+    // donc il n'y a jamais de saisie complete en attente ; la touche ne fait rien.
+    return KeyEventResult.ignored;
+  }
+
   void _effacer() {
     if (_saisie.isEmpty) {
       return;
@@ -77,97 +136,118 @@ class _PinPadState extends State<PinPad> {
     final AppPalette palette = AppPalette.of(context);
     final AppMetriques metriques = AppMetriques.of(context);
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        const AudioLabel(cle: ClesAudio.pinTitre),
-        Ecart.vXl,
-        _Pastilles(
-          remplies: _saisie.length,
-          total: widget.longueur,
-          enErreur: widget.enErreur,
-        ),
-        if (widget.enErreur) ...<Widget>[
-          Ecart.vMd,
-          // Encre d'alerte, et non `surfaceAlert.applyTo` : cette paire porte du
-          // blanc, prevu pour un fond rouge. Pose sur le fond general, le
-          // message etait ecrit en blanc sur clair, a 1.19:1. Il existait dans
-          // l'arbre et pas a l'ecran.
-          Text(
-            t.pin.erreur,
-            style: palette.inkAlert.applyTo(
-              Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+    final bool ordinateur = switch (defaultTargetPlatform) {
+      TargetPlatform.android || TargetPlatform.iOS => false,
+      _ => true,
+    };
+
+    return Focus(
+      autofocus: true,
+      onKeyEvent: _surTouche,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          const AudioLabel(cle: ClesAudio.pinTitre),
+          if (ordinateur) ...<Widget>[
+            Ecart.vSm,
+            Text(
+              t.pin.clavier,
+              textAlign: TextAlign.center,
+              style: palette.surfaceCanvas.applyTo(
+                Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
+              ),
             ),
+          ],
+          Ecart.vXl,
+          _Pastilles(
+            remplies: _saisie.length,
+            total: widget.longueur,
+            enErreur: widget.enErreur,
           ),
-        ],
-        Ecart.vXxl,
-        // Un pave numerique n'est jamais en miroir : 1 2 3 se lit de gauche a
-        // droite en arabe comme en francais (le clavier d'un telephone, d'une
-        // carte, d'un digicode). Seuls les libelles suivent la langue.
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              for (final List<int> ligne in const <List<int>>[
-                <int>[1, 2, 3],
-                <int>[4, 5, 6],
-                <int>[7, 8, 9],
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      for (final int chiffre in ligne)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm,
-                          ),
-                          child: _Touche(
-                            chiffre: chiffre,
-                            onPress: () => _ajouter(chiffre),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  SizedBox(width: metriques.cibleTactile * 1.4 + AppSpacing.lg),
+          if (widget.enErreur) ...<Widget>[
+            Ecart.vMd,
+            // Encre d'alerte, et non `surfaceAlert.applyTo` : cette paire porte du
+            // blanc, prevu pour un fond rouge. Pose sur le fond general, le
+            // message etait ecrit en blanc sur clair, a 1.19:1. Il existait dans
+            // l'arbre et pas a l'ecran.
+            Text(
+              t.pin.erreur,
+              style: palette.inkAlert.applyTo(
+                Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+          ],
+          Ecart.vXxl,
+          // Un pave numerique n'est jamais en miroir : 1 2 3 se lit de gauche a
+          // droite en arabe comme en francais (le clavier d'un telephone, d'une
+          // carte, d'un digicode). Seuls les libelles suivent la langue.
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                for (final List<int> ligne in const <List<int>>[
+                  <int>[1, 2, 3],
+                  <int>[4, 5, 6],
+                  <int>[7, 8, 9],
+                ])
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                    ),
-                    child: _Touche(chiffre: 0, onPress: () => _ajouter(0)),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                    ),
-                    child: Pressable(
-                      onPress: _effacer,
-                      libelleSemantique: t.pin.effacer,
-                      child: SizedBox(
-                        width: metriques.cibleTactile * 1.4,
-                        height: metriques.cibleTactile * 1.4,
-                        child: IconTheme(
-                          data: IconThemeData(
-                            color: palette.surfaceCanvas.onBackground,
-                            size: AppSpacing.xxl,
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        for (final int chiffre in ligne)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                            ),
+                            child: _Touche(
+                              chiffre: chiffre,
+                              onPress: () => _ajouter(chiffre),
+                            ),
                           ),
-                          child: Icon(AppIcons.effacer.repos),
+                      ],
+                    ),
+                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    SizedBox(
+                      width: metriques.cibleTactile * 1.4 + AppSpacing.lg,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                      ),
+                      child: _Touche(chiffre: 0, onPress: () => _ajouter(0)),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                      ),
+                      child: Pressable(
+                        onPress: _effacer,
+                        libelleSemantique: t.pin.effacer,
+                        child: SizedBox(
+                          width: metriques.cibleTactile * 1.4,
+                          height: metriques.cibleTactile * 1.4,
+                          child: IconTheme(
+                            data: IconThemeData(
+                              color: palette.surfaceCanvas.onBackground,
+                              size: AppSpacing.xxl,
+                            ),
+                            child: Icon(AppIcons.effacer.repos),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
