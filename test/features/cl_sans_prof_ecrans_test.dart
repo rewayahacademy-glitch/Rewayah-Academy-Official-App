@@ -301,6 +301,43 @@ void main() {
       });
     }
 
+    testWidgets('RESTES-CL R-07d : un enseignant sans disponibilite declaree '
+        'est affecte, la feuille le dit et se ferme avec « Fermer »', (
+      WidgetTester tester,
+    ) async {
+      final FauxPlacement placement = FauxPlacement()..sansDisponibilite = true;
+      await _monterFiche(tester, _ficheAttente, placement: placement);
+      await _presser(tester, find.byKey(FicheClasseAdminPage.cleAffecter));
+      await _presser(tester, find.byKey(const ValueKey<String>('personne-f1')));
+      await _presser(
+        tester,
+        find.text(MotifsProposes.affectationEnseignant().first),
+      );
+      await _presser(tester, _envoyerAffecter());
+      expect(placement.gestes, hasLength(1));
+      // La feuille reste, avec l'avertissement ; la fiche n'a pas bouge.
+      expect(
+        find.text(t.admin.groupes.affecter.sansDisponibilite),
+        findsOneWidget,
+      );
+      expect(find.byKey(FicheClasseAdminPage.cleFiche), findsOneWidget);
+      expect(_envoyerAffecter(), findsNothing);
+      await _presser(
+        tester,
+        find.widgetWithText(ActionPrincipale, t.commun.fermer),
+      );
+      // Fermee : la suite du geste (retour a la liste) a lieu, image apres image.
+      for (int i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+      await tester.pumpAndSettle();
+      expect(
+        find.text(t.admin.groupes.affecter.sansDisponibilite),
+        findsNothing,
+      );
+      expect(find.byKey(FicheClasseAdminPage.cleFiche), findsNothing);
+    });
+
     testWidgets('sans enseignant choisi : rien ne part, la phrase le dit', (
       WidgetTester tester,
     ) async {
@@ -894,6 +931,44 @@ void main() {
           ),
         );
         await capturerVue(tester, 'reglages_classes_photo_eteinte_fr_$nom');
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  });
+
+  // Captures R3 (CAPTURE_DIR=docs/current/captures/E2E/RESTES-CL-HORAIRES) :
+  // R-07d, l'avertissement quand l'enseignant n'a pas declare l'heure.
+  group('captures R3 RESTES-CL', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+
+    for (final (String nom, Size taille) in const <(String, Size)>[
+      ('390', Size(390, 844)),
+      ('1440', Size(1440, 900)),
+    ]) {
+      testWidgets('avertissement sans disponibilite $nom', (
+        WidgetTester tester,
+      ) async {
+        final FauxPlacement placement = FauxPlacement()
+          ..sansDisponibilite = true;
+        await _monterFiche(
+          tester,
+          _ficheAttente,
+          placement: placement,
+          taille: taille,
+        );
+        await _presser(tester, find.byKey(FicheClasseAdminPage.cleAffecter));
+        await _presser(
+          tester,
+          find.byKey(const ValueKey<String>('personne-f1')),
+        );
+        await _presser(
+          tester,
+          find.text(MotifsProposes.affectationEnseignant().first),
+        );
+        await capturerVue(tester, 'r07d_1_avant_affecter_fr_$nom');
+        await _presser(tester, _envoyerAffecter());
+        await capturerVue(tester, 'r07d_2_avertissement_fr_$nom');
         await tester.pumpWidget(const SizedBox());
       });
     }

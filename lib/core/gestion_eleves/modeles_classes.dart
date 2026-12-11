@@ -549,6 +549,7 @@ class LigneHoraire {
     required this.demandesEnAttente,
     required this.penurie,
     required this.parGenre,
+    this.minute = 0,
   });
 
   /// Lit une ligne.
@@ -556,6 +557,7 @@ class LigneHoraire {
     id: j['id'] as String? ?? '',
     jour: (j['jour'] as num?)?.toInt() ?? 1,
     heure: (j['heure'] as num?)?.toInt() ?? 0,
+    minute: (j['minute'] as num?)?.toInt() ?? 0,
     fuseau: j['fuseau'] as String? ?? 'Europe/Paris',
     type: j['type'] as String? ?? 'enfant',
     classes: (j['classes'] as num?)?.toInt() ?? 0,
@@ -584,6 +586,10 @@ class LigneHoraire {
 
   /// L'heure dans le fuseau.
   final int heure;
+
+  /// La minute (0, 15, 30 ou 45) : une ligne par horaire a la minute
+  /// (RESTES-CL R-08), 0 pour une heure pleine.
+  final int minute;
 
   /// Le fuseau.
   final String fuseau;

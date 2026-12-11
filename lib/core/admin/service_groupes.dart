@@ -63,14 +63,16 @@ class GroupeAdmin {
       libelle: json['libelle'] as String? ?? '',
       type: TypePublicGroupe.depuisSql(json['type_public'] as String?),
       seuilMax: entier('seuil_max'),
-      teacherId: json['teacher_id'] as String,
+      // RESTES-CL R-07c : une classe sans enseignant n'a pas d'identifiant
+      // d'enseignant (vide, comme partout ailleurs).
+      teacherId: json['teacher_id'] as String? ?? '',
       teacherIdentifiant: json['teacher_immutable_id'] as String? ?? '',
       teacherPrenom: json['teacher_prenom'] as String?,
       teacherNom: json['teacher_nom'] as String?,
       creneau: Creneau(
         jour: entier('weekday'),
         heure: entier('hour_local'),
-        // HORAIRES-MINUTES : `groupes_admin()` ne la rend pas encore (0).
+        // HORAIRES-MINUTES : rendue par `groupes_admin_avec_minutes()` (0 sinon).
         minute: entier('minute_local'),
         // `groupes_admin()` rend le fuseau de la classe : depuis HORLOGE-ET-LIEU
         // (12/11/2026) c'est celui de l'academie, plus Paris. Paris reste le repli
@@ -234,9 +236,16 @@ class ServiceGroupesSupabase implements ServiceGroupes {
 
   @override
   Future<List<GroupeAdmin>> groupes() async {
-    final List<dynamic> reponse = await _client.rpc<List<dynamic>>(
-      'groupes_admin',
-    );
+    List<dynamic> reponse;
+    try {
+      // RESTES-CL R-08 : la meme liste, avec la minute de chaque classe.
+      reponse = await _client.rpc<List<dynamic>>('groupes_admin_avec_minutes');
+    } on PostgrestException catch (e) {
+      // PGRST202 / 42883 : serveur pas encore a jour, l'ancienne liste (heure
+      // pleine) ; toute autre erreur reste une erreur.
+      if (e.code != 'PGRST202' && e.code != '42883') rethrow;
+      reponse = await _client.rpc<List<dynamic>>('groupes_admin');
+    }
     return reponse
         .map(
           (dynamic ligne) =>

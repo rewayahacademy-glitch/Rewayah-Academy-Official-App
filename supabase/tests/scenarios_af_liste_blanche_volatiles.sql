@@ -291,6 +291,12 @@ declare
     'ajouter_creneau_classe_admin(uuid,integer,integer,integer)',
     -- Surcharge a 3 arguments (20261025020000), toujours presente a cote de celle a 4 : direction active seulement (app_account_valid ET admin).
     'ajouter_creneau_classe_admin(uuid,integer,integer)',
+    -- RESTES-CL R-08 (11/12/2026) : l'horaire d'une classe a la minute. Les quatre : direction active seulement (memes gardes que
+    -- leurs aines : capacite classes.gerer pour ajouter, admin actif pour modifier ; les variantes avec fuseau : admin actif).
+    'ajouter_creneau_classe_admin(uuid,integer,integer,integer,integer)',
+    'modifier_creneau_classe_admin(uuid,integer,integer,integer,integer,integer,text,integer)',
+    'ajouter_creneau_classe_fuseau(uuid,integer,integer,integer,text,integer)',
+    'modifier_creneau_classe_fuseau(uuid,integer,integer,integer,integer,integer,text,text,integer)',
     -- CALENDRIER-ET-PAUSES (12/11) : le tuteur, l'adulte ou la direction annule une pause avant son debut ; garde private.pause_famille_peut ou admin, compte valide.
     'pause_annuler(uuid)',
     -- CALENDRIER-ET-PAUSES (12/11) : la direction accepte ou refuse une pause au-dela du plafond ; garde positive admin et app_account_valid().

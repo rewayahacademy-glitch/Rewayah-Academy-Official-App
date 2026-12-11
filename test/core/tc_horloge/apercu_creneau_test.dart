@@ -18,12 +18,16 @@ class _Port implements PortApercuCreneau {
   final List<Map<String, Object?>?> _reponses;
   final List<Map<String, Object?>> appels = <Map<String, Object?>>[];
 
+  /// La minute de chaque appel (RESTES-CL R-08).
+  final List<int> minutes = <int>[];
+
   @override
   Future<ApercuCreneau?> lire({
     required String fuseau,
     required int jour,
     required int heure,
     String? fuseauCreneau,
+    int minute = 0,
   }) async {
     appels.add(<String, Object?>{
       'fuseau': fuseau,
@@ -31,6 +35,7 @@ class _Port implements PortApercuCreneau {
       'heure': heure,
       'fuseauCreneau': fuseauCreneau,
     });
+    minutes.add(minute);
     return ApercuCreneau.lire(_reponses[appels.length - 1]);
   }
 }
@@ -117,6 +122,7 @@ void main() {
       final ResumeCreneauEnseignant? r = await container.read(
         resumeCreneauEnseignantProvider((
           fuseauEnseignant: 'Europe/Paris',
+          minute: 0,
           jour: 3,
           heure: 19,
         )).future,
@@ -183,6 +189,36 @@ void main() {
       });
     }
   }
+
+  test('RESTES-CL R-08 : la minute du creneau part a la premiere lecture, et '
+      'celle de La Mecque a la seconde', () async {
+    final _Port port = _Port(<Map<String, Object?>?>[
+      <String, Object?>{
+        'maintenant': '21:30',
+        'jour_maintenant': 3,
+        'meme': true,
+      },
+      <String, Object?>{
+        'maintenant': '19:30',
+        'jour_maintenant': 3,
+        'meme': true,
+      },
+    ]);
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[portApercuCreneauProvider.overrideWithValue(port)],
+    );
+    addTearDown(container.dispose);
+    final ResumeCreneauEnseignant? r = await container.read(
+      resumeCreneauEnseignantProvider((
+        fuseauEnseignant: 'Europe/Paris',
+        minute: 30,
+        jour: 3,
+        heure: 19,
+      )).future,
+    );
+    expect(r?.heureAcademie, '21:30');
+    expect(port.minutes, <int>[30, 30]);
+  });
 
   testWidgets('sans reponse du serveur, ou a La Mecque meme : aucune ligne', (
     tester,

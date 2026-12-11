@@ -88,13 +88,11 @@ class AlertesSecondAdulte extends ConsumerWidget {
 /// titulaire, « Demander la reprise du foyer » pour le second adulte, selon
 /// la capacite rendue par `mon_role_foyer()`, jamais selon un role devine.
 /// Sans lecture : aucune ligne.
-class LignesSecondAdulte extends ConsumerWidget {
-  /// Cree les lignes.
-  const LignesSecondAdulte({required this.aller, super.key});
-
-  /// Ouvre un chemin.
-  final void Function(String chemin) aller;
-
+///
+/// L2-L3 (11/12/2026) : la ligne n'est plus un groupe a part (« Forfait
+/// famille ») ; elle entre dans le groupe « Actions utiles » du Foyer. Memes
+/// gestes, memes cles, posees sur la ligne ([LigneRubrique.cle]).
+abstract final class LignesSecondAdulte {
   /// La ligne « Inviter … ».
   static const Key inviterKey = Key('foyer.n2.inviter');
 
@@ -104,8 +102,12 @@ class LignesSecondAdulte extends ConsumerWidget {
   /// La ligne « Demander la reprise du foyer ».
   static const Key repriseKey = Key('foyer.n2.demanderReprise');
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  /// La ligne a poser dans « Actions utiles », ou `null` (aucune lecture, ou
+  /// un role sans geste ici).
+  static LigneRubrique? ligne(
+    WidgetRef ref,
+    void Function(String chemin) aller,
+  ) {
     final RoleFoyerLu? lu = ref.watch(roleFoyerProvider).value;
     // INVITATION-SECOND-ADULTE (07/11/2026) : une invitation en attente
     // remplace « Inviter … » (une seule par foyer) et ouvre son detail, ou se
@@ -113,14 +115,16 @@ class LignesSecondAdulte extends ConsumerWidget {
     final InvitationEnAttente? enAttente = lu?.role == RoleFoyer.titulaire
         ? ref.watch(invitationEnvoyeeProvider).value
         : null;
-    final LigneRubrique? ligne = switch (lu?.role) {
+    return switch (lu?.role) {
       RoleFoyer.titulaire when enAttente != null => LigneRubrique(
+        cle: envoyeeKey,
         icone: AppIcons.invitationEnvoyee,
         libelle: t.adulte.famille.place.invitationEnvoyee,
         legende: t.adulte.famille.place.envoyeeA(courriel: enAttente.courriel),
         onPress: () => aller(RoutesN2.foyerInvitationEnvoyee),
       ),
       RoleFoyer.titulaire => LigneRubrique(
+        cle: inviterKey,
         icone: AppIcons.invitationEnvoyee,
         libelle: switch (lu!.placeFeminine) {
           true => t.adulte.invitation.titreElle,
@@ -130,6 +134,7 @@ class LignesSecondAdulte extends ConsumerWidget {
         onPress: () => aller(RoutesN2.foyerInviter),
       ),
       RoleFoyer.secondAdulte => LigneRubrique(
+        cle: repriseKey,
         icone: AppIcons.foyer,
         libelle: t.foyer.n2.demanderReprise,
         legende: t.foyer.n2.demanderRepriseLegende,
@@ -137,18 +142,5 @@ class LignesSecondAdulte extends ConsumerWidget {
       ),
       _ => null,
     };
-    if (ligne == null) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.section),
-      child: GroupeReglages(
-        key: lu!.role != RoleFoyer.titulaire
-            ? repriseKey
-            : enAttente != null
-            ? envoyeeKey
-            : inviterKey,
-        titre: t.adulte.famille.forfaitFamille,
-        lignes: <LigneRubrique>[ligne],
-      ),
-    );
   }
 }

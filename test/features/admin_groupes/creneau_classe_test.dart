@@ -42,23 +42,28 @@ class _FauxCreneaux implements ServiceCreneauxClasse {
   Exception? echec;
   int rendu = 4;
 
+  /// RESTES-CL R-08 : la minute de chaque creneau ajoute.
+  final List<int> minutesAjoutees = <int>[];
+
   @override
   Future<int> ajouter({
     required String groupeId,
     required int jour,
     required int heure,
+    int minute = 0,
     String? fuseau,
     String? fuseauClasse,
   }) async {
     if (echec case final Exception e) throw e;
     ajouts.add((groupeId, jour, heure));
+    minutesAjoutees.add(minute);
     fuseauxAjouts.add((fuseau, fuseauClasse));
     return rendu;
   }
 
   /// D2 (29/10/2026) : les creneaux de la Classe et les gestes recus.
   List<CreneauClasse> creneaux = <CreneauClasse>[
-    (jour: 2, heure: 18, duree: null),
+    (jour: 2, heure: 18, minute: 0, duree: null),
   ];
   final List<(CreneauClasse, CreneauClasse, String)> modifications =
       <(CreneauClasse, CreneauClasse, String)>[];
@@ -189,30 +194,44 @@ Future<void> _gesteCreneau(WidgetTester tester, String libelle) async {
   await _presser(tester, find.text(libelle).last);
 }
 
-Future<void> _choisir(WidgetTester tester, int jour, int heure) async {
+/// Saisit [texte] dans le champ d'heure de cle [cle] (RESTES-CL R-08 : l'heure
+/// se tape, au quart d'heure).
+Future<void> _saisir(WidgetTester tester, String cle, String texte) async {
+  final Finder champ = find.descendant(
+    of: find.byKey(ValueKey<String>(cle)),
+    matching: find.byType(TextField),
+  );
+  await tester.ensureVisible(champ);
+  await tester.enterText(champ, texte);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _choisir(
+  WidgetTester tester,
+  int jour,
+  int heure, [
+  int minute = 0,
+]) async {
   await _presser(tester, find.byKey(ValueKey<String>('creneau-jour-$jour')));
-  await _presser(tester, find.byKey(const ValueKey<String>('creneau-heure')));
-  await _presser(
+  await _saisir(
     tester,
-    find
-        .text(
-          t.admin.groupes.formulaire.heureValeur(
-            heure: heureClasseDeuxChiffres(heure),
-          ),
-        )
-        .last,
+    'creneau-heure',
+    '${heure.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}',
   );
 }
 
 void main() {
   final c = t.admin.groupes.creneau;
 
-  /// F0 (29/11/2026) : les 24 heures, nuit comprise, dans chaque menu d'heure.
-  Future<void> peutChoisirNuit(WidgetTester tester, Finder menu) async {
-    await _presser(tester, menu);
-    final f = t.admin.groupes.formulaire;
-    expect(find.text(f.heureValeur(heure: '00')), findsWidgets);
-    expect(find.text(f.heureValeur(heure: '23')), findsWidgets);
+  /// F0 (29/11/2026) : les 24 heures, nuit comprise, dans chaque champ d'heure
+  /// (RESTES-CL R-08 : le champ se tape ; 00:00 et 23:45 passent, 24:00 non).
+  Future<void> peutChoisirNuit(WidgetTester tester, String cle) async {
+    for (final String ok in <String>['00:00', '23:45']) {
+      await _saisir(tester, cle, ok);
+      expect(find.text(t.horairesMinutes.invalide), findsNothing, reason: ok);
+    }
+    await _saisir(tester, cle, '24:00');
+    expect(find.text(t.horairesMinutes.invalide), findsOneWidget);
   }
 
   test('F0 : la plage va de 0 h a 23 h, dans l\'ordre, sans doublon', () {
@@ -228,10 +247,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await _ouvrirFeuille(tester, _FauxCreneaux(), const Size(390, 1600));
-    await peutChoisirNuit(
-      tester,
-      find.byKey(const ValueKey<String>('creneau-heure')),
-    );
+    await peutChoisirNuit(tester, 'creneau-heure');
   });
 
   // R3 (F0) : le menu d'heure ouvert sur la nuit, a 390 et 1280. Saute sans
@@ -248,11 +264,44 @@ void main() {
       ]) {
         testWidgets(nom, (WidgetTester tester) async {
           await _ouvrirFeuille(tester, _FauxCreneaux(), taille);
+          await _saisir(tester, 'creneau-heure', '23:30');
+          await capturerVue(tester, nom);
+        });
+      }
+    },
+  );
+
+  // R3 (RESTES-CL R-08, CAPTURE_DIR=docs/current/captures/E2E/RESTES-CL-HORAIRES) :
+  // modifier l'horaire d'une classe existante, a la minute (18:00 -> 18:30),
+  // et l'ajout d'un creneau a 20:45, a 390 et 1440.
+  group(
+    'RESTES-CL capture : l\'horaire d\'une classe a la minute',
+    skip: sautSansCapture,
+    () {
+      setUpAll(chargerPolicesDuDepot);
+      setUp(masquerRubanDebug);
+      for (final (String nom, Size taille) in <(String, Size)>[
+        ('390', const Size(390, 844)),
+        ('1440', const Size(1440, 900)),
+      ]) {
+        testWidgets('modifier $nom', (WidgetTester tester) async {
+          await _monter(tester, _FauxCreneaux(), taille);
+          await capturerVue(tester, 'r08_1_creneaux_classe_fr_$nom');
+          await _gesteCreneau(
+            tester,
+            t.admin.groupes.reglagesClasse.modifierCreneau,
+          );
+          await _saisir(tester, 'reglages-heure', '18:30');
+          await capturerVue(tester, 'r08_2_modifier_18h30_fr_$nom');
+        });
+        testWidgets('ajouter $nom', (WidgetTester tester) async {
+          await _ouvrirFeuille(tester, _FauxCreneaux(), taille);
           await _presser(
             tester,
-            find.byKey(const ValueKey<String>('creneau-heure')),
+            find.byKey(const ValueKey<String>('creneau-jour-4')),
           );
-          await capturerVue(tester, nom);
+          await _saisir(tester, 'creneau-heure', '20:45');
+          await capturerVue(tester, 'r08_3_ajouter_20h45_fr_$nom');
         });
       }
     },
@@ -263,10 +312,27 @@ void main() {
   ) async {
     await _monter(tester, _FauxCreneaux());
     await _gesteCreneau(tester, t.admin.groupes.reglagesClasse.modifierCreneau);
-    await peutChoisirNuit(
+    await peutChoisirNuit(tester, 'reglages-heure');
+  });
+
+  testWidgets('RESTES-CL R-08 : un creneau a 20:45 part avec sa minute ; '
+      'une minute hors du quart d\'heure ne part pas', (
+    WidgetTester tester,
+  ) async {
+    final _FauxCreneaux creneaux = _FauxCreneaux();
+    await _ouvrirFeuille(tester, creneaux, const Size(1440, 1600));
+    await _presser(
       tester,
-      find.byKey(const ValueKey<String>('reglages-heure')),
+      find.byKey(const ValueKey<String>('creneau-jour-4')),
     );
+    await _saisir(tester, 'creneau-heure', '20:20');
+    expect(find.text(t.horairesMinutes.invalide), findsOneWidget);
+    await _presser(tester, find.text(c.envoyer).last);
+    expect(creneaux.ajouts, isEmpty);
+    await _saisir(tester, 'creneau-heure', '20:45');
+    await _presser(tester, find.text(c.envoyer).last);
+    expect(creneaux.ajouts.single.$3, 20);
+    expect(creneaux.minutesAjoutees.single, 45);
   });
 
   testWidgets('le menu de la Classe ouvre « Ajouter un créneau » : jour et '
@@ -344,17 +410,17 @@ void main() {
     ) async {
       final _FauxCreneaux creneaux = _FauxCreneaux()
         ..creneaux = <CreneauClasse>[
-          (jour: 1, heure: 18, duree: null),
-          (jour: 3, heure: 18, duree: null),
+          (jour: 1, heure: 18, minute: 0, duree: null),
+          (jour: 3, heure: 18, minute: 0, duree: null),
         ];
       await _monter(tester, creneaux);
       expect(find.text(r.creneauxTitre), findsOneWidget);
       expect(
-        find.text(_lib((jour: 1, heure: 18, duree: null))),
+        find.text(_lib((jour: 1, heure: 18, minute: 0, duree: null))),
         findsOneWidget,
       );
       expect(
-        find.text(_lib((jour: 3, heure: 18, duree: null))),
+        find.text(_lib((jour: 3, heure: 18, minute: 0, duree: null))),
         findsOneWidget,
       );
       expect(find.text(r.genreTitre), findsOneWidget);
@@ -377,14 +443,7 @@ void main() {
         tester,
         find.byKey(const ValueKey<String>('reglages-jour-4')),
       );
-      await _presser(
-        tester,
-        find.byKey(const ValueKey<String>('reglages-heure')),
-      );
-      await _presser(
-        tester,
-        find.text(t.admin.groupes.formulaire.heureValeur(heure: '20')).last,
-      );
+      await _saisir(tester, 'reglages-heure', '20:00');
       await tester.enterText(
         find.byKey(const ValueKey<String>('reglages-motif')),
         'Enseignant indisponible le mardi',
@@ -393,11 +452,13 @@ void main() {
       expect(creneaux.modifications.single.$1, (
         jour: 2,
         heure: 18,
+        minute: 0,
         duree: null,
       ));
       expect(creneaux.modifications.single.$2, (
         jour: 4,
         heure: 20,
+        minute: 0,
         duree: null,
       ));
       expect(
@@ -407,10 +468,43 @@ void main() {
       expect(find.text(r.faitModifie(n: 4)), findsOneWidget);
     });
 
+    testWidgets(
+      'RESTES-CL R-08 : la minute change seule (18:00 devient 18:30)',
+      (WidgetTester tester) async {
+        final _FauxCreneaux creneaux = _FauxCreneaux();
+        await _monter(tester, creneaux);
+        await _gesteCreneau(tester, r.modifierCreneau);
+        await _saisir(tester, 'reglages-heure', '18:30');
+        await tester.enterText(
+          find.byKey(const ValueKey<String>('reglages-motif')),
+          'Moins de retard pour les familles',
+        );
+        await _presser(tester, find.text(r.envoyerModifier).last);
+        expect(creneaux.modifications.single.$1, (
+          jour: 2,
+          heure: 18,
+          minute: 0,
+          duree: null,
+        ));
+        expect(creneaux.modifications.single.$2, (
+          jour: 2,
+          heure: 18,
+          minute: 30,
+          duree: null,
+        ));
+        // Heure et jour inchanges : la phrase ne parle pas d'un seul changement
+        // de duree.
+        expect(find.text(r.faitDuree(n: 4)), findsNothing);
+        expect(find.text(r.faitModifie(n: 4)), findsOneWidget);
+      },
+    );
+
     testWidgets('duree par creneau (30/10/2026) : un creneau deplace garde '
         'sa duree', (WidgetTester tester) async {
       final _FauxCreneaux creneaux = _FauxCreneaux()
-        ..creneaux = <CreneauClasse>[(jour: 2, heure: 18, duree: 45)];
+        ..creneaux = <CreneauClasse>[
+          (jour: 2, heure: 18, minute: 0, duree: 45),
+        ];
       await _monter(tester, creneaux);
       await _gesteCreneau(tester, r.modifierCreneau);
       await _presser(
@@ -422,8 +516,18 @@ void main() {
         'Enseignant indisponible le mardi',
       );
       await _presser(tester, find.text(r.envoyerModifier).last);
-      expect(creneaux.modifications.single.$1, (jour: 2, heure: 18, duree: 45));
-      expect(creneaux.modifications.single.$2, (jour: 4, heure: 18, duree: 45));
+      expect(creneaux.modifications.single.$1, (
+        jour: 2,
+        heure: 18,
+        minute: 0,
+        duree: 45,
+      ));
+      expect(creneaux.modifications.single.$2, (
+        jour: 4,
+        heure: 18,
+        minute: 0,
+        duree: 45,
+      ));
     });
 
     testWidgets('duree par creneau (30/10/2026) : la duree seule change, '
@@ -431,7 +535,9 @@ void main() {
       WidgetTester tester,
     ) async {
       final _FauxCreneaux creneaux = _FauxCreneaux()
-        ..creneaux = <CreneauClasse>[(jour: 2, heure: 18, duree: null)];
+        ..creneaux = <CreneauClasse>[
+          (jour: 2, heure: 18, minute: 0, duree: null),
+        ];
       await _monter(tester, creneaux);
       await _gesteCreneau(tester, r.modifierCreneau);
       expect(find.text(r.dureeContexte), findsOneWidget);
@@ -445,18 +551,23 @@ void main() {
         'Seance plus courte',
       );
       await _presser(tester, find.text(r.envoyerModifier).last);
-      expect(creneaux.modifications.single.$2, (jour: 2, heure: 18, duree: 60));
+      expect(creneaux.modifications.single.$2, (
+        jour: 2,
+        heure: 18,
+        minute: 0,
+        duree: 60,
+      ));
       expect(find.text(r.faitDuree(n: 4)), findsOneWidget);
     });
 
     test('le libelle d un creneau dit sa duree quand elle n est pas celle '
         'de la classe', () {
       expect(
-        _lib((jour: 2, heure: 18, duree: 45)),
+        _lib((jour: 2, heure: 18, minute: 0, duree: 45)),
         endsWith(libelleDureeCreneau(45)),
       );
       expect(
-        _lib((jour: 2, heure: 18, duree: null)),
+        _lib((jour: 2, heure: 18, minute: 0, duree: null)),
         isNot(contains(libelleDureeCreneau(45))),
       );
     });
@@ -486,7 +597,7 @@ void main() {
       );
       await _presser(tester, find.text(r.envoyerRetirer).last);
       expect(creneaux.retraits.single, (
-        (jour: 2, heure: 18, duree: null),
+        (jour: 2, heure: 18, minute: 0, duree: null),
         'Moins de séances',
       ));
       expect(find.text(r.faitRetire(n: 3)), findsOneWidget);

@@ -175,6 +175,14 @@ final RegExp _destinationVitrine = RegExp(
   r'^/tuteur/parcours/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
 );
 
+/// RESTES-CL R-07a : la demande de creneau elle-meme,
+/// `/admin/operations/demandes-creneaux/<uuid>` (la meme forme que la
+/// contrainte SQL, migration 20261211100000) : la notification poussee d'une
+/// seule demande l'ouvre directement.
+final RegExp _destinationDemandeCreneau = RegExp(
+  r'^/admin/operations/demandes-creneaux/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+);
+
 /// MESSAGERIE-PUSH (14/11/2026) : les Messages de la direction, ou un de leurs
 /// fils (la meme forme que la contrainte SQL, migration 20261125850000).
 final RegExp _destinationMessagesDirection = RegExp(
@@ -188,6 +196,7 @@ bool destinationNotificationAutorisee(String? destination) =>
     (_destinationsAutorisees.contains(destination) ||
         _destinationClasse.hasMatch(destination) ||
         _destinationVitrine.hasMatch(destination) ||
+        _destinationDemandeCreneau.hasMatch(destination) ||
         _destinationMessagesDirection.hasMatch(destination));
 
 /// DOSSIER-DIRECTION (PE-C1, migration 20261130965000) : une notification

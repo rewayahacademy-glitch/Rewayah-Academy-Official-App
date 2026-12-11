@@ -46,7 +46,7 @@ class VueParHoraire extends ConsumerWidget {
                 jour: h.jour.clamp(1, 7),
                 heure: h.heure,
                 fuseau: h.fuseau,
-              )),
+              ), minute: h.minute),
             ),
           ),
       ],
