@@ -1045,9 +1045,6 @@
     "ouvrirCoran": "Open the Quran",
     "confirmerSortie": "Leave the class?",
     "expiree": "This room is no longer accessible. Go back to your home screen to join the next class.",
-    "ouverture": "Opening the room",
-    "verificationMateriel": "Checking your microphone",
-    "connexion": "Connecting to the class",
     "reconnexionCourt": "Reconnecting",
     "perdue": "The connection to the class is lost",
     "retire": "Your teacher has removed you from the class",
@@ -21277,6 +21274,26 @@
     "cameraNumero": "Camera {n}",
     "microNumero": "Microphone {n}",
     "arreter": "Stop the test",
+    "entree": {
+      "titre": "Join the class",
+      "materiel": "Checking your microphone…",
+      "ouverture": "Opening the room for you…",
+      "connexion": "Connecting you to the class…",
+      "lente": "This is taking a little longer than usual.",
+      "tu": {
+        "materiel": "Checking your microphone…",
+        "ouverture": "Opening the room for you…",
+        "connexion": "Connecting you to the class…"
+      }
+    },
+    "appareils": {
+      "cameraAvant": "Front camera",
+      "cameraArriere": "Rear camera",
+      "hautParleur": "Speaker",
+      "ecouteur": "Earpiece",
+      "casque": "Headset"
+    },
+    "apercu": "Your image",
     "conseilTitre": "Praxis's tip",
     "conseilSuivant": "Next tip",
     "conseils": {

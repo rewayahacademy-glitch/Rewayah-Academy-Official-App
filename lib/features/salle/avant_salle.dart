@@ -18,6 +18,7 @@
 // courts, qui tournent. Une version finale de l'ecran est dessinee par le lot
 // D3 : celle-ci reprend les composants existants, sans style nouveau.
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -38,7 +39,9 @@ import '../../core/widgets/menu_actions.dart';
 import '../accueil_famille/ancre_horloge_serveur.dart';
 import '../candidature/praxis_candidat.dart';
 import 'essai_materiel.dart';
-import 'preparation_enseignant.dart' show seuilDeuxVolets;
+import 'noms_appareils.dart';
+import 'preparation_enseignant.dart'
+    show IconeEtatPreparation, TonPreparation, seuilDeuxVolets;
 
 /// Les conseils de Praxis, dans l'ordre ou ils tournent.
 ///
@@ -105,6 +108,20 @@ enum EtatEssai {
   aucunMicro,
 }
 
+/// Ou en est l'entree quand l'avant-salle sert d'attente (SALLE-1C, E01 et
+/// E04) : une personne qui touche « Rejoindre » ne change pas d'ecran, elle
+/// garde son image et son micro devant elle, et une phrase dit ce qu'on attend.
+enum EtapeEntree {
+  /// Le materiel se verifie.
+  materiel,
+
+  /// Le serveur ouvre la salle (le jeton est demande).
+  ouverture,
+
+  /// La connexion a la salle se fait.
+  connexion,
+}
+
 /// L'avant-salle, a l'heure du SERVEUR (revue adverse, 03/12/2026, point 1).
 ///
 /// [ouvertureUtc] est une heure du serveur ; l'appareil peut avancer ou
@@ -125,7 +142,11 @@ class AvantSalleAncree extends ConsumerWidget {
     super.key,
     this.tutoiement = false,
     this.suitLeCours = true,
+    this.entree,
   });
+
+  /// Voir [AvantSalle.entree].
+  final EtapeEntree? entree;
 
   /// L'heure d'ouverture, donnee par le serveur.
   final DateTime ouvertureUtc;
@@ -157,6 +178,20 @@ class AvantSalleAncree extends ConsumerWidget {
         ref.invalidate(ancreServeurMesureeProvider);
       }
     });
+    // SALLE-1C : en entree, aucune heure n'est montree ni decidee ici ; l'ecran
+    // ne remesure rien.
+    if (entree != null) {
+      return AvantSalle(
+        ouvertureUtc: ouvertureUtc,
+        testerMateriel: testerMateriel,
+        onRejoindre: onRejoindre,
+        onRetour: onRetour,
+        horloge: ref.watch(horlogeAppareilProvider),
+        tutoiement: tutoiement,
+        suitLeCours: suitLeCours,
+        entree: entree,
+      );
+    }
     final AsyncValue<AncreServeur?> lue = ref.watch(
       ancreServeurMesureeProvider,
     );
@@ -173,6 +208,7 @@ class AvantSalleAncree extends ConsumerWidget {
       heureInconnue: mesure && ancre == null,
       tutoiement: tutoiement,
       suitLeCours: suitLeCours,
+      entree: entree,
     );
   }
 }
@@ -192,7 +228,17 @@ class AvantSalle extends ConsumerStatefulWidget {
     this.heureInconnue = false,
     this.tutoiement = false,
     this.suitLeCours = true,
+    this.entree,
   });
+
+  /// Non nul : l'entree est en cours, l'ecran est l'attente (SALLE-1C). Une
+  /// phrase dit ce qu'on attend ; ni heure, ni bouton, ni conseil. L'image et
+  /// le niveau du micro restent.
+  final EtapeEntree? entree;
+
+  /// Apres combien de temps l'attente dit qu'elle est plus longue que
+  /// d'habitude.
+  static const Duration attenteLongue = Duration(seconds: 8);
 
   /// L'heure d'ouverture de la salle, donnee par le serveur.
   final DateTime ouvertureUtc;
@@ -257,13 +303,14 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   bool _ouverte = false;
   int _conseil = 0;
 
+  /// SALLE-1C (E01, E02) : qui doit tester son materiel arrive devant son
+  /// image et son micro, sans geste de plus : l'essai s'ouvre des l'arrivee.
   EtatEssai _essai = EtatEssai.repos;
   PistesEssai? _pistes;
-  List<AppareilEssai> _appareils = const <AppareilEssai>[];
+  Timer? _lente;
 
-  /// L'ouverture de l'essai en cours, attendue avant d'entrer : des pistes
-  /// qui arriveraient apres l'entree garderaient la camera allumee.
-  Future<void>? _ouvertureEssai;
+  bool _attenteLongue = false;
+  List<AppareilEssai> _appareils = const <AppareilEssai>[];
 
   /// Vrai des le premier appui sur l'entree : les appuis suivants sont
   /// ignores, l'entree ne part qu'une fois (revue du 04/12/2026, point 1).
@@ -287,14 +334,54 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
       },
     );
     _armer();
+    if (widget.testerMateriel) _essai = EtatEssai.ouverture;
+    _armerAttenteLongue();
     _conseils = Timer.periodic(AvantSalle.rythmeConseils, (_) {
-      if (mounted) setState(_conseilSuivant);
+      if (mounted && widget.entree == null) setState(_conseilSuivant);
+    });
+    if (widget.testerMateriel) {
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        if (mounted && _essai == EtatEssai.ouverture && _pistes == null) {
+          unawaited(_ouvrirEssai());
+        }
+      });
+    }
+  }
+
+  /// L'attente de l'entree dit qu'elle est plus longue que d'habitude, une
+  /// fois, apres [AvantSalle.attenteLongue] (E04).
+  void _armerAttenteLongue() {
+    _lente?.cancel();
+    if (widget.entree == null) {
+      _attenteLongue = false;
+      return;
+    }
+    _lente = Timer(AvantSalle.attenteLongue, () {
+      if (mounted) setState(() => _attenteLongue = true);
     });
   }
 
   @override
   void didUpdateWidget(AvantSalle oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if ((oldWidget.entree == null) != (widget.entree == null)) {
+      _armerAttenteLongue();
+    }
+    if (oldWidget.testerMateriel && !widget.testerMateriel && _pistes != null) {
+      unawaited(_arreterEssai());
+    }
+    if (!oldWidget.testerMateriel &&
+        widget.testerMateriel &&
+        _essai == EtatEssai.repos &&
+        !_entree) {
+      // La session se lit apres l'arrivee : l'essai s'ouvre alors.
+      _essai = EtatEssai.ouverture;
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        if (mounted && _essai == EtatEssai.ouverture && _pistes == null) {
+          unawaited(_ouvrirEssai());
+        }
+      });
+    }
     if (oldWidget.ouvertureUtc != widget.ouvertureUtc ||
         !identical(oldWidget.ancre, widget.ancre)) {
       _armer();
@@ -348,12 +435,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   Future<void> _ouvrirEssai({String? cameraId, String? microId}) {
     // L'entree est partie : l'essai ne rouvre plus la camera.
     if (_entree) return Future<void>.value();
-    final Future<void> ouverture = _ouvrir(
-      cameraId: cameraId,
-      microId: microId,
-    );
-    _ouvertureEssai = ouverture;
-    return ouverture;
+    return _ouvrir(cameraId: cameraId, microId: microId);
   }
 
   Future<void> _ouvrir({String? cameraId, String? microId}) async {
@@ -411,18 +493,10 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   Future<void> _rejoindre() async {
     if (_entree) return;
     setState(() => _entree = true);
-    // La camera et le micro de l'essai se liberent AVANT l'entree : la
-    // salle les rouvre elle-meme.
-    await _ouvertureEssai;
-    final PistesEssai? pistes = _pistes;
-    if (mounted) {
-      setState(() {
-        _pistes = null;
-        _essai = EtatEssai.repos;
-      });
-    }
-    await pistes?.fermer();
-    if (mounted) widget.onRejoindre();
+    // SALLE-1C : l'image et le micro restent devant la personne pendant
+    // toute l'entree (le moteur n'ouvre ni camera ni micro en rejoignant) ; ils
+    // sont rendus quand l'ecran s'en va (`dispose`).
+    widget.onRejoindre();
   }
 
   @override
@@ -430,6 +504,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     _cycle.dispose();
     _ouvertureMinuteur?.cancel();
     _conseils?.cancel();
+    _lente?.cancel();
     unawaited(_pistes?.fermer());
     super.dispose();
   }
@@ -444,12 +519,113 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints contraintes) {
         final bool bureau = contraintes.maxWidth / facteur >= seuilDeuxVolets;
-        final Widget heure = _heure(textes, palette, horsLigne);
+        final bool enEntree = widget.entree != null;
+        final double hauteur = MediaQuery.sizeOf(context).height;
+        // Couche (ecran large et bas), l'attente tient en deux colonnes : la
+        // phrase, l'heure et Praxis d'un cote, l'image et le micro de l'autre,
+        // visibles sans defiler.
+        final bool enColonnes = contraintes.maxWidth >= 600 && hauteur < 600;
+        // L'image garde la place de la phrase et du niveau du micro : elle ne
+        // pousse jamais le niveau du micro hors de l'ecran (SALLE-1C, E01).
+        final double hauteurImage = math.max(
+          140,
+          enColonnes
+              ? hauteur - 250
+              : enEntree
+              ? hauteur - 430
+              : hauteur - 510,
+        );
+        // SALLE-1C : en entree, l'ecran est une seule colonne (la phrase, puis
+        // l'image et le micro) ; aucune heure, aucun bouton, aucun conseil.
+        final Widget heure = enEntree
+            ? _statutEntree(textes, palette)
+            : _heure(textes, palette, horsLigne);
         final Widget praxis = _praxis(textes, palette);
         final Widget? essai = widget.testerMateriel
-            ? _essaiCarte(textes, palette, bureau)
+            ? _essaiCarte(textes, palette, bureau, hauteurImage)
             : null;
-        final Widget corps = bureau
+        final Widget retour = Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: LienFleche(
+            key: const ValueKey<String>('avant-salle-retour'),
+            libelle: t.avantSalle.retour,
+            icone: AppIcons.retour,
+            fleche: false,
+            onPress: widget.onRetour,
+          ),
+        );
+        final Widget titre = Semantics(
+          header: true,
+          child: Text(
+            enEntree ? t.avantSalle.entree.titre : t.avantSalle.titre,
+            style: palette.inkStrong.applyTo(
+              textes.headlineSmall ?? const TextStyle(),
+            ),
+          ),
+        );
+        final Widget intro = Text(
+          !widget.testerMateriel
+              ? t.avantSalle.introSansEssai
+              : !widget.suitLeCours
+              ? t.avantSalle.introEncadrement
+              : (widget.tutoiement
+                    ? t.avantSalle.tu.intro
+                    : t.avantSalle.intro),
+          style: palette.inkMuted.applyTo(
+            textes.bodyMedium ?? const TextStyle(),
+          ),
+        );
+        final double gouttiere = bureau
+            ? AppPage.gouttiereDesktop
+            : AppPage.gouttiereMobile;
+        final EdgeInsets marges = EdgeInsets.symmetric(
+          horizontal: gouttiere,
+          vertical: AppSpacing.xxl,
+        );
+        if (enColonnes) {
+          return SingleChildScrollView(
+            padding: marges,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppPage.largeurMaxContenu,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          retour,
+                          Ecart.vMd,
+                          titre,
+                          if (!enEntree) ...<Widget>[Ecart.vSm, intro],
+                          Ecart.vLg,
+                          heure,
+                          if (!enEntree) ...<Widget>[Ecart.vLg, praxis],
+                        ],
+                      ),
+                    ),
+                    if (essai != null) ...<Widget>[
+                      Ecart.hLg,
+                      Expanded(child: essai),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+        final Widget corps = enEntree
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  heure,
+                  if (essai != null) ...<Widget>[Ecart.vLg, essai],
+                ],
+              )
+            : bureau
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -476,55 +652,21 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                 ],
               );
         return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: bureau
-                ? AppPage.gouttiereDesktop
-                : AppPage.gouttiereMobile,
-            vertical: AppSpacing.xxl,
-          ),
+          padding: marges,
           child: Center(
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth: bureau
+                maxWidth: bureau && !enEntree
                     ? AppPage.largeurMaxContenu
                     : AppPage.largeurFormulaire,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: LienFleche(
-                      key: const ValueKey<String>('avant-salle-retour'),
-                      libelle: t.avantSalle.retour,
-                      icone: AppIcons.retour,
-                      fleche: false,
-                      onPress: widget.onRetour,
-                    ),
-                  ),
+                  retour,
                   Ecart.vMd,
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      t.avantSalle.titre,
-                      style: palette.inkStrong.applyTo(
-                        textes.headlineSmall ?? const TextStyle(),
-                      ),
-                    ),
-                  ),
-                  Ecart.vSm,
-                  Text(
-                    !widget.testerMateriel
-                        ? t.avantSalle.introSansEssai
-                        : !widget.suitLeCours
-                        ? t.avantSalle.introEncadrement
-                        : (widget.tutoiement
-                              ? t.avantSalle.tu.intro
-                              : t.avantSalle.intro),
-                    style: palette.inkMuted.applyTo(
-                      textes.bodyMedium ?? const TextStyle(),
-                    ),
-                  ),
+                  titre,
+                  if (!enEntree) ...<Widget>[Ecart.vSm, intro],
                   Ecart.vXxl,
                   corps,
                 ],
@@ -533,6 +675,59 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
           ),
         );
       },
+    );
+  }
+
+  /// SALLE-1C (E04) : ce qu'on attend, en une phrase. Jamais un ecran muet :
+  /// la phrase change avec l'etape, et dit quand l'attente est plus longue que
+  /// d'habitude.
+  Widget _statutEntree(TextTheme textes, AppPalette palette) {
+    final EtapeEntree etape = widget.entree ?? EtapeEntree.materiel;
+    final bool tu = widget.tutoiement;
+    final String phrase = switch (etape) {
+      EtapeEntree.materiel =>
+        tu ? t.avantSalle.entree.tu.materiel : t.avantSalle.entree.materiel,
+      EtapeEntree.ouverture =>
+        tu ? t.avantSalle.entree.tu.ouverture : t.avantSalle.entree.ouverture,
+      EtapeEntree.connexion =>
+        tu ? t.avantSalle.entree.tu.connexion : t.avantSalle.entree.connexion,
+    };
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          MergeSemantics(
+            child: Semantics(
+              liveRegion: true,
+              child: Row(
+                children: <Widget>[
+                  const IconeEtatPreparation(ton: TonPreparation.verification),
+                  Ecart.hMd,
+                  Expanded(
+                    child: Text(
+                      phrase,
+                      key: const ValueKey<String>('avant-salle-statut'),
+                      style: palette.inkStrong.applyTo(
+                        textes.titleMedium ?? const TextStyle(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_attenteLongue) ...<Widget>[
+            Ecart.vXs,
+            Text(
+              t.avantSalle.entree.lente,
+              key: const ValueKey<String>('avant-salle-lente'),
+              style: palette.inkMuted.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 
@@ -626,7 +821,12 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   }
 
   /// L'essai de la camera et du micro, sur l'appareil seulement.
-  Widget _essaiCarte(TextTheme textes, AppPalette palette, bool bureau) {
+  Widget _essaiCarte(
+    TextTheme textes,
+    AppPalette palette,
+    bool bureau,
+    double hauteurImage,
+  ) {
     final PistesEssai? pistes = _pistes;
     final Widget? apercu = pistes?.apercu();
     final bool cameraRefusee =
@@ -639,6 +839,10 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
       for (final AppareilEssai a in _appareils)
         if (!a.camera) a,
     ];
+    // E03 : « Camera avant », « Haut-parleur », jamais « camera 1, facing
+    // front ».
+    final List<String> nomsCameras = nomsAppareils(cameras, camera: true);
+    final List<String> nomsMicros = nomsAppareils(micros, camera: false);
     final TextStyle corps = palette.inkStrong.applyTo(
       textes.bodyMedium ?? const TextStyle(),
     );
@@ -666,28 +870,44 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                 : t.avantSalle.essaiRien,
             style: corps,
           ),
-          Ecart.vLg,
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: IntrinsicWidth(
-              child: ActionPrincipale(
-                key: const ValueKey<String>('avant-salle-essayer'),
-                libelle: t.avantSalle.essayer,
-                // Un seul bouton plein a l'ecran (K-56) : l'action de
-                // l'instant. Avant T-5, l'essai ; des T-5, « Rejoindre la
-                // salle », et l'essai passe en contour.
-                niveau: _niveauEssai,
-                onPress: () => unawaited(_ouvrirEssai()),
-                pleineLargeur: false,
+          // En entree, aucun bouton : la salle s'ouvre, il n'y a plus rien a
+          // choisir ici.
+          if (widget.entree == null) ...<Widget>[
+            Ecart.vLg,
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: IntrinsicWidth(
+                child: ActionPrincipale(
+                  key: const ValueKey<String>('avant-salle-essayer'),
+                  libelle: t.avantSalle.essayer,
+                  // Un seul bouton plein a l'ecran (K-56) : l'action de
+                  // l'instant. Avant T-5, l'essai ; des T-5, « Rejoindre la
+                  // salle », et l'essai passe en contour.
+                  niveau: _niveauEssai,
+                  onPress: () => unawaited(_ouvrirEssai()),
+                  pleineLargeur: false,
+                ),
               ),
             ),
-          ),
+          ],
         ]);
       case EtatEssai.ouverture:
+        // Le meme cadre que l'image : rien ne bouge quand elle arrive (le
+        // niveau du micro et le conseil de Praxis restent a leur place).
         lignes.add(
-          Semantics(
-            liveRegion: true,
-            child: Text(t.avantSalle.essaiOuverture, style: corps),
+          _cadreImage(
+            palette,
+            bureau,
+            hauteurImage,
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                t.avantSalle.essaiOuverture,
+                key: const ValueKey<String>('avant-salle-ouverture'),
+                textAlign: TextAlign.center,
+                style: corps,
+              ),
+            ),
           ),
         );
       case EtatEssai.refus || EtatEssai.aucunMicro:
@@ -707,69 +927,65 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               ),
             ),
           ),
-          Ecart.vLg,
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: IntrinsicWidth(
-              child: ActionPrincipale(
-                libelle: t.avantSalle.reessayer,
-                niveau: NiveauAction.secondaire,
-                onPress: () => unawaited(_ouvrirEssai()),
-                pleineLargeur: false,
+          if (widget.entree == null) ...<Widget>[
+            Ecart.vLg,
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: IntrinsicWidth(
+                child: ActionPrincipale(
+                  libelle: t.avantSalle.reessayer,
+                  niveau: NiveauAction.secondaire,
+                  onPress: () => unawaited(_ouvrirEssai()),
+                  pleineLargeur: false,
+                ),
               ),
             ),
-          ),
+          ],
         ]);
       case EtatEssai.ouvert:
         lignes.addAll(<Widget>[
-          // Un cadre qui ne s'etire jamais : carre au telephone, 4/3 sur
-          // grand ecran (regle des cadres de la salle).
-          AspectRatio(
-            aspectRatio: bureau ? 4 / 3 : 1,
-            child: ClipRRect(
-              borderRadius: AppRadius.arrondiMd,
-              child: ColoredBox(
-                // Le fond de la page : en sombre, surfaceSunken se
-                // confond avec la carte (captures du 04/12/2026).
-                color: palette.surfaceCanvas.background,
-                child:
-                    apercu ??
-                    Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        child: cameraRefusee
-                            // Revue du 04/12/2026, point 4 : la camera
-                            // refusee, micro accorde, se nomme ; elle se
-                            // repare dans les reglages du site.
-                            ? Semantics(
-                                liveRegion: true,
-                                child: Text(
-                                  widget.tutoiement
-                                      ? t.avantSalle.tu.cameraRefusee
-                                      : t.avantSalle.cameraRefusee,
-                                  key: const ValueKey<String>(
-                                    'avant-salle-camera-refusee',
-                                  ),
-                                  textAlign: TextAlign.center,
-                                  style: corps,
-                                ),
-                              )
-                            : Text(
-                                widget.tutoiement
-                                    ? t.avantSalle.tu.cameraAucune
-                                    : t.avantSalle.cameraAucune,
-                                key: const ValueKey<String>(
-                                  'avant-salle-sans-camera',
-                                ),
-                                textAlign: TextAlign.center,
-                                style: corps,
+          _cadreImage(
+            palette,
+            bureau,
+            hauteurImage,
+            apercu != null
+                ? Semantics(
+                    label: t.avantSalle.apercu,
+                    image: true,
+                    child: apercu,
+                  )
+                : Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: cameraRefusee
+                        // Revue du 04/12/2026, point 4 : la camera refusee,
+                        // micro accorde, se nomme ; elle se repare dans les
+                        // reglages du site.
+                        ? Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              widget.tutoiement
+                                  ? t.avantSalle.tu.cameraRefusee
+                                  : t.avantSalle.cameraRefusee,
+                              key: const ValueKey<String>(
+                                'avant-salle-camera-refusee',
                               ),
-                      ),
-                    ),
-              ),
-            ),
+                              textAlign: TextAlign.center,
+                              style: corps,
+                            ),
+                          )
+                        : Text(
+                            widget.tutoiement
+                                ? t.avantSalle.tu.cameraAucune
+                                : t.avantSalle.cameraAucune,
+                            key: const ValueKey<String>(
+                              'avant-salle-sans-camera',
+                            ),
+                            textAlign: TextAlign.center,
+                            style: corps,
+                          ),
+                  ),
           ),
-          if (cameraRefusee) ...<Widget>[
+          if (cameraRefusee && widget.entree == null) ...<Widget>[
             Ecart.vLg,
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -795,50 +1011,48 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                 : t.avantSalle.microParlez,
             style: discret,
           ),
-          Ecart.vLg,
-          Wrap(
-            alignment: WrapAlignment.end,
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: <Widget>[
-              if (cameras.length > 1)
-                MenuActions(
-                  libelle: t.avantSalle.changerCamera,
-                  etiquette: true,
-                  actions: <EntreeAction>[
-                    for (int i = 0; i < cameras.length; i++)
-                      EntreeAction(
-                        libelle: cameras[i].libelle.isEmpty
-                            ? t.avantSalle.cameraNumero(n: i + 1)
-                            : cameras[i].libelle,
-                        onChoix: () =>
-                            unawaited(_ouvrirEssai(cameraId: cameras[i].id)),
-                      ),
-                  ],
+          if (widget.entree == null) ...<Widget>[
+            Ecart.vLg,
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: <Widget>[
+                if (cameras.length > 1)
+                  MenuActions(
+                    libelle: t.avantSalle.changerCamera,
+                    etiquette: true,
+                    actions: <EntreeAction>[
+                      for (int i = 0; i < cameras.length; i++)
+                        EntreeAction(
+                          libelle: nomsCameras[i],
+                          onChoix: () =>
+                              unawaited(_ouvrirEssai(cameraId: cameras[i].id)),
+                        ),
+                    ],
+                  ),
+                if (micros.length > 1)
+                  MenuActions(
+                    libelle: t.avantSalle.changerMicro,
+                    etiquette: true,
+                    actions: <EntreeAction>[
+                      for (int i = 0; i < micros.length; i++)
+                        EntreeAction(
+                          libelle: nomsMicros[i],
+                          onChoix: () =>
+                              unawaited(_ouvrirEssai(microId: micros[i].id)),
+                        ),
+                    ],
+                  ),
+                LienFleche(
+                  key: const ValueKey<String>('avant-salle-arreter'),
+                  libelle: t.avantSalle.arreter,
+                  fleche: false,
+                  onPress: () => unawaited(_arreterEssai()),
                 ),
-              if (micros.length > 1)
-                MenuActions(
-                  libelle: t.avantSalle.changerMicro,
-                  etiquette: true,
-                  actions: <EntreeAction>[
-                    for (int i = 0; i < micros.length; i++)
-                      EntreeAction(
-                        libelle: micros[i].libelle.isEmpty
-                            ? t.avantSalle.microNumero(n: i + 1)
-                            : micros[i].libelle,
-                        onChoix: () =>
-                            unawaited(_ouvrirEssai(microId: micros[i].id)),
-                      ),
-                  ],
-                ),
-              LienFleche(
-                key: const ValueKey<String>('avant-salle-arreter'),
-                libelle: t.avantSalle.arreter,
-                fleche: false,
-                onPress: () => unawaited(_arreterEssai()),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ]);
     }
     return AppCard(
@@ -848,6 +1062,32 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
       ),
     );
   }
+
+  /// Le cadre de l'image : carre au telephone, 4/3 sur grand ecran (regle des
+  /// cadres de la salle). Il ne s'etire jamais, et garde sa place quand
+  /// l'image arrive ou part.
+  Widget _cadreImage(
+    AppPalette palette,
+    bool bureau,
+    double hauteurMax,
+    Widget contenu,
+  ) => Center(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: hauteurMax),
+      child: AspectRatio(
+        aspectRatio: bureau ? 4 / 3 : 1,
+        child: ClipRRect(
+          borderRadius: AppRadius.arrondiMd,
+          child: ColoredBox(
+            // Le fond de la page : en sombre, surfaceSunken se confond avec
+            // la carte (captures du 04/12/2026).
+            color: palette.surfaceCanvas.background,
+            child: Center(child: contenu),
+          ),
+        ),
+      ),
+    ),
+  );
 
   List<String> _listeConseils() => conseilsAvantSalle(
     tutoiement: widget.tutoiement && widget.suitLeCours,
@@ -878,12 +1118,24 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                 // Revue adverse (03/12/2026, point 6) : le conseil change
                 // toutes les 15 s ; il n'est PAS une region vivante, sinon
                 // le lecteur d'ecran le lirait en boucle.
-                Text(
-                  conseil,
-                  key: const ValueKey<String>('avant-salle-conseil'),
-                  style: palette.inkStrong.applyTo(
-                    textes.bodyLarge ?? const TextStyle(),
-                  ),
+                //
+                // SALLE-1C (E05) : un seul conseil a la fois, et la carte
+                // garde la hauteur du plus long : quand le conseil tourne,
+                // rien en dessous ne bouge.
+                IndexedStack(
+                  index: _conseil % conseils.length,
+                  children: <Widget>[
+                    for (int i = 0; i < conseils.length; i++)
+                      Text(
+                        conseils[i],
+                        key: i == _conseil % conseils.length
+                            ? const ValueKey<String>('avant-salle-conseil')
+                            : null,
+                        style: palette.inkStrong.applyTo(
+                          textes.bodyLarge ?? const TextStyle(),
+                        ),
+                      ),
+                  ],
                 ),
                 Ecart.vSm,
                 Align(

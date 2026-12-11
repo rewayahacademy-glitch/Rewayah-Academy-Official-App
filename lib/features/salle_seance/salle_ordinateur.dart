@@ -315,7 +315,10 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
               if (vue.voitRanger && actions.onRanger != null)
                 SettingRow(
                   key: TiroirCommandesTelephone.cleRanger,
-                  icon: AppIcons.fermer,
+                  // SALLE-1C (T07) : « Ranger le document » n'est pas une croix
+                  // (la croix ferme le panneau, une seule fois, a sa tete) : c'est
+                  // un document que l'on range.
+                  icon: AppIcons.supports,
                   title: t.salle.seance.rangement.rangerSupport,
                   onPress: actions.onRanger,
                 ),

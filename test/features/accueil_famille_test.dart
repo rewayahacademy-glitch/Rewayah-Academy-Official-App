@@ -833,6 +833,105 @@ void main() {
       );
     });
 
+    // SALLE-1C (E06, reprise du 10/12/2026) : le parent presse entre en UN
+    // toucher, d'une main : l'heure locale se lit une fois dans le bloc de la
+    // seance, puis le seul bouton plein, large au telephone. La position du
+    // bouton dans la hauteur de l'ecran n'est pas tenue (tiers haut).
+    for (final Size taille in const <Size>[
+      Size(390, 844),
+      Size(844, 390),
+      Size(768, 1024),
+      Size(1024, 768),
+      Size(1280, 800),
+      Size(1440, 900),
+    ]) {
+      testWidgets('SALLE-1C ${taille.width.toInt()}x${taille.height.toInt()} : '
+          'l heure locale une fois, un seul bouton plein, une grande cible', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          appareils: <AppareilAppaire>[],
+          taille: taille,
+          depart: Routes.tuteurAccueil,
+        );
+        final Finder bouton = find.descendant(
+          of: find.byKey(AccueilFamillePage.rejoindreKey),
+          matching: find.byType(ActionPrincipale),
+        );
+        expect(bouton, findsOneWidget);
+        // L'heure locale (18:10, Paris) se lit UNE fois dans le bloc seance.
+        expect(
+          find.descendant(
+            of: find.byType(BlocSeance),
+            matching: find.textContaining('18:10'),
+          ),
+          findsOneWidget,
+        );
+        // Un seul bouton plein a l'ecran.
+        expect(
+          tester
+              .widgetList<ActionPrincipale>(find.byType(ActionPrincipale))
+              .where(
+                (ActionPrincipale a) => a.niveau == NiveauAction.principale,
+              ),
+          hasLength(1),
+        );
+        // Le bouton est a l'ecran tel quel, sans defiler, et se touche d'un
+        // pouce : au moins 48 de haut, et la largeur de la carte au telephone.
+        final Rect zone = tester.getRect(bouton);
+        final Size ecran = tester.view.physicalSize;
+        expect(zone.height, greaterThanOrEqualTo(48));
+        expect(zone.top, greaterThanOrEqualTo(0));
+        expect(
+          zone.bottom,
+          lessThanOrEqualTo(ecran.height),
+          reason: 'le bouton est visible sans defiler',
+        );
+        if (taille.width < 600) {
+          // Une grande cible, sur presque toute la largeur. Sa hauteur dans
+          // l'ecran n'est PAS asserree : le bouton est dans le tiers haut de
+          // l'ecran (voir `LIRE.md`, SALLE-1C), ce qui ne tient pas « d'une
+          // main » sur un grand telephone.
+          expect(zone.width, greaterThan(taille.width * 0.6));
+        }
+      });
+    }
+
+    // SALLE-1C (E06) : les captures du parent presse (donnees de demonstration
+    // des fixtures), en clair et en sombre, a 390 et a 1280.
+    group(
+      'SALLE-1C : captures de l accueil du parent',
+      skip: sautSansCapture,
+      () {
+        setUpAll(chargerPolicesDuDepot);
+        setUp(masquerRubanDebug);
+        for (final ThemeMode theme in <ThemeMode>[
+          ThemeMode.light,
+          ThemeMode.dark,
+        ]) {
+          for (final Size taille in const <Size>[
+            Size(390, 844),
+            Size(1280, 800),
+          ]) {
+            final String nom =
+                '${taille.width.toInt()}x${taille.height.toInt()}-parent-'
+                '${theme == ThemeMode.light ? 'clair' : 'sombre'}-e06-accueil';
+            testWidgets(nom, (WidgetTester tester) async {
+              await _monter(
+                tester,
+                appareils: <AppareilAppaire>[],
+                taille: taille,
+                theme: theme,
+                depart: Routes.tuteurAccueil,
+              );
+              await capturerVue(tester, nom);
+            });
+          }
+        }
+      },
+    );
+
     testWidgets('avant la porte : « La salle ouvre a » dans la carte, aucun '
         'bouton pour entrer', (WidgetTester tester) async {
       await _monter(tester, seances: _salleFermee);

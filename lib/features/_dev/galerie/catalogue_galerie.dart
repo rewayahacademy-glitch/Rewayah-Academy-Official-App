@@ -76,7 +76,6 @@ import '../../../core/widgets/data_collection.dart';
 import '../../../core/widgets/ecran_resultat.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/entete_compte.dart';
-import '../../../core/widgets/entree_arche.dart';
 import '../../../core/widgets/espace_travail_adaptatif.dart';
 import '../../../core/widgets/fil_ariane.dart';
 import '../../../core/widgets/fil_discussion.dart';
@@ -3484,31 +3483,6 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
             titre: 'Bibliotheque',
             marque: true,
             onFermer: () {},
-          ),
-        ),
-      ),
-    ],
-  ),
-  // TRANSITIONS-SALLE (directeur, 11/11/2026) : le moment de l'arche, qui
-  // habille l'attente reelle de l'entree dans la salle.
-  EntreeGalerie(
-    nom: 'EntreeArche',
-    famille: FamilleComposant.structure,
-    etats: <EtatGalerie>[
-      EtatGalerie(
-        'la porte s\'ouvre (une fois, puis immobile)',
-        (BuildContext _) => const SizedBox(
-          height: AppSpacing.respiration * 5,
-          child: EntreeArche(),
-        ),
-      ),
-      EtatGalerie(
-        'mouvement reduit : l image finale en un fondu',
-        (BuildContext contexte) => MediaQuery(
-          data: MediaQuery.of(contexte).copyWith(disableAnimations: true),
-          child: const SizedBox(
-            height: AppSpacing.respiration * 5,
-            child: EntreeArche(),
           ),
         ),
       ),

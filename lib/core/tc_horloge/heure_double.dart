@@ -14,8 +14,6 @@
 // seconde ligne retombe sur l'heure de la classe rendue par le serveur, sous
 // son vrai nom : « Heure de la classe », jamais « Chez Sayyid X ».
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,7 +24,6 @@ import '../i18n/pays_iso.dart' show nomDuPays;
 import '../i18n/strings.g.dart';
 import '../i18n/villes_fuseau.dart';
 import '../tc_groupe/libelles_tc_groupe.dart';
-import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -285,150 +282,14 @@ class HeureDouble extends StatelessWidget {
   }
 }
 
-/// L'heure courante pour soi et pour chaque interlocuteur, qui avance a la
-/// minute. L'instant vient du serveur (lu avec les interlocuteurs), avance du
-/// temps ecoule sur l'appareil ; le chiffre qui change passe en fondu, sans
-/// mouvement si l'appareil demande moins d'animations.
-class HeureCouranteDouble extends StatelessWidget {
-  /// Cree la ligne de l'heure courante de la classe [groupeId].
-  const HeureCouranteDouble({
-    required this.groupeId,
-    super.key,
-    this.horlogeAppareil = DateTime.now,
-  });
-
-  /// La classe.
-  final String groupeId;
-
-  /// L'horloge de l'appareil, **pour mesurer un ecoulement seulement**.
-  final DateTime Function() horlogeAppareil;
-
-  /// Cle du bloc.
-  static const Key cle = ValueKey<String>('heure-courante-double');
-
-  @override
-  Widget build(BuildContext context) {
-    // Hors ProviderScope (une carte posee seule) : rien a lire, rien a
-    // montrer.
-    try {
-      ProviderScope.containerOf(context, listen: false);
-    } on StateError {
-      return const SizedBox.shrink();
-    }
-    return _HeureCourante(groupeId: groupeId, horlogeAppareil: horlogeAppareil);
-  }
-}
-
-class _HeureCourante extends ConsumerStatefulWidget {
-  const _HeureCourante({required this.groupeId, required this.horlogeAppareil});
-
-  final String groupeId;
-  final DateTime Function() horlogeAppareil;
-
-  @override
-  ConsumerState<_HeureCourante> createState() => _HeureCouranteState();
-}
-
-class _HeureCouranteState extends ConsumerState<_HeureCourante> {
-  Timer? _minuteur;
-  InterlocuteursClasse? _lus;
-  DateTime? _appareilALaLecture;
-
-  @override
-  void dispose() {
-    _minuteur?.cancel();
-    super.dispose();
-  }
-
-  DateTime _maintenant(InterlocuteursClasse lus) {
-    if (!identical(lus, _lus) || _appareilALaLecture == null) {
-      _lus = lus;
-      _appareilALaLecture = widget.horlogeAppareil();
-    }
-    return lus.maintenantServeur.add(
-      widget.horlogeAppareil().difference(_appareilALaLecture!),
-    );
-  }
-
-  void _armer(DateTime maintenant) {
-    _minuteur?.cancel();
-    final DateTime minute = DateTime.utc(
-      maintenant.year,
-      maintenant.month,
-      maintenant.day,
-      maintenant.hour,
-      maintenant.minute,
-    ).add(const Duration(minutes: 1));
-    _minuteur = Timer(minute.difference(maintenant), () {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final InterlocuteursClasse? lus = ref
-        .watch(interlocuteursClasseProvider(widget.groupeId))
-        .value;
-    final FuseauVu? moi = lus?.moi;
-    if (lus == null || moi == null) return const SizedBox.shrink();
-    final List<LigneHeure> autres = lignesInterlocuteurs(
-      lus,
-      lus.maintenantServeur,
-    );
-    // Une seule heure, la sienne : rien de plus a montrer qu'une horloge.
-    if (autres.isEmpty) return const SizedBox.shrink();
-    final DateTime maintenant = _maintenant(lus);
-    _armer(maintenant);
-    final TextTheme textes = Theme.of(context).textTheme;
-    final AppPalette palette = AppPalette.of(context);
-    // Son ecart au-dessus vient avec elle : absente, elle ne laisse aucun
-    // trou dans la carte.
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(top: AppSpacing.md),
-      child: Column(
-        key: HeureCouranteDouble.cle,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.sm,
-        children: <Widget>[
-          Text(
-            t.tc.groupe.horloges.enCeMoment,
-            style: palette.inkMuted.applyTo(
-              textes.labelMedium ?? const TextStyle(),
-            ),
-          ),
-          _Ligne(
-            LigneHeure(
-              libelle: t.tc.groupe.horloges.chezVous,
-              heure: moi.heureA(maintenant),
-              ville: villeDuFuseauLibelle(moi.fuseau),
-            ),
-            vivante: true,
-          ),
-          for (final LigneHeure l in lignesInterlocuteurs(lus, maintenant))
-            _Ligne(l, vivante: true),
-        ],
-      ),
-    );
-  }
-}
-
 /// Un libelle et son heure, lus d'un bloc ; en paire qui s'empile a 320 de
 /// large et a 200 % de texte, comme les heures de la carte de seance.
 class _Ligne extends StatelessWidget {
-  const _Ligne(
-    this.ligne, {
-    this.annulee = false,
-    this.annoncer = true,
-    this.vivante = false,
-  });
+  const _Ligne(this.ligne, {this.annulee = false, this.annoncer = true});
 
   final LigneHeure ligne;
   final bool annulee;
   final bool annoncer;
-
-  /// Vrai pour l'heure courante : le chiffre qui change passe en fondu.
-  final bool vivante;
 
   @override
   Widget build(BuildContext context) {
@@ -443,7 +304,6 @@ class _Ligne extends StatelessWidget {
         ? ligne.heure!
         : LibellesGroupe.heureEtVille(heure: ligne.heure!, ville: ligne.ville);
     final Widget heure = TexteHeureSeance(
-      key: vivante ? ValueKey<String>(valeur) : null,
       heure: valeur,
       annulee: annulee,
       annoncer: annoncer,
@@ -476,13 +336,7 @@ class _Ligne extends StatelessWidget {
               if (pays != null) TexteSansCoupure(pays, style: styleLibelle),
             ],
           ),
-          if (vivante)
-            AnimatedSwitcher(
-              duration: AppMouvement.duree(context, AppMouvement.apparition),
-              child: heure,
-            )
-          else
-            heure,
+          heure,
         ],
       ),
     );

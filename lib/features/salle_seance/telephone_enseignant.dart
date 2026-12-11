@@ -679,7 +679,9 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
                 if (ranger != null)
                   SettingRow(
                     key: TiroirCommandesTelephone.cleRanger,
-                    icon: AppIcons.fermer,
+                    // SALLE-1C (T07) : un document que l'on range, jamais une
+                    // croix (la croix ferme le tiroir, a sa tete).
+                    icon: AppIcons.supports,
                     title: t.salle.seance.rangement.rangerSupport,
                     onPress: ranger,
                   ),
