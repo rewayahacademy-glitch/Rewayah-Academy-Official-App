@@ -12,6 +12,7 @@ import '../../core/config/env.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/marque/logo_google.dart';
+import '../../core/mesure/entonnoir.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
@@ -316,6 +317,8 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
   @override
   void initState() {
     super.initState();
+    // INSCRIPTION-MESURE : la page d'entree est vue (sans donnee personnelle).
+    ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.accueilVue);
     _controle = ref.read(fabriqueControleurAntiRobotProvider)();
     final Uri retour = widget.urlRetour ?? Uri.base;
     // I1 (UX-013) : le lien de l'invitation d'un enseignant
@@ -442,6 +445,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
       });
       return;
     }
+    ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.modeCourriel);
     setState(() {
       _envoi = true;
       _erreur = null;
@@ -456,6 +460,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
       await ref
           .read(serviceAuthProvider)
           .envoyerLienCourriel(_courriel.text, jetonControle: controle.jeton);
+      ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.courrielEnvoye);
       _retenirEnvoi();
       if (mounted) {
         setState(() {
@@ -564,6 +569,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
   }
 
   Future<void> _google() async {
+    ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.modeGoogle);
     setState(() {
       _erreur = null;
       _googleDemande = true;

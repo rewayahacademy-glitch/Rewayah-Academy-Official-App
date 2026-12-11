@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/candidature/nom_latin.dart';
 import '../../core/domain/enums.dart';
 import '../../core/i18n/indicatifs_telephoniques.dart';
+import '../../core/mesure/entonnoir.dart';
 import '../../core/router/routes.dart';
 import 'brouillon_persistant.dart';
 import 'brouillon_serveur.dart';
@@ -342,6 +343,8 @@ class BrouillonInscriptionControleur extends Notifier<BrouillonInscription> {
   /// Note que le profil existe cote serveur : le brouillon garde sur
   /// l'appareil s'efface.
   void noterProfilCree() {
+    // INSCRIPTION-MESURE : le profil existe (sans donnee personnelle).
+    ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.profilCree);
     state = state.copier(profilCree: true);
     oublierBrouillonInscription();
     _garderSurLeServeur(const BrouillonInscription());

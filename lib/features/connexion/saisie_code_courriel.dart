@@ -20,6 +20,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 import '../../core/agent/recharger_adresse.dart';
 import '../../core/auth/service_auth.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/mesure/entonnoir.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/observabilite/supervision.dart';
 import '../../core/session/session_controleur.dart';
@@ -123,6 +124,9 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
       setState(() => _erreur = t.connexion.code.erreurLongueur);
       return;
     }
+    // INSCRIPTION-MESURE : un code complet part au serveur (le code lui-meme
+    // n'est jamais envoye a la mesure).
+    ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.codeSaisi);
     setState(() {
       _enCours = true;
       _erreur = null;
@@ -143,6 +147,7 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
       });
       await _sortirApresCodeAccepte();
     } on AuthException {
+      ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.codeRefuse);
       if (mounted) {
         setState(
           () => _erreur = widget.codeSeul
