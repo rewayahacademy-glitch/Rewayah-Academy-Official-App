@@ -200,7 +200,7 @@ void main() {
 
   group('la lecture', () {
     test('lit les lignes du serveur et ecarte les illisibles', () {
-      final EntonnoirInscription e = EntonnoirInscription.json(<Object?>[
+      final EntonnoirInscription e = EntonnoirInscription.json(const <Object?>[
         <String, Object?>{
           'etape': 'accueil_vue',
           'rang': 10,
