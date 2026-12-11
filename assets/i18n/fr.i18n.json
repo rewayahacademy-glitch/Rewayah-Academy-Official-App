@@ -21672,5 +21672,80 @@
       "enseignantSorti": "Un enseignant est sorti de sa salle pendant son cours.",
       "enseignantSortiNom": "{enseignant} est sorti de la salle pendant le cours de la classe {classe}."
     }
+  },
+  "absencePeriode": {
+    "periode": "Du {depart} au {retour}",
+    "etats": {
+      "aVenir": "À venir",
+      "enCours": "En cours",
+      "terminee": "Terminée",
+      "annulee": "Annulée"
+    },
+    "details": {
+      "seances": "Séances concernées\u00a0: {n}",
+      "confiees": "Confiées au remplacement\u00a0: {n}",
+      "prises": "Assurées par un remplaçant\u00a0: {n}",
+      "retourAvance": "Retour avancé (annoncé d'abord pour le {jour})"
+    },
+    "enseignant": {
+      "titre": "Mes absences",
+      "ligne": "Mes absences",
+      "ligneDetail": "Prévenir avant un voyage, un événement de famille, une maladie",
+      "intro": "Un voyage, un événement de famille, une maladie\u00a0: prévenez avant, avec votre date de départ et votre date de retour. Un remplaçant tient vos Classes pendant ce temps, et il est payé pour ses séances. À votre retour, vous reprenez vos Classes.",
+      "perte": "Si vous ne revenez pas à la date annoncée, vous perdez la Classe. Vous ne perdez pas votre place à l'académie\u00a0: vous restez, et une autre Classe peut vous être confiée plus tard.",
+      "sectionAnnoncer": "Annoncer une absence",
+      "sectionListe": "Absences annoncées",
+      "vide": "Aucune absence annoncée.",
+      "champDepart": "Date de départ",
+      "aideDepart": "Le premier jour où vous n'enseignez pas. Au plus tôt le {jour}.",
+      "champRetour": "Date de retour",
+      "aideRetour": "Le jour où vous reprenez vos cours. {jours} jours d'absence au plus.",
+      "circuit": "Chaque séance de la période part au remplacement {heures} heures avant son début, comme une absence déclarée.",
+      "choisirDates": "Choisissez la date de départ et la date de retour.",
+      "annoncee": "Absence annoncée. La direction est prévenue.",
+      "annoncer": "Annoncer mon absence",
+      "erreurLecture": "Vos absences n'ont pas pu être lues. Réessayez dans un instant."
+    },
+    "feuille": {
+      "dejaConfiees": "Les séances déjà confiées au remplacement restent au remplaçant.",
+      "champRetour": "Nouvelle date de retour",
+      "aideRetour": "Avant le {jour}, et pas avant aujourd'hui.",
+      "choisirRetour": "Choisissez la nouvelle date de retour.",
+      "annuler": "Annuler cette absence",
+      "avancer": "Avancer mon retour"
+    },
+    "refus": {
+      "preavis": "Le départ est trop proche. Pour une absence plus proche, déclarez-la séance par séance.",
+      "preavisJour": "Le départ est trop proche\u00a0: au plus tôt le {jour}. Pour une absence plus proche, déclarez-la séance par séance.",
+      "tropLongue": "Cette absence est trop longue.",
+      "tropLongueJours": "Une absence dure {n} jours au plus.",
+      "tropLoin": "Le départ est trop loin. Annoncez-le plus près de la date.",
+      "chevauchement": "Une autre absence annoncée couvre déjà ces jours.",
+      "dates": "La date de retour doit suivre la date de départ, et ne peut pas être passée.",
+      "commencee": "Cette absence a commencé\u00a0: elle ne s'annule plus. Vous pouvez avancer votre retour.",
+      "terminee": "Cette absence est finie.",
+      "introuvable": "Cette absence n'existe plus. Relisez la page.",
+      "nonAutorisee": "Votre compte ne permet pas ce geste.",
+      "inconnu": "La demande n'a pas abouti. Réessayez."
+    },
+    "direction": {
+      "section": "Absences annoncées",
+      "intro": "Les absences annoncées par les enseignants, en cours et à venir. Chaque séance de la période part au remplacement, comme une absence déclarée. Quand un enseignant n'est pas revenu à la date, sa Classe est à confier.",
+      "sansNom": "Un enseignant",
+      "nonRevenu": "Pas revenu à la date",
+      "aConfier": "Une Classe est à confier à un autre enseignant.",
+      "aConfierNom": "Classe {classe}\u00a0: à confier à un autre enseignant.",
+      "erreurLecture": "Les absences annoncées n'ont pas pu être lues. Réessayez dans un instant."
+    },
+    "notifications": {
+      "declaree": "Un enseignant annonce une absence.",
+      "declareeNom": "{enseignant} annonce une absence du {depart} au {retour}.",
+      "ecourtee": "Un enseignant avance son retour.",
+      "ecourteeNom": "{enseignant} avance son retour au {retour}.",
+      "annulee": "Un enseignant annule une absence annoncée.",
+      "annuleeNom": "{enseignant} annule son absence du {depart} au {retour}.",
+      "nonRetour": "Un enseignant n'est pas revenu à la date annoncée\u00a0: sa Classe est à confier à un autre enseignant.",
+      "nonRetourNom": "{enseignant} n'est pas revenu à la date annoncée\u00a0: la Classe {classe} est à confier à un autre enseignant."
+    }
   }
 }

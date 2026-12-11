@@ -617,6 +617,10 @@ abstract final class Routes {
   /// l'enseignant et leur ajustement. Ouverte depuis le Compte.
   static const String enseignantProfilPriere = '/enseignant/profil/priere';
 
+  /// ABSENCE-PERIODE (11/12/2026) : « Mes absences », l'absence annoncee avec
+  /// une date de depart et une date de retour. Ouverte depuis le Compte.
+  static const String enseignantProfilAbsences = '/enseignant/profil/absences';
+
   /// Les informations personnelles du titulaire du compte, ouvertes depuis
   /// le Compte de l'enseignant (COMPTE-ENSEIGNANT-IDENTITE, 12/11/2026) : la
   /// page commune au tuteur, dans la branche Profil.

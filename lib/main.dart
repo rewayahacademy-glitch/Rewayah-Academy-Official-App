@@ -167,6 +167,8 @@ import 'core/dossier/port_acces_pieces_kyc_supabase.dart';
 import 'core/dossier/service_validation.dart';
 import 'core/dossier/whatsapp_famille.dart';
 import 'core/enseignant/absence_remplacement.dart';
+import 'core/enseignant/absences_periode_supabase.dart';
+import 'core/enseignant/port_absences_periode.dart';
 import 'core/enseignant/port_remplacements.dart';
 import 'core/enseignant/remplacements_supabase.dart';
 import 'core/enseignants/enseignants_supabase.dart' show EnseignantsSupabase;
@@ -998,6 +1000,15 @@ List<Override> _surchargesAppReelle() => <Override>[
   ),
   portEtatPartagePersistantProvider.overrideWithValue(
     EtatPartageSupabase(Supabase.instance.client),
+  ),
+  // ABSENCE-PERIODE (11/12/2026) : l'absence annoncee avec une date de depart
+  // et une date de retour (migration 20261211294700), et sa lecture par la
+  // direction.
+  portAbsencesPeriodeProvider.overrideWithValue(
+    AbsencesPeriodeSupabase(Supabase.instance.client),
+  ),
+  portAbsencesDirectionProvider.overrideWithValue(
+    AbsencesDirectionSupabase(Supabase.instance.client),
   ),
   // Enseignant : absence sur une seance et prise d'un remplacement (B-09).
   declarationAbsenceProvider.overrideWithValue(

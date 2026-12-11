@@ -10,6 +10,7 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_revenus_enseignant.dart';
 import '../../core/communications/libelles_communication_slang.dart';
 import '../../core/domain/enums.dart';
+import '../../core/enseignant/port_absences_periode.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/offres/offre_horaire.dart';
@@ -286,6 +287,17 @@ class ProfilEnseignantPage extends ConsumerWidget {
             onPress: () =>
                 unawaited(context.push(Routes.enseignantProfilPriere)),
           ),
+          // ABSENCE-PERIODE (11/12/2026) : l'absence annoncee avec une date
+          // de depart et une date de retour (guide, partie 6).
+          if (ref.watch(portAbsencesPeriodeProvider) != null)
+            LigneRubrique(
+              cle: const ValueKey<String>('compte-absences'),
+              icone: AppIcons.calendrier,
+              libelle: t.absencePeriode.enseignant.ligne,
+              legende: t.absencePeriode.enseignant.ligneDetail,
+              onPress: () =>
+                  unawaited(context.push(Routes.enseignantProfilAbsences)),
+            ),
         ],
         SectionCompte.paiements: <LigneRubrique>[
           // REVENUS-VERITE : les heures du mois lues au serveur, sinon la

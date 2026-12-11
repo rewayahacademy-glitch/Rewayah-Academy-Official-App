@@ -124,6 +124,9 @@ const Set<String> evenementsNotificationConnus = <String>{
   'assiduite_avertissement',
   'assiduite_classe_a_retirer',
   'enseignant_sorti_salle',
+  // ABSENCE-PERIODE (11/12/2026, migration 20261211294700) : une absence
+  // annoncee, avancee ou annulee par un enseignant, a la direction.
+  'absence_periode',
   'creneau_contre_propose',
   'places_disponibles',
 };

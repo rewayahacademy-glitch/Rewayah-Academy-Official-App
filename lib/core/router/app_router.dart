@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/_dev/galerie/compte_galerie.dart';
 import '../../features/_dev/galerie/galerie_page.dart';
+import '../../features/absences_periode/absences_periode_page.dart';
 import '../../features/accueil_adulte/accueil_adulte_page.dart'
     show capaciteAccueilAdulteProvider;
 import '../../features/accueil_adulte/routes_accueil_adulte.dart';
@@ -1801,6 +1802,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                           onRetour: () =>
                               GoRouter.of(contexte).go(Routes.enseignantProfil),
                         ),
+                  ),
+                  // ABSENCE-PERIODE : « Mes absences », depuis le Compte.
+                  GoRouteSure(
+                    path: 'absences',
+                    builder: (BuildContext _, GoRouterState _) =>
+                        const AbsencesPeriodePage(),
                   ),
                   // PRIERE-1 : « Mes heures de priere », depuis le Compte.
                   GoRouteSure(

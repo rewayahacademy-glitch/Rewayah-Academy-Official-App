@@ -38,6 +38,16 @@ set local search_path = public, pg_catalog;
 do $$
 declare
   v_liste text[] := array[
+    -- ABSENCE-PERIODE (11/12/2026, A3 du guide de l'enseignant) : l'absence annoncee avec une date de depart et
+    -- une date de retour. Qui peut appeler : un enseignant (app_role() = 'teacher', app_account_valid()), sur ses
+    -- seules periodes (enseignant_id = auth.uid()). Ce qu'elles ecrivent : une ligne de public.absences_enseignant
+    -- (annonce : preavis, duree, anticipation et chevauchement verifies ; ecourter : retour plus tot, jamais dans le
+    -- passe ; annuler : avant le depart), les seances de la periode dans l'horizon declarees absentes par
+    -- l'evenement du circuit existant (remplacements_seance, absence_declaree, acteur = le titulaire), une ligne de
+    -- journal (log_sensitive_access) et une notification par administrateur actif. Relue par l'agent.
+    'declarer_absence_periode(date,date,uuid)',
+    'ecourter_absence_periode(uuid,date)',
+    'annuler_absence_periode(uuid)',
     -- PAIE-SUITE (11/12/2026, P5 du guide de l'enseignant) : la direction fixe le montant minimum a partir duquel les
     -- gains de remplacement sont verses. Qui peut appeler : admin (app_role() = 'admin', app_account_valid()). Ce
     -- qu'elle ecrit : une ligne de public.paie_minimum_remplacement (mois en cours ou a venir, jamais un mois passe,
