@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show Platform;
+import 'dart:io' show File, Platform;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -319,6 +319,7 @@ Future<void> _monterSalle(
   bool auRepos = true,
   String? groupeId,
   bool tutoiement = false,
+  String? retour,
   // TRANSITIONS-SALLE : les captures de l'arche prennent la main des la
   // premiere image (0 : aucune image de plus apres le montage).
   int images = 10,
@@ -338,7 +339,14 @@ Future<void> _monterSalle(
             seanceId: _seance,
             groupeId: groupeId,
             tutoiement: tutoiement,
+            retour: retour,
           ),
+        ),
+        // SALF-03 : un ecran d'origine quelconque.
+        GoRoute(
+          path: '/origine-test/:nom',
+          builder: (BuildContext _, GoRouterState etat) =>
+              Text('origine ${etat.pathParameters['nom']}'),
         ),
         GoRoute(
           path: Routes.eleve,
@@ -369,8 +377,15 @@ Future<void> _monterSalle(
         // seance, qui remplace le cahier ; meme talon nomme.
         GoRoute(
           path: '${Routes.enseignantSeance}/:seanceId/point',
-          builder: (BuildContext _, GoRouterState etat) =>
+          builder: (BuildContext _, GoRouterState etat) => Column(
+            children: <Widget>[
               Text('cahier de ${etat.pathParameters['seanceId']}'),
+              Text(
+                'retour ${etat.uri.queryParameters['retour']}',
+                key: const ValueKey<String>('talon-retour'),
+              ),
+            ],
+          ),
         ),
       ],
     ),
@@ -443,6 +458,115 @@ final Finder _sortieQuitter = find.byKey(
   const ValueKey<String>('sortie-quitter'),
 );
 void main() {
+  // SALLE-FINITIONS, SALF-03 : « Quitter » ramene a l'ecran d'origine.
+  group('SALF-03 : quitter la salle ramene a l ecran d origine', () {
+    Future<void> quitterEleve(WidgetTester tester, String? retour) async {
+      await _monterSalle(
+        tester,
+        surcharges: _surcharges(
+          video: FauxServiceVideo(acces0: _acces('student')),
+          moteur: FauxMoteurSalle(),
+          preVol: FauxServicePreVol(),
+        ),
+        retour: retour,
+      );
+      await tester.tap(_commande(t.salle.seance.sortir));
+      await tester.pumpAndSettle();
+      await tester.tap(_sortieQuitter);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.salle.fin.retourAccueil));
+      await tester.pumpAndSettle();
+    }
+
+    for (final (String, String) cas in <(String, String)>[
+      ('a Aujourd hui', 'aujourdhui'),
+      ('b fiche de classe', 'classe-g1'),
+      ('c cahier', 'cahier'),
+      ('d accueil famille', 'accueil-famille'),
+    ]) {
+      testWidgets('SALF-03${cas.$1[0]} : depuis ${cas.$1.substring(2)}', (
+        WidgetTester tester,
+      ) async {
+        await quitterEleve(tester, '/origine-test/${cas.$2}');
+        expect(find.text('origine ${cas.$2}'), findsOneWidget);
+        expect(find.text('accueil eleve'), findsNothing);
+      });
+    }
+
+    testWidgets('SALF-03e : sans retour, la racine du role', (
+      WidgetTester tester,
+    ) async {
+      await quitterEleve(tester, null);
+      expect(find.text('accueil eleve'), findsOneWidget);
+    });
+
+    for (final String invalide in <String>[
+      'https://evil.example/x',
+      '//evil.example',
+      Routes.salle,
+    ]) {
+      testWidgets('SALF-03f : retour invalide « $invalide » ignore', (
+        WidgetTester tester,
+      ) async {
+        await quitterEleve(tester, invalide);
+        expect(find.text('accueil eleve'), findsOneWidget);
+      });
+    }
+
+    testWidgets('SALF-03g : l enseignant va au point de fin, qui garde '
+        'l origine', (WidgetTester tester) async {
+      await _monterSalle(
+        tester,
+        surcharges: _surcharges(
+          video: FauxServiceVideo(acces0: _acces('teacher')),
+          moteur: FauxMoteurSalle(),
+          preVol: FauxServicePreVol(),
+          role: AppRole.teacher,
+        ),
+        retour: '/origine-test/classe-g1',
+      );
+      await tester.tap(_commande(t.salle.seance.sortir));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.salle.seance.quitterCahier).last);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.text(t.salle.fin.enseignant.ouvrirCahier),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.salle.fin.enseignant.ouvrirCahier));
+      await tester.pumpAndSettle();
+      expect(find.text('cahier de $_seance'), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey<String>('talon-retour')))
+            .data,
+        'retour /origine-test/classe-g1',
+      );
+    });
+
+    test('SALF-03h : les huit entrees en salle passent `retour`', () {
+      const List<String> appelants = <String>[
+        'lib/features/journee/journee_page.dart',
+        'lib/features/accueil_eleve/accueil_eleve_page.dart',
+        'lib/features/accueil_eleve/accueil_eleve_selon_presentation.dart',
+        'lib/features/cahier/cahier_page.dart',
+        'lib/features/fiche_groupe/fiche_groupe_page.dart',
+        'lib/features/classe_tuteur/rejoindre_avec_eleve.dart',
+        'lib/features/salle_seance/barre_seance_en_direct.dart',
+        'lib/features/controleur/controle_page.dart',
+      ];
+      for (final String f in appelants) {
+        final String source = File(f).readAsStringSync();
+        expect(
+          RegExp(
+            r'extra: BilletSalle\([\s\S]{0,500}?retour: (cheminCourant|retourDuCahier)',
+          ).hasMatch(source),
+          isTrue,
+          reason: f,
+        );
+      }
+    });
+  });
   group('L entree en salle, dans ses trois temps', () {
     testWidgets('le pre-vol precede la demande de jeton', (
       WidgetTester tester,

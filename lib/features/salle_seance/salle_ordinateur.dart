@@ -55,7 +55,6 @@ import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/tete_panneau.dart';
-import '../salle_enseignant/partage_support.dart';
 import '../tc_mushaf/page_madina_15.dart' show ratioHauteurPageMadina15;
 import 'actions_seance.dart';
 import 'barre_outils_salle.dart';
@@ -70,7 +69,8 @@ import 'panneau_eleves.dart';
 import 'panneau_seance.dart' show largeurPanneauSeance;
 import 'salle_seance.dart'
     show BandeauSecours, EtatLocalSeance, RaccourcisPleinEcran;
-import 'telephone_enseignant.dart' show TiroirCommandesTelephone;
+import 'telephone_enseignant.dart'
+    show TiroirCommandesTelephone, lignesGestePartage;
 import 'telephone_plein_ecran.dart';
 import 'vue_seance.dart';
 import 'zone_protegee.dart' show ReserveFinSeance;
@@ -324,6 +324,7 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
             // Bibliotheque ou le document vit ; plus de croix muette dans la
             // marge de la page.
             entete: <Widget>[
+              ...lignesGestePartage(vue.partageSupport),
               if (vue.voitRanger && actions.onRanger != null)
                 SettingRow(
                   key: TiroirCommandesTelephone.cleRanger,
@@ -1027,15 +1028,8 @@ class _Centre extends StatelessWidget {
         if (!scene && support != null) {
           final bool fleches =
               media?.onPagePrecedente != null || media?.onPageSuivante != null;
-          // L16 (salle/SPEC.md §8) : la capsule du partage, accrochee au
-          // document, posee sur le bas de la page, comme les commandes du
-          // telephone. Arbitrage de l'agent du lot (11/12/2026) : la SPEC la
-          // voulait sous le titre, en tete de la colonne ; mesure faite a
-          // 1280 x 800, la colonne n'a plus la place des noms des commandes
-          // (560 points pour 647). Sous la page, elle prenait la hauteur du
-          // Coran (CORAN-GRAND, directeur, 11/11/2026 : « Sur PC, il faut que
-          // le Coran soit grand »). Sur le bas de la page, elle ne retire rien.
-          final PartageSupport? partage = vue.partageSupport;
+          // SALF-01 : l'etat du partage est dans l'ile, son geste dans la
+          // Bibliotheque ; plus de capsule posee sur la page.
           final double h = math.max(
             0,
             math.min(
@@ -1097,15 +1091,6 @@ class _Centre extends StatelessWidget {
                       end: 0,
                       width: coteFlechesSalle,
                       child: Center(child: pile),
-                    ),
-                  if (partage != null)
-                    PositionedDirectional(
-                      start: coteFlechesSalle,
-                      end: coteFlechesSalle,
-                      bottom: AppSpacing.md,
-                      child: Center(
-                        child: CapsulePartage(partage: partage, uneLigne: true),
-                      ),
                     ),
                 ],
               ),

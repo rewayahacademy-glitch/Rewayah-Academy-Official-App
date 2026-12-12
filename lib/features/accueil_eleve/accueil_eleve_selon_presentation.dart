@@ -13,6 +13,7 @@ import '../../core/accessibilite/mode_accessibilite.dart';
 import '../../core/accessibilite/port_accueil_accessibilite.dart'
     show donneesAccueilAccessibiliteProvider;
 import '../../core/router/billet_salle.dart';
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/group_home_vm.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
@@ -81,6 +82,7 @@ class AccueilEleveSelonPresentation extends ConsumerWidget {
                       // l'avant-salle tutoie comme cet Accueil (mineur, lu
                       // sur le serveur, ou Interface guidee).
                       tutoiement: tutoiement,
+                      retour: cheminCourant(routeur),
                     ),
                   ),
                 ),

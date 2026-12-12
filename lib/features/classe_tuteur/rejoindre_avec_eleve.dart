@@ -13,6 +13,7 @@ import '../../core/domain/enums.dart';
 import '../../core/foyer/selection_eleve.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/billet_salle.dart';
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
 import '../../core/seance_famille/seance_famille.dart';
 import '../../core/tc_groupe/concierge_seance.dart';
@@ -171,6 +172,7 @@ void _entrer(
       groupeId: groupeId,
       eleveId: eleve.eleveId,
       interfaceGuidee: eleve.mode == InterfaceMode.enfant,
+      retour: cheminCourant(GoRouter.of(context)),
     ),
   ),
 );

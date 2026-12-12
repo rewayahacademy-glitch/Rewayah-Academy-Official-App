@@ -15,6 +15,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/pause_seance/port_pause_seance.dart';
 import '../../core/router/billet_salle.dart';
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
@@ -208,6 +209,21 @@ class _ColonneEtat extends ConsumerState<_Colonne> {
     setState(() {});
   }
 
+  /// Un billet neuf : celui de l'entree a pu expirer pendant la seance
+  /// (ADR-005), l'appel, lui, continue. `retour` : l'ecran ou l'on est, pour
+  /// que « Quitter » y ramene (SALF-03).
+  void _retournerEnSalle(GoRouter routeur, SessionEnCours cours) => routeur.go(
+    Routes.salle,
+    extra: BilletSalle(
+      sessionId: cours.sessionId,
+      emisA: DateTime.now(),
+      groupeId: cours.groupeId.isEmpty ? null : cours.groupeId,
+      eleveId: cours.eleveId,
+      interfaceGuidee: cours.interfaceGuidee,
+      retour: cheminCourant(routeur),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final GoRouter routeur = widget.routeur;
@@ -256,18 +272,7 @@ class _ColonneEtat extends ConsumerState<_Colonne> {
                 cours: cours,
                 bande: bande,
                 onBande: _noterBande,
-                onRetour: () => routeur.go(
-                  Routes.salle,
-                  // Un billet neuf : celui de l'entree a pu expirer pendant la
-                  // seance (ADR-005), l'appel, lui, continue.
-                  extra: BilletSalle(
-                    sessionId: cours.sessionId,
-                    emisA: DateTime.now(),
-                    groupeId: cours.groupeId.isEmpty ? null : cours.groupeId,
-                    eleveId: cours.eleveId,
-                    interfaceGuidee: cours.interfaceGuidee,
-                  ),
-                ),
+                onRetour: () => _retournerEnSalle(routeur, cours),
               ),
             ),
           ),
