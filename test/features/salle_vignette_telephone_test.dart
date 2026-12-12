@@ -324,9 +324,9 @@ void main() {
         findsOneWidget,
       );
       expect(memoire.valeurs['salle-vignette-indication'], 'oui');
-    if (dossierCapture != null) {
-      await capturerVue(tester, 'vignette-prise-et-indication-390');
-    }
+      if (dossierCapture != null) {
+        await capturerVue(tester, 'vignette-prise-et-indication-390');
+      }
       await tester.pump(const Duration(seconds: 9));
       expect(
         find.byKey(const ValueKey<String>('vignette-indication')),
@@ -341,6 +341,52 @@ void main() {
       );
     },
   );
+
+  for (final Size ecran in const <Size>[Size(390, 844), Size(820, 1180)]) {
+    testWidgets('${ecran.width.toInt()} : la vignette s efface et revient '
+        'avec la barre (2-3 s, toucher de la page, pas pendant le glisser)', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, taille: ecran);
+      final Finder page = find.byKey(TelephonePleinEcran.clePage);
+      final Offset surLeTexte = Offset(ecran.width * 0.25, ecran.height * 0.4);
+      expect(page, findsOneWidget);
+      expect(_vignette.hitTestable(), findsOneWidget);
+      // (d) Pendant le glisser, rien ne s'efface.
+      final TestGesture doigt = await tester.startGesture(
+        tester.getCenter(_vignette),
+      );
+      await doigt.moveBy(const Offset(-20, -20));
+      await tester.pump(const Duration(seconds: 5));
+      expect(
+        _vignette.hitTestable(),
+        findsOneWidget,
+        reason: 'pendant le glisser',
+      );
+      await doigt.up();
+      await tester.pumpAndSettle();
+      // (c) Sans toucher, elle s'efface avec la barre.
+      await tester.pump(
+        AppMouvement.masquageSalle + const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(commandesVisibles(tester), isFalse);
+      expect(_vignette.hitTestable(), findsNothing, reason: 'au repos');
+      // (b) Un toucher de la page la fait revenir, avec la barre.
+      await tester.tapAt(surLeTexte);
+      await tester.pumpAndSettle();
+      expect(commandesVisibles(tester), isTrue);
+      expect(_vignette.hitTestable(), findsOneWidget, reason: 'apres toucher');
+      // (a) Un toucher de la page l'efface en meme temps que la barre.
+      await tester.tapAt(surLeTexte);
+      await tester.pumpAndSettle();
+      expect(commandesVisibles(tester), isFalse);
+      expect(_vignette.hitTestable(), findsNothing, reason: 'toucher efface');
+      if (dossierCapture != null && ecran.width == 390) {
+        await capturerVue(tester, 'vignette-juste-apres-toucher-390');
+      }
+    });
+  }
 
   testWidgets('390 : tirer la languette vers l interieur ramene la vignette ;'
       ' un tirage trop court la laisse rangee', (WidgetTester tester) async {
