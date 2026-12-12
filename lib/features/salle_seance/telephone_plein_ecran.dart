@@ -1871,32 +1871,23 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
               width: math.max(0, geometrie.bande - 2 * AppSpacing.lg),
               child: _StatutEnHaut(vue: vue),
             ),
-          // Le zoom : sur les cotes, debout au milieu de la bande de fin ;
-          // sinon couche, dans la rangee du haut, avant la vignette.
+          // Le zoom : debout au milieu du bord de fin, sans fond (les boutons
+          // ronds portent le leur). Sur les cotes, dans la bande ; sinon
+          // (tablette en portrait), dans la marge blanche de la page, a
+          // hauteur du texte : il ne couvre plus l'en-tete de la sourate ni
+          // le cadre du haut (DEFAUTS-1212-B), et la page ne bouge pas.
           if (zoom)
-            cote
-                // Sur l'axe de la bande, comme la vignette et la pilule de
-                // l'appel ; sans fond (les boutons ronds portent le leur) :
-                // plus de pilule blanche a moitie vide quand un seul sens du
-                // zoom est possible.
-                ? PositionedDirectional(
-                    top: 0,
-                    bottom: 0,
-                    end: 0,
-                    width: geometrie.bande,
-                    child: Center(
-                      child: PiluleZoomSalle(actions: actions, nue: true),
-                    ),
-                  )
-                : PositionedDirectional(
-                    top: zoneSure.top + AppSpacing.lg,
-                    end:
-                        AppSpacing.lg +
-                        (vignette
-                            ? largeurVignetteTelephone + AppSpacing.sm
-                            : 0),
-                    child: PiluleZoomSalle(actions: actions, horizontale: true),
-                  ),
+            PositionedDirectional(
+              top: 0,
+              bottom: 0,
+              end: 0,
+              width: cote
+                  ? geometrie.bande
+                  : AppSpacing.lg + AppTouchTarget.standard,
+              child: Center(
+                child: PiluleZoomSalle(actions: actions, nue: true),
+              ),
+            ),
           // Les commandes de l'appel : sur les cotes, en bas de la bande de
           // fin (l'infobulle reste dans la bande) ; sinon en bas, sous la
           // page, mesurees pour que la page s'arrete au-dessus. Sous la page,

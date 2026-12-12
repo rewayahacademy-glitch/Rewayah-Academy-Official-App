@@ -1204,6 +1204,14 @@ abstract final class AppNuancierTrait {
   static const AppInkColor orangeSombre = AppInkColor(Color(0xFFF79E78));
   static const AppInkColor roseSombre = AppInkColor(Color(0xFFEE81B4));
   static const AppInkColor marronSombre = AppInkColor(Color(0xFFE3B68C));
+
+  // DEFAUTS-1212-B (12/12/2026) : l'orange du SURLIGNEUR en sombre. L'encre
+  // `orangeSombre` (saumon clair) a 32 % sur la page sombre sortait un brun
+  // terne ; cette teinte, plus saturee, posee a 50 %, reste un orange franc
+  // et garde le texte lisible (4,5:1, `nuancier_trait_test`).
+  static const AppInkColor orangeSurligneurSombre = AppInkColor(
+    Color(0xFFFFA040),
+  );
 }
 
 /// Les lumieres du halo du cercle Compte (NAV-REFONTE, decision du directeur

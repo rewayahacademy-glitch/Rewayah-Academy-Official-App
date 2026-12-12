@@ -71,21 +71,32 @@ abstract final class CouleurIntention {
 
 /// L'encre d'une couleur franche du nuancier (plan de la salle du
 /// 26/10/2026), prete a peindre comme une encre d'intention.
-EncreIntention encreFranche(CouleurFranche couleur, {bool sombre = false}) =>
-    EncreIntention._(switch (couleur) {
-      CouleurFranche.noir =>
-        sombre ? AppNuancierTrait.noirSombre : AppNuancierTrait.noir,
-      CouleurFranche.bleu =>
-        sombre ? AppNuancierTrait.bleuSombre : AppNuancierTrait.bleu,
-      CouleurFranche.turquoise =>
-        sombre ? AppNuancierTrait.turquoiseSombre : AppNuancierTrait.turquoise,
-      CouleurFranche.orange =>
-        sombre ? AppNuancierTrait.orangeSombre : AppNuancierTrait.orange,
-      CouleurFranche.rose =>
-        sombre ? AppNuancierTrait.roseSombre : AppNuancierTrait.rose,
-      CouleurFranche.marron =>
-        sombre ? AppNuancierTrait.marronSombre : AppNuancierTrait.marron,
-    });
+///
+/// [surligneur] : l'orange du surligneur en sombre a sa propre teinte
+/// ([AppNuancierTrait.orangeSurligneurSombre]), les autres couleurs gardent
+/// la leur.
+EncreIntention encreFranche(
+  CouleurFranche couleur, {
+  bool sombre = false,
+  bool surligneur = false,
+}) => EncreIntention._(switch (couleur) {
+  CouleurFranche.noir =>
+    sombre ? AppNuancierTrait.noirSombre : AppNuancierTrait.noir,
+  CouleurFranche.bleu =>
+    sombre ? AppNuancierTrait.bleuSombre : AppNuancierTrait.bleu,
+  CouleurFranche.turquoise =>
+    sombre ? AppNuancierTrait.turquoiseSombre : AppNuancierTrait.turquoise,
+  CouleurFranche.orange =>
+    sombre
+        ? (surligneur
+              ? AppNuancierTrait.orangeSurligneurSombre
+              : AppNuancierTrait.orangeSombre)
+        : AppNuancierTrait.orange,
+  CouleurFranche.rose =>
+    sombre ? AppNuancierTrait.roseSombre : AppNuancierTrait.rose,
+  CouleurFranche.marron =>
+    sombre ? AppNuancierTrait.marronSombre : AppNuancierTrait.marron,
+});
 
 /// Une encre d'intention, prete a peindre.
 ///
