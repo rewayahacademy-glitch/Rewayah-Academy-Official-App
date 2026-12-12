@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/router/go_route_sure.dart';
+import '../../core/router/retour_bureau.dart';
 import 'fiche_enseignant_vitrine_page.dart';
 import 'nos_enseignants_page.dart';
 
@@ -55,14 +56,7 @@ List<GoRoute> routesNosEnseignants({
           },
           // Ouverte par-dessus un parcours (push) : le retour depile, le
           // parcours est retrouve tel quel ; sinon, le Compte.
-          onRetour: () {
-            final GoRouter routeur = GoRouter.of(context);
-            if (routeur.canPop()) {
-              routeur.pop();
-            } else {
-              routeur.go(retour);
-            }
-          },
+          onRetour: () => retourBureau(context, repli: retour),
           ouvrirFiche: (BuildContext c, String id) => unawaited(
             GoRouter.of(c)
                 .push(RoutesNosEnseignants.fichePour(cheminAbsolu, id)),
