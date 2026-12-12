@@ -157,9 +157,13 @@ Future<GoRouter> monterMessages(
   return routeur;
 }
 
-/// L'adresse courante du routeur.
+/// L'adresse courante du routeur : la page du dessus, page empilee comprise
+/// (NAV-FAMILLE-ENSEIGNANT : la cloche empile, contrat de navigation §4).
 String cheminCourant(GoRouter routeur) =>
-    routeur.routerDelegate.currentConfiguration.uri.path;
+    (routeur.routerDelegate.currentConfiguration.isEmpty
+            ? routeur.routerDelegate.currentConfiguration.uri
+            : routeur.state.uri)
+        .path;
 
 /// Un port double, reglable : contenu, echecs, attente, refus.
 class FauxMessagesMetier with SansImagesMessages implements PortMessagesMetier {

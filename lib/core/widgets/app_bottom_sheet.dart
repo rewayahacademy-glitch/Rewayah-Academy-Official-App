@@ -1679,7 +1679,10 @@ class _GardeGlissement extends StatelessWidget {
             // Physique a rebond (iOS) : le contenu passe sous 0.
             tire -= n.scrollDelta ?? 0;
           } else if (n is ScrollEndNotification) {
-            final double hauteur = context.size?.height ?? 0;
+            // La hauteur visible du defilement, lue dans la notification :
+            // jamais `context.size`, que le clavier peut rendre sale (layout
+            // en cours) au moment ou la notification arrive.
+            final double hauteur = n.metrics.viewportDimension;
             final double vitesse = n.dragDetails?.primaryVelocity ?? 0;
             if (tire > 0 &&
                 ((hauteur > 0 && tire >= hauteur * _seuilDescente) ||
