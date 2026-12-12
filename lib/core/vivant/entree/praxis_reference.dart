@@ -81,6 +81,14 @@ class Corps {
 
   /// L'allonge de la main qui montre de côté, du centre du corps au centre de la main.
   double allonge = 112;
+
+  /// PRAXIS-PANCARTE : le côté de la main qui tient le manche ([Geste.pancarte]) ; +1 à droite de
+  /// l'écran, -1 à gauche (en arabe, la pancarte passe de l'autre côté).
+  double cotePancarte = 1;
+
+  /// PRAXIS-PANCARTE : où la main tient le manche, autour du centre du corps (planche B validée le
+  /// 11/12/2026 : la main en (212, 140) dans la boîte du dessin, au-dessus de l'épaule).
+  static const Offset prisePancarte = Offset(112, 32);
   final math.Random _h = math.Random(7);
 
   late final List<R> _tous = <R>[
@@ -421,6 +429,17 @@ class Corps {
         dx_ = 52 + (t * 2.2).floor() % 3 * 20;
         dy_ = 74 + math.sin(k * math.pi) * 10 * a;
         dz_ = 80;
+      case Geste.pancarte:
+        // Le bras qui tient le manche : seule cette main quitte le repos.
+        if (cotePancarte >= 0) {
+          dx_ = prisePancarte.dx;
+          dy_ = prisePancarte.dy + souffle;
+          dz_ = 20;
+        } else {
+          gx_ = -prisePancarte.dx;
+          gy_ = prisePancarte.dy + souffle;
+          gz_ = 20;
+        }
       case Geste.respire:
         final double k = math.pow(math.sin(t * 1.1), 2).toDouble();
         gx_ = -74;
@@ -603,6 +622,15 @@ class Corps {
   // ───── Géométrie partagée avec la scène (unités du dessin, sol à y = 206) ─────
   static const double rayon = 86;
   static const Offset centre = Offset(100, 108);
+
+  /// PRAXIS-PANCARTE : où une main est peinte à cet instant, dans la boîte du dessin (sol à
+  /// y = 206) : la droite de l'écran si [droite], sinon la gauche. Le même calcul que celui de
+  /// [peindrePraxis] (les mains tournent avec le corps), pour poser ce qu'elle tient.
+  Offset mainVue({required bool droite}) {
+    final double th = lacet, ct = math.cos(th), st = math.sin(th);
+    final double x = droite ? mdx.x : mgx.x, yy = droite ? mdy.x : mgy.x, z = droite ? mdz.x : mgz.x;
+    return Offset(100 + x * ct + z * st, 108 + hauteurCorps + yy);
+  }
 
   /// Un pied à l'écran, dans la boîte du dessin : (x, y, échelle, levée).
   (double, double, double, double) piedVu(Pied f) {

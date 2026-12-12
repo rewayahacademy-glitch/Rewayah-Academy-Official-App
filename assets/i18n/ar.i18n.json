@@ -1040,6 +1040,15 @@
     }
   },
   "salle": {
+    "pancarte": {
+      "premierArrive": "أنت أول من وصل.",
+      "premierArriveTutoie": "أنت أول من وصل.",
+      "enseignantBientot": "سيصل معلمك قريبًا.",
+      "enseignantBientotTutoie": "سيصل معلمك قريبًا.",
+      "elevesPasEncore": "لم يصل طلابك إلى الحصة بعد",
+      "observation": "أنت تتابع الحصة.",
+      "observationDetail": "يبقى الميكروفون والكاميرا مغلقين."
+    },
     "scenePause": {
       "titre": "الحصة في استراحة",
       "titrePriere": "استراحة الصلاة",
@@ -1134,7 +1143,7 @@
         "titre": "القرآن الكريم",
         "edition": "مصحف المدينة"
       },
-      "intro": "المس مستندًا: يُفتح لك وحدك. ثم شاركه مع الفصل.",
+      "intro": "المس مستندًا: يُفتح ويراه الفصل.",
       "reprise": "توقّف الفصل عند الصفحة \u2068{page}\u2069.",
       "jamaisOuvert": "لم يُفتح بعد في هذا الفصل.",
       "nonOuvrable": "لا يُفتح هذا المستند في القاعة بعد. الإدارة تُعدّ محتواه.",
@@ -1156,11 +1165,12 @@
         "priere": "أقوال الصلاة",
         "priereDetail": "مادة ثانوية. الرسوم بانتظار الاعتماد."
       },
-      "ouvrirPourSoi": "فتح \u2068{titre}\u2069 لك وحدك",
+      "ouvrirPourSoi": "فتح \u2068{titre}\u2069 ومشاركته مع الفصل",
       "dernierTitre": "متابعة: \u2068{titre}\u2069",
       "classeVoit": "يرى الفصل الصفحة \u2068{page}\u2069.",
       "ouvrir": "فتح",
-      "ouvrirSemantique": "فتح \u2068{titre}\u2069 لك وحدك، عند الصفحة \u2068{page}\u2069"
+      "ouvrirSemantique": "فتح \u2068{titre}\u2069 ومشاركته مع الفصل، عند الصفحة \u2068{page}\u2069",
+      "enCours": "معروض الآن"
     },
     "partage": {
       "pourMoiSeul": "أنت وحدك ترى الصفحة",

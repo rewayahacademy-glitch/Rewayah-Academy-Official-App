@@ -190,7 +190,9 @@ void main() {
         p.alerte?.titre,
         t.salle.dynamique.arriveePrenom(prenom: 'Yasmine'),
       );
-      p.avancer(const Duration(seconds: 2));
+      // SALLE-UN-SEUL-CORPS (11/12/2026) : une arrivee reste 2 s ; une autre
+      // dans ce temps fait rouler le nombre.
+      p.avancer(const Duration(seconds: 1));
       annoncerArrivees(
         p,
         noms(<ParticipantSalle>[
@@ -202,8 +204,8 @@ void main() {
       );
       expect(p.alerte?.compte, 2);
       expect(p.alerte?.titre, t.salle.dynamique.arrivees(n: 2));
-      // Le temps repart : 2 s plus tard, toujours la.
-      p.avancer(const Duration(seconds: 2));
+      // Le temps repart : 1 s plus tard, toujours la.
+      p.avancer(const Duration(seconds: 1));
       expect(p.alerte?.compte, 2);
       p.avancer(AppMouvement.alerteArrivees);
       expect(p.alerte, isNull);

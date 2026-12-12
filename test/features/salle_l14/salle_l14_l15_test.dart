@@ -199,8 +199,9 @@ void main() {
       _p('e1'),
       _p('e9', nom: 'Zaynab'),
     ]);
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(milliseconds: 600));
+    // SALLE-UN-SEUL-CORPS (11/12/2026) : une arrivee reste 2 s.
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
     final Rect r = tester.getRect(find.byKey(DynamiqueChrono.cleSurLaLargeur));
     expect(r.left, closeTo(390 - r.right, 1), reason: 'marges egales');
     expect(r.width, greaterThan(300));
@@ -217,7 +218,12 @@ void main() {
       final Size bouton = tester.getSize(
         find.byKey(const ValueKey<String>('bouton-micro')),
       );
-      final Size avecTemoin = tester.getSize(find.byType(TemoinBoutonMicro));
+      final Size avecTemoin = tester.getSize(
+        find.ancestor(
+          of: find.byKey(const ValueKey<String>('bouton-micro')),
+          matching: find.byType(TemoinBoutonMicro),
+        ),
+      );
       expect(avecTemoin, bouton, reason: 'rien ne change de taille');
     });
 

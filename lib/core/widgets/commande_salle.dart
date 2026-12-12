@@ -475,30 +475,30 @@ class CommandeSalle extends StatelessWidget {
 
 /// L'etat d'une [TuileCommandeSalle].
 enum TonTuileSalle {
-  /// Au repos, ou bascule active (micro ouvert, camera allumee, tableau
-  /// ouvert) : la tuile se fond dans la barre, encre claire.
+  /// Au repos, ou bascule active (micro ouvert, camera allumee : son signe
+  /// est pose par l'appelant) : la tuile se fond dans la barre.
   repos,
 
-  /// Un panneau ouvert ou un outil retenu (Bibliotheque, Eleves, Pointeur,
-  /// Ecrire) : aplat lilas, encre sombre (maquette du 26/10/2026).
+  /// Un outil retenu (Pointeur, Ecrire) : SALLE-UN-SEUL-CORPS (directeur,
+  /// 11/12/2026 : le meme fond pour tous les etats) : plus d'aplat ; le trait
+  /// sous l'icone et l'icone pleine le disent.
   retenu,
 
-  /// Bascule coupee ou eteinte (micro coupe, camera eteinte, tableau ferme) :
-  /// violet de marque, icone barree (regle du lot 3 du 25/10/2026, jamais
-  /// rouge).
+  /// Bascule fermee (micro coupe, camera eteinte, tableau ferme) : le fond
+  /// de la barre, l'icone barree seule (SALLE-UN-SEUL-CORPS, directeur,
+  /// 11/12/2026 ; prevaut sur le violet du 25/10/2026).
   coupe,
 
-  /// SALLE-1B (T04) : camera eteinte : rouge d'alerte, icone barree.
+  /// Garde pour les appelants : se lit comme [coupe] (plus de rouge).
   eteint,
 
   /// Quitter : le seul rouge de la barre.
   quitter,
 
   /// BARRE-ORDINATEUR (directeur, 11/11/2026) : un panneau ouvert (Eleves,
-  /// Bibliotheque) ou le tableau montre a la classe. Pas d'aplat (l'aplat
-  /// lilas est garde a l'outil tenu, un seul a la fois) : un trait sous
-  /// l'icone, comme l'onglet actif d'une barre d'appel (Teams), l'icone
-  /// pleine choisie par l'appelant et l'etat « selectionne » lu.
+  /// Bibliotheque) ou le tableau montre a la classe. Pas d'aplat : un trait
+  /// sous l'icone, l'icone pleine choisie par l'appelant et l'etat
+  /// « selectionne » lu.
   ouvert,
 }
 
@@ -515,8 +515,15 @@ class SurfaceTuilesSalle extends InheritedWidget {
     this.rond = false,
     this.sansNom = false,
     this.egale = false,
+    this.marge,
     super.key,
   });
+
+  /// SALLE-UN-SEUL-CORPS (point 9) : la marge de la barre autour des tuiles
+  /// (la meme des quatre cotes) ; l'aplat d'une tuile prend alors le rayon
+  /// concentrique `AppRadius.interieur(AppRadius.lg, marge)`. `null` : le
+  /// rayon de carte.
+  final double? marge;
 
   /// GRILLE-COMMANDES (directeur, 11/11/2026 : « il faut bien aligner les
   /// icones partout ») : les tuiles sont posees dans des cases EGALES,
@@ -546,7 +553,8 @@ class SurfaceTuilesSalle extends InheritedWidget {
       ancien.surface != surface ||
       ancien.rond != rond ||
       ancien.sansNom != sansNom ||
-      ancien.egale != egale;
+      ancien.egale != egale ||
+      ancien.marge != marge;
 }
 
 /// Plan de composition du 26/10/2026 (Q1, decision du directeur : « oui » ;
@@ -685,16 +693,17 @@ class TuileCommandeSalle extends StatelessWidget {
     final Color encreSurface =
         (surface?.surface ?? palette.surfaceInverse).onBackground;
     final AppColorPair? aplat = switch (ton) {
-      TonTuileSalle.repos => null,
-      // Barre du telephone (toujours sombre) : l'aplat lilas clair, le meme
-      // qu'en theme clair sur ordinateur ; l'outil tenu se voit d'un regard.
-      TonTuileSalle.retenu => egale ? claire.washAccent : palette.washAccent,
-      // Telephone (fiche 1, ligne 4) : jamais d'aplat violet ; l'icone
-      // barree et le nom disent l'etat.
-      TonTuileSalle.coupe => rond ? null : claire.surfacePrimary,
-      TonTuileSalle.eteint => rond ? null : claire.surfaceAlert,
-      TonTuileSalle.quitter => claire.surfaceAlert,
+      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 : « le meme fond, celui
+      // de la barre ») : dans une barre, aucun aplat selon l'etat ; Quitter
+      // garde le sien. Hors des barres (outils du tiroir), l'outil tenu garde
+      // son aplat lilas.
+      TonTuileSalle.retenu =>
+        surface != null && !egale && !rond ? palette.washAccent : null,
+      TonTuileSalle.repos ||
+      TonTuileSalle.coupe ||
+      TonTuileSalle.eteint ||
       TonTuileSalle.ouvert => null,
+      TonTuileSalle.quitter => claire.surfaceAlert,
     };
     // Disques : seul Quitter est plein ; les autres sont cernes.
     final AppColorPair? disque = rond
@@ -800,9 +809,22 @@ class TuileCommandeSalle extends StatelessWidget {
           key: const ValueKey<String>('tuile-commande'),
           decoration: aplat == null || rond
               ? const BoxDecoration()
-              : aplat.decoration(borderRadius: AppRadius.arrondiMd),
+              // SALLE-UN-SEUL-CORPS (point 9) : coins concentriques, le rayon
+              // de la barre moins sa marge.
+              : aplat.decoration(
+                  borderRadius: surface?.marge == null
+                      ? AppRadius.arrondiMd
+                      : BorderRadius.all(
+                          Radius.circular(
+                            AppRadius.interieur(AppRadius.lg, surface!.marge!),
+                          ),
+                        ),
+                ),
           child: _AvecTraitOuvert(
-            ouvert: ton == TonTuileSalle.ouvert && !rond,
+            ouvert:
+                (ton == TonTuileSalle.ouvert ||
+                    (ton == TonTuileSalle.retenu && aplat == null)) &&
+                !rond,
             encre: encre,
             child: Padding(
               padding: EdgeInsets.symmetric(

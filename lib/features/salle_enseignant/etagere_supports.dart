@@ -27,15 +27,13 @@ import '../../core/tc_bibliotheque/couverture_ressource.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/champ_recherche.dart';
 import '../../core/widgets/couverture_support.dart';
 import '../../core/widgets/empty_state.dart';
-import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/pressable.dart';
-import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/skeleton.dart';
+import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/tete_panneau.dart';
 
 /// Un support de la Bibliotheque de la salle.
@@ -103,9 +101,6 @@ SupportBibliotheque? dernierDocument(List<SupportBibliotheque> supports) {
   return null;
 }
 
-/// Les filtres de la Bibliotheque.
-enum FiltreBibliotheque { classe, tous }
-
 /// L'etat de la lecture de la Bibliotheque.
 enum EtatEtagere { pret, chargement, erreur, horsLigne }
 
@@ -148,7 +143,6 @@ class EtagereSupports extends StatefulWidget {
 
 class _EtatEtagere extends State<EtagereSupports> {
   final TextEditingController _recherche = TextEditingController();
-  FiltreBibliotheque _filtre = FiltreBibliotheque.tous;
   bool _rechercheOuverte = false;
 
   @override
@@ -157,11 +151,13 @@ class _EtatEtagere extends State<EtagereSupports> {
     super.dispose();
   }
 
-  List<SupportBibliotheque> get _visibles {
+  /// SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : chaque support une seule
+  /// fois ; celui d'en tete ([dernier]) n'est pas repete sur les planches.
+  List<SupportBibliotheque> _visibles(SupportBibliotheque? dernier) {
     final String cherche = _recherche.text.trim().toLowerCase();
     return <SupportBibliotheque>[
       for (final SupportBibliotheque s in widget.supports)
-        if ((_filtre == FiltreBibliotheque.tous || s.recent) &&
+        if (!identical(s, dernier) &&
             (cherche.isEmpty || s.titre.toLowerCase().contains(cherche)))
           s,
     ];
@@ -230,46 +226,26 @@ class _EtatEtagere extends State<EtagereSupports> {
     final bool recherche =
         _rechercheOuverte ||
         widget.supports.length > EtagereSupports.seuilRecherche;
-    final List<SupportBibliotheque> visibles = _visibles;
-    Widget filtre(FiltreBibliotheque f, String libelle) => FilterPill(
-      key: ValueKey<String>('bibliotheque-filtre-${f.name}'),
-      libelle: libelle,
-      retenue: _filtre == f,
-      onPress: () => setState(() => _filtre = f),
-    );
     final SupportBibliotheque? dernier = dernierDocument(widget.supports);
+    final List<SupportBibliotheque> visibles = _visibles(dernier);
     return <Widget>[
       if (dernier != null)
         if (dernier.onOuvrir case final VoidCallback ouvrir) ...<Widget>[
           _Dernier(support: dernier, onOuvrir: ouvrir),
           Ecart.vXl,
         ],
-      Text(
-        t.salle.etagere.intro,
-        style: palette.inkMuted.applyTo(textes.bodySmall ?? const TextStyle()),
-      ),
-      Ecart.vMd,
-      // LISTES-1 : les filtres et la loupe tiennent sur une rangee discrete ;
-      // la recherche ne s'ouvre qu'a la demande (ou d'office au-dela de huit
-      // supports).
+      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : plus de filtres
+      // « Cette classe » / « Tout » ; la loupe sur la meme ligne que la
+      // phrase de tete, la recherche ne s'ouvre qu'a la demande (ou d'office
+      // au-dela de huit supports).
       Row(
         children: <Widget>[
           Expanded(
-            child: RangeeFiltres(
-              // SALLE-1E (31) : jamais de defilement horizontal (la page
-              // defile, une seule barre) : les puces passent a la ligne.
-              enPanneau: true,
-              replier: false,
-              filtres: <Widget>[
-                filtre(
-                  FiltreBibliotheque.classe,
-                  t.salle.seance.bibliotheque.cetteClasse,
-                ),
-                filtre(
-                  FiltreBibliotheque.tous,
-                  t.salle.seance.bibliotheque.tous,
-                ),
-              ],
+            child: Text(
+              t.salle.etagere.intro,
+              style: palette.inkMuted.applyTo(
+                textes.bodySmall ?? const TextStyle(),
+              ),
             ),
           ),
           if (widget.supports.length <= EtagereSupports.seuilRecherche)
@@ -301,7 +277,10 @@ class _EtatEtagere extends State<EtagereSupports> {
         ),
       ],
       Ecart.vLg,
-      if (visibles.isEmpty)
+      // Le seul support est deja en tete : rien a ajouter dessous.
+      if (visibles.isEmpty && _recherche.text.trim().isEmpty)
+        const SizedBox.shrink()
+      else if (visibles.isEmpty)
         Text(
           t.tc.bibliotheque.aucunResultat.message,
           style: palette.inkMuted.applyTo(
@@ -514,7 +493,8 @@ class _Legende extends StatelessWidget {
 }
 
 /// L16 : le dernier document de la classe, en tete de l'etagere : « Reprendre
-/// : Coran », la page ou la classe s'est arretee, et « Ouvrir ».
+/// : Coran », la page ou la classe s'est arretee ; marque « En cours » quand
+/// la classe le voit. Il se touche tout entier.
 class _Dernier extends StatelessWidget {
   const _Dernier({required this.support, required this.onOuvrir});
 
@@ -529,6 +509,27 @@ class _Dernier extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final int page = support.pageArret ?? 1;
+    // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : plus de bouton « Ouvrir »
+    // ni de titre habille en bouton ; toucher le document l'ouvre et le
+    // partage, une seule action.
+    return Pressable(
+      key: ValueKey<String>('bibliotheque-ouvrir-${support.id}'),
+      onPress: onOuvrir,
+      libelleSemantique: t.salle.etagere.ouvrirSemantique(
+        titre: support.titre,
+        page: page,
+      ),
+      arrondiFocus: AppRadius.arrondiXs,
+      child: ExcludeSemantics(child: _corps(context, palette, textes, page)),
+    );
+  }
+
+  Widget _corps(
+    BuildContext context,
+    AppPalette palette,
+    TextTheme textes,
+    int page,
+  ) {
     return Row(
       key: cle,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -538,6 +539,7 @@ class _Dernier extends StatelessWidget {
           width: _Planches.largeurLivre * 0.6,
           child: ExcludeSemantics(
             child: CouvertureSupport(
+              key: ValueKey<String>('bibliotheque-support-${support.id}'),
               titre: support.titre,
               couverture: support.couverture,
               mention: support.aValider ? t.salle.etagere.aValider : null,
@@ -550,6 +552,15 @@ class _Dernier extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.xs,
             children: <Widget>[
+              if (support.partage)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: StatusPill(
+                    key: const ValueKey<String>('bibliotheque-en-cours'),
+                    libelle: t.salle.etagere.enCours,
+                    ton: TonEtat.accent,
+                  ),
+                ),
               Text(
                 t.salle.etagere.dernierTitre(titre: support.titre),
                 style: palette.inkStrong.applyTo(
@@ -564,22 +575,15 @@ class _Dernier extends StatelessWidget {
                   textes.bodySmall ?? const TextStyle(),
                 ),
               ),
-              Ecart.vXs,
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: ActionPrincipale(
-                  key: ValueKey<String>('bibliotheque-ouvrir-${support.id}'),
-                  libelle: t.salle.etagere.ouvrir,
-                  libelleSemantique: t.salle.etagere.ouvrirSemantique(
-                    titre: support.titre,
-                    page: page,
+              // Rien de la legende n'est perdu en tete (PARTAGE-GENERIQUE).
+              if (support.note case final String note)
+                Text(
+                  note,
+                  key: ValueKey<String>('bibliotheque-note-${support.id}'),
+                  style: palette.inkMuted.applyTo(
+                    textes.bodySmall ?? const TextStyle(),
                   ),
-                  onPress: onOuvrir,
-                  // K-56 : la page presentee en erreur garde « Reessayer »
-                  // comme seul bouton plein de l'ecran.
-                  niveau: NiveauAction.secondaire,
                 ),
-              ),
             ],
           ),
         ),

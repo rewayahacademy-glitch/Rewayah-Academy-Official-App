@@ -42,7 +42,7 @@ import 'package:rewayah_academy/features/salle_seance/relais_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/telephone_enseignant.dart'
     show CapsuleVideoTelephone;
 import 'package:rewayah_academy/features/salle_seance/telephone_plein_ecran.dart'
-    show VignetteAimantee;
+    show TelephonePleinEcran, VignetteAimantee;
 
 import '../capture/outil_capture.dart';
 import '../support/garde_interface.dart';
@@ -186,6 +186,18 @@ void _verifierRienSousLaBarre(WidgetTester tester, String cas) {
 Future<void> _capture(WidgetTester tester, String nom) async {
   if (dossierCapture == null) return;
   await capturer(tester, nom);
+}
+
+/// SALLE-UN-SEUL-CORPS (11/12/2026) : devant une page, l'ile flotte avec les
+/// commandes et s'efface avec elles ; un toucher de la page la ramene.
+Future<void> _montrerIle(WidgetTester tester) async {
+  if (find.byKey(DynamiqueChrono.cleDeplier).hitTestable().evaluate().isEmpty) {
+    final Finder page = find.byKey(TelephonePleinEcran.clePage);
+    if (page.evaluate().isEmpty) return;
+    await tester.tapAt(tester.getCenter(page.first));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+  }
 }
 
 Future<void> _battre(WidgetTester tester, [int fois = 1]) async {
@@ -370,6 +382,7 @@ void main() {
         pause: () => port.etatCourant,
         maintenant: h.maintenant,
       );
+      await _montrerIle(tester);
       await tester.tap(find.byKey(DynamiqueChrono.cleDeplier).first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
@@ -480,11 +493,13 @@ void main() {
     await _battre(tester);
     expect(_alerte, findsNothing);
     // La marque reste (lue), jusqu'au toucher de la barre.
+    await _montrerIle(tester);
     final SemanticsHandle s = tester.ensureSemantics();
     expect(
       find.bySemanticsLabel(t.salle.gestes.appelRecuTitre),
       findsOneWidget,
     );
+    await _montrerIle(tester);
     await tester.tap(find.byKey(DynamiqueChrono.cleDeplier).first);
     await tester.pump();
     await tester.pump(AppMouvement.dynamiqueChronoDepliee);
@@ -613,6 +628,7 @@ void main() {
     );
     s.dispose();
     // Depliee : l'heure exacte de reprise et le reste de la seance, en clair.
+    await _montrerIle(tester);
     await tester.tap(find.byKey(DynamiqueChrono.cleDeplier).first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
@@ -650,6 +666,7 @@ void main() {
         densite: 2,
         etatEleve: EtatPresence.enRetard,
       );
+      await _montrerIle(tester);
       await tester.tap(find.byKey(DynamiqueChrono.cleDeplier).first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));

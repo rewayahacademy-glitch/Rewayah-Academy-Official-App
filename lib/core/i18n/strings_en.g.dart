@@ -267,6 +267,7 @@ class _Traductions$salle$en extends Traductions$salle$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$salle$pancarte$en pancarte = _Traductions$salle$pancarte$en._(_root);
 	@override late final _Traductions$salle$scenePause$en scenePause = _Traductions$salle$scenePause$en._(_root);
 	@override late final _Traductions$salle$passage$en passage = _Traductions$salle$passage$en._(_root);
 	@override String get sonBloque => 'The browser has muted the sound';
@@ -3595,6 +3596,22 @@ class _Traductions$racine$avis$en extends Traductions$racine$avis$fr {
 	@override String get fermer => 'Close the notice';
 }
 
+// Path: salle.pancarte
+class _Traductions$salle$pancarte$en extends Traductions$salle$pancarte$fr {
+	_Traductions$salle$pancarte$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get premierArrive => 'You are the first to arrive.';
+	@override String get premierArriveTutoie => 'You are the first to arrive.';
+	@override String get enseignantBientot => 'Your teacher will be here soon.';
+	@override String get enseignantBientotTutoie => 'Your teacher will be here soon.';
+	@override String get elevesPasEncore => 'Your students are not in class yet';
+	@override String get observation => 'You are observing the session.';
+	@override String get observationDetail => 'Your microphone and camera stay off.';
+}
+
 // Path: salle.scenePause
 class _Traductions$salle$scenePause$en extends Traductions$salle$scenePause$fr {
 	_Traductions$salle$scenePause$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -3720,7 +3737,7 @@ class _Traductions$salle$etagere$en extends Traductions$salle$etagere$fr {
 	// Translations
 	@override String etape({required Object numero}) => 'Stage ${numero}';
 	@override late final _Traductions$salle$etagere$coranCouverture$en coranCouverture = _Traductions$salle$etagere$coranCouverture$en._(_root);
-	@override String get intro => 'Tap a document: it opens for you alone. Then share it with the class.';
+	@override String get intro => 'Tap a document: it opens and the class sees it.';
 	@override String reprise({required Object page}) => 'The class had stopped at page ${page}.';
 	@override String get jamaisOuvert => 'Not opened in this class yet.';
 	@override String get nonOuvrable => 'This document cannot be opened in the room yet. The management is preparing its content.';
@@ -3735,11 +3752,12 @@ class _Traductions$salle$etagere$en extends Traductions$salle$etagere$fr {
 	@override String get horsLigne => 'The library is not loaded yet';
 	@override String get horsLigneDetail => 'The library will load as soon as the connection returns. What the class sees stays displayed.';
 	@override late final _Traductions$salle$etagere$demo$en demo = _Traductions$salle$etagere$demo$en._(_root);
-	@override String ouvrirPourSoi({required Object titre}) => 'Open ${titre} for yourself only';
+	@override String ouvrirPourSoi({required Object titre}) => 'Open ${titre} and share it with the class';
 	@override String dernierTitre({required Object titre}) => 'Resume: ${titre}';
 	@override String classeVoit({required Object page}) => 'The class sees page ${page}.';
 	@override String get ouvrir => 'Open';
-	@override String ouvrirSemantique({required Object titre, required Object page}) => 'Open ${titre} for yourself only, at page ${page}';
+	@override String ouvrirSemantique({required Object titre, required Object page}) => 'Open ${titre} and share it with the class, at page ${page}';
+	@override String get enCours => 'Current';
 }
 
 // Path: salle.partage
@@ -36286,6 +36304,13 @@ extension on TraductionsEn {
 			'etat.raisonEtSuite' => ({required Object raison, required Object suite}) => '${raison} · ${suite}',
 			'destructif.irreversible' => 'This action cannot be undone.',
 			'destructif.saisieVide' => ({required Object prenom}) => 'Write the first name ${prenom} to confirm',
+			'salle.pancarte.premierArrive' => 'You are the first to arrive.',
+			'salle.pancarte.premierArriveTutoie' => 'You are the first to arrive.',
+			'salle.pancarte.enseignantBientot' => 'Your teacher will be here soon.',
+			'salle.pancarte.enseignantBientotTutoie' => 'Your teacher will be here soon.',
+			'salle.pancarte.elevesPasEncore' => 'Your students are not in class yet',
+			'salle.pancarte.observation' => 'You are observing the session.',
+			'salle.pancarte.observationDetail' => 'Your microphone and camera stay off.',
 			'salle.scenePause.titre' => 'The class is on a break',
 			'salle.scenePause.titrePriere' => 'Prayer break',
 			'salle.scenePause.reprise' => ({required Object heure}) => 'Back at ${heure}',
@@ -36363,7 +36388,7 @@ extension on TraductionsEn {
 			'salle.etagere.etape' => ({required Object numero}) => 'Stage ${numero}',
 			'salle.etagere.coranCouverture.titre' => 'القرآن الكريم',
 			'salle.etagere.coranCouverture.edition' => 'مصحف المدينة',
-			'salle.etagere.intro' => 'Tap a document: it opens for you alone. Then share it with the class.',
+			'salle.etagere.intro' => 'Tap a document: it opens and the class sees it.',
 			'salle.etagere.reprise' => ({required Object page}) => 'The class had stopped at page ${page}.',
 			'salle.etagere.jamaisOuvert' => 'Not opened in this class yet.',
 			'salle.etagere.nonOuvrable' => 'This document cannot be opened in the room yet. The management is preparing its content.',
@@ -36383,11 +36408,12 @@ extension on TraductionsEn {
 			'salle.etagere.demo.voyellesDetail' => 'Foundation stage 2, up to the shadda. Pages to be defined.',
 			'salle.etagere.demo.priere' => 'The words of the prayer',
 			'salle.etagere.demo.priereDetail' => 'Secondary subject. Illustrations to be validated.',
-			'salle.etagere.ouvrirPourSoi' => ({required Object titre}) => 'Open ${titre} for yourself only',
+			'salle.etagere.ouvrirPourSoi' => ({required Object titre}) => 'Open ${titre} and share it with the class',
 			'salle.etagere.dernierTitre' => ({required Object titre}) => 'Resume: ${titre}',
 			'salle.etagere.classeVoit' => ({required Object page}) => 'The class sees page ${page}.',
 			'salle.etagere.ouvrir' => 'Open',
-			'salle.etagere.ouvrirSemantique' => ({required Object titre, required Object page}) => 'Open ${titre} for yourself only, at page ${page}',
+			'salle.etagere.ouvrirSemantique' => ({required Object titre, required Object page}) => 'Open ${titre} and share it with the class, at page ${page}',
+			'salle.etagere.enCours' => 'Current',
 			'salle.partage.pourMoiSeul' => 'Only you see the page',
 			'salle.partage.envoi' => 'Sharing…',
 			'salle.partage.partage' => ({required Object page}) => 'The class sees page ${page}',
@@ -36565,6 +36591,8 @@ extension on TraductionsEn {
 			'salle.situations.pauseTitre' => 'Break',
 			'salle.situations.pause' => 'The session resumes in a moment.',
 			'salle.secours.reseauFaible' => 'Weak network. Audio takes priority.',
+			_ => null,
+		} ?? switch (path) {
 			'salle.secours.reseauFaibleGuidee' => 'The network is weak.',
 			'salle.secours.reseauFaibleGuideeSuite' => 'The sound stays the priority.',
 			'salle.secours.reconnexion' => 'Connection interrupted. Reconnecting…',
@@ -36573,8 +36601,6 @@ extension on TraductionsEn {
 			'salle.secours.echec' => 'Could not restore the connection.',
 			'salle.secours.echecGuidee' => 'The connection is not coming back.',
 			'salle.secours.horsLigne' => 'You are offline. The session needs a connection.',
-			_ => null,
-		} ?? switch (path) {
 			'salle.secours.reessayer' => 'Try again',
 			'salle.secours.quitter' => 'Leave',
 			'salle.secours.indisponible' => ({required Object commande}) => '${commande}. Unavailable while reconnecting.',
@@ -37079,6 +37105,8 @@ extension on TraductionsEn {
 			'presence.attenteMinutes' => ({required Object minutes}) => 'the class started ${minutes} min ago',
 			'presence.etatMicroOuvert' => 'their microphone is on',
 			'presence.etatMicroCoupe' => 'their microphone is off',
+			_ => null,
+		} ?? switch (path) {
 			'attente.titre' => 'Your file is being reviewed',
 			'attente.dossierIncomplet' => 'Some documents are still missing from your file.',
 			'attente.enVerification' => 'We are reviewing your file.',
@@ -37087,8 +37115,6 @@ extension on TraductionsEn {
 			'attente.contacterAcademie' => 'Contact the academy',
 			'attente.deposeLe' => ({required Object date}) => 'Submitted on ${date}',
 			'attente.delai' => 'The management will write to you as soon as the check is done.',
-			_ => null,
-		} ?? switch (path) {
 			'attente.aFournir' => 'To provide',
 			'attente.pieceIdentite' => 'An ID document',
 			'attente.signatureContrat' => 'Signing the contract',
@@ -37593,6 +37619,8 @@ extension on TraductionsEn {
 			'accessibilite.coran.reprendreDetailVous' => ({required Object page}) => 'You were on page ${page}',
 			'accessibilite.coran.repriseErreur' => 'Your last page could not be found. Open the Quran and choose your page in the reader. Your reading settings stay saved.',
 			'accessibilite.coran.repriseErreurVous' => 'Your last page could not be found. Open the Quran and choose your page in the reader. Your reading settings stay saved.',
+			_ => null,
+		} ?? switch (path) {
 			'accessibilite.coran.demoSansTexte' => 'The Quran text is not loaded in the demo',
 			'accessibilite.coran.demoSansTexteDetail' => 'This is not a fault: the demo does not contain the text. You have nothing to do. In the app, the Quran opens here, at your page, and your reading settings stay saved.',
 			'accessibilite.coran.demoSansTexteDetailVous' => 'This is not a fault: the demo does not contain the text. You have nothing to do. In the app, the Quran opens here, at your page, and your reading settings stay saved.',
@@ -37601,8 +37629,6 @@ extension on TraductionsEn {
 			'accessibilite.maClasse.suivi' => 'My progress',
 			'accessibilite.maClasse.suiviDetail' => 'Past sessions and attendance',
 			'accessibilite.tutoiement.tonHeure' => 'Your time',
-			_ => null,
-		} ?? switch (path) {
 			'accessibilite.tutoiement.attenteDetail' => 'This waiting time does not count in your attendance.',
 			'accessibilite.tutoiement.attente' => ({required Object duree}) => 'You are in the room. The session starts in ${duree}.',
 			'accessibilite.tutoiement.attenteImminent' => 'You are in the room. The session starts in less than a minute.',
@@ -38107,6 +38133,8 @@ extension on TraductionsEn {
 			'ficheEleve.mouvements.nature.taxe' => 'Applicable tax',
 			'ficheEleve.mouvements.nature.debitSeance' => 'Session debit',
 			'ficheEleve.mouvements.nature.correction' => 'Balance correction',
+			_ => null,
+		} ?? switch (path) {
 			'ficheEleve.mouvements.nature.remboursement' => 'Refund',
 			'ficheEleve.mouvements.statut.enregistre' => 'Recorded',
 			'ficheEleve.mouvements.statut.enConfirmation' => 'Being confirmed',
@@ -38115,8 +38143,6 @@ extension on TraductionsEn {
 			'ficheEleve.mouvements.recu.titre' => 'Receipt',
 			'ficheEleve.mouvements.recu.fermer' => 'Close the receipt',
 			'ficheEleve.mouvements.recu.date' => 'Date',
-			_ => null,
-		} ?? switch (path) {
 			'ficheEleve.mouvements.recu.reference' => 'Reference',
 			'ficheEleve.mouvements.recu.moyen' => 'Payment method',
 			'ficheEleve.mouvements.recu.montant' => 'Amount paid',
@@ -38621,6 +38647,8 @@ extension on TraductionsEn {
 			'recrutement.invitations.comptable.enseignantExplication' => 'They lead classes. After signing up, they sign their contract before their first session.',
 			'recrutement.invitations.comptable.comptableTitre' => 'An accountant',
 			'recrutement.invitations.comptable.comptableExplication' => 'They follow payments, collections and cash flow. They lead no class.',
+			_ => null,
+		} ?? switch (path) {
 			'recrutement.invitations.comptable.champEmail' => 'Accountant\'s email address',
 			'recrutement.invitations.comptable.creee' => ({required Object code}) => 'Invitation created. Pass this code on to the accountant: ${code}',
 			'recrutement.invitations.comptable.doubleVerification' => 'Nothing was sent: inviting an accountant requires two-step verification. Turn it on in Account > Security, then try again.',
@@ -38629,8 +38657,6 @@ extension on TraductionsEn {
 			'recrutement.invitations.comptable.videDetail' => 'Invite an accountant with their email address: the code appears here.',
 			'recrutement.candidat.titre' => 'Your code',
 			'recrutement.candidat.intro' => 'To sign up as a teacher, enter the invitation code you received from the management.',
-			_ => null,
-		} ?? switch (path) {
 			'recrutement.candidat.champ' => 'Invitation code',
 			'recrutement.candidat.champVide' => 'Enter the invitation code you received.',
 			'recrutement.candidat.verifier' => 'Check the code',
@@ -39135,6 +39161,8 @@ extension on TraductionsEn {
 			'recrutement.parcours.q.niveauMemorisationDeclare.titre' => 'How much of the Quran have you memorised?',
 			'recrutement.parcours.q.niveauMemorisationDeclare.explication' => 'You declare it here. Having memorised and having an ijaza are two different things: the ijaza is asked a little further on.',
 			'recrutement.parcours.q.niveauMemorisationDeclare.court' => 'Memorisation level',
+			_ => null,
+		} ?? switch (path) {
 			'recrutement.parcours.q.niveauMemorisationDeclare.options.aucune.libelle' => 'I have not memorised a whole juz',
 			'recrutement.parcours.q.niveauMemorisationDeclare.options.aucune.description' => 'You may know a few surahs, but not a whole juz.',
 			'recrutement.parcours.q.niveauMemorisationDeclare.options.aucune.explication' => 'This level is assessed during the interview.',
@@ -39143,8 +39171,6 @@ extension on TraductionsEn {
 			'recrutement.parcours.q.niveauMemorisationDeclare.options.moins_10_juz.description' => 'From one whole juz to nine juz, out of the thirty of the Quran.',
 			'recrutement.parcours.q.niveauMemorisationDeclare.options.moins_10_juz.explication' => 'This level is assessed during the interview.',
 			'recrutement.parcours.q.niveauMemorisationDeclare.options.moins_10_juz.exemple' => 'you have memorised five juz out of thirty.',
-			_ => null,
-		} ?? switch (path) {
 			'recrutement.parcours.q.niveauMemorisationDeclare.options.de_10_a_29_juz.libelle' => 'I have memorised 10 to 29 juz',
 			'recrutement.parcours.q.niveauMemorisationDeclare.options.de_10_a_29_juz.description' => 'From a third of the Quran to almost all of it.',
 			'recrutement.parcours.q.niveauMemorisationDeclare.options.de_10_a_29_juz.explication' => 'This level is assessed during the interview.',
@@ -39649,6 +39675,8 @@ extension on TraductionsEn {
 			'admin.personnesPage.compteur' => ({required Object n, required Object total}) => '${n} of ${total}',
 			'admin.personnesPage.compteurLu' => ({required Object n, required Object total}) => '${n} people shown out of ${total}',
 			'admin.personnesPage.aucunResultat' => 'No one matches. Remove a filter or change the search.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.personnesPage.typeDemande' => 'Enrolment request',
 			'admin.personnesPage.demandeATraiterCourt' => 'To handle',
 			'admin.personnesPage.classeAvec' => 'In a class',
@@ -39657,8 +39685,6 @@ extension on TraductionsEn {
 			'admin.personnesPage.ongletAvecNombre' => ({required Object nom, required Object n}) => '${nom} (${n})',
 			'admin.personnesPage.choix' => 'People shown',
 			'admin.personnesPage.apercuVide' => 'Choose a person in the list to see their preview.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.personnesPage.demandeATraiter' => 'An enrolment request from this person is waiting for a decision.',
 			'admin.listeEnseignants.titre' => 'Teachers',
 			'admin.listeEnseignants.phase' => 'Phase',
@@ -40163,6 +40189,8 @@ extension on TraductionsEn {
 			'admin.candidatures.consequences.refaireEntretien' => 'The application goes back to the interview to schedule. The earlier interview or waiver no longer counts, nothing is erased. No message is sent to the person.',
 			'admin.candidatures.feuille.motif' => 'Internal reason',
 			'admin.candidatures.feuille.motifSeul' => 'The person will not read it.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.candidatures.feuille.motifAide' => 'The person will not read it. They will read only the message chosen.',
 			'admin.candidatures.feuille.modele' => 'Message for the person',
 			'admin.candidatures.feuille.modeleLu' => 'The person will read this template\'s message.',
@@ -40171,8 +40199,6 @@ extension on TraductionsEn {
 			'admin.candidatures.feuille.enCours' => 'Sending to the server',
 			'admin.candidatures.feuille.actualiser' => 'Refresh the application',
 			'admin.candidatures.dispense.categorie' => 'Who are you waiving?',
-			_ => null,
-		} ?? switch (path) {
 			'admin.candidatures.dispense.fondateur' => 'A founder',
 			'admin.candidatures.dispense.fondateurAide' => 'For a founder of the academy, whose interview is not needed.',
 			'admin.candidatures.dispense.autre' => 'Someone else',
@@ -40677,6 +40703,8 @@ extension on TraductionsEn {
 			'admin.tableau.titre' => 'Command centre',
 			'admin.tableau.dossiers' => 'Files to validate',
 			'admin.tableau.dossiersDetail' => 'Open the queue, oldest first.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.tableau.demandesDetail' => 'Families and teachers are waiting for an answer.',
 			'admin.tableau.foyers' => 'Students without a teacher',
 			'admin.tableau.rapports' => 'Missing handover notebooks',
@@ -40685,8 +40713,6 @@ extension on TraductionsEn {
 			'admin.tableau.incidentsEtAcces' => 'Incidents and access',
 			'admin.tableau.demandes' => 'Requests to decide',
 			'admin.tableau.compteursErreur' => 'The counters could not be read. Try again in a moment.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.tableau.calme' => 'Nothing awaits a decision today.',
 			'admin.tableau.apercuErreur' => 'The list could not be read.',
 			'admin.tableau.outils' => 'Tools',
@@ -41191,6 +41217,8 @@ extension on TraductionsEn {
 			'admin.groupes.formulaire.avecEnseignant' => 'With its teacher',
 			'admin.groupes.formulaire.avecEnseignantDetail' => 'You choose them from the list below: the class sessions are set as soon as it is created.',
 			'admin.groupes.formulaire.sansEnseignant' => 'No teacher for now',
+			_ => null,
+		} ?? switch (path) {
 			'admin.groupes.formulaire.sansEnseignantDetail' => 'The class waits for its teacher: you can already place students in it, and no session takes place before you assign one from the class page.',
 			'admin.groupes.formulaire.sansEnseignantPhrase' => 'The class will be created as “Waiting for a teacher”. Families of the students placed in it see “Class confirmed, teacher to come”, and no invoice is issued for this class while it waits for its first teacher.',
 			'admin.groupes.dossier.erreur' => 'The class record could not be read. Try again in a moment.',
@@ -41199,8 +41227,6 @@ extension on TraductionsEn {
 			'admin.groupes.dossier.aReprogrammer' => 'Sessions to reschedule',
 			'admin.groupes.dossier.aReprogrammerDetail' => 'These sessions were postponed and have no new date yet. Times are those of this device.',
 			'admin.groupes.dossier.seanceSansDate' => 'Postponed session',
-			_ => null,
-		} ?? switch (path) {
 			'admin.groupes.dossier.seancePrevue' => ({required Object date}) => 'Postponed session: ${date}',
 			'admin.groupes.dossier.prochaines' => 'Upcoming sessions',
 			'admin.groupes.dossier.aucuneProchaine' => 'No session planned in the next 28 days.',
@@ -41705,6 +41731,8 @@ extension on TraductionsEn {
 			'admin.programmes.modifierNiveauEnvoyer' => 'Save',
 			'admin.programmes.modifierNiveauErreur' => ({required Object message}) => 'The change did not go through: ${message}',
 			'admin.programmes.supprimerNiveau' => 'Delete',
+			_ => null,
+		} ?? switch (path) {
 			'admin.programmes.supprimerNiveauTitre' => ({required Object nom}) => 'Delete ${nom}',
 			'admin.programmes.supprimerNiveauEnvoyer' => 'Delete',
 			'admin.programmes.supprimerNiveauErreur' => ({required Object message}) => 'The deletion did not go through: ${message}',
@@ -41713,8 +41741,6 @@ extension on TraductionsEn {
 			'admin.programmes.publierVersionDetail' => 'Once published, this version can no longer be changed. Any academic change will create a new one.',
 			'admin.programmes.publierVersionEnvoyer' => 'Publish',
 			'admin.programmes.publierVersionErreur' => ({required Object message}) => 'The publication did not go through: ${message}',
-			_ => null,
-		} ?? switch (path) {
 			'admin.programmes.champCodeTechnique' => 'Technical code (internal use, never shown to the student)',
 			'admin.programmes.champNomHumain' => 'Displayed name',
 			'admin.programmes.champCycle' => 'Cycle',
@@ -42219,6 +42245,8 @@ extension on TraductionsEn {
 			'admin.agents.etatActif' => 'Active',
 			'admin.agents.etatRevoque' => 'Revoked',
 			'admin.agents.etatExpire' => 'Expired',
+			_ => null,
+		} ?? switch (path) {
 			'admin.agents.jamaisServi' => 'Never used',
 			'admin.agents.revoquer' => 'Revoke',
 			'admin.agents.revoquerTitre' => 'Revoke this token?',
@@ -42227,8 +42255,6 @@ extension on TraductionsEn {
 			'admin.agents.annuler' => 'Cancel',
 			'admin.agents.revoque' => 'Token revoked',
 			'admin.agents.erreurRevocation' => 'The revocation did not go through. Try again.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.agents.vide' => 'No observation token',
 			'admin.agents.videDetail' => 'No AI agent has access to the app for now.',
 			'admin.agents.erreur' => 'The list of tokens could not be read.',
@@ -42733,6 +42759,8 @@ extension on TraductionsEn {
 			'admin.finance.pol.margeObjectifDetail' => 'The net margin aimed for, all costs included: a steering guide, never a sanction or a block.',
 			'admin.finance.pol.margeForte' => 'Strong performance',
 			'admin.finance.pol.margeForteDetail' => 'The guide for a very good month; it does not go below the target.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.finance.pol.margeStretch' => 'Stretch scenario',
 			'admin.finance.pol.margeStretchDetail' => 'The ambitious guide; it does not go below the strong performance.',
 			'admin.finance.pol.pourcentValeur' => ({required Object valeur}) => '${valeur}%',
@@ -42741,8 +42769,6 @@ extension on TraductionsEn {
 			'admin.finance.pol.erreurMargeForte' => ({required Object objectif}) => 'Strong performance does not go below the target (${objectif}): enter an equal or higher value.',
 			'admin.finance.pol.erreurMargeStretch' => ({required Object forte}) => 'The stretch scenario does not go below strong performance (${forte}): enter an equal or higher value.',
 			'admin.finance.pol.budgets' => 'Budgets',
-			_ => null,
-		} ?? switch (path) {
 			'admin.finance.pol.budgetsDetail' => 'Non-binding: spending guides, never a block or a sanction.',
 			'admin.finance.pol.budgetsNonFixes' => 'Not set yet',
 			'admin.finance.pol.budgetMarketing' => 'Marketing budget',
@@ -43247,6 +43273,8 @@ extension on TraductionsEn {
 			'admin.chiffres.entonnoirEtapes.qDepart' => 'Starting point',
 			'admin.chiffres.entonnoirEtapes.qLangue' => 'Language of explanations',
 			'admin.chiffres.entonnoirEtapes.qLangueSecours' => 'Fallback language',
+			_ => null,
+		} ?? switch (path) {
 			'admin.chiffres.entonnoirEtapes.qChemin' => 'Your path',
 			'admin.chiffres.entonnoirEtapes.qRecap' => 'Summary of answers',
 			'admin.chiffres.entonnoirEtapes.iUsage' => 'Who the account is for',
@@ -43255,8 +43283,6 @@ extension on TraductionsEn {
 			'admin.chiffres.entonnoirEtapes.iTelephone' => 'Phone',
 			'admin.chiffres.entonnoirEtapes.iRecapitulatif' => 'Sign-up summary',
 			'admin.chiffres.entonnoirEtapes.profilCree' => 'Profile created',
-			_ => null,
-		} ?? switch (path) {
 			'admin.chiffres.entonnoirEtapes.creneauChoisi' => 'Time slot chosen',
 			'admin.pilotage.titre' => 'Schedule steering',
 			'admin.pilotage.sousTitre' => 'For each timetable and each audience: classes, how full they are, pending requests, and teachers free or missing.',
@@ -43761,6 +43787,8 @@ extension on TraductionsEn {
 			'admin.bibliotheque.import.simple.enregistreTranches' => 'It is visible to the age groups chosen in “More settings”.',
 			'admin.bibliotheque.import.simple.bloque' => ({required Object criteres}) => 'Saving is blocked, and nothing has changed. What blocks it: ${criteres}. Fix it in “More settings”, then try again.',
 			'admin.bibliotheque.import.simple.bloqueSansDetail' => 'Saving is blocked, and nothing has changed. Open the document check to see what blocks it.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.bibliotheque.import.simple.inactifTitre' => 'Saving is not enabled yet',
 			'admin.bibliotheque.import.simple.inactif' => 'The server does not have the update that allows saving a document yet. Nothing is lost: the file stays added. Tell the person who installs updates.',
 			'admin.bibliotheque.import.simple.fichierPresent' => 'This document already has its file.',
@@ -43769,8 +43797,6 @@ extension on TraductionsEn {
 			'admin.bibliotheque.import.simple.court.envoi' => 'The file did not go through. Try again; if it happens again, a server setting needs fixing.',
 			'admin.bibliotheque.import.simple.court.stockage' => 'File storage refused the upload. Try once more; if it happens again, a server setting needs fixing.',
 			'admin.bibliotheque.import.simple.court.service' => 'The upload did not succeed. Try again in a few minutes.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.bibliotheque.import.simple.court.reglage' => 'The file arrived, but it could not be kept. A server setting needs fixing before you try again.',
 			'admin.bibliotheque.import.simple.court.delai' => 'The check took too long. Try again, or choose a lighter file.',
 			'admin.bibliotheque.import.simple.court.nonActive' => 'File upload is not enabled yet. Add the document by its link in the meantime.',
@@ -44275,6 +44301,8 @@ extension on TraductionsEn {
 			'compte.apparence' => 'Appearance',
 			'compte.themeContexte' => 'Follows your account everywhere.',
 			'compte.themeSysteme' => 'System',
+			_ => null,
+		} ?? switch (path) {
 			'compte.themeClair' => 'Light',
 			'compte.themeSombre' => 'Dark',
 			'compte.accessibilite' => 'Accessibility',
@@ -44283,8 +44311,6 @@ extension on TraductionsEn {
 			'compte.mouvementEtat.systeme' => 'Your device asks to reduce animations: the app reduces them.',
 			'compte.mouvementEtat.reduceMotion' => 'Your device asks to reduce motion: the app reduces animations.',
 			'compte.mouvementEtat.preference' => 'You chose “Reduce animations”: the app reduces them.',
-			_ => null,
-		} ?? switch (path) {
 			'compte.mouvementEtat.deuxSources' => 'Your device and your choice “Reduce animations” both ask to reduce animations: the app reduces them. As long as the device asks for it, turning off this choice changes nothing.',
 			'compte.mouvementEtat.aucune' => 'No request to reduce animations is detected on this device: the app plays them.',
 			'compte.effets' => 'Reduce effects',
@@ -44789,6 +44815,8 @@ extension on TraductionsEn {
 			'eleve.coran.source' => 'Quran text: Tanzil Project',
 			'eleve.coran.sourceLien' => 'tanzil.net',
 			'eleve.coran.edition' => 'Madinah Mushaf, Hafs riwaya',
+			_ => null,
+		} ?? switch (path) {
 			'eleve.suivi.colonneDate' => 'Date',
 			'eleve.suivi.colonneCours' => 'Class',
 			'eleve.suivi.colonneEnseignant' => 'Teacher',
@@ -44797,8 +44825,6 @@ extension on TraductionsEn {
 			'eleve.suivi.moi' => 'My attendance',
 			'eleve.suivi.aujourdhui' => ({required Object heure}) => 'Today, ${heure}',
 			'eleve.suivi.hier' => ({required Object heure}) => 'Yesterday, ${heure}',
-			_ => null,
-		} ?? switch (path) {
 			'eleve.suivi.date' => ({required Object date, required Object heure}) => '${date}, ${heure}',
 			'eleve.suivi.annule' => 'Class cancelled',
 			'eleve.suivi.nonTenu' => 'Class not held',
@@ -45303,6 +45329,8 @@ extension on TraductionsEn {
 			'enseignant.journee.alertesSansDonnees' => 'The attendance alerts could not be loaded',
 			'enseignant.journee.alertesErreur' => 'The attendance alerts could not be loaded. Try again in a moment.',
 			'enseignant.journee.voirAutreAlerte' => 'See the other alert',
+			_ => null,
+		} ?? switch (path) {
 			'enseignant.journee.voirAutresAlertes' => ({required Object nombre}) => 'See the ${nombre} other alerts',
 			'enseignant.journee.remplacementsVide' => 'No class from a colleague to take on for now.',
 			'enseignant.journee.voirTousRemplacements' => ({required Object nombre}) => 'See all: the ${nombre} confirmed replacements',
@@ -45311,8 +45339,6 @@ extension on TraductionsEn {
 			'enseignant.journee.classe' => 'Class',
 			'enseignant.journee.preparerSeance' => 'Prepare the session',
 			'enseignant.journee.preparerSeanceLecteur' => ({required Object classe}) => 'Prepare the session ${classe}',
-			_ => null,
-		} ?? switch (path) {
 			'enseignant.journee.derniereSeance' => 'Last session',
 			'enseignant.journee.rejoindreSalle' => 'Join the room',
 			'enseignant.journee.rejoindreSalleLecteur' => ({required Object classe}) => 'Join the room of class ${classe}',
@@ -45817,6 +45843,8 @@ extension on TraductionsEn {
 			'controleur.mfa.titreVerification' => 'Confirm your sign-in',
 			'controleur.mfa.introVerification' => 'Open your authenticator app and enter the six-digit code shown for this account.',
 			'controleur.mfa.confirmer' => 'Confirm',
+			_ => null,
+		} ?? switch (path) {
 			'controleur.mfa.codeIncomplet' => 'Enter all six digits of the code.',
 			'controleur.mfa.codeRefuse' => 'That code is not right. Check your phone\'s time, then enter the code shown now.',
 			'controleur.mfa.sansApplication' => 'I don\'t have an authenticator app',
@@ -45825,8 +45853,6 @@ extension on TraductionsEn {
 			'controleur.mfa.videRetour' => 'I installed the app',
 			'controleur.mfa.seDeconnecter' => 'Sign out',
 			'controleur.mfa.chargement' => 'Checking your account',
-			_ => null,
-		} ?? switch (path) {
 			'controleur.historique.titre' => 'History',
 			'controleur.historique.provisoire' => 'This screen is being prepared.',
 			'controleur.historique.envoye' => 'Sent',
@@ -46331,6 +46357,8 @@ extension on TraductionsEn {
 			'tc.outils.dock.pointeur' => 'Pointer',
 			'tc.outils.dock.revision' => 'Revision',
 			'tc.outils.intention.aApprendre' => 'To learn',
+			_ => null,
+		} ?? switch (path) {
 			'tc.outils.intention.aRevoir' => 'To review',
 			'tc.outils.intention.aRenforcer' => 'To reinforce',
 			'tc.outils.intention.aEntretenir' => 'To maintain',
@@ -46339,8 +46367,6 @@ extension on TraductionsEn {
 			'tc.outils.trait.surligneur' => 'Highlight',
 			'tc.outils.trait.gomme' => 'Eraser',
 			'tc.outils.trait.annuler' => 'Undo',
-			_ => null,
-		} ?? switch (path) {
 			'tc.outils.trait.plus' => 'More',
 			'tc.outils.trait.ardoise' => 'Annotation slate, optional: the class stays readable without it',
 			'tc.outils.trait.effacerDernier' => 'Erase my last stroke',
@@ -46845,6 +46871,8 @@ extension on TraductionsEn {
 			'adulte.famille.ajouter' => 'Add my family',
 			'adulte.famille.ajouterLegende' => 'Register your children and invite a spouse to join your family plan.',
 			'adulte.famille.ajouterPhrase' => 'You can add your children and invite a spouse to join your family plan. Your student space stays unchanged.',
+			_ => null,
+		} ?? switch (path) {
 			'adulte.famille.inscrireEnfant' => 'Register a child',
 			'adulte.famille.maFamille' => 'My family',
 			'adulte.famille.forfaitFamille' => 'Family plan',
@@ -46853,8 +46881,6 @@ extension on TraductionsEn {
 			'adulte.famille.aProposForfait' => 'About the family plan',
 			'adulte.famille.aProposForfaitPhrase' => 'The family plan includes an account holder, an adult spouse, and the children or teenagers under the account holder\'s responsibility. Each adult keeps their own account.',
 			'adulte.famille.profilNonCreeTitre' => 'Demo: no profile was created',
-			_ => null,
-		} ?? switch (path) {
 			'adulte.famille.profilNonCreePhrase' => 'In the demo, nothing is sent. My family stays as it was.',
 			'adulte.famille.profilNonCreePhraseSeul' => 'In the demo, nothing is sent. Your student space stays as it was.',
 			'adulte.famille.monProfilIndisponibleTitre' => 'Not available yet',
@@ -47359,6 +47385,8 @@ extension on TraductionsEn {
 			'suiviDemandes.changement.retour' => 'Back to the tracking of requests',
 			'suiviDemandes.changement.introuvable' => 'This class change no longer needs to be shown',
 			'suiviDemandes.changement.introuvableDetail' => 'Go back to the tracking to see where your requests stand.',
+			_ => null,
+		} ?? switch (path) {
 			'alertes.titre' => 'Alerts',
 			'alertes.gravite.urgent' => 'Urgent',
 			'alertes.gravite.important' => 'Important',
@@ -47367,8 +47395,6 @@ extension on TraductionsEn {
 			'alertes.ligne' => ({required Object gravite, required Object titre, required Object date, required Object heure}) => '${gravite}, ${titre}, on ${date} at ${heure}',
 			'alertes.bandeauUne' => ({required Object titre}) => 'Urgent alert: ${titre}',
 			'alertes.bandeauPlusieurs' => ({required Object nombre, required Object titre}) => '${nombre} urgent alerts. The most recent: ${titre}',
-			_ => null,
-		} ?? switch (path) {
 			'alertes.bandeauCourtUne' => 'Urgent alert to handle',
 			'alertes.bandeauCourtPlusieurs' => ({required Object nombre}) => '${nombre} urgent alerts to handle',
 			'alertes.voirTout' => 'See all alerts',
@@ -47873,6 +47899,8 @@ extension on TraductionsEn {
 			'com.vocal.composer.garder' => 'Keep',
 			'com.vocal.composer.envoi' => 'Sending the voice message',
 			'com.vocal.composer.nonConfirme' => 'This voice message has not been confirmed yet.',
+			_ => null,
+		} ?? switch (path) {
 			'com.vocal.composer.nonConfirmeAide' => 'It may not have reached Rewayah. The voice message is kept here; try again in a moment.',
 			'com.vocal.composer.reessayer' => 'Try again',
 			'com.vocal.composer.envoye' => 'Voice message sent.',
@@ -47881,8 +47909,6 @@ extension on TraductionsEn {
 			'com.vocal.lecteur.libelle' => ({required Object duree}) => 'Voice message, ${duree}',
 			'com.vocal.lecteur.ecouter' => 'Listen',
 			'com.vocal.lecteur.pause' => 'Pause',
-			_ => null,
-		} ?? switch (path) {
 			'com.vocal.lecteur.reprendre' => 'Resume',
 			'com.vocal.lecteur.reecouter' => 'Listen again',
 			'com.vocal.lecteur.nonEcoute' => 'Not listened to yet',
@@ -48387,6 +48413,8 @@ extension on TraductionsEn {
 			'com.annonces.administration.publiees.titre' => 'Announcements published',
 			'com.annonces.administration.publiees.vide' => 'No announcement published in the period.',
 			'com.annonces.administration.publiees.pastille' => 'Published',
+			_ => null,
+		} ?? switch (path) {
 			'com.annonces.administration.publiees.legende' => ({required Object cible, required Object date, required Object heure}) => '${cible} · on ${date} at ${heure}',
 			'com.annonces.administration.planifiees.titre' => 'Announcements scheduled',
 			'com.annonces.administration.planifiees.vide' => 'No announcement scheduled.',
@@ -48395,8 +48423,6 @@ extension on TraductionsEn {
 			'com.annonces.administration.matrice.titre' => 'Announcement publishing rights',
 			'com.annonces.administration.matrice.detail' => 'The academy\'s rule, applied to each publication.',
 			'com.annonces.administration.matrice.auteurs' => 'Who publishes',
-			_ => null,
-		} ?? switch (path) {
 			'com.annonces.administration.matrice.peutPublier' => 'Can publish',
 			'com.annonces.administration.matrice.audiences' => 'Recipients',
 			'com.annonces.administration.matrice.validation' => 'Validation required',
@@ -48901,6 +48927,8 @@ extension on TraductionsEn {
 			'comptable.tresorerie.coffresPhrase' => 'Where the money is allocated. A protected sum is never counted as free.',
 			'comptable.tresorerie.coffreProtege' => 'Protected',
 			'comptable.tresorerie.coffreNonProtege' => 'Not protected',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.tresorerie.partDetenue' => ({required Object part}) => '${part}% of the cash held',
 			'comptable.tresorerie.regleUsage' => ({required Object regle}) => 'Usage rule: ${regle}',
 			'comptable.tresorerie.coffresVide' => 'No vault is returned yet.',
@@ -48909,8 +48937,6 @@ extension on TraductionsEn {
 			'comptable.tresorerie.descriptions.paieADecaisser' => 'Pay already calculated and due.',
 			'comptable.tresorerie.descriptions.chargesEssentielles' => 'Infrastructure, indispensable subscriptions, fixed functions.',
 			'comptable.tresorerie.descriptions.taxesObligations' => 'Provision for tax, social or regulatory obligations.',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.tresorerie.descriptions.reserveStrategique' => 'Continuity and security vault.',
 			'comptable.tresorerie.descriptions.enTransit' => 'Money committed to an operation not yet confirmed.',
 			'comptable.tresorerie.descriptions.tresorerieLibre' => 'What is really still available after the protected allocations.',
@@ -49415,6 +49441,8 @@ extension on TraductionsEn {
 			'comptable.direction.reservePanneau.modeFixe' => 'Fixed amount',
 			'comptable.direction.reservePanneau.modeFixeDetail' => 'A precise sum you choose.',
 			'comptable.direction.reservePanneau.modeMois' => 'Coverage in months',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.direction.reservePanneau.modeMoisDetail' => 'A number of months of essential expenses.',
 			'comptable.direction.reservePanneau.montantCible' => 'Target amount',
 			'comptable.direction.reservePanneau.montantCibleDetail' => 'The sum the Strategic reserve must reach.',
@@ -49423,8 +49451,6 @@ extension on TraductionsEn {
 			'comptable.direction.reservePanneau.alimentationTitre' => 'Automatic funding',
 			'comptable.direction.reservePanneau.alimentationDetail' => 'How the Reserve fills up without action from the Accountant.',
 			'comptable.direction.reservePanneau.regle.desactivee' => 'Off',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.direction.reservePanneau.regle.desactiveeDetail' => 'No automatic funding.',
 			'comptable.direction.reservePanneau.regle.montantFixe' => 'Fixed sum',
 			'comptable.direction.reservePanneau.regle.montantFixeDetail' => 'The same sum at each due date.',
@@ -49929,6 +49955,8 @@ extension on TraductionsEn {
 			'avis.form.texte.compteur' => ({required Object n, required Object max}) => 'Characters: ${n} of ${max}',
 			'avis.form.texte.erreur' => 'Write between 20 and 1500 characters.',
 			'avis.form.accord.libelle' => 'I agree that this feedback, my display name, my country and the date be published on the Rewayah Academy website.',
+			_ => null,
+		} ?? switch (path) {
 			'avis.form.accord.erreur' => 'Accept publication by ticking the box, otherwise your feedback cannot be sent.',
 			'avis.form.lecture' => ({required Object courriel}) => 'Your feedback will be read by the management before being published. To have it removed later, write to ${courriel}.',
 			'avis.form.regles.titre' => 'What the management publishes',
@@ -49937,8 +49965,6 @@ extension on TraductionsEn {
 			'avis.form.regles.tiers' => 'personal data of a third party, such as the name of a child or a teacher',
 			'avis.form.regles.publicite' => 'advertising',
 			'avis.form.regles.horsSujet' => 'an off-topic remark',
-			_ => null,
-		} ?? switch (path) {
 			'avis.form.regles.doublon' => 'a duplicate of a review already received',
 			'avis.form.regles.donnees' => 'Do not give the name of a child, nor email, nor phone number.',
 			'avis.form.regles.publie' => 'A respectful review is published, even a critical one. The management only refuses an insult, a third party\'s data, advertising, an off-topic remark or a duplicate.',
@@ -50443,6 +50469,8 @@ extension on TraductionsEn {
 			'candidatsFlux.importFormulaires.pas.depot' => 'Drop the file',
 			'candidatsFlux.importFormulaires.pas.apercu' => 'Preview',
 			'candidatsFlux.importFormulaires.pas.colonnes' => 'Columns',
+			_ => null,
+		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.pas.doublons' => 'Duplicates',
 			'candidatsFlux.importFormulaires.pas.controle' => 'Errors',
 			'candidatsFlux.importFormulaires.pas.comptes' => 'Accounts',
@@ -50451,8 +50479,6 @@ extension on TraductionsEn {
 			'candidatsFlux.importFormulaires.pas.surTotal' => ({required Object n, required Object total}) => 'Step ${n} of ${total}',
 			'candidatsFlux.importFormulaires.pas.surTotalNomme' => ({required Object n, required Object total, required Object nom}) => 'Step ${n} of ${total}: ${nom}',
 			'candidatsFlux.importFormulaires.pas.fait' => 'Done',
-			_ => null,
-		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.pas.enCours' => 'In progress',
 			'candidatsFlux.importFormulaires.pas.aVenir' => 'Upcoming',
 			'candidatsFlux.importFormulaires.depot.question' => 'Which file do you want to import?',
@@ -50957,6 +50983,8 @@ extension on TraductionsEn {
 			'suiviAttente.tu.enseignantEnAttente' => 'Your class is waiting for its teacher. The academy appoints one and lets you know.',
 			'suiviAttente.tu.pretEnCours' => 'The academy is setting your first class. It lets you know as soon as the date is known.',
 			'suiviAttente.tu.pretAVenir' => 'Your first class is announced once the teacher is assigned.',
+			_ => null,
+		} ?? switch (path) {
 			'suiviAttente.tu.premierCoursPasse' => ({required Object quand}) => 'Your first class took place on ${quand}.',
 			'suiviAttente.tu.premierCoursPetit' => 'Your first class is coming. Your guardian will tell you when.',
 			'suiviAttente.tu.premierCoursPassePetit' => 'Your first class took place.',
@@ -50965,8 +50993,6 @@ extension on TraductionsEn {
 			'suiviAttente.tu.titreRefusee' => 'Your request was not accepted',
 			'suiviAttente.tu.retraitFamille' => 'Your guardian withdrew this request.',
 			'suiviAttente.tu.erreur' => 'We could not read your request. This is often caused by the connection. Try again in a moment.',
-			_ => null,
-		} ?? switch (path) {
 			'suiviAttente.tu.sansDonnees' => 'Your request could not be loaded',
 			'suiviAttente.tu.introuvable' => 'This request no longer exists.',
 			'suiviAttente.contexte' => 'The academy confirms each step. You are notified at each stage.',
@@ -51471,6 +51497,8 @@ extension on TraductionsEn {
 			'onboarding.objectif.memoriser' => 'Memorise the Quran',
 			'onboarding.objectif.memoriserApresBases' => 'After the basics',
 			'onboarding.objectif.memoriserAvec' => 'With a teacher',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.objectif.priere' => 'Prayer and supplications',
 			'onboarding.objectif.priereDesc' => 'So that the child prays alone',
 			'onboarding.objectif.indecis' => 'I don\'t know yet',
@@ -51479,8 +51507,6 @@ extension on TraductionsEn {
 			'onboarding.objectif.reponse' => 'Good choice.',
 			'onboarding.depart.dit' => 'Here is where I advise you to start. The teacher will confirm it at the first session.',
 			'onboarding.depart.titre' => 'Your starting point',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.depart.titrePlusieurs' => 'Each one\'s starting point',
 			'onboarding.depart.pourVous' => 'For you',
 			'onboarding.depart.probable' => 'likely start',
@@ -51985,6 +52011,8 @@ extension on TraductionsEn {
 			'ge.equipe.capacites.rubriques.equipe.notifications.aide' => 'Decide who receives which alert.',
 			'ge.equipe.capacites.rubriques.comptes.titre' => 'Accounts',
 			'ge.equipe.capacites.rubriques.comptes.corriger.titre' => 'Correct an account',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.comptes.corriger.aide' => 'Turn a student into a guardian, remove or restore a student profile, correct an identity, add or attach a student profile.',
 			'ge.equipe.capacites.rubriques.comptes.fusionner.titre' => 'Merge two accounts',
 			'ge.equipe.capacites.rubriques.comptes.fusionner.aide' => 'Join two accounts that stand for the same person.',
@@ -51993,8 +52021,6 @@ extension on TraductionsEn {
 			'ge.equipe.capacites.rubriques.comptes.importer.titre' => 'Import enrolled students',
 			'ge.equipe.capacites.rubriques.comptes.importer.aide' => 'Add enrolled students from a file.',
 			'ge.equipe.capacites.rubriques.reglages.titre' => 'Settings',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.reglages.mixite_enfants.titre' => 'Turn on mixed classes for children',
 			'ge.equipe.capacites.rubriques.reglages.mixite_enfants.aide' => 'A setting that changes how children\'s classes are made up.',
 			'ge.equipe.capacites.rubriques.reglages.generaux.titre' => 'The other settings',
@@ -52499,6 +52525,8 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.classe_vide' => 'Class still empty',
 			'ge.moteurs.raisons.langue_identique' => 'Same course language',
 			'ge.moteurs.raisons.langue_inconnue' => 'The language is unknown',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.enseignant_en_place' => 'A teacher is in place',
 			'ge.moteurs.raisons.en_attente_enseignant' => 'Class waiting for a teacher',
 			'ge.moteurs.raisons.meme_enseignant_que_la_fratrie' => 'The same teacher as the sibling',
@@ -52507,8 +52535,6 @@ extension on TraductionsEn {
 			'ge.eleves.titre' => 'Students',
 			'ge.eleves.vues' => 'Student list views',
 			'ge.eleves.vue.tous' => 'All',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.vue.sansClasse' => 'No class',
 			'ge.eleves.vue.enClasse' => 'In a class',
 			'ge.eleves.vue.enPause' => 'On pause or on holiday',
@@ -53013,6 +53039,8 @@ extension on TraductionsEn {
 			'vitrine.coteGarcons' => 'Boys\' class',
 			'vitrine.coteFemmes' => 'Women\'s class',
 			'vitrine.coteHommes' => 'Men\'s class',
+			_ => null,
+		} ?? switch (path) {
 			'vitrine.duree' => ({required Object duree}) => '${duree} min per session',
 			'vitrine.choisir' => 'Choose this slot',
 			'vitrine.erreurEnvoi' => 'Your choice was not confirmed. Try again in a moment.',
@@ -53021,8 +53049,6 @@ extension on TraductionsEn {
 			'vitrine.enLangue' => ({required Object langue}) => 'In ${langue}',
 			'vitrine.langues.poular' => 'Fula',
 			'vitrine.langues.francais' => 'French',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.langues.english' => 'English',
 			'vitrine.langues.man' => 'Malinke',
 			'vitrine.langues.ar' => 'Arabic',
@@ -53527,6 +53553,8 @@ extension on TraductionsEn {
 			'nosEnseignants.indisponible' => 'This page is for families, students and the management.',
 			'nosEnseignants.fiche.titre' => 'Introduction',
 			'nosEnseignants.fiche.langues' => 'Languages',
+			_ => null,
+		} ?? switch (path) {
 			'nosEnseignants.fiche.pays' => 'Country',
 			'nosEnseignants.fiche.genre' => 'Gender',
 			'nosEnseignants.fiche.femme' => 'Woman',
@@ -53535,8 +53563,6 @@ extension on TraductionsEn {
 			'nosEnseignants.fiche.parcours' => 'Declared Quranic background',
 			'nosEnseignants.fiche.parcoursDetail' => 'What the teacher declared when joining the academy.',
 			'nosEnseignants.fiche.memorisation' => 'Memorisation',
-			_ => null,
-		} ?? switch (path) {
 			'nosEnseignants.fiche.lecture' => 'Reading and tajwid',
 			'nosEnseignants.fiche.riwayat' => 'Riwayat',
 			'nosEnseignants.fiche.ijaza' => 'Ijaza',

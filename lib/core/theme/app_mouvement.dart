@@ -21,8 +21,10 @@ abstract final class AppMouvement {
   static const Duration retourTactile = Duration(milliseconds: 100);
 
   /// S0.2c (pilote, 24/10/2026) : les surimpressions de la salle plein ecran
-  /// au telephone se masquent apres trois secondes sans geste.
-  static const Duration masquageSalle = Duration(seconds: 3);
+  /// se masquent apres ce temps sans geste. SALLE-UN-SEUL-CORPS (directeur,
+  /// 11/12/2026 : « l'ile, la barre et le mushaf appartiennent a un seul
+  /// corps ») : deux secondes, l'ile et les commandes ensemble.
+  static const Duration masquageSalle = Duration(seconds: 2);
 
   /// Bascule, case cochee, pastille qui change d'etat, survol.
   static const Duration micro = Duration(milliseconds: 120);
@@ -154,6 +156,32 @@ abstract final class AppMouvement {
   /// l'emploient. Une fois, puis la scene reste immobile. Hors du budget de transition, comme
   /// [entreeIllustration] : elle raconte l'arrivee.
   static const Duration entreeArche = Duration(milliseconds: 700);
+
+  /// PRAXIS-PANCARTE (directeur, 11/12/2026 : « praxis devra faire des
+  /// mouvements avec et ne pas rester fige ») : Praxis leve sa pancarte a son
+  /// apparition. Une fois, sur [ressortDeplacement] (aucun rebond dans la
+  /// salle) ; la meme duree que [entreeArche], celle des scenes de Praxis.
+  static const Duration leveePancarte = entreeArche;
+
+  /// PRAXIS-PANCARTE : il la baisse quand il disparait, sur [sortie]. Les
+  /// deux tiers de la levee, comme toute sortie de la salle.
+  static const Duration baissePancarte = Duration(milliseconds: 460);
+
+  /// PRAXIS-PANCARTE : la phrase change, il retourne la pancarte sur son
+  /// manche (un demi-tour, la phrase change au milieu), sur
+  /// [courbeRetournementPancarte].
+  static const Duration retournementPancarte = Duration(milliseconds: 480);
+
+  /// PRAXIS-PANCARTE : la courbe du retournement, douce aux deux bouts : le
+  /// panneau passe de profil au milieu du tour, la ou la phrase change.
+  static const Curve courbeRetournementPancarte = Curves.easeInOut;
+
+  /// PRAXIS-PANCARTE : un aller et retour du balancement de la pancarte,
+  /// deux respirations de Praxis (il respire une fois toutes les trois
+  /// secondes, `praxis_reference.dart`). Une boucle d'attente, hors du
+  /// budget de transition, comme [ondeAttente] ; aucune sous mouvement
+  /// reduit.
+  static const Duration balancementPancarte = Duration(milliseconds: 6000);
 
   /// La passation de l'arche a la salle prete : un voile qui s'efface. La
   /// salle est deja la, entiere et utilisable, sous le voile.
@@ -311,8 +339,9 @@ abstract final class AppMouvement {
 
   /// DYNAMIQUE-CHRONO-2 : une arrivee (« +1 ») reste ce temps ; une autre
   /// arrivee pendant ce temps fait rouler le nombre (« +2 ») et le temps
-  /// repart.
-  static const Duration alerteArrivees = Duration(seconds: 4);
+  /// repart. SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : deux secondes,
+  /// comme l'effacement des commandes.
+  static const Duration alerteArrivees = Duration(seconds: 2);
 
   /// DYNAMIQUE-CHRONO-2 : aucune arrivee n'est annoncee pendant ce temps
   /// apres sa propre entree (ceux deja la, que la visio annonce un a un).

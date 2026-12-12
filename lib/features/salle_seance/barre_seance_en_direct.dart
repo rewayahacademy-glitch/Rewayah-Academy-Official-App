@@ -1001,12 +1001,9 @@ class _BarreEtat extends ConsumerState<_Barre> {
                       borderRadius: AppRadius.arrondiLg,
                       side: palette.borderStrong.asBorderSide(),
                     ),
-                    padding: const EdgeInsetsDirectional.only(
-                      start: AppSpacing.md,
-                      end: AppSpacing.xs,
-                      top: AppSpacing.xs,
-                      bottom: AppSpacing.xs,
-                    ),
+                    // SALLE-UN-SEUL-CORPS (point 9) : la meme marge sur les
+                    // quatre cotes, coins concentriques avec ce qu'elle porte.
+                    padding: const EdgeInsets.all(AppSpacing.xs),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,

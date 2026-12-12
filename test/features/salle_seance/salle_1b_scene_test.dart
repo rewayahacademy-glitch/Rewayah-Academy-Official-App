@@ -12,6 +12,7 @@ import 'package:rewayah_academy/core/accessibilite/commandes_masquables.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/theme/app_palette.dart';
 import 'package:rewayah_academy/core/video/garde_passage.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
@@ -81,7 +82,13 @@ Map<String, Rect> flottants(WidgetTester tester) {
   return r;
 }
 
-void rienNeCouvre(WidgetTester tester, String contexte) {
+/// SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 : « le support est roi ») :
+/// visibles, la capsule, la barre et le zoom flottent sur la page ; au delai
+/// ([AppMouvement.masquageSalle]) ils s'effacent ensemble et rien ne la
+/// couvre plus. On attend donc le masquage avant de mesurer.
+Future<void> rienNeCouvre(WidgetTester tester, String contexte) async {
+  await tester.pump(AppMouvement.masquageSalle + const Duration(seconds: 1));
+  await tester.pump(const Duration(milliseconds: 600));
   final Rect page = pageRect(tester);
   for (final MapEntry<String, Rect> e in flottants(tester).entries) {
     final Rect inter = e.value.intersect(page);
@@ -109,11 +116,11 @@ void main() {
             'hors de la page', (WidgetTester tester) async {
           await monterScene(tester, role: role, taille: taille);
           // Au repos, puis un toucher qui ramene tout.
-          rienNeCouvre(tester, 'repos');
+          await rienNeCouvre(tester, 'repos');
           expect(tester.takeException(), isNull);
           await tester.tapAt(const Offset(4, 4));
           await tester.pumpAndSettle();
-          rienNeCouvre(tester, 'apres un toucher');
+          await rienNeCouvre(tester, 'apres un toucher');
           expect(tester.takeException(), isNull);
         });
       }
@@ -132,12 +139,21 @@ void main() {
           await tester.pump(const Duration(milliseconds: 800));
           await tester.pump();
           expect(find.text(t.salle.secours.reconnexion), findsWidgets);
-          rienNeCouvre(tester, 'reconnexion');
+          // SALLE-UN-SEUL-CORPS : la reconnexion retient les commandes (elles
+          // flottent sur la page tant qu'elle dure) ; son mot se lit dans la
+          // ligne du haut, hors de la page.
+          expect(
+            find.descendant(
+              of: find.byKey(cleLigneMentionSalle),
+              matching: find.text(t.salle.secours.reconnexion),
+            ),
+            findsOneWidget,
+          );
           moteur.poser(EtatSalle.retabli);
           await tester.pump(const Duration(milliseconds: 800));
           await tester.pump();
           expect(find.text(t.salle.secours.retablie), findsWidgets);
-          rienNeCouvre(tester, 'connexion retablie');
+          await rienNeCouvre(tester, 'connexion retablie');
         });
       }
     }
@@ -160,7 +176,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(moteur.activationsSon, 1);
       expect(find.text(t.salle.sonBloque), findsNothing);
-      rienNeCouvre(tester, 'son');
+      await rienNeCouvre(tester, 'son');
     });
 
     testWidgets('son reellement muet apres le toucher : une pastille d\'icone '
@@ -177,12 +193,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(SallePage.activerSonKey), findsOneWidget);
       expect(find.text(t.salle.sonBloque), findsNothing);
-      rienNeCouvre(tester, 'pastille du son');
+      // SALLE-UN-SEUL-CORPS : tant que le son reste muet, sa pastille d'icone
+      // seule se tient au coin de fin du haut (une cible, rien de plus) ; elle
+      // part des que le son passe.
+      final Rect son = tester.getRect(find.byKey(SallePage.activerSonKey));
+      expect(son.width, lessThanOrEqualTo(48 + 0.5));
+      expect(son.top, lessThan(pageRect(tester).top + 48));
     });
   });
 
-  group('T04 : la camera eteinte se lit en rouge, barree', () {
-    testWidgets('telephone : eteinte = rouge barree, allumee = sombre', (
+  group('T04 : la camera eteinte se lit barree, sans rouge', () {
+    // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : le fond de la barre dans
+    // tous les etats ; fermee, l'icone barree seule ; le rouge reste a
+    // Quitter. Remplace SALLE-1B T04 (camera eteinte rouge).
+    testWidgets('telephone : eteinte = barree, fond de la barre', (
       WidgetTester tester,
     ) async {
       await monterScene(tester, role: 'student', cameraMoi: false);
@@ -190,18 +214,17 @@ void main() {
         (Widget w) => w is BoutonIcone && w.icone == AppIcons.cameraCoupee,
       );
       expect(coupee, findsOneWidget);
-      expect((tester.widget(coupee) as BoutonIcone).tonAppel, TonAppel.eteint);
-      // Le disque est peint du rouge d'alerte, jamais du violet de marque.
+      expect((tester.widget(coupee) as BoutonIcone).tonAppel, TonAppel.coupe);
       final Finder disque = find.descendant(
         of: coupee,
         matching: find.byType(DecoratedBox),
       );
       final Color fond = _fondDe(tester, disque);
-      expect(fond, AppPalette.claire().surfaceAlert.background);
+      expect(fond, isNot(AppPalette.claire().surfaceAlert.background));
       expect(fond, isNot(AppPalette.claire().surfacePrimary.background));
     });
 
-    testWidgets('telephone : camera allumee = sombre, jamais rouge', (
+    testWidgets('telephone : camera allumee = meme fond, son signe', (
       WidgetTester tester,
     ) async {
       await monterScene(tester, role: 'student');
@@ -210,11 +233,14 @@ void main() {
       );
       expect(allumee, findsOneWidget);
       expect((tester.widget(allumee) as BoutonIcone).tonAppel, TonAppel.actif);
+      expect(
+        find.ancestor(of: allumee, matching: find.byType(TemoinBoutonMicro)),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('ordinateur : la tuile « Camera » eteinte est rouge', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('ordinateur : la tuile « Camera » eteinte est barree, sans '
+        'aplat', (WidgetTester tester) async {
       await monterScene(
         tester,
         role: 'teacher',
@@ -228,7 +254,7 @@ void main() {
       expect(tuile, findsOneWidget);
       expect(
         (tester.widget(tuile) as TuileCommandeSalle).ton,
-        TonTuileSalle.eteint,
+        TonTuileSalle.coupe,
       );
     });
   });
@@ -483,7 +509,9 @@ void main() {
           lessThanOrEqualTo(capsule.height + 4),
           reason: 'meme hauteur que la capsule : $p / $capsule',
         );
-        rienNeCouvre(tester, 'profil deplie');
+        // SALLE-UN-SEUL-CORPS : le profil deplie flotte sur la page, a la
+        // place de l'ile, et part avec les commandes.
+        expect(find.byKey(ZoneChrono.cle).hitTestable(), findsNothing);
       });
     }
   });
@@ -579,7 +607,7 @@ void main() {
         expect(icones.contains(AppIcons.zoomMoins), isFalse);
         // La page est la, entiere, sous le haut ; rien ne la couvre.
         expect(find.byKey(TelephonePleinEcran.clePage), findsOneWidget);
-        rienNeCouvre(tester, 'enfant');
+        await rienNeCouvre(tester, 'enfant');
       });
     }
   });

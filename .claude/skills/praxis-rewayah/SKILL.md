@@ -24,6 +24,7 @@ la communication sur les réseaux sociaux et dans le chat, et l'app ».
 | **Sa lumière est un halo continu**, jamais des anneaux, jamais une plaque blanche. | 20/11/2026 : « un halo fluide qui ne se casse pas en anneaux » ; « le rectangle blanc […] doit être assimilé à la lumière » |
 | **Le dessin en volume du 20/11/2026 est le Praxis de référence** (corps, membres, toque en volume). | 20/11/2026, sur la maquette version 2 : « Seul problème c'est le rectangle blanc » ; « son corps a changé avec l'ajout des membres, le bonnet aussi a changé » |
 | **Son image de profil dans l'application porte ce nouveau visage.** | 20/11/2026 : « modifier son avatar de profil dans l'app dès maintenant avec son nouveau visage et ses mouvements » |
+| **La pancarte B (accessoire).** Un panneau lilas pâle (`#EEE6FA`) cerné d'encre au bout d'un manche d'encre à âme lilas, tenu d'une seule main (geste `pancarte`, main en (212, 140) dans la boîte du dessin), levé à côté de lui ; l'autre main au repos ; en arabe, de l'autre côté. Il bouge avec : levée, balancement, retournement quand la phrase change, baisse quand il part. Code : `lib/core/vivant/entree/praxis_pancarte.dart`. | 11/12/2026 : « Pour la pancarte je préfère B mais praxis devra faire des mouvements avec et ne pas rester figé. » |
 
 Ce qui n'est **pas** décidé, à présenter comme une proposition : le fond violet du portrait (l'autre
 fond prêt est le lilas pâle) ; le nom des expressions et des gestes ; toute nouvelle pose, tout nouvel

@@ -145,10 +145,11 @@ void main() {
         tester.element(find.byKey(_dockCle)),
       );
       final BoxDecoration plein = _decoration(tester, _dockCle);
-      // Standard des commandes d'appel : rempli sombre, icone reduire, le mot
-      // d'etat « Focus » dans l'infobulle et jamais en texte visible.
-      expect(plein.color, palette.boutonAppelActif.background);
-      expect(plein.border, isNull);
+      // SALLE-UN-SEUL-CORPS (11/12/2026) : le fond de la barre (surface du
+      // theme), cerne d'un filet, icone reduire, le mot d'etat « Focus »
+      // dans l'infobulle et jamais en texte visible.
+      expect(plein.color, palette.surfaceRaised.background);
+      expect(plein.border, isNotNull);
       expect(_iconeAppel(tester, _dockCle), AppIcons.reduire.actif);
       expect(
         find.descendant(of: find.byKey(_dockCle), matching: find.byType(Text)),

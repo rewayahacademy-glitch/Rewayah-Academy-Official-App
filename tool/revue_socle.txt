@@ -64,7 +64,6 @@ erreur-sans-action|assets/i18n/fr.i18n.json|parcours.erreurChargement : Le quest
 erreur-sans-action|assets/i18n/fr.i18n.json|pin.erreur : Ce code ne correspond pas
 erreur-sans-action|assets/i18n/fr.i18n.json|tc.groupe.commun.erreur : Vos classes n'ont pas pu être lues
 erreur-sans-action|assets/i18n/fr.i18n.json|tuteur.reglages.erreur : L'enregistrement n'a pas abouti : {message}
-etat-appel-unique|lib/features/salle_seance/dock_seance.dart|eteintEnRouge: true (rouge reserve a Quitter, 25/10/2026)
 libelle-ambigu|assets/i18n/fr.i18n.json|adulte.accueil.absence : Absence
 libelle-ambigu|assets/i18n/fr.i18n.json|enseignant.eleve.objectif : Objectif
 libelle-ambigu|assets/i18n/fr.i18n.json|enseignant.ficheGroupe.objectif : Objectif
