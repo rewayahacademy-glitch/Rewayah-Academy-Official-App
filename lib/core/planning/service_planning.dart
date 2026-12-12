@@ -77,6 +77,13 @@ class Creneau {
   int get hashCode => Object.hash(jour, heure, minute, fuseau);
 }
 
+/// Le rang d'une seance lu au serveur : un entier strictement positif, sinon
+/// `null` (jamais « Seance 0 »).
+int? numeroDeSeance(Object? brut) {
+  final int? n = brut is num ? brut.toInt() : null;
+  return n != null && n > 0 ? n : null;
+}
+
 /// Une seance, telle que `mes_seances_v` l'expose aux trois roles.
 ///
 /// La meme ligne sert a `TUT-01`, `ELV-02` et `ENS-02` : deux vues jumelles
@@ -98,6 +105,7 @@ class Seance {
     required this.enseignantIdentifiant,
     this.minutesInterruption = 0,
     this.enseignantPays,
+    this.numero,
     this.groupeId,
     this.aCreer = false,
   });
@@ -148,6 +156,7 @@ class Seance {
     minutesInterruption: (json['prayer_pause_minutes'] as num?)?.toInt() ?? 0,
     // ENS-PAYS-1 : lu des que `mes_seances_v` l'expose (BR-1), nul avant.
     enseignantPays: json['teacher_country'] as String?,
+    numero: numeroDeSeance(json['seance_numero']),
   );
 
   /// Lit une ligne de la vue, ou rend `null` si elle est illisible.
@@ -214,6 +223,11 @@ class Seance {
   /// Le pays declare par l'enseignant (ENS-PAYS-1). `null` quand il n'est
   /// pas declare ou tant que la vue ne l'expose pas : rien ne s'affiche.
   final String? enseignantPays;
+
+  /// Le rang de la seance dans sa classe (« Seance 14 »), calcule par le
+  /// serveur (`seance_numero`, P6-SEANCE-NUMERO). `null` : seance hors classe,
+  /// annulee, ou vue pas encore a jour ; rien ne s'affiche, jamais « 0 ».
+  final int? numero;
 
   /// La Classe, connue seulement d'un [Seance.coursSansSeance] :
   /// `mes_seances_v` ne la porte pas.

@@ -377,6 +377,7 @@ abstract final class DonneesEnseignantDemo {
   /// (cahier a remplir), une passee validee, et les prochaines.
   static List<SeanceEnseignant> seances(EtatDemoEnseignant etat) {
     if (etat == EtatDemoEnseignant.vide) return const <SeanceEnseignant>[];
+    final Map<String, int> rangs = <String, int>{};
     SeanceEnseignant seance(
       String id,
       ClasseEnseignantDemo c,
@@ -394,6 +395,9 @@ abstract final class DonneesEnseignantDemo {
       groupeLibelle: c.nom,
       typePublic: TypePublicGroupe.enfant,
       seuilMax: c.seuilMax,
+      numero: statut == StatutSeance.annulee
+          ? null
+          : rangs.update(c.id, (int n) => n + 1, ifAbsent: () => 13),
     );
     return <SeanceEnseignant>[
       seance(

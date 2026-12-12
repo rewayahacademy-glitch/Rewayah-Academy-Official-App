@@ -789,6 +789,17 @@ class SeancesFamilleDemo implements PortSeancesFamille {
             seanceId: 'demo-seance-${e.id}-$jours',
             eleveId: e.id,
             groupeId: DonneesDemo.classes[e.id]!.groupeId,
+            // Le rang dans la classe, comme le serveur le rendrait : la
+            // prochaine seance est la 14e (P6-SEANCE-NUMERO).
+            numero:
+                14 +
+                (jours == 2
+                    ? 0
+                    : jours == -2
+                    ? -1
+                    : jours == -7
+                    ? -2
+                    : -3),
             debutUtc: base.add(Duration(days: jours)),
             finPrevueUtc: base.add(Duration(days: jours, minutes: 45)),
             enseignant: EnseignantSeance(

@@ -50,7 +50,12 @@ class CarteSession extends StatefulWidget {
     this.attenteEntree,
     this.seanceParServeur = false,
     this.refusEntree,
+    this.numero,
   });
+
+  /// Le rang de la seance dans la classe (« Seance 14 »), rendu par le serveur.
+  /// Nul : la ligne n'est pas rendue.
+  final int? numero;
 
   /// Vrai quand [onRejoindre] sait demander la seance au serveur (le
   /// concierge `seance_a_rejoindre`, B2.2 bis (b)) : une fenetre ouverte sans
@@ -252,6 +257,7 @@ class _CarteSessionState extends State<CarteSession> {
             groupeId: espace.identite.groupeId,
             horloge: horloge,
             duree: occurrence.duree,
+            numero: widget.numero,
             tutoiement: widget.tutoiement,
             annulee: emplacement.etat == EtatEntree.annulee,
           ),
@@ -329,6 +335,7 @@ class HeuresSeance extends StatelessWidget {
     super.key,
     this.tutoiement = false,
     this.annulee = false,
+    this.numero,
   });
 
   /// Vrai quand la seance est annulee : les heures sont barrees (ANNUL-VIS-1).
@@ -346,6 +353,9 @@ class HeuresSeance extends StatelessWidget {
   /// La duree de l'occurrence.
   final Duration duree;
 
+  /// Le rang de la seance dans la classe ; nul : aucune ligne.
+  final int? numero;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -361,6 +371,13 @@ class HeuresSeance extends StatelessWidget {
           annulee: annulee,
         ),
         Ecart.vSm,
+        if (numero != null && numero! > 0) ...<Widget>[
+          _LigneValeur(
+            libelle: t.tc.groupe.carte.seanceLibelle,
+            valeur: '$numero',
+          ),
+          Ecart.vSm,
+        ],
         _LigneValeur(
           libelle: LibellesGroupe.dureeLibelle,
           valeur: LibellesGroupe.dureeSeule(duree),

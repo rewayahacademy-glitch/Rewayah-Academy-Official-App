@@ -110,6 +110,7 @@ SeanceFamille seanceFamilleDepuis(Seance seance) => SeanceFamille(
     pays: seance.enseignantPays,
   ),
   minutesInterruption: seance.minutesInterruption,
+  numero: seance.numero,
 );
 
 /// La meme seance, avec la fenetre et les heures rendues par l'horloge
@@ -150,6 +151,7 @@ SeanceFamille avecHorlogeServeur(
     heureGroupe: horloge.horlogeContrepartie,
     enseignant: seance.enseignant,
     minutesInterruption: seance.minutesInterruption,
+    numero: seance.numero,
   );
 }
 
