@@ -9,7 +9,7 @@
 
 ## Ce qui est livré
 
-1. Migration additive `20261212500000_p6_micro_pause.sql` : une fonction de lecture `public.pause_seance_en_cours(uuid)`, réservée à `service_role`. Vraie si la pause est `en_cours`, la séance en cours, et l'heure de reprise (début + durée prévue) non passée. Aucune table, aucune donnée touchée, zéro DELETE, DROP ou TRUNCATE.
+1. Migration additive `20261213200000_p6_micro_pause.sql` : une fonction de lecture `public.pause_seance_en_cours(uuid)`, réservée à `service_role`. Vraie si la pause est `en_cours`, la séance en cours, et l'heure de reprise (début + durée prévue) non passée. Aucune table, aucune donnée touchée, zéro DELETE, DROP ou TRUNCATE.
 2. `_shared/publication_differee.ts` : `doitDifferer(..., enPause)` et `elevesAFermerPourPause`. `_shared/livekit.ts` : `retablirPublication(route, cible?, enPause)` ; en pause, rien n'est rendu et tout élève resté ouvert perd micro et caméra.
 3. Nouvelle fonction Edge `salle-pause` (`{ session_id }`, enseignant effectif seul, l'état est relu en base, le corps ne décide rien). Entrée dans `config.toml`.
 4. `create-room-token` : un élève qui entre ou demande son jeton pendant la pause l'obtient sans droit de publier ; le filet n'y rend rien. `livekit-webhook` : chaque entrée ou sortie relit la pause.
