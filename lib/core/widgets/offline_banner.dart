@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../icons/app_icons.dart';
+import '../reseau/service_reseau.dart';
 import '../theme/app_color_pair.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
@@ -93,7 +94,11 @@ class OfflineBanner extends ConsumerWidget {
     // reseau coupe ne doit pas pousser le contenu ») : le bandeau de
     // l'appareil ne prend plus aucune hauteur. La coupure se dit par un avis
     // bref (`avisEphemereProvider`, pose par `BandeauAvisEphemere`) et par
-    // l'icone « hors ligne » du cercle Compte tant qu'elle dure.
+    // l'icone « hors ligne » du cercle Compte tant qu'elle dure. Il garde
+    // l'ecoute de l'etat du reseau : les gestes d'une page qui le lisent au
+    // moment d'agir (`ref.read`) trouvent ainsi une valeur a jour, meme sur
+    // une page montee hors de la racine de l'application.
+    ref.watch(horsLigneProvider);
     return const SizedBox.shrink();
   }
 }
