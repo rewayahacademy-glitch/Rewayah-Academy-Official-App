@@ -374,31 +374,25 @@ void main() {
           find.byKey(const ValueKey<String>('salle-capsule-partage')),
           findsNothing,
         );
-        // b (NON FAIT dans l'ile, voir la PR) : la phrase est dans la ligne.
-        expect(
-          find.descendant(
-            of: find.byKey(_geste),
-            matching: find.text(t.salle.partage.partage(page: 42)),
-          ),
-          findsOneWidget,
-        );
+        // b (NON FAIT dans l'ile, voir la PR) : la phrase est sous le titre
+        // du document ouvert, dans la Bibliotheque.
+        expect(find.text(t.salle.etagere.classeVoit(page: 42)), findsOneWidget);
         // c : la ligne du geste, qui cache.
         final Finder ligne = find.byKey(_geste);
         expect(ligne, findsOneWidget);
         expect(
           find.descendant(
             of: ligne,
-            matching: find.text(t.salle.partage.cacher),
+            matching: find.text(t.salle.etagere.cacherPage),
           ),
           findsOneWidget,
         );
         await tester.tap(ligne);
         await tester.pumpAndSettle();
-        expect(find.text(t.salle.partage.cache), findsWidgets);
         expect(
           find.descendant(
             of: find.byKey(_geste),
-            matching: find.text(t.salle.partage.montrer),
+            matching: find.text(t.salle.etagere.montrerPage),
           ),
           findsOneWidget,
         );

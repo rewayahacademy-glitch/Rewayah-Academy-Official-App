@@ -6019,7 +6019,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(_croixRanger),
-          matching: find.text(t.salle.seance.rangement.rangerSupport),
+          matching: find.text(t.salle.etagere.rangerDocument),
         ),
         findsOneWidget,
       );

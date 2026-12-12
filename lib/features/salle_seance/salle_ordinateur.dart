@@ -53,8 +53,9 @@ import '../../core/widgets/commande_salle.dart'
     show SurfaceTuilesSalle, TuileCommandeSalle;
 import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/pressable.dart';
-import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/tete_panneau.dart';
+import '../salle_enseignant/partage_support.dart'
+    show EtatPartage, PartageSupport;
 import '../tc_mushaf/page_madina_15.dart' show ratioHauteurPageMadina15;
 import 'actions_seance.dart';
 import 'barre_outils_salle.dart';
@@ -69,8 +70,7 @@ import 'panneau_eleves.dart';
 import 'panneau_seance.dart' show largeurPanneauSeance;
 import 'salle_seance.dart'
     show BandeauSecours, EtatLocalSeance, RaccourcisPleinEcran;
-import 'telephone_enseignant.dart'
-    show TiroirCommandesTelephone, lignesGestePartage;
+import 'telephone_enseignant.dart' show TiroirCommandesTelephone;
 import 'telephone_plein_ecran.dart';
 import 'vue_seance.dart';
 import 'zone_protegee.dart' show ReserveFinSeance;
@@ -296,6 +296,53 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
     ];
   }
 
+  /// Les actions du document ouvert : le geste du partage (cacher ou montrer
+  /// la page, partager, amener la classe, reessayer), le retour a la page de
+  /// la classe et « Ranger ». Aucun document ouvert : aucune action.
+  List<ActionDocument> _actionsDocument(VueSeance vue, ActionsSeance actions) {
+    final PartageSupport? partage = vue.partageSupport;
+    if (vue.supportPresente == null || partage == null) {
+      return const <ActionDocument>[];
+    }
+    final ({String libelle, String semantique, VoidCallback onPress})? geste =
+        partage.geste;
+    final VoidCallback? revenir = partage.etat == EtatPartage.ecart
+        ? partage.onRevenirClasse
+        : null;
+    final VoidCallback? ranger = vue.voitRanger ? actions.onRanger : null;
+    return <ActionDocument>[
+      if (geste != null)
+        ActionDocument(
+          cle: const ValueKey<String>('tiroir-geste-partage'),
+          icone: switch (partage.etat) {
+            EtatPartage.partage => AppIcons.masquer,
+            EtatPartage.cache => AppIcons.oeil,
+            _ => AppIcons.partager,
+          },
+          libelle: switch (partage.etat) {
+            EtatPartage.partage => t.salle.etagere.cacherPage,
+            EtatPartage.cache => t.salle.etagere.montrerPage,
+            _ => geste.libelle,
+          },
+          onPress: geste.onPress,
+        ),
+      if (revenir != null)
+        ActionDocument(
+          cle: const ValueKey<String>('tiroir-revenir-classe'),
+          icone: AppIcons.partager,
+          libelle: t.salle.partage.revenirClasse,
+          onPress: revenir,
+        ),
+      if (ranger != null)
+        ActionDocument(
+          cle: TiroirCommandesTelephone.cleRanger,
+          icone: AppIcons.supports,
+          libelle: t.salle.etagere.rangerDocument,
+          onPress: ranger,
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final VueSeance vue = widget.vue;
@@ -320,22 +367,16 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
         ? PanneauBibliothequeSalle(
             supports: media?.supports ?? const <SupportBibliotheque>[],
             onFermer: () => _basculer(_cleBibliotheque, _bibliothequeDefaut),
-            // SALLE-1B (T07) : « Ranger le document » a son nom, dans la
-            // Bibliotheque ou le document vit ; plus de croix muette dans la
-            // marge de la page.
-            entete: <Widget>[
-              ...lignesGestePartage(vue.partageSupport),
-              if (vue.voitRanger && actions.onRanger != null)
-                SettingRow(
-                  key: TiroirCommandesTelephone.cleRanger,
-                  // SALLE-1C (T07) : « Ranger le document » n'est pas une croix
-                  // (la croix ferme le panneau, une seule fois, a sa tete) : c'est
-                  // un document que l'on range.
-                  icon: AppIcons.supports,
-                  title: t.salle.seance.rangement.rangerSupport,
-                  onPress: actions.onRanger,
-                ),
-            ],
+            // SALLE-BIBLIOTHEQUE (directeur, 12/12/2026) : le titre en haut
+            // avec sa croix ; le document ouvert est marque, et lui seul
+            // porte ses actions discretes (cacher ou montrer la page, ranger).
+            // Le Coran presente porte l'identifiant du paquet du mushaf ; sa
+            // couverture de l'etagere, 'coran'.
+            idOuvert: switch (vue.supportPresente?.id) {
+              ContenuPresente.supportCoran => 'coran',
+              final String? id => id,
+            },
+            actionsOuvert: _actionsDocument(vue, actions),
           )
         : null;
     final AppPalette palette = AppPalette.of(context);
@@ -367,7 +408,7 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
               : widget.actions.onCommandes)
         : null;
     final Widget salle = Material(
-      color: palette.surfaceCanvas.background,
+      color: palette.surfaceFondSalle.background,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -683,7 +724,8 @@ class _Panneau extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     return DecoratedBox(
-      decoration: palette.surfaceRaised.decoration(
+      // SALLE-BIBLIOTHEQUE : les panneaux sont un ton sous la page.
+      decoration: palette.surfaceCanvas.decoration(
         borderRadius: AppRadius.arrondiLg,
         side: palette.borderHairline.asBorderSide(),
       ),
@@ -1693,14 +1735,14 @@ class _Colonne extends ConsumerWidget {
                       // SALLE-1B (T05) : la barre suit le theme (claire en
                       // clair, sombre en sombre). `surfaceInverse` est
                       // l'inverse du theme : une barre CLAIRE en theme sombre.
-                      decoration: palette.surfaceRaised.decoration(
+                      decoration: palette.surfaceCanvas.decoration(
                         borderRadius: AppRadius.arrondiLg,
                         side: palette.borderHairline.asBorderSide(),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.sm),
                         child: SurfaceTuilesSalle(
-                          surface: palette.surfaceRaised,
+                          surface: palette.surfaceCanvas,
                           sansNom: !noms || deuxColonnes,
                           egale: deuxColonnes,
                           child: deuxColonnes

@@ -1170,7 +1170,11 @@
       "classeVoit": "يرى الفصل الصفحة \u2068{page}\u2069.",
       "ouvrir": "فتح",
       "ouvrirSemantique": "فتح \u2068{titre}\u2069 ومشاركته مع الفصل، عند الصفحة \u2068{page}\u2069",
-      "enCours": "معروض الآن"
+      "enCours": "معروض الآن",
+      "cacherPage": "إخفاء الصفحة",
+      "montrerPage": "إظهار الصفحة",
+      "rangerDocument": "ترتيب",
+      "rechercherCourt": "بحث"
     },
     "partage": {
       "pourMoiSeul": "أنت وحدك ترى الصفحة",

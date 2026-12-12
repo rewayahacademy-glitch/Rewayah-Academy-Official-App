@@ -447,7 +447,11 @@
       "classeVoit": "The class sees page {page}.",
       "ouvrir": "Open",
       "ouvrirSemantique": "Open {titre} and share it with the class, at page {page}",
-      "enCours": "Current"
+      "enCours": "Current",
+      "cacherPage": "Hide the page",
+      "montrerPage": "Show the page",
+      "rangerDocument": "Put away",
+      "rechercherCourt": "Search"
     },
     "partage": {
       "pourMoiSeul": "Only you see the page",
