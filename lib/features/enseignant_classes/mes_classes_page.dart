@@ -555,7 +555,8 @@ String? _etape(ClasseListee l) {
 /// La teinte d'identite d'une Classe : stable (FNV-1a sur son identifiant),
 /// prise parmi les teintes d'identite pastel (les plus douces, en clair comme en
 /// sombre).
-AppColorPair _teinteClasse(AppPalette palette, String cle) {
+/// Public : le dossier de la Classe (`FicheGroupePage`) porte la meme teinte.
+AppColorPair teinteClasse(AppPalette palette, String cle) {
   final List<AppColorPair> douces = <AppColorPair>[
     for (final AppColorPair c in palette.teintesIdentite)
       // Meme douceur que le lilas et le peche : clair 0,88 et plus ; sombre
@@ -660,7 +661,7 @@ class _Monogramme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    final AppColorPair teinte = _teinteClasse(palette, classe.groupe.id);
+    final AppColorPair teinte = teinteClasse(palette, classe.groupe.id);
     return ExcludeSemantics(
       // Une tuile carree d'au moins un avatar ; elle grandit avec le texte
       // agrandi, jamais d'initiales coupees.
@@ -801,7 +802,7 @@ class _CarteClasse extends ConsumerWidget {
     final List<SeanceEnseignant> seances =
         ref.watch(seancesEnseignantProvider).value ??
         const <SeanceEnseignant>[];
-    final AppColorPair teinte = _teinteClasse(palette, classe.groupe.id);
+    final AppColorPair teinte = teinteClasse(palette, classe.groupe.id);
     return AppCard(
       onPress: onOuvrir,
       lien: onOuvrir != null,
@@ -965,7 +966,7 @@ class _LigneClasse extends ConsumerWidget {
     final List<SeanceEnseignant> seances =
         ref.watch(seancesEnseignantProvider).value ??
         const <SeanceEnseignant>[];
-    final AppColorPair teinte = _teinteClasse(palette, classe.groupe.id);
+    final AppColorPair teinte = teinteClasse(palette, classe.groupe.id);
     return Pressable.selon(
       onPress: onOuvrir,
       constructeur: (BuildContext contexte, EtatPression etat) => Padding(

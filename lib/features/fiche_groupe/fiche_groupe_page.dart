@@ -30,20 +30,25 @@ import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart';
 import '../../core/tc_horloge/session_clock_vm.dart';
+import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
+import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/avatar_nom.dart';
+import '../../core/widgets/carte_groupee.dart' show FiletCarte;
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/section_header.dart';
+import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../com_annonces/annonces_de_classe.dart';
 import '../com_messages/entree_messages_contexte.dart';
+import '../enseignant_classes/mes_classes_page.dart' show teinteClasse;
 import '../foyer/photo_eleve.dart' show PhotoEleve;
 import '../tc_espace_groupe/bloc_cartes_classe.dart';
 import '../tc_espace_groupe/carte_session.dart';
@@ -297,7 +302,13 @@ class _CorpsState extends ConsumerState<_Corps> {
       );
     }
 
-    final Widget entete = _EnteteGroupe(groupe: groupe);
+    // Maquette `enseignant/classe.html` : l'identite de la Classe dans un
+    // bandeau teinte (la teinte de la Classe, la meme que sa carte), jamais
+    // une barre sur un seul cote.
+    final Widget entete = _BandeauClasse(
+      teinte: teinteClasse(AppPalette.of(context), groupe.id),
+      child: _EnteteGroupe(groupe: groupe),
+    );
     final Widget seance = _Seance(groupe: groupe, onPreparer: onPreparer);
     final Widget preparation = _Preparation(groupeId: groupe.id);
     final Widget eleves = _Membres(
@@ -314,14 +325,7 @@ class _CorpsState extends ConsumerState<_Corps> {
               );
               if (fiche != null) _ouvrir(fiche);
             },
-      revue: IntrinsicWidth(
-        child: ActionPrincipale(
-          libelle: t.enseignant.ficheGroupe.revue,
-          niveau: NiveauAction.tertiaire,
-          pleineLargeur: false,
-          onPress: () => GoRouter.of(context).push(Routes.revuePour(groupe.id)),
-        ),
-      ),
+      onRevue: () => GoRouter.of(context).push(Routes.revuePour(groupe.id)),
     );
     // EN-3 : « Ressources recentes », trois au plus (planche 2). « Voir tout »
     // n'est pas pose : aucune destination enseignant ne liste encore les
@@ -398,8 +402,7 @@ class _CorpsState extends ConsumerState<_Corps> {
       ],
       // NON-BRANCHE-LIVRAISON 5 : le Retour eclair des eleves, agrege et
       // anonyme, au-dessus du seuil du serveur. Une lecture, aucune corvee.
-      Ecart.vSection,
-      BlocTendanceFeedback(groupeId: groupe.id),
+      BlocTendanceFeedback(groupeId: groupe.id, ecartAvant: Ecart.vSection),
       if (avancement != null) ...<Widget>[
         Ecart.vSection,
         _ProgressionClasse(valeur: avancement),
@@ -518,7 +521,7 @@ class _CorpsState extends ConsumerState<_Corps> {
   }
 }
 
-/// Une rangee de deux colonnes egales, separees de 24. Un groupe de focus.
+/// Une rangee de deux colonnes (deux tiers, un tiers), separees de 24. Un groupe de focus.
 class _Rangee extends StatelessWidget {
   const _Rangee({required this.debut, required this.fin});
 
@@ -531,7 +534,8 @@ class _Rangee extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Expanded(child: debut),
+          // Maquette 1280 : la Classe sur deux tiers, les eleves sur un tiers.
+          Expanded(flex: 2, child: debut),
           Ecart.hXxl,
           Expanded(child: fin),
         ],
@@ -752,23 +756,33 @@ class _Preparation extends ConsumerWidget {
         ? t.enseignant.ficheGroupe.cahierAttendu
         : t.enseignant.ficheGroupe.cahierEnvoye;
 
-    final List<(String, String?)> candidates = <(String, String?)>[
-      (t.enseignant.ficheGroupe.supportPrevu, preparation?.supportPrevu),
-      (
-        t.enseignant.ficheGroupe.positionReprise,
-        preparation?.positionReprise ??
-            switch (preparation?.pageReprise) {
-              final int page => t.cahierC1.onReprendPage(page: page),
-              null => null,
-            },
-      ),
-      (t.enseignant.ficheGroupe.objectif, preparation?.objectif),
-      (t.enseignant.ficheGroupe.cahierTitre, transmission),
-    ];
-    final List<(String, String)> lignes = <(String, String)>[
-      for (final (String libelle, String? valeur) in candidates)
+    final List<(AppIcon, String, String?)> candidates =
+        <(AppIcon, String, String?)>[
+          (
+            AppIcons.livreOuvert,
+            t.enseignant.ficheGroupe.supportPrevu,
+            preparation?.supportPrevu,
+          ),
+          (
+            AppIcons.marqueur,
+            t.enseignant.ficheGroupe.positionReprise,
+            preparation?.positionReprise ??
+                switch (preparation?.pageReprise) {
+                  final int page => t.cahierC1.onReprendPage(page: page),
+                  null => null,
+                },
+          ),
+          (
+            AppIcons.objectifs,
+            t.enseignant.ficheGroupe.objectif,
+            preparation?.objectif,
+          ),
+          (AppIcons.cahier, t.enseignant.ficheGroupe.cahierTitre, transmission),
+        ];
+    final List<(AppIcon, String, String)> lignes = <(AppIcon, String, String)>[
+      for (final (AppIcon icone, String libelle, String? valeur) in candidates)
         if (valeur != null && valeur.trim().isNotEmpty)
-          (libelle, valeur.trim()),
+          (icone, libelle, valeur.trim()),
     ];
 
     return Column(
@@ -788,28 +802,20 @@ class _Preparation extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    for (final (int i, (String, String) ligne)
+                    // Maquette : une ligne par chose (icone, titre,
+                    // precision) separees par un filet fin.
+                    for (final (int i, (AppIcon, String, String) ligne)
                         in lignes.indexed) ...<Widget>[
-                      if (i > 0) Ecart.vLg,
-                      MergeSemantics(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            // Passe a la ligne entre les mots, jamais dans
-                            // un mot (« compréhension », COUPE-MOTS-3).
-                            TexteSansCoupure(
-                              ligne.$1,
-                              style: palette.inkMuted.applyTo(
-                                textes.bodySmall ?? const TextStyle(),
-                              ),
-                            ),
-                            Ecart.vXs,
-                            TexteSansCoupure(
-                              ligne.$2,
-                              style: textes.titleSmall ?? const TextStyle(),
-                            ),
-                          ],
+                      if (i > 0) const FiletCarte(),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.sm,
+                        ),
+                        child: SettingRow(
+                          nue: true,
+                          icon: ligne.$1,
+                          title: ligne.$2,
+                          description: ligne.$3,
                         ),
                       ),
                     ],
@@ -818,6 +824,39 @@ class _Preparation extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+/// Le bandeau teinte de l'identite de la Classe (maquette `classe.html`).
+class _BandeauClasse extends StatelessWidget {
+  const _BandeauClasse({required this.teinte, required this.child});
+
+  final AppColorPair teinte;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget bandeau = ClipRRect(
+      borderRadius: AppRadius.arrondiMd,
+      child: ColoredBox(
+        color: teinte.background,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: child,
+        ),
+      ),
+    );
+    // Sur ordinateur, jamais un bandeau etire sur toute la largeur autour d'un
+    // contenu tasse a gauche : il prend la largeur de son contenu.
+    final double facteur = MediaQuery.textScalerOf(context).scale(1);
+    final bool large =
+        MediaQuery.sizeOf(context).width / facteur >= AppGabarit.seuilEtendu;
+    return large
+        ? Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: IntrinsicWidth(child: bandeau),
+          )
+        : bandeau;
   }
 }
 
@@ -930,14 +969,14 @@ class _Membres extends StatelessWidget {
   const _Membres({
     required this.membres,
     required this.projections,
-    required this.revue,
+    required this.onRevue,
     this.onOuvrirEleve,
     this.noeud,
   });
 
   final List<MembreSeance> membres;
   final Map<String, ProjectionEleve> projections;
-  final Widget revue;
+  final VoidCallback onRevue;
   final void Function(String studentId)? onOuvrirEleve;
 
   /// Le noeud de focus de la ligne d'un eleve.
@@ -977,9 +1016,22 @@ class _Membres extends StatelessWidget {
                 ),
             ],
           ),
-        Ecart.vSm,
-        // Au bord de fin, sous la carte : un lien, pas une action principale.
-        Align(alignment: AlignmentDirectional.centerEnd, child: revue),
+        ...<Widget>[
+          Ecart.vSm,
+          // Au bord de fin, sous la carte : un lien, pas une action
+          // principale.
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: IntrinsicWidth(
+              child: ActionPrincipale(
+                libelle: t.enseignant.ficheGroupe.revue,
+                niveau: NiveauAction.tertiaire,
+                pleineLargeur: false,
+                onPress: onRevue,
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -1074,47 +1126,32 @@ class _ProgressionClasse extends StatelessWidget {
     // lit plus « % 1 · 60 ». Le lecteur d'ecran lit le texte nu.
     final String affiche = isolerSiAutreSens(texte, Directionality.of(context));
     final TextStyle? style = Theme.of(context).textTheme.titleSmall;
+    // Maquette : une carte, l'etape ecrite puis la barre sur toute la largeur.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         SectionHeader(titre: t.enseignant.ficheGroupe.progressionTitre),
         Ecart.vSm,
-        Semantics(
-          label: texte,
-          child: ExcludeSemantics(
-            child: LayoutBuilder(
-              builder: (BuildContext contexte, BoxConstraints c) {
-                final Widget barre = LinearProgressIndicator(
-                  value: valeur.fraction,
-                );
-                final double moitie = (c.maxWidth - AppSpacing.lg) / 2;
-                final bool empile =
-                    largeurMotLePlusLong(
-                      contexte,
-                      texte,
-                      style,
-                      MediaQuery.textScalerOf(contexte),
-                    ) >
-                    moitie;
-                if (empile) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      TexteSansCoupure(affiche, style: style),
-                      Ecart.vSm,
-                      barre,
-                    ],
-                  );
-                }
-                return Row(
-                  children: <Widget>[
-                    Flexible(child: Text(affiche, style: style)),
-                    Ecart.hLg,
-                    Expanded(child: barre),
-                  ],
-                );
-              },
+        AppCard(
+          child: Semantics(
+            label: texte,
+            child: ExcludeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  TexteSansCoupure(affiche, style: style),
+                  Ecart.vSm,
+                  // Piste visible : le fond de la page, distinct de la carte
+                  // en clair comme en sombre.
+                  LinearProgressIndicator(
+                    value: valeur.fraction,
+                    backgroundColor: AppPalette.of(context)
+                        .surfaceCanvas
+                        .background,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
