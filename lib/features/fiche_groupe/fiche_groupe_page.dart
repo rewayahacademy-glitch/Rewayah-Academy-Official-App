@@ -1142,7 +1142,14 @@ class _ProgressionClasse extends StatelessWidget {
                 children: <Widget>[
                   TexteSansCoupure(affiche, style: style),
                   Ecart.vSm,
-                  LinearProgressIndicator(value: valeur.fraction),
+                  // Piste visible : le fond de la page, distinct de la carte
+                  // en clair comme en sombre.
+                  LinearProgressIndicator(
+                    value: valeur.fraction,
+                    backgroundColor: AppPalette.of(context)
+                        .surfaceCanvas
+                        .background,
+                  ),
                 ],
               ),
             ),
