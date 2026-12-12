@@ -728,12 +728,13 @@ class LiveKitSessionProvider
   }
 
   @override
-  Future<void> rejoindre(AccesSalle acces) async {
+  Future<void> rejoindre(AccesSalle acces, {ChoixCamera? camera}) async {
     // Une entree alors qu'une salle est deja ouverte fuirait la precedente :
     // pistes, rendus et ecouteurs resteraient vivants, et l'audio se
     // doublerait. On ferme avant d'ouvrir, toujours.
     await quitter();
 
+    _choixCamera = camera;
     final int generation = _generation;
     _acces = acces;
     _ouverteAilleurs = false;
@@ -1351,6 +1352,10 @@ class LiveKitSessionProvider
     _publierParticipants();
   }
 
+  /// CHANGER-CAMERA : la camera voulue, du choix de l'avant-salle puis de
+  /// chaque bascule ; reprise a chaque ouverture de la capture.
+  ChoixCamera? _choixCamera;
+
   String? _erreurCameraEntree;
 
   @override
@@ -1636,7 +1641,7 @@ class LiveKitSessionProvider
     final CameraLocale? deTest = _cameraDeTest;
     if (deTest != null) return deTest;
     final lk.LocalParticipant? local = _salle?.localParticipant;
-    return local == null ? null : CameraSobreSdk(_PorteLiveKit(local));
+    return local == null ? null : CameraSobreSdk(_PorteLiveKit(local, _choixCamera));
   }
 
   /// Une reprise de camera manquee (fin d'une coupure, du repli, de
@@ -2509,9 +2514,12 @@ QualiteVideoRecue qualiteDuSdk(lk.VideoQuality couche) =>
 /// - [retirer] : `removePublishedTrack`, qui arrete la capture
 ///   (`stopLocalTrackOnUnpublish`).
 class _PorteLiveKit implements PorteCameraSdk {
-  _PorteLiveKit(this._local);
+  _PorteLiveKit(this._local, this.choix);
 
   final lk.LocalParticipant _local;
+
+  /// CHANGER-CAMERA : la camera voulue a l'ouverture (voir [ChoixCamera]).
+  final ChoixCamera? choix;
 
   /// Lu par le SDK seulement quand la piste existe deja (sourdine posee ou
   /// levee) : seul `stopCameraCaptureOnMute` y sert, la piste garde ses
@@ -2539,7 +2547,21 @@ class _PorteLiveKit implements PorteCameraSdk {
   Future<void> regler({required bool allumee, required bool garderCapture}) =>
       garderCapture
       ? _local.setCameraEnabled(allumee, cameraCaptureOptions: _sansArret)
-      : _local.setCameraEnabled(allumee);
+      : _local.setCameraEnabled(allumee, cameraCaptureOptions: _voulue);
+
+  /// Les options d'ouverture avec le choix de la personne ; `null` sans
+  /// choix (les options de la salle s'appliquent, comme avant).
+  lk.CameraCaptureOptions? get _voulue {
+    final ChoixCamera? c = choix;
+    if (c == null || (c.id == null && c.arriere == null)) return null;
+    return lk.CameraCaptureOptions(
+      params: captureCamera,
+      deviceId: c.id,
+      cameraPosition: c.id != null || c.arriere == null
+          ? null
+          : (c.arriere! ? lk.CameraPosition.back : lk.CameraPosition.front),
+    );
+  }
 
   @override
   Future<void> retirer() async {

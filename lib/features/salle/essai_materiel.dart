@@ -242,6 +242,25 @@ Future<T> demarrerOuLiberer<T>(
   }
 }
 
+/// CHANGER-CAMERA : sur un telephone ou une tablette, le navigateur
+/// n'enumere souvent qu'une camera (Safari iOS) ; le cote est alors un
+/// identifiant virtuel, accepte partout ou un `cameraId` l'est.
+const String cameraAvantId = 'position:avant';
+
+/// Voir [cameraAvantId].
+const String cameraArriereId = 'position:arriere';
+
+/// Les options de capture pour un identifiant d'appareil ou de cote.
+lk.CameraCaptureOptions optionsCameraEssai(String? id) => switch (id) {
+  cameraAvantId => const lk.CameraCaptureOptions(
+    cameraPosition: lk.CameraPosition.front,
+  ),
+  cameraArriereId => const lk.CameraCaptureOptions(
+    cameraPosition: lk.CameraPosition.back,
+  ),
+  _ => lk.CameraCaptureOptions(deviceId: id),
+};
+
 /// L'essai reel, par le SDK, sans salle.
 class EssaiMaterielLiveKit implements EssaiMateriel {
   /// Cree l'essai.
@@ -292,7 +311,7 @@ class EssaiMaterielLiveKit implements EssaiMateriel {
     try {
       final lk.LocalVideoTrack creee =
           await lk.LocalVideoTrack.createCameraTrack(
-            lk.CameraCaptureOptions(deviceId: cameraId),
+            optionsCameraEssai(cameraId),
           );
       video = await demarrerOuLiberer(
         creee,
@@ -386,7 +405,7 @@ class _PistesLiveKit implements PistesEssai, PistesReglables {
     try {
       final lk.LocalVideoTrack creee =
           await lk.LocalVideoTrack.createCameraTrack(
-            lk.CameraCaptureOptions(deviceId: cameraId),
+            optionsCameraEssai(cameraId),
           );
       _video = await demarrerOuLiberer(
         creee,
