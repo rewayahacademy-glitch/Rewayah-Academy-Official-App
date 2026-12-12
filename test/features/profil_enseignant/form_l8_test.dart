@@ -25,16 +25,16 @@ Future<void> _monterProfil(WidgetTester tester) async {
   tester.view.physicalSize = const Size(390, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  // FIN-02 : la declaration est une page de route (`/enseignant/profil/
+  // identite`) ; sans routeur ici, on monte cette page avec les donnees de la
+  // demonstration.
   await tester.pumpWidget(
     hoteCapture(
-      const CoquilleEnseignantDemo(ecran: EcranDemoEnseignant.profil),
+      SousPageCompteEnseignant.identite(),
+      surcharges: surchargesCoquilleEnseignantDemo(EtatDemoEnseignant.nominal),
     ),
   );
-  await stabiliser(
-    tester,
-  ); // PROFILS P3 : la declaration s'ouvre par la ligne « Identité
-  // professionnelle » du Compte.
-  await _toucher(tester, find.byKey(ProfilEnseignantPage.identiteKey));
+  await stabiliser(tester);
 }
 
 Future<void> _toucher(WidgetTester tester, Finder cible) async {

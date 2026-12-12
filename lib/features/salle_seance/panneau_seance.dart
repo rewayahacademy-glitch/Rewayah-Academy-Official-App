@@ -95,6 +95,12 @@ class PanneauSeance extends StatefulWidget {
   final String? libelleFermer;
   final String? semantiqueFermer;
 
+  /// La zone qu'on tire vers le bas pour fermer la feuille (FIN-05).
+  static const Key cleTirage = ValueKey<String>('panneau-seance-tirage');
+
+  /// La vitesse minimale (points par seconde) d'un tirage qui ferme.
+  static const double _vitesseDeTirage = 300;
+
   /// La cle de « Reduire » quand [libelleFermer] remplace la croix.
   static const Key cleReduire = ValueKey<String>('panneau-seance-reduire');
 
@@ -273,30 +279,54 @@ class _PanneauSeanceState extends State<PanneauSeance> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: ajuste ? MainAxisSize.min : MainAxisSize.max,
                 children: <Widget>[
-                  if (feuille) ...<Widget>[
-                    Center(
-                      child: ExcludeSemantics(
-                        child: SizedBox(
-                          width: AppBottomSheet.largeurPoignee,
-                          height: AppBottomSheet.hauteurPoignee,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: palette.borderResting.asBorderSide().color,
-                              borderRadius: AppRadius.arrondiFull,
+                  // FIN-05 (FINITIONS-COQUILLE, 12/12/2026) : la feuille se
+                  // ferme en la tirant vers le bas par sa poignee et son
+                  // titre (le contenu garde son propre defilement).
+                  GestureDetector(
+                    key: PanneauSeance.cleTirage,
+                    behavior: HitTestBehavior.translucent,
+                    excludeFromSemantics: true,
+                    onVerticalDragEnd: feuille && onFermer != null
+                        ? (DragEndDetails d) {
+                            if ((d.primaryVelocity ?? 0) >
+                                PanneauSeance._vitesseDeTirage) {
+                              onFermer?.call();
+                            }
+                          }
+                        : null,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        if (feuille) ...<Widget>[
+                          Center(
+                            child: ExcludeSemantics(
+                              child: SizedBox(
+                                width: AppBottomSheet.largeurPoignee,
+                                height: AppBottomSheet.hauteurPoignee,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: palette.borderResting
+                                        .asBorderSide()
+                                        .color,
+                                    borderRadius: AppRadius.arrondiFull,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
+                          Ecart.vSm,
+                        ],
+                        _EnTete(
+                          titre: titre,
+                          onFermer: onFermer,
+                          enMenu: colonne && enMenu,
+                          libelleFermer: libelleFermer,
+                          semantiqueFermer: semantiqueFermer,
+                          cleFermer: cleFermer,
                         ),
-                      ),
+                      ],
                     ),
-                    Ecart.vSm,
-                  ],
-                  _EnTete(
-                    titre: titre,
-                    onFermer: onFermer,
-                    enMenu: colonne && enMenu,
-                    libelleFermer: libelleFermer,
-                    semantiqueFermer: semantiqueFermer,
-                    cleFermer: cleFermer,
                   ),
                   Ecart.vSm,
                   if (ajuste)

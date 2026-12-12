@@ -794,7 +794,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   /// Hors ligne, sans lecture a montrer : ce qui manque et une relecture, sans
   /// redire l'absence de reseau que le bandeau de la page porte deja.
   Widget? _etatHorsLigne(Object erreur, VoidCallback? reessayer) {
-    final bool horsLigne = ref.read(horsLigneProvider).value ?? false;
+    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     if (!horsLigne || erreur is CapaciteIndisponible) return null;
     return EtatSansDonnees(
       key: const ValueKey<String>('classes-sans-donnees'),

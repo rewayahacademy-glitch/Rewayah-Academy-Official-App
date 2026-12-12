@@ -112,7 +112,16 @@ class _RenduCoran extends ConsumerWidget {
             libelle: t.tc.bibliotheque.rendu.ouvrirMushaf,
             niveau: NiveauAction.secondaire,
             pleineLargeur: false,
-            onPress: () => GoRouter.of(context).go(Routes.eleveCoran),
+            onPress: () {
+              final String chemin = ref.read(cheminLectureCoranProvider);
+              // L'enseignant n'a pas de branche : le lecteur s'empile sur la
+              // Bibliotheque et le retour y revient.
+              if (chemin == Routes.tcMushaf) {
+                unawaited(GoRouter.of(context).push(chemin));
+              } else {
+                GoRouter.of(context).go(chemin);
+              }
+            },
           ),
         ],
       ],

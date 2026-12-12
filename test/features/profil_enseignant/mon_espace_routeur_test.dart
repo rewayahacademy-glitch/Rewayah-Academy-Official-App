@@ -6,6 +6,8 @@
 // sur le routeur de l'application, et doit montrer sa page sans exception.
 // Donnees fictives.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -41,6 +43,7 @@ import 'package:rewayah_academy/features/revenus_enseignant/revenus_enseignant_p
 import '../../capture/outil_capture.dart';
 import '../../support/harnais.dart';
 import '../../support/horloge_fictive.dart';
+import '../../support/mushaf_15l.dart' show surchargesMadina15;
 
 class _Identite implements PortIdentiteTitulaire {
   @override
@@ -84,6 +87,7 @@ List<Override> _surcharges() => <Override>[
       statutCompte: AccountStatus.active,
     ),
   ),
+  ...surchargesMadina15(page: 42),
   accordPublicationProvider.overrideWith(
     (Ref _) async =>
         const AccordPublication(versionCourante: 'v1', enCours: false),
@@ -190,4 +194,64 @@ void main() {
       );
     }
   }
+
+  // FIN-02 (FINITIONS-COQUILLE, 12/12/2026) : les details du Compte de
+  // l'enseignant sont des routes : adresse propre, retour du systeme.
+  for (final (Key cle, String adresse) in <(Key, String)>[
+    (ProfilEnseignantPage.identiteKey, Routes.enseignantProfilIdentite),
+    (ProfilEnseignantPage.contratsKey, Routes.enseignantProfilContrats),
+    (ProfilEnseignantPage.publicationKey, Routes.enseignantProfilPublication),
+  ]) {
+    testWidgets('FIN-02 : $adresse est une route, le retour y revient', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter routeur = await _monter(tester, const Size(390, 2400));
+      final Finder ligne = find.byKey(cle);
+      await tester.ensureVisible(ligne);
+      await tester.pumpAndSettle();
+      await tester.tap(ligne);
+      await tester.pumpAndSettle();
+      expect(
+        routeur.routerDelegate.currentConfiguration.last.matchedLocation,
+        adresse,
+      );
+      expect(find.byType(SousPageCompteEnseignant), findsOneWidget);
+      if (dossierCapture != null) {
+        await capturerVue(
+          tester,
+          'fin02_enseignant_${adresse.split('/').last}',
+        );
+      }
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(
+        routeur.routerDelegate.currentConfiguration.last.matchedLocation,
+        Routes.enseignantProfil,
+      );
+    });
+  }
+
+  // FIN-04 : l'enseignant ouvre le Coran hors de la salle, par la capacite.
+  testWidgets(
+    'FIN-04 : /tc/mushaf s ouvre pour l enseignant, le retour revient',
+    (WidgetTester tester) async {
+      final GoRouter routeur = await _monter(tester, const Size(390, 844));
+      unawaited(routeur.push(Routes.tcMushaf));
+      await tester.pumpAndSettle();
+      expect(
+        routeur.routerDelegate.currentConfiguration.last.matchedLocation,
+        Routes.tcMushaf,
+      );
+      expect(tester.takeException(), isNull);
+      if (dossierCapture != null) {
+        await capturerVue(tester, 'fin04_coran_enseignant');
+      }
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(
+        routeur.routerDelegate.currentConfiguration.last.matchedLocation,
+        Routes.enseignantProfil,
+      );
+    },
+  );
 }

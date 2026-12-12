@@ -158,13 +158,14 @@ void main() {
       ),
       (Routes.enseignantNotifications, AppRole.teacher, NotificationsPage, -1),
       // WEB-BUREAU (b), garde-cap du 06/11/2026 : l'annonce de Classe est
-      // dans la coquille de l'enseignant (plus une tache sans barre) ;
-      // aucune destination ne la contient, aucune n'est allumee.
+      // dans la coquille de l'enseignant (plus une tache sans barre).
+      // FINITIONS-COQUILLE FIN-03 (12/12/2026) : une page de classe allume
+      // l'onglet qui la possede (`proprietaireDeLaPage`).
       (
         Routes.publierAnnoncePour('g1'),
         AppRole.teacher,
         PublierAnnonceClassePage,
-        -1,
+        1,
       ),
     ];
     for (final (String chemin, AppRole role, Type ecran, int? actif) in table) {

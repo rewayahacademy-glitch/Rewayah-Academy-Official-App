@@ -350,7 +350,10 @@ void main() {
       WidgetTester tester,
     ) async {
       await _monter(tester, horsLigne: true);
-      expect(find.text(t.reseau.horsLigne), findsOneWidget);
+      expect(
+        find.text(t.reseau.horsLigne),
+        findsNothing,
+      ); // FIN-01 : plus de bandeau
       expect(find.byType(EnteteCompte), findsOneWidget);
       expect(find.byKey(PageCompte.deconnecterKey), findsOneWidget);
     });

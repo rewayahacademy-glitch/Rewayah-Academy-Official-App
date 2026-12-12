@@ -25,6 +25,7 @@ import '../../support/hors_ligne_une_fois.dart';
 /// selecteur d'etats des demonstrations.
 const Set<String> _permises = <String>{
   'reseau.horsLigne',
+  'reseau.coupe',
   'commun.etats.horsLigne.titre',
   'commun.etats.horsLigne.phrase',
   'salle.secours.horsLigne',
