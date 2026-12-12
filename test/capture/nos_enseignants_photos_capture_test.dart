@@ -7,11 +7,11 @@
 // photo refusee comme en production, donc les initiales). « Apres » : sans
 // cette variable. Jamais sans CAPTURE_DIR.
 
-import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
+import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -83,28 +83,65 @@ class _Port implements PortNosEnseignants {
   Future<FicheEnseignantVitrine?> fiche(String id) async => null;
 }
 
-/// Un portrait genere : fond de couleur, tete et epaules.
-Future<Uint8List> _portrait(int i) async {
-  const List<Color> fonds = <Color>[
-    Color(0xFF8652E6),
-    Color(0xFF3E8E7E),
-    Color(0xFFD08C3C),
-    Color(0xFF4F7CBF),
-    Color(0xFFBF5B7B),
-    Color(0xFF6B8E3E),
+/// Un portrait genere, sans aucune image du monde reel : fond de couleur, tete
+/// et epaules (un PNG ecrit a la main, 160 x 160, RVB).
+Uint8List _portrait(int i) {
+  const List<List<int>> fonds = <List<int>>[
+    <int>[0x86, 0x52, 0xE6],
+    <int>[0x3E, 0x8E, 0x7E],
+    <int>[0xD0, 0x8C, 0x3C],
+    <int>[0x4F, 0x7C, 0xBF],
+    <int>[0xBF, 0x5B, 0x7B],
+    <int>[0x6B, 0x8E, 0x3E],
   ];
-  final ui.PictureRecorder r = ui.PictureRecorder();
-  final Canvas c = Canvas(r);
-  c.drawRect(
-    const Rect.fromLTWH(0, 0, 160, 160),
-    Paint()..color = fonds[i % fonds.length],
-  );
-  final Paint corps = Paint()..color = const Color(0xFFF4EFE8);
-  c.drawOval(const Rect.fromLTWH(20, 110, 120, 110), corps);
-  c.drawCircle(const Offset(80, 70), 30, corps);
-  final ui.Image img = await r.endRecording().toImage(160, 160);
-  return (await img.toByteData(format: ui.ImageByteFormat.png))!.buffer
-      .asUint8List();
+  const int n = 160;
+  final List<int> fond = fonds[i % fonds.length];
+  final BytesBuilder brut = BytesBuilder();
+  for (int y = 0; y < n; y++) {
+    brut.addByte(0);
+    for (int x = 0; x < n; x++) {
+      final double tete = (x - 80) * (x - 80) + (y - 70) * (y - 70) + 0.0;
+      final double epaules =
+          ((x - 80) / 60) * ((x - 80) / 60) +
+          ((y - 165) / 55) * ((y - 165) / 55);
+      final bool clair = tete <= 900 || epaules <= 1;
+      brut.add(clair ? <int>[0xF4, 0xEF, 0xE8] : fond);
+    }
+  }
+  final BytesBuilder png = BytesBuilder()
+    ..add(<int>[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+  void bloc(String type, List<int> donnees) {
+    final List<int> t = type.codeUnits;
+    final ByteData lg = ByteData(4)..setUint32(0, donnees.length);
+    png
+      ..add(lg.buffer.asUint8List())
+      ..add(t)
+      ..add(donnees);
+    final ByteData crc = ByteData(4)
+      ..setUint32(0, _crc32(<int>[...t, ...donnees]));
+    png.add(crc.buffer.asUint8List());
+  }
+
+  final ByteData tete = ByteData(13)
+    ..setUint32(0, n)
+    ..setUint32(4, n)
+    ..setUint8(8, 8)
+    ..setUint8(9, 2);
+  bloc('IHDR', tete.buffer.asUint8List());
+  bloc('IDAT', ZLibCodec().encode(brut.toBytes()));
+  bloc('IEND', const <int>[]);
+  return png.toBytes();
+}
+
+int _crc32(List<int> octets) {
+  int c = 0xFFFFFFFF;
+  for (final int o in octets) {
+    c ^= o;
+    for (int k = 0; k < 8; k++) {
+      c = (c & 1) != 0 ? 0xEDB88320 ^ (c >> 1) : c >> 1;
+    }
+  }
+  return c ^ 0xFFFFFFFF;
 }
 
 void main() {
@@ -120,27 +157,18 @@ void main() {
         masquerRubanDebug();
         LocaleSettings.setLocaleSync(AppLocale.fr);
         fixerVueCapture(tester, taille, 1);
-        late HttpServer serveur;
-        final HttpOverrides? ancien = HttpOverrides.current;
+        // Les portraits generes entrent dans le cache d'images sous l'adresse
+        // que la page demandera : aucun reseau, aucun serveur.
         await tester.runAsync(() async {
-          serveur = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-          final List<Uint8List> png = <Uint8List>[
-            for (int i = 0; i < _gens.length; i++) await _portrait(i),
-          ];
-          unawaited(
-            serveur.forEach((HttpRequest q) {
-              final int i =
-                  int.tryParse(q.uri.pathSegments.last.split('.').first) ?? 0;
-              q.response.headers.contentType = ContentType('image', 'png');
-              q.response.add(png[i]);
-              unawaited(q.response.close());
-            }),
-          );
-        });
-        HttpOverrides.global = null;
-        addTearDown(() async {
-          HttpOverrides.global = ancien;
-          await serveur.close(force: true);
+          for (int i = 0; i < _gens.length; i++) {
+            final ui.Image image = await decodeImageFromList(_portrait(i));
+            PaintingBinding.instance.imageCache.putIfAbsent(
+              NetworkImage('https://demo.test/$i.png'),
+              () => OneFrameImageStreamCompleter(
+                SynchronousFuture<ImageInfo>(ImageInfo(image: image)),
+              ),
+            );
+          }
         });
         final List<Override> surcharges = <Override>[
           sourceSessionProvider.overrideWithValue(
@@ -160,7 +188,7 @@ void main() {
             // Avant : la signature etait refusee par le seau, donc aucune URL.
             if (avant) return null;
             final int i = int.parse(id.split('-').last);
-            return 'http://127.0.0.1:${serveur.port}/$i.png';
+            return 'https://demo.test/$i.png';
           }),
         ];
         await tester.pumpWidget(
@@ -175,11 +203,13 @@ void main() {
         );
         await stabiliser(tester);
         Future<void> precharger() async {
+          // Les drapeaux (images embarquees) se chargent hors du temps du test.
           await tester.runAsync(() async {
             for (final Element e in find.byType(Image).evaluate()) {
               await precacheImage((e.widget as Image).image, e);
             }
           });
+          await tester.pump();
           await tester.pump(const Duration(seconds: 1));
           await tester.pump(const Duration(seconds: 1));
         }
