@@ -1472,7 +1472,7 @@ class FauxMoteurSalle
   }
 
   @override
-  Future<void> rejoindre(AccesSalle acces) async {
+  Future<void> rejoindre(AccesSalle acces, {ChoixCamera? camera}) async {
     final Object? erreur = erreurEntree;
     if (erreur != null) {
       poser(EtatSalle.echec);

@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart';
 import 'package:rewayah_academy/features/salle/avant_salle.dart';
@@ -105,7 +106,7 @@ Future<void> _monter(
   required _FauxEssai essai,
   DateTime? ouverture,
   bool testerMateriel = true,
-  VoidCallback? onRejoindre,
+  ValueChanged<ChoixCamera?>? onRejoindre,
   Size taille = const Size(412, 915),
   double echelle = 1,
   bool horsLigne = false,
@@ -130,7 +131,7 @@ Future<void> _monter(
             ouvertureUtc:
                 ouverture ?? _maintenant.add(const Duration(minutes: 10)),
             testerMateriel: testerMateriel,
-            onRejoindre: onRejoindre ?? () {},
+            onRejoindre: onRejoindre ?? (_) {},
             onRetour: () {},
             horloge: horlogeImposee ?? horloge,
             tutoiement: tutoiement,
@@ -167,7 +168,7 @@ Future<void> _monterAncree(
         body: AvantSalleAncree(
           ouvertureUtc: ouverture,
           testerMateriel: true,
-          onRejoindre: () {},
+          onRejoindre: (_) {},
           onRetour: () {},
         ),
       ),
@@ -266,7 +267,7 @@ void main() {
       tester,
       essai: essai,
       ouverture: _maintenant.add(const Duration(minutes: 2)),
-      onRejoindre: () => entrees++,
+      onRejoindre: (_) => entrees++,
     );
     expect(
       find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
@@ -386,6 +387,42 @@ void main() {
       find.byKey(const ValueKey<String>('avant-salle-essayer')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('CAM-05 et CAM-04 : une seule camera sur mobile, le cote choisi '
+      'est celui de l entree', (WidgetTester tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    _horlogeZero = tester.binding.clock.now();
+    final _FauxEssai essai = _FauxEssai(
+      liste: const <AppareilEssai>[
+        AppareilEssai(id: 'c1', libelle: 'Camera A', camera: true),
+      ],
+    );
+    ChoixCamera? entree;
+    await _monter(
+      tester,
+      essai: essai,
+      ouverture: _maintenant.subtract(const Duration(minutes: 1)),
+      onRejoindre: (ChoixCamera? c) => entree = c,
+    );
+    await tester.pump();
+    await tester.pump();
+    // CAM-05 : une seule camera enumeree, le changement est propose.
+    expect(find.text(t.avantSalle.changerCamera), findsOneWidget);
+    await tester.ensureVisible(find.text(t.avantSalle.changerCamera));
+    await tester.tap(find.text(t.avantSalle.changerCamera));
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    await tester.tap(find.text(t.avantSalle.appareils.cameraArriere).last);
+    await tester.pump();
+    await tester.pump();
+    expect(essai.ouvertes.last.cameraId, cameraArriereId);
+    await _toucher(tester, 'avant-salle-rejoindre');
+    // CAM-04 : le cote choisi part avec l'entree.
+    expect(entree?.arriere, isTrue);
+    // La plateforme simulee doit etre rendue avant la fin du corps du test :
+    // flutter_test verifie les variables de debogage avant les addTearDown.
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('sans camera : l essai continue a la voix', (
