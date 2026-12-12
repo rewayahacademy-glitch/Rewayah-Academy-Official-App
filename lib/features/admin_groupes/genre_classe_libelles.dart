@@ -25,6 +25,41 @@ String libelleGenreClasse(GenreClasse genre, TypePublicGroupe type) {
   };
 }
 
+/// Pour qui est la classe, dit sous son nom chez l'enseignant et chez la
+/// famille (P6-AGE-GENRE-CLASSE) : « Filles », « Hommes », « Enfants · Mixte »,
+/// « Adultes ». Le serveur ne porte aucune tranche d'age sur une classe : elle
+/// n'est jamais dite. `null` quand le serveur ne dit rien de la classe : rien ne
+/// s'affiche.
+///
+/// Un genre propre (garcons, filles, hommes, femmes) dit deja le public ; une
+/// classe mixte ou sans genre determine dit son public quand il est connu.
+/// [type] vient de `type_public` (`enfant`, `adulte`), [genre] de `genre` ou de
+/// `groupe_genre` ; le resultat est a isoler en arabe (`isolerSens`).
+String? libellePublicClasse(TypePublicGroupe? type, GenreClasse? genre) {
+  final String? public = switch (type) {
+    TypePublicGroupe.enfant => t.admin.groupes.typeEnfant,
+    TypePublicGroupe.adulte => t.admin.groupes.typeAdulte,
+    null => null,
+  };
+  switch (genre) {
+    case GenreClasse.hommes || GenreClasse.femmes:
+      return type == null ? public : libelleGenreClasse(genre!, type);
+    case GenreClasse.mixte:
+      final String mixte = t.admin.groupes.formulaire.genreMixte;
+      return public == null ? mixte : '$public · $mixte';
+    case GenreClasse.indetermine || null:
+      return public;
+  }
+}
+
+/// La meme chose depuis les valeurs SQL brutes d'une seance
+/// (`groupe_type_public`, `groupe_genre`).
+String? libellePublicClasseSql(String? type, String? genre) =>
+    libellePublicClasse(
+      type == null ? null : TypePublicGroupe.depuisSql(type),
+      GenreClasse.depuisSql(genre),
+    );
+
 /// Quand choisir ce genre, et ce qu'il change (K-58).
 ///
 /// La consequence annoncee est celle qui se produit : quand la source ne dit

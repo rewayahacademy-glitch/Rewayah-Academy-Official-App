@@ -50,6 +50,7 @@ class GroupesDemonstrationLocale implements PortGroupes {
       nombreMembres: 4,
       seuilMax: 5,
       typePublic: TypePublicGroupeVM.enfant,
+      genre: 'femmes',
       actif: true,
     ),
     // Seuil 4 et non 5 : la capacite vient de la donnee, et l'interface doit
@@ -70,6 +71,7 @@ class GroupesDemonstrationLocale implements PortGroupes {
       nombreMembres: 3,
       seuilMax: 4,
       typePublic: TypePublicGroupeVM.adulte,
+      genre: 'femmes',
       actif: true,
     ),
     const GroupSummaryVM(
@@ -88,6 +90,7 @@ class GroupesDemonstrationLocale implements PortGroupes {
       nombreMembres: 4,
       seuilMax: 6,
       typePublic: TypePublicGroupeVM.adulte,
+      genre: 'hommes',
       actif: true,
     ),
     const GroupSummaryVM(
@@ -106,6 +109,7 @@ class GroupesDemonstrationLocale implements PortGroupes {
       nombreMembres: 5,
       seuilMax: 5,
       typePublic: TypePublicGroupeVM.enfant,
+      genre: 'mixte',
       actif: true,
     ),
     const GroupSummaryVM(
@@ -123,6 +127,7 @@ class GroupesDemonstrationLocale implements PortGroupes {
       nombreMembres: 2,
       seuilMax: 6,
       typePublic: TypePublicGroupeVM.adulte,
+      genre: 'femmes',
       actif: true,
     ),
     const GroupSummaryVM(
@@ -141,6 +146,7 @@ class GroupesDemonstrationLocale implements PortGroupes {
       nombreMembres: 2,
       seuilMax: 6,
       typePublic: TypePublicGroupeVM.adulte,
+      genre: 'mixte',
       actif: true,
     ),
     // Ni cours, ni niveau, ni occurrence : un groupe que l'administration vient
@@ -159,6 +165,7 @@ class GroupesDemonstrationLocale implements PortGroupes {
       nombreMembres: 0,
       seuilMax: 5,
       typePublic: TypePublicGroupeVM.enfant,
+      genre: 'hommes',
       actif: true,
     ),
   ];

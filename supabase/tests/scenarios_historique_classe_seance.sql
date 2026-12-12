@@ -156,6 +156,8 @@ SELECT pg_temp.vrai((SELECT pg_catalog.string_agg(a.attname, ',' ORDER BY a.attn
                                 AND a.attnum > 0 AND NOT a.attisdropped
                                 -- P6-SEANCE-NUMERO (20261213100000) ajoute seance_numero ensuite.
                                 AND a.attname <> 'seance_numero'
+                                -- P6-AGE-GENRE-CLASSE (20261213200100) ajoute le public et le genre.
+                                AND a.attname NOT IN ('groupe_type_public', 'groupe_genre')
                               ORDER BY a.attnum DESC LIMIT 2) a) = 'groupe_id,groupe_libelle',
   'mes_seances_v : groupe_id puis groupe_libelle en dernieres colonnes');
 SELECT pg_temp.vrai(EXISTS (SELECT 1 FROM pg_catalog.pg_class c

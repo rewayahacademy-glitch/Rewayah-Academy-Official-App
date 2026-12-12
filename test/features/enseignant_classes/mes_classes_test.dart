@@ -192,10 +192,11 @@ void main() {
         find.textContaining(t.enseignant.classes.nombreClasses(nombre: 3)),
         findsWidgets,
       );
-      // Une carte : monogramme, public, jours et pied.
+      // Une carte : monogramme, public et genre (P6-AGE-GENRE-CLASSE : la
+      // demonstration est une classe de filles), jours et pied.
       expect(find.text('AB'), findsOneWidget);
       expect(
-        find.textContaining(t.enseignant.classes.publicEnfants),
+        find.textContaining(t.admin.groupes.formulaire.genreFilles),
         findsWidgets,
       );
       expect(

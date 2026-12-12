@@ -106,6 +106,8 @@ class SeanceFamille {
     this.heureGroupe,
     this.minutesInterruption = 0,
     this.numero,
+    this.classePublic,
+    this.classeGenre,
   });
 
   /// Identifiant de la seance.
@@ -150,6 +152,13 @@ class SeanceFamille {
   /// Le rang de la seance dans sa classe, rendu par le serveur ; `null` :
   /// rien ne s'affiche.
   final int? numero;
+
+  /// Le public (`enfant`, `adulte`) et le genre de la classe, rendus par le
+  /// serveur ; `null` : rien ne s'affiche.
+  final String? classePublic;
+
+  /// Voir [classePublic].
+  final String? classeGenre;
 
   /// La duree prevue.
   Duration get dureePrevue => finPrevueUtc.difference(debutUtc);

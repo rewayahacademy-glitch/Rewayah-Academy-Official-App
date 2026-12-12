@@ -55,7 +55,7 @@ import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/port_remplacements.dart';
 import '../../core/enseignant/service_enseignant.dart';
 import '../../core/i18n/elision.dart';
-import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
+import '../../core/i18n/isolat_bidi.dart' show enTeteArabe, isolerSens;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres/moteur_livres.dart';
@@ -114,6 +114,7 @@ import '../accueil_famille/bascule_serveur.dart'
     show heureServeurParAncre, serveurAuMoment;
 import '../admin_candidature/entretiens_du_jour.dart';
 import '../admin_equipe_direction/bandeau_invitation_equipe.dart';
+import '../admin_groupes/genre_classe_libelles.dart' show libellePublicClasse;
 import '../bienvenue_enseignant/carte_bienvenue_equipe.dart';
 import '../com_communaute/entree_communaute.dart';
 import '../fiche_groupe/preparation_seance.dart'
@@ -1022,6 +1023,19 @@ class _CarteProchaineSeance extends ConsumerWidget {
                       : null,
                 ),
                 Ecart.vMd,
+              ],
+              // P6-AGE-GENRE-CLASSE : pour qui est la classe (« Filles »,
+              // « Adultes »), rendu par le serveur ; sans rien de connu, rien.
+              if (libellePublicClasse(cours.typePublic, cours.groupeGenre)
+                  case final String publicClasse) ...<Widget>[
+                Text(
+                  isolerSens(publicClasse),
+                  key: const ValueKey<String>('journee-carte-public'),
+                  style: palette.inkMuted.applyTo(
+                    textes.bodyMedium ?? const TextStyle(),
+                  ),
+                ),
+                Ecart.vXs,
               ],
               // P6-SEANCE-NUMERO : « Seance 14 », rendu par le serveur ; sans
               // rang, rien (jamais « Seance 0 »).

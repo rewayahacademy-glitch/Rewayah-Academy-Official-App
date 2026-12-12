@@ -46,6 +46,7 @@ import '../../core/widgets/section_header.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../admin_groupes/genre_classe_libelles.dart' show libellePublicClasse;
 import '../com_annonces/annonces_de_classe.dart';
 import '../com_messages/entree_messages_contexte.dart';
 import '../enseignant_classes/mes_classes_page.dart' show teinteClasse;
@@ -600,6 +601,7 @@ class _Seance extends ConsumerWidget {
       typePublic: groupe.type == TypePublicGroupe.adulte
           ? TypePublicGroupeVM.adulte
           : TypePublicGroupeVM.enfant,
+      genre: groupe.genre?.name,
       actif: true,
     );
 
@@ -912,10 +914,10 @@ class _EnteteGroupe extends ConsumerWidget {
     );
     // Enfants ou Adultes : une information pedagogique, sur la ligne de
     // contexte discrete (revue CL-4.R, m7). Cles existantes, aucune jumelle.
-    final String typePublic = switch (groupe.type) {
-      TypePublicGroupe.enfant => t.admin.groupes.typeEnfant,
-      TypePublicGroupe.adulte => t.admin.groupes.typeAdulte,
-    };
+    // P6-AGE-GENRE-CLASSE : le genre de la classe y rejoint le public
+    // (« Filles », « Enfants · Mixte »).
+    final String typePublic =
+        libellePublicClasse(groupe.type, groupe.genre) ?? '';
     final GroupSummaryVM? resume = ref.watch(groupeProvider(groupe.id)).value;
     if (resume != null) {
       // Initiales en repli, jamais de pastille « Photo a fournir » ici :

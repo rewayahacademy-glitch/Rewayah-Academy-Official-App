@@ -151,14 +151,7 @@ ClasseListee classeListeeJson(Map<String, dynamic> l) {
   );
 }
 
-GenreClasse? _genre(Object? v) => switch (v) {
-  'hommes' => GenreClasse.hommes,
-  'femmes' => GenreClasse.femmes,
-  'indetermine' => GenreClasse.indetermine,
-  // D1 (29/10/2026) : la liste dit « mixte » pour une classe mixte.
-  'mixte' => GenreClasse.mixte,
-  _ => null,
-};
+GenreClasse? _genre(Object? v) => GenreClasse.depuisSql(v);
 
 int _entier(Object? v, [int defaut = 0]) => v is num ? v.toInt() : defaut;
 

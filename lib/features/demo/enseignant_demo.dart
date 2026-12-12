@@ -17,6 +17,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/admin/service_groupes.dart' show TypePublicGroupe;
+import '../../core/capacites/port_enseignants_classe.dart' show GenreClasse;
 import '../../core/coran/service_coran.dart' show PositionLecture;
 import '../../core/domain/enums.dart';
 import '../../core/enseignant/absence_remplacement.dart';
@@ -360,6 +361,7 @@ abstract final class DonneesEnseignantDemo {
           ),
           nbMembres: c.eleves.length,
           creeLe: DateTime(2026, 9),
+          genre: GenreClasse.femmes,
         ),
   ];
 
@@ -391,6 +393,7 @@ abstract final class DonneesEnseignantDemo {
       groupeLibelle: c.nom,
       typePublic: TypePublicGroupe.enfant,
       seuilMax: c.seuilMax,
+      groupeGenre: GenreClasse.femmes,
       numero: statut == StatutSeance.annulee
           ? null
           : rangs.update(c.id, (int n) => n + 1, ifAbsent: () => 13),

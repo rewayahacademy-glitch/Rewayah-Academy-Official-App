@@ -106,6 +106,8 @@ class Seance {
     this.minutesInterruption = 0,
     this.enseignantPays,
     this.numero,
+    this.classePublic,
+    this.classeGenre,
     this.groupeId,
     this.aCreer = false,
   });
@@ -157,6 +159,8 @@ class Seance {
     // ENS-PAYS-1 : lu des que `mes_seances_v` l'expose (BR-1), nul avant.
     enseignantPays: json['teacher_country'] as String?,
     numero: numeroDeSeance(json['seance_numero']),
+    classePublic: json['groupe_type_public'] as String?,
+    classeGenre: json['groupe_genre'] as String?,
   );
 
   /// Lit une ligne de la vue, ou rend `null` si elle est illisible.
@@ -228,6 +232,15 @@ class Seance {
   /// serveur (`seance_numero`, P6-SEANCE-NUMERO). `null` : seance hors classe,
   /// annulee, ou vue pas encore a jour ; rien ne s'affiche, jamais « 0 ».
   final int? numero;
+
+  /// Le public de la classe (`groupe_type_public` : `enfant`, `adulte`) et son
+  /// genre (`groupe_genre` : `hommes`, `femmes`, `mixte`, `indetermine`), rendus
+  /// par le serveur (P6-AGE-GENRE-CLASSE). `null` : seance hors classe ou vue pas
+  /// encore a jour, rien ne s'affiche.
+  final String? classePublic;
+
+  /// Voir [classePublic].
+  final String? classeGenre;
 
   /// La Classe, connue seulement d'un [Seance.coursSansSeance] :
   /// `mes_seances_v` ne la porte pas.
