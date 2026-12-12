@@ -56,13 +56,13 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/etat_systeme.dart';
-import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
-import '../journee/absence_remplacement_vue.dart';
+import '../journee/absence_remplacement_vue.dart'
+    show CarteRemplacement, PanneauOffreRemplacement, hhmmAbsence;
 import '../journee/journee_page.dart' show dateLisible, trierRemplacements;
 
 /// « Remplacement urgent : mardi 29 septembre 18:00 ».
@@ -585,11 +585,6 @@ class _CarteUrgente extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
     final AppColorPair paire = palette.washAlert;
-    final List<LigneCleValeur> lignes = lignesRemplacement(
-      offre,
-      date: dateLisible(offre.debut),
-      heureLocale: true,
-    );
     final VoidCallback? prendre = onPrendre;
     return AppCard(
       key: ValueKey<String>('remplacement-urgent-${offre.seanceId}'),
@@ -647,10 +642,11 @@ class _CarteUrgente extends StatelessWidget {
             style: paire.applyTo(textes.bodyMedium ?? const TextStyle()),
           ),
           Ecart.vLg,
-          for (int i = 0; i < lignes.length; i++) ...<Widget>[
-            if (i > 0) Ecart.vSm,
-            lignes[i],
-          ],
+          PanneauOffreRemplacement(
+            offre: offre,
+            date: dateLisible(offre.debut),
+            heureLocale: true,
+          ),
           if (attente case final AttenteRemplacement a) ...<Widget>[
             Ecart.vLg,
             AttentePriorite(
@@ -716,10 +712,6 @@ class _CartePrise extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
-    final List<LigneCleValeur> lignes = lignesRemplacement(
-      offre,
-      date: dateLisible(offre.debut),
-    );
     return AppCard(
       key: ValueKey<String>('remplacement-pris-${offre.seanceId}'),
       entete: OverflowBar(
@@ -761,10 +753,11 @@ class _CartePrise extends StatelessWidget {
             Ecart.vLg,
           ],
           // Le nom est deja le titre de la carte.
-          for (int i = 1; i < lignes.length; i++) ...<Widget>[
-            if (i > 1) Ecart.vSm,
-            lignes[i],
-          ],
+          PanneauOffreRemplacement(
+            offre: offre,
+            date: dateLisible(offre.debut),
+            avecClasse: false,
+          ),
         ],
       ),
     );
