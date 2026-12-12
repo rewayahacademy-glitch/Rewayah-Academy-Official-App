@@ -36,7 +36,6 @@ void main() {
                 maintenantServeurUtc: null,
                 maintenantAppareilUtc: appareil,
               ),
-              compact: true,
               onRecharger: () => recharges++,
             ),
           ),

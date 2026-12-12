@@ -31,8 +31,17 @@ class BlocHistoriqueSeances extends ConsumerWidget {
     this.lignesMax = 6,
     this.avecTitre = true,
     this.seulementPoints = false,
+    this.ecartAvant,
+    this.ecartApres = Ecart.vXl,
     super.key,
   });
+
+  /// Un ecart pose au-dessus du bloc, seulement quand il rend quelque chose
+  /// (pas de vide quand il n'y a rien a montrer).
+  final Widget? ecartAvant;
+
+  /// L'ecart sous le bloc (24 par defaut).
+  final Widget ecartApres;
 
   /// L'eleve ; nul : la personne connectee (son profil eleve).
   final String? eleveId;
@@ -158,16 +167,15 @@ class BlocHistoriqueSeances extends ConsumerWidget {
         ];
       }
     }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (avecTitre) SectionHeader(titre: h.titre),
-          GroupeReglages(key: cle, lignes: lignes),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        ?ecartAvant,
+        if (avecTitre) SectionHeader(titre: h.titre),
+        GroupeReglages(key: cle, lignes: lignes),
+        ecartApres,
+      ],
     );
   }
 }

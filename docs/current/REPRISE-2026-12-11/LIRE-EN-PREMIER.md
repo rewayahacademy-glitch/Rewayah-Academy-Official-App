@@ -225,6 +225,27 @@ thème, encres adaptées au thème de celui qui regarde) ; #912 ce fichier.
   téléphone et à la tablette, dans « Plus », et sur iPad en paysage, en tête de sa Bibliothèque. Sur ordinateur,
   rien ne change. Le basculement réel n'est prouvé qu'avec un faux moteur, jamais sur un vrai iPad.
 - **Tranché par le pilote le 12/12 : bouton « Changer de caméra » à côté de la caméra, téléphone et tablette** (lot SALLE-CONFORT-ELEVE, élève seulement, caméra ouverte, iOS et Android ; rien sur ordinateur ; l'Interface guidée n'est pas touchée). Le basculement réel n'est prouvé qu'avec un faux moteur.
+- **Fusionné l'après-midi du 12/12, donc en production, non vu par le directeur** :
+  - #921 (finitions de la coquille), #922 (caméra), #923 (ce fichier, et le mot de passe de la direction effacé) ;
+  - #924 (le retour d'un fil ouvert depuis une page ramène à cette page, via `?retour=`, pour la famille,
+    l'enseignant et le candidat ; l'onglet Messages reste allumé) ;
+  - #925 (salle : la loupe sur tablette ne coupe plus le haut de la page, l'orange du surligneur est vif en sombre, le
+    contour de la languette est visible en sombre) ;
+  - ÉCARTS-MAQUETTES de l'enseignant : #926 « Aujourd'hui », #927 dossier de classe (`FicheGroupePage`). Les lignes
+    de maquette sans donnée serveur sont listées « dépend d'un lot serveur » dans le `LIRE.md` de chaque capture.
+- **Tranché par le pilote le 12/12 (directeur : « il faut arbitrer, penser à l'utilisateur final »)** :
+  - la languette de la vignette rangée reste toujours visible (lot SALLE-CONFORT-ELEVE) ;
+  - pas de rangée de raccourcis dans le dossier de classe : la page est courte, une navigation de plus encombrerait.
+- **Règle du pilote (directeur, 12/12)** : ne plus poser de question au directeur sur un choix d'interface ; arbitrer
+  pour le confort de l'utilisateur final et l'écrire ici.
+- **Défaut ouvert** : le dossier de classe en sombre, le bandeau teinté se distingue peu de la page.
+- **Piège des agents** : dans un worktree, `flutter test` lit le `lib/` du dépôt racine tant que `flutter pub get
+  --offline` n'a pas été lancé dans le worktree (captures « après » identiques aux « avant »). Ce `pub get` modifie
+  `pubspec.lock` : à restaurer avant chaque commit. Simuler une plateforme : `variant: TargetPlatformVariant.only`,
+  jamais `debugDefaultTargetPlatformOverride` avec `addTearDown`.
+- **Scénario SQL dépendant de l'heure** : `scenarios_suivi_attente.sql` échouait le samedi entre 14 h et 15 h UTC
+  (une séance « maintenant + 3 jours » chevauchait une classe du même enseignant) ; corrigé dans #922. Le garde-fou
+  refuse de relancer un job : il faut corriger la cause.
 
 ### Sécurité de la connexion de la direction (constats en production du 12/12, lecture seule, demande du directeur)
 **Ce qui est faux** : le directeur pense que le compte de la direction ne se connecte qu'avec Google. Il a aussi une
