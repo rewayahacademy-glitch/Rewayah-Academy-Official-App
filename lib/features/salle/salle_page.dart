@@ -224,6 +224,27 @@ class SallePage extends ConsumerStatefulWidget {
   /// commence par `/`, jamais une adresse externe.
   final String? retour;
 
+  /// PARTAGE-GENERIQUE : la page [support] rendue par le lecteur de son
+  /// support, ou l'etat « ce support ne peut pas encore s'afficher ici ».
+  static Widget pageDuSupport(
+    BuildContext context,
+    List<SupportDeSalle> connus,
+    SupportPageFixe support,
+  ) {
+    for (final SupportDeSalle s in connus) {
+      if (s.id == support.id && s.version == support.version) {
+        // PAGES-FLUIDES (directeur, 12/11/2026) : le meme fondu court que
+        // la page du Coran au changement de page ; rien sous « reduire les
+        // animations » (`FonduAuChangement`).
+        return FonduAuChangement(
+          cle: '${support.id}:${support.page}',
+          child: s.page(context, support.page),
+        );
+      }
+    }
+    return const SupportIllisibleIci();
+  }
+
   /// La page du Coran que l'eleve lit en salle (D9).
   static const Key pageEleveKey = ValueKey<String>('salle-page-eleve');
 
@@ -3289,25 +3310,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   }
 
   /// PARTAGE-GENERIQUE : la page [support] rendue par le lecteur de son
-  /// support, ou l'etat « ce support ne peut pas encore s'afficher ici ».
+  /// support ([SallePage.pageDuSupport]).
   static Widget _pageDuSupport(
     BuildContext context,
     List<SupportDeSalle> connus,
     SupportPageFixe support,
-  ) {
-    for (final SupportDeSalle s in connus) {
-      if (s.id == support.id && s.version == support.version) {
-        // PAGES-FLUIDES (directeur, 12/11/2026) : le meme fondu court que
-        // la page du Coran au changement de page ; rien sous « reduire les
-        // animations » (`FonduAuChangement`).
-        return FonduAuChangement(
-          cle: '${support.id}:${support.page}',
-          child: s.page(context, support.page),
-        );
-      }
-    }
-    return const SupportIllisibleIci();
-  }
+  ) => SallePage.pageDuSupport(context, connus, support);
 
   /// PARTAGE-GENERIQUE : la page retenue du support [id] pour la Classe :
   /// celle de cet appareil d'abord, sinon celle du serveur.

@@ -1182,6 +1182,10 @@ abstract final class AppCouleursEntree {
 /// du tableau, mesure en test (`test/theme/nuancier_trait_test.dart`).
 abstract final class AppNuancierTrait {
   static const AppInkColor noir = AppInkColor(Color(0xFF1F1F24));
+
+  /// Le trait neutre de l'enseignant (SALLE-ELEVE, 12/12/2026) : un ardoise
+  /// sombre, lisible sur la page claire, distinct du noir du nuancier.
+  static const AppInkColor ardoise = AppInkColor(Color(0xFF3A3A4A));
   static const AppInkColor bleu = AppInkColor(Color(0xFF1F5BD6));
   static const AppInkColor turquoise = AppInkColor(Color(0xFF00756A));
   static const AppInkColor orange = AppInkColor(Color(0xFFB83E0B));

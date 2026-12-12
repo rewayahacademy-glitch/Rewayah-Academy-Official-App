@@ -35,6 +35,11 @@ import '../../core/widgets/entete_page.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
+import '../salle/salle_page.dart' show SallePage;
+import '../salle_enseignant/page_coran_salle.dart';
+import '../salle_enseignant/presentation_coran.dart'
+    show contenuPresenteProvider;
+import '../salle_seance/lecteur_support.dart';
 import 'choix_entree_observation.dart';
 import 'contexte_salle_observation.dart';
 import 'explication_premiere_visite.dart';
@@ -972,10 +977,36 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
       // ouverte, et un cadre noir dirait « panne » la ou il faut lire « pas
       // d'image ».
       videoEnfant: vue.mediaEnfantOuvert ? _video(vue.monEnfant) : null,
+      // SALLE-ELEVE : le parent voit ce que voit l'eleve, en lecture seule
+      // (le meme flux que la salle de l'eleve).
+      supportPartage: _supportPartage(),
       budgetIncertain: etat.budgetIncertain,
       videoIndisponible: _salleIndisponible,
       // O1 : la direction regarde sans etre vue, sans quota de parent.
       parent: ref.read(sessionProvider).observeEnFamille,
+    );
+  }
+
+  /// Le support que l'enseignant presente, tel que l'eleve le lit : le Coran
+  /// par sa page, un autre support par son lecteur. `null` : rien n'est
+  /// presente (le panneau garde sa ligne discrete). Aucune commande.
+  Widget? _supportPartage() {
+    final ContenuPresente? contenu = ref.watch(contenuPresenteProvider).value;
+    if (contenu == null) {
+      return null;
+    }
+    if (contenu.estCoran) {
+      return PageCoranSalle(
+        numero: contenu.page,
+        surCarte: true,
+        pourEleve: true,
+      );
+    }
+    final List<SupportDeSalle> connus = ref.watch(supportsDeSalleProvider);
+    return SallePage.pageDuSupport(
+      context,
+      connus,
+      supportPresenteDe(contenu, connus),
     );
   }
 
