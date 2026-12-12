@@ -330,6 +330,9 @@ PlanFil? planFilPour(SessionState session) {
   }
   final Map<String, String> racines = <String, String>{
     for (final Destination d in destinations) d.chemin: d.libelle,
+    // ONGLETS-FAMILLE : le Foyer a quitte la barre du tuteur (branche cachee,
+    // rangee dans Compte) mais reste une page de premier niveau pour le fil.
+    if (role == AppRole.guardian) Routes.tuteurFoyer: t.nav.tuteur.foyer,
     // ESPACE-APPRENDRE (lot 5) : le lecteur du Coran vit dans la branche
     // Apprendre (la barre y allume Apprendre) ; il reste une page de premier
     // niveau, comme quand il etait lui-meme la destination : pas de fil.

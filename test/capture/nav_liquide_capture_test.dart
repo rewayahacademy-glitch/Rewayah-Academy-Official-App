@@ -67,7 +67,7 @@ void main() {
         await stabiliser(tester);
         await tester.tap(
           find.bySemanticsLabel(
-            cercle ? t.nav.tuteur.compte : t.nav.tuteur.historique,
+            cercle ? t.nav.tuteur.compte : t.nav.tuteur.suivi,
           ),
         );
         await tester.pump();

@@ -9,6 +9,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/apparition_douce.dart';
 import '../../core/router/billet_salle.dart';
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
@@ -274,7 +275,11 @@ class _CarteMission extends StatelessWidget {
       Routes.salle,
       // Le billet passe par `extra`, jamais par l'URL (ADR-005) ; le serveur
       // reste seul juge de l'entree (BR-1).
-      extra: BilletSalle(sessionId: mission.seanceId, emisA: DateTime.now()),
+      extra: BilletSalle(
+        sessionId: mission.seanceId,
+        emisA: DateTime.now(),
+        retour: cheminCourant(routeur),
+      ),
     );
   }
 

@@ -667,7 +667,9 @@ class _EtatPageMadina15 extends State<PageMadina15> {
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: ColoredBox(
-          color: palette.surfaceCanvas.background,
+          // SALLE-BIBLIOTHEQUE (directeur, 12/12/2026) : la page est la plus
+          // claire de l'ecran, jamais un gris sous les panneaux.
+          color: palette.surfaceRaised.background,
           child: widget.hauteur == null
               ? Center(child: composee)
               : SizedBox(

@@ -60,8 +60,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.teintesIdentite,
     required this.accentsProfil,
     AppColorPair? surfaceOverlay,
+    AppColorPair? surfaceFondSalle,
     this.pointObligatoireMarque,
-  }) : surfaceOverlay = surfaceOverlay ?? surfaceRaised;
+  }) : surfaceOverlay = surfaceOverlay ?? surfaceRaised,
+       surfaceFondSalle = surfaceFondSalle ?? surfaceCanvas;
 
   /// Le point des champs obligatoires sur la surface de la marque (le violet
   /// de l'entree), quand la couleur d'alerte n'y est pas lisible. Nul hors
@@ -89,6 +91,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     ),
     surfaceOverlay: AppColorPair(
       background: Color(0xFFFFFFFF),
+      onBackground: Color(0xFF110E20),
+    ),
+    surfaceFondSalle: AppColorPair(
+      background: Color(0xFFE3E1E8),
       onBackground: Color(0xFF110E20),
     ),
     surfaceMiseEnAvant: AppColorPair(
@@ -268,6 +274,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final AppColorPair surfaceCanvas;
   final AppColorPair surfaceSunken;
   final AppColorPair surfaceOverlay;
+
+  /// SALLE-BIBLIOTHEQUE (directeur, 12/12/2026) : le fond de la salle, un ton
+  /// sous les panneaux (`surfaceCanvas`) pour que la page du document, la plus
+  /// claire de l'ecran (`surfaceRaised`), ressorte. Clair seulement : en
+  /// sombre il reste le fond actuel (`surfaceCanvas`).
+  final AppColorPair surfaceFondSalle;
 
   /// La carte mise en avant : la seance de l'Accueil desktop, posee un cran
   /// au-dessus de la carte ordinaire. Clair `#F7F5FE`, sombre `#2B2B39`.
@@ -608,6 +620,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     AppColorPair? surfaceCanvas,
     AppColorPair? surfaceSunken,
     AppColorPair? surfaceOverlay,
+    AppColorPair? surfaceFondSalle,
     AppColorPair? surfaceMiseEnAvant,
     AppColorPair? surfaceActionDouce,
     AppColorPair? surfacePrimary,
@@ -641,6 +654,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     surfaceCanvas: surfaceCanvas ?? this.surfaceCanvas,
     surfaceSunken: surfaceSunken ?? this.surfaceSunken,
     surfaceOverlay: surfaceOverlay ?? this.surfaceOverlay,
+    surfaceFondSalle: surfaceFondSalle ?? this.surfaceFondSalle,
     surfaceMiseEnAvant: surfaceMiseEnAvant ?? this.surfaceMiseEnAvant,
     surfaceActionDouce: surfaceActionDouce ?? this.surfaceActionDouce,
     surfacePrimary: surfacePrimary ?? this.surfacePrimary,
@@ -679,6 +693,11 @@ class AppPalette extends ThemeExtension<AppPalette> {
       surfaceRaised: AppColorPair.lerp(surfaceRaised, other.surfaceRaised, t),
       surfaceCanvas: AppColorPair.lerp(surfaceCanvas, other.surfaceCanvas, t),
       surfaceSunken: AppColorPair.lerp(surfaceSunken, other.surfaceSunken, t),
+      surfaceFondSalle: AppColorPair.lerp(
+        surfaceFondSalle,
+        other.surfaceFondSalle,
+        t,
+      ),
       surfaceOverlay: AppColorPair.lerp(
         surfaceOverlay,
         other.surfaceOverlay,
@@ -1163,6 +1182,10 @@ abstract final class AppCouleursEntree {
 /// du tableau, mesure en test (`test/theme/nuancier_trait_test.dart`).
 abstract final class AppNuancierTrait {
   static const AppInkColor noir = AppInkColor(Color(0xFF1F1F24));
+
+  /// Le trait neutre de l'enseignant (SALLE-ELEVE, 12/12/2026) : un ardoise
+  /// sombre, lisible sur la page claire, distinct du noir du nuancier.
+  static const AppInkColor ardoise = AppInkColor(Color(0xFF3A3A4A));
   static const AppInkColor bleu = AppInkColor(Color(0xFF1F5BD6));
   static const AppInkColor turquoise = AppInkColor(Color(0xFF00756A));
   static const AppInkColor orange = AppInkColor(Color(0xFFB83E0B));

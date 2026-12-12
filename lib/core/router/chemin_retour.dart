@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+
 import 'routes.dart';
 
 /// Les destinations qu'un parametre `retour` ne designe jamais.
@@ -85,3 +87,10 @@ String? cheminRetourValide(String? brut) {
   }
   return brut;
 }
+
+/// L'adresse ou l'on est, valide comme destination de retour (SALF-03) : ce
+/// que chaque entree en salle passe dans `BilletSalle.retour`, pour que
+/// « Quitter » ramene la ou la personne etait. `null` quand l'adresse n'est
+/// pas un retour permis (la salle elle-meme, par exemple).
+String? cheminCourant(GoRouter routeur) =>
+    cheminRetourValide(routeur.routeInformationProvider.value.uri.toString());

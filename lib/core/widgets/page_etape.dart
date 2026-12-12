@@ -55,6 +55,7 @@ class PageEtape extends StatelessWidget {
     this.action,
     this.defilante = true,
     this.colonneLarge = false,
+    this.actionFixe = false,
     this.bandeauHorsLigne = const OfflineBanner(),
   }) : assert(total > 0 && numero >= 1 && numero <= total, 'etape hors borne');
 
@@ -83,6 +84,12 @@ class PageEtape extends StatelessWidget {
   /// Faux quand le contenu gere son propre defilement.
   final bool defilante;
 
+  /// Directeur, 12/12/2026 (parcours de la demande de creneau) : l'action est
+  /// posee **en permanence en bas de l'ecran**, hors du defilement ; le
+  /// contenu defile au-dessus et garde sa fin visible. Par defaut, l'action
+  /// suit le contenu (SANS-BARRE-FIXE).
+  final bool actionFixe;
+
   /// La largeur maximale de la colonne d'etape (rangee, contenu, action).
   /// La largeur de lecture d'une tache focalisee : environ 68 caracteres de
   /// texte courant, celle de la colonne de l'ajout d'un profil eleve.
@@ -97,6 +104,9 @@ class PageEtape extends StatelessWidget {
 
   /// La cle de la colonne bornee du contenu (mesuree par les tests).
   static const Key colonneKey = ValueKey<String>('page-etape-colonne');
+
+  /// La cle de la barre d'action fixe (tests).
+  static const Key zoneActionFixeKey = ValueKey<String>('page-etape-fixe');
 
   /// La cle du bloc d'action borne (mesure par les tests).
   static const Key actionKey = ValueKey<String>('page-etape-action');
@@ -140,10 +150,25 @@ class PageEtape extends StatelessWidget {
           onQuitter: onQuitter,
         ),
       ),
-      actions: zoneAction,
-      defilante: defilante,
+      actions: actionFixe && zoneAction != null
+          ? Padding(
+              key: zoneActionFixeKey,
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: zoneAction,
+            )
+          : zoneAction,
+      defilante: defilante && !actionFixe,
       bandeauHorsLigne: bandeauHorsLigne,
-      child: _ColonneEtape(largeur: largeur, cle: colonneKey, child: child),
+      child: actionFixe
+          ? SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+              child: _ColonneEtape(
+                largeur: largeur,
+                cle: colonneKey,
+                child: child,
+              ),
+            )
+          : _ColonneEtape(largeur: largeur, cle: colonneKey, child: child),
     );
   }
 }

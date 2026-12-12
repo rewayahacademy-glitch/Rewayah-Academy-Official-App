@@ -30,7 +30,6 @@ import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
 import 'package:rewayah_academy/core/widgets/commande_salle.dart'
     show TonTuileSalle, TuileCommandeSalle;
 import 'package:rewayah_academy/features/salle/salle_page.dart';
-import 'package:rewayah_academy/features/salle_enseignant/partage_support.dart';
 import 'package:rewayah_academy/features/salle_seance/barre_outils_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/dock_seance.dart'
     show BoutonPlusAppel;
@@ -207,6 +206,9 @@ bool _carte(Widget w) {
       cle.value.startsWith('bibliotheque-support-');
 }
 
+/// SALF-01 : la ligne du geste du partage, dans les commandes du bureau.
+const Key _geste = ValueKey<String>('tiroir-geste-partage');
+
 void main() {
   // Les vraies polices seulement pour les captures.
   setUpAll(() async {
@@ -328,13 +330,13 @@ void main() {
     }
 
     // SALLE-UN-SEUL-CORPS : le Coran est en tete de l'etagere ; le toucher
-    // l'ouvre a la page que la classe voit ; la capsule le dit et porte
-    // « Cacher ».
+    // l'ouvre a la page que la classe voit ; l'ile le dit, « Cacher » est
+    // une ligne des commandes (SALF-01).
     await tester.tap(
       find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(CapsulePartage.cle), findsOneWidget);
+    expect(find.byKey(_geste), findsOneWidget);
     verifierUnSeulBoutonPlein(tester);
     if (dossierCapture != null) {
       await capturerVue(tester, 'salle-1440-bibliotheque-depliee');
@@ -354,6 +356,63 @@ void main() {
     if (dossierCapture != null) {
       await capturerVue(tester, 'salle-1440-barre-outils');
     }
+  });
+
+  group('SALF-01 : la pilule du partage quitte la page', () {
+    for (final Size taille in const <Size>[Size(1280, 800), Size(1440, 900)]) {
+      testWidgets('SALF-01a, c ${taille.width.toInt()} : aucune pilule ; '
+          'l ile dit la page ; le geste est dans les commandes', (
+        WidgetTester tester,
+      ) async {
+        await _monter(tester, taille: taille);
+        await tester.tap(
+          find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
+        );
+        await tester.pumpAndSettle();
+        // a : plus de pilule posee sur la page.
+        expect(
+          find.byKey(const ValueKey<String>('salle-capsule-partage')),
+          findsNothing,
+        );
+        // b (NON FAIT dans l'ile, voir la PR) : la phrase est sous le titre
+        // du document ouvert, dans la Bibliotheque.
+        expect(find.text(t.salle.etagere.classeVoit(page: 42)), findsOneWidget);
+        // c : la ligne du geste, qui cache.
+        final Finder ligne = find.byKey(_geste);
+        expect(ligne, findsOneWidget);
+        expect(
+          find.descendant(
+            of: ligne,
+            matching: find.text(t.salle.etagere.cacherPage),
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(ligne);
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(
+            of: find.byKey(_geste),
+            matching: find.text(t.salle.etagere.montrerPage),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('SALF-01d : pour moi seul, la ligne dit « Partager »', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, taille: const Size(1280, 800));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(_geste));
+      await tester.pumpAndSettle();
+      expect(find.byKey(_geste), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   // K-56 (pilote, 26/10/2026) : la page presentee en erreur garde

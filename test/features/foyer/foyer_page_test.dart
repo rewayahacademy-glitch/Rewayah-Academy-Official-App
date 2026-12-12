@@ -127,12 +127,12 @@ Future<GoRouter> _monter(
 
 /// Touche l'onglet Foyer de la barre basse (telephone).
 Future<void> _ouvrirFoyerParLaBarre(WidgetTester tester) async {
-  await tester.tap(
-    find.descendant(
-      of: find.byKey(NavShell.barreBasseKey),
-      matching: find.bySemanticsLabel(t.nav.tuteur.foyer),
-    ),
-  );
+  // ONGLETS-FAMILLE : le Foyer n'est plus dans la barre ; on y va par
+  // l'adresse (la ligne des profils du Compte est prouvee dans
+  // `test/router/navigation_test.dart`).
+  GoRouter.of(tester.element(find.byType(NavShell).first))
+      .go(Routes.tuteurFoyer);
+  await stabiliser(tester);
   await stabiliser(tester);
 }
 
@@ -1030,7 +1030,8 @@ void main() {
       );
       expect(find.byKey(NavShell.barreBasseKey), findsNothing);
 
-      await _toucher(tester, find.text(t.nav.tuteur.foyer).first);
+      routeur.go(Routes.tuteurFoyer);
+      await stabiliser(tester);
       expect(lieu(routeur), Routes.tuteurFoyer);
 
       final Rect membres = tester.getRect(find.byKey(FoyerPage.membresKey));

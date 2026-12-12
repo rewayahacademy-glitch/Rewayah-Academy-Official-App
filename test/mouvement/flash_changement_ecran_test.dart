@@ -135,7 +135,7 @@ void main() {
       find.byType(MaterialApp),
     );
     final List<String> constats = <String>[];
-    for (final String onglet in <String>['Foyer', 'Historique', 'Accueil']) {
+    for (final String onglet in <String>['Messages', 'Suivi', 'Accueil']) {
       await tester.tap(find.text(onglet).first);
       for (int frame = 0; frame < 20; frame++) {
         await tester.pump(const Duration(milliseconds: 16));

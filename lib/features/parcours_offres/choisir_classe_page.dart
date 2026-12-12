@@ -39,6 +39,7 @@ import '../../core/offres/service_offres.dart';
 import '../../core/offres/vitrine.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -54,7 +55,10 @@ import '../../core/widgets/page_etape.dart';
 import '../../core/widgets/page_parcours.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
+import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
 import '../foyer/photo_eleve.dart';
+import '../nos_enseignants/routes_nos_enseignants.dart'
+    show RoutesNosEnseignants;
 import 'brouillon_vitrine.dart';
 import 'libelles_vitrine.dart';
 import 'vitrine_carte.dart';
@@ -212,20 +216,10 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         b.copie(pile: <EtapeVitrine>[...b.pile.take(b.pile.length - 1), e]),
   );
 
-  /// Retour : un pas en arriere, reponses gardees. Aux jours, retire le
-  /// dernier jour choisi ; a la premiere etape, l'Accueil.
+  /// Retour : un pas en arriere, reponses gardees (les jours choisis aussi) ;
+  /// a la premiere etape, l'Accueil.
   void _retour() {
     final BrouillonVitrine b = _amorce(_b);
-    if (b.courante == EtapeVitrine.jours && b.jours.isNotEmpty) {
-      _changer(
-        (BrouillonVitrine x) => x.copie(
-          jours: x.jours.sublist(0, x.jours.length - 1),
-          choisie: null,
-          curseurs: const <String>[],
-        ),
-      );
-      return;
-    }
     // Le genre, une fois confirme par le serveur, ne se redemande pas : le
     // pas d'avant est alors l'Accueil.
     final SujetVitrine? s = _sujet;
@@ -293,18 +287,18 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     }
   }
 
-  void _choisirJour(int jour) => _changer((BrouillonVitrine b) {
-    if (b.jours.contains(jour) || b.jours.length >= 3) return b;
-    final List<int> jours = <int>[...b.jours, jour];
-    return b.copie(
-      jours: jours,
-      choisie: null,
-      curseurs: const <String>[],
-      // Au troisieme jour, l'heure s'ouvre seule.
-      pile: jours.length == 3
-          ? <EtapeVitrine>[...b.pile, EtapeVitrine.heure]
-          : null,
-    );
+  /// Un jour touche s'ajoute (dans l'ordre du choix) ou se retire ; jamais
+  /// de passage automatique (directeur, 12/12/2026) : « Continuer » avance.
+  void _basculerJour(Set<String> valeurs) => _changer((BrouillonVitrine b) {
+    final List<int> jours = <int>[
+      for (final int j in b.jours)
+        if (valeurs.contains('$j')) j,
+      for (final String v in valeurs)
+        if (!b.jours.contains(int.parse(v)) &&
+            b.jours.where((int j) => valeurs.contains('$j')).length < 3)
+          int.parse(v),
+    ].take(3).toList();
+    return b.copie(jours: jours, choisie: null, curseurs: const <String>[]);
   });
 
   /// Apres le choix d'une place : la photo si elle manque, sinon verifier.
@@ -313,6 +307,20 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         s.prerequis.contains(PrerequisVitrine.photoManquante) &&
         eleve?.cleAvatar == null;
     _aller(photo ? EtapeVitrine.photo : EtapeVitrine.verifier);
+  }
+
+  /// Le suivi de la demande qui vient d'etre envoyee, relu au serveur.
+  Future<SuiviAttente?> _lireSuivi() async {
+    try {
+      final List<SuiviAttente> suivis = await ref.refresh(
+        suivisAttenteProvider.future,
+      );
+      return suivis
+          .where((SuiviAttente x) => x.eleveId == widget.eleveId && !x.close)
+          .firstOrNull;
+    } on Object {
+      return null;
+    }
   }
 
   Future<void> _envoyer(CarteVitrine carte, String prenom) async {
@@ -333,9 +341,11 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       if (choix.reussi) {
         // INSCRIPTION-MESURE : une place est choisie (aucune donnee de l'eleve).
         ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.creneauChoisi);
-        ref
-          ..invalidate(parcoursFoyerProvider)
-          ..invalidate(suivisAttenteProvider);
+        ref.invalidate(parcoursFoyerProvider);
+        // La demande envoyee s'ouvre tout de suite sur son suivi (directeur,
+        // 12/12/2026) ; la page « Demande envoyee » ne sert que de repli.
+        final SuiviAttente? suivi = await _lireSuivi();
+        if (!mounted) return;
         _changer(
           (BrouillonVitrine b) => b.copie(
             cle: const Uuid().v4(),
@@ -343,6 +353,15 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
           ),
         );
         widget.onChoisi?.call();
+        if (suivi != null) {
+          final CheminsAttente chemins = widget.soi
+              ? CheminsAttente.adulte
+              : CheminsAttente.tuteur;
+          unawaited(
+            GoRouter.of(context)
+                .pushReplacement(chemins.detail(suivi.demandeId)),
+          );
+        }
         return;
       }
       final RefusChoixVitrine refus = choix.refus!;
@@ -542,6 +561,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     final String? genre = c.b.genre;
     return PageParcours(
       numero: c.numero,
+      actionFixe: true,
       total: c.total,
       question: c.soi
           ? t.vitrine.genreQuestionSoi
@@ -584,24 +604,19 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
 
   Widget _pageJours(_Contexte c) {
     final List<int> jours = c.b.jours;
-    final int rang = jours.length.clamp(0, 3);
+    final int reste = 3 - jours.length;
     final TextTheme textes = Theme.of(context).textTheme;
-    final AppPalette palette = AppPalette.of(context);
     return PageParcours(
       numero: c.numero,
+      actionFixe: true,
       total: c.total,
-      question: switch (rang) {
-        0 => t.vitrine.jours1,
-        1 => t.vitrine.jours2,
-        2 => t.vitrine.jours3,
-        _ => t.vitrine.joursPrets,
-      },
+      question: t.vitrine.jours1,
       explication: c.soi
           ? t.vitrine.joursRaisonSoi
           : t.vitrine.joursRaison(prenom: c.prenom),
       libelleAction: t.commun.continuer,
-      onAction: rang == 3 ? () => _aller(EtapeVitrine.heure) : null,
-      pourquoiInactif: t.vitrine.joursAttente,
+      onAction: reste == 0 ? () => _aller(EtapeVitrine.heure) : null,
+      pourquoiInactif: t.vitrine.joursAttente(n: reste),
       onRetour: _retour,
       onQuitter: _quitter,
       enfant: Column(
@@ -618,41 +633,31 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
                 style: textes.titleMedium,
               ),
             ),
-            Ecart.vXs,
-            Text(
-              t.vitrine.joursRetour,
-              style: palette.inkMuted.applyTo(
-                textes.bodySmall ?? const TextStyle(),
-              ),
-            ),
             Ecart.vXl,
           ],
-          if (rang < 3)
-            ChoiceCardGroup(
-              key: ValueKey<String>('vitrine-jours-$rang'),
-              compacte: true,
-              autoriserSaisieLibre: false,
-              options: <OptionChoix>[
-                for (int j = 1; j <= 7; j++)
-                  OptionChoix(
-                    valeur: '$j',
-                    libelle: libelleJourVitrine(j),
-                    disponible: !jours.contains(j),
-                    raisonIndisponible: t.vitrine.jourDejaChoisi,
-                    // VT-CARTES-E (directeur, 01/12/2026 : « adopte un signe
-                    // qui montre vraiment que c'est indispo ») : un jour pris
-                    // est en sourdine, porte une coche et son rang.
-                    dejaPris: jours.contains(j)
-                        ? rangCourt(jours.indexOf(j))
-                        : null,
-                    cle: ValueKey<String>('vitrine-jour-$j'),
-                  ),
-              ],
-              onChange: (ReponseChoix r) {
-                final String? v = r.valeurs.firstOrNull;
-                if (v != null) _choisirJour(int.parse(v));
-              },
+          // Les sept jours restent visibles et modifiables : on touche un
+          // jour pour le choisir, on le retouche pour le retirer.
+          ChoiceCardGroup(
+            key: ValueKey<String>('vitrine-jours-${jours.join('-')}'),
+            compacte: true,
+            selectionMultiple: true,
+            indicationMultiple: false,
+            autoriserSaisieLibre: false,
+            valeurInitiale: ReponseChoix(
+              valeurs: <String>{for (final int j in jours) '$j'},
             ),
+            options: <OptionChoix>[
+              for (int j = 1; j <= 7; j++)
+                OptionChoix(
+                  valeur: '$j',
+                  libelle: libelleJourVitrine(j),
+                  disponible: reste > 0 || jours.contains(j),
+                  raisonIndisponible: t.vitrine.joursMax,
+                  cle: ValueKey<String>('vitrine-jour-$j'),
+                ),
+            ],
+            onChange: (ReponseChoix r) => _basculerJour(r.valeurs),
+          ),
         ],
       ),
     );
@@ -662,6 +667,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
 
   Widget _pageHeure(_Contexte c) => PageParcours(
     numero: c.numero,
+    actionFixe: true,
     total: c.total,
     question: t.vitrine.heureQuestion,
     explication: t.vitrine.heureRaison(
@@ -775,6 +781,33 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     ].where((String x) => x.isNotEmpty).join(' · ');
   }
 
+  /// LIEN-NOS-ENSEIGNANTS : « Nos enseignants » par-dessus le parcours (push,
+  /// jamais go : le retour depile et retrouve la carte choisie et le
+  /// brouillon). Le genre de la classe est pose quand la carte le connait.
+  void _ouvrirEnseignants(CarteVitrine carte) {
+    final String? genre = switch (carte.cote) {
+      CoteVitrine.filles || CoteVitrine.femmes => 'female',
+      CoteVitrine.garcons || CoteVitrine.hommes => 'male',
+      _ => null,
+    };
+    final bool tuteur = (adresseRouteurSur(context)?.path ?? '').startsWith(
+      Routes.tuteurAccueil,
+    );
+    final String base = tuteur
+        ? RoutesNosEnseignants.listeTuteur
+        : RoutesNosEnseignants.liste;
+    unawaited(
+      GoRouter.of(context).push(
+        genre == null
+            ? base
+            : Uri(
+                path: base,
+                queryParameters: <String, String>{'genre': genre},
+              ).toString(),
+      ),
+    );
+  }
+
   Widget _pageListe(
     _Contexte c, {
     required String question,
@@ -789,6 +822,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         cartes.any((CarteVitrine k) => k.jeton == choisie.jeton);
     return PageParcours(
       numero: c.numero,
+      actionFixe: true,
       total: c.total,
       colonneLarge: true,
       question: question,
@@ -815,6 +849,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
             adulte: c.sujet.typePublic == 'adulte',
             onChoisir: (CarteVitrine k) =>
                 _changer((BrouillonVitrine b) => b.copie(choisie: k)),
+            ouvrirEnseignants: _ouvrirEnseignants,
           ),
           if (apres != null) ...<Widget>[Ecart.vLg, apres],
           if (cartes.isEmpty)
@@ -846,6 +881,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     if (cartes.isEmpty) {
       return PageParcours(
         numero: c.numero,
+        actionFixe: true,
         total: c.total,
         question: c.soi
             ? t.vitrine.placesTitreSoi
@@ -964,6 +1000,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     final bool lu = ref.watch(elevesDuFoyerProvider).hasValue;
     return PageParcours(
       numero: c.numero,
+      actionFixe: true,
       total: c.total,
       question: c.soi
           ? t.vitrine.photoQuestionSoi
@@ -1014,6 +1051,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         : t.vitrine.publicDe(public: public, tranche: tranche);
     return PageParcours(
       numero: c.numero,
+      actionFixe: true,
       total: c.total,
       question: t.vitrine.verifierQuestion,
       explication: t.vitrine.verifierRaison,
@@ -1065,6 +1103,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     final CarteVitrine? carte = c.b.choisie;
     return PageParcours(
       numero: c.total,
+      actionFixe: true,
       total: c.total,
       question: t.vitrine.envoyeeTitre,
       explication: t.vitrine.envoyeeDetail,

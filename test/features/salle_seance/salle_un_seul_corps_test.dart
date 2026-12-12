@@ -24,7 +24,6 @@ import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/core/widgets/commande_salle.dart';
 import 'package:rewayah_academy/features/salle/scene_pause.dart';
-import 'package:rewayah_academy/features/salle_enseignant/partage_support.dart';
 import 'package:rewayah_academy/features/salle_seance/dock_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
 import 'package:rewayah_academy/features/salle_seance/relais_salle.dart';
@@ -314,7 +313,10 @@ void main() {
     WidgetTester tester,
   ) async {
     await monterScene(tester, role: 'teacher');
-    expect(find.byKey(CapsulePartage.cle), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('salle-capsule-partage')),
+      findsNothing,
+    );
     await _attendre(tester);
     await _toucherPage(tester);
     final Finder phrase = find.descendant(
@@ -338,7 +340,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 800));
     // La classe ne voit plus la page : l'ile le dit.
     expect(find.text(t.salle.partage.cache), findsWidgets);
-    expect(find.byKey(CapsulePartage.cle), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('salle-capsule-partage')),
+      findsNothing,
+    );
   });
 
   for (final ThemeMode theme in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {

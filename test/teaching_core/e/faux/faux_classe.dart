@@ -135,6 +135,9 @@ class FauxMoteurClasse implements VideoSessionProvider {
   /// Publie une qualite de lien.
   void publierQualite(QualiteLien lien) => _qualite.add(lien);
 
+  /// Ce que l'enseignant presente (SALLE-ELEVE : ce que voit le parent).
+  void publierContenu(ContenuPresente contenu) => _contenus.add(contenu);
+
   @override
   EtatSalle get etatCourant => _etat;
 

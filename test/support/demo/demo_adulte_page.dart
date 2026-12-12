@@ -1625,8 +1625,9 @@ class CoquilleAdulteDemo extends StatelessWidget {
       child: RepereDemonstration(
         child: NavShell(
           destinations: destinations,
+          // ONGLETS-FAMILLE : le Foyer est range dans Compte, qui s'allume.
           indexActif: destinations.indexWhere(
-            (Destination d) => d.chemin == Routes.tuteurFoyer,
+            (Destination d) => d.chemin == Routes.tuteurCompte,
           ),
           onAller: (String chemin) => context.go(
             _adresse(switch (chemin) {

@@ -313,7 +313,7 @@ void main() {
       await _toucher(tester, find.byKey(FinancesElevePage.mouvementsKey));
       expect(lieu(routeur), _chemin(_mariam));
       expect(find.byType(MouvementsElevePage), findsOneWidget);
-      expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 1);
+      expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 3);
       verifierUnSeulBoutonPlein(tester);
 
       await _toucher(tester, find.byType(DisqueRetour));

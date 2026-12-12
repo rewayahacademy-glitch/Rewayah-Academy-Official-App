@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 import '../salle_enseignant/etagere_supports.dart';
 
 export '../salle_enseignant/etagere_supports.dart'
-    show EtatEtagere, SupportBibliotheque;
+    show ActionDocument, EtatEtagere, SupportBibliotheque;
 
 /// La Bibliotheque de la salle, dans son panneau.
 class PanneauBibliothequeSalle extends StatelessWidget {
@@ -23,8 +23,14 @@ class PanneauBibliothequeSalle extends StatelessWidget {
     this.entete = const <Widget>[],
     this.etat = EtatEtagere.pret,
     this.onReessayer,
+    this.idOuvert,
+    this.actionsOuvert = const <ActionDocument>[],
     super.key,
   });
+
+  /// Le document ouvert et ses actions discretes (SALLE-BIBLIOTHEQUE).
+  final String? idOuvert;
+  final List<ActionDocument> actionsOuvert;
 
   final List<SupportBibliotheque> supports;
 
@@ -53,5 +59,7 @@ class PanneauBibliothequeSalle extends StatelessWidget {
     onReessayer: onReessayer,
     onFermer: onFermer,
     entete: entete,
+    idOuvert: idOuvert,
+    actionsOuvert: actionsOuvert,
   );
 }

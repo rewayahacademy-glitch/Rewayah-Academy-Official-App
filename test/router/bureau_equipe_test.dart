@@ -23,7 +23,8 @@ import 'package:rewayah_academy/core/router/redirection.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
-import 'package:rewayah_academy/core/widgets/nav_shell.dart' show PiedComptePanneau;
+import 'package:rewayah_academy/core/widgets/nav_shell.dart'
+    show PiedComptePanneau;
 
 import '../capture/outil_capture.dart';
 import '../support/gestion_eleves/faux_capacites.dart';
@@ -89,7 +90,11 @@ void main() {
         isNull,
       );
       expect(
-        _va(AppRole.teacher, RoutesGestionEleves.elevePour('e-1'), caps: eleves),
+        _va(
+          AppRole.teacher,
+          RoutesGestionEleves.elevePour('e-1'),
+          caps: eleves,
+        ),
         isNull,
       );
       expect(
@@ -197,20 +202,23 @@ void main() {
       );
     });
 
-    test('un parent n\'entre jamais, meme avec des capacites sous les yeux', () {
-      expect(
-        _va(AppRole.guardian, RoutesGestionEleves.eleves, caps: eleves),
-        Routes.accesRefuse,
-      );
-      expect(
-        _va(AppRole.guardian, RoutesGestionEleves.eleves, enLecture: true),
-        Routes.accesRefuse,
-      );
-      expect(
-        _va(AppRole.student, RoutesGestionEleves.eleves, caps: eleves),
-        Routes.racinePour(AppRole.student),
-      );
-    });
+    test(
+      'un parent n\'entre jamais, meme avec des capacites sous les yeux',
+      () {
+        expect(
+          _va(AppRole.guardian, RoutesGestionEleves.eleves, caps: eleves),
+          Routes.accesRefuse,
+        );
+        expect(
+          _va(AppRole.guardian, RoutesGestionEleves.eleves, enLecture: true),
+          Routes.accesRefuse,
+        );
+        expect(
+          _va(AppRole.student, RoutesGestionEleves.eleves, caps: eleves),
+          Routes.racinePour(AppRole.student),
+        );
+      },
+    );
 
     test('la direction et les associes gardent exactement leur regle', () {
       expect(_va(AppRole.admin, RoutesGestionEleves.eleves), isNull);
@@ -284,7 +292,10 @@ void main() {
       ]) {
         expect(find.text(libelle), findsNothing, reason: libelle);
       }
-      expect(find.byKey(const ValueKey<String>('bureau-restreint')), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('bureau-restreint')),
+        findsNothing,
+      );
 
       r.go(RoutesGestionEleves.equipe);
       await tester.pumpAndSettle();

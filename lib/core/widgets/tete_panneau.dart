@@ -33,7 +33,16 @@ class TetePanneau extends StatelessWidget {
     this.marque = false,
     this.clePastille,
     this.cleFermer,
+    this.milieu,
+    this.actions = const <Widget>[],
   });
+
+  /// Pose a la place de la pastille du titre, sur la meme ligne (le champ de
+  /// recherche deplie, SALLE-BIBLIOTHEQUE). `null` : la pastille.
+  final Widget? milieu;
+
+  /// Les actions posees avant la croix (la loupe de recherche).
+  final List<Widget> actions;
 
   /// Le titre du panneau (« Bibliotheque », « Eleves 2/3 »).
   final String titre;
@@ -67,51 +76,54 @@ class TetePanneau extends StatelessWidget {
       child: Row(
         children: <Widget>[
           Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Semantics(
-                header: true,
-                child: DecoratedBox(
-                  key: clePastille,
-                  decoration: surface.decoration(
-                    borderRadius: AppRadius.arrondiFull,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.sm,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        if (marque)
-                          const OrnementMarque(fond: FondLogo.violet)
-                        else if (icone != null)
-                          ExcludeSemantics(
-                            child: IconTheme(
-                              data: IconThemeData(
-                                color: surface.onBackground,
-                                size: AppSpacing.lg,
-                              ),
-                              child: Icon(icone.repos),
-                            ),
-                          ),
-                        if (marque || icone != null) Ecart.hSm,
-                        Flexible(
-                          child: Text(
-                            titre,
-                            style: surface.applyTo(
-                              textes.titleMedium ?? const TextStyle(),
-                            ),
-                          ),
+            child:
+                milieu ??
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Semantics(
+                    header: true,
+                    child: DecoratedBox(
+                      key: clePastille,
+                      decoration: surface.decoration(
+                        borderRadius: AppRadius.arrondiFull,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.sm,
                         ),
-                      ],
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            if (marque)
+                              const OrnementMarque(fond: FondLogo.violet)
+                            else if (icone != null)
+                              ExcludeSemantics(
+                                child: IconTheme(
+                                  data: IconThemeData(
+                                    color: surface.onBackground,
+                                    size: AppSpacing.lg,
+                                  ),
+                                  child: Icon(icone.repos),
+                                ),
+                              ),
+                            if (marque || icone != null) Ecart.hSm,
+                            Flexible(
+                              child: Text(
+                                titre,
+                                style: surface.applyTo(
+                                  textes.titleMedium ?? const TextStyle(),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
           ),
+          ...actions,
           BoutonIcone(
             key: cleFermer,
             icone: AppIcons.fermer,

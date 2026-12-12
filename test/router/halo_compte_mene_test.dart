@@ -184,10 +184,7 @@ void main() {
               destinations: destinations,
               indexActif: 0,
               onAller: allers.add,
-              halo: EtatHaloCompte.nouveau(
-                nombre: 3,
-                chemin: '/notifications',
-              ),
+              halo: EtatHaloCompte.nouveau(nombre: 3, chemin: '/notifications'),
               child: const SizedBox.expand(),
             ),
           ),

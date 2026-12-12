@@ -92,8 +92,8 @@ void main() {
     expect(entree, findsNothing);
     _repereVisible();
     for (final String page in <String>[
-      t.nav.tuteur.foyer,
-      t.nav.tuteur.historique,
+      t.com.socle.lexique.messages,
+      t.nav.tuteur.suivi,
       t.nav.tuteur.compte,
       t.nav.tuteur.accueil,
     ]) {
@@ -157,8 +157,8 @@ void main() {
           await stabiliser(tester);
           for (final (String nom, String libelle) in <(String, String)>[
             ('accueil', t.nav.tuteur.accueil),
-            ('foyer', t.nav.tuteur.foyer),
-            ('historique', t.nav.tuteur.historique),
+            ('messages', t.com.socle.lexique.messages),
+            ('historique', t.nav.tuteur.suivi),
             ('compte', t.nav.tuteur.compte),
           ]) {
             await _allerA(tester, libelle);

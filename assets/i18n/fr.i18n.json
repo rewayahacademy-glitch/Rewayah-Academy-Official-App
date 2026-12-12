@@ -383,7 +383,9 @@
     "activerSon": "Activer le son",
     "vignette": {
       "ranger": "Ranger la vidéo {deNom}",
-      "montrer": "Montrer la vidéo {deNom}"
+      "montrer": "Montrer la vidéo {deNom}",
+      "prise": "Déplacer la vidéo {deNom}",
+      "indication": "Glissez la vidéo où vous voulez, ou vers le bord pour la ranger."
     },
     "reseau": {
       "bon": "Bon réseau",
@@ -447,7 +449,11 @@
       "classeVoit": "La classe voit la page {page}.",
       "ouvrir": "Ouvrir",
       "ouvrirSemantique": "Ouvrir {titre} et le partager avec la classe, à la page {page}",
-      "enCours": "En cours"
+      "enCours": "En cours",
+      "cacherPage": "Cacher la page",
+      "montrerPage": "Montrer la page",
+      "rangerDocument": "Ranger",
+      "rechercherCourt": "Rechercher"
     },
     "partage": {
       "pourMoiSeul": "Vous seul voyez la page",
@@ -1191,6 +1197,7 @@
       "aVousTitreTutoie": "C'est à toi de réciter",
       "aVous": "Votre enseignant vous demande de réciter\u00a0: ouvrez votre micro.",
       "aVousTutoie": "Ton enseignant te demande de réciter\u00a0: ouvre ton micro.",
+      "ouvrirMicro": "Ouvrir mon micro",
       "autreReciteTitre": "{prenom} récite",
       "autreRecite": "Votre micro est fermé le temps de sa récitation. Il vous sera rendu ensuite.",
       "autreReciteTutoie": "Ton micro est fermé le temps de sa récitation. Il te sera rendu ensuite.",
@@ -21170,12 +21177,12 @@
     "genreRaison": "Cette réponse sert à lui proposer les bonnes classes. Elle n'est demandée qu'une fois.",
     "genreAttente": "Touchez une réponse pour continuer.",
     "genreErreur": "Votre réponse n'a pas été confirmée. Réessayez dans un instant.",
-    "jours1": "Choisissez votre premier jour",
+    "jours1": "Choisissez vos trois jours",
     "jours2": "Choisissez votre deuxième jour",
     "jours3": "Choisissez votre troisième jour",
     "joursPrets": "Vos trois jours",
-    "joursRaison": "Une classe a trois séances par semaine, à la même heure. Choisissez, un par un, trois jours où {prenom} est libre.",
-    "joursRaisonSoi": "Une classe a trois séances par semaine, à la même heure. Choisissez, un par un, trois jours où vous êtes libre.",
+    "joursRaison": "Une classe a trois séances par semaine, à la même heure. Choisissez trois jours où {prenom} est libre.",
+    "joursRaisonSoi": "Une classe a trois séances par semaine, à la même heure. Choisissez trois jours où vous êtes libre.",
     "joursRetour": "Retour retire le dernier jour choisi.",
     "jourRang1": "1er\u00a0: {jour}",
     "jourRang2": "2e\u00a0: {jour}",
@@ -21184,7 +21191,11 @@
     "rang1": "1er",
     "rang2": "2e",
     "rang3": "3e",
-    "joursAttente": "Touchez un jour\u00a0: la question suivante s'ouvre seule.",
+    "joursAttente(param=n)": {
+      "one": "Choisissez encore {n} jour.",
+      "other": "Choisissez encore {n} jours."
+    },
+    "joursMax": "Trois jours au maximum\u00a0: retirez-en un pour en changer.",
     "heureQuestion": "À quelle heure\u00a0?",
     "heureRaison": "À l'heure {deVille}. Touchez le champ et choisissez, ou écrivez l'heure.",
     "heureChamp": "Heure de début",

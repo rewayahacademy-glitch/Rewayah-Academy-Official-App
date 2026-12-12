@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
@@ -31,6 +32,7 @@ import '../../core/profil/service_profil_enseignant.dart'
     show ProfilEnseignant, profilEnseignantParIdProvider;
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/billet_salle.dart';
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
@@ -221,6 +223,27 @@ class SallePage extends ConsumerStatefulWidget {
   /// sortie y ramene au lieu de la racine du role. Une adresse interne qui
   /// commence par `/`, jamais une adresse externe.
   final String? retour;
+
+  /// PARTAGE-GENERIQUE : la page [support] rendue par le lecteur de son
+  /// support, ou l'etat « ce support ne peut pas encore s'afficher ici ».
+  static Widget pageDuSupport(
+    BuildContext context,
+    List<SupportDeSalle> connus,
+    SupportPageFixe support,
+  ) {
+    for (final SupportDeSalle s in connus) {
+      if (s.id == support.id && s.version == support.version) {
+        // PAGES-FLUIDES (directeur, 12/11/2026) : le meme fondu court que
+        // la page du Coran au changement de page ; rien sous « reduire les
+        // animations » (`FonduAuChangement`).
+        return FonduAuChangement(
+          cle: '${support.id}:${support.page}',
+          child: s.page(context, support.page),
+        );
+      }
+    }
+    return const SupportIllisibleIci();
+  }
 
   /// La page du Coran que l'eleve lit en salle (D9).
   static const Key pageEleveKey = ValueKey<String>('salle-page-eleve');
@@ -1937,7 +1960,20 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       setState(() => _cahierIndisponible = true);
       return;
     }
-    routeur.go(chemin);
+    // SALF-03 : le cahier garde l'ecran d'origine, et y revient.
+    final String? retour = cheminRetourValide(widget.retour);
+    routeur.go(
+      retour == null
+          ? chemin
+          : Uri.parse(chemin)
+                .replace(
+                  queryParameters: <String, String>{
+                    ...Uri.parse(chemin).queryParameters,
+                    'retour': retour,
+                  },
+                )
+                .toString(),
+    );
   }
 
   /// « Retour a la Classe » de CLV-09 (eleve standard, matrice section 5) :
@@ -1946,6 +1982,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// La fleche de la salle pendant l'appel (31/10/2026) : l'ecran d'ou l'on
   /// vient, sans question et sans couper l'appel (`_session` le tient).
   void _quitterLEcran() {
+    // SALF-03 : d'abord l'ecran d'ou l'on vient.
+    final String? retour = cheminRetourValide(widget.retour);
+    if (retour != null) {
+      GoRouter.of(context).go(retour);
+      return;
+    }
     final String? groupe = widget.groupeId;
     if (ref.read(sessionProvider).role == AppRole.teacher && groupe != null) {
       GoRouter.of(context).go(Routes.groupePour(groupe));
@@ -1980,8 +2022,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// connexion. Envoyer celui-la au cahier lui demanderait le compte rendu d'un
   /// cours qui n'a pas eu lieu.
   void _rentrer() {
-    final String? retour = widget.retour;
-    if (retour != null && retour.startsWith('/') && !retour.startsWith('//')) {
+    final String? retour = cheminRetourValide(widget.retour);
+    if (retour != null) {
       GoRouter.of(context).go(retour);
       return;
     }
@@ -3268,25 +3310,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   }
 
   /// PARTAGE-GENERIQUE : la page [support] rendue par le lecteur de son
-  /// support, ou l'etat « ce support ne peut pas encore s'afficher ici ».
+  /// support ([SallePage.pageDuSupport]).
   static Widget _pageDuSupport(
     BuildContext context,
     List<SupportDeSalle> connus,
     SupportPageFixe support,
-  ) {
-    for (final SupportDeSalle s in connus) {
-      if (s.id == support.id && s.version == support.version) {
-        // PAGES-FLUIDES (directeur, 12/11/2026) : le meme fondu court que
-        // la page du Coran au changement de page ; rien sous « reduire les
-        // animations » (`FonduAuChangement`).
-        return FonduAuChangement(
-          cle: '${support.id}:${support.page}',
-          child: s.page(context, support.page),
-        );
-      }
-    }
-    return const SupportIllisibleIci();
-  }
+  ) => SallePage.pageDuSupport(context, connus, support);
 
   /// PARTAGE-GENERIQUE : la page retenue du support [id] pour la Classe :
   /// celle de cet appareil d'abord, sinon celle du serveur.
@@ -3712,14 +3741,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           setState(() => _enPreparation = false);
           unawaited(_entrer());
         },
-        onRetour: () {
-          final String? groupe = widget.groupeId;
-          GoRouter.of(context).go(
-            groupe == null
-                ? Routes.enseignantJournee
-                : Routes.groupePour(groupe),
-          );
-        },
+        // SALF-03 : l'ecran d'origine, sinon la classe, sinon la racine.
+        onRetour: _quitterLEcran,
       );
     }
 

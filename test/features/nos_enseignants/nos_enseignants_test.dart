@@ -4,8 +4,9 @@
 // 1. Le contrat : lecture des lignes, de la fiche, des valeurs des filtres, et
 //    du curseur (un objet du serveur, rendu opaque puis renvoye tel quel).
 // 2. La liste : les cinq etats (chargement, contenu, vide, erreur, hors
-//    ligne), les filtres (le pays envoie ses fuseaux), la suite par curseur,
-//    « Tout effacer », la page reservee ; **aucun drapeau dans la liste**.
+//    ligne), les filtres (le pays envoie ses fuseaux), le pied « Precedents /
+//    Suivants » par curseur, « Tout effacer », la page reservee ; le drapeau
+//    du pays sur la ligne de legende (12/12/2026) ; la vraie photo.
 // 3. La fiche : le pays du fuseau avec son drapeau (detail de profil), aucun
 //    pays pour un fuseau generique, le mot, le parcours declare, la personne
 //    absente, l'erreur ; jamais un nom de famille complet.
@@ -27,9 +28,11 @@ import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/pays_iso.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/photos/photo_personne.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/widgets/avatar_tile.dart';
 import 'package:rewayah_academy/core/widgets/data_collection.dart';
 import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
 import 'package:rewayah_academy/core/widgets/offline_banner.dart';
@@ -58,6 +61,8 @@ const EnseignantVitrine _aminata = EnseignantVitrine(
   genre: 'female',
   langues: <String>['francais', 'poular'],
   aPhoto: true,
+  photoCle: 'ens-aminata/photo.jpg',
+  fuseau: 'Europe/Paris',
 );
 
 const EnseignantVitrine _ibrahima = EnseignantVitrine(
@@ -67,6 +72,8 @@ const EnseignantVitrine _ibrahima = EnseignantVitrine(
   genre: 'male',
   langues: <String>['francais'],
   aPhoto: true,
+  photoCle: 'cand-ibrahima/photo.jpg',
+  fuseau: 'Africa/Dakar',
 );
 
 const EnseignantVitrine _youssouf = EnseignantVitrine(
@@ -75,6 +82,7 @@ const EnseignantVitrine _youssouf = EnseignantVitrine(
   initiale: 'K',
   genre: 'male',
   langues: <String>['english'],
+  fuseau: 'UTC',
 );
 
 /// Le fuseau de chaque personne (lu dans la fiche, et pour le filtre).
@@ -285,6 +293,20 @@ void main() {
       expect(e.feminin, isTrue);
       expect(e.langues, <String>['francais', 'poular']);
       expect(e.aPhoto, isTrue);
+      // La cle de la photo est gardee (jamais jetee), avec le fuseau de la liste.
+      expect(e.photoCle, 'c');
+    });
+
+    test('la ligne porte le fuseau d ou la liste tire le pays', () {
+      final EnseignantVitrine e = EnseignantVitrine.depuisJson(
+        const <String, Object?>{
+          'id': 'p3',
+          'prenom': 'Aminata',
+          'fuseau': 'Africa/Dakar',
+        },
+      );
+      expect(e.fuseau, 'Africa/Dakar');
+      expect(e.photoCle, isNull);
     });
 
     test('une ligne sans initiale ni photo', () {
@@ -395,11 +417,12 @@ void main() {
       // « en recrutement », aucune colonne « Statut ».
       expect(find.byType(StatusPill), findsNothing);
       expect(find.textContaining('recrutement'), findsNothing);
-      // Decision du 03/12 (21 h 40 UTC) : le pays et son drapeau vivent dans
-      // la fiche, jamais dans la liste.
-      expect(find.byType(PaysEnseignant), findsNothing);
-      expect(find.byKey(PaysEnseignant.drapeauKey), findsNothing);
-      expect(find.text(nomDuPays('FR')), findsNothing);
+      // Directeur, 12/12/2026 (amendement du 03/12) : le pays du fuseau et son
+      // drapeau se lisent aussi dans la liste ; UTC (generique) : aucun pays.
+      expect(find.byType(PaysEnseignant), findsNWidgets(3));
+      expect(find.text(nomDuPays('FR')), findsOneWidget);
+      expect(find.text(nomDuPays('SN')), findsOneWidget);
+      expect(find.byKey(PaysEnseignant.drapeauKey), findsNWidgets(2));
       verifierUnSeulBoutonPlein(tester);
       expect(tester.takeException(), isNull);
     });
@@ -412,9 +435,72 @@ void main() {
         find.byKey(NosEnseignantsPage.cleLigne(_ibrahima.id)),
         findsOneWidget,
       );
-      expect(find.byKey(PaysEnseignant.drapeauKey), findsNothing);
+      // Le drapeau est sur la ligne de legende, avant les langues, jamais sur
+      // l'avatar.
+      expect(find.byKey(PaysEnseignant.drapeauKey), findsNWidgets(2));
+      final Offset pays = tester.getTopLeft(
+        find.byKey(
+          const ValueKey<String>('nos-enseignants-pays-cand-ibrahima'),
+        ),
+      );
+      expect(
+        tester
+            .getTopLeft(find.byKey(NosEnseignantsPage.cleLigne(_ibrahima.id)))
+            .dy,
+        lessThan(pays.dy),
+      );
+      // Directeur, 12/12/2026 : la legende (drapeau, pays, langues) commence
+      // sous le debut du nom, a droite de l'avatar, jamais sous l'avatar.
+      final double debutNom = tester
+          .getTopLeft(find.text(isolerSens('Ibrahima S.')))
+          .dx;
+      final Finder legende = find.byKey(
+        const ValueKey<String>('nos-enseignants-pays-cand-ibrahima'),
+      );
+      expect(tester.getTopLeft(legende).dx, closeTo(debutNom, 1));
+      final Rect avatar = tester.getRect(
+        find.descendant(
+          of: find.byKey(NosEnseignantsPage.cleLigne(_ibrahima.id)),
+          matching: find.byType(AvatarTile),
+        ),
+      );
+      expect(tester.getTopLeft(legende).dx, greaterThan(avatar.right));
       verifierUnSeulBoutonPlein(tester);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('la photo vraie, dans la liste (telephone) et la fiche', (
+      WidgetTester tester,
+    ) async {
+      const String url = 'https://exemple.test/photo-aminata.jpg';
+      final List<Override> surcharges = <Override>[
+        ..._surcharges(_FauxPort()),
+        photoPersonneProvider.overrideWith(
+          (Ref ref, String id) async => id == _aminata.id ? url : null,
+        ),
+      ];
+      fixerVueCapture(tester, const Size(390, 900), 1);
+      await tester.pumpWidget(hote(_liste(), surcharges: surcharges));
+      await stabiliser(tester);
+      expect(
+        tester
+            .widgetList<AvatarTile>(find.byType(AvatarTile))
+            .map((AvatarTile a) => a.urlSignee),
+        contains(url),
+      );
+      await tester.pumpWidget(
+        hote(
+          FicheEnseignantVitrinePage(id: _aminata.id, onRetour: () {}),
+          surcharges: surcharges,
+        ),
+      );
+      await stabiliser(tester);
+      expect(
+        tester
+            .widgetList<AvatarTile>(find.byType(AvatarTile))
+            .map((AvatarTile a) => a.urlSignee),
+        contains(url),
+      );
     });
 
     testWidgets('toucher une ligne ouvre la fiche de la personne', (
@@ -523,25 +609,73 @@ void main() {
       );
     });
 
-    testWidgets('la suite se lit par le curseur, sous la derniere ligne', (
+    testWidgets(
+      'pied : Suivants puis Precedents, sans nouvel appel au retour',
+      (WidgetTester tester) async {
+        final _FauxPort port = _FauxPort(taille: 2);
+        await _monterListe(tester, port);
+        expect(find.byKey(NosEnseignantsPage.clePied), findsOneWidget);
+        // Premiere page : aucun « Precedents » (rendu absent, pas grise).
+        expect(
+          find.byKey(const ValueKey<String>('nav-precedent')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(NosEnseignantsPage.cleLigne(_youssouf.id)),
+          findsNothing,
+        );
+        await tester.tap(find.byKey(const ValueKey<String>('nav-suivant')));
+        await stabiliser(tester);
+        expect(port.demandes.last.curseur, '2');
+        // La page 2 remplace la premiere ; 3 sur 3, plus de « Suivants ».
+        expect(
+          find.byKey(NosEnseignantsPage.cleLigne(_youssouf.id)),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(NosEnseignantsPage.cleLigne(_aminata.id)),
+          findsNothing,
+        );
+        expect(find.byKey(const ValueKey<String>('nav-suivant')), findsNothing);
+        expect(
+          find.text(t.commun.listes.tranche(debut: 3, fin: 3, total: 3)),
+          findsOneWidget,
+        );
+        final int appels = port.demandes.length;
+        await tester.tap(find.byKey(const ValueKey<String>('nav-precedent')));
+        await stabiliser(tester);
+        expect(port.demandes.length, appels);
+        expect(
+          find.byKey(NosEnseignantsPage.cleLigne(_aminata.id)),
+          findsOneWidget,
+        );
+        expect(
+          find.text(t.commun.listes.tranche(debut: 1, fin: 2, total: 3)),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('changer de page remonte en haut de la liste', (
       WidgetTester tester,
     ) async {
       final _FauxPort port = _FauxPort(taille: 2);
-      await _monterListe(tester, port);
-      expect(
-        find.byKey(NosEnseignantsPage.cleLigne(_youssouf.id)),
-        findsNothing,
+      await _monterListe(tester, port, taille: const Size(390, 420));
+      final ScrollableState defile = tester.state<ScrollableState>(
+        find.byType(Scrollable).first,
       );
-      await tester.ensureVisible(find.byKey(NosEnseignantsPage.cleSuite));
-      await tester.tap(find.byKey(NosEnseignantsPage.cleSuite));
+      defile.position.jumpTo(defile.position.maxScrollExtent);
+      await tester.pump();
+      expect(defile.position.pixels, greaterThan(0));
+      await tester.tap(find.byKey(const ValueKey<String>('nav-suivant')));
       await stabiliser(tester);
-      expect(port.demandes.last.curseur, '2');
       expect(
-        find.byKey(NosEnseignantsPage.cleLigne(_youssouf.id)),
-        findsOneWidget,
+        tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .pixels,
+        0,
       );
-      // La derniere page : plus de lien.
-      expect(find.byKey(NosEnseignantsPage.cleSuite), findsNothing);
     });
 
     testWidgets('la suite en echec : la phrase et « Reessayer »', (
@@ -550,8 +684,7 @@ void main() {
       final _FauxPort port = _FauxPort(taille: 2)
         ..erreurSuite = StateError('x');
       await _monterListe(tester, port);
-      await tester.ensureVisible(find.byKey(NosEnseignantsPage.cleSuite));
-      await tester.tap(find.byKey(NosEnseignantsPage.cleSuite));
+      await tester.tap(find.byKey(const ValueKey<String>('nav-suivant')));
       await stabiliser(tester);
       expect(find.text(t.nosEnseignants.suiteErreur), findsOneWidget);
       port.erreurSuite = null;
@@ -798,6 +931,52 @@ void main() {
       await stabiliser(tester);
       expect(find.byKey(NosEnseignantsPage.clePage), findsOneWidget);
     });
+
+    // LIEN-NOS-ENSEIGNANTS : `?genre=female` pose le filtre au depart ; le
+    // retour depile quand la page est ouverte par-dessus un parcours.
+    testWidgets('?genre=female : filtre pose, retour par depilage', (
+      WidgetTester tester,
+    ) async {
+      fixerVueCapture(tester, const Size(1440, 900), 1);
+      final _FauxPort port = _FauxPort();
+      await tester.pumpWidget(
+        hoteRoutant(
+          depart: '/parcours',
+          surcharges: _surcharges(port),
+          routes: <RouteBase>[
+            GoRoute(
+              path: '/parcours',
+              builder: (BuildContext context, GoRouterState _) => TextButton(
+                onPressed: () => unawaited(
+                  GoRouter.of(context)
+                      .push('${RoutesNosEnseignants.liste}?genre=female'),
+                ),
+                child: const Text('ouvrir'),
+              ),
+            ),
+            GoRoute(
+              path: '/compte',
+              builder: (BuildContext _, GoRouterState _) =>
+                  const Text('compte'),
+            ),
+            ...routesNosEnseignants(
+              chemin: RoutesNosEnseignants.liste,
+              cheminAbsolu: RoutesNosEnseignants.liste,
+              retour: '/compte',
+            ),
+          ],
+        ),
+      );
+      await stabiliser(tester);
+      await tester.tap(find.text('ouvrir'));
+      await stabiliser(tester);
+      expect(find.byKey(NosEnseignantsPage.clePage), findsOneWidget);
+      expect(port.demandes.last.genre, 'female');
+      GoRouter.of(tester.element(find.byKey(NosEnseignantsPage.clePage))).pop();
+      await stabiliser(tester);
+      expect(find.text('ouvrir'), findsOneWidget);
+      expect(find.text('compte'), findsNothing);
+    });
   });
 
   // R3 : la liste et la fiche, 390, 1280 et 1440, francais clair et arabe
@@ -838,10 +1017,7 @@ void main() {
           });
           await tester.pump();
           expect(tester.takeException(), isNull);
-          expect(
-            find.byKey(PaysEnseignant.drapeauKey),
-            fiche ? findsOneWidget : findsNothing,
-          );
+          expect(find.byKey(PaysEnseignant.drapeauKey), findsWidgets);
           debugPrint(
             'PNG ${await capturerVue(tester, 'DRAPEAUX-ENSEIGNANTS/nos_enseignants_${ecran}_$nom')}',
           );

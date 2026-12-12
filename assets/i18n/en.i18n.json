@@ -383,7 +383,9 @@
     "activerSon": "Turn on sound",
     "vignette": {
       "ranger": "Put away {deNom}'s video",
-      "montrer": "Show {deNom}'s video"
+      "montrer": "Show {deNom}'s video",
+      "prise": "Move the video of {deNom}",
+      "indication": "Drag the video anywhere, or to the edge to put it away."
     },
     "reseau": {
       "bon": "Good network",
@@ -447,7 +449,11 @@
       "classeVoit": "The class sees page {page}.",
       "ouvrir": "Open",
       "ouvrirSemantique": "Open {titre} and share it with the class, at page {page}",
-      "enCours": "Current"
+      "enCours": "Current",
+      "cacherPage": "Hide the page",
+      "montrerPage": "Show the page",
+      "rangerDocument": "Put away",
+      "rechercherCourt": "Search"
     },
     "partage": {
       "pourMoiSeul": "Only you see the page",
@@ -1191,6 +1197,7 @@
       "aVousTitreTutoie": "It's your turn to recite",
       "aVous": "Your teacher is asking you to recite: open your microphone.",
       "aVousTutoie": "Your teacher is asking you to recite: open your microphone.",
+      "ouvrirMicro": "Open my microphone",
       "autreReciteTitre": "{prenom} is reciting",
       "autreRecite": "Your microphone is off while they recite. It will be given back afterwards.",
       "autreReciteTutoie": "Your microphone is off while they recite. It will be given back afterwards.",
@@ -21182,12 +21189,12 @@
     "genreRaison": "This answer is used to offer the right classes. It is only asked once.",
     "genreAttente": "Tap an answer to continue.",
     "genreErreur": "Your answer was not confirmed. Try again in a moment.",
-    "jours1": "Choose your first day",
+    "jours1": "Choose your three days",
     "jours2": "Choose your second day",
     "jours3": "Choose your third day",
     "joursPrets": "Your three days",
-    "joursRaison": "A class meets three times a week, at the same time. Choose, one at a time, three days when {prenom} is free.",
-    "joursRaisonSoi": "A class meets three times a week, at the same time. Choose, one at a time, three days when you are free.",
+    "joursRaison": "A class meets three times a week, at the same time. Choose three days when {prenom} is free.",
+    "joursRaisonSoi": "A class meets three times a week, at the same time. Choose three days when you are free.",
     "joursRetour": "Back removes the last day chosen.",
     "jourRang1": "1st: {jour}",
     "jourRang2": "2nd: {jour}",
@@ -21196,7 +21203,11 @@
     "rang1": "1st",
     "rang2": "2nd",
     "rang3": "3rd",
-    "joursAttente": "Tap a day: the next question opens by itself.",
+    "joursAttente(param=n)": {
+      "one": "Choose {n} more day.",
+      "other": "Choose {n} more days."
+    },
+    "joursMax": "Three days at most: remove one to change it.",
     "heureQuestion": "At what time?",
     "heureRaison": "Time in {deVille}. Tap the field and choose, or type the time.",
     "heureChamp": "Start time",

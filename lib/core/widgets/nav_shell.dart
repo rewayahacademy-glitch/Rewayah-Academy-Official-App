@@ -203,13 +203,13 @@ List<Destination> destinationsPour({
         compte: true,
       ),
     ],
-    // **Accueil, Foyer, Historique, Compte**, dans cet ordre et sur tous les
-    // formats (mandat Tuteur V1 section 4 ; decisions du coordinateur du
-    // 24/09/2026, section 3 point 6). Chacune est une branche de la coquille
-    // tuteur, Compte compris : c'est ce qui donne enfin au tuteur une
-    // deconnexion sur telephone. Disponibilites et Reglages quittent la
-    // barre : le matching individuel est remplace, les reglages par eleve
-    // rejoignent la fiche du Foyer.
+    // **Accueil, Messages, Suivi, Compte**, dans cet ordre et sur tous les
+    // formats (ONGLETS-FAMILLE, accepte par le directeur le 11/12/2026 ;
+    // auparavant Accueil, Foyer, Historique, Compte). Le Foyer (les profils
+    // des enfants) est range dans Compte : il reste une branche de la coquille
+    // tuteur, la derniere, hors de cette liste, et le cercle Compte est allume
+    // quand on y est (`_CoquilleNavigation`). L'ordre de cette liste est celui
+    // des branches de la coquille tuteur dans `app_router.dart`.
     AppRole.guardian => <Destination>[
       Destination(
         libelle: t.nav.tuteur.accueil,
@@ -217,12 +217,12 @@ List<Destination> destinationsPour({
         chemin: Routes.tuteurAccueil,
       ),
       Destination(
-        libelle: t.nav.tuteur.foyer,
-        icone: AppIcons.foyer,
-        chemin: Routes.tuteurFoyer,
+        libelle: t.com.socle.lexique.messages,
+        icone: AppIcons.discussion,
+        chemin: Routes.tuteurMessages,
       ),
       Destination(
-        libelle: t.nav.tuteur.historique,
+        libelle: t.nav.tuteur.suivi,
         icone: AppIcons.historique,
         chemin: Routes.tuteurSuivi,
         nouveaute: CleNouveaute.historiqueClasse,

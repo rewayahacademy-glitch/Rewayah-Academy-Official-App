@@ -119,7 +119,9 @@ void main() {
           await tester.runAsync(() => LocaleSettings.setLocale(c.langue));
           addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
           fixerVueCapture(tester, c.vue, 1);
-          final List<SousLien> personnes = ongletsDuDomaine(AdminDomaine.equipe);
+          final List<SousLien> personnes = ongletsDuDomaine(
+            AdminDomaine.equipe,
+          );
           await tester.pumpWidget(
             hoteCapture(
               AdminShell(
