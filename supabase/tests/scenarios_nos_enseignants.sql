@@ -178,8 +178,9 @@ begin
   perform pg_temp.verifier(l -> 'langues' = '["francais", "poular"]'::jsonb, 'langues d''Aminata');
   perform pg_temp.verifier(
     (select pg_catalog.array_agg(k order by k) from pg_catalog.jsonb_object_keys(l) k)
-      = array['genre', 'id', 'initiale', 'langues', 'photo', 'prenom'],
-    'la ligne ne porte que ses six champs (jamais nom, courriel, fuseau, mot, ni statut)');
+      = array['fuseau', 'genre', 'id', 'initiale', 'langues', 'photo', 'prenom'],
+    'la ligne ne porte que ses sept champs (le fuseau, 12/12 : le drapeau de la liste ; jamais nom, courriel, mot, ni statut)');
+  perform pg_temp.verifier(l ->> 'fuseau' = 'Africa/Dakar', 'fuseau d''Aminata dans la liste');
   perform pg_temp.verifier(v::text not like '%Diallo%' and v::text not like '%example.test%',
     'aucun nom de famille ni courriel dans la liste');
   perform pg_temp.verifier((v -> 'lignes' -> 1 -> 'photo') = 'null'::jsonb, 'Bilal sans photo : photo nulle');
@@ -342,6 +343,54 @@ do $$
 begin
   perform pg_temp.verifier(pg_temp.etat_appel('select public.nos_enseignants()') = '42501',
     'un compte supprime est refuse');
+end $$;
+
+
+-- 7. Photos (NOS-ENSEIGNANTS-PHOTOS, 12/12/2026) : le seau `photos_enseignants` laisse lire la photo PUBLIEE d'une
+-- personne de la page a qui peut lire la page, hors de ses classes ; jamais une autre photo du meme dossier ; jamais a
+-- un anonyme.
+reset role;
+insert into storage.objects (bucket_id, name) values
+  ('photos_enseignants', 'e5e00000-0000-0000-0000-000000000011/photo.jpg'),
+  ('photos_enseignants', 'e5e00000-0000-0000-0000-000000000011/ancienne.jpg'),
+  ('photos_enseignants', 'e5e00000-0000-0000-0000-000000000013/photo.jpg');
+
+-- Le stub de stockage ne donne aucun droit : comme un projet Supabase, les roles de l'API lisent le seau.
+grant usage on schema storage to authenticated, anon;
+grant select on storage.objects to authenticated, anon;
+grant execute on function storage.foldername(text) to authenticated, anon;
+
+create function pg_temp.lus_seau(p_nom text) returns integer language sql as $$
+  select pg_catalog.count(*)::integer from storage.objects
+   where bucket_id = 'photos_enseignants' and name = p_nom;
+$$;
+grant execute on function pg_temp.lus_seau(text) to authenticated, anon;
+
+set local role authenticated;
+select pg_temp.etre('e5e00000-0000-0000-0000-000000000001', 'guardian');
+do $$
+begin
+  perform pg_temp.verifier(pg_temp.lus_seau('e5e00000-0000-0000-0000-000000000011/photo.jpg') = 1,
+    'le tuteur lit la photo publiee d''une enseignante hors de ses classes');
+  perform pg_temp.verifier(pg_temp.lus_seau('e5e00000-0000-0000-0000-000000000011/ancienne.jpg') = 0,
+    'le tuteur ne lit pas une autre photo du meme dossier');
+  perform pg_temp.verifier(pg_temp.lus_seau('e5e00000-0000-0000-0000-000000000013/photo.jpg') = 0,
+    'le tuteur ne lit pas la photo d''un enseignant desactive');
+end $$;
+
+select pg_temp.etre('e5e00000-0000-0000-0000-000000000011', 'teacher');
+do $$
+begin
+  perform pg_temp.verifier(pg_temp.lus_seau('e5e00000-0000-0000-0000-000000000013/photo.jpg') = 0,
+    'un enseignant ne lit pas la photo d''un collegue par cette politique');
+end $$;
+
+reset role;
+set local role anon;
+do $$
+begin
+  perform pg_temp.verifier(pg_temp.lus_seau('e5e00000-0000-0000-0000-000000000011/photo.jpg') = 0,
+    'un anonyme ne lit rien');
 end $$;
 
 reset role;

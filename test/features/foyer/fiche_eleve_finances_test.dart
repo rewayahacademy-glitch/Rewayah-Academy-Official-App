@@ -325,7 +325,7 @@ void main() {
         OngletFiche.finances,
       );
       expect(find.byType(FinancesElevePage), findsOneWidget);
-      expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 1);
+      expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 3);
       verifierUnSeulBoutonPlein(tester);
 
       await _toucher(tester, find.byType(DisqueRetour));

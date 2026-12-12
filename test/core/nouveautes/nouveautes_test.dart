@@ -120,7 +120,7 @@ void main() {
       final _FauxPort port = _FauxPort(<String>{CleNouveaute.historiqueClasse});
       final List<String> allees = <String>[];
       await _monterOnglets(tester, port, vue: vue, allees: allees);
-      final String lu = '${t.nav.tuteur.historique}, ${t.nouveautes.lu}';
+      final String lu = '${t.nav.tuteur.suivi}, ${t.nouveautes.lu}';
       expect(find.text(t.nouveautes.badge), findsOneWidget);
       expect(find.bySemanticsLabel(lu), findsOneWidget);
 
@@ -129,7 +129,7 @@ void main() {
       expect(port.marquees, <String>[CleNouveaute.historiqueClasse]);
       expect(allees, isNotEmpty);
       expect(find.text(t.nouveautes.badge), findsNothing);
-      expect(find.bySemanticsLabel(t.nav.tuteur.historique), findsWidgets);
+      expect(find.bySemanticsLabel(t.nav.tuteur.suivi), findsWidgets);
       semantique.dispose();
     });
   }

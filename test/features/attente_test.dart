@@ -877,10 +877,7 @@ void main() {
       expect(find.text(t.attente.demandeRefuseeTitre), findsOneWidget);
       expect(find.text(t.attente.demandeTitre), findsNothing);
       // AUDIT-FAMILLE-7 : la raison se lit dans l'application.
-      expect(
-        find.textContaining(t.attente.motifRefus.niveau),
-        findsOneWidget,
-      );
+      expect(find.textContaining(t.attente.motifRefus.niveau), findsOneWidget);
       expect(
         find.textContaining(t.attente.demandeRefuseeDetail),
         findsOneWidget,

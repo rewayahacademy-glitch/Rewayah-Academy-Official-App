@@ -40,3 +40,16 @@ Le pilote a laissé les maquettes mettre un ou deux drapeaux sur chaque avatar s
 pourtant sur les captures que l'interface se chargeait. Le directeur le rappelle : « tu as l'obligation
 d'arbitrer quand tu sais qu'une chose ne va pas bien (utilise les standards internationaux) c'est pour cela
 que tu es là. »
+
+## Amendement du 12/12/2026 : le drapeau aussi dans la liste « Nos enseignants »
+
+Le directeur, le 12/12/2026 (vu sur son téléphone) : le drapeau du pays doit apparaître aussi dans la liste de
+« Nos enseignants » en défilant, pas seulement dans la fiche. Cet amendement ne change qu'un point de la
+décision ci-dessus (« seulement dans le détail d'un profil ») : **la liste « Nos enseignants » est le seul
+écran de liste qui montre le drapeau**. Tout le reste tient : jamais sur un avatar, un seul drapeau, celui du
+pays du fuseau horaire (`PaysEnseignant.duFuseau`, `paysDuFuseau`), le nom du pays écrit en toutes lettres à
+côté, aucun pays pour un fuseau générique ou partagé. Il se pose sur la ligne de légende de la personne, avant
+les langues. Pour cela le serveur ajoute `fuseau` à chaque ligne de `nos_enseignants` (migration
+`20261212100000_nos_enseignants_photos_fuseau.sql`). Le test de garde
+(`test/features/drapeaux_enseignants/pays_du_fuseau_profil_test.dart`) nomme cette page parmi les usages
+autorisés ; toute autre liste reste refusée.

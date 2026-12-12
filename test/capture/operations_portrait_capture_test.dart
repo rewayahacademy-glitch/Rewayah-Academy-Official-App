@@ -61,9 +61,7 @@ void main() {
         addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
         fixerVueCapture(tester, const Size(390, 844), 1);
         await _monter(tester, Routes.adminOperationsGroupes);
-        debugPrint(
-          'PNG ${await capturerVue(tester, 'classes_390_$langue')}',
-        );
+        debugPrint('PNG ${await capturerVue(tester, 'classes_390_$langue')}');
         final Finder selecteur = find.byType(SelecteurSection<int>);
         await tester.tap(
           find.descendant(of: selecteur, matching: find.byType(InkWell)).first,

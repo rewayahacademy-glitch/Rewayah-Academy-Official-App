@@ -237,7 +237,7 @@ void main() {
       expect(routeur, isNotNull);
     });
 
-    testWidgets('« Gérer mon foyer » allume la destination Foyer', (
+    testWidgets('« Gérer mon foyer » ouvre le Foyer, Compte reste allumé', (
       WidgetTester tester,
     ) async {
       final GoRouter routeur = await monterCompte(tester);
@@ -245,7 +245,7 @@ void main() {
 
       expect(lieu(routeur), Routes.tuteurFoyer);
       expect(find.byType(FoyerPage), findsOneWidget);
-      expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 1);
+      expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 3);
     });
 
     testWidgets('« Créer mon profil élève » ouvre le meme flux que le Foyer', (

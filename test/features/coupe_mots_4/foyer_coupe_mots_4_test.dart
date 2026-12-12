@@ -8,6 +8,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/appairage/service_appairage.dart';
 import 'package:rewayah_academy/core/capacites/port_recharge_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -22,6 +23,7 @@ import 'package:rewayah_academy/features/foyer/foyer_page.dart';
 import 'package:rewayah_academy/features/foyer/invitation_conjoint.dart';
 
 import '../../fixtures/tuteur/foyers.dart';
+import '../../router/support_routeur.dart';
 import '../../support/harnais.dart';
 import 'support_coupe_mots_4.dart';
 
@@ -112,13 +114,12 @@ void main() {
           appairage: FauxServiceAppairage()
             ..elevesRendus = List<EleveDuFoyer>.of(FoyersFictifs.foyerA),
         );
-        await _toucher(
-          tester,
-          find.descendant(
-            of: find.byKey(NavShell.barreBasseKey),
-            matching: find.bySemanticsLabel(t.nav.tuteur.foyer),
-          ),
-        );
+        // ONGLETS-FAMILLE : le Foyer n'est plus dans la barre ; on y va par
+        // l'adresse (la ligne des profils du Compte est prouvee dans
+        // `test/router/navigation_test.dart`).
+        GoRouter.of(tester.element(find.byType(NavShell).first))
+            .go(Routes.tuteurFoyer);
+        await stabiliser(tester);
         await _toucher(tester, find.byKey(FoyerPage.ajouterKey));
         expect(find.byKey(FormulaireProfilEleve.choixKey), findsOneWidget);
         verifierCartesDeChoixEntieres(tester);
