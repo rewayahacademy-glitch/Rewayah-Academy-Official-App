@@ -4,7 +4,6 @@
 // Le basculement reel (la camera arriere d'un iPad) n'est pas prouve ici :
 // il ne l'est qu'essaye sur un vrai appareil.
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
@@ -148,11 +147,6 @@ Future<void> ouvrirMenuPlus(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-void _plateforme(TargetPlatform p) {
-  debugDefaultTargetPlatformOverride = p;
-  addTearDown(() => debugDefaultTargetPlatformOverride = null);
-}
-
 /// iPad couche : la Bibliotheque (touche B) porte la ligne.
 Future<void> ouvrirBibliothequeOrdinateur(WidgetTester tester) async {
   if (find.byKey(PanneauBibliothequeSalle.cle).evaluate().isEmpty) {
@@ -177,17 +171,15 @@ void main() {
     testWidgets('CAM-01 : camera ouverte, telephone : la ligne est la', (
       WidgetTester tester,
     ) async {
-      _plateforme(TargetPlatform.iOS);
       await monterSalleCamera(tester, cameraOuverte: true);
       await ouvrirMenuPlus(tester);
       expect(_ligne, findsOneWidget);
       expect(find.text(t.salle.seance.commandes.changerCamera), findsOneWidget);
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('CAM-02 : la toucher bascule la camera, elle reste ouverte', (
       WidgetTester tester,
     ) async {
-      _plateforme(TargetPlatform.iOS);
       final FauxMoteurSalle moteur = await monterSalleCamera(
         tester,
         cameraOuverte: true,
@@ -203,28 +195,25 @@ void main() {
         find.text(t.salle.seance.commandes.changerCameraEchec),
         findsNothing,
       );
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('CAM-03 : camera fermee, la ligne n\'est pas proposee', (
       WidgetTester tester,
     ) async {
-      _plateforme(TargetPlatform.iOS);
       await monterSalleCamera(tester, cameraOuverte: false);
       await ouvrirMenuPlus(tester);
       expect(_ligne, findsNothing);
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('ordinateur : rien n\'est ajoute', (WidgetTester tester) async {
-      _plateforme(TargetPlatform.macOS);
       await monterSalleCamera(tester, cameraOuverte: true);
       await ouvrirMenuPlus(tester);
       expect(_ligne, findsNothing);
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
     testWidgets('CAM-06 : un echec dit une phrase vraie, la ligne reste', (
       WidgetTester tester,
     ) async {
-      _plateforme(TargetPlatform.iOS);
       final FauxMoteurSalle moteur = await monterSalleCamera(
         tester,
         cameraOuverte: true,
@@ -240,12 +229,11 @@ void main() {
       );
       // La ligne reste : on peut reessayer.
       expect(_ligne, findsOneWidget);
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('CAM-06 : la camera perdue le dit aussi', (
       WidgetTester tester,
     ) async {
-      _plateforme(TargetPlatform.android);
       final FauxMoteurSalle moteur = await monterSalleCamera(
         tester,
         cameraOuverte: true,
@@ -258,14 +246,13 @@ void main() {
         find.text(t.salle.seance.commandes.changerCameraPerdue),
         findsOneWidget,
       );
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
   });
 
   group('CHANGER-CAMERA-2, iPad couche', () {
     testWidgets('iPad couche : la ligne est dans la Bibliotheque et bascule', (
       WidgetTester tester,
     ) async {
-      _plateforme(TargetPlatform.iOS);
       final FauxMoteurSalle moteur = await monterSalleCamera(
         tester,
         cameraOuverte: true,
@@ -277,27 +264,25 @@ void main() {
       await tester.tap(_ligne);
       await tester.pumpAndSettle();
       expect(moteur.changementsCamera, 1);
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('iPad couche, camera fermee : pas de ligne', (
       WidgetTester tester,
     ) async {
-      _plateforme(TargetPlatform.iOS);
       await monterSalleCamera(tester, cameraOuverte: false, taille: iPadCouche);
       await ouvrirBibliothequeOrdinateur(tester);
       expect(find.byKey(PanneauBibliothequeSalle.cle), findsOneWidget);
       expect(_ligne, findsNothing);
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('vrai ordinateur : rien ne change', (
       WidgetTester tester,
     ) async {
-      _plateforme(TargetPlatform.macOS);
       await monterSalleCamera(tester, cameraOuverte: true, taille: iPadCouche);
       await ouvrirBibliothequeOrdinateur(tester);
       expect(find.byKey(PanneauBibliothequeSalle.cle), findsOneWidget);
       expect(_ligne, findsNothing);
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
   });
 
   group('CHANGER-CAMERA-2, basculerCamera (CAM-02, CAM-06)', () {
