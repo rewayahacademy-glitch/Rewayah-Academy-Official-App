@@ -286,25 +286,31 @@ void main() {
       debugOnRebuildDirtyWidget = (Element e, bool _) {
         if (e.widget is SurfacePageFixe) builds++;
       };
-      addTearDown(() {
-        debugOnRebuildDirtyWidget = ancien;
-        debugPrintRebuildDirtyWidgets = anciennePrise;
-      });
       final DebugPrintCallback impression = debugPrint;
       debugPrint = (String? m, {int? wrapWidth}) {};
-      addTearDown(() => debugPrint = impression);
-
-      final Rect zone = tester.getRect(find.byType(SurfacePageFixe));
-      final TestPointer p = TestPointer(4, PointerDeviceKind.stylus);
-      await tester.sendEventToBinding(p.down(zone.center));
-      for (int i = 1; i <= 2000; i++) {
-        await tester.sendEventToBinding(
-          p.move(zone.center + Offset(i * 0.05, i * 0.03)),
-        );
-        await tester.pump(_pas);
+      // Remis en place dans le corps du test : flutter_test verifie les
+      // variables de debogage avant les addTearDown.
+      void restaurer() {
+        debugOnRebuildDirtyWidget = ancien;
+        debugPrintRebuildDirtyWidgets = anciennePrise;
+        debugPrint = impression;
       }
-      await tester.sendEventToBinding(p.up());
-      await tester.pump();
+
+      try {
+        final Rect zone = tester.getRect(find.byType(SurfacePageFixe));
+        final TestPointer p = TestPointer(4, PointerDeviceKind.stylus);
+        await tester.sendEventToBinding(p.down(zone.center));
+        for (int i = 1; i <= 2000; i++) {
+          await tester.sendEventToBinding(
+            p.move(zone.center + Offset(i * 0.05, i * 0.03)),
+          );
+          await tester.pump(_pas);
+        }
+        await tester.sendEventToBinding(p.up());
+        await tester.pump();
+      } finally {
+        restaurer();
+      }
       expect(tester.takeException(), isNull);
       expect(tester.getRect(page).topLeft, isNot(avant.topLeft));
       expect(builds, lessThanOrEqualTo(3));
