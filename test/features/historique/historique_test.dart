@@ -535,7 +535,10 @@ void main() {
         depart: Routes.tuteurSuivi,
         horsLigne: true,
       );
-      expect(find.text(t.reseau.horsLigne), findsOneWidget);
+      expect(
+        find.text(t.reseau.horsLigne),
+        findsNothing,
+      ); // FIN-01 : plus de bandeau
       expect(_ligne('s-presente'), findsOneWidget);
     });
 

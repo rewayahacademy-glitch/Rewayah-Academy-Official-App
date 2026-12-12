@@ -204,9 +204,11 @@ class SessionState {
     required bool eleveAutonome,
   }) => role == AppRole.student && eleveAutonome;
 
-  /// La capacite de lire le Coran dans le lecteur dedie : l'eleve, et
-  /// l'adulte eleve autonome servi par le serveur (C-24).
-  bool get peutLireLeCoran => role == AppRole.student || eleveAutonome;
+  /// La capacite de lire le Coran dans le lecteur dedie : l'eleve, l'adulte
+  /// eleve autonome servi par le serveur (C-24) et, depuis FINITIONS-COQUILLE
+  /// FIN-04 (12/12/2026), l'enseignant hors de la salle.
+  bool get peutLireLeCoran =>
+      role == AppRole.student || role == AppRole.teacher || eleveAutonome;
 
   /// Peut demander la presentation standard a son tuteur (MA-8, S7 = b) : un
   /// compte eleve qui ne suit pas ses cours en autonomie, donc un mineur du

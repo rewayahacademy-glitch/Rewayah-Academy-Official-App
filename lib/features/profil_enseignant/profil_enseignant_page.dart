@@ -19,6 +19,7 @@ import '../../core/profil/service_acceptations.dart';
 import '../../core/profil/service_declaration.dart';
 import '../../core/profil/service_profil_enseignant.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/deconnexion.dart';
 import '../../core/session/session_controleur.dart';
@@ -250,11 +251,8 @@ class ProfilEnseignantPage extends ConsumerWidget {
               icone: AppIcons.profil,
               libelle: t.enseignant.profil.identite,
               legende: _resumeIdentite(profil),
-              onPress: () => _ouvrirSousPage(
-                context,
-                titre: t.enseignant.profil.identite,
-                corps: const _IdentiteProfessionnelle(),
-              ),
+              onPress: () =>
+                  unawaited(context.push(Routes.enseignantProfilIdentite)),
             ),
           ?publication,
           // SUIVI-ATTENTE (S4) : ce que les familles voient de l'enseignant,
@@ -343,11 +341,8 @@ class ProfilEnseignantPage extends ConsumerWidget {
             icone: AppIcons.dossiers,
             libelle: t.enseignant.profil.contratSection,
             legende: t.enseignant.profil.contratLectureSeule,
-            onPress: () => _ouvrirSousPage(
-              context,
-              titre: t.enseignant.profil.contratSection,
-              corps: const _Contrats(),
-            ),
+            onPress: () =>
+                unawaited(context.push(Routes.enseignantProfilContrats)),
           ),
           // COMPTE-ENSEIGNANT-IDENTITE (garde-cap, 12/11/2026) : les deux
           // lignes communes du titulaire du compte, tous roles, comme chez le
@@ -439,11 +434,8 @@ class ProfilEnseignantPage extends ConsumerWidget {
       legende: accord.hasError
           ? t.candidatsFlux.publication.lectureEchec
           : null,
-      onPress: () => _ouvrirSousPage(
-        context,
-        titre: t.candidatsFlux.publication.titre,
-        corps: const CarteAccordPublication(retirable: true),
-      ),
+      onPress: () =>
+          unawaited(context.push(Routes.enseignantProfilPublication)),
     );
   }
 
@@ -486,28 +478,42 @@ class ProfilEnseignantPage extends ConsumerWidget {
       ),
     };
 
-/// Ouvre le detail d'une ligne dans sa propre page. La page vit dans la route
-/// du navigateur, au-dessus d'un eventuel ProviderScope imbrique (la
-/// demonstration) : on lui passe le conteneur de l'ecran.
-void _ouvrirSousPage(
-  BuildContext context, {
-  required String titre,
-  required Widget corps,
-}) {
-  final ProviderContainer conteneur = ProviderScope.containerOf(context);
-  unawaited(
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (BuildContext contexte) => UncontrolledProviderScope(
-          container: conteneur,
-          child: PageShell(
-            titre: titre,
-            onRetour: () => Navigator.of(contexte).pop(),
-            child: corps,
-          ),
-        ),
-      ),
-    ),
+/// FIN-02 (FINITIONS-COQUILLE, 12/12/2026) : le detail d'une ligne du Compte
+/// de l'enseignant est une page de route (adresse propre, retour du systeme et
+/// fleche coherents), comme celles du Compte de la famille.
+class SousPageCompteEnseignant extends StatelessWidget {
+  /// Cree la page de [titre] qui porte [corps].
+  const SousPageCompteEnseignant._(this.titre, this.corps);
+
+  /// « Identite professionnelle ».
+  factory SousPageCompteEnseignant.identite() => SousPageCompteEnseignant._(
+    t.enseignant.profil.identite,
+    const _IdentiteProfessionnelle(),
+  );
+
+  /// Le contrat et les accuses.
+  factory SousPageCompteEnseignant.contrats() => SousPageCompteEnseignant._(
+    t.enseignant.profil.contratSection,
+    const _Contrats(),
+  );
+
+  /// L'accord de publication du profil.
+  factory SousPageCompteEnseignant.publication() => SousPageCompteEnseignant._(
+    t.candidatsFlux.publication.titre,
+    const CarteAccordPublication(retirable: true),
+  );
+
+  /// Le titre de la page.
+  final String titre;
+
+  /// Son contenu.
+  final Widget corps;
+
+  @override
+  Widget build(BuildContext context) => PageShell(
+    titre: titre,
+    onRetour: () => retourBureau(context, repli: Routes.enseignantProfil),
+    child: corps,
   );
 }
 

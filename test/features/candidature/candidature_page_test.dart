@@ -146,7 +146,10 @@ void main() {
         await monterQuestionnaire(tester, port: port, horsLigne: true);
         expect(_texte(t.recrutement.questionnaire.nonCharge), findsOneWidget);
         // Le bandeau le dit une fois ; le bloc n'y revient pas.
-        expect(_texte(t.reseau.horsLigne), findsOneWidget);
+        expect(
+          _texte(t.reseau.horsLigne),
+          findsNothing,
+        ); // FIN-01 : plus de bandeau
       },
     );
 

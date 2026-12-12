@@ -472,7 +472,10 @@ void main() {
           ),
         ],
       );
-      expect(_texte(t.reseau.horsLigne), findsOneWidget);
+      expect(
+        _texte(t.reseau.horsLigne),
+        findsNothing,
+      ); // FIN-01 : plus de bandeau
     });
   });
 

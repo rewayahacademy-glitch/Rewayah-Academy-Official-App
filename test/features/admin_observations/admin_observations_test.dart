@@ -337,7 +337,10 @@ void main() {
         horsLigne: true,
       );
       await toucherOnglet(tester, t.admin.observations.titre);
-      expect(find.text(t.reseau.horsLigne), findsOneWidget);
+      expect(
+        find.text(t.reseau.horsLigne),
+        findsNothing,
+      ); // FIN-01 : plus de bandeau
     });
   });
 
