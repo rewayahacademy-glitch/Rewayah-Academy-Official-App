@@ -504,6 +504,9 @@ void main() {
   });
 
   group('Captures ABSENCE-PERIODE', skip: sautSansCapture, () {
+    // COHERENCE-VISUELLE (11/12/2026) : les vraies polices ; sans elles, le
+    // texte etait rendu en blocs pleins (police de test).
+    setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
     for (final AppLocale langue in <AppLocale>[
       AppLocale.fr,

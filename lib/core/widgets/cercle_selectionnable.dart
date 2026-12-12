@@ -14,9 +14,9 @@ import 'dart:math' as math;
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 
-import '../theme/app_elevation.dart';
 import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
+import 'halo_compte.dart';
 
 /// Les mesures d'un [CercleSelectionnable] : le rond et la photo, au repos et
 /// choisi.
@@ -76,11 +76,16 @@ class CercleSelectionnable extends StatefulWidget {
     required this.choisi,
     required this.photo,
     this.mesures = MesuresCercle.compte,
-    this.ombre = true,
     this.matiere,
     this.fonduAccent,
+    this.pastille,
     super.key,
   });
+
+  /// COHERENCE-VISUELLE (directeur, 11/12/2026) : la pastille posee sur le
+  /// bord de la photo, au PREMIER PLAN, par-dessus le liseré : la bordure du
+  /// cercle ne la coupe plus en deux. `null` : aucune pastille.
+  final Widget? pastille;
 
   /// LIQUIDE-MATIERE : le fondu de la couleur de selection sur la
   /// destination (0 pendant le detachement, puis 1). Choisi, l'accent
@@ -102,10 +107,6 @@ class CercleSelectionnable extends StatefulWidget {
 
   /// Les mesures du rond.
   final MesuresCercle mesures;
-
-  /// L'ombre douce qui detache le rond du fond (la barre flottante) ; les
-  /// profils de l'Accueil, poses sur la page, n'en ont pas.
-  final bool ombre;
 
   @override
   State<CercleSelectionnable> createState() => _EtatCercleSelectionnable();
@@ -174,26 +175,34 @@ class _EtatCercleSelectionnable extends State<CercleSelectionnable>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Color.lerp(clair, accent, tCouleur),
-                boxShadow: widget.ombre
-                    ? AppElevation.barreBasse(palette.ombre)
-                    : null,
               ),
               child: SizedBox.square(
                 dimension: rond,
-                child: Center(
-                  child: widget.matiere == null
-                      ? widget.photo(photo)
-                      : DecoratedBox(
-                          // Le liseré de la photo : son bord, pas la matiere.
-                          position: DecorationPosition.foreground,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.fromBorderSide(
-                              palette.lisereClair(epaisseur: _lisere),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: <Widget>[
+                    widget.matiere == null
+                        ? widget.photo(photo)
+                        : DecoratedBox(
+                            // Le liseré de la photo : son bord, pas la matiere.
+                            position: DecorationPosition.foreground,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.fromBorderSide(
+                                palette.lisereClair(epaisseur: _lisere),
+                              ),
                             ),
+                            child: widget.photo(photo),
                           ),
-                          child: widget.photo(photo),
-                        ),
+                    // Son centre sur le bord de la photo, cote fin, en bas.
+                    if (widget.pastille case final Widget p)
+                      PositionedDirectional(
+                        end: (rond - photo) / 2 - HaloCompte.debordPastille,
+                        bottom: (rond - photo) / 2 - HaloCompte.debordPastille,
+                        child: p,
+                      ),
+                  ],
                 ),
               ),
             );

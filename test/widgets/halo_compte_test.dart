@@ -223,10 +223,39 @@ void main() {
       expect(icone.width, lessThanOrEqualTo(disque.width - 2 * 3));
       expect(disque.center.dx, closeTo(icone.center.dx, 0.5));
       expect(disque.center.dy, closeTo(icone.center.dy, 0.5));
-      final Rect cercle = tester.getRect(
-        find.ancestor(of: pastille, matching: find.byType(HaloCompte)).first,
-      );
+      final Rect cercle = tester.getRect(find.byType(HaloCompte).first);
       expect(boite.bottom, greaterThan(cercle.bottom));
+      // COHERENCE-VISUELLE (directeur, 11/12/2026) : la pastille est au
+      // premier plan, hors du liseré de la photo (une decoration de premier
+      // plan qui la coupait en deux) et hors de tout decoupage.
+      expect(
+        find.ancestor(
+          of: pastille,
+          matching: find.byWidgetPredicate(
+            (Widget w) =>
+                w is DecoratedBox &&
+                w.position == DecorationPosition.foreground,
+          ),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.ancestor(of: pastille, matching: find.byType(ClipOval)),
+        findsNothing,
+      );
+    });
+
+    testWidgets('COHERENCE-VISUELLE : sans evenement, l engrenage en '
+        'pastille ; un evenement prend sa place', (WidgetTester tester) async {
+      _vue(tester, const Size(390, 844));
+      await tester.pumpWidget(_barre(halo: null, reduit: true));
+      await tester.pump();
+      expect(find.byKey(HaloCompte.pastilleReglagesKey), findsOneWidget);
+      expect(find.byKey(HaloCompte.pastilleKey), findsNothing);
+      await tester.pumpWidget(_barre(halo: nouveau, reduit: true));
+      await tester.pump();
+      expect(find.byKey(HaloCompte.pastilleReglagesKey), findsNothing);
+      expect(find.byKey(HaloCompte.pastilleKey), findsOneWidget);
     });
 
     testWidgets('mouvement reduit : la lueur fixe d emblee, aucune rotation', (

@@ -4,6 +4,10 @@ Application de cours de Coran en visio par **classes stables** (groupe, horaire 
 enseignant attitré). Remise à plat documentaire du 23 septembre 2026 : les seules
 spécifications actives sont dans `docs/current/`. Tout le reste est archivé.
 
+## À LIRE AVANT TOUT (directeur, 11/12/2026 : « toutes ces specs, ces demandes, ces consignes vont se perdre à jamais »)
+
+`docs/current/REPRISE-2026-12-11/LIRE-EN-PREMIER.md` : priorité enseignant et famille ; méthode obligatoire en amont (inventaire validé avant toute ligne de code, corriger l'existant, jamais recréer, critères d'acceptation exacts, maquette = critère du layout, captures avec les vraies polices, images au directeur) ; décisions du 11/12 (salle d'un seul corps, couleurs des boutons, barre de navigation existante gardée, cercle Compte, page Classes) ; état des lots en cours. Prévaut sur la pause du 04/12, levée.
+
 ## PAUSE (directeur, 04/12/2026) : rien de nouveau avant le jeudi 10/12/2026, sauf ordre « réactiver »
 
 Tout ce qui n'est pas commencé attend le jeudi 10/12/2026 ou l'ordre du directeur. Seul chantier ouvert : **les inscriptions bloquées et la relance des comptes sans profil** (non prouvé réglé : 71 comptes sans profil lus le 04/12). La liste complète, pour ne rien perdre : `docs/current/EN-PAUSE-JUSQU-A-JEUDI-2026-12-10.md`.

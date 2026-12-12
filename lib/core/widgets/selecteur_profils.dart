@@ -295,6 +295,9 @@ class _Item extends StatelessWidget {
             child: AvatarNom.vertical(
               prenom: profil.prenom,
               urlSignee: profil.urlPhoto,
+              // COHERENCE-VISUELLE (11/12/2026) : la couleur du profil,
+              // choisie par le tuteur, en fond et en anneau du cercle.
+              couleurDuProfil: profil.id,
               // La photo est construite a sa taille choisie, puis reduite
               // au repos par le rond (une seule image, jamais rechargee).
               diametre: mesures.photoChoisi,
@@ -313,7 +316,6 @@ class _Item extends StatelessWidget {
                   CercleSelectionnable(
                     choisi: selectionne,
                     mesures: mesures,
-                    ombre: false,
                     photo: (double d) => SizedBox.square(
                       dimension: d,
                       child: FittedBox(child: avatar),

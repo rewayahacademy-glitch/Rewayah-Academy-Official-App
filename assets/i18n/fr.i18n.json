@@ -11126,7 +11126,23 @@
       },
       "remplacement": "Remplacement",
       "rappelCahier": "Un cahier de transmission reste à valider",
-      "cahierAValider": "Cahier de transmission à valider",
+      "cahierAValider": "Point de fin de séance à faire",
+      "titreClasse": "Classe {nom}",
+      "publicEnfants": "Enfants",
+      "publicAdultes": "Adultes",
+      "quandAujourdhui": "Aujourd'hui {heure}",
+      "quandDemain": "Demain {heure}",
+      "quandJour": "{jour} {heure}",
+      "joursCourts": ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"],
+      "joursEtHeure": "{jours} · {heure}",
+      "ouvrirClasse": "Ouvrir la classe",
+      "vueGrille": "Grille",
+      "vueListe": "Liste",
+      "resume": "{classes} · {eleves}",
+      "nombreClasses(param=nombre)": {
+        "one": "{nombre} classe",
+        "other": "{nombre} classes"
+      },
       "eleves(param=nombre)": {
         "one": "{nombre} élève",
         "other": "{nombre} élèves"

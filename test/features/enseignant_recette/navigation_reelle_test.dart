@@ -143,9 +143,17 @@ void main() {
       WidgetTester tester,
     ) async {
       final GoRouter routeur = await monter(tester, Routes.enseignantClasses);
-      expect(find.text('An-Nour'), findsOneWidget);
+      expect(
+        find.text(t.enseignant.classes.titreClasse(nom: 'An-Nour')),
+        findsOneWidget,
+      );
 
-      await tester.tap(find.text('An-Nour'));
+      final Finder carte = find.text(
+        t.enseignant.classes.titreClasse(nom: 'An-Nour'),
+      );
+      await tester.ensureVisible(carte);
+      await tester.pumpAndSettle();
+      await tester.tap(carte);
       await tester.pumpAndSettle();
 
       expect(routeur.state.matchedLocation, Routes.groupePour(_groupeId));
