@@ -148,9 +148,13 @@ pancarte de Praxis incluse ; #896 est à fermer).
 
 ### Lot SALLE-ELEVE (décisions du pilote sur les défauts constatés ; à lancer après le lot de la bibliothèque, mêmes fichiers)
 1. Le tuteur en visite voit ce que voit l'élève (le document présenté), sans rien pouvoir toucher que « Quitter ».
-2. Un bandeau d'état (appel, à vous de réciter, pause) ne cache jamais les lignes de la page : la page reçoit une marge
-   en haut égale à sa hauteur tant qu'il est là ; la barre du bas ne cache jamais la dernière ligne (marge en bas).
-3. Sur ordinateur, ces bandeaux ont une largeur de lecture (480 px au plus), jamais toute la largeur.
+2. **ANNULÉ (directeur, 12/12 : « ça fait près de 200 fois que je l'interdis »).** Le pilote avait écrit que la page
+   descendrait sous un bandeau : c'est contraire au §3 « Salle, un seul corps ». **La page du support reste bord à bord,
+   elle n'est jamais poussée ni réduite verticalement**, par rien. Seule la barre normale, qui se déplie à l'horizontale,
+   a sa place. Ce qui doit absolument s'afficher sur la page s'affiche par-dessus et se cache aussitôt.
+3. Sur ordinateur, la barre et ses bandeaux **restent où ils sont** (le directeur : « elle est bien placée, côté gauche ou
+   côté droit ») : ne pas la redessiner ni la déplacer. On corrige seulement l'étirement (la largeur suit le contenu,
+   jamais toute la largeur). Le travail est sur **téléphone** : corriger et ajouter les informations manquantes.
 4. « À vous de réciter » porte le bouton « Ouvrir mon micro ».
 5. L'élève se voit (« Vous ») et voit ses camarades : vignette de l'enseignant et la sienne, camarades en avatars avec l'état
    de leur micro ; la colonne gauche vide à 1280 est occupée par eux.
@@ -160,7 +164,7 @@ pancarte de Praxis incluse ; #896 est à fermer).
    maquette de l'interface guidée, après 1 à 7.
 9. Sur ordinateur, le bandeau d'état (« C'est à vous de réciter », appel, pause) prenait toute la largeur avec son contenu
    tassé à gauche : **interdit dans toute l'application** (deux mois pour corriger les rectangles étirés, directeur 12/12).
-   Il devient une carte compacte (420 px au plus), centrée en haut, contenu sur une ligne, sans vide.
+   Correction : la largeur suit le contenu, **à sa place actuelle** (pas de carte centrée, rien ne bouge).
 10. « C'est à vous de réciter » : **un** son court et **un** effet visuel bref à l'arrivée de l'état, puis plus rien
     (directeur 12/12 : « pas des effets continus, pour permettre la concentration ; ça doit juste servir à signaler »).
 11. Vignettes (enseignant, élèves) : **correction du pilote, qui avait dit à tort qu'on ne pouvait pas les déplacer.** Le
@@ -188,5 +192,8 @@ pancarte de Praxis incluse ; #896 est à fermer).
 ### Dérapages du 12/12 (à ne pas répéter)
 - Le pilote a redemandé la validation d'une barre déjà validée.
 - Le pilote a étudié la salle côté enseignant seulement, jamais côté élève ni tuteur.
+- Le pilote a décidé que la page du Coran descendrait sous un bandeau, et a redessiné la barre de l'ordinateur (carte
+  centrée) : deux décisions contraires à ce fichier (§3) et aux ordres répétés du directeur. Avant toute décision sur la
+  salle, relire le §3 « Salle, un seul corps » ; ne rien déplacer sans son ordre (DECISION-ANTI-GENERIQUE-2026-12-03).
 - Des agents ont commité `pubspec.lock` deux fois (#905, #911) : le pilote vérifie `git diff origin/main --stat -- pubspec.lock` avant toute PR.
 - Le disque de la machine s'est rempli (worktrees anciens) : le pilote retire les worktrees fusionnés et propres.
