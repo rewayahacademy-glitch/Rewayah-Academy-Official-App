@@ -27,7 +27,6 @@ import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart'
 import '../features/classe_tuteur/support_classe.dart';
 import '../features/com_messages/support_messages.dart';
 import '../router/support_routeur.dart' show stabiliser;
-import '../support/cloche.dart';
 import 'outil_capture.dart' as cap;
 
 const String _dossier = 'DEFAUTS-1212-A';

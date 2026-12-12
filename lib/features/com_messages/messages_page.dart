@@ -38,7 +38,6 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/etat_routeur_sur.dart';
-import '../../core/router/retour_bureau.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_gabarit.dart';
@@ -51,6 +50,7 @@ import '../../core/widgets/vue_etat_communication.dart';
 import '../com_vocal/envoi_vocal.dart';
 import '../com_vocal/port_enregistreur_vocal.dart';
 import 'barre_conversation.dart';
+import 'entree_messages_contexte.dart' show retourDuFil;
 import 'fil_contextuel.dart';
 import 'images_du_fil.dart';
 import 'liste_fils.dart';
@@ -149,10 +149,10 @@ class MessagesPage extends StatelessWidget {
   Future<void> _retour(BuildContext context, String chemin) async {
     if (filId == null && await Navigator.of(context).maybePop()) return;
     if (!context.mounted) return;
-    // Un fil empile sur une page (la Classe de la famille) se retire et la
-    // page revient ; sans rien a depiler (lien direct, rechargement), le
-    // chemin donne.
-    retourBureau(context, repli: chemin);
+    // Un fil ouvert depuis une page (la Classe) ramene a cette page ; sans
+    // origine (liste des Messages, lien direct), le comportement habituel.
+    final String? origine = retourDuFil(adresseRouteurSur(context));
+    GoRouter.of(context).go(origine ?? chemin);
   }
 
   @override

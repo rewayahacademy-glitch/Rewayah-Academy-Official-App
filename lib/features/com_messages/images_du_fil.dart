@@ -117,12 +117,9 @@ class _Silence implements Listenable {
 /// Les trois branchements d'un fil : adresses, coeurs, envoi d'une image.
 class ImagesDuFil {
   /// Assemble les branchements du fil [filId].
-  ImagesDuFil(
-    PortMessagesMetier port,
-    this.filId, {
-    required this.peutJoindre,
-  }) : _port = port,
-       source = SourceImagesPort(port, filId);
+  ImagesDuFil(PortMessagesMetier port, this.filId, {required this.peutJoindre})
+    : _port = port,
+      source = SourceImagesPort(port, filId);
 
   final PortMessagesMetier _port;
 

@@ -28,6 +28,9 @@ import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/badge_non_lu.dart';
+import 'package:rewayah_academy/core/widgets/entete_page.dart'
+    show DisqueRetour;
+import 'package:rewayah_academy/core/widgets/espace_travail_adaptatif.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
@@ -351,6 +354,33 @@ void main() {
         );
         // Un fil vit sous Messages (NAV-REFONTE, 09/11/2026).
         expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 2);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final Size taille in const <Size>[Size(390, 844), Size(1440, 900)]) {
+      testWidgets('${taille.width.toInt()} : du fil ouvert depuis la Classe, '
+          'la fleche de retour ramene a la Classe', (
+        WidgetTester tester,
+      ) async {
+        final GoRouter routeur = await _monter(
+          tester,
+          Routes.enseignantClasses,
+          taille: taille,
+        );
+        await _ouvrirClasse(tester);
+        await _toucher(tester, _dansEntree(find.text("Ahmed, Parent d'Adam")));
+        expect(find.byType(FilDiscussion), findsOneWidget);
+        final Finder tel = find.byKey(EspaceTravailAdaptatif.cleRetourListe);
+        await _toucher(
+          tester,
+          tel.evaluate().isNotEmpty
+              ? tel.first
+              : find.byType(DisqueRetour).first,
+        );
+        expect(find.byType(FilDiscussion), findsNothing);
+        expect(find.byType(FicheGroupePage), findsOneWidget);
+        expect(_chemin(routeur), Routes.groupePour(_groupeId));
         expect(tester.takeException(), isNull);
       });
     }

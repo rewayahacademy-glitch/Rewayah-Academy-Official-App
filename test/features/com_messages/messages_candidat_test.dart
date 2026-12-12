@@ -122,6 +122,30 @@ FauxMessagesMetier _portAvec(List<ConversationPossible> conversations) =>
     );
 
 void main() {
+  test('retourDuFil : seulement une origine permise, du meme espace', () {
+    Uri fil(String espace, String retour) => Uri(
+      path: '$espace/fil-1',
+      queryParameters: <String, String>{'retour': retour},
+    );
+    expect(retourDuFil(fil(Routes.tuteurMessages, '/tuteur')), '/tuteur');
+    expect(
+      retourDuFil(fil(Routes.enseignantMessages, '/enseignant/groupe/g1')),
+      '/enseignant/groupe/g1',
+    );
+    expect(retourDuFil(fil(Routes.attenteMessages, '/attente')), '/attente');
+    // Autre role, adresse externe, salle, absence : jamais.
+    expect(retourDuFil(fil(Routes.tuteurMessages, '/enseignant')), isNull);
+    expect(retourDuFil(fil(Routes.attenteMessages, '/admin')), isNull);
+    expect(retourDuFil(fil(Routes.tuteurMessages, '//autre.example')), isNull);
+    expect(
+      retourDuFil(fil(Routes.tuteurMessages, 'https://autre.example')),
+      isNull,
+    );
+    expect(retourDuFil(fil(Routes.tuteurMessages, '/salle')), isNull);
+    expect(retourDuFil(Uri(path: '${Routes.tuteurMessages}/fil-1')), isNull);
+    expect(retourDuFil(null), isNull);
+  });
+
   group('le portail du candidat', () {
     testWidgets('le fil existe : « Ecrire a l\'Administration », les non lus, '
         'et il ouvre le fil sous /attente', (WidgetTester tester) async {
@@ -145,7 +169,13 @@ void main() {
       expect(find.textContaining('Salle'), findsNothing);
       await tester.tap(find.text(t.com.messages.entree.ecrireAdministration));
       await tester.pumpAndSettle();
+      // Le fil garde son adresse et porte la page d'ou l'on vient (loi du
+      // retour, 12/12/2026).
       expect(cheminCourant(routeur), '${Routes.attenteMessages}/fil-cand');
+      expect(
+        retourDuFil(routeur.routerDelegate.currentConfiguration.uri),
+        Routes.attente,
+      );
       expect(find.text('fil-fil-cand'), findsOneWidget);
     });
 
