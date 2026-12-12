@@ -5,6 +5,8 @@
 //     flutter test test/features/salle/zz_captures_vue_eleve_test.dart
 // Constat seulement : aucun code de l'application n'est touche.
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderContainer, ProviderScope;
@@ -17,7 +19,10 @@ import 'package:rewayah_academy/core/tc_outils/annotation_layer.dart';
 import 'package:rewayah_academy/core/tc_realtime/codec_message_pedagogique.dart';
 import 'package:rewayah_academy/core/tc_realtime/port_realtime_pedagogique.dart';
 import 'package:rewayah_academy/core/tc_realtime/types_message.dart';
+import 'package:rewayah_academy/core/pause_seance/port_pause_seance.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
+import 'package:rewayah_academy/core/vivant/entree/praxis_pancarte.dart';
+import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle/seance_vivante.dart';
 import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
@@ -208,6 +213,96 @@ void main() {
         await monterScene(tester, role: 'guardian_observer', taille: taille);
         await capturerVue(tester, 'tuteur-$n-clair-02-coran-ouvert');
       });
+    }
+
+    for (final Size taille in <Size>[_tel, _ordi]) {
+      final String n = _n(taille);
+      testWidgets('eleve $n : pause', (WidgetTester tester) async {
+        final FauxMoteurSalle m = await monterSalleChrono(
+          tester,
+          role: 'student',
+          taille: taille,
+        );
+        PraxisPancarte.boucle = true;
+        m.recevoirDonnees(
+          PaquetDonnees(
+            sujet: sujetPauseSalle,
+            charge: utf8.encode(
+              jsonEncode(
+                chargePause(
+                  PauseSeance(
+                    statut: StatutPause.enCours,
+                    dureePrevueMinutes: 10,
+                    debutUtc: DateTime.now().toUtc(),
+                  ),
+                ),
+              ),
+            ),
+            fiable: true,
+            emetteurIdentite: 't1',
+          ),
+        );
+        await _images(tester, const Duration(milliseconds: 1500));
+        await capturerVue(tester, 'eleve-$n-clair-06a-pause');
+        await _images(tester, const Duration(seconds: 3));
+        await capturerVue(tester, 'eleve-$n-clair-06b-pause-3s-plus-tard');
+        PraxisPancarte.boucle = false;
+        await tester.pumpWidget(const SizedBox.shrink());
+      });
+      testWidgets('eleve $n : ile depliee', (WidgetTester tester) async {
+        await monterSalleChrono(tester, role: 'student', taille: taille);
+        final Finder f = find.byKey(ChronoSalle.cleBasculer);
+        if (f.evaluate().isNotEmpty) {
+          await tester.tap(f.first);
+          await _images(tester, const Duration(milliseconds: 700));
+        }
+        await capturerVue(
+          tester,
+          'eleve-$n-clair-03d-ile-depliee-${f.evaluate().isNotEmpty ? 'ok' : 'introuvable'}',
+        );
+      });
+    }
+    testWidgets('eleve 390 : capsule video depliee', (
+      WidgetTester tester,
+    ) async {
+      await monterScene(tester, role: 'student');
+      await tester.tap(find.byKey(CapsuleVideoTelephone.cleDeplier));
+      await _images(tester, const Duration(milliseconds: 700));
+      await capturerVue(tester, 'eleve-390-clair-03e-capsule-depliee');
+    });
+    for (final Size taille in <Size>[_tel, _ordi]) {
+      for (final ThemeMode th in <ThemeMode>[ThemeMode.light]) {
+        testWidgets('eleve ${_n(taille)} : guidee sans document', (
+          WidgetTester tester,
+        ) async {
+          await monterScene(
+            tester,
+            role: 'student',
+            taille: taille,
+            mode: InterfaceMode.enfant,
+            document: false,
+          );
+          await capturerVue(
+            tester,
+            'eleve-${_n(taille)}-clair-08b-guidee-entree',
+          );
+        });
+        testWidgets('eleve ${_n(taille)} : guidee micro ouvert', (
+          WidgetTester tester,
+        ) async {
+          await monterScene(
+            tester,
+            role: 'student',
+            taille: taille,
+            mode: InterfaceMode.enfant,
+            microMoi: true,
+          );
+          await capturerVue(
+            tester,
+            'eleve-${_n(taille)}-clair-08c-guidee-micro-ouvert',
+          );
+        });
+      }
     }
     for (final Size taille in <Size>[_tel, _ordi]) {
       for (final ThemeMode theme in <ThemeMode>[
