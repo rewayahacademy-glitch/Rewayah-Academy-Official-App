@@ -145,15 +145,14 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
 /// Onglet Foyer de la barre basse, puis « Ajouter un profil eleve ».
 Future<void> _ouvrirAjout(WidgetTester tester, {bool bureau = false}) async {
   if (bureau) {
-    await _toucher(tester, find.text(t.nav.tuteur.foyer).first);
+    GoRouter.of(tester.element(find.byType(NavShell).first))
+        .go(Routes.tuteurFoyer);
+    await stabiliser(tester);
   } else {
-    await _toucher(
-      tester,
-      find.descendant(
-        of: find.byKey(NavShell.barreBasseKey),
-        matching: find.bySemanticsLabel(t.nav.tuteur.foyer),
-      ),
-    );
+    // ONGLETS-FAMILLE : le Foyer n'est plus dans la barre.
+    GoRouter.of(tester.element(find.byType(NavShell).first))
+        .go(Routes.tuteurFoyer);
+    await stabiliser(tester);
   }
   await _toucher(tester, find.byKey(FoyerPage.ajouterKey));
 }

@@ -175,12 +175,12 @@ void main() {
         await stabiliser(tester);
 
         // 1. Onglet Foyer de la barre basse.
-        await tester.tap(
-          find.descendant(
-            of: find.byKey(NavShell.barreBasseKey),
-            matching: find.bySemanticsLabel(t.nav.tuteur.foyer),
-          ),
-        );
+        // ONGLETS-FAMILLE : le Foyer n'est plus dans la barre ; on y va par
+        // l'adresse (la ligne des profils du Compte est prouvee dans
+        // `test/router/navigation_test.dart`).
+        GoRouter.of(tester.element(find.byType(NavShell).first))
+            .go(Routes.tuteurFoyer);
+        await stabiliser(tester);
         await stabiliser(tester);
         expect(lieu(routeur), Routes.tuteurFoyer);
 

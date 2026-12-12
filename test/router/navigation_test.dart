@@ -42,6 +42,7 @@ import 'package:rewayah_academy/features/foyer/fiche/inscription_page.dart';
 import 'package:rewayah_academy/features/foyer/fiche/interface_page.dart';
 import 'package:rewayah_academy/features/foyer/fiche/mouvements_page.dart';
 import 'package:rewayah_academy/features/foyer/fiche_eleve_page.dart';
+import 'package:rewayah_academy/features/com_messages/messages_page.dart';
 import 'package:rewayah_academy/features/foyer/foyer_page.dart';
 import 'package:rewayah_academy/features/notifications/notifications_page.dart';
 import 'package:rewayah_academy/features/parcours_offres/parcours_offres_page.dart';
@@ -105,11 +106,11 @@ void main() {
           Routes.eleveApprendre,
           Routes.compte,
         ],
-        // Le tuteur : Accueil, Foyer, Historique, Compte, dans cet ordre, sur
-        // tous les formats (mandat Tuteur V1 section 4).
+        // Le tuteur : Accueil, Messages, Suivi, Compte, dans cet ordre, sur
+        // tous les formats (ONGLETS-FAMILLE ; le Foyer est range dans Compte).
         AppRole.guardian: <String>[
           Routes.tuteurAccueil,
-          Routes.tuteurFoyer,
+          Routes.tuteurMessages,
           Routes.tuteurSuivi,
           Routes.tuteurCompte,
         ],
@@ -172,13 +173,13 @@ void main() {
       );
       expect(tuteur.map((Destination d) => d.libelle), <String>[
         t.nav.tuteur.accueil,
-        t.nav.tuteur.foyer,
-        t.nav.tuteur.historique,
+        t.com.socle.lexique.messages,
+        t.nav.tuteur.suivi,
         t.nav.tuteur.compte,
       ]);
       expect(tuteur.map((Destination d) => d.icone), <AppIcon>[
         AppIcons.accueil,
-        AppIcons.foyer,
+        AppIcons.discussion,
         AppIcons.historique,
         AppIcons.profil,
       ]);
@@ -222,8 +223,8 @@ void main() {
       expect(find.byType(AccueilFamillePage), findsOneWidget);
 
       final Map<String, (String, Type)> attendus = <String, (String, Type)>{
-        t.nav.tuteur.foyer: (Routes.tuteurFoyer, FoyerPage),
-        t.nav.tuteur.historique: (Routes.tuteurSuivi, SuiviFoyerPage),
+        t.com.socle.lexique.messages: (Routes.tuteurMessages, MessagesPage),
+        t.nav.tuteur.suivi: (Routes.tuteurSuivi, SuiviFoyerPage),
         t.nav.tuteur.compte: (Routes.tuteurCompte, CompteTuteurPage),
         t.nav.tuteur.accueil: (Routes.tuteurAccueil, AccueilFamillePage),
       };
@@ -254,25 +255,25 @@ void main() {
       (Routes.classeSousPage('g1', 'travail'), TravailClassePage, 0),
       (Routes.classeSousPage('g1', 'ressources'), RessourcesClassePage, 0),
       (Routes.classeSousPage('g1', 'progression'), ProgressionClassePage, 0),
-      (Routes.tuteurFoyer, FoyerPage, 1),
-      (Routes.tuteurAjouterEnfant, AjouterEnfantPage, 1),
-      (Routes.tuteurAjouterPourMoi, CreerMonProfilPage, 1),
-      (Routes.tuteurFoyerAppareils, AppareilsPage, 1),
-      (Routes.appairerPour('e1'), AppairagePage, 1),
-      (Routes.ficheElevePour('e1'), FicheElevePage, 1),
+      (Routes.tuteurFoyer, FoyerPage, 3),
+      (Routes.tuteurAjouterEnfant, AjouterEnfantPage, 3),
+      (Routes.tuteurAjouterPourMoi, CreerMonProfilPage, 3),
+      (Routes.tuteurFoyerAppareils, AppareilsPage, 3),
+      (Routes.appairerPour('e1'), AppairagePage, 3),
+      (Routes.ficheElevePour('e1'), FicheElevePage, 3),
       (
         Routes.ficheEleveSousPage('e1', 'informations'),
         InformationsElevePage,
-        1,
+        3,
       ),
-      (Routes.ficheEleveSousPage('e1', 'inscription'), InscriptionElevePage, 1),
-      (Routes.ficheEleveSousPage('e1', 'interface'), InterfaceElevePage, 1),
-      (Routes.ficheEleveSousPage('e1', 'camera'), CameraElevePage, 1),
-      (Routes.ficheEleveSousPage('e1', 'acces'), AccesElevePage, 1),
-      (Routes.ficheEleveSousPage('e1', 'finances'), FinancesElevePage, 1),
-      (Routes.ficheEleveSousPage('e1', 'mouvements'), MouvementsElevePage, 1),
-      (Routes.ficheEleveSousPage('e1', 'appareils'), AppareilsElevePage, 1),
-      (Routes.parcoursPour('e1'), ParcoursOffresPage, 1),
+      (Routes.ficheEleveSousPage('e1', 'inscription'), InscriptionElevePage, 3),
+      (Routes.ficheEleveSousPage('e1', 'interface'), InterfaceElevePage, 3),
+      (Routes.ficheEleveSousPage('e1', 'camera'), CameraElevePage, 3),
+      (Routes.ficheEleveSousPage('e1', 'acces'), AccesElevePage, 3),
+      (Routes.ficheEleveSousPage('e1', 'finances'), FinancesElevePage, 3),
+      (Routes.ficheEleveSousPage('e1', 'mouvements'), MouvementsElevePage, 3),
+      (Routes.ficheEleveSousPage('e1', 'appareils'), AppareilsElevePage, 3),
+      (Routes.parcoursPour('e1'), ParcoursOffresPage, 3),
       (Routes.tuteurSuivi, SuiviFoyerPage, 2),
       (Routes.tuteurSuiviObservations, ObservationsPage, 2),
       (Routes.seancePour('s1'), DetailSeancePage, 2),
@@ -374,7 +375,7 @@ void main() {
     // pile ; toucher Foyer rend sa derniere page, le retoucher sa racine. Le
     // parcours ouvert depuis la liste y est desormais empile.
     testWidgets(
-      'apres le parcours, l onglet Foyer rend sa derniere page',
+      'apres le parcours, le Foyer n est plus dans la barre : Compte reste allume',
       (WidgetTester tester) async {
         final GoRouter routeur = await _monter(
           tester,
@@ -384,22 +385,15 @@ void main() {
         routeur.go(Routes.tuteurAccueil);
         await _stabiliser(tester);
         expect(find.byType(AccueilFamillePage), findsOneWidget);
-        Future<void> toucherFoyer() async {
-          await tester.tap(
-            find.descendant(
-              of: find.byKey(NavShell.barreBasseKey),
-              matching: find.bySemanticsLabel(t.nav.tuteur.foyer),
-            ),
-          );
-          await _stabiliser(tester);
-        }
-
-        await toucherFoyer();
-        // La tache focalisee (barre effacee) est retrouvee telle quelle ;
-        // retoucher l'onglet deja choisi rend sa racine : NAV-23
-        // (`test/router/nav_famille_enseignant_test.dart`).
-        expect(_lieu(routeur), Routes.parcoursPour('e1'));
-        expect(find.byType(ParcoursOffresPage), findsOneWidget);
+        // ONGLETS-FAMILLE : plus d'onglet Foyer dans la barre ; le Foyer se
+        // rejoint par la ligne des profils du Compte (test suivant).
+        expect(
+          find.descendant(
+            of: find.byKey(NavShell.barreBasseKey),
+            matching: find.bySemanticsLabel('Foyer'),
+          ),
+          findsNothing,
+        );
         expect(tester.takeException(), isNull);
       },
     );
@@ -448,22 +442,23 @@ void main() {
       });
     }
 
-    testWidgets('la ligne des profils du Compte allume le Foyer', (
-      WidgetTester tester,
-    ) async {
-      // Revue phase 0 (routes D7) : un `push` de `/compte/profils` empilait
-      // le Foyer dans la branche Compte, Compte reste actif.
-      final GoRouter routeur = await _monter(tester, Routes.tuteurCompte);
-      final Finder ligne = find.text(t.compte.profils);
-      await tester.ensureVisible(ligne);
-      await _stabiliser(tester);
-      await tester.tap(ligne);
-      await _stabiliser(tester);
+    testWidgets(
+      'la ligne des profils du Compte ouvre le Foyer, Compte reste allume',
+      (WidgetTester tester) async {
+        // Revue phase 0 (routes D7) : un `push` de `/compte/profils` empilait
+        // le Foyer dans la branche Compte, Compte reste actif.
+        final GoRouter routeur = await _monter(tester, Routes.tuteurCompte);
+        final Finder ligne = find.text(t.compte.profils);
+        await tester.ensureVisible(ligne);
+        await _stabiliser(tester);
+        await tester.tap(ligne);
+        await _stabiliser(tester);
 
-      expect(_lieu(routeur), Routes.tuteurFoyer);
-      expect(find.byType(FoyerPage), findsOneWidget);
-      expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 1);
-    });
+        expect(_lieu(routeur), Routes.tuteurFoyer);
+        expect(find.byType(FoyerPage), findsOneWidget);
+        expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 3);
+      },
+    );
 
     testWidgets('la cloche mene aux notifications ; bascule des la tablette', (
       WidgetTester tester,

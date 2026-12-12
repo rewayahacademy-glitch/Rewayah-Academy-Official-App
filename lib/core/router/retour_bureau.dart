@@ -60,7 +60,8 @@ void retourBureau(BuildContext context, {String? repli}) {
 ///
 /// Hors de la direction (le tuteur, l'enseignant), l'Accueil est celui du
 /// plan du role, et une page sous une destination revient a cette
-/// destination (`/tuteur/foyer/x/finances` : le Foyer).
+/// destination (`/tuteur/foyer/x/finances` : le Foyer, branche rangee dans
+/// Compte depuis ONGLETS-FAMILLE).
 String? retourLogiqueBureau({required Uri adresse, PlanFil? plan}) {
   final String page = _sansBarreFinale(adresse.path);
   final String accueil = plan?.accueil.chemin ?? Routes.admin;

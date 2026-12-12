@@ -90,7 +90,7 @@ void main() {
     final double depart = tester
         .getSize(find.bySemanticsLabel(t.nav.tuteur.accueil))
         .width;
-    await tester.tap(find.bySemanticsLabel(t.nav.tuteur.historique));
+    await tester.tap(find.bySemanticsLabel(t.nav.tuteur.suivi));
     await tester.pump();
     await tester.pump();
     double plusLarge = 0;
@@ -100,7 +100,7 @@ void main() {
       if (g != null && g.width > plusLarge) plusLarge = g.width;
     }
     final double arrivee = tester
-        .getSize(find.bySemanticsLabel(t.nav.tuteur.historique))
+        .getSize(find.bySemanticsLabel(t.nav.tuteur.suivi))
         .width;
     // Etiree : plus large que le depart et que l'arrivee.
     expect(plusLarge, greaterThan(depart));
@@ -258,7 +258,7 @@ void main() {
     _vue(tester);
     await tester.pumpWidget(_barre(reduit: true));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel(t.nav.tuteur.historique));
+    await tester.tap(find.bySemanticsLabel(t.nav.tuteur.suivi));
     await tester.pump();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));

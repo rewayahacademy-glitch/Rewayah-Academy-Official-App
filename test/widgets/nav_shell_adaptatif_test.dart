@@ -437,7 +437,7 @@ void main() {
     );
     expect(tuteur.map((Destination d) => d.chemin), <String>[
       Routes.tuteurAccueil,
-      Routes.tuteurFoyer,
+      Routes.tuteurMessages,
       Routes.tuteurSuivi,
       Routes.tuteurCompte,
     ]);
