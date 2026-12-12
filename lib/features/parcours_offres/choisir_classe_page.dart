@@ -39,6 +39,7 @@ import '../../core/offres/service_offres.dart';
 import '../../core/offres/vitrine.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -789,8 +790,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       CoteVitrine.garcons || CoteVitrine.hommes => 'male',
       _ => null,
     };
-    final bool tuteur = GoRouterState.of(context).uri.path
-        .startsWith(Routes.tuteurAccueil);
+    final bool tuteur = (adresseRouteurSur(context)?.path ?? '').startsWith(
+      Routes.tuteurAccueil,
+    );
     final String base = tuteur
         ? RoutesNosEnseignants.listeTuteur
         : RoutesNosEnseignants.liste;
