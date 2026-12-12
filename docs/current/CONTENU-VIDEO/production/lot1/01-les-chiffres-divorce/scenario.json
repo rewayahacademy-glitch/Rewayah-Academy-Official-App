@@ -1,0 +1,499 @@
+{
+ "serie": "Les chiffres",
+ "titre": "Les musulmans divorcent-ils plus que les autres ?",
+ "numero": "Épisode 1",
+ "sources": [
+  {
+   "type": "Étude",
+   "titre": "Five Surprising Facts about Divorce in American Muslim Communities",
+   "auteur": "Dalia Mogahed, ISPU (Institute for Social Policy and Understanding)",
+   "reference": "publié le 12/01/2021 ; données de l'American Muslim Poll 2020, enquête du printemps 2020 ; consulté le 29/11/2026",
+   "url": "ispu.org/reports-and-analysis/five-facts-about-divorce"
+  }
+ ],
+ "repliques": [
+  {
+   "id": "01",
+   "texte": "Vrai ou faux ?",
+   "en": "True or false?",
+   "ar": "صحيحٌ أم خطأ؟"
+  },
+  {
+   "id": "02",
+   "texte": "On entend : « Les musulmans divorcent plus que les autres. »",
+   "en": "You hear it a lot: | \"Muslims divorce more than other people.\"",
+   "ar": [
+    "كثيرًا ما نسمع:",
+    {
+     "texte": "«المسلمون أكثر طلاقًا",
+     "quand": "02+1.0"
+    },
+    {
+     "texte": "من غيرهم».",
+     "quand": "02+3.2"
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "texte": "Aux États-Unis, en 2020 : 6 % des musulmans sont divorcés.",
+   "prononce": "Aux États-Unis, en deux mille vingt : six pour cent des musulmans sont divorcés.",
+   "en": "In the US, in 2020: | 6 percent of Muslims | are divorced.",
+   "ar": [
+    "في الولايات المتحدة عام 2020،",
+    {
+     "texte": "بلغت نسبة المطلَّقين",
+     "quand": "03+2.3"
+    },
+    {
+     "texte": "من المسلمين 6%.",
+     "quand": "03+3.5"
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "texte": "Chez l'ensemble des Américains : 11 %.",
+   "prononce": "Chez l'ensemble des Américains : onze pour cent.",
+   "en": "Among all Americans: | 11 percent.",
+   "ar": "وبين عموم الأمريكيين: 11%."
+  },
+  {
+   "id": "05",
+   "texte": "Mais les musulmans sont plus jeunes, et plus souvent célibataires.",
+   "en": "But Muslims are younger on average, | and more often single.",
+   "ar": [
+    "لكنّ المسلمين أصغر سنًّا",
+    {
+     "texte": "في المتوسط،",
+     "quand": "05+1.6"
+    },
+    {
+     "texte": "ونسبة من لم يتزوجوا بينهم أعلى.",
+     "quand": "05+2.6"
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "texte": "Les chercheurs : plus de divorces chez les musulmans ? Leur enquête ne le confirme pas.",
+   "en": "The researchers' verdict: | more divorce among Muslims? | Their survey doesn't back that up.",
+   "ar": [
+    "يقول الباحثون:",
+    {
+     "texte": "هل يكثر الطلاق بين المسلمين؟",
+     "quand": "06+1.2"
+    },
+    {
+     "texte": "لا يؤيّد استطلاعهم ذلك.",
+     "quand": "06+3.9"
+    }
+   ]
+  },
+  {
+   "id": "07",
+   "texte": "Un chiffre, une source. On vérifie avant de répéter.",
+   "en": "One number, one source. | We check before we repeat.",
+   "ar": [
+    "رقمٌ واحد، ومصدرٌ واحد.",
+    {
+     "texte": "نتحقّق قبل أن ننقل.",
+     "quand": "07+1.9"
+    }
+   ]
+  }
+ ],
+ "plans": [
+  {
+   "decor": "duo",
+   "repliques": [
+    "01",
+    "02"
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "nuages",
+     "y": 520,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    },
+    {
+     "type": "oiseaux",
+     "n": 3,
+     "y": 260,
+     "vitesse": 70
+    }
+   ],
+   "praxis": {
+    "entree": true,
+    "actions": [
+     {
+      "quand": "01+0.1",
+      "action": "geste",
+      "geste": "un",
+      "duree": 1.1
+     },
+     {
+      "quand": "02+0.2",
+      "action": "pointer",
+      "cible": "titre",
+      "duree": 1.5
+     },
+     {
+      "quand": "02+2.2",
+      "action": "regarder",
+      "cible": "directeur",
+      "duree": 1.4
+     },
+     {
+      "quand": "02+2.2",
+      "action": "incliner",
+      "angle": 0.1,
+      "duree": 1.2
+     },
+     {
+      "quand": "02+3.3",
+      "action": "expression",
+      "expression": "reflexion",
+      "duree": 0.9
+     }
+    ]
+   },
+   "directeur": {
+    "de": 0.0,
+    "a": 5.267,
+    "vitesse": 0.908,
+    "miroir": true
+   },
+   "titre": {
+    "fin": "Les musulmans divorcent-ils",
+    "fort": "plus que les autres ?",
+    "petit": true,
+    "largeur": 880,
+    "quand": "02+0.3"
+   },
+   "coupe_a": "02+3.8"
+  },
+  {
+   "decor": "visuel",
+   "repliques": [
+    "03"
+   ],
+   "fond": [
+    {
+     "type": "lueurs",
+     "n": 8
+    },
+    {
+     "type": "symboles",
+     "signes": [
+      "%"
+     ],
+     "n": 6,
+     "zone": [
+      560,
+      900,
+      1000,
+      1280
+     ],
+     "taille": 70,
+     "opacite": 0.35
+    }
+   ],
+   "praxis": {
+    "actions": [
+     {
+      "quand": "03+0.2",
+      "action": "regarder",
+      "cible": "camera",
+      "duree": 1.3
+     },
+     {
+      "quand": "03+2.4",
+      "action": "pointer",
+      "cible": "chiffre",
+      "duree": 1.5
+     },
+     {
+      "quand": "03+4.3",
+      "action": "expression",
+      "expression": "concentre",
+      "duree": 1.0
+     }
+    ]
+   },
+   "visuel": {
+    "type": "chiffre",
+    "valeur": 6,
+    "unite": "%",
+    "legende": "des musulmans américains divorcés le jour de l'enquête · États-Unis, 2020",
+    "quand": "03+2.3"
+   }
+  },
+  {
+   "decor": "visuel",
+   "repliques": [
+    "04"
+   ],
+   "fond": [
+    {
+     "type": "lueurs",
+     "n": 8
+    },
+    {
+     "type": "symboles",
+     "signes": [
+      "%"
+     ],
+     "n": 6,
+     "zone": [
+      560,
+      900,
+      1000,
+      1280
+     ],
+     "taille": 70,
+     "opacite": 0.35
+    }
+   ],
+   "praxis": {
+    "actions": [
+     {
+      "quand": "04+0.2",
+      "action": "expression",
+      "expression": "attente",
+      "duree": 1.2
+     },
+     {
+      "quand": "04+1.9",
+      "action": "pointer",
+      "cible": "chiffre",
+      "duree": 1.4
+     }
+    ]
+   },
+   "visuel": {
+    "type": "chiffre",
+    "valeur": 11,
+    "unite": "%",
+    "legende": "de l'ensemble des Américains divorcés · États-Unis, 2020",
+    "quand": "04+2.0"
+   }
+  },
+  {
+   "decor": "visuel",
+   "repliques": [
+    "05"
+   ],
+   "fond": [
+    {
+     "type": "lueurs",
+     "n": 8
+    },
+    {
+     "type": "oiseaux",
+     "n": 2,
+     "y": 520,
+     "vitesse": 60
+    },
+    {
+     "type": "feuilles",
+     "n": 6,
+     "zone": [
+      500,
+      560,
+      1000,
+      1000
+     ]
+    }
+   ],
+   "praxis": {
+    "actions": [
+     {
+      "quand": "05+0.1",
+      "action": "regarder",
+      "cible": "camera",
+      "duree": 1.2
+     },
+     {
+      "quand": "05+1.7",
+      "action": "pointer",
+      "cible": "chiffre",
+      "duree": 1.3
+     },
+     {
+      "quand": "05+3.3",
+      "action": "pointer",
+      "cible": "carte",
+      "duree": 1.2
+     },
+     {
+      "quand": "05+3.4",
+      "action": "expression",
+      "expression": "concentre",
+      "duree": 0.9
+     }
+    ]
+   },
+   "cartes": [
+    {
+     "type": "fait",
+     "sur": "États-Unis, 2020",
+     "texte": "Jamais mariés : *35 %*, contre *22 %*.",
+     "quand": "05+3.1",
+     "position": "bas"
+    }
+   ],
+   "visuel": {
+    "type": "chiffre",
+    "valeur": 41,
+    "unite": "%",
+    "legende": "des musulmans américains ont entre 18 et 29 ans, contre 21 % du grand public · États-Unis, 2020",
+    "quand": "05+1.6"
+   }
+  },
+  {
+   "decor": "duo",
+   "repliques": [
+    "06"
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "nuages",
+     "y": 520,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    },
+    {
+     "type": "oiseaux",
+     "n": 2,
+     "y": 280,
+     "vitesse": 60
+    }
+   ],
+   "praxis": {
+    "actions": [
+     {
+      "quand": "06+0.2",
+      "action": "regarder",
+      "cible": "directeur",
+      "duree": 1.3
+     },
+     {
+      "quand": "06+0.2",
+      "action": "incliner",
+      "angle": 0.1,
+      "duree": 1.1
+     }
+    ]
+   },
+   "directeur": {
+    "de": 5.267,
+    "a": 8.9,
+    "vitesse": 0.982,
+    "miroir": true
+   },
+   "coupe_a": "06+3.6"
+  },
+  {
+   "decor": "praxis",
+   "repliques": [
+    "07"
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "nuages",
+     "y": 520,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    },
+    {
+     "type": "oiseaux",
+     "n": 2,
+     "y": 280,
+     "vitesse": 60
+    }
+   ],
+   "praxis": {
+    "actions": [
+     {
+      "quand": "06+3.9",
+      "action": "pointer",
+      "cible": "titre",
+      "duree": 1.4
+     },
+     {
+      "quand": "07+0.2",
+      "action": "geste",
+      "geste": "un",
+      "duree": 1.1
+     },
+     {
+      "quand": "07+2.5",
+      "action": "geste",
+      "geste": "hoche",
+      "duree": 1.1
+     }
+    ]
+   },
+   "titre": {
+    "fin": "Plus de divorces ?",
+    "fort": "Non confirmé.",
+    "quand": "06+3.7"
+   }
+  },
+  {
+   "decor": "fin",
+   "duree_min": 4.6,
+   "praxis": {
+    "actions": [
+     {
+      "quand": 0.05,
+      "action": "geste",
+      "geste": "salut",
+      "duree": 1.2
+     },
+     {
+      "quand": 0.05,
+      "action": "expression",
+      "expression": "sourire",
+      "duree": 1.2
+     },
+     {
+      "quand": 1.5,
+      "action": "regarder",
+      "cible": "sources",
+      "duree": 1.2
+     },
+     {
+      "quand": 2.8,
+      "action": "geste",
+      "geste": "hoche",
+      "duree": 1.0
+     },
+     {
+      "quand": 3.7,
+      "action": "geste",
+      "geste": "chapeau",
+      "duree": 0.9
+     }
+    ]
+   },
+   "fin_video": {
+    "appel": "Un chiffre, une source."
+   }
+  }
+ ]
+}
