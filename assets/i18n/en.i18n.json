@@ -12190,6 +12190,8 @@
         "aucuneSeanceDetail": "This class's schedule is not set yet.",
         "duree": "Length {valeur}",
         "dureeLibelle": "Length",
+        "seanceLibelle": "Session",
+        "seanceRang": "Session {n}",
         "rejoindre": "Join",
         "entreeSePrepare": "Your entry is being prepared. Try again in a moment.",
         "entreeAttendReseau": "You will be able to enter as soon as the network is back."

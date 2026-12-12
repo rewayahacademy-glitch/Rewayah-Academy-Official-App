@@ -3556,6 +3556,8 @@
         "aucuneSeanceDetail": "لم يُحدَّد جدول هذا الفصل بعد.",
         "duree": "المدة ⁨{valeur}⁩",
         "dureeLibelle": "المدة",
+        "seanceLibelle": "الحصة",
+        "seanceRang": "الحصة ⁨{n}⁩",
         "rejoindre": "انضمام",
         "capacitePhrase(param=membres)": {
           "zero": "لا طالب من أصل \u2068{seuil}\u2069",

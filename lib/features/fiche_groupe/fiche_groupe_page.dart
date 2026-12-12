@@ -650,7 +650,16 @@ class _Seance extends ConsumerWidget {
 
     final bool annulee = ref.watch(seanceAnnuleeProvider(groupeId));
     final bool lectureEchouee = flux.hasError && tic == null;
+    // P6-SEANCE-NUMERO : le rang de la seance, lu sur les seances de
+    // l'enseignant (calcule par le serveur) ; rien tant qu'il n'est pas rendu.
+    int? numero;
+    for (final SeanceEnseignant s
+        in ref.watch(seancesEnseignantProvider).value ??
+            const <SeanceEnseignant>[]) {
+      if (sessionId != null && s.id == sessionId) numero = s.numero;
+    }
     return CarteSession(
+      numero: numero,
       espace: espace,
       // NAV-REFONTE 2c : la meme fonction pure, avec les entrees de la fiche
       // (dette ecrite : sa classe et son horloge ne viennent pas encore de

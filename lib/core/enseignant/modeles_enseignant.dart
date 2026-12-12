@@ -14,7 +14,7 @@ import 'package:flutter/foundation.dart';
 import '../admin/service_groupes.dart' show TypePublicGroupe;
 import '../coran/service_coran.dart' show PositionLecture;
 import '../domain/enums.dart';
-import '../planning/service_planning.dart' show Creneau;
+import '../planning/service_planning.dart' show Creneau, numeroDeSeance;
 import '../presence/service_presence.dart' show EtatPresence;
 
 /// Une seance telle que l'enseignant la lit : **une ligne par seance**.
@@ -45,6 +45,7 @@ class SeanceEnseignant {
     this.minutesInterruption = 0,
     this.aCreer = false,
     this.cahierSemaineDepose = false,
+    this.numero,
   });
 
   /// Lit une ligne de `cours_du_moment_mes_classes()` dont la seance n'existe
@@ -102,7 +103,12 @@ class SeanceEnseignant {
         seuilMax: (json['seuil_max'] as num?)?.toInt(),
         minutesInterruption:
             (json['prayer_pause_minutes'] as num?)?.toInt() ?? 0,
+        numero: numeroDeSeance(json['seance_numero']),
       );
+
+  /// Le rang de la seance dans sa classe (« Seance 14 »), calcule par le
+  /// serveur (`seance_numero`) ; `null` : rien ne s'affiche.
+  final int? numero;
 
   /// Identifiant de la seance.
   final String id;

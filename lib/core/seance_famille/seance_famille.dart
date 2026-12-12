@@ -105,6 +105,7 @@ class SeanceFamille {
     this.heureFoyer,
     this.heureGroupe,
     this.minutesInterruption = 0,
+    this.numero,
   });
 
   /// Identifiant de la seance.
@@ -145,6 +146,10 @@ class SeanceFamille {
 
   /// Minutes d'interruption consignees, prieres comprises (ADR-017).
   final int minutesInterruption;
+
+  /// Le rang de la seance dans sa classe, rendu par le serveur ; `null` :
+  /// rien ne s'affiche.
+  final int? numero;
 
   /// La duree prevue.
   Duration get dureePrevue => finPrevueUtc.difference(debutUtc);

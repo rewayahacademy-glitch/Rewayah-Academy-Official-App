@@ -272,6 +272,16 @@ class CarteSeanceClasse extends ConsumerWidget {
           ),
         ),
       ],
+      // P6-SEANCE-NUMERO : « Seance 14 », rendu par le serveur ; sans rang,
+      // rien.
+      if (affichage.numero != null && affichage.numero! > 0) ...<Widget>[
+        Ecart.vSm,
+        Text(
+          t.tc.groupe.carte.seanceRang(n: affichage.numero!),
+          key: BlocSeance.numeroKey,
+          style: discret,
+        ),
+      ],
       Ecart.vLg,
       _Heures(
         affichage: affichage,

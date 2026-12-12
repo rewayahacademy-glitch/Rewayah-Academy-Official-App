@@ -55,6 +55,7 @@ class AffichageSeance {
     this.horlogeClasse,
     this.ouvertureAvant = seuilOuvertureSalle,
     this.avantDebut = true,
+    this.numero,
   });
 
   /// Calcule l'affichage de [seance] a [maintenantServeurUtc].
@@ -112,6 +113,7 @@ class AffichageSeance {
           ? restantAvant(seance, maintenantServeurUtc: maintenantServeurUtc)
           : _restantPorte(porte),
       groupeId: seance.groupeId ?? groupeId,
+      numero: seance.numero,
       debutUtc: seance.debutUtc,
       horlogeFoyer: foyer,
       horlogeClasse: classe,
@@ -162,6 +164,10 @@ class AffichageSeance {
     PhaseSeance.salleOuverte || PhaseSeance.attenteAvantT0 => porte.restant,
     _ => null,
   };
+
+  /// Le rang de la seance dans sa classe, rendu par le serveur (« Seance 14 ») ;
+  /// nul : rien ne s'affiche.
+  final int? numero;
 
   /// L'etat de la seance (K2).
   final EtatSeanceFamille etat;
@@ -413,6 +419,9 @@ class BlocSeance extends StatelessWidget {
   /// Le lien « Recharger » (tests).
   static const Key rechargerKey = ValueKey<String>('bloc-seance-recharger');
 
+  /// Le rang « Seance 14 » (tests).
+  static const Key numeroKey = ValueKey<String>('bloc-seance-numero');
+
   /// Ce qu'il faut afficher.
   final AffichageSeance affichage;
 
@@ -459,6 +468,16 @@ class BlocSeance extends StatelessWidget {
 
     final List<Widget> contenu = <Widget>[
       tete,
+      if (affichage.numero != null && affichage.numero! > 0) ...<Widget>[
+        Ecart.vXs,
+        Text(
+          t.tc.groupe.carte.seanceRang(n: affichage.numero!),
+          key: numeroKey,
+          style: palette.inkMuted.applyTo(
+            textes.bodyMedium ?? const TextStyle(),
+          ),
+        ),
+      ],
       Ecart.vMd,
       heures,
       // FUSEAUX (04/11/2026) : l'heure de chaque interlocuteur (l'enseignant
