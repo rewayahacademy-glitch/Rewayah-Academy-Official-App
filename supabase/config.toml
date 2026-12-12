@@ -598,6 +598,11 @@ verify_jwt = true
 [functions.salle-gestes]
 verify_jwt = true
 
+# P6-MICRO-PAUSE : appelee par l'enseignant apres le debut ou la fin de la
+# pause ; l'appelant est lu dans son jeton Supabase.
+[functions.salle-pause]
+verify_jwt = true
+
 # PUSH-1 (07/11/2026) : appelee par pg_cron chaque minute, sans jeton
 # Supabase ; la porte est le secret COURRIELS_ENVOI_SECRET (le meme que
 # courriels-envoi, aucun secret nouveau), en-tete x-courriels-secret, verifie

@@ -170,8 +170,30 @@ export function doitDifferer(
   role: string,
   capacites: CapacitesPublication,
   presence: PresenceEnseignant,
+  enPause = false,
 ): boolean {
-  return role === ROLE_QUI_ATTEND && capacites.can_publish === true && presence === 'absent'
+  // P6-MICRO-PAUSE : pendant la pause de la seance, un eleve qui entre (ou
+  // qui redemande son jeton) arrive sans droit de publier, l'enseignant
+  // present ou non.
+  return role === ROLE_QUI_ATTEND && capacites.can_publish === true &&
+    (presence === 'absent' || enPause)
+}
+
+/// P6-MICRO-PAUSE (directeur, 11/12/2026) : les eleves a qui retirer le droit
+/// de publier pendant la pause : tout eleve present dont un droit de publier
+/// reste ouvert (micro ou camera). Celui qui est deja ferme tout entier n'est
+/// pas retouche. Seul le role `student` est concerne : l'enseignant,
+/// l'administration et les observateurs ne changent pas.
+///
+/// Comme [elevesARetablir], la fonction lit l'etat de la salle, jamais l'ordre
+/// des evenements : un appel rejoue donne le meme resultat.
+export function elevesAFermerPourPause(participants: readonly ParticipantVu[]): string[] {
+  return participants
+    .filter((p) =>
+      p.deconnecte !== true && lireMetadonnees(p.metadata).role === ROLE_QUI_ATTEND &&
+      p.peutPublier !== false
+    )
+    .map((p) => p.identity)
 }
 
 /// Les eleves a qui rendre leurs droits : aucun tant que l'enseignant n'est
