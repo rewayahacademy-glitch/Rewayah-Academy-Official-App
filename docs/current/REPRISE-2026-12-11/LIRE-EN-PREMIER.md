@@ -235,8 +235,12 @@ thème, encres adaptées au thème de celui qui regarde) ; #912 ce fichier.
 identité « email » avec mot de passe, créée le 06/09. La double vérification (TOTP, inscrite le 05/11) n'est exigée
 à la connexion que pour le contrôleur (`mfaRequise`, `lib/core/router/redirection.dart`). Deux des quatre sessions
 actives de la direction sont en aal1 : Google seul ou le mot de passe seul suffit pour lire tout le bureau.
-**Inconnu** : captcha (Turnstile) et limites de tentatives actifs ou non. Le journal d'audit Auth est vide sur
-30 jours, cause inconnue.
+**Inconnu** : captcha (Turnstile) et limites de tentatives actifs ou non.
+**Corrigé le 12/12** : le directeur n'avait jamais mis de mot de passe ; l'empreinte enregistrée le 06/09 a été
+effacée par le pilote sur son ordre (migration `20261212400000_retirer_mot_de_passe_direction`, aucune ligne
+supprimée, vérifié : plus de mot de passe, Google reste). Les connexions SONT enregistrées : dans les journaux
+Supabase (`auth_logs`, 120 événements le 11/12, 174 le 12/12) ; seule la copie dans la table
+`auth.audit_log_entries` est vide, ce qui est un réglage et non une panne.
 
 Lots, par ordre de priorité :
 1. **MFA-DIRECTION-CONNEXION** (avant tout autre lot de la direction) : exiger aal2 dès la connexion pour toute
@@ -246,8 +250,6 @@ Lots, par ordre de priorité :
 2. **Réglages du tableau de bord Supabase, à faire par le directeur lui-même** (un agent ne les fait pas) :
    - activer la protection des mots de passe fuités ;
    - vérifier le captcha et les limites de tentatives (Auth, Attack Protection, Rate Limits) ;
-   - vérifier que le journal d'audit Auth s'écrit ;
-   - supprimer le mot de passe du compte de la direction, ou le remplacer par un mot de passe long et unique ;
    - activer la validation en deux étapes du compte Google.
    À mettre dans l'artefact « Vos gestes du jour », pas dans un document GitHub.
 3. **VUES-DEFINER** (petite migration) : retirer SELECT à `anon` sur `mes_appareils_v`, `mes_codes_appairage_v` et
