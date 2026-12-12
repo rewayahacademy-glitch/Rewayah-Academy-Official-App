@@ -1791,7 +1791,15 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                   ? largeurCadreBande(geometrie)
                   : largeurVignetteTelephone,
               haut: zoneSure.top + AppSpacing.lg,
-              bas: zoneSure.bottom + AppSpacing.lg,
+              // SALLE-ELEVE : hors des bandes de cote, la barre d'appel passe
+              // par-dessus la page : le coin du bas se pose AU-DESSUS d'elle.
+              bas: cote
+                  ? zoneSure.bottom + AppSpacing.lg
+                  : zoneSure.bottom +
+                        AppSpacing.lg +
+                        diametreBoutonAppel(context) +
+                        2 * AppSpacing.sm +
+                        AppSpacing.lg,
               coinsPermis: cote
                   ? const <CoinVignette>[
                       CoinVignette.hautFin,
