@@ -203,9 +203,22 @@ pancarte de Praxis incluse ; #896 est à fermer).
   (`entree_messages_contexte.dart:327`) ; le retour ne ramène pas à la classe (défaut antérieur à #913, constaté le 12/12).
   Loi du retour : revenir d'où l'on vient. À corriger avec le contrat de navigation.
 
-### Lots en cours au 12/12 soir
-- ONGLETS-FAMILLE : PR #913 ; SALLE-BIBLIOTHEQUE : PR #914 (contient #910) ; LIEN-NOS-ENSEIGNANTS : branche `claude/lien-nos-enseignants` (contient #909 et #911) ; ; SALLE-BIBLIOTHEQUE (`claude/salle-bibliotheque`, contient #910) ;
-  #911 NOS-ENSEIGNANTS-PHOTOS.
+### Fusionné le 12/12 (matin), donc en production, non encore vu par le directeur
+#908 STYLET-IPAD ; #909 PARCOURS-DEMANDE-CRENEAU ; #910 SALLE-FINITIONS ; #911 NOS-ENSEIGNANTS (photos, drapeau,
+pagination, décodage des photos à la taille affichée) ; #913 ONGLETS-FAMILLE ; #914 SALLE-BIBLIOTHEQUE ; #915 lien vers
+« Nos enseignants » depuis le créneau choisi ; #916 SALLE-ELEVE ; #917 SALLE-PAGE-THEME (la page de la salle suit le
+thème, encres adaptées au thème de celui qui regarde) ; #912 ce fichier.
+
+### Reste à faire, dans l'ordre (12/12 midi)
+1. FINITIONS-COQUILLE (FIN-01 à 05, §5 P3) : hors-ligne, Coran de l'enseignant, pages du Compte en routes, onglet
+   allumé = propriétaire, étagère qui se ferme en glissant.
+2. CHANGER-CAMERA, partie 2 : « Changer de caméra » dans la salle (CAM-01, 02, 03, 06).
+3. Défauts notés le 12/12 : loupe de la page qui couvre l'en-tête sur tablette ; poignée de la capsule repliée de
+   l'enseignant ; retour depuis un fil ouvert sur la page d'une classe (famille) ; légende sous la photo dans les
+   autres listes à portrait (`legendeSousLeNom`) ; surlignage orange terne en sombre.
+4. ÉCARTS-MAQUETTES (§5 P5), puis lots serveur (P6).
+- Courriels d'authentification : le directeur colle les 13 modèles dans Supabase (`docs/current/COURRIELS/
+  SUPABASE-AUTH-A-COLLER.md`, mode d'emploi réécrit le 12/12 après une erreur de collage due au document).
 
 ### Dérapages du 12/12 (à ne pas répéter)
 - Le pilote a redemandé la validation d'une barre déjà validée.
