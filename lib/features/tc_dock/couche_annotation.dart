@@ -806,6 +806,10 @@ abstract final class _Trace {
   /// Opacite du surligneur : il passe **sous** le texte, il ne le masque pas.
   static const double opaciteSurligneur = 0.32;
 
+  /// DEFAUTS-1212-B : l'orange du surligneur sur page sombre, plus dense
+  /// (a 32 % il tournait au brun terne).
+  static const double opaciteSurligneurOrangeSombre = 0.5;
+
   static void tracer(
     Canvas canvas,
     List<Offset> points, {
@@ -826,7 +830,13 @@ abstract final class _Trace {
     // couleur de l'intention.
     final EncreIntention encre = couleur == null
         ? CouleurIntention.encre(palette, intention)
-        : encreFranche(couleur, sombre: palette.estSombre);
+        : encreFranche(
+            couleur,
+            sombre: palette.estSombre,
+            surligneur: surligne,
+          );
+    final bool orangeSombre =
+        surligne && palette.estSombre && couleur == CouleurFranche.orange;
     // La pression, quand le materiel la fournit, epaissit le trait sans jamais
     // le faire disparaitre : un trait a pression nulle reste visible.
     final double facteurPression = pression == null
@@ -836,7 +846,13 @@ abstract final class _Trace {
         ? epaisseurStylet
         : epaisseurRelativePage * largeurPage;
     final Paint pinceau = Paint()
-      ..color = encre.couleur(opacite: surligne ? opaciteSurligneur : 1)
+      ..color = encre.couleur(
+        opacite: !surligne
+            ? 1
+            : orangeSombre
+            ? opaciteSurligneurOrangeSombre
+            : opaciteSurligneur,
+      )
       ..strokeWidth =
           base *
           facteurPression *
