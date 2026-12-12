@@ -1578,6 +1578,33 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                             ),
                           ),
                   ),
+                // SALLE-CONFORT-ELEVE : la vignette de l'enseignant vit dans le
+                // contenu, pas dans la couche des commandes : sa languette
+                // (rangee) reste visible au bord quand les commandes
+                // s'effacent ; la vignette depliee s'efface avec elles
+                // ([MasqueAvecCommandes], dans [VignetteAimantee]).
+                if (page != null && vue.voitVignetteSurSupport)
+                  if (geometrie != null)
+                    _vignetteEleve(context, geometrie)
+                  else if (!scene && !enseignant)
+                    VignetteAimantee(
+                      vue: vue,
+                      largeur: telephone
+                          ? largeurVignetteTelephone
+                          : MesuresVignette.largeurPleinCadreLarge,
+                      haut:
+                          AppSpacing.lg +
+                          (telephone
+                              ? (media?.boutonEleves == null
+                                    ? 0
+                                    : AppTouchTarget.standard + AppSpacing.sm)
+                              : 0),
+                      bas:
+                          AppSpacing.lg +
+                          diametreBoutonAppel(context) +
+                          2 * AppSpacing.sm +
+                          AppSpacing.lg,
+                    ),
                 // Scene en grand (sans page) : les Commandes restent sur la
                 // scene, au bord droit.
                 if (page == null && commandesADroite != null)
@@ -1616,29 +1643,6 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                             start: 0,
                             end: 0,
                             child: haut,
-                          ),
-                        // Lot salle 2 (directeur, 25/10/2026) : la vignette se
-                        // deplace au doigt et a la souris, aimantee aux quatre
-                        // coins (standard Meet, FaceTime).
-                        if (!scene && vue.voitVignetteSurSupport && !enseignant)
-                          VignetteAimantee(
-                            vue: vue,
-                            largeur: telephone
-                                ? largeurVignetteTelephone
-                                : MesuresVignette.largeurPleinCadreLarge,
-                            haut:
-                                AppSpacing.lg +
-                                (telephone
-                                    ? (media?.boutonEleves == null
-                                          ? 0
-                                          : AppTouchTarget.standard +
-                                                AppSpacing.sm)
-                                    : 0),
-                            bas:
-                                AppSpacing.lg +
-                                diametreBoutonAppel(context) +
-                                2 * AppSpacing.sm +
-                                AppSpacing.lg,
                           ),
                         // Plan §4 : le tiroir des Commandes et la feuille
                         // des eleves montent du bas, AU-DESSUS de la pilule
@@ -1770,6 +1774,39 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
     );
   }
 
+  /// La vignette de l'enseignant chez l'eleve (lot CORAN-ELEVE, deplacee
+  /// dans le contenu par SALLE-CONFORT-ELEVE : sa languette reste visible).
+  Widget _vignetteEleve(BuildContext context, GeometrieEleve geometrie) {
+    final EdgeInsets zoneSure = MediaQuery.paddingOf(context);
+    final bool cote = geometrie.cote;
+    final VueSeance vue = widget.vue;
+    return VignetteAimantee(
+      vue: vue,
+      largeur: cote ? largeurCadreBande(geometrie) : largeurVignetteTelephone,
+      haut: zoneSure.top + AppSpacing.lg,
+      // SALLE-ELEVE : hors des bandes de cote, la barre d'appel passe
+      // par-dessus la page : le coin du bas se pose AU-DESSUS d'elle.
+      bas: cote
+          ? zoneSure.bottom + AppSpacing.lg
+          : zoneSure.bottom +
+                AppSpacing.lg +
+                diametreBoutonAppel(context) +
+                2 * AppSpacing.sm +
+                AppSpacing.lg,
+      coinsPermis: cote
+          ? const <CoinVignette>[CoinVignette.hautFin, CoinVignette.basDebut]
+          // SALLE-ELEVE : au depart, en bas (au-dessus de la barre) : ni
+          // l'en-tete de la sourate ni la premiere ligne ne sont cachees ;
+          // le haut reste permis, au doigt.
+          : const <CoinVignette>[CoinVignette.basFin, CoinVignette.hautFin],
+      // Lot VIGNETTE-TELEPHONE : sur les cotes, la languette vit au bord de
+      // la bande, hors de la page. En Interface guidee (rangees), l'enfant
+      // garde toujours le visage de son enseignant : pas de rangement.
+      rangeable: cote || vue.role != RoleSeance.guidee,
+      arrivee: _versRuban,
+    );
+  }
+
   /// Lot CORAN-ELEVE : ce qui flotte autour de la page de l'eleve, chacun a
   /// sa place hors de la page ([GeometrieEleve]) ; tout se masque ensemble
   /// au delai, et la place reste reservee (la page ne bouge pas).
@@ -1783,51 +1820,10 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
   }) {
     final EdgeInsets zoneSure = MediaQuery.paddingOf(context);
     final bool cote = geometrie.cote;
-    final bool vignette = vue.voitVignetteSurSupport;
     return SizedBox.fromSize(
       size: ecran,
       child: Stack(
         children: <Widget>[
-          // La vignette de l'enseignant : en haut, au bout. Sur les cotes,
-          // grande, et deplacable entre le haut de la bande de fin et le bas
-          // de la bande de debut (les deux coins libres) ; ailleurs, elle
-          // reste dans la rangee du haut (tout autre coin tombe sur le texte
-          // ou sur les commandes de l'appel).
-          if (vignette)
-            VignetteAimantee(
-              vue: vue,
-              largeur: cote
-                  ? largeurCadreBande(geometrie)
-                  : largeurVignetteTelephone,
-              haut: zoneSure.top + AppSpacing.lg,
-              // SALLE-ELEVE : hors des bandes de cote, la barre d'appel passe
-              // par-dessus la page : le coin du bas se pose AU-DESSUS d'elle.
-              bas: cote
-                  ? zoneSure.bottom + AppSpacing.lg
-                  : zoneSure.bottom +
-                        AppSpacing.lg +
-                        diametreBoutonAppel(context) +
-                        2 * AppSpacing.sm +
-                        AppSpacing.lg,
-              coinsPermis: cote
-                  ? const <CoinVignette>[
-                      CoinVignette.hautFin,
-                      CoinVignette.basDebut,
-                    ]
-                  // SALLE-ELEVE : au depart, en bas (au-dessus de la barre) :
-                  // ni l'en-tete de la sourate ni la premiere ligne ne sont
-                  // cachees ; le haut reste permis, au doigt.
-                  : const <CoinVignette>[
-                      CoinVignette.basFin,
-                      CoinVignette.hautFin,
-                    ],
-              // Lot VIGNETTE-TELEPHONE : sur les cotes (ordinateur, paysage),
-              // la languette vit au bord de la bande, hors de la page. En
-              // Interface guidee (rangees), l'enfant garde toujours le visage
-              // de son enseignant : pas de rangement.
-              rangeable: cote || vue.role != RoleSeance.guidee,
-              arrivee: _versRuban,
-            ),
           // RUBAN-TELEPHONE (MODES-AFFICHAGE §4) : sur un ecran large, la bande
           // de cote porte aussi le cadre de l'eleve qui recite, apres celui de
           // l'enseignant : au milieu de la bande de debut (sous la Dynamique
@@ -2463,29 +2459,33 @@ class _EtatVignetteAimantee extends State<VignetteAimantee>
                     x: place.dx,
                     largeur: widget.largeur,
                     top: place.dy,
-                    child: _glissable(
-                      KeyedSubtree(
-                        key: VignetteAimantee.cle,
-                        child: PassageVisages(
-                          jouer: widget.arrivee,
-                          facon: FaconVisages.entree,
-                          duree: AppMouvement.deplacementEntree,
-                          alignement: Alignment.center,
-                          echelle: AppMouvement.echelleVersIle,
-                          child: Stack(
-                            children: <Widget>[
-                              VignetteVideo(
-                                vue: widget.vue,
-                                largeur: widget.largeur,
-                              ),
-                              // SALLE-ELEVE : le geste se voit. La prise
-                              // ne capte rien : toute la vignette se glisse.
-                              PositionedDirectional(
-                                top: AppSpacing.xs,
-                                end: AppSpacing.xs,
-                                child: _PriseVignette(nom: nom),
-                              ),
-                            ],
+                    // SALLE-CONFORT-ELEVE : la vignette depliee s'efface avec
+                    // les commandes ; seule la languette reste.
+                    child: MasqueAvecCommandes(
+                      child: _glissable(
+                        KeyedSubtree(
+                          key: VignetteAimantee.cle,
+                          child: PassageVisages(
+                            jouer: widget.arrivee,
+                            facon: FaconVisages.entree,
+                            duree: AppMouvement.deplacementEntree,
+                            alignement: Alignment.center,
+                            echelle: AppMouvement.echelleVersIle,
+                            child: Stack(
+                              children: <Widget>[
+                                VignetteVideo(
+                                  vue: widget.vue,
+                                  largeur: widget.largeur,
+                                ),
+                                // SALLE-ELEVE : le geste se voit. La prise
+                                // ne capte rien : toute la vignette se glisse.
+                                PositionedDirectional(
+                                  top: AppSpacing.xs,
+                                  end: AppSpacing.xs,
+                                  child: _PriseVignette(nom: nom),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -2509,19 +2509,21 @@ class _EtatVignetteAimantee extends State<VignetteAimantee>
                     x: gauche ? 0 : _ecran.width - LanguetteBord.cible,
                     largeur: LanguetteBord.cible,
                     top: hautLanguette,
-                    child: _pendantGeste(
-                      auRepos: auRepos,
-                      child: _glissable(
-                        LanguetteBord(
-                          key: VignetteAimantee.clePoignee,
-                          bord: gauche
-                              ? BordLanguette.gauche
-                              : BordLanguette.droite,
-                          icone: AppIcons.suivant,
-                          retourner: gauche,
-                          libelle: t.salle.vignette.ranger(deNom: nom),
-                          focusNode: _noeudPoignee,
-                          onPress: () => _rangerParAppui(gauche: gauche),
+                    child: MasqueAvecCommandes(
+                      child: _pendantGeste(
+                        auRepos: auRepos,
+                        child: _glissable(
+                          LanguetteBord(
+                            key: VignetteAimantee.clePoignee,
+                            bord: gauche
+                                ? BordLanguette.gauche
+                                : BordLanguette.droite,
+                            icone: AppIcons.suivant,
+                            retourner: gauche,
+                            libelle: t.salle.vignette.ranger(deNom: nom),
+                            focusNode: _noeudPoignee,
+                            onPress: () => _rangerParAppui(gauche: gauche),
+                          ),
                         ),
                       ),
                     ),

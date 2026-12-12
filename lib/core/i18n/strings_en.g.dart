@@ -16667,7 +16667,7 @@ class _Traductions$salle$seance$commandes$en extends Traductions$salle$seance$co
 	@override String get reduire => 'Minimize';
 	@override String get reduireSemantique => 'Minimize this panel';
 	@override String get changerCamera => 'Change camera';
-	@override String get changerCameraEchec => 'The camera did not switch sides: this device does not open it. Your current camera stays on. Tap the row to try again.';
+	@override String get changerCameraEchec => 'The camera did not switch sides: this device does not open it. Your current camera stays on. Tap Change camera to try again.';
 	@override String get changerCameraPerdue => 'The camera did not reopen. Turn it off, then on again from the bar.';
 	@override String get ongletSupport => 'Library';
 	@override String get ongletOutils => 'Tools';
@@ -36778,7 +36778,7 @@ extension on TraductionsEn {
 			'salle.seance.commandes.reduire' => 'Minimize',
 			'salle.seance.commandes.reduireSemantique' => 'Minimize this panel',
 			'salle.seance.commandes.changerCamera' => 'Change camera',
-			'salle.seance.commandes.changerCameraEchec' => 'The camera did not switch sides: this device does not open it. Your current camera stays on. Tap the row to try again.',
+			'salle.seance.commandes.changerCameraEchec' => 'The camera did not switch sides: this device does not open it. Your current camera stays on. Tap Change camera to try again.',
 			'salle.seance.commandes.changerCameraPerdue' => 'The camera did not reopen. Turn it off, then on again from the bar.',
 			'salle.seance.commandes.ongletSupport' => 'Library',
 			'salle.seance.commandes.ongletOutils' => 'Tools',

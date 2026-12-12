@@ -17399,7 +17399,7 @@ class _Traductions$salle$seance$commandes$ar extends Traductions$salle$seance$co
 	@override String get reduire => 'تصغير';
 	@override String get reduireSemantique => 'تصغير هذه اللوحة';
 	@override String get changerCamera => 'تغيير الكاميرا';
-	@override String get changerCameraEchec => 'لم تتغير الكاميرا: لا يفتحها هذا الجهاز. تبقى كاميرتك الحالية مفتوحة. المس السطر للمحاولة مرة أخرى.';
+	@override String get changerCameraEchec => 'لم تتغير الكاميرا: لا يفتحها هذا الجهاز. تبقى كاميرتك الحالية مفتوحة. المس «تغيير الكاميرا» للمحاولة مرة أخرى.';
 	@override String get changerCameraPerdue => 'لم تُفتح الكاميرا من جديد. أغلقها ثم افتحها من الشريط.';
 	@override String get ongletSupport => 'المكتبة';
 	@override String get ongletOutils => 'الأدوات';
@@ -38526,7 +38526,7 @@ extension on TraductionsAr {
 			'salle.seance.commandes.reduire' => 'تصغير',
 			'salle.seance.commandes.reduireSemantique' => 'تصغير هذه اللوحة',
 			'salle.seance.commandes.changerCamera' => 'تغيير الكاميرا',
-			'salle.seance.commandes.changerCameraEchec' => 'لم تتغير الكاميرا: لا يفتحها هذا الجهاز. تبقى كاميرتك الحالية مفتوحة. المس السطر للمحاولة مرة أخرى.',
+			'salle.seance.commandes.changerCameraEchec' => 'لم تتغير الكاميرا: لا يفتحها هذا الجهاز. تبقى كاميرتك الحالية مفتوحة. المس «تغيير الكاميرا» للمحاولة مرة أخرى.',
 			'salle.seance.commandes.changerCameraPerdue' => 'لم تُفتح الكاميرا من جديد. أغلقها ثم افتحها من الشريط.',
 			'salle.seance.commandes.ongletSupport' => 'المكتبة',
 			'salle.seance.commandes.ongletOutils' => 'الأدوات',

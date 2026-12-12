@@ -224,11 +224,7 @@ thème, encres adaptées au thème de celui qui regarde) ; #912 ce fichier.
 - **FINITIONS-COQUILLE** : PR #921. **CHANGER-CAMERA partie 2** : PR #922. Le bouton existe pour l'enseignant au
   téléphone et à la tablette, dans « Plus », et sur iPad en paysage, en tête de sa Bibliothèque. Sur ordinateur,
   rien ne change. Le basculement réel n'est prouvé qu'avec un faux moteur, jamais sur un vrai iPad.
-- **OUVERT, question au directeur : « Changer de caméra » pour l'élève dans la salle.** Aucune surface existante ne
-  peut le porter : l'élève n'a pas de « Plus », pas de réglages en salle, et un appui long serait un geste
-  invisible. Arbitrage du pilote en attendant : l'élève choisit avant ou arrière dans l'avant-salle (CAM-04/05, en
-  production), et la salle reprend ce choix. Le pilote ne crée pas de menu « Plus » pour l'élève sans ordre du
-  directeur. La plainte « il n'y a que le selfie » reste donc entière dans la salle de l'élève.
+- **Tranché par le pilote le 12/12 : bouton « Changer de caméra » à côté de la caméra, téléphone et tablette** (lot SALLE-CONFORT-ELEVE, élève seulement, caméra ouverte, iOS et Android ; rien sur ordinateur ; l'Interface guidée n'est pas touchée). Le basculement réel n'est prouvé qu'avec un faux moteur.
 - **Fusionné l'après-midi du 12/12, donc en production, non vu par le directeur** :
   - #921 (finitions de la coquille), #922 (caméra), #923 (ce fichier, et le mot de passe de la direction effacé) ;
   - #924 (le retour d'un fil ouvert depuis une page ramène à cette page, via `?retour=`, pour la famille,
@@ -237,11 +233,11 @@ thème, encres adaptées au thème de celui qui regarde) ; #912 ce fichier.
     contour de la languette est visible en sombre) ;
   - ÉCARTS-MAQUETTES de l'enseignant : #926 « Aujourd'hui », #927 dossier de classe (`FicheGroupePage`). Les lignes
     de maquette sans donnée serveur sont listées « dépend d'un lot serveur » dans le `LIRE.md` de chaque capture.
-- **OUVERT, questions au directeur** :
-  - la languette de la vignette rangée : toujours visible (lot SALLE-ELEVE, point 7) ou effacée avec les commandes
-    (§3) ? Aujourd'hui elle s'efface ;
-  - la rangée de raccourcis du dossier de classe (Séance, Progression, Élèves), qui est une navigation nouvelle, non
-    faite sans son ordre.
+- **Tranché par le pilote le 12/12 (directeur : « il faut arbitrer, penser à l'utilisateur final »)** :
+  - la languette de la vignette rangée reste toujours visible (lot SALLE-CONFORT-ELEVE) ;
+  - pas de rangée de raccourcis dans le dossier de classe : la page est courte, une navigation de plus encombrerait.
+- **Règle du pilote (directeur, 12/12)** : ne plus poser de question au directeur sur un choix d'interface ; arbitrer
+  pour le confort de l'utilisateur final et l'écrire ici.
 - **Défaut ouvert** : le dossier de classe en sombre, le bandeau teinté se distingue peu de la page.
 - **Piège des agents** : dans un worktree, `flutter test` lit le `lib/` du dépôt racine tant que `flutter pub get
   --offline` n'a pas été lancé dans le worktree (captures « après » identiques aux « avant »). Ce `pub get` modifie
