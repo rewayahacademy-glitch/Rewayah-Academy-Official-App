@@ -64,10 +64,6 @@ Future<_Mesure> _mesurer(
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final List<Destination> d = destinationsPour(
-    role: role,
-    mode: InterfaceMode.standard,
-  );
   final _Index index = _Index(de);
   final Map<String, int> pages = <String, int>{};
   final Widget pageA = _Page('page-a', pages);
