@@ -59,7 +59,6 @@ void main() {
                 padding: const EdgeInsets.all(16),
                 child: BlocSeance(
                   affichage: affichage,
-                  compact: taille.width < 600,
                 ),
               ),
               themeMode: mode,
