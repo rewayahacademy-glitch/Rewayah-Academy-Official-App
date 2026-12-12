@@ -223,12 +223,10 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
 
 /// Onglet Foyer de la barre basse, puis la ligne du membre A1.
 Future<void> _ouvrirFicheA1(WidgetTester tester) async {
-  await tester.tap(
-    find.descendant(
-      of: find.byKey(NavShell.barreBasseKey),
-      matching: find.bySemanticsLabel(t.nav.tuteur.foyer),
-    ),
-  );
+  // ONGLETS-FAMILLE : le Foyer n'est plus dans la barre.
+  GoRouter.of(tester.element(find.byType(NavShell).first))
+      .go(Routes.tuteurFoyer);
+  await stabiliser(tester);
   await stabiliser(tester);
   await _toucher(tester, find.text('Élève A1'));
 }
@@ -292,8 +290,8 @@ void main() {
       expect(find.text(t.foyer.membre.accesSansEcheance), findsOneWidget);
       expect(
         tester.widget<NavShell>(find.byType(NavShell)).indexActif,
-        1,
-        reason: 'onglet Foyer actif',
+        3,
+        reason: 'le Foyer est range dans Compte : Compte actif',
       );
       _verifierVocabulaire(tester);
 
@@ -1066,12 +1064,10 @@ void main() {
           ),
         ];
       await _monter(tester, appairage: appairage);
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(NavShell.barreBasseKey),
-          matching: find.bySemanticsLabel(t.nav.tuteur.foyer),
-        ),
-      );
+      // ONGLETS-FAMILLE : le Foyer n'est plus dans la barre.
+      GoRouter.of(tester.element(find.byType(NavShell).first))
+          .go(Routes.tuteurFoyer);
+      await stabiliser(tester);
       await stabiliser(tester);
       await _toucher(tester, find.text('Élève C1'));
       await _ouvrirLigne(tester, t.ficheEleve.lignes.acces);
@@ -1267,7 +1263,9 @@ void main() {
         taille: const Size(1440, 900),
       );
       expect(find.byKey(NavShell.barreBasseKey), findsNothing);
-      await _toucher(tester, find.text(t.nav.tuteur.foyer).first);
+      GoRouter.of(tester.element(find.byType(NavShell).first))
+          .go(Routes.tuteurFoyer);
+      await stabiliser(tester);
       await _toucher(tester, find.text('Élève A1'));
       expect(lieu(routeur), Routes.ficheElevePour(a1));
 

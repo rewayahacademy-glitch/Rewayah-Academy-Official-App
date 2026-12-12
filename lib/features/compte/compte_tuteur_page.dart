@@ -180,7 +180,8 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
         ),
         sections: <SectionCompte, List<LigneRubrique>>{
           SectionCompte.monEspace: <LigneRubrique>[
-            // Le Foyer est une destination : `go`, pour que la barre l'allume.
+            // Le Foyer est une branche cachee de la barre (ONGLETS-FAMILLE) : `go`,
+            // et le cercle Compte reste allume.
             LigneRubrique(
               icone: AppIcons.foyer,
               libelle: t.compte.profils,

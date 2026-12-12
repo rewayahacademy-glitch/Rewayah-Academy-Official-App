@@ -70,7 +70,7 @@ void main() {
     testWidgets('la destination Historique ouvre les seances passees de '
         'l eleve retenu, statuts apres la seance', (WidgetTester tester) async {
       final GoRouter routeur = await monterHistorique(tester);
-      await toucherDestination(tester, t.nav.tuteur.historique);
+      await toucherDestination(tester, t.nav.tuteur.suivi);
 
       expect(lieu(routeur), Routes.tuteurSuivi);
       expect(find.byType(SuiviFoyerPage), findsOneWidget);
@@ -134,7 +134,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await monterHistorique(tester);
-      await toucherDestination(tester, t.nav.tuteur.historique);
+      await toucherDestination(tester, t.nav.tuteur.suivi);
       await toucher(tester, _profil(FoyersFictifs.a2.prenom));
 
       expect(_ligne('s-a2', eleve: FoyersFictifs.a2.id), findsOneWidget);
@@ -173,7 +173,7 @@ void main() {
     testWidgets('toucher une ligne ouvre le detail de seance, le retour rend '
         'la liste filtree', (WidgetTester tester) async {
       final GoRouter routeur = await monterHistorique(tester);
-      await toucherDestination(tester, t.nav.tuteur.historique);
+      await toucherDestination(tester, t.nav.tuteur.suivi);
       await _filtrer(
         tester,
         t.historique.filtres.statut,
@@ -223,7 +223,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await monterHistorique(tester);
-      await toucherDestination(tester, t.nav.tuteur.historique);
+      await toucherDestination(tester, t.nav.tuteur.suivi);
       await toucher(tester, _ligne('s-non-tenue'));
       expect(find.text(t.historique.seance.nonTenuPhrase), findsOneWidget);
       expect(find.text(t.historique.seance.arrivee), findsNothing);
@@ -237,7 +237,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await monterHistorique(tester);
-      await toucherDestination(tester, t.nav.tuteur.historique);
+      await toucherDestination(tester, t.nav.tuteur.suivi);
       await _filtrer(
         tester,
         t.historique.filtres.periode,
@@ -264,7 +264,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await monterHistorique(tester);
-      await toucherDestination(tester, t.nav.tuteur.historique);
+      await toucherDestination(tester, t.nav.tuteur.suivi);
       await _filtrer(tester, t.historique.filtres.classe, classeA.libelle);
       expect(_ligne('s-presente'), findsOneWidget);
       // Sans classe courante lisible, le menu n'est pas rendu.
@@ -274,7 +274,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await monterHistorique(tester, avecClasses: false);
-      await toucherDestination(tester, t.nav.tuteur.historique);
+      await toucherDestination(tester, t.nav.tuteur.suivi);
       expect(_menu(t.historique.filtres.classe), findsNothing);
       expect(
         _dans(_ligne('s-presente'), t.historique.classeInconnue),
@@ -286,7 +286,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await monterHistorique(tester, taille: const Size(1440, 900));
-      await toucherDestination(tester, t.nav.tuteur.historique);
+      await toucherDestination(tester, t.nav.tuteur.suivi);
       expect(find.byType(SuiviFoyerPage), findsOneWidget);
       expect(_indexActif(tester), 2);
       expect(
@@ -316,7 +316,7 @@ void main() {
     testWidgets('en production, le port dit indisponible (jamais une liste '
         'locale), et le segment Seances revient', (WidgetTester tester) async {
       final GoRouter routeur = await monterHistorique(tester);
-      await toucherDestination(tester, t.nav.tuteur.historique);
+      await toucherDestination(tester, t.nav.tuteur.suivi);
       await toucher(tester, _segment(t.historique.segments.observations));
 
       expect(lieu(routeur), Routes.tuteurSuiviObservations);
@@ -340,7 +340,7 @@ void main() {
         tester,
         observations: FauxHistoriqueObservations(lignes: visitesFoyerA()),
       );
-      await toucherDestination(tester, t.nav.tuteur.historique);
+      await toucherDestination(tester, t.nav.tuteur.suivi);
       await toucher(tester, _segment(t.historique.segments.observations));
 
       final Finder ligne = _ligneObs('s-presente');
@@ -400,7 +400,7 @@ void main() {
         tester,
         observations: FauxHistoriqueObservations(lignes: visitesFoyerA()),
       );
-      await toucherDestination(tester, t.nav.tuteur.historique);
+      await toucherDestination(tester, t.nav.tuteur.suivi);
       await toucher(tester, _segment(t.historique.segments.observations));
       await _filtrer(
         tester,
@@ -430,7 +430,7 @@ void main() {
         taille: const Size(1440, 900),
         observations: FauxHistoriqueObservations(lignes: visitesFoyerA()),
       );
-      await toucherDestination(tester, t.nav.tuteur.historique);
+      await toucherDestination(tester, t.nav.tuteur.suivi);
       await toucher(tester, _segment(t.historique.segments.observations));
       await toucher(tester, _ligneObs('s-presente'));
       expect(find.byType(DetailObservationsPage), findsOneWidget);

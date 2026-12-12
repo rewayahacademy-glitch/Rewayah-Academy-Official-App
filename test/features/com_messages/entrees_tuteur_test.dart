@@ -169,7 +169,7 @@ void main() {
       Size(1440, 900),
     ]) {
       testWidgets('${taille.width.toInt()} : « Ecrire a Sayyida Mariam » ouvre '
-          'le fil, l Accueil reste allume, quatre destinations', (
+          'le fil, Messages s allume, quatre destinations', (
         WidgetTester tester,
       ) async {
         final GoRouter routeur = await _monter(tester, taille: taille);
@@ -192,7 +192,10 @@ void main() {
         final NavShell coquille = tester.widget<NavShell>(
           find.byType(NavShell),
         );
-        expect(coquille.indexActif, 0);
+        // ONGLETS-FAMILLE (12/12/2026) : Messages est une destination ; le
+        // fil lui appartient, son onglet s'allume (l'onglet allume est le
+        // proprietaire de la page).
+        expect(coquille.indexActif, 1);
         expect(coquille.destinations, hasLength(4));
         expect(tester.takeException(), isNull);
       });
@@ -287,7 +290,7 @@ void main() {
       await _toucher(tester, find.text('Nouveau message de Sayyida Mariam'));
       expect(_chemin(routeur), Routes.tuteurFilPour('fil-mariam'));
       expect(find.byType(FilDiscussion), findsOneWidget);
-      expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 0);
+      expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 1);
       expect(tester.takeException(), isNull);
     });
   });
