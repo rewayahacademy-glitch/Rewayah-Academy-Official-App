@@ -405,10 +405,9 @@ final RegExp _palettClaire = RegExp(r'\bAppPalette\s*\.\s*claire\s*\(');
 /// absent n'a droit a aucun usage.
 const Map<String, Map<String, int>> socleJetonsCoherence =
     <String, Map<String, int>>{
-      'ombre-barre': <String, int>{
-        'lib/core/widgets/cercle_selectionnable.dart': 1,
-        'lib/core/widgets/nav_shell.dart': 2,
-      },
+      // COHERENCE-VISUELLE (11/12/2026) : l'ombre de la barre est retiree,
+      // aucun usage ne reste.
+      'ombre-barre': <String, int>{},
       'claire-hors-theme': <String, int>{
         'lib/core/fraicheur/avis_flottant.dart': 1,
         'lib/core/observabilite/garde_erreurs.dart': 1,

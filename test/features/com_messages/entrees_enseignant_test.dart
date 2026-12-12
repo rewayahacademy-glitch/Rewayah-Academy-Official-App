@@ -222,7 +222,10 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
 
 /// De Mes classes a l'Espace Classe An-Nour, par la ligne de la Classe.
 Future<void> _ouvrirClasse(WidgetTester tester) async {
-  await _toucher(tester, find.text('An-Nour'));
+  await _toucher(
+    tester,
+    find.text(t.enseignant.classes.titreClasse(nom: 'An-Nour')),
+  );
   expect(find.byType(FicheGroupePage), findsOneWidget);
 }
 
@@ -291,7 +294,10 @@ void main() {
         port: const MessagesMetierIndisponibles(),
       );
       expect(find.byKey(EntreeMessagesContexte.cleGenerale), findsNothing);
-      expect(find.text('An-Nour'), findsOneWidget);
+      expect(
+        find.text(t.enseignant.classes.titreClasse(nom: 'An-Nour')),
+        findsOneWidget,
+      );
     });
   });
 

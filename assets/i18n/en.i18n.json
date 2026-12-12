@@ -11145,7 +11145,23 @@
       },
       "remplacement": "Replacement",
       "rappelCahier": "A handover notebook remains to be approved",
-      "cahierAValider": "Handover notebook to approve",
+      "cahierAValider": "End-of-session check to do",
+      "titreClasse": "Class {nom}",
+      "publicEnfants": "Children",
+      "publicAdultes": "Adults",
+      "quandAujourdhui": "Today {heure}",
+      "quandDemain": "Tomorrow {heure}",
+      "quandJour": "{jour} {heure}",
+      "joursCourts": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      "joursEtHeure": "{jours} · {heure}",
+      "ouvrirClasse": "Open the class",
+      "vueGrille": "Grid",
+      "vueListe": "List",
+      "resume": "{classes} · {eleves}",
+      "nombreClasses(param=nombre)": {
+        "one": "{nombre} class",
+        "other": "{nombre} classes"
+      },
       "eleves(param=nombre)": {
         "one": "{nombre} student",
         "other": "{nombre} students"

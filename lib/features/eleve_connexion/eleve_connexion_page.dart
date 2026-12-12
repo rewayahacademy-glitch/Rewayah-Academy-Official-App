@@ -27,7 +27,6 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pin_pad.dart';
 import '../../core/widgets/pressable.dart';
-import '../foyer/photo_eleve.dart';
 import 'saisie_code_page.dart';
 
 /// Les moments successifs de `ELV-01`.
@@ -741,9 +740,7 @@ class _ContourPointille extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
     final Path contour = Path()
-      ..addRRect(
-        AppRadius.arrondiMd.toRRect(Offset.zero & size).deflate(1),
-      );
+      ..addRRect(AppRadius.arrondiMd.toRRect(Offset.zero & size).deflate(1));
     const double plein = 6;
     const double vide = 5;
     for (final ui.PathMetric mesure in contour.computeMetrics()) {
@@ -786,13 +783,11 @@ class _CarteProfil extends StatelessWidget {
         child: AvatarNom.vertical(
           prenom: profil.prenom,
           diametre: AppAvatar.grand,
-          // PHOTOS-2a : la photo de l'enfant sur son appareil.
-          avatar: PhotoEleve(
-            prenom: profil.prenom,
-            cleAvatar: null,
-            personneId: profil.id,
-            diametre: AppAvatar.grand,
-          ),
+          // PHOTOS-2a : la photo de l'enfant sur son appareil (la meme
+          // source que `PhotoEleve`). COHERENCE-VISUELLE : la couleur du
+          // profil, choisie par le tuteur, en fond et en anneau du cercle.
+          personneId: profil.id,
+          couleurDuProfil: profil.id,
           styleNom: Theme.of(context).textTheme.titleLarge,
         ),
       ),
@@ -869,12 +864,10 @@ class _Pave extends StatelessWidget {
                 prenom: profil!.prenom,
                 nom: titre,
                 diametre: AppAvatar.grand,
-                avatar: PhotoEleve(
-                  prenom: profil!.prenom,
-                  cleAvatar: null,
-                  personneId: profil!.id,
-                  diametre: AppAvatar.grand,
-                ),
+                // COHERENCE-VISUELLE : la photo (source de `PhotoEleve`) et
+                // la couleur du profil, comme sur la carte du choix.
+                personneId: profil!.id,
+                couleurDuProfil: profil!.id,
                 styleNom: palette.inkStrong.applyTo(
                   textes.headlineMedium ?? const TextStyle(),
                 ),

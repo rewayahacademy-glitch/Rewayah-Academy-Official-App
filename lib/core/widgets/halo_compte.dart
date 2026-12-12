@@ -191,8 +191,13 @@ class HaloCompte extends StatefulWidget {
     required this.diametre,
     required this.child,
     this.apparition,
+    this.avecPastille = true,
     super.key,
   });
+
+  /// Faux quand le conteneur pose lui-meme la pastille au premier plan (le
+  /// cercle Compte de la barre, `CercleSelectionnable.pastille`).
+  final bool avecPastille;
 
   /// Ce qui fait rejouer la rotation quand il change : l'ecran affiche (la
   /// destination ouverte). La rotation se rejoue aussi a chaque retour de
@@ -202,6 +207,11 @@ class HaloCompte extends StatefulWidget {
 
   /// La cle de la pastille d'etat (tests).
   static const Key pastilleKey = ValueKey<String>('halo-compte-pastille');
+
+  /// La cle de la pastille de l'engrenage (tests).
+  static const Key pastilleReglagesKey = ValueKey<String>(
+    'halo-compte-pastille-reglages',
+  );
 
   /// La cle de la lumiere qui tourne (tests) : celle de [HaloLumiere].
   static const Key lumiereKey = HaloLumiere.lumiereKey;
@@ -341,11 +351,12 @@ class _EtatHaloCompte extends State<HaloCompte>
                   _retourne(etat, retournement.value, photo!, d),
               child: widget.child,
             ),
-          PositionedDirectional(
-            end: -HaloCompte.debordPastille,
-            bottom: -HaloCompte.debordPastille,
-            child: _Pastille(etat: etat, cerclage: palette.surfaceRaised),
-          ),
+          if (widget.avecPastille)
+            PositionedDirectional(
+              end: -HaloCompte.debordPastille,
+              bottom: -HaloCompte.debordPastille,
+              child: _Pastille(etat: etat, cerclage: palette.surfaceRaised),
+            ),
         ],
       ),
     );
@@ -402,35 +413,42 @@ class _Dos extends StatelessWidget {
 class _Pastille extends StatelessWidget {
   const _Pastille({required this.etat, required this.cerclage});
 
-  final EtatHaloCompte etat;
+  /// L'etat signale ; `null` : l'engrenage des reglages, sur une pastille
+  /// neutre (COHERENCE-VISUELLE).
+  final EtatHaloCompte? etat;
   final AppColorPair cerclage;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    key: HaloCompte.pastilleKey,
-    decoration: BoxDecoration(
-      color: etat.couleurs.pastille.background,
-      shape: BoxShape.circle,
-      border: Border.fromBorderSide(
-        BorderSide(
-          color: cerclage.background,
-          width: HaloCompte.epaisseurCerclage,
-        ),
-      ),
-    ),
-    child: SizedBox.square(
-      dimension: HaloCompte.diametrePastille,
-      child: Center(
-        child: IconTheme(
-          data: IconThemeData(
-            color: etat.couleurs.pastille.onBackground,
-            size: AppSpacing.md,
+  Widget build(BuildContext context) {
+    final EtatHaloCompte? e = etat;
+    // L'engrenage a la meme pastille pleine qu'un evenement : un disque
+    // plein (ici neutre, `surfaceInverse`) et l'icone pleine de 16.
+    final AppColorPair fond = e == null
+        ? AppPalette.of(context).surfaceInverse
+        : e.couleurs.pastille;
+    return DecoratedBox(
+      key: e == null ? HaloCompte.pastilleReglagesKey : HaloCompte.pastilleKey,
+      decoration: BoxDecoration(
+        color: fond.background,
+        shape: BoxShape.circle,
+        border: Border.fromBorderSide(
+          BorderSide(
+            color: cerclage.background,
+            width: HaloCompte.epaisseurCerclage,
           ),
-          child: Icon(etat.icone),
         ),
       ),
-    ),
-  );
+      child: SizedBox.square(
+        dimension: HaloCompte.diametrePastille,
+        child: Center(
+          child: IconTheme(
+            data: IconThemeData(color: fond.onBackground, size: AppSpacing.md),
+            child: Icon(e == null ? AppIcons.reglages.actif : e.icone),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// La pastille d'etat posee dans un coin de la tuile Compte du Mode
@@ -438,10 +456,16 @@ class _Pastille extends StatelessWidget {
 /// contour, decision du directeur du 09/11).
 class PastilleHaloCompte extends StatelessWidget {
   /// Cree la pastille.
-  const PastilleHaloCompte({required this.etat, super.key});
+  const PastilleHaloCompte({required EtatHaloCompte this.etat, super.key});
 
-  /// L'etat signale.
-  final EtatHaloCompte etat;
+  /// COHERENCE-VISUELLE (directeur, 11/12/2026 ; arbitrage du pilote) :
+  /// sans evenement, l'engrenage des reglages, en permanence, dit que le
+  /// cercle abrite aussi le compte et les reglages. Un evenement prend sa
+  /// place ; aucune alternance automatique.
+  const PastilleHaloCompte.reglages({super.key}) : etat = null;
+
+  /// L'etat signale ; `null` : l'engrenage.
+  final EtatHaloCompte? etat;
 
   @override
   Widget build(BuildContext context) =>

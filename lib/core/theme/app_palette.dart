@@ -355,11 +355,27 @@ class AppPalette extends ThemeExtension<AppPalette> {
       : BorderSide(color: surfaceRaised.background, width: epaisseur);
 
   /// LIQUIDE-MATIERE (directeur, 11/11/2026) : la matiere de la barre
-  /// flottante (la pilule et le cercle Compte), sans contour. En clair, la
-  /// carte, detachee par une ombre douce ; en sombre, ou une ombre ne se voit
-  /// presque pas, une elevation TONALE (Material 3) : la surface un ton plus
-  /// clair que la carte, plus l'ombre.
-  AppColorPair get surfaceMatiere => estSombre ? surfaceOverlay : surfaceRaised;
+  /// flottante (la pilule et le cercle Compte), sans contour.
+  ///
+  /// COHERENCE-VISUELLE (directeur, 11/12/2026) : plus d'ombre (« primitive,
+  /// années 1990 ») ; la barre se detache de la page par sa teinte, une
+  /// couleur « legerement » differente du fond : le lavande doux de la
+  /// palette ([surfaceActionDouce]). Avant : la carte blanche, 1,14:1 contre
+  /// le fond clair, indiscernable. Mesures : 1,32:1 contre la page en clair,
+  /// 7,7:1 en sombre ; son encre 12,6:1 (clair) et 7,3:1 (sombre).
+  AppColorPair get surfaceMatiere => surfaceActionDouce;
+
+  /// COHERENCE-VISUELLE : la pastille de l'onglet ouvert de la barre
+  /// flottante, posee sur [surfaceMatiere]. En clair, le lavis d'accent ne se
+  /// distinguait plus du lavande de la barre (1,25:1) : la pastille prend le
+  /// blanc de la carte (1,5:1 contre la barre), avec l'encre du lavis
+  /// (10,7:1). En sombre, le lavis d'accent (6,0:1 contre la barre).
+  AppColorPair get selectionBarre => estSombre
+      ? washAccent
+      : AppColorPair(
+          background: surfaceRaised.background,
+          onBackground: washAccent.onBackground,
+        );
 
   /// Le filet de contour d'une carte. A-12 (directeur, 17/10/2026) : la carte
   /// se lisait a 1,07 (clair) et 1,10 (sombre) contre le fond ; le filet passe

@@ -50,18 +50,9 @@ abstract final class AppElevation {
     ombre.asBoxShadow(y: 16, flou: 40, opacite: 0.10, etalement: -8),
   ];
 
-  /// La barre du bas des espaces (pilule, cercle Compte et leur cou de
-  /// matiere) : elle flotte au-dessus de la page qui defile dessous.
-  ///
-  /// C7-BUGS 5 (directeur, 01/12/2026 : « le bottom nav doit avoir un peu
-  /// d'ombre pour le detacher de l'arriere-plan, actuellement il se fond ») :
-  /// avec [niveau1] (4 et 6 %), la pilule claire se perdait sur le fond creme.
-  /// Un contour serre tout autour (elle se lit aussi sur ses bords hauts), et
-  /// une ombre portee plus franche dessous.
-  static List<BoxShadow> barreBasse(AppShadowColor ombre) => <BoxShadow>[
-    ombre.asBoxShadow(y: 0, flou: 4, opacite: 0.10),
-    ombre.asBoxShadow(y: 6, flou: 20, opacite: 0.16, etalement: -2),
-  ];
+  // COHERENCE-VISUELLE (directeur, 11/12/2026) : l'ombre de la barre du bas
+  // (`barreBasse`, C7-BUGS 5 du 01/12) est retiree, « primitive, années
+  // 1990 » ; la barre se detache par sa teinte (`AppPalette.surfaceMatiere`).
 
   /// Ce qui recouvre : feuille de bas d'ecran, boite de dialogue. Opacite
   /// remontee au lot T2 (0.14 -> 0.22).

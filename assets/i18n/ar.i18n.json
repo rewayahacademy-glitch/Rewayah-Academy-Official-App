@@ -2467,7 +2467,27 @@
       },
       "remplacement": "استخلاف",
       "rappelCahier": "دفتر متابعة ينتظر التأكيد",
-      "cahierAValider": "دفتر المتابعة بانتظار التأكيد"
+      "cahierAValider": "ملخّص نهاية الحصة بانتظارك",
+      "titreClasse": "فصل ⁨{nom}⁩",
+      "publicEnfants": "أطفال",
+      "publicAdultes": "بالغون",
+      "quandAujourdhui": "اليوم ⁨{heure}⁩",
+      "quandDemain": "غدًا ⁨{heure}⁩",
+      "quandJour": "⁨{jour}⁩ ⁨{heure}⁩",
+      "joursCourts": ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"],
+      "joursEtHeure": "⁨{jours}⁩ · ⁨{heure}⁩",
+      "ouvrirClasse": "فتح الفصل",
+      "vueGrille": "شبكة",
+      "vueListe": "قائمة",
+      "resume": "⁨{classes}⁩ · ⁨{eleves}⁩",
+      "nombreClasses(param=nombre)": {
+        "zero": "لا فصل",
+        "one": "فصل واحد",
+        "two": "فصلان",
+        "few": "⁨{nombre}⁩ فصول",
+        "many": "⁨{nombre}⁩ فصلًا",
+        "other": "⁨{nombre}⁩ فصل"
+      }
     },
     "eleve": {
       "titre": "بطاقة ⁨{dePrenom}⁩",
