@@ -45,7 +45,7 @@ class _Moteur extends MoteurSalleControleurDemo {
   final StreamController<List<ParticipantSalle>> _p =
       StreamController<List<ParticipantSalle>>.broadcast();
   @override
-  Future<void> rejoindre(AccesSalle acces) async {
+  Future<void> rejoindre(AccesSalle acces, {ChoixCamera? camera}) async {
     await super.rejoindre(acces);
     Timer.run(() => _p.add(liste(acces.role)));
   }

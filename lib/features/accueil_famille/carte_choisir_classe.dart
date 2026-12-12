@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // VT-F (30/11/2026), VT-STOCK-E (01/12/2026) : a l'Accueil du tuteur, la carte
 // de l'enfant sans classe mene au parcours « Choisir un creneau ». Quand le
 // parcours est commence, elle dit ou l'on en etait et « Reprendre » rouvre
@@ -110,8 +112,11 @@ class CarteChoisirClasse extends ConsumerWidget {
             affirmee: true,
             // Entrer dans le parcours depuis l'Accueil ; a l'interieur, plus
             // aucune navigation ne remplace la pile.
-            onPress: () =>
-                GoRouter.of(context).go(Routes.parcoursPour(apprenant.eleveId)),
+            // NAV-FAMILLE-ENSEIGNANT : empile ; le retour rend l'Accueil.
+            onPress: () => unawaited(
+              GoRouter.of(context)
+                  .push<void>(Routes.parcoursPour(apprenant.eleveId)),
+            ),
           ),
         ],
       ),

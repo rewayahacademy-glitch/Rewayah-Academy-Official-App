@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // L'entree des revenus estimes sur Aujourd'hui (lot F1, demande du directeur
 // du 17/10/2026 : les gains de l'enseignant visibles depuis son accueil, pas
 // seulement depuis le Profil).
@@ -53,8 +55,10 @@ class EntreeRevenus extends ConsumerWidget {
           libelle: t.enseignant.revenus.titre,
           libelleSemantique: t.enseignant.journee.revenusLecteur,
           icone: AppIcons.finance,
-          onPress: () =>
-              GoRouter.of(context).go(ref.read(destinationRevenusProvider)),
+          // NAV-FAMILLE-ENSEIGNANT : empile ; le retour rend la Journee.
+          onPress: () => unawaited(
+            GoRouter.of(context).push<void>(ref.read(destinationRevenusProvider)),
+          ),
         ),
         Text(
           t.enseignant.journee.revenusDetail,

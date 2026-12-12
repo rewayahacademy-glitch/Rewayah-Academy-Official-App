@@ -33,6 +33,7 @@ import '../../core/offres/service_offres.dart'
 import '../../core/photos/photo_personne.dart' show photoPersonneProvider;
 import '../../core/presence/service_presence.dart';
 import '../../core/presence/vue_presence.dart';
+import '../../core/router/etat_routeur_sur.dart' show adresseRouteurSur;
 import '../../core/router/routes.dart';
 import '../../core/seance_famille/port_seances_famille.dart';
 import '../../core/seance_famille/seance_famille.dart';
@@ -246,7 +247,8 @@ class _AccueilFamillePageEtat extends ConsumerState<AccueilFamillePage>
           // en tete, meme quand le foyer est encore vide.
           if (invitationArrivee)
             AlertesSecondAdulte(
-              aller: (String chemin) => GoRouter.of(context).go(chemin),
+              aller: (String chemin) =>
+                  unawaited(GoRouter.of(context).push<void>(chemin)),
               avecReprise: false,
             ),
           // PARCOURS-BOUT-EN-BOUT (B4) : l'appareil n'est pas a l'heure de la
@@ -264,8 +266,9 @@ class _AccueilFamillePageEtat extends ConsumerState<AccueilFamillePage>
               titre: t.tuteur.accueil.foyerVideTitre,
               phrase: t.tuteur.accueil.foyerVidePhrase,
               libelleAction: t.tuteur.accueil.ajouterProfil,
-              onAction: () =>
-                  GoRouter.of(context).go(Routes.tuteurAjouterEnfant),
+              onAction: () => unawaited(
+                GoRouter.of(context).push<void>(Routes.tuteurAjouterEnfant),
+              ),
             ),
             construire: (List<ProfilEleveFoyer> liste) => _Contenu(
               profils: liste,
@@ -426,10 +429,25 @@ class _ContenuEtat extends ConsumerState<_Contenu> {
 
   @override
   Widget build(BuildContext context) {
-    final String choisi = profilRetenu(
-      widget.profils,
-      ref.watch(selectionEleveProvider),
-    )!.eleveId;
+    // NAV-FAMILLE-ENSEIGNANT (11/12/2026) : l'enfant choisi est dans
+    // l'adresse (`?eleve=`) : un rechargement ou un retour le garde. La
+    // memoire de session suit l'adresse (les autres onglets la lisent).
+    // Seulement l'adresse de l'Accueil : celle d'une page posee dessus (la
+    // Classe et son `?eleve=`) ne choisit rien ici.
+    final Uri? adresse = adresseRouteurSur(context);
+    final String? demandeAdresse = adresse?.path == Routes.tuteurAccueil
+        ? adresse?.queryParameters['eleve']
+        : null;
+    final String? demande = demandeAdresse ?? ref.watch(selectionEleveProvider);
+    if (demandeAdresse != null &&
+        demandeAdresse != ref.read(selectionEleveProvider)) {
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        if (mounted) {
+          ref.read(selectionEleveProvider.notifier).choisir(demandeAdresse);
+        }
+      });
+    }
+    final String choisi = profilRetenu(widget.profils, demande)!.eleveId;
     final bool pret = _force || _lecturesPretes(choisi);
     if (pret) {
       _delai?.cancel();
@@ -573,9 +591,20 @@ class _CorpsAccueilA extends ConsumerWidget {
           ),
       ],
       selectionId: selectionId,
-      onSelection: (String id) =>
-          ref.read(selectionEleveProvider.notifier).choisir(id),
-      onAjouter: () => routeur.go(Routes.tuteurAjouterEnfant),
+      onSelection: (String id) {
+        ref.read(selectionEleveProvider.notifier).choisir(id);
+        // L'adresse est remplacee : pas de marche de retour par enfant.
+        unawaited(
+          routeur.replace<void>(
+            Uri(
+              path: Routes.tuteurAccueil,
+              queryParameters: <String, String>{'eleve': id},
+            ).toString(),
+          ),
+        );
+      },
+      onAjouter: () =>
+          unawaited(routeur.push<void>(Routes.tuteurAjouterEnfant)),
     );
     final Widget selecteur = selecteurAvec(null);
 
@@ -700,7 +729,8 @@ class _CorpsAccueilA extends ConsumerWidget {
             ),
             // DECISION-OFFRES-GROUPES-2026-10-09 : pas de catalogue.
             libelleAction: t.parcours.voirHoraires,
-            onAction: () => routeur.go(Routes.parcoursPour(eleveId)),
+            onAction: () =>
+                unawaited(routeur.push<void>(Routes.parcoursPour(eleveId))),
           ),
         ],
       ]);
@@ -794,8 +824,9 @@ class _CorpsAccueilA extends ConsumerWidget {
               (blocage
                   ? BandeauBlocage(
                       prenom: profil.prenom,
-                      onConnecter: () =>
-                          routeur.go(Routes.appairerPour(eleveId)),
+                      onConnecter: () => unawaited(
+                        routeur.push<void>(Routes.appairerPour(eleveId)),
+                      ),
                     )
                   : null);
     final Widget? bandeau = actionSeance ?? alerte;
@@ -818,8 +849,9 @@ class _CorpsAccueilA extends ConsumerWidget {
       // la carte ne dit plus « non confirmée » sous un bouton qui ouvre.
       horlogeClasse: horlogeClasse,
       compact: compact,
-      onVoirClasse: (String id) =>
-          routeur.go(Routes.classePour(id, eleveId: eleveId)),
+      onVoirClasse: (String id) => unawaited(
+        routeur.push<void>(Routes.classePour(id, eleveId: eleveId)),
+      ),
       onReessayerClasse: () => ref.invalidate(classeDeLEleveProvider(eleveId)),
       onReessayerSeance: () => ref.invalidate(prochaineSeanceProvider(eleveId)),
       // « Recharger » : l'instant serveur, la seance et l'horloge de la classe
@@ -883,11 +915,13 @@ class _CorpsAccueilA extends ConsumerWidget {
       travail: travail,
       onVoirTout: groupeId == null
           ? null
-          : () => routeur.go(
-              Uri(
-                path: Routes.classeSousPage(groupeId, 'travail'),
-                queryParameters: <String, String>{'eleve': eleveId},
-              ).toString(),
+          : () => unawaited(
+              routeur.push<void>(
+                Uri(
+                  path: Routes.classeSousPage(groupeId, 'travail'),
+                  queryParameters: <String, String>{'eleve': eleveId},
+                ).toString(),
+              ),
             ),
     );
 
@@ -901,7 +935,14 @@ class _CorpsAccueilA extends ConsumerWidget {
           queryParameters: <String, String>{'eleve': eleveId},
         ).toString(),
       ),
-      onDetails: (String seanceId) => routeur.go(Routes.seancePour(seanceId)),
+      onDetails: (String seanceId) => unawaited(
+        routeur.push<void>(
+          Uri(
+            path: Routes.seancePour(seanceId),
+            queryParameters: <String, String>{'eleve': eleveId},
+          ).toString(),
+        ),
+      ),
       onReessayer: () => ref.invalidate(derniereSeanceProvider(eleveId)),
     );
 
@@ -915,7 +956,9 @@ class _CorpsAccueilA extends ConsumerWidget {
         dePrenom: deDevant(profil.prenom, cle: 'tuteur.accueil.financesTitre'),
       ),
       phrase: t.tuteur.accueil.financesPhrase,
-      onPress: () => routeur.go(Routes.ficheEleveSousPage(eleveId, 'finances')),
+      onPress: () => unawaited(
+        routeur.push<void>(Routes.ficheEleveSousPage(eleveId, 'finances')),
+      ),
     );
 
     // L2 (maquettes famille, accueil.html) : sur ordinateur, deux colonnes ;

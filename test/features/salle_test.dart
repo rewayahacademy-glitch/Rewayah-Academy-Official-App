@@ -6589,7 +6589,7 @@ class _MoteurLent extends FauxMoteurSalle {
   final Completer<void> porte = Completer<void>();
 
   @override
-  Future<void> rejoindre(AccesSalle acces) async {
+  Future<void> rejoindre(AccesSalle acces, {ChoixCamera? camera}) async {
     await porte.future;
     return super.rejoindre(acces);
   }

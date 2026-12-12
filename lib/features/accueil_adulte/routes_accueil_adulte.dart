@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/apprendre/documents_apprendre.dart' show cheminApprendre;
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/go_route_sure.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
@@ -57,7 +58,7 @@ String? redirectionFinancesAdulte({
 List<GoRoute> routesAccueilAdulte() => <GoRoute>[
   GoRouteSure(
     path: Routes.eleveAdulte,
-    builder: (BuildContext contexte, GoRouterState _) => Consumer(
+    builder: (BuildContext contexte, GoRouterState etat) => Consumer(
       builder: (BuildContext contexte, WidgetRef ref, Widget? _) =>
           AccueilAdultePage(
             onRejoindre: (GroupSummaryVM groupe) =>
@@ -73,9 +74,13 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
             // ONBOARDING-TUTEUR : le retour a l'Accueil famille, pour le
             // tuteur qui suit aussi des cours (jamais pour un compte
             // « Moi » : le routeur l'y renverrait).
-            onRetourAccueilFamille: ref.watch(retourAccueilFamilleProvider)
-                ? () => GoRouter.of(contexte).go(Routes.tuteurAccueil)
-                : null,
+            // NAV-FAMILLE-ENSEIGNANT : entre depuis la famille (`retour`), il
+            // y revient, sans que la redirection le renvoie ici.
+            onRetourAccueilFamille: _retourFamille(
+              contexte,
+              montre: ref.watch(retourAccueilFamilleProvider),
+              retour: cheminRetourValide(etat.uri.queryParameters['retour']),
+            ),
           ),
     ),
   ),
@@ -151,5 +156,21 @@ String? _redirectionFinances(BuildContext contexte) {
   return redirectionFinancesAdulte(
     eleveAutonome: session.eleveAutonome,
     enLecture: session.capaciteEleveEnLecture,
+  );
+}
+
+/// Le retour de l'espace de l'eleve vers la famille (NAV-FAMILLE-ENSEIGNANT,
+/// 11/12/2026) : l'adresse d'origine quand l'espace la porte, sinon
+/// l'Accueil famille, toujours marquee comme un retour volontaire.
+VoidCallback? _retourFamille(
+  BuildContext contexte, {
+  required bool montre,
+  required String? retour,
+}) {
+  if (!montre && retour == null) return null;
+  return () => GoRouter.of(contexte).go(
+    retour == null || retour == Routes.tuteurAccueil
+        ? Routes.familleDepuisEspaceEleve
+        : retour,
   );
 }

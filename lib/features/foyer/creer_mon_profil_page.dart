@@ -106,7 +106,13 @@ class _CreerMonProfilPageState extends ConsumerState<CreerMonProfilPage> {
     if (propre != null) {
       propre();
     } else {
-      GoRouter.of(context).go(Routes.eleveAdulte);
+      // NAV-FAMILLE-ENSEIGNANT : l'espace porte son origine (le Foyer).
+      GoRouter.of(context).go(
+        Uri(
+          path: Routes.eleveAdulte,
+          queryParameters: <String, String>{'retour': Routes.tuteurFoyer},
+        ).toString(),
+      );
     }
   }
 

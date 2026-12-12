@@ -211,7 +211,7 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
   /// Le deplacement local de la page, voulu, rapporte a la taille de la
   /// page agrandie (TB-RC, m14 : il survit a une boite qui change, quand
   /// les Commandes s'ouvrent) ; il est borne a chaque rendu.
-  Offset _relatif = Offset.zero;
+  final ValueNotifier<Offset> _relatif = ValueNotifier<Offset>(Offset.zero);
 
   /// Le stockage a deja ete relu.
   bool _relu = false;
@@ -241,7 +241,7 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
     _relu = true;
     final Object? garde = PageStorage.maybeOf(context)
         ?.readState(context, identifier: _cleStockage);
-    if (garde is Offset) _relatif = garde;
+    if (garde is Offset) _relatif.value = garde;
     _styletVu =
         PageStorage.maybeOf(context)
             ?.readState(context, identifier: _cleStylet) ==
@@ -250,7 +250,7 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
 
   /// TB-RC (m14) : garde le deplacement pour la prochaine surface montee.
   void _garder(Offset relatif) {
-    _relatif = relatif;
+    _relatif.value = relatif;
     PageStorage.maybeOf(context)
         ?.writeState(context, relatif, identifier: _cleStockage);
   }
@@ -265,7 +265,10 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
   Offset get _deplacement {
     final Size? taille = _agrandie;
     if (taille == null) return Offset.zero;
-    return Offset(_relatif.dx * taille.width, _relatif.dy * taille.height);
+    return Offset(
+      _relatif.value.dx * taille.width,
+      _relatif.value.dy * taille.height,
+    );
   }
 
   /// TB-11b (tour 2) : le tableau partage (revenu, ou jamais interrompu),
@@ -393,9 +396,15 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
       zoom: widget.zoom,
     );
     if (voulu == _deplacement) return;
-    setState(
-      () => _garder(Offset(voulu.dx / taille.width, voulu.dy / taille.height)),
-    );
+    // Stylet a 240 evenements par seconde : ni `setState` ni reconstruction
+    // de la page, seul le `Transform` ecoute `_relatif`.
+    _garder(Offset(voulu.dx / taille.width, voulu.dy / taille.height));
+  }
+
+  @override
+  void dispose() {
+    _relatif.dispose();
+    super.dispose();
   }
 
   @override
@@ -432,21 +441,23 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
         // deplacement).
         _boite = c.biggest;
         _page = rectanglePage(ratio: ratio, boite: c.biggest);
-        final ReperePage repere = ReperePage.de(
+        final Size boite = c.biggest;
+        final Rect pageRect = _page;
+        ReperePage repereActuel() => ReperePage.de(
           ratio: ratio,
-          boite: c.biggest,
+          boite: boite,
           zoom: zoom,
           deplacement: borneDeplacement(
             voulu: _deplacement,
-            page: _page,
-            boite: c.biggest,
+            page: pageRect,
+            boite: boite,
             zoom: zoom,
           ),
         );
-        final Rect rect = repere.page;
+        final Rect rect = rectanglePage(ratio: ratio, boite: boite);
         // La part de la page qui se voit (la surface rogne la page zoomee),
         // dans le repere du calque : on n'ecrit pas la ou l'on ne voit pas.
-        final Rect visible = repere.partVisible(c.biggest);
+        Rect visible() => repereActuel().partVisible(boite);
         final Widget feuille = SizedBox.fromSize(
           size: rect.size,
           child: Stack(
@@ -479,6 +490,7 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
                   vue: vue,
                   taille: rect.size,
                   visible: visible,
+                  deplacement: _relatif,
                   styletDetecte: _styletVu,
                 ),
               ),
@@ -504,9 +516,14 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
                 // Image et encre dans la MEME transformation (§9.5) : un
                 // point touche revient a la page par son inverse (toScene).
                 Positioned.fill(
-                  child: Transform(
-                    key: SurfacePageFixe.cleLecture,
-                    transform: repere.lecture,
+                  child: ValueListenableBuilder<Offset>(
+                    valueListenable: _relatif,
+                    builder: (BuildContext _, Offset _, Widget? enfant) =>
+                        Transform(
+                          key: SurfacePageFixe.cleLecture,
+                          transform: repereActuel().lecture,
+                          child: enfant,
+                        ),
                     child: Stack(
                       children: <Widget>[
                         Positioned.fromRect(
@@ -717,6 +734,7 @@ class _CalqueNotes extends ConsumerWidget {
     required this.vue,
     required this.taille,
     required this.visible,
+    required this.deplacement,
     required this.styletDetecte,
   });
 
@@ -729,7 +747,10 @@ class _CalqueNotes extends ConsumerWidget {
   final Size taille;
 
   /// La part visible de la page, dans le repere de la page.
-  final Rect visible;
+  final Rect Function() visible;
+
+  /// Le deplacement de la page : la zone visible est relue a chaque pas.
+  final Listenable deplacement;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -757,31 +778,34 @@ class _CalqueNotes extends ConsumerWidget {
         excluding: !saisie,
         child: IgnorePointer(
           ignoring: !saisie,
-          child: CoucheAnnotation(
-            key: SurfacePageFixe.cleCouche,
-            support: SupportPresente(
-              resourceId: ancrage.resourceId,
-              resourceVersionId: ancrage.resourceVersionId,
-              capacites: const <CapaciteRessource>{
-                CapaciteRessource.annotatable,
-              },
-              modeAffichage: ModeAffichagePartage.page,
-              blocs: CarteDesBlocs(cadre: Offset.zero & taille),
-              ancrageCadre: ancrage,
+          child: ListenableBuilder(
+            listenable: deplacement,
+            builder: (BuildContext _, Widget? _) => CoucheAnnotation(
+              key: SurfacePageFixe.cleCouche,
+              support: SupportPresente(
+                resourceId: ancrage.resourceId,
+                resourceVersionId: ancrage.resourceVersionId,
+                capacites: const <CapaciteRessource>{
+                  CapaciteRessource.annotatable,
+                },
+                modeAffichage: ModeAffichagePartage.page,
+                blocs: CarteDesBlocs(cadre: Offset.zero & taille),
+                ancrageCadre: ancrage,
+              ),
+              contexte: ContexteDock(groupeId: vue.groupeId),
+              traits: traits,
+              repereDePage: true,
+              gommeSurTous: vue.gereToutesLesNotes,
+              zoneVisible: visible(),
+              // TB-10 : le droit retire pendant un trait le resout ici.
+              saisie: saisie,
+              traitsNonPartages: nonPartages,
+              encreNonPartagee: vue.encreNonPartagee,
+              styletDetecte: styletDetecte,
+              // TB-RC (M6) : le rappel unique, celui des boutons Annuler.
+              onEvenement: (EvenementOutil evenement) =>
+                  emettreEcriture(ref, vue, evenement),
             ),
-            contexte: ContexteDock(groupeId: vue.groupeId),
-            traits: traits,
-            repereDePage: true,
-            gommeSurTous: vue.gereToutesLesNotes,
-            zoneVisible: visible,
-            // TB-10 : le droit retire pendant un trait le resout ici.
-            saisie: saisie,
-            traitsNonPartages: nonPartages,
-            encreNonPartagee: vue.encreNonPartagee,
-            styletDetecte: styletDetecte,
-            // TB-RC (M6) : le rappel unique, celui des boutons Annuler.
-            onEvenement: (EvenementOutil evenement) =>
-                emettreEcriture(ref, vue, evenement),
           ),
         ),
       ),

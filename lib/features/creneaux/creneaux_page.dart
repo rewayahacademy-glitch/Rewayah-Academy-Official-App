@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/strings.g.dart';
+import '../../core/router/retour_bureau.dart';
+import '../../core/router/routes.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/page_shell.dart';
@@ -49,6 +51,9 @@ class CreneauxPage extends ConsumerWidget {
     return PageShell(
       // Le titre concorde avec la destination de la coquille.
       titre: t.nav.enseignant.creneaux,
+      // NAV-FAMILLE-ENSEIGNANT : une pose du Compte ; le retour rend la page
+      // d'ou l'on vient, sinon le Compte.
+      onRetour: () => retourBureau(context, repli: Routes.enseignantProfil),
       child: gabarit == Gabarit.desktop
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -51,7 +51,7 @@ class _Eleve {
   final FauxStockageSecurise coffre;
   final FauxProfilsLocaux profils;
 
-  String get lieu => routeur.routerDelegate.currentConfiguration.uri.toString();
+  String get lieu => routeur.state.uri.toString();
 }
 
 /// L'appareil partage d'un foyer : deux profils deja connectes, chacun avec

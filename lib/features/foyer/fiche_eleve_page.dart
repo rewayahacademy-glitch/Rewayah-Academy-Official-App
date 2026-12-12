@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +16,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/nouveautes/nouveautes.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/accent_profil.dart';
 import '../../core/theme/app_elevation.dart';
@@ -193,10 +196,11 @@ class FilArianeFiche extends FilAriane {
   final String prenom;
 }
 
-/// Le retour d'une sous-page : toujours vers la fiche de son eleve, par son
-/// adresse (un `pop` perdrait l'onglet actif apres un lien profond).
+/// Le retour d'une sous-page : la page d'ou l'on vient (empilee) ; apres un
+/// lien profond ou un rechargement, la fiche de son eleve, par son adresse
+/// (NAV-FAMILLE-ENSEIGNANT, 11/12/2026).
 VoidCallback retourVersFiche(BuildContext context, String eleveId) =>
-    () => GoRouter.of(context).go(Routes.ficheElevePour(eleveId));
+    () => retourBureau(context, repli: Routes.ficheElevePour(eleveId));
 
 /// Deux colonnes sur bureau (a partir de 1200), une pile en dessous.
 ///
@@ -349,7 +353,8 @@ class FicheElevePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return PageFiche(
       eleveId: eleveId,
-      onRetour: onRetour ?? () => GoRouter.of(context).go(Routes.tuteurFoyer),
+      onRetour:
+          onRetour ?? () => retourBureau(context, repli: Routes.tuteurFoyer),
       construire: (BuildContext context, ProfilEleveFoyer profil) =>
           _ContenuFiche(
             profil: profil,
@@ -375,8 +380,10 @@ class _ContenuFiche extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // NAV-FAMILLE-ENSEIGNANT : une ligne de la fiche descend (empile).
     final void Function(String chemin) aller =
-        onAller ?? GoRouter.of(context).go;
+        onAller ??
+        (String chemin) => unawaited(GoRouter.of(context).push<void>(chemin));
     final ClasseMembre classe = classeMembreLue(
       ref.watch(classesMembreProvider(profil.eleveId)),
     );
@@ -471,7 +478,7 @@ class _ContenuFiche extends ConsumerWidget {
                 if (profil.nature ==
                     NatureProfilEleve.membreDuFoyer) ...<Widget>[
                   Ecart.vXxl,
-                  SupprimerProfilEleve(profil: profil, onAller: aller),
+                  SupprimerProfilEleve(profil: profil, onAller: onAller),
                 ],
               ],
             );
@@ -547,8 +554,12 @@ class OngletsFiche extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // NAV-FAMILLE-ENSEIGNANT : changer d'onglet remplace la page, sans
+    // nouvelle marche de retour.
     final void Function(String chemin) aller =
-        onAller ?? GoRouter.of(context).go;
+        onAller ??
+        (String chemin) =>
+            unawaited(GoRouter.of(context).replace<void>(chemin));
     return ControleSegmente<OngletFiche>(
       key: cle,
       segments: <Segment<OngletFiche>>[

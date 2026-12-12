@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_support.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/etat_systeme.dart';
@@ -36,7 +36,8 @@ class AideComptePage extends ConsumerWidget {
 
     return PageShell(
       titre: t.compte.tuteur.pageAide.titre,
-      onRetour: onRetour ?? () => GoRouter.of(context).go(Routes.tuteurCompte),
+      onRetour:
+          onRetour ?? () => retourBureau(context, repli: Routes.tuteurCompte),
       child: ColonneSousPage(
         child: erreur is CapaciteIndisponible
             ? EtatSysteme(

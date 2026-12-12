@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/domain/enums.dart';
 import '../../core/i18n/strings.g.dart';
@@ -10,6 +9,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/priere/libelle_priere.dart';
 import '../../core/priere/lieu_priere.dart';
 import '../../core/priere/service_priere.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
@@ -77,15 +77,7 @@ class PriereEnseignantPage extends ConsumerWidget {
     return PageShell(
       titre: t.priere.enseignant.titre,
       // Ouverte depuis le Compte : le retour ramene au Compte.
-      onRetour: () {
-        final GoRouter? routeur = GoRouter.maybeOf(context);
-        if (routeur == null) return;
-        if (routeur.canPop()) {
-          routeur.pop();
-        } else {
-          routeur.go(Routes.enseignantProfil);
-        }
-      },
+      onRetour: () => retourBureau(context, repli: Routes.enseignantProfil),
       // Un texte suivi ne s'etire pas sur tout un ecran d'ordinateur (B4, 800 px).
       child: Align(
         alignment: AlignmentDirectional.topStart,

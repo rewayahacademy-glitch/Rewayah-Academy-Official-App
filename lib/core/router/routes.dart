@@ -192,6 +192,18 @@ abstract final class Routes {
   /// L'Accueil de l'eleve adulte (EA-2, DASH_STRATEGIE.md §3.7).
   static const String eleveAdulte = '/eleve/adulte';
 
+  /// NAV-FAMILLE-ENSEIGNANT (11/12/2026) : l'espace de l'eleve ouvert depuis
+  /// l'Accueil famille, qui porte son origine (`retour`, lu par
+  /// `cheminRetourValide`) : son retour y ramene.
+  static const String espaceEleveDepuisFamille =
+      '$eleveAdulte?retour=%2Ftuteur';
+
+  /// Le retour volontaire de l'espace de l'eleve vers l'Accueil famille : le
+  /// parametre `retour` dit a la redirection que ce n'est pas un
+  /// atterrissage (sinon elle renverrait a l'espace de l'eleve).
+  static const String familleDepuisEspaceEleve =
+      '$tuteurAccueil?retour=%2Feleve%2Fadulte';
+
   /// L'historique de ses seances passees, « Voir tout » des dernieres
   /// seances de l'Accueil adulte (D6).
   static const String eleveAdulteSeances = '/eleve/adulte/seances';

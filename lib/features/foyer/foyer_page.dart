@@ -170,7 +170,9 @@ class FoyerPage extends ConsumerWidget {
       if (propre != null) {
         propre(chemin);
       } else {
-        routeur?.go(chemin);
+        // NAV-FAMILLE-ENSEIGNANT : tout ce que la liste ouvre descend
+        // (empile) ; le retour la rend avec sa position.
+        if (routeur != null) unawaited(routeur.push<void>(chemin));
       }
     }
 

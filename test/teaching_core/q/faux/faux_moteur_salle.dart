@@ -43,7 +43,7 @@ class FauxMoteurSalle implements VideoSessionProvider {
   final List<ContenuPresente> contenusEmis = <ContenuPresente>[];
 
   @override
-  Future<void> rejoindre(AccesSalle acces) async {
+  Future<void> rejoindre(AccesSalle acces, {ChoixCamera? camera}) async {
     connexions++;
     _etat = EtatSalle.connecte;
     _etats.add(_etat);

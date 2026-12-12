@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_bibliotheque/catalogue_local.dart';
 import '../../core/tc_bibliotheque/donnees_catalogue.dart';
@@ -63,8 +64,10 @@ class RessourcesClassePage extends ConsumerWidget {
     cle: (classeId: classeId, eleveId: eleveId),
     titre: t.classe.ressources,
     sousTitre: sousTitreSousPage,
-    onRetour: () =>
-        GoRouter.of(context).go(Routes.classePour(classeId, eleveId: eleveId)),
+    onRetour: () => retourBureau(
+      context,
+      repli: Routes.classePour(classeId, eleveId: eleveId),
+    ),
     construire: (ContexteClasse c) => _Ressources(contexte: c),
   );
 }

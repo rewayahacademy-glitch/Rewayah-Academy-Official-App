@@ -29,7 +29,7 @@ class AccueilFamilleRelie extends ConsumerWidget {
     );
     return AccueilFamillePage(
       onOuvrirEspaceEleve: eleveAutonome
-          ? () => GoRouter.of(context).go(Routes.eleveAdulte)
+          ? () => GoRouter.of(context).go(Routes.espaceEleveDepuisFamille)
           : null,
       // Le profil eleve du titulaire est SA propre ligne : son identifiant est
       // celui de son compte (student_profiles.titulaire_profile_id = lui).

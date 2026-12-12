@@ -210,8 +210,13 @@ Future<GoRouter> _monter(
   return routeur;
 }
 
+// NAV-FAMILLE-ENSEIGNANT : la page du dessus, page empilee comprise (la
+// cloche empile, contrat de navigation §4).
 String _chemin(GoRouter routeur) =>
-    routeur.routerDelegate.currentConfiguration.uri.path;
+    (routeur.routerDelegate.currentConfiguration.isEmpty
+            ? routeur.routerDelegate.currentConfiguration.uri
+            : routeur.state.uri)
+        .path;
 
 Future<void> _toucher(WidgetTester tester, Finder cible) async {
   await tester.ensureVisible(cible);

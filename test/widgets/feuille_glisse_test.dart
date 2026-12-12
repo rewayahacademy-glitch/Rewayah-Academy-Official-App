@@ -4,11 +4,11 @@
 // contenu est tout en haut (defilement a 0). C'est le geste de toutes les
 // feuilles du systeme : le contenu defile vers le haut, la feuille descend.
 //
-// SAUTE, raison : « corrigé en PR 2 ». Mesure du 11/12/2026 sur main
-// (449ea0802) : la feuille reste ouverte (le defilement du contenu prend le
-// geste). Retirer `skip` dans la PR 2 qui corrige la feuille.
+// Corrige par NAV-FAMILLE-ENSEIGNANT (11/12/2026) : `_GardeGlissement`
+// (`app_bottom_sheet.dart`) ecoute le defilement du corps.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -81,6 +81,60 @@ void main() {
         reason: 'la feuille est restee ouverte apres un glissement vers le bas',
       );
     },
-    skip: true, // corrigé en PR 2
   );
+
+  // NAV-FAMILLE-ENSEIGNANT, correctif CI (AD-11) : le clavier qui arrive
+  // ramene le champ (defilement) pendant que la mise en page change ; la
+  // garde du glissement ne lit jamais une taille sale.
+  testWidgets('telephone 390 : feuille avec un champ, le clavier arrive, '
+      'aucune erreur', (WidgetTester tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 640);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      hote(
+        Builder(
+          builder: (BuildContext context) => Center(
+            child: TextButton(
+              onPressed: () => AppBottomSheet.ouvrir<void>(
+                context,
+                titre: 'Feuille avec champ',
+                constructeur: (BuildContext _) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    for (int i = 0; i < 6; i++) ...<Widget>[
+                      SizedBox(height: 72, child: Text('Ligne $i')),
+                      TextField(key: ValueKey<String>('champ-$i')),
+                    ],
+                  ],
+                ),
+              ),
+              child: const Text('Ouvrir'),
+            ),
+          ),
+        ),
+        surcharges: <Override>[
+          serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ouvrir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('champ-0')));
+    await tester.pump();
+    // Le clavier virtuel arrive ; puis Tab de champ en champ : chaque champ
+    // est ramene a l'ecran (defilement) pendant que la mise en page change.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    for (int i = 0; i < 6; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      for (int j = 0; j < 6; j++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(AppBottomSheet), findsOneWidget);
+    tester.view.resetViewInsets();
+  });
 }
