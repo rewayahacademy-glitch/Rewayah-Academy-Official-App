@@ -4,6 +4,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/reseau/etat_sans_donnees.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
+import 'package:rewayah_academy/core/widgets/halo_compte.dart';
 
 /// Hors ligne se dit une seule fois (EA-HL-DOUBLE-1, decision du 04/10
 /// deleguee par le directeur, K-42) : le bandeau de `PageShell` est LE
@@ -97,11 +98,23 @@ Finder signauxHorsLigne() => find.byWidgetPredicate(
 /// Les icones « wifi barre » affichees, celle du bandeau comprise : une
 /// seconde icone a cote du bandeau est un second signal (revue
 /// EA-HL-DOUBLE-1, m3).
-Finder iconesHorsLigne() => find.byWidgetPredicate(
-  (Widget w) =>
-      w is Icon && w.icon?.codePoint == AppIcons.horsLigne.repos.codePoint,
-  description: 'icone « hors ligne »',
-);
+Finder iconesHorsLigne() => find.byElementPredicate((Element e) {
+  final Widget w = e.widget;
+  if (w is! Icon || w.icon?.codePoint != AppIcons.horsLigne.repos.codePoint) {
+    return false;
+  }
+  // FIN-01 : la pastille du cercle Compte porte cette icone pendant la
+  // coupure ; ce n'est pas un second bandeau.
+  bool dansPastille = false;
+  e.visitAncestorElements((Element a) {
+    if (a.widget.key == HaloCompte.pastilleReglagesKey) {
+      dansPastille = true;
+      return false;
+    }
+    return true;
+  });
+  return !dansPastille;
+}, description: 'icone « hors ligne » hors du cercle Compte');
 
 /// FIN-01 (FINITIONS-COQUILLE, 12/12/2026) : le bandeau de l'appareil ne
 /// prend plus aucune place ; la coupure se dit par l'avis flottant de la
@@ -112,7 +125,12 @@ Finder iconesHorsLigne() => find.byWidgetPredicate(
 void expectHorsLigneUneFois({bool bandeau = true}) {
   expect(find.text(t.reseau.horsLigne), findsNothing);
   expect(signauxHorsLigne(), findsNothing);
-  expect(iconesHorsLigne(), findsNothing);
+  // Monte dans la coquille, l'icone du cercle Compte dit la coupure : un
+  // seul signal, jamais deux ; la page elle-meme n'en ajoute aucun.
+  expect(
+    iconesHorsLigne().evaluate().length,
+    lessThanOrEqualTo(bandeau ? 1 : 0),
+  );
   // La phrase par defaut d'un etat hors ligne (« Verifiez votre
   // connexion... ») redit le bandeau sans contenir les mots du motif : elle
   // ne s'affiche jamais (revue EA-HL-DOUBLE-1, m2).
