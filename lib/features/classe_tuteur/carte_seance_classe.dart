@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/i18n/elision.dart';
+import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/presence/service_presence.dart';
@@ -32,6 +33,8 @@ import '../../core/widgets/status_pill.dart';
 import '../acces_finance/acces_finance.dart' show seancesFermeesPour;
 import '../accueil_famille/ancre_horloge_serveur.dart';
 import '../accueil_famille/bloc_seance.dart';
+import '../admin_groupes/genre_classe_libelles.dart'
+    show libellePublicClasseSql;
 import '../tc_mes_groupes/photo_enseignant.dart';
 import 'bloc_observation_classe.dart';
 import 'contexte_classe.dart';
@@ -433,6 +436,19 @@ class _Enseignant extends StatelessWidget {
                   const TextStyle(),
             ),
           ),
+          // P6-AGE-GENRE-CLASSE : pour qui est la classe, sous son nom ; sans
+          // genre ni public connus, rien.
+          if (libellePublicClasseSql(classe.typePublic.valeurSql, classe.genre)
+              case final String publicClasse) ...<Widget>[
+            Ecart.vXs,
+            Text(
+              isolerSens(publicClasse),
+              key: BlocSeance.publicKey,
+              style: palette.inkMuted.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+          ],
           Ecart.vSm,
           AvatarNom.enLigne(
             prenom: classe.enseignant.nomAffichage,

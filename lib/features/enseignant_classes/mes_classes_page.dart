@@ -51,6 +51,7 @@ import '../accueil_famille/ancre_horloge_serveur.dart'
     show AncreServeur, ancreServeurMesureeProvider;
 import '../accueil_famille/bascule_serveur.dart'
     show heureServeurParAncre, serveurAuMoment;
+import '../admin_groupes/genre_classe_libelles.dart' show libellePublicClasse;
 import '../attente_classe/entree_presentation_classes.dart';
 import '../com_messages/entree_messages_contexte.dart';
 import '../journee/journee_page.dart'
@@ -589,10 +590,14 @@ String _monogramme(String libelle) {
   return lettres.join().toUpperCase();
 }
 
-/// Le public d'une Classe : « Enfants » ou « Adultes ».
-String _public(ClasseListee l) => l.groupe.type == TypePublicGroupe.adulte
-    ? t.enseignant.classes.publicAdultes
-    : t.enseignant.classes.publicEnfants;
+/// Pour qui est la Classe : « Enfants » ou « Adultes », ou, quand le serveur
+/// dit son genre (P6-AGE-GENRE-CLASSE), « Filles », « Hommes », « Enfants ·
+/// Mixte ». Le serveur ne porte aucune tranche d'age : elle n'est pas dite.
+String _public(ClasseListee l) =>
+    libellePublicClasse(l.groupe.type, l.groupe.genre) ??
+    (l.groupe.type == TypePublicGroupe.adulte
+        ? t.enseignant.classes.publicAdultes
+        : t.enseignant.classes.publicEnfants);
 
 /// « Aujourd'hui 19:00 », « Demain 17:00 » ou « jeudi 18:00 », a l'heure du
 /// profil ; `null` sans prochaine seance.

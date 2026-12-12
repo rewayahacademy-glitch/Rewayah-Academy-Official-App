@@ -782,8 +782,17 @@ class SeancesFamilleDemo implements PortSeancesFamille {
             seanceId: 'demo-seance-${e.id}-$jours',
             eleveId: e.id,
             groupeId: DonneesDemo.classes[e.id]!.groupeId,
+            classePublic: 'enfant',
+            classeGenre: 'femmes',
             numero:
-                14 + (jours == 2 ? 0 : jours == -2 ? -1 : jours == -7 ? -2 : -3),
+                14 +
+                (jours == 2
+                    ? 0
+                    : jours == -2
+                    ? -1
+                    : jours == -7
+                    ? -2
+                    : -3),
             debutUtc: base.add(Duration(days: jours)),
             finPrevueUtc: base.add(Duration(days: jours, minutes: 45)),
             enseignant: EnseignantSeance(

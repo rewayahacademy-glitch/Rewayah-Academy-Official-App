@@ -25,6 +25,8 @@ import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/selecteur_profils.dart';
 import '../../core/widgets/status_pill.dart';
+import '../admin_groupes/genre_classe_libelles.dart'
+    show libellePublicClasseSql;
 
 export '../../core/i18n/dates_appareil.dart'
     show dateDeLAppareil, heureDeLAppareil;
@@ -56,6 +58,8 @@ class AffichageSeance {
     this.ouvertureAvant = seuilOuvertureSalle,
     this.avantDebut = true,
     this.numero,
+    this.classePublic,
+    this.classeGenre,
   });
 
   /// Calcule l'affichage de [seance] a [maintenantServeurUtc].
@@ -114,6 +118,8 @@ class AffichageSeance {
           : _restantPorte(porte),
       groupeId: seance.groupeId ?? groupeId,
       numero: seance.numero,
+      classePublic: seance.classePublic,
+      classeGenre: seance.classeGenre,
       debutUtc: seance.debutUtc,
       horlogeFoyer: foyer,
       horlogeClasse: classe,
@@ -168,6 +174,16 @@ class AffichageSeance {
   /// Le rang de la seance dans sa classe, rendu par le serveur (« Seance 14 ») ;
   /// nul : rien ne s'affiche.
   final int? numero;
+
+  /// Le public et le genre de la classe, rendus par le serveur ; nuls : rien
+  /// ne s'affiche.
+  final String? classePublic;
+
+  /// Voir [classePublic].
+  final String? classeGenre;
+
+  /// Ce que dit la classe d'elle-meme (« Filles », « Adultes »), ou `null`.
+  String? get publicClasse => libellePublicClasseSql(classePublic, classeGenre);
 
   /// L'etat de la seance (K2).
   final EtatSeanceFamille etat;
@@ -406,11 +422,7 @@ EtatSeanceFamille etatDePhase(PhaseSeance phase) => switch (phase) {
 /// double).
 class BlocSeance extends StatelessWidget {
   /// Cree le bloc.
-  const BlocSeance({
-    required this.affichage,
-    super.key,
-    this.onRecharger,
-  });
+  const BlocSeance({required this.affichage, super.key, this.onRecharger});
 
   /// Le lien « Recharger » sous la ligne d'etat, quand l'heure du cours est
   /// la et que l'ouverture ne se verifie pas ; rien sans rappel.
@@ -418,6 +430,9 @@ class BlocSeance extends StatelessWidget {
 
   /// Le lien « Recharger » (tests).
   static const Key rechargerKey = ValueKey<String>('bloc-seance-recharger');
+
+  /// Pour qui est la classe (tests).
+  static const Key publicKey = ValueKey<String>('bloc-seance-public');
 
   /// Le rang « Seance 14 » (tests).
   static const Key numeroKey = ValueKey<String>('bloc-seance-numero');
@@ -468,6 +483,16 @@ class BlocSeance extends StatelessWidget {
 
     final List<Widget> contenu = <Widget>[
       tete,
+      if (affichage.publicClasse case final String publicClasse) ...<Widget>[
+        Ecart.vXs,
+        Text(
+          isolerSens(publicClasse),
+          key: publicKey,
+          style: palette.inkMuted.applyTo(
+            textes.bodyMedium ?? const TextStyle(),
+          ),
+        ),
+      ],
       if (affichage.numero != null && affichage.numero! > 0) ...<Widget>[
         Ecart.vXs,
         Text(

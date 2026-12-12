@@ -55,6 +55,7 @@ GroupSummaryVM groupeDepuisLigne(Map<String, dynamic> ligne) {
       pays: ligne['teacher_country'] as String?,
     ),
     nomCours: ligne['nom_cours'] as String?,
+    genre: ligne['genre'] as String?,
     nombreMembres: nbMembres is int ? nbMembres : 0,
     seuilMax: seuil,
     typePublic:

@@ -212,6 +212,7 @@ class GroupSummaryVM {
     required this.actif,
     this.nomCours,
     this.niveauHumain,
+    this.genre,
     this.prochaineSeance,
     this.horloge,
   }) : assert(nombreMembres >= 0, 'un effectif ne peut pas etre negatif'),
@@ -238,6 +239,10 @@ class GroupSummaryVM {
 
   /// Nom humain du niveau. **Jamais `code_technique`.**
   final String? niveauHumain;
+
+  /// Le genre de la classe tel que le serveur le dit (`hommes`, `femmes`,
+  /// `mixte`, `indetermine`), P6-AGE-GENRE-CLASSE ; `null` : rien ne s'affiche.
+  final String? genre;
 
   /// Effectif actuel, lu du serveur.
   final int nombreMembres;
@@ -281,6 +286,7 @@ class GroupSummaryVM {
     enseignant: enseignant,
     nomCours: nomCours,
     niveauHumain: niveauHumain,
+    genre: genre,
     nombreMembres: nombreMembres,
     seuilMax: seuilMax,
     typePublic: typePublic,

@@ -12,6 +12,7 @@ library;
 import 'package:flutter/foundation.dart';
 
 import '../admin/service_groupes.dart' show TypePublicGroupe;
+import '../capacites/port_enseignants_classe.dart' show GenreClasse;
 import '../coran/service_coran.dart' show PositionLecture;
 import '../domain/enums.dart';
 import '../planning/service_planning.dart' show Creneau, numeroDeSeance;
@@ -46,6 +47,7 @@ class SeanceEnseignant {
     this.aCreer = false,
     this.cahierSemaineDepose = false,
     this.numero,
+    this.groupeGenre,
   });
 
   /// Lit une ligne de `cours_du_moment_mes_classes()` dont la seance n'existe
@@ -104,7 +106,12 @@ class SeanceEnseignant {
         minutesInterruption:
             (json['prayer_pause_minutes'] as num?)?.toInt() ?? 0,
         numero: numeroDeSeance(json['seance_numero']),
+        groupeGenre: GenreClasse.depuisSql(json['groupe_genre']),
       );
+
+  /// Le genre de la classe (`groupe_genre`, P6-AGE-GENRE-CLASSE) ; `null` :
+  /// seance hors classe ou vue pas encore a jour, rien ne s'affiche.
+  final GenreClasse? groupeGenre;
 
   /// Le rang de la seance dans sa classe (« Seance 14 »), calcule par le
   /// serveur (`seance_numero`) ; `null` : rien ne s'affiche.
@@ -275,6 +282,7 @@ class GroupeEnseignant {
     required this.creneau,
     required this.nbMembres,
     required this.creeLe,
+    this.genre,
   });
 
   /// Lit une ligne de `mes_groupes_v`.
@@ -297,8 +305,13 @@ class GroupeEnseignant {
       creeLe:
           DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal() ??
           DateTime.now(),
+      genre: GenreClasse.depuisSql(json['genre']),
     );
   }
+
+  /// Le genre de la classe (`mes_groupes_v.genre`, P6-AGE-GENRE-CLASSE) ;
+  /// `null` : vue pas encore a jour, rien ne s'affiche.
+  final GenreClasse? genre;
 
   /// L'identifiant du groupe.
   final String id;

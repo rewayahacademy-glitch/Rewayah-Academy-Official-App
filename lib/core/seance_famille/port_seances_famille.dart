@@ -111,6 +111,8 @@ SeanceFamille seanceFamilleDepuis(Seance seance) => SeanceFamille(
   ),
   minutesInterruption: seance.minutesInterruption,
   numero: seance.numero,
+  classePublic: seance.classePublic,
+  classeGenre: seance.classeGenre,
 );
 
 /// La meme seance, avec la fenetre et les heures rendues par l'horloge
@@ -152,6 +154,8 @@ SeanceFamille avecHorlogeServeur(
     enseignant: seance.enseignant,
     minutesInterruption: seance.minutesInterruption,
     numero: seance.numero,
+    classePublic: seance.classePublic,
+    classeGenre: seance.classeGenre,
   );
 }
 

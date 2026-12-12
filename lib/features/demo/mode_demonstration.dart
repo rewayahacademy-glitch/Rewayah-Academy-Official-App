@@ -791,6 +791,8 @@ class SeancesFamilleDemo implements PortSeancesFamille {
             groupeId: DonneesDemo.classes[e.id]!.groupeId,
             // Le rang dans la classe, comme le serveur le rendrait : la
             // prochaine seance est la 14e (P6-SEANCE-NUMERO).
+            classePublic: 'enfant',
+            classeGenre: 'femmes',
             numero:
                 14 +
                 (jours == 2

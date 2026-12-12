@@ -24,7 +24,17 @@ enum GenreClasse {
 
   /// D1 (29/10/2026) : classe rendue mixte par un reglage explicite de la
   /// direction ; tous les enseignants sont proposables.
-  mixte,
+  mixte;
+
+  /// Lit le genre d'une classe tel que le serveur le dit (`genre` des listes,
+  /// `groupe_genre` des seances) ; `null` quand il est absent ou inconnu.
+  static GenreClasse? depuisSql(Object? valeur) => switch (valeur) {
+    'hommes' => GenreClasse.hommes,
+    'femmes' => GenreClasse.femmes,
+    'indetermine' => GenreClasse.indetermine,
+    'mixte' => GenreClasse.mixte,
+    _ => null,
+  };
 }
 
 /// Le genre d'un enseignant, tel qu'une source **publique** le dirait
