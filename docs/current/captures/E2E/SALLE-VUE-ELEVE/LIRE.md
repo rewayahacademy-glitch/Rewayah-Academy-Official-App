@@ -53,3 +53,43 @@ Il ne peut que **Quitter** (aucun micro, aucune caméra, aucune page, aucune com
 - Les cartes vidéo sombres vides et le « Reste 37:57 » viennent du harnais de démonstration (faux moteur, pas de flux vidéo, chrono simulé) ; ce n'est pas un défaut de l'application.
 - Dans les états tirés du harnais « chrono » (03, 04c/d, 06, 07), la caméra est éteinte par construction et les cartes « Vous » / Ilyes n'apparaissent pas quand la page est ouverte.
 - Les captures ne montrent pas le temps réel (fondus, animations) : les durées sont simulées.
+
+---
+
+# Compléments (12/12/2026)
+
+Test : `test/features/salle/zz_captures_vue_tuteur_tablette_test.dart`. Images : `tuteur-visite-{390,1280}-0N-*.png` et `eleve-tablette-{820x1180,1180x820}-0N-*.png`.
+
+## 1. Le vrai parcours du tuteur en visite (`EntreeObservationPage`, route `RoutesTcG.versObservation`)
+
+Les captures `tuteur-visite-*` remplacent les anciennes `tuteur-*` (qui montaient `/salle` en rôle `guardian_observer`, un chemin que le tuteur n'emprunte pas).
+
+| Image | Ce qu'on voit | Ce qui cloche |
+| :-- | :-- | :-- |
+| `tuteur-visite-390-00-vestibule` | Explication « Un aperçu de son apprentissage » (2 visites de 2 minutes, sans micro ni caméra) et « Observer maintenant » | Rien ; le bouton est atteignable |
+| `tuteur-visite-390-01-en-visite-sans-document` | Bandeau violet « 01:35 restantes » et « 1/2 visite restante pour cette séance » en haut ; titre et « En direct » ; grand cadre blanc « Le support partagé par l'enseignant s'affiche ici. » ; deux vignettes (initiales P et E) ; barre Son reçu, Agrandir, Quitter | Le support est un cadre vide en permanence (voir ci-dessous) ; vignettes sans image dans la démo ; le ruban rouge en haut à droite est le bandeau « DEBUG » de la démo |
+| `tuteur-visite-390-02-…-coran-presente` | Identique à 01 | **Le Coran n'apparaît jamais**, même quand la classe en présente un |
+| `tuteur-visite-390-03-fin-proche-25s` | Bandeau passé au ton d'avertissement (jaune), « 00:25 » | Le changement de ton se lit surtout par la couleur ; le texte ne dit rien de plus |
+| `tuteur-visite-390-04-visite-terminee` | « Durée de visite atteinte », « La séance continue… », « Il vous reste 2 visites de 2 minutes. », Retour à l'accueil | Le message dit « 2 visites » alors que le budget publié disait 1 utilisée sur 2 : le texte semble lire la politique et non le budget du serveur (à vérifier) ; la moitié basse de l'écran est vide |
+| `tuteur-visite-1280-01…04` | Même composition en carte unique : bandeau pleine largeur en haut (compteur à gauche, « 1/2 visite restante » à droite), support à gauche, deux vignettes à droite, barre en bas | Bandeau étiré sur 1136 px pour deux informations (compteur et visites) très écartées ; vignettes de 240 px de haut vides ; support vide |
+
+**Le décompte et le nombre de visites restantes sont-ils visibles pendant la visite ? Oui, tous les deux**, dans `BandeauDecompteVisite` (`lib/features/tc_observation_ui/compteur_visite.dart:52`), posé tout en haut du panneau : `panneau_observation_tuteur.dart:136-140` le crée quand `widget.parent` est vrai. Le temps restant (« 01:35 », seconde par seconde, passe au ton d'avertissement à 30 s ou moins, `compteur_visite.dart:18` et `:73`) et « 1/2 visite restante » (`visitesRestantesApres`, `compteur_visite.dart:37`) s'y lisent. Réserves : (a) il disparaît pour un observateur qui n'est pas parent (direction : texte `regardeInvisible` à la place, `panneau_observation_tuteur.dart:141-145`) ; (b) « Agrandir » garde le bandeau (commentaire `:36`) ; (c) le chiffre se repeint par le battement d'affichage, que le test coupe : à l'écran réel il avance chaque seconde, ici il est figé à la valeur publiée.
+
+**Le Coran n'est jamais montré au tuteur** : `PanneauObservationTuteur` a un paramètre `supportPartage` (`panneau_observation_tuteur.dart:56` et `:80`, « `null` = pas encore branché »), mais `EntreeObservationPage._panneau` ne le fournit pas (`entree_observation_page.dart:961-980`, l'appel n'a aucun `supportPartage`). Le panneau affiche donc le texte d'attente à vie. Le commentaire de la classe dit lui-même qu'aucun écran ne remplit ce support (`panneau_observation_tuteur.dart:39-42`). Je n'ai pas pu simuler « Coran présenté » : le faux moteur de classe n'expose pas d'émetteur de contenu, ce qui confirme que le chemin n'existe pas.
+
+## 2. Tablette, élève, Coran ouvert (820x1180 et 1180x820)
+
+| Image | Ce qu'on voit | Ce qui cloche |
+| :-- | :-- | :-- |
+| `eleve-tablette-820x1180-01-juste-apres-ouverture` | Page pleine largeur, vignette de l'enseignante (SA) en haut à droite avec sa languette, loupe, barre en bas | La vignette et la loupe recouvrent le titre « سورة البقرة » et le début de la première ligne ; la barre recouvre le pied de page (numéro 42 partiellement) |
+| `…820x1180-02-3s-plus-tard` | Vignette, loupe et barre ont disparu, page nue | **La vignette de l'enseignante s'efface au bout de 3 s** avec le reste des commandes ; plus aucun visage à l'écran |
+| `eleve-tablette-1180x820-01…` | Page centrée, vignette en haut à droite, loupe à gauche d'elle (cercle blanc vide à côté), barre en bas sur la page | La barre recouvre les deux dernières lignes ; un grand rectangle blanc vide à côté de la loupe (support de l'île absente dans la démo) |
+| `…1180x820-02-3s-plus-tard` | Tout a disparu hors la page | Même effacement, la colonne de gauche est vide |
+
+D'après le code, **la vignette n'est pas posée à demeure : elle s'efface avec les commandes** : elle est dans le corps que `CommandesMasquables` enveloppe (`telephone_plein_ecran.dart:1368`, délai `AppMouvement.masquageSalle`), et l'île flottante aussi (`:625-634`, « s'efface avec elles »). **Elle peut être déplacée et repliée par la personne** : `VignetteAimantee` (`telephone_plein_ecran.dart:1988`) se déplace au doigt et à la souris, s'aimante au coin le plus proche (`CoinVignette`, `:1972`), se range en la glissant au-delà d'un bord (`rangeable`, `:2020`) en laissant une `LanguetteBord` (`:2028`), et une poignée « Ranger la vidéo de … » la range d'un appui. Mesures du lot : l'élève en mode standard peut la ranger (`rangeable: cote || vue.role != RoleSeance.guidee`, `:1803`) ; en Interface guidée sur téléphone elle ne peut pas être rangée. Les coins permis sont restreints en haut à droite (et bas à gauche sur les côtés, `:1788-1795`).
+
+## 3. Le bandeau « À vous de réciter » et « appel de l'enseignant », à 1280
+
+- **Widget qui le pose** : la `DynamiqueChrono` (`lib/features/salle_seance/dynamique_chrono.dart:64`), dont `blocAlerte` (`:478-560`) est le bloc d'alerte (titre, détail, clé `dynamique-chrono-alerte`), posée dans une `ZoneChrono` (`:822`). Les alertes sont créées par `SeanceVivante._annoncerParole` (`lib/features/salle/seance_vivante.dart:247-285`, « C'est à vous de réciter », clé `aVousTitre`) et `alerteAppelRecu` (`pilote_dynamique.dart:1008`, « Votre enseignant vous appelle »).
+- **Pourquoi toute la largeur** : la zone est montée dans `telephone_plein_ecran.dart` avec `largeur: z.maxWidth` d'un `LayoutBuilder` (`:652-654` et `:1319-1326`) et une marge de `AppSpacing.lg` de chaque côté : elle prend donc toute la largeur de l'écran, sans plafond, y compris à 1280. Seule la salle de l'ordinateur enseignant la contraint à sa colonne (`salle_ordinateur.dart:1675`, `enPlace: true`). Constaté sur l'image ; lecture du code, pas vérifié par un test ciblé.
+- **Son ou animation à l'arrivée** : oui pour le son, à demi pour l'animation. L'appel recu lance `SonnerieAppel` (`seance_vivante.dart:292-298`, 3 répétitions espacées de `AppMouvement.sonnerieAppelEspace`, `signal_rappel.dart:47-96`) : vibration plus son d'alerte du système hors navigateur (`signal_rappel_natif.dart:8-20`), vibration plus bip Web Audio dans un navigateur une fois la page touchée (`signal_rappel_web.dart:47`). « À vous de réciter » joue le même signal une fois (`_jouer()`, `seance_vivante.dart:269`). Un toucher de la barre coupe la sonnerie. Pas de fichier audio ni de `AudioPlayer` pour ces deux alertes (les `AudioPlayer` de `lib/` servent à l'essai du matériel, à la fin de séance et aux vocaux). Animation : la barre se déplie par-dessus et l'alerte annonce un nœud lu à voix haute (`liveRegion`) ; aucune animation propre à l'arrivée de l'état récitation n'a été trouvée, hors celle de dépliage de la barre.
