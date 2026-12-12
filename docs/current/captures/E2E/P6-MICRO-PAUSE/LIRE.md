@@ -18,7 +18,7 @@
 ## Limites dites
 
 - Rien prouvé sur un vrai serveur LiveKit : les décisions sont testées en Deno (fonctions pures), l'appel `updateParticipant` est le même que celui des gestes de récitation (prouvé le 11/11 sur la pile locale). Le scénario `scenarios_micro_pause.sql` prouve les droits et la lecture seulement si la base de test contient une séance en cours.
-- Fin de pause : à l'heure de reprise, la base dit « plus de pause » seule, mais le droit n'est rendu qu'au prochain événement de la salle ou à l'appel de l'enseignant (`terminer`) ; sans l'un d'eux, l'élève attend l'entrée ou la sortie suivante. Un rappel planifié serait un lot à part.
+- Fin de pause : à l'heure de reprise, la base dit « plus de pause » seule ; l'élève redemande son droit au filet existant (`retablir_publication`) à reprise + 1 s, puis une fois 5 s plus tard si la réponse est « différé » (`FiletPublication.reveillerApres`). Sans l'élève connecté à ce moment-là, le droit revient à l'entrée suivante ou à `terminer`.
 - Les élèves ne sont pas déconnectés : seule la publication est retirée.
 
 ## Captures

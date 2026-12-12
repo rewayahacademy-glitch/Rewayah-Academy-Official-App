@@ -121,6 +121,34 @@ class FiletPublication {
   bool _enCours = false;
   int _essais = 0;
   Timer? _minuterie;
+  Timer? _reveil;
+  Timer? _reveilBis;
+
+  /// P6-MICRO-PAUSE : l'ecart entre la demande faite a l'heure de reprise et
+  /// la seconde, tentee seulement si le serveur a repondu « differe ».
+  static const Duration delaiSecondeTentative = Duration(seconds: 5);
+
+  /// P6-MICRO-PAUSE : la pause finit d'elle-meme a l'heure de reprise (le
+  /// serveur ne rend plus « pause » a cette heure). Plutot que d'attendre le
+  /// rythme ordinaire (jusqu'a 15 secondes) ou un evenement de la salle,
+  /// l'eleve demande une fois au serveur [delai] plus tard, puis une seconde
+  /// fois [delaiSecondeTentative] apres si le droit n'est toujours pas rendu.
+  /// Sans droit retire a ce moment-la, rien n'est demande.
+  void reveillerApres(Duration delai) {
+    _reveil?.cancel();
+    _reveilBis?.cancel();
+    _reveil = Timer(delai, () {
+      unawaited(_forcer());
+      _reveilBis = Timer(delaiSecondeTentative, () => unawaited(_forcer()));
+    });
+  }
+
+  Future<void> _forcer() async {
+    if (!_aDemander || _enCours) return;
+    _minuterie?.cancel();
+    _minuterie = null;
+    await _tenter();
+  }
 
   /// L'ecart avant la demande numero [essais] (0 pour la premiere) : 2, 4, 8,
   /// puis 15 secondes.
@@ -171,6 +199,10 @@ class FiletPublication {
 
   /// Arrete tout (sortie de la salle).
   void arreter() {
+    _reveil?.cancel();
+    _reveilBis?.cancel();
+    _reveil = null;
+    _reveilBis = null;
     _minuterie?.cancel();
     _minuterie = null;
     _acces = null;

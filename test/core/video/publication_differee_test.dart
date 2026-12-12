@@ -481,5 +481,71 @@ void main() {
         expect(demandes, 2);
       });
     });
+
+    // P6-MICRO-PAUSE : la pause finit seule, sans « Terminer ».
+    test('pause terminee seule : une demande a l\'heure, le droit revient', () {
+      fakeAsync((FakeAsync temps) {
+        final List<Duration> demandes = <Duration>[];
+        late final FiletPublication filet;
+        bool microPermis = false;
+        filet = FiletPublication((AccesSalle _) async {
+          demandes.add(temps.elapsed);
+          // Le serveur relit la base : la pause est finie depuis 60 s.
+          if (temps.elapsed >= const Duration(seconds: 61)) {
+            microPermis = true;
+            filet.observer(acces: ouvert, enseignantPresent: true);
+          }
+        })..observer(acces: differe, enseignantPresent: true);
+        // L'eleve est en pause depuis le debut ; reprise a 60 s + 1 s.
+        filet.reveillerApres(const Duration(seconds: 61));
+        // Pendant la pause, le rythme ordinaire demande sans rien obtenir.
+        for (int i = 0; i < 61; i++) {
+          temps.elapse(const Duration(seconds: 1));
+        }
+        expect(microPermis, isTrue);
+        expect(demandes.last, const Duration(seconds: 61));
+        // Le droit est la : plus aucune demande, la seconde tentative non plus.
+        final int avant = demandes.length;
+        temps.elapse(const Duration(minutes: 1));
+        expect(demandes, hasLength(avant));
+      });
+    });
+
+    test('pause terminee seule : une seconde tentative si « differe »', () {
+      fakeAsync((FakeAsync temps) {
+        final List<int> demandes = <int>[];
+        int secondes = 0;
+        late final FiletPublication filet;
+        filet = FiletPublication((AccesSalle _) async {
+          demandes.add(temps.elapsed.inSeconds);
+          // La base n'a pas encore vu l'heure passer : « differe » ; a 66 s
+          // elle rend le droit.
+          if (temps.elapsed.inSeconds >= 66) {
+            filet.observer(acces: ouvert, enseignantPresent: true);
+          }
+        })..observer(acces: differe, enseignantPresent: true);
+        filet.reveillerApres(const Duration(seconds: 61));
+        for (; secondes < 70;) {
+          temps.elapse(const Duration(seconds: 1));
+          secondes++;
+        }
+        expect(demandes, contains(61));
+        expect(demandes, contains(66));
+        // Droit rendu a 66 s : rien ensuite.
+        expect(demandes.where((int s) => s > 66), isEmpty);
+      });
+    });
+
+    test('sans droit retire a l\'heure de reprise : aucune demande', () {
+      fakeAsync((FakeAsync temps) {
+        int demandes = 0;
+        final FiletPublication filet = FiletPublication((_) async => demandes++)
+          ..observer(acces: ouvert, enseignantPresent: true)
+          ..reveillerApres(const Duration(seconds: 5));
+        temps.elapse(const Duration(minutes: 1));
+        expect(demandes, 0);
+        filet.arreter();
+      });
+    });
   });
 }
