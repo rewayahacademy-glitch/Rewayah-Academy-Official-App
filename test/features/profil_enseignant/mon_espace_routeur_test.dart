@@ -39,6 +39,7 @@ import 'package:rewayah_academy/features/creneaux/creneaux_page.dart';
 import 'package:rewayah_academy/features/profil_enseignant/accord_publication_profil.dart';
 import 'package:rewayah_academy/features/profil_enseignant/profil_enseignant_page.dart';
 import 'package:rewayah_academy/features/revenus_enseignant/revenus_enseignant_page.dart';
+import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/harnais.dart';

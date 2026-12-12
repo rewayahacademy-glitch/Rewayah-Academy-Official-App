@@ -1,7 +1,9 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/router/go_route_sure.dart';
 import '../../core/router/page_differee.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import 'mushaf_page.dart' deferred as d_mushaf_page;
 
@@ -23,10 +25,14 @@ List<RouteBase> routesTcC() => <RouteBase>[
     // Une seule constante pour ce chemin : `Routes.tcMushaf` (NETTOYAGE-1).
     path: Routes.tcMushaf,
     // Charge a la demande (lot ouverture rapide, 29/10/2026).
-    builder: (_, _) => PageDifferee(
+    builder: (BuildContext contexte, GoRouterState _) => PageDifferee(
       cle: 'routes_tc_c.d_mushaf_page',
       charger: d_mushaf_page.loadLibrary,
-      construire: () => d_mushaf_page.MushafPage(),
+      construire: () => d_mushaf_page.MushafPage(
+        // FIN-04 : la fleche d'en-tete, comme les pages du Compte ; le repli
+        // est la fiche d'ou l'on vient (la Bibliotheque).
+        onRetour: () => retourBureau(contexte, repli: Routes.tcBibliotheque),
+      ),
     ),
   ),
 ];

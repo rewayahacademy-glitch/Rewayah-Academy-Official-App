@@ -37,6 +37,7 @@ import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/barre_precedent_suivant.dart';
 import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/controle_segmente.dart';
+import '../../core/widgets/entete_page.dart' show DisqueRetour;
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/page_immersive.dart';
@@ -69,7 +70,17 @@ import 'vue_verset_agrandi.dart';
 /// et l'attribution Tanzil rendue dans le flux.
 class MushafPage extends ConsumerStatefulWidget {
   /// Cree l'ecran.
-  const MushafPage({super.key, this.sessionId, this.pourEleve = false});
+  const MushafPage({
+    super.key,
+    this.sessionId,
+    this.pourEleve = false,
+    this.onRetour,
+  });
+
+  /// FIN-04 (FINITIONS-COQUILLE, contrat de navigation) : le retour de
+  /// l'en-tete, pose quand le lecteur est une page empilee (celui de
+  /// l'enseignant, qui n'a pas de branche Apprendre) ; `null` : pas de fleche.
+  final VoidCallback? onRetour;
 
   /// Vrai quand la route est celle de l'eleve (`/eleve/coran`) : fourni par
   /// l'appelant, jamais lu dans un role. Les phrases des etats suivent alors
@@ -85,6 +96,9 @@ class MushafPage extends ConsumerStatefulWidget {
 
   /// La cle de l'en-tete (tests de geometrie, captures).
   static const Key enteteKey = ValueKey<String>('mushaf-entete');
+
+  /// La cle de la fleche de retour de l'en-tete (FIN-04).
+  static const Key retourKey = ValueKey<String>('mushaf-retour');
 
   /// La cle des commandes du bas (tests de geometrie, captures).
   static const Key commandesKey = ValueKey<String>('mushaf-commandes');
@@ -418,6 +432,21 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     );
   }
 
+  /// Le retour de l'en-tete (le meme disque que les pages du Compte), devant
+  /// [entete] ; sans [MushafPage.onRetour], l'en-tete seul.
+  Widget _avecRetour(Widget entete) {
+    final VoidCallback? retour = widget.onRetour;
+    if (retour == null) return entete;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        DisqueRetour(key: MushafPage.retourKey, onPress: retour),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(child: entete),
+      ],
+    );
+  }
+
   Widget _ecran(BuildContext context) {
     final EtatLectureCoran etat = ref.watch(lectureCoranProvider);
     // Directeur, 11/11/2026 : un rendu retire du choix (le focus, garde ou
@@ -511,38 +540,42 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
       // une marge serree, au lieu de la marge de l'emplacement d'en-tete.
       entete: compact
           ? null
-          : _Entete(
-              key: MushafPage.enteteKey,
-              vue: vue,
-              mode: mode,
-              reglage: madina15 && mode != ModeRenduCoran.mushaf
-                  ? reglage
-                  : null,
-              onMenu: madina15 ? ouvrirNavigation : null,
-              onReprise: retrouverReprise,
-              marquee: marquee,
-              onMarquePage: onMarquePage,
+          : _avecRetour(
+              _Entete(
+                key: MushafPage.enteteKey,
+                vue: vue,
+                mode: mode,
+                reglage: madina15 && mode != ModeRenduCoran.mushaf
+                    ? reglage
+                    : null,
+                onMenu: madina15 ? ouvrirNavigation : null,
+                onReprise: retrouverReprise,
+                marquee: marquee,
+                onMarquePage: onMarquePage,
+              ),
             ),
       commandes: compact || madina15 ? null : commandes,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           if (compact)
-            _EnteteCompact(
-              key: MushafPage.enteteKey,
-              vue: vue,
-              mode: mode,
-              onMenu: madina15 ? ouvrirNavigation : null,
-              onReprise: retrouverReprise,
-              marquee: marquee,
-              onMarquePage: onMarquePage,
-              zoom: etat.zoomLocal,
-              onReduire: mode == ModeRenduCoran.mushaf
-                  ? null
-                  : () => zoomer(-0.2),
-              onAgrandir: mode == ModeRenduCoran.mushaf
-                  ? null
-                  : () => zoomer(0.2),
+            _avecRetour(
+              _EnteteCompact(
+                key: MushafPage.enteteKey,
+                vue: vue,
+                mode: mode,
+                onMenu: madina15 ? ouvrirNavigation : null,
+                onReprise: retrouverReprise,
+                marquee: marquee,
+                onMarquePage: onMarquePage,
+                zoom: etat.zoomLocal,
+                onReduire: mode == ModeRenduCoran.mushaf
+                    ? null
+                    : () => zoomer(-0.2),
+                onAgrandir: mode == ModeRenduCoran.mushaf
+                    ? null
+                    : () => zoomer(0.2),
+              ),
             ),
           Expanded(
             child: Stack(
