@@ -414,7 +414,7 @@ class _CoucheAnnotationState extends ConsumerState<CoucheAnnotation> {
         onPanStart: (DragStartDetails details) =>
             _commencer(details.localPosition, etat),
         onPanUpdate: (DragUpdateDetails details) =>
-            _prolonger(details.localPosition, etat),
+            _prolonger(details.localPosition, etat, details.sourceTimeStamp),
         onPanEnd: (DragEndDetails details) => _terminer(etat),
         onPanCancel: () => _terminer(etat),
         child: Stack(
@@ -519,6 +519,7 @@ class _CoucheAnnotationState extends ConsumerState<CoucheAnnotation> {
     if (etat.outilTrait == OutilTrait.gomme) {
       _gommesDuGeste.clear();
       _gesteGomme = true;
+      _dernierGomme = point;
       _gommer(point);
       return;
     }
@@ -552,6 +553,8 @@ class _CoucheAnnotationState extends ConsumerState<CoucheAnnotation> {
     }
 
     _blocEnCours = cadre;
+    _dernierPoint = point;
+    _dernierEnvoi = null;
     _idEnCours = widget.generateur.v4();
     _enCours = TraitEnCours(
       ancrage: position,
@@ -563,12 +566,30 @@ class _CoucheAnnotationState extends ConsumerState<CoucheAnnotation> {
     _apercu.commencer(normaliserDans(cadre, point));
   }
 
-  void _prolonger(Offset point, EtatOutils etat) {
+  /// Stylet : un point a moins d'un pixel du precedent n'apporte rien.
+  Offset? _dernierPoint;
+
+  /// Dernier point traite par la gomme, et dernier envoi d'un paquet.
+  Offset? _dernierGomme;
+  Duration? _dernierEnvoi;
+
+  void _prolonger(Offset point, EtatOutils etat, [Duration? quand]) {
     if (_plusieursDoigts || !widget.saisie) return;
     if (etat.outilTrait == OutilTrait.gomme) {
+      final Offset? avant = _dernierGomme;
+      if (avant != null && (point - avant).distance < rayonGomme) return;
+      _dernierGomme = point;
       if (_gesteGomme) _gommer(point);
       return;
     }
+    final Offset? avant = _dernierPoint;
+    if (avant != null && (point - avant).distance < 1) return;
+    if (_enCours?.plein ?? false) {
+      // Plafond : on ferme ce trait et le geste continue sur un autre.
+      _terminer(etat);
+      _commencer(avant ?? point, etat);
+    }
+    _dernierPoint = point;
     final TraitEnCours? trait = _enCours;
     final Rect? bloc = _blocEnCours;
     if (trait == null || bloc == null) {
@@ -588,7 +609,14 @@ class _CoucheAnnotationState extends ConsumerState<CoucheAnnotation> {
     trait.ajouter(normalise);
     _apercu.ajouter(normalise);
 
-    if (trait.paquetPret) {
+    final bool cadence =
+        // Sans horodatage (evenement synthetique), aucune limite.
+        quand == null ||
+        quand == Duration.zero ||
+        _dernierEnvoi == null ||
+        (quand - _dernierEnvoi!).inMilliseconds >= 16;
+    if (trait.paquetPret && cadence) {
+      _dernierEnvoi = quand;
       final List<PointNormalise> paquet = trait.prendrePaquet();
       if (paquet.isNotEmpty) {
         // Pendant le geste : paquet leger, canal ephemere. Perdre celui-la ne
@@ -1034,6 +1062,7 @@ class _Apercu extends ChangeNotifier {
   /// Un point de plus.
   void ajouter(PointNormalise point) {
     _points.add(point);
+    // Plusieurs notifications entre deux trames ne font qu'un repeint.
     notifyListeners();
   }
 
