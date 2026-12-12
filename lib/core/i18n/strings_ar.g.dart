@@ -18221,7 +18221,7 @@ class _Traductions$tc$groupe$carte$ar extends Traductions$tc$groupe$carte$fr {
 	@override String duree({required Object valeur}) => 'المدة ⁨${valeur}⁩';
 	@override String get dureeLibelle => 'المدة';
 	@override String get seanceLibelle => 'الحصة';
-	@override String seanceRang({required Object n}) => 'الحصة ${n}';
+	@override String seanceRang({required Object n}) => 'الحصة ⁨${n}⁩';
 	@override String get rejoindre => 'انضمام';
 	@override String capacitePhrase({required num membres, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(membres,
 		zero: 'لا طالب من أصل ⁨${seuil}⁩',
@@ -40085,7 +40085,7 @@ extension on TraductionsAr {
 			'tc.groupe.carte.duree' => ({required Object valeur}) => 'المدة ⁨${valeur}⁩',
 			'tc.groupe.carte.dureeLibelle' => 'المدة',
 			'tc.groupe.carte.seanceLibelle' => 'الحصة',
-			'tc.groupe.carte.seanceRang' => ({required Object n}) => 'الحصة ${n}',
+			'tc.groupe.carte.seanceRang' => ({required Object n}) => 'الحصة ⁨${n}⁩',
 			'tc.groupe.carte.rejoindre' => 'انضمام',
 			'tc.groupe.carte.capacitePhrase' => ({required num membres, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(membres, zero: 'لا طالب من أصل ⁨${seuil}⁩', one: 'طالب واحد من أصل ⁨${seuil}⁩', two: 'طالبان من أصل ⁨${seuil}⁩', few: '⁨${membres}⁩ طلاب من أصل ⁨${seuil}⁩', many: '⁨${membres}⁩ طالبًا من أصل ⁨${seuil}⁩', other: '⁨${membres}⁩ طالب من أصل ⁨${seuil}⁩', ), 
 			'tc.groupe.carte.entreeSePrepare' => 'دخولكم قيد التحضير. أعيدوا المحاولة بعد لحظة.',
