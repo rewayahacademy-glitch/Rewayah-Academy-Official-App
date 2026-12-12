@@ -434,13 +434,15 @@ void main() {
     expect(salle.moteur.cameraDemandee, isEmpty);
     expect(salle.moteur.microDemande, isEmpty);
     expect(salle.moteur.departs, 0);
-    // Au repos, la languette se masque avec les commandes : la page est
-    // seule.
+    // SALLE-CONFORT-ELEVE : au repos, les commandes s'effacent mais la
+    // languette reste au bord, toujours touchable (petite, par-dessus la
+    // page, sans la pousser).
     await tester.pump(AppMouvement.ileMention + const Duration(seconds: 1));
     await tester.pumpAndSettle();
     await tester.pump(AppMouvement.masquageSalle + const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(_languette.hitTestable(), findsNothing);
+    expect(commandesVisibles(tester), isFalse);
+    expect(_languette.hitTestable(), findsOneWidget);
     // Un toucher : elle revient, toujours rangee.
     await _toucher(tester);
     _verifierRangee(tester, ecran, droite: true);

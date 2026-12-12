@@ -11,6 +11,8 @@
 // large, toujours confirmee, seul rouge de la pilule. Remplace dans la salle le mot
 // d'etat sous le bouton (ETATS-BTN-1, ETATS-MA-1, MA-CMD-1).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/i18n/strings.g.dart';
@@ -670,11 +672,29 @@ class DockSeance extends StatelessWidget {
       }
       final Widget? bouton = _bouton(context, commande);
       if (bouton != null) boutons.add(bouton);
+      // SALLE-CONFORT-ELEVE (pilote, 12/12/2026) : le geste standard des
+      // applications de visio, a cote de la camera ; l'enseignant garde sa
+      // ligne du tiroir « Plus » (CHANGER-CAMERA-2).
+      final Future<String?> Function()? changer = actions.onChangerCamera;
+      if (commande == CommandeDock.camera &&
+          bouton != null &&
+          changer != null &&
+          cameraAllumee &&
+          !rond &&
+          vue.role == RoleSeance.eleve) {
+        boutons.add(BoutonChangerCamera(geste: changer, nom: _nommee));
+      }
     }
     if (!commandesRendues.contains(CommandeDock.quitter)) {
       boutons.addAll(avantQuitter);
       if (plus != null) boutons.add(plus!);
     }
+    // SALLE-CONFORT-ELEVE : la phrase d'un echec du changement de camera se
+    // pose au-dessus de la barre.
+    Widget hote(Widget barre) =>
+        boutons.any((Widget b) => b is BoutonChangerCamera)
+        ? HotePhraseCamera(child: barre)
+        : barre;
     // SALLE-1E (14) : plus rien a commander (apres la fin, seul dans la
     // salle : la sortie est sur la scene) : ni pilule vide ni point.
     if (boutons.isEmpty && statutCamera == null) {
@@ -730,12 +750,14 @@ class DockSeance extends StatelessWidget {
       );
     }
     if (nommee) {
-      return Wrap(
-        key: const ValueKey<String>('dock-seance'),
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AppSpacing.sm,
-        runSpacing: AppSpacing.sm,
-        children: boutons,
+      return hote(
+        Wrap(
+          key: const ValueKey<String>('dock-seance'),
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: boutons,
+        ),
       );
     }
     final double ecart = telephone ? AppSpacing.md : AppSpacing.lg;
@@ -761,12 +783,132 @@ class DockSeance extends StatelessWidget {
       ),
     );
     final Widget pilule = Center(heightFactor: 1, child: dock);
-    if (statutCamera == null) return pilule;
+    if (statutCamera == null) return hote(pilule);
     // Q-S1 : le statut est une ligne de texte d'etat discret au-dessus de la
     // pilule, ecart 8.
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[statutCamera, Ecart.vSm, pilule],
+    return hote(
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[statutCamera, Ecart.vSm, pilule],
+      ),
+    );
+  }
+}
+
+/// SALLE-CONFORT-ELEVE : « Changer de camera » dans la barre de l'eleve,
+/// juste apres la camera. Meme composant que les autres commandes
+/// ([BoutonAppel]) ; [geste] rend la phrase de l'echec, ou `null`. La phrase
+/// se pose au-dessus de la barre, dans [HotePhraseCamera] (la camera d'avant
+/// reste allumee) ; on peut toujours reessayer, le bouton n'est jamais grise.
+class BoutonChangerCamera extends StatefulWidget {
+  const BoutonChangerCamera({
+    required this.geste,
+    this.nom = false,
+    super.key = cle,
+  });
+
+  final Future<String?> Function() geste;
+
+  /// Vrai : le nom sous l'icone (tablette large, colonne nommee).
+  final bool nom;
+
+  /// La cle du bouton (tests, captures).
+  static const Key cle = ValueKey<String>('bouton-changer-camera');
+
+  /// La cle de la phrase d'echec.
+  static const Key cleEchec = ValueKey<String>('changer-camera-echec');
+
+  @override
+  State<BoutonChangerCamera> createState() => _EtatBoutonChangerCamera();
+}
+
+class _EtatBoutonChangerCamera extends State<BoutonChangerCamera> {
+  bool _enCours = false;
+
+  Future<void> _changer() async {
+    if (_enCours) return;
+    final ValueChanged<String?>? poser = _PhraseCamera.de(context);
+    poser?.call(null);
+    _enCours = true;
+    final String? echec = await widget.geste();
+    _enCours = false;
+    if (mounted) poser?.call(echec);
+  }
+
+  @override
+  Widget build(BuildContext context) => BoutonAppel(
+    icone: AppIcons.reconnexion,
+    libelle: t.salle.seance.commandes.changerCamera,
+    nom: widget.nom ? t.salle.seance.commandes.changerCamera : null,
+    onPress: () => unawaited(_changer()),
+  );
+}
+
+class _PhraseCamera extends InheritedWidget {
+  const _PhraseCamera({required this.poser, required super.child});
+
+  final ValueChanged<String?> poser;
+
+  static ValueChanged<String?>? de(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_PhraseCamera>()?.poser;
+
+  @override
+  bool updateShouldNotify(_PhraseCamera ancien) => false;
+}
+
+/// Pose, au-dessus de la barre de l'eleve, la phrase d'un echec de
+/// [BoutonChangerCamera] ; elle se retire d'elle-meme. Le reste ne bouge pas.
+class HotePhraseCamera extends StatefulWidget {
+  const HotePhraseCamera({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  State<HotePhraseCamera> createState() => _EtatHotePhraseCamera();
+}
+
+class _EtatHotePhraseCamera extends State<HotePhraseCamera> {
+  String? _echec;
+  Timer? _fin;
+
+  void _poser(String? echec) {
+    _fin?.cancel();
+    if (!mounted) return;
+    setState(() => _echec = echec);
+    if (echec != null) {
+      _fin = Timer(AppMouvement.alerteChronoBreve * 4, () {
+        if (mounted) setState(() => _echec = null);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _fin?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final String? echec = _echec;
+    return _PhraseCamera(
+      poser: _poser,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (echec != null) ...<Widget>[
+            FondStatutSalle(
+              child: Semantics(
+                key: BoutonChangerCamera.cleEchec,
+                liveRegion: true,
+                child: Text(echec, textAlign: TextAlign.center),
+              ),
+            ),
+            Ecart.vSm,
+          ],
+          widget.child,
+        ],
+      ),
     );
   }
 }

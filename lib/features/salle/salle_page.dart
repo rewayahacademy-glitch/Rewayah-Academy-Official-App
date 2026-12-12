@@ -2560,9 +2560,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // S0.3 : le tableau blanc, ferme par defaut, ouvert pour la classe.
       // CHANGER-CAMERA-2 (CAM-01 a CAM-03) : telephone et tablette, camera
       // ouverte seulement ; camera fermee ou ordinateur, la ligne n'existe pas.
+      // SALLE-CONFORT-ELEVE (pilote, 12/12/2026) : l'eleve et l'adulte
+      // autonome aussi ; la barre de l'eleve porte le bouton a cote de la
+      // camera, l'enseignant garde la ligne de « Plus ».
       onChangerCamera:
-          enseignant &&
-              (moi?.camera ?? false) &&
+          (moi?.camera ?? false) &&
               _appareilMobile &&
               _moteur is ChangeurDeCamera
           ? _changerCamera
