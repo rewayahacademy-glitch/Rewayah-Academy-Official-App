@@ -826,7 +826,7 @@ abstract final class _Trace {
     // couleur de l'intention.
     final EncreIntention encre = couleur == null
         ? CouleurIntention.encre(palette, intention)
-        : encreFranche(couleur);
+        : encreFranche(couleur, sombre: palette.estSombre);
     // La pression, quand le materiel la fournit, epaissit le trait sans jamais
     // le faire disparaitre : un trait a pression nulle reste visible.
     final double facteurPression = pression == null

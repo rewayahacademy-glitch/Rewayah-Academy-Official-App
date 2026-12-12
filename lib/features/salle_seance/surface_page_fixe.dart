@@ -168,11 +168,11 @@ class SurfacePageFixe extends ConsumerStatefulWidget {
   /// La hauteur de la phrase du §12 et de sa marge dans une surface de
   /// largeur [largeur], a l'echelle du texte de l'appareil : en dessous, la
   /// phrase serait rognee (revue du 09/10, 320 x2). Le style est celui de la
-  /// carte, toujours claire (meme theme que [ZoneSupport]).
+  /// carte (meme theme que [ZoneSupport]).
   static double hauteurConsigne(BuildContext context, double largeur) {
     final ThemeData clair = AppTheme.pour(
       InterfaceMode.standard,
-      Brightness.light,
+      Theme.of(context).brightness,
     );
     final TextPainter peintre =
         TextPainter(

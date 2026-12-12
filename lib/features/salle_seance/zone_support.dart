@@ -145,9 +145,9 @@ class ZoneSupport extends StatelessWidget {
         video &&
         gabarit != Gabarit.desktop &&
         MediaQuery.textScalerOf(context).scale(1) * zoom >= _seuilPile;
-    // La carte lit le theme clair, quel que soit le theme de l'ecran.
+    // La carte suit le theme de la personne (SALLE-PAGE-THEME).
     final Widget carte = Theme(
-      data: AppTheme.pour(mode, Brightness.light),
+      data: AppTheme.pour(mode, Theme.of(context).brightness),
       child: Builder(
         builder: (BuildContext contexte) {
           final AppPalette palette = AppPalette.of(contexte);
@@ -447,8 +447,8 @@ extension on ZoneSupport {
             panneau: vue.panneau != PanneauOuvert.aucun,
           );
     final Widget carte = Theme(
-      // La page et la feuille restent claires : jamais inversees en sombre.
-      data: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+      // La page suit le theme de la personne (SALLE-PAGE-THEME).
+      data: AppTheme.pour(InterfaceMode.standard, Theme.of(context).brightness),
       child: Builder(
         builder: (BuildContext contexte) {
           final AppPalette palette = AppPalette.of(contexte);
