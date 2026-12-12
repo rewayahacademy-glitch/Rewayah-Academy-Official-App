@@ -158,6 +158,17 @@ pancarte de Praxis incluse ; #896 est à fermer).
 7. « Visite de contrôle possible » disparaît pendant la pause ; la capsule repliée garde une poignée visible.
 8. Interface guidée : quasi identique au mode standard aujourd'hui (seule la caméra disparaît). À reprendre avec la
    maquette de l'interface guidée, après 1 à 7.
+9. Sur ordinateur, le bandeau d'état (« C'est à vous de réciter », appel, pause) prenait toute la largeur avec son contenu
+   tassé à gauche : **interdit dans toute l'application** (deux mois pour corriger les rectangles étirés, directeur 12/12).
+   Il devient une carte compacte (420 px au plus), centrée en haut, contenu sur une ligne, sans vide.
+10. « C'est à vous de réciter » : **un** son court et **un** effet visuel bref à l'arrivée de l'état, puis plus rien
+    (directeur 12/12 : « pas des effets continus, pour permettre la concentration ; ça doit juste servir à signaler »).
+11. Vignettes (enseignant, élèves) : aujourd'hui on ne peut ni les déplacer ni les replier, et elles se posent sur le
+    support. Elles se déplacent au doigt (aimantées aux coins), s'effacent avec l'île quand on lit, reviennent au toucher.
+    Le directeur y voit la raison pour laquelle une élève n'aime pas le support partagé. **Aucun nom d'élève dans le dépôt.**
+12. Tuteur en visite : la barre de visite (temps restant, visites restantes, chrono) existe dans le code
+    (`tc_observation_ui/compteur_visite.dart`, page `entree_observation_page.dart`) mais la première capture passait par
+    `/salle` et ne la montrait pas. Captures refaites par le vrai chemin avant toute correction.
 - Constaté absent du code : pas de main levée côté élève, pas de menu « Plus » chez l'élève. Ne pas inventer sans ordre.
 
 ### Lots en cours au 12/12 soir
