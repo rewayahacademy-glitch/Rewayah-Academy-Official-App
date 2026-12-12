@@ -571,6 +571,11 @@ RESET ROLE;
 -- retire et B est affecte. B (l'enseignant a la fin) recoit UNE notification
 -- d'affectation et aucun `enseignant_change`, quel que soit l'ordre dans lequel
 -- les declencheurs differes passent.
+-- La seance posee a la main (b1, maintenant + 3 jours) a servi ; selon le jour et l'heure du rejeu, elle
+-- chevauchait une seance materialisee de la classe An-Nas (mardi 16 h, Paris) du meme enseignant
+-- (sessions_no_teacher_overlap, constate le samedi 12/12/2026 a 14 h UTC). Elle est retiree (deleted_at).
+UPDATE public.sessions SET deleted_at = pg_catalog.now()
+ WHERE id = '5afffff0-0000-0000-0000-0000000000b1' AND deleted_at IS NULL;
 INSERT INTO public.groupes
   (id, teacher_id, etat, type_public, seuil_max, libelle, weekday, hour_local,
    timezone_iana, langue_code)
