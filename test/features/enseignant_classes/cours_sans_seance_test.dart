@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/billet_salle.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/tc_groupe/concierge_seance.dart';
@@ -179,7 +180,12 @@ void main() {
         const ValueKey<String>('classes-a-la-une'),
       );
       expect(
-        find.descendant(of: aLaUne, matching: find.text(garcons.libelle)),
+        find.descendant(
+          of: aLaUne,
+          matching: find.text(
+            t.enseignant.classes.titreClasse(nom: garcons.libelle),
+          ),
+        ),
         findsOneWidget,
       );
       expect(
