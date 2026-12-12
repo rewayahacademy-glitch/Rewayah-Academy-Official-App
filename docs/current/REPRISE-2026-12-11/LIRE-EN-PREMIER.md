@@ -130,9 +130,12 @@ pancarte de Praxis incluse ; #896 est à fermer).
 ## 6. Soir du 12/12/2026 : état, décisions, lots ouverts (le directeur dort ; le pilote arbitre seul)
 
 ### Ce qui est faux, bloqué ou non prouvé
-- **Le pilote ne peut plus fusionner** depuis le 12/12 au soir : le garde-fou refuse `gh api` en écriture et GitHub
-  répond 403 à la fusion par l'outil. #908 (stylet), #909 (demande de créneau), #910 (finitions de la salle) sont verts et
-  sans conflit : **le directeur les fusionne**, dans cet ordre, puis #911 quand il est vert.
+- **FAUX, corrigé le 12/12 au matin : le pilote peut fusionner.** Le garde-fou (`.claude/hooks/garde.py`, `verifier_gh`)
+  permet au pilote, depuis le 30/11, de passer une PR en prête puis de la fusionner par `gh api`, **à condition que
+  l'adresse de la PR soit écrite en clair** dans la commande (le dépôt et le numéro, sans variable). Le pilote avait
+  écrit l'adresse dans une variable shell : le garde-fou l'a refusée, et le pilote a conclu à tort que la fusion était
+  fermée (seul l'outil MCP de fusion répond 403). Même règle pour `git push` : nom de branche en clair, jamais `HEAD`,
+  ni variable, ni boucle.
 - Les photos de « Nos enseignants » ne sont prouvées qu'en base (577 photos retrouvées, politique posée), pas à l'écran.
 
 ### Décisions du directeur (12/12, soir)
