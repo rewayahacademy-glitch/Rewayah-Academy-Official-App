@@ -239,6 +239,24 @@ thème, encres adaptées au thème de celui qui regarde) ; #912 ce fichier.
 - **Règle du pilote (directeur, 12/12)** : ne plus poser de question au directeur sur un choix d'interface ; arbitrer
   pour le confort de l'utilisateur final et l'écrire ici.
 - **Défaut ouvert** : le dossier de classe en sombre, le bandeau teinté se distingue peu de la page.
+- **Fusionné le soir du 12/12, donc en production, non vu par le directeur** :
+  - #929 fiche élève de l'enseignant (maquette) ; #930 les cartes se détachent de la feuille du bas (fond de page sous
+    la feuille, tous les espaces) ; #931 Accueil de la famille (maquette, carte de séance) ; #932 Classe vue par la
+    famille (maquette) ; #933 salle de l'élève : languette toujours visible, bouton « Changer de caméra » à côté de
+    la caméra (téléphone et tablette) ;
+  - #934 « Séance N » : migration `20261213100000_seance_numero` installée par le pilote (0 suppression, colonne
+    ajoutée en dernier à `mes_seances_v` et `mes_seances_enseignant_v`) ; règle : les séances annulées ne comptent
+    pas ; pas de « sur y », le serveur n'a pas de total ;
+  - #935 micro bloqué pendant la pause : migration `20261213200000_p6_micro_pause` installée par le pilote (fonction
+    `pause_seance_en_cours`, réservée à la clé de service) ; fonctions Edge `salle-pause` (nouvelle),
+    `create-room-token`, `livekit-webhook` déployées par la fusion ; l'élève redemande son droit à l'heure de
+    reprise même sans « Terminer ». Non prouvé sur un vrai LiveKit.
+- **Les maquettes de la famille** : l'artefact de comparaison ne contient que l'Accueil pour la famille (fait, #931).
+  La Classe (#932) est faite en plus ; le Suivi n'a pas de maquette.
+- **Scénarios SQL hors CI** : `scenarios_seance_numero.sql` et `scenarios_micro_pause.sql` ne sont pas dans
+  `ci.yml` : le garde-fou interdit `.github/` aux agents et au pilote. Ils passent en local sur un Postgres nu.
+- **Piège des fusions** : chaque lot ajoute sa ligne à la fin de `REGISTRE-LOTS.md` ; chaque fusion met les autres
+  PR en conflit. Résolution : garder toutes les lignes (supprimer les marqueurs), puis repousser.
 - **Piège des agents** : dans un worktree, `flutter test` lit le `lib/` du dépôt racine tant que `flutter pub get
   --offline` n'a pas été lancé dans le worktree (captures « après » identiques aux « avant »). Ce `pub get` modifie
   `pubspec.lock` : à restaurer avant chaque commit. Simuler une plateforme : `variant: TargetPlatformVariant.only`,
