@@ -97,8 +97,8 @@ l'ordre. Toute demande nouvelle du directeur y entre le jour même, à sa place.
 | P2 | SALLE-FINITIONS | La pilule sur ordinateur, Praxis qui bouge pendant la pause, retour à l'écran d'origine en quittant la salle | En cours (critères SALF-01 à 03) |
 | P3 | FINITIONS-COQUILLE, après #902 | Réseau coupé (plus de bandeau qui pousse, avis flottant corrigé une fois pour toute l'application, engrenage qui devient « hors ligne »), Coran pour l'enseignant, pages du Compte de l'enseignant en routes, onglet allumé = propriétaire de la page, étagère qui se ferme en glissant | Inventaire validé (FIN-01 à 05), code après la fusion de #902 |
 | P4 | ONGLETS-FAMILLE : Accueil · Messages · Suivi · Compte, Foyer rangé dans Compte | Accepté par le directeur le 11/12 (« Ok ») | Pas commencé : montrer l'image avant de coder |
-| P5 | ÉCARTS-MAQUETTES, écran par écran : enseignant puis famille | Les maquettes n'ont jamais été appliquées à 100 % (comparaison : https://claude.ai/artifact/3m1F5pVNKDeosu2zjiCKb1) | Classes de l'enseignant fait (#898). Le reste n'est pas commencé |
-| P6 | Lots serveur | Âge et genre d'une classe, « Séance x sur y », empêcher la réouverture du micro pendant la pause | Pas commencés |
+| P5 | ÉCARTS-MAQUETTES, écran par écran : enseignant puis famille | Les maquettes n'ont jamais été appliquées à 100 % (comparaison : https://claude.ai/artifact/3m1F5pVNKDeosu2zjiCKb1) | Enseignant : Classes (#898), Aujourd'hui (#926), dossier de classe (#927), fiche élève (#929). Famille : Accueil (#931), Classe (#932). Non vu par le directeur |
+| P6 | Lots serveur | Âge et genre d'une classe, « Séance x sur y », empêcher la réouverture du micro pendant la pause | Fusionnés (#934, #935, #938), migrations installées ; non prouvés par le directeur |
 
 ### Fusionné les 11 et 12/12
 
@@ -264,6 +264,16 @@ thème, encres adaptées au thème de celui qui regarde) ; #912 ce fichier.
 - **Scénario SQL dépendant de l'heure** : `scenarios_suivi_attente.sql` échouait le samedi entre 14 h et 15 h UTC
   (une séance « maintenant + 3 jours » chevauchait une classe du même enseignant) ; corrigé dans #922. Le garde-fou
   refuse de relancer un job : il faut corriger la cause.
+
+- **Fusionné dans la nuit du 12 au 13/12, donc en production, non vu par le directeur** : #938 « pour qui est la
+  classe », sous le nom de la classe (Aujourd'hui, Classes, dossier de classe, Accueil et Classe de la famille).
+  Migration `20261213200100_age_genre_classe` installée par le pilote : 0 suppression ; corps des quatre vues de
+  production vérifiés identiques au dépôt avant (empreinte de `pg_get_viewdef`) ; colonnes ajoutées en dernier
+  (`genre`, `groupe_genre`, `groupe_type_public`) ; `security_barrier` et droits vérifiés après.
+- **Tranché par le pilote (13/12, nuit)** : pas de tranche d'âge (« 14-17 ans ») sous le nom d'une classe. Le serveur
+  n'en porte aucune sur la classe (`cohortes_age` décrit les élèves) ; en inventer une tromperait la famille. La ligne
+  dit « Filles », « Hommes », « Enfants · Mixte », « Adultes » ; rien si le serveur ne dit rien.
+- **Scénario SQL hors CI de plus** : `scenarios_age_genre_classe.sql` (même raison que ci-dessus ; vert en local).
 
 ### Sécurité de la connexion de la direction (constats en production du 12/12, lecture seule, demande du directeur)
 **Ce qui est faux** : le directeur pense que le compte de la direction ne se connecte qu'avec Google. Il a aussi une
