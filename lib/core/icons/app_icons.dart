@@ -404,6 +404,13 @@ abstract final class AppIcons {
     IconData(0xe4e2, fontFamily: _actif),
   );
 
+  /// Remplacement d'un enseignant : deux fleches opposees (Phosphor
+  /// `arrows-left-right`, maquette `enseignant/remplacement.html`).
+  static const AppIcon remplacement = AppIcon._(
+    IconData(0xe0a0, fontFamily: _repos),
+    IconData(0xe0a0, fontFamily: _actif),
+  );
+
   /// Appairage par QR.
   static const AppIcon qr = AppIcon._(
     IconData(0xe3e6, fontFamily: _repos),

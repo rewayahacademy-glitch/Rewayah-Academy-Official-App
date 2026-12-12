@@ -13,16 +13,21 @@
 ///   (E7) : aucun etat n'est suppose.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/enseignant/absence_remplacement.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/icons/app_icons.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
+import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -134,7 +139,13 @@ Future<bool> ouvrirFeuilleRemplacement(
     context,
     titre: t.enseignant.journee.remplacement.titre,
     constructeur: (BuildContext feuille) => _Resume(
-      lignes: lignesRemplacement(offre, date: date, heureLocale: true),
+      phrase: t.enseignant.remplacements.urgentPhrase,
+      panneau: PanneauOffreRemplacement(
+        offre: offre,
+        date: date,
+        heureLocale: true,
+        surfaceRelevee: true,
+      ),
     ),
     actions: (BuildContext feuille) => _ActionsEnvoi<bool>(
       cle: 'remplacement',
@@ -181,6 +192,142 @@ List<LigneCleValeur> lignesRemplacement(
     chiffres: true,
   ),
 ];
+
+/// ECARTS-MAQUETTES (Remplacements) : l'offre dans un panneau enfonce, comme la
+/// maquette `enseignant/remplacement.html` : la Classe en titre, sa date dessous,
+/// puis l'heure, la duree et les eleves cote a cote, la cle au-dessus de sa
+/// valeur. Les cellules se replient quand la place manque. Memes donnees que
+/// [lignesRemplacement] ; rien n'est ajoute.
+class PanneauOffreRemplacement extends StatelessWidget {
+  /// Cree le panneau. [avecClasse] faux quand le nom est deja le titre de la
+  /// carte qui le porte.
+  const PanneauOffreRemplacement({
+    required this.offre,
+    required this.date,
+    this.heureLocale = false,
+    this.avecClasse = true,
+    this.surfaceRelevee = false,
+    super.key,
+  });
+
+  /// L'offre.
+  final OffreRemplacement offre;
+
+  /// La date, en toutes lettres.
+  final String date;
+
+  /// Vrai : la cle de l'heure est « Heure locale ».
+  final bool heureLocale;
+
+  /// Vrai : la Classe ouvre le panneau.
+  final bool avecClasse;
+
+  /// Vrai dans une feuille : sous 840 points son fond est `surfaceCanvas`, le
+  /// panneau prend alors `surfaceRaised`, comme les cartes d'une feuille (#930).
+  final bool surfaceRelevee;
+
+  /// Des 840 points la feuille est une boite de dialogue sur `surfaceRaised` :
+  /// le panneau garde alors le fond enfonce de la page.
+  static bool _enDialogue(BuildContext context) {
+    final ClasseLargeur classe = AppGabarit.classe(
+      MediaQuery.sizeOf(context).width,
+    );
+    return classe == ClasseLargeur.etendue || classe == ClasseLargeur.large;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    final AppPalette palette = AppPalette.of(context);
+    Widget cellule(String cle, String valeur) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(
+          cle,
+          style: palette.inkMuted.applyTo(
+            textes.bodySmall ?? const TextStyle(),
+          ),
+        ),
+        Ecart.vXs,
+        Text(
+          valeur,
+          style: palette.inkStrong
+              .applyTo(textes.titleMedium ?? const TextStyle())
+              .copyWith(
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+              ),
+        ),
+      ],
+    );
+    return DecoratedBox(
+      key: ValueKey<String>('remplacement-panneau-${offre.seanceId}'),
+      decoration: BoxDecoration(
+        // Clair : la surface enfoncee. Sombre, le fond de la page, plus
+        // profond que la carte ou la feuille (meme choix qu'Aujourd'hui).
+        color: surfaceRelevee && !_enDialogue(context)
+            ? palette.surfaceRaised.background
+            : Theme.of(context).brightness == Brightness.dark
+            ? palette.surfaceCanvas.background
+            : palette.surfaceSunken.background,
+        borderRadius: AppRadius.arrondiSm,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (avecClasse) ...<Widget>[
+              Semantics(
+                header: true,
+                child: TexteSansCoupure(
+                  offre.classeDistincte,
+                  style: palette.inkStrong.applyTo(
+                    textes.titleMedium ?? const TextStyle(),
+                  ),
+                ),
+              ),
+              Ecart.vXs,
+            ],
+            Text(
+              date,
+              style: palette.inkMuted.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+            Ecart.vLg,
+            Wrap(
+              spacing: AppSpacing.xxl,
+              runSpacing: AppSpacing.lg,
+              children: <Widget>[
+                cellule(
+                  heureLocale
+                      ? t.enseignant.creneaux.cleHeureLocale
+                      : t.enseignant.journee.heure,
+                  t.enseignant.journee.plage(
+                    debut: hhmmAbsence(offre.debut),
+                    fin: hhmmAbsence(offre.fin),
+                  ),
+                ),
+                cellule(
+                  LibellesGroupe.dureeLibelle,
+                  LibellesGroupe.dureeSeule(offre.fin.difference(offre.debut)),
+                ),
+                cellule(
+                  t.enseignant.journee.eleves,
+                  offre.nbEleves == 1
+                      ? t.enseignant.journee.effectifUn
+                      : t.enseignant.journee.effectif(nombre: offre.nbEleves),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// La carte « Remplacement » d'Aujourd'hui (doc 04 §17.3) : le mot sur la
 /// pastille, pas une couleur seule (UX_REVIEW_04 ligne 15, c).
@@ -256,10 +403,21 @@ class CarteRemplacement extends StatelessWidget {
 
 /// Le resume d'une feuille : les lignes, puis la notice eventuelle.
 class _Resume extends StatelessWidget {
-  const _Resume({required this.lignes, this.notice});
+  const _Resume({
+    this.lignes = const <LigneCleValeur>[],
+    this.notice,
+    this.phrase,
+    this.panneau,
+  });
 
   final List<LigneCleValeur> lignes;
   final String? notice;
+
+  /// Une phrase avant le panneau (maquette Remplacement).
+  final String? phrase;
+
+  /// Le panneau enfonce de l'offre, a la place des lignes cle / valeur.
+  final Widget? panneau;
 
   @override
   Widget build(BuildContext context) {
@@ -270,6 +428,36 @@ class _Resume extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        if (phrase != null) ...<Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // Maquette : l'icone de remplacement ouvre l'en-tete ; l'urgence
+              // reste dite par le mot, pas par l'icone.
+              IconTheme(
+                data: IconThemeData(
+                  color: palette.inkAlert.applyTo(const TextStyle()).color,
+                  size: AppSpacing.xxl,
+                ),
+                child: ExcludeSemantics(
+                  child: Icon(AppIcons.remplacement.repos),
+                ),
+              ),
+              Ecart.hMd,
+              Expanded(
+                child: Text(
+                  phrase!,
+                  key: const ValueKey<String>('remplacement-phrase'),
+                  style: palette.inkMuted.applyTo(
+                    textes.bodyMedium ?? const TextStyle(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Ecart.vLg,
+        ],
+        ?panneau,
         for (int i = 0; i < lignes.length; i++) ...<Widget>[
           if (i > 0) Ecart.vSm,
           lignes[i],
@@ -356,24 +544,44 @@ class _ActionsEnvoiEtat<T> extends State<_ActionsEnvoi<T>> {
           ),
           Ecart.vLg,
         ],
-        Wrap(
-          alignment: WrapAlignment.end,
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: <Widget>[
-            ActionPrincipale(
+        LayoutBuilder(
+          builder: (BuildContext contexte, BoxConstraints contraintes) {
+            final Widget secondaire = ActionPrincipale(
               key: ValueKey<String>('${widget.cle}-secondaire'),
               libelle: widget.secondaire,
               niveau: NiveauAction.secondaire,
               onPress: _enCours ? null : () => Navigator.of(context).pop(),
-            ),
-            ActionPrincipale(
+            );
+            final Widget principale = ActionPrincipale(
               key: ValueKey<String>('${widget.cle}-principale'),
               libelle: widget.principale,
               enCours: _enCours,
               onPress: _envoyer,
-            ),
-          ],
+            );
+            final double facteur = math.max(
+              1,
+              MediaQuery.textScalerOf(contexte).scale(1),
+            );
+            // Maquette : les deux actions cote a cote, la principale au bord
+            // de fin (a droite en francais, a gauche en arabe), tant que 360
+            // de contenu le permettent (texte agrandi compris) ; sinon
+            // empilees comme avant.
+            if (contraintes.maxWidth / facteur >= 360) {
+              return Row(
+                children: <Widget>[
+                  Expanded(child: secondaire),
+                  Ecart.hSm,
+                  Expanded(child: principale),
+                ],
+              );
+            }
+            return Wrap(
+              alignment: WrapAlignment.end,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: <Widget>[secondaire, principale],
+            );
+          },
         ),
       ],
     );
