@@ -111,9 +111,9 @@ class CarteClasseSeance extends StatelessWidget {
       libelleSemantique: lien ? t.tuteur.accueil.voirLaClasse : null,
       // Elle mene a la classe, elle n'engage rien : un lien, pas un bouton.
       lien: lien,
-      // Bureau et tablette : la carte mise en avant (V2) ; telephone : la
-      // surface elevee, avec la seance en zone imbriquee (V1).
-      surface: compact ? palette.surfaceRaised : palette.surfaceMiseEnAvant,
+      // Maquettes V1 et V2 : la surface elevee, avec la seance en zone
+      // imbriquee, au telephone comme sur grand ecran.
+      surface: palette.surfaceRaised,
       marge: compact ? AppSpacing.lg : AppSpacing.xxl,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -126,23 +126,16 @@ class CarteClasseSeance extends StatelessWidget {
             compact: compact,
             onReessayer: onReessayerClasse,
           ),
-          if (compact)
-            Ecart.vLg
-          else ...<Widget>[Ecart.vXl, const FiletHorizontal(), Ecart.vXl],
+          Ecart.vLg,
           _Seance(
             groupeId: laClasse?.classe.groupeId,
             profil: profil,
             seance: seance,
             maintenantServeurUtc: maintenantServeurUtc,
             horlogeClasse: horlogeClasse,
-            compact: compact,
             onReessayer: onReessayerSeance,
             onRecharger: onRecharger,
           ),
-          if (!compact && seance.value != null) ...<Widget>[
-            Ecart.vLg,
-            const ConseilAppareil(),
-          ],
           // L'indice du lien, pas un bouton : la carte entiere s'ouvre. Il ferme
           // la carte, sous le conseil appareil du bureau (DASH-TUT-CTA-b).
           if (lien) ...<Widget>[
@@ -314,7 +307,6 @@ class _Seance extends StatelessWidget {
     required this.profil,
     required this.seance,
     required this.maintenantServeurUtc,
-    required this.compact,
     required this.onReessayer,
     this.horlogeClasse,
     this.onRecharger,
@@ -327,7 +319,6 @@ class _Seance extends StatelessWidget {
   final AsyncValue<SeanceFamille?> seance;
   final DateTime? maintenantServeurUtc;
   final SessionClockVM? horlogeClasse;
-  final bool compact;
   final VoidCallback onReessayer;
   final VoidCallback? onRecharger;
 
@@ -389,7 +380,6 @@ class _Seance extends StatelessWidget {
     );
     final Widget bloc = BlocSeance(
       affichage: affichage,
-      compact: compact,
       onRecharger: onRecharger,
     );
     // R8 : avant la porte du serveur, l'heure d'ouverture de la salle ; le

@@ -398,21 +398,16 @@ EtatSeanceFamille etatDePhase(PhaseSeance phase) => switch (phase) {
 /// Le bloc seance de la carte classe : date et etat, heure et duree, ligne
 /// d'etat, conseil d'appareil.
 ///
-/// Deux compositions, un seul contenu (maquettes V1 et V2) :
-///
-/// - [compact] (telephone) : zone imbriquee `surfaceSunken` sans bordure, la
-///   seule imbrication admise ; la date en tete, « Votre heure » et « Duree »
-///   en deux colonnes quand leurs libelles y tiennent sans couper de mot,
-///   sinon la duree sous l'heure (320 px, texte double) ;
-/// - large (tablette, bureau) : a meme la carte mise en avant, « Prochaine
-///   seance » en tete, l'heure en grand chiffre tabulaire, la date et le
-///   fuseau dessous ; la duree a droite, ou dessous si elle n'y tient pas
-///   entiere.
+/// Une seule composition, au telephone comme sur grand ecran (maquettes V1 et
+/// V2, ECARTS-MAQUETTES) : zone imbriquee `surfaceSunken` sans bordure, la
+/// seule imbrication admise ; la date en tete avec la pastille d'etat a la
+/// fin, « Votre heure » et « Duree » en deux colonnes quand leurs libelles y
+/// tiennent sans couper de mot, sinon la duree sous l'heure (320 px, texte
+/// double).
 class BlocSeance extends StatelessWidget {
   /// Cree le bloc.
   const BlocSeance({
     required this.affichage,
-    required this.compact,
     super.key,
     this.onRecharger,
   });
@@ -429,9 +424,6 @@ class BlocSeance extends StatelessWidget {
 
   /// Ce qu'il faut afficher.
   final AffichageSeance affichage;
-
-  /// Vrai sur telephone.
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -452,10 +444,9 @@ class BlocSeance extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            compact ? affichage.date : t.tuteur.accueil.prochaineSeance,
+            affichage.date,
             style: palette.inkStrong.applyTo(
-              (compact ? textes.titleMedium : textes.titleLarge) ??
-                  const TextStyle(),
+              textes.titleMedium ?? const TextStyle(),
             ),
           ),
         ),
@@ -464,9 +455,7 @@ class BlocSeance extends StatelessWidget {
       ],
     );
 
-    final Widget heures = compact
-        ? _HeuresCompactes(affichage: affichage)
-        : _HeuresLarges(affichage: affichage);
+    final Widget heures = _HeuresCompactes(affichage: affichage);
 
     final Widget ligneEtat = _LigneIcone(
       icone: AppIcons.horloge,
@@ -526,7 +515,8 @@ class BlocSeance extends StatelessWidget {
           ),
         ),
       ],
-      if (compact) ...<Widget>[Ecart.vMd, const ConseilAppareil()],
+      Ecart.vMd,
+      const ConseilAppareil(),
     ];
 
     final Widget colonne = Column(
@@ -535,11 +525,10 @@ class BlocSeance extends StatelessWidget {
       children: contenu,
     );
 
-    if (!compact) {
-      return colonne;
-    }
     return DecoratedBox(
-      decoration: palette.surfaceSunken.decoration(
+      // Le fond de page, plus bas que la carte : `surfaceSunken` ne s'en
+      // distinguait pas en sombre (272734 contre 262534).
+      decoration: palette.surfaceCanvas.decoration(
         borderRadius: AppRadius.arrondiSm,
       ),
       child: Padding(
@@ -693,89 +682,6 @@ class _HeuresCompactes extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Expanded(child: heure),
-              Expanded(child: _ColonneFiletee(child: duree)),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// Tablette et bureau : l'heure en grand, la date et le fuseau dessous ; la
-/// duree a droite du filet vertical, ou sous l'heure quand elle n'y tient
-/// pas entiere.
-class _HeuresLarges extends StatelessWidget {
-  const _HeuresLarges({required this.affichage});
-
-  final AffichageSeance affichage;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final TextTheme textes = Theme.of(context).textTheme;
-    final TextStyle styleHeure = palette.inkStrong.applyTo(
-      textes.displaySmall ?? const TextStyle(),
-    );
-    final TextStyle styleDate = palette.inkMuted.applyTo(
-      textes.bodyLarge ?? const TextStyle(),
-    );
-    final TextStyle styleLibelle = palette.inkMuted.applyTo(
-      textes.bodyMedium ?? const TextStyle(),
-    );
-    final TextStyle styleDuree = AppTypography.tabulaire(
-      palette.inkStrong.applyTo(textes.titleLarge ?? const TextStyle()),
-    );
-    final String dateEtFuseau = t.tuteur.accueil.dateEtFuseau(
-      date: affichage.date,
-      fuseau: affichage.fuseau,
-    );
-    final Widget heure = MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(affichage.heure, style: styleHeure),
-          Text(dateEtFuseau, style: styleDate),
-        ],
-      ),
-    );
-    final Widget duree = MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          Text(LibellesGroupe.dureeLibelle, style: styleLibelle),
-          Text(affichage.duree, style: styleDuree),
-        ],
-      ),
-    );
-    final double retrait = _ColonneFiletee.retrait(palette);
-    return LayoutBuilder(
-      builder: (BuildContext _, BoxConstraints c) {
-        // BENTO-2c (m1 de BENTO-2b-R) : de 600 a 630 px, texte x2, la
-        // colonne de la duree (un quart, moins le filet) coupait « Duré/e »
-        // et « 45 / min ». Meme regle que sur telephone : la duree a droite
-        // seulement si tout y tient entier, sinon sous l'heure, sans filet.
-        final double colonneHeure = c.maxWidth * 3 / 4;
-        final double colonneDuree = c.maxWidth / 4 - retrait;
-        final bool deuxColonnes =
-            _surUneLigne(context, affichage.heure, styleHeure) <=
-                colonneHeure &&
-            _motLePlusLong(context, dateEtFuseau, styleDate) <= colonneHeure &&
-            _surUneLigne(context, LibellesGroupe.dureeLibelle, styleLibelle) <=
-                colonneDuree &&
-            _surUneLigne(context, affichage.duree, styleDuree) <= colonneDuree;
-        if (!deuxColonnes) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[heure, Ecart.vMd, duree],
-          );
-        }
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Expanded(flex: 3, child: heure),
               Expanded(child: _ColonneFiletee(child: duree)),
             ],
           ),
