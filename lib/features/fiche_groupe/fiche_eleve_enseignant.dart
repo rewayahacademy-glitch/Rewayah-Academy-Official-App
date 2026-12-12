@@ -218,7 +218,7 @@ class FicheEleveEnseignant extends StatelessWidget {
         Ecart.vXl,
         SectionHeader(titre: t.enseignant.eleve.ouIlEnEst),
         Ecart.vSm,
-        GroupeReglages(
+        _CarteQuestion(
           lignes: <LigneRubrique>[
             LigneRubrique(
               icone: AppIcons.suivi,
@@ -247,17 +247,24 @@ class FicheEleveEnseignant extends StatelessWidget {
                 ),
               ),
           ],
+          // CAHIER-C2 : l'etape du programme, sa liste d'objectifs et la date a
+          // laquelle elle doit etre finie, lues au serveur pour la Classe. Elle
+          // rejoint la carte (ECARTS-MAQUETTES : une carte par question).
+          suite: (List<LigneRubrique> avant) => eleve.groupeId == null
+              ? GroupeReglages(lignes: avant)
+              : BlocEtapeEleve(
+                  groupeId: eleve.groupeId!,
+                  studentId: membre.studentId,
+                  lignesAvant: avant,
+                ),
         ),
-        // CAHIER-C2 : l'etape du programme, sa liste d'objectifs et la date a
-        // laquelle elle doit etre finie, lues au serveur pour la Classe.
-        if (eleve.groupeId case final String groupeId) ...<Widget>[
-          Ecart.vXl,
-          BlocEtapeEleve(groupeId: groupeId, studentId: membre.studentId),
-        ],
         Ecart.vXl,
         SectionHeader(titre: t.enseignant.eleve.ouIlVa),
         Ecart.vSm,
-        GroupeReglages(
+        // NON-BRANCHE-LIVRAISON 1 : ce que le dernier cahier a note pour
+        // cet eleve (points a renforcer, pret pour le petit bilan), dans la
+        // meme carte que l'objectif.
+        _CarteQuestion(
           lignes: <LigneRubrique>[
             LigneRubrique(
               icone: AppIcons.marqueur,
@@ -265,20 +272,23 @@ class FicheEleveEnseignant extends StatelessWidget {
               legende: texte(p?.objectif),
             ),
           ],
+          suite: (List<LigneRubrique> avant) => eleve.groupeId == null
+              ? GroupeReglages(lignes: avant)
+              : BlocObservationsEleve(
+                  groupeId: eleve.groupeId!,
+                  studentId: membre.studentId,
+                  lignesAvant: avant,
+                ),
         ),
-        // NON-BRANCHE-LIVRAISON 1 : ce que le dernier cahier a note pour
-        // cet eleve (points a renforcer, pret pour le petit bilan).
-        if (eleve.groupeId case final String groupeId) ...<Widget>[
-          Ecart.vXl,
-          BlocObservationsEleve(
-            groupeId: groupeId,
-            studentId: membre.studentId,
+        // POINT-DE-SEANCE : l'historique des seances, ecrit par le systeme
+        // a partir des points de fin de seance. Son ecart n'existe que s'il
+        // rend quelque chose (pas de vide quand il n'y a rien).
+        if (eleve.groupeId != null)
+          BlocHistoriqueSeances(
+            eleveId: membre.studentId,
+            ecartAvant: Ecart.vXl,
+            ecartApres: const SizedBox.shrink(),
           ),
-          // POINT-DE-SEANCE : l'historique des seances, ecrit par le systeme
-          // a partir des points de fin de seance.
-          Ecart.vXl,
-          BlocHistoriqueSeances(eleveId: membre.studentId),
-        ],
         Ecart.vXl,
         GroupeReglages(
           lignes: <LigneRubrique>[
@@ -311,6 +321,19 @@ class FicheEleveEnseignant extends StatelessWidget {
   }
 }
 
+/// Une carte de la fiche : les lignes que la fiche connait, puis celles que
+/// lit un bloc du serveur ([suite]), dans UNE seule carte a filets (K-55 :
+/// des contenus lies ne font pas des cartes empilees).
+class _CarteQuestion extends StatelessWidget {
+  const _CarteQuestion({required this.lignes, required this.suite});
+
+  final List<LigneRubrique> lignes;
+  final Widget Function(List<LigneRubrique> avant) suite;
+
+  @override
+  Widget build(BuildContext context) => suite(lignes);
+}
+
 /// L'etape du programme d'un eleve (CAHIER-C2), lue au serveur. Pendant la
 /// lecture, rien ne s'affiche ; une lecture en echec ou sans etape publiee le
 /// dit en une ligne, jamais une etape supposee.
@@ -320,7 +343,11 @@ class BlocEtapeEleve extends ConsumerWidget {
     required this.groupeId,
     required this.studentId,
     super.key,
+    this.lignesAvant = const <LigneRubrique>[],
   });
+
+  /// Les lignes de la fiche qui precedent l'etape dans la meme carte.
+  final List<LigneRubrique> lignesAvant;
 
   /// La Classe d'ou la fiche est ouverte.
   final String groupeId;
@@ -333,7 +360,11 @@ class BlocEtapeEleve extends ConsumerWidget {
     final AsyncValue<Map<String, EtapeEleve>> etapes = ref.watch(
       etapesElevesClasseProvider(groupeId),
     );
-    if (etapes.isLoading && !etapes.hasValue) return const SizedBox.shrink();
+    if (etapes.isLoading && !etapes.hasValue) {
+      return lignesAvant.isEmpty
+          ? const SizedBox.shrink()
+          : GroupeReglages(lignes: lignesAvant);
+    }
     final EtapeEleve? etape = etapes.hasValue ? etapes.value![studentId] : null;
     if (etape == null) {
       // SOCLE-PROGRAMME (12/11/2026) : un eleve qui a declare savoir lire n'a
@@ -346,12 +377,15 @@ class BlocEtapeEleve extends ConsumerWidget {
           ? const AsyncValue<SuiviPedagogique?>.data(null)
           : ref.watch(suiviPedagogiqueProvider(studentId));
       if (lecture.isLoading && !lecture.hasValue && !lecture.hasError) {
-        return const SizedBox.shrink();
+        return lignesAvant.isEmpty
+            ? const SizedBox.shrink()
+            : GroupeReglages(lignes: lignesAvant);
       }
       final bool lectureEnEchec = lecture.hasError && !lecture.hasValue;
       final bool attente = lecture.value?.enAttenteEntretien ?? false;
       return GroupeReglages(
         lignes: <LigneRubrique>[
+          ...lignesAvant,
           LigneRubrique(
             icone: AppIcons.coran,
             libelle: t.enseignant.eleve.etape,
@@ -383,6 +417,7 @@ class BlocEtapeEleve extends ConsumerWidget {
     return GroupeReglages(
       key: const ValueKey<String>('fiche-eleve-etape'),
       lignes: <LigneRubrique>[
+        ...lignesAvant,
         LigneRubrique(
           icone: AppIcons.coran,
           libelle: t.enseignant.eleve.etape,
@@ -416,7 +451,11 @@ class BlocObservationsEleve extends ConsumerWidget {
     required this.groupeId,
     required this.studentId,
     super.key,
+    this.lignesAvant = const <LigneRubrique>[],
   });
+
+  /// Les lignes de la fiche qui precedent les observations dans la meme carte.
+  final List<LigneRubrique> lignesAvant;
 
   /// La Classe d'ou la fiche est ouverte.
   final String groupeId;
@@ -441,12 +480,15 @@ class BlocObservationsEleve extends ConsumerWidget {
       observationsClasseProvider(groupeId),
     );
     if (lues.isLoading && !lues.hasValue && !lues.hasError) {
-      return const SizedBox.shrink();
+      return lignesAvant.isEmpty
+          ? const SizedBox.shrink()
+          : GroupeReglages(lignes: lignesAvant);
     }
     if (lues.hasError && !lues.hasValue) {
       return GroupeReglages(
         key: echecKey,
         lignes: <LigneRubrique>[
+          ...lignesAvant,
           LigneRubrique(
             icone: AppIcons.marqueur,
             libelle: t.cahierC3.renforcerTitre,
@@ -461,6 +503,7 @@ class BlocObservationsEleve extends ConsumerWidget {
       return GroupeReglages(
         key: videKey,
         lignes: <LigneRubrique>[
+          ...lignesAvant,
           LigneRubrique(
             icone: AppIcons.marqueur,
             libelle: t.cahierC3.renforcerTitre,
@@ -480,6 +523,7 @@ class BlocObservationsEleve extends ConsumerWidget {
     return GroupeReglages(
       key: contenuKey,
       lignes: <LigneRubrique>[
+        ...lignesAvant,
         LigneRubrique(
           icone: AppIcons.marqueur,
           libelle: t.cahierC3.renforcerTitre,
