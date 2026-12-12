@@ -1023,6 +1023,18 @@ class _CarteProchaineSeance extends ConsumerWidget {
                 ),
                 Ecart.vMd,
               ],
+              // P6-SEANCE-NUMERO : « Seance 14 », rendu par le serveur ; sans
+              // rang, rien (jamais « Seance 0 »).
+              if (cours.numero != null && cours.numero! > 0) ...<Widget>[
+                Text(
+                  key: const ValueKey<String>('journee-carte-numero'),
+                  t.tc.groupe.carte.seanceRang(n: cours.numero!),
+                  style: palette.inkMuted.applyTo(
+                    textes.bodyMedium ?? const TextStyle(),
+                  ),
+                ),
+                Ecart.vMd,
+              ],
               // La date seulement si ce n'est pas aujourd'hui : l'en-tete de
               // la page la dit deja (un element en moins, K-42).
               if (!_memeJour(cours.debut, maintenant)) ...<Widget>[

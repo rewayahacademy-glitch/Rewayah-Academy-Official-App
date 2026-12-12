@@ -12181,6 +12181,8 @@
         "aucuneSeanceDetail": "Le planning de cette classe n'est pas encore posé.",
         "duree": "Durée {valeur}",
         "dureeLibelle": "Durée",
+        "seanceLibelle": "Séance",
+        "seanceRang": "Séance {n}",
         "rejoindre": "Rejoindre",
         "entreeSePrepare": "Votre entrée se prépare. Réessayez dans un instant.",
         "entreeAttendReseau": "Vous pourrez entrer dès que le réseau revient."
