@@ -227,6 +227,9 @@ void main() {
       'lib/features/compte/informations_page.dart',
       // NOS-ENSEIGNANTS : la fiche d'une personne (detail de profil).
       'lib/features/nos_enseignants/fiche_enseignant_vitrine_page.dart',
+      // NOS-ENSEIGNANTS (directeur, 12/12/2026, amendement du 03/12) : la ligne
+      // de legende de la liste, avant les langues ; jamais sur l'avatar.
+      'lib/features/nos_enseignants/nos_enseignants_page.dart',
       // La galerie de developpement (derriere GALERIE, jamais en production).
       'lib/features/_dev/galerie/catalogue_galerie.dart',
     };
