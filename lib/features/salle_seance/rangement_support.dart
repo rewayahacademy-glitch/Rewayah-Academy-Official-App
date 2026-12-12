@@ -98,7 +98,7 @@ class _CopieFeuille extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Theme(
-    data: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+    data: AppTheme.pour(InterfaceMode.standard, Theme.of(context).brightness),
     child: Builder(
       builder: (BuildContext clair) {
         final AppPalette palette = AppPalette.of(clair);

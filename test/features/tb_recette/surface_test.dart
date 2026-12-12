@@ -342,7 +342,7 @@ void main() {
     }
   });
 
-  group('Jamais inversee en sombre', () {
+  group('La page suit le theme de la personne (SALLE-PAGE-THEME)', () {
     for (final SituationTb s in <SituationTb>[
       SituationTb.ped03,
       SituationTb.ped04,
@@ -351,8 +351,8 @@ void main() {
       testWidgets(s.name, (WidgetTester tester) async {
         await _monter(tester, RoleSeance.enseignant, s, mode: ThemeMode.dark);
         final Finder fond = s == SituationTb.ped03 ? _page : _feuille;
-        expect(Theme.of(tester.element(fond)).brightness, Brightness.light);
-        // L'ecran, lui, est bien en sombre.
+        expect(Theme.of(tester.element(fond)).brightness, Brightness.dark);
+        // Comme l'ecran.
         expect(
           Theme.of(tester.element(find.byType(DemoSallePage))).brightness,
           Brightness.dark,

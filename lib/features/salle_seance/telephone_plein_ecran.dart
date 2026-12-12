@@ -144,7 +144,7 @@ const BorderRadius arrondiPageSalle = AppRadius.arrondiSm;
 
 /// MUSHAF-FLUIDE (10/12/2026) : la feuille vide qui arrive du cote oppose
 /// quand l'enseignant tourne la page au doigt ([GlisserPage.papier]) : le
-/// papier et l'arrondi de la page du Coran de la salle (`surfaceQuran`,
+/// papier et l'arrondi de la page du Coran de la salle (`surfaceRaised`,
 /// [arrondiPageSalle]), jamais un trou ni du noir.
 class PapierPageSalle extends StatelessWidget {
   /// Cree la feuille.
@@ -152,7 +152,7 @@ class PapierPageSalle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: AppPalette.of(context).surfaceQuran
+    decoration: AppPalette.of(context).surfaceRaised
         .decoration(borderRadius: arrondiPageSalle),
     child: const SizedBox.expand(),
   );
@@ -453,7 +453,10 @@ Widget? pageSalle(
     // carte de la surface).
     child: libre
         ? Theme(
-            data: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+            data: AppTheme.pour(
+              InterfaceMode.standard,
+              Theme.of(context).brightness,
+            ),
             child: SurfacePageFixe(vue: vuePage, surface: surface, zoom: zoom),
           )
         // PAGES-FLUIDES : la marge, puis la page (claire, arrondie, filet
@@ -465,7 +468,10 @@ Widget? pageSalle(
             key: TelephonePleinEcran.cleFondPage,
             padding: marges,
             child: Theme(
-              data: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+              data: AppTheme.pour(
+                InterfaceMode.standard,
+                Theme.of(context).brightness,
+              ),
               child: SurfacePageFixe(
                 vue: vuePage,
                 surface: surface,
@@ -517,7 +523,10 @@ Widget? pageSalle(
             child: Padding(
               padding: marges,
               child: Theme(
-                data: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+                data: AppTheme.pour(
+                  InterfaceMode.standard,
+                  Theme.of(context).brightness,
+                ),
                 child: const PapierPageSalle(),
               ),
             ),

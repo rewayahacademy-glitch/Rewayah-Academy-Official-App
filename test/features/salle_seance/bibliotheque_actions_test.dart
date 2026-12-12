@@ -17,6 +17,7 @@ import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_observation/port_annonce_observation.dart';
+import 'package:rewayah_academy/core/theme/app_palette.dart';
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
 import 'package:rewayah_academy/core/video/pre_vol.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
@@ -319,7 +320,19 @@ void main() {
         }
         expect(lum['teacher'], lum['student']);
         // Et c'est la plus claire de l'ecran : plus que le fond de la salle.
-        expect(lum['teacher'], greaterThan(0.85));
+        // La salle rend le papier de la bibliotheque personnelle.
+        expect(
+          lum['student'],
+          (theme == ThemeMode.light ? AppPalette.claire() : AppPalette.sombre())
+              .surfaceRaised
+              .background
+              .computeLuminance(),
+        );
+        // En sombre : le papier `surfaceRaised`, un ton au-dessus du fond.
+        expect(
+          lum['teacher'],
+          greaterThan(theme == ThemeMode.light ? 0.85 : 0.015),
+        );
       });
     }
   });

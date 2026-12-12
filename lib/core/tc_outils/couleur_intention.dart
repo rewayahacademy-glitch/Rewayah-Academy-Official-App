@@ -55,9 +55,13 @@ abstract final class CouleurIntention {
     AppPalette palette,
     IntentionPedagogique intention,
   ) => EncreIntention._(switch (ton(intention)) {
-    // La page du support est un papier clair dans les deux themes : le
-    // trait neutre est une encre fixe, sombre (SALLE-ELEVE, 12/12/2026).
-    TonEtat.neutre => AppNuancierTrait.ardoise,
+    // La page suit le theme de celui qui regarde (SALLE-PAGE-THEME,
+    // 12/12/2026) : le neutre est une ardoise sombre sur page claire, claire
+    // sur page sombre.
+    TonEtat.neutre =>
+      palette.estSombre
+          ? AppNuancierTrait.ardoiseSombre
+          : AppNuancierTrait.ardoise,
     TonEtat.accent => palette.inkAccent,
     TonEtat.succes => palette.inkSuccess,
     TonEtat.avertissement => palette.inkWarning,
@@ -67,14 +71,20 @@ abstract final class CouleurIntention {
 
 /// L'encre d'une couleur franche du nuancier (plan de la salle du
 /// 26/10/2026), prete a peindre comme une encre d'intention.
-EncreIntention encreFranche(CouleurFranche couleur) =>
+EncreIntention encreFranche(CouleurFranche couleur, {bool sombre = false}) =>
     EncreIntention._(switch (couleur) {
-      CouleurFranche.noir => AppNuancierTrait.noir,
-      CouleurFranche.bleu => AppNuancierTrait.bleu,
-      CouleurFranche.turquoise => AppNuancierTrait.turquoise,
-      CouleurFranche.orange => AppNuancierTrait.orange,
-      CouleurFranche.rose => AppNuancierTrait.rose,
-      CouleurFranche.marron => AppNuancierTrait.marron,
+      CouleurFranche.noir =>
+        sombre ? AppNuancierTrait.noirSombre : AppNuancierTrait.noir,
+      CouleurFranche.bleu =>
+        sombre ? AppNuancierTrait.bleuSombre : AppNuancierTrait.bleu,
+      CouleurFranche.turquoise =>
+        sombre ? AppNuancierTrait.turquoiseSombre : AppNuancierTrait.turquoise,
+      CouleurFranche.orange =>
+        sombre ? AppNuancierTrait.orangeSombre : AppNuancierTrait.orange,
+      CouleurFranche.rose =>
+        sombre ? AppNuancierTrait.roseSombre : AppNuancierTrait.rose,
+      CouleurFranche.marron =>
+        sombre ? AppNuancierTrait.marronSombre : AppNuancierTrait.marron,
     });
 
 /// Une encre d'intention, prete a peindre.

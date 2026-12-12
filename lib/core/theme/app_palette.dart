@@ -1191,6 +1191,19 @@ abstract final class AppNuancierTrait {
   static const AppInkColor orange = AppInkColor(Color(0xFFB83E0B));
   static const AppInkColor rose = AppInkColor(Color(0xFFB0175F));
   static const AppInkColor marron = AppInkColor(Color(0xFF7A4A1E));
+
+  // SALLE-PAGE-THEME (12/12/2026) : la page suit le theme de celui qui
+  // regarde. Meme teinte, plus claire, choisie au rendu ; la couleur
+  // enregistree ne change pas. Ratios sur la page sombre (surfaceRaised
+  // 272734) : noir 13,0 ; ardoise 10,4 ; bleu 6,0 ; turquoise 8,4 ;
+  // orange 7,1 ; rose 5,9 ; marron 7,9.
+  static const AppInkColor noirSombre = AppInkColor(Color(0xFFF2F0F7));
+  static const AppInkColor ardoiseSombre = AppInkColor(Color(0xFFD9D7E6));
+  static const AppInkColor bleuSombre = AppInkColor(Color(0xFF82A5ED));
+  static const AppInkColor turquoiseSombre = AppInkColor(Color(0xFF5CD6CB));
+  static const AppInkColor orangeSombre = AppInkColor(Color(0xFFF79E78));
+  static const AppInkColor roseSombre = AppInkColor(Color(0xFFEE81B4));
+  static const AppInkColor marronSombre = AppInkColor(Color(0xFFE3B68C));
 }
 
 /// Les lumieres du halo du cercle Compte (NAV-REFONTE, decision du directeur
