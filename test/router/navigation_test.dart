@@ -373,36 +373,32 @@ void main() {
     // 20/11 (NAV-FAMILLE-ENSEIGNANT, critere NAV-23) : chaque onglet garde sa
     // pile ; toucher Foyer rend sa derniere page, le retoucher sa racine. Le
     // parcours ouvert depuis la liste y est desormais empile.
-    testWidgets(
-      'apres le parcours, l onglet Foyer rend sa derniere page',
-      (WidgetTester tester) async {
-        final GoRouter routeur = await _monter(
-          tester,
-          Routes.parcoursPour('e1'),
+    testWidgets('apres le parcours, l onglet Foyer rend sa derniere page', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter routeur = await _monter(tester, Routes.parcoursPour('e1'));
+      expect(find.byType(ParcoursOffresPage), findsOneWidget);
+      routeur.go(Routes.tuteurAccueil);
+      await _stabiliser(tester);
+      expect(find.byType(AccueilFamillePage), findsOneWidget);
+      Future<void> toucherFoyer() async {
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(NavShell.barreBasseKey),
+            matching: find.bySemanticsLabel(t.nav.tuteur.foyer),
+          ),
         );
-        expect(find.byType(ParcoursOffresPage), findsOneWidget);
-        routeur.go(Routes.tuteurAccueil);
         await _stabiliser(tester);
-        expect(find.byType(AccueilFamillePage), findsOneWidget);
-        Future<void> toucherFoyer() async {
-          await tester.tap(
-            find.descendant(
-              of: find.byKey(NavShell.barreBasseKey),
-              matching: find.bySemanticsLabel(t.nav.tuteur.foyer),
-            ),
-          );
-          await _stabiliser(tester);
-        }
+      }
 
-        await toucherFoyer();
-        // La tache focalisee (barre effacee) est retrouvee telle quelle ;
-        // retoucher l'onglet deja choisi rend sa racine : NAV-23
-        // (`test/router/nav_famille_enseignant_test.dart`).
-        expect(_lieu(routeur), Routes.parcoursPour('e1'));
-        expect(find.byType(ParcoursOffresPage), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
-    );
+      await toucherFoyer();
+      // La tache focalisee (barre effacee) est retrouvee telle quelle ;
+      // retoucher l'onglet deja choisi rend sa racine : NAV-23
+      // (`test/router/nav_famille_enseignant_test.dart`).
+      expect(_lieu(routeur), Routes.parcoursPour('e1'));
+      expect(find.byType(ParcoursOffresPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('une tache focalisee efface la barre basse sur telephone', (
       WidgetTester tester,
