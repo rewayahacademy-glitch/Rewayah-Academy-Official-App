@@ -277,6 +277,7 @@ class DataCollection<T> extends StatelessWidget {
     this.tete,
     this.prendTeteDePage = false,
     this.densiteTelephone = false,
+    this.legendeSousLeNom = false,
     this.lignesCartes = false,
   });
 
@@ -312,6 +313,14 @@ class DataCollection<T> extends StatelessWidget {
   /// vide. Ne vaut que dans le rendu par tranches ([tete] ou
   /// [prendTeteDePage]).
   final bool densiteTelephone;
+
+  /// Ligne dense a portrait : le portrait a gauche, centre sur la ligne, et a
+  /// sa droite UNE colonne (le nom, puis la legende alignee sous le debut du
+  /// nom, jamais sous le portrait ; la legende tient sur une ligne, « ... » si
+  /// elle est trop longue). Faux par defaut : les autres listes gardent la
+  /// legende sur toute la largeur sous le portrait (« Nos enseignants »,
+  /// directeur, 12/12/2026).
+  final bool legendeSousLeNom;
 
   /// Vrai quand la collection se rend par tranches (LISTES-2).
   bool get _parTranches => tete != null || prendTeteDePage;
@@ -1821,6 +1830,7 @@ class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>> {
                       colonnes: c.colonnes,
                       ligne: c.lignes[i],
                       premiere: i == 0,
+                      legendeSousLeNom: c.legendeSousLeNom,
                       onSelectionner: c.onSelectionner,
                       selection: c.selection,
                       actionsLigne: c.actionsLigne,
@@ -1900,6 +1910,7 @@ class _LigneDense<T> extends StatelessWidget {
     required this.ligne,
     required this.premiere,
     required this.mise,
+    this.legendeSousLeNom = false,
     this.onSelectionner,
     this.selection,
     this.actionsLigne,
@@ -1910,6 +1921,9 @@ class _LigneDense<T> extends StatelessWidget {
   final List<ColonneDonnees<T>> colonnes;
   final T ligne;
   final bool premiere;
+
+  /// [DataCollection.legendeSousLeNom].
+  final bool legendeSousLeNom;
 
   /// [DataCollection.estSelectionnee] : la ligne ouverte a cote (liste et
   /// apercu). Faux par defaut : les listes sans selection ne changent pas.
@@ -1995,47 +2009,99 @@ class _LigneDense<T> extends StatelessWidget {
     // porte lui-meme le libelle (un bouton sans libelle sinon : AD-11, cibles
     // et libelles, 320 px).
     final bool texteAPart = selection != null || menu != null;
-    final Widget colonneTexte = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        // Le titre se rend comme celui d'une carte (meme taille pour
-        // toutes les lignes ; un identifiant seul qui ne tient pas passe en
-        // sous-titre, entier : COUPE-MOTS-FOND-1).
-        if (titre != null)
-          _AvecPortrait(
-            portrait: titre.portrait?.call(context, ligne),
-            titre:
-                titre.rendu?.call(context, ligne) ??
-                _TitreCarte<T>(colonne: titre, ligne: ligne),
-          ),
-        // L'essentiel seulement (`ColonneDonnees.ligneDense`), pour tenir
-        // sur une ligne ; jamais tronque ni coupe dans un mot (COUPE-MOTS) :
-        // la ligne passe a la ligne quand elle ne tient pas. Le rendu riche
-        // (le pays et son drapeau) la precede, entier.
-        if (riches.isNotEmpty || resume.isNotEmpty)
-          Wrap(
+    final Widget? portraitLigne = legendeSousLeNom
+        ? titre?.portrait?.call(context, ligne)
+        : null;
+    final Widget? legende = riches.isNotEmpty || resume.isNotEmpty
+        ? Wrap(
             spacing: AppSpacing.sm,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
               for (final ColonneDonnees<T> c in riches)
                 c.rendu!(context, ligne),
               if (resume.isNotEmpty)
-                _TexteCollection(
-                  resume,
-                  style: palette.inkMuted.applyTo(
-                    textes.bodySmall ?? const TextStyle(),
-                  ),
-                ),
+                portraitLigne != null
+                    ? Text(
+                        resume,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: palette.inkMuted.applyTo(
+                          textes.bodySmall ?? const TextStyle(),
+                        ),
+                      )
+                    : _TexteCollection(
+                        resume,
+                        style: palette.inkMuted.applyTo(
+                          textes.bodySmall ?? const TextStyle(),
+                        ),
+                      ),
             ],
-          ),
-        if (pastillesDessous)
-          for (final ColonneDonnees<T> c in pastilles) ...<Widget>[
-            Ecart.vXs,
-            c.rendu!(context, ligne),
-          ],
-      ],
-    );
+          )
+        : null;
+    final Widget colonneTexte = portraitLigne != null
+        ? Row(
+            children: <Widget>[
+              ExcludeSemantics(child: portraitLigne),
+              Ecart.hMd,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    titre!.rendu?.call(context, ligne) ??
+                        _TitreCarte<T>(colonne: titre, ligne: ligne),
+                    ?legende,
+                    if (pastillesDessous)
+                      for (final ColonneDonnees<T> c in pastilles) ...<Widget>[
+                        Ecart.vXs,
+                        c.rendu!(context, ligne),
+                      ],
+                  ],
+                ),
+              ),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              // Le titre se rend comme celui d'une carte (meme taille pour
+              // toutes les lignes ; un identifiant seul qui ne tient pas passe en
+              // sous-titre, entier : COUPE-MOTS-FOND-1).
+              if (titre != null)
+                _AvecPortrait(
+                  portrait: titre.portrait?.call(context, ligne),
+                  titre:
+                      titre.rendu?.call(context, ligne) ??
+                      _TitreCarte<T>(colonne: titre, ligne: ligne),
+                ),
+              // L'essentiel seulement (`ColonneDonnees.ligneDense`), pour tenir
+              // sur une ligne ; jamais tronque ni coupe dans un mot (COUPE-MOTS) :
+              // la ligne passe a la ligne quand elle ne tient pas. Le rendu riche
+              // (le pays et son drapeau) la precede, entier.
+              if (riches.isNotEmpty || resume.isNotEmpty)
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    for (final ColonneDonnees<T> c in riches)
+                      c.rendu!(context, ligne),
+                    if (resume.isNotEmpty)
+                      _TexteCollection(
+                        resume,
+                        style: palette.inkMuted.applyTo(
+                          textes.bodySmall ?? const TextStyle(),
+                        ),
+                      ),
+                  ],
+                ),
+              if (pastillesDessous)
+                for (final ColonneDonnees<T> c in pastilles) ...<Widget>[
+                  Ecart.vXs,
+                  c.rendu!(context, ligne),
+                ],
+            ],
+          );
     final Widget texte = texteAPart
         ? MergeSemantics(child: colonneTexte)
         : colonneTexte;

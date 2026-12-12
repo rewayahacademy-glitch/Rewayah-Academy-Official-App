@@ -449,6 +449,22 @@ void main() {
             .dy,
         lessThan(pays.dy),
       );
+      // Directeur, 12/12/2026 : la legende (drapeau, pays, langues) commence
+      // sous le debut du nom, a droite de l'avatar, jamais sous l'avatar.
+      final double debutNom = tester
+          .getTopLeft(find.text(isolerSens('Ibrahima S.')))
+          .dx;
+      final Finder legende = find.byKey(
+        const ValueKey<String>('nos-enseignants-pays-cand-ibrahima'),
+      );
+      expect(tester.getTopLeft(legende).dx, closeTo(debutNom, 1));
+      final Rect avatar = tester.getRect(
+        find.descendant(
+          of: find.byKey(NosEnseignantsPage.cleLigne(_ibrahima.id)),
+          matching: find.byType(AvatarTile),
+        ),
+      );
+      expect(tester.getTopLeft(legende).dx, greaterThan(avatar.right));
       verifierUnSeulBoutonPlein(tester);
       expect(tester.takeException(), isNull);
     });

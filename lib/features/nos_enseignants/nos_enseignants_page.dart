@@ -395,6 +395,7 @@ class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
       prendTeteDePage: true,
       tete: commandes,
       densiteTelephone: true,
+      legendeSousLeNom: true,
       lignes: lignes,
       cle: (EnseignantVitrine e) => NosEnseignantsPage.cleLigne(e.id),
       colonnes: _colonnes(),
@@ -505,7 +506,7 @@ class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
                 prenom: e.prenom,
                 cleAvatar: e.photoCle,
                 personneId: e.id,
-                diametre: AppAvatar.petit,
+                diametre: AppAvatar.moyen,
               ),
       ),
       // Le pays du fuseau, avec son drapeau, sur la ligne de legende avant les
