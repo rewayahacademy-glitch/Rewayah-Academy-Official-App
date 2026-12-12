@@ -770,7 +770,10 @@ void main() {
     ) async {
       final FauxMaCandidature port = FauxMaCandidature();
       await _auRecapitulatif(tester, port, horsLigne: true);
-      expect(_texte(t.reseau.horsLigne), findsOneWidget);
+      expect(
+        _texte(t.reseau.horsLigne),
+        findsNothing,
+      ); // FIN-01 : plus de bandeau
       expect(_texte(t.recrutement.questionnaire.envoyer), findsNothing);
       expect(_cle('recap-hors-ligne'), findsOneWidget);
       expect(port.envois, isEmpty);

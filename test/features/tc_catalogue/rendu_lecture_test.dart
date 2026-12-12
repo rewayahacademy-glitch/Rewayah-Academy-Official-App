@@ -175,9 +175,20 @@ void main() {
       expect(_cle('rendu-ouvrir-mushaf'), findsOneWidget);
     });
 
+    // FIN-04 : l'enseignant lit le Coran hors de la salle, par la capacite.
+    testWidgets('l\'enseignant : le bouton, et il mene au lecteur', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        _surcharges(type: TypeRessource.quran),
+        role: AppRole.teacher,
+      );
+      expect(_cle('rendu-ouvrir-mushaf'), findsOneWidget);
+    });
+
     for (final AppRole role in <AppRole>[
       AppRole.guardian,
-      AppRole.teacher,
       AppRole.controller,
       AppRole.admin,
     ]) {
@@ -322,6 +333,11 @@ void main() {
           ouvreurOngletProvider.overrideWithValue((Uri _) => true),
           horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(true)),
         ]);
+        // FIN-01 : plus de bandeau pour lire le reseau ; l'application l'ecoute
+        // dans `BandeauAvisEphemere`, ici on s'y abonne.
+        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
+            .listen(horsLigneProvider, (_, _) {});
+        await tester.pump();
         await tester.tap(_cle('rendu-ouvrir'));
         await tester.pumpAndSettle();
         expect(depot.demandes, 0);

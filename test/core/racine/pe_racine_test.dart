@@ -2,6 +2,7 @@
 // pousse la page, la mise a jour se propose, la selection redevient normale,
 // les champs prennent le sens du texte tape.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/version/bandeau_nouvelle_version.dart';
 import 'package:rewayah_academy/core/version/nouvelle_version.dart';
@@ -223,6 +225,45 @@ void main() {
         find.byKey(AvisFlottant.clePilule),
       );
       expect(centre.dx, moreOrLessEquals(720, epsilon: 1));
+    });
+
+    // FINITIONS-COQUILLE FIN-01 (directeur, 12/12/2026) : la coupure du
+    // reseau se dit par cet avis bref, sans rien pousser ; il part au retour.
+    testWidgets('la coupure du reseau pose un avis bref, une seule fois', (
+      WidgetTester tester,
+    ) async {
+      final StreamController<bool> reseau = StreamController<bool>();
+      addTearDown(reseau.close);
+      await tester.pumpWidget(
+        hoteCapture(
+          _ecran(avis: const <Widget>[BandeauAvisEphemere()]),
+          surcharges: <Override>[
+            horsLigneProvider.overrideWith((Ref _) => reseau.stream),
+          ],
+        ),
+      );
+      reseau.add(false);
+      await tester.pumpAndSettle();
+      expect(find.text(t.reseau.coupe), findsNothing);
+      final Offset avant = tester.getTopLeft(find.byKey(_cleContenu));
+      reseau.add(true);
+      await tester.pumpAndSettle();
+      expect(find.text(t.reseau.coupe), findsOneWidget);
+      expect(tester.getTopLeft(find.byKey(_cleContenu)), avant);
+      // Une seule ligne, aucune croix.
+      expect(find.byKey(AvisFlottant.cleFermer), findsNothing);
+      expect(
+        tester.getSize(find.byKey(AvisFlottant.clePilule)).height,
+        lessThan(64),
+      );
+      // Un second signal « hors ligne » ne repose pas l'avis.
+      reseau.add(true);
+      await tester.pumpAndSettle();
+      expect(find.text(t.reseau.coupe), findsOneWidget);
+      // Le reseau revient : l'avis part.
+      reseau.add(false);
+      await tester.pumpAndSettle();
+      expect(find.text(t.reseau.coupe), findsNothing);
     });
 
     testWidgets('l\'avis se ferme en le glissant vers le haut', (

@@ -716,7 +716,10 @@ void main() {
     ) async {
       await _monterListe(tester, _FauxPort(), horsLigne: true);
       expect(find.byType(OfflineBanner), findsOneWidget);
-      expect(find.text(t.reseau.horsLigne), findsOneWidget);
+      expect(
+        find.text(t.reseau.horsLigne),
+        findsNothing,
+      ); // FIN-01 : plus de bandeau
       // La liste reste lisible sous le bandeau.
       expect(
         find.byKey(NosEnseignantsPage.cleLigne(_aminata.id)),

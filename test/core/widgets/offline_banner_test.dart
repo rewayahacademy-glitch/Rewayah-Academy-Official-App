@@ -32,11 +32,14 @@ Future<void> _monter(
 }
 
 void main() {
-  testWidgets('const OfflineBanner() garde son texte hors ligne', (
+  // FINITIONS-COQUILLE FIN-01 (directeur, 12/12/2026) : le bandeau de
+  // l'appareil ne pousse plus le contenu : taille nulle, hors ligne ou non.
+  testWidgets('const OfflineBanner() ne prend aucune hauteur hors ligne', (
     WidgetTester tester,
   ) async {
     await _monter(tester, const OfflineBanner(), horsLigne: true);
-    expect(find.text(t.reseau.horsLigne), findsOneWidget);
+    expect(find.text(t.reseau.horsLigne), findsNothing);
+    expect(tester.getSize(find.byType(OfflineBanner)), Size.zero);
   });
 
   testWidgets('const OfflineBanner() ne rend rien en ligne', (

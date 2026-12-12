@@ -598,11 +598,19 @@ void main() {
         surcharges: _surcharges(_Serveur(), reseau: reseau.stream),
       ),
     );
+    // FIN-01 : le bandeau ne lit plus le reseau ; l'ecoute de l'application
+    // (l'avis de coupure) est ici posee a la main.
+    ProviderScope.containerOf(
+      tester.element(find.byType(CoucheMiseAJour)),
+    ).listen(horsLigneProvider, (_, _) {});
     reseau.add(true);
     await tester.pump();
     await tester.pump();
-    // L'application dessous montre son bandeau hors ligne.
-    expect(find.byType(OfflineBanner).hitTestable(), findsOneWidget);
+    // L'application dessous ne montre plus de bandeau hors ligne.
+    expect(
+      find.byType(OfflineBanner).hitTestable(),
+      findsNothing,
+    ); // FIN-01 : taille nulle
     ProviderScope.containerOf(tester.element(find.byType(CoucheMiseAJour)))
         .read(miseAJourEnCoursProvider.notifier)
         .lancer();

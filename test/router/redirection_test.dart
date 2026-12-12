@@ -1043,7 +1043,7 @@ void main() {
       // WEB-BUREAU (b), garde-cap du 06/11/2026 : le lecteur sans sortie ne
       // s'ouvre plus par son adresse ; l'eleve est conduit a `/eleve/coran`
       // (verifie ci-dessous), les autres roles sont refuses comme avant.
-      '/tc/mushaf': <AppRole>[],
+      '/tc/mushaf': <AppRole>[AppRole.teacher],
       '/tc/observation/s1': <AppRole>[
         AppRole.guardian,
         AppRole.admin,

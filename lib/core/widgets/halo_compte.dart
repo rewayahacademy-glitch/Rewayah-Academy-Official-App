@@ -19,9 +19,11 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
+import '../reseau/service_reseau.dart';
 import '../theme/app_color_pair.dart';
 import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
@@ -411,12 +413,20 @@ class _Dos extends StatelessWidget {
 
 /// La pastille d'etat de 18, sur le bord du cercle, comme un badge.
 class _Pastille extends StatelessWidget {
-  const _Pastille({required this.etat, required this.cerclage});
+  const _Pastille({
+    required this.etat,
+    required this.cerclage,
+    this.horsLigne = false,
+  });
 
   /// L'etat signale ; `null` : l'engrenage des reglages, sur une pastille
   /// neutre (COHERENCE-VISUELLE).
   final EtatHaloCompte? etat;
   final AppColorPair cerclage;
+
+  /// FINITIONS-COQUILLE FIN-01 : sans evenement et sans reseau, l'icone
+  /// « hors ligne » remplace l'engrenage ; il revient avec le reseau.
+  final bool horsLigne;
 
   @override
   Widget build(BuildContext context) {
@@ -443,7 +453,13 @@ class _Pastille extends StatelessWidget {
         child: Center(
           child: IconTheme(
             data: IconThemeData(color: fond.onBackground, size: AppSpacing.md),
-            child: Icon(e == null ? AppIcons.reglages.actif : e.icone),
+            child: Icon(
+              e != null
+                  ? e.icone
+                  : horsLigne
+                  ? AppIcons.horsLigne.actif
+                  : AppIcons.reglages.actif,
+            ),
           ),
         ),
       ),
@@ -468,8 +484,19 @@ class PastilleHaloCompte extends StatelessWidget {
   final EtatHaloCompte? etat;
 
   @override
-  Widget build(BuildContext context) =>
-      _Pastille(etat: etat, cerclage: AppPalette.of(context).surfaceRaised);
+  Widget build(BuildContext context) {
+    final AppColorPair cerclage = AppPalette.of(context).surfaceRaised;
+    if (etat != null) return _Pastille(etat: etat, cerclage: cerclage);
+    // Sans evenement : l'engrenage, ou « hors ligne » tant que le reseau est
+    // coupe (FINITIONS-COQUILLE FIN-01, directeur, 12/12/2026).
+    return Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget? _) => _Pastille(
+        etat: null,
+        cerclage: cerclage,
+        horsLigne: ref.watch(horsLigneProvider).value ?? false,
+      ),
+    );
+  }
 }
 
 /// La feuille « En ce moment », ouverte au toucher du cercle Compte quand un

@@ -640,6 +640,17 @@ abstract final class Routes {
   static const String enseignantProfilInformations =
       '$enseignantProfil/informations';
 
+  /// FIN-02 : « Identite professionnelle », « Contrat » et « Publication » du
+  /// Compte de l'enseignant, des pages de route de sa branche Profil.
+  static const String enseignantProfilIdentite = '$enseignantProfil/identite';
+
+  /// Le contrat et les accuses, en lecture seule.
+  static const String enseignantProfilContrats = '$enseignantProfil/contrats';
+
+  /// L'accord de publication du profil.
+  static const String enseignantProfilPublication =
+      '$enseignantProfil/publication';
+
   /// Connexion et securite du titulaire, depuis le Compte de l'enseignant
   /// (meme lot) : la page commune au tuteur. La double verification reste a
   /// [compteSecurite].

@@ -15,6 +15,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../i18n/strings.g.dart';
+import '../icons/app_icons.dart';
+import '../reseau/service_reseau.dart';
 import '../theme/app_mouvement.dart';
 import 'avis_flottant.dart';
 
@@ -29,6 +32,9 @@ final NotifierProvider<AvisEphemereControleur, String?> avisEphemereProvider =
 class AvisEphemereControleur extends Notifier<String?> {
   Timer? _minuteur;
 
+  /// L'icone de l'avis en cours, `null` : le point d'accent.
+  IconData? icone;
+
   @override
   String? build() {
     ref.onDispose(() => _minuteur?.cancel());
@@ -37,8 +43,9 @@ class AvisEphemereControleur extends Notifier<String?> {
 
   /// Montre [message] ; un nouvel avis remplace le precedent et repart pour
   /// la duree entiere.
-  void dire(String message) {
+  void dire(String message, {IconData? icone}) {
     _minuteur?.cancel();
+    this.icone = icone;
     state = message;
     _minuteur = Timer(AppMouvement.retourLocalMaintien, effacer);
   }
@@ -47,6 +54,7 @@ class AvisEphemereControleur extends Notifier<String?> {
   void effacer() {
     _minuteur?.cancel();
     _minuteur = null;
+    icone = null;
     state = null;
   }
 }
@@ -59,6 +67,24 @@ class BandeauAvisEphemere extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final String? avis = ref.watch(avisEphemereProvider);
+    // FINITIONS-COQUILLE FIN-01 (directeur, 12/12/2026) : a la coupure du
+    // reseau, un avis bref (celui des mises a jour et des messages), au lieu
+    // d'un bandeau qui poussait le contenu ; au retour, l'avis part.
+    ref.listen<AsyncValue<bool>>(horsLigneProvider, (
+      AsyncValue<bool>? avant,
+      AsyncValue<bool> apres,
+    ) {
+      final AvisEphemereControleur avisCtl = ref.read(
+        avisEphemereProvider.notifier,
+      );
+      if (apres.value ?? false) {
+        if (avant?.value != true) {
+          avisCtl.dire(t.reseau.coupe, icone: AppIcons.horsLigne.repos);
+        }
+      } else if (ref.read(avisEphemereProvider) == t.reseau.coupe) {
+        avisCtl.effacer();
+      }
+    });
     return PassageAvis(
       child: avis == null
           ? null
@@ -66,6 +92,7 @@ class BandeauAvisEphemere extends ConsumerWidget {
               // La cle porte le message : un nouvel avis rejoue l'entree.
               key: ValueKey<String>('avis-ephemere-$avis'),
               message: avis,
+              icone: ref.read(avisEphemereProvider.notifier).icone,
               onFermer: ref.read(avisEphemereProvider.notifier).effacer,
             ),
     );

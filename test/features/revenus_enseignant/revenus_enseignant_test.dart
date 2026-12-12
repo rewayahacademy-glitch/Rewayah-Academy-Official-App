@@ -454,7 +454,10 @@ void main() {
       WidgetTester tester,
     ) async {
       await monterDemo(tester, etat: EtatDemoEnseignant.horsLigne);
-      expect(find.text(t.reseau.horsLigne), findsOneWidget);
+      expect(
+        find.text(t.reseau.horsLigne),
+        findsNothing,
+      ); // FIN-01 : plus de bandeau
       expect(find.text(t.enseignant.revenus.estimation), findsOneWidget);
     });
 

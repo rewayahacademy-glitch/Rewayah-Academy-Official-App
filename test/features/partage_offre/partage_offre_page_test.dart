@@ -610,7 +610,10 @@ void main() {
       'dit une fois',
       (WidgetTester tester) async {
         final MontagePartage m = await monterPartage(tester, horsLigne: true);
-        expect(find.text(t.reseau.horsLigne), findsOneWidget);
+        expect(
+          find.text(t.reseau.horsLigne),
+          findsNothing,
+        ); // FIN-01 : plus de bandeau
         expect(find.byType(CartePartage), findsOneWidget);
         await _toucher(tester, 'partage-partager');
         expect(m.partage.appels, hasLength(1));
@@ -630,7 +633,10 @@ void main() {
           attendre: false,
         );
         await tester.pumpAndSettle(const Duration(seconds: 1));
-        expect(find.text(t.reseau.horsLigne), findsOneWidget);
+        expect(
+          find.text(t.reseau.horsLigne),
+          findsNothing,
+        ); // FIN-01 : plus de bandeau
         expect(find.text(t.recrutement.portail.nonCharge), findsWidgets);
         expect(find.byType(CartePartage), findsNothing);
       },

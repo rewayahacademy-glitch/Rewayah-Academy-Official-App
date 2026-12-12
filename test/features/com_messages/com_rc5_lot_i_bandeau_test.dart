@@ -72,7 +72,10 @@ void main() {
       WidgetTester tester,
     ) async {
       await historique.monterHistorique(tester, horsLigne: true);
-      expect(find.text(t.reseau.horsLigne), findsOneWidget);
+      expect(
+        find.text(t.reseau.horsLigne),
+        findsNothing,
+      ); // FIN-01 : plus de bandeau
       final PageShell page = tester.widget<PageShell>(
         find.byType(PageShell).first,
       );

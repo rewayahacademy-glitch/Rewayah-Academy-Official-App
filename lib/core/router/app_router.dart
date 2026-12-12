@@ -1845,6 +1845,22 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                           ),
                         ),
                   ),
+                  // FIN-02 : les trois details du Compte, en routes.
+                  GoRouteSure(
+                    path: 'identite',
+                    builder: (BuildContext _, GoRouterState _) =>
+                        SousPageCompteEnseignant.identite(),
+                  ),
+                  GoRouteSure(
+                    path: 'contrats',
+                    builder: (BuildContext _, GoRouterState _) =>
+                        SousPageCompteEnseignant.contrats(),
+                  ),
+                  GoRouteSure(
+                    path: 'publication',
+                    builder: (BuildContext _, GoRouterState _) =>
+                        SousPageCompteEnseignant.publication(),
+                  ),
                 ],
               ),
               // NAV-REFONTE (decision du directeur du 09/11/2026) : les
@@ -3538,6 +3554,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         routes: <RouteBase>[
           ...routesTcA(role: sessionRole),
           ...routesTcB(),
+          // FIN-04 : le lecteur du Coran de l'enseignant vit sous la coquille
+          // secondaire (barre, retour), comme la Bibliotheque d'ou il part.
+          ...routesTcC(),
         ],
       ),
       // Une seule salle, /salle (arbitrage A-05, audit final 16/10/2026) :
@@ -3546,7 +3565,6 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // la definition (DEFINITION-PAGE-ORDINATEUR §7, plein ecran, avec
       // Quitter), hors coquille comme `/salle`.
       ...routesTcG(),
-      ...routesTcC(),
 
       // Salle. Le billet passe par `extra`, jamais par l'URL (ADR-005).
       //
@@ -3789,6 +3807,17 @@ class _LecturePartagee extends ConsumerWidget {
       : child;
 }
 
+/// Le chemin de la destination qui possede la page [chemin], quand ni le
+/// prefixe de la destination ni le Compte ne le disent ; `null` : aucun.
+@visibleForTesting
+String? proprietaireDeLaPage(String chemin) {
+  bool sous(String racine) => chemin == racine || chemin.startsWith('$racine/');
+  if (sous(Routes.enseignantGroupe)) return Routes.enseignantClasses;
+  if (sous(Routes.enseignantSeance)) return Routes.enseignantJournee;
+  if (sous(Routes.tcGroupes)) return Routes.tuteurAccueil;
+  return null;
+}
+
 class _CoquilleSecondaire extends ConsumerWidget {
   const _CoquilleSecondaire({
     required this.child,
@@ -3924,9 +3953,23 @@ class _CoquilleSecondaire extends ConsumerWidget {
           longueur = d.length;
         }
       }
+      // FIN-03 (FINITIONS-COQUILLE, 12/12/2026) : l'onglet allume est celui
+      // qui POSSEDE la page. Une page d'une classe (`/enseignant/groupe/...`)
+      // appartient a Classes, une page d'une seance (`/enseignant/seance/...`)
+      // a Aujourd'hui, les classes du foyer (`/tc/groupes`) a l'Accueil :
+      // aucune ne laissait d'onglet allume, faute de prefixe commun.
+      if (actif == -1) {
+        final String? proprietaire = proprietaireDeLaPage(ici);
+        if (proprietaire != null) {
+          actif = destinations.indexWhere(
+            (Destination d) => d.chemin == proprietaire,
+          );
+        }
+      }
       if (actif == -1 &&
           (ici.startsWith(Routes.compte) ||
-              ici.startsWith(Routes.tcBibliotheque))) {
+              ici.startsWith(Routes.tcBibliotheque) ||
+              ici.startsWith(Routes.tcMushaf))) {
         actif = destinations.indexWhere(
           (Destination d) =>
               d.chemin == Routes.compte ||

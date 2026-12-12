@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/auth/service_auth.dart';
 import 'package:rewayah_academy/core/capacites/port_support.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -16,6 +17,7 @@ import 'package:rewayah_academy/core/profil/service_acceptations.dart';
 import 'package:rewayah_academy/core/profil/service_declaration.dart';
 import 'package:rewayah_academy/core/profil/service_profil_enseignant.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/deconnexion.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
@@ -119,6 +121,7 @@ Future<_Monte> _monter(
   bool horsLigne = false,
   Future<List<LangueCours>> Function()? referentiel,
   List<Override> extra = const <Override>[],
+  bool sousPages = true,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -132,52 +135,81 @@ Future<_Monte> _monter(
   // n'existe alors jamais.
   final Completer<ProfilEnseignant?> jamais = Completer<ProfilEnseignant?>();
 
+  // La deconnexion se teste sans routeur (`sousPages: false`), comme avant.
+  Widget hoteChoisi(List<Override> surcharges) => sousPages
+      ? hoteRoutant(
+          depart: Routes.enseignantProfil,
+          routes: _routesProfil,
+          surcharges: surcharges,
+        )
+      : hote(const ProfilEnseignantPage(), surcharges: surcharges);
   await tester.pumpWidget(
-    hote(
-      const ProfilEnseignantPage(),
-      surcharges: <Override>[
-        sourceSessionProvider.overrideWithValue(
-          FausseSourceSession(_session(statutSession)),
-        ),
-        serviceAuthProvider.overrideWithValue(auth),
-        depotRapportsProvider.overrideWithValue(FauxDepotRapports()),
-        baseLocaleEnMemoire(),
-        serviceDeclarationProvider.overrideWithValue(declaration),
-        // FORM-L8 : les langues se cochent parmi celles que l'academie publie,
-        // et le profil les nomme par ce referentiel.
-        referentielLanguesProvider.overrideWith(
-          (_) =>
-              referentiel?.call() ??
-              Future<List<LangueCours>>.value(const <LangueCours>[
-                LangueCours(code: 'poular', nom: 'Poular'),
-                LangueCours(code: 'francais', nom: 'Français'),
-              ]),
-        ),
-        servicePlanningProvider.overrideWithValue(FauxServicePlanning()),
-        serviceReseauProvider.overrideWithValue(
-          FauxServiceReseau(horsLigneRendu: horsLigne),
-        ),
-        profilEnseignantProvider.overrideWith((_) {
-          if (echecProfil) {
-            throw StateError('lecture refusee');
-          }
-          if (profilAbsent) {
-            return null;
-          }
-          return profil ?? jamais.future;
-        }),
-        acceptationsProvider.overrideWith((_) {
-          if (echecAcceptations) {
-            throw StateError('lecture refusee');
-          }
-          return acceptations;
-        }),
-        ...extra,
-      ],
-    ),
+    hoteChoisi(<Override>[
+      sourceSessionProvider.overrideWithValue(
+        FausseSourceSession(_session(statutSession)),
+      ),
+      serviceAuthProvider.overrideWithValue(auth),
+      depotRapportsProvider.overrideWithValue(FauxDepotRapports()),
+      baseLocaleEnMemoire(),
+      serviceDeclarationProvider.overrideWithValue(declaration),
+      // FORM-L8 : les langues se cochent parmi celles que l'academie publie,
+      // et le profil les nomme par ce referentiel.
+      referentielLanguesProvider.overrideWith(
+        (_) =>
+            referentiel?.call() ??
+            Future<List<LangueCours>>.value(const <LangueCours>[
+              LangueCours(code: 'poular', nom: 'Poular'),
+              LangueCours(code: 'francais', nom: 'Français'),
+            ]),
+      ),
+      servicePlanningProvider.overrideWithValue(FauxServicePlanning()),
+      serviceReseauProvider.overrideWithValue(
+        FauxServiceReseau(horsLigneRendu: horsLigne),
+      ),
+      profilEnseignantProvider.overrideWith((_) {
+        if (echecProfil) {
+          throw StateError('lecture refusee');
+        }
+        if (profilAbsent) {
+          return null;
+        }
+        return profil ?? jamais.future;
+      }),
+      acceptationsProvider.overrideWith((_) {
+        if (echecAcceptations) {
+          throw StateError('lecture refusee');
+        }
+        return acceptations;
+      }),
+      ...extra,
+    ]),
   );
   return (auth: auth, declaration: declaration);
 }
+
+/// FIN-02 : identite, contrats et publication sont des pages de route de la
+/// branche Profil ; le test monte la page sous un routeur minimal.
+final List<RouteBase> _routesProfil = <RouteBase>[
+  GoRoute(
+    path: Routes.enseignantProfil,
+    builder: (BuildContext _, GoRouterState _) => const ProfilEnseignantPage(),
+  ),
+  GoRoute(
+    path: Routes.enseignantProfilIdentite,
+    builder: (BuildContext _, GoRouterState _) =>
+        SousPageCompteEnseignant.identite(),
+  ),
+  GoRoute(
+    path: Routes.enseignantProfilContrats,
+    builder: (BuildContext _, GoRouterState _) =>
+        SousPageCompteEnseignant.contrats(),
+  ),
+  GoRoute(
+    path: Routes.enseignantProfilPublication,
+    builder: (BuildContext _, GoRouterState _) =>
+        SousPageCompteEnseignant.publication(),
+  ),
+];
 
 /// Tape une ligne de reglage, apres l'avoir amenee dans le cadre.
 ///
@@ -309,7 +341,7 @@ void main() {
       // Material 3 n'accepte aucune entree hors destination. Si ce rectangle
       // sort du cadre, un enseignant sur telephone n'a plus aucun chemin vers
       // la deconnexion.
-      await _monter(tester, profil: _profilDeTest());
+      await _monter(tester, profil: _profilDeTest(), sousPages: false);
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.text(t.compte.deconnexion));
@@ -323,7 +355,11 @@ void main() {
     testWidgets('elle se confirme avant de partir', (
       WidgetTester tester,
     ) async {
-      final _Monte monte = await _monter(tester, profil: _profilDeTest());
+      final _Monte monte = await _monter(
+        tester,
+        profil: _profilDeTest(),
+        sousPages: false,
+      );
       await tester.pumpAndSettle();
 
       // SANS-BARRE-FIXE : la deconnexion suit le contenu (PLAN-TROIS-SALLES
@@ -349,7 +385,11 @@ void main() {
     testWidgets('un renoncement ne deconnecte pas', (
       WidgetTester tester,
     ) async {
-      final _Monte monte = await _monter(tester, profil: _profilDeTest());
+      final _Monte monte = await _monter(
+        tester,
+        profil: _profilDeTest(),
+        sousPages: false,
+      );
       await tester.pumpAndSettle();
 
       // SANS-BARRE-FIXE : la deconnexion suit le contenu (PLAN-TROIS-SALLES
@@ -370,7 +410,11 @@ void main() {
       // La fiche l'exige mot pour mot : la deconnexion reste accessible meme si
       // tout le reste echoue. C'est pour cela qu'elle vit dans la zone d'action
       // collee et non dans le corps, qui est remplace par l'etat d'erreur.
-      final _Monte monte = await _monter(tester, echecProfil: true);
+      final _Monte monte = await _monter(
+        tester,
+        echecProfil: true,
+        sousPages: false,
+      );
       await tester.pumpAndSettle();
 
       expect(find.text(t.compte.page.identiteEchec), findsOneWidget);

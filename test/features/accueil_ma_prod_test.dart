@@ -349,7 +349,10 @@ void main() {
         ),
       );
       expect(find.byType(OfflineBanner), findsOneWidget);
-      expect(find.text(t.reseau.horsLigne), findsOneWidget);
+      expect(
+        find.text(t.reseau.horsLigne),
+        findsNothing,
+      ); // FIN-01 : plus de bandeau
       expect(
         find.text(t.accessibilite.accueil.salutation(prenom: 'Mariam')),
         findsOneWidget,
@@ -375,7 +378,10 @@ void main() {
           }),
         ],
       );
-      expect(find.text(t.reseau.horsLigne), findsOneWidget);
+      expect(
+        find.text(t.reseau.horsLigne),
+        findsNothing,
+      ); // FIN-01 : plus de bandeau
       final Iterable<ActionPrincipale> actions = tester
           .widgetList<ActionPrincipale>(find.byType(ActionPrincipale));
       expect(actions, isNotEmpty);
@@ -416,7 +422,10 @@ void main() {
           eleve: EleveDemoAccessibilite.mariam,
         ),
       );
-      expect(find.text(t.reseau.horsLigne), findsOneWidget);
+      expect(
+        find.text(t.reseau.horsLigne),
+        findsNothing,
+      ); // FIN-01 : plus de bandeau
       expect(
         find.widgetWithText(ActionPrincipale, t.classe.entree.reessayer),
         findsOneWidget,
@@ -472,7 +481,10 @@ void main() {
       suivi.erreurAJeter = StateError('mes_seances_v injoignable');
       reseau.add(true);
       await stabiliser(tester);
-      expect(find.text(t.reseau.horsLigne), findsOneWidget);
+      expect(
+        find.text(t.reseau.horsLigne),
+        findsNothing,
+      ); // FIN-01 : plus de bandeau
       final Finder voir = find.byKey(AccueilAccessibilite.cleVoirClasse);
       expect(voir, findsOneWidget);
       await tester.ensureVisible(voir);
@@ -569,7 +581,10 @@ void main() {
             find.text(t.accessibilite.accueil.salutation(prenom: 'Mariam')),
             findsOneWidget,
           );
-          expect(find.text(t.reseau.horsLigne), findsOneWidget);
+          expect(
+            find.text(t.reseau.horsLigne),
+            findsNothing,
+          ); // FIN-01 : plus de bandeau
         }
         _coranEtAideRestent();
         expect(tester.takeException(), isNull);
