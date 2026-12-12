@@ -80,6 +80,12 @@ String? retourLogiqueBureau({required Uri adresse, PlanFil? plan}) {
   }
 
   if (plan == null) return accueil;
+  // ONGLETS-FAMILLE : le Foyer est range sous Compte ; le retour de sa racine
+  // mene au parent, Compte (contrat de navigation), pas a l'Accueil.
+  if (page == Routes.tuteurFoyer &&
+      plan.racines.containsKey(Routes.tuteurCompte)) {
+    return Routes.tuteurCompte;
+  }
   final List<SegmentFil> ancetres = ancetresFil(plan: plan, chemin: page);
   // Un seul ancetre : la page est un onglet de sa rubrique (ou la rubrique
   // elle-meme) ; la racine d'une rubrique mene a l'Accueil (§4, point 4).
