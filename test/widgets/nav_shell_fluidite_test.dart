@@ -7,7 +7,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -40,6 +39,11 @@ class _Mesure {
   );
 }
 
+class _Index extends ValueNotifier<int> {
+  _Index(super.value);
+  void bruit() => notifyListeners();
+}
+
 class _Page extends StatelessWidget {
   const _Page(this.nom, this.compteur);
   final String nom;
@@ -52,14 +56,12 @@ class _Page extends StatelessWidget {
   }
 }
 
-final StateProvider<int> _bruit = StateProvider<int>((Ref _) => 0);
-
 Future<_Mesure> _mesurer(
   WidgetTester tester, {
   required AppRole role,
   required int de,
   required int vers,
-  bool bruitDeProvider = false,
+  int rebuildsParents = 0,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -68,7 +70,7 @@ Future<_Mesure> _mesurer(
     role: role,
     mode: InterfaceMode.standard,
   );
-  final ValueNotifier<int> index = ValueNotifier<int>(de);
+  final _Index index = _Index(de);
   final Map<String, int> pages = <String, int>{};
   final Widget pageA = _Page('page-a', pages);
   await tester.pumpWidget(
@@ -78,7 +80,12 @@ Future<_Mesure> _mesurer(
         // Comme la coquille du routeur : `child` est la MEME instance.
         child: pageA,
         builder: (BuildContext _, int i, Widget? page) => NavShell(
-          destinations: d,
+          // Comme `_CoquilleNavigation` : une liste NEUVE a chaque
+          // construction, meme quand rien n'a change.
+          destinations: destinationsPour(
+            role: role,
+            mode: InterfaceMode.standard,
+          ),
           indexActif: i,
           onAller: (_) {},
           child: page!,
@@ -99,10 +106,10 @@ Future<_Mesure> _mesurer(
   index.value = vers;
   for (int i = 0; i < 60; i++) {
     await tester.pump(const Duration(milliseconds: 16));
-    if (bruitDeProvider) {
-      ProviderScope.containerOf(
-        tester.element(find.byType(NavShell)),
-      ).read(_bruit.notifier).state++;
+    // Un provider (accents, halo, notifications, session) change : le
+    // routeur reconstruit la coquille avec les memes valeurs.
+    if (i > 2 && i < 3 + rebuildsParents) {
+      index.bruit();
     }
     m.trame();
   }
@@ -123,6 +130,24 @@ void main() {
       expect(m.total['__pages'], lessThanOrEqualTo(1), reason: 'page');
       expect(m.maxParTrame('NavShell'), lessThanOrEqualTo(1));
       expect(m.total['NavShell'] ?? 0, lessThanOrEqualTo(1));
+    });
+  }
+
+  for (final AppRole role in <AppRole>[AppRole.guardian, AppRole.teacher]) {
+    testWidgets('BAR-02 $role : un changement de provider pendant la goutte', (
+      WidgetTester tester,
+    ) async {
+      final _Mesure m = await _mesurer(
+        tester,
+        role: role,
+        de: 0,
+        vers: 1,
+        rebuildsParents: 10,
+      );
+      expect(m.total['__pages'], 0, reason: 'la page ne bouge pas');
+      // Valeurs identiques : la barre n'est pas reconstruite en entier.
+      expect(m.total['_OngletBarre'] ?? 0, lessThanOrEqualTo(6));
+      expect(m.total['_BarreFlottante'] ?? 0, lessThanOrEqualTo(1));
     });
   }
 
