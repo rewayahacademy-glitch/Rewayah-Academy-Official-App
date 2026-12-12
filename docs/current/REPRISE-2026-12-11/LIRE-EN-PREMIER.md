@@ -126,3 +126,46 @@ pancarte de Praxis incluse ; #896 est à fermer).
 - Le changement de caméra n'avait été pensé par personne : le directeur l'a signalé exprès en dernier.
 - Le bouton fixe du parcours de demande, déjà demandé à une session précédente, avait été perdu.
 - Les onglets de la famille : la consigne du pilote disait à tort que Messages était déjà une branche ; ce changement passe au lot du routeur, après #902.
+
+## 6. Soir du 12/12/2026 : état, décisions, lots ouverts (le directeur dort ; le pilote arbitre seul)
+
+### Ce qui est faux, bloqué ou non prouvé
+- **Le pilote ne peut plus fusionner** depuis le 12/12 au soir : le garde-fou refuse `gh api` en écriture et GitHub
+  répond 403 à la fusion par l'outil. #908 (stylet), #909 (demande de créneau), #910 (finitions de la salle) sont verts et
+  sans conflit : **le directeur les fusionne**, dans cet ordre, puis #911 quand il est vert.
+- Les photos de « Nos enseignants » ne sont prouvées qu'en base (577 photos retrouvées, politique posée), pas à l'écran.
+
+### Décisions du directeur (12/12, soir)
+| Sujet | Décision |
+| :-- | :-- |
+| Onglets de la famille | Déjà validés (« validée il y a deux mois ») : Accueil · Messages · Suivi · Compte, Foyer dans Compte (cercle Compte allumé). En code. |
+| Bibliothèque de la salle | Titre « Bibliothèque » et sa croix **en haut**, au style du panneau « Élèves ». Liste prévue pour des centaines de documents. Seul le document ouvert porte, sous lui, ses actions ; rien d'ouvert, aucune action. Boutons « de 2026 » : deux pilules sans contour, fond tonal, icône simple + mot, qui prennent ensemble la largeur du nom du document. La pilule « La classe voit la page N \| Cacher » disparaît de la page. |
+| Contraste de la salle | La page du document est la plus claire de l'écran ; panneaux et fond un ton en dessous. |
+| Thème de la page | Côté enseignant, six endroits forçaient la page en clair ; côté élève elle suit le thème. Règle unique (décision du pilote) : la page suit le thème de la personne, un ton plus clair que ce qui l'entoure, encre lisible. |
+| Nos enseignants | Photos (migration `20261212100000` installée le 12/12), drapeau et pays **dans la liste** (amende la décision des drapeaux du 03/12, amendement écrit), pied « ‹ · 51–100 sur 577 · › », retour en haut au changement de page, infos **à droite** de la photo (« trop moche » sous la photo). |
+| Où montrer « Nos enseignants » | Décision du pilote : après le choix du créneau, avant l'envoi. « 12 enseignantes disponibles » sur la carte choisie devient le lien (filtré sur le créneau). On ne choisit pas son enseignant : la page donne de la crédibilité. À coder après la fusion de #909. |
+| Vue de l'élève et du tuteur en visite | Jamais montrée avant le 12/12 (« plus de 50 fois » demandée). Captures faites : branche `claude/salle-vue-eleve`, `docs/current/captures/E2E/SALLE-VUE-ELEVE/` (41 images + `LIRE.md`). Toute étude des interactions de la salle couvre désormais **élève, enseignant et tuteur en visite**. |
+
+### Lot SALLE-ELEVE (décisions du pilote sur les défauts constatés ; à lancer après le lot de la bibliothèque, mêmes fichiers)
+1. Le tuteur en visite voit ce que voit l'élève (le document présenté), sans rien pouvoir toucher que « Quitter ».
+2. Un bandeau d'état (appel, à vous de réciter, pause) ne cache jamais les lignes de la page : la page reçoit une marge
+   en haut égale à sa hauteur tant qu'il est là ; la barre du bas ne cache jamais la dernière ligne (marge en bas).
+3. Sur ordinateur, ces bandeaux ont une largeur de lecture (480 px au plus), jamais toute la largeur.
+4. « À vous de réciter » porte le bouton « Ouvrir mon micro ».
+5. L'élève se voit (« Vous ») et voit ses camarades : vignette de l'enseignant et la sienne, camarades en avatars avec l'état
+   de leur micro ; la colonne gauche vide à 1280 est occupée par eux.
+6. Le trait de l'enseignant est visible (encre du thème, plus épaisse), dans les deux thèmes.
+7. « Visite de contrôle possible » disparaît pendant la pause ; la capsule repliée garde une poignée visible.
+8. Interface guidée : quasi identique au mode standard aujourd'hui (seule la caméra disparaît). À reprendre avec la
+   maquette de l'interface guidée, après 1 à 7.
+- Constaté absent du code : pas de main levée côté élève, pas de menu « Plus » chez l'élève. Ne pas inventer sans ordre.
+
+### Lots en cours au 12/12 soir
+- ONGLETS-FAMILLE (branche `claude/onglets-famille`) ; SALLE-BIBLIOTHEQUE (`claude/salle-bibliotheque`, contient #910) ;
+  #911 NOS-ENSEIGNANTS-PHOTOS.
+
+### Dérapages du 12/12 (à ne pas répéter)
+- Le pilote a redemandé la validation d'une barre déjà validée.
+- Le pilote a étudié la salle côté enseignant seulement, jamais côté élève ni tuteur.
+- Des agents ont commité `pubspec.lock` deux fois (#905, #911) : le pilote vérifie `git diff origin/main --stat -- pubspec.lock` avant toute PR.
+- Le disque de la machine s'est rempli (worktrees anciens) : le pilote retire les worktrees fusionnés et propres.
