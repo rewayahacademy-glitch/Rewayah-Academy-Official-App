@@ -50,6 +50,7 @@ import '../../core/widgets/ile_liquide.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/status_pill.dart';
+import '../salle_enseignant/partage_support.dart' show EtatPartage;
 import 'chrono_salle.dart';
 import 'marque_chrono.dart';
 import 'media_salle.dart';
@@ -342,6 +343,20 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
       ...?(widget.marques ?? PorteeMediaSalle.de(context)?.marques),
       ..._traces,
       ...?pilote?.marques,
+      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : au telephone et sur
+      // tablette, l'etat du partage du document (« La classe voit la page
+      // 42 ») est une marque de l'ile, plus une pilule posee sur la page ;
+      // son geste vit dans le tiroir « Plus ». Sur ordinateur ([enPlace]),
+      // la capsule du partage garde sa place.
+      if (!widget.enPlace && vue.partageSupport != null)
+        MarqueChrono.evenement(
+          libelle: vue.partageSupport!.phrase,
+          ton: switch (vue.partageSupport!.etat) {
+            EtatPartage.partage => TonEtat.accent,
+            EtatPartage.echec => TonEtat.avertissement,
+            _ => TonEtat.neutre,
+          },
+        ),
     ];
     final bool avecChrono = widget.avecChrono && vue.voitChrono;
     final Widget? micro = widget.microOuvert

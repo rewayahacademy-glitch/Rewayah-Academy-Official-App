@@ -3,3 +3,4 @@
 # Tout NOUVEAU fichier .dart de lib/ (suivi par git, absent de origin/main) est refusé,
 # sauf s'il a ici sa ligne : lib/chemin.dart | justification
 # D'abord corriger le fichier qui fait déjà la chose. Les tests (test/) ne sont pas concernés.
+lib/core/vivant/entree/praxis_pancarte.dart | pancarte de Praxis (PR #896, écrite le 11/12 avant la règle), dessin du personnage qui ne vivait dans aucun fichier existant ; intégrée par SALLE-UN-SEUL-CORPS

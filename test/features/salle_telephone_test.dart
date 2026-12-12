@@ -229,12 +229,26 @@ Future<void> _attendreLeRepos(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// La rangee reservee de la Dynamique chrono (DYNAMIQUE-CHRONO-1).
-final Finder _rangee = find.byKey(TelephonePleinEcran.cleRangeeChrono);
+/// La Dynamique chrono : sa rangee reservee (DYNAMIQUE-CHRONO-1), ou, devant
+/// une page, l'ile qui flotte et la ligne de la mention permanente
+/// (SALLE-UN-SEUL-CORPS, 11/12/2026).
+final Finder _rangee = find.byWidgetPredicate(
+  (Widget w) =>
+      w.key == TelephonePleinEcran.cleRangeeChrono ||
+      w.key == ZoneChrono.cle ||
+      w.key == cleLigneMentionSalle,
+);
 
-/// Le bas de la rangee reservee : la page et la scene commencent dessous.
-double _basRangee(WidgetTester tester) =>
-    _rangee.evaluate().isEmpty ? 0 : tester.getRect(_rangee).bottom;
+/// Le bas de la rangee reservee, ou de la ligne de la mention : la page et la
+/// scene commencent dessous.
+double _basRangee(WidgetTester tester) {
+  final Finder fixe = find.byWidgetPredicate(
+    (Widget w) =>
+        w.key == TelephonePleinEcran.cleRangeeChrono ||
+        w.key == cleLigneMentionSalle,
+  );
+  return fixe.evaluate().isEmpty ? 0 : tester.getRect(fixe.first).bottom;
+}
 
 /// Les commandes se masquent au delai : un toucher les ramene.
 ///
@@ -467,10 +481,13 @@ void main() {
             // SALLE-1B (T02, T03) : la page se pose ENTRE la capsule (sous la
             // rangee du chrono) et la barre d'appel ; elle ne va plus
             // jusqu'en bas, la barre ne couvre aucune ligne de versets.
+            // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : la page va
+            // jusqu'en bas ; seule la ligne de la mention garde sa place
+            // au-dessus d'elle.
             expect(p.top, greaterThanOrEqualTo(_basRangee(tester) - 1));
-            expect(p.bottom, lessThan(taille.height));
+            expect(p.bottom, lessThanOrEqualTo(taille.height));
             verifierSansChevauchement(tester, <Finder>[
-              _rangee,
+              find.byKey(cleLigneMentionSalle),
               find.byKey(TelephonePleinEcran.clePage),
             ]);
             expect(tester.takeException(), isNull);
@@ -745,8 +762,13 @@ void main() {
             moteur.publierQualite(QualiteLien.mediocre);
             await tester.pumpAndSettle();
             await _attendreLeRepos(tester);
-            final Finder bandeau = find.text(t.salle.secours.reseauFaible);
-            expect(bandeau.hitTestable(), findsOneWidget);
+            // SALLE-UN-SEUL-CORPS : le reseau se dit dans la ligne du haut,
+            // toujours visible, plus dans un bandeau pose sur la page.
+            final Finder bandeau = find.descendant(
+              of: find.byKey(cleLigneMentionSalle),
+              matching: find.byKey(LigneEtatSalle.cleMot),
+            );
+            expect(bandeau, findsOneWidget);
             final Finder capsule = find.byKey(CapsuleVideoTelephone.cle);
             expect(capsule.hitTestable(), findsNothing);
             // DYNAMIQUE-CHRONO-1 : la seule bande reservee est la rangee de
@@ -756,10 +778,10 @@ void main() {
             );
             // SALLE-1B : la page s'arrete sous la capsule et sous le bandeau.
             expect(p.top, greaterThanOrEqualTo(_basRangee(tester) - 1));
-            expect(p.bottom, lessThan(taille.height));
-            // Au toucher, la capsule se place sous le bandeau.
+            expect(p.bottom, lessThanOrEqualTo(taille.height));
+            // Au toucher, la capsule se place sous la ligne.
             await _toucher(tester);
-            expect(bandeau.hitTestable(), findsOneWidget);
+            expect(bandeau, findsOneWidget);
             expect(capsule.hitTestable(), findsOneWidget);
             expect(
               tester.getRect(capsule).top,
@@ -770,7 +792,7 @@ void main() {
               find.byKey(TelephonePleinEcran.cleCommandesToucher),
             );
             await tester.pumpAndSettle();
-            expect(bandeau.hitTestable(), findsOneWidget);
+            expect(bandeau, findsOneWidget);
             verifierSansChevauchement(tester, <Finder>[
               find.byKey(TiroirCommandesTelephone.cle),
               bandeau,
@@ -818,9 +840,10 @@ void main() {
               dans(find.byKey(ProfilTelephone.cleReduire)),
               findsOneWidget,
             );
-            // DYNAMIQUE-CHRONO-1 : la ligne d'etat n'est plus redite dans le
-            // profil ; la barre, une seule fois a l'ecran, reste au-dessus.
-            expect(find.byType(DynamiqueChrono), findsOneWidget);
+            // SALLE-UN-SEUL-CORPS (SAL-06) : le profil deplie prend la place
+            // de l'ile, jamais les deux ensemble ; la ligne d'etat n'y est
+            // pas redite.
+            expect(find.byType(DynamiqueChrono), findsNothing);
             expect(dans(find.byType(DynamiqueChrono)), findsNothing);
             expect(
               tester.getRect(profil).top,
@@ -1625,18 +1648,12 @@ void main() {
               find.byKey(const ValueKey<String>('salle-zoom-plus')),
               findsOneWidget,
             );
-            // SALLE-1B (faute 8 de la tablette) : le zoom n'est plus a cheval
-            // sur le bord de la page : il est dans la bande du haut, au bord
-            // de fin, a hauteur de la capsule ; aucune ligne de versets.
+            // SALLE-1B (faute 8 de la tablette) : le zoom est en haut, au bord
+            // de fin, a hauteur de la capsule. SALLE-UN-SEUL-CORPS : il flotte
+            // sur la page avec elle et s'efface avec elle.
             expect(
               _ltr() ? taille.width - z.right : z.left,
               moreOrLessEquals(16, epsilon: 1),
-            );
-            expect(
-              z.bottom,
-              lessThanOrEqualTo(
-                tester.getRect(find.byKey(TelephonePleinEcran.clePage)).top + 1,
-              ),
             );
             // Jamais sur un panneau ouvert ni sur le profil.
             await tester.tap(

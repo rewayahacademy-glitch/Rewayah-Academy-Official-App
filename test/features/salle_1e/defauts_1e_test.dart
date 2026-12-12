@@ -242,15 +242,16 @@ void main() {
     testWidgets('enseignant 1280 : aucun defilement horizontal dans la '
         'Bibliotheque', (WidgetTester tester) async {
       await monterScene(tester, role: 'teacher', taille: _toutes[4]);
+      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : plus de filtres ; la
+      // loupe de la recherche se pose sur la ligne de tete.
       final Finder biblio = find.byKey(
-        const ValueKey<String>('bibliotheque-filtre-tous'),
+        const ValueKey<String>('bibliotheque-loupe'),
       );
       expect(biblio, findsOneWidget);
-      final Finder defilements = find.descendant(
-        of: find.byKey(const ValueKey<String>('bibliotheque-filtre-tous')),
-        matching: find.byType(Scrollable),
+      expect(
+        find.byKey(const ValueKey<String>('bibliotheque-filtre-tous')),
+        findsNothing,
       );
-      expect(defilements, findsNothing);
       final Finder horizontal = find.ancestor(
         of: biblio,
         matching: find.byWidgetPredicate(

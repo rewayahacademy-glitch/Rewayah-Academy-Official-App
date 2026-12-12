@@ -3054,10 +3054,20 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           : t.cahierC1.onReprendPage(page: retenue),
       couverture: CouvertureRessource.coran(t.salle.supports.coran),
       pageArret: arret,
+      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 ; arbitrage du pilote) :
+      // dans l'etagere, toucher la couverture ouvre ET partage, une seule
+      // action (pas d'apercu a part).
       onOuvrir: arret == null
-          ? () => unawaited(_ouvrirCoranPourSoi())
-          : () => _ouvrirPourSoi(_contenuCoran(arret)),
+          ? () => unawaited(_ouvrirCoranPourSoi(partager: true))
+          : () => _ouvrirEtPartager(_contenuCoran(arret)),
     );
+  }
+
+  /// SALLE-UN-SEUL-CORPS : ouvre [contenu] au centre et le partage aussitot
+  /// a la classe (le droit reste celui du jeton : [_partagerLue]).
+  void _ouvrirEtPartager(ContenuPresente contenu) {
+    _ouvrirPourSoi(contenu);
+    unawaited(_partagerLue(contenu));
   }
 
   /// L16 : une page du Coran, pour l'enseignant seul (rien ne part).
@@ -3097,7 +3107,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   /// L16 : le choix de la sourate et du verset, puis leur page, pour
   /// l'enseignant seul.
-  Future<void> _ouvrirCoranPourSoi() async {
+  Future<void> _ouvrirCoranPourSoi({bool partager = false}) async {
     final ({int sourate, int verset})? choix = await choisirVersetCoran(
       context,
     );
@@ -3107,6 +3117,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           .future,
     );
     if (page == null || !mounted) return;
+    if (partager) {
+      _ouvrirEtPartager(_contenuCoran(page));
+      return;
+    }
     _ouvrirPourSoi(_contenuCoran(page));
   }
 
@@ -3309,7 +3323,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       aValider: support.aValider,
       repere: support.repere,
       pageArret: arret,
-      onOuvrir: () => _ouvrirPourSoi(
+      // SALLE-UN-SEUL-CORPS : ouvrir et partager, une seule action.
+      onOuvrir: () => _ouvrirEtPartager(
         support.contenu(
           numero: arret ?? 1,
           presentePar: ref.read(sessionProvider).profileId ?? '',
@@ -4038,13 +4053,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         videoSuspendue: _repliAffiche.videoSuspendue,
         // RESEAU-ELEVES : le reseau de chacun, filtre (barres, alerte).
         reseaux: _suiviReseau.etats(),
-        // La Dynamique chrono dit le reseau partout, sauf au telephone de
-        // l'enseignant (moins
-        // de 840 points), ou elle ne vit que dans le profil deplie : le
-        // bandeau y garde la phrase de reseau (`salleTelephoneEnseignant`).
-        reseauDansIle:
-            vue.role != RoleSalle.enseignant ||
-            MediaQuery.sizeOf(context).width >= AppGabarit.seuilEtendu,
+        // La Dynamique chrono dit le reseau partout. SALLE-UN-SEUL-CORPS
+        // (directeur, 11/12/2026) : au telephone de l'enseignant aussi (l'ile
+        // y a sa place en haut) ; aucun bandeau de reseau sur la page.
+        reseauDansIle: true,
         // FN-023 : le chrono du temps restant, sur les bornes que le serveur
         // sert deja (seances de l'enseignant ou de l'eleve).
         // FERMETURE-15 (point 2) : le chrono s'arrete a l'heure de la coupure

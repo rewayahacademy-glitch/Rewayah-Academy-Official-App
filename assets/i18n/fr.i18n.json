@@ -317,6 +317,15 @@
     "saisieVide": "Écrivez le prénom {prenom} pour confirmer"
   },
   "salle": {
+    "pancarte": {
+      "premierArrive": "Vous êtes le premier arrivé.",
+      "premierArriveTutoie": "Tu es le premier arrivé.",
+      "enseignantBientot": "Votre enseignant arrive bientôt.",
+      "enseignantBientotTutoie": "Ton enseignant arrive bientôt.",
+      "elevesPasEncore": "Vos élèves ne sont pas encore en classe",
+      "observation": "Vous observez la séance.",
+      "observationDetail": "Votre micro et votre caméra restent fermés."
+    },
     "scenePause": {
       "titre": "La séance est en pause",
       "titrePriere": "Pause de prière",
@@ -411,7 +420,7 @@
         "titre": "القرآن الكريم",
         "edition": "مصحف المدينة"
       },
-      "intro": "Touchez un document\u00a0: il s'ouvre pour vous seul. Partagez-le ensuite avec la classe.",
+      "intro": "Touchez un document\u00a0: il s'ouvre et la classe le voit.",
       "reprise": "La classe s'était arrêtée page {page}.",
       "jamaisOuvert": "Pas encore ouvert dans cette classe.",
       "nonOuvrable": "Ce document ne s'ouvre pas encore dans la salle. La direction prépare son contenu.",
@@ -433,11 +442,12 @@
         "priere": "Les paroles de la prière",
         "priereDetail": "Matière secondaire. Illustrations à valider."
       },
-      "ouvrirPourSoi": "Ouvrir {titre} pour vous seul",
+      "ouvrirPourSoi": "Ouvrir {titre} et le partager avec la classe",
       "dernierTitre": "Reprendre\u00a0: {titre}",
       "classeVoit": "La classe voit la page {page}.",
       "ouvrir": "Ouvrir",
-      "ouvrirSemantique": "Ouvrir {titre} pour vous seul, à la page {page}"
+      "ouvrirSemantique": "Ouvrir {titre} et le partager avec la classe, à la page {page}",
+      "enCours": "En cours"
     },
     "partage": {
       "pourMoiSeul": "Vous seul voyez la page",

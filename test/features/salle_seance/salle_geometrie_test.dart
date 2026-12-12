@@ -2,19 +2,17 @@
 // partage, quand les commandes sont masquees, la page (la boite que calcule
 // `GeometrieEleve.calculer`, celle que `pageSalle` recoit) occupe au moins
 // 90 % de la hauteur utile : la hauteur de l'ecran moins la zone sure (haut et
-// bas) moins la barre d'etat repliee (la Dynamique chrono, comptee ici a une
-// cible tactile, `AppTouchTarget.standard`).
+// bas) moins la ligne de la mention permanente (ADR-011, arbitrage du pilote
+// du 11/12/2026 : `hauteurMentionSalle`, 16 au plus), seule chose qui garde
+// sa place en haut ; l'ile et les commandes flottent (SALLE-UN-SEUL-CORPS).
 //
 // La fonction de geometrie est pure : on la teste directement, a 390 x 844
 // (telephone), 768 x 1024 (tablette en portrait) et 1080 x 810 (tablette en
 // paysage). Commandes masquees : ni vignette ni zoom, et aucune hauteur de
 // commandes mesuree.
 //
-// Le cas du telephone est SAUTE, raison : « corrigé en PR 3 ». Mesure du
-// 11/12/2026 sur main (449ea0802) : a 390 x 844, `calculer` reserve la place
-// des commandes de l'appel en bas meme masquees ; la page a 635 sur 715
-// (89 %). Les deux tablettes passent. Retirer `skip` dans la PR 3 qui
-// corrige la geometrie.
+// SALLE-UN-SEUL-CORPS (PR 3) : le cas du telephone n'est plus saute ; la page
+// ne reserve plus la place des commandes de l'appel.
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,9 +50,10 @@ void main() {
         diametre: diametre,
         vignette: false,
         zoom: false,
+        mention: hauteurMentionSalle,
       );
       final double utile =
-          ecran.height - zoneSure.vertical - AppTouchTarget.standard;
+          ecran.height - zoneSure.vertical - hauteurMentionSalle;
       expect(
         g.page.height,
         greaterThanOrEqualTo(0.9 * utile),
@@ -62,6 +61,6 @@ void main() {
             'page ${g.page} (${(100 * g.page.height / utile).round()} % '
             'de $utile), cote : ${g.cote}',
       );
-    }, skip: ecran.width < 600 ? 'corrigé en PR 3' : null);
+    });
   }
 }

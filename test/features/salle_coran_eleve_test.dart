@@ -208,11 +208,17 @@ Future<void> _toucher(WidgetTester tester) async {
   // SALLE-1B : un toucher efface des commandes visibles ; on ne touche que
   // pour les ramener quand elles sont cachees.
   if (commandesVisibles(tester)) return;
-  final Finder rangee = find.byKey(TelephonePleinEcran.cleRangeeChrono);
+  final Finder rangee = find.byWidgetPredicate(
+    (Widget w) =>
+        w.key == TelephonePleinEcran.cleRangeeChrono ||
+        w.key == cleLigneMentionSalle,
+  );
   final double haut = rangee.evaluate().isEmpty
       ? 0
-      : tester.getRect(rangee).bottom;
-  await tester.tapAt(Offset(AppSpacing.xs, haut + AppSpacing.xs));
+      : tester.getRect(rangee.first).bottom;
+  await tester.tapAt(
+    Offset(AppSpacing.xs, haut + AppSpacing.respiration + AppSpacing.xs),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -327,36 +333,28 @@ void main() {
                   _dock,
                   if (_vignette.evaluate().isNotEmpty) _vignette,
                 ]);
-                // ... puis s'effacent seules. DYNAMIQUE-CHRONO-1 (directeur,
-                // 12/11/2026 : « le chrono cache le document ») : au repos,
-                // la page a toute la largeur et la hauteur laissee sous la
-                // rangee reservee de la Dynamique chrono ; rien n'est pose
-                // dessus (avant ce lot : page plein ecran, ile posee dessus).
+                // ... puis s'effacent seules, ENSEMBLE. SALLE-UN-SEUL-CORPS
+                // (directeur, 11/12/2026 : « le support est roi ») : au repos,
+                // la page prend toute la hauteur sous la ligne de la mention
+                // (zone sure exceptee) ; l'ile, la vignette et la barre
+                // d'appel sont parties ; rien n'est pose sur la page.
                 await _attendreLeRepos(tester);
                 _verifierMasques(tester);
-                final Rect rangee = tester.getRect(
-                  find.byKey(TelephonePleinEcran.cleRangeeChrono),
+                final Rect mention = tester.getRect(
+                  find.byKey(cleLigneMentionSalle),
                 );
                 final Rect page = tester.getRect(_page);
-                // SALLE-1B (T02, T03) : en portrait la page se pose ENTRE la
-                // rangee du haut (vignette, zoom) et la barre d'appel, ces
-                // places restant reservees quand elles s'effacent : aucune
-                // ligne de versets n'est jamais couverte.
                 expect(page.width, lessThanOrEqualTo(taille.width + 0.5));
-                expect(page.top, greaterThanOrEqualTo(rangee.bottom - 0.5));
-                expect(page.bottom, lessThan(taille.height));
-                if (_dock.evaluate().isNotEmpty) {
-                  expect(
-                    page.bottom,
-                    lessThanOrEqualTo(tester.getRect(_dock).top + 0.5),
-                  );
-                }
+                expect(page.top, greaterThanOrEqualTo(mention.bottom - 0.5));
+                expect(page.bottom, lessThanOrEqualTo(taille.height + 0.5));
                 verifierSansChevauchement(tester, <Finder>[
-                  find.byKey(TelephonePleinEcran.cleRangeeChrono),
+                  find.byKey(cleLigneMentionSalle),
                   _page,
                 ]);
-                verifierSansChevauchement(tester, <Finder>[_zone, _page]);
-                expect(_ile, findsOneWidget);
+                expect(
+                  find.byKey(DynamiqueChrono.cleDeplier).hitTestable(),
+                  findsNothing,
+                );
                 // Un simple toucher ne dit pas « la page suit celle de
                 // l'enseignant » (seul un glissement le dit).
                 await _toucher(tester);
@@ -364,21 +362,13 @@ void main() {
                   find.textContaining(t.salle.coranEleve.pageDeLaClasse),
                   findsNothing,
                 );
-                await _attendreLeRepos(tester);
-                // L'ile reste au repos, touchable. Micro ferme : aucun
-                // signe de micro.
-                expect(
-                  find.byKey(DynamiqueChrono.cleDeplier).hitTestable(),
-                  findsOneWidget,
-                );
-                expect(
-                  find.byKey(DynamiqueChrono.cleMicroOuvert),
-                  findsNothing,
-                );
-                // La barre repliee reste petite : une ligne.
+                // Le toucher ramene l'ile avec les commandes ; repliee, elle
+                // reste petite : une ligne.
                 final Rect ile = tester.getRect(_ile);
                 expect(ile.width, lessThan(taille.width * 0.7));
                 expect(ile.height, lessThanOrEqualTo(48 + toleranceGarde));
+                await _attendreLeRepos(tester);
+                _verifierMasques(tester);
                 expect(tester.takeException(), isNull);
               },
             );
@@ -411,9 +401,10 @@ void main() {
     });
   }
 
-  // Point 3 de la reprise du pilote : le micro ouvert reste su quand les
-  // commandes sont masquees (icone et nom lu dans l'ile repliee).
-  testWidgets('eleve 390 : micro ouvert, l ile repliee le dit au repos', (
+  // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 : « un signe qui montre que
+  // le micro est actif ») : le micro ouvert se voit sur le bouton Micro (la
+  // pastille des barres de la voix) ; au repos, tout s'efface ensemble.
+  testWidgets('eleve 390 : micro ouvert, le bouton Micro porte son signe', (
     WidgetTester tester,
   ) async {
     final FauxMoteurSalle moteur = await _monterEleve(
@@ -429,40 +420,30 @@ void main() {
     await tester.pumpAndSettle();
     await _attendreLeRepos(tester);
     _verifierMasques(tester);
-    final Finder signe = find.byKey(DynamiqueChrono.cleMicroOuvert);
-    expect(signe, findsOneWidget);
-    final SemanticsHandle semantique = tester.ensureSemantics();
-    expect(
-      tester.getSemantics(signe),
-      matchesSemantics(label: t.salle.microOuvert),
-    );
-    semantique.dispose();
+    await _toucher(tester);
+    expect(find.byKey(TemoinBoutonMicro.clePastille), findsOneWidget);
     // Micro referme : le signe part.
     moteur.publier(classe(micro: false));
     await tester.pumpAndSettle();
-    expect(signe, findsNothing);
+    expect(find.byKey(TemoinBoutonMicro.clePastille), findsNothing);
   });
 
-  // Interface guidee (pilote, 11/11) : un enfant voit toujours ses boutons.
-  // En portrait, la page se pose entre deux rangees, et rien ne se masque.
+  // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : l'Interface guidee suit
+  // la meme regle d'effacement ; au repos, la page a toute la hauteur et
+  // rien n'est pose dessus ; un toucher ramene les boutons.
   for (final Size taille in <Size>[
     const Size(390, 844),
     const Size(820, 1180),
   ]) {
-    testWidgets('guidee ${taille.width.toInt()} : la page entre deux '
-        'rangees, les commandes ne se masquent jamais', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('guidee ${taille.width.toInt()} : les commandes s effacent '
+        'comme pour tous, la page reste entiere', (WidgetTester tester) async {
       await _monterEleve(tester, taille: taille, mode: InterfaceMode.enfant);
       await _attendreLeRepos(tester);
+      expect(_dock.hitTestable(), findsNothing);
+      final Rect page = tester.getRect(_page);
+      expect(page.bottom, lessThanOrEqualTo(taille.height + 0.5));
+      await _toucher(tester);
       expect(_dock.hitTestable(), findsOneWidget);
-      verifierSansChevauchement(tester, <Finder>[_page, _dock]);
-      // DYNAMIQUE-CHRONO-1 : en Interface guidee, pas de chrono (regle
-      // inchangee) ; la zone reservee garde le mot d'etat et la mention.
-      verifierSansChevauchement(tester, <Finder>[_page, _zone]);
-      if (_vignette.evaluate().isNotEmpty) {
-        verifierSansChevauchement(tester, <Finder>[_page, _vignette]);
-      }
       expect(tester.takeException(), isNull);
     });
   }

@@ -42,7 +42,6 @@ import 'package:rewayah_academy/features/salle/reprise_support_supabase.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle/synchro_salle.dart';
 import 'package:rewayah_academy/features/salle_enseignant/page_coran_salle.dart';
-import 'package:rewayah_academy/features/salle_enseignant/partage_support.dart';
 import 'package:rewayah_academy/features/salle_seance/lecteur_support.dart';
 import 'package:rewayah_academy/features/salle_seance/surface_page_fixe.dart';
 import 'package:rewayah_academy/features/salle_seance/telephone_plein_ecran.dart';
@@ -487,15 +486,12 @@ void main() {
         reprise: reprise,
         coran: coran,
       );
-      // L16 : la couverture ouvre le support pour l'enseignant seul ; rien
-      // ne part a la classe avant « Partager », accroche au document.
+      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 ; arbitrage du pilote) :
+      // toucher la couverture ouvre ET partage, une seule action.
       await _toucherCle(tester, 'bibliotheque-deplier-${demo.id}');
-      expect(moteurEnseignant.contenusPresentesDemandes, isEmpty);
+      expect(moteurEnseignant.contenusPresentesDemandes, isNotEmpty);
       expect(_pageDemo(1), findsOneWidget);
-      expect(find.text(t.salle.partage.pourMoiSeul), findsOneWidget);
       await _capture(tester, 'partage_1440_enseignant_pour_soi_light');
-      await tester.tap(find.byKey(CapsulePartage.cleGeste));
-      await tester.pumpAndSettle();
       final ContenuPresente partage =
           moteurEnseignant.contenusPresentesDemandes.last;
       expect(partage.support, demo.id);
@@ -684,9 +680,8 @@ void main() {
       final Finder note = find.byKey(
         ValueKey<String>('bibliotheque-note-${demo.id}'),
       );
-      expect(note, findsNothing);
-      await tester.tap(find.byKey(CapsulePartage.cleGeste));
-      await tester.pumpAndSettle();
+      // SALLE-UN-SEUL-CORPS : la couverture a deja partage (la note vient
+      // avec le partage).
       expect(moteur.contenusPresentesDemandes.last.support, demo.id);
       expect(_pageDemo(1), findsOneWidget);
       await tester.pumpAndSettle();
@@ -715,8 +710,7 @@ void main() {
       expect(find.text(t.salle.etagere.reprise(page: 3)), findsWidgets);
       await _toucherCle(tester, 'bibliotheque-ouvrir-${demo.id}');
       expect(_pageDemo(3), findsOneWidget);
-      await tester.tap(find.byKey(CapsulePartage.cleGeste));
-      await tester.pumpAndSettle();
+      // SALLE-UN-SEUL-CORPS : ouvrir, c'est partager.
       expect(moteur.contenusPresentesDemandes.last.page, 3);
       expect(_pageDemo(3), findsOneWidget);
     });

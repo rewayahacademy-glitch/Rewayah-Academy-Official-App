@@ -96,7 +96,9 @@ void main() {
         salle.moteur.poser(EtatSalle.reconnexion);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
-        final Finder mot = find.text(t.salle.seance.reconnexion);
+        // SALLE-UN-SEUL-CORPS (11/12/2026) : l'ile dit le reseau chez
+        // l'enseignant aussi (plus de bandeau) : sa phrase de reconnexion.
+        final Finder mot = find.text(t.salle.secours.reconnexion);
         // La ligne d'etat n'existe que dans la salle du telephone et de la
         // tablette en hauteur ; ailleurs la reconnexion se dit autrement
         // (bandeau). Quand elle est la, c'est la pastille du produit.

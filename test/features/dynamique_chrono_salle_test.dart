@@ -47,9 +47,16 @@ void _verifierPlace(WidgetTester tester, Size taille, String cas) {
   expect(tester.takeException(), isNull, reason: cas);
   expect(_barre, findsOneWidget, reason: cas);
   expect(_fondPage, findsOneWidget, reason: cas);
-  verifierSansChevauchement(tester, <Finder>[_barre, _fondPage]);
+  // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : devant une page, hors de
+  // la colonne de l'ordinateur, l'ile flotte sur la page avec les commandes
+  // et s'efface avec elles ; seule la ligne de la mention et du mot d'etat
+  // garde sa place, au-dessus de la page.
+  final bool flotte = find.byKey(cleLigneMentionSalle).evaluate().isNotEmpty;
+  if (!flotte) {
+    verifierSansChevauchement(tester, <Finder>[_barre, _fondPage]);
+    verifierSansChevauchement(tester, <Finder>[_zone, _fondPage]);
+  }
   verifierSansChevauchement(tester, <Finder>[_ligneEtat, _fondPage]);
-  verifierSansChevauchement(tester, <Finder>[_zone, _fondPage]);
   final Rect fenetre = (Offset.zero & taille).inflate(toleranceGarde);
   for (final Finder f in <Finder>[_barre, _ligneEtat]) {
     final Rect r = tester.getRect(f);
@@ -63,7 +70,19 @@ void _verifierPlace(WidgetTester tester, Size taille, String cas) {
   expect(find.text(t.salle.seance.chrono.reste), findsOneWidget, reason: cas);
 }
 
+/// SALLE-UN-SEUL-CORPS (11/12/2026) : devant une page, l'ile flotte avec les
+/// commandes ; effacee, un toucher de la page la ramene avant de la deplier.
+Future<void> _montrerIle(WidgetTester tester) async {
+  if (find.byKey(DynamiqueChrono.cleDeplier).hitTestable().evaluate().isEmpty &&
+      _fondPage.evaluate().isNotEmpty) {
+    await tester.tapAt(tester.getCenter(_fondPage.first));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+  }
+}
+
 Future<void> _deplier(WidgetTester tester) async {
+  await _montrerIle(tester);
   await tester.tap(find.byKey(DynamiqueChrono.cleDeplier));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 600));
@@ -195,6 +214,7 @@ void main() {
       etatEleve: EtatPresence.enRetard,
     );
     _verifierPlace(tester, const Size(390, 844), 'reduit');
+    await _montrerIle(tester);
     await tester.tap(find.byKey(DynamiqueChrono.cleDeplier));
     await tester.pump();
     // D'un coup : depliee des la premiere image, le mot lisible.
