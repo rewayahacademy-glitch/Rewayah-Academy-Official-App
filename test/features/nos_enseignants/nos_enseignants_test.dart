@@ -931,6 +931,52 @@ void main() {
       await stabiliser(tester);
       expect(find.byKey(NosEnseignantsPage.clePage), findsOneWidget);
     });
+
+    // LIEN-NOS-ENSEIGNANTS : `?genre=female` pose le filtre au depart ; le
+    // retour depile quand la page est ouverte par-dessus un parcours.
+    testWidgets('?genre=female : filtre pose, retour par depilage', (
+      WidgetTester tester,
+    ) async {
+      fixerVueCapture(tester, const Size(1440, 900), 1);
+      final _FauxPort port = _FauxPort();
+      await tester.pumpWidget(
+        hoteRoutant(
+          depart: '/parcours',
+          surcharges: _surcharges(port),
+          routes: <RouteBase>[
+            GoRoute(
+              path: '/parcours',
+              builder: (BuildContext context, GoRouterState _) => TextButton(
+                onPressed: () => unawaited(
+                  GoRouter.of(context)
+                      .push('${RoutesNosEnseignants.liste}?genre=female'),
+                ),
+                child: const Text('ouvrir'),
+              ),
+            ),
+            GoRoute(
+              path: '/compte',
+              builder: (BuildContext _, GoRouterState _) =>
+                  const Text('compte'),
+            ),
+            ...routesNosEnseignants(
+              chemin: RoutesNosEnseignants.liste,
+              cheminAbsolu: RoutesNosEnseignants.liste,
+              retour: '/compte',
+            ),
+          ],
+        ),
+      );
+      await stabiliser(tester);
+      await tester.tap(find.text('ouvrir'));
+      await stabiliser(tester);
+      expect(find.byKey(NosEnseignantsPage.clePage), findsOneWidget);
+      expect(port.demandes.last.genre, 'female');
+      GoRouter.of(tester.element(find.byKey(NosEnseignantsPage.clePage))).pop();
+      await stabiliser(tester);
+      expect(find.text('ouvrir'), findsOneWidget);
+      expect(find.text('compte'), findsNothing);
+    });
   });
 
   // R3 : la liste et la fiche, 390, 1280 et 1440, francais clair et arabe

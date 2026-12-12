@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/router/go_route_sure.dart';
+import '../../core/router/retour_bureau.dart';
 import 'fiche_enseignant_vitrine_page.dart';
 import 'nos_enseignants_page.dart';
 
@@ -46,9 +47,16 @@ List<GoRoute> routesNosEnseignants({
   return <GoRoute>[
     GoRouteSure(
       path: chemin,
-      builder: (BuildContext context, GoRouterState _) => habille(
+      builder: (BuildContext context, GoRouterState etat) => habille(
         NosEnseignantsPage(
-          onRetour: () => GoRouter.of(context).go(retour),
+          // `?genre=female|male` : le filtre pose par le choix d'un creneau.
+          genreInitial: switch (etat.uri.queryParameters['genre']) {
+            final String g when g == 'female' || g == 'male' => g,
+            _ => null,
+          },
+          // Ouverte par-dessus un parcours (push) : le retour depile, le
+          // parcours est retrouve tel quel ; sinon, le Compte.
+          onRetour: () => retourBureau(context, repli: retour),
           ouvrirFiche: (BuildContext c, String id) => unawaited(
             GoRouter.of(c)
                 .push(RoutesNosEnseignants.fichePour(cheminAbsolu, id)),

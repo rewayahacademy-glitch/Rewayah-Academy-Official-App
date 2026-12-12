@@ -55,7 +55,13 @@ class NosEnseignantsPage extends ConsumerStatefulWidget {
     required this.ouvrirFiche,
     super.key,
     this.onRetour,
+    this.genreInitial,
   });
+
+  /// Le genre pose au depart (`female` ou `male`), quand la page est ouverte
+  /// depuis le choix d'un creneau (LIEN-NOS-ENSEIGNANTS) ; `null` : sans filtre.
+  /// La personne le change comme n'importe quel filtre.
+  final String? genreInitial;
 
   /// Ouvre la fiche de la personne [id].
   final void Function(BuildContext context, String id) ouvrirFiche;
@@ -90,7 +96,7 @@ class NosEnseignantsPage extends ConsumerStatefulWidget {
 
 class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
   String _recherche = '';
-  String? _genre;
+  late String? _genre = widget.genreInitial;
   String? _langue;
   String? _pays;
   final TextEditingController _saisie = TextEditingController();

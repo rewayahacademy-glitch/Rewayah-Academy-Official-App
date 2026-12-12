@@ -20,15 +20,22 @@ import 'package:rewayah_academy/core/capacites/port_notifications.dart';
 import 'package:rewayah_academy/core/capacites/port_partage_pedagogique.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/navigation/retour_ferme_feuille.dart';
+import 'package:rewayah_academy/core/offres/offre_horaire.dart';
+import 'package:rewayah_academy/core/offres/port_vitrine.dart';
+import 'package:rewayah_academy/core/offres/service_offres.dart';
+import 'package:rewayah_academy/core/offres/vitrine.dart';
 import 'package:rewayah_academy/core/profil/service_profil_enseignant.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/fil_ariane.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
 import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
+import 'package:rewayah_academy/core/widgets/champ_heure.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/menu_filtre.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
@@ -44,6 +51,9 @@ import 'package:rewayah_academy/features/fiche_groupe/fiche_groupe_page.dart';
 import 'package:rewayah_academy/features/foyer/fiche/finances_page.dart';
 import 'package:rewayah_academy/features/foyer/foyer_page.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
+import 'package:rewayah_academy/features/nos_enseignants/nos_enseignants_page.dart';
+import 'package:rewayah_academy/features/nos_enseignants/port_nos_enseignants.dart';
+import 'package:rewayah_academy/features/nos_enseignants/routes_nos_enseignants.dart';
 import 'package:rewayah_academy/features/notifications/non_lues.dart';
 import 'package:rewayah_academy/features/notifications/notifications_page.dart';
 import 'package:rewayah_academy/features/notifications/notifications_supabase_provider.dart';
@@ -54,15 +64,19 @@ import 'package:rewayah_academy/features/revenus_enseignant/revenus_enseignant_p
 import 'package:rewayah_academy/features/suivi_foyer/detail_seance_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/suivi_foyer_page.dart';
 
+import '../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../features/historique/support_historique.dart' hide seanceFictive;
 import '../fixtures/ped_apres/faux_partage_pedagogique.dart';
 import '../fixtures/tuteur/faux_capacites.dart' show FauxNotifications;
 import '../fixtures/tuteur/faux_classes_foyer.dart';
 import '../fixtures/tuteur/faux_seances_famille.dart' as famille;
+import '../parcours/faux_service_offres.dart' show apprenantDeTest;
 import '../support/cloche.dart';
 import '../support/demo/enseignant_demo.dart';
 import '../support/harnais.dart';
 import '../support/rangee_plus.dart';
+import '../support/tarifs_faux.dart';
 import 'support_routeur.dart';
 
 const String _a1 = 'foyer-a-eleve-1';
@@ -77,6 +91,7 @@ Future<GoRouter> _famille(
   Size taille = const Size(390, 844),
   bool classeA2 = true,
   List<NotificationTuteur> notifications = const <NotificationTuteur>[],
+  List<Override> extra = const <Override>[],
 }) => monterHistorique(
   tester,
   depart: depart,
@@ -126,6 +141,7 @@ Future<GoRouter> _famille(
     notificationsPagePortProvider.overrideWithValue(
       FauxNotifications(notifications: notifications),
     ),
+    ...extra,
   ],
 );
 
@@ -212,6 +228,141 @@ Future<GoRouter> _enseignant(
 );
 
 const String _groupe = 'demo-classe-an-nour';
+
+/// LIEN-NOS-ENSEIGNANTS : une vitrine de demonstration (deux places).
+class _VitrineFausse implements PortVitrine {
+  @override
+  Future<PageVitrine> lire({
+    required String eleveId,
+    String? fuseau,
+    VoeuVitrine? voeu,
+    String? curseur,
+  }) async => PageVitrine(
+    sujet: SujetVitrine(
+      prenom: 'Mariam',
+      typePublic: 'enfant',
+      fuseau: fuseau ?? 'Europe/Paris',
+      modeVoeu: ModeVoeuVitrine.inconnu,
+      voeu: const <CreneauVoeu>[],
+      prerequis: const <PrerequisVitrine>[],
+    ),
+    cartes: <CarteVitrine>[
+      for (final (String, int) c in <(String, int)>[('k-a', 17), ('k-b', 18)])
+        CarteVitrine(
+          jeton: c.$1,
+          sorte: SorteCarteVitrine.cellule,
+          etat: EtatCarteVitrine.place,
+          langue: 'francais',
+          cote: CoteVitrine.filles,
+          nbEnseignants: 12,
+          creneaux: <CreneauVitrine>[
+            for (final int j in <int>[2, 4, 6])
+              CreneauVitrine(jour: j, heure: c.$2, duree: 60),
+          ],
+        ),
+    ],
+    suite: SuiteVitrine.autres,
+  );
+
+  @override
+  Future<ChoixVitrine> choisir({
+    required String eleveId,
+    required String carte,
+    required String fuseau,
+    required String cle,
+  }) async => const ChoixVitrine.reussi();
+
+  @override
+  Future<void> renseignerGenre({
+    required String eleveId,
+    required String genre,
+    required String cle,
+  }) async {}
+}
+
+/// Une liste d'enseignantes de demonstration.
+class _ProfsFaux implements PortNosEnseignants {
+  @override
+  Future<PageCurseur<EnseignantVitrine>> lister({
+    String? recherche,
+    String? genre,
+    String? langue,
+    List<String>? fuseaux,
+    String? curseur,
+    int taille = taillePageVitrine,
+  }) async => PageCurseur<EnseignantVitrine>(
+    lignes: const <EnseignantVitrine>[
+      EnseignantVitrine(
+        id: 'demo-1',
+        prenom: 'Aminata',
+        initiale: 'D',
+        genre: 'female',
+        langues: <String>['francais'],
+        fuseau: 'Africa/Dakar',
+      ),
+    ],
+    total: 1,
+    suivant: null,
+    taille: taille,
+  );
+
+  @override
+  Future<ValeursFiltresVitrine> filtres() async => const ValeursFiltresVitrine(
+    total: 1,
+    genres: <String>['female', 'male'],
+    langues: <String>['francais'],
+    fuseaux: <String>['Africa/Dakar'],
+  );
+
+  @override
+  Future<FicheEnseignantVitrine?> fiche(String id) async => null;
+}
+
+/// LIEN-NOS-ENSEIGNANTS : le parcours de A2 sur le vrai routeur, jusqu'a la
+/// carte `k-a` choisie.
+Future<GoRouter> _versCarteChoisie(WidgetTester tester) async {
+  final GoRouter routeur = await _famille(
+    tester,
+    classeA2: false,
+    extra: <Override>[
+      portVitrineProvider.overrideWithValue(_VitrineFausse()),
+      portNosEnseignantsProvider.overrideWithValue(_ProfsFaux()),
+      surchargeTarifs(),
+      parcoursFoyerProvider.overrideWith(
+        (Ref _) async => <ParcoursApprenant>[
+          apprenantDeTest(
+            eleveId: _a2,
+            prenom: 'Élève A2',
+            cohorte: 'enfant_6_9',
+            langue: 'francais',
+            onboardingFaitLe: DateTime(2026, 9, 20),
+          ),
+        ],
+      ),
+    ],
+  );
+  await stabiliser(tester);
+  // Le parcours de A2 (profil rempli : il s'ouvre sur le choix du creneau).
+  unawaited(routeur.push(Routes.parcoursPour(_a2)));
+  await stabiliser(tester);
+  for (final int j in <int>[2, 4, 6]) {
+    await toucher(tester, find.byKey(ValueKey<String>('vitrine-jour-$j')));
+  }
+  await toucher(tester, find.text(t.commun.continuer));
+  await tester.enterText(
+    find.descendant(
+      of: find.byKey(ChampHeure.champKey),
+      matching: find.byType(TextField),
+    ),
+    '17',
+  );
+  await stabiliser(tester);
+  await toucher(tester, find.text(t.vitrine.chercher));
+  await tester.pump(AppMouvement.vitrineRechercheMin);
+  await stabiliser(tester);
+  await toucher(tester, find.byKey(const ValueKey<String>('carte-k-a')));
+  return routeur;
+}
 
 void main() {
   group('Famille', () {
@@ -661,6 +812,58 @@ void main() {
       await stabiliser(tester);
       expect(find.text('Recu fictif'), findsNothing);
       expect(find.byType(AccueilFamillePage), findsOneWidget);
+    });
+    // LIEN-NOS-ENSEIGNANTS : « Nos enseignants » est ouvert depuis le choix
+    // d'un creneau (branche Foyer) alors que sa route est sous le Compte : le
+    // retour (fleche et retour systeme) rend la meme carte choisie, et la
+    // barre ne change pas d'onglet.
+    testWidgets('NOS-ENSEIGNANTS : le lien de la carte choisie, retour fleche '
+        'et retour systeme', (WidgetTester tester) async {
+      final GoRouter routeur = await _versCarteChoisie(tester);
+      final String avant = lieu(routeur);
+      expect(avant, Routes.parcoursPour(_a2));
+      const Key lien = ValueKey<String>('carte-lien-enseignants-k-a');
+
+      Future<void> ouvrirPuisRevenir(Future<void> Function() retour) async {
+        await toucher(tester, find.byKey(lien));
+        expect(find.byKey(NosEnseignantsPage.clePage), findsOneWidget);
+        // Le filtre de genre de la classe est pose.
+        expect(find.text(t.nosEnseignants.filtres.femmes), findsWidgets);
+        await retour();
+        expect(find.byKey(NosEnseignantsPage.clePage), findsNothing);
+        expect(lieu(routeur), avant);
+        expect(find.byType(ParcoursOffresPage), findsOneWidget);
+        expect(find.byKey(lien), findsOneWidget);
+        expect(find.text(t.vitrine.placeChoisie), findsOneWidget);
+        expect(find.text(t.vitrine.choisir), findsOneWidget);
+        // Onglet inchange : le Foyer reste celui de la barre.
+        expect(find.byType(NavShell), findsOneWidget);
+      }
+
+      await ouvrirPuisRevenir(() => _retour(tester));
+      await ouvrirPuisRevenir(() async {
+        await tester.binding.handlePopRoute();
+        await stabiliser(tester);
+      });
+    });
+  });
+
+  group('Capture : LIEN-NOS-ENSEIGNANTS (vrai routeur)', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    testWidgets('liste ouverte filtree', (WidgetTester tester) async {
+      masquerRubanDebug();
+      final GoRouter routeur = await _versCarteChoisie(tester);
+      debugPrint(
+        'PNG ${await capturerVue(tester, 'LIEN-NOS-ENSEIGNANTS/reel_apres_carte_choisie_390x844')}',
+      );
+      await toucher(
+        tester,
+        find.byKey(const ValueKey<String>('carte-lien-enseignants-k-a')),
+      );
+      debugPrint(
+        'PNG ${await capturerVue(tester, 'LIEN-NOS-ENSEIGNANTS/liste_ouverte_filtree_390x844')}',
+      );
+      expect(lieu(routeur), startsWith(RoutesNosEnseignants.listeTuteur));
     });
   });
 

@@ -38,6 +38,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/status_pill.dart';
 import 'libelles_vitrine.dart';
 
@@ -103,8 +104,14 @@ class CarteVitrineVue extends ConsumerWidget {
     this.tranche,
     this.adulte = false,
     this.action,
+    this.ouvrirEnseignants,
     super.key,
   });
+
+  /// LIEN-NOS-ENSEIGNANTS : sur la carte **choisie**, la ligne « N enseignantes
+  /// disponibles » devient un lien discret vers « Nos enseignants » ; `null`
+  /// (la direction, une carte non choisie) : la ligne reste un texte.
+  final VoidCallback? ouvrirEnseignants;
 
   /// La carte du serveur.
   final CarteVitrine carte;
@@ -262,7 +269,20 @@ class CarteVitrineVue extends ConsumerWidget {
                     ),
                     Ecart.hSm,
                     Expanded(
-                      child: TexteSansCoupure(texte, style: textes.bodyMedium),
+                      child:
+                          quoi == 'enseignants' &&
+                              choisie &&
+                              ouvrirEnseignants != null
+                          ? LienFleche(
+                              key: ValueKey<String>(
+                                'carte-lien-enseignants-${carte.jeton}',
+                              ),
+                              libelle: texte,
+                              onPress: ouvrirEnseignants,
+                              annonceLien: true,
+                              alignerEnDebut: true,
+                            )
+                          : TexteSansCoupure(texte, style: textes.bodyMedium),
                     ),
                   ],
                 ),
@@ -286,8 +306,12 @@ class GrilleVitrine extends StatelessWidget {
     this.tranche,
     this.adulte = false,
     this.actionDe,
+    this.ouvrirEnseignants,
     super.key,
   });
+
+  /// Ouvre « Nos enseignants » depuis la carte choisie (famille seulement).
+  final void Function(CarteVitrine carte)? ouvrirEnseignants;
 
   /// Les cartes, dans l'ordre du serveur.
   final List<CarteVitrine> cartes;
@@ -330,6 +354,9 @@ class GrilleVitrine extends StatelessWidget {
                 tranche: tranche,
                 adulte: adulte,
                 action: actionDe?.call(carte),
+                ouvrirEnseignants: ouvrirEnseignants == null
+                    ? null
+                    : () => ouvrirEnseignants!(carte),
                 onChoisir: onChoisir == null ? null : () => onChoisir!(carte),
               ),
             ),
