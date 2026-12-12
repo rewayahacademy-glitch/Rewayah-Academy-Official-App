@@ -213,7 +213,8 @@ void main() {
         horsLigne: true,
       );
       expect(find.textContaining('hors ligne'), findsNothing);
-      expect(find.textContaining('Pas de réseau'), findsOneWidget);
+      // FIN-01 : plus de bandeau ; la coupure se dit par un avis bref.
+      expect(find.textContaining('Pas de réseau'), findsNothing);
     });
 
     testWidgets('pas encore ouvert : la candidature n est pas envoyee', (
