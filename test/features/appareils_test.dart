@@ -37,7 +37,7 @@ class _Montage {
   final GoRouter routeur;
   final FauxAppairagePilote service;
 
-  String get lieu => routeur.routerDelegate.currentConfiguration.uri.toString();
+  String get lieu => routeur.state.uri.toString();
 }
 
 Future<_Montage> _monter(

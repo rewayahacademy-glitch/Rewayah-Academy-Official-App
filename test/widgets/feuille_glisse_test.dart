@@ -4,9 +4,8 @@
 // contenu est tout en haut (defilement a 0). C'est le geste de toutes les
 // feuilles du systeme : le contenu defile vers le haut, la feuille descend.
 //
-// SAUTE, raison : « corrigé en PR 2 ». Mesure du 11/12/2026 sur main
-// (449ea0802) : la feuille reste ouverte (le defilement du contenu prend le
-// geste). Retirer `skip` dans la PR 2 qui corrige la feuille.
+// Corrige par NAV-FAMILLE-ENSEIGNANT (11/12/2026) : `_GardeGlissement`
+// (`app_bottom_sheet.dart`) ecoute le defilement du corps.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -81,6 +80,5 @@ void main() {
         reason: 'la feuille est restee ouverte apres un glissement vers le bas',
       );
     },
-    skip: true, // corrigé en PR 2
   );
 }

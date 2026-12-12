@@ -155,8 +155,7 @@ Finder _rubrique(String libelle) => find.descendant(
   matching: find.text(libelle),
 );
 
-String _lieu(GoRouter routeur) =>
-    routeur.routerDelegate.currentConfiguration.uri.toString();
+String _lieu(GoRouter routeur) => routeur.state.uri.toString();
 
 void main() {
   group('Classe : parcours touches depuis la barre de navigation', () {

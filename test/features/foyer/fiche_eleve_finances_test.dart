@@ -333,6 +333,33 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    // NAV-FAMILLE-ENSEIGNANT, critere NAV-07 : aucune boucle entre Finances
+    // et Mouvements.
+    testWidgets('NAV-07 : fiche -> Finances -> Mouvements ; retour, '
+        'Finances ; retour, la fiche', (WidgetTester tester) async {
+      final GoRouter routeur = await _monter(tester);
+      await _toucher(tester, find.text('Mariam').first);
+      expect(lieu(routeur), Routes.ficheElevePour(_mariam));
+      await _toucher(
+        tester,
+        find.descendant(
+          of: find.byKey(OngletsFiche.cle),
+          matching: find.text(t.ficheEleve.onglets.finances),
+        ),
+      );
+      expect(find.byType(FinancesElevePage), findsOneWidget);
+      await _toucher(tester, find.byKey(FinancesElevePage.mouvementsKey));
+      expect(lieu(routeur), Routes.ficheEleveSousPage(_mariam, 'mouvements'));
+      await _toucher(tester, find.byType(DisqueRetour).last);
+      expect(lieu(routeur), _chemin(_mariam));
+      expect(find.byType(FinancesElevePage), findsOneWidget);
+      await _toucher(tester, find.byType(DisqueRetour).last);
+      expect(lieu(routeur), Routes.ficheElevePour(_mariam));
+      await _toucher(tester, find.byType(DisqueRetour).last);
+      expect(lieu(routeur), Routes.tuteurFoyer);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('« Recharger Mariam » ouvre la recharge avec Mariam cochee', (
       WidgetTester tester,
     ) async {

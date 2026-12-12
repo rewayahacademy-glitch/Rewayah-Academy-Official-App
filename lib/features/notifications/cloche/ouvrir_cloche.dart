@@ -29,7 +29,14 @@ Future<void> ouvrirCloche(BuildContext contexte, {String? cheminPage}) {
     if (routeur == null) return;
     // BUREAU-NAV : dans le bureau, l'objet d'une notification s'empile ;
     // ailleurs, et pour la page complete, il remplace.
-    if (chemin != cheminPage && chemin.startsWith('${Routes.admin}/')) {
+    // NAV-FAMILLE-ENSEIGNANT (11/12/2026) : chez le tuteur et l'enseignant,
+    // tout s'empile, la page complete comprise : le retour rend la page
+    // d'ou l'on a ouvert la cloche.
+    final bool familleOuEnseignant =
+        chemin.startsWith('${Routes.tuteurAccueil}/') ||
+        chemin.startsWith('/enseignant/');
+    if (familleOuEnseignant ||
+        (chemin != cheminPage && chemin.startsWith('${Routes.admin}/'))) {
       unawaited(routeur.push<void>(chemin));
     } else {
       routeur.go(chemin);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/communications/modeles_communication.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/seance_famille/port_seances_famille.dart';
 import '../../core/seance_famille/seance_famille.dart';
@@ -76,7 +79,7 @@ class _ClasseTuteurPageEtat extends ConsumerState<ClasseTuteurPage>
         prenom: c.eleve.prenom,
         enseignant: LibellesGroupe.enseignantNomme(c.classe.classe.enseignant),
       ),
-      onRetour: () => GoRouter.of(context).go(Routes.tuteurAccueil),
+      onRetour: () => retourBureau(context, repli: Routes.tuteurAccueil),
       // C1-FENETRE (revue du pilote, 04/12/2026, point 2) : « Essayer » devient
       // « Rejoindre la salle » a T-5 pile, au meme instant que l'Accueil et
       // le cercle Compte (un seul minuteur, sur l'ancre serveur).
@@ -178,8 +181,9 @@ class _Contenu extends ConsumerWidget {
               LigneRubrique(
                 icone: icone,
                 libelle: libelle,
-                onPress: () =>
-                    routeur.go(cheminClasse(classeId, eleveId, segment)),
+                onPress: () => unawaited(
+                  routeur.push<void>(cheminClasse(classeId, eleveId, segment)),
+                ),
               ),
             // L'Historique filtre sur l'eleve et la classe (mapping 7.1,
             // ligne 26) : la destination Historique de la coquille, pas une
@@ -205,8 +209,11 @@ class _Contenu extends ConsumerWidget {
             LigneRubrique(
               icone: AppIcons.bibliotheque,
               libelle: t.classe.ressources,
-              onPress: () =>
-                  routeur.go(cheminClasse(classeId, eleveId, 'ressources')),
+              onPress: () => unawaited(
+                routeur.push<void>(
+                  cheminClasse(classeId, eleveId, 'ressources'),
+                ),
+              ),
             ),
           ],
         ),

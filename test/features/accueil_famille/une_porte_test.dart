@@ -169,7 +169,8 @@ void main() {
 
       await tester.tap(_lien);
       await stabiliser(tester);
-      expect(lieu(routeur), Routes.eleveAdulte);
+      // NAV-FAMILLE-ENSEIGNANT : l'espace porte son origine.
+      expect(lieu(routeur), Routes.espaceEleveDepuisFamille);
       expect(find.byType(AccueilAdultePage), findsOneWidget);
 
       final Finder retour = find.byKey(retourAccueilFamilleKey);
@@ -178,7 +179,28 @@ void main() {
       expect(retour, findsOneWidget);
       await tester.tap(retour);
       await stabiliser(tester);
-      expect(lieu(routeur), Routes.tuteurAccueil);
+      // Un retour volontaire, marque : la redirection ne le renvoie pas.
+      expect(lieu(routeur), Routes.familleDepuisEspaceEleve);
+      expect(find.byType(AccueilFamillePage), findsOneWidget);
+    });
+
+    // NAV-FAMILLE-ENSEIGNANT, critere NAV-11 : aucune redirection en boucle
+    // entre l'Accueil famille et l'espace de l'eleve.
+    testWidgets('NAV-11 : Accueil famille -> mon espace eleve -> retour : '
+        'l Accueil famille, et on y reste', (WidgetTester tester) async {
+      final GoRouter routeur = await _monter(tester);
+      await tester.tap(_lien);
+      await stabiliser(tester);
+      expect(find.byType(AccueilAdultePage), findsOneWidget);
+      final Finder retour = find.byKey(retourAccueilFamilleKey);
+      await tester.ensureVisible(retour);
+      await stabiliser(tester);
+      await tester.tap(retour);
+      await stabiliser(tester);
+      await stabiliser(tester);
+      expect(lieu(routeur), startsWith(Routes.tuteurAccueil));
+      expect(find.byType(AccueilFamillePage), findsOneWidget);
+      expect(find.byType(AccueilAdultePage), findsNothing);
     });
 
     testWidgets('un profil d enfant choisi : aucun lien', (

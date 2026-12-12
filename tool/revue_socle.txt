@@ -31,33 +31,15 @@ bouton-grise|lib/features/salle_enseignant/panneau_enseignant.dart|onPress: acti
 bouton-grise|lib/features/salle_seance/selecteur_ressources.dart|onPress: ouvrir == null ? null : () => ouvrir(s)
 bouton-grise|lib/features/tc_catalogue/detail_ressource_page.dart|onPress: null
 bouton-grise|lib/features/tc_catalogue/surface_bibliotheque.dart|onPress: ouvrable ? () => widget.onChoisir(r, position) : null
-detail-sans-pile|lib/features/acces_finance/acces_finance.dart|go(Routes.rechargePour(<String>[acces.eleveId]))
 detail-sans-pile|lib/features/accueil_adulte/routes_accueil_adulte.dart|go(Routes.rechargePour(<String>[profilId]))
-detail-sans-pile|lib/features/accueil_famille/accueil_famille_page.dart|go(Routes.appairerPour(eleveId))
-detail-sans-pile|lib/features/accueil_famille/accueil_famille_page.dart|go(Routes.classePour(id, eleveId: eleveId))
-detail-sans-pile|lib/features/accueil_famille/accueil_famille_page.dart|go(Routes.parcoursPour(eleveId))
-detail-sans-pile|lib/features/accueil_famille/accueil_famille_page.dart|go(Routes.seancePour(seanceId))
-detail-sans-pile|lib/features/accueil_famille/carte_choisir_classe.dart|go(Routes.parcoursPour(apprenant.eleveId))
 detail-sans-pile|lib/features/admin_personnes/dossier/section_placement_dossier.dart|go(Routes.adminOperationsGroupePour(classe.id))
-detail-sans-pile|lib/features/appareils/appareils_eleve_page.dart|go(Uri( path: Routes.appairerPour(widget.eleveId), queryParameters: ici == null ? null : <String, String>{'retour': ici.toString()}, ).toString())
 detail-sans-pile|lib/features/com_annonces/annonces_de_classe.dart|go(Routes.publierAnnoncePour(widget.classeId))
 detail-sans-pile|lib/features/com_annonces/publier_annonce_classe_page.dart|go(Routes.groupePour(groupeId))
 detail-sans-pile|lib/features/com_messages/messages_admin.dart|go(Routes.adminFilPour(Uri.encodeComponent(id)))
 detail-sans-pile|lib/features/com_messages/messages_page.dart|go('$liste/${Uri.encodeComponent(id)}')
 detail-sans-pile|lib/features/comptable/aujourdhui/zones_aujourdhui.dart|go(Routes.comptableEncaissementPour(e.id))
-detail-sans-pile|lib/features/compte/carte_a_regler.dart|go(Routes.rechargePour(<String>[ for (final FinancesProfil p in profils) p.profilId, ]))
 detail-sans-pile|lib/features/foyer/creer_mon_profil_page.dart|go(Routes.parcoursPour(moi))
-detail-sans-pile|lib/features/foyer/fiche/finances_page.dart|go(Routes.rechargePour(<String>[finance.profilId]))
-detail-sans-pile|lib/features/foyer/fiche/inscription_page.dart|go(Routes.parcoursPour(profil.eleveId))
-detail-sans-pile|lib/features/foyer/fiche_eleve_page.dart|go(Routes.ficheElevePour(eleveId))
-detail-sans-pile|lib/features/parcours_offres/bloc_parcours.dart|go(Routes.parcoursPour(apprenant.eleveId))
 detail-sans-pile|lib/features/salle/salle_page.dart|go(Routes.groupePour(groupe))
-detail-sans-pile|lib/features/suivi_demandes/suivi_demandes_page.dart|go(Routes.parcoursPour(d.eleveId))
-detail-sans-pile|lib/features/suivi_demandes/suivi_demandes_page.dart|go(Routes.tuteurChangementPour(d.demandeId))
-detail-sans-pile|lib/features/suivi_famille/suivi_famille_page.dart|go(Routes.parcoursPour(frise.eleveId))
-detail-sans-pile|lib/features/suivi_foyer/observations_page.dart|go(Routes.observationsSeancePour(o.seanceId, eleveId: o.enfantId))
-detail-sans-pile|lib/features/suivi_foyer/suivi_foyer_page.dart|go(Uri( path: Routes.seancePour(l.seance.id), queryParameters: <String, String>{'eleve': l.seance.eleveId}, ).toString())
-detail-sans-pile|lib/features/tc_observation_ui/entree_observation_page.dart|go(Routes.classePour(classe, eleveId: _eleveId ?? _enfantVisite))
 erreur-sans-action|assets/i18n/fr.i18n.json|admin.agents.erreur : La liste des jetons n'a pas pu être lue.
 erreur-sans-action|assets/i18n/fr.i18n.json|admin.attribution.erreur : L'attribution n'a pas abouti : {message}
 erreur-sans-action|assets/i18n/fr.i18n.json|admin.conservationDonnees.erreurEcriture : L'enregistrement n'a pas abouti : {message}
@@ -1074,28 +1056,14 @@ plein-multiple|lib/features/salle/preparation_enseignant.dart|2 boutons pleins
 plein-multiple|lib/features/salle/salle_page.dart|2 boutons pleins
 plein-multiple|lib/features/salle_seance/feuille_micro_bloque.dart|2 boutons pleins
 plein-multiple|lib/features/tc_observation_ui/explication_premiere_visite.dart|2 boutons pleins
-retour-en-dur|lib/features/absences_periode/absences_periode_page.dart|onRetour: () { final GoRouter? routeur = GoRouter.maybeOf(context); if (routeur == null) return; if (routeur.canPop()) { routeur.pop(); } else { routeur.go(Routes.enseignantProfil); } }
 retour-en-dur|lib/features/accueil_adulte/routes_accueil_adulte.dart|onRetour: () => GoRouter.of(contexte).go(Routes.eleveAdulte)
 retour-en-dur|lib/features/accueil_adulte/routes_accueil_adulte.dart|onRetour: () => GoRouter.of(contexte).go(Routes.eleveFinances)
-retour-en-dur|lib/features/attente_classe/me_presenter_page.dart|onRetour: () { final GoRouter? routeur = GoRouter.maybeOf(context); if (routeur == null) return; if (routeur.canPop()) { routeur.pop(); } else { routeur.go(Routes.enseignantClasses); } }
-retour-en-dur|lib/features/attente_classe/presentation_familles_page.dart|onRetour: () { final GoRouter? routeur = GoRouter.maybeOf(context); if (routeur == null) return; if (routeur.canPop()) { routeur.pop(); } else { routeur.go(Routes.enseignantProfil); } }
-retour-en-dur|lib/features/attente_classe/suivi_attente_page.dart|onRetour: () { final GoRouter? routeur = GoRouter.maybeOf(context); if (routeur == null) return; if (routeur.canPop()) { routeur.pop(); } else { routeur.go(chemins.accueil); } }
 retour-en-dur|lib/features/candidature/candidature_page.dart|onRetour: () => GoRouter.of(context).go(Routes.attente)
 retour-en-dur|lib/features/candidature/lecture_page.dart|onRetour: () => GoRouter.of(context).go(Routes.attente)
 retour-en-dur|lib/features/candidature/majorite_etape.dart|onRetour: () => GoRouter.of(context).go(Routes.attente)
 retour-en-dur|lib/features/candidature/nom_latin_etape.dart|onRetour: () => GoRouter.of(context).go(Routes.attente)
-retour-en-dur|lib/features/classe_tuteur/classe_tuteur_page.dart|onRetour: () => GoRouter.of(context).go(Routes.tuteurAccueil)
-retour-en-dur|lib/features/classe_tuteur/planning_classe_page.dart|onRetour: () => GoRouter.of(context).go(Routes.classePour(classeId, eleveId: eleveId))
-retour-en-dur|lib/features/classe_tuteur/progression_classe_page.dart|onRetour: () => GoRouter.of(context).go(Routes.classePour(classeId, eleveId: eleveId))
-retour-en-dur|lib/features/classe_tuteur/ressources_classe_page.dart|onRetour: () => GoRouter.of(context).go(Routes.classePour(classeId, eleveId: eleveId))
-retour-en-dur|lib/features/classe_tuteur/travail_classe_page.dart|onRetour: () => GoRouter.of(context).go(Routes.classePour(classeId, eleveId: eleveId))
 retour-en-dur|lib/features/comptable/aujourdhui/aujourdhui_page.dart|onRetour: fileComplete ? () => context.go(Routes.comptable) : null
-retour-en-dur|lib/features/compte/acces_page.dart|onRetour: () => GoRouter.of(context).go(Routes.tuteurCompte)
-retour-en-dur|lib/features/compte/aide_page.dart|onRetour: onRetour ?? () => GoRouter.of(context).go(Routes.tuteurCompte)
 retour-en-dur|lib/features/compte/double_verification_page.dart|onRetour: () => GoRouter.of(context).go(Routes.compte)
-retour-en-dur|lib/features/compte/informations_page.dart|onRetour: onRetour ?? () => GoRouter.of(context).go(Routes.tuteurCompte)
-retour-en-dur|lib/features/compte/paiements_page.dart|onRetour: onRetour ?? () => GoRouter.of(context).go(Routes.tuteurCompte)
-retour-en-dur|lib/features/compte/securite_page.dart|onRetour: onRetour ?? () => GoRouter.of(context).go(Routes.tuteurCompte)
 retour-en-dur|lib/features/demo/communications/com_annonces_demo.dart|onRetour: () => GoRouter.of( context, ).go(adresseDemoCommunications(VoieDemoCommunications.annonces))
 retour-en-dur|lib/features/demo/communications/com_annonces_demo.dart|onRetour: () => GoRouter.of(context).go( adresseDemoCommunications( VoieDemoCommunications.annonces, role: role, ), )
 retour-en-dur|lib/features/demo/communications/com_annonces_demo.dart|onRetour: () => GoRouter.of(context).go(Routes.demoCommunications)
@@ -1112,19 +1080,12 @@ retour-en-dur|lib/features/demo/demo_enseignant_page.dart|onRetour: () => contex
 retour-en-dur|lib/features/dossier/accords_page.dart|onRetour: () => GoRouter.of(context).go(Routes.attente)
 retour-en-dur|lib/features/dossier/depot_piece_page.dart|onRetour: _envoi ? null : () => GoRouter.of(context).go(Routes.attente)
 retour-en-dur|lib/features/dossier/signature_page.dart|onRetour: () => GoRouter.of(context).go(Routes.attente)
-retour-en-dur|lib/features/foyer/fiche/mouvements_page.dart|onRetour: () => GoRouter.of(context) .go(Routes.ficheEleveSousPage(eleveId, 'finances'))
-retour-en-dur|lib/features/foyer/fiche_eleve_page.dart|onRetour: onRetour ?? () => GoRouter.of(context).go(Routes.tuteurFoyer)
-retour-en-dur|lib/features/foyer/routes_n2_foyer_adulte.dart|onRetour: () => GoRouter.of(contexte).go(Routes.tuteurFoyer)
 retour-en-dur|lib/features/inscription/associe_page.dart|onRetour: () => GoRouter.of(context).go(Routes.inscriptionUsage)
 retour-en-dur|lib/features/inscription/etapes/recapitulatif_etape.dart|onRetour: enCours || figee ? null : candidat ? reculerDepuis(context, brouillon, _route) : () => context.go(Routes.inscriptionGenre)
 retour-en-dur|lib/features/inscription/questionnaire/questionnaire_page.dart|onRetour: () => context.go(adresse(etapes.last))
 retour-en-dur|lib/features/nos_enseignants/routes_nos_enseignants.dart|onRetour: () => GoRouter.of(context).go(retour)
 retour-en-dur|lib/features/nos_enseignants/routes_nos_enseignants.dart|onRetour: () { final GoRouter routeur = GoRouter.of(context); if (routeur.canPop()) { routeur.pop(); } else { routeur.go(cheminAbsolu); } }
-retour-en-dur|lib/features/notifications/notifications_page.dart|onRetour: onRetour ?? () => routeur.go(Routes.tuteurAccueil)
-retour-en-dur|lib/features/paiements_recus/recevoir_paiements_page.dart|onRetour: () { final GoRouter routeur = GoRouter.of(context); if (routeur.canPop()) { routeur.pop(); } else { routeur.go(Routes.compte); } }
 retour-en-dur|lib/features/partage_offre/partage_offre_page.dart|onRetour: () => GoRouter.of(context).go(Routes.attente)
-retour-en-dur|lib/features/presentation_tuteur/demandes_presentation_page.dart|onRetour: () { final GoRouter? routeur = GoRouter.maybeOf(context); if (routeur == null) return; if (routeur.canPop()) { routeur.pop(); } else { routeur.go(Routes.tuteurAccueil); } }
-retour-en-dur|lib/features/priere_serveur/priere_enseignant_page.dart|onRetour: () { final GoRouter? routeur = GoRouter.maybeOf(context); if (routeur == null) return; if (routeur.canPop()) { routeur.pop(); } else { routeur.go(Routes.enseignantProfil); } }
 retour-en-dur|lib/features/recrutement/invitation_candidat_page.dart|onRetour: () { if (!widget.comptable) oublierInvitationEnCours(); GoRouter.of(context).go(Routes.inscriptionUsage); }
 retour-en-dur|lib/features/recrutement/signature_contrat_page.dart|onRetour: () => GoRouter.of(context).go(Routes.attente)
 retour-en-dur|lib/features/salle/salle_page.dart|onRetour: () { final String? groupe = widget.groupeId; GoRouter.of(context).go( groupe == null ? Routes.enseignantJournee : Routes.groupePour(groupe), ); }

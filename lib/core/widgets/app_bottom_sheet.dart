@@ -537,7 +537,10 @@ class AppBottomSheet extends StatefulWidget {
           child: constructeur(contexte),
         );
         if (pleinEcran) {
-          return Material(type: MaterialType.transparency, child: surface);
+          return _GardeGlissement(
+            toujours: true,
+            child: Material(type: MaterialType.transparency, child: surface),
+          );
         }
         return AppTransitions.zoomDeFenetre(
           contexte,
@@ -1610,9 +1613,14 @@ class _RetraitClavierEtat extends State<_RetraitClavier> {
 /// laisse la `PopScope` poser sa question. Sinon il ne participe pas et la
 /// feuille suit le doigt comme avant.
 class _GardeGlissement extends StatelessWidget {
-  const _GardeGlissement({required this.child});
+  const _GardeGlissement({required this.child, this.toujours = false});
 
   final Widget child;
+
+  /// NAV-FAMILLE-ENSEIGNANT (critere NAV-26) : la surface de lecture plein
+  /// ecran (`ouvrirLecture`) n'a pas le glissement de `BottomSheet` : le
+  /// glissement vers le bas la ferme, quelle que soit la route.
+  final bool toujours;
 
   /// Part de la hauteur a descendre pour fermer (`BottomSheet` : 0,5).
   static const double _seuilDescente = 0.5;
@@ -1624,14 +1632,16 @@ class _GardeGlissement extends StatelessWidget {
   Widget build(BuildContext context) {
     final ModalRoute<Object?>? route = ModalRoute.of(context);
     double descente = 0;
+    double tire = 0;
     return RawGestureDetector(
       behavior: HitTestBehavior.translucent,
       gestures: <Type, GestureRecognizerFactory>{
         _GlissementRetenu:
             GestureRecognizerFactoryWithHandlers<_GlissementRetenu>(
-              () => _GlissementRetenu(route),
+              () => _GlissementRetenu(route, toujours: toujours),
               (_GlissementRetenu r) => r
                 ..route = route
+                ..toujours = toujours
                 ..onStart = ((DragStartDetails _) => descente = 0)
                 ..onUpdate = ((DragUpdateDetails d) => descente += d.delta.dy)
                 ..onEnd = (DragEndDetails d) {
@@ -1647,19 +1657,55 @@ class _GardeGlissement extends StatelessWidget {
                 },
             ),
       },
-      child: child,
+      // NAV-FAMILLE-ENSEIGNANT (contrat de navigation §4, 11/12/2026) : le
+      // corps qui defile prenait le geste, et une feuille longue ne se
+      // fermait plus qu'en tirant sa poignee. Tirer vers le bas n'importe ou,
+      // contenu tout en haut (defilement a 0), ferme la feuille : memes
+      // seuils que le glissement de la poignee, par `maybePop` (une
+      // `PopScope` garde sa question).
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (ScrollNotification n) {
+          if (n.metrics.axis != Axis.vertical) return false;
+          final bool enHaut = n.metrics.pixels <= n.metrics.minScrollExtent;
+          if (n is ScrollStartNotification) {
+            tire = 0;
+          } else if (n is OverscrollNotification &&
+              n.dragDetails != null &&
+              enHaut) {
+            tire -= n.overscroll;
+          } else if (n is ScrollUpdateNotification &&
+              n.dragDetails != null &&
+              enHaut) {
+            // Physique a rebond (iOS) : le contenu passe sous 0.
+            tire -= n.scrollDelta ?? 0;
+          } else if (n is ScrollEndNotification) {
+            final double hauteur = context.size?.height ?? 0;
+            final double vitesse = n.dragDetails?.primaryVelocity ?? 0;
+            if (tire > 0 &&
+                ((hauteur > 0 && tire >= hauteur * _seuilDescente) ||
+                    vitesse > _vitesseGeste)) {
+              unawaited(Navigator.of(context).maybePop());
+            }
+            tire = 0;
+          }
+          return false;
+        },
+        child: child,
+      ),
     );
   }
 }
 
 class _GlissementRetenu extends VerticalDragGestureRecognizer {
-  _GlissementRetenu(this.route);
+  _GlissementRetenu(this.route, {this.toujours = false});
 
   ModalRoute<Object?>? route;
 
+  bool toujours;
+
   @override
   bool isPointerAllowed(PointerEvent event) =>
-      route?.popDisposition == RoutePopDisposition.doNotPop &&
+      (toujours || route?.popDisposition == RoutePopDisposition.doNotPop) &&
       super.isPointerAllowed(event);
 }
 

@@ -12,6 +12,7 @@ import '../../core/communications/modeles_communication.dart'
 import '../../core/gestion_eleves/rafraichir_session.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_palette.dart';
@@ -70,7 +71,8 @@ class NotificationsPage extends ConsumerWidget {
       // D-FUS-3 : seul le bandeau hors ligne des Communications.
       bandeauHorsLigne: const BandeauHorsLigneCommunication(),
       titre: t.notifications.titre,
-      onRetour: onRetour ?? () => routeur.go(Routes.tuteurAccueil),
+      onRetour:
+          onRetour ?? () => retourBureau(context, repli: Routes.tuteurAccueil),
       child: ColonneHistorique(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

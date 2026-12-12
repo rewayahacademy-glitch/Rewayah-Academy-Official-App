@@ -212,6 +212,10 @@ Future<GoRouter> monterRouteur(
   return routeur;
 }
 
-/// L'adresse courante du routeur, requete comprise.
+/// L'adresse courante du routeur, requete comprise : celle de la page du
+/// dessus, page empilee (`push`) comprise (NAV-FAMILLE-ENSEIGNANT).
 String lieu(GoRouter routeur) =>
-    routeur.routerDelegate.currentConfiguration.uri.toString();
+    (routeur.routerDelegate.currentConfiguration.isEmpty
+            ? routeur.routerDelegate.currentConfiguration.uri
+            : routeur.state.uri)
+        .toString();

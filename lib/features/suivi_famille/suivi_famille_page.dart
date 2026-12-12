@@ -15,6 +15,8 @@
 /// avant branchement) l'ecran d'OFFRES-FAM-1 reste en place, inchange.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -558,9 +560,11 @@ class _Cloture extends StatelessWidget {
             key: const ValueKey<String>('frise-cloture-rechoisir'),
             libelle: t.suiviFamille.close.choisirAutre(prenom: frise.prenom),
             alignerEnFin: true,
-            onPress: () =>
-                GoRouter.maybeOf(context)
-                    ?.go(Routes.parcoursPour(frise.eleveId)),
+            onPress: () => unawaited(
+              GoRouter.maybeOf(
+                context,
+              )?.push<void>(Routes.parcoursPour(frise.eleveId)),
+            ),
           ),
         ],
       ],
