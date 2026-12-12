@@ -25,10 +25,9 @@ import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
 import 'package:rewayah_academy/core/video/pre_vol.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
-import 'package:rewayah_academy/core/widgets/action_principale.dart';
+import 'package:rewayah_academy/core/widgets/setting_row.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle_enseignant/etagere_supports.dart';
-import 'package:rewayah_academy/features/salle_enseignant/partage_support.dart';
 import 'package:rewayah_academy/features/salle_seance/telephone_plein_ecran.dart';
 
 import '../support/harnais.dart';
@@ -192,7 +191,11 @@ Future<void> _parcoursPartage(
   // toucher de la page la ramene, comme pour la personne.
   Future<void> montrer() async {
     if (!telephone ||
-        find.byKey(CapsulePartage.cle).hitTestable().evaluate().isNotEmpty) {
+        find
+            .byKey(const ValueKey<String>('tiroir-geste-partage'))
+            .hitTestable()
+            .evaluate()
+            .isNotEmpty) {
       return;
     }
     await tester.tapAt(const Offset(10, 10));
@@ -206,7 +209,9 @@ Future<void> _parcoursPartage(
   // Le geste de la capsule, appele comme le ferait son bouton : au
   // telephone, la barre d'actions peut s'effacer entre deux captures.
   tester
-      .widget<ActionPrincipale>(find.byKey(CapsulePartage.cleGeste))
+      .widget<SettingRow>(
+        find.byKey(const ValueKey<String>('tiroir-geste-partage')),
+      )
       .onPress
       ?.call();
   await tester.pumpAndSettle();
@@ -216,7 +221,9 @@ Future<void> _parcoursPartage(
   // Le geste de la capsule, appele comme le ferait son bouton : au
   // telephone, la barre d'actions peut s'effacer entre deux captures.
   tester
-      .widget<ActionPrincipale>(find.byKey(CapsulePartage.cleGeste))
+      .widget<SettingRow>(
+        find.byKey(const ValueKey<String>('tiroir-geste-partage')),
+      )
       .onPress
       ?.call();
   await tester.pumpAndSettle();

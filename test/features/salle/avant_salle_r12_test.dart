@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/pause_seance/port_pause_seance.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart';
 import 'package:rewayah_academy/features/salle/avant_salle.dart';
 import 'package:rewayah_academy/features/salle/essai_materiel.dart';
@@ -87,6 +88,16 @@ Future<void> _toucher(WidgetTester tester, Finder f) async {
 
 const Key _cleCamera = ValueKey<String>('avant-salle-interrupteur-camera');
 const Key _cleMicro = ValueKey<String>('avant-salle-interrupteur-micro');
+
+/// La phrase de Praxis, lue dans le panneau de sa pancarte.
+String _replique(WidgetTester tester) => tester
+    .widget<Text>(
+      find.descendant(
+        of: find.byKey(ScenePause.cleReplique),
+        matching: find.byType(Text),
+      ),
+    )
+    .data!;
 
 void main() {
   setUpAll(() => LocaleSettings.setLocaleSync(AppLocale.fr));
@@ -356,18 +367,19 @@ void main() {
       expect(find.text(t.salle.scenePause.titre), findsOneWidget);
       expect(
         repliquesDePause(tutoie: false).map((Replique r) => r.phrase),
-        contains(tester.widget<Text>(find.byKey(ScenePause.cleReplique)).data),
+        contains(_replique(tester)),
       );
     });
 
     testWidgets('la replique tourne toutes les 20 s et ne se repete jamais '
         'deux fois de suite', (WidgetTester tester) async {
       await monterScene(tester, reste: const Duration(minutes: 10));
-      String lire() =>
-          tester.widget<Text>(find.byKey(ScenePause.cleReplique)).data!;
+      String lire() => _replique(tester);
       final List<String> vues = <String>[lire()];
       for (int i = 0; i < 8; i++) {
         await tester.pump(ScenePause.rythme);
+        // La pancarte retourne son panneau avant d'ecrire la nouvelle phrase.
+        await tester.pump(AppMouvement.retournementPancarte);
         vues.add(lire());
       }
       for (int i = 1; i < vues.length; i++) {
@@ -379,8 +391,10 @@ void main() {
     testWidgets('la derniere minute : « On revient dans une minute » ; le '
         'temps ecoule : la reprise est dite', (WidgetTester tester) async {
       await monterScene(tester, reste: const Duration(seconds: 50));
+      await tester.pump(AppMouvement.retournementPancarte);
       expect(find.text(t.salle.scenePause.derniereMinute), findsOneWidget);
       await monterScene(tester, reste: const Duration(seconds: -5));
+      await tester.pump(AppMouvement.retournementPancarte);
       expect(find.text(t.salle.scenePause.ecoule), findsOneWidget);
       expect(find.byKey(ScenePause.cleCompte), findsNothing);
     });
@@ -421,7 +435,7 @@ void main() {
       );
       expect(
         repliquesDePause(tutoie: true).map((Replique r) => r.phrase),
-        contains(tester.widget<Text>(find.byKey(ScenePause.cleReplique)).data),
+        contains(_replique(tester)),
       );
     });
 

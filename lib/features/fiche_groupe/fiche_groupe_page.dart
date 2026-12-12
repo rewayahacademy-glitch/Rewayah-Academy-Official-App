@@ -16,6 +16,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/billet_salle.dart';
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/cartes_classe.dart'
     show cartesClasseOuvertesProvider;
@@ -691,6 +692,7 @@ class _Seance extends ConsumerWidget {
           // Lot salle 3 : entree directe, sans page de preparation.
           preparation: false,
           groupeId: groupeId,
+          retour: cheminCourant(GoRouter.of(context)),
         ),
       );
 }
