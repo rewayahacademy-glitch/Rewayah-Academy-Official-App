@@ -143,8 +143,8 @@ void main() {
     // y est la seule entree active (COM-F-Q5).
     final List<(String, AppRole, Type, int?)>
     table = <(String, AppRole, Type, int?)>[
-      (Routes.tuteurMessages, AppRole.guardian, MessagesPage, 0),
-      (Routes.tuteurFilPour('f1'), AppRole.guardian, MessagesPage, 0),
+      (Routes.tuteurMessages, AppRole.guardian, MessagesPage, 1),
+      (Routes.tuteurFilPour('f1'), AppRole.guardian, MessagesPage, 1),
       // NAV-REFONTE (09/11/2026) : Messages est la troisieme destination
       // de l'enseignant (index 2), et non plus une pose de Classes.
       (Routes.enseignantMessages, AppRole.teacher, MessagesPage, 2),
