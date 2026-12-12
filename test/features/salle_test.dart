@@ -5848,9 +5848,14 @@ void main() {
         final Finder vignette = find.byKey(VignetteAimantee.cle);
         expect(vignette, findsOneWidget);
         final Rect avant = tester.getRect(vignette);
-        // Par defaut, en haut a droite (sens de lecture francais).
+        // Par defaut, a droite ; en portrait, en bas (SALLE-ELEVE : jamais
+        // sur l en-tete de la sourate) ; sur les cotes, en haut de la bande.
         expect(avant.center.dx, greaterThan(taille.width / 2));
-        expect(avant.center.dy, lessThan(taille.height / 2));
+        if (taille.width > taille.height) {
+          expect(avant.center.dy, lessThan(taille.height / 2));
+        } else {
+          expect(avant.center.dy, greaterThan(taille.height / 2));
+        }
         await tester.drag(
           vignette,
           Offset(-taille.width * 0.7, taille.height * 0.7),
@@ -5865,9 +5870,10 @@ void main() {
         } else {
           // SALLE-1B (T02) : en portrait la page se pose entre ses rangees ; les
           // coins du bas et de gauche tomberaient sur le texte ou la barre :
-          // la vignette reste dans la rangee du haut, a la fin.
+          // la vignette reste a la fin (a droite) ; SALLE-ELEVE : lachee en
+          // bas, elle reste en bas (depart), jamais sur le texte a gauche.
           expect(apres.center.dx, greaterThan(taille.width / 2));
-          expect(apres.center.dy, lessThan(taille.height / 4));
+          expect(apres.center.dy, greaterThan(taille.height / 2));
         }
       });
     }

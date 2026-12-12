@@ -21,6 +21,7 @@ import 'package:rewayah_academy/core/tc_observation/port_visite_observation.dart
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
+import 'package:rewayah_academy/features/salle_enseignant/page_coran_salle.dart';
 import 'package:rewayah_academy/features/tc_observation_ui/ouverture_observation.dart';
 import 'package:rewayah_academy/features/tc_observation_ui/panneau_observation_tuteur.dart';
 import 'package:rewayah_academy/features/tc_observation_ui/resultat_visite_page.dart';
@@ -176,6 +177,33 @@ Future<void> _quitter(WidgetTester tester) async {
 final r = t.tc.observation.resultat;
 
 void main() {
+  group('SALLE-ELEVE : le parent voit le support presente', () {
+    testWidgets('le Coran presente remplace le cadre vide', (
+      WidgetTester tester,
+    ) async {
+      final _Salle salle = await _entrerEnSalle(tester);
+      expect(
+        find.text(t.tc.observation.visite.supportIndisponible),
+        findsOneWidget,
+      );
+      salle.moteur.publierContenu(
+        ContenuPresente(
+          page: 42,
+          sourate: 2,
+          verset: 255,
+          presentePar: 'prof-1',
+          emisLe: DateTime.utc(2026, 12, 12, 17),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(PageCoranSalle), findsOneWidget);
+      expect(
+        find.text(t.tc.observation.visite.supportIndisponible),
+        findsNothing,
+      );
+    });
+  });
+
   group('Fin de visite, au format telephone (M5)', () {
     testWidgets('sortie volontaire, premiere visite : M5 avec les visites '
         'restantes relues aupres du serveur', (WidgetTester tester) async {

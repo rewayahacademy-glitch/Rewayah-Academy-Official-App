@@ -383,7 +383,9 @@
     "activerSon": "Activer le son",
     "vignette": {
       "ranger": "Ranger la vidéo {deNom}",
-      "montrer": "Montrer la vidéo {deNom}"
+      "montrer": "Montrer la vidéo {deNom}",
+      "prise": "Déplacer la vidéo {deNom}",
+      "indication": "Glissez la vidéo où vous voulez, ou vers le bord pour la ranger."
     },
     "reseau": {
       "bon": "Bon réseau",
@@ -1194,6 +1196,7 @@
       "aVousTitreTutoie": "C'est à toi de réciter",
       "aVous": "Votre enseignant vous demande de réciter\u00a0: ouvrez votre micro.",
       "aVousTutoie": "Ton enseignant te demande de réciter\u00a0: ouvre ton micro.",
+      "ouvrirMicro": "Ouvrir mon micro",
       "autreReciteTitre": "{prenom} récite",
       "autreRecite": "Votre micro est fermé le temps de sa récitation. Il vous sera rendu ensuite.",
       "autreReciteTutoie": "Ton micro est fermé le temps de sa récitation. Il te sera rendu ensuite.",

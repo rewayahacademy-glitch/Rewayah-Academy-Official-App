@@ -270,6 +270,16 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
               ? t.salle.gestes.aVousTitreTutoie
               : t.salle.gestes.aVousTitre,
           detail: tu ? t.salle.gestes.aVousTutoie : t.salle.gestes.aVous,
+          // SALLE-ELEVE : le geste demande est dans l'alerte, sans chercher
+          // le micro dans la barre. Le micro ne s'ouvre jamais de force :
+          // c'est l'eleve qui touche.
+          actions: <ActionAlerteChrono>[
+            ActionAlerteChrono(
+              libelle: t.salle.gestes.ouvrirMicro,
+              principale: true,
+              onPress: _ouvrirMonMicro,
+            ),
+          ],
         ),
       );
     } else {
@@ -284,6 +294,12 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
         ),
       );
     }
+  }
+
+  /// « Ouvrir mon micro » (alerte du tour de reciter). Un echec se dit dans
+  /// la salle par la barre du micro, qui reste la commande de reference.
+  void _ouvrirMonMicro() {
+    unawaited(_moteur.reglerMicro(actif: true).catchError((Object _) {}));
   }
 
   /// « Appeler » : l'eleve appele l'entend (sonnerie repetee) et le lit dans

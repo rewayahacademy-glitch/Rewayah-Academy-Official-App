@@ -764,7 +764,7 @@ class _CoucheAnnotationState extends ConsumerState<CoucheAnnotation> {
 /// L'epaisseur de base d'un trait, et son trace.
 abstract final class _Trace {
   /// Epaisseur de base d'un trait de stylet.
-  static const double epaisseurStylet = AppSpacing.xs / 2;
+  static const double epaisseurStylet = AppSpacing.xs * 0.75;
 
   /// TB-7a : sur une page fixe, l'epaisseur de base rapportee a la largeur
   /// de la page (§9) : [epaisseurStylet] sur une page de 400 points de

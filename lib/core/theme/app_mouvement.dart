@@ -337,6 +337,11 @@ abstract final class AppMouvement {
   /// recitation, appel envoye).
   static const Duration alerteChronoBreve = Duration(seconds: 4);
 
+  /// SALLE-ELEVE (directeur, 12/12/2026) : l'impulsion unique d'un signal a
+  /// l'arrivee (« C'est a vous de reciter ») : environ une seconde, une fois,
+  /// puis rien. Aucune sous mouvement reduit ([duree]).
+  static const Duration impulsionSignal = Duration(seconds: 1);
+
   /// DYNAMIQUE-CHRONO-2 : une arrivee (« +1 ») reste ce temps ; une autre
   /// arrivee pendant ce temps fait rouler le nombre (« +2 ») et le temps
   /// repart. SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : deux secondes,

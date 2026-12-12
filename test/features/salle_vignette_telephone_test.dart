@@ -23,6 +23,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/coran/service_coran.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/icons/app_icons.dart';
+import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/profil/service_profil_enseignant.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
@@ -91,8 +93,14 @@ PresenceParticipant _ligne(String id, String prenom, String role) =>
       entreLe: DateTime.now(),
     );
 
+/// SALLE-ELEVE : la memoire « indication deja vue » ; `null` : le stockage du
+/// harnais (illisible, donc aucune indication).
+StockagePreferences? _stockage;
+
 List<Override> _surcharges(FauxMoteurSalle moteur, FauxServiceVideo video) =>
     <Override>[
+      if (_stockage case final StockagePreferences s)
+        stockagePreferencesProvider.overrideWithValue(s),
       sourceSessionProvider.overrideWithValue(
         FausseSourceSession(
           const SessionState(
@@ -267,7 +275,6 @@ void main() {
   });
   tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
-
   testWidgets('390 : un glissement court ne range pas, la vignette revient '
       'a son coin', (WidgetTester tester) async {
     await _monter(tester);
@@ -297,6 +304,43 @@ void main() {
     expect(_languette, findsNothing);
   });
 
+  testWidgets(
+    '390 : la prise est visible ; l indication ne vient qu une fois',
+    (WidgetTester tester) async {
+      final StockagePreferencesMemoire memoire = StockagePreferencesMemoire();
+      _stockage = memoire;
+      addTearDown(() => _stockage = null);
+      await _monter(tester);
+      await tester.pump(const Duration(milliseconds: 300));
+      // La prise (six points) est sur la vignette, sans rien capter.
+      expect(
+        find.bySemanticsLabel(RegExp('Déplacer la vidéo')),
+        findsOneWidget,
+      );
+      expect(find.byIcon(AppIcons.poigneeDock.repos), findsOneWidget);
+      // Premiere fois : l'indication, puis elle est retenue.
+      expect(
+        find.byKey(const ValueKey<String>('vignette-indication')),
+        findsOneWidget,
+      );
+      expect(memoire.valeurs['salle-vignette-indication'], 'oui');
+    if (dossierCapture != null) {
+      await capturerVue(tester, 'vignette-prise-et-indication-390');
+    }
+      await tester.pump(const Duration(seconds: 9));
+      expect(
+        find.byKey(const ValueKey<String>('vignette-indication')),
+        findsNothing,
+      );
+      // Deuxieme ouverture : rien.
+      await _monter(tester);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        find.byKey(const ValueKey<String>('vignette-indication')),
+        findsNothing,
+      );
+    },
+  );
 
   testWidgets('390 : tirer la languette vers l interieur ramene la vignette ;'
       ' un tirage trop court la laisse rangee', (WidgetTester tester) async {
@@ -313,7 +357,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     _verifierRangee(tester, ecran, droite: true);
-    // Tirage franc : elle revient au coin du haut, a droite.
+    // Tirage franc : elle revient au coin de depart (SALLE-ELEVE : en bas, a
+    // droite).
     await tester.timedDrag(
       _languette,
       const Offset(-80, 0),
@@ -323,9 +368,8 @@ void main() {
     expect(_languette, findsNothing);
     final Rect r = tester.getRect(_vignette);
     expect(r.right, closeTo(ecran.width - AppSpacing.lg, 0.5));
-    expect(r.center.dy, lessThan(ecran.height / 2));
+    expect(r.center.dy, greaterThan(ecran.height / 2));
   });
-
 
   testWidgets('390 : l etat range reste pendant la seance (masquage a 3 s, '
       'camera eteinte puis rallumee)', (WidgetTester tester) async {
@@ -419,7 +463,6 @@ void main() {
     expect(_vignette, findsOneWidget);
     expect(tester.widget<LanguetteBord>(_poignee).focusNode!.hasFocus, isTrue);
   });
-
 
   // Tailles, themes et texte double : ranger puis rappeler, la languette
   // reste dans l'ecran et ne recouvre ni l'ile ni la pilule de l'appel.

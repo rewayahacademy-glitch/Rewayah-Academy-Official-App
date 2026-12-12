@@ -35,6 +35,8 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/passage_visages.dart';
+import '../../core/preferences/preferences_locales.dart'
+    show StockagePreferences, stockagePreferencesProvider;
 import '../../core/tc_outils/etat_outils.dart';
 import '../../core/tc_outils/port_dock_hote.dart' show OutilDock;
 import '../../core/theme/app_gabarit.dart';
@@ -1795,7 +1797,13 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       CoinVignette.hautFin,
                       CoinVignette.basDebut,
                     ]
-                  : const <CoinVignette>[CoinVignette.hautFin],
+                  // SALLE-ELEVE : au depart, en bas (au-dessus de la barre) :
+                  // ni l'en-tete de la sourate ni la premiere ligne ne sont
+                  // cachees ; le haut reste permis, au doigt.
+                  : const <CoinVignette>[
+                      CoinVignette.basFin,
+                      CoinVignette.hautFin,
+                    ],
               // Lot VIGNETTE-TELEPHONE : sur les cotes (ordinateur, paysage),
               // la languette vit au bord de la bande, hors de la page. En
               // Interface guidee (rangees), l'enfant garde toujours le visage
@@ -2067,11 +2075,46 @@ class _EtatVignetteAimantee extends State<VignetteAimantee>
   /// La taille de la scene (mesuree a chaque mise en page).
   Size _ecran = Size.zero;
 
+  /// SALLE-ELEVE : la cle de la memoire « indication deja vue ».
+  static const String _cleIndication = 'salle-vignette-indication';
+
+  /// Vrai pendant que l'indication de la premiere fois est montree.
+  bool _indication = false;
+  Timer? _finIndication;
+
+  /// La premiere fois seulement : dit que la video se deplace et se range.
+  /// Une panne du stockage ne casse rien (l'indication reviendra).
+  Future<void> _lireIndication() async {
+    if (!widget.rangeable) return;
+    try {
+      final StockagePreferences stockage = ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(stockagePreferencesProvider);
+      if (await stockage.lire(_cleIndication) != null || !mounted) return;
+      await stockage.ecrire(_cleIndication, 'oui');
+    } on Object {
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _indication = true);
+    _finIndication = Timer(AppMouvement.alerteChronoBreve * 2, () {
+      if (mounted) setState(() => _indication = false);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_lireIndication());
+  }
+
   final FocusNode _noeudPoignee = FocusNode(debugLabel: 'vignette-poignee');
   final FocusNode _noeudLanguette = FocusNode(debugLabel: 'vignette-languette');
 
   @override
   void dispose() {
+    _finIndication?.cancel();
     _ressort.dispose();
     _noeudPoignee.dispose();
     _noeudLanguette.dispose();
@@ -2087,7 +2130,9 @@ class _EtatVignetteAimantee extends State<VignetteAimantee>
       context,
     )?.readState(context, identifier: _cleStockage) as CoinVignette?;
     final List<CoinVignette>? permis = widget.coinsPermis;
-    if (permis == null) return lu ?? CoinVignette.hautFin;
+    // SALLE-ELEVE : sans coin impose, la vignette se pose en bas, jamais sur
+    // l'en-tete de la sourate ni sur la premiere ligne.
+    if (permis == null) return lu ?? CoinVignette.basFin;
     return lu != null && permis.contains(lu) ? lu : permis.first;
   }
 
@@ -2419,13 +2464,32 @@ class _EtatVignetteAimantee extends State<VignetteAimantee>
                           duree: AppMouvement.deplacementEntree,
                           alignement: Alignment.center,
                           echelle: AppMouvement.echelleVersIle,
-                          child: VignetteVideo(
-                            vue: widget.vue,
-                            largeur: widget.largeur,
+                          child: Stack(
+                            children: <Widget>[
+                              VignetteVideo(
+                                vue: widget.vue,
+                                largeur: widget.largeur,
+                              ),
+                              // SALLE-ELEVE : le geste se voit. La prise
+                              // ne capte rien : toute la vignette se glisse.
+                              PositionedDirectional(
+                                top: AppSpacing.xs,
+                                end: AppSpacing.xs,
+                                child: _PriseVignette(nom: nom),
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ),
+                  ),
+                if (_indication && r == null && auRepos)
+                  _IndicationVignette(
+                    place: place,
+                    largeur: widget.largeur,
+                    hauteur: _hauteur,
+                    ecran: _ecran,
+                    gauche: gauche,
                   ),
                 // La poignee, au bord de la vignette posee : la ranger d'un
                 // appui, sans glisser (WCAG 2.5.7) ; elle se glisse aussi.
@@ -3026,6 +3090,94 @@ class _PanneauCommandes extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// SALLE-ELEVE : la prise de la vignette (six points), toujours visible : la
+/// video se deplace et se range, et rien ne le disait.
+class _PriseVignette extends StatelessWidget {
+  const _PriseVignette({required this.nom});
+
+  final String nom;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    return IgnorePointer(
+      child: Semantics(
+        label: t.salle.vignette.prise(deNom: nom),
+        child: ExcludeSemantics(
+          child: DecoratedBox(
+            decoration: palette.coucheSalle.decoration(
+              borderRadius: AppRadius.arrondiSm,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.xs),
+              child: IconTheme(
+                data: IconThemeData(
+                  color: palette.coucheSalle.onBackground,
+                  size: AppSpacing.lg,
+                ),
+                child: Icon(AppIcons.poigneeDock.repos),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// SALLE-ELEVE : l'indication de la premiere fois, posee a cote de la
+/// vignette (jamais sur la page elle-meme plus que la vignette), une seule
+/// fois, puis elle disparait seule.
+class _IndicationVignette extends StatelessWidget {
+  const _IndicationVignette({
+    required this.place,
+    required this.largeur,
+    required this.hauteur,
+    required this.ecran,
+    required this.gauche,
+  });
+
+  final Offset place;
+  final double largeur;
+  final double hauteur;
+  final Size ecran;
+  final bool gauche;
+
+  /// La cle de l'indication (tests).
+  static const Key cle = ValueKey<String>('vignette-indication');
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final double l = math.min(ecran.width - 2 * AppSpacing.lg, 220);
+    final double x = gauche ? place.dx : math.max(0, place.dx + largeur - l);
+    final bool enBas = place.dy + hauteur / 2 > ecran.height / 2;
+    final Widget bulle = DecoratedBox(
+      key: cle,
+      decoration: palette.coucheSalle.decoration(
+        borderRadius: AppRadius.arrondiMd,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Text(
+          t.salle.vignette.indication,
+          style: palette.coucheSalle.applyTo(
+            Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
+          ),
+        ),
+      ),
+    );
+    final bool ltr = Directionality.of(context) == TextDirection.ltr;
+    return PositionedDirectional(
+      start: ltr ? x : ecran.width - x - l,
+      width: l,
+      top: enBas ? null : place.dy + hauteur + AppSpacing.sm,
+      bottom: enBas ? ecran.height - place.dy + AppSpacing.sm : null,
+      child: IgnorePointer(child: bulle),
     );
   }
 }

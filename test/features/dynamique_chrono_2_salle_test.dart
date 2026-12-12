@@ -165,7 +165,10 @@ void _verifierRienSousLaBarre(WidgetTester tester, String cas) {
   // grille) : ni sous la barre, ni sur la ligne d'etat.
   final List<Finder> rects = <Finder>[
     depliee,
-    find.byKey(LigneEtatSalle.cle),
+    // SALLE-ELEVE : pendant la pause, la ligne n'a rien a dire et n'est pas
+    // posee.
+    if (find.byKey(LigneEtatSalle.cle).evaluate().isNotEmpty)
+      find.byKey(LigneEtatSalle.cle),
     for (int k = 0; k < find.byType(CadreVisage).evaluate().length; k++)
       find.byType(CadreVisage).at(k),
   ];

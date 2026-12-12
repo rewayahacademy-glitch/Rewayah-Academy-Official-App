@@ -383,7 +383,9 @@
     "activerSon": "Turn on sound",
     "vignette": {
       "ranger": "Put away {deNom}'s video",
-      "montrer": "Show {deNom}'s video"
+      "montrer": "Show {deNom}'s video",
+      "prise": "Move the video of {deNom}",
+      "indication": "Drag the video anywhere, or to the edge to put it away."
     },
     "reseau": {
       "bon": "Good network",
@@ -1194,6 +1196,7 @@
       "aVousTitreTutoie": "It's your turn to recite",
       "aVous": "Your teacher is asking you to recite: open your microphone.",
       "aVousTutoie": "Your teacher is asking you to recite: open your microphone.",
+      "ouvrirMicro": "Open my microphone",
       "autreReciteTitre": "{prenom} is reciting",
       "autreRecite": "Your microphone is off while they recite. It will be given back afterwards.",
       "autreReciteTutoie": "Your microphone is off while they recite. It will be given back afterwards.",

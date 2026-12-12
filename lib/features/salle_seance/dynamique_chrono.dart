@@ -38,8 +38,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/i18n/strings.g.dart';
+import '../../core/pause_seance/port_pause_seance.dart' show StatutPause;
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_elevation.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
@@ -55,7 +57,7 @@ import 'chrono_salle.dart';
 import 'marque_chrono.dart';
 import 'media_salle.dart';
 import 'mention_seance.dart';
-import 'pilote_dynamique.dart' show PiloteDynamique;
+import 'pilote_dynamique.dart' show PiloteDynamique, groupeRecitation;
 import 'temoin_micro.dart';
 import 'vue_seance.dart';
 import 'zone_protegee.dart';
@@ -515,75 +517,80 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
           key: ValueKey<String>('alerte-${a.id}'),
           container: true,
           liveRegion: true,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.xs,
-            children: <Widget>[
-              // Le nombre et le titre se lisent ensemble (« +2 eleves entrent
-              // dans la salle ») : les chiffres roulants seuls seraient lus
-              // caractere par caractere.
-              Semantics(
-                label: nombre == null ? null : '$nombre ${a.titre}',
-                child: ExcludeSemantics(
-                  excluding: compte != null,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      if (nombre != null) ...<Widget>[
-                        ChiffresRoulants(
-                          key: DynamiqueChrono.cleCompte,
-                          texte: nombre,
-                          style: titre,
+          child: _ImpulsionUnique(
+            // SALLE-ELEVE : un signal qui demande un geste (le tour de
+            // reciter) s'annonce par une impulsion, une seule.
+            active: a.groupe == groupeRecitation && a.actions.isNotEmpty,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpacing.xs,
+              children: <Widget>[
+                // Le nombre et le titre se lisent ensemble (« +2 eleves entrent
+                // dans la salle ») : les chiffres roulants seuls seraient lus
+                // caractere par caractere.
+                Semantics(
+                  label: nombre == null ? null : '$nombre ${a.titre}',
+                  child: ExcludeSemantics(
+                    excluding: compte != null,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        if (nombre != null) ...<Widget>[
+                          ChiffresRoulants(
+                            key: DynamiqueChrono.cleCompte,
+                            texte: nombre,
+                            style: titre,
+                          ),
+                          Ecart.hSm,
+                        ],
+                        Flexible(
+                          child: Text(
+                            a.titre,
+                            style: titre,
+                            // SALLE-L14-L15 : dans la colonne de l'ordinateur,
+                            // une ligne (la place de la tete est comptee ; le
+                            // lecteur d'ecran lit la phrase entiere).
+                            maxLines: widget.enPlace ? 1 : null,
+                            overflow: widget.enPlace
+                                ? TextOverflow.ellipsis
+                                : null,
+                          ),
                         ),
-                        Ecart.hSm,
                       ],
-                      Flexible(
-                        child: Text(
-                          a.titre,
-                          style: titre,
-                          // SALLE-L14-L15 : dans la colonne de l'ordinateur,
-                          // une ligne (la place de la tete est comptee ; le
-                          // lecteur d'ecran lit la phrase entiere).
-                          maxLines: widget.enPlace ? 1 : null,
-                          overflow: widget.enPlace
-                              ? TextOverflow.ellipsis
-                              : null,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              // SALLE-L14-L15 : la phrase de detail (« 3 eleves dans la
-              // salle ») au telephone et a la tablette ; dans la colonne de
-              // l'ordinateur, le panneau Eleves le dit deja (pastille).
-              if (a.detail case final String detail
-                  when !widget.enPlace || a.actions.isNotEmpty)
-                Text(detail, style: style),
-              if (a.actions.isNotEmpty)
-                Wrap(
-                  spacing: AppSpacing.md,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: <Widget>[
-                    for (final ActionAlerteChrono action in a.actions)
-                      action.principale
-                          ? ActionPrincipale(
-                              libelle: action.libelle,
-                              compacte: true,
-                              pleineLargeur: false,
-                              onPress: () => choisir(action),
-                            )
-                          : LienFleche(
-                              libelle: action.libelle,
-                              fleche: false,
-                              onPress: () => choisir(action),
-                            ),
-                  ],
-                ),
-            ],
+                // SALLE-L14-L15 : la phrase de detail (« 3 eleves dans la
+                // salle ») au telephone et a la tablette ; dans la colonne de
+                // l'ordinateur, le panneau Eleves le dit deja (pastille).
+                if (a.detail case final String detail
+                    when !widget.enPlace || a.actions.isNotEmpty)
+                  Text(detail, style: style),
+                if (a.actions.isNotEmpty)
+                  Wrap(
+                    spacing: AppSpacing.md,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[
+                      for (final ActionAlerteChrono action in a.actions)
+                        action.principale
+                            ? ActionPrincipale(
+                                libelle: action.libelle,
+                                compacte: true,
+                                pleineLargeur: false,
+                                onPress: () => choisir(action),
+                              )
+                            : LienFleche(
+                                libelle: action.libelle,
+                                fleche: false,
+                                onPress: () => choisir(action),
+                              ),
+                    ],
+                  ),
+              ],
+            ),
           ),
         ),
       );
@@ -667,7 +674,10 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     // (sans depli au toucher) deplie la barre sur toute la largeur, avec la
     // meme marge des deux cotes ; le detail au toucher garde sa largeur.
     double? pleine;
-    if (parDessus && alerte != null && !_deplie) {
+    if (parDessus &&
+        alerte != null &&
+        !_deplie &&
+        MediaQuery.sizeOf(context).width < AppGabarit.seuilEtendu) {
       final RenderObject? rendu = context.findRenderObject();
       if (rendu is RenderBox && rendu.hasSize && rendu.attached) {
         final double ecran = MediaQuery.sizeOf(context).width;
@@ -776,6 +786,12 @@ class LigneEtatSalle extends StatelessWidget {
     return enSalle ? t.presence.presente : vue.texteConnexion;
   }
 
+  /// La ligne a-t-elle quelque chose a dire ? Sinon elle n'est pas posee
+  /// (SALLE-ELEVE : pendant la pause, ni mention ni pastille vide).
+  static bool aDire(VueSeance vue) =>
+      !(vue.connexion.etablie && !vue.reseauADire) ||
+      (vue.texteMention != null && vue.pause?.statut != StatutPause.enCours);
+
   @override
   Widget build(BuildContext context) {
     final String mot = motDe(context, vue);
@@ -808,7 +824,9 @@ class LigneEtatSalle extends StatelessWidget {
               ),
             ),
           ),
-        if (vue.texteMention != null)
+        // SALLE-ELEVE : pendant la pause, la mention n'a rien a dire.
+        if (vue.texteMention != null &&
+            vue.pause?.statut != StatutPause.enCours)
           MentionSeance(vue: vue, lienSousLaLigne: false),
       ],
     );
@@ -853,29 +871,41 @@ class ZoneChrono extends StatelessWidget {
   /// La cle de la zone (tests de geometrie).
   static const Key cle = ValueKey<String>('zone-chrono');
 
+  /// SALLE-ELEVE (directeur, 12/12/2026 : « interdit dans toute
+  /// l'application » : un bandeau etire sur toute la largeur) : des 840
+  /// points, la zone ne depasse pas cette largeur, a sa place.
+  static const double plafondOrdinateur = 480;
+
   @override
-  Widget build(BuildContext context) => ZoneProtegee(
-    // FERMETURE-15 (D) : le chrono n'est jamais recouvert par la couche de
-    // fin de seance.
-    child: SizedBox(
-      key: cle,
-      width: largeur,
-      // DYNAMIQUE-CHRONO-2 : la barre pose elle-meme la ligne d'etat apres
-      // elle, pour la faire descendre sous elle quand elle se deplie
-      // par-dessus (la mention reste lisible).
-      child: DynamiqueChrono(
-        vue: vue,
-        largeurMax: largeur,
-        cle: cleBarre,
-        avecChrono: avecChrono,
-        onPause: onPause,
-        onEtatChrono: onEtatChrono,
-        microOuvert: microOuvert,
-        enPlace: enPlace,
-        ligne: avecLigneEtat ? LigneEtatSalle(vue: vue) : null,
+  Widget build(BuildContext context) {
+    final double l = MediaQuery.sizeOf(context).width >= AppGabarit.seuilEtendu
+        ? math.min(largeur, plafondOrdinateur)
+        : largeur;
+    return ZoneProtegee(
+      // FERMETURE-15 (D) : le chrono n'est jamais recouvert par la couche de
+      // fin de seance.
+      child: SizedBox(
+        key: cle,
+        width: l,
+        // DYNAMIQUE-CHRONO-2 : la barre pose elle-meme la ligne d'etat apres
+        // elle, pour la faire descendre sous elle quand elle se deplie
+        // par-dessus (la mention reste lisible).
+        child: DynamiqueChrono(
+          vue: vue,
+          largeurMax: l,
+          cle: cleBarre,
+          avecChrono: avecChrono,
+          onPause: onPause,
+          onEtatChrono: onEtatChrono,
+          microOuvert: microOuvert,
+          enPlace: enPlace,
+          ligne: avecLigneEtat && LigneEtatSalle.aDire(vue)
+              ? LigneEtatSalle(vue: vue)
+              : null,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// DYNAMIQUE-CHRONO-2 (relecture du 13/11/2026 : « la barre depliee, la
@@ -903,6 +933,40 @@ class CacheSousDynamique extends StatelessWidget {
       builder: (BuildContext _, bool cache, Widget? enfant) =>
           Offstage(offstage: cache, child: enfant),
       child: child,
+    );
+  }
+}
+
+/// SALLE-ELEVE (directeur, 12/12/2026 : « pas des effets continus, pour
+/// permettre la concentration ; ca doit juste servir a signaler ») : une seule
+/// impulsion, d'environ une seconde, a l'arrivee de [child] ; puis plus rien.
+/// Sous « reduire les animations », aucune impulsion.
+class _ImpulsionUnique extends StatelessWidget {
+  const _ImpulsionUnique({required this.active, required this.child});
+
+  final bool active;
+  final Widget child;
+
+  /// La cle de l'impulsion (tests).
+  static const Key cle = ValueKey<String>('impulsion-signal');
+
+  @override
+  Widget build(BuildContext context) {
+    final Duration duree = AppMouvement.duree(
+      context,
+      AppMouvement.impulsionSignal,
+    );
+    if (!active || duree == Duration.zero) return child;
+    return TweenAnimationBuilder<double>(
+      key: cle,
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: duree,
+      child: child,
+      builder: (BuildContext _, double t, Widget? enfant) => Transform.scale(
+        scale: 1 + 0.06 * math.sin(math.pi * t),
+        alignment: AlignmentDirectional.centerStart,
+        child: enfant,
+      ),
     );
   }
 }
