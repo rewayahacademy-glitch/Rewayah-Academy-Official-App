@@ -258,7 +258,15 @@ const String _phase = String.fromEnvironment('PHASE', defaultValue: 'apres');
 /// la (avant ce lot : l'ile, qui portait aussi le mot d'etat).
 // SALLE-1B : plus de mot « En ligne » ; la ligne ne dit que ce qui ne va pas
 // (et la mention de controle).
-final Finder _ile = find.byKey(TelephonePleinEcran.cleRangeeChrono);
+//
+// SALLE-UN-SEUL-CORPS (11/12/2026) : devant une page, l'ile flotte et
+// s'efface avec les commandes ; la ligne de la mention et du mot d'etat
+// garde sa place en haut, toujours visible.
+final Finder _ile = find.byWidgetPredicate(
+  (Widget w) =>
+      w.key == TelephonePleinEcran.cleRangeeChrono ||
+      w.key == cleLigneMentionSalle,
+);
 
 /// GRILLE-COMMANDES : la barre de l'enseignant, la seule.
 final Finder _dock = find.byKey(BarreCommandesTelephone.cle);

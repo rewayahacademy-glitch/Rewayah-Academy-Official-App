@@ -7143,8 +7143,8 @@ class Traductions$salle$etagere$fr {
 
 	late final Traductions$salle$etagere$coranCouverture$fr coranCouverture = Traductions$salle$etagere$coranCouverture$fr.internal(_root);
 
-	/// fr: 'Touchez un document : il s'ouvre pour vous seul. Partagez-le ensuite avec la classe.'
-	String get intro => 'Touchez un document : il s\'ouvre pour vous seul. Partagez-le ensuite avec la classe.';
+	/// fr: 'Touchez un document : il s'ouvre et la classe le voit.'
+	String get intro => 'Touchez un document : il s\'ouvre et la classe le voit.';
 
 	/// fr: 'La classe s'était arrêtée page {page}.'
 	String reprise({required Object page}) => 'La classe s\'était arrêtée page ${page}.';
@@ -7187,8 +7187,8 @@ class Traductions$salle$etagere$fr {
 
 	late final Traductions$salle$etagere$demo$fr demo = Traductions$salle$etagere$demo$fr.internal(_root);
 
-	/// fr: 'Ouvrir {titre} pour vous seul'
-	String ouvrirPourSoi({required Object titre}) => 'Ouvrir ${titre} pour vous seul';
+	/// fr: 'Ouvrir {titre} et le partager avec la classe'
+	String ouvrirPourSoi({required Object titre}) => 'Ouvrir ${titre} et le partager avec la classe';
 
 	/// fr: 'Reprendre : {titre}'
 	String dernierTitre({required Object titre}) => 'Reprendre : ${titre}';
@@ -7199,8 +7199,11 @@ class Traductions$salle$etagere$fr {
 	/// fr: 'Ouvrir'
 	String get ouvrir => 'Ouvrir';
 
-	/// fr: 'Ouvrir {titre} pour vous seul, à la page {page}'
-	String ouvrirSemantique({required Object titre, required Object page}) => 'Ouvrir ${titre} pour vous seul, à la page ${page}';
+	/// fr: 'Ouvrir {titre} et le partager avec la classe, à la page {page}'
+	String ouvrirSemantique({required Object titre, required Object page}) => 'Ouvrir ${titre} et le partager avec la classe, à la page ${page}';
+
+	/// fr: 'En cours'
+	String get enCours => 'En cours';
 }
 
 // Path: salle.partage
@@ -71572,7 +71575,7 @@ extension on Traductions {
 			'salle.etagere.etape' => ({required Object numero}) => 'Étape ${numero}',
 			'salle.etagere.coranCouverture.titre' => 'القرآن الكريم',
 			'salle.etagere.coranCouverture.edition' => 'مصحف المدينة',
-			'salle.etagere.intro' => 'Touchez un document : il s\'ouvre pour vous seul. Partagez-le ensuite avec la classe.',
+			'salle.etagere.intro' => 'Touchez un document : il s\'ouvre et la classe le voit.',
 			'salle.etagere.reprise' => ({required Object page}) => 'La classe s\'était arrêtée page ${page}.',
 			'salle.etagere.jamaisOuvert' => 'Pas encore ouvert dans cette classe.',
 			'salle.etagere.nonOuvrable' => 'Ce document ne s\'ouvre pas encore dans la salle. La direction prépare son contenu.',
@@ -71592,11 +71595,12 @@ extension on Traductions {
 			'salle.etagere.demo.voyellesDetail' => 'Étape 2 des bases, jusqu\'à la chadda. Pages à définir.',
 			'salle.etagere.demo.priere' => 'Les paroles de la prière',
 			'salle.etagere.demo.priereDetail' => 'Matière secondaire. Illustrations à valider.',
-			'salle.etagere.ouvrirPourSoi' => ({required Object titre}) => 'Ouvrir ${titre} pour vous seul',
+			'salle.etagere.ouvrirPourSoi' => ({required Object titre}) => 'Ouvrir ${titre} et le partager avec la classe',
 			'salle.etagere.dernierTitre' => ({required Object titre}) => 'Reprendre : ${titre}',
 			'salle.etagere.classeVoit' => ({required Object page}) => 'La classe voit la page ${page}.',
 			'salle.etagere.ouvrir' => 'Ouvrir',
-			'salle.etagere.ouvrirSemantique' => ({required Object titre, required Object page}) => 'Ouvrir ${titre} pour vous seul, à la page ${page}',
+			'salle.etagere.ouvrirSemantique' => ({required Object titre, required Object page}) => 'Ouvrir ${titre} et le partager avec la classe, à la page ${page}',
+			'salle.etagere.enCours' => 'En cours',
 			'salle.partage.pourMoiSeul' => 'Vous seul voyez la page',
 			'salle.partage.envoi' => 'Partage en cours…',
 			'salle.partage.partage' => ({required Object page}) => 'La classe voit la page ${page}',

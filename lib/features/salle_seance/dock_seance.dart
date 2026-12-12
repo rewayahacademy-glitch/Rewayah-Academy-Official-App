@@ -209,9 +209,11 @@ double diametreBoutonAppel(BuildContext context) =>
 /// Un bouton de la pilule d'appel : rond, icone seule, rempli selon son etat
 /// (standard Meet). Le dessin vit dans [BoutonIcone] (forme `appel`, core).
 ///
-/// [bascule] renseigne : c'est une bascule (micro, camera, tableau) ; eteinte,
-/// elle passe au violet de marque ([TonAppel.coupe]) ; active, sombre
-/// neutre ([TonAppel.actif]), le tableau compris. [libelle] (l'etat, « Micro coupé ») est
+/// [bascule] renseigne : c'est une bascule (micro, camera, tableau) ;
+/// SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : le fond de la barre dans
+/// tous les etats ; ouverte, le signe vivant ([TemoinBoutonMicro]) ; fermee,
+/// l'icone barree seule ([TonAppel.coupe]) ; le rouge reste a Quitter.
+/// [libelle] (l'etat, « Micro coupé ») est
 /// l'infobulle ; le lecteur d'ecran lit l'acte puis l'etat.
 class BoutonAppel extends StatelessWidget {
   const BoutonAppel({
@@ -231,13 +233,8 @@ class BoutonAppel extends StatelessWidget {
     this.ouvert,
     this.iconePleine = false,
     this.raccourci,
-    this.eteintEnRouge = false,
     super.key,
   });
-
-  /// SALLE-1B (T04) : eteinte, la bascule prend le rouge d'alerte (la camera) ;
-  /// sinon le violet de fermeture (le micro, le tableau).
-  final bool eteintEnRouge;
 
   /// BARRE-ORDINATEUR (directeur, 11/11/2026), tuile nommee seulement : un
   /// panneau ouvert ou le tableau montre ([TonTuileSalle.ouvert], un trait
@@ -304,9 +301,10 @@ class BoutonAppel extends StatelessWidget {
       // Un panneau ou un outil n'est jamais « coupe » : retenu, il prend
       // l'aplat lilas de la tuile ; sinon, la tuile au repos.
       _ when retenu != null => TonAppel.actif,
-      false when eteintEnRouge => TonAppel.eteint,
       false => TonAppel.coupe,
-      _ => TonAppel.actif,
+      // SALLE-UN-SEUL-CORPS : ouverte, le fond de la barre ; le signe vivant
+      // est pose par-dessus ([TemoinBoutonMicro]).
+      true || null => TonAppel.actif,
     };
     final String semantique = libelleSemantique ?? libelle;
     final String lu = bascule != null && semantique != libelle
@@ -327,8 +325,7 @@ class BoutonAppel extends StatelessWidget {
             : t.salle.barre.infobulle(etat: libelle, touche: touche),
         ton: switch (ton) {
           TonAppel.quitter => TonTuileSalle.quitter,
-          TonAppel.coupe => TonTuileSalle.coupe,
-          TonAppel.eteint => TonTuileSalle.eteint,
+          TonAppel.coupe || TonAppel.eteint => TonTuileSalle.coupe,
           _ when retenu ?? false => TonTuileSalle.retenu,
           _ when ouvert ?? false => TonTuileSalle.ouvert,
           _ => TonTuileSalle.repos,
@@ -470,10 +467,9 @@ class DockSeance extends StatelessWidget {
       case CommandeDock.camera:
         final VoidCallback? camera = actions.onCamera;
         if (camera == null) return null;
-        return BoutonAppel(
+        final Widget boutonCamera = BoutonAppel(
           icone: (cameraAllumee ? AppIcons.camera : AppIcons.cameraCoupee),
           bascule: cameraAllumee,
-          eteintEnRouge: true,
           // Le mot d'etat sous l'icone (ETATS-BTN-1) ; la reconnexion garde
           // le nom de la commande, qu'elle dit indisponible.
           libelle: cameraAllumee
@@ -507,6 +503,15 @@ class DockSeance extends StatelessWidget {
           raccourci: nommee && raccourcis && cameraAllumee ? 'V' : null,
           onPress: camera,
         );
+        // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : la camera allumee
+        // porte le meme signe que le micro ouvert (la pastille ; sans voix).
+        return cameraAllumee
+            ? TemoinBoutonMicro(
+                rond: !_nommee,
+                voix: false,
+                child: boutonCamera,
+              )
+            : boutonCamera;
       case CommandeDock.agrandir:
         final VoidCallback? agrandir = actions.onAgrandir;
         if (agrandir == null) return null;
@@ -681,31 +686,34 @@ class DockSeance extends StatelessWidget {
       // Fiche 1, ligne 4 : la pilule sombre de l'appel, les disques nommes
       // centres ; texte agrandi, elle passe sur deux rangees.
       // Pilote C2 : la pilule sombre dans les deux themes, disques clairs.
-      return CoucheSalle(
-        child: Center(
-          heightFactor: 1,
-          child: DecoratedBox(
-            key: const ValueKey<String>('dock-seance'),
-            decoration: palette.coucheSalle.decoration(
-              borderRadius: AppRadius.arrondiLg,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: SurfaceTuilesSalle(
-                surface: palette.coucheSalle,
-                rond: true,
-                // Ligne 14 : a 320 en texte x2, les noms se reduisent a
-                // l'icone, jamais les disques.
-                sansNom:
-                    MediaQuery.sizeOf(context).width < 360 &&
-                    MediaQuery.textScalerOf(context).scale(1) > 1.5,
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.start,
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: boutons,
-                ),
+      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : la pilule prend la
+      // surface du theme courant (claire ou sombre), plus de couche sombre
+      // imposee.
+      return Center(
+        heightFactor: 1,
+        child: DecoratedBox(
+          key: const ValueKey<String>('dock-seance'),
+          decoration: palette.surfaceRaised.decoration(
+            borderRadius: AppRadius.arrondiLg,
+            side: palette.borderHairline.asBorderSide(),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: SurfaceTuilesSalle(
+              surface: palette.surfaceRaised,
+              rond: true,
+              marge: AppSpacing.sm,
+              // Ligne 14 : a 320 en texte x2, les noms se reduisent a
+              // l'icone, jamais les disques.
+              sansNom:
+                  MediaQuery.sizeOf(context).width < 360 &&
+                  MediaQuery.textScalerOf(context).scale(1) > 1.5,
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.start,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: boutons,
               ),
             ),
           ),
@@ -937,7 +945,8 @@ class _BoutonMicroState extends State<_BoutonMicro> {
           ) ??
           (ouvert ? t.salle.fermerMicro : t.salle.ouvrirMicro),
       actif: vue.commandesPublicationActives,
-      fond: colore ? FondBoutonAppel.succes : FondBoutonAppel.surface,
+      // SALLE-UN-SEUL-CORPS : plus de vert ; ouvert, le violet de marque.
+      fond: FondBoutonAppel.surface,
       nom: ouvert ? widget.nom : widget.nomCoupe ?? widget.nom,
       raccourci: widget.raccourci,
       onPress: vue.microBloque ? _ouvrirFeuille : widget.onMicro,
@@ -957,7 +966,16 @@ class _BoutonMicroState extends State<_BoutonMicro> {
 /// seule ; la pastille n'est pas lue (elle redirait le meme etat).
 class TemoinBoutonMicro extends StatelessWidget {
   /// Pose le temoin sur [child] ; [rond] : le bouton est un disque (anneau).
-  const TemoinBoutonMicro({required this.child, this.rond = true, super.key});
+  const TemoinBoutonMicro({
+    required this.child,
+    this.rond = true,
+    this.voix = true,
+    super.key,
+  });
+
+  /// SALLE-UN-SEUL-CORPS : faux pour la camera allumee : la meme pastille,
+  /// barres au repos, sans anneau (rien a entendre).
+  final bool voix;
 
   /// Le bouton Micro.
   final Widget child;
@@ -968,6 +986,9 @@ class TemoinBoutonMicro extends StatelessWidget {
   /// La pastille des barres (tests).
   static const Key clePastille = ValueKey<String>('bouton-micro-voix');
 
+  /// SALLE-UN-SEUL-CORPS : la meme pastille sur la camera allumee (tests).
+  static const Key clePastilleCamera = ValueKey<String>('bouton-camera-signe');
+
   /// L'anneau de la voix (tests).
   static const Key cleAnneau = ValueKey<String>('bouton-micro-anneau');
 
@@ -975,58 +996,58 @@ class TemoinBoutonMicro extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final Duration duree = AppMouvement.duree(context, AppMouvement.apparition);
-    return VoixLocale(
-      builder: (BuildContext _, bool parle) => Stack(
-        clipBehavior: Clip.none,
-        children: <Widget>[
-          child,
-          if (rond)
-            PositionedDirectional(
-              start: -AppSpacing.xs,
-              top: -AppSpacing.xs,
-              end: -AppSpacing.xs,
-              bottom: -AppSpacing.xs,
-              child: IgnorePointer(
-                child: AnimatedOpacity(
-                  key: cleAnneau,
-                  opacity: parle ? 1 : 0,
-                  duration: duree,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: palette.surfaceSuccess.background,
-                        width: 2,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+    Widget temoin(bool parle) => Stack(
+      clipBehavior: Clip.none,
+      children: <Widget>[
+        child,
+        if (rond && voix)
           PositionedDirectional(
+            start: -AppSpacing.xs,
             top: -AppSpacing.xs,
             end: -AppSpacing.xs,
+            bottom: -AppSpacing.xs,
             child: IgnorePointer(
-              child: ExcludeSemantics(
+              child: AnimatedOpacity(
+                key: cleAnneau,
+                opacity: parle ? 1 : 0,
+                duration: duree,
                 child: DecoratedBox(
-                  key: clePastille,
-                  decoration: palette.surfaceSuccess.decoration(
-                    borderRadius: AppRadius.arrondiFull,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.xs),
-                    child: BarresVoix(
-                      couleur: palette.surfaceSuccess.onBackground,
-                      parle: parle,
-                      hauteur: AppSpacing.sm,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: palette.surfaceSuccess.background,
+                      width: 2,
                     ),
                   ),
                 ),
               ),
             ),
           ),
-        ],
-      ),
+        PositionedDirectional(
+          top: -AppSpacing.xs,
+          end: -AppSpacing.xs,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: DecoratedBox(
+                key: voix ? clePastille : clePastilleCamera,
+                decoration: palette.surfaceSuccess.decoration(
+                  borderRadius: AppRadius.arrondiFull,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xs),
+                  child: BarresVoix(
+                    couleur: palette.surfaceSuccess.onBackground,
+                    parle: parle,
+                    hauteur: AppSpacing.sm,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
+    if (!voix) return temoin(false);
+    return VoixLocale(builder: (BuildContext _, bool parle) => temoin(parle));
   }
 }

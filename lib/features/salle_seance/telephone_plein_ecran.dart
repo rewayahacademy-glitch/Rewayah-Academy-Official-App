@@ -45,7 +45,6 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/languette_bord.dart';
-import '../salle_enseignant/partage_support.dart';
 import '../tc_mushaf/fleches_page_mushaf.dart';
 import '../tc_mushaf/page_madina_15.dart' show ratioHauteurPageMadina15;
 import 'actions_seance.dart';
@@ -57,6 +56,7 @@ import 'glisser_page.dart';
 import 'media_salle.dart';
 import 'palette_tableau.dart';
 import 'panneau_seance.dart' show largeurPanneauSeance;
+import 'pilote_dynamique.dart' show PiloteDynamique;
 import 'salle_seance.dart' show BandeauSecours, EtatLocalSeance;
 import 'surface_page_fixe.dart';
 import 'telephone_enseignant.dart';
@@ -181,6 +181,14 @@ Size boitePageAvecFleches(
       : large;
 }
 
+/// SALLE-UN-SEUL-CORPS (arbitrage du pilote du 11/12/2026) : la hauteur de
+/// la ligne de la mention permanente posee en haut de la page (16 au plus).
+const double hauteurMentionSalle = AppSpacing.lg;
+
+/// SALLE-UN-SEUL-CORPS : la cle de la ligne de la mention permanente
+/// (tests).
+const Key cleLigneMentionSalle = ValueKey<String>('ligne-mention-salle');
+
 /// La vignette flottante du telephone (≈ 96 de large).
 const double largeurVignetteTelephone = AppSpacing.respiration * 1.5;
 
@@ -220,11 +228,13 @@ const Key cleRecitantBande = ValueKey<String>('bande-cadre-recitant');
 ///   (DYNAMIQUE-CHRONO-1, 12/11/2026 : plus rien n'est pose dessus au
 ///   repos) ; au toucher, la pilule de l'appel, la vignette et le zoom
 ///   passent par-dessus et s'effacent au delai de [CommandesMasquables].
-/// - **Haut et bas** (Interface guidee en portrait : un enfant voit toujours
-///   ses boutons) : la vignette et le zoom sur une rangee en haut (la
-///   Dynamique chrono a sa rangee au-dessus, DYNAMIQUE-CHRONO-1) ; les
-///   commandes de l'appel en bas ; la page prend la place libre entre les
-///   deux.
+/// - **SALLE-UN-SEUL-CORPS** (directeur, 11/12/2026 : « le support est
+///   roi ») : amende les deux cas precedents et retire le cas « haut et bas »
+///   de l'Interface guidee. Hors des cotes, la page prend toute la hauteur
+///   (zone sure et ligne de la mention permanente exceptees) ; l'ile, la
+///   vignette, le zoom et les commandes flottent et s'effacent ensemble. Les
+///   cotes n'existent que si la boite pleine de la page laisse la place des
+///   bandes.
 class GeometrieEleve {
   const GeometrieEleve._({
     required this.cote,
@@ -271,22 +281,30 @@ class GeometrieEleve {
       2 * AppSpacing.sm +
       2 * AppSpacing.lg;
 
-  /// [hauteurBas] : la hauteur mesuree des commandes de l'appel (marges
-  /// comprises, zone sure exclue) ; `null` avant la premiere mesure.
+  /// La page ne depend pas des commandes de l'appel : elles flottent
+  /// (SALLE-UN-SEUL-CORPS). [mention] : la hauteur de la ligne de la mention
+  /// permanente posee en haut ([hauteurMentionSalle]), 0 sans elle.
   static GeometrieEleve calculer({
     required Size ecran,
     required EdgeInsets zoneSure,
     required double diametre,
     required bool vignette,
     required bool zoom,
-    double? hauteurBas,
+    double mention = 0,
   }) {
     final double bande = largeurBande(diametre);
+    // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 : « le support est roi ») :
+    // la page prend sa boite pleine (jusqu'au plafond de 1,4 fois sa largeur
+    // naturelle) ; les bandes de cote ne sont plus reservees d'office. Elles
+    // n'existent que s'il reste, a cote de cette boite, la place de la pilule
+    // de l'appel ; sinon tout flotte par-dessus la page et s'efface ensemble.
     final double naturelle = ecran.height / ratioHauteurPageMadina15;
-    if ((ecran.width - naturelle) / 2 >= bande) {
+    final double boite = math.min(ecran.width, naturelle * plafondLargeurPage);
+    final double libre = (ecran.width - boite) / 2;
+    if (libre >= bande) {
       return GeometrieEleve._(
         cote: true,
-        page: Rect.fromLTWH(bande, 0, ecran.width - 2 * bande, ecran.height),
+        page: Rect.fromLTWH(libre, 0, boite, ecran.height),
         bande: bande,
         rangee: 0,
         finRangee: 0,
@@ -304,17 +322,17 @@ class GeometrieEleve {
     final double finRangee =
         (vignette ? largeurVignetteTelephone + AppSpacing.sm : 0) +
         (zoom ? largeurZoom(diametre) + AppSpacing.sm : 0);
-    final double haut = zoneSure.top + AppSpacing.lg + rangee + AppSpacing.sm;
-    final double bas =
-        (hauteurBas ?? diametre + 2 * AppSpacing.sm + 2 * AppSpacing.lg) +
-        zoneSure.bottom;
+    // SALLE-UN-SEUL-CORPS : seule la zone sure (barre d'etat du systeme)
+    // garde sa place ; l'ile, la vignette, le zoom et les commandes de
+    // l'appel flottent par-dessus la page et s'effacent ensemble
+    // ([CommandesMasquables]). La page ne bouge plus quand ils passent.
     return GeometrieEleve._(
       cote: false,
       page: Rect.fromLTRB(
         0,
-        haut,
+        zoneSure.top + mention,
         ecran.width,
-        math.max(haut, ecran.height - bas),
+        math.max(zoneSure.top + mention, ecran.height - zoneSure.bottom),
       ),
       bande: 0,
       rangee: rangee,
@@ -598,38 +616,53 @@ class TelephonePleinEcran extends StatelessWidget {
       color: palette.surfaceCanvas.background,
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints c) {
+          final bool dansBande = zoneDansLaBande(context, vue, c.biggest);
+          // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 : « l'ile, la barre et
+          // le mushaf appartiennent a un seul corps ») : devant une page (ou
+          // le tableau), l'ile n'a plus de rangee a elle ; elle flotte sur la
+          // page avec les commandes et s'efface avec elles.
+          final PorteeMediaSalle? media = PorteeMediaSalle.de(context);
+          final bool flottante =
+              surfaceAMontrer(vue) != null &&
+              !(media?.scene != null &&
+                  modeSceneDe(context, vue) == ModeScene.classe);
           final Widget corps = _CorpsTelephone(
             vue: vue,
             actions: actions,
             local: local,
-            zoneDansBande: zoneDansLaBande(context, vue, c.biggest),
+            zoneDansBande: dansBande,
+            chronoFlottant: flottante && !dansBande,
           );
-          if (zoneDansLaBande(context, vue, c.biggest)) return corps;
+          if (dansBande) return corps;
+          // La forme de l'arbre ne change pas quand l'ile se met a flotter :
+          // le corps garde son etat (passages entre modes, profil deplie).
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              SafeArea(
-                bottom: false,
-                child: Padding(
-                  key: cleRangeeChrono,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.sm,
-                  ),
-                  child: LayoutBuilder(
-                    builder: (BuildContext _, BoxConstraints z) => ZoneChrono(
-                      vue: vue,
-                      largeur: z.maxWidth,
-                      onPause: actions.onPause,
-                      microOuvert: microOuvertEntendu(vue, local),
+              if (!flottante)
+                SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    key: cleRangeeChrono,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.sm,
+                    ),
+                    child: LayoutBuilder(
+                      builder: (BuildContext _, BoxConstraints z) => ZoneChrono(
+                        vue: vue,
+                        largeur: z.maxWidth,
+                        onPause: actions.onPause,
+                        microOuvert: microOuvertEntendu(vue, local),
+                      ),
                     ),
                   ),
                 ),
-              ),
               Expanded(
+                key: const ValueKey<String>('corps-salle'),
                 child: MediaQuery.removePadding(
                   context: context,
-                  removeTop: true,
+                  removeTop: !flottante,
                   child: corps,
                 ),
               ),
@@ -649,11 +682,16 @@ class _CorpsTelephone extends StatefulWidget {
     required this.actions,
     required this.local,
     required this.zoneDansBande,
+    this.chronoFlottant = false,
   });
 
   final VueSeance vue;
   final ActionsSeance actions;
   final EtatLocalSeance local;
+
+  /// SALLE-UN-SEUL-CORPS : vrai devant une page, hors des bandes de cote :
+  /// l'ile est posee par le corps, en haut, et s'efface avec les commandes.
+  final bool chronoFlottant;
 
   /// Vrai : la zone de la Dynamique chrono est en haut de la bande de debut
   /// (posee par le corps) ; faux : elle est deja au-dessus, dans sa rangee.
@@ -679,10 +717,6 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
   final GlobalKey _clePanneau = GlobalKey();
   final GlobalKey _cleBas = GlobalKey();
 
-  /// Lot CORAN-ELEVE : la hauteur mesuree des commandes de l'appel de
-  /// l'eleve (rangee du bas) ; la page s'arrete au-dessus.
-  double? _hauteurBas;
-
   /// SCENE-CLASSE : la hauteur mesuree de la barre de l'enseignant au
   /// telephone ; la grille des visages s'arrete au-dessus (rien ne passe sur
   /// un visage, MODES-AFFICHAGE §3).
@@ -700,11 +734,6 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
   void _surHauteurBasScene(double h) {
     if (!mounted || _hauteurBasScene == h) return;
     setState(() => _hauteurBasScene = h);
-  }
-
-  void _surHauteurBas(double h) {
-    if (!mounted || _hauteurBas == h) return;
-    setState(() => _hauteurBas = h);
   }
 
   /// Lot CORAN-ELEVE (pilote, 11/11/2026) : « votre micro s'ouvrira quand
@@ -773,9 +802,37 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
     _suivreMicroAttente(avant: false);
   }
 
+  /// SALLE-UN-SEUL-CORPS (SAL-06) : l'ile et la barre depliee (profil,
+  /// tiroir, feuille des eleves) ne sont jamais ouvertes ensemble. L'ile
+  /// depliee d'un toucher les referme ; ouvertes, elles cachent l'ile.
+  PiloteDynamique? _piloteEcoute;
+
+  void _surIleDepliee() {
+    final PiloteDynamique? pilote = _piloteEcoute;
+    if (!mounted || pilote == null || !pilote.parDessus.value) return;
+    // Une alerte passagere ne referme rien : seul un toucher de l'ile.
+    if (pilote.alerte != null) return;
+    if (_profil) setState(() => _profil = false);
+    if (vue.panneau == PanneauOuvert.commandes ||
+        vue.panneau == PanneauOuvert.eleves) {
+      _fermerPanneau();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final PiloteDynamique? pilote = PorteeMediaSalle.de(context)?.pilote;
+    if (identical(pilote, _piloteEcoute)) return;
+    _piloteEcoute?.parDessus.removeListener(_surIleDepliee);
+    _piloteEcoute = pilote;
+    pilote?.parDessus.addListener(_surIleDepliee);
+  }
+
   @override
   void dispose() {
     _minuterieMicroAttente?.cancel();
+    _piloteEcoute?.parDessus.removeListener(_surIleDepliee);
     super.dispose();
   }
 
@@ -938,6 +995,8 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
             vignette: false,
             aCote: !telephone && !enseignant,
             microOuvert: _microOuvertEntendu,
+            zone: widget.chronoFlottant,
+            flottante: widget.chronoFlottant,
           );
           // Plan §4 : le tiroir des Commandes et la feuille des eleves
           // montent du bas, au-dessus de la pilule de l'appel.
@@ -983,7 +1042,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                   diametre: diametreBoutonAppel(context),
                   vignette: vue.voitVignetteSurSupport,
                   zoom: zoom,
-                  hauteurBas: _hauteurBas,
+                  mention: widget.chronoFlottant ? hauteurMentionSalle : 0,
                 )
               : null;
           // RUBAN-TELEPHONE (cahier §8, regle du directeur : une information
@@ -1042,13 +1101,20 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                             zone: true,
                           ),
                         )
-                      : _Haut(
-                          vue: vue,
-                          actions: actions,
-                          largeur: largeurHautEleve,
-                          vignette: false,
-                          aCote: false,
-                          microOuvert: _microOuvertEntendu,
+                      // SALLE-UN-SEUL-CORPS : l'ile, l'alerte et le bandeau
+                      // flottent sur la page et s'effacent avec les
+                      // commandes.
+                      : MasqueAvecCommandes(
+                          child: _Haut(
+                            vue: vue,
+                            actions: actions,
+                            largeur: largeurHautEleve,
+                            vignette: false,
+                            aCote: false,
+                            microOuvert: _microOuvertEntendu,
+                            zone: widget.chronoFlottant,
+                            flottante: widget.chronoFlottant,
+                          ),
                         ),
                 );
           // SALLE-1B (T02, T03) : chez l'enseignant au telephone, la page se pose
@@ -1060,22 +1126,17 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
               !scene &&
               surface != null &&
               !(media?.pageEnErreur ?? false);
+          // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 : « le support est
+          // roi ») : la capsule, l'ile et la barre ne reservent plus rien ;
+          // elles flottent sur la page et s'effacent ensemble. Seule la zone
+          // sure (barre d'etat du systeme) garde sa place.
           final double hautReserve = !pageReservee
               ? 0
               : MediaQuery.paddingOf(context).top +
-                    math.max(
-                      // La capsule et ses deux marges : la place ne change pas
-                      // quand la barre depliee la cache un instant.
-                      2 * AppSpacing.lg +
-                          CapsuleVideoTelephone.hauteur(context),
-                      _hauteurHautEns ?? 0,
-                    ) +
-                    AppSpacing.sm;
+                    (widget.chronoFlottant ? hauteurMentionSalle : 0);
           final double basReserve = !pageReservee
               ? 0
-              : (_hauteurBasScene ??
-                        diametreBoutonAppel(context) + 2 * AppSpacing.lg) +
-                    MediaQuery.paddingOf(context).bottom;
+              : MediaQuery.paddingOf(context).bottom;
           final Rect? rectEnseignant = !pageReservee
               ? null
               : Rect.fromLTRB(
@@ -1172,12 +1233,16 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
           // lisent, rien ne se pose dessus.
           final bool capsule =
               enseignant && page != null && !(media?.pageEnErreur ?? false);
-          // Le haut de la colonne du bas : sous la capsule (ligne 11).
+          // Le haut de la colonne du bas : sous la capsule (ligne 11), et
+          // sous l'ile quand elle flotte au-dessus d'elle (hauteur mesuree).
           final double hautColonne = capsule
               ? MediaQuery.paddingOf(context).top +
-                    AppSpacing.lg +
-                    CapsuleVideoTelephone.hauteur(context) +
-                    AppSpacing.sm
+                    math.max(
+                      AppSpacing.lg +
+                          CapsuleVideoTelephone.hauteur(context) +
+                          AppSpacing.sm,
+                      _hauteurHautEns ?? 0,
+                    )
               : 0;
           // TELEPHONE-REDUIT (cahier de la salle §9) : le telephone de
           // l'enseignant, sous 600 points ; la tablette ne change pas.
@@ -1235,8 +1300,58 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      BandeauSecours(vue: vue, actions: actions, gouttiere: 0),
-                      ?media?.alerte,
+                      // SALLE-UN-SEUL-CORPS : l'ile en tete, puis la capsule,
+                      // a la meme place : le profil deplie prend la place de
+                      // l'ile (une seule chose depliee a la fois), la barre
+                      // depliee cache la capsule ([CacheSousDynamique]).
+                      if (widget.chronoFlottant)
+                        Visibility(
+                          visible:
+                              !_profil && vue.panneau == PanneauOuvert.aucun,
+                          maintainState: true,
+                          child: MasqueAvecCommandes(
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.sm,
+                              ),
+                              child: LayoutBuilder(
+                                builder: (BuildContext _, BoxConstraints z) =>
+                                    ZoneChrono(
+                                      vue: vue,
+                                      largeur: z.maxWidth,
+                                      onPause: actions.onPause,
+                                      microOuvert: _microOuvertEntendu,
+                                      avecLigneEtat: false,
+                                    ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      // Le bandeau et l'alerte ne restent plus poses sur la
+                      // page : ils partent avec les commandes (un echec,
+                      // lui, les retient : `maintenir`).
+                      if (sceneDevant) ...<Widget>[
+                        BandeauSecours(
+                          vue: vue,
+                          actions: actions,
+                          gouttiere: 0,
+                        ),
+                        ?media?.alerte,
+                      ] else
+                        MasqueAvecCommandes(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              BandeauSecours(
+                                vue: vue,
+                                actions: actions,
+                                gouttiere: 0,
+                              ),
+                              ?media?.alerte,
+                            ],
+                          ),
+                        ),
                       if (sceneDevant)
                         laCapsule
                       else
@@ -1263,10 +1378,10 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                 // l'Interface guidee entre ses deux rangees.
                 (!vue.conduitLaSeance && page == null) ||
                 (!vue.conduitLaSeance && _microAttente) ||
-                // Interface guidee : un enfant voit toujours ses boutons.
-                (geometrie != null &&
-                    !geometrie.cote &&
-                    vue.role == RoleSeance.guidee) ||
+                // SALLE-UN-SEUL-CORPS : l'Interface guidee suit la meme regle
+                // (plus de rangees toujours visibles) ; seul un echec, qui
+                // demande un geste, retient les commandes.
+                vue.titreEchec != null ||
                 (panneau && telephone) ||
                 (_profil && enseignant) ||
                 ((panneau || eleves) && enseignant),
@@ -1389,6 +1504,27 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                     ),
                   ),
                 ?hautEleve,
+                // SALLE-UN-SEUL-CORPS (ADR-011, arbitrage du pilote du
+                // 11/12/2026) : la mention « Visite de controle possible. »
+                // et le mot d'etat du lien quand il y a une situation a dire
+                // (reconnexion, reseau faible) restent toujours visibles,
+                // une ligne discrete en haut ; le reste de l'ile s'efface.
+                if (widget.chronoFlottant)
+                  PositionedDirectional(
+                    top: MediaQuery.paddingOf(context).top,
+                    start: AppSpacing.lg,
+                    end: AppSpacing.lg,
+                    height: hauteurMentionSalle,
+                    child: Align(
+                      key: cleLigneMentionSalle,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: LigneEtatSalle(vue: vue),
+                      ),
+                    ),
+                  ),
                 // Pilote C10 (27/10) : sur la scene video en grand, rien a
                 // proteger, la capsule reste au repos ; sur la page, elle se
                 // masque avec les commandes (C12 : sous les alertes).
@@ -1751,13 +1887,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                 key: _cleBas,
                 child: cote
                     ? bas
-                    : TooltipVisibility(
-                        visible: false,
-                        child: _MesureHauteur(
-                          onHauteur: _surHauteurBas,
-                          child: bas,
-                        ),
-                      ),
+                    : TooltipVisibility(visible: false, child: bas),
               ),
             ),
           ),
@@ -2475,7 +2605,12 @@ class _Haut extends StatelessWidget {
     required this.aCote,
     this.microOuvert = false,
     this.zone = false,
+    this.flottante = false,
   });
+
+  /// SALLE-UN-SEUL-CORPS : l'ile flotte sur la page ; la mention permanente
+  /// est posee a part, en haut, toujours visible ([cleLigneMentionSalle]).
+  final bool flottante;
 
   /// Le micro local est ouvert : signe dans la Dynamique chrono.
   final bool microOuvert;
@@ -2513,6 +2648,7 @@ class _Haut extends StatelessWidget {
             largeur: math.max(0, largeur - 2 * AppSpacing.lg),
             onPause: actions.onPause,
             microOuvert: microOuvert,
+            avecLigneEtat: !flottante,
           )
         : null;
     return SafeArea(
@@ -2787,28 +2923,11 @@ class _Bas extends StatelessWidget {
         actions: actions,
         local: local,
       );
-      // L16 (salle/SPEC.md §8) : la capsule du partage, accrochee au document,
-      // juste au-dessus de la barre d'actions ; elle s'efface et revient avec
-      // elle.
-      final PartageSupport? partage = vue.partageSupport;
-      final Widget barre = partage == null
-          ? barreSeule
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                  ),
-                  child: Center(
-                    heightFactor: 1,
-                    child: CapsulePartage(partage: partage, uneLigne: true),
-                  ),
-                ),
-                Ecart.vSm,
-                barreSeule,
-              ],
-            );
+      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 : la pilule « La classe
+      // voit la page | Cacher » posee entre la page et la barre volait la
+      // place du mushaf) : l'etat du partage est une marque de l'ile, son
+      // geste une ligne du tiroir « Plus » ; rien ne se pose plus ici.
+      final Widget barre = barreSeule;
       if (!paletteAuDessus || !vue.tableauOuvert || actions.onTableau == null) {
         return barre;
       }

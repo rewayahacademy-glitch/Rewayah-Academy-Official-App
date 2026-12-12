@@ -42,6 +42,8 @@ import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/setting_row.dart';
+import '../salle_enseignant/partage_support.dart'
+    show EtatPartage, PartageSupport;
 import 'actions_seance.dart';
 import 'barre_outils_salle.dart';
 import 'dock_seance.dart'
@@ -523,65 +525,70 @@ class BarreCommandesTelephone extends StatelessWidget {
         ),
     ];
     if (cases.isEmpty) return const SizedBox.shrink();
-    return CoucheSalle(
-      child: LayoutBuilder(
-        builder: (BuildContext contexte, BoxConstraints c) {
-          final int n = cases.length;
-          // Ecran tres etroit (320) : les ecarts se resserrent pour que
-          // chaque case garde sa cible de 48 ; les cases restent egales.
-          final bool serre =
-              (c.maxWidth - (n + 1) * AppSpacing.xs) / n <
-              AppTouchTarget.standard;
-          final double ecart = serre ? AppSpacing.xs / 2 : AppSpacing.xs;
-          final double largeurCase = (c.maxWidth - (n + 1) * ecart) / n;
-          final bool noms = TuileCommandeSalle.nomsTiennent(contexte, <String>[
-            for (final e in cases) e.nom,
-          ], largeurCase: largeurCase);
-          return DecoratedBox(
-            key: cle,
-            decoration: seulPointeur
-                ? const BoxDecoration()
-                : palette.coucheSalle.decoration(
-                    borderRadius: AppRadius.arrondiLg,
-                  ),
-            child: Padding(
-              padding: EdgeInsets.all(ecart),
-              child: SurfaceTuilesSalle(
-                surface: palette.coucheSalle,
-                egale: true,
-                sansNom: !noms,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: ecart,
-                  children: <Widget>[
-                    for (final e in cases)
-                      Expanded(
-                        child: !seulPointeur
-                            ? e.tuile
-                            : e.pointeur
-                            ? DecoratedBox(
-                                decoration: palette.coucheSalle.decoration(
-                                  borderRadius: AppRadius.arrondiMd,
-                                ),
-                                child: e.tuile,
-                              )
-                            // Sa place reste, vide : rien a voir, a toucher
-                            // ni a lire.
-                            : Visibility(
-                                visible: false,
-                                maintainSize: true,
-                                maintainAnimation: true,
-                                maintainState: true,
-                                child: e.tuile,
-                              ),
-                      ),
-                  ],
+    // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 : « adapter la barre aux
+    // differents themes ») : la barre prend la surface du theme courant,
+    // claire en theme clair, sombre en theme sombre ; plus de couche sombre
+    // imposee.
+    return LayoutBuilder(
+      builder: (BuildContext contexte, BoxConstraints c) {
+        final int n = cases.length;
+        // Ecran tres etroit (320) : les ecarts se resserrent pour que
+        // chaque case garde sa cible de 48 ; les cases restent egales.
+        final bool serre =
+            (c.maxWidth - (n + 1) * AppSpacing.xs) / n <
+            AppTouchTarget.standard;
+        final double ecart = serre ? AppSpacing.xs / 2 : AppSpacing.xs;
+        final double largeurCase = (c.maxWidth - (n + 1) * ecart) / n;
+        final bool noms = TuileCommandeSalle.nomsTiennent(contexte, <String>[
+          for (final e in cases) e.nom,
+        ], largeurCase: largeurCase);
+        return DecoratedBox(
+          key: cle,
+          decoration: seulPointeur
+              ? const BoxDecoration()
+              : palette.surfaceRaised.decoration(
+                  borderRadius: AppRadius.arrondiLg,
+                  side: palette.borderHairline.asBorderSide(),
                 ),
+          child: Padding(
+            padding: EdgeInsets.all(ecart),
+            child: SurfaceTuilesSalle(
+              surface: palette.surfaceRaised,
+              egale: true,
+              marge: ecart,
+              sansNom: !noms,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: ecart,
+                children: <Widget>[
+                  for (final e in cases)
+                    Expanded(
+                      child: !seulPointeur
+                          ? e.tuile
+                          : e.pointeur
+                          ? DecoratedBox(
+                              decoration: palette.surfaceRaised.decoration(
+                                borderRadius: AppRadius.arrondiMd,
+                                side: palette.borderHairline.asBorderSide(),
+                              ),
+                              child: e.tuile,
+                            )
+                          // Sa place reste, vide : rien a voir, a toucher
+                          // ni a lire.
+                          : Visibility(
+                              visible: false,
+                              maintainSize: true,
+                              maintainAnimation: true,
+                              maintainState: true,
+                              child: e.tuile,
+                            ),
+                    ),
+                ],
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -658,6 +665,16 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
         ? null
         : actions.onTableau;
     final VoidCallback? ranger = vue.voitRanger ? actions.onRanger : null;
+    // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : le geste du partage
+    // (« Cacher », « Partager », « Amener la classe ici », « Reessayer ») et
+    // le retour a la page de la classe quittent la pilule posee sur la page :
+    // une ligne du tiroir chacun, l'etat se lisant dans l'ile.
+    final PartageSupport? partage = vue.partageSupport;
+    final ({String libelle, String semantique, VoidCallback onPress})? geste =
+        partage?.geste;
+    final VoidCallback? revenirClasse = partage?.etat == EtatPartage.ecart
+        ? partage?.onRevenirClasse
+        : null;
     final TextTheme textes = Theme.of(context).textTheme;
     final Widget contenu = switch (reduit ? OngletTiroir.support : _onglet) {
       // Fiche 1, ligne 9 : le Tableau, « Ranger le support » (a la place de
@@ -665,9 +682,29 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
       OngletTiroir.support => PanneauBibliothequeSalle(
         supports: media?.supports ?? const <SupportBibliotheque>[],
         entete: <Widget>[
-          if (tableau != null || ranger != null) ...<Widget>[
+          if (geste != null ||
+              revenirClasse != null ||
+              tableau != null ||
+              ranger != null) ...<Widget>[
             CarteLignes(
               lignes: <Widget>[
+                if (geste != null && partage != null)
+                  SettingRow(
+                    key: const ValueKey<String>('tiroir-geste-partage'),
+                    icon: partage.etat == EtatPartage.partage
+                        ? AppIcons.masquer
+                        : AppIcons.partager,
+                    title: geste.libelle,
+                    value: partage.phrase,
+                    onPress: geste.onPress,
+                  ),
+                if (revenirClasse != null)
+                  SettingRow(
+                    key: const ValueKey<String>('tiroir-revenir-classe'),
+                    icon: AppIcons.partager,
+                    title: t.salle.partage.revenirClasse,
+                    onPress: revenirClasse,
+                  ),
                 if (tableau != null)
                   SettingRow(
                     key: const ValueKey<String>('bouton-tableau'),

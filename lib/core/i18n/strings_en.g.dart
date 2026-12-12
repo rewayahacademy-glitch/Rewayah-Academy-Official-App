@@ -3737,7 +3737,7 @@ class _Traductions$salle$etagere$en extends Traductions$salle$etagere$fr {
 	// Translations
 	@override String etape({required Object numero}) => 'Stage ${numero}';
 	@override late final _Traductions$salle$etagere$coranCouverture$en coranCouverture = _Traductions$salle$etagere$coranCouverture$en._(_root);
-	@override String get intro => 'Tap a document: it opens for you alone. Then share it with the class.';
+	@override String get intro => 'Tap a document: it opens and the class sees it.';
 	@override String reprise({required Object page}) => 'The class had stopped at page ${page}.';
 	@override String get jamaisOuvert => 'Not opened in this class yet.';
 	@override String get nonOuvrable => 'This document cannot be opened in the room yet. The management is preparing its content.';
@@ -3752,11 +3752,12 @@ class _Traductions$salle$etagere$en extends Traductions$salle$etagere$fr {
 	@override String get horsLigne => 'The library is not loaded yet';
 	@override String get horsLigneDetail => 'The library will load as soon as the connection returns. What the class sees stays displayed.';
 	@override late final _Traductions$salle$etagere$demo$en demo = _Traductions$salle$etagere$demo$en._(_root);
-	@override String ouvrirPourSoi({required Object titre}) => 'Open ${titre} for yourself only';
+	@override String ouvrirPourSoi({required Object titre}) => 'Open ${titre} and share it with the class';
 	@override String dernierTitre({required Object titre}) => 'Resume: ${titre}';
 	@override String classeVoit({required Object page}) => 'The class sees page ${page}.';
 	@override String get ouvrir => 'Open';
-	@override String ouvrirSemantique({required Object titre, required Object page}) => 'Open ${titre} for yourself only, at page ${page}';
+	@override String ouvrirSemantique({required Object titre, required Object page}) => 'Open ${titre} and share it with the class, at page ${page}';
+	@override String get enCours => 'Current';
 }
 
 // Path: salle.partage
@@ -36363,7 +36364,7 @@ extension on TraductionsEn {
 			'salle.etagere.etape' => ({required Object numero}) => 'Stage ${numero}',
 			'salle.etagere.coranCouverture.titre' => 'القرآن الكريم',
 			'salle.etagere.coranCouverture.edition' => 'مصحف المدينة',
-			'salle.etagere.intro' => 'Tap a document: it opens for you alone. Then share it with the class.',
+			'salle.etagere.intro' => 'Tap a document: it opens and the class sees it.',
 			'salle.etagere.reprise' => ({required Object page}) => 'The class had stopped at page ${page}.',
 			'salle.etagere.jamaisOuvert' => 'Not opened in this class yet.',
 			'salle.etagere.nonOuvrable' => 'This document cannot be opened in the room yet. The management is preparing its content.',
@@ -36383,11 +36384,12 @@ extension on TraductionsEn {
 			'salle.etagere.demo.voyellesDetail' => 'Foundation stage 2, up to the shadda. Pages to be defined.',
 			'salle.etagere.demo.priere' => 'The words of the prayer',
 			'salle.etagere.demo.priereDetail' => 'Secondary subject. Illustrations to be validated.',
-			'salle.etagere.ouvrirPourSoi' => ({required Object titre}) => 'Open ${titre} for yourself only',
+			'salle.etagere.ouvrirPourSoi' => ({required Object titre}) => 'Open ${titre} and share it with the class',
 			'salle.etagere.dernierTitre' => ({required Object titre}) => 'Resume: ${titre}',
 			'salle.etagere.classeVoit' => ({required Object page}) => 'The class sees page ${page}.',
 			'salle.etagere.ouvrir' => 'Open',
-			'salle.etagere.ouvrirSemantique' => ({required Object titre, required Object page}) => 'Open ${titre} for yourself only, at page ${page}',
+			'salle.etagere.ouvrirSemantique' => ({required Object titre, required Object page}) => 'Open ${titre} and share it with the class, at page ${page}',
+			'salle.etagere.enCours' => 'Current',
 			'salle.partage.pourMoiSeul' => 'Only you see the page',
 			'salle.partage.envoi' => 'Sharing…',
 			'salle.partage.partage' => ({required Object page}) => 'The class sees page ${page}',

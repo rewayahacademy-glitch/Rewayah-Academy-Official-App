@@ -21,8 +21,10 @@ abstract final class AppMouvement {
   static const Duration retourTactile = Duration(milliseconds: 100);
 
   /// S0.2c (pilote, 24/10/2026) : les surimpressions de la salle plein ecran
-  /// au telephone se masquent apres trois secondes sans geste.
-  static const Duration masquageSalle = Duration(seconds: 3);
+  /// se masquent apres ce temps sans geste. SALLE-UN-SEUL-CORPS (directeur,
+  /// 11/12/2026 : « l'ile, la barre et le mushaf appartiennent a un seul
+  /// corps ») : deux secondes, l'ile et les commandes ensemble.
+  static const Duration masquageSalle = Duration(seconds: 2);
 
   /// Bascule, case cochee, pastille qui change d'etat, survol.
   static const Duration micro = Duration(milliseconds: 120);
@@ -337,8 +339,9 @@ abstract final class AppMouvement {
 
   /// DYNAMIQUE-CHRONO-2 : une arrivee (« +1 ») reste ce temps ; une autre
   /// arrivee pendant ce temps fait rouler le nombre (« +2 ») et le temps
-  /// repart.
-  static const Duration alerteArrivees = Duration(seconds: 4);
+  /// repart. SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : deux secondes,
+  /// comme l'effacement des commandes.
+  static const Duration alerteArrivees = Duration(seconds: 2);
 
   /// DYNAMIQUE-CHRONO-2 : aucune arrivee n'est annoncee pendant ce temps
   /// apres sa propre entree (ceux deja la, que la visio annonce un a un).

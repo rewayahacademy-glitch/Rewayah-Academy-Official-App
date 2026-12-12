@@ -14,6 +14,7 @@ import '../../core/i18n/sens_texte.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/passage_salle.dart';
+import '../../core/pause_seance/port_pause_seance.dart' show StatutPause;
 import '../../core/theme/app_elevation.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
@@ -406,9 +407,13 @@ VueSurface? surfaceAMontrer(VueSeance vue) {
 ModeScene modeSceneDe(BuildContext context, VueSeance vue) {
   final PorteeMediaSalle? media = PorteeMediaSalle.de(context);
   final VueSurface? surface = surfaceAMontrer(vue);
+  // SALLE-UN-SEUL-CORPS (SAL-15, L17) : la pause en cours prend la scene,
+  // meme devant une page partagee ; la page revient a la reprise.
+  final bool pause =
+      vue.pause?.statut == StatutPause.enCours && vue.pause?.repriseUtc != null;
   return calculerModeScene(
     sceneDisponible: media?.scene != null,
-    voirLaClasse: media?.scenePremierPlan ?? false,
+    voirLaClasse: (media?.scenePremierPlan ?? false) || pause,
     surfaceMontree: surface != null,
     tableau:
         surface == VueSurface.tableauLibre ||

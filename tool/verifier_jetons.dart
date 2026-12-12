@@ -414,7 +414,7 @@ const Map<String, Map<String, int>> socleJetonsCoherence =
         'lib/core/observabilite/garde_erreurs.dart': 1,
         'lib/core/vivant/praxis_vivant.dart': 1,
         'lib/core/widgets/bouton_couleur.dart': 1,
-        'lib/core/widgets/bouton_icone.dart': 3,
+        'lib/core/widgets/bouton_icone.dart': 1,
         'lib/core/widgets/brand_logo.dart': 1,
         'lib/core/widgets/commande_salle.dart': 2,
         'lib/features/admin_tableau/heros_praxis.dart': 1,

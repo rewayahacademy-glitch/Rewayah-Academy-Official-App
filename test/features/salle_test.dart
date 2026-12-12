@@ -81,7 +81,6 @@ import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle/synchro_salle.dart'
     show typeParoleSalle;
 import 'package:rewayah_academy/features/salle_enseignant/page_coran_salle.dart';
-import 'package:rewayah_academy/features/salle_enseignant/partage_support.dart';
 import 'package:rewayah_academy/features/salle_seance/barre_outils_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/bornes_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart'
@@ -5298,9 +5297,19 @@ void main() {
         // du tiroir des Commandes ; la pilule ne garde que micro, camera et
         // quitter. Sur ordinateur, la barre du bas le porte.
         if (taille.width < 840) {
-          // Les commandes se masquent au delai : un toucher les ramene.
-          await tester.tapAt(const Offset(10, 10));
-          await tester.pumpAndSettle();
+          // Les commandes se masquent au delai : un toucher de la page les
+          // ramene (SALLE-UN-SEUL-CORPS : le haut porte la ligne de la
+          // mention, qui s'ouvre au toucher).
+          if (find
+              .byKey(TelephonePleinEcran.cleCommandesToucher)
+              .hitTestable()
+              .evaluate()
+              .isEmpty) {
+            await tester.tapAt(
+              tester.getCenter(find.byKey(TelephonePleinEcran.clePage).first),
+            );
+            await tester.pumpAndSettle();
+          }
           // Fiche 1, ligne 3 : « Commandes » au-dessus de la pilule.
           await tester.tap(find.byKey(TelephonePleinEcran.cleCommandesToucher));
           await tester.pumpAndSettle();
@@ -5325,15 +5334,17 @@ void main() {
         if (taille.width < 840) {
           // DYNAMIQUE-CHRONO-1 (12/11/2026) : la fenetre sous la rangee
           // reservee de la Dynamique chrono.
+          // SALLE-UN-SEUL-CORPS : seule la ligne de la mention garde sa
+          // place en haut.
           final double haut = tester
-              .getRect(find.byKey(TelephonePleinEcran.cleRangeeChrono))
+              .getRect(find.byKey(cleLigneMentionSalle))
               .bottom;
           // SALLE-1B : la feuille se pose entre la capsule et la barre ; elle
           // ne couvre plus rien, ni n'est couverte.
           expect(canevas.left, 0);
           expect(canevas.right, taille.width);
           expect(canevas.top, greaterThanOrEqualTo(haut));
-          expect(canevas.bottom, lessThan(taille.height));
+          expect(canevas.bottom, lessThanOrEqualTo(taille.height));
         } else {
           final Rect centre = tester.getRect(
             find.byKey(SalleOrdinateur.cleCentre),
@@ -5792,8 +5803,9 @@ void main() {
         find.byKey(const ValueKey<String>('bibliotheque-support-coran')),
         findsOneWidget,
       );
+      // SALLE-UN-SEUL-CORPS : le Coran est en tete, une seule fois.
       await tester.tap(
-        find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
+        find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
       );
       await tester.pumpAndSettle();
       final int avant = moteur.contenusPresentesDemandes.length;
@@ -5841,15 +5853,12 @@ void main() {
       expect(moteur.contenusPresentesDemandes.length, avant);
       expect(find.byKey(_croixRanger), findsNothing);
 
-      // L16 : la Bibliotheque du panneau de droite ouvre le Coran pour
-      // l'enseignant seul, a la page 604 ; « Partager » l'envoie.
+      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 ; arbitrage du pilote) :
+      // le Coran en tete de la Bibliotheque s'ouvre a la page 604 et se
+      // partage, une seule action.
       await tester.tap(
         find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
       );
-      await tester.pumpAndSettle();
-      expect(moteur.contenusPresentesDemandes.length, avant);
-      expect(find.text(t.salle.partage.pourMoiSeul), findsOneWidget);
-      await tester.tap(find.byKey(CapsulePartage.cleGeste));
       await tester.pumpAndSettle();
       expect(moteur.contenusPresentesDemandes.length, avant + 1);
       expect(moteur.contenusPresentesDemandes.last.page, 604);

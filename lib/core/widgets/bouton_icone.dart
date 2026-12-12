@@ -36,28 +36,28 @@ enum FormeBoutonIcone {
 }
 
 /// La couleur d'un bouton [FormeBoutonIcone.appel] (standard Meet).
+///
+/// SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 : « adapter la barre aux
+/// differents themes et ajouter un signe qui montre que le micro ou la camera
+/// est actif ») : les boutons de la barre gardent le meme fond, quel que soit
+/// leur etat, celui de la surface du theme courant (clair ou sombre) ; ferme,
+/// l'icone barree seule (choisie par l'appelant) ; ouvert, un signe vivant
+/// pose par l'appelant (`BoutonAppel`). Prevaut sur la regle du 25/10/2026
+/// (coupe = violet) et sur SALLE-1B T04 (camera eteinte = rouge) ; le rouge
+/// reste a [quitter] seul.
 enum TonAppel {
-  /// Actif (micro ouvert, camera allumee, plus) : rempli sombre, icone
-  /// claire.
+  /// Bouton ordinaire ou bascule ouverte : le fond de la barre.
   actif,
 
-  /// Coupe ou eteint : rempli du violet de marque du logo (`#8652E6`, le
-  /// `surfacePrimary` de la palette claire, le meme dans les deux themes),
-  /// icone blanche barree (choisie par l'appelant). Mesure : icone 4,8:1 sur
-  /// le disque, disque 4,8:1 sur la pilule claire et 3,1:1 sur la pilule
-  /// sombre ; le violet d'accent `#6538E4` ne faisait que 2,3:1 en sombre. **Jamais rouge**
-  /// (decision du directeur du 25/10/2026, lot salle 3 §1.2 : le rouge d'un
-  /// micro coupe se confondait avec « Quitter ») ; le rouge reste a
-  /// [quitter] seul.
+  /// Ferme (micro coupe, camera eteinte, tableau ferme) : le meme fond ;
+  /// l'icone barree dit l'etat.
   coupe,
 
-  /// SALLE-1B (T04, pilote du 10/12/2026, tablette du directeur) : la camera
-  /// ETEINTE se lit comme un etat coupe, jamais comme un bouton actif : rouge
-  /// d'alerte, icone barree (choisie par l'appelant). Le micro garde son
-  /// violet de fermeture (`docs/current/REFONTE-ESPACES/salle/SPEC.md` §4).
+  /// Garde pour les appelants : se lit comme [coupe].
   eteint,
 
-  /// Ouvert (tableau) : rempli de la couleur primaire.
+  /// Un outil retenu (palette du tableau, outils d'ecriture) : rempli de la
+  /// couleur primaire.
   ouvert,
 
   /// Quitter : pilule rouge plus large, icone du combine. **Le seul rouge de
@@ -151,12 +151,15 @@ class BoutonIcone extends StatelessWidget {
   Widget _appel(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final AppColorPair plein = switch (tonAppel) {
-      TonAppel.actif => palette.boutonAppelActif,
-      TonAppel.coupe => AppPalette.claire().surfacePrimary,
-      TonAppel.eteint => AppPalette.claire().surfaceAlert,
+      TonAppel.actif ||
+      TonAppel.coupe ||
+      TonAppel.eteint => palette.surfaceRaised,
       TonAppel.quitter => AppPalette.claire().surfaceAlert,
       TonAppel.ouvert => palette.surfacePrimary,
     };
+    // Le fond de la barre se detache de ce qui l'entoure par un filet.
+    final bool neutre =
+        tonAppel != TonAppel.quitter && tonAppel != TonAppel.ouvert;
     final double hauteur = math.max(
       diametre ?? AppTouchTarget.standard,
       AppTouchTarget.standard,
@@ -178,7 +181,10 @@ class BoutonIcone extends StatelessWidget {
             width: large,
             height: hauteur,
             child: DecoratedBox(
-              decoration: plein.decoration(borderRadius: AppRadius.arrondiFull),
+              decoration: plein.decoration(
+                borderRadius: AppRadius.arrondiFull,
+                side: neutre ? palette.borderHairline.asBorderSide() : null,
+              ),
               child: Center(
                 child: IconTheme(
                   data: IconThemeData(

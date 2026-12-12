@@ -26,7 +26,6 @@ import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
 import 'package:rewayah_academy/core/video/pre_vol.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
-import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
 import 'package:rewayah_academy/core/widgets/commande_salle.dart'
     show TonTuileSalle, TuileCommandeSalle;
@@ -328,10 +327,11 @@ void main() {
       await capturerVue(tester, 'salle-1440-eleve-deplie');
     }
 
-    // L16 : la couverture ouvre le Coran pour l'enseignant, a la page que
-    // la classe voit ; la capsule le dit et porte « Cacher ».
+    // SALLE-UN-SEUL-CORPS : le Coran est en tete de l'etagere ; le toucher
+    // l'ouvre a la page que la classe voit ; la capsule le dit et porte
+    // « Cacher ».
     await tester.tap(
-      find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
+      find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
     );
     await tester.pumpAndSettle();
     expect(find.byKey(CapsulePartage.cle), findsOneWidget);
@@ -364,10 +364,13 @@ void main() {
   ) async {
     await _monter(tester, pageLisible: false);
     expect(find.text(t.commun.reessayer), findsWidgets);
-    final ActionPrincipale ouvrir = tester.widget<ActionPrincipale>(
+    // SALLE-UN-SEUL-CORPS : plus de bouton « Ouvrir » ; le document en tete
+    // se touche tout entier.
+    expect(
       find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
+      findsOneWidget,
     );
-    expect(ouvrir.niveau, NiveauAction.secondaire);
+    expect(find.text(t.salle.etagere.ouvrir), findsNothing);
     verifierUnSeulBoutonPlein(tester);
   });
 

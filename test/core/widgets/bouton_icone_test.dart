@@ -112,25 +112,20 @@ void main() {
               greaterThanOrEqualTo(3),
               reason: '${ton.name} : icone sur fond',
             );
-            // Le disque se detache de la pilule translucide de la salle.
-            expect(
-              _contraste(deco.color!, palette.surfaceRaised.background),
-              // Actif (sombre neutre) et Quitter (rouge) gardent leur teinte
-              // d'avant ; seul le coupe, change ici, est mesure a 3:1.
-              greaterThanOrEqualTo(ton == TonAppel.coupe ? 3 : 1),
-              reason: '${ton.name} : disque sur la pilule',
-            );
+            // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : actif et coupe
+            // ont le fond de la barre, celui du theme ; un filet les cerne.
+            if (ton == TonAppel.actif || ton == TonAppel.coupe) {
+              expect(deco.color, palette.surfaceRaised.background);
+              expect(deco.border, isNotNull);
+            }
             // Le libelle reste lu, la couleur n'est jamais le seul signal.
             expect(find.bySemanticsLabel('Micro coupé'), findsOneWidget);
           }
           final Color rouge = AppPalette.claire().surfaceAlert.background;
-          expect(
-            fonds[TonAppel.coupe],
-            AppPalette.claire().surfacePrimary.background,
-          );
+          // Le meme fond ouvert ou ferme : l'icone barree dit l'etat.
+          expect(fonds[TonAppel.coupe], fonds[TonAppel.actif]);
           expect(fonds[TonAppel.coupe], isNot(rouge));
           expect(fonds[TonAppel.quitter], rouge);
-          expect(fonds[TonAppel.actif], isNot(fonds[TonAppel.coupe]));
         });
       }
     }

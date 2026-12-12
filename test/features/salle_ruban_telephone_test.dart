@@ -790,14 +790,15 @@ void main() {
           );
           expect(tester.getRect(statut).top, lessThan(taille.height / 4));
         } else {
-          // SALLE-1B : en portrait, la page se pose entre ses rangees ; la
-          // phrase a la place reservee au-dessus de la pilule, sous la page,
-          // jamais dessus.
+          // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : en portrait, la
+          // phrase flotte avec les commandes, juste au-dessus de la pilule,
+          // et s'efface avec elles ; jamais sur la pilule.
+          final Finder pilule = find.byKey(
+            const ValueKey<String>('dock-seance'),
+          );
           expect(
-            tester.getRect(statut).top,
-            greaterThanOrEqualTo(
-              tester.getRect(find.byKey(TelephonePleinEcran.clePage)).bottom - 1,
-            ),
+            tester.getRect(statut).bottom,
+            lessThanOrEqualTo(tester.getRect(pilule.first).top + 1),
           );
         }
         final Finder dock = find.byKey(const ValueKey<String>('dock-seance'));

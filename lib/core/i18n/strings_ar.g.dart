@@ -4568,7 +4568,7 @@ class _Traductions$salle$etagere$ar extends Traductions$salle$etagere$fr {
 	// Translations
 	@override String etape({required Object numero}) => 'المرحلة ⁨${numero}⁩';
 	@override late final _Traductions$salle$etagere$coranCouverture$ar coranCouverture = _Traductions$salle$etagere$coranCouverture$ar._(_root);
-	@override String get intro => 'المس مستندًا: يُفتح لك وحدك. ثم شاركه مع الفصل.';
+	@override String get intro => 'المس مستندًا: يُفتح ويراه الفصل.';
 	@override String reprise({required Object page}) => 'توقّف الفصل عند الصفحة ⁨${page}⁩.';
 	@override String get jamaisOuvert => 'لم يُفتح بعد في هذا الفصل.';
 	@override String get nonOuvrable => 'لا يُفتح هذا المستند في القاعة بعد. الإدارة تُعدّ محتواه.';
@@ -4583,11 +4583,12 @@ class _Traductions$salle$etagere$ar extends Traductions$salle$etagere$fr {
 	@override String get horsLigne => 'لا يوجد اتصال';
 	@override String get horsLigneDetail => 'ستُحمَّل المكتبة عند عودة الاتصال. يبقى ما يراه الفصل معروضًا.';
 	@override late final _Traductions$salle$etagere$demo$ar demo = _Traductions$salle$etagere$demo$ar._(_root);
-	@override String ouvrirPourSoi({required Object titre}) => 'فتح ⁨${titre}⁩ لك وحدك';
+	@override String ouvrirPourSoi({required Object titre}) => 'فتح ⁨${titre}⁩ ومشاركته مع الفصل';
 	@override String dernierTitre({required Object titre}) => 'متابعة: ⁨${titre}⁩';
 	@override String classeVoit({required Object page}) => 'يرى الفصل الصفحة ⁨${page}⁩.';
 	@override String get ouvrir => 'فتح';
-	@override String ouvrirSemantique({required Object titre, required Object page}) => 'فتح ⁨${titre}⁩ لك وحدك، عند الصفحة ⁨${page}⁩';
+	@override String ouvrirSemantique({required Object titre, required Object page}) => 'فتح ⁨${titre}⁩ ومشاركته مع الفصل، عند الصفحة ⁨${page}⁩';
+	@override String get enCours => 'معروض الآن';
 }
 
 // Path: salle.partage
@@ -38108,7 +38109,7 @@ extension on TraductionsAr {
 			'salle.etagere.etape' => ({required Object numero}) => 'المرحلة ⁨${numero}⁩',
 			'salle.etagere.coranCouverture.titre' => 'القرآن الكريم',
 			'salle.etagere.coranCouverture.edition' => 'مصحف المدينة',
-			'salle.etagere.intro' => 'المس مستندًا: يُفتح لك وحدك. ثم شاركه مع الفصل.',
+			'salle.etagere.intro' => 'المس مستندًا: يُفتح ويراه الفصل.',
 			'salle.etagere.reprise' => ({required Object page}) => 'توقّف الفصل عند الصفحة ⁨${page}⁩.',
 			'salle.etagere.jamaisOuvert' => 'لم يُفتح بعد في هذا الفصل.',
 			'salle.etagere.nonOuvrable' => 'لا يُفتح هذا المستند في القاعة بعد. الإدارة تُعدّ محتواه.',
@@ -38128,11 +38129,12 @@ extension on TraductionsAr {
 			'salle.etagere.demo.voyellesDetail' => 'المرحلة 2 من الأساسيات، حتى الشدّة. الصفحات لم تُحدَّد بعد.',
 			'salle.etagere.demo.priere' => 'أقوال الصلاة',
 			'salle.etagere.demo.priereDetail' => 'مادة ثانوية. الرسوم بانتظار الاعتماد.',
-			'salle.etagere.ouvrirPourSoi' => ({required Object titre}) => 'فتح ⁨${titre}⁩ لك وحدك',
+			'salle.etagere.ouvrirPourSoi' => ({required Object titre}) => 'فتح ⁨${titre}⁩ ومشاركته مع الفصل',
 			'salle.etagere.dernierTitre' => ({required Object titre}) => 'متابعة: ⁨${titre}⁩',
 			'salle.etagere.classeVoit' => ({required Object page}) => 'يرى الفصل الصفحة ⁨${page}⁩.',
 			'salle.etagere.ouvrir' => 'فتح',
-			'salle.etagere.ouvrirSemantique' => ({required Object titre, required Object page}) => 'فتح ⁨${titre}⁩ لك وحدك، عند الصفحة ⁨${page}⁩',
+			'salle.etagere.ouvrirSemantique' => ({required Object titre, required Object page}) => 'فتح ⁨${titre}⁩ ومشاركته مع الفصل، عند الصفحة ⁨${page}⁩',
+			'salle.etagere.enCours' => 'معروض الآن',
 			'salle.partage.pourMoiSeul' => 'أنت وحدك ترى الصفحة',
 			'salle.partage.envoi' => 'جارٍ المشاركة…',
 			'salle.partage.partage' => ({required Object page}) => 'يرى الفصل الصفحة ⁨${page}⁩',
