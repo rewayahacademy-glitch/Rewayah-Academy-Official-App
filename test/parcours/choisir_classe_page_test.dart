@@ -692,10 +692,13 @@ void main() {
       await _toucher(tester, find.text(t.vitrine.choisir));
       await _toucher(tester, find.text(t.vitrine.envoyer));
 
-      expect(find.text(t.suiviAttente.titre), findsOneWidget);
+      // La page du suivi, pas son titre : a 390 de large, la police de test
+      // (plus large que les vraies) abrege le titre dans l'en-tete.
+      expect(find.byType(SuiviAttentePage), findsOneWidget);
+      expect(find.text(t.suiviAttente.etapes.recue), findsOneWidget);
       expect(find.text(t.vitrine.envoyeeTitre), findsNothing);
       final GoRouter routeur = GoRouter.of(
-        tester.element(find.text(t.suiviAttente.titre)),
+        tester.element(find.byType(SuiviAttentePage)),
       );
       expect(routeur.canPop(), isFalse, reason: 'le formulaire a ete remplace');
     });
