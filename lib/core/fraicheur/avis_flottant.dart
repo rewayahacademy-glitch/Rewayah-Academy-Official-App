@@ -275,18 +275,23 @@ class _EtatAvisFlottant extends State<AvisFlottant> {
               Flexible(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  child: Text(
-                    widget.message,
-                    style: corps,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  // Le texte tient sur une ligne ; sur un ecran etroit, les
+                  // actions passent dessous plutot que de deborder.
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.sm,
+                    children: <Widget>[
+                      Text(
+                        widget.message,
+                        style: corps,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      ...widget.actions,
+                    ],
                   ),
                 ),
               ),
-              for (final Widget action in widget.actions) ...<Widget>[
-                Ecart.hSm,
-                action,
-              ],
               if (widget.croix)
                 BoutonIcone(
                   key: AvisFlottant.cleFermer,
