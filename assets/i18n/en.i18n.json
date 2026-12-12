@@ -450,7 +450,8 @@
       "enCours": "Current",
       "cacherPage": "Hide the page",
       "montrerPage": "Show the page",
-      "rangerDocument": "Put away"
+      "rangerDocument": "Put away",
+      "rechercherCourt": "Search"
     },
     "partage": {
       "pourMoiSeul": "Only you see the page",

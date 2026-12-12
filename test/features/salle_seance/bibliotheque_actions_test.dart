@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/coran/service_coran.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
@@ -263,6 +264,29 @@ void main() {
         tester.getCenter(champ).dy,
         closeTo(tester.getCenter(find.byKey(fermer)).dy, 4),
       );
+      // Une seule croix a cote du champ : celle du panneau ; celle du champ
+      // n'apparait qu'avec du texte, DANS le champ.
+      expect(
+        find.byKey(const ValueKey<String>('bibliotheque-loupe')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('salle-panneau-bibliotheque')),
+          matching: find.byIcon(AppIcons.fermer.repos),
+        ),
+        findsOneWidget,
+      );
+      final Finder effacer = find.descendant(
+        of: find.byType(TextField),
+        matching: find.byIcon(AppIcons.effacer.repos),
+      );
+      expect(effacer, findsNothing);
+      // L'indication tient sur une ligne : le champ fait 48 de haut.
+      expect(tester.getSize(champ).height, lessThanOrEqualTo(48));
+      await tester.enterText(champ, 'lettres');
+      await tester.pumpAndSettle();
+      expect(effacer, findsOneWidget);
     });
   });
 
