@@ -16,6 +16,10 @@ import 'vue_seance.dart';
 /// existantes, preservees.
 enum OutilEnseignement { pointeur, ecrire, marquer, masquer }
 
+/// CHANGER-CAMERA-2 : le geste de bascule, qui rend la phrase de l'echec ou
+/// `null` (un nom de type : l'analyse de [ActionsSeance] lit les champs).
+typedef GesteChangerCamera = Future<String?> Function();
+
 /// Les rappels d'une salle de seance.
 @immutable
 class ActionsSeance {
@@ -62,7 +66,7 @@ class ActionsSeance {
   /// CHANGER-CAMERA-2 : « Changer de camera » (menu « Plus » du telephone et
   /// de la tablette), camera ouverte seulement. Rend la phrase de l'echec, ou
   /// `null` quand le cote a change. `null` : la ligne n'est pas rendue.
-  final Future<String?> Function()? onChangerCamera;
+  final GesteChangerCamera? onChangerCamera;
 
   /// S0.3 : ouvre ou ferme le tableau blanc pour la classe (enseignant) ;
   /// `null` : pas de bouton.

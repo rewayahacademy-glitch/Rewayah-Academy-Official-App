@@ -6,6 +6,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +22,8 @@ import 'package:rewayah_academy/core/video/pre_vol.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
+import 'package:rewayah_academy/features/salle_seance/panneau_bibliotheque_salle.dart'
+    show PanneauBibliothequeSalle;
 import 'package:rewayah_academy/features/salle_seance/telephone_enseignant.dart';
 import 'package:rewayah_academy/features/salle_seance/telephone_plein_ecran.dart';
 
@@ -150,6 +153,17 @@ void _plateforme(TargetPlatform p) {
   addTearDown(() => debugDefaultTargetPlatformOverride = null);
 }
 
+/// iPad couche : la Bibliotheque (touche B) porte la ligne.
+Future<void> ouvrirBibliothequeOrdinateur(WidgetTester tester) async {
+  if (find.byKey(PanneauBibliothequeSalle.cle).evaluate().isEmpty) {
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
+    await tester.pumpAndSettle();
+  }
+}
+
+/// La taille d'un iPad couche.
+const Size iPadCouche = Size(1194, 834);
+
 final Finder _ligne = find.byKey(TiroirCommandesTelephone.cleChangerCamera);
 
 void main() {
@@ -244,6 +258,45 @@ void main() {
         find.text(t.salle.seance.commandes.changerCameraPerdue),
         findsOneWidget,
       );
+    });
+  });
+
+  group('CHANGER-CAMERA-2, iPad couche', () {
+    testWidgets('iPad couche : la ligne est dans la Bibliotheque et bascule', (
+      WidgetTester tester,
+    ) async {
+      _plateforme(TargetPlatform.iOS);
+      final FauxMoteurSalle moteur = await monterSalleCamera(
+        tester,
+        cameraOuverte: true,
+        taille: iPadCouche,
+      );
+      await ouvrirBibliothequeOrdinateur(tester);
+      expect(find.byKey(PanneauBibliothequeSalle.cle), findsOneWidget);
+      expect(_ligne, findsOneWidget);
+      await tester.tap(_ligne);
+      await tester.pumpAndSettle();
+      expect(moteur.changementsCamera, 1);
+    });
+
+    testWidgets('iPad couche, camera fermee : pas de ligne', (
+      WidgetTester tester,
+    ) async {
+      _plateforme(TargetPlatform.iOS);
+      await monterSalleCamera(tester, cameraOuverte: false, taille: iPadCouche);
+      await ouvrirBibliothequeOrdinateur(tester);
+      expect(find.byKey(PanneauBibliothequeSalle.cle), findsOneWidget);
+      expect(_ligne, findsNothing);
+    });
+
+    testWidgets('vrai ordinateur : rien ne change', (
+      WidgetTester tester,
+    ) async {
+      _plateforme(TargetPlatform.macOS);
+      await monterSalleCamera(tester, cameraOuverte: true, taille: iPadCouche);
+      await ouvrirBibliothequeOrdinateur(tester);
+      expect(find.byKey(PanneauBibliothequeSalle.cle), findsOneWidget);
+      expect(_ligne, findsNothing);
     });
   });
 

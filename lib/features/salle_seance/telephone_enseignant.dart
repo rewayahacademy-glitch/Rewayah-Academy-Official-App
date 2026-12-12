@@ -641,9 +641,7 @@ class TiroirCommandesTelephone extends ConsumerStatefulWidget {
   static const Key cleOnglets = ValueKey<String>('telephone-tiroir-onglets');
 
   /// CHANGER-CAMERA-2 : la ligne « Changer de camera ».
-  static const Key cleChangerCamera = ValueKey<String>(
-    'telephone-tiroir-changer-camera',
-  );
+  static const Key cleChangerCamera = LigneChangerCamera.cle;
 
   /// La cle de « Ranger le support » (fiche 1, ligne 9).
   static const Key cleRanger = ValueKey<String>('salle-ranger-support');
@@ -684,26 +682,50 @@ List<Widget> lignesGestePartage(PartageSupport? partage) {
   ];
 }
 
-class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
-  /// CHANGER-CAMERA-2 : la phrase du dernier echec du basculement, et le
-  /// basculement en cours (un seul a la fois).
-  String? _echecCamera;
-  bool _cameraEnCours = false;
+/// CHANGER-CAMERA-2 : la ligne « Changer de camera », la meme dans le tiroir
+/// « Plus » du telephone et dans la Bibliotheque de l'enseignant sur iPad
+/// couche. [geste] rend la phrase de l'echec, ou `null` ; la phrase reste
+/// sous le titre, la ligne aussi (on peut reessayer, jamais un bouton grise).
+class LigneChangerCamera extends StatefulWidget {
+  const LigneChangerCamera({required this.geste, super.key = cle});
 
-  Future<void> _changerCamera(Future<String?> Function() geste) async {
-    if (_cameraEnCours) return;
+  final Future<String?> Function() geste;
+
+  /// La cle de la ligne (tests, captures).
+  static const Key cle = ValueKey<String>('telephone-tiroir-changer-camera');
+
+  @override
+  State<LigneChangerCamera> createState() => _EtatLigneChangerCamera();
+}
+
+class _EtatLigneChangerCamera extends State<LigneChangerCamera> {
+  String? _echec;
+  bool _enCours = false;
+
+  Future<void> _changer() async {
+    if (_enCours) return;
     setState(() {
-      _cameraEnCours = true;
-      _echecCamera = null;
+      _enCours = true;
+      _echec = null;
     });
-    final String? echec = await geste();
+    final String? echec = await widget.geste();
     if (!mounted) return;
     setState(() {
-      _cameraEnCours = false;
-      _echecCamera = echec;
+      _enCours = false;
+      _echec = echec;
     });
   }
 
+  @override
+  Widget build(BuildContext context) => SettingRow(
+    icon: AppIcons.camera,
+    title: t.salle.seance.commandes.changerCamera,
+    value: _echec,
+    onPress: () => unawaited(_changer()),
+  );
+}
+
+class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
   /// Un outil retenu rouvre le tiroir sur « Outils », la ou il se change.
   late OngletTiroir _onglet =
       widget.reduit || ref.read(etatOutilsProvider).outilActif == null
@@ -746,13 +768,7 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
                 // CHANGER-CAMERA-2 : camera ouverte seulement ; la phrase
                 // d'un echec reste sous le titre, jamais un bouton grise.
                 if (changerCamera != null)
-                  SettingRow(
-                    key: TiroirCommandesTelephone.cleChangerCamera,
-                    icon: AppIcons.camera,
-                    title: t.salle.seance.commandes.changerCamera,
-                    value: _echecCamera,
-                    onPress: () => unawaited(_changerCamera(changerCamera)),
-                  ),
+                  LigneChangerCamera(geste: changerCamera),
                 if (tableau != null)
                   SettingRow(
                     key: const ValueKey<String>('bouton-tableau'),
