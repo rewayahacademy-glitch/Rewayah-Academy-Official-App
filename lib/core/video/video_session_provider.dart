@@ -837,6 +837,14 @@ abstract interface class DroitsPublicationVivants {
   Stream<AccesSalle> get accesMisAJour;
 }
 
+/// P6-MICRO-PAUSE : le moteur sait redemander au serveur le droit de publier
+/// a l'heure ou la pause finit d'elle-meme (le filet, `FiletPublication`).
+abstract interface class ReveilPublication {
+  /// Redemande le droit [delai] plus tard, une fois, puis une seconde fois
+  /// quelques secondes apres si la reponse est « differe ».
+  void reveillerPublicationApres(Duration delai);
+}
+
 /// FERMETURE-SALLE (directeur, 11/11/2026, seconde moitie de SEC-1, journal
 /// D-018) : le serveur ferme la salle pour tous quand la seance est finie et
 /// que l'enseignant n'y est plus. Meme principe que [MotifEchecSalle] : seul

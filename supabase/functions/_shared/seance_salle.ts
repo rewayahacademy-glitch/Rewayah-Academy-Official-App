@@ -132,3 +132,51 @@ export function annonceurDeFermeture(
     if (error) throw new Error(error.message)
   }
 }
+
+/// P6-MICRO-PAUSE : la pause de la seance dure-t-elle ? Lue en base
+/// (`pause_seance_en_cours`, cle de service seule).
+///
+/// **`null` quand la base ne repond pas** : l'appelant qui rend ou retire des
+/// droits ne bascule pas a l'aveugle ; l'appelant qui signe un jeton ou
+/// reagit a un webhook tient `null` pour « pas de pause » (la classe parle,
+/// comme pour la presence de l'enseignant) et le journal le dit.
+export async function pauseEnCours(
+  service: SupabaseClient,
+  seanceId: string,
+): Promise<boolean | null> {
+  try {
+    const { data, error } = await service.rpc('pause_seance_en_cours', { p_seance_id: seanceId })
+    if (error) {
+      console.error('etat de la pause illisible', { seanceId, erreur: error.message })
+      return null
+    }
+    return data === true
+  } catch (e) {
+    console.error('etat de la pause en echec', { seanceId, erreur: (e as Error).message })
+    return null
+  }
+}
+
+/// P6-MICRO-PAUSE : comme [pauseEnCours], par le nom de la salle LiveKit (le
+/// webhook ne connait que lui).
+export async function pauseEnCoursDeLaSalle(
+  service: SupabaseClient,
+  salle: string,
+): Promise<boolean | null> {
+  try {
+    const { data, error } = await service
+      .from('session_video_route')
+      .select('session_id')
+      .eq('room_name', salle)
+      .maybeSingle()
+    if (error) {
+      console.error('seance de la salle illisible (pause)', { erreur: error.message })
+      return null
+    }
+    const id = (data as { session_id?: unknown } | null)?.session_id
+    return typeof id === 'string' ? await pauseEnCours(service, id) : false
+  } catch (e) {
+    console.error('pause de la salle en echec', { erreur: (e as Error).message })
+    return null
+  }
+}

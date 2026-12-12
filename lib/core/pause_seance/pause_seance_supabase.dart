@@ -83,27 +83,52 @@ class PauseSeanceSupabase implements PortPauseSeance {
     }),
   );
 
+  /// P6-MICRO-PAUSE : apres chaque debut ou fin de pause, le serveur video
+  /// ferme ou rend le droit de publier des eleves (`salle-pause`). La fonction
+  /// relit l'etat de la pause en base : l'appel ne porte aucun ordre. Un echec
+  /// ne defait pas la pause (la base reste la verite) : le jeton d'un eleve
+  /// qui entre et chaque evenement de la salle (`livekit-webhook`) tiennent la
+  /// meme regle.
+  Future<void> _appliquerAuxMicros(String seanceId) async {
+    try {
+      await _client.functions.invoke(
+        'salle-pause',
+        body: <String, dynamic>{'session_id': seanceId},
+      );
+    } on Object {
+      // Voir ci-dessus.
+    }
+  }
+
   @override
   Future<PauseSeance> demarrer({
     required String seanceId,
     required String cleIdempotence,
-  }) async => pauseDepuis(
-    await _appeler('pause_seance_demarrer', <String, dynamic>{
-      'p_seance_id': seanceId,
-      'p_cle_idempotence': cleIdempotence,
-    }),
-  );
+  }) async {
+    final PauseSeance pause = pauseDepuis(
+      await _appeler('pause_seance_demarrer', <String, dynamic>{
+        'p_seance_id': seanceId,
+        'p_cle_idempotence': cleIdempotence,
+      }),
+    );
+    await _appliquerAuxMicros(seanceId);
+    return pause;
+  }
 
   @override
   Future<PauseSeance> terminer({
     required String seanceId,
     required String cleIdempotence,
-  }) async => pauseDepuis(
-    await _appeler('pause_seance_terminer', <String, dynamic>{
-      'p_seance_id': seanceId,
-      'p_cle_idempotence': cleIdempotence,
-    }),
-  );
+  }) async {
+    final PauseSeance pause = pauseDepuis(
+      await _appeler('pause_seance_terminer', <String, dynamic>{
+        'p_seance_id': seanceId,
+        'p_cle_idempotence': cleIdempotence,
+      }),
+    );
+    await _appliquerAuxMicros(seanceId);
+    return pause;
+  }
 
   @override
   Future<PauseSeance> refuser({

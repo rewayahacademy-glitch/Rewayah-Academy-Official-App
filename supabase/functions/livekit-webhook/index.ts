@@ -40,7 +40,7 @@ import {
   urlDe,
   verifierWebhookSigne,
 } from '../_shared/livekit.ts'
-import { annonceurDeFermeture, seanceDeLaSalle } from '../_shared/seance_salle.ts'
+import { annonceurDeFermeture, pauseEnCoursDeLaSalle, seanceDeLaSalle } from '../_shared/seance_salle.ts'
 import { entrerArchiveSiEgressTermine } from '../_shared/r2/ingestion_archive.ts'
 
 Deno.serve(async (requete: Request) => {
@@ -176,7 +176,10 @@ Deno.serve(async (requete: Request) => {
   if ((type === 'participant_joined' || type === 'participant_left') && salle) {
     const route = await routeDeLaSalle(service, String(salle), fournisseur)
     try {
-      const bilan = await retablirPublication(route)
+      // P6-MICRO-PAUSE : la pause de la seance de cette salle (a chaque
+      // entree, un eleve arrive pendant la pause sans micro).
+      const enPause = (await pauseEnCoursDeLaSalle(service, String(salle))) === true
+      const bilan = await retablirPublication(route, undefined, enPause)
       publication = { retablis: bilan.retablis.length, echecs: bilan.echecs.length }
     } catch (e) {
       console.error('retablissement de la publication en echec (webhook)', {

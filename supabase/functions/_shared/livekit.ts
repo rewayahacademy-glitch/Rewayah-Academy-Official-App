@@ -23,6 +23,7 @@ import {
 import {
   type DroitsPublication,
   droitsEnVigueur,
+  elevesAFermerPourPause,
   elevesARetablir,
   enseignantPresent,
   metadonneesDuJeton,
@@ -382,6 +383,9 @@ export interface BilanRetablissement {
   /// GESTES-POINTEUR : une recitation tient, voici l'identite du recitant.
   /// Les autres eleves restent fermes tant qu'elle dure.
   recitation?: string
+  /// P6-MICRO-PAUSE : les identites dont le droit de publier vient d'etre
+  /// retire parce que la pause dure.
+  fermes?: string[]
   /// GESTES-POINTEUR : une recitation ecrite dans la salle ne tenait plus
   /// (recitant ou enseignant parti) ; elle vient d'etre terminee ici.
   recitationTerminee?: boolean
@@ -402,6 +406,7 @@ export interface BilanRetablissement {
 export async function retablirPublication(
   route: RouteSalle,
   cible?: { identite: string; droits: DroitsPublication },
+  enPause = false,
 ): Promise<BilanRetablissement> {
   const service = serviceSalle(route)
   const participants = await participantsDe(service, route.room_name)
@@ -410,6 +415,26 @@ export async function retablirPublication(
     enseignant: enseignantPresent(vus),
     retablis: [],
     echecs: [],
+  }
+
+  // P6-MICRO-PAUSE (11/12/2026) : tant que la pause de la seance dure
+  // (`pause_en_cours`, lue en base par l'appelant), **rien n'est rendu**, et
+  // tout eleve dont un droit de publier reste ouvert (entre pendant la pause,
+  // ou n'avait pas ete ferme) le perd. Ce chemin est le seul qui rend un droit
+  // : le webhook, le filet d'un eleve et la fin de la pause y passent tous. A
+  // la fin de la pause, l'appelant revient ici avec `enPause = false` : la
+  // regle ordinaire rend aux eleves les droits promis par leur jeton.
+  if (enPause) {
+    if (cible) {
+      const lui = vus.find((p) => p.identity === cible.identite && p.deconnecte !== true)
+      bilan.ciblePresente = lui !== undefined
+      bilan.cibleOuverte = false
+    }
+    const aFermer = elevesAFermerPourPause(vus)
+    const fermes = await fermerPublication(service, route.room_name, participants, aFermer)
+    bilan.fermes = fermes.faits
+    bilan.echecs.push(...fermes.echecs)
+    return bilan
   }
 
   let aRetablir: { identity: string; droits: DroitsPublication }[]

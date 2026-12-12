@@ -505,7 +505,10 @@
     "microAttente": {
       "phrase": "Your microphone will open when your teacher is here.",
       "phraseTutoie": "Your microphone will open when your teacher is here.",
-      "guidee": "Your microphone is waiting for your teacher."
+      "guidee": "Your microphone is waiting for your teacher.",
+      "pause": "Break: your microphone comes back when the class resumes.",
+      "pauseTutoie": "Break: your microphone comes back when the class resumes.",
+      "pauseGuidee": "Break: your microphone comes back soon."
     },
     "ile": {
       "deplier": "See the session details",

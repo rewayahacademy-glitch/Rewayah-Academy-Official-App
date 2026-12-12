@@ -366,6 +366,7 @@ class LiveKitSessionProvider
         MotifEchecSalle,
         RepriseAutomatique,
         DroitsPublicationVivants,
+        ReveilPublication,
         FermetureParLeServeur,
         SonRecuBloque,
         RecitantDeLaSalle,
@@ -409,6 +410,10 @@ class LiveKitSessionProvider
 
   /// MICRO-AVANT-ENSEIGNANT (11/11/2026) : voir [_permissionsChangees].
   final FiletPublication _filetPublication;
+
+  @override
+  void reveillerPublicationApres(Duration delai) =>
+      _filetPublication.reveillerApres(delai);
 
   /// FERMETURE-SALLE (11/11/2026, D-018) : demande au serveur de relire la
   /// regle quand l'enseignant n'est plus la, et a la fin du depassement.

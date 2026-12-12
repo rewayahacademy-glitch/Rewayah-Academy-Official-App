@@ -750,9 +750,26 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// L17 : au debut de la pause, ferme le micro et la camera de cet
   /// appareil (le serveur de visio ne les ferme pas pour tous : chaque
   /// appareil le fait pour lui). Une fois par debut de pause.
-  void _suivrePause(bool enCours, ParticipantSalle? moi) {
+  void _suivrePause(
+    bool enCours,
+    ParticipantSalle? moi, {
+    DateTime? reprise,
+    bool eleve = false,
+  }) {
     if (enCours == _pauseVue) return;
     _pauseVue = enCours;
+    // P6-MICRO-PAUSE : la pause finit seule a l'heure de reprise ; l'eleve
+    // redemande son droit de publier a ce moment-la, sans attendre
+    // « Terminer » ni un evenement de la salle.
+    if (enCours && eleve && reprise != null) {
+      if (_moteur case final ReveilPublication reveil) {
+        final Duration reste = reprise.difference(DateTime.now().toUtc());
+        reveil.reveillerPublicationApres(
+          (reste.isNegative ? Duration.zero : reste) +
+              const Duration(seconds: 1),
+        );
+      }
+    }
     final bool micro = moi?.micro ?? false;
     final bool camera = moi?.camera ?? false;
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
@@ -2632,7 +2649,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // les micros » ; « quand c'est l'heure de revenir il le dit et informe que
     // les micros disponibles ») : chaque appareil ferme son micro et sa
     // camera au debut de la pause, et dit la fin de la pause.
-    _suivrePause(pauseEnCours, vue.moi);
+    _suivrePause(
+      pauseEnCours,
+      vue.moi,
+      reprise: pause?.repriseUtc,
+      eleve: !enseignant,
+    );
     // Point 2 (30/10/2026) : l'eleve qui a la parole, chez tous.
     final ParoleSalle? parole = synchro?.parole.value;
     // SYNCHRO-SESSION, ligne 3.1 : qui recite pour la video et le cadre mis

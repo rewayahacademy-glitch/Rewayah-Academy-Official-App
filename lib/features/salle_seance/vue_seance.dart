@@ -1227,6 +1227,14 @@ class VueSeance {
   /// explique. Courte en Interface guidee ; tutoiement selon l'age.
   String? get texteMicroEnAttente {
     if (!microEnAttente || _enseignant) return null;
+    // P6-MICRO-PAUSE : le serveur a retire le droit de publier pour la pause ;
+    // la phrase dit la vraie raison et quand le micro revient.
+    if (pause?.statut == StatutPause.enCours) {
+      if (_guidee) return t.salle.microAttente.pauseGuidee;
+      return _tutoie
+          ? t.salle.microAttente.pauseTutoie
+          : t.salle.microAttente.pause;
+    }
     // GESTES-POINTEUR : le micro est ferme par la recitation d'un camarade,
     // pas par l'attente de l'enseignant ; la phrase dit la vraie raison.
     if (recitantPrenom case final String prenom) {

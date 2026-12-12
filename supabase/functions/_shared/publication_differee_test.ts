@@ -2,6 +2,7 @@ import { assertEquals } from 'jsr:@std/assert@1'
 import {
   doitDifferer,
   droitsEnVigueur,
+  elevesAFermerPourPause,
   elevesARetablir,
   enseignantPresent,
   lireMetadonnees,
@@ -169,4 +170,30 @@ Deno.test('droit de publier borne : seulement les sources de la liste', () => {
 Deno.test('un eleve au micro deja permis n\'est pas « retabli », meme sans camera', () => {
   const microSeul: ParticipantVu = { ...eleve('a', PARLE, true), sourcesPermises: ['micro'] }
   assertEquals(elevesARetablir([enseignant, microSeul]), [])
+})
+
+Deno.test('P6 : pendant la pause, un eleve est differe meme si l\'enseignant est la', () => {
+  assertEquals(doitDifferer('student', PARLE, 'present', true), true)
+  assertEquals(doitDifferer('student', PARLE, 'inconnue', true), true)
+  assertEquals(doitDifferer('student', PARLE, 'present', false), false)
+  // L'enseignant et les roles qui ne publient pas ne changent pas.
+  assertEquals(doitDifferer('teacher', PARLE_ET_MONTRE, 'present', true), false)
+  assertEquals(doitDifferer('student', MUET, 'present', true), false)
+})
+
+Deno.test('P6 : la pause ferme les eleves ouverts, jamais l\'enseignant', () => {
+  const ouvert = eleve('a', PARLE, true)
+  const camera = { ...eleve('b', PARLE_ET_MONTRE, true), sourcesPermises: ['camera' as const] }
+  const deja = eleve('c', PARLE, false)
+  const parti = { ...eleve('d', PARLE, true), deconnecte: true }
+  assertEquals(
+    elevesAFermerPourPause([enseignant, ouvert, camera, deja, parti]),
+    ['a', 'b'],
+  )
+})
+
+Deno.test('P6 : a la fin de la pause, la regle ordinaire rend le micro', () => {
+  // Pendant la pause l'eleve est ferme (peutPublier false) : `elevesARetablir`
+  // le rend des que la pause n'est plus lue.
+  assertEquals(elevesARetablir([enseignant, eleve('a', PARLE, false)]).map((e) => e.identity), ['a'])
 })

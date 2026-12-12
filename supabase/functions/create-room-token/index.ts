@@ -46,7 +46,7 @@ import {
   verificationPermise,
 } from '../_shared/motif_salle.ts'
 import { doitDifferer, ROLE_QUI_ATTEND } from '../_shared/publication_differee.ts'
-import { annonceurDeFermeture, seanceDeLaSalle } from '../_shared/seance_salle.ts'
+import { annonceurDeFermeture, pauseEnCours, seanceDeLaSalle } from '../_shared/seance_salle.ts'
 
 /// Le mode « filet » de MICRO-AVANT-ENSEIGNANT : voir plus bas.
 const ACTION_RETABLIR = 'retablir_publication'
@@ -303,7 +303,7 @@ Deno.serve(async (requete: Request) => {
           micro: true,
           camera: autorisation.capabilities.can_publish_video === true,
         },
-      })
+      }, (await pauseEnCours(service, seance)) === true)
       if (bilan.echecs.length > 0) {
         return refus('serveur video indisponible', 502)
       }
@@ -328,7 +328,13 @@ Deno.serve(async (requete: Request) => {
   // l'enseignant (ou le filet ci-dessus) le lui rendra. Si LiveKit ne repond
   // pas, rien n'est differe : la classe parle (voir `publication_differee.ts`).
   const differe = concerne &&
-    doitDifferer(autorisation.role, autorisation.capabilities, await presenceEnseignant(route))
+    doitDifferer(
+      autorisation.role,
+      autorisation.capabilities,
+      await presenceEnseignant(route),
+      // P6-MICRO-PAUSE : pendant la pause, un eleve entre sans droit de publier.
+      (await pauseEnCours(service, seance)) === true,
+    )
 
   let jeton: string
   try {
