@@ -237,6 +237,35 @@ void main() {
     });
   });
 
+  group('SALLE-BIBLIOTHEQUE : recherche', () {
+    testWidgets('la loupe est sur la ligne du titre et deplie son champ', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, taille: const Size(1280, 800));
+      const Key loupe = ValueKey<String>('bibliotheque-loupe');
+      const Key titre = ValueKey<String>('bibliotheque-languette');
+      const Key fermer = ValueKey<String>('bibliotheque-fermer');
+      expect(
+        tester.getCenter(find.byKey(loupe)).dy,
+        closeTo(tester.getCenter(find.byKey(titre)).dy, 1),
+      );
+      expect(
+        tester.getCenter(find.byKey(loupe)).dx,
+        lessThan(tester.getCenter(find.byKey(fermer)).dx),
+      );
+      await tester.tap(find.byKey(loupe));
+      await tester.pumpAndSettle();
+      final Finder champ = find.byKey(
+        const ValueKey<String>('bibliotheque-recherche'),
+      );
+      expect(champ, findsOneWidget);
+      expect(
+        tester.getCenter(champ).dy,
+        closeTo(tester.getCenter(find.byKey(fermer)).dy, 4),
+      );
+    });
+  });
+
   group('SALLE-BIBLIOTHEQUE : la page, la plus claire', () {
     for (final ThemeMode theme in <ThemeMode>[
       ThemeMode.light,
@@ -322,6 +351,22 @@ void main() {
         taille: const Size(1440, 900),
         theme: ThemeMode.light,
       );
+    });
+    testWidgets('1280 clair, recherche depliee', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        taille: const Size(1280, 800),
+        theme: ThemeMode.light,
+      );
+      await tester.tap(
+        find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('bibliotheque-loupe')),
+      );
+      await tester.pumpAndSettle();
+      await capturerVue(tester, 'apres-recherche-depliee-1280');
     });
     testWidgets('1280 clair, rien d ouvert', (WidgetTester tester) async {
       await _monter(

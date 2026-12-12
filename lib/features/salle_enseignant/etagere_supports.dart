@@ -191,6 +191,24 @@ class _EtatEtagere extends State<EtagereSupports> {
     ];
   }
 
+  /// La loupe est sur la ligne du titre : etagere prete, au plus huit
+  /// supports (au-dela, le champ est ouvert d'office sous la ligne).
+  bool get _rechercheEnTete =>
+      widget.onFermer != null &&
+      widget.etat == EtatEtagere.pret &&
+      widget.supports.isNotEmpty &&
+      widget.supports.length <= EtagereSupports.seuilRecherche;
+
+  Widget _champ({bool autofocus = false}) => ChampRecherche(
+    controleur: _recherche,
+    libelle: t.tc.bibliotheque.rechercheLibelle,
+    aide: t.tc.bibliotheque.rechercheIndication,
+    cleChamp: const ValueKey<String>('bibliotheque-recherche'),
+    autofocus: autofocus,
+    compact: true,
+    onChange: (String _) => setState(() {}),
+  );
+
   @override
   Widget build(BuildContext context) => ListView(
     key: widget.cle,
@@ -198,7 +216,33 @@ class _EtatEtagere extends State<EtagereSupports> {
       // SALLE-BIBLIOTHEQUE : le titre d'un panneau s'ecrit en haut, avec sa
       // croix ; ce qui s'y ajoute (tiroir du telephone) vient apres.
       if (widget.onFermer case final VoidCallback fermer) ...<Widget>[
-        _Languette(onFermer: fermer),
+        _Languette(
+          onFermer: fermer,
+          // SALLE-BIBLIOTHEQUE (directeur, 11/12/2026) : la recherche est sur
+          // la ligne du titre, a gauche de la croix ; elle deplie son champ
+          // sur cette meme ligne.
+          milieu: _rechercheEnTete && _rechercheOuverte
+              ? _champ(autofocus: true)
+              : null,
+          actions: <Widget>[
+            if (_rechercheEnTete)
+              BoutonIcone(
+                key: const ValueKey<String>('bibliotheque-loupe'),
+                icone: _rechercheOuverte ? AppIcons.fermer : AppIcons.recherche,
+                libelle: _rechercheOuverte
+                    ? t.salle.etagere.fermerRecherche
+                    : t.salle.etagere.rechercher,
+                infobulle: _rechercheOuverte
+                    ? t.salle.etagere.fermerRecherche
+                    : t.salle.etagere.rechercher,
+                forme: FormeBoutonIcone.nue,
+                onPress: () => setState(() {
+                  _rechercheOuverte = !_rechercheOuverte;
+                  if (!_rechercheOuverte) _recherche.clear();
+                }),
+              ),
+          ],
+        ),
         Ecart.vLg,
       ],
       ...widget.entete,
@@ -280,38 +324,42 @@ class _EtatEtagere extends State<EtagereSupports> {
       // « Cette classe » / « Tout » ; la loupe sur la meme ligne que la
       // phrase de tete, la recherche ne s'ouvre qu'a la demande (ou d'office
       // au-dela de huit supports).
-      Row(
-        children: <Widget>[
-          Expanded(
-            // La phrase d'aide ne reste que si rien n'est ouvert.
-            child: ouvert != null
-                ? const SizedBox.shrink()
-                : Text(
-                    t.salle.etagere.intro,
-                    style: palette.inkMuted.applyTo(
-                      textes.bodySmall ?? const TextStyle(),
+      if (ouvert == null || !_rechercheEnTete)
+        Row(
+          children: <Widget>[
+            Expanded(
+              // La phrase d'aide ne reste que si rien n'est ouvert.
+              child: ouvert != null
+                  ? const SizedBox.shrink()
+                  : Text(
+                      t.salle.etagere.intro,
+                      style: palette.inkMuted.applyTo(
+                        textes.bodySmall ?? const TextStyle(),
+                      ),
                     ),
-                  ),
-          ),
-          if (widget.supports.length <= EtagereSupports.seuilRecherche)
-            BoutonIcone(
-              key: const ValueKey<String>('bibliotheque-loupe'),
-              icone: _rechercheOuverte ? AppIcons.fermer : AppIcons.recherche,
-              libelle: _rechercheOuverte
-                  ? t.salle.etagere.fermerRecherche
-                  : t.salle.etagere.rechercher,
-              infobulle: _rechercheOuverte
-                  ? t.salle.etagere.fermerRecherche
-                  : t.salle.etagere.rechercher,
-              forme: FormeBoutonIcone.nue,
-              onPress: () => setState(() {
-                _rechercheOuverte = !_rechercheOuverte;
-                if (!_rechercheOuverte) _recherche.clear();
-              }),
             ),
-        ],
-      ),
-      if (recherche) ...<Widget>[
+            // Sans titre (tiroir du telephone), la loupe reste sur la ligne de
+            // la phrase d'aide.
+            if (!_rechercheEnTete &&
+                widget.supports.length <= EtagereSupports.seuilRecherche)
+              BoutonIcone(
+                key: const ValueKey<String>('bibliotheque-loupe'),
+                icone: _rechercheOuverte ? AppIcons.fermer : AppIcons.recherche,
+                libelle: _rechercheOuverte
+                    ? t.salle.etagere.fermerRecherche
+                    : t.salle.etagere.rechercher,
+                infobulle: _rechercheOuverte
+                    ? t.salle.etagere.fermerRecherche
+                    : t.salle.etagere.rechercher,
+                forme: FormeBoutonIcone.nue,
+                onPress: () => setState(() {
+                  _rechercheOuverte = !_rechercheOuverte;
+                  if (!_rechercheOuverte) _recherche.clear();
+                }),
+              ),
+          ],
+        ),
+      if (recherche && !(_rechercheEnTete && _rechercheOuverte)) ...<Widget>[
         Ecart.vSm,
         ChampRecherche(
           controleur: _recherche,
@@ -356,14 +404,22 @@ class _EtatEtagere extends State<EtagereSupports> {
 /// ([TetePanneau]), la meme que celle des Eleves ; la couleur de la marque
 /// reste (D-016).
 class _Languette extends StatelessWidget {
-  const _Languette({required this.onFermer});
+  const _Languette({
+    required this.onFermer,
+    this.milieu,
+    this.actions = const <Widget>[],
+  });
 
   final VoidCallback onFermer;
+  final Widget? milieu;
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) => TetePanneau(
     titre: t.tc.bibliotheque.titre,
     marque: true,
+    milieu: milieu,
+    actions: actions,
     onFermer: onFermer,
     clePastille: const ValueKey<String>('bibliotheque-languette'),
     cleFermer: const ValueKey<String>('bibliotheque-fermer'),
