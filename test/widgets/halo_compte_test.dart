@@ -12,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/port_notifications.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/icons/app_icons.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/halo_compte.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
@@ -52,6 +54,7 @@ Widget _barre({
   InterfaceMode mode = InterfaceMode.standard,
   bool reduit = false,
   int indexActif = 0,
+  Stream<bool>? reseau,
 }) => hote(
   Builder(
     builder: (BuildContext contexte) => MediaQuery(
@@ -66,7 +69,10 @@ Widget _barre({
       ),
     ),
   ),
-  surcharges: <Override>[sansPersonneConnectee()],
+  surcharges: <Override>[
+    sansPersonneConnectee(),
+    if (reseau != null) horsLigneProvider.overrideWith((Ref _) => reseau),
+  ],
   mode: mode,
 );
 
@@ -256,6 +262,42 @@ void main() {
       await tester.pump();
       expect(find.byKey(HaloCompte.pastilleReglagesKey), findsNothing);
       expect(find.byKey(HaloCompte.pastilleKey), findsOneWidget);
+    });
+
+    testWidgets('FIN-01 : hors ligne, l engrenage devient l icone hors ligne '
+        'et revient avec le reseau', (WidgetTester tester) async {
+      _vue(tester, const Size(390, 844));
+      IconData icone() => tester
+          .widget<Icon>(
+            find.descendant(
+              of: find.byKey(HaloCompte.pastilleReglagesKey),
+              matching: find.byType(Icon),
+            ),
+          )
+          .icon!;
+      final StreamController<bool> reseau = StreamController<bool>();
+      addTearDown(reseau.close);
+      await tester.pumpWidget(
+        _barre(halo: null, reduit: true, reseau: reseau.stream),
+      );
+      reseau.add(true);
+      await tester.pump();
+      await tester.pump();
+      expect(icone(), AppIcons.horsLigne.actif);
+      reseau.add(false);
+      await tester.pump();
+      await tester.pump();
+      expect(icone(), AppIcons.reglages.actif);
+      reseau.add(true);
+      await tester.pump();
+      await tester.pump();
+      // Un evenement prime sur la coupure.
+      await tester.pumpWidget(
+        _barre(halo: nouveau, reduit: true, reseau: reseau.stream),
+      );
+      await tester.pump();
+      expect(find.byKey(HaloCompte.pastilleKey), findsOneWidget);
+      expect(find.byKey(HaloCompte.pastilleReglagesKey), findsNothing);
     });
 
     testWidgets('mouvement reduit : la lueur fixe d emblee, aucune rotation', (

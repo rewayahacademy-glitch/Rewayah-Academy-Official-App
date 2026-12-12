@@ -9,9 +9,10 @@
 //
 // Forme (directeur, 20/11/2026 : « le visuel ne respecte pas les elements des
 // maquettes qu'on a valide, avec un petit message qui surgit du haut pour
-// quelques secondes ») : une pilule large comme son texte, centree, sur la
-// surface inverse du theme (sombre sur clair, claire sur sombre), un point
-// d'accent devant la phrase, ses actions dedans. Plus de carte pleine largeur
+// quelques secondes ») : une pilule large comme son texte, centree, un point
+// d'accent ou une icone devant la phrase, ses actions dedans. FINITIONS-
+// COQUILLE (12/12/2026) : sur la surface du theme, contour sur les quatre
+// cotes, sans ombre, une seule ligne. Plus de carte pleine largeur
 // ni de croix : un avis court part seul ; un avis qui reste porte sa croix.
 //
 // Mouvement : il tombe du haut par `AppMouvement.ressortAvis` (il depasse sa
@@ -25,7 +26,6 @@ import 'package:flutter/services.dart';
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../theme/app_color_pair.dart';
-import '../theme/app_elevation.dart';
 import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
@@ -166,7 +166,6 @@ class AvisFlottant extends StatefulWidget {
   final IconData? icone;
 
   /// Les actions, au bout de la phrase (« Mettre a jour », « Plus tard »).
-  /// Elles sont rendues dans le theme inverse, celui de la pilule.
   final List<Widget> actions;
 
   /// Vrai : l'avis porte une croix. A reserver a l'avis qui ne part pas seul
@@ -229,24 +228,12 @@ class _EtatAvisFlottant extends State<AvisFlottant> {
     if (_parti) return const SizedBox.shrink();
     final ThemeData theme = Theme.of(context);
     final AppPalette palette = AppPalette.of(context);
-    // La pilule est un morceau de l'autre theme : sombre sur une page claire,
-    // claire sur une page sombre. Ses enfants (point, actions, croix) lisent
-    // donc la palette inverse.
-    final AppPalette inverse = palette.estSombre
-        ? AppPalette.claire()
-        : AppPalette.sombre();
-    final ThemeData themeInverse = theme.copyWith(
-      // Meme ecriture que `choice_card_group.dart` (le compilateur refuse
-      // `ThemeExtension<dynamic>` ici) : les autres extensions restent, seule
-      // la palette change.
-      extensions: <ThemeExtension<ThemeExtension<dynamic>>>[
-        ...theme.extensions.values
-            .where((ThemeExtension<dynamic> e) => e is! AppPalette)
-            .cast<ThemeExtension<ThemeExtension<dynamic>>>(),
-        inverse,
-      ],
-    );
-    final TextStyle corps = palette.surfaceInverse.applyTo(
+    // FINITIONS-COQUILLE FIN-01 (directeur, 12/12/2026 : « cette barre est
+    // moche actuellement, si la regler une fois regle son cas dans toute
+    // l'app ») : la surface du theme (plus la pilule inverse), un contour
+    // sur les quatre cotes a la place de l'ombre `niveau3`, une seule ligne
+    // (icone + texte), jamais de « levre » (DECISION-ANTI-GENERIQUE).
+    final TextStyle corps = palette.inkStrong.applyTo(
       theme.textTheme.bodyMedium ?? const TextStyle(),
     );
     final bool avecFin = widget.croix || widget.actions.isNotEmpty;
@@ -260,58 +247,55 @@ class _EtatAvisFlottant extends State<AvisFlottant> {
         container: true,
         liveRegion: true,
         onDismiss: widget.onFermer,
-        child: Theme(
-          data: themeInverse,
-          child: Container(
-            key: AvisFlottant.clePilule,
-            padding: EdgeInsetsDirectional.only(
-              start: AppSpacing.lg,
-              end: avecFin ? AppSpacing.xs : AppSpacing.lg,
-              top: AppSpacing.xs,
-              bottom: AppSpacing.xs,
-            ),
-            decoration: BoxDecoration(
-              color: palette.surfaceInverse.background,
-              borderRadius: AppRadius.arrondiLg,
-              boxShadow: AppElevation.niveau3(palette.ombre),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                ExcludeSemantics(
-                  child: widget.icone == null
-                      ? _PointAccent(encre: inverse.inkAccent)
-                      : IconTheme(
-                          data: inverse.inkAccent.asIconTheme(),
-                          child: Icon(widget.icone),
-                        ),
-                ),
-                Ecart.hMd,
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.sm,
-                    ),
-                    child: Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: AppSpacing.sm,
-                      children: <Widget>[
-                        Text(widget.message, style: corps),
-                        ...widget.actions,
-                      ],
-                    ),
+        child: Container(
+          key: AvisFlottant.clePilule,
+          padding: EdgeInsetsDirectional.only(
+            start: AppSpacing.lg,
+            end: avecFin ? AppSpacing.xs : AppSpacing.lg,
+            top: AppSpacing.xs,
+            bottom: AppSpacing.xs,
+          ),
+          decoration: BoxDecoration(
+            color: palette.surfaceRaised.background,
+            borderRadius: AppRadius.arrondiLg,
+            border: Border.fromBorderSide(palette.borderResting.asBorderSide()),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ExcludeSemantics(
+                child: widget.icone == null
+                    ? _PointAccent(encre: palette.inkAccent)
+                    : IconTheme(
+                        data: palette.inkAccent.asIconTheme(),
+                        child: Icon(widget.icone),
+                      ),
+              ),
+              Ecart.hMd,
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  child: Text(
+                    widget.message,
+                    style: corps,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                if (widget.croix)
-                  BoutonIcone(
-                    key: AvisFlottant.cleFermer,
-                    icone: AppIcons.fermer,
-                    libelle: t.racine.avis.fermer,
-                    infobulle: t.racine.avis.fermer,
-                    onPress: widget.onFermer,
-                  ),
+              ),
+              for (final Widget action in widget.actions) ...<Widget>[
+                Ecart.hSm,
+                action,
               ],
-            ),
+              if (widget.croix)
+                BoutonIcone(
+                  key: AvisFlottant.cleFermer,
+                  icone: AppIcons.fermer,
+                  libelle: t.racine.avis.fermer,
+                  infobulle: t.racine.avis.fermer,
+                  onPress: widget.onFermer,
+                ),
+            ],
           ),
         ),
       ),

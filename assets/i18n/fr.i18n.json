@@ -294,6 +294,7 @@
   },
   "reseau": {
     "horsLigne": "Pas de réseau. Ce qui est déjà affiché reste consultable.",
+    "coupe": "Réseau coupé",
     "enAttenteEnvoi": "Sera envoyé dès le retour du réseau",
     "retabli": "Réseau rétabli",
     "syncImpossible": "Synchronisation impossible"

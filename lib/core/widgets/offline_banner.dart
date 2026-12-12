@@ -3,9 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
-import '../reseau/service_reseau.dart';
 import '../theme/app_color_pair.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
@@ -91,16 +89,12 @@ class OfflineBanner extends ConsumerWidget {
         action: action,
       );
     }
-    // Tant que la reponse n'est pas la, l'appareil est repute en ligne : un
-    // bandeau affiche pendant la premiere frame clignoterait sur chaque ecran.
-    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    if (!horsLigne) {
-      return const SizedBox.shrink();
-    }
-    return _Bandeau(
-      message: t.reseau.horsLigne,
-      icone: AppIcons.horsLigne.repos,
-    );
+    // FINITIONS-COQUILLE FIN-01 (directeur, 12/12/2026 : « la barre du
+    // reseau coupe ne doit pas pousser le contenu ») : le bandeau de
+    // l'appareil ne prend plus aucune hauteur. La coupure se dit par un avis
+    // bref (`avisEphemereProvider`, pose par `BandeauAvisEphemere`) et par
+    // l'icone « hors ligne » du cercle Compte tant qu'elle dure.
+    return const SizedBox.shrink();
   }
 }
 

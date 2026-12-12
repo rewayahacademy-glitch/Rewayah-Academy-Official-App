@@ -294,6 +294,7 @@
   },
   "reseau": {
     "horsLigne": "No network. What is already displayed stays available.",
+    "coupe": "Network lost",
     "enAttenteEnvoi": "Will be sent as soon as the network is back",
     "retabli": "Network restored",
     "syncImpossible": "Sync not possible"
