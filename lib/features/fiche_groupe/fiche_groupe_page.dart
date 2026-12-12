@@ -847,10 +847,27 @@ class _BandeauClasse extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget bandeau = ClipRRect(
-      borderRadius: AppRadius.arrondiMd,
-      child: ColoredBox(
-        color: teinte.background,
+    // Sombre : les teintes douces (fond 0,2 de luminosite au plus) tombent a
+    // 1,0 a 1,4 : 1 du fond de la page et le bandeau disparait. Meme regle que
+    // la carte de « Classes » : le bandeau repose sur la surface relevee
+    // (teintee a moitie) et un filet de la teinte l'entoure sur ses quatre
+    // cotes, jamais sur un seul. Clair : inchange.
+    final AppPalette palette = AppPalette.of(context);
+    final bool sombre = palette.estSombre;
+    final Color fond = sombre
+        ? Color.alphaBlend(
+            teinte.background.withValues(alpha: 0.5),
+            palette.surfaceRaised.background,
+          )
+        : teinte.background;
+    final Widget bandeau = DecoratedBox(
+      decoration: BoxDecoration(
+        color: fond,
+        borderRadius: AppRadius.arrondiMd,
+        border: sombre ? Border.all(color: teinte.onBackground) : null,
+      ),
+      child: ClipRRect(
+        borderRadius: AppRadius.arrondiMd,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: child,
