@@ -1173,7 +1173,7 @@ void main() {
       // L2 : la pile « A faire » ouvre la colonne de droite ; « Avant le
       // prochain cours » est dessous, dans la meme bande que la carte.
       expect((avant.dy - classe.dy).abs(), lessThan(450));
-      expect(find.text(t.tuteur.accueil.prochaineSeance), findsOneWidget);
+      expect(find.byType(BlocSeance), findsOneWidget);
       expect(find.byType(NavShell), findsOneWidget);
     });
   });
@@ -1285,7 +1285,9 @@ void main() {
       (320, 2, false),
       (390, 1, true),
       (390, 2, true),
-      (600, 2, false),
+      // ECARTS-MAQUETTES : une seule composition ; a 600 px la moitie de
+      // la zone enfoncee suffit meme a texte double.
+      (600, 2, true),
       (1440, 1, true),
     ]) {
       testWidgets('${cas.$1.toInt()} px, texte x${cas.$2.toInt()} : duree '
