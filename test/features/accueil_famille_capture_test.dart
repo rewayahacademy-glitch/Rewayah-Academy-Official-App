@@ -240,6 +240,21 @@ void main() {
       });
     }
 
+    // ECARTS-MAQUETTES, famille, Accueil : page entiere a 390 et 1440, clair
+    // et sombre (CAPTURE_DIR/ecarts_*).
+    for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
+      for (final (String l, Size taille) in <(String, Size)>[
+        ('390', const Size(390, 2300)),
+        ('1440', const Size(1440, 1500)),
+      ]) {
+        testWidgets('ecarts ${l}x, ${mode.name}', (WidgetTester tester) async {
+          fixerVueCapture(tester, taille, 1);
+          await _monter(tester, mode: mode);
+          await capturer(tester, 'ecarts_${l}_${mode.name}');
+        });
+      }
+    }
+
     testWidgets('390x844 @3, foyer vide', (WidgetTester tester) async {
       fixerVueCapture(tester, const Size(390, 844), 3, zoneSure: _zoneSure);
       await _monter(tester, foyer: FoyersFictifs.foyerVide);
