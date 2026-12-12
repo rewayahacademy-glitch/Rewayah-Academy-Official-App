@@ -29,6 +29,7 @@ import 'package:rewayah_academy/core/widgets/champ_heure.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/page_etape.dart';
 import 'package:rewayah_academy/features/accueil_famille/carte_choisir_classe.dart';
+import 'package:rewayah_academy/features/attente_classe/suivi_attente_page.dart';
 import 'package:rewayah_academy/features/parcours_offres/brouillon_vitrine.dart';
 import 'package:rewayah_academy/features/parcours_offres/choisir_classe_page.dart';
 import 'package:rewayah_academy/features/parcours_offres/libelles_vitrine.dart';
@@ -117,6 +118,7 @@ class _Port implements PortVitrine {
   String? curseur;
   RefusChoixVitrine? refus;
   Completer<void>? attenteLecture;
+  void Function()? apresChoix;
   final List<String> choix = <String>[];
   final List<String> genres = <String>[];
   final List<VoeuVitrine?> voeux = <VoeuVitrine?>[];
@@ -161,6 +163,7 @@ class _Port implements PortVitrine {
     required String cle,
   }) async {
     choix.add(carte);
+    apresChoix?.call();
     final RefusChoixVitrine? r = refus;
     return r == null ? const ChoixVitrine.reussi() : ChoixVitrine.refuse(r);
   }
@@ -190,7 +193,7 @@ EleveDuFoyer _eleve({String? cleAvatar}) => EleveDuFoyer(
 
 Widget _ecran({
   required _Port port,
-  List<SuiviAttente>? suivis,
+  PortSuiviAttenteFaux? suivis,
   double echelle = 1,
   TextDirection? direction,
   ThemeMode themeMode = ThemeMode.light,
@@ -201,8 +204,7 @@ Widget _ecran({
   themeMode: themeMode,
   surcharges: <Override>[
     portVitrineProvider.overrideWithValue(port),
-    if (suivis != null)
-      portSuiviAttenteProvider.overrideWithValue(PortSuiviAttenteFaux(suivis)),
+    if (suivis != null) portSuiviAttenteProvider.overrideWithValue(suivis),
     horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
     elevesDuFoyerProvider.overrideWith((Ref _) async => _eleves),
     photoPersonneProvider.overrideWith((Ref _, String _) async => null),
@@ -211,8 +213,10 @@ Widget _ecran({
   routes: <RouteBase>[
     GoRoute(
       path: '${Routes.tuteurAttente}/:demandeId',
-      builder: (BuildContext context, GoRouterState e) =>
-          Text('suivi:${e.pathParameters['demandeId']}'),
+      builder: (BuildContext context, GoRouterState e) => SuiviAttentePage(
+        demandeId: e.pathParameters['demandeId']!,
+        chemins: CheminsAttente.tuteur,
+      ),
     ),
     GoRoute(
       path: '/c',
@@ -677,21 +681,21 @@ void main() {
     testWidgets('apres l envoi : le suivi s ouvre tout de suite, le retour '
         'ne ramene pas au formulaire', (WidgetTester tester) async {
       _vue(tester, 390, 844);
-      await tester.pumpWidget(
-        _ecran(
-          port: _Port(),
-          suivis: <SuiviAttente>[suiviDeTest(id: 'd9', eleveId: 'e1')],
-        ),
-      );
+      final PortSuiviAttenteFaux suivis = PortSuiviAttenteFaux();
+      final _Port port = _Port()
+        ..apresChoix = () => suivis.pousser(<SuiviAttente>[
+          suiviDeTest(id: 'd9', eleveId: 'e1'),
+        ]);
+      await tester.pumpWidget(_ecran(port: port, suivis: suivis));
       await _versPlaces(tester);
       await _toucher(tester, find.byKey(const ValueKey<String>('carte-k-a')));
       await _toucher(tester, find.text(t.vitrine.choisir));
       await _toucher(tester, find.text(t.vitrine.envoyer));
 
-      expect(find.text('suivi:d9'), findsOneWidget);
+      expect(find.text(t.suiviAttente.titre), findsOneWidget);
       expect(find.text(t.vitrine.envoyeeTitre), findsNothing);
       final GoRouter routeur = GoRouter.of(
-        tester.element(find.text('suivi:d9')),
+        tester.element(find.text(t.suiviAttente.titre)),
       );
       expect(routeur.canPop(), isFalse, reason: 'le formulaire a ete remplace');
     });
@@ -834,6 +838,49 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  // Captures du lot PARCOURS-DEMANDE-CRENEAU (CAPTURE_DIR=docs/current/captures/
+  // E2E/DEMANDE-CRENEAU) : la barre d'action fixe avec 100 places, les jours
+  // (deux choisis, puis trois), le suivi juste apres l'envoi ; 390 et 1280.
+  group('Capture : PARCOURS-DEMANDE-CRENEAU', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    for (final double l in <double>[390, 1280]) {
+      final String n = l.toInt().toString();
+      testWidgets('parcours $n', (WidgetTester tester) async {
+        masquerRubanDebug();
+        _vue(tester, l, 844);
+        final PortSuiviAttenteFaux suivis = PortSuiviAttenteFaux();
+        final _Port port =
+            _Port(
+                cartes: <CarteVitrine>[
+                  for (int i = 0; i < 100; i++)
+                    _cellule('k-$i', <int>[2, 4, 6], 8 + i % 14, n: 3 + i % 5),
+                ],
+              )
+              ..apresChoix = () => suivis.pousser(<SuiviAttente>[
+                suiviDeTest(id: 'd9', eleveId: 'e1', delai: delaiDeTest()),
+              ]);
+        await tester.pumpWidget(_ecran(port: port, suivis: suivis));
+        await tester.pumpAndSettle();
+        await _jour(tester, 2);
+        await _jour(tester, 4);
+        debugPrint('PNG ${await capturerVue(tester, 'jours_2_choisis_$n')}');
+        await _jour(tester, 6);
+        debugPrint('PNG ${await capturerVue(tester, 'jours_3_choisis_$n')}');
+        await _toucher(tester, find.text(t.commun.continuer));
+        await _heure(tester, '17');
+        await _chercher(tester);
+        debugPrint(
+          'PNG ${await capturerVue(tester, 'places_100_barre_fixe_$n')}',
+        );
+        await _toucher(tester, find.byKey(const ValueKey<String>('carte-k-0')));
+        await _toucher(tester, find.text(t.vitrine.choisir));
+        debugPrint('PNG ${await capturerVue(tester, 'verifier_$n')}');
+        await _toucher(tester, find.text(t.vitrine.envoyer));
+        debugPrint('PNG ${await capturerVue(tester, 'suivi_apres_envoi_$n')}');
+      });
+    }
   });
 
   // Captures R3 du lot VT-CARTES-E (CAPTURE_DIR=docs/current/captures/E2E/

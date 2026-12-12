@@ -17,7 +17,8 @@ import 'package:rewayah_academy/features/attente_classe/carte_suivi_attente.dart
 import 'package:rewayah_academy/features/attente_classe/libelles_attente.dart';
 import 'package:rewayah_academy/features/attente_classe/suivi_attente_page.dart';
 
-import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
+import '../../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../../support/attente_donnees.dart';
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/garde_interface.dart';
@@ -238,6 +239,41 @@ void main() {
       },
     );
   }
+
+  // Capture du lot PARCOURS-DEMANDE-CRENEAU : une demande active et une retiree
+  // pour le meme enfant ; apres correction, une seule carte.
+  group('Capture : une carte de demande par enfant', skip: sautSansCapture, () {
+    for (final double l in <double>[390, 1280]) {
+      testWidgets('accueil ${l.toInt()}', (WidgetTester tester) async {
+        masquerRubanDebug();
+        tester.view.physicalSize = Size(l, 700);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await _accueil(
+          tester,
+          largeur: l,
+          surcharges: _avec(
+            PortSuiviAttenteFaux(<SuiviAttente>[
+              suiviDeTest(
+                id: 'close',
+                eleveId: 'e-hana',
+                prenom: 'Hana',
+                cas: CasAttente.retiree,
+                motif: MotifCloture.retraitFamille,
+              ),
+              suiviDeTest(
+                id: 'vivante',
+                eleveId: 'e-hana',
+                prenom: 'Hana',
+                delai: delaiDeTest(),
+              ),
+            ]),
+          ),
+        );
+        await capturerVue(tester, 'accueil_une_carte_${l.toInt()}');
+      });
+    }
+  });
 }
 
 extension on SuiviAttente {
