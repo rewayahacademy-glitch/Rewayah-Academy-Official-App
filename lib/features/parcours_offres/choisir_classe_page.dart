@@ -56,6 +56,8 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
 import '../foyer/photo_eleve.dart';
+import '../nos_enseignants/routes_nos_enseignants.dart'
+    show RoutesNosEnseignants;
 import 'brouillon_vitrine.dart';
 import 'libelles_vitrine.dart';
 import 'vitrine_carte.dart';
@@ -778,6 +780,32 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     ].where((String x) => x.isNotEmpty).join(' · ');
   }
 
+  /// LIEN-NOS-ENSEIGNANTS : « Nos enseignants » par-dessus le parcours (push,
+  /// jamais go : le retour depile et retrouve la carte choisie et le
+  /// brouillon). Le genre de la classe est pose quand la carte le connait.
+  void _ouvrirEnseignants(CarteVitrine carte) {
+    final String? genre = switch (carte.cote) {
+      CoteVitrine.filles || CoteVitrine.femmes => 'female',
+      CoteVitrine.garcons || CoteVitrine.hommes => 'male',
+      _ => null,
+    };
+    final bool tuteur = GoRouterState.of(context).uri.path
+        .startsWith(Routes.tuteurAccueil);
+    final String base = tuteur
+        ? RoutesNosEnseignants.listeTuteur
+        : RoutesNosEnseignants.liste;
+    unawaited(
+      GoRouter.of(context).push(
+        genre == null
+            ? base
+            : Uri(
+                path: base,
+                queryParameters: <String, String>{'genre': genre},
+              ).toString(),
+      ),
+    );
+  }
+
   Widget _pageListe(
     _Contexte c, {
     required String question,
@@ -819,6 +847,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
             adulte: c.sujet.typePublic == 'adulte',
             onChoisir: (CarteVitrine k) =>
                 _changer((BrouillonVitrine b) => b.copie(choisie: k)),
+            ouvrirEnseignants: _ouvrirEnseignants,
           ),
           if (apres != null) ...<Widget>[Ecart.vLg, apres],
           if (cartes.isEmpty)

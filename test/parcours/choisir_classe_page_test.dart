@@ -30,6 +30,7 @@ import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/page_etape.dart';
 import 'package:rewayah_academy/features/accueil_famille/carte_choisir_classe.dart';
 import 'package:rewayah_academy/features/attente_classe/suivi_attente_page.dart';
+import 'package:rewayah_academy/features/nos_enseignants/routes_nos_enseignants.dart';
 import 'package:rewayah_academy/features/parcours_offres/brouillon_vitrine.dart';
 import 'package:rewayah_academy/features/parcours_offres/choisir_classe_page.dart';
 import 'package:rewayah_academy/features/parcours_offres/libelles_vitrine.dart';
@@ -211,6 +212,22 @@ Widget _ecran({
     surchargeTarifs(),
   ],
   routes: <RouteBase>[
+    // LIEN-NOS-ENSEIGNANTS : la page « Nos enseignants », remplacee par un
+    // repere qui dit le genre recu (le vrai ecran a ses propres tests).
+    GoRoute(
+      path: RoutesNosEnseignants.liste,
+      builder: (BuildContext context, GoRouterState e) => Scaffold(
+        body: Column(
+          children: <Widget>[
+            Text('nos-enseignants|${e.uri.queryParameters['genre']}'),
+            TextButton(
+              onPressed: () => GoRouter.of(context).pop(),
+              child: const Text('retour-liste'),
+            ),
+          ],
+        ),
+      ),
+    ),
     GoRoute(
       path: '${Routes.tuteurAttente}/:demandeId',
       builder: (BuildContext context, GoRouterState e) => SuiviAttentePage(
@@ -842,6 +859,73 @@ void main() {
       );
     });
   });
+
+  group(
+    'LIEN-NOS-ENSEIGNANTS : la ligne des enseignants de la carte choisie',
+    () {
+      testWidgets('lien sur la carte choisie seulement, ouvre la liste filtree '
+          'par-dessus, le retour rend la carte et le brouillon', (
+        WidgetTester tester,
+      ) async {
+        _vue(tester, 390, 844);
+        await tester.pumpWidget(_ecran(port: _Port()));
+        await _versPlaces(tester);
+        const Key lienA = ValueKey<String>('carte-lien-enseignants-k-a');
+        // Aucune carte choisie : un texte, pas de lien.
+        expect(find.byKey(lienA), findsNothing);
+        await _toucher(tester, find.byKey(const ValueKey<String>('carte-k-a')));
+        expect(find.byKey(lienA), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey<String>('carte-lien-enseignants-k-b')),
+          findsNothing,
+        );
+        verifierUnSeulBoutonPlein(tester);
+
+        await _toucher(tester, find.byKey(lienA));
+        expect(find.text('nos-enseignants|female'), findsOneWidget);
+
+        await _toucher(tester, find.text('retour-liste'));
+        expect(find.text('nos-enseignants|female'), findsNothing);
+        expect(find.text(t.vitrine.placeChoisie), findsOneWidget);
+        expect(find.byKey(lienA), findsOneWidget);
+        // Le brouillon est intact : la carte reste choisie, l'action est la.
+        expect(find.text(t.vitrine.choisir), findsOneWidget);
+        verifierUnSeulBoutonPlein(tester);
+      });
+
+      testWidgets('carte sans cote : la liste s ouvre sans filtre', (
+        WidgetTester tester,
+      ) async {
+        _vue(tester, 390, 844);
+        await tester.pumpWidget(
+          _ecran(
+            port: _Port(
+              cartes: <CarteVitrine>[
+                CarteVitrine(
+                  jeton: 'k-m',
+                  sorte: SorteCarteVitrine.cellule,
+                  etat: EtatCarteVitrine.place,
+                  langue: 'francais',
+                  nbEnseignants: 5,
+                  creneaux: <CreneauVitrine>[
+                    for (final int j in <int>[2, 4, 6])
+                      CreneauVitrine(jour: j, heure: 17, duree: 60),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+        await _versPlaces(tester);
+        await _toucher(tester, find.byKey(const ValueKey<String>('carte-k-m')));
+        await _toucher(
+          tester,
+          find.byKey(const ValueKey<String>('carte-lien-enseignants-k-m')),
+        );
+        expect(find.text('nos-enseignants|null'), findsOneWidget);
+      });
+    },
+  );
 
   // Captures du lot PARCOURS-DEMANDE-CRENEAU (CAPTURE_DIR=docs/current/captures/
   // E2E/DEMANDE-CRENEAU) : la barre d'action fixe avec 100 places, les jours

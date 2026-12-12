@@ -46,9 +46,23 @@ List<GoRoute> routesNosEnseignants({
   return <GoRoute>[
     GoRouteSure(
       path: chemin,
-      builder: (BuildContext context, GoRouterState _) => habille(
+      builder: (BuildContext context, GoRouterState etat) => habille(
         NosEnseignantsPage(
-          onRetour: () => GoRouter.of(context).go(retour),
+          // `?genre=female|male` : le filtre pose par le choix d'un creneau.
+          genreInitial: switch (etat.uri.queryParameters['genre']) {
+            final String g when g == 'female' || g == 'male' => g,
+            _ => null,
+          },
+          // Ouverte par-dessus un parcours (push) : le retour depile, le
+          // parcours est retrouve tel quel ; sinon, le Compte.
+          onRetour: () {
+            final GoRouter routeur = GoRouter.of(context);
+            if (routeur.canPop()) {
+              routeur.pop();
+            } else {
+              routeur.go(retour);
+            }
+          },
           ouvrirFiche: (BuildContext c, String id) => unawaited(
             GoRouter.of(c)
                 .push(RoutesNosEnseignants.fichePour(cheminAbsolu, id)),
