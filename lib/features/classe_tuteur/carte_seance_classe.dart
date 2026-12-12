@@ -142,9 +142,7 @@ class CarteSeanceClasse extends ConsumerWidget {
     return AppCard(
       surface: annulee
           ? surfaceCarteSeance(palette, annulee: true)
-          : compact
-          ? palette.surfaceRaised
-          : palette.surfaceMiseEnAvant,
+          : palette.surfaceRaised,
       marge: compact ? AppSpacing.lg : AppSpacing.xxl,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -247,7 +245,7 @@ class CarteSeanceClasse extends ConsumerWidget {
               : null,
         );
 
-    return <Widget>[
+    final List<Widget> zone = <Widget>[
       _Bandeau(
         gauche: bandeau.gauche,
         droite: bandeau.droite,
@@ -304,6 +302,30 @@ class CarteSeanceClasse extends ConsumerWidget {
         Ecart.vSm,
         Text(affichage.heureClasse!, style: discret),
       ],
+    ];
+    return <Widget>[
+      // ECARTS-MAQUETTES (maquette Classe) : l'etat, les heures et l'heure de
+      // l'enseignant dans une zone enfoncee, au fond de page, plus bas que
+      // la carte, en clair comme en sombre.
+      DecoratedBox(
+        decoration: palette.surfaceCanvas.decoration(
+          borderRadius: AppRadius.arrondiSm,
+        ),
+        child: Padding(
+          padding: compact
+              ? const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.md,
+                )
+              : const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: zone,
+          ),
+        ),
+      ),
+
       if (!accesFerme)
         ..._rejoindreAvecEleve(
           context,
