@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -166,6 +168,12 @@ import 'vue_salle.dart';
 
 export '../salle_seance/relais_salle.dart'
     show chargePause, pauseDepuisCharge, sujetPauseSalle;
+
+/// CHANGER-CAMERA-2 : un telephone ou une tablette (iOS, Android), la ou la
+/// camera arriere existe ; l'ordinateur n'en propose pas.
+bool get _appareilMobile =>
+    defaultTargetPlatform == TargetPlatform.iOS ||
+    defaultTargetPlatform == TargetPlatform.android;
 
 /// `ELV-03`, `ENS-03`, `CTR-02` : la salle.
 ///
@@ -2140,6 +2148,26 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
   }
 
+  /// CHANGER-CAMERA-2 (CAM-02, CAM-06) : passe a l'autre camera ; rend la
+  /// phrase de l'echec (la camera d'avant est remise, jamais d'ecran noir),
+  /// ou `null` quand le cote a change.
+  Future<String?> _changerCamera() async {
+    final Object moteur = _moteur;
+    if (moteur is! ChangeurDeCamera) return null;
+    try {
+      await moteur.changerCamera();
+      return null;
+    } on EchecChangerCamera catch (echec) {
+      journalDev('changer de camera : $echec');
+      return echec.cameraPerdue
+          ? t.salle.seance.commandes.changerCameraPerdue
+          : t.salle.seance.commandes.changerCameraEchec;
+    } on Object catch (erreur) {
+      journalDev('changer de camera : $erreur');
+      return t.salle.seance.commandes.changerCameraEchec;
+    }
+  }
+
   /// Point 7 de la passation du 17/10 (spec section 10) : les eleves de la
   /// seance, pour l'enseignant, en feuille ; toucher un eleve ouvre sa fiche
   /// pedagogique. La feuille du roster se referme avant d'ouvrir la fiche :
@@ -2530,6 +2558,15 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // autre sourate se presente a tout moment, comme depuis l'ancien
       // panneau.
       // S0.3 : le tableau blanc, ferme par defaut, ouvert pour la classe.
+      // CHANGER-CAMERA-2 (CAM-01 a CAM-03) : telephone et tablette, camera
+      // ouverte seulement ; camera fermee ou ordinateur, la ligne n'existe pas.
+      onChangerCamera:
+          enseignant &&
+              (moi?.camera ?? false) &&
+              _appareilMobile &&
+              _moteur is ChangeurDeCamera
+          ? _changerCamera
+          : null,
       onTableau: enseignant && synchro != null
           ? () => setState(() {
               _tableau = !_tableau;

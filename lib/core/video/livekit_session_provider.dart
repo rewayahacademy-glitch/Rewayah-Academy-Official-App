@@ -369,6 +369,7 @@ class LiveKitSessionProvider
         FermetureParLeServeur,
         SonRecuBloque,
         RecitantDeLaSalle,
+        ChangeurDeCamera,
         VideoSobreDeLaSalle {
   /// Cree le fournisseur. [retablirPublication] est l'appel au serveur du
   /// filet de MICRO-AVANT-ENSEIGNANT ([FiletPublication]) ; sans lui, seul le
@@ -1420,6 +1421,35 @@ class LiveKitSessionProvider
     _publierParticipants();
   }
 
+  /// CHANGER-CAMERA-2 : un changement de camera est en cours.
+  bool _changementCameraEnCours = false;
+
+  @override
+  Future<void> changerCamera() async {
+    if (_changementCameraEnCours) return;
+    final lk.LocalTrackPublication<lk.LocalTrack>? publication = _salle
+        ?.localParticipant
+        ?.getTrackPublicationBySource(lk.TrackSource.camera);
+    final lk.LocalTrack? piste = publication?.track;
+    if (piste is! lk.LocalVideoTrack || (publication?.muted ?? true)) {
+      throw const EchecChangerCamera();
+    }
+    _changementCameraEnCours = true;
+    try {
+      final bool arriere = await basculerCamera(
+        arriereActuel: _choixCamera?.arriere ?? false,
+        poser: (bool arriere) => piste.setCameraPosition(
+          arriere ? lk.CameraPosition.back : lk.CameraPosition.front,
+        ),
+      );
+      // Une reouverture ulterieure (geste, reprise) garde ce cote.
+      _choixCamera = ChoixCamera(arriere: arriere);
+      _publierParticipants();
+    } finally {
+      _changementCameraEnCours = false;
+    }
+  }
+
   @override
   Future<void> reglerAudioSeul({required bool actif}) async {
     _audioSeul = actif;
@@ -1641,7 +1671,9 @@ class LiveKitSessionProvider
     final CameraLocale? deTest = _cameraDeTest;
     if (deTest != null) return deTest;
     final lk.LocalParticipant? local = _salle?.localParticipant;
-    return local == null ? null : CameraSobreSdk(_PorteLiveKit(local, _choixCamera));
+    return local == null
+        ? null
+        : CameraSobreSdk(_PorteLiveKit(local, _choixCamera));
   }
 
   /// Une reprise de camera manquee (fin d'une coupure, du repli, de
@@ -2489,6 +2521,29 @@ class _PisteLiveKit implements PisteDistante {
   @override
   Future<void> reglerQualite(QualiteVideoRecue qualite) =>
       publication.setVideoQuality(qualiteSdk(qualite));
+}
+
+/// CHANGER-CAMERA-2 : passe de l'autre cote ([poser] recoit `true` pour
+/// l'arriere). Le SDK arrete l'ancienne capture avant d'ouvrir la nouvelle :
+/// si l'ouverture echoue, la camera d'avant est rouverte, pour ne laisser ni
+/// image figee ni ecran noir. Rend le cote enfin ouvert ; leve
+/// [EchecChangerCamera] (`cameraPerdue` si l'ancienne ne revient pas non
+/// plus).
+Future<bool> basculerCamera({
+  required bool arriereActuel,
+  required Future<void> Function(bool arriere) poser,
+}) async {
+  try {
+    await poser(!arriereActuel);
+    return !arriereActuel;
+  } on Object {
+    try {
+      await poser(arriereActuel);
+    } on Object {
+      throw const EchecChangerCamera(cameraPerdue: true);
+    }
+    throw const EchecChangerCamera();
+  }
 }
 
 /// VIDEO-SOBRE : la couche demandee au SDK pour une qualite recue ; basse,

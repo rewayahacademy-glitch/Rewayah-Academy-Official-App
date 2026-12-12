@@ -56,7 +56,13 @@ class ActionsSeance {
     this.onAutoriserEcrire,
     this.onPause,
     this.onTableau,
+    this.onChangerCamera,
   });
+
+  /// CHANGER-CAMERA-2 : « Changer de camera » (menu « Plus » du telephone et
+  /// de la tablette), camera ouverte seulement. Rend la phrase de l'echec, ou
+  /// `null` quand le cote a change. `null` : la ligne n'est pas rendue.
+  final Future<String?> Function()? onChangerCamera;
 
   /// S0.3 : ouvre ou ferme le tableau blanc pour la classe (enseignant) ;
   /// `null` : pas de bouton.
@@ -219,5 +225,6 @@ class ActionsSeance {
     onEffacerNotes: onEffacerNotes,
     onAutoriserEcrire: onAutoriserEcrire,
     onTableau: onTableau,
+    onChangerCamera: onChangerCamera,
   );
 }
