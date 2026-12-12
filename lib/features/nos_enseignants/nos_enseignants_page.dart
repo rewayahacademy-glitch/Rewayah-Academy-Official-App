@@ -6,8 +6,11 @@
 // Une liste pleine page (LISTES-1, DEFILEMENT) : la recherche et les trois menus
 // de filtre (genre, langue, pays) defilent avec les lignes ; au bureau, une table
 // a en-tete colle, au telephone, une ligne dense par personne. Une ligne ouvre la
-// fiche. **Aucun drapeau dans la liste** (decision du 03/12, 21 h 40 UTC) : le
-// pays, avec son drapeau, vit dans la fiche seulement.
+// fiche. Le pays du fuseau, avec son drapeau, se lit sur la ligne de legende,
+// avant les langues (directeur, 12/12/2026, amendement de DECISION-DRAPEAUX-
+// 2026-12-03) ; jamais sur l'avatar. La suite se lit page par page : pied
+// « Precedents · tranche · Suivants », la pile des pages deja lues rendant le
+// retour sans nouvel appel.
 //
 // Les cinq etats : chargement (squelette), contenu, vide (avec « Tout effacer »
 // quand un filtre reduit la liste), erreur (« Reessayer »), hors ligne (bandeau
@@ -21,6 +24,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/gestion_eleves/derniere_lecture.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/isolat_bidi.dart';
+import '../../core/i18n/pays_du_fuseau.dart';
 import '../../core/i18n/pays_iso.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -35,6 +39,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/pays_enseignant.dart';
 import '../../core/widgets/pied_de_liste.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/skeleton.dart';
@@ -64,8 +69,8 @@ class NosEnseignantsPage extends ConsumerStatefulWidget {
   /// La cle de la ligne d'une personne.
   static Key cleLigne(String id) => ValueKey<String>('nos-enseignants-$id');
 
-  /// La cle du lien « Voir les enseignants suivants ».
-  static const Key cleSuite = ValueKey<String>('nos-enseignants-suite');
+  /// La cle du pied de liste (« Precedents », la tranche, « Suivants »).
+  static const Key clePied = ValueKey<String>('nos-enseignants-pied');
 
   /// Les cles des trois menus.
   static const Key cleGenre = ValueKey<String>('nos-enseignants-genre');
@@ -94,10 +99,14 @@ class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
   final DerniereLecture<PageCurseur<EnseignantVitrine>> _lecture =
       DerniereLecture<PageCurseur<EnseignantVitrine>>();
 
-  // La suite par curseur de la requete en cours.
+  // La navigation par pages de la requete en cours. Le curseur du serveur
+  // n'avance que dans un sens : chaque page lue (a partir de la deuxieme) est
+  // gardee ici avec son propre curseur `suivant`, ce qui rend « Precedents »
+  // sans nouvel appel. La premiere page vient du fournisseur.
   RequeteVitrine? _suiteDe;
-  List<EnseignantVitrine> _suite = <EnseignantVitrine>[];
-  String? _curseur;
+  final Map<int, PageCurseur<EnseignantVitrine>> _pages =
+      <int, PageCurseur<EnseignantVitrine>>{};
+  int _indexPage = 0;
   bool _suiteEnCours = false;
   bool _suiteEchec = false;
 
@@ -137,7 +146,11 @@ class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
     });
   }
 
-  Future<void> _chargerSuite(RequeteVitrine requete, String curseur) async {
+  Future<void> _chargerSuite(
+    RequeteVitrine requete,
+    String curseur,
+    int index,
+  ) async {
     setState(() {
       _suiteEnCours = true;
       _suiteEchec = false;
@@ -158,8 +171,8 @@ class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
           );
       if (!mounted || _suiteDe != requete) return;
       setState(() {
-        _suite = <EnseignantVitrine>[..._suite, ...page.lignes];
-        _curseur = page.suivant;
+        _pages[index] = page;
+        _indexPage = index;
         _suiteEnCours = false;
       });
     } on Object {
@@ -190,8 +203,8 @@ class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
     final RequeteVitrine requete = _requete;
     if (_suiteDe != requete) {
       _suiteDe = requete;
-      _suite = <EnseignantVitrine>[];
-      _curseur = null;
+      _pages.clear();
+      _indexPage = 0;
       _suiteEnCours = false;
       _suiteEchec = false;
     }
@@ -342,15 +355,12 @@ class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
   }
 
   Widget _corps(PageCurseur<EnseignantVitrine> page, RequeteVitrine requete) {
-    // Pendant le rechargement, la page affichee est celle d'avant : son
-    // curseur n'est pas celui de la nouvelle requete.
-    if (!_lecture.recharge) {
-      _curseur ??= _suite.isEmpty ? page.suivant : _curseur;
-    }
-    final List<EnseignantVitrine> lignes = <EnseignantVitrine>[
-      ...page.lignes,
-      ..._suite,
-    ];
+    // La page affichee : la premiere vient du fournisseur, les suivantes de
+    // la pile des pages deja lues.
+    final PageCurseur<EnseignantVitrine> courante = _indexPage == 0
+        ? page
+        : (_pages[_indexPage] ?? page);
+    final List<EnseignantVitrine> lignes = courante.lignes;
     final Widget commandes = _commandes();
     if (lignes.isEmpty) {
       return Column(
@@ -378,7 +388,9 @@ class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
       );
     }
     return DataCollection<EnseignantVitrine>(
-      key: ValueKey<String>('nos-enseignants-table-${requete.hashCode}'),
+      key: ValueKey<String>(
+        'nos-enseignants-table-${requete.hashCode}-$_indexPage',
+      ),
       prendTeteDePage: true,
       tete: commandes,
       densiteTelephone: true,
@@ -387,50 +399,70 @@ class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
       colonnes: _colonnes(),
       onSelectionner: (EnseignantVitrine e) =>
           widget.ouvrirFiche(context, e.id),
-      piedDePage: _suiteOuEchec(requete),
-      piedCollant: PiedDeListe(
-        key: const ValueKey<String>('nos-enseignants-pied'),
-        debut: 1,
-        fin: lignes.length,
-        total: page.total < lignes.length ? lignes.length : page.total,
-      ),
+      piedDePage: _echecSuite(requete, courante),
+      piedCollant: _pied(requete, page, courante),
     );
   }
 
-  /// « Voir les enseignants suivants », ou l'echec de cette lecture.
-  Widget? _suiteOuEchec(RequeteVitrine requete) {
-    final String? curseur = _curseur;
-    final TextTheme textes = Theme.of(context).textTheme;
-    if (_suiteEchec) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              t.nosEnseignants.suiteErreur,
-              style: AppPalette.of(context).inkAlert
-                  .applyTo(textes.bodyMedium ?? const TextStyle()),
-            ),
-            if (curseur != null)
-              LienFleche(
-                libelle: t.commun.reessayer,
-                onPress: () => unawaited(_chargerSuite(requete, curseur)),
-              ),
-          ],
-        ),
-      );
+  /// Le pied : « Precedents », la tranche, « Suivants » ; un bouton sans page
+  /// n'est pas rendu.
+  Widget _pied(
+    RequeteVitrine requete,
+    PageCurseur<EnseignantVitrine> premiere,
+    PageCurseur<EnseignantVitrine> courante,
+  ) {
+    int debut = 1;
+    for (int i = 0; i < _indexPage; i++) {
+      debut += (i == 0 ? premiere : _pages[i]!).lignes.length;
     }
-    if (curseur == null || _suiteEnCours) return null;
+    final int fin = debut + courante.lignes.length - 1;
+    final String? suivant = courante.suivant;
+    final int index = _indexPage;
+    return PiedDeListe(
+      key: NosEnseignantsPage.clePied,
+      debut: debut,
+      fin: fin,
+      total: courante.total < fin ? fin : courante.total,
+      onPrecedent: index == 0 || _suiteEnCours
+          ? null
+          : () => setState(() => _indexPage = index - 1),
+      onSuivant: suivant == null || _suiteEnCours
+          ? null
+          : () {
+              if (_pages.containsKey(index + 1)) {
+                setState(() => _indexPage = index + 1);
+              } else {
+                unawaited(_chargerSuite(requete, suivant, index + 1));
+              }
+            },
+    );
+  }
+
+  /// L'echec de la lecture de la page suivante, avec « Reessayer ».
+  Widget? _echecSuite(
+    RequeteVitrine requete,
+    PageCurseur<EnseignantVitrine> courante,
+  ) {
+    if (!_suiteEchec) return null;
+    final String? curseur = courante.suivant;
+    final TextTheme textes = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: LienFleche(
-          key: NosEnseignantsPage.cleSuite,
-          libelle: t.nosEnseignants.suite,
-          onPress: () => unawaited(_chargerSuite(requete, curseur)),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            t.nosEnseignants.suiteErreur,
+            style: AppPalette.of(context).inkAlert
+                .applyTo(textes.bodyMedium ?? const TextStyle()),
+          ),
+          if (curseur != null)
+            LienFleche(
+              libelle: t.commun.reessayer,
+              onPress: () =>
+                  unawaited(_chargerSuite(requete, curseur, _indexPage + 1)),
+            ),
+        ],
       ),
     );
   }
@@ -457,10 +489,30 @@ class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
             ? null
             : (BuildContext _, EnseignantVitrine e) => PhotoEleve(
                 prenom: e.prenom,
-                cleAvatar: null,
+                cleAvatar: e.photoCle,
                 personneId: e.id,
                 diametre: AppAvatar.petit,
               ),
+      ),
+      // Le pays du fuseau, avec son drapeau, sur la ligne de legende avant les
+      // langues (directeur, 12/12/2026, amendement de DECISION-DRAPEAUX) ; jamais
+      // sur l'avatar. Sans pays connu, la colonne disparait de la ligne.
+      ColonneDonnees<EnseignantVitrine>(
+        titre: t.nosEnseignants.fiche.pays,
+        role: RoleColonne.aPart,
+        flex: 2,
+        texte: (EnseignantVitrine e) {
+          final String? code = paysDuFuseau(e.fuseau);
+          return code == null ? '' : nomDuPays(code);
+        },
+        rendu: (BuildContext contexte, EnseignantVitrine e) =>
+            PaysEnseignant.duFuseau(
+              key: ValueKey<String>('nos-enseignants-pays-${e.id}'),
+              fuseau: e.fuseau,
+              style: AppPalette.of(contexte).inkMuted.applyTo(
+                Theme.of(contexte).textTheme.bodySmall ?? const TextStyle(),
+              ),
+            ),
       ),
       ColonneDonnees<EnseignantVitrine>(
         titre: t.nosEnseignants.col.langues,
