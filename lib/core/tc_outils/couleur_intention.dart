@@ -57,7 +57,7 @@ abstract final class CouleurIntention {
   ) => EncreIntention._(switch (ton(intention)) {
     // La page du support est un papier clair dans les deux themes : le
     // trait neutre est une encre fixe, sombre (SALLE-ELEVE, 12/12/2026).
-    TonEtat.neutre => AppNuancierTrait.noir,
+    TonEtat.neutre => AppNuancierTrait.ardoise,
     TonEtat.accent => palette.inkAccent,
     TonEtat.succes => palette.inkSuccess,
     TonEtat.avertissement => palette.inkWarning,
