@@ -692,13 +692,13 @@ void main() {
         Routes.enseignantClasses,
       );
       expect(find.byType(MesClassesPage), findsOneWidget);
-      await toucher(tester, find.text('An-Nour').first);
+      await toucher(tester, find.textContaining('An-Nour').first);
       expect(find.byType(FicheGroupePage), findsOneWidget);
       final Finder retour = find.text(t.commun.retour);
       await toucher(tester, retour.first);
       expect(find.byType(MesClassesPage), findsOneWidget);
       expect(routeur.state.uri.path, Routes.enseignantClasses);
-      expect(find.text('An-Nour'), findsWidgets);
+      expect(find.textContaining('An-Nour'), findsWidgets);
     });
 
     testWidgets('NAV-18 : Revenus et Disponibilites depuis le Compte, '
