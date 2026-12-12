@@ -13,15 +13,19 @@
 ///   (E7) : aucun etat n'est suppose.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/enseignant/absence_remplacement.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/icons/app_icons.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -140,6 +144,7 @@ Future<bool> ouvrirFeuilleRemplacement(
         offre: offre,
         date: date,
         heureLocale: true,
+        surfaceRelevee: true,
       ),
     ),
     actions: (BuildContext feuille) => _ActionsEnvoi<bool>(
@@ -201,6 +206,7 @@ class PanneauOffreRemplacement extends StatelessWidget {
     required this.date,
     this.heureLocale = false,
     this.avecClasse = true,
+    this.surfaceRelevee = false,
     super.key,
   });
 
@@ -215,6 +221,19 @@ class PanneauOffreRemplacement extends StatelessWidget {
 
   /// Vrai : la Classe ouvre le panneau.
   final bool avecClasse;
+
+  /// Vrai dans une feuille : sous 840 points son fond est `surfaceCanvas`, le
+  /// panneau prend alors `surfaceRaised`, comme les cartes d'une feuille (#930).
+  final bool surfaceRelevee;
+
+  /// Des 840 points la feuille est une boite de dialogue sur `surfaceRaised` :
+  /// le panneau garde alors le fond enfonce de la page.
+  static bool _enDialogue(BuildContext context) {
+    final ClasseLargeur classe = AppGabarit.classe(
+      MediaQuery.sizeOf(context).width,
+    );
+    return classe == ClasseLargeur.etendue || classe == ClasseLargeur.large;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -246,7 +265,9 @@ class PanneauOffreRemplacement extends StatelessWidget {
       decoration: BoxDecoration(
         // Clair : la surface enfoncee. Sombre, le fond de la page, plus
         // profond que la carte ou la feuille (meme choix qu'Aujourd'hui).
-        color: Theme.of(context).brightness == Brightness.dark
+        color: surfaceRelevee && !_enDialogue(context)
+            ? palette.surfaceRaised.background
+            : Theme.of(context).brightness == Brightness.dark
             ? palette.surfaceCanvas.background
             : palette.surfaceSunken.background,
         borderRadius: AppRadius.arrondiSm,
@@ -408,12 +429,31 @@ class _Resume extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (phrase != null) ...<Widget>[
-          Text(
-            phrase!,
-            key: const ValueKey<String>('remplacement-phrase'),
-            style: palette.inkMuted.applyTo(
-              textes.bodyMedium ?? const TextStyle(),
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // Maquette : l'icone de remplacement ouvre l'en-tete ; l'urgence
+              // reste dite par le mot, pas par l'icone.
+              IconTheme(
+                data: IconThemeData(
+                  color: palette.inkAlert.applyTo(const TextStyle()).color,
+                  size: AppSpacing.xxl,
+                ),
+                child: ExcludeSemantics(
+                  child: Icon(AppIcons.remplacement.repos),
+                ),
+              ),
+              Ecart.hMd,
+              Expanded(
+                child: Text(
+                  phrase!,
+                  key: const ValueKey<String>('remplacement-phrase'),
+                  style: palette.inkMuted.applyTo(
+                    textes.bodyMedium ?? const TextStyle(),
+                  ),
+                ),
+              ),
+            ],
           ),
           Ecart.vLg,
         ],
@@ -504,24 +544,44 @@ class _ActionsEnvoiEtat<T> extends State<_ActionsEnvoi<T>> {
           ),
           Ecart.vLg,
         ],
-        Wrap(
-          alignment: WrapAlignment.end,
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: <Widget>[
-            ActionPrincipale(
+        LayoutBuilder(
+          builder: (BuildContext contexte, BoxConstraints contraintes) {
+            final Widget secondaire = ActionPrincipale(
               key: ValueKey<String>('${widget.cle}-secondaire'),
               libelle: widget.secondaire,
               niveau: NiveauAction.secondaire,
               onPress: _enCours ? null : () => Navigator.of(context).pop(),
-            ),
-            ActionPrincipale(
+            );
+            final Widget principale = ActionPrincipale(
               key: ValueKey<String>('${widget.cle}-principale'),
               libelle: widget.principale,
               enCours: _enCours,
               onPress: _envoyer,
-            ),
-          ],
+            );
+            final double facteur = math.max(
+              1,
+              MediaQuery.textScalerOf(contexte).scale(1),
+            );
+            // Maquette : les deux actions cote a cote, la principale au bord
+            // de fin (a droite en francais, a gauche en arabe), tant que 360
+            // de contenu le permettent (texte agrandi compris) ; sinon
+            // empilees comme avant.
+            if (contraintes.maxWidth / facteur >= 360) {
+              return Row(
+                children: <Widget>[
+                  Expanded(child: secondaire),
+                  Ecart.hSm,
+                  Expanded(child: principale),
+                ],
+              );
+            }
+            return Wrap(
+              alignment: WrapAlignment.end,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: <Widget>[secondaire, principale],
+            );
+          },
         ),
       ],
     );

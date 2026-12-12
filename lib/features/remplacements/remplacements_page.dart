@@ -598,7 +598,7 @@ class _CarteUrgente extends StatelessWidget {
               color: paire.onBackground,
               size: AppSpacing.xxl,
             ),
-            child: ExcludeSemantics(child: Icon(AppIcons.avertissement.repos)),
+            child: ExcludeSemantics(child: Icon(AppIcons.remplacement.repos)),
           ),
           Ecart.hMd,
           Expanded(
