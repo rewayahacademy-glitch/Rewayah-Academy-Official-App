@@ -5253,8 +5253,8 @@ class Traductions$vitrine$fr {
 	/// fr: 'Votre réponse n'a pas été confirmée. Réessayez dans un instant.'
 	String get genreErreur => 'Votre réponse n\'a pas été confirmée. Réessayez dans un instant.';
 
-	/// fr: 'Choisissez votre premier jour'
-	String get jours1 => 'Choisissez votre premier jour';
+	/// fr: 'Choisissez vos trois jours'
+	String get jours1 => 'Choisissez vos trois jours';
 
 	/// fr: 'Choisissez votre deuxième jour'
 	String get jours2 => 'Choisissez votre deuxième jour';
@@ -5265,11 +5265,11 @@ class Traductions$vitrine$fr {
 	/// fr: 'Vos trois jours'
 	String get joursPrets => 'Vos trois jours';
 
-	/// fr: 'Une classe a trois séances par semaine, à la même heure. Choisissez, un par un, trois jours où {prenom} est libre.'
-	String joursRaison({required Object prenom}) => 'Une classe a trois séances par semaine, à la même heure. Choisissez, un par un, trois jours où ${prenom} est libre.';
+	/// fr: 'Une classe a trois séances par semaine, à la même heure. Choisissez trois jours où {prenom} est libre.'
+	String joursRaison({required Object prenom}) => 'Une classe a trois séances par semaine, à la même heure. Choisissez trois jours où ${prenom} est libre.';
 
-	/// fr: 'Une classe a trois séances par semaine, à la même heure. Choisissez, un par un, trois jours où vous êtes libre.'
-	String get joursRaisonSoi => 'Une classe a trois séances par semaine, à la même heure. Choisissez, un par un, trois jours où vous êtes libre.';
+	/// fr: 'Une classe a trois séances par semaine, à la même heure. Choisissez trois jours où vous êtes libre.'
+	String get joursRaisonSoi => 'Une classe a trois séances par semaine, à la même heure. Choisissez trois jours où vous êtes libre.';
 
 	/// fr: 'Retour retire le dernier jour choisi.'
 	String get joursRetour => 'Retour retire le dernier jour choisi.';
@@ -5295,8 +5295,14 @@ class Traductions$vitrine$fr {
 	/// fr: '3e'
 	String get rang3 => '3e';
 
-	/// fr: 'Touchez un jour : la question suivante s'ouvre seule.'
-	String get joursAttente => 'Touchez un jour : la question suivante s\'ouvre seule.';
+	/// fr: '(one) {Choisissez encore {n} jour.} (other) {Choisissez encore {n} jours.}'
+	String joursAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Choisissez encore ${n} jour.',
+		other: 'Choisissez encore ${n} jours.',
+	);
+
+	/// fr: 'Trois jours au maximum : retirez-en un pour en changer.'
+	String get joursMax => 'Trois jours au maximum : retirez-en un pour en changer.';
 
 	/// fr: 'À quelle heure ?'
 	String get heureQuestion => 'À quelle heure ?';
@@ -88339,12 +88345,12 @@ extension on Traductions {
 			'vitrine.genreRaison' => 'Cette réponse sert à lui proposer les bonnes classes. Elle n\'est demandée qu\'une fois.',
 			'vitrine.genreAttente' => 'Touchez une réponse pour continuer.',
 			'vitrine.genreErreur' => 'Votre réponse n\'a pas été confirmée. Réessayez dans un instant.',
-			'vitrine.jours1' => 'Choisissez votre premier jour',
+			'vitrine.jours1' => 'Choisissez vos trois jours',
 			'vitrine.jours2' => 'Choisissez votre deuxième jour',
 			'vitrine.jours3' => 'Choisissez votre troisième jour',
 			'vitrine.joursPrets' => 'Vos trois jours',
-			'vitrine.joursRaison' => ({required Object prenom}) => 'Une classe a trois séances par semaine, à la même heure. Choisissez, un par un, trois jours où ${prenom} est libre.',
-			'vitrine.joursRaisonSoi' => 'Une classe a trois séances par semaine, à la même heure. Choisissez, un par un, trois jours où vous êtes libre.',
+			'vitrine.joursRaison' => ({required Object prenom}) => 'Une classe a trois séances par semaine, à la même heure. Choisissez trois jours où ${prenom} est libre.',
+			'vitrine.joursRaisonSoi' => 'Une classe a trois séances par semaine, à la même heure. Choisissez trois jours où vous êtes libre.',
 			'vitrine.joursRetour' => 'Retour retire le dernier jour choisi.',
 			'vitrine.jourRang1' => ({required Object jour}) => '1er : ${jour}',
 			'vitrine.jourRang2' => ({required Object jour}) => '2e : ${jour}',
@@ -88353,7 +88359,8 @@ extension on Traductions {
 			'vitrine.rang1' => '1er',
 			'vitrine.rang2' => '2e',
 			'vitrine.rang3' => '3e',
-			'vitrine.joursAttente' => 'Touchez un jour : la question suivante s\'ouvre seule.',
+			'vitrine.joursAttente' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Choisissez encore ${n} jour.', other: 'Choisissez encore ${n} jours.', ), 
+			'vitrine.joursMax' => 'Trois jours au maximum : retirez-en un pour en changer.',
 			'vitrine.heureQuestion' => 'À quelle heure ?',
 			'vitrine.heureRaison' => ({required Object deVille}) => 'À l\'heure ${deVille}. Touchez le champ et choisissez, ou écrivez l\'heure.',
 			'vitrine.heureChamp' => 'Heure de début',
@@ -88809,9 +88816,9 @@ extension on Traductions {
 			'nosEnseignants.suite' => 'Voir les enseignants suivants',
 			'nosEnseignants.suiteErreur' => 'Les enseignants suivants n\'ont pas pu être lus. Réessayez dans un instant.',
 			'nosEnseignants.vide' => 'Aucun enseignant à présenter pour l\'instant',
-			'nosEnseignants.videDetail' => 'La page se remplit quand un enseignant rejoint l\'académie.',
 			_ => null,
 		} ?? switch (path) {
+			'nosEnseignants.videDetail' => 'La page se remplit quand un enseignant rejoint l\'académie.',
 			'nosEnseignants.videRecherche' => 'Personne ne correspond à ces critères',
 			'nosEnseignants.videRechercheDetail' => 'Changez la recherche ou retirez un filtre.',
 			'nosEnseignants.effacer' => 'Tout effacer',
