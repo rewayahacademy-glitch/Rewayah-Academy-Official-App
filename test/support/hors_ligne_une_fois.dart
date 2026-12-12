@@ -103,16 +103,16 @@ Finder iconesHorsLigne() => find.byWidgetPredicate(
   description: 'icone « hors ligne »',
 );
 
-/// Le bandeau, et lui seul, dit l'absence de reseau, en mots comme en
-/// icone. [bandeau] faux : le widget est monte seul, sans `PageShell`, et
-/// rien ne le dit.
+/// FIN-01 (FINITIONS-COQUILLE, 12/12/2026) : le bandeau de l'appareil ne
+/// prend plus aucune place ; la coupure se dit par l'avis flottant de la
+/// racine (`BandeauAvisEphemere`) et par l'icone du cercle Compte, absents
+/// d'une page montee seule. La page ne dit donc l'absence de reseau ni en
+/// mots ni en icone, que [bandeau] soit vrai ou non (le parametre garde la
+/// signature des appelants).
 void expectHorsLigneUneFois({bool bandeau = true}) {
-  expect(
-    find.text(t.reseau.horsLigne),
-    bandeau ? findsOneWidget : findsNothing,
-  );
-  expect(signauxHorsLigne(), bandeau ? findsOneWidget : findsNothing);
-  expect(iconesHorsLigne(), bandeau ? findsOneWidget : findsNothing);
+  expect(find.text(t.reseau.horsLigne), findsNothing);
+  expect(signauxHorsLigne(), findsNothing);
+  expect(iconesHorsLigne(), findsNothing);
   // La phrase par defaut d'un etat hors ligne (« Verifiez votre
   // connexion... ») redit le bandeau sans contenir les mots du motif : elle
   // ne s'affiche jamais (revue EA-HL-DOUBLE-1, m2).

@@ -285,6 +285,7 @@ class _PanneauSeanceState extends State<PanneauSeance> {
                   GestureDetector(
                     key: PanneauSeance.cleTirage,
                     behavior: HitTestBehavior.translucent,
+                    excludeFromSemantics: true,
                     onVerticalDragEnd: feuille && onFermer != null
                         ? (DragEndDetails d) {
                             if ((d.primaryVelocity ?? 0) >
