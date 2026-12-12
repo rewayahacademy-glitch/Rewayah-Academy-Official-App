@@ -88,7 +88,7 @@ extension AdminDomaineX on AdminDomaine {
     AdminDomaine.inscriptions => AppIcons.dossiers,
     AdminDomaine.elevesFamilles => AppIcons.eleves,
     AdminDomaine.classes => AppIcons.classes,
-    AdminDomaine.equipe => AppIcons.profil,
+    AdminDomaine.equipe => AppIcons.equipe,
     AdminDomaine.operations => AppIcons.attribution,
     AdminDomaine.pedagogie => AppIcons.pedagogie,
     AdminDomaine.finance => AppIcons.finance,

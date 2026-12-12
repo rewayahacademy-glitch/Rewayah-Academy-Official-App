@@ -714,6 +714,7 @@ class _Liste extends StatelessWidget {
             return ActionPrincipale(
               key: SectionEntretiensPremier.clePlanifier(l.id),
               libelle: t.admin.candidatures.entretien.planifier,
+              prefixe: Icon(AppIcons.calendrier.repos, size: AppSpacing.xl),
               libelleSemantique: e.planifierDe(nom: l.nom),
               niveau: NiveauAction.secondaire,
               compacte: true,
@@ -816,6 +817,7 @@ class _CarteEntretien extends StatelessWidget {
             ActionPrincipale(
               key: SectionEntretiensPremier.clePlanifier(ligne.id),
               libelle: t.admin.candidatures.entretien.planifier,
+              prefixe: Icon(AppIcons.calendrier.repos, size: AppSpacing.xl),
               libelleSemantique: e.planifierDe(nom: ligne.nom),
               niveau: NiveauAction.secondaire,
               enCours: enCours,

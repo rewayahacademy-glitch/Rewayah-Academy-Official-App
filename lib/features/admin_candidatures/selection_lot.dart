@@ -21,6 +21,7 @@ import '../../core/candidature/modeles_candidatures_direction.dart';
 import '../../core/candidature/modeles_lot_candidatures.dart';
 import '../../core/candidature/port_candidatures_direction.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/icons/app_icons.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -358,6 +359,10 @@ class BarreLot extends StatelessWidget {
           ActionPrincipale(
             key: cleOperation(g),
             libelle: libelleGesteLot(g),
+            // C5-ICONES : « Ecrire » porte son icone, les autres gestes non.
+            prefixe: g == GesteLot.ecrire
+                ? Icon(AppIcons.ecrire.repos, size: AppSpacing.xl)
+                : null,
             niveau: NiveauAction.secondaire,
             compacte: true,
             pleineLargeur: false,

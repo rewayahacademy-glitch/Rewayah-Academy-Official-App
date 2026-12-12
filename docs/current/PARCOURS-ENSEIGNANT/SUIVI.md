@@ -70,7 +70,7 @@ directeur du 19/11 : **l'espace de l'élève**, qui viendra après.
 | [ ] | PE-C3 | La pièce d'identité toujours affichée de la même façon (§3.2) | PIECE-DANS-DOSSIER (#532) | pas commencé |
 | [ ] | PE-C4 | Liste : tri de l'ancien au récent ; filtres « dossier complet » et « dernière connexion » ; « sélectionner les N résultats » ; gestes groupés utiles (admettre, accueillir, demander un complément, écrire, épingler) avec aperçu avant d'exécuter | lots serveur `executer_lot_candidats` ; vague 3 du bureau | pas commencé |
 | [ ] | PE-C5 | Épingler un profil : marque qui le suit partout, vue « Épinglés », gestes groupés (inviter, écrire au groupe) (manuscrit, partie 3) | rien | pas commencé |
-| [ ] | PE-C6 | Tableau de bord refait : À faire, Ce qui a changé, Santé ; chaque chiffre ouvre sa liste filtrée (A5) | `DASH_STRATEGIE.md` à relire ; références du directeur | dans main (#642), en dessous de la maquette validée : pas de visages au-delà de 50 personnes, pile qui se feuillette sans décider, cases d'alerte en ambre, boutons sans icône ; non prouvé en production |
+| [ ] | PE-C6 | Tableau de bord refait : À faire, Ce qui a changé, Santé ; chaque chiffre ouvre sa liste filtrée (A5) | `DASH_STRATEGIE.md` à relire ; références du directeur | dans main (#642), en dessous de la maquette validée : pas de visages au-delà de 50 personnes, pile qui se feuillette sans décider, cases d'alerte en ambre, boutons sans icône (C5 : Accueillir, Écrire, Planifier l'entretien en ont une depuis #797) ; non prouvé en production |
 | [ ] | PE-C7 | En-tête : icônes fixes, panneaux légers (messages avec réponse rapide, notifications, annonces), recherche qui trouve les personnes (A6) | dans main (#639), partiel : l'icône des messages reste à sa place ; panneaux légers et recherche non faits |
 | [ ] | PE-C8 | Trois pages : Accueil, Personnes, Messages ; le reste dans « Plus » ; types de personnes en vues d'une seule liste ; famille qui se déplie (A3, A4) | LP-1 à LP-7 (`SPEC-LISTE-PERSONNES`) | pas commencé |
 | [ ] | PE-C9 | Lenteur du bureau : pages pour les comptes et la file des pièces, conversations lues une fois, selon PE-P1 (§3.7) | `STRATEGIE-BASE-ECONOME` | pas commencé |
@@ -105,7 +105,7 @@ directeur du 19/11 : **l'espace de l'élève**, qui viendra après.
 
 | | Lot | Contenu | Dépend de | Statut |
 | :-- | :--- | :--- | :--- | :--- |
-| [ ] | PE-F1 | Nouvelle famille d'icônes fixes, dans le seul fichier `app_icons.dart` | Q7 | pas commencé |
+| [x] | PE-F1 | Famille d'icônes fixes, dans le seul fichier `app_icons.dart` | Q7 | Q7 fermée : Phosphor gardée le 03/12/2026, arbitrage délégué au pilote, consigne 34. PR #797 : icône ajoutée dans les boutons Accueillir, Écrire et Planifier l'entretien ; planche `docs/current/REFONTE-ESPACES/icones/planche-familles.html` ; non prouvé par le directeur |
 | [ ] | PE-F2 | Une quinzaine d'icônes animées (barre du bas, cloche, envoyer, succès, épingler) | Q7 (paquet Lottie, `pubspec.yaml`) ; licence à vérifier | pas commencé |
 | [ ] | PE-F3 | Le langage de mouvement : ressort, rebond, élastique, liquide, reflet ; décision datée qui amende `DECISION-MOUVEMENT`, puis les composants communs (§12.3) | références du directeur ; PE-P1 | en partie : ressorts dans `AppMouvement` (#642, #648) ; la décision datée n'est pas écrite |
 | [ ] | PE-F4 | Les coins justes : courbe continue et rayon intérieur = rayon extérieur − marge, dans `AppRadius` et les composants communs (§13.2) | dans main (#642) ; non prouvé en production |

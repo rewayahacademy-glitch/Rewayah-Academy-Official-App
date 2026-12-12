@@ -570,6 +570,10 @@ class BlocProchaineAction extends StatelessWidget {
                     ActionPrincipale(
                       key: cleBouton,
                       libelle: _libelleDecision(principal, principal),
+                      // C5-ICONES : « Accueillir » porte son icone.
+                      prefixe: principal == GesteCandidature.validerPiece
+                          ? Icon(AppIcons.succes.repos, size: AppSpacing.xl)
+                          : null,
                       pleineLargeur: false,
                       onPress: () => onGeste(principal),
                     ),
