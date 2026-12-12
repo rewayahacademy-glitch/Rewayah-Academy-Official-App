@@ -4,9 +4,7 @@
 // apres le premier affichage. Compte les elements reconstruits par type
 // (`debugOnRebuildDirtyWidget`) : la page d'arrivee, la coquille et la barre.
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
