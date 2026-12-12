@@ -350,13 +350,15 @@ class _Liste extends ConsumerWidget {
         classe: nom,
         etat: statut,
       ),
-      // `go` : l'adresse du detail est la vraie (lien profond, rechargement
-      // web) ; les filtres vivent en memoire de session et survivent.
-      onPress: () => GoRouter.of(context).go(
-        Uri(
-          path: Routes.seancePour(l.seance.id),
-          queryParameters: <String, String>{'eleve': l.seance.eleveId},
-        ).toString(),
+      // NAV-FAMILLE-ENSEIGNANT : empile (la liste, ses filtres et sa
+      // position restent dessous) ; l'adresse du detail reste la vraie.
+      onPress: () => unawaited(
+        GoRouter.of(context).push<void>(
+          Uri(
+            path: Routes.seancePour(l.seance.id),
+            queryParameters: <String, String>{'eleve': l.seance.eleveId},
+          ).toString(),
+        ),
       ),
     );
   }

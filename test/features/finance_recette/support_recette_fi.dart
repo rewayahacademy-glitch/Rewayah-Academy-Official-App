@@ -353,13 +353,15 @@ Future<void> toucherFi(WidgetTester tester, Finder cible) async {
   await stabiliser(tester);
 }
 
-/// Le chemin courant du routeur.
-String cheminFi(GoRouter routeur) =>
-    routeur.routerDelegate.currentConfiguration.uri.path;
+/// Le chemin courant du routeur : celui de la page du dessus, page empilee
+/// comprise (NAV-FAMILLE-ENSEIGNANT).
+String cheminFi(GoRouter routeur) => adresseFi(routeur).path;
 
 /// L'adresse courante du routeur, requete comprise.
 Uri adresseFi(GoRouter routeur) =>
-    routeur.routerDelegate.currentConfiguration.uri;
+    routeur.routerDelegate.currentConfiguration.isEmpty
+    ? routeur.routerDelegate.currentConfiguration.uri
+    : routeur.state.uri;
 
 /// [cible] sous [parent].
 Finder dansFi(Finder parent, Finder cible) =>

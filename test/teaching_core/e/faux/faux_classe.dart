@@ -154,7 +154,7 @@ class FauxMoteurClasse implements VideoSessionProvider {
   Future<void> presenterContenu(ContenuPresente contenu) async {}
 
   @override
-  Future<void> rejoindre(AccesSalle acces) async {
+  Future<void> rejoindre(AccesSalle acces, {ChoixCamera? camera}) async {
     final Completer<void>? attente = entreeSuspendue;
     if (attente != null) {
       await attente.future;

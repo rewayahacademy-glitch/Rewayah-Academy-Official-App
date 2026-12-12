@@ -169,7 +169,11 @@ void main() {
 
       await tester.tap(find.byKey(CreerMonProfilPage.ouvrirEspaceKey));
       await stabiliser(tester);
-      expect(lieu(routeur), Routes.eleveAdulte);
+      // NAV-FAMILLE-ENSEIGNANT : l'espace porte son origine, le Foyer.
+      expect(
+        lieu(routeur),
+        '${Routes.eleveAdulte}?retour=${Uri.encodeComponent(Routes.tuteurFoyer)}',
+      );
       expect(find.byType(AccueilAdultePage), findsOneWidget);
     });
 

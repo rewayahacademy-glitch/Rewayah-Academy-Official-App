@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Comme partout ailleurs : le type d'une famille de providers n'est pas exporte
 // par l'entree principale de Riverpod 3, il vit dans `misc.dart`.
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
-import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/port_progression_famille.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -61,8 +61,10 @@ class ProgressionClassePage extends ConsumerWidget {
     cle: (classeId: classeId, eleveId: eleveId),
     titre: t.classe.progression,
     sousTitre: sousTitreSousPage,
-    onRetour: () =>
-        GoRouter.of(context).go(Routes.classePour(classeId, eleveId: eleveId)),
+    onRetour: () => retourBureau(
+      context,
+      repli: Routes.classePour(classeId, eleveId: eleveId),
+    ),
     construire: (ContexteClasse c) => _Progression(contexte: c),
   );
 }

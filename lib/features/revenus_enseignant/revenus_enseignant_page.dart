@@ -48,6 +48,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/mouvement.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -271,13 +272,8 @@ class RevenusEnseignantPage extends ConsumerWidget {
     'fi-revenus-indisponible',
   );
 
-  static void _retour(BuildContext context) {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go(Routes.enseignantProfil);
-    }
-  }
+  static void _retour(BuildContext context) =>
+      retourBureau(context, repli: Routes.enseignantProfil);
 }
 
 /// Le corps : une colonne sur telephone, deux sur bureau.

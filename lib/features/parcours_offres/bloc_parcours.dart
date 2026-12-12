@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -186,9 +188,10 @@ class _Carte extends StatelessWidget {
             Ecart.vMd,
             ActionPrincipale(
               libelle: action.$1!,
-              onPress: () =>
-                  GoRouter.of(context)
-                      .go(Routes.parcoursPour(apprenant.eleveId)),
+              onPress: () => unawaited(
+                GoRouter.of(context)
+                    .push<void>(Routes.parcoursPour(apprenant.eleveId)),
+              ),
             ),
           ],
         ],

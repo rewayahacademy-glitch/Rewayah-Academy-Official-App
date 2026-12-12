@@ -15,6 +15,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/apprendre/documents_apprendre.dart' show cheminApprendre;
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/go_route_sure.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/widgets/etat_systeme.dart';
@@ -76,7 +77,7 @@ List<GoRoute> routesN2Foyer() => <GoRoute>[
     builder: (BuildContext contexte, GoRouterState _) {
       void foyer() => GoRouter.of(contexte).go(Routes.tuteurFoyer);
       return InvitationRecuePage(
-        onRetour: foyer,
+        onRetour: () => retourBureau(contexte, repli: Routes.tuteurFoyer),
         // Le bouton mene au Foyer et le dit (MON-ESPACE-ADULTE-SUPPR).
         libelleSuite: t.parcours.retourFoyer,
         onSuite: (EtatInvitationRecue _) => foyer(),
@@ -97,13 +98,13 @@ List<GoRoute> routesN2Foyer() => <GoRoute>[
     path: 'a-propos-forfait',
     builder: (BuildContext contexte, GoRouterState _) =>
         AProposForfaitFamillePage(
-          onRetour: () => GoRouter.of(contexte).go(Routes.tuteurFoyer),
+          onRetour: () => retourBureau(contexte, repli: Routes.tuteurFoyer),
         ),
   ),
   GoRouteSure(
     path: 'reprise',
     builder: (BuildContext contexte, GoRouterState _) => RepriseFoyerPage(
-      onRetour: () => GoRouter.of(contexte).go(Routes.tuteurFoyer),
+      onRetour: () => retourBureau(contexte, repli: Routes.tuteurFoyer),
       // L'etat se relit sur la page meme : la demande deposee s'y lit.
       onDeposee: () {},
     ),
@@ -112,7 +113,7 @@ List<GoRoute> routesN2Foyer() => <GoRoute>[
         path: 'titulaire',
         builder: (BuildContext contexte, GoRouterState _) =>
             RepriseTitulairePage(
-              onRetour: () => GoRouter.of(contexte).go(Routes.tuteurFoyer),
+              onRetour: () => retourBureau(contexte, repli: Routes.tuteurFoyer),
               // Le refus se relit sur la page meme.
               onRefusee: () {},
             ),
@@ -157,7 +158,7 @@ class _InvitationEnvoyeeDepuisFoyer extends ConsumerWidget {
     );
     Widget page(Widget contenu) => PageShell(
       titre: t.adulte.famille.place.invitationEnvoyee,
-      onRetour: foyer,
+      onRetour: () => retourBureau(context, repli: Routes.tuteurFoyer),
       child: contenu,
     );
     return switch (lue) {
@@ -166,7 +167,7 @@ class _InvitationEnvoyeeDepuisFoyer extends ConsumerWidget {
         InvitationEnvoyeePage(
           invitation: InvitationEnvoyee(courriel: value.courriel),
           attente: value,
-          onRetour: foyer,
+          onRetour: () => retourBureau(context, repli: Routes.tuteurFoyer),
           onAnnulee: () {
             ref.invalidate(invitationEnvoyeeProvider);
             foyer();

@@ -60,7 +60,7 @@ Future<void> _monter(
         body: AvantSalle(
           ouvertureUtc: DateTime.now().toUtc().add(const Duration(minutes: 10)),
           testerMateriel: true,
-          onRejoindre: () {},
+          onRejoindre: (_) {},
           onRetour: () {},
           entree: entree,
           nomClasse: nomClasse,

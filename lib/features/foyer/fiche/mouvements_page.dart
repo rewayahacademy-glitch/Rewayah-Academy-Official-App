@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
@@ -16,6 +18,7 @@ import '../../../core/i18n/strings.g.dart';
 import '../../../core/icons/app_icons.dart';
 import '../../../core/reseau/etat_sans_donnees.dart';
 import '../../../core/reseau/service_reseau.dart';
+import '../../../core/router/retour_bureau.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/session/session_controleur.dart';
 import '../../../core/tc_horloge/mon_horloge.dart';
@@ -92,9 +95,10 @@ class MouvementsElevePage extends ConsumerWidget {
     return PageFiche(
       eleveId: eleveId,
       titre: t.ficheEleve.mouvements.titre,
-      onRetour: () =>
-          GoRouter.of(context)
-              .go(Routes.ficheEleveSousPage(eleveId, 'finances')),
+      onRetour: () => retourBureau(
+        context,
+        repli: Routes.ficheEleveSousPage(eleveId, 'finances'),
+      ),
       construire: (BuildContext context, ProfilEleveFoyer profil) =>
           _CorpsMouvements(profil: profil),
     );
@@ -353,7 +357,11 @@ class _FiltrePersonne extends ConsumerWidget {
         ],
         onChoix: (String? id) {
           if (id == null || id == profil.eleveId) return;
-          GoRouter.of(context).go(Routes.ficheEleveSousPage(id, 'mouvements'));
+          // Changer d'enfant remplace la page : pas de marche de retour.
+          unawaited(
+            GoRouter.of(context)
+                .replace<void>(Routes.ficheEleveSousPage(id, 'mouvements')),
+          );
         },
       ),
     );

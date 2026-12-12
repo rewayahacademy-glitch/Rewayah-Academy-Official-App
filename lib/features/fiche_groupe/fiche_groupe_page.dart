@@ -17,6 +17,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/billet_salle.dart';
 import '../../core/router/chemin_retour.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/cartes_classe.dart'
     show cartesClasseOuvertesProvider;
@@ -148,14 +149,7 @@ class SortieEspaceClasse extends StatelessWidget {
         // fiche peut avoir ete ouverte par une adresse, et une sortie qui ne
         // fonctionne que sur une pile existante laisserait l'enseignant
         // enferme.
-        onPress: () {
-          final GoRouter routeur = GoRouter.of(context);
-          if (routeur.canPop()) {
-            routeur.pop();
-          } else {
-            routeur.go(Routes.enseignantJournee);
-          }
-        },
+        onPress: () => retourBureau(context, repli: Routes.enseignantJournee),
       ),
     );
   }
@@ -430,7 +424,7 @@ class _CorpsState extends ConsumerState<_Corps> {
     // atteint 840 ; en dessous, une colonne : la Classe puis les eleves.
     // Chaque colonne est un `FocusTraversalGroup`, le focus suit l'ordre de
     // lecture. Pas d'onglets, pas de troisieme zone.
-    return LayoutBuilder(
+    final Widget colonnes = LayoutBuilder(
       builder: (BuildContext contexte, BoxConstraints contraintes) {
         final double facteur = MediaQuery.textScalerOf(contexte).scale(1);
         final bool deuxColonnes =
@@ -482,6 +476,18 @@ class _CorpsState extends ConsumerState<_Corps> {
           ],
         );
       },
+    );
+    // NAV-FAMILLE-ENSEIGNANT (contrat de navigation §4) : sur ordinateur, la
+    // touche retour ferme d'abord le panneau de l'eleve, pas la Classe. Hors
+    // routeur (une fiche montee seule), rien a ecouter.
+    if (Router.maybeOf(context)?.backButtonDispatcher == null) return colonnes;
+    return BackButtonListener(
+      onBackButtonPressed: () async {
+        if (_ouvert == null) return false;
+        _fermer();
+        return true;
+      },
+      child: colonnes,
     );
   }
 

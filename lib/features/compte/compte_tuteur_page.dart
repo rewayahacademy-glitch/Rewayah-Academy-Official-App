@@ -81,7 +81,10 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
 
   @override
   Widget build(BuildContext context) {
-    void aller(String chemin) => GoRouter.of(context).go(chemin);
+    // NAV-FAMILLE-ENSEIGNANT : une rubrique du Compte descend (empile) ; le
+    // Foyer, un autre onglet, se rejoint par `go`.
+    void aller(String chemin) =>
+        unawaited(GoRouter.of(context).push<void>(chemin));
     final String? moi = ref.watch(
       sessionProvider.select((SessionState e) => e.profileId),
     );
@@ -182,7 +185,7 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
               icone: AppIcons.foyer,
               libelle: t.compte.profils,
               legende: t.compte.profilsDetail,
-              onPress: () => aller(Routes.tuteurFoyer),
+              onPress: () => GoRouter.of(context).go(Routes.tuteurFoyer),
             ),
             // NOS-ENSEIGNANTS (directeur, 03/12/2026) : la page des
             // enseignants de l'academie et des candidats en cours.

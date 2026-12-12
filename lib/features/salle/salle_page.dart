@@ -600,6 +600,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// micro reste coupe, le blocage materiel ne l'arrete plus.
   bool _sansMicro = false;
   AccesSalle? _acces;
+
+  /// CHANGER-CAMERA : la camera choisie dans l'avant-salle (jusqu'a la sortie).
+  ChoixCamera? _cameraChoisie;
   CauseImpasse? _impasse;
 
   /// K4 n° 13 : la relecture periodique de la politique de camera de
@@ -1291,7 +1294,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     setState(() => _acces = acces);
 
     try {
-      await _moteur.rejoindre(acces);
+      await _moteur.rejoindre(acces, camera: _cameraChoisie);
       if (!mounted) {
         // L'ecran est parti pendant l'entree : rien n'a ete confie, rien ne
         // doit rester ouvert.
@@ -1512,7 +1515,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       );
       setState(() => _acces = neuf);
       // `rejoindre` ferme l'ancienne salle avant d'ouvrir la nouvelle.
-      await _moteur.rejoindre(neuf);
+      await _moteur.rejoindre(neuf, camera: _cameraChoisie);
       if (mounted) _confier(neuf);
       if (microOuvert && mounted) {
         await _moteur.reglerMicro(actif: true);
@@ -3650,7 +3653,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         // (eleve, ou adulte autonome), celle qui ouvre deja la preparation
         // de l'eleve ; qui enseigne ou observe lit sa variante.
         suitLeCours: _suitLesCours(session),
-        onRejoindre: () {
+        onRejoindre: (ChoixCamera? camera) {
+          _cameraChoisie = camera;
           setState(() {
             _avantSalle = null;
           });
