@@ -224,11 +224,7 @@ thème, encres adaptées au thème de celui qui regarde) ; #912 ce fichier.
 - **FINITIONS-COQUILLE** : PR #921. **CHANGER-CAMERA partie 2** : PR #922. Le bouton existe pour l'enseignant au
   téléphone et à la tablette, dans « Plus », et sur iPad en paysage, en tête de sa Bibliothèque. Sur ordinateur,
   rien ne change. Le basculement réel n'est prouvé qu'avec un faux moteur, jamais sur un vrai iPad.
-- **OUVERT, question au directeur : « Changer de caméra » pour l'élève dans la salle.** Aucune surface existante ne
-  peut le porter : l'élève n'a pas de « Plus », pas de réglages en salle, et un appui long serait un geste
-  invisible. Arbitrage du pilote en attendant : l'élève choisit avant ou arrière dans l'avant-salle (CAM-04/05, en
-  production), et la salle reprend ce choix. Le pilote ne crée pas de menu « Plus » pour l'élève sans ordre du
-  directeur. La plainte « il n'y a que le selfie » reste donc entière dans la salle de l'élève.
+- **Tranché par le pilote le 12/12 : bouton « Changer de caméra » à côté de la caméra, téléphone et tablette** (lot SALLE-CONFORT-ELEVE, élève seulement, caméra ouverte, iOS et Android ; rien sur ordinateur ; l'Interface guidée n'est pas touchée). Le basculement réel n'est prouvé qu'avec un faux moteur.
 
 ### Sécurité de la connexion de la direction (constats en production du 12/12, lecture seule, demande du directeur)
 **Ce qui est faux** : le directeur pense que le compte de la direction ne se connecte qu'avec Google. Il a aussi une

@@ -34632,8 +34632,8 @@ class Traductions$salle$seance$commandes$fr {
 	/// fr: 'Changer de caméra'
 	String get changerCamera => 'Changer de caméra';
 
-	/// fr: 'La caméra n'a pas changé de côté : cet appareil ne l'ouvre pas. Votre caméra actuelle reste allumée. Touchez la ligne pour réessayer.'
-	String get changerCameraEchec => 'La caméra n\'a pas changé de côté : cet appareil ne l\'ouvre pas. Votre caméra actuelle reste allumée. Touchez la ligne pour réessayer.';
+	/// fr: 'La caméra n'a pas changé de côté : cet appareil ne l'ouvre pas. Votre caméra actuelle reste allumée. Touchez « Changer de caméra » pour réessayer.'
+	String get changerCameraEchec => 'La caméra n\'a pas changé de côté : cet appareil ne l\'ouvre pas. Votre caméra actuelle reste allumée. Touchez « Changer de caméra » pour réessayer.';
 
 	/// fr: 'La caméra ne s'est pas rouverte. Éteignez-la puis rallumez-la depuis la barre.'
 	String get changerCameraPerdue => 'La caméra ne s\'est pas rouverte. Éteignez-la puis rallumez-la depuis la barre.';
@@ -72038,7 +72038,7 @@ extension on Traductions {
 			'salle.seance.commandes.reduire' => 'Réduire',
 			'salle.seance.commandes.reduireSemantique' => 'Réduire ce panneau',
 			'salle.seance.commandes.changerCamera' => 'Changer de caméra',
-			'salle.seance.commandes.changerCameraEchec' => 'La caméra n\'a pas changé de côté : cet appareil ne l\'ouvre pas. Votre caméra actuelle reste allumée. Touchez la ligne pour réessayer.',
+			'salle.seance.commandes.changerCameraEchec' => 'La caméra n\'a pas changé de côté : cet appareil ne l\'ouvre pas. Votre caméra actuelle reste allumée. Touchez « Changer de caméra » pour réessayer.',
 			'salle.seance.commandes.changerCameraPerdue' => 'La caméra ne s\'est pas rouverte. Éteignez-la puis rallumez-la depuis la barre.',
 			'salle.seance.commandes.ongletSupport' => 'Bibliothèque',
 			'salle.seance.commandes.ongletOutils' => 'Outils',
