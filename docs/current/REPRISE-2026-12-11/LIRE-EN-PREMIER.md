@@ -191,8 +191,17 @@ pancarte de Praxis incluse ; #896 est à fermer).
   l'active que pour « Nos enseignants ». Les autres listes de la famille et de l'enseignant qui ont un portrait doivent
   passer au même réglage, après captures avant/après.
 
+### Constats ouverts (à vérifier avant de coder)
+- **Thème de la page du Coran.** Le directeur voit le Coran suivre le thème côté élève et pas côté enseignant. Sur
+  ordinateur, les captures de #914 montrent la page forcée en clair **pour les deux** rôles. L'écart vient sans doute du
+  téléphone (`telephone_plein_ecran.dart`, chemin de l'élève). À capturer côté élève sur téléphone en sombre avant de
+  décider ; règle visée inchangée : une seule règle pour tous les rôles.
+- **Retour depuis un fil ouvert sur la page d'une classe** (famille) : « Écrire à … » fait `go` vers le fil
+  (`entree_messages_contexte.dart:327`) ; le retour ne ramène pas à la classe (défaut antérieur à #913, constaté le 12/12).
+  Loi du retour : revenir d'où l'on vient. À corriger avec le contrat de navigation.
+
 ### Lots en cours au 12/12 soir
-- ONGLETS-FAMILLE : PR #913 ; ; SALLE-BIBLIOTHEQUE (`claude/salle-bibliotheque`, contient #910) ;
+- ONGLETS-FAMILLE : PR #913 ; SALLE-BIBLIOTHEQUE : PR #914 (contient #910) ; LIEN-NOS-ENSEIGNANTS : branche `claude/lien-nos-enseignants` (contient #909 et #911) ; ; SALLE-BIBLIOTHEQUE (`claude/salle-bibliotheque`, contient #910) ;
   #911 NOS-ENSEIGNANTS-PHOTOS.
 
 ### Dérapages du 12/12 (à ne pas répéter)
