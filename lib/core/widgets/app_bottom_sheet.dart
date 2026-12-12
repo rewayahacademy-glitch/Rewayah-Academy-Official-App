@@ -393,7 +393,8 @@ class AppBottomSheet extends StatefulWidget {
         reverseCurve: AppMouvement.sortie,
         reverseDuration: AppMouvement.feuilleFermeture,
       ),
-      backgroundColor: palette.surfaceRaised.background,
+      // FEUILLE-CONTRASTE : la meme surface que la feuille (voir `_construire`).
+      backgroundColor: palette.surfaceCanvas.background,
       // Le voile du theme, sombre dans les deux themes (voir plus haut).
       barrierColor: palette.voile,
       // Tablette : la feuille garde sa forme mais ne s'etire plus.
@@ -784,9 +785,16 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
     // La boite de dialogue prend la surface des superpositions (plus claire
     // que la carte en sombre) et arrondit ses quatre coins : elle n'est
     // ancree a aucun bord.
+    //
+    // FEUILLE-CONTRASTE (directeur, fiche eleve de l'enseignant) : la feuille
+    // du bas prend la surface du FOND DE PAGE, et les cartes qu'elle porte
+    // (`GroupeReglages`, `CarteLignes`, `CarteGroupee`, `AppCard`) gardent leur
+    // surface elevee : la carte se detache de la feuille, en clair comme en
+    // sombre. Avec la meme surface pour les deux, elle s'y fondait. Les
+    // cartes hors feuille ne changent pas.
     final AppColorPair surface = dialogue
         ? palette.surfaceOverlay
-        : palette.surfaceRaised;
+        : palette.surfaceCanvas;
     // DEFIL-FEUILLE-bis : la boite devenue la fenetre n'a plus de voile ou
     // cliquer pour fermer ; elle porte toujours la croix « Fermer ».
     final bool pleineFenetre = dialogue && _deborde && !basse;
