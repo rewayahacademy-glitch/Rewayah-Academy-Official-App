@@ -420,6 +420,9 @@ void main() {
     await _toucher(tester, 'avant-salle-rejoindre');
     // CAM-04 : le cote choisi part avec l'entree.
     expect(entree?.arriere, isTrue);
+    // La plateforme simulee doit etre rendue avant la fin du corps du test :
+    // flutter_test verifie les variables de debogage avant les addTearDown.
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('sans camera : l essai continue a la voix', (
