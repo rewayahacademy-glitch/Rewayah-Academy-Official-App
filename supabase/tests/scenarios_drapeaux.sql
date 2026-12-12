@@ -132,12 +132,13 @@ SELECT pg_temp.vrai((SELECT a.attname FROM pg_catalog.pg_attribute a
                       ORDER BY a.attnum DESC LIMIT 1) = 'teacher_country',
   'mes_groupes_famille_v : teacher_country en derniere colonne');
 -- HISTORIQUE-CLASSE (20261110900000) ajoute ensuite groupe_id et
--- groupe_libelle apres teacher_country : la colonne DRAPEAUX reste la
--- derniere de SA migration, juste avant celles-ci (en derniere sans elles).
+-- groupe_libelle apres teacher_country, puis P6-SEANCE-NUMERO (20261213100000)
+-- seance_numero : la colonne DRAPEAUX reste la derniere de SA migration,
+-- juste avant celles-ci (en derniere sans elles).
 SELECT pg_temp.vrai((SELECT a.attname FROM pg_catalog.pg_attribute a
                       WHERE a.attrelid = 'public.mes_seances_v'::pg_catalog.regclass
                         AND a.attnum > 0 AND NOT a.attisdropped
-                        AND a.attname NOT IN ('groupe_id', 'groupe_libelle')
+                        AND a.attname NOT IN ('groupe_id', 'groupe_libelle', 'seance_numero')
                       ORDER BY a.attnum DESC LIMIT 1) = 'teacher_country',
   'mes_seances_v : teacher_country en derniere colonne de DRAPEAUX');
 
