@@ -949,6 +949,12 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     final bool mobile =
         defaultTargetPlatform == TargetPlatform.iOS ||
         defaultTargetPlatform == TargetPlatform.android;
+    // L'appareil ouvert se lit par son vrai nom, avant la liste des cotes.
+    final String? nomOuvert = _nomChoisi(
+      cameras,
+      nomsAppareils(cameras, camera: true),
+      pistes?.cameraId,
+    );
     if (mobile && cameras.length < 2 && pistes != null) {
       cameras = <AppareilEssai>[
         AppareilEssai(
@@ -971,9 +977,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     ];
     // E03 : « Camera avant », « Haut-parleur », jamais « camera 1, facing
     // front ».
-    final List<String> nomsCameras = cameras.any(
-          (AppareilEssai a) => a.id == cameraAvantId,
-        )
+    final List<String> nomsCameras =
+        cameras.any((AppareilEssai a) => a.id == cameraAvantId)
         ? <String>[for (final AppareilEssai a in cameras) a.libelle]
         : nomsAppareils(cameras, camera: true);
     final List<String> nomsMicros = nomsAppareils(micros, camera: false);
@@ -1173,7 +1178,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               etat: cameraCoupee
                   ? t.avantSalle.reglages.fermee
                   : t.avantSalle.reglages.ouverte,
-              detail: _nomChoisi(cameras, nomsCameras, pistes?.cameraId),
+              detail:
+                  _nomChoisi(cameras, nomsCameras, _cameraChoisie) ?? nomOuvert,
               actif: !cameraCoupee,
               onChange: (bool v) async {
                 await reglable.reglerCamera(actif: v);

@@ -410,9 +410,9 @@ void main() {
     await tester.pump();
     // CAM-05 : une seule camera enumeree, le changement est propose.
     expect(find.text(t.avantSalle.changerCamera), findsOneWidget);
+    await tester.ensureVisible(find.text(t.avantSalle.changerCamera));
     await tester.tap(find.text(t.avantSalle.changerCamera));
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
     await tester.tap(find.text(t.avantSalle.appareils.cameraArriere).last);
     await tester.pump();
     await tester.pump();

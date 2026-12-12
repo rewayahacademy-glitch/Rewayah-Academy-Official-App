@@ -20,7 +20,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/video/pre_vol.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart'
-    show AccesSalle;
+    show AccesSalle, ChoixCamera;
 import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart';
 import 'package:rewayah_academy/features/salle/avant_salle.dart';
 import 'package:rewayah_academy/features/salle/essai_materiel.dart';
@@ -73,7 +73,7 @@ class MoteurLentEntree extends FauxMoteurSalle {
   @override
   Future<void> rejoindre(AccesSalle acces, {ChoixCamera? camera}) async {
     await porte.future;
-    return super.rejoindre(acces);
+    return super.rejoindre(acces, camera: camera);
   }
 }
 
