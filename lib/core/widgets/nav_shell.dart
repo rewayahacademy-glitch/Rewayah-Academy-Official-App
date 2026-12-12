@@ -715,6 +715,68 @@ class _CoquilleBarreBasseEtat extends State<_CoquilleBarreBasse> {
   /// Vrai quand la barre effacee a fini son fondu et a quitte l'arbre.
   bool _barreRetiree = false;
 
+  /// BARRE-FLUIDE-ONGLETS (directeur, 12/12/2026 : « le switch entre les
+  /// liens plante un peu, surtout juste apres le chargement ») : le routeur
+  /// reconstruit la coquille a chaque changement d'un provider qu'il lit
+  /// (notifications, nouveautes, session), avec une liste de destinations
+  /// NEUVE mais identique. Sans memoire, chaque tick reconstruisait toute la
+  /// barre pendant la goutte (mesure : 10 ticks = 36 onglets reconstruits au
+  /// lieu de 6). La barre est donc gardee tant que ce qu'elle montre ne change
+  /// pas ; ses callbacks passent par le widget courant, jamais figes.
+  Widget? _barre;
+  List<Destination>? _destinationsBarre;
+  int? _indexBarre;
+  bool? _guideBarre;
+  EtatHaloCompte? _haloBarre;
+  bool? _haloTouchableBarre;
+
+  bool _memeDestinations(List<Destination> a, List<Destination> b) {
+    if (a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      final Destination x = a[i];
+      final Destination y = b[i];
+      if (x.libelle != y.libelle ||
+          x.chemin != y.chemin ||
+          x.icone != y.icone ||
+          x.compte != y.compte ||
+          x.nouveaute != y.nouveaute ||
+          x.compteur != y.compteur ||
+          x.compteurLu != y.compteurLu) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  Widget _barreFlottante() {
+    final List<Destination>? avant = _destinationsBarre;
+    if (_barre != null &&
+        avant != null &&
+        _memeDestinations(avant, widget.destinations) &&
+        _indexBarre == widget.indexActif &&
+        _guideBarre == widget.guide &&
+        _haloBarre == widget.halo &&
+        _haloTouchableBarre == (widget.onHaloTouche != null)) {
+      return _barre!;
+    }
+    _destinationsBarre = widget.destinations;
+    _indexBarre = widget.indexActif;
+    _guideBarre = widget.guide;
+    _haloBarre = widget.halo;
+    _haloTouchableBarre = widget.onHaloTouche != null;
+    return _barre = _BarreFlottante(
+      guide: widget.guide,
+      destinations: widget.destinations,
+      indexActif: widget.indexActif,
+      onAller: (String chemin) => widget.onAller(chemin),
+      halo: widget.halo,
+      onHaloTouche: widget.onHaloTouche == null
+          ? null
+          : (EtatHaloCompte h) => widget.onHaloTouche?.call(h),
+      cles: _cles,
+    );
+  }
+
   @override
   void dispose() {
     _controleur.dispose();
@@ -804,15 +866,7 @@ class _CoquilleBarreBasseEtat extends State<_CoquilleBarreBasse> {
                                   child: MediaQuery.removePadding(
                                     context: context,
                                     removeTop: true,
-                                    child: _BarreFlottante(
-                                      guide: widget.guide,
-                                      destinations: widget.destinations,
-                                      indexActif: widget.indexActif,
-                                      onAller: widget.onAller,
-                                      halo: widget.halo,
-                                      onHaloTouche: widget.onHaloTouche,
-                                      cles: _cles,
-                                    ),
+                                    child: _barreFlottante(),
                                   ),
                                 ),
                         ),
