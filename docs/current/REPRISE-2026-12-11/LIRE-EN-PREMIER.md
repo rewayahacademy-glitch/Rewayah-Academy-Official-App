@@ -91,6 +91,7 @@ l'ordre. Toute demande nouvelle du directeur y entre le jour même, à sa place.
 | # | Lot | Pourquoi à ce rang | État |
 | :-- | :-- | :-- | :-- |
 | P0 | **STYLET-IPAD** : sur iPad, un stylet (Apple Pencil) sur un Coran ou le tableau fait planter tout l'écran | Les enfants lisent sur tablette ; les activités ont commencé. Une autre session devait le corriger : aucune trace au registre | Enquête en cours (cause dans le code), puis correction et test « 2 000 événements de stylet, aucune exception » |
+| P0 bis | **CHANGER-CAMERA** : sur iPad et téléphone, impossible de passer à la caméra arrière (« il n'y a que le selfie ») | Le directeur l'avait omis exprès pour voir si le pilote y penserait : il n'y avait pas pensé. L'avant-salle a un menu qui ne s'affiche presque jamais sur mobile, la salle n'a rien, et le choix de l'avant-salle ne passe pas dans la salle | Inventaire puis correction en cours (CAM-01 à 06) |
 | P1 | NAV-FAMILLE-ENSEIGNANT (#902) | Le retour et les gestes, pour tous les écrans de la famille et de l'enseignant | Deux bugs trouvés par la CI en cours de correction (feuille et clavier ; cloche de l'enseignant), conflit avec main à résoudre |
 | P2 | SALLE-FINITIONS | La pilule sur ordinateur, Praxis qui bouge pendant la pause, retour à l'écran d'origine en quittant la salle | En cours (critères SALF-01 à 03) |
 | P3 | FINITIONS-COQUILLE, après #902 | Réseau coupé (plus de bandeau qui pousse, avis flottant corrigé une fois pour toute l'application, engrenage qui devient « hors ligne »), Coran pour l'enseignant, pages du Compte de l'enseignant en routes, onglet allumé = propriétaire de la page, étagère qui se ferme en glissant | Inventaire validé (FIN-01 à 05), code après la fusion de #902 |
@@ -121,3 +122,4 @@ pancarte de Praxis incluse ; #896 est à fermer).
 - Des captures faites avec la police de test ont montré des carrés noirs.
 - Le violet « ouvert » a été choisi par le pilote sans que le directeur l'ait demandé.
 - Le stylet et les onglets de la famille n'étaient inscrits nulle part.
+- Le changement de caméra n'avait été pensé par personne : le directeur l'a signalé exprès en dernier.
