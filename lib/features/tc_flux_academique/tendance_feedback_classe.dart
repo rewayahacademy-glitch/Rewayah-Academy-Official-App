@@ -21,7 +21,14 @@ import '../../core/widgets/groupe_reglages.dart';
 /// relit au toucher, jamais comme « pas assez de retours ».
 class BlocTendanceFeedback extends ConsumerWidget {
   /// Cree le bloc.
-  const BlocTendanceFeedback({required this.groupeId, super.key});
+  const BlocTendanceFeedback({
+    required this.groupeId,
+    super.key,
+    this.ecartAvant,
+  });
+
+  /// L'ecart pose avant le bloc, seulement quand il rend quelque chose.
+  final Widget? ecartAvant;
 
   /// La Classe.
   final String groupeId;
@@ -39,6 +46,16 @@ class BlocTendanceFeedback extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final Widget bloc = _bloc(context, ref);
+    final Widget? ecart = ecartAvant;
+    if (ecart == null || bloc is SizedBox) return bloc;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[ecart, bloc],
+    );
+  }
+
+  Widget _bloc(BuildContext context, WidgetRef ref) {
     final f = t.tc.parcours.feedback;
     // Sans serveur (port indisponible), rien : « pas assez de retours »
     // serait un etat vide invente.
