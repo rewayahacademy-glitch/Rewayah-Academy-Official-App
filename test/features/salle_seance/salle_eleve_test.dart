@@ -216,7 +216,7 @@ void main() {
       expect(find.byType(MentionSeance), findsNothing);
     });
 
-    testWidgets('6 : le trait neutre est une encre sombre, clair et sombre', (
+    testWidgets('6 : le trait neutre se lit sur la page du theme', (
       WidgetTester tester,
     ) async {
       for (final Brightness b in Brightness.values) {
@@ -228,7 +228,12 @@ void main() {
           palette,
           IntentionPedagogique.aRevoir,
         ).couleur();
-        expect(c.computeLuminance(), lessThan(0.05), reason: '$b');
+        final double lp = palette.surfaceRaised.background.computeLuminance();
+        final double lc = c.computeLuminance();
+        final double ratio = lp > lc
+            ? (lp + 0.05) / (lc + 0.05)
+            : (lc + 0.05) / (lp + 0.05);
+        expect(ratio, greaterThanOrEqualTo(4.5), reason: '$b');
       }
     });
   });

@@ -419,7 +419,6 @@ const Map<String, Map<String, int>> socleJetonsCoherence =
         'lib/features/admin_tableau/heros_praxis.dart': 1,
         'lib/features/connexion/coquille_entree.dart': 1,
         'lib/features/partage_offre/carte_partage.dart': 1,
-        'lib/features/salle_seance/barre_outils_salle.dart': 1,
       },
     };
 

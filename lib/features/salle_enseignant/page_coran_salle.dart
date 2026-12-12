@@ -548,15 +548,15 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
     final AppPalette palette = AppPalette.of(context);
     final AppMetriques metriques = AppMetriques.of(context);
     final bool plein = pleinEcranSalle(context);
-    // En registre de lecture, sur le parchemin du lecteur (`surfaceQuran`) :
-    // un texte coranique ne se lit pas sur un fond de scene video.
+    // Meme papier que la bibliotheque personnelle (`surfaceRaised`, SALLE-PAGE-THEME,
+    // 12/12/2026) : un texte coranique ne se lit pas sur un fond de scene video.
     return DecoratedBox(
       key: PageCoranSalle.cle,
       // S0.2c, K4 : dans `/salle`, la page remplit sa boite. Amende par la
       // demande du directeur du 12/11/2026 (cadre et marges, PAGES-FLUIDES) :
       // la boite de la page est entouree d'une marge et arrondie
       // (`margesPageSalle`, `pageSalle`) ; la page en suit l'arrondi.
-      decoration: palette.surfaceQuran.decoration(
+      decoration: palette.surfaceRaised.decoration(
         borderRadius: plein ? arrondiPageSalle : metriques.arrondi,
       ),
       // S0.2d, K4 : aucune marge interieure en plein cadre ; la marge est

@@ -59,13 +59,13 @@ bool barreOutilsVisible(WidgetRef ref, VueSeance vue) =>
 /// les six couleurs franches ; toucher une pastille arme l'ecriture
 /// ([armer]). La barre de l'ordinateur et la rangee du telephone.
 List<Widget> pastillesCouleurSalle(
+  BuildContext context,
   EtatOutils etat,
   ControleurOutils controleur,
   VoidCallback armer,
 ) {
-  // La page et le tableau restent clairs : la pastille montre la couleur
-  // que le trait aura sur eux.
-  final AppPalette page = AppPalette.claire();
+  // La pastille montre la couleur que le trait aura sur la page du theme.
+  final AppPalette page = AppPalette.of(context);
   final CouleurFranche? franche = etat.couleur;
   return <Widget>[
     for (final IntentionPedagogique i in couleursEcriture)
@@ -82,7 +82,7 @@ List<Widget> pastillesCouleurSalle(
     for (final CouleurFranche c in CouleurFranche.values)
       BoutonCouleur(
         key: ValueKey<String>('barre-couleur-${c.valeurSql}'),
-        encre: encreFranche(c).encre,
+        encre: encreFranche(c, sombre: page.estSombre).encre,
         libelle: libelleCouleurFranche(c),
         retenue: franche == c,
         onPress: () {
@@ -199,6 +199,7 @@ class BarreOutilsSalle extends ConsumerWidget {
     ];
 
     final List<Widget> couleurs = pastillesCouleurSalle(
+      context,
       etat,
       controleur,
       armer,
@@ -458,7 +459,12 @@ class OutilsTelephone extends ConsumerWidget {
               child: Row(
                 key: const ValueKey<String>('barre-outils-couleurs'),
                 mainAxisSize: MainAxisSize.min,
-                children: pastillesCouleurSalle(etat, controleur, armer),
+                children: pastillesCouleurSalle(
+                  context,
+                  etat,
+                  controleur,
+                  armer,
+                ),
               ),
             ),
           ),
