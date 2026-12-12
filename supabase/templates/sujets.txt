@@ -2,40 +2,40 @@
 # Ecrit par supabase/templates/generer.ts : ne pas modifier a la main.
 
 [magic_link]
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Your sign-in link for Rewayah Academy{{ else if eq $l "ar" }}رابط تسجيل دخولك إلى Rewayah Academy{{ else if eq $l "es" }}Su enlace de acceso a Rewayah Academy{{ else if eq $l "pt" }}A sua ligação de acesso à Rewayah Academy{{ else }}Votre lien de connexion à Rewayah Academy{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}رابط تسجيل دخولك إلى Rewayah Academy{{else if eq $l "en" "es" "pt"}}Your sign-in link for Rewayah Academy{{else}}Votre lien de connexion à Rewayah Academy{{end}}
 
 [confirmation]
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Confirm your e-mail address{{ else if eq $l "ar" }}أكّد عنوان بريدك الإلكتروني{{ else if eq $l "es" }}Confirme su dirección de correo electrónico{{ else if eq $l "pt" }}Confirme o seu endereço de e-mail{{ else }}Confirmez votre adresse e-mail{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}أكّد عنوان بريدك الإلكتروني{{else if eq $l "en" "es" "pt"}}Confirm your e-mail address{{else}}Confirmez votre adresse e-mail{{end}}
 
 [invite]
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Your access to Rewayah Academy{{ else if eq $l "ar" }}دخولك إلى Rewayah Academy{{ else if eq $l "es" }}Su acceso a Rewayah Academy{{ else if eq $l "pt" }}O seu acesso à Rewayah Academy{{ else }}Votre accès à Rewayah Academy{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}دخولك إلى Rewayah Academy{{else if eq $l "en" "es" "pt"}}Your access to Rewayah Academy{{else}}Votre accès à Rewayah Academy{{end}}
 
 [recovery]
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Choose a new password{{ else if eq $l "ar" }}اختيار كلمة مرور جديدة{{ else if eq $l "es" }}Elija una nueva contraseña{{ else if eq $l "pt" }}Escolha uma nova palavra-passe{{ else }}Choisir un nouveau mot de passe{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}اختيار كلمة مرور جديدة{{else if eq $l "en" "es" "pt"}}Choose a new password{{else}}Choisir un nouveau mot de passe{{end}}
 
 [email_change]
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Confirm your new e-mail address{{ else if eq $l "ar" }}أكّد عنوان بريدك الإلكتروني الجديد{{ else if eq $l "es" }}Confirme su nueva dirección de correo electrónico{{ else if eq $l "pt" }}Confirme o seu novo endereço de e-mail{{ else }}Confirmez votre nouvelle adresse e-mail{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}أكّد عنوان بريدك الإلكتروني الجديد{{else if eq $l "en" "es" "pt"}}Confirm your new e-mail address{{else}}Confirmez votre nouvelle adresse e-mail{{end}}
 
 [reauthentication]
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Your verification code{{ else if eq $l "ar" }}رمز التحقق الخاص بك{{ else if eq $l "es" }}Su código de verificación{{ else if eq $l "pt" }}O seu código de verificação{{ else }}Votre code de vérification{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}رمز التحقق الخاص بك{{else if eq $l "en" "es" "pt"}}Your verification code{{else}}Votre code de vérification{{end}}
 
 [password_changed_notification]
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Your password was changed{{ else if eq $l "ar" }}تغيّرت كلمة مرورك{{ else if eq $l "es" }}Su contraseña ha sido cambiada{{ else if eq $l "pt" }}A sua palavra-passe foi alterada{{ else }}Votre mot de passe a été changé{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}تغيّرت كلمة مرورك{{else if eq $l "en" "es" "pt"}}Your password was changed{{else}}Votre mot de passe a été changé{{end}}
 
 [email_changed_notification]
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Your account’s e-mail address was changed{{ else if eq $l "ar" }}تغيّر عنوان البريد الإلكتروني لحسابك{{ else if eq $l "es" }}La dirección de correo de su cuenta ha sido cambiada{{ else if eq $l "pt" }}O endereço de e-mail da sua conta foi alterado{{ else }}L’adresse e-mail de votre compte a été changée{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}تغيّر عنوان البريد الإلكتروني لحسابك{{else if eq $l "en" "es" "pt"}}Your account’s e-mail address was changed{{else}}L’adresse e-mail de votre compte a été changée{{end}}
 
 [phone_changed_notification]
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Your account’s phone number was changed{{ else if eq $l "ar" }}تغيّر رقم هاتف حسابك{{ else if eq $l "es" }}El número de teléfono de su cuenta ha sido cambiado{{ else if eq $l "pt" }}O número de telefone da sua conta foi alterado{{ else }}Le numéro de téléphone de votre compte a été changé{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}تغيّر رقم هاتف حسابك{{else if eq $l "en" "es" "pt"}}Your account’s phone number was changed{{else}}Le numéro de téléphone de votre compte a été changé{{end}}
 
 [identity_linked_notification]
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}A sign-in method was added to your account{{ else if eq $l "ar" }}أُضيفت طريقة تسجيل دخول إلى حسابك{{ else if eq $l "es" }}Se ha añadido un método de acceso a su cuenta{{ else if eq $l "pt" }}Foi adicionado um método de acesso à sua conta{{ else }}Une méthode de connexion a été ajoutée à votre compte{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}أُضيفت طريقة تسجيل دخول إلى حسابك{{else if eq $l "en" "es" "pt"}}A sign-in method was added to your account{{else}}Une méthode de connexion a été ajoutée à votre compte{{end}}
 
 [identity_unlinked_notification]
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}A sign-in method was removed from your account{{ else if eq $l "ar" }}أُزيلت طريقة تسجيل دخول من حسابك{{ else if eq $l "es" }}Se ha retirado un método de acceso de su cuenta{{ else if eq $l "pt" }}Foi retirado um método de acesso da sua conta{{ else }}Une méthode de connexion a été retirée de votre compte{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}أُزيلت طريقة تسجيل دخول من حسابك{{else if eq $l "en" "es" "pt"}}A sign-in method was removed from your account{{else}}Une méthode de connexion a été retirée de votre compte{{end}}
 
 [mfa_factor_enrolled_notification]
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}A verification method was added to your account{{ else if eq $l "ar" }}أُضيفت طريقة تحقق إلى حسابك{{ else if eq $l "es" }}Se ha añadido un método de verificación a su cuenta{{ else if eq $l "pt" }}Foi adicionado um método de verificação à sua conta{{ else }}Une méthode de vérification a été ajoutée à votre compte{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}أُضيفت طريقة تحقق إلى حسابك{{else if eq $l "en" "es" "pt"}}A verification method was added to your account{{else}}Une méthode de vérification a été ajoutée à votre compte{{end}}
 
 [mfa_factor_unenrolled_notification]
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}A verification method was removed from your account{{ else if eq $l "ar" }}أُزيلت طريقة تحقق من حسابك{{ else if eq $l "es" }}Se ha retirado un método de verificación de su cuenta{{ else if eq $l "pt" }}Foi retirado um método de verificação da sua conta{{ else }}Une méthode de vérification a été retirée de votre compte{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}أُزيلت طريقة تحقق من حسابك{{else if eq $l "en" "es" "pt"}}A verification method was removed from your account{{else}}Une méthode de vérification a été retirée de votre compte{{end}}

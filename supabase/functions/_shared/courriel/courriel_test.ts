@@ -820,18 +820,22 @@ Deno.test('COURRIELS-COMPLETS : les sept courriels de securite de Supabase Auth,
   }
 })
 
-Deno.test('PE-A1 : sujets Auth, une ligne par message ramifiee par langue, fichier a jour, aucun caractere echappe', () => {
+Deno.test('PE-A1 : sujets Auth, une ligne par message, trois langues (es et pt = anglais), fichier a jour, <= 255', () => {
   const fichier = Deno.readTextFileSync(new URL('../../../templates/sujets.txt', import.meta.url))
   assertEquals(fichier, sujetsAuthTexte(), 'relancer supabase/templates/generer.ts')
   for (const nom of Object.keys(MODELES_AUTH)) {
     const s = sujetAuth(nom)
+    const ar = MODELES_AUTH_LANGUES.ar[nom].sujet
+    const en = MODELES_AUTH_LANGUES.en[nom].sujet
     assert(!s.includes('\n') && fichier.includes(`[${nom}]\n${s}\n`), nom)
-    assert(s.startsWith('{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}'), nom)
-    for (const l of LANGUES_AUTH) assert(s.includes(`eq $l "${l}" }}${MODELES_AUTH_LANGUES[l][nom].sujet}{{`), `${nom} ${l}`)
-    assert(s.endsWith(`{{ else }}${MODELES_AUTH[nom].sujet}{{ end }}`), nom)
+    assertEquals(s, `{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}${ar}{{else if eq $l "en" "es" "pt"}}${en}{{else}}${MODELES_AUTH[nom].sujet}{{end}}`, nom)
+    // es et pt rendent l'anglais : la branche anglaise est la leur.
+    assert(s.includes('eq $l "en" "es" "pt"'), nom)
+    // Limite Supabase : 255 unites UTF-16 (String.length).
+    assert(s.length <= 255, `${nom} : sujet de ${s.length} caracteres (> 255)`)
     // Hors des balises, rien que html/template echapperait.
     assert(!/['&<>]/.test(s.replace(/\{\{[^}]*\}\}/g, '')), `${nom} : caractere echappe`)
-    assertEquals((s.match(/\{\{ if /g) ?? []).length, (s.match(/\{\{ end \}\}/g) ?? []).length, nom)
+    assertEquals((s.match(/\{\{if /g) ?? []).length, (s.match(/\{\{end\}\}/g) ?? []).length, nom)
   }
 })
 
