@@ -220,6 +220,43 @@ thème, encres adaptées au thème de celui qui regarde) ; #912 ce fichier.
 - Courriels d'authentification : le directeur colle les 13 modèles dans Supabase (`docs/current/COURRIELS/
   SUPABASE-AUTH-A-COLLER.md`, mode d'emploi réécrit le 12/12 après une erreur de collage due au document).
 
+### Suite du 12/12 (après-midi)
+- **FINITIONS-COQUILLE** : PR #921. **CHANGER-CAMERA partie 2** : PR #922. Le bouton existe pour l'enseignant au
+  téléphone et à la tablette, dans « Plus », et sur iPad en paysage, en tête de sa Bibliothèque. Sur ordinateur,
+  rien ne change. Le basculement réel n'est prouvé qu'avec un faux moteur, jamais sur un vrai iPad.
+- **OUVERT, question au directeur : « Changer de caméra » pour l'élève dans la salle.** Aucune surface existante ne
+  peut le porter : l'élève n'a pas de « Plus », pas de réglages en salle, et un appui long serait un geste
+  invisible. Arbitrage du pilote en attendant : l'élève choisit avant ou arrière dans l'avant-salle (CAM-04/05, en
+  production), et la salle reprend ce choix. Le pilote ne crée pas de menu « Plus » pour l'élève sans ordre du
+  directeur. La plainte « il n'y a que le selfie » reste donc entière dans la salle de l'élève.
+
+### Sécurité de la connexion de la direction (constats en production du 12/12, lecture seule, demande du directeur)
+**Ce qui est faux** : le directeur pense que le compte de la direction ne se connecte qu'avec Google. Il a aussi une
+identité « email » avec mot de passe, créée le 06/09. La double vérification (TOTP, inscrite le 05/11) n'est exigée
+à la connexion que pour le contrôleur (`mfaRequise`, `lib/core/router/redirection.dart`). Deux des quatre sessions
+actives de la direction sont en aal1 : Google seul ou le mot de passe seul suffit pour lire tout le bureau.
+**Inconnu** : captcha (Turnstile) et limites de tentatives actifs ou non. Le journal d'audit Auth est vide sur
+30 jours, cause inconnue.
+
+Lots, par ordre de priorité :
+1. **MFA-DIRECTION-CONNEXION** (avant tout autre lot de la direction) : exiger aal2 dès la connexion pour toute
+   personne qui ouvre le bureau de la direction, comme pour le contrôleur. Dans le routeur, `mfaRequise` est
+   étendue. Côté serveur, les fonctions de la direction exigent aal2 en lecture aussi. Le TOTP du directeur est
+   déjà inscrit, cela ne le gêne pas.
+2. **Réglages du tableau de bord Supabase, à faire par le directeur lui-même** (un agent ne les fait pas) :
+   - activer la protection des mots de passe fuités ;
+   - vérifier le captcha et les limites de tentatives (Auth, Attack Protection, Rate Limits) ;
+   - vérifier que le journal d'audit Auth s'écrit ;
+   - supprimer le mot de passe du compte de la direction, ou le remplacer par un mot de passe long et unique ;
+   - activer la validation en deux étapes du compte Google.
+   À mettre dans l'artefact « Vos gestes du jour », pas dans un document GitHub.
+3. **VUES-DEFINER** (petite migration) : retirer SELECT à `anon` sur `mes_appareils_v`, `mes_codes_appairage_v` et
+   `presence_seance_v`. Puis passer en revue les 16 vues SECURITY DEFINER signalées par le conseiller, avec
+   `security_invoker = on` quand c'est possible. Compter les DELETE, DROP et TRUNCATE avant d'installer.
+4. **ALERTE-NOUVEL-APPAREIL** (plus tard) : avertir le directeur à chaque connexion de la direction depuis un nouvel
+   appareil.
+- Pas de lot pour cacher l'adresse `/admin` : toutes les routes sont dans `main.dart.js`, cela ne protège rien.
+
 ### Dérapages du 12/12 (à ne pas répéter)
 - Le pilote a redemandé la validation d'une barre déjà validée.
 - Le pilote a étudié la salle côté enseignant seulement, jamais côté élève ni tuteur.
