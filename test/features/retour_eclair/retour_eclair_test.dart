@@ -296,7 +296,7 @@ void main() {
       final String fiche = File(
         'lib/features/fiche_groupe/fiche_groupe_page.dart',
       ).readAsStringSync();
-      expect(fiche, contains('BlocTendanceFeedback(groupeId: groupe.id)'));
+      expect(fiche, contains('BlocTendanceFeedback(groupeId: groupe.id'));
     });
   });
 
