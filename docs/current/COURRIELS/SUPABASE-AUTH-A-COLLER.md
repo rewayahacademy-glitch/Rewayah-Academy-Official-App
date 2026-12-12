@@ -27,7 +27,7 @@ Pour chaque courriel ci-dessous (1 à 13), trois gestes :
 **Comment ne pas confondre les deux blocs.** Les deux commencent par les mêmes signes `{{ $l := "" }}`, c'est normal.
 La différence :
 
-- le bloc ① est **court** et ne contient que des phrases (l'objet dans les cinq langues) ;
+- le bloc ① est **court** et ne contient que des phrases (l'objet dans trois langues : arabe, anglais, français) ;
 - le bloc ② est **très long** (des milliers de caractères sur une seule ligne) et contient `<!doctype html>`.
 
 Si le grand champ **Body** ne montre que quelques phrases comme « Confirm your e-mail address… Confirmez votre adresse
@@ -52,8 +52,9 @@ de la documentation.
   `supabase/templates/sujets.txt`, écrits par `supabase/templates/generer.ts` depuis
   `supabase/functions/_shared/courriel/auth_modeles.ts` ; `courriel_test.ts` vérifie qu'ils sont à jour et qu'ils
   portent les variables de Supabase (`{{ .ConfirmationURL }}`, `{{ .Token }}`, `{{ .NewEmail }}`).
-- Prouvé le 20/11/2026 avec le moteur de modèles Go de la bibliothèque standard : l'objet ramifié donne l'arabe pour
-  `langue = ar`, l'anglais pour `en`, le français pour `fr`, pour un compte sans langue et sans aucune donnée.
+- Prouvé avec le moteur de modèles Go de la bibliothèque standard (20/11/2026, puis go1.24 le 12/12/2026 sur 7 cas par
+  courriel : données nulles, vides, fr, en, ar, es, pt) : l'objet donne l'arabe pour `langue = ar`, l'anglais pour `en`,
+  `es` et `pt`, le français pour `fr`, pour un compte sans langue et sans aucune donnée. Le plus long fait 232 caractères.
 - **Non prouvé** : que Supabase Auth exécute l'objet comme un modèle. Premier envoi réel après le collage : demander un
   lien de connexion avec un compte dont la langue est l'arabe, et lire l'objet reçu.
 - **Non lu** : ce qui est collé aujourd'hui dans le tableau de bord (aucun accès en lecture depuis ce lot).
@@ -68,21 +69,27 @@ de la documentation.
 
 ## Les objets, langue par langue (pour relire)
 
-| Courriel | Français | Anglais | Arabe | Espagnol | Portugais |
+**Pourquoi l'objet n'a que trois langues (12/12/2026).** Supabase refuse un objet de plus de 255 caractères (« Failed to
+validate template: subject: Too big: expected string to have <=255 characters »), et les cinq langues faisaient de 301 à
+419 caractères. L'objet porte donc l'arabe, l'anglais et le français (par défaut) ; un compte en espagnol ou en
+portugais reçoit **l'objet en anglais**. Le corps, lui, reste dans les cinq langues, sans limite. Les colonnes
+Espagnol et Portugais ci-dessous montrent ce que le compte reçoit réellement comme objet.
+
+| Courriel | Français | Anglais | Arabe | Espagnol (= anglais) | Portugais (= anglais) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Confirm sign up | Confirmez votre adresse e-mail | Confirm your e-mail address | أكّد عنوان بريدك الإلكتروني | Confirme su dirección de correo electrónico | Confirme o seu endereço de e-mail |
-| Invite user | Votre accès à Rewayah Academy | Your access to Rewayah Academy | دخولك إلى Rewayah Academy | Su acceso a Rewayah Academy | O seu acesso à Rewayah Academy |
-| Magic Link | Votre lien de connexion à Rewayah Academy | Your sign-in link for Rewayah Academy | رابط تسجيل دخولك إلى Rewayah Academy | Su enlace de acceso a Rewayah Academy | A sua ligação de acesso à Rewayah Academy |
-| Change Email Address | Confirmez votre nouvelle adresse e-mail | Confirm your new e-mail address | أكّد عنوان بريدك الإلكتروني الجديد | Confirme su nueva dirección de correo electrónico | Confirme o seu novo endereço de e-mail |
-| Reset Password | Choisir un nouveau mot de passe | Choose a new password | اختيار كلمة مرور جديدة | Elija una nueva contraseña | Escolha uma nova palavra-passe |
-| Reauthentication | Votre code de vérification | Your verification code | رمز التحقق الخاص بك | Su código de verificación | O seu código de verificação |
-| Password changed | Votre mot de passe a été changé | Your password was changed | تغيّرت كلمة مرورك | Su contraseña ha sido cambiada | A sua palavra-passe foi alterada |
-| Email address changed | L’adresse e-mail de votre compte a été changée | Your account’s e-mail address was changed | تغيّر عنوان البريد الإلكتروني لحسابك | La dirección de correo de su cuenta ha sido cambiada | O endereço de e-mail da sua conta foi alterado |
-| Phone number changed | Le numéro de téléphone de votre compte a été changé | Your account’s phone number was changed | تغيّر رقم هاتف حسابك | El número de teléfono de su cuenta ha sido cambiado | O número de telefone da sua conta foi alterado |
-| Identity linked | Une méthode de connexion a été ajoutée à votre compte | A sign-in method was added to your account | أُضيفت طريقة تسجيل دخول إلى حسابك | Se ha añadido un método de acceso a su cuenta | Foi adicionado um método de acesso à sua conta |
-| Identity unlinked | Une méthode de connexion a été retirée de votre compte | A sign-in method was removed from your account | أُزيلت طريقة تسجيل دخول من حسابك | Se ha retirado un método de acceso de su cuenta | Foi retirado um método de acesso da sua conta |
-| MFA factor enrolled | Une méthode de vérification a été ajoutée à votre compte | A verification method was added to your account | أُضيفت طريقة تحقق إلى حسابك | Se ha añadido un método de verificación a su cuenta | Foi adicionado um método de verificação à sua conta |
-| MFA factor unenrolled | Une méthode de vérification a été retirée de votre compte | A verification method was removed from your account | أُزيلت طريقة تحقق من حسابك | Se ha retirado un método de verificación de su cuenta | Foi retirado um método de verificação da sua conta |
+| Confirm sign up | Confirmez votre adresse e-mail | Confirm your e-mail address | أكّد عنوان بريدك الإلكتروني | Confirm your e-mail address | Confirm your e-mail address |
+| Invite user | Votre accès à Rewayah Academy | Your access to Rewayah Academy | دخولك إلى Rewayah Academy | Your access to Rewayah Academy | Your access to Rewayah Academy |
+| Magic Link | Votre lien de connexion à Rewayah Academy | Your sign-in link for Rewayah Academy | رابط تسجيل دخولك إلى Rewayah Academy | Your sign-in link for Rewayah Academy | Your sign-in link for Rewayah Academy |
+| Change Email Address | Confirmez votre nouvelle adresse e-mail | Confirm your new e-mail address | أكّد عنوان بريدك الإلكتروني الجديد | Confirm your new e-mail address | Confirm your new e-mail address |
+| Reset Password | Choisir un nouveau mot de passe | Choose a new password | اختيار كلمة مرور جديدة | Choose a new password | Choose a new password |
+| Reauthentication | Votre code de vérification | Your verification code | رمز التحقق الخاص بك | Your verification code | Your verification code |
+| Password changed | Votre mot de passe a été changé | Your password was changed | تغيّرت كلمة مرورك | Your password was changed | Your password was changed |
+| Email address changed | L’adresse e-mail de votre compte a été changée | Your account’s e-mail address was changed | تغيّر عنوان البريد الإلكتروني لحسابك | Your account’s e-mail address was changed | Your account’s e-mail address was changed |
+| Phone number changed | Le numéro de téléphone de votre compte a été changé | Your account’s phone number was changed | تغيّر رقم هاتف حسابك | Your account’s phone number was changed | Your account’s phone number was changed |
+| Identity linked | Une méthode de connexion a été ajoutée à votre compte | A sign-in method was added to your account | أُضيفت طريقة تسجيل دخول إلى حسابك | A sign-in method was added to your account | A sign-in method was added to your account |
+| Identity unlinked | Une méthode de connexion a été retirée de votre compte | A sign-in method was removed from your account | أُزيلت طريقة تسجيل دخول من حسابك | A sign-in method was removed from your account | A sign-in method was removed from your account |
+| MFA factor enrolled | Une méthode de vérification a été ajoutée à votre compte | A verification method was added to your account | أُضيفت طريقة تحقق إلى حسابك | A verification method was added to your account | A verification method was added to your account |
+| MFA factor unenrolled | Une méthode de vérification a été retirée de votre compte | A verification method was removed from your account | أُزيلت طريقة تحقق من حسابك | A verification method was removed from your account | A verification method was removed from your account |
 Le corps de chaque courriel, dans chaque langue, en texte lisible : `MODELES-2026-12-11.md`, section « Les courriels
 de Supabase Auth ».
 
@@ -95,7 +102,7 @@ Source : `supabase/templates/confirmation.html` et la ligne `[confirmation]` de 
 ### ① À coller dans le petit champ « Subject » (court)
 
 ```text
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Confirm your e-mail address{{ else if eq $l "ar" }}أكّد عنوان بريدك الإلكتروني{{ else if eq $l "es" }}Confirme su dirección de correo electrónico{{ else if eq $l "pt" }}Confirme o seu endereço de e-mail{{ else }}Confirmez votre adresse e-mail{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}أكّد عنوان بريدك الإلكتروني{{else if eq $l "en" "es" "pt"}}Confirm your e-mail address{{else}}Confirmez votre adresse e-mail{{end}}
 ```
 
 ### ② À coller dans le grand champ « Body », onglet « Source » (très long, contient `<!doctype html>`)
@@ -113,7 +120,7 @@ Source : `supabase/templates/invite.html` et la ligne `[invite]` de `supabase/te
 ### ① À coller dans le petit champ « Subject » (court)
 
 ```text
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Your access to Rewayah Academy{{ else if eq $l "ar" }}دخولك إلى Rewayah Academy{{ else if eq $l "es" }}Su acceso a Rewayah Academy{{ else if eq $l "pt" }}O seu acesso à Rewayah Academy{{ else }}Votre accès à Rewayah Academy{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}دخولك إلى Rewayah Academy{{else if eq $l "en" "es" "pt"}}Your access to Rewayah Academy{{else}}Votre accès à Rewayah Academy{{end}}
 ```
 
 ### ② À coller dans le grand champ « Body », onglet « Source » (très long, contient `<!doctype html>`)
@@ -131,7 +138,7 @@ Source : `supabase/templates/magic_link.html` et la ligne `[magic_link]` de `sup
 ### ① À coller dans le petit champ « Subject » (court)
 
 ```text
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Your sign-in link for Rewayah Academy{{ else if eq $l "ar" }}رابط تسجيل دخولك إلى Rewayah Academy{{ else if eq $l "es" }}Su enlace de acceso a Rewayah Academy{{ else if eq $l "pt" }}A sua ligação de acesso à Rewayah Academy{{ else }}Votre lien de connexion à Rewayah Academy{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}رابط تسجيل دخولك إلى Rewayah Academy{{else if eq $l "en" "es" "pt"}}Your sign-in link for Rewayah Academy{{else}}Votre lien de connexion à Rewayah Academy{{end}}
 ```
 
 ### ② À coller dans le grand champ « Body », onglet « Source » (très long, contient `<!doctype html>`)
@@ -149,7 +156,7 @@ Source : `supabase/templates/email_change.html` et la ligne `[email_change]` de 
 ### ① À coller dans le petit champ « Subject » (court)
 
 ```text
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Confirm your new e-mail address{{ else if eq $l "ar" }}أكّد عنوان بريدك الإلكتروني الجديد{{ else if eq $l "es" }}Confirme su nueva dirección de correo electrónico{{ else if eq $l "pt" }}Confirme o seu novo endereço de e-mail{{ else }}Confirmez votre nouvelle adresse e-mail{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}أكّد عنوان بريدك الإلكتروني الجديد{{else if eq $l "en" "es" "pt"}}Confirm your new e-mail address{{else}}Confirmez votre nouvelle adresse e-mail{{end}}
 ```
 
 ### ② À coller dans le grand champ « Body », onglet « Source » (très long, contient `<!doctype html>`)
@@ -167,7 +174,7 @@ Source : `supabase/templates/recovery.html` et la ligne `[recovery]` de `supabas
 ### ① À coller dans le petit champ « Subject » (court)
 
 ```text
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Choose a new password{{ else if eq $l "ar" }}اختيار كلمة مرور جديدة{{ else if eq $l "es" }}Elija una nueva contraseña{{ else if eq $l "pt" }}Escolha uma nova palavra-passe{{ else }}Choisir un nouveau mot de passe{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}اختيار كلمة مرور جديدة{{else if eq $l "en" "es" "pt"}}Choose a new password{{else}}Choisir un nouveau mot de passe{{end}}
 ```
 
 ### ② À coller dans le grand champ « Body », onglet « Source » (très long, contient `<!doctype html>`)
@@ -185,7 +192,7 @@ Source : `supabase/templates/reauthentication.html` et la ligne `[reauthenticati
 ### ① À coller dans le petit champ « Subject » (court)
 
 ```text
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Your verification code{{ else if eq $l "ar" }}رمز التحقق الخاص بك{{ else if eq $l "es" }}Su código de verificación{{ else if eq $l "pt" }}O seu código de verificação{{ else }}Votre code de vérification{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}رمز التحقق الخاص بك{{else if eq $l "en" "es" "pt"}}Your verification code{{else}}Votre code de vérification{{end}}
 ```
 
 ### ② À coller dans le grand champ « Body », onglet « Source » (très long, contient `<!doctype html>`)
@@ -203,7 +210,7 @@ Source : `supabase/templates/password_changed_notification.html` et la ligne `[p
 ### ① À coller dans le petit champ « Subject » (court)
 
 ```text
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Your password was changed{{ else if eq $l "ar" }}تغيّرت كلمة مرورك{{ else if eq $l "es" }}Su contraseña ha sido cambiada{{ else if eq $l "pt" }}A sua palavra-passe foi alterada{{ else }}Votre mot de passe a été changé{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}تغيّرت كلمة مرورك{{else if eq $l "en" "es" "pt"}}Your password was changed{{else}}Votre mot de passe a été changé{{end}}
 ```
 
 ### ② À coller dans le grand champ « Body », onglet « Source » (très long, contient `<!doctype html>`)
@@ -221,7 +228,7 @@ Source : `supabase/templates/email_changed_notification.html` et la ligne `[emai
 ### ① À coller dans le petit champ « Subject » (court)
 
 ```text
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Your account’s e-mail address was changed{{ else if eq $l "ar" }}تغيّر عنوان البريد الإلكتروني لحسابك{{ else if eq $l "es" }}La dirección de correo de su cuenta ha sido cambiada{{ else if eq $l "pt" }}O endereço de e-mail da sua conta foi alterado{{ else }}L’adresse e-mail de votre compte a été changée{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}تغيّر عنوان البريد الإلكتروني لحسابك{{else if eq $l "en" "es" "pt"}}Your account’s e-mail address was changed{{else}}L’adresse e-mail de votre compte a été changée{{end}}
 ```
 
 ### ② À coller dans le grand champ « Body », onglet « Source » (très long, contient `<!doctype html>`)
@@ -239,7 +246,7 @@ Source : `supabase/templates/phone_changed_notification.html` et la ligne `[phon
 ### ① À coller dans le petit champ « Subject » (court)
 
 ```text
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}Your account’s phone number was changed{{ else if eq $l "ar" }}تغيّر رقم هاتف حسابك{{ else if eq $l "es" }}El número de teléfono de su cuenta ha sido cambiado{{ else if eq $l "pt" }}O número de telefone da sua conta foi alterado{{ else }}Le numéro de téléphone de votre compte a été changé{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}تغيّر رقم هاتف حسابك{{else if eq $l "en" "es" "pt"}}Your account’s phone number was changed{{else}}Le numéro de téléphone de votre compte a été changé{{end}}
 ```
 
 ### ② À coller dans le grand champ « Body », onglet « Source » (très long, contient `<!doctype html>`)
@@ -257,7 +264,7 @@ Source : `supabase/templates/identity_linked_notification.html` et la ligne `[id
 ### ① À coller dans le petit champ « Subject » (court)
 
 ```text
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}A sign-in method was added to your account{{ else if eq $l "ar" }}أُضيفت طريقة تسجيل دخول إلى حسابك{{ else if eq $l "es" }}Se ha añadido un método de acceso a su cuenta{{ else if eq $l "pt" }}Foi adicionado um método de acesso à sua conta{{ else }}Une méthode de connexion a été ajoutée à votre compte{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}أُضيفت طريقة تسجيل دخول إلى حسابك{{else if eq $l "en" "es" "pt"}}A sign-in method was added to your account{{else}}Une méthode de connexion a été ajoutée à votre compte{{end}}
 ```
 
 ### ② À coller dans le grand champ « Body », onglet « Source » (très long, contient `<!doctype html>`)
@@ -275,7 +282,7 @@ Source : `supabase/templates/identity_unlinked_notification.html` et la ligne `[
 ### ① À coller dans le petit champ « Subject » (court)
 
 ```text
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}A sign-in method was removed from your account{{ else if eq $l "ar" }}أُزيلت طريقة تسجيل دخول من حسابك{{ else if eq $l "es" }}Se ha retirado un método de acceso de su cuenta{{ else if eq $l "pt" }}Foi retirado um método de acesso da sua conta{{ else }}Une méthode de connexion a été retirée de votre compte{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}أُزيلت طريقة تسجيل دخول من حسابك{{else if eq $l "en" "es" "pt"}}A sign-in method was removed from your account{{else}}Une méthode de connexion a été retirée de votre compte{{end}}
 ```
 
 ### ② À coller dans le grand champ « Body », onglet « Source » (très long, contient `<!doctype html>`)
@@ -293,7 +300,7 @@ Source : `supabase/templates/mfa_factor_enrolled_notification.html` et la ligne 
 ### ① À coller dans le petit champ « Subject » (court)
 
 ```text
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}A verification method was added to your account{{ else if eq $l "ar" }}أُضيفت طريقة تحقق إلى حسابك{{ else if eq $l "es" }}Se ha añadido un método de verificación a su cuenta{{ else if eq $l "pt" }}Foi adicionado um método de verificação à sua conta{{ else }}Une méthode de vérification a été ajoutée à votre compte{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}أُضيفت طريقة تحقق إلى حسابك{{else if eq $l "en" "es" "pt"}}A verification method was added to your account{{else}}Une méthode de vérification a été ajoutée à votre compte{{end}}
 ```
 
 ### ② À coller dans le grand champ « Body », onglet « Source » (très long, contient `<!doctype html>`)
@@ -311,7 +318,7 @@ Source : `supabase/templates/mfa_factor_unenrolled_notification.html` et la lign
 ### ① À coller dans le petit champ « Subject » (court)
 
 ```text
-{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}{{ if eq $l "en" }}A verification method was removed from your account{{ else if eq $l "ar" }}أُزيلت طريقة تحقق من حسابك{{ else if eq $l "es" }}Se ha retirado un método de verificación de su cuenta{{ else if eq $l "pt" }}Foi retirado um método de verificação da sua conta{{ else }}Une méthode de vérification a été retirée de votre compte{{ end }}
+{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}أُزيلت طريقة تحقق من حسابك{{else if eq $l "en" "es" "pt"}}A verification method was removed from your account{{else}}Une méthode de vérification a été retirée de votre compte{{end}}
 ```
 
 ### ② À coller dans le grand champ « Body », onglet « Source » (très long, contient `<!doctype html>`)

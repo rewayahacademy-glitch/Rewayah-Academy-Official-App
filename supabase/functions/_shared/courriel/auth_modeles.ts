@@ -15,7 +15,8 @@
 // tableau de bord Supabase (Authentication > Emails), ou dans
 // `supabase/config.toml` pour la pile locale. Supabase Auth lit le sujet comme
 // un modele Go, avec les memes donnees que le corps (`.Data` = user_metadata) :
-// `sujetAuth(nom)` le ramifie par langue comme le corps. Le texte a coller est
+// `sujetAuth(nom)` le ramifie en trois langues (ar, en, fr ; es et pt = anglais,
+// car Supabase refuse un sujet de plus de 255 caracteres). Le texte a coller est
 // ecrit par `supabase/templates/generer.ts` dans `supabase/templates/sujets.txt`.
 // NON PROUVE EN PRODUCTION : la ramification du sujet n'a ete executee que par le
 // moteur de modeles Go de la bibliotheque standard (voir la PR), pas par
@@ -413,13 +414,17 @@ export function htmlAuthDans(nom: string, langue?: LangueAuth): string {
   return composer(c).html
 }
 
-/// Le sujet d'un message pour Supabase Auth : une branche Go-template par langue
-/// ecrite, le francais en repli, sur une seule ligne. Aucun caractere que le
-/// moteur de modeles echapperait (' " & < >).
+/// Limite de Supabase Auth pour un sujet : 255 caracteres (12/12/2026).
+export const SUJET_AUTH_MAX = 255
+
+/// Le sujet d'un message pour Supabase Auth, sur une seule ligne : trois langues
+/// (arabe, anglais, francais par defaut) ; es et pt recoivent l'anglais, car cinq
+/// langues depassent 255 caracteres. Le corps reste dans les cinq langues.
+/// Aucun caractere que le moteur de modeles echapperait (' " & < >).
 export function sujetAuth(nom: string): string {
-  const branches = LANGUES_AUTH.map((l, i) =>
-    `{{ ${i === 0 ? 'if' : 'else if'} eq $l "${l}" }}${MODELES_AUTH_LANGUES[l][nom].sujet}`).join('')
-  return `{{ $l := "" }}{{ if .Data }}{{ $l = printf "%v" .Data.langue }}{{ end }}${branches}{{ else }}${MODELES_AUTH[nom].sujet}{{ end }}`
+  return `{{$l := printf "%v" .Data.langue}}{{if eq $l "ar"}}${MODELES_AUTH_LANGUES.ar[nom].sujet}`
+    + `{{else if eq $l "en" "es" "pt"}}${MODELES_AUTH_LANGUES.en[nom].sujet}`
+    + `{{else}}${MODELES_AUTH[nom].sujet}{{end}}`
 }
 
 /// Le fichier Supabase d'un message : une branche Go-template par langue
