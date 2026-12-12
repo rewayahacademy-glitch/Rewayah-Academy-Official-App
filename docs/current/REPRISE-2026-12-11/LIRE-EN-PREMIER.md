@@ -80,22 +80,49 @@ Ordres du directeur du 11/12 : « interdit de tout recoder, tu corriges » ; « 
   - en images : https://claude.ai/artifact/3m1F5pVNKDeosu2zjiCKb1 ;
   - les 187 points des maquettes : `docs/current/REFONTE-ESPACES/LOTS-MAQUETTES-SUITE-2026-12-04.md`.
 
-## 5. État au 11/12/2026, 23 h (heure de Paris)
+## 5. Priorités et état au 12/12/2026, 2 h (heure de Paris)
 
-| Lot | État |
-| :-- | :-- |
-| GARDE-FOUS-COHERENCE | #897 fusionnée |
-| NAV-FAMILLE-ENSEIGNANT | Inventaire validé. Branche `claude/navigation-famille-enseignant`, en cours |
-| SALLE-UN-SEUL-CORPS (intègre #896, la pancarte de Praxis) | Inventaire validé. Branche `claude/salle-un-seul-corps`, en cours ; contre-ordre sur les couleurs envoyé |
-| COHERENCE-VISUELLE (pastille, ombre, couleurs des profils, captures d'absence, cercle Compte) | Inventaire validé. Branche `claude/coherence-visuelle`, en cours |
-| CLASSES-ENSEIGNANT | #898, en reprise : carte « à la une » à aligner, teintes pastel, bascule compacte, étape partout, colonne « Commun » en capture, 4 tests CI, clé partagée `enseignant.classes.titreClasse` cassée en arabe |
-| CONTRAT-INTERACTIONS | Branche `claude/contrat-interactions`, en cours |
-| Pancarte de Praxis #896 | Ne pas fusionner seule : elle passe par SALLE-UN-SEUL-CORPS |
+Le directeur, le 12/12 : « je suis sûr que tu commences à perdre le filon des lots, les priorités ». Il avait raison : le
+plantage du stylet et les onglets de la famille n'étaient écrits nulle part. Cette liste est la seule à suivre, dans
+l'ordre. Toute demande nouvelle du directeur y entre le jour même, à sa place.
 
-Ensuite, dans l'ordre :
-1. Les écarts maquette / application de chaque écran de l'enseignant puis de la famille, par la méthode du §2.
-2. Les onglets de la famille (image d'abord).
-3. Les lots serveur :
-   - âge et genre de la classe ;
-   - « Séance x sur y » ;
-   - empêcher la réouverture du micro pendant la pause.
+### Priorités, dans l'ordre
+
+| # | Lot | Pourquoi à ce rang | État |
+| :-- | :-- | :-- | :-- |
+| P0 | **STYLET-IPAD** : sur iPad, un stylet (Apple Pencil) sur un Coran ou le tableau fait planter tout l'écran | Les enfants lisent sur tablette ; les activités ont commencé. Une autre session devait le corriger : aucune trace au registre | Enquête en cours (cause dans le code), puis correction et test « 2 000 événements de stylet, aucune exception » |
+| P0 bis | **CHANGER-CAMERA** : sur iPad et téléphone, impossible de passer à la caméra arrière (« il n'y a que le selfie ») | Le directeur l'avait omis exprès pour voir si le pilote y penserait : il n'y avait pas pensé. L'avant-salle a un menu qui ne s'affiche presque jamais sur mobile, la salle n'a rien, et le choix de l'avant-salle ne passe pas dans la salle | Inventaire puis correction en cours (CAM-01 à 06) |
+| P0 ter | **PARCOURS-DEMANDE-CRENEAU** (directeur, 12/12 : « urgent ») : bouton principal fixe en bas sur chaque étape, pour ne pas défiler 100 créneaux ; jours choisis sans passage automatique, « Suivant » activé quand le compte est bon ; suivi des étapes montré dès l'envoi ; une seule carte de demande sur l'accueil, qui disparaît quand la classe a commencé | La consigne du bouton fixe avait été donnée à une session précédente et perdue. Certains élèves n'ont sans doute pas choisi de créneau à cause du défilement | En cours (DEM-01 à 07) |
+| P1 | NAV-FAMILLE-ENSEIGNANT (#902) | Le retour et les gestes, pour tous les écrans de la famille et de l'enseignant | Deux bugs trouvés par la CI en cours de correction (feuille et clavier ; cloche de l'enseignant), conflit avec main à résoudre |
+| P2 | SALLE-FINITIONS | La pilule sur ordinateur, Praxis qui bouge pendant la pause, retour à l'écran d'origine en quittant la salle | En cours (critères SALF-01 à 03) |
+| P3 | FINITIONS-COQUILLE, après #902 | Réseau coupé (plus de bandeau qui pousse, avis flottant corrigé une fois pour toute l'application, engrenage qui devient « hors ligne »), Coran pour l'enseignant, pages du Compte de l'enseignant en routes, onglet allumé = propriétaire de la page, étagère qui se ferme en glissant | Inventaire validé (FIN-01 à 05), code après la fusion de #902 |
+| P4 | ONGLETS-FAMILLE : Accueil · Messages · Suivi · Compte, Foyer rangé dans Compte | Accepté par le directeur le 11/12 (« Ok ») | Pas commencé : montrer l'image avant de coder |
+| P5 | ÉCARTS-MAQUETTES, écran par écran : enseignant puis famille | Les maquettes n'ont jamais été appliquées à 100 % (comparaison : https://claude.ai/artifact/3m1F5pVNKDeosu2zjiCKb1) | Classes de l'enseignant fait (#898). Le reste n'est pas commencé |
+| P6 | Lots serveur | Âge et genre d'une classe, « Séance x sur y », empêcher la réouverture du micro pendant la pause | Pas commencés |
+
+### Fusionné les 11 et 12/12
+
+#897 (garde-fous), #898 (Classes de l'enseignant selon la maquette), #899 (ce fichier), #900 (barre lavande sans ombre,
+engrenage du cercle Compte, couleur des profils), #901 (inventaire des 890 interactions), #903 (salle d'un seul corps,
+pancarte de Praxis incluse ; #896 est à fermer).
+
+### Décisions prises par le pilote le 12/12, sur délégation du directeur (« je te laisse décider, pense aux users »)
+
+- Barre de la famille : lavande.
+- Bibliothèque de l'enseignant : reste dans « Commun à toutes vos classes ».
+- Visages des élèves dans les cartes de classe : gris avec initiale ; l'enseignant n'a pas accès à la photo.
+- Quitter la salle : l'enseignant passe d'abord par le point de fin de séance, puis revient à l'écran d'origine.
+- Réseau coupé : la phrase du directeur (« il doit utiliser celle des mises à jour et nouveaux messages ») lève, pour cet
+  avis court seulement, la règle « aucun élément ne recouvre un contenu à lire ».
+
+### Dérapages déjà constatés (à ne pas répéter)
+
+- Un agent a modifié une clé de texte partagée avec la salle : la salle en arabe aurait affiché « Classe ». La CI l'a
+  arrêté.
+- Un agent a refabriqué une pile d'avatars au lieu d'utiliser `AvatarNom` : le garde-fou l'a arrêté.
+- Des captures faites avec la police de test ont montré des carrés noirs.
+- Le violet « ouvert » a été choisi par le pilote sans que le directeur l'ait demandé.
+- Le stylet et les onglets de la famille n'étaient inscrits nulle part.
+- Le changement de caméra n'avait été pensé par personne : le directeur l'a signalé exprès en dernier.
+- Le bouton fixe du parcours de demande, déjà demandé à une session précédente, avait été perdu.
+- Les onglets de la famille : la consigne du pilote disait à tort que Messages était déjà une branche ; ce changement passe au lot du routeur, après #902.
