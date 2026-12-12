@@ -25,7 +25,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
-import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
@@ -34,6 +33,7 @@ import '../../core/enseignant/service_enseignant.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/profil/service_profil_enseignant.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -172,15 +172,7 @@ class _MePresenterEtat extends ConsumerState<MePresenterPage> {
     return PageShell(
       titre: t.suiviAttente.mePresenter.titre,
       sousTitre: t.suiviAttente.mePresenter.contexte,
-      onRetour: () {
-        final GoRouter? routeur = GoRouter.maybeOf(context);
-        if (routeur == null) return;
-        if (routeur.canPop()) {
-          routeur.pop();
-        } else {
-          routeur.go(Routes.enseignantClasses);
-        }
-      },
+      onRetour: () => retourBureau(context, repli: Routes.enseignantClasses),
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(

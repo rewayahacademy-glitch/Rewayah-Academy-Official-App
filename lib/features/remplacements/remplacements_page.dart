@@ -37,7 +37,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/enseignant/absence_remplacement.dart';
@@ -46,6 +45,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_color_pair.dart';
@@ -207,14 +207,7 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
     }
   }
 
-  void _retour() {
-    final GoRouter routeur = GoRouter.of(context);
-    if (routeur.canPop()) {
-      routeur.pop();
-    } else {
-      routeur.go(Routes.enseignantJournee);
-    }
-  }
+  void _retour() => retourBureau(context, repli: Routes.enseignantJournee);
 
   @override
   Widget build(BuildContext context) {

@@ -14,6 +14,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/etat_routeur_sur.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
@@ -493,7 +494,8 @@ class _AppairagePageState extends ConsumerState<AppairagePage>
     return cheminRetourValide(demande) ?? Routes.tuteurFoyerAppareils;
   }
 
-  void _retour() => GoRouter.of(context).go(_cheminRetour());
+  // NAV-FAMILLE-ENSEIGNANT : la page empilee se retire ; sinon `?retour=`.
+  void _retour() => retourBureau(context, repli: _cheminRetour());
 
   @override
   Widget build(BuildContext context) {

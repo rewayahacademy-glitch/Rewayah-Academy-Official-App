@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../core/capacites/capacite_indisponible.dart';
@@ -9,6 +8,7 @@ import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_spacing.dart';
@@ -127,7 +127,8 @@ class PaiementsComptePage extends ConsumerWidget {
 
     return PageShell(
       titre: titre ?? t.compte.tuteur.pagePaiements.titre,
-      onRetour: onRetour ?? () => GoRouter.of(context).go(Routes.tuteurCompte),
+      onRetour:
+          onRetour ?? () => retourBureau(context, repli: Routes.tuteurCompte),
       child: ColonneSousPage(child: _avecRaccourci(ref, historique)),
     );
   }

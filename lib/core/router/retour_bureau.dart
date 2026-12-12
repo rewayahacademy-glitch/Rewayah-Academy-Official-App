@@ -13,7 +13,12 @@ bool Function() reculerHistorique = reculerDansLeNavigateur;
 
 /// Le retour du bureau (fleche de la coquille, touche retour du systeme) :
 /// la page empilee se retire ; sinon le parent logique ([retourLogiqueBureau]).
-void retourBureau(BuildContext context) {
+///
+/// NAV-FAMILLE-ENSEIGNANT (11/12/2026) : le meme retour pour toutes les
+/// coquilles (tuteur, enseignant), lu sur le plan du role. [repli] : le
+/// parent que la page connait mieux que l'arbre des adresses (la Classe d'une
+/// sous-page de Classe), pris quand il n'y a rien a depiler.
+void retourBureau(BuildContext context, {String? repli}) {
   final GoRouter? routeur = GoRouter.maybeOf(context);
   if (routeur == null) return;
   if (routeur.canPop()) {
@@ -21,6 +26,10 @@ void retourBureau(BuildContext context) {
     // de retour (elle recule dans l'historique), sinon l'entree de la page
     // fermee reste et le retour du navigateur la rouvre.
     if (!reculerHistorique()) routeur.pop();
+    return;
+  }
+  if (repli != null) {
+    routeur.go(repli);
     return;
   }
   final Uri adresse =
@@ -48,9 +57,14 @@ void retourBureau(BuildContext context) {
 /// - Une page plus profonde qu'un onglet : son parent nomme dans l'arbre.
 /// - La racine d'une rubrique, ou un onglet de la barre laterale : l'Accueil.
 /// - L'Accueil : `null`, il n'y a pas de retour.
+///
+/// Hors de la direction (le tuteur, l'enseignant), l'Accueil est celui du
+/// plan du role, et une page sous une destination revient a cette
+/// destination (`/tuteur/foyer/x/finances` : le Foyer).
 String? retourLogiqueBureau({required Uri adresse, PlanFil? plan}) {
   final String page = _sansBarreFinale(adresse.path);
-  if (page.isEmpty || page == Routes.admin) return null;
+  final String accueil = plan?.accueil.chemin ?? Routes.admin;
+  if (page.isEmpty || page == accueil) return null;
 
   const String candidatures = Routes.adminPersonnesCandidatures;
   if (page.startsWith('$candidatures/') &&
@@ -64,14 +78,21 @@ String? retourLogiqueBureau({required Uri adresse, PlanFil? plan}) {
         : Uri(path: candidatures, queryParameters: file).toString();
   }
 
-  if (plan == null) return Routes.admin;
+  if (plan == null) return accueil;
   final List<SegmentFil> ancetres = ancetresFil(plan: plan, chemin: page);
   // Un seul ancetre : la page est un onglet de sa rubrique (ou la rubrique
   // elle-meme) ; la racine d'une rubrique mene a l'Accueil (§4, point 4).
+  // Hors de la direction, une destination n'a pas d'onglets : la page qui
+  // n'en est pas une revient a sa destination.
   if (ancetres.length <= 1) {
-    return Routes.admin;
+    if (accueil == Routes.admin ||
+        ancetres.isEmpty ||
+        plan.racines.containsKey(page)) {
+      return accueil;
+    }
+    return ancetres.single.chemin ?? accueil;
   }
-  return ancetres.last.chemin ?? Routes.admin;
+  return ancetres.last.chemin ?? accueil;
 }
 
 String _sansBarreFinale(String chemin) =>

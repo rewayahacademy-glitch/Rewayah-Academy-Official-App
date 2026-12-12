@@ -32,6 +32,8 @@
 /// pu etre lu, EA-HL-DOUBLE-1).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -269,17 +271,22 @@ class CarteDemande extends StatelessWidget {
                 ),
               ),
               alignerEnFin: true,
-              onPress: () =>
-                  GoRouter.maybeOf(context)
-                      ?.go(Routes.tuteurChangementPour(d.demandeId)),
+              onPress: () => unawaited(
+                GoRouter.maybeOf(
+                  context,
+                )?.push<void>(Routes.tuteurChangementPour(d.demandeId)),
+              ),
             )
           : close && d.peutChoisirAutreCreneau
           ? LienFleche(
               key: ValueKey<String>('demande-rechoisir-${d.demandeId}'),
               libelle: t.suiviDemandes.close.choisirAutre(prenom: d.prenom),
               alignerEnFin: true,
-              onPress: () =>
-                  GoRouter.maybeOf(context)?.go(Routes.parcoursPour(d.eleveId)),
+              onPress: () => unawaited(
+                GoRouter.maybeOf(
+                  context,
+                )?.push<void>(Routes.parcoursPour(d.eleveId)),
+              ),
             )
           : null,
       child: Column(

@@ -332,8 +332,7 @@ class _FauxAttente implements PortClassesAttenteFoyer {
   }
 }
 
-String _lieu(GoRouter routeur) =>
-    routeur.routerDelegate.currentConfiguration.uri.toString();
+String _lieu(GoRouter routeur) => routeur.state.uri.toString();
 
 void main() {
   group('Accueil : parcours touches depuis la barre de navigation', () {
@@ -651,7 +650,8 @@ void main() {
 
       await _ouvrirAccueilParLaBarre(tester);
       await _toucher(tester, find.text(t.tuteur.accueil.detailsSeance));
-      expect(_lieu(routeur), Routes.seancePour('s0'));
+      // NAV-FAMILLE-ENSEIGNANT : empile, l'eleve dans l'adresse.
+      expect(_lieu(routeur), '${Routes.seancePour('s0')}?eleve=$_a1');
     });
 
     testWidgets('lot F1 : la carte des finances mene en un geste aux '

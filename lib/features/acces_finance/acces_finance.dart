@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // L'acces, l'essai et l'impaye vus par chaque role (FI-9a, guide Finance V4
 // §1.2, §1.7, §8 F5 ; revue FI-1a:77 ; FI-BR-08).
 //
@@ -308,9 +310,10 @@ class BandeauPlace extends StatelessWidget {
                 ? null
                 : t.foyer.finances.rechargerPour(prenom: prenom!),
             alignerEnDebut: true,
-            onPress: () =>
-                GoRouter.of(context)
-                    .go(Routes.rechargePour(<String>[acces.eleveId])),
+            onPress: () => unawaited(
+              GoRouter.of(context)
+                  .push<void>(Routes.rechargePour(<String>[acces.eleveId])),
+            ),
           )
         : null;
     return BandeauAttention(

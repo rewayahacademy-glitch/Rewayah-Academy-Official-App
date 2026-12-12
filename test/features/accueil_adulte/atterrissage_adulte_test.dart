@@ -72,6 +72,30 @@ void main() {
       }
     });
 
+    // NAV-FAMILLE-ENSEIGNANT (11/12/2026) : le retour volontaire depuis
+    // l'espace de l'eleve porte `retour` ; la redirection ne le renvoie pas a
+    // l'espace qu'il quitte (boucle /tuteur <-> /eleve/adulte).
+    test('« pour moi » : un retour volontaire vers l accueil du tuteur n est '
+        'pas un atterrissage', () {
+      final Uri adresse = Uri.parse(Routes.familleDepuisEspaceEleve);
+      expect(adresse.path, Routes.tuteurAccueil);
+      expect(
+        deciderRedirection(
+          session: _actif,
+          cheminDemande: adresse.path,
+          maintenant: DateTime(2026, 10, 29),
+          atterrissageAdulte: true,
+          cheminComplet: adresse.toString(),
+          retour: adresse.queryParameters['retour'],
+        ),
+        isNull,
+      );
+      expect(
+        Uri.parse(Routes.espaceEleveDepuisFamille).queryParameters['retour'],
+        Routes.tuteurAccueil,
+      );
+    });
+
     test('« pour moi » : le reste de l espace du tuteur reste ouvert', () {
       expect(
         deciderRedirection(

@@ -19,7 +19,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_coordonnees_versement.dart';
@@ -27,6 +26,7 @@ import '../../core/capacites/port_versements_paie.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -152,14 +152,7 @@ class _RecevoirPaiementsPageEtat extends ConsumerState<RecevoirPaiementsPage> {
     return PageShell(
       titre: r.titre,
       sousTitre: r.sousTitre,
-      onRetour: () {
-        final GoRouter routeur = GoRouter.of(context);
-        if (routeur.canPop()) {
-          routeur.pop();
-        } else {
-          routeur.go(Routes.compte);
-        }
-      },
+      onRetour: () => retourBureau(context, repli: Routes.compte),
       actions: etat == null
           ? null
           : ActionPrincipale(

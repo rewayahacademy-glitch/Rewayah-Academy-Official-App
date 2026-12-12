@@ -8,6 +8,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/service_offres.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -154,7 +155,8 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
 
   /// Quitte le questionnaire sans rien perdre : le brouillon reste, et la
   /// prochaine visite reprend a la meme question.
-  void _quitter() => GoRouter.of(context).go(Routes.tuteurAccueil);
+  // NAV-FAMILLE-ENSEIGNANT : la page d'ou l'on est entre ; sinon l'Accueil.
+  void _quitter() => retourBureau(context, repli: Routes.tuteurAccueil);
 
   /// FOYER-PARCOURS (07/11/2026) : apres un envoi reussi (horaire choisi ou
   /// demande enregistree), les reponses en cours sont effacees. La prochaine

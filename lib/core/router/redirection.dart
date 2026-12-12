@@ -231,7 +231,10 @@ String? deciderRedirection({
       final String racine = adulte
           ? Routes.eleveAdulte
           : Routes.racinePour(role);
-      if (adulte && cheminDemande == Routes.tuteurAccueil) {
+      // NAV-FAMILLE-ENSEIGNANT (11/12/2026) : seulement a l'atterrissage.
+      // Un retour volontaire depuis l'espace de l'eleve porte `retour` : le
+      // renvoyer a l'espace qu'il quitte ferait une boucle.
+      if (adulte && cheminDemande == Routes.tuteurAccueil && retour == null) {
         return Routes.eleveAdulte;
       }
 

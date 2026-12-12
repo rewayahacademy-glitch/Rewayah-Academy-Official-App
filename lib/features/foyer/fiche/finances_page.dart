@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -184,18 +186,21 @@ class _CorpsFinances extends ConsumerWidget {
         libelleRecharger: t.foyer.finances.rechargerPour(
           prenom: finance.prenom,
         ),
-        onRecharger: () =>
-            GoRouter.of(context)
-                .go(Routes.rechargePour(<String>[finance.profilId])),
+        onRecharger: () => unawaited(
+          GoRouter.of(context)
+              .push<void>(Routes.rechargePour(<String>[finance.profilId])),
+        ),
         semantiqueMouvements: t.ficheEleve.finances.voirMouvementsSemantique(
           dePrenom: deDevant(
             finance.prenom,
             cle: 'ficheEleve.finances.voirMouvementsSemantique',
           ),
         ),
-        onMouvements: () =>
-            GoRouter.of(context)
-                .go(Routes.ficheEleveSousPage(finance.profilId, 'mouvements')),
+        onMouvements: () => unawaited(
+          GoRouter.of(context).push<void>(
+            Routes.ficheEleveSousPage(finance.profilId, 'mouvements'),
+          ),
+        ),
         noteAbsences: t.ficheEleve.finances.noteAbsences,
         // Maquette 06, revue 4 e : les trois faits du bas, sans la phrase de
         // la recharge (fausse sur la fiche d'un seul enfant).
@@ -339,9 +344,11 @@ class _HistoriqueProfil extends ConsumerWidget {
                     cle: 'ficheEleve.finances.voirToutSemantique',
                   ),
                 ),
-                onPress: () => GoRouter.of(
-                  context,
-                ).go(Routes.ficheEleveSousPage(profil.eleveId, 'mouvements')),
+                onPress: () => unawaited(
+                  GoRouter.of(context).push<void>(
+                    Routes.ficheEleveSousPage(profil.eleveId, 'mouvements'),
+                  ),
+                ),
               ),
             ],
           ),

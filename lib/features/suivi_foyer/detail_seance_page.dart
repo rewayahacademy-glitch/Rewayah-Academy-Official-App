@@ -7,6 +7,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/planning/service_planning.dart';
 import '../../core/presence/service_presence.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/suivi/service_suivi.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
@@ -88,8 +89,9 @@ class DetailSeancePage extends ConsumerWidget {
             ref.watch(nomsClassesDesSeancesProvider),
           );
 
-    // Toujours vers la liste : les filtres y vivent en memoire de session.
-    void retour() => GoRouter.of(context).go(Routes.tuteurSuivi);
+    // NAV-FAMILLE-ENSEIGNANT : la page d'ou l'on vient (l'Accueil, la
+    // liste et ses filtres) ; apres un rechargement, la liste.
+    void retour() => retourBureau(context, repli: Routes.tuteurSuivi);
 
     return PageShell(
       titre: seance == null

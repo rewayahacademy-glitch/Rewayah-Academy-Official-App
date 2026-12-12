@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/port_identite_titulaire.dart';
 import '../../core/fluidite/action_anticipee.dart';
@@ -12,6 +11,7 @@ import '../../core/i18n/villes_fuseau.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/profil/service_profil_enseignant.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_palette.dart';
@@ -191,7 +191,8 @@ class _InformationsComptePageState
 
     return PageShell(
       titre: t.compte.tuteur.pageInformations.titre,
-      onRetour: onRetour ?? () => GoRouter.of(context).go(Routes.tuteurCompte),
+      onRetour:
+          onRetour ?? () => retourBureau(context, repli: Routes.tuteurCompte),
       child: ColonneSousPage(
         child: BlocAsynchrone<IdentiteTitulaire>(
           valeur: ref.watch(identiteTitulaireProvider),
