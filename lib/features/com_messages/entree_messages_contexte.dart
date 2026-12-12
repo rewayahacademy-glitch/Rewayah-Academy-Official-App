@@ -324,7 +324,18 @@ class _EntreeMessagesContexteState
       ));
       return;
     }
-    GoRouter.of(context).go(chemin);
+    // Loi du retour (directeur, 12/12/2026) : revenir d'ou l'on vient. La
+    // Classe de la famille est une page empilee sans adresse propre : le fil
+    // s'empile dessus, la fleche de retour la retrouve. Ailleurs (enseignant,
+    // candidat) le fil garde `go` : empiler une route de coquille sur la page
+    // d'une Classe de l'enseignant fait doubler une cle de page dans
+    // go_router 18.0.1 (non traite, voir le rapport du lot DEFAUTS-1212-A).
+    final GoRouter routeur = GoRouter.of(context);
+    if (chemin.startsWith('${Routes.tuteurMessages}/')) {
+      unawaited(routeur.push<void>(chemin));
+    } else {
+      routeur.go(chemin);
+    }
   }
 
   @override

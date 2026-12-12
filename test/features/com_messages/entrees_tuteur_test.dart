@@ -19,6 +19,9 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/badge_non_lu.dart';
 import 'package:rewayah_academy/core/widgets/carte_piece_jointe.dart';
+import 'package:rewayah_academy/core/widgets/entete_page.dart'
+    show DisqueRetour;
+import 'package:rewayah_academy/core/widgets/espace_travail_adaptatif.dart';
 import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/pile_cartes.dart';
@@ -172,7 +175,7 @@ void main() {
           'le fil, Messages s allume, quatre destinations', (
         WidgetTester tester,
       ) async {
-        final GoRouter routeur = await _monter(tester, taille: taille);
+        await _monter(tester, taille: taille);
         await _ouvrirLaClasse(tester);
         expect(
           _dansEntree(find.text(t.com.messages.entree.titreClasse)),
@@ -186,17 +189,46 @@ void main() {
             find.text(t.com.messages.entree.ecrireA(nom: 'Sayyida Mariam')),
           ),
         );
-        expect(_chemin(routeur), Routes.tuteurFilPour('fil-mariam'));
+        // Le fil s'empile sur la Classe (loi du retour, 12/12/2026) : il n'y a
+        // plus d'adresse de fil, la page d'origine reste dessous.
         expect(find.byType(MessagesPage), findsOneWidget);
         expect(find.byType(FilDiscussion), findsOneWidget);
         final NavShell coquille = tester.widget<NavShell>(
           find.byType(NavShell),
         );
-        // ONGLETS-FAMILLE (12/12/2026) : Messages est une destination ; le
-        // fil lui appartient, son onglet s'allume (l'onglet allume est le
-        // proprietaire de la page).
-        expect(coquille.indexActif, 1);
+        // Le fil empile sur la Classe : l'onglet de la page d'origine reste
+        // allume (l'Accueil), le retour ramene a la Classe.
+        expect(coquille.indexActif, 0);
         expect(coquille.destinations, hasLength(4));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final Size taille in const <Size>[Size(390, 844), Size(1440, 900)]) {
+      testWidgets('${taille.width.toInt()} : du fil ouvert depuis la Classe, '
+          'la fleche de retour ramene a la Classe', (
+        WidgetTester tester,
+      ) async {
+        await _monter(tester, taille: taille);
+        await _ouvrirLaClasse(tester);
+        await _toucher(
+          tester,
+          _dansEntree(
+            find.text(t.com.messages.entree.ecrireA(nom: 'Sayyida Mariam')),
+          ),
+        );
+        expect(find.byType(FilDiscussion), findsOneWidget);
+        final Finder retourPhone = find.byKey(
+          EspaceTravailAdaptatif.cleRetourListe,
+        );
+        await _toucher(
+          tester,
+          retourPhone.evaluate().isNotEmpty
+              ? retourPhone.first
+              : find.byType(DisqueRetour).first,
+        );
+        expect(find.byType(FilDiscussion), findsNothing);
+        expect(find.byType(ClasseTuteurPage), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
@@ -204,7 +236,7 @@ void main() {
     testWidgets('« Ecrire a l Administration » : le fil de la Classe est '
         'ouvert a la demande', (WidgetTester tester) async {
       final FauxMessagesMetier port = _port();
-      final GoRouter routeur = await _monter(tester, port: port);
+      await _monter(tester, port: port);
       await _ouvrirLaClasse(tester);
       expect(port.objetsDemandes, isEmpty);
       await _toucher(
@@ -214,7 +246,7 @@ void main() {
       expect(port.objetsDemandes, <String>[
         cleObjet(TypeObjetLie.classe, classeA),
       ]);
-      expect(_chemin(routeur), Routes.tuteurFilPour('fil-direction'));
+      expect(find.byType(MessagesPage), findsOneWidget);
       expect(
         find.text('Bonjour, que pouvons-nous faire pour vous ?'),
         findsWidgets,

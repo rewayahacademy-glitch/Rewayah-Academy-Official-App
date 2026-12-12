@@ -38,6 +38,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/etat_routeur_sur.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_gabarit.dart';
@@ -148,7 +149,10 @@ class MessagesPage extends StatelessWidget {
   Future<void> _retour(BuildContext context, String chemin) async {
     if (filId == null && await Navigator.of(context).maybePop()) return;
     if (!context.mounted) return;
-    GoRouter.of(context).go(chemin);
+    // Un fil empile sur une page (la Classe de la famille) se retire et la
+    // page revient ; sans rien a depiler (lien direct, rechargement), le
+    // chemin donne.
+    retourBureau(context, repli: chemin);
   }
 
   @override
