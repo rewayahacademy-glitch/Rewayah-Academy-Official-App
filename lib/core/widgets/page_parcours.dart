@@ -47,6 +47,7 @@ class PageParcours extends StatelessWidget {
     this.onQuitter,
     this.pourquoiInactif,
     this.colonneLarge = false,
+    this.actionFixe = false,
     this.enCours = false,
     this.minutesRestantes,
     this.souscription,
@@ -88,6 +89,9 @@ class PageParcours extends StatelessWidget {
   /// Vrai pour une etape de choix : la colonne large de [PageEtape].
   final bool colonneLarge;
 
+  /// L'action reste collee en bas de l'ecran (voir [PageEtape.actionFixe]).
+  final bool actionFixe;
+
   /// Vrai pendant un envoi.
   final bool enCours;
 
@@ -113,6 +117,7 @@ class PageParcours extends StatelessWidget {
       onRetour: onRetour,
       onQuitter: onQuitter,
       colonneLarge: colonneLarge,
+      actionFixe: actionFixe,
       action: Column(
         // Telephone : le bouton prend la bande du pouce. Ailleurs : chaque
         // ligne garde sa largeur, rangee au bord de fin (voir [PageEtape]).

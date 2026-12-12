@@ -61,6 +61,8 @@ Future<void> _versCartes(WidgetTester tester) async {
     await tester.tap(jour);
     await tester.pumpAndSettle();
   }
+  await tester.tap(find.text(t.commun.continuer));
+  await tester.pumpAndSettle();
   await tester.enterText(
     find.descendant(
       of: find.byKey(ChampHeure.champKey),

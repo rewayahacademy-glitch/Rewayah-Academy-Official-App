@@ -26,16 +26,24 @@ import '../../core/widgets/pile_cartes.dart';
 import 'libelles_attente.dart';
 import 'suivi_attente_page.dart' show CheminsAttente;
 
-/// Les suivis a montrer sur l'accueil : visibles, les demandes en cours
-/// d'abord, l'ordre du serveur a l'interieur de chaque groupe.
+/// Les suivis a montrer sur l'accueil : **une seule carte par enfant** (le
+/// directeur, 12/12/2026 : deux cartes « Votre demande de classe » l'une sous
+/// l'autre), celle de la demande active ; une demande dont le premier cours est
+/// passe ne s'affiche plus (le suivi ne sert qu'un temps). Une demande close
+/// n'est gardee que si l'enfant n'a aucune demande active : elle devient alors
+/// une ligne discrete « Choisir un autre creneau », jamais une carte.
 List<SuiviAttente> suivisPourAccueil(List<SuiviAttente> suivis) {
   final List<SuiviAttente> visibles = <SuiviAttente>[
     for (final SuiviAttente s in suivis)
-      if (s.visibleAccueil) s,
+      if (s.visibleAccueil && !s.premierCoursPasse) s,
   ];
+  final Set<String> vus = <String>{};
   return <SuiviAttente>[
-    ...visibles.where((SuiviAttente s) => !s.close),
-    ...visibles.where((SuiviAttente s) => s.close),
+    for (final SuiviAttente s in <SuiviAttente>[
+      ...visibles.where((SuiviAttente s) => !s.close),
+      ...visibles.where((SuiviAttente s) => s.close),
+    ])
+      if (vus.add(s.eleveId)) s,
   ];
 }
 
@@ -103,38 +111,61 @@ class CarteSuiviAttente extends ConsumerWidget {
               for (final SuiviAttente brut in suivis)
                 brut.pourEspace(espaceEnfant: chemins.espaceEnfant),
             ])
-              AppCard(
-                key: ValueKey<String>('carte-attente-${s.demandeId}'),
-                largeurMax: AppPage.largeurFormulaire,
-                entete: Semantics(
-                  header: true,
+              if (s.close)
+                _LigneAutreCreneau(suivi: s, chemins: chemins)
+              else
+                AppCard(
+                  key: ValueKey<String>('carte-attente-${s.demandeId}'),
+                  largeurMax: AppPage.largeurFormulaire,
+                  entete: Semantics(
+                    header: true,
+                    child: TexteSansCoupure(
+                      estTu(s)
+                          ? t.suiviAttente.carte.titreSimple
+                          : t.suiviAttente.carte.titre,
+                      style: textes.titleMedium ?? const TextStyle(),
+                    ),
+                  ),
+                  actions: LienFleche(
+                    key: ValueKey<String>('carte-attente-voir-${s.demandeId}'),
+                    libelle: t.suiviAttente.carte.suivre,
+                    alignerEnFin: true,
+                    onPress: () =>
+                        GoRouter.maybeOf(context)
+                            ?.go(chemins.detail(s.demandeId)),
+                  ),
                   child: TexteSansCoupure(
-                    estTu(s)
-                        ? t.suiviAttente.carte.titreSimple
-                        : t.suiviAttente.carte.titre,
-                    style: textes.titleMedium ?? const TextStyle(),
+                    ligneCarte(s),
+                    key: ValueKey<String>('carte-attente-ligne-${s.demandeId}'),
+                    style: palette.inkStrong.applyTo(
+                      textes.bodyMedium ?? const TextStyle(),
+                    ),
                   ),
                 ),
-                actions: LienFleche(
-                  key: ValueKey<String>('carte-attente-voir-${s.demandeId}'),
-                  libelle: t.suiviAttente.carte.suivre,
-                  alignerEnFin: true,
-                  onPress: () =>
-                      GoRouter.maybeOf(context)
-                          ?.go(chemins.detail(s.demandeId)),
-                ),
-                child: TexteSansCoupure(
-                  ligneCarte(s),
-                  key: ValueKey<String>('carte-attente-ligne-${s.demandeId}'),
-                  style: palette.inkStrong.applyTo(
-                    textes.bodyMedium ?? const TextStyle(),
-                  ),
-                ),
-              ),
           ],
         ),
         Ecart.vXl,
       ],
+    );
+  }
+}
+
+/// La ligne discrete d'un enfant dont la demande est close : un seul lien.
+class _LigneAutreCreneau extends StatelessWidget {
+  const _LigneAutreCreneau({required this.suivi, required this.chemins});
+
+  final SuiviAttente suivi;
+  final CheminsAttente chemins;
+
+  @override
+  Widget build(BuildContext context) {
+    final String Function(String)? choisir = chemins.choisirPour;
+    if (choisir == null) return const SizedBox.shrink();
+    return LienFleche(
+      key: ValueKey<String>('carte-attente-autre-${suivi.demandeId}'),
+      libelle: t.suiviAttente.cloture.autreCreneau,
+      alignerEnDebut: true,
+      onPress: () => GoRouter.maybeOf(context)?.go(choisir(suivi.eleveId)),
     );
   }
 }
