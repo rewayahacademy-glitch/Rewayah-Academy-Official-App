@@ -20,6 +20,7 @@ import '../../core/priere/pause_prevue.dart';
 import '../../core/priere/service_priere.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/billet_salle.dart';
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
@@ -537,6 +538,7 @@ void _entrerEnSalle(BuildContext context, Seance seance) {
       sessionId: id,
       emisA: DateTime.now(),
       tutoiement: tutoiement,
+      retour: cheminCourant(routeur),
     ),
   );
   final String? groupe = seance.groupeId;

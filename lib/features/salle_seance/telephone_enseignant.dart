@@ -646,6 +646,38 @@ class TiroirCommandesTelephone extends ConsumerStatefulWidget {
   ConsumerState<TiroirCommandesTelephone> createState() => _EtatTiroir();
 }
 
+/// Les lignes du geste du partage (« Cacher », « Partager », « Amener la
+/// classe ici », « Reessayer ») et du retour a la page de la classe : les
+/// memes dans le tiroir du telephone et dans la Bibliotheque de l'ordinateur
+/// (SALLE-FINITIONS, SALF-01 ; l'etat se lit dans l'ile).
+List<Widget> lignesGestePartage(PartageSupport? partage) {
+  if (partage == null) return const <Widget>[];
+  final ({String libelle, String semantique, VoidCallback onPress})? geste =
+      partage.geste;
+  final VoidCallback? revenirClasse = partage.etat == EtatPartage.ecart
+      ? partage.onRevenirClasse
+      : null;
+  return <Widget>[
+    if (geste != null)
+      SettingRow(
+        key: const ValueKey<String>('tiroir-geste-partage'),
+        icon: partage.etat == EtatPartage.partage
+            ? AppIcons.masquer
+            : AppIcons.partager,
+        title: geste.libelle,
+        value: partage.phrase,
+        onPress: geste.onPress,
+      ),
+    if (revenirClasse != null)
+      SettingRow(
+        key: const ValueKey<String>('tiroir-revenir-classe'),
+        icon: AppIcons.partager,
+        title: t.salle.partage.revenirClasse,
+        onPress: revenirClasse,
+      ),
+  ];
+}
+
 class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
   /// Un outil retenu rouvre le tiroir sur « Outils », la ou il se change.
   late OngletTiroir _onglet =
@@ -670,11 +702,7 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
     // le retour a la page de la classe quittent la pilule posee sur la page :
     // une ligne du tiroir chacun, l'etat se lisant dans l'ile.
     final PartageSupport? partage = vue.partageSupport;
-    final ({String libelle, String semantique, VoidCallback onPress})? geste =
-        partage?.geste;
-    final VoidCallback? revenirClasse = partage?.etat == EtatPartage.ecart
-        ? partage?.onRevenirClasse
-        : null;
+    final bool avecPartage = lignesGestePartage(partage).isNotEmpty;
     final TextTheme textes = Theme.of(context).textTheme;
     final Widget contenu = switch (reduit ? OngletTiroir.support : _onglet) {
       // Fiche 1, ligne 9 : le Tableau, « Ranger le support » (a la place de
@@ -682,29 +710,10 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
       OngletTiroir.support => PanneauBibliothequeSalle(
         supports: media?.supports ?? const <SupportBibliotheque>[],
         entete: <Widget>[
-          if (geste != null ||
-              revenirClasse != null ||
-              tableau != null ||
-              ranger != null) ...<Widget>[
+          if (avecPartage || tableau != null || ranger != null) ...<Widget>[
             CarteLignes(
               lignes: <Widget>[
-                if (geste != null && partage != null)
-                  SettingRow(
-                    key: const ValueKey<String>('tiroir-geste-partage'),
-                    icon: partage.etat == EtatPartage.partage
-                        ? AppIcons.masquer
-                        : AppIcons.partager,
-                    title: geste.libelle,
-                    value: partage.phrase,
-                    onPress: geste.onPress,
-                  ),
-                if (revenirClasse != null)
-                  SettingRow(
-                    key: const ValueKey<String>('tiroir-revenir-classe'),
-                    icon: AppIcons.partager,
-                    title: t.salle.partage.revenirClasse,
-                    onPress: revenirClasse,
-                  ),
+                ...lignesGestePartage(partage),
                 if (tableau != null)
                   SettingRow(
                     key: const ValueKey<String>('bouton-tableau'),

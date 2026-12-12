@@ -18,6 +18,7 @@
 // au debut de la pause (`SallePage._suivrePause`) et annonce la fin ; la scene
 // le dit. Le serveur de visio, lui, n'empeche personne de les rouvrir.
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +28,7 @@ import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/vivant/entree/praxis_pancarte.dart';
 import '../accueil_famille/ancre_horloge_serveur.dart';
 import '../candidature/praxis_candidat.dart';
 
@@ -96,8 +98,8 @@ class ScenePause extends ConsumerStatefulWidget {
   /// La cle du compte a rebours.
   static const Key cleCompte = ValueKey<String>('scene-pause-compte');
 
-  /// La cle de la replique de Praxis.
-  static const Key cleReplique = ValueKey<String>('scene-pause-replique');
+  /// La cle de la replique de Praxis : son panneau (la phrase y est ecrite).
+  static const Key cleReplique = PraxisPancarte.clePanneau;
 
   /// L17 : la phrase « micro et camera fermes pour la pause ».
   static const Key cleMateriel = ValueKey<String>('scene-pause-materiel');
@@ -171,89 +173,123 @@ class _EtatScenePause extends ConsumerState<ScenePause> {
       decoration: palette.surfaceSunken.decoration(
         borderRadius: AppRadius.arrondiLg,
       ),
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.xxl),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                AvatarPraxisCandidat(
-                  sujet: dite.phrase,
-                  humeur: dite.humeur,
-                  taille: 120,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Semantics(
-                  header: true,
-                  child: Text(
-                    widget.priere
-                        ? t.salle.scenePause.titrePriere
-                        : t.salle.scenePause.titre,
-                    textAlign: TextAlign.center,
-                    style: palette.surfaceSunken.applyTo(
-                      textes.titleLarge ?? const TextStyle(),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints c) {
+          final double place = math.max(0, c.maxWidth - 2 * AppSpacing.lg);
+          return Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.xxl),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    // SALF-02 : le Praxis unique et sa pancarte, quelle que soit la
+                    // taille de la classe. Son corps est au milieu, la pancarte
+                    // deborde d'un cote ; il se reduit pour tenir (comme dans
+                    // `scene_classe.dart`).
+                    _PraxisDePause(phrase: dite.phrase, place: place),
+                    const SizedBox(height: AppSpacing.lg),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        widget.priere
+                            ? t.salle.scenePause.titrePriere
+                            : t.salle.scenePause.titre,
+                        textAlign: TextAlign.center,
+                        style: palette.surfaceSunken.applyTo(
+                          textes.titleLarge ?? const TextStyle(),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  t.salle.scenePause.reprise(
-                    heure: heureChezMoi(widget.repriseUtc),
-                  ),
-                  key: const ValueKey<String>('scene-pause-reprise'),
-                  textAlign: TextAlign.center,
-                  style: palette.surfaceSunken.applyTo(
-                    textes.bodyMedium ?? const TextStyle(),
-                  ),
-                ),
-                if (reste != null && !ecoule) ...<Widget>[
-                  const SizedBox(height: AppSpacing.lg),
-                  // Un compte qui change chaque seconde n'est jamais une
-                  // region vivante : le lecteur d'ecran le lirait en boucle.
-                  Semantics(
-                    label:
-                        '${t.salle.scenePause.tempsRestant} ${tempsDePause(reste)}',
-                    excludeSemantics: true,
-                    child: Text(
-                      tempsDePause(reste),
-                      key: ScenePause.cleCompte,
-                      style: palette.surfaceSunken
-                          .applyTo(textes.displayMedium ?? const TextStyle())
-                          .copyWith(
-                            fontFeatures: const <FontFeature>[
-                              FontFeature.tabularFigures(),
-                            ],
-                          ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      t.salle.scenePause.reprise(
+                        heure: heureChezMoi(widget.repriseUtc),
+                      ),
+                      key: const ValueKey<String>('scene-pause-reprise'),
+                      textAlign: TextAlign.center,
+                      style: palette.surfaceSunken.applyTo(
+                        textes.bodyMedium ?? const TextStyle(),
+                      ),
                     ),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  widget.tutoie
-                      ? t.salle.scenePause.tu.materielFerme
-                      : t.salle.scenePause.materielFerme,
-                  key: ScenePause.cleMateriel,
-                  textAlign: TextAlign.center,
-                  style: palette.surfaceSunken.applyTo(
-                    textes.bodySmall ?? const TextStyle(),
-                  ),
+                    if (reste != null && !ecoule) ...<Widget>[
+                      const SizedBox(height: AppSpacing.lg),
+                      // Un compte qui change chaque seconde n'est jamais une
+                      // region vivante : le lecteur d'ecran le lirait en boucle.
+                      Semantics(
+                        label:
+                            '${t.salle.scenePause.tempsRestant} ${tempsDePause(reste)}',
+                        excludeSemantics: true,
+                        child: Text(
+                          tempsDePause(reste),
+                          key: ScenePause.cleCompte,
+                          style: palette.surfaceSunken
+                              .applyTo(
+                                textes.displayMedium ?? const TextStyle(),
+                              )
+                              .copyWith(
+                                fontFeatures: const <FontFeature>[
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      widget.tutoie
+                          ? t.salle.scenePause.tu.materielFerme
+                          : t.salle.scenePause.materielFerme,
+                      key: ScenePause.cleMateriel,
+                      textAlign: TextAlign.center,
+                      style: palette.surfaceSunken.applyTo(
+                        textes.bodySmall ?? const TextStyle(),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                Text(
-                  dite.phrase,
-                  key: ScenePause.cleReplique,
-                  textAlign: TextAlign.center,
-                  style: palette.surfaceSunken.applyTo(
-                    textes.titleMedium ?? const TextStyle(),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
+    );
+  }
+}
+
+/// Praxis et sa pancarte dans la pause : son corps au milieu de la scene, la
+/// pancarte d'un cote (a gauche en arabe), assez petit pour tenir dans
+/// [place] ; 240 au plus (SALF-02).
+class _PraxisDePause extends StatelessWidget {
+  const _PraxisDePause({required this.phrase, required this.place});
+
+  final String phrase;
+  final double place;
+
+  static const double _largeurMax = 240;
+
+  @override
+  Widget build(BuildContext context) {
+    final Size panneau = PraxisPancarte.panneau(
+      context,
+      phrase,
+      null,
+      largeurMax: math.min(PraxisPancarte.largeurPanneauMax, place),
+    );
+    double largeur = _largeurMax;
+    while (largeur > PraxisPancarte.largeurMinimale &&
+        PraxisPancarte.largeurCentree(largeur, panneau) > place) {
+      largeur -= AppSpacing.xs;
+    }
+    final bool rtl = Directionality.of(context) == TextDirection.rtl;
+    final Size taille = PraxisPancarte.taillePour(largeur, panneau);
+    final double decalage =
+        taille.width / 2 -
+        PraxisPancarte.centreDuCorps(largeur, panneau, rtl: rtl);
+    return Transform.translate(
+      offset: Offset(decalage, 0),
+      child: PraxisPancarte(phrase: phrase, largeur: largeur),
     );
   }
 }

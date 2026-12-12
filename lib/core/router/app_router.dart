@@ -1101,8 +1101,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         ),
       ),
 
-      // Tuteur. Quatre branches, quatre destinations : Accueil, Foyer,
-      // Historique, Compte (mandat Tuteur V1 section 4 ; structure du mapping
+      // Tuteur. Cinq branches, quatre destinations : Accueil, Messages, Suivi,
+      // Compte, plus le Foyer, branche cachee rangee dans Compte
+      // (ONGLETS-FAMILLE ; mandat Tuteur V1 section 4 ; structure du mapping
       // des routes, section 5). Une sous-page vit dans la branche de sa
       // destination : la barre reste visible, la destination parente reste
       // active, et le retour systeme revient en arriere au lieu de fermer
@@ -1239,8 +1240,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                   ),
                 ],
               ),
-              // COM-F : les Messages metier, une pose de l'Accueil (aucune
-              // cinquieme destination) ; la voie COM-MSG remplit l'ecran.
+            ],
+          ),
+          // Messages : branche de plein droit (ONGLETS-FAMILLE, 12/12/2026).
+          // COM-F : les Messages metier ; la voie COM-MSG remplit l'ecran.
+          StatefulShellBranch(
+            routes: <GoRoute>[
               GoRouteSure(
                 path: Routes.tuteurMessages,
                 pageBuilder: glissee(
@@ -1270,9 +1275,162 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
               ),
             ],
           ),
-          // Foyer : ajout de profil, appareils, emetteur QR, fiche et ses
-          // pages ; puis le parcours (C7). Les reglages par eleve ont rejoint
-          // la fiche : `/tuteur/reglages` est un alias du Foyer (C6).
+          // Historique : seances et observations, puis le detail d'une seance
+          // (deuxieme racine de la branche).
+          StatefulShellBranch(
+            routes: <GoRoute>[
+              GoRouteSure(
+                path: Routes.tuteurSuivi,
+                pageBuilder: glissee(
+                  (GoRouterState _) => const SuiviFoyerPage(),
+                ),
+                routes: <RouteBase>[
+                  GoRouteSure(
+                    path: 'observations',
+                    pageBuilder: glissee(
+                      (GoRouterState _) => const ObservationsPage(),
+                    ),
+                  ),
+                  // CALENDRIER-ET-PAUSES (12/11/2026) : la demande de pause
+                  // pour l'enfant choisi (?eleve=).
+                  GoRouteSure(
+                    path: 'pause',
+                    pageBuilder: glissee(
+                      (GoRouterState etat) =>
+                          PausePage(eleveId: etat.uri.queryParameters['eleve']),
+                    ),
+                  ),
+                ],
+              ),
+              GoRouteSure(
+                path: '${Routes.tuteurSeances}/:seanceId',
+                pageBuilder: glissee(
+                  (GoRouterState etat) =>
+                      DetailSeancePage(seanceId: _parametre(etat, 'seanceId')),
+                ),
+                routes: <RouteBase>[
+                  GoRouteSure(
+                    path: 'observations',
+                    pageBuilder: glissee(
+                      (GoRouterState etat) => DetailObservationsPage(
+                        seanceId: _parametre(etat, 'seanceId'),
+                        eleveId: _eleve(etat),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          // Compte.
+          StatefulShellBranch(
+            routes: <GoRoute>[
+              GoRouteSure(
+                path: Routes.tuteurCompte,
+                pageBuilder: glissee(
+                  (GoRouterState _) => const CompteTuteurPage(),
+                ),
+                routes: <RouteBase>[
+                  GoRouteSure(
+                    path: 'informations',
+                    pageBuilder: glissee(
+                      (GoRouterState _) => const InformationsComptePage(),
+                    ),
+                  ),
+                  GoRouteSure(
+                    path: 'securite',
+                    pageBuilder: glissee(
+                      (GoRouterState _) => const SecuriteComptePage(),
+                    ),
+                  ),
+                  GoRouteSure(
+                    path: 'acces',
+                    pageBuilder: glissee(
+                      (GoRouterState _) => const AccesComptePage(),
+                    ),
+                  ),
+                  // PAIEMENTS-RECUS-TUTEUR : plus aucune ligne du Compte n'y mene ;
+                  // la page reste routee car PaiementsComptePage porte aussi les
+                  // parcours du foyer de l'adulte (demonstration et tests FI).
+                  GoRouteSure(
+                    path: 'paiements',
+                    // « Recharger » ouvre LA recharge du Foyer (FI-7,
+                    // guide V4 §4) : jamais un second centre de paiement.
+                    pageBuilder: glissee(
+                      (GoRouterState _) => Builder(
+                        builder: (BuildContext context) => PaiementsComptePage(
+                          // `?depuis=compte` : l'abandon revient ici.
+                          onRecharger: () =>
+                              GoRouter.of(context)
+                                  .go(Routes.rechargeDepuisCompte),
+                        ),
+                      ),
+                    ),
+                  ),
+                  GoRouteSure(
+                    path: 'informations-legales',
+                    redirect: (BuildContext _, GoRouterState _) =>
+                        Routes.tuteurCompte,
+                  ),
+                  // PROFILS P2 : les preferences sont dans le Compte ; les
+                  // anciennes adresses y reviennent.
+                  GoRouteSure(
+                    path: 'preferences',
+                    redirect: (BuildContext _, GoRouterState _) =>
+                        Routes.tuteurCompte,
+                    routes: <RouteBase>[
+                      GoRouteSure(
+                        path: 'apparence',
+                        redirect: (BuildContext _, GoRouterState _) =>
+                            Routes.tuteurCompte,
+                      ),
+                    ],
+                  ),
+                  GoRouteSure(
+                    path: 'aide',
+                    pageBuilder: glissee(
+                      (GoRouterState _) => const AideComptePage(),
+                    ),
+                  ),
+                  GoRouteSure(
+                    path: 'consentements',
+                    pageBuilder: glissee(
+                      (GoRouterState _) => const ConsentementObservationPage(),
+                    ),
+                  ),
+                  // HORS-SALLE-2 : l'accord du journal des sorties, par
+                  // enfant.
+                  GoRouteSure(
+                    path: 'sorties',
+                    pageBuilder: glissee(
+                      (GoRouterState _) => const AccordSortiesPage(),
+                    ),
+                  ),
+                  // NOS-ENSEIGNANTS (directeur, 03/12/2026).
+                  ...routesNosEnseignants(
+                    chemin: RoutesNosEnseignants.segment,
+                    cheminAbsolu: RoutesNosEnseignants.listeTuteur,
+                    retour: Routes.tuteurCompte,
+                  ),
+                  GoRouteSure(
+                    path: 'mes-donnees',
+                    pageBuilder: glissee(
+                      (GoRouterState _) => Builder(
+                        builder: (BuildContext context) => MesDonneesPage(
+                          onRetour: () =>
+                              retourBureau(context, repli: Routes.tuteurCompte),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          // Foyer : branche CACHEE de la barre (ONGLETS-FAMILLE), rangee dans
+          // Compte, dont le cercle reste allume. Ajout de profil, appareils,
+          // emetteur QR, fiche, parcours (C7). Derniere branche : son rang (4)
+          // depasse la liste des destinations de la barre (quatre).
           StatefulShellBranch(
             routes: <GoRoute>[
               GoRouteSure(
@@ -1508,158 +1666,6 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
               ),
             ],
           ),
-          // Historique : seances et observations, puis le detail d'une seance
-          // (deuxieme racine de la branche).
-          StatefulShellBranch(
-            routes: <GoRoute>[
-              GoRouteSure(
-                path: Routes.tuteurSuivi,
-                pageBuilder: glissee(
-                  (GoRouterState _) => const SuiviFoyerPage(),
-                ),
-                routes: <RouteBase>[
-                  GoRouteSure(
-                    path: 'observations',
-                    pageBuilder: glissee(
-                      (GoRouterState _) => const ObservationsPage(),
-                    ),
-                  ),
-                  // CALENDRIER-ET-PAUSES (12/11/2026) : la demande de pause
-                  // pour l'enfant choisi (?eleve=).
-                  GoRouteSure(
-                    path: 'pause',
-                    pageBuilder: glissee(
-                      (GoRouterState etat) =>
-                          PausePage(eleveId: etat.uri.queryParameters['eleve']),
-                    ),
-                  ),
-                ],
-              ),
-              GoRouteSure(
-                path: '${Routes.tuteurSeances}/:seanceId',
-                pageBuilder: glissee(
-                  (GoRouterState etat) =>
-                      DetailSeancePage(seanceId: _parametre(etat, 'seanceId')),
-                ),
-                routes: <RouteBase>[
-                  GoRouteSure(
-                    path: 'observations',
-                    pageBuilder: glissee(
-                      (GoRouterState etat) => DetailObservationsPage(
-                        seanceId: _parametre(etat, 'seanceId'),
-                        eleveId: _eleve(etat),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          // Compte.
-          StatefulShellBranch(
-            routes: <GoRoute>[
-              GoRouteSure(
-                path: Routes.tuteurCompte,
-                pageBuilder: glissee(
-                  (GoRouterState _) => const CompteTuteurPage(),
-                ),
-                routes: <RouteBase>[
-                  GoRouteSure(
-                    path: 'informations',
-                    pageBuilder: glissee(
-                      (GoRouterState _) => const InformationsComptePage(),
-                    ),
-                  ),
-                  GoRouteSure(
-                    path: 'securite',
-                    pageBuilder: glissee(
-                      (GoRouterState _) => const SecuriteComptePage(),
-                    ),
-                  ),
-                  GoRouteSure(
-                    path: 'acces',
-                    pageBuilder: glissee(
-                      (GoRouterState _) => const AccesComptePage(),
-                    ),
-                  ),
-                  // PAIEMENTS-RECUS-TUTEUR : plus aucune ligne du Compte n'y mene ;
-                  // la page reste routee car PaiementsComptePage porte aussi les
-                  // parcours du foyer de l'adulte (demonstration et tests FI).
-                  GoRouteSure(
-                    path: 'paiements',
-                    // « Recharger » ouvre LA recharge du Foyer (FI-7,
-                    // guide V4 §4) : jamais un second centre de paiement.
-                    pageBuilder: glissee(
-                      (GoRouterState _) => Builder(
-                        builder: (BuildContext context) => PaiementsComptePage(
-                          // `?depuis=compte` : l'abandon revient ici.
-                          onRecharger: () =>
-                              GoRouter.of(context)
-                                  .go(Routes.rechargeDepuisCompte),
-                        ),
-                      ),
-                    ),
-                  ),
-                  GoRouteSure(
-                    path: 'informations-legales',
-                    redirect: (BuildContext _, GoRouterState _) =>
-                        Routes.tuteurCompte,
-                  ),
-                  // PROFILS P2 : les preferences sont dans le Compte ; les
-                  // anciennes adresses y reviennent.
-                  GoRouteSure(
-                    path: 'preferences',
-                    redirect: (BuildContext _, GoRouterState _) =>
-                        Routes.tuteurCompte,
-                    routes: <RouteBase>[
-                      GoRouteSure(
-                        path: 'apparence',
-                        redirect: (BuildContext _, GoRouterState _) =>
-                            Routes.tuteurCompte,
-                      ),
-                    ],
-                  ),
-                  GoRouteSure(
-                    path: 'aide',
-                    pageBuilder: glissee(
-                      (GoRouterState _) => const AideComptePage(),
-                    ),
-                  ),
-                  GoRouteSure(
-                    path: 'consentements',
-                    pageBuilder: glissee(
-                      (GoRouterState _) => const ConsentementObservationPage(),
-                    ),
-                  ),
-                  // HORS-SALLE-2 : l'accord du journal des sorties, par
-                  // enfant.
-                  GoRouteSure(
-                    path: 'sorties',
-                    pageBuilder: glissee(
-                      (GoRouterState _) => const AccordSortiesPage(),
-                    ),
-                  ),
-                  // NOS-ENSEIGNANTS (directeur, 03/12/2026).
-                  ...routesNosEnseignants(
-                    chemin: RoutesNosEnseignants.segment,
-                    cheminAbsolu: RoutesNosEnseignants.listeTuteur,
-                    retour: Routes.tuteurCompte,
-                  ),
-                  GoRouteSure(
-                    path: 'mes-donnees',
-                    pageBuilder: glissee(
-                      (GoRouterState _) => Builder(
-                        builder: (BuildContext context) => MesDonneesPage(
-                          onRetour: () =>
-                              retourBureau(context, repli: Routes.tuteurCompte),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
         ],
       ),
 
@@ -1807,8 +1813,10 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                     path: 'informations',
                     builder: (BuildContext contexte, GoRouterState _) =>
                         InformationsComptePage(
-                          onRetour: () =>
-                              retourBureau(contexte, repli: Routes.enseignantProfil),
+                          onRetour: () => retourBureau(
+                            contexte,
+                            repli: Routes.enseignantProfil,
+                          ),
                         ),
                   ),
                   // ABSENCE-PERIODE : « Mes absences », depuis le Compte.
@@ -1831,8 +1839,10 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                     path: 'securite',
                     builder: (BuildContext contexte, GoRouterState _) =>
                         SecuriteComptePage(
-                          onRetour: () =>
-                              retourBureau(contexte, repli: Routes.enseignantProfil),
+                          onRetour: () => retourBureau(
+                            contexte,
+                            repli: Routes.enseignantProfil,
+                          ),
                         ),
                   ),
                 ],
@@ -4053,8 +4063,14 @@ class _CoquilleNavigation extends ConsumerWidget {
             : indexDansBarre(
                 visibles: visibles,
                 completes: destinations,
+                // ONGLETS-FAMILLE : la branche cachee du Foyer (rang apres la
+                // liste) allume le Compte, ou elle est rangee.
                 indexComplet: navigationShell.currentIndex < destinations.length
                     ? navigationShell.currentIndex
+                    : role == AppRole.guardian
+                    ? destinations.indexWhere(
+                        (Destination d) => d.chemin == Routes.tuteurCompte,
+                      )
                     : null,
               ),
         masquerBarreBasse:
@@ -4176,8 +4192,7 @@ class _CoquilleNavigation extends ConsumerWidget {
           child: Listener(
             key: cleBordRetour,
             onPointerDown: (PointerDownEvent e) {
-              final bool rtl =
-                  Directionality.of(context) == TextDirection.rtl;
+              final bool rtl = Directionality.of(context) == TextDirection.rtl;
               final double largeur = MediaQuery.sizeOf(context).width;
               final bool auBord = rtl
                   ? e.position.dx >= largeur - AppSpacing.xl

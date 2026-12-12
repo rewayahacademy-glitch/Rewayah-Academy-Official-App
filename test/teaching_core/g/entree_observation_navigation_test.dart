@@ -225,7 +225,7 @@ final String _classe = Routes.classePour('classe-a', eleveId: 'e1');
 /// (09/11/2026), un onglet ferme n'ecrit plus son nom : on le lit.
 final Finder _navHistorique = find.descendant(
   of: find.byKey(NavShell.barreBasseKey),
-  matching: find.bySemanticsLabel(t.nav.tuteur.historique),
+  matching: find.bySemanticsLabel(t.nav.tuteur.suivi),
 );
 
 /// De l'Accueil reel a la classe (« Voir la classe »), puis « Observer la
@@ -361,7 +361,7 @@ void main() {
         taille: const Size(1440, 900),
       );
 
-      expect(find.text(t.nav.tuteur.historique), findsOneWidget);
+      expect(find.text(t.nav.tuteur.suivi), findsOneWidget);
       await _ouvrirObservation(tester);
       expect(lieu(routeur), startsWith(Routes.tcObservation('s1')));
       expect(titreDePage(t.tc.observation.explication.titre), findsOneWidget);

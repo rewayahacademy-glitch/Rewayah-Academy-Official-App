@@ -515,7 +515,7 @@ void main() {
       expect(find.byType(AccueilFamillePage), findsOneWidget);
       expect(routeur.state.uri.path, Routes.tuteurAccueil);
 
-      await toucherDestination(tester, t.nav.tuteur.historique);
+      await toucherDestination(tester, t.nav.tuteur.suivi);
       expect(find.byType(SuiviFoyerPage), findsOneWidget);
       await tester.tap(find.byType(ClocheCoquille).first);
       await toucherVoirTout(tester);
@@ -525,7 +525,7 @@ void main() {
       expect(routeur.state.uri.path, Routes.tuteurSuivi);
     });
 
-    testWidgets('NAV-09 : chaque onglet garde sa pile (Historique -> '
+    testWidgets('NAV-09 : chaque onglet garde sa pile (Suivi -> '
         'seance, Accueil, Historique : la seance)', (
       WidgetTester tester,
     ) async {
@@ -537,13 +537,13 @@ void main() {
       expect(find.byType(DetailSeancePage), findsOneWidget);
       await toucherDestination(tester, t.nav.tuteur.accueil);
       expect(find.byType(AccueilFamillePage), findsOneWidget);
-      await toucherDestination(tester, t.nav.tuteur.historique);
+      await toucherDestination(tester, t.nav.tuteur.suivi);
       expect(find.byType(DetailSeancePage), findsOneWidget);
       expect(lieu(routeur), startsWith(Routes.seancePour('s-presente')));
     });
 
-    testWidgets('NAV-10 : racine du Foyer, retour -> Accueil ; a l Accueil, '
-        'retour -> rien', (WidgetTester tester) async {
+    testWidgets('NAV-10 : racine du Foyer, retour systeme -> Compte (son '
+        'parent) ; a l Accueil, retour -> rien', (WidgetTester tester) async {
       final GoRouter routeur = await _famille(
         tester,
         depart: Routes.tuteurFoyer,
@@ -551,11 +551,24 @@ void main() {
       expect(find.byType(FoyerPage), findsOneWidget);
       expect(await tester.binding.handlePopRoute(), isTrue);
       await stabiliser(tester);
-      expect(lieu(routeur), Routes.tuteurAccueil);
+      expect(lieu(routeur), Routes.tuteurCompte);
+      routeur.go(Routes.tuteurAccueil);
+      await stabiliser(tester);
       await tester.binding.handlePopRoute();
       await stabiliser(tester);
       expect(lieu(routeur), Routes.tuteurAccueil);
       expect(find.byType(AccueilFamillePage), findsOneWidget);
+    });
+
+    testWidgets('NAV-10 bis : la fleche de la racine du Foyer mene a Compte', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter routeur = await _famille(
+        tester,
+        depart: Routes.tuteurFoyer,
+      );
+      await toucher(tester, find.byType(DisqueRetour));
+      expect(lieu(routeur), Routes.tuteurCompte);
     });
 
     group('Feuille du bas', () {
@@ -642,7 +655,7 @@ void main() {
       await _glisserDuBord(tester);
       expect(lieu(routeur), Routes.tuteurFoyer);
       await _glisserDuBord(tester, droite: true);
-      expect(lieu(routeur), Routes.tuteurAccueil);
+      expect(lieu(routeur), Routes.tuteurCompte);
     });
 
     testWidgets('NAV-15 : glisser dans un carrousel horizontal le fait '
@@ -764,8 +777,8 @@ void main() {
       expect(_choisi(tester), _a2);
     });
 
-    testWidgets('NAV-23 : retoucher l onglet Foyer rend la derniere page de '
-        'sa pile', (WidgetTester tester) async {
+    testWidgets('NAV-23 : le Foyer est une branche cachee, Compte reste allume '
+        'et garde la pile du Foyer', (WidgetTester tester) async {
       final GoRouter routeur = await _famille(
         tester,
         depart: Routes.tuteurFoyer,
@@ -774,11 +787,8 @@ void main() {
       expect(lieu(routeur), Routes.ficheElevePour(_a1));
       await toucherDestination(tester, t.nav.tuteur.accueil);
       expect(find.byType(AccueilFamillePage), findsOneWidget);
-      await toucherDestination(tester, t.nav.tuteur.foyer);
-      expect(lieu(routeur), Routes.ficheElevePour(_a1));
-      // Retoucher l'onglet deja choisi : sa racine.
-      await toucherDestination(tester, t.nav.tuteur.foyer);
-      expect(lieu(routeur), Routes.tuteurFoyer);
+      await toucherDestination(tester, t.nav.tuteur.compte);
+      expect(lieu(routeur), Routes.tuteurCompte);
     });
 
     testWidgets('NAV-26 : une lecture plein ecran (recu, politique) se ferme '

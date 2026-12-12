@@ -253,7 +253,8 @@ abstract final class Routes {
   /// direction, profils eleves importes a ajouter). Page de l'Accueil.
   static const String tuteurInscriptionReprise = '/tuteur/inscription-reprise';
 
-  /// Le Foyer, deuxieme destination du tuteur.
+  /// Le Foyer du tuteur : branche cachee de la barre, rangee dans Compte
+  /// (ONGLETS-FAMILLE).
   static const String tuteurFoyer = '/tuteur/foyer';
 
   /// L'ajout d'un profil eleve, depuis l'Accueil, le Foyer ou le Compte.
@@ -523,9 +524,9 @@ abstract final class Routes {
   // prefixe du role (`prefixePour`) : aucune garde nouvelle, aucune
   // destination ajoutee aux barres (4 sur 4, `nav_shell.dart`).
 
-  /// Les Messages metier du tuteur (COM-M01, COM-W01), une pose de l'Accueil :
-  /// aucune cinquieme destination, l'entree vient de l'Espace Classe et des
-  /// notifications.
+  /// Les Messages metier du tuteur (COM-M01, COM-W01) : deuxieme destination
+  /// de la barre (ONGLETS-FAMILLE), branche de plein droit ; l'entree vient
+  /// aussi de l'Espace Classe et des notifications.
   static const String tuteurMessages = '/tuteur/messages';
 
   /// Un fil des Messages du tuteur.

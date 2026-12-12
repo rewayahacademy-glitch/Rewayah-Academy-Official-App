@@ -649,11 +649,11 @@ void main() {
     await taper(t.nav.tuteur.accueil);
     expect(find.byType(AccueilAdultePage), findsOneWidget);
     await monterCoquille(tester, adresseDemoAdulte(EcranDemoAdulte.maFamille));
-    await taper(t.nav.tuteur.historique);
+    await taper(t.nav.tuteur.suivi);
     expect(find.byType(AccueilAdultePage), findsOneWidget);
+    // ONGLETS-FAMILLE : plus d'onglet Foyer ; Messages le remplace dans la barre.
     await monterCoquille(tester, adresseDemoAdulte(EcranDemoAdulte.maFamille));
-    await taper(t.nav.tuteur.foyer);
-    expect(find.byType(FoyerPage), findsOneWidget);
+    expect(find.bySemanticsLabel(t.nav.tuteur.foyer), findsNothing);
   });
 
   testWidgets('fiche d\'un enfant sous 1200 : aucun onglet Général / '

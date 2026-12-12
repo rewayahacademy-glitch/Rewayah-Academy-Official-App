@@ -184,13 +184,12 @@ void main() {
         await stabiliser(tester);
 
         // 1. Onglet Foyer de la barre basse : le Foyer.
-        await _taper(
-          tester,
-          find.descendant(
-            of: find.byKey(NavShell.barreBasseKey),
-            matching: find.bySemanticsLabel(t.nav.tuteur.foyer),
-          ),
-        );
+        // ONGLETS-FAMILLE : le Foyer n'est plus dans la barre ; on y va par
+        // l'adresse (la ligne des profils du Compte est prouvee dans
+        // `test/router/navigation_test.dart`).
+        GoRouter.of(tester.element(find.byType(NavShell).first))
+            .go(Routes.tuteurFoyer);
+        await stabiliser(tester);
         expect(lieu(routeur), Routes.tuteurFoyer);
         expect(find.byType(FoyerPage), findsOneWidget);
 
@@ -432,10 +431,7 @@ void main() {
         expect(_message(t.eleveConnexion.pin.echec), findsOneWidget);
         expect(find.byType(PinPad), findsOneWidget);
         expect(find.text(t.eleveConnexion.pin.ouverture), findsNothing);
-        expect(
-          find.byKey(EleveConnexionPage.changerProfilKey),
-          findsOneWidget,
-        );
+        expect(find.byKey(EleveConnexionPage.changerProfilKey), findsOneWidget);
         expect(m.service.jetonsOuverts, isEmpty);
         expect(tester.takeException(), isNull);
       },
@@ -460,10 +456,7 @@ void main() {
         expect(_message(t.eleveConnexion.pin.echec), findsOneWidget);
         expect(find.byType(PinPad), findsOneWidget);
         // L9 : « Changer de profil », en haut du code, a la place du disque.
-        expect(
-          find.byKey(EleveConnexionPage.changerProfilKey),
-          findsOneWidget,
-        );
+        expect(find.byKey(EleveConnexionPage.changerProfilKey), findsOneWidget);
         await _taper(tester, find.byKey(EleveConnexionPage.changerProfilKey));
         expect(find.text(t.eleveConnexion.choisirProfil), findsOneWidget);
       },

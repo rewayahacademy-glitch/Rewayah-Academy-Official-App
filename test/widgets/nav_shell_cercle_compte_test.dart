@@ -109,13 +109,13 @@ void main() {
     await tester.pumpWidget(_barre(destinations: d, indexActif: 1));
     await tester.pump();
 
-    // Foyer ouvert : son nom se voit ; Accueil et Historique, non.
-    expect(_dansBarre(find.text(t.nav.tuteur.foyer)), findsOneWidget);
+    // Messages ouvert : son nom se voit ; Accueil et Suivi, non.
+    expect(_dansBarre(find.text(t.com.socle.lexique.messages)), findsOneWidget);
     expect(_dansBarre(find.text(t.nav.tuteur.accueil)), findsNothing);
-    expect(_dansBarre(find.text(t.nav.tuteur.historique)), findsNothing);
+    expect(_dansBarre(find.text(t.nav.tuteur.suivi)), findsNothing);
     // Les noms restent lus par le lecteur d'ecran.
     expect(find.bySemanticsLabel(t.nav.tuteur.accueil), findsOneWidget);
-    expect(find.bySemanticsLabel(t.nav.tuteur.historique), findsOneWidget);
+    expect(find.bySemanticsLabel(t.nav.tuteur.suivi), findsOneWidget);
     expect(find.bySemanticsLabel(t.nav.tuteur.compte), findsOneWidget);
     // Le Compte n'est pas un onglet de la pilule : pas de nom ecrit.
     expect(_dansBarre(find.text(t.nav.tuteur.compte)), findsNothing);
@@ -181,7 +181,7 @@ void main() {
     );
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(_dansBarre(find.text(t.nav.tuteur.historique)), findsOneWidget);
+    expect(_dansBarre(find.text(t.nav.tuteur.suivi)), findsOneWidget);
   });
 
   testWidgets('Mode Accessibilite : tous les noms visibles, tuile Compte '
@@ -197,8 +197,8 @@ void main() {
     await tester.pump();
     for (final String nom in <String>[
       t.nav.tuteur.accueil,
-      t.nav.tuteur.foyer,
-      t.nav.tuteur.historique,
+      t.com.socle.lexique.messages,
+      t.nav.tuteur.suivi,
       t.nav.tuteur.compte,
     ]) {
       expect(_dansBarre(find.text(nom)), findsOneWidget, reason: nom);
@@ -243,7 +243,7 @@ void main() {
       final Rect pilule = tester.getRect(
         find
             .ancestor(
-              of: find.bySemanticsLabel(t.nav.tuteur.historique),
+              of: find.bySemanticsLabel(t.nav.tuteur.suivi),
               matching: find.byType(Expanded),
             )
             .first,

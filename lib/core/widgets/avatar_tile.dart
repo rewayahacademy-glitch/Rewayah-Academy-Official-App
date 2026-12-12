@@ -89,11 +89,22 @@ class AvatarTile extends StatelessWidget {
       taille: taille,
     );
 
+    // NOS-ENSEIGNANTS-FLUIDE (12/12/2026) : la photo est decodee a la taille
+    // affichee x densite (avec une marge de 1,5 pour une photo non carree),
+    // jamais en pleine taille : 60 photos de 2 a 4 Mpx decodees pour des
+    // cercles de 48 px rendaient le defilement de la page lourd.
+    final double densite = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
+    final int cote = (taille * densite * 1.5).ceil();
     final ImageProvider? image =
         imageDeTest ??
         (urlSignee == null || urlSignee!.isEmpty
             ? null
-            : NetworkImage(urlSignee!));
+            : ResizeImage(
+                NetworkImage(urlSignee!),
+                width: cote,
+                height: cote,
+                policy: ResizeImagePolicy.fit,
+              ));
     // FLUIDITE-4 (revue adverse de #829) : l'etat de la photo vit avec
     // l'OBJET photographie, jamais avec la place dans la liste. Une autre
     // personne (autre objet) repart de zero : ses initiales, puis sa photo ;
@@ -136,6 +147,9 @@ class AvatarTile extends StatelessWidget {
 /// egalite.
 @visibleForTesting
 Object memeObjetPhoto(ImageProvider image) {
+  if (image is ResizeImage) {
+    return (memeObjetPhoto(image.imageProvider), image.width, image.height);
+  }
   if (image is NetworkImage) {
     final Uri? adresse = Uri.tryParse(image.url);
     if (adresse != null) {

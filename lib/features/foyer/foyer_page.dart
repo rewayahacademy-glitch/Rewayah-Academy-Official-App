@@ -19,6 +19,7 @@ import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/service_offres.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart' show sessionProvider;
 import '../../core/theme/accent_profil.dart';
@@ -393,6 +394,9 @@ class FoyerPage extends ConsumerWidget {
         : droite;
 
     return PageShell(
+      // ONGLETS-FAMILLE : le Foyer est range sous Compte, son parent : la
+      // fleche (comme le retour systeme) y ramene.
+      onRetour: () => retourBureau(context, repli: Routes.tuteurCompte),
       // En-tete sobre (K-42 point 5) : « Ma famille » pour le titulaire
       // adulte, comme sa ligne de Mon espace.
       titre: adulte == null ? t.foyer.titre : t.adulte.famille.maFamille,

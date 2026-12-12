@@ -71,6 +71,7 @@ import '../../core/regles/service_regles.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/billet_salle.dart';
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
@@ -2272,5 +2273,6 @@ void entrerEnSalle(GoRouter routeur, String sessionId, String groupeId) =>
         // Lot salle 3 : entree directe, sans page de preparation.
         preparation: false,
         groupeId: groupeId,
+        retour: cheminCourant(routeur),
       ),
     );
