@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/appairage/service_appairage.dart';
+import 'package:rewayah_academy/core/attente_classe/modele_attente.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 
@@ -35,6 +36,7 @@ import 'package:rewayah_academy/features/parcours_offres/vitrine_recherche.dart'
 
 import '../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
+import '../support/attente_donnees.dart';
 import '../support/garde_interface.dart';
 import '../support/harnais.dart';
 import '../support/tarifs_faux.dart';
@@ -188,6 +190,7 @@ EleveDuFoyer _eleve({String? cleAvatar}) => EleveDuFoyer(
 
 Widget _ecran({
   required _Port port,
+  List<SuiviAttente>? suivis,
   double echelle = 1,
   TextDirection? direction,
   ThemeMode themeMode = ThemeMode.light,
@@ -198,12 +201,19 @@ Widget _ecran({
   themeMode: themeMode,
   surcharges: <Override>[
     portVitrineProvider.overrideWithValue(port),
+    if (suivis != null)
+      portSuiviAttenteProvider.overrideWithValue(PortSuiviAttenteFaux(suivis)),
     horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
     elevesDuFoyerProvider.overrideWith((Ref _) async => _eleves),
     photoPersonneProvider.overrideWith((Ref _, String _) async => null),
     surchargeTarifs(),
   ],
   routes: <RouteBase>[
+    GoRoute(
+      path: '${Routes.tuteurAttente}/:demandeId',
+      builder: (BuildContext context, GoRouterState e) =>
+          Text('suivi:${e.pathParameters['demandeId']}'),
+    ),
     GoRoute(
       path: '/c',
       builder: (BuildContext context, GoRouterState _) => ChoisirClassePage(
@@ -283,12 +293,19 @@ Future<void> _chercher(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Les trois jours (mardi, jeudi, samedi), 17 h, la recherche : les places.
-Future<void> _versPlaces(WidgetTester tester) async {
-  await tester.pumpAndSettle();
+/// Mardi, jeudi, samedi, puis « Continuer » : la page n'avance jamais seule
+/// (directeur, 12/12/2026).
+Future<void> _troisJours(WidgetTester tester) async {
   for (final int j in <int>[2, 4, 6]) {
     await _jour(tester, j);
   }
+  await _toucher(tester, find.text(t.commun.continuer));
+}
+
+/// Les trois jours (mardi, jeudi, samedi), 17 h, la recherche : les places.
+Future<void> _versPlaces(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  await _troisJours(tester);
   await _heure(tester, '17');
   await _chercher(tester);
 }
@@ -413,36 +430,91 @@ void main() {
       verifierUnSeulBoutonPlein(tester);
     });
 
-    testWidgets('les jours en trois temps ; un jour choisi ne se reprend pas ; '
-        'Retour retire le dernier', (WidgetTester tester) async {
+    // DEM-02 et DEM-03 : toucher un jour ne change pas d'etape ; « Continuer »
+    // n'existe qu'avec les trois jours, sinon une phrase dit combien en manque.
+    testWidgets('les jours : aucun passage automatique, phrase vraie, choix '
+        'modifiables', (WidgetTester tester) async {
       _vue(tester, 390, 844);
       await tester.pumpWidget(_ecran(port: _Port()));
       await tester.pumpAndSettle();
 
       expect(find.text(t.vitrine.jours1), findsOneWidget);
-      expect(find.text(t.vitrine.joursAttente), findsOneWidget);
+      expect(find.text(t.vitrine.joursAttente(n: 3)), findsOneWidget);
       await _jour(tester, 2);
-      expect(find.text(t.vitrine.jours2), findsOneWidget);
-      expect(
-        find.text(rangJour(0, 2)),
-        findsOneWidget,
-        reason: '« 1er : mardi » reste affiche',
-      );
-      // Mardi est deja choisi : le toucher ne fait rien.
-      await _jour(tester, 2);
-      expect(find.text(t.vitrine.jours2), findsOneWidget);
       await _jour(tester, 4);
-      expect(find.text(t.vitrine.jours3), findsOneWidget);
+      expect(find.text(t.vitrine.jours1), findsOneWidget);
+      expect(find.text(t.vitrine.heureQuestion), findsNothing);
+      expect(find.text(t.vitrine.joursAttente(n: 1)), findsOneWidget);
+      expect(find.text(t.commun.continuer), findsNothing);
+      expect(
+        find.text(<String>[rangJour(0, 2), rangJour(1, 4)].join(' · ')),
+        findsOneWidget,
+        reason: 'les choix restent visibles',
+      );
 
-      // Retour retire le dernier jour, la question revient d'un temps.
-      await _toucher(tester, find.byType(DisqueRetour).first);
-      expect(find.text(t.vitrine.jours2), findsOneWidget);
-      expect(find.text(rangJour(0, 2)), findsOneWidget);
-
+      // Un jour se retouche pour se retirer.
+      await _jour(tester, 4);
+      expect(find.text(t.vitrine.joursAttente(n: 2)), findsOneWidget);
       await _jour(tester, 4);
       await _jour(tester, 6);
-      // Au troisieme jour, l'heure s'ouvre seule.
+      // Trois jours : toujours sur la page, « Continuer » est la.
+      expect(find.text(t.vitrine.jours1), findsOneWidget);
+      expect(find.text(t.vitrine.heureQuestion), findsNothing);
+      await _toucher(tester, find.text(t.commun.continuer));
       expect(find.text(t.vitrine.heureQuestion), findsOneWidget);
+    });
+
+    // DEM-01 : le bouton principal reste visible sans defiler, avec 100
+    // creneaux ; la derniere ligne du contenu n'est pas cachee dessous.
+    testWidgets('100 places : « Choisir » reste en bas, hors du defilement', (
+      WidgetTester tester,
+    ) async {
+      _vue(tester, 390, 844);
+      final _Port port = _Port(
+        cartes: <CarteVitrine>[
+          for (int i = 0; i < 100; i++)
+            _cellule('k-$i', <int>[2, 4, 6], 8 + i % 14, n: 3 + i % 5),
+        ],
+      );
+      await tester.pumpWidget(_ecran(port: port));
+      await _versPlaces(tester);
+      final Finder choisie = find.byKey(const ValueKey<String>('k-0'));
+      expect(
+        find.text(t.vitrine.placesTitre(prenom: 'Mariam')),
+        findsOneWidget,
+      );
+      // Aucune carte choisie : la phrase est dans la barre fixe.
+      final Finder barre = find.byKey(PageEtape.zoneActionFixeKey);
+      expect(barre, findsOneWidget);
+      final Rect r = tester.getRect(barre);
+      expect(r.bottom, lessThanOrEqualTo(844));
+      expect(r.bottom, greaterThan(844 - 200), reason: 'collee en bas');
+      expect(choisie, findsNothing);
+      // La page defile : la barre ne bouge pas.
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(0, -2000),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getRect(barre), r);
+    });
+
+    // DEM-07 : Retour depuis l'heure garde les trois jours.
+    testWidgets('Retour garde les jours choisis', (WidgetTester tester) async {
+      _vue(tester, 390, 844);
+      await tester.pumpWidget(_ecran(port: _Port()));
+      await tester.pumpAndSettle();
+      await _jour(tester, 2);
+      await _jour(tester, 4);
+      await _toucher(tester, find.byType(DisqueRetour).first);
+      expect(find.text('accueil'), findsOneWidget);
+      final ProviderContainer conteneur = ProviderScope.containerOf(
+        tester.element(find.text('accueil')),
+      );
+      expect(conteneur.read(brouillonsVitrineProvider)['e1']!.jours, <int>[
+        2,
+        4,
+      ]);
     });
 
     testWidgets('l heure : un seul champ deroulant, aucune liste d heures sur '
@@ -450,9 +522,7 @@ void main() {
       _vue(tester, 390, 844);
       await tester.pumpWidget(_ecran(port: _Port()));
       await tester.pumpAndSettle();
-      for (final int j in <int>[2, 4, 6]) {
-        await _jour(tester, j);
-      }
+      await _troisJours(tester);
 
       expect(find.byType(DropdownMenu<int>), findsOneWidget);
       expect(find.byKey(ChampHeure.champKey), findsOneWidget);
@@ -482,9 +552,7 @@ void main() {
       final _Port port = _Port();
       await tester.pumpWidget(_ecran(port: port));
       await tester.pumpAndSettle();
-      for (final int j in <int>[2, 4, 6]) {
-        await _jour(tester, j);
-      }
+      await _troisJours(tester);
       await _heure(tester, '17:20');
       expect(find.text(t.horairesMinutes.invalide), findsOneWidget);
       expect(find.text(t.vitrine.chercher), findsNothing);
@@ -507,13 +575,11 @@ void main() {
       _vue(tester, 390, 844);
       await tester.pumpWidget(_ecran(port: _Port()));
       await tester.pumpAndSettle();
-      for (final int j in <int>[2, 4, 6]) {
-        await _jour(tester, j);
-      }
+      await _troisJours(tester);
       await _heure(tester, '17');
       await _toucher(tester, find.byType(DisqueRetour).first);
 
-      expect(find.text(t.vitrine.joursPrets), findsOneWidget);
+      expect(find.text(t.vitrine.jours1), findsOneWidget);
       expect(
         find.text(
           <String>[rangJour(0, 2), rangJour(1, 4), rangJour(2, 6)].join(' · '),
@@ -532,9 +598,7 @@ void main() {
       _vue(tester, 390, 844);
       await tester.pumpWidget(_ecran(port: _Port()));
       await tester.pumpAndSettle();
-      for (final int j in <int>[2, 4, 6]) {
-        await _jour(tester, j);
-      }
+      await _troisJours(tester);
       await _heure(tester, '18');
       await _toucher(tester, find.byKey(RangeeEtape.quitterKey));
 
@@ -609,6 +673,29 @@ void main() {
       }
     });
 
+    // DEM-04 : apres l'envoi, le suivi des etapes remplace le formulaire.
+    testWidgets('apres l envoi : le suivi s ouvre tout de suite, le retour '
+        'ne ramene pas au formulaire', (WidgetTester tester) async {
+      _vue(tester, 390, 844);
+      await tester.pumpWidget(
+        _ecran(
+          port: _Port(),
+          suivis: <SuiviAttente>[suiviDeTest(id: 'd9', eleveId: 'e1')],
+        ),
+      );
+      await _versPlaces(tester);
+      await _toucher(tester, find.byKey(const ValueKey<String>('carte-k-a')));
+      await _toucher(tester, find.text(t.vitrine.choisir));
+      await _toucher(tester, find.text(t.vitrine.envoyer));
+
+      expect(find.text('suivi:d9'), findsOneWidget);
+      expect(find.text(t.vitrine.envoyeeTitre), findsNothing);
+      final GoRouter routeur = GoRouter.of(
+        tester.element(find.text('suivi:d9')),
+      );
+      expect(routeur.canPop(), isFalse, reason: 'le formulaire a ete remplace');
+    });
+
     testWidgets('aucune place a l heure choisie : les plus proches, jamais un '
         'formulaire', (WidgetTester tester) async {
       _vue(tester, 390, 844);
@@ -619,9 +706,7 @@ void main() {
       );
       await tester.pumpWidget(_ecran(port: port));
       await tester.pumpAndSettle();
-      for (final int j in <int>[2, 4, 6]) {
-        await _jour(tester, j);
-      }
+      await _troisJours(tester);
       await _heure(tester, '03');
       await _chercher(tester);
 
@@ -665,9 +750,7 @@ void main() {
       final _Port port = _Port()..attenteLecture = Completer<void>();
       await tester.pumpWidget(_ecran(port: port));
       await tester.pumpAndSettle();
-      for (final int j in <int>[2, 4, 6]) {
-        await _jour(tester, j);
-      }
+      await _troisJours(tester);
       await _heure(tester, '17');
       await tester.tap(find.text(t.vitrine.chercher));
       await tester.pump();
@@ -689,43 +772,6 @@ void main() {
   });
 
   group('VT-CARTES-E : un jour pris, des cartes identiques', () {
-    testWidgets('un jour pris est en sourdine, coche, avec son rang, et ne se '
-        'touche plus', (WidgetTester tester) async {
-      _vue(tester, 390, 844);
-      await tester.pumpWidget(_ecran(port: _Port()));
-      await tester.pumpAndSettle();
-      await _jour(tester, 2);
-      await _jour(tester, 4);
-      final Finder pris = find.descendant(
-        of: find.byKey(const ValueKey<String>('vitrine-jour-2')),
-        matching: find.byKey(const ValueKey<String>('choix-deja-pris')),
-      );
-      expect(pris, findsOneWidget);
-      expect(
-        find.descendant(of: pris, matching: find.text(t.vitrine.rang1)),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey<String>('vitrine-jour-4')),
-          matching: find.text(t.vitrine.rang2),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text(t.vitrine.jourDejaChoisi), findsNWidgets(2));
-      // Un jour libre n'a ni coche ni rang.
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey<String>('vitrine-jour-6')),
-          matching: find.byKey(const ValueKey<String>('choix-deja-pris')),
-        ),
-        findsNothing,
-      );
-      // Le toucher ne fait rien : la question reste la troisieme.
-      await _jour(tester, 2);
-      expect(find.text(t.vitrine.jours3), findsOneWidget);
-    });
-
     testWidgets('chaque carte donne langue, public, enseignants, duree et '
         'prix, choisie ou non', (WidgetTester tester) async {
       _vue(tester, 1440);
@@ -822,6 +868,7 @@ void main() {
         await tester.pumpAndSettle();
         debugPrint('PNG ${await capturerVue(tester, 'jours_$nom')}');
         await _jour(tester, 6);
+        await _toucher(tester, find.text(t.commun.continuer));
         await _heure(tester, '17');
         await _chercher(tester);
         await _toucher(tester, find.byKey(const ValueKey<String>('carte-k-a')));

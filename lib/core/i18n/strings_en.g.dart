@@ -2785,12 +2785,12 @@ class _Traductions$vitrine$en extends Traductions$vitrine$fr {
 	@override String get genreRaison => 'This answer is used to offer the right classes. It is only asked once.';
 	@override String get genreAttente => 'Tap an answer to continue.';
 	@override String get genreErreur => 'Your answer was not confirmed. Try again in a moment.';
-	@override String get jours1 => 'Choose your first day';
+	@override String get jours1 => 'Choose your three days';
 	@override String get jours2 => 'Choose your second day';
 	@override String get jours3 => 'Choose your third day';
 	@override String get joursPrets => 'Your three days';
-	@override String joursRaison({required Object prenom}) => 'A class meets three times a week, at the same time. Choose, one at a time, three days when ${prenom} is free.';
-	@override String get joursRaisonSoi => 'A class meets three times a week, at the same time. Choose, one at a time, three days when you are free.';
+	@override String joursRaison({required Object prenom}) => 'A class meets three times a week, at the same time. Choose three days when ${prenom} is free.';
+	@override String get joursRaisonSoi => 'A class meets three times a week, at the same time. Choose three days when you are free.';
 	@override String get joursRetour => 'Back removes the last day chosen.';
 	@override String jourRang1({required Object jour}) => '1st: ${jour}';
 	@override String jourRang2({required Object jour}) => '2nd: ${jour}';
@@ -2799,7 +2799,11 @@ class _Traductions$vitrine$en extends Traductions$vitrine$fr {
 	@override String get rang1 => '1st';
 	@override String get rang2 => '2nd';
 	@override String get rang3 => '3rd';
-	@override String get joursAttente => 'Tap a day: the next question opens by itself.';
+	@override String joursAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Choose ${n} more day.',
+		other: 'Choose ${n} more days.',
+	);
+	@override String get joursMax => 'Three days at most: remove one to change it.';
 	@override String get heureQuestion => 'At what time?';
 	@override String heureRaison({required Object deVille}) => 'Time in ${deVille}. Tap the field and choose, or type the time.';
 	@override String get heureChamp => 'Start time';
@@ -53075,12 +53079,12 @@ extension on TraductionsEn {
 			'vitrine.genreRaison' => 'This answer is used to offer the right classes. It is only asked once.',
 			'vitrine.genreAttente' => 'Tap an answer to continue.',
 			'vitrine.genreErreur' => 'Your answer was not confirmed. Try again in a moment.',
-			'vitrine.jours1' => 'Choose your first day',
+			'vitrine.jours1' => 'Choose your three days',
 			'vitrine.jours2' => 'Choose your second day',
 			'vitrine.jours3' => 'Choose your third day',
 			'vitrine.joursPrets' => 'Your three days',
-			'vitrine.joursRaison' => ({required Object prenom}) => 'A class meets three times a week, at the same time. Choose, one at a time, three days when ${prenom} is free.',
-			'vitrine.joursRaisonSoi' => 'A class meets three times a week, at the same time. Choose, one at a time, three days when you are free.',
+			'vitrine.joursRaison' => ({required Object prenom}) => 'A class meets three times a week, at the same time. Choose three days when ${prenom} is free.',
+			'vitrine.joursRaisonSoi' => 'A class meets three times a week, at the same time. Choose three days when you are free.',
 			'vitrine.joursRetour' => 'Back removes the last day chosen.',
 			'vitrine.jourRang1' => ({required Object jour}) => '1st: ${jour}',
 			'vitrine.jourRang2' => ({required Object jour}) => '2nd: ${jour}',
@@ -53089,7 +53093,8 @@ extension on TraductionsEn {
 			'vitrine.rang1' => '1st',
 			'vitrine.rang2' => '2nd',
 			'vitrine.rang3' => '3rd',
-			'vitrine.joursAttente' => 'Tap a day: the next question opens by itself.',
+			'vitrine.joursAttente' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Choose ${n} more day.', other: 'Choose ${n} more days.', ), 
+			'vitrine.joursMax' => 'Three days at most: remove one to change it.',
 			'vitrine.heureQuestion' => 'At what time?',
 			'vitrine.heureRaison' => ({required Object deVille}) => 'Time in ${deVille}. Tap the field and choose, or type the time.',
 			'vitrine.heureChamp' => 'Start time',
@@ -53552,9 +53557,9 @@ extension on TraductionsEn {
 			'nosEnseignants.erreur' => 'The list of teachers could not be read. Try again in a moment.',
 			'nosEnseignants.indisponible' => 'This page is for families, students and the management.',
 			'nosEnseignants.fiche.titre' => 'Introduction',
-			'nosEnseignants.fiche.langues' => 'Languages',
 			_ => null,
 		} ?? switch (path) {
+			'nosEnseignants.fiche.langues' => 'Languages',
 			'nosEnseignants.fiche.pays' => 'Country',
 			'nosEnseignants.fiche.genre' => 'Gender',
 			'nosEnseignants.fiche.femme' => 'Woman',

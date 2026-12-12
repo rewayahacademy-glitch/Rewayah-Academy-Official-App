@@ -102,7 +102,10 @@ void main() {
     expect(find.text('temoin:/tuteur/attente/:demandeId'), findsOneWidget);
   });
 
-  testWidgets('les demandes en cours d\'abord, les closes ensuite', (
+  // DEM-05 : une carte par enfant (la demande active) ; une demande close
+  // n'est jamais une carte de premier rang, seulement une ligne discrete quand
+  // l'enfant n'a rien d'actif.
+  testWidgets('une seule carte par enfant ; une close devient une ligne', (
     WidgetTester tester,
   ) async {
     await _accueil(
@@ -111,21 +114,52 @@ void main() {
         PortSuiviAttenteFaux(<SuiviAttente>[
           suiviDeTest(
             id: 'close',
+            eleveId: 'e-hana',
             prenom: 'Hana',
             cas: CasAttente.retiree,
             motif: MotifCloture.retraitFamille,
           ),
-          suiviDeTest(id: 'vivante', delai: delaiDeTest()),
+          suiviDeTest(id: 'vivante', eleveId: 'e-hana', delai: delaiDeTest()),
+          suiviDeTest(
+            id: 'close2',
+            eleveId: 'e-ines',
+            prenom: 'Ines',
+            cas: CasAttente.retiree,
+            motif: MotifCloture.retraitFamille,
+          ),
         ]),
       ),
     );
-    final double vivante = tester
-        .getTopLeft(find.byKey(const ValueKey<String>('carte-attente-vivante')))
-        .dy;
-    final double close = tester
-        .getTopLeft(find.byKey(const ValueKey<String>('carte-attente-close')))
-        .dy;
-    expect(vivante, lessThan(close));
+    expect(find.text(t.suiviAttente.carte.titre), findsOneWidget);
+    expect(find.text(t.suiviAttente.carte.suivre), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('carte-attente-close')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('carte-attente-autre-close2')),
+      findsOneWidget,
+    );
+  });
+
+  // DEM-06 : le premier cours est passe, la classe a commence.
+  testWidgets('la classe a commence : plus de carte de demande', (
+    WidgetTester tester,
+  ) async {
+    await _accueil(
+      tester,
+      surcharges: _avec(
+        PortSuiviAttenteFaux(<SuiviAttente>[
+          suiviDeTest(
+            id: 'commence',
+            etapes: etapesJusqua(5),
+            premierCours: DateTime(2026, 12, 1, 18),
+            premierCoursPasse: true,
+          ),
+        ]),
+      ),
+    );
+    expect(find.byKey(const ValueKey<String>('carte-attente')), findsNothing);
   });
 
   testWidgets('une demande qui a quitte l\'accueil n\'y est plus', (

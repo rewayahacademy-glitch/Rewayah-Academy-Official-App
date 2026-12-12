@@ -2860,12 +2860,12 @@ class _Traductions$vitrine$ar extends Traductions$vitrine$fr {
 	@override String get genreRaison => 'تفيد هذه الإجابة في اقتراح الفصول المناسبة. لا تُطلب إلا مرة واحدة.';
 	@override String get genreAttente => 'المس إجابة للمتابعة.';
 	@override String get genreErreur => 'لم تُؤكَّد إجابتك. أعد المحاولة بعد قليل.';
-	@override String get jours1 => 'اختر اليوم الأول';
+	@override String get jours1 => 'اختر أيامك الثلاثة';
 	@override String get jours2 => 'اختر اليوم الثاني';
 	@override String get jours3 => 'اختر اليوم الثالث';
 	@override String get joursPrets => 'أيامك الثلاثة';
-	@override String joursRaison({required Object prenom}) => 'للفصل ثلاث حصص في الأسبوع، في الساعة نفسها. اختر، يومًا بعد يوم، ثلاثة أيام يكون فيها ⁨${prenom}⁩ متفرغًا.';
-	@override String get joursRaisonSoi => 'للفصل ثلاث حصص في الأسبوع، في الساعة نفسها. اختر، يومًا بعد يوم، ثلاثة أيام تكون فيها متفرغًا.';
+	@override String joursRaison({required Object prenom}) => 'للفصل ثلاث حصص في الأسبوع، في الساعة نفسها. اختر ثلاثة أيام يكون فيها ⁨${prenom}⁩ متفرغًا.';
+	@override String get joursRaisonSoi => 'للفصل ثلاث حصص في الأسبوع، في الساعة نفسها. اختر ثلاثة أيام تكون فيها متفرغًا.';
 	@override String get joursRetour => 'زر الرجوع يحذف آخر يوم اخترته.';
 	@override String jourRang1({required Object jour}) => 'الأول: ⁨${jour}⁩';
 	@override String jourRang2({required Object jour}) => 'الثاني: ⁨${jour}⁩';
@@ -2874,7 +2874,15 @@ class _Traductions$vitrine$ar extends Traductions$vitrine$fr {
 	@override String get rang1 => 'الأول';
 	@override String get rang2 => 'الثاني';
 	@override String get rang3 => 'الثالث';
-	@override String get joursAttente => 'المس يومًا: يُفتح السؤال التالي تلقائيًا.';
+	@override String joursAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'اختر ثلاثة أيام.',
+		one: 'اختر يومًا واحدًا آخر.',
+		two: 'اختر يومين آخرين.',
+		few: 'اختر ⁨${n}⁩ أيام أخرى.',
+		many: 'اختر ⁨${n}⁩ يومًا آخر.',
+		other: 'اختر ⁨${n}⁩ يوم آخر.',
+	);
+	@override String get joursMax => 'ثلاثة أيام على الأكثر: أزل يومًا لتغيّره.';
 	@override String get heureQuestion => 'في أي ساعة؟';
 	@override String heureRaison({required Object deVille}) => 'بتوقيت ⁨${deVille}⁩. المس الحقل واختر، أو اكتب الساعة.';
 	@override String get heureChamp => 'ساعة البدء';
@@ -54237,12 +54245,12 @@ extension on TraductionsAr {
 			'vitrine.genreRaison' => 'تفيد هذه الإجابة في اقتراح الفصول المناسبة. لا تُطلب إلا مرة واحدة.',
 			'vitrine.genreAttente' => 'المس إجابة للمتابعة.',
 			'vitrine.genreErreur' => 'لم تُؤكَّد إجابتك. أعد المحاولة بعد قليل.',
-			'vitrine.jours1' => 'اختر اليوم الأول',
+			'vitrine.jours1' => 'اختر أيامك الثلاثة',
 			'vitrine.jours2' => 'اختر اليوم الثاني',
 			'vitrine.jours3' => 'اختر اليوم الثالث',
 			'vitrine.joursPrets' => 'أيامك الثلاثة',
-			'vitrine.joursRaison' => ({required Object prenom}) => 'للفصل ثلاث حصص في الأسبوع، في الساعة نفسها. اختر، يومًا بعد يوم، ثلاثة أيام يكون فيها ⁨${prenom}⁩ متفرغًا.',
-			'vitrine.joursRaisonSoi' => 'للفصل ثلاث حصص في الأسبوع، في الساعة نفسها. اختر، يومًا بعد يوم، ثلاثة أيام تكون فيها متفرغًا.',
+			'vitrine.joursRaison' => ({required Object prenom}) => 'للفصل ثلاث حصص في الأسبوع، في الساعة نفسها. اختر ثلاثة أيام يكون فيها ⁨${prenom}⁩ متفرغًا.',
+			'vitrine.joursRaisonSoi' => 'للفصل ثلاث حصص في الأسبوع، في الساعة نفسها. اختر ثلاثة أيام تكون فيها متفرغًا.',
 			'vitrine.joursRetour' => 'زر الرجوع يحذف آخر يوم اخترته.',
 			'vitrine.jourRang1' => ({required Object jour}) => 'الأول: ⁨${jour}⁩',
 			'vitrine.jourRang2' => ({required Object jour}) => 'الثاني: ⁨${jour}⁩',
@@ -54251,7 +54259,8 @@ extension on TraductionsAr {
 			'vitrine.rang1' => 'الأول',
 			'vitrine.rang2' => 'الثاني',
 			'vitrine.rang3' => 'الثالث',
-			'vitrine.joursAttente' => 'المس يومًا: يُفتح السؤال التالي تلقائيًا.',
+			'vitrine.joursAttente' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'اختر ثلاثة أيام.', one: 'اختر يومًا واحدًا آخر.', two: 'اختر يومين آخرين.', few: 'اختر ⁨${n}⁩ أيام أخرى.', many: 'اختر ⁨${n}⁩ يومًا آخر.', other: 'اختر ⁨${n}⁩ يوم آخر.', ), 
+			'vitrine.joursMax' => 'ثلاثة أيام على الأكثر: أزل يومًا لتغيّره.',
 			'vitrine.heureQuestion' => 'في أي ساعة؟',
 			'vitrine.heureRaison' => ({required Object deVille}) => 'بتوقيت ⁨${deVille}⁩. المس الحقل واختر، أو اكتب الساعة.',
 			'vitrine.heureChamp' => 'ساعة البدء',
@@ -54714,9 +54723,9 @@ extension on TraductionsAr {
 			'nosEnseignants.erreur' => 'تعذّرت قراءة قائمة المعلّمين. أعد المحاولة بعد لحظات.',
 			'nosEnseignants.indisponible' => 'هذه الصفحة مخصّصة للأسر والطلاب والإدارة.',
 			'nosEnseignants.fiche.titre' => 'التعريف',
-			'nosEnseignants.fiche.langues' => 'اللغات',
 			_ => null,
 		} ?? switch (path) {
+			'nosEnseignants.fiche.langues' => 'اللغات',
 			'nosEnseignants.fiche.pays' => 'البلد',
 			'nosEnseignants.fiche.genre' => 'الجنس',
 			'nosEnseignants.fiche.femme' => 'امرأة',
