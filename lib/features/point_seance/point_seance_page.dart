@@ -17,6 +17,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -54,7 +55,14 @@ class PointSeancePage extends ConsumerWidget {
 
   void _retour(BuildContext context) {
     final GoRouter routeur = GoRouter.of(context);
-    if (routeur.canPop()) {
+    // SALF-03 : le point ouvert depuis la salle revient la ou la salle avait
+    // ete ouverte (`?retour=`).
+    final String? origine = cheminRetourValide(
+      routeur.routeInformationProvider.value.uri.queryParameters['retour'],
+    );
+    if (origine != null) {
+      routeur.go(origine);
+    } else if (routeur.canPop()) {
       routeur.pop();
     } else {
       routeur.go(Routes.enseignantJournee);

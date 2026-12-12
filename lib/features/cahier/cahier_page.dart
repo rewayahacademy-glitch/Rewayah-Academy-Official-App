@@ -20,6 +20,7 @@ import '../../core/journal_sorties/port_journal_sorties.dart';
 import '../../core/presence/service_presence.dart' show EtatPresence;
 import '../../core/presence/vue_presence.dart';
 import '../../core/router/billet_salle.dart';
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_coran/moteur_mushaf.dart' show souratesCoranProvider;
 import '../../core/tc_coran/port_corpus_coran.dart' show SourateVM;
@@ -145,6 +146,7 @@ class CahierPage extends ConsumerWidget {
                 sessionId: seanceId,
                 emisA: DateTime.now(),
                 groupeId: ouverte.groupeId,
+                retour: retourDuCahier(GoRouter.of(context)),
               ),
             )
           : null,
@@ -159,6 +161,12 @@ class CahierPage extends ConsumerWidget {
     );
   }
 }
+
+/// Le retour porte par l'adresse du cahier (`?retour=`), s'il est permis
+/// (SALF-03).
+String? retourDuCahier(GoRouter routeur) => cheminRetourValide(
+  routeur.routeInformationProvider.value.uri.queryParameters['retour'],
+);
 
 /// Le corps du cahier, qui porte les decisions en cours de saisie.
 ///
@@ -598,7 +606,12 @@ class _CahierState extends ConsumerState<_Cahier> {
     if (groupeId != null) ref.invalidate(pageRepriseClasseProvider(groupeId));
   }
 
-  void _retourJournee() => GoRouter.of(context).go(Routes.enseignantJournee);
+  /// SALF-03 : le cahier ouvert depuis la salle revient la ou la salle avait
+  /// ete ouverte (`?retour=`), sinon a la Journee.
+  void _retourJournee() {
+    final GoRouter routeur = GoRouter.of(context);
+    routeur.go(retourDuCahier(routeur) ?? Routes.enseignantJournee);
+  }
 
   void _relire() => ref.invalidate(brouillonCahierProvider(widget.seanceId));
 

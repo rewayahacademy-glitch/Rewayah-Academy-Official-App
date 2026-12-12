@@ -347,7 +347,8 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
       // tablette, l'etat du partage du document (« La classe voit la page
       // 42 ») est une marque de l'ile, plus une pilule posee sur la page ;
       // son geste vit dans le tiroir « Plus ». Sur ordinateur ([enPlace]),
-      // la capsule du partage garde sa place.
+      // la colonne etroite ne porte pas la phrase (SALF-01b, non fait : elle
+      // reduit la page de 29 points) ; la ligne du geste la dit.
       if (!widget.enPlace && vue.partageSupport != null)
         MarqueChrono.evenement(
           libelle: vue.partageSupport!.phrase,

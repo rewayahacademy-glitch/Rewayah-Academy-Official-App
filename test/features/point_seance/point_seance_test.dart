@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/point_seance/point_seance_supabase.dart';
@@ -14,6 +15,7 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
+import 'package:rewayah_academy/core/widgets/page_shell.dart';
 import 'package:rewayah_academy/features/point_seance/historique_seances.dart';
 import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 
@@ -50,6 +52,33 @@ Future<void> _ouvrir(
 Finder _cle(String cle) => find.byKey(ValueKey<String>(cle));
 
 void main() {
+  group('SALF-03g : apres le point de fin de seance, retour a l origine', () {
+    for (final (String, String) cas in <(String, String)>[
+      ('?retour=${Routes.enseignantClasses}', Routes.enseignantClasses),
+      ('', Routes.enseignantJournee),
+      ('?retour=//evil.example', Routes.enseignantJournee),
+      ('?retour=${Routes.salle}', Routes.enseignantJournee),
+    ]) {
+      testWidgets('SALF-03g : ${cas.$1.isEmpty ? 'sans retour' : cas.$1}', (
+        WidgetTester tester,
+      ) async {
+        final FauxPointSeance faux = FauxPointSeance(point: pointAFaireBrut());
+        final GoRouter routeur = await monterRouteur(
+          tester,
+          '${Routes.pointSeancePour('s1')}${cas.$1}',
+          source: FausseSourceSession(sessionActive(AppRole.teacher)),
+          surcharges: _avec(faux),
+        );
+        await stabiliser(tester);
+        expect(find.byType(PointSeancePage), findsOneWidget);
+        tester.widget<PageShell>(find.byType(PageShell).first).onRetour!.call();
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(routeur.routeInformationProvider.value.uri.path, cas.$2);
+      });
+    }
+  });
+
   group('Point de fin de seance : la page', () {
     testWidgets('sans toucher pour l\'eleve tire, aucun bouton d\'envoi', (
       WidgetTester tester,
@@ -139,10 +168,7 @@ void main() {
       expect(_cle('point-seance-arret'), findsOneWidget);
       expect(find.text(t.pointSeance.arretSalle), findsOneWidget);
       expect(find.text(t.pointSeance.paieAttend), findsOneWidget);
-      expect(
-        find.text(t.pointSeance.arretDepart(page: '12')),
-        findsOneWidget,
-      );
+      expect(find.text(t.pointSeance.arretDepart(page: '12')), findsOneWidget);
       // Une page hors du Coran : la phrase le dit, rien ne part.
       await tester.enterText(_cle('point-seance-page'), '700');
       await tester.tap(
