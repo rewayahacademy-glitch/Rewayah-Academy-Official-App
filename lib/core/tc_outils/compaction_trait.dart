@@ -110,6 +110,13 @@ class TraitEnCours {
   /// une regle metier.
   static const int pointsParPaquetParDefaut = 3;
 
+  /// Plafond de points d'un trait vivant (stylet a 240 evenements par
+  /// seconde) : au-dela, l'appelant le termine et en ouvre un autre.
+  static const int plafondPoints = 1500;
+
+  /// Vrai quand le trait ne peut plus recevoir de point.
+  bool get plein => _points.length >= plafondPoints;
+
   /// L'ancrage du trait.
   final ContentPosition ancrage;
 
