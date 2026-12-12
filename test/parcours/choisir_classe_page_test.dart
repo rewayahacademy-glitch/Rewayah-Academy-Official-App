@@ -17,19 +17,22 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/appairage/service_appairage.dart';
 import 'package:rewayah_academy/core/attente_classe/modele_attente.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-
 import 'package:rewayah_academy/core/offres/port_vitrine.dart';
 import 'package:rewayah_academy/core/offres/vitrine.dart';
 import 'package:rewayah_academy/core/photos/photo_personne.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/widgets/champ_heure.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/page_etape.dart';
 import 'package:rewayah_academy/features/accueil_famille/carte_choisir_classe.dart';
 import 'package:rewayah_academy/features/attente_classe/suivi_attente_page.dart';
+import 'package:rewayah_academy/features/nos_enseignants/port_nos_enseignants.dart';
 import 'package:rewayah_academy/features/nos_enseignants/routes_nos_enseignants.dart';
 import 'package:rewayah_academy/features/parcours_offres/brouillon_vitrine.dart';
 import 'package:rewayah_academy/features/parcours_offres/choisir_classe_page.dart';
@@ -99,6 +102,54 @@ CarteVitrine _cellule(String id, List<int> jours, int heure, {int n = 12}) =>
           CreneauVitrine(jour: j, heure: heure, duree: 60),
       ],
     );
+
+/// Des enseignantes de demonstration pour la capture (aucune photo).
+class _PortProfs implements PortNosEnseignants {
+  final List<EnseignantVitrine> _l = <EnseignantVitrine>[
+    for (final (String, String, String, String) p
+        in <(String, String, String, String)>[
+          ('Aminata', 'D', 'Africa/Dakar', 'francais'),
+          ('Dalila', 'K', 'Africa/Algiers', 'ar'),
+          ('Khadija', 'M', 'Europe/Brussels', 'francais'),
+          ('Salma', 'B', 'Africa/Casablanca', 'ar'),
+          ('Yasmine', 'T', 'Europe/Paris', 'francais'),
+        ])
+      EnseignantVitrine(
+        id: 'demo-${p.$1}',
+        prenom: p.$1,
+        initiale: p.$2,
+        genre: 'female',
+        langues: <String>[p.$4],
+        fuseau: p.$3,
+      ),
+  ];
+
+  @override
+  Future<PageCurseur<EnseignantVitrine>> lister({
+    String? recherche,
+    String? genre,
+    String? langue,
+    List<String>? fuseaux,
+    String? curseur,
+    int taille = taillePageVitrine,
+  }) async => PageCurseur<EnseignantVitrine>(
+    lignes: genre == 'male' ? const <EnseignantVitrine>[] : _l,
+    total: 577,
+    suivant: null,
+    taille: taille,
+  );
+
+  @override
+  Future<ValeursFiltresVitrine> filtres() async => const ValeursFiltresVitrine(
+    total: 577,
+    genres: <String>['female', 'male'],
+    langues: <String>['francais', 'ar'],
+    fuseaux: <String>['Africa/Dakar', 'Europe/Paris'],
+  );
+
+  @override
+  Future<FicheEnseignantVitrine?> fiche(String id) async => null;
+}
 
 /// Un port de test : des places fixees, les appels notes.
 class _Port implements PortVitrine {
@@ -198,6 +249,7 @@ Widget _ecran({
   double echelle = 1,
   TextDirection? direction,
   ThemeMode themeMode = ThemeMode.light,
+  bool vraieListe = false,
 }) => hoteRoutant(
   depart: '/c',
   echelle: echelle,
@@ -209,25 +261,47 @@ Widget _ecran({
     horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
     elevesDuFoyerProvider.overrideWith((Ref _) async => _eleves),
     photoPersonneProvider.overrideWith((Ref _, String _) async => null),
+    if (vraieListe) ...<Override>[
+      portNosEnseignantsProvider.overrideWithValue(_PortProfs()),
+      sourceSessionProvider.overrideWithValue(
+        FausseSourceSession(
+          const SessionState(
+            resolue: true,
+            role: AppRole.guardian,
+            profileId: 'moi',
+            accountStatus: AccountStatus.active,
+            lectureProfil: LectureProfil.presente,
+          ),
+        ),
+      ),
+      serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+    ],
     surchargeTarifs(),
   ],
   routes: <RouteBase>[
     // LIEN-NOS-ENSEIGNANTS : la page « Nos enseignants », remplacee par un
     // repere qui dit le genre recu (le vrai ecran a ses propres tests).
-    GoRoute(
-      path: RoutesNosEnseignants.liste,
-      builder: (BuildContext context, GoRouterState e) => Scaffold(
-        body: Column(
-          children: <Widget>[
-            Text('nos-enseignants|${e.uri.queryParameters['genre']}'),
-            TextButton(
-              onPressed: () => GoRouter.of(context).pop(),
-              child: const Text('retour-liste'),
-            ),
-          ],
+    if (vraieListe)
+      ...routesNosEnseignants(
+        chemin: RoutesNosEnseignants.liste,
+        cheminAbsolu: RoutesNosEnseignants.liste,
+        retour: Routes.tuteurAccueil,
+      )
+    else
+      GoRoute(
+        path: RoutesNosEnseignants.liste,
+        builder: (BuildContext context, GoRouterState e) => Scaffold(
+          body: Column(
+            children: <Widget>[
+              Text('nos-enseignants|${e.uri.queryParameters['genre']}'),
+              TextButton(
+                onPressed: () => GoRouter.of(context).pop(),
+                child: const Text('retour-liste'),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
     GoRoute(
       path: '${Routes.tuteurAttente}/:demandeId',
       builder: (BuildContext context, GoRouterState e) => SuiviAttentePage(
@@ -926,6 +1000,39 @@ void main() {
       });
     },
   );
+
+  // Captures du lot LIEN-NOS-ENSEIGNANTS (CAPTURE_DIR=docs/current/captures/
+  // E2E/LIEN-NOS-ENSEIGNANTS) : la carte choisie avant (texte) et apres (lien),
+  // puis la liste ouverte par-dessus, filtree sur le genre de la classe.
+  group('Capture : LIEN-NOS-ENSEIGNANTS', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    for (final (double, double) v in <(double, double)>[
+      (390, 844),
+      (1280, 800),
+    ]) {
+      final String n = '${v.$1.toInt()}x${v.$2.toInt()}';
+      testWidgets('lien $n', (WidgetTester tester) async {
+        masquerRubanDebug();
+        _vue(tester, v.$1, v.$2);
+        await tester.pumpWidget(_ecran(port: _Port(), vraieListe: true));
+        await _versPlaces(tester);
+        debugPrint(
+          'PNG ${await capturerVue(tester, 'LIEN-NOS-ENSEIGNANTS/avant_carte_non_choisie_$n')}',
+        );
+        await _toucher(tester, find.byKey(const ValueKey<String>('carte-k-a')));
+        debugPrint(
+          'PNG ${await capturerVue(tester, 'LIEN-NOS-ENSEIGNANTS/apres_carte_choisie_$n')}',
+        );
+        await _toucher(
+          tester,
+          find.byKey(const ValueKey<String>('carte-lien-enseignants-k-a')),
+        );
+        debugPrint(
+          'PNG ${await capturerVue(tester, 'LIEN-NOS-ENSEIGNANTS/liste_ouverte_filtree_$n')}',
+        );
+      });
+    }
+  });
 
   // Captures du lot PARCOURS-DEMANDE-CRENEAU (CAPTURE_DIR=docs/current/captures/
   // E2E/DEMANDE-CRENEAU) : la barre d'action fixe avec 100 places, les jours
