@@ -163,12 +163,22 @@ pancarte de Praxis incluse ; #896 est à fermer).
    Il devient une carte compacte (420 px au plus), centrée en haut, contenu sur une ligne, sans vide.
 10. « C'est à vous de réciter » : **un** son court et **un** effet visuel bref à l'arrivée de l'état, puis plus rien
     (directeur 12/12 : « pas des effets continus, pour permettre la concentration ; ça doit juste servir à signaler »).
-11. Vignettes (enseignant, élèves) : aujourd'hui on ne peut ni les déplacer ni les replier, et elles se posent sur le
-    support. Elles se déplacent au doigt (aimantées aux coins), s'effacent avec l'île quand on lit, reviennent au toucher.
+11. Vignettes (enseignant, élèves) : **correction du pilote, qui avait dit à tort qu'on ne pouvait pas les déplacer.** Le
+    code le permet déjà (`VignetteAimantee`, `telephone_plein_ecran.dart:1988`, aimantée aux coins ; rangement en la
+    glissant hors du bord, languette `:2020`), et elle s'efface après 3 s avec la barre (`CommandesMasquables`, `:1368`).
+    Personne ne le sait : rien ne le montre. À faire : rendre le geste visible (poignée sur la vignette, au premier usage
+    une indication brève, une seule fois) ; à l'ouverture, vignette et loupe ne couvrent jamais l'en-tête de la sourate.
     Le directeur y voit la raison pour laquelle une élève n'aime pas le support partagé. **Aucun nom d'élève dans le dépôt.**
-12. Tuteur en visite : la barre de visite (temps restant, visites restantes, chrono) existe dans le code
-    (`tc_observation_ui/compteur_visite.dart`, page `entree_observation_page.dart`) mais la première capture passait par
-    `/salle` et ne la montrait pas. Captures refaites par le vrai chemin avant toute correction.
+12. Tuteur en visite (vrai chemin, `entree_observation_page.dart`) : la barre de visite **est là** (décompte, jaune sous
+    30 s, « 1/2 visite restante »). Mais le Coran présenté n'apparaît **jamais** : `entree_observation_page.dart:961-980`
+    ne fournit pas `supportPartage` à `PanneauObservationTuteur` (`:56`, « null = pas encore branché »). Le parent voit un
+    cadre vide « Le support partagé par l'enseignant s'affiche ici ». À brancher sur le même flux que l'élève.
+    À vérifier : l'écran « visite terminée » dit « Il vous reste 2 visites » quand une visite sur deux a été utilisée.
+13. Bandeau d'état pleine largeur : cause `telephone_plein_ecran.dart:652-654` et `:1319-1326` (`ZoneChrono` reçoit la
+    largeur entière, sans plafond) ; seule la salle de l'enseignant sur ordinateur le plafonne (`salle_ordinateur.dart:1675`).
+    Corriger dans `ZoneChrono`, une fois, pour tous les rôles.
+14. Son : « À vous de réciter » joue déjà une fois le signal de l'appel (`seance_vivante.dart:269`, `signal_rappel*.dart`).
+    Manque seulement l'effet visuel bref à l'arrivée (une impulsion, puis plus rien).
 - Constaté absent du code : pas de main levée côté élève, pas de menu « Plus » chez l'élève. Ne pas inventer sans ordre.
 
 ### Lots en cours au 12/12 soir
