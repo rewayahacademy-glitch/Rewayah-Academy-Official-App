@@ -28,6 +28,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/bouton_icone.dart';
+import '../../core/widgets/bouton_outil.dart';
 import '../../core/widgets/champ_recherche.dart';
 import '../../core/widgets/couverture_support.dart';
 import '../../core/widgets/empty_state.dart';
@@ -101,6 +102,23 @@ SupportBibliotheque? dernierDocument(List<SupportBibliotheque> supports) {
   return null;
 }
 
+/// SALLE-BIBLIOTHEQUE (directeur, 12/12/2026) : une action discrete du
+/// document ouvert (« Cacher la page », « Ranger »), posee juste sous lui.
+@immutable
+class ActionDocument {
+  const ActionDocument({
+    required this.icone,
+    required this.libelle,
+    required this.onPress,
+    this.cle,
+  });
+
+  final AppIcon icone;
+  final String libelle;
+  final VoidCallback onPress;
+  final Key? cle;
+}
+
 /// L'etat de la lecture de la Bibliotheque.
 enum EtatEtagere { pret, chargement, erreur, horsLigne }
 
@@ -113,9 +131,19 @@ class EtagereSupports extends StatefulWidget {
     this.onReessayer,
     this.onFermer,
     this.entete = const <Widget>[],
+    this.idOuvert,
+    this.actionsOuvert = const <ActionDocument>[],
     this.cle,
     super.key,
   });
+
+  /// SALLE-BIBLIOTHEQUE : le document ouvert par l'enseignant, marque comme
+  /// actif ; lui seul porte [actionsOuvert] sous lui. `null` : rien d'ouvert,
+  /// aucune action, et la phrase d'aide reste.
+  final String? idOuvert;
+
+  /// Les actions du document ouvert, deux par rangee.
+  final List<ActionDocument> actionsOuvert;
 
   final List<SupportBibliotheque> supports;
   final EtatEtagere etat;
@@ -167,11 +195,13 @@ class _EtatEtagere extends State<EtagereSupports> {
   Widget build(BuildContext context) => ListView(
     key: widget.cle,
     children: <Widget>[
-      ...widget.entete,
+      // SALLE-BIBLIOTHEQUE : le titre d'un panneau s'ecrit en haut, avec sa
+      // croix ; ce qui s'y ajoute (tiroir du telephone) vient apres.
       if (widget.onFermer case final VoidCallback fermer) ...<Widget>[
         _Languette(onFermer: fermer),
         Ecart.vLg,
       ],
+      ...widget.entete,
       ..._etagere(context),
     ],
   );
@@ -226,12 +256,24 @@ class _EtatEtagere extends State<EtagereSupports> {
     final bool recherche =
         _rechercheOuverte ||
         widget.supports.length > EtagereSupports.seuilRecherche;
-    final SupportBibliotheque? dernier = dernierDocument(widget.supports);
+    SupportBibliotheque? ouvert;
+    for (final SupportBibliotheque s in widget.supports) {
+      if (s.id == widget.idOuvert && s.onOuvrir != null) ouvert = s;
+    }
+    final SupportBibliotheque? dernier =
+        ouvert ?? dernierDocument(widget.supports);
     final List<SupportBibliotheque> visibles = _visibles(dernier);
     return <Widget>[
       if (dernier != null)
         if (dernier.onOuvrir case final VoidCallback ouvrir) ...<Widget>[
-          _Dernier(support: dernier, onOuvrir: ouvrir),
+          _Dernier(
+            support: dernier,
+            onOuvrir: ouvrir,
+            actif: ouvert != null,
+            actions: ouvert == null
+                ? const <ActionDocument>[]
+                : widget.actionsOuvert,
+          ),
           Ecart.vXl,
         ],
       // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : plus de filtres
@@ -241,12 +283,15 @@ class _EtatEtagere extends State<EtagereSupports> {
       Row(
         children: <Widget>[
           Expanded(
-            child: Text(
-              t.salle.etagere.intro,
-              style: palette.inkMuted.applyTo(
-                textes.bodySmall ?? const TextStyle(),
-              ),
-            ),
+            // La phrase d'aide ne reste que si rien n'est ouvert.
+            child: ouvert != null
+                ? const SizedBox.shrink()
+                : Text(
+                    t.salle.etagere.intro,
+                    style: palette.inkMuted.applyTo(
+                      textes.bodySmall ?? const TextStyle(),
+                    ),
+                  ),
           ),
           if (widget.supports.length <= EtagereSupports.seuilRecherche)
             BoutonIcone(
@@ -496,10 +541,19 @@ class _Legende extends StatelessWidget {
 /// : Coran », la page ou la classe s'est arretee ; marque « En cours » quand
 /// la classe le voit. Il se touche tout entier.
 class _Dernier extends StatelessWidget {
-  const _Dernier({required this.support, required this.onOuvrir});
+  const _Dernier({
+    required this.support,
+    required this.onOuvrir,
+    this.actif = false,
+    this.actions = const <ActionDocument>[],
+  });
 
   final SupportBibliotheque support;
   final VoidCallback onOuvrir;
+
+  /// Le document ouvert : marque par un aplat doux, ses actions dessous.
+  final bool actif;
+  final List<ActionDocument> actions;
 
   /// La cle du dernier document.
   static const Key cle = ValueKey<String>('bibliotheque-dernier');
@@ -512,7 +566,7 @@ class _Dernier extends StatelessWidget {
     // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : plus de bouton « Ouvrir »
     // ni de titre habille en bouton ; toucher le document l'ouvre et le
     // partage, une seule action.
-    return Pressable(
+    final Widget document = Pressable(
       key: ValueKey<String>('bibliotheque-ouvrir-${support.id}'),
       onPress: onOuvrir,
       libelleSemantique: t.salle.etagere.ouvrirSemantique(
@@ -521,6 +575,44 @@ class _Dernier extends StatelessWidget {
       ),
       arrondiFocus: AppRadius.arrondiXs,
       child: ExcludeSemantics(child: _corps(context, palette, textes, page)),
+    );
+    if (!actif) return document;
+    // SALLE-BIBLIOTHEQUE : le document ouvert est un aplat doux (pas une
+    // barre sur un cote) ; ses actions, deux par rangee, occupent la largeur
+    // de la colonne du nom, du bord de la couverture au bord de la ligne.
+    return DecoratedBox(
+      key: const ValueKey<String>('bibliotheque-ouvert'),
+      decoration: palette.washAccent.decoration(
+        borderRadius: AppRadius.arrondiMd,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            document,
+            for (int i = 0; i < actions.length; i += 2)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: Row(
+                  spacing: AppSpacing.sm,
+                  children: <Widget>[
+                    for (final ActionDocument a in actions.skip(i).take(2))
+                      Expanded(
+                        child: BoutonOutil(
+                          key: a.cle,
+                          icone: a.icone,
+                          libelle: a.libelle,
+                          forme: FormeBoutonOutil.pilule,
+                          onPress: a.onPress,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -562,7 +654,9 @@ class _Dernier extends StatelessWidget {
                   ),
                 ),
               Text(
-                t.salle.etagere.dernierTitre(titre: support.titre),
+                actif
+                    ? support.titre
+                    : t.salle.etagere.dernierTitre(titre: support.titre),
                 style: palette.inkStrong.applyTo(
                   textes.titleSmall ?? const TextStyle(),
                 ),

@@ -19,6 +19,13 @@ enum FormeBoutonOutil {
   /// d'outils, actions d'une ligne d'eleve). Retenue, elle prend l'aplat doux
   /// de l'accent.
   tuile,
+
+  /// SALLE-BIBLIOTHEQUE (directeur, 12/12/2026) : une pilule tonale pleine
+  /// largeur, l'icone a gauche et le mot court a sa suite, sans contour : les
+  /// actions discretes d'un document (« Cacher la page », « Ranger »). Fond
+  /// `surfaceRaised`, `surfaceOverlay` au survol, `surfaceSunken` au doigt
+  /// pose ; le libelle est toujours visible. Se pose dans un `Expanded`.
+  pilule,
 }
 
 /// Le bouton d'outil du produit : une icone, son libelle dessous, un etat
@@ -97,6 +104,9 @@ class BoutonOutil extends StatelessWidget {
     final AppMetriques metriques = AppMetriques.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final bool tuile = forme == FormeBoutonOutil.tuile;
+    if (forme == FormeBoutonOutil.pilule) {
+      return _pilule(context, palette, textes);
+    }
     final double taille =
         tailleIcone ?? (metriques.estEnfant ? AppSpacing.xxxl : AppSpacing.xxl);
 
@@ -201,5 +211,64 @@ class BoutonOutil extends StatelessWidget {
     return infobulle
         ? Tooltip(message: libelle, excludeFromSemantics: true, child: bouton)
         : bouton;
+  }
+
+  /// La pilule tonale ([FormeBoutonOutil.pilule]) : 40 de haut, icone et mot
+  /// centres ensemble, aucun contour ; l'etat se lit par le fond.
+  Widget _pilule(BuildContext context, AppPalette palette, TextTheme textes) {
+    final TextStyle style = palette.inkStrong.applyTo(
+      textes.labelMedium ?? const TextStyle(),
+    );
+    return Pressable.selon(
+      libelleSemantique: libelle,
+      arrondiFocus: AppRadius.arrondiFull,
+      onPress: onPress,
+      focusNode: focusNode,
+      constructeur: (BuildContext contexte, EtatPression etat) =>
+          ExcludeSemantics(
+            child: Center(
+              heightFactor: 1,
+              child: DecoratedBox(
+                decoration:
+                    (etat.presse
+                            ? palette.surfaceSunken
+                            : etat.survole
+                            ? palette.surfaceOverlay
+                            : palette.surfaceRaised)
+                        .decoration(borderRadius: AppRadius.arrondiFull),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: AppSpacing.section,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: AppSpacing.sm,
+                      children: <Widget>[
+                        IconTheme(
+                          data: palette.inkAccent.asIconTheme(
+                            size: AppSpacing.lg,
+                          ),
+                          child: Icon(icone.resoudre(selectionne: false)),
+                        ),
+                        Flexible(
+                          child: Text(
+                            libelle,
+                            maxLines: lignesLibelle,
+                            overflow: TextOverflow.ellipsis,
+                            style: style,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+    );
   }
 }

@@ -447,7 +447,10 @@
       "classeVoit": "La classe voit la page {page}.",
       "ouvrir": "Ouvrir",
       "ouvrirSemantique": "Ouvrir {titre} et le partager avec la classe, à la page {page}",
-      "enCours": "En cours"
+      "enCours": "En cours",
+      "cacherPage": "Cacher la page",
+      "montrerPage": "Montrer la page",
+      "rangerDocument": "Ranger"
     },
     "partage": {
       "pourMoiSeul": "Vous seul voyez la page",

@@ -454,7 +454,8 @@ extension on ZoneSupport {
           final AppPalette palette = AppPalette.of(contexte);
           return DecoratedBox(
             key: const ValueKey<String>('zone-support'),
-            decoration: palette.surfaceSunken
+            // SALLE-BIBLIOTHEQUE : la carte de la page est la plus claire.
+            decoration: palette.surfaceRaised
                 .decoration(borderRadius: AppRadius.arrondiLg)
                 .copyWith(boxShadow: AppElevation.niveau1(palette.ombre)),
             child: ClipRRect(

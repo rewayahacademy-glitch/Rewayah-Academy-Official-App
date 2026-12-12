@@ -412,7 +412,7 @@ void main() {
           expect(
             find.descendant(
               of: ranger,
-              matching: find.text(t.salle.seance.rangement.rangerSupport),
+              matching: find.text(t.salle.etagere.rangerDocument),
             ),
             findsOneWidget,
           );
