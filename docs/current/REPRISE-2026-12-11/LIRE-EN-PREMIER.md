@@ -126,3 +126,92 @@ pancarte de Praxis incluse ; #896 est à fermer).
 - Le changement de caméra n'avait été pensé par personne : le directeur l'a signalé exprès en dernier.
 - Le bouton fixe du parcours de demande, déjà demandé à une session précédente, avait été perdu.
 - Les onglets de la famille : la consigne du pilote disait à tort que Messages était déjà une branche ; ce changement passe au lot du routeur, après #902.
+
+## 6. Soir du 12/12/2026 : état, décisions, lots ouverts (le directeur dort ; le pilote arbitre seul)
+
+### Ce qui est faux, bloqué ou non prouvé
+- **FAUX, corrigé le 12/12 au matin : le pilote peut fusionner.** Le garde-fou (`.claude/hooks/garde.py`, `verifier_gh`)
+  permet au pilote, depuis le 30/11, de passer une PR en prête puis de la fusionner par `gh api`, **à condition que
+  l'adresse de la PR soit écrite en clair** dans la commande (le dépôt et le numéro, sans variable). Le pilote avait
+  écrit l'adresse dans une variable shell : le garde-fou l'a refusée, et le pilote a conclu à tort que la fusion était
+  fermée (seul l'outil MCP de fusion répond 403). Même règle pour `git push` : nom de branche en clair, jamais `HEAD`,
+  ni variable, ni boucle.
+- Les photos de « Nos enseignants » ne sont prouvées qu'en base (577 photos retrouvées, politique posée), pas à l'écran.
+
+### Décisions du directeur (12/12, soir)
+| Sujet | Décision |
+| :-- | :-- |
+| Onglets de la famille | Déjà validés (« validée il y a deux mois ») : Accueil · Messages · Suivi · Compte, Foyer dans Compte (cercle Compte allumé). En code. |
+| Bibliothèque de la salle | Titre « Bibliothèque » et sa croix **en haut**, au style du panneau « Élèves ». Liste prévue pour des centaines de documents. Seul le document ouvert porte, sous lui, ses actions ; rien d'ouvert, aucune action. Boutons « de 2026 » : deux pilules sans contour, fond tonal, icône simple + mot, qui prennent ensemble la largeur du nom du document. La pilule « La classe voit la page N \| Cacher » disparaît de la page. |
+| Contraste de la salle | La page du document est la plus claire de l'écran ; panneaux et fond un ton en dessous. |
+| Thème de la page | Côté enseignant, six endroits forçaient la page en clair ; côté élève elle suit le thème. Règle unique (décision du pilote) : la page suit le thème de la personne, un ton plus clair que ce qui l'entoure, encre lisible. |
+| Nos enseignants | Photos (migration `20261212100000` installée le 12/12), drapeau et pays **dans la liste** (amende la décision des drapeaux du 03/12, amendement écrit), pied « ‹ · 51–100 sur 577 · › », retour en haut au changement de page, infos **à droite** de la photo (« trop moche » sous la photo). |
+| Où montrer « Nos enseignants » | Décision du pilote : après le choix du créneau, avant l'envoi. « 12 enseignantes disponibles » sur la carte choisie devient le lien (filtré sur le créneau). On ne choisit pas son enseignant : la page donne de la crédibilité. À coder après la fusion de #909. |
+| Vue de l'élève et du tuteur en visite | Jamais montrée avant le 12/12 (« plus de 50 fois » demandée). Captures faites : branche `claude/salle-vue-eleve`, `docs/current/captures/E2E/SALLE-VUE-ELEVE/` (41 images + `LIRE.md`). Toute étude des interactions de la salle couvre désormais **élève, enseignant et tuteur en visite**. |
+
+### Lot SALLE-ELEVE (décisions du pilote sur les défauts constatés ; à lancer après le lot de la bibliothèque, mêmes fichiers)
+1. Le tuteur en visite voit ce que voit l'élève (le document présenté), sans rien pouvoir toucher que « Quitter ».
+2. **ANNULÉ (directeur, 12/12 : « ça fait près de 200 fois que je l'interdis »).** Le pilote avait écrit que la page
+   descendrait sous un bandeau : c'est contraire au §3 « Salle, un seul corps ». **La page du support reste bord à bord,
+   elle n'est jamais poussée ni réduite verticalement**, par rien. Seule la barre normale, qui se déplie à l'horizontale,
+   a sa place. Ce qui doit absolument s'afficher sur la page s'affiche par-dessus et se cache aussitôt.
+3. Sur ordinateur, la barre et ses bandeaux **restent où ils sont** (le directeur : « elle est bien placée, côté gauche ou
+   côté droit ») : ne pas la redessiner ni la déplacer. On corrige seulement l'étirement (la largeur suit le contenu,
+   jamais toute la largeur). Le travail est sur **téléphone** : corriger et ajouter les informations manquantes.
+4. « À vous de réciter » porte le bouton « Ouvrir mon micro ».
+5. L'élève se voit (« Vous ») et voit ses camarades : vignette de l'enseignant et la sienne, camarades en avatars avec l'état
+   de leur micro ; la colonne gauche vide à 1280 est occupée par eux.
+6. Le trait de l'enseignant est visible (encre du thème, plus épaisse), dans les deux thèmes.
+7. « Visite de contrôle possible » disparaît pendant la pause ; la capsule repliée garde une poignée visible.
+8. Interface guidée : quasi identique au mode standard aujourd'hui (seule la caméra disparaît). À reprendre avec la
+   maquette de l'interface guidée, après 1 à 7.
+9. Sur ordinateur, le bandeau d'état (« C'est à vous de réciter », appel, pause) prenait toute la largeur avec son contenu
+   tassé à gauche : **interdit dans toute l'application** (deux mois pour corriger les rectangles étirés, directeur 12/12).
+   Correction : la largeur suit le contenu, **à sa place actuelle** (pas de carte centrée, rien ne bouge).
+10. « C'est à vous de réciter » : **un** son court et **un** effet visuel bref à l'arrivée de l'état, puis plus rien
+    (directeur 12/12 : « pas des effets continus, pour permettre la concentration ; ça doit juste servir à signaler »).
+11. Vignettes (enseignant, élèves) : **correction du pilote, qui avait dit à tort qu'on ne pouvait pas les déplacer.** Le
+    code le permet déjà (`VignetteAimantee`, `telephone_plein_ecran.dart:1988`, aimantée aux coins ; rangement en la
+    glissant hors du bord, languette `:2020`), et elle s'efface après 3 s avec la barre (`CommandesMasquables`, `:1368`).
+    Personne ne le sait : rien ne le montre. À faire : rendre le geste visible (poignée sur la vignette, au premier usage
+    une indication brève, une seule fois) ; à l'ouverture, vignette et loupe ne couvrent jamais l'en-tête de la sourate.
+    Le directeur y voit la raison pour laquelle une élève n'aime pas le support partagé. **Aucun nom d'élève dans le dépôt.**
+12. Tuteur en visite (vrai chemin, `entree_observation_page.dart`) : la barre de visite **est là** (décompte, jaune sous
+    30 s, « 1/2 visite restante »). Mais le Coran présenté n'apparaît **jamais** : `entree_observation_page.dart:961-980`
+    ne fournit pas `supportPartage` à `PanneauObservationTuteur` (`:56`, « null = pas encore branché »). Le parent voit un
+    cadre vide « Le support partagé par l'enseignant s'affiche ici ». À brancher sur le même flux que l'élève.
+    À vérifier : l'écran « visite terminée » dit « Il vous reste 2 visites » quand une visite sur deux a été utilisée.
+13. Bandeau d'état pleine largeur : cause `telephone_plein_ecran.dart:652-654` et `:1319-1326` (`ZoneChrono` reçoit la
+    largeur entière, sans plafond) ; seule la salle de l'enseignant sur ordinateur le plafonne (`salle_ordinateur.dart:1675`).
+    Corriger dans `ZoneChrono`, une fois, pour tous les rôles.
+14. Son : « À vous de réciter » joue déjà une fois le signal de l'appel (`seance_vivante.dart:269`, `signal_rappel*.dart`).
+    Manque seulement l'effet visuel bref à l'arrivée (une impulsion, puis plus rien).
+- Constaté absent du code : pas de main levée côté élève, pas de menu « Plus » chez l'élève. Ne pas inventer sans ordre.
+
+### Défaut partagé trouvé le 12/12 (à traiter liste par liste, avec captures)
+- `_LigneDense` de `lib/core/widgets/data_collection.dart` pose la légende **sous la photo**, sur toute la largeur, pour
+  toutes les listes à portrait (le directeur : « trop moche »). #911 ajoute le paramètre `legendeSousLeNom` et ne
+  l'active que pour « Nos enseignants ». Les autres listes de la famille et de l'enseignant qui ont un portrait doivent
+  passer au même réglage, après captures avant/après.
+
+### Constats ouverts (à vérifier avant de coder)
+- **Thème de la page du Coran.** Le directeur voit le Coran suivre le thème côté élève et pas côté enseignant. Sur
+  ordinateur, les captures de #914 montrent la page forcée en clair **pour les deux** rôles. L'écart vient sans doute du
+  téléphone (`telephone_plein_ecran.dart`, chemin de l'élève). À capturer côté élève sur téléphone en sombre avant de
+  décider ; règle visée inchangée : une seule règle pour tous les rôles.
+- **Retour depuis un fil ouvert sur la page d'une classe** (famille) : « Écrire à … » fait `go` vers le fil
+  (`entree_messages_contexte.dart:327`) ; le retour ne ramène pas à la classe (défaut antérieur à #913, constaté le 12/12).
+  Loi du retour : revenir d'où l'on vient. À corriger avec le contrat de navigation.
+
+### Lots en cours au 12/12 soir
+- ONGLETS-FAMILLE : PR #913 ; SALLE-BIBLIOTHEQUE : PR #914 (contient #910) ; LIEN-NOS-ENSEIGNANTS : branche `claude/lien-nos-enseignants` (contient #909 et #911) ; ; SALLE-BIBLIOTHEQUE (`claude/salle-bibliotheque`, contient #910) ;
+  #911 NOS-ENSEIGNANTS-PHOTOS.
+
+### Dérapages du 12/12 (à ne pas répéter)
+- Le pilote a redemandé la validation d'une barre déjà validée.
+- Le pilote a étudié la salle côté enseignant seulement, jamais côté élève ni tuteur.
+- Le pilote a décidé que la page du Coran descendrait sous un bandeau, et a redessiné la barre de l'ordinateur (carte
+  centrée) : deux décisions contraires à ce fichier (§3) et aux ordres répétés du directeur. Avant toute décision sur la
+  salle, relire le §3 « Salle, un seul corps » ; ne rien déplacer sans son ordre (DECISION-ANTI-GENERIQUE-2026-12-03).
+- Des agents ont commité `pubspec.lock` deux fois (#905, #911) : le pilote vérifie `git diff origin/main --stat -- pubspec.lock` avant toute PR.
+- Le disque de la machine s'est rempli (worktrees anciens) : le pilote retire les worktrees fusionnés et propres.
