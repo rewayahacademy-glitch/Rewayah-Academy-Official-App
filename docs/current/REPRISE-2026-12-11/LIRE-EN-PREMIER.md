@@ -185,8 +185,14 @@ pancarte de Praxis incluse ; #896 est à fermer).
     Manque seulement l'effet visuel bref à l'arrivée (une impulsion, puis plus rien).
 - Constaté absent du code : pas de main levée côté élève, pas de menu « Plus » chez l'élève. Ne pas inventer sans ordre.
 
+### Défaut partagé trouvé le 12/12 (à traiter liste par liste, avec captures)
+- `_LigneDense` de `lib/core/widgets/data_collection.dart` pose la légende **sous la photo**, sur toute la largeur, pour
+  toutes les listes à portrait (le directeur : « trop moche »). #911 ajoute le paramètre `legendeSousLeNom` et ne
+  l'active que pour « Nos enseignants ». Les autres listes de la famille et de l'enseignant qui ont un portrait doivent
+  passer au même réglage, après captures avant/après.
+
 ### Lots en cours au 12/12 soir
-- ONGLETS-FAMILLE (branche `claude/onglets-famille`) ; SALLE-BIBLIOTHEQUE (`claude/salle-bibliotheque`, contient #910) ;
+- ONGLETS-FAMILLE : PR #913 ; ; SALLE-BIBLIOTHEQUE (`claude/salle-bibliotheque`, contient #910) ;
   #911 NOS-ENSEIGNANTS-PHOTOS.
 
 ### Dérapages du 12/12 (à ne pas répéter)
