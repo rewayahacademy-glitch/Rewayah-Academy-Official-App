@@ -27,11 +27,12 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_groupe/concierge_seance.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/tc_horloge/emplacement_entree.dart';
-import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/video/pre_vol.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
+import 'package:rewayah_academy/core/widgets/carte_groupee.dart'
+    show FiletCarte;
 import 'package:rewayah_academy/core/widgets/halo_lumiere.dart';
 import 'package:rewayah_academy/core/widgets/pastille_etat_seance.dart';
 import 'package:rewayah_academy/core/widgets/point_rappel.dart';
@@ -1989,8 +1990,12 @@ void main() {
   // enseignants » a son emplacement dans « Ma journee », toujours rendu ;
   // jamais un cinquieme bloc, jamais dans « Alertes utiles ».
   group('COM-F-b : l emplacement Communaute, quatre blocs au plus', () {
-    Finder colonneDe(Finder entree) =>
-        find.ancestor(of: entree, matching: find.byType(Column)).first;
+    // ECARTS-MAQUETTES : l'entree est dans la carte de « Ma journee » ; le bloc
+    // est la colonne portant la cle `journee-ma-journee`.
+    Finder colonneDe(Finder entree) => find.ancestor(
+      of: entree,
+      matching: find.byKey(const ValueKey<String>('journee-ma-journee')),
+    );
 
     void verifier(WidgetTester tester) {
       final Finder entree = find.byType(EntreeCommunaute);
@@ -2087,9 +2092,10 @@ void main() {
         findsOneWidget,
       );
       final EntreeCommunaute widget = tester.widget<EntreeCommunaute>(entree);
-      expect(widget.ecartAvant, same(Ecart.vMd));
+      // Le filet de la carte (separateur) precede la ligne.
+      expect(widget.ecartAvant, isNotNull);
       expect(
-        find.descendant(of: entree, matching: find.byWidget(Ecart.vMd)),
+        find.descendant(of: entree, matching: find.byType(FiletCarte)),
         findsOneWidget,
       );
     });
