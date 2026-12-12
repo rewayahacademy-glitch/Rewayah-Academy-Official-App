@@ -640,6 +640,28 @@ void main() {
       },
     );
 
+    testWidgets('changer de page remonte en haut de la liste', (
+      WidgetTester tester,
+    ) async {
+      final _FauxPort port = _FauxPort(taille: 2);
+      await _monterListe(tester, port, taille: const Size(390, 420));
+      final ScrollableState defile = tester.state<ScrollableState>(
+        find.byType(Scrollable).first,
+      );
+      defile.position.jumpTo(defile.position.maxScrollExtent);
+      await tester.pump();
+      expect(defile.position.pixels, greaterThan(0));
+      await tester.tap(find.byKey(const ValueKey<String>('nav-suivant')));
+      await stabiliser(tester);
+      expect(
+        tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .pixels,
+        0,
+      );
+    });
+
     testWidgets('la suite en echec : la phrase et « Reessayer »', (
       WidgetTester tester,
     ) async {

@@ -175,6 +175,7 @@ class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
         _indexPage = index;
         _suiteEnCours = false;
       });
+      _remonter();
     } on Object {
       if (!mounted || _suiteDe != requete) return;
       setState(() {
@@ -404,6 +405,15 @@ class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
     );
   }
 
+  /// Au changement de page, la liste remonte en haut : le defileur de la page
+  /// (celui que la collection lit), sans nouveau cadre de defilement.
+  void _remonter() {
+    final ScrollController? c = PrimaryScrollController.maybeOf(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (c != null && c.hasClients) c.jumpTo(0);
+    });
+  }
+
   /// Le pied : « Precedents », la tranche, « Suivants » ; un bouton sans page
   /// n'est pas rendu.
   Widget _pied(
@@ -425,12 +435,16 @@ class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
       total: courante.total < fin ? fin : courante.total,
       onPrecedent: index == 0 || _suiteEnCours
           ? null
-          : () => setState(() => _indexPage = index - 1),
+          : () {
+              setState(() => _indexPage = index - 1);
+              _remonter();
+            },
       onSuivant: suivant == null || _suiteEnCours
           ? null
           : () {
               if (_pages.containsKey(index + 1)) {
                 setState(() => _indexPage = index + 1);
+                _remonter();
               } else {
                 unawaited(_chargerSuite(requete, suivant, index + 1));
               }
