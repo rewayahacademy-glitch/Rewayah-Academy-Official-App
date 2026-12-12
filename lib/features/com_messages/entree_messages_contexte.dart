@@ -44,6 +44,7 @@ import '../../core/communications/veille_messages.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_spacing.dart';
@@ -69,6 +70,27 @@ String? cheminMessagesDepuis(String chemin) {
   if (sous(Routes.attente)) return Routes.attenteMessages;
   if (sous(Routes.admin)) return Routes.adminCommunicationsMessages;
   return null;
+}
+
+/// Le parametre d'adresse d'un fil qui dit de quelle page on vient.
+const String parametreRetourFil = 'retour';
+
+/// Ou ramene la fleche de retour d'un fil ouvert depuis une page : la page
+/// d'origine donnee par [parametreRetourFil] sur [adresse], seulement si c'est
+/// un chemin permis ([cheminRetourValide]) du meme espace que le fil (jamais
+/// l'adresse d'un autre role) ; sinon `null`.
+String? retourDuFil(Uri? adresse) {
+  if (adresse == null) return null;
+  final String? valide = cheminRetourValide(
+    adresse.queryParameters[parametreRetourFil],
+  );
+  if (valide == null) return null;
+  final String? espace = cheminMessagesDepuis(adresse.path);
+  if (espace == null ||
+      cheminMessagesDepuis(Uri.parse(valide).path) != espace) {
+    return null;
+  }
+  return valide;
 }
 
 /// Une conversation a ouvrir DANS la page hote, sans la quitter (directeur,
@@ -324,7 +346,19 @@ class _EntreeMessagesContexteState
       ));
       return;
     }
-    GoRouter.of(context).go(chemin);
+    // Loi du retour (directeur, 12/12/2026) : revenir d'ou l'on vient. Le fil
+    // garde son adresse (et l'onglet Messages allume) ; la page d'origine,
+    // lue sur l'adresse de la page hote, voyage dans `retour`.
+    final Uri? origine = adresseRouteurSur(context);
+    final String? valide = cheminRetourValide(origine?.toString());
+    GoRouter.of(context).go(
+      valide == null
+          ? chemin
+          : Uri(
+              path: chemin,
+              queryParameters: <String, String>{parametreRetourFil: valide},
+            ).toString(),
+    );
   }
 
   @override

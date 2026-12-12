@@ -19,6 +19,9 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/badge_non_lu.dart';
 import 'package:rewayah_academy/core/widgets/carte_piece_jointe.dart';
+import 'package:rewayah_academy/core/widgets/entete_page.dart'
+    show DisqueRetour;
+import 'package:rewayah_academy/core/widgets/espace_travail_adaptatif.dart';
 import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/pile_cartes.dart';
@@ -197,6 +200,37 @@ void main() {
         // proprietaire de la page).
         expect(coquille.indexActif, 1);
         expect(coquille.destinations, hasLength(4));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final Size taille in const <Size>[Size(390, 844), Size(1440, 900)]) {
+      testWidgets('${taille.width.toInt()} : du fil ouvert depuis la Classe, '
+          'la fleche de retour ramene a la Classe', (
+        WidgetTester tester,
+      ) async {
+        final GoRouter routeur = await _monter(tester, taille: taille);
+        await _ouvrirLaClasse(tester);
+        await _toucher(
+          tester,
+          _dansEntree(
+            find.text(t.com.messages.entree.ecrireA(nom: 'Sayyida Mariam')),
+          ),
+        );
+        expect(
+          _chemin(routeur),
+          startsWith(Routes.tuteurFilPour('fil-mariam')),
+        );
+        expect(find.byType(FilDiscussion), findsOneWidget);
+        final Finder tel = find.byKey(EspaceTravailAdaptatif.cleRetourListe);
+        await _toucher(
+          tester,
+          tel.evaluate().isNotEmpty
+              ? tel.first
+              : find.byType(DisqueRetour).first,
+        );
+        expect(find.byType(FilDiscussion), findsNothing);
+        expect(find.byType(ClasseTuteurPage), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }

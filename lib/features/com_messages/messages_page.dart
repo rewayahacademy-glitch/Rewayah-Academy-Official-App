@@ -50,6 +50,7 @@ import '../../core/widgets/vue_etat_communication.dart';
 import '../com_vocal/envoi_vocal.dart';
 import '../com_vocal/port_enregistreur_vocal.dart';
 import 'barre_conversation.dart';
+import 'entree_messages_contexte.dart' show retourDuFil;
 import 'fil_contextuel.dart';
 import 'images_du_fil.dart';
 import 'liste_fils.dart';
@@ -148,7 +149,10 @@ class MessagesPage extends StatelessWidget {
   Future<void> _retour(BuildContext context, String chemin) async {
     if (filId == null && await Navigator.of(context).maybePop()) return;
     if (!context.mounted) return;
-    GoRouter.of(context).go(chemin);
+    // Un fil ouvert depuis une page (la Classe) ramene a cette page ; sans
+    // origine (liste des Messages, lien direct), le comportement habituel.
+    final String? origine = retourDuFil(adresseRouteurSur(context));
+    GoRouter.of(context).go(origine ?? chemin);
   }
 
   @override
