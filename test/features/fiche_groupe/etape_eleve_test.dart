@@ -7,7 +7,6 @@ import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/suivi/port_suivi_pedagogique.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
-import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
 import 'package:rewayah_academy/features/fiche_groupe/etape_eleve.dart';
 import 'package:rewayah_academy/features/fiche_groupe/etape_eleve_supabase.dart';
 import 'package:rewayah_academy/features/fiche_groupe/fiche_eleve_enseignant.dart';
@@ -180,19 +179,24 @@ void main() {
         portSuiviPedagogiqueProvider.overrideWithValue(const _SuiviEchec()),
       ],
     );
-    // « Non renseigne » se lit deja sur d'autres lignes de la fiche : on le cherche dans le
-    // groupe qui porte la ligne de l'etape.
-    final Finder groupeEtape = find.ancestor(
-      of: find.text(t.enseignant.eleve.etape),
-      matching: find.byType(GroupeReglages),
-    );
-    expect(
-      find.descendant(
-        of: groupeEtape,
-        matching: find.text(t.enseignant.eleve.nonRenseigne),
-      ),
-      findsOneWidget,
-    );
+    // « Non renseigne » se lit deja sur d'autres lignes de la fiche, et la
+    // carte de l'etape porte maintenant aussi les lignes « Ou il en est » :
+    // on le cherche juste sous le libelle de l'etape (meme ligne).
+    final double yEtape = tester
+        .getTopLeft(find.text(t.enseignant.eleve.etape))
+        .dy;
+    final Iterable<Element> sousEtape = find
+        .text(t.enseignant.eleve.nonRenseigne)
+        .evaluate()
+        .where((Element e) {
+          final double dy =
+              tester
+                  .getTopLeft(find.byElementPredicate((Element x) => x == e))
+                  .dy -
+              yEtape;
+          return dy > 0 && dy < 40;
+        });
+    expect(sousEtape, hasLength(1));
     expect(find.text(t.enseignant.eleve.etapeNonPubliee), findsNothing);
     expect(find.text(t.enseignant.eleve.etapeAttenteEntretien), findsNothing);
   });
