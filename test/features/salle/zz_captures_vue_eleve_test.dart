@@ -266,7 +266,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await monterScene(tester, role: 'student');
-      await tester.tap(find.byKey(CapsuleVideoTelephone.cleDeplier));
+      await tester.tapAt(const Offset(373, 60));
       await _images(tester, const Duration(milliseconds: 700));
       await capturerVue(tester, 'eleve-390-clair-03e-capsule-depliee');
     });
