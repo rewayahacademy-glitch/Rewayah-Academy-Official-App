@@ -1258,7 +1258,11 @@ class _PanneauHoraire extends StatelessWidget {
     return DecoratedBox(
       key: const ValueKey<String>('journee-panneau-horaire'),
       decoration: BoxDecoration(
-        color: palette.surfaceSunken.background,
+        // Clair : la surface enfoncee. Sombre, elle se confond avec la carte :
+        // le fond de la page, plus profond, la distingue nettement.
+        color: Theme.of(context).brightness == Brightness.dark
+            ? palette.surfaceCanvas.background
+            : palette.surfaceSunken.background,
         borderRadius: AppRadius.arrondiSm,
       ),
       child: Padding(
