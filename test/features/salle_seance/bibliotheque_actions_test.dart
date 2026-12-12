@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/coran/service_coran.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
@@ -237,6 +238,58 @@ void main() {
     });
   });
 
+  group('SALLE-BIBLIOTHEQUE : recherche', () {
+    testWidgets('la loupe est sur la ligne du titre et deplie son champ', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, taille: const Size(1280, 800));
+      const Key loupe = ValueKey<String>('bibliotheque-loupe');
+      const Key titre = ValueKey<String>('bibliotheque-languette');
+      const Key fermer = ValueKey<String>('bibliotheque-fermer');
+      expect(
+        tester.getCenter(find.byKey(loupe)).dy,
+        closeTo(tester.getCenter(find.byKey(titre)).dy, 1),
+      );
+      expect(
+        tester.getCenter(find.byKey(loupe)).dx,
+        lessThan(tester.getCenter(find.byKey(fermer)).dx),
+      );
+      await tester.tap(find.byKey(loupe));
+      await tester.pumpAndSettle();
+      final Finder champ = find.byKey(
+        const ValueKey<String>('bibliotheque-recherche'),
+      );
+      expect(champ, findsOneWidget);
+      expect(
+        tester.getCenter(champ).dy,
+        closeTo(tester.getCenter(find.byKey(fermer)).dy, 4),
+      );
+      // Une seule croix a cote du champ : celle du panneau ; celle du champ
+      // n'apparait qu'avec du texte, DANS le champ.
+      expect(
+        find.byKey(const ValueKey<String>('bibliotheque-loupe')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('salle-panneau-bibliotheque')),
+          matching: find.byIcon(AppIcons.fermer.repos),
+        ),
+        findsOneWidget,
+      );
+      final Finder effacer = find.descendant(
+        of: find.byType(TextField),
+        matching: find.byIcon(AppIcons.effacer.repos),
+      );
+      expect(effacer, findsNothing);
+      // L'indication tient sur une ligne : le champ fait 48 de haut.
+      expect(tester.getSize(champ).height, lessThanOrEqualTo(48));
+      await tester.enterText(champ, 'lettres');
+      await tester.pumpAndSettle();
+      expect(effacer, findsOneWidget);
+    });
+  });
+
   group('SALLE-BIBLIOTHEQUE : la page, la plus claire', () {
     for (final ThemeMode theme in <ThemeMode>[
       ThemeMode.light,
@@ -322,6 +375,22 @@ void main() {
         taille: const Size(1440, 900),
         theme: ThemeMode.light,
       );
+    });
+    testWidgets('1280 clair, recherche depliee', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        taille: const Size(1280, 800),
+        theme: ThemeMode.light,
+      );
+      await tester.tap(
+        find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('bibliotheque-loupe')),
+      );
+      await tester.pumpAndSettle();
+      await capturerVue(tester, 'apres-recherche-depliee-1280');
     });
     testWidgets('1280 clair, rien d ouvert', (WidgetTester tester) async {
       await _monter(

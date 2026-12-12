@@ -452,7 +452,8 @@
       "enCours": "En cours",
       "cacherPage": "Cacher la page",
       "montrerPage": "Montrer la page",
-      "rangerDocument": "Ranger"
+      "rangerDocument": "Ranger",
+      "rechercherCourt": "Rechercher"
     },
     "partage": {
       "pourMoiSeul": "Vous seul voyez la page",

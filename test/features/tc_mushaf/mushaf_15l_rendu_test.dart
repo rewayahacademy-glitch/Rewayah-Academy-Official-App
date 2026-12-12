@@ -186,7 +186,9 @@ void main() {
         final AppPalette palette = AppPalette.of(
           tester.element(find.byType(PageMadina15)),
         );
-        // Ni parchemin ni brun : la surface de l'application, et son encre.
+        // Ni parchemin ni brun : la surface la plus claire de l'application
+        // (SALLE-BIBLIOTHEQUE, 12/12/2026 : la page ressort des panneaux), et
+        // son encre.
         final ColoredBox fond = tester.widget<ColoredBox>(
           find
               .descendant(
@@ -195,7 +197,13 @@ void main() {
               )
               .first,
         );
-        expect(fond.color, palette.surfaceCanvas.background);
+        expect(fond.color, palette.surfaceRaised.background);
+        expect(
+          fond.color.computeLuminance(),
+          greaterThanOrEqualTo(
+            palette.surfaceCanvas.background.computeLuminance(),
+          ),
+        );
         expect(fond.color, isNot(palette.surfaceQuran.background));
         final RenderParagraph mot = tester.renderObject<RenderParagraph>(
           find.descendant(of: _ligne(5), matching: find.byType(RichText)).first,
