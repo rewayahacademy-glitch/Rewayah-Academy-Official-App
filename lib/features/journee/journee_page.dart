@@ -71,6 +71,7 @@ import '../../core/regles/service_regles.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/billet_salle.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -627,7 +628,7 @@ class _AvecVoirTousRemplacements extends StatelessWidget {
           ),
           alignerEnFin: true,
           onPress: () =>
-              GoRouter.of(context).go(Routes.enseignantRemplacements),
+              unawaited(GoRouter.of(context).push<void>(Routes.enseignantRemplacements)),
         ),
       ),
     ],
@@ -636,14 +637,8 @@ class _AvecVoirTousRemplacements extends StatelessWidget {
 
 /// Le retour d'une liste de la Journee : la page precedente, ou la Journee
 /// quand la liste a ete ouverte directement (rechargement, lien).
-void _retourVersJournee(BuildContext context) {
-  final GoRouter routeur = GoRouter.of(context);
-  if (routeur.canPop()) {
-    routeur.pop();
-  } else {
-    routeur.go(Routes.enseignantJournee);
-  }
-}
+void _retourVersJournee(BuildContext context) =>
+    retourBureau(context, repli: Routes.enseignantJournee);
 
 /// L10 (maquette `enseignant/aujourdhui.html`, 11/12/2026) : la page en une
 /// pile triee et un volet d'appui.
@@ -1450,7 +1445,7 @@ class _ATerminer extends ConsumerWidget {
                 // DASH-ENS-ROUTE : une adresse, pour qu'un rechargement Web ou
                 // un lien garde la liste (DASH_STRATEGIE §5).
                 onPress: () =>
-                    GoRouter.of(context).go(Routes.enseignantATerminer),
+                    unawaited(GoRouter.of(context).push<void>(Routes.enseignantATerminer)),
               ),
             ],
           )
@@ -1887,7 +1882,7 @@ class _AlertesUtiles extends StatelessWidget {
     final bool lignes =
         alertes.isNotEmpty || offres.isNotEmpty || offresIllisibles;
     void versRemplacements() =>
-        GoRouter.of(context).go(Routes.enseignantRemplacements);
+        unawaited(GoRouter.of(context).push<void>(Routes.enseignantRemplacements));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -1936,7 +1931,7 @@ class _AlertesUtiles extends StatelessWidget {
                   ? t.enseignant.journee.voirAutreAlerte
                   : t.enseignant.journee.voirAutresAlertes(nombre: '$autres'),
               alignerEnFin: true,
-              onPress: () => GoRouter.of(context).go(Routes.enseignantAlertes),
+              onPress: () => unawaited(GoRouter.of(context).push<void>(Routes.enseignantAlertes)),
             ),
           ),
         ],
@@ -2003,7 +1998,7 @@ class _BandeauUrgent extends StatelessWidget {
               libelleSemantique:
                   '${titreRemplacementUrgent(offre.debut)}. ${offre.classe}',
               onPress: () =>
-                  GoRouter.of(context).go(Routes.enseignantRemplacements),
+                  unawaited(GoRouter.of(context).push<void>(Routes.enseignantRemplacements)),
               child: Row(
                 children: <Widget>[
                   Expanded(

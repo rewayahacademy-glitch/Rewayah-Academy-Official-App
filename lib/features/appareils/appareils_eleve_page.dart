@@ -85,13 +85,17 @@ class _AppareilsElevePageState extends ConsumerState<AppareilsElevePage> {
   /// L'emetteur QR du lot, qui revient ici.
   void _connecter() {
     final Uri? ici = _adresse();
-    _routeur?.go(
-      Uri(
-        path: Routes.appairerPour(widget.eleveId),
-        queryParameters: ici == null
-            ? null
-            : <String, String>{'retour': ici.toString()},
-      ).toString(),
+    final GoRouter? routeur = _routeur;
+    if (routeur == null) return;
+    unawaited(
+      routeur.push<void>(
+        Uri(
+          path: Routes.appairerPour(widget.eleveId),
+          queryParameters: ici == null
+              ? null
+              : <String, String>{'retour': ici.toString()},
+        ).toString(),
+      ),
     );
   }
 

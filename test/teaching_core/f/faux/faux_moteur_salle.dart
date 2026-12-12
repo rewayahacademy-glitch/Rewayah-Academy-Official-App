@@ -62,7 +62,7 @@ class FauxMoteurSalle implements VideoSessionProvider {
   }
 
   @override
-  Future<void> rejoindre(AccesSalle acces) async => poser(EtatSalle.connecte);
+  Future<void> rejoindre(AccesSalle acces, {ChoixCamera? camera}) async => poser(EtatSalle.connecte);
 
   @override
   Future<void> quitter() async => poser(EtatSalle.absent);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -241,10 +243,12 @@ class _Liste extends ConsumerWidget {
         classe: nom,
         etat: statut.libelle,
       ),
-      // `go` : l'adresse du detail est la vraie (lien profond, rechargement
-      // web) ; les filtres vivent en memoire de session et survivent.
-      onPress: () => GoRouter.of(context)
-          .go(Routes.observationsSeancePour(o.seanceId, eleveId: o.enfantId)),
+      // NAV-FAMILLE-ENSEIGNANT : empile ; la liste reste dessous.
+      onPress: () => unawaited(
+        GoRouter.of(context).push<void>(
+          Routes.observationsSeancePour(o.seanceId, eleveId: o.enfantId),
+        ),
+      ),
     );
   }
 }

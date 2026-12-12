@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/port_acces_foyer.dart';
 import '../../core/finance/finances_profil.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -56,7 +56,7 @@ class AccesComptePage extends ConsumerWidget {
     return PageShell(
       titre: t.compte.tuteur.pageAcces.titre,
       sousTitre: t.compte.tuteur.pageAcces.sousTitre,
-      onRetour: () => GoRouter.of(context).go(Routes.tuteurCompte),
+      onRetour: () => retourBureau(context, repli: Routes.tuteurCompte),
       child: ColonneSousPage(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

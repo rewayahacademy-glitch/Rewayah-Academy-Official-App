@@ -21,12 +21,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/attente_classe/modele_attente.dart';
 import '../../core/i18n/pays_iso.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -50,15 +50,7 @@ class PresentationFamillesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => PageShell(
     titre: t.suiviAttente.presentation.titre,
     sousTitre: t.suiviAttente.presentation.phrase,
-    onRetour: () {
-      final GoRouter? routeur = GoRouter.maybeOf(context);
-      if (routeur == null) return;
-      if (routeur.canPop()) {
-        routeur.pop();
-      } else {
-        routeur.go(Routes.enseignantProfil);
-      }
-    },
+    onRetour: () => retourBureau(context, repli: Routes.enseignantProfil),
     child: Align(
       alignment: AlignmentDirectional.topStart,
       child: ConstrainedBox(

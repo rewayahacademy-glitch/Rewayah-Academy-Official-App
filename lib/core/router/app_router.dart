@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+
 import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -356,6 +358,7 @@ import '../widgets/status_pill.dart' show TonEtat;
 import 'billet_salle.dart';
 import 'etat_routeur_sur.dart' show adresseRouteurSur;
 import 'etats_routeur.dart';
+import 'fil_ariane.dart';
 import 'go_route_sure.dart';
 import 'page_differee.dart';
 import 'redirection.dart';
@@ -1307,7 +1310,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       (GoRouterState _) => Builder(
                         builder: (BuildContext context) => NosPrixPage(
                           onRetour: () =>
-                              GoRouter.of(context).go(Routes.tuteurFoyer),
+                              retourBureau(context, repli: Routes.tuteurFoyer),
                         ),
                       ),
                     ),
@@ -1648,7 +1651,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       (GoRouterState _) => Builder(
                         builder: (BuildContext context) => MesDonneesPage(
                           onRetour: () =>
-                              GoRouter.of(context).go(Routes.tuteurCompte),
+                              retourBureau(context, repli: Routes.tuteurCompte),
                         ),
                       ),
                     ),
@@ -1706,8 +1709,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 path: Routes.enseignantNotifications,
                 builder: (BuildContext contexte, GoRouterState _) =>
                     NotificationsPage(
-                      onRetour: () =>
-                          GoRouter.of(contexte).go(Routes.enseignantJournee),
+                      // NAV-FAMILLE-ENSEIGNANT : la page d'ou l'on a ouvert
+                      // la cloche ; sinon la Journee.
+                      onRetour: () => retourBureau(
+                        contexte,
+                        repli: Routes.enseignantJournee,
+                      ),
                     ),
               ),
               GoRouteSure(
@@ -1801,7 +1808,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                     builder: (BuildContext contexte, GoRouterState _) =>
                         InformationsComptePage(
                           onRetour: () =>
-                              GoRouter.of(contexte).go(Routes.enseignantProfil),
+                              retourBureau(contexte, repli: Routes.enseignantProfil),
                         ),
                   ),
                   // ABSENCE-PERIODE : « Mes absences », depuis le Compte.
@@ -1825,7 +1832,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                     builder: (BuildContext contexte, GoRouterState _) =>
                         SecuriteComptePage(
                           onRetour: () =>
-                              GoRouter.of(contexte).go(Routes.enseignantProfil),
+                              retourBureau(contexte, repli: Routes.enseignantProfil),
                         ),
                   ),
                 ],
@@ -1848,9 +1855,10 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       onRetour:
                           etat.uri.queryParameters['depuis'] ==
                               Routes.origineJournee
-                          ? () =>
-                                GoRouter.of(contexte)
-                                    .go(Routes.enseignantJournee)
+                          ? () => retourBureau(
+                              contexte,
+                              repli: Routes.enseignantJournee,
+                            )
                           : null,
                     ),
               ),
@@ -4095,9 +4103,13 @@ class _CoquilleNavigation extends ConsumerWidget {
             // cela, toucher Apprendre depuis un autre onglet rendait la
             // derniere page de la branche (le lecteur du Coran) au lieu de
             // l'espace a trois onglets.
+            //
+            // NAV-FAMILLE-ENSEIGNANT (11/12/2026, critere NAV-23) : le contrat
+            // de navigation du 20/11 (chaque onglet garde sa pile) prevaut
+            // sur FOYER-PARCOURS : le Foyer rend sa derniere page ; le
+            // parcours d'un profil est desormais empile sur la liste.
             initialLocation:
                 index == navigationShell.currentIndex ||
-                destination == Routes.tuteurFoyer ||
                 destination == Routes.eleveApprendre,
           );
         },
@@ -4122,6 +4134,81 @@ class _CoquilleNavigation extends ConsumerWidget {
             : navigationShell,
       ),
     );
+
+    // NAV-FAMILLE-ENSEIGNANT (contrat de navigation §4, 11/12/2026) : le
+    // tuteur et l'enseignant ont le retour du bureau ([retourBureau]). La
+    // touche retour du systeme ferme d'abord ce qui est empile (une feuille,
+    // une page : le routeur s'en charge) ; sinon le parent logique, et
+    // l'Accueil du role a la racine d'un onglet ; a l'Accueil, rien.
+    // Glisser du doigt depuis le bord de debut (a droite en arabe ; la PWA
+    // n'a pas le geste du systeme) fait la meme chose que la fleche. Le
+    // geste est lu sans entrer dans l'arene des gestes : un carrousel ou une
+    // liste horizontale garde le sien, et s'il a defile, ce n'etait pas un
+    // retour.
+    final String? accueilDuRole = ContexteFilAriane.de(context)?.accueil.chemin;
+    Widget avecRetour(Widget enfant) {
+      if ((role != AppRole.guardian && role != AppRole.teacher) ||
+          accueilDuRole == null) {
+        return enfant;
+      }
+      PointerDownEvent? depart;
+      bool defile = false;
+      return BackButtonListener(
+        onBackButtonPressed: () async {
+          // Une boite posee au-dessus de la coquille (la fiche d'un eleve
+          // sur ordinateur) se ferme d'abord, pas la page dessous.
+          if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
+            return Navigator.of(context).maybePop();
+          }
+          final GoRouter? routeur = GoRouter.maybeOf(context);
+          if (routeur == null || routeur.canPop()) return false;
+          if (chemin == accueilDuRole) return false;
+          retourBureau(context);
+          return true;
+        },
+        child: NotificationListener<ScrollUpdateNotification>(
+          onNotification: (ScrollUpdateNotification n) {
+            if (n.metrics.axis == Axis.horizontal && n.dragDetails != null) {
+              defile = true;
+            }
+            return false;
+          },
+          child: Listener(
+            key: cleBordRetour,
+            onPointerDown: (PointerDownEvent e) {
+              final bool rtl =
+                  Directionality.of(context) == TextDirection.rtl;
+              final double largeur = MediaQuery.sizeOf(context).width;
+              final bool auBord = rtl
+                  ? e.position.dx >= largeur - AppSpacing.xl
+                  : e.position.dx <= AppSpacing.xl;
+              depart = e.kind == PointerDeviceKind.touch && auBord ? e : null;
+              defile = false;
+            },
+            onPointerCancel: (PointerCancelEvent _) => depart = null,
+            onPointerUp: (PointerUpEvent e) {
+              final PointerDownEvent? d = depart;
+              depart = null;
+              if (d == null || defile) return;
+              final double sens =
+                  Directionality.of(context) == TextDirection.rtl ? -1 : 1;
+              final Offset trajet = e.position - d.position;
+              final double avance = trajet.dx * sens;
+              final int ms = (e.timeStamp - d.timeStamp).inMilliseconds;
+              final bool rapide =
+                  ms > 0 && avance * 1000 / ms > _vitesseBordRetour;
+              if (avance > 0 &&
+                  avance > 2 * trajet.dy.abs() &&
+                  (avance >= AppSpacing.respiration ||
+                      (rapide && avance >= AppSpacing.xxxl))) {
+                retourBureau(context);
+              }
+            },
+            child: enfant,
+          ),
+        ),
+      );
+    }
 
     // RECH-D5 : une seule loupe par coque, quel que soit le role, rendue
     // seulement si un domaine de recherche est servi a l'espace de la
@@ -4170,7 +4257,7 @@ class _CoquilleNavigation extends ConsumerWidget {
         actif: rechercheServie,
         child: role == AppRole.controller
             ? GardeControle(child: avecEspaces)
-            : avecEspaces,
+            : avecRetour(avecEspaces),
       );
     }
     // Le tuteur porte, sur chaque page de sa coquille, la cloche des
@@ -4192,11 +4279,19 @@ class _CoquilleNavigation extends ConsumerWidget {
         ],
         // NAV-REFONTE 2b : un seul instant serveur pour toute la coquille du
         // tuteur ; l'Accueil, la Classe et le halo vert le lisent ensemble.
-        child: HorlogeServeurPartagee(child: coquille),
+        child: HorlogeServeurPartagee(child: avecRetour(coquille)),
       ),
     );
   }
 }
+
+/// Ce qui lit le glissement du doigt depuis le bord de debut, qui vaut la
+/// fleche retour (tuteur, enseignant), pour les tests.
+const Key cleBordRetour = ValueKey<String>('coquille-bord-retour');
+
+/// Vitesse (px/s) au-dela de laquelle un glissement depuis le bord revient,
+/// comme le geste d'une feuille.
+const double _vitesseBordRetour = 700;
 
 /// Les actions d'en-tete du Studio (revue COM-R, R-05), posees par la route
 /// comme celles de l'`AdminShell` : a partir de 600, la bascule clair /

@@ -31,6 +31,8 @@ class EnseignantVitrine {
     this.genre,
     this.langues = const <String>[],
     this.aPhoto = false,
+    this.photoCle,
+    this.fuseau,
   });
 
   /// Lit une ligne du serveur.
@@ -42,6 +44,10 @@ class EnseignantVitrine {
         genre: _texte(j['genre']),
         langues: _codes(j['langues']),
         aPhoto: j['photo'] is Map,
+        photoCle: j['photo'] is Map
+            ? _texte((j['photo']! as Map)['cle'])
+            : null,
+        fuseau: _texte(j['fuseau']),
       );
 
   /// L'identifiant de profil (la photo se lit par lui).
@@ -62,6 +68,14 @@ class EnseignantVitrine {
   /// Vrai quand une photo est posee (la photo elle-meme se lit par
   /// `photoPersonneProvider`, la regle de qui voit quoi restant au serveur).
   final bool aPhoto;
+
+  /// La cle de la photo dans le seau `photos_enseignants` (jamais une URL
+  /// signee), ou `null` sans photo. Le serveur la rend dans `photo.cle`.
+  final String? photoCle;
+
+  /// Le fuseau IANA, d'ou la liste tire le pays et son drapeau (directeur,
+  /// 12/12/2026), ou `null`.
+  final String? fuseau;
 
   /// Vrai pour une femme.
   bool get feminin => genre == 'female';
@@ -283,7 +297,7 @@ class NosEnseignantsNeutres implements PortNosEnseignants {
 }
 
 /// La taille d'une page de la liste (le serveur borne a 50).
-const int taillePageVitrine = 20;
+const int taillePageVitrine = 50;
 
 /// Le port de la page.
 final Provider<PortNosEnseignants> portNosEnseignantsProvider =

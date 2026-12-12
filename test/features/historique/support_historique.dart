@@ -18,6 +18,7 @@ import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
+import 'package:rewayah_academy/core/router/fil_ariane.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/suivi/service_suivi.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
@@ -224,6 +225,9 @@ Future<GoRouter> monterHistorique(
   ThemeMode mode = ThemeMode.light,
   Key? cadre,
   List<Override> autres = const <Override>[],
+  // NAV-FAMILLE-ENSEIGNANT : le plan du fil d'Ariane, pose comme le fait
+  // `RewayahApp` (la coquille en tire l'Accueil du role) ; nul, comme avant.
+  PlanFil? plan,
 }) async {
   // Sans taille, la vue est deja fixee par l'appelant (outil de capture).
   if (taille != null) {
@@ -265,6 +269,10 @@ Future<GoRouter> monterHistorique(
                 locale: TranslationProvider.of(context).flutterLocale,
                 supportedLocales: AppLocaleUtils.supportedLocales,
                 localizationsDelegates: GlobalMaterialLocalizations.delegates,
+                builder: plan == null
+                    ? null
+                    : (BuildContext _, Widget? app) =>
+                          ContexteFilAriane(plan: plan, child: app!),
                 routerConfig: routeur,
               );
             },

@@ -257,10 +257,12 @@ void main() {
       expect(lieu(routeur), Routes.enseignantNotifications);
       expect(find.byType(NotificationsPage), findsOneWidget);
 
-      // Le retour ramene a Aujourd'hui, pas a l'Accueil du tuteur.
+      // Le retour ramene a la page d'ou l'on a ouvert la cloche (contrat de
+      // navigation §4, NAV-FAMILLE-ENSEIGNANT NAV-20 et NAV-22), jamais a
+      // l'Accueil du tuteur.
       await tester.tap(find.byType(DisqueRetour));
       await stabiliser(tester);
-      expect(lieu(routeur), Routes.enseignantJournee);
+      expect(lieu(routeur), Routes.enseignantCreneaux);
     });
 
     testWidgets('controleur : la cloche de l Historique y mene', (

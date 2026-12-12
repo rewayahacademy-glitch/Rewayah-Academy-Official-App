@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -125,7 +127,10 @@ class BlocCompteRendu extends ConsumerWidget {
   /// que le detail (Historique, Progression et Travail parlent du meme enfant).
   void _ouvrir(BuildContext context, WidgetRef ref, String segment) {
     ref.read(selectionEleveProvider.notifier).choisir(eleveId);
-    GoRouter.of(context).go(cheminClasse(classeId!, eleveId, segment));
+    unawaited(
+      GoRouter.of(context)
+          .push<void>(cheminClasse(classeId!, eleveId, segment)),
+    );
   }
 }
 

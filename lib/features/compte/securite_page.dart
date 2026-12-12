@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/port_identite_titulaire.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -41,7 +41,8 @@ class SecuriteComptePage extends ConsumerWidget {
     return PageShell(
       titre: t.compte.tuteur.pageSecurite.titre,
       sousTitre: t.compte.tuteur.pageSecurite.sousTitre,
-      onRetour: onRetour ?? () => GoRouter.of(context).go(Routes.tuteurCompte),
+      onRetour:
+          onRetour ?? () => retourBureau(context, repli: Routes.tuteurCompte),
       child: ColonneSousPage(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

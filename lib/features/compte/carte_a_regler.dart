@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // « À régler » en tête du Compte du tuteur (L8, 11/12/2026, maquette
 // `famille/compte.html` : « ce qu'il faut régler en tête, le reste en
 // lignes »).
@@ -168,10 +170,12 @@ class _Contenu extends StatelessWidget {
                   ? t.foyer.finances.rechargerPour(prenom: profils.first.prenom)
                   : t.foyer.finances.rechargerPlusieurs,
               pleineLargeur: false,
-              onPress: () => GoRouter.of(context).go(
-                Routes.rechargePour(<String>[
-                  for (final FinancesProfil p in profils) p.profilId,
-                ]),
+              onPress: () => unawaited(
+                GoRouter.of(context).push<void>(
+                  Routes.rechargePour(<String>[
+                    for (final FinancesProfil p in profils) p.profilId,
+                  ]),
+                ),
               ),
             ),
           ],

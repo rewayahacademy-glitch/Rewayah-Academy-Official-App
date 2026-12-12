@@ -200,9 +200,7 @@ void main() {
           );
           addTearDown(routeur.dispose);
           await tester.pumpWidget(
-            ProviderScope(
-              child: _hote(routeur, theme, InterfaceMode.standard),
-            ),
+            ProviderScope(child: _hote(routeur, theme, InterfaceMode.standard)),
           );
           await stabiliser(tester);
           debugPrint('PNG ${await capturer(tester, 'adulte-$nom-$th')}');

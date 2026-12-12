@@ -6,6 +6,7 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/foyer/selection_eleve.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/planning/service_planning.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/suivi/service_suivi.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
@@ -73,9 +74,10 @@ class DetailObservationsPage extends ConsumerWidget {
         ref.watch(profilsElevesFoyerProvider).value ??
         const <ProfilEleveFoyer>[];
 
-    // Toujours vers la liste des observations : la route est imbriquee sous
-    // le detail de seance, un `pop` y ramenerait au lieu de la liste.
-    void retour() => GoRouter.of(context).go(Routes.tuteurSuiviObservations);
+    // NAV-FAMILLE-ENSEIGNANT : la page empilee se retire (la liste et ses
+    // filtres) ; apres un rechargement, la liste des observations.
+    void retour() =>
+        retourBureau(context, repli: Routes.tuteurSuiviObservations);
 
     final Widget corps;
     if (valeur.error is CapaciteIndisponible) {

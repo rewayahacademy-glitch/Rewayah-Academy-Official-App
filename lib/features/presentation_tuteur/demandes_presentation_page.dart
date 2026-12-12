@@ -24,6 +24,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -115,15 +116,7 @@ class _DemandesPresentationPageState
     return PageShell(
       titre: t.presentationTuteur.titre,
       sousTitre: t.presentationTuteur.contexte,
-      onRetour: () {
-        final GoRouter? routeur = GoRouter.maybeOf(context);
-        if (routeur == null) return;
-        if (routeur.canPop()) {
-          routeur.pop();
-        } else {
-          routeur.go(Routes.tuteurAccueil);
-        }
-      },
+      onRetour: () => retourBureau(context, repli: Routes.tuteurAccueil),
       entete: LocalFeedback(message: _retour),
       child: Align(
         alignment: AlignmentDirectional.topStart,

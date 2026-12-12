@@ -72,7 +72,7 @@ Widget _ecran({
         ? _maintenant.subtract(const Duration(seconds: 1))
         : _maintenant.add(const Duration(minutes: 7)),
     testerMateriel: true,
-    onRejoindre: () {},
+    onRejoindre: (_) {},
     onRetour: () {},
     horloge: () => _maintenant,
     heureSure: !heureInconnue,

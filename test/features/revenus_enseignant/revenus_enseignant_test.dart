@@ -229,8 +229,10 @@ void main() {
       await tester.tap(lien);
       await _attendre(tester);
 
+      // NAV-FAMILLE-ENSEIGNANT : empilee, l'adresse est celle de la page du
+      // dessus.
       expect(
-        routeur.routerDelegate.currentConfiguration.uri.toString(),
+        routeur.state.uri.toString(),
         Routes.enseignantRevenusDepuisJournee,
       );
       expect(find.byType(RevenusEnseignantPage), findsOneWidget);

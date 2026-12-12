@@ -10,6 +10,7 @@ import '../../core/observabilite/journal_dev.dart';
 import '../../core/preferences/preferences_locales.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/etat_routeur_sur.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
@@ -361,15 +362,15 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
   /// l'ecran precedent ; sinon la racine, que la garde renvoie a l'accueil du
   /// role. Aucune impasse.
   void _retour() {
-    final GoRouter routeur = GoRouter.of(context);
+    // NAV-FAMILLE-ENSEIGNANT : la page d'ou l'on vient si elle est
+    // empilee ; sinon la classe, avec l'eleve, ou la racine.
     final String? classe = _classeId;
-    if (classe != null) {
-      routeur.go(Routes.classePour(classe, eleveId: _eleveId ?? _enfantVisite));
-    } else if (routeur.canPop()) {
-      routeur.pop();
-    } else {
-      routeur.go(Routes.racine);
-    }
+    retourBureau(
+      context,
+      repli: classe != null
+          ? Routes.classePour(classe, eleveId: _eleveId ?? _enfantVisite)
+          : Routes.racine,
+    );
   }
 
   /// Arme la phrase « la verification prend plus de temps » pendant la

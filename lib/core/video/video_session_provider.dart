@@ -95,6 +95,21 @@ class CapacitesSalle {
   );
 }
 
+/// CHANGER-CAMERA : la camera que la personne a choisie dans l'avant-salle,
+/// reprise a l'entree : un appareil precis ([id]), ou le cote ([arriere],
+/// `null` : pas de choix, le navigateur decide).
+@immutable
+class ChoixCamera {
+  /// Cree un choix.
+  const ChoixCamera({this.id, this.arriere});
+
+  /// L'identifiant de l'appareil choisi, ou `null`.
+  final String? id;
+
+  /// Vrai : camera arriere ; faux : avant ; `null` : sans avis.
+  final bool? arriere;
+}
+
 /// Le droit d'entrer dans une salle, tel que le backend l'a emis.
 ///
 /// **L'URL du serveur voyage ici, et nulle part ailleurs.** C'est le contrat de
@@ -889,7 +904,7 @@ abstract interface class VideoSessionProvider {
   /// ENTREE-ROBUSTE (12/11/2026) : une coupure du transport est reessayee
   /// seule, l'etat restant `connexion` ; un refus du serveur jamais. Leve
   /// [EntreeInterrompue] si la salle est quittee pendant les essais.
-  Future<void> rejoindre(AccesSalle acces);
+  Future<void> rejoindre(AccesSalle acces, {ChoixCamera? camera});
 
   /// Quitte la salle. Libere tout : pistes, rendus, ecouteurs, minuteries.
   Future<void> quitter();
