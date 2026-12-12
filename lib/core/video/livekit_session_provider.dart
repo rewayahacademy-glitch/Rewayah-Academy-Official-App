@@ -2557,9 +2557,9 @@ class _PorteLiveKit implements PorteCameraSdk {
     return lk.CameraCaptureOptions(
       params: captureCamera,
       deviceId: c.id,
-      cameraPosition: c.id != null || c.arriere == null
-          ? null
-          : (c.arriere! ? lk.CameraPosition.back : lk.CameraPosition.front),
+      cameraPosition: (c.arriere ?? false)
+          ? lk.CameraPosition.back
+          : lk.CameraPosition.front,
     );
   }
 

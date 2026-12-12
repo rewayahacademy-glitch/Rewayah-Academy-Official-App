@@ -101,7 +101,7 @@ Future<Map<String, Duration>> _basculesApresSaut(
               AvantSalleAncree(
                 ouvertureUtc: _entree,
                 testerMateriel: false,
-                onRejoindre: () {},
+                onRejoindre: (_) {},
                 onRetour: () {},
               ),
             ],

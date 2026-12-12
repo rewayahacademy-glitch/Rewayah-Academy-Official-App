@@ -33,6 +33,7 @@ import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/video/video_session_provider.dart' show ChoixCamera;
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/lien_fleche.dart';
@@ -171,7 +172,7 @@ class AvantSalleAncree extends ConsumerWidget {
   final bool testerMateriel;
 
   /// Voir [AvantSalle.onRejoindre].
-  final VoidCallback onRejoindre;
+  final ValueChanged<ChoixCamera?> onRejoindre;
 
   /// Voir [AvantSalle.onRetour].
   final VoidCallback onRetour;
@@ -272,7 +273,7 @@ class AvantSalle extends ConsumerStatefulWidget {
   final bool testerMateriel;
 
   /// « Rejoindre la salle », a l'ouverture. L'essai est deja ferme.
-  final VoidCallback onRejoindre;
+  final ValueChanged<ChoixCamera?> onRejoindre;
 
   /// Revenir a l'ecran d'ou l'on vient.
   final VoidCallback onRetour;
@@ -462,9 +463,14 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     _conseil = (_conseil + 1) % _listeConseils().length;
   }
 
+  /// CHANGER-CAMERA : la camera que la personne a choisie elle-meme (jamais
+  /// celle que le navigateur a prise), reprise a l'entree en salle.
+  String? _cameraChoisie;
+
   Future<void> _ouvrirEssai({String? cameraId, String? microId}) {
     // L'entree est partie : l'essai ne rouvre plus la camera.
     if (_entree) return Future<void>.value();
+    if (cameraId != null) _cameraChoisie = cameraId;
     return _ouvrir(cameraId: cameraId, microId: microId);
   }
 
@@ -548,7 +554,15 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     // SALLE-1C : l'image et le micro restent devant la personne pendant
     // toute l'entree (le moteur n'ouvre ni camera ni micro en rejoignant) ; ils
     // sont rendus quand l'ecran s'en va (`dispose`).
-    widget.onRejoindre();
+    // CHANGER-CAMERA : la camera choisie ici est celle de la salle.
+    final String? id = _cameraChoisie;
+    widget.onRejoindre(
+      id == null
+          ? null
+          : id == cameraAvantId || id == cameraArriereId
+          ? ChoixCamera(arriere: id == cameraArriereId)
+          : ChoixCamera(id: id),
+    );
   }
 
   @override
@@ -926,10 +940,29 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     final bool microCoupe = reglable?.microCoupe ?? false;
     final bool cameraRefusee =
         apercu == null && !cameraCoupee && (pistes?.cameraRefusee ?? false);
-    final List<AppareilEssai> cameras = <AppareilEssai>[
+    List<AppareilEssai> cameras = <AppareilEssai>[
       for (final AppareilEssai a in _appareils)
         if (a.camera) a,
     ];
+    // CHANGER-CAMERA : Safari iOS n'enumere souvent qu'une camera ; sur un
+    // telephone ou une tablette, le cote avant / arriere reste offert.
+    final bool mobile =
+        defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.android;
+    if (mobile && cameras.length < 2 && pistes != null) {
+      cameras = <AppareilEssai>[
+        AppareilEssai(
+          id: cameraAvantId,
+          libelle: t.avantSalle.appareils.cameraAvant,
+          camera: true,
+        ),
+        AppareilEssai(
+          id: cameraArriereId,
+          libelle: t.avantSalle.appareils.cameraArriere,
+          camera: true,
+        ),
+      ];
+    }
     // SALLE-1E (8) : un haut-parleur ou un ecouteur est une sortie, pas un
     // micro : « Changer de micro » ne les propose plus.
     final List<AppareilEssai> micros = <AppareilEssai>[
@@ -938,7 +971,11 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     ];
     // E03 : « Camera avant », « Haut-parleur », jamais « camera 1, facing
     // front ».
-    final List<String> nomsCameras = nomsAppareils(cameras, camera: true);
+    final List<String> nomsCameras = cameras.any(
+          (AppareilEssai a) => a.id == cameraAvantId,
+        )
+        ? <String>[for (final AppareilEssai a in cameras) a.libelle]
+        : nomsAppareils(cameras, camera: true);
     final List<String> nomsMicros = nomsAppareils(micros, camera: false);
     final TextStyle corps = palette.inkStrong.applyTo(
       textes.bodyMedium ?? const TextStyle(),
@@ -1230,7 +1267,9 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                       for (int i = 0; i < cameras.length; i++)
                         EntreeAction(
                           // SALLE-1E (8) : une coche sur l'appareil choisi.
-                          icone: cameras[i].id == pistes.cameraId
+                          icone:
+                              cameras[i].id ==
+                                  (_cameraChoisie ?? pistes.cameraId)
                               ? AppIcons.succes
                               : null,
                           libelle: nomsCameras[i],

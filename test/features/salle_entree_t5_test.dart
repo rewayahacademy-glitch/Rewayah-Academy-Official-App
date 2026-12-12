@@ -82,7 +82,7 @@ Future<void> _monter(
             body: AvantSalleAncree(
               ouvertureUtc: ouvertureUtc,
               testerMateriel: true,
-              onRejoindre: () {},
+              onRejoindre: (_) {},
               onRetour: () {},
               tutoiement: tutoiement,
             ),

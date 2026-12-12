@@ -105,7 +105,7 @@ class MoteurSalleControleurDemo implements VideoSessionProvider {
   AccesSalle? _acces;
 
   @override
-  Future<void> rejoindre(AccesSalle acces) async {
+  Future<void> rejoindre(AccesSalle acces, {ChoixCamera? camera}) async {
     _acces = acces;
     _poser(EtatSalle.connexion);
     _poser(EtatSalle.connecte);
