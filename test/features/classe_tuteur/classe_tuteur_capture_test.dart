@@ -232,6 +232,21 @@ void main() {
       }
     }
 
+    // ECARTS-MAQUETTES, famille, Classe : page entiere a 390 et 1440, clair
+    // et sombre (CAPTURE_DIR/ecarts_*).
+    for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
+      for (final (String l, Size taille) in <(String, Size)>[
+        ('390', const Size(390, 2000)),
+        ('1440', const Size(1440, 1300)),
+      ]) {
+        testWidgets('ecarts ${l}x, ${mode.name}', (WidgetTester tester) async {
+          fixerVueCapture(tester, taille, 1);
+          await _monter(tester, _classe(), mode: mode);
+          await capturer(tester, 'ecarts_${l}_${mode.name}');
+        });
+      }
+    }
+
     testWidgets('classe 390x1400 @2, page entiere, clair', (
       WidgetTester tester,
     ) async {
