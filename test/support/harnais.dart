@@ -1230,7 +1230,21 @@ class FauxServicePresence implements ServicePresence {
 /// pourquoi elle se verifie sans SDK, sans reseau et sans compte LiveKit --
 /// lequel n'existe pas encore.
 class FauxMoteurSalle
-    implements VideoSessionProvider, SonRecuBloque, VideoSobreDeLaSalle {
+    implements
+        VideoSessionProvider,
+        ChangeurDeCamera,
+        SonRecuBloque,
+        VideoSobreDeLaSalle {
+  /// CHANGER-CAMERA-2 : les bascules demandees, et ce qu'elles doivent lever.
+  int changementsCamera = 0;
+  Exception? echecChangerCamera;
+
+  @override
+  Future<void> changerCamera() async {
+    changementsCamera++;
+    if (echecChangerCamera case final Exception e) throw e;
+  }
+
   // VIDEO-SOBRE (03/12/2026) : la scene posee par l'ecran et la coupure
   // automatique de la camera, comme le vrai moteur.
   SceneVideo _sceneVideo = SceneVideo.ordinaire;

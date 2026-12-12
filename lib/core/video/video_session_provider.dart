@@ -110,6 +110,30 @@ class ChoixCamera {
   final bool? arriere;
 }
 
+/// CHANGER-CAMERA-2 : le basculement a echoue ; la camera d'avant est
+/// remise (ou, si elle ne se remet pas, [cameraPerdue] le dit).
+class EchecChangerCamera implements Exception {
+  /// Cree l'echec.
+  const EchecChangerCamera({this.cameraPerdue = false});
+
+  /// Vrai : l'ancienne camera ne s'est pas rouverte non plus.
+  final bool cameraPerdue;
+
+  @override
+  String toString() => 'EchecChangerCamera(cameraPerdue: $cameraPerdue)';
+}
+
+/// CHANGER-CAMERA-2 : un moteur qui passe de la camera avant a la camera
+/// arriere (et inversement) sur la piste locale ouverte. Interface a part
+/// (comme [RecitantDeLaSalle]) : un moteur qui ne sait pas le faire ne
+/// l'implemente pas, et la salle ne propose alors pas la ligne.
+abstract interface class ChangeurDeCamera {
+  /// Bascule avant / arriere ; la camera reste ouverte. Leve
+  /// [EchecChangerCamera] si le systeme refuse, apres avoir remis la
+  /// camera precedente.
+  Future<void> changerCamera();
+}
+
 /// Le droit d'entrer dans une salle, tel que le backend l'a emis.
 ///
 /// **L'URL du serveur voyage ici, et nulle part ailleurs.** C'est le contrat de

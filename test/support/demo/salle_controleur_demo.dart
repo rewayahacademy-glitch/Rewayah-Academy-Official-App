@@ -93,7 +93,20 @@ List<ParticipantSalle> participantsControleurDemo({
 
 /// Le moteur de demonstration : il entre, se dit connecte et publie la
 /// liste. Il ne publie jamais rien au nom du controleur.
-class MoteurSalleControleurDemo implements VideoSessionProvider {
+class MoteurSalleControleurDemo
+    implements VideoSessionProvider, ChangeurDeCamera {
+  /// CHANGER-CAMERA-2 : le cote de la camera de demonstration.
+  bool arriere = false;
+
+  /// Les bascules demandees (tests, captures).
+  int changements = 0;
+
+  @override
+  Future<void> changerCamera() async {
+    arriere = !arriere;
+    changements++;
+  }
+
   final StreamController<EtatSalle> _etats =
       StreamController<EtatSalle>.broadcast();
   final StreamController<List<ParticipantSalle>> _participants =

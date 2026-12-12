@@ -87,4 +87,21 @@ void main() {
       );
     }
   });
+
+  test('l\'orange du surligneur en sombre : franc et texte lisible', () {
+    final AppPalette sombre = AppPalette.sombre();
+    final Color page = sombre.surfaceRaised.background;
+    final Color pose = Color.alphaBlend(
+      encreFranche(
+        CouleurFranche.orange,
+        sombre: true,
+        surligneur: true,
+      ).couleur().withValues(alpha: 0.5),
+      page,
+    );
+    expect(
+      contraste(sombre.surfaceRaised.onBackground, pose),
+      greaterThanOrEqualTo(4.5),
+    );
+  });
 }

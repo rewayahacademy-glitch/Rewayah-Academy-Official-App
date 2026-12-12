@@ -99,7 +99,9 @@ class LanguetteBord extends StatelessWidget {
                 borderRadius: gauche
                     ? const BorderRadius.horizontal(right: arrondi)
                     : const BorderRadius.horizontal(left: arrondi),
-                side: palette.borderHairline.asBorderSide(),
+                // Filet net : le filet fin disparait sur une page sombre
+                // (DEFAUTS-1212-B).
+                side: palette.borderStrong.asBorderSide(),
               ),
               child: Center(
                 child: IconTheme(

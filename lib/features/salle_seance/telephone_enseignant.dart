@@ -20,6 +20,7 @@
 // [PanneauBibliothequeSalle], les tuiles [TuileCommandeSalle], les eleves
 // [PanneauEleves].
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -639,6 +640,9 @@ class TiroirCommandesTelephone extends ConsumerStatefulWidget {
   /// La cle des onglets.
   static const Key cleOnglets = ValueKey<String>('telephone-tiroir-onglets');
 
+  /// CHANGER-CAMERA-2 : la ligne « Changer de camera ».
+  static const Key cleChangerCamera = LigneChangerCamera.cle;
+
   /// La cle de « Ranger le support » (fiche 1, ligne 9).
   static const Key cleRanger = ValueKey<String>('salle-ranger-support');
 
@@ -678,6 +682,49 @@ List<Widget> lignesGestePartage(PartageSupport? partage) {
   ];
 }
 
+/// CHANGER-CAMERA-2 : la ligne « Changer de camera », la meme dans le tiroir
+/// « Plus » du telephone et dans la Bibliotheque de l'enseignant sur iPad
+/// couche. [geste] rend la phrase de l'echec, ou `null` ; la phrase reste
+/// sous le titre, la ligne aussi (on peut reessayer, jamais un bouton grise).
+class LigneChangerCamera extends StatefulWidget {
+  const LigneChangerCamera({required this.geste, super.key = cle});
+
+  final Future<String?> Function() geste;
+
+  /// La cle de la ligne (tests, captures).
+  static const Key cle = ValueKey<String>('telephone-tiroir-changer-camera');
+
+  @override
+  State<LigneChangerCamera> createState() => _EtatLigneChangerCamera();
+}
+
+class _EtatLigneChangerCamera extends State<LigneChangerCamera> {
+  String? _echec;
+  bool _enCours = false;
+
+  Future<void> _changer() async {
+    if (_enCours) return;
+    setState(() {
+      _enCours = true;
+      _echec = null;
+    });
+    final String? echec = await widget.geste();
+    if (!mounted) return;
+    setState(() {
+      _enCours = false;
+      _echec = echec;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => SettingRow(
+    icon: AppIcons.camera,
+    title: t.salle.seance.commandes.changerCamera,
+    value: _echec,
+    onPress: () => unawaited(_changer()),
+  );
+}
+
 class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
   /// Un outil retenu rouvre le tiroir sur « Outils », la ou il se change.
   late OngletTiroir _onglet =
@@ -703,6 +750,7 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
     // une ligne du tiroir chacun, l'etat se lisant dans l'ile.
     final PartageSupport? partage = vue.partageSupport;
     final bool avecPartage = lignesGestePartage(partage).isNotEmpty;
+    final Future<String?> Function()? changerCamera = actions.onChangerCamera;
     final TextTheme textes = Theme.of(context).textTheme;
     final Widget contenu = switch (reduit ? OngletTiroir.support : _onglet) {
       // Fiche 1, ligne 9 : le Tableau, « Ranger le support » (a la place de
@@ -710,10 +758,17 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
       OngletTiroir.support => PanneauBibliothequeSalle(
         supports: media?.supports ?? const <SupportBibliotheque>[],
         entete: <Widget>[
-          if (avecPartage || tableau != null || ranger != null) ...<Widget>[
+          if (avecPartage ||
+              tableau != null ||
+              ranger != null ||
+              changerCamera != null) ...<Widget>[
             CarteLignes(
               lignes: <Widget>[
                 ...lignesGestePartage(partage),
+                // CHANGER-CAMERA-2 : camera ouverte seulement ; la phrase
+                // d'un echec reste sous le titre, jamais un bouton grise.
+                if (changerCamera != null)
+                  LigneChangerCamera(geste: changerCamera),
                 if (tableau != null)
                   SettingRow(
                     key: const ValueKey<String>('bouton-tableau'),

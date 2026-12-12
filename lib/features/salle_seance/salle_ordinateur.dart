@@ -49,6 +49,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/video/video_session_provider.dart' show ContenuPresente;
 import '../../core/widgets/bouton_icone.dart';
+import '../../core/widgets/carte_lignes.dart';
 import '../../core/widgets/commande_salle.dart'
     show SurfaceTuilesSalle, TuileCommandeSalle;
 import '../../core/widgets/local_feedback.dart';
@@ -70,7 +71,8 @@ import 'panneau_eleves.dart';
 import 'panneau_seance.dart' show largeurPanneauSeance;
 import 'salle_seance.dart'
     show BandeauSecours, EtatLocalSeance, RaccourcisPleinEcran;
-import 'telephone_enseignant.dart' show TiroirCommandesTelephone;
+import 'telephone_enseignant.dart'
+    show LigneChangerCamera, TiroirCommandesTelephone;
 import 'telephone_plein_ecran.dart';
 import 'vue_seance.dart';
 import 'zone_protegee.dart' show ReserveFinSeance;
@@ -367,6 +369,14 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
         ? PanneauBibliothequeSalle(
             supports: media?.supports ?? const <SupportBibliotheque>[],
             onFermer: () => _basculer(_cleBibliotheque, _bibliothequeDefaut),
+            // CHANGER-CAMERA-2 : iPad couche (iOS, Android), camera ouverte ;
+            // jamais sur un vrai ordinateur (la salle ne donne pas le geste).
+            entete: <Widget>[
+              if (actions.onChangerCamera case final geste?) ...<Widget>[
+                CarteLignes(lignes: <Widget>[LigneChangerCamera(geste: geste)]),
+                Ecart.vLg,
+              ],
+            ],
             // SALLE-BIBLIOTHEQUE (directeur, 12/12/2026) : le titre en haut
             // avec sa croix ; le document ouvert est marque, et lui seul
             // porte ses actions discretes (cacher ou montrer la page, ranger).
