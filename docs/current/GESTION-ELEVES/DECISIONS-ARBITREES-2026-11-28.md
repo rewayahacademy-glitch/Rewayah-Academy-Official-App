@@ -58,6 +58,10 @@ La paie des enseignants n'est pas touchée (A9 = l'état actuel ; alerte `REGLES
 ## Vie de l'élève (V)
 
 V1 à V8 du §11 retenus, avec :
+- **V8 amendé (directeur, 13/12/2026)** : le minimum d'ouverture d'une classe est **4 élèves pour les enfants, 5 pour
+  les adultes**, lu dans les réglages (`groupe.minimum_lancement` et son pendant adulte), que le directeur change
+  lui-même ; aucune valeur en dur. Le « 3 » recommandé au §11 et le `seuil_ouverture` à 2 du 10/12 sont caducs. En
+  dessous du minimum : une alerte, jamais de fermeture automatique.
 - **V3 amendé** : l'évaluation est faite par un enseignant ou par la direction ; les collaborateurs peuvent la
   déléguer à un ou plusieurs enseignants. **Évaluer = placer l'élève dans un groupe d'évaluation** : une classe de
   type « évaluation », avec sa visio, ses outils et ses évaluateurs (enseignants ou membres de l'équipe).
