@@ -285,7 +285,8 @@ class _Corps extends StatelessWidget {
             onEcrit,
           );
     // REGLAGES-CLASSES (directeur, 13/12/2026) : le minimum pour ouvrir une
-    // classe et ses trois maximums. Un serveur qui ne rend pas l'une des
+    // classe et ses trois maximums, en fin de page (rien d'existant ne se
+    // deplace). Un serveur qui ne rend pas l'une des
     // quatre cles ne montre pas la section.
     final List<Widget> classes = clesClasses.any(absentes.contains)
         ? const <Widget>[]
@@ -305,12 +306,12 @@ class _Corps extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           generales,
-          ...classes,
           ...pause,
           ...sorties,
           ...entretiens,
           ...paie,
           ...priere,
+          ...classes,
         ],
       );
     }
@@ -354,7 +355,6 @@ class _Corps extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         generales,
-        ...classes,
         Ecart.vXl,
         Text(t.admin.regles.remplacementSection, style: textes.titleMedium),
         Ecart.vSm,
@@ -453,6 +453,7 @@ class _Corps extends StatelessWidget {
         ...entretiens,
         ...paie,
         ...priere,
+        ...classes,
       ],
     );
   }
