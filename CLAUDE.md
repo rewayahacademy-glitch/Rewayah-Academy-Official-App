@@ -12,7 +12,7 @@ Un document cité par ce fichier n'est lu que si un agent pense à l'ouvrir. Ces
 2. **Un seul corps.** Chaque geste a des conséquences visibles et invisibles : forme du bouton, écriture, état de l'objet, listes, compteurs, ce que voient les autres rôles, ce qui en découle (seuil, paiement, emploi du temps), où l'on se retrouve. Un lot écrit cette chaîne avant le code et la vérifie maillon par maillon.
 3. **Regarder n'écrit jamais.** Ouvrir une page, une notification, un dossier n'agit pas à la place de la personne ; une action est un bouton qui porte son verbe. Une notification informe, elle n'agit pas.
 4. **La vérité d'un geste s'écrit sur l'objet**, en une phrase (qui, quoi, depuis quand), la même partout. Un message n'est qu'un écho, en haut de l'écran, jamais dans le contenu hors de la vue.
-5. **Un plan avant les corrections.** Le pilote suit `docs/current/GESTION-ELEVES/PLAN-MAITRE-2026-12-13.md` dans l'ordre de ses priorités ; il ne saute pas sur la dernière plainte.
+5. **Un plan avant les corrections.** Le pilote suit `docs/current/GESTION-ELEVES/PLAN-MAITRE-2026-12-13.md` dans l'ordre de ses priorités ; il ne saute pas sur la dernière plainte. Les 91 actions à livrer, chacune rattachée à un lot, sont dans `docs/current/GESTION-ELEVES/INVENTAIRE-ACTIONS-2026-12-13.md` : aucune n'est laissée de côté, aucune n'est dite faite sans la preuve du directeur en production.
 6. **Le design vient de Claude Design** (« Rewayah Academy Design System ») et des écrans existants ; une maquette ou une fiche qui ne les reprend pas n'est pas montrée.
 
 Détail : `docs/current/CONTRAT-COMPORTEMENT-2026-12-13.md`.
