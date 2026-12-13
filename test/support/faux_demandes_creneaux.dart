@@ -17,6 +17,21 @@ import 'package:rewayah_academy/features/admin_demandes_creneaux/demande_entiere
 import 'gestion_eleves/faux_conseils.dart';
 import 'harnais.dart';
 
+/// Le seuil d'ouverture rendu par le serveur : le reglage
+/// `groupe.minimum_lancement` de production (4, LOT 1-A) ; jamais une autre
+/// valeur dans les donnees de test (pilote, 14/12/2026).
+const int seuilDeTest = 4;
+
+/// L'instant d'il y a [minutes], au format du serveur : la date de reception
+/// et l'attente (`now() - created_at` cote serveur) disent la meme chose.
+String ilYA(int minutes) => DateTime.now()
+    .toUtc()
+    .subtract(Duration(minutes: minutes))
+    .toIso8601String();
+
+/// L'attente d'une demande de test : 4000 minutes (delai depasse) ou 90.
+int attenteDeTest({required bool depassee}) => depassee ? 4000 : 90;
+
 class FauxDemandesCreneaux implements PortDemandesCreneaux {
   FauxDemandesCreneaux({this.file, this.groupes, this.panne = false});
 
@@ -136,8 +151,8 @@ Map<String, Object?> ligneDemandeCreneau(
       ? 'Une place de la vitrine'
       : 'Aucun horaire ne convenait, avant la vitrine',
   'etat': etat,
-  'cree_le': '2026-11-28T03:47:00.000000Z',
-  'attente_minutes': depassee ? 4000 : 90,
+  'cree_le': ilYA(attenteDeTest(depassee: depassee)),
+  'attente_minutes': attenteDeTest(depassee: depassee),
   'attente_depassee': depassee,
   'eleve': <String, Object?>{
     'id': 'eleve-$id',
@@ -170,7 +185,7 @@ Map<String, Object?> ligneDemandeCreneau(
   'pris_en_charge': etat == 'prise_en_charge'
       ? <String, Object?>{
           'par': <String, Object?>{'id': 'p1', 'nom': 'Khadija F.'},
-          'le': '2026-11-29T10:00:00.000000Z',
+          'le': ilYA(30),
         }
       : null,
   'gestes': etat == 'a_traiter' && origine == 'demande'
@@ -195,7 +210,10 @@ Map<String, Object?> fileDemandesCreneaux({
     'avant_vitrine': 1,
     'toutes': 3,
   },
-  'reglages': <String, Object?>{'seuil_ouverture': 2, 'alerte_heures': 48},
+  'reglages': <String, Object?>{
+    'seuil_ouverture': seuilDeTest,
+    'alerte_heures': 48,
+  },
   'lignes':
       lignes ??
       <Object?>[
@@ -206,56 +224,63 @@ Map<String, Object?> fileDemandesCreneaux({
   'page': <String, Object?>{'taille': 50, 'fin': true, 'curseur_suivant': null},
 };
 
+/// Un eleve d'un creneau, demande recue il y a [minutes].
+Map<String, Object?> demandeDuCreneau(
+  String id,
+  String eleve,
+  String prenom, {
+  int minutes = 90,
+}) => <String, Object?>{
+  'id': id,
+  'cree_le': ilYA(minutes),
+  'eleve': <String, Object?>{'id': eleve, 'prenom': prenom},
+};
+
+/// Le creneau « c1 » : pret a ouvrir, quatre demandes de trois familles au
+/// seuil du reglage ([seuilDeTest]), un enseignant libre, une place restante
+/// sur cinq.
+Map<String, Object?> creneauPretDeTest() => <String, Object?>{
+  'cle': 'c1',
+  'type_public': 'enfant',
+  'cote': 'garcons',
+  'tranche': 'enfant_6_9',
+  'langue': 'francais',
+  'creneau_famille': <String, Object?>{
+    'fuseau': 'America/Toronto',
+    'creneaux': <Object?>[
+      <String, Object?>{'jour': 2, 'heure': 13},
+      <String, Object?>{'jour': 4, 'heure': 13},
+      <String, Object?>{'jour': 6, 'heure': 13},
+    ],
+  },
+  'creneau_paris': <Object?>[
+    <String, Object?>{'jour': 2, 'heure': 19, 'minute': 0},
+    <String, Object?>{'jour': 4, 'heure': 19, 'minute': 0},
+    <String, Object?>{'jour': 6, 'heure': 19, 'minute': 0},
+  ],
+  'nb_demandes': 4,
+  'seuil': seuilDeTest,
+  'taille_classe': 5,
+  'enseignants_possibles': 1,
+  'places_restantes': 1,
+  'pret_a_ouvrir': true,
+  'seuil_atteint': true,
+  'familles': 3,
+  'creer_possible': true,
+  'demandes': <Object?>[
+    demandeDuCreneau('d1', 'e1', 'Yusuf', minutes: 4000),
+    demandeDuCreneau('d4', 'e4', 'Zakaria', minutes: 60),
+    demandeDuCreneau('d5', 'e5', 'Hamza', minutes: 50),
+    demandeDuCreneau('d6', 'e6', 'Ilyes', minutes: 40),
+  ],
+};
+
 Map<String, Object?> groupesCreneaux({List<Object?>? groupes}) =>
     <String, Object?>{
       'version': 1,
-      'seuil': 2,
+      'seuil': seuilDeTest,
       'total_groupes': groupes?.length ?? 1,
-      'groupes':
-          groupes ??
-          <Object?>[
-            <String, Object?>{
-              'cle': 'c1',
-              'type_public': 'enfant',
-              'cote': 'garcons',
-              'tranche': 'enfant_6_9',
-              'langue': 'francais',
-              'creneau_famille': <String, Object?>{
-                'fuseau': 'America/Toronto',
-                'creneaux': <Object?>[
-                  <String, Object?>{'jour': 2, 'heure': 13},
-                  <String, Object?>{'jour': 4, 'heure': 13},
-                  <String, Object?>{'jour': 6, 'heure': 13},
-                ],
-              },
-              'creneau_paris': <Object?>[
-                <String, Object?>{'jour': 2, 'heure': 19, 'minute': 0},
-                <String, Object?>{'jour': 4, 'heure': 19, 'minute': 0},
-                <String, Object?>{'jour': 6, 'heure': 19, 'minute': 0},
-              ],
-              'nb_demandes': 2,
-              'seuil': 2,
-              'taille_classe': 5,
-              'enseignants_possibles': 1,
-              'places_restantes': 3,
-              'pret_a_ouvrir': true,
-              'seuil_atteint': true,
-              'familles': 2,
-              'creer_possible': true,
-              'demandes': <Object?>[
-                <String, Object?>{
-                  'id': 'd1',
-                  'cree_le': '2026-11-28T03:47:00.000000Z',
-                  'eleve': <String, Object?>{'id': 'e1', 'prenom': 'Yusuf'},
-                },
-                <String, Object?>{
-                  'id': 'd4',
-                  'cree_le': '2026-11-29T08:00:00.000000Z',
-                  'eleve': <String, Object?>{'id': 'e4', 'prenom': 'Zakaria'},
-                },
-              ],
-            },
-          ],
+      'groupes': groupes ?? <Object?>[creneauPretDeTest()],
       'page': <String, Object?>{'taille': 50, 'fin': true},
     };
 
@@ -312,6 +337,7 @@ Map<String, Object?> demandeEntiereJson(
   bool contact = true,
   bool aLaMinute = false,
   bool avecGroupe = true,
+  bool depassee = false,
   List<Object?>? gestes,
 }) {
   final Map<String, Object?> ligne = ligneDemandeCreneau(
@@ -319,6 +345,7 @@ Map<String, Object?> demandeEntiereJson(
     prenom: prenom,
     etat: etat,
     origine: origine,
+    depassee: depassee,
   );
   return <String, Object?>{
     ...ligne,
@@ -346,45 +373,52 @@ Map<String, Object?> demandeEntiereJson(
       'contact_permis': contact,
     },
     'enseignants_disponibles': 1,
-    'places_restantes': 3,
+    'places_restantes': 1,
     'a_la_minute': aLaMinute,
     'creneau_groupe': origine != 'demande' || !avecGroupe
         ? null
         : <String, Object?>{
             'cle': 'c1',
-            'nb_demandes': familles >= 2 ? 2 : 1,
+            // Au seuil du reglage (4) quand plusieurs familles ont demande.
+            'nb_demandes': familles >= 2 ? seuilDeTest : 1,
             'familles': familles,
-            'seuil': 2,
+            'seuil': seuilDeTest,
             'seuil_atteint': familles >= 2,
             'creer_possible': creerPossible,
             'demandes_tronquees': false,
             'demandes': <Object?>[
               <String, Object?>{
                 'id': id,
-                'cree_le': '2026-11-28T03:47:00.000000Z',
+                'cree_le': ligne['cree_le'],
                 'etat': etat,
                 'eleve': <String, Object?>{'id': 'eleve-$id', 'prenom': prenom},
               },
               if (familles >= 2)
-                <String, Object?>{
-                  'id': 'd4',
-                  'cree_le': '2026-11-29T08:00:00.000000Z',
-                  'etat': 'a_traiter',
-                  'eleve': <String, Object?>{'id': 'e4', 'prenom': 'Zakaria'},
-                },
+                for (final (String d, String e, String p, int m)
+                    in const <(String, String, String, int)>[
+                      ('d4', 'e4', 'Zakaria', 60),
+                      ('d5', 'e5', 'Hamza', 50),
+                      ('d6', 'e6', 'Ilyes', 40),
+                    ])
+                  <String, Object?>{
+                    'id': d,
+                    'cree_le': ilYA(m),
+                    'etat': 'a_traiter',
+                    'eleve': <String, Object?>{'id': e, 'prenom': p},
+                  },
             ],
           },
     'historique': <Object?>[
       <String, Object?>{
         'geste': 'envoyee',
-        'le': '2026-11-28T03:47:00.000000Z',
+        'le': ligne['cree_le'],
         'par': null,
         'parAgent': false,
       },
       if (etat != 'a_traiter')
         <String, Object?>{
           'geste': 'prendre_en_charge',
-          'le': '2026-11-29T10:00:00.000000Z',
+          'le': ilYA(30),
           'par': 'Khadija F.',
           'parAgent': false,
         },

@@ -21613,7 +21613,7 @@
       "histPar": "by {par}",
       "histAgent": "by an agent",
       "aucunGeste": "No action is possible on this request for now.",
-      "inconnu": "Unknown result: taking charge did not answer in time.",
+      "inconnu": "Result unknown: taking it on is not confirmed yet. “Check the request” reads its state again.",
       "verifier": "Check the request",
       "phrasePrise": "Taken in charge by {nom}, on {date} at {heure}",
       "phraseATraiter": "To handle: nobody follows this request yet."
@@ -21654,6 +21654,14 @@
       "aRecevoir": {
         "one": "{n} applicant would fit once accepted: to be interviewed.",
         "other": "{n} applicants would fit once accepted: to be interviewed."
+      },
+      "enseignantsLibres": {
+        "one": "{n} free teacher",
+        "other": "{n} free teachers"
+      },
+      "candidatsARecevoir": {
+        "one": "{n} applicant to interview",
+        "other": "{n} applicants to interview"
       },
       "dossiers": {
         "admis": "Academy teacher",

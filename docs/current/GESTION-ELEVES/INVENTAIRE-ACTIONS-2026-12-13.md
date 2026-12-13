@@ -68,11 +68,11 @@ du 13/12), relue en entier, puis complétée par deux relectures (points 66 à 9
 | 28 | Langue de secours prise « en réserve » (M3) | `DECISIONS-ARBITREES` M3 | 1 | NON FAIT |
 | 29 | « Où le placer » classé, trois sortes de places (classe ouverte, créneau en formation, nouvelle classe) | S-PLACEMENT #734 | 4 | NON FAIT (LOT 4, 14/12 : non traité ; « où le placer » reste celui du dossier de l'élève, hors de la zone du lot 4 occupée par le lot 3-B) |
 | 30 | Glissement d'horaire proposé | — | 4 | NON FAIT (LOT 4, 14/12 : aucune règle de glissement écrite ; à décider avant tout code) |
-| 31 | Tableau de placement (maquette B) | maquette B | 4 | PARTIEL, NON PROUVÉ (LOT 4 : la vue « Par créneau » a son dossier dans la page, style B ; le tableau de placement élève par élève n'est pas fait) |
+| 31 | Tableau de placement (maquette B) | maquette B | 4 | PARTIEL, NON PROUVÉ (LOT 4, PR #953 : la vue « Par créneau » a son dossier dans la page, style B ; le tableau de placement élève par élève n'est pas fait) |
 | 32 | Regroupements proposés automatiquement, gestes de groupe | `CYCLE-DEMANDE-CRENEAU.md` | 4 | NON FAIT (LOT 4, 14/12 : `regroupements_conseilles` du lot 1 toujours sans écran) |
 | 33 | Placer après un « D'accord » donné hors application | — | 4 | NON FAIT (LOT 4, 14/12 : non traité) |
 | 34 | Changer de classe, suspendre, mettre en pause, reprendre, faire partir | S-PLACEMENT #734 | 4 | NON FAIT (LOT 4, 14/12 : `FeuilleTransfert` et `enregistrer_depart` inchangés ; gestes du dossier de l'élève, zone du lot 3-B) |
-| 35 | Enseignants et élèves vus comme un seul ensemble au placement | — | 4 | PARTIEL, NON PROUVÉ (LOT 4 : le dossier d'un créneau montre ensemble ses élèves et ses enseignants possibles, candidats compris ; pas encore au placement d'un élève seul) |
+| 35 | Enseignants et élèves vus comme un seul ensemble au placement | — | 4 | PARTIEL, NON PROUVÉ (LOT 4, PR #953 : le dossier d'un créneau montre ensemble ses élèves et ses enseignants possibles, candidats compris ; pas encore au placement d'un élève seul) |
 
 ## F. Créneaux et vitrine (lots 1 et 4)
 
@@ -81,8 +81,8 @@ du 13/12), relue en entier, puis complétée par deux relectures (points 66 à 9
 | 36 | Tranche d'âge et genre par créneau | `ge_vitrine_coeur` | 1 | PARTIEL, NON PROUVÉ (lot 1-A : la vitrine écarte une classe enfant qui mêlerait adolescents et enfants ; les créneaux publiés n'ont toujours ni tranche ni genre) |
 | 37 | La vitrine lit aussi la langue de secours | `ge_vitrine_coeur.sql:259` | 1 | CODÉ, NON PROUVÉ (lot 1-A, cartes de classes seulement, pas les cellules) |
 | 38 | Moins de créneaux publiés, mieux choisis | vitrine | 4 | NON FAIT (LOT 4, 14/12 : vitrine non touchée) |
-| 39 | Une vue par créneau : ses élèves, ses enseignants possibles, ce qui manque (4/5) | — | 4 | CODÉ, NON PROUVÉ (LOT 4 : `dossier_creneau.dart`, ses élèves, ses enseignants possibles, ce qui manque au seuil du réglage `groupe.minimum_lancement`) |
-| 40 | Prise en charge par un bouton, jamais à l'ouverture (`CONTRAT-COMPORTEMENT` §1) | `CYCLE-DEMANDE-CRENEAU.md:31` | 4 | CODÉ, NON PROUVÉ (LOT 4 : bouton « Prendre en charge », l'ouverture n'écrit plus rien ; la phrase « Prise en charge par… » sur l'objet) |
+| 39 | Une vue par créneau : ses élèves, ses enseignants possibles, ce qui manque (4/5) | — | 4 | CODÉ, NON PROUVÉ (LOT 4, PR #953 : `dossier_creneau.dart`, ses élèves, ses enseignants possibles, ce qui manque au seuil du réglage `groupe.minimum_lancement`) |
+| 40 | Prise en charge par un bouton, jamais à l'ouverture (`CONTRAT-COMPORTEMENT` §1) | `CYCLE-DEMANDE-CRENEAU.md:31` | 4 | CODÉ, NON PROUVÉ (LOT 4, PR #953 : bouton « Prendre en charge », l'ouverture n'écrit plus rien ; la phrase « Prise en charge par… » sur l'objet) |
 
 ## G. Contact (lot 5)
 
@@ -112,9 +112,9 @@ du 13/12), relue en entier, puis complétée par deux relectures (points 66 à 9
 
 | # | Action | Existant | Lot | État |
 | :--- | :--- | :--- | :--- | :--- |
-| 50 | Une notification ouvre le bon dossier | `DECISION-ANNONCES-NOTIFS` | 4 | CODÉ, NON PROUVÉ (lot 2 : liste blanche des dossiers ; LOT 4 : « La classe peut ouvrir » ouvre le dossier de son créneau ; limite : un créneau hors de la première page lue n'est pas retrouvé) |
+| 50 | Une notification ouvre le bon dossier | `DECISION-ANNONCES-NOTIFS` | 4 | CODÉ, NON PROUVÉ (lot 2 : liste blanche des dossiers ; LOT 4, PR #953 : « La classe peut ouvrir » ouvre le dossier de son créneau ; limite : un créneau hors de la première page lue n'est pas retrouvé) |
 | 51 | Aucune action fantôme (bouton sans effet, effet sans bouton) | — | 0 puis chaque lot | NON FAIT |
-| 52 | Un seul canal de message, en haut ; la vérité écrite sur l'objet | `avis_flottant.dart`, `local_feedback.dart` | 4 | PARTIEL, NON PROUVÉ (LOT 4 : un seul canal, l'avis en haut, pour `LocalFeedback` et les pages des demandes de créneaux ; les textes de retour en ligne des autres écrans restent) |
+| 52 | Un seul canal de message, en haut ; la vérité écrite sur l'objet | `avis_flottant.dart`, `local_feedback.dart` | 4 | PARTIEL, NON PROUVÉ (LOT 4, PR #953 : un seul canal, l'avis en haut, pour `LocalFeedback` et les pages des demandes de créneaux ; les textes de retour en ligne des autres écrans restent) |
 | 53 | Réactivité : listes et compteurs changent ensemble | — | 2 | NON FAIT |
 
 ## K. Collaborateur invité (lot 6)

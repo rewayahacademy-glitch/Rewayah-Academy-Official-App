@@ -21,6 +21,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../i18n/strings.g.dart';
@@ -34,7 +35,7 @@ import '../widgets/bouton_icone.dart';
 
 /// La couche des avis : [child] (toute l'application) et, par-dessus, en
 /// haut, les [avis]. Rien ne prend de place dans la page.
-class CoucheAvis extends StatelessWidget {
+class CoucheAvis extends StatefulWidget {
   /// Cree la couche.
   const CoucheAvis({required this.child, required this.avis, super.key});
 
@@ -50,32 +51,62 @@ class CoucheAvis extends StatelessWidget {
   static const double largeurMax = AppPage.largeurFormulaire;
 
   @override
+  State<CoucheAvis> createState() => _CoucheAvisState();
+}
+
+class _CoucheAvisState extends State<CoucheAvis> {
+  /// LOT 4 : le bas de la navigation du haut de la page (onglets du domaine),
+  /// mesure par [RepereNavigationHaut] ; 0 sans navigation visible.
+  final BasNavigationHaut _bas = BasNavigationHaut();
+
+  @override
+  void dispose() {
+    _bas.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => Stack(
     fit: StackFit.expand,
     children: <Widget>[
       // LOT 4 : les ecrans savent que la couche est la (`LocalFeedback` y
       // envoie son message, CONTRAT-COMPORTEMENT §2).
-      PorteeAvis(child: child),
+      PorteeAvis(bas: _bas, child: widget.child),
       PositionedDirectional(
         top: 0,
         start: 0,
         end: 0,
         child: SafeArea(
           bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.sm,
-            ),
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: largeurMax),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  // Chaque avis est large comme son texte, centre.
-                  spacing: AppSpacing.sm,
-                  children: avis,
+          // LOT 4 (pilote, 14/12/2026 : l'avis « recouvre l'onglet ») : il
+          // flotte toujours par-dessus le contenu, sans rien pousser, mais
+          // sous la navigation du haut quand elle est a l'ecran.
+          child: ValueListenableBuilder<double>(
+            valueListenable: _bas,
+            builder: (BuildContext contexte, double bas, Widget? avis) {
+              final double haut = MediaQuery.paddingOf(contexte).top;
+              return Padding(
+                padding: EdgeInsets.only(top: bas > haut ? bas - haut : 0),
+                child: avis,
+              );
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
+              ),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: CoucheAvis.largeurMax,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    // Chaque avis est large comme son texte, centre.
+                    spacing: AppSpacing.sm,
+                    children: widget.avis,
+                  ),
                 ),
               ),
             ),
@@ -84,6 +115,104 @@ class CoucheAvis extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Le bas de la navigation du haut, et qui l'a mesure en dernier.
+class BasNavigationHaut extends ValueNotifier<double> {
+  /// Cree la mesure, a 0 (aucune navigation).
+  BasNavigationHaut() : super(0);
+
+  /// Le repere qui a mesure en dernier.
+  Object? proprietaire;
+
+  bool _libere = false;
+
+  /// Pose [bas], mesure par [par] ; pendant la construction ou la mise en
+  /// page (un repere qui part, un defilement corrige), apres l'image.
+  void poser(Object? par, double bas) => _apres(() {
+    proprietaire = par;
+    value = bas;
+  });
+
+  /// [par] s'en va : 0, sauf si un autre repere a mesure depuis.
+  void liberer(Object par) => _apres(() {
+    if (!identical(proprietaire, par)) return;
+    proprietaire = null;
+    value = 0;
+  });
+
+  void _apres(VoidCallback action) {
+    void faire() {
+      if (!_libere) action();
+    }
+
+    final SchedulerPhase phase = SchedulerBinding.instance.schedulerPhase;
+    if (phase == SchedulerPhase.idle ||
+        phase == SchedulerPhase.postFrameCallbacks) {
+      faire();
+    } else {
+      SchedulerBinding.instance.addPostFrameCallback((Duration _) => faire());
+    }
+  }
+
+  @override
+  void dispose() {
+    _libere = true;
+    super.dispose();
+  }
+}
+
+/// LOT 4 : marque la navigation du haut d'une page (les onglets du domaine) :
+/// l'avis se pose dessous tant qu'elle est a l'ecran, et revient tout en haut
+/// quand la page a defile. Ne change ni la taille ni la place de [child].
+class RepereNavigationHaut extends StatefulWidget {
+  /// Cree le repere.
+  const RepereNavigationHaut({required this.child, super.key});
+
+  /// La navigation.
+  final Widget child;
+
+  @override
+  State<RepereNavigationHaut> createState() => _RepereNavigationHautState();
+}
+
+class _RepereNavigationHautState extends State<RepereNavigationHaut> {
+  BasNavigationHaut? _bas;
+  ScrollPosition? _position;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _bas = context.getInheritedWidgetOfExactType<PorteeAvis>()?.bas;
+    final ScrollPosition? position = Scrollable.maybeOf(context)?.position;
+    if (!identical(position, _position)) {
+      _position?.removeListener(_mesurer);
+      _position = position?..addListener(_mesurer);
+    }
+  }
+
+  void _mesurer() {
+    final BasNavigationHaut? bas = _bas;
+    if (!mounted || bas == null) return;
+    final RenderObject? objet = context.findRenderObject();
+    if (objet is! RenderBox || !objet.attached || !objet.hasSize) return;
+    final double y = objet.localToGlobal(Offset(0, objet.size.height)).dy;
+    bas.poser(this, y < 0 ? 0 : y);
+  }
+
+  @override
+  void dispose() {
+    _position?.removeListener(_mesurer);
+    final BasNavigationHaut? bas = _bas;
+    bas?.liberer(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) => _mesurer());
+    return widget.child;
+  }
 }
 
 /// L'entree et la sortie d'un avis : il tombe du haut, depasse sa place de
@@ -336,7 +465,10 @@ class _PointAccent extends StatelessWidget {
 /// contenu. Absente (tests isoles, galerie), le retour reste a sa place.
 class PorteeAvis extends InheritedWidget {
   /// Cree la marque.
-  const PorteeAvis({required super.child, super.key});
+  const PorteeAvis({required super.child, this.bas, super.key});
+
+  /// Le bas de la navigation du haut (LOT 4, `RepereNavigationHaut`).
+  final BasNavigationHaut? bas;
 
   /// Vrai si la couche des avis est au-dessus de [context].
   static bool presente(BuildContext context) =>

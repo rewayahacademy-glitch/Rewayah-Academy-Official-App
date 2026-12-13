@@ -32930,8 +32930,8 @@ class Traductions$cy$detail$fr {
 	/// fr: 'Aucun geste n'est possible sur cette demande pour l'instant.'
 	String get aucunGeste => 'Aucun geste n\'est possible sur cette demande pour l\'instant.';
 
-	/// fr: 'Résultat inconnu : la prise en charge n'a pas répondu à temps.'
-	String get inconnu => 'Résultat inconnu : la prise en charge n\'a pas répondu à temps.';
+	/// fr: 'Résultat inconnu : la prise en charge n'est pas encore confirmée. « Vérifier la demande » relit son état.'
+	String get inconnu => 'Résultat inconnu : la prise en charge n\'est pas encore confirmée. « Vérifier la demande » relit son état.';
 
 	/// fr: 'Vérifier la demande'
 	String get verifier => 'Vérifier la demande';
@@ -33039,6 +33039,18 @@ class Traductions$cy$dossier$fr {
 	String aRecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
 		one: '${n} candidat conviendrait une fois admis : à recevoir en entretien.',
 		other: '${n} candidats conviendraient une fois admis : à recevoir en entretien.',
+	);
+
+	/// fr: '(one) {{n} enseignant libre} (other) {{n} enseignants libres}'
+	String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} enseignant libre',
+		other: '${n} enseignants libres',
+	);
+
+	/// fr: '(one) {{n} candidat à recevoir} (other) {{n} candidats à recevoir}'
+	String candidatsARecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} candidat à recevoir',
+		other: '${n} candidats à recevoir',
 	);
 
 	late final Traductions$cy$dossier$dossiers$fr dossiers = Traductions$cy$dossier$dossiers$fr.internal(_root);
@@ -89213,7 +89225,7 @@ extension on Traductions {
 			'cy.detail.histPar' => ({required Object par}) => 'par ${par}',
 			'cy.detail.histAgent' => 'par un agent',
 			'cy.detail.aucunGeste' => 'Aucun geste n\'est possible sur cette demande pour l\'instant.',
-			'cy.detail.inconnu' => 'Résultat inconnu : la prise en charge n\'a pas répondu à temps.',
+			'cy.detail.inconnu' => 'Résultat inconnu : la prise en charge n\'est pas encore confirmée. « Vérifier la demande » relit son état.',
 			'cy.detail.verifier' => 'Vérifier la demande',
 			'cy.detail.phrasePrise' => ({required Object nom, required Object date, required Object heure}) => 'Prise en charge par ${nom}, le ${date} à ${heure}',
 			'cy.detail.phraseATraiter' => 'À traiter : personne ne suit encore cette demande.',
@@ -89244,6 +89256,8 @@ extension on Traductions {
 			'cy.dossier.conseille' => 'Conseillé',
 			'cy.dossier.classes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} classe', other: '${n} classes', ), 
 			'cy.dossier.aRecevoir' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} candidat conviendrait une fois admis : à recevoir en entretien.', other: '${n} candidats conviendraient une fois admis : à recevoir en entretien.', ), 
+			'cy.dossier.enseignantsLibres' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} enseignant libre', other: '${n} enseignants libres', ), 
+			'cy.dossier.candidatsARecevoir' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} candidat à recevoir', other: '${n} candidats à recevoir', ), 
 			'cy.dossier.dossiers.admis' => 'Enseignant de l\'académie',
 			'cy.dossier.dossiers.aRecevoir' => 'Candidat, à recevoir en entretien',
 			'cy.dossier.dossiers.entretienPlanifie' => 'Candidat, entretien prévu',
@@ -89335,10 +89349,10 @@ extension on Traductions {
 			'chargementPraxis.scene' => 'Praxis devant la porte de Rewayah',
 			'chargementPraxis.ditLent' => 'Je m\'en occupe, merci de patienter.',
 			'chargementPraxis.ditMiseAJour' => 'C\'est parti. Je m\'en occupe.',
-			'chargementPraxis.miseAJourLente' => 'Le chargement est lent…',
-			'chargementPraxis.recharger' => 'Recharger',
 			_ => null,
 		} ?? switch (path) {
+			'chargementPraxis.miseAJourLente' => 'Le chargement est lent…',
+			'chargementPraxis.recharger' => 'Recharger',
 			'guideCandidat.titre' => 'Le guide de l\'enseignant',
 			'guideCandidat.phrase' => 'À lire en premier : la paie, les heures, l\'attente d\'une classe et nos règles. Environ 15 minutes.',
 			'guideCandidat.lu' => 'Lu',

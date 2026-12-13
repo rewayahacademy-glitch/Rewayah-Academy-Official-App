@@ -342,7 +342,7 @@ void main() {
       expect(creer, findsOneWidget);
       await _toucher(tester, creer);
       await _toucher(tester, _cle('cy-envoyer-creer-c1'));
-      expect(port.appels, contains('creer:d1,d4:null'));
+      expect(port.appels, contains('creer:d1,d4,d5,d6:null'));
       expect(find.text(t.cy.creer.fait), findsOneWidget);
     });
 

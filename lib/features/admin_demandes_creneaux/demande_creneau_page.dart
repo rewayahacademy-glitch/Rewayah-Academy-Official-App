@@ -81,6 +81,7 @@ import '../foyer/photo_eleve.dart';
 import '../parcours_offres/libelles_parcours.dart' show libelleNiveau;
 import '../suivi_foyer/filtres_historique.dart' show heureMinute;
 import 'demande_entiere.dart';
+import 'dossier_creneau.dart' show phraseEnseignantsCreneau;
 import 'feuille_contre_proposer.dart';
 import 'feuille_creer_classe.dart';
 import 'feuilles_demande.dart';
@@ -287,9 +288,7 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
             Ecart.hXl,
             SizedBox(
               width: AppPage.largeurVolet,
-              child: PileCartes(
-                children: <Widget>[gestes, eleve, famille],
-              ),
+              child: PileCartes(children: <Widget>[gestes, eleve, famille]),
             ),
           ],
         );
@@ -564,8 +563,8 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
             ),
             LigneCleValeur(
               cle: t.cy.creneau.enseignants,
-              valeur: '${d.enseignantsDisponibles}',
-              chiffres: true,
+              // LOT 4 : la meme phrase que la liste et le dossier du creneau.
+              valeur: phraseEnseignantsCreneau(d.enseignantsDisponibles),
             ),
             LigneCleValeur(
               cle: t.cy.creneau.places,
@@ -833,8 +832,7 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
             // sa largeur (K-56).
             ActionPrincipale(
               key: ValueKey<String>('cy-detail-principal-${principal.name}'),
-              enCours:
-                  principal == _GestePrincipal.prendre && _priseEnCours,
+              enCours: principal == _GestePrincipal.prendre && _priseEnCours,
               libelle: switch (principal) {
                 _GestePrincipal.prendre => a.prendre,
                 _GestePrincipal.creer => t.cy.creneau.creer,

@@ -16344,7 +16344,7 @@ class _Traductions$cy$detail$ar extends Traductions$cy$detail$fr {
 	@override String histPar({required Object par}) => 'بواسطة ⁨${par}⁩';
 	@override String get histAgent => 'بواسطة وكيل';
 	@override String get aucunGeste => 'لا يوجد إجراء ممكن على هذا الطلب حاليًا.';
-	@override String get inconnu => 'نتيجة غير معروفة: لم يصل رد التكفل في الوقت المحدد.';
+	@override String get inconnu => 'نتيجة غير معروفة: لم يتأكد التكفّل بعد. «تحقق من الطلب» يعيد قراءة حالته.';
 	@override String get verifier => 'تحقق من الطلب';
 	@override String phrasePrise({required Object nom, required Object date, required Object heure}) => 'تكفل بها ${nom}، يوم ${date} على الساعة ${heure}';
 	@override String get phraseATraiter => 'للمعالجة: لا أحد يتابع هذا الطلب بعد.';
@@ -16392,6 +16392,14 @@ class _Traductions$cy$dossier$ar extends Traductions$cy$dossier$fr {
 	@override String aRecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		one: '${n} مرشح سيناسب بعد قبوله: تجب مقابلته.',
 		other: '${n} مرشحين سيناسبون بعد قبولهم: تجب مقابلتهم.',
+	);
+	@override String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		one: '${n} معلم متاح',
+		other: '${n} معلمين متاحين',
+	);
+	@override String candidatsARecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		one: '${n} مرشح تجب مقابلته',
+		other: '${n} مرشحين تجب مقابلتهم',
 	);
 	@override late final _Traductions$cy$dossier$dossiers$ar dossiers = _Traductions$cy$dossier$dossiers$ar._(_root);
 }
@@ -54855,7 +54863,7 @@ extension on TraductionsAr {
 			'cy.detail.histPar' => ({required Object par}) => 'بواسطة ⁨${par}⁩',
 			'cy.detail.histAgent' => 'بواسطة وكيل',
 			'cy.detail.aucunGeste' => 'لا يوجد إجراء ممكن على هذا الطلب حاليًا.',
-			'cy.detail.inconnu' => 'نتيجة غير معروفة: لم يصل رد التكفل في الوقت المحدد.',
+			'cy.detail.inconnu' => 'نتيجة غير معروفة: لم يتأكد التكفّل بعد. «تحقق من الطلب» يعيد قراءة حالته.',
 			'cy.detail.verifier' => 'تحقق من الطلب',
 			'cy.detail.phrasePrise' => ({required Object nom, required Object date, required Object heure}) => 'تكفل بها ${nom}، يوم ${date} على الساعة ${heure}',
 			'cy.detail.phraseATraiter' => 'للمعالجة: لا أحد يتابع هذا الطلب بعد.',
@@ -54886,6 +54894,8 @@ extension on TraductionsAr {
 			'cy.dossier.conseille' => 'موصى به',
 			'cy.dossier.classes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, one: '${n} صف', other: '${n} صفوف', ), 
 			'cy.dossier.aRecevoir' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, one: '${n} مرشح سيناسب بعد قبوله: تجب مقابلته.', other: '${n} مرشحين سيناسبون بعد قبولهم: تجب مقابلتهم.', ), 
+			'cy.dossier.enseignantsLibres' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, one: '${n} معلم متاح', other: '${n} معلمين متاحين', ), 
+			'cy.dossier.candidatsARecevoir' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, one: '${n} مرشح تجب مقابلته', other: '${n} مرشحين تجب مقابلتهم', ), 
 			'cy.dossier.dossiers.admis' => 'معلم في الأكاديمية',
 			'cy.dossier.dossiers.aRecevoir' => 'مرشح، تجب مقابلته',
 			'cy.dossier.dossiers.entretienPlanifie' => 'مرشح، المقابلة مقررة',
@@ -54977,10 +54987,10 @@ extension on TraductionsAr {
 			'chargementPraxis.scene' => 'Praxis أمام باب Rewayah',
 			'chargementPraxis.ditLent' => 'أنا أتابع الأمر، شكرًا على صبركم.',
 			'chargementPraxis.ditMiseAJour' => 'بدأنا. اترك الأمر لي',
-			'chargementPraxis.miseAJourLente' => 'التحميل بطيء…',
-			'chargementPraxis.recharger' => 'إعادة التحميل',
 			_ => null,
 		} ?? switch (path) {
+			'chargementPraxis.miseAJourLente' => 'التحميل بطيء…',
+			'chargementPraxis.recharger' => 'إعادة التحميل',
 			'guideCandidat.titre' => 'دليل المعلّم',
 			'guideCandidat.phrase' => 'اقرأه أولًا: المكافأة، وساعات العمل، وانتظار الفصل، وقواعدنا. نحو 15 دقيقة.',
 			'guideCandidat.lu' => 'مقروء',

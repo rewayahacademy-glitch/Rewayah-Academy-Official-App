@@ -15730,7 +15730,7 @@ class _Traductions$cy$detail$en extends Traductions$cy$detail$fr {
 	@override String histPar({required Object par}) => 'by ${par}';
 	@override String get histAgent => 'by an agent';
 	@override String get aucunGeste => 'No action is possible on this request for now.';
-	@override String get inconnu => 'Unknown result: taking charge did not answer in time.';
+	@override String get inconnu => 'Result unknown: taking it on is not confirmed yet. “Check the request” reads its state again.';
 	@override String get verifier => 'Check the request';
 	@override String phrasePrise({required Object nom, required Object date, required Object heure}) => 'Taken in charge by ${nom}, on ${date} at ${heure}';
 	@override String get phraseATraiter => 'To handle: nobody follows this request yet.';
@@ -15778,6 +15778,14 @@ class _Traductions$cy$dossier$en extends Traductions$cy$dossier$fr {
 	@override String aRecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} applicant would fit once accepted: to be interviewed.',
 		other: '${n} applicants would fit once accepted: to be interviewed.',
+	);
+	@override String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} free teacher',
+		other: '${n} free teachers',
+	);
+	@override String candidatsARecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} applicant to interview',
+		other: '${n} applicants to interview',
 	);
 	@override late final _Traductions$cy$dossier$dossiers$en dossiers = _Traductions$cy$dossier$dossiers$en._(_root);
 }
@@ -53675,7 +53683,7 @@ extension on TraductionsEn {
 			'cy.detail.histPar' => ({required Object par}) => 'by ${par}',
 			'cy.detail.histAgent' => 'by an agent',
 			'cy.detail.aucunGeste' => 'No action is possible on this request for now.',
-			'cy.detail.inconnu' => 'Unknown result: taking charge did not answer in time.',
+			'cy.detail.inconnu' => 'Result unknown: taking it on is not confirmed yet. “Check the request” reads its state again.',
 			'cy.detail.verifier' => 'Check the request',
 			'cy.detail.phrasePrise' => ({required Object nom, required Object date, required Object heure}) => 'Taken in charge by ${nom}, on ${date} at ${heure}',
 			'cy.detail.phraseATraiter' => 'To handle: nobody follows this request yet.',
@@ -53706,6 +53714,8 @@ extension on TraductionsEn {
 			'cy.dossier.conseille' => 'Recommended',
 			'cy.dossier.classes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} class', other: '${n} classes', ), 
 			'cy.dossier.aRecevoir' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} applicant would fit once accepted: to be interviewed.', other: '${n} applicants would fit once accepted: to be interviewed.', ), 
+			'cy.dossier.enseignantsLibres' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} free teacher', other: '${n} free teachers', ), 
+			'cy.dossier.candidatsARecevoir' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} applicant to interview', other: '${n} applicants to interview', ), 
 			'cy.dossier.dossiers.admis' => 'Academy teacher',
 			'cy.dossier.dossiers.aRecevoir' => 'Applicant, to be interviewed',
 			'cy.dossier.dossiers.entretienPlanifie' => 'Applicant, interview scheduled',
@@ -53797,10 +53807,10 @@ extension on TraductionsEn {
 			'chargementPraxis.scene' => 'Praxis in front of the Rewayah door',
 			'chargementPraxis.ditLent' => 'I\'m on it, thank you for waiting.',
 			'chargementPraxis.ditMiseAJour' => 'Here we go. I\'ll take care of it.',
-			'chargementPraxis.miseAJourLente' => 'Loading is slow…',
-			'chargementPraxis.recharger' => 'Reload',
 			_ => null,
 		} ?? switch (path) {
+			'chargementPraxis.miseAJourLente' => 'Loading is slow…',
+			'chargementPraxis.recharger' => 'Reload',
 			'guideCandidat.titre' => 'The teacher\'s guide',
 			'guideCandidat.phrase' => 'Read it first: pay, hours, waiting for a class, and our rules. About 15 minutes.',
 			'guideCandidat.lu' => 'Read',

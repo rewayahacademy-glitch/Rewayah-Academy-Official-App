@@ -21601,7 +21601,7 @@
       "histPar": "par {par}",
       "histAgent": "par un agent",
       "aucunGeste": "Aucun geste n'est possible sur cette demande pour l'instant.",
-      "inconnu": "Résultat inconnu : la prise en charge n'a pas répondu à temps.",
+      "inconnu": "Résultat inconnu : la prise en charge n'est pas encore confirmée. « Vérifier la demande » relit son état.",
       "verifier": "Vérifier la demande",
       "phrasePrise": "Prise en charge par {nom}, le {date} à {heure}",
       "phraseATraiter": "À traiter : personne ne suit encore cette demande."
@@ -21642,6 +21642,14 @@
       "aRecevoir": {
         "one": "{n} candidat conviendrait une fois admis : à recevoir en entretien.",
         "other": "{n} candidats conviendraient une fois admis : à recevoir en entretien."
+      },
+      "enseignantsLibres": {
+        "one": "{n} enseignant libre",
+        "other": "{n} enseignants libres"
+      },
+      "candidatsARecevoir": {
+        "one": "{n} candidat à recevoir",
+        "other": "{n} candidats à recevoir"
       },
       "dossiers": {
         "admis": "Enseignant de l'académie",

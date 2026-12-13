@@ -13,11 +13,14 @@ import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart'
     show FiltreEtatDemandes;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart'
     show DisqueRetour;
+import 'package:rewayah_academy/core/widgets/sous_navigation_domaine.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/demande_creneau_page.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/demandes_creneaux_page.dart';
+import 'package:rewayah_academy/features/admin_demandes_creneaux/dossier_creneau.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/routes_demandes_creneaux.dart';
 
 import '../../capture/outil_capture.dart'
@@ -33,6 +36,7 @@ Future<void> _monter(
   double hauteur = 900,
   String depart = Routes.adminOperationsDemandesCreneaux,
   FauxConseils? conseils,
+  FauxDemandeEntiere? entiere,
 }) async {
   tester.view.physicalSize = Size(largeur, hauteur);
   tester.view.devicePixelRatio = 1;
@@ -60,7 +64,11 @@ Future<void> _monter(
               Text('temoin:${etat.uri.path}'),
         ),
       ],
-      surcharges: surchargesDemandesCreneaux(port, conseils: conseils),
+      surcharges: surchargesDemandesCreneaux(
+        port,
+        conseils: conseils,
+        entiere: entiere,
+      ),
       avis: true,
     ),
   );
@@ -90,7 +98,7 @@ void main() {
       );
       expect(find.text(t.cy.creneau.pret), findsOneWidget);
       expect(
-        find.text(t.cy.creneau.nbSurSeuil(nb: '2', seuil: '2')),
+        find.text(t.cy.creneau.nbSurSeuil(nb: '4', seuil: '$seuilDeTest')),
         findsWidgets,
       );
       expect(
@@ -113,7 +121,7 @@ void main() {
         find.byKey(const ValueKey<String>('cy-envoyer-creer-c1')),
       );
       await tester.pumpAndSettle();
-      expect(port.appels, contains('creer:d1,d4:null'));
+      expect(port.appels, contains('creer:d1,d4,d5,d6:null'));
       expect(_dansAvis(t.cy.creer.fait), findsOneWidget);
     });
 
@@ -219,6 +227,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(port.appels.where((String a) => a == 'prendre:d1'), hasLength(1));
       expect(_dansAvis(t.cy.detail.prise), findsOneWidget);
+      // L'avis se pose sous la navigation du domaine, sans la masquer.
+      expect(
+        tester.getTopLeft(find.byType(AvisFlottant)).dy,
+        greaterThanOrEqualTo(
+          tester.getBottomLeft(find.byType(SousNavigationDomaine)).dy,
+        ),
+      );
       // Le message disparait apres son maintien.
       await tester.pump(AppMouvement.avisMaintien);
       await tester.pumpAndSettle();
@@ -324,11 +339,7 @@ void main() {
           'familles': 1,
           'creer_possible': false,
           'demandes': <Object?>[
-            <String, Object?>{
-              'id': 'd7',
-              'cree_le': '2026-11-30T08:00:00.000000Z',
-              'eleve': <String, Object?>{'id': 'e7', 'prenom': 'Maryam'},
-            },
+            demandeDuCreneau('d7', 'e7', 'Maryam', minutes: 120),
           ],
         });
       return groupesCreneaux(groupes: <Object?>[premier, second]);
@@ -353,7 +364,7 @@ void main() {
                 dossier: 'a_recevoir_en_entretien',
               ),
             ],
-            aRecevoir: 3,
+            aRecevoir: 1,
           );
 
     Future<void> ouvrirPremier(WidgetTester tester) async {
@@ -406,7 +417,7 @@ void main() {
       expect(projet['type_public'], 'enfant');
       expect(projet['genre_public'], 'hommes');
       expect(projet['langue_code'], 'francais');
-      expect(projet['eleves'], <String>['e1', 'e4']);
+      expect(projet['eleves'], <String>['e1', 'e4', 'e5', 'e6']);
       // Regarder n'ecrit jamais : aucune ecriture depuis l'ouverture.
       final Iterable<String> ecritures = port.appels
           .skip(avant.length)
@@ -414,6 +425,50 @@ void main() {
             (String a) => !a.startsWith('lire') && !a.startsWith('groupes'),
           );
       expect(ecritures, isEmpty);
+    });
+
+    testWidgets('les enseignants en une phrase, la meme dans la ligne et '
+        'le dossier : « 1 enseignant libre, 1 candidat a recevoir »', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, FauxDemandesCreneaux(), conseils: conseilsAvec());
+      // La ligne : le nombre du serveur, en mots.
+      expect(find.text(phraseEnseignantsCreneau(1)), findsOneWidget);
+      await ouvrirPremier(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(
+            const ValueKey<String>('cy-dossier-enseignants-phrase'),
+          ),
+          matching: find.text(phraseEnseignantsCreneau(1, candidats: 1)),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        phraseEnseignantsCreneau(1, candidats: 1),
+        '1\u00a0enseignant libre, 1\u00a0candidat à recevoir',
+      );
+    });
+
+    testWidgets('le seuil vient du serveur (le reglage, 4) : « 1 sur 4 », '
+        'il manque 3 demandes', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        FauxDemandesCreneaux(groupes: deuxCreneaux()),
+        conseils: conseilsAvec(),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey<String>('cy-creneau-$cleMd5')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          LibellesGroupe.insecable(
+            t.cy.dossier.manqueEleves(n: 3, nb: '1', seuil: '4'),
+          ),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('ce qui manque, en mots : eleves, famille, enseignant ; '
@@ -489,7 +544,7 @@ void main() {
         find.byKey(const ValueKey<String>('cy-envoyer-creer-c1')),
       );
       await tester.pumpAndSettle();
-      expect(port.appels, contains('creer:d1,d4:null'));
+      expect(port.appels, contains('creer:d1,d4,d5,d6:null'));
       expect(_dansAvis(t.cy.creer.fait), findsOneWidget);
     });
 
@@ -499,6 +554,10 @@ void main() {
       final FauxDemandesCreneaux port = FauxDemandesCreneaux();
       await _monter(tester, port, conseils: conseilsAvec());
       await ouvrirPremier(tester);
+      await tester.ensureVisible(
+        find.byKey(const ValueKey<String>('cy-dossier-eleve-d4')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey<String>('cy-dossier-eleve-d4')),
       );
@@ -627,6 +686,31 @@ void main() {
             aRecevoir: 1,
           );
 
+    const String cleAttente = 'fedcba9876543210fedcba9876543210';
+
+    /// Le creneau pret (4 sur 4) et un creneau qui attend : 2 demandes sur
+    /// le seuil du reglage (4), deux familles, un enseignant libre.
+    Map<String, Object?> creneaux() => groupesCreneaux(
+      groupes: <Object?>[
+        creneauPretDeTest(),
+        <String, Object?>{
+          ...creneauPretDeTest(),
+          'cle': cleAttente,
+          'cote': 'filles',
+          'nb_demandes': 2,
+          'places_restantes': 3,
+          'pret_a_ouvrir': false,
+          'seuil_atteint': false,
+          'familles': 2,
+          'creer_possible': false,
+          'demandes': <Object?>[
+            demandeDuCreneau('d7', 'e7', 'Maryam', minutes: 300),
+            demandeDuCreneau('d8', 'e8', 'Sara', minutes: 200),
+          ],
+        },
+      ],
+    );
+
     for (final (String nom, double largeur, double hauteur)
         in const <(String, double, double)>[
           ('390', 390, 844),
@@ -636,7 +720,7 @@ void main() {
       testWidgets('dossier du creneau $nom', (WidgetTester tester) async {
         await _monter(
           tester,
-          FauxDemandesCreneaux(),
+          FauxDemandesCreneaux(groupes: creneaux()),
           conseils: conseils(),
           largeur: largeur,
           hauteur: hauteur,
@@ -645,6 +729,9 @@ void main() {
         await tester.tap(find.byKey(const ValueKey<String>('cy-creneau-c1')));
         await tester.pumpAndSettle();
         await capturerVue(tester, 'lot4_02_dossier_creneau_$nom');
+        await tester.tap(find.byKey(const ValueKey<String>('nav-suivant')));
+        await tester.pumpAndSettle();
+        await capturerVue(tester, 'lot4_05_creneau_en_attente_$nom');
         await tester.pumpWidget(const SizedBox());
       });
 
@@ -677,6 +764,12 @@ void main() {
           largeur: largeur,
           hauteur: hauteur,
           depart: '${Routes.adminOperationsDemandesCreneaux}/d1',
+          // La meme attente que dans la file (« 2 j »), la meme reception.
+          entiere: FauxDemandeEntiere(
+            demandes: <String, Map<String, Object?>>{
+              'd1': demandeEntiereJson('d1', depassee: true),
+            },
+          ),
         );
         await capturerVue(tester, 'lot4_04_demande_bouton_$nom');
         await tester.pumpWidget(const SizedBox());

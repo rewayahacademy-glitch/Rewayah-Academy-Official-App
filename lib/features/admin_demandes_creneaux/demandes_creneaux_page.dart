@@ -760,8 +760,9 @@ class _TableCreneaux extends StatelessWidget {
         ColonneDonnees<GroupeCreneau>(
           titre: k.enseignants,
           flex: 2,
-          tabulaire: true,
-          texte: (GroupeCreneau g) => '${g.enseignantsPossibles}',
+          // LOT 4 : la meme phrase que le dossier du creneau.
+          texte: (GroupeCreneau g) =>
+              phraseEnseignantsCreneau(g.enseignantsPossibles),
         ),
         ColonneDonnees<GroupeCreneau>(
           titre: k.places,

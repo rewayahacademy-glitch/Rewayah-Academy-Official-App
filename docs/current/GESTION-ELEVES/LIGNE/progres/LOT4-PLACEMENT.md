@@ -24,6 +24,28 @@ créneau montre ses élèves, ses enseignants possibles, ce qui manque (4/5) ; l
 8. Le texte `cy.detail.priseNonConfirmee` (« Elle sera refaite à la prochaine ouverture ») n'est plus affiché nulle
    part ; il est laissé dans les fichiers de langue (aucune suppression de clé dans ce lot).
 
+## Corrections après relecture des captures par le pilote (14/12)
+
+1. **Seuil** : le nombre vient du serveur seul. `demandes_par_creneau_direction`, `demande_creneau_direction`,
+   `demandes_creneaux_direction` et `cy_verifier_seuil` lisent `public.app_config_int('groupe.minimum_lancement', 4)`
+   (migration `20261213300200_lot1a_seuil_unique.sql`, lot 1-A) ; Flutter lit `seuil` tel quel (`GroupeCreneau`,
+   aucun repli : 0 si absent). Les données de test étaient fausses (seuil 2) : elles sont au réglage réel
+   (`seuilDeTest = 4`) ; la capture `lot4_05` montre « 2 sur 4 pour ouvrir » et « Il manque 2 demandes ».
+2. **Attente** : une seule durée, celle du serveur (`attente_minutes = now() - created_at`, la même colonne que
+   « Reçue »), affichée par `attenteEnMots` dans la file et la page. La contradiction venait des données de test
+   (reçue le 28/11, attente 1 h ; 2 j dans la file) : elles calculent maintenant la réception depuis l'attente.
+3. **Avis sous la navigation** : `RepereNavigationHaut` (dans `avis_flottant.dart`) mesure le bas de la
+   sous-navigation des domaines (`SousNavigationDomaine`, toutes les pages qui la portent) ; l'avis se pose dessous
+   tant qu'elle est à l'écran, toujours par-dessus le contenu, sans rien pousser, et remonte en haut quand la page a
+   défilé. Il peut encore couvrir le haut du contenu de la page (les vues « Par créneau / Une par une » au téléphone).
+4. **Enseignants en une phrase** : « 1 enseignant libre, 1 candidat à recevoir » (`phraseEnseignantsCreneau`) : la
+   même dans la colonne de la liste, le dossier du créneau et la page d'une demande. La ligne de la liste ne dit que
+   les enseignants libres : le nombre de candidats vient du moteur, lu seulement à l'ouverture du dossier (une
+   lecture par ligne serait une lecture par créneau). « Libre » est le nombre du serveur
+   (`enseignants_possibles`) ; la carte liste les enseignants que le moteur juge compatibles : les deux mesures
+   peuvent différer en production.
+5. « Résultat inconnu » ne suppose plus de cause côté service (« n'est pas encore confirmée »).
+
 ## Ce qui est fait (présent dans le code, testé localement)
 
 | Ligne | Quoi | Où | Test |
@@ -44,5 +66,5 @@ de l'avis porte la règle, `LocalFeedback` n'affiche plus rien sous la couche), 
 ## Captures (vraies polices)
 
 `docs/current/captures/E2E/LOT4-PLACEMENT/` : `lot4_01` vue par créneau, `lot4_02` dossier du créneau, `lot4_03` avis
-après « Prendre en charge », `lot4_04` page d'une demande à traiter et son bouton ; chacune à 390, 1280 et 1440.
+après « Prendre en charge », `lot4_04` page d'une demande à traiter et son bouton, `lot4_05` un créneau en attente (2 sur 4) ; chacune à 390, 1280 et 1440.
 Données fictives.

@@ -126,6 +126,20 @@ List<String> manquesDuCreneau(GroupeCreneau g) {
   ];
 }
 
+/// Les enseignants d'un creneau en une phrase, la meme dans la ligne de la
+/// liste, le dossier du creneau et la page d'une demande : « 1 enseignant
+/// libre » (le nombre du serveur), puis, quand le moteur en a lu,
+/// « 1 candidat a recevoir ». Pure.
+String phraseEnseignantsCreneau(int libres, {int candidats = 0}) {
+  final k = t.cy.dossier;
+  return LibellesGroupe.insecable(
+    <String>[
+      k.enseignantsLibres(n: libres),
+      if (candidats > 0) k.candidatsARecevoir(n: candidats),
+    ].join(', '),
+  );
+}
+
 /// La phrase d'etat du creneau, la meme que la pastille de la liste, dite en
 /// une phrase (qui, quoi, combien). Pure.
 String phraseEtatCreneau(GroupeCreneau g) {
@@ -218,7 +232,14 @@ class DossierCreneau extends ConsumerWidget {
         ),
       ],
     );
-    final Widget etat = _carteEtat(context);
+    final Widget etat = _carteEtat(
+      context,
+      ref
+              .watch(enseignantsDuCreneauProvider(ProjetCreneau(groupe)))
+              .value
+              ?.aRecevoir ??
+          0,
+    );
     final Widget eleves = _carteEleves(context);
     final Widget enseignants = _CarteEnseignants(groupe: groupe);
     final Widget? gestes = groupe.creerPossible ? _carteGestes() : null;
@@ -257,7 +278,7 @@ class DossierCreneau extends ConsumerWidget {
       AppPalette.of(c).inkMuted
           .applyTo(Theme.of(c).textTheme.bodyMedium ?? const TextStyle());
 
-  Widget _carteEtat(BuildContext context) {
+  Widget _carteEtat(BuildContext context, int candidats) {
     final k = t.cy.dossier;
     final GroupeCreneau g = groupe;
     final List<String> manques = manquesDuCreneau(g);
@@ -322,9 +343,12 @@ class DossierCreneau extends ConsumerWidget {
               ),
             ),
           LigneCleValeur(
+            key: const ValueKey<String>('cy-dossier-enseignants-phrase'),
             cle: t.cy.creneau.enseignants,
-            valeur: '${g.enseignantsPossibles}',
-            chiffres: true,
+            valeur: phraseEnseignantsCreneau(
+              g.enseignantsPossibles,
+              candidats: candidats,
+            ),
           ),
           Ecart.vMd,
           SectionHeader(titre: k.manque),
