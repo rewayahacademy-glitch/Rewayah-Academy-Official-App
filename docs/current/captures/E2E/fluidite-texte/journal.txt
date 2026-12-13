@@ -10,3 +10,12 @@ Rendu : tests de widgets, polices du dépôt. Données de test seulement.
 Ce que les images prouvent : les écrans COUPE-MOTS (320 à 1440, texte x1 et x2, clair et sombre,
 gauche-droite et droite-gauche) se rendent sans mot coupé avec le cache.
 Ce qu'elles ne prouvent pas : le gain de fluidité (aucun profil de défilement mesuré).
+
+Lot 2 (13/12/2026), contre-epreuve des 42 images : les memes ecrans recaptures avec le code
+d'avant la PR (texte_sans_coupure.dart et data_collection.dart de main 4bc51a73) et avec celui de
+la branche, compares pixel par pixel (PIL, ImageChops.difference) : 42 sur 42 identiques, et les 42
+images versionnees ici identiques au rendu d'avant. Les octets PNG de 8 fichiers different d'un
+passage a l'autre, code inchange compris (metadonnees de l'encodeur) : aucun pixel.
+Ce qu'elles prouvent donc : le cache ne change pas le rendu (aucun mot coupe en plus, aucune
+echelle differente). Ce qu'elles ne prouvent toujours pas : la fluidite (voir le banc
+tool/perf/, chiffres dans le commentaire de la PR #943).
