@@ -13,7 +13,7 @@ impact sur une autre chose. » Aucune donnée d'élève dans ce fichier : le dé
 2. Les maquettes du 13/12 ont été faites vite : elles n'ont pas repris le système de Claude Design (« Rewayah Academy
    Design System »), ni le pied de page à médaillon, ni la grammaire des affiches. Les fiches imprimables sont faites
    pour cliquer, pas pour imprimer. Elles sont à refaire (lot 7), après le document de comportement.
-3. Sept familles ont reçu le 12/12 un courriel qui annonçait « dès deux élèves » : faux (règle : 4 enfants, 5 adultes).
+3. Sept familles ont reçu le 12/12 un courriel qui annonçait « dès deux élèves » : faux (règle : le réglage `groupe.minimum_lancement`, 4 au 13/12).
 
 ## 1. La méthode : un seul corps
 
@@ -52,7 +52,7 @@ fluidité) que chaque écran réutilise, puis les écrans, puis ce qui en sort (
 | Lot | Objectif mesurable | Dépend de | Agent |
 | :--- | :--- | :--- | :--- |
 | **0. Socle de cohérence** | `CONTRAT-COMPORTEMENT` relu ; carte des conséquences des 16 gestes écrite ; liste des composants communs à utiliser (aucun écran n'en compose un autre) | rien | pilote |
-| **1. Vérité serveur** | Seuil 4 enfants / 5 adultes lu partout ; langue de secours prise en réserve ; aucune classe de test proposée ; enseignants candidats proposés ; journal sans faux « refusé » ; compteur « en classe » juste. Chaque point a un scénario SQL | 0 | opus, `supabase/` seulement |
+| **1. Vérité serveur** | Seuil `groupe.minimum_lancement` (seul réglage) lu partout, doublon supprimé ; langue de secours prise en réserve ; aucune classe de test proposée ; enseignants candidats proposés ; journal sans faux « refusé » ; compteur « en classe » juste. Chaque point a un scénario SQL | 0 | opus, `supabase/` seulement |
 | **2. Fluidité de la direction** | Retour sur une page déjà vue < 200 ms ; défilement sans saccade à 90 Hz ; première donnée < 1 s ; p95 des fonctions < 150 ms. Mesuré avant et après | 0 | un spécialiste (cache, coquille, base), zones séparées |
 | **3. Page Élèves (style A)** | Une liste par situation (à placer, bloqués, demandes, en classe, en pause, partis) ; comprendre un élève en 5 s par sa phrase d'état ; recherche par nom, téléphone, e-mail, matricule | 1, 2 | opus |
 | **4. Demandes et placement (style B)** | Prise en charge par un bouton ; placer en 3 gestes ; chaque créneau montre ses élèves, ses enseignants possibles, ce qui manque (4/5) ; les retours suivent CONTRAT-COMPORTEMENT §2 (refonte de la PR #942) | 1, 3 | opus |
@@ -97,8 +97,9 @@ Le directeur (13/12/2026) : « ça a été traité je pense 59 fois […] ça a 
 change comme je veux ». Le pilote ne repose aucune de ces questions :
 
 1. **Seuil d'ouverture** : le réglage `groupe.minimum_lancement` (4, `20261017110800_af_l2_08_reglages_decisions_1410.sql`),
-   que le directeur change dans ses réglages. Le `seuil_ouverture` à 2 posé le 10/12 est une erreur d'agent (`DECISIONS-ARBITREES` V8 amendé le 13/12) : le lot 1
-   le fait lire ce réglage (et le réglage adulte, 5), sans valeur en dur.
+   que le directeur change dans ses réglages. Le `seuil_ouverture` à 2 posé le 10/12 est un doublon (directeur, 13/12/2026 :
+   « Pour le seuil c'est un faux débat, le vrai existe il faut juste supprimer le doublon ») : le lot 1 fait lire partout
+   ce seul réglage, sans valeur en dur, et supprime le doublon. Aucun réglage adulte.
 2. **Élève suspendu** : accès coupé, place gardée jusqu'au paiement ou à la levée (`ETUDE-DOMAINE.md:78`).
 3. **Premier paiement** : déclenché à l'entrée en classe (`private.fac_premier_paiement_a_l_entree`).
 4. **Fiches à partager** : le prénom, l'âge et l'horaire d'un enfant peuvent y figurer (directeur, 13/12/2026 : « Oui,

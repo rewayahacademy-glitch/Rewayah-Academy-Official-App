@@ -18,8 +18,8 @@ du 13/12), relue en entier, puis complétée par deux relectures (points 66 à 9
 
 | # | Action ou correction | Existant à reprendre | Lot | État |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Seuil d'ouverture lu du réglage : 4 enfants, 5 adultes ; supprimer le 2 de `demandes_creneaux.seuil_ouverture` et le 3 par défaut côté Flutter (`offre_horaire.dart`), et le 3 de la compétence programme | `groupe.minimum_lancement` (`20261017110800`) ; `20261210207000/7100/7200` | 1 | NON FAIT |
-| 2 | Aucune classe de test proposée nulle part (vitrine, moteur, placement, compteurs) | moteur #737 | 1 | NON FAIT |
+| 1 | Seuil d'ouverture lu du seul réglage `groupe.minimum_lancement` (4 au 13/12 ; directeur, 13/12 : « le vrai existe il faut juste supprimer le doublon ») ; supprimer le doublon `demandes_creneaux.seuil_ouverture` (2), le 3 par défaut côté Flutter (`offre_horaire.dart`) et le 3 de la compétence programme ; le serveur refuse de créer une classe sous le minimum | `groupe.minimum_lancement` (`20261017110800`) ; `20261210207000/7100/7200` | 1 | CODÉ, NON PROUVÉ (lot 1-A, migrations `20261213300000` à `20261213300200`) |
+| 2 | Aucune classe de test proposée nulle part (vitrine, moteur, placement, compteurs) | moteur #737 | 1 | PARTIEL, NON PROUVÉ (lot 1-A : vitrine, demandes, compteurs ; le moteur `private.moteur_*` reste à brancher sur `est_classe_test` / `est_compte_test`) |
 | 3 | Vrais enseignants séparés des comptes de test | `nos_enseignants_v` | 1 | NON FAIT |
 | 4 | Compteurs de la page Familles justes (« en classe », accord du pluriel) | #736 | 1 | NON FAIT |
 | 5 | Plus de faux « refusé » dans le journal | journal #742 | 1 | NON FAIT |
@@ -78,8 +78,8 @@ du 13/12), relue en entier, puis complétée par deux relectures (points 66 à 9
 
 | # | Action | Existant | Lot | État |
 | :--- | :--- | :--- | :--- | :--- |
-| 36 | Tranche d'âge et genre par créneau | `ge_vitrine_coeur` | 1 | NON FAIT |
-| 37 | La vitrine lit aussi la langue de secours | `ge_vitrine_coeur.sql:259` | 1 | NON FAIT |
+| 36 | Tranche d'âge et genre par créneau | `ge_vitrine_coeur` | 1 | PARTIEL, NON PROUVÉ (lot 1-A : la vitrine écarte une classe enfant qui mêlerait adolescents et enfants ; les créneaux publiés n'ont toujours ni tranche ni genre) |
+| 37 | La vitrine lit aussi la langue de secours | `ge_vitrine_coeur.sql:259` | 1 | CODÉ, NON PROUVÉ (lot 1-A, cartes de classes seulement, pas les cellules) |
 | 38 | Moins de créneaux publiés, mieux choisis | vitrine | 4 | NON FAIT |
 | 39 | Une vue par créneau : ses élèves, ses enseignants possibles, ce qui manque (4/5) | — | 4 | NON FAIT |
 | 40 | Prise en charge par un bouton, jamais à l'ouverture (`CONTRAT-COMPORTEMENT` §1) | `CYCLE-DEMANDE-CRENEAU.md:31` | 4 | NON FAIT |
@@ -153,11 +153,11 @@ du 13/12), relue en entier, puis complétée par deux relectures (points 66 à 9
 | 68 | Proposer un autre horaire à une famille | — | 4 | NON FAIT |
 | 69 | Proposer une classe à un enseignant et recevoir son accord ; envoyer un candidat en entretien depuis le placement | `PLAN-TROIS-SALLES` | 4 | NON FAIT |
 | 70 | Disponibilités des candidats lues une seule fois (aucun doublon par ligne de réponse) | `candidature_reponses` | 1 | NON FAIT |
-| 71 | Comptes de test marqués une fois, exclus partout | — | 1 | NON FAIT |
+| 71 | Comptes de test marqués une fois, exclus partout | — | 1 | PARTIEL, NON PROUVÉ (lot 1-A : geste `marquer_test` journalisé, sans écran ; moteur non branché) |
 | 72 | Liste des admis jamais invités, relance groupée | — | 3 | NON FAIT |
 | 73 | Fuseau horaire manquant signalé | — | 1 puis 3 | NON FAIT |
 | 74 | Réponses reçues dans la boîte de l'académie reliées au dossier | — | 5 | NON FAIT |
-| 75 | Mixité par réglage : petits et adolescents selon V11, jamais adolescents avec enfants, adultes séparés | V11 | 1 | NON FAIT |
+| 75 | Mixité par réglage : petits et adolescents selon V11, jamais adolescents avec enfants, adultes séparés | V11 | 1 | PARTIEL, NON PROUVÉ (lot 1-A : jamais adolescents avec enfants dans la vitrine ; adultes séparés et réglage `classes.mixite_enfants` déjà en place, non modifiés) |
 | 76 | Transfert vers un autre horaire ou un autre niveau | S-PLACEMENT #734 | 4 | NON FAIT |
 | 77 | Suspension par la direction, radiation, réinscription | — | 4 | NON FAIT |
 | 78 | Classe sous le minimum (alerte, fusion, dissolution) ; classe sans enseignant | `ETUDE-DOMAINE` situation 20 | 4 | NON FAIT |

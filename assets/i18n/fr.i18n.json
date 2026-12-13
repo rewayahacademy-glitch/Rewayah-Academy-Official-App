@@ -20088,6 +20088,7 @@
       "famille_injoignable": "La famille n'a aucun compte à prévenir. Écrivez-lui depuis le dossier de l'élève.",
       "creneaux_differents": "Ces demandes ne sont pas sur le même créneau\u00a0: rechargez la liste.",
       "trop_de_demandes": "Une classe réunit au plus 6 demandes\u00a0: retirez-en.",
+      "sous_minimum": "Une classe s'ouvre à partir de {minimum} élèves (réglage de la direction)\u00a0; demandes choisies\u00a0: {nb}.",
       "creation_impossible": "La classe n'est pas créée\u00a0: le serveur l'a refusée. Rechargez la liste et vérifiez les demandes.",
       "aucune_contre_proposition": "Aucun autre créneau n'est proposé pour cette demande.",
       "deja_repondu": "Vous avez déjà répondu à ce créneau.",

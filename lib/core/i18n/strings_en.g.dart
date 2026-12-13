@@ -15071,6 +15071,7 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get famille_injoignable => 'The family has no account to tell. Write to them from the student\'s file.';
 	@override String get creneaux_differents => 'These requests are not for the same slot: reload the list.';
 	@override String get trop_de_demandes => 'A class brings together 6 requests at most: remove some.';
+	@override String sous_minimum({required Object minimum, required Object nb}) => 'A class opens from ${minimum} students (direction setting); requests selected: ${nb}.';
 	@override String get creation_impossible => 'The class is not created: the server refused it. Reload the list and check the requests.';
 	@override String get aucune_contre_proposition => 'No other slot is proposed for this request.';
 	@override String get deja_repondu => 'You already answered this slot.';
@@ -52192,6 +52193,7 @@ extension on TraductionsEn {
 			'ge.codes.famille_injoignable' => 'The family has no account to tell. Write to them from the student\'s file.',
 			'ge.codes.creneaux_differents' => 'These requests are not for the same slot: reload the list.',
 			'ge.codes.trop_de_demandes' => 'A class brings together 6 requests at most: remove some.',
+			'ge.codes.sous_minimum' => ({required Object minimum, required Object nb}) => 'A class opens from ${minimum} students (direction setting); requests selected: ${nb}.',
 			'ge.codes.creation_impossible' => 'The class is not created: the server refused it. Reload the list and check the requests.',
 			'ge.codes.aucune_contre_proposition' => 'No other slot is proposed for this request.',
 			'ge.codes.deja_repondu' => 'You already answered this slot.',
@@ -52544,9 +52546,9 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'The schedule gap changes with the season',
 			'ge.moteurs.raisons.horaire_sans_rapport' => 'No schedule in common with the request',
 			'ge.moteurs.raisons.horaire_par_disponibilites' => 'Based on the declared availability',
-			'ge.moteurs.raisons.public_different' => 'The class\'s audience is different',
 			_ => null,
 		} ?? switch (path) {
+			'ge.moteurs.raisons.public_different' => 'The class\'s audience is different',
 			'ge.moteurs.raisons.genre_classe_a_regler' => 'The class\'s gender is to be set',
 			'ge.moteurs.raisons.mixite_enfants_fermee' => 'Mixed classes for children are switched off',
 			'ge.moteurs.raisons.mixite_enfants_tranche' => 'A mixed class of children only takes ages 6 to 13',
@@ -53058,9 +53060,9 @@ extension on TraductionsEn {
 			'vitrine.titre' => 'Choose a slot',
 			'vitrine.publicGarcons' => 'Boys',
 			'vitrine.publicFilles' => 'Girls',
-			'vitrine.publicHommes' => 'Men',
 			_ => null,
 		} ?? switch (path) {
+			'vitrine.publicHommes' => 'Men',
 			'vitrine.publicMixte' => 'Mixed class',
 			'vitrine.classeOuverte' => 'Open class, with its teacher',
 			'vitrine.classeOuverteF' => 'Open class, with its teacher',
@@ -53572,9 +53574,9 @@ extension on TraductionsEn {
 			'nosEnseignants.filtres.femmes' => 'Women',
 			'nosEnseignants.filtres.hommes' => 'Men',
 			'nosEnseignants.filtres.langue' => 'Language',
-			'nosEnseignants.filtres.toutesLangues' => 'All languages',
 			_ => null,
 		} ?? switch (path) {
+			'nosEnseignants.filtres.toutesLangues' => 'All languages',
 			'nosEnseignants.filtres.pays' => 'Country',
 			'nosEnseignants.filtres.tousPays' => 'All countries',
 			'nosEnseignants.statut.academie' => 'Academy teacher',

@@ -58,10 +58,12 @@ La paie des enseignants n'est pas touchée (A9 = l'état actuel ; alerte `REGLES
 ## Vie de l'élève (V)
 
 V1 à V8 du §11 retenus, avec :
-- **V8 amendé (directeur, 13/12/2026)** : le minimum d'ouverture d'une classe est **4 élèves pour les enfants, 5 pour
-  les adultes**, lu dans les réglages (`groupe.minimum_lancement` et son pendant adulte), que le directeur change
-  lui-même ; aucune valeur en dur. Le « 3 » recommandé au §11 et le `seuil_ouverture` à 2 du 10/12 sont caducs. En
-  dessous du minimum : une alerte, jamais de fermeture automatique.
+- **V8 amendé (directeur, 13/12/2026, au soir : « Pour le seuil c'est un faux débat, le vrai existe il faut juste
+  supprimer le doublon »)** : le minimum d'ouverture d'une classe est **un seul réglage, `groupe.minimum_lancement`**
+  (4 au 13/12/2026), que le directeur change lui-même ; aucune valeur en dur, aucun autre réglage (pas de pendant
+  adulte). Le doublon `demandes_creneaux.seuil_ouverture` (2, posé le 10/12) est supprimé (lot 1-A). Le « 3 » recommandé
+  au §11 est caduc. En dessous du minimum : une alerte, jamais de fermeture automatique ; le serveur refuse de créer
+  une classe depuis des demandes sous le minimum.
 - **V3 amendé** : l'évaluation est faite par un enseignant ou par la direction ; les collaborateurs peuvent la
   déléguer à un ou plusieurs enseignants. **Évaluer = placer l'élève dans un groupe d'évaluation** : une classe de
   type « évaluation », avec sa visio, ses outils et ses évaluateurs (enseignants ou membres de l'équipe).
