@@ -66,13 +66,13 @@ du 13/12), relue en entier, puis complétée par deux relectures (points 66 à 9
 | 26 | Le moteur lit les candidats sérieux : disponibilités converties, langues, public, genre, état du dossier | `nos_enseignants_v`, `candidature_reponses` | 1 | NON FAIT |
 | 27 | Créneaux en formation comptés | `demandes_creneaux` | 1 | NON FAIT |
 | 28 | Langue de secours prise « en réserve » (M3) | `DECISIONS-ARBITREES` M3 | 1 | NON FAIT |
-| 29 | « Où le placer » classé, trois sortes de places (classe ouverte, créneau en formation, nouvelle classe) | S-PLACEMENT #734 | 4 | NON FAIT |
-| 30 | Glissement d'horaire proposé | — | 4 | NON FAIT |
-| 31 | Tableau de placement (maquette B) | maquette B | 4 | NON FAIT |
-| 32 | Regroupements proposés automatiquement, gestes de groupe | `CYCLE-DEMANDE-CRENEAU.md` | 4 | NON FAIT |
-| 33 | Placer après un « D'accord » donné hors application | — | 4 | NON FAIT |
-| 34 | Changer de classe, suspendre, mettre en pause, reprendre, faire partir | S-PLACEMENT #734 | 4 | NON FAIT |
-| 35 | Enseignants et élèves vus comme un seul ensemble au placement | — | 4 | NON FAIT |
+| 29 | « Où le placer » classé, trois sortes de places (classe ouverte, créneau en formation, nouvelle classe) | S-PLACEMENT #734 | 4 | NON FAIT (LOT 4, 14/12 : non traité ; « où le placer » reste celui du dossier de l'élève, hors de la zone du lot 4 occupée par le lot 3-B) |
+| 30 | Glissement d'horaire proposé | — | 4 | NON FAIT (LOT 4, 14/12 : aucune règle de glissement écrite ; à décider avant tout code) |
+| 31 | Tableau de placement (maquette B) | maquette B | 4 | PARTIEL, NON PROUVÉ (LOT 4 : la vue « Par créneau » a son dossier dans la page, style B ; le tableau de placement élève par élève n'est pas fait) |
+| 32 | Regroupements proposés automatiquement, gestes de groupe | `CYCLE-DEMANDE-CRENEAU.md` | 4 | NON FAIT (LOT 4, 14/12 : `regroupements_conseilles` du lot 1 toujours sans écran) |
+| 33 | Placer après un « D'accord » donné hors application | — | 4 | NON FAIT (LOT 4, 14/12 : non traité) |
+| 34 | Changer de classe, suspendre, mettre en pause, reprendre, faire partir | S-PLACEMENT #734 | 4 | NON FAIT (LOT 4, 14/12 : `FeuilleTransfert` et `enregistrer_depart` inchangés ; gestes du dossier de l'élève, zone du lot 3-B) |
+| 35 | Enseignants et élèves vus comme un seul ensemble au placement | — | 4 | PARTIEL, NON PROUVÉ (LOT 4 : le dossier d'un créneau montre ensemble ses élèves et ses enseignants possibles, candidats compris ; pas encore au placement d'un élève seul) |
 
 ## F. Créneaux et vitrine (lots 1 et 4)
 
@@ -80,9 +80,9 @@ du 13/12), relue en entier, puis complétée par deux relectures (points 66 à 9
 | :--- | :--- | :--- | :--- | :--- |
 | 36 | Tranche d'âge et genre par créneau | `ge_vitrine_coeur` | 1 | PARTIEL, NON PROUVÉ (lot 1-A : la vitrine écarte une classe enfant qui mêlerait adolescents et enfants ; les créneaux publiés n'ont toujours ni tranche ni genre) |
 | 37 | La vitrine lit aussi la langue de secours | `ge_vitrine_coeur.sql:259` | 1 | CODÉ, NON PROUVÉ (lot 1-A, cartes de classes seulement, pas les cellules) |
-| 38 | Moins de créneaux publiés, mieux choisis | vitrine | 4 | NON FAIT |
-| 39 | Une vue par créneau : ses élèves, ses enseignants possibles, ce qui manque (4/5) | — | 4 | NON FAIT |
-| 40 | Prise en charge par un bouton, jamais à l'ouverture (`CONTRAT-COMPORTEMENT` §1) | `CYCLE-DEMANDE-CRENEAU.md:31` | 4 | NON FAIT |
+| 38 | Moins de créneaux publiés, mieux choisis | vitrine | 4 | NON FAIT (LOT 4, 14/12 : vitrine non touchée) |
+| 39 | Une vue par créneau : ses élèves, ses enseignants possibles, ce qui manque (4/5) | — | 4 | CODÉ, NON PROUVÉ (LOT 4 : `dossier_creneau.dart`, ses élèves, ses enseignants possibles, ce qui manque au seuil du réglage `groupe.minimum_lancement`) |
+| 40 | Prise en charge par un bouton, jamais à l'ouverture (`CONTRAT-COMPORTEMENT` §1) | `CYCLE-DEMANDE-CRENEAU.md:31` | 4 | CODÉ, NON PROUVÉ (LOT 4 : bouton « Prendre en charge », l'ouverture n'écrit plus rien ; la phrase « Prise en charge par… » sur l'objet) |
 
 ## G. Contact (lot 5)
 
@@ -112,9 +112,9 @@ du 13/12), relue en entier, puis complétée par deux relectures (points 66 à 9
 
 | # | Action | Existant | Lot | État |
 | :--- | :--- | :--- | :--- | :--- |
-| 50 | Une notification ouvre le bon dossier | `DECISION-ANNONCES-NOTIFS` | 4 | NON FAIT |
+| 50 | Une notification ouvre le bon dossier | `DECISION-ANNONCES-NOTIFS` | 4 | CODÉ, NON PROUVÉ (lot 2 : liste blanche des dossiers ; LOT 4 : « La classe peut ouvrir » ouvre le dossier de son créneau ; limite : un créneau hors de la première page lue n'est pas retrouvé) |
 | 51 | Aucune action fantôme (bouton sans effet, effet sans bouton) | — | 0 puis chaque lot | NON FAIT |
-| 52 | Un seul canal de message, en haut ; la vérité écrite sur l'objet | `avis_flottant.dart`, `local_feedback.dart` | 4 | NON FAIT |
+| 52 | Un seul canal de message, en haut ; la vérité écrite sur l'objet | `avis_flottant.dart`, `local_feedback.dart` | 4 | PARTIEL, NON PROUVÉ (LOT 4 : un seul canal, l'avis en haut, pour `LocalFeedback` et les pages des demandes de créneaux ; les textes de retour en ligne des autres écrans restent) |
 | 53 | Réactivité : listes et compteurs changent ensemble | — | 2 | NON FAIT |
 
 ## K. Collaborateur invité (lot 6)
@@ -148,20 +148,20 @@ du 13/12), relue en entier, puis complétée par deux relectures (points 66 à 9
 
 | # | Action | Existant | Lot | État |
 | :--- | :--- | :--- | :--- | :--- |
-| 66 | Créneau de référence mis en avant dans la vitrine | vitrine | 4 | NON FAIT |
-| 67 | Prévenir les familles compatibles en attente quand un créneau est publié | notifications | 4 | NON FAIT |
-| 68 | Proposer un autre horaire à une famille | — | 4 | NON FAIT |
-| 69 | Proposer une classe à un enseignant et recevoir son accord ; envoyer un candidat en entretien depuis le placement | `PLAN-TROIS-SALLES` | 4 | NON FAIT |
+| 66 | Créneau de référence mis en avant dans la vitrine | vitrine | 4 | NON FAIT (LOT 4, 14/12 : vitrine non touchée) |
+| 67 | Prévenir les familles compatibles en attente quand un créneau est publié | notifications | 4 | NON FAIT (LOT 4, 14/12 : aucune notification nouvelle ; demande une migration et la règle de compatibilité) |
+| 68 | Proposer un autre horaire à une famille | — | 4 | EXISTANT NON RETOUCHÉ, NON PROUVÉ (« Proposer un autre créneau » de la page de la demande, CY-S2, à la minute ; le lot 4 n'y a rien changé) |
+| 69 | Proposer une classe à un enseignant et recevoir son accord ; envoyer un candidat en entretien depuis le placement | `PLAN-TROIS-SALLES` | 4 | NON FAIT (LOT 4, 14/12 : les candidats sont montrés dans le dossier du créneau, sans geste « proposer la classe » ni « envoyer en entretien » ; aucun circuit d'accord de l'enseignant côté serveur) |
 | 70 | Disponibilités des candidats lues une seule fois (aucun doublon par ligne de réponse) | `candidature_reponses` | 1 | NON FAIT |
 | 71 | Comptes de test marqués une fois, exclus partout | — | 1 | PARTIEL, NON PROUVÉ (lot 1-A : geste `marquer_test` journalisé, sans écran ; moteur non branché) |
 | 72 | Liste des admis jamais invités, relance groupée | — | 3 | NON FAIT |
 | 73 | Fuseau horaire manquant signalé | — | 1 puis 3 | NON FAIT |
 | 74 | Réponses reçues dans la boîte de l'académie reliées au dossier | — | 5 | NON FAIT |
 | 75 | Mixité par réglage : petits et adolescents selon V11, jamais adolescents avec enfants, adultes séparés | V11 | 1 | PARTIEL, NON PROUVÉ (lot 1-A : jamais adolescents avec enfants dans la vitrine ; adultes séparés et réglage `classes.mixite_enfants` déjà en place, non modifiés) |
-| 76 | Transfert vers un autre horaire ou un autre niveau | S-PLACEMENT #734 | 4 | NON FAIT |
-| 77 | Suspension par la direction, radiation, réinscription | — | 4 | NON FAIT |
-| 78 | Classe sous le minimum (alerte, fusion, dissolution) ; classe sans enseignant | `ETUDE-DOMAINE` situation 20 | 4 | NON FAIT |
-| 79 | Évaluation d'entrée (écrans à faire) | PR #739 (EV-S1) | 4 | NON FAIT |
+| 76 | Transfert vers un autre horaire ou un autre niveau | S-PLACEMENT #734 | 4 | NON FAIT (LOT 4, 14/12 : non traité) |
+| 77 | Suspension par la direction, radiation, réinscription | — | 4 | NON FAIT (LOT 4, 14/12 : non traité) |
+| 78 | Classe sous le minimum (alerte, fusion, dissolution) ; classe sans enseignant | `ETUDE-DOMAINE` situation 20 | 4 | NON FAIT (LOT 4, 14/12 : non traité) |
+| 79 | Évaluation d'entrée (écrans à faire) | PR #739 (EV-S1) | 4 | NON FAIT (LOT 4, 14/12 : non traité ; PR #739 non reprise) |
 | 80 | Absences répétées, séances à rattraper | — | 3 | NON FAIT |
 | 81 | Signalements visibles sur les deux dossiers (C7) | — | 5 | NON FAIT |
 | 82 | Changement de titulaire, second adulte, passage à 18 ans | — | 5 | NON FAIT |
@@ -169,9 +169,9 @@ du 13/12), relue en entier, puis complétée par deux relectures (points 66 à 9
 | 84 | Journal daté complet (V2-EVENEMENTS) | journal #742 | 3 | NON FAIT |
 | 85 | Paiement par élève et par mois | PAIEMENT-SUITE #735, V2-PAIEMENT-UN | 5 | NON FAIT |
 | 86 | Listes utilisables : pages de 50 côté serveur, filtres, vues enregistrées, « Qui s'en occupe » et « Mes dossiers », gestes par ligne et par groupe, au moins 10 lignes à 1440 | `DECISION-LISTES` | 3 | NON FAIT |
-| 87 | Photo de l'enfant exigée pour le placer | — | 4 | NON FAIT |
+| 87 | Photo de l'enfant exigée pour le placer | — | 4 | NON FAIT (LOT 4, 14/12 : la règle est décidée (ligne 87) mais aucun refus serveur n'est écrit dans les cinq chemins de placement ; demande une migration sur `placer_*` et `ajouter_eleve_groupe`, non faite) |
 | 88 | Réglages des notifications (C8) ; décision concurrente : « déjà fait par X » (C6) | — | 6 | NON FAIT |
-| 89 | Dossier de classe repris | PR #786 (CL-E3) | 4 | NON FAIT |
+| 89 | Dossier de classe repris | PR #786 (CL-E3) | 4 | NON FAIT (LOT 4, 14/12 : branche CL-E3 non reprise) |
 | 90 | Ménage des pages d'administration en double (V1-MENAGE) | `V1-INVENTAIRE-SURCOUCHES.md` | 3 | NON FAIT |
 | 91 | Contacter par WhatsApp : une capacité par mission, sinon « Proposer à la direction » (arbitrage entre antifuite et contact) | #730, #741 | 6 | NON FAIT |
 

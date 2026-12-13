@@ -11,9 +11,14 @@
 ///   * **Une par une** : toutes les demandes, les plus anciennes d'abord, filtres
 ///     en champs deroulants (etat, « Avant la vitrine » compris, langue,
 ///     public), attente en rouge passe le seuil (avec une icone : jamais la
-///     couleur seule), qui l'a prise ; gestes : voir (qui prend en charge une
-///     fois), dossier, prendre en charge, proposer un autre creneau, placer dans
-///     la classe choisie, inviter a choisir dans la vitrine, fermer.
+///     couleur seule), qui l'a prise ; gestes : voir (une lecture, rien de
+///     plus), dossier, prendre en charge (LOT 4 : un bouton, jamais a
+///     l'ouverture), proposer un autre creneau, placer dans la classe choisie,
+///     inviter a choisir dans la vitrine, fermer.
+/// LOT 4 (13/12/2026, maquette B) : toucher un creneau ouvre son dossier a la
+/// place de la liste (`DossierCreneau`) : ses eleves, ses enseignants
+/// possibles, ce qui manque. Les retours passent par l'avis en haut
+/// (CONTRAT-COMPORTEMENT §2) ; plus aucune phrase posee dans le contenu.
 /// Elle remplace aussi l'ancienne page « Demandes et regles »
 /// (`/admin/operations/demandes`) et la file « choix de classe » d'« A ouvrir ».
 ///
@@ -37,6 +42,7 @@ import 'package:uuid/uuid.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
 import '../../core/gestion_eleves/port_vitrine_direction.dart';
 import '../../core/i18n/strings.g.dart';
@@ -64,6 +70,7 @@ import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_regroupements/apercu_vitrine_feuille.dart';
+import 'dossier_creneau.dart';
 import 'feuille_contre_proposer.dart';
 import 'feuille_creer_classe.dart';
 import 'feuilles_demande.dart';
@@ -110,8 +117,11 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
   bool _suiteEnCours = false;
   bool _suiteEchec = false;
 
-  /// La phrase du dernier geste (retour local).
-  String? _retour;
+  /// LOT 4 : le creneau ouvert a la place de la liste (sa cle), ou `null`.
+  String? _creneauOuvert;
+
+  /// LOT 4 : les demandes dont la prise en charge est en cours.
+  final Set<String> _prisesEnCours = <String>{};
 
   /// CY-E2 : l'adresse deja appliquee (une notification regroupee ouvre la
   /// page filtree : `?vue=une_par_une&etat=a_traiter`).
@@ -134,9 +144,14 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
       _ => null,
     };
     final FiltreEtatDemandes? etat = filtreDepuisAdresse(q['etat']);
-    if (vue == null && etat == null) return;
-    _vue = vue ?? (etat == null ? _vue : VueDemandes.uneParUne);
+    // LOT 4 (ligne 50) : « la classe peut ouvrir » ouvre son creneau.
+    final String? creneau = cleCreneauDepuisAdresse(q['creneau']);
+    if (vue == null && etat == null && creneau == null) return;
+    _vue = creneau != null
+        ? VueDemandes.parCreneau
+        : vue ?? (etat == null ? _vue : VueDemandes.uneParUne);
     if (etat != null) _etat = etat;
+    _creneauOuvert = creneau;
     _oublierSuite();
   }
 
@@ -156,10 +171,19 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
       ..invalidate(nombreDemandesCreneauxATraiterProvider);
   }
 
+  /// CONTRAT-COMPORTEMENT §2 : apres un geste, l'objet change dans la liste
+  /// relue (§0), et l'avis en haut le redit ; rien n'est pose dans le contenu.
   void _apresGeste(String? retour) {
     if (retour == null || !mounted) return;
-    setState(() => _retour = retour);
+    ref.read(avisEphemereProvider.notifier).reussite(retour);
     _relire();
+  }
+
+  /// Un geste a echoue : le bouton revient a son etat, l'avis en haut reste
+  /// jusqu'a ce qu'on le ferme.
+  void _apresEchec(Object e) {
+    if (!mounted) return;
+    ref.read(avisEphemereProvider.notifier).echec(messageEchec(e));
   }
 
   Future<void> _lireSuite(String curseur) async {
@@ -288,17 +312,11 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
             valeur: _vue,
             onChange: (VueDemandes v) => setState(() {
               _vue = v;
+              _creneauOuvert = null;
               _oublierSuite();
             }),
           ),
         ),
-        if (_retour case final String r) ...<Widget>[
-          Ecart.vMd,
-          Semantics(
-            liveRegion: true,
-            child: Text(r, key: const ValueKey<String>('cy-retour')),
-          ),
-        ],
         if (_vue == VueDemandes.uneParUne &&
             (file?.hasValue ?? false)) ...<Widget>[
           Ecart.vLg,
@@ -426,13 +444,37 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
           ),
         );
       }
+      Future<void> creer(GroupeCreneau g) async =>
+          _apresGeste(await ouvrirCreerClasse(context, groupe: g));
+      // LOT 4 (maquette B) : le dossier du creneau a la place de la liste,
+      // dans la meme page ; precedent et suivant enchainent sans revenir.
+      final int i = _creneauOuvert == null
+          ? -1
+          : groupes.indexWhere((GroupeCreneau g) => g.cle == _creneauOuvert);
+      if (i >= 0) {
+        void aller(int j) => setState(() => _creneauOuvert = groupes[j].cle);
+        return _SansListe(
+          tete: tete,
+          child: DossierCreneau(
+            groupe: groupes[i],
+            position: i + 1,
+            total: groupes.length,
+            lues: lues,
+            onRetour: () => setState(() => _creneauOuvert = null),
+            onPrecedent: i > 0 ? () => aller(i - 1) : null,
+            onSuivant: i < groupes.length - 1 ? () => aller(i + 1) : null,
+            onCreer: creer,
+            onOuvrirDemande: (String id) => unawaited(_ouvrirId(id)),
+          ),
+        );
+      }
       return _TableCreneaux(
         groupes: groupes,
         tete: tete,
         lues: lues,
         pied: _piedSuite(page.curseurSuivant),
-        onCreer: (GroupeCreneau g) async =>
-            _apresGeste(await ouvrirCreerClasse(context, groupe: g)),
+        onCreer: creer,
+        onVoir: (GroupeCreneau g) => setState(() => _creneauOuvert = g.cle),
       );
     }
     if (lecture.hasError) {
@@ -511,9 +553,30 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
   /// CY-E2 : la demande en entier, sur sa propre page (elle remplace la
   /// feuille de CY-E1). La page prend en charge une demande a traiter, une
   /// fois ; au retour, la liste relit une fois.
-  Future<void> _ouvrir(LigneDemandeCreneau l) async {
-    await GoRouter.of(context).push(RoutesDemandesCreneaux.demandePour(l.id));
+  Future<void> _ouvrir(LigneDemandeCreneau l) => _ouvrirId(l.id);
+
+  Future<void> _ouvrirId(String id) async {
+    await GoRouter.of(context).push(RoutesDemandesCreneaux.demandePour(id));
     if (mounted) _relire();
+  }
+
+  /// LOT 4 (ligne 40) : « Prendre en charge » est un geste, par son bouton ;
+  /// ouvrir la demande ne la prend plus en charge (CONTRAT-COMPORTEMENT §1).
+  /// La ligne quitte « A traiter » et se retrouve dans « Prises en charge »,
+  /// avec qui et depuis quand.
+  Future<void> _prendre(LigneDemandeCreneau l) async {
+    if (_prisesEnCours.contains(l.id)) return;
+    setState(() => _prisesEnCours.add(l.id));
+    try {
+      await ref
+          .read(portDemandesCreneauxProvider)
+          .prendreEnCharge(l.id, cle: const Uuid().v4());
+      _apresGeste(t.cy.detail.prise);
+    } on Object catch (e) {
+      _apresEchec(e);
+    } finally {
+      if (mounted) setState(() => _prisesEnCours.remove(l.id));
+    }
   }
 
   /// Un geste du menu d'une ligne.
@@ -532,7 +595,7 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
           prenom: prenomEleve(l),
         );
       case 'prendre_en_charge':
-        await _ouvrir(l);
+        await _prendre(l);
       case 'contre_proposer':
         _apresGeste(await ouvrirContreProposer(context, ligne: l));
       case 'fermer_demande':
@@ -558,7 +621,7 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
               .placer(l.id, motif: t.cy.placer.motif, cle: const Uuid().v4());
           _apresGeste(t.cy.placer.fait);
         } on Object catch (e) {
-          if (mounted) setState(() => _retour = messageEchec(e));
+          _apresEchec(e);
         }
     }
   }
@@ -597,6 +660,7 @@ class _TableCreneaux extends StatelessWidget {
     required this.lues,
     required this.pied,
     required this.onCreer,
+    required this.onVoir,
   });
 
   final List<GroupeCreneau> groupes;
@@ -604,6 +668,9 @@ class _TableCreneaux extends StatelessWidget {
   final List<LangueCours> lues;
   final Widget pied;
   final Future<void> Function(GroupeCreneau g) onCreer;
+
+  /// LOT 4 : ouvrir le dossier du creneau, a la place de la liste.
+  final ValueChanged<GroupeCreneau> onVoir;
 
   @override
   Widget build(BuildContext context) {
@@ -616,6 +683,7 @@ class _TableCreneaux extends StatelessWidget {
       lignesCartes: true,
       lignes: groupes,
       cle: (GroupeCreneau g) => ValueKey<String>('cy-creneau-${g.cle}'),
+      onSelectionner: onVoir,
       colonnes: <ColonneDonnees<GroupeCreneau>>[
         ColonneDonnees<GroupeCreneau>(
           titre: k.creneau,
@@ -753,10 +821,8 @@ class _TableFile extends StatelessWidget {
   final ValueChanged<LigneDemandeCreneau> onVoir;
   final Future<void> Function(LigneDemandeCreneau l, String geste) onGeste;
 
-  static String _etat(LigneDemandeCreneau l) => <String>[
-    etatEnMots(l.etat),
-    if (l.priseEnCharge case final PriseEnCharge p when p.nom.isNotEmpty) p.nom,
-  ].join(' · ');
+  /// LOT 4 : la phrase d'etat de la demande, la meme que sur sa page.
+  static String _etat(LigneDemandeCreneau l) => phraseEtatDemande(l);
 
   @override
   Widget build(BuildContext context) {
@@ -930,3 +996,11 @@ FiltreEtatDemandes? filtreDepuisAdresse(String? valeur) {
   }
   return null;
 }
+
+/// LOT 4 (ligne 50) : la cle d'un creneau lue dans l'adresse
+/// (`creneau=<md5>`, celle que porte la notification « la classe peut
+/// ouvrir »), ou `null`. Pure.
+String? cleCreneauDepuisAdresse(String? valeur) =>
+    valeur != null && RegExp(r'^[0-9a-f]{32}$').hasMatch(valeur)
+    ? valeur
+    : null;

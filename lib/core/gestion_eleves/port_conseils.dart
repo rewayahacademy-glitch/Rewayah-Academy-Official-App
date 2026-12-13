@@ -3,6 +3,7 @@
 // conseilles pour une classe, les profils semblables. Un moteur a regles :
 // rien de valide n'est ecarte, rien d'invalide n'est cache (M1).
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -285,6 +286,102 @@ class Conseil {
   final CibleConseil cible;
 }
 
+/// LOT 4 (ligne 39) : un enseignant possible pour un creneau de demandes,
+/// candidats en recrutement compris (`enseignants_conseilles` avec un projet,
+/// lot 1-B). Rien n'est calcule ici : la bande, l'etat du dossier et la charge
+/// viennent du serveur.
+@immutable
+class EnseignantPossible {
+  /// Cree la ligne.
+  const EnseignantPossible({
+    required this.id,
+    required this.bande,
+    required this.dossier,
+    this.prenom,
+    this.nom,
+    this.titrePublic,
+    this.classes = 0,
+    this.blocages = const <String>[],
+  });
+
+  /// Lit une ligne de `enseignants_conseilles`.
+  factory EnseignantPossible.depuisJson(Map<String, Object?> j) {
+    final Map<String, Object?> dossier = _objet(j['dossier']);
+    final Map<String, Object?> charge = _objet(j['charge']);
+    return EnseignantPossible(
+      id: '${j['enseignant_id'] ?? ''}',
+      prenom: j['prenom'] as String?,
+      nom: j['nom'] as String?,
+      titrePublic: j['titre_public'] as String?,
+      bande: BandeConseil.depuis(j['bande']),
+      dossier: dossier['etat'] as String? ?? 'admis',
+      classes: (charge['classes'] as num?)?.toInt() ?? 0,
+      blocages: <String>[
+        if (j['blocages'] is List)
+          for (final Object? b in j['blocages'] as List<dynamic>)
+            if (b is Map) '${b['code'] ?? ''}'.toLowerCase(),
+      ],
+    );
+  }
+
+  /// L'identifiant du compte.
+  final String id;
+
+  /// Le prenom, nul quand l'identite est masquee.
+  final String? prenom;
+
+  /// Le nom, nul quand l'identite est masquee.
+  final String? nom;
+
+  /// Le titre public (« Ustadha »), quand le nom est masque.
+  final String? titrePublic;
+
+  /// La bande rendue par le serveur.
+  final BandeConseil bande;
+
+  /// L'etat du dossier : `admis`, `a_recevoir_en_entretien`,
+  /// `entretien_planifie`, `decision_en_attente`, `dossier_a_completer`...
+  final String dossier;
+
+  /// Le nombre de classes qu'il tient deja.
+  final int classes;
+
+  /// Les codes de blocage, en minuscules.
+  final List<String> blocages;
+
+  /// Vrai pour un enseignant de l'academie (admis).
+  bool get admis => dossier == 'admis';
+}
+
+/// LOT 4 : les enseignants possibles d'un creneau, et combien de candidats
+/// conviendraient une fois admis (`meta.candidats_a_recevoir`).
+@immutable
+class EnseignantsDuCreneau {
+  /// Cree la lecture.
+  const EnseignantsDuCreneau({required this.lignes, this.aRecevoir = 0});
+
+  /// Lit la reponse du serveur.
+  factory EnseignantsDuCreneau.depuisJson(Object? brut) {
+    if (brut is! Map) throw const FormatException('Enseignants illisibles');
+    final Map<String, Object?> j = _objet(brut);
+    final Map<String, Object?> meta = _objet(j['meta']);
+    return EnseignantsDuCreneau(
+      lignes: <EnseignantPossible>[
+        if (j['lignes'] is List)
+          for (final Object? l in j['lignes'] as List<dynamic>)
+            if (l is Map) EnseignantPossible.depuisJson(_objet(l)),
+      ],
+      aRecevoir: (meta['candidats_a_recevoir'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  /// Les enseignants, dans l'ordre du serveur.
+  final List<EnseignantPossible> lignes;
+
+  /// Les candidats qui conviendraient une fois admis.
+  final int aRecevoir;
+}
+
 /// Les conseils du moteur.
 abstract interface class PortConseils {
   /// Les classes conseillees pour [eleve] ou pour [apprenant] (exactement un).
@@ -299,6 +396,15 @@ abstract interface class PortConseils {
   Future<PageCurseur<Conseil>> enseignantsConseilles(
     String classe, {
     String? curseur,
+    int taille = 20,
+  });
+
+  /// LOT 4 (ligne 39) : les enseignants possibles d'un creneau qui n'est pas
+  /// encore une classe. [projet] : `type_public`, `genre_public`,
+  /// `langue_code`, `fuseau`, `creneaux` (jour, heure) et `eleves`. Seules
+  /// les bandes « conseille » et « possible » sont lues.
+  Future<EnseignantsDuCreneau> enseignantsPourCreneau(
+    Map<String, Object?> projet, {
     int taille = 20,
   });
 

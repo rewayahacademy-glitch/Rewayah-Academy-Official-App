@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:rewayah_academy/core/admin/service_groupes.dart'
     show TypePublicGroupe;
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart'
@@ -13,6 +14,7 @@ import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/demande_entiere.dart';
 
+import 'gestion_eleves/faux_conseils.dart';
 import 'harnais.dart';
 
 class FauxDemandesCreneaux implements PortDemandesCreneaux {
@@ -22,6 +24,10 @@ class FauxDemandesCreneaux implements PortDemandesCreneaux {
   final Map<String, Object?>? groupes;
   final bool panne;
   final List<String> appels = <String>[];
+
+  /// LOT 4 : l'erreur que leve la prise en charge (un refus, ou une panne
+  /// dont le resultat est inconnu).
+  Exception? erreurPrendre;
 
   @override
   Future<PageDemandesCreneaux> uneParUne({
@@ -49,6 +55,7 @@ class FauxDemandesCreneaux implements PortDemandesCreneaux {
     required String cle,
   }) async {
     appels.add('prendre:$demande');
+    if (erreurPrendre case final Exception e) throw e;
     return const ReponseGeste(ok: true, code: 'fait');
   }
 
@@ -255,7 +262,11 @@ Map<String, Object?> groupesCreneaux({List<Object?>? groupes}) =>
 List<Override> surchargesDemandesCreneaux(
   FauxDemandesCreneaux port, {
   FauxDemandeEntiere? entiere,
+  FauxConseils? conseils,
 }) => <Override>[
+  portConseilsProvider.overrideWithValue(
+    conseils ?? FauxConseils(const <Conseil>[]),
+  ),
   portDemandesCreneauxProvider.overrideWithValue(port),
   portDemandeEntiereProvider.overrideWithValue(entiere ?? FauxDemandeEntiere()),
   portEnseignantsClasseProvider.overrideWithValue(FauxEnseignantsCreneaux()),

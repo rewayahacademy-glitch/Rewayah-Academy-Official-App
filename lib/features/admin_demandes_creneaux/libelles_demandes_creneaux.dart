@@ -18,6 +18,7 @@ import '../parcours_offres/libelles_vitrine.dart'
         majuscule,
         nomLangueVitrine,
         phrasePublic;
+import '../suivi_foyer/filtres_historique.dart' show heureMinute;
 
 /// « Mardi, jeudi, samedi à 19:00 » ; des heures differentes : « Mardi
 /// 19:00, jeudi 20:00 ». Vide sans creneau.
@@ -126,6 +127,27 @@ String etatEnMots(EtatCycle e) => switch (e) {
   EtatCycle.placee => t.cy.etats.placee,
   EtatCycle.fermee => t.cy.etats.fermee,
 };
+
+/// LOT 4 (CONTRAT-COMPORTEMENT §0 et §4) : la phrase d'etat d'une demande,
+/// la meme sur la ligne de la liste et sur la page de la demande : qui la
+/// suit, depuis quand (« Prise en charge par Nadia B., le mardi 1 decembre a
+/// 06:35 ») ; « A traiter : personne ne suit encore cette demande » ; sinon
+/// l'etat en mots.
+String phraseEtatDemande(LigneDemandeCreneau l) {
+  final PriseEnCharge? p = l.priseEnCharge;
+  if (l.etat == EtatCycle.aTraiter) return t.cy.detail.phraseATraiter;
+  if (l.etat == EtatCycle.priseEnCharge && p != null && p.nom.isNotEmpty) {
+    final DateTime? le = p.le;
+    return le == null
+        ? '${etatEnMots(l.etat)} · ${p.nom}'
+        : t.cy.detail.phrasePrise(
+            nom: p.nom,
+            date: dateDansPhrase(le),
+            heure: heureMinute(le.toLocal()),
+          );
+  }
+  return etatEnMots(l.etat);
+}
 
 /// Le filtre d'etat, en mots.
 String filtreEnMots(FiltreEtatDemandes f) => switch (f) {

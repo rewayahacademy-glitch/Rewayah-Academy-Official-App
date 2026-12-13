@@ -19,7 +19,7 @@ suivants. Un agent qui corrige une fonction lit toute la chaîne de patchs avant
 | `compteursGestionProvider` (badges de la barre latérale) n'est invalidé que par `admin_inscriptions/etat_inscriptions.dart:112` ; aucun des 16 gestes ne le relance : il attend son relevé de 60 s | Un geste fait, le compteur ment pendant une minute | 53 | 2 |
 | Après placement, création de classe, correction : les listes Élèves, Familles, Classes et le dossier de classe ne sont pas relancés depuis le dossier de l'élève | On revient sur la liste et l'élève est encore « à placer » | 53 | 2 |
 | Les destinations `/admin/eleves/<id>`, `/admin/familles/<id>`, `/admin/equipe/collaborateurs/<id>` sont permises par le serveur (`20261210115500:79-87`) mais absentes de la liste blanche Flutter (`core/capacites/notifications_supabase.dart:139-207`) : la destination est effacée | Toucher la notification n'ouvre pas le dossier | 50 | 4 (correction immédiate permise en lot 2) |
-| Trois retours différents : `LocalFeedback`, texte en ligne, rien du tout (feuille qui se ferme en silence) | L'utilisateur ne sait pas si c'est fait | 52 | 4 |
+| Trois retours différents : `LocalFeedback`, texte en ligne, rien du tout (feuille qui se ferme en silence) | L'utilisateur ne sait pas si c'est fait | 52 | 4 : **LOT 4 (14/12), codé, non prouvé** : un seul canal, l'avis en haut (`avis_ephemere.dart` : réussite 6 s suspendue au survol, au focus et onglet caché, croix, « Annuler » ; échec qui reste jusqu'à sa fermeture). `LocalFeedback` passe par l'avis dès que la couche est montée (toute l'application, `app.dart`). Les pages des demandes de créneaux n'ont plus de texte de retour en ligne. **Reste** : les textes de retour en ligne des autres écrans (dossier de l'élève, page Classe, feuilles), hors de la zone du lot 4 |
 | Seuil : `demandes_creneaux.seuil_ouverture` = 2 en production, plus un « au moins 2 familles » écrit en dur dans trois lectures ; `cy_verifier_seuil` notifie sans la condition des familles ; `creer_classe_depuis_demandes` ne vérifie aucun seuil ; Flutter retombe sur 3 (`offre_horaire.dart:247`) et 2 (`port_demandes_creneaux.dart:406`) | Un bouton « créer la classe » et une notification à 2 élèves, contraires à la règle 4 / 5 | 1 | 1 |
 | Plusieurs gestes n'écrivent pas `ge_journal` (ajout direct depuis la page Classe, transfert, pauses, niveau de classe, numéro WhatsApp) | Le journal du dossier est incomplet | 84 | 1 |
 
@@ -31,17 +31,20 @@ suivants. Un agent qui corrige une fonction lit toute la chaîne de patchs avant
 - À réparer : seuil 4 / 5 (1), classes de test exclues de la vitrine (2), tranche d'âge et genre (36), langue de secours (37), mixité par réglage (75).
 
 ### 2. Prendre en charge une demande
-- **B** aujourd'hui **à l'ouverture** de la page (`demande_creneau_page.dart:144-153`) : contraire à `CONTRAT-COMPORTEMENT` §1 · **S** `prendre_en_charge` (`20261210207200:291`) · **J** oui · **N** famille `demande_prise_en_charge` · **R** demande, liste, badge · **A** `LocalFeedback`.
-- À réparer : bouton explicite, ouverture sans écriture (40).
+- **B** LOT 4 (14/12) : le bouton plein « Prendre en charge » de la page de la demande (le seul bouton plein tant que la demande est « À traiter »), et l'entrée « Prendre en charge » du menu de la ligne ; **ouvrir la page n'écrit plus rien** (l'appel à l'ouverture est supprimé) · **S** `prendre_en_charge` (`20261210207200:291`), inchangé · **J** oui · **N** famille `demande_prise_en_charge` · **R** la demande relit (une lecture), la liste relit, le badge par l'invalidation commune du lot 2 · **A** l'avis en haut (« Vous suivez cette demande… ») ; refus du serveur : avis d'échec qui reste ; pas de réponse : « Résultat inconnu » sur la page et « Vérifier », qui relit.
+- **Objet** : la phrase « Prise en charge par <nom>, le <date> à <heure>. » sur la carte du créneau de la demande et dans la colonne « État » de la file (`phraseEtatDemande`), la même aux deux endroits.
+- Reste : rien dans cette chaîne ; preuve du directeur en production à faire (40).
 
 ### 3. Regrouper des demandes
 - Aucun geste : lecture serveur `demandes_par_creneau_direction` (`20261210207100` + `20261210210100`). `FeuilleClasseRegroupement` et `regroupements_conseilles` existent sans être appelés (code mort à reprendre, jamais à doubler).
-- À réparer : regroupements proposés et gestes de groupe (32), vue par créneau (39).
+- LOT 4 (14/12) : **la vue par créneau a son dossier** (maquette B) : une ligne de « Par créneau » ouvre, dans la même page, le dossier du créneau (`dossier_creneau.dart`) : la phrase d'état (la même que la pastille), le public, la langue, le seuil (lu du serveur, donc du réglage `groupe.minimum_lancement`), la taille de classe (réglage `groupe.capacite_*` via `cy_taille`), **ce qui manque** en mots (élèves sous le seuil, une seule famille, aucun enseignant libre), ses élèves (chaque nom ouvre la demande), **ses enseignants possibles** (lecture `enseignants_conseilles` du lot 1, bandes « conseillé » et « possible », candidats compris avec l'état de leur dossier, nombre de candidats à recevoir), Précédent / Suivant, retour à la liste. Lecture seule : ouvrir n'écrit rien.
+- Reste : regroupements proposés et gestes de groupe (32) ; la position de défilement de la liste n'est pas gardée au retour du dossier.
 
 ### 4. Créer une classe depuis des demandes
 - **B** `demandes_creneaux_page.dart:713`, `demande_creneau_page.dart:697` → `feuille_creer_classe.dart:141` · **S** `creer_classe_depuis_demandes` (`20261210207200:637` + `20261210216000`), **sans contrôle de seuil** · **J** oui · **N** `classe_validee` aux titulaires + déclencheurs de `groupe_membres` (premier paiement, séances, suivi) · **R** demandes seulement ; **non** : compteurs, Classes, dossier, Élèves, Familles · **A** texte ou `LocalFeedback`.
 - **E** classe créée, élèves placés, premier paiement attendu, séances créées, enseignant (ou « en attente d'enseignant »).
-- À réparer : seuil serveur (1), rafraîchissements (53), retour (52).
+- LOT 4 (14/12) : « Créer la classe avec ces demandes » aussi depuis le dossier du créneau (même feuille, même fonction), seulement quand le serveur rend `creer_possible` ; le retour est l'avis en haut (52).
+- À réparer : seuil serveur (1), rafraîchissements (53).
 
 ### 5. Placer un élève
 - **B** cinq chemins : dossier (`section_placement_dossier.dart:571`), demande (`demande_creneau_page.dart:176`), page Classe (`groupes_page.dart:1634`), inscriptions (`panneau_decision.dart:188`). · **S** `placer_eleve`, `accepter_et_placer`, `placer_plusieurs` (`20261210141000`), `placer_choix_classe` (`20261210195000`), `ajouter_eleve_groupe` (`20261031200000` + `20261210140200`) · **J** oui sauf le chemin de la page Classe · **N** seulement par les déclencheurs · **R** dossier seulement ; **non** : listes de classes, dossier de classe, compteurs, famille · **A** texte en ligne.
@@ -91,4 +94,5 @@ suivants. Un agent qui corrige une fonction lit toute la chaîne de patchs avant
 
 ### 16. Notification vers dossier
 - **B** cloche `contenu_cloche.dart:808`, page `notifications_page.dart:98` · filtre Flutter qui efface les destinations des dossiers (voir le tableau commun).
-- À réparer : liste blanche alignée sur le serveur (50).
+- Liste blanche alignée sur le serveur : fait au lot 2. LOT 4 (14/12) : « La classe peut ouvrir » (`creneaux_classe_peut_ouvrir`, `params.cle` posé par `cy_verifier_seuil`) ouvre **le dossier de son créneau** (`?vue=par_creneau&creneau=<md5>`), plus la seule vue par créneau ; une clé illisible garde la vue. Toucher la notification ne fait que l'ouvrir (lecture).
+- Reste (50) : un créneau hors de la première page lue (plus de 50 créneaux) n'est pas retrouvé : la liste s'affiche sans dossier ouvert.

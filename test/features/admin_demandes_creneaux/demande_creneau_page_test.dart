@@ -6,12 +6,17 @@
 // etats (introuvable, droit, erreur), un seul bouton plein, et les largeurs
 // 390, 1280 et 1440. Noms fictifs.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
+import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart'
     show LibellesGroupe;
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/widgets/champ_heure.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/demande_creneau_page.dart';
@@ -67,6 +72,7 @@ Future<void> _monter(
         port ?? FauxDemandesCreneaux(),
         entiere: entiere,
       ),
+      avis: true,
     ),
   );
   await tester.pumpAndSettle();
@@ -203,18 +209,110 @@ void main() {
     });
   });
 
-  group('Prise en charge', () {
-    testWidgets('ouvrir une demande a traiter la prend en charge une fois, '
-        'puis relit une fois', (WidgetTester tester) async {
+  // LOT 4, ligne 40 (directeur, 13/12/2026 ; CONTRAT-COMPORTEMENT §1) :
+  // regarder n'ecrit jamais ; la prise en charge est un bouton.
+  group('Prise en charge par un bouton', () {
+    testWidgets('ouvrir une demande a traiter n\'ecrit rien : aucune prise '
+        'en charge, une seule lecture', (WidgetTester tester) async {
       final FauxDemandesCreneaux port = FauxDemandesCreneaux();
       final FauxDemandeEntiere entiere = FauxDemandeEntiere();
       await _monter(tester, port: port, entiere: entiere);
-      expect(port.appels.where((String a) => a == 'prendre:d1'), hasLength(1));
-      expect(find.text(t.cy.detail.prise), findsOneWidget);
-      // Une lecture a l'ouverture, une apres le geste : jamais de boucle.
-      expect(entiere.lectures, <String>['d1', 'd1']);
+      expect(port.appels.where((String a) => a.startsWith('prendre')), isEmpty);
+      expect(entiere.lectures, <String>['d1']);
       await tester.pump(const Duration(minutes: 2));
+      expect(port.appels.where((String a) => a.startsWith('prendre')), isEmpty);
+      // L'etat se lit sur la demande, en une phrase ; le geste est le seul
+      // bouton plein, et il porte son verbe.
+      expect(find.text(t.cy.detail.phraseATraiter), findsOneWidget);
+      expect(_cle('cy-detail-principal-prendre'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: _cle('cy-detail-principal-prendre'),
+          matching: find.text(t.cy.actions.prendre),
+        ),
+        findsOneWidget,
+      );
+      verifierUnSeulBoutonPlein(tester);
+    });
+
+    testWidgets('toucher « Prendre en charge » : un appel, une relecture, '
+        'l\'avis en haut le redit', (WidgetTester tester) async {
+      final FauxDemandesCreneaux port = FauxDemandesCreneaux();
+      final FauxDemandeEntiere entiere = FauxDemandeEntiere();
+      await _monter(tester, port: port, entiere: entiere);
+      await _toucher(tester, _cle('cy-detail-principal-prendre'));
+      expect(port.appels.where((String a) => a == 'prendre:d1'), hasLength(1));
+      expect(entiere.lectures, <String>['d1', 'd1']);
+      // Le message est dans l'avis flottant, pas dans le contenu.
+      expect(
+        find.descendant(
+          of: find.byType(AvisFlottant),
+          matching: find.text(t.cy.detail.prise),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(DemandeCreneauPage),
+          matching: find.text(t.cy.detail.prise),
+        ),
+        findsNothing,
+      );
+      // Six secondes, puis il part.
+      await tester.pump(AppMouvement.avisMaintien);
+      await tester.pumpAndSettle();
+      expect(find.text(t.cy.detail.prise), findsNothing);
       expect(entiere.lectures, hasLength(2));
+    });
+
+    testWidgets('la demande prise montre qui la suit, et depuis quand', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        entiere: FauxDemandeEntiere(
+          demandes: <String, Map<String, Object?>>{
+            'd1': demandeEntiereJson('d1', etat: 'prise_en_charge'),
+          },
+        ),
+      );
+      expect(
+        find.descendant(
+          of: _cle('cy-detail-phrase-etat'),
+          matching: find.textContaining('Khadija F.'),
+          matchRoot: true,
+        ),
+        findsOneWidget,
+      );
+      expect(_cle('cy-detail-principal-prendre'), findsNothing);
+    });
+
+    testWidgets('refus du serveur : le bouton revient, l\'avis reste '
+        'jusqu\'a sa fermeture', (WidgetTester tester) async {
+      final FauxDemandesCreneaux port = FauxDemandesCreneaux()
+        ..erreurPrendre = const GesteRefuse('deja_pris');
+      await _monter(tester, port: port);
+      await _toucher(tester, _cle('cy-detail-principal-prendre'));
+      expect(find.byType(AvisFlottant), findsOneWidget);
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pumpAndSettle();
+      expect(find.byType(AvisFlottant), findsOneWidget);
+      expect(_cle('cy-detail-principal-prendre'), findsOneWidget);
+      await _toucher(tester, find.byKey(AvisFlottant.cleFermer));
+      expect(find.byType(AvisFlottant), findsNothing);
+    });
+
+    testWidgets('aucune reponse : « Resultat inconnu », et « Verifier la '
+        'demande » relit', (WidgetTester tester) async {
+      final FauxDemandesCreneaux port = FauxDemandesCreneaux()
+        ..erreurPrendre = TimeoutException('lent');
+      final FauxDemandeEntiere entiere = FauxDemandeEntiere();
+      await _monter(tester, port: port, entiere: entiere);
+      await _toucher(tester, _cle('cy-detail-principal-prendre'));
+      expect(_cle('cy-detail-inconnu'), findsOneWidget);
+      await _toucher(tester, _cle('cy-detail-verifier'));
+      expect(entiere.lectures, <String>['d1', 'd1']);
+      expect(_cle('cy-detail-inconnu'), findsNothing);
     });
   });
 
@@ -222,7 +320,23 @@ void main() {
     testWidgets('creneau pret (plusieurs familles) : « Creer la classe avec '
         'ces demandes », le seul bouton plein', (WidgetTester tester) async {
       final FauxDemandesCreneaux port = FauxDemandesCreneaux();
-      await _monter(tester, port: port);
+      await _monter(
+        tester,
+        port: port,
+        entiere: FauxDemandeEntiere(
+          demandes: <String, Map<String, Object?>>{
+            'd1': demandeEntiereJson(
+              'd1',
+              etat: 'prise_en_charge',
+              gestes: <Object?>[
+                'contre_proposer',
+                'fermer_demande',
+                'creer_classe_depuis_demandes',
+              ],
+            ),
+          },
+        ),
+      );
       verifierUnSeulBoutonPlein(tester);
       final Finder creer = _cle('cy-detail-principal-creer');
       expect(creer, findsOneWidget);

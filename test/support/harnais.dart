@@ -27,6 +27,8 @@ import 'package:rewayah_academy/core/dossier/service_validation.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/fichiers/formats_admis.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/journal/service_journal.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
@@ -100,6 +102,9 @@ Override baseLocaleEnMemoire() => baseLocaleProvider.overrideWith((Ref ref) {
 ///
 /// [themeMode], [direction] et [echelle] servent aux captures (sombre, RTL,
 /// texte x2 ; EA-HL-DOUBLE-1d) ; par defaut, l'arbre reste celui d'avant.
+/// [avis] : la couche des avis de l'application (`CoucheAvis` et
+/// `BandeauAvisEphemere`) est montee, comme dans `app.dart` : les retours de
+/// geste s'y lisent, en haut (LOT 4, CONTRAT-COMPORTEMENT §2).
 Widget hoteRoutant({
   required String depart,
   required List<RouteBase> routes,
@@ -108,6 +113,7 @@ Widget hoteRoutant({
   ThemeMode themeMode = ThemeMode.light,
   TextDirection? direction,
   double echelle = 1,
+  bool avis = false,
 }) => ProviderScope(
   overrides: surcharges,
   child: TranslationProvider(
@@ -115,7 +121,20 @@ Widget hoteRoutant({
       theme: AppTheme.pour(mode, Brightness.light),
       darkTheme: AppTheme.pour(mode, Brightness.dark),
       themeMode: themeMode,
-      builder: sensEtEchelle(direction: direction, echelle: echelle),
+      builder: avis
+          ? (BuildContext contexte, Widget? enfant) => Overlay.wrap(
+              child: CoucheAvis(
+                avis: const <Widget>[BandeauAvisEphemere()],
+                child:
+                    sensEtEchelle(
+                      direction: direction,
+                      echelle: echelle,
+                    )?.call(contexte, enfant) ??
+                    enfant ??
+                    const SizedBox.shrink(),
+              ),
+            )
+          : sensEtEchelle(direction: direction, echelle: echelle),
       routerConfig: GoRouter(initialLocation: depart, routes: routes),
     ),
   ),

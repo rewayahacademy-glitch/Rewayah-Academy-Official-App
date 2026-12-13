@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../fraicheur/avis_ephemere.dart';
+import '../fraicheur/avis_flottant.dart';
 import '../i18n/isolat_bidi.dart';
 import '../theme/app_elevation.dart';
 import '../theme/app_mouvement.dart';
@@ -25,6 +28,14 @@ import 'action_principale.dart';
 /// L'annulation est **preferee a une confirmation** pour tout ce qui est
 /// reversible : confirmer coute un geste a chaque fois, annuler n'en coute un
 /// que lorsqu'on s'est trompe (`02-regles-ux.md` section 5).
+///
+/// LOT 4 (CONTRAT-COMPORTEMENT-2026-12-13 §2, refonte de la PR #942) : il
+/// cesse d'etre un canal a part. Sous la couche des avis (`PorteeAvis`, posee
+/// par `CoucheAvis` dans l'application), son message part en avis de reussite
+/// en haut de l'ecran, toujours dans la vue, six secondes, « Annuler » compris ;
+/// rien n'est pose dans le contenu. Sans la couche (tests isoles, galerie), le
+/// retour reste pose a sa place, comme avant. Une seule correction, ici : les
+/// ecrans qui l'emploient ne changent pas.
 class LocalFeedback extends StatefulWidget {
   /// Cree un retour local.
   const LocalFeedback({
@@ -85,7 +96,28 @@ class _LocalFeedbackState extends State<LocalFeedback> {
   void _prendre(String? message) {
     _minuteur?.cancel();
     _affiche = message;
-    if (message == null || widget.persistant) {
+    if (message == null) return;
+    // Le message part dans l'avis en haut, apres l'image en cours (jamais
+    // pendant une construction).
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (!mounted || _affiche != message) return;
+      if (!PorteeAvis.presente(context)) return;
+      final ProviderContainer conteneur;
+      try {
+        conteneur = ProviderScope.containerOf(context, listen: false);
+      } on Object {
+        return;
+      }
+      conteneur
+          .read(avisEphemereProvider.notifier)
+          .reussite(
+            message,
+            libelleAnnuler: widget.libelleAnnuler,
+            onAnnuler: widget.onAnnuler,
+            persistant: widget.persistant,
+          );
+    });
+    if (widget.persistant) {
       return;
     }
     _minuteur = Timer(AppMouvement.retourLocalMaintien, () {
@@ -97,7 +129,8 @@ class _LocalFeedbackState extends State<LocalFeedback> {
 
   @override
   Widget build(BuildContext context) {
-    final String? message = _affiche;
+    // Sous la couche des avis, rien dans le contenu.
+    final String? message = PorteeAvis.presente(context) ? null : _affiche;
 
     return AnimatedSwitcher(
       // Les durees ne passent pas par `AppMouvement.duree` : sous reduction du

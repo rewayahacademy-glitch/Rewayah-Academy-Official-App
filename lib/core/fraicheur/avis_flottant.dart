@@ -53,7 +53,9 @@ class CoucheAvis extends StatelessWidget {
   Widget build(BuildContext context) => Stack(
     fit: StackFit.expand,
     children: <Widget>[
-      child,
+      // LOT 4 : les ecrans savent que la couche est la (`LocalFeedback` y
+      // envoie son message, CONTRAT-COMPORTEMENT §2).
+      PorteeAvis(child: child),
       PositionedDirectional(
         top: 0,
         start: 0,
@@ -327,4 +329,19 @@ class _PointAccent extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Marque la presence de la couche des avis (`CoucheAvis`) au-dessus d'un
+/// ecran : `LocalFeedback` y envoie son message au lieu de le poser dans le
+/// contenu. Absente (tests isoles, galerie), le retour reste a sa place.
+class PorteeAvis extends InheritedWidget {
+  /// Cree la marque.
+  const PorteeAvis({required super.child, super.key});
+
+  /// Vrai si la couche des avis est au-dessus de [context].
+  static bool presente(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<PorteeAvis>() != null;
+
+  @override
+  bool updateShouldNotify(PorteeAvis oldWidget) => false;
 }

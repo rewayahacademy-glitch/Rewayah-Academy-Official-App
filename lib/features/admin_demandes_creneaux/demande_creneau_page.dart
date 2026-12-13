@@ -22,8 +22,12 @@
 /// demandes » seulement quand le creneau a assez de demandes, de plusieurs
 /// familles (`creer_possible`).
 ///
-/// Ouvrir une demande « a traiter » la prend en charge, une fois (§1 : « ouvrir
-/// la demande suffit »). Consigne 29 du directeur (03/12/2026) : la page ne
+/// LOT 4 (directeur, 13/12/2026 ; CONTRAT-COMPORTEMENT-2026-12-13 §1) :
+/// ouvrir une demande ne l'ecrit plus. « Prendre en charge » est le bouton
+/// plein de la page tant qu'elle est a traiter ; l'etat se lit ensuite sur la
+/// demande, en une phrase (qui, depuis quand), et l'avis en haut le redit
+/// (§2). Si le serveur ne repond pas a temps : « Resultat inconnu », avec
+/// « Verifier la demande ». Consigne 29 du directeur (03/12/2026) : la page ne
 /// relit jamais seule ; elle relit une fois apres un geste.
 ///
 /// Etats : chargement (`Skeleton`), contenu, introuvable (`EmptyState`),
@@ -42,6 +46,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart'
     show nombresLiesAuMotSuivant;
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
 import '../../core/gestion_eleves/port_vitrine_direction.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
@@ -66,7 +71,6 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
-import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/section_header.dart';
@@ -84,7 +88,7 @@ import 'libelles_demandes_creneaux.dart';
 import 'routes_demandes_creneaux.dart';
 
 /// Le geste mis en avant, le seul bouton plein de la page (K-56).
-enum _GestePrincipal { creer, inviter, placer, proposer }
+enum _GestePrincipal { prendre, creer, inviter, placer, proposer }
 
 /// La page d'une demande de creneau.
 class DemandeCreneauPage extends ConsumerStatefulWidget {
@@ -102,14 +106,14 @@ class DemandeCreneauPage extends ConsumerStatefulWidget {
 }
 
 class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
-  /// La cle d'idempotence de la prise en charge, gardee pour la page.
+  /// La cle d'idempotence de la prise en charge, gardee pour la page : un
+  /// second toucher, ou « Verifier », ne peut pas la faire deux fois.
   final String _clePrise = const Uuid().v4();
-  bool _priseTentee = false;
   bool _priseEnCours = false;
 
-  /// La phrase du dernier geste, et s'il a echoue.
-  String? _retour;
-  bool _echec = false;
+  /// Vrai quand la prise en charge n'a pas repondu a temps (§2 : « Resultat
+  /// inconnu », avec « Verifier la demande »).
+  bool _priseInconnue = false;
 
   /// Une relecture, apres un geste seulement (jamais en boucle).
   void _relire() {
@@ -127,54 +131,49 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
     }
   }
 
+  /// CONTRAT-COMPORTEMENT §2 : la demande relue montre son nouvel etat (§0),
+  /// l'avis en haut le redit ; rien n'est pose dans le contenu.
   void _apresGeste(String? retour) {
     if (retour == null || !mounted) return;
-    setState(() {
-      _retour = retour;
-      _echec = false;
-    });
+    ref.read(avisEphemereProvider.notifier).reussite(retour);
     _relire();
   }
 
+  /// Un refus : le bouton revient a son etat ; l'avis en haut dit la cause et
+  /// reste jusqu'a ce qu'on le ferme.
   void _apresEchec(Object e) {
     if (!mounted) return;
-    setState(() {
-      _retour = messageEchec(e);
-      _echec = true;
-    });
+    ref.read(avisEphemereProvider.notifier).echec(messageEchec(e));
   }
 
-  /// La prise en charge, une fois, a l'ouverture d'une demande a traiter.
-  void _prendreSiATraiter(DemandeEntiere d) {
-    if (_priseTentee) return;
-    if (d.ligne.etat != EtatCycle.aTraiter || !d.peut('prendre_en_charge')) {
-      return;
-    }
-    _priseTentee = true;
-    WidgetsBinding.instance.addPostFrameCallback(
-      (Duration _) => unawaited(_prendre(d.ligne)),
-    );
-  }
-
+  /// « Prendre en charge », par son bouton seulement (LOT 4, ligne 40).
   Future<void> _prendre(LigneDemandeCreneau l) async {
     if (_priseEnCours) return;
-    setState(() => _priseEnCours = true);
+    setState(() {
+      _priseEnCours = true;
+      _priseInconnue = false;
+    });
     try {
       await ref
           .read(portDemandesCreneauxProvider)
           .prendreEnCharge(l.id, cle: _clePrise);
       _apresGeste(t.cy.detail.prise);
-    } on Object catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _echec = true;
-        _retour = e is GesteRefuse || e is CapaciteManquante
-            ? messageEchec(e)
-            : t.cy.detail.priseNonConfirmee;
-      });
+    } on GesteRefuse catch (e) {
+      _apresEchec(e);
+    } on CapaciteManquante catch (e) {
+      _apresEchec(e);
+    } on Object {
+      // Ni oui ni non : le resultat est inconnu, on le dit sur le bouton.
+      if (mounted) setState(() => _priseInconnue = true);
     } finally {
       if (mounted) setState(() => _priseEnCours = false);
     }
+  }
+
+  /// « Verifier la demande » apres un resultat inconnu : une relecture.
+  void _verifier() {
+    setState(() => _priseInconnue = false);
+    _relire();
   }
 
   Future<void> _placer(LigneDemandeCreneau l) async {
@@ -214,7 +213,6 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
       demandeEntiereProvider(widget.demandeId),
     );
     final DemandeEntiere? d = lue.value;
-    if (d != null) _prendreSiATraiter(d);
     return PageShell(
       key: ValueKey<String>('cy-detail-page-${widget.demandeId}'),
       titre: d == null
@@ -252,23 +250,6 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
   Widget _contenu(DemandeEntiere d) {
     final List<LangueCours> lues =
         ref.watch(languesCoursProvider).value ?? const <LangueCours>[];
-    final Widget? retour = _retour == null
-        ? null
-        : _echec
-        ? Semantics(
-            liveRegion: true,
-            child: Text(
-              _retour!,
-              key: const ValueKey<String>('cy-detail-retour'),
-              style: AppPalette.of(context).inkAlert.applyTo(
-                Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
-              ),
-            ),
-          )
-        : LocalFeedback(
-            key: const ValueKey<String>('cy-detail-retour'),
-            message: _retour,
-          );
     final Widget creneau = _carteCreneau(d, lues);
     final Widget eleve = _carteEleve(d, lues);
     final Widget famille = _carteFamille(d, lues);
@@ -286,7 +267,6 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
         if (c.maxWidth < DemandeCreneauPage.largeurDeuxColonnes) {
           return PileCartes(
             children: <Widget>[
-              ?retour,
               creneau,
               eleve,
               famille,
@@ -308,7 +288,7 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
             SizedBox(
               width: AppPage.largeurVolet,
               child: PileCartes(
-                children: <Widget>[?retour, gestes, eleve, famille],
+                children: <Widget>[gestes, eleve, famille],
               ),
             ),
           ],
@@ -345,6 +325,14 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
               EtatCycle.placee => TonEtat.succes,
               _ => TonEtat.neutre,
             },
+          ),
+          Ecart.vSm,
+          // CONTRAT-COMPORTEMENT §0 : la verite du geste, sur l'objet, la meme
+          // phrase que la ligne de la liste.
+          Text(
+            phraseEtatDemande(l),
+            key: const ValueKey<String>('cy-detail-phrase-etat'),
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
           if (l.attenteDepassee) ...<Widget>[
             Ecart.vSm,
@@ -404,13 +392,6 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
             LigneCleValeur(
               cle: k.attente,
               valeur: attenteEnMots(l.attenteMinutes),
-            ),
-          if (l.priseEnCharge case final PriseEnCharge p when p.nom.isNotEmpty)
-            LigneCleValeur(
-              cle: k.prisePar,
-              valeur: p.le == null
-                  ? p.nom
-                  : k.priseParLe(nom: p.nom, date: dateDansPhrase(p.le!)),
             ),
           if (d.proposition.isNotEmpty) ...<Widget>[
             LigneCleValeur(
@@ -700,6 +681,10 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
 
   /// Le geste mis en avant, d'apres ce que le serveur permet et l'origine.
   _GestePrincipal? _principal(DemandeEntiere d) {
+    // LOT 4 : tant que personne ne la suit, le premier geste est de la prendre.
+    if (d.ligne.etat == EtatCycle.aTraiter && d.peut('prendre_en_charge')) {
+      return _GestePrincipal.prendre;
+    }
     final CreneauDuGroupe? g = d.groupe;
     if (g != null &&
         g.creerPossible &&
@@ -746,15 +731,16 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
 
     // Les gestes secondaires : des liens avec fleche (K-56), dans l'ordre du
     // menu de la liste.
+    final bool creerPermis =
+        d.groupe != null &&
+        d.groupe!.creerPossible &&
+        d.peut('creer_classe_depuis_demandes');
     final List<Widget> liens = <Widget>[
-      if (l.etat == EtatCycle.aTraiter &&
-          d.peut('prendre_en_charge') &&
-          _echec &&
-          !_priseEnCours)
+      if (principal != _GestePrincipal.creer && creerPermis)
         LienFleche(
-          key: const ValueKey<String>('cy-detail-prendre'),
-          libelle: a.prendre,
-          onPress: () => unawaited(_prendre(l)),
+          key: const ValueKey<String>('cy-detail-creer'),
+          libelle: t.cy.creneau.creer,
+          onPress: () => unawaited(creer()),
         ),
       if (principal != _GestePrincipal.placer && d.peut('placer_choix_classe'))
         LienFleche(
@@ -820,19 +806,44 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
               ),
             ),
           ],
+          if (_priseInconnue) ...<Widget>[
+            Ecart.vMd,
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                t.cy.detail.inconnu,
+                key: const ValueKey<String>('cy-detail-inconnu'),
+                style: AppPalette.of(context).inkAlert.applyTo(
+                  Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+                ),
+              ),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LienFleche(
+                key: const ValueKey<String>('cy-detail-verifier'),
+                libelle: t.cy.detail.verifier,
+                onPress: _verifier,
+              ),
+            ),
+          ],
           if (principal != null) ...<Widget>[
             Ecart.vLg,
             // Le seul bouton plein de la page, en bas de sa carte, sur toute
             // sa largeur (K-56).
             ActionPrincipale(
               key: ValueKey<String>('cy-detail-principal-${principal.name}'),
+              enCours:
+                  principal == _GestePrincipal.prendre && _priseEnCours,
               libelle: switch (principal) {
+                _GestePrincipal.prendre => a.prendre,
                 _GestePrincipal.creer => t.cy.creneau.creer,
                 _GestePrincipal.inviter => a.inviter,
                 _GestePrincipal.placer => a.placer,
                 _GestePrincipal.proposer => a.proposer,
               },
               onPress: () => unawaited(switch (principal) {
+                _GestePrincipal.prendre => _prendre(l),
                 _GestePrincipal.creer => creer(),
                 _GestePrincipal.inviter => inviter(),
                 _GestePrincipal.placer => _placer(l),

@@ -1,21 +1,29 @@
 // CY-E1 : la page « Demandes de creneaux » (deux vues des memes demandes),
-// un geste (fermer avec motif), la prise en charge a l'ouverture, les etats
-// vide et erreur, et les largeurs 390, 1280 et 1440. Noms fictifs.
+// un geste (fermer avec motif), la prise en charge par un bouton (LOT 4 :
+// ouvrir n'ecrit rien), le dossier d'un creneau, les retours dans l'avis
+// en haut, les etats vide et erreur, et les largeurs 390, 1280 et 1440.
+// Noms fictifs.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart'
     show FiltreEtatDemandes;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart'
     show DisqueRetour;
 import 'package:rewayah_academy/features/admin_demandes_creneaux/demande_creneau_page.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/demandes_creneaux_page.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/routes_demandes_creneaux.dart';
 
+import '../../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../../support/faux_demandes_creneaux.dart';
+import '../../support/gestion_eleves/faux_conseils.dart';
 import '../../support/harnais.dart';
 
 Future<void> _monter(
@@ -24,6 +32,7 @@ Future<void> _monter(
   double largeur = 1440,
   double hauteur = 900,
   String depart = Routes.adminOperationsDemandesCreneaux,
+  FauxConseils? conseils,
 }) async {
   tester.view.physicalSize = Size(largeur, hauteur);
   tester.view.devicePixelRatio = 1;
@@ -51,11 +60,18 @@ Future<void> _monter(
               Text('temoin:${etat.uri.path}'),
         ),
       ],
-      surcharges: surchargesDemandesCreneaux(port),
+      surcharges: surchargesDemandesCreneaux(port, conseils: conseils),
+      avis: true,
     ),
   );
   await tester.pumpAndSettle();
 }
+
+/// Le message montre dans l'avis en haut (jamais dans la page).
+Finder _dansAvis(String message) => find.descendant(
+  of: find.byType(AvisFlottant),
+  matching: find.text(message),
+);
 
 Future<void> _versUneParUne(WidgetTester tester) async {
   await tester.tap(find.text(t.cy.uneParUne).first);
@@ -98,7 +114,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(port.appels, contains('creer:d1,d4:null'));
-      expect(find.text(t.cy.creer.fait), findsOneWidget);
+      expect(_dansAvis(t.cy.creer.fait), findsOneWidget);
     });
 
     testWidgets('CY-E2 : « Creer la classe » seulement quand le serveur le '
@@ -169,18 +185,14 @@ void main() {
       );
     });
 
-    testWidgets('ouvrir une demande a traiter la prend en charge, une fois', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('LOT 4 : ouvrir une demande n\'ecrit rien ; au retour, '
+        'la liste relit une fois', (WidgetTester tester) async {
       final FauxDemandesCreneaux port = FauxDemandesCreneaux();
       await _monter(tester, port);
       await _versUneParUne(tester);
       await tester.tap(find.byKey(const ValueKey<String>('cy-demande-d1')));
       await tester.pumpAndSettle();
-      expect(port.appels.where((String a) => a == 'prendre:d1'), hasLength(1));
-      expect(find.text(t.cy.detail.prise), findsOneWidget);
-      // CY-E2 : la demande s'ouvre sur sa page ; au retour, la liste relit
-      // une fois.
+      expect(port.appels.where((String a) => a.startsWith('prendre')), isEmpty);
       expect(
         find.byKey(const ValueKey<String>('cy-detail-page-d1')),
         findsOneWidget,
@@ -194,6 +206,23 @@ void main() {
         port.appels.where((String a) => a.startsWith('lire:')).length,
         lectures + 1,
       );
+    });
+
+    testWidgets('LOT 4 : « Prendre en charge » du menu : un appel, le '
+        'message dans l\'avis en haut', (WidgetTester tester) async {
+      final FauxDemandesCreneaux port = FauxDemandesCreneaux();
+      await _monter(tester, port);
+      await _versUneParUne(tester);
+      await tester.tap(find.byKey(const ValueKey<String>('cy-menu-d1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.cy.actions.prendre).last);
+      await tester.pumpAndSettle();
+      expect(port.appels.where((String a) => a == 'prendre:d1'), hasLength(1));
+      expect(_dansAvis(t.cy.detail.prise), findsOneWidget);
+      // Le message disparait apres son maintien.
+      await tester.pump(AppMouvement.avisMaintien);
+      await tester.pumpAndSettle();
+      expect(_dansAvis(t.cy.detail.prise), findsNothing);
     });
 
     testWidgets('CY-E2 : une notification regroupee ouvre la page filtree '
@@ -248,8 +277,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(port.appels, contains('fermer:d1:${t.cy.fermer.motifs.first}'));
-      expect(find.byKey(const ValueKey<String>('cy-retour')), findsOneWidget);
-      expect(find.text(t.cy.fermer.fait), findsOneWidget);
+      // LOT 4 : le retour est dans l'avis en haut, plus dans la page.
+      expect(find.byKey(const ValueKey<String>('cy-retour')), findsNothing);
+      expect(_dansAvis(t.cy.fermer.fait), findsOneWidget);
     });
 
     testWidgets('« Avant la vitrine » : la demande sans creneau, et '
@@ -274,6 +304,287 @@ void main() {
     });
   });
 
+  group('Dossier d\'un creneau (LOT 4, maquette B)', () {
+    const String cleMd5 = '0123456789abcdef0123456789abcdef';
+
+    /// Deux creneaux : le premier pret (c1), le second qui attend
+    /// (une famille, aucun enseignant libre, une demande sur deux).
+    Map<String, Object?> deuxCreneaux() {
+      final Map<String, Object?> g = groupesCreneaux();
+      final Map<String, Object?> premier =
+          (g['groupes']! as List<Object?>).first! as Map<String, Object?>;
+      final Map<String, Object?> second = Map<String, Object?>.of(premier)
+        ..addAll(<String, Object?>{
+          'cle': cleMd5,
+          'cote': 'filles',
+          'nb_demandes': 1,
+          'enseignants_possibles': 0,
+          'pret_a_ouvrir': false,
+          'seuil_atteint': false,
+          'familles': 1,
+          'creer_possible': false,
+          'demandes': <Object?>[
+            <String, Object?>{
+              'id': 'd7',
+              'cree_le': '2026-11-30T08:00:00.000000Z',
+              'eleve': <String, Object?>{'id': 'e7', 'prenom': 'Maryam'},
+            },
+          ],
+        });
+      return groupesCreneaux(groupes: <Object?>[premier, second]);
+    }
+
+    FauxConseils conseilsAvec() =>
+        FauxConseils(const <Conseil>[])
+          ..enseignantsCreneau = const EnseignantsDuCreneau(
+            lignes: <EnseignantPossible>[
+              EnseignantPossible(
+                id: 'p1',
+                prenom: 'Ibrahim',
+                nom: 'Exemple',
+                bande: BandeConseil.conseille,
+                dossier: 'admis',
+                classes: 2,
+              ),
+              EnseignantPossible(
+                id: 'p2',
+                titrePublic: 'Ustadh',
+                bande: BandeConseil.possible,
+                dossier: 'a_recevoir_en_entretien',
+              ),
+            ],
+            aRecevoir: 3,
+          );
+
+    Future<void> ouvrirPremier(WidgetTester tester) async {
+      await tester.tap(find.byKey(const ValueKey<String>('cy-creneau-c1')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('la ligne ouvre le dossier dans la page : ses eleves, ses '
+        'enseignants possibles, son etat en une phrase ; ouvrir n\'ecrit '
+        'rien', (WidgetTester tester) async {
+      final FauxDemandesCreneaux port = FauxDemandesCreneaux();
+      final FauxConseils conseils = conseilsAvec();
+      await _monter(tester, port, conseils: conseils);
+      final List<String> avant = List<String>.of(port.appels);
+      await ouvrirPremier(tester);
+      expect(
+        find.byKey(const ValueKey<String>('cy-dossier-etat')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('cy-table-creneaux')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('cy-dossier-eleve-d1')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('cy-dossier-eleve-d4')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('cy-dossier-enseignant-p1')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Ibrahim Exemple'), findsOneWidget);
+      expect(find.textContaining(t.cy.dossier.conseille), findsWidgets);
+      // L'identite masquee : le titre public, jamais un nom invente.
+      expect(find.textContaining('Ustadh'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('cy-dossier-a-recevoir')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('cy-dossier-rien-ne-manque')),
+        findsOneWidget,
+      );
+      // Le projet envoye au serveur : public, cote, langue, creneaux, eleves.
+      final Map<String, Object?> projet = conseils.dernierProjet!;
+      expect(projet['type_public'], 'enfant');
+      expect(projet['genre_public'], 'hommes');
+      expect(projet['langue_code'], 'francais');
+      expect(projet['eleves'], <String>['e1', 'e4']);
+      // Regarder n'ecrit jamais : aucune ecriture depuis l'ouverture.
+      final Iterable<String> ecritures = port.appels
+          .skip(avant.length)
+          .where(
+            (String a) => !a.startsWith('lire') && !a.startsWith('groupes'),
+          );
+      expect(ecritures, isEmpty);
+    });
+
+    testWidgets('ce qui manque, en mots : eleves, famille, enseignant ; '
+        'jamais « Creer la classe » quand le serveur ne le permet pas', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        FauxDemandesCreneaux(groupes: deuxCreneaux()),
+        conseils: conseilsAvec(),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey<String>('cy-creneau-$cleMd5')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('cy-dossier-manque-0')),
+        findsOneWidget,
+      );
+      expect(find.text(t.cy.dossier.manqueFamille), findsOneWidget);
+      expect(find.text(t.cy.dossier.manqueEnseignant), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('cy-dossier-creer-$cleMd5')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('precedent, suivant et retour a la liste', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        FauxDemandesCreneaux(groupes: deuxCreneaux()),
+        conseils: conseilsAvec(),
+      );
+      await ouvrirPremier(tester);
+      expect(
+        find.byKey(const ValueKey<String>('cy-dossier-creer-c1')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('nav-suivant')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('cy-dossier-eleve-d7')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('nav-precedent')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('cy-dossier-eleve-d1')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('cy-dossier-retour')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('cy-table-creneaux')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('« Creer la classe » depuis le dossier : le meme geste que '
+        'la liste, le retour dans l\'avis en haut', (
+      WidgetTester tester,
+    ) async {
+      final FauxDemandesCreneaux port = FauxDemandesCreneaux();
+      await _monter(tester, port, conseils: conseilsAvec());
+      await ouvrirPremier(tester);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('cy-dossier-creer-c1')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('cy-envoyer-creer-c1')),
+      );
+      await tester.pumpAndSettle();
+      expect(port.appels, contains('creer:d1,d4:null'));
+      expect(_dansAvis(t.cy.creer.fait), findsOneWidget);
+    });
+
+    testWidgets('un eleve du creneau ouvre sa demande', (
+      WidgetTester tester,
+    ) async {
+      final FauxDemandesCreneaux port = FauxDemandesCreneaux();
+      await _monter(tester, port, conseils: conseilsAvec());
+      await ouvrirPremier(tester);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('cy-dossier-eleve-d4')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('cy-detail-page-d4')),
+        findsOneWidget,
+      );
+      expect(port.appels.where((String a) => a.startsWith('prendre')), isEmpty);
+    });
+
+    testWidgets('les enseignants illisibles : la phrase et « Reessayer », '
+        'le reste du dossier visible', (WidgetTester tester) async {
+      final FauxConseils conseils = conseilsAvec()
+        ..erreurLecture = Exception('panne');
+      await _monter(tester, FauxDemandesCreneaux(), conseils: conseils);
+      await ouvrirPremier(tester);
+      expect(
+        find.byKey(const ValueKey<String>('cy-dossier-enseignants-erreur')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('cy-dossier-eleves')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('aucun enseignant possible : une phrase', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        FauxDemandesCreneaux(),
+        conseils: FauxConseils(const <Conseil>[]),
+      );
+      await ouvrirPremier(tester);
+      expect(
+        find.byKey(const ValueKey<String>('cy-dossier-enseignants-vide')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('l\'adresse « ?creneau= » (la notification « peut ouvrir ») '
+        'ouvre le dossier du creneau', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        FauxDemandesCreneaux(groupes: deuxCreneaux()),
+        conseils: conseilsAvec(),
+        depart:
+            '${Routes.adminOperationsDemandesCreneaux}'
+            '?vue=par_creneau&creneau=$cleMd5',
+      );
+      expect(
+        find.byKey(const ValueKey<String>('cy-dossier-eleve-d7')),
+        findsOneWidget,
+      );
+    });
+
+    test('la cle du creneau lue dans l\'adresse : une empreinte, rien '
+        'd\'autre', () {
+      expect(cleCreneauDepuisAdresse(cleMd5), cleMd5);
+      expect(cleCreneauDepuisAdresse('c1'), isNull);
+      expect(cleCreneauDepuisAdresse('<script>'), isNull);
+      expect(cleCreneauDepuisAdresse(null), isNull);
+    });
+
+    for (final double largeur in <double>[390, 1280, 1440]) {
+      testWidgets('$largeur : le dossier sans debordement', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          FauxDemandesCreneaux(),
+          conseils: conseilsAvec(),
+          largeur: largeur,
+        );
+        await ouvrirPremier(tester);
+        expect(tester.takeException(), isNull);
+        expect(
+          find.byKey(const ValueKey<String>('cy-dossier-enseignants')),
+          findsOneWidget,
+        );
+      });
+    }
+  });
+
   group('Largeurs (390, 1280, 1440) : aucun debordement', () {
     for (final double largeur in <double>[390, 1280, 1440]) {
       testWidgets('$largeur : les deux vues', (WidgetTester tester) async {
@@ -282,6 +593,93 @@ void main() {
         await _versUneParUne(tester);
         expect(tester.takeException(), isNull);
         expect(find.textContaining('Yusuf'), findsWidgets);
+      });
+    }
+  });
+
+  // Captures LOT 4 (CAPTURE_DIR=docs/current/captures/E2E/LOT4-PLACEMENT),
+  // vraies polices : le dossier d'un creneau, la demande a traiter et son
+  // bouton, l'avis en haut apres la prise en charge.
+  group('captures LOT 4', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+
+    FauxConseils conseils() =>
+        FauxConseils(const <Conseil>[])
+          ..enseignantsCreneau = const EnseignantsDuCreneau(
+            lignes: <EnseignantPossible>[
+              EnseignantPossible(
+                id: 'p1',
+                prenom: 'Ibrahim',
+                nom: 'Exemple',
+                bande: BandeConseil.conseille,
+                dossier: 'admis',
+                classes: 2,
+              ),
+              EnseignantPossible(
+                id: 'p2',
+                prenom: 'Bilal',
+                nom: 'Fictif',
+                bande: BandeConseil.possible,
+                dossier: 'a_recevoir_en_entretien',
+              ),
+            ],
+            aRecevoir: 1,
+          );
+
+    for (final (String nom, double largeur, double hauteur)
+        in const <(String, double, double)>[
+          ('390', 390, 844),
+          ('1280', 1280, 800),
+          ('1440', 1440, 900),
+        ]) {
+      testWidgets('dossier du creneau $nom', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          FauxDemandesCreneaux(),
+          conseils: conseils(),
+          largeur: largeur,
+          hauteur: hauteur,
+        );
+        await capturerVue(tester, 'lot4_01_par_creneau_$nom');
+        await tester.tap(find.byKey(const ValueKey<String>('cy-creneau-c1')));
+        await tester.pumpAndSettle();
+        await capturerVue(tester, 'lot4_02_dossier_creneau_$nom');
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('demande a traiter, puis prise en charge $nom', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          FauxDemandesCreneaux(),
+          conseils: conseils(),
+          largeur: largeur,
+          hauteur: hauteur,
+        );
+        await _versUneParUne(tester);
+        await tester.tap(find.byKey(const ValueKey<String>('cy-menu-d1')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(t.cy.actions.prendre).last);
+        await tester.pumpAndSettle();
+        await capturerVue(tester, 'lot4_03_prise_avis_$nom');
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('page de la demande a traiter $nom', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          FauxDemandesCreneaux(),
+          conseils: conseils(),
+          largeur: largeur,
+          hauteur: hauteur,
+          depart: '${Routes.adminOperationsDemandesCreneaux}/d1',
+        );
+        await capturerVue(tester, 'lot4_04_demande_bouton_$nom');
+        await tester.pumpWidget(const SizedBox());
       });
     }
   });

@@ -21600,7 +21600,59 @@
       },
       "histPar": "par {par}",
       "histAgent": "par un agent",
-      "aucunGeste": "Aucun geste n'est possible sur cette demande pour l'instant."
+      "aucunGeste": "Aucun geste n'est possible sur cette demande pour l'instant.",
+      "inconnu": "Résultat inconnu : la prise en charge n'a pas répondu à temps.",
+      "verifier": "Vérifier la demande",
+      "phrasePrise": "Prise en charge par {nom}, le {date} à {heure}",
+      "phraseATraiter": "À traiter : personne ne suit encore cette demande."
+    },
+    "dossier": {
+      "titre": "Le créneau",
+      "retour": "Revenir aux créneaux",
+      "voir": "Voir le créneau {creneau}",
+      "position": "Créneau {n} sur {total}",
+      "precedent": "Créneau précédent",
+      "suivant": "Créneau suivant",
+      "phrasePret": "Prête à ouvrir : {nb} sur {seuil} demandes, enseignants libres : {ens}.",
+      "phraseSeuil": "Assez de demandes ({nb} sur {seuil}), aucun enseignant libre.",
+      "phraseAttente": "En attente d'autres demandes : {nb} sur {seuil}, enseignants libres : {ens}.",
+      "ouverture": "Pour ouvrir",
+      "taille": "Taille de la classe",
+      "tailleValeur": "{nb} sur {taille} places",
+      "manque": "Ce qui manque",
+      "manqueEleves": {
+        "one": "Il manque {n} demande pour ouvrir la classe ({nb} sur {seuil}).",
+        "other": "Il manque {n} demandes pour ouvrir la classe ({nb} sur {seuil})."
+      },
+      "manqueFamille": "Une seule famille a demandé ce créneau : la classe attend une autre famille.",
+      "manqueEnseignant": "Aucun enseignant n'est libre sur ce créneau.",
+      "rienNeManque": "Rien ne manque : la classe peut ouvrir.",
+      "eleves": "Les élèves du créneau",
+      "elevesVide": "Aucune demande sur ce créneau.",
+      "enseignants": "Les enseignants possibles",
+      "enseignantsVide": "Aucun enseignant ni candidat ne convient à ce créneau pour l'instant.",
+      "enseignantsErreur": "Les enseignants possibles n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez.",
+      "enseignantsDroit": "Votre compte n'a pas le droit de voir les enseignants possibles. Demandez ce droit à la direction.",
+      "enseignantMasque": "Enseignant",
+      "conseille": "Conseillé",
+      "classes": {
+        "one": "{n} classe",
+        "other": "{n} classes"
+      },
+      "aRecevoir": {
+        "one": "{n} candidat conviendrait une fois admis : à recevoir en entretien.",
+        "other": "{n} candidats conviendraient une fois admis : à recevoir en entretien."
+      },
+      "dossiers": {
+        "admis": "Enseignant de l'académie",
+        "aRecevoir": "Candidat, à recevoir en entretien",
+        "entretienPlanifie": "Candidat, entretien prévu",
+        "decisionAttendue": "Candidat, décision attendue",
+        "aCompleter": "Candidat, dossier à compléter",
+        "enExamen": "Candidat, dossier en examen",
+        "recue": "Candidat, candidature reçue",
+        "candidat": "Candidat"
+      }
     },
     "proposer": {
       "titre": "Proposer un autre créneau",
