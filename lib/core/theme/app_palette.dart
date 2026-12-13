@@ -1409,3 +1409,58 @@ class AppMoment {
   /// La pastille d'un jour.
   final Color pastille;
 }
+
+/// LOT 7 (plan maitre du 13/12/2026, inventaire 59 a 62) : la palette des
+/// fiches a imprimer et de leur story, celle des affiches validees le
+/// 29/11/2026 (competence `affiches-rewayah`, section B) : violet, lavande,
+/// violet profond, encre, blanc, en aplats, jamais de degrade.
+///
+/// **Une fiche est une image, pas un ecran** (comme [AppPaletteCarte]) : elle
+/// ne suit ni le theme ni la taille de texte, ces valeurs sont donc les memes
+/// en clair et en sombre et ne sont pas dans [AppPalette]. Aucune valeur
+/// nouvelle : les cinq teintes sont deja celles de la carte de partage et de
+/// Praxis.
+///
+/// Contrastes (mesures par `test/features/fiche_partage/fiche_partage_test.dart`) :
+/// l'encre, le violet profond et le violet sur le papier blanc passent 4,5:1 ;
+/// sur le fond violet de la story, seul le blanc porte du texte courant, la
+/// lavande ne pose que les bandes et les grands mots.
+abstract final class AppPaletteFiche {
+  /// Le papier : la feuille A4, la plaque du QR.
+  static const AppColorPair papier = AppColorPair(
+    background: Color(0xFFFFFFFF),
+    onBackground: Color(0xFF110E20),
+  );
+
+  /// Le violet de marque : le fond de la story, le texte qui appuie sur la
+  /// feuille.
+  static const AppColorPair violet = AppColorPair(
+    background: Color(0xFF8652E6),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// La lavande : la bande de la situation, le billet du QR, les filets des
+  /// tableaux.
+  static const AppColorPair lavande = AppColorPair(
+    background: Color(0xFFDCCAFD),
+    onBackground: Color(0xFF110E20),
+  );
+
+  /// Le violet profond : le pied de page a medaillon, les titres de section.
+  static const AppColorPair violetProfond = AppColorPair(
+    background: Color(0xFF4E2983),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// L'encre douce posee sur le violet profond (les reseaux, la mention).
+  static const AppInkColor lavandeSurProfond = AppInkColor(Color(0xFFDCCAFD));
+
+  /// Le violet profond comme encre, sur le papier (titres de section, perforation).
+  static const AppInkColor encreProfonde = AppInkColor(Color(0xFF4E2983));
+
+  /// Le violet comme encre, sur le papier (la phrase de la situation).
+  static const AppInkColor encreViolette = AppInkColor(Color(0xFF8652E6));
+
+  /// La lavande comme trait (filets des tableaux, perforation du billet).
+  static const AppInkColor trait = AppInkColor(Color(0xFFDCCAFD));
+}

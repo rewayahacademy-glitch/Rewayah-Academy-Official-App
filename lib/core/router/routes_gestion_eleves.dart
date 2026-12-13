@@ -21,6 +21,10 @@ abstract final class RoutesGestionEleves {
   /// Le motif du dossier d'un eleve. Capacite : `eleves.voir`.
   static const String eleve = '/admin/eleves/:eleveId';
 
+  /// LOT 7 (13/12/2026) : la fiche d'un eleve a imprimer ou a partager.
+  /// Capacite : `eleves.voir`.
+  static const String ficheEleve = '/admin/eleves/:eleveId/fiche';
+
   /// La page Familles. Capacite : `eleves.voir`.
   static const String familles = '/admin/familles';
 
@@ -98,6 +102,9 @@ abstract final class RoutesGestionEleves {
   /// L'adresse du dossier d'un eleve.
   static String elevePour(String eleveId) =>
       '$eleves/${Uri.encodeComponent(eleveId)}';
+
+  /// L'adresse de la fiche a imprimer ou a partager d'un eleve.
+  static String fichePour(String eleveId) => '${elevePour(eleveId)}/fiche';
 
   /// L'adresse de la page d'une famille.
   static String famillePour(String foyerId) =>

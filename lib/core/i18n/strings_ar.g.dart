@@ -149,6 +149,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$pointSeance$ar pointSeance = _Traductions$pointSeance$ar._(_root);
 	@override late final _Traductions$historiqueSeances$ar historiqueSeances = _Traductions$historiqueSeances$ar._(_root);
 	@override late final _Traductions$alertesServeur$ar alertesServeur = _Traductions$alertesServeur$ar._(_root);
+	@override late final _Traductions$fichePartage$ar fichePartage = _Traductions$fichePartage$ar._(_root);
 }
 
 // Path: notifications
@@ -3293,6 +3294,27 @@ class _Traductions$alertesServeur$ar extends Traductions$alertesServeur$fr {
 
 	// Translations
 	@override late final _Traductions$alertesServeur$notifications$ar notifications = _Traductions$alertesServeur$notifications$ar._(_root);
+}
+
+// Path: fichePartage
+class _Traductions$fichePartage$ar extends Traductions$fichePartage$fr {
+	_Traductions$fichePartage$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'بطاقة للمشاركة';
+	@override String get lienDossier => 'طباعة البطاقة أو مشاركتها';
+	@override String get contenu => 'تحمل البطاقة الاسم الأول والعمر والوضع والموعد والمستوى والحضور، دون اسم العائلة، ودون أي وسيلة تواصل أو مبلغ.';
+	@override String get contenuStory => 'لا تذكر القصة شيئًا عن الدفع.';
+	@override String apercu({required Object prenom}) => 'معاينة بطاقة ⁨${prenom}⁩';
+	@override late final _Traductions$fichePartage$formats$ar formats = _Traductions$fichePartage$formats$ar._(_root);
+	@override late final _Traductions$fichePartage$actions$ar actions = _Traductions$fichePartage$actions$ar._(_root);
+	@override late final _Traductions$fichePartage$fait$ar fait = _Traductions$fichePartage$fait$ar._(_root);
+	@override late final _Traductions$fichePartage$echec$ar echec = _Traductions$fichePartage$echec$ar._(_root);
+	@override late final _Traductions$fichePartage$refus$ar refus = _Traductions$fichePartage$refus$ar._(_root);
+	@override String get sansDonnees => 'بطاقة الطالب';
+	@override late final _Traductions$fichePartage$feuille$ar feuille = _Traductions$fichePartage$feuille$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -16856,6 +16878,95 @@ class _Traductions$alertesServeur$notifications$ar extends Traductions$alertesSe
 	@override String versementManquantPlusieurs({required Object nombre, required Object mois}) => 'لم يُسجَّل أي تحويل لعدد ⁨${nombre}⁩ من المعلّمين عن راتب ⁨${mois}⁩: يُصرف الراتب في اليوم الخامس على الأكثر.';
 	@override String get remboursementDu => 'شهر أول مدفوع لطلب موعد يجب استرداده: أكّدوا الاسترداد في قسم المالية.';
 	@override String get remboursementDuDelai => 'لم يُعثر على فصل في الوقت المحدّد لطلب موعد: يجب استرداد الشهر الأول المدفوع. أكّدوا الاسترداد في قسم المالية.';
+}
+
+// Path: fichePartage.formats
+class _Traductions$fichePartage$formats$ar extends Traductions$fichePartage$formats$fr {
+	_Traductions$fichePartage$formats$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get a4 => 'ورقة A4';
+	@override String get story => 'قصة';
+}
+
+// Path: fichePartage.actions
+class _Traductions$fichePartage$actions$ar extends Traductions$fichePartage$actions$fr {
+	_Traductions$fichePartage$actions$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get imprimer => 'طباعة';
+	@override String get enregistrer => 'حفظ الصورة';
+	@override String get partager => 'مشاركة';
+}
+
+// Path: fichePartage.fait
+class _Traductions$fichePartage$fait$ar extends Traductions$fichePartage$fait$fr {
+	_Traductions$fichePartage$fait$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get impression => 'فُتحت نافذة الطباعة في المتصفح.';
+	@override String get enregistrement => 'حُفظت صورة البطاقة.';
+	@override String get partage => 'أُرسلت القصة.';
+}
+
+// Path: fichePartage.echec
+class _Traductions$fichePartage$echec$ar extends Traductions$fichePartage$echec$fr {
+	_Traductions$fichePartage$echec$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get rendu => 'تعذّر رسم البطاقة. أعيدوا تحميل الصفحة للمحاولة مجددًا.';
+	@override String get impression => 'لم يفتح المتصفح نافذة الطباعة. احفظوا الصورة ثم اطبعوها.';
+	@override String get enregistrement => 'لم تُحفظ الصورة. حاولوا مجددًا.';
+	@override String get partage => 'لم تتم المشاركة. احفظوا الصورة ثم أرسلوها.';
+}
+
+// Path: fichePartage.refus
+class _Traductions$fichePartage$refus$ar extends Traductions$fichePartage$refus$fr {
+	_Traductions$fichePartage$refus$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get partiTitre => 'لا بطاقة بعد المغادرة';
+	@override String parti({required Object prenom}) => 'غادر ⁨${prenom}⁩ الأكاديمية، فلم تعد بطاقته تُشارك.';
+	@override String get masqueTitre => 'الاسم الأول غير ظاهر';
+	@override String get masque => 'لا تُظهر صلاحياتكم الاسم الأول، فلا يمكن إعداد البطاقة.';
+	@override String get inconnueTitre => 'الوضع غير معروف';
+	@override String get inconnue => 'تعذّرت قراءة وضع هذا الطالب. أعيدوا تحميل الصفحة.';
+	@override String get retour => 'العودة إلى الملف';
+}
+
+// Path: fichePartage.feuille
+class _Traductions$fichePartage$feuille$ar extends Traductions$fichePartage$feuille$fr {
+	_Traductions$fichePartage$feuille$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get entete => 'بطاقة الطالب';
+	@override String situationAu({required Object date}) => 'الوضع في ⁨${date}⁩';
+	@override String date({required Object jour, required Object mois, required Object annee}) => '⁨${jour}⁩ ⁨${mois}⁩ ⁨${annee}⁩';
+	@override String dateSeance({required Object jour, required Object numero, required Object mois}) => '⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩';
+	@override String age({required Object n}) => 'العمر: ⁨${n}⁩';
+	@override late final _Traductions$fichePartage$feuille$situations$ar situations = _Traductions$fichePartage$feuille$situations$ar._(_root);
+	@override late final _Traductions$fichePartage$feuille$precisions$ar precisions = _Traductions$fichePartage$feuille$precisions$ar._(_root);
+	@override late final _Traductions$fichePartage$feuille$horaire$ar horaire = _Traductions$fichePartage$feuille$horaire$ar._(_root);
+	@override String get classe => 'الفصل';
+	@override String get niveau => 'المستوى';
+	@override String get niveauInconnu => 'لم يُقيَّم بعد';
+	@override late final _Traductions$fichePartage$feuille$presence$ar presence = _Traductions$fichePartage$feuille$presence$ar._(_root);
+	@override late final _Traductions$fichePartage$feuille$paiement$ar paiement = _Traductions$fichePartage$feuille$paiement$ar._(_root);
+	@override String get mot => 'كلمة المعلم';
+	@override late final _Traductions$fichePartage$feuille$billet$ar billet = _Traductions$fichePartage$feuille$billet$ar._(_root);
+	@override String get mention => 'أكاديمية الرواية، مؤسسة مسجّلة في المملكة المتحدة، رقم 16624644';
 }
 
 // Path: commun.etats.recharge1
@@ -30689,6 +30800,87 @@ class _Traductions$nosEnseignants$fiche$lectureValeurs$ar extends Traductions$no
 	@override String get lecture_sans_regles_tajwid => 'يقرأ دون تطبيق أحكام التجويد';
 	@override String get tajwid_applique => 'يطبّق أحكام التجويد';
 	@override String get tajwid_enseigne => 'يطبّق التجويد ويُحسن تعليمه';
+}
+
+// Path: fichePartage.feuille.situations
+class _Traductions$fichePartage$feuille$situations$ar extends Traductions$fichePartage$feuille$situations$fr {
+	_Traductions$fichePartage$feuille$situations$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get enClasse => 'في الفصل';
+	@override String get sansClasse => 'قُبل التسجيل';
+	@override String get enPause => 'متوقف مؤقتًا';
+	@override String get suspendu => 'الوصول موقوف';
+}
+
+// Path: fichePartage.feuille.precisions
+class _Traductions$fichePartage$feuille$precisions$ar extends Traductions$fichePartage$feuille$precisions$fr {
+	_Traductions$fichePartage$feuille$precisions$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get sansClasse => 'في انتظار مكان في فصل.';
+	@override String get enPause => 'الحصص متوقفة مؤقتًا.';
+	@override String get suspendu => 'المكان محفوظ، ودفعة هذا الشهر لم تصل بعد.';
+}
+
+// Path: fichePartage.feuille.horaire
+class _Traductions$fichePartage$feuille$horaire$ar extends Traductions$fichePartage$feuille$horaire$fr {
+	_Traductions$fichePartage$feuille$horaire$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الموعد';
+	@override String get jour => 'اليوم';
+	@override String get heure => 'الساعة';
+	@override String get aucun => 'يُحدَّد الموعد مع الفصل.';
+	@override String fuseau({required Object deVille}) => 'بتوقيت ⁨${deVille}⁩';
+}
+
+// Path: fichePartage.feuille.presence
+class _Traductions$fichePartage$feuille$presence$ar extends Traductions$fichePartage$feuille$presence$fr {
+	_Traductions$fichePartage$feuille$presence$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الحضور';
+	@override String resume({required Object suivies, required Object total}) => '⁨${suivies}⁩ حصة من ⁨${total}⁩';
+	@override String get aucune => 'لا حصص حتى الآن.';
+	@override String get seance => 'الحصة';
+	@override String get etat => 'الحضور';
+	@override String get presente => 'حاضر';
+	@override String get enRetard => 'متأخر';
+	@override String get absente => 'غائب';
+	@override String get excusee => 'غياب بعذر';
+}
+
+// Path: fichePartage.feuille.paiement
+class _Traductions$fichePartage$feuille$paiement$ar extends Traductions$fichePartage$feuille$paiement$fr {
+	_Traductions$fichePartage$feuille$paiement$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'دفعة الشهر';
+	@override String get regle => 'مدفوعة';
+	@override String get aRegler => 'مستحقة';
+	@override String get enRetard => 'متأخرة';
+}
+
+// Path: fichePartage.feuille.billet
+class _Traductions$fichePartage$feuille$billet$ar extends Traductions$fichePartage$feuille$billet$fr {
+	_Traductions$fichePartage$feuille$billet$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'أكاديمية الرواية';
+	@override String get phrase => 'امسحوا الرمز لزيارة الأكاديمية.';
 }
 
 // Path: classe.entree.demo.roles
@@ -55043,6 +55235,68 @@ extension on TraductionsAr {
 			'alertesServeur.notifications.versementManquantPlusieurs' => ({required Object nombre, required Object mois}) => 'لم يُسجَّل أي تحويل لعدد ⁨${nombre}⁩ من المعلّمين عن راتب ⁨${mois}⁩: يُصرف الراتب في اليوم الخامس على الأكثر.',
 			'alertesServeur.notifications.remboursementDu' => 'شهر أول مدفوع لطلب موعد يجب استرداده: أكّدوا الاسترداد في قسم المالية.',
 			'alertesServeur.notifications.remboursementDuDelai' => 'لم يُعثر على فصل في الوقت المحدّد لطلب موعد: يجب استرداد الشهر الأول المدفوع. أكّدوا الاسترداد في قسم المالية.',
+			'fichePartage.titre' => 'بطاقة للمشاركة',
+			'fichePartage.lienDossier' => 'طباعة البطاقة أو مشاركتها',
+			'fichePartage.contenu' => 'تحمل البطاقة الاسم الأول والعمر والوضع والموعد والمستوى والحضور، دون اسم العائلة، ودون أي وسيلة تواصل أو مبلغ.',
+			'fichePartage.contenuStory' => 'لا تذكر القصة شيئًا عن الدفع.',
+			'fichePartage.apercu' => ({required Object prenom}) => 'معاينة بطاقة ⁨${prenom}⁩',
+			'fichePartage.formats.a4' => 'ورقة A4',
+			'fichePartage.formats.story' => 'قصة',
+			'fichePartage.actions.imprimer' => 'طباعة',
+			'fichePartage.actions.enregistrer' => 'حفظ الصورة',
+			'fichePartage.actions.partager' => 'مشاركة',
+			'fichePartage.fait.impression' => 'فُتحت نافذة الطباعة في المتصفح.',
+			'fichePartage.fait.enregistrement' => 'حُفظت صورة البطاقة.',
+			'fichePartage.fait.partage' => 'أُرسلت القصة.',
+			'fichePartage.echec.rendu' => 'تعذّر رسم البطاقة. أعيدوا تحميل الصفحة للمحاولة مجددًا.',
+			'fichePartage.echec.impression' => 'لم يفتح المتصفح نافذة الطباعة. احفظوا الصورة ثم اطبعوها.',
+			'fichePartage.echec.enregistrement' => 'لم تُحفظ الصورة. حاولوا مجددًا.',
+			'fichePartage.echec.partage' => 'لم تتم المشاركة. احفظوا الصورة ثم أرسلوها.',
+			'fichePartage.refus.partiTitre' => 'لا بطاقة بعد المغادرة',
+			'fichePartage.refus.parti' => ({required Object prenom}) => 'غادر ⁨${prenom}⁩ الأكاديمية، فلم تعد بطاقته تُشارك.',
+			'fichePartage.refus.masqueTitre' => 'الاسم الأول غير ظاهر',
+			'fichePartage.refus.masque' => 'لا تُظهر صلاحياتكم الاسم الأول، فلا يمكن إعداد البطاقة.',
+			'fichePartage.refus.inconnueTitre' => 'الوضع غير معروف',
+			'fichePartage.refus.inconnue' => 'تعذّرت قراءة وضع هذا الطالب. أعيدوا تحميل الصفحة.',
+			'fichePartage.refus.retour' => 'العودة إلى الملف',
+			'fichePartage.sansDonnees' => 'بطاقة الطالب',
+			'fichePartage.feuille.entete' => 'بطاقة الطالب',
+			'fichePartage.feuille.situationAu' => ({required Object date}) => 'الوضع في ⁨${date}⁩',
+			'fichePartage.feuille.date' => ({required Object jour, required Object mois, required Object annee}) => '⁨${jour}⁩ ⁨${mois}⁩ ⁨${annee}⁩',
+			'fichePartage.feuille.dateSeance' => ({required Object jour, required Object numero, required Object mois}) => '⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩',
+			'fichePartage.feuille.age' => ({required Object n}) => 'العمر: ⁨${n}⁩',
+			'fichePartage.feuille.situations.enClasse' => 'في الفصل',
+			'fichePartage.feuille.situations.sansClasse' => 'قُبل التسجيل',
+			'fichePartage.feuille.situations.enPause' => 'متوقف مؤقتًا',
+			'fichePartage.feuille.situations.suspendu' => 'الوصول موقوف',
+			'fichePartage.feuille.precisions.sansClasse' => 'في انتظار مكان في فصل.',
+			'fichePartage.feuille.precisions.enPause' => 'الحصص متوقفة مؤقتًا.',
+			'fichePartage.feuille.precisions.suspendu' => 'المكان محفوظ، ودفعة هذا الشهر لم تصل بعد.',
+			'fichePartage.feuille.horaire.titre' => 'الموعد',
+			'fichePartage.feuille.horaire.jour' => 'اليوم',
+			'fichePartage.feuille.horaire.heure' => 'الساعة',
+			'fichePartage.feuille.horaire.aucun' => 'يُحدَّد الموعد مع الفصل.',
+			'fichePartage.feuille.horaire.fuseau' => ({required Object deVille}) => 'بتوقيت ⁨${deVille}⁩',
+			'fichePartage.feuille.classe' => 'الفصل',
+			'fichePartage.feuille.niveau' => 'المستوى',
+			'fichePartage.feuille.niveauInconnu' => 'لم يُقيَّم بعد',
+			'fichePartage.feuille.presence.titre' => 'الحضور',
+			'fichePartage.feuille.presence.resume' => ({required Object suivies, required Object total}) => '⁨${suivies}⁩ حصة من ⁨${total}⁩',
+			'fichePartage.feuille.presence.aucune' => 'لا حصص حتى الآن.',
+			'fichePartage.feuille.presence.seance' => 'الحصة',
+			'fichePartage.feuille.presence.etat' => 'الحضور',
+			'fichePartage.feuille.presence.presente' => 'حاضر',
+			'fichePartage.feuille.presence.enRetard' => 'متأخر',
+			'fichePartage.feuille.presence.absente' => 'غائب',
+			'fichePartage.feuille.presence.excusee' => 'غياب بعذر',
+			'fichePartage.feuille.paiement.titre' => 'دفعة الشهر',
+			'fichePartage.feuille.paiement.regle' => 'مدفوعة',
+			'fichePartage.feuille.paiement.aRegler' => 'مستحقة',
+			'fichePartage.feuille.paiement.enRetard' => 'متأخرة',
+			'fichePartage.feuille.mot' => 'كلمة المعلم',
+			'fichePartage.feuille.billet.titre' => 'أكاديمية الرواية',
+			'fichePartage.feuille.billet.phrase' => 'امسحوا الرمز لزيارة الأكاديمية.',
+			'fichePartage.feuille.mention' => 'أكاديمية الرواية، مؤسسة مسجّلة في المملكة المتحدة، رقم 16624644',
 			_ => null,
 		};
 	}
