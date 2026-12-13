@@ -4,3 +4,13 @@
 # sauf s'il a ici sa ligne : lib/chemin.dart | justification
 # D'abord corriger le fichier qui fait déjà la chose. Les tests (test/) ne sont pas concernés.
 lib/core/vivant/entree/praxis_pancarte.dart | pancarte de Praxis (PR #896, écrite le 11/12 avant la règle), dessin du personnage qui ne vivait dans aucun fichier existant ; intégrée par SALLE-UN-SEUL-CORPS
+lib/core/fiche_partage/fiche_partage.dart | LOT 7 (fiches imprimables, inventaire 59-62, plan maître 13/12) : aucune fiche ni impression n'existait dans lib/ ; le partage et l'enregistrement d'image réutilisent ceux de la carte d'offre
+lib/core/fiche_partage/impression_fiche.dart | LOT 7 (fiches imprimables, inventaire 59-62, plan maître 13/12) : aucune fiche ni impression n'existait dans lib/ ; le partage et l'enregistrement d'image réutilisent ceux de la carte d'offre
+lib/core/fiche_partage/impression_fiche_memoire.dart | LOT 7 (fiches imprimables, inventaire 59-62, plan maître 13/12) : aucune fiche ni impression n'existait dans lib/ ; le partage et l'enregistrement d'image réutilisent ceux de la carte d'offre
+lib/core/fiche_partage/impression_fiche_web.dart | LOT 7 (fiches imprimables, inventaire 59-62, plan maître 13/12) : aucune fiche ni impression n'existait dans lib/ ; le partage et l'enregistrement d'image réutilisent ceux de la carte d'offre
+lib/features/fiche_partage/decor_fiche.dart | LOT 7 (fiches imprimables, inventaire 59-62, plan maître 13/12) : aucune fiche ni impression n'existait dans lib/ ; le partage et l'enregistrement d'image réutilisent ceux de la carte d'offre
+lib/features/fiche_partage/feuille_fiche.dart | LOT 7 (fiches imprimables, inventaire 59-62, plan maître 13/12) : aucune fiche ni impression n'existait dans lib/ ; le partage et l'enregistrement d'image réutilisent ceux de la carte d'offre
+lib/features/fiche_partage/fiche_partage_page.dart | LOT 7 (fiches imprimables, inventaire 59-62, plan maître 13/12) : aucune fiche ni impression n'existait dans lib/ ; le partage et l'enregistrement d'image réutilisent ceux de la carte d'offre
+lib/features/fiche_partage/rendu_fiche.dart | LOT 7 (fiches imprimables, inventaire 59-62, plan maître 13/12) : aucune fiche ni impression n'existait dans lib/ ; le partage et l'enregistrement d'image réutilisent ceux de la carte d'offre
+lib/features/fiche_partage/story_fiche.dart | LOT 7 (fiches imprimables, inventaire 59-62, plan maître 13/12) : aucune fiche ni impression n'existait dans lib/ ; le partage et l'enregistrement d'image réutilisent ceux de la carte d'offre
+lib/features/fiche_partage/textes_fiche.dart | LOT 7 (fiches imprimables, inventaire 59-62, plan maître 13/12) : aucune fiche ni impression n'existait dans lib/ ; le partage et l'enregistrement d'image réutilisent ceux de la carte d'offre
