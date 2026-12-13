@@ -1184,13 +1184,33 @@ void main() {
                 par: '',
                 parAgent: true,
                 code: 'classe_pleine',
+                issue: 'refuse',
+              ),
+              // LOT 1-B (ligne 5) : un code de detail sur un geste fait n'est
+              // jamais montre comme un refus.
+              LigneJournal(
+                le: DateTime(2026, 11, 23, 10),
+                geste: 'choisir_carte_vitrine',
+                par: 'Sofia B.',
+                parAgent: false,
+                code: 'demande_envoyee',
+              ),
+              LigneJournal(
+                le: DateTime(2026, 11, 22, 10),
+                geste: 'pause_decider',
+                par: 'Sofia B.',
+                parAgent: false,
+                code: 'pause_refusee',
               ),
             ],
           ),
         );
         expect(find.byKey(SectionJournalDossier.cle), findsOneWidget);
         expect(find.text('Placement dans une classe'), findsNWidgets(2));
-        expect(find.textContaining('Sofia B.'), findsOneWidget);
+        expect(find.text('Horaire choisi par la famille'), findsOneWidget);
+        expect(find.text('Demande de pause traitée'), findsOneWidget);
+        expect(find.textContaining('refusé'), findsOneWidget);
+        expect(find.textContaining('Sofia B.'), findsNWidgets(3));
         expect(find.textContaining('par l\'assistant IA'), findsOneWidget);
         expect(
           find.textContaining(
@@ -2073,6 +2093,65 @@ void main() {
         await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
         expect(find.byKey(FamillePage.clePage), findsOneWidget);
         await prendre(tester, 'famille_apres_k2_dossier_$nom');
+      });
+    }
+  });
+
+  // LOT 1-B (13/12/2026) : le journal du dossier ne dit « refuse » que si
+  // l'issue du serveur est `refuse`. Captures dans
+  // docs/current/captures/E2E/LOT1B-MOTEUR/ (CAPTURE_DIR). Noms fictifs.
+  group('captures LOT1B-MOTEUR journal', skip: sautSansCapture, () {
+    // Sans le ruban rouge DEBUG du mode test.
+    setUp(masquerRubanDebug);
+    for (final (String nom, Size taille) in <(String, Size)>[
+      ('390', const Size(390, 844)),
+      ('1280', const Size(1280, 800)),
+      ('1440', const Size(1440, 900)),
+    ]) {
+      testWidgets('journal $nom', (tester) async {
+        await _monter(
+          tester,
+          taille: taille,
+          dossier: _dossier(
+            journal: <LigneJournal>[
+              LigneJournal(
+                le: DateTime(2026, 12, 13, 10),
+                geste: 'placer_eleve',
+                par: 'Sofia B.',
+                parAgent: false,
+                code: 'classe_pleine',
+                issue: 'refuse',
+              ),
+              LigneJournal(
+                le: DateTime(2026, 12, 12, 10),
+                geste: 'choisir_carte_vitrine',
+                par: 'Sofia B.',
+                parAgent: false,
+                code: 'demande_envoyee',
+              ),
+              LigneJournal(
+                le: DateTime(2026, 12, 11, 10),
+                geste: 'pause_decider',
+                par: 'Sofia B.',
+                parAgent: false,
+                code: 'pause_refusee',
+              ),
+              LigneJournal(
+                le: DateTime(2026, 12, 10, 10),
+                geste: 'ajouter_eleve_groupe',
+                par: 'Sofia B.',
+                parAgent: false,
+                code: 'fait',
+              ),
+            ],
+          ),
+        );
+        await tester.ensureVisible(find.byKey(SectionJournalDossier.cle));
+        await tester.pumpAndSettle();
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, 120));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('refusé'), findsOneWidget);
+        debugPrint('PNG ${await capturerVue(tester, 'journal_refus_$nom')}');
       });
     }
   });

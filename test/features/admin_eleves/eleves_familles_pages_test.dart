@@ -134,8 +134,9 @@ List<LigneFamille> _familles() => <LigneFamille>[
       titulairePrenom: 'Karim',
       titulaireNom: _noms[i],
       secondAdulte: i.isEven,
-      eleves: 3,
+      eleves: i == 4 ? 1 : 3,
       elevesActifs: 2,
+      elevesEnClasse: i == 4 ? 0 : (i == 2 ? 2 : 1),
       signaux: i == 1 ? <SignalEleve>[SignalEleve.paiementRetard] : const [],
       titulaireId: 'tit$i',
       dette: i == 1,
@@ -1280,6 +1281,16 @@ void main() {
       expect(find.text(f.etat.activeSignal), findsWidgets);
     });
 
+    testWidgets('LOT 1-B (ligne 4) : « en classe » lit elevesEnClasse, '
+        'jamais les eleves actifs, et le pluriel est accorde', (tester) async {
+      await monter(tester);
+      expect(find.text('3 élèves, 1 en classe'), findsWidgets);
+      expect(find.text('3 élèves, 2 en classe'), findsOneWidget);
+      expect(find.text('1 élève, aucun en classe'), findsWidgets);
+      // Les eleves actifs (2 partout) ne sont plus montres « en classe ».
+      expect(find.textContaining('2 en classe'), findsOneWidget);
+    });
+
     testWidgets('une ligne ouvre la famille', (tester) async {
       await monter(tester);
       await tester.tap(find.byKey(FamillesPage.cleLigne('f0')));
@@ -1301,6 +1312,23 @@ void main() {
           dette: false,
           couleur: 0,
         );
+
+    testWidgets('LOT 1-B : sans elevesEnClasse (serveur pas encore a jour), '
+        'la ligne se tait au lieu de dire « aucun en classe »', (tester) async {
+      final FauxFamilles faux = FauxFamilles(
+        familles: <LigneFamille>[ligneAcces('a', 'Ancien', echu: false)],
+      );
+      await monterRecrutement(
+        tester,
+        chemin: '/admin/familles',
+        ecran: (_) => const FamillesPage(),
+        autres: <String>['/admin/familles/:foyerId'],
+        surcharges: _surcharges(familles: faux),
+      );
+      expect(find.byKey(FamillesPage.cleLigne('a')), findsOneWidget);
+      expect(find.textContaining('1 élève'), findsWidgets);
+      expect(find.textContaining('en classe'), findsNothing);
+    });
 
     testWidgets('« Acces echus » : le filtre est visible, retenu depuis '
         'l\'adresse (`?signal=acces_echu`), le serveur recoit le signal et '
@@ -1741,5 +1769,30 @@ void main() {
       );
       await prendre(tester, 'famille_arbre_sombre_1440');
     });
+  });
+
+  // LOT 1-B (13/12/2026) : la colonne Eleves de la page Familles lit
+  // elevesEnClasse et accorde le pluriel. Captures dans
+  // docs/current/captures/E2E/LOT1B-MOTEUR/ (CAPTURE_DIR). Noms fictifs.
+  group('captures LOT1B-MOTEUR familles', skip: dossierCapture == null, () {
+    setUp(masquerRubanDebug);
+    for (final (String nom, double l, double h) in <(String, double, double)>[
+      ('390', 390, 844),
+      ('1280', 1280, 800),
+      ('1440', 1440, 900),
+    ]) {
+      testWidgets('familles en classe $nom', (tester) async {
+        await monterRecrutement(
+          tester,
+          chemin: '/admin/familles',
+          ecran: (_) => const FamillesPage(),
+          surcharges: _surcharges(),
+          largeur: l,
+          hauteur: h,
+        );
+        // ignore: avoid_print
+        print('PNG ${await capturerVue(tester, 'familles_en_classe_$nom')}');
+      });
+    }
   });
 }
