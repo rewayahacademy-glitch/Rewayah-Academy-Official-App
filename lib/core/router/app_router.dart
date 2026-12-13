@@ -2665,7 +2665,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // La liste des eleves : `?vue=sans_classe`, `en_pause`, `partis`...
+      // La liste des eleves : `?vue=a_placer`, `demandes`, `en_pause`, `partis`...
+      // (`sans_classe` reste lue) ; `?q=` la recherche ; `?volet=` un apercu.
       GoRouteSure(
         path: RoutesGestionEleves.eleves,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
@@ -2680,6 +2681,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                   etat.uri.queryParameters['vue'],
                 ),
                 rechercheInitiale: etat.uri.queryParameters['q'] ?? '',
+                voletInitial: etat.uri.queryParameters['volet'],
               ),
             ),
           ),

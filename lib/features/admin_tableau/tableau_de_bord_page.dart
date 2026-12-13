@@ -18,6 +18,7 @@ import '../../core/candidature/port_prevenir_candidats.dart';
 import '../../core/capacites/revue_dossiers_depuis_validation.dart';
 import '../../core/dossier/service_validation.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
+import '../../core/gestion_eleves/port_compteurs.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -61,6 +62,9 @@ class TableauDeBordPage extends ConsumerWidget {
 
   /// Le lien « Inviter une personne », sous la grille (29/11/2026).
   static const Key cleInviter = ValueKey<String>('tableau-inviter');
+
+  /// La section « Eleves : a faire aujourd'hui » (LOT 3, lignes 22 et 23).
+  static const Key cleEleves = ValueKey<String>('tableau-eleves');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -374,6 +378,9 @@ class TableauDeBordPage extends ConsumerWidget {
           // ALERTE-1 : une alerte urgente va en tete, avant tout.
           if (urgence) ...<Widget>[sectionAlertes, Ecart.vXxl],
           vivant,
+          // LOT 3 (lignes 22, 23) : le tableau de bord parle des eleves, avec
+          // les nombres de la page Eleves ; chaque nombre ouvre sa liste.
+          const _AFaireEleves(),
           // CHIFFRES-ACADEMIE (directeur, 21/11/2026 : il ne trouvait pas la
           // page) : une entree visible a toutes les largeurs, en plus du
           // dernier sous-lien d'Operations, qui ne se voit que dans ce
@@ -404,13 +411,69 @@ class TableauDeBordPage extends ConsumerWidget {
                 icone: AppIcons.profil,
                 libelle: t.ge.equipe.invitation.inviterUnePersonne,
                 onPress: () => unawaited(
-                  GoRouter.of(context).push<void>(
-                    RoutesGestionEleves.equipeInviter(),
-                  ),
+                  GoRouter.of(context)
+                      .push<void>(RoutesGestionEleves.equipeInviter()),
                 ),
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// « Eleves : a faire aujourd'hui » : les eleves a placer, les demandes
+/// d'horaire, les acces coupes, chacun ouvrant sa liste filtree ; puis
+/// l'effectif. Rien quand les compteurs ne sont pas servis.
+class _AFaireEleves extends ConsumerWidget {
+  const _AFaireEleves();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final SituationsEleves? s = ref
+        .watch(compteursGestionProvider)
+        .value
+        ?.situations;
+    if (s == null || s.vide) return const SizedBox.shrink();
+    final k = t.admin.tableau.eleves;
+    final TextTheme textes = Theme.of(context).textTheme;
+    Widget lien(String vue, String libelle) => Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: LienFleche(
+        key: ValueKey<String>('tableau-eleves-$vue'),
+        alignerEnDebut: true,
+        libelle: libelle,
+        onPress: () => unawaited(
+          GoRouter.of(context)
+              .push<void>('${RoutesGestionEleves.eleves}?vue=$vue'),
+        ),
+      ),
+    );
+    final int aPlacer = s.aPlacer ?? 0;
+    final int demandes = s.demandes ?? 0;
+    final int bloques = s.bloques ?? 0;
+    return Padding(
+      key: TableauDeBordPage.cleEleves,
+      padding: const EdgeInsetsDirectional.only(top: AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.sm,
+        children: <Widget>[
+          Text(k.titre, style: textes.titleMedium),
+          if (aPlacer > 0) lien('a_placer', k.aPlacer(n: '$aPlacer')),
+          if (demandes > 0) lien('demandes', k.demandes(n: '$demandes')),
+          if (bloques > 0) lien('suspendus', k.bloques(n: '$bloques')),
+          if (aPlacer + demandes + bloques == 0)
+            Text(k.rien, style: textes.bodyMedium),
+          Text(
+            k.effectif(
+              tous: '${s.tous ?? 0}',
+              enClasse: '${s.enClasse ?? 0}',
+              enPause: '${s.enPause ?? 0}',
+            ),
+            style: textes.bodyMedium,
+          ),
         ],
       ),
     );

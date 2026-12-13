@@ -25,21 +25,27 @@ import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_contact_famille.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
+import 'package:rewayah_academy/core/widgets/controle_segmente.dart'
+    show Segment;
 import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
+import 'package:rewayah_academy/core/widgets/selecteur_section.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_comptes/gestes_compte.dart'
     show cleBilanSuppression;
 import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
 import 'package:rewayah_academy/features/admin_eleves/libelles_eleves.dart'
-    show nomComplet;
+    show libelleSignal, ligneIdentite, nomComplet, nomLangueConnu, phraseEtat;
+import 'package:rewayah_academy/features/admin_eleves/volet_eleve.dart';
 import 'package:rewayah_academy/features/admin_familles/arbre_famille.dart';
 import 'package:rewayah_academy/features/admin_familles/famille_page.dart';
 import 'package:rewayah_academy/features/admin_familles/familles_page.dart';
@@ -424,12 +430,17 @@ Future<void> _monterEleves(
   TextDirection? direction,
   bool horsLigne = false,
   ThemeMode themeMode = ThemeMode.light,
+  List<Override> plus = const <Override>[],
+  ElevesPage page = const ElevesPage(),
 }) => monterRecrutement(
   tester,
   chemin: '/admin/eleves',
-  ecran: (_) => const ElevesPage(),
+  ecran: (_) => page,
   autres: <String>['/admin/eleves/:eleveId', '/admin/familles/:foyerId'],
-  surcharges: _surcharges(eleves: eleves),
+  surcharges: <Override>[
+    ..._surcharges(eleves: eleves),
+    ...plus,
+  ],
   largeur: largeur,
   hauteur: hauteur,
   echelle: echelle,
@@ -481,14 +492,14 @@ void main() {
       expect(find.text(t.ge.eleves.signal.paiementRetard), findsWidgets);
     });
 
-    testWidgets('vue Sans classe : le serveur filtre, la page dit la vue', (
+    testWidgets('vue A placer : le serveur filtre, la page dit la vue', (
       tester,
     ) async {
       final FauxEleves faux = FauxEleves(eleves: _eleves());
       await _monterEleves(tester, eleves: faux, largeur: 1440, hauteur: 900);
-      await choisirSection(tester, e.vue.sansClasse);
+      await choisirSection(tester, e.vue.aPlacer);
       await laisser(tester);
-      expect(faux.appels.last.$1, VueEleves.sansClasse);
+      expect(faux.appels.last.$1, VueEleves.aPlacer);
     });
 
     testWidgets('recherche : transmise au serveur apres un delai', (
@@ -517,11 +528,16 @@ void main() {
       expect(find.text(e.effacerFiltres), findsOneWidget);
     });
 
-    testWidgets('une ligne ouvre le dossier, la marque ouvre la famille', (
+    testWidgets('une ligne ouvre son apercu, puis « Ouvrir le dossier »', (
       tester,
     ) async {
       await _monterEleves(tester, largeur: 1440, hauteur: 900);
       await tester.tap(find.byKey(ElevesPage.cleLigne('e0')));
+      await laisser(tester);
+      // Regarder n'ecrit jamais : l'apercu s'ouvre, la page reste.
+      expect(find.byKey(VoletEleve.cle), findsOneWidget);
+      expect(find.text('temoin:/admin/eleves/:eleveId'), findsNothing);
+      await tester.tap(find.byKey(VoletEleve.cleOuvrirDossier));
       await laisser(tester);
       expect(find.text('temoin:/admin/eleves/:eleveId'), findsOneWidget);
     });
@@ -663,6 +679,9 @@ void main() {
       testWidgets('une ligne ouvre le dossier de l’eleve', (tester) async {
         await monterParFamille(tester);
         await tester.tap(find.byKey(ElevesPage.cleLigne('e1')));
+        await laisser(tester);
+        expect(find.byKey(VoletEleve.cle), findsOneWidget);
+        await tester.tap(find.byKey(VoletEleve.cleOuvrirDossier));
         await laisser(tester);
         expect(find.text('temoin:/admin/eleves/:eleveId'), findsOneWidget);
       });
@@ -987,7 +1006,7 @@ void main() {
       await tester.tap(find.byKey(ElevesPage.cleParFamille));
       await laisser(tester);
       expect(find.byKey(ElevesPage.cleBarreSelection), findsOneWidget);
-      await tester.tap(find.text(t.ge.eleves.vue.sansClasse).first);
+      await choisirSection(tester, t.ge.eleves.vue.aPlacer);
       await laisser(tester);
       expect(find.byKey(ElevesPage.cleBarreSelection), findsNothing);
       expect(find.byKey(ElevesPage.cleSupprimerSelection), findsNothing);
@@ -1221,6 +1240,276 @@ void main() {
         find.descendant(of: ligne, matching: find.text(e.sansClasse)),
         findsOneWidget,
       );
+    });
+  });
+
+  group('LOT 3 : une liste par situation', () {
+    LigneEleve ligne({
+      PhaseEleve phase = PhaseEleve.accepteSansClasse,
+      EtatEleve? etat,
+      String? langue = 'francais',
+      String? fuseau = 'Africa/Dakar',
+      bool fuseauAConfirmer = false,
+      int? annee = 2016,
+      DateTime? demandeLe,
+      bool photo = true,
+      SituationEleve situation = SituationEleve.inconnue,
+    }) => LigneEleve(
+      id: 'x1',
+      matricule: 'RA-26-0001',
+      prenom: 'Fixture',
+      nom: 'Eleve',
+      genre: 'female',
+      mineur: true,
+      photo: photo,
+      phase: phase,
+      signaux: const <SignalEleve>[],
+      anneeNaissance: annee,
+      etat: etat,
+      langue: langue,
+      fuseau: fuseau,
+      fuseauAConfirmer: fuseauAConfirmer,
+      demandeLe: demandeLe,
+      situation: situation,
+    );
+
+    test('ligne 20-21 : la ligne lit sa situation et ses champs', () {
+      final LigneEleve l = LigneEleve.depuisJson(<String, dynamic>{
+        'id': 'a',
+        'phase': 'accepte_sans_classe',
+        'situation': 'demandes',
+        'demandeLe': '2026-12-01T10:00:00Z',
+        'langue': 'english',
+        'fuseau': 'Europe/London',
+        'fuseauAConfirmer': false,
+        'responsable': <String, Object?>{'id': 'r', 'nom': 'Fixture Equipe'},
+        'etat': <String, Object?>{
+          'phase': 'accepte_sans_classe',
+          'depuis': '2026-11-20',
+        },
+      });
+      expect(l.situation, SituationEleve.demandes);
+      expect(l.demandeLe, isNotNull);
+      expect(l.langue, 'english');
+      expect(l.responsable, 'Fixture Equipe');
+      expect(l.etat?.depuis, DateTime(2026, 11, 20));
+      expect(situationDepuisSql('bloques'), SituationEleve.bloques);
+      expect(situationDepuisSql('autre'), SituationEleve.inconnue);
+    });
+
+    test(
+      'ligne 16 : une seule phrase, composee de ce que le serveur ecrit',
+      () {
+        expect(
+          phraseEtat(
+            EtatEleve(
+              phase: PhaseEleve.enClasse,
+              depuis: DateTime(2026, 10, 4),
+              classe: 'Lecture, mardi 18 h',
+            ),
+          ),
+          allOf(contains('Lecture, mardi 18 h'), contains('2026')),
+        );
+        expect(
+          phraseEtat(
+            EtatEleve(
+              phase: PhaseEleve.enPause,
+              depuis: DateTime(2026, 12, 1),
+              jusqua: DateTime(2026, 12, 20),
+            ),
+          ),
+          contains('20'),
+        );
+        expect(
+          phraseEtat(
+            EtatEleve(
+              phase: PhaseEleve.enClasse,
+              classe: 'C',
+              departPrevu: DateTime(2027, 1, 31),
+            ),
+          ),
+          contains('31'),
+        );
+        // Sans etat serveur, la phase seule ; jamais une date inventee.
+        expect(phraseEtat(null, phase: PhaseEleve.suspendu), e.etat.bloque);
+      },
+    );
+
+    test('lignes 9 et 11 : identite sans code de langue, pays seulement '
+        's’il est confirme', () {
+      final DateTime m = DateTime(2026, 12, 13);
+      expect(
+        ligneIdentite(ligne(), maintenant: m),
+        '${LibellesGroupe.insecable(e.identite.age(n: 10))} · '
+        '${nomLangueConnu('francais')} · Sénégal',
+      );
+      // Un code inconnu n'est jamais affiche.
+      expect(nomLangueConnu('zz'), isNull);
+      expect(
+        ligneIdentite(ligne(langue: 'zz'), maintenant: m),
+        isNot(contains('zz')),
+      );
+      // Fuseau par defaut non confirme : aucun pays affiche (ligne 73).
+      expect(
+        ligneIdentite(
+          ligne(fuseau: 'Europe/Paris', fuseauAConfirmer: true),
+          maintenant: m,
+        ),
+        isNot(contains('France')),
+      );
+      expect(
+        ligneIdentite(ligne(annee: null), maintenant: m),
+        startsWith(e.enfant),
+      );
+    });
+
+    test('ligne 80 : absences repetees et seances a rattraper ont un nom', () {
+      expect(
+        libelleSignal(SignalEleve.absencesRepetees),
+        e.signal.absencesRepetees,
+      );
+      expect(
+        libelleSignal(SignalEleve.seanceARattraper),
+        e.signal.seanceARattraper,
+      );
+    });
+
+    test('compteurs : eleves.situations lus une fois', () {
+      final CompteursGestion c = CompteursGestion.depuisJson(<String, Object?>{
+        'eleves': <String, Object?>{
+          'sansClasse': 5,
+          'situations': <String, Object?>{
+            'aPlacer': 3,
+            'demandes': 2,
+            'bloques': 1,
+            'enClasse': 40,
+            'enPause': 4,
+            'partis': 9,
+            'tous': 50,
+          },
+        },
+      });
+      expect(c.situations.aPlacer, 3);
+      expect(c.situations.bloques, 1);
+      expect(c.situations.tous, 50);
+      expect(
+        CompteursGestion.depuisJson(const <String, Object?>{}).situations.vide,
+        isTrue,
+      );
+    });
+
+    testWidgets('ligne 20 : un onglet par situation, avec son nombre', (
+      tester,
+    ) async {
+      final FauxEleves faux = FauxEleves(eleves: _eleves());
+      await _monterEleves(
+        tester,
+        eleves: faux,
+        largeur: 1440,
+        hauteur: 900,
+        plus: <Override>[
+          compteursGestionProvider.overrideWith(
+            (Ref _) async => const CompteursGestion(
+              situations: SituationsEleves(
+                aPlacer: 31,
+                demandes: 32,
+                bloques: 33,
+                enClasse: 34,
+                enPause: 35,
+                partis: 36,
+                tous: 37,
+              ),
+            ),
+          ),
+        ],
+      );
+      await laisser(tester);
+      final SelecteurSection<VueEleves> selecteur = tester
+          .widget<SelecteurSection<VueEleves>>(
+            find.byKey(const ValueKey<String>('eleves-vues')),
+          );
+      final Map<VueEleves, int?> nombres = <VueEleves, int?>{
+        for (final Segment<VueEleves> s in selecteur.sections)
+          s.valeur: s.compteur,
+      };
+      expect(nombres, <VueEleves, int?>{
+        VueEleves.tous: 37,
+        VueEleves.aPlacer: 31,
+        VueEleves.demandes: 32,
+        VueEleves.suspendus: 33,
+        VueEleves.enClasse: 34,
+        VueEleves.enPause: 35,
+        VueEleves.partis: 36,
+      });
+      expect(
+        selecteur.sections.map((Segment<VueEleves> s) => s.libelle),
+        containsAll(<String>[e.vue.aPlacer, e.vue.demandes, e.vue.suspendus]),
+      );
+      await choisirSection(tester, e.vue.demandes);
+      await laisser(tester);
+      expect(faux.appels.last.$1, VueEleves.demandes);
+    });
+
+    testWidgets('lignes 73 et 86 : « Fuseau a confirmer » et « Mes dossiers » '
+        'filtrent au serveur', (tester) async {
+      final FauxEleves faux = FauxEleves(eleves: _eleves());
+      await _monterEleves(tester, eleves: faux, largeur: 1440, hauteur: 900);
+      await tester.tap(find.byKey(ElevesPage.cleFuseau));
+      await laisser(tester);
+      expect(faux.filtres.last.fuseauAConfirmer, isTrue);
+      await tester.tap(find.byKey(ElevesPage.cleMesDossiers));
+      await laisser(tester);
+      expect(faux.filtres.last.mesDossiers, isTrue);
+      expect(faux.filtres.last.versJson()['fuseauAConfirmer'], isTrue);
+    });
+
+    testWidgets('lignes 15-17 : l’apercu dit la phrase et ce qui manque, '
+        'chaque manque avec son geste ; regarder n’ecrit rien', (tester) async {
+      final FauxEleves faux = FauxEleves(eleves: _eleves());
+      await _monterEleves(tester, eleves: faux, largeur: 1440, hauteur: 900);
+      final int appels = faux.appels.length;
+      // e0 : sans classe, sans demande, sans photo.
+      await tester.tap(find.byKey(ElevesPage.cleLigne('e0')));
+      await laisser(tester);
+      expect(find.byKey(VoletEleve.cle), findsOneWidget);
+      expect(find.byKey(VoletEleve.clePhrase), findsOneWidget);
+      expect(find.byKey(VoletEleve.clePhoto), findsOneWidget);
+      expect(find.byKey(VoletEleve.cleManqueDe('classe')), findsOneWidget);
+      expect(find.byKey(VoletEleve.cleManqueDe('photo')), findsOneWidget);
+      expect(find.text(e.volet.gestePlacer), findsOneWidget);
+      expect(find.text(e.volet.gestePhoto), findsOneWidget);
+      expect(faux.appels.length, appels, reason: 'ouvrir ne relit ni n’ecrit');
+      await tester.tap(find.text(e.volet.gestePlacer));
+      await laisser(tester);
+      expect(find.text('temoin:/admin/eleves/:eleveId'), findsOneWidget);
+    });
+
+    testWidgets('?volet= ouvre l’apercu de l’eleve lu', (tester) async {
+      await _monterEleves(
+        tester,
+        largeur: 1440,
+        hauteur: 900,
+        page: const ElevesPage(voletInitial: 'e1'),
+      );
+      await laisser(tester);
+      expect(find.byKey(VoletEleve.cle), findsOneWidget);
+    });
+
+    testWidgets('telephone : l’apercu est une feuille, sans debordement', (
+      tester,
+    ) async {
+      await _monterEleves(tester, largeur: 390, hauteur: 844);
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byKey(ElevesPage.cleLigne('e0')),
+              matching: find.text(nomComplet(_prenoms[0], _noms[0])),
+            )
+            .first,
+      );
+      await laisser(tester);
+      expect(find.byKey(VoletEleve.cle), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -1495,7 +1784,8 @@ void main() {
       expect(find.byKey(FamillePage.cleCopier), findsOneWidget);
       expect(find.textContaining('12'), findsWidgets);
       expect(find.byKey(FamillePage.cleJournal), findsOneWidget);
-      expect(find.textContaining('placer eleve'), findsOneWidget);
+      // LOT 3 (ligne 84) : le journal dit le geste en mots, comme le dossier.
+      expect(find.textContaining('Placement dans une classe'), findsOneWidget);
     });
 
     testWidgets('contact masque : la page le dit, rien n’est invente', (
@@ -1792,6 +2082,55 @@ void main() {
         );
         // ignore: avoid_print
         print('PNG ${await capturerVue(tester, 'familles_en_classe_$nom')}');
+      });
+    }
+  });
+
+  // LOT 3 (13/12/2026) : la page Eleves par situation et le volet d'apercu.
+  // Captures dans docs/current/captures/E2E/LOT3-ELEVES/ (CAPTURE_DIR). Noms
+  // fictifs.
+  group('captures LOT3-ELEVES', skip: dossierCapture == null, () {
+    setUp(masquerRubanDebug);
+    final List<Override> compteurs = <Override>[
+      compteursGestionProvider.overrideWith(
+        (Ref _) async => const CompteursGestion(
+          situations: SituationsEleves(
+            aPlacer: 3,
+            demandes: 2,
+            bloques: 1,
+            enClasse: 8,
+            enPause: 1,
+            partis: 2,
+            tous: 15,
+          ),
+        ),
+      ),
+    ];
+    for (final (String nom, double l, double h) in <(String, double, double)>[
+      ('390', 390, 844),
+      ('1280', 1280, 800),
+      ('1440', 1440, 900),
+    ]) {
+      testWidgets('liste $nom', (tester) async {
+        await _monterEleves(tester, largeur: l, hauteur: h, plus: compteurs);
+        await laisser(tester);
+        // ignore: avoid_print
+        print('PNG ${await capturerVue(tester, 'eleves_situations_$nom')}');
+      });
+      testWidgets('apercu $nom', (tester) async {
+        await _monterEleves(tester, largeur: l, hauteur: h, plus: compteurs);
+        await laisser(tester);
+        await tester.tap(
+          find
+              .descendant(
+                of: find.byKey(ElevesPage.cleLigne('e0')),
+                matching: find.text(nomComplet(_prenoms[0], _noms[0])),
+              )
+              .first,
+        );
+        await laisser(tester);
+        // ignore: avoid_print
+        print('PNG ${await capturerVue(tester, 'eleves_apercu_$nom')}');
       });
     }
   });

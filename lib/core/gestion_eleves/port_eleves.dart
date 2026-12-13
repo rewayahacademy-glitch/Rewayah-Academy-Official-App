@@ -16,8 +16,15 @@ enum VueEleves {
   /// Toutes les phases sauf parti.
   tous('tous'),
 
-  /// Acceptes sans classe.
+  /// Acceptes sans classe (les deux listes suivantes reunies ; garde pour
+  /// les anciennes adresses).
   sansClasse('sans_classe'),
+
+  /// A placer : sans classe, aucune demande d'horaire vivante (LOT 3).
+  aPlacer('a_placer'),
+
+  /// Demandes : sans classe, une demande d'horaire vivante (LOT 3).
+  demandes('demandes'),
 
   /// En classe.
   enClasse('en_classe'),
@@ -64,7 +71,11 @@ class FiltreEleves {
     this.classe,
     this.foyer,
     this.mesDossiers = false,
+    this.fuseauAConfirmer = false,
   });
+
+  /// Seulement les familles dont le fuseau est a confirmer (ligne 73).
+  final bool fuseauAConfirmer;
 
   /// Vrai : enfants ; faux : adultes ; nul : tous.
   final bool? mineur;
@@ -91,7 +102,8 @@ class FiltreEleves {
       signal == null &&
       classe == null &&
       foyer == null &&
-      !mesDossiers;
+      !mesDossiers &&
+      !fuseauAConfirmer;
 
   /// Le JSON du parametre `p_filtre`.
   Map<String, Object?> versJson() => <String, Object?>{
@@ -101,6 +113,7 @@ class FiltreEleves {
     if (classe != null) 'classe': classe,
     if (foyer != null) 'foyer': foyer,
     if (mesDossiers) 'mesDossiers': true,
+    if (fuseauAConfirmer) 'fuseauAConfirmer': true,
   };
 }
 
