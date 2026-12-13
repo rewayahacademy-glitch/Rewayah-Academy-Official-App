@@ -146,17 +146,17 @@ DO $cas$ DECLARE c uuid; t uuid; a uuid; r jsonb; l jsonb; BEGIN
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('E4', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
--- ===== E5 : point d'appel des comptes de test (ligne 3) : faux tant que la marque du lot 1-A n'existe pas, lu par les
+-- ===== E5 : point d'appel des comptes de test (ligne 3) : faux sans marque (20261213358000 le branche sur la marque du lot 1-A), lu par les
 -- deux moteurs ; un compte marque (simule en remplacant le point d'appel) disparait du moteur des enseignants.
 DO $cas$ DECLARE c uuid; a uuid; r jsonb; BEGIN
   PERFORM pg_temp.admin();
   a := pg_temp.ens_dispo('female');
   PERFORM pg_temp.verifier(NOT private.moteur_est_compte_test(a), 'E5 : faux par defaut');
-  PERFORM pg_temp.verifier(pg_catalog.strpos((SELECT prosrc FROM pg_catalog.pg_proc WHERE oid = 'private.moteur_enseignants_donnees()'::regprocedure), 'moteur_est_compte_test') > 0
-    AND pg_catalog.strpos((SELECT prosrc FROM pg_catalog.pg_proc WHERE oid = 'private.moteur_creneau_en_formation(uuid,uuid)'::regprocedure), 'moteur_est_compte_test') > 0,
+  PERFORM pg_temp.verifier(pg_catalog.strpos((SELECT prosrc FROM pg_catalog.pg_proc WHERE oid = 'private.moteur_enseignants_donnees()'::regprocedure), 'moteur_comptes_test') > 0
+    AND pg_catalog.strpos((SELECT prosrc FROM pg_catalog.pg_proc WHERE oid = 'private.moteur_creneau_en_formation(uuid,uuid)'::regprocedure), 'moteur_comptes_test') > 0,
     'E5 : les moteurs lisent le point d''appel');
-  EXECUTE pg_catalog.format($f$CREATE OR REPLACE FUNCTION private.moteur_est_compte_test(p_profil uuid) RETURNS boolean
-    LANGUAGE sql STABLE SET search_path = '' AS $b$SELECT p_profil = %L::uuid$b$$f$, a);
+  EXECUTE pg_catalog.format($f$CREATE OR REPLACE FUNCTION private.moteur_comptes_test() RETURNS uuid[]
+    LANGUAGE sql STABLE SET search_path = '' AS $b$SELECT ARRAY[%L::uuid]$b$$f$, a);
   c := pg_temp.mk_classe('E5', 'enfant', 'femmes', 'francais', 'lecture_lente', ARRAY[1, 3, 5], ARRAY[18, 18, 18], 'Europe/Paris', 5, NULL);
   r := public.enseignants_conseilles(p_classe_id => c, p_exiger_disponibilites => true, p_taille => 50);
   PERFORM pg_temp.verifier(pg_temp.ligne_ens(r, a) IS NULL, 'E5 : un compte de test est ecarte');
@@ -426,6 +426,43 @@ DO $cas$ DECLARE ad uuid; f uuid; e uuid; e2 uuid; c uuid; r jsonb; u uuid := ge
   PERFORM pg_temp.verifier(NOT pg_catalog.has_function_privilege('anon', 'public.diagnostics_eleves_direction()', 'EXECUTE'), 'D1 : anon sans droit');
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('D1', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== T1 : marques de test du lot 1-A (20261213300000) : classe, enseignant et eleve de test sortent des moteurs
+DO $cas$ DECLARE ad uuid; e uuid; x uuid; c uuid; ct uuid; t uuid; BEGIN
+  ad := pg_temp.admin();
+  e := pg_temp.eleve_e(); x := pg_temp.eleve_e();
+  c := pg_temp.classe_c(18); ct := pg_temp.classe_c(18, 3, NULL, 'enfant_6_9', 1);
+  t := pg_temp.ens_dispo('female');
+  INSERT INTO private.marques_test (sorte, objet_id, pose_par, motif) VALUES
+    ('classe', ct, ad, 'classe de test'), ('compte', t, ad, 'compte de test'), ('compte', x, ad, 'compte de test');
+  PERFORM pg_temp.verifier(pg_temp.ligne(public.classes_conseillees(p_eleve_id => e), ct) IS NULL
+    AND pg_temp.ligne(public.classes_conseillees(p_eleve_id => e), c) IS NOT NULL, 'T1 : classe de test ecartee');
+  PERFORM pg_temp.verifier(pg_temp.ligne(public.classes_conseillees(p_eleve_id => x), ct) IS NOT NULL,
+    'T1 : un compte de test voit encore la classe de test (regle du lot 1-A)');
+  PERFORM pg_temp.verifier(pg_temp.ligne_ens(public.enseignants_conseilles(p_classe_id => c, p_taille => 50), t) IS NULL,
+    'T1 : enseignant de test ecarte');
+  PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM private.moteur_sujets('sans_classe') s WHERE s.id = x)
+    AND EXISTS (SELECT 1 FROM private.moteur_sujets('sans_classe') s WHERE s.id = e)
+    AND EXISTS (SELECT 1 FROM private.moteur_sujets('ids', ARRAY[x]) s WHERE s.id = x), 'T1 : eleve de test hors des listes, lisible seul');
+  PERFORM pg_temp.verifier(position(x::text in public.regroupements_conseilles('{}'::jsonb, NULL, 50)::text) = 0, 'T1 : hors des regroupements');
+  -- Les listes d'ensemble disent la meme chose que les fonctions du lot 1-A, compte par compte et classe par classe
+  -- (un titulaire marque rend son foyer de test ; une classe tenue par un enseignant de test l'est aussi).
+  INSERT INTO private.marques_test (sorte, objet_id, pose_par, motif)
+  SELECT 'compte', pg_temp.mk_tuteur(pg_temp.foyer_de(e)), ad, 'tuteur de test';
+  PERFORM pg_temp.mk_classe('T1 ens', 'enfant', 'femmes', 'francais', 'lecture_lente', ARRAY[2], ARRAY[9], 'Europe/Paris', 5, t);
+  UPDATE public.households h SET primary_guardian_id = (SELECT p.id FROM public.profiles p WHERE p.household_id = h.id AND p.role = 'guardian' LIMIT 1)
+   WHERE h.id = pg_temp.foyer_de(e);
+  PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM public.profiles p
+     WHERE private.est_compte_test(p.id) IS DISTINCT FROM (p.id = ANY (private.moteur_comptes_test())))
+    AND e = ANY (private.moteur_comptes_test()), 'T1 : comptes de test, meme lecture que le lot 1-A');
+  PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM public.groupes g
+     WHERE private.est_classe_test(g.id) IS DISTINCT FROM (g.id = ANY (private.moteur_classes_test())))
+    AND pg_catalog.cardinality(private.moteur_classes_test()) = 2, 'T1 : classes de test, meme lecture que le lot 1-A');
+  PERFORM pg_temp.verifier(pg_catalog.strpos((SELECT prosrc FROM pg_catalog.pg_proc WHERE oid = 'private.moteur_classer(uuid,uuid,text,jsonb)'::regprocedure),
+    'minimum_lancement'', 4)') > 0, 'T1 : repli 4');
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('T1', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
 -- ===== M1 : migrations sans effacement ; reglages par defaut poses

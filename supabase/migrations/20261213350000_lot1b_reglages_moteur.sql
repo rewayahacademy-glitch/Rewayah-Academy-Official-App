@@ -81,6 +81,19 @@ INSERT INTO public.app_config (key, value) VALUES
   ('moteur.enseignants.candidats', 'true'::jsonb)
 ON CONFLICT (key) DO NOTHING;
 
+-- Les comptes de test, en une liste lue UNE fois par appel du moteur (jamais une fonction par ligne : 500 classes ou
+-- 5 000 eleves). Point d'appel : vide ici ; 20261213358000 le branche sur la marque du lot 1-A.
+CREATE OR REPLACE FUNCTION private.moteur_comptes_test()
+RETURNS uuid[]
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT '{}'::uuid[];
+$function$;
+REVOKE ALL ON FUNCTION private.moteur_comptes_test() FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION private.moteur_est_compte_test(p_profil uuid)
 RETURNS boolean
 LANGUAGE sql
@@ -88,9 +101,8 @@ STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
-  -- LOT 1-B : point d'appel. Aucune marque de compte de test n'existe sur main au 13/12/2026 (elle est du lot 1-A) :
-  -- rend faux. Le lot 1-A remplace ce corps par la lecture de sa marque ; la signature ne change pas.
-  SELECT false AND p_profil IS NOT NULL;
+  -- LOT 1-B : point d'appel pour un compte seul ; lit la meme liste que les moteurs.
+  SELECT p_profil IS NOT NULL AND p_profil = ANY (private.moteur_comptes_test());
 $function$;
 REVOKE ALL ON FUNCTION private.moteur_est_compte_test(uuid) FROM PUBLIC, anon, authenticated;
 COMMENT ON FUNCTION private.moteur_est_compte_test(uuid) IS

@@ -6,9 +6,16 @@ aucune donnée de production n'est corrigée (lectures seules, nombres seulement
 
 ## Ce qui est faux, non prouvé ou bloqué
 
-1. **Rien n'est prouvé en production** : tout est testé sur un Postgres nu (stub + 723 migrations + scénarios).
-2. **Ligne 3 (tests exclus)** : la marque des comptes de test du lot 1-A n'est pas dans `main`. Le moteur lit un point
-   d'appel, `private.moteur_est_compte_test(uuid)`, qui rend toujours faux. Le lot 1-A doit le remplacer (une ligne).
+1. **Rien n'est prouvé en production** : tout est testé sur un Postgres nu (stub + 727 migrations, lot 1-A compris, + tous les scénarios).
+2. **Ligne 3 (tests exclus) dépend du lot 1-A** : la branche `claude/lot1a-seuil-1213` (PR #946, non fusionnée) est
+   fusionnée dans celle-ci, sur demande du pilote. `20261213358000` branche les moteurs sur sa marque : classes de test
+   hors de `moteur_classes` (donc `moteur_candidats`), comptes de test hors des listes de `moteur_sujets`, hors du
+   moteur des enseignants et des créneaux en formation ; repli 3 → 4 de `groupe.minimum_lancement` dans
+   `moteur_classer` et `regroupements_conseilles`. Les moteurs lisent deux listes d'ensemble
+   (`private.moteur_comptes_test`, `private.moteur_classes_test`), miroirs de `est_compte_test` et `est_classe_test` :
+   appelées ligne à ligne, ces deux fonctions doublaient le temps de `scenarios_cl_s2` (25 s → 50 s). Le scénario T1
+   vérifie que les deux lectures disent la même chose ; si le lot 1-A change sa règle, il faut changer les miroirs.
+   **Ordre d'installation : les trois migrations 2026121330xxxx du lot 1-A d'abord.**
 3. **Ligne 16 (phrase d'état)** : le serveur rend `etat` {phase, depuis, jusqua, classe, departPrevu} dans
    `dossier_eleve`, `lister_eleves`, `lire_famille` ; **aucun écran ne la lit encore** (lot 3).
 4. **Ligne 27 touche la vitrine** : un créneau publié compte maintenant ceux qui l'attendent. Les blocages fratrie et
@@ -30,7 +37,7 @@ aucune donnée de production n'est corrigée (lectures seules, nombres seulement
 | Ligne | Fichier | Preuve (scénario) |
 | :--- | :--- | :--- |
 | 25, 26, 70 | `20261213351000_lot1b_moteur_enseignants.sql` : candidats lus une fois (dernière réponse, heures dédoublonnées, langues, genre, publics), état du dossier, jamais conseillés ni prêts | E1 à E4 |
-| 3 | `20261213350000_lot1b_reglages_moteur.sql` : réglages, point d'appel des comptes de test | E5, M1 |
+| 3 | `20261213350000_lot1b_reglages_moteur.sql` : réglages, point d'appel ; `20261213358000_lot1b_marques_test_moteur.sql` : marques du lot 1-A, repli 4 | E5, T1, M1 |
 | 6 | `20261213352000_lot1b_langue_cours.sql` (+ `352100`, recopie) | L1, C3 |
 | 27, 28 | `20261213353000_lot1b_moteur_classes.sql` | C1 à C4 |
 | 4 | `20261213354000_lot1b_familles_compteurs.sql`, `familles_page.dart`, clés pluriel fr/en/ar | F1, test Flutter |

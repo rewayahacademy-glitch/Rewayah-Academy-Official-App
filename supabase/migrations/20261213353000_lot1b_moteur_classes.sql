@@ -72,7 +72,7 @@ AS $function$
     LEFT JOIN public.cohortes_age ca ON ca.code = sp.cohorte
    WHERE d.offre_id = p_offre AND d.etat = 'envoyee' AND d.groupe_id IS NULL
      AND d.eleve_id IS DISTINCT FROM p_sauf
-     AND NOT coalesce(private.moteur_est_compte_test(d.eleve_id), false);
+     AND NOT (d.eleve_id = ANY ((SELECT private.moteur_comptes_test())::uuid[]));
 $function$;
 REVOKE ALL ON FUNCTION private.moteur_creneau_en_formation(uuid, uuid) FROM PUBLIC, anon, authenticated;
 

@@ -87,6 +87,7 @@ SET jit = 'off'
 AS $function$
 DECLARE
   v_l date[] := private.moteur_lundis();
+  v_tests uuid[] := private.moteur_comptes_test();
 BEGIN
   RETURN QUERY
   WITH t AS MATERIALIZED (
@@ -157,7 +158,7 @@ BEGIN
          CASE WHEN pg_catalog.jsonb_typeof(rep.reponses -> 'publics') = 'array' THEN rep.reponses -> 'publics' END,
          private.moteur_dossier_enseignant(t.issue, t.etape, t.etat, t.recrute),
          EXISTS (SELECT 1 FROM private.nos_enseignants_v v WHERE v.id = t.pid),
-         coalesce(private.moteur_est_compte_test(t.pid), false)
+         t.pid = ANY (v_tests)
     FROM t
     LEFT JOIN rep ON rep.pid = t.pid
     LEFT JOIN dm ON dm.pid = t.pid
