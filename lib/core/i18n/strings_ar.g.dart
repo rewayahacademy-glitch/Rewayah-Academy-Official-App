@@ -15969,6 +15969,23 @@ class _Traductions$ge$familles$ar extends Traductions$ge$familles$fr {
 	@override late final _Traductions$ge$familles$col$ar col = _Traductions$ge$familles$col$ar._(_root);
 	@override late final _Traductions$ge$familles$etat$ar etat = _Traductions$ge$familles$etat$ar._(_root);
 	@override String elevesNombre({required Object n, required Object actifs}) => 'الطلاب: ⁨${n}⁩، في فصل: ⁨${actifs}⁩';
+	@override String elevesCompte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا طلاب',
+		one: 'طالب واحد',
+		two: 'طالبان',
+		few: '⁨${n}⁩ طلاب',
+		many: '⁨${n}⁩ طالبًا',
+		other: '⁨${n}⁩ طالب',
+	);
+	@override String enClasseCompte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا أحد في فصل',
+		one: 'في فصل: ⁨${n}⁩',
+		two: 'في فصل: ⁨${n}⁩',
+		few: 'في فصل: ⁨${n}⁩',
+		many: 'في فصل: ⁨${n}⁩',
+		other: 'في فصل: ⁨${n}⁩',
+	);
+	@override String elevesEtClasse({required Object eleves, required Object enClasse}) => '⁨${eleves}⁩، ⁨${enClasse}⁩';
 	@override String get secondAdulte => 'بالغ ثان';
 	@override String get dette => 'دين';
 	@override String get sansResponsable => 'بلا مسؤول';
@@ -30118,6 +30135,10 @@ class _Traductions$ge$moteurs$raisons$ar extends Traductions$ge$moteurs$raisons$
 	@override String get age_different => 'أعمار متباعدة';
 	@override String get meme_langue => 'لغة الدرس نفسها';
 	@override String get langue_differente => 'لغة الدرس مختلفة';
+	@override String get candidat_en_recrutement => 'مرشح ما زال في مرحلة التوظيف: ليس معلمًا بعد';
+	@override String get candidat_hors_nos_enseignants => 'ليس ضمن فريق المعلمين بعد';
+	@override String get creneau_en_formation => 'موعد قيد التكوين: الفصل لم يُفتح بعد';
+	@override String get langue_de_secours => 'باللغة الاحتياطية للطالب';
 	@override String get remplissage => 'الصف يمتلئ جيدًا';
 	@override String get enseignant_attitre => 'صف له معلّم ثابت';
 	@override String get classe_sans_enseignant => 'صف بانتظار معلّم';
@@ -35248,6 +35269,10 @@ class _Traductions$ge$eleves$dossier$raisons$ar extends Traductions$ge$eleves$do
 	@override String get sousLeMinimum => 'الحلقة دون الحد الأدنى للطلاب';
 	@override String get langueIdentique => 'لغة الدروس نفسها';
 	@override String get langueDifferente => 'لغة الدروس مختلفة';
+	@override String get candidatEnRecrutement => 'مرشح ما زال في مرحلة التوظيف: ليس معلمًا بعد';
+	@override String get candidatHorsNosEnseignants => 'ليس ضمن فريق المعلمين بعد';
+	@override String get creneauEnFormation => 'موعد قيد التكوين: الفصل لم يُفتح بعد';
+	@override String get langueDeSecours => 'باللغة الاحتياطية للطالب';
 	@override String get langueInconnue => 'اللغة غير معروفة';
 	@override String get enseignantEnPlace => 'المعلّم موجود';
 	@override String get enAttenteEnseignant => 'بانتظار معلّم';
@@ -36271,6 +36296,20 @@ class _Traductions$ge$eleves$dossier$journal$gestes$ar extends Traductions$ge$el
 	@override String get ajouterEnfantFamille => 'إضافة طفل إلى العائلة';
 	@override String get rattacherEnfantFamille => 'ربط طفل بعائلة';
 	@override String get changerTypeEleve => 'تغيير النوع: طفل أو بالغ';
+	@override String get ajouterEleveGroupe => 'إضافة إلى حلقة';
+	@override String get deplacerMembreClasse => 'تغيير الحلقة';
+	@override String get pauseExceptionAccorder => 'منح توقف استثنائي';
+	@override String get pauseDecider => 'الرد على طلب توقف';
+	@override String get pauseExceptionTerminer => 'إنهاء توقف استثنائي';
+	@override String get donnerNiveauClasse => 'اختيار مرحلة الحلقة';
+	@override String get definirMonWhatsapp => 'تغيير رقم واتساب';
+	@override String get choisirCarteVitrine => 'اختيار العائلة للموعد';
+	@override String get corrigerNom => 'تصحيح الاسم';
+	@override String get retirerProfilDouble => 'إزالة ملف مكرر';
+	@override String get renseignerGenreEleve => 'تحديد الجنس';
+	@override String get prendreEnCharge => 'تولّي الملف';
+	@override String get inviterVitrine => 'إرسال المواعيد إلى العائلة';
+	@override String get contacterFamille => 'التواصل مع العائلة';
 	@override String get autre => 'إجراء آخر';
 }
 
@@ -53700,6 +53739,10 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.age_different' => 'أعمار متباعدة',
 			'ge.moteurs.raisons.meme_langue' => 'لغة الدرس نفسها',
 			'ge.moteurs.raisons.langue_differente' => 'لغة الدرس مختلفة',
+			'ge.moteurs.raisons.candidat_en_recrutement' => 'مرشح ما زال في مرحلة التوظيف: ليس معلمًا بعد',
+			'ge.moteurs.raisons.candidat_hors_nos_enseignants' => 'ليس ضمن فريق المعلمين بعد',
+			'ge.moteurs.raisons.creneau_en_formation' => 'موعد قيد التكوين: الفصل لم يُفتح بعد',
+			'ge.moteurs.raisons.langue_de_secours' => 'باللغة الاحتياطية للطالب',
 			'ge.moteurs.raisons.remplissage' => 'الصف يمتلئ جيدًا',
 			'ge.moteurs.raisons.enseignant_attitre' => 'صف له معلّم ثابت',
 			'ge.moteurs.raisons.classe_sans_enseignant' => 'صف بانتظار معلّم',
@@ -53715,12 +53758,12 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.genre_incompatible' => 'نوع الصف لا يناسب',
 			'ge.moteurs.raisons.type_incompatible' => 'فئة الصف لا تناسب',
 			'ge.moteurs.raisons.horaire_impossible' => 'يتزامن مع حصة مقرّرة',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_eloigne' => 'موعد بعيد عن المطلوب',
 			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'فارق الموعد يتغير بحسب الموسم',
 			'ge.moteurs.raisons.horaire_sans_rapport' => 'لا موعد مشترك مع المطلوب',
 			'ge.moteurs.raisons.horaire_par_disponibilites' => 'بحسب الأوقات المعلنة',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.public_different' => 'فئة الصف مختلفة',
 			'ge.moteurs.raisons.genre_classe_a_regler' => 'نوع الصف يحتاج إلى ضبط',
 			'ge.moteurs.raisons.mixite_enfants_fermee' => 'الصفوف المختلطة للأطفال معطّلة',
@@ -53902,6 +53945,20 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.journal.gestes.ajouterEnfantFamille' => 'إضافة طفل إلى العائلة',
 			'ge.eleves.dossier.journal.gestes.rattacherEnfantFamille' => 'ربط طفل بعائلة',
 			'ge.eleves.dossier.journal.gestes.changerTypeEleve' => 'تغيير النوع: طفل أو بالغ',
+			'ge.eleves.dossier.journal.gestes.ajouterEleveGroupe' => 'إضافة إلى حلقة',
+			'ge.eleves.dossier.journal.gestes.deplacerMembreClasse' => 'تغيير الحلقة',
+			'ge.eleves.dossier.journal.gestes.pauseExceptionAccorder' => 'منح توقف استثنائي',
+			'ge.eleves.dossier.journal.gestes.pauseDecider' => 'الرد على طلب توقف',
+			'ge.eleves.dossier.journal.gestes.pauseExceptionTerminer' => 'إنهاء توقف استثنائي',
+			'ge.eleves.dossier.journal.gestes.donnerNiveauClasse' => 'اختيار مرحلة الحلقة',
+			'ge.eleves.dossier.journal.gestes.definirMonWhatsapp' => 'تغيير رقم واتساب',
+			'ge.eleves.dossier.journal.gestes.choisirCarteVitrine' => 'اختيار العائلة للموعد',
+			'ge.eleves.dossier.journal.gestes.corrigerNom' => 'تصحيح الاسم',
+			'ge.eleves.dossier.journal.gestes.retirerProfilDouble' => 'إزالة ملف مكرر',
+			'ge.eleves.dossier.journal.gestes.renseignerGenreEleve' => 'تحديد الجنس',
+			'ge.eleves.dossier.journal.gestes.prendreEnCharge' => 'تولّي الملف',
+			'ge.eleves.dossier.journal.gestes.inviterVitrine' => 'إرسال المواعيد إلى العائلة',
+			'ge.eleves.dossier.journal.gestes.contacterFamille' => 'التواصل مع العائلة',
 			'ge.eleves.dossier.journal.gestes.autre' => 'إجراء آخر',
 			'ge.eleves.dossier.ecrire.action' => 'كتابة بريد إلكتروني',
 			'ge.eleves.dossier.ecrire.titre' => ({required Object nom}) => 'كتابة بريد إلكتروني إلى ⁨${nom}⁩',
@@ -53937,6 +53994,10 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.raisons.sousLeMinimum' => 'الحلقة دون الحد الأدنى للطلاب',
 			'ge.eleves.dossier.raisons.langueIdentique' => 'لغة الدروس نفسها',
 			'ge.eleves.dossier.raisons.langueDifferente' => 'لغة الدروس مختلفة',
+			'ge.eleves.dossier.raisons.candidatEnRecrutement' => 'مرشح ما زال في مرحلة التوظيف: ليس معلمًا بعد',
+			'ge.eleves.dossier.raisons.candidatHorsNosEnseignants' => 'ليس ضمن فريق المعلمين بعد',
+			'ge.eleves.dossier.raisons.creneauEnFormation' => 'موعد قيد التكوين: الفصل لم يُفتح بعد',
+			'ge.eleves.dossier.raisons.langueDeSecours' => 'باللغة الاحتياطية للطالب',
 			'ge.eleves.dossier.raisons.langueInconnue' => 'اللغة غير معروفة',
 			'ge.eleves.dossier.raisons.enseignantEnPlace' => 'المعلّم موجود',
 			'ge.eleves.dossier.raisons.enAttenteEnseignant' => 'بانتظار معلّم',
@@ -54106,6 +54167,9 @@ extension on TraductionsAr {
 			'ge.familles.etat.refusee' => 'مرفوضة',
 			'ge.familles.etat.inscriptionInterrompue' => 'تسجيل متوقف',
 			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => 'الطلاب: ⁨${n}⁩، في فصل: ⁨${actifs}⁩',
+			'ge.familles.elevesCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا طلاب', one: 'طالب واحد', two: 'طالبان', few: '⁨${n}⁩ طلاب', many: '⁨${n}⁩ طالبًا', other: '⁨${n}⁩ طالب', ), 
+			'ge.familles.enClasseCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا أحد في فصل', one: 'في فصل: ⁨${n}⁩', two: 'في فصل: ⁨${n}⁩', few: 'في فصل: ⁨${n}⁩', many: 'في فصل: ⁨${n}⁩', other: 'في فصل: ⁨${n}⁩', ), 
+			'ge.familles.elevesEtClasse' => ({required Object eleves, required Object enClasse}) => '⁨${eleves}⁩، ⁨${enClasse}⁩',
 			'ge.familles.secondAdulte' => 'بالغ ثان',
 			'ge.familles.dette' => 'دين',
 			'ge.familles.sansResponsable' => 'بلا مسؤول',
@@ -54208,6 +54272,8 @@ extension on TraductionsAr {
 			'nomsDoubles.verif.role.student' => 'طالب',
 			'nomsDoubles.verif.role.guardian' => 'صاحب الحساب',
 			'nomsDoubles.verif.vue.titre' => 'أسماء تحتاج إلى مراجعة',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.vue.intro' => 'في هذه الأسماء كلمة مكررة أو لم تؤكدها العائلة. افتحوا الملف ثم أكدوا الاسم أو صححوه: لا يُصحَّح شيء من تلقاء نفسه.',
 			'nomsDoubles.verif.vue.vide' => 'لا اسم يحتاج إلى مراجعة.',
 			'nomsDoubles.verif.vue.videDetail' => 'روجعت كل الأسماء. ستظهر هنا الأسماء القادمة.',
@@ -54233,8 +54299,6 @@ extension on TraductionsAr {
 			'vitrine.titre' => 'اختيار موعد',
 			'vitrine.publicGarcons' => 'أولاد',
 			'vitrine.publicFilles' => 'بنات',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.publicHommes' => 'رجال',
 			'vitrine.publicMixte' => 'فصل مختلط',
 			'vitrine.classeOuverte' => 'فصل مفتوح مع معلّمه',
@@ -54722,6 +54786,8 @@ extension on TraductionsAr {
 			'avantSalle.conseils.lumiere' => 'اجعل الضوء أمامك لا خلفك: فيرى المعلم وجهك.',
 			'avantSalle.conseils.batterie' => 'صِل جهازك بالشاحن، أو تحقق من بطاريته، قبل بدء الدرس.',
 			'avantSalle.conseils.page' => 'افتح صفحتك قبل الموعد: فيبدأ الدرس أسرع.',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.conseils.chaqueJour' => 'المراجعة القليلة كل يوم أنفع من المراجعة الطويلة مرة واحدة.',
 			'avantSalle.conseils.voixHaute' => 'تلاوة ما تراجعه بصوت مسموع تساعد على حفظه.',
 			'avantSalle.conseils.deMemoire' => 'التسميع من الحفظ دون النظر يثبّت المحفوظ أكثر من إعادة القراءة.',
@@ -54747,8 +54813,6 @@ extension on TraductionsAr {
 			'nosEnseignants.filtres.femmes' => 'نساء',
 			'nosEnseignants.filtres.hommes' => 'رجال',
 			'nosEnseignants.filtres.langue' => 'اللغة',
-			_ => null,
-		} ?? switch (path) {
 			'nosEnseignants.filtres.toutesLangues' => 'كل اللغات',
 			'nosEnseignants.filtres.pays' => 'البلد',
 			'nosEnseignants.filtres.tousPays' => 'كل البلدان',

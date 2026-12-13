@@ -15385,6 +15385,17 @@ class _Traductions$ge$familles$en extends Traductions$ge$familles$fr {
 	@override late final _Traductions$ge$familles$col$en col = _Traductions$ge$familles$col$en._(_root);
 	@override late final _Traductions$ge$familles$etat$en etat = _Traductions$ge$familles$etat$en._(_root);
 	@override String elevesNombre({required Object n, required Object actifs}) => '${n} students, ${actifs} in a class';
+	@override String elevesCompte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'No students',
+		one: '${n} student',
+		other: '${n} students',
+	);
+	@override String enClasseCompte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'none in a class',
+		one: '${n} in a class',
+		other: '${n} in a class',
+	);
+	@override String elevesEtClasse({required Object eleves, required Object enClasse}) => '${eleves}, ${enClasse}';
 	@override String get secondAdulte => 'Second adult';
 	@override String get dette => 'Debt';
 	@override String get sansResponsable => 'No owner';
@@ -29007,6 +29018,10 @@ class _Traductions$ge$moteurs$raisons$en extends Traductions$ge$moteurs$raisons$
 	@override String get age_different => 'Distant ages';
 	@override String get meme_langue => 'Same course language';
 	@override String get langue_differente => 'Different course language';
+	@override String get candidat_en_recrutement => 'Candidate still being recruited: not a teacher yet';
+	@override String get candidat_hors_nos_enseignants => 'Not on the teaching team yet';
+	@override String get creneau_en_formation => 'Time slot still forming: the class is not open yet';
+	@override String get langue_de_secours => 'In the student\'s backup language';
 	@override String get remplissage => 'The class fills up well';
 	@override String get enseignant_attitre => 'Class with a regular teacher';
 	@override String get classe_sans_enseignant => 'Class waiting for a teacher';
@@ -34090,6 +34105,10 @@ class _Traductions$ge$eleves$dossier$raisons$en extends Traductions$ge$eleves$do
 	@override String get sousLeMinimum => 'Class below its minimum size';
 	@override String get langueIdentique => 'Same course language';
 	@override String get langueDifferente => 'Different course language';
+	@override String get candidatEnRecrutement => 'Candidate still being recruited: not a teacher yet';
+	@override String get candidatHorsNosEnseignants => 'Not on the teaching team yet';
+	@override String get creneauEnFormation => 'Time slot still forming: the class is not open yet';
+	@override String get langueDeSecours => 'In the student\'s backup language';
 	@override String get langueInconnue => 'Language unknown';
 	@override String get enseignantEnPlace => 'Teacher already in place';
 	@override String get enAttenteEnseignant => 'Waiting for a teacher';
@@ -35101,6 +35120,20 @@ class _Traductions$ge$eleves$dossier$journal$gestes$en extends Traductions$ge$el
 	@override String get ajouterEnfantFamille => 'Child added to the family';
 	@override String get rattacherEnfantFamille => 'Child attached to a family';
 	@override String get changerTypeEleve => 'Type changed: child or adult';
+	@override String get ajouterEleveGroupe => 'Added to a class';
+	@override String get deplacerMembreClasse => 'Class changed';
+	@override String get pauseExceptionAccorder => 'Exceptional break granted';
+	@override String get pauseDecider => 'Break request answered';
+	@override String get pauseExceptionTerminer => 'Exceptional break ended';
+	@override String get donnerNiveauClasse => 'Class stage chosen';
+	@override String get definirMonWhatsapp => 'WhatsApp number changed';
+	@override String get choisirCarteVitrine => 'Time chosen by the family';
+	@override String get corrigerNom => 'Name corrected';
+	@override String get retirerProfilDouble => 'Duplicate profile removed';
+	@override String get renseignerGenreEleve => 'Gender filled in';
+	@override String get prendreEnCharge => 'File taken in charge';
+	@override String get inviterVitrine => 'Times sent to the family';
+	@override String get contacterFamille => 'Family contacted';
 	@override String get autre => 'Other action';
 }
 
@@ -52530,6 +52563,10 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.age_different' => 'Distant ages',
 			'ge.moteurs.raisons.meme_langue' => 'Same course language',
 			'ge.moteurs.raisons.langue_differente' => 'Different course language',
+			'ge.moteurs.raisons.candidat_en_recrutement' => 'Candidate still being recruited: not a teacher yet',
+			'ge.moteurs.raisons.candidat_hors_nos_enseignants' => 'Not on the teaching team yet',
+			'ge.moteurs.raisons.creneau_en_formation' => 'Time slot still forming: the class is not open yet',
+			'ge.moteurs.raisons.langue_de_secours' => 'In the student\'s backup language',
 			'ge.moteurs.raisons.remplissage' => 'The class fills up well',
 			'ge.moteurs.raisons.enseignant_attitre' => 'Class with a regular teacher',
 			'ge.moteurs.raisons.classe_sans_enseignant' => 'Class waiting for a teacher',
@@ -52545,12 +52582,12 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.genre_incompatible' => 'The class\'s gender does not fit',
 			'ge.moteurs.raisons.type_incompatible' => 'The class\'s audience does not fit',
 			'ge.moteurs.raisons.horaire_impossible' => 'Overlaps an already planned session',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_eloigne' => 'Schedule far from the request',
 			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'The schedule gap changes with the season',
 			'ge.moteurs.raisons.horaire_sans_rapport' => 'No schedule in common with the request',
 			'ge.moteurs.raisons.horaire_par_disponibilites' => 'Based on the declared availability',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.public_different' => 'The class\'s audience is different',
 			'ge.moteurs.raisons.genre_classe_a_regler' => 'The class\'s gender is to be set',
 			'ge.moteurs.raisons.mixite_enfants_fermee' => 'Mixed classes for children are switched off',
@@ -52732,6 +52769,20 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.journal.gestes.ajouterEnfantFamille' => 'Child added to the family',
 			'ge.eleves.dossier.journal.gestes.rattacherEnfantFamille' => 'Child attached to a family',
 			'ge.eleves.dossier.journal.gestes.changerTypeEleve' => 'Type changed: child or adult',
+			'ge.eleves.dossier.journal.gestes.ajouterEleveGroupe' => 'Added to a class',
+			'ge.eleves.dossier.journal.gestes.deplacerMembreClasse' => 'Class changed',
+			'ge.eleves.dossier.journal.gestes.pauseExceptionAccorder' => 'Exceptional break granted',
+			'ge.eleves.dossier.journal.gestes.pauseDecider' => 'Break request answered',
+			'ge.eleves.dossier.journal.gestes.pauseExceptionTerminer' => 'Exceptional break ended',
+			'ge.eleves.dossier.journal.gestes.donnerNiveauClasse' => 'Class stage chosen',
+			'ge.eleves.dossier.journal.gestes.definirMonWhatsapp' => 'WhatsApp number changed',
+			'ge.eleves.dossier.journal.gestes.choisirCarteVitrine' => 'Time chosen by the family',
+			'ge.eleves.dossier.journal.gestes.corrigerNom' => 'Name corrected',
+			'ge.eleves.dossier.journal.gestes.retirerProfilDouble' => 'Duplicate profile removed',
+			'ge.eleves.dossier.journal.gestes.renseignerGenreEleve' => 'Gender filled in',
+			'ge.eleves.dossier.journal.gestes.prendreEnCharge' => 'File taken in charge',
+			'ge.eleves.dossier.journal.gestes.inviterVitrine' => 'Times sent to the family',
+			'ge.eleves.dossier.journal.gestes.contacterFamille' => 'Family contacted',
 			'ge.eleves.dossier.journal.gestes.autre' => 'Other action',
 			'ge.eleves.dossier.ecrire.action' => 'Write an e-mail',
 			'ge.eleves.dossier.ecrire.titre' => ({required Object nom}) => 'Write an e-mail to ${nom}',
@@ -52767,6 +52818,10 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.raisons.sousLeMinimum' => 'Class below its minimum size',
 			'ge.eleves.dossier.raisons.langueIdentique' => 'Same course language',
 			'ge.eleves.dossier.raisons.langueDifferente' => 'Different course language',
+			'ge.eleves.dossier.raisons.candidatEnRecrutement' => 'Candidate still being recruited: not a teacher yet',
+			'ge.eleves.dossier.raisons.candidatHorsNosEnseignants' => 'Not on the teaching team yet',
+			'ge.eleves.dossier.raisons.creneauEnFormation' => 'Time slot still forming: the class is not open yet',
+			'ge.eleves.dossier.raisons.langueDeSecours' => 'In the student\'s backup language',
 			'ge.eleves.dossier.raisons.langueInconnue' => 'Language unknown',
 			'ge.eleves.dossier.raisons.enseignantEnPlace' => 'Teacher already in place',
 			'ge.eleves.dossier.raisons.enAttenteEnseignant' => 'Waiting for a teacher',
@@ -52936,6 +52991,9 @@ extension on TraductionsEn {
 			'ge.familles.etat.refusee' => 'Declined',
 			'ge.familles.etat.inscriptionInterrompue' => 'Sign-up interrupted',
 			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => '${n} students, ${actifs} in a class',
+			'ge.familles.elevesCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No students', one: '${n} student', other: '${n} students', ), 
+			'ge.familles.enClasseCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'none in a class', one: '${n} in a class', other: '${n} in a class', ), 
+			'ge.familles.elevesEtClasse' => ({required Object eleves, required Object enClasse}) => '${eleves}, ${enClasse}',
 			'ge.familles.secondAdulte' => 'Second adult',
 			'ge.familles.dette' => 'Debt',
 			'ge.familles.sansResponsable' => 'No owner',
@@ -53038,6 +53096,8 @@ extension on TraductionsEn {
 			'nomsDoubles.verif.role.student' => 'Student',
 			'nomsDoubles.verif.role.guardian' => 'Account holder',
 			'nomsDoubles.verif.vue.titre' => 'Names to check',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.vue.intro' => 'These names have a repeated word or were not confirmed by the family. Open the file, then confirm the name or correct it: nothing is corrected on its own.',
 			'nomsDoubles.verif.vue.vide' => 'No name to check.',
 			'nomsDoubles.verif.vue.videDetail' => 'Every name has been checked. The next ones will appear here.',
@@ -53063,8 +53123,6 @@ extension on TraductionsEn {
 			'vitrine.titre' => 'Choose a slot',
 			'vitrine.publicGarcons' => 'Boys',
 			'vitrine.publicFilles' => 'Girls',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.publicHommes' => 'Men',
 			'vitrine.publicMixte' => 'Mixed class',
 			'vitrine.classeOuverte' => 'Open class, with its teacher',
@@ -53552,6 +53610,8 @@ extension on TraductionsEn {
 			'avantSalle.conseils.lumiere' => 'Put the light in front of you, not behind: the teacher sees your face.',
 			'avantSalle.conseils.batterie' => 'Plug in your device, or check its battery, before the class starts.',
 			'avantSalle.conseils.page' => 'Open your page before the time: the class starts sooner.',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.conseils.chaqueJour' => 'Revising a little every day helps more than revising for a long time all at once.',
 			'avantSalle.conseils.voixHaute' => 'Reciting aloud what you revise helps you remember it.',
 			'avantSalle.conseils.deMemoire' => 'Reciting from memory, without looking, helps you remember better than rereading.',
@@ -53577,8 +53637,6 @@ extension on TraductionsEn {
 			'nosEnseignants.filtres.femmes' => 'Women',
 			'nosEnseignants.filtres.hommes' => 'Men',
 			'nosEnseignants.filtres.langue' => 'Language',
-			_ => null,
-		} ?? switch (path) {
 			'nosEnseignants.filtres.toutesLangues' => 'All languages',
 			'nosEnseignants.filtres.pays' => 'Country',
 			'nosEnseignants.filtres.tousPays' => 'All countries',

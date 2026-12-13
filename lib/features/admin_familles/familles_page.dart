@@ -585,10 +585,18 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
         ColonneDonnees<LigneFamille>(
           titre: t.ge.familles.col.eleves,
           flex: 2,
-          texte: (LigneFamille f) => t.ge.familles.elevesNombre(
-            n: '${f.eleves}',
-            actifs: '${f.elevesActifs}',
-          ),
+          // En classe : le compte du serveur (elevesEnClasse), jamais les
+          // eleves actifs, qui comptent aussi ceux qui attendent une classe.
+          // Sans le compte (serveur pas encore a jour), la ligne se tait.
+          texte: (LigneFamille f) {
+            final String eleves = t.ge.familles.elevesCompte(n: f.eleves);
+            final int? enClasse = f.elevesEnClasse;
+            if (enClasse == null) return eleves;
+            return t.ge.familles.elevesEtClasse(
+              eleves: eleves,
+              enClasse: t.ge.familles.enClasseCompte(n: enClasse),
+            );
+          },
         ),
         ColonneDonnees<LigneFamille>(
           titre: t.ge.familles.col.etat,

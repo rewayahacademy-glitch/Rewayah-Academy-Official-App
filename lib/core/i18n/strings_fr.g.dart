@@ -32242,6 +32242,23 @@ class Traductions$ge$familles$fr {
 	/// fr: '{n} élèves, {actifs} en classe'
 	String elevesNombre({required Object n, required Object actifs}) => '${n} élèves, ${actifs} en classe';
 
+	/// fr: '(zero) {Aucun élève} (one) {{n} élève} (other) {{n} élèves}'
+	String elevesCompte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		zero: 'Aucun élève',
+		one: '${n} élève',
+		other: '${n} élèves',
+	);
+
+	/// fr: '(zero) {aucun en classe} (one) {{n} en classe} (other) {{n} en classe}'
+	String enClasseCompte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		zero: 'aucun en classe',
+		one: '${n} en classe',
+		other: '${n} en classe',
+	);
+
+	/// fr: '{eleves}, {enClasse}'
+	String elevesEtClasse({required Object eleves, required Object enClasse}) => '${eleves}, ${enClasse}';
+
 	/// fr: 'Second adulte'
 	String get secondAdulte => 'Second adulte';
 
@@ -58867,6 +58884,18 @@ class Traductions$ge$moteurs$raisons$fr {
 	/// fr: 'Langue de cours différente'
 	String get langue_differente => 'Langue de cours différente';
 
+	/// fr: 'Candidat encore en recrutement : pas encore enseignant'
+	String get candidat_en_recrutement => 'Candidat encore en recrutement : pas encore enseignant';
+
+	/// fr: 'Pas encore dans l'équipe des enseignants'
+	String get candidat_hors_nos_enseignants => 'Pas encore dans l\'équipe des enseignants';
+
+	/// fr: 'Horaire en formation : la classe n'est pas encore ouverte'
+	String get creneau_en_formation => 'Horaire en formation : la classe n\'est pas encore ouverte';
+
+	/// fr: 'Dans la langue de secours de l'élève'
+	String get langue_de_secours => 'Dans la langue de secours de l\'élève';
+
 	/// fr: 'La classe se remplit bien'
 	String get remplissage => 'La classe se remplit bien';
 
@@ -68381,6 +68410,18 @@ class Traductions$ge$eleves$dossier$raisons$fr {
 	/// fr: 'Langue de cours différente'
 	String get langueDifferente => 'Langue de cours différente';
 
+	/// fr: 'Candidat encore en recrutement : pas encore enseignant'
+	String get candidatEnRecrutement => 'Candidat encore en recrutement : pas encore enseignant';
+
+	/// fr: 'Pas encore dans l'équipe des enseignants'
+	String get candidatHorsNosEnseignants => 'Pas encore dans l\'équipe des enseignants';
+
+	/// fr: 'Horaire en formation : la classe n'est pas encore ouverte'
+	String get creneauEnFormation => 'Horaire en formation : la classe n\'est pas encore ouverte';
+
+	/// fr: 'Dans la langue de secours de l'élève'
+	String get langueDeSecours => 'Dans la langue de secours de l\'élève';
+
 	/// fr: 'Langue inconnue'
 	String get langueInconnue => 'Langue inconnue';
 
@@ -69937,6 +69978,48 @@ class Traductions$ge$eleves$dossier$journal$gestes$fr {
 
 	/// fr: 'Type changé : enfant ou adulte'
 	String get changerTypeEleve => 'Type changé : enfant ou adulte';
+
+	/// fr: 'Ajout à une classe'
+	String get ajouterEleveGroupe => 'Ajout à une classe';
+
+	/// fr: 'Changement de classe'
+	String get deplacerMembreClasse => 'Changement de classe';
+
+	/// fr: 'Pause exceptionnelle accordée'
+	String get pauseExceptionAccorder => 'Pause exceptionnelle accordée';
+
+	/// fr: 'Demande de pause traitée'
+	String get pauseDecider => 'Demande de pause traitée';
+
+	/// fr: 'Pause exceptionnelle terminée'
+	String get pauseExceptionTerminer => 'Pause exceptionnelle terminée';
+
+	/// fr: 'Étape de la classe choisie'
+	String get donnerNiveauClasse => 'Étape de la classe choisie';
+
+	/// fr: 'Numéro WhatsApp modifié'
+	String get definirMonWhatsapp => 'Numéro WhatsApp modifié';
+
+	/// fr: 'Horaire choisi par la famille'
+	String get choisirCarteVitrine => 'Horaire choisi par la famille';
+
+	/// fr: 'Nom corrigé'
+	String get corrigerNom => 'Nom corrigé';
+
+	/// fr: 'Profil en double retiré'
+	String get retirerProfilDouble => 'Profil en double retiré';
+
+	/// fr: 'Genre renseigné'
+	String get renseignerGenreEleve => 'Genre renseigné';
+
+	/// fr: 'Dossier pris en charge'
+	String get prendreEnCharge => 'Dossier pris en charge';
+
+	/// fr: 'Horaires envoyés à la famille'
+	String get inviterVitrine => 'Horaires envoyés à la famille';
+
+	/// fr: 'Famille contactée'
+	String get contacterFamille => 'Famille contactée';
 
 	/// fr: 'Autre geste'
 	String get autre => 'Autre geste';
@@ -87802,6 +87885,10 @@ extension on Traductions {
 			'ge.moteurs.raisons.age_different' => 'Âges éloignés',
 			'ge.moteurs.raisons.meme_langue' => 'Même langue de cours',
 			'ge.moteurs.raisons.langue_differente' => 'Langue de cours différente',
+			'ge.moteurs.raisons.candidat_en_recrutement' => 'Candidat encore en recrutement : pas encore enseignant',
+			'ge.moteurs.raisons.candidat_hors_nos_enseignants' => 'Pas encore dans l\'équipe des enseignants',
+			'ge.moteurs.raisons.creneau_en_formation' => 'Horaire en formation : la classe n\'est pas encore ouverte',
+			'ge.moteurs.raisons.langue_de_secours' => 'Dans la langue de secours de l\'élève',
 			'ge.moteurs.raisons.remplissage' => 'La classe se remplit bien',
 			'ge.moteurs.raisons.enseignant_attitre' => 'Classe avec un enseignant attitré',
 			'ge.moteurs.raisons.classe_sans_enseignant' => 'Classe en attente d\'enseignant',
@@ -87817,12 +87904,12 @@ extension on Traductions {
 			'ge.moteurs.raisons.genre_incompatible' => 'Le genre de la classe ne convient pas',
 			'ge.moteurs.raisons.type_incompatible' => 'Le public de la classe ne convient pas',
 			'ge.moteurs.raisons.horaire_impossible' => 'Chevauche une séance déjà prévue',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_eloigne' => 'Horaire éloigné de la demande',
 			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'L\'écart d\'horaire change avec la saison',
 			'ge.moteurs.raisons.horaire_sans_rapport' => 'Aucun horaire en commun avec la demande',
 			'ge.moteurs.raisons.horaire_par_disponibilites' => 'D\'après les disponibilités déclarées',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.public_different' => 'Le public de la classe est différent',
 			'ge.moteurs.raisons.genre_classe_a_regler' => 'Le genre de la classe est à régler',
 			'ge.moteurs.raisons.mixite_enfants_fermee' => 'Les classes mixtes pour les enfants sont éteintes',
@@ -88004,6 +88091,20 @@ extension on Traductions {
 			'ge.eleves.dossier.journal.gestes.ajouterEnfantFamille' => 'Enfant ajouté à la famille',
 			'ge.eleves.dossier.journal.gestes.rattacherEnfantFamille' => 'Enfant rattaché à une famille',
 			'ge.eleves.dossier.journal.gestes.changerTypeEleve' => 'Type changé : enfant ou adulte',
+			'ge.eleves.dossier.journal.gestes.ajouterEleveGroupe' => 'Ajout à une classe',
+			'ge.eleves.dossier.journal.gestes.deplacerMembreClasse' => 'Changement de classe',
+			'ge.eleves.dossier.journal.gestes.pauseExceptionAccorder' => 'Pause exceptionnelle accordée',
+			'ge.eleves.dossier.journal.gestes.pauseDecider' => 'Demande de pause traitée',
+			'ge.eleves.dossier.journal.gestes.pauseExceptionTerminer' => 'Pause exceptionnelle terminée',
+			'ge.eleves.dossier.journal.gestes.donnerNiveauClasse' => 'Étape de la classe choisie',
+			'ge.eleves.dossier.journal.gestes.definirMonWhatsapp' => 'Numéro WhatsApp modifié',
+			'ge.eleves.dossier.journal.gestes.choisirCarteVitrine' => 'Horaire choisi par la famille',
+			'ge.eleves.dossier.journal.gestes.corrigerNom' => 'Nom corrigé',
+			'ge.eleves.dossier.journal.gestes.retirerProfilDouble' => 'Profil en double retiré',
+			'ge.eleves.dossier.journal.gestes.renseignerGenreEleve' => 'Genre renseigné',
+			'ge.eleves.dossier.journal.gestes.prendreEnCharge' => 'Dossier pris en charge',
+			'ge.eleves.dossier.journal.gestes.inviterVitrine' => 'Horaires envoyés à la famille',
+			'ge.eleves.dossier.journal.gestes.contacterFamille' => 'Famille contactée',
 			'ge.eleves.dossier.journal.gestes.autre' => 'Autre geste',
 			'ge.eleves.dossier.ecrire.action' => 'Écrire un e-mail',
 			'ge.eleves.dossier.ecrire.titre' => ({required Object nom}) => 'Écrire un e-mail à ${nom}',
@@ -88039,6 +88140,10 @@ extension on Traductions {
 			'ge.eleves.dossier.raisons.sousLeMinimum' => 'Classe sous son minimum d\'élèves',
 			'ge.eleves.dossier.raisons.langueIdentique' => 'Même langue de cours',
 			'ge.eleves.dossier.raisons.langueDifferente' => 'Langue de cours différente',
+			'ge.eleves.dossier.raisons.candidatEnRecrutement' => 'Candidat encore en recrutement : pas encore enseignant',
+			'ge.eleves.dossier.raisons.candidatHorsNosEnseignants' => 'Pas encore dans l\'équipe des enseignants',
+			'ge.eleves.dossier.raisons.creneauEnFormation' => 'Horaire en formation : la classe n\'est pas encore ouverte',
+			'ge.eleves.dossier.raisons.langueDeSecours' => 'Dans la langue de secours de l\'élève',
 			'ge.eleves.dossier.raisons.langueInconnue' => 'Langue inconnue',
 			'ge.eleves.dossier.raisons.enseignantEnPlace' => 'Enseignant déjà en place',
 			'ge.eleves.dossier.raisons.enAttenteEnseignant' => 'En attente d\'enseignant',
@@ -88208,6 +88313,9 @@ extension on Traductions {
 			'ge.familles.etat.refusee' => 'Refusée',
 			'ge.familles.etat.inscriptionInterrompue' => 'Inscription interrompue',
 			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => '${n} élèves, ${actifs} en classe',
+			'ge.familles.elevesCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun élève', one: '${n} élève', other: '${n} élèves', ), 
+			'ge.familles.enClasseCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'aucun en classe', one: '${n} en classe', other: '${n} en classe', ), 
+			'ge.familles.elevesEtClasse' => ({required Object eleves, required Object enClasse}) => '${eleves}, ${enClasse}',
 			'ge.familles.secondAdulte' => 'Second adulte',
 			'ge.familles.dette' => 'Dette',
 			'ge.familles.sansResponsable' => 'Aucun responsable',
@@ -88310,6 +88418,8 @@ extension on Traductions {
 			'nomsDoubles.verif.role.student' => 'Élève',
 			'nomsDoubles.verif.role.guardian' => 'Titulaire',
 			'nomsDoubles.verif.vue.titre' => 'Noms à vérifier',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.vue.intro' => 'Ces noms ont un mot en double ou n\'ont pas été confirmés par la famille. Ouvrez le dossier, puis confirmez le nom ou corrigez-le : rien n\'est corrigé tout seul.',
 			'nomsDoubles.verif.vue.vide' => 'Aucun nom à vérifier.',
 			'nomsDoubles.verif.vue.videDetail' => 'Tous les noms ont été contrôlés. Les prochains apparaîtront ici.',
@@ -88335,8 +88445,6 @@ extension on Traductions {
 			'vitrine.titre' => 'Choisir un créneau',
 			'vitrine.publicGarcons' => 'Garçons',
 			'vitrine.publicFilles' => 'Filles',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.publicHommes' => 'Hommes',
 			'vitrine.publicMixte' => 'Classe mixte',
 			'vitrine.classeOuverte' => 'Classe ouverte, avec son enseignant',
@@ -88824,6 +88932,8 @@ extension on Traductions {
 			'avantSalle.conseils.lumiere' => 'Placez la lumière devant vous, pas derrière : l\'enseignant voit votre visage.',
 			'avantSalle.conseils.batterie' => 'Branchez votre appareil, ou vérifiez sa batterie, avant le début du cours.',
 			'avantSalle.conseils.page' => 'Ouvrez votre page avant l\'heure : le cours commence plus vite.',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.conseils.chaqueJour' => 'Réviser un peu chaque jour aide davantage que réviser longtemps en une seule fois.',
 			'avantSalle.conseils.voixHaute' => 'Réciter à voix haute ce que l\'on révise aide à le retenir.',
 			'avantSalle.conseils.deMemoire' => 'Se réciter de mémoire, sans regarder, fait mieux retenir que relire.',
@@ -88849,8 +88959,6 @@ extension on Traductions {
 			'nosEnseignants.filtres.femmes' => 'Femmes',
 			'nosEnseignants.filtres.hommes' => 'Hommes',
 			'nosEnseignants.filtres.langue' => 'Langue',
-			_ => null,
-		} ?? switch (path) {
 			'nosEnseignants.filtres.toutesLangues' => 'Toutes les langues',
 			'nosEnseignants.filtres.pays' => 'Pays',
 			'nosEnseignants.filtres.tousPays' => 'Tous les pays',

@@ -21,6 +21,8 @@
 
 -- LOT1-A (13/12/2026) : le seuil est le seul reglage groupe.minimum_lancement ; ces cas eprouvent CY-S2 a 2 demandes
 -- (base jetable), et a 1 dans le cas A (une seule demande).
+-- LOT 1-B (13/12/2026) : la valeur d'origine est gardee, puis remise a la fin (aucune fuite vers les scenarios suivants).
+CREATE TEMP TABLE minimum_origine AS SELECT value FROM public.app_config WHERE key = 'groupe.minimum_lancement';
 UPDATE public.app_config SET value = '2'::jsonb WHERE key = 'groupe.minimum_lancement';
 
 CREATE FUNCTION pg_temp.cand(p_genre text, p_langs text[], p_publics text[], p_disp jsonb DEFAULT '[]'::jsonb,
@@ -525,6 +527,7 @@ DO $cas$ DECLARE adm uuid; i integer; d uuid; t0 timestamptz; ms numeric[] := '{
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('K-mesure', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
+UPDATE public.app_config c SET value = o.value FROM pg_temp.minimum_origine o WHERE c.key = 'groupe.minimum_lancement';
 SELECT cas, ok, detail FROM pg_temp.resultats ORDER BY cas;
 SELECT CASE WHEN count(*) FILTER (WHERE NOT ok) = 0 THEN 'cy_s2 : ' || count(*) || ' cas verts sur ' || count(*)
             ELSE 'ROUGE : ' || count(*) FILTER (WHERE NOT ok) || ' cas' END AS bilan FROM pg_temp.resultats;
