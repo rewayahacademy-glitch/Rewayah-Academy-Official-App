@@ -464,20 +464,20 @@ void main() {
     });
   });
 
-  group('LocalFeedback : 3 secondes, puis il s efface', () {
-    testWidgets('il disparait de lui-meme', (WidgetTester tester) async {
+  group('LocalFeedback : il reste jusqu a sa fermeture', () {
+    testWidgets('il ne disparait plus de lui-meme', (WidgetTester tester) async {
       await tester.pumpWidget(
         hoteComposant(const LocalFeedback(message: 'Creneau ajoute')),
       );
       await tester.pump();
       expect(find.text('Creneau ajoute'), findsOneWidget);
 
-      await tester.pump(AppMouvement.retourLocalMaintien);
+      await tester.pump(const Duration(seconds: 10));
       await tester.pumpAndSettle();
-      expect(find.text('Creneau ajoute'), findsNothing);
+      expect(find.text('Creneau ajoute'), findsOneWidget);
     });
 
-    testWidgets('le persistant reste : c est le cas de la file hors ligne', (
+    testWidgets('le drapeau persistant reste accepte et sans effet', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(

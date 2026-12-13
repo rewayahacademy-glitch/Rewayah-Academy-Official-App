@@ -1,14 +1,15 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../i18n/isolat_bidi.dart';
+import '../i18n/strings.g.dart';
+import '../icons/app_icons.dart';
 import '../theme/app_elevation.dart';
 import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import 'action_principale.dart';
+import 'bouton_icone.dart';
 
 /// Le retour local d'une action : court, pose pres de ce qui a change.
 ///
@@ -18,9 +19,13 @@ import 'action_principale.dart';
 /// et il n'empeche jamais de continuer.
 ///
 /// Le motif de mouvement est celui de `04-systeme-mouvement.md` section 3 :
-/// apparition en 200 ms avec une translation de 12 vers le haut, maintien de
-/// 3 secondes, disparition en 160 ms. Sous reduction du mouvement, la
-/// translation vaut zero et il ne reste que le fondu.
+/// apparition en 200 ms avec une translation de 12 vers le haut. **Il ne
+/// disparait jamais tout seul** (directeur, 13/12/2026 : « une notice
+/// importante glissee clandestinement » ; WCAG 2.2 critere 2.2.1 et 4.1.3) :
+/// il reste jusqu'a ce que la personne le ferme, ou jusqu'au message suivant,
+/// et il est amene dans la partie visible de l'ecran a son apparition. Sous
+/// reduction du mouvement, la translation vaut zero et il ne reste que le
+/// fondu.
 ///
 /// L'annulation est **preferee a une confirmation** pour tout ce qui est
 /// reversible : confirmer coute un geste a chaque fois, annuler n'en coute un
@@ -47,11 +52,8 @@ class LocalFeedback extends StatefulWidget {
   /// L'annulation. Sans elle, aucun bouton n'est rendu.
   final VoidCallback? onAnnuler;
 
-  /// Vrai pour que le retour reste tant que le message ne change pas.
-  ///
-  /// Un seul cas dans le produit : le rapport mis en file hors ligne, qui
-  /// reste affiche tant que la file n'est pas videe
-  /// (`02-regles-ux.md` section 7).
+  /// Conserve pour compatibilite : sans effet, tout retour reste desormais
+  /// affiche jusqu'a sa fermeture (13/12/2026).
   final bool persistant;
 
   @override
@@ -59,7 +61,9 @@ class LocalFeedback extends StatefulWidget {
 }
 
 class _LocalFeedbackState extends State<LocalFeedback> {
-  Timer? _minuteur;
+  // Une cle par message : l'ancien bandeau sort encore pendant que le nouveau
+  // entre, deux cles identiques seraient refusees.
+  GlobalKey _cleBandeau = GlobalKey();
   String? _affiche;
 
   @override
@@ -76,22 +80,25 @@ class _LocalFeedbackState extends State<LocalFeedback> {
     }
   }
 
-  @override
-  void dispose() {
-    _minuteur?.cancel();
-    super.dispose();
-  }
-
   void _prendre(String? message) {
-    _minuteur?.cancel();
     _affiche = message;
-    if (message == null || widget.persistant) {
+    _cleBandeau = GlobalKey();
+    if (message == null) {
       return;
     }
-    _minuteur = Timer(AppMouvement.retourLocalMaintien, () {
-      if (mounted) {
-        setState(() => _affiche = null);
+    final GlobalKey cle = _cleBandeau;
+    // Amene le retour dans la vue, sans prendre le focus clavier.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final BuildContext? contexte = cle.currentContext;
+      if (!mounted || contexte == null || !contexte.mounted) {
+        return;
       }
+      Scrollable.ensureVisible(
+        contexte,
+        alignment: 0,
+        duration: AppMouvement.duree(contexte, AppMouvement.apparition),
+        curve: AppMouvement.entree,
+      );
     });
   }
 
@@ -133,11 +140,13 @@ class _LocalFeedbackState extends State<LocalFeedback> {
       child: message == null
           ? const SizedBox.shrink()
           : _Bandeau(
+              cle: _cleBandeau,
               // La cle porte le message : sans elle, deux retours successifs
               // seraient vus comme le meme widget et l'apparition ne
               // rejouerait pas.
               key: ValueKey<String>(message),
               message: message,
+              onFermer: () => setState(() => _affiche = null),
               libelleAnnuler: widget.libelleAnnuler,
               onAnnuler: widget.onAnnuler,
             ),
@@ -150,9 +159,13 @@ class _Bandeau extends StatelessWidget {
     required this.message,
     required this.libelleAnnuler,
     required this.onAnnuler,
+    required this.onFermer,
+    required this.cle,
     super.key,
   });
 
+  final GlobalKey cle;
+  final VoidCallback onFermer;
   final String message;
   final String? libelleAnnuler;
   final VoidCallback? onAnnuler;
@@ -162,6 +175,7 @@ class _Bandeau extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
 
     return Semantics(
+      key: cle,
       liveRegion: true,
       child: Container(
         padding: const EdgeInsets.symmetric(
@@ -201,6 +215,13 @@ class _Bandeau extends StatelessWidget {
                 pleineLargeur: false,
               ),
             ],
+            Ecart.hSm,
+            BoutonIcone(
+              icone: AppIcons.fermer,
+              libelle: t.commun.fermerLeMessage,
+              onPress: onFermer,
+              forme: FormeBoutonIcone.nue,
+            ),
           ],
         ),
       ),
