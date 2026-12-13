@@ -3,8 +3,9 @@
 -- compter, et rendre les identifiants de profils (jamais un nom, un courriel ou un numéro).
 --
 --   comptesSansProfil (8, 64) : comptes d'authentification sans profil, par étape atteinte
---     (courriel non confirmé, confirmé jamais connecté, déjà connecté), et ceux des 7 derniers
---     jours. Ces comptes n'ont pas d'identifiant de profil : seuls les nombres sont rendus.
+--     (courriel non confirmé, confirmé jamais connecté, déjà connecté), tous âges confondus
+--     (aucun découpage par date). Ces comptes n'ont pas d'identifiant de profil : seuls les
+--     nombres sont rendus.
 --   enfants (7) : enfants sans foyer, foyers sans titulaire, enfants sans ligne d'inscription
 --     liée (candidature_apprenants.profil_eleve_id).
 --   admisSansClasse (65) : élèves officiels sans classe, dont ceux sans aucune demande d'horaire.

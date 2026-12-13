@@ -30135,6 +30135,10 @@ class _Traductions$ge$moteurs$raisons$ar extends Traductions$ge$moteurs$raisons$
 	@override String get age_different => 'أعمار متباعدة';
 	@override String get meme_langue => 'لغة الدرس نفسها';
 	@override String get langue_differente => 'لغة الدرس مختلفة';
+	@override String get candidat_en_recrutement => 'مرشح ما زال في مرحلة التوظيف: ليس معلمًا بعد';
+	@override String get candidat_hors_nos_enseignants => 'ليس ضمن فريق المعلمين بعد';
+	@override String get creneau_en_formation => 'موعد قيد التكوين: الفصل لم يُفتح بعد';
+	@override String get langue_de_secours => 'باللغة الاحتياطية للطالب';
 	@override String get remplissage => 'الصف يمتلئ جيدًا';
 	@override String get enseignant_attitre => 'صف له معلّم ثابت';
 	@override String get classe_sans_enseignant => 'صف بانتظار معلّم';
@@ -35265,6 +35269,10 @@ class _Traductions$ge$eleves$dossier$raisons$ar extends Traductions$ge$eleves$do
 	@override String get sousLeMinimum => 'الحلقة دون الحد الأدنى للطلاب';
 	@override String get langueIdentique => 'لغة الدروس نفسها';
 	@override String get langueDifferente => 'لغة الدروس مختلفة';
+	@override String get candidatEnRecrutement => 'مرشح ما زال في مرحلة التوظيف: ليس معلمًا بعد';
+	@override String get candidatHorsNosEnseignants => 'ليس ضمن فريق المعلمين بعد';
+	@override String get creneauEnFormation => 'موعد قيد التكوين: الفصل لم يُفتح بعد';
+	@override String get langueDeSecours => 'باللغة الاحتياطية للطالب';
 	@override String get langueInconnue => 'اللغة غير معروفة';
 	@override String get enseignantEnPlace => 'المعلّم موجود';
 	@override String get enAttenteEnseignant => 'بانتظار معلّم';
@@ -53731,6 +53739,10 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.age_different' => 'أعمار متباعدة',
 			'ge.moteurs.raisons.meme_langue' => 'لغة الدرس نفسها',
 			'ge.moteurs.raisons.langue_differente' => 'لغة الدرس مختلفة',
+			'ge.moteurs.raisons.candidat_en_recrutement' => 'مرشح ما زال في مرحلة التوظيف: ليس معلمًا بعد',
+			'ge.moteurs.raisons.candidat_hors_nos_enseignants' => 'ليس ضمن فريق المعلمين بعد',
+			'ge.moteurs.raisons.creneau_en_formation' => 'موعد قيد التكوين: الفصل لم يُفتح بعد',
+			'ge.moteurs.raisons.langue_de_secours' => 'باللغة الاحتياطية للطالب',
 			'ge.moteurs.raisons.remplissage' => 'الصف يمتلئ جيدًا',
 			'ge.moteurs.raisons.enseignant_attitre' => 'صف له معلّم ثابت',
 			'ge.moteurs.raisons.classe_sans_enseignant' => 'صف بانتظار معلّم',
@@ -53746,12 +53758,12 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.genre_incompatible' => 'نوع الصف لا يناسب',
 			'ge.moteurs.raisons.type_incompatible' => 'فئة الصف لا تناسب',
 			'ge.moteurs.raisons.horaire_impossible' => 'يتزامن مع حصة مقرّرة',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_eloigne' => 'موعد بعيد عن المطلوب',
 			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'فارق الموعد يتغير بحسب الموسم',
 			'ge.moteurs.raisons.horaire_sans_rapport' => 'لا موعد مشترك مع المطلوب',
 			'ge.moteurs.raisons.horaire_par_disponibilites' => 'بحسب الأوقات المعلنة',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.public_different' => 'فئة الصف مختلفة',
 			'ge.moteurs.raisons.genre_classe_a_regler' => 'نوع الصف يحتاج إلى ضبط',
 			'ge.moteurs.raisons.mixite_enfants_fermee' => 'الصفوف المختلطة للأطفال معطّلة',
@@ -53982,6 +53994,10 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.raisons.sousLeMinimum' => 'الحلقة دون الحد الأدنى للطلاب',
 			'ge.eleves.dossier.raisons.langueIdentique' => 'لغة الدروس نفسها',
 			'ge.eleves.dossier.raisons.langueDifferente' => 'لغة الدروس مختلفة',
+			'ge.eleves.dossier.raisons.candidatEnRecrutement' => 'مرشح ما زال في مرحلة التوظيف: ليس معلمًا بعد',
+			'ge.eleves.dossier.raisons.candidatHorsNosEnseignants' => 'ليس ضمن فريق المعلمين بعد',
+			'ge.eleves.dossier.raisons.creneauEnFormation' => 'موعد قيد التكوين: الفصل لم يُفتح بعد',
+			'ge.eleves.dossier.raisons.langueDeSecours' => 'باللغة الاحتياطية للطالب',
 			'ge.eleves.dossier.raisons.langueInconnue' => 'اللغة غير معروفة',
 			'ge.eleves.dossier.raisons.enseignantEnPlace' => 'المعلّم موجود',
 			'ge.eleves.dossier.raisons.enAttenteEnseignant' => 'بانتظار معلّم',
@@ -54256,6 +54272,8 @@ extension on TraductionsAr {
 			'nomsDoubles.verif.role.student' => 'طالب',
 			'nomsDoubles.verif.role.guardian' => 'صاحب الحساب',
 			'nomsDoubles.verif.vue.titre' => 'أسماء تحتاج إلى مراجعة',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.vue.intro' => 'في هذه الأسماء كلمة مكررة أو لم تؤكدها العائلة. افتحوا الملف ثم أكدوا الاسم أو صححوه: لا يُصحَّح شيء من تلقاء نفسه.',
 			'nomsDoubles.verif.vue.vide' => 'لا اسم يحتاج إلى مراجعة.',
 			'nomsDoubles.verif.vue.videDetail' => 'روجعت كل الأسماء. ستظهر هنا الأسماء القادمة.',
@@ -54264,8 +54282,6 @@ extension on TraductionsAr {
 			'nomsDoubles.verif.vue.colRole' => 'الصفة',
 			'nomsDoubles.verif.vue.colMotif' => 'السبب',
 			'nomsDoubles.verif.vue.identiteMasquee' => 'الهوية مخفية',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.verif.dossier.titre' => 'اسم يحتاج إلى مراجعة',
 			'nomsDoubles.verif.dossier.corriger' => 'تصحيح الاسم',
 			'nomsDoubles.verif.dossier.confirmer' => 'تأكيد الاسم',
@@ -54770,6 +54786,8 @@ extension on TraductionsAr {
 			'avantSalle.conseils.lumiere' => 'اجعل الضوء أمامك لا خلفك: فيرى المعلم وجهك.',
 			'avantSalle.conseils.batterie' => 'صِل جهازك بالشاحن، أو تحقق من بطاريته، قبل بدء الدرس.',
 			'avantSalle.conseils.page' => 'افتح صفحتك قبل الموعد: فيبدأ الدرس أسرع.',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.conseils.chaqueJour' => 'المراجعة القليلة كل يوم أنفع من المراجعة الطويلة مرة واحدة.',
 			'avantSalle.conseils.voixHaute' => 'تلاوة ما تراجعه بصوت مسموع تساعد على حفظه.',
 			'avantSalle.conseils.deMemoire' => 'التسميع من الحفظ دون النظر يثبّت المحفوظ أكثر من إعادة القراءة.',
@@ -54778,8 +54796,6 @@ extension on TraductionsAr {
 			'videoSobre.imageNonEnvoyeePartage' => 'للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.',
 			'videoSobre.imageNonEnvoyeeTitreTutoie' => 'صورتك لا تُرسَل أثناء المشاركة',
 			'videoSobre.imageNonEnvoyeePartageTutoie' => 'للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.',
-			_ => null,
-		} ?? switch (path) {
 			'videoSobre.imageNonEnvoyee' => 'الصورة لا تُرسَل',
 			'videoSobre.envoyerImage' => 'أرسل صورتك من جديد',
 			'videoSobre.envoyerImageTutoie' => 'أرسل صورتك من جديد',

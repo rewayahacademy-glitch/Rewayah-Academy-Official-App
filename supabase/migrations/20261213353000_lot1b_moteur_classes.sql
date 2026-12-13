@@ -5,12 +5,15 @@
 -- 0, aucune tranche, aucun foyer, capacite 1. Or des demandes d'horaire ENVOYEES y attendent deja (la classe n'est pas
 -- encore creee). Le moteur les compte maintenant, pour chaque creneau : effectif (sans l'eleve qu'on place lui-meme),
 -- tranches d'age, niveaux, foyers des enfants, capacite reelle (groupe.capacite_enfant / groupe.capacite_adulte).
--- Consequences, les memes regles que pour une classe : un enfant d'un foyer qui attend deja ce creneau y est bloque
--- (FRATRIE_MEME_CLASSE) ; une tranche d'age trop eloignee y est bloquee (TRANCHE_AGE_TROP_ELOIGNEE) ; le critere age
+-- Consequences, pour la DIRECTION seulement : un enfant d'un foyer qui attend deja ce creneau y est bloque
+-- (FRATRIE_MEME_CLASSE) ; une tranche d'age trop eloignee y est bloquee (TRANCHE_AGE_TROP_ELOIGNEE). Cote famille,
+-- ces deux blocages ne s'appliquent pas a un creneau : il peut donner N classes (DECISION-CLASSES-SIMULTANEES), la
+-- fratrie interdit la meme classe et non le meme horaire ; la carte reste dans la vitrine, et la famille ne lit pas
+-- du tout l'effectif en formation (le creneau lui parait comme avant le lot). Le critere age
 -- et le critere remplissage (code CRENEAU_EN_FORMATION, effectif et minimum dans les valeurs) s'y appliquent pour la
 -- direction seulement : l'ordre des cartes de la vitrine (famille) reste celui des regles CY (un creneau qui ne peut pas
--- ouvrir ne passe pas devant un autre : scenarios_vt_demande_rang, cas H). Les blocages (fratrie, tranche) valent pour
--- les deux. Un creneau reste « hors » : jamais conseille devant une classe (inchange).
+-- ouvrir ne passe pas devant un autre : scenarios_vt_demande_rang, cas H). Un creneau reste « hors » :
+-- jamais conseille devant une classe (inchange).
 -- La direction peut demander les creneaux dans classes_conseillees par l'option {"creneaux": true} (la famille les
 -- recoit toujours) ; sans l'option, la reponse de la direction ne change pas de forme.
 --
@@ -94,12 +97,15 @@ BEGIN
     v_crit := ''[]''::jsonb; v_bloc := ''[]''::jsonb; v_resv := ''[]''::jsonb;',
     'FOR v_c IN SELECT * FROM private.moteur_candidats(v_famille OR v_creneaux) c WHERE c.id IS DISTINCT FROM v_s.classe_actuelle LOOP
     v_crit := ''[]''::jsonb; v_bloc := ''[]''::jsonb; v_resv := ''[]''::jsonb;
-    -- LOT 1-B (ligne 27) : un creneau publie compte les eleves qui l''attendent deja (sans l''eleve qu''on place).
-    IF v_c.sorte = ''creneau'' THEN
+    -- LOT 1-B (ligne 27) : un creneau publie compte les eleves qui l''attendent deja (sans l''eleve qu''on place),
+    -- pour la DIRECTION seulement. Un creneau peut donner N classes (DECISION-CLASSES-SIMULTANEES) ; la fratrie
+    -- interdit la meme CLASSE, pas le meme horaire : cote famille, rien n''est lu ici et la vitrine garde la carte
+    -- (ni fratrie, ni tranche, ni effectif : la famille voit le creneau comme avant le lot).
+    IF v_c.sorte = ''creneau'' AND NOT v_famille THEN
       SELECT * INTO v_form FROM private.moteur_creneau_en_formation(v_c.id, v_s.id);
       v_c.effectif := v_form.effectif;
-      v_c.cohortes_membres := v_form.cohortes;
       v_c.niveaux_membres := v_form.niveaux;
+      v_c.cohortes_membres := v_form.cohortes;
       v_c.foyers_enfants := v_form.foyers_enfants;
       v_c.seuil_max := greatest(public.app_config_int(''groupe.capacite_'' || v_c.type_public,
                                   CASE WHEN v_c.type_public = ''adulte'' THEN 6 ELSE 5 END), 1);

@@ -20,6 +20,8 @@
 
 -- LOT1-A (13/12/2026) : le seuil est le seul reglage groupe.minimum_lancement (4 en production) ; ces cas eprouvent la
 -- mecanique de CY-S1 a 2 demandes : on le regle a 2 ici (base jetable), et a 1 dans le cas I (une seule demande).
+-- LOT 1-B (13/12/2026) : la valeur d'origine est gardee, puis remise a la fin (aucune fuite vers les scenarios suivants).
+CREATE TEMP TABLE minimum_origine AS SELECT value FROM public.app_config WHERE key = 'groupe.minimum_lancement';
 UPDATE public.app_config SET value = '2'::jsonb WHERE key = 'groupe.minimum_lancement';
 
 -- Un candidat enseignant pret (etape verifications) : meme definition que scenarios_vt_stock.sql.
@@ -639,6 +641,7 @@ DO $cas$ DECLARE adm uuid; e1 uuid; e2 uuid; q1 uuid := gen_random_uuid(); q2 uu
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('M-file-du-quota', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
+UPDATE public.app_config c SET value = o.value FROM pg_temp.minimum_origine o WHERE c.key = 'groupe.minimum_lancement';
 SELECT cas, ok, detail FROM pg_temp.resultats ORDER BY cas;
 SELECT CASE WHEN count(*) FILTER (WHERE NOT ok) = 0 THEN 'cy_s1 : ' || count(*) || ' cas verts sur ' || count(*)
             ELSE 'ROUGE : ' || count(*) FILTER (WHERE NOT ok) || ' cas' END AS bilan FROM pg_temp.resultats;

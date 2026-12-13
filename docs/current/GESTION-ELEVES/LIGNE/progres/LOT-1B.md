@@ -15,12 +15,19 @@ aucune donnée de production n'est corrigée (lectures seules, nombres seulement
    (`private.moteur_comptes_test`, `private.moteur_classes_test`), miroirs de `est_compte_test` et `est_classe_test` :
    appelées ligne à ligne, ces deux fonctions doublaient le temps de `scenarios_cl_s2` (25 s → 50 s). Le scénario T1
    vérifie que les deux lectures disent la même chose ; si le lot 1-A change sa règle, il faut changer les miroirs.
+   Le 13/12, `moteur_classes_test` appelait encore `moteur_comptes_test` une fois par classe (400 appels sur 500
+   classes : `classes_conseillees` de 288 ms à 9,7 s dans la mesure H de `scenarios_cl_s2`) ; corrigé en un seul
+   appel, la mesure revient au niveau de `main` + 1-A.
    **Ordre d'installation : les trois migrations 2026121330xxxx du lot 1-A d'abord.**
 3. **Ligne 16 (phrase d'état)** : le serveur rend `etat` {phase, depuis, jusqua, classe, departPrevu} dans
    `dossier_eleve`, `lister_eleves`, `lire_famille` ; **aucun écran ne la lit encore** (lot 3).
-4. **Ligne 27 touche la vitrine** : un créneau publié compte maintenant ceux qui l'attendent. Les blocages fratrie et
-   tranche d'âge valent aussi côté famille (une carte peut disparaître de la vitrine) ; le score des cartes, lui, ne
-   change pas (critères âge et remplissage réservés à la direction). Zone voisine du lot 1-A : à relire ensemble.
+4. **Ligne 27, direction seulement** : un créneau publié compte maintenant ceux qui l'attendent. Les blocages fratrie
+   et tranche d'âge, et les critères âge et remplissage, ne valent que pour la direction (corrigé le 13/12 après le
+   vérificateur de #947) : un créneau peut donner N classes et la fratrie interdit la même classe, pas le même
+   horaire ; la vitrine de la famille garde la carte (scénario C2). Zone voisine du lot 1-A : à relire ensemble.
+   Moteur des enseignants : dans « ne convient pas », les candidats se rangent après tous les admis (scénario E6).
+   **Aucun écran ne lit encore `enseignants_conseilles`** (le port Flutter existe, sans appelant) : l'état
+   « en recrutement » n'est montré nulle part tant que cet écran n'existe pas ; ses libellés fr, en, ar sont prêts.
 5. **Ligne 28 côté famille** : la langue de secours reste écartée de la vitrine (réglage
    `moteur.classes.langue_secours_famille`, faux). L'allumer est une décision du directeur.
 6. **Ligne 6** : aucune recopie des fiches existantes (la migration `20261213352100` est retirée le 13/12 sur consigne

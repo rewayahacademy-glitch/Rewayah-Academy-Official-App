@@ -59,7 +59,7 @@ AS $function$
     SELECT m.objet_id AS id FROM private.marques_test m WHERE m.sorte = 'classe' AND m.retiree_le IS NULL
     UNION
     SELECT g.id FROM public.groupes g
-     WHERE g.teacher_id IS NOT NULL AND g.teacher_id = ANY (private.moteur_comptes_test())) x;
+     WHERE g.teacher_id IS NOT NULL AND g.teacher_id = ANY ((SELECT private.moteur_comptes_test())::uuid[])) x;
 $function$;
 REVOKE ALL ON FUNCTION private.moteur_classes_test() FROM PUBLIC, anon, authenticated;
 

@@ -2,7 +2,8 @@
 --  E. Moteur des enseignants (lignes 25, 26, 70) : candidats lus dans leur candidature (derniere reponse seulement,
 --     heures dedoublonnees, langues, genre), montres avec l'etat de leur dossier, jamais conseilles ni prets ; parite
 --     avec la porte ; reglage moteur.enseignants.candidats ; point d'appel des comptes de test (ligne 3).
---  C. Moteur des classes (lignes 27, 28) : creneau en formation compte (effectif sans soi, fratrie, tranche) ; langue
+--  C. Moteur des classes (lignes 27, 28) : creneau en formation compte (effectif sans soi ;
+--     fratrie et tranche bloquent pour la direction, jamais la carte de la famille) ; langue
 --     de secours en reserve, note reglable, famille eteinte par defaut puis allumee.
 --  L. Langue de cours (ligne 6) : le declencheur remplit student_profiles.langue_cours ; la lecture du moteur la suit.
 --  F. Page Familles (ligne 4) : elevesEnClasse.
@@ -146,6 +147,21 @@ DO $cas$ DECLARE c uuid; t uuid; a uuid; r jsonb; l jsonb; BEGIN
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('E4', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
+-- ===== E6 : dans « ne convient pas », un candidat (un seul blocage) se range apres un admis (deux blocages)
+DO $cas$ DECLARE c uuid; t uuid; a uuid; r jsonb; BEGIN
+  PERFORM pg_temp.admin();
+  t := pg_temp.mk_candidat('female', 'verifications', 'entretien_a_planifier', '["francais"]', pg_temp.lmv18());
+  a := pg_temp.ens_dispo('male', ARRAY['english']);
+  c := pg_temp.mk_classe('E6', 'enfant', 'femmes', 'francais', 'lecture_lente', ARRAY[1, 3, 5], ARRAY[18, 18, 18], 'Europe/Paris', 5, NULL);
+  r := public.enseignants_conseilles(p_classe_id => c, p_exiger_disponibilites => true, p_taille => 50);
+  PERFORM pg_temp.verifier(pg_temp.ligne_ens(r, a) ->> 'bande' = 'ne_convient_pas'
+    AND pg_catalog.jsonb_array_length(pg_temp.ligne_ens(r, a) -> 'blocages') >= 2, 'E6 : l''admis ne convient pas');
+  PERFORM pg_temp.verifier((pg_temp.ligne_ens(r, a) ->> 'rang')::integer < (pg_temp.ligne_ens(r, t) ->> 'rang')::integer,
+    'E6 : le candidat passe apres l''admis : ' || (pg_temp.ligne_ens(r, a) ->> 'rang') || ' / ' || (pg_temp.ligne_ens(r, t) ->> 'rang'));
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('E6', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
 -- ===== E5 : point d'appel des comptes de test (ligne 3) : faux sans marque (20261213358000 le branche sur la marque du lot 1-A), lu par les
 -- deux moteurs ; un compte marque (simule en remplacant le point d'appel) disparait du moteur des enseignants.
 DO $cas$ DECLARE c uuid; a uuid; r jsonb; BEGIN
@@ -188,7 +204,7 @@ EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('C1', SQLERRM =
 END $cas$;
 
 -- ===== C2 : fratrie et tranche trop eloignee sur un creneau en formation
-DO $cas$ DECLARE ad uuid; f uuid; e uuid; s uuid; o uuid; o2 uuid; g uuid; l jsonb; BEGIN
+DO $cas$ DECLARE ad uuid; f uuid; e uuid; s uuid; o uuid; o2 uuid; g uuid; l jsonb; r jsonb; BEGIN
   ad := pg_temp.admin();
   o := pg_temp.mk_offre(ad, 'enfant', 'francais', ARRAY[1, 3, 5], 18);
   f := pg_temp.mk_foyer(); e := pg_temp.eleve_e(f);
@@ -204,6 +220,13 @@ DO $cas$ DECLARE ad uuid; f uuid; e uuid; s uuid; o uuid; o2 uuid; g uuid; l jso
   SELECT x INTO l FROM pg_catalog.jsonb_array_elements(public.classes_conseillees(p_eleve_id => e, p_options => '{"creneaux": true}') -> 'lignes') x
    WHERE x ->> 'classe_id' = o2::text;
   PERFORM pg_temp.verifier(pg_temp.bloc(l, 'TRANCHE_AGE_TROP_ELOIGNEE') IS NOT NULL, 'C2 : tranche : ' || coalesce(l::text, 'ligne absente'));
+  -- Cote famille : un creneau peut donner N classes, la fratrie interdit la meme classe et non le meme horaire.
+  -- La soeur voit toujours le creneau que l'autre a demande ; l'enfant voit toujours celui qu'une adolescente attend.
+  r := private.moteur_classer(e, NULL, 'placement', '{"famille": true}'::jsonb);
+  PERFORM pg_temp.verifier(position(o::text in r::text) > 0, 'C2 : famille, la carte de la fratrie reste visible : ' || r::text);
+  PERFORM pg_temp.verifier(position(o2::text in r::text) > 0, 'C2 : famille, la carte de l''adolescente reste visible');
+  PERFORM pg_temp.verifier(position('FRATRIE_MEME_CLASSE' in r::text) = 0 AND position('TRANCHE_AGE_TROP_ELOIGNEE' in r::text) = 0,
+    'C2 : famille, aucun de ces deux blocages sur un creneau');
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('C2', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;

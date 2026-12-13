@@ -58884,6 +58884,18 @@ class Traductions$ge$moteurs$raisons$fr {
 	/// fr: 'Langue de cours différente'
 	String get langue_differente => 'Langue de cours différente';
 
+	/// fr: 'Candidat encore en recrutement : pas encore enseignant'
+	String get candidat_en_recrutement => 'Candidat encore en recrutement : pas encore enseignant';
+
+	/// fr: 'Pas encore dans l'équipe des enseignants'
+	String get candidat_hors_nos_enseignants => 'Pas encore dans l\'équipe des enseignants';
+
+	/// fr: 'Horaire en formation : la classe n'est pas encore ouverte'
+	String get creneau_en_formation => 'Horaire en formation : la classe n\'est pas encore ouverte';
+
+	/// fr: 'Dans la langue de secours de l'élève'
+	String get langue_de_secours => 'Dans la langue de secours de l\'élève';
+
 	/// fr: 'La classe se remplit bien'
 	String get remplissage => 'La classe se remplit bien';
 
@@ -68397,6 +68409,18 @@ class Traductions$ge$eleves$dossier$raisons$fr {
 
 	/// fr: 'Langue de cours différente'
 	String get langueDifferente => 'Langue de cours différente';
+
+	/// fr: 'Candidat encore en recrutement : pas encore enseignant'
+	String get candidatEnRecrutement => 'Candidat encore en recrutement : pas encore enseignant';
+
+	/// fr: 'Pas encore dans l'équipe des enseignants'
+	String get candidatHorsNosEnseignants => 'Pas encore dans l\'équipe des enseignants';
+
+	/// fr: 'Horaire en formation : la classe n'est pas encore ouverte'
+	String get creneauEnFormation => 'Horaire en formation : la classe n\'est pas encore ouverte';
+
+	/// fr: 'Dans la langue de secours de l'élève'
+	String get langueDeSecours => 'Dans la langue de secours de l\'élève';
 
 	/// fr: 'Langue inconnue'
 	String get langueInconnue => 'Langue inconnue';
@@ -87861,6 +87885,10 @@ extension on Traductions {
 			'ge.moteurs.raisons.age_different' => 'Âges éloignés',
 			'ge.moteurs.raisons.meme_langue' => 'Même langue de cours',
 			'ge.moteurs.raisons.langue_differente' => 'Langue de cours différente',
+			'ge.moteurs.raisons.candidat_en_recrutement' => 'Candidat encore en recrutement : pas encore enseignant',
+			'ge.moteurs.raisons.candidat_hors_nos_enseignants' => 'Pas encore dans l\'équipe des enseignants',
+			'ge.moteurs.raisons.creneau_en_formation' => 'Horaire en formation : la classe n\'est pas encore ouverte',
+			'ge.moteurs.raisons.langue_de_secours' => 'Dans la langue de secours de l\'élève',
 			'ge.moteurs.raisons.remplissage' => 'La classe se remplit bien',
 			'ge.moteurs.raisons.enseignant_attitre' => 'Classe avec un enseignant attitré',
 			'ge.moteurs.raisons.classe_sans_enseignant' => 'Classe en attente d\'enseignant',
@@ -87876,12 +87904,12 @@ extension on Traductions {
 			'ge.moteurs.raisons.genre_incompatible' => 'Le genre de la classe ne convient pas',
 			'ge.moteurs.raisons.type_incompatible' => 'Le public de la classe ne convient pas',
 			'ge.moteurs.raisons.horaire_impossible' => 'Chevauche une séance déjà prévue',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_eloigne' => 'Horaire éloigné de la demande',
 			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'L\'écart d\'horaire change avec la saison',
 			'ge.moteurs.raisons.horaire_sans_rapport' => 'Aucun horaire en commun avec la demande',
 			'ge.moteurs.raisons.horaire_par_disponibilites' => 'D\'après les disponibilités déclarées',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.public_different' => 'Le public de la classe est différent',
 			'ge.moteurs.raisons.genre_classe_a_regler' => 'Le genre de la classe est à régler',
 			'ge.moteurs.raisons.mixite_enfants_fermee' => 'Les classes mixtes pour les enfants sont éteintes',
@@ -88112,6 +88140,10 @@ extension on Traductions {
 			'ge.eleves.dossier.raisons.sousLeMinimum' => 'Classe sous son minimum d\'élèves',
 			'ge.eleves.dossier.raisons.langueIdentique' => 'Même langue de cours',
 			'ge.eleves.dossier.raisons.langueDifferente' => 'Langue de cours différente',
+			'ge.eleves.dossier.raisons.candidatEnRecrutement' => 'Candidat encore en recrutement : pas encore enseignant',
+			'ge.eleves.dossier.raisons.candidatHorsNosEnseignants' => 'Pas encore dans l\'équipe des enseignants',
+			'ge.eleves.dossier.raisons.creneauEnFormation' => 'Horaire en formation : la classe n\'est pas encore ouverte',
+			'ge.eleves.dossier.raisons.langueDeSecours' => 'Dans la langue de secours de l\'élève',
 			'ge.eleves.dossier.raisons.langueInconnue' => 'Langue inconnue',
 			'ge.eleves.dossier.raisons.enseignantEnPlace' => 'Enseignant déjà en place',
 			'ge.eleves.dossier.raisons.enAttenteEnseignant' => 'En attente d\'enseignant',
@@ -88386,6 +88418,8 @@ extension on Traductions {
 			'nomsDoubles.verif.role.student' => 'Élève',
 			'nomsDoubles.verif.role.guardian' => 'Titulaire',
 			'nomsDoubles.verif.vue.titre' => 'Noms à vérifier',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.vue.intro' => 'Ces noms ont un mot en double ou n\'ont pas été confirmés par la famille. Ouvrez le dossier, puis confirmez le nom ou corrigez-le : rien n\'est corrigé tout seul.',
 			'nomsDoubles.verif.vue.vide' => 'Aucun nom à vérifier.',
 			'nomsDoubles.verif.vue.videDetail' => 'Tous les noms ont été contrôlés. Les prochains apparaîtront ici.',
@@ -88394,8 +88428,6 @@ extension on Traductions {
 			'nomsDoubles.verif.vue.colRole' => 'Rôle',
 			'nomsDoubles.verif.vue.colMotif' => 'Pourquoi',
 			'nomsDoubles.verif.vue.identiteMasquee' => 'Identité masquée',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.verif.dossier.titre' => 'Nom à vérifier',
 			'nomsDoubles.verif.dossier.corriger' => 'Corriger le nom',
 			'nomsDoubles.verif.dossier.confirmer' => 'Confirmer le nom',
@@ -88900,6 +88932,8 @@ extension on Traductions {
 			'avantSalle.conseils.lumiere' => 'Placez la lumière devant vous, pas derrière : l\'enseignant voit votre visage.',
 			'avantSalle.conseils.batterie' => 'Branchez votre appareil, ou vérifiez sa batterie, avant le début du cours.',
 			'avantSalle.conseils.page' => 'Ouvrez votre page avant l\'heure : le cours commence plus vite.',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.conseils.chaqueJour' => 'Réviser un peu chaque jour aide davantage que réviser longtemps en une seule fois.',
 			'avantSalle.conseils.voixHaute' => 'Réciter à voix haute ce que l\'on révise aide à le retenir.',
 			'avantSalle.conseils.deMemoire' => 'Se réciter de mémoire, sans regarder, fait mieux retenir que relire.',
@@ -88908,8 +88942,6 @@ extension on Traductions {
 			'videoSobre.imageNonEnvoyeePartage' => 'Pour garder une connexion légère, votre image n\'est pas envoyée quand vous montrez un document ou le tableau. Touchez Caméra pour l\'envoyer de nouveau.',
 			'videoSobre.imageNonEnvoyeeTitreTutoie' => 'Ton image n\'est pas envoyée pendant le partage',
 			'videoSobre.imageNonEnvoyeePartageTutoie' => 'Pour garder une connexion légère, ton image n\'est pas envoyée quand tu montres un document ou le tableau. Touche Caméra pour l\'envoyer de nouveau.',
-			_ => null,
-		} ?? switch (path) {
 			'videoSobre.imageNonEnvoyee' => 'Image non envoyée',
 			'videoSobre.envoyerImage' => 'Envoyer de nouveau votre image',
 			'videoSobre.envoyerImageTutoie' => 'Envoyer de nouveau ton image',

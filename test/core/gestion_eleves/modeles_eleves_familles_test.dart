@@ -121,7 +121,7 @@ void main() {
     expect(ancien.refuse, isFalse);
   });
 
-  test('LOT 1-B : une famille lit elevesEnClasse (0 sans la cle)', () {
+  test('LOT 1-B : une famille lit elevesEnClasse (null sans la cle)', () {
     final LigneFamille avec = LigneFamille.depuisJson(<String, dynamic>{
       'id': 'f',
       'eleves': 3,
@@ -135,6 +135,6 @@ void main() {
     });
     expect(avec.elevesEnClasse, 1);
     expect(avec.elevesActifs, 3);
-    expect(sans.elevesEnClasse, 0);
+    expect(sans.elevesEnClasse, isNull);
   });
 }

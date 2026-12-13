@@ -29018,6 +29018,10 @@ class _Traductions$ge$moteurs$raisons$en extends Traductions$ge$moteurs$raisons$
 	@override String get age_different => 'Distant ages';
 	@override String get meme_langue => 'Same course language';
 	@override String get langue_differente => 'Different course language';
+	@override String get candidat_en_recrutement => 'Candidate still being recruited: not a teacher yet';
+	@override String get candidat_hors_nos_enseignants => 'Not on the teaching team yet';
+	@override String get creneau_en_formation => 'Time slot still forming: the class is not open yet';
+	@override String get langue_de_secours => 'In the student\'s backup language';
 	@override String get remplissage => 'The class fills up well';
 	@override String get enseignant_attitre => 'Class with a regular teacher';
 	@override String get classe_sans_enseignant => 'Class waiting for a teacher';
@@ -34101,6 +34105,10 @@ class _Traductions$ge$eleves$dossier$raisons$en extends Traductions$ge$eleves$do
 	@override String get sousLeMinimum => 'Class below its minimum size';
 	@override String get langueIdentique => 'Same course language';
 	@override String get langueDifferente => 'Different course language';
+	@override String get candidatEnRecrutement => 'Candidate still being recruited: not a teacher yet';
+	@override String get candidatHorsNosEnseignants => 'Not on the teaching team yet';
+	@override String get creneauEnFormation => 'Time slot still forming: the class is not open yet';
+	@override String get langueDeSecours => 'In the student\'s backup language';
 	@override String get langueInconnue => 'Language unknown';
 	@override String get enseignantEnPlace => 'Teacher already in place';
 	@override String get enAttenteEnseignant => 'Waiting for a teacher';
@@ -52555,6 +52563,10 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.age_different' => 'Distant ages',
 			'ge.moteurs.raisons.meme_langue' => 'Same course language',
 			'ge.moteurs.raisons.langue_differente' => 'Different course language',
+			'ge.moteurs.raisons.candidat_en_recrutement' => 'Candidate still being recruited: not a teacher yet',
+			'ge.moteurs.raisons.candidat_hors_nos_enseignants' => 'Not on the teaching team yet',
+			'ge.moteurs.raisons.creneau_en_formation' => 'Time slot still forming: the class is not open yet',
+			'ge.moteurs.raisons.langue_de_secours' => 'In the student\'s backup language',
 			'ge.moteurs.raisons.remplissage' => 'The class fills up well',
 			'ge.moteurs.raisons.enseignant_attitre' => 'Class with a regular teacher',
 			'ge.moteurs.raisons.classe_sans_enseignant' => 'Class waiting for a teacher',
@@ -52570,12 +52582,12 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.genre_incompatible' => 'The class\'s gender does not fit',
 			'ge.moteurs.raisons.type_incompatible' => 'The class\'s audience does not fit',
 			'ge.moteurs.raisons.horaire_impossible' => 'Overlaps an already planned session',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_eloigne' => 'Schedule far from the request',
 			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'The schedule gap changes with the season',
 			'ge.moteurs.raisons.horaire_sans_rapport' => 'No schedule in common with the request',
 			'ge.moteurs.raisons.horaire_par_disponibilites' => 'Based on the declared availability',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.public_different' => 'The class\'s audience is different',
 			'ge.moteurs.raisons.genre_classe_a_regler' => 'The class\'s gender is to be set',
 			'ge.moteurs.raisons.mixite_enfants_fermee' => 'Mixed classes for children are switched off',
@@ -52806,6 +52818,10 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.raisons.sousLeMinimum' => 'Class below its minimum size',
 			'ge.eleves.dossier.raisons.langueIdentique' => 'Same course language',
 			'ge.eleves.dossier.raisons.langueDifferente' => 'Different course language',
+			'ge.eleves.dossier.raisons.candidatEnRecrutement' => 'Candidate still being recruited: not a teacher yet',
+			'ge.eleves.dossier.raisons.candidatHorsNosEnseignants' => 'Not on the teaching team yet',
+			'ge.eleves.dossier.raisons.creneauEnFormation' => 'Time slot still forming: the class is not open yet',
+			'ge.eleves.dossier.raisons.langueDeSecours' => 'In the student\'s backup language',
 			'ge.eleves.dossier.raisons.langueInconnue' => 'Language unknown',
 			'ge.eleves.dossier.raisons.enseignantEnPlace' => 'Teacher already in place',
 			'ge.eleves.dossier.raisons.enAttenteEnseignant' => 'Waiting for a teacher',
@@ -53080,6 +53096,8 @@ extension on TraductionsEn {
 			'nomsDoubles.verif.role.student' => 'Student',
 			'nomsDoubles.verif.role.guardian' => 'Account holder',
 			'nomsDoubles.verif.vue.titre' => 'Names to check',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.vue.intro' => 'These names have a repeated word or were not confirmed by the family. Open the file, then confirm the name or correct it: nothing is corrected on its own.',
 			'nomsDoubles.verif.vue.vide' => 'No name to check.',
 			'nomsDoubles.verif.vue.videDetail' => 'Every name has been checked. The next ones will appear here.',
@@ -53088,8 +53106,6 @@ extension on TraductionsEn {
 			'nomsDoubles.verif.vue.colRole' => 'Role',
 			'nomsDoubles.verif.vue.colMotif' => 'Why',
 			'nomsDoubles.verif.vue.identiteMasquee' => 'Identity hidden',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.verif.dossier.titre' => 'Name to check',
 			'nomsDoubles.verif.dossier.corriger' => 'Correct the name',
 			'nomsDoubles.verif.dossier.confirmer' => 'Confirm the name',
@@ -53594,6 +53610,8 @@ extension on TraductionsEn {
 			'avantSalle.conseils.lumiere' => 'Put the light in front of you, not behind: the teacher sees your face.',
 			'avantSalle.conseils.batterie' => 'Plug in your device, or check its battery, before the class starts.',
 			'avantSalle.conseils.page' => 'Open your page before the time: the class starts sooner.',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.conseils.chaqueJour' => 'Revising a little every day helps more than revising for a long time all at once.',
 			'avantSalle.conseils.voixHaute' => 'Reciting aloud what you revise helps you remember it.',
 			'avantSalle.conseils.deMemoire' => 'Reciting from memory, without looking, helps you remember better than rereading.',
@@ -53602,8 +53620,6 @@ extension on TraductionsEn {
 			'videoSobre.imageNonEnvoyeePartage' => 'To keep the connection light, your picture is not sent while you show a document or the whiteboard. Tap Camera to send it again.',
 			'videoSobre.imageNonEnvoyeeTitreTutoie' => 'Your picture is not sent while sharing',
 			'videoSobre.imageNonEnvoyeePartageTutoie' => 'To keep the connection light, your picture is not sent while you show a document or the whiteboard. Tap Camera to send it again.',
-			_ => null,
-		} ?? switch (path) {
 			'videoSobre.imageNonEnvoyee' => 'Picture not sent',
 			'videoSobre.envoyerImage' => 'Send your picture again',
 			'videoSobre.envoyerImageTutoie' => 'Send your picture again',

@@ -2101,6 +2101,8 @@ void main() {
   // l'issue du serveur est `refuse`. Captures dans
   // docs/current/captures/E2E/LOT1B-MOTEUR/ (CAPTURE_DIR). Noms fictifs.
   group('captures LOT1B-MOTEUR journal', skip: sautSansCapture, () {
+    // Sans le ruban rouge DEBUG du mode test.
+    setUp(masquerRubanDebug);
     for (final (String nom, Size taille) in <(String, Size)>[
       ('390', const Size(390, 844)),
       ('1280', const Size(1280, 800)),

@@ -1313,6 +1313,23 @@ void main() {
           couleur: 0,
         );
 
+    testWidgets('LOT 1-B : sans elevesEnClasse (serveur pas encore a jour), '
+        'la ligne se tait au lieu de dire « aucun en classe »', (tester) async {
+      final FauxFamilles faux = FauxFamilles(
+        familles: <LigneFamille>[ligneAcces('a', 'Ancien', echu: false)],
+      );
+      await monterRecrutement(
+        tester,
+        chemin: '/admin/familles',
+        ecran: (_) => const FamillesPage(),
+        autres: <String>['/admin/familles/:foyerId'],
+        surcharges: _surcharges(familles: faux),
+      );
+      expect(find.byKey(FamillesPage.cleLigne('a')), findsOneWidget);
+      expect(find.textContaining('1 élève'), findsWidgets);
+      expect(find.textContaining('en classe'), findsNothing);
+    });
+
     testWidgets('« Acces echus » : le filtre est visible, retenu depuis '
         'l\'adresse (`?signal=acces_echu`), le serveur recoit le signal et '
         'la liste se reduit ; le relacher rend toute la liste', (tester) async {
@@ -1758,6 +1775,7 @@ void main() {
   // elevesEnClasse et accorde le pluriel. Captures dans
   // docs/current/captures/E2E/LOT1B-MOTEUR/ (CAPTURE_DIR). Noms fictifs.
   group('captures LOT1B-MOTEUR familles', skip: dossierCapture == null, () {
+    setUp(masquerRubanDebug);
     for (final (String nom, double l, double h) in <(String, double, double)>[
       ('390', 390, 844),
       ('1280', 1280, 800),

@@ -19,6 +19,8 @@
 --     (la porte d'affectation le refuse toujours : parite du §8.4 de MOTEURS.md gardee). Sa piece et son plafond
 --     d'heures relevent du recrutement : ils ne s'ajoutent plus en blocages ;
 --   * un candidat hors de « Nos enseignants » porte en plus CANDIDAT_HORS_NOS_ENSEIGNANTS ;
+--   * dans « ne convient pas », les candidats se rangent apres tous les admis (des centaines de candidats ne noient
+--     pas les admis qui ne conviennent pas) ;
 --   * chaque ligne porte `dossier` {etat, pret, nos_enseignants, heures} ; `meta.candidats_a_recevoir` et
 --     `suite.candidats_a_recevoir` disent combien de candidats seraient compatibles une fois admis ;
 --   * un compte de test est ecarte par le point d'appel private.moteur_est_compte_test (faux tant que la marque du
@@ -544,7 +546,8 @@ BEGIN
       '_eligible', pg_catalog.jsonb_array_length(v_bloc) = 0
                    AND CASE WHEN v_mode = 'remplacement' THEN v_rang = 1
                             ELSE (v_res ->> 'score')::numeric >= v_seuil AND (v_res ->> 'completude')::numeric >= v_cmin END,
-      '_nb', pg_catalog.jsonb_array_length(v_bloc), '_r', coalesce(v_rang, 0),
+      -- Un candidat se range APRES tous les admis qui ne conviennent pas (des centaines de candidats ne noient pas la liste).
+      '_nb', pg_catalog.jsonb_array_length(v_bloc) + CASE WHEN v_t.non_recrute THEN 1000 ELSE 0 END, '_r', coalesce(v_rang, 0),
       '_t', pg_catalog.lpad(v_c_n::text, 3, '0') || pg_catalog.lpad(v_c_min::text, 6, '0') || pg_catalog.to_char(v_t.cree_le AT TIME ZONE 'UTC', 'YYYYMMDDHH24MISSUS'),
       '_id', v_t.id::text);
   END LOOP;

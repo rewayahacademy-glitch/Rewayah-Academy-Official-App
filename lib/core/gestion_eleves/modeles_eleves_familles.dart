@@ -262,7 +262,7 @@ class LigneFamille {
     required this.eleves,
     required this.elevesActifs,
     required this.signaux,
-    this.elevesEnClasse = 0,
+    this.elevesEnClasse,
     required this.dette,
     required this.couleur,
     this.langue,
@@ -287,7 +287,9 @@ class LigneFamille {
       secondAdulte: j['secondAdulte'] == true,
       eleves: _i(j['eleves']),
       elevesActifs: _i(j['elevesActifs']),
-      elevesEnClasse: _i(j['elevesEnClasse']),
+      elevesEnClasse: j['elevesEnClasse'] is num
+          ? (j['elevesEnClasse'] as num).toInt()
+          : null,
       signaux: _signaux(j['signaux']),
       dette: j['dette'] == true,
       couleur: _i(j['couleur']),
@@ -323,7 +325,9 @@ class LigneFamille {
 
   /// Nombre d'eleves officiels, non partis, inscrits dans une classe ouverte
   /// (lu tel quel du serveur, lister_familles.elevesEnClasse).
-  final int elevesEnClasse;
+  /// Absent (serveur pas encore a jour) : null, et l'ecran se tait plutot
+  /// que d'afficher « aucun en classe ».
+  final int? elevesEnClasse;
 
   /// Signaux presents dans la famille.
   final List<SignalEleve> signaux;
