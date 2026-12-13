@@ -15384,6 +15384,17 @@ class _Traductions$ge$familles$en extends Traductions$ge$familles$fr {
 	@override late final _Traductions$ge$familles$col$en col = _Traductions$ge$familles$col$en._(_root);
 	@override late final _Traductions$ge$familles$etat$en etat = _Traductions$ge$familles$etat$en._(_root);
 	@override String elevesNombre({required Object n, required Object actifs}) => '${n} students, ${actifs} in a class';
+	@override String elevesCompte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'No students',
+		one: '${n} student',
+		other: '${n} students',
+	);
+	@override String enClasseCompte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'none in a class',
+		one: '${n} in a class',
+		other: '${n} in a class',
+	);
+	@override String elevesEtClasse({required Object eleves, required Object enClasse}) => '${eleves}, ${enClasse}';
 	@override String get secondAdulte => 'Second adult';
 	@override String get dette => 'Debt';
 	@override String get sansResponsable => 'No owner';
@@ -35097,6 +35108,20 @@ class _Traductions$ge$eleves$dossier$journal$gestes$en extends Traductions$ge$el
 	@override String get ajouterEnfantFamille => 'Child added to the family';
 	@override String get rattacherEnfantFamille => 'Child attached to a family';
 	@override String get changerTypeEleve => 'Type changed: child or adult';
+	@override String get ajouterEleveGroupe => 'Added to a class';
+	@override String get deplacerMembreClasse => 'Class changed';
+	@override String get pauseExceptionAccorder => 'Exceptional break granted';
+	@override String get pauseDecider => 'Break request answered';
+	@override String get pauseExceptionTerminer => 'Exceptional break ended';
+	@override String get donnerNiveauClasse => 'Class stage chosen';
+	@override String get definirMonWhatsapp => 'WhatsApp number changed';
+	@override String get choisirCarteVitrine => 'Time chosen by the family';
+	@override String get corrigerNom => 'Name corrected';
+	@override String get retirerProfilDouble => 'Duplicate profile removed';
+	@override String get renseignerGenreEleve => 'Gender filled in';
+	@override String get prendreEnCharge => 'File taken in charge';
+	@override String get inviterVitrine => 'Times sent to the family';
+	@override String get contacterFamille => 'Family contacted';
 	@override String get autre => 'Other action';
 }
 
@@ -52727,6 +52752,20 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.journal.gestes.ajouterEnfantFamille' => 'Child added to the family',
 			'ge.eleves.dossier.journal.gestes.rattacherEnfantFamille' => 'Child attached to a family',
 			'ge.eleves.dossier.journal.gestes.changerTypeEleve' => 'Type changed: child or adult',
+			'ge.eleves.dossier.journal.gestes.ajouterEleveGroupe' => 'Added to a class',
+			'ge.eleves.dossier.journal.gestes.deplacerMembreClasse' => 'Class changed',
+			'ge.eleves.dossier.journal.gestes.pauseExceptionAccorder' => 'Exceptional break granted',
+			'ge.eleves.dossier.journal.gestes.pauseDecider' => 'Break request answered',
+			'ge.eleves.dossier.journal.gestes.pauseExceptionTerminer' => 'Exceptional break ended',
+			'ge.eleves.dossier.journal.gestes.donnerNiveauClasse' => 'Class stage chosen',
+			'ge.eleves.dossier.journal.gestes.definirMonWhatsapp' => 'WhatsApp number changed',
+			'ge.eleves.dossier.journal.gestes.choisirCarteVitrine' => 'Time chosen by the family',
+			'ge.eleves.dossier.journal.gestes.corrigerNom' => 'Name corrected',
+			'ge.eleves.dossier.journal.gestes.retirerProfilDouble' => 'Duplicate profile removed',
+			'ge.eleves.dossier.journal.gestes.renseignerGenreEleve' => 'Gender filled in',
+			'ge.eleves.dossier.journal.gestes.prendreEnCharge' => 'File taken in charge',
+			'ge.eleves.dossier.journal.gestes.inviterVitrine' => 'Times sent to the family',
+			'ge.eleves.dossier.journal.gestes.contacterFamille' => 'Family contacted',
 			'ge.eleves.dossier.journal.gestes.autre' => 'Other action',
 			'ge.eleves.dossier.ecrire.action' => 'Write an e-mail',
 			'ge.eleves.dossier.ecrire.titre' => ({required Object nom}) => 'Write an e-mail to ${nom}',
@@ -52931,6 +52970,9 @@ extension on TraductionsEn {
 			'ge.familles.etat.refusee' => 'Declined',
 			'ge.familles.etat.inscriptionInterrompue' => 'Sign-up interrupted',
 			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => '${n} students, ${actifs} in a class',
+			'ge.familles.elevesCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No students', one: '${n} student', other: '${n} students', ), 
+			'ge.familles.enClasseCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'none in a class', one: '${n} in a class', other: '${n} in a class', ), 
+			'ge.familles.elevesEtClasse' => ({required Object eleves, required Object enClasse}) => '${eleves}, ${enClasse}',
 			'ge.familles.secondAdulte' => 'Second adult',
 			'ge.familles.dette' => 'Debt',
 			'ge.familles.sansResponsable' => 'No owner',
@@ -53042,6 +53084,8 @@ extension on TraductionsEn {
 			'nomsDoubles.verif.vue.colMotif' => 'Why',
 			'nomsDoubles.verif.vue.identiteMasquee' => 'Identity hidden',
 			'nomsDoubles.verif.dossier.titre' => 'Name to check',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.dossier.corriger' => 'Correct the name',
 			'nomsDoubles.verif.dossier.confirmer' => 'Confirm the name',
 			'nomsDoubles.verif.dossier.titreFeuille' => 'Correct the name',
@@ -53059,8 +53103,6 @@ extension on TraductionsEn {
 			'vitrine.publicGarcons' => 'Boys',
 			'vitrine.publicFilles' => 'Girls',
 			'vitrine.publicHommes' => 'Men',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.publicMixte' => 'Mixed class',
 			'vitrine.classeOuverte' => 'Open class, with its teacher',
 			'vitrine.classeOuverteF' => 'Open class, with its teacher',
@@ -53556,6 +53598,8 @@ extension on TraductionsEn {
 			'videoSobre.imageNonEnvoyeeTitreTutoie' => 'Your picture is not sent while sharing',
 			'videoSobre.imageNonEnvoyeePartageTutoie' => 'To keep the connection light, your picture is not sent while you show a document or the whiteboard. Tap Camera to send it again.',
 			'videoSobre.imageNonEnvoyee' => 'Picture not sent',
+			_ => null,
+		} ?? switch (path) {
 			'videoSobre.envoyerImage' => 'Send your picture again',
 			'videoSobre.envoyerImageTutoie' => 'Send your picture again',
 			'videoSobre.imageARenvoyerTitre' => 'Your picture is not being sent',
@@ -53573,8 +53617,6 @@ extension on TraductionsEn {
 			'nosEnseignants.filtres.hommes' => 'Men',
 			'nosEnseignants.filtres.langue' => 'Language',
 			'nosEnseignants.filtres.toutesLangues' => 'All languages',
-			_ => null,
-		} ?? switch (path) {
 			'nosEnseignants.filtres.pays' => 'Country',
 			'nosEnseignants.filtres.tousPays' => 'All countries',
 			'nosEnseignants.statut.academie' => 'Academy teacher',

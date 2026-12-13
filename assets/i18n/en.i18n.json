@@ -20739,6 +20739,20 @@
             "ajouterEnfantFamille": "Child added to the family",
             "rattacherEnfantFamille": "Child attached to a family",
             "changerTypeEleve": "Type changed: child or adult",
+            "ajouterEleveGroupe": "Added to a class",
+            "deplacerMembreClasse": "Class changed",
+            "pauseExceptionAccorder": "Exceptional break granted",
+            "pauseDecider": "Break request answered",
+            "pauseExceptionTerminer": "Exceptional break ended",
+            "donnerNiveauClasse": "Class stage chosen",
+            "definirMonWhatsapp": "WhatsApp number changed",
+            "choisirCarteVitrine": "Time chosen by the family",
+            "corrigerNom": "Name corrected",
+            "retirerProfilDouble": "Duplicate profile removed",
+            "renseignerGenreEleve": "Gender filled in",
+            "prendreEnCharge": "File taken in charge",
+            "inviterVitrine": "Times sent to the family",
+            "contacterFamille": "Family contacted",
             "autre": "Other action"
           }
         },
@@ -20992,6 +21006,17 @@
         "inscriptionInterrompue": "Sign-up interrupted"
       },
       "elevesNombre": "{n} students, {actifs} in a class",
+      "elevesCompte(plural, param=n)": {
+        "zero": "No students",
+        "one": "{n} student",
+        "other": "{n} students"
+      },
+      "enClasseCompte(plural, param=n)": {
+        "zero": "none in a class",
+        "one": "{n} in a class",
+        "other": "{n} in a class"
+      },
+      "elevesEtClasse": "{eleves}, {enClasse}",
       "secondAdulte": "Second adult",
       "dette": "Debt",
       "sansResponsable": "No owner",

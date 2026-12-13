@@ -32239,6 +32239,23 @@ class Traductions$ge$familles$fr {
 	/// fr: '{n} élèves, {actifs} en classe'
 	String elevesNombre({required Object n, required Object actifs}) => '${n} élèves, ${actifs} en classe';
 
+	/// fr: '(zero) {Aucun élève} (one) {{n} élève} (other) {{n} élèves}'
+	String elevesCompte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		zero: 'Aucun élève',
+		one: '${n} élève',
+		other: '${n} élèves',
+	);
+
+	/// fr: '(zero) {aucun en classe} (one) {{n} en classe} (other) {{n} en classe}'
+	String enClasseCompte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		zero: 'aucun en classe',
+		one: '${n} en classe',
+		other: '${n} en classe',
+	);
+
+	/// fr: '{eleves}, {enClasse}'
+	String elevesEtClasse({required Object eleves, required Object enClasse}) => '${eleves}, ${enClasse}';
+
 	/// fr: 'Second adulte'
 	String get secondAdulte => 'Second adulte';
 
@@ -69932,6 +69949,48 @@ class Traductions$ge$eleves$dossier$journal$gestes$fr {
 	/// fr: 'Type changé : enfant ou adulte'
 	String get changerTypeEleve => 'Type changé : enfant ou adulte';
 
+	/// fr: 'Ajout à une classe'
+	String get ajouterEleveGroupe => 'Ajout à une classe';
+
+	/// fr: 'Changement de classe'
+	String get deplacerMembreClasse => 'Changement de classe';
+
+	/// fr: 'Pause exceptionnelle accordée'
+	String get pauseExceptionAccorder => 'Pause exceptionnelle accordée';
+
+	/// fr: 'Demande de pause traitée'
+	String get pauseDecider => 'Demande de pause traitée';
+
+	/// fr: 'Pause exceptionnelle terminée'
+	String get pauseExceptionTerminer => 'Pause exceptionnelle terminée';
+
+	/// fr: 'Étape de la classe choisie'
+	String get donnerNiveauClasse => 'Étape de la classe choisie';
+
+	/// fr: 'Numéro WhatsApp modifié'
+	String get definirMonWhatsapp => 'Numéro WhatsApp modifié';
+
+	/// fr: 'Horaire choisi par la famille'
+	String get choisirCarteVitrine => 'Horaire choisi par la famille';
+
+	/// fr: 'Nom corrigé'
+	String get corrigerNom => 'Nom corrigé';
+
+	/// fr: 'Profil en double retiré'
+	String get retirerProfilDouble => 'Profil en double retiré';
+
+	/// fr: 'Genre renseigné'
+	String get renseignerGenreEleve => 'Genre renseigné';
+
+	/// fr: 'Dossier pris en charge'
+	String get prendreEnCharge => 'Dossier pris en charge';
+
+	/// fr: 'Horaires envoyés à la famille'
+	String get inviterVitrine => 'Horaires envoyés à la famille';
+
+	/// fr: 'Famille contactée'
+	String get contacterFamille => 'Famille contactée';
+
 	/// fr: 'Autre geste'
 	String get autre => 'Autre geste';
 }
@@ -87997,6 +88056,20 @@ extension on Traductions {
 			'ge.eleves.dossier.journal.gestes.ajouterEnfantFamille' => 'Enfant ajouté à la famille',
 			'ge.eleves.dossier.journal.gestes.rattacherEnfantFamille' => 'Enfant rattaché à une famille',
 			'ge.eleves.dossier.journal.gestes.changerTypeEleve' => 'Type changé : enfant ou adulte',
+			'ge.eleves.dossier.journal.gestes.ajouterEleveGroupe' => 'Ajout à une classe',
+			'ge.eleves.dossier.journal.gestes.deplacerMembreClasse' => 'Changement de classe',
+			'ge.eleves.dossier.journal.gestes.pauseExceptionAccorder' => 'Pause exceptionnelle accordée',
+			'ge.eleves.dossier.journal.gestes.pauseDecider' => 'Demande de pause traitée',
+			'ge.eleves.dossier.journal.gestes.pauseExceptionTerminer' => 'Pause exceptionnelle terminée',
+			'ge.eleves.dossier.journal.gestes.donnerNiveauClasse' => 'Étape de la classe choisie',
+			'ge.eleves.dossier.journal.gestes.definirMonWhatsapp' => 'Numéro WhatsApp modifié',
+			'ge.eleves.dossier.journal.gestes.choisirCarteVitrine' => 'Horaire choisi par la famille',
+			'ge.eleves.dossier.journal.gestes.corrigerNom' => 'Nom corrigé',
+			'ge.eleves.dossier.journal.gestes.retirerProfilDouble' => 'Profil en double retiré',
+			'ge.eleves.dossier.journal.gestes.renseignerGenreEleve' => 'Genre renseigné',
+			'ge.eleves.dossier.journal.gestes.prendreEnCharge' => 'Dossier pris en charge',
+			'ge.eleves.dossier.journal.gestes.inviterVitrine' => 'Horaires envoyés à la famille',
+			'ge.eleves.dossier.journal.gestes.contacterFamille' => 'Famille contactée',
 			'ge.eleves.dossier.journal.gestes.autre' => 'Autre geste',
 			'ge.eleves.dossier.ecrire.action' => 'Écrire un e-mail',
 			'ge.eleves.dossier.ecrire.titre' => ({required Object nom}) => 'Écrire un e-mail à ${nom}',
@@ -88201,6 +88274,9 @@ extension on Traductions {
 			'ge.familles.etat.refusee' => 'Refusée',
 			'ge.familles.etat.inscriptionInterrompue' => 'Inscription interrompue',
 			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => '${n} élèves, ${actifs} en classe',
+			'ge.familles.elevesCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun élève', one: '${n} élève', other: '${n} élèves', ), 
+			'ge.familles.enClasseCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'aucun en classe', one: '${n} en classe', other: '${n} en classe', ), 
+			'ge.familles.elevesEtClasse' => ({required Object eleves, required Object enClasse}) => '${eleves}, ${enClasse}',
 			'ge.familles.secondAdulte' => 'Second adulte',
 			'ge.familles.dette' => 'Dette',
 			'ge.familles.sansResponsable' => 'Aucun responsable',
@@ -88312,6 +88388,8 @@ extension on Traductions {
 			'nomsDoubles.verif.vue.colMotif' => 'Pourquoi',
 			'nomsDoubles.verif.vue.identiteMasquee' => 'Identité masquée',
 			'nomsDoubles.verif.dossier.titre' => 'Nom à vérifier',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.dossier.corriger' => 'Corriger le nom',
 			'nomsDoubles.verif.dossier.confirmer' => 'Confirmer le nom',
 			'nomsDoubles.verif.dossier.titreFeuille' => 'Corriger le nom',
@@ -88329,8 +88407,6 @@ extension on Traductions {
 			'vitrine.publicGarcons' => 'Garçons',
 			'vitrine.publicFilles' => 'Filles',
 			'vitrine.publicHommes' => 'Hommes',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.publicMixte' => 'Classe mixte',
 			'vitrine.classeOuverte' => 'Classe ouverte, avec son enseignant',
 			'vitrine.classeOuverteF' => 'Classe ouverte, avec son enseignante',
@@ -88826,6 +88902,8 @@ extension on Traductions {
 			'videoSobre.imageNonEnvoyeeTitreTutoie' => 'Ton image n\'est pas envoyée pendant le partage',
 			'videoSobre.imageNonEnvoyeePartageTutoie' => 'Pour garder une connexion légère, ton image n\'est pas envoyée quand tu montres un document ou le tableau. Touche Caméra pour l\'envoyer de nouveau.',
 			'videoSobre.imageNonEnvoyee' => 'Image non envoyée',
+			_ => null,
+		} ?? switch (path) {
 			'videoSobre.envoyerImage' => 'Envoyer de nouveau votre image',
 			'videoSobre.envoyerImageTutoie' => 'Envoyer de nouveau ton image',
 			'videoSobre.imageARenvoyerTitre' => 'Votre image n\'est pas envoyée',
@@ -88843,8 +88921,6 @@ extension on Traductions {
 			'nosEnseignants.filtres.hommes' => 'Hommes',
 			'nosEnseignants.filtres.langue' => 'Langue',
 			'nosEnseignants.filtres.toutesLangues' => 'Toutes les langues',
-			_ => null,
-		} ?? switch (path) {
 			'nosEnseignants.filtres.pays' => 'Pays',
 			'nosEnseignants.filtres.tousPays' => 'Tous les pays',
 			'nosEnseignants.statut.academie' => 'Enseignant de l\'académie',

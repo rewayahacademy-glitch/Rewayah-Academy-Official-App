@@ -1,0 +1,39 @@
+# LOT 1-B : moteur, journal, compteurs, phrase d'état (13/12/2026)
+
+Branche `claude/lot1b-moteur-1213`. Plage de migrations `20261213350000` à `20261213399999`. Inventaire :
+`INVENTAIRE-ACTIONS-2026-12-13.md`, lignes 3 à 8, 16, 25 à 28, 64, 65, 70, 73, 84. Rien n'est installé en production ;
+aucune donnée de production n'est corrigée (lectures seules, nombres seulement).
+
+## Ce qui est faux, non prouvé ou bloqué
+
+1. **Rien n'est prouvé en production** : tout est testé sur un Postgres nu (stub + 723 migrations + scénarios).
+2. **Ligne 3 (tests exclus)** : la marque des comptes de test du lot 1-A n'est pas dans `main`. Le moteur lit un point
+   d'appel, `private.moteur_est_compte_test(uuid)`, qui rend toujours faux. Le lot 1-A doit le remplacer (une ligne).
+3. **Ligne 16 (phrase d'état)** : le serveur rend `etat` {phase, depuis, jusqua, classe, departPrevu} dans
+   `dossier_eleve`, `lister_eleves`, `lire_famille` ; **aucun écran ne la lit encore** (lot 3).
+4. **Ligne 27 touche la vitrine** : un créneau publié compte maintenant ceux qui l'attendent. Les blocages fratrie et
+   tranche d'âge valent aussi côté famille (une carte peut disparaître de la vitrine) ; le score des cartes, lui, ne
+   change pas (critères âge et remplissage réservés à la direction). Zone voisine du lot 1-A : à relire ensemble.
+5. **Ligne 28 côté famille** : la langue de secours reste écartée de la vitrine (réglage
+   `moteur.classes.langue_secours_famille`, faux). L'allumer est une décision du directeur.
+6. **Ligne 6** : `20261213352100` recopie la langue de cours depuis la demande dans les fiches vides : 0 ligne en
+   production le 13/12, mais c'est une écriture sur des fiches de personnes ; à installer seulement avec l'accord du
+   directeur (ou à sauter : le déclencheur suffit pour les nouvelles demandes).
+7. **Lignes 8, 64, 65, 73 : causes non toutes prouvables.** Les diagnostics comptent ; ils ne corrigent rien. La base
+   ne garde aucune trace de « l'ouverture des horaires » : pour les admis sans classe, seule l'absence de demande est
+   mesurable.
+8. **Scénario hors CI** : `scenarios_lot1b_moteur.sql` n'est pas nommé dans `.github/workflows/ci.yml` (zone interdite).
+9. Clé `ge.familles.elevesNombre` gardée (ajout seulement) mais plus lue.
+
+## Fait
+
+| Ligne | Fichier | Preuve (scénario) |
+| :--- | :--- | :--- |
+| 25, 26, 70 | `20261213351000_lot1b_moteur_enseignants.sql` : candidats lus une fois (dernière réponse, heures dédoublonnées, langues, genre, publics), état du dossier, jamais conseillés ni prêts | E1 à E4 |
+| 3 | `20261213350000_lot1b_reglages_moteur.sql` : réglages, point d'appel des comptes de test | E5, M1 |
+| 6 | `20261213352000_lot1b_langue_cours.sql` (+ `352100`, recopie) | L1, C3 |
+| 27, 28 | `20261213353000_lot1b_moteur_classes.sql` | C1 à C4 |
+| 4 | `20261213354000_lot1b_familles_compteurs.sql`, `familles_page.dart`, clés pluriel fr/en/ar | F1, test Flutter |
+| 16 | `20261213355000_lot1b_etat_eleve.sql` | S1 |
+| 5, 84 | `20261213356000_lot1b_journal_gestes.sql`, `section_journal_dossier.dart` (seule `issue = refuse` dit « refusé ») | J1 à J5, test Flutter |
+| 7, 8, 64, 65, 73 | `20261213357000_lot1b_diagnostics.sql` : `public.diagnostics_eleves_direction()` (capacité `eleves.voir`) | D1 |

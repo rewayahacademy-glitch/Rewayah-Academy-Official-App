@@ -15968,6 +15968,23 @@ class _Traductions$ge$familles$ar extends Traductions$ge$familles$fr {
 	@override late final _Traductions$ge$familles$col$ar col = _Traductions$ge$familles$col$ar._(_root);
 	@override late final _Traductions$ge$familles$etat$ar etat = _Traductions$ge$familles$etat$ar._(_root);
 	@override String elevesNombre({required Object n, required Object actifs}) => 'الطلاب: ⁨${n}⁩، في فصل: ⁨${actifs}⁩';
+	@override String elevesCompte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا طلاب',
+		one: 'طالب واحد',
+		two: 'طالبان',
+		few: '⁨${n}⁩ طلاب',
+		many: '⁨${n}⁩ طالبًا',
+		other: '⁨${n}⁩ طالب',
+	);
+	@override String enClasseCompte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا أحد في فصل',
+		one: 'في فصل: ⁨${n}⁩',
+		two: 'في فصل: ⁨${n}⁩',
+		few: 'في فصل: ⁨${n}⁩',
+		many: 'في فصل: ⁨${n}⁩',
+		other: 'في فصل: ⁨${n}⁩',
+	);
+	@override String elevesEtClasse({required Object eleves, required Object enClasse}) => '⁨${eleves}⁩، ⁨${enClasse}⁩';
 	@override String get secondAdulte => 'بالغ ثان';
 	@override String get dette => 'دين';
 	@override String get sansResponsable => 'بلا مسؤول';
@@ -36263,6 +36280,20 @@ class _Traductions$ge$eleves$dossier$journal$gestes$ar extends Traductions$ge$el
 	@override String get ajouterEnfantFamille => 'إضافة طفل إلى العائلة';
 	@override String get rattacherEnfantFamille => 'ربط طفل بعائلة';
 	@override String get changerTypeEleve => 'تغيير النوع: طفل أو بالغ';
+	@override String get ajouterEleveGroupe => 'إضافة إلى حلقة';
+	@override String get deplacerMembreClasse => 'تغيير الحلقة';
+	@override String get pauseExceptionAccorder => 'منح توقف استثنائي';
+	@override String get pauseDecider => 'الرد على طلب توقف';
+	@override String get pauseExceptionTerminer => 'إنهاء توقف استثنائي';
+	@override String get donnerNiveauClasse => 'اختيار مرحلة الحلقة';
+	@override String get definirMonWhatsapp => 'تغيير رقم واتساب';
+	@override String get choisirCarteVitrine => 'اختيار العائلة للموعد';
+	@override String get corrigerNom => 'تصحيح الاسم';
+	@override String get retirerProfilDouble => 'إزالة ملف مكرر';
+	@override String get renseignerGenreEleve => 'تحديد الجنس';
+	@override String get prendreEnCharge => 'تولّي الملف';
+	@override String get inviterVitrine => 'إرسال المواعيد إلى العائلة';
+	@override String get contacterFamille => 'التواصل مع العائلة';
 	@override String get autre => 'إجراء آخر';
 }
 
@@ -53893,6 +53924,20 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.journal.gestes.ajouterEnfantFamille' => 'إضافة طفل إلى العائلة',
 			'ge.eleves.dossier.journal.gestes.rattacherEnfantFamille' => 'ربط طفل بعائلة',
 			'ge.eleves.dossier.journal.gestes.changerTypeEleve' => 'تغيير النوع: طفل أو بالغ',
+			'ge.eleves.dossier.journal.gestes.ajouterEleveGroupe' => 'إضافة إلى حلقة',
+			'ge.eleves.dossier.journal.gestes.deplacerMembreClasse' => 'تغيير الحلقة',
+			'ge.eleves.dossier.journal.gestes.pauseExceptionAccorder' => 'منح توقف استثنائي',
+			'ge.eleves.dossier.journal.gestes.pauseDecider' => 'الرد على طلب توقف',
+			'ge.eleves.dossier.journal.gestes.pauseExceptionTerminer' => 'إنهاء توقف استثنائي',
+			'ge.eleves.dossier.journal.gestes.donnerNiveauClasse' => 'اختيار مرحلة الحلقة',
+			'ge.eleves.dossier.journal.gestes.definirMonWhatsapp' => 'تغيير رقم واتساب',
+			'ge.eleves.dossier.journal.gestes.choisirCarteVitrine' => 'اختيار العائلة للموعد',
+			'ge.eleves.dossier.journal.gestes.corrigerNom' => 'تصحيح الاسم',
+			'ge.eleves.dossier.journal.gestes.retirerProfilDouble' => 'إزالة ملف مكرر',
+			'ge.eleves.dossier.journal.gestes.renseignerGenreEleve' => 'تحديد الجنس',
+			'ge.eleves.dossier.journal.gestes.prendreEnCharge' => 'تولّي الملف',
+			'ge.eleves.dossier.journal.gestes.inviterVitrine' => 'إرسال المواعيد إلى العائلة',
+			'ge.eleves.dossier.journal.gestes.contacterFamille' => 'التواصل مع العائلة',
 			'ge.eleves.dossier.journal.gestes.autre' => 'إجراء آخر',
 			'ge.eleves.dossier.ecrire.action' => 'كتابة بريد إلكتروني',
 			'ge.eleves.dossier.ecrire.titre' => ({required Object nom}) => 'كتابة بريد إلكتروني إلى ⁨${nom}⁩',
@@ -54097,6 +54142,9 @@ extension on TraductionsAr {
 			'ge.familles.etat.refusee' => 'مرفوضة',
 			'ge.familles.etat.inscriptionInterrompue' => 'تسجيل متوقف',
 			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => 'الطلاب: ⁨${n}⁩، في فصل: ⁨${actifs}⁩',
+			'ge.familles.elevesCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا طلاب', one: 'طالب واحد', two: 'طالبان', few: '⁨${n}⁩ طلاب', many: '⁨${n}⁩ طالبًا', other: '⁨${n}⁩ طالب', ), 
+			'ge.familles.enClasseCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا أحد في فصل', one: 'في فصل: ⁨${n}⁩', two: 'في فصل: ⁨${n}⁩', few: 'في فصل: ⁨${n}⁩', many: 'في فصل: ⁨${n}⁩', other: 'في فصل: ⁨${n}⁩', ), 
+			'ge.familles.elevesEtClasse' => ({required Object eleves, required Object enClasse}) => '⁨${eleves}⁩، ⁨${enClasse}⁩',
 			'ge.familles.secondAdulte' => 'بالغ ثان',
 			'ge.familles.dette' => 'دين',
 			'ge.familles.sansResponsable' => 'بلا مسؤول',
@@ -54208,6 +54256,8 @@ extension on TraductionsAr {
 			'nomsDoubles.verif.vue.colMotif' => 'السبب',
 			'nomsDoubles.verif.vue.identiteMasquee' => 'الهوية مخفية',
 			'nomsDoubles.verif.dossier.titre' => 'اسم يحتاج إلى مراجعة',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.dossier.corriger' => 'تصحيح الاسم',
 			'nomsDoubles.verif.dossier.confirmer' => 'تأكيد الاسم',
 			'nomsDoubles.verif.dossier.titreFeuille' => 'تصحيح الاسم',
@@ -54225,8 +54275,6 @@ extension on TraductionsAr {
 			'vitrine.publicGarcons' => 'أولاد',
 			'vitrine.publicFilles' => 'بنات',
 			'vitrine.publicHommes' => 'رجال',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.publicMixte' => 'فصل مختلط',
 			'vitrine.classeOuverte' => 'فصل مفتوح مع معلّمه',
 			'vitrine.classeOuverteF' => 'فصل مفتوح مع معلّمته',
@@ -54722,6 +54770,8 @@ extension on TraductionsAr {
 			'videoSobre.imageNonEnvoyeeTitreTutoie' => 'صورتك لا تُرسَل أثناء المشاركة',
 			'videoSobre.imageNonEnvoyeePartageTutoie' => 'للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.',
 			'videoSobre.imageNonEnvoyee' => 'الصورة لا تُرسَل',
+			_ => null,
+		} ?? switch (path) {
 			'videoSobre.envoyerImage' => 'أرسل صورتك من جديد',
 			'videoSobre.envoyerImageTutoie' => 'أرسل صورتك من جديد',
 			'videoSobre.imageARenvoyerTitre' => 'صورتك لا تُرسَل',
@@ -54739,8 +54789,6 @@ extension on TraductionsAr {
 			'nosEnseignants.filtres.hommes' => 'رجال',
 			'nosEnseignants.filtres.langue' => 'اللغة',
 			'nosEnseignants.filtres.toutesLangues' => 'كل اللغات',
-			_ => null,
-		} ?? switch (path) {
 			'nosEnseignants.filtres.pays' => 'البلد',
 			'nosEnseignants.filtres.tousPays' => 'كل البلدان',
 			'nosEnseignants.statut.academie' => 'معلّم في الأكاديمية',

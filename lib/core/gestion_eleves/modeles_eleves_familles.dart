@@ -207,6 +207,7 @@ class LigneJournal {
     required this.par,
     required this.parAgent,
     required this.code,
+    this.issue = 'fait',
     this.cible,
   });
 
@@ -218,6 +219,7 @@ class LigneJournal {
     parAgent: j['parAgent'] == true,
     cible: _s(j['cible']),
     code: _s(j['code']) ?? '',
+    issue: _s(j['issue']) ?? 'fait',
   );
 
   /// Quand.
@@ -235,8 +237,16 @@ class LigneJournal {
   /// Sur quoi.
   final String? cible;
 
-  /// Le code de l'issue.
+  /// Le code de l'issue (le motif du refus quand [issue] vaut `refuse`, le
+  /// detail du geste sinon : `demande_envoyee`, `pause_acceptee`...).
   final String code;
+
+  /// L'issue du geste, `fait` ou `refuse` (ge_journal.issue). Seule l'issue
+  /// dit qu'un geste a ete refuse ; le code n'est qu'un detail.
+  final String issue;
+
+  /// Vrai si le geste a ete refuse.
+  bool get refuse => issue == 'refuse';
 }
 
 /// Une ligne de la liste Familles.
@@ -252,6 +262,7 @@ class LigneFamille {
     required this.eleves,
     required this.elevesActifs,
     required this.signaux,
+    this.elevesEnClasse = 0,
     required this.dette,
     required this.couleur,
     this.langue,
@@ -276,6 +287,7 @@ class LigneFamille {
       secondAdulte: j['secondAdulte'] == true,
       eleves: _i(j['eleves']),
       elevesActifs: _i(j['elevesActifs']),
+      elevesEnClasse: _i(j['elevesEnClasse']),
       signaux: _signaux(j['signaux']),
       dette: j['dette'] == true,
       couleur: _i(j['couleur']),
@@ -308,6 +320,10 @@ class LigneFamille {
 
   /// Nombre d'eleves actifs.
   final int elevesActifs;
+
+  /// Nombre d'eleves officiels, non partis, inscrits dans une classe ouverte
+  /// (lu tel quel du serveur, lister_familles.elevesEnClasse).
+  final int elevesEnClasse;
 
   /// Signaux presents dans la famille.
   final List<SignalEleve> signaux;

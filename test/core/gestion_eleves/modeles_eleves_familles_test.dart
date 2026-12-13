@@ -99,4 +99,42 @@ void main() {
     expect(f.enfants.single.signaux, <SignalEleve>[SignalEleve.photoManquante]);
     expect(Famille.depuisJson(null), isNull);
   });
+
+  test('LOT 1-B : le journal lit l\'issue ; seule l\'issue dit un refus', () {
+    final LigneJournal fait = LigneJournal.depuisJson(<String, dynamic>{
+      'geste': 'choisir_carte_vitrine',
+      'issue': 'fait',
+      'code': 'demande_envoyee',
+    });
+    final LigneJournal refuse = LigneJournal.depuisJson(<String, dynamic>{
+      'geste': 'placer_eleve',
+      'issue': 'refuse',
+      'code': 'classe_pleine',
+    });
+    final LigneJournal ancien = LigneJournal.depuisJson(<String, dynamic>{
+      'geste': 'placer_eleve',
+      'code': 'fait',
+    });
+    expect(fait.refuse, isFalse);
+    expect(refuse.refuse, isTrue);
+    expect(ancien.issue, 'fait');
+    expect(ancien.refuse, isFalse);
+  });
+
+  test('LOT 1-B : une famille lit elevesEnClasse (0 sans la cle)', () {
+    final LigneFamille avec = LigneFamille.depuisJson(<String, dynamic>{
+      'id': 'f',
+      'eleves': 3,
+      'elevesActifs': 3,
+      'elevesEnClasse': 1,
+    });
+    final LigneFamille sans = LigneFamille.depuisJson(<String, dynamic>{
+      'id': 'g',
+      'eleves': 2,
+      'elevesActifs': 2,
+    });
+    expect(avec.elevesEnClasse, 1);
+    expect(avec.elevesActifs, 3);
+    expect(sans.elevesEnClasse, 0);
+  });
 }

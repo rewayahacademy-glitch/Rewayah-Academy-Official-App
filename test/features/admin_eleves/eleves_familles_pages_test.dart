@@ -134,8 +134,9 @@ List<LigneFamille> _familles() => <LigneFamille>[
       titulairePrenom: 'Karim',
       titulaireNom: _noms[i],
       secondAdulte: i.isEven,
-      eleves: 3,
+      eleves: i == 4 ? 1 : 3,
       elevesActifs: 2,
+      elevesEnClasse: i == 4 ? 0 : 1,
       signaux: i == 1 ? <SignalEleve>[SignalEleve.paiementRetard] : const [],
       titulaireId: 'tit$i',
       dette: i == 1,
@@ -1278,6 +1279,14 @@ void main() {
       expect(find.text('Karim Diop'), findsWidgets);
       expect(find.text('Leila B.'), findsOneWidget);
       expect(find.text(f.etat.activeSignal), findsWidgets);
+    });
+
+    testWidgets('LOT 1-B (ligne 4) : « en classe » lit elevesEnClasse, '
+        'jamais les eleves actifs, et le pluriel est accorde', (tester) async {
+      await monter(tester);
+      expect(find.text('3 élèves, 1 en classe'), findsWidgets);
+      expect(find.text('1 élève, aucun en classe'), findsWidgets);
+      expect(find.textContaining('2 en classe'), findsNothing);
     });
 
     testWidgets('une ligne ouvre la famille', (tester) async {

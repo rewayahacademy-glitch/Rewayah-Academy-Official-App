@@ -1184,13 +1184,33 @@ void main() {
                 par: '',
                 parAgent: true,
                 code: 'classe_pleine',
+                issue: 'refuse',
+              ),
+              // LOT 1-B (ligne 5) : un code de detail sur un geste fait n'est
+              // jamais montre comme un refus.
+              LigneJournal(
+                le: DateTime(2026, 11, 23, 10),
+                geste: 'choisir_carte_vitrine',
+                par: 'Sofia B.',
+                parAgent: false,
+                code: 'demande_envoyee',
+              ),
+              LigneJournal(
+                le: DateTime(2026, 11, 22, 10),
+                geste: 'pause_decider',
+                par: 'Sofia B.',
+                parAgent: false,
+                code: 'pause_refusee',
               ),
             ],
           ),
         );
         expect(find.byKey(SectionJournalDossier.cle), findsOneWidget);
         expect(find.text('Placement dans une classe'), findsNWidgets(2));
-        expect(find.textContaining('Sofia B.'), findsOneWidget);
+        expect(find.text('Horaire choisi par la famille'), findsOneWidget);
+        expect(find.text('Demande de pause traitée'), findsOneWidget);
+        expect(find.textContaining('refusé'), findsOneWidget);
+        expect(find.textContaining('Sofia B.'), findsNWidgets(3));
         expect(find.textContaining('par l\'assistant IA'), findsOneWidget);
         expect(
           find.textContaining(
