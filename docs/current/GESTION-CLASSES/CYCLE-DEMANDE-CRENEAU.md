@@ -28,7 +28,7 @@ notifications, la capacité, le paiement. Un lot qui n'en couvre qu'un bout dit 
 | État | Qui le pose | Ce que voit la famille (accueil) | Ce que voit la direction |
 | :--- | :--- | :--- | :--- |
 | Envoyée | la famille | « Demande reçue » | nouvelle, compteur rouge, minuteur d'attente |
-| Prise en charge | la direction (ouvrir la demande suffit) | « La direction étudie votre demande » | qui l'a prise, depuis quand |
+| Prise en charge | la direction, par le bouton « Prendre en charge » (directeur, 13/12/2026 : ouvrir la demande ne la prend plus en charge, `CONTRAT-COMPORTEMENT-2026-12-13.md` §1) | « La direction étudie votre demande » | qui l'a prise, depuis quand |
 | Regroupée | le serveur (même triplet, même heure, même public, même langue) | inchangé | dans « Par créneau », avec les autres demandes du même créneau |
 | Classe à ouvrir | le serveur (seuil d'ouverture atteint) | « Assez de familles : la classe se prépare » | alerte « la classe peut ouvrir » |
 | Enseignant proposé → entretien → affecté | la direction (liste « Entretiens à faire en premier », OF-S1) | « Enseignant affecté », sa date de premier cours | l'enseignant, son statut |
