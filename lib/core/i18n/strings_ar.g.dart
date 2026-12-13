@@ -16346,7 +16346,7 @@ class _Traductions$cy$detail$ar extends Traductions$cy$detail$fr {
 	@override String get aucunGeste => 'لا يوجد إجراء ممكن على هذا الطلب حاليًا.';
 	@override String get inconnu => 'نتيجة غير معروفة: لم يتأكد التكفّل بعد. «تحقق من الطلب» يعيد قراءة حالته.';
 	@override String get verifier => 'تحقق من الطلب';
-	@override String phrasePrise({required Object nom, required Object date, required Object heure}) => 'تكفل بها ${nom}، يوم ${date} على الساعة ${heure}';
+	@override String phrasePrise({required Object nom, required Object date, required Object heure}) => 'تكفل بها ⁨${nom}⁩، يوم ⁨${date}⁩ على الساعة ⁨${heure}⁩';
 	@override String get phraseATraiter => 'للمعالجة: لا أحد يتابع هذا الطلب بعد.';
 }
 
@@ -16359,20 +16359,24 @@ class _Traductions$cy$dossier$ar extends Traductions$cy$dossier$fr {
 	// Translations
 	@override String get titre => 'الموعد';
 	@override String get retour => 'العودة إلى المواعيد';
-	@override String voir({required Object creneau}) => 'عرض الموعد ${creneau}';
-	@override String position({required Object n, required Object total}) => 'الموعد ${n} من ${total}';
+	@override String voir({required Object creneau}) => 'عرض الموعد ⁨${creneau}⁩';
+	@override String position({required Object n, required Object total}) => 'الموعد ⁨${n}⁩ من ⁨${total}⁩';
 	@override String get precedent => 'الموعد السابق';
 	@override String get suivant => 'الموعد التالي';
-	@override String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'جاهز للافتتاح: ${nb} من ${seuil} طلبات، المعلمون المتاحون: ${ens}.';
-	@override String phraseSeuil({required Object nb, required Object seuil}) => 'عدد الطلبات كافٍ (${nb} من ${seuil})، ولا يوجد معلم متاح.';
-	@override String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'في انتظار طلبات أخرى: ${nb} من ${seuil}، المعلمون المتاحون: ${ens}.';
+	@override String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'جاهز للافتتاح: ⁨${nb}⁩ من ⁨${seuil}⁩، المعلمون المتاحون: ⁨${ens}⁩.';
+	@override String phraseSeuil({required Object nb, required Object seuil}) => 'عدد الطلبات كافٍ (⁨${nb}⁩ من ⁨${seuil}⁩)، ولا يوجد معلم متاح.';
+	@override String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'في انتظار طلبات أخرى: ⁨${nb}⁩ من ⁨${seuil}⁩، المعلمون المتاحون: ⁨${ens}⁩.';
 	@override String get ouverture => 'للافتتاح';
 	@override String get taille => 'حجم الصف';
-	@override String tailleValeur({required Object nb, required Object taille}) => '${nb} من ${taille} مقاعد';
+	@override String tailleValeur({required Object nb, required Object taille}) => 'المقاعد: ⁨${nb}⁩ من ⁨${taille}⁩';
 	@override String get manque => 'ما ينقص';
 	@override String manqueEleves({required num n, required Object nb, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		one: 'ينقص ${n} طلب لافتتاح الصف (${nb} من ${seuil}).',
-		other: 'ينقص ${n} طلبات لافتتاح الصف (${nb} من ${seuil}).',
+		zero: 'لا ينقص أي طلب لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).',
+		one: 'ينقص طلب واحد لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).',
+		two: 'ينقص طلبان لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).',
+		few: 'تنقص ⁨${n}⁩ طلبات لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).',
+		many: 'ينقص ⁨${n}⁩ طلبًا لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).',
+		other: 'ينقص ⁨${n}⁩ طلب لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).',
 	);
 	@override String get manqueFamille => 'أسرة واحدة فقط طلبت هذا الموعد: الصف ينتظر أسرة أخرى.';
 	@override String get manqueEnseignant => 'لا يوجد معلم متاح في هذا الموعد.';
@@ -16386,20 +16390,36 @@ class _Traductions$cy$dossier$ar extends Traductions$cy$dossier$fr {
 	@override String get enseignantMasque => 'معلم';
 	@override String get conseille => 'موصى به';
 	@override String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		one: '${n} صف',
-		other: '${n} صفوف',
+		zero: 'لا صفوف',
+		one: 'صف واحد',
+		two: 'صفان',
+		few: '⁨${n}⁩ صفوف',
+		many: '⁨${n}⁩ صفًا',
+		other: '⁨${n}⁩ صف',
 	);
 	@override String aRecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		one: '${n} مرشح سيناسب بعد قبوله: تجب مقابلته.',
-		other: '${n} مرشحين سيناسبون بعد قبولهم: تجب مقابلتهم.',
+		zero: 'لا مرشح سيناسب بعد قبوله.',
+		one: 'مرشح واحد سيناسب بعد قبوله: تجب مقابلته.',
+		two: 'مرشحان سيناسبان بعد قبولهما: تجب مقابلتهما.',
+		few: '⁨${n}⁩ مرشحين سيناسبون بعد قبولهم: تجب مقابلتهم.',
+		many: '⁨${n}⁩ مرشحًا سيناسبون بعد قبولهم: تجب مقابلتهم.',
+		other: '⁨${n}⁩ مرشح سيناسبون بعد قبولهم: تجب مقابلتهم.',
 	);
 	@override String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		one: '${n} معلم متاح',
-		other: '${n} معلمين متاحين',
+		zero: 'لا معلم متاح',
+		one: 'معلم واحد متاح',
+		two: 'معلمان متاحان',
+		few: '⁨${n}⁩ معلمين متاحين',
+		many: '⁨${n}⁩ معلمًا متاحًا',
+		other: '⁨${n}⁩ معلم متاح',
 	);
 	@override String candidatsARecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		one: '${n} مرشح تجب مقابلته',
-		other: '${n} مرشحين تجب مقابلتهم',
+		zero: 'لا مرشح تجب مقابلته',
+		one: 'مرشح واحد تجب مقابلته',
+		two: 'مرشحان تجب مقابلتهما',
+		few: '⁨${n}⁩ مرشحين تجب مقابلتهم',
+		many: '⁨${n}⁩ مرشحًا تجب مقابلتهم',
+		other: '⁨${n}⁩ مرشح تجب مقابلتهم',
 	);
 	@override late final _Traductions$cy$dossier$dossiers$ar dossiers = _Traductions$cy$dossier$dossiers$ar._(_root);
 }
@@ -54865,22 +54885,22 @@ extension on TraductionsAr {
 			'cy.detail.aucunGeste' => 'لا يوجد إجراء ممكن على هذا الطلب حاليًا.',
 			'cy.detail.inconnu' => 'نتيجة غير معروفة: لم يتأكد التكفّل بعد. «تحقق من الطلب» يعيد قراءة حالته.',
 			'cy.detail.verifier' => 'تحقق من الطلب',
-			'cy.detail.phrasePrise' => ({required Object nom, required Object date, required Object heure}) => 'تكفل بها ${nom}، يوم ${date} على الساعة ${heure}',
+			'cy.detail.phrasePrise' => ({required Object nom, required Object date, required Object heure}) => 'تكفل بها ⁨${nom}⁩، يوم ⁨${date}⁩ على الساعة ⁨${heure}⁩',
 			'cy.detail.phraseATraiter' => 'للمعالجة: لا أحد يتابع هذا الطلب بعد.',
 			'cy.dossier.titre' => 'الموعد',
 			'cy.dossier.retour' => 'العودة إلى المواعيد',
-			'cy.dossier.voir' => ({required Object creneau}) => 'عرض الموعد ${creneau}',
-			'cy.dossier.position' => ({required Object n, required Object total}) => 'الموعد ${n} من ${total}',
+			'cy.dossier.voir' => ({required Object creneau}) => 'عرض الموعد ⁨${creneau}⁩',
+			'cy.dossier.position' => ({required Object n, required Object total}) => 'الموعد ⁨${n}⁩ من ⁨${total}⁩',
 			'cy.dossier.precedent' => 'الموعد السابق',
 			'cy.dossier.suivant' => 'الموعد التالي',
-			'cy.dossier.phrasePret' => ({required Object nb, required Object seuil, required Object ens}) => 'جاهز للافتتاح: ${nb} من ${seuil} طلبات، المعلمون المتاحون: ${ens}.',
-			'cy.dossier.phraseSeuil' => ({required Object nb, required Object seuil}) => 'عدد الطلبات كافٍ (${nb} من ${seuil})، ولا يوجد معلم متاح.',
-			'cy.dossier.phraseAttente' => ({required Object nb, required Object seuil, required Object ens}) => 'في انتظار طلبات أخرى: ${nb} من ${seuil}، المعلمون المتاحون: ${ens}.',
+			'cy.dossier.phrasePret' => ({required Object nb, required Object seuil, required Object ens}) => 'جاهز للافتتاح: ⁨${nb}⁩ من ⁨${seuil}⁩، المعلمون المتاحون: ⁨${ens}⁩.',
+			'cy.dossier.phraseSeuil' => ({required Object nb, required Object seuil}) => 'عدد الطلبات كافٍ (⁨${nb}⁩ من ⁨${seuil}⁩)، ولا يوجد معلم متاح.',
+			'cy.dossier.phraseAttente' => ({required Object nb, required Object seuil, required Object ens}) => 'في انتظار طلبات أخرى: ⁨${nb}⁩ من ⁨${seuil}⁩، المعلمون المتاحون: ⁨${ens}⁩.',
 			'cy.dossier.ouverture' => 'للافتتاح',
 			'cy.dossier.taille' => 'حجم الصف',
-			'cy.dossier.tailleValeur' => ({required Object nb, required Object taille}) => '${nb} من ${taille} مقاعد',
+			'cy.dossier.tailleValeur' => ({required Object nb, required Object taille}) => 'المقاعد: ⁨${nb}⁩ من ⁨${taille}⁩',
 			'cy.dossier.manque' => 'ما ينقص',
-			'cy.dossier.manqueEleves' => ({required num n, required Object nb, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, one: 'ينقص ${n} طلب لافتتاح الصف (${nb} من ${seuil}).', other: 'ينقص ${n} طلبات لافتتاح الصف (${nb} من ${seuil}).', ), 
+			'cy.dossier.manqueEleves' => ({required num n, required Object nb, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا ينقص أي طلب لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).', one: 'ينقص طلب واحد لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).', two: 'ينقص طلبان لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).', few: 'تنقص ⁨${n}⁩ طلبات لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).', many: 'ينقص ⁨${n}⁩ طلبًا لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).', other: 'ينقص ⁨${n}⁩ طلب لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).', ), 
 			'cy.dossier.manqueFamille' => 'أسرة واحدة فقط طلبت هذا الموعد: الصف ينتظر أسرة أخرى.',
 			'cy.dossier.manqueEnseignant' => 'لا يوجد معلم متاح في هذا الموعد.',
 			'cy.dossier.rienNeManque' => 'لا ينقص شيء: يمكن افتتاح الصف.',
@@ -54892,10 +54912,10 @@ extension on TraductionsAr {
 			'cy.dossier.enseignantsDroit' => 'لا يملك حسابك حق رؤية المعلمين الممكنين. اطلب هذا الحق من الإدارة.',
 			'cy.dossier.enseignantMasque' => 'معلم',
 			'cy.dossier.conseille' => 'موصى به',
-			'cy.dossier.classes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, one: '${n} صف', other: '${n} صفوف', ), 
-			'cy.dossier.aRecevoir' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, one: '${n} مرشح سيناسب بعد قبوله: تجب مقابلته.', other: '${n} مرشحين سيناسبون بعد قبولهم: تجب مقابلتهم.', ), 
-			'cy.dossier.enseignantsLibres' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, one: '${n} معلم متاح', other: '${n} معلمين متاحين', ), 
-			'cy.dossier.candidatsARecevoir' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, one: '${n} مرشح تجب مقابلته', other: '${n} مرشحين تجب مقابلتهم', ), 
+			'cy.dossier.classes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا صفوف', one: 'صف واحد', two: 'صفان', few: '⁨${n}⁩ صفوف', many: '⁨${n}⁩ صفًا', other: '⁨${n}⁩ صف', ), 
+			'cy.dossier.aRecevoir' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا مرشح سيناسب بعد قبوله.', one: 'مرشح واحد سيناسب بعد قبوله: تجب مقابلته.', two: 'مرشحان سيناسبان بعد قبولهما: تجب مقابلتهما.', few: '⁨${n}⁩ مرشحين سيناسبون بعد قبولهم: تجب مقابلتهم.', many: '⁨${n}⁩ مرشحًا سيناسبون بعد قبولهم: تجب مقابلتهم.', other: '⁨${n}⁩ مرشح سيناسبون بعد قبولهم: تجب مقابلتهم.', ), 
+			'cy.dossier.enseignantsLibres' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا معلم متاح', one: 'معلم واحد متاح', two: 'معلمان متاحان', few: '⁨${n}⁩ معلمين متاحين', many: '⁨${n}⁩ معلمًا متاحًا', other: '⁨${n}⁩ معلم متاح', ), 
+			'cy.dossier.candidatsARecevoir' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا مرشح تجب مقابلته', one: 'مرشح واحد تجب مقابلته', two: 'مرشحان تجب مقابلتهما', few: '⁨${n}⁩ مرشحين تجب مقابلتهم', many: '⁨${n}⁩ مرشحًا تجب مقابلتهم', other: '⁨${n}⁩ مرشح تجب مقابلتهم', ), 
 			'cy.dossier.dossiers.admis' => 'معلم في الأكاديمية',
 			'cy.dossier.dossiers.aRecevoir' => 'مرشح، تجب مقابلته',
 			'cy.dossier.dossiers.entretienPlanifie' => 'مرشح، المقابلة مقررة',

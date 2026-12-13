@@ -21601,7 +21601,7 @@
       "histPar": "par {par}",
       "histAgent": "par un agent",
       "aucunGeste": "Aucun geste n'est possible sur cette demande pour l'instant.",
-      "inconnu": "Résultat inconnu : la prise en charge n'est pas encore confirmée. « Vérifier la demande » relit son état.",
+      "inconnu": "Résultat inconnu : la prise en charge n'est pas encore confirmée. « Vérifier la demande » relit son état.",
       "verifier": "Vérifier la demande",
       "phrasePrise": "Prise en charge par {nom}, le {date} à {heure}",
       "phraseATraiter": "À traiter : personne ne suit encore cette demande."

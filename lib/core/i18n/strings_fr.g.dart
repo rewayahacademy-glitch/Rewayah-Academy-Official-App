@@ -32931,7 +32931,7 @@ class Traductions$cy$detail$fr {
 	String get aucunGeste => 'Aucun geste n\'est possible sur cette demande pour l\'instant.';
 
 	/// fr: 'Résultat inconnu : la prise en charge n'est pas encore confirmée. « Vérifier la demande » relit son état.'
-	String get inconnu => 'Résultat inconnu : la prise en charge n\'est pas encore confirmée. « Vérifier la demande » relit son état.';
+	String get inconnu => 'Résultat inconnu : la prise en charge n\'est pas encore confirmée. « Vérifier la demande » relit son état.';
 
 	/// fr: 'Vérifier la demande'
 	String get verifier => 'Vérifier la demande';
@@ -89225,7 +89225,7 @@ extension on Traductions {
 			'cy.detail.histPar' => ({required Object par}) => 'par ${par}',
 			'cy.detail.histAgent' => 'par un agent',
 			'cy.detail.aucunGeste' => 'Aucun geste n\'est possible sur cette demande pour l\'instant.',
-			'cy.detail.inconnu' => 'Résultat inconnu : la prise en charge n\'est pas encore confirmée. « Vérifier la demande » relit son état.',
+			'cy.detail.inconnu' => 'Résultat inconnu : la prise en charge n\'est pas encore confirmée. « Vérifier la demande » relit son état.',
 			'cy.detail.verifier' => 'Vérifier la demande',
 			'cy.detail.phrasePrise' => ({required Object nom, required Object date, required Object heure}) => 'Prise en charge par ${nom}, le ${date} à ${heure}',
 			'cy.detail.phraseATraiter' => 'À traiter : personne ne suit encore cette demande.',
