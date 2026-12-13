@@ -32586,8 +32586,11 @@ class Traductions$cy$creer$fr {
 	/// fr: 'Sans enseignant, la classe attend le sien : vous le choisirez depuis la classe.'
 	String get sansEnseignantDetail => 'Sans enseignant, la classe attend le sien : vous le choisirez depuis la classe.';
 
-	/// fr: '{nb} enseignants sont libres sur ce créneau.'
-	String possibles({required Object nb}) => '${nb} enseignants sont libres sur ce créneau.';
+	/// fr: '(one) {Un enseignant est libre sur ce créneau.} (other) {{n} enseignants sont libres sur ce créneau.}'
+	String possibles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Un enseignant est libre sur ce créneau.',
+		other: '${n} enseignants sont libres sur ce créneau.',
+	);
 
 	/// fr: 'Classe créée depuis les demandes de créneaux'
 	String get motif => 'Classe créée depuis les demandes de créneaux';
@@ -88604,7 +88607,7 @@ extension on Traductions {
 			'cy.creer.enseignant' => 'Enseignant',
 			'cy.creer.sansEnseignant' => 'Sans enseignant pour l\'instant',
 			'cy.creer.sansEnseignantDetail' => 'Sans enseignant, la classe attend le sien : vous le choisirez depuis la classe.',
-			'cy.creer.possibles' => ({required Object nb}) => '${nb} enseignants sont libres sur ce créneau.',
+			'cy.creer.possibles' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Un enseignant est libre sur ce créneau.', other: '${n} enseignants sont libres sur ce créneau.', ), 
 			'cy.creer.motif' => 'Classe créée depuis les demandes de créneaux',
 			'cy.creer.envoyer' => 'Créer la classe',
 			'cy.creer.fait' => 'Classe créée. Les familles sont prévenues.',

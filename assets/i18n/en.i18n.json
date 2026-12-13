@@ -21391,7 +21391,10 @@
       "enseignant": "Teacher",
       "sansEnseignant": "No teacher for now",
       "sansEnseignantDetail": "Without a teacher, the class waits for one: you will choose them from the class.",
-      "possibles": "{nb} teachers are free for this slot.",
+      "possibles": {
+        "one": "One teacher is free for this slot.",
+        "other": "{n} teachers are free for this slot."
+      },
       "motif": "Class created from slot requests",
       "envoyer": "Create the class",
       "fait": "Class created. The families are told."
