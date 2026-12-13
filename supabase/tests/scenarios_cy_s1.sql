@@ -18,6 +18,10 @@
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
 
+-- LOT1-A (13/12/2026) : le seuil est le seul reglage groupe.minimum_lancement (4 en production) ; ces cas eprouvent la
+-- mecanique de CY-S1 a 2 demandes : on le regle a 2 ici (base jetable), et a 1 dans le cas I (une seule demande).
+UPDATE public.app_config SET value = '2'::jsonb WHERE key = 'groupe.minimum_lancement';
+
 -- Un candidat enseignant pret (etape verifications) : meme definition que scenarios_vt_stock.sql.
 CREATE FUNCTION pg_temp.cand(p_genre text, p_langs text[], p_publics text[], p_disp jsonb DEFAULT '[]'::jsonb,
   p_tz text DEFAULT 'Europe/Paris') RETURNS uuid LANGUAGE plpgsql AS $$
@@ -128,7 +132,8 @@ CREATE FUNCTION pg_temp.cellule(p_eleve uuid, p_jours integer[], p_h integer) RE
 
 -- ===== 0. L'installation
 DO $cas$ DECLARE v_code text; BEGIN
-  PERFORM pg_temp.verifier((SELECT value FROM public.app_config WHERE key = 'demandes_creneaux.seuil_ouverture') = '2'::jsonb
+  -- LOT1-A : le doublon demandes_creneaux.seuil_ouverture est supprime ; le recreer est refuse (reglage inconnu).
+  PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM public.app_config WHERE key = 'demandes_creneaux.seuil_ouverture')
     AND (SELECT value FROM public.app_config WHERE key = 'demandes_creneaux.alerte_heures') = '48'::jsonb
     AND (SELECT value FROM public.app_config WHERE key = 'demandes_creneaux.resume_heure') = '8'::jsonb, 'reglages semes');
   v_code := pg_temp.erreur_de('SELECT pg_temp.regler(''demandes_creneaux.seuil_ouverture'', ''0''::jsonb)');
@@ -352,6 +357,7 @@ DO $cas$ DECLARE adm uuid; e1 uuid; e2 uuid; e3 uuid; d1 uuid; d2 uuid; d3 uuid;
   -- Avec une enseignante : la classe est active, la demande passe a enseignant_affecte.
   t := pg_temp.mk_ens('female', ARRAY['francais'], 'Titulaire');
   PERFORM pg_temp.mk_dispo(t, ARRAY[1, 3, 5], ARRAY[18, 18, 18]);
+  UPDATE public.app_config SET value = '1'::jsonb WHERE key = 'groupe.minimum_lancement'; -- une seule demande
   r := pg_temp.q(pg_catalog.format('SELECT public.creer_classe_depuis_demandes(%L, %L, NULL, %L, %L)',
          ARRAY[d3], t, 'une classe 10-13 avec son enseignante', gen_random_uuid()));
   PERFORM pg_temp.verifier((r ->> 'ok')::boolean, 'avec enseignante : ' || r::text);
@@ -515,6 +521,7 @@ END $cas$;
 
 -- ===== I. (amendement) Exactement deux courriels pour la famille : l'affectation (tout_est_pret) et la veille du premier cours
 DO $cas$ DECLARE adm uuid; e uuid; g uuid; d uuid; t uuid; c uuid; r jsonb; n integer; BEGIN
+  UPDATE public.app_config SET value = '1'::jsonb WHERE key = 'groupe.minimum_lancement';
   adm := pg_temp.admin();
   PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp(ARRAY[1,2,3,4,5,6,7], '08:00', '22:00'));
   e := pg_temp.fam(); g := pg_temp.tuteur_de(e);

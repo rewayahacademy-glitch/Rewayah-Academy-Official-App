@@ -19,6 +19,10 @@
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
 
+-- LOT1-A (13/12/2026) : le seuil est le seul reglage groupe.minimum_lancement ; ces cas eprouvent CY-S2 a 2 demandes
+-- (base jetable), et a 1 dans le cas A (une seule demande).
+UPDATE public.app_config SET value = '2'::jsonb WHERE key = 'groupe.minimum_lancement';
+
 CREATE FUNCTION pg_temp.cand(p_genre text, p_langs text[], p_publics text[], p_disp jsonb DEFAULT '[]'::jsonb,
   p_tz text DEFAULT 'Europe/Paris') RETURNS uuid LANGUAGE plpgsql AS $$
 DECLARE v uuid := pg_temp.mk_ens(p_genre, ARRAY[]::text[], 'Candidat'); c uuid := gen_random_uuid();
@@ -162,6 +166,7 @@ END $cas$;
 
 -- ===== A. Un creneau propose a la minute
 DO $cas$ DECLARE adm uuid; e uuid; e2 uuid; g uuid; d uuid; d2 uuid; r jsonb; l jsonb; s jsonb; BEGIN
+  UPDATE public.app_config SET value = '1'::jsonb WHERE key = 'groupe.minimum_lancement';
   adm := pg_temp.admin();
   PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp(ARRAY[1,2,3,4,5,6,7], '08:00', '22:00'));
   e := pg_temp.fam(); g := pg_temp.tuteur_de(e);

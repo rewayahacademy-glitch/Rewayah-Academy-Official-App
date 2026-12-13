@@ -15639,6 +15639,7 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get famille_injoignable => 'ليس للأسرة حساب يُبلَّغ. راسلها من ملف الطالب.';
 	@override String get creneaux_differents => 'هذه الطلبات ليست على الموعد نفسه: أعد تحميل القائمة.';
 	@override String get trop_de_demandes => 'يجمع الفصل 6 طلبات على الأكثر: احذف بعضها.';
+	@override String sous_minimum({required Object minimum, required Object nb}) => 'يُفتح الفصل حين يبلغ عدد الطلاب ⁨${minimum}⁩ (إعداد الإدارة)؛ عدد الطلبات المختارة: ⁨${nb}⁩.';
 	@override String get creation_impossible => 'لم يُنشأ الفصل: رفضه الخادم. أعد تحميل القائمة وتحقق من الطلبات.';
 	@override String get aucune_contre_proposition => 'لم يُقترح موعد آخر لهذا الطلب.';
 	@override String get deja_repondu => 'سبق أن أجبتم عن هذا الموعد.';
@@ -16141,7 +16142,14 @@ class _Traductions$cy$creer$ar extends Traductions$cy$creer$fr {
 	@override String get enseignant => 'المعلم';
 	@override String get sansEnseignant => 'دون معلم في الوقت الحالي';
 	@override String get sansEnseignantDetail => 'دون معلم، ينتظر الفصل معلمه: ستختاره من صفحة الفصل.';
-	@override String possibles({required Object nb}) => 'عدد المعلمين المتاحين في هذا الموعد: ⁨${nb}⁩.';
+	@override String possibles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا يوجد معلم متاح في هذا الموعد.',
+		one: 'معلم واحد متاح في هذا الموعد.',
+		two: 'معلمان متاحان في هذا الموعد.',
+		few: 'عدد المعلمين المتاحين في هذا الموعد: ⁨${n}⁩.',
+		many: 'عدد المعلمين المتاحين في هذا الموعد: ⁨${n}⁩.',
+		other: 'عدد المعلمين المتاحين في هذا الموعد: ⁨${n}⁩.',
+	);
 	@override String get motif => 'فصل أُنشئ من طلبات المواعيد';
 	@override String get envoyer => 'إنشاء الفصل';
 	@override String get fait => 'أُنشئ الفصل. أُبلغت الأسر.';
@@ -53358,6 +53366,7 @@ extension on TraductionsAr {
 			'ge.codes.famille_injoignable' => 'ليس للأسرة حساب يُبلَّغ. راسلها من ملف الطالب.',
 			'ge.codes.creneaux_differents' => 'هذه الطلبات ليست على الموعد نفسه: أعد تحميل القائمة.',
 			'ge.codes.trop_de_demandes' => 'يجمع الفصل 6 طلبات على الأكثر: احذف بعضها.',
+			'ge.codes.sous_minimum' => ({required Object minimum, required Object nb}) => 'يُفتح الفصل حين يبلغ عدد الطلاب ⁨${minimum}⁩ (إعداد الإدارة)؛ عدد الطلبات المختارة: ⁨${nb}⁩.',
 			'ge.codes.creation_impossible' => 'لم يُنشأ الفصل: رفضه الخادم. أعد تحميل القائمة وتحقق من الطلبات.',
 			'ge.codes.aucune_contre_proposition' => 'لم يُقترح موعد آخر لهذا الطلب.',
 			'ge.codes.deja_repondu' => 'سبق أن أجبتم عن هذا الموعد.',
@@ -53710,9 +53719,9 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'فارق الموعد يتغير بحسب الموسم',
 			'ge.moteurs.raisons.horaire_sans_rapport' => 'لا موعد مشترك مع المطلوب',
 			'ge.moteurs.raisons.horaire_par_disponibilites' => 'بحسب الأوقات المعلنة',
-			'ge.moteurs.raisons.public_different' => 'فئة الصف مختلفة',
 			_ => null,
 		} ?? switch (path) {
+			'ge.moteurs.raisons.public_different' => 'فئة الصف مختلفة',
 			'ge.moteurs.raisons.genre_classe_a_regler' => 'نوع الصف يحتاج إلى ضبط',
 			'ge.moteurs.raisons.mixite_enfants_fermee' => 'الصفوف المختلطة للأطفال معطّلة',
 			'ge.moteurs.raisons.mixite_enfants_tranche' => 'الفصل المختلط للأطفال مخصص لمن هم بين 6 و13 سنة',
@@ -54224,9 +54233,9 @@ extension on TraductionsAr {
 			'vitrine.titre' => 'اختيار موعد',
 			'vitrine.publicGarcons' => 'أولاد',
 			'vitrine.publicFilles' => 'بنات',
-			'vitrine.publicHommes' => 'رجال',
 			_ => null,
 		} ?? switch (path) {
+			'vitrine.publicHommes' => 'رجال',
 			'vitrine.publicMixte' => 'فصل مختلط',
 			'vitrine.classeOuverte' => 'فصل مفتوح مع معلّمه',
 			'vitrine.classeOuverteF' => 'فصل مفتوح مع معلّمته',
@@ -54420,7 +54429,7 @@ extension on TraductionsAr {
 			'cy.creer.enseignant' => 'المعلم',
 			'cy.creer.sansEnseignant' => 'دون معلم في الوقت الحالي',
 			'cy.creer.sansEnseignantDetail' => 'دون معلم، ينتظر الفصل معلمه: ستختاره من صفحة الفصل.',
-			'cy.creer.possibles' => ({required Object nb}) => 'عدد المعلمين المتاحين في هذا الموعد: ⁨${nb}⁩.',
+			'cy.creer.possibles' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا يوجد معلم متاح في هذا الموعد.', one: 'معلم واحد متاح في هذا الموعد.', two: 'معلمان متاحان في هذا الموعد.', few: 'عدد المعلمين المتاحين في هذا الموعد: ⁨${n}⁩.', many: 'عدد المعلمين المتاحين في هذا الموعد: ⁨${n}⁩.', other: 'عدد المعلمين المتاحين في هذا الموعد: ⁨${n}⁩.', ), 
 			'cy.creer.motif' => 'فصل أُنشئ من طلبات المواعيد',
 			'cy.creer.envoyer' => 'إنشاء الفصل',
 			'cy.creer.fait' => 'أُنشئ الفصل. أُبلغت الأسر.',
@@ -54738,9 +54747,9 @@ extension on TraductionsAr {
 			'nosEnseignants.filtres.femmes' => 'نساء',
 			'nosEnseignants.filtres.hommes' => 'رجال',
 			'nosEnseignants.filtres.langue' => 'اللغة',
-			'nosEnseignants.filtres.toutesLangues' => 'كل اللغات',
 			_ => null,
 		} ?? switch (path) {
+			'nosEnseignants.filtres.toutesLangues' => 'كل اللغات',
 			'nosEnseignants.filtres.pays' => 'البلد',
 			'nosEnseignants.filtres.tousPays' => 'كل البلدان',
 			'nosEnseignants.statut.academie' => 'معلّم في الأكاديمية',

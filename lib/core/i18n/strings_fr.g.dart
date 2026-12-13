@@ -31527,6 +31527,9 @@ class Traductions$ge$codes$fr {
 	/// fr: 'Une classe réunit au plus 6 demandes : retirez-en.'
 	String get trop_de_demandes => 'Une classe réunit au plus 6 demandes : retirez-en.';
 
+	/// fr: 'Une classe s'ouvre à partir de {minimum} élèves (réglage de la direction) ; demandes choisies : {nb}.'
+	String sous_minimum({required Object minimum, required Object nb}) => 'Une classe s\'ouvre à partir de ${minimum} élèves (réglage de la direction) ; demandes choisies : ${nb}.';
+
 	/// fr: 'La classe n'est pas créée : le serveur l'a refusée. Rechargez la liste et vérifiez les demandes.'
 	String get creation_impossible => 'La classe n\'est pas créée : le serveur l\'a refusée. Rechargez la liste et vérifiez les demandes.';
 
@@ -32566,8 +32569,11 @@ class Traductions$cy$creer$fr {
 	/// fr: 'Sans enseignant, la classe attend le sien : vous le choisirez depuis la classe.'
 	String get sansEnseignantDetail => 'Sans enseignant, la classe attend le sien : vous le choisirez depuis la classe.';
 
-	/// fr: '{nb} enseignants sont libres sur ce créneau.'
-	String possibles({required Object nb}) => '${nb} enseignants sont libres sur ce créneau.';
+	/// fr: '(one) {Un enseignant est libre sur ce créneau.} (other) {{n} enseignants sont libres sur ce créneau.}'
+	String possibles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Un enseignant est libre sur ce créneau.',
+		other: '${n} enseignants sont libres sur ce créneau.',
+	);
 
 	/// fr: 'Classe créée depuis les demandes de créneaux'
 	String get motif => 'Classe créée depuis les demandes de créneaux';
@@ -87462,6 +87468,7 @@ extension on Traductions {
 			'ge.codes.famille_injoignable' => 'La famille n\'a aucun compte à prévenir. Écrivez-lui depuis le dossier de l\'élève.',
 			'ge.codes.creneaux_differents' => 'Ces demandes ne sont pas sur le même créneau : rechargez la liste.',
 			'ge.codes.trop_de_demandes' => 'Une classe réunit au plus 6 demandes : retirez-en.',
+			'ge.codes.sous_minimum' => ({required Object minimum, required Object nb}) => 'Une classe s\'ouvre à partir de ${minimum} élèves (réglage de la direction) ; demandes choisies : ${nb}.',
 			'ge.codes.creation_impossible' => 'La classe n\'est pas créée : le serveur l\'a refusée. Rechargez la liste et vérifiez les demandes.',
 			'ge.codes.aucune_contre_proposition' => 'Aucun autre créneau n\'est proposé pour cette demande.',
 			'ge.codes.deja_repondu' => 'Vous avez déjà répondu à ce créneau.',
@@ -87814,9 +87821,9 @@ extension on Traductions {
 			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'L\'écart d\'horaire change avec la saison',
 			'ge.moteurs.raisons.horaire_sans_rapport' => 'Aucun horaire en commun avec la demande',
 			'ge.moteurs.raisons.horaire_par_disponibilites' => 'D\'après les disponibilités déclarées',
-			'ge.moteurs.raisons.public_different' => 'Le public de la classe est différent',
 			_ => null,
 		} ?? switch (path) {
+			'ge.moteurs.raisons.public_different' => 'Le public de la classe est différent',
 			'ge.moteurs.raisons.genre_classe_a_regler' => 'Le genre de la classe est à régler',
 			'ge.moteurs.raisons.mixite_enfants_fermee' => 'Les classes mixtes pour les enfants sont éteintes',
 			'ge.moteurs.raisons.mixite_enfants_tranche' => 'Une classe mixte d\'enfants n\'accueille que les 6 à 13 ans',
@@ -88328,9 +88335,9 @@ extension on Traductions {
 			'vitrine.titre' => 'Choisir un créneau',
 			'vitrine.publicGarcons' => 'Garçons',
 			'vitrine.publicFilles' => 'Filles',
-			'vitrine.publicHommes' => 'Hommes',
 			_ => null,
 		} ?? switch (path) {
+			'vitrine.publicHommes' => 'Hommes',
 			'vitrine.publicMixte' => 'Classe mixte',
 			'vitrine.classeOuverte' => 'Classe ouverte, avec son enseignant',
 			'vitrine.classeOuverteF' => 'Classe ouverte, avec son enseignante',
@@ -88524,7 +88531,7 @@ extension on Traductions {
 			'cy.creer.enseignant' => 'Enseignant',
 			'cy.creer.sansEnseignant' => 'Sans enseignant pour l\'instant',
 			'cy.creer.sansEnseignantDetail' => 'Sans enseignant, la classe attend le sien : vous le choisirez depuis la classe.',
-			'cy.creer.possibles' => ({required Object nb}) => '${nb} enseignants sont libres sur ce créneau.',
+			'cy.creer.possibles' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Un enseignant est libre sur ce créneau.', other: '${n} enseignants sont libres sur ce créneau.', ), 
 			'cy.creer.motif' => 'Classe créée depuis les demandes de créneaux',
 			'cy.creer.envoyer' => 'Créer la classe',
 			'cy.creer.fait' => 'Classe créée. Les familles sont prévenues.',
@@ -88842,9 +88849,9 @@ extension on Traductions {
 			'nosEnseignants.filtres.femmes' => 'Femmes',
 			'nosEnseignants.filtres.hommes' => 'Hommes',
 			'nosEnseignants.filtres.langue' => 'Langue',
-			'nosEnseignants.filtres.toutesLangues' => 'Toutes les langues',
 			_ => null,
 		} ?? switch (path) {
+			'nosEnseignants.filtres.toutesLangues' => 'Toutes les langues',
 			'nosEnseignants.filtres.pays' => 'Pays',
 			'nosEnseignants.filtres.tousPays' => 'Tous les pays',
 			'nosEnseignants.statut.academie' => 'Enseignant de l\'académie',
