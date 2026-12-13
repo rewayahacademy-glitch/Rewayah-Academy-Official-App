@@ -86,6 +86,83 @@ ClasseCourte? _classe(Object? v) {
   );
 }
 
+/// La situation d'un eleve : une liste de la page Eleves chacune (LOT 3).
+enum SituationEleve {
+  /// Accepte, sans classe, aucune demande d'horaire vivante.
+  aPlacer,
+
+  /// Accepte, sans classe, une demande d'horaire vivante.
+  demandes,
+
+  /// Acces coupe pour un retard de paiement, place gardee.
+  bloques,
+
+  /// En classe.
+  enClasse,
+
+  /// En pause.
+  enPause,
+
+  /// Parti.
+  partis,
+
+  /// Valeur que l'ecran ne connait pas.
+  inconnue,
+}
+
+/// La situation serveur vers l'enum.
+SituationEleve situationDepuisSql(String? v) => switch (v) {
+  'a_placer' => SituationEleve.aPlacer,
+  'demandes' => SituationEleve.demandes,
+  'bloques' => SituationEleve.bloques,
+  'en_classe' => SituationEleve.enClasse,
+  'en_pause' => SituationEleve.enPause,
+  'partis' => SituationEleve.partis,
+  _ => SituationEleve.inconnue,
+};
+
+/// L'etat d'un eleve tel que le serveur l'ecrit (`private.ge_etat_eleve`) :
+/// la phase et ce qui fait la phrase (depuis quand, jusqu'a quand, la classe,
+/// le depart prevu). Une seule lecture pour la liste, le volet, le dossier et
+/// la famille.
+class EtatEleve {
+  /// Cree.
+  const EtatEleve({
+    required this.phase,
+    this.depuis,
+    this.jusqua,
+    this.classe,
+    this.departPrevu,
+  });
+
+  /// Lit `etat`, nul si absent.
+  static EtatEleve? depuisJson(Object? v) {
+    if (v is! Map) return null;
+    return EtatEleve(
+      phase: phaseDepuisSql(_s(v['phase'])),
+      depuis: DateTime.tryParse(_s(v['depuis']) ?? ''),
+      jusqua: DateTime.tryParse(_s(v['jusqua']) ?? ''),
+      classe: _s(v['classe'] is Map ? (v['classe'] as Map)['libelle'] : null),
+      departPrevu: DateTime.tryParse(_s(v['departPrevu']) ?? ''),
+    );
+  }
+
+  /// La phase.
+  final PhaseEleve phase;
+
+  /// Depuis quand.
+  final DateTime? depuis;
+
+  /// Jusqu'a quand (une pause).
+  final DateTime? jusqua;
+
+  /// Le libelle de la classe.
+  final String? classe;
+
+  /// Le depart prevu.
+  final DateTime? departPrevu;
+}
+
 /// Un depart date, ou prevu.
 class DepartEleve {
   /// Cree un depart.
@@ -125,11 +202,19 @@ class LigneEleve {
     this.famille,
     this.entreLe,
     this.depart,
+    this.etat,
+    this.situation = SituationEleve.inconnue,
+    this.demandeLe,
+    this.langue,
+    this.fuseau,
+    this.fuseauAConfirmer = false,
+    this.responsable,
   });
 
   /// Lit une ligne du serveur.
   factory LigneEleve.depuisJson(Map<String, dynamic> j) {
     final Object? f = j['famille'];
+    final Object? r = j['responsable'];
     return LigneEleve(
       id: _s(j['id']) ?? '',
       matricule: _s(j['matricule']) ?? '',
@@ -152,8 +237,37 @@ class LigneEleve {
           : null,
       entreLe: DateTime.tryParse(_s(j['entreLe']) ?? ''),
       depart: DepartEleve.depuisJson(j['depart']),
+      etat: EtatEleve.depuisJson(j['etat']),
+      situation: situationDepuisSql(_s(j['situation'])),
+      demandeLe: DateTime.tryParse(_s(j['demandeLe']) ?? ''),
+      langue: _s(j['langue']),
+      fuseau: _s(j['fuseau']),
+      fuseauAConfirmer: j['fuseauAConfirmer'] == true,
+      responsable: r is Map ? _s(r['nom']) : null,
     );
   }
+
+  /// L'etat serveur (`private.ge_etat_eleve`) : la phrase d'etat (ligne 16).
+  final EtatEleve? etat;
+
+  /// La situation : la liste ou l'eleve se trouve (LOT 3, ligne 20).
+  final SituationEleve situation;
+
+  /// La plus ancienne demande d'horaire vivante (situation `demandes`).
+  final DateTime? demandeLe;
+
+  /// Le code de la langue de cours (jamais affiche tel quel, ligne 11).
+  final String? langue;
+
+  /// Le fuseau IANA du foyer.
+  final String? fuseau;
+
+  /// Vrai si le fuseau du foyer est la valeur par defaut que rien ne
+  /// confirme (ligne 73).
+  final bool fuseauAConfirmer;
+
+  /// Le nom de la personne de l'equipe qui s'occupe de la famille.
+  final String? responsable;
 
   /// L'identifiant du profil d'eleve.
   final String id;
@@ -688,6 +802,7 @@ class DossierEleve {
     this.famille,
     this.depart,
     this.lien,
+    this.etat,
   });
 
   /// Lit les champs ajoutes par `dossier_eleve` (la fiche existante est lue
@@ -709,8 +824,12 @@ class DossierEleve {
           : null,
       depart: DepartEleve.depuisJson(j['depart']),
       journal: _liste(j['journal']).map(LigneJournal.depuisJson).toList(),
+      etat: EtatEleve.depuisJson(j['etat']),
     );
   }
+
+  /// L'etat serveur (`private.ge_etat_eleve`) : la phrase d'etat (ligne 16).
+  final EtatEleve? etat;
 
   /// La phase.
   final PhaseEleve phase;

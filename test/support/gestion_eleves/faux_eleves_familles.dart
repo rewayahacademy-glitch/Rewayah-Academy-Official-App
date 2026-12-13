@@ -38,9 +38,16 @@ class FauxEleves implements PortEleves {
   /// Les appels recus : vue, recherche.
   final List<(VueEleves, String?)> appels = <(VueEleves, String?)>[];
 
+  /// Les filtres recus, dans l'ordre des appels.
+  final List<FiltreEleves> filtres = <FiltreEleves>[];
+
   bool _dans(VueEleves v, LigneEleve e) => switch (v) {
     VueEleves.tous => e.phase != PhaseEleve.parti,
     VueEleves.sansClasse => e.phase == PhaseEleve.accepteSansClasse,
+    VueEleves.aPlacer =>
+      e.phase == PhaseEleve.accepteSansClasse && e.demandeLe == null,
+    VueEleves.demandes =>
+      e.phase == PhaseEleve.accepteSansClasse && e.demandeLe != null,
     VueEleves.enClasse => e.phase == PhaseEleve.enClasse,
     VueEleves.enPause => e.phase == PhaseEleve.enPause,
     VueEleves.suspendus => e.phase == PhaseEleve.suspendu,
@@ -57,6 +64,7 @@ class FauxEleves implements PortEleves {
     int taille = 50,
   }) async {
     appels.add((vue, recherche));
+    filtres.add(filtre);
     await retenue?.future;
     if (erreurLecture != null) {
       Error.throwWithStackTrace(erreurLecture!, StackTrace.current);

@@ -62,6 +62,15 @@ void main() {
       }),
       k.resumeMatin(aTraiter: '4', nouvelles: '2'),
     );
+    // LOT 3, ligne 24 : le resume parle des eleves a placer et bloques.
+    expect(
+      _titre('creneaux_resume_matin', <String, dynamic>{
+        'a_traiter': 4,
+        'nouvelles_24h': 2,
+        'eleves': <String, dynamic>{'aPlacer': 7, 'bloques': 1},
+      }),
+      allOf(contains('7'), contains('4')),
+    );
     expect(
       _titre('creneaux_resume_matin', <String, dynamic>{}),
       k.resumeMatinSans,

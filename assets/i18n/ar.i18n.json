@@ -7705,6 +7705,14 @@
       "reserveDelegation": "الاحتياطي والتفويض"
     },
     "tableau": {
+      "eleves": {
+        "titre": "الطلاب: ما يُنجز اليوم",
+        "aPlacer": "بانتظار التسكين: ⁨{n}⁩",
+        "demandes": "طلبات مواعيد بالانتظار: ⁨{n}⁩",
+        "bloques": "وصول موقوف بسبب الدفع: ⁨{n}⁩",
+        "rien": "لا شيء يُنجز اليوم للطلاب.",
+        "effectif": "عدد الطلاب: ⁨{tous}⁩؛ في فصل: ⁨{enClasse}⁩، في استراحة: ⁨{enPause}⁩."
+      },
       "vivant": {
         "verifierPieces": {
           "zero": "التحقق من الوثائق",
@@ -21633,9 +21641,51 @@
       }
     },
     "eleves": {
+      "volet": {
+        "fermer": "إغلاق المعاينة",
+        "ouvrirDossier": "فتح الملف",
+        "photoEnGrand": "عرض صورة ⁨{deNom}⁩ بالحجم الكامل",
+        "demandeLe": "طلب موعد أُرسل في ⁨{date}⁩",
+        "famille": "العائلة",
+        "suiviPar": "يتابعها ⁨{nom}⁩",
+        "personneNeSuit": "لا أحد يتابع هذه العائلة",
+        "heure": "الساعة ⁨{heure}⁩ عند العائلة",
+        "heurePays": "الساعة ⁨{heure}⁩ عند العائلة (⁨{pays}⁩)",
+        "manque": "ما ينقص",
+        "rienNeManque": "لا شيء ينقص.",
+        "manqueClasse": "لا فصل ولا طلب موعد قيد المعالجة.",
+        "gestePlacer": "التسكين في فصل",
+        "manquePhoto": "صورة الطالب ناقصة.",
+        "gestePhoto": "إضافة الصورة",
+        "manqueDossier": "ملف التسجيل غير مكتمل.",
+        "gesteDossier": "إكمال الملف",
+        "manqueFuseau": "المنطقة الزمنية للعائلة غير مؤكدة."
+      },
+      "identite": {
+        "age": "حوالي ⁨{n}⁩ سنة"
+      },
+      "etat": {
+        "sansClasse": "بلا فصل",
+        "sansClasseDepuis": "بلا فصل منذ ⁨{date}⁩",
+        "enClasseSansNom": "في فصل",
+        "enClasse": "في فصل ⁨{classe}⁩",
+        "enClasseDepuis": "في فصل ⁨{classe}⁩ منذ ⁨{date}⁩",
+        "enClasseDepuisSansNom": "في فصل منذ ⁨{date}⁩",
+        "enPause": "في استراحة",
+        "enPauseDu": "في استراحة من ⁨{debut}⁩ إلى ⁨{fin}⁩",
+        "enPauseJusqua": "في استراحة حتى ⁨{fin}⁩",
+        "bloque": "الوصول موقوف، الدفع متأخر",
+        "bloqueDepuis": "الوصول موقوف منذ ⁨{date}⁩، الدفع متأخر",
+        "parti": "غادر المدرسة",
+        "partiLe": "غادر المدرسة في ⁨{date}⁩",
+        "avecDepart": "⁨{etat}⁩ · المغادرة مقررة في ⁨{date}⁩"
+      },
+      "ouvrirApercu": "فتح المعاينة: ⁨{nom}⁩",
       "titre": "الطلاب",
       "vues": "عروض قائمة الطلاب",
       "vue": {
+        "demandes": "طلبات",
+        "aPlacer": "بانتظار التسكين",
         "tous": "الكل",
         "sansClasse": "بلا فصل",
         "enClasse": "في فصل",
@@ -21644,6 +21694,10 @@
         "partis": "غادروا"
       },
       "filtre": {
+        "mesDossiers": "ملفاتي",
+        "fuseau": "منطقة زمنية للتأكيد",
+        "suiviTous": "كل المتابعة",
+        "suivi": "المتابعة",
         "classe": "الفصل",
         "classeToutes": "كل الفصول",
         "paiement": "الدفع",
@@ -21653,9 +21707,10 @@
         "familleToutes": "كل العائلات"
       },
       "recherche": "البحث عن طالب",
-      "rechercheAide": "الاسم أو رقم التسجيل",
+      "rechercheAide": "الاسم أو البريد أو الهاتف",
       "parFamille": "حسب العائلة",
       "col": {
+        "situation": "الوضع",
         "eleve": "الطالب",
         "famille": "العائلة",
         "classe": "الفصل",
@@ -21674,6 +21729,11 @@
         "parti": "غادر"
       },
       "signal": {
+        "transfertConseille": "يُنصح بتغيير الفصل",
+        "etapeAConfirmer": "مرحلة للتأكيد",
+        "evaluationAFaire": "تقييم مطلوب",
+        "seanceARattraper": "حصة للتعويض",
+        "absencesRepetees": "غيابات متكررة",
         "paiementRetard": "دفع متأخر",
         "photoManquante": "الصورة ناقصة",
         "dossierIncomplet": "الملف ناقص",
@@ -22735,6 +22795,7 @@
       "demandeAttend": "طلب ينتظر التكفّل منذ أكثر من \u2068{heures}\u2069 س.",
       "demandeAttendSans": "طلب ينتظر التكفّل منذ مدة طويلة.",
       "resumeMatin": "هذا الصباح: للمعالجة \u2068{aTraiter}\u2069، والجديدة خلال 24 ساعة \u2068{nouvelles}\u2069.",
+      "resumeMatinEleves": "هذا الصباح: طلبات للمعالجة: ⁨{aTraiter}⁩، جديدة خلال 24 ساعة: ⁨{nouvelles}⁩؛ بانتظار التسكين: ⁨{aPlacer}⁩، موقوفون: ⁨{bloques}⁩.",
       "resumeMatinSans": "ملخص الصباح لطلبات المواعيد جاهز.",
       "reponseAcceptee": "قبلت أسرة الموعد المقترح.",
       "reponseRefusee": "رفضت أسرة الموعد المقترح.",

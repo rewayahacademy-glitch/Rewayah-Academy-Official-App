@@ -1,6 +1,12 @@
 // La page Eleves de la direction (GESTION-ELEVES, V1-E-ELEVES-FAMILLES,
-// maquette B : une liste pleine page, une ligne ouvre le dossier a la place
-// de la liste, « Precedent » ramene a la meme position).
+// maquette B : une liste pleine page).
+//
+// LOT 3 (13/12/2026, PLAN-MAITRE §2) : une liste par situation (a placer,
+// demandes, bloques, en classe, en pause, partis), chacune avec son nombre ;
+// la ligne montre la situation, la phrase d'etat du serveur et la ligne
+// d'identite (age, langue en toutes lettres, pays) ; toucher une ligne ouvre
+// le volet d'apercu (`volet_eleve.dart`), qui mene au dossier. La recherche
+// porte sur le nom, le matricule, l'e-mail et le telephone (serveur).
 //
 // Ce que l'ecran fait : les vues par phase (le serveur calcule la phase et les
 // signaux, l'ecran ne devine rien), les filtres en menus sur la ligne du titre
@@ -25,6 +31,7 @@ import '../../core/gestion_eleves/derniere_lecture.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
+import '../../core/gestion_eleves/port_compteurs.dart';
 import '../../core/gestion_eleves/port_eleves.dart';
 import '../../core/gestion_eleves/port_noms.dart';
 import '../../core/i18n/strings.g.dart';
@@ -67,6 +74,7 @@ import '../suivi_foyer/filtres_historique.dart' show dateCourte;
 import 'libelles_eleves.dart';
 import 'noms_a_verifier_ui.dart';
 import 'suppression_compte.dart';
+import 'volet_eleve.dart';
 
 /// Ce que la liste demande au serveur. Deux requetes egales partagent la meme
 /// lecture ; la suite par curseur repart de zero quand elle change.
@@ -80,9 +88,17 @@ class RequeteEleves {
     this.foyer,
     this.signal,
     this.tri = TriEleves.nom,
+    this.mesDossiers = false,
+    this.fuseauAConfirmer = false,
   });
 
-  /// La vue (la phase).
+  /// Seulement les familles que je suis (« Mes dossiers »).
+  final bool mesDossiers;
+
+  /// Seulement les familles dont le fuseau est a confirmer (ligne 73).
+  final bool fuseauAConfirmer;
+
+  /// La vue (la situation).
   final VueEleves vue;
 
   /// Le texte cherche ; vide : aucune recherche.
@@ -101,12 +117,22 @@ class RequeteEleves {
   final TriEleves tri;
 
   /// Le filtre du port.
-  FiltreEleves get filtre =>
-      FiltreEleves(classe: classe, foyer: foyer, signal: signal);
+  FiltreEleves get filtre => FiltreEleves(
+    classe: classe,
+    foyer: foyer,
+    signal: signal,
+    mesDossiers: mesDossiers,
+    fuseauAConfirmer: fuseauAConfirmer,
+  );
 
   /// Vrai si un filtre ou une recherche reduit la liste.
   bool get reduit =>
-      recherche.isNotEmpty || classe != null || foyer != null || signal != null;
+      recherche.isNotEmpty ||
+      classe != null ||
+      foyer != null ||
+      signal != null ||
+      mesDossiers ||
+      fuseauAConfirmer;
 
   @override
   bool operator ==(Object other) =>
@@ -116,10 +142,21 @@ class RequeteEleves {
       other.classe == classe &&
       other.foyer == foyer &&
       other.signal == signal &&
-      other.tri == tri;
+      other.tri == tri &&
+      other.mesDossiers == mesDossiers &&
+      other.fuseauAConfirmer == fuseauAConfirmer;
 
   @override
-  int get hashCode => Object.hash(vue, recherche, classe, foyer, signal, tri);
+  int get hashCode => Object.hash(
+    vue,
+    recherche,
+    classe,
+    foyer,
+    signal,
+    tri,
+    mesDossiers,
+    fuseauAConfirmer,
+  );
 }
 
 /// La premiere page de la requete. Pas de relance automatique : un echec se
@@ -141,7 +178,16 @@ elevesPremierePageProvider = FutureProvider.autoDispose
 /// La page Eleves.
 class ElevesPage extends ConsumerStatefulWidget {
   /// Cree la page ; [vueInitiale] vient de `?vue=` dans l'adresse.
-  const ElevesPage({this.vueInitiale, this.rechercheInitiale = '', super.key});
+  const ElevesPage({
+    this.vueInitiale,
+    this.rechercheInitiale = '',
+    this.voletInitial,
+    super.key,
+  });
+
+  /// L'eleve dont le volet d'apercu s'ouvre (`?volet=` dans l'adresse), s'il
+  /// est dans la premiere page lue.
+  final String? voletInitial;
 
   /// La vue ouverte, ou « Tous ».
   final VueEleves? vueInitiale;
@@ -180,6 +226,24 @@ class ElevesPage extends ConsumerStatefulWidget {
   /// La cle du lien « Voir la suite ».
   static const Key cleSuite = ValueKey<String>('eleves-suite');
 
+  /// La cle du filtre « Mes dossiers ».
+  static const Key cleMesDossiers = ValueKey<String>('eleves-mes-dossiers');
+
+  /// La cle du filtre « Fuseau a confirmer ».
+  static const Key cleFuseau = ValueKey<String>('eleves-fuseau');
+
+  /// Les onglets, dans l'ordre du plan maitre : d'abord ce qui demande un
+  /// geste. « Sans classe » ne garde que les anciennes adresses.
+  static const List<VueEleves> onglets = <VueEleves>[
+    VueEleves.tous,
+    VueEleves.aPlacer,
+    VueEleves.demandes,
+    VueEleves.suspendus,
+    VueEleves.enClasse,
+    VueEleves.enPause,
+    VueEleves.partis,
+  ];
+
   /// La cle d'une famille repliable.
   static Key cleGroupe(String foyer) =>
       ValueKey<String>('eleves-groupe-$foyer');
@@ -202,6 +266,9 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   String? _classe;
   String? _foyer;
   String? _signal;
+  bool _mesDossiers = false;
+  bool _fuseau = false;
+  late String? _voletInitial = widget.voletInitial;
   bool _parFamille = false;
 
   /// La vue « Noms a verifier » (V1-BRANCHER-NOMS) : exactement les lignes de
@@ -241,6 +308,8 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     foyer: _foyer,
     signal: _signal,
     tri: _parFamille ? TriEleves.famille : TriEleves.nom,
+    mesDossiers: _mesDossiers,
+    fuseauAConfirmer: _fuseau,
   );
 
   void _chercher(String texte) {
@@ -262,6 +331,8 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       _classe = null;
       _foyer = null;
       _signal = null;
+      _mesDossiers = false;
+      _fuseau = false;
     });
   }
 
@@ -325,8 +396,9 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     });
   }
 
-  void _ouvrir(LigneEleve e) =>
-      context.push(RoutesGestionEleves.elevePour(e.id));
+  /// Une ligne ouvre son volet d'apercu (CONTRAT-COMPORTEMENT §3) ; le
+  /// volet mene au dossier par « Ouvrir le dossier ».
+  void _ouvrir(LigneEleve e) => unawaited(ouvrirVoletEleve(context, e));
 
   void _ouvrirFamille(MarqueFamille m) =>
       context.push(RoutesGestionEleves.famillePour(m.id));
@@ -364,6 +436,8 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   String _libelleVue(VueEleves v) => switch (v) {
     VueEleves.tous => t.ge.eleves.vue.tous,
     VueEleves.sansClasse => t.ge.eleves.vue.sansClasse,
+    VueEleves.aPlacer => t.ge.eleves.vue.aPlacer,
+    VueEleves.demandes => t.ge.eleves.vue.demandes,
     VueEleves.enClasse => t.ge.eleves.vue.enClasse,
     VueEleves.enPause => t.ge.eleves.vue.enPause,
     VueEleves.suspendus => t.ge.eleves.vue.suspendus,
@@ -382,7 +456,9 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
           avant.recherche != requete.recherche ||
           avant.classe != requete.classe ||
           avant.foyer != requete.foyer ||
-          avant.signal != requete.signal) {
+          avant.signal != requete.signal ||
+          avant.mesDossiers != requete.mesDossiers ||
+          avant.fuseauAConfirmer != requete.fuseauAConfirmer) {
         _choisis.clear();
       }
       _suiteDe = requete;
@@ -510,6 +586,26 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
           ),
         ],
       ),
+      // Le suivi (ligne 80) : absences repetees, seances a rattraper. Le
+      // serveur ne filtre qu'un signal a la fois : le menu partage la valeur
+      // du filtre de paiement.
+      MenuFiltre<String>(
+        key: const ValueKey<String>('eleves-filtre-suivi'),
+        libelle: t.ge.eleves.filtre.suivi,
+        valeur: _signal == 'paiement_retard' ? null : _signal,
+        onChoix: (String? v) => setState(() => _signal = v),
+        entrees: <EntreeFiltre<String>>[
+          EntreeFiltre<String>(
+            valeur: null,
+            libelle: t.ge.eleves.filtre.suiviTous,
+          ),
+          for (final SignalEleve s in const <SignalEleve>[
+            SignalEleve.absencesRepetees,
+            SignalEleve.seanceARattraper,
+          ])
+            EntreeFiltre<String>(valeur: s.code, libelle: libelleSignal(s)),
+        ],
+      ),
       if (familles.isNotEmpty || _foyer != null)
         MenuFiltre<String>(
           key: const ValueKey<String>('eleves-filtre-famille'),
@@ -565,13 +661,40 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       valeur: _vue,
       onChange: (VueEleves v) => setState(() => _vue = v),
       sections: <Segment<VueEleves>>[
-        for (final VueEleves v in VueEleves.values)
-          Segment<VueEleves>(valeur: v, libelle: _libelleVue(v)),
+        for (final VueEleves v in <VueEleves>[
+          ...ElevesPage.onglets,
+          if (_vue == VueEleves.sansClasse) VueEleves.sansClasse,
+        ])
+          Segment<VueEleves>(
+            valeur: v,
+            // « En pause ou vacances » est lu en entier ; l'onglet dit
+            // « En pause » pour que les sept situations tiennent en ligne a
+            // 1280.
+            libelle: v == VueEleves.enPause
+                ? t.ge.eleves.phase.enPause
+                : _libelleVue(v),
+            libelleLu: v == VueEleves.enPause ? _libelleVue(v) : null,
+            compteur: _nombre(v),
+          ),
       ],
     );
     final Widget recherche = _champRecherche();
     final Widget parFamille = _parFamilleFiltre();
-    final Widget noms = _filtreNoms();
+    final List<Widget> pastilles = <Widget>[
+      _filtreNoms(),
+      FilterPill(
+        key: ElevesPage.cleMesDossiers,
+        libelle: t.ge.eleves.filtre.mesDossiers,
+        retenue: _mesDossiers,
+        onPress: () => setState(() => _mesDossiers = !_mesDossiers),
+      ),
+      FilterPill(
+        key: ElevesPage.cleFuseau,
+        libelle: t.ge.eleves.filtre.fuseau,
+        retenue: _fuseau,
+        onPress: () => setState(() => _fuseau = !_fuseau),
+      ),
+    ];
     if (bureau) {
       // La ligne du titre ne garde que les menus (avec la recherche, la coque
       // ecrasait le titre a 1280 et debordait a 1440) ; la recherche et
@@ -579,15 +702,20 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          // LOT 3 : les sept situations ont leur rangee, leurs nombres
+          // visibles (a cote de la recherche, elles se repliaient en menu).
+          vues,
+          Ecart.vMd,
           Row(
             children: <Widget>[
-              Expanded(child: vues),
-              Ecart.hMd,
               SizedBox(width: _largeurRecherche, child: recherche),
               Ecart.hMd,
-              parFamille,
-              Ecart.hMd,
-              noms,
+              Expanded(
+                child: RangeeFiltres(
+                  replier: false,
+                  filtres: <Widget>[parFamille, ...pastilles],
+                ),
+              ),
             ],
           ),
           Ecart.vMd,
@@ -603,11 +731,33 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         Ecart.vSm,
         RangeeFiltres(
           replier: false,
-          filtres: <Widget>[parFamille, noms, ..._puces(menus)],
+          filtres: <Widget>[parFamille, ...pastilles, ..._puces(menus)],
         ),
         Ecart.vMd,
       ],
     );
+  }
+
+  /// Le nombre d'eleves d'une situation, lu dans les compteurs de la barre
+  /// (le meme appel, hors comptes de test) : l'onglet et la barre disent le
+  /// meme nombre.
+  int? _nombre(VueEleves v) {
+    final SituationsEleves? s = ref
+        .watch(compteursGestionProvider)
+        .value
+        ?.situations;
+    if (s == null) return null;
+    return switch (v) {
+      VueEleves.tous => s.tous,
+      VueEleves.aPlacer => s.aPlacer,
+      VueEleves.demandes => s.demandes,
+      VueEleves.suspendus => s.bloques,
+      VueEleves.enClasse => s.enClasse,
+      VueEleves.enPause => s.enPause,
+      VueEleves.partis => s.partis,
+      VueEleves.sansClasse =>
+        s.aPlacer == null ? null : s.aPlacer! + (s.demandes ?? 0),
+    };
   }
 
   /// Sur telephone, les menus passent dans la rangee de filtres : on reprend
@@ -627,6 +777,19 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       _curseur ??= _suite.isEmpty ? page.suivant : _curseur;
     }
     final List<LigneEleve> lignes = <LigneEleve>[...page.lignes, ..._suite];
+    // `?volet=` : le volet de cet eleve s'ouvre une fois, s'il est lu.
+    final String? voletId = _voletInitial;
+    if (voletId != null && !_lecture.recharge) {
+      _voletInitial = null;
+      for (final LigneEleve e in lignes) {
+        if (e.id == voletId) {
+          WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+            if (mounted) _ouvrir(e);
+          });
+          break;
+        }
+      }
+    }
     final Widget commandes = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -797,6 +960,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
                 diametre: AppAvatar.petit,
               ),
               nom: nomComplet(e.prenom, e.nom),
+              role: ligneIdentite(e),
               diametre: AppAvatar.petit,
             )
           : null,
@@ -812,7 +976,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     ColonneDonnees<LigneEleve>(
       titre: t.ge.eleves.col.famille,
       role: RoleColonne.aPart,
-      flex: 2,
+      flex: 3,
       texte: (LigneEleve e) => e.famille == null
           ? ''
           : t.ge.eleves.marque(nom: e.famille!.nom, n: '${e.famille!.membres}'),
@@ -831,14 +995,18 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     ColonneDonnees<LigneEleve>(
       titre: t.ge.eleves.col.classe,
       flex: 2,
-      texte: (LigneEleve e) => e.classe?.libelle ?? t.ge.eleves.sansClasse,
+      // Sans classe : la phrase d'etat de la colonne Situation le dit deja.
+      // Au telephone, la phrase d'etat dit deja la classe : pas de redite.
+      texte: (LigneEleve e) =>
+          DataCollection.enTableau(context) ? e.classe?.libelle ?? '' : '',
     ),
     ColonneDonnees<LigneEleve>(
-      titre: t.ge.eleves.col.etat,
+      titre: t.ge.eleves.col.situation,
       role: RoleColonne.aPart,
-      flex: 3,
+      flex: 4,
       texte: (LigneEleve e) => <String>[
-        if (_EtatLigne.direPhase(e, classeColonne: true)) libellePhase(e.phase),
+        libelleSituation(situationDe(e)),
+        phraseEtat(e.etat, phase: e.phase, classe: e.classe?.libelle),
         ...e.signaux.map(libelleSignal),
         if (noms.containsKey(e.id)) t.nomsDoubles.verif.pastille,
       ].join(', '),
@@ -926,13 +1094,10 @@ class _GrilleFamilles extends StatelessWidget {
   );
 }
 
-/// La phase d'une ligne, puis ses signaux : deux signaux au plus, puis « +n ».
-///
-/// Une seule regle pour les deux vues. Dans le tableau, la classe a sa
-/// colonne : la phase est toujours dite. Dans la carte d'une famille
-/// ([avecClasse]), la classe est dite quand l'eleve en a une, et elle porte
-/// la phase « En classe » ; sinon la phase est dite, une seule fois. Un
-/// signal qui reprend le mot de la phase n'est pas redit.
+/// La situation d'une ligne (tableau et liste du telephone), la classe (carte
+/// d'une famille), les signaux (deux au plus, puis « +n »), puis la phrase
+/// d'etat du serveur (LOT 3, ligne 16), qui dit la phase : elle n'est plus
+/// une pastille. Un signal qui reprend le mot de la phase n'est pas redit.
 class _EtatLigne extends StatelessWidget {
   const _EtatLigne({
     required this.eleve,
@@ -940,17 +1105,6 @@ class _EtatLigne extends StatelessWidget {
     this.avecClasse = false,
     this.classeColonne = false,
   });
-
-  /// Vrai quand la phase est a dire : une phase que la classe dit deja (la
-  /// classe de la ligne, ou « Sans classe » de la colonne Classe) n'est pas
-  /// redite.
-  static bool direPhase(LigneEleve e, {bool classeColonne = false}) {
-    if (classeColonne) {
-      return e.phase != PhaseEleve.enClasse &&
-          e.phase != PhaseEleve.accepteSansClasse;
-    }
-    return e.classe == null || e.phase != PhaseEleve.enClasse;
-  }
 
   final LigneEleve eleve;
 
@@ -968,21 +1122,24 @@ class _EtatLigne extends StatelessWidget {
   Widget build(BuildContext context) {
     final String? classe = avecClasse ? eleve.classe?.libelle : null;
     final String phase = libellePhase(eleve.phase);
-    final bool direPhase = _EtatLigne.direPhase(
-      eleve,
-      classeColonne: classeColonne,
-    );
     final List<SignalEleve> signaux = eleve.signaux
         .where((SignalEleve s) => libelleSignal(s) != phase)
         .toList();
     final int places = nom == null ? 1 : 0;
-    return Wrap(
+    final SituationEleve situation = situationDe(eleve);
+    final Widget pastilles = Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
+        // La situation (ligne 21) : la liste ou l'eleve se trouve.
+        if (classeColonne)
+          StatusPill(
+            libelle: libelleSituation(situation),
+            ton: tonSituation(situation),
+          ),
         if (classe != null) StatusPill(libelle: classe, ton: TonEtat.neutre),
-        if (direPhase) StatusPill(libelle: phase, ton: tonPhase(eleve.phase)),
+        // La phase n'est plus une pastille : la phrase d'etat la dit.
         if (nom case final LigneNomAVerifier n) PastilleNomAVerifier(ligne: n),
         for (final SignalEleve s in signaux.take(places))
           StatusPill(libelle: libelleSignal(s), ton: tonSignal(s)),
@@ -991,6 +1148,26 @@ class _EtatLigne extends StatelessWidget {
             t.ge.eleves.plusSignaux(n: '${signaux.length - places}'),
             style: Theme.of(context).textTheme.labelMedium,
           ),
+      ],
+    );
+    // La phrase d'etat du serveur, la meme que dans le volet et le dossier
+    // (ligne 16) ; la classe, ecrite dans sa colonne, n'y est pas repetee.
+    final String? phrase = classeColonne && DataCollection.enTableau(context)
+        ? phraseEtatLigne(eleve)
+        : phraseEtat(
+            eleve.etat,
+            phase: eleve.phase,
+            classe: eleve.classe?.libelle,
+          );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        pastilles,
+        if (phrase != null) ...<Widget>[
+          Ecart.vXs,
+          Text(phrase, style: Theme.of(context).textTheme.bodySmall),
+        ],
       ],
     );
   }

@@ -10,6 +10,7 @@ import 'package:rewayah_academy/core/alertes/alerte.dart';
 import 'package:rewayah_academy/core/alertes/port_alertes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/journal/service_journal.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
@@ -128,6 +129,52 @@ Future<void> _allerA(WidgetTester tester, Finder cible) async {
 }
 
 void main() {
+  // LOT 3 (lignes 22, 23) : le tableau de bord parle des eleves.
+  testWidgets('Eleves : a faire aujourd hui, avec les nombres de la page', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      hote(
+        TableauDeBordPage(horloge: () => _maintenant),
+        surcharges: <Override>[
+          serviceAdminProvider.overrideWithValue(FauxServiceAdmin()),
+          serviceValidationProvider.overrideWithValue(FauxServiceValidation()),
+          compteursGestionProvider.overrideWith(
+            (Ref _) async => const CompteursGestion(
+              situations: SituationsEleves(
+                aPlacer: 4,
+                demandes: 0,
+                bloques: 2,
+                enClasse: 30,
+                enPause: 1,
+                partis: 3,
+                tous: 37,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final k = t.admin.tableau.eleves;
+    expect(find.byKey(TableauDeBordPage.cleEleves), findsOneWidget);
+    expect(find.text(k.aPlacer(n: '4')), findsOneWidget);
+    expect(find.text(k.bloques(n: '2')), findsOneWidget);
+    // Un nombre nul ne fait pas de ligne.
+    expect(find.text(k.demandes(n: '0')), findsNothing);
+    expect(
+      find.text(k.effectif(tous: '37', enClasse: '30', enPause: '1')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Eleves : rien quand les compteurs ne sont pas servis', (
+    WidgetTester tester,
+  ) async {
+    await _monter(tester, admin: FauxServiceAdmin());
+    expect(find.byKey(TableauDeBordPage.cleEleves), findsNothing);
+  });
+
   testWidgets('la premiere lecture des compteurs montre un squelette', (
     WidgetTester tester,
   ) async {

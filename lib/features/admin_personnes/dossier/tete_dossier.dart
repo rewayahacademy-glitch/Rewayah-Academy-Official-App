@@ -27,6 +27,7 @@ import '../../../core/widgets/lien_fleche.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../admin_eleves/bloc_nom_a_verifier.dart';
+import '../../admin_eleves/libelles_eleves.dart' show phraseEtat;
 import '../../admin_eleves/noms_a_verifier_ui.dart';
 import '../../foyer/fiche_eleve_page.dart' show SurfaceFiche;
 import 'fournisseurs_dossier.dart';
@@ -45,6 +46,10 @@ class TeteDossier extends ConsumerWidget {
 
   /// La ligne « Lien avec le titulaire ».
   static const Key cleLien = ValueKey<String>('dossier-lien');
+
+  /// La phrase d'etat du serveur (LOT 3, ligne 16 : la meme que la liste, le
+  /// volet et la famille).
+  static const Key clePhrase = ValueKey<String>('dossier-phrase-etat');
 
   /// Le bandeau « phase et placement non disponibles ».
   static const Key cleIndisponible = ValueKey<String>('dossier-indisponible');
@@ -84,6 +89,14 @@ class TeteDossier extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             _Pastilles(dossier: d),
+            Ecart.vSm,
+            Text(
+              phraseEtat(d.etat, phase: d.phase),
+              key: clePhrase,
+              style: AppPalette.of(context).inkStrong.applyTo(
+                Theme.of(context).textTheme.bodyLarge ?? const TextStyle(),
+              ),
+            ),
             if (d.famille case final MarqueFamille f) ...<Widget>[
               Ecart.vLg,
               _Famille(

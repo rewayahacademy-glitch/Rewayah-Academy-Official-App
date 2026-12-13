@@ -60,6 +60,7 @@ import '../inscription/questionnaire/interludes_onboarding.dart'
 import '../inscription/questionnaire/onboarding_donnees.dart'
     show QuantiteMemorisee;
 import '../parcours_offres/libelles_parcours.dart';
+import '../suivi_foyer/filtres_historique.dart' show heureMinute;
 import 'dossier/ecrire_email_dossier.dart';
 import 'dossier/menu_corrections_dossier.dart';
 import 'dossier/section_journal_dossier.dart';
@@ -179,7 +180,7 @@ class _Corps extends ConsumerWidget {
         _SectionProgression(fiche: f),
         SectionSignalementsDossier(matricule: f.matricule, formatDate: _date),
         SectionNotesDossier(eleveId: f.id, formatDate: _date),
-        SectionJournalDossier(eleveId: f.id, formatDate: _date),
+        SectionJournalDossier(eleveId: f.id, formatDate: _dateHeure),
       ],
     );
     final Widget annexe = Column(
@@ -244,6 +245,11 @@ class _Corps extends ConsumerWidget {
     );
   }
 }
+
+/// La date et l'heure d'un geste du journal (LOT 3, ligne 84 : un journal
+/// date complet).
+String _dateHeure(DateTime d) =>
+    t.commun.formats.dateHeure(date: _date(d), heure: heureMinute(d));
 
 String _date(DateTime d) =>
     enTeteArabe(
