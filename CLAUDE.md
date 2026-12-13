@@ -4,6 +4,19 @@ Application de cours de Coran en visio par **classes stables** (groupe, horaire 
 enseignant attitré). Remise à plat documentaire du 23 septembre 2026 : les seules
 spécifications actives sont dans `docs/current/`. Tout le reste est archivé.
 
+## RÈGLES ÉCRITES ICI ET PAS AILLEURS, PARCE QUE CE FICHIER EST LE SEUL QUE CHAQUE SESSION REÇOIT (directeur, 13/12/2026 : « l'autre session avait prétendu les avoir écrites là où toutes les sessions futures les verront, mais tu ne les as pas vues […] du bullshit ») 
+
+Un document cité par ce fichier n'est lu que si un agent pense à l'ouvrir. Ces règles-ci sont donc écrites en entier :
+
+1. **Une décision déjà prise ne se redemande jamais au directeur.** Avant toute question, chercher dans `docs/current/`, dans les migrations et dans les réglages (`app_config`, page des réglages de la direction). Une valeur que le directeur règle (seuils, durées, prix, minimums) se lit dans son réglage, jamais en dur dans le code ni dans une constante nouvelle. Exemple d'erreur (10/12) : un `seuil_ouverture` à 2 créé à côté du réglage existant `groupe.minimum_lancement` (4).
+2. **Un seul corps.** Chaque geste a des conséquences visibles et invisibles : forme du bouton, écriture, état de l'objet, listes, compteurs, ce que voient les autres rôles, ce qui en découle (seuil, paiement, emploi du temps), où l'on se retrouve. Un lot écrit cette chaîne avant le code et la vérifie maillon par maillon.
+3. **Regarder n'écrit jamais.** Ouvrir une page, une notification, un dossier n'agit pas à la place de la personne ; une action est un bouton qui porte son verbe. Une notification informe, elle n'agit pas.
+4. **La vérité d'un geste s'écrit sur l'objet**, en une phrase (qui, quoi, depuis quand), la même partout. Un message n'est qu'un écho, en haut de l'écran, jamais dans le contenu hors de la vue.
+5. **Un plan avant les corrections.** Le pilote suit `docs/current/GESTION-ELEVES/PLAN-MAITRE-2026-12-13.md` dans l'ordre de ses priorités ; il ne saute pas sur la dernière plainte.
+6. **Le design vient de Claude Design** (« Rewayah Academy Design System ») et des écrans existants ; une maquette ou une fiche qui ne les reprend pas n'est pas montrée.
+
+Détail : `docs/current/CONTRAT-COMPORTEMENT-2026-12-13.md`.
+
 ## À LIRE AVANT TOUT (directeur, 11/12/2026 : « toutes ces specs, ces demandes, ces consignes vont se perdre à jamais »)
 
 `docs/current/REPRISE-2026-12-11/LIRE-EN-PREMIER.md` : priorité enseignant et famille ; méthode obligatoire en amont (inventaire validé avant toute ligne de code, corriger l'existant, jamais recréer, critères d'acceptation exacts, maquette = critère du layout, captures avec les vraies polices, images au directeur) ; décisions du 11/12 (salle d'un seul corps, couleurs des boutons, barre de navigation existante gardée, cercle Compte, page Classes) ; état des lots en cours. Prévaut sur la pause du 04/12, levée.

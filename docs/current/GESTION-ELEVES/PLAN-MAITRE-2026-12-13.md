@@ -86,12 +86,17 @@ Chaque agent reçoit ce cahier, rempli pour son lot, et rien d'autre à deviner 
    famille à la classe ouverte), écran par écran, avec un tableau « attendu / vu » ; c'est ce parcours que le directeur
    refait en production pour la preuve.
 
-## 5. Ce que le directeur seul peut décider
+## 5. Décisions : déjà prises, à lire et non à redemander
 
-1. Écrire aux sept familles pour corriger « dès deux élèves » : oui ou non.
-2. Combien de temps une place reste gardée pour un élève suspendu.
-3. Quand commence le premier paiement d'un élève placé.
-4. Les fiches à partager peuvent-elles montrer le prénom, l'âge et l'horaire d'un enfant (accord des parents) ?
+Le directeur (13/12/2026) : « ça a été traité je pense 59 fois […] ça a déjà été fait comme configurations que je
+change comme je veux ». Le pilote ne repose aucune de ces questions :
 
-Tout le reste est arbitré par le pilote dans ce plan et dans CONTRAT-COMPORTEMENT, et peut être contredit par le
-directeur à tout moment.
+1. **Seuil d'ouverture** : le réglage `groupe.minimum_lancement` (4, `20261017110800_af_l2_08_reglages_decisions_1410.sql`),
+   que le directeur change dans ses réglages. Le `seuil_ouverture` à 2 posé le 10/12 est une erreur d'agent : le lot 1
+   le fait lire ce réglage (et le réglage adulte, 5), sans valeur en dur.
+2. **Élève suspendu** : accès coupé, place gardée jusqu'au paiement ou à la levée (`ETUDE-DOMAINE.md:78`).
+3. **Premier paiement** : déclenché à l'entrée en classe (`private.fac_premier_paiement_a_l_entree`).
+4. **Fiches à partager** : le prénom, l'âge et l'horaire d'un enfant peuvent y figurer (directeur, 13/12/2026 : « Oui,
+   on peut les montrer »).
+5. **Courriel « dès deux élèves »** : pas de nouvelle question au directeur ; aucun courriel de correction n'est envoyé
+   sans son ordre.
