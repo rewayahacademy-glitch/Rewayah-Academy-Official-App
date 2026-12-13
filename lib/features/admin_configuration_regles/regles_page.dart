@@ -284,6 +284,12 @@ class _Corps extends StatelessWidget {
             erreurEcriture,
             onEcrit,
           );
+    // REGLAGES-CLASSES (directeur, 13/12/2026) : le minimum pour ouvrir une
+    // classe et ses trois maximums. Un serveur qui ne rend pas l'une des
+    // quatre cles ne montre pas la section.
+    final List<Widget> classes = clesClasses.any(absentes.contains)
+        ? const <Widget>[]
+        : _sectionClasses(textes, v, erreurEcriture, onEcrit);
     // PRIERE-1 : les reglages de la priere de l'ecole ; absents d'un serveur
     // d'avant le lot, la section n'est pas montree.
     final List<Widget> priere = sectionReglesPriere(
@@ -299,6 +305,7 @@ class _Corps extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           generales,
+          ...classes,
           ...pause,
           ...sorties,
           ...entretiens,
@@ -347,6 +354,7 @@ class _Corps extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         generales,
+        ...classes,
         Ecart.vXl,
         Text(t.admin.regles.remplacementSection, style: textes.titleMedium),
         Ecart.vSm,
@@ -448,6 +456,103 @@ class _Corps extends StatelessWidget {
       ],
     );
   }
+}
+
+/// « 4 eleves » : un nombre d'eleves, affiche seul (REGLAGES-CLASSES).
+String uniteEleves(int n) =>
+    LibellesGroupe.valeurSeule(t.admin.regles.classes.unite(n: n));
+
+/// La section « Classes » (REGLAGES-CLASSES, directeur, 13/12/2026 : la
+/// direction regle elle-meme le minimum et les maximums d'une classe). Quatre
+/// reglages qui existaient deja dans `app_config`, aucun nouveau. Les bornes
+/// se tiennent l'une l'autre : le minimum ne depasse aucun maximum, comme le
+/// verifie le declencheur `app_config_classes_bornes`
+/// (`20261213400000_reglages_classes_bornes.sql`), dont le refus se dit en
+/// une phrase.
+List<Widget> _sectionClasses(
+  TextTheme textes,
+  Map<String, int> v,
+  String Function(String message) erreurEcriture,
+  VoidCallback onEcrit,
+) {
+  final c = t.admin.regles.classes;
+  final int minimum = v[cleClassesMinimum]!;
+  final int plusPetitMaximum = <int>[
+    for (final String cle in clesClassesMaximums) v[cle]!,
+  ].reduce((int a, int b) => a < b ? a : b);
+  String refus(String message) =>
+      message.contains('bornes des classes : le minimum')
+      ? c.refus
+      : erreurEcriture(message);
+  String e(int n) => sansAncre(uniteEleves(n));
+  ConfigLigneEntiere ligne({
+    required String titre,
+    required String description,
+    required String cle,
+    required int min,
+    int? max,
+    required String aide,
+  }) => ConfigLigneEntiere(
+    key: ValueKey<String>('regles-classes-$cle'),
+    titre: titre,
+    description: description,
+    cle: cle,
+    valeur: v[cle]!,
+    min: min,
+    max: max,
+    aideBornes: aide,
+    affichage: uniteEleves,
+    champValeur: t.admin.regles.champValeur,
+    envoyer: t.admin.regles.envoyer,
+    valeurInvalide: t.admin.regles.valeurInvalide,
+    erreurEcriture: refus,
+    onEcrit: onEcrit,
+  );
+  final String aideMaximum = c.bornesMaximum(min: e(minimum));
+  return <Widget>[
+    Ecart.vXl,
+    Text(
+      c.section,
+      key: const ValueKey<String>('regles-classes'),
+      style: textes.titleMedium,
+    ),
+    Ecart.vSm,
+    Text(c.intro, style: textes.bodyMedium),
+    Ecart.vMd,
+    CarteLignes(
+      lignes: <Widget>[
+        ligne(
+          titre: c.minimum,
+          description: c.minimumDetail,
+          cle: cleClassesMinimum,
+          min: 1,
+          max: plusPetitMaximum,
+          aide: c.bornesMinimum(max: e(plusPetitMaximum)),
+        ),
+        ligne(
+          titre: c.maxEnfants,
+          description: c.maxEnfantsDetail,
+          cle: cleClassesMaxEnfants,
+          min: minimum,
+          aide: aideMaximum,
+        ),
+        ligne(
+          titre: c.maxAdultes,
+          description: c.maxAdultesDetail,
+          cle: cleClassesMaxAdultes,
+          min: minimum,
+          aide: aideMaximum,
+        ),
+        ligne(
+          titre: c.maxDebutants,
+          description: c.maxDebutantsDetail,
+          cle: cleClassesMaxDebutants,
+          min: minimum,
+          aide: aideMaximum,
+        ),
+      ],
+    ),
+  ];
 }
 
 /// La section « Sorties de l'application pendant une seance » (HORS-SALLE-2,

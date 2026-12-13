@@ -6896,6 +6896,25 @@
       "remplacementBornesPerte": "Between {min} and {max} after the start. To go below {min}, first lower the warning. To go beyond {max}, first raise the goal.",
       "remplacementBornesObjectif": "At least {min} after the start. To go below {min}, first lower the loss of the session.",
       "remplacementOrdreRefuse": "The order of the delays is no longer respected: another setting changed in the meantime. Close this window, then reopen the row to see the up-to-date values.",
+      "classes": {
+        "section": "Classes",
+        "intro": "The number of students needed to open a class, and the most students a class can hold. The minimum never exceeds a maximum.",
+        "minimum": "Minimum students to open a class",
+        "minimumDetail": "A class is not created with fewer students. When requests for the same time slot reach this number, the administration is notified.",
+        "maxEnfants": "Students at most per children's class",
+        "maxEnfantsDetail": "A children's class takes no more students than this number.",
+        "maxAdultes": "Students at most per adults' class",
+        "maxAdultesDetail": "An adults' class takes no more students than this number.",
+        "maxDebutants": "Students at most per beginners' class",
+        "maxDebutantsDetail": "A beginners' class takes no more students than this number.",
+        "unite": {
+          "one": "{n} student",
+          "other": "{n} students"
+        },
+        "bornesMinimum": "From 1 to {max}, the smallest of the maximums. To go higher, first raise the maximums.",
+        "bornesMaximum": "At least {min}, the minimum to open a class. To go lower, first lower the minimum.",
+        "refus": "The minimum to open a class cannot exceed the maximum of a class: another setting changed in the meantime. Close this window, then reopen the row to see the up-to-date values."
+      },
       "entretiensSection": "Interviews",
       "entretiensIntro": "Founders are ticked in Accounts, Management and Teachers views.",
       "regleFondateurs": "Require founders",

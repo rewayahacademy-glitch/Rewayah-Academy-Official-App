@@ -96,6 +96,17 @@ reglagesEntiersProposes = <String, ReglageEntierPropose>{
   'recording_retention_days': ReglageEntierPropose(proposees: <int>[7, 15, 30]),
   // Defaut 90 (0004).
   'kyc_retention_days': ReglageEntierPropose(proposees: <int>[30, 60, 90]),
+  // REGLAGES-CLASSES (13/12/2026). Minimum pour ouvrir une classe : 3
+  // (0043_offres_horaires_et_intentions.sql), 4 (20261017110800, valeur de
+  // production).
+  'groupe.minimum_lancement': ReglageEntierPropose(proposees: <int>[3, 4]),
+  // Les trois maximums d'une classe : 4 (groupe.capacite_debutant,
+  // 20261017110800), 5 (groupe.capacite_enfant, 0043), 6
+  // (groupe.capacite_adulte, 0043). Aucun plafond ecrit : seul le minimum
+  // borne par en dessous (20261213400000).
+  'groupe.capacite_enfant': ReglageEntierPropose(proposees: <int>[4, 5, 6]),
+  'groupe.capacite_adulte': ReglageEntierPropose(proposees: <int>[4, 5, 6]),
+  'groupe.capacite_debutant': ReglageEntierPropose(proposees: <int>[4, 5, 6]),
   // Defaut 14 (20261018150000) : delai de reflexion avant qu'une demande de
   // suppression de compte puisse etre traitee.
   'compte.suppression_delai_jours': ReglageEntierPropose(

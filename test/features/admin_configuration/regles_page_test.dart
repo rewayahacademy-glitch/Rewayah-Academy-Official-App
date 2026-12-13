@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_configuration.dart';
 import 'package:rewayah_academy/core/capacites/port_politique_revue_kyc.dart';
+import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/choix_nombre.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
@@ -728,6 +729,165 @@ void main() {
       );
       expect(find.text(t.admin.regles.pause.rappel), findsOneWidget);
       expect(t.admin.regles.pause.rappel, isNot(contains('Rappel')));
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  // REGLAGES-CLASSES (directeur, 13/12/2026) : le minimum pour ouvrir une
+  // classe et ses trois maximums, quatre reglages qui existaient deja.
+  group('REGLAGES-CLASSES : minimum et maximums d une classe', () {
+    const Map<String, Object?> classes = <String, Object?>{
+      'groupe.minimum_lancement': 4,
+      'groupe.capacite_enfant': 5,
+      'groupe.capacite_adulte': 6,
+      'groupe.capacite_debutant': 4,
+    };
+    Map<String, Object?> avecClasses() => <String, Object?>{
+      ..._toutesLesCles(),
+      ...classes,
+    };
+
+    Future<void> ouvrir(WidgetTester tester, String titre) async {
+      final Finder f = find.text(titre);
+      await tester.ensureVisible(f);
+      await tester.pump();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('les quatre lignes se montrent, en eleves', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        _Config(avecClasses()),
+        taille: const Size(1440, 2400),
+      );
+      final c = t.admin.regles.classes;
+      expect(
+        find.byKey(const ValueKey<String>('regles-classes')),
+        findsOneWidget,
+      );
+      for (final String texte in <String>[
+        c.section,
+        c.intro,
+        c.minimum,
+        c.minimumDetail,
+        c.maxEnfants,
+        c.maxEnfantsDetail,
+        c.maxAdultes,
+        c.maxAdultesDetail,
+        c.maxDebutants,
+        c.maxDebutantsDetail,
+      ]) {
+        expect(find.text(texte), findsOneWidget, reason: texte);
+      }
+      for (final String cle in clesClasses) {
+        expect(
+          find.byKey(ValueKey<String>('regles-classes-$cle')),
+          findsOneWidget,
+          reason: cle,
+        );
+      }
+      // « 4 eleves » deux fois (minimum, debutants), 5 et 6 une fois.
+      expect(find.text(uniteEleves(4)), findsNWidgets(2));
+      expect(find.text(uniteEleves(5)), findsOneWidget);
+      expect(find.text(uniteEleves(6)), findsOneWidget);
+      expect(sansAncre(uniteEleves(4)), '4\u00a0élèves');
+      expect(sansAncre(uniteEleves(1)), '1\u00a0élève');
+      // Les cles existantes, aucune nouvelle.
+      expect(clesClasses, <String>[
+        'groupe.minimum_lancement',
+        'groupe.capacite_enfant',
+        'groupe.capacite_adulte',
+        'groupe.capacite_debutant',
+      ]);
+      expect(clesRegles, containsAll(clesClasses));
+    });
+
+    testWidgets(
+      'un serveur sans l une des cles : la section n est pas montree',
+      (WidgetTester tester) async {
+        await _monter(
+          tester,
+          _Config(<String, Object?>{
+            ...avecClasses(),
+            'groupe.capacite_debutant': null,
+          }),
+          taille: const Size(1440, 2400),
+        );
+        expect(find.text(t.admin.regles.classes.section), findsNothing);
+        expect(find.text(t.admin.regles.dureeSeance), findsOneWidget);
+      },
+    );
+
+    testWidgets('modifier le minimum l ecrit sous groupe.minimum_lancement', (
+      WidgetTester tester,
+    ) async {
+      final _Config config = _Config(avecClasses());
+      await _monter(tester, config, taille: const Size(1440, 2400));
+      await ouvrir(tester, t.admin.regles.classes.minimum);
+      // Les bornes : de 1 au plus petit des maximums (4, les debutants).
+      expect(
+        find.text(
+          t.admin.regles.classes.bornesMinimum(max: sansAncre(uniteEleves(4))),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(uniteEleves(3)).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.admin.regles.envoyer));
+      await tester.pumpAndSettle();
+      expect(config.ecritures, <(String, Object)>[
+        ('groupe.minimum_lancement', 3),
+      ]);
+    });
+
+    testWidgets('modifier le maximum des adultes l ecrit sous sa cle', (
+      WidgetTester tester,
+    ) async {
+      final _Config config = _Config(avecClasses());
+      await _monter(tester, config, taille: const Size(1440, 2400));
+      await ouvrir(tester, t.admin.regles.classes.maxAdultes);
+      await tester.tap(find.text(uniteEleves(5)).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.admin.regles.envoyer));
+      await tester.pumpAndSettle();
+      expect(config.ecritures, <(String, Object)>[
+        ('groupe.capacite_adulte', 5),
+      ]);
+    });
+
+    testWidgets('le refus du declencheur serveur se dit en une phrase', (
+      WidgetTester tester,
+    ) async {
+      final _Config config = _Config(avecClasses())
+        ..erreurEcriture = Exception(
+          'bornes des classes : le minimum pour ouvrir une classe (4) '
+          'depasse le maximum groupe.capacite_enfant (3)',
+        );
+      await _monter(tester, config, taille: const Size(1440, 2400));
+      await ouvrir(tester, t.admin.regles.classes.minimum);
+      await tester.tap(find.text(uniteEleves(3)).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.admin.regles.envoyer));
+      await tester.pumpAndSettle();
+      expect(find.text(t.admin.regles.classes.refus), findsOneWidget);
+      expect(find.textContaining('groupe.capacite_enfant'), findsNothing);
+      expect(config.ecritures, isEmpty);
+    });
+
+    testWidgets('en arabe, la section a ses textes', (
+      WidgetTester tester,
+    ) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+      await _monter(
+        tester,
+        _Config(avecClasses()),
+        taille: const Size(1440, 2400),
+      );
+      expect(find.text(t.admin.regles.classes.minimum), findsOneWidget);
+      expect(t.admin.regles.classes.unite(n: 4), contains('\u2068'));
       expect(tester.takeException(), isNull);
     });
   });

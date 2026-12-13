@@ -6989,6 +6989,25 @@
       "remplacementBornesPerte": "Entre {min} et {max} après le début. Pour descendre sous {min}, baissez d'abord l'avertissement. Pour aller au-delà de {max}, relevez d'abord l'objectif.",
       "remplacementBornesObjectif": "Au moins {min} après le début. Pour descendre sous {min}, baissez d'abord la perte de la séance.",
       "remplacementOrdreRefuse": "L'ordre des délais n'est plus respecté\u00a0: un autre réglage a changé entre-temps. Fermez cette fenêtre, puis rouvrez la ligne pour voir les valeurs à jour.",
+      "classes": {
+        "section": "Classes",
+        "intro": "Le nombre d'élèves pour ouvrir une classe, et le nombre d'élèves au plus dans une classe. Le minimum ne dépasse jamais un maximum.",
+        "minimum": "Minimum d'élèves pour ouvrir une classe",
+        "minimumDetail": "Une classe ne se crée pas avec moins d'élèves. Quand les demandes d'un même créneau atteignent ce nombre, la direction en est prévenue.",
+        "maxEnfants": "Élèves au plus par classe d'enfants",
+        "maxEnfantsDetail": "Une classe d'enfants n'accueille pas plus d'élèves que ce nombre.",
+        "maxAdultes": "Élèves au plus par classe d'adultes",
+        "maxAdultesDetail": "Une classe d'adultes n'accueille pas plus d'élèves que ce nombre.",
+        "maxDebutants": "Élèves au plus par classe de débutants",
+        "maxDebutantsDetail": "Une classe de débutants n'accueille pas plus d'élèves que ce nombre.",
+        "unite": {
+          "one": "{n}\u00a0élève",
+          "other": "{n}\u00a0élèves"
+        },
+        "bornesMinimum": "De 1 à {max}, le plus petit des maximums. Pour aller au-delà, relevez d'abord les maximums.",
+        "bornesMaximum": "Au moins {min}, le minimum pour ouvrir une classe. Pour descendre plus bas, baissez d'abord le minimum.",
+        "refus": "Le minimum pour ouvrir une classe ne peut pas dépasser le maximum d'une classe\u00a0: un autre réglage a changé entre-temps. Fermez cette fenêtre, puis rouvrez la ligne pour voir les valeurs à jour."
+      },
       "entretiensSection": "Entretiens",
       "entretiensIntro": "Les fondateurs se cochent dans les Comptes, vues Direction et Enseignants.",
       "regleFondateurs": "Exiger des fondateurs",
