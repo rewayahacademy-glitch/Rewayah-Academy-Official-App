@@ -11,6 +11,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../classes/nom_classe_distinct.dart';
+import '../gestion_eleves/signal_gestes.dart';
 import '../i18n/strings.g.dart';
 import 'port_fusion_classes.dart';
 
@@ -56,15 +57,20 @@ class FusionClassesSupabase implements PortFusionClasses {
     required String sourceId,
     required String cibleId,
     required String cleEnvoi,
-  }) async => resultatFusionJson(
-    _objet(
-      await _rpc('fusionner_classes', <String, dynamic>{
-        'p_source_id': sourceId,
-        'p_cible_id': cibleId,
-        'p_cle_envoi': cleEnvoi,
-      }),
-    ),
-  );
+  }) async {
+    final ResultatFusion r = resultatFusionJson(
+      _objet(
+        await _rpc('fusionner_classes', <String, dynamic>{
+          'p_source_id': sourceId,
+          'p_cible_id': cibleId,
+          'p_cle_envoi': cleEnvoi,
+        }),
+      ),
+    );
+    // Ligne 53 (lot 2) : listes et compteurs relus ensemble.
+    signalerGeste();
+    return r;
+  }
 
   @override
   Future<List<MembreTransferable>> membres(String classeId) async {
@@ -82,16 +88,21 @@ class FusionClassesSupabase implements PortFusionClasses {
     required String sourceId,
     required String cibleId,
     required String cleEnvoi,
-  }) async => resultatTransfertJson(
-    _objet(
-      await _rpc('transferer_eleve', <String, dynamic>{
-        'p_eleve_id': eleveId,
-        'p_source_id': sourceId,
-        'p_cible_id': cibleId,
-        'p_cle_envoi': cleEnvoi,
-      }),
-    ),
-  );
+  }) async {
+    final ResultatTransfert r = resultatTransfertJson(
+      _objet(
+        await _rpc('transferer_eleve', <String, dynamic>{
+          'p_eleve_id': eleveId,
+          'p_source_id': sourceId,
+          'p_cible_id': cibleId,
+          'p_cle_envoi': cleEnvoi,
+        }),
+      ),
+    );
+    // Ligne 53 (lot 2) : listes et compteurs relus ensemble.
+    signalerGeste();
+    return r;
+  }
 
   @override
   Future<List<EvenementClasse>> historique(String classeId) async {

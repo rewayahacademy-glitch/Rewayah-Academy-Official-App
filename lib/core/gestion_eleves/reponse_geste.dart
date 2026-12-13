@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../i18n/strings.g.dart';
+import 'signal_gestes.dart';
 
 /// La reponse d'un geste qui a abouti, ou la lecture d'une reponse.
 @immutable
@@ -179,5 +180,8 @@ Future<ReponseGeste> appelerGeste(
   if (!reponse.ok) {
     throw GesteRefuse(reponse.code, reponse.params);
   }
+  // Ligne 53 (lot 2) : les listes et compteurs concernes se relisent ensemble
+  // (`apres_geste.dart`), une fois, ici.
+  signalerGeste();
   return reponse;
 }

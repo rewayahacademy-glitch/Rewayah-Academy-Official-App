@@ -7,6 +7,7 @@
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../gestion_eleves/signal_gestes.dart';
 import 'port_calendrier.dart';
 
 /// Les pauses servies par Supabase.
@@ -16,12 +17,24 @@ class PausesSupabase implements PortPauses {
 
   final SupabaseClient _client;
 
+  static const Set<String> _gestes = <String>{
+    'pause_demander',
+    'pause_annuler',
+    'pause_decider',
+    'pause_exception_accorder',
+    'pause_exception_terminer',
+  };
+
   Future<Object?> _appeler(
     String fonction,
     Map<String, dynamic>? params,
   ) async {
     try {
-      return await _client.rpc<Object?>(fonction, params: params);
+      final Object? r = await _client.rpc<Object?>(fonction, params: params);
+      // Ligne 53 (lot 2) : un geste sur une pause (pas une lecture) relit
+      // ensemble les listes et compteurs de la direction.
+      if (_gestes.contains(fonction)) signalerGeste();
+      return r;
     } on PostgrestException catch (e) {
       throw PauseRefusee(motifRefusPause(code: e.code, message: e.message));
     }

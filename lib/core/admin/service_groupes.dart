@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../gestion_eleves/signal_gestes.dart';
 import '../offres/affectation_refusee.dart';
 import '../planning/service_planning.dart';
 import 'creation_classe_refusee.dart';
@@ -368,28 +369,36 @@ class ServiceGroupesSupabase implements ServiceGroupes {
     required String groupeId,
     required String studentId,
     required String motif,
-  }) => _client.rpc<void>(
-    'ajouter_eleve_groupe',
-    params: <String, dynamic>{
-      'p_groupe_id': groupeId,
-      'p_student_profile_id': studentId,
-      'p_motif': motif,
-    },
-  );
+  }) async {
+    await _client.rpc<void>(
+      'ajouter_eleve_groupe',
+      params: <String, dynamic>{
+        'p_groupe_id': groupeId,
+        'p_student_profile_id': studentId,
+        'p_motif': motif,
+      },
+    );
+    // Ligne 53 (lot 2) : listes et compteurs relus ensemble.
+    signalerGeste();
+  }
 
   @override
   Future<void> retirerEleve({
     required String groupeId,
     required String studentId,
     required String motif,
-  }) => _client.rpc<void>(
-    'retirer_eleve_groupe',
-    params: <String, dynamic>{
-      'p_groupe_id': groupeId,
-      'p_student_profile_id': studentId,
-      'p_motif': motif,
-    },
-  );
+  }) async {
+    await _client.rpc<void>(
+      'retirer_eleve_groupe',
+      params: <String, dynamic>{
+        'p_groupe_id': groupeId,
+        'p_student_profile_id': studentId,
+        'p_motif': motif,
+      },
+    );
+    // Ligne 53 (lot 2) : listes et compteurs relus ensemble.
+    signalerGeste();
+  }
 
   @override
   Future<void> cloturer({required String groupeId, required String motif}) =>
