@@ -1,12 +1,22 @@
 // Les mots et les tons des phases, des signaux et des etats de famille, et la
 // marque de famille. Un seul endroit pour les pages Eleves, Familles et
 // Famille (GESTION-ELEVES, V1-E-ELEVES-FAMILLES).
+//
+// LOT 3 (13/12/2026, PLAN-MAITRE §2) : la situation d'un eleve, sa phrase
+// d'etat et sa ligne d'identite, ici aussi : un seul endroit pour la ligne de
+// la liste, le volet d'apercu, le dossier et la page Famille (ligne 16 : la
+// meme phrase partout). La phrase se compose de ce que le serveur ecrit
+// (`private.ge_etat_eleve`) : l'ecran ne devine aucune date.
 
 import 'package:flutter/material.dart';
 
+import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
 import '../../core/i18n/isolat_bidi.dart';
+import '../../core/i18n/pays_du_fuseau.dart';
+import '../../core/i18n/pays_iso.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/accent_profil.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
@@ -14,6 +24,8 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/status_pill.dart';
+import '../inscription/questionnaire/interludes_onboarding.dart' show nomLangue;
+import '../suivi_foyer/filtres_historique.dart' show dateCourte;
 
 /// Le mot d'une phase.
 String libellePhase(PhaseEleve p) => switch (p) {
@@ -43,6 +55,11 @@ String libelleSignal(SignalEleve s) => switch (s) {
   SignalEleve.demandeFamille => t.ge.eleves.signal.demandeFamille,
   SignalEleve.departPrevu => t.ge.eleves.signal.departPrevu,
   SignalEleve.accesEchu => t.ge.eleves.signal.accesEchu,
+  SignalEleve.absencesRepetees => t.ge.eleves.signal.absencesRepetees,
+  SignalEleve.seanceARattraper => t.ge.eleves.signal.seanceARattraper,
+  SignalEleve.evaluationAFaire => t.ge.eleves.signal.evaluationAFaire,
+  SignalEleve.etapeAConfirmer => t.ge.eleves.signal.etapeAConfirmer,
+  SignalEleve.transfertConseille => t.ge.eleves.signal.transfertConseille,
   _ => t.ge.eleves.signal.inconnu,
 };
 
@@ -133,3 +150,138 @@ class MarqueFamilleChip extends StatelessWidget {
     );
   }
 }
+
+/// Le mot d'une situation (l'onglet de la liste, la pastille de la ligne).
+String libelleSituation(SituationEleve s) => switch (s) {
+  SituationEleve.aPlacer => t.ge.eleves.vue.aPlacer,
+  SituationEleve.demandes => t.ge.eleves.vue.demandes,
+  SituationEleve.bloques => t.ge.eleves.vue.suspendus,
+  SituationEleve.enClasse => t.ge.eleves.vue.enClasse,
+  SituationEleve.enPause => t.ge.eleves.vue.enPause,
+  SituationEleve.partis => t.ge.eleves.vue.partis,
+  SituationEleve.inconnue => t.ge.eleves.signal.inconnu,
+};
+
+/// Le ton d'une situation : une personne a placer ou bloquee demande un geste.
+TonEtat tonSituation(SituationEleve s) => switch (s) {
+  SituationEleve.aPlacer => TonEtat.avertissement,
+  SituationEleve.demandes => TonEtat.accent,
+  SituationEleve.bloques => TonEtat.alerte,
+  SituationEleve.enClasse => TonEtat.succes,
+  SituationEleve.enPause ||
+  SituationEleve.partis ||
+  SituationEleve.inconnue => TonEtat.neutre,
+};
+
+/// La situation d'une ligne : celle du serveur, sinon celle de la phase
+/// (un serveur plus ancien ne l'ecrit pas encore).
+SituationEleve situationDe(LigneEleve e) {
+  if (e.situation != SituationEleve.inconnue) return e.situation;
+  return switch (e.phase) {
+    PhaseEleve.accepteSansClasse => SituationEleve.aPlacer,
+    PhaseEleve.enClasse => SituationEleve.enClasse,
+    PhaseEleve.enPause => SituationEleve.enPause,
+    PhaseEleve.suspendu => SituationEleve.bloques,
+    PhaseEleve.parti => SituationEleve.partis,
+    PhaseEleve.inconnue => SituationEleve.inconnue,
+  };
+}
+
+/// La phrase d'etat d'un eleve, la meme partout (ligne 16) : qui, quoi,
+/// depuis quand. [etat] vient du serveur ; sans lui, la phase seule.
+///
+/// [classeAPart] : la classe est deja ecrite a cote (colonne « Classe » de
+/// la liste) ; la phrase ne la repete pas.
+String phraseEtat(
+  EtatEleve? etat, {
+  PhaseEleve? phase,
+  String? classe,
+  bool classeAPart = false,
+}) {
+  final k = t.ge.eleves.etat;
+  final PhaseEleve p = etat?.phase ?? phase ?? PhaseEleve.inconnue;
+  final DateTime? depuis = etat?.depuis;
+  final String? classeDite = etat?.classe ?? classe;
+  final String base = switch (p) {
+    PhaseEleve.accepteSansClasse =>
+      depuis == null
+          ? k.sansClasse
+          : k.sansClasseDepuis(date: dateCourte(depuis)),
+    PhaseEleve.enClasse when classeAPart =>
+      depuis == null
+          ? k.enClasseSansNom
+          : k.enClasseDepuisSansNom(date: dateCourte(depuis)),
+    PhaseEleve.enClasse =>
+      classeDite == null
+          ? k.enClasseSansNom
+          : depuis == null
+          ? k.enClasse(classe: classeDite)
+          : k.enClasseDepuis(classe: classeDite, date: dateCourte(depuis)),
+    PhaseEleve.enPause => switch ((depuis, etat?.jusqua)) {
+      (final DateTime d, final DateTime f) => k.enPauseDu(
+        debut: dateCourte(d),
+        fin: dateCourte(f),
+      ),
+      (_, final DateTime f) => k.enPauseJusqua(fin: dateCourte(f)),
+      _ => k.enPause,
+    },
+    PhaseEleve.suspendu =>
+      depuis == null ? k.bloque : k.bloqueDepuis(date: dateCourte(depuis)),
+    PhaseEleve.parti =>
+      depuis == null ? k.parti : k.partiLe(date: dateCourte(depuis)),
+    PhaseEleve.inconnue => t.ge.eleves.signal.inconnu,
+  };
+  final DateTime? prevu = etat?.departPrevu;
+  if (prevu == null) return base;
+  return k.avecDepart(etat: base, date: dateCourte(prevu));
+}
+
+/// La phrase d'etat d'une ligne de la liste, la classe ecrite a cote : rien
+/// quand elle ne dirait que « En classe », ce que la pastille dit deja.
+String? phraseEtatLigne(LigneEleve e) {
+  final PhaseEleve p = e.etat?.phase ?? e.phase;
+  if (p == PhaseEleve.enClasse &&
+      e.etat?.depuis == null &&
+      e.etat?.departPrevu == null) {
+    return null;
+  }
+  return phraseEtat(
+    e.etat,
+    phase: e.phase,
+    classe: e.classe?.libelle,
+    classeAPart: e.classe != null,
+  );
+}
+
+/// Le nom d'une langue de cours en toutes lettres, ou `null` pour un code que
+/// l'application ne sait pas nommer (ligne 11 : jamais un code a l'ecran).
+String? nomLangueConnu(String? code) {
+  if (code == null || code.isEmpty) return null;
+  final String nom = nomLangue(code);
+  return nom == code ? null : nom;
+}
+
+/// Le pays du fuseau en toutes lettres, sans drapeau (le drapeau n'est que
+/// dans le detail d'un profil : DECISION-DRAPEAUX-2026-12-03).
+String? paysEnLettres(String? fuseau) {
+  final String? code = paysDuFuseau(fuseau);
+  return code == null ? null : nomDuPays(code);
+}
+
+/// L'age a partir de l'annee de naissance, dit « environ » : le jour de
+/// naissance n'est pas connu.
+String? ageApproche(int? anneeNaissance, {DateTime? maintenant}) {
+  if (anneeNaissance == null) return null;
+  final int n = (maintenant ?? DateTime.now()).year - anneeNaissance;
+  if (n < 1 || n > 120) return null;
+  return LibellesGroupe.insecable(t.ge.eleves.identite.age(n: n));
+}
+
+/// La ligne d'identite (ligne 9) : age, langue, pays. La situation a sa
+/// pastille a cote. Un morceau inconnu est tu, jamais remplace par un code.
+String ligneIdentite(LigneEleve e, {DateTime? maintenant}) => <String?>[
+  ageApproche(e.anneeNaissance, maintenant: maintenant) ??
+      (e.mineur ? t.ge.eleves.enfant : t.ge.eleves.adulte),
+  nomLangueConnu(e.langue),
+  if (!e.fuseauAConfirmer) paysEnLettres(e.fuseau),
+].whereType<String>().join(' · ');

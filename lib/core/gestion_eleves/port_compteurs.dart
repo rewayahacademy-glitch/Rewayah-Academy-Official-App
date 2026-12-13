@@ -27,6 +27,7 @@ class CompteursGestion {
     this.classesASurveiller,
     this.creneauxBrouillon,
     this.mesDossiers,
+    this.situations = const SituationsEleves(),
   });
 
   /// Lit la reponse du serveur.
@@ -48,8 +49,15 @@ class CompteursGestion {
       classesASurveiller: n(json['classes'], 'aSurveiller'),
       creneauxBrouillon: n(json['classes'], 'creneauxBrouillon'),
       mesDossiers: (json['mesDossiers'] as num?)?.toInt(),
+      situations: SituationsEleves.depuisJson(
+        json['eleves'] is Map ? (json['eleves'] as Map)['situations'] : null,
+      ),
     );
   }
+
+  /// Le nombre d'eleves de chaque situation (LOT 3) : les onglets de la page
+  /// Eleves, le tableau de bord et le resume du matin lisent ces nombres.
+  final SituationsEleves situations;
 
   /// Demandes a decider.
   final int? aDecider;
@@ -111,6 +119,60 @@ class CompteursGestion {
     'classes.creneauxBrouillon' => creneauxBrouillon,
     _ => null,
   };
+}
+
+/// Le nombre d'eleves de chaque situation (`eleves.situations`), hors comptes
+/// de test. Un nombre absent est `null` : rien ne s'affiche pour lui.
+class SituationsEleves {
+  /// Cree.
+  const SituationsEleves({
+    this.aPlacer,
+    this.demandes,
+    this.bloques,
+    this.enClasse,
+    this.enPause,
+    this.partis,
+    this.tous,
+  });
+
+  /// Lit `{aPlacer, demandes, bloques, enClasse, enPause, partis, tous}`.
+  factory SituationsEleves.depuisJson(Object? v) {
+    if (v is! Map) return const SituationsEleves();
+    int? n(String cle) => (v[cle] as num?)?.toInt();
+    return SituationsEleves(
+      aPlacer: n('aPlacer'),
+      demandes: n('demandes'),
+      bloques: n('bloques'),
+      enClasse: n('enClasse'),
+      enPause: n('enPause'),
+      partis: n('partis'),
+      tous: n('tous'),
+    );
+  }
+
+  /// A placer : sans classe, aucune demande vivante.
+  final int? aPlacer;
+
+  /// Demandes : sans classe, une demande vivante.
+  final int? demandes;
+
+  /// Bloques : acces coupe pour paiement.
+  final int? bloques;
+
+  /// En classe.
+  final int? enClasse;
+
+  /// En pause.
+  final int? enPause;
+
+  /// Partis.
+  final int? partis;
+
+  /// Tous sauf partis.
+  final int? tous;
+
+  /// Vrai si le serveur n'a rien servi.
+  bool get vide => tous == null;
 }
 
 /// La lecture des compteurs.

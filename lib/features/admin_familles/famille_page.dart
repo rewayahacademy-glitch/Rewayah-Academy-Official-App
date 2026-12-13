@@ -52,6 +52,7 @@ import '../admin_comptes/gestes_compte.dart'
 import '../admin_eleves/bloc_nom_a_verifier.dart';
 import '../admin_eleves/libelles_eleves.dart';
 import '../admin_eleves/suppression_compte.dart';
+import '../admin_personnes/dossier/libelles_dossier.dart' show libelleGeste;
 import '../admin_personnes/dossier/menu_corrections_dossier.dart'
     show FeuilleCorrection, peutCorriger;
 import '../suivi_foyer/filtres_historique.dart' show dateCourte, heureMinute;
@@ -474,7 +475,7 @@ class _FamillePageState extends ConsumerState<FamillePage> {
                     ),
                     child: Text(
                       '${l.le == null ? '' : '${dateCourte(l.le!.toLocal())} ${heureMinute(l.le!.toLocal())} · '}'
-                      '${t.ge.familles.page.journalLigne(geste: l.geste.replaceAll('_', ' '), par: l.parAgent ? t.ge.familles.page.journalAgent : l.par)}',
+                      '${t.ge.familles.page.journalLigne(geste: libelleGeste(l.geste), par: l.parAgent ? t.ge.familles.page.journalAgent : l.par)}',
                       style: textes.bodyMedium,
                     ),
                   ),

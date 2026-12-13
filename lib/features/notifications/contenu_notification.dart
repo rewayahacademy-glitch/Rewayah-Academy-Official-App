@@ -451,6 +451,14 @@ NotificationContenu contenuNotificationPour(
   return NotificationContenu(titre: titre);
 }
 
+/// Un nombre de `params.eleves` (LOT 3), ou `null`.
+int? _nombreEleves(Map<String, dynamic> params, String cle) {
+  final Object? eleves = params['eleves'];
+  return eleves is Map && eleves[cle] is num
+      ? (eleves[cle] as num).toInt()
+      : null;
+}
+
 /// CY-S1 (01/12/2026) : le texte d'une notification des demandes de
 /// creneaux, d'apres ce que le serveur a pose dans `params`. Un nombre absent
 /// ou illisible donne la phrase sans nombre, jamais un nombre invente. Pure.
@@ -481,11 +489,24 @@ String texteDemandeCreneau(String evenement, Map<String, dynamic> params) {
       ),
       _ => k.demandeAttendSans,
     },
+    // LOT 3 (ligne 24) : le resume du matin parle aussi des eleves a placer et
+    // bloques (`params.eleves`, les nombres de la page Eleves).
     'creneaux_resume_matin' => switch ((
       entier('a_traiter'),
       entier('nouvelles_24h'),
+      _nombreEleves(params, 'aPlacer'),
+      _nombreEleves(params, 'bloques'),
     )) {
-      (final int a, final int n) => k.resumeMatin(
+      (final int a, final int n, final int p, final int b) =>
+        LibellesGroupe.insecable(
+          k.resumeMatinEleves(
+            aTraiter: '$a',
+            nouvelles: '$n',
+            aPlacer: '$p',
+            bloques: '$b',
+          ),
+        ),
+      (final int a, final int n, _, _) => k.resumeMatin(
         aTraiter: '$a',
         nouvelles: '$n',
       ),

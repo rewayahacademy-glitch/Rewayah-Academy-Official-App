@@ -5874,6 +5874,14 @@
       "sansDonnees": "the registrations import"
     },
     "tableau": {
+      "eleves": {
+        "titre": "Students: to do today",
+        "aPlacer": "To place: {n}",
+        "demandes": "Schedule requests waiting: {n}",
+        "bloques": "Access cut off for payment: {n}",
+        "rien": "Nothing to do today for students.",
+        "effectif": "{tous} students: {enClasse} in a class, {enPause} on a break."
+      },
       "vivant": {
         "verifierPieces": {
           "one": "Check the document",
@@ -20566,17 +20574,63 @@
       }
     },
     "eleves": {
+      "volet": {
+        "fermer": "Close the preview",
+        "ouvrirDossier": "Open the file",
+        "photoEnGrand": "See {deNom}’s photo full size",
+        "demandeLe": "Schedule request sent on {date}",
+        "famille": "Family",
+        "suiviPar": "Followed by {nom}",
+        "personneNeSuit": "No one follows this family",
+        "heure": "It is {heure} for the family",
+        "heurePays": "It is {heure} for the family ({pays})",
+        "manque": "What is missing",
+        "rienNeManque": "Nothing is missing.",
+        "manqueClasse": "No class and no schedule request in progress.",
+        "gestePlacer": "Place in a class",
+        "manquePhoto": "The student’s photo is missing.",
+        "gestePhoto": "Add the photo",
+        "manqueDossier": "The enrolment file is not complete.",
+        "gesteDossier": "Complete the file",
+        "manqueFuseau": "The family’s time zone is not confirmed."
+      },
+      "identite": {
+        "age": "about {n} years old"
+      },
+      "etat": {
+        "sansClasse": "No class",
+        "sansClasseDepuis": "No class since {date}",
+        "enClasseSansNom": "In a class",
+        "enClasse": "In class {classe}",
+        "enClasseDepuis": "In class {classe} since {date}",
+        "enClasseDepuisSansNom": "In class since {date}",
+        "enPause": "On a break",
+        "enPauseDu": "On a break from {debut} to {fin}",
+        "enPauseJusqua": "On a break until {fin}",
+        "bloque": "Access cut off, payment overdue",
+        "bloqueDepuis": "Access cut off since {date}, payment overdue",
+        "parti": "Left the academy",
+        "partiLe": "Left the academy on {date}",
+        "avecDepart": "{etat} · leaving on {date}"
+      },
+      "ouvrirApercu": "Open the preview: {nom}",
       "titre": "Students",
       "vues": "Student list views",
       "vue": {
+        "demandes": "Requests",
+        "aPlacer": "To place",
         "tous": "All",
         "sansClasse": "No class",
         "enClasse": "In a class",
         "enPause": "On pause or on holiday",
-        "suspendus": "Suspended",
+        "suspendus": "Blocked",
         "partis": "Left"
       },
       "filtre": {
+        "mesDossiers": "My files",
+        "fuseau": "Time zone to confirm",
+        "suiviTous": "All follow-up",
+        "suivi": "Follow-up",
         "classe": "Class",
         "classeToutes": "All classes",
         "paiement": "Payment",
@@ -20586,9 +20640,10 @@
         "familleToutes": "All families"
       },
       "recherche": "Search for a student",
-      "rechercheAide": "Name, first name or registration no.",
+      "rechercheAide": "Name, email or phone",
       "parFamille": "By family",
       "col": {
+        "situation": "Situation",
         "eleve": "Student",
         "famille": "Family",
         "classe": "Class",
@@ -20607,6 +20662,11 @@
         "parti": "Left"
       },
       "signal": {
+        "transfertConseille": "Class change advised",
+        "etapeAConfirmer": "Step to confirm",
+        "evaluationAFaire": "Assessment due",
+        "seanceARattraper": "Session to make up",
+        "absencesRepetees": "Repeated absences",
         "paiementRetard": "Payment late",
         "photoManquante": "Photo missing",
         "dossierIncomplet": "File incomplete",
@@ -21611,6 +21671,7 @@
       "demandeAttend": "A request has been waiting to be taken on for more than {heures} hours.",
       "demandeAttendSans": "A request has been waiting to be taken on for a long time.",
       "resumeMatin": "This morning: {aTraiter} requests to handle, {nouvelles} new in 24 hours.",
+      "resumeMatinEleves": "This morning: {aTraiter} requests to handle, {nouvelles} new in 24 hours; {aPlacer} students to place, {bloques} blocked.",
       "resumeMatinSans": "The morning summary of slot requests is ready.",
       "reponseAcceptee": "A family accepted the proposed slot.",
       "reponseRefusee": "A family declined the proposed slot.",

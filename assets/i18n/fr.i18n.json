@@ -5874,6 +5874,14 @@
       "sansDonnees": "l'import des inscriptions"
     },
     "tableau": {
+      "eleves": {
+        "titre": "Élèves\u00a0: à faire aujourd’hui",
+        "aPlacer": "À placer\u00a0: {n}",
+        "demandes": "Demandes d’horaire en attente\u00a0: {n}",
+        "bloques": "Accès coupé pour paiement\u00a0: {n}",
+        "rien": "Rien à faire aujourd’hui pour les élèves.",
+        "effectif": "{tous} élèves\u00a0: {enClasse} en classe, {enPause} en pause."
+      },
       "vivant": {
         "verifierPieces": {
           "one": "Vérifier la pièce",
@@ -20554,17 +20562,63 @@
       }
     },
     "eleves": {
+      "volet": {
+        "fermer": "Fermer l’aperçu",
+        "ouvrirDossier": "Ouvrir le dossier",
+        "photoEnGrand": "Voir la photo {deNom} en grand",
+        "demandeLe": "Demande d’horaire envoyée le {date}",
+        "famille": "Famille",
+        "suiviPar": "Suivie par {nom}",
+        "personneNeSuit": "Personne ne suit cette famille",
+        "heure": "Il est {heure} chez la famille",
+        "heurePays": "Il est {heure} chez la famille ({pays})",
+        "manque": "Ce qui manque",
+        "rienNeManque": "Rien ne manque.",
+        "manqueClasse": "Aucune classe, aucune demande d’horaire en cours.",
+        "gestePlacer": "Placer dans une classe",
+        "manquePhoto": "La photo de l’élève manque.",
+        "gestePhoto": "Ajouter la photo",
+        "manqueDossier": "Le dossier d’inscription n’est pas terminé.",
+        "gesteDossier": "Compléter le dossier",
+        "manqueFuseau": "Le fuseau horaire de la famille n’est pas confirmé."
+      },
+      "identite": {
+        "age": "environ {n} ans"
+      },
+      "etat": {
+        "sansClasse": "Sans classe",
+        "sansClasseDepuis": "Sans classe depuis le {date}",
+        "enClasseSansNom": "En classe",
+        "enClasse": "Dans la classe {classe}",
+        "enClasseDepuis": "Dans la classe {classe} depuis le {date}",
+        "enClasseDepuisSansNom": "En classe depuis le {date}",
+        "enPause": "En pause",
+        "enPauseDu": "En pause du {debut} au {fin}",
+        "enPauseJusqua": "En pause jusqu’au {fin}",
+        "bloque": "Accès coupé, paiement en retard",
+        "bloqueDepuis": "Accès coupé depuis le {date}, paiement en retard",
+        "parti": "Parti de l’école",
+        "partiLe": "Parti de l’école le {date}",
+        "avecDepart": "{etat} · départ prévu le {date}"
+      },
+      "ouvrirApercu": "Ouvrir l’aperçu\u00a0: {nom}",
       "titre": "Élèves",
       "vues": "Vues de la liste des élèves",
       "vue": {
+        "demandes": "Demandes",
+        "aPlacer": "À placer",
         "tous": "Tous",
         "sansClasse": "Sans classe",
         "enClasse": "En classe",
         "enPause": "En pause ou vacances",
-        "suspendus": "Suspendus",
+        "suspendus": "Bloqués",
         "partis": "Partis"
       },
       "filtre": {
+        "mesDossiers": "Mes dossiers",
+        "fuseau": "Fuseau à confirmer",
+        "suiviTous": "Tout le suivi",
+        "suivi": "Suivi",
         "classe": "Classe",
         "classeToutes": "Toutes les classes",
         "paiement": "Paiement",
@@ -20574,9 +20628,10 @@
         "familleToutes": "Toutes les familles"
       },
       "recherche": "Rechercher un élève",
-      "rechercheAide": "Nom, prénom ou matricule",
+      "rechercheAide": "Nom, e-mail ou téléphone",
       "parFamille": "Par famille",
       "col": {
+        "situation": "Situation",
         "eleve": "Élève",
         "famille": "Famille",
         "classe": "Classe",
@@ -20595,6 +20650,11 @@
         "parti": "Parti"
       },
       "signal": {
+        "transfertConseille": "Changement de classe conseillé",
+        "etapeAConfirmer": "Étape à confirmer",
+        "evaluationAFaire": "Évaluation à faire",
+        "seanceARattraper": "Séance à rattraper",
+        "absencesRepetees": "Absences répétées",
         "paiementRetard": "Paiement en retard",
         "photoManquante": "Photo manquante",
         "dossierIncomplet": "Dossier incomplet",
@@ -21599,6 +21659,7 @@
       "demandeAttend": "Une demande attend sa prise en charge depuis plus de {heures} heures.",
       "demandeAttendSans": "Une demande attend sa prise en charge depuis longtemps.",
       "resumeMatin": "Ce matin\u00a0: {aTraiter} demandes à traiter, {nouvelles} nouvelles en 24 heures.",
+      "resumeMatinEleves": "Ce matin\u00a0: {aTraiter} demandes à traiter, {nouvelles} nouvelles en 24 heures\u00a0; {aPlacer} élèves à placer, {bloques} bloqués.",
       "resumeMatinSans": "Le point du matin sur les demandes de créneaux est prêt.",
       "reponseAcceptee": "Une famille a accepté le créneau proposé.",
       "reponseRefusee": "Une famille a refusé le créneau proposé.",
