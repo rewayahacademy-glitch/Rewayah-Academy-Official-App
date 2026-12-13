@@ -240,14 +240,20 @@ void main() {
       await _monter(tester, taille: const Size(1440, 900), journal: journal);
 
       expect(find.text(t.admin.tableau.activite.erreur), findsOneWidget);
-      expect(find.text(t.commun.reessayer), findsOneWidget);
+      // Le tableau a aussi le « Réessayer » des nombres des élèves (non
+      // servis ici) : on ne regarde que celui de « Ce qui a changé ».
+      final Finder reessayer = find.descendant(
+        of: find.byType(ActiviteRecente),
+        matching: find.text(t.commun.reessayer),
+      );
+      expect(reessayer, findsOneWidget);
       // Une source en echec n'emporte que ce qu'elle remplit (D11).
       expect(find.text(t.admin.tableau.dossiers), findsOneWidget);
 
       journal
         ..erreurEntrees = null
         ..entreesEnBase = <EntreeJournal>[_entree(1, 'profil_cree')];
-      await tester.tap(find.text(t.commun.reessayer));
+      await tester.tap(reessayer);
       await tester.pumpAndSettle();
       expect(find.text(t.admin.journal.evtProfilCree), findsOneWidget);
     });

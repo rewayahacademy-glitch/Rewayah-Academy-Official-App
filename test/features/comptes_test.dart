@@ -810,7 +810,11 @@ void main() {
 
     // Revue DASH-ADM-ECHUS, defaut 3 : le cablage reel de `?filtre=echus`
     // dans `routeurProvider` n'etait couvert par aucun test.
-    testWidgets('le vrai routeur ouvre Comptes filtre sur les echus', (
+    // LOT 3B, ligne 90 (13/12/2026) : les acces echus des familles n'ont
+    // plus qu'une page, Familles sur le signal `acces_echu` ; le vrai
+    // routeur y mene (la navigation change, pas ce qui est verifie : le
+    // filtre de Comptes reste couvert par les tests de la page).
+    testWidgets('le vrai routeur mene les echus vers Familles', (
       WidgetTester tester,
     ) async {
       final GoRouter routeur = await monterRouteur(
@@ -822,13 +826,8 @@ void main() {
           serviceComptesProvider.overrideWithValue(_FauxServiceComptes(jeu())),
         ],
       );
-      expect(lieu(routeur), '${Routes.adminPersonnesComptes}?filtre=echus');
-      expect(find.byType(ComptesPage), findsOneWidget);
-      expect(find.textContaining('Echue'), findsWidgets);
-      expect(find.textContaining('Encore'), findsNothing);
-      routeur.go(Routes.adminPersonnesComptes);
-      await stabiliser(tester);
-      expect(find.textContaining('Encore'), findsWidgets);
+      expect(lieu(routeur), Routes.adminPersonnesComptesEchus);
+      expect(find.byType(ComptesPage), findsNothing);
     });
 
     testWidgets('sans echu, pas de filtre a vide', (WidgetTester tester) async {
