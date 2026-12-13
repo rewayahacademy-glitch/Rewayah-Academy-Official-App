@@ -22047,9 +22047,9 @@
   "fichePartage": {
     "titre": "Fiche à partager",
     "lienDossier": "Imprimer ou partager la fiche",
-    "contenu": "La fiche porte le prénom, l'âge, la situation, l'horaire, le niveau et la présence. Aucun nom de famille, aucun contact, aucun montant.",
+    "contenu": "La fiche porte le prénom, l'âge, la situation, l'horaire, le niveau, la présence et, sur la feuille A4 seulement, le paiement du mois en un mot. Aucun nom de famille, aucun contact, aucun montant.",
     "contenuStory": "La story ne dit rien du paiement.",
-    "apercu": "Aperçu de la fiche de {prenom}",
+    "apercu": "Aperçu de la fiche {dePrenom}",
     "formats": {
       "a4": "Feuille A4",
       "story": "Story"
@@ -22095,7 +22095,8 @@
       "precisions": {
         "sansClasse": "En attente d'une place dans une classe.",
         "enPause": "Les séances sont en pause.",
-        "suspendu": "Place gardée\u00a0: le paiement du mois n'est pas reçu."
+        "suspendu": "Place gardée\u00a0: le paiement du mois n'est pas reçu.",
+        "suspenduStory": "Place gardée."
       },
       "horaire": {
         "titre": "Horaire",
@@ -22113,9 +22114,13 @@
         "aucune": "Aucune séance pour l'instant.",
         "seance": "Séance",
         "etat": "Présence",
-        "presente": "Présent",
+        "presentMasculin": "Présent",
+        "presentFeminin": "Présente",
+        "presentNeutre": "Suivie",
         "enRetard": "En retard",
-        "absente": "Absent",
+        "absentMasculin": "Absent",
+        "absentFeminin": "Absente",
+        "absentNeutre": "Non suivie",
         "excusee": "Absence excusée"
       },
       "paiement": {

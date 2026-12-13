@@ -3305,9 +3305,9 @@ class _Traductions$fichePartage$ar extends Traductions$fichePartage$fr {
 	// Translations
 	@override String get titre => 'بطاقة للمشاركة';
 	@override String get lienDossier => 'طباعة البطاقة أو مشاركتها';
-	@override String get contenu => 'تحمل البطاقة الاسم الأول والعمر والوضع والموعد والمستوى والحضور، دون اسم العائلة، ودون أي وسيلة تواصل أو مبلغ.';
+	@override String get contenu => 'تحمل البطاقة الاسم الأول والعمر والوضع والموعد والمستوى والحضور، وعلى ورقة A4 وحدها دفعة الشهر بكلمة واحدة، دون اسم العائلة، ودون أي وسيلة تواصل أو مبلغ.';
 	@override String get contenuStory => 'لا تذكر القصة شيئًا عن الدفع.';
-	@override String apercu({required Object prenom}) => 'معاينة بطاقة ⁨${prenom}⁩';
+	@override String apercu({required Object dePrenom}) => 'معاينة بطاقة ⁨${dePrenom}⁩';
 	@override late final _Traductions$fichePartage$formats$ar formats = _Traductions$fichePartage$formats$ar._(_root);
 	@override late final _Traductions$fichePartage$actions$ar actions = _Traductions$fichePartage$actions$ar._(_root);
 	@override late final _Traductions$fichePartage$fait$ar fait = _Traductions$fichePartage$fait$ar._(_root);
@@ -16911,7 +16911,7 @@ class _Traductions$fichePartage$fait$ar extends Traductions$fichePartage$fait$fr
 
 	// Translations
 	@override String get impression => 'فُتحت نافذة الطباعة في المتصفح.';
-	@override String get enregistrement => 'حُفظت صورة البطاقة.';
+	@override String get enregistrement => 'تم تسجيل صورة البطاقة.';
 	@override String get partage => 'أُرسلت القصة.';
 }
 
@@ -30825,6 +30825,7 @@ class _Traductions$fichePartage$feuille$precisions$ar extends Traductions$ficheP
 	@override String get sansClasse => 'في انتظار مكان في فصل.';
 	@override String get enPause => 'الحصص متوقفة مؤقتًا.';
 	@override String get suspendu => 'المكان محفوظ، ودفعة هذا الشهر لم تصل بعد.';
+	@override String get suspenduStory => 'المكان محفوظ.';
 }
 
 // Path: fichePartage.feuille.horaire
@@ -30853,9 +30854,13 @@ class _Traductions$fichePartage$feuille$presence$ar extends Traductions$fichePar
 	@override String get aucune => 'لا حصص حتى الآن.';
 	@override String get seance => 'الحصة';
 	@override String get etat => 'الحضور';
-	@override String get presente => 'حاضر';
+	@override String get presentMasculin => 'حاضر';
+	@override String get presentFeminin => 'حاضرة';
+	@override String get presentNeutre => 'حضور';
 	@override String get enRetard => 'متأخر';
-	@override String get absente => 'غائب';
+	@override String get absentMasculin => 'غائب';
+	@override String get absentFeminin => 'غائبة';
+	@override String get absentNeutre => 'غياب';
 	@override String get excusee => 'غياب بعذر';
 }
 
@@ -55237,16 +55242,16 @@ extension on TraductionsAr {
 			'alertesServeur.notifications.remboursementDuDelai' => 'لم يُعثر على فصل في الوقت المحدّد لطلب موعد: يجب استرداد الشهر الأول المدفوع. أكّدوا الاسترداد في قسم المالية.',
 			'fichePartage.titre' => 'بطاقة للمشاركة',
 			'fichePartage.lienDossier' => 'طباعة البطاقة أو مشاركتها',
-			'fichePartage.contenu' => 'تحمل البطاقة الاسم الأول والعمر والوضع والموعد والمستوى والحضور، دون اسم العائلة، ودون أي وسيلة تواصل أو مبلغ.',
+			'fichePartage.contenu' => 'تحمل البطاقة الاسم الأول والعمر والوضع والموعد والمستوى والحضور، وعلى ورقة A4 وحدها دفعة الشهر بكلمة واحدة، دون اسم العائلة، ودون أي وسيلة تواصل أو مبلغ.',
 			'fichePartage.contenuStory' => 'لا تذكر القصة شيئًا عن الدفع.',
-			'fichePartage.apercu' => ({required Object prenom}) => 'معاينة بطاقة ⁨${prenom}⁩',
+			'fichePartage.apercu' => ({required Object dePrenom}) => 'معاينة بطاقة ⁨${dePrenom}⁩',
 			'fichePartage.formats.a4' => 'ورقة A4',
 			'fichePartage.formats.story' => 'قصة',
 			'fichePartage.actions.imprimer' => 'طباعة',
 			'fichePartage.actions.enregistrer' => 'حفظ الصورة',
 			'fichePartage.actions.partager' => 'مشاركة',
 			'fichePartage.fait.impression' => 'فُتحت نافذة الطباعة في المتصفح.',
-			'fichePartage.fait.enregistrement' => 'حُفظت صورة البطاقة.',
+			'fichePartage.fait.enregistrement' => 'تم تسجيل صورة البطاقة.',
 			'fichePartage.fait.partage' => 'أُرسلت القصة.',
 			'fichePartage.echec.rendu' => 'تعذّر رسم البطاقة. أعيدوا تحميل الصفحة للمحاولة مجددًا.',
 			'fichePartage.echec.impression' => 'لم يفتح المتصفح نافذة الطباعة. احفظوا الصورة ثم اطبعوها.',
@@ -55272,6 +55277,7 @@ extension on TraductionsAr {
 			'fichePartage.feuille.precisions.sansClasse' => 'في انتظار مكان في فصل.',
 			'fichePartage.feuille.precisions.enPause' => 'الحصص متوقفة مؤقتًا.',
 			'fichePartage.feuille.precisions.suspendu' => 'المكان محفوظ، ودفعة هذا الشهر لم تصل بعد.',
+			'fichePartage.feuille.precisions.suspenduStory' => 'المكان محفوظ.',
 			'fichePartage.feuille.horaire.titre' => 'الموعد',
 			'fichePartage.feuille.horaire.jour' => 'اليوم',
 			'fichePartage.feuille.horaire.heure' => 'الساعة',
@@ -55285,9 +55291,13 @@ extension on TraductionsAr {
 			'fichePartage.feuille.presence.aucune' => 'لا حصص حتى الآن.',
 			'fichePartage.feuille.presence.seance' => 'الحصة',
 			'fichePartage.feuille.presence.etat' => 'الحضور',
-			'fichePartage.feuille.presence.presente' => 'حاضر',
+			'fichePartage.feuille.presence.presentMasculin' => 'حاضر',
+			'fichePartage.feuille.presence.presentFeminin' => 'حاضرة',
+			'fichePartage.feuille.presence.presentNeutre' => 'حضور',
 			'fichePartage.feuille.presence.enRetard' => 'متأخر',
-			'fichePartage.feuille.presence.absente' => 'غائب',
+			'fichePartage.feuille.presence.absentMasculin' => 'غائب',
+			'fichePartage.feuille.presence.absentFeminin' => 'غائبة',
+			'fichePartage.feuille.presence.absentNeutre' => 'غياب',
 			'fichePartage.feuille.presence.excusee' => 'غياب بعذر',
 			'fichePartage.feuille.paiement.titre' => 'دفعة الشهر',
 			'fichePartage.feuille.paiement.regle' => 'مدفوعة',

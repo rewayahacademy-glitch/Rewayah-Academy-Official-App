@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/fiche_partage/fiche_partage.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -51,7 +52,7 @@ class StoryFiche extends StatelessWidget {
     final StylesFiche s = StylesFiche(arabe: arabe);
     final k = t.fichePartage.feuille;
     const AppColorPair violet = AppPaletteFiche.violet;
-    final String? precision = precisionSituation(fiche.situation);
+    final String? precision = precisionSituation(fiche.situation, story: true);
     final int? age = fiche.age;
     final TextStyle blanc = violet.applyTo(s.corpsGrand);
     final TextStyle intitule = violet.applyTo(
@@ -116,7 +117,9 @@ class StoryFiche extends StatelessWidget {
                         ),
                         if (age != null)
                           Text(
-                            k.age(n: age.toString()),
+                            LibellesGroupe.valeurSeule(
+                              k.age(n: age.toString()),
+                            ),
                             key: FeuilleFiche.cleAge,
                             style: blanc,
                           ),

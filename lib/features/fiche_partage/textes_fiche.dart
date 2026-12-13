@@ -25,14 +25,15 @@ String libelleSituation(SituationFiche s) {
 }
 
 /// La phrase qui suit le mot de la situation ; `null` en classe (le nom de la
-/// classe la dit).
-String? precisionSituation(SituationFiche s) {
+/// classe la dit). Sur la [story], la suspension ne donne pas son motif : la
+/// story ne dit rien du paiement.
+String? precisionSituation(SituationFiche s, {bool story = false}) {
   final k = t.fichePartage.feuille.precisions;
   return switch (s) {
     SituationFiche.enClasse => null,
     SituationFiche.sansClasse => k.sansClasse,
     SituationFiche.enPause => k.enPause,
-    SituationFiche.suspendu => k.suspendu,
+    SituationFiche.suspendu => story ? k.suspenduStory : k.suspendu,
   };
 }
 
@@ -67,13 +68,22 @@ String noteFuseau(String fuseau) => t.fichePartage.feuille.horaire.fuseau(
   deVille: deDevant(nomFuseauClasse(fuseau)),
 );
 
-/// Le mot d'une presence.
-String libellePresence(PresenceFiche p) {
+/// Le mot d'une presence, accorde au genre de l'eleve ([feminin]) ; genre
+/// inconnu : la seance « Suivie » ou « Non suivie ».
+String libellePresence(PresenceFiche p, {bool? feminin}) {
   final k = t.fichePartage.feuille.presence;
   return switch (p) {
-    PresenceFiche.presente => k.presente,
+    PresenceFiche.presente => switch (feminin) {
+      true => k.presentFeminin,
+      false => k.presentMasculin,
+      null => k.presentNeutre,
+    },
     PresenceFiche.enRetard => k.enRetard,
-    PresenceFiche.absente => k.absente,
+    PresenceFiche.absente => switch (feminin) {
+      true => k.absentFeminin,
+      false => k.absentMasculin,
+      null => k.absentNeutre,
+    },
     PresenceFiche.excusee => k.excusee,
   };
 }

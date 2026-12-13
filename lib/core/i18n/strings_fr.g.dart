@@ -6209,14 +6209,14 @@ class Traductions$fichePartage$fr {
 	/// fr: 'Imprimer ou partager la fiche'
 	String get lienDossier => 'Imprimer ou partager la fiche';
 
-	/// fr: 'La fiche porte le prénom, l'âge, la situation, l'horaire, le niveau et la présence. Aucun nom de famille, aucun contact, aucun montant.'
-	String get contenu => 'La fiche porte le prénom, l\'âge, la situation, l\'horaire, le niveau et la présence. Aucun nom de famille, aucun contact, aucun montant.';
+	/// fr: 'La fiche porte le prénom, l'âge, la situation, l'horaire, le niveau, la présence et, sur la feuille A4 seulement, le paiement du mois en un mot. Aucun nom de famille, aucun contact, aucun montant.'
+	String get contenu => 'La fiche porte le prénom, l\'âge, la situation, l\'horaire, le niveau, la présence et, sur la feuille A4 seulement, le paiement du mois en un mot. Aucun nom de famille, aucun contact, aucun montant.';
 
 	/// fr: 'La story ne dit rien du paiement.'
 	String get contenuStory => 'La story ne dit rien du paiement.';
 
-	/// fr: 'Aperçu de la fiche de {prenom}'
-	String apercu({required Object prenom}) => 'Aperçu de la fiche de ${prenom}';
+	/// fr: 'Aperçu de la fiche {dePrenom}'
+	String apercu({required Object dePrenom}) => 'Aperçu de la fiche ${dePrenom}';
 
 	late final Traductions$fichePartage$formats$fr formats = Traductions$fichePartage$formats$fr.internal(_root);
 	late final Traductions$fichePartage$actions$fr actions = Traductions$fichePartage$actions$fr.internal(_root);
@@ -60222,6 +60222,9 @@ class Traductions$fichePartage$feuille$precisions$fr {
 
 	/// fr: 'Place gardée : le paiement du mois n'est pas reçu.'
 	String get suspendu => 'Place gardée : le paiement du mois n\'est pas reçu.';
+
+	/// fr: 'Place gardée.'
+	String get suspenduStory => 'Place gardée.';
 }
 
 // Path: fichePartage.feuille.horaire
@@ -60272,13 +60275,25 @@ class Traductions$fichePartage$feuille$presence$fr {
 	String get etat => 'Présence';
 
 	/// fr: 'Présent'
-	String get presente => 'Présent';
+	String get presentMasculin => 'Présent';
+
+	/// fr: 'Présente'
+	String get presentFeminin => 'Présente';
+
+	/// fr: 'Suivie'
+	String get presentNeutre => 'Suivie';
 
 	/// fr: 'En retard'
 	String get enRetard => 'En retard';
 
 	/// fr: 'Absent'
-	String get absente => 'Absent';
+	String get absentMasculin => 'Absent';
+
+	/// fr: 'Absente'
+	String get absentFeminin => 'Absente';
+
+	/// fr: 'Non suivie'
+	String get absentNeutre => 'Non suivie';
 
 	/// fr: 'Absence excusée'
 	String get excusee => 'Absence excusée';
@@ -89539,9 +89554,9 @@ extension on Traductions {
 			'alertesServeur.notifications.remboursementDuDelai' => 'Aucune classe n\'a été trouvée à temps pour une demande de créneau : le premier mois payé est à rembourser. Confirmez le remboursement dans Finance.',
 			'fichePartage.titre' => 'Fiche à partager',
 			'fichePartage.lienDossier' => 'Imprimer ou partager la fiche',
-			'fichePartage.contenu' => 'La fiche porte le prénom, l\'âge, la situation, l\'horaire, le niveau et la présence. Aucun nom de famille, aucun contact, aucun montant.',
+			'fichePartage.contenu' => 'La fiche porte le prénom, l\'âge, la situation, l\'horaire, le niveau, la présence et, sur la feuille A4 seulement, le paiement du mois en un mot. Aucun nom de famille, aucun contact, aucun montant.',
 			'fichePartage.contenuStory' => 'La story ne dit rien du paiement.',
-			'fichePartage.apercu' => ({required Object prenom}) => 'Aperçu de la fiche de ${prenom}',
+			'fichePartage.apercu' => ({required Object dePrenom}) => 'Aperçu de la fiche ${dePrenom}',
 			'fichePartage.formats.a4' => 'Feuille A4',
 			'fichePartage.formats.story' => 'Story',
 			'fichePartage.actions.imprimer' => 'Imprimer',
@@ -89574,6 +89589,7 @@ extension on Traductions {
 			'fichePartage.feuille.precisions.sansClasse' => 'En attente d\'une place dans une classe.',
 			'fichePartage.feuille.precisions.enPause' => 'Les séances sont en pause.',
 			'fichePartage.feuille.precisions.suspendu' => 'Place gardée : le paiement du mois n\'est pas reçu.',
+			'fichePartage.feuille.precisions.suspenduStory' => 'Place gardée.',
 			'fichePartage.feuille.horaire.titre' => 'Horaire',
 			'fichePartage.feuille.horaire.jour' => 'Jour',
 			'fichePartage.feuille.horaire.heure' => 'Heure',
@@ -89587,9 +89603,13 @@ extension on Traductions {
 			'fichePartage.feuille.presence.aucune' => 'Aucune séance pour l\'instant.',
 			'fichePartage.feuille.presence.seance' => 'Séance',
 			'fichePartage.feuille.presence.etat' => 'Présence',
-			'fichePartage.feuille.presence.presente' => 'Présent',
+			'fichePartage.feuille.presence.presentMasculin' => 'Présent',
+			'fichePartage.feuille.presence.presentFeminin' => 'Présente',
+			'fichePartage.feuille.presence.presentNeutre' => 'Suivie',
 			'fichePartage.feuille.presence.enRetard' => 'En retard',
-			'fichePartage.feuille.presence.absente' => 'Absent',
+			'fichePartage.feuille.presence.absentMasculin' => 'Absent',
+			'fichePartage.feuille.presence.absentFeminin' => 'Absente',
+			'fichePartage.feuille.presence.absentNeutre' => 'Non suivie',
 			'fichePartage.feuille.presence.excusee' => 'Absence excusée',
 			'fichePartage.feuille.paiement.titre' => 'Paiement du mois',
 			'fichePartage.feuille.paiement.regle' => 'Réglé',

@@ -11,6 +11,7 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/partage_offre/port_genre_partageur.dart';
 import 'package:rewayah_academy/core/partage_offre/port_partage_offre.dart';
 import 'package:rewayah_academy/core/tc_telechargement/port_enregistrement_fichier.dart';
+import 'package:rewayah_academy/features/partage_offre/carte_partage.dart';
 
 /// Le menu de partage d'un appareil, sans appareil.
 class FauxPartageOffre implements PortPartageOffre {
@@ -140,7 +141,10 @@ class FauxRenduCarte {
   int appels = 0;
 
   /// Le rendu, tel que la page l'appelle.
-  Future<Uint8List> rendre(GlobalKey cle) {
+  Future<Uint8List> rendre(
+    GlobalKey cle, {
+    double echelle = CartePartage.echelleExport,
+  }) {
     appels++;
     final Object? panne = erreur;
     if (panne != null) {

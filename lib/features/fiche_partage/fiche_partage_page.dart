@@ -28,6 +28,7 @@ import '../../core/fiche_partage/impression_fiche.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
+import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/partage_offre/lien_offre.dart';
 import '../../core/partage_offre/port_partage_offre.dart';
@@ -44,10 +45,11 @@ import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/skeleton.dart';
 import '../admin_personnes/dossier/fournisseurs_dossier.dart';
+import '../partage_offre/rendu_carte.dart';
 import 'feuille_fiche.dart';
-import 'rendu_fiche.dart';
 import 'story_fiche.dart';
 
 /// Le format de la fiche.
@@ -295,9 +297,9 @@ class _FicheState extends ConsumerState<_Fiche> {
     final int ticket = ++_ticket;
     setState(() => _preparation = true);
     try {
-      final Uint8List png = await ref.read(renduFicheProvider)(
+      final Uint8List png = await ref.read(renduCarteProvider)(
         _cle,
-        format == FormatFiche.a4
+        echelle: format == FormatFiche.a4
             ? FeuilleFiche.echelleExport
             : StoryFiche.echelleExport,
       );
@@ -431,27 +433,22 @@ class _FicheState extends ConsumerState<_Fiche> {
       ],
     };
 
-    final Widget formats = Semantics(
-      container: true,
-      child: Wrap(
-        spacing: AppSpacing.sm,
-        runSpacing: AppSpacing.sm,
-        children: <Widget>[
-          for (final FormatFiche f in FormatFiche.values)
-            Semantics(
-              inMutuallyExclusiveGroup: true,
-              child: FilterPill(
-                key: ClesFichePartage.format(f),
-                libelle: switch (f) {
-                  FormatFiche.a4 => k.formats.a4,
-                  FormatFiche.story => k.formats.story,
-                },
-                retenue: f == _format,
-                onPress: () => _choisir(f),
-              ),
-            ),
-        ],
-      ),
+    // Un choix ferme (deux formats) : chaque valeur reste visible, sans
+    // « Plus » (`replier: false`).
+    final Widget formats = RangeeFiltres(
+      replier: false,
+      filtres: <Widget>[
+        for (final FormatFiche f in FormatFiche.values)
+          FilterPill(
+            key: ClesFichePartage.format(f),
+            libelle: switch (f) {
+              FormatFiche.a4 => k.formats.a4,
+              FormatFiche.story => k.formats.story,
+            },
+            retenue: f == _format,
+            onPress: () => _choisir(f),
+          ),
+      ],
     );
 
     final Widget colonne = Column(
@@ -483,7 +480,9 @@ class _FicheState extends ConsumerState<_Fiche> {
       cle: _cle,
       format: _format,
       largeurMax: large ? 440 : 340,
-      libelle: k.apercu(prenom: widget.fiche.prenom),
+      libelle: k.apercu(
+        dePrenom: deDevant(widget.fiche.prenom, cle: 'fichePartage.apercu'),
+      ),
       child: switch (_format) {
         FormatFiche.a4 => FeuilleFiche(fiche: widget.fiche, lien: lien),
         FormatFiche.story => StoryFiche(fiche: widget.fiche, lien: lien),

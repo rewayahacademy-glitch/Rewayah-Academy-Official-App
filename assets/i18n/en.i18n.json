@@ -22059,9 +22059,9 @@
   "fichePartage": {
     "titre": "Sheet to share",
     "lienDossier": "Print or share the sheet",
-    "contenu": "The sheet shows the first name, age, situation, schedule, level and attendance. No surname, no contact details, no amount.",
+    "contenu": "The sheet shows the first name, age, situation, schedule, level, attendance and, on the A4 sheet only, this month's payment in one word. No surname, no contact details, no amount.",
     "contenuStory": "The story says nothing about payment.",
-    "apercu": "Preview of {prenom}'s sheet",
+    "apercu": "Preview of {dePrenom}'s sheet",
     "formats": {
       "a4": "A4 sheet",
       "story": "Story"
@@ -22107,7 +22107,8 @@
       "precisions": {
         "sansClasse": "Waiting for a place in a class.",
         "enPause": "Sessions are on a break.",
-        "suspendu": "Place kept: this month's payment has not been received."
+        "suspendu": "Place kept: this month's payment has not been received.",
+        "suspenduStory": "Place kept."
       },
       "horaire": {
         "titre": "Schedule",
@@ -22125,9 +22126,13 @@
         "aucune": "No session yet.",
         "seance": "Session",
         "etat": "Attendance",
-        "presente": "Present",
+        "presentMasculin": "Present",
+        "presentFeminin": "Present",
+        "presentNeutre": "Present",
         "enRetard": "Late",
-        "absente": "Absent",
+        "absentMasculin": "Absent",
+        "absentFeminin": "Absent",
+        "absentNeutre": "Absent",
         "excusee": "Excused absence"
       },
       "paiement": {

@@ -139,6 +139,7 @@ class FichePartage {
     this.dernieresSeances = const <SeanceFichePartage>[],
     this.paiement,
     this.motEnseignant,
+    this.feminin,
   });
 
   /// Le nombre de seances recentes listees sur la feuille A4.
@@ -181,6 +182,10 @@ class FichePartage {
 
   /// Le jour ou la fiche est faite : « Situation au ... ».
   final DateTime emiseLe;
+
+  /// Le genre lu dans le dossier, pour accorder « Présent » ou « Présente » :
+  /// `true` fille, `false` garcon, `null` inconnu (tournure neutre).
+  final bool? feminin;
 
   /// Pourquoi aucune fiche ne peut etre faite pour cet eleve, ou `null`.
   static RefusFiche? refus({
@@ -240,6 +245,11 @@ class FichePartage {
         EtatPaiementEleve.exonere || null => null,
       },
       emiseLe: maintenant,
+      feminin: switch (fiche.genre) {
+        'female' => true,
+        'male' => false,
+        _ => null,
+      },
     );
   }
 

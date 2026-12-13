@@ -3218,9 +3218,9 @@ class _Traductions$fichePartage$en extends Traductions$fichePartage$fr {
 	// Translations
 	@override String get titre => 'Sheet to share';
 	@override String get lienDossier => 'Print or share the sheet';
-	@override String get contenu => 'The sheet shows the first name, age, situation, schedule, level and attendance. No surname, no contact details, no amount.';
+	@override String get contenu => 'The sheet shows the first name, age, situation, schedule, level, attendance and, on the A4 sheet only, this month\'s payment in one word. No surname, no contact details, no amount.';
 	@override String get contenuStory => 'The story says nothing about payment.';
-	@override String apercu({required Object prenom}) => 'Preview of ${prenom}\'s sheet';
+	@override String apercu({required Object dePrenom}) => 'Preview of ${dePrenom}\'s sheet';
 	@override late final _Traductions$fichePartage$formats$en formats = _Traductions$fichePartage$formats$en._(_root);
 	@override late final _Traductions$fichePartage$actions$en actions = _Traductions$fichePartage$actions$en._(_root);
 	@override late final _Traductions$fichePartage$fait$en fait = _Traductions$fichePartage$fait$en._(_root);
@@ -29704,6 +29704,7 @@ class _Traductions$fichePartage$feuille$precisions$en extends Traductions$ficheP
 	@override String get sansClasse => 'Waiting for a place in a class.';
 	@override String get enPause => 'Sessions are on a break.';
 	@override String get suspendu => 'Place kept: this month\'s payment has not been received.';
+	@override String get suspenduStory => 'Place kept.';
 }
 
 // Path: fichePartage.feuille.horaire
@@ -29732,9 +29733,13 @@ class _Traductions$fichePartage$feuille$presence$en extends Traductions$fichePar
 	@override String get aucune => 'No session yet.';
 	@override String get seance => 'Session';
 	@override String get etat => 'Attendance';
-	@override String get presente => 'Present';
+	@override String get presentMasculin => 'Present';
+	@override String get presentFeminin => 'Present';
+	@override String get presentNeutre => 'Present';
 	@override String get enRetard => 'Late';
-	@override String get absente => 'Absent';
+	@override String get absentMasculin => 'Absent';
+	@override String get absentFeminin => 'Absent';
+	@override String get absentNeutre => 'Absent';
 	@override String get excusee => 'Excused absence';
 }
 
@@ -54057,9 +54062,9 @@ extension on TraductionsEn {
 			'alertesServeur.notifications.remboursementDuDelai' => 'No class was found in time for a time slot request: the first month paid is to be refunded. Confirm the refund in Finance.',
 			'fichePartage.titre' => 'Sheet to share',
 			'fichePartage.lienDossier' => 'Print or share the sheet',
-			'fichePartage.contenu' => 'The sheet shows the first name, age, situation, schedule, level and attendance. No surname, no contact details, no amount.',
+			'fichePartage.contenu' => 'The sheet shows the first name, age, situation, schedule, level, attendance and, on the A4 sheet only, this month\'s payment in one word. No surname, no contact details, no amount.',
 			'fichePartage.contenuStory' => 'The story says nothing about payment.',
-			'fichePartage.apercu' => ({required Object prenom}) => 'Preview of ${prenom}\'s sheet',
+			'fichePartage.apercu' => ({required Object dePrenom}) => 'Preview of ${dePrenom}\'s sheet',
 			'fichePartage.formats.a4' => 'A4 sheet',
 			'fichePartage.formats.story' => 'Story',
 			'fichePartage.actions.imprimer' => 'Print',
@@ -54092,6 +54097,7 @@ extension on TraductionsEn {
 			'fichePartage.feuille.precisions.sansClasse' => 'Waiting for a place in a class.',
 			'fichePartage.feuille.precisions.enPause' => 'Sessions are on a break.',
 			'fichePartage.feuille.precisions.suspendu' => 'Place kept: this month\'s payment has not been received.',
+			'fichePartage.feuille.precisions.suspenduStory' => 'Place kept.',
 			'fichePartage.feuille.horaire.titre' => 'Schedule',
 			'fichePartage.feuille.horaire.jour' => 'Day',
 			'fichePartage.feuille.horaire.heure' => 'Time',
@@ -54105,9 +54111,13 @@ extension on TraductionsEn {
 			'fichePartage.feuille.presence.aucune' => 'No session yet.',
 			'fichePartage.feuille.presence.seance' => 'Session',
 			'fichePartage.feuille.presence.etat' => 'Attendance',
-			'fichePartage.feuille.presence.presente' => 'Present',
+			'fichePartage.feuille.presence.presentMasculin' => 'Present',
+			'fichePartage.feuille.presence.presentFeminin' => 'Present',
+			'fichePartage.feuille.presence.presentNeutre' => 'Present',
 			'fichePartage.feuille.presence.enRetard' => 'Late',
-			'fichePartage.feuille.presence.absente' => 'Absent',
+			'fichePartage.feuille.presence.absentMasculin' => 'Absent',
+			'fichePartage.feuille.presence.absentFeminin' => 'Absent',
+			'fichePartage.feuille.presence.absentNeutre' => 'Absent',
 			'fichePartage.feuille.presence.excusee' => 'Excused absence',
 			'fichePartage.feuille.paiement.titre' => 'This month\'s payment',
 			'fichePartage.feuille.paiement.regle' => 'Paid',

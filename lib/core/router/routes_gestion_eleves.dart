@@ -104,7 +104,8 @@ abstract final class RoutesGestionEleves {
       '$eleves/${Uri.encodeComponent(eleveId)}';
 
   /// L'adresse de la fiche a imprimer ou a partager d'un eleve.
-  static String fichePour(String eleveId) => '${elevePour(eleveId)}/fiche';
+  static String fichePour(String eleveId) =>
+      '$eleves/${Uri.encodeComponent(eleveId)}/fiche';
 
   /// L'adresse de la page d'une famille.
   static String famillePour(String foyerId) =>

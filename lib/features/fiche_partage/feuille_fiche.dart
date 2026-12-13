@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import '../../core/fiche_partage/fiche_partage.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/partage_offre/lien_offre.dart' show lienLisible;
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
@@ -166,7 +167,7 @@ class FeuilleFiche extends StatelessWidget {
         ),
         if (age != null)
           Text(
-            k.age(n: age.toString()),
+            LibellesGroupe.valeurSeule(k.age(n: age.toString())),
             key: cleAge,
             style: AppPaletteFiche.encreProfonde.applyTo(s.age),
           ),
@@ -229,7 +230,7 @@ class FeuilleFiche extends StatelessWidget {
                 for (final SeanceFichePartage seance in fiche.dernieresSeances)
                   <String>[
                     dateSeance(seance.debut),
-                    libellePresence(seance.presence),
+                    libellePresence(seance.presence, feminin: fiche.feminin),
                   ],
               ],
             ),

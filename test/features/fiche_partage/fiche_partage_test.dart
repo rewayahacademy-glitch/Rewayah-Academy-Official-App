@@ -24,6 +24,7 @@ import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
+import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/partage_offre/port_partage_offre.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -33,8 +34,9 @@ import 'package:rewayah_academy/core/theme/app_palette.dart';
 import 'package:rewayah_academy/features/fiche_partage/decor_fiche.dart';
 import 'package:rewayah_academy/features/fiche_partage/feuille_fiche.dart';
 import 'package:rewayah_academy/features/fiche_partage/fiche_partage_page.dart';
-import 'package:rewayah_academy/features/fiche_partage/rendu_fiche.dart';
 import 'package:rewayah_academy/features/fiche_partage/story_fiche.dart';
+import 'package:rewayah_academy/features/fiche_partage/textes_fiche.dart';
+import 'package:rewayah_academy/features/partage_offre/rendu_carte.dart';
 
 import '../../fixtures/partage_offre/faux_partage_offre.dart';
 import '../../support/gestion_eleves/faux_eleves_familles.dart';
@@ -45,13 +47,15 @@ Map<String, dynamic> jsonFiche({
   String? prenom = 'Maryam',
   String etatPaiement = 'paye',
   bool classe = true,
+  String? genre = 'female',
+  String fuseau = 'Asia/Riyadh',
 }) => <String, dynamic>{
   'identite': <String, dynamic>{
     'id': 'e1',
     'matricule': 'RA-26-9931',
     'prenom': prenom,
     'nom': 'Fictivenom',
-    'genre': 'female',
+    'genre': genre,
     'tranche': 'enfant',
     'etat_compte': 'active',
     'foyer_id': 'f1',
@@ -70,7 +74,7 @@ Map<String, dynamic> jsonFiche({
       <String, dynamic>{
         'id': 'c1',
         'libelle': 'An-Nour',
-        'fuseau': 'Asia/Riyadh',
+        'fuseau': fuseau,
         'enseignant': <String, dynamic>{
           'id': 'p1',
           'prenom': 'Enseignantprenom',
@@ -112,8 +116,16 @@ FicheEleveDirection direction({
   String? prenom = 'Maryam',
   String etatPaiement = 'paye',
   bool classe = true,
+  String? genre = 'female',
+  String fuseau = 'Asia/Riyadh',
 }) => FicheEleveDirection.depuisJson(
-  jsonFiche(prenom: prenom, etatPaiement: etatPaiement, classe: classe),
+  jsonFiche(
+    prenom: prenom,
+    etatPaiement: etatPaiement,
+    classe: classe,
+    genre: genre,
+    fuseau: fuseau,
+  ),
 )!;
 
 final DateTime maintenant = DateTime(2026, 12, 13, 10);
@@ -147,6 +159,7 @@ FichePartage fichePour(
           paiement: f.paiement,
           motEnseignant: mot,
           emiseLe: f.emiseLe,
+          feminin: f.feminin,
         );
 }
 
@@ -432,6 +445,83 @@ void main() {
     }
   });
 
+  group('Accords, fuseau, story suspendue (60, 61)', () {
+    FichePartage avec({
+      String? genre = 'female',
+      String fuseau = 'Asia/Riyadh',
+    }) => FichePartage.depuis(
+      fiche: direction(genre: genre, fuseau: fuseau),
+      phase: PhaseEleve.enClasse,
+      anneeNaissance: 2017,
+      maintenant: maintenant,
+    )!;
+
+    test('la presence s\'accorde au genre lu ; inconnu : tournure neutre', () {
+      expect(avec().feminin, isTrue);
+      expect(avec(genre: 'male').feminin, isFalse);
+      expect(avec(genre: null).feminin, isNull);
+      expect(
+        libellePresence(PresenceFiche.presente, feminin: true),
+        'Présente',
+      );
+      expect(libellePresence(PresenceFiche.absente, feminin: true), 'Absente');
+      expect(
+        libellePresence(PresenceFiche.presente, feminin: false),
+        'Présent',
+      );
+      expect(libellePresence(PresenceFiche.presente), 'Suivie');
+      expect(libellePresence(PresenceFiche.absente), 'Non suivie');
+    });
+
+    testWidgets('la feuille ecrit « Présente » pour une eleve', (
+      WidgetTester tester,
+    ) async {
+      await monterImage(
+        tester,
+        FeuilleFiche(fiche: avec(), lien: lien),
+        const Size(FeuilleFiche.largeur, FeuilleFiche.hauteur),
+      );
+      expect(find.text('Présente'), findsWidgets);
+      expect(find.text('Présent'), findsNothing);
+    });
+
+    test('un autre fuseau que Riyad : « Heure de Paris »', () {
+      final FichePartage f = avec(fuseau: 'Europe/Paris');
+      expect(f.horaires.first.fuseau, 'Europe/Paris');
+      expect(noteFuseau(f.horaires.first.fuseau), 'Heure de Paris');
+    });
+
+    testWidgets('story suspendue : place gardee, sans motif de paiement', (
+      WidgetTester tester,
+    ) async {
+      await monterImage(
+        tester,
+        StoryFiche(
+          fiche: fichePour(PhaseEleve.suspendu, etatPaiement: 'en_retard'),
+          lien: lien,
+        ),
+        const Size(StoryFiche.largeur, StoryFiche.hauteur),
+      );
+      final String texte = texteRendu(tester);
+      expect(
+        texte.contains(t.fichePartage.feuille.precisions.suspenduStory),
+        isTrue,
+      );
+      expect(
+        texte.contains(t.fichePartage.feuille.precisions.suspendu),
+        isFalse,
+      );
+      expect(texte.toLowerCase().contains('paiement'), isFalse);
+    });
+
+    test('l\'apercu elide « de » devant un prenom a voyelle', () {
+      expect(
+        t.fichePartage.apercu(dePrenom: deDevant('Aïcha')),
+        'Aperçu de la fiche d\'Aïcha',
+      );
+    });
+  });
+
   group('Page de la fiche (59)', () {
     Future<_Monte> monter(
       WidgetTester tester, {
@@ -478,10 +568,10 @@ void main() {
                     ),
             ),
             serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
-            renduFicheProvider.overrideWithValue((
-              GlobalKey _,
-              double echelle,
-            ) async {
+            renduCarteProvider.overrideWithValue((
+              GlobalKey _, {
+              double echelle = 0,
+            }) async {
               m.echelles.add(echelle);
               return Uint8List.fromList(<int>[137, 80, 78, 71]);
             }),
@@ -539,7 +629,12 @@ void main() {
       WidgetTester tester,
     ) async {
       final _Monte m = await monter(tester);
-      await tester.tap(find.byKey(ClesFichePartage.format(FormatFiche.story)));
+      final Finder story = find.byKey(
+        ClesFichePartage.format(FormatFiche.story),
+      );
+      await tester.ensureVisible(story);
+      await tester.pumpAndSettle();
+      await tester.tap(story);
       await tester.pumpAndSettle();
       expect(m.echelles.last, StoryFiche.echelleExport);
       await tester.tap(find.byKey(ClesFichePartage.partager));
@@ -617,8 +712,9 @@ List<Override> surchargesPageFiche() => <Override>[
     ),
   ),
   serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
-  renduFicheProvider.overrideWithValue(
-    (GlobalKey _, double _) async => Uint8List.fromList(<int>[137, 80, 78, 71]),
+  renduCarteProvider.overrideWithValue(
+    (GlobalKey _, {double echelle = 0}) async =>
+        Uint8List.fromList(<int>[137, 80, 78, 71]),
   ),
   imprimerFicheProvider.overrideWithValue(
     (Uint8List png, String titre) async {},
