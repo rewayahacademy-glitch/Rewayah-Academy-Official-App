@@ -20100,6 +20100,7 @@
       "famille_injoignable": "The family has no account to tell. Write to them from the student's file.",
       "creneaux_differents": "These requests are not for the same slot: reload the list.",
       "trop_de_demandes": "A class brings together 6 requests at most: remove some.",
+      "sous_minimum": "A class opens from {minimum} students (direction setting); requests selected: {nb}.",
       "creation_impossible": "The class is not created: the server refused it. Reload the list and check the requests.",
       "aucune_contre_proposition": "No other slot is proposed for this request.",
       "deja_repondu": "You already answered this slot.",

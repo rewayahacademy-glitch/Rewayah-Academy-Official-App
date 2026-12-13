@@ -31527,6 +31527,9 @@ class Traductions$ge$codes$fr {
 	/// fr: 'Une classe réunit au plus 6 demandes : retirez-en.'
 	String get trop_de_demandes => 'Une classe réunit au plus 6 demandes : retirez-en.';
 
+	/// fr: 'Une classe s'ouvre à partir de {minimum} élèves (réglage de la direction) ; demandes choisies : {nb}.'
+	String sous_minimum({required Object minimum, required Object nb}) => 'Une classe s\'ouvre à partir de ${minimum} élèves (réglage de la direction) ; demandes choisies : ${nb}.';
+
 	/// fr: 'La classe n'est pas créée : le serveur l'a refusée. Rechargez la liste et vérifiez les demandes.'
 	String get creation_impossible => 'La classe n\'est pas créée : le serveur l\'a refusée. Rechargez la liste et vérifiez les demandes.';
 
@@ -87521,6 +87524,7 @@ extension on Traductions {
 			'ge.codes.famille_injoignable' => 'La famille n\'a aucun compte à prévenir. Écrivez-lui depuis le dossier de l\'élève.',
 			'ge.codes.creneaux_differents' => 'Ces demandes ne sont pas sur le même créneau : rechargez la liste.',
 			'ge.codes.trop_de_demandes' => 'Une classe réunit au plus 6 demandes : retirez-en.',
+			'ge.codes.sous_minimum' => ({required Object minimum, required Object nb}) => 'Une classe s\'ouvre à partir de ${minimum} élèves (réglage de la direction) ; demandes choisies : ${nb}.',
 			'ge.codes.creation_impossible' => 'La classe n\'est pas créée : le serveur l\'a refusée. Rechargez la liste et vérifiez les demandes.',
 			'ge.codes.aucune_contre_proposition' => 'Aucun autre créneau n\'est proposé pour cette demande.',
 			'ge.codes.deja_repondu' => 'Vous avez déjà répondu à ce créneau.',
@@ -87873,9 +87877,9 @@ extension on Traductions {
 			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'L\'écart d\'horaire change avec la saison',
 			'ge.moteurs.raisons.horaire_sans_rapport' => 'Aucun horaire en commun avec la demande',
 			'ge.moteurs.raisons.horaire_par_disponibilites' => 'D\'après les disponibilités déclarées',
-			'ge.moteurs.raisons.public_different' => 'Le public de la classe est différent',
 			_ => null,
 		} ?? switch (path) {
+			'ge.moteurs.raisons.public_different' => 'Le public de la classe est différent',
 			'ge.moteurs.raisons.genre_classe_a_regler' => 'Le genre de la classe est à régler',
 			'ge.moteurs.raisons.mixite_enfants_fermee' => 'Les classes mixtes pour les enfants sont éteintes',
 			'ge.moteurs.raisons.mixite_enfants_tranche' => 'Une classe mixte d\'enfants n\'accueille que les 6 à 13 ans',
@@ -88387,9 +88391,9 @@ extension on Traductions {
 			'nomsDoubles.verif.vue.colRole' => 'Rôle',
 			'nomsDoubles.verif.vue.colMotif' => 'Pourquoi',
 			'nomsDoubles.verif.vue.identiteMasquee' => 'Identité masquée',
-			'nomsDoubles.verif.dossier.titre' => 'Nom à vérifier',
 			_ => null,
 		} ?? switch (path) {
+			'nomsDoubles.verif.dossier.titre' => 'Nom à vérifier',
 			'nomsDoubles.verif.dossier.corriger' => 'Corriger le nom',
 			'nomsDoubles.verif.dossier.confirmer' => 'Confirmer le nom',
 			'nomsDoubles.verif.dossier.titreFeuille' => 'Corriger le nom',
@@ -88901,9 +88905,9 @@ extension on Traductions {
 			'videoSobre.imageNonEnvoyeePartage' => 'Pour garder une connexion légère, votre image n\'est pas envoyée quand vous montrez un document ou le tableau. Touchez Caméra pour l\'envoyer de nouveau.',
 			'videoSobre.imageNonEnvoyeeTitreTutoie' => 'Ton image n\'est pas envoyée pendant le partage',
 			'videoSobre.imageNonEnvoyeePartageTutoie' => 'Pour garder une connexion légère, ton image n\'est pas envoyée quand tu montres un document ou le tableau. Touche Caméra pour l\'envoyer de nouveau.',
-			'videoSobre.imageNonEnvoyee' => 'Image non envoyée',
 			_ => null,
 		} ?? switch (path) {
+			'videoSobre.imageNonEnvoyee' => 'Image non envoyée',
 			'videoSobre.envoyerImage' => 'Envoyer de nouveau votre image',
 			'videoSobre.envoyerImageTutoie' => 'Envoyer de nouveau ton image',
 			'videoSobre.imageARenvoyerTitre' => 'Votre image n\'est pas envoyée',

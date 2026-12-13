@@ -403,7 +403,7 @@ class GroupeCreneau {
     this.creneauFamille = const <JourHeure>[],
     this.creneauParis = const <JourHeure>[],
     this.nbDemandes = 0,
-    this.seuil = 2,
+    required this.seuil,
     this.enseignantsPossibles = 0,
     this.placesRestantes = 0,
     this.pretAOuvrir = false,
@@ -480,7 +480,7 @@ class GroupeCreneau {
   /// Le nombre de demandes.
   final int nbDemandes;
 
-  /// Le seuil d'ouverture.
+  /// Le minimum d'ouverture, celui du serveur (reglage groupe.minimum_lancement).
   final int seuil;
 
   /// Les enseignants libres sur ce creneau (un nombre).

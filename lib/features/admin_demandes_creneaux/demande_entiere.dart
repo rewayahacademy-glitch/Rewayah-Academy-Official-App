@@ -90,7 +90,7 @@ class CreneauDuGroupe {
     required this.demandes,
     this.nbDemandes = 0,
     this.familles = 0,
-    this.seuil = 2,
+    required this.seuil,
     this.tronquees = false,
     this.seuilAtteint = false,
     this.creerPossible = false,
@@ -105,7 +105,7 @@ class CreneauDuGroupe {
   /// Le nombre de familles distinctes.
   final int familles;
 
-  /// Le seuil d'ouverture.
+  /// Le minimum d'ouverture, celui du serveur (reglage groupe.minimum_lancement).
   final int seuil;
 
   /// Les 50 plus anciennes demandes.
@@ -284,7 +284,9 @@ class DemandeEntiere {
               cle: '${groupe['cle'] ?? ''}',
               nbDemandes: entier(groupe['nb_demandes']) ?? 0,
               familles: entier(groupe['familles']) ?? 0,
-              seuil: entier(groupe['seuil']) ?? 2,
+              // Le minimum d'ouverture rendu par le serveur (groupe.minimum_lancement),
+              // jamais une valeur de l'ecran.
+              seuil: entier(groupe['seuil']) ?? 0,
               tronquees: groupe['demandes_tronquees'] == true,
               seuilAtteint: groupe['seuil_atteint'] == true,
               creerPossible: groupe['creer_possible'] == true,

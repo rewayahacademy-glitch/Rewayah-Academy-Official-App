@@ -244,7 +244,7 @@ class ReglesAcademie {
     return ReglesAcademie(
       capaciteEnfant: entier('capacite_enfant', 5),
       capaciteAdulte: entier('capacite_adulte', 6),
-      minimumLancement: entier('minimum_lancement', 3),
+      minimumLancement: entier('minimum_lancement', 4),
       seancesParSemaine: entier('seances_par_semaine', 3),
       dureeMinutesEnfant: entier('duree_minutes_enfant', 60),
       dureeMinutesAdulte: entier('duree_minutes_adulte', 90),

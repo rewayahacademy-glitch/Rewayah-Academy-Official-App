@@ -15071,6 +15071,7 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get famille_injoignable => 'The family has no account to tell. Write to them from the student\'s file.';
 	@override String get creneaux_differents => 'These requests are not for the same slot: reload the list.';
 	@override String get trop_de_demandes => 'A class brings together 6 requests at most: remove some.';
+	@override String sous_minimum({required Object minimum, required Object nb}) => 'A class opens from ${minimum} students (direction setting); requests selected: ${nb}.';
 	@override String get creation_impossible => 'The class is not created: the server refused it. Reload the list and check the requests.';
 	@override String get aucune_contre_proposition => 'No other slot is proposed for this request.';
 	@override String get deja_repondu => 'You already answered this slot.';
@@ -52217,6 +52218,7 @@ extension on TraductionsEn {
 			'ge.codes.famille_injoignable' => 'The family has no account to tell. Write to them from the student\'s file.',
 			'ge.codes.creneaux_differents' => 'These requests are not for the same slot: reload the list.',
 			'ge.codes.trop_de_demandes' => 'A class brings together 6 requests at most: remove some.',
+			'ge.codes.sous_minimum' => ({required Object minimum, required Object nb}) => 'A class opens from ${minimum} students (direction setting); requests selected: ${nb}.',
 			'ge.codes.creation_impossible' => 'The class is not created: the server refused it. Reload the list and check the requests.',
 			'ge.codes.aucune_contre_proposition' => 'No other slot is proposed for this request.',
 			'ge.codes.deja_repondu' => 'You already answered this slot.',
@@ -52569,9 +52571,9 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'The schedule gap changes with the season',
 			'ge.moteurs.raisons.horaire_sans_rapport' => 'No schedule in common with the request',
 			'ge.moteurs.raisons.horaire_par_disponibilites' => 'Based on the declared availability',
-			'ge.moteurs.raisons.public_different' => 'The class\'s audience is different',
 			_ => null,
 		} ?? switch (path) {
+			'ge.moteurs.raisons.public_different' => 'The class\'s audience is different',
 			'ge.moteurs.raisons.genre_classe_a_regler' => 'The class\'s gender is to be set',
 			'ge.moteurs.raisons.mixite_enfants_fermee' => 'Mixed classes for children are switched off',
 			'ge.moteurs.raisons.mixite_enfants_tranche' => 'A mixed class of children only takes ages 6 to 13',
@@ -53083,9 +53085,9 @@ extension on TraductionsEn {
 			'nomsDoubles.verif.vue.colRole' => 'Role',
 			'nomsDoubles.verif.vue.colMotif' => 'Why',
 			'nomsDoubles.verif.vue.identiteMasquee' => 'Identity hidden',
-			'nomsDoubles.verif.dossier.titre' => 'Name to check',
 			_ => null,
 		} ?? switch (path) {
+			'nomsDoubles.verif.dossier.titre' => 'Name to check',
 			'nomsDoubles.verif.dossier.corriger' => 'Correct the name',
 			'nomsDoubles.verif.dossier.confirmer' => 'Confirm the name',
 			'nomsDoubles.verif.dossier.titreFeuille' => 'Correct the name',
@@ -53597,9 +53599,9 @@ extension on TraductionsEn {
 			'videoSobre.imageNonEnvoyeePartage' => 'To keep the connection light, your picture is not sent while you show a document or the whiteboard. Tap Camera to send it again.',
 			'videoSobre.imageNonEnvoyeeTitreTutoie' => 'Your picture is not sent while sharing',
 			'videoSobre.imageNonEnvoyeePartageTutoie' => 'To keep the connection light, your picture is not sent while you show a document or the whiteboard. Tap Camera to send it again.',
-			'videoSobre.imageNonEnvoyee' => 'Picture not sent',
 			_ => null,
 		} ?? switch (path) {
+			'videoSobre.imageNonEnvoyee' => 'Picture not sent',
 			'videoSobre.envoyerImage' => 'Send your picture again',
 			'videoSobre.envoyerImageTutoie' => 'Send your picture again',
 			'videoSobre.imageARenvoyerTitre' => 'Your picture is not being sent',

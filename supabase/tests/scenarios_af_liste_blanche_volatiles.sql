@@ -940,7 +940,11 @@ declare
     -- integre oui/non, langue fr/en/ar). Ouverte aussi a anon (voir v_anon_ok). Ecrit une ligne de
     -- public.inscription_evenements et debite le seau entonnoir:global de public.rate_limits ; 80 par visite et par
     -- heure, 6 000 par heure au total ; etape inconnue = 22023. Relue par l'agent du lot le 11/12/2026.
-    'inscription_etape_noter(text,uuid,boolean,text)'
+    'inscription_etape_noter(text,uuid,boolean,text)',
+    -- LOT1-A MARQUE DE TEST (20261213300000, 13/12) : marque ou demarque une fois un compte ou une classe de test ;
+    -- capacite reglages.generaux par private.ge_ouvrir (42501 sinon), motif, cle d'idempotence, journal ge ; ecrit
+    -- private.marques_test (retrait = fermeture de la ligne, jamais d'effacement). Relue par l'agent du lot le 13/12/2026.
+    'marquer_test(text,uuid,boolean,text,uuid)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.
