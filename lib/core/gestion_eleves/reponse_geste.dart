@@ -161,11 +161,16 @@ int _bits(int v) {
 /// - `ok` faux : [GesteRefuse] (code et valeurs de la phrase) ;
 /// - toute autre erreur reseau ou serveur : relancee telle quelle, l'ecran
 ///   dit alors « le geste n'est pas confirme » et rejoue avec la MEME cle.
+///
+/// [signaler] : faux pour une LECTURE qui emprunte la forme d'un geste
+/// (`lister_notes_eleve`) : elle ne change rien, elle ne relit donc rien
+/// (sinon chaque ouverture d'un dossier relancerait toutes les listes).
 Future<ReponseGeste> appelerGeste(
   SupabaseClient c,
   String nom,
-  Map<String, Object?> params,
-) async {
+  Map<String, Object?> params, {
+  bool signaler = true,
+}) async {
   final Object? brut;
   try {
     brut = await c.rpc<Object?>(nom, params: <String, dynamic>{...params});
@@ -182,7 +187,7 @@ Future<ReponseGeste> appelerGeste(
   // `deja_decide`) dit que l'ecran montrait un etat perime (la page d'une
   // demande disait encore « la classe peut ouvrir »). Pas apres une erreur
   // reseau ni une capacite manquante : rien n'a ete lu.
-  signalerGeste();
+  if (signaler) signalerGeste();
   if (!reponse.ok) {
     throw GesteRefuse(reponse.code, reponse.params);
   }

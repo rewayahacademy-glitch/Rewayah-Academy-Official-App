@@ -6,12 +6,14 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/admin/fusion_classes_supabase.dart';
 import 'package:rewayah_academy/core/admin/port_classes_admin.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/calendrier/port_calendrier.dart';
 import 'package:rewayah_academy/core/fraicheur/veille_fraicheur.dart';
 import 'package:rewayah_academy/core/gestion_eleves/dossier_classe.dart';
 import 'package:rewayah_academy/core/gestion_eleves/lecture_classes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/notes_eleve.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
@@ -124,13 +126,15 @@ void main() {
     late HttpServer serveur;
     late SupabaseClient client;
     late Object? reponse;
+    int statut = 200;
 
     setUp(() async {
+      statut = 200;
       serveur = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       serveur.listen((HttpRequest r) async {
         await utf8.decoder.bind(r.cast<List<int>>()).join();
         r.response
-          ..statusCode = 200
+          ..statusCode = statut
           ..headers.contentType = ContentType.json
           ..write(jsonEncode(reponse));
         await r.response.close();
@@ -175,6 +179,95 @@ void main() {
       await expectLater(
         appelerGeste(client, 'placer_eleve', const <String, Object?>{}),
         throwsA(isA<FormatException>()),
+      );
+      expect(gestesAboutis.value, avant);
+    });
+    test('une lecture (lister_notes_eleve) : aucun signal', () async {
+      reponse = <String, Object?>{
+        'ok': true,
+        'code': 'fait',
+        'donnees': <String, Object?>{'notes': <Object?>[]},
+      };
+      final int avant = gestesAboutis.value;
+      await NotesEleveSupabase(client).lister('eleve-a');
+      expect(gestesAboutis.value, avant);
+    });
+
+    test('capacite manquante (42501) : aucun signal', () async {
+      statut = 403;
+      reponse = <String, Object?>{
+        'code': '42501',
+        'message': 'capacite requise',
+        'details': null,
+        'hint': null,
+      };
+      final int avant = gestesAboutis.value;
+      await expectLater(
+        appelerGeste(client, 'placer_eleve', const <String, Object?>{}),
+        throwsA(isA<CapaciteManquante>()),
+      );
+      expect(gestesAboutis.value, avant);
+    });
+
+    test('erreur de transport (serveur injoignable) : aucun signal', () async {
+      final HttpServer ferme = await HttpServer.bind(
+        InternetAddress.loopbackIPv4,
+        0,
+      );
+      final int port = ferme.port;
+      await ferme.close(force: true);
+      final SupabaseClient injoignable = SupabaseClient(
+        'http://127.0.0.1:$port',
+        'cle-factice',
+        authOptions: const AuthClientOptions(autoRefreshToken: false),
+      );
+      addTearDown(injoignable.dispose);
+      final int avant = gestesAboutis.value;
+      await expectLater(
+        appelerGeste(injoignable, 'placer_eleve', const <String, Object?>{}),
+        throwsA(anything),
+      );
+      expect(gestesAboutis.value, avant);
+    });
+
+    test('transfert refuse par le serveur (erreur metier) : un signal ; '
+        '42501 : aucun', () async {
+      statut = 400;
+      reponse = <String, Object?>{
+        'code': 'P0001',
+        'message': 'classe_pleine',
+        'details': null,
+        'hint': null,
+      };
+      final FusionClassesSupabase fusion = FusionClassesSupabase(client);
+      int avant = gestesAboutis.value;
+      await expectLater(
+        fusion.transferer(
+          eleveId: 'e',
+          sourceId: 's',
+          cibleId: 'c',
+          cleEnvoi: 'k',
+        ),
+        throwsA(isA<PostgrestException>()),
+      );
+      expect(gestesAboutis.value, avant + 1);
+
+      statut = 403;
+      reponse = <String, Object?>{
+        'code': '42501',
+        'message': 'capacite requise',
+        'details': null,
+        'hint': null,
+      };
+      avant = gestesAboutis.value;
+      await expectLater(
+        fusion.transferer(
+          eleveId: 'e',
+          sourceId: 's',
+          cibleId: 'c',
+          cleEnvoi: 'k',
+        ),
+        throwsA(isA<PostgrestException>()),
       );
       expect(gestesAboutis.value, avant);
     });

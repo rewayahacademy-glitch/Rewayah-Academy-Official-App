@@ -25,6 +25,21 @@ class FusionClassesSupabase implements PortFusionClasses {
   Future<Object?> _rpc(String fonction, Map<String, dynamic> params) =>
       _client.rpc<Object?>(fonction, params: params);
 
+  /// Un geste (fusion, transfert) : des que le serveur repond, fait ou refus
+  /// metier, les listes et compteurs se relisent ensemble (ligne 53, lot 2) ;
+  /// pas sur une erreur reseau ni une capacite manquante (42501).
+  Future<Object?> _geste(String fonction, Map<String, dynamic> params) async {
+    final Object? brut;
+    try {
+      brut = await _rpc(fonction, params);
+    } on PostgrestException catch (e) {
+      if (e.code != '42501') signalerGeste();
+      rethrow;
+    }
+    signalerGeste();
+    return brut;
+  }
+
   @override
   Future<List<ClasseCible>> classesCibles(
     String classeId, {
@@ -60,15 +75,13 @@ class FusionClassesSupabase implements PortFusionClasses {
   }) async {
     final ResultatFusion r = resultatFusionJson(
       _objet(
-        await _rpc('fusionner_classes', <String, dynamic>{
+        await _geste('fusionner_classes', <String, dynamic>{
           'p_source_id': sourceId,
           'p_cible_id': cibleId,
           'p_cle_envoi': cleEnvoi,
         }),
       ),
     );
-    // Ligne 53 (lot 2) : listes et compteurs relus ensemble.
-    signalerGeste();
     return r;
   }
 
@@ -91,7 +104,7 @@ class FusionClassesSupabase implements PortFusionClasses {
   }) async {
     final ResultatTransfert r = resultatTransfertJson(
       _objet(
-        await _rpc('transferer_eleve', <String, dynamic>{
+        await _geste('transferer_eleve', <String, dynamic>{
           'p_eleve_id': eleveId,
           'p_source_id': sourceId,
           'p_cible_id': cibleId,
@@ -99,8 +112,6 @@ class FusionClassesSupabase implements PortFusionClasses {
         }),
       ),
     );
-    // Ligne 53 (lot 2) : listes et compteurs relus ensemble.
-    signalerGeste();
     return r;
   }
 
