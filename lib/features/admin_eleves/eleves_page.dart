@@ -41,6 +41,7 @@ import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/routes_gestion_eleves.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
@@ -79,7 +80,6 @@ import '../admin_familles/familles_donnees.dart';
 import '../admin_personnes/dossier/feuille_confirmation.dart'
     show messageDeRefus;
 import '../foyer/photo_eleve.dart';
-import '../suivi_foyer/filtres_historique.dart' show dateCourte;
 import 'libelles_eleves.dart';
 import 'noms_a_verifier_ui.dart';
 import 'suppression_compte.dart';
@@ -903,6 +903,8 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
                 : _libelleVue(v),
             libelleLu: v == VueEleves.enPause ? _libelleVue(v) : null,
             compteur: _nombre(v),
+            // Un effectif s'ecrit en entier (verificateur de #951).
+            compteurEntier: true,
           ),
       ],
     );
@@ -957,16 +959,21 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       children: <Widget>[
         vues,
         Ecart.vMd,
+        // La recherche garde toute la largeur (son indication n'est jamais
+        // coupee a 320 px) ; « Mes vues » dessous, au debut de la ligne : la
+        // rangee ne porte que des puces de filtre.
         recherche,
         Ecart.vSm,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: _boutonVues(requete),
+        ),
+        Ecart.vSm,
+        // Verificateur de #951 : au telephone, le mode liste (trois puces puis
+        // « Plus ») ; la rangee ne defile plus en largeur et aucune puce n'est
+        // coupee.
         RangeeFiltres(
-          replier: false,
-          filtres: <Widget>[
-            parFamille,
-            ...pastilles,
-            ..._puces(menus),
-            _boutonVues(requete),
-          ],
+          filtres: <Widget>[parFamille, ...pastilles, ..._puces(menus)],
         ),
         Ecart.vMd,
       ],
@@ -1248,8 +1255,10 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       flex: 2,
       // Sans classe : la phrase d'etat de la colonne Situation le dit deja.
       // Au telephone, la phrase d'etat dit deja la classe : pas de redite.
-      texte: (LigneEleve e) =>
-          DataCollection.enTableau(context) ? e.classe?.libelle ?? '' : '',
+      texte: (LigneEleve e) => DataCollection.enTableau(context)
+          // « dimanche 15 h » ne laisse pas « h » seul a la ligne.
+          ? LibellesGroupe.insecable(e.classe?.libelle ?? '')
+          : '',
     ),
     ColonneDonnees<LigneEleve>(
       titre: t.ge.eleves.col.situation,
@@ -1268,7 +1277,8 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       titre: t.ge.eleves.col.entree,
       tabulaire: true,
       ligneDense: false,
-      texte: (LigneEleve e) => e.entreLe == null ? '' : dateCourte(e.entreLe!),
+      texte: (LigneEleve e) =>
+          e.entreLe == null ? '' : dateInsecable(e.entreLe!),
     ),
   ];
 
@@ -1403,12 +1413,14 @@ class _EtatLigne extends StatelessWidget {
     );
     // La phrase d'etat du serveur, la meme que dans le volet et le dossier
     // (ligne 16) ; la classe, ecrite dans sa colonne, n'y est pas repetee.
+    // Tue quand elle ne redirait que la pastille (verificateur de #951).
     final String? phrase = classeColonne && DataCollection.enTableau(context)
         ? phraseEtatLigne(eleve)
-        : phraseEtat(
+        : phraseSousPastille(
             eleve.etat,
             phase: eleve.phase,
             classe: eleve.classe?.libelle,
+            classeAPart: classe != null,
           );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1424,7 +1436,7 @@ class _EtatLigne extends StatelessWidget {
             when situation == SituationEleve.aPlacer) ...<Widget>[
           Ecart.vXs,
           Text(
-            t.ge.eleves.relance.envoyesLe(date: dateCourte(d)),
+            t.ge.eleves.relance.envoyesLe(date: dateInsecable(d)),
             key: ValueKey<String>('eleves-relance-${eleve.id}'),
             style: Theme.of(context).textTheme.bodySmall,
           ),

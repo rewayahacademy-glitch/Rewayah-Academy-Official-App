@@ -5880,6 +5880,7 @@
         "demandes": "Schedule requests waiting: {n}",
         "bloques": "Access cut off for payment: {n}",
         "rien": "Nothing to do today for students.",
+        "echec": "The student numbers could not be read.",
         "effectif": "{tous} students: {enClasse} in a class, {enPause} on a break."
       },
       "vivant": {
@@ -20600,6 +20601,7 @@
       "relance": {
         "raison": {
           "introuvable": "student not found",
+          "aucunHoraireOuvert": "no open schedule for this student in the showcase",
           "pasAPlacer": "no longer to place",
           "familleInjoignable": "no reachable adult in the family",
           "dejaRelance": "already sent today"
@@ -20756,6 +20758,7 @@
         "inconnu": "To check"
       },
       "dossier": {
+        "langueCours": "Course language: {langue}",
         "details": {
           "masquer": "Hide the details",
           "afficher": "Show the details",

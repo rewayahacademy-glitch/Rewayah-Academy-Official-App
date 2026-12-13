@@ -33,7 +33,7 @@ import '../admin_candidature/dossier_trois_etages.dart' show ouvrirPhotoEnGrand;
 import '../admin_personnes/dossier/ecrire_email_dossier.dart'
     show LienEcrireEmail;
 import '../foyer/photo_eleve.dart';
-import '../suivi_foyer/filtres_historique.dart' show dateCourte, heureMinute;
+import '../suivi_foyer/filtres_historique.dart' show heureMinute;
 import 'libelles_eleves.dart';
 
 /// Ouvre le volet d'apercu de [eleve] : a droite sur ordinateur, du bas au
@@ -155,26 +155,27 @@ class VoletEleve extends ConsumerWidget {
             ),
           ],
         ),
-        Ecart.vMd,
-        Text(
-          phraseEtat(
-            eleve.etat,
-            phase: eleve.phase,
-            classe: eleve.classe?.libelle,
-          ),
-          key: clePhrase,
-          style: texte.bodyLarge,
-        ),
+        // La phrase d'etat du serveur, la meme que la ligne, le dossier et la
+        // famille ; tue quand elle ne redirait que la pastille.
+        if (phraseSousPastille(
+              eleve.etat,
+              phase: eleve.phase,
+              classe: eleve.classe?.libelle,
+            )
+            case final String phrase) ...<Widget>[
+          Ecart.vMd,
+          Text(phrase, key: clePhrase, style: texte.bodyLarge),
+        ],
         if (eleve.demandeLe case final DateTime d) ...<Widget>[
           Ecart.vXs,
-          Text(k.demandeLe(date: dateCourte(d)), style: texte.bodyMedium),
+          Text(k.demandeLe(date: dateInsecable(d)), style: texte.bodyMedium),
         ],
         // LOT 3B (lignes 65/72) : la relance ecrite sur l'objet.
         if (eleve.relanceLe case final DateTime d
             when situationDe(eleve) == SituationEleve.aPlacer) ...<Widget>[
           Ecart.vXs,
           Text(
-            t.ge.eleves.relance.envoyesLe(date: dateCourte(d)),
+            t.ge.eleves.relance.envoyesLe(date: dateInsecable(d)),
             key: cleRelance,
             style: texte.bodyMedium,
           ),

@@ -19,12 +19,11 @@ import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_placement.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
 import 'package:rewayah_academy/features/admin_eleves/libelles_eleves.dart';
 import 'package:rewayah_academy/features/admin_eleves/volet_eleve.dart';
-import 'package:rewayah_academy/features/suivi_foyer/filtres_historique.dart'
-    show dateCourte;
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, dossierCapture, masquerRubanDebug;
@@ -241,6 +240,28 @@ void main() {
         ),
         e.relance.aucune(raisons: e.relance.raison.familleInjoignable),
       );
+      // Deux freres relances : une seule famille prevenue ; un eleve sans
+      // horaire ouvert dans la vitrine n'est pas relance, et l'avis le dit.
+      expect(
+        phraseRelance(
+          const ReponseGeste(
+            ok: true,
+            code: 'fait',
+            donnees: <String, Object?>{
+              'relances': 2,
+              'familles': 1,
+              'refus': <Object?>[
+                <String, Object?>{
+                  'eleve': 'e7',
+                  'code': 'aucun_horaire_ouvert',
+                },
+              ],
+            },
+          ),
+        ),
+        '${e.relance.fait(n: '1')} '
+        '${e.relance.nonEnvoyes(n: '1', raisons: e.relance.raison.aucunHoraireOuvert)}',
+      );
     });
 
     testWidgets('la relance est ecrite sur la ligne et dans l’apercu', (
@@ -248,7 +269,7 @@ void main() {
     ) async {
       await _monter(tester);
       final String phrase = e.relance.envoyesLe(
-        date: dateCourte(DateTime(2026, 12, 12, 9)),
+        date: dateInsecable(DateTime(2026, 12, 12, 9)),
       );
       expect(
         find.descendant(
@@ -439,19 +460,34 @@ void main() {
               .first,
         );
         await laisser(tester);
-        await tester.tap(find.byKey(ElevesPage.cleLigne('e5')));
+        // Toucher la ligne a droite du nom : le centre d'une ligne de
+        // telephone porte la puce de la famille, qui ouvre la famille.
+        await tester.tapAt(
+          tester.getTopLeft(find.byKey(ElevesPage.cleLigne('e5'))) +
+              const Offset(280, 22),
+        );
         await laisser(tester);
         debugPrint(
           'PNG ${await capturerVue(tester, 'lot3b_volet_relance_${largeur.toInt()}')}',
         );
         if (largeur < 600) {
-          // Au telephone, toucher le voile ferme la feuille du volet.
-          await tester.tapAt(const Offset(195, 40));
+          // Au telephone, la croix « Fermer » de la feuille du volet.
+          await tester.tap(find.byKey(AppBottomSheet.cleFermer).last);
         } else {
           await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         }
         await laisser(tester);
-        await tester.ensureVisible(find.byKey(ElevesPage.cleMesVues));
+        // L'en-tete est sorti de la liste paresseuse : on remonte jusqu'a lui.
+        await tester.scrollUntilVisible(
+          find.byKey(ElevesPage.cleMesVues),
+          -200,
+          scrollable: find
+              .byWidgetPredicate(
+                (Widget w) =>
+                    w is Scrollable && w.axisDirection == AxisDirection.down,
+              )
+              .first,
+        );
         await laisser(tester);
         await tester.tap(find.byKey(ElevesPage.cleMesVues));
         await laisser(tester);

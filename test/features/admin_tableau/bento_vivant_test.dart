@@ -1083,7 +1083,14 @@ void main() {
       );
       // « Réessayer » relit ; les cases gardent leurs nombres.
       journal.erreurEntrees = null;
-      await tester.tap(find.text(t.commun.reessayer));
+      // Le tableau a aussi le « Réessayer » des nombres des élèves (non
+      // servis ici) : on touche celui de « Ce qui a changé ».
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ActiviteRecente),
+          matching: find.text(t.commun.reessayer),
+        ),
+      );
       await _vivre(tester, 10);
       expect(find.byKey(ActiviteRecente.cleEchec), findsNothing);
       expect(find.text(t.admin.tableau.activite.vide), findsOneWidget);

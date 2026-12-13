@@ -47,6 +47,8 @@ import 'package:rewayah_academy/core/tc_parcours/student_concern.dart';
 import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/core/widgets/pays_enseignant.dart';
 import 'package:rewayah_academy/features/admin_eleves/bloc_nom_a_verifier.dart';
+import 'package:rewayah_academy/features/admin_eleves/libelles_eleves.dart'
+    show dateInsecable;
 import 'package:rewayah_academy/features/admin_eleves/texte_tout_lire.dart';
 import 'package:rewayah_academy/features/admin_familles/famille_page.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/ecrire_email_dossier.dart';
@@ -59,8 +61,6 @@ import 'package:rewayah_academy/features/admin_personnes/dossier/section_signale
 import 'package:rewayah_academy/features/admin_personnes/dossier/suppression_compte_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/tete_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/fiche_eleve_direction_page.dart';
-import 'package:rewayah_academy/features/suivi_foyer/filtres_historique.dart'
-    show dateCourte;
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
@@ -629,7 +629,11 @@ void main() {
         ),
       );
       expect(find.byKey(TeteDossier.cle), findsOneWidget);
-      expect(find.text('Sans classe'), findsWidgets);
+      // Point 8 du verificateur de #951 : un seul mot par etat, la
+      // situation (comme la liste), plus la phase ; la phrase « Sans classe »
+      // ne s'ajoute que si elle porte une date.
+      expect(find.byKey(TeteDossier.cleSituation), findsOneWidget);
+      expect(find.text('Sans classe'), findsNothing);
       expect(find.text('Photo manquante'), findsOneWidget);
       expect(find.text('Paiement en retard'), findsOneWidget);
       expect(find.textContaining('Fait partie de la famille'), findsOneWidget);
@@ -2210,7 +2214,7 @@ void main() {
       expect(
         find.text(
           t.ge.eleves.relance.envoyesLe(
-            date: dateCourte(DateTime(2026, 12, 13, 10)),
+            date: dateInsecable(DateTime(2026, 12, 13, 10)),
           ),
         ),
         findsOneWidget,

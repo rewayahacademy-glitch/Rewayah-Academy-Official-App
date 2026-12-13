@@ -4,7 +4,9 @@
 --   1. public.relancer_eleves_a_placer(eleves, motif, cle) : la relance groupee des eleves « A placer » (lignes 65 et
 --      72). Un bouton qui porte son verbe, jamais a l'ouverture d'une page. Pour chaque eleve encore a placer (eleve
 --      officiel, sans classe, sans demande d'horaire vivante) : la famille recoit la notification existante
---      `places_disponibles` (la vitrine : « Des places sont libres pour … ») ; la verite s'ecrit sur l'objet : une
+--      `places_disponibles` (la vitrine : « Des places sont libres pour … »), SEULEMENT si la vitrine de cet eleve
+--      (private.vitrine_pour, la fonction de sa page) a au moins un horaire ouvert ; sinon refus `aucun_horaire_ouvert`,
+--      rien n'est envoye (jamais un fait faux a une famille) ; la verite s'ecrit sur l'objet : une
 --      ligne `relancer_eleves_a_placer` au journal de CET eleve (fait ou refuse, avec sa raison). Une relance par
 --      eleve et par jour au plus (la meme source de notification). De 1 a 50 eleves par geste. Capacite
 --      `classes.placer` (celle de `inviter_vitrine`). Motif facultatif.
@@ -17,6 +19,11 @@
 --      public.mes_vues_liste(liste), public.enregistrer_vue_liste(liste, nom, requete), public.retirer_vue_liste(id).
 --      Chacun ne lit et ne retire que les siennes ; une vue retiree est marquee, jamais effacee. Une vue garde la situation et les filtres, jamais le texte cherche
 --      (le nom d'une personne). 20 vues par personne et par liste au plus.
+--   5. Un seul mot pour un meme etat (verificateur de #951) : private.ge_situation(eleve, jour), la situation de la
+--      page Eleves (a_placer, demandes, bloques, en_classe, en_pause, partis), lue par dossier_eleve (`situation`) et
+--      (avec `langue`, la langue de cours, ligne 9 : l'identite aussi dans le dossier) et
+--      par lire_famille (`situation` de chaque enfant et de la fiche d'eleve d'un adulte, qui recoit aussi `etat`,
+--      la phrase d'etat du serveur, comme la liste, le volet et le dossier).
 -- Retouches PAR ANCRAGE (corps relus sur la pile locale au 13/12/2026, 20261213420000 compris, empreintes verifiees).
 -- Additive : aucune donnee modifiee, aucun effacement. Sans BEGIN ni COMMIT.
 
@@ -26,7 +33,9 @@ DECLARE
 BEGIN
   FOR v IN SELECT * FROM (VALUES
     ('public.lister_eleves(text,text,jsonb,text,text,integer)', '63f64c5395329aab4f0891b2d5f87a7c'),
-    ('public.dossier_eleve(uuid)', 'aac415eef5ada06cbe000e690770427f')) t(signature, empreinte)
+    ('public.dossier_eleve(uuid)', 'aac415eef5ada06cbe000e690770427f'),
+    ('public.lire_famille(uuid)', '8c6b1130fc41e49737731cbc6ec325d9'),
+    ('private.ge_famille_eleve_adulte(uuid,date)', 'ae1b7e18deec6bdfdf598a36b4adb7d4')) t(signature, empreinte)
   LOOP
     IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure(v.signature))
        IS DISTINCT FROM v.empreinte THEN
@@ -78,6 +87,7 @@ DECLARE
   v_ids uuid[];
   v_x uuid;
   v_foyer uuid;
+  v_familles uuid[] := ARRAY[]::uuid[];
   v_prenom text;
   v_n integer;
   v_jour date := private.ge_jour();
@@ -117,6 +127,11 @@ BEGIN
           OR private.ge_demande_en_cours(v_x) IS NOT NULL THEN
       -- Deja en classe, en demande, en pause, parti ou pas encore accepte : rien a relancer.
       v_code := 'pas_a_placer';
+    ELSIF pg_catalog.jsonb_array_length(coalesce(
+            private.vitrine_pour(v_x, NULL, NULL, NULL, 1) -> 'cartes', '[]'::jsonb)) = 0 THEN
+      -- Jamais un fait faux a une famille (directeur) : « Des places sont libres pour … » ne part que si la vitrine
+      -- de CET eleve (la meme fonction que sa page, age, categorie et langue compris) a au moins un horaire ouvert.
+      v_code := 'aucun_horaire_ouvert';
     ELSE
       SELECT p.first_name INTO v_prenom FROM public.profiles p WHERE p.id = v_x;
       v_n := private.ge_notifier_famille(v_x, 'places_disponibles',
@@ -137,6 +152,10 @@ BEGIN
         (geste, acteur_id, par_agent, agent_cle_id, cible_type, cible_id, foyer_id, issue, code, motif, details)
       VALUES ('relancer_eleves_a_placer', v_acteur, v_agent, nullif(v_o ->> 'agent_cle', '')::uuid, 'eleve', v_x,
               v_foyer, 'fait', 'fait', v_o ->> 'motif', pg_catalog.jsonb_build_object('notifications', v_n));
+      -- L'avis dit combien de familles ont recu la relance (deux freres d'une famille : une famille).
+      IF NOT coalesce(v_foyer, v_x) = ANY (v_familles) THEN
+        v_familles := v_familles || coalesce(v_foyer, v_x);
+      END IF;
     ELSE
       v_refus := v_refus || pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('eleve', v_x, 'code', v_code));
       INSERT INTO private.ge_journal
@@ -148,7 +167,8 @@ BEGIN
 
   v_reponse := private.ge_reponse(true, CASE WHEN v_faits = 0 THEN 'aucune_relance' ELSE 'fait' END,
                  pg_catalog.jsonb_build_object('n', v_faits),
-                 pg_catalog.jsonb_build_object('relances', v_faits, 'refus', v_refus));
+                 pg_catalog.jsonb_build_object('relances', v_faits, 'familles', pg_catalog.cardinality(v_familles),
+                                               'refus', v_refus));
   INSERT INTO private.ge_idempotence (acteur_id, cle, geste, empreinte, reponse)
   VALUES (v_acteur, p_cle, 'relancer_eleves_a_placer', v_o ->> 'empreinte', v_reponse);
   PERFORM public.log_sensitive_access('relancer_eleves_a_placer', 'profiles', '',
@@ -191,7 +211,7 @@ COMMENT ON TABLE private.ge_vues_liste IS
 CREATE FUNCTION private.ge_vues_capacite(p_liste text)
 RETURNS uuid
 LANGUAGE plpgsql
-VOLATILE
+STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
@@ -207,7 +227,7 @@ REVOKE ALL ON FUNCTION private.ge_vues_capacite(text) FROM PUBLIC, anon, authent
 CREATE FUNCTION public.mes_vues_liste(p_liste text)
 RETURNS jsonb
 LANGUAGE plpgsql
-VOLATILE
+STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
@@ -328,6 +348,72 @@ END
 $patch$;
 
 -- ---------------------------------------------------------------------------
+-- 5. La situation, la meme partout (liste, volet, dossier, famille)
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION private.ge_situation(p_eleve uuid, p_jour date)
+RETURNS text
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path TO ''
+AS $f$
+  SELECT CASE WHEN private.ge_est_officiel(p_eleve) THEN
+    CASE private.ge_phase(p_eleve, p_jour)
+      WHEN 'accepte_sans_classe' THEN
+        CASE WHEN private.ge_demande_en_cours(p_eleve) IS NULL THEN 'a_placer' ELSE 'demandes' END
+      WHEN 'suspendu' THEN 'bloques'
+      WHEN 'en_pause' THEN 'en_pause'
+      WHEN 'en_classe' THEN 'en_classe'
+      WHEN 'parti' THEN 'partis' END
+  END;
+$f$;
+REVOKE ALL ON FUNCTION private.ge_situation(uuid, date) FROM PUBLIC, anon, authenticated;
+COMMENT ON FUNCTION private.ge_situation(uuid, date) IS
+  'LOT3B : la situation de la page Eleves (meme calcul que lister_eleves), lue par le dossier et la famille.';
+
+CREATE OR REPLACE FUNCTION private.ge_famille_eleve_adulte(p_profil uuid, p_jour date)
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT CASE WHEN EXISTS (SELECT 1 FROM public.student_profiles sp
+                            WHERE sp.profile_id = p_profil AND sp.deleted_at IS NULL) THEN
+    pg_catalog.jsonb_build_object(
+      'id', p_profil,
+      'phase', CASE WHEN private.ge_est_officiel(p_profil) THEN private.ge_phase(p_profil, p_jour) END,
+      -- LOT3B : la phrase d'etat du serveur et la situation, comme la liste et le dossier.
+      'etat', CASE WHEN private.ge_est_officiel(p_profil) THEN private.ge_etat_eleve(p_profil, p_jour) END,
+      'situation', private.ge_situation(p_profil, p_jour),
+      'signaux', pg_catalog.to_jsonb(private.ge_signaux(p_profil)),
+      'classe', (SELECT pg_catalog.jsonb_build_object('id', g.id, 'libelle', g.libelle)
+                   FROM public.groupe_membres m
+                   JOIN public.groupes g ON g.id = m.groupe_id AND g.ended_at IS NULL
+                  WHERE m.student_id = p_profil AND m.left_at IS NULL LIMIT 1))
+  END;
+$function$;
+
+DO $patch_situation$
+DECLARE
+  v_def text;
+BEGIN
+  v_def := pg_catalog.pg_get_functiondef('public.dossier_eleve(uuid)'::pg_catalog.regprocedure);
+  v_def := pg_temp.remplacer(v_def,
+    '    ''phase'', CASE WHEN v_officiel THEN private.ge_phase(p_eleve, v_jour) END,',
+    '    ''phase'', CASE WHEN v_officiel THEN private.ge_phase(p_eleve, v_jour) END,
+    ''situation'', private.ge_situation(p_eleve, v_jour),
+    ''langue'', private.eleve_langue_cours(p_eleve),', 1, 'dossier situation');
+  EXECUTE v_def;
+
+  v_def := pg_catalog.pg_get_functiondef('public.lire_famille(uuid)'::pg_catalog.regprocedure);
+  v_def := pg_temp.remplacer(v_def,
+    '''etat'', CASE WHEN private.ge_est_officiel(m.id) THEN private.ge_etat_eleve(m.id, v_jour) END,',
+    '''etat'', CASE WHEN private.ge_est_officiel(m.id) THEN private.ge_etat_eleve(m.id, v_jour) END,
+           ''situation'', private.ge_situation(m.id, v_jour),', 2, 'famille situation');
+  EXECUTE v_def;
+END
+$patch_situation$;
+
+-- ---------------------------------------------------------------------------
 -- Droits, commentaires, preuve
 -- ---------------------------------------------------------------------------
 DO $droits$
@@ -356,7 +442,7 @@ $droits$;
 COMMENT ON FUNCTION public.relancer_eleves_a_placer(uuid[],text,uuid) IS
   'LOT3B: guard_type=CAPACITE:classes.placer; owner=postgres; search_path=""; VOLATILE; date=2026-12-13. Relance groupee des eleves a placer : places de la vitrine envoyees a la famille, une ligne au journal de chaque eleve.';
 COMMENT ON FUNCTION public.mes_vues_liste(text) IS
-  'LOT3B: guard_type=CAPACITE:eleves.voir; owner=postgres; search_path=""; date=2026-12-13. Les vues enregistrees de la personne pour une liste.';
+  'LOT3B: guard_type=CAPACITE:eleves.voir; owner=postgres; search_path=""; STABLE; date=2026-12-13. Les vues enregistrees de la personne pour une liste.';
 COMMENT ON FUNCTION public.enregistrer_vue_liste(text,text,jsonb) IS
   'LOT3B: guard_type=CAPACITE:eleves.voir; owner=postgres; search_path=""; VOLATILE; date=2026-12-13. Enregistre (ou remplace, meme nom) une vue de la personne ; jamais le texte cherche.';
 COMMENT ON FUNCTION public.retirer_vue_liste(uuid) IS

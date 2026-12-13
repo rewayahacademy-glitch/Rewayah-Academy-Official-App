@@ -425,19 +425,51 @@ class TableauDeBordPage extends ConsumerWidget {
 
 /// « Eleves : a faire aujourd'hui » : les eleves a placer, les demandes
 /// d'horaire, les acces coupes, chacun ouvrant sa liste filtree ; puis
-/// l'effectif. Rien quand les compteurs ne sont pas servis.
+/// l'effectif. Rien quand un serveur plus ancien ne sert pas les
+/// situations ; une forme en chargement, une phrase et « Reessayer » en
+/// echec (verificateur de #951 : chaque etat a son rendu).
 class _AFaireEleves extends ConsumerWidget {
   const _AFaireEleves();
 
+  /// La phrase d'echec de la lecture des nombres.
+  static const Key cleEchec = ValueKey<String>('tableau-eleves-echec');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final SituationsEleves? s = ref
-        .watch(compteursGestionProvider)
-        .value
-        ?.situations;
-    if (s == null || s.vide) return const SizedBox.shrink();
+    final lecture = ref.watch(compteursGestionProvider);
     final k = t.admin.tableau.eleves;
     final TextTheme textes = Theme.of(context).textTheme;
+    Widget cadre(List<Widget> enfants) => Padding(
+      key: TableauDeBordPage.cleEleves,
+      padding: const EdgeInsetsDirectional.only(top: AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.sm,
+        children: <Widget>[
+          Text(k.titre, style: textes.titleMedium),
+          ...enfants,
+        ],
+      ),
+    );
+    if (!lecture.hasValue) {
+      if (lecture.hasError) {
+        return cadre(<Widget>[
+          Text(k.echec, key: cleEchec, style: textes.bodyMedium),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LienFleche(
+              alignerEnDebut: true,
+              fleche: false,
+              libelle: t.commun.reessayer,
+              onPress: () => ref.invalidate(compteursGestionProvider),
+            ),
+          ),
+        ]);
+      }
+      return cadre(const <Widget>[Skeleton.texte(lignes: 2)]);
+    }
+    final SituationsEleves? s = lecture.value?.situations;
+    if (s == null || s.vide) return const SizedBox.shrink();
     Widget lien(String vue, String libelle) => Align(
       alignment: AlignmentDirectional.centerStart,
       child: LienFleche(
@@ -453,30 +485,21 @@ class _AFaireEleves extends ConsumerWidget {
     final int aPlacer = s.aPlacer ?? 0;
     final int demandes = s.demandes ?? 0;
     final int bloques = s.bloques ?? 0;
-    return Padding(
-      key: TableauDeBordPage.cleEleves,
-      padding: const EdgeInsetsDirectional.only(top: AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppSpacing.sm,
-        children: <Widget>[
-          Text(k.titre, style: textes.titleMedium),
-          if (aPlacer > 0) lien('a_placer', k.aPlacer(n: '$aPlacer')),
-          if (demandes > 0) lien('demandes', k.demandes(n: '$demandes')),
-          if (bloques > 0) lien('suspendus', k.bloques(n: '$bloques')),
-          if (aPlacer + demandes + bloques == 0)
-            Text(k.rien, style: textes.bodyMedium),
-          Text(
-            k.effectif(
-              tous: '${s.tous ?? 0}',
-              enClasse: '${s.enClasse ?? 0}',
-              enPause: '${s.enPause ?? 0}',
-            ),
-            style: textes.bodyMedium,
-          ),
-        ],
+    return cadre(<Widget>[
+      if (aPlacer > 0) lien('a_placer', k.aPlacer(n: '$aPlacer')),
+      if (demandes > 0) lien('demandes', k.demandes(n: '$demandes')),
+      if (bloques > 0) lien('suspendus', k.bloques(n: '$bloques')),
+      if (aPlacer + demandes + bloques == 0)
+        Text(k.rien, style: textes.bodyMedium),
+      Text(
+        k.effectif(
+          tous: '${s.tous ?? 0}',
+          enClasse: '${s.enClasse ?? 0}',
+          enPause: '${s.enPause ?? 0}',
+        ),
+        style: textes.bodyMedium,
       ),
-    );
+    ]);
   }
 }
 

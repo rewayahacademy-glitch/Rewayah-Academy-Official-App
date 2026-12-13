@@ -5880,6 +5880,7 @@
         "demandes": "Demandes d’horaire en attente\u00a0: {n}",
         "bloques": "Accès coupé pour paiement\u00a0: {n}",
         "rien": "Rien à faire aujourd’hui pour les élèves.",
+        "echec": "Les nombres des élèves n’ont pas pu être lus.",
         "effectif": "{tous} élèves\u00a0: {enClasse} en classe, {enPause} en pause."
       },
       "vivant": {
@@ -20588,6 +20589,7 @@
       "relance": {
         "raison": {
           "introuvable": "élève introuvable",
+          "aucunHoraireOuvert": "aucun horaire ouvert pour cet élève dans la vitrine",
           "pasAPlacer": "plus à placer",
           "familleInjoignable": "aucun adulte joignable dans la famille",
           "dejaRelance": "déjà envoyés aujourd’hui"
@@ -20744,6 +20746,7 @@
         "inconnu": "À vérifier"
       },
       "dossier": {
+        "langueCours": "Langue du cours : {langue}",
         "details": {
           "masquer": "Masquer les détails",
           "afficher": "Afficher les détails",

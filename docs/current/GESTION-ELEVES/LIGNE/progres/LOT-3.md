@@ -24,7 +24,18 @@ scénario `supabase/tests/scenarios_lot3b_eleves.sql` (R1 à R5, verts sur Postg
 4. **Ligne 49** : la recherche générale de la direction lit désormais la même source que la liste (`lister_eleves` :
    nom, e-mail, matricule, téléphone avec `eleves.voir_contact`) ; l'arbitrage (b) du 08/11 (recherche de la direction
    par nom seulement dans la démonstration) est remplacé en production, la démonstration ne change pas.
-5. Le scénario `scenarios_ge_socle.sql` échoue sur « S1 : classes.mixite_enfants doit etre vrai (MIX-ACTIVER) » aussi
+5. **Ligne 65 : « À placer » n'est pas « admis qui n'a jamais ouvert les horaires »** : c'est « admis, sans classe,
+   sans demande d'horaire vivante ». Aucune table ne garde qu'une famille a ouvert la vitrine ; un élève dont la demande
+   a été fermée revient « À placer ».
+6. « Envoyer les horaires » : la famille reçoit une notification dans l'application et un push, **pas de courriel**
+   (`places_disponibles` fermé dans `private.notification_courriel`). La phrase « Des places sont libres dans la
+   vitrine » n'est envoyée que si `private.vitrine_pour` (la vitrine même de la famille) a au moins un créneau ouvert
+   pour cet élève ; sinon l'élève n'est pas relancé (refus `aucun_horaire_ouvert`, écrit au journal) et l'avis le dit.
+   L'avis compte les **familles** relancées (deux frères : une famille). Le push anglais de `places_disponibles`
+   est ajouté (`supabase/functions/_shared/push/textes.ts`) mais **non testé avec Deno** (absent de la machine de
+   l'agent) ; il part en production avec la fusion dans `main` (`deploy.yml` déploie les fonctions à chaque poussée) ;
+   d'ici là, une famille anglophone reçoit le push en français.
+7. Le scénario `scenarios_ge_socle.sql` échoue sur « S1 : classes.mixite_enfants doit etre vrai (MIX-ACTIVER) » aussi
    sans cette migration (rejeu de `main`) : défaut antérieur, à traiter hors de ce lot.
 
 ### Ce qui est fait dans LOT 3B (présent dans le code, testé localement)
@@ -39,6 +50,12 @@ scénario `supabase/tests/scenarios_lot3b_eleves.sql` (R1 à R5, verts sur Postg
 | 86 | Filtre « Qui s'en occupe » ; « Mes vues » : enregistrer l'onglet, les filtres et le tri (jamais la recherche), ouvrir, retirer | `ge_vues_liste`, `eleves_page.dart` | idem, scénario R4-R5 |
 | 90 | `/admin/personnes/comptes?filtre=echus` redirigé | `app_router.dart` | `test/router/menage_redirections_test.dart` |
 | volet | Toucher une ligne écrit `?volet=<id>` ; fermer le volet le retire ; le retour arrière le ferme | `eleves_page.dart` | `eleves_lot3b_test.dart` |
+
+Points du vérificateur de #951, corrigés dans la même branche : nombre entier des onglets (jamais « 9+ »), phrase
+d'état tue quand elle redit la pastille, phrase d'état du serveur dans la page Famille (ligne 16), langue de cours dans
+le dossier (ligne 9), justification vraie de `volet_eleve.dart`, filtres du téléphone en mode liste, dates et classe
+insécables, situation (« À placer ») au lieu de la phase dans le dossier et la famille (`private.ge_situation`),
+états de chargement et d'échec de « Élèves : à faire aujourd'hui ».
 
 Captures : `docs/current/captures/E2E/LOT3-ELEVES/lot3b_*` (390, 1280, 1440).
 

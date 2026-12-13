@@ -7,6 +7,8 @@
 --  R2. Relance : parametres refuses (liste vide, plus de 50) ; sans la capacite classes.placer, refusee.
 --  R3. « Qui s'en occupe » (ligne 86) : filtre par membre de l'equipe et `aucun`.
 --  R4. Le dossier porte fuseau, fuseauAConfirmer et relanceLe (ligne 12).
+--  R7. Sans horaire ouvert dans la vitrine de l'eleve, rien ne part (refus aucun_horaire_ouvert, journal).
+--  R6. La situation (a_placer, en_classe...) est la meme dans la liste, le dossier et la famille.
 --  R5. Vues enregistrees (ligne 86) : enregistrer, lire, remplacer (meme nom), jamais le texte cherche ; une autre
 --      personne ne les voit ni ne les retire ; retirer les cache ; 20 au plus ; liste inconnue refusee.
 -- Rejoue sur une base neuve, apres stub_auth.sql et toutes les migrations. Chaque cas est une sous-transaction annulee.
@@ -38,7 +40,7 @@ DO $cas$ DECLARE ad uuid; fa record; a uuid; e uuid; k uuid; c uuid; r jsonb; r2
   PERFORM pg_temp.membre(c, k);
   r := public.relancer_eleves_a_placer(ARRAY[a, e, k], NULL, cle);
   PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND r ->> 'code' = 'fait'
-    AND (r -> 'donnees' ->> 'relances')::integer = 1
+    AND (r -> 'donnees' ->> 'relances')::integer = 1 AND (r -> 'donnees' ->> 'familles')::integer = 1
     AND pg_catalog.jsonb_array_length(r -> 'donnees' -> 'refus') = 2, 'R1 : reponse ' || r::text);
   SELECT pg_catalog.count(*) INTO n FROM public.notifications
    WHERE destinataire = fa.t AND evenement = 'places_disponibles' AND params ->> 'eleve_id' = a::text;
@@ -99,10 +101,13 @@ EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('R3', SQLERRM =
 END $cas$;
 
 -- ===== R4 : le dossier dit le fuseau, s'il est confirme, et la derniere relance
-DO $cas$ DECLARE fa record; a uuid; d jsonb; BEGIN
+DO $cas$ DECLARE fa record; a uuid; c uuid; d jsonb; BEGIN
   PERFORM pg_temp.admin();
   SELECT * INTO fa FROM pg_temp.famille();
   a := pg_temp.mk_eleve('Dossier', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente', fa.f);
+  -- Une classe de sa categorie : la vitrine de l'eleve a un horaire ouvert.
+  c := pg_temp.classe_c(18, 0);
+  PERFORM pg_temp.membre(c, pg_temp.mk_eleve('Voisine', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente'));
   d := public.dossier_eleve(a);
   PERFORM pg_temp.verifier(d ->> 'fuseau' = 'Europe/Paris' AND (d ->> 'fuseauAConfirmer')::boolean
     AND d ? 'relanceLe', 'R4 : dossier ' || coalesce((d - 'journal')::text, 'nul'));
@@ -150,6 +155,46 @@ DO $cas$ DECLARE r jsonb; v jsonb; vid uuid; i integer; refuse boolean := false;
   PERFORM pg_temp.verifier(refuse, 'R5 : liste inconnue acceptee');
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('R5', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== R6 : un seul mot pour un meme etat : la situation de la liste, dans le dossier et la famille
+DO $cas$ DECLARE fa record; a uuid; k uuid; c uuid; d jsonb; f jsonb; ea jsonb; ek jsonb; BEGIN
+  PERFORM pg_temp.admin();
+  SELECT * INTO fa FROM pg_temp.famille();
+  a := pg_temp.mk_eleve('Aplacer', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente', fa.f);
+  k := pg_temp.mk_eleve('Enclasse', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente', fa.f);
+  c := pg_temp.classe_c(18, 0);
+  PERFORM pg_temp.membre(c, k);
+  d := public.dossier_eleve(a);
+  PERFORM pg_temp.verifier(d ->> 'situation' = 'a_placer'
+    AND d ->> 'situation' = pg_temp.ligne_de(public.lister_eleves('tous', NULL, '{}'::jsonb, NULL, NULL, 200), a) ->> 'situation',
+    'R6 : dossier ' || coalesce(d ->> 'situation', 'nul'));
+  f := public.lire_famille(fa.f);
+  SELECT x INTO ea FROM pg_catalog.jsonb_array_elements(f -> 'enfants') x WHERE x ->> 'id' = a::text;
+  SELECT x INTO ek FROM pg_catalog.jsonb_array_elements(f -> 'enfants') x WHERE x ->> 'id' = k::text;
+  PERFORM pg_temp.verifier(ea ->> 'situation' = 'a_placer' AND ek ->> 'situation' = 'en_classe'
+    AND ea ? 'etat', 'R6 : famille ' || coalesce(ea::text, 'nul') || ' / ' || coalesce(ek ->> 'situation', 'nul'));
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('R6', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== R7 : jamais un fait faux : sans horaire ouvert dans sa vitrine, rien ne part
+DO $cas$ DECLARE fa record; a uuid; r jsonb; n integer; BEGIN
+  PERFORM pg_temp.admin();
+  SELECT * INTO fa FROM pg_temp.famille();
+  a := pg_temp.mk_eleve('Sansvitrine', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente', fa.f);
+  PERFORM pg_temp.verifier(pg_catalog.jsonb_array_length(private.vitrine_pour(a, NULL, NULL, NULL, 1) -> 'cartes') = 0,
+    'R7 : la base de test a deja un horaire ouvert');
+  r := public.relancer_eleves_a_placer(ARRAY[a], NULL, gen_random_uuid());
+  SELECT pg_catalog.count(*) INTO n FROM public.notifications
+   WHERE destinataire = fa.t AND evenement = 'places_disponibles';
+  PERFORM pg_temp.verifier(n = 0 AND r ->> 'code' = 'aucune_relance'
+    AND r -> 'donnees' -> 'refus' -> 0 ->> 'code' = 'aucun_horaire_ouvert', 'R7 : ' || r::text);
+  PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM private.ge_journal j WHERE j.geste = 'relancer_eleves_a_placer'
+    AND j.cible_id = a AND j.issue = 'refuse' AND j.code = 'aucun_horaire_ouvert'), 'R7 : journal');
+  PERFORM pg_temp.verifier(public.dossier_eleve(a) ->> 'relanceLe' IS NULL, 'R7 : relanceLe sans relance');
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('R7', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
 -- ===== Verdict
