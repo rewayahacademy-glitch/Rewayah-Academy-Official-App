@@ -1,0 +1,12 @@
+FLUIDITE-TEXTE, captures R3 (13/12/2026)
+
+Ordre du directeur (13/12/2026) : « côté admin c'est lourd, ça glitch ». Ce lot garde en mémoire la
+mesure des mots (texte_sans_coupure) au lieu de la refaire à chaque image : le rendu doit rester
+identique au pixel près.
+
+Commande : CAPTURE_DIR=docs/current/captures/E2E/fluidite-texte flutter test test/capture/coupe_mots1_capture_test.dart
+Rendu : tests de widgets, polices du dépôt. Données de test seulement.
+
+Ce que les images prouvent : les écrans COUPE-MOTS (320 à 1440, texte x1 et x2, clair et sombre,
+gauche-droite et droite-gauche) se rendent sans mot coupé avec le cache.
+Ce qu'elles ne prouvent pas : le gain de fluidité (aucun profil de défilement mesuré).
