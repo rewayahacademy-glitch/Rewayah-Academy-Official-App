@@ -74,6 +74,9 @@ class RewayahApp extends ConsumerWidget {
     // Fraicheur (27/10/2026) : une seule veille des classes et des seances,
     // ouverte avec la session, fermee avec elle.
     ref.watch(veilleFraicheurProvider);
+    // FLUIDITE-REACTIVITE (13/12/2026, ligne 53) : apres un geste de la
+    // gestion des eleves, listes et compteurs se relisent ensemble.
+    ref.watch(relaisGestesProvider);
     // MESSAGERIE-TEMPS-REEL (14/11/2026) : la veille des messages, meme
     // regle (ouverte avec la session, fermee avec elle).
     ref.watch(veilleMessagesProvider);
