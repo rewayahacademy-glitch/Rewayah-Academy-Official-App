@@ -136,7 +136,7 @@ List<LigneFamille> _familles() => <LigneFamille>[
       secondAdulte: i.isEven,
       eleves: i == 4 ? 1 : 3,
       elevesActifs: 2,
-      elevesEnClasse: i == 4 ? 0 : 1,
+      elevesEnClasse: i == 4 ? 0 : (i == 2 ? 2 : 1),
       signaux: i == 1 ? <SignalEleve>[SignalEleve.paiementRetard] : const [],
       titulaireId: 'tit$i',
       dette: i == 1,
@@ -1285,8 +1285,10 @@ void main() {
         'jamais les eleves actifs, et le pluriel est accorde', (tester) async {
       await monter(tester);
       expect(find.text('3 élèves, 1 en classe'), findsWidgets);
+      expect(find.text('3 élèves, 2 en classe'), findsOneWidget);
       expect(find.text('1 élève, aucun en classe'), findsWidgets);
-      expect(find.textContaining('2 en classe'), findsNothing);
+      // Les eleves actifs (2 partout) ne sont plus montres « en classe ».
+      expect(find.textContaining('2 en classe'), findsOneWidget);
     });
 
     testWidgets('une ligne ouvre la famille', (tester) async {
@@ -1750,5 +1752,29 @@ void main() {
       );
       await prendre(tester, 'famille_arbre_sombre_1440');
     });
+  });
+
+  // LOT 1-B (13/12/2026) : la colonne Eleves de la page Familles lit
+  // elevesEnClasse et accorde le pluriel. Captures dans
+  // docs/current/captures/E2E/LOT1B-MOTEUR/ (CAPTURE_DIR). Noms fictifs.
+  group('captures LOT1B-MOTEUR familles', skip: dossierCapture == null, () {
+    for (final (String nom, double l, double h) in <(String, double, double)>[
+      ('390', 390, 844),
+      ('1280', 1280, 800),
+      ('1440', 1440, 900),
+    ]) {
+      testWidgets('familles en classe $nom', (tester) async {
+        await monterRecrutement(
+          tester,
+          chemin: '/admin/familles',
+          ecran: (_) => const FamillesPage(),
+          surcharges: _surcharges(),
+          largeur: l,
+          hauteur: h,
+        );
+        // ignore: avoid_print
+        print('PNG ${await capturerVue(tester, 'familles_en_classe_$nom')}');
+      });
+    }
   });
 }

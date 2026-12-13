@@ -23,9 +23,9 @@ aucune donnée de production n'est corrigée (lectures seules, nombres seulement
    change pas (critères âge et remplissage réservés à la direction). Zone voisine du lot 1-A : à relire ensemble.
 5. **Ligne 28 côté famille** : la langue de secours reste écartée de la vitrine (réglage
    `moteur.classes.langue_secours_famille`, faux). L'allumer est une décision du directeur.
-6. **Ligne 6** : `20261213352100` recopie la langue de cours depuis la demande dans les fiches vides : 0 ligne en
-   production le 13/12, mais c'est une écriture sur des fiches de personnes ; à installer seulement avec l'accord du
-   directeur (ou à sauter : le déclencheur suffit pour les nouvelles demandes).
+6. **Ligne 6** : aucune recopie des fiches existantes (la migration `20261213352100` est retirée le 13/12 sur consigne
+   du pilote : 0 fiche concernée en production, et aucun UPDATE sur des données de personnes sans décision écrite).
+   Le déclencheur couvre les nouvelles demandes.
 7. **Lignes 8, 64, 65, 73 : causes non toutes prouvables.** Les diagnostics comptent ; ils ne corrigent rien. La base
    ne garde aucune trace de « l'ouverture des horaires » : pour les admis sans classe, seule l'absence de demande est
    mesurable.
@@ -38,7 +38,7 @@ aucune donnée de production n'est corrigée (lectures seules, nombres seulement
 | :--- | :--- | :--- |
 | 25, 26, 70 | `20261213351000_lot1b_moteur_enseignants.sql` : candidats lus une fois (dernière réponse, heures dédoublonnées, langues, genre, publics), état du dossier, jamais conseillés ni prêts | E1 à E4 |
 | 3 | `20261213350000_lot1b_reglages_moteur.sql` : réglages, point d'appel ; `20261213358000_lot1b_marques_test_moteur.sql` : marques du lot 1-A, repli 4 | E5, T1, M1 |
-| 6 | `20261213352000_lot1b_langue_cours.sql` (+ `352100`, recopie) | L1, C3 |
+| 6 | `20261213352000_lot1b_langue_cours.sql` (déclencheur, lecture unique) | L1, C3 |
 | 27, 28 | `20261213353000_lot1b_moteur_classes.sql` | C1 à C4 |
 | 4 | `20261213354000_lot1b_familles_compteurs.sql`, `familles_page.dart`, clés pluriel fr/en/ar | F1, test Flutter |
 | 16 | `20261213355000_lot1b_etat_eleve.sql` | S1 |

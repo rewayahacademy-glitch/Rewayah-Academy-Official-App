@@ -10,8 +10,8 @@
 --   * un declencheur sur demandes_horaires_famille (apres insertion) : si la fiche de l'eleve n'a pas de langue de
 --     cours, elle prend celle de la demande. Il ne remplace JAMAIS une langue deja posee (une correction de la direction
 --     ou de la famille gagne) ;
---   * la recopie des fiches existantes est dans la migration suivante (20261213352100), seule, parce qu'elle ecrit
---     dans des fiches de personnes (0 ligne en production le 13/12/2026).
+--   * aucune recopie des fiches existantes : 0 fiche concernee en production le 13/12/2026, et aucun UPDATE sur des
+--     donnees de personnes sans decision ecrite (retiree le 13/12 sur consigne du pilote).
 -- Les lectures : private.eleve_langue_cours(eleve) est la lecture unique ; private.moteur_sujets lit langue_cours seule.
 -- Un apprenant pas encore accepte (sans fiche) garde la langue de sa demande d'admission (candidature_apprenants) :
 -- c'est sa seule source avant la fiche.

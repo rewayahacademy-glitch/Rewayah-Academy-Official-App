@@ -2096,6 +2096,63 @@ void main() {
       });
     }
   });
+
+  // LOT 1-B (13/12/2026) : le journal du dossier ne dit « refuse » que si
+  // l'issue du serveur est `refuse`. Captures dans
+  // docs/current/captures/E2E/LOT1B-MOTEUR/ (CAPTURE_DIR). Noms fictifs.
+  group('captures LOT1B-MOTEUR journal', skip: sautSansCapture, () {
+    for (final (String nom, Size taille) in <(String, Size)>[
+      ('390', const Size(390, 844)),
+      ('1280', const Size(1280, 800)),
+      ('1440', const Size(1440, 900)),
+    ]) {
+      testWidgets('journal $nom', (tester) async {
+        await _monter(
+          tester,
+          taille: taille,
+          dossier: _dossier(
+            journal: <LigneJournal>[
+              LigneJournal(
+                le: DateTime(2026, 12, 13, 10),
+                geste: 'placer_eleve',
+                par: 'Sofia B.',
+                parAgent: false,
+                code: 'classe_pleine',
+                issue: 'refuse',
+              ),
+              LigneJournal(
+                le: DateTime(2026, 12, 12, 10),
+                geste: 'choisir_carte_vitrine',
+                par: 'Sofia B.',
+                parAgent: false,
+                code: 'demande_envoyee',
+              ),
+              LigneJournal(
+                le: DateTime(2026, 12, 11, 10),
+                geste: 'pause_decider',
+                par: 'Sofia B.',
+                parAgent: false,
+                code: 'pause_refusee',
+              ),
+              LigneJournal(
+                le: DateTime(2026, 12, 10, 10),
+                geste: 'ajouter_eleve_groupe',
+                par: 'Sofia B.',
+                parAgent: false,
+                code: 'fait',
+              ),
+            ],
+          ),
+        );
+        await tester.ensureVisible(find.byKey(SectionJournalDossier.cle));
+        await tester.pumpAndSettle();
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, 120));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('refusé'), findsOneWidget);
+        debugPrint('PNG ${await capturerVue(tester, 'journal_refus_$nom')}');
+      });
+    }
+  });
 }
 
 class _SourceCompteuse implements SourceSession {
