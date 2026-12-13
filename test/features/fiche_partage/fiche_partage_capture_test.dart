@@ -14,7 +14,15 @@ import 'package:rewayah_academy/features/fiche_partage/fiche_partage_page.dart';
 import 'package:rewayah_academy/features/fiche_partage/story_fiche.dart';
 
 import '../../capture/outil_capture.dart';
-import 'fiche_partage_test.dart' show fichePour, lien, surchargesPageFiche;
+import 'fiche_partage_test.dart'
+    show
+        classeLongue,
+        fichePour,
+        lien,
+        niveauLong,
+        prenomLong,
+        prenomLongArabe,
+        surchargesPageFiche;
 
 const Map<PhaseEleve, String> _noms = <PhaseEleve, String>{
   PhaseEleve.enClasse: '1-en-classe',
@@ -71,6 +79,57 @@ void main() {
         );
         await stabiliser(tester);
         await capturer(tester, nom);
+      });
+    }
+
+    // Textes tres longs (directeur, 13/12) : prenom, classe et niveau, dans
+    // les trois langues, sur la feuille et la story.
+    for (final AppLocale langue in <AppLocale>[
+      AppLocale.fr,
+      AppLocale.en,
+      AppLocale.ar,
+    ]) {
+      final FichePartage longue = fichePour(
+        PhaseEleve.enClasse,
+        prenom: langue == AppLocale.ar ? prenomLongArabe : prenomLong,
+        libelleClasse: classeLongue,
+        niveau: niveauLong,
+        mot: 'Très bonne semaine, la récitation est régulière et sûre.',
+      );
+      final Uri lienLangue = Uri.parse(
+        'https://rewayahacademy.com/${langue.languageCode}/',
+      );
+      testWidgets('a4_long_${langue.languageCode}', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        fixerVueCapture(
+          tester,
+          const Size(FeuilleFiche.largeur, FeuilleFiche.hauteur),
+          2,
+        );
+        await tester.pumpWidget(
+          hoteCapture(FeuilleFiche(fiche: longue, lien: lienLangue)),
+        );
+        await stabiliser(tester);
+        expect(tester.takeException(), isNull);
+        await capturer(tester, 'a4-5-noms-longs-${langue.languageCode}');
+      });
+      testWidgets('story_long_${langue.languageCode}', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        fixerVueCapture(
+          tester,
+          const Size(StoryFiche.largeur, StoryFiche.hauteur),
+          StoryFiche.echelleExport,
+        );
+        await tester.pumpWidget(
+          hoteCapture(StoryFiche(fiche: longue, lien: lienLangue)),
+        );
+        await stabiliser(tester);
+        expect(tester.takeException(), isNull);
+        await capturer(tester, 'story-5-noms-longs-${langue.languageCode}');
       });
     }
 

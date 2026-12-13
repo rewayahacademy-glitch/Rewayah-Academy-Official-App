@@ -82,120 +82,133 @@ class StoryFiche extends StatelessWidget {
           height: hauteur,
           child: DecoratedBox(
             decoration: violet.decoration(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: Stack(
               children: <Widget>[
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      AppSpacing.xxl,
-                      AppSpacing.xxl,
-                      AppSpacing.xxl,
-                      AppSpacing.lg,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        const Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: BrandLogo(
-                            variante: VarianteLogo.horizontal,
-                            hauteur: BrandLogo.minimumHorizontal,
-                            fond: FondLogo.violet,
-                          ),
-                        ),
-                        Ecart.vXxxl,
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            fiche.prenom,
-                            key: FeuilleFiche.clePrenom,
-                            maxLines: 1,
-                            style: violet.applyTo(s.prenomStory),
-                          ),
-                        ),
-                        if (age != null)
-                          Text(
-                            LibellesGroupe.valeurSeule(
-                              k.age(n: age.toString()),
-                            ),
-                            key: FeuilleFiche.cleAge,
-                            style: blanc,
-                          ),
-                        Ecart.vLg,
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: BandeSituation(
-                            texte: libelleSituation(fiche.situation),
-                            style: s.situation,
-                          ),
-                        ),
-                        if (precision != null) ...<Widget>[
-                          Ecart.vMd,
-                          Text(precision, style: violet.applyTo(s.corps)),
-                        ],
-                        Ecart.vXxl,
-                        Expanded(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.topStart,
-                            child: SizedBox(
-                              width: largeur - 2 * AppSpacing.xxl,
-                              child: Column(
-                                key: cleLignes,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  for (final HoraireFiche h in fiche.horaires)
-                                    ligne(
-                                      partiesHoraire(h).jour,
-                                      partiesHoraire(h).heure,
-                                    ),
-                                  if (fiche.horaires.isNotEmpty) ...<Widget>[
-                                    Text(
-                                      noteFuseau(fiche.horaires.first.fuseau),
-                                      style: violet.applyTo(s.corps),
-                                    ),
-                                    Ecart.vMd,
-                                  ],
-                                  if (fiche.classe case final String c)
-                                    ligne(k.classe, c),
-                                  ligne(
-                                    k.niveau,
-                                    fiche.niveau ?? k.niveauInconnu,
-                                  ),
-                                  ligne(
-                                    k.presence.titre,
-                                    resumePresence(fiche),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        BilletQr(
-                          lien: lien,
-                          coteQr: 56,
-                          child: TexteBillet(styles: s, lien: lien),
-                        ),
-                      ],
-                    ),
+                // La silhouette lointaine, sous le texte, au-dessus du pied.
+                const PositionedDirectional(
+                  start: 0,
+                  end: 0,
+                  bottom:
+                      largeur *
+                      (PiedMedaillon.depassement + PiedMedaillon.bande) /
+                      PiedMedaillon.largeurAffiche,
+                  height: 220,
+                  child: SilhouetteMosquee(
+                    teinte: AppPaletteFiche.silhouetteViolet,
                   ),
                 ),
-                PiedMedaillon(
-                  fond: violet,
-                  hauteurBande: AppSpacing.section,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      k.mention,
-                      maxLines: 1,
-                      textAlign: TextAlign.center,
-                      style: AppPaletteFiche.lavandeSurProfond.applyTo(
-                        s.mention,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          AppSpacing.xxl,
+                          AppSpacing.xxl,
+                          AppSpacing.xxl,
+                          AppSpacing.lg,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            const Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: BrandLogo(
+                                variante: VarianteLogo.horizontal,
+                                hauteur: BrandLogo.minimumHorizontal,
+                                fond: FondLogo.violet,
+                              ),
+                            ),
+                            Ecart.vXxxl,
+                            TitreAjuste(
+                              fiche.prenom,
+                              key: FeuilleFiche.clePrenom,
+                              styles: <TextStyle>[
+                                violet.applyTo(s.prenomStory),
+                                violet.applyTo(s.situation),
+                                violet.applyTo(s.section),
+                              ],
+                            ),
+                            if (age != null)
+                              Text(
+                                LibellesGroupe.valeurSeule(
+                                  k.age(n: age.toString()),
+                                ),
+                                key: FeuilleFiche.cleAge,
+                                style: blanc,
+                              ),
+                            Ecart.vLg,
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: BandeSituation(
+                                texte: libelleSituation(fiche.situation),
+                                style: s.situation,
+                              ),
+                            ),
+                            if (precision != null) ...<Widget>[
+                              Ecart.vMd,
+                              Text(precision, style: violet.applyTo(s.corps)),
+                            ],
+                            Ecart.vXxl,
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.topStart,
+                                child: SizedBox(
+                                  width: largeur - 2 * AppSpacing.xxl,
+                                  child: Column(
+                                    key: cleLignes,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      for (final HoraireFiche h
+                                          in fiche.horaires)
+                                        ligne(
+                                          partiesHoraire(h).jour,
+                                          partiesHoraire(h).heure,
+                                        ),
+                                      if (fiche
+                                          .horaires
+                                          .isNotEmpty) ...<Widget>[
+                                        Text(
+                                          noteFuseau(
+                                            fiche.horaires.first.fuseau,
+                                          ),
+                                          style: violet.applyTo(s.corps),
+                                        ),
+                                        Ecart.vMd,
+                                      ],
+                                      if (fiche.classe case final String c)
+                                        ligne(k.classe, c),
+                                      ligne(
+                                        k.niveau,
+                                        fiche.niveau ?? k.niveauInconnu,
+                                      ),
+                                      ligne(
+                                        k.presence.titre,
+                                        resumePresence(fiche),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            BilletQr(
+                              lien: lien,
+                              coteQr: 56,
+                              child: TexteBillet(styles: s, lien: lien),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
+                    PiedMedaillon(
+                      fond: violet,
+                      mention: k.mention,
+                      styleReseaux: s.reseaux,
+                      styleMention: s.mention,
+                    ),
+                  ],
                 ),
               ],
             ),

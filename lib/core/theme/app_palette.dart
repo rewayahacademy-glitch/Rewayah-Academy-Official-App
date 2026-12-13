@@ -1463,4 +1463,19 @@ abstract final class AppPaletteFiche {
 
   /// La lavande comme trait (filets des tableaux, perforation du billet).
   static const AppInkColor trait = AppInkColor(Color(0xFFDCCAFD));
+
+  /// La silhouette lointaine de mosquee sous le texte de la feuille A4 : un
+  /// lavande a peine teinte, pour l'impression seulement (jamais dans
+  /// l'application). Le texte garde son encre.
+  static const AppColorPair silhouettePapier = AppColorPair(
+    background: Color(0xFFF8F4FF),
+    onBackground: Color(0xFF110E20),
+  );
+
+  /// La meme silhouette sous le texte de la story : un violet a peine plus
+  /// sombre que le fond, ce qui garde (et renforce) le contraste du blanc.
+  static const AppColorPair silhouetteViolet = AppColorPair(
+    background: Color(0xFF7D48DE),
+    onBackground: Color(0xFFFFFFFF),
+  );
 }

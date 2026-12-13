@@ -10,84 +10,181 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../core/icons/app_icons.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/brand_logo.dart';
 
-/// Le pied de page a medaillon : une bande violet profond sur toute la
-/// largeur, et, a cheval sur son bord haut, un cercle parfait qui porte le
-/// symbole blanc, cerne d'un anneau de la couleur du fond de la fiche.
+/// Le pied de page des affiches (skill `affiches-rewayah`, section D.8),
+/// repris tel quel : une bande violet profond pleine largeur, le medaillon du
+/// symbole centre qui chevauche son bord haut (cercle de 42, anneau de 7 de la
+/// couleur du fond), puis la rangee des reseaux (pastilles lavande, icones
+/// violet profond, comptes en blanc, dans le meme ordre dans toutes les
+/// langues) et la mention legale dans la langue de la fiche.
+///
+/// Les cotes sont celles de l'affiche (1080 de large) ; le pied est dessine a
+/// cette echelle puis ramene a la largeur de la fiche, si bien que la feuille
+/// A4 et la story portent exactement le meme pied que les affiches.
 class PiedMedaillon extends StatelessWidget {
   /// Cree le pied de page.
   const PiedMedaillon({
     required this.fond,
-    required this.hauteurBande,
-    required this.child,
+    required this.mention,
+    required this.styleReseaux,
+    required this.styleMention,
     super.key,
   });
 
   /// La couleur du fond de la fiche, au-dessus du pied : celle de l'anneau.
   final AppColorPair fond;
 
-  /// La hauteur de la bande, sous le medaillon.
-  final double hauteurBande;
+  /// La mention legale, dans la langue de la fiche.
+  final String mention;
 
-  /// Ce que porte la bande (la mention legale), centre sous le medaillon.
-  final Widget child;
+  /// Le style des comptes (Plus Jakarta 600) ; sa taille est celle de
+  /// l'affiche.
+  final TextStyle styleReseaux;
+
+  /// Le style de la mention (Naskh en arabe) ; sa taille est celle de
+  /// l'affiche.
+  final TextStyle styleMention;
+
+  /// La largeur de reference : celle de l'affiche.
+  static const double largeurAffiche = 1080;
+
+  /// La hauteur de la bande violet profond.
+  static const double bande = 140;
 
   /// Le rayon du cercle du medaillon.
-  static const double rayon = 20;
+  static const double rayon = 42;
 
   /// L'epaisseur de l'anneau.
-  static const double anneau = 4;
+  static const double anneau = 7;
 
-  /// La hauteur du medaillon qui depasse au-dessus de la bande.
-  static const double depassement = rayon + anneau + 2;
+  /// Ce qui depasse au-dessus de la bande : le haut de l'anneau est a 52.
+  static const double depassement = 52;
 
-  /// La hauteur du symbole dans le cercle (zone de protection comprise dans
-  /// le composant du logo).
-  static const double hauteurSymbole = BrandLogo.minimumSymbole;
+  /// La hauteur du symbole dans le cercle.
+  static const double hauteurSymbole = 61;
+
+  /// Les comptes de l'academie, dans l'ordre des affiches.
+  static const List<(List<AppIcon>, String)> reseaux =
+      <(List<AppIcon>, String)>[
+        (<AppIcon>[AppIcons.facebook, AppIcons.instagram], '@rewayahacademy'),
+        (<AppIcon>[AppIcons.tiktok], '@rewayah.academy'),
+        (<AppIcon>[AppIcons.reseauX], '@rewayahA48452'),
+      ];
 
   /// La cle du pied de page.
   static const Key cle = ValueKey<String>('fiche-pied-medaillon');
 
+  /// La cle de la rangee des reseaux.
+  static const Key cleReseaux = ValueKey<String>('fiche-pied-reseaux');
+
   @override
-  Widget build(BuildContext context) => SizedBox(
-    key: cle,
-    height: depassement + hauteurBande,
-    width: double.infinity,
-    child: Stack(
-      children: <Widget>[
-        Positioned.fill(
-          child: CustomPaint(painter: _PeintreMedaillon(fond: fond)),
-        ),
-        const PositionedDirectional(
-          top:
-              depassement -
-              2 -
-              hauteurSymbole * (0.5 + BrandLogo.zoneProtection),
-          start: 0,
-          end: 0,
-          child: Center(
-            child: BrandLogo(
-              variante: VarianteLogo.symbole,
-              hauteur: hauteurSymbole,
-              fond: FondLogo.violet,
-            ),
+  Widget build(BuildContext context) {
+    // Le centre du cercle, 3 au-dessus du bord de la bande (affiche).
+    const double centre = depassement - 3;
+    Widget pastille(AppIcon icone) => ClipOval(
+      child: ColoredBox(
+        color: AppPaletteFiche.lavande.background,
+        child: SizedBox.square(
+          dimension: 36,
+          child: IconTheme(
+            data: AppPaletteFiche.encreProfonde.asIconTheme(size: 21),
+            child: Icon(icone.actif),
           ),
         ),
-        PositionedDirectional(
-          top: depassement + rayon - anneau,
-          start: AppSpacing.xxl,
-          end: AppSpacing.xxl,
-          bottom: AppSpacing.sm,
-          child: Center(child: child),
+      ),
+    );
+    final Widget rangee = Directionality(
+      textDirection: TextDirection.ltr,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          key: cleReseaux,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            for (int i = 0; i < reseaux.length; i++) ...<Widget>[
+              if (i > 0) const SizedBox(width: AppSpacing.xxxl),
+              for (final AppIcon icone in reseaux[i].$1) ...<Widget>[
+                pastille(icone),
+                Ecart.hSm,
+              ],
+              Text(
+                reseaux[i].$2,
+                maxLines: 1,
+                style: AppPaletteFiche.violetProfond.applyTo(
+                  styleReseaux.copyWith(fontSize: 22, height: 1),
+                ),
+              ),
+            ],
+          ],
         ),
-      ],
-    ),
-  );
+      ),
+    );
+    return SizedBox(
+      key: cle,
+      width: double.infinity,
+      child: FittedBox(
+        fit: BoxFit.fitWidth,
+        child: SizedBox(
+          width: largeurAffiche,
+          height: depassement + bande,
+          child: Stack(
+            children: <Widget>[
+              Positioned.fill(
+                child: CustomPaint(painter: _PeintreMedaillon(fond: fond)),
+              ),
+              const PositionedDirectional(
+                top: centre - hauteurSymbole * (0.5 + BrandLogo.zoneProtection),
+                start: 0,
+                end: 0,
+                child: Center(
+                  child: BrandLogo(
+                    variante: VarianteLogo.symbole,
+                    hauteur: hauteurSymbole,
+                    fond: FondLogo.violet,
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                start: 96,
+                end: 96,
+                bottom: 18,
+                height: 106 - 18,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: <Widget>[
+                    rangee,
+                    Ecart.vMd,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        mention,
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        style: AppPaletteFiche.lavandeSurProfond.applyTo(
+                          styleMention.copyWith(
+                            fontSize:
+                                Directionality.of(context) == TextDirection.rtl
+                                ? 22
+                                : 20,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _PeintreMedaillon extends CustomPainter {
@@ -97,11 +194,11 @@ class _PeintreMedaillon extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const double bande = PiedMedaillon.depassement;
+    const double haut = PiedMedaillon.depassement;
     final Paint profond = Paint()
       ..color = AppPaletteFiche.violetProfond.background;
-    canvas.drawRect(Rect.fromLTRB(0, bande, size.width, size.height), profond);
-    final Offset centre = Offset(size.width / 2, bande - 2);
+    canvas.drawRect(Rect.fromLTRB(0, haut, size.width, size.height), profond);
+    final Offset centre = Offset(size.width / 2, haut - 3);
     canvas
       ..drawCircle(
         centre,
@@ -295,4 +392,135 @@ class BandeSituation extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Un titre qui tient sans deborder (directeur, 13/12 : « certaines fiches
+/// vont contenir des noms tres longs ») : la plus grande taille de [styles]
+/// qui tient en [lignes] lignes a la largeur donnee, le retour a la ligne se
+/// faisant entre les mots ou apres un trait d'union ; si rien ne tient, la plus
+/// petite taille, sur autant de lignes qu'il faut. Jamais un texte coupe.
+class TitreAjuste extends StatelessWidget {
+  /// Cree le titre.
+  const TitreAjuste(
+    this.texte, {
+    required this.styles,
+    this.lignes = 2,
+    super.key,
+  });
+
+  /// Le texte.
+  final String texte;
+
+  /// Les tailles permises, de la plus grande a la plus petite.
+  final List<TextStyle> styles;
+
+  /// Le nombre de lignes au-dela duquel on passe a la taille suivante.
+  final int lignes;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints contraintes) {
+      final TextDirection sens = Directionality.of(context);
+      for (final TextStyle style in styles) {
+        final TextPainter mesure = TextPainter(
+          text: TextSpan(text: texte, style: style),
+          textDirection: sens,
+          maxLines: lignes,
+        )..layout(maxWidth: contraintes.maxWidth);
+        final bool tient =
+            !mesure.didExceedMaxLines && mesure.width <= contraintes.maxWidth;
+        mesure.dispose();
+        if (tient) return Text(texte, style: style, maxLines: lignes);
+      }
+      return Text(texte, style: styles.last);
+    },
+  );
+}
+
+/// La silhouette lointaine d'une mosquee (coupole sur tambour, deux petites
+/// coupoles, deux minarets), posee au bas de la fiche, tres fondue : un rappel
+/// discret que l'ecole enseigne le Coran (directeur, 13/12 : « tres fondu et
+/// tres discret », sur les imprimables seulement, jamais dans l'application).
+/// Dessinee en code : aucune image, aucun etre vivant.
+class SilhouetteMosquee extends StatelessWidget {
+  /// Cree la silhouette.
+  const SilhouetteMosquee({required this.teinte, super.key});
+
+  /// La teinte : a peine differente du fond, le texte garde son contraste.
+  final AppColorPair teinte;
+
+  /// La cle de la silhouette.
+  static const Key cle = ValueKey<String>('fiche-silhouette-mosquee');
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(
+      key: cle,
+      painter: _PeintreMosquee(teinte: teinte),
+      size: Size.infinite,
+    ),
+  );
+}
+
+class _PeintreMosquee extends CustomPainter {
+  _PeintreMosquee({required this.teinte});
+
+  final AppColorPair teinte;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double w = size.width;
+    final double h = size.height;
+    final Paint p = Paint()..color = teinte.background;
+    final Path forme = Path()
+      // La salle de priere.
+      ..addRect(Rect.fromLTRB(0.20 * w, 0.66 * h, 0.80 * w, h))
+      // Le tambour et la grande coupole, sa fleche.
+      ..addRect(Rect.fromLTRB(0.36 * w, 0.52 * h, 0.64 * w, 0.67 * h))
+      ..addArc(
+        Rect.fromCenter(
+          center: Offset(0.5 * w, 0.53 * h),
+          width: 0.30 * w,
+          height: 0.40 * h,
+        ),
+        math.pi,
+        math.pi,
+      )
+      ..addRect(Rect.fromLTRB(0.496 * w, 0.24 * h, 0.504 * w, 0.34 * h))
+      ..addOval(
+        Rect.fromCircle(center: Offset(0.5 * w, 0.24 * h), radius: 0.008 * w),
+      );
+    // Les deux petites coupoles.
+    for (final double x in <double>[0.29, 0.71]) {
+      forme.addArc(
+        Rect.fromCenter(
+          center: Offset(x * w, 0.67 * h),
+          width: 0.14 * w,
+          height: 0.20 * h,
+        ),
+        math.pi,
+        math.pi,
+      );
+    }
+    // Les deux minarets : fut, balcon, toit pointu.
+    for (final double x in <double>[0.10, 0.90]) {
+      forme
+        ..addRect(Rect.fromLTRB((x - 0.022) * w, 0.20 * h, (x + 0.022) * w, h))
+        ..addRect(
+          Rect.fromLTRB((x - 0.034) * w, 0.40 * h, (x + 0.034) * w, 0.43 * h),
+        )
+        ..addPath(
+          Path()
+            ..moveTo((x - 0.026) * w, 0.20 * h)
+            ..lineTo(x * w, 0.06 * h)
+            ..lineTo((x + 0.026) * w, 0.20 * h)
+            ..close(),
+          Offset.zero,
+        );
+    }
+    canvas.drawPath(forme, p);
+  }
+
+  @override
+  bool shouldRepaint(_PeintreMosquee ancien) => ancien.teinte != teinte;
 }

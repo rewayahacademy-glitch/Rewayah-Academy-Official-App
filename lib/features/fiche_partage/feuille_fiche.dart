@@ -41,6 +41,13 @@ class StylesFiche {
 
   static final TextTheme _t = AppTypography.standard;
 
+  /// Les comptes du pied de page : toujours en Plus Jakarta 600, meme sur une
+  /// fiche arabe (ils s'ecrivent en lettres latines), comme sur les affiches.
+  late final TextStyle reseaux = AppTypography.graisse(
+    _t.labelLarge ?? const TextStyle(),
+    FontWeight.w600,
+  );
+
   /// Le prenom, sur la feuille.
   late final TextStyle prenomFeuille = _s(_t.headlineLarge);
 
@@ -90,6 +97,15 @@ class FeuilleFiche extends StatelessWidget {
 
   /// La hauteur d'une feuille A4, en points.
   static const double hauteur = 842;
+
+  /// Le bas de la silhouette : le haut du pied de page (largeur x 192 / 1080).
+  static const double hauteurSilhouetteBas =
+      largeur *
+      (PiedMedaillon.depassement + PiedMedaillon.bande) /
+      PiedMedaillon.largeurAffiche;
+
+  /// La hauteur de la silhouette lointaine.
+  static const double hauteurSilhouette = 300;
 
   /// L'echelle de l'export : 595 x 3,5 = 2083 pixels de large, environ 250
   /// points par pouce une fois imprime.
@@ -155,15 +171,14 @@ class FeuilleFiche extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            fiche.prenom,
-            key: clePrenom,
-            maxLines: 1,
-            style: papier.applyTo(s.prenomFeuille),
-          ),
+        TitreAjuste(
+          fiche.prenom,
+          key: clePrenom,
+          styles: <TextStyle>[
+            papier.applyTo(s.prenomFeuille),
+            papier.applyTo(s.prenomStory),
+            papier.applyTo(s.situation),
+          ],
         ),
         if (age != null)
           Text(
@@ -250,99 +265,113 @@ class FeuilleFiche extends StatelessWidget {
           height: hauteur,
           child: DecoratedBox(
             decoration: papier.decoration(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: Stack(
               children: <Widget>[
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      marge,
-                      marge,
-                      marge,
-                      AppSpacing.xxl,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        entete,
-                        Ecart.vXxxl,
-                        identite,
-                        Ecart.vXxxl,
-                        Expanded(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.topStart,
-                            child: SizedBox(
-                              width: largeur - 2 * marge,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: <Widget>[
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.stretch,
-                                          children: <Widget>[
-                                            horaire,
-                                            Ecart.vXxl,
-                                            reperes,
-                                          ],
-                                        ),
-                                      ),
-                                      Ecart.hXxl,
-                                      Expanded(child: presence),
-                                    ],
-                                  ),
-                                  if (mot != null) ...<Widget>[
-                                    Ecart.vXxl,
-                                    _Bloc(
-                                      titre: k.mot,
-                                      style: profond,
-                                      child: DecoratedBox(
-                                        key: cleMot,
-                                        decoration: AppPaletteFiche.lavande
-                                            .decoration(
-                                              borderRadius: AppRadius.arrondiSm,
-                                            ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(
-                                            AppSpacing.lg,
-                                          ),
-                                          child: Text(
-                                            mot,
-                                            style: AppPaletteFiche.lavande
-                                                .applyTo(s.corps),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        Ecart.vLg,
-                        BilletQr(
-                          lien: lien,
-                          coteQr: 64,
-                          child: TexteBillet(styles: s, lien: lien),
-                        ),
-                      ],
-                    ),
+                // La silhouette lointaine, sous le texte, au-dessus du pied.
+                const PositionedDirectional(
+                  start: 0,
+                  end: 0,
+                  bottom: hauteurSilhouetteBas,
+                  height: hauteurSilhouette,
+                  child: SilhouetteMosquee(
+                    teinte: AppPaletteFiche.silhouettePapier,
                   ),
                 ),
-                PiedMedaillon(
-                  fond: papier,
-                  hauteurBande: AppSpacing.titreEcran,
-                  child: Text(
-                    k.mention,
-                    textAlign: TextAlign.center,
-                    style: AppPaletteFiche.lavandeSurProfond.applyTo(s.mention),
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          marge,
+                          marge,
+                          marge,
+                          AppSpacing.xxl,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            entete,
+                            Ecart.vXxxl,
+                            identite,
+                            Ecart.vXxxl,
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.topStart,
+                                child: SizedBox(
+                                  width: largeur - 2 * marge,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: <Widget>[
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.stretch,
+                                              children: <Widget>[horaire],
+                                            ),
+                                          ),
+                                          Ecart.hXxl,
+                                          Expanded(child: presence),
+                                        ],
+                                      ),
+                                      // Classe, niveau et paiement sur toute la largeur : un nom de
+                                      // classe ou de niveau tres long passe a la ligne entre ses
+                                      // mots, jamais au milieu d'un mot.
+                                      Ecart.vXxl,
+                                      reperes,
+                                      if (mot != null) ...<Widget>[
+                                        Ecart.vXxl,
+                                        _Bloc(
+                                          titre: k.mot,
+                                          style: profond,
+                                          child: DecoratedBox(
+                                            key: cleMot,
+                                            decoration: AppPaletteFiche.lavande
+                                                .decoration(
+                                                  borderRadius:
+                                                      AppRadius.arrondiSm,
+                                                ),
+                                            child: Padding(
+                                              padding: const EdgeInsets.all(
+                                                AppSpacing.lg,
+                                              ),
+                                              child: Text(
+                                                mot,
+                                                style: AppPaletteFiche.lavande
+                                                    .applyTo(s.corps),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Ecart.vLg,
+                            BilletQr(
+                              lien: lien,
+                              coteQr: 64,
+                              child: TexteBillet(styles: s, lien: lien),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    PiedMedaillon(
+                      fond: papier,
+                      mention: k.mention,
+                      styleReseaux: s.reseaux,
+                      styleMention: s.mention,
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -460,11 +489,15 @@ class TableauFiche extends StatelessWidget {
       child: Text(texte, style: style),
     );
     final Widget tableau = Table(
-      // La premiere colonne prend la largeur de son plus long mot : ni un
-      // jour ni un intitule ne se coupe ; la derniere prend le reste.
       columnWidths: <int, TableColumnWidth>{
-        0: const IntrinsicColumnWidth(),
-        for (int j = 1; j < colonnes; j++) j: const FlexColumnWidth(),
+        // Avec intitules (seances, horaire) : les colonnes courtes (etat,
+        // heure) prennent la largeur de leur plus long mot, la premiere le
+        // reste. Sans intitules (classe, niveau) : l'intitule prend la largeur
+        // de son plus long mot, la valeur le reste. Aucun mot n'est coupe.
+        for (int j = 0; j < colonnes; j++)
+          j: (tete != null) == (j == 0)
+              ? const FlexColumnWidth()
+              : const IntrinsicColumnWidth(),
       },
       defaultVerticalAlignment: TableCellVerticalAlignment.top,
       children: <TableRow>[

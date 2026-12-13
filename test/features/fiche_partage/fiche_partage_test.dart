@@ -49,6 +49,8 @@ Map<String, dynamic> jsonFiche({
   bool classe = true,
   String? genre = 'female',
   String fuseau = 'Asia/Riyadh',
+  String libelleClasse = 'An-Nour',
+  String niveau = 'Les bases',
 }) => <String, dynamic>{
   'identite': <String, dynamic>{
     'id': 'e1',
@@ -73,7 +75,7 @@ Map<String, dynamic> jsonFiche({
     if (classe)
       <String, dynamic>{
         'id': 'c1',
-        'libelle': 'An-Nour',
+        'libelle': libelleClasse,
         'fuseau': fuseau,
         'enseignant': <String, dynamic>{
           'id': 'p1',
@@ -99,7 +101,7 @@ Map<String, dynamic> jsonFiche({
       <String, dynamic>{'debut': '2026-11-30T15:30:00Z', 'etat': 'presente'},
     ],
   },
-  'progression': <String, dynamic>{'etape': 'Les bases', 'ordre': 1},
+  'progression': <String, dynamic>{'etape': niveau, 'ordre': 1},
   'paiement': <String, dynamic>{
     'etat': etatPaiement,
     'deja_paye': etatPaiement == 'paye',
@@ -118,6 +120,8 @@ FicheEleveDirection direction({
   bool classe = true,
   String? genre = 'female',
   String fuseau = 'Asia/Riyadh',
+  String libelleClasse = 'An-Nour',
+  String niveau = 'Les bases',
 }) => FicheEleveDirection.depuisJson(
   jsonFiche(
     prenom: prenom,
@@ -125,8 +129,17 @@ FicheEleveDirection direction({
     classe: classe,
     genre: genre,
     fuseau: fuseau,
+    libelleClasse: libelleClasse,
+    niveau: niveau,
   ),
 )!;
+
+/// Les textes les plus longs attendus en production (directeur, 13/12).
+const String prenomLong = 'Abdourahmane-Mouhamadou-Alimou';
+const String prenomLongArabe = 'عبد الرحمن محمد عليمو';
+const String classeLongue = 'Al-Mounawwara Al-Fajr Al-Moubarak';
+const String niveauLong =
+    "Mémorisation avancée : sourates longues et révision du Juz' Amma";
 
 final DateTime maintenant = DateTime(2026, 12, 13, 10);
 
@@ -134,11 +147,17 @@ FichePartage fichePour(
   PhaseEleve phase, {
   String etatPaiement = 'paye',
   String? mot,
+  String prenom = 'Maryam',
+  String libelleClasse = 'An-Nour',
+  String niveau = 'Les bases',
 }) {
   final FichePartage f = FichePartage.depuis(
     fiche: direction(
+      prenom: prenom,
       etatPaiement: etatPaiement,
       classe: phase != PhaseEleve.accepteSansClasse,
+      libelleClasse: libelleClasse,
+      niveau: niveau,
     ),
     phase: phase,
     anneeNaissance: 2017,
@@ -520,6 +539,51 @@ void main() {
         'Aperçu de la fiche d\'Aïcha',
       );
     });
+  });
+
+  group('Textes tres longs : aucun debordement (directeur, 13/12)', () {
+    for (final (String langue, String prenom, TextDirection sens)
+        in <(String, String, TextDirection)>[
+          ('fr', prenomLong, TextDirection.ltr),
+          ('ar', prenomLongArabe, TextDirection.rtl),
+        ]) {
+      for (final PhaseEleve phase in <PhaseEleve>[
+        PhaseEleve.enClasse,
+        PhaseEleve.suspendu,
+      ]) {
+        final FichePartage f = fichePour(
+          phase,
+          prenom: prenom,
+          libelleClasse: classeLongue,
+          niveau: niveauLong,
+          mot: phase == PhaseEleve.enClasse
+              ? 'Très bonne semaine, la récitation est régulière et sûre.'
+              : null,
+        );
+        testWidgets('A4 $langue ${phase.name}', (WidgetTester tester) async {
+          await monterImage(
+            tester,
+            FeuilleFiche(fiche: f, lien: lien),
+            const Size(FeuilleFiche.largeur, FeuilleFiche.hauteur),
+            sens: sens,
+          );
+          expect(tester.takeException(), isNull);
+          expect(find.text(prenom), findsOneWidget);
+          expect(find.textContaining(niveauLong), findsWidgets);
+        });
+        testWidgets('story $langue ${phase.name}', (WidgetTester tester) async {
+          await monterImage(
+            tester,
+            StoryFiche(fiche: f, lien: lien),
+            const Size(StoryFiche.largeur, StoryFiche.hauteur),
+            sens: sens,
+          );
+          expect(tester.takeException(), isNull);
+          expect(find.text(prenom), findsOneWidget);
+          expect(find.textContaining(niveauLong), findsWidgets);
+        });
+      }
+    }
   });
 
   group('Page de la fiche (59)', () {
