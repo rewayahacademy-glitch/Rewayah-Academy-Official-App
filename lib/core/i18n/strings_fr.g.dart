@@ -58885,13 +58885,13 @@ class Traductions$ge$moteurs$raisons$fr {
 	String get langue_differente => 'Langue de cours différente';
 
 	/// fr: 'Candidat encore en recrutement : pas encore enseignant'
-	String get candidat_en_recrutement => 'Candidat encore en recrutement : pas encore enseignant';
+	String get candidat_en_recrutement => 'Candidat encore en recrutement : pas encore enseignant';
 
 	/// fr: 'Pas encore dans l'équipe des enseignants'
 	String get candidat_hors_nos_enseignants => 'Pas encore dans l\'équipe des enseignants';
 
 	/// fr: 'Horaire en formation : la classe n'est pas encore ouverte'
-	String get creneau_en_formation => 'Horaire en formation : la classe n\'est pas encore ouverte';
+	String get creneau_en_formation => 'Horaire en formation : la classe n\'est pas encore ouverte';
 
 	/// fr: 'Dans la langue de secours de l'élève'
 	String get langue_de_secours => 'Dans la langue de secours de l\'élève';
@@ -68411,13 +68411,13 @@ class Traductions$ge$eleves$dossier$raisons$fr {
 	String get langueDifferente => 'Langue de cours différente';
 
 	/// fr: 'Candidat encore en recrutement : pas encore enseignant'
-	String get candidatEnRecrutement => 'Candidat encore en recrutement : pas encore enseignant';
+	String get candidatEnRecrutement => 'Candidat encore en recrutement : pas encore enseignant';
 
 	/// fr: 'Pas encore dans l'équipe des enseignants'
 	String get candidatHorsNosEnseignants => 'Pas encore dans l\'équipe des enseignants';
 
 	/// fr: 'Horaire en formation : la classe n'est pas encore ouverte'
-	String get creneauEnFormation => 'Horaire en formation : la classe n\'est pas encore ouverte';
+	String get creneauEnFormation => 'Horaire en formation : la classe n\'est pas encore ouverte';
 
 	/// fr: 'Dans la langue de secours de l'élève'
 	String get langueDeSecours => 'Dans la langue de secours de l\'élève';
@@ -87885,9 +87885,9 @@ extension on Traductions {
 			'ge.moteurs.raisons.age_different' => 'Âges éloignés',
 			'ge.moteurs.raisons.meme_langue' => 'Même langue de cours',
 			'ge.moteurs.raisons.langue_differente' => 'Langue de cours différente',
-			'ge.moteurs.raisons.candidat_en_recrutement' => 'Candidat encore en recrutement : pas encore enseignant',
+			'ge.moteurs.raisons.candidat_en_recrutement' => 'Candidat encore en recrutement : pas encore enseignant',
 			'ge.moteurs.raisons.candidat_hors_nos_enseignants' => 'Pas encore dans l\'équipe des enseignants',
-			'ge.moteurs.raisons.creneau_en_formation' => 'Horaire en formation : la classe n\'est pas encore ouverte',
+			'ge.moteurs.raisons.creneau_en_formation' => 'Horaire en formation : la classe n\'est pas encore ouverte',
 			'ge.moteurs.raisons.langue_de_secours' => 'Dans la langue de secours de l\'élève',
 			'ge.moteurs.raisons.remplissage' => 'La classe se remplit bien',
 			'ge.moteurs.raisons.enseignant_attitre' => 'Classe avec un enseignant attitré',
@@ -88140,9 +88140,9 @@ extension on Traductions {
 			'ge.eleves.dossier.raisons.sousLeMinimum' => 'Classe sous son minimum d\'élèves',
 			'ge.eleves.dossier.raisons.langueIdentique' => 'Même langue de cours',
 			'ge.eleves.dossier.raisons.langueDifferente' => 'Langue de cours différente',
-			'ge.eleves.dossier.raisons.candidatEnRecrutement' => 'Candidat encore en recrutement : pas encore enseignant',
+			'ge.eleves.dossier.raisons.candidatEnRecrutement' => 'Candidat encore en recrutement : pas encore enseignant',
 			'ge.eleves.dossier.raisons.candidatHorsNosEnseignants' => 'Pas encore dans l\'équipe des enseignants',
-			'ge.eleves.dossier.raisons.creneauEnFormation' => 'Horaire en formation : la classe n\'est pas encore ouverte',
+			'ge.eleves.dossier.raisons.creneauEnFormation' => 'Horaire en formation : la classe n\'est pas encore ouverte',
 			'ge.eleves.dossier.raisons.langueDeSecours' => 'Dans la langue de secours de l\'élève',
 			'ge.eleves.dossier.raisons.langueInconnue' => 'Langue inconnue',
 			'ge.eleves.dossier.raisons.enseignantEnPlace' => 'Enseignant déjà en place',
