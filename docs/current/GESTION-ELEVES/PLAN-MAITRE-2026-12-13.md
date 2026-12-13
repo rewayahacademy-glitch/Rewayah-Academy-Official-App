@@ -42,6 +42,9 @@ imprimer ou partager une fiche.
 
 ## 2. Priorités et lots, dans l'ordre
 
+La liste exhaustive des 91 actions, chacune rattachée à un lot : `INVENTAIRE-ACTIONS-2026-12-13.md`. Un lot n'est fini
+que quand toutes ses lignes sont prouvées.
+
 L'ordre suit une seule question : **qu'est-ce qui empêche aujourd'hui un humain de mettre un élève inscrit dans une
 classe ?** D'abord la vérité des données (tout écran juste repose sur elles), puis le socle commun (comportement,
 fluidité) que chaque écran réutilise, puis les écrans, puis ce qui en sort (fiches, délégation).
@@ -61,7 +64,9 @@ Quatre agents au plus en même temps, zones de fichiers séparées. Les lots 1 e
 
 ## 3. Le cahier de chaque agent (runbook commun)
 
-Chaque agent reçoit ce cahier, rempli pour son lot, et rien d'autre à deviner :
+Le runbook des agents existe déjà : `LIGNE/RUNBOOK-COMMUN.md` (on ne le recrée pas). Chaque agent le reçoit, plus ce
+cahier rempli pour son lot, et rien d'autre à deviner. Les lignes de `INVENTAIRE-ACTIONS-2026-12-13.md` que son lot
+porte (table « Correspondance lots vers lignes ») sont ses critères ; aucune n'est laissée de côté :
 
 1. **Objectif** : la ligne du tableau §2, mot pour mot, et les critères numérotés qui en découlent.
 2. **À lire avant d'écrire** : CLAUDE.md, `CONTRAT-COMPORTEMENT-2026-12-13.md`, `CONTRAT-NAVIGATION.md`, la carte des
@@ -92,7 +97,7 @@ Le directeur (13/12/2026) : « ça a été traité je pense 59 fois […] ça a 
 change comme je veux ». Le pilote ne repose aucune de ces questions :
 
 1. **Seuil d'ouverture** : le réglage `groupe.minimum_lancement` (4, `20261017110800_af_l2_08_reglages_decisions_1410.sql`),
-   que le directeur change dans ses réglages. Le `seuil_ouverture` à 2 posé le 10/12 est une erreur d'agent : le lot 1
+   que le directeur change dans ses réglages. Le `seuil_ouverture` à 2 posé le 10/12 est une erreur d'agent (`DECISIONS-ARBITREES` V8 amendé le 13/12) : le lot 1
    le fait lire ce réglage (et le réglage adulte, 5), sans valeur en dur.
 2. **Élève suspendu** : accès coupé, place gardée jusqu'au paiement ou à la levée (`ETUDE-DOMAINE.md:78`).
 3. **Premier paiement** : déclenché à l'entrée en classe (`private.fac_premier_paiement_a_l_entree`).
@@ -100,3 +105,6 @@ change comme je veux ». Le pilote ne repose aucune de ces questions :
    on peut les montrer »).
 5. **Courriel « dès deux élèves »** : pas de nouvelle question au directeur ; aucun courriel de correction n'est envoyé
    sans son ordre.
+6. **Prise en charge d'une demande** : par un bouton, jamais à l'ouverture (directeur, 13/12/2026) ; la règle
+   « ouvrir la demande suffit » de `CYCLE-DEMANDE-CRENEAU.md` est caduque (`CONTRAT-COMPORTEMENT` §1).
+7. **PR #840** : fusionnée (la session du 09-13/12 l'a dite « en attente » : c'était faux).
