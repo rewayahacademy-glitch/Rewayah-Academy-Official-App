@@ -843,6 +843,8 @@ SELECT pg_temp.u(s), 'minor', 'child', 'forbidden', 'francais', 'enfant_10_13', 
 INSERT INTO public.demandes_horaires_famille (id, eleve_id, type_public, langue_code, fuseau_iana, jours, heures_locales, source, etat, groupe_id)
 SELECT pg_temp.u('dem-' || s), pg_temp.u(s), 'enfant', 'francais', 'Europe/Paris', ARRAY[2]::smallint[], ARRAY[19]::smallint[], 'personnalisee', 'envoyee', NULL
   FROM unnest(ARRAY['rg1','rg2']) s;
+-- REGLAGES-CLASSES (20261213400000) : le minimum (4) ne depasse aucun maximum ; il descend a 2 avant la capacite 2.
+UPDATE public.app_config SET value = '2'::jsonb WHERE key = 'groupe.minimum_lancement';
 INSERT INTO public.app_config (key, value) VALUES ('groupe.capacite_enfant', '2'::jsonb)
   ON CONFLICT (key) DO UPDATE SET value = '2'::jsonb;
 INSERT INTO g_rg VALUES ('rid', public.c11bis_id_regroupement(public.c11bis_cle_regroupement(

@@ -458,12 +458,14 @@ void main() {
   });
 
   group('L13 : valeurs proposees des reglages entiers', () {
-    test('les quinze cles ont une proposition coherente', () {
+    test('les dix-neuf cles ont une proposition coherente', () {
       // La quatorzieme : le delai de reflexion de la suppression de compte
       // (CPT-SUPPR-EXPORT, `compte.suppression_delai_jours`). La quinzieme :
       // le nombre maximal de Classes par enseignant (decision du directeur du
-      // 22/10/2026, `enseignant.classes_max`).
-      expect(reglagesEntiersProposes, hasLength(15));
+      // 22/10/2026, `enseignant.classes_max`). Les quatre dernieres : le
+      // minimum et les trois maximums d'une classe (REGLAGES-CLASSES,
+      // 13/12/2026, `groupe.minimum_lancement`, `groupe.capacite_*`).
+      expect(reglagesEntiersProposes, hasLength(19));
       for (final MapEntry<String, ReglageEntierPropose> e
           in reglagesEntiersProposes.entries) {
         // Aucune borne inventee (08/10) : seuls les plafonds a source ecrite

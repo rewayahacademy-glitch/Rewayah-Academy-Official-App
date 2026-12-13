@@ -288,6 +288,10 @@ pour `enseignant.classes_max` (1 à 80, bornes écrites par le serveur, voir sa 
 | Participants maximum (Fonctionnalités) | `max_participants_per_session` | 2, 5, 6, 7 | ≥ 0 | Défaut 2 (`0001`), porté à 7 (`0017`) ; 5 et 6 = capacités 4 et 5 de 07 plus l'enseignant. |
 | Enregistrements de séance (Conservation) | `recording_retention_days` | 7, 15, 30 | ≥ 0 | Défaut 30 (`0001`, 06 « rétention 30 jours »). |
 | Documents d'identité (Conservation) | `kyc_retention_days` | 30, 60, 90 | ≥ 0 | Défaut 90 (`0004`). |
+| Minimum d'élèves pour ouvrir une classe (Règles, section « Classes », 13/12/2026) | `groupe.minimum_lancement` | 3, 4 | 1 au plus petit des trois maximums | 3 : semis de `0043_offres_horaires_et_intentions` ; 4 : `20261017110800` (valeur de production). Bornes écrites par le serveur : déclencheur `app_config_classes_bornes` (`20261213400000`), entier de 1 à 1000 (`22023`), jamais au-dessus d'un maximum (`23514`). |
+| Élèves au plus par classe d'enfants | `groupe.capacite_enfant` | 4, 5, 6 | minimum à 1000 | 5 : semis de `0043` ; 4 et 6 : semis des deux autres capacités (`groupe.capacite_debutant`, `20261017110800` ; `groupe.capacite_adulte`, `0043`). Bornes : `20261213400000` (jamais sous le minimum, `23514` ; 1000 au plus, plafond de garde, `22023`). |
+| Élèves au plus par classe d'adultes | `groupe.capacite_adulte` | 4, 5, 6 | minimum à 1000 | 6 : semis de `0043` ; 4 et 5 : semis des deux autres capacités (`20261017110800`, `0043`). Bornes : `20261213400000` (jamais sous le minimum, `23514` ; 1000 au plus, plafond de garde, `22023`). |
+| Élèves au plus par classe de débutants | `groupe.capacite_debutant` | 4, 5, 6 | minimum à 1000 | 4 : `20261017110800` ; 5 et 6 : semis des capacités enfants et adultes (`0043`). Bornes : `20261213400000` (jamais sous le minimum, `23514` ; 1000 au plus, plafond de garde, `22023`). |
 
 ## Corrections du 08/10 (vérification croisée refusée)
 

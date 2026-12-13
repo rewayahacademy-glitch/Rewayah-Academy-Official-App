@@ -138,6 +138,36 @@ const List<String> clesSorties = <String>[
   cleSortiesDelai,
 ];
 
+/// REGLAGES-CLASSES (directeur, 13/12/2026) : le nombre d'eleves pour ouvrir
+/// une classe (`0043`, 4 depuis `20261017110800`).
+const String cleClassesMinimum = 'groupe.minimum_lancement';
+
+/// Le nombre d'eleves au plus dans une classe d'enfants (`0043`, 5).
+const String cleClassesMaxEnfants = 'groupe.capacite_enfant';
+
+/// Le nombre d'eleves au plus dans une classe d'adultes (`0043`, 6).
+const String cleClassesMaxAdultes = 'groupe.capacite_adulte';
+
+/// Le nombre d'eleves au plus dans une classe de debutants
+/// (`20261017110800`, 4).
+const String cleClassesMaxDebutants = 'groupe.capacite_debutant';
+
+/// Les trois maximums d'une classe : le minimum ne depasse aucun d'eux
+/// (declencheur `app_config_classes_bornes`,
+/// `20261213400000_reglages_classes_bornes.sql`).
+const List<String> clesClassesMaximums = <String>[
+  cleClassesMaxEnfants,
+  cleClassesMaxAdultes,
+  cleClassesMaxDebutants,
+];
+
+/// Les quatre reglages des classes : des cles qui existaient deja, aucune
+/// nouvelle.
+const List<String> clesClasses = <String>[
+  cleClassesMinimum,
+  ...clesClassesMaximums,
+];
+
 /// Les cles du domaine Configuration > Regles -- les defauts de plateforme,
 /// jamais les surcharges par profil (Operations > Regles individuelles).
 const List<String> clesRegles = <String>[
@@ -190,6 +220,10 @@ const List<String> clesRegles = <String>[
   // PRIERE-1 (12/11/2026, migration 20261123930000) : les reglages de la
   // priere de toute l'academie. Un serveur d'avant ce lot ne les rend pas.
   ...clesPriere,
+  // REGLAGES-CLASSES (directeur, 13/12/2026) : le minimum pour ouvrir une
+  // classe et ses trois maximums, regles par la direction (migration
+  // 20261213400000_reglages_classes_bornes.sql pour la garde serveur).
+  ...clesClasses,
 ];
 
 /// PRIERE-1 : les reglages de la priere, `app_config` (cles `priere.*`).
