@@ -12,7 +12,6 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../i18n/strings.g.dart';
-import 'signal_gestes.dart';
 
 /// La reponse d'un geste qui a abouti, ou la lecture d'une reponse.
 @immutable
@@ -177,11 +176,33 @@ Future<ReponseGeste> appelerGeste(
     rethrow;
   }
   final ReponseGeste reponse = lireReponse(brut);
+  // Ligne 53 (lot 2) : les listes et compteurs concernes se relisent ensemble
+  // (`veille_fraicheur.dart`, `apresGeste`), une fois, ici. Apres un REFUS aussi : le serveur a
+  // repondu, et ce qu'il refuse (`sous_minimum`, `classe_pleine`,
+  // `deja_decide`) dit que l'ecran montrait un etat perime (la page d'une
+  // demande disait encore « la classe peut ouvrir »). Pas apres une erreur
+  // reseau ni une capacite manquante : rien n'a ete lu.
+  signalerGeste();
   if (!reponse.ok) {
     throw GesteRefuse(reponse.code, reponse.params);
   }
-  // Ligne 53 (lot 2) : les listes et compteurs concernes se relisent ensemble
-  // (`apres_geste.dart`), une fois, ici.
-  signalerGeste();
   return reponse;
 }
+
+// FLUIDITE-REACTIVITE (lot 2, ligne 53 de la carte des consequences,
+// 13/12/2026) : le signal « le serveur a repondu a un geste de la gestion
+// des eleves » (fait ou refuse).
+//
+// Ici, a cote d'`appelerGeste` : aucun import d'ecran. Les adaptateurs qui parlent au serveur
+// (`appelerGeste`, et les gestes qui ne passent pas par lui) l'emettent sans
+// avoir de `Ref` ; le relais monte par l'application (`relaisGestesProvider`,
+// `veille_fraicheur.dart`) le recoit et relit, en un seul endroit, toutes les
+// listes et tous les compteurs concernes.
+/// Le nombre de reponses du serveur a un geste depuis le lancement.
+final ValueNotifier<int> gestesAboutis = ValueNotifier<int>(0);
+
+/// Dit que le serveur a repondu a un geste de la gestion des eleves : il l'a
+/// fait, l'avait deja fait, ou l'a refuse (un refus dit que l'ecran montrait
+/// un etat perime). A appeler APRES la reponse, jamais avant ; jamais sur une
+/// erreur reseau (rien n'a ete lu).
+void signalerGeste() => gestesAboutis.value++;

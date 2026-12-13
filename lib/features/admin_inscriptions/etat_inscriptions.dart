@@ -5,7 +5,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
-import '../../core/gestion_eleves/apres_geste.dart';
+import '../../core/fraicheur/veille_fraicheur.dart' show apresGeste;
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/gestion_eleves/port_arrivees.dart';
 

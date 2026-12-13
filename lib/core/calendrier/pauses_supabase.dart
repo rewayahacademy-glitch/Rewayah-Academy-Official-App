@@ -7,7 +7,7 @@
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../gestion_eleves/signal_gestes.dart';
+import '../gestion_eleves/reponse_geste.dart' show signalerGeste;
 import 'port_calendrier.dart';
 
 /// Les pauses servies par Supabase.
@@ -36,6 +36,8 @@ class PausesSupabase implements PortPauses {
       if (_gestes.contains(fonction)) signalerGeste();
       return r;
     } on PostgrestException catch (e) {
+      // Un refus du serveur aussi : l'ecran montrait un etat perime.
+      if (_gestes.contains(fonction) && e.code != '42501') signalerGeste();
       throw PauseRefusee(motifRefusPause(code: e.code, message: e.message));
     }
   }

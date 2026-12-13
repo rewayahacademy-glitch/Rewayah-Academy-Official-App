@@ -11,7 +11,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../classes/nom_classe_distinct.dart';
-import '../gestion_eleves/signal_gestes.dart';
+import '../gestion_eleves/reponse_geste.dart' show signalerGeste;
 import '../i18n/strings.g.dart';
 import 'port_fusion_classes.dart';
 

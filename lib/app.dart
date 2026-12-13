@@ -10,7 +10,6 @@ import 'core/fraicheur/avis_ephemere.dart';
 import 'core/fraicheur/avis_flottant.dart';
 import 'core/fraicheur/relecture_page.dart';
 import 'core/fraicheur/veille_fraicheur.dart';
-import 'core/gestion_eleves/apres_geste.dart';
 import 'core/i18n/strings.g.dart';
 import 'core/preferences/preferences_locales.dart';
 import 'core/push/bandeau_invitation_push.dart';
