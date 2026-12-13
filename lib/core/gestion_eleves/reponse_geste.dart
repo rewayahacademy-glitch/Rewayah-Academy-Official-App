@@ -161,11 +161,16 @@ int _bits(int v) {
 /// - `ok` faux : [GesteRefuse] (code et valeurs de la phrase) ;
 /// - toute autre erreur reseau ou serveur : relancee telle quelle, l'ecran
 ///   dit alors « le geste n'est pas confirme » et rejoue avec la MEME cle.
+///
+/// [signaler] : faux pour une LECTURE qui emprunte la forme d'un geste
+/// (`lister_notes_eleve`) : elle ne change rien, elle ne relit donc rien
+/// (sinon chaque ouverture d'un dossier relancerait toutes les listes).
 Future<ReponseGeste> appelerGeste(
   SupabaseClient c,
   String nom,
-  Map<String, Object?> params,
-) async {
+  Map<String, Object?> params, {
+  bool signaler = true,
+}) async {
   final Object? brut;
   try {
     brut = await c.rpc<Object?>(nom, params: <String, dynamic>{...params});
@@ -176,8 +181,33 @@ Future<ReponseGeste> appelerGeste(
     rethrow;
   }
   final ReponseGeste reponse = lireReponse(brut);
+  // Ligne 53 (lot 2) : les listes et compteurs concernes se relisent ensemble
+  // (`veille_fraicheur.dart`, `apresGeste`), une fois, ici. Apres un REFUS aussi : le serveur a
+  // repondu, et ce qu'il refuse (`sous_minimum`, `classe_pleine`,
+  // `deja_decide`) dit que l'ecran montrait un etat perime (la page d'une
+  // demande disait encore « la classe peut ouvrir »). Pas apres une erreur
+  // reseau ni une capacite manquante : rien n'a ete lu.
+  if (signaler) signalerGeste();
   if (!reponse.ok) {
     throw GesteRefuse(reponse.code, reponse.params);
   }
   return reponse;
 }
+
+// FLUIDITE-REACTIVITE (lot 2, ligne 53 de la carte des consequences,
+// 13/12/2026) : le signal « le serveur a repondu a un geste de la gestion
+// des eleves » (fait ou refuse).
+//
+// Ici, a cote d'`appelerGeste` : aucun import d'ecran. Les adaptateurs qui parlent au serveur
+// (`appelerGeste`, et les gestes qui ne passent pas par lui) l'emettent sans
+// avoir de `Ref` ; le relais monte par l'application (`relaisGestesProvider`,
+// `veille_fraicheur.dart`) le recoit et relit, en un seul endroit, toutes les
+// listes et tous les compteurs concernes.
+/// Le nombre de reponses du serveur a un geste depuis le lancement.
+final ValueNotifier<int> gestesAboutis = ValueNotifier<int>(0);
+
+/// Dit que le serveur a repondu a un geste de la gestion des eleves : il l'a
+/// fait, l'avait deja fait, ou l'a refuse (un refus dit que l'ecran montrait
+/// un etat perime). A appeler APRES la reponse, jamais avant ; jamais sur une
+/// erreur reseau (rien n'a ete lu).
+void signalerGeste() => gestesAboutis.value++;

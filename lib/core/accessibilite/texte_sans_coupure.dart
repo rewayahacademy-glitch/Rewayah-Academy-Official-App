@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -81,6 +82,7 @@ class TexteSansCoupure extends StatelessWidget {
     final TextStyle complet = DefaultTextStyle.of(context).style.merge(style);
     final TextDirection sens = Directionality.of(context);
     final TextScaler echelle = MediaQuery.textScalerOf(context);
+    MesuresTexte.suivre(echelle);
     // L'echelle retenue pour une largeur : la meme regle pour la mise en
     // page et pour les hauteurs intrinseques (un parent `IntrinsicHeight`
     // mesure le texte tel qu'il sera rendu, pas a l'echelle de l'appareil).
@@ -95,11 +97,7 @@ class TexteSansCoupure extends StatelessWidget {
       plancher: plancher,
     );
     return _Intrinseques(
-      peintre: TextPainter(
-        text: TextSpan(text: texte, style: complet),
-        textDirection: sens,
-        textScaler: echelle,
-      ),
+      peintre: MesuresTexte.peintre(texte, complet, sens, echelle),
       echellePour: pour,
       child: LayoutBuilder(
         builder: (BuildContext _, BoxConstraints c) {
@@ -174,15 +172,19 @@ String sansCoupureAuTrait(
     for (final RegExpMatch m in _traitEntreLettres.allMatches(texte)) m.start,
   ];
   if (traits.isEmpty) return texte;
-  final TextPainter p = TextPainter(
-    text: TextSpan(text: texte, style: complet),
-    textDirection: sens,
-    textScaler: echelle,
-  )..layout(maxWidth: largeur);
-  final bool coupe = traits.any(
-    (int i) => p.getLineBoundary(TextPosition(offset: i)).end == i + 1,
+  final double l = MesuresTexte.arrondie(largeur);
+  final bool coupe = MesuresTexte.lire<bool>(
+    ('trait', texte, complet, sens, echelle, l),
+    () {
+      final TextPainter p = MesuresTexte.peintre(texte, complet, sens, echelle)
+        ..layout(maxWidth: l);
+      final bool c = traits.any(
+        (int i) => p.getLineBoundary(TextPosition(offset: i)).end == i + 1,
+      );
+      p.dispose();
+      return c;
+    },
   );
-  p.dispose();
   return coupe ? texte.replaceAll(_traitEntreLettres, '-$_gluon') : texte;
 }
 
@@ -247,19 +249,22 @@ double _motLePlusLong(
   String texte,
   TextScaler echelle,
 ) {
-  double motLong = 0;
-  for (final String mot in texte.split(_espacesSecables)) {
-    if (mot.isEmpty) continue;
-    final TextPainter p = TextPainter(
-      text: TextSpan(text: mot, style: complet),
-      textDirection: sens,
-      textScaler: echelle,
-      maxLines: 1,
-    )..layout();
-    if (p.width > motLong) motLong = p.width;
-    p.dispose();
-  }
-  return motLong;
+  return MesuresTexte.lire<double>(('mot', texte, complet, sens, echelle), () {
+    double motLong = 0;
+    for (final String mot in texte.split(_espacesSecables)) {
+      if (mot.isEmpty) continue;
+      final TextPainter p = MesuresTexte.peintre(
+        mot,
+        complet,
+        sens,
+        echelle,
+        maxLignes: 1,
+      )..layout();
+      if (p.width > motLong) motLong = p.width;
+      p.dispose();
+    }
+    return motLong;
+  });
 }
 
 /// Les espaces ou une ligne peut se couper : tout blanc SAUF les espaces
@@ -311,8 +316,46 @@ TextScaler _echelleBornee({
   required List<String> voisins,
   required double plancher,
 }) {
-  final double facteur = echelle.scale(1);
   if (!largeur.isFinite) return echelle;
+  final double l = MesuresTexte.arrondie(largeur);
+  // Raccourci : si meme en comptant chaque caractere plus large que la plus
+  // large des lettres (1,25 em, interlettre compris), le texte tient sur une
+  // ligne, aucun mot ne depasse : l'echelle de l'appareil est gardee, sans
+  // aucune mesure.
+  final double corps = (complet.fontSize ?? 14) * echelle.scale(1);
+  final double lettre = 1.25 * corps + math.max(0, complet.letterSpacing ?? 0);
+  int signes = texte.length;
+  for (final String v in voisins) {
+    signes += v.length + 1;
+  }
+  if (signes * lettre <= l - _margeArrondi) return echelle;
+  return MesuresTexte.lire<TextScaler>(
+    ('echelle', texte, voisins.join('\u0000'), complet, sens, echelle, l,
+        maxLignes, plancher),
+    () => _echelleMesuree(
+      echelle: echelle,
+      complet: complet,
+      sens: sens,
+      texte: texte,
+      largeur: l,
+      maxLignes: maxLignes,
+      voisins: voisins,
+      plancher: plancher,
+    ),
+  );
+}
+
+TextScaler _echelleMesuree({
+  required TextScaler echelle,
+  required TextStyle complet,
+  required TextDirection sens,
+  required String texte,
+  required double largeur,
+  required int? maxLignes,
+  required List<String> voisins,
+  required double plancher,
+}) {
+  final double facteur = echelle.scale(1);
   // 1. Le mot le plus long doit tenir : l'echelle se reduit juste assez,
   // jamais sous [echelleMinimaleLisible] (sauf si l'appareil est deja en
   // dessous). Cela vaut aussi a 100 % : un mot plus long que sa place a la
@@ -337,11 +380,12 @@ TextScaler _echelleBornee({
     // grande echelle qui le fait tenir ; sinon il prend une ligne de plus.
     final double minimum = plancher < borne ? plancher : borne;
     for (int pas = 0; pas < 60 && borne > minimum; pas++) {
-      final TextPainter p = TextPainter(
-        text: TextSpan(text: texte, style: complet),
-        textDirection: sens,
-        textScaler: TextScaler.linear(borne),
-        maxLines: maxLignes,
+      final TextPainter p = MesuresTexte.peintre(
+        texte,
+        complet,
+        sens,
+        TextScaler.linear(borne),
+        maxLignes: maxLignes,
       )..layout(maxWidth: largeur);
       final bool depasse = p.didExceedMaxLines;
       p.dispose();
@@ -436,6 +480,86 @@ TextScaler echelleCommuneSansCoupure(
         ? besoins
         : <double>[for (final double b in besoins) b + reste / n],
   );
+}
+
+/// Le cache des mesures de texte (FLUIDITE-TEXTE, 13/12/2026) : un tableau de
+/// la direction mesurait chaque cellule, mot par mot, a chaque image ; la
+/// mesure d'un meme texte au meme style, a la meme echelle et dans la meme
+/// largeur (arrondie au quart de point) est faite une fois. Borne a
+/// [capacite] entrees (la plus ancienne sort) ; vide quand l'echelle de texte
+/// de l'appareil ou une police change.
+class MesuresTexte {
+  MesuresTexte._();
+
+  /// Le nombre maximal de mesures gardees.
+  static const int capacite = 2000;
+
+  static final LinkedHashMap<Object, Object> _gardees =
+      LinkedHashMap<Object, Object>();
+  static TextScaler? _echelleAppareil;
+  static bool _ecoutePolices = false;
+
+  /// Le nombre de `TextPainter` crees par ce fichier (pour les tests).
+  @visibleForTesting
+  static int peintresCrees = 0;
+
+  /// Le nombre de mesures gardees (pour les tests).
+  @visibleForTesting
+  static int get taille => _gardees.length;
+
+  /// Vide le cache.
+  @visibleForTesting
+  static void vider() {
+    _gardees.clear();
+    _echelleAppareil = null;
+  }
+
+  /// A appeler avec l'echelle de l'appareil : vide le cache si elle change.
+  static void suivre(TextScaler echelle) {
+    if (!_ecoutePolices) {
+      _ecoutePolices = true;
+      PaintingBinding.instance.systemFonts.addListener(vider);
+    }
+    if (_echelleAppareil != echelle) {
+      _gardees.clear();
+      _echelleAppareil = echelle;
+    }
+  }
+
+  /// La largeur arrondie (vers le bas, au quart de point) qui sert de cle ET
+  /// de mesure : un cache touche rend ce qu'un cache vide aurait calcule.
+  static double arrondie(double largeur) =>
+      largeur.isFinite ? (largeur * 4).floorToDouble() / 4 : largeur;
+
+  /// Un `TextPainter`, compte.
+  static TextPainter peintre(
+    String texte,
+    TextStyle style,
+    TextDirection sens,
+    TextScaler echelle, {
+    int? maxLignes,
+  }) {
+    peintresCrees++;
+    return TextPainter(
+      text: TextSpan(text: texte, style: style),
+      textDirection: sens,
+      textScaler: echelle,
+      maxLines: maxLignes,
+    );
+  }
+
+  /// La valeur gardee pour [cle], calculee par [calcul] au premier appel.
+  static V lire<V extends Object>(Object cle, V Function() calcul) {
+    final Object? trouvee = _gardees.remove(cle);
+    if (trouvee != null) {
+      _gardees[cle] = trouvee;
+      return trouvee as V;
+    }
+    final V valeur = calcul();
+    _gardees[cle] = valeur;
+    if (_gardees.length > capacite) _gardees.remove(_gardees.keys.first);
+    return valeur;
+  }
 }
 
 /// Repond aux questions de dimensions intrinseques avec le texte mesure,

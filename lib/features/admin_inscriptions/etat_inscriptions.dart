@@ -5,9 +5,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
+import '../../core/fraicheur/veille_fraicheur.dart' show apresGeste;
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/gestion_eleves/port_arrivees.dart';
-import '../../core/gestion_eleves/port_compteurs.dart';
 
 /// La cle d'une page de la liste des arrivees.
 typedef CleArrivees = ({
@@ -105,9 +105,7 @@ dossierInscriptionProvider = FutureProvider.autoDispose
 
 /// Relit la liste, le dossier ouvert et les compteurs de la barre, apres un
 /// geste.
-void relireInscriptions(WidgetRef ref) {
-  ref
-    ..invalidate(pageArriveesProvider)
-    ..invalidate(dossierInscriptionProvider)
-    ..invalidate(compteursGestionProvider);
-}
+///
+/// Ligne 53 (lot 2, 13/12/2026) : la liste des lectures relues vit en un seul
+/// endroit, [apresGeste] ; elle contient la file, le dossier et les compteurs.
+void relireInscriptions(WidgetRef ref) => apresGeste(ref.invalidate);

@@ -11,6 +11,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../classes/nom_classe_distinct.dart';
+import '../gestion_eleves/reponse_geste.dart' show signalerGeste;
 import '../i18n/strings.g.dart';
 import 'port_fusion_classes.dart';
 
@@ -23,6 +24,21 @@ class FusionClassesSupabase implements PortFusionClasses {
 
   Future<Object?> _rpc(String fonction, Map<String, dynamic> params) =>
       _client.rpc<Object?>(fonction, params: params);
+
+  /// Un geste (fusion, transfert) : des que le serveur repond, fait ou refus
+  /// metier, les listes et compteurs se relisent ensemble (ligne 53, lot 2) ;
+  /// pas sur une erreur reseau ni une capacite manquante (42501).
+  Future<Object?> _geste(String fonction, Map<String, dynamic> params) async {
+    final Object? brut;
+    try {
+      brut = await _rpc(fonction, params);
+    } on PostgrestException catch (e) {
+      if (e.code != '42501') signalerGeste();
+      rethrow;
+    }
+    signalerGeste();
+    return brut;
+  }
 
   @override
   Future<List<ClasseCible>> classesCibles(
@@ -56,15 +72,18 @@ class FusionClassesSupabase implements PortFusionClasses {
     required String sourceId,
     required String cibleId,
     required String cleEnvoi,
-  }) async => resultatFusionJson(
-    _objet(
-      await _rpc('fusionner_classes', <String, dynamic>{
-        'p_source_id': sourceId,
-        'p_cible_id': cibleId,
-        'p_cle_envoi': cleEnvoi,
-      }),
-    ),
-  );
+  }) async {
+    final ResultatFusion r = resultatFusionJson(
+      _objet(
+        await _geste('fusionner_classes', <String, dynamic>{
+          'p_source_id': sourceId,
+          'p_cible_id': cibleId,
+          'p_cle_envoi': cleEnvoi,
+        }),
+      ),
+    );
+    return r;
+  }
 
   @override
   Future<List<MembreTransferable>> membres(String classeId) async {
@@ -82,16 +101,19 @@ class FusionClassesSupabase implements PortFusionClasses {
     required String sourceId,
     required String cibleId,
     required String cleEnvoi,
-  }) async => resultatTransfertJson(
-    _objet(
-      await _rpc('transferer_eleve', <String, dynamic>{
-        'p_eleve_id': eleveId,
-        'p_source_id': sourceId,
-        'p_cible_id': cibleId,
-        'p_cle_envoi': cleEnvoi,
-      }),
-    ),
-  );
+  }) async {
+    final ResultatTransfert r = resultatTransfertJson(
+      _objet(
+        await _geste('transferer_eleve', <String, dynamic>{
+          'p_eleve_id': eleveId,
+          'p_source_id': sourceId,
+          'p_cible_id': cibleId,
+          'p_cle_envoi': cleEnvoi,
+        }),
+      ),
+    );
+    return r;
+  }
 
   @override
   Future<List<EvenementClasse>> historique(String classeId) async {
