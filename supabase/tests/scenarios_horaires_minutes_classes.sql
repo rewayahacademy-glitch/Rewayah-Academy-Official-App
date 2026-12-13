@@ -18,6 +18,9 @@
 -- Rejoue sur une base neuve, apres stub_auth.sql et toutes les migrations. Doit TOMBER sans 20261210216000.
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
+-- LOT1-A (13/12/2026) : le seuil est le seul reglage groupe.minimum_lancement (4 en production) ; le cas C
+-- regroupe deux familles, il le regle donc a 2.
+UPDATE public.app_config SET value = '2'::jsonb WHERE key = 'groupe.minimum_lancement';
 
 CREATE FUNCTION pg_temp.q(p_sql text) RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE r jsonb;
