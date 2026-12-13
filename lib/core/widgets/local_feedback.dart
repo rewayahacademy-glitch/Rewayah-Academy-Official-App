@@ -44,6 +44,8 @@ class LocalFeedback extends StatefulWidget {
     this.libelleAnnuler,
     this.onAnnuler,
     this.persistant = false,
+    this.echec = false,
+    this.surPlace = false,
   });
 
   /// Le message. `null` n'affiche rien.
@@ -64,6 +66,16 @@ class LocalFeedback extends StatefulWidget {
   /// reste affiche tant que la file n'est pas videe
   /// (`02-regles-ux.md` section 7).
   final bool persistant;
+
+  /// Vrai quand le message dit un echec : sous la couche des avis, il part en
+  /// avis d'echec, qui reste jusqu'a sa fermeture, avec l'icone d'echec
+  /// (CONTRAT-COMPORTEMENT §2), jamais avec la coche d'une reussite.
+  final bool echec;
+
+  /// Vrai pour garder le retour a sa place, meme sous la couche des avis : la
+  /// salle de cours garde ses regles propres, rien n'y monte dans l'avis
+  /// general (CONTRAT-COMPORTEMENT §2).
+  final bool surPlace;
 
   @override
   State<LocalFeedback> createState() => _LocalFeedbackState();
@@ -93,31 +105,48 @@ class _LocalFeedbackState extends State<LocalFeedback> {
     super.dispose();
   }
 
+  /// Le message envoye a l'avis en haut, pour le retirer quand l'ecran le
+  /// retire (un message persistant qui repasse a `null`).
+  String? _envoye;
+
+  bool get _versAvis => !widget.surPlace && PorteeAvis.presente(context);
+
   void _prendre(String? message) {
     _minuteur?.cancel();
+    final String? precedent = _envoye;
     _affiche = message;
-    if (message == null) return;
+    if (message == null) {
+      _envoye = null;
+      if (precedent != null) {
+        WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+          if (!mounted || !_versAvis) return;
+          final AvisEphemereControleur? avis = _avis();
+          // Seulement si l'avis montre encore ce message (un autre geste a pu
+          // en poser un depuis).
+          if (avis != null && _avisAffiche() == precedent) avis.effacer();
+        });
+      }
+      return;
+    }
     // Le message part dans l'avis en haut, apres l'image en cours (jamais
     // pendant une construction).
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
-      if (!mounted || _affiche != message) return;
-      if (!PorteeAvis.presente(context)) return;
-      final ProviderContainer conteneur;
-      try {
-        conteneur = ProviderScope.containerOf(context, listen: false);
-      } on Object {
-        return;
+      if (!mounted || _affiche != message || !_versAvis) return;
+      final AvisEphemereControleur? avis = _avis();
+      if (avis == null) return;
+      _envoye = message;
+      if (widget.echec) {
+        avis.echec(message);
+      } else {
+        avis.reussite(
+          message,
+          libelleAnnuler: widget.libelleAnnuler,
+          onAnnuler: widget.onAnnuler,
+          persistant: widget.persistant,
+        );
       }
-      conteneur
-          .read(avisEphemereProvider.notifier)
-          .reussite(
-            message,
-            libelleAnnuler: widget.libelleAnnuler,
-            onAnnuler: widget.onAnnuler,
-            persistant: widget.persistant,
-          );
     });
-    if (widget.persistant) {
+    if (widget.persistant || widget.echec) {
       return;
     }
     _minuteur = Timer(AppMouvement.retourLocalMaintien, () {
@@ -127,10 +156,32 @@ class _LocalFeedbackState extends State<LocalFeedback> {
     });
   }
 
+  String? _avisAffiche() {
+    try {
+      return ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(avisEphemereProvider);
+    } on Object {
+      return null;
+    }
+  }
+
+  AvisEphemereControleur? _avis() {
+    try {
+      return ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(avisEphemereProvider.notifier);
+    } on Object {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Sous la couche des avis, rien dans le contenu.
-    final String? message = PorteeAvis.presente(context) ? null : _affiche;
+    // Sous la couche des avis, rien dans le contenu (sauf la salle).
+    final String? message = _versAvis ? null : _affiche;
 
     return AnimatedSwitcher(
       // Les durees ne passent pas par `AppMouvement.duree` : sous reduction du

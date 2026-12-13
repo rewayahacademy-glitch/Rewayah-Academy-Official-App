@@ -79,6 +79,11 @@ class FauxConseils implements PortConseils {
     lignes: <EnseignantPossible>[],
   );
 
+  /// Les enseignants possibles d'un creneau de femmes ou de filles, quand
+  /// ils different (le moteur filtre par genre : jamais un homme propose a une
+  /// classe de filles). `null` : [enseignantsCreneau] pour tous.
+  EnseignantsDuCreneau? enseignantsCreneauFemmes;
+
   /// Le dernier projet lu.
   Map<String, Object?>? dernierProjet;
 
@@ -89,6 +94,8 @@ class FauxConseils implements PortConseils {
   }) async {
     dernierProjet = projet;
     if (erreurLecture != null) throw erreurLecture!;
+    final EnseignantsDuCreneau? femmes = enseignantsCreneauFemmes;
+    if (femmes != null && projet['genre_public'] == 'femmes') return femmes;
     return enseignantsCreneau;
   }
 

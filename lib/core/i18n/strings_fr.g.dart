@@ -32800,9 +32800,6 @@ class Traductions$cy$detail$fr {
 	/// fr: 'Prise en charge par {nom}.'
 	String priseAutre({required Object nom}) => 'Prise en charge par ${nom}.';
 
-	/// fr: 'La prise en charge n'est pas confirmée : il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Elle sera refaite à la prochaine ouverture.'
-	String get priseNonConfirmee => 'La prise en charge n\'est pas confirmée : il est possible qu\'elle ne soit pas parvenue jusqu\'à Rewayah. Elle sera refaite à la prochaine ouverture.';
-
 	/// fr: 'Ce que la famille a dit'
 	String get raison => 'Ce que la famille a dit';
 
@@ -32936,8 +32933,8 @@ class Traductions$cy$detail$fr {
 	/// fr: 'Vérifier la demande'
 	String get verifier => 'Vérifier la demande';
 
-	/// fr: 'Prise en charge par {nom}, le {date} à {heure}'
-	String phrasePrise({required Object nom, required Object date, required Object heure}) => 'Prise en charge par ${nom}, le ${date} à ${heure}';
+	/// fr: 'Prise en charge par {nom}, le {date} à {heure}.'
+	String phrasePrise({required Object nom, required Object date, required Object heure}) => 'Prise en charge par ${nom}, le ${date} à ${heure}.';
 
 	/// fr: 'À traiter : personne ne suit encore cette demande.'
 	String get phraseATraiter => 'À traiter : personne ne suit encore cette demande.';
@@ -32969,14 +32966,14 @@ class Traductions$cy$dossier$fr {
 	/// fr: 'Créneau suivant'
 	String get suivant => 'Créneau suivant';
 
-	/// fr: 'Prête à ouvrir : {nb} sur {seuil} demandes, enseignants libres : {ens}.'
-	String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'Prête à ouvrir : ${nb} sur ${seuil} demandes, enseignants libres : ${ens}.';
+	/// fr: 'Prête à ouvrir : {nb} sur {seuil} demandes, {ens}.'
+	String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'Prête à ouvrir : ${nb} sur ${seuil} demandes, ${ens}.';
 
 	/// fr: 'Assez de demandes ({nb} sur {seuil}), aucun enseignant libre.'
 	String phraseSeuil({required Object nb, required Object seuil}) => 'Assez de demandes (${nb} sur ${seuil}), aucun enseignant libre.';
 
-	/// fr: 'En attente d'autres demandes : {nb} sur {seuil}, enseignants libres : {ens}.'
-	String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'En attente d\'autres demandes : ${nb} sur ${seuil}, enseignants libres : ${ens}.';
+	/// fr: 'En attente d'autres demandes : {nb} sur {seuil}, {ens}.'
+	String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'En attente d\'autres demandes : ${nb} sur ${seuil}, ${ens}.';
 
 	/// fr: 'Pour ouvrir'
 	String get ouverture => 'Pour ouvrir';
@@ -89172,7 +89169,6 @@ extension on Traductions {
 			'cy.detail.titre' => ({required Object dePrenom}) => 'Demande ${dePrenom}',
 			'cy.detail.prise' => 'Vous suivez cette demande. La famille sait que la direction l\'étudie.',
 			'cy.detail.priseAutre' => ({required Object nom}) => 'Prise en charge par ${nom}.',
-			'cy.detail.priseNonConfirmee' => 'La prise en charge n\'est pas confirmée : il est possible qu\'elle ne soit pas parvenue jusqu\'à Rewayah. Elle sera refaite à la prochaine ouverture.',
 			'cy.detail.raison' => 'Ce que la famille a dit',
 			'cy.detail.contexte' => 'La demande en entier : l\'élève, la famille, le créneau, ce qui a déjà été fait et les gestes possibles.',
 			'cy.detail.retour' => 'Revenir aux demandes',
@@ -89227,7 +89223,7 @@ extension on Traductions {
 			'cy.detail.aucunGeste' => 'Aucun geste n\'est possible sur cette demande pour l\'instant.',
 			'cy.detail.inconnu' => 'Résultat inconnu : la prise en charge n\'est pas encore confirmée. « Vérifier la demande » relit son état.',
 			'cy.detail.verifier' => 'Vérifier la demande',
-			'cy.detail.phrasePrise' => ({required Object nom, required Object date, required Object heure}) => 'Prise en charge par ${nom}, le ${date} à ${heure}',
+			'cy.detail.phrasePrise' => ({required Object nom, required Object date, required Object heure}) => 'Prise en charge par ${nom}, le ${date} à ${heure}.',
 			'cy.detail.phraseATraiter' => 'À traiter : personne ne suit encore cette demande.',
 			'cy.dossier.titre' => 'Le créneau',
 			'cy.dossier.retour' => 'Revenir aux créneaux',
@@ -89235,9 +89231,9 @@ extension on Traductions {
 			'cy.dossier.position' => ({required Object n, required Object total}) => 'Créneau ${n} sur ${total}',
 			'cy.dossier.precedent' => 'Créneau précédent',
 			'cy.dossier.suivant' => 'Créneau suivant',
-			'cy.dossier.phrasePret' => ({required Object nb, required Object seuil, required Object ens}) => 'Prête à ouvrir : ${nb} sur ${seuil} demandes, enseignants libres : ${ens}.',
+			'cy.dossier.phrasePret' => ({required Object nb, required Object seuil, required Object ens}) => 'Prête à ouvrir : ${nb} sur ${seuil} demandes, ${ens}.',
 			'cy.dossier.phraseSeuil' => ({required Object nb, required Object seuil}) => 'Assez de demandes (${nb} sur ${seuil}), aucun enseignant libre.',
-			'cy.dossier.phraseAttente' => ({required Object nb, required Object seuil, required Object ens}) => 'En attente d\'autres demandes : ${nb} sur ${seuil}, enseignants libres : ${ens}.',
+			'cy.dossier.phraseAttente' => ({required Object nb, required Object seuil, required Object ens}) => 'En attente d\'autres demandes : ${nb} sur ${seuil}, ${ens}.',
 			'cy.dossier.ouverture' => 'Pour ouvrir',
 			'cy.dossier.taille' => 'Taille de la classe',
 			'cy.dossier.tailleValeur' => ({required Object nb, required Object taille}) => '${nb} sur ${taille} places',
@@ -89349,9 +89345,9 @@ extension on Traductions {
 			'chargementPraxis.scene' => 'Praxis devant la porte de Rewayah',
 			'chargementPraxis.ditLent' => 'Je m\'en occupe, merci de patienter.',
 			'chargementPraxis.ditMiseAJour' => 'C\'est parti. Je m\'en occupe.',
+			'chargementPraxis.miseAJourLente' => 'Le chargement est lent…',
 			_ => null,
 		} ?? switch (path) {
-			'chargementPraxis.miseAJourLente' => 'Le chargement est lent…',
 			'chargementPraxis.recharger' => 'Recharger',
 			'guideCandidat.titre' => 'Le guide de l\'enseignant',
 			'guideCandidat.phrase' => 'À lire en premier : la paie, les heures, l\'attente d\'une classe et nos règles. Environ 15 minutes.',

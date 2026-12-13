@@ -15682,7 +15682,6 @@ class _Traductions$cy$detail$en extends Traductions$cy$detail$fr {
 	@override String titre({required Object dePrenom}) => '${dePrenom}\'s request';
 	@override String get prise => 'You are following this request. The family knows the administration is looking at it.';
 	@override String priseAutre({required Object nom}) => 'Taken on by ${nom}.';
-	@override String get priseNonConfirmee => 'Taking it on is not confirmed: the server did not answer. It will be done again next time you open it.';
 	@override String get raison => 'What the family said';
 	@override String get contexte => 'The whole request: the student, the family, the slot, what has already been done and the possible actions.';
 	@override String get retour => 'Back to the requests';
@@ -15732,7 +15731,7 @@ class _Traductions$cy$detail$en extends Traductions$cy$detail$fr {
 	@override String get aucunGeste => 'No action is possible on this request for now.';
 	@override String get inconnu => 'Result unknown: taking it on is not confirmed yet. “Check the request” reads its state again.';
 	@override String get verifier => 'Check the request';
-	@override String phrasePrise({required Object nom, required Object date, required Object heure}) => 'Taken in charge by ${nom}, on ${date} at ${heure}';
+	@override String phrasePrise({required Object nom, required Object date, required Object heure}) => 'Taken in charge by ${nom}, on ${date} at ${heure}.';
 	@override String get phraseATraiter => 'To handle: nobody follows this request yet.';
 }
 
@@ -15749,9 +15748,9 @@ class _Traductions$cy$dossier$en extends Traductions$cy$dossier$fr {
 	@override String position({required Object n, required Object total}) => 'Time slot ${n} of ${total}';
 	@override String get precedent => 'Previous time slot';
 	@override String get suivant => 'Next time slot';
-	@override String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'Ready to open: ${nb} of ${seuil} requests, free teachers: ${ens}.';
+	@override String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'Ready to open: ${nb} of ${seuil} requests, ${ens}.';
 	@override String phraseSeuil({required Object nb, required Object seuil}) => 'Enough requests (${nb} of ${seuil}), no free teacher.';
-	@override String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'Waiting for more requests: ${nb} of ${seuil}, free teachers: ${ens}.';
+	@override String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'Waiting for more requests: ${nb} of ${seuil}, ${ens}.';
 	@override String get ouverture => 'To open';
 	@override String get taille => 'Class size';
 	@override String tailleValeur({required Object nb, required Object taille}) => '${nb} of ${taille} places';
@@ -53630,7 +53629,6 @@ extension on TraductionsEn {
 			'cy.detail.titre' => ({required Object dePrenom}) => '${dePrenom}\'s request',
 			'cy.detail.prise' => 'You are following this request. The family knows the administration is looking at it.',
 			'cy.detail.priseAutre' => ({required Object nom}) => 'Taken on by ${nom}.',
-			'cy.detail.priseNonConfirmee' => 'Taking it on is not confirmed: the server did not answer. It will be done again next time you open it.',
 			'cy.detail.raison' => 'What the family said',
 			'cy.detail.contexte' => 'The whole request: the student, the family, the slot, what has already been done and the possible actions.',
 			'cy.detail.retour' => 'Back to the requests',
@@ -53685,7 +53683,7 @@ extension on TraductionsEn {
 			'cy.detail.aucunGeste' => 'No action is possible on this request for now.',
 			'cy.detail.inconnu' => 'Result unknown: taking it on is not confirmed yet. “Check the request” reads its state again.',
 			'cy.detail.verifier' => 'Check the request',
-			'cy.detail.phrasePrise' => ({required Object nom, required Object date, required Object heure}) => 'Taken in charge by ${nom}, on ${date} at ${heure}',
+			'cy.detail.phrasePrise' => ({required Object nom, required Object date, required Object heure}) => 'Taken in charge by ${nom}, on ${date} at ${heure}.',
 			'cy.detail.phraseATraiter' => 'To handle: nobody follows this request yet.',
 			'cy.dossier.titre' => 'The time slot',
 			'cy.dossier.retour' => 'Back to time slots',
@@ -53693,9 +53691,9 @@ extension on TraductionsEn {
 			'cy.dossier.position' => ({required Object n, required Object total}) => 'Time slot ${n} of ${total}',
 			'cy.dossier.precedent' => 'Previous time slot',
 			'cy.dossier.suivant' => 'Next time slot',
-			'cy.dossier.phrasePret' => ({required Object nb, required Object seuil, required Object ens}) => 'Ready to open: ${nb} of ${seuil} requests, free teachers: ${ens}.',
+			'cy.dossier.phrasePret' => ({required Object nb, required Object seuil, required Object ens}) => 'Ready to open: ${nb} of ${seuil} requests, ${ens}.',
 			'cy.dossier.phraseSeuil' => ({required Object nb, required Object seuil}) => 'Enough requests (${nb} of ${seuil}), no free teacher.',
-			'cy.dossier.phraseAttente' => ({required Object nb, required Object seuil, required Object ens}) => 'Waiting for more requests: ${nb} of ${seuil}, free teachers: ${ens}.',
+			'cy.dossier.phraseAttente' => ({required Object nb, required Object seuil, required Object ens}) => 'Waiting for more requests: ${nb} of ${seuil}, ${ens}.',
 			'cy.dossier.ouverture' => 'To open',
 			'cy.dossier.taille' => 'Class size',
 			'cy.dossier.tailleValeur' => ({required Object nb, required Object taille}) => '${nb} of ${taille} places',
@@ -53807,9 +53805,9 @@ extension on TraductionsEn {
 			'chargementPraxis.scene' => 'Praxis in front of the Rewayah door',
 			'chargementPraxis.ditLent' => 'I\'m on it, thank you for waiting.',
 			'chargementPraxis.ditMiseAJour' => 'Here we go. I\'ll take care of it.',
+			'chargementPraxis.miseAJourLente' => 'Loading is slow…',
 			_ => null,
 		} ?? switch (path) {
-			'chargementPraxis.miseAJourLente' => 'Loading is slow…',
 			'chargementPraxis.recharger' => 'Reload',
 			'guideCandidat.titre' => 'The teacher\'s guide',
 			'guideCandidat.phrase' => 'Read it first: pay, hours, waiting for a class, and our rules. About 15 minutes.',

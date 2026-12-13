@@ -749,7 +749,10 @@ class _DeclarationState extends ConsumerState<_Declaration> {
             ),
           ],
         ),
-        LocalFeedback(message: _message),
+        LocalFeedback(
+          message: _message,
+          echec: _message == t.enseignant.profil.editionErreur,
+        ),
       ],
     );
   }

@@ -251,7 +251,12 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          LocalFeedback(message: _message),
+          LocalFeedback(
+            message: _message,
+            echec:
+                _message == t.admin.agents.erreurEmission ||
+                _message == t.admin.agents.erreurRevocation,
+          ),
           Expanded(
             child: ListView(
               children: <Widget>[

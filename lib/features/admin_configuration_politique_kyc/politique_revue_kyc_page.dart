@@ -142,7 +142,12 @@ class _PolitiqueRevueKycPageState extends ConsumerState<PolitiqueRevueKycPage> {
                   ],
                 ),
                 Ecart.vLg,
-                LocalFeedback(key: ValueKey<int>(_essai), message: _retour),
+                LocalFeedback(
+                  key: ValueKey<int>(_essai),
+                  message: _retour,
+                  echec:
+                      _retour == t.admin.politiqueRevueKyc.echecEnregistrement,
+                ),
               ],
             ),
           ),

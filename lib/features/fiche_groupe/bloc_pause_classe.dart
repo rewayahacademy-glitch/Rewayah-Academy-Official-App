@@ -175,6 +175,7 @@ class _BlocPauseClasseEtat extends ConsumerState<BlocPauseClasse> {
           key: ValueKey<int>(_essai),
           message: _retour,
           persistant: _retourDefinitif,
+          echec: _retourDefinitif,
         ),
       ],
     );

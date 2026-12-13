@@ -202,7 +202,13 @@ class ReglagesPushVue extends ConsumerWidget {
         // L'etat de cet appareil d'abord : c'est ce que la personne vient
         // regler ; le bouton est au pied de la feuille.
         Text(phraseAppareil(e), style: textes.titleSmall),
-        LocalFeedback(key: ValueKey<int>(geste.essai), message: geste.retour),
+        LocalFeedback(
+          key: ValueKey<int>(geste.essai),
+          message: geste.retour,
+          echec:
+              geste.retour == t.push1.reglages.echecActivation ||
+              geste.retour == t.push1.reglages.changementNonConfirme,
+        ),
         Ecart.vLg,
         GroupeReglages(
           titre: reglages.categoriesTitre,

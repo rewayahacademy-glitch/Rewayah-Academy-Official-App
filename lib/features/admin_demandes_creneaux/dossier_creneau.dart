@@ -87,9 +87,10 @@ Map<String, Object?> projetDuCreneau(GroupeCreneau g) {
     },
     'langue_code': g.langue,
     'fuseau': chezFamille ? g.fuseauFamille : 'Europe/Paris',
+    // L'heure et sa minute : 19 h 30 n'est pas 19 h.
     'creneaux': <Map<String, int>>[
       for (final JourHeure c in creneau)
-        <String, int>{'jour': c.jour, 'heure': c.heure},
+        <String, int>{'jour': c.jour, 'heure': c.heure, 'minute': c.minute},
     ],
     'eleves': <String>[
       for (final DemandeDuCreneau d in g.demandes)
@@ -146,7 +147,9 @@ String phraseEtatCreneau(GroupeCreneau g) {
   final k = t.cy.dossier;
   final String nb = '${g.nbDemandes}';
   final String seuil = '${g.seuil}';
-  final String ens = '${g.enseignantsPossibles}';
+  // Le meme fait, la meme phrase : « 1 enseignant libre », comme la colonne
+  // de la liste et la page d'une demande.
+  final String ens = t.cy.dossier.enseignantsLibres(n: g.enseignantsPossibles);
   return LibellesGroupe.insecable(switch (g) {
     GroupeCreneau(pretAOuvrir: true, creerPossible: true) => k.phrasePret(
       nb: nb,
@@ -222,6 +225,7 @@ class DossierCreneau extends ConsumerWidget {
         ),
         BarrePrecedentSuivant(
           etendue: false,
+          garderPlace: false,
           position: LibellesGroupe.insecable(
             k.position(n: '$position', total: '$total'),
           ),

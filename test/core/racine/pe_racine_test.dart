@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/communications/visibilite_onglet.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/version/bandeau_nouvelle_version.dart';
@@ -456,6 +457,100 @@ void main() {
         ),
         findsNothing,
       );
+    });
+
+    Widget sousCouche(Widget retour) => hoteCapture(
+      CoucheAvis(
+        avis: const <Widget>[BandeauAvisEphemere()],
+        child: Scaffold(body: retour),
+      ),
+    );
+
+    Finder dansAvis(String texte) => find.descendant(
+      of: find.byType(AvisFlottant),
+      matching: find.text(texte),
+    );
+
+    testWidgets('LocalFeedback echec sous la couche : avis d\'echec, icone '
+        'd\'echec, reste jusqu\'a sa fermeture', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        sousCouche(const LocalFeedback(message: 'Envoi refuse', echec: true)),
+      );
+      await tester.pumpAndSettle();
+      expect(dansAvis('Envoi refuse'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AvisFlottant),
+          matching: find.byIcon(AppIcons.avertissement.repos),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AvisFlottant),
+          matching: find.byIcon(AppIcons.succes.repos),
+        ),
+        findsNothing,
+      );
+      await tester.pump(const Duration(minutes: 5));
+      expect(dansAvis('Envoi refuse'), findsOneWidget);
+      await tester.tap(find.byKey(AvisFlottant.cleFermer));
+      await tester.pumpAndSettle();
+      expect(find.text('Envoi refuse'), findsNothing);
+    });
+
+    testWidgets('LocalFeedback reussite sous la couche : icone de reussite', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        sousCouche(const LocalFeedback(message: 'Enregistre')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(AvisFlottant),
+          matching: find.byIcon(AppIcons.succes.repos),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('LocalFeedback persistant qui repasse a null : l\'avis se '
+        'retire', (WidgetTester tester) async {
+      final ValueNotifier<String?> message = ValueNotifier<String?>(
+        'File en attente',
+      );
+      addTearDown(message.dispose);
+      await tester.pumpWidget(
+        sousCouche(
+          ValueListenableBuilder<String?>(
+            valueListenable: message,
+            builder: (BuildContext _, String? m, Widget? _) =>
+                LocalFeedback(message: m, persistant: true, echec: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(dansAvis('File en attente'), findsOneWidget);
+      message.value = null;
+      await tester.pumpAndSettle();
+      expect(find.text('File en attente'), findsNothing);
+    });
+
+    testWidgets('LocalFeedback surPlace (salle) : le retour reste local, '
+        'rien ne monte dans l\'avis general', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        sousCouche(
+          const LocalFeedback(
+            message: 'Fiche non enregistree',
+            echec: true,
+            surPlace: true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(dansAvis('Fiche non enregistree'), findsNothing);
+      expect(find.text('Fiche non enregistree'), findsOneWidget);
     });
 
     testWidgets('LocalFeedback sans couche (galerie) : le message reste sur '

@@ -44,6 +44,14 @@ class FauxDemandesCreneaux implements PortDemandesCreneaux {
   /// dont le resultat est inconnu).
   Exception? erreurPrendre;
 
+  /// LOT 4 (relecture du 14/12/2026) : sans [file] impose, le faux tient la
+  /// file comme le serveur : un geste change l'etat de la ligne, et le filtre
+  /// et les compteurs suivent (CONTRAT-COMPORTEMENT §3).
+  late final List<Map<String, Object?>> _lignes = <Map<String, Object?>>[
+    for (final Object? l in fileDemandesCreneaux()['lignes']! as List<Object?>)
+      Map<String, Object?>.of(l! as Map<String, Object?>),
+  ];
+
   @override
   Future<PageDemandesCreneaux> uneParUne({
     String etat = 'a_traiter',
@@ -52,8 +60,34 @@ class FauxDemandesCreneaux implements PortDemandesCreneaux {
   }) async {
     appels.add('lire:$etat');
     if (panne) throw StateError('panne');
-    return PageDemandesCreneaux.depuisJson(file ?? fileDemandesCreneaux());
+    if (file case final Map<String, Object?> f) {
+      return PageDemandesCreneaux.depuisJson(f);
+    }
+    return PageDemandesCreneaux.depuisJson(
+      fileDemandesCreneaux(
+        etat: etat,
+        lignes: <Object?>[
+          for (final Map<String, Object?> l in _lignes)
+            if (etat == 'toutes' || l['etat'] == etat) l,
+        ],
+        compteurs: <String, Object?>{
+          'a_traiter': _lignes.where(_aTraiter).length,
+          'avant_vitrine': _lignes
+              .where(
+                (Map<String, Object?> l) =>
+                    _aTraiter(l) && l['origine'] == 'avant_vitrine',
+              )
+              .length,
+          'prise_en_charge': _lignes
+              .where((Map<String, Object?> l) => l['etat'] == 'prise_en_charge')
+              .length,
+          'toutes': _lignes.length,
+        },
+      ),
+    );
   }
+
+  static bool _aTraiter(Map<String, Object?> l) => l['etat'] == 'a_traiter';
 
   @override
   Future<PageGroupesCreneaux> parCreneau({
@@ -71,6 +105,20 @@ class FauxDemandesCreneaux implements PortDemandesCreneaux {
   }) async {
     appels.add('prendre:$demande');
     if (erreurPrendre case final Exception e) throw e;
+    final int i = _lignes.indexWhere(
+      (Map<String, Object?> l) => l['id'] == demande,
+    );
+    if (i >= 0) {
+      final Map<String, Object?> l = _lignes[i];
+      _lignes[i] = ligneDemandeCreneau(
+        demande,
+        prenom: (l['eleve']! as Map<String, Object?>)['prenom']! as String,
+        etat: 'prise_en_charge',
+        depassee: l['attente_depassee'] == true,
+        origine: l['origine']! as String,
+        prisLeMinutes: 0,
+      );
+    }
     return const ReponseGeste(ok: true, code: 'fait');
   }
 
@@ -143,6 +191,7 @@ Map<String, Object?> ligneDemandeCreneau(
   String etat = 'a_traiter',
   bool depassee = false,
   String origine = 'demande',
+  int prisLeMinutes = 30,
 }) => <String, Object?>{
   'id': id,
   'origine': origine,
@@ -169,12 +218,14 @@ Map<String, Object?> ligneDemandeCreneau(
     'tranche': 'enfant_6_9',
   },
   'langue': 'francais',
+  // La famille a Toronto (son fuseau, comme dans la demande en entier) :
+  // 13:00 chez elle, 19:00 a Paris, le meme creneau que « c1 ».
   'creneau_famille': <String, Object?>{
-    'fuseau': 'Europe/Paris',
+    'fuseau': 'America/Toronto',
     'creneaux': <Object?>[
-      <String, Object?>{'jour': 2, 'heure': 19},
-      <String, Object?>{'jour': 4, 'heure': 19},
-      <String, Object?>{'jour': 6, 'heure': 19},
+      <String, Object?>{'jour': 2, 'heure': 13},
+      <String, Object?>{'jour': 4, 'heure': 13},
+      <String, Object?>{'jour': 6, 'heure': 13},
     ],
   },
   'creneau_paris': <Object?>[
@@ -185,7 +236,7 @@ Map<String, Object?> ligneDemandeCreneau(
   'pris_en_charge': etat == 'prise_en_charge'
       ? <String, Object?>{
           'par': <String, Object?>{'id': 'p1', 'nom': 'Khadija F.'},
-          'le': ilYA(30),
+          'le': ilYA(prisLeMinutes),
         }
       : null,
   'gestes': etat == 'a_traiter' && origine == 'demande'
@@ -201,15 +252,20 @@ Map<String, Object?> ligneDemandeCreneau(
 };
 
 Map<String, Object?> fileDemandesCreneaux({
-  List<Map<String, Object?>>? lignes,
+  List<Object?>? lignes,
+  String etat = 'a_traiter',
+  Map<String, Object?>? compteurs,
 }) => <String, Object?>{
   'version': 1,
-  'etat': 'a_traiter',
-  'compteurs': <String, Object?>{
-    'a_traiter': 2,
-    'avant_vitrine': 1,
-    'toutes': 3,
-  },
+  'etat': etat,
+  'compteurs':
+      compteurs ??
+      <String, Object?>{
+        'a_traiter': 2,
+        'avant_vitrine': 1,
+        'prise_en_charge': 1,
+        'toutes': 3,
+      },
   'reglages': <String, Object?>{
     'seuil_ouverture': seuilDeTest,
     'alerte_heures': 48,

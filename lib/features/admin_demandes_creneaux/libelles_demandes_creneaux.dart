@@ -135,18 +135,29 @@ String etatEnMots(EtatCycle e) => switch (e) {
 /// l'etat en mots.
 String phraseEtatDemande(LigneDemandeCreneau l) {
   final PriseEnCharge? p = l.priseEnCharge;
-  if (l.etat == EtatCycle.aTraiter) return t.cy.detail.phraseATraiter;
-  if (l.etat == EtatCycle.priseEnCharge && p != null && p.nom.isNotEmpty) {
-    final DateTime? le = p.le;
-    return le == null
-        ? '${etatEnMots(l.etat)} · ${p.nom}'
-        : t.cy.detail.phrasePrise(
-            nom: p.nom,
-            date: dateDansPhrase(le),
-            heure: heureMinute(le.toLocal()),
-          );
+  final String? prise = p == null || p.nom.isEmpty
+      ? null
+      : phrasePriseEnCharge(p);
+  if (l.etat == EtatCycle.aTraiter && prise == null) {
+    return t.cy.detail.phraseATraiter;
   }
-  return etatEnMots(l.etat);
+  if (l.etat == EtatCycle.priseEnCharge && prise != null) return prise;
+  // LOT 4 (relecture du 14/12/2026, CONTRAT-COMPORTEMENT §0 et §4) : la
+  // prise en charge reste ecrite sur la demande pour toujours, apres la
+  // contre-proposition, le placement ou la fermeture.
+  return prise == null ? etatEnMots(l.etat) : '${etatEnMots(l.etat)} · $prise';
+}
+
+/// « Prise en charge par X, le … a …. » : qui, depuis quand, en une phrase.
+String phrasePriseEnCharge(PriseEnCharge p) {
+  final DateTime? le = p.le;
+  return le == null
+      ? '${etatEnMots(EtatCycle.priseEnCharge)} · ${p.nom}'
+      : t.cy.detail.phrasePrise(
+          nom: p.nom,
+          date: dateDansPhrase(le),
+          heure: heureMinute(le.toLocal()),
+        );
 }
 
 /// Le filtre d'etat, en mots.

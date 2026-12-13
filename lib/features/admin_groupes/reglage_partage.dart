@@ -192,6 +192,7 @@ class _GroupePartageClasseEtat extends ConsumerState<GroupePartageClasse> {
             key: ValueKey<int>(_essai),
             message: _retour,
             persistant: _retourDefinitif,
+            echec: _retourDefinitif,
           ),
         ],
       );
@@ -582,6 +583,7 @@ class _FeuilleExceptionsPartageEtat
           key: ValueKey<int>(_essai),
           message: _retour,
           persistant: _retour == l.conflit,
+          echec: _retour == l.echec,
         ),
       ],
     );
@@ -763,6 +765,7 @@ class _FeuilleRegleEleveEtat extends ConsumerState<FeuilleRegleEleve> {
           key: ValueKey<int>(_essai),
           message: _retour,
           persistant: true,
+          echec: true,
         ),
       ],
     );

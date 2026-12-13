@@ -933,7 +933,10 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
           contenu,
           if (_retour != null) ...<Widget>[
             Ecart.vSm,
-            LocalFeedback(message: _retour),
+            LocalFeedback(
+              message: _retour,
+              echec: _retour == t.notifications.voirPlusErreur,
+            ),
           ],
           Ecart.vMd,
         ],

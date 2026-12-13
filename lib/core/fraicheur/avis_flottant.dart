@@ -117,29 +117,35 @@ class _CoucheAvisState extends State<CoucheAvis> {
   );
 }
 
-/// Le bas de la navigation du haut, et qui l'a mesure en dernier.
+/// Le bas de la navigation du haut : le plus bas des reperes a l'ecran (les
+/// onglets du domaine, puis les controles du haut de la page, vue et filtres).
 class BasNavigationHaut extends ValueNotifier<double> {
   /// Cree la mesure, a 0 (aucune navigation).
   BasNavigationHaut() : super(0);
 
-  /// Le repere qui a mesure en dernier.
-  Object? proprietaire;
+  final Map<Object, double> _mesures = <Object, double>{};
 
   bool _libere = false;
 
   /// Pose [bas], mesure par [par] ; pendant la construction ou la mise en
   /// page (un repere qui part, un defilement corrige), apres l'image.
-  void poser(Object? par, double bas) => _apres(() {
-    proprietaire = par;
-    value = bas;
+  void poser(Object par, double bas) => _apres(() {
+    _mesures[par] = bas;
+    _recalculer();
   });
 
-  /// [par] s'en va : 0, sauf si un autre repere a mesure depuis.
+  /// [par] s'en va : sa mesure ne compte plus.
   void liberer(Object par) => _apres(() {
-    if (!identical(proprietaire, par)) return;
-    proprietaire = null;
-    value = 0;
+    if (_mesures.remove(par) != null) _recalculer();
   });
+
+  void _recalculer() {
+    double plusBas = 0;
+    for (final double b in _mesures.values) {
+      if (b > plusBas) plusBas = b;
+    }
+    value = plusBas;
+  }
 
   void _apres(VoidCallback action) {
     void faire() {
@@ -162,9 +168,11 @@ class BasNavigationHaut extends ValueNotifier<double> {
   }
 }
 
-/// LOT 4 : marque la navigation du haut d'une page (les onglets du domaine) :
-/// l'avis se pose dessous tant qu'elle est a l'ecran, et revient tout en haut
-/// quand la page a defile. Ne change ni la taille ni la place de [child].
+/// LOT 4 : marque la navigation du haut d'une page (les onglets du domaine)
+/// ou ses controles du haut (vue, filtres) : l'avis se pose sous le plus bas
+/// d'entre eux tant qu'il est a l'ecran, et remonte quand la page a defile ;
+/// il ne couvre ainsi aucun controle de la page. Ne change ni la taille ni la
+/// place de [child].
 class RepereNavigationHaut extends StatefulWidget {
   /// Cree le repere.
   const RepereNavigationHaut({required this.child, super.key});
@@ -406,18 +414,16 @@ class _EtatAvisFlottant extends State<AvisFlottant> {
               Flexible(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  // Le texte tient sur une ligne ; sur un ecran etroit, les
+                  // Sur un ecran etroit, le texte passe a la ligne et les
                   // actions passent dessous plutot que de deborder.
                   child: Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: AppSpacing.sm,
                     children: <Widget>[
-                      Text(
-                        widget.message,
-                        style: corps,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      // Le message entier, sur plusieurs lignes s'il le
+                      // faut : un avis coupe ne dit plus ce qui est arrive
+                      // (relecture du lot 4, 14/12/2026).
+                      Text(widget.message, style: corps),
                       ...widget.actions,
                     ],
                   ),

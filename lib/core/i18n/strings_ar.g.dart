@@ -16288,7 +16288,6 @@ class _Traductions$cy$detail$ar extends Traductions$cy$detail$fr {
 	@override String titre({required Object dePrenom}) => 'طلب ⁨${dePrenom}⁩';
 	@override String get prise => 'أنت تتابع هذا الطلب. تعلم الأسرة أن الإدارة تدرسه.';
 	@override String priseAutre({required Object nom}) => 'يتابعه ⁨${nom}⁩.';
-	@override String get priseNonConfirmee => 'لم يتأكد التكفّل: لم يُجب الخادم. سيُعاد عند الفتح القادم.';
 	@override String get raison => 'ما قالته الأسرة';
 	@override String get contexte => 'الطلب كاملًا: الطالب، والأسرة، والموعد، وما أُنجز، والإجراءات الممكنة.';
 	@override String get retour => 'العودة إلى الطلبات';
@@ -16346,7 +16345,7 @@ class _Traductions$cy$detail$ar extends Traductions$cy$detail$fr {
 	@override String get aucunGeste => 'لا يوجد إجراء ممكن على هذا الطلب حاليًا.';
 	@override String get inconnu => 'نتيجة غير معروفة: لم يتأكد التكفّل بعد. «تحقق من الطلب» يعيد قراءة حالته.';
 	@override String get verifier => 'تحقق من الطلب';
-	@override String phrasePrise({required Object nom, required Object date, required Object heure}) => 'تكفل بها ⁨${nom}⁩، يوم ⁨${date}⁩ على الساعة ⁨${heure}⁩';
+	@override String phrasePrise({required Object nom, required Object date, required Object heure}) => 'تكفل به ⁨${nom}⁩، يوم ⁨${date}⁩ على الساعة ⁨${heure}⁩.';
 	@override String get phraseATraiter => 'للمعالجة: لا أحد يتابع هذا الطلب بعد.';
 }
 
@@ -16363,24 +16362,24 @@ class _Traductions$cy$dossier$ar extends Traductions$cy$dossier$fr {
 	@override String position({required Object n, required Object total}) => 'الموعد ⁨${n}⁩ من ⁨${total}⁩';
 	@override String get precedent => 'الموعد السابق';
 	@override String get suivant => 'الموعد التالي';
-	@override String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'جاهز للافتتاح: ⁨${nb}⁩ من ⁨${seuil}⁩، المعلمون المتاحون: ⁨${ens}⁩.';
+	@override String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'جاهز لفتح الفصل: ⁨${nb}⁩ من ⁨${seuil}⁩، ⁨${ens}⁩.';
 	@override String phraseSeuil({required Object nb, required Object seuil}) => 'عدد الطلبات كافٍ (⁨${nb}⁩ من ⁨${seuil}⁩)، ولا يوجد معلم متاح.';
-	@override String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'في انتظار طلبات أخرى: ⁨${nb}⁩ من ⁨${seuil}⁩، المعلمون المتاحون: ⁨${ens}⁩.';
-	@override String get ouverture => 'للافتتاح';
-	@override String get taille => 'حجم الصف';
+	@override String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'في انتظار طلبات أخرى: ⁨${nb}⁩ من ⁨${seuil}⁩، ⁨${ens}⁩.';
+	@override String get ouverture => 'لفتح الفصل';
+	@override String get taille => 'حجم الفصل';
 	@override String tailleValeur({required Object nb, required Object taille}) => 'المقاعد: ⁨${nb}⁩ من ⁨${taille}⁩';
 	@override String get manque => 'ما ينقص';
 	@override String manqueEleves({required num n, required Object nb, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: 'لا ينقص أي طلب لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).',
-		one: 'ينقص طلب واحد لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).',
-		two: 'ينقص طلبان لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).',
-		few: 'تنقص ⁨${n}⁩ طلبات لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).',
-		many: 'ينقص ⁨${n}⁩ طلبًا لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).',
-		other: 'ينقص ⁨${n}⁩ طلب لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).',
+		zero: 'لا ينقص أي طلب لفتح الفصل (⁨${nb}⁩ من ⁨${seuil}⁩).',
+		one: 'ينقص طلب واحد لفتح الفصل (⁨${nb}⁩ من ⁨${seuil}⁩).',
+		two: 'ينقص طلبان لفتح الفصل (⁨${nb}⁩ من ⁨${seuil}⁩).',
+		few: 'تنقص ⁨${n}⁩ طلبات لفتح الفصل (⁨${nb}⁩ من ⁨${seuil}⁩).',
+		many: 'ينقص ⁨${n}⁩ طلبًا لفتح الفصل (⁨${nb}⁩ من ⁨${seuil}⁩).',
+		other: 'ينقص ⁨${n}⁩ طلب لفتح الفصل (⁨${nb}⁩ من ⁨${seuil}⁩).',
 	);
-	@override String get manqueFamille => 'أسرة واحدة فقط طلبت هذا الموعد: الصف ينتظر أسرة أخرى.';
+	@override String get manqueFamille => 'أسرة واحدة فقط طلبت هذا الموعد: الفصل ينتظر أسرة أخرى.';
 	@override String get manqueEnseignant => 'لا يوجد معلم متاح في هذا الموعد.';
-	@override String get rienNeManque => 'لا ينقص شيء: يمكن افتتاح الصف.';
+	@override String get rienNeManque => 'لا ينقص شيء: يمكن فتح الفصل.';
 	@override String get eleves => 'طلاب هذا الموعد';
 	@override String get elevesVide => 'لا يوجد طلب على هذا الموعد.';
 	@override String get enseignants => 'المعلمون الممكنون';
@@ -54830,7 +54829,6 @@ extension on TraductionsAr {
 			'cy.detail.titre' => ({required Object dePrenom}) => 'طلب ⁨${dePrenom}⁩',
 			'cy.detail.prise' => 'أنت تتابع هذا الطلب. تعلم الأسرة أن الإدارة تدرسه.',
 			'cy.detail.priseAutre' => ({required Object nom}) => 'يتابعه ⁨${nom}⁩.',
-			'cy.detail.priseNonConfirmee' => 'لم يتأكد التكفّل: لم يُجب الخادم. سيُعاد عند الفتح القادم.',
 			'cy.detail.raison' => 'ما قالته الأسرة',
 			'cy.detail.contexte' => 'الطلب كاملًا: الطالب، والأسرة، والموعد، وما أُنجز، والإجراءات الممكنة.',
 			'cy.detail.retour' => 'العودة إلى الطلبات',
@@ -54885,7 +54883,7 @@ extension on TraductionsAr {
 			'cy.detail.aucunGeste' => 'لا يوجد إجراء ممكن على هذا الطلب حاليًا.',
 			'cy.detail.inconnu' => 'نتيجة غير معروفة: لم يتأكد التكفّل بعد. «تحقق من الطلب» يعيد قراءة حالته.',
 			'cy.detail.verifier' => 'تحقق من الطلب',
-			'cy.detail.phrasePrise' => ({required Object nom, required Object date, required Object heure}) => 'تكفل بها ⁨${nom}⁩، يوم ⁨${date}⁩ على الساعة ⁨${heure}⁩',
+			'cy.detail.phrasePrise' => ({required Object nom, required Object date, required Object heure}) => 'تكفل به ⁨${nom}⁩، يوم ⁨${date}⁩ على الساعة ⁨${heure}⁩.',
 			'cy.detail.phraseATraiter' => 'للمعالجة: لا أحد يتابع هذا الطلب بعد.',
 			'cy.dossier.titre' => 'الموعد',
 			'cy.dossier.retour' => 'العودة إلى المواعيد',
@@ -54893,17 +54891,17 @@ extension on TraductionsAr {
 			'cy.dossier.position' => ({required Object n, required Object total}) => 'الموعد ⁨${n}⁩ من ⁨${total}⁩',
 			'cy.dossier.precedent' => 'الموعد السابق',
 			'cy.dossier.suivant' => 'الموعد التالي',
-			'cy.dossier.phrasePret' => ({required Object nb, required Object seuil, required Object ens}) => 'جاهز للافتتاح: ⁨${nb}⁩ من ⁨${seuil}⁩، المعلمون المتاحون: ⁨${ens}⁩.',
+			'cy.dossier.phrasePret' => ({required Object nb, required Object seuil, required Object ens}) => 'جاهز لفتح الفصل: ⁨${nb}⁩ من ⁨${seuil}⁩، ⁨${ens}⁩.',
 			'cy.dossier.phraseSeuil' => ({required Object nb, required Object seuil}) => 'عدد الطلبات كافٍ (⁨${nb}⁩ من ⁨${seuil}⁩)، ولا يوجد معلم متاح.',
-			'cy.dossier.phraseAttente' => ({required Object nb, required Object seuil, required Object ens}) => 'في انتظار طلبات أخرى: ⁨${nb}⁩ من ⁨${seuil}⁩، المعلمون المتاحون: ⁨${ens}⁩.',
-			'cy.dossier.ouverture' => 'للافتتاح',
-			'cy.dossier.taille' => 'حجم الصف',
+			'cy.dossier.phraseAttente' => ({required Object nb, required Object seuil, required Object ens}) => 'في انتظار طلبات أخرى: ⁨${nb}⁩ من ⁨${seuil}⁩، ⁨${ens}⁩.',
+			'cy.dossier.ouverture' => 'لفتح الفصل',
+			'cy.dossier.taille' => 'حجم الفصل',
 			'cy.dossier.tailleValeur' => ({required Object nb, required Object taille}) => 'المقاعد: ⁨${nb}⁩ من ⁨${taille}⁩',
 			'cy.dossier.manque' => 'ما ينقص',
-			'cy.dossier.manqueEleves' => ({required num n, required Object nb, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا ينقص أي طلب لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).', one: 'ينقص طلب واحد لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).', two: 'ينقص طلبان لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).', few: 'تنقص ⁨${n}⁩ طلبات لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).', many: 'ينقص ⁨${n}⁩ طلبًا لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).', other: 'ينقص ⁨${n}⁩ طلب لافتتاح الصف (⁨${nb}⁩ من ⁨${seuil}⁩).', ), 
-			'cy.dossier.manqueFamille' => 'أسرة واحدة فقط طلبت هذا الموعد: الصف ينتظر أسرة أخرى.',
+			'cy.dossier.manqueEleves' => ({required num n, required Object nb, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا ينقص أي طلب لفتح الفصل (⁨${nb}⁩ من ⁨${seuil}⁩).', one: 'ينقص طلب واحد لفتح الفصل (⁨${nb}⁩ من ⁨${seuil}⁩).', two: 'ينقص طلبان لفتح الفصل (⁨${nb}⁩ من ⁨${seuil}⁩).', few: 'تنقص ⁨${n}⁩ طلبات لفتح الفصل (⁨${nb}⁩ من ⁨${seuil}⁩).', many: 'ينقص ⁨${n}⁩ طلبًا لفتح الفصل (⁨${nb}⁩ من ⁨${seuil}⁩).', other: 'ينقص ⁨${n}⁩ طلب لفتح الفصل (⁨${nb}⁩ من ⁨${seuil}⁩).', ), 
+			'cy.dossier.manqueFamille' => 'أسرة واحدة فقط طلبت هذا الموعد: الفصل ينتظر أسرة أخرى.',
 			'cy.dossier.manqueEnseignant' => 'لا يوجد معلم متاح في هذا الموعد.',
-			'cy.dossier.rienNeManque' => 'لا ينقص شيء: يمكن افتتاح الصف.',
+			'cy.dossier.rienNeManque' => 'لا ينقص شيء: يمكن فتح الفصل.',
 			'cy.dossier.eleves' => 'طلاب هذا الموعد',
 			'cy.dossier.elevesVide' => 'لا يوجد طلب على هذا الموعد.',
 			'cy.dossier.enseignants' => 'المعلمون الممكنون',
@@ -55007,9 +55005,9 @@ extension on TraductionsAr {
 			'chargementPraxis.scene' => 'Praxis أمام باب Rewayah',
 			'chargementPraxis.ditLent' => 'أنا أتابع الأمر، شكرًا على صبركم.',
 			'chargementPraxis.ditMiseAJour' => 'بدأنا. اترك الأمر لي',
+			'chargementPraxis.miseAJourLente' => 'التحميل بطيء…',
 			_ => null,
 		} ?? switch (path) {
-			'chargementPraxis.miseAJourLente' => 'التحميل بطيء…',
 			'chargementPraxis.recharger' => 'إعادة التحميل',
 			'guideCandidat.titre' => 'دليل المعلّم',
 			'guideCandidat.phrase' => 'اقرأه أولًا: المكافأة، وساعات العمل، وانتظار الفصل، وقواعدنا. نحو 15 دقيقة.',

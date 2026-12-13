@@ -915,7 +915,7 @@ class FeuilleElevesTelephone extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: ajuste ? MainAxisSize.min : MainAxisSize.max,
             children: <Widget>[
-              LocalFeedback(message: message),
+              LocalFeedback(message: message, surPlace: true),
               Flexible(
                 fit: ajuste ? FlexFit.loose : FlexFit.tight,
                 child: PanneauEleves(

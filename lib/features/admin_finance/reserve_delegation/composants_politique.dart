@@ -261,7 +261,11 @@ class PiedEnregistrement extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        LocalFeedback(message: message, persistant: messageEstErreur),
+        LocalFeedback(
+          message: message,
+          persistant: messageEstErreur,
+          echec: messageEstErreur,
+        ),
         if (modifie)
           ActionPrincipale(
             libelle: c.enregistrer,

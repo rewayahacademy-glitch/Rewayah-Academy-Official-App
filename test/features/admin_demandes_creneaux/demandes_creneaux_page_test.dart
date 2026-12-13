@@ -4,13 +4,15 @@
 // en haut, les etats vide et erreur, et les largeurs 390, 1280 et 1440.
 // Noms fictifs.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart'
-    show FiltreEtatDemandes;
+    show FiltreEtatDemandes, GroupeCreneau, LigneDemandeCreneau;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
@@ -21,6 +23,7 @@ import 'package:rewayah_academy/core/widgets/sous_navigation_domaine.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/demande_creneau_page.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/demandes_creneaux_page.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/dossier_creneau.dart';
+import 'package:rewayah_academy/features/admin_demandes_creneaux/libelles_demandes_creneaux.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/routes_demandes_creneaux.dart';
 
 import '../../capture/outil_capture.dart'
@@ -166,8 +169,14 @@ void main() {
     testWidgets('les demandes, l\'attente passee le seuil, qui l\'a prise', (
       WidgetTester tester,
     ) async {
-      await _monter(tester, FauxDemandesCreneaux());
-      await _versUneParUne(tester);
+      // Toutes les demandes : la prise en charge par Khadija n'est plus
+      // « A traiter » (CONTRAT-COMPORTEMENT §3).
+      await _monter(
+        tester,
+        FauxDemandesCreneaux(),
+        depart:
+            '${Routes.adminOperationsDemandesCreneaux}?vue=une_par_une&etat=toutes',
+      );
       expect(
         find.byKey(const ValueKey<String>('cy-table-file')),
         findsOneWidget,
@@ -234,10 +243,158 @@ void main() {
           tester.getBottomLeft(find.byType(SousNavigationDomaine)).dy,
         ),
       );
+      // Ni la vue ni les filtres : l'avis ne couvre aucun controle de la page.
+      expect(
+        tester.getTopLeft(find.byType(AvisFlottant)).dy,
+        greaterThanOrEqualTo(
+          tester
+              .getBottomLeft(
+                find.byKey(const ValueKey<String>('cy-filtre-etat')),
+              )
+              .dy,
+        ),
+      );
       // Le message disparait apres son maintien.
       await tester.pump(AppMouvement.avisMaintien);
       await tester.pumpAndSettle();
       expect(_dansAvis(t.cy.detail.prise), findsNothing);
+    });
+
+    testWidgets('LOT 4 : a 390, l\'avis entier, sous la vue et les filtres', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, FauxDemandesCreneaux(), largeur: 390, hauteur: 844);
+      await _versUneParUne(tester);
+      await tester.tap(find.byKey(const ValueKey<String>('cy-menu-d1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.cy.actions.prendre).last);
+      await tester.pumpAndSettle();
+      // Le message entier, jamais coupe.
+      final Text texte = tester.widget<Text>(_dansAvis(t.cy.detail.prise));
+      expect(texte.maxLines, isNull);
+      expect(texte.overflow, isNot(TextOverflow.ellipsis));
+      final double haut = tester.getTopLeft(find.byType(AvisFlottant)).dy;
+      for (final String cle in <String>['cy-vues', 'cy-filtre-etat']) {
+        expect(
+          haut,
+          greaterThanOrEqualTo(
+            tester.getBottomLeft(find.byKey(ValueKey<String>(cle))).dy,
+          ),
+          reason: cle,
+        );
+      }
+    });
+
+    testWidgets('LOT 4 : apres la prise en charge, la ligne quitte « A '
+        'traiter », le compteur suit, et la ligne dit qui l\'a prise', (
+      WidgetTester tester,
+    ) async {
+      final FauxDemandesCreneaux port = FauxDemandesCreneaux();
+      await _monter(tester, port);
+      await _versUneParUne(tester);
+      expect(
+        find.byKey(const ValueKey<String>('cy-demande-d1')),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('${filtreEnMots(FiltreEtatDemandes.aTraiter)} · 2'),
+        findsWidgets,
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('cy-menu-d1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.cy.actions.prendre).last);
+      await tester.pumpAndSettle();
+      // Le filtre « A traiter » ne garde pas une ligne traitee.
+      expect(find.byKey(const ValueKey<String>('cy-demande-d1')), findsNothing);
+      expect(
+        find.textContaining('${filtreEnMots(FiltreEtatDemandes.aTraiter)} · 1'),
+        findsWidgets,
+      );
+      // Dans « Prises en charge », la ligne dit qui et depuis quand.
+      await _monter(
+        tester,
+        port,
+        depart:
+            '${Routes.adminOperationsDemandesCreneaux}'
+            '?vue=une_par_une&etat=prise_en_charge',
+      );
+      final Finder ligne = find.byKey(const ValueKey<String>('cy-demande-d1'));
+      expect(ligne, findsOneWidget);
+      expect(
+        find.descendant(
+          of: ligne,
+          matching: find.textContaining('Prise en charge par Khadija F., le'),
+        ),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('LOT 4 : le menu sans reponse : « Resultat inconnu » et '
+        '« Verifier la demande » sur la ligne', (WidgetTester tester) async {
+      final FauxDemandesCreneaux port = FauxDemandesCreneaux()
+        ..erreurPrendre = TimeoutException('lent');
+      await _monter(tester, port);
+      await _versUneParUne(tester);
+      await tester.tap(find.byKey(const ValueKey<String>('cy-menu-d1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.cy.actions.prendre).last);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('cy-inconnu-d1')),
+        findsOneWidget,
+      );
+      // Ni reussite ni echec dans l'avis : le resultat n'est pas connu.
+      expect(find.byType(AvisFlottant), findsNothing);
+      final int lectures = port.appels
+          .where((String a) => a.startsWith('lire:'))
+          .length;
+      await tester.tap(find.byKey(const ValueKey<String>('cy-verifier-d1')));
+      await tester.pumpAndSettle();
+      expect(
+        port.appels.where((String a) => a.startsWith('lire:')).length,
+        greaterThan(lectures),
+      );
+      expect(find.byKey(const ValueKey<String>('cy-inconnu-d1')), findsNothing);
+    });
+
+    test('LOT 4 : le projet d\'un creneau envoie la minute (19 h 30 n\'est '
+        'pas 19 h)', () {
+      final GroupeCreneau g = GroupeCreneau.depuisJson(<String, dynamic>{
+        ...creneauPretDeTest(),
+        'creneau_famille': const <String, Object?>{
+          'fuseau': 'America/Toronto',
+          'creneaux': <Object?>[
+            <String, Object?>{'jour': 2, 'heure': 13, 'minute': 30},
+          ],
+        },
+      });
+      expect(projetDuCreneau(g)['creneaux'], <Map<String, int>>[
+        <String, int>{'jour': 2, 'heure': 13, 'minute': 30},
+      ]);
+    });
+
+    test('LOT 4 : la prise en charge reste ecrite apres la '
+        'contre-proposition, le placement ou la fermeture', () {
+      for (final String etat in <String>[
+        'contre_proposee',
+        'placee',
+        'fermee',
+      ]) {
+        final LigneDemandeCreneau l = LigneDemandeCreneau.depuisJson(
+          <String, dynamic>{
+            ...ligneDemandeCreneau('d9', etat: 'prise_en_charge'),
+            'etat': etat,
+          },
+        );
+        expect(
+          phraseEtatDemande(l),
+          allOf(
+            startsWith(etatEnMots(l.etat)),
+            contains('Prise en charge par Khadija F., le'),
+          ),
+          reason: etat,
+        );
+      }
     });
 
     testWidgets('CY-E2 : une notification regroupee ouvre la page filtree '
@@ -247,13 +404,14 @@ void main() {
         tester,
         port,
         depart:
-            '${Routes.adminOperationsDemandesCreneaux}?vue=une_par_une&etat=fermee',
+            '${Routes.adminOperationsDemandesCreneaux}'
+            '?vue=une_par_une&etat=prise_en_charge',
       );
       expect(
         find.byKey(const ValueKey<String>('cy-table-file')),
         findsOneWidget,
       );
-      expect(port.appels, contains('lire:fermee'));
+      expect(port.appels, contains('lire:prise_en_charge'));
       expect(port.appels, isNot(contains('lire:a_traiter')));
     });
 
@@ -345,27 +503,31 @@ void main() {
       return groupesCreneaux(groupes: <Object?>[premier, second]);
     }
 
-    FauxConseils conseilsAvec() =>
-        FauxConseils(const <Conseil>[])
-          ..enseignantsCreneau = const EnseignantsDuCreneau(
-            lignes: <EnseignantPossible>[
-              EnseignantPossible(
-                id: 'p1',
-                prenom: 'Ibrahim',
-                nom: 'Exemple',
-                bande: BandeConseil.conseille,
-                dossier: 'admis',
-                classes: 2,
-              ),
-              EnseignantPossible(
-                id: 'p2',
-                titrePublic: 'Ustadh',
-                bande: BandeConseil.possible,
-                dossier: 'a_recevoir_en_entretien',
-              ),
-            ],
-            aRecevoir: 1,
-          );
+    FauxConseils conseilsAvec() => FauxConseils(const <Conseil>[])
+      ..enseignantsCreneau = const EnseignantsDuCreneau(
+        lignes: <EnseignantPossible>[
+          EnseignantPossible(
+            id: 'p1',
+            prenom: 'Ibrahim',
+            nom: 'Exemple',
+            bande: BandeConseil.conseille,
+            dossier: 'admis',
+            classes: 2,
+          ),
+          EnseignantPossible(
+            id: 'p2',
+            titrePublic: 'Ustadh',
+            bande: BandeConseil.possible,
+            dossier: 'a_recevoir_en_entretien',
+          ),
+        ],
+        aRecevoir: 1,
+      )
+      // Le creneau des filles (aucun enseignant libre) : personne, jamais
+      // un homme.
+      ..enseignantsCreneauFemmes = const EnseignantsDuCreneau(
+        lignes: <EnseignantPossible>[],
+      );
 
     Future<void> ouvrirPremier(WidgetTester tester) async {
       await tester.tap(find.byKey(const ValueKey<String>('cy-creneau-c1')));
@@ -509,12 +671,15 @@ void main() {
         find.byKey(const ValueKey<String>('cy-dossier-creer-c1')),
         findsOneWidget,
       );
+      // Au premier creneau, « Precedent » ne laisse aucun trou.
+      expect(find.byKey(const ValueKey<String>('nav-precedent')), findsNothing);
       await tester.tap(find.byKey(const ValueKey<String>('nav-suivant')));
       await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey<String>('cy-dossier-eleve-d7')),
         findsOneWidget,
       );
+      expect(find.byKey(const ValueKey<String>('nav-suivant')), findsNothing);
       await tester.tap(find.byKey(const ValueKey<String>('nav-precedent')));
       await tester.pumpAndSettle();
       expect(
@@ -663,28 +828,40 @@ void main() {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
 
-    FauxConseils conseils() =>
-        FauxConseils(const <Conseil>[])
-          ..enseignantsCreneau = const EnseignantsDuCreneau(
-            lignes: <EnseignantPossible>[
-              EnseignantPossible(
-                id: 'p1',
-                prenom: 'Ibrahim',
-                nom: 'Exemple',
-                bande: BandeConseil.conseille,
-                dossier: 'admis',
-                classes: 2,
-              ),
-              EnseignantPossible(
-                id: 'p2',
-                prenom: 'Bilal',
-                nom: 'Fictif',
-                bande: BandeConseil.possible,
-                dossier: 'a_recevoir_en_entretien',
-              ),
-            ],
-            aRecevoir: 1,
-          );
+    FauxConseils conseils() => FauxConseils(const <Conseil>[])
+      ..enseignantsCreneau = const EnseignantsDuCreneau(
+        lignes: <EnseignantPossible>[
+          EnseignantPossible(
+            id: 'p1',
+            prenom: 'Ibrahim',
+            nom: 'Exemple',
+            bande: BandeConseil.conseille,
+            dossier: 'admis',
+            classes: 2,
+          ),
+          EnseignantPossible(
+            id: 'p2',
+            prenom: 'Bilal',
+            nom: 'Fictif',
+            bande: BandeConseil.possible,
+            dossier: 'a_recevoir_en_entretien',
+          ),
+        ],
+        aRecevoir: 1,
+      )
+      // Le creneau des filles : des enseignantes seulement.
+      ..enseignantsCreneauFemmes = const EnseignantsDuCreneau(
+        lignes: <EnseignantPossible>[
+          EnseignantPossible(
+            id: 'p3',
+            prenom: 'Khadija',
+            nom: 'Exemple',
+            bande: BandeConseil.conseille,
+            dossier: 'admis',
+            classes: 1,
+          ),
+        ],
+      );
 
     const String cleAttente = 'fedcba9876543210fedcba9876543210';
 

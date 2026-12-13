@@ -357,7 +357,7 @@ class _CahierState extends ConsumerState<_Cahier> {
           // obligatoire, avant tout le reste.
           if (!lectureSeule) ...<Widget>[const _IntroCahier(), Ecart.vLg],
           if (_echecEnvoi) ...<Widget>[
-            LocalFeedback(message: t.enseignant.cahier.echecEnvoi),
+            LocalFeedback(message: t.enseignant.cahier.echecEnvoi, echec: true),
             Ecart.vLg,
           ],
           switch (vue.etat) {

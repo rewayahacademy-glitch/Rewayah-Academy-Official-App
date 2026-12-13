@@ -46,6 +46,30 @@ créneau montre ses élèves, ses enseignants possibles, ce qui manque (4/5) ; l
    peuvent différer en production.
 5. « Résultat inconnu » ne suppose plus de cause côté service (« n'est pas encore confirmée »).
 
+## Corrections après le vérificateur indépendant (14/12, « non fusionnable » sur d626b664)
+
+1. **Échec ou réussite** : `LocalFeedback` prend `echec:` (avis d'échec : icône d'échec, reste jusqu'à fermeture) et
+   `surPlace:` (la salle garde son retour local : `salle/fiche_seance.dart`, `salle_seance/*`,
+   `salle_enseignant/panneau_enseignant.dart`) ; un message persistant qui repasse à `null` retire son avis. Échecs
+   marqués : cahier, fiche de séance, point de séance, enseignants, réserve (politique), politique KYC, pause de classe,
+   partage, notifications push, cloche (« voir plus »), accès des agents, profil enseignant. Tests : quatre de plus dans
+   le groupe `LOT 4 : un seul canal de message` de `pe_racine_test.dart`.
+2. **Avis entier et à sa place** : plus de `maxLines: 1` (le message passe à la ligne) ; la vue et les filtres de la
+   page des demandes sont des repères (`RepereNavigationHaut`), l'avis se pose sous le plus bas d'entre eux. Test à 390.
+   Reste vrai : à 390, l'avis flotte sur le haut de la première ligne de la liste (contenu, avec son menu « … ») tant
+   qu'il est affiché ; le contrat interdit qu'il pousse le contenu.
+3. **Le faux port suit le serveur** : la prise en charge change l'état de la ligne ; le filtre « À traiter » ne la
+   garde pas, ses compteurs suivent. Test `apres la prise en charge, la ligne quitte « A traiter »`.
+4. **La prise en charge reste écrite** après la contre-proposition, le placement ou la fermeture (« Contre-proposée ·
+   Prise en charge par …, le … à …. »), dans la ligne et sur la page de la demande. Test.
+5. Arabe : « الفصل », « لفتح الفصل », « تكفل به » ; « 1 enseignant libre » partout (phrase d'état du créneau
+   comprise) ; point final de la phrase de prise en charge ; données des captures cohérentes (créneau de Yusuf à
+   13:00 chez la famille, 19:00 à Paris, dans 02 et 04 ; aucun homme proposé à un créneau de filles) ; le projet
+   envoie la minute (le moteur `enseignants_conseilles` ne lit encore que l'heure : à traiter côté lot 1) ; le menu
+   « Prendre en charge » sans réponse dit « Résultat inconnu » et « Vérifier la demande » sur la ligne ; plus de trou
+   quand « Précédent » n'existe pas (`BarrePrecedentSuivant(garderPlace: false)`) ; clé morte
+   `cy.detail.priseNonConfirmee` supprimée.
+
 ## Ce qui est fait (présent dans le code, testé localement)
 
 | Ligne | Quoi | Où | Test |

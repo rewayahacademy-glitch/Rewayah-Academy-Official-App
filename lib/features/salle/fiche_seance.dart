@@ -208,7 +208,7 @@ class _FicheSeanceEtat extends ConsumerState<FicheSeance> {
         ),
         // Le message n'existe que dans le cas d'echec. Dans le cas nominal,
         // cette ligne ne rend rien du tout.
-        LocalFeedback(message: _echec),
+        LocalFeedback(message: _echec, echec: true, surPlace: true),
       ],
     );
   }

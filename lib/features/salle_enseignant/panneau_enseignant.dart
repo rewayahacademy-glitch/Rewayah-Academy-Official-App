@@ -251,7 +251,7 @@ class _CorpsEtat extends ConsumerState<_Corps> {
             contenu,
           if (_echec case final String message) ...<Widget>[
             Ecart.vSm,
-            LocalFeedback(message: message),
+            LocalFeedback(message: message, surPlace: true),
           ],
           // Les commandes sont dans le flux, sous le texte : une barre d'outils
           // posee par-dessus couvrirait le Coran, ce que la fiche interdit.

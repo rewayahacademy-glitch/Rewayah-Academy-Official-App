@@ -43,8 +43,10 @@ import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
+import '../../core/fraicheur/avis_flottant.dart' show RepereNavigationHaut;
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
 import '../../core/gestion_eleves/port_vitrine_direction.dart';
+import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/offres/offre_horaire.dart' show LangueCours;
@@ -122,6 +124,9 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
 
   /// LOT 4 : les demandes dont la prise en charge est en cours.
   final Set<String> _prisesEnCours = <String>{};
+
+  /// Les prises en charge dont le resultat est inconnu (delai depasse).
+  final Set<String> _prisesInconnues = <String>{};
 
   /// CY-E2 : l'adresse deja appliquee (une notification regroupee ouvre la
   /// page filtree : `?vue=une_par_une&etat=a_traiter`).
@@ -288,7 +293,9 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
         ? ref.watch(groupesCreneauxProvider)
         : null;
 
-    final Widget tete = Column(
+    // L'avis en haut se pose sous la vue et les filtres : il ne couvre aucun
+    // controle de la page (CONTRAT-COMPORTEMENT §2, relecture du 14/12).
+    final Widget controles = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -322,6 +329,13 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
           Ecart.vLg,
           _filtres(file!.requireValue, lues),
         ],
+      ],
+    );
+    final Widget tete = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        RepereNavigationHaut(child: controles),
         Ecart.vLg,
       ],
     );
@@ -542,6 +556,11 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
         pied: _piedSuite(page.curseurSuivant),
         onVoir: (LigneDemandeCreneau l) => unawaited(_ouvrir(l)),
         onGeste: _geste,
+        inconnues: _prisesInconnues,
+        onVerifier: (LigneDemandeCreneau l) {
+          setState(() => _prisesInconnues.remove(l.id));
+          _relire();
+        },
       );
     }
     if (lecture.hasError) {
@@ -572,8 +591,15 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
           .read(portDemandesCreneauxProvider)
           .prendreEnCharge(l.id, cle: const Uuid().v4());
       _apresGeste(t.cy.detail.prise);
-    } on Object catch (e) {
+    } on GesteRefuse catch (e) {
       _apresEchec(e);
+    } on CapaciteManquante catch (e) {
+      _apresEchec(e);
+    } on Object {
+      // Ni oui ni non (delai depasse) : comme le bouton de la page de la
+      // demande, « Resultat inconnu » et « Verifier la demande » sur la ligne
+      // (CONTRAT-COMPORTEMENT §2).
+      if (mounted) setState(() => _prisesInconnues.add(l.id));
     } finally {
       if (mounted) setState(() => _prisesEnCours.remove(l.id));
     }
@@ -812,9 +838,13 @@ class _TableFile extends StatelessWidget {
     required this.pied,
     required this.onVoir,
     required this.onGeste,
+    required this.inconnues,
+    required this.onVerifier,
   });
 
   final List<LigneDemandeCreneau> lignes;
+  final Set<String> inconnues;
+  final ValueChanged<LigneDemandeCreneau> onVerifier;
   final int alerteHeures;
   final Widget tete;
   final List<LangueCours> lues;
@@ -923,7 +953,36 @@ class _TableFile extends StatelessWidget {
         ColonneDonnees<LigneDemandeCreneau>(
           titre: k.prisePar,
           flex: 3,
-          texte: _etat,
+          texte: (LigneDemandeCreneau l) => inconnues.contains(l.id)
+              ? '${_etat(l)} ${t.cy.detail.inconnu}'
+              : _etat(l),
+          rendu: (BuildContext c, LigneDemandeCreneau l) {
+            if (!inconnues.contains(l.id)) return Text(_etat(l));
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(_etat(l)),
+                Ecart.vXs,
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    t.cy.detail.inconnu,
+                    key: ValueKey<String>('cy-inconnu-${l.id}'),
+                    style: palette.inkAlert.applyTo(
+                      Theme.of(c).textTheme.bodyMedium ?? const TextStyle(),
+                    ),
+                  ),
+                ),
+                LienFleche(
+                  key: ValueKey<String>('cy-verifier-${l.id}'),
+                  libelle: t.cy.detail.verifier,
+                  alignerEnDebut: true,
+                  onPress: () => onVerifier(l),
+                ),
+              ],
+            );
+          },
         ),
       ],
       actionsLigne: (BuildContext c, LigneDemandeCreneau l) => MenuActions(

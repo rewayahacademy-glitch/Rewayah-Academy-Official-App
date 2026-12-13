@@ -21550,7 +21550,6 @@
       "titre": "{dePrenom}'s request",
       "prise": "You are following this request. The family knows the administration is looking at it.",
       "priseAutre": "Taken on by {nom}.",
-      "priseNonConfirmee": "Taking it on is not confirmed: the server did not answer. It will be done again next time you open it.",
       "raison": "What the family said",
       "contexte": "The whole request: the student, the family, the slot, what has already been done and the possible actions.",
       "retour": "Back to the requests",
@@ -21615,7 +21614,7 @@
       "aucunGeste": "No action is possible on this request for now.",
       "inconnu": "Result unknown: taking it on is not confirmed yet. “Check the request” reads its state again.",
       "verifier": "Check the request",
-      "phrasePrise": "Taken in charge by {nom}, on {date} at {heure}",
+      "phrasePrise": "Taken in charge by {nom}, on {date} at {heure}.",
       "phraseATraiter": "To handle: nobody follows this request yet."
     },
     "dossier": {
@@ -21625,9 +21624,9 @@
       "position": "Time slot {n} of {total}",
       "precedent": "Previous time slot",
       "suivant": "Next time slot",
-      "phrasePret": "Ready to open: {nb} of {seuil} requests, free teachers: {ens}.",
+      "phrasePret": "Ready to open: {nb} of {seuil} requests, {ens}.",
       "phraseSeuil": "Enough requests ({nb} of {seuil}), no free teacher.",
-      "phraseAttente": "Waiting for more requests: {nb} of {seuil}, free teachers: {ens}.",
+      "phraseAttente": "Waiting for more requests: {nb} of {seuil}, {ens}.",
       "ouverture": "To open",
       "taille": "Class size",
       "tailleValeur": "{nb} of {taille} places",

@@ -894,7 +894,7 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
             Ecart.vSm,
           ],
           if (echecLigne != null) ...<Widget>[
-            LocalFeedback(message: echecLigne!),
+            LocalFeedback(message: echecLigne!, echec: true),
             Ecart.vSm,
           ],
           if (retourLigne != null) ...<Widget>[
