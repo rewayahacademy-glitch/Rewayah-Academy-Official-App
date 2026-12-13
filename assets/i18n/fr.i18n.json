@@ -21354,7 +21354,10 @@
       "enseignant": "Enseignant",
       "sansEnseignant": "Sans enseignant pour l'instant",
       "sansEnseignantDetail": "Sans enseignant, la classe attend le sien\u00a0: vous le choisirez depuis la classe.",
-      "possibles": "{nb} enseignants sont libres sur ce créneau.",
+      "possibles": {
+        "one": "Un enseignant est libre sur ce créneau.",
+        "other": "{n} enseignants sont libres sur ce créneau."
+      },
       "motif": "Classe créée depuis les demandes de créneaux",
       "envoyer": "Créer la classe",
       "fait": "Classe créée. Les familles sont prévenues."

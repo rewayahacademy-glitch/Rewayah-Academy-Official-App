@@ -15558,7 +15558,10 @@ class _Traductions$cy$creer$en extends Traductions$cy$creer$fr {
 	@override String get enseignant => 'Teacher';
 	@override String get sansEnseignant => 'No teacher for now';
 	@override String get sansEnseignantDetail => 'Without a teacher, the class waits for one: you will choose them from the class.';
-	@override String possibles({required Object nb}) => '${nb} teachers are free for this slot.';
+	@override String possibles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'One teacher is free for this slot.',
+		other: '${n} teachers are free for this slot.',
+	);
 	@override String get motif => 'Class created from slot requests';
 	@override String get envoyer => 'Create the class';
 	@override String get fait => 'Class created. The families are told.';
@@ -53256,7 +53259,7 @@ extension on TraductionsEn {
 			'cy.creer.enseignant' => 'Teacher',
 			'cy.creer.sansEnseignant' => 'No teacher for now',
 			'cy.creer.sansEnseignantDetail' => 'Without a teacher, the class waits for one: you will choose them from the class.',
-			'cy.creer.possibles' => ({required Object nb}) => '${nb} teachers are free for this slot.',
+			'cy.creer.possibles' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'One teacher is free for this slot.', other: '${n} teachers are free for this slot.', ), 
 			'cy.creer.motif' => 'Class created from slot requests',
 			'cy.creer.envoyer' => 'Create the class',
 			'cy.creer.fait' => 'Class created. The families are told.',

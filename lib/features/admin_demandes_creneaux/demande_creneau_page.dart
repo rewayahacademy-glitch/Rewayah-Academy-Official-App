@@ -36,9 +36,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:uuid/uuid.dart';
 
+import '../../core/accessibilite/texte_sans_coupure.dart'
+    show nombresLiesAuMotSuivant;
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
 import '../../core/gestion_eleves/port_vitrine_direction.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
@@ -573,7 +576,10 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
               key: const ValueKey<String>('cy-detail-groupe-nb'),
               cle: t.cy.creneau.demandes,
               valeur:
-                  '${t.cy.creneau.nbSurSeuil(nb: '${g.nbDemandes}', seuil: '${g.seuil}')} · ${k.familles(n: g.familles)}',
+                  // LOT1-A : chaque nombre reste avec son mot (« 2 familles »).
+                  nombresLiesAuMotSuivant(
+                    '${t.cy.creneau.nbSurSeuil(nb: '${g.nbDemandes}', seuil: '${g.seuil}')} · ${k.familles(n: g.familles)}',
+                  ),
             ),
             LigneCleValeur(
               cle: t.cy.creneau.enseignants,

@@ -16142,7 +16142,14 @@ class _Traductions$cy$creer$ar extends Traductions$cy$creer$fr {
 	@override String get enseignant => 'المعلم';
 	@override String get sansEnseignant => 'دون معلم في الوقت الحالي';
 	@override String get sansEnseignantDetail => 'دون معلم، ينتظر الفصل معلمه: ستختاره من صفحة الفصل.';
-	@override String possibles({required Object nb}) => 'عدد المعلمين المتاحين في هذا الموعد: ⁨${nb}⁩.';
+	@override String possibles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا يوجد معلم متاح في هذا الموعد.',
+		one: 'معلم واحد متاح في هذا الموعد.',
+		two: 'معلمان متاحان في هذا الموعد.',
+		few: 'عدد المعلمين المتاحين في هذا الموعد: ⁨${n}⁩.',
+		many: 'عدد المعلمين المتاحين في هذا الموعد: ⁨${n}⁩.',
+		other: 'عدد المعلمين المتاحين في هذا الموعد: ⁨${n}⁩.',
+	);
 	@override String get motif => 'فصل أُنشئ من طلبات المواعيد';
 	@override String get envoyer => 'إنشاء الفصل';
 	@override String get fait => 'أُنشئ الفصل. أُبلغت الأسر.';
@@ -54422,7 +54429,7 @@ extension on TraductionsAr {
 			'cy.creer.enseignant' => 'المعلم',
 			'cy.creer.sansEnseignant' => 'دون معلم في الوقت الحالي',
 			'cy.creer.sansEnseignantDetail' => 'دون معلم، ينتظر الفصل معلمه: ستختاره من صفحة الفصل.',
-			'cy.creer.possibles' => ({required Object nb}) => 'عدد المعلمين المتاحين في هذا الموعد: ⁨${nb}⁩.',
+			'cy.creer.possibles' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا يوجد معلم متاح في هذا الموعد.', one: 'معلم واحد متاح في هذا الموعد.', two: 'معلمان متاحان في هذا الموعد.', few: 'عدد المعلمين المتاحين في هذا الموعد: ⁨${n}⁩.', many: 'عدد المعلمين المتاحين في هذا الموعد: ⁨${n}⁩.', other: 'عدد المعلمين المتاحين في هذا الموعد: ⁨${n}⁩.', ), 
 			'cy.creer.motif' => 'فصل أُنشئ من طلبات المواعيد',
 			'cy.creer.envoyer' => 'إنشاء الفصل',
 			'cy.creer.fait' => 'أُنشئ الفصل. أُبلغت الأسر.',

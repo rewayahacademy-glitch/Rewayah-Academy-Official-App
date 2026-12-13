@@ -113,10 +113,7 @@ class _EtatCreerClasse extends ConsumerState<FeuilleCreerClasse> {
         ),
         Ecart.vLg,
         if (g.enseignantsPossibles > 0) ...<Widget>[
-          contexteFeuille(
-            context,
-            k.possibles(nb: '${g.enseignantsPossibles}'),
-          ),
+          contexteFeuille(context, k.possibles(n: g.enseignantsPossibles)),
           Ecart.vSm,
         ],
         Align(
