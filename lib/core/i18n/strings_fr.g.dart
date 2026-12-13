@@ -87963,12 +87963,12 @@ extension on Traductions {
 			'ge.moteurs.raisons.candidat_hors_nos_enseignants' => 'Pas encore dans l\'équipe des enseignants',
 			'ge.moteurs.raisons.creneau_en_formation' => 'Horaire en formation : la classe n\'est pas encore ouverte',
 			'ge.moteurs.raisons.langue_de_secours' => 'Dans la langue de secours de l\'élève',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.remplissage' => 'La classe se remplit bien',
 			'ge.moteurs.raisons.enseignant_attitre' => 'Classe avec un enseignant attitré',
 			'ge.moteurs.raisons.classe_sans_enseignant' => 'Classe en attente d\'enseignant',
 			'ge.moteurs.raisons.fratrie_enseignant' => 'Un autre enseignant que celui de la fratrie',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.classe_pleine' => 'La classe est pleine',
 			'ge.moteurs.raisons.photo_enfant_manquante' => 'La photo de l\'enfant manque',
 			'ge.moteurs.raisons.pas_encore_accepte' => 'Il faut d\'abord accepter la demande',
@@ -87980,8 +87980,6 @@ extension on Traductions {
 			'ge.moteurs.raisons.genre_incompatible' => 'Le genre de la classe ne convient pas',
 			'ge.moteurs.raisons.type_incompatible' => 'Le public de la classe ne convient pas',
 			'ge.moteurs.raisons.horaire_impossible' => 'Chevauche une séance déjà prévue',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_eloigne' => 'Horaire éloigné de la demande',
 			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'L\'écart d\'horaire change avec la saison',
 			'ge.moteurs.raisons.horaire_sans_rapport' => 'Aucun horaire en commun avec la demande',
@@ -88479,6 +88477,8 @@ extension on Traductions {
 			'nomsDoubles.questionLien' => ({required Object prenom}) => 'Votre lien avec ${prenom}',
 			'nomsDoubles.lienAide' => 'Pour un autre proche dont vous avez la charge, choisissez « Autre » et précisez le lien. Il apparaît dans le dossier de la famille.',
 			'nomsDoubles.lienParent' => 'Parent',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.lienGrandParent' => 'Grand-parent',
 			'nomsDoubles.lienOncleTante' => 'Oncle ou tante',
 			'nomsDoubles.lienFrereSoeur' => 'Frère ou sœur',
@@ -88494,8 +88494,6 @@ extension on Traductions {
 			'nomsDoubles.verif.role.student' => 'Élève',
 			'nomsDoubles.verif.role.guardian' => 'Titulaire',
 			'nomsDoubles.verif.vue.titre' => 'Noms à vérifier',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.verif.vue.intro' => 'Ces noms ont un mot en double ou n\'ont pas été confirmés par la famille. Ouvrez le dossier, puis confirmez le nom ou corrigez-le : rien n\'est corrigé tout seul.',
 			'nomsDoubles.verif.vue.vide' => 'Aucun nom à vérifier.',
 			'nomsDoubles.verif.vue.videDetail' => 'Tous les noms ont été contrôlés. Les prochains apparaîtront ici.',
@@ -88506,8 +88504,6 @@ extension on Traductions {
 			'nomsDoubles.verif.vue.identiteMasquee' => 'Identité masquée',
 			'nomsDoubles.verif.dossier.titre' => 'Nom à vérifier',
 			'nomsDoubles.verif.dossier.corriger' => 'Corriger le nom',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.verif.dossier.confirmer' => 'Confirmer le nom',
 			'nomsDoubles.verif.dossier.titreFeuille' => 'Corriger le nom',
 			'nomsDoubles.verif.dossier.phrase' => 'Vérifiez l\'orthographe avec la famille. Gardez le nom tel quel pour le confirmer, ou changez-le. Rien n\'est corrigé sans votre motif.',
@@ -88995,6 +88991,8 @@ extension on Traductions {
 			'avantSalle.entree.tu.materiel' => 'Je vérifie ton micro…',
 			'avantSalle.entree.tu.ouverture' => 'Je t\'ouvre la salle…',
 			'avantSalle.entree.tu.connexion' => 'Je te connecte au cours…',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.appareils.cameraAvant' => 'Caméra avant',
 			'avantSalle.appareils.cameraArriere' => 'Caméra arrière',
 			'avantSalle.appareils.hautParleur' => 'Haut-parleur',
@@ -89010,8 +89008,6 @@ extension on Traductions {
 			'avantSalle.conseils.lumiere' => 'Placez la lumière devant vous, pas derrière : l\'enseignant voit votre visage.',
 			'avantSalle.conseils.batterie' => 'Branchez votre appareil, ou vérifiez sa batterie, avant le début du cours.',
 			'avantSalle.conseils.page' => 'Ouvrez votre page avant l\'heure : le cours commence plus vite.',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.conseils.chaqueJour' => 'Réviser un peu chaque jour aide davantage que réviser longtemps en une seule fois.',
 			'avantSalle.conseils.voixHaute' => 'Réciter à voix haute ce que l\'on révise aide à le retenir.',
 			'avantSalle.conseils.deMemoire' => 'Se réciter de mémoire, sans regarder, fait mieux retenir que relire.',
@@ -89022,8 +89018,6 @@ extension on Traductions {
 			'videoSobre.imageNonEnvoyeePartageTutoie' => 'Pour garder une connexion légère, ton image n\'est pas envoyée quand tu montres un document ou le tableau. Touche Caméra pour l\'envoyer de nouveau.',
 			'videoSobre.imageNonEnvoyee' => 'Image non envoyée',
 			'videoSobre.envoyerImage' => 'Envoyer de nouveau votre image',
-			_ => null,
-		} ?? switch (path) {
 			'videoSobre.envoyerImageTutoie' => 'Envoyer de nouveau ton image',
 			'videoSobre.imageARenvoyerTitre' => 'Votre image n\'est pas envoyée',
 			'videoSobre.imageARenvoyer' => 'Touchez Caméra pour envoyer de nouveau votre image.',

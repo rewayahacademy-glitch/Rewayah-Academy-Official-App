@@ -52610,12 +52610,12 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.candidat_hors_nos_enseignants' => 'Not on the teaching team yet',
 			'ge.moteurs.raisons.creneau_en_formation' => 'Time slot still forming: the class is not open yet',
 			'ge.moteurs.raisons.langue_de_secours' => 'In the student\'s backup language',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.remplissage' => 'The class fills up well',
 			'ge.moteurs.raisons.enseignant_attitre' => 'Class with a regular teacher',
 			'ge.moteurs.raisons.classe_sans_enseignant' => 'Class waiting for a teacher',
 			'ge.moteurs.raisons.fratrie_enseignant' => 'A different teacher from the sibling\'s',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.classe_pleine' => 'The class is full',
 			'ge.moteurs.raisons.photo_enfant_manquante' => 'The child\'s photo is missing',
 			'ge.moteurs.raisons.pas_encore_accepte' => 'The request must be accepted first',
@@ -52627,8 +52627,6 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.genre_incompatible' => 'The class\'s gender does not fit',
 			'ge.moteurs.raisons.type_incompatible' => 'The class\'s audience does not fit',
 			'ge.moteurs.raisons.horaire_impossible' => 'Overlaps an already planned session',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_eloigne' => 'Schedule far from the request',
 			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'The schedule gap changes with the season',
 			'ge.moteurs.raisons.horaire_sans_rapport' => 'No schedule in common with the request',
@@ -53126,6 +53124,8 @@ extension on TraductionsEn {
 			'nomsDoubles.questionLien' => ({required Object prenom}) => 'Your relationship with ${prenom}',
 			'nomsDoubles.lienAide' => 'For another relative in your care, choose "Other" and specify the relationship. It appears in the family\'s file.',
 			'nomsDoubles.lienParent' => 'Parent',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.lienGrandParent' => 'Grandparent',
 			'nomsDoubles.lienOncleTante' => 'Uncle or aunt',
 			'nomsDoubles.lienFrereSoeur' => 'Brother or sister',
@@ -53141,8 +53141,6 @@ extension on TraductionsEn {
 			'nomsDoubles.verif.role.student' => 'Student',
 			'nomsDoubles.verif.role.guardian' => 'Account holder',
 			'nomsDoubles.verif.vue.titre' => 'Names to check',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.verif.vue.intro' => 'These names have a repeated word or were not confirmed by the family. Open the file, then confirm the name or correct it: nothing is corrected on its own.',
 			'nomsDoubles.verif.vue.vide' => 'No name to check.',
 			'nomsDoubles.verif.vue.videDetail' => 'Every name has been checked. The next ones will appear here.',
@@ -53153,8 +53151,6 @@ extension on TraductionsEn {
 			'nomsDoubles.verif.vue.identiteMasquee' => 'Identity hidden',
 			'nomsDoubles.verif.dossier.titre' => 'Name to check',
 			'nomsDoubles.verif.dossier.corriger' => 'Correct the name',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.verif.dossier.confirmer' => 'Confirm the name',
 			'nomsDoubles.verif.dossier.titreFeuille' => 'Correct the name',
 			'nomsDoubles.verif.dossier.phrase' => 'Check the spelling with the family. Keep the name as it is to confirm it, or change it. Nothing is corrected without your reason.',
@@ -53642,6 +53638,8 @@ extension on TraductionsEn {
 			'avantSalle.entree.tu.materiel' => 'Checking your microphone…',
 			'avantSalle.entree.tu.ouverture' => 'Opening the room for you…',
 			'avantSalle.entree.tu.connexion' => 'Connecting you to the class…',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.appareils.cameraAvant' => 'Front camera',
 			'avantSalle.appareils.cameraArriere' => 'Rear camera',
 			'avantSalle.appareils.hautParleur' => 'Speaker',
@@ -53657,8 +53655,6 @@ extension on TraductionsEn {
 			'avantSalle.conseils.lumiere' => 'Put the light in front of you, not behind: the teacher sees your face.',
 			'avantSalle.conseils.batterie' => 'Plug in your device, or check its battery, before the class starts.',
 			'avantSalle.conseils.page' => 'Open your page before the time: the class starts sooner.',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.conseils.chaqueJour' => 'Revising a little every day helps more than revising for a long time all at once.',
 			'avantSalle.conseils.voixHaute' => 'Reciting aloud what you revise helps you remember it.',
 			'avantSalle.conseils.deMemoire' => 'Reciting from memory, without looking, helps you remember better than rereading.',
@@ -53669,8 +53665,6 @@ extension on TraductionsEn {
 			'videoSobre.imageNonEnvoyeePartageTutoie' => 'To keep the connection light, your picture is not sent while you show a document or the whiteboard. Tap Camera to send it again.',
 			'videoSobre.imageNonEnvoyee' => 'Picture not sent',
 			'videoSobre.envoyerImage' => 'Send your picture again',
-			_ => null,
-		} ?? switch (path) {
 			'videoSobre.envoyerImageTutoie' => 'Send your picture again',
 			'videoSobre.imageARenvoyerTitre' => 'Your picture is not being sent',
 			'videoSobre.imageARenvoyer' => 'Tap Camera to send your picture again.',

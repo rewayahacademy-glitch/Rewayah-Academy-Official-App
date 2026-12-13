@@ -53790,12 +53790,12 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.candidat_hors_nos_enseignants' => 'ليس ضمن فريق المعلمين بعد',
 			'ge.moteurs.raisons.creneau_en_formation' => 'موعد قيد التكوين: الفصل لم يُفتح بعد',
 			'ge.moteurs.raisons.langue_de_secours' => 'باللغة الاحتياطية للطالب',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.remplissage' => 'الصف يمتلئ جيدًا',
 			'ge.moteurs.raisons.enseignant_attitre' => 'صف له معلّم ثابت',
 			'ge.moteurs.raisons.classe_sans_enseignant' => 'صف بانتظار معلّم',
 			'ge.moteurs.raisons.fratrie_enseignant' => 'معلّم غير معلّم الأخ أو الأخت',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.classe_pleine' => 'الصف ممتلئ',
 			'ge.moteurs.raisons.photo_enfant_manquante' => 'صورة الطفل ناقصة',
 			'ge.moteurs.raisons.pas_encore_accepte' => 'يجب قبول الطلب أولًا',
@@ -53807,8 +53807,6 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.genre_incompatible' => 'نوع الصف لا يناسب',
 			'ge.moteurs.raisons.type_incompatible' => 'فئة الصف لا تناسب',
 			'ge.moteurs.raisons.horaire_impossible' => 'يتزامن مع حصة مقرّرة',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_eloigne' => 'موعد بعيد عن المطلوب',
 			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'فارق الموعد يتغير بحسب الموسم',
 			'ge.moteurs.raisons.horaire_sans_rapport' => 'لا موعد مشترك مع المطلوب',
@@ -54306,6 +54304,8 @@ extension on TraductionsAr {
 			'nomsDoubles.questionLien' => ({required Object prenom}) => 'صلتك بـ ⁨${prenom}⁩',
 			'nomsDoubles.lienAide' => 'لقريب آخر في رعايتك، اختر «أخرى» وحدّد الصلة. تظهر في ملف العائلة.',
 			'nomsDoubles.lienParent' => 'والد أو والدة',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.lienGrandParent' => 'جد أو جدة',
 			'nomsDoubles.lienOncleTante' => 'عم أو عمة أو خال أو خالة',
 			'nomsDoubles.lienFrereSoeur' => 'أخ أو أخت',
@@ -54321,8 +54321,6 @@ extension on TraductionsAr {
 			'nomsDoubles.verif.role.student' => 'طالب',
 			'nomsDoubles.verif.role.guardian' => 'صاحب الحساب',
 			'nomsDoubles.verif.vue.titre' => 'أسماء تحتاج إلى مراجعة',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.verif.vue.intro' => 'في هذه الأسماء كلمة مكررة أو لم تؤكدها العائلة. افتحوا الملف ثم أكدوا الاسم أو صححوه: لا يُصحَّح شيء من تلقاء نفسه.',
 			'nomsDoubles.verif.vue.vide' => 'لا اسم يحتاج إلى مراجعة.',
 			'nomsDoubles.verif.vue.videDetail' => 'روجعت كل الأسماء. ستظهر هنا الأسماء القادمة.',
@@ -54333,8 +54331,6 @@ extension on TraductionsAr {
 			'nomsDoubles.verif.vue.identiteMasquee' => 'الهوية مخفية',
 			'nomsDoubles.verif.dossier.titre' => 'اسم يحتاج إلى مراجعة',
 			'nomsDoubles.verif.dossier.corriger' => 'تصحيح الاسم',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.verif.dossier.confirmer' => 'تأكيد الاسم',
 			'nomsDoubles.verif.dossier.titreFeuille' => 'تصحيح الاسم',
 			'nomsDoubles.verif.dossier.phrase' => 'تحققوا من الكتابة مع العائلة. أبقوا الاسم كما هو لتأكيده، أو غيّروه. لا يُصحَّح شيء دون سبب منكم.',
@@ -54822,6 +54818,8 @@ extension on TraductionsAr {
 			'avantSalle.entree.tu.materiel' => 'أتحقّق من الميكروفون…',
 			'avantSalle.entree.tu.ouverture' => 'أفتح لك القاعة…',
 			'avantSalle.entree.tu.connexion' => 'أصلك بالدرس…',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.appareils.cameraAvant' => 'الكاميرا الأمامية',
 			'avantSalle.appareils.cameraArriere' => 'الكاميرا الخلفية',
 			'avantSalle.appareils.hautParleur' => 'مكبّر الصوت',
@@ -54837,8 +54835,6 @@ extension on TraductionsAr {
 			'avantSalle.conseils.lumiere' => 'اجعل الضوء أمامك لا خلفك: فيرى المعلم وجهك.',
 			'avantSalle.conseils.batterie' => 'صِل جهازك بالشاحن، أو تحقق من بطاريته، قبل بدء الدرس.',
 			'avantSalle.conseils.page' => 'افتح صفحتك قبل الموعد: فيبدأ الدرس أسرع.',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.conseils.chaqueJour' => 'المراجعة القليلة كل يوم أنفع من المراجعة الطويلة مرة واحدة.',
 			'avantSalle.conseils.voixHaute' => 'تلاوة ما تراجعه بصوت مسموع تساعد على حفظه.',
 			'avantSalle.conseils.deMemoire' => 'التسميع من الحفظ دون النظر يثبّت المحفوظ أكثر من إعادة القراءة.',
@@ -54849,8 +54845,6 @@ extension on TraductionsAr {
 			'videoSobre.imageNonEnvoyeePartageTutoie' => 'للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.',
 			'videoSobre.imageNonEnvoyee' => 'الصورة لا تُرسَل',
 			'videoSobre.envoyerImage' => 'أرسل صورتك من جديد',
-			_ => null,
-		} ?? switch (path) {
 			'videoSobre.envoyerImageTutoie' => 'أرسل صورتك من جديد',
 			'videoSobre.imageARenvoyerTitre' => 'صورتك لا تُرسَل',
 			'videoSobre.imageARenvoyer' => 'المس الكاميرا لإرسال صورتك من جديد.',
