@@ -178,7 +178,29 @@ const Set<String> _destinationsAutorisees = <String>{
   // SALLE-2-ENTRETIEN : « Faisons connaissance » du candidat, les
   // candidatures de la direction.
   '/attente/entretien',
+  // GE-NOTIFS (migration 20261210115500, CONTRAT-V1 4.4), alignes le
+  // 13/12/2026 (lot 2, ligne 50 de la carte des consequences) : les pages de
+  // la gestion des eleves, que le serveur admettait et que ce filtre effacait.
+  '/admin',
+  '/admin/inscriptions',
+  '/admin/eleves',
+  '/admin/familles',
+  '/admin/equipe/signalements-contact',
 };
+
+/// GE-NOTIFS (migration 20261210115500, alignee le 13/12/2026, ligne 50) : le
+/// dossier d'une demande d'inscription par sa reference, d'un eleve, d'une
+/// famille ou d'un collaborateur ; les memes formes que la contrainte SQL
+/// `notifications_destination_check`, ni plus larges ni plus etroites.
+final List<RegExp> _destinationsGestionEleves = <RegExp>[
+  RegExp(r'^/admin/inscriptions/[A-Za-z0-9_-]{1,64}$'),
+  RegExp(
+    r'^/admin/(eleves|familles)/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+  ),
+  RegExp(
+    r'^/admin/equipe/collaborateurs/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+  ),
+];
 
 /// La classe d'un eleve du foyer, et son planning : `/tuteur/classes/<uuid>`
 /// ou `/tuteur/classes/<uuid>/planning` (la meme forme que la contrainte SQL).
@@ -214,7 +236,10 @@ bool destinationNotificationAutorisee(String? destination) =>
         _destinationClasse.hasMatch(destination) ||
         _destinationVitrine.hasMatch(destination) ||
         _destinationDemandeCreneau.hasMatch(destination) ||
-        _destinationMessagesDirection.hasMatch(destination));
+        _destinationMessagesDirection.hasMatch(destination) ||
+        _destinationsGestionEleves.any(
+          (RegExp forme) => forme.hasMatch(destination),
+        ));
 
 /// DOSSIER-DIRECTION (PE-C1, migration 20261130965000) : une notification
 /// qui concerne un candidat enseignant (« candidature à examiner », « pièce

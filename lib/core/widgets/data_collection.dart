@@ -1591,25 +1591,35 @@ class _TexteCollection extends StatelessWidget {
         .allMatches(texte)
         .toList();
     if (ids.isEmpty) return false;
-    final TextPainter peintre = TextPainter(
-      text: TextSpan(
-        text: texte,
-        style: DefaultTextStyle.of(context).style.merge(style),
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout(maxWidth: largeur);
-    try {
-      for (final RegExpMatch m in ids) {
-        final int debut = peintre
-            .getLineBoundary(TextPosition(offset: m.start))
-            .end;
-        if (debut < m.end) return true;
-      }
-      return false;
-    } finally {
-      peintre.dispose();
-    }
+    final TextStyle complet = DefaultTextStyle.of(context).style.merge(style);
+    final TextDirection sens = Directionality.of(context);
+    final TextScaler echelle = MediaQuery.textScalerOf(context);
+    // FLUIDITE (lot 2, 13/12/2026) : la reponse est gardee dans le cache des
+    // mesures de texte, comme celles de `TexteSansCoupure` : une cellule deja
+    // mesuree a cette largeur ne recree pas de `TextPainter` a chaque image.
+    final double l = MesuresTexte.arrondie(largeur);
+    return MesuresTexte.lire<bool>(
+      ('identifiant', texte, complet, sens, echelle, l),
+      () {
+        final TextPainter peintre = MesuresTexte.peintre(
+          texte,
+          complet,
+          sens,
+          echelle,
+        )..layout(maxWidth: l);
+        try {
+          for (final RegExpMatch m in ids) {
+            final int debut = peintre
+                .getLineBoundary(TextPosition(offset: m.start))
+                .end;
+            if (debut < m.end) return true;
+          }
+          return false;
+        } finally {
+          peintre.dispose();
+        }
+      },
+    );
   }
 
   @override
