@@ -877,6 +877,47 @@ void main() {
       expect(config.ecritures, isEmpty);
     });
 
+    testWidgets('le refus de valeur du serveur (22023) se dit en une phrase', (
+      WidgetTester tester,
+    ) async {
+      final _Config config = _Config(avecClasses())
+        ..erreurEcriture = Exception(
+          'bornes des classes : groupe.capacite_adulte attend un nombre '
+          'entier de 1 a 1000',
+        );
+      await _monter(tester, config, taille: const Size(1440, 2400));
+      await ouvrir(tester, t.admin.regles.classes.maxAdultes);
+      await tester.tap(find.text(uniteEleves(5)).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.admin.regles.envoyer));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          t.admin.regles.classes.refusValeur(max: sansAncre(uniteEleves(1000))),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('groupe.capacite_adulte'), findsNothing);
+      expect(config.ecritures, isEmpty);
+    });
+
+    testWidgets('un maximum ne depasse pas 1000 (plafond du serveur)', (
+      WidgetTester tester,
+    ) async {
+      final _Config config = _Config(avecClasses());
+      await _monter(tester, config, taille: const Size(1440, 2400));
+      await ouvrir(tester, t.admin.regles.classes.maxEnfants);
+      expect(
+        find.text(
+          t.admin.regles.classes.bornesMaximum(
+            min: sansAncre(uniteEleves(4)),
+            max: sansAncre(uniteEleves(1000)),
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('en arabe, la section a ses textes', (
       WidgetTester tester,
     ) async {

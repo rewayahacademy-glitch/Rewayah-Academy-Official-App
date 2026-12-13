@@ -7005,8 +7005,9 @@
           "other": "{n}\u00a0élèves"
         },
         "bornesMinimum": "De 1 à {max}, le plus petit des maximums. Pour aller au-delà, relevez d'abord les maximums.",
-        "bornesMaximum": "Au moins {min}, le minimum pour ouvrir une classe. Pour descendre plus bas, baissez d'abord le minimum.",
-        "refus": "Le minimum pour ouvrir une classe ne peut pas dépasser le maximum d'une classe\u00a0: un autre réglage a changé entre-temps. Fermez cette fenêtre, puis rouvrez la ligne pour voir les valeurs à jour."
+        "bornesMaximum": "De {min}, le minimum pour ouvrir une classe, à {max}. Pour descendre plus bas, baissez d'abord le minimum.",
+        "refus": "Le minimum pour ouvrir une classe ne peut pas dépasser le maximum d'une classe\u00a0: un autre réglage a changé entre-temps. Fermez cette fenêtre, puis rouvrez la ligne pour voir les valeurs à jour.",
+        "refusValeur": "Le nombre d'élèves doit être un nombre entier de 1 à {max}. Choisissez une autre valeur."
       },
       "entretiensSection": "Entretiens",
       "entretiensIntro": "Les fondateurs se cochent dans les Comptes, vues Direction et Enseignants.",

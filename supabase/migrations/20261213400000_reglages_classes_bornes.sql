@@ -9,7 +9,8 @@
 -- app_config_admin_update (direction active, 20261017100800), journal app_config_history (0001).
 --
 -- Ce fichier ajoute une garde serveur, et rien d'autre : le declencheur app_config_classes_bornes refuse
---   * une valeur qui n'est pas un nombre entier d'au moins 1 (SQLSTATE 22023) ;
+--   * une valeur qui n'est pas un nombre entier de 1 a 1000 (SQLSTATE 22023). 1000 : plafond de garde, bien au-dela de
+--     toute classe (6 en production), pour qu'une valeur geante soit refusee par une phrase et non par un debordement ;
 --   * une ecriture qui rendrait le minimum plus grand qu'un des trois maximums (SQLSTATE 23514).
 -- Le message commence par "bornes des classes : ", que l'ecran reconnait pour dire une phrase vraie.
 -- Un entier ecrit 4.0 est ecrit 4. La cle ne se renomme pas (42501). Les valeurs de production (4 <= 5, 6, 4) passent.
@@ -59,12 +60,12 @@ BEGIN
   END IF;
 
   IF pg_catalog.jsonb_typeof(NEW.value) IS DISTINCT FROM 'number' THEN
-    RAISE EXCEPTION 'bornes des classes : % attend un nombre entier d''au moins 1', NEW.key
+    RAISE EXCEPTION 'bornes des classes : % attend un nombre entier de 1 a 1000', NEW.key
       USING ERRCODE = '22023';
   END IF;
   v_n := (NEW.value #>> '{}')::numeric;
-  IF NOT coalesce(v_n = pg_catalog.trunc(v_n) AND v_n >= 1, false) THEN
-    RAISE EXCEPTION 'bornes des classes : % attend un nombre entier d''au moins 1', NEW.key
+  IF NOT coalesce(v_n = pg_catalog.trunc(v_n) AND v_n BETWEEN 1 AND 1000, false) THEN
+    RAISE EXCEPTION 'bornes des classes : % attend un nombre entier de 1 a 1000', NEW.key
       USING ERRCODE = '22023';
   END IF;
   NEW.value := pg_catalog.to_jsonb(v_n::integer);

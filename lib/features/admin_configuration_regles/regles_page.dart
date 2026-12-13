@@ -459,6 +459,11 @@ class _Corps extends StatelessWidget {
   }
 }
 
+/// Le plafond de garde des maximums d'une classe : le declencheur
+/// `app_config_classes_bornes` refuse au-dela de 1000
+/// (`20261213400000_reglages_classes_bornes.sql`).
+const int _classesPlafond = 1000;
+
 /// « 4 eleves » : un nombre d'eleves, affiche seul (REGLAGES-CLASSES).
 String uniteEleves(int n) =>
     LibellesGroupe.valeurSeule(t.admin.regles.classes.unite(n: n));
@@ -481,11 +486,15 @@ List<Widget> _sectionClasses(
   final int plusPetitMaximum = <int>[
     for (final String cle in clesClassesMaximums) v[cle]!,
   ].reduce((int a, int b) => a < b ? a : b);
+  String e(int n) => sansAncre(uniteEleves(n));
+  // Les deux refus du declencheur, chacun en une phrase : l'ordre (23514)
+  // et la valeur hors de 1 a 1000 (22023).
   String refus(String message) =>
       message.contains('bornes des classes : le minimum')
       ? c.refus
+      : message.contains('bornes des classes : ')
+      ? c.refusValeur(max: e(_classesPlafond))
       : erreurEcriture(message);
-  String e(int n) => sansAncre(uniteEleves(n));
   ConfigLigneEntiere ligne({
     required String titre,
     required String description,
@@ -509,7 +518,10 @@ List<Widget> _sectionClasses(
     erreurEcriture: refus,
     onEcrit: onEcrit,
   );
-  final String aideMaximum = c.bornesMaximum(min: e(minimum));
+  final String aideMaximum = c.bornesMaximum(
+    min: e(minimum),
+    max: e(_classesPlafond),
+  );
   return <Widget>[
     Ecart.vXl,
     Text(
@@ -535,6 +547,7 @@ List<Widget> _sectionClasses(
           description: c.maxEnfantsDetail,
           cle: cleClassesMaxEnfants,
           min: minimum,
+          max: _classesPlafond,
           aide: aideMaximum,
         ),
         ligne(
@@ -542,6 +555,7 @@ List<Widget> _sectionClasses(
           description: c.maxAdultesDetail,
           cle: cleClassesMaxAdultes,
           min: minimum,
+          max: _classesPlafond,
           aide: aideMaximum,
         ),
         ligne(
@@ -549,6 +563,7 @@ List<Widget> _sectionClasses(
           description: c.maxDebutantsDetail,
           cle: cleClassesMaxDebutants,
           min: minimum,
+          max: _classesPlafond,
           aide: aideMaximum,
         ),
       ],

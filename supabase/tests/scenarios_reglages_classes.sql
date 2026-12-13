@@ -4,7 +4,7 @@
 --   2. la direction (admin, en authenticated, sous la RLS de app_config) change le minimum et un maximum
 --      tant que le minimum ne depasse aucun maximum ; 4.0 est ecrit 4 ;
 --   3. refus 23514 : un minimum plus grand qu'un maximum, ou un maximum plus petit que le minimum ;
---   4. refus 22023 : 0, un nombre negatif, un decimal, un texte ;
+--   4. refus 22023 : 0, un nombre negatif, un decimal, un texte, plus de 1000, une valeur geante (3000000000) ;
 --   5. refus 42501 : renommer l'une des cles ;
 --   6. un comptable n'ecrit rien (RLS, inchangee) ; la validation n'est executable par aucun role de l'API ;
 --      le declencheur precede le journal app_config_history.
@@ -119,6 +119,10 @@ SELECT pg_temp.refus($$UPDATE public.app_config SET value = '4.5'::jsonb WHERE k
   '22023', '4d. debutants 4.5 refuse');
 SELECT pg_temp.refus($$UPDATE public.app_config SET value = '"quatre"'::jsonb WHERE key = 'groupe.minimum_lancement'$$,
   '22023', '4e. un texte refuse');
+SELECT pg_temp.refus($$UPDATE public.app_config SET value = '1001'::jsonb WHERE key = 'groupe.capacite_enfant'$$,
+  '22023', '4f. enfants 1001 refuse (plafond de garde 1000)');
+SELECT pg_temp.refus($$UPDATE public.app_config SET value = '3000000000'::jsonb WHERE key = 'groupe.capacite_adulte'$$,
+  '22023', '4g. une valeur geante refusee par une phrase, pas par un debordement');
 
 -- 5. Les cles gardent leur nom.
 SELECT pg_temp.refus($$UPDATE public.app_config SET key = 'groupe.minimum_autre' WHERE key = 'groupe.minimum_lancement'$$,

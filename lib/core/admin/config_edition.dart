@@ -102,8 +102,9 @@ reglagesEntiersProposes = <String, ReglageEntierPropose>{
   'groupe.minimum_lancement': ReglageEntierPropose(proposees: <int>[3, 4]),
   // Les trois maximums d'une classe : 4 (groupe.capacite_debutant,
   // 20261017110800), 5 (groupe.capacite_enfant, 0043), 6
-  // (groupe.capacite_adulte, 0043). Aucun plafond ecrit : seul le minimum
-  // borne par en dessous (20261213400000).
+  // (groupe.capacite_adulte, 0043). Bornes posees par la ligne de l'ecran
+  // (regles_page.dart) : le minimum par en dessous, 1000 par au-dessus
+  // (plafond de garde du declencheur, 20261213400000).
   'groupe.capacite_enfant': ReglageEntierPropose(proposees: <int>[4, 5, 6]),
   'groupe.capacite_adulte': ReglageEntierPropose(proposees: <int>[4, 5, 6]),
   'groupe.capacite_debutant': ReglageEntierPropose(proposees: <int>[4, 5, 6]),

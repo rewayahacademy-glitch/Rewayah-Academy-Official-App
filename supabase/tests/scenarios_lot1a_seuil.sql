@@ -109,6 +109,9 @@ DO $cas$ DECLARE adm uuid; e uuid; i integer; r jsonb; g jsonb; d uuid; BEGIN
   PERFORM pg_temp.verifier(pg_temp.nb_peut_ouvrir() = 1, 'reglage 3 : la notification « peut ouvrir » part a 3');
   PERFORM pg_temp.verifier((pg_temp.file() -> 'reglages' ->> 'seuil_ouverture')::integer = 3, 'reglage 3 : la file le dit');
   PERFORM pg_temp.verifier((public.regles_academie() ->> 'minimum_lancement')::integer = 3, 'regles_academie suit le reglage');
+  -- REGLAGES-CLASSES (20261213400000) : le minimum ne depasse aucun maximum ; les debutants (4) passent a 5 d'abord
+  -- (le cas s'annule par son RAISE final).
+  PERFORM pg_temp.regler('groupe.capacite_debutant', '5'::jsonb);
   PERFORM pg_temp.regler('groupe.minimum_lancement', '5'::jsonb);
   g := pg_temp.par_creneau() -> 'groupes' -> 0;
   PERFORM pg_temp.verifier((g ->> 'seuil')::integer = 5 AND NOT (g ->> 'creer_possible')::boolean, 'reglage 5 : 3 sur 5, pas creable');

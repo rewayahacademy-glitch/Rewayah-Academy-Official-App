@@ -6912,8 +6912,9 @@
           "other": "{n} students"
         },
         "bornesMinimum": "From 1 to {max}, the smallest of the maximums. To go higher, first raise the maximums.",
-        "bornesMaximum": "At least {min}, the minimum to open a class. To go lower, first lower the minimum.",
-        "refus": "The minimum to open a class cannot exceed the maximum of a class: another setting changed in the meantime. Close this window, then reopen the row to see the up-to-date values."
+        "bornesMaximum": "From {min}, the minimum to open a class, to {max}. To go lower, first lower the minimum.",
+        "refus": "The minimum to open a class cannot exceed the maximum of a class: another setting changed in the meantime. Close this window, then reopen the row to see the up-to-date values.",
+        "refusValeur": "The number of students must be a whole number from 1 to {max}. Choose another value."
       },
       "entretiensSection": "Interviews",
       "entretiensIntro": "Founders are ticked in Accounts, Management and Teachers views.",
