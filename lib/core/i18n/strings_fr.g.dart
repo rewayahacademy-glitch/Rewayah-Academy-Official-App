@@ -32097,6 +32097,9 @@ class Traductions$ge$eleves$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$ge$eleves$texte$fr texte = Traductions$ge$eleves$texte$fr.internal(_root);
+	late final Traductions$ge$eleves$vuesListe$fr vuesListe = Traductions$ge$eleves$vuesListe$fr.internal(_root);
+	late final Traductions$ge$eleves$relance$fr relance = Traductions$ge$eleves$relance$fr.internal(_root);
 	late final Traductions$ge$eleves$volet$fr volet = Traductions$ge$eleves$volet$fr.internal(_root);
 	late final Traductions$ge$eleves$identite$fr identite = Traductions$ge$eleves$identite$fr.internal(_root);
 	late final Traductions$ge$eleves$etat$fr etat = Traductions$ge$eleves$etat$fr.internal(_root);
@@ -59116,6 +59119,109 @@ class Traductions$ge$moteurs$raisons$fr {
 	String get fratrie_enseignant_inconnu => 'L\'enseignant de la fratrie n\'est pas connu';
 }
 
+// Path: ge.eleves.texte
+class Traductions$ge$eleves$texte$fr {
+	Traductions$ge$eleves$texte$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Réduire'
+	String get reduire => 'Réduire';
+
+	/// fr: 'Tout lire'
+	String get toutLire => 'Tout lire';
+}
+
+// Path: ge.eleves.vuesListe
+class Traductions$ge$eleves$vuesListe$fr {
+	Traductions$ge$eleves$vuesListe$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Relire mes vues'
+	String get reessayer => 'Relire mes vues';
+
+	/// fr: 'Vos vues n’ont pas pu être lues.'
+	String get echecLecture => 'Vos vues n’ont pas pu être lues.';
+
+	/// fr: 'La vue n’a pas changé : {cause}'
+	String echec({required Object cause}) => 'La vue n’a pas changé : ${cause}';
+
+	/// fr: '{max} vues au plus : retirez-en une d’abord.'
+	String tropDeVues({required Object max}) => '${max} vues au plus : retirez-en une d’abord.';
+
+	/// fr: 'Donnez à la vue un nom de 1 à 60 signes.'
+	String get nomInvalide => 'Donnez à la vue un nom de 1 à 60 signes.';
+
+	/// fr: 'Vue « {nom} » retirée.'
+	String retiree({required Object nom}) => 'Vue « ${nom} » retirée.';
+
+	/// fr: 'Vue « {nom} » remplacée.'
+	String remplacee({required Object nom}) => 'Vue « ${nom} » remplacée.';
+
+	/// fr: 'Vue « {nom} » enregistrée.'
+	String enregistree({required Object nom}) => 'Vue « ${nom} » enregistrée.';
+
+	/// fr: 'Retirer la vue {nom}'
+	String retirer({required Object nom}) => 'Retirer la vue ${nom}';
+
+	/// fr: 'Ouvrir la vue {nom}'
+	String ouvrir({required Object nom}) => 'Ouvrir la vue ${nom}';
+
+	/// fr: 'Enregistrer cette vue'
+	String get enregistrer => 'Enregistrer cette vue';
+
+	/// fr: 'Nom de la vue'
+	String get nom => 'Nom de la vue';
+
+	/// fr: 'Aucune vue enregistrée pour l’instant.'
+	String get vide => 'Aucune vue enregistrée pour l’instant.';
+
+	/// fr: 'Une vue garde l’onglet, les filtres et le tri, jamais la recherche.'
+	String get intro => 'Une vue garde l’onglet, les filtres et le tri, jamais la recherche.';
+
+	/// fr: 'Fermer mes vues'
+	String get fermer => 'Fermer mes vues';
+
+	/// fr: 'Mes vues'
+	String get titre => 'Mes vues';
+
+	/// fr: 'Mes vues'
+	String get bouton => 'Mes vues';
+}
+
+// Path: ge.eleves.relance
+class Traductions$ge$eleves$relance$fr {
+	Traductions$ge$eleves$relance$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$ge$eleves$relance$raison$fr raison = Traductions$ge$eleves$relance$raison$fr.internal(_root);
+
+	/// fr: 'Les horaires ne sont pas partis : {cause}'
+	String echec({required Object cause}) => 'Les horaires ne sont pas partis : ${cause}';
+
+	/// fr: 'Rien n’est parti : {raisons}.'
+	String aucune({required Object raisons}) => 'Rien n’est parti : ${raisons}.';
+
+	/// fr: 'Non envoyés : {n} ({raisons}).'
+	String nonEnvoyes({required Object n, required Object raisons}) => 'Non envoyés : ${n} (${raisons}).';
+
+	/// fr: 'Horaires envoyés. Familles prévenues : {n}.'
+	String fait({required Object n}) => 'Horaires envoyés. Familles prévenues : ${n}.';
+
+	/// fr: 'Horaires envoyés le {date}'
+	String envoyesLe({required Object date}) => 'Horaires envoyés le ${date}';
+
+	/// fr: 'Envoyer les horaires'
+	String get envoyer => 'Envoyer les horaires';
+}
+
 // Path: ge.eleves.volet
 class Traductions$ge$eleves$volet$fr {
 	Traductions$ge$eleves$volet$fr.internal(this._root);
@@ -59282,6 +59388,15 @@ class Traductions$ge$eleves$filtre$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Personne'
+	String get responsableAucun => 'Personne';
+
+	/// fr: 'Toute l’équipe'
+	String get responsableTous => 'Toute l’équipe';
+
+	/// fr: 'Qui s’en occupe'
+	String get responsable => 'Qui s’en occupe';
 
 	/// fr: 'Mes dossiers'
 	String get mesDossiers => 'Mes dossiers';
@@ -59477,6 +59592,7 @@ class Traductions$ge$eleves$dossier$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$ge$eleves$dossier$details$fr details = Traductions$ge$eleves$dossier$details$fr.internal(_root);
 	late final Traductions$ge$eleves$dossier$indisponible$fr indisponible = Traductions$ge$eleves$dossier$indisponible$fr.internal(_root);
 	late final Traductions$ge$eleves$dossier$famille$fr famille = Traductions$ge$eleves$dossier$famille$fr.internal(_root);
 	late final Traductions$ge$eleves$dossier$manque$fr manque = Traductions$ge$eleves$dossier$manque$fr.internal(_root);
@@ -68243,6 +68359,45 @@ class Traductions$ge$antifuite$ligne$types$fr {
 	String get autre => 'Autre contact';
 }
 
+// Path: ge.eleves.relance.raison
+class Traductions$ge$eleves$relance$raison$fr {
+	Traductions$ge$eleves$relance$raison$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'élève introuvable'
+	String get introuvable => 'élève introuvable';
+
+	/// fr: 'plus à placer'
+	String get pasAPlacer => 'plus à placer';
+
+	/// fr: 'aucun adulte joignable dans la famille'
+	String get familleInjoignable => 'aucun adulte joignable dans la famille';
+
+	/// fr: 'déjà envoyés aujourd’hui'
+	String get dejaRelance => 'déjà envoyés aujourd’hui';
+}
+
+// Path: ge.eleves.dossier.details
+class Traductions$ge$eleves$dossier$details$fr {
+	Traductions$ge$eleves$dossier$details$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Masquer les détails'
+	String get masquer => 'Masquer les détails';
+
+	/// fr: 'Afficher les détails'
+	String get afficher => 'Afficher les détails';
+
+	/// fr: 'Détails'
+	String get titre => 'Détails';
+}
+
 // Path: ge.eleves.dossier.indisponible
 class Traductions$ge$eleves$dossier$indisponible$fr {
 	Traductions$ge$eleves$dossier$indisponible$fr.internal(this._root);
@@ -70203,6 +70358,9 @@ class Traductions$ge$eleves$dossier$journal$gestes$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Envoi des horaires ouverts'
+	String get relancerElevesAPlacer => 'Envoi des horaires ouverts';
 
 	/// fr: 'Placement dans une classe'
 	String get placerEleve => 'Placement dans une classe';
@@ -88211,6 +88369,35 @@ extension on Traductions {
 			'ge.moteurs.raisons.meme_enseignant_que_la_fratrie' => 'Le même enseignant que le frère ou la sœur',
 			'ge.moteurs.raisons.enseignant_different_de_la_fratrie' => 'Un autre enseignant que le frère ou la sœur',
 			'ge.moteurs.raisons.fratrie_enseignant_inconnu' => 'L\'enseignant de la fratrie n\'est pas connu',
+			'ge.eleves.texte.reduire' => 'Réduire',
+			'ge.eleves.texte.toutLire' => 'Tout lire',
+			'ge.eleves.vuesListe.reessayer' => 'Relire mes vues',
+			'ge.eleves.vuesListe.echecLecture' => 'Vos vues n’ont pas pu être lues.',
+			'ge.eleves.vuesListe.echec' => ({required Object cause}) => 'La vue n’a pas changé : ${cause}',
+			'ge.eleves.vuesListe.tropDeVues' => ({required Object max}) => '${max} vues au plus : retirez-en une d’abord.',
+			'ge.eleves.vuesListe.nomInvalide' => 'Donnez à la vue un nom de 1 à 60 signes.',
+			'ge.eleves.vuesListe.retiree' => ({required Object nom}) => 'Vue « ${nom} » retirée.',
+			'ge.eleves.vuesListe.remplacee' => ({required Object nom}) => 'Vue « ${nom} » remplacée.',
+			'ge.eleves.vuesListe.enregistree' => ({required Object nom}) => 'Vue « ${nom} » enregistrée.',
+			'ge.eleves.vuesListe.retirer' => ({required Object nom}) => 'Retirer la vue ${nom}',
+			'ge.eleves.vuesListe.ouvrir' => ({required Object nom}) => 'Ouvrir la vue ${nom}',
+			'ge.eleves.vuesListe.enregistrer' => 'Enregistrer cette vue',
+			'ge.eleves.vuesListe.nom' => 'Nom de la vue',
+			'ge.eleves.vuesListe.vide' => 'Aucune vue enregistrée pour l’instant.',
+			'ge.eleves.vuesListe.intro' => 'Une vue garde l’onglet, les filtres et le tri, jamais la recherche.',
+			'ge.eleves.vuesListe.fermer' => 'Fermer mes vues',
+			'ge.eleves.vuesListe.titre' => 'Mes vues',
+			'ge.eleves.vuesListe.bouton' => 'Mes vues',
+			'ge.eleves.relance.raison.introuvable' => 'élève introuvable',
+			'ge.eleves.relance.raison.pasAPlacer' => 'plus à placer',
+			'ge.eleves.relance.raison.familleInjoignable' => 'aucun adulte joignable dans la famille',
+			'ge.eleves.relance.raison.dejaRelance' => 'déjà envoyés aujourd’hui',
+			'ge.eleves.relance.echec' => ({required Object cause}) => 'Les horaires ne sont pas partis : ${cause}',
+			'ge.eleves.relance.aucune' => ({required Object raisons}) => 'Rien n’est parti : ${raisons}.',
+			'ge.eleves.relance.nonEnvoyes' => ({required Object n, required Object raisons}) => 'Non envoyés : ${n} (${raisons}).',
+			'ge.eleves.relance.fait' => ({required Object n}) => 'Horaires envoyés. Familles prévenues : ${n}.',
+			'ge.eleves.relance.envoyesLe' => ({required Object date}) => 'Horaires envoyés le ${date}',
+			'ge.eleves.relance.envoyer' => 'Envoyer les horaires',
 			'ge.eleves.volet.fermer' => 'Fermer l’aperçu',
 			'ge.eleves.volet.ouvrirDossier' => 'Ouvrir le dossier',
 			'ge.eleves.volet.photoEnGrand' => ({required Object deNom}) => 'Voir la photo ${deNom} en grand',
@@ -88255,6 +88442,9 @@ extension on Traductions {
 			'ge.eleves.vue.enPause' => 'En pause ou vacances',
 			'ge.eleves.vue.suspendus' => 'Bloqués',
 			'ge.eleves.vue.partis' => 'Partis',
+			'ge.eleves.filtre.responsableAucun' => 'Personne',
+			'ge.eleves.filtre.responsableTous' => 'Toute l’équipe',
+			'ge.eleves.filtre.responsable' => 'Qui s’en occupe',
 			'ge.eleves.filtre.mesDossiers' => 'Mes dossiers',
 			'ge.eleves.filtre.fuseau' => 'Fuseau à confirmer',
 			'ge.eleves.filtre.suiviTous' => 'Tout le suivi',
@@ -88326,6 +88516,9 @@ extension on Traductions {
 			'ge.eleves.signaux.demandeFamille' => 'Demande de la famille',
 			'ge.eleves.signaux.departPrevu' => 'Départ prévu',
 			'ge.eleves.signaux.inconnu' => 'À vérifier',
+			'ge.eleves.dossier.details.masquer' => 'Masquer les détails',
+			'ge.eleves.dossier.details.afficher' => 'Afficher les détails',
+			'ge.eleves.dossier.details.titre' => 'Détails',
 			'ge.eleves.dossier.indisponible.titre' => 'Phase et placement non disponibles',
 			'ge.eleves.dossier.indisponible.phrase' => 'Le dossier n\'a pas pu être lu en entier : la phase, le placement et le journal manquent. La fiche ci-dessous reste exacte. Rechargez pour réessayer.',
 			'ge.eleves.dossier.indisponible.action' => 'Recharger',
@@ -88405,6 +88598,7 @@ extension on Traductions {
 			'ge.eleves.dossier.journal.refus' => ({required Object phrase}) => 'refusé : ${phrase}',
 			'ge.eleves.dossier.journal.voirPlus' => 'Voir plus',
 			'ge.eleves.dossier.journal.erreurPlus' => 'La suite du journal n\'a pas pu être lue. Réessayez.',
+			'ge.eleves.dossier.journal.gestes.relancerElevesAPlacer' => 'Envoi des horaires ouverts',
 			'ge.eleves.dossier.journal.gestes.placerEleve' => 'Placement dans une classe',
 			'ge.eleves.dossier.journal.gestes.retirerDeClasse' => 'Retrait d\'une classe',
 			'ge.eleves.dossier.journal.gestes.enregistrerDepart' => 'Départ enregistré',
@@ -88640,6 +88834,8 @@ extension on Traductions {
 			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => '${n} élèves, ${actifs} en classe',
 			'ge.familles.elevesCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun élève', one: '${n} élève', other: '${n} élèves', ), 
 			'ge.familles.enClasseCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'aucun en classe', one: '${n} en classe', other: '${n} en classe', ), 
+			_ => null,
+		} ?? switch (path) {
 			'ge.familles.elevesEtClasse' => ({required Object eleves, required Object enClasse}) => '${eleves}, ${enClasse}',
 			'ge.familles.secondAdulte' => 'Second adulte',
 			'ge.familles.dette' => 'Dette',
@@ -88676,8 +88872,6 @@ extension on Traductions {
 			'ge.familles.page.copierCourriel' => 'Copier l’adresse',
 			'ge.familles.page.courrielCopie' => 'E-mail copié.',
 			'ge.familles.page.contactMasque' => 'Contact non visible avec vos droits.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.page.langue' => 'Langue',
 			'ge.familles.page.fuseau' => 'Fuseau horaire',
 			'ge.familles.page.responsable' => 'Responsable du dossier',
@@ -89154,6 +89348,8 @@ extension on Traductions {
 			'guideCandidat.titre' => 'Le guide de l\'enseignant',
 			'guideCandidat.phrase' => 'À lire en premier : la paie, les heures, l\'attente d\'une classe et nos règles. Environ 15 minutes.',
 			'guideCandidat.lu' => 'Lu',
+			_ => null,
+		} ?? switch (path) {
 			'guideCandidat.pasLu' => 'Pas encore lu',
 			'guideCandidat.lire' => 'Lire le guide',
 			'guideCandidat.relire' => 'Relire le guide',
@@ -89190,8 +89386,6 @@ extension on Traductions {
 			'avantSalle.tu.microParlez' => 'Parle : la barre bouge si ton micro t\'entend.',
 			'avantSalle.tu.horsLigne' => 'Tu es hors ligne. La salle ne pourra pas s\'ouvrir sur cet appareil tant que la connexion n\'est pas revenue.',
 			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'Tu peux essayer ta caméra et ton micro. La salle ouvre 5 minutes avant ; la séance commence dans ${duree}.',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.tu.heureInconnue' => 'L\'heure du serveur ne se lit pas pour le moment. Tu peux demander à entrer : la salle te laisse passer si elle est ouverte.',
 			'avantSalle.tu.conseils.calme' => 'Installe-toi dans un endroit calme, loin de la télévision et des bruits de la maison.',
 			'avantSalle.tu.conseils.ecouteurs' => 'Avec des écouteurs, tu entends mieux l\'enseignant, et la classe n\'entend pas d\'écho.',

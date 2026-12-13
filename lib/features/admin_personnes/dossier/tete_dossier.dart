@@ -24,12 +24,14 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/bandeau_attention.dart';
 import '../../../core/widgets/lien_fleche.dart';
+import '../../../core/widgets/pays_enseignant.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../admin_eleves/bloc_nom_a_verifier.dart';
 import '../../admin_eleves/libelles_eleves.dart' show phraseEtat;
 import '../../admin_eleves/noms_a_verifier_ui.dart';
 import '../../foyer/fiche_eleve_page.dart' show SurfaceFiche;
+import '../../suivi_foyer/filtres_historique.dart' show dateCourte;
 import 'fournisseurs_dossier.dart';
 import 'libelles_dossier.dart';
 
@@ -50,6 +52,12 @@ class TeteDossier extends ConsumerWidget {
   /// La phrase d'etat du serveur (LOT 3, ligne 16 : la meme que la liste, le
   /// volet et la famille).
   static const Key clePhrase = ValueKey<String>('dossier-phrase-etat');
+
+  /// Le pays du fuseau de la famille, avec son drapeau (LOT 3B, ligne 12).
+  static const Key clePays = ValueKey<String>('dossier-pays');
+
+  /// « Horaires envoyes le ... » (LOT 3B, lignes 65/72).
+  static const Key cleRelance = ValueKey<String>('dossier-relance');
 
   /// Le bandeau « phase et placement non disponibles ».
   static const Key cleIndisponible = ValueKey<String>('dossier-indisponible');
@@ -97,6 +105,33 @@ class TeteDossier extends ConsumerWidget {
                 Theme.of(context).textTheme.bodyLarge ?? const TextStyle(),
               ),
             ),
+            // LOT 3B (lignes 65/72) : la relance, ecrite sur l'objet.
+            if (d.relanceLe case final DateTime le
+                when d.phase == PhaseEleve.accepteSansClasse) ...<Widget>[
+              Ecart.vXs,
+              Text(
+                t.ge.eleves.relance.envoyesLe(date: dateCourte(le)),
+                key: cleRelance,
+                style: AppPalette.of(context).inkMuted.applyTo(
+                  Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+                ),
+              ),
+            ],
+            // LOT 3B (ligne 12, DECISION-DRAPEAUX) : le pays du fuseau de la
+            // famille, en toutes lettres avec son drapeau, dans ce detail
+            // seulement, et seulement quand le fuseau est confirme : un
+            // fuseau par defaut ne dit pas ou vit la famille.
+            if (d.fuseau case final String fuseau
+                when !d.fuseauAConfirmer) ...<Widget>[
+              Ecart.vSm,
+              PaysEnseignant.duFuseau(
+                key: clePays,
+                fuseau: fuseau,
+                style: AppPalette.of(context).inkMuted.applyTo(
+                  Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+                ),
+              ),
+            ],
             if (d.famille case final MarqueFamille f) ...<Widget>[
               Ecart.vLg,
               _Famille(

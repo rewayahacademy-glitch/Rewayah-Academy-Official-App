@@ -15315,6 +15315,9 @@ class _Traductions$ge$eleves$en extends Traductions$ge$eleves$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$ge$eleves$texte$en texte = _Traductions$ge$eleves$texte$en._(_root);
+	@override late final _Traductions$ge$eleves$vuesListe$en vuesListe = _Traductions$ge$eleves$vuesListe$en._(_root);
+	@override late final _Traductions$ge$eleves$relance$en relance = _Traductions$ge$eleves$relance$en._(_root);
 	@override late final _Traductions$ge$eleves$volet$en volet = _Traductions$ge$eleves$volet$en._(_root);
 	@override late final _Traductions$ge$eleves$identite$en identite = _Traductions$ge$eleves$identite$en._(_root);
 	@override late final _Traductions$ge$eleves$etat$en etat = _Traductions$ge$eleves$etat$en._(_root);
@@ -29114,6 +29117,59 @@ class _Traductions$ge$moteurs$raisons$en extends Traductions$ge$moteurs$raisons$
 	@override String get fratrie_enseignant_inconnu => 'The sibling\'s teacher is unknown';
 }
 
+// Path: ge.eleves.texte
+class _Traductions$ge$eleves$texte$en extends Traductions$ge$eleves$texte$fr {
+	_Traductions$ge$eleves$texte$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get reduire => 'Show less';
+	@override String get toutLire => 'Read all';
+}
+
+// Path: ge.eleves.vuesListe
+class _Traductions$ge$eleves$vuesListe$en extends Traductions$ge$eleves$vuesListe$fr {
+	_Traductions$ge$eleves$vuesListe$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get reessayer => 'Read my views again';
+	@override String get echecLecture => 'Your views could not be read.';
+	@override String echec({required Object cause}) => 'The view did not change: ${cause}';
+	@override String tropDeVues({required Object max}) => '${max} views at most: remove one first.';
+	@override String get nomInvalide => 'Give the view a name of 1 to 60 characters.';
+	@override String retiree({required Object nom}) => 'View “${nom}” removed.';
+	@override String remplacee({required Object nom}) => 'View “${nom}” replaced.';
+	@override String enregistree({required Object nom}) => 'View “${nom}” recorded.';
+	@override String retirer({required Object nom}) => 'Remove the view ${nom}';
+	@override String ouvrir({required Object nom}) => 'Open the view ${nom}';
+	@override String get enregistrer => 'Save this view';
+	@override String get nom => 'View name';
+	@override String get vide => 'No saved view yet.';
+	@override String get intro => 'A view keeps the tab, the filters and the sort order, never the search.';
+	@override String get fermer => 'Close my views';
+	@override String get titre => 'My views';
+	@override String get bouton => 'My views';
+}
+
+// Path: ge.eleves.relance
+class _Traductions$ge$eleves$relance$en extends Traductions$ge$eleves$relance$fr {
+	_Traductions$ge$eleves$relance$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$ge$eleves$relance$raison$en raison = _Traductions$ge$eleves$relance$raison$en._(_root);
+	@override String echec({required Object cause}) => 'The schedules were not sent: ${cause}';
+	@override String aucune({required Object raisons}) => 'Nothing was sent: ${raisons}.';
+	@override String nonEnvoyes({required Object n, required Object raisons}) => 'Not sent: ${n} (${raisons}).';
+	@override String fait({required Object n}) => 'Schedules sent. Families notified: ${n}.';
+	@override String envoyesLe({required Object date}) => 'Schedules sent on ${date}';
+	@override String get envoyer => 'Send the open schedules';
+}
+
 // Path: ge.eleves.volet
 class _Traductions$ge$eleves$volet$en extends Traductions$ge$eleves$volet$fr {
 	_Traductions$ge$eleves$volet$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -29198,6 +29254,9 @@ class _Traductions$ge$eleves$filtre$en extends Traductions$ge$eleves$filtre$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get responsableAucun => 'No one';
+	@override String get responsableTous => 'Whole team';
+	@override String get responsable => 'Who handles it';
 	@override String get mesDossiers => 'My files';
 	@override String get fuseau => 'Time zone to confirm';
 	@override String get suiviTous => 'All follow-up';
@@ -29299,6 +29358,7 @@ class _Traductions$ge$eleves$dossier$en extends Traductions$ge$eleves$dossier$fr
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$ge$eleves$dossier$details$en details = _Traductions$ge$eleves$dossier$details$en._(_root);
 	@override late final _Traductions$ge$eleves$dossier$indisponible$en indisponible = _Traductions$ge$eleves$dossier$indisponible$en._(_root);
 	@override late final _Traductions$ge$eleves$dossier$famille$en famille = _Traductions$ge$eleves$dossier$famille$en._(_root);
 	@override late final _Traductions$ge$eleves$dossier$manque$en manque = _Traductions$ge$eleves$dossier$manque$en._(_root);
@@ -34029,6 +34089,31 @@ class _Traductions$ge$antifuite$ligne$types$en extends Traductions$ge$antifuite$
 	@override String get autre => 'Other contact';
 }
 
+// Path: ge.eleves.relance.raison
+class _Traductions$ge$eleves$relance$raison$en extends Traductions$ge$eleves$relance$raison$fr {
+	_Traductions$ge$eleves$relance$raison$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get introuvable => 'student not found';
+	@override String get pasAPlacer => 'no longer to place';
+	@override String get familleInjoignable => 'no reachable adult in the family';
+	@override String get dejaRelance => 'already sent today';
+}
+
+// Path: ge.eleves.dossier.details
+class _Traductions$ge$eleves$dossier$details$en extends Traductions$ge$eleves$dossier$details$fr {
+	_Traductions$ge$eleves$dossier$details$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get masquer => 'Hide the details';
+	@override String get afficher => 'Show the details';
+	@override String get titre => 'Details';
+}
+
 // Path: ge.eleves.dossier.indisponible
 class _Traductions$ge$eleves$dossier$indisponible$en extends Traductions$ge$eleves$dossier$indisponible$fr {
 	_Traductions$ge$eleves$dossier$indisponible$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -35230,6 +35315,7 @@ class _Traductions$ge$eleves$dossier$journal$gestes$en extends Traductions$ge$el
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get relancerElevesAPlacer => 'Open schedules sent';
 	@override String get placerEleve => 'Placed in a class';
 	@override String get retirerDeClasse => 'Removed from a class';
 	@override String get enregistrerDepart => 'Departure recorded';
@@ -52752,6 +52838,35 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.meme_enseignant_que_la_fratrie' => 'The same teacher as the sibling',
 			'ge.moteurs.raisons.enseignant_different_de_la_fratrie' => 'A different teacher from the sibling',
 			'ge.moteurs.raisons.fratrie_enseignant_inconnu' => 'The sibling\'s teacher is unknown',
+			'ge.eleves.texte.reduire' => 'Show less',
+			'ge.eleves.texte.toutLire' => 'Read all',
+			'ge.eleves.vuesListe.reessayer' => 'Read my views again',
+			'ge.eleves.vuesListe.echecLecture' => 'Your views could not be read.',
+			'ge.eleves.vuesListe.echec' => ({required Object cause}) => 'The view did not change: ${cause}',
+			'ge.eleves.vuesListe.tropDeVues' => ({required Object max}) => '${max} views at most: remove one first.',
+			'ge.eleves.vuesListe.nomInvalide' => 'Give the view a name of 1 to 60 characters.',
+			'ge.eleves.vuesListe.retiree' => ({required Object nom}) => 'View “${nom}” removed.',
+			'ge.eleves.vuesListe.remplacee' => ({required Object nom}) => 'View “${nom}” replaced.',
+			'ge.eleves.vuesListe.enregistree' => ({required Object nom}) => 'View “${nom}” recorded.',
+			'ge.eleves.vuesListe.retirer' => ({required Object nom}) => 'Remove the view ${nom}',
+			'ge.eleves.vuesListe.ouvrir' => ({required Object nom}) => 'Open the view ${nom}',
+			'ge.eleves.vuesListe.enregistrer' => 'Save this view',
+			'ge.eleves.vuesListe.nom' => 'View name',
+			'ge.eleves.vuesListe.vide' => 'No saved view yet.',
+			'ge.eleves.vuesListe.intro' => 'A view keeps the tab, the filters and the sort order, never the search.',
+			'ge.eleves.vuesListe.fermer' => 'Close my views',
+			'ge.eleves.vuesListe.titre' => 'My views',
+			'ge.eleves.vuesListe.bouton' => 'My views',
+			'ge.eleves.relance.raison.introuvable' => 'student not found',
+			'ge.eleves.relance.raison.pasAPlacer' => 'no longer to place',
+			'ge.eleves.relance.raison.familleInjoignable' => 'no reachable adult in the family',
+			'ge.eleves.relance.raison.dejaRelance' => 'already sent today',
+			'ge.eleves.relance.echec' => ({required Object cause}) => 'The schedules were not sent: ${cause}',
+			'ge.eleves.relance.aucune' => ({required Object raisons}) => 'Nothing was sent: ${raisons}.',
+			'ge.eleves.relance.nonEnvoyes' => ({required Object n, required Object raisons}) => 'Not sent: ${n} (${raisons}).',
+			'ge.eleves.relance.fait' => ({required Object n}) => 'Schedules sent. Families notified: ${n}.',
+			'ge.eleves.relance.envoyesLe' => ({required Object date}) => 'Schedules sent on ${date}',
+			'ge.eleves.relance.envoyer' => 'Send the open schedules',
 			'ge.eleves.volet.fermer' => 'Close the preview',
 			'ge.eleves.volet.ouvrirDossier' => 'Open the file',
 			'ge.eleves.volet.photoEnGrand' => ({required Object deNom}) => 'See ${deNom}’s photo full size',
@@ -52796,6 +52911,9 @@ extension on TraductionsEn {
 			'ge.eleves.vue.enPause' => 'On pause or on holiday',
 			'ge.eleves.vue.suspendus' => 'Blocked',
 			'ge.eleves.vue.partis' => 'Left',
+			'ge.eleves.filtre.responsableAucun' => 'No one',
+			'ge.eleves.filtre.responsableTous' => 'Whole team',
+			'ge.eleves.filtre.responsable' => 'Who handles it',
 			'ge.eleves.filtre.mesDossiers' => 'My files',
 			'ge.eleves.filtre.fuseau' => 'Time zone to confirm',
 			'ge.eleves.filtre.suiviTous' => 'All follow-up',
@@ -52867,6 +52985,9 @@ extension on TraductionsEn {
 			'ge.eleves.signaux.demandeFamille' => 'Family request',
 			'ge.eleves.signaux.departPrevu' => 'Departure planned',
 			'ge.eleves.signaux.inconnu' => 'To check',
+			'ge.eleves.dossier.details.masquer' => 'Hide the details',
+			'ge.eleves.dossier.details.afficher' => 'Show the details',
+			'ge.eleves.dossier.details.titre' => 'Details',
 			'ge.eleves.dossier.indisponible.titre' => 'Phase and placement unavailable',
 			'ge.eleves.dossier.indisponible.phrase' => 'The file could not be read in full: phase, placement and journal are missing. The record below is still accurate. Reload to try again.',
 			'ge.eleves.dossier.indisponible.action' => 'Reload',
@@ -52946,6 +53067,7 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.journal.refus' => ({required Object phrase}) => 'refused: ${phrase}',
 			'ge.eleves.dossier.journal.voirPlus' => 'See more',
 			'ge.eleves.dossier.journal.erreurPlus' => 'The rest of the log could not be read. Try again.',
+			'ge.eleves.dossier.journal.gestes.relancerElevesAPlacer' => 'Open schedules sent',
 			'ge.eleves.dossier.journal.gestes.placerEleve' => 'Placed in a class',
 			'ge.eleves.dossier.journal.gestes.retirerDeClasse' => 'Removed from a class',
 			'ge.eleves.dossier.journal.gestes.enregistrerDepart' => 'Departure recorded',
@@ -53181,6 +53303,8 @@ extension on TraductionsEn {
 			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => '${n} students, ${actifs} in a class',
 			'ge.familles.elevesCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No students', one: '${n} student', other: '${n} students', ), 
 			'ge.familles.enClasseCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'none in a class', one: '${n} in a class', other: '${n} in a class', ), 
+			_ => null,
+		} ?? switch (path) {
 			'ge.familles.elevesEtClasse' => ({required Object eleves, required Object enClasse}) => '${eleves}, ${enClasse}',
 			'ge.familles.secondAdulte' => 'Second adult',
 			'ge.familles.dette' => 'Debt',
@@ -53217,8 +53341,6 @@ extension on TraductionsEn {
 			'ge.familles.page.copierCourriel' => 'Copy the address',
 			'ge.familles.page.courrielCopie' => 'E-mail copied.',
 			'ge.familles.page.contactMasque' => 'Contact not visible with your rights.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.page.langue' => 'Language',
 			'ge.familles.page.fuseau' => 'Time zone',
 			'ge.familles.page.responsable' => 'File owner',
@@ -53695,6 +53817,8 @@ extension on TraductionsEn {
 			'guideCandidat.titre' => 'The teacher\'s guide',
 			'guideCandidat.phrase' => 'Read it first: pay, hours, waiting for a class, and our rules. About 15 minutes.',
 			'guideCandidat.lu' => 'Read',
+			_ => null,
+		} ?? switch (path) {
 			'guideCandidat.pasLu' => 'Not read yet',
 			'guideCandidat.lire' => 'Read the guide',
 			'guideCandidat.relire' => 'Read the guide again',
@@ -53731,8 +53855,6 @@ extension on TraductionsEn {
 			'avantSalle.tu.microParlez' => 'Speak: the bar moves if your microphone hears you.',
 			'avantSalle.tu.horsLigne' => 'You are offline. The room cannot open on this device until the connection is back.',
 			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'You can test your camera and microphone. The room opens 5 minutes before; the session starts in ${duree}.',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.tu.heureInconnue' => 'The server time cannot be read right now. You can ask to enter: the room lets you in if it is open.',
 			'avantSalle.tu.conseils.calme' => 'Sit in a quiet place, away from the television and household noise.',
 			'avantSalle.tu.conseils.ecouteurs' => 'With headphones, you hear the teacher better, and the class hears no echo.',

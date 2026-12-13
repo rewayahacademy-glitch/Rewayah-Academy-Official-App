@@ -38,24 +38,38 @@ import 'libelles_eleves.dart';
 
 /// Ouvre le volet d'apercu de [eleve] : a droite sur ordinateur, du bas au
 /// telephone (`AppBottomSheet`, seul point d'entree d'une surface modale).
-Future<void> ouvrirVoletEleve(BuildContext context, LigneEleve eleve) =>
-    AppBottomSheet.ouvrir<void>(
+/// Rend vrai si la personne a quitte le volet vers une autre page (le
+/// dossier, la famille, un geste du dossier).
+Future<bool> ouvrirVoletEleve(
+  BuildContext context,
+  LigneEleve eleve, {
+  ValueChanged<Route<Object?>>? surOuverture,
+}) async =>
+    await AppBottomSheet.ouvrir<bool>(
       context,
       titre: nomComplet(eleve.prenom, eleve.nom),
       libelleFermer: t.ge.eleves.volet.fermer,
       panneauLateral: true,
-      constructeur: (BuildContext _) => VoletEleve(eleve: eleve),
+      constructeur: (BuildContext c) {
+        // LOT 3B : la page garde la route du volet pour le fermer quand
+        // l'adresse perd `?volet=` (retour arriere du navigateur).
+        if (surOuverture != null) {
+          if (ModalRoute.of(c) case final Route<Object?> r) surOuverture(r);
+        }
+        return VoletEleve(eleve: eleve);
+      },
       actions: (BuildContext c) => ActionPrincipale(
         key: VoletEleve.cleOuvrirDossier,
         libelle: t.ge.eleves.volet.ouvrirDossier,
         pleineLargeur: true,
         onPress: () {
           final GoRouter routeur = GoRouter.of(c);
-          Navigator.of(c).pop();
+          Navigator.of(c).pop(true);
           unawaited(routeur.push(RoutesGestionEleves.elevePour(eleve.id)));
         },
       ),
-    );
+    ) ==
+    true;
 
 /// Le contenu du volet.
 class VoletEleve extends ConsumerWidget {
@@ -76,6 +90,9 @@ class VoletEleve extends ConsumerWidget {
 
   /// La cle de la photo (au toucher, en grand).
   static const Key clePhoto = ValueKey<String>('volet-eleve-photo');
+
+  /// La cle de « Horaires envoyes le ... » (LOT 3B).
+  static const Key cleRelance = ValueKey<String>('volet-eleve-relance');
 
   /// La cle de la phrase d'etat.
   static const Key clePhrase = ValueKey<String>('volet-eleve-phrase');
@@ -152,6 +169,16 @@ class VoletEleve extends ConsumerWidget {
           Ecart.vXs,
           Text(k.demandeLe(date: dateCourte(d)), style: texte.bodyMedium),
         ],
+        // LOT 3B (lignes 65/72) : la relance ecrite sur l'objet.
+        if (eleve.relanceLe case final DateTime d
+            when situationDe(eleve) == SituationEleve.aPlacer) ...<Widget>[
+          Ecart.vXs,
+          Text(
+            t.ge.eleves.relance.envoyesLe(date: dateCourte(d)),
+            key: cleRelance,
+            style: texte.bodyMedium,
+          ),
+        ],
         if (eleve.signaux.isNotEmpty) ...<Widget>[
           Ecart.vSm,
           Wrap(
@@ -173,7 +200,7 @@ class VoletEleve extends ConsumerWidget {
             marque: famille,
             onOuvrir: () {
               final GoRouter routeur = GoRouter.of(context);
-              Navigator.of(context).pop();
+              Navigator.of(context).pop(true);
               unawaited(
                 routeur.push(RoutesGestionEleves.famillePour(famille.id)),
               );
@@ -222,7 +249,7 @@ class VoletEleve extends ConsumerWidget {
       libelle: libelle,
       onPress: () {
         final GoRouter routeur = GoRouter.of(context);
-        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
         unawaited(routeur.push(RoutesGestionEleves.elevePour(eleve.id)));
       },
     );

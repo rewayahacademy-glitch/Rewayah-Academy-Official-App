@@ -142,8 +142,13 @@ class BarreSuppressionComptes extends StatelessWidget {
     required this.onSupprimer,
     this.cleBarre,
     this.cleSupprimer,
+    this.operationsAvant = const <Widget>[],
     super.key,
   });
+
+  /// Les autres operations de la selection, avant « Supprimer » (la relance
+  /// des eleves « A placer », LOT 3B) : des `ActionPrincipale` compactes.
+  final List<Widget> operationsAvant;
 
   /// Le nombre de comptes choisis.
   final int nombre;
@@ -176,6 +181,7 @@ class BarreSuppressionComptes extends StatelessWidget {
           : r.retenusPage(n: nombre, p: '$surLaPage'),
       onRelacher: onRelacher,
       operations: <Widget>[
+        ...operationsAvant,
         if (nombre <= plafondSuppressionComptes)
           ActionPrincipale(
             key: cleSupprimer,

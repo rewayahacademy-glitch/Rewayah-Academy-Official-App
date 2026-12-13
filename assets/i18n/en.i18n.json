@@ -20574,6 +20574,43 @@
       }
     },
     "eleves": {
+      "texte": {
+        "reduire": "Show less",
+        "toutLire": "Read all"
+      },
+      "vuesListe": {
+        "reessayer": "Read my views again",
+        "echecLecture": "Your views could not be read.",
+        "echec": "The view did not change: {cause}",
+        "tropDeVues": "{max} views at most: remove one first.",
+        "nomInvalide": "Give the view a name of 1 to 60 characters.",
+        "retiree": "View “{nom}” removed.",
+        "remplacee": "View “{nom}” replaced.",
+        "enregistree": "View “{nom}” recorded.",
+        "retirer": "Remove the view {nom}",
+        "ouvrir": "Open the view {nom}",
+        "enregistrer": "Save this view",
+        "nom": "View name",
+        "vide": "No saved view yet.",
+        "intro": "A view keeps the tab, the filters and the sort order, never the search.",
+        "fermer": "Close my views",
+        "titre": "My views",
+        "bouton": "My views"
+      },
+      "relance": {
+        "raison": {
+          "introuvable": "student not found",
+          "pasAPlacer": "no longer to place",
+          "familleInjoignable": "no reachable adult in the family",
+          "dejaRelance": "already sent today"
+        },
+        "echec": "The schedules were not sent: {cause}",
+        "aucune": "Nothing was sent: {raisons}.",
+        "nonEnvoyes": "Not sent: {n} ({raisons}).",
+        "fait": "Schedules sent. Families notified: {n}.",
+        "envoyesLe": "Schedules sent on {date}",
+        "envoyer": "Send the open schedules"
+      },
       "volet": {
         "fermer": "Close the preview",
         "ouvrirDossier": "Open the file",
@@ -20627,6 +20664,9 @@
         "partis": "Left"
       },
       "filtre": {
+        "responsableAucun": "No one",
+        "responsableTous": "Whole team",
+        "responsable": "Who handles it",
         "mesDossiers": "My files",
         "fuseau": "Time zone to confirm",
         "suiviTous": "All follow-up",
@@ -20716,6 +20756,11 @@
         "inconnu": "To check"
       },
       "dossier": {
+        "details": {
+          "masquer": "Hide the details",
+          "afficher": "Show the details",
+          "titre": "Details"
+        },
         "indisponible": {
           "titre": "Phase and placement unavailable",
           "phrase": "The file could not be read in full: phase, placement and journal are missing. The record below is still accurate. Reload to try again.",
@@ -20813,6 +20858,7 @@
           "voirPlus": "See more",
           "erreurPlus": "The rest of the log could not be read. Try again.",
           "gestes": {
+            "relancerElevesAPlacer": "Open schedules sent",
             "placerEleve": "Placed in a class",
             "retirerDeClasse": "Removed from a class",
             "enregistrerDepart": "Departure recorded",

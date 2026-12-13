@@ -4,7 +4,47 @@ Branche `claude/lot3-eleves-1214`. Plan maître §2 ; inventaire `INVENTAIRE-ACT
 18, 20 à 24, 49, 65, 72, 73, 80, 84, 86, 90. Migration `20261213420000_lot3_eleves_situations.sql`, **non installée en
 production** (le pilote l'installe après fusion). Rien n'est prouvé en production.
 
-## Ce qui est faux, non prouvé ou pas fait
+## LOT 3B (13/12/2026), branche `claude/lot3b-eleves-1214`, empilée sur `claude/lot3-eleves-1214`
+
+Migration `20261213430000_lot3b_eleves_relance_vues.sql` (après `20261213420000`), **non installée en production** ;
+scénario `supabase/tests/scenarios_lot3b_eleves.sql` (R1 à R5, verts sur Postgres local), non nommé dans
+`.github/workflows/ci.yml` (zone interdite). Rien n'est prouvé en production.
+
+### Ce qui reste faux, non prouvé ou pas fait après LOT 3B
+
+1. **Rien n'est prouvé par le directeur en production** ; la migration n'est pas installée.
+2. **Ligne 86** : « Qui s'en occupe » est un **filtre** (menu de l'en-tête) et une phrase du volet, **pas une colonne** :
+   une colonne de plus faisait tomber la liste à 9 lignes entières à 1280 et 1366 (règle des 10 lignes). Les
+   responsables proposés sont ceux des lignes déjà chargées, plus « Personne » (pas de liste de l'équipe dans ce
+   menu).
+3. **Ligne 90** : aucune page supprimée. Le seul double encore vivant de la zone élèves dans l'inventaire des
+   surcouches, `/admin/personnes/comptes?filtre=echus`, est redirigé vers `/admin/familles?signal=acces_echu`. La page des
+   reprises (`/admin/reprises`) est gardée : la liste des familles ne rend pas l'identifiant du foyer dont la reprise a
+   besoin. `ComptesPage` reste pour les vues de l'équipe.
+4. **Ligne 49** : la recherche générale de la direction lit désormais la même source que la liste (`lister_eleves` :
+   nom, e-mail, matricule, téléphone avec `eleves.voir_contact`) ; l'arbitrage (b) du 08/11 (recherche de la direction
+   par nom seulement dans la démonstration) est remplacé en production, la démonstration ne change pas.
+5. Le scénario `scenarios_ge_socle.sql` échoue sur « S1 : classes.mixite_enfants doit etre vrai (MIX-ACTIVER) » aussi
+   sans cette migration (rejeu de `main`) : défaut antérieur, à traiter hors de ce lot.
+
+### Ce qui est fait dans LOT 3B (présent dans le code, testé localement)
+
+| Ligne | Quoi | Où | Test |
+| :--- | :--- | :--- | :--- |
+| 12 | Pays et drapeau dans le dossier seulement si le fuseau est confirmé (`fuseau`, `fuseauAConfirmer` rendus par `dossier_eleve`) | `tete_dossier.dart` | `LOT 3B : dossier` |
+| 13 | « Détails » (identité, admission) fermé par défaut, bouton « Afficher les détails » / « Masquer les détails » | `fiche_eleve_direction_page.dart` | idem, `fiche_eleve_direction_test.dart` |
+| 14 | « Tout lire » / « Réduire » sous les notes et signalements longs (3 lignes) | `texte_tout_lire.dart` | idem |
+| 49 | Recherche générale de la direction : nom, e-mail, matricule, téléphone selon capacité | `moteur_personnes.dart` | `livraison_production_test.dart` |
+| 65, 72 | « Envoyer les horaires » : geste de groupe sur les élèves « À placer » choisis (50 au plus), jamais à l'ouverture ; « Horaires envoyés le … » sur la ligne, le volet et le dossier ; refus un par un dans l'avis | `relancer_eleves_a_placer`, `eleves_page.dart` | `eleves_lot3b_test.dart`, scénario R1-R3 |
+| 86 | Filtre « Qui s'en occupe » ; « Mes vues » : enregistrer l'onglet, les filtres et le tri (jamais la recherche), ouvrir, retirer | `ge_vues_liste`, `eleves_page.dart` | idem, scénario R4-R5 |
+| 90 | `/admin/personnes/comptes?filtre=echus` redirigé | `app_router.dart` | `test/router/menage_redirections_test.dart` |
+| volet | Toucher une ligne écrit `?volet=<id>` ; fermer le volet le retire ; le retour arrière le ferme | `eleves_page.dart` | `eleves_lot3b_test.dart` |
+
+Captures : `docs/current/captures/E2E/LOT3-ELEVES/lot3b_*` (390, 1280, 1440).
+
+## LOT 3 (première branche) : ce qui était faux, non prouvé ou pas fait
+
+Les points 2 à 9 ci-dessous sont repris par LOT 3B (voir plus haut), sauf ce qui y reste ouvert.
 
 1. **Rien n'est prouvé par le directeur en production.** Tests locaux et Postgres nu seulement.
 2. **Ligne 12, à moitié** : le pays est écrit en toutes lettres dans la ligne d'identité et l'heure chez la famille

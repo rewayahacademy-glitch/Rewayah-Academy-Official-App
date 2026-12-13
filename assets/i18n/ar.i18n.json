@@ -21641,6 +21641,43 @@
       }
     },
     "eleves": {
+      "texte": {
+        "reduire": "عرض أقل",
+        "toutLire": "قراءة الكل"
+      },
+      "vuesListe": {
+        "reessayer": "إعادة قراءة عروضي",
+        "echecLecture": "تعذرت قراءة عروضك.",
+        "echec": "لم يتغير العرض: ⁨{cause}⁩",
+        "tropDeVues": "الحد الأقصى ⁨{max}⁩: أزل عرضًا أولًا.",
+        "nomInvalide": "اكتب للعرض اسمًا من 1 إلى 60 حرفًا.",
+        "retiree": "أُزيل العرض ⁨{nom}⁩.",
+        "remplacee": "استُبدل العرض ⁨{nom}⁩.",
+        "enregistree": "أُضيف العرض ⁨{nom}⁩.",
+        "retirer": "إزالة العرض ⁨{nom}⁩",
+        "ouvrir": "فتح العرض ⁨{nom}⁩",
+        "enregistrer": "تسجيل هذا العرض",
+        "nom": "اسم العرض",
+        "vide": "لا يوجد عرض مسجّل بعد.",
+        "intro": "يحتفظ العرض بالتبويب والمرشحات والترتيب، دون البحث.",
+        "fermer": "إغلاق عروضي",
+        "titre": "عروضي",
+        "bouton": "عروضي"
+      },
+      "relance": {
+        "raison": {
+          "introuvable": "الطالب غير موجود",
+          "pasAPlacer": "لم يعد بانتظار التسكين",
+          "familleInjoignable": "لا يوجد في العائلة بالغ يمكن إبلاغه",
+          "dejaRelance": "أُرسلت اليوم من قبل"
+        },
+        "echec": "لم تُرسل المواعيد: ⁨{cause}⁩",
+        "aucune": "لم يُرسل شيء: ⁨{raisons}⁩.",
+        "nonEnvoyes": "لم تُرسل: ⁨{n}⁩ (⁨{raisons}⁩).",
+        "fait": "أُرسلت المواعيد. الأسر التي أُبلغت: ⁨{n}⁩.",
+        "envoyesLe": "أُرسلت المواعيد في ⁨{date}⁩",
+        "envoyer": "إرسال المواعيد المتاحة"
+      },
       "volet": {
         "fermer": "إغلاق المعاينة",
         "ouvrirDossier": "فتح الملف",
@@ -21694,6 +21731,9 @@
         "partis": "غادروا"
       },
       "filtre": {
+        "responsableAucun": "لا أحد",
+        "responsableTous": "كل الفريق",
+        "responsable": "من يتابع",
         "mesDossiers": "ملفاتي",
         "fuseau": "منطقة زمنية للتأكيد",
         "suiviTous": "كل المتابعة",
@@ -21791,6 +21831,11 @@
         "inconnu": "للتحقق"
       },
       "dossier": {
+        "details": {
+          "masquer": "إخفاء التفاصيل",
+          "afficher": "عرض التفاصيل",
+          "titre": "التفاصيل"
+        },
         "indisponible": {
           "titre": "المرحلة والإدراج غير متاحين",
           "phrase": "تعذّرت قراءة الملف كاملًا: المرحلة والإدراج والسجل غير متاحة. البطاقة أدناه صحيحة. أعيدوا التحميل للمحاولة.",
@@ -21891,6 +21936,7 @@
           "voirPlus": "عرض المزيد",
           "erreurPlus": "تعذّرت قراءة بقية السجل. حاولوا من جديد.",
           "gestes": {
+            "relancerElevesAPlacer": "إرسال المواعيد المتاحة",
             "placerEleve": "إدراج في حلقة",
             "retirerDeClasse": "إخراج من حلقة",
             "enregistrerDepart": "تسجيل مغادرة",

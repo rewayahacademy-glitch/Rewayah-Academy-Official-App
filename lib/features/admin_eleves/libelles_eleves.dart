@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
+import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/pays_du_fuseau.dart';
 import '../../core/i18n/pays_iso.dart';
@@ -285,3 +286,30 @@ String ligneIdentite(LigneEleve e, {DateTime? maintenant}) => <String?>[
   nomLangueConnu(e.langue),
   if (!e.fuseauAConfirmer) paysEnLettres(e.fuseau),
 ].whereType<String>().join(' · ');
+
+/// La raison d'une relance qui n'est pas partie (LOT 3B, lignes 65/72).
+String raisonRelance(String code) => switch (code) {
+  'deja_relance' => t.ge.eleves.relance.raison.dejaRelance,
+  'famille_injoignable' => t.ge.eleves.relance.raison.familleInjoignable,
+  'pas_a_placer' => t.ge.eleves.relance.raison.pasAPlacer,
+  _ => t.ge.eleves.relance.raison.introuvable,
+};
+
+/// L'avis d'une relance « Envoyer les horaires » : combien de familles sont
+/// prevenues, et pourquoi les autres ne le sont pas (une raison une fois).
+String phraseRelance(ReponseGeste r) {
+  final int faites = (r.donnees['relances'] as num?)?.toInt() ?? 0;
+  final List<String> codes = <String>[
+    for (final Object? x in (r.donnees['refus'] as List?) ?? const <Object?>[])
+      if (x is Map && x['code'] is String) x['code'] as String,
+  ];
+  final String raisons = <String>{
+    for (final String c in codes) raisonRelance(c),
+  }.join(', ');
+  final k = t.ge.eleves.relance;
+  if (faites == 0) return k.aucune(raisons: raisons);
+  final String fait = k.fait(n: '$faites');
+  return codes.isEmpty
+      ? fait
+      : '$fait ${k.nonEnvoyes(n: '${codes.length}', raisons: raisons)}';
+}

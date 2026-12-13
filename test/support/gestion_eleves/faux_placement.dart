@@ -26,6 +26,10 @@ class FauxPlacement implements PortPlacement {
   /// Le reglage de mixite.
   bool mixite = false;
 
+  /// La reponse de `relancer_eleves_a_placer` (LOT 3B) ; nulle : toutes les
+  /// familles sont prevenues.
+  ReponseGeste? reponseRelance;
+
   ReponseGeste _fait(String geste, Map<String, Object?> params) {
     gestes.add((geste: geste, params: params));
     if (erreurGeste != null) throw erreurGeste!;
@@ -166,5 +170,28 @@ class FauxPlacement implements PortPlacement {
       code: r.code,
       donnees: <String, Object?>{'sansDisponibilite': sansDisponibilite},
     );
+  }
+
+  @override
+  Future<ReponseGeste> relancerAPlacer(
+    List<String> eleves, {
+    required String cle,
+    String? motif,
+  }) async {
+    _fait('relancerAPlacer', <String, Object?>{
+      'eleves': eleves,
+      'motif': motif,
+      'cle': cle,
+    });
+    return reponseRelance ??
+        ReponseGeste(
+          ok: true,
+          code: 'fait',
+          params: <String, Object?>{'n': eleves.length},
+          donnees: <String, Object?>{
+            'relances': eleves.length,
+            'refus': const <Object?>[],
+          },
+        );
   }
 }

@@ -20562,6 +20562,43 @@
       }
     },
     "eleves": {
+      "texte": {
+        "reduire": "Réduire",
+        "toutLire": "Tout lire"
+      },
+      "vuesListe": {
+        "reessayer": "Relire mes vues",
+        "echecLecture": "Vos vues n’ont pas pu être lues.",
+        "echec": "La vue n’a pas changé\u00a0: {cause}",
+        "tropDeVues": "{max} vues au plus\u00a0: retirez-en une d’abord.",
+        "nomInvalide": "Donnez à la vue un nom de 1 à 60 signes.",
+        "retiree": "Vue «\u00a0{nom}\u00a0» retirée.",
+        "remplacee": "Vue «\u00a0{nom}\u00a0» remplacée.",
+        "enregistree": "Vue «\u00a0{nom}\u00a0» enregistrée.",
+        "retirer": "Retirer la vue {nom}",
+        "ouvrir": "Ouvrir la vue {nom}",
+        "enregistrer": "Enregistrer cette vue",
+        "nom": "Nom de la vue",
+        "vide": "Aucune vue enregistrée pour l’instant.",
+        "intro": "Une vue garde l’onglet, les filtres et le tri, jamais la recherche.",
+        "fermer": "Fermer mes vues",
+        "titre": "Mes vues",
+        "bouton": "Mes vues"
+      },
+      "relance": {
+        "raison": {
+          "introuvable": "élève introuvable",
+          "pasAPlacer": "plus à placer",
+          "familleInjoignable": "aucun adulte joignable dans la famille",
+          "dejaRelance": "déjà envoyés aujourd’hui"
+        },
+        "echec": "Les horaires ne sont pas partis\u00a0: {cause}",
+        "aucune": "Rien n’est parti\u00a0: {raisons}.",
+        "nonEnvoyes": "Non envoyés\u00a0: {n} ({raisons}).",
+        "fait": "Horaires envoyés. Familles prévenues\u00a0: {n}.",
+        "envoyesLe": "Horaires envoyés le {date}",
+        "envoyer": "Envoyer les horaires"
+      },
       "volet": {
         "fermer": "Fermer l’aperçu",
         "ouvrirDossier": "Ouvrir le dossier",
@@ -20615,6 +20652,9 @@
         "partis": "Partis"
       },
       "filtre": {
+        "responsableAucun": "Personne",
+        "responsableTous": "Toute l’équipe",
+        "responsable": "Qui s’en occupe",
         "mesDossiers": "Mes dossiers",
         "fuseau": "Fuseau à confirmer",
         "suiviTous": "Tout le suivi",
@@ -20704,6 +20744,11 @@
         "inconnu": "À vérifier"
       },
       "dossier": {
+        "details": {
+          "masquer": "Masquer les détails",
+          "afficher": "Afficher les détails",
+          "titre": "Détails"
+        },
         "indisponible": {
           "titre": "Phase et placement non disponibles",
           "phrase": "Le dossier n'a pas pu être lu en entier : la phase, le placement et le journal manquent. La fiche ci-dessous reste exacte. Rechargez pour réessayer.",
@@ -20801,6 +20846,7 @@
           "voirPlus": "Voir plus",
           "erreurPlus": "La suite du journal n'a pas pu être lue. Réessayez.",
           "gestes": {
+            "relancerElevesAPlacer": "Envoi des horaires ouverts",
             "placerEleve": "Placement dans une classe",
             "retirerDeClasse": "Retrait d'une classe",
             "enregistrerDepart": "Départ enregistré",

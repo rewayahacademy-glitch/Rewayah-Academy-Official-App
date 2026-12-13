@@ -15891,6 +15891,9 @@ class _Traductions$ge$eleves$ar extends Traductions$ge$eleves$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$ge$eleves$texte$ar texte = _Traductions$ge$eleves$texte$ar._(_root);
+	@override late final _Traductions$ge$eleves$vuesListe$ar vuesListe = _Traductions$ge$eleves$vuesListe$ar._(_root);
+	@override late final _Traductions$ge$eleves$relance$ar relance = _Traductions$ge$eleves$relance$ar._(_root);
 	@override late final _Traductions$ge$eleves$volet$ar volet = _Traductions$ge$eleves$volet$ar._(_root);
 	@override late final _Traductions$ge$eleves$identite$ar identite = _Traductions$ge$eleves$identite$ar._(_root);
 	@override late final _Traductions$ge$eleves$etat$ar etat = _Traductions$ge$eleves$etat$ar._(_root);
@@ -30235,6 +30238,59 @@ class _Traductions$ge$moteurs$raisons$ar extends Traductions$ge$moteurs$raisons$
 	@override String get fratrie_enseignant_inconnu => 'معلّم الأخ أو الأخت غير معروف';
 }
 
+// Path: ge.eleves.texte
+class _Traductions$ge$eleves$texte$ar extends Traductions$ge$eleves$texte$fr {
+	_Traductions$ge$eleves$texte$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get reduire => 'عرض أقل';
+	@override String get toutLire => 'قراءة الكل';
+}
+
+// Path: ge.eleves.vuesListe
+class _Traductions$ge$eleves$vuesListe$ar extends Traductions$ge$eleves$vuesListe$fr {
+	_Traductions$ge$eleves$vuesListe$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get reessayer => 'إعادة قراءة عروضي';
+	@override String get echecLecture => 'تعذرت قراءة عروضك.';
+	@override String echec({required Object cause}) => 'لم يتغير العرض: ⁨${cause}⁩';
+	@override String tropDeVues({required Object max}) => 'الحد الأقصى ⁨${max}⁩: أزل عرضًا أولًا.';
+	@override String get nomInvalide => 'اكتب للعرض اسمًا من 1 إلى 60 حرفًا.';
+	@override String retiree({required Object nom}) => 'أُزيل العرض ⁨${nom}⁩.';
+	@override String remplacee({required Object nom}) => 'استُبدل العرض ⁨${nom}⁩.';
+	@override String enregistree({required Object nom}) => 'أُضيف العرض ⁨${nom}⁩.';
+	@override String retirer({required Object nom}) => 'إزالة العرض ⁨${nom}⁩';
+	@override String ouvrir({required Object nom}) => 'فتح العرض ⁨${nom}⁩';
+	@override String get enregistrer => 'تسجيل هذا العرض';
+	@override String get nom => 'اسم العرض';
+	@override String get vide => 'لا يوجد عرض مسجّل بعد.';
+	@override String get intro => 'يحتفظ العرض بالتبويب والمرشحات والترتيب، دون البحث.';
+	@override String get fermer => 'إغلاق عروضي';
+	@override String get titre => 'عروضي';
+	@override String get bouton => 'عروضي';
+}
+
+// Path: ge.eleves.relance
+class _Traductions$ge$eleves$relance$ar extends Traductions$ge$eleves$relance$fr {
+	_Traductions$ge$eleves$relance$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$ge$eleves$relance$raison$ar raison = _Traductions$ge$eleves$relance$raison$ar._(_root);
+	@override String echec({required Object cause}) => 'لم تُرسل المواعيد: ⁨${cause}⁩';
+	@override String aucune({required Object raisons}) => 'لم يُرسل شيء: ⁨${raisons}⁩.';
+	@override String nonEnvoyes({required Object n, required Object raisons}) => 'لم تُرسل: ⁨${n}⁩ (⁨${raisons}⁩).';
+	@override String fait({required Object n}) => 'أُرسلت المواعيد. الأسر التي أُبلغت: ⁨${n}⁩.';
+	@override String envoyesLe({required Object date}) => 'أُرسلت المواعيد في ⁨${date}⁩';
+	@override String get envoyer => 'إرسال المواعيد المتاحة';
+}
+
 // Path: ge.eleves.volet
 class _Traductions$ge$eleves$volet$ar extends Traductions$ge$eleves$volet$fr {
 	_Traductions$ge$eleves$volet$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -30319,6 +30375,9 @@ class _Traductions$ge$eleves$filtre$ar extends Traductions$ge$eleves$filtre$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get responsableAucun => 'لا أحد';
+	@override String get responsableTous => 'كل الفريق';
+	@override String get responsable => 'من يتابع';
 	@override String get mesDossiers => 'ملفاتي';
 	@override String get fuseau => 'منطقة زمنية للتأكيد';
 	@override String get suiviTous => 'كل المتابعة';
@@ -30420,6 +30479,7 @@ class _Traductions$ge$eleves$dossier$ar extends Traductions$ge$eleves$dossier$fr
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$ge$eleves$dossier$details$ar details = _Traductions$ge$eleves$dossier$details$ar._(_root);
 	@override late final _Traductions$ge$eleves$dossier$indisponible$ar indisponible = _Traductions$ge$eleves$dossier$indisponible$ar._(_root);
 	@override late final _Traductions$ge$eleves$dossier$famille$ar famille = _Traductions$ge$eleves$dossier$famille$ar._(_root);
 	@override late final _Traductions$ge$eleves$dossier$manque$ar manque = _Traductions$ge$eleves$dossier$manque$ar._(_root);
@@ -35194,6 +35254,31 @@ class _Traductions$ge$antifuite$ligne$types$ar extends Traductions$ge$antifuite$
 	@override String get autre => 'بيانات تواصل أخرى';
 }
 
+// Path: ge.eleves.relance.raison
+class _Traductions$ge$eleves$relance$raison$ar extends Traductions$ge$eleves$relance$raison$fr {
+	_Traductions$ge$eleves$relance$raison$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get introuvable => 'الطالب غير موجود';
+	@override String get pasAPlacer => 'لم يعد بانتظار التسكين';
+	@override String get familleInjoignable => 'لا يوجد في العائلة بالغ يمكن إبلاغه';
+	@override String get dejaRelance => 'أُرسلت اليوم من قبل';
+}
+
+// Path: ge.eleves.dossier.details
+class _Traductions$ge$eleves$dossier$details$ar extends Traductions$ge$eleves$dossier$details$fr {
+	_Traductions$ge$eleves$dossier$details$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get masquer => 'إخفاء التفاصيل';
+	@override String get afficher => 'عرض التفاصيل';
+	@override String get titre => 'التفاصيل';
+}
+
 // Path: ge.eleves.dossier.indisponible
 class _Traductions$ge$eleves$dossier$indisponible$ar extends Traductions$ge$eleves$dossier$indisponible$fr {
 	_Traductions$ge$eleves$dossier$indisponible$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -36410,6 +36495,7 @@ class _Traductions$ge$eleves$dossier$journal$gestes$ar extends Traductions$ge$el
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get relancerElevesAPlacer => 'إرسال المواعيد المتاحة';
 	@override String get placerEleve => 'إدراج في حلقة';
 	@override String get retirerDeClasse => 'إخراج من حلقة';
 	@override String get enregistrerDepart => 'تسجيل مغادرة';
@@ -53932,6 +54018,35 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.meme_enseignant_que_la_fratrie' => 'المعلّم نفسه الذي يدرّس الأخ أو الأخت',
 			'ge.moteurs.raisons.enseignant_different_de_la_fratrie' => 'معلّم غير معلّم الأخ أو الأخت',
 			'ge.moteurs.raisons.fratrie_enseignant_inconnu' => 'معلّم الأخ أو الأخت غير معروف',
+			'ge.eleves.texte.reduire' => 'عرض أقل',
+			'ge.eleves.texte.toutLire' => 'قراءة الكل',
+			'ge.eleves.vuesListe.reessayer' => 'إعادة قراءة عروضي',
+			'ge.eleves.vuesListe.echecLecture' => 'تعذرت قراءة عروضك.',
+			'ge.eleves.vuesListe.echec' => ({required Object cause}) => 'لم يتغير العرض: ⁨${cause}⁩',
+			'ge.eleves.vuesListe.tropDeVues' => ({required Object max}) => 'الحد الأقصى ⁨${max}⁩: أزل عرضًا أولًا.',
+			'ge.eleves.vuesListe.nomInvalide' => 'اكتب للعرض اسمًا من 1 إلى 60 حرفًا.',
+			'ge.eleves.vuesListe.retiree' => ({required Object nom}) => 'أُزيل العرض ⁨${nom}⁩.',
+			'ge.eleves.vuesListe.remplacee' => ({required Object nom}) => 'استُبدل العرض ⁨${nom}⁩.',
+			'ge.eleves.vuesListe.enregistree' => ({required Object nom}) => 'أُضيف العرض ⁨${nom}⁩.',
+			'ge.eleves.vuesListe.retirer' => ({required Object nom}) => 'إزالة العرض ⁨${nom}⁩',
+			'ge.eleves.vuesListe.ouvrir' => ({required Object nom}) => 'فتح العرض ⁨${nom}⁩',
+			'ge.eleves.vuesListe.enregistrer' => 'تسجيل هذا العرض',
+			'ge.eleves.vuesListe.nom' => 'اسم العرض',
+			'ge.eleves.vuesListe.vide' => 'لا يوجد عرض مسجّل بعد.',
+			'ge.eleves.vuesListe.intro' => 'يحتفظ العرض بالتبويب والمرشحات والترتيب، دون البحث.',
+			'ge.eleves.vuesListe.fermer' => 'إغلاق عروضي',
+			'ge.eleves.vuesListe.titre' => 'عروضي',
+			'ge.eleves.vuesListe.bouton' => 'عروضي',
+			'ge.eleves.relance.raison.introuvable' => 'الطالب غير موجود',
+			'ge.eleves.relance.raison.pasAPlacer' => 'لم يعد بانتظار التسكين',
+			'ge.eleves.relance.raison.familleInjoignable' => 'لا يوجد في العائلة بالغ يمكن إبلاغه',
+			'ge.eleves.relance.raison.dejaRelance' => 'أُرسلت اليوم من قبل',
+			'ge.eleves.relance.echec' => ({required Object cause}) => 'لم تُرسل المواعيد: ⁨${cause}⁩',
+			'ge.eleves.relance.aucune' => ({required Object raisons}) => 'لم يُرسل شيء: ⁨${raisons}⁩.',
+			'ge.eleves.relance.nonEnvoyes' => ({required Object n, required Object raisons}) => 'لم تُرسل: ⁨${n}⁩ (⁨${raisons}⁩).',
+			'ge.eleves.relance.fait' => ({required Object n}) => 'أُرسلت المواعيد. الأسر التي أُبلغت: ⁨${n}⁩.',
+			'ge.eleves.relance.envoyesLe' => ({required Object date}) => 'أُرسلت المواعيد في ⁨${date}⁩',
+			'ge.eleves.relance.envoyer' => 'إرسال المواعيد المتاحة',
 			'ge.eleves.volet.fermer' => 'إغلاق المعاينة',
 			'ge.eleves.volet.ouvrirDossier' => 'فتح الملف',
 			'ge.eleves.volet.photoEnGrand' => ({required Object deNom}) => 'عرض صورة ⁨${deNom}⁩ بالحجم الكامل',
@@ -53976,6 +54091,9 @@ extension on TraductionsAr {
 			'ge.eleves.vue.enPause' => 'في استراحة أو عطلة',
 			'ge.eleves.vue.suspendus' => 'موقوفون',
 			'ge.eleves.vue.partis' => 'غادروا',
+			'ge.eleves.filtre.responsableAucun' => 'لا أحد',
+			'ge.eleves.filtre.responsableTous' => 'كل الفريق',
+			'ge.eleves.filtre.responsable' => 'من يتابع',
 			'ge.eleves.filtre.mesDossiers' => 'ملفاتي',
 			'ge.eleves.filtre.fuseau' => 'منطقة زمنية للتأكيد',
 			'ge.eleves.filtre.suiviTous' => 'كل المتابعة',
@@ -54047,6 +54165,9 @@ extension on TraductionsAr {
 			'ge.eleves.signaux.demandeFamille' => 'طلب من العائلة',
 			'ge.eleves.signaux.departPrevu' => 'مغادرة مقرّرة',
 			'ge.eleves.signaux.inconnu' => 'للتحقق',
+			'ge.eleves.dossier.details.masquer' => 'إخفاء التفاصيل',
+			'ge.eleves.dossier.details.afficher' => 'عرض التفاصيل',
+			'ge.eleves.dossier.details.titre' => 'التفاصيل',
 			'ge.eleves.dossier.indisponible.titre' => 'المرحلة والإدراج غير متاحين',
 			'ge.eleves.dossier.indisponible.phrase' => 'تعذّرت قراءة الملف كاملًا: المرحلة والإدراج والسجل غير متاحة. البطاقة أدناه صحيحة. أعيدوا التحميل للمحاولة.',
 			'ge.eleves.dossier.indisponible.action' => 'إعادة التحميل',
@@ -54126,6 +54247,7 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.journal.refus' => ({required Object phrase}) => 'مرفوض: ⁨${phrase}⁩',
 			'ge.eleves.dossier.journal.voirPlus' => 'عرض المزيد',
 			'ge.eleves.dossier.journal.erreurPlus' => 'تعذّرت قراءة بقية السجل. حاولوا من جديد.',
+			'ge.eleves.dossier.journal.gestes.relancerElevesAPlacer' => 'إرسال المواعيد المتاحة',
 			'ge.eleves.dossier.journal.gestes.placerEleve' => 'إدراج في حلقة',
 			'ge.eleves.dossier.journal.gestes.retirerDeClasse' => 'إخراج من حلقة',
 			'ge.eleves.dossier.journal.gestes.enregistrerDepart' => 'تسجيل مغادرة',
@@ -54361,6 +54483,8 @@ extension on TraductionsAr {
 			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => 'الطلاب: ⁨${n}⁩، في فصل: ⁨${actifs}⁩',
 			'ge.familles.elevesCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا طلاب', one: 'طالب واحد', two: 'طالبان', few: '⁨${n}⁩ طلاب', many: '⁨${n}⁩ طالبًا', other: '⁨${n}⁩ طالب', ), 
 			'ge.familles.enClasseCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا أحد في فصل', one: 'في فصل: ⁨${n}⁩', two: 'في فصل: ⁨${n}⁩', few: 'في فصل: ⁨${n}⁩', many: 'في فصل: ⁨${n}⁩', other: 'في فصل: ⁨${n}⁩', ), 
+			_ => null,
+		} ?? switch (path) {
 			'ge.familles.elevesEtClasse' => ({required Object eleves, required Object enClasse}) => '⁨${eleves}⁩، ⁨${enClasse}⁩',
 			'ge.familles.secondAdulte' => 'بالغ ثان',
 			'ge.familles.dette' => 'دين',
@@ -54397,8 +54521,6 @@ extension on TraductionsAr {
 			'ge.familles.page.copierCourriel' => 'نسخ العنوان',
 			'ge.familles.page.courrielCopie' => 'تم نسخ البريد الإلكتروني.',
 			'ge.familles.page.contactMasque' => 'وسيلة التواصل غير ظاهرة بصلاحياتك.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.page.langue' => 'اللغة',
 			'ge.familles.page.fuseau' => 'المنطقة الزمنية',
 			'ge.familles.page.responsable' => 'المسؤول عن الملف',
@@ -54875,6 +54997,8 @@ extension on TraductionsAr {
 			'guideCandidat.titre' => 'دليل المعلّم',
 			'guideCandidat.phrase' => 'اقرأه أولًا: المكافأة، وساعات العمل، وانتظار الفصل، وقواعدنا. نحو 15 دقيقة.',
 			'guideCandidat.lu' => 'مقروء',
+			_ => null,
+		} ?? switch (path) {
 			'guideCandidat.pasLu' => 'لم يُقرأ بعد',
 			'guideCandidat.lire' => 'اقرأ الدليل',
 			'guideCandidat.relire' => 'أعد قراءة الدليل',
@@ -54911,8 +55035,6 @@ extension on TraductionsAr {
 			'avantSalle.tu.microParlez' => 'تكلّم: يتحرك الشريط إذا كان الميكروفون يسمعك.',
 			'avantSalle.tu.horsLigne' => 'أنت غير متصل بالإنترنت. لن تُفتح القاعة على هذا الجهاز حتى يعود الاتصال.',
 			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ الحصة بعد ⁨${duree}⁩.',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.tu.heureInconnue' => 'تعذّرت قراءة وقت الخادم الآن. يمكنك طلب الدخول: تسمح لك القاعة بالدخول إن كانت مفتوحة.',
 			'avantSalle.tu.conseils.calme' => 'اجلس في مكان هادئ، بعيدًا عن التلفاز وضجيج البيت.',
 			'avantSalle.tu.conseils.ecouteurs' => 'بالسماعات تسمع المعلم أفضل، ولا يسمع الصف أي صدى.',

@@ -242,6 +242,17 @@ abstract interface class PortPlacement {
     required String motif,
     required String cle,
   });
+
+  /// Envoie aux familles d'eleves « A placer » les horaires ouverts
+  /// (`relancer_eleves_a_placer`, LOT 3B lignes 65/72) : une notification
+  /// « places disponibles » par famille, une ligne de journal par eleve.
+  /// `donnees.relances` compte les familles prevenues, `donnees.refus` liste
+  /// `{eleve, code}` pour les autres.
+  Future<ReponseGeste> relancerAPlacer(
+    List<String> eleves, {
+    required String cle,
+    String? motif,
+  });
 }
 
 /// Les reglages des classes : classes mixtes pour les enfants de 6 a 13 ans,
