@@ -30917,8 +30917,7 @@ class _Traductions$fichePartage$feuille$precisions$ar extends Traductions$ficheP
 	// Translations
 	@override String get sansClasse => 'في انتظار مكان في فصل.';
 	@override String get enPause => 'الحصص متوقفة مؤقتًا.';
-	@override String get suspendu => 'المكان محفوظ، ودفعة هذا الشهر لم تصل بعد.';
-	@override String get suspenduStory => 'المكان محفوظ.';
+	@override String get suspendu => 'المكان محفوظ.';
 }
 
 // Path: fichePartage.feuille.horaire
@@ -30943,14 +30942,23 @@ class _Traductions$fichePartage$feuille$presence$ar extends Traductions$fichePar
 
 	// Translations
 	@override String get titre => 'الحضور';
-	@override String resume({required Object suivies, required Object total}) => '⁨${suivies}⁩ حصة من ⁨${total}⁩';
+	@override String resume({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(suivies,
+		zero: '⁨${suivies}⁩ حصة من ⁨${total}⁩',
+		one: 'حصة واحدة من ⁨${total}⁩',
+		two: 'حصتان من ⁨${total}⁩',
+		few: '⁨${suivies}⁩ حصص من ⁨${total}⁩',
+		many: '⁨${suivies}⁩ حصة من ⁨${total}⁩',
+		other: '⁨${suivies}⁩ حصة من ⁨${total}⁩',
+	);
 	@override String get aucune => 'لا حصص حتى الآن.';
 	@override String get seance => 'الحصة';
 	@override String get etat => 'الحضور';
 	@override String get presentMasculin => 'حاضر';
 	@override String get presentFeminin => 'حاضرة';
 	@override String get presentNeutre => 'حضور';
-	@override String get enRetard => 'متأخر';
+	@override String get enRetardMasculin => 'متأخر';
+	@override String get enRetardFeminin => 'متأخرة';
+	@override String get enRetardNeutre => 'تأخر';
 	@override String get absentMasculin => 'غائب';
 	@override String get absentFeminin => 'غائبة';
 	@override String get absentNeutre => 'غياب';
@@ -55422,8 +55430,7 @@ extension on TraductionsAr {
 			'fichePartage.feuille.situations.suspendu' => 'الوصول موقوف',
 			'fichePartage.feuille.precisions.sansClasse' => 'في انتظار مكان في فصل.',
 			'fichePartage.feuille.precisions.enPause' => 'الحصص متوقفة مؤقتًا.',
-			'fichePartage.feuille.precisions.suspendu' => 'المكان محفوظ، ودفعة هذا الشهر لم تصل بعد.',
-			'fichePartage.feuille.precisions.suspenduStory' => 'المكان محفوظ.',
+			'fichePartage.feuille.precisions.suspendu' => 'المكان محفوظ.',
 			'fichePartage.feuille.horaire.titre' => 'الموعد',
 			'fichePartage.feuille.horaire.jour' => 'اليوم',
 			'fichePartage.feuille.horaire.heure' => 'الساعة',
@@ -55433,14 +55440,16 @@ extension on TraductionsAr {
 			'fichePartage.feuille.niveau' => 'المستوى',
 			'fichePartage.feuille.niveauInconnu' => 'لم يُقيَّم بعد',
 			'fichePartage.feuille.presence.titre' => 'الحضور',
-			'fichePartage.feuille.presence.resume' => ({required Object suivies, required Object total}) => '⁨${suivies}⁩ حصة من ⁨${total}⁩',
+			'fichePartage.feuille.presence.resume' => ({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(suivies, zero: '⁨${suivies}⁩ حصة من ⁨${total}⁩', one: 'حصة واحدة من ⁨${total}⁩', two: 'حصتان من ⁨${total}⁩', few: '⁨${suivies}⁩ حصص من ⁨${total}⁩', many: '⁨${suivies}⁩ حصة من ⁨${total}⁩', other: '⁨${suivies}⁩ حصة من ⁨${total}⁩', ), 
 			'fichePartage.feuille.presence.aucune' => 'لا حصص حتى الآن.',
 			'fichePartage.feuille.presence.seance' => 'الحصة',
 			'fichePartage.feuille.presence.etat' => 'الحضور',
 			'fichePartage.feuille.presence.presentMasculin' => 'حاضر',
 			'fichePartage.feuille.presence.presentFeminin' => 'حاضرة',
 			'fichePartage.feuille.presence.presentNeutre' => 'حضور',
-			'fichePartage.feuille.presence.enRetard' => 'متأخر',
+			'fichePartage.feuille.presence.enRetardMasculin' => 'متأخر',
+			'fichePartage.feuille.presence.enRetardFeminin' => 'متأخرة',
+			'fichePartage.feuille.presence.enRetardNeutre' => 'تأخر',
 			'fichePartage.feuille.presence.absentMasculin' => 'غائب',
 			'fichePartage.feuille.presence.absentFeminin' => 'غائبة',
 			'fichePartage.feuille.presence.absentNeutre' => 'غياب',

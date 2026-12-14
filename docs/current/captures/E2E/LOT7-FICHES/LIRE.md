@@ -1,4 +1,4 @@
-# LOT 7 : fiches imprimables et story (13/12/2026)
+# LOT 7 : fiches imprimables et story (13/12/2026, revu le 14/12)
 
 Branche `claude/lot7-fiches-1214`. Données **fictives** (Maryam, 9 ans, classe « An-Nour »), vraies polices du dépôt.
 Produites par `test/features/fiche_partage/fiche_partage_capture_test.dart` avec `CAPTURE_DIR`.
@@ -8,7 +8,8 @@ Produites par `test/features/fiche_partage/fiche_partage_capture_test.dart` avec
 | `a4-1-en-classe.png` … `a4-4-suspendu.png` | La feuille A4 (595 × 842 points, rendu ×2) des quatre situations : en classe, sans classe, en pause, accès suspendu |
 | `story-1-en-classe.png` … `story-4-suspendu.png` | La story 1080 × 1920 des quatre situations ; jamais le paiement ni le mot de l'enseignant |
 | `a4-1-en-classe-ar.png`, `-en.png`, `story-1-en-classe-ar.png`, `-en.png` | La même fiche en arabe (miroir) et en anglais |
-| `a4-5-noms-longs-fr.png`, `-en.png`, `-ar.png`, `story-5-noms-longs-*.png` | Textes très longs (directeur, 13/12) : prénom « Abdourahmane-Mouhamadou-Alimou » (arabe « عبد الرحمن محمد عليمو »), classe « Al-Mounawwara Al-Fajr Al-Moubarak », niveau « Mémorisation avancée : sourates longues et révision du Juz' Amma », mot de l'enseignant ; retour à la ligne entre les mots, taille réduite par paliers |
+| `a4-5-noms-longs-fr.png`, `-en.png`, `-ar.png`, `story-5-noms-longs-*.png` | Textes très longs (directeur, 13/12) : prénom « Abdourahmane-Mouhamadou-Alimou » (arabe « عبد الرحمن محمد عليمو »), classe « Al-Mounawwara Al-Fajr Al-Moubarak », niveau « Mémorisation avancée : sourates longues et révision du Juz' Amma », mot de l'enseignant ; retour à la ligne entre les mots, jamais au trait d'union d'un nom composé quand un espace est disponible ; prénom de 36 à 22 points selon sa longueur |
+| `a4-6-pire-cas-fr.png`, `-en.png`, `-ar.png`, `story-6-pire-cas-*.png` | Pire cas (vérificateur, 14/12) : accès suspendu, prénom de 60 signes, classe de 60 signes, niveau long, cinq horaires, six séances, mot long, garçon (« Present », « حاضر »). L'A4 n'est jamais réduite : texte à 12 points au moins sur papier (test `fiche_partage_taille_test.dart`, échoue sous 9 points) ; horaires sur deux paires de colonnes à partir de trois ; la page liste au plus quatre séances et en liste moins si elles ne tiennent pas (ici aucune, le résumé reste) ; en arabe, le mot se replie à deux lignes |
 | `page-1440.png`, `page-390.png` | La page de la direction (`/admin/eleves/:id/fiche`) à l'écran : choix du format, ce que la fiche porte, gestes, aperçu |
 
 Pied de page repris des affiches du 13/12 (bande violet profond, médaillon, réseaux, mention légale) ; silhouette lointaine de mosquée dessinée en code, très fondue, sur les imprimables seulement.

@@ -51,6 +51,8 @@ Map<String, dynamic> jsonFiche({
   String fuseau = 'Asia/Riyadh',
   String libelleClasse = 'An-Nour',
   String niveau = 'Les bases',
+  int creneaux = 2,
+  int seances = 4,
 }) => <String, dynamic>{
   'identite': <String, dynamic>{
     'id': 'e1',
@@ -83,8 +85,12 @@ Map<String, dynamic> jsonFiche({
           'nom': 'Enseignantnom',
         },
         'creneaux': <Map<String, dynamic>>[
-          <String, dynamic>{'jour': 1, 'heure': 18, 'minute': 30},
-          <String, dynamic>{'jour': 4, 'heure': 18, 'minute': 30},
+          if (creneaux == 2) ...<Map<String, dynamic>>[
+            <String, dynamic>{'jour': 1, 'heure': 18, 'minute': 30},
+            <String, dynamic>{'jour': 4, 'heure': 18, 'minute': 30},
+          ] else
+            for (int j = 1; j <= creneaux; j++)
+              <String, dynamic>{'jour': j, 'heure': 18, 'minute': 30},
         ],
       },
   ],
@@ -99,7 +105,9 @@ Map<String, dynamic> jsonFiche({
       <String, dynamic>{'debut': '2026-12-07T15:30:00Z', 'etat': 'en_retard'},
       <String, dynamic>{'debut': '2026-12-03T15:30:00Z', 'etat': 'absente'},
       <String, dynamic>{'debut': '2026-11-30T15:30:00Z', 'etat': 'presente'},
-    ],
+      <String, dynamic>{'debut': '2026-11-26T15:30:00Z', 'etat': 'excusee'},
+      <String, dynamic>{'debut': '2026-11-23T15:30:00Z', 'etat': 'presente'},
+    ].take(seances).toList(),
   },
   'progression': <String, dynamic>{'etape': niveau, 'ordre': 1},
   'paiement': <String, dynamic>{
@@ -122,6 +130,8 @@ FicheEleveDirection direction({
   String fuseau = 'Asia/Riyadh',
   String libelleClasse = 'An-Nour',
   String niveau = 'Les bases',
+  int creneaux = 2,
+  int seances = 4,
 }) => FicheEleveDirection.depuisJson(
   jsonFiche(
     prenom: prenom,
@@ -131,6 +141,8 @@ FicheEleveDirection direction({
     fuseau: fuseau,
     libelleClasse: libelleClasse,
     niveau: niveau,
+    creneaux: creneaux,
+    seances: seances,
   ),
 )!;
 
@@ -141,6 +153,35 @@ const String classeLongue = 'Al-Mounawwara Al-Fajr Al-Moubarak';
 const String niveauLong =
     "Mémorisation avancée : sourates longues et révision du Juz' Amma";
 
+/// Un mot d'enseignant long (quatre phrases).
+const String motLong =
+    'Très bonne semaine : la récitation est régulière et sûre, les règles '
+    "d'allongement sont bien tenues. Il reste à revoir la fin de la sourate "
+    'An-Naba avant jeudi. Continuez la lecture à voix haute chaque soir, dix '
+    'minutes suffisent. Bravo pour les efforts de ce mois.';
+
+/// Des noms de 60 signes, pour le pire cas.
+const String prenom60 =
+    'Abdourahmane-Mouhamadou-Alimou Ibrahima-Sadio Thierno-Amadou';
+const String prenom60Arabe =
+    'عبد الرحمن محمد عليمو إبراهيم صاديو تيرنو أمادو بن عبد الله';
+const String classe60 =
+    'Al-Mounawwara Al-Fajr Al-Moubarak, groupe du samedi matin...';
+
+/// Le pire cas de la feuille : suspendu, noms longs, cinq horaires, six
+/// seances, mot long ; [arabe] pour le prenom en lettres arabes.
+FichePartage pireCas({bool arabe = false}) => fichePour(
+  PhaseEleve.suspendu,
+  etatPaiement: 'en_retard',
+  prenom: arabe ? prenom60Arabe : prenom60,
+  libelleClasse: classe60,
+  niveau: niveauLong,
+  genre: 'male',
+  creneaux: 5,
+  seances: 6,
+  mot: motLong,
+);
+
 final DateTime maintenant = DateTime(2026, 12, 13, 10);
 
 FichePartage fichePour(
@@ -150,6 +191,9 @@ FichePartage fichePour(
   String prenom = 'Maryam',
   String libelleClasse = 'An-Nour',
   String niveau = 'Les bases',
+  String? genre = 'female',
+  int creneaux = 2,
+  int seances = 4,
 }) {
   final FichePartage f = FichePartage.depuis(
     fiche: direction(
@@ -158,6 +202,9 @@ FichePartage fichePour(
       classe: phase != PhaseEleve.accepteSansClasse,
       libelleClasse: libelleClasse,
       niveau: niveau,
+      genre: genre,
+      creneaux: creneaux,
+      seances: seances,
     ),
     phase: phase,
     anneeNaissance: 2017,
@@ -523,12 +570,8 @@ void main() {
       );
       final String texte = texteRendu(tester);
       expect(
-        texte.contains(t.fichePartage.feuille.precisions.suspenduStory),
-        isTrue,
-      );
-      expect(
         texte.contains(t.fichePartage.feuille.precisions.suspendu),
-        isFalse,
+        isTrue,
       );
       expect(texte.toLowerCase().contains('paiement'), isFalse);
     });

@@ -29796,8 +29796,7 @@ class _Traductions$fichePartage$feuille$precisions$en extends Traductions$ficheP
 	// Translations
 	@override String get sansClasse => 'Waiting for a place in a class.';
 	@override String get enPause => 'Sessions are on a break.';
-	@override String get suspendu => 'Place kept: this month\'s payment has not been received.';
-	@override String get suspenduStory => 'Place kept.';
+	@override String get suspendu => 'Place kept.';
 }
 
 // Path: fichePartage.feuille.horaire
@@ -29822,14 +29821,19 @@ class _Traductions$fichePartage$feuille$presence$en extends Traductions$fichePar
 
 	// Translations
 	@override String get titre => 'Attendance';
-	@override String resume({required Object suivies, required Object total}) => '${suivies} sessions attended out of ${total}';
+	@override String resume({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(suivies,
+		one: '${suivies} session attended out of ${total}',
+		other: '${suivies} sessions attended out of ${total}',
+	);
 	@override String get aucune => 'No session yet.';
 	@override String get seance => 'Session';
 	@override String get etat => 'Attendance';
 	@override String get presentMasculin => 'Present';
 	@override String get presentFeminin => 'Present';
 	@override String get presentNeutre => 'Present';
-	@override String get enRetard => 'Late';
+	@override String get enRetardMasculin => 'Late';
+	@override String get enRetardFeminin => 'Late';
+	@override String get enRetardNeutre => 'Late';
 	@override String get absentMasculin => 'Absent';
 	@override String get absentFeminin => 'Absent';
 	@override String get absentNeutre => 'Absent';
@@ -54242,8 +54246,7 @@ extension on TraductionsEn {
 			'fichePartage.feuille.situations.suspendu' => 'Access suspended',
 			'fichePartage.feuille.precisions.sansClasse' => 'Waiting for a place in a class.',
 			'fichePartage.feuille.precisions.enPause' => 'Sessions are on a break.',
-			'fichePartage.feuille.precisions.suspendu' => 'Place kept: this month\'s payment has not been received.',
-			'fichePartage.feuille.precisions.suspenduStory' => 'Place kept.',
+			'fichePartage.feuille.precisions.suspendu' => 'Place kept.',
 			'fichePartage.feuille.horaire.titre' => 'Schedule',
 			'fichePartage.feuille.horaire.jour' => 'Day',
 			'fichePartage.feuille.horaire.heure' => 'Time',
@@ -54253,14 +54256,16 @@ extension on TraductionsEn {
 			'fichePartage.feuille.niveau' => 'Level',
 			'fichePartage.feuille.niveauInconnu' => 'Not assessed yet',
 			'fichePartage.feuille.presence.titre' => 'Attendance',
-			'fichePartage.feuille.presence.resume' => ({required Object suivies, required Object total}) => '${suivies} sessions attended out of ${total}',
+			'fichePartage.feuille.presence.resume' => ({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(suivies, one: '${suivies} session attended out of ${total}', other: '${suivies} sessions attended out of ${total}', ), 
 			'fichePartage.feuille.presence.aucune' => 'No session yet.',
 			'fichePartage.feuille.presence.seance' => 'Session',
 			'fichePartage.feuille.presence.etat' => 'Attendance',
 			'fichePartage.feuille.presence.presentMasculin' => 'Present',
 			'fichePartage.feuille.presence.presentFeminin' => 'Present',
 			'fichePartage.feuille.presence.presentNeutre' => 'Present',
-			'fichePartage.feuille.presence.enRetard' => 'Late',
+			'fichePartage.feuille.presence.enRetardMasculin' => 'Late',
+			'fichePartage.feuille.presence.enRetardFeminin' => 'Late',
+			'fichePartage.feuille.presence.enRetardNeutre' => 'Late',
 			'fichePartage.feuille.presence.absentMasculin' => 'Absent',
 			'fichePartage.feuille.presence.absentFeminin' => 'Absent',
 			'fichePartage.feuille.presence.absentNeutre' => 'Absent',

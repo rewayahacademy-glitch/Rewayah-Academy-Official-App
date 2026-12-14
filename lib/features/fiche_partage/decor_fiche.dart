@@ -16,6 +16,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/brand_logo.dart';
+import 'textes_fiche.dart' show insecableAuTrait;
 
 /// Le pied de page des affiches (skill `affiches-rewayah`, section D.8),
 /// repris tel quel : une bande violet profond pleine largeur, le medaillon du
@@ -421,20 +422,58 @@ class TitreAjuste extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints contraintes) {
       final TextDirection sens = Directionality.of(context);
-      for (final TextStyle style in styles) {
-        final TextPainter mesure = TextPainter(
-          text: TextSpan(text: texte, style: style),
-          textDirection: sens,
-          maxLines: lignes,
-        )..layout(maxWidth: contraintes.maxWidth);
-        final bool tient =
-            !mesure.didExceedMaxLines && mesure.width <= contraintes.maxWidth;
-        mesure.dispose();
-        if (tient) return Text(texte, style: style, maxLines: lignes);
+      final double largeur = contraintes.maxWidth;
+      // D'abord sans couper un nom compose a son trait d'union (la ligne se
+      // coupe a l'espace) ; puis, si aucune taille ne le permet, en coupant
+      // au trait d'union, jamais au milieu d'un mot.
+      final String colle = insecableAuTrait(texte);
+      for (final String variante in <String>{colle, texte}) {
+        for (final TextStyle style in styles) {
+          if (_tient(variante, style, sens, largeur)) {
+            return Text(variante, style: style, maxLines: lignes);
+          }
+        }
+      }
+      // Au-dela, la plus petite taille sur autant de lignes qu'il faut.
+      for (final String variante in <String>{colle, texte}) {
+        if (_tient(variante, styles.last, sens, largeur, sansLimite: true)) {
+          return Text(variante, style: styles.last);
+        }
       }
       return Text(texte, style: styles.last);
     },
   );
+
+  // Vrai si [variante] tient en [lignes] lignes (en autant qu'il faut si
+  // [sansLimite]) et qu'aucun de ses morceaux
+  // insecables n'est plus large que la ligne (sinon il serait coupe en son
+  // milieu).
+  bool _tient(
+    String variante,
+    TextStyle style,
+    TextDirection sens,
+    double largeur, {
+    bool sansLimite = false,
+  }) {
+    final TextPainter mesure = TextPainter(
+      text: TextSpan(text: variante, style: style),
+      textDirection: sens,
+      maxLines: sansLimite ? null : lignes,
+    )..layout(maxWidth: largeur);
+    bool tient = !mesure.didExceedMaxLines && mesure.width <= largeur;
+    mesure.dispose();
+    for (final String morceau in variante.split(' ')) {
+      if (!tient) break;
+      final TextPainter m = TextPainter(
+        text: TextSpan(text: morceau, style: style),
+        textDirection: sens,
+        maxLines: 1,
+      )..layout();
+      tient = m.width <= largeur;
+      m.dispose();
+    }
+    return tient;
+  }
 }
 
 /// La silhouette lointaine d'une mosquee (coupole sur tambour, deux petites

@@ -23300,8 +23300,7 @@
       "precisions": {
         "sansClasse": "في انتظار مكان في فصل.",
         "enPause": "الحصص متوقفة مؤقتًا.",
-        "suspendu": "المكان محفوظ، ودفعة هذا الشهر لم تصل بعد.",
-        "suspenduStory": "المكان محفوظ."
+        "suspendu": "المكان محفوظ."
       },
       "horaire": {
         "titre": "الموعد",
@@ -23315,14 +23314,23 @@
       "niveauInconnu": "لم يُقيَّم بعد",
       "presence": {
         "titre": "الحضور",
-        "resume": "⁨{suivies}⁩ حصة من ⁨{total}⁩",
+        "resume(plural, param=suivies)": {
+          "zero": "⁨{suivies}⁩ حصة من ⁨{total}⁩",
+          "one": "حصة واحدة من ⁨{total}⁩",
+          "two": "حصتان من ⁨{total}⁩",
+          "few": "⁨{suivies}⁩ حصص من ⁨{total}⁩",
+          "many": "⁨{suivies}⁩ حصة من ⁨{total}⁩",
+          "other": "⁨{suivies}⁩ حصة من ⁨{total}⁩"
+        },
         "aucune": "لا حصص حتى الآن.",
         "seance": "الحصة",
         "etat": "الحضور",
         "presentMasculin": "حاضر",
         "presentFeminin": "حاضرة",
         "presentNeutre": "حضور",
-        "enRetard": "متأخر",
+        "enRetardMasculin": "متأخر",
+        "enRetardFeminin": "متأخرة",
+        "enRetardNeutre": "تأخر",
         "absentMasculin": "غائب",
         "absentFeminin": "غائبة",
         "absentNeutre": "غياب",

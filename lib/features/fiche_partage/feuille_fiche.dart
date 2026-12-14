@@ -13,8 +13,11 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
+import '../../core/accessibilite/sens_du_contenu.dart';
 import '../../core/fiche_partage/fiche_partage.dart';
+import '../../core/i18n/isolation_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/partage_offre/lien_offre.dart' show lienLisible;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -30,11 +33,17 @@ import 'textes_fiche.dart';
 /// Les styles d'une fiche : ceux du theme standard, passes par
 /// [AppTypography.communication] (Naskh en arabe).
 class StylesFiche {
-  /// Les styles pour une fiche en arabe ou non.
-  StylesFiche({required this.arabe});
+  /// Les styles pour une fiche en arabe ou non ; [feuille] pour l'A4, dont
+  /// le texte courant est d'un cran plus petit que celui de la story (12
+  /// points sur papier, jamais moins : verificateur du 14/12, aucun texte de
+  /// l'A4 sous 9 points).
+  StylesFiche({required this.arabe, this.feuille = false});
 
   /// Vrai pour une fiche en arabe.
   final bool arabe;
+
+  /// Vrai pour la feuille A4.
+  final bool feuille;
 
   TextStyle _s(TextStyle? base) =>
       AppTypography.communication(base ?? const TextStyle(), arabe: arabe);
@@ -54,31 +63,34 @@ class StylesFiche {
   /// Le prenom, sur la story.
   late final TextStyle prenomStory = _s(_t.headlineMedium);
 
+  /// Le prenom long, sur la feuille.
+  late final TextStyle prenomMoyen = _s(_t.headlineSmall);
+
   /// Le mot de la situation.
   late final TextStyle situation = _s(_t.titleLarge);
 
   /// Le titre d'une section.
-  late final TextStyle section = _s(_t.titleMedium);
+  late final TextStyle section = _s(feuille ? _t.titleSmall : _t.titleMedium);
 
   /// L'age, sous le prenom.
   late final TextStyle age = _s(_t.titleSmall);
 
   /// Le texte courant.
-  late final TextStyle corps = _s(_t.bodyMedium);
+  late final TextStyle corps = _s(feuille ? _t.bodySmall : _t.bodyMedium);
 
   /// Le texte courant, plus grand (story).
   late final TextStyle corpsGrand = _s(_t.bodyLarge);
 
   /// Un intitule fort (en-tete de tableau, libelle).
-  late final TextStyle libelle = _s(_t.labelLarge);
+  late final TextStyle libelle = _s(feuille ? _t.labelMedium : _t.labelLarge);
 
   /// Les petites mentions.
   late final TextStyle mention = _s(_t.bodySmall);
 
   /// Les chiffres d'un tableau (heures, dates).
   late final TextStyle chiffres = arabe
-      ? _s(_t.bodyMedium)
-      : AppTypography.tabulaire(_t.bodyMedium!);
+      ? corps
+      : AppTypography.tabulaire(feuille ? _t.bodySmall! : _t.bodyMedium!);
 }
 
 /// La feuille A4 de la fiche.
@@ -132,10 +144,16 @@ class FeuilleFiche extends StatelessWidget {
   /// La cle du mot de l'enseignant.
   static const Key cleMot = ValueKey<String>('fiche-mot');
 
+  /// La cle du milieu de la feuille (horaire, reperes, presence, mot).
+  static const Key cleMilieu = ValueKey<String>('fiche-milieu');
+
+  /// Le plus de seances listees sur la feuille.
+  static const int seancesSurFeuille = 4;
+
   @override
   Widget build(BuildContext context) {
     final bool arabe = Directionality.of(context) == TextDirection.rtl;
-    final StylesFiche s = StylesFiche(arabe: arabe);
+    final StylesFiche s = StylesFiche(arabe: arabe, feuille: true);
     final k = t.fichePartage.feuille;
     const AppColorPair papier = AppPaletteFiche.papier;
     final TextStyle encre = papier.applyTo(s.corps);
@@ -156,7 +174,7 @@ class FeuilleFiche extends StatelessWidget {
           children: <Widget>[
             Text(
               k.entete,
-              style: AppPaletteFiche.encreProfonde.applyTo(s.libelle),
+              style: AppPaletteFiche.encreProfonde.applyTo(s.section),
             ),
             Text(
               k.situationAu(date: dateLongue(fiche.emiseLe)),
@@ -174,9 +192,14 @@ class FeuilleFiche extends StatelessWidget {
         TitreAjuste(
           fiche.prenom,
           key: clePrenom,
+          // Sur une ligne, de 36 a 22 points ; au-dela, 22 points sur
+          // plusieurs lignes : un prenom de 60 signes laisse la place au
+          // reste de la feuille.
+          lignes: 1,
           styles: <TextStyle>[
             papier.applyTo(s.prenomFeuille),
             papier.applyTo(s.prenomStory),
+            papier.applyTo(s.prenomMoyen),
             papier.applyTo(s.situation),
           ],
         ),
@@ -186,18 +209,31 @@ class FeuilleFiche extends StatelessWidget {
             key: cleAge,
             style: AppPaletteFiche.encreProfonde.applyTo(s.age),
           ),
-        Ecart.vLg,
-        BandeSituation(
-          texte: libelleSituation(fiche.situation),
-          style: s.situation,
+        Ecart.vMd,
+        // La precision a cote de la bande, sur la meme ligne
+        // (dessous si elle n'y tient pas).
+        Wrap(
+          spacing: AppSpacing.xl,
+          runSpacing: AppSpacing.md,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            BandeSituation(
+              texte: libelleSituation(fiche.situation),
+              style: s.situation,
+            ),
+            if (precision != null) Text(precision, style: encre),
+          ],
         ),
-        if (precision != null) ...<Widget>[
-          Ecart.vMd,
-          Text(precision, style: encre),
-        ],
       ],
     );
 
+    // A partir de trois creneaux, deux paires de colonnes (jour, heure) : la
+    // liste tient en moitie moins de lignes, a la meme taille.
+    final bool deuxColonnes = fiche.horaires.length >= 3;
+    final List<List<String>> creneaux = <List<String>>[
+      for (final HoraireFiche h in fiche.horaires)
+        <String>[partiesHoraire(h).jour, partiesHoraire(h).heure],
+    ];
     final Widget horaire = _Bloc(
       titre: k.horaire.titre,
       style: profond,
@@ -206,28 +242,61 @@ class FeuilleFiche extends StatelessWidget {
           : TableauFiche(
               key: cleHoraire,
               styles: s,
-              entetes: <String>[k.horaire.jour, k.horaire.heure],
-              lignes: <List<String>>[
-                for (final HoraireFiche h in fiche.horaires)
-                  <String>[partiesHoraire(h).jour, partiesHoraire(h).heure],
+              entetes: <String>[
+                k.horaire.jour,
+                k.horaire.heure,
+                if (deuxColonnes) ...<String>[k.horaire.jour, k.horaire.heure],
               ],
+              lignes: deuxColonnes
+                  ? <List<String>>[
+                      for (int i = 0; i < creneaux.length; i += 2)
+                        <String>[
+                          ...creneaux[i],
+                          ...(i + 1 < creneaux.length
+                              ? creneaux[i + 1]
+                              : const <String>['', '']),
+                        ],
+                    ]
+                  : creneaux,
               pied: noteFuseau(fiche.horaires.first.fuseau),
+              serre: deuxColonnes,
             ),
     );
 
-    final Widget reperes = TableauFiche(
-      styles: s,
-      lignes: <List<String>>[
-        if (fiche.classe case final String c) <String>[k.classe, c],
-        <String>[k.niveau, fiche.niveau ?? k.niveauInconnu],
+    // Classe, niveau et paiement : l'intitule au-dessus de sa valeur, pour
+    // qu'un nom tres long passe a la ligne entre ses mots, a taille fixe.
+    final TextStyle intitule = AppPaletteFiche.encreProfonde.applyTo(s.libelle);
+    Widget repere(String libelle, String valeur, {Key? cle}) => Padding(
+      key: cle,
+      padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(libelle, style: intitule),
+          Text(valeur, style: encre),
+        ],
+      ),
+    );
+    String libre(String valeur) =>
+        donneeDansLeSens(context, insecableAuTrait(valeur));
+    final Widget reperes = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (fiche.classe case final String c) repere(k.classe, libre(c)),
+        repere(
+          k.niveau,
+          fiche.niveau == null ? k.niveauInconnu : libre(fiche.niveau!),
+        ),
         if (fiche.paiement case final PaiementFichePartage p)
-          <String>[k.paiement.titre, libellePaiement(p)],
+          repere(k.paiement.titre, libellePaiement(p), cle: clePaiement),
       ],
-      cleLigne: (int i, List<String> l) =>
-          l.first == k.paiement.titre ? clePaiement : null,
     );
 
-    final Widget presence = _Bloc(
+    // Les [n] dernieres seances : la page en liste autant qu'il en tient (au
+    // plus [seancesSurFeuille]), jamais en rapetissant le texte.
+    Widget presence(int n) => _Bloc(
       titre: k.presence.titre,
       style: profond,
       child: Column(
@@ -235,14 +304,15 @@ class FeuilleFiche extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(resumePresence(fiche), style: encre),
-          if (fiche.dernieresSeances.isNotEmpty) ...<Widget>[
+          if (n > 0) ...<Widget>[
             Ecart.vSm,
             TableauFiche(
               key: clePresence,
               styles: s,
               entetes: <String>[k.presence.seance, k.presence.etat],
               lignes: <List<String>>[
-                for (final SeanceFichePartage seance in fiche.dernieresSeances)
+                for (final SeanceFichePartage seance
+                    in fiche.dernieresSeances.take(n))
                   <String>[
                     dateSeance(seance.debut),
                     libellePresence(seance.presence, feminin: fiche.feminin),
@@ -255,6 +325,58 @@ class FeuilleFiche extends StatelessWidget {
     );
 
     final String? mot = fiche.motEnseignant;
+    // Le mot, entier, ou replie a [lignes] lignes dans le pire des cas.
+    Widget blocMot(String mot, int? lignes) => _Bloc(
+      titre: k.mot,
+      style: profond,
+      child: DecoratedBox(
+        key: cleMot,
+        decoration: AppPaletteFiche.lavande.decoration(
+          borderRadius: AppRadius.arrondiSm,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          // Le mot garde le sens de son propre texte (un mot en francais
+          // sur une fiche en arabe se lit de gauche a droite, son point a la
+          // fin) ; replie, ses points de suspension viennent a sa fin.
+          child: Text(
+            mot,
+            textDirection: sensDuContenu(context, mot),
+            maxLines: lignes,
+            overflow: lignes == null ? null : TextOverflow.ellipsis,
+            style: AppPaletteFiche.lavande.applyTo(s.corps),
+          ),
+        ),
+      ),
+    );
+
+    Widget milieu(int n, {int? lignesMot}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(child: horaire),
+            Ecart.hXxl,
+            Expanded(child: reperes),
+          ],
+        ),
+        Ecart.vMd,
+        presence(n),
+        if (mot != null) ...<Widget>[Ecart.vLg, blocMot(mot, lignesMot)],
+      ],
+    );
+    final int plus = fiche.dernieresSeances.length < seancesSurFeuille
+        ? fiche.dernieresSeances.length
+        : seancesSurFeuille;
+    // De la plus complete a la plus courte : d'abord moins de seances, puis,
+    // seulement si cela ne suffit pas, le mot replie a moins de lignes.
+    final List<Widget> mises = <Widget>[
+      for (int n = plus; n >= 0; n--) milieu(n),
+      if (mot != null)
+        for (int l = 4; l >= 1; l--) milieu(0, lignesMot: l),
+    ];
 
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
@@ -286,76 +408,25 @@ class FeuilleFiche extends StatelessWidget {
                           marge,
                           marge,
                           marge,
-                          AppSpacing.xxl,
+                          AppSpacing.lg,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
                             entete,
-                            Ecart.vXxxl,
+                            Ecart.vXl,
                             identite,
-                            Ecart.vXxxl,
+                            Ecart.vXl,
+                            // Aucune reduction : la premiere mise en page qui
+                            // tient, de la plus complete (quatre seances) a la
+                            // plus courte (le seul resume de la presence).
                             Expanded(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: AlignmentDirectional.topStart,
-                                child: SizedBox(
-                                  width: largeur - 2 * marge,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: <Widget>[
-                                      Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: <Widget>[
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.stretch,
-                                              children: <Widget>[horaire],
-                                            ),
-                                          ),
-                                          Ecart.hXxl,
-                                          Expanded(child: presence),
-                                        ],
-                                      ),
-                                      // Classe, niveau et paiement sur toute la largeur : un nom de
-                                      // classe ou de niveau tres long passe a la ligne entre ses
-                                      // mots, jamais au milieu d'un mot.
-                                      Ecart.vXxl,
-                                      reperes,
-                                      if (mot != null) ...<Widget>[
-                                        Ecart.vXxl,
-                                        _Bloc(
-                                          titre: k.mot,
-                                          style: profond,
-                                          child: DecoratedBox(
-                                            key: cleMot,
-                                            decoration: AppPaletteFiche.lavande
-                                                .decoration(
-                                                  borderRadius:
-                                                      AppRadius.arrondiSm,
-                                                ),
-                                            child: Padding(
-                                              padding: const EdgeInsets.all(
-                                                AppSpacing.lg,
-                                              ),
-                                              child: Text(
-                                                mot,
-                                                style: AppPaletteFiche.lavande
-                                                    .applyTo(s.corps),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
+                              child: PremierQuiTient(
+                                key: cleMilieu,
+                                children: mises,
                               ),
                             ),
-                            Ecart.vLg,
+                            Ecart.vMd,
                             BilletQr(
                               lien: lien,
                               coteQr: 64,
@@ -379,6 +450,108 @@ class FeuilleFiche extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Les mises en page possibles d'un meme contenu, de la plus complete a la
+/// plus courte : seule la premiere qui tient dans la hauteur donnee est
+/// dessinee, a sa taille (jamais reduite). Si aucune ne tient, la derniere est
+/// dessinee et coupee au bord ; [RenderPremierQuiTient.tient] le dit.
+class PremierQuiTient extends MultiChildRenderObjectWidget {
+  /// Cree le choix.
+  const PremierQuiTient({required super.children, super.key});
+
+  @override
+  RenderPremierQuiTient createRenderObject(BuildContext context) =>
+      RenderPremierQuiTient();
+
+  @override
+  MultiChildRenderObjectElement createElement() =>
+      _ElementPremierQuiTient(this);
+}
+
+class _ElementPremierQuiTient extends MultiChildRenderObjectElement {
+  _ElementPremierQuiTient(super.widget);
+
+  // Les tests ne voient que la mise en page dessinee.
+  @override
+  void debugVisitOnstageChildren(ElementVisitor visitor) {
+    final int choisi = (renderObject as RenderPremierQuiTient).choisi;
+    int i = 0;
+    for (final Element e in children) {
+      if (i++ == choisi) visitor(e);
+    }
+  }
+}
+
+class _DonneesChoix extends ContainerBoxParentData<RenderBox> {}
+
+/// Le rendu de [PremierQuiTient].
+class RenderPremierQuiTient extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _DonneesChoix>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _DonneesChoix> {
+  /// L'indice de la mise en page dessinee.
+  int choisi = 0;
+
+  /// Vrai quand la mise en page dessinee tient dans la hauteur donnee.
+  bool tient = true;
+
+  RenderBox? _choisi;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _DonneesChoix) child.parentData = _DonneesChoix();
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  void performLayout() {
+    size = constraints.biggest;
+    final BoxConstraints largeur = BoxConstraints.tightFor(width: size.width);
+    _choisi = null;
+    tient = false;
+    int i = 0;
+    for (RenderBox? c = firstChild; c != null; c = childAfter(c), i++) {
+      c.layout(largeur, parentUsesSize: true);
+      if (_choisi == null && c.size.height <= size.height) {
+        _choisi = c;
+        choisi = i;
+        tient = true;
+      }
+    }
+    if (_choisi == null && lastChild != null) {
+      _choisi = lastChild;
+      choisi = i - 1;
+    }
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final RenderBox? c = _choisi;
+    if (c == null) return;
+    if (tient) {
+      context.paintChild(c, offset);
+    } else {
+      context.pushClipRect(
+        needsCompositing,
+        offset,
+        Offset.zero & size,
+        (PaintingContext p, Offset o) => p.paintChild(c, o),
+      );
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      _choisi?.hitTest(result, position: position) ?? false;
+
+  @override
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
+    final RenderBox? c = _choisi;
+    if (c != null) visitor(c);
   }
 }
 
@@ -448,17 +621,21 @@ class _Bloc extends StatelessWidget {
 
 /// Un tableau simple, lisible sur papier : une ligne d'en-tete sur fond
 /// lavande entier (jamais un filet d'un seul cote), puis des lignes aerees
-/// sans trait. Sans [entetes], la premiere colonne porte l'intitule.
+/// sans trait.
 class TableauFiche extends StatelessWidget {
   /// Cree le tableau.
   const TableauFiche({
     required this.styles,
+    required this.entetes,
     required this.lignes,
-    this.entetes,
-    this.cleLigne,
     this.pied,
+    this.serre = false,
     super.key,
   });
+
+  /// Vrai pour des cellules moins espacees (horaire sur deux paires de
+  /// colonnes : « Wednesday » tient entier dans une demi-page).
+  final bool serre;
 
   /// Une phrase sous le tableau (le fuseau des heures), ou `null`.
   final String? pied;
@@ -466,69 +643,48 @@ class TableauFiche extends StatelessWidget {
   /// Les styles.
   final StylesFiche styles;
 
-  /// Les intitules des colonnes, ou `null`.
-  final List<String>? entetes;
+  /// Les intitules des colonnes.
+  final List<String> entetes;
 
   /// Les lignes, autant de cellules que de colonnes.
   final List<List<String>> lignes;
 
-  /// La cle d'une ligne, pour les tests.
-  final Key? Function(int index, List<String> ligne)? cleLigne;
-
   @override
   Widget build(BuildContext context) {
-    final List<String>? tete = entetes;
     const AppColorPair papier = AppPaletteFiche.papier;
-    final int colonnes = tete?.length ?? lignes.first.length;
-    Widget cellule(String texte, TextStyle style, {Key? cle}) => Padding(
-      key: cle,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
+    Widget cellule(String texte, TextStyle style) => Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: serre ? AppSpacing.xs : AppSpacing.sm,
         vertical: AppSpacing.xs,
       ),
       child: Text(texte, style: style),
     );
     final Widget tableau = Table(
       columnWidths: <int, TableColumnWidth>{
-        // Avec intitules (seances, horaire) : les colonnes courtes (etat,
-        // heure) prennent la largeur de leur plus long mot, la premiere le
-        // reste. Sans intitules (classe, niveau) : l'intitule prend la largeur
-        // de son plus long mot, la valeur le reste. Aucun mot n'est coupe.
-        for (int j = 0; j < colonnes; j++)
-          j: (tete != null) == (j == 0)
-              ? const FlexColumnWidth()
-              : const IntrinsicColumnWidth(),
+        // Les colonnes paires (seance, jour) prennent le reste ; les impaires
+        // (presence, heure) la largeur de leur plus long mot. Aucun mot n'est
+        // coupe.
+        for (int j = 0; j < entetes.length; j++)
+          j: j.isEven ? const FlexColumnWidth() : const IntrinsicColumnWidth(),
       },
       defaultVerticalAlignment: TableCellVerticalAlignment.top,
       children: <TableRow>[
-        if (tete != null)
-          TableRow(
-            decoration: AppPaletteFiche.lavande.decoration(
-              borderRadius: AppRadius.arrondiXs,
-            ),
-            children: <Widget>[
-              for (final String e in tete)
-                cellule(e, AppPaletteFiche.lavande.applyTo(styles.libelle)),
-            ],
+        TableRow(
+          decoration: AppPaletteFiche.lavande.decoration(
+            borderRadius: AppRadius.arrondiXs,
           ),
-        for (int i = 0; i < lignes.length; i++)
+          children: <Widget>[
+            for (final String e in entetes)
+              cellule(e, AppPaletteFiche.lavande.applyTo(styles.libelle)),
+          ],
+        ),
+        for (final List<String> ligne in lignes)
           TableRow(
             children: <Widget>[
-              for (int j = 0; j < lignes[i].length; j++)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    top: AppSpacing.xs,
-                    end: AppSpacing.sm,
-                  ),
-                  child: cellule(
-                    lignes[i][j],
-                    cle: j == 0 ? cleLigne?.call(i, lignes[i]) : null,
-                    j == 0 && tete == null
-                        ? AppPaletteFiche.encreProfonde.applyTo(styles.corps)
-                        : papier.applyTo(
-                            j == 0 ? styles.corps : styles.chiffres,
-                          ),
-                  ),
+              for (int j = 0; j < ligne.length; j++)
+                cellule(
+                  ligne[j],
+                  papier.applyTo(j.isEven ? styles.corps : styles.chiffres),
                 ),
             ],
           ),
@@ -541,7 +697,7 @@ class TableauFiche extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         tableau,
-        Ecart.vSm,
+        Ecart.vXs,
         Text(
           note,
           style: AppPaletteFiche.encreProfonde.applyTo(styles.mention),

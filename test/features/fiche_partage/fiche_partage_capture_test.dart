@@ -20,6 +20,7 @@ import 'fiche_partage_test.dart'
         fichePour,
         lien,
         niveauLong,
+        pireCas,
         prenomLong,
         prenomLongArabe,
         surchargesPageFiche;
@@ -94,6 +95,7 @@ void main() {
         prenom: langue == AppLocale.ar ? prenomLongArabe : prenomLong,
         libelleClasse: classeLongue,
         niveau: niveauLong,
+        genre: 'male',
         mot: 'Très bonne semaine, la récitation est régulière et sûre.',
       );
       final Uri lienLangue = Uri.parse(
@@ -130,6 +132,60 @@ void main() {
         await stabiliser(tester);
         expect(tester.takeException(), isNull);
         await capturer(tester, 'story-5-noms-longs-${langue.languageCode}');
+      });
+    }
+
+    // Le pire cas (verificateur, 14/12) : suspendu, noms de 60 signes, cinq
+    // horaires, six seances, mot long ; aucun texte de l'A4 sous 9 points.
+    for (final AppLocale langue in <AppLocale>[
+      AppLocale.fr,
+      AppLocale.en,
+      AppLocale.ar,
+    ]) {
+      final Uri lienLangue = Uri.parse(
+        'https://rewayahacademy.com/${langue.languageCode}/',
+      );
+      testWidgets('a4_pire_${langue.languageCode}', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        fixerVueCapture(
+          tester,
+          const Size(FeuilleFiche.largeur, FeuilleFiche.hauteur),
+          2,
+        );
+        await tester.pumpWidget(
+          hoteCapture(
+            FeuilleFiche(
+              fiche: pireCas(arabe: langue == AppLocale.ar),
+              lien: lienLangue,
+            ),
+          ),
+        );
+        await stabiliser(tester);
+        expect(tester.takeException(), isNull);
+        await capturer(tester, 'a4-6-pire-cas-${langue.languageCode}');
+      });
+      testWidgets('story_pire_${langue.languageCode}', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        fixerVueCapture(
+          tester,
+          const Size(StoryFiche.largeur, StoryFiche.hauteur),
+          StoryFiche.echelleExport,
+        );
+        await tester.pumpWidget(
+          hoteCapture(
+            StoryFiche(
+              fiche: pireCas(arabe: langue == AppLocale.ar),
+              lien: lienLangue,
+            ),
+          ),
+        );
+        await stabiliser(tester);
+        expect(tester.takeException(), isNull);
+        await capturer(tester, 'story-6-pire-cas-${langue.languageCode}');
       });
     }
 

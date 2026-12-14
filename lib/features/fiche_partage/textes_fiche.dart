@@ -25,15 +25,15 @@ String libelleSituation(SituationFiche s) {
 }
 
 /// La phrase qui suit le mot de la situation ; `null` en classe (le nom de la
-/// classe la dit). Sur la [story], la suspension ne donne pas son motif : la
-/// story ne dit rien du paiement.
-String? precisionSituation(SituationFiche s, {bool story = false}) {
+/// classe la dit). La suspension ne donne pas son motif : l'A4 dit le
+/// paiement en un seul mot, dans ses reperes, et la story n'en dit rien.
+String? precisionSituation(SituationFiche s) {
   final k = t.fichePartage.feuille.precisions;
   return switch (s) {
     SituationFiche.enClasse => null,
     SituationFiche.sansClasse => k.sansClasse,
     SituationFiche.enPause => k.enPause,
-    SituationFiche.suspendu => story ? k.suspenduStory : k.suspendu,
+    SituationFiche.suspendu => k.suspendu,
   };
 }
 
@@ -78,7 +78,11 @@ String libellePresence(PresenceFiche p, {bool? feminin}) {
       false => k.presentMasculin,
       null => k.presentNeutre,
     },
-    PresenceFiche.enRetard => k.enRetard,
+    PresenceFiche.enRetard => switch (feminin) {
+      true => k.enRetardFeminin,
+      false => k.enRetardMasculin,
+      null => k.enRetardNeutre,
+    },
     PresenceFiche.absente => switch (feminin) {
       true => k.absentFeminin,
       false => k.absentMasculin,
@@ -102,6 +106,13 @@ String libellePaiement(PaiementFichePartage p) {
 String resumePresence(FichePartage f) => f.seancesTotal == 0
     ? t.fichePartage.feuille.presence.aucune
     : t.fichePartage.feuille.presence.resume(
-        suivies: f.seancesSuivies.toString(),
+        suivies: f.seancesSuivies,
         total: f.seancesTotal.toString(),
       );
+
+/// Une valeur libre (prenom, classe, niveau) prete pour une ligne : quand elle
+/// a des espaces, ses noms composes ne se coupent plus a leur trait d'union
+/// (« Al-Moubarak » reste entier, la ligne se coupe a l'espace) ; sans espace,
+/// le trait d'union reste le seul endroit ou couper un nom trop long.
+String insecableAuTrait(String valeur) =>
+    valeur.contains(' ') ? valeur.replaceAll('-', '-\u2060') : valeur;

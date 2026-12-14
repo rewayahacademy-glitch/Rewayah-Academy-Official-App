@@ -12,6 +12,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../core/fiche_partage/fiche_partage.dart';
+import '../../core/i18n/isolation_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_color_pair.dart';
@@ -52,7 +53,7 @@ class StoryFiche extends StatelessWidget {
     final StylesFiche s = StylesFiche(arabe: arabe);
     final k = t.fichePartage.feuille;
     const AppColorPair violet = AppPaletteFiche.violet;
-    final String? precision = precisionSituation(fiche.situation, story: true);
+    final String? precision = precisionSituation(fiche.situation);
     final int? age = fiche.age;
     final TextStyle blanc = violet.applyTo(s.corpsGrand);
     final TextStyle intitule = violet.applyTo(
@@ -60,6 +61,9 @@ class StoryFiche extends StatelessWidget {
           ? s.corpsGrand
           : AppTypography.graisse(s.corpsGrand, FontWeight.w700),
     );
+
+    String libre(String valeur) =>
+        donneeDansLeSens(context, insecableAuTrait(valeur));
 
     Widget ligne(String cle, String valeur) => Padding(
       padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
@@ -179,10 +183,12 @@ class StoryFiche extends StatelessWidget {
                                         Ecart.vMd,
                                       ],
                                       if (fiche.classe case final String c)
-                                        ligne(k.classe, c),
+                                        ligne(k.classe, libre(c)),
                                       ligne(
                                         k.niveau,
-                                        fiche.niveau ?? k.niveauInconnu,
+                                        fiche.niveau == null
+                                            ? k.niveauInconnu
+                                            : libre(fiche.niveau!),
                                       ),
                                       ligne(
                                         k.presence.titre,

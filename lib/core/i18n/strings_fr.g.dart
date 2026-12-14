@@ -60419,11 +60419,8 @@ class Traductions$fichePartage$feuille$precisions$fr {
 	/// fr: 'Les séances sont en pause.'
 	String get enPause => 'Les séances sont en pause.';
 
-	/// fr: 'Place gardée : le paiement du mois n'est pas reçu.'
-	String get suspendu => 'Place gardée : le paiement du mois n\'est pas reçu.';
-
 	/// fr: 'Place gardée.'
-	String get suspenduStory => 'Place gardée.';
+	String get suspendu => 'Place gardée.';
 }
 
 // Path: fichePartage.feuille.horaire
@@ -60461,8 +60458,11 @@ class Traductions$fichePartage$feuille$presence$fr {
 	/// fr: 'Présence'
 	String get titre => 'Présence';
 
-	/// fr: '{suivies} séances suivies sur {total}'
-	String resume({required Object suivies, required Object total}) => '${suivies} séances suivies sur ${total}';
+	/// fr: '(one) {{suivies} séance suivie sur {total}} (other) {{suivies} séances suivies sur {total}}'
+	String resume({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(suivies,
+		one: '${suivies} séance suivie sur ${total}',
+		other: '${suivies} séances suivies sur ${total}',
+	);
 
 	/// fr: 'Aucune séance pour l'instant.'
 	String get aucune => 'Aucune séance pour l\'instant.';
@@ -60483,7 +60483,13 @@ class Traductions$fichePartage$feuille$presence$fr {
 	String get presentNeutre => 'Suivie';
 
 	/// fr: 'En retard'
-	String get enRetard => 'En retard';
+	String get enRetardMasculin => 'En retard';
+
+	/// fr: 'En retard'
+	String get enRetardFeminin => 'En retard';
+
+	/// fr: 'En retard'
+	String get enRetardNeutre => 'En retard';
 
 	/// fr: 'Absent'
 	String get absentMasculin => 'Absent';
@@ -89840,8 +89846,7 @@ extension on Traductions {
 			'fichePartage.feuille.situations.suspendu' => 'Accès suspendu',
 			'fichePartage.feuille.precisions.sansClasse' => 'En attente d\'une place dans une classe.',
 			'fichePartage.feuille.precisions.enPause' => 'Les séances sont en pause.',
-			'fichePartage.feuille.precisions.suspendu' => 'Place gardée : le paiement du mois n\'est pas reçu.',
-			'fichePartage.feuille.precisions.suspenduStory' => 'Place gardée.',
+			'fichePartage.feuille.precisions.suspendu' => 'Place gardée.',
 			'fichePartage.feuille.horaire.titre' => 'Horaire',
 			'fichePartage.feuille.horaire.jour' => 'Jour',
 			'fichePartage.feuille.horaire.heure' => 'Heure',
@@ -89851,14 +89856,16 @@ extension on Traductions {
 			'fichePartage.feuille.niveau' => 'Niveau',
 			'fichePartage.feuille.niveauInconnu' => 'Pas encore évalué',
 			'fichePartage.feuille.presence.titre' => 'Présence',
-			'fichePartage.feuille.presence.resume' => ({required Object suivies, required Object total}) => '${suivies} séances suivies sur ${total}',
+			'fichePartage.feuille.presence.resume' => ({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(suivies, one: '${suivies} séance suivie sur ${total}', other: '${suivies} séances suivies sur ${total}', ), 
 			'fichePartage.feuille.presence.aucune' => 'Aucune séance pour l\'instant.',
 			'fichePartage.feuille.presence.seance' => 'Séance',
 			'fichePartage.feuille.presence.etat' => 'Présence',
 			'fichePartage.feuille.presence.presentMasculin' => 'Présent',
 			'fichePartage.feuille.presence.presentFeminin' => 'Présente',
 			'fichePartage.feuille.presence.presentNeutre' => 'Suivie',
-			'fichePartage.feuille.presence.enRetard' => 'En retard',
+			'fichePartage.feuille.presence.enRetardMasculin' => 'En retard',
+			'fichePartage.feuille.presence.enRetardFeminin' => 'En retard',
+			'fichePartage.feuille.presence.enRetardNeutre' => 'En retard',
 			'fichePartage.feuille.presence.absentMasculin' => 'Absent',
 			'fichePartage.feuille.presence.absentFeminin' => 'Absente',
 			'fichePartage.feuille.presence.absentNeutre' => 'Non suivie',

@@ -22156,8 +22156,7 @@
       "precisions": {
         "sansClasse": "En attente d'une place dans une classe.",
         "enPause": "Les séances sont en pause.",
-        "suspendu": "Place gardée\u00a0: le paiement du mois n'est pas reçu.",
-        "suspenduStory": "Place gardée."
+        "suspendu": "Place gardée."
       },
       "horaire": {
         "titre": "Horaire",
@@ -22171,14 +22170,19 @@
       "niveauInconnu": "Pas encore évalué",
       "presence": {
         "titre": "Présence",
-        "resume": "{suivies} séances suivies sur {total}",
+        "resume(plural, param=suivies)": {
+          "one": "{suivies} séance suivie sur {total}",
+          "other": "{suivies} séances suivies sur {total}"
+        },
         "aucune": "Aucune séance pour l'instant.",
         "seance": "Séance",
         "etat": "Présence",
         "presentMasculin": "Présent",
         "presentFeminin": "Présente",
         "presentNeutre": "Suivie",
-        "enRetard": "En retard",
+        "enRetardMasculin": "En retard",
+        "enRetardFeminin": "En retard",
+        "enRetardNeutre": "En retard",
         "absentMasculin": "Absent",
         "absentFeminin": "Absente",
         "absentNeutre": "Non suivie",

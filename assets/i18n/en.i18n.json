@@ -22168,8 +22168,7 @@
       "precisions": {
         "sansClasse": "Waiting for a place in a class.",
         "enPause": "Sessions are on a break.",
-        "suspendu": "Place kept: this month's payment has not been received.",
-        "suspenduStory": "Place kept."
+        "suspendu": "Place kept."
       },
       "horaire": {
         "titre": "Schedule",
@@ -22183,14 +22182,19 @@
       "niveauInconnu": "Not assessed yet",
       "presence": {
         "titre": "Attendance",
-        "resume": "{suivies} sessions attended out of {total}",
+        "resume(plural, param=suivies)": {
+          "one": "{suivies} session attended out of {total}",
+          "other": "{suivies} sessions attended out of {total}"
+        },
         "aucune": "No session yet.",
         "seance": "Session",
         "etat": "Attendance",
         "presentMasculin": "Present",
         "presentFeminin": "Present",
         "presentNeutre": "Present",
-        "enRetard": "Late",
+        "enRetardMasculin": "Late",
+        "enRetardFeminin": "Late",
+        "enRetardNeutre": "Late",
         "absentMasculin": "Absent",
         "absentFeminin": "Absent",
         "absentNeutre": "Absent",
