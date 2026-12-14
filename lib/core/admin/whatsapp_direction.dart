@@ -202,12 +202,17 @@ whatsappDirectionProvider = FutureProvider.family<FicheWhatsapp, CibleWhatsapp>(
 // ouvre un onglet vide sur wa.me, qui redirige vers api.whatsapp.com, qui
 // lance enfin l'application ; l'onglet vide reste derriere. Maintenant :
 // - Android : une adresse `intent://send/?phone=<chiffres>` (schema
-//   `whatsapp`), ouverte dans la fenetre courante, sans onglet. Aucun
-//   paquet n'est impose : la personne garde le choix entre ses applications
-//   WhatsApp. Si aucune n'est installee, le navigateur suit le repli
+//   `whatsapp`), ouverte dans la fenetre courante, sans onglet. Le paquet
+//   WhatsApp Business (`com.whatsapp.w4b`) est impose (directeur, 14/12/2026 :
+//   le compte de l'academie est dans WhatsApp Business ; un choix « Toujours »
+//   fait par erreur sur le WhatsApp ordinaire personnel ouvrait tous les
+//   contacts de l'application sur ce compte). Android ne distingue pas deux
+//   copies de WhatsApp Business (double messagerie) : entre elles, c'est lui
+//   qui demande. Si WhatsApp Business manque, le navigateur suit le repli
 //   `S.browser_fallback_url`, `https://wa.me/<chiffres>`.
-// - iOS et ordinateur : `https://wa.me/<chiffres>` dans un nouvel onglet,
-//   comme avant.
+// - iOS : `https://wa.me/<chiffres>` dans un nouvel onglet, comme avant.
+// - Ordinateur : WhatsApp Web, `https://web.whatsapp.com/send?phone=<chiffres>`,
+//   dans un nouvel onglet (pas d'application de bureau necessaire).
 // Si rien ne s'ouvre, le lien wa.me est copie.
 //
 // Ce que ce fichier ne maitrise pas : « Recherche en cours… » puis
@@ -249,17 +254,30 @@ String _chiffres(String numero) => numero.replaceAll(RegExp('[^0-9]'), '');
 /// sans le « + » ni rien qui ne soit un chiffre.
 Uri lienWhatsapp(String numero) => Uri.https('wa.me', '/${_chiffres(numero)}');
 
+/// Le paquet Android de WhatsApp Business, ou est le compte de l'academie.
+const String paquetWhatsappBusiness = 'com.whatsapp.w4b';
+
 /// Le lien qui ouvre la conversation avec [numero] sur [systeme] : sur
-/// Android, l'adresse `intent:` avec wa.me en repli ; ailleurs, wa.me.
+/// Android, l'adresse `intent:` vers WhatsApp Business, wa.me en repli ;
+/// sur iOS, wa.me ; sur ordinateur, WhatsApp Web.
 Uri lienOuvertureWhatsapp(String numero, SystemeAppareil systeme) {
   final Uri web = lienWhatsapp(numero);
+  if (systeme == SystemeAppareil.autre) {
+    // Ordinateur (directeur, 14/12/2026 : « je n'ai pas l'app de bureau,
+    // juste le Web ») : WhatsApp Web directement sur la conversation, sans la
+    // page intermediaire de wa.me.
+    return Uri.https('web.whatsapp.com', '/send', <String, String>{
+      'phone': _chiffres(numero),
+    });
+  }
   if (systeme != SystemeAppareil.android) {
     return web;
   }
   final String repli = Uri.encodeComponent(web.toString());
   return Uri.parse(
     'intent://send/?phone=${_chiffres(numero)}'
-    '#Intent;scheme=whatsapp;S.browser_fallback_url=$repli;end',
+    '#Intent;scheme=whatsapp;package=$paquetWhatsappBusiness;'
+    'S.browser_fallback_url=$repli;end',
   );
 }
 

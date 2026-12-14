@@ -5142,7 +5142,9 @@
           "telephone": "Phone",
           "aucun": "No contact details are known.",
           "aConfirmer": "To confirm",
-          "lectureEchec": "The contact could not be read."
+          "lectureEchec": "The contact could not be read.",
+          "whatsappSansIndicatif": "The number on this record has no country code: WhatsApp cannot open it. It can be read under “See the contact”.",
+          "whatsappRefus": "The server does not give you the number on this record."
         },
         "historiqueVide": "No event yet",
         "plusAnciens": "See older events",

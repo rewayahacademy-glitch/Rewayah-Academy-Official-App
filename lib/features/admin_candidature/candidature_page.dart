@@ -464,6 +464,20 @@ class _EtatCandidatureDirectionPage
             contraintes.maxWidth >= AppGabarit.seuilEtendu &&
             MediaQuery.textScalerOf(context).scale(16) / 16 <
                 AppGabarit.seuilTexteColonne;
+        // WHATSAPP-ENSEIGNANT (directeur, 14/12/2026 : « ajoute seulement le
+        // bouton en haut ») : pour qui peut voir le contact ; le numero se lit
+        // au toucher. A droite du titre ; sur un ecran etroit ou a texte tres
+        // agrandi, la ligne du titre n'a plus la place (le nom se couperait
+        // au milieu d'un mot) : le bouton passe juste sous le titre, toujours
+        // dans la tete de la page.
+        final Widget? whatsapp = detail != null && capacites.peutVoirContact
+            ? BoutonWhatsappDossier(candidatureId: detail.ligne.id)
+            : null;
+        final bool teteEtroite =
+            !deuxColonnes &&
+            (contraintes.maxWidth < 360 ||
+                MediaQuery.textScalerOf(context).scale(16) / 16 >
+                    AppGabarit.seuilTexteColonne);
         final Widget? exception =
             detail != null && capacites.peutLireHorsGenre && detail.autreCote
             ? Padding(
@@ -484,9 +498,22 @@ class _EtatCandidatureDirectionPage
               ? null
               : referenceDuDossier(widget.reference),
           onRetour: _retourALaFile,
+          actionsEntete: <Widget>[?(teteEtroite ? null : whatsapp)],
           // Rien de fixe (coordinateur, 16/11 : SANS-BARRE-FIXE et DEFILEMENT) :
           // la page defile en entier, une seule barre de defilement.
-          entete: exception,
+          entete: teteEtroite && whatsapp != null
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: whatsapp,
+                    ),
+                    ?exception,
+                  ],
+                )
+              : exception,
           child: BlocAsynchrone<DetailCandidature>(
             key: const ValueKey<String>('candidature-bloc'),
             valeur: valeur,

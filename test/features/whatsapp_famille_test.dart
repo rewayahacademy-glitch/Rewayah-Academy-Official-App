@@ -98,7 +98,10 @@ void main() {
         expect(tester.takeException(), isNull);
         await tester.tap(find.byKey(LigneWhatsappDirection.cleOuvrir));
         await tester.pumpAndSettle();
-        expect(ouverts.single.toString(), 'https://wa.me/33612345678');
+        expect(
+          ouverts.single.toString(),
+          'https://web.whatsapp.com/send?phone=33612345678',
+        );
         expect(port.lues.single, _cible);
       }
     });
@@ -108,12 +111,16 @@ void main() {
         in <(SystemeAppareil, String, bool)>[
           (
             SystemeAppareil.android,
-            'intent://send/?phone=33600000000#Intent;scheme=whatsapp;'
+            'intent://send/?phone=33600000000#Intent;scheme=whatsapp;package=com.whatsapp.w4b;'
                 'S.browser_fallback_url=https%3A%2F%2Fwa.me%2F33600000000;end',
             true,
           ),
           (SystemeAppareil.ios, 'https://wa.me/33600000000', false),
-          (SystemeAppareil.autre, 'https://wa.me/33600000000', false),
+          (
+            SystemeAppareil.autre,
+            'https://web.whatsapp.com/send?phone=33600000000',
+            false,
+          ),
         ]) {
       testWidgets('${systeme.name} : ${fenetre ? 'meme fenetre' : 'onglet'}', (
         tester,
