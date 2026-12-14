@@ -36,18 +36,22 @@
 // destination, aucun lien (D9). Le chargement a la forme de la grille Bento
 // (D11, revue BENTO-3-R m6).
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/mouvement/apparition_douce.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/service_offres.dart' show parcoursFoyerProvider;
 import '../../core/planning/service_planning.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/tc_groupe/group_home_vm.dart';
@@ -57,6 +61,7 @@ import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/bento_tile.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/entete_page.dart';
@@ -73,6 +78,7 @@ import '../accueil_famille/carte_choisir_classe.dart';
 import '../accueil_famille/carte_entree_espace.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
+import '../parcours_offres/libelles_parcours.dart' show detailEtape, titreEtape;
 import '../tc_espace_groupe/emplacements_groupe.dart';
 import '../tc_espace_groupe/espace_groupe_page.dart'
     show LecteurGroupe, LectureGroupe;
@@ -446,7 +452,11 @@ class _Corps extends StatelessWidget {
       return const SansClasseAdulte();
     }
 
-    return LecteurGroupe(
+    // ADULTE-FICHE (14/12/2026, verification) : un adulte deja place
+    // (import, placement par la direction) peut n'avoir pas termine sa fiche ;
+    // la relance de la direction lui promet le bouton : il est la, au-dessus
+    // de sa Classe.
+    final Widget classe = LecteurGroupe(
       groupeId: groupeId,
       seanceParServeur: onRejoindre != null,
       squelette: const SqueletteAccueilAdulte(),
@@ -460,6 +470,53 @@ class _Corps extends StatelessWidget {
         onVoirDernieresSeances: onVoirDernieresSeances,
         onVoirMaClasse: onVoirMaClasse,
       ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[const PersonnaliserSiAttendu(), classe],
+    );
+  }
+}
+
+/// Le propre parcours de l'adulte connecte (`parcoursFoyerProvider`),
+/// `null` tant qu'elle n'est pas lue.
+/// Une lecture en echec (session ou parcours illisibles) vaut `null` : rien
+/// ne s'ajoute a l'accueil, qui reste celui d'avant.
+ParcoursApprenant? _monParcours(WidgetRef ref) {
+  try {
+    final String? soi = ref.watch(
+      sessionProvider.select((SessionState s) => s.profileId),
+    );
+    return soi == null
+        ? null
+        : ref
+              .watch(parcoursFoyerProvider)
+              .value
+              ?.where((ParcoursApprenant p) => p.eleveId == soi)
+              .firstOrNull;
+  } on Object {
+    return null;
+  }
+}
+
+/// ADULTE-FICHE (14/12/2026) : la carte « Personnaliser le parcours » au-dessus
+/// de la Classe de l'adulte deja place dont la fiche n'est pas terminee ; rien
+/// sinon.
+class PersonnaliserSiAttendu extends ConsumerWidget {
+  /// Cree le bloc.
+  const PersonnaliserSiAttendu({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ParcoursApprenant? moi = _monParcours(ref);
+    if (moi == null || etapeParcours(moi) != EtapeParcours.aPersonnaliser) {
+      return const SizedBox.shrink();
+    }
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[CartePersonnaliserAdulte(), Ecart.vLg],
     );
   }
 }
@@ -484,22 +541,16 @@ class SansClasseAdulte extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final String? soi = ref.watch(
-      sessionProvider.select((SessionState s) => s.profileId),
-    );
-    final ParcoursApprenant? aChoisir = soi == null
-        ? null
-        : ref
-              .watch(parcoursFoyerProvider)
-              .value
-              ?.where(
-                (ParcoursApprenant p) =>
-                    p.eleveId == soi &&
-                    etapeParcours(p) == EtapeParcours.horaireAChoisir,
-              )
-              .firstOrNull;
-    if (aChoisir != null) {
-      return CarteChoisirClasse(apprenant: aChoisir, soi: true);
+    final ParcoursApprenant? moi = _monParcours(ref);
+    final EtapeParcours? etape = moi == null ? null : etapeParcours(moi);
+    if (moi != null && etape == EtapeParcours.horaireAChoisir) {
+      return CarteChoisirClasse(apprenant: moi, soi: true);
+    }
+    // ADULTE-FICHE (14/12/2026) : sa fiche d'inscription n'est pas terminee
+    // (`onboarding_fait_le` vide, le manque que la direction relance) : le
+    // bouton de l'Accueil du tuteur (`BlocParcours`), ici pour lui-meme.
+    if (etape == EtapeParcours.aPersonnaliser) {
+      return const CartePersonnaliserAdulte();
     }
     return EmptyState(
       key: aucuneClasseKey,
@@ -507,6 +558,75 @@ class SansClasseAdulte extends ConsumerWidget {
       invitation: t.adulte.accueil.aucuneClasseDetail,
       icone: AppIcons.cours,
       registre: RegistreVide.subi,
+    );
+  }
+}
+
+/// ADULTE-FICHE (14/12/2026) : la carte « Parcours a personnaliser » de
+/// l'eleve adulte sans Classe dont la fiche d'inscription n'est pas terminee.
+/// Les mots de l'Accueil du tuteur (`BlocParcours` : titre de l'etape, sa
+/// phrase a la deuxieme personne, « Personnaliser le parcours ») ; le bouton
+/// empile son propre parcours (`Routes.eleveAdulteParcours`), la meme page
+/// que celle du tuteur. Ouvrir n'ecrit rien : la fiche ne s'enregistre qu'a la
+/// fin des questions (`enregistrer_profil_apprentissage`).
+class CartePersonnaliserAdulte extends StatelessWidget {
+  /// Cree la carte.
+  const CartePersonnaliserAdulte({super.key});
+
+  /// La cle de la carte.
+  static const Key carteKey = ValueKey<String>('adulte.accueil.personnaliser');
+
+  /// La cle du bouton « Personnaliser le parcours ».
+  static const Key boutonKey = ValueKey<String>(
+    'adulte.accueil.personnaliser.bouton',
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    // R-04 : jamais une carte de telephone etiree sur toute la largeur.
+    return ApparitionPresence(
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: CarteChoisirClasse.largeurMax,
+          ),
+          child: BentoTile(
+            key: carteKey,
+            contourFort: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  titreEtape(EtapeParcours.aPersonnaliser),
+                  style: textes.titleMedium,
+                ),
+                Ecart.vSm,
+                Text(
+                  detailEtape(
+                    EtapeParcours.aPersonnaliser,
+                    prenom: '',
+                    minimumLancement: null,
+                    soi: true,
+                  ),
+                  style: textes.bodyMedium,
+                ),
+                Ecart.vMd,
+                ActionPrincipale(
+                  key: boutonKey,
+                  libelle: t.parcours.commencer,
+                  affirmee: true,
+                  onPress: () => unawaited(
+                    GoRouter.of(context).push<void>(Routes.eleveAdulteParcours),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -632,7 +752,7 @@ class _Sections extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: enfants,
     );
-        return LayoutBuilder(
+    return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints contraintes) {
         final double utile = contraintes.maxWidth - GrilleBento.ecart;
         final bool colonnes =
@@ -643,7 +763,9 @@ class _Sections extends StatelessWidget {
         final Widget? bParcours = ligneParcours.isEmpty
             ? null
             : section(ligneParcours);
-        final Widget? bDernieres = dernieres.isEmpty ? null : section(dernieres);
+        final Widget? bDernieres = dernieres.isEmpty
+            ? null
+            : section(dernieres);
         final Widget bRessources = section(<Widget>[ressources]);
         List<Widget> pile(List<Widget?> blocs) {
           final List<Widget> presents = blocs.whereType<Widget>().toList();
@@ -654,6 +776,7 @@ class _Sections extends StatelessWidget {
             ],
           ];
         }
+
         if (!colonnes) {
           return Column(
             key: AccueilAdultePage.corpsKey,

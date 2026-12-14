@@ -10655,6 +10655,7 @@
       "whatsappDemande": "The management asks for your WhatsApp number. Add it from your home page.",
       "famillePhoto": "The administration is waiting for {dePrenom}'s photo. You can add it from your home page.",
       "familleDossier": "The administration is waiting for {dePrenom}'s registration form to be finished. You can finish it from your home page.",
+      "familleDossierSoi": "The administration is waiting for you to finish your registration form. Tap \"Personalise the journey\" on your home page to finish it.",
       "famillePhotoDossier": "The administration is waiting for {dePrenom}'s photo and for the registration form to be finished. You can complete them from your home page."
     },
     "filtres": {

@@ -192,6 +192,12 @@ abstract final class Routes {
   /// L'Accueil de l'eleve adulte (EA-2, DASH_STRATEGIE.md §3.7).
   static const String eleveAdulte = '/eleve/adulte';
 
+  /// ADULTE-FICHE (14/12/2026) : son propre parcours (« Personnaliser le
+  /// parcours », puis « Choisir un creneau »), dans l'arbre `/eleve` ouvert aux
+  /// deux comptes de l'eleve adulte (role `student`, et titulaire `guardian`
+  /// eleve autonome). La MEME page que [parcoursPour] : jamais une copie.
+  static const String eleveAdulteParcours = '/eleve/adulte/parcours';
+
   /// NAV-FAMILLE-ENSEIGNANT (11/12/2026) : l'espace de l'eleve ouvert depuis
   /// l'Accueil famille, qui porte son origine (`retour`, lu par
   /// `cheminRetourValide`) : son retour y ramene.

@@ -696,20 +696,32 @@ class _EtatParcours extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textes = Theme.of(context).textTheme;
+    // ADULTE-FICHE (14/12/2026) : jamais une colonne de telephone etiree sur
+    // ordinateur (directeur, 21/11/2026 ; garde de bureau B4 et B5) : la
+    // colonne d'un formulaire, centree, pour les deux routes de cette page
+    // (`/tuteur/parcours/:eleveId`, `/eleve/adulte/parcours`).
     return PageShell(
       key: cle,
       titre: titre,
       onRetour: onRetour,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Semantics(
-            liveRegion: true,
-            child: Text(detail, style: textes.bodyLarge),
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: AppPage.largeurFormulaire,
           ),
-          Ecart.vXl,
-          ...actions,
-        ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Semantics(
+                liveRegion: true,
+                child: Text(detail, style: textes.bodyLarge),
+              ),
+              Ecart.vXl,
+              ...actions,
+            ],
+          ),
+        ),
       ),
     );
   }
