@@ -282,8 +282,26 @@ Set<String> _lignesDeLaVue() => <String>{
 
 Future<void> _ouvrirLaVue(WidgetTester tester) async {
   final Finder f = find.byKey(FiltreNomsAVerifier.cle);
-  await tester.ensureVisible(f);
-  await tester.tap(f);
+  await tester.ensureVisible(f.first);
+  await laisser(tester);
+  if (f.hitTestable().evaluate().isNotEmpty) {
+    await tester.tap(f.hitTestable().first);
+    await laisser(tester);
+    return;
+  }
+  // Au telephone, la rangee est en mode liste (verificateur de #951) : le
+  // filtre peut etre range sous « Plus », dans sa feuille.
+  final Finder plus = find.byWidgetPredicate(
+    (Widget w) =>
+        w.key is ValueKey<String> &&
+        (w.key! as ValueKey<String>).value.startsWith('rangee-filtres-plus-'),
+  );
+  await tester.tap(plus.hitTestable().first);
+  await laisser(tester);
+  await tester.tap(find.byKey(FiltreNomsAVerifier.cle).hitTestable().last);
+  await laisser(tester);
+  // La feuille se ferme d'un toucher hors d'elle.
+  await tester.tapAt(const Offset(4, 4));
   await laisser(tester);
 }
 

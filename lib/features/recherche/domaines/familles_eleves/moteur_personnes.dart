@@ -1,5 +1,8 @@
 import '../../../../core/capacites/port_acces_foyer.dart';
 import '../../../../core/capacites/port_classes_foyer.dart';
+import '../../../../core/gestion_eleves/modeles_eleves_familles.dart';
+import '../../../../core/gestion_eleves/page_curseur.dart';
+import '../../../../core/gestion_eleves/port_eleves.dart';
 import '../../../../core/i18n/strings.g.dart';
 import '../../../../core/recherche/budgets_recherche.dart';
 import '../../../../core/recherche/modeles_recherche.dart';
@@ -26,6 +29,14 @@ import 'port_resolution_ra.dart';
 /// Champs cherches par nom : le prenom, rien d'autre. Champs rendus : le
 /// prenom et la classe ; ni solde, ni echeance d'acces, ni coordonnee.
 ///
+/// **La direction** (LOT 3B, ligne 49 de l'inventaire du 13/12/2026, qui
+/// remplace l'arbitrage du 08/11 « la direction ne cherche que par RA ») :
+/// quand [elevesDirection] est donne, l'administration cherche comme la page
+/// Eleves, sur les memes champs et par le meme appel serveur
+/// (`lister_eleves` : nom, prenom, matricule, e-mail, et telephone pour qui a
+/// `eleves.voir_contact`). Le resultat ouvre la liste cherchee sur le
+/// matricule de l'eleve.
+///
 /// **Reserve** : le filtre par nom est local, sur le petit corpus deja
 /// autorise du foyer ; demonstration seulement, jamais raccorde en
 /// production. La resolution du RA est toujours serveur.
@@ -40,7 +51,13 @@ class MoteurPersonnesFoyer implements MoteurRechercheDomaine {
       EspaceRecherche.famille,
       EspaceRecherche.administration,
     },
+    this.elevesDirection,
   });
+
+  /// La liste des eleves de la direction, lue seulement quand la direction
+  /// cherche (le port est cree a la demande) ; nulle : la direction ne
+  /// presente qu'un RA complet.
+  final PortEleves Function()? elevesDirection;
 
   /// Les profils du foyer.
   final PortAccesFoyer foyer;
@@ -80,6 +97,9 @@ class MoteurPersonnesFoyer implements MoteurRechercheDomaine {
     final String? ra = identifiantRaExact(requete);
     if (ra != null && espacesParRa.contains(espace)) {
       return _parIdentifiant(ra, espace, contexte, cle, curseur, limite);
+    }
+    if (espace == EspaceRecherche.administration && elevesDirection != null) {
+      return _parListeDirection(requete, contexte, cle, curseur, limite);
     }
     if (!espacesParNom.contains(espace)) {
       // Un espace sans recherche par nom (administration) qui ne presente pas
@@ -124,6 +144,48 @@ class MoteurPersonnesFoyer implements MoteurRechercheDomaine {
             cible: CibleRecherche(
               kind: KindCible.eleve,
               reference: direction ? ra : trouve.eleveId,
+            ),
+          ),
+      ],
+      curseur: curseur,
+      limite: limite,
+    );
+  }
+
+  /// La direction : `lister_eleves`, les memes champs que la page Eleves.
+  Future<ReponseDomaine> _parListeDirection(
+    String requete,
+    ContexteRecherche contexte,
+    String cle,
+    String? curseur,
+    int limite,
+  ) async {
+    final String q = requete.trim();
+    if (q.length < 2) {
+      return ReponseEchec(domaine, StatutRecherche.requeteInvalide);
+    }
+    final PageCurseur<LigneEleve> page = await elevesDirection!().lister(
+      VueEleves.tous,
+      recherche: q,
+    );
+    return pageDeResultats(
+      domaine: domaine,
+      contexte: contexte,
+      requeteNormalisee: cle,
+      trouves: <ResultatRecherche>[
+        for (final LigneEleve e in page.lignes)
+          ResultatRecherche(
+            type: TypeResultat.personne,
+            reference: e.matricule,
+            titre: '${e.prenom} ${e.nom}'.trim(),
+            // Deux homonymes se departagent par leur classe, sinon par leur
+            // matricule.
+            contexte: e.classe == null
+                ? e.matricule
+                : t.recherche.contexte.eleveDeClasse(classe: e.classe!.libelle),
+            cible: CibleRecherche(
+              kind: KindCible.eleve,
+              reference: e.matricule,
             ),
           ),
       ],

@@ -75,4 +75,29 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  // LOT 3B, ligne 90 (13/12/2026) : les acces echus des familles n'ont
+  // qu'une page, Familles sur le signal `acces_echu` ; ceux d'une vue de
+  // l'equipe restent dans Comptes.
+  testWidgets('comptes?filtre=echus ouvre Familles, acces echus', (
+    WidgetTester tester,
+  ) async {
+    await _ouvrir(tester, '${Routes.adminPersonnesComptes}?filtre=echus');
+    expect(
+      _routeur.routerDelegate.currentConfiguration.uri.toString(),
+      Routes.adminPersonnesComptesEchus,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('les acces echus d’une vue de l’equipe restent dans Comptes', (
+    WidgetTester tester,
+  ) async {
+    await _ouvrir(
+      tester,
+      '${Routes.adminPersonnesComptes}?vue=enseignants&filtre=echus',
+    );
+    expect(_chemin, Routes.adminPersonnesComptes);
+    expect(tester.takeException(), isNull);
+  });
 }

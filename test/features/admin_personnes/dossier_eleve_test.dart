@@ -45,7 +45,11 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/session/source_session.dart';
 import 'package:rewayah_academy/core/tc_parcours/student_concern.dart';
 import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
+import 'package:rewayah_academy/core/widgets/pays_enseignant.dart';
 import 'package:rewayah_academy/features/admin_eleves/bloc_nom_a_verifier.dart';
+import 'package:rewayah_academy/features/admin_eleves/libelles_eleves.dart'
+    show dateInsecable;
+import 'package:rewayah_academy/features/admin_eleves/texte_tout_lire.dart';
 import 'package:rewayah_academy/features/admin_familles/famille_page.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/ecrire_email_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/feuille_confirmation.dart';
@@ -625,7 +629,11 @@ void main() {
         ),
       );
       expect(find.byKey(TeteDossier.cle), findsOneWidget);
-      expect(find.text('Sans classe'), findsWidgets);
+      // Point 8 du verificateur de #951 : un seul mot par etat, la
+      // situation (comme la liste), plus la phase ; la phrase « Sans classe »
+      // ne s'ajoute que si elle porte une date.
+      expect(find.byKey(TeteDossier.cleSituation), findsOneWidget);
+      expect(find.text('Sans classe'), findsNothing);
       expect(find.text('Photo manquante'), findsOneWidget);
       expect(find.text('Paiement en retard'), findsOneWidget);
       expect(find.textContaining('Fait partie de la famille'), findsOneWidget);
@@ -2152,6 +2160,182 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.textContaining('refusé'), findsOneWidget);
         debugPrint('PNG ${await capturerVue(tester, 'journal_refus_$nom')}');
+      });
+    }
+  });
+
+  // LOT 3B (13/12/2026) : lignes 12, 13, 14 et 65/72 dans le dossier.
+  group('LOT 3B : dossier', () {
+    const DossierEleve confirme = DossierEleve(
+      phase: PhaseEleve.accepteSansClasse,
+      signaux: <SignalEleve>[],
+      journal: <LigneJournal>[],
+      fuseau: 'Africa/Casablanca',
+    );
+
+    testWidgets('ligne 12 : le pays et son drapeau, fuseau confirme', (
+      tester,
+    ) async {
+      await _monter(tester, dossier: confirme);
+      expect(find.byKey(TeteDossier.clePays), findsOneWidget);
+      expect(find.byKey(PaysEnseignant.drapeauKey), findsOneWidget);
+      expect(find.textContaining('Maroc'), findsWidgets);
+    });
+
+    testWidgets('ligne 12 : un fuseau a confirmer ne montre ni pays ni '
+        'drapeau', (tester) async {
+      await _monter(
+        tester,
+        dossier: const DossierEleve(
+          phase: PhaseEleve.accepteSansClasse,
+          signaux: <SignalEleve>[],
+          journal: <LigneJournal>[],
+          fuseau: 'Europe/Paris',
+          fuseauAConfirmer: true,
+        ),
+      );
+      expect(find.byKey(TeteDossier.clePays), findsNothing);
+      expect(find.byKey(PaysEnseignant.drapeauKey), findsNothing);
+    });
+
+    testWidgets('lignes 65/72 : « Horaires envoyes le ... » sur l\'objet', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        dossier: DossierEleve(
+          phase: PhaseEleve.accepteSansClasse,
+          signaux: const <SignalEleve>[],
+          journal: const <LigneJournal>[],
+          relanceLe: DateTime(2026, 12, 13, 10),
+        ),
+      );
+      expect(find.byKey(TeteDossier.cleRelance), findsOneWidget);
+      expect(
+        find.text(
+          t.ge.eleves.relance.envoyesLe(
+            date: dateInsecable(DateTime(2026, 12, 13, 10)),
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('ligne 13 : « Details » ferme par defaut, le bouton porte '
+        'son verbe', (tester) async {
+      await _monter(tester, dossier: confirme);
+      final k = t.ge.eleves.dossier.details;
+      expect(
+        find.byKey(FicheEleveDirectionPage.cleSection('details')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          FicheEleveDirectionPage.cleSection('identite'),
+          skipOffstage: false,
+        ),
+        findsNothing,
+      );
+      await _toucher(tester, find.text(k.afficher));
+      expect(
+        find.byKey(FicheEleveDirectionPage.cleSection('identite')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          FicheEleveDirectionPage.cleSection('admission'),
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+      await _toucher(tester, find.text(k.masquer));
+      expect(
+        find.byKey(
+          FicheEleveDirectionPage.cleSection('identite'),
+          skipOffstage: false,
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('ligne 14 : une note longue se replie, « Tout lire » la '
+        'deplie, « Reduire » la replie ; une note courte n\'a pas de lien', (
+      tester,
+    ) async {
+      final String long = List<String>.filled(
+        60,
+        'La seance a montre de vrais progres.',
+      ).join(' ');
+      await _monter(
+        tester,
+        notes: <List<NoteEleve>>[
+          <NoteEleve>[
+            NoteEleve(id: 'n1', texte: long, retirable: false),
+            const NoteEleve(id: 'n2', texte: 'Courte', retirable: false),
+          ],
+        ],
+      );
+      expect(find.byKey(TexteToutLire.cleLien), findsOneWidget);
+      final Finder texte = find.textContaining('La seance a montre');
+      final double replie = tester.getSize(texte).height;
+      await _toucher(tester, find.byKey(TexteToutLire.cleLien));
+      expect(tester.getSize(texte).height, greaterThan(replie));
+      expect(find.text(t.ge.eleves.texte.reduire), findsOneWidget);
+      await _toucher(tester, find.byKey(TexteToutLire.cleLien));
+      expect(tester.getSize(texte).height, replie);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  // LOT 3B (13/12/2026) : le dossier, pays et drapeau du fuseau confirme,
+  // « Horaires envoyes le ... », « Details » ferme puis ouvert, « Tout
+  // lire ». Captures dans docs/current/captures/E2E/LOT3-ELEVES/
+  // (CAPTURE_DIR). Noms fictifs.
+  group('captures LOT3B-ELEVES dossier', skip: sautSansCapture, () {
+    setUp(masquerRubanDebug);
+    for (final (String nom, Size taille) in <(String, Size)>[
+      ('320', const Size(320, 700)),
+      ('390', const Size(390, 844)),
+      ('1280', const Size(1280, 800)),
+      ('1440', const Size(1440, 900)),
+    ]) {
+      testWidgets('dossier $nom', (tester) async {
+        final String long = List<String>.filled(
+          20,
+          'La seance a montre de vrais progres en lecture.',
+        ).join(' ');
+        await _monter(
+          tester,
+          taille: taille,
+          dossier: DossierEleve(
+            phase: PhaseEleve.accepteSansClasse,
+            signaux: const <SignalEleve>[],
+            journal: const <LigneJournal>[],
+            fuseau: 'Africa/Casablanca',
+            relanceLe: DateTime(2026, 12, 12, 9),
+          ),
+          notes: <List<NoteEleve>>[
+            <NoteEleve>[NoteEleve(id: 'n1', texte: long, retirable: false)],
+          ],
+        );
+        await tester.pumpAndSettle();
+        debugPrint(
+          'PNG ${await capturerVue(tester, 'lot3b_dossier_tete_$nom')}',
+        );
+        final Finder details = find.text(t.ge.eleves.dossier.details.afficher);
+        await tester.ensureVisible(details);
+        await tester.pumpAndSettle();
+        await tester.tap(details);
+        await tester.pumpAndSettle();
+        debugPrint(
+          'PNG ${await capturerVue(tester, 'lot3b_dossier_details_$nom')}',
+        );
+        final Finder lire = find.byKey(TexteToutLire.cleLien);
+        await tester.ensureVisible(lire);
+        await tester.pumpAndSettle();
+        debugPrint(
+          'PNG ${await capturerVue(tester, 'lot3b_dossier_tout_lire_$nom')}',
+        );
       });
     }
   });

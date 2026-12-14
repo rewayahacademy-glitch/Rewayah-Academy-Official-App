@@ -45,6 +45,8 @@ class _Noeud {
     required this.cible,
     this.detail,
     this.phase,
+    this.etat,
+    this.situation = SituationEleve.inconnue,
     this.signaux = const <SignalEleve>[],
     this.etiquettes = const <String>[],
     this.lien,
@@ -63,6 +65,13 @@ class _Noeud {
   final CibleCorrection cible;
   final String? detail;
   final PhaseEleve? phase;
+
+  /// La phrase d'etat du serveur (ligne 16 : la meme que la liste, le volet
+  /// et le dossier).
+  final EtatEleve? etat;
+
+  /// La situation, le meme mot que la liste (LOT 3B).
+  final SituationEleve situation;
   final List<SignalEleve> signaux;
 
   /// « Apprend aussi », « Profil d'eleve retire », une invitation.
@@ -107,6 +116,9 @@ class ArbreFamille extends StatelessWidget {
   /// La cle de la carte d'une personne (son profil).
   static Key cleNoeud(String id) => ValueKey<String>('arbre-$id');
 
+  /// La cle de la phrase d'etat d'une personne (ligne 16).
+  static Key clePhrase(String id) => ValueKey<String>('arbre-phrase-$id');
+
   /// La cle du menu « Corriger » d'une personne.
   static Key cleMenu(String id) => ValueKey<String>('arbre-menu-$id');
 
@@ -124,6 +136,8 @@ class ArbreFamille extends StatelessWidget {
         t.ge.personnes.ageAnnee(annee: '${e.anneeNaissance}'),
     ]),
     phase: e.phase,
+    etat: e.etat,
+    situation: e.situation,
     signaux: e.signaux,
     lien: phraseLien(e.lien),
     aVerifier: noms[e.id],
@@ -154,6 +168,8 @@ class ArbreFamille extends StatelessWidget {
       cible: CibleCorrection.adulte(a, famille, titulaire: titulaire),
       detail: _detail(<String?>[a.matricule, fiche?.classe?.libelle]),
       phase: fiche?.phase,
+      etat: fiche?.etat,
+      situation: fiche?.situation ?? SituationEleve.inconnue,
       signaux: fiche?.signaux ?? const <SignalEleve>[],
       aVerifier: noms[a.id],
       etiquettes: <String>[
@@ -383,10 +399,16 @@ class _CarteNoeud extends ConsumerWidget {
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.xs,
                 children: <Widget>[
+                  // Le meme mot que la liste, le volet et le dossier : la
+                  // situation (verificateur de #951).
                   if (noeud.phase != null)
                     StatusPill(
-                      libelle: libellePhase(noeud.phase!),
-                      ton: tonPhase(noeud.phase!),
+                      libelle: libelleSituation(
+                        situationOuPhase(noeud.situation, noeud.phase),
+                      ),
+                      ton: tonSituation(
+                        situationOuPhase(noeud.situation, noeud.phase),
+                      ),
                     ),
                   if (noeud.aVerifier != null)
                     PastilleNomAVerifier(ligne: noeud.aVerifier!),
@@ -397,6 +419,20 @@ class _CarteNoeud extends ConsumerWidget {
                 ],
               ),
             ),
+          // Ligne 16 : la phrase d'etat du serveur, la meme que la ligne, le
+          // volet et le dossier ; tue quand elle ne redirait que la pastille.
+          if (noeud.phase != null)
+            if (phraseSousPastille(
+                  noeud.etat,
+                  phase: noeud.phase,
+                  classeAPart: true,
+                )
+                case final String phrase)
+              Padding(
+                key: ArbreFamille.clePhrase(noeud.personneId),
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Text(phrase, style: discret),
+              ),
         ],
       ),
     );

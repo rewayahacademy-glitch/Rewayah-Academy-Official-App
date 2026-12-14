@@ -148,6 +148,15 @@ Future<void> _monter(
   await tester.pumpAndSettle();
 }
 
+/// LOT 3B (ligne 13) : « Details » est ferme par defaut ; l'identite et les
+/// reponses d'admission se lisent apres « Afficher les details ».
+Future<void> _ouvrirDetails(WidgetTester tester) async {
+  final Finder bouton = find.text(t.ge.eleves.dossier.details.afficher);
+  await tester.ensureVisible(bouton);
+  await tester.tap(bouton);
+  await tester.pumpAndSettle();
+}
+
 Future<FicheEleveDirection?> _fiche() async =>
     FicheEleveDirection.depuisJson(_json);
 
@@ -230,6 +239,18 @@ void main() {
         'sans debordement', (WidgetTester tester) async {
       await _monter(tester, _fiche, taille: taille);
       expect(find.byKey(FicheEleveDirectionPage.cleEntete), findsOneWidget);
+      // Ferme par defaut (ligne 13) : ni l'identite ni l'admission.
+      expect(
+        find.byKey(
+          FicheEleveDirectionPage.cleSection('identite'),
+          skipOffstage: false,
+        ),
+        findsNothing,
+      );
+      final Offset details = tester.getTopLeft(
+        find.byKey(FicheEleveDirectionPage.cleSection('details')),
+      );
+      await _ouvrirDetails(tester);
       for (final String nom in <String>[
         'identite',
         'admission',
@@ -266,15 +287,20 @@ void main() {
         lessThanOrEqualTo(FicheEleveDirectionPage.largeurMax),
       );
       if (taille.width >= 1200) {
-        // Deux colonnes : la famille est a cote de l'identite, pas dessous.
-        final Offset identite = tester.getTopLeft(
-          find.byKey(FicheEleveDirectionPage.cleSection('identite')),
+        // Deux colonnes : la famille est a cote des details, pas dessous.
+        await tester.scrollUntilVisible(
+          find.byKey(FicheEleveDirectionPage.cleSection('famille')),
+          -100,
+          scrollable: find.byType(Scrollable).first,
         );
         final Offset famille = tester.getTopLeft(
           find.byKey(FicheEleveDirectionPage.cleSection('famille')),
         );
-        expect(famille.dx, isNot(identite.dx));
-        expect(famille.dy, identite.dy);
+        final Offset detailsApres = tester.getTopLeft(
+          find.byKey(FicheEleveDirectionPage.cleSection('details')),
+        );
+        expect(famille.dx, isNot(detailsApres.dx));
+        expect(details.dx, detailsApres.dx);
       }
     });
   }
@@ -293,6 +319,7 @@ void main() {
         echelle: 2,
         direction: TextDirection.rtl,
       );
+      await _ouvrirDetails(tester);
       expect(find.text(t.admin.ficheEleve.identite.titre), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -383,6 +410,7 @@ void main() {
       'tuteur': <String, dynamic>{'id': 't1', 'matricule': 'RA-26-4001'},
     };
     await _monter(tester, () async => FicheEleveDirection.depuisJson(masque));
+    await _ouvrirDetails(tester);
     expect(find.text('Yasmine'), findsNothing);
     expect(find.text(t.admin.ficheEleve.identite.masquee), findsOneWidget);
     expect(find.text(t.admin.ficheEleve.famille.tuteurMasque), findsOneWidget);
@@ -408,6 +436,7 @@ void main() {
       },
     )!;
     await _monter(tester, () async => vide);
+    await _ouvrirDetails(tester);
     expect(find.text(t.admin.ficheEleve.classe.aucune), findsOneWidget);
     expect(find.text(t.admin.ficheEleve.admission.aucune), findsOneWidget);
     expect(find.text(t.admin.ficheEleve.presences.aucune), findsOneWidget);
