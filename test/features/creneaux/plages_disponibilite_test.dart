@@ -29,6 +29,7 @@ import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart';
 import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
+import 'package:rewayah_academy/core/widgets/local_feedback.dart';
 import 'package:rewayah_academy/core/widgets/pressable.dart';
 import 'package:rewayah_academy/features/creneaux/creneaux_page.dart';
 import 'package:rewayah_academy/features/creneaux/feuille_plage.dart';
@@ -466,15 +467,25 @@ void main() {
       expect(planning.poses, isEmpty);
       expect(_ligne('Lundi', 17, 23), findsOneWidget);
       // Rien n'est parti : la feuille ne dit pas « Plage enregistree ».
-      expect(
-        find.text(
-          t.enseignant.creneaux.plageInchangee(
-            jours: 'lundi',
-            de: _de(17),
-            a: _a(23),
-          ),
+      final Finder inchangee = find.text(
+        t.enseignant.creneaux.plageInchangee(
+          jours: 'lundi',
+          de: _de(17),
+          a: _a(23),
         ),
-        findsOneWidget,
+      );
+      expect(inchangee, findsOneWidget);
+      // LOT 4 bis : rien n'a change, une information, jamais une coche.
+      expect(
+        tester
+            .widget<LocalFeedback>(
+              find.ancestor(
+                of: inchangee,
+                matching: find.byType(LocalFeedback),
+              ),
+            )
+            .nature,
+        NatureAvis.information,
       );
       expect(
         find.text(
@@ -850,6 +861,41 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  // Captures LOT 4 bis (CAPTURE_DIR=docs/current/captures/E2E/LOT4BIS-AVIS),
+  // vraies polices : « Rien a enregistrer », une information sans coche.
+  group('captures LOT 4 bis', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+
+    for (final (String nom, Size vue) in const <(String, Size)>[
+      ('390', Size(390, 844)),
+      ('1280', Size(1280, 800)),
+    ]) {
+      testWidgets('plage inchangee $nom', (WidgetTester tester) async {
+        final FauxServicePlanning planning = FauxServicePlanning()
+          ..creneaux[_monId] = _plage(1, 17, 23);
+        await _monter(tester, planning, vue: vue);
+        await _toucher(tester, find.text(t.enseignant.creneaux.ajouterPlage));
+        await _toucher(tester, _dansFeuille('Lundi'));
+        await _toucher(
+          tester,
+          find.text(t.enseignant.creneaux.enregistrerPlage),
+        );
+        final Finder phrase = find.text(
+          t.enseignant.creneaux.plageInchangee(
+            jours: 'lundi',
+            de: _de(17),
+            a: _a(23),
+          ),
+        );
+        await tester.ensureVisible(phrase);
+        await tester.pumpAndSettle();
+        await capturerVue(tester, 'lot4bis_04_plage_inchangee_$nom');
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
   });
 }
 

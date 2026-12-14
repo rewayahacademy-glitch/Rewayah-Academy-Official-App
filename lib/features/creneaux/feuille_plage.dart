@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/fraicheur/avis_ephemere.dart' show NatureAvis;
 import '../../core/i18n/strings.g.dart';
 import '../../core/planning/service_planning.dart';
 import '../../core/reseau/service_reseau.dart';
@@ -34,6 +35,9 @@ abstract final class RaccourcisPlage {
   /// Samedi et dimanche, jours ISO.
   static const Set<int> weekEnd = <int>{6, 7};
 }
+
+/// Ce que la feuille rend en se fermant : la phrase a dire et sa nature.
+typedef RetourFeuillePlage = ({String message, NatureAvis nature});
 
 /// Le corps de la feuille « Ajouter une plage » / « Modifier la plage ».
 ///
@@ -240,13 +244,17 @@ class _FeuillePlageEtat extends ConsumerState<FeuillePlage> {
       // Rien n'est envoye : la feuille ne dit pas « enregistree » si rien
       // n'est parti depuis son ouverture (DISPO-1b, decide par delegation le
       // 09/10). Apres un echec, un plan vide veut dire que tout est passe.
-      Navigator.of(context).pop(
+      // Rien n'a change : une information, jamais une coche.
+      Navigator.of(context).pop<RetourFeuillePlage>(
         _aEnvoye
-            ? reussite
-            : t.enseignant.creneaux.plageInchangee(
-                jours: jourLus,
-                de: libelleDe(_de),
-                a: libelleA(_a),
+            ? (message: reussite, nature: NatureAvis.reussite)
+            : (
+                message: t.enseignant.creneaux.plageInchangee(
+                  jours: jourLus,
+                  de: libelleDe(_de),
+                  a: libelleA(_a),
+                ),
+                nature: NatureAvis.information,
               ),
       );
       return;
@@ -262,7 +270,10 @@ class _FeuillePlageEtat extends ConsumerState<FeuillePlage> {
     }
     // Succes seulement quand TOUTES les operations sont confirmees.
     if (echecs.ajouts.isEmpty && echecs.retraits.isEmpty) {
-      Navigator.of(context).pop(reussite);
+      Navigator.of(context).pop<RetourFeuillePlage>((
+        message: reussite,
+        nature: NatureAvis.reussite,
+      ));
       return;
     }
     setState(() {
@@ -304,7 +315,10 @@ class _FeuillePlageEtat extends ConsumerState<FeuillePlage> {
         de: libelleDe(plage.de),
         a: libelleA(plage.a),
       );
-      Navigator.of(context).pop(supprimee);
+      Navigator.of(context).pop<RetourFeuillePlage>((
+        message: supprimee,
+        nature: NatureAvis.reussite,
+      ));
       return;
     }
     setState(() {

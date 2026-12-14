@@ -26,8 +26,10 @@ import 'package:rewayah_academy/features/admin_candidatures/candidatures_page.da
 import 'package:rewayah_academy/features/admin_candidatures/ligne_candidature.dart';
 import 'package:rewayah_academy/features/admin_candidatures/lot_candidatures.dart';
 import 'package:rewayah_academy/features/admin_candidatures/selection_lot.dart'
-    show natureRapportLot;
+    show SelectionLot, natureRapportLot;
 
+import '../../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../../fixtures/candidature/faux_candidatures_direction.dart';
 import '../../support/barre_lot.dart';
 import '../../support/garde_interface.dart';
@@ -141,6 +143,40 @@ void main() {
     expect(natureRapportLot(r(0, 2)), NatureAvis.echec);
     expect(natureRapportLot(r(0, 0)), NatureAvis.echec);
     expect(natureRapportLot(r(0, 0, rejoue: true)), NatureAvis.information);
+  });
+
+  // LOT 4 bis (avis du verificateur de la PR 953) : un rapport en echec a
+  // cause de refus dit ces refus ; sa phrase n'est jamais le seul compte des
+  // reussies. Candidatures et enseignants passent par `apresRapport`.
+  test('la phrase du rapport dit les refus du serveur', () {
+    RapportLot r(int reussies, int refusees) => RapportLot(
+      geste: GesteLot.mettreEnPause,
+      nombre: reussies + refusees,
+      reussies: reussies,
+      exclues: 0,
+      refusees: refusees,
+      lignes: const <LigneRapportLot>[],
+    );
+    final rapport = feuille.rapport;
+    expect(
+      SelectionLot<Object>().apresRapport(r(3, 0)),
+      rapport.reussies(n: 3),
+    );
+    for (final bool toutRelacher in <bool>[false, true]) {
+      expect(
+        SelectionLot<Object>().apresRapport(
+          r(2, 1),
+          toutRelacher: toutRelacher,
+        ),
+        rapport.bilanRefus(
+          reussies: rapport.reussies(n: 2),
+          refusees: rapport.refusees(n: 1),
+        ),
+      );
+    }
+    final String aucun = SelectionLot<Object>().apresRapport(r(0, 2));
+    expect(aucun, contains(rapport.refusees(n: 2)));
+    expect(aucun, isNot(rapport.reussies(n: 0)));
   });
 
   group('l\'apercu', () {
@@ -323,7 +359,16 @@ void main() {
         expect(find.byKey(FeuilleLot.cle), findsNothing);
         expect(find.byKey(CandidaturesPage.cleBarreLot), findsOneWidget);
         expect(find.textContaining(lot.selectionnees(n: 2)), findsOneWidget);
-        expect(find.text(p.reussies(n: 1)), findsOneWidget);
+        // LOT 4 bis : une ligne refusee, la phrase de la page le dit.
+        expect(
+          find.text(
+            p.bilanRefus(
+              reussies: p.reussies(n: 1),
+              refusees: p.refusees(n: 1),
+            ),
+          ),
+          findsOneWidget,
+        );
       },
     );
 
@@ -580,5 +625,48 @@ void main() {
       await _valider(tester);
       expect(port.appelsLot.single.modele, 'autre');
     });
+  });
+
+  // Captures LOT 4 bis (CAPTURE_DIR=docs/current/captures/E2E/LOT4BIS-AVIS),
+  // vraies polices : la phrase du rapport d'un lot avec un refus du serveur.
+  group('captures LOT 4 bis', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+
+    for (final (String nom, double largeur, double hauteur)
+        in const <(String, double, double)>[
+          ('390', 390, 844),
+          ('1280', 1280, 800),
+        ]) {
+      testWidgets('rapport de lot avec refus $nom', (tester) async {
+        await _monter(
+          tester,
+          refusParLigne: <String, String>{'b2': 'conflit_candidature'},
+          largeur: largeur,
+        );
+        tester.view.physicalSize = Size(largeur, hauteur);
+        await laisser(tester);
+        await _cocher(tester, <String>['a1', 'b2', 'e5']);
+        await _ouvrirFeuille(tester, GesteLot.mettreEnPause);
+        await _remplir(tester, nombre: '2');
+        await _valider(tester);
+        await tester.tap(find.byKey(FeuilleLot.cleTerminer));
+        await laisser(tester, fois: 12);
+        final Finder phrase = find.text(
+          feuille.rapport.bilanRefus(
+            reussies: feuille.rapport.reussies(n: 1),
+            refusees: feuille.rapport.refusees(n: 1),
+          ),
+        );
+        // La phrase et ce qui l'entoure, pas collee au bord du haut.
+        await tester.runAsync(
+          () =>
+              Scrollable.ensureVisible(tester.element(phrase), alignment: 0.3),
+        );
+        await laisser(tester);
+        await capturerVue(tester, 'lot4bis_03_rapport_refus_$nom');
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
   });
 }
