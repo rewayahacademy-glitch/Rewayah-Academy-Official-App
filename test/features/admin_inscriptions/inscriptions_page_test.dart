@@ -1331,6 +1331,46 @@ void main() {
       );
     });
 
+    // FINITIONS2 (reste de la PR #963) : la ligne d'un eleve du resultat
+    // vient du gabarit de la langue (`ge.placement.ligneEleve`), jamais
+    // d'une chaine en dur : en arabe, ni espace insecable ni deux-points a
+    // la francaise, le prenom et le resultat isoles.
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      testWidgets('la ligne d un eleve suit la langue (${langue.name})', (
+        tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+        final _Banc banc = _Banc(lignes: <LigneArrivee>[acceptee()]);
+        banc.placement.resultat = const ResultatPlacements(
+          ok: true,
+          code: 'fait_partiel',
+          places: 1,
+          refuses: 1,
+          lignes: <LignePlacement>[
+            LignePlacement(ok: false, code: 'photo_manquante', eleve: 'e1'),
+          ],
+        );
+        await placer(tester, banc);
+        final p = t.ge.placement;
+        final String resultat = p.resultatRefus(
+          phrase: phraseCode('photo_manquante'),
+        );
+        final String attendue = p.ligneEleve(
+          prenom: 'Yasmine',
+          resultat: resultat,
+        );
+        expect(find.text(attendue), findsOneWidget);
+        if (langue == AppLocale.ar) {
+          expect(attendue, startsWith('\u2068Yasmine\u2069: \u2068'));
+          expect(attendue, isNot(contains('\u00a0')));
+        } else {
+          expect(attendue, 'Yasmine\u00a0: $resultat');
+        }
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+
     testWidgets('un refus du geste entier est une erreur', (tester) async {
       final _Banc banc = _Banc(lignes: <LigneArrivee>[acceptee()]);
       banc.placement.resultat = const ResultatPlacements(
@@ -1765,6 +1805,50 @@ void main() {
     }
   });
 
+  // FINITIONS2 (reste de la PR #960) : au telephone, apres un placement par
+  // lots, l'avis du resultat se pose sous les controles du haut ; la page lui
+  // garde sa place, il ne couvre plus la premiere ligne de la liste (ni son
+  // nom, ni sa case).
+  group('avis du placement par lots au telephone', () {
+    // Les vraies polices : avec la police de test, chaque lettre est un
+    // carre et le panneau de placement deborde a 390.
+    setUpAll(chargerPolicesDuDepot);
+    for (final TextDirection sens in TextDirection.values) {
+      testWidgets('390 ${sens.name} : l avis ne couvre aucune ligne', (
+        tester,
+      ) async {
+        await _placerGroupeCapture(
+          tester,
+          _uneDemande(3),
+          _deuxPlacesUnRefuse,
+          390,
+          844,
+          direction: sens,
+        );
+        await _toucher(tester, 'groupe-terminer');
+        final Rect avis = tester.getRect(find.byKey(AvisFlottant.clePilule));
+        final Rect nom = tester.getRect(find.text('Famille Exemple').first);
+        final Rect cases = tester.getRect(find.byType(CaseACocher).first);
+        expect(avis.overlaps(nom), isFalse, reason: 'avis $avis, nom $nom');
+        expect(
+          avis.overlaps(cases),
+          isFalse,
+          reason: 'avis $avis, case $cases',
+        );
+        // La place part avec l'avis : la croix le ferme, la ligne remonte
+        // sous les filtres.
+        final double avant = nom.top;
+        await tester.tap(find.byKey(AvisFlottant.cleFermer));
+        await laisser(tester);
+        expect(find.byKey(AvisFlottant.clePilule), findsNothing);
+        expect(
+          tester.getRect(find.text('Famille Exemple').first).top,
+          lessThan(avant),
+        );
+      });
+    }
+  });
+
   group('largeurs, texte x2, sens', () {
     for (final (String, double, double, TextDirection?) c
         in <(String, double, double, TextDirection?)>[
@@ -1900,6 +1984,47 @@ void main() {
           );
           await laisser(tester);
           await capturerVue(tester, 'finitions_paquet_bas_${l}_$nom');
+          await tester.pumpWidget(const SizedBox());
+        });
+      }
+    }
+  });
+
+  // Captures FINITIONS2 (CAPTURE_DIR=docs/current/captures/E2E/FINITIONS2),
+  // vraies polices, fr et ar, 390 et 1280 : l'avis apres un placement par
+  // lots de 3 eleves (2 places, 1 refuse) puis « Fermer ».
+  group('captures FINITIONS2', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+    const String etape = String.fromEnvironment(
+      'ETAPE_CAPTURE',
+      defaultValue: 'apres',
+    );
+
+    for (final (String nom, double largeur, double hauteur)
+        in const <(String, double, double)>[
+          ('390', 390, 844),
+          ('1280', 1280, 800),
+        ]) {
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        final String l = langue.languageCode;
+        testWidgets('avis du placement par lots $l $nom', (
+          WidgetTester tester,
+        ) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          await _placerGroupeCapture(
+            tester,
+            _uneDemande(3),
+            _deuxPlacesUnRefuse,
+            largeur,
+            hauteur,
+            direction: langue == AppLocale.ar
+                ? TextDirection.rtl
+                : TextDirection.ltr,
+          );
+          await _toucher(tester, 'groupe-terminer');
+          await capturerVue(tester, 'finitions2_avis_${etape}_${l}_$nom');
           await tester.pumpWidget(const SizedBox());
         });
       }

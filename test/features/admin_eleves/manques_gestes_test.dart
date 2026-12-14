@@ -456,6 +456,63 @@ void main() {
       expect(find.text(r.sansGeste), findsNothing);
     });
 
+    // FINITIONS2 (reste de la PR #963) : hors connexion, la phrase du
+    // reseau seulement pour un compte qui a le droit du geste ; sans ce
+    // droit, le retour du reseau n'y changerait rien.
+    testWidgets('hors connexion, sans aucun droit : la photo et la classe '
+        'disent le refus de droit, jamais la connexion', (tester) async {
+      await _monterVolet(
+        tester,
+        horsLigne: true,
+        capacites: FauxCapacites.liste(<CapaciteDirection>[
+          CapaciteDirection.messagesEcrireFamilles,
+        ]),
+      );
+      for (final String code in <String>['photo', 'classe']) {
+        expect(find.byKey(VoletEleve.cleGeste(code)), findsNothing);
+        expect(
+          tester
+              .widget<Text>(
+                find.byKey(ValueKey<String>('volet-eleve-sans-geste-$code')),
+              )
+              .data,
+          r.sansGeste,
+          reason: code,
+        );
+      }
+      expect(find.text(r.sansReseau), findsNothing);
+    });
+
+    testWidgets('hors connexion, un seul des deux droits : chaque ligne dit '
+        'sa vraie raison', (tester) async {
+      String phrase(String code) =>
+          tester
+              .widget<Text>(
+                find.byKey(ValueKey<String>('volet-eleve-sans-geste-$code')),
+              )
+              .data ??
+          '';
+      await _monterVolet(
+        tester,
+        horsLigne: true,
+        capacites: FauxCapacites.liste(<CapaciteDirection>[
+          CapaciteDirection.classesPlacer,
+        ]),
+      );
+      expect(phrase('classe'), r.sansReseau);
+      expect(phrase('photo'), r.sansGeste);
+      await tester.pumpWidget(const SizedBox());
+      await _monterVolet(
+        tester,
+        horsLigne: true,
+        capacites: FauxCapacites.liste(<CapaciteDirection>[
+          CapaciteDirection.comptesCorriger,
+        ]),
+      );
+      expect(phrase('classe'), r.sansGeste);
+      expect(phrase('photo'), r.sansReseau);
+    });
+
     testWidgets('hors connexion, geste deja impossible : la raison seule, '
         'pas deux phrases', (tester) async {
       await _monterVolet(
@@ -538,6 +595,47 @@ void main() {
             );
             debugPrint(
               'PNG ${await capturerVue(tester, 'finitions_relance_${nom}_${l}_${largeur.toInt()}')}',
+            );
+          });
+        }
+      }
+    }
+  });
+
+  // Captures FINITIONS2 (CAPTURE_DIR=docs/current/captures/E2E/FINITIONS2) :
+  // hors connexion, rien de lu, la phrase conditionnelle de la relance ; avec
+  // tous les droits (la photo et la classe disent la connexion) et sans
+  // aucun droit (elles disent le refus de droit).
+  group('captures FINITIONS2', skip: sautSansCapture, () {
+    for (final (String l, AppLocale langue) in <(String, AppLocale)>[
+      ('fr', AppLocale.fr),
+      ('ar', AppLocale.ar),
+    ]) {
+      for (final double largeur in <double>[390, 1280]) {
+        for (final (String nom, FauxCapacites Function() droits)
+            in <(String, FauxCapacites Function())>[
+              ('droits', FauxCapacites.toutes),
+              (
+                'sans_droit',
+                () => FauxCapacites.liste(<CapaciteDirection>[
+                  CapaciteDirection.messagesEcrireFamilles,
+                ]),
+              ),
+            ]) {
+          testWidgets('hors ligne $nom $l ${largeur.toInt()}', (tester) async {
+            LocaleSettings.setLocaleSync(langue);
+            addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+            await _monterVolet(
+              tester,
+              largeur: largeur,
+              hauteur: 1000,
+              direction: l == 'ar' ? TextDirection.rtl : null,
+              relance: _RelanceLente(echecs: 1),
+              capacites: droits(),
+              horsLigne: true,
+            );
+            debugPrint(
+              'PNG ${await capturerVue(tester, 'finitions2_hors_ligne_${nom}_${l}_${largeur.toInt()}')}',
             );
           });
         }

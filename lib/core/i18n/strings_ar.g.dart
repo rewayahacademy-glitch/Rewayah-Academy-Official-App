@@ -30617,7 +30617,7 @@ class _Traductions$ge$eleves$relanceFamille$ar extends Traductions$ge$eleves$rel
 	@override String get sansGeste => 'حسابكم لا يتيح هذا الإجراء.';
 	@override String get lecture => 'جارٍ التحقق: سيظهر الزر إن أمكن تذكير العائلة.';
 	@override String get lectureEchec => 'تعذّرت قراءة التذكير: لا يُعرف بعدُ إن كان يمكن تذكير العائلة.';
-	@override String get horsLigne => 'يمكن تذكير العائلة عند عودة الاتصال.';
+	@override String get horsLigne => 'لا يوجد اتصال: سيظهر الزر عند عودة الاتصال إن أمكن تذكير العائلة.';
 	@override String get sansReseau => 'يمكن القيام بهذا الإجراء عند عودة الاتصال.';
 }
 
@@ -54669,7 +54669,7 @@ extension on TraductionsAr {
 			'ge.eleves.relanceFamille.sansGeste' => 'حسابكم لا يتيح هذا الإجراء.',
 			'ge.eleves.relanceFamille.lecture' => 'جارٍ التحقق: سيظهر الزر إن أمكن تذكير العائلة.',
 			'ge.eleves.relanceFamille.lectureEchec' => 'تعذّرت قراءة التذكير: لا يُعرف بعدُ إن كان يمكن تذكير العائلة.',
-			'ge.eleves.relanceFamille.horsLigne' => 'يمكن تذكير العائلة عند عودة الاتصال.',
+			'ge.eleves.relanceFamille.horsLigne' => 'لا يوجد اتصال: سيظهر الزر عند عودة الاتصال إن أمكن تذكير العائلة.',
 			'ge.eleves.relanceFamille.sansReseau' => 'يمكن القيام بهذا الإجراء عند عودة الاتصال.',
 			'ge.eleves.volet.fermer' => 'إغلاق المعاينة',
 			'ge.eleves.volet.ouvrirDossier' => 'فتح الملف',

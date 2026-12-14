@@ -15369,7 +15369,7 @@ class _Traductions$ge$placement$en extends Traductions$ge$placement$fr {
 		other: '${restants} students were not sent: they are still waiting for a class.',
 	);
 	@override String get resultatInconnu => 'Result unknown: reread the list.';
-	@override String get resultatRefusPaquet => 'Refused with the batch: nothing was placed, they are still waiting for a class.';
+	@override String get resultatRefusPaquet => 'Refused with the batch: this student was not placed and is still waiting for a class.';
 	@override String ligneEleve({required Object prenom, required Object resultat}) => '${prenom}: ${resultat}';
 	@override String get resultatPasEnvoye => 'Not sent: the placement stopped before this student.';
 	@override String raisonArret({required Object phrase}) => 'Reason for the stop: ${phrase}';
@@ -29436,7 +29436,7 @@ class _Traductions$ge$eleves$relanceFamille$en extends Traductions$ge$eleves$rel
 	@override String get sansGeste => 'Your account cannot do this.';
 	@override String get lecture => 'Reading: the button will appear if the family can be reminded.';
 	@override String get lectureEchec => 'The reminder could not be read: it is not yet known whether the family can be reminded.';
-	@override String get horsLigne => 'The family can be reminded when the connection is back.';
+	@override String get horsLigne => 'Offline: the button will appear when the connection is back, if the family can be reminded.';
 	@override String get sansReseau => 'This can be done when the connection is back.';
 }
 
@@ -53315,7 +53315,7 @@ extension on TraductionsEn {
 			'ge.placement.arretRefusesPaquet' => ({required num refusesPaquet}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(refusesPaquet, one: '${refusesPaquet} student was refused with their batch: they are still waiting for a class.', other: '${refusesPaquet} students were refused with their batch: they are still waiting for a class.', ), 
 			'ge.placement.arretPasEnvoyes' => ({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(restants, one: '${restants} student was not sent: they are still waiting for a class.', other: '${restants} students were not sent: they are still waiting for a class.', ), 
 			'ge.placement.resultatInconnu' => 'Result unknown: reread the list.',
-			'ge.placement.resultatRefusPaquet' => 'Refused with the batch: nothing was placed, they are still waiting for a class.',
+			'ge.placement.resultatRefusPaquet' => 'Refused with the batch: this student was not placed and is still waiting for a class.',
 			'ge.placement.ligneEleve' => ({required Object prenom, required Object resultat}) => '${prenom}: ${resultat}',
 			'ge.placement.resultatPasEnvoye' => 'Not sent: the placement stopped before this student.',
 			'ge.placement.raisonArret' => ({required Object phrase}) => 'Reason for the stop: ${phrase}',
@@ -53425,7 +53425,7 @@ extension on TraductionsEn {
 			'ge.eleves.relanceFamille.sansGeste' => 'Your account cannot do this.',
 			'ge.eleves.relanceFamille.lecture' => 'Reading: the button will appear if the family can be reminded.',
 			'ge.eleves.relanceFamille.lectureEchec' => 'The reminder could not be read: it is not yet known whether the family can be reminded.',
-			'ge.eleves.relanceFamille.horsLigne' => 'The family can be reminded when the connection is back.',
+			'ge.eleves.relanceFamille.horsLigne' => 'Offline: the button will appear when the connection is back, if the family can be reminded.',
 			'ge.eleves.relanceFamille.sansReseau' => 'This can be done when the connection is back.',
 			'ge.eleves.volet.fermer' => 'Close the preview',
 			'ge.eleves.volet.ouvrirDossier' => 'Open the file',

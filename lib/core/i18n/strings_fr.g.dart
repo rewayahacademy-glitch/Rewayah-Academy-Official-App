@@ -32244,8 +32244,8 @@ class Traductions$ge$placement$fr {
 	/// fr: 'Résultat inconnu : relisez la liste.'
 	String get resultatInconnu => 'Résultat inconnu : relisez la liste.';
 
-	/// fr: 'Refusé avec le paquet : rien n'a été placé, il attend toujours une classe.'
-	String get resultatRefusPaquet => 'Refusé avec le paquet : rien n\'a été placé, il attend toujours une classe.';
+	/// fr: 'Refusé avec le paquet : cet élève n'a pas été placé, il attend toujours une classe.'
+	String get resultatRefusPaquet => 'Refusé avec le paquet : cet élève n\'a pas été placé, il attend toujours une classe.';
 
 	/// fr: '{prenom} : {resultat}'
 	String ligneEleve({required Object prenom, required Object resultat}) => '${prenom} : ${resultat}';
@@ -59746,8 +59746,8 @@ class Traductions$ge$eleves$relanceFamille$fr {
 	/// fr: 'La relance n'a pas pu être lue : on ne sait pas encore si la famille peut être relancée.'
 	String get lectureEchec => 'La relance n\'a pas pu être lue : on ne sait pas encore si la famille peut être relancée.';
 
-	/// fr: 'La famille pourra être relancée quand la connexion reviendra.'
-	String get horsLigne => 'La famille pourra être relancée quand la connexion reviendra.';
+	/// fr: 'Hors connexion : le bouton apparaîtra quand la connexion reviendra, si la famille peut être relancée.'
+	String get horsLigne => 'Hors connexion : le bouton apparaîtra quand la connexion reviendra, si la famille peut être relancée.';
 
 	/// fr: 'Ce geste sera possible quand la connexion reviendra.'
 	String get sansReseau => 'Ce geste sera possible quand la connexion reviendra.';
@@ -89315,7 +89315,7 @@ extension on Traductions {
 			'ge.placement.arretRefusesPaquet' => ({required num refusesPaquet}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(refusesPaquet, one: '${refusesPaquet} élève a été refusé avec son paquet : il attend toujours une classe.', other: '${refusesPaquet} élèves ont été refusés avec leur paquet : ils attendent toujours une classe.', ), 
 			'ge.placement.arretPasEnvoyes' => ({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(restants, one: '${restants} élève n\'a pas été envoyé : il attend toujours une classe.', other: '${restants} élèves n\'ont pas été envoyés : ils attendent toujours une classe.', ), 
 			'ge.placement.resultatInconnu' => 'Résultat inconnu : relisez la liste.',
-			'ge.placement.resultatRefusPaquet' => 'Refusé avec le paquet : rien n\'a été placé, il attend toujours une classe.',
+			'ge.placement.resultatRefusPaquet' => 'Refusé avec le paquet : cet élève n\'a pas été placé, il attend toujours une classe.',
 			'ge.placement.ligneEleve' => ({required Object prenom, required Object resultat}) => '${prenom} : ${resultat}',
 			'ge.placement.resultatPasEnvoye' => 'Pas envoyé : le placement s\'est arrêté avant cet élève.',
 			'ge.placement.raisonArret' => ({required Object phrase}) => 'Raison de l\'arrêt : ${phrase}',
@@ -89425,7 +89425,7 @@ extension on Traductions {
 			'ge.eleves.relanceFamille.sansGeste' => 'Ce geste n\'est pas ouvert à votre compte.',
 			'ge.eleves.relanceFamille.lecture' => 'Lecture en cours : le bouton apparaîtra si la famille peut être relancée.',
 			'ge.eleves.relanceFamille.lectureEchec' => 'La relance n\'a pas pu être lue : on ne sait pas encore si la famille peut être relancée.',
-			'ge.eleves.relanceFamille.horsLigne' => 'La famille pourra être relancée quand la connexion reviendra.',
+			'ge.eleves.relanceFamille.horsLigne' => 'Hors connexion : le bouton apparaîtra quand la connexion reviendra, si la famille peut être relancée.',
 			'ge.eleves.relanceFamille.sansReseau' => 'Ce geste sera possible quand la connexion reviendra.',
 			'ge.eleves.volet.fermer' => 'Fermer l’aperçu',
 			'ge.eleves.volet.ouvrirDossier' => 'Ouvrir le dossier',

@@ -20554,7 +20554,7 @@
         "other": "{restants} élèves n'ont pas été envoyés : ils attendent toujours une classe."
       },
       "resultatInconnu": "Résultat inconnu : relisez la liste.",
-      "resultatRefusPaquet": "Refusé avec le paquet : rien n'a été placé, il attend toujours une classe.",
+      "resultatRefusPaquet": "Refusé avec le paquet : cet élève n'a pas été placé, il attend toujours une classe.",
       "ligneEleve": "{prenom} : {resultat}",
       "resultatPasEnvoye": "Pas envoyé : le placement s'est arrêté avant cet élève.",
       "raisonArret": "Raison de l'arrêt : {phrase}"
@@ -20690,7 +20690,7 @@
         "sansGeste": "Ce geste n'est pas ouvert à votre compte.",
         "lecture": "Lecture en cours : le bouton apparaîtra si la famille peut être relancée.",
         "lectureEchec": "La relance n'a pas pu être lue : on ne sait pas encore si la famille peut être relancée.",
-        "horsLigne": "La famille pourra être relancée quand la connexion reviendra.",
+        "horsLigne": "Hors connexion : le bouton apparaîtra quand la connexion reviendra, si la famille peut être relancée.",
         "sansReseau": "Ce geste sera possible quand la connexion reviendra."
       },
       "volet": {

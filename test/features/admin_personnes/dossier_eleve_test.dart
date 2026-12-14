@@ -1729,6 +1729,49 @@ void main() {
       expect(find.byKey(RelancerFamille.cleRaison), findsWidgets);
     });
 
+    // FINITIONS2 (reste de la PR #963) : hors connexion, la ligne dit la
+    // connexion pour un compte qui a le droit du geste, et le refus de droit
+    // sinon (le retour du reseau n'y changerait rien).
+    String sansGeste(WidgetTester tester, String code) =>
+        tester
+            .widget<Text>(
+              find.descendant(
+                of: find.byKey(TeteDossier.cleManque(code)),
+                matching: find.byKey(TeteDossier.cleSansGeste),
+              ),
+            )
+            .data ??
+        '';
+    final r = t.ge.eleves.relanceFamille;
+
+    testWidgets('hors connexion, avec les droits : la photo et la classe '
+        'disent la connexion', (tester) async {
+      await _monter(
+        tester,
+        dossier: incomplet,
+        horsLigne: true,
+        autres: plus(FauxRelanceFamille()),
+      );
+      expect(find.byKey(TeteDossier.cleGeste('photo')), findsNothing);
+      expect(find.byKey(TeteDossier.cleGeste('classe')), findsNothing);
+      expect(sansGeste(tester, 'photo'), r.sansReseau);
+      expect(sansGeste(tester, 'classe'), r.sansReseau);
+    });
+
+    testWidgets('hors connexion, sans les droits : la photo et la classe '
+        'disent le refus de droit, jamais la connexion', (tester) async {
+      await _monter(
+        tester,
+        dossier: incomplet,
+        horsLigne: true,
+        capacites: FauxCapacites.aucune(),
+        autres: plus(FauxRelanceFamille()),
+      );
+      expect(sansGeste(tester, 'photo'), r.sansGeste);
+      expect(sansGeste(tester, 'classe'), r.sansGeste);
+      expect(find.text(r.sansReseau), findsNothing);
+    });
+
     testWidgets('section Classe : « Demander au tuteur » relance la famille', (
       tester,
     ) async {
