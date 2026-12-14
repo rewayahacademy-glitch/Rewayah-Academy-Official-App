@@ -1804,17 +1804,54 @@ void main() {
         Size taille, {
         TextDirection? direction,
         bool feuilleEtape = false,
+        Key? feuille,
       }) async {
+        // Des donnees coherentes : chaque phrase ecrite sur l'objet a sa
+        // ligne au journal, et l'etape definie est l'etape en cours.
         final _FaussesCorrections c = _FaussesCorrections()
           ..faitsRendus = FaitsCorrections(
             photo: (par: 'Amina K.', le: DateTime.utc(2026, 12, 14, 9, 30)),
             langue: (par: 'Amina K.', le: DateTime.utc(2026, 12, 14, 9, 35)),
             etape: (par: 'Bilal S.', le: DateTime.utc(2026, 12, 13, 8)),
+            nomEtape: 'Les lettres',
+            etapeEnCours: 'Les lettres',
           );
+        LigneJournal ligne(String geste, String par, DateTime le) =>
+            LigneJournal(
+              le: le,
+              geste: geste,
+              par: par,
+              parAgent: false,
+              code: 'fait',
+            );
         await _monter(
           tester,
           taille: taille,
           direction: direction,
+          dossier: _dossier(
+            journal: <LigneJournal>[
+              ligne(
+                'noter_contact_eleve',
+                'Amina K.',
+                DateTime(2026, 12, 14, 10),
+              ),
+              ligne(
+                'corriger_langue_cours',
+                'Amina K.',
+                DateTime(2026, 12, 14, 9, 35),
+              ),
+              ligne(
+                'poser_photo_eleve_direction',
+                'Amina K.',
+                DateTime(2026, 12, 14, 9, 30),
+              ),
+              ligne(
+                'definir_etape_eleve',
+                'Bilal S.',
+                DateTime(2026, 12, 13, 8),
+              ),
+            ],
+          ),
           notes: <List<NoteEleve>>[
             <NoteEleve>[
               NoteEleve(
@@ -1837,7 +1874,13 @@ void main() {
         await _toucher(tester, find.text(t.ge.eleves.dossier.notes.contact));
         if (feuilleEtape) {
           await _toucher(tester, find.byKey(DefinirEtapeDossier.cle));
-          await _toucher(tester, find.text('Les lettres'));
+          // Le choix dans la feuille (l'etape en cours est aussi ecrite dans
+          // la Progression, derriere).
+          await _toucher(tester, find.text('Les lettres').last);
+        }
+        if (feuille != null) {
+          await tester.ensureVisible(find.byKey(feuille));
+          await _toucher(tester, find.byKey(feuille));
         }
         debugPrint('PNG ${await capturerVue(tester, nom)}');
       }
@@ -1874,6 +1917,26 @@ void main() {
           feuilleEtape: true,
         );
       });
+      for (final (String quoi, Key cle) in <(String, Key)>[
+        ('photo', ChangerPhotoDossier.cle),
+        ('langue', CorrigerLangueDossier.cle),
+      ]) {
+        for (final Size taille in <Size>[
+          const Size(390, 1400),
+          const Size(1280, 1000),
+        ]) {
+          testWidgets('lot5a feuille $quoi fr ${taille.width.toInt()}', (
+            tester,
+          ) async {
+            await dossier5a(
+              tester,
+              'lot5a_feuille_${quoi}_fr_${taille.width.toInt()}',
+              taille,
+              feuille: cle,
+            );
+          });
+        }
+      }
     });
   });
 

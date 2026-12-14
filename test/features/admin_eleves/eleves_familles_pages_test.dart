@@ -29,7 +29,6 @@ import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_contact_famille.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
-import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
@@ -59,6 +58,7 @@ import 'package:rewayah_academy/features/mfa_controleur/port_mfa.dart';
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, dossierCapture, masquerRubanDebug;
 import '../../support/aucun_mot_coupe.dart';
+import '../../support/faux_whatsapp_direction.dart';
 import '../../support/gestion_eleves/faux_capacites.dart';
 import '../../support/gestion_eleves/faux_eleves_familles.dart';
 import '../../support/monter_recrutement.dart';
@@ -336,7 +336,9 @@ List<Override> _surcharges({
   FicheWhatsapp? whatsapp,
 }) => <Override>[
   if (whatsapp != null)
-    portWhatsappDirectionProvider.overrideWithValue(_WhatsappFixe(whatsapp)),
+    portWhatsappDirectionProvider.overrideWithValue(
+      FauxWhatsappDirection(whatsapp),
+    ),
   portRetraitsComptesProvider.overrideWithValue(retraits ?? _PortRetraits()),
   capacitesDirectionProvider.overrideWith(
     (Ref _) => (capacites ?? FauxCapacites.toutes()).lire(),
@@ -1738,6 +1740,7 @@ void main() {
       double echelle = 1,
       ThemeMode themeMode = ThemeMode.light,
       FicheWhatsapp? whatsapp,
+      TextDirection? direction,
     }) => monterRecrutement(
       tester,
       chemin: '/admin/familles/f0',
@@ -1753,6 +1756,7 @@ void main() {
       hauteur: hauteur,
       echelle: echelle,
       themeMode: themeMode,
+      direction: direction,
     );
 
     testWidgets('titulaire, second adulte, enfants, adulte qui apprend', (
@@ -1977,6 +1981,44 @@ void main() {
       expect(find.text(f.page.erreur), findsOneWidget);
     });
 
+    // LOT 5A (revue du 14/12) : la page Famille et son composant WhatsApp
+    // (demande faite la veille, gestes offerts).
+    group('captures LOT 5A famille', skip: dossierCapture == null, () {
+      setUpAll(() async {
+        await chargerPolicesDuDepot();
+        await LocaleSettings.setLocale(AppLocale.ar);
+        await LocaleSettings.setLocale(AppLocale.fr);
+      });
+      setUp(masquerRubanDebug);
+      for (final (String l, AppLocale langue, double largeur, double hauteur)
+          in <(String, AppLocale, double, double)>[
+            ('fr', AppLocale.fr, 390, 2400),
+            ('fr', AppLocale.fr, 1280, 1500),
+            ('ar', AppLocale.ar, 1280, 1500),
+          ]) {
+        testWidgets('lot5a famille $l ${largeur.toInt()}', (tester) async {
+          LocaleSettings.setLocaleSync(langue);
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          await monter(
+            tester,
+            largeur: largeur,
+            hauteur: hauteur,
+            direction: l == 'ar' ? TextDirection.rtl : null,
+            whatsapp: FicheWhatsapp(
+              candidatureId: 'c1',
+              demande: (par: 'Amina K.', le: DateTime.utc(2026, 12, 13, 17)),
+              peutDemander: true,
+              peutAjouter: true,
+            ),
+          );
+          // ignore: avoid_print
+          print(
+            'PNG ${await capturerVue(tester, 'lot5a_famille_${l}_${largeur.toInt()}')}',
+          );
+        });
+      }
+    });
+
     testWidgets('320 px, texte x2 : aucun debordement', (tester) async {
       await monter(tester, largeur: 320, echelle: 2);
       expect(tester.takeException(), isNull);
@@ -2175,28 +2217,4 @@ void main() {
       });
     }
   });
-}
-
-/// LOT 5A : la fiche WhatsApp que rend le serveur, fixee pour un test.
-class _WhatsappFixe implements PortWhatsappDirection {
-  _WhatsappFixe(this.fiche);
-
-  final FicheWhatsapp fiche;
-
-  @override
-  Future<FicheWhatsapp> lire(CibleWhatsapp cible) async => fiche;
-
-  @override
-  Future<ReponseGeste> demander(
-    String candidatureId, {
-    required String cle,
-  }) async => const ReponseGeste(ok: true, code: 'fait');
-
-  @override
-  Future<ReponseGeste> ajouter(
-    String candidatureId,
-    String numero, {
-    required String motif,
-    required String cle,
-  }) async => const ReponseGeste(ok: true, code: 'fait');
 }

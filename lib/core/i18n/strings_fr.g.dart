@@ -5006,8 +5006,8 @@ class Traductions$whatsapp$fr {
 	/// fr: 'Corriger le numéro WhatsApp'
 	String get corrigerTitre => 'Corriger le numéro WhatsApp';
 
-	/// fr: 'Le numéro est rangé sur la demande d'admission de la famille. La famille est prévenue dans l'application, sans courriel.'
-	String get ajoutPhrase => 'Le numéro est rangé sur la demande d\'admission de la famille. La famille est prévenue dans l\'application, sans courriel.';
+	/// fr: 'Le numéro est rangé sur la demande d'admission de la famille. Chaque tuteur qui a un compte actif en est informé dans l'application, sans courriel.'
+	String get ajoutPhrase => 'Le numéro est rangé sur la demande d\'admission de la famille. Chaque tuteur qui a un compte actif en est informé dans l\'application, sans courriel.';
 
 	/// fr: 'Poser ce numéro'
 	String get ajoutAction => 'Poser ce numéro';
@@ -71064,6 +71064,18 @@ class Traductions$ge$eleves$dossier$journal$gestes$fr {
 	/// fr: 'Placement dans une classe'
 	String get placerEleve => 'Placement dans une classe';
 
+	/// fr: 'Photo changée'
+	String get poserPhotoEleveDirection => 'Photo changée';
+
+	/// fr: 'Langue de cours corrigée'
+	String get corrigerLangueCours => 'Langue de cours corrigée';
+
+	/// fr: 'Étape définie'
+	String get definirEtapeEleve => 'Étape définie';
+
+	/// fr: 'Contact noté'
+	String get noterContactEleve => 'Contact noté';
+
 	/// fr: 'Retrait d'une classe'
 	String get retirerDeClasse => 'Retrait d\'une classe';
 
@@ -71154,8 +71166,8 @@ class Traductions$ge$eleves$dossier$corrections$photo$fr {
 	/// fr: 'Changer la photo de l'élève'
 	String get titre => 'Changer la photo de l\'élève';
 
-	/// fr: 'La nouvelle photo remplace l'ancienne partout : dossier, listes, famille. La famille est prévenue dans l'application.'
-	String get phrase => 'La nouvelle photo remplace l\'ancienne partout : dossier, listes, famille. La famille est prévenue dans l\'application.';
+	/// fr: 'La nouvelle photo remplace l'ancienne partout : dossier, listes, famille. Chaque tuteur qui a un compte actif en est informé dans l'application.'
+	String get phrase => 'La nouvelle photo remplace l\'ancienne partout : dossier, listes, famille. Chaque tuteur qui a un compte actif en est informé dans l\'application.';
 
 	/// fr: 'Choisir une photo'
 	String get choisir => 'Choisir une photo';
@@ -71193,8 +71205,8 @@ class Traductions$ge$eleves$dossier$corrections$langue$fr {
 	/// fr: 'Corriger la langue de cours'
 	String get titre => 'Corriger la langue de cours';
 
-	/// fr: 'La langue de cours compte pour le placement dans une classe. La famille est prévenue dans l'application.'
-	String get phrase => 'La langue de cours compte pour le placement dans une classe. La famille est prévenue dans l\'application.';
+	/// fr: 'La langue de cours compte pour le placement dans une classe. Chaque tuteur qui a un compte actif en est informé dans l'application.'
+	String get phrase => 'La langue de cours compte pour le placement dans une classe. Chaque tuteur qui a un compte actif en est informé dans l\'application.';
 
 	/// fr: 'Nouvelle langue de cours'
 	String get choix => 'Nouvelle langue de cours';
@@ -88363,7 +88375,7 @@ extension on Traductions {
 			'whatsapp.demandeSansNotification' => 'Numéro demandé, mais aucun tuteur n\'a de compte actif où recevoir la notification : la demande est notée sur la fiche, prévenez la famille autrement.',
 			'whatsapp.ajoutTitre' => 'Ajouter le numéro WhatsApp',
 			'whatsapp.corrigerTitre' => 'Corriger le numéro WhatsApp',
-			'whatsapp.ajoutPhrase' => 'Le numéro est rangé sur la demande d\'admission de la famille. La famille est prévenue dans l\'application, sans courriel.',
+			'whatsapp.ajoutPhrase' => 'Le numéro est rangé sur la demande d\'admission de la famille. Chaque tuteur qui a un compte actif en est informé dans l\'application, sans courriel.',
 			'whatsapp.ajoutAction' => 'Poser ce numéro',
 			'whatsapp.ajoutFait' => 'Le numéro est posé sur la demande d\'admission.',
 			'whatsapp.accueilDemande' => ({required Object le}) => 'La direction vous a demandé votre numéro le ${le}.',
@@ -89475,6 +89487,10 @@ extension on Traductions {
 			'ge.eleves.dossier.journal.erreurPlus' => 'La suite du journal n\'a pas pu être lue. Réessayez.',
 			'ge.eleves.dossier.journal.gestes.relancerElevesAPlacer' => 'Envoi des horaires ouverts',
 			'ge.eleves.dossier.journal.gestes.placerEleve' => 'Placement dans une classe',
+			'ge.eleves.dossier.journal.gestes.poserPhotoEleveDirection' => 'Photo changée',
+			'ge.eleves.dossier.journal.gestes.corrigerLangueCours' => 'Langue de cours corrigée',
+			'ge.eleves.dossier.journal.gestes.definirEtapeEleve' => 'Étape définie',
+			'ge.eleves.dossier.journal.gestes.noterContactEleve' => 'Contact noté',
 			'ge.eleves.dossier.journal.gestes.retirerDeClasse' => 'Retrait d\'une classe',
 			'ge.eleves.dossier.journal.gestes.enregistrerDepart' => 'Départ enregistré',
 			'ge.eleves.dossier.journal.gestes.annulerDepart' => 'Départ annulé',
@@ -89558,7 +89574,7 @@ extension on Traductions {
 			'ge.eleves.dossier.raisons.fratrieEnseignantInconnu' => 'Enseignant de la fratrie inconnu',
 			'ge.eleves.dossier.corrections.photo.changer' => 'Changer la photo',
 			'ge.eleves.dossier.corrections.photo.titre' => 'Changer la photo de l\'élève',
-			'ge.eleves.dossier.corrections.photo.phrase' => 'La nouvelle photo remplace l\'ancienne partout : dossier, listes, famille. La famille est prévenue dans l\'application.',
+			'ge.eleves.dossier.corrections.photo.phrase' => 'La nouvelle photo remplace l\'ancienne partout : dossier, listes, famille. Chaque tuteur qui a un compte actif en est informé dans l\'application.',
 			'ge.eleves.dossier.corrections.photo.choisir' => 'Choisir une photo',
 			'ge.eleves.dossier.corrections.photo.choisie' => 'Une photo est choisie.',
 			'ge.eleves.dossier.corrections.photo.aucune' => 'Choisissez d\'abord une photo.',
@@ -89568,7 +89584,7 @@ extension on Traductions {
 			'ge.eleves.dossier.corrections.photo.faitPar' => ({required Object par, required Object le}) => 'Photo changée par ${par}, le ${le}.',
 			'ge.eleves.dossier.corrections.langue.corriger' => 'Corriger la langue de cours',
 			'ge.eleves.dossier.corrections.langue.titre' => 'Corriger la langue de cours',
-			'ge.eleves.dossier.corrections.langue.phrase' => 'La langue de cours compte pour le placement dans une classe. La famille est prévenue dans l\'application.',
+			'ge.eleves.dossier.corrections.langue.phrase' => 'La langue de cours compte pour le placement dans une classe. Chaque tuteur qui a un compte actif en est informé dans l\'application.',
 			'ge.eleves.dossier.corrections.langue.choix' => 'Nouvelle langue de cours',
 			'ge.eleves.dossier.corrections.langue.aucune' => 'Choisissez une langue.',
 			'ge.eleves.dossier.corrections.langue.lectureEchec' => 'Les langues de cours n\'ont pas pu être lues. Fermez, puis réessayez.',
@@ -89670,12 +89686,12 @@ extension on Traductions {
 			'ge.comptes.champs.rechercherAide' => 'Un nom de famille ou un prénom, deux signes au moins.',
 			'ge.comptes.champs.aucuneFamille' => 'Aucune famille trouvée.',
 			'ge.comptes.champs.familleErreur' => 'La recherche n\'a pas pu aboutir. Rien n\'est changé.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.champs.choisir' => 'Choisir cette famille',
 			'ge.comptes.champs.choisie' => ({required Object nom}) => 'Famille choisie : ${nom}',
 			'ge.comptes.champs.langueCours' => 'Langue du cours',
 			'ge.comptes.champs.langueAide' => 'Les langues que l\'inscription propose.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.champs.languesErreur' => 'La liste des langues n\'a pas pu être lue. Réessayez.',
 			'ge.comptes.champs.garder' => 'Le profil à garder',
 			'ge.comptes.champs.garderAide' => 'Le profil de la même personne qui reste. L\'autre est retiré.',
@@ -90184,12 +90200,12 @@ extension on Traductions {
 			'cy.detail.phraseATraiter' => 'À traiter : personne ne suit encore cette demande.',
 			'cy.dossier.titre' => 'Le créneau',
 			'cy.dossier.retour' => 'Revenir aux créneaux',
+			_ => null,
+		} ?? switch (path) {
 			'cy.dossier.voir' => ({required Object creneau}) => 'Voir le créneau ${creneau}',
 			'cy.dossier.position' => ({required Object n, required Object total}) => 'Créneau ${n} sur ${total}',
 			'cy.dossier.precedent' => 'Créneau précédent',
 			'cy.dossier.suivant' => 'Créneau suivant',
-			_ => null,
-		} ?? switch (path) {
 			'cy.dossier.phrasePret' => ({required Object nb, required Object seuil, required Object ens}) => 'Prête à ouvrir : ${nb} sur ${seuil} demandes, ${ens}.',
 			'cy.dossier.phraseSeuil' => ({required Object nb, required Object seuil}) => 'Assez de demandes (${nb} sur ${seuil}), aucun enseignant libre.',
 			'cy.dossier.phraseAttente' => ({required Object nb, required Object seuil, required Object ens}) => 'En attente d\'autres demandes : ${nb} sur ${seuil}, ${ens}.',

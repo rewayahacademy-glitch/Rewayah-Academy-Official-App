@@ -103,6 +103,19 @@ même chose). Rien à coder ; la preuve reste à faire par le directeur.
 Migration `20261214500000_lot5a_famille_whatsapp.sql` (non installée) ; scénario `supabase/tests/scenarios_lot5a_famille.sql`
 (9 cas verts sur une base rejouée depuis `main`). Captures : `docs/current/captures/E2E/LOT5-FAMILLE/`.
 
+### 3 bis. Revue du pilote sur la PR #956 (14/12)
+
+| Point | Correction |
+| :--- | :--- |
+| B1 | Plus aucun « حُفظ », « enregistré », « saved » : chaque texte dit le verbe du geste (« Définir l'étape », « L'étape est définie. », « حُدّدت المرحلة. ») |
+| B2 | `faits_corrections_eleve` rend le nom de l'étape du geste (`etape.nom`) et l'étape en cours (`etapeEnCours`, avec ou sans classe) ; la Progression la lit sans classe ; phrase « Étape « {nom} » définie par … ». Test qui échouait avant (`etape sans classe`), scénario N1/N2, N3 |
+| Notification | `demander_whatsapp_famille` rend `notifies` ; 0 : « Numéro demandé, mais aucun tuteur n'a de compte actif… » (W6). Les feuilles ne disent plus « la famille est prévenue » mais « chaque tuteur qui a un compte actif en est informé » |
+| Déjà demandé | Avis d'information, plus d'échec |
+| Photo | `poser_photo_eleve_direction` refuse `photo_absente` si le fichier n'est pas dans le seau `avatars` (P2) |
+| Page Famille | Le composant WhatsApp toujours posé ; « Contact non visible » seulement quand le serveur masque |
+| Journal | Les quatre gestes du lot ont leur nom dans le journal du dossier (« Photo changée », « Étape définie »…) |
+| Captures | Données cohérentes (journal rempli) ; page Famille, demande de créneau, feuilles Photo et Langue à 390 et 1280. L'avatar reste l'initiale : la capture n'a pas d'image réelle |
+
 ## 4. Ce qui n'est pas fait, et pourquoi
 
 - **Rien n'est prouvé en production** : la migration n'est pas installée (le pilote l'installe), aucune case n'est cochée par le directeur.

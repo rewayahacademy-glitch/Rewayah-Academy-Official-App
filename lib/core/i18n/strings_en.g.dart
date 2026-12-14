@@ -2674,7 +2674,7 @@ class _Traductions$whatsapp$en extends Traductions$whatsapp$fr {
 	@override String get demandeSansNotification => 'Number requested, but no guardian has an active account to receive the notification: the request is noted on the record, tell the family another way.';
 	@override String get ajoutTitre => 'Add the WhatsApp number';
 	@override String get corrigerTitre => 'Correct the WhatsApp number';
-	@override String get ajoutPhrase => 'The number is kept on the family\'s admission request. The family is told in the app, with no email.';
+	@override String get ajoutPhrase => 'The number is kept on the family\'s admission request. Each guardian with an active account is told in the app, with no email.';
 	@override String get ajoutAction => 'Set this number';
 	@override String get ajoutFait => 'The number is set on the admission request.';
 	@override String accueilDemande({required Object le}) => 'The management asked for your number on ${le}.';
@@ -35687,6 +35687,10 @@ class _Traductions$ge$eleves$dossier$journal$gestes$en extends Traductions$ge$el
 	// Translations
 	@override String get relancerElevesAPlacer => 'Open schedules sent';
 	@override String get placerEleve => 'Placed in a class';
+	@override String get poserPhotoEleveDirection => 'Photo changed';
+	@override String get corrigerLangueCours => 'Teaching language corrected';
+	@override String get definirEtapeEleve => 'Stage set';
+	@override String get noterContactEleve => 'Contact noted';
 	@override String get retirerDeClasse => 'Removed from a class';
 	@override String get enregistrerDepart => 'Departure recorded';
 	@override String get annulerDepart => 'Departure cancelled';
@@ -35723,7 +35727,7 @@ class _Traductions$ge$eleves$dossier$corrections$photo$en extends Traductions$ge
 	// Translations
 	@override String get changer => 'Change the photo';
 	@override String get titre => 'Change the student\'s photo';
-	@override String get phrase => 'The new photo replaces the old one everywhere: record, lists, family. The family is told in the app.';
+	@override String get phrase => 'The new photo replaces the old one everywhere: record, lists, family. Each guardian with an active account is told in the app.';
 	@override String get choisir => 'Choose a photo';
 	@override String get choisie => 'A photo is chosen.';
 	@override String get aucune => 'Choose a photo first.';
@@ -35742,7 +35746,7 @@ class _Traductions$ge$eleves$dossier$corrections$langue$en extends Traductions$g
 	// Translations
 	@override String get corriger => 'Correct the teaching language';
 	@override String get titre => 'Correct the teaching language';
-	@override String get phrase => 'The teaching language counts for placement in a class. The family is told in the app.';
+	@override String get phrase => 'The teaching language counts for placement in a class. Each guardian with an active account is told in the app.';
 	@override String get choix => 'New teaching language';
 	@override String get aucune => 'Choose a language.';
 	@override String get lectureEchec => 'The teaching languages could not be read. Close, then try again.';
@@ -52433,7 +52437,7 @@ extension on TraductionsEn {
 			'whatsapp.demandeSansNotification' => 'Number requested, but no guardian has an active account to receive the notification: the request is noted on the record, tell the family another way.',
 			'whatsapp.ajoutTitre' => 'Add the WhatsApp number',
 			'whatsapp.corrigerTitre' => 'Correct the WhatsApp number',
-			'whatsapp.ajoutPhrase' => 'The number is kept on the family\'s admission request. The family is told in the app, with no email.',
+			'whatsapp.ajoutPhrase' => 'The number is kept on the family\'s admission request. Each guardian with an active account is told in the app, with no email.',
 			'whatsapp.ajoutAction' => 'Set this number',
 			'whatsapp.ajoutFait' => 'The number is set on the admission request.',
 			'whatsapp.accueilDemande' => ({required Object le}) => 'The management asked for your number on ${le}.',
@@ -53545,6 +53549,10 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.journal.erreurPlus' => 'The rest of the log could not be read. Try again.',
 			'ge.eleves.dossier.journal.gestes.relancerElevesAPlacer' => 'Open schedules sent',
 			'ge.eleves.dossier.journal.gestes.placerEleve' => 'Placed in a class',
+			'ge.eleves.dossier.journal.gestes.poserPhotoEleveDirection' => 'Photo changed',
+			'ge.eleves.dossier.journal.gestes.corrigerLangueCours' => 'Teaching language corrected',
+			'ge.eleves.dossier.journal.gestes.definirEtapeEleve' => 'Stage set',
+			'ge.eleves.dossier.journal.gestes.noterContactEleve' => 'Contact noted',
 			'ge.eleves.dossier.journal.gestes.retirerDeClasse' => 'Removed from a class',
 			'ge.eleves.dossier.journal.gestes.enregistrerDepart' => 'Departure recorded',
 			'ge.eleves.dossier.journal.gestes.annulerDepart' => 'Departure cancelled',
@@ -53628,7 +53636,7 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.raisons.fratrieEnseignantInconnu' => 'Siblings\' teacher unknown',
 			'ge.eleves.dossier.corrections.photo.changer' => 'Change the photo',
 			'ge.eleves.dossier.corrections.photo.titre' => 'Change the student\'s photo',
-			'ge.eleves.dossier.corrections.photo.phrase' => 'The new photo replaces the old one everywhere: record, lists, family. The family is told in the app.',
+			'ge.eleves.dossier.corrections.photo.phrase' => 'The new photo replaces the old one everywhere: record, lists, family. Each guardian with an active account is told in the app.',
 			'ge.eleves.dossier.corrections.photo.choisir' => 'Choose a photo',
 			'ge.eleves.dossier.corrections.photo.choisie' => 'A photo is chosen.',
 			'ge.eleves.dossier.corrections.photo.aucune' => 'Choose a photo first.',
@@ -53638,7 +53646,7 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.corrections.photo.faitPar' => ({required Object par, required Object le}) => 'Photo changed by ${par} on ${le}.',
 			'ge.eleves.dossier.corrections.langue.corriger' => 'Correct the teaching language',
 			'ge.eleves.dossier.corrections.langue.titre' => 'Correct the teaching language',
-			'ge.eleves.dossier.corrections.langue.phrase' => 'The teaching language counts for placement in a class. The family is told in the app.',
+			'ge.eleves.dossier.corrections.langue.phrase' => 'The teaching language counts for placement in a class. Each guardian with an active account is told in the app.',
 			'ge.eleves.dossier.corrections.langue.choix' => 'New teaching language',
 			'ge.eleves.dossier.corrections.langue.aucune' => 'Choose a language.',
 			'ge.eleves.dossier.corrections.langue.lectureEchec' => 'The teaching languages could not be read. Close, then try again.',
@@ -53740,12 +53748,12 @@ extension on TraductionsEn {
 			'ge.comptes.champs.rechercherAide' => 'A family name or first name, at least two characters.',
 			'ge.comptes.champs.aucuneFamille' => 'No family found.',
 			'ge.comptes.champs.familleErreur' => 'The search could not complete. Nothing was changed.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.champs.choisir' => 'Choose this family',
 			'ge.comptes.champs.choisie' => ({required Object nom}) => 'Chosen family: ${nom}',
 			'ge.comptes.champs.langueCours' => 'Course language',
 			'ge.comptes.champs.langueAide' => 'The languages offered at sign-up.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.champs.languesErreur' => 'The list of languages could not be read. Try again.',
 			'ge.comptes.champs.garder' => 'The profile to keep',
 			'ge.comptes.champs.garderAide' => 'The profile of the same person that stays. The other is removed.',
@@ -54254,12 +54262,12 @@ extension on TraductionsEn {
 			'cy.detail.phraseATraiter' => 'To handle: nobody follows this request yet.',
 			'cy.dossier.titre' => 'The time slot',
 			'cy.dossier.retour' => 'Back to time slots',
+			_ => null,
+		} ?? switch (path) {
 			'cy.dossier.voir' => ({required Object creneau}) => 'View the time slot ${creneau}',
 			'cy.dossier.position' => ({required Object n, required Object total}) => 'Time slot ${n} of ${total}',
 			'cy.dossier.precedent' => 'Previous time slot',
 			'cy.dossier.suivant' => 'Next time slot',
-			_ => null,
-		} ?? switch (path) {
 			'cy.dossier.phrasePret' => ({required Object nb, required Object seuil, required Object ens}) => 'Ready to open: ${nb} of ${seuil} requests, ${ens}.',
 			'cy.dossier.phraseSeuil' => ({required Object nb, required Object seuil}) => 'Enough requests (${nb} of ${seuil}), no free teacher.',
 			'cy.dossier.phraseAttente' => ({required Object nb, required Object seuil, required Object ens}) => 'Waiting for more requests: ${nb} of ${seuil}, ${ens}.',

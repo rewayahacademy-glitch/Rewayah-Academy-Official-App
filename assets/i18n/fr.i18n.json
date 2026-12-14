@@ -19448,7 +19448,7 @@
     "demandeSansNotification": "Numéro demandé, mais aucun tuteur n'a de compte actif où recevoir la notification : la demande est notée sur la fiche, prévenez la famille autrement.",
     "ajoutTitre": "Ajouter le numéro WhatsApp",
     "corrigerTitre": "Corriger le numéro WhatsApp",
-    "ajoutPhrase": "Le numéro est rangé sur la demande d'admission de la famille. La famille est prévenue dans l'application, sans courriel.",
+    "ajoutPhrase": "Le numéro est rangé sur la demande d'admission de la famille. Chaque tuteur qui a un compte actif en est informé dans l'application, sans courriel.",
     "ajoutAction": "Poser ce numéro",
     "ajoutFait": "Le numéro est posé sur la demande d'admission.",
     "accueilDemande": "La direction vous a demandé votre numéro le {le}."
@@ -20901,6 +20901,10 @@
           "gestes": {
             "relancerElevesAPlacer": "Envoi des horaires ouverts",
             "placerEleve": "Placement dans une classe",
+            "poserPhotoEleveDirection": "Photo changée",
+            "corrigerLangueCours": "Langue de cours corrigée",
+            "definirEtapeEleve": "Étape définie",
+            "noterContactEleve": "Contact noté",
             "retirerDeClasse": "Retrait d'une classe",
             "enregistrerDepart": "Départ enregistré",
             "annulerDepart": "Départ annulé",
@@ -20992,7 +20996,7 @@
           "photo": {
             "changer": "Changer la photo",
             "titre": "Changer la photo de l'élève",
-            "phrase": "La nouvelle photo remplace l'ancienne partout : dossier, listes, famille. La famille est prévenue dans l'application.",
+            "phrase": "La nouvelle photo remplace l'ancienne partout : dossier, listes, famille. Chaque tuteur qui a un compte actif en est informé dans l'application.",
             "choisir": "Choisir une photo",
             "choisie": "Une photo est choisie.",
             "aucune": "Choisissez d'abord une photo.",
@@ -21004,7 +21008,7 @@
           "langue": {
             "corriger": "Corriger la langue de cours",
             "titre": "Corriger la langue de cours",
-            "phrase": "La langue de cours compte pour le placement dans une classe. La famille est prévenue dans l'application.",
+            "phrase": "La langue de cours compte pour le placement dans une classe. Chaque tuteur qui a un compte actif en est informé dans l'application.",
             "choix": "Nouvelle langue de cours",
             "aucune": "Choisissez une langue.",
             "lectureEchec": "Les langues de cours n'ont pas pu être lues. Fermez, puis réessayez.",

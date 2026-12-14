@@ -2745,7 +2745,7 @@ class _Traductions$whatsapp$ar extends Traductions$whatsapp$fr {
 	@override String get demandeSansNotification => 'طُلب الرقم، لكن لا وليّ أمر له حساب نشط يصله الإشعار: الطلب مدوّن في الملف، أبلغوا العائلة بطريقة أخرى.';
 	@override String get ajoutTitre => 'إضافة رقم الواتساب';
 	@override String get corrigerTitre => 'تصحيح رقم الواتساب';
-	@override String get ajoutPhrase => 'يوضع الرقم في طلب قبول العائلة. تُبلَّغ العائلة في التطبيق، دون بريد إلكتروني.';
+	@override String get ajoutPhrase => 'يوضع الرقم في طلب قبول العائلة. يُبلَّغ كل وليّ أمر له حساب نشط في التطبيق، دون بريد إلكتروني.';
 	@override String get ajoutAction => 'اعتماد هذا الرقم';
 	@override String get ajoutFait => 'اعتُمد الرقم في طلب القبول.';
 	@override String accueilDemande({required Object le}) => 'طلبت الإدارة رقمك في ⁨${le}⁩.';
@@ -36915,6 +36915,10 @@ class _Traductions$ge$eleves$dossier$journal$gestes$ar extends Traductions$ge$el
 	// Translations
 	@override String get relancerElevesAPlacer => 'إرسال المواعيد المتاحة';
 	@override String get placerEleve => 'إدراج في حلقة';
+	@override String get poserPhotoEleveDirection => 'تغيير الصورة';
+	@override String get corrigerLangueCours => 'تصحيح لغة الدرس';
+	@override String get definirEtapeEleve => 'تحديد المرحلة';
+	@override String get noterContactEleve => 'تدوين تواصل';
 	@override String get retirerDeClasse => 'إخراج من حلقة';
 	@override String get enregistrerDepart => 'تسجيل مغادرة';
 	@override String get annulerDepart => 'إلغاء مغادرة';
@@ -36951,7 +36955,7 @@ class _Traductions$ge$eleves$dossier$corrections$photo$ar extends Traductions$ge
 	// Translations
 	@override String get changer => 'تغيير الصورة';
 	@override String get titre => 'تغيير صورة الطالب';
-	@override String get phrase => 'تحلّ الصورة الجديدة محلّ القديمة في كل مكان: الملف، القوائم، العائلة. تُبلَّغ العائلة في التطبيق.';
+	@override String get phrase => 'تحلّ الصورة الجديدة محلّ القديمة في كل مكان: الملف، القوائم، العائلة. يُبلَّغ كل وليّ أمر له حساب نشط في التطبيق.';
 	@override String get choisir => 'اختيار صورة';
 	@override String get choisie => 'اختيرت صورة.';
 	@override String get aucune => 'اختاروا صورة أولًا.';
@@ -36970,7 +36974,7 @@ class _Traductions$ge$eleves$dossier$corrections$langue$ar extends Traductions$g
 	// Translations
 	@override String get corriger => 'تصحيح لغة الدرس';
 	@override String get titre => 'تصحيح لغة الدرس';
-	@override String get phrase => 'تُعتمد لغة الدرس في الإلحاق بحلقة. تُبلَّغ العائلة في التطبيق.';
+	@override String get phrase => 'تُعتمد لغة الدرس في الإلحاق بحلقة. يُبلَّغ كل وليّ أمر له حساب نشط في التطبيق.';
 	@override String get choix => 'لغة الدرس الجديدة';
 	@override String get aucune => 'اختاروا لغة.';
 	@override String get lectureEchec => 'تعذّرت قراءة لغات الدرس. أغلقوا ثم حاولوا من جديد.';
@@ -53661,7 +53665,7 @@ extension on TraductionsAr {
 			'whatsapp.demandeSansNotification' => 'طُلب الرقم، لكن لا وليّ أمر له حساب نشط يصله الإشعار: الطلب مدوّن في الملف، أبلغوا العائلة بطريقة أخرى.',
 			'whatsapp.ajoutTitre' => 'إضافة رقم الواتساب',
 			'whatsapp.corrigerTitre' => 'تصحيح رقم الواتساب',
-			'whatsapp.ajoutPhrase' => 'يوضع الرقم في طلب قبول العائلة. تُبلَّغ العائلة في التطبيق، دون بريد إلكتروني.',
+			'whatsapp.ajoutPhrase' => 'يوضع الرقم في طلب قبول العائلة. يُبلَّغ كل وليّ أمر له حساب نشط في التطبيق، دون بريد إلكتروني.',
 			'whatsapp.ajoutAction' => 'اعتماد هذا الرقم',
 			'whatsapp.ajoutFait' => 'اعتُمد الرقم في طلب القبول.',
 			'whatsapp.accueilDemande' => ({required Object le}) => 'طلبت الإدارة رقمك في ⁨${le}⁩.',
@@ -54773,6 +54777,10 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.journal.erreurPlus' => 'تعذّرت قراءة بقية السجل. حاولوا من جديد.',
 			'ge.eleves.dossier.journal.gestes.relancerElevesAPlacer' => 'إرسال المواعيد المتاحة',
 			'ge.eleves.dossier.journal.gestes.placerEleve' => 'إدراج في حلقة',
+			'ge.eleves.dossier.journal.gestes.poserPhotoEleveDirection' => 'تغيير الصورة',
+			'ge.eleves.dossier.journal.gestes.corrigerLangueCours' => 'تصحيح لغة الدرس',
+			'ge.eleves.dossier.journal.gestes.definirEtapeEleve' => 'تحديد المرحلة',
+			'ge.eleves.dossier.journal.gestes.noterContactEleve' => 'تدوين تواصل',
 			'ge.eleves.dossier.journal.gestes.retirerDeClasse' => 'إخراج من حلقة',
 			'ge.eleves.dossier.journal.gestes.enregistrerDepart' => 'تسجيل مغادرة',
 			'ge.eleves.dossier.journal.gestes.annulerDepart' => 'إلغاء مغادرة',
@@ -54856,7 +54864,7 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.raisons.fratrieEnseignantInconnu' => 'معلّم الإخوة غير معروف',
 			'ge.eleves.dossier.corrections.photo.changer' => 'تغيير الصورة',
 			'ge.eleves.dossier.corrections.photo.titre' => 'تغيير صورة الطالب',
-			'ge.eleves.dossier.corrections.photo.phrase' => 'تحلّ الصورة الجديدة محلّ القديمة في كل مكان: الملف، القوائم، العائلة. تُبلَّغ العائلة في التطبيق.',
+			'ge.eleves.dossier.corrections.photo.phrase' => 'تحلّ الصورة الجديدة محلّ القديمة في كل مكان: الملف، القوائم، العائلة. يُبلَّغ كل وليّ أمر له حساب نشط في التطبيق.',
 			'ge.eleves.dossier.corrections.photo.choisir' => 'اختيار صورة',
 			'ge.eleves.dossier.corrections.photo.choisie' => 'اختيرت صورة.',
 			'ge.eleves.dossier.corrections.photo.aucune' => 'اختاروا صورة أولًا.',
@@ -54866,7 +54874,7 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.corrections.photo.faitPar' => ({required Object par, required Object le}) => 'غيّر الصورة ⁨${par}⁩، في ⁨${le}⁩.',
 			'ge.eleves.dossier.corrections.langue.corriger' => 'تصحيح لغة الدرس',
 			'ge.eleves.dossier.corrections.langue.titre' => 'تصحيح لغة الدرس',
-			'ge.eleves.dossier.corrections.langue.phrase' => 'تُعتمد لغة الدرس في الإلحاق بحلقة. تُبلَّغ العائلة في التطبيق.',
+			'ge.eleves.dossier.corrections.langue.phrase' => 'تُعتمد لغة الدرس في الإلحاق بحلقة. يُبلَّغ كل وليّ أمر له حساب نشط في التطبيق.',
 			'ge.eleves.dossier.corrections.langue.choix' => 'لغة الدرس الجديدة',
 			'ge.eleves.dossier.corrections.langue.aucune' => 'اختاروا لغة.',
 			'ge.eleves.dossier.corrections.langue.lectureEchec' => 'تعذّرت قراءة لغات الدرس. أغلقوا ثم حاولوا من جديد.',
@@ -54968,12 +54976,12 @@ extension on TraductionsAr {
 			'ge.comptes.champs.rechercherAide' => 'اسم عائلة أو اسم أول، حرفان على الأقل.',
 			'ge.comptes.champs.aucuneFamille' => 'لم تُعثر على عائلة.',
 			'ge.comptes.champs.familleErreur' => 'تعذّر إتمام البحث. لم يتغيّر شيء.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.champs.choisir' => 'اختيار هذه العائلة',
 			'ge.comptes.champs.choisie' => ({required Object nom}) => 'العائلة المختارة: ⁨${nom}⁩',
 			'ge.comptes.champs.langueCours' => 'لغة الدرس',
 			'ge.comptes.champs.langueAide' => 'اللغات التي يقترحها التسجيل.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.champs.languesErreur' => 'تعذّرت قراءة قائمة اللغات. أعيدوا المحاولة.',
 			'ge.comptes.champs.garder' => 'الملف الذي يبقى',
 			'ge.comptes.champs.garderAide' => 'ملف الشخص نفسه الذي يبقى. يُزال الآخر.',
@@ -55482,12 +55490,12 @@ extension on TraductionsAr {
 			'cy.detail.phraseATraiter' => 'للمعالجة: لا أحد يتابع هذا الطلب بعد.',
 			'cy.dossier.titre' => 'الموعد',
 			'cy.dossier.retour' => 'العودة إلى المواعيد',
+			_ => null,
+		} ?? switch (path) {
 			'cy.dossier.voir' => ({required Object creneau}) => 'عرض الموعد ⁨${creneau}⁩',
 			'cy.dossier.position' => ({required Object n, required Object total}) => 'الموعد ⁨${n}⁩ من ⁨${total}⁩',
 			'cy.dossier.precedent' => 'الموعد السابق',
 			'cy.dossier.suivant' => 'الموعد التالي',
-			_ => null,
-		} ?? switch (path) {
 			'cy.dossier.phrasePret' => ({required Object nb, required Object seuil, required Object ens}) => 'جاهز لفتح الفصل: ⁨${nb}⁩ من ⁨${seuil}⁩، ⁨${ens}⁩.',
 			'cy.dossier.phraseSeuil' => ({required Object nb, required Object seuil}) => 'عدد الطلبات كافٍ (⁨${nb}⁩ من ⁨${seuil}⁩)، ولا يوجد معلم متاح.',
 			'cy.dossier.phraseAttente' => ({required Object nb, required Object seuil, required Object ens}) => 'في انتظار طلبات أخرى: ⁨${nb}⁩ من ⁨${seuil}⁩، ⁨${ens}⁩.',

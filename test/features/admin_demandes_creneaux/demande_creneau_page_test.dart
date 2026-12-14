@@ -9,8 +9,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/admin/whatsapp_direction.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -28,6 +30,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../../support/faux_demandes_creneaux.dart';
+import '../../support/faux_whatsapp_direction.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart';
 
@@ -38,6 +41,7 @@ Future<void> _monter(
   String id = 'd1',
   double largeur = 1440,
   double hauteur = 900,
+  List<Override> autres = const <Override>[],
 }) async {
   tester.view.physicalSize = Size(largeur, hauteur);
   tester.view.devicePixelRatio = 1;
@@ -68,10 +72,13 @@ Future<void> _monter(
               Text('temoin:${etat.uri.path}'),
         ),
       ],
-      surcharges: surchargesDemandesCreneaux(
-        port ?? FauxDemandesCreneaux(),
-        entiere: entiere,
-      ),
+      surcharges: <Override>[
+        ...surchargesDemandesCreneaux(
+          port ?? FauxDemandesCreneaux(),
+          entiere: entiere,
+        ),
+        ...autres,
+      ],
       avis: true,
     ),
   );
@@ -560,6 +567,39 @@ void main() {
           ),
         );
         await capturerVue(tester, 'r07b_attente_depassee_fr_$nom');
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  });
+
+  // LOT 5A (revue du 14/12) : la demande de creneau pose le composant
+  // WhatsApp unique (numero jamais donne, gestes offerts).
+  group('captures LOT 5A demande', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    for (final (String nom, double largeur, double hauteur)
+        in const <(String, double, double)>[
+          ('390', 390, 2000),
+          ('1280', 1280, 1500),
+        ]) {
+      testWidgets('lot5a demande $nom', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          largeur: largeur,
+          hauteur: hauteur,
+          autres: <Override>[
+            portWhatsappDirectionProvider.overrideWithValue(
+              FauxWhatsappDirection(
+                const FicheWhatsapp(
+                  candidatureId: 'c1',
+                  peutDemander: true,
+                  peutAjouter: true,
+                ),
+              ),
+            ),
+          ],
+        );
+        await capturerVue(tester, 'lot5a_demande_creneau_fr_$nom');
         await tester.pumpWidget(const SizedBox());
       });
     }

@@ -19460,7 +19460,7 @@
     "demandeSansNotification": "Number requested, but no guardian has an active account to receive the notification: the request is noted on the record, tell the family another way.",
     "ajoutTitre": "Add the WhatsApp number",
     "corrigerTitre": "Correct the WhatsApp number",
-    "ajoutPhrase": "The number is kept on the family's admission request. The family is told in the app, with no email.",
+    "ajoutPhrase": "The number is kept on the family's admission request. Each guardian with an active account is told in the app, with no email.",
     "ajoutAction": "Set this number",
     "ajoutFait": "The number is set on the admission request.",
     "accueilDemande": "The management asked for your number on {le}."
@@ -20913,6 +20913,10 @@
           "gestes": {
             "relancerElevesAPlacer": "Open schedules sent",
             "placerEleve": "Placed in a class",
+            "poserPhotoEleveDirection": "Photo changed",
+            "corrigerLangueCours": "Teaching language corrected",
+            "definirEtapeEleve": "Stage set",
+            "noterContactEleve": "Contact noted",
             "retirerDeClasse": "Removed from a class",
             "enregistrerDepart": "Departure recorded",
             "annulerDepart": "Departure cancelled",
@@ -21004,7 +21008,7 @@
           "photo": {
             "changer": "Change the photo",
             "titre": "Change the student's photo",
-            "phrase": "The new photo replaces the old one everywhere: record, lists, family. The family is told in the app.",
+            "phrase": "The new photo replaces the old one everywhere: record, lists, family. Each guardian with an active account is told in the app.",
             "choisir": "Choose a photo",
             "choisie": "A photo is chosen.",
             "aucune": "Choose a photo first.",
@@ -21016,7 +21020,7 @@
           "langue": {
             "corriger": "Correct the teaching language",
             "titre": "Correct the teaching language",
-            "phrase": "The teaching language counts for placement in a class. The family is told in the app.",
+            "phrase": "The teaching language counts for placement in a class. Each guardian with an active account is told in the app.",
             "choix": "New teaching language",
             "aucune": "Choose a language.",
             "lectureEchec": "The teaching languages could not be read. Close, then try again.",
