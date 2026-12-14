@@ -561,9 +561,8 @@ class _Cloture extends StatelessWidget {
             libelle: t.suiviFamille.close.choisirAutre(prenom: frise.prenom),
             alignerEnFin: true,
             onPress: () => unawaited(
-              GoRouter.maybeOf(
-                context,
-              )?.push<void>(Routes.parcoursPour(frise.eleveId)),
+              GoRouter.maybeOf(context)
+                  ?.push<void>(Routes.parcoursPour(frise.eleveId)),
             ),
           ),
         ],

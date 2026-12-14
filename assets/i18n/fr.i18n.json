@@ -4875,6 +4875,7 @@
               "other": "{n} refusées par le serveur"
             },
             "rejoue": "Ce traitement avait déjà été fait : rien n'a été écrit une seconde fois.",
+            "bilanRefus": "{reussies}, {refusees}.",
             "ligneEtRaison": "{statut} : {raison}",
             "ligneReussie": "Fait",
             "ligneExclue": "Exclue",
@@ -20134,6 +20135,7 @@
       "parametre_invalide": "Une valeur n'est pas acceptée. Vérifiez ce que vous avez saisi.",
       "nom_enfant_requis": "Le nom de famille de l'enfant est obligatoire : demandez-le à la famille, il n'est jamais celui du titulaire par défaut.",
       "fait_partiel": "La demande est acceptée. Placés : {places}. Refusés : {refuses}. Les autres attendent une classe.",
+      "fait_partiel_groupe": "Placement fait en partie. Placés : {places}. Refusés : {refuses}. Les autres attendent une classe.",
       "aucun_place": "Personne n'a pu être placé. Lisez la raison de chaque ligne.",
       "eleve_non_officiel": "Cet élève n'est pas dans l'effectif officiel, ou il est parti : acceptez d'abord son inscription.",
       "classe_fermee": "Cette classe est fermée : choisissez une autre classe.",

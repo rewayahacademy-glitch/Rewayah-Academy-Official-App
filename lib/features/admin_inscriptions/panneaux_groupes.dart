@@ -106,6 +106,13 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
               motif: t.ge.inscriptions.gestes.motifPlacer,
               cle: i == 0 ? _cle : const Uuid().v4(),
             );
+        // Un refus du geste entier (cle deja utilisee, motif, valeur) rend
+        // une reponse sans aucune ligne : c'est une erreur, jamais « C'est
+        // fait. ». La phrase du code le dit et rien d'autre ne part.
+        if (!r.ok && r.places == 0 && r.refuses == 0) {
+          if (mounted) setState(() => _erreur = phraseCode(r.code));
+          return;
+        }
         toutes.addAll(r.lignes);
         places += r.places;
         refuses += r.refuses;
@@ -115,7 +122,8 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
         ok: ok,
         code: refuses == 0
             ? 'fait'
-            : (places == 0 ? 'aucun_place' : 'fait_partiel'),
+            // Aucune demande n'est acceptee ici : le partiel a sa phrase.
+            : (places == 0 ? 'aucun_place' : 'fait_partiel_groupe'),
         lignes: toutes,
         places: places,
         refuses: refuses,

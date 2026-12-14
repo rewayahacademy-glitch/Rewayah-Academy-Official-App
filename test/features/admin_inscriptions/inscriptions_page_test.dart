@@ -555,6 +555,81 @@ void main() {
       );
     });
 
+    // LOT 4 bis : un refus du geste entier revient en reponse, sans aucune
+    // ligne ; l'ecran dit l'erreur, jamais « C'est fait. ».
+    testWidgets('liste, placer : un refus du geste entier est une erreur', (
+      tester,
+    ) async {
+      final _Banc banc = _Banc(lignes: <LigneArrivee>[aPlacer()]);
+      banc.placement.resultat = const ResultatPlacements(
+        ok: false,
+        code: 'cle_deja_utilisee',
+        lignes: <LignePlacement>[],
+      );
+      await _monterListe(
+        tester,
+        banc,
+        largeur: 1440,
+        hauteur: 1400,
+        vue: VueArrivees.acceptees,
+        avis: true,
+      );
+      await retenirPremiere(tester);
+      await _toucher(tester, 'inscriptions-selection-placer');
+      await _toucher(tester, 'groupe-placer');
+      expect(find.text(phraseCode('cle_deja_utilisee')), findsOneWidget);
+      expect(find.text(phraseCode('fait')), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('groupe-resultat')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('groupe-placer')),
+        findsOneWidget,
+      );
+    });
+
+    // LOT 4 bis : le placement groupe n'accepte aucune demande ; son partiel
+    // ne dit pas « La demande est acceptee ».
+    testWidgets('liste, placer : le partiel a sa phrase, un echec', (
+      tester,
+    ) async {
+      final _Banc banc = _Banc(lignes: <LigneArrivee>[aPlacer()]);
+      banc.placement.resultat = const ResultatPlacements(
+        ok: true,
+        code: 'fait_partiel',
+        places: 1,
+        refuses: 1,
+        lignes: <LignePlacement>[
+          LignePlacement(ok: false, code: 'photo_manquante', eleve: 'e1'),
+        ],
+      );
+      await _monterListe(
+        tester,
+        banc,
+        largeur: 1440,
+        hauteur: 1400,
+        vue: VueArrivees.acceptees,
+        avis: true,
+      );
+      await retenirPremiere(tester);
+      await _toucher(tester, 'inscriptions-selection-placer');
+      await _toucher(tester, 'groupe-placer');
+      final String partiel = phraseCode(
+        'fait_partiel_groupe',
+        const <String, Object?>{'places': 1, 'refuses': 1},
+      );
+      expect(partiel, isNot(contains('accept')));
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey<String>('groupe-resultat')))
+            .data,
+        partiel,
+      );
+      await _toucher(tester, 'groupe-terminer');
+      attendreAvisEchec(tester, partiel);
+    });
+
     testWidgets('liste, ecrire : un envoi non fait est un echec', (
       tester,
     ) async {
@@ -622,6 +697,114 @@ void main() {
           'places': 0,
           'refuses': 1,
         }),
+      );
+    });
+  });
+
+  // LOT 4 bis : « Placer » depuis le dossier d'une demande deja acceptee.
+  group('dossier, placer', () {
+    LigneArrivee acceptee() => ligneArriveeDeTest(
+      vue: 'acceptees',
+      etape: 'confirmee',
+      apprenants: <ApprenantArrivee>[
+        const ApprenantArrivee(
+          id: 'd1-a1',
+          eleveId: 'e1',
+          phase: PhaseEleve.accepteSansClasse,
+          photo: true,
+          detail: ApprenantAdmission(
+            prenom: 'Yasmine',
+            titulaire: false,
+            age: 9,
+            genre: 'female',
+            langue: 'fr',
+          ),
+        ),
+      ],
+    );
+
+    Future<void> placer(WidgetTester tester, _Banc banc) async {
+      await _monterDossier(tester, banc, avis: true);
+      await _toucher(tester, 'decision-placer');
+      final Finder classe = find.byKey(const ValueKey<String>('classe-c1'));
+      if (tester.widgetList(classe).isNotEmpty) {
+        await tester.tap(classe);
+        await laisser(tester);
+      }
+      await _toucher(tester, 'decision-placement-confirmer');
+    }
+
+    testWidgets('un placement fait : un seul geste placerPlusieurs', (
+      tester,
+    ) async {
+      final _Banc banc = _Banc(lignes: <LigneArrivee>[acceptee()]);
+      await placer(tester, banc);
+      expect(banc.placement.gestes.map((g) => g.geste), <String>[
+        'placerPlusieurs',
+      ]);
+      expect(
+        banc.placement.gestes.single.params['placements'],
+        <Map<String, Object?>>[
+          <String, Object?>{'eleve': 'e1', 'classe': 'c1'},
+        ],
+      );
+    });
+
+    testWidgets('le partiel a sa phrase, sans acceptation, un echec', (
+      tester,
+    ) async {
+      final _Banc banc = _Banc(lignes: <LigneArrivee>[acceptee()]);
+      banc.placement.resultat = const ResultatPlacements(
+        ok: true,
+        code: 'fait_partiel',
+        places: 1,
+        refuses: 1,
+        lignes: <LignePlacement>[
+          LignePlacement(ok: false, code: 'photo_manquante', eleve: 'e1'),
+        ],
+      );
+      await placer(tester, banc);
+      final String partiel = phraseCode(
+        'fait_partiel_groupe',
+        const <String, Object?>{'places': 1, 'refuses': 1},
+      );
+      attendreAvisEchec(tester, partiel);
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey<String>('decision-resultat')),
+            )
+            .data,
+        partiel,
+      );
+      expect(
+        find.text(
+          phraseCode('fait_partiel', const <String, Object?>{
+            'places': 1,
+            'refuses': 1,
+          }),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('un refus du geste entier est une erreur', (tester) async {
+      final _Banc banc = _Banc(lignes: <LigneArrivee>[acceptee()]);
+      banc.placement.resultat = const ResultatPlacements(
+        ok: false,
+        code: 'motif_requis',
+        lignes: <LignePlacement>[],
+      );
+      await placer(tester, banc);
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey<String>('decision-erreur')))
+            .data,
+        phraseCode('motif_requis'),
+      );
+      expect(
+        find.byKey(const ValueKey<String>('decision-resultat')),
+        findsNothing,
       );
     });
   });

@@ -26,7 +26,7 @@ import 'package:rewayah_academy/features/admin_candidatures/candidatures_page.da
 import 'package:rewayah_academy/features/admin_candidatures/ligne_candidature.dart';
 import 'package:rewayah_academy/features/admin_candidatures/lot_candidatures.dart';
 import 'package:rewayah_academy/features/admin_candidatures/selection_lot.dart'
-    show natureRapportLot;
+    show SelectionLot, natureRapportLot;
 
 import '../../fixtures/candidature/faux_candidatures_direction.dart';
 import '../../support/barre_lot.dart';
@@ -141,6 +141,40 @@ void main() {
     expect(natureRapportLot(r(0, 2)), NatureAvis.echec);
     expect(natureRapportLot(r(0, 0)), NatureAvis.echec);
     expect(natureRapportLot(r(0, 0, rejoue: true)), NatureAvis.information);
+  });
+
+  // LOT 4 bis (avis du verificateur de la PR 953) : un rapport en echec a
+  // cause de refus dit ces refus ; sa phrase n'est jamais le seul compte des
+  // reussies. Candidatures et enseignants passent par `apresRapport`.
+  test('la phrase du rapport dit les refus du serveur', () {
+    RapportLot r(int reussies, int refusees) => RapportLot(
+      geste: GesteLot.mettreEnPause,
+      nombre: reussies + refusees,
+      reussies: reussies,
+      exclues: 0,
+      refusees: refusees,
+      lignes: const <LigneRapportLot>[],
+    );
+    final rapport = feuille.rapport;
+    expect(
+      SelectionLot<Object>().apresRapport(r(3, 0)),
+      rapport.reussies(n: 3),
+    );
+    for (final bool toutRelacher in <bool>[false, true]) {
+      expect(
+        SelectionLot<Object>().apresRapport(
+          r(2, 1),
+          toutRelacher: toutRelacher,
+        ),
+        rapport.bilanRefus(
+          reussies: rapport.reussies(n: 2),
+          refusees: rapport.refusees(n: 1),
+        ),
+      );
+    }
+    final String aucun = SelectionLot<Object>().apresRapport(r(0, 2));
+    expect(aucun, contains(rapport.refusees(n: 2)));
+    expect(aucun, isNot(rapport.reussies(n: 0)));
   });
 
   group('l\'apercu', () {
@@ -323,7 +357,16 @@ void main() {
         expect(find.byKey(FeuilleLot.cle), findsNothing);
         expect(find.byKey(CandidaturesPage.cleBarreLot), findsOneWidget);
         expect(find.textContaining(lot.selectionnees(n: 2)), findsOneWidget);
-        expect(find.text(p.reussies(n: 1)), findsOneWidget);
+        // LOT 4 bis : une ligne refusee, la phrase de la page le dit.
+        expect(
+          find.text(
+            p.bilanRefus(
+              reussies: p.reussies(n: 1),
+              refusees: p.refusees(n: 1),
+            ),
+          ),
+          findsOneWidget,
+        );
       },
     );
 

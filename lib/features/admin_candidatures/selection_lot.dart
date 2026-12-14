@@ -139,7 +139,8 @@ class SelectionLot<L> {
   /// selection ; celles qui n'etaient pas dans ce lot restent retenues, puis
   /// les exclues et les refusees, en fin d'ordre. Sans reste, le mode
   /// selection se ferme. [toutRelacher] : la page relache tout apres un lot.
-  /// Rend la phrase a dire (le compte, apres la reponse du serveur).
+  /// Rend la phrase a dire (le compte, apres la reponse du serveur ; les
+  /// refus du serveur y sont dits).
   String apresRapport(RapportLot rapport, {bool toutRelacher = false}) {
     if (toutRelacher) {
       relacherTout();
@@ -154,11 +155,15 @@ class SelectionLot<L> {
       if (ids.isEmpty) enSelection = false;
       oublierTous();
     }
-    return rapport.rejoue
-        ? t.admin.candidatures.lot.feuille.rapport.rejoue
-        : t.admin.candidatures.lot.feuille.rapport.reussies(
-            n: rapport.reussies,
-          );
+    final r = t.admin.candidatures.lot.feuille.rapport;
+    if (rapport.rejoue) return r.rejoue;
+    final String reussies = r.reussies(n: rapport.reussies);
+    // Des refus : la phrase les dit, comme sa nature (`natureRapportLot`).
+    if (rapport.refusees == 0) return reussies;
+    return r.bilanRefus(
+      reussies: reussies,
+      refusees: r.refusees(n: rapport.refusees),
+    );
   }
 }
 

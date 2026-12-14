@@ -29,6 +29,7 @@ import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart';
 import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
+import 'package:rewayah_academy/core/widgets/local_feedback.dart';
 import 'package:rewayah_academy/core/widgets/pressable.dart';
 import 'package:rewayah_academy/features/creneaux/creneaux_page.dart';
 import 'package:rewayah_academy/features/creneaux/feuille_plage.dart';
@@ -466,15 +467,25 @@ void main() {
       expect(planning.poses, isEmpty);
       expect(_ligne('Lundi', 17, 23), findsOneWidget);
       // Rien n'est parti : la feuille ne dit pas « Plage enregistree ».
-      expect(
-        find.text(
-          t.enseignant.creneaux.plageInchangee(
-            jours: 'lundi',
-            de: _de(17),
-            a: _a(23),
-          ),
+      final Finder inchangee = find.text(
+        t.enseignant.creneaux.plageInchangee(
+          jours: 'lundi',
+          de: _de(17),
+          a: _a(23),
         ),
-        findsOneWidget,
+      );
+      expect(inchangee, findsOneWidget);
+      // LOT 4 bis : rien n'a change, une information, jamais une coche.
+      expect(
+        tester
+            .widget<LocalFeedback>(
+              find.ancestor(
+                of: inchangee,
+                matching: find.byType(LocalFeedback),
+              ),
+            )
+            .nature,
+        NatureAvis.information,
       );
       expect(
         find.text(

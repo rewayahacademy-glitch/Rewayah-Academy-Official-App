@@ -632,7 +632,7 @@ class _Sections extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: enfants,
     );
-        return LayoutBuilder(
+    return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints contraintes) {
         final double utile = contraintes.maxWidth - GrilleBento.ecart;
         final bool colonnes =
@@ -643,7 +643,9 @@ class _Sections extends StatelessWidget {
         final Widget? bParcours = ligneParcours.isEmpty
             ? null
             : section(ligneParcours);
-        final Widget? bDernieres = dernieres.isEmpty ? null : section(dernieres);
+        final Widget? bDernieres = dernieres.isEmpty
+            ? null
+            : section(dernieres);
         final Widget bRessources = section(<Widget>[ressources]);
         List<Widget> pile(List<Widget?> blocs) {
           final List<Widget> presents = blocs.whereType<Widget>().toList();
@@ -654,6 +656,7 @@ class _Sections extends StatelessWidget {
             ],
           ];
         }
+
         if (!colonnes) {
           return Column(
             key: AccueilAdultePage.corpsKey,
