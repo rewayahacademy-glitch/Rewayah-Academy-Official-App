@@ -1,0 +1,16 @@
+WHATSAPP-OUVRIR, capture R3 (14/12/2026)
+
+Retour du directeur (14/12/2026, vidéo sur Android) : « quand je clique sur WhatsApp, ça ne s'ouvre pas ».
+
+Rendu : test de widgets, polices du dépôt, densité 1, numéro fictif (+33612345678).
+Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/whatsapp-ouvrir \
+    flutter test test/features/whatsapp_famille_test.dart
+
+direction_whatsapp_fr_1440.png : la ligne WhatsApp de la direction, avec « Ouvrir WhatsApp ». Son aspect ne change
+pas : ce lot change seulement ce que fait le bouton. Sur Android, il ouvre directement l'application par un lien
+intent (wa.me en secours si WhatsApp manque), dans la même fenêtre, sans onglet vide. Sur iOS et sur ordinateur,
+il ouvre wa.me dans un nouvel onglet, comme avant.
+
+NE MONTRE PAS : l'ouverture réelle de WhatsApp. « Recherche en cours… / Impossible de se connecter » est affiché
+par WhatsApp lui-même quand il vérifie le numéro. La preuve se fait sur le téléphone du directeur, après fusion.
