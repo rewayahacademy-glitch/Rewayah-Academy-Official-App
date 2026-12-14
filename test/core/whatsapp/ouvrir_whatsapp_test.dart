@@ -41,17 +41,17 @@ void main() {
       );
     });
 
-    test('Android : intent whatsapp, wa.me encode en repli, aucun paquet', () {
+    test('Android : intent vers WhatsApp Business, wa.me encode en repli', () {
       final String lien = lienOuvertureWhatsapp(
         '+33600000000',
         SystemeAppareil.android,
       ).toString();
       expect(
         lien,
-        'intent://send/?phone=33600000000#Intent;scheme=whatsapp;'
+        'intent://send/?phone=33600000000#Intent;scheme=whatsapp;package=com.whatsapp.w4b;'
         'S.browser_fallback_url=https%3A%2F%2Fwa.me%2F33600000000;end',
       );
-      expect(lien, isNot(contains('package=')));
+      expect(lien, contains('package=com.whatsapp.w4b;'));
     });
 
     test('iOS et ordinateur : wa.me', () {

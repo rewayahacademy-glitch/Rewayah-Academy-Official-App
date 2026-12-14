@@ -108,7 +108,7 @@ void main() {
         in <(SystemeAppareil, String, bool)>[
           (
             SystemeAppareil.android,
-            'intent://send/?phone=33600000000#Intent;scheme=whatsapp;'
+            'intent://send/?phone=33600000000#Intent;scheme=whatsapp;package=com.whatsapp.w4b;'
                 'S.browser_fallback_url=https%3A%2F%2Fwa.me%2F33600000000;end',
             true,
           ),
