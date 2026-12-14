@@ -120,6 +120,10 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
   /// La selection : la demande par son identifiant.
   final Map<String, LigneArrivee> _choisies = <String, LigneArrivee>{};
 
+  /// Un placement groupe a deja ecrit (au moins un eleve place) : revenir a
+  /// la liste, meme sans « Fermer », la relit et retire la selection.
+  bool _groupeEcrit = false;
+
   @override
   void didUpdateWidget(InscriptionsPage ancien) {
     super.didUpdateWidget(ancien);
@@ -219,12 +223,26 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
   void _apresGeste(RetourAvis retour) {
     setState(() {
       _mode = _Mode.liste;
+      _groupeEcrit = false;
       _choisies.clear();
       _numeroRetour++;
       _retour = retour.message;
       _natureRetour = retour.nature;
     });
     relireInscriptions(ref);
+  }
+
+  /// Le retour de la page d'une operation groupee. Si un placement a deja
+  /// ete ecrit, la liste et la selection d'avant sont perimees : on relit et
+  /// on retire la selection ; sinon la selection reste, rien n'a change.
+  void _revenirALaListe() {
+    final bool ecrit = _groupeEcrit;
+    setState(() {
+      _mode = _Mode.liste;
+      _groupeEcrit = false;
+      if (ecrit) _choisies.clear();
+    });
+    if (ecrit) relireInscriptions(ref);
   }
 
   int get _retenus =>
@@ -242,9 +260,12 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
       ref.watch(pageArriveesProvider(_cle)),
     );
     return PageShell(
-      entete: const SousNavigationDuDomaine(
+      // LOT 4 ter : l'adresse de la file ouverte, `?vue=` compris. Avec
+      // l'adresse nue, la sous-navigation du telephone prenait la file par
+      // defaut et disait « A decider » sur Acceptees, Retirees ou Toutes.
+      entete: SousNavigationDuDomaine(
         domaine: AdminDomaine.inscriptions,
-        chemin: RoutesGestionEleves.inscriptions,
+        chemin: RoutesGestionEleves.inscriptionsVue(_vue.code),
       ),
       titre: t.ge.inscriptions.titre,
       // LISTES-2 et LISTES-3 : la tete defile avec la liste, qui la prend ;
@@ -646,13 +667,17 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
       titre: _mode == _Mode.placer
           ? t.ge.placement.titreGroupe(n: _aPlacerRetenus)
           : t.ge.inscriptions.ecrire.groupe(n: lignes.length),
-      onRetour: () => setState(() => _mode = _Mode.liste),
+      onRetour: _revenirALaListe,
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppPage.largeurReglages),
           child: _mode == _Mode.placer
-              ? PanneauPlacerGroupe(demandes: lignes, onFait: _apresGeste)
+              ? PanneauPlacerGroupe(
+                  demandes: lignes,
+                  onFait: _apresGeste,
+                  onEcrit: () => _groupeEcrit = true,
+                )
               : PanneauEcrireGroupe(demandes: lignes, onFait: _apresGeste),
         ),
       ),
