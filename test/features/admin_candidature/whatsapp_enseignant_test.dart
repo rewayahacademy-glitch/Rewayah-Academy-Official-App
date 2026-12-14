@@ -7,7 +7,8 @@
 //   dossier, et seulement quand le serveur donne `peutVoirContact` ;
 // - rien n'est lu a l'ouverture : le numero est lu au toucher, une fois ;
 // - le toucher ouvre la conversation par l'ouvreur unique, avec le lien
-//   `https://wa.me/33612345678` (ordinateur) ou l'adresse `intent:` (Android) ;
+//   lien calcule par `lienOuvertureWhatsapp` (le meme que l'ouvreur unique,
+//   selon l'appareil : ordinateur ou Android) ;
 // - sans numero, sans indicatif, refus du serveur, hors portee, hors ligne,
 //   echec : une phrase vraie en haut de l'ecran, et rien ne s'ouvre ; un
 //   refus n'est jamais dit « connexion ».
@@ -173,14 +174,16 @@ void main() {
     expect(find.byKey(BoutonWhatsappDossier.cle), findsNothing);
   });
 
-  testWidgets('le toucher lit le numero une fois et ouvre wa.me', (
+  testWidgets('le toucher lit le numero une fois et ouvre la conversation', (
     WidgetTester tester,
   ) async {
     final FauxCandidaturesDirection port = _port();
     final List<Uri> ouverts = await _monter(tester, port, largeur: 1280);
     await _toucher(tester);
     expect(port.appelsContact, <String>['c1']);
-    expect(ouverts, <Uri>[Uri.parse('https://wa.me/33612345678')]);
+    expect(ouverts, <Uri>[
+      lienOuvertureWhatsapp(_numero, SystemeAppareil.autre),
+    ]);
     expect(_avis(tester), isNull);
   });
 
@@ -237,7 +240,9 @@ void main() {
       _port(contact: const ContactCandidat(telephoneBrut: '+33 6 12 34 56 78')),
     );
     await _toucher(tester);
-    expect(ouverts, <Uri>[Uri.parse('https://wa.me/33612345678')]);
+    expect(ouverts, <Uri>[
+      lienOuvertureWhatsapp(_numero, SystemeAppareil.autre),
+    ]);
   });
 
   testWidgets('refus du serveur : la phrase du refus, jamais « connexion »', (
