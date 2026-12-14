@@ -53275,8 +53275,6 @@ extension on TraductionsEn {
 			'ge.moteurs.raisonInconnue.moins' => 'Another unfavourable criterion',
 			'ge.moteurs.raisonInconnue.bloque' => 'Another rule prevents this placement',
 			'ge.moteurs.raisons.horaire_identique' => 'Same schedule as requested',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_proche' => 'Schedule close to the request',
 			'ge.moteurs.raisons.horaire_par_moments' => 'The times of day match',
 			'ge.moteurs.raisons.horaire_different' => 'Schedule far from the request',
@@ -53763,6 +53761,8 @@ extension on TraductionsEn {
 			'ge.comptes.champs.type' => 'Type',
 			'ge.comptes.champs.enfant' => 'Child',
 			'ge.comptes.champs.adulte' => 'Adult',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.champs.preuve' => 'What you checked',
 			'ge.comptes.champs.preuveAide' => 'Write what you checked, never a document number.',
 			'ge.comptes.champs.laisserVide' => 'Leave blank what does not change.',
@@ -53770,8 +53770,6 @@ extension on TraductionsEn {
 			'ge.comptes.champs.rechercherAide' => 'A family name or first name, at least two characters.',
 			'ge.comptes.champs.aucuneFamille' => 'No family found.',
 			'ge.comptes.champs.familleErreur' => 'The search could not complete. Nothing was changed.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.champs.choisir' => 'Choose this family',
 			'ge.comptes.champs.choisie' => ({required Object nom}) => 'Chosen family: ${nom}',
 			'ge.comptes.champs.langueCours' => 'Course language',
@@ -53839,8 +53837,6 @@ extension on TraductionsEn {
 			'ge.familles.vue.interrompues' => 'Interrupted sign-ups',
 			'ge.familles.vue.toutes' => 'All',
 			'ge.familles.recherche' => 'Search for a family',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.rechercheAide' => 'Family or account holder',
 			'ge.familles.col.famille' => 'Family',
 			'ge.familles.col.titulaire' => 'Account holder',
@@ -54279,6 +54275,8 @@ extension on TraductionsEn {
 			'cy.detail.hist.autre' => 'Action recorded',
 			'cy.detail.histPar' => ({required Object par}) => 'by ${par}',
 			'cy.detail.histAgent' => 'by an agent',
+			_ => null,
+		} ?? switch (path) {
 			'cy.detail.aucunGeste' => 'No action is possible on this request for now.',
 			'cy.detail.inconnu' => 'Result unknown: taking it on is not confirmed yet. “Check the request” reads its state again.',
 			'cy.detail.verifier' => 'Check the request',
@@ -54286,8 +54284,6 @@ extension on TraductionsEn {
 			'cy.detail.phraseATraiter' => 'To handle: nobody follows this request yet.',
 			'cy.dossier.titre' => 'The time slot',
 			'cy.dossier.retour' => 'Back to time slots',
-			_ => null,
-		} ?? switch (path) {
 			'cy.dossier.voir' => ({required Object creneau}) => 'View the time slot ${creneau}',
 			'cy.dossier.position' => ({required Object n, required Object total}) => 'Time slot ${n} of ${total}',
 			'cy.dossier.precedent' => 'Previous time slot',
@@ -54355,8 +54351,6 @@ extension on TraductionsEn {
 			'cy.fermer.envoyer' => 'Close the request',
 			'cy.fermer.fait' => 'Request closed. The family is told.',
 			'cy.inviter.titre' => 'Invite to choose in the showcase',
-			_ => null,
-		} ?? switch (path) {
 			'cy.inviter.contexte' => 'The family gets a notification that opens their child\'s showcase, with the free places.',
 			'cy.inviter.motif' => 'Why this invitation',
 			'cy.inviter.motifs.0' => 'Places are free in the showcase',
@@ -54795,6 +54789,8 @@ extension on TraductionsEn {
 			'fichePartage.feuille.presence.excusee' => 'Excused absence',
 			'fichePartage.feuille.paiement.titre' => 'This month\'s payment',
 			'fichePartage.feuille.paiement.regle' => 'Paid',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.feuille.paiement.aRegler' => 'Due',
 			'fichePartage.feuille.paiement.enRetard' => 'Overdue',
 			'fichePartage.feuille.mot' => 'A word from the teacher',

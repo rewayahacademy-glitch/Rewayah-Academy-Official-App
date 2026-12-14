@@ -54511,8 +54511,6 @@ extension on TraductionsAr {
 			'ge.moteurs.raisonInconnue.moins' => 'معيار آخر غير مناسب',
 			'ge.moteurs.raisonInconnue.bloque' => 'قاعدة أخرى تمنع هذا الوضع',
 			'ge.moteurs.raisons.horaire_identique' => 'الموعد نفسه المطلوب',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_proche' => 'موعد قريب من المطلوب',
 			'ge.moteurs.raisons.horaire_par_moments' => 'أوقات اليوم متطابقة',
 			'ge.moteurs.raisons.horaire_different' => 'موعد بعيد عن المطلوب',
@@ -54999,6 +54997,8 @@ extension on TraductionsAr {
 			'ge.comptes.champs.type' => 'النوع',
 			'ge.comptes.champs.enfant' => 'طفل',
 			'ge.comptes.champs.adulte' => 'بالغ',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.champs.preuve' => 'ما تحقّقتم منه',
 			'ge.comptes.champs.preuveAide' => 'اكتبوا ما تحقّقتم منه، وليس رقم وثيقة.',
 			'ge.comptes.champs.laisserVide' => 'اتركوا فارغًا ما لا يتغيّر.',
@@ -55006,8 +55006,6 @@ extension on TraductionsAr {
 			'ge.comptes.champs.rechercherAide' => 'اسم عائلة أو اسم أول، حرفان على الأقل.',
 			'ge.comptes.champs.aucuneFamille' => 'لم تُعثر على عائلة.',
 			'ge.comptes.champs.familleErreur' => 'تعذّر إتمام البحث. لم يتغيّر شيء.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.champs.choisir' => 'اختيار هذه العائلة',
 			'ge.comptes.champs.choisie' => ({required Object nom}) => 'العائلة المختارة: ⁨${nom}⁩',
 			'ge.comptes.champs.langueCours' => 'لغة الدرس',
@@ -55075,8 +55073,6 @@ extension on TraductionsAr {
 			'ge.familles.vue.interrompues' => 'تسجيلات متوقفة',
 			'ge.familles.vue.toutes' => 'الكل',
 			'ge.familles.recherche' => 'البحث عن عائلة',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.rechercheAide' => 'اسم العائلة أو صاحب الحساب',
 			'ge.familles.col.famille' => 'العائلة',
 			'ge.familles.col.titulaire' => 'صاحب الحساب',
@@ -55515,6 +55511,8 @@ extension on TraductionsAr {
 			'cy.detail.hist.autre' => 'إجراء مسجّل',
 			'cy.detail.histPar' => ({required Object par}) => 'بواسطة ⁨${par}⁩',
 			'cy.detail.histAgent' => 'بواسطة وكيل',
+			_ => null,
+		} ?? switch (path) {
 			'cy.detail.aucunGeste' => 'لا يوجد إجراء ممكن على هذا الطلب حاليًا.',
 			'cy.detail.inconnu' => 'نتيجة غير معروفة: لم يتأكد التكفّل بعد. «تحقق من الطلب» يعيد قراءة حالته.',
 			'cy.detail.verifier' => 'تحقق من الطلب',
@@ -55522,8 +55520,6 @@ extension on TraductionsAr {
 			'cy.detail.phraseATraiter' => 'للمعالجة: لا أحد يتابع هذا الطلب بعد.',
 			'cy.dossier.titre' => 'الموعد',
 			'cy.dossier.retour' => 'العودة إلى المواعيد',
-			_ => null,
-		} ?? switch (path) {
 			'cy.dossier.voir' => ({required Object creneau}) => 'عرض الموعد ⁨${creneau}⁩',
 			'cy.dossier.position' => ({required Object n, required Object total}) => 'الموعد ⁨${n}⁩ من ⁨${total}⁩',
 			'cy.dossier.precedent' => 'الموعد السابق',
@@ -55591,8 +55587,6 @@ extension on TraductionsAr {
 			'cy.fermer.envoyer' => 'إغلاق الطلب',
 			'cy.fermer.fait' => 'أُغلق الطلب. أُبلغت الأسرة.',
 			'cy.inviter.titre' => 'دعوة إلى الاختيار من الواجهة',
-			_ => null,
-		} ?? switch (path) {
 			'cy.inviter.contexte' => 'تتلقى الأسرة إشعارًا يفتح واجهة طفلها، مع المقاعد المتاحة.',
 			'cy.inviter.motif' => 'سبب هذه الدعوة',
 			'cy.inviter.motifs.0' => 'توجد مقاعد متاحة في الواجهة',
@@ -56031,6 +56025,8 @@ extension on TraductionsAr {
 			'fichePartage.feuille.presence.excusee' => 'غياب بعذر',
 			'fichePartage.feuille.paiement.titre' => 'دفعة الشهر',
 			'fichePartage.feuille.paiement.regle' => 'مدفوعة',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.feuille.paiement.aRegler' => 'مستحقة',
 			'fichePartage.feuille.paiement.enRetard' => 'متأخرة',
 			'fichePartage.feuille.mot' => 'كلمة المعلم',

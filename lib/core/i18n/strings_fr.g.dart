@@ -89227,8 +89227,6 @@ extension on Traductions {
 			'ge.moteurs.raisonInconnue.moins' => 'Un autre critère défavorable',
 			'ge.moteurs.raisonInconnue.bloque' => 'Une autre règle empêche ce placement',
 			'ge.moteurs.raisons.horaire_identique' => 'Même horaire que la demande',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_proche' => 'Horaire proche de la demande',
 			'ge.moteurs.raisons.horaire_par_moments' => 'Les moments de la journée correspondent',
 			'ge.moteurs.raisons.horaire_different' => 'Horaire éloigné de la demande',
@@ -89715,6 +89713,8 @@ extension on Traductions {
 			'ge.comptes.champs.type' => 'Type',
 			'ge.comptes.champs.enfant' => 'Enfant',
 			'ge.comptes.champs.adulte' => 'Adulte',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.champs.preuve' => 'Ce que vous avez vérifié',
 			'ge.comptes.champs.preuveAide' => 'Écrivez ce que vous avez vérifié, jamais un numéro de document.',
 			'ge.comptes.champs.laisserVide' => 'Laissez vide ce qui ne change pas.',
@@ -89722,8 +89722,6 @@ extension on Traductions {
 			'ge.comptes.champs.rechercherAide' => 'Un nom de famille ou un prénom, deux signes au moins.',
 			'ge.comptes.champs.aucuneFamille' => 'Aucune famille trouvée.',
 			'ge.comptes.champs.familleErreur' => 'La recherche n\'a pas pu aboutir. Rien n\'est changé.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.champs.choisir' => 'Choisir cette famille',
 			'ge.comptes.champs.choisie' => ({required Object nom}) => 'Famille choisie : ${nom}',
 			'ge.comptes.champs.langueCours' => 'Langue du cours',
@@ -89791,8 +89789,6 @@ extension on Traductions {
 			'ge.familles.vue.interrompues' => 'Inscriptions interrompues',
 			'ge.familles.vue.toutes' => 'Toutes',
 			'ge.familles.recherche' => 'Rechercher une famille',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.rechercheAide' => 'Nom de famille ou titulaire',
 			'ge.familles.col.famille' => 'Famille',
 			'ge.familles.col.titulaire' => 'Titulaire',
@@ -90231,6 +90227,8 @@ extension on Traductions {
 			'cy.detail.hist.autre' => 'Geste enregistré',
 			'cy.detail.histPar' => ({required Object par}) => 'par ${par}',
 			'cy.detail.histAgent' => 'par un agent',
+			_ => null,
+		} ?? switch (path) {
 			'cy.detail.aucunGeste' => 'Aucun geste n\'est possible sur cette demande pour l\'instant.',
 			'cy.detail.inconnu' => 'Résultat inconnu : la prise en charge n\'est pas encore confirmée. « Vérifier la demande » relit son état.',
 			'cy.detail.verifier' => 'Vérifier la demande',
@@ -90238,8 +90236,6 @@ extension on Traductions {
 			'cy.detail.phraseATraiter' => 'À traiter : personne ne suit encore cette demande.',
 			'cy.dossier.titre' => 'Le créneau',
 			'cy.dossier.retour' => 'Revenir aux créneaux',
-			_ => null,
-		} ?? switch (path) {
 			'cy.dossier.voir' => ({required Object creneau}) => 'Voir le créneau ${creneau}',
 			'cy.dossier.position' => ({required Object n, required Object total}) => 'Créneau ${n} sur ${total}',
 			'cy.dossier.precedent' => 'Créneau précédent',
@@ -90307,8 +90303,6 @@ extension on Traductions {
 			'cy.fermer.envoyer' => 'Fermer la demande',
 			'cy.fermer.fait' => 'Demande fermée. La famille est prévenue.',
 			'cy.inviter.titre' => 'Inviter à choisir dans la vitrine',
-			_ => null,
-		} ?? switch (path) {
 			'cy.inviter.contexte' => 'La famille reçoit une notification qui ouvre la vitrine de son enfant, avec les places libres.',
 			'cy.inviter.motif' => 'Pourquoi cette invitation',
 			'cy.inviter.motifs.0' => 'Des places sont libres dans la vitrine',
@@ -90747,6 +90741,8 @@ extension on Traductions {
 			'fichePartage.feuille.presence.excusee' => 'Absence excusée',
 			'fichePartage.feuille.paiement.titre' => 'Paiement du mois',
 			'fichePartage.feuille.paiement.regle' => 'Réglé',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.feuille.paiement.aRegler' => 'À régler',
 			'fichePartage.feuille.paiement.enRetard' => 'En retard',
 			'fichePartage.feuille.mot' => 'Mot de l\'enseignant',
