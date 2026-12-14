@@ -6,9 +6,9 @@
 --  S2. (b) Eleve adulte autonome (role student), aucun tuteur : prevenu lui-meme, `soi`, `/eleve` ; il termine sa fiche
 --      lui-meme ; le manque tombe.
 --  S3. Tuteur d'un mineur : `foyer`, `/tuteur`, le prenom de l'enfant ; l'enfant n'est jamais prevenu.
---  S4. Foyer avec un titulaire adulte ET un autre tuteur : la relance du titulaire donne `soi` vers `/eleve` au titulaire
---      et `foyer` vers `/tuteur` a l'autre tuteur (notifies = 2) ; la relance d'un enfant du meme foyer donne `foyer`
---      aux deux.
+--  S4. Foyer avec un titulaire adulte ET un autre tuteur : la relance du titulaire ne previent QUE le titulaire, `soi`
+--      vers `/eleve` (notifies = 1) ; l'autre tuteur ne recoit rien (il ne peut pas remplir sa fiche, decision du pilote
+--      du 14/12) ; la relance d'un enfant du meme foyer donne `foyer` aux deux.
 --  S5. Eleve adulte autonome (role student) avec un tuteur actif dans son foyer : seul le tuteur est prevenu, `foyer`
 --      (les destinataires de private.ge_notifier_famille ne changent pas).
 --  S6. La nouvelle aide privee n'est executable par aucun client ; le geste garde ses droits.
@@ -96,19 +96,17 @@ EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('S3', SQLERRM =
 END $cas$;
 
 -- ===== S4 : un titulaire adulte ET un autre tuteur dans le meme foyer
-DO $cas$ DECLARE f uuid; t uuid; u uuid; e uuid; r jsonb; nt public.notifications; nu public.notifications; BEGIN
+DO $cas$ DECLARE f uuid; t uuid; u uuid; e uuid; r jsonb; nt public.notifications; BEGIN
   PERFORM pg_temp.admin();
   f := pg_temp.mk_foyer();
   t := pg_temp.titulaire(f);
   u := pg_temp.mk_tuteur(f);
   r := public.relancer_famille_manques(t, gen_random_uuid());
-  PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND (r -> 'donnees' ->> 'notifies')::integer = 2, 'S4 : geste ' || r::text);
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND (r -> 'donnees' ->> 'notifies')::integer = 1, 'S4 : geste ' || r::text);
   nt := pg_temp.notif(t);
-  nu := pg_temp.notif(u);
-  PERFORM pg_temp.verifier(nt.params ->> 'portee' = 'soi' AND nt.destination = '/eleve',
+  PERFORM pg_temp.verifier(pg_temp.nb(t) = 1 AND nt.params ->> 'portee' = 'soi' AND nt.destination = '/eleve',
     'S4 : le titulaire ' || pg_catalog.row_to_json(nt)::text);
-  PERFORM pg_temp.verifier(nu.params ->> 'portee' = 'foyer' AND nu.destination = '/tuteur'
-    AND nu.params ->> 'prenom' = 'Titulaire', 'S4 : l''autre tuteur ' || pg_catalog.row_to_json(nu)::text);
+  PERFORM pg_temp.verifier(pg_temp.nb(u) = 0, 'S4 : l''autre tuteur ne recoit rien ' || pg_temp.nb(u));
   -- La relance d'un enfant du meme foyer : les deux tuteurs en `foyer`.
   e := pg_temp.mk_eleve('Enfant', 'male', 'minor', 'enfant_6_9', 'francais', 'lecture_lente', f, false);
   r := public.relancer_famille_manques(e, gen_random_uuid());

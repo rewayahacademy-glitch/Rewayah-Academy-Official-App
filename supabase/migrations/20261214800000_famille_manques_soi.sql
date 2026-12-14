@@ -6,10 +6,12 @@
 -- et l'eleve adulte autonome (role student) a defaut de tuteur, tous deux sans `portee` et vers `/tuteur` ; l'ecran
 -- leur parlait a la troisieme personne de leur propre prenom.
 --
---   1. private.mg_notifier_famille_portee (neuve) : EXACTEMENT les destinataires de private.ge_notifier_famille (preflight
---      sur son md5 : la copie ne vaut que pour ce corps-la), dans le meme ordre, mais chaque notification porte
---      `params.portee` : `soi` quand le destinataire EST l'eleve relance (le titulaire adulte, meme guardian ; l'eleve
---      autonome), `foyer` pour tout autre tuteur ; et la destination suit : p_destination_soi ou p_destination_foyer.
+--   1. private.mg_notifier_famille_portee (neuve), d'apres private.ge_notifier_famille (preflight sur son md5) :
+--      - l'eleve relance est lui-meme un tuteur actif (titulaire adulte, guardian) : LUI SEUL, `portee` = soi, vers
+--        p_destination_soi ; les autres tuteurs ne recoivent rien (decision du pilote du 14/12 : ils ne peuvent pas
+--        remplir sa fiche, public.peut_decrire_apprenant ; un message qui promet un geste impossible ne part pas) ;
+--      - sinon les tuteurs actifs du foyer, `portee` = foyer, vers p_destination_foyer (enfant mineur, eleve student) ;
+--      - a defaut de tuteur, l'eleve adulte autonome lui-meme, `soi`, vers p_destination_soi. Jamais un mineur.
 --   2. public.relancer_famille_manques : CREATE OR REPLACE, le meme corps, une seule difference : l'appel a
 --      ge_notifier_famille devient mg_notifier_famille_portee(…, '/tuteur', '/eleve', …). `/eleve` est deja admise par
 --      le CHECK des destinations (tout_est_pret, premier_cours_demain) ; la redirection y mene a l'accueil de l'eleve
@@ -58,9 +60,9 @@ $preflight$;
 -- ---------------------------------------------------------------------------
 -- 1. Prevenir la famille, la portee fondee sur le destinataire
 -- ---------------------------------------------------------------------------
--- Les tuteurs actifs du foyer de l'eleve ; a defaut l'eleve adulte lui-meme ; jamais un mineur (les conditions de
--- private.ge_notifier_famille, md5 9eec4cefacf2b039686b33ea83ae1f43, recopiees telles quelles). `soi` : le destinataire
--- est l'eleve lui-meme ; `foyer` : un autre tuteur.
+-- Le titulaire adulte relance pour lui-meme : lui seul (`soi`). Sinon les tuteurs actifs du foyer (`foyer`) ; a defaut
+-- l'eleve adulte autonome lui-meme (`soi`) ; jamais un mineur (conditions de private.ge_notifier_famille, md5
+-- 9eec4cefacf2b039686b33ea83ae1f43).
 CREATE FUNCTION private.mg_notifier_famille_portee(
   p_eleve uuid, p_evenement text, p_params jsonb, p_destination_foyer text, p_destination_soi text, p_source_id text)
 RETURNS integer
@@ -78,6 +80,21 @@ BEGIN
   IF v_foyer IS NULL THEN
     RETURN 0;
   END IF;
+  -- Decision du pilote (14/12/2026) : un message qui promet un geste impossible ne part pas. Quand l'eleve relance est
+  -- lui-meme un tuteur actif du foyer (le titulaire adulte), lui seul est prevenu, en `soi` : les autres tuteurs ne
+  -- peuvent pas remplir sa fiche (public.peut_decrire_apprenant : un tuteur ne decrit qu'un profil `student`).
+  IF EXISTS (
+       SELECT 1 FROM public.profiles p
+        WHERE p.id = p_eleve
+          AND p.role = 'guardian'
+          AND p.deleted_at IS NULL
+          AND p.account_status IN ('active', 'provisional_active')
+          AND (p.access_until IS NULL OR p.access_until > pg_catalog.now())) THEN
+    RETURN private.push1_ajouter(p_eleve, p_evenement,
+      coalesce(p_params, '{}'::jsonb) || pg_catalog.jsonb_build_object('portee', 'soi'),
+      p_destination_soi, p_source_id);
+  END IF;
+  -- Sinon (enfant mineur, eleve `student`) : les tuteurs actifs du foyer, en `foyer`, comme ge_notifier_famille.
   FOR v_t IN
     SELECT p.id
       FROM public.profiles p
@@ -89,10 +106,8 @@ BEGIN
      ORDER BY p.id
   LOOP
     v_n := v_n + private.push1_ajouter(v_t.id, p_evenement,
-      coalesce(p_params, '{}'::jsonb)
-        || pg_catalog.jsonb_build_object('portee', CASE WHEN v_t.id = p_eleve THEN 'soi' ELSE 'foyer' END),
-      CASE WHEN v_t.id = p_eleve THEN p_destination_soi ELSE p_destination_foyer END,
-      p_source_id);
+      coalesce(p_params, '{}'::jsonb) || pg_catalog.jsonb_build_object('portee', 'foyer'),
+      p_destination_foyer, p_source_id);
   END LOOP;
   IF v_n = 0 AND EXISTS (
        SELECT 1 FROM public.student_profiles s
@@ -149,10 +164,10 @@ BEGIN
       private.ge_dernier_decideur('eleve', p_eleve, ARRAY['relancer_famille_manques']), 'eleve', p_eleve);
   END IF;
 
-  -- Une notification informe. ADULTE-FICHE : les memes destinataires que private.ge_notifier_famille, mais la portee
-  -- suit le destinataire : `soi` pour l'eleve relance lui-meme (le titulaire adulte, meme `guardian`, ou l'eleve
-  -- autonome), qui ouvre son accueil d'eleve adulte (`/eleve`, ou est « Personnaliser le parcours ») ; `foyer` pour un
-  -- autre tuteur, qui ouvre l'accueil de la famille (`/tuteur`, inchange).
+  -- Une notification informe. ADULTE-FICHE : la portee suit le destinataire : `soi` pour l'eleve relance lui-meme (le
+  -- titulaire adulte, meme `guardian`, seul prevenu ; ou l'eleve autonome sans tuteur), qui ouvre son accueil d'eleve
+  -- adulte (`/eleve`, ou est « Personnaliser le parcours ») ; `foyer` pour les tuteurs d'un enfant ou d'un eleve
+  -- `student`, qui ouvrent l'accueil de la famille (`/tuteur`, inchange).
   v_notifies := coalesce(private.mg_notifier_famille_portee(p_eleve, 'famille_manques',
     pg_catalog.jsonb_build_object('prenom', coalesce(v_prenom, ''), 'manques', pg_catalog.to_jsonb(v_manques)),
     '/tuteur', '/eleve',
@@ -198,7 +213,7 @@ BEGIN
   EXECUTE pg_catalog.format('GRANT EXECUTE ON FUNCTION %s TO authenticated', v_f);
 
   COMMENT ON FUNCTION private.mg_notifier_famille_portee(uuid, text, jsonb, text, text, text) IS
-    'ADULTE-FICHE: destinataires de private.ge_notifier_famille (md5 9eec4cefacf2b039686b33ea83ae1f43) ; params.portee = soi (le destinataire est l''eleve) ou foyer ; destination selon la portee. Aucun EXECUTE client.';
+    'ADULTE-FICHE: titulaire adulte relance : lui seul (soi) ; sinon tuteurs actifs (foyer) ; a defaut l''eleve autonome (soi) ; jamais un mineur. Destination selon la portee. Aucun EXECUTE client.';
   COMMENT ON FUNCTION public.relancer_famille_manques(uuid, uuid) IS
     'MANQUES-GESTES: guard_type=CAPACITE:messages.ecrire_familles (catalogue des gestes); owner=postgres; search_path=""; une par eleve et par jour de l''academie, en dur ; refuse famille_injoignable quand personne n''est prevenu. ADULTE-FICHE : portee soi (vers /eleve) ou foyer (vers /tuteur). Must-pass: scenarios_manques_gestes.sql, scenarios_famille_manques_soi.sql.';
 END
