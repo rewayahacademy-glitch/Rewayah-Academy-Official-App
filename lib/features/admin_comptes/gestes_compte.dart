@@ -36,6 +36,7 @@ import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/bandeau_attention.dart';
 import '../../core/widgets/barre_selection.dart';
 import '../../core/widgets/confirm_destructive.dart';
+import '../../core/widgets/local_feedback.dart' show NatureAvis, RetourAvis;
 import '../../core/widgets/menu_actions.dart';
 import '../admin_candidature/references_dossiers.dart';
 import '../mfa_controleur/double_verification.dart';
@@ -90,15 +91,18 @@ bool villeAVerifier(
 
 /// Marque la ville de [c] comme verifiee. Rend la phrase a dire, apres la
 /// reponse du serveur.
-Future<String> verifierVilleDuCompte(WidgetRef ref, CompteAdmin c) async {
+Future<RetourAvis> verifierVilleDuCompte(WidgetRef ref, CompteAdmin c) async {
   try {
     await ref.read(portLieuDirectionProvider).verifier(c.profilId);
     ref
       ..invalidate(lieuxEnseignantsProvider)
       ..invalidate(incoherencesLieuProvider);
-    return t.lieu.villeVerifiee(deNom: deDevant(c.libelle));
+    return (
+      message: t.lieu.villeVerifiee(deNom: deDevant(c.libelle)),
+      nature: NatureAvis.reussite,
+    );
   } on Object {
-    return t.lieu.verifierEchec;
+    return (message: t.lieu.verifierEchec, nature: NatureAvis.echec);
   }
 }
 
@@ -249,7 +253,7 @@ bool porteLaCocheFondateur(
 
 /// Coche ou decoche [c]. Rend la phrase a dire (reussite ou refus), ou `null`
 /// sans port : rien n'a ete tente.
-Future<String?> poserFondateur(
+Future<RetourAvis?> poserFondateur(
   WidgetRef ref,
   CompteAdmin c, {
   required bool fondateur,
@@ -259,19 +263,28 @@ Future<String?> poserFondateur(
   try {
     await port.poser(c.profilId, fondateur: fondateur);
     ref.invalidate(fondateursProvider);
-    return fondateur
-        ? t.admin.comptes.fondateurMarque(nom: c.libelle)
-        : t.admin.comptes.fondateurRetire(nom: c.libelle);
+    return (
+      message: fondateur
+          ? t.admin.comptes.fondateurMarque(nom: c.libelle)
+          : t.admin.comptes.fondateurRetire(nom: c.libelle),
+      nature: NatureAvis.reussite,
+    );
   } on FondateurRefuse catch (e) {
-    return switch (e.motif) {
-      MotifFondateurRefuse.nonAutorise =>
-        t.admin.comptes.fondateurRefuseDirection,
-      MotifFondateurRefuse.personnelInactif =>
-        t.admin.comptes.fondateurRefuseInactif,
-      MotifFondateurRefuse.inconnu => t.admin.comptes.fondateurRefuseInconnu,
-    };
+    return (
+      message: switch (e.motif) {
+        MotifFondateurRefuse.nonAutorise =>
+          t.admin.comptes.fondateurRefuseDirection,
+        MotifFondateurRefuse.personnelInactif =>
+          t.admin.comptes.fondateurRefuseInactif,
+        MotifFondateurRefuse.inconnu => t.admin.comptes.fondateurRefuseInconnu,
+      },
+      nature: NatureAvis.echec,
+    );
   } on Object {
-    return t.admin.comptes.fondateurRefuseInconnu;
+    return (
+      message: t.admin.comptes.fondateurRefuseInconnu,
+      nature: NatureAvis.echec,
+    );
   }
 }
 

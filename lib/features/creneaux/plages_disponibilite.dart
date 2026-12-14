@@ -218,7 +218,7 @@ class _PlagesDisponibiliteEtat extends ConsumerState<PlagesDisponibilite> {
         ],
         Ecart.vSm,
         // L'etat « enregistre », nomme : quelle plage, quels jours.
-        LocalFeedback(message: _confirmation),
+        LocalFeedback(message: _confirmation, nature: NatureAvis.reussite),
         // K-56 : la seule action pleine de l'ecran, sous sa liste, au bord de
         // fin ; pleine largeur sur telephone seulement (contrat B). Hors
         // ligne, elle n'est pas rendue (jamais grisee) : la phrase ci-dessus

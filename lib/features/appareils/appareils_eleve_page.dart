@@ -253,7 +253,11 @@ class _Contenu extends StatelessWidget {
           retraitEnCours: retraitEnCours,
           onRetirer: horsLigne ? null : onRetirer,
         ),
-      LocalFeedback(message: succes, persistant: true),
+      LocalFeedback(
+        message: succes,
+        nature: NatureAvis.reussite,
+        persistant: true,
+      ),
       if (echec != null) ...<Widget>[
         Ecart.vMd,
         Semantics(

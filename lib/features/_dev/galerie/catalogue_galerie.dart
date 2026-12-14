@@ -750,13 +750,17 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     etats: <EtatGalerie>[
       EtatGalerie(
         'message',
-        (BuildContext _) =>
-            const LocalFeedback(message: 'Creneau ajoute', persistant: true),
+        (BuildContext _) => const LocalFeedback(
+          message: 'Creneau ajoute',
+          nature: NatureAvis.reussite,
+          persistant: true,
+        ),
       ),
       EtatGalerie(
         'message + annulation',
         (BuildContext _) => LocalFeedback(
           message: 'Creneau ajoute',
+          nature: NatureAvis.reussite,
           persistant: true,
           libelleAnnuler: t.commun.annuler,
           onAnnuler: _rien,
@@ -764,7 +768,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
       EtatGalerie(
         'sans message : rien',
-        (BuildContext _) => const LocalFeedback(message: null),
+        (BuildContext _) =>
+            const LocalFeedback(message: null, nature: NatureAvis.reussite),
       ),
     ],
   ),

@@ -20,9 +20,13 @@ import 'package:rewayah_academy/core/candidature/modeles_candidatures_direction.
 import 'package:rewayah_academy/core/candidature/modeles_lot_candidatures.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
+import 'package:rewayah_academy/core/widgets/local_feedback.dart'
+    show NatureAvis;
 import 'package:rewayah_academy/features/admin_candidatures/candidatures_page.dart';
 import 'package:rewayah_academy/features/admin_candidatures/ligne_candidature.dart';
 import 'package:rewayah_academy/features/admin_candidatures/lot_candidatures.dart';
+import 'package:rewayah_academy/features/admin_candidatures/selection_lot.dart'
+    show natureRapportLot;
 
 import '../../fixtures/candidature/faux_candidatures_direction.dart';
 import '../../support/barre_lot.dart';
@@ -118,6 +122,26 @@ Future<void> _valider(WidgetTester tester) async {
 
 void main() {
   tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+
+  // LOT 4 (verification du 14/12) : la phrase du rapport (« N candidatures
+  // traitees ») ne porte la coche que si le serveur n'a rien refuse.
+  test('la nature du rapport suit les refus du serveur', () {
+    RapportLot r(int reussies, int refusees, {bool rejoue = false}) =>
+        RapportLot(
+          geste: GesteLot.mettreEnPause,
+          nombre: reussies + refusees,
+          reussies: reussies,
+          exclues: 0,
+          refusees: refusees,
+          lignes: const <LigneRapportLot>[],
+          rejoue: rejoue,
+        );
+    expect(natureRapportLot(r(3, 0)), NatureAvis.reussite);
+    expect(natureRapportLot(r(2, 1)), NatureAvis.echec);
+    expect(natureRapportLot(r(0, 2)), NatureAvis.echec);
+    expect(natureRapportLot(r(0, 0)), NatureAvis.echec);
+    expect(natureRapportLot(r(0, 0, rejoue: true)), NatureAvis.information);
+  });
 
   group('l\'apercu', () {
     testWidgets(

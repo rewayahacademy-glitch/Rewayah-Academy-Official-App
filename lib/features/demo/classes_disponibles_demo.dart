@@ -298,7 +298,12 @@ class _DetailOffrePageEtat extends State<DetailOffrePage> {
           ),
           Ecart.vMd,
           // La demonstration n'envoie rien, et le dit.
-          LocalFeedback(message: t.enseignant.demo.mention, persistant: true),
+          // Une mention de la page : neutre, retiree quand la page s'en va.
+          LocalFeedback(
+            message: t.enseignant.demo.mention,
+            nature: NatureAvis.information,
+            persistant: true,
+          ),
         ] else if (offre.etat == EtatOffreDemo.disponible)
           Align(
             alignment: AlignmentDirectional.centerEnd,

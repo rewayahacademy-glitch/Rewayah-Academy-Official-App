@@ -344,7 +344,10 @@ class _FamillePageState extends ConsumerState<FamillePage> {
     );
     // Le retour d'un geste (courriel copie, message envoye, correction faite
     // depuis le dossier d'un eleve) : en tete de ce qu'on voit en arrivant.
-    final Widget retour = LocalFeedback(message: _retour);
+    final Widget retour = LocalFeedback(
+      message: _retour,
+      nature: NatureAvis.reussite,
+    );
     final Widget fiches = PileCartes(
       children: <Widget>[
         if (_bilan case final BilanSuppression bilan)

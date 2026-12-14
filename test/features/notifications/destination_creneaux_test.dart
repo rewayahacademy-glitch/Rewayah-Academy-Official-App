@@ -41,6 +41,31 @@ void main() {
   tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
 
   group('destinationDemandeCreneau', () {
+    test('LOT 4 : « la classe peut ouvrir » ouvre le dossier de son '
+        'creneau ; une cle illisible garde la vue par creneau', () {
+      const String cle = '0123456789abcdef0123456789abcdef';
+      expect(
+        destinationDemandeCreneau(_page, <String, dynamic>{
+          'cle': cle,
+          'nb': 4,
+        }, 'creneaux_classe_peut_ouvrir'),
+        '$_page?vue=par_creneau&creneau=$cle',
+      );
+      expect(
+        destinationDemandeCreneau(_page, <String, dynamic>{
+          'cle': '../admin',
+        }, 'creneaux_classe_peut_ouvrir'),
+        '$_page?vue=par_creneau',
+      );
+      // La cle ne vaut que pour cet evenement.
+      expect(
+        destinationDemandeCreneau(_page, <String, dynamic>{
+          'cle': cle,
+        }, 'creneaux_resume_matin'),
+        '$_page?vue=une_par_une&etat=a_traiter',
+      );
+    });
+
     test('une seule demande : la demande elle-meme', () {
       expect(
         destinationDemandeCreneau(_page, <String, dynamic>{

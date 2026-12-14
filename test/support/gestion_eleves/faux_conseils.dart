@@ -43,13 +43,12 @@ class FauxConseils implements PortConseils {
   /// Une erreur a lever a la lecture.
   Exception? erreurLecture;
 
-  PageCurseur<Conseil> get _page =>
-      PageCurseur<Conseil>(
-        lignes: classes,
-        total: classes.length,
-        suivant: null,
-        taille: 20,
-      );
+  PageCurseur<Conseil> get _page => PageCurseur<Conseil>(
+    lignes: classes,
+    total: classes.length,
+    suivant: null,
+    taille: 20,
+  );
 
   @override
   Future<PageCurseur<Conseil>> classesConseillees({
@@ -68,13 +67,37 @@ class FauxConseils implements PortConseils {
     String classe, {
     String? curseur,
     int taille = 20,
-  }) async =>
-      const PageCurseur<Conseil>(
-        lignes: <Conseil>[],
-        total: 0,
-        suivant: null,
-        taille: 20,
-      );
+  }) async => const PageCurseur<Conseil>(
+    lignes: <Conseil>[],
+    total: 0,
+    suivant: null,
+    taille: 20,
+  );
+
+  /// Les enseignants possibles d'un creneau (LOT 4).
+  EnseignantsDuCreneau enseignantsCreneau = const EnseignantsDuCreneau(
+    lignes: <EnseignantPossible>[],
+  );
+
+  /// Les enseignants possibles d'un creneau de femmes ou de filles, quand
+  /// ils different (le moteur filtre par genre : jamais un homme propose a une
+  /// classe de filles). `null` : [enseignantsCreneau] pour tous.
+  EnseignantsDuCreneau? enseignantsCreneauFemmes;
+
+  /// Le dernier projet lu.
+  Map<String, Object?>? dernierProjet;
+
+  @override
+  Future<EnseignantsDuCreneau> enseignantsPourCreneau(
+    Map<String, Object?> projet, {
+    int taille = 20,
+  }) async {
+    dernierProjet = projet;
+    if (erreurLecture != null) throw erreurLecture!;
+    final EnseignantsDuCreneau? femmes = enseignantsCreneauFemmes;
+    if (femmes != null && projet['genre_public'] == 'femmes') return femmes;
+    return enseignantsCreneau;
+  }
 
   @override
   Future<PageCurseur<Conseil>> profilsSemblables({
@@ -83,11 +106,10 @@ class FauxConseils implements PortConseils {
     Map<String, Object?> filtre = const <String, Object?>{},
     String? curseur,
     int taille = 50,
-  }) async =>
-      const PageCurseur<Conseil>(
-        lignes: <Conseil>[],
-        total: 0,
-        suivant: null,
-        taille: 50,
-      );
+  }) async => const PageCurseur<Conseil>(
+    lignes: <Conseil>[],
+    total: 0,
+    suivant: null,
+    taille: 50,
+  );
 }

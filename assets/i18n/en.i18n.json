@@ -21609,7 +21609,6 @@
       "titre": "{dePrenom}'s request",
       "prise": "You are following this request. The family knows the administration is looking at it.",
       "priseAutre": "Taken on by {nom}.",
-      "priseNonConfirmee": "Taking it on is not confirmed: the server did not answer. It will be done again next time you open it.",
       "raison": "What the family said",
       "contexte": "The whole request: the student, the family, the slot, what has already been done and the possible actions.",
       "retour": "Back to the requests",
@@ -21671,7 +21670,77 @@
       },
       "histPar": "by {par}",
       "histAgent": "by an agent",
-      "aucunGeste": "No action is possible on this request for now."
+      "aucunGeste": "No action is possible on this request for now.",
+      "inconnu": "Result unknown: taking it on is not confirmed yet. “Check the request” reads its state again.",
+      "verifier": "Check the request",
+      "phrasePrise": "Taken in charge by {nom}, on {date} at {heure}.",
+      "phraseATraiter": "To handle: nobody follows this request yet."
+    },
+    "dossier": {
+      "titre": "The time slot",
+      "retour": "Back to time slots",
+      "voir": "View the time slot {creneau}",
+      "position": "Time slot {n} of {total}",
+      "precedent": "Previous time slot",
+      "suivant": "Next time slot",
+      "phrasePret": "Ready to open: {nb} of {seuil} requests, {ens}.",
+      "phraseSeuil": "Enough requests ({nb} of {seuil}), no free teacher.",
+      "phraseAttente": "Waiting for more requests: {nb} of {seuil}, {ens}.",
+      "ouverture": "To open",
+      "taille": "Class size",
+      "tailleValeur": "{nb} of {taille} places",
+      "manque": "What is missing",
+      "manqueEleves": {
+        "one": "{n} more request is needed to open the class ({nb} of {seuil}).",
+        "other": "{n} more requests are needed to open the class ({nb} of {seuil})."
+      },
+      "manqueFamille": "Only one family asked for this time slot: the class is waiting for another family.",
+      "manqueEnseignant": "No teacher is free at this time slot.",
+      "rienNeManque": "Nothing is missing: the class can open.",
+      "eleves": "Students of this time slot",
+      "elevesVide": "No request for this time slot.",
+      "enseignants": "Possible teachers",
+      "enseignantsVide": "No teacher or applicant fits this time slot for now.",
+      "enseignantsErreur": "The possible teachers could not be loaded: the request may not have reached Rewayah. Try again.",
+      "enseignantsDroit": "Your account is not allowed to see possible teachers. Ask the management for this right.",
+      "enseignantMasque": "Teacher",
+      "conseille": "Recommended",
+      "classes": {
+        "one": "{n} class",
+        "other": "{n} classes"
+      },
+      "aRecevoir": {
+        "one": "{n} applicant would fit once accepted: to be interviewed.",
+        "other": "{n} applicants would fit once accepted: to be interviewed."
+      },
+      "enseignantsLibres": {
+        "one": "{n} free teacher",
+        "other": "{n} free teachers"
+      },
+      "candidatsARecevoir": {
+        "one": "{n} applicant to interview",
+        "other": "{n} applicants to interview"
+      },
+      "dossiers": {
+        "admis": "Academy teacher",
+        "aRecevoir": "Applicant, to be interviewed",
+        "entretienPlanifie": "Applicant, interview scheduled",
+        "decisionAttendue": "Applicant, decision pending",
+        "aCompleter": "Applicant, file to complete",
+        "enExamen": "Applicant, file under review",
+        "recue": "Applicant, application received",
+        "candidat": "Applicant"
+      },
+      "dossiersFemme": {
+        "admis": "Academy teacher",
+        "aRecevoir": "Applicant, to be interviewed",
+        "entretienPlanifie": "Applicant, interview scheduled",
+        "decisionAttendue": "Applicant, decision pending",
+        "aCompleter": "Applicant, file to complete",
+        "enExamen": "Applicant, file under review",
+        "recue": "Applicant, application received",
+        "candidat": "Applicant"
+      }
     },
     "proposer": {
       "titre": "Propose another slot",

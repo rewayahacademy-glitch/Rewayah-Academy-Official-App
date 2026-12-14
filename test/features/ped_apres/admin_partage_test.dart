@@ -81,6 +81,7 @@ Future<void> _monterGroupe(
   TextDirection direction = TextDirection.ltr,
   bool horsLigne = false,
   Brightness luminosite = Brightness.light,
+  bool avis = false,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -111,6 +112,7 @@ Future<void> _monterGroupe(
         if (port != null) ..._surcharges(port, horsLigne: horsLigne),
         if (port == null) sansPersonneConnectee(),
       ],
+      avis: avis,
     ),
   );
   await tester.pumpAndSettle();
@@ -124,6 +126,7 @@ Future<void> _monterApercu(
   Size taille = const Size(900, 2400),
   double echelle = 1,
   bool horsLigne = false,
+  bool avis = false,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -143,6 +146,7 @@ Future<void> _monterApercu(
         ),
       ),
       surcharges: _surcharges(port, horsLigne: horsLigne),
+      avis: avis,
     ),
   );
   await tester.pumpAndSettle();
@@ -480,6 +484,21 @@ void main() {
       expect(find.text(p.conflit), findsWidgets);
     });
 
+    testWidgets('LOT 4 : sous la couche des avis, le conflit d une regle '
+        'd eleve est un echec (icone d echec)', (WidgetTester tester) async {
+      final FauxPartagePedagogique serveur = _serveur();
+      await _monterGroupe(tester, serveur, avis: true);
+      await ouvrir(tester);
+      await tester.tap(find.text('Adam Hassan'));
+      await tester.pumpAndSettle();
+      serveur.simulerAutreAdministrateur();
+      await tester.tap(find.text(p.regleJamais));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(p.enregistrer));
+      await tester.pumpAndSettle();
+      attendreAvisEchec(tester, p.conflit);
+    });
+
     testWidgets('A16 : echec a l ecriture d un eleve : la feuille reste, '
         'l erreur est dite, l ancienne valeur demeure', (
       WidgetTester tester,
@@ -797,6 +816,19 @@ void main() {
       // L'etat a jour (publie par l'autre personne) est affiche.
       expect(find.text(p.etatPartageManuel), findsOneWidget);
       expect(_action(p.publier), findsNothing);
+    });
+
+    testWidgets('LOT 4 : sous la couche des avis, le conflit de l apercu est '
+        'un echec (icone d echec)', (WidgetTester tester) async {
+      final FauxPartagePedagogique serveur = _serveur()..classeActive = false;
+      await _monterApercu(tester, serveur, avis: true);
+      serveur.simulerAutreAdministrateur();
+      serveur.rapports[('s1', 'e1')]!.decision = DecisionManuelle.publie;
+      await tester.tap(_action(p.publier));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(p.publier).last);
+      await tester.pumpAndSettle();
+      attendreAvisEchec(tester, p.conflitApercu);
     });
 
     testWidgets('A16 : le serveur refuse la publication : l etat precedent '

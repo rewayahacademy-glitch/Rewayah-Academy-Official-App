@@ -23,6 +23,7 @@ import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/champ_etiquete.dart';
 import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/confirm_destructive.dart';
+import '../../core/widgets/local_feedback.dart' show NatureAvis, RetourAvis;
 import '../admin_admissions/ligne_whatsapp_direction.dart';
 import 'libelles_inscriptions.dart';
 import 'panneaux_groupes.dart';
@@ -64,9 +65,10 @@ class PanneauDecision extends ConsumerStatefulWidget {
   /// Ce que la personne a le droit de faire.
   final CapacitesDirection capacites;
 
-  /// Appele apres un geste accepte par le serveur : la phrase a dire, et la
-  /// page relit la demande.
-  final ValueChanged<String> onFait;
+  /// Appele apres un geste lu du serveur : la phrase a dire et sa nature (un
+  /// refus, une decision prise ailleurs, un placement partiel ne sont jamais
+  /// une reussite), et la page relit la demande.
+  final ValueChanged<RetourAvis> onFait;
 
   /// La cle de l'action principale de chaque vue (tests).
   static const ValueKey<String> cleAccepter = ValueKey<String>(
@@ -138,7 +140,7 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
       final String phrase = await geste();
       _cles.remove(vue);
       if (!mounted) return;
-      widget.onFait(phrase);
+      widget.onFait((message: phrase, nature: NatureAvis.reussite));
       setState(() => _vue = _Vue.resume);
     } on Object catch (e) {
       if (!mounted) return;
@@ -146,7 +148,10 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
       // Une decision prise ailleurs : la demande se relit.
       if (e is GesteAdmissionRefuse &&
           e.raison == RefusGesteAdmission.dejaTraitee) {
-        widget.onFait(phraseRefusAdmission(e.raison));
+        widget.onFait((
+          message: phraseRefusAdmission(e.raison),
+          nature: NatureAvis.echec,
+        ));
       }
     } finally {
       if (mounted) setState(() => _envoi = false);
@@ -195,17 +200,22 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
       _cles.remove(_Vue.accepterPlacer);
       if (!mounted) return;
       if (r.code == 'fait') {
-        widget.onFait(t.ge.inscriptions.gestes.fait(nom: _l.nom));
+        widget.onFait((
+          message: t.ge.inscriptions.gestes.fait(nom: _l.nom),
+          nature: NatureAvis.reussite,
+        ));
         setState(() => _vue = _Vue.resume);
       } else {
         // L'acceptation est faite ; au moins un placement est refuse.
         setState(() => _resultat = r);
-        widget.onFait(
-          phraseCode('fait_partiel', <String, Object?>{
+        // Des refus : un echec qui reste, jamais une coche.
+        widget.onFait((
+          message: phraseCode('fait_partiel', <String, Object?>{
             'places': r.places,
             'refuses': r.refuses,
           }),
-        );
+          nature: NatureAvis.echec,
+        ));
       }
     } on Object catch (e) {
       if (mounted) setState(() => _erreur = phraseEchec(e));
@@ -243,17 +253,21 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
       if (!mounted) return;
       if (r.code == 'fait') {
         _cles.remove(_Vue.placer);
-        widget.onFait(phraseCode('fait'));
+        widget.onFait((
+          message: phraseCode('fait'),
+          nature: NatureAvis.reussite,
+        ));
         setState(() => _vue = _Vue.resume);
       } else {
         setState(() => _resultat = r);
         if (r.places > 0) {
-          widget.onFait(
-            phraseCode('fait_partiel', <String, Object?>{
+          widget.onFait((
+            message: phraseCode('fait_partiel', <String, Object?>{
               'places': r.places,
               'refuses': r.refuses,
             }),
-          );
+            nature: NatureAvis.echec,
+          ));
         }
       }
     } on Object catch (e) {

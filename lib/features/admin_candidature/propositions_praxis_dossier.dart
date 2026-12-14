@@ -402,7 +402,7 @@ class _EtatCarteProposition extends ConsumerState<_CarteProposition> {
           ],
           if (_retour != null) ...<Widget>[
             Ecart.vMd,
-            LocalFeedback(message: _retour),
+            LocalFeedback(message: _retour, nature: NatureAvis.reussite),
           ],
           Ecart.vMd,
           ChampEtiquete(

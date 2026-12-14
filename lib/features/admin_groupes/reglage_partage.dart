@@ -70,13 +70,13 @@ class GroupePartageClasse extends ConsumerStatefulWidget {
 class _GroupePartageClasseEtat extends ConsumerState<GroupePartageClasse> {
   bool _envoi = false;
   String? _retour;
-  bool _retourDefinitif = false;
+  NatureAvis _nature = NatureAvis.reussite;
   int _essai = 0;
 
-  void _dire(String message, {required bool definitif}) {
+  void _dire(String message, {required NatureAvis nature}) {
     setState(() {
       _retour = message;
-      _retourDefinitif = definitif;
+      _nature = nature;
       _essai++;
     });
   }
@@ -87,7 +87,7 @@ class _GroupePartageClasseEtat extends ConsumerState<GroupePartageClasse> {
     }
     final l = t.admin.groupes.partage;
     if (ref.read(horsLigneProvider).value ?? false) {
-      _dire(l.horsLigne, definitif: true);
+      _dire(l.horsLigne, nature: NatureAvis.echec);
       return;
     }
     final bool confirme = await ConfirmDestructive.demander(
@@ -124,9 +124,9 @@ class _GroupePartageClasseEtat extends ConsumerState<GroupePartageClasse> {
     setState(() => _envoi = false);
     final String? phrase = phraseDe(resultat);
     if (phrase == null) {
-      _dire(l.confirme, definitif: false);
+      _dire(l.confirme, nature: NatureAvis.reussite);
     } else {
-      _dire(phrase, definitif: true);
+      _dire(phrase, nature: NatureAvis.echec);
     }
   }
 
@@ -191,7 +191,7 @@ class _GroupePartageClasseEtat extends ConsumerState<GroupePartageClasse> {
           LocalFeedback(
             key: ValueKey<int>(_essai),
             message: _retour,
-            persistant: _retourDefinitif,
+            nature: _nature,
           ),
         ],
       );
@@ -338,6 +338,7 @@ class _FeuilleExceptionsPartageEtat
   int _total = 0;
   String _version = '';
   String? _retour;
+  NatureAvis _natureExceptions = NatureAvis.reussite;
   int _essai = 0;
 
   /// Le delai entre la derniere frappe et la requete : pas un mouvement.
@@ -446,6 +447,7 @@ class _FeuilleExceptionsPartageEtat
         setState(() {
           _plus = false;
           _retour = t.admin.groupes.partage.echec;
+          _natureExceptions = NatureAvis.echec;
           _essai++;
         });
       }
@@ -485,6 +487,10 @@ class _FeuilleExceptionsPartageEtat
           _retour = resultat == ResultatPartage.ok
               ? t.admin.groupes.partage.confirme
               : t.admin.groupes.partage.conflit;
+          // Un conflit : l'ecriture a ete refusee (la valeur avait change).
+          _natureExceptions = resultat == ResultatPartage.ok
+              ? NatureAvis.reussite
+              : NatureAvis.echec;
           _essai++;
         });
       }
@@ -581,7 +587,7 @@ class _FeuilleExceptionsPartageEtat
         LocalFeedback(
           key: ValueKey<int>(_essai),
           message: _retour,
-          persistant: _retour == l.conflit,
+          nature: _natureExceptions,
         ),
       ],
     );
@@ -763,6 +769,9 @@ class _FeuilleRegleEleveEtat extends ConsumerState<FeuilleRegleEleve> {
           key: ValueKey<int>(_essai),
           message: _retour,
           persistant: true,
+          // Seul un refus y est dit (`phraseDe`) : une reussite ferme la
+          // feuille.
+          nature: NatureAvis.echec,
         ),
       ],
     );

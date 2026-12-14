@@ -250,6 +250,7 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
       if (filtreLu != _filtre && _retenues.isNotEmpty) {
         _selection.vider();
         retourLigne = t.admin.candidatures.lot.selectionRetiree;
+        natureRetourLigne = NatureAvis.information;
       }
       _filtre = filtreLu;
       _tri = lue.tri;
@@ -330,6 +331,7 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
       if (_retenues.isNotEmpty) {
         _selection.vider();
         retourLigne = t.admin.candidatures.lot.selectionRetiree;
+        natureRetourLigne = NatureAvis.information;
       }
       _selection.oublierTous();
       _filtre = filtre;
@@ -436,7 +438,10 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
   void _apresLot(RapportLot rapport) {
     if (!mounted) return;
     _relire();
-    setState(() => retourLigne = _selection.apresRapport(rapport));
+    setState(() {
+      retourLigne = _selection.apresRapport(rapport);
+      natureRetourLigne = natureRapportLot(rapport);
+    });
   }
 
   /// La barre du lot (`BarreLot`).
@@ -1065,6 +1070,7 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
             LocalFeedback(
               key: CandidaturesPage.cleRetourLot,
               message: retourLigne,
+              nature: natureRetourLigne,
             ),
             Ecart.vSm,
           ],

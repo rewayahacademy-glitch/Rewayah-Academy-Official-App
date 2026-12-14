@@ -31,6 +31,7 @@ import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../../router/support_routeur.dart';
 import '../../support/garde_interface.dart';
+import '../../support/harnais.dart' show attendreAvisEchec, coucheAvisDeTest;
 import 'faux_annonces.dart';
 import 'support_annonces.dart';
 
@@ -58,6 +59,7 @@ Future<GoRouter> _monter(
   WidgetTester tester, {
   PortAnnonces? port,
   Size taille = const Size(390, 844),
+  bool avis = false,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -102,6 +104,7 @@ Future<GoRouter> _monter(
       child: TranslationProvider(
         child: MaterialApp.router(
           theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          builder: avis ? coucheAvisDeTest : null,
           routerConfig: routeur,
         ),
       ),
@@ -271,6 +274,25 @@ void main() {
       await stabiliser(tester);
       expect(find.text(t.notifications.lectureNonConfirmee), findsOneWidget);
       expect(find.byKey(CarteAnnonceClasse.cleMarquerLue), findsOneWidget);
+    });
+
+    testWidgets('LOT 4 : sous la couche des avis, la lecture non confirmee '
+        'est un echec (icone d echec, jamais une coche)', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        avis: true,
+        port: FauxAnnonces(
+          echecLecture: true,
+          parClasse: <String, List<AnnonceClasse>>{
+            _classe: <AnnonceClasse>[annonceDeTest()],
+          },
+        ),
+      );
+      await tester.tap(find.byKey(CarteAnnonceClasse.cleMarquerLue));
+      await stabiliser(tester);
+      attendreAvisEchec(tester, t.notifications.lectureNonConfirmee);
     });
 
     for (final Size taille in <Size>[

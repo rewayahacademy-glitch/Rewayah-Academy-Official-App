@@ -582,7 +582,7 @@ class BlocProchaineAction extends StatelessWidget {
         ),
         if (retour != null) ...<Widget>[
           Ecart.vSm,
-          LocalFeedback(message: retour),
+          LocalFeedback(message: retour, nature: NatureAvis.reussite),
         ],
       ],
     );

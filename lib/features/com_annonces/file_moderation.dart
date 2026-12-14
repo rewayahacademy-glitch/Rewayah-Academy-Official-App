@@ -328,7 +328,7 @@ class _FileModerationState extends ConsumerState<FileModeration> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              LocalFeedback(message: _retourLocal),
+              LocalFeedback(message: _retourLocal, nature: NatureAvis.reussite),
               Expanded(
                 child: EspaceTravailAdaptatif(
                   // Les ecarts entre colonnes et le retrait apres le filet

@@ -15,6 +15,7 @@ import '../../core/reseau/service_reseau.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
+import '../../core/widgets/local_feedback.dart' show NatureAvis, RetourAvis;
 import 'libelles_inscriptions.dart';
 import 'selecteur_classes.dart';
 
@@ -31,8 +32,9 @@ class PanneauPlacerGroupe extends ConsumerStatefulWidget {
   /// Les demandes retenues dans la liste.
   final List<LigneArrivee> demandes;
 
-  /// Appele une fois le resultat lu : la phrase a dire sur la liste.
-  final ValueChanged<String> onFait;
+  /// Appele une fois le resultat lu : la phrase a dire sur la liste et sa
+  /// nature (un refus, meme partiel, n'est jamais une reussite).
+  final ValueChanged<RetourAvis> onFait;
 
   /// La cle du bouton « Placer » (tests).
   static const ValueKey<String> clePlacer = ValueKey<String>('groupe-placer');
@@ -120,7 +122,10 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
       );
       if (!mounted) return;
       if (tout.code == 'fait') {
-        widget.onFait(phraseCode('fait'));
+        widget.onFait((
+          message: phraseCode('fait'),
+          nature: NatureAvis.reussite,
+        ));
         return;
       }
       setState(() => _resultat = tout);
@@ -168,12 +173,17 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
             libelle: t.commun.fermer,
             niveau: NiveauAction.secondaire,
             pleineLargeur: false,
-            onPress: () => widget.onFait(
-              phraseCode(resultat.code, <String, Object?>{
+            // `aucun_place` comme `fait_partiel` portent des refus : un
+            // echec, qui reste jusqu'a sa fermeture, jamais une coche.
+            onPress: () => widget.onFait((
+              message: phraseCode(resultat.code, <String, Object?>{
                 'places': resultat.places,
                 'refuses': resultat.refuses,
               }),
-            ),
+              nature: resultat.refuses == 0
+                  ? NatureAvis.reussite
+                  : NatureAvis.echec,
+            )),
           ),
         ],
       );

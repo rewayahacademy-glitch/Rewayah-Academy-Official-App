@@ -23,22 +23,29 @@ import 'package:rewayah_academy/core/admin/sous_liens_coquille.dart';
 import 'package:rewayah_academy/core/admission/port_admissions_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_effectives.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart'
+    show PhaseEleve;
 import 'package:rewayah_academy/core/gestion_eleves/port_arrivees.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_placement.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_inscriptions/dossier_inscription_page.dart';
 import 'package:rewayah_academy/features/admin_inscriptions/inscriptions_page.dart';
+import 'package:rewayah_academy/features/admin_inscriptions/libelles_inscriptions.dart'
+    show phraseCode, phraseRefusAdmission;
+import 'package:rewayah_academy/features/admin_inscriptions/panneau_ecrire_groupe.dart';
 
 import '../../support/gestion_eleves/faux_arrivees.dart';
 import '../../support/gestion_eleves/faux_compteurs.dart';
 import '../../support/gestion_eleves/faux_conseils.dart';
 import '../../support/gestion_eleves/faux_placement.dart';
+import '../../support/harnais.dart' show attendreAvisEchec;
 import '../../support/monter_recrutement.dart';
 
 /// Un faux des gestes d'admission existants (accepter, refuser...).
@@ -140,6 +147,7 @@ Future<void> _monterListe(
   TextDirection? direction,
   bool horsLigne = false,
   VueArrivees vue = VueArrivees.aDecider,
+  bool avis = false,
 }) => monterRecrutement(
   tester,
   chemin: '/admin/inscriptions',
@@ -163,6 +171,7 @@ Future<void> _monterListe(
   echelle: echelle,
   direction: direction,
   horsLigne: horsLigne,
+  avis: avis,
 );
 
 Future<void> _monterDossier(
@@ -173,6 +182,7 @@ Future<void> _monterDossier(
   double hauteur = 1200,
   double echelle = 1,
   TextDirection? direction,
+  bool avis = false,
 }) => monterRecrutement(
   tester,
   chemin: '/admin/inscriptions/$reference',
@@ -183,6 +193,7 @@ Future<void> _monterDossier(
   hauteur: hauteur,
   echelle: echelle,
   direction: direction,
+  avis: avis,
 );
 
 Future<void> _toucher(WidgetTester tester, String cle) async {
@@ -480,6 +491,138 @@ void main() {
     ) async {
       await _monterDossier(tester, _Banc(lignes: <LigneArrivee>[]));
       expect(find.text(i.dossier.introuvable), findsOneWidget);
+    });
+  });
+
+  // LOT 4 (verification du 14/12) : la nature d'un retour vient de
+  // l'appelant, selon le code rendu ; un refus, meme partiel, ou une decision
+  // prise ailleurs n'est jamais montre avec la coche d'une reussite.
+  group('LOT 4 : un echec n est jamais une reussite', () {
+    LigneArrivee aPlacer() => ligneArriveeDeTest(
+      vue: 'acceptees',
+      apprenants: <ApprenantArrivee>[
+        const ApprenantArrivee(
+          id: 'd1-a1',
+          eleveId: 'e1',
+          phase: PhaseEleve.accepteSansClasse,
+          photo: true,
+          detail: ApprenantAdmission(
+            prenom: 'Yasmine',
+            titulaire: false,
+            age: 9,
+            genre: 'female',
+            langue: 'fr',
+          ),
+        ),
+      ],
+    );
+
+    Future<void> retenirPremiere(WidgetTester tester) async {
+      await tester.tap(find.byType(CaseACocher).last);
+      await laisser(tester);
+    }
+
+    testWidgets('liste, placer : aucun eleve place est un echec', (
+      tester,
+    ) async {
+      final _Banc banc = _Banc(lignes: <LigneArrivee>[aPlacer()]);
+      banc.placement.resultat = const ResultatPlacements(
+        ok: false,
+        code: 'aucun_place',
+        refuses: 1,
+        lignes: <LignePlacement>[
+          LignePlacement(ok: false, code: 'photo_manquante', eleve: 'e1'),
+        ],
+      );
+      await _monterListe(
+        tester,
+        banc,
+        largeur: 1440,
+        hauteur: 1400,
+        vue: VueArrivees.acceptees,
+        avis: true,
+      );
+      await retenirPremiere(tester);
+      await _toucher(tester, 'inscriptions-selection-placer');
+      await _toucher(tester, 'groupe-placer');
+      await _toucher(tester, 'groupe-terminer');
+      attendreAvisEchec(
+        tester,
+        phraseCode('aucun_place', const <String, Object?>{
+          'places': 0,
+          'refuses': 1,
+        }),
+      );
+    });
+
+    testWidgets('liste, ecrire : un envoi non fait est un echec', (
+      tester,
+    ) async {
+      final _Banc banc = _Banc();
+      banc.admissions.erreurGeste = Exception('panne');
+      await _monterListe(
+        tester,
+        banc,
+        largeur: 1440,
+        hauteur: 1400,
+        avis: true,
+      );
+      await retenirPremiere(tester);
+      await _toucher(tester, 'inscriptions-selection-ecrire');
+      final Finder champs = find.descendant(
+        of: find.byType(PanneauEcrireGroupe),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(champs.at(0), 'Sujet');
+      await tester.enterText(champs.at(1), 'Message');
+      await _toucher(tester, 'groupe-ecrire');
+      await _toucher(tester, 'groupe-terminer');
+      attendreAvisEchec(tester, i.ecrire.groupeResultat(ok: '0', ko: '1'));
+    });
+
+    testWidgets('dossier : la decision prise ailleurs est un echec', (
+      tester,
+    ) async {
+      final _Banc banc = _Banc();
+      banc.admissions.erreurGeste = const GesteAdmissionRefuse(
+        RefusGesteAdmission.dejaTraitee,
+      );
+      await _monterDossier(tester, banc, avis: true);
+      await _toucher(tester, 'decision-accepter');
+      attendreAvisEchec(
+        tester,
+        phraseRefusAdmission(RefusGesteAdmission.dejaTraitee),
+      );
+    });
+
+    testWidgets('dossier : accepter et placer avec un refus est un echec', (
+      tester,
+    ) async {
+      final _Banc banc = _Banc();
+      banc.placement.resultat = const ResultatPlacements(
+        ok: true,
+        code: 'fait_partiel',
+        refuses: 1,
+        lignes: <LignePlacement>[
+          LignePlacement(
+            ok: false,
+            code: 'photo_manquante',
+            apprenant: 'd1-a1',
+          ),
+        ],
+      );
+      await _monterDossier(tester, banc, avis: true);
+      await _toucher(tester, 'decision-accepter-placer');
+      await tester.tap(find.byKey(const ValueKey<String>('classe-c1')));
+      await laisser(tester);
+      await _toucher(tester, 'decision-placement-confirmer');
+      attendreAvisEchec(
+        tester,
+        phraseCode('fait_partiel', const <String, Object?>{
+          'places': 0,
+          'refuses': 1,
+        }),
+      );
     });
   });
 

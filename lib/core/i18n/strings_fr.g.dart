@@ -5561,6 +5561,7 @@ class Traductions$cy$fr {
 	late final Traductions$cy$filtres$fr filtres = Traductions$cy$filtres$fr.internal(_root);
 	late final Traductions$cy$actions$fr actions = Traductions$cy$actions$fr.internal(_root);
 	late final Traductions$cy$detail$fr detail = Traductions$cy$detail$fr.internal(_root);
+	late final Traductions$cy$dossier$fr dossier = Traductions$cy$dossier$fr.internal(_root);
 	late final Traductions$cy$proposer$fr proposer = Traductions$cy$proposer$fr.internal(_root);
 	late final Traductions$cy$fermer$fr fermer = Traductions$cy$fermer$fr.internal(_root);
 	late final Traductions$cy$inviter$fr inviter = Traductions$cy$inviter$fr.internal(_root);
@@ -32818,9 +32819,6 @@ class Traductions$cy$detail$fr {
 	/// fr: 'Prise en charge par {nom}.'
 	String priseAutre({required Object nom}) => 'Prise en charge par ${nom}.';
 
-	/// fr: 'La prise en charge n'est pas confirmée : il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Elle sera refaite à la prochaine ouverture.'
-	String get priseNonConfirmee => 'La prise en charge n\'est pas confirmée : il est possible qu\'elle ne soit pas parvenue jusqu\'à Rewayah. Elle sera refaite à la prochaine ouverture.';
-
 	/// fr: 'Ce que la famille a dit'
 	String get raison => 'Ce que la famille a dit';
 
@@ -32947,6 +32945,132 @@ class Traductions$cy$detail$fr {
 
 	/// fr: 'Aucun geste n'est possible sur cette demande pour l'instant.'
 	String get aucunGeste => 'Aucun geste n\'est possible sur cette demande pour l\'instant.';
+
+	/// fr: 'Résultat inconnu : la prise en charge n'est pas encore confirmée. « Vérifier la demande » relit son état.'
+	String get inconnu => 'Résultat inconnu : la prise en charge n\'est pas encore confirmée. « Vérifier la demande » relit son état.';
+
+	/// fr: 'Vérifier la demande'
+	String get verifier => 'Vérifier la demande';
+
+	/// fr: 'Prise en charge par {nom}, le {date} à {heure}.'
+	String phrasePrise({required Object nom, required Object date, required Object heure}) => 'Prise en charge par ${nom}, le ${date} à ${heure}.';
+
+	/// fr: 'À traiter : personne ne suit encore cette demande.'
+	String get phraseATraiter => 'À traiter : personne ne suit encore cette demande.';
+}
+
+// Path: cy.dossier
+class Traductions$cy$dossier$fr {
+	Traductions$cy$dossier$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le créneau'
+	String get titre => 'Le créneau';
+
+	/// fr: 'Revenir aux créneaux'
+	String get retour => 'Revenir aux créneaux';
+
+	/// fr: 'Voir le créneau {creneau}'
+	String voir({required Object creneau}) => 'Voir le créneau ${creneau}';
+
+	/// fr: 'Créneau {n} sur {total}'
+	String position({required Object n, required Object total}) => 'Créneau ${n} sur ${total}';
+
+	/// fr: 'Créneau précédent'
+	String get precedent => 'Créneau précédent';
+
+	/// fr: 'Créneau suivant'
+	String get suivant => 'Créneau suivant';
+
+	/// fr: 'Prête à ouvrir : {nb} sur {seuil} demandes, {ens}.'
+	String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'Prête à ouvrir : ${nb} sur ${seuil} demandes, ${ens}.';
+
+	/// fr: 'Assez de demandes ({nb} sur {seuil}), aucun enseignant libre.'
+	String phraseSeuil({required Object nb, required Object seuil}) => 'Assez de demandes (${nb} sur ${seuil}), aucun enseignant libre.';
+
+	/// fr: 'En attente d'autres demandes : {nb} sur {seuil}, {ens}.'
+	String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'En attente d\'autres demandes : ${nb} sur ${seuil}, ${ens}.';
+
+	/// fr: 'Pour ouvrir'
+	String get ouverture => 'Pour ouvrir';
+
+	/// fr: 'Taille de la classe'
+	String get taille => 'Taille de la classe';
+
+	/// fr: '{nb} sur {taille} places'
+	String tailleValeur({required Object nb, required Object taille}) => '${nb} sur ${taille} places';
+
+	/// fr: 'Ce qui manque'
+	String get manque => 'Ce qui manque';
+
+	/// fr: '(one) {Il manque {n} demande pour ouvrir la classe ({nb} sur {seuil}).} (other) {Il manque {n} demandes pour ouvrir la classe ({nb} sur {seuil}).}'
+	String manqueEleves({required num n, required Object nb, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Il manque ${n} demande pour ouvrir la classe (${nb} sur ${seuil}).',
+		other: 'Il manque ${n} demandes pour ouvrir la classe (${nb} sur ${seuil}).',
+	);
+
+	/// fr: 'Une seule famille a demandé ce créneau : la classe attend une autre famille.'
+	String get manqueFamille => 'Une seule famille a demandé ce créneau : la classe attend une autre famille.';
+
+	/// fr: 'Aucun enseignant n'est libre sur ce créneau.'
+	String get manqueEnseignant => 'Aucun enseignant n\'est libre sur ce créneau.';
+
+	/// fr: 'Rien ne manque : la classe peut ouvrir.'
+	String get rienNeManque => 'Rien ne manque : la classe peut ouvrir.';
+
+	/// fr: 'Les élèves du créneau'
+	String get eleves => 'Les élèves du créneau';
+
+	/// fr: 'Aucune demande sur ce créneau.'
+	String get elevesVide => 'Aucune demande sur ce créneau.';
+
+	/// fr: 'Les enseignants possibles'
+	String get enseignants => 'Les enseignants possibles';
+
+	/// fr: 'Aucun enseignant ni candidat ne convient à ce créneau pour l'instant.'
+	String get enseignantsVide => 'Aucun enseignant ni candidat ne convient à ce créneau pour l\'instant.';
+
+	/// fr: 'Les enseignants possibles n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez.'
+	String get enseignantsErreur => 'Les enseignants possibles n\'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez.';
+
+	/// fr: 'Votre compte n'a pas le droit de voir les enseignants possibles. Demandez ce droit à la direction.'
+	String get enseignantsDroit => 'Votre compte n\'a pas le droit de voir les enseignants possibles. Demandez ce droit à la direction.';
+
+	/// fr: 'Enseignant'
+	String get enseignantMasque => 'Enseignant';
+
+	/// fr: 'Conseillé'
+	String get conseille => 'Conseillé';
+
+	/// fr: '(one) {{n} classe} (other) {{n} classes}'
+	String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} classe',
+		other: '${n} classes',
+	);
+
+	/// fr: '(one) {{n} candidat conviendrait une fois admis : à recevoir en entretien.} (other) {{n} candidats conviendraient une fois admis : à recevoir en entretien.}'
+	String aRecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} candidat conviendrait une fois admis : à recevoir en entretien.',
+		other: '${n} candidats conviendraient une fois admis : à recevoir en entretien.',
+	);
+
+	/// fr: '(one) {{n} enseignant libre} (other) {{n} enseignants libres}'
+	String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} enseignant libre',
+		other: '${n} enseignants libres',
+	);
+
+	/// fr: '(one) {{n} candidat à recevoir} (other) {{n} candidats à recevoir}'
+	String candidatsARecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} candidat à recevoir',
+		other: '${n} candidats à recevoir',
+	);
+
+	late final Traductions$cy$dossier$dossiers$fr dossiers = Traductions$cy$dossier$dossiers$fr.internal(_root);
+	late final Traductions$cy$dossier$dossiersFemme$fr dossiersFemme = Traductions$cy$dossier$dossiersFemme$fr.internal(_root);
 }
 
 // Path: cy.proposer
@@ -60272,6 +60396,72 @@ class Traductions$cy$detail$hist$fr {
 
 	/// fr: 'Geste enregistré'
 	String get autre => 'Geste enregistré';
+}
+
+// Path: cy.dossier.dossiers
+class Traductions$cy$dossier$dossiers$fr {
+	Traductions$cy$dossier$dossiers$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Enseignant de l'académie'
+	String get admis => 'Enseignant de l\'académie';
+
+	/// fr: 'Candidat, à recevoir en entretien'
+	String get aRecevoir => 'Candidat, à recevoir en entretien';
+
+	/// fr: 'Candidat, entretien prévu'
+	String get entretienPlanifie => 'Candidat, entretien prévu';
+
+	/// fr: 'Candidat, décision attendue'
+	String get decisionAttendue => 'Candidat, décision attendue';
+
+	/// fr: 'Candidat, dossier à compléter'
+	String get aCompleter => 'Candidat, dossier à compléter';
+
+	/// fr: 'Candidat, dossier en examen'
+	String get enExamen => 'Candidat, dossier en examen';
+
+	/// fr: 'Candidat, candidature reçue'
+	String get recue => 'Candidat, candidature reçue';
+
+	/// fr: 'Candidat'
+	String get candidat => 'Candidat';
+}
+
+// Path: cy.dossier.dossiersFemme
+class Traductions$cy$dossier$dossiersFemme$fr {
+	Traductions$cy$dossier$dossiersFemme$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Enseignante de l'académie'
+	String get admis => 'Enseignante de l\'académie';
+
+	/// fr: 'Candidate, à recevoir en entretien'
+	String get aRecevoir => 'Candidate, à recevoir en entretien';
+
+	/// fr: 'Candidate, entretien prévu'
+	String get entretienPlanifie => 'Candidate, entretien prévu';
+
+	/// fr: 'Candidate, décision attendue'
+	String get decisionAttendue => 'Candidate, décision attendue';
+
+	/// fr: 'Candidate, dossier à compléter'
+	String get aCompleter => 'Candidate, dossier à compléter';
+
+	/// fr: 'Candidate, dossier en examen'
+	String get enExamen => 'Candidate, dossier en examen';
+
+	/// fr: 'Candidate, candidature reçue'
+	String get recue => 'Candidate, candidature reçue';
+
+	/// fr: 'Candidate'
+	String get candidat => 'Candidate';
 }
 
 // Path: avantSalle.tu.conseils
@@ -89243,7 +89433,6 @@ extension on Traductions {
 			'cy.detail.titre' => ({required Object dePrenom}) => 'Demande ${dePrenom}',
 			'cy.detail.prise' => 'Vous suivez cette demande. La famille sait que la direction l\'étudie.',
 			'cy.detail.priseAutre' => ({required Object nom}) => 'Prise en charge par ${nom}.',
-			'cy.detail.priseNonConfirmee' => 'La prise en charge n\'est pas confirmée : il est possible qu\'elle ne soit pas parvenue jusqu\'à Rewayah. Elle sera refaite à la prochaine ouverture.',
 			'cy.detail.raison' => 'Ce que la famille a dit',
 			'cy.detail.contexte' => 'La demande en entier : l\'élève, la famille, le créneau, ce qui a déjà été fait et les gestes possibles.',
 			'cy.detail.retour' => 'Revenir aux demandes',
@@ -89296,6 +89485,55 @@ extension on Traductions {
 			'cy.detail.histPar' => ({required Object par}) => 'par ${par}',
 			'cy.detail.histAgent' => 'par un agent',
 			'cy.detail.aucunGeste' => 'Aucun geste n\'est possible sur cette demande pour l\'instant.',
+			'cy.detail.inconnu' => 'Résultat inconnu : la prise en charge n\'est pas encore confirmée. « Vérifier la demande » relit son état.',
+			'cy.detail.verifier' => 'Vérifier la demande',
+			'cy.detail.phrasePrise' => ({required Object nom, required Object date, required Object heure}) => 'Prise en charge par ${nom}, le ${date} à ${heure}.',
+			'cy.detail.phraseATraiter' => 'À traiter : personne ne suit encore cette demande.',
+			'cy.dossier.titre' => 'Le créneau',
+			'cy.dossier.retour' => 'Revenir aux créneaux',
+			'cy.dossier.voir' => ({required Object creneau}) => 'Voir le créneau ${creneau}',
+			'cy.dossier.position' => ({required Object n, required Object total}) => 'Créneau ${n} sur ${total}',
+			'cy.dossier.precedent' => 'Créneau précédent',
+			'cy.dossier.suivant' => 'Créneau suivant',
+			'cy.dossier.phrasePret' => ({required Object nb, required Object seuil, required Object ens}) => 'Prête à ouvrir : ${nb} sur ${seuil} demandes, ${ens}.',
+			'cy.dossier.phraseSeuil' => ({required Object nb, required Object seuil}) => 'Assez de demandes (${nb} sur ${seuil}), aucun enseignant libre.',
+			'cy.dossier.phraseAttente' => ({required Object nb, required Object seuil, required Object ens}) => 'En attente d\'autres demandes : ${nb} sur ${seuil}, ${ens}.',
+			'cy.dossier.ouverture' => 'Pour ouvrir',
+			'cy.dossier.taille' => 'Taille de la classe',
+			'cy.dossier.tailleValeur' => ({required Object nb, required Object taille}) => '${nb} sur ${taille} places',
+			'cy.dossier.manque' => 'Ce qui manque',
+			'cy.dossier.manqueEleves' => ({required num n, required Object nb, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il manque ${n} demande pour ouvrir la classe (${nb} sur ${seuil}).', other: 'Il manque ${n} demandes pour ouvrir la classe (${nb} sur ${seuil}).', ), 
+			'cy.dossier.manqueFamille' => 'Une seule famille a demandé ce créneau : la classe attend une autre famille.',
+			'cy.dossier.manqueEnseignant' => 'Aucun enseignant n\'est libre sur ce créneau.',
+			'cy.dossier.rienNeManque' => 'Rien ne manque : la classe peut ouvrir.',
+			'cy.dossier.eleves' => 'Les élèves du créneau',
+			'cy.dossier.elevesVide' => 'Aucune demande sur ce créneau.',
+			'cy.dossier.enseignants' => 'Les enseignants possibles',
+			'cy.dossier.enseignantsVide' => 'Aucun enseignant ni candidat ne convient à ce créneau pour l\'instant.',
+			'cy.dossier.enseignantsErreur' => 'Les enseignants possibles n\'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez.',
+			'cy.dossier.enseignantsDroit' => 'Votre compte n\'a pas le droit de voir les enseignants possibles. Demandez ce droit à la direction.',
+			'cy.dossier.enseignantMasque' => 'Enseignant',
+			'cy.dossier.conseille' => 'Conseillé',
+			'cy.dossier.classes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} classe', other: '${n} classes', ), 
+			'cy.dossier.aRecevoir' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} candidat conviendrait une fois admis : à recevoir en entretien.', other: '${n} candidats conviendraient une fois admis : à recevoir en entretien.', ), 
+			'cy.dossier.enseignantsLibres' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} enseignant libre', other: '${n} enseignants libres', ), 
+			'cy.dossier.candidatsARecevoir' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} candidat à recevoir', other: '${n} candidats à recevoir', ), 
+			'cy.dossier.dossiers.admis' => 'Enseignant de l\'académie',
+			'cy.dossier.dossiers.aRecevoir' => 'Candidat, à recevoir en entretien',
+			'cy.dossier.dossiers.entretienPlanifie' => 'Candidat, entretien prévu',
+			'cy.dossier.dossiers.decisionAttendue' => 'Candidat, décision attendue',
+			'cy.dossier.dossiers.aCompleter' => 'Candidat, dossier à compléter',
+			'cy.dossier.dossiers.enExamen' => 'Candidat, dossier en examen',
+			'cy.dossier.dossiers.recue' => 'Candidat, candidature reçue',
+			'cy.dossier.dossiers.candidat' => 'Candidat',
+			'cy.dossier.dossiersFemme.admis' => 'Enseignante de l\'académie',
+			'cy.dossier.dossiersFemme.aRecevoir' => 'Candidate, à recevoir en entretien',
+			'cy.dossier.dossiersFemme.entretienPlanifie' => 'Candidate, entretien prévu',
+			'cy.dossier.dossiersFemme.decisionAttendue' => 'Candidate, décision attendue',
+			'cy.dossier.dossiersFemme.aCompleter' => 'Candidate, dossier à compléter',
+			'cy.dossier.dossiersFemme.enExamen' => 'Candidate, dossier en examen',
+			'cy.dossier.dossiersFemme.recue' => 'Candidate, candidature reçue',
+			'cy.dossier.dossiersFemme.candidat' => 'Candidate',
 			'cy.proposer.titre' => 'Proposer un autre créneau',
 			'cy.proposer.contexte' => ({required Object fuseau}) => 'Choisissez les jours un par un, puis l\'heure. L\'heure est celle de la famille (${fuseau}).',
 			'cy.proposer.jourRang' => ({required Object rang, required Object total}) => 'Jour ${rang} sur ${total}',
@@ -89329,6 +89567,8 @@ extension on Traductions {
 			'cy.placer.motif' => 'Placement dans la classe choisie par la famille',
 			'cy.placer.fait' => 'Élève placé dans la classe choisie.',
 			'cy.motifRequis' => 'Écrivez une raison de 3 à 500 signes.',
+			_ => null,
+		} ?? switch (path) {
 			'cy.nonConfirme' => 'Le geste n\'est pas confirmé : il est possible qu\'il ne soit pas parvenu jusqu\'à Rewayah. Rechargez la liste et vérifiez la demande avant de recommencer.',
 			'cy.droitGeste' => 'Votre compte n\'a pas le droit de faire ce geste. Demandez-le à la direction.',
 			'cy.notifications.nouvellesDemandes' => ({required Object nb}) => '${nb} nouvelles demandes de créneaux à traiter.',
@@ -89377,8 +89617,6 @@ extension on Traductions {
 			'chargementPraxis.lent' => 'Ouverture plus longue que d\'habitude',
 			'chargementPraxis.miseAJourTitre' => 'Mise à jour de l\'application',
 			'chargementPraxis.scene' => 'Praxis devant la porte de Rewayah',
-			_ => null,
-		} ?? switch (path) {
 			'chargementPraxis.ditLent' => 'Je m\'en occupe, merci de patienter.',
 			'chargementPraxis.ditMiseAJour' => 'C\'est parti. Je m\'en occupe.',
 			'chargementPraxis.miseAJourLente' => 'Le chargement est lent…',

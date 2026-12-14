@@ -36,6 +36,7 @@ class BarrePrecedentSuivant extends StatelessWidget {
     required this.libelleSuivant,
     this.positionSemantique,
     this.onPrecedent,
+    this.garderPlace = true,
     this.onSuivant,
     this.etendue = true,
     this.actives = true,
@@ -62,6 +63,11 @@ class BarrePrecedentSuivant extends StatelessWidget {
 
   /// `null` : on est a la fin, la fleche n'est pas rendue (pas grisee).
   final VoidCallback? onSuivant;
+
+  /// Vrai (par defaut) : une fleche sans action garde sa place vide, la
+  /// position ne bouge pas d'une page a l'autre. Faux : la fleche absente ne
+  /// laisse aucun trou (le dossier d'un creneau, au premier ou au dernier).
+  final bool garderPlace;
 
   /// Vrai : la barre prend toute la largeur offerte, la position au centre.
   /// Faux : la barre se resserre autour de son contenu (pastille de la salle).
@@ -109,16 +115,17 @@ class BarrePrecedentSuivant extends StatelessWidget {
       mainAxisSize: etendue ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
-        FlecheRonde(
-          cleDisque: const ValueKey<String>('nav-precedent'),
-          libelle: libellePrecedent,
-          onPress: onPrecedent,
-          actives: actives,
-          // Le glyphe pointe a droite : « precedent » le retourne en lecture de
-          // gauche a droite, « suivant » en arabe.
-          retourne: !arabe,
-          cote: cible,
-        ),
+        if (garderPlace || onPrecedent != null)
+          FlecheRonde(
+            cleDisque: const ValueKey<String>('nav-precedent'),
+            libelle: libellePrecedent,
+            onPress: onPrecedent,
+            actives: actives,
+            // Le glyphe pointe a droite : « precedent » le retourne en lecture de
+            // gauche a droite, « suivant » en arabe.
+            retourne: !arabe,
+            cote: cible,
+          ),
         if (etendue)
           Expanded(
             child: Padding(
@@ -137,14 +144,15 @@ class BarrePrecedentSuivant extends StatelessWidget {
               child: centre,
             ),
           ),
-        FlecheRonde(
-          cleDisque: const ValueKey<String>('nav-suivant'),
-          libelle: libelleSuivant,
-          onPress: onSuivant,
-          actives: actives,
-          retourne: arabe,
-          cote: cible,
-        ),
+        if (garderPlace || onSuivant != null)
+          FlecheRonde(
+            cleDisque: const ValueKey<String>('nav-suivant'),
+            libelle: libelleSuivant,
+            onPress: onSuivant,
+            actives: actives,
+            retourne: arabe,
+            cote: cible,
+          ),
       ],
     );
   }

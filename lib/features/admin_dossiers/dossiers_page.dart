@@ -344,7 +344,7 @@ class _DossiersPageState extends ConsumerState<DossiersPage> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         const BandeauExceptionKyc(),
-        LocalFeedback(message: _retour),
+        LocalFeedback(message: _retour, nature: NatureAvis.reussite),
         // La relecture dite au debut (le lecteur d'ecran l'entend ; le
         // nombre, le pied le dit), Actualiser au bord de fin. A l'etroit, le
         // bouton passe dessous, toujours au bord de fin (contrat B, Q18).

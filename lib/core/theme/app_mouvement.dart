@@ -300,6 +300,12 @@ abstract final class AppMouvement {
   /// Temps d'affichage d'un retour local, avant sa disparition.
   static const Duration retourLocalMaintien = Duration(seconds: 3);
 
+  /// LOT 4 (CONTRAT-COMPORTEMENT-2026-12-13 §2) : le temps d'un avis de
+  /// reussite en haut de l'ecran. Six secondes, la plus courte de la fourchette
+  /// 4 a 10 s qui laisse lire une phrase de dix mots ; le compte s'arrete tant
+  /// que le pointeur ou le focus est sur l'avis, et tant que l'onglet est cache.
+  static const Duration avisMaintien = Duration(seconds: 6);
+
   /// Rappel discret recu (30/10/2026) : « Le professeur vous appelle » reste
   /// lisible ce temps, puis s'efface.
   static const Duration rappelRecuMaintien = Duration(seconds: 5);
