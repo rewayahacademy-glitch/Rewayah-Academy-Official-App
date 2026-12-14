@@ -439,7 +439,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
   Widget _barreSelection(CapacitesDirection cap) {
     final int aPlacer = _aPlacerRetenus;
     return BarreSelection.compacte(
-      titre: t.ge.inscriptions.selection.titre(n: '${_choisies.length}'),
+      titre: t.ge.inscriptions.selection.titre(n: _choisies.length),
       libelleRelacher: t.ge.inscriptions.selection.relacher,
       onRelacher: () => setState(_choisies.clear),
       operations: <Widget>[
@@ -447,7 +447,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
         if (aPlacer > 0 && cap.a(CapaciteDirection.classesPlacer))
           ActionPrincipale(
             key: const ValueKey<String>('inscriptions-selection-placer'),
-            libelle: t.ge.inscriptions.selection.placer(n: '$aPlacer'),
+            libelle: t.ge.inscriptions.selection.placer(n: aPlacer),
             niveau: NiveauAction.secondaire,
             compacte: true,
             pleineLargeur: false,
@@ -645,7 +645,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
     return PageShell(
       titre: _mode == _Mode.placer
           ? t.ge.placement.titreGroupe(n: _aPlacerRetenus)
-          : t.ge.inscriptions.ecrire.groupe(n: '${lignes.length}'),
+          : t.ge.inscriptions.ecrire.groupe(n: lignes.length),
       onRetour: () => setState(() => _mode = _Mode.liste),
       child: Align(
         alignment: AlignmentDirectional.topStart,

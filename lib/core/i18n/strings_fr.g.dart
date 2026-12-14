@@ -58925,14 +58925,20 @@ class Traductions$ge$inscriptions$selection$fr {
 
 	// Translations
 
-	/// fr: '{n} demandes choisies'
-	String titre({required Object n}) => '${n} demandes choisies';
+	/// fr: '(one) {{n} demande choisie} (other) {{n} demandes choisies}'
+	String titre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} demande choisie',
+		other: '${n} demandes choisies',
+	);
 
 	/// fr: 'Tout désélectionner'
 	String get relacher => 'Tout désélectionner';
 
-	/// fr: 'Placer {n} élèves'
-	String placer({required Object n}) => 'Placer ${n} élèves';
+	/// fr: '(one) {Placer {n} élève} (other) {Placer {n} élèves}'
+	String placer({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Placer ${n} élève',
+		other: 'Placer ${n} élèves',
+	);
 
 	/// fr: 'Écrire un e‑mail'
 	String get ecrire => 'Écrire un e‑mail';
@@ -59051,8 +59057,11 @@ class Traductions$ge$inscriptions$ecrire$fr {
 	/// fr: 'Envoyer l'e‑mail'
 	String get envoyer => 'Envoyer l\'e‑mail';
 
-	/// fr: 'Un e‑mail pour {n} demandes'
-	String groupe({required Object n}) => 'Un e‑mail pour ${n} demandes';
+	/// fr: '(one) {Un e‑mail pour {n} demande} (other) {Un e‑mail pour {n} demandes}'
+	String groupe({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Un e‑mail pour ${n} demande',
+		other: 'Un e‑mail pour ${n} demandes',
+	);
 
 	/// fr: 'Le même e‑mail part à chaque famille choisie, une par une. Le résultat est dit ligne par ligne.'
 	String get groupeContexte => 'Le même e‑mail part à chaque famille choisie, une par une. Le résultat est dit ligne par ligne.';
@@ -88470,9 +88479,9 @@ extension on Traductions {
 			'ge.inscriptions.videDetail' => 'Les nouvelles demandes apparaissent ici dès qu\'une famille s\'inscrit.',
 			'ge.inscriptions.erreurLecture' => 'Les inscriptions ne se lisent pas pour le moment. Rien n\'est perdu : réessayez dans un instant.',
 			'ge.inscriptions.taillePage' => ({required Object n}) => '${n} par page',
-			'ge.inscriptions.selection.titre' => ({required Object n}) => '${n} demandes choisies',
+			'ge.inscriptions.selection.titre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} demande choisie', other: '${n} demandes choisies', ), 
 			'ge.inscriptions.selection.relacher' => 'Tout désélectionner',
-			'ge.inscriptions.selection.placer' => ({required Object n}) => 'Placer ${n} élèves',
+			'ge.inscriptions.selection.placer' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Placer ${n} élève', other: 'Placer ${n} élèves', ), 
 			'ge.inscriptions.selection.ecrire' => 'Écrire un e‑mail',
 			'ge.inscriptions.selection.retiree' => 'La sélection est retirée : la recherche ou le filtre a changé.',
 			'ge.inscriptions.selection.cocher' => ({required Object nom}) => 'Choisir la demande ${nom}',
@@ -88503,7 +88512,7 @@ extension on Traductions {
 			'ge.inscriptions.ecrire.sujet' => 'Sujet de l\'e‑mail',
 			'ge.inscriptions.ecrire.message' => 'Texte de l\'e‑mail',
 			'ge.inscriptions.ecrire.envoyer' => 'Envoyer l\'e‑mail',
-			'ge.inscriptions.ecrire.groupe' => ({required Object n}) => 'Un e‑mail pour ${n} demandes',
+			'ge.inscriptions.ecrire.groupe' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Un e‑mail pour ${n} demande', other: 'Un e‑mail pour ${n} demandes', ), 
 			'ge.inscriptions.ecrire.groupeContexte' => 'Le même e‑mail part à chaque famille choisie, une par une. Le résultat est dit ligne par ligne.',
 			'ge.inscriptions.ecrire.groupeResultat' => ({required Object ok, required Object ko}) => '${ok} e‑mails partis, ${ko} non partis.',
 			'ge.inscriptions.ecrire.sansAdresse' => ({required Object nom}) => 'Pas d\'adresse e‑mail lisible pour ${nom}.',

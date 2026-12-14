@@ -20432,9 +20432,15 @@
       "erreurLecture": "Enrolments cannot be read right now. Nothing is lost: try again in a moment.",
       "taillePage": "{n} per page",
       "selection": {
-        "titre": "{n} requests selected",
+        "titre": {
+          "one": "{n} request selected",
+          "other": "{n} requests selected"
+        },
         "relacher": "Deselect all",
-        "placer": "Place {n} students",
+        "placer": {
+          "one": "Place {n} student",
+          "other": "Place {n} students"
+        },
         "ecrire": "Write an e‑mail",
         "retiree": "The selection is cleared: the search or filter changed.",
         "cocher": "Select the request {nom}",
@@ -20471,7 +20477,10 @@
         "sujet": "E‑mail subject",
         "message": "E‑mail text",
         "envoyer": "Send the e‑mail",
-        "groupe": "One e‑mail for {n} requests",
+        "groupe": {
+          "one": "One e‑mail for {n} request",
+          "other": "One e‑mail for {n} requests"
+        },
         "groupeContexte": "The same e‑mail goes to each chosen family, one by one. The result is shown line by line.",
         "groupeResultat": "{ok} e‑mails sent, {ko} not sent.",
         "sansAdresse": "No readable e‑mail address for {nom}."

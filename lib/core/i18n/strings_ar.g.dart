@@ -30197,9 +30197,23 @@ class _Traductions$ge$inscriptions$selection$ar extends Traductions$ge$inscripti
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String titre({required Object n}) => 'تم اختيار ⁨${n}⁩ من الطلبات';
+	@override String titre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لم يُختر أي طلب',
+		one: 'تم اختيار طلب واحد',
+		two: 'تم اختيار طلبين',
+		few: 'تم اختيار ⁨${n}⁩ طلبات',
+		many: 'تم اختيار ⁨${n}⁩ طلبًا',
+		other: 'تم اختيار ⁨${n}⁩ طلب',
+	);
 	@override String get relacher => 'إلغاء كل الاختيار';
-	@override String placer({required Object n}) => 'وضع في صفوف: ⁨${n}⁩';
+	@override String placer({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'وضع ⁨${n}⁩ طالب في صف',
+		one: 'وضع طالب واحد في صف',
+		two: 'وضع طالبَين في صف',
+		few: 'وضع ⁨${n}⁩ طلاب في صفوف',
+		many: 'وضع ⁨${n}⁩ طالبًا في صفوف',
+		other: 'وضع ⁨${n}⁩ طالب في صفوف',
+	);
 	@override String get ecrire => 'كتابة بريد إلكتروني';
 	@override String get retiree => 'أُلغي الاختيار: تغيّر البحث أو المرشّح.';
 	@override String cocher({required Object nom}) => 'اختيار طلب ⁨${nom}⁩';
@@ -30257,7 +30271,14 @@ class _Traductions$ge$inscriptions$ecrire$ar extends Traductions$ge$inscriptions
 	@override String get sujet => 'عنوان البريد';
 	@override String get message => 'نص البريد';
 	@override String get envoyer => 'إرسال البريد';
-	@override String groupe({required Object n}) => 'بريد واحد إلى ⁨${n}⁩ من الطلبات';
+	@override String groupe({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'بريد واحد إلى ⁨${n}⁩ طلب',
+		one: 'بريد واحد إلى طلب واحد',
+		two: 'بريد واحد إلى طلبين',
+		few: 'بريد واحد إلى ⁨${n}⁩ طلبات',
+		many: 'بريد واحد إلى ⁨${n}⁩ طلبًا',
+		other: 'بريد واحد إلى ⁨${n}⁩ طلب',
+	);
 	@override String get groupeContexte => 'يُرسل البريد نفسه إلى كل عائلة مختارة، واحدة تلو الأخرى. تُعرض النتيجة سطرًا بسطر.';
 	@override String groupeResultat({required Object ok, required Object ko}) => 'أُرسل ⁨${ok}⁩ بريدًا وتعذّر ⁨${ko}⁩.';
 	@override String sansAdresse({required Object nom}) => 'لا يوجد عنوان بريد قابل للقراءة لـ ⁨${nom}⁩.';
@@ -54034,9 +54055,9 @@ extension on TraductionsAr {
 			'ge.inscriptions.videDetail' => 'تظهر الطلبات الجديدة هنا حال تسجيل أي عائلة.',
 			'ge.inscriptions.erreurLecture' => 'تعذّرت قراءة التسجيلات الآن. لم يضع شيء: أعد المحاولة بعد قليل.',
 			'ge.inscriptions.taillePage' => ({required Object n}) => '⁨${n}⁩ في الصفحة',
-			'ge.inscriptions.selection.titre' => ({required Object n}) => 'تم اختيار ⁨${n}⁩ من الطلبات',
+			'ge.inscriptions.selection.titre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لم يُختر أي طلب', one: 'تم اختيار طلب واحد', two: 'تم اختيار طلبين', few: 'تم اختيار ⁨${n}⁩ طلبات', many: 'تم اختيار ⁨${n}⁩ طلبًا', other: 'تم اختيار ⁨${n}⁩ طلب', ), 
 			'ge.inscriptions.selection.relacher' => 'إلغاء كل الاختيار',
-			'ge.inscriptions.selection.placer' => ({required Object n}) => 'وضع في صفوف: ⁨${n}⁩',
+			'ge.inscriptions.selection.placer' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'وضع ⁨${n}⁩ طالب في صف', one: 'وضع طالب واحد في صف', two: 'وضع طالبَين في صف', few: 'وضع ⁨${n}⁩ طلاب في صفوف', many: 'وضع ⁨${n}⁩ طالبًا في صفوف', other: 'وضع ⁨${n}⁩ طالب في صفوف', ), 
 			'ge.inscriptions.selection.ecrire' => 'كتابة بريد إلكتروني',
 			'ge.inscriptions.selection.retiree' => 'أُلغي الاختيار: تغيّر البحث أو المرشّح.',
 			'ge.inscriptions.selection.cocher' => ({required Object nom}) => 'اختيار طلب ⁨${nom}⁩',
@@ -54067,7 +54088,7 @@ extension on TraductionsAr {
 			'ge.inscriptions.ecrire.sujet' => 'عنوان البريد',
 			'ge.inscriptions.ecrire.message' => 'نص البريد',
 			'ge.inscriptions.ecrire.envoyer' => 'إرسال البريد',
-			'ge.inscriptions.ecrire.groupe' => ({required Object n}) => 'بريد واحد إلى ⁨${n}⁩ من الطلبات',
+			'ge.inscriptions.ecrire.groupe' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'بريد واحد إلى ⁨${n}⁩ طلب', one: 'بريد واحد إلى طلب واحد', two: 'بريد واحد إلى طلبين', few: 'بريد واحد إلى ⁨${n}⁩ طلبات', many: 'بريد واحد إلى ⁨${n}⁩ طلبًا', other: 'بريد واحد إلى ⁨${n}⁩ طلب', ), 
 			'ge.inscriptions.ecrire.groupeContexte' => 'يُرسل البريد نفسه إلى كل عائلة مختارة، واحدة تلو الأخرى. تُعرض النتيجة سطرًا بسطر.',
 			'ge.inscriptions.ecrire.groupeResultat' => ({required Object ok, required Object ko}) => 'أُرسل ⁨${ok}⁩ بريدًا وتعذّر ⁨${ko}⁩.',
 			'ge.inscriptions.ecrire.sansAdresse' => ({required Object nom}) => 'لا يوجد عنوان بريد قابل للقراءة لـ ⁨${nom}⁩.',

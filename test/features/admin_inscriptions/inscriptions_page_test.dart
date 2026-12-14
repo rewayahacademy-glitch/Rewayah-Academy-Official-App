@@ -753,6 +753,34 @@ void main() {
       attendreAvisEchec(tester, partiel);
     });
 
+    // LOT 4 bis : un seul eleve, un seul mot au singulier.
+    testWidgets('liste : le bouton et le titre disent « 1 eleve »', (
+      tester,
+    ) async {
+      final _Banc banc = _Banc(lignes: <LigneArrivee>[aPlacer()]);
+      await _monterListe(
+        tester,
+        banc,
+        largeur: 1440,
+        hauteur: 1400,
+        vue: VueArrivees.acceptees,
+      );
+      await retenirPremiere(tester);
+      expect(t.ge.inscriptions.selection.placer(n: 1), 'Placer 1 élève');
+      expect(
+        find.text(t.ge.inscriptions.selection.titre(n: 1)),
+        findsOneWidget,
+      );
+      expect(t.ge.inscriptions.selection.titre(n: 1), '1 demande choisie');
+      expect(
+        find.text(t.ge.inscriptions.selection.placer(n: 1)),
+        findsOneWidget,
+      );
+      await _toucher(tester, 'inscriptions-selection-placer');
+      expect(find.text(t.ge.placement.titreGroupe(n: 1)), findsWidgets);
+      expect(t.ge.placement.titreGroupe(n: 1), 'Placer 1 élève');
+    });
+
     testWidgets('liste, ecrire : un envoi non fait est un echec', (
       tester,
     ) async {

@@ -29044,9 +29044,15 @@ class _Traductions$ge$inscriptions$selection$en extends Traductions$ge$inscripti
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String titre({required Object n}) => '${n} requests selected';
+	@override String titre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} request selected',
+		other: '${n} requests selected',
+	);
 	@override String get relacher => 'Deselect all';
-	@override String placer({required Object n}) => 'Place ${n} students';
+	@override String placer({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Place ${n} student',
+		other: 'Place ${n} students',
+	);
 	@override String get ecrire => 'Write an e‑mail';
 	@override String get retiree => 'The selection is cleared: the search or filter changed.';
 	@override String cocher({required Object nom}) => 'Select the request ${nom}';
@@ -29104,7 +29110,10 @@ class _Traductions$ge$inscriptions$ecrire$en extends Traductions$ge$inscriptions
 	@override String get sujet => 'E‑mail subject';
 	@override String get message => 'E‑mail text';
 	@override String get envoyer => 'Send the e‑mail';
-	@override String groupe({required Object n}) => 'One e‑mail for ${n} requests';
+	@override String groupe({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'One e‑mail for ${n} request',
+		other: 'One e‑mail for ${n} requests',
+	);
 	@override String get groupeContexte => 'The same e‑mail goes to each chosen family, one by one. The result is shown line by line.';
 	@override String groupeResultat({required Object ok, required Object ko}) => '${ok} e‑mails sent, ${ko} not sent.';
 	@override String sansAdresse({required Object nom}) => 'No readable e‑mail address for ${nom}.';
@@ -52822,9 +52831,9 @@ extension on TraductionsEn {
 			'ge.inscriptions.videDetail' => 'New requests appear here as soon as a family signs up.',
 			'ge.inscriptions.erreurLecture' => 'Enrolments cannot be read right now. Nothing is lost: try again in a moment.',
 			'ge.inscriptions.taillePage' => ({required Object n}) => '${n} per page',
-			'ge.inscriptions.selection.titre' => ({required Object n}) => '${n} requests selected',
+			'ge.inscriptions.selection.titre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} request selected', other: '${n} requests selected', ), 
 			'ge.inscriptions.selection.relacher' => 'Deselect all',
-			'ge.inscriptions.selection.placer' => ({required Object n}) => 'Place ${n} students',
+			'ge.inscriptions.selection.placer' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Place ${n} student', other: 'Place ${n} students', ), 
 			'ge.inscriptions.selection.ecrire' => 'Write an e‑mail',
 			'ge.inscriptions.selection.retiree' => 'The selection is cleared: the search or filter changed.',
 			'ge.inscriptions.selection.cocher' => ({required Object nom}) => 'Select the request ${nom}',
@@ -52855,7 +52864,7 @@ extension on TraductionsEn {
 			'ge.inscriptions.ecrire.sujet' => 'E‑mail subject',
 			'ge.inscriptions.ecrire.message' => 'E‑mail text',
 			'ge.inscriptions.ecrire.envoyer' => 'Send the e‑mail',
-			'ge.inscriptions.ecrire.groupe' => ({required Object n}) => 'One e‑mail for ${n} requests',
+			'ge.inscriptions.ecrire.groupe' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'One e‑mail for ${n} request', other: 'One e‑mail for ${n} requests', ), 
 			'ge.inscriptions.ecrire.groupeContexte' => 'The same e‑mail goes to each chosen family, one by one. The result is shown line by line.',
 			'ge.inscriptions.ecrire.groupeResultat' => ({required Object ok, required Object ko}) => '${ok} e‑mails sent, ${ko} not sent.',
 			'ge.inscriptions.ecrire.sansAdresse' => ({required Object nom}) => 'No readable e‑mail address for ${nom}.',
