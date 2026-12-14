@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
+import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/pays_du_fuseau.dart';
 import '../../core/i18n/pays_iso.dart';
@@ -175,9 +176,15 @@ TonEtat tonSituation(SituationEleve s) => switch (s) {
 
 /// La situation d'une ligne : celle du serveur, sinon celle de la phase
 /// (un serveur plus ancien ne l'ecrit pas encore).
-SituationEleve situationDe(LigneEleve e) {
-  if (e.situation != SituationEleve.inconnue) return e.situation;
-  return switch (e.phase) {
+SituationEleve situationDe(LigneEleve e) =>
+    situationOuPhase(e.situation, e.phase);
+
+/// La situation lue du serveur ; un serveur plus ancien ne l'ecrit pas :
+/// la phase seule (sans classe vaut « A placer »). Le meme mot dans la
+/// liste, le volet, le dossier et la famille (verificateur de #951).
+SituationEleve situationOuPhase(SituationEleve situation, PhaseEleve? phase) {
+  if (situation != SituationEleve.inconnue) return situation;
+  return switch (phase ?? PhaseEleve.inconnue) {
     PhaseEleve.accepteSansClasse => SituationEleve.aPlacer,
     PhaseEleve.enClasse => SituationEleve.enClasse,
     PhaseEleve.enPause => SituationEleve.enPause,
@@ -206,50 +213,68 @@ String phraseEtat(
     PhaseEleve.accepteSansClasse =>
       depuis == null
           ? k.sansClasse
-          : k.sansClasseDepuis(date: dateCourte(depuis)),
+          : k.sansClasseDepuis(date: dateInsecable(depuis)),
     PhaseEleve.enClasse when classeAPart =>
       depuis == null
           ? k.enClasseSansNom
-          : k.enClasseDepuisSansNom(date: dateCourte(depuis)),
+          : k.enClasseDepuisSansNom(date: dateInsecable(depuis)),
     PhaseEleve.enClasse =>
       classeDite == null
           ? k.enClasseSansNom
           : depuis == null
           ? k.enClasse(classe: classeDite)
-          : k.enClasseDepuis(classe: classeDite, date: dateCourte(depuis)),
+          : k.enClasseDepuis(classe: classeDite, date: dateInsecable(depuis)),
     PhaseEleve.enPause => switch ((depuis, etat?.jusqua)) {
       (final DateTime d, final DateTime f) => k.enPauseDu(
-        debut: dateCourte(d),
-        fin: dateCourte(f),
+        debut: dateInsecable(d),
+        fin: dateInsecable(f),
       ),
-      (_, final DateTime f) => k.enPauseJusqua(fin: dateCourte(f)),
+      (_, final DateTime f) => k.enPauseJusqua(fin: dateInsecable(f)),
       _ => k.enPause,
     },
     PhaseEleve.suspendu =>
-      depuis == null ? k.bloque : k.bloqueDepuis(date: dateCourte(depuis)),
+      depuis == null ? k.bloque : k.bloqueDepuis(date: dateInsecable(depuis)),
     PhaseEleve.parti =>
-      depuis == null ? k.parti : k.partiLe(date: dateCourte(depuis)),
+      depuis == null ? k.parti : k.partiLe(date: dateInsecable(depuis)),
     PhaseEleve.inconnue => t.ge.eleves.signal.inconnu,
   };
   final DateTime? prevu = etat?.departPrevu;
   if (prevu == null) return base;
-  return k.avecDepart(etat: base, date: dateCourte(prevu));
+  return k.avecDepart(etat: base, date: dateInsecable(prevu));
 }
 
-/// La phrase d'etat d'une ligne de la liste, la classe ecrite a cote : rien
-/// quand elle ne dirait que « En classe », ce que la pastille dit deja.
-String? phraseEtatLigne(LigneEleve e) {
-  final PhaseEleve p = e.etat?.phase ?? e.phase;
-  if (p == PhaseEleve.enClasse &&
-      e.etat?.depuis == null &&
-      e.etat?.departPrevu == null) {
-    return null;
-  }
+/// La phrase d'etat d'une ligne de la liste, la classe ecrite a cote.
+String? phraseEtatLigne(LigneEleve e) => phraseSousPastille(
+  e.etat,
+  phase: e.phase,
+  classe: e.classe?.libelle,
+  classeAPart: e.classe != null,
+);
+
+/// La phrase d'etat posee sous la pastille de la situation : rien quand
+/// elle ne redirait que ce que la pastille dit deja (« En pause » sous « En
+/// pause ou vacances », « Sans classe » sous « A placer » : verificateur de
+/// #951, une seule information). Elle parle quand elle ajoute une date, un
+/// depart prevu ou le nom de la classe.
+String? phraseSousPastille(
+  EtatEleve? etat, {
+  PhaseEleve? phase,
+  String? classe,
+  bool classeAPart = false,
+}) {
+  final PhaseEleve p = etat?.phase ?? phase ?? PhaseEleve.inconnue;
+  final bool date =
+      etat?.depuis != null || etat?.jusqua != null || etat?.departPrevu != null;
+  final bool classeDite =
+      p == PhaseEleve.enClasse &&
+      !classeAPart &&
+      (etat?.classe ?? classe) != null;
+  if (!date && !classeDite) return null;
   return phraseEtat(
-    e.etat,
-    phase: e.phase,
-    classe: e.classe?.libelle,
-    classeAPart: e.classe != null,
+    etat,
+    phase: phase,
+    classe: classe,
+    classeAPart: classeAPart,
   );
 }
 
@@ -285,3 +310,38 @@ String ligneIdentite(LigneEleve e, {DateTime? maintenant}) => <String?>[
   nomLangueConnu(e.langue),
   if (!e.fuseauAConfirmer) paysEnLettres(e.fuseau),
 ].whereType<String>().join(' · ');
+
+/// Une date courte qui ne se coupe jamais (« 10 sept. 2026 » ne laisse pas
+/// « 2026 » seul a la ligne : verificateur de #951, 1280).
+String dateInsecable(DateTime d) => dateCourte(d).replaceAll(' ', '\u00A0');
+
+/// La raison d'une relance qui n'est pas partie (LOT 3B, lignes 65/72).
+String raisonRelance(String code) => switch (code) {
+  'deja_relance' => t.ge.eleves.relance.raison.dejaRelance,
+  'famille_injoignable' => t.ge.eleves.relance.raison.familleInjoignable,
+  'pas_a_placer' => t.ge.eleves.relance.raison.pasAPlacer,
+  'aucun_horaire_ouvert' => t.ge.eleves.relance.raison.aucunHoraireOuvert,
+  _ => t.ge.eleves.relance.raison.introuvable,
+};
+
+/// L'avis d'une relance « Envoyer les horaires » : combien de familles sont
+/// prevenues, et pourquoi les autres ne le sont pas (une raison une fois).
+String phraseRelance(ReponseGeste r) {
+  final int faites = (r.donnees['relances'] as num?)?.toInt() ?? 0;
+  final List<String> codes = <String>[
+    for (final Object? x in (r.donnees['refus'] as List?) ?? const <Object?>[])
+      if (x is Map && x['code'] is String) x['code'] as String,
+  ];
+  final String raisons = <String>{
+    for (final String c in codes) raisonRelance(c),
+  }.join(', ');
+  final k = t.ge.eleves.relance;
+  if (faites == 0) return k.aucune(raisons: raisons);
+  // Le nombre de familles qui ont recu la relance (deux freres : une famille) ;
+  // un serveur plus ancien ne le dit pas : le nombre d'eleves.
+  final int familles = (r.donnees['familles'] as num?)?.toInt() ?? faites;
+  final String fait = k.fait(n: '$familles');
+  return codes.isEmpty
+      ? fait
+      : '$fait ${k.nonEnvoyes(n: '${codes.length}', raisons: raisons)}';
+}

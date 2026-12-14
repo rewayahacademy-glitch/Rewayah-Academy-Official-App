@@ -16,6 +16,9 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/recherche/port_recherche.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -28,6 +31,7 @@ import 'package:rewayah_academy/features/recherche/ecran/ecran_recherche.dart'
 import 'package:rewayah_academy/features/recherche/moteurs_production.dart';
 
 import '../router/support_routeur.dart' hide stabiliser;
+import '../support/gestion_eleves/faux_eleves_familles.dart';
 import '../support/harnais.dart';
 import '../teaching_core/h/faux/faux_ports_externes.dart' show FauxRoster;
 import 'outil_capture.dart';
@@ -51,6 +55,23 @@ List<Override> _production({bool panne = false}) => <Override>[
   portResolutionRaProvider.overrideWithValue(_Ra(panne: panne)),
   portAccesFoyerProvider.overrideWithValue(const AccesFoyerDemo()),
   portRosterEnseignantProvider.overrideWithValue(FauxRoster()),
+  portElevesProvider.overrideWithValue(
+    FauxEleves(
+      eleves: const <LigneEleve>[
+        LigneEleve(
+          id: 'e-1',
+          matricule: 'RA-26-4817',
+          prenom: 'Yanis',
+          nom: 'Diallo',
+          genre: null,
+          mineur: true,
+          photo: false,
+          phase: PhaseEleve.accepteSansClasse,
+          signaux: <SignalEleve>[],
+        ),
+      ],
+    ),
+  ),
 ];
 
 Future<void> _chercher(WidgetTester tester, String texte) async {
@@ -124,9 +145,10 @@ void main() {
         ) async {
           await monter(tester, AppRole.admin);
           await _chercher(tester, 'Yanis');
-          expect(find.text(t.recherche.formeAttendue), findsOneWidget);
+          // LOT 3B (ligne 49) : la direction trouve par nom (lister_eleves).
+          expect(find.text('Yanis Diallo'), findsWidgets);
           expect(find.text(t.recherche.etats.vide.titre), findsNothing);
-          await photo(tester, 'direction_nom_indication');
+          await photo(tester, 'direction_nom_trouve');
         });
 
         testWidgets('$code $largeur : une panne', (WidgetTester tester) async {

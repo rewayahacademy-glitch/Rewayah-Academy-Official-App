@@ -2852,6 +2852,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           if (q['vue'] == 'familles' || q['role'] == 'guardian') {
             return RoutesGestionEleves.familles;
           }
+          // LOT 3B (ligne 90, V1-MENAGE) : l'ancienne adresse des acces echus
+          // sans vue ouvrait une liste de comptes alors que la tuile du
+          // tableau compte des familles : elle ouvre la page Familles sur le
+          // meme signal (`Routes.adminPersonnesComptesEchus`). Les acces echus
+          // d'une vue d'equipe (`?vue=enseignants&filtre=echus`) restent ici.
+          if (q['filtre'] == 'echus' && q['vue'] == null) {
+            return Routes.adminPersonnesComptesEchus;
+          }
           return null;
         },
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(

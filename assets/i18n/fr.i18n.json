@@ -5880,6 +5880,7 @@
         "demandes": "Demandes d’horaire en attente\u00a0: {n}",
         "bloques": "Accès coupé pour paiement\u00a0: {n}",
         "rien": "Rien à faire aujourd’hui pour les élèves.",
+        "echec": "Les nombres des élèves n’ont pas pu être lus.",
         "effectif": "{tous} élèves\u00a0: {enClasse} en classe, {enPause} en pause."
       },
       "vivant": {
@@ -20113,6 +20114,7 @@
       "creneau_identique": "C'est le créneau que la famille a déjà demandé\u00a0: choisissez-en un autre.",
       "aucun_enseignant": "Aucun enseignant n'est libre sur ce créneau\u00a0: choisissez-en un autre.",
       "creneau_complet": "Ce créneau n'a plus de place\u00a0: choisissez-en un autre.",
+      "aucun_horaire_ouvert": "Aucun créneau n’est ouvert pour cet élève dans la vitrine : rien n’a été envoyé à la famille.",
       "famille_injoignable": "La famille n'a aucun compte à prévenir. Écrivez-lui depuis le dossier de l'élève.",
       "creneaux_differents": "Ces demandes ne sont pas sur le même créneau\u00a0: rechargez la liste.",
       "trop_de_demandes": "Une classe réunit au plus 6 demandes\u00a0: retirez-en.",
@@ -20562,6 +20564,53 @@
       }
     },
     "eleves": {
+      "texte": {
+        "reduire": "Réduire",
+        "toutLire": "Tout lire"
+      },
+      "choisis(param=n)": {
+        "one": "{n} élève choisi",
+        "other": "{n} élèves choisis"
+      },
+      "choisisPage(param=n)": {
+        "one": "{n} élève choisi, dont {p} sur cette page",
+        "other": "{n} élèves choisis, dont {p} sur cette page"
+      },
+      "vuesListe": {
+        "reessayer": "Relire mes vues",
+        "echecLecture": "Vos vues n’ont pas pu être lues.",
+        "echec": "La vue n’a pas changé\u00a0: {cause}",
+        "tropDeVues": "{max} vues au plus\u00a0: retirez-en une d’abord.",
+        "nomInvalide": "Donnez à la vue un nom de 1 à 60 signes.",
+        "retiree": "Vue «\u00a0{nom}\u00a0» retirée.",
+        "remplacee": "Vue «\u00a0{nom}\u00a0» remplacée.",
+        "enregistree": "Vue «\u00a0{nom}\u00a0» enregistrée.",
+        "retirer": "Retirer la vue {nom}",
+        "retirerCourt": "Retirer",
+        "ouvrir": "Ouvrir la vue {nom}",
+        "enregistrer": "Enregistrer cette vue",
+        "nom": "Nom de la vue",
+        "vide": "Aucune vue enregistrée pour l’instant.",
+        "intro": "Une vue garde l’onglet, les filtres et le tri, jamais la recherche.",
+        "fermer": "Fermer mes vues",
+        "titre": "Mes vues",
+        "bouton": "Mes vues"
+      },
+      "relance": {
+        "raison": {
+          "introuvable": "élève introuvable",
+          "aucunHoraireOuvert": "aucun horaire ouvert pour cet élève dans la vitrine",
+          "pasAPlacer": "plus à placer",
+          "familleInjoignable": "aucun adulte joignable dans la famille",
+          "dejaRelance": "déjà envoyés aujourd’hui"
+        },
+        "echec": "Les horaires ne sont pas partis\u00a0: {cause}",
+        "aucune": "Rien n’est parti\u00a0: {raisons}.",
+        "nonEnvoyes": "Non envoyés\u00a0: {n} ({raisons}).",
+        "fait": "Horaires envoyés. Familles prévenues\u00a0: {n}.",
+        "envoyesLe": "Horaires envoyés le {date}",
+        "envoyer": "Envoyer les horaires"
+      },
       "volet": {
         "fermer": "Fermer l’aperçu",
         "ouvrirDossier": "Ouvrir le dossier",
@@ -20615,6 +20664,9 @@
         "partis": "Partis"
       },
       "filtre": {
+        "responsableAucun": "Personne",
+        "responsableTous": "Toute l’équipe",
+        "responsable": "Qui s’en occupe",
         "mesDossiers": "Mes dossiers",
         "fuseau": "Fuseau à confirmer",
         "suiviTous": "Tout le suivi",
@@ -20704,6 +20756,12 @@
         "inconnu": "À vérifier"
       },
       "dossier": {
+        "langueCours": "Langue du cours : {langue}",
+        "details": {
+          "masquer": "Masquer les détails",
+          "afficher": "Afficher les détails",
+          "titre": "Détails"
+        },
         "indisponible": {
           "titre": "Phase et placement non disponibles",
           "phrase": "Le dossier n'a pas pu être lu en entier : la phase, le placement et le journal manquent. La fiche ci-dessous reste exacte. Rechargez pour réessayer.",
@@ -20801,6 +20859,7 @@
           "voirPlus": "Voir plus",
           "erreurPlus": "La suite du journal n'a pas pu être lue. Réessayez.",
           "gestes": {
+            "relancerElevesAPlacer": "Envoi des horaires ouverts",
             "placerEleve": "Placement dans une classe",
             "retirerDeClasse": "Retrait d'une classe",
             "enregistrerDepart": "Départ enregistré",
@@ -21668,8 +21727,8 @@
       "priseEnCharge": "La direction étudie votre demande de créneau.",
       "contrePropose": "La direction vous propose un autre créneau. Répondez dans l'application.",
       "contreProposeCreneau": "La direction vous propose un autre créneau\u00a0: {creneau}. Répondez dans l'application.",
-      "placesDisponibles": "Des places sont libres dans la vitrine. Choisissez un créneau.",
-      "placesDisponiblesPour": "Des places sont libres dans la vitrine pour {prenom}. Choisissez un créneau.",
+      "placesDisponibles": "Des créneaux sont ouverts : choisissez-en un.",
+      "placesDisponiblesPour": "Des créneaux sont ouverts pour {prenom} : choisissez-en un.",
       "demandesAttendent": "{nb} demandes attendent leur prise en charge depuis plus de {heures} heures.",
       "demandesAttendentSans": "{nb} demandes attendent leur prise en charge.",
       "reponses": "{nb} réponses de familles aux créneaux proposés (acceptées\u00a0: {acceptees}, refusées\u00a0: {refusees}).",
