@@ -22338,5 +22338,102 @@
       "remboursementDu": "A first month paid for a time slot request is to be refunded: confirm the refund in Finance.",
       "remboursementDuDelai": "No class was found in time for a time slot request: the first month paid is to be refunded. Confirm the refund in Finance."
     }
+  },
+  "fichePartage": {
+    "titre": "Sheet to share",
+    "lienDossier": "Print or share the sheet",
+    "contenu": "The sheet shows the first name, age, situation, schedule, level, attendance and, on the A4 sheet only, this month's payment in one word. No surname, no contact details, no amount.",
+    "contenuStory": "The story says nothing about payment.",
+    "apercu": "Preview of {dePrenom}'s sheet",
+    "formats": {
+      "a4": "A4 sheet",
+      "story": "Story"
+    },
+    "actions": {
+      "imprimer": "Print",
+      "enregistrer": "Save the image",
+      "partager": "Share"
+    },
+    "fait": {
+      "impression": "The browser's print window is open.",
+      "enregistrement": "Sheet image saved.",
+      "partage": "Story sent."
+    },
+    "echec": {
+      "rendu": "The sheet could not be drawn. Reload the page to try again.",
+      "impression": "The browser did not open printing. Save the image, then print it.",
+      "enregistrement": "The image was not saved. Try again.",
+      "partage": "Sharing did not go through. Save the image, then send it."
+    },
+    "refus": {
+      "partiTitre": "No sheet after leaving",
+      "parti": "{prenom} has left the academy: the sheet is no longer shared.",
+      "masqueTitre": "First name not readable",
+      "masque": "Your rights do not show the first name: no sheet can be made.",
+      "inconnueTitre": "Situation unknown",
+      "inconnue": "This student's situation could not be read. Reload the page.",
+      "retour": "Back to the file"
+    },
+    "sansDonnees": "the student's sheet",
+    "feuille": {
+      "entete": "Student sheet",
+      "situationAu": "Situation on {date}",
+      "date": "{jour} {mois} {annee}",
+      "dateSeance": "{jour} {numero} {mois}",
+      "age": "{n} years old",
+      "situations": {
+        "enClasse": "In class",
+        "sansClasse": "Enrolment accepted",
+        "enPause": "On a break",
+        "suspendu": "Access suspended"
+      },
+      "precisions": {
+        "sansClasse": "Waiting for a place in a class.",
+        "enPause": "Sessions are on a break.",
+        "suspendu": "Place kept."
+      },
+      "horaire": {
+        "titre": "Schedule",
+        "jour": "Day",
+        "heure": "Time",
+        "aucun": "The schedule comes with the class.",
+        "fuseau": "{deVille} time"
+      },
+      "classe": "Class",
+      "niveau": "Level",
+      "niveauInconnu": "Not assessed yet",
+      "presence": {
+        "titre": "Attendance",
+        "resume(plural, param=suivies)": {
+          "one": "{suivies} session attended out of {total}",
+          "other": "{suivies} sessions attended out of {total}"
+        },
+        "aucune": "No session yet.",
+        "seance": "Session",
+        "etat": "Attendance",
+        "presentMasculin": "Present",
+        "presentFeminin": "Present",
+        "presentNeutre": "Present",
+        "enRetardMasculin": "Late",
+        "enRetardFeminin": "Late",
+        "enRetardNeutre": "Late",
+        "absentMasculin": "Absent",
+        "absentFeminin": "Absent",
+        "absentNeutre": "Absent",
+        "excusee": "Excused absence"
+      },
+      "paiement": {
+        "titre": "This month's payment",
+        "regle": "Paid",
+        "aRegler": "Due",
+        "enRetard": "Overdue"
+      },
+      "mot": "A word from the teacher",
+      "billet": {
+        "titre": "Rewayah Academy",
+        "phrase": "Scan to find the academy."
+      },
+      "mention": "REWAYAH ACADEMY LTD, an institution registered in the United Kingdom, No. 16624644"
+    }
   }
 }

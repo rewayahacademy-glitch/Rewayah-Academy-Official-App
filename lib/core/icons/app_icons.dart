@@ -1291,4 +1291,31 @@ abstract final class AppIcons {
     IconData(0xe408, fontFamily: _repos),
     IconData(0xe408, fontFamily: _actif),
   );
+
+  // --- Fiches imprimables (LOT 7) : les reseaux du pied de page -----------
+
+  /// Facebook, au pied de page des fiches comme des affiches : Phosphor
+  /// `facebook-logo` (0xe226).
+  static const AppIcon facebook = AppIcon._(
+    IconData(0xe226, fontFamily: _repos),
+    IconData(0xe226, fontFamily: _actif),
+  );
+
+  /// Instagram : Phosphor `instagram-logo` (0xe2d0).
+  static const AppIcon instagram = AppIcon._(
+    IconData(0xe2d0, fontFamily: _repos),
+    IconData(0xe2d0, fontFamily: _actif),
+  );
+
+  /// TikTok : Phosphor `tiktok-logo` (0xeaf2).
+  static const AppIcon tiktok = AppIcon._(
+    IconData(0xeaf2, fontFamily: _repos),
+    IconData(0xeaf2, fontFamily: _actif),
+  );
+
+  /// X : Phosphor `x-logo` (0xe4bc).
+  static const AppIcon reseauX = AppIcon._(
+    IconData(0xe4bc, fontFamily: _repos),
+    IconData(0xe4bc, fontFamily: _actif),
+  );
 }

@@ -311,6 +311,30 @@ abstract final class AppTypography {
     );
   }
 
+  /// LOT 7 (fiches a imprimer et story, 13/12/2026) : le texte d'une image de
+  /// communication. En francais et en anglais, [base] tel quel (DM Sans et
+  /// Plus Jakarta Sans, comme les affiches). En arabe ([arabe]), Uthman Taha
+  /// Naskh, jamais la police d'interface (competence `affiches-rewayah`,
+  /// regle 15), **une seule graisse** : la hierarchie se fait par la taille
+  /// et la couleur, jamais par un faux gras ; interligne de 1,5 au moins pour
+  /// les jambages ; Plus Jakarta Sans en repli pour les chiffres et le latin.
+  static TextStyle communication(TextStyle base, {required bool arabe}) {
+    if (!arabe) return base;
+    demanderPolicesLivres();
+    final double interligne = base.height ?? 1.5;
+    return base.copyWith(
+      fontFamily: AppFontFamily.arabeDocument,
+      fontFamilyFallback: const <String>[
+        AppFontFamily.corps,
+        AppFontFamily.arabeInterface,
+      ],
+      fontWeight: FontWeight.w400,
+      fontVariations: const <FontVariation>[],
+      letterSpacing: 0,
+      height: interligne < 1.5 ? 1.5 : interligne,
+    );
+  }
+
   /// VT-F (maquette de la vitrine) : la taille de l'heure d'une carte, plus
   /// grande que les chiffres du theme (36). Un seul endroit.
   static const double tailleHeureCarte = 48;

@@ -151,6 +151,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$pointSeance$fr pointSeance = Traductions$pointSeance$fr.internal(_root);
 	late final Traductions$historiqueSeances$fr historiqueSeances = Traductions$historiqueSeances$fr.internal(_root);
 	late final Traductions$alertesServeur$fr alertesServeur = Traductions$alertesServeur$fr.internal(_root);
+	late final Traductions$fichePartage$fr fichePartage = Traductions$fichePartage$fr.internal(_root);
 }
 
 // Path: commun
@@ -6247,6 +6248,41 @@ class Traductions$alertesServeur$fr {
 
 	// Translations
 	late final Traductions$alertesServeur$notifications$fr notifications = Traductions$alertesServeur$notifications$fr.internal(_root);
+}
+
+// Path: fichePartage
+class Traductions$fichePartage$fr {
+	Traductions$fichePartage$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Fiche à partager'
+	String get titre => 'Fiche à partager';
+
+	/// fr: 'Imprimer ou partager la fiche'
+	String get lienDossier => 'Imprimer ou partager la fiche';
+
+	/// fr: 'La fiche porte le prénom, l'âge, la situation, l'horaire, le niveau, la présence et, sur la feuille A4 seulement, le paiement du mois en un mot. Aucun nom de famille, aucun contact, aucun montant.'
+	String get contenu => 'La fiche porte le prénom, l\'âge, la situation, l\'horaire, le niveau, la présence et, sur la feuille A4 seulement, le paiement du mois en un mot. Aucun nom de famille, aucun contact, aucun montant.';
+
+	/// fr: 'La story ne dit rien du paiement.'
+	String get contenuStory => 'La story ne dit rien du paiement.';
+
+	/// fr: 'Aperçu de la fiche {dePrenom}'
+	String apercu({required Object dePrenom}) => 'Aperçu de la fiche ${dePrenom}';
+
+	late final Traductions$fichePartage$formats$fr formats = Traductions$fichePartage$formats$fr.internal(_root);
+	late final Traductions$fichePartage$actions$fr actions = Traductions$fichePartage$actions$fr.internal(_root);
+	late final Traductions$fichePartage$fait$fr fait = Traductions$fichePartage$fait$fr.internal(_root);
+	late final Traductions$fichePartage$echec$fr echec = Traductions$fichePartage$echec$fr.internal(_root);
+	late final Traductions$fichePartage$refus$fr refus = Traductions$fichePartage$refus$fr.internal(_root);
+
+	/// fr: 'la fiche de l'élève'
+	String get sansDonnees => 'la fiche de l\'élève';
+
+	late final Traductions$fichePartage$feuille$fr feuille = Traductions$fichePartage$feuille$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -34110,6 +34146,156 @@ class Traductions$alertesServeur$notifications$fr {
 	String get remboursementDuDelai => 'Aucune classe n\'a été trouvée à temps pour une demande de créneau : le premier mois payé est à rembourser. Confirmez le remboursement dans Finance.';
 }
 
+// Path: fichePartage.formats
+class Traductions$fichePartage$formats$fr {
+	Traductions$fichePartage$formats$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Feuille A4'
+	String get a4 => 'Feuille A4';
+
+	/// fr: 'Story'
+	String get story => 'Story';
+}
+
+// Path: fichePartage.actions
+class Traductions$fichePartage$actions$fr {
+	Traductions$fichePartage$actions$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Imprimer'
+	String get imprimer => 'Imprimer';
+
+	/// fr: 'Enregistrer l'image'
+	String get enregistrer => 'Enregistrer l\'image';
+
+	/// fr: 'Partager'
+	String get partager => 'Partager';
+}
+
+// Path: fichePartage.fait
+class Traductions$fichePartage$fait$fr {
+	Traductions$fichePartage$fait$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'La fenêtre d'impression du navigateur est ouverte.'
+	String get impression => 'La fenêtre d\'impression du navigateur est ouverte.';
+
+	/// fr: 'Image de la fiche enregistrée.'
+	String get enregistrement => 'Image de la fiche enregistrée.';
+
+	/// fr: 'Story envoyée.'
+	String get partage => 'Story envoyée.';
+}
+
+// Path: fichePartage.echec
+class Traductions$fichePartage$echec$fr {
+	Traductions$fichePartage$echec$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'La fiche n'a pas pu être dessinée. Rechargez la page pour réessayer.'
+	String get rendu => 'La fiche n\'a pas pu être dessinée. Rechargez la page pour réessayer.';
+
+	/// fr: 'Le navigateur n'a pas ouvert l'impression. Enregistrez l'image, puis imprimez-la.'
+	String get impression => 'Le navigateur n\'a pas ouvert l\'impression. Enregistrez l\'image, puis imprimez-la.';
+
+	/// fr: 'L'image n'a pas été enregistrée. Réessayez.'
+	String get enregistrement => 'L\'image n\'a pas été enregistrée. Réessayez.';
+
+	/// fr: 'Le partage n'a pas abouti. Enregistrez l'image, puis envoyez-la.'
+	String get partage => 'Le partage n\'a pas abouti. Enregistrez l\'image, puis envoyez-la.';
+}
+
+// Path: fichePartage.refus
+class Traductions$fichePartage$refus$fr {
+	Traductions$fichePartage$refus$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Pas de fiche après un départ'
+	String get partiTitre => 'Pas de fiche après un départ';
+
+	/// fr: '{prenom} a quitté l'académie : sa fiche ne se partage plus.'
+	String parti({required Object prenom}) => '${prenom} a quitté l\'académie : sa fiche ne se partage plus.';
+
+	/// fr: 'Prénom non lisible'
+	String get masqueTitre => 'Prénom non lisible';
+
+	/// fr: 'Vos droits ne montrent pas le prénom : aucune fiche ne peut être faite.'
+	String get masque => 'Vos droits ne montrent pas le prénom : aucune fiche ne peut être faite.';
+
+	/// fr: 'Situation inconnue'
+	String get inconnueTitre => 'Situation inconnue';
+
+	/// fr: 'La situation de cet élève n'a pas pu être lue. Rechargez la page.'
+	String get inconnue => 'La situation de cet élève n\'a pas pu être lue. Rechargez la page.';
+
+	/// fr: 'Retour au dossier'
+	String get retour => 'Retour au dossier';
+}
+
+// Path: fichePartage.feuille
+class Traductions$fichePartage$feuille$fr {
+	Traductions$fichePartage$feuille$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Fiche de l'élève'
+	String get entete => 'Fiche de l\'élève';
+
+	/// fr: 'Situation au {date}'
+	String situationAu({required Object date}) => 'Situation au ${date}';
+
+	/// fr: '{jour} {mois} {annee}'
+	String date({required Object jour, required Object mois, required Object annee}) => '${jour} ${mois} ${annee}';
+
+	/// fr: '{jour} {numero} {mois}'
+	String dateSeance({required Object jour, required Object numero, required Object mois}) => '${jour} ${numero} ${mois}';
+
+	/// fr: '{n} ans'
+	String age({required Object n}) => '${n} ans';
+
+	late final Traductions$fichePartage$feuille$situations$fr situations = Traductions$fichePartage$feuille$situations$fr.internal(_root);
+	late final Traductions$fichePartage$feuille$precisions$fr precisions = Traductions$fichePartage$feuille$precisions$fr.internal(_root);
+	late final Traductions$fichePartage$feuille$horaire$fr horaire = Traductions$fichePartage$feuille$horaire$fr.internal(_root);
+
+	/// fr: 'Classe'
+	String get classe => 'Classe';
+
+	/// fr: 'Niveau'
+	String get niveau => 'Niveau';
+
+	/// fr: 'Pas encore évalué'
+	String get niveauInconnu => 'Pas encore évalué';
+
+	late final Traductions$fichePartage$feuille$presence$fr presence = Traductions$fichePartage$feuille$presence$fr.internal(_root);
+	late final Traductions$fichePartage$feuille$paiement$fr paiement = Traductions$fichePartage$feuille$paiement$fr.internal(_root);
+
+	/// fr: 'Mot de l'enseignant'
+	String get mot => 'Mot de l\'enseignant';
+
+	late final Traductions$fichePartage$feuille$billet$fr billet = Traductions$fichePartage$feuille$billet$fr.internal(_root);
+
+	/// fr: 'REWAYAH ACADEMY LTD, institution immatriculée au Royaume-Uni, n° 16624644'
+	String get mention => 'REWAYAH ACADEMY LTD, institution immatriculée au Royaume-Uni, n° 16624644';
+}
+
 // Path: commun.etats.recharge1
 class Traductions$commun$etats$recharge1$fr {
 	Traductions$commun$etats$recharge1$fr.internal(this._root);
@@ -60622,6 +60808,162 @@ class Traductions$nosEnseignants$fiche$lectureValeurs$fr {
 
 	/// fr: 'Applique le tajwid et sait l'enseigner'
 	String get tajwid_enseigne => 'Applique le tajwid et sait l\'enseigner';
+}
+
+// Path: fichePartage.feuille.situations
+class Traductions$fichePartage$feuille$situations$fr {
+	Traductions$fichePartage$feuille$situations$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'En classe'
+	String get enClasse => 'En classe';
+
+	/// fr: 'Inscription acceptée'
+	String get sansClasse => 'Inscription acceptée';
+
+	/// fr: 'En pause'
+	String get enPause => 'En pause';
+
+	/// fr: 'Accès suspendu'
+	String get suspendu => 'Accès suspendu';
+}
+
+// Path: fichePartage.feuille.precisions
+class Traductions$fichePartage$feuille$precisions$fr {
+	Traductions$fichePartage$feuille$precisions$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'En attente d'une place dans une classe.'
+	String get sansClasse => 'En attente d\'une place dans une classe.';
+
+	/// fr: 'Les séances sont en pause.'
+	String get enPause => 'Les séances sont en pause.';
+
+	/// fr: 'Place gardée.'
+	String get suspendu => 'Place gardée.';
+}
+
+// Path: fichePartage.feuille.horaire
+class Traductions$fichePartage$feuille$horaire$fr {
+	Traductions$fichePartage$feuille$horaire$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Horaire'
+	String get titre => 'Horaire';
+
+	/// fr: 'Jour'
+	String get jour => 'Jour';
+
+	/// fr: 'Heure'
+	String get heure => 'Heure';
+
+	/// fr: 'L'horaire sera donné avec la classe.'
+	String get aucun => 'L\'horaire sera donné avec la classe.';
+
+	/// fr: 'Heure {deVille}'
+	String fuseau({required Object deVille}) => 'Heure ${deVille}';
+}
+
+// Path: fichePartage.feuille.presence
+class Traductions$fichePartage$feuille$presence$fr {
+	Traductions$fichePartage$feuille$presence$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Présence'
+	String get titre => 'Présence';
+
+	/// fr: '(one) {{suivies} séance suivie sur {total}} (other) {{suivies} séances suivies sur {total}}'
+	String resume({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(suivies,
+		one: '${suivies} séance suivie sur ${total}',
+		other: '${suivies} séances suivies sur ${total}',
+	);
+
+	/// fr: 'Aucune séance pour l'instant.'
+	String get aucune => 'Aucune séance pour l\'instant.';
+
+	/// fr: 'Séance'
+	String get seance => 'Séance';
+
+	/// fr: 'Présence'
+	String get etat => 'Présence';
+
+	/// fr: 'Présent'
+	String get presentMasculin => 'Présent';
+
+	/// fr: 'Présente'
+	String get presentFeminin => 'Présente';
+
+	/// fr: 'Suivie'
+	String get presentNeutre => 'Suivie';
+
+	/// fr: 'En retard'
+	String get enRetardMasculin => 'En retard';
+
+	/// fr: 'En retard'
+	String get enRetardFeminin => 'En retard';
+
+	/// fr: 'En retard'
+	String get enRetardNeutre => 'En retard';
+
+	/// fr: 'Absent'
+	String get absentMasculin => 'Absent';
+
+	/// fr: 'Absente'
+	String get absentFeminin => 'Absente';
+
+	/// fr: 'Non suivie'
+	String get absentNeutre => 'Non suivie';
+
+	/// fr: 'Absence excusée'
+	String get excusee => 'Absence excusée';
+}
+
+// Path: fichePartage.feuille.paiement
+class Traductions$fichePartage$feuille$paiement$fr {
+	Traductions$fichePartage$feuille$paiement$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Paiement du mois'
+	String get titre => 'Paiement du mois';
+
+	/// fr: 'Réglé'
+	String get regle => 'Réglé';
+
+	/// fr: 'À régler'
+	String get aRegler => 'À régler';
+
+	/// fr: 'En retard'
+	String get enRetard => 'En retard';
+}
+
+// Path: fichePartage.feuille.billet
+class Traductions$fichePartage$feuille$billet$fr {
+	Traductions$fichePartage$feuille$billet$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Rewayah Academy'
+	String get titre => 'Rewayah Academy';
+
+	/// fr: 'Scannez pour retrouver l'académie.'
+	String get phrase => 'Scannez pour retrouver l\'académie.';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -90287,6 +90629,74 @@ extension on Traductions {
 			'alertesServeur.notifications.versementManquantPlusieurs' => ({required Object nombre, required Object mois}) => 'Aucun versement n\'est noté pour ${nombre} enseignants pour la paie du mois écoulé (${mois}) : la paie se verse au plus tard le 5.',
 			'alertesServeur.notifications.remboursementDu' => 'Un premier mois payé pour une demande de créneau est à rembourser : confirmez le remboursement dans Finance.',
 			'alertesServeur.notifications.remboursementDuDelai' => 'Aucune classe n\'a été trouvée à temps pour une demande de créneau : le premier mois payé est à rembourser. Confirmez le remboursement dans Finance.',
+			'fichePartage.titre' => 'Fiche à partager',
+			'fichePartage.lienDossier' => 'Imprimer ou partager la fiche',
+			'fichePartage.contenu' => 'La fiche porte le prénom, l\'âge, la situation, l\'horaire, le niveau, la présence et, sur la feuille A4 seulement, le paiement du mois en un mot. Aucun nom de famille, aucun contact, aucun montant.',
+			'fichePartage.contenuStory' => 'La story ne dit rien du paiement.',
+			'fichePartage.apercu' => ({required Object dePrenom}) => 'Aperçu de la fiche ${dePrenom}',
+			'fichePartage.formats.a4' => 'Feuille A4',
+			'fichePartage.formats.story' => 'Story',
+			'fichePartage.actions.imprimer' => 'Imprimer',
+			'fichePartage.actions.enregistrer' => 'Enregistrer l\'image',
+			'fichePartage.actions.partager' => 'Partager',
+			'fichePartage.fait.impression' => 'La fenêtre d\'impression du navigateur est ouverte.',
+			'fichePartage.fait.enregistrement' => 'Image de la fiche enregistrée.',
+			'fichePartage.fait.partage' => 'Story envoyée.',
+			'fichePartage.echec.rendu' => 'La fiche n\'a pas pu être dessinée. Rechargez la page pour réessayer.',
+			'fichePartage.echec.impression' => 'Le navigateur n\'a pas ouvert l\'impression. Enregistrez l\'image, puis imprimez-la.',
+			'fichePartage.echec.enregistrement' => 'L\'image n\'a pas été enregistrée. Réessayez.',
+			'fichePartage.echec.partage' => 'Le partage n\'a pas abouti. Enregistrez l\'image, puis envoyez-la.',
+			'fichePartage.refus.partiTitre' => 'Pas de fiche après un départ',
+			'fichePartage.refus.parti' => ({required Object prenom}) => '${prenom} a quitté l\'académie : sa fiche ne se partage plus.',
+			'fichePartage.refus.masqueTitre' => 'Prénom non lisible',
+			'fichePartage.refus.masque' => 'Vos droits ne montrent pas le prénom : aucune fiche ne peut être faite.',
+			'fichePartage.refus.inconnueTitre' => 'Situation inconnue',
+			'fichePartage.refus.inconnue' => 'La situation de cet élève n\'a pas pu être lue. Rechargez la page.',
+			'fichePartage.refus.retour' => 'Retour au dossier',
+			'fichePartage.sansDonnees' => 'la fiche de l\'élève',
+			'fichePartage.feuille.entete' => 'Fiche de l\'élève',
+			'fichePartage.feuille.situationAu' => ({required Object date}) => 'Situation au ${date}',
+			'fichePartage.feuille.date' => ({required Object jour, required Object mois, required Object annee}) => '${jour} ${mois} ${annee}',
+			'fichePartage.feuille.dateSeance' => ({required Object jour, required Object numero, required Object mois}) => '${jour} ${numero} ${mois}',
+			'fichePartage.feuille.age' => ({required Object n}) => '${n} ans',
+			'fichePartage.feuille.situations.enClasse' => 'En classe',
+			'fichePartage.feuille.situations.sansClasse' => 'Inscription acceptée',
+			'fichePartage.feuille.situations.enPause' => 'En pause',
+			'fichePartage.feuille.situations.suspendu' => 'Accès suspendu',
+			'fichePartage.feuille.precisions.sansClasse' => 'En attente d\'une place dans une classe.',
+			'fichePartage.feuille.precisions.enPause' => 'Les séances sont en pause.',
+			'fichePartage.feuille.precisions.suspendu' => 'Place gardée.',
+			'fichePartage.feuille.horaire.titre' => 'Horaire',
+			'fichePartage.feuille.horaire.jour' => 'Jour',
+			'fichePartage.feuille.horaire.heure' => 'Heure',
+			'fichePartage.feuille.horaire.aucun' => 'L\'horaire sera donné avec la classe.',
+			'fichePartage.feuille.horaire.fuseau' => ({required Object deVille}) => 'Heure ${deVille}',
+			'fichePartage.feuille.classe' => 'Classe',
+			'fichePartage.feuille.niveau' => 'Niveau',
+			'fichePartage.feuille.niveauInconnu' => 'Pas encore évalué',
+			'fichePartage.feuille.presence.titre' => 'Présence',
+			'fichePartage.feuille.presence.resume' => ({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(suivies, one: '${suivies} séance suivie sur ${total}', other: '${suivies} séances suivies sur ${total}', ), 
+			'fichePartage.feuille.presence.aucune' => 'Aucune séance pour l\'instant.',
+			'fichePartage.feuille.presence.seance' => 'Séance',
+			'fichePartage.feuille.presence.etat' => 'Présence',
+			'fichePartage.feuille.presence.presentMasculin' => 'Présent',
+			'fichePartage.feuille.presence.presentFeminin' => 'Présente',
+			'fichePartage.feuille.presence.presentNeutre' => 'Suivie',
+			'fichePartage.feuille.presence.enRetardMasculin' => 'En retard',
+			'fichePartage.feuille.presence.enRetardFeminin' => 'En retard',
+			'fichePartage.feuille.presence.enRetardNeutre' => 'En retard',
+			'fichePartage.feuille.presence.absentMasculin' => 'Absent',
+			'fichePartage.feuille.presence.absentFeminin' => 'Absente',
+			'fichePartage.feuille.presence.absentNeutre' => 'Non suivie',
+			'fichePartage.feuille.presence.excusee' => 'Absence excusée',
+			'fichePartage.feuille.paiement.titre' => 'Paiement du mois',
+			'fichePartage.feuille.paiement.regle' => 'Réglé',
+			'fichePartage.feuille.paiement.aRegler' => 'À régler',
+			'fichePartage.feuille.paiement.enRetard' => 'En retard',
+			'fichePartage.feuille.mot' => 'Mot de l\'enseignant',
+			'fichePartage.feuille.billet.titre' => 'Rewayah Academy',
+			'fichePartage.feuille.billet.phrase' => 'Scannez pour retrouver l\'académie.',
+			'fichePartage.feuille.mention' => 'REWAYAH ACADEMY LTD, institution immatriculée au Royaume-Uni, n° 16624644',
 			_ => null,
 		};
 	}

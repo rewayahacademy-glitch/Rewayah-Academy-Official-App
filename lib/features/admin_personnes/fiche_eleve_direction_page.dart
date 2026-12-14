@@ -215,6 +215,13 @@ class _Corps extends ConsumerWidget {
             ),
           ),
         ),
+        // LOT 7 (13/12/2026) : la fiche a imprimer ou a partager, sur sa page.
+        Ecart.vMd,
+        LienFleche(
+          key: const ValueKey<String>('fiche-eleve-fiche-partage'),
+          libelle: t.fichePartage.lienDossier,
+          onPress: () => context.push(RoutesGestionEleves.fichePour(f.id)),
+        ),
         Ecart.vXxl,
         _SectionPresences(fiche: f),
         Ecart.vXxl,

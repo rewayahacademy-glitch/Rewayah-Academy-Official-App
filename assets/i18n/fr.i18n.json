@@ -22326,5 +22326,102 @@
       "remboursementDu": "Un premier mois payé pour une demande de créneau est à rembourser\u00a0: confirmez le remboursement dans Finance.",
       "remboursementDuDelai": "Aucune classe n'a été trouvée à temps pour une demande de créneau\u00a0: le premier mois payé est à rembourser. Confirmez le remboursement dans Finance."
     }
+  },
+  "fichePartage": {
+    "titre": "Fiche à partager",
+    "lienDossier": "Imprimer ou partager la fiche",
+    "contenu": "La fiche porte le prénom, l'âge, la situation, l'horaire, le niveau, la présence et, sur la feuille A4 seulement, le paiement du mois en un mot. Aucun nom de famille, aucun contact, aucun montant.",
+    "contenuStory": "La story ne dit rien du paiement.",
+    "apercu": "Aperçu de la fiche {dePrenom}",
+    "formats": {
+      "a4": "Feuille A4",
+      "story": "Story"
+    },
+    "actions": {
+      "imprimer": "Imprimer",
+      "enregistrer": "Enregistrer l'image",
+      "partager": "Partager"
+    },
+    "fait": {
+      "impression": "La fenêtre d'impression du navigateur est ouverte.",
+      "enregistrement": "Image de la fiche enregistrée.",
+      "partage": "Story envoyée."
+    },
+    "echec": {
+      "rendu": "La fiche n'a pas pu être dessinée. Rechargez la page pour réessayer.",
+      "impression": "Le navigateur n'a pas ouvert l'impression. Enregistrez l'image, puis imprimez-la.",
+      "enregistrement": "L'image n'a pas été enregistrée. Réessayez.",
+      "partage": "Le partage n'a pas abouti. Enregistrez l'image, puis envoyez-la."
+    },
+    "refus": {
+      "partiTitre": "Pas de fiche après un départ",
+      "parti": "{prenom} a quitté l'académie\u00a0: sa fiche ne se partage plus.",
+      "masqueTitre": "Prénom non lisible",
+      "masque": "Vos droits ne montrent pas le prénom\u00a0: aucune fiche ne peut être faite.",
+      "inconnueTitre": "Situation inconnue",
+      "inconnue": "La situation de cet élève n'a pas pu être lue. Rechargez la page.",
+      "retour": "Retour au dossier"
+    },
+    "sansDonnees": "la fiche de l'élève",
+    "feuille": {
+      "entete": "Fiche de l'élève",
+      "situationAu": "Situation au {date}",
+      "date": "{jour} {mois} {annee}",
+      "dateSeance": "{jour} {numero} {mois}",
+      "age": "{n} ans",
+      "situations": {
+        "enClasse": "En classe",
+        "sansClasse": "Inscription acceptée",
+        "enPause": "En pause",
+        "suspendu": "Accès suspendu"
+      },
+      "precisions": {
+        "sansClasse": "En attente d'une place dans une classe.",
+        "enPause": "Les séances sont en pause.",
+        "suspendu": "Place gardée."
+      },
+      "horaire": {
+        "titre": "Horaire",
+        "jour": "Jour",
+        "heure": "Heure",
+        "aucun": "L'horaire sera donné avec la classe.",
+        "fuseau": "Heure {deVille}"
+      },
+      "classe": "Classe",
+      "niveau": "Niveau",
+      "niveauInconnu": "Pas encore évalué",
+      "presence": {
+        "titre": "Présence",
+        "resume(plural, param=suivies)": {
+          "one": "{suivies} séance suivie sur {total}",
+          "other": "{suivies} séances suivies sur {total}"
+        },
+        "aucune": "Aucune séance pour l'instant.",
+        "seance": "Séance",
+        "etat": "Présence",
+        "presentMasculin": "Présent",
+        "presentFeminin": "Présente",
+        "presentNeutre": "Suivie",
+        "enRetardMasculin": "En retard",
+        "enRetardFeminin": "En retard",
+        "enRetardNeutre": "En retard",
+        "absentMasculin": "Absent",
+        "absentFeminin": "Absente",
+        "absentNeutre": "Non suivie",
+        "excusee": "Absence excusée"
+      },
+      "paiement": {
+        "titre": "Paiement du mois",
+        "regle": "Réglé",
+        "aRegler": "À régler",
+        "enRetard": "En retard"
+      },
+      "mot": "Mot de l'enseignant",
+      "billet": {
+        "titre": "Rewayah Academy",
+        "phrase": "Scannez pour retrouver l'académie."
+      },
+      "mention": "REWAYAH ACADEMY LTD, institution immatriculée au Royaume-Uni, n° 16624644"
+    }
   }
 }
