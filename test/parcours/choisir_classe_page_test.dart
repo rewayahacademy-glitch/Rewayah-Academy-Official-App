@@ -1038,14 +1038,25 @@ void main() {
       expect(find.text(t.vitrine.heureQuestion), findsOneWidget);
     });
 
-    testWidgets('aux places : visible sans carte choisie, filtre au genre '
-        'de la carte choisie', (WidgetTester tester) async {
-      _vue(tester, 1280, 800);
+    testWidgets('aux places : en haut, visible sans defiler ; une carte '
+        'choisie, son lien seul, filtre au genre', (WidgetTester tester) async {
+      _vue(tester, 390, 844);
       await tester.pumpWidget(_ecran(port: _Port(), famille: true));
       await _versPlaces(tester);
       expect(find.byKey(cleLienNosEnseignants), findsOneWidget);
+      // Visible a l'arrivee, sans defiler, sur un telephone de 390 x 844.
+      expect(
+        tester.getRect(find.byKey(cleLienNosEnseignants)).bottom,
+        lessThan(844),
+      );
       await _toucher(tester, find.byKey(const ValueKey<String>('carte-k-a')));
-      await _toucher(tester, find.byKey(cleLienNosEnseignants));
+      // Jamais deux liens vers la meme liste : celui de la carte choisie seul.
+      expect(find.byKey(cleLienNosEnseignants), findsNothing);
+      final Finder lienCarte = find.byKey(
+        const ValueKey<String>('carte-lien-enseignants-k-a'),
+      );
+      expect(lienCarte, findsOneWidget);
+      await _toucher(tester, lienCarte);
       expect(find.text('nos-enseignants|female'), findsOneWidget);
       await _toucher(tester, find.text('retour-liste'));
       expect(find.text(t.vitrine.placeChoisie), findsOneWidget);

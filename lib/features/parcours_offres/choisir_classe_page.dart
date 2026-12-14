@@ -834,6 +834,14 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         key: const ValueKey<String>('vitrine-contenu'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          // NOS-ENSEIGNANTS-VISIBLE (verification) : la liste, en haut des
+          // places, visible sans defiler ; une fois la carte choisie, son
+          // propre lien (« N enseignantes disponibles ») la remplace : jamais
+          // deux liens vers la meme liste.
+          if (choisie == null) ...<Widget>[
+            const LienNosEnseignants(),
+            Ecart.vMd,
+          ],
           if (avant != null) ...<Widget>[avant, Ecart.vLg],
           GrilleVitrine(
             cartes: cartes,
@@ -847,9 +855,6 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
           if (apres != null) ...<Widget>[Ecart.vLg, apres],
           if (cartes.isEmpty)
             Text(t.vitrine.autresAucune, style: textes.bodyMedium),
-          // NOS-ENSEIGNANTS-VISIBLE : la liste, sous les places, que la
-          // carte soit choisie ou non (filtree au genre de la carte choisie).
-          LienNosEnseignants(genre: _genreDe(choisie)),
         ],
       ),
     );

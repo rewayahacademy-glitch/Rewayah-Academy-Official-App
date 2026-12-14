@@ -272,6 +272,10 @@ class _Suivi extends StatelessWidget {
             style: detail,
           ),
         ],
+        // NOS-ENSEIGNANTS-VISIBLE (directeur, 14/12/2026) : la liste des
+        // enseignants, en haut du suivi, visible sans defiler (famille et
+        // eleve adulte ; jamais la version simple de l'enfant).
+        if (!estSimple(suivi)) const LienNosEnseignants(),
         Ecart.vLg,
         if (suivi.close) ...<Widget>[_Cloture(suivi: suivi), Ecart.vLg],
         FriseAttente(
@@ -307,10 +311,6 @@ class _Suivi extends StatelessWidget {
             key: const ValueKey<String>('attente-fuseau'),
             style: detail,
           ),
-          // NOS-ENSEIGNANTS-VISIBLE (directeur, 14/12/2026) : la liste des
-          // enseignants, visible dans le suivi de la demande (famille et
-          // eleve adulte ; jamais la version simple de l'enfant).
-          const LienNosEnseignants(),
         ],
         if (suivi.close &&
             suivi.peutChoisirAutreCreneau &&

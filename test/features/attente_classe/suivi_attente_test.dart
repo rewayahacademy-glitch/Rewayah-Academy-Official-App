@@ -855,6 +855,13 @@ void main() {
         ],
       );
       expect(find.byKey(cleLienNosEnseignants), findsOneWidget);
+      // En haut du suivi : visible a l'arrivee, sans defiler.
+      final double hauteurEcran =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      expect(
+        tester.getRect(find.byKey(cleLienNosEnseignants)).bottom,
+        lessThan(hauteurEcran),
+      );
       await tester.ensureVisible(find.byKey(cleLienNosEnseignants));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(cleLienNosEnseignants));
