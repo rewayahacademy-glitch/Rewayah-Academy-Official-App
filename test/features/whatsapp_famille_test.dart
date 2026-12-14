@@ -84,6 +84,7 @@ void main() {
             echelleTexte: 2,
             surcharges: <Override>[
               portWhatsappDirectionProvider.overrideWithValue(port),
+              systemeAppareilProvider.overrideWithValue(SystemeAppareil.autre),
               ouvreurOngletProvider.overrideWithValue((Uri lien) async {
                 ouverts.add(lien);
                 return true;
@@ -101,6 +102,52 @@ void main() {
         expect(port.lues.single, _cible);
       }
     });
+
+    // OUVRIR-WHATSAPP (14/12/2026) : le choix de l'ouvreur selon le systeme.
+    for (final (SystemeAppareil systeme, String attendu, bool fenetre)
+        in <(SystemeAppareil, String, bool)>[
+          (
+            SystemeAppareil.android,
+            'intent://send/?phone=33600000000#Intent;scheme=whatsapp;'
+                'S.browser_fallback_url=https%3A%2F%2Fwa.me%2F33600000000;end',
+            true,
+          ),
+          (SystemeAppareil.ios, 'https://wa.me/33600000000', false),
+          (SystemeAppareil.autre, 'https://wa.me/33600000000', false),
+        ]) {
+      testWidgets('${systeme.name} : ${fenetre ? 'meme fenetre' : 'onglet'}', (
+        tester,
+      ) async {
+        fixerVue(tester, const Size(390, 800));
+        final List<Uri> onglets = <Uri>[];
+        final List<Uri> fenetres = <Uri>[];
+        await tester.pumpWidget(
+          hoteTheme(
+            const LigneWhatsappDirection(cible: _cible),
+            surcharges: <Override>[
+              portWhatsappDirectionProvider.overrideWithValue(
+                _PortDirection(() async => '+33600000000'),
+              ),
+              systemeAppareilProvider.overrideWithValue(systeme),
+              ouvreurOngletProvider.overrideWithValue((Uri lien) async {
+                onglets.add(lien);
+                return true;
+              }),
+              ouvreurFenetreProvider.overrideWithValue((Uri lien) async {
+                fenetres.add(lien);
+                return true;
+              }),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(LigneWhatsappDirection.cleOuvrir));
+        await tester.pumpAndSettle();
+        final List<Uri> ouverts = fenetre ? fenetres : onglets;
+        expect(ouverts.single.toString(), attendu);
+        expect(fenetre ? onglets : fenetres, isEmpty);
+      });
+    }
 
     testWidgets('aucun numero : une phrase, pas de lien', (tester) async {
       fixerVue(tester, vueBureau);

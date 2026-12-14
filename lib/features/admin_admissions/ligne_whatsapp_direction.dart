@@ -5,8 +5,8 @@
 // inscriptions le posent tel quel ; aucun ecran ne recompose une ligne
 // WhatsApp a cote.
 //
-// Il montre le numero (« Ouvrir WhatsApp » vers `https://wa.me/<numero sans
-// +>`), ce qui est ecrit sur l'objet (qui l'a demande, ajoute ou donne, et
+// Il montre le numero (« Ouvrir WhatsApp » par `ouvreurWhatsappProvider` :
+// l'application sur Android, `https://wa.me/<numero sans +>` ailleurs), ce qui est ecrit sur l'objet (qui l'a demande, ajoute ou donne, et
 // quand) et les deux gestes, « Demander le numero » et « Ajouter le numero »
 // (ou « Corriger le numero »), seulement quand le serveur dit qu'ils peuvent
 // aboutir. Sinon, une phrase vraie dit pourquoi (pas de demande d'admission,
@@ -21,17 +21,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/admin/whatsapp_direction.dart';
-import '../../core/fichiers/ouvrir_onglet.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../core/i18n/pays_du_fuseau.dart';
 import '../../core/i18n/strings.g.dart';
-import '../../core/recrutement/ouvreur_lien.dart' show copierLien;
 import '../../core/reseau/service_reseau.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
+
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
@@ -226,12 +225,7 @@ class _EtatLigne extends ConsumerState<LigneWhatsappDirection> {
               child: LienFleche(
                 key: LigneWhatsappDirection.cleOuvrir,
                 libelle: r.ouvrir,
-                onPress: () async {
-                  final Uri lien = lienWhatsapp(numero);
-                  if (!await ref.read(ouvreurOngletProvider)(lien)) {
-                    await copierLien(lien);
-                  }
-                },
+                onPress: () => ref.read(ouvreurWhatsappProvider)(numero),
               ),
             ),
           if (lecture.hasError && fiche == null)
