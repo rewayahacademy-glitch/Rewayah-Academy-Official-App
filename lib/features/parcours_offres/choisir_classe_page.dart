@@ -39,7 +39,6 @@ import '../../core/offres/service_offres.dart';
 import '../../core/offres/vitrine.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
-import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -57,8 +56,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
 import '../foyer/photo_eleve.dart';
-import '../nos_enseignants/routes_nos_enseignants.dart'
-    show RoutesNosEnseignants;
+import '../nos_enseignants/lien_nos_enseignants.dart';
 import 'brouillon_vitrine.dart';
 import 'libelles_vitrine.dart';
 import 'vitrine_carte.dart';
@@ -688,19 +686,27 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     onQuitter: _quitter,
     // HORAIRES-MINUTES (directeur, 01/12/2026 : « choisir 21h 30 ») : le
     // meme champ, au quart d'heure ; le voeu part au serveur avec sa minute.
-    enfant: ChampHeure.minutes(
-      libelle: t.vitrine.heureChamp,
-      minutes: c.b.minutes,
-      indice: t.horairesMinutes.indice,
-      erreurIllisible: t.horairesMinutes.invalide,
-      libelleMinutes: (int m) => libelleHeureVitrine(m ~/ 60, m % 60),
-      onChangeMinutes: (int? m) => _changer(
-        (BrouillonVitrine b) => b.copie(
-          heure: m == null ? null : m ~/ 60,
-          minute: m == null ? 0 : m % 60,
-          choisie: null,
+    enfant: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        ChampHeure.minutes(
+          libelle: t.vitrine.heureChamp,
+          minutes: c.b.minutes,
+          indice: t.horairesMinutes.indice,
+          erreurIllisible: t.horairesMinutes.invalide,
+          libelleMinutes: (int m) => libelleHeureVitrine(m ~/ 60, m % 60),
+          onChangeMinutes: (int? m) => _changer(
+            (BrouillonVitrine b) => b.copie(
+              heure: m == null ? null : m ~/ 60,
+              minute: m == null ? 0 : m % 60,
+              choisie: null,
+            ),
+          ),
         ),
-      ),
+        // NOS-ENSEIGNANTS-VISIBLE (directeur, 14/12/2026) : la liste des
+        // enseignants, visible au choix de l'horaire.
+        const LienNosEnseignants(),
+      ],
     ),
   );
 
@@ -781,32 +787,19 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     ].where((String x) => x.isNotEmpty).join(' · ');
   }
 
+  /// LIEN-NOS-ENSEIGNANTS : le genre de la classe d'une carte, quand la
+  /// carte le connait (le filtre de « Nos enseignants »).
+  static String? _genreDe(CarteVitrine? carte) => switch (carte?.cote) {
+    CoteVitrine.filles || CoteVitrine.femmes => 'female',
+    CoteVitrine.garcons || CoteVitrine.hommes => 'male',
+    _ => null,
+  };
+
   /// LIEN-NOS-ENSEIGNANTS : « Nos enseignants » par-dessus le parcours (push,
   /// jamais go : le retour depile et retrouve la carte choisie et le
   /// brouillon). Le genre de la classe est pose quand la carte le connait.
-  void _ouvrirEnseignants(CarteVitrine carte) {
-    final String? genre = switch (carte.cote) {
-      CoteVitrine.filles || CoteVitrine.femmes => 'female',
-      CoteVitrine.garcons || CoteVitrine.hommes => 'male',
-      _ => null,
-    };
-    final bool tuteur = (adresseRouteurSur(context)?.path ?? '').startsWith(
-      Routes.tuteurAccueil,
-    );
-    final String base = tuteur
-        ? RoutesNosEnseignants.listeTuteur
-        : RoutesNosEnseignants.liste;
-    unawaited(
-      GoRouter.of(context).push(
-        genre == null
-            ? base
-            : Uri(
-                path: base,
-                queryParameters: <String, String>{'genre': genre},
-              ).toString(),
-      ),
-    );
-  }
+  void _ouvrirEnseignants(CarteVitrine carte) =>
+      ouvrirNosEnseignants(context, genre: _genreDe(carte));
 
   Widget _pageListe(
     _Contexte c, {
@@ -854,6 +847,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
           if (apres != null) ...<Widget>[Ecart.vLg, apres],
           if (cartes.isEmpty)
             Text(t.vitrine.autresAucune, style: textes.bodyMedium),
+          // NOS-ENSEIGNANTS-VISIBLE : la liste, sous les places, que la
+          // carte soit choisie ou non (filtree au genre de la carte choisie).
+          LienNosEnseignants(genre: _genreDe(choisie)),
         ],
       ),
     );
@@ -1158,6 +1154,8 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
               ),
             ),
           ],
+          // NOS-ENSEIGNANTS-VISIBLE : la liste, dans le suivi de la demande.
+          LienNosEnseignants(genre: _genreDe(carte)),
         ],
       ),
     );

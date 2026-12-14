@@ -32,6 +32,7 @@ import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/page_etape.dart';
 import 'package:rewayah_academy/features/accueil_famille/carte_choisir_classe.dart';
 import 'package:rewayah_academy/features/attente_classe/suivi_attente_page.dart';
+import 'package:rewayah_academy/features/nos_enseignants/lien_nos_enseignants.dart';
 import 'package:rewayah_academy/features/nos_enseignants/port_nos_enseignants.dart';
 import 'package:rewayah_academy/features/nos_enseignants/routes_nos_enseignants.dart';
 import 'package:rewayah_academy/features/parcours_offres/brouillon_vitrine.dart';
@@ -250,6 +251,7 @@ Widget _ecran({
   TextDirection? direction,
   ThemeMode themeMode = ThemeMode.light,
   bool vraieListe = false,
+  bool famille = false,
 }) => hoteRoutant(
   depart: '/c',
   echelle: echelle,
@@ -261,6 +263,21 @@ Widget _ecran({
     horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
     elevesDuFoyerProvider.overrideWith((Ref _) async => _eleves),
     photoPersonneProvider.overrideWith((Ref _, String _) async => null),
+    // NOS-ENSEIGNANTS-VISIBLE : sans personne connectee, aucun lien ; une
+    // famille connectee, qui peut lire la liste, le voit.
+    if (!famille && !vraieListe) sansPersonneConnectee(),
+    if (famille && !vraieListe)
+      sourceSessionProvider.overrideWithValue(
+        FausseSourceSession(
+          const SessionState(
+            resolue: true,
+            role: AppRole.guardian,
+            profileId: 'moi',
+            accountStatus: AccountStatus.active,
+            lectureProfil: LectureProfil.presente,
+          ),
+        ),
+      ),
     if (vraieListe) ...<Override>[
       portNosEnseignantsProvider.overrideWithValue(_PortProfs()),
       sourceSessionProvider.overrideWithValue(
@@ -1000,6 +1017,118 @@ void main() {
       });
     },
   );
+
+  group('NOS-ENSEIGNANTS-VISIBLE : le lien des etapes de la demande', () {
+    testWidgets('au choix de l heure : le lien ouvre la liste par-dessus, '
+        'le retour rend l etape', (WidgetTester tester) async {
+      _vue(tester, 390, 844);
+      await tester.pumpWidget(_ecran(port: _Port(), famille: true));
+      await tester.pumpAndSettle();
+      await _troisJours(tester);
+      expect(find.text(t.vitrine.heureQuestion), findsOneWidget);
+      expect(find.byKey(cleLienNosEnseignants), findsOneWidget);
+      expect(find.text(t.nosEnseignants.ligne), findsOneWidget);
+      verifierUnSeulBoutonPlein(tester);
+
+      await _toucher(tester, find.byKey(cleLienNosEnseignants));
+      expect(find.text('nos-enseignants|null'), findsOneWidget);
+
+      await _toucher(tester, find.text('retour-liste'));
+      expect(find.text('nos-enseignants|null'), findsNothing);
+      expect(find.text(t.vitrine.heureQuestion), findsOneWidget);
+    });
+
+    testWidgets('aux places : visible sans carte choisie, filtre au genre '
+        'de la carte choisie', (WidgetTester tester) async {
+      _vue(tester, 1280, 800);
+      await tester.pumpWidget(_ecran(port: _Port(), famille: true));
+      await _versPlaces(tester);
+      expect(find.byKey(cleLienNosEnseignants), findsOneWidget);
+      await _toucher(tester, find.byKey(const ValueKey<String>('carte-k-a')));
+      await _toucher(tester, find.byKey(cleLienNosEnseignants));
+      expect(find.text('nos-enseignants|female'), findsOneWidget);
+      await _toucher(tester, find.text('retour-liste'));
+      expect(find.text(t.vitrine.placeChoisie), findsOneWidget);
+    });
+
+    testWidgets('demande envoyee : le lien reste dans le suivi', (
+      WidgetTester tester,
+    ) async {
+      _vue(tester, 390, 844);
+      await tester.pumpWidget(_ecran(port: _Port(), famille: true));
+      await _versPlaces(tester);
+      await _toucher(tester, find.byKey(const ValueKey<String>('carte-k-a')));
+      await _toucher(tester, find.text(t.vitrine.choisir));
+      await _toucher(tester, find.text(t.vitrine.envoyer));
+      expect(find.text(t.vitrine.envoyeeTitre), findsOneWidget);
+      expect(find.byKey(cleLienNosEnseignants), findsOneWidget);
+      await _toucher(tester, find.byKey(cleLienNosEnseignants));
+      expect(find.text('nos-enseignants|female'), findsOneWidget);
+      await _toucher(tester, find.text('retour-liste'));
+      expect(find.text(t.vitrine.envoyeeTitre), findsOneWidget);
+    });
+
+    testWidgets('qui ne peut pas lire la liste : aucun lien', (
+      WidgetTester tester,
+    ) async {
+      _vue(tester, 390, 844);
+      await tester.pumpWidget(_ecran(port: _Port()));
+      await tester.pumpAndSettle();
+      await _troisJours(tester);
+      expect(find.text(t.vitrine.heureQuestion), findsOneWidget);
+      expect(find.byKey(cleLienNosEnseignants), findsNothing);
+    });
+  });
+
+  // Captures du lot NOS-ENSEIGNANTS-VISIBLE (CAPTURE_DIR=docs/current/
+  // captures/E2E/NOS-ENSEIGNANTS-VISIBLE) : le lien au choix de l'heure, sous
+  // les places, dans la demande envoyee ; francais et arabe, 390 et 1280.
+  group('Capture : NOS-ENSEIGNANTS-VISIBLE', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+    for (final (double, double, bool) v in <(double, double, bool)>[
+      (390, 844, false),
+      (1280, 800, false),
+      (390, 844, true),
+      (1280, 800, true),
+    ]) {
+      final String nom = '${v.$3 ? 'ar' : 'fr'}_${v.$1.toInt()}';
+      testWidgets('lien visible, $nom', (WidgetTester tester) async {
+        masquerRubanDebug();
+        if (v.$3) {
+          await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+        }
+        _vue(tester, v.$1, v.$2);
+        await tester.pumpWidget(
+          _ecran(
+            port: _Port(),
+            famille: true,
+            direction: v.$3 ? TextDirection.rtl : null,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await _troisJours(tester);
+        await _heure(tester, '17');
+        debugPrint(
+          'PNG ${await capturerVue(tester, 'NOS-ENSEIGNANTS-VISIBLE/heure_$nom')}',
+        );
+        await _chercher(tester);
+        await tester.ensureVisible(find.byKey(cleLienNosEnseignants));
+        await tester.pumpAndSettle();
+        debugPrint(
+          'PNG ${await capturerVue(tester, 'NOS-ENSEIGNANTS-VISIBLE/places_$nom')}',
+        );
+        await _toucher(tester, find.byKey(const ValueKey<String>('carte-k-a')));
+        await _toucher(tester, find.text(t.vitrine.choisir));
+        await _toucher(tester, find.text(t.vitrine.envoyer));
+        await tester.ensureVisible(find.byKey(cleLienNosEnseignants));
+        await tester.pumpAndSettle();
+        debugPrint(
+          'PNG ${await capturerVue(tester, 'NOS-ENSEIGNANTS-VISIBLE/envoyee_$nom')}',
+        );
+      });
+    }
+  });
 
   // Captures du lot LIEN-NOS-ENSEIGNANTS (CAPTURE_DIR=docs/current/captures/
   // E2E/LIEN-NOS-ENSEIGNANTS) : la carte choisie avant (texte) et apres (lien),

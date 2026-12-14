@@ -18,6 +18,7 @@ import '../../core/widgets/page_parcours.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../foyer/choix_age.dart';
+import '../nos_enseignants/lien_nos_enseignants.dart';
 import 'brouillon_vitrine.dart';
 import 'choisir_classe_page.dart';
 import 'libelles_parcours.dart';
@@ -422,6 +423,9 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
             style: textes.bodyMedium,
           ),
         ],
+        // NOS-ENSEIGNANTS-VISIBLE (directeur, 14/12/2026) : la liste des
+        // enseignants, visible dans le suivi de la demande.
+        const LienNosEnseignants(),
         Ecart.vXl,
         if (horaire != null) ...<Widget>[
           ActionPrincipale(

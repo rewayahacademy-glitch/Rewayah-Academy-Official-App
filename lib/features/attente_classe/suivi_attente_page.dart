@@ -42,6 +42,7 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/skeleton.dart';
+import '../nos_enseignants/lien_nos_enseignants.dart';
 import '../suivi_demandes/libelles_suivi_demandes.dart'
     show deFuseau, joursEtHeuresDemande;
 import '../suivi_famille/suivi_famille_page.dart'
@@ -306,6 +307,10 @@ class _Suivi extends StatelessWidget {
             key: const ValueKey<String>('attente-fuseau'),
             style: detail,
           ),
+          // NOS-ENSEIGNANTS-VISIBLE (directeur, 14/12/2026) : la liste des
+          // enseignants, visible dans le suivi de la demande (famille et
+          // eleve adulte ; jamais la version simple de l'enfant).
+          const LienNosEnseignants(),
         ],
         if (suivi.close &&
             suivi.peutChoisirAutreCreneau &&
