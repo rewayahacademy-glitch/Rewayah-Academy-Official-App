@@ -44,6 +44,7 @@ class PlagesDisponibilite extends ConsumerStatefulWidget {
 
 class _PlagesDisponibiliteEtat extends ConsumerState<PlagesDisponibilite> {
   String? _confirmation;
+  NatureAvis _natureConfirmation = NatureAvis.reussite;
 
   Future<void> _ouvrir({
     required String monId,
@@ -51,7 +52,8 @@ class _PlagesDisponibiliteEtat extends ConsumerState<PlagesDisponibilite> {
     required Set<HeureSemaine> existantes,
     Plage? plage,
   }) async {
-    final String? message = await AppBottomSheet.ouvrir<String>(
+    final RetourFeuillePlage?
+    retour = await AppBottomSheet.ouvrir<RetourFeuillePlage>(
       context,
       titre: plage == null
           ? t.enseignant.creneaux.feuilleAjouterTitre
@@ -68,8 +70,11 @@ class _PlagesDisponibiliteEtat extends ConsumerState<PlagesDisponibilite> {
         onEcrit: () => ref.invalidate(disponibilitesProvider(monId)),
       ),
     );
-    if (message != null && mounted) {
-      setState(() => _confirmation = message);
+    if (retour != null && mounted) {
+      setState(() {
+        _confirmation = retour.message;
+        _natureConfirmation = retour.nature;
+      });
     }
   }
 
@@ -218,7 +223,7 @@ class _PlagesDisponibiliteEtat extends ConsumerState<PlagesDisponibilite> {
         ],
         Ecart.vSm,
         // L'etat « enregistre », nomme : quelle plage, quels jours.
-        LocalFeedback(message: _confirmation, nature: NatureAvis.reussite),
+        LocalFeedback(message: _confirmation, nature: _natureConfirmation),
         // K-56 : la seule action pleine de l'ecran, sous sa liste, au bord de
         // fin ; pleine largeur sur telephone seulement (contrat B). Hors
         // ligne, elle n'est pas rendue (jamais grisee) : la phrase ci-dessus

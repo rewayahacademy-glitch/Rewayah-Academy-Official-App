@@ -251,6 +251,12 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
             cle: _cle(_Vue.placer),
           );
       if (!mounted) return;
+      // Un refus du geste entier rend une reponse sans aucune ligne : une
+      // erreur, dite par la phrase de son code.
+      if (!r.ok && r.places == 0 && r.refuses == 0) {
+        setState(() => _erreur = phraseCode(r.code));
+        return;
+      }
       if (r.code == 'fait') {
         _cles.remove(_Vue.placer);
         widget.onFait((
@@ -259,10 +265,20 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
         ));
         setState(() => _vue = _Vue.resume);
       } else {
-        setState(() => _resultat = r);
+        // Aucune demande n'est acceptee ici : le partiel a sa phrase.
+        final ResultatPlacements vu = r.code == 'fait_partiel'
+            ? ResultatPlacements(
+                ok: r.ok,
+                code: 'fait_partiel_groupe',
+                lignes: r.lignes,
+                places: r.places,
+                refuses: r.refuses,
+              )
+            : r;
+        setState(() => _resultat = vu);
         if (r.places > 0) {
           widget.onFait((
-            message: phraseCode('fait_partiel', <String, Object?>{
+            message: phraseCode('fait_partiel_groupe', <String, Object?>{
               'places': r.places,
               'refuses': r.refuses,
             }),

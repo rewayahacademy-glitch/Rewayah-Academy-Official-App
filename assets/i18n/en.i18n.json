@@ -4875,6 +4875,7 @@
               "other": "{n} refused by the server"
             },
             "rejoue": "This processing had already been done: nothing was written a second time.",
+            "bilanRefus": "{reussies}, {refusees}.",
             "ligneEtRaison": "{statut}: {raison}",
             "ligneReussie": "Done",
             "ligneExclue": "Excluded",
@@ -20164,6 +20165,7 @@
       "parametre_invalide": "A value is not accepted. Check what you entered.",
       "nom_enfant_requis": "The child's family name is required: ask the family, it is never the account holder's by default.",
       "fait_partiel": "The request is accepted. Placed: {places}. Refused: {refuses}. The others are waiting for a class.",
+      "fait_partiel_groupe": "Placement partly done. Placed: {places}. Refused: {refuses}. Read the reason on each line.",
       "aucun_place": "Nobody could be placed. Read the reason on each line.",
       "eleve_non_officiel": "This student is not in the official roll, or has left: accept their registration first.",
       "classe_fermee": "This class is closed: choose another class.",
@@ -20454,9 +20456,15 @@
       "erreurLecture": "Enrolments cannot be read right now. Nothing is lost: try again in a moment.",
       "taillePage": "{n} per page",
       "selection": {
-        "titre": "{n} requests selected",
+        "titre": {
+          "one": "{n} request selected",
+          "other": "{n} requests selected"
+        },
         "relacher": "Deselect all",
-        "placer": "Place {n} students",
+        "placer": {
+          "one": "Place {n} student",
+          "other": "Place {n} students"
+        },
         "ecrire": "Write an e‑mail",
         "retiree": "The selection is cleared: the search or filter changed.",
         "cocher": "Select the request {nom}",
@@ -20493,7 +20501,10 @@
         "sujet": "E‑mail subject",
         "message": "E‑mail text",
         "envoyer": "Send the e‑mail",
-        "groupe": "One e‑mail for {n} requests",
+        "groupe": {
+          "one": "One e‑mail for {n} request",
+          "other": "One e‑mail for {n} requests"
+        },
         "groupeContexte": "The same e‑mail goes to each chosen family, one by one. The result is shown line by line.",
         "groupeResultat": "{ok} e‑mails sent, {ko} not sent.",
         "sansAdresse": "No readable e‑mail address for {nom}."
@@ -20503,7 +20514,10 @@
     "placement": {
       "titre": "Place {prenom}",
       "titreAcceptation": "Accept and place",
-      "titreGroupe": "Place {n} students",
+      "titreGroupe": {
+        "one": "Place {n} student",
+        "other": "Place {n} students"
+      },
       "contexte": "For each learner, pick a recommended class. With no choice, the learner is accepted and waits for a class.",
       "contexteGroupe": "Each student gets the best-rated recommended class. Change it if needed; a refusal on one line does not block the others.",
       "pasMaintenant": "No class for now",
