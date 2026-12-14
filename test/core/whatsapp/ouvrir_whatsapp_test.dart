@@ -54,16 +54,18 @@ void main() {
       expect(lien, contains('package=com.whatsapp.w4b;'));
     });
 
-    test('iOS et ordinateur : wa.me', () {
-      for (final SystemeAppareil s in <SystemeAppareil>[
-        SystemeAppareil.ios,
-        SystemeAppareil.autre,
-      ]) {
-        expect(
-          lienOuvertureWhatsapp('+33600000000', s).toString(),
-          'https://wa.me/33600000000',
-        );
-      }
+    test('iOS : wa.me', () {
+      expect(
+        lienOuvertureWhatsapp('+33600000000', SystemeAppareil.ios).toString(),
+        'https://wa.me/33600000000',
+      );
+    });
+
+    test('ordinateur : WhatsApp Web directement sur la conversation', () {
+      expect(
+        lienOuvertureWhatsapp('+33600000000', SystemeAppareil.autre).toString(),
+        'https://web.whatsapp.com/send?phone=33600000000',
+      );
     });
   });
 }

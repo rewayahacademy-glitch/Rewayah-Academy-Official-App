@@ -210,8 +210,9 @@ whatsappDirectionProvider = FutureProvider.family<FicheWhatsapp, CibleWhatsapp>(
 //   copies de WhatsApp Business (double messagerie) : entre elles, c'est lui
 //   qui demande. Si WhatsApp Business manque, le navigateur suit le repli
 //   `S.browser_fallback_url`, `https://wa.me/<chiffres>`.
-// - iOS et ordinateur : `https://wa.me/<chiffres>` dans un nouvel onglet,
-//   comme avant.
+// - iOS : `https://wa.me/<chiffres>` dans un nouvel onglet, comme avant.
+// - Ordinateur : WhatsApp Web, `https://web.whatsapp.com/send?phone=<chiffres>`,
+//   dans un nouvel onglet (pas d'application de bureau necessaire).
 // Si rien ne s'ouvre, le lien wa.me est copie.
 //
 // Ce que ce fichier ne maitrise pas : « Recherche en cours… » puis
@@ -258,9 +259,17 @@ const String paquetWhatsappBusiness = 'com.whatsapp.w4b';
 
 /// Le lien qui ouvre la conversation avec [numero] sur [systeme] : sur
 /// Android, l'adresse `intent:` vers WhatsApp Business, wa.me en repli ;
-/// ailleurs, wa.me.
+/// sur iOS, wa.me ; sur ordinateur, WhatsApp Web.
 Uri lienOuvertureWhatsapp(String numero, SystemeAppareil systeme) {
   final Uri web = lienWhatsapp(numero);
+  if (systeme == SystemeAppareil.autre) {
+    // Ordinateur (directeur, 14/12/2026 : « je n'ai pas l'app de bureau,
+    // juste le Web ») : WhatsApp Web directement sur la conversation, sans la
+    // page intermediaire de wa.me.
+    return Uri.https('web.whatsapp.com', '/send', <String, String>{
+      'phone': _chiffres(numero),
+    });
+  }
   if (systeme != SystemeAppareil.android) {
     return web;
   }

@@ -11,3 +11,7 @@ seulement le lien Android : il vise le paquet WhatsApp Business (com.whatsapp.w4
 
 NE MONTRE PAS, ET NE PEUT PAS FAIRE : choisir entre deux copies de WhatsApp Business (double messagerie). Android
 ne les distingue pas par le lien ; c'est lui qui demande. La preuve se fait sur le téléphone du directeur.
+
+Ajout (14/12/2026, directeur : « sur ordinateur je ne peux plus utiliser WhatsApp car je n'ai pas l'app de bureau,
+juste le Web ? ») : sur ordinateur, le bouton ouvre WhatsApp Web directement sur la conversation
+(https://web.whatsapp.com/send?phone=<chiffres>), sans la page intermédiaire de wa.me. iOS : wa.me, inchangé.
