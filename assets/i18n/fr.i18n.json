@@ -10652,10 +10652,7 @@
       "whatsappDemande": "La direction vous demande votre numéro WhatsApp. Ajoutez-le depuis votre accueil.",
       "famillePhoto": "La direction attend la photo {dePrenom}. Vous pouvez l'ajouter depuis votre accueil.",
       "familleDossier": "La direction attend la fin de la fiche d'inscription {dePrenom}. Vous pouvez la terminer depuis votre accueil.",
-      "famillePhotoDossier": "La direction attend la photo {dePrenom} et la fin de sa fiche d'inscription. Vous pouvez les compléter depuis votre accueil.",
-      "famillePhotoSoi": "La direction attend votre photo. Vous pouvez l'ajouter depuis votre accueil.",
-      "familleDossierSoi": "La direction attend la fin de votre fiche d'inscription. Vous pouvez la terminer depuis votre accueil.",
-      "famillePhotoDossierSoi": "La direction attend votre photo et la fin de votre fiche d'inscription. Vous pouvez les compléter depuis votre accueil."
+      "famillePhotoDossier": "La direction attend la photo {dePrenom} et la fin de sa fiche d'inscription. Vous pouvez les compléter depuis votre accueil."
     },
     "filtres": {
       "libelle": "Filtrer les notifications",

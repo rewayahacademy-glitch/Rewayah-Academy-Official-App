@@ -458,8 +458,8 @@ NotificationContenu contenuNotificationPour(
 }
 
 /// MANQUES-GESTES (14/12/2026) : le texte de `famille_manques`, d'apres ce
-/// que le serveur a nomme (`manques` : `photo`, `dossier`), le prenom de
-/// l'eleve et la portee (`soi` : l'eleve adulte lui-meme, FINITIONS2). Rien de reconnu : la phrase d'un evenement inconnu, jamais un
+/// que le serveur a nomme (`manques` : `photo`, `dossier`) et le prenom de
+/// l'eleve. Rien de reconnu : la phrase d'un evenement inconnu, jamais un
 /// manque invente. Pure.
 String texteFamilleManques(Map<String, dynamic> params) {
   final e = t.notifications.evenements;
@@ -471,17 +471,6 @@ String texteFamilleManques(Map<String, dynamic> params) {
   final String prenom = '${params['prenom'] ?? ''}'.trim();
   final bool photo = manques.contains('photo');
   final bool dossier = manques.contains('dossier');
-  // FINITIONS2 : l'eleve adulte prevenu lui-meme (portee « soi », posee par
-  // le serveur) lit une phrase a la deuxieme personne, jamais son propre
-  // prenom a la troisieme.
-  if (params['portee'] == 'soi') {
-    return switch ((photo, dossier)) {
-      (true, true) => e.famillePhotoDossierSoi,
-      (true, false) => e.famillePhotoSoi,
-      (false, true) => e.familleDossierSoi,
-      (false, false) => e.inconnu,
-    };
-  }
   return switch ((photo, dossier)) {
     (true, true) => e.famillePhotoDossier(
       dePrenom: deDevant(

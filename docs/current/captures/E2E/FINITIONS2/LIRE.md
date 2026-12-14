@@ -1,7 +1,6 @@
 # FINITIONS2 (14/12/2026) : les restes de #963 et #960
 
-**État : codé, non prouvé.** Une migration, `supabase/migrations/20261214700000_famille_manques_portee.sql`, **non
-installée**. « Fait » ne se dira qu'après la preuve du directeur en production.
+**État : codé, non prouvé.** Aucune migration. « Fait » ne se dira qu'après la preuve du directeur en production.
 
 ## 1. Hors connexion, la vraie raison d'une ligne sans geste
 
@@ -53,19 +52,18 @@ Test : `inscriptions_page_test.dart`, groupe « avis du placement par lots au t�
 couvre ni le nom ni la case de la première ligne ; la croix referme la place). Contre-épreuve faite : sans `PlaceAvis`,
 les deux cas échouent.
 
-## 6. `famille_manques` reçue par l'élève adulte
+## 6. `famille_manques` reçue par l'élève adulte : RETIRÉ de cette PR (pilote, 14/12)
 
-`private.ge_notifier_famille` prévient les tuteurs actifs du foyer, et l'élève adulte autonome lui-même seulement quand
-il n'y en a aucun, avec les mêmes `params` et la même destination. La migration remplace **une** fonction,
-`public.relancer_famille_manques` (CREATE OR REPLACE) : la notification porte `portee` = `foyer` (tuteurs, `/tuteur`)
-ou `soi` (l'élève lui-même, `/eleve`, comme ses autres notifications). Le client lit `portee` : « La direction attend
-votre photo. Vous pouvez l'ajouter depuis votre accueil. » (et les variantes fiche, photo et fiche ; fr, en, ar).
-`ge_notifier_famille` n'est pas remplacée : sa condition « aucun tuteur actif » est recopiée, et le preflight fige les
-deux corps par leur empreinte. Scénario : `supabase/tests/scenarios_famille_manques_portee.sql` (P1 à P5).
+Le vérificateur indépendant a trouvé deux défauts bloquants à la version d'abord écrite (migration `portee`), retirée :
+1. La phrase à la deuxième personne promettait « Vous pouvez la terminer depuis votre accueil » en ouvrant `/eleve` ;
+   or l'accueil de l'élève adulte (`accueil_adulte_page.dart`) n'offre aucun chemin vers le questionnaire
+   (`/tuteur/parcours/<id>`) qui termine la fiche (`onboarding_fait_le`). Promesse fausse.
+2. Un adulte inscrit pour lui-même garde `profiles.role = guardian` (0052) : il est prévenu comme tuteur, `portee` restait
+   `foyer`, et la troisième personne aussi. Le cas habituel n'était pas corrigé.
 
-Non vérifié : que l'accueil `/eleve` de l'élève adulte offre bien l'ajout de la photo et la fin de la fiche (la phrase
-de la famille promet la même chose depuis `/tuteur`). Même défaut non corrigé : `whatsapp_demande` (LOT 5A) envoie
-aussi `/tuteur` à l'élève adulte.
+À reprendre dans un lot à part, dans l'ordre : d'abord donner à l'accueil de l'élève adulte (ou au titulaire adulte) le
+chemin réel vers sa fiche ; puis fonder la portée sur le destinataire (le titulaire adulte lui-même, même `guardian`) ;
+enfin seulement écrire la phrase. Même défaut : `whatsapp_demande` (LOT 5A) envoie aussi `/tuteur` à l'élève adulte.
 
 ## 7. Captures (R3)
 

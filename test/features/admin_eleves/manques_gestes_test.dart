@@ -561,53 +561,6 @@ void main() {
         e.inconnu,
       );
     });
-
-    // FINITIONS2 : l'eleve adulte prevenu lui-meme (portee « soi ») lit une
-    // phrase a la deuxieme personne, sans son prenom ; le foyer garde la
-    // sienne.
-    for (final AppLocale langue in <AppLocale>[
-      AppLocale.fr,
-      AppLocale.en,
-      AppLocale.ar,
-    ]) {
-      test('portee soi : la deuxieme personne (${langue.name})', () async {
-        await LocaleSettings.setLocale(langue);
-        addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
-        final e = t.notifications.evenements;
-        Map<String, dynamic> params(List<String> manques, String portee) =>
-            <String, dynamic>{
-              'prenom': 'Nour',
-              'manques': manques,
-              'portee': portee,
-            };
-        expect(
-          texteFamilleManques(params(<String>['photo', 'dossier'], 'soi')),
-          e.famillePhotoDossierSoi,
-        );
-        expect(
-          texteFamilleManques(params(<String>['photo'], 'soi')),
-          e.famillePhotoSoi,
-        );
-        expect(
-          texteFamilleManques(params(<String>['dossier'], 'soi')),
-          e.familleDossierSoi,
-        );
-        for (final String m in <String>['photo', 'dossier']) {
-          expect(
-            texteFamilleManques(params(<String>[m], 'soi')),
-            isNot(contains('Nour')),
-          );
-        }
-        expect(
-          texteFamilleManques(params(<String>['autre'], 'soi')),
-          e.inconnu,
-        );
-        expect(
-          texteFamilleManques(params(<String>['dossier'], 'foyer')),
-          e.familleDossier(dePrenom: deDevant('Nour')),
-        );
-      });
-    }
   });
 
   // Captures R3 de FINITIONS-MANQUES : les trois etats de la ligne
