@@ -20114,6 +20114,7 @@
       "creneau_identique": "C'est le créneau que la famille a déjà demandé\u00a0: choisissez-en un autre.",
       "aucun_enseignant": "Aucun enseignant n'est libre sur ce créneau\u00a0: choisissez-en un autre.",
       "creneau_complet": "Ce créneau n'a plus de place\u00a0: choisissez-en un autre.",
+      "aucun_horaire_ouvert": "Aucun créneau n’est ouvert pour cet élève dans la vitrine : rien n’a été envoyé à la famille.",
       "famille_injoignable": "La famille n'a aucun compte à prévenir. Écrivez-lui depuis le dossier de l'élève.",
       "creneaux_differents": "Ces demandes ne sont pas sur le même créneau\u00a0: rechargez la liste.",
       "trop_de_demandes": "Une classe réunit au plus 6 demandes\u00a0: retirez-en.",
@@ -20567,6 +20568,14 @@
         "reduire": "Réduire",
         "toutLire": "Tout lire"
       },
+      "choisis(param=n)": {
+        "one": "{n} élève choisi",
+        "other": "{n} élèves choisis"
+      },
+      "choisisPage(param=n)": {
+        "one": "{n} élève choisi, dont {p} sur cette page",
+        "other": "{n} élèves choisis, dont {p} sur cette page"
+      },
       "vuesListe": {
         "reessayer": "Relire mes vues",
         "echecLecture": "Vos vues n’ont pas pu être lues.",
@@ -20577,6 +20586,7 @@
         "remplacee": "Vue «\u00a0{nom}\u00a0» remplacée.",
         "enregistree": "Vue «\u00a0{nom}\u00a0» enregistrée.",
         "retirer": "Retirer la vue {nom}",
+        "retirerCourt": "Retirer",
         "ouvrir": "Ouvrir la vue {nom}",
         "enregistrer": "Enregistrer cette vue",
         "nom": "Nom de la vue",

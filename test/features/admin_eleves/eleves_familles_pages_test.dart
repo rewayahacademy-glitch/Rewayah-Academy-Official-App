@@ -985,10 +985,7 @@ void main() {
         );
         await laisser(tester);
         const int n = 60;
-        expect(
-          find.text(t.admin.comptes.retrait.retenus(n: n)),
-          findsOneWidget,
-        );
+        expect(find.text(t.ge.eleves.choisis(n: n)), findsOneWidget);
         expect(
           find.text(t.admin.comptes.retrait.supprimerSelection(n: n)),
           findsOneWidget,

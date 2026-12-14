@@ -144,6 +144,7 @@ class BarreSuppressionComptes extends StatelessWidget {
     this.cleSupprimer,
     this.operationsAvant = const <Widget>[],
     super.key,
+    this.titre,
   });
 
   /// Les autres operations de la selection, avant « Supprimer » (la relance
@@ -171,14 +172,20 @@ class BarreSuppressionComptes extends StatelessWidget {
   /// La cle de « Supprimer ».
   final Key? cleSupprimer;
 
+  /// Le titre de la barre, quand la page nomme ce qu'elle choisit (« 2 eleves
+  /// choisis » dans Eleves) ; par defaut, « n comptes choisis ».
+  final String? titre;
+
   @override
   Widget build(BuildContext context) {
     final r = t.admin.comptes.retrait;
     return BarreSelection.compacte(
       key: cleBarre,
-      titre: surLaPage == nombre
-          ? r.retenus(n: nombre)
-          : r.retenusPage(n: nombre, p: '$surLaPage'),
+      titre:
+          titre ??
+          (surLaPage == nombre
+              ? r.retenus(n: nombre)
+              : r.retenusPage(n: nombre, p: '$surLaPage')),
       onRelacher: onRelacher,
       operations: <Widget>[
         ...operationsAvant,

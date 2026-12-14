@@ -35,7 +35,9 @@ BEGIN
     ('public.lister_eleves(text,text,jsonb,text,text,integer)', '63f64c5395329aab4f0891b2d5f87a7c'),
     ('public.dossier_eleve(uuid)', 'aac415eef5ada06cbe000e690770427f'),
     ('public.lire_famille(uuid)', '8c6b1130fc41e49737731cbc6ec325d9'),
-    ('private.ge_famille_eleve_adulte(uuid,date)', 'ae1b7e18deec6bdfdf598a36b4adb7d4')) t(signature, empreinte)
+    ('private.ge_famille_eleve_adulte(uuid,date)', 'ae1b7e18deec6bdfdf598a36b4adb7d4'),
+    ('public.inviter_vitrine(uuid,text,uuid)', 'b9ac1adeb83253defbd6818bbd36badb'),
+    ('private.cy_traiter_quota(text,jsonb,uuid,uuid)', '8e3ff6b84737bd87232ee750733e94b8')) t(signature, empreinte)
   LOOP
     IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure(v.signature))
        IS DISTINCT FROM v.empreinte THEN
@@ -182,6 +184,40 @@ BEGIN
   RETURN v_reponse;
 END;
 $function$;
+
+-- ---------------------------------------------------------------------------
+-- 1 bis. La meme regle pour l'invitation de la direction (re-verification de #954, pilote, 14/12/2026) : inviter_vitrine
+-- (demande d'avant la vitrine) et private.cy_traiter_quota (demande du quota) envoient le meme texte « Des creneaux sont
+-- ouverts pour … » ; ils ne l'envoient plus si la page de la famille (private.vitrine_pour) n'a aucun creneau pour
+-- l'eleve : refus `aucun_horaire_ouvert` (ge_refuser l'ecrit au journal), la demande reste ouverte, rien n'est envoye.
+-- ---------------------------------------------------------------------------
+DO $invitation$
+DECLARE
+  v_def text;
+BEGIN
+  v_def := pg_catalog.pg_get_functiondef('public.inviter_vitrine(uuid,text,uuid)'::pg_catalog.regprocedure);
+  v_def := pg_temp.remplacer(v_def,
+    '  SELECT p.first_name INTO v_prenom FROM public.profiles p WHERE p.id = v_m.subject_profile_id;',
+    '  IF pg_catalog.jsonb_array_length(coalesce(private.vitrine_pour(v_m.subject_profile_id, NULL, NULL, NULL, 1) -> ''cartes'',' || E'\n' ||
+    '       ''[]''::jsonb)) = 0 THEN' || E'\n' ||
+    '    RETURN private.ge_refuser(''inviter_vitrine'', v_o, ''aucun_horaire_ouvert'', ''{}''::jsonb, ''demande'', p_demande);' || E'\n' ||
+    '  END IF;' || E'\n' ||
+    '  SELECT p.first_name INTO v_prenom FROM public.profiles p WHERE p.id = v_m.subject_profile_id;',
+    1, 'inviter_vitrine prenom');
+  EXECUTE v_def;
+
+  v_def := pg_catalog.pg_get_functiondef('private.cy_traiter_quota(text,jsonb,uuid,uuid)'::pg_catalog.regprocedure);
+  v_def := pg_temp.remplacer(v_def,
+    '    SELECT p.first_name INTO v_prenom FROM public.profiles p WHERE p.id = v_q.eleve_id;',
+    '    IF pg_catalog.jsonb_array_length(coalesce(private.vitrine_pour(v_q.eleve_id, NULL, NULL, NULL, 1) -> ''cartes'',' || E'\n' ||
+    '         ''[]''::jsonb)) = 0 THEN' || E'\n' ||
+    '      RETURN private.ge_refuser(p_geste, p_o, ''aucun_horaire_ouvert'', ''{}''::jsonb, ''demande'', p_demande);' || E'\n' ||
+    '    END IF;' || E'\n' ||
+    '    SELECT p.first_name INTO v_prenom FROM public.profiles p WHERE p.id = v_q.eleve_id;',
+    1, 'cy_traiter_quota prenom');
+  EXECUTE v_def;
+END
+$invitation$;
 
 -- ---------------------------------------------------------------------------
 -- 4. Les vues enregistrees d'une liste

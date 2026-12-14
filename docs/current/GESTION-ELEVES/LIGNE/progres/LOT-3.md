@@ -7,7 +7,7 @@ production** (le pilote l'installe après fusion). Rien n'est prouvé en product
 ## LOT 3B (13/12/2026), branche `claude/lot3b-eleves-1214`, empilée sur `claude/lot3-eleves-1214`
 
 Migration `20261213430000_lot3b_eleves_relance_vues.sql` (après `20261213420000`), **non installée en production** ;
-scénario `supabase/tests/scenarios_lot3b_eleves.sql` (R1 à R8, verts sur un Postgres nu : stub, puis toutes les migrations), non nommé dans
+scénario `supabase/tests/scenarios_lot3b_eleves.sql` (R1 à R9, verts sur un Postgres nu : stub, puis toutes les migrations), non nommé dans
 `.github/workflows/ci.yml` (zone interdite). Rien n'est prouvé en production.
 
 ### Ce qui reste faux, non prouvé ou pas fait après LOT 3B
@@ -38,7 +38,15 @@ scénario `supabase/tests/scenarios_lot3b_eleves.sql` (R1 à R8, verts sur un Po
    une famille). Le push anglais de `places_disponibles` est ajouté (`supabase/functions/_shared/push/textes.ts`),
    vérifié sous Node mais **non testé avec Deno** (absent de la machine de l'agent) ; il part en production avec la
    fusion dans `main` (`deploy.yml` déploie les fonctions à chaque poussée).
-7. `scenarios_ge_socle.sql` est vert sur `main` et sur cette branche (Postgres nu) ; l'échec noté plus tôt venait de
+7. **Le même contrôle pour l'invitation de la direction** (re-vérification du 14/12) : `inviter_vitrine` (demande
+   d'avant la vitrine) et `private.cy_traiter_quota` (file du quota) envoyaient le même texte sans vérifier
+   `private.vitrine_pour`. La migration les corrige par ancrage : sans créneau pour l'élève, refus
+   `aucun_horaire_ouvert` écrit au journal, rien n'est envoyé, la demande reste ouverte. Préconditions md5 des corps
+   actuels, calculées sur la pile reconstruite depuis `main` (Postgres nu, toutes les migrations sauf `20261213430000`),
+   **à vérifier en production avant installation** : `inviter_vitrine(uuid,text,uuid)` `b9ac1adeb83253defbd6818bbd36badb`,
+   `private.cy_traiter_quota(text,jsonb,uuid,uuid)` `8e3ff6b84737bd87232ee750733e94b8`. Scénario R9 ; les cas C et M de
+   `scenarios_cy_s1.sql` reçoivent une classe de la catégorie de l'enfant (14/14 avec et sans la migration).
+8. `scenarios_ge_socle.sql` est vert sur `main` et sur cette branche (Postgres nu) ; l'échec noté plus tôt venait de
    la base locale de l'agent, pas du code.
 
 ### Ce qui est fait dans LOT 3B (présent dans le code, testé localement)
@@ -49,7 +57,7 @@ scénario `supabase/tests/scenarios_lot3b_eleves.sql` (R1 à R8, verts sur un Po
 | 13 | « Détails » (identité, admission) fermé par défaut, bouton « Afficher les détails » / « Masquer les détails » | `fiche_eleve_direction_page.dart` | idem, `fiche_eleve_direction_test.dart` |
 | 14 | « Tout lire » / « Réduire » sous les notes et signalements longs (3 lignes) | `texte_tout_lire.dart` | idem |
 | 49 | Recherche générale de la direction : nom, e-mail, matricule, téléphone selon capacité | `moteur_personnes.dart` | `livraison_production_test.dart` |
-| 65, 72 | « Envoyer les horaires » : geste de groupe sur les élèves « À placer » choisis (50 au plus), jamais à l'ouverture ; « Horaires envoyés le … » sur la ligne, le volet et le dossier ; refus un par un dans l'avis | `relancer_eleves_a_placer`, `eleves_page.dart` | `eleves_lot3b_test.dart`, scénarios R1, R2, R4, R7, R8 |
+| 65, 72 | « Envoyer les horaires » : geste de groupe sur les élèves « À placer » choisis (50 au plus), jamais à l'ouverture ; « Horaires envoyés le … » sur la ligne, le volet et le dossier ; refus un par un dans l'avis | `relancer_eleves_a_placer`, `eleves_page.dart` | `eleves_lot3b_test.dart`, scénarios R1, R2, R4, R7, R8, R9 |
 | 86 | Filtre « Qui s'en occupe » ; « Mes vues » : enregistrer l'onglet, les filtres et le tri (jamais la recherche), ouvrir, retirer | `ge_vues_liste`, `eleves_page.dart` | idem, scénarios R3, R5 |
 | 90 | `/admin/personnes/comptes?filtre=echus` redirigé | `app_router.dart` | `test/router/menage_redirections_test.dart` |
 | volet | Toucher une ligne écrit `?volet=<id>` ; fermer le volet le retire ; le retour arrière le ferme | `eleves_page.dart` | `eleves_lot3b_test.dart` |

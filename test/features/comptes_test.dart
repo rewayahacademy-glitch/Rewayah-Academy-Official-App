@@ -850,6 +850,10 @@ void main() {
       expect(find.byType(ComptesPage), findsOneWidget);
       expect(find.textContaining('Echue'), findsWidgets);
       expect(find.textContaining('Encore'), findsNothing);
+      // Revenir sur Comptes sans filtre remontre tous les comptes.
+      routeur.go('${Routes.adminPersonnesComptes}?vue=direction');
+      await stabiliser(tester);
+      expect(find.textContaining('Encore'), findsWidgets);
     });
 
     testWidgets('sans echu, pas de filtre a vide', (WidgetTester tester) async {

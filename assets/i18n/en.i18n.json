@@ -20126,6 +20126,7 @@
       "creneau_identique": "This is the slot the family already asked for: choose another one.",
       "aucun_enseignant": "No teacher is free for this slot: choose another one.",
       "creneau_complet": "This slot has no place left: choose another one.",
+      "aucun_horaire_ouvert": "No slot is open for this student in the showcase: nothing was sent to the family.",
       "famille_injoignable": "The family has no account to tell. Write to them from the student's file.",
       "creneaux_differents": "These requests are not for the same slot: reload the list.",
       "trop_de_demandes": "A class brings together 6 requests at most: remove some.",
@@ -20579,6 +20580,14 @@
         "reduire": "Show less",
         "toutLire": "Read all"
       },
+      "choisis(param=n)": {
+        "one": "{n} student chosen",
+        "other": "{n} students chosen"
+      },
+      "choisisPage(param=n)": {
+        "one": "{n} student chosen, {p} on this page",
+        "other": "{n} students chosen, {p} on this page"
+      },
       "vuesListe": {
         "reessayer": "Read my views again",
         "echecLecture": "Your views could not be read.",
@@ -20589,6 +20598,7 @@
         "remplacee": "View “{nom}” replaced.",
         "enregistree": "View “{nom}” recorded.",
         "retirer": "Remove the view {nom}",
+        "retirerCourt": "Remove",
         "ouvrir": "Open the view {nom}",
         "enregistrer": "Save this view",
         "nom": "View name",

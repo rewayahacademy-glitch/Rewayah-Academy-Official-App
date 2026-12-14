@@ -15070,6 +15070,7 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get creneau_identique => 'This is the slot the family already asked for: choose another one.';
 	@override String get aucun_enseignant => 'No teacher is free for this slot: choose another one.';
 	@override String get creneau_complet => 'This slot has no place left: choose another one.';
+	@override String get aucun_horaire_ouvert => 'No slot is open for this student in the showcase: nothing was sent to the family.';
 	@override String get famille_injoignable => 'The family has no account to tell. Write to them from the student\'s file.';
 	@override String get creneaux_differents => 'These requests are not for the same slot: reload the list.';
 	@override String get trop_de_demandes => 'A class brings together 6 requests at most: remove some.';
@@ -15316,6 +15317,14 @@ class _Traductions$ge$eleves$en extends Traductions$ge$eleves$fr {
 
 	// Translations
 	@override late final _Traductions$ge$eleves$texte$en texte = _Traductions$ge$eleves$texte$en._(_root);
+	@override String choisis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} student chosen',
+		other: '${n} students chosen',
+	);
+	@override String choisisPage({required num n, required Object p}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} student chosen, ${p} on this page',
+		other: '${n} students chosen, ${p} on this page',
+	);
 	@override late final _Traductions$ge$eleves$vuesListe$en vuesListe = _Traductions$ge$eleves$vuesListe$en._(_root);
 	@override late final _Traductions$ge$eleves$relance$en relance = _Traductions$ge$eleves$relance$en._(_root);
 	@override late final _Traductions$ge$eleves$volet$en volet = _Traductions$ge$eleves$volet$en._(_root);
@@ -29145,6 +29154,7 @@ class _Traductions$ge$eleves$vuesListe$en extends Traductions$ge$eleves$vuesList
 	@override String remplacee({required Object nom}) => 'View “${nom}” replaced.';
 	@override String enregistree({required Object nom}) => 'View “${nom}” recorded.';
 	@override String retirer({required Object nom}) => 'Remove the view ${nom}';
+	@override String get retirerCourt => 'Remove';
 	@override String ouvrir({required Object nom}) => 'Open the view ${nom}';
 	@override String get enregistrer => 'Save this view';
 	@override String get nom => 'View name';
@@ -52458,6 +52468,7 @@ extension on TraductionsEn {
 			'ge.codes.creneau_identique' => 'This is the slot the family already asked for: choose another one.',
 			'ge.codes.aucun_enseignant' => 'No teacher is free for this slot: choose another one.',
 			'ge.codes.creneau_complet' => 'This slot has no place left: choose another one.',
+			'ge.codes.aucun_horaire_ouvert' => 'No slot is open for this student in the showcase: nothing was sent to the family.',
 			'ge.codes.famille_injoignable' => 'The family has no account to tell. Write to them from the student\'s file.',
 			'ge.codes.creneaux_differents' => 'These requests are not for the same slot: reload the list.',
 			'ge.codes.trop_de_demandes' => 'A class brings together 6 requests at most: remove some.',
@@ -52791,9 +52802,9 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.niveau_different' => 'Distant level',
 			'ge.moteurs.raisons.niveau_inconnu' => 'The level is unknown',
 			'ge.moteurs.raisons.etape_identique' => 'Same programme step',
-			'ge.moteurs.raisons.age_proche' => 'Similar ages',
 			_ => null,
 		} ?? switch (path) {
+			'ge.moteurs.raisons.age_proche' => 'Similar ages',
 			'ge.moteurs.raisons.age_different' => 'Distant ages',
 			'ge.moteurs.raisons.meme_langue' => 'Same course language',
 			'ge.moteurs.raisons.langue_differente' => 'Different course language',
@@ -52844,6 +52855,8 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.fratrie_enseignant_inconnu' => 'The sibling\'s teacher is unknown',
 			'ge.eleves.texte.reduire' => 'Show less',
 			'ge.eleves.texte.toutLire' => 'Read all',
+			'ge.eleves.choisis' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} student chosen', other: '${n} students chosen', ), 
+			'ge.eleves.choisisPage' => ({required num n, required Object p}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} student chosen, ${p} on this page', other: '${n} students chosen, ${p} on this page', ), 
 			'ge.eleves.vuesListe.reessayer' => 'Read my views again',
 			'ge.eleves.vuesListe.echecLecture' => 'Your views could not be read.',
 			'ge.eleves.vuesListe.echec' => ({required Object cause}) => 'The view did not change: ${cause}',
@@ -52853,6 +52866,7 @@ extension on TraductionsEn {
 			'ge.eleves.vuesListe.remplacee' => ({required Object nom}) => 'View “${nom}” replaced.',
 			'ge.eleves.vuesListe.enregistree' => ({required Object nom}) => 'View “${nom}” recorded.',
 			'ge.eleves.vuesListe.retirer' => ({required Object nom}) => 'Remove the view ${nom}',
+			'ge.eleves.vuesListe.retirerCourt' => 'Remove',
 			'ge.eleves.vuesListe.ouvrir' => ({required Object nom}) => 'Open the view ${nom}',
 			'ge.eleves.vuesListe.enregistrer' => 'Save this view',
 			'ge.eleves.vuesListe.nom' => 'View name',
@@ -53302,12 +53316,12 @@ extension on TraductionsEn {
 			'ge.familles.etat.demandeEnvoyee' => 'Request sent',
 			'ge.familles.etat.aCompleter' => 'To complete',
 			'ge.familles.etat.active' => 'Active',
+			_ => null,
+		} ?? switch (path) {
 			'ge.familles.etat.activeSignal' => 'Active with a flag',
 			'ge.familles.etat.partie' => 'Left',
 			'ge.familles.etat.refusee' => 'Declined',
 			'ge.familles.etat.inscriptionInterrompue' => 'Sign-up interrupted',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => '${n} students, ${actifs} in a class',
 			'ge.familles.elevesCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No students', one: '${n} student', other: '${n} students', ), 
 			'ge.familles.enClasseCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'none in a class', one: '${n} in a class', other: '${n} in a class', ), 
@@ -53816,12 +53830,12 @@ extension on TraductionsEn {
 			'chargementPraxis.lent' => 'Opening is taking longer than usual',
 			'chargementPraxis.miseAJourTitre' => 'Updating the app',
 			'chargementPraxis.scene' => 'Praxis in front of the Rewayah door',
+			_ => null,
+		} ?? switch (path) {
 			'chargementPraxis.ditLent' => 'I\'m on it, thank you for waiting.',
 			'chargementPraxis.ditMiseAJour' => 'Here we go. I\'ll take care of it.',
 			'chargementPraxis.miseAJourLente' => 'Loading is slow…',
 			'chargementPraxis.recharger' => 'Reload',
-			_ => null,
-		} ?? switch (path) {
 			'guideCandidat.titre' => 'The teacher\'s guide',
 			'guideCandidat.phrase' => 'Read it first: pay, hours, waiting for a class, and our rules. About 15 minutes.',
 			'guideCandidat.lu' => 'Read',

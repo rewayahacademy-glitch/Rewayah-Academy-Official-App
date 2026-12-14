@@ -10,6 +10,7 @@
 --  R7. Sans horaire ouvert dans la vitrine de l'eleve, rien ne part (refus aucun_horaire_ouvert, journal).
 --  R6. La situation (a_placer, en_classe...) est la meme dans la liste, le dossier et la famille.
 --  R8. « Deja relance aujourd'hui » compte le jour dans le fuseau de l'academie et se lit au journal, a toute heure.
+--  R9. L'invitation de la direction (inviter_vitrine) ne part pas non plus sans creneau pour l'eleve.
 --  R5. Vues enregistrees (ligne 86) : enregistrer, lire, remplacer (meme nom), jamais le texte cherche ; une autre
 --      personne ne les voit ni ne les retire ; retirer les cache ; 20 au plus ; liste inconnue refusee.
 -- Rejoue sur une base neuve, apres stub_auth.sql et toutes les migrations. Chaque cas est une sous-transaction annulee.
@@ -228,6 +229,37 @@ DO $cas$ DECLARE ad uuid; fa record; a uuid; c uuid; r jsonb; n integer; v_fz te
     AND r -> 'donnees' -> 'refus' -> 0 ->> 'code' = 'deja_relance', 'R8 : ' || r::text);
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('R8', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== R9 : l'invitation de la direction suit la meme regle (re-verification de #954, pilote, 14/12/2026)
+-- inviter_vitrine sur une demande d'avant la vitrine : sans creneau pour l'eleve, refus aucun_horaire_ouvert, rien n'est
+-- envoye, la demande reste ouverte, le refus est au journal ; avec un creneau, l'invitation part.
+DO $cas$ DECLARE ad uuid; fa record; a uuid; m uuid; c uuid; r jsonb; n integer; BEGIN
+  ad := pg_temp.admin();
+  SELECT * INTO fa FROM pg_temp.famille();
+  a := pg_temp.mk_eleve('Invitee', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente', fa.f);
+  m := gen_random_uuid();
+  PERFORM set_config('session_replication_role', 'replica', true);
+  INSERT INTO public.matching_requests (id, kind, subject_profile_id, rule_key, rule_value, reason, requested_by, requester_role)
+  VALUES (m, 'horaire_insatisfait', a, 'offre_horaire', '{"langue":"francais","cohorte":"enfant_6_9"}'::jsonb,
+          'aucun horaire propose ne convient', fa.t, 'guardian');
+  PERFORM set_config('session_replication_role', 'origin', true);
+  PERFORM pg_temp.verifier(pg_catalog.jsonb_array_length(private.vitrine_pour(a, NULL, NULL, NULL, 1) -> 'cartes') = 0,
+    'R9 : la base de test a deja un creneau');
+  r := public.inviter_vitrine(m, 'Places ouvertes', gen_random_uuid());
+  SELECT pg_catalog.count(*) INTO n FROM public.notifications WHERE destinataire = fa.t AND evenement = 'places_disponibles';
+  PERFORM pg_temp.verifier(NOT (r ->> 'ok')::boolean AND r ->> 'code' = 'aucun_horaire_ouvert' AND n = 0
+    AND (SELECT status = 'pending' FROM public.matching_requests WHERE id = m), 'R9 : sans creneau ' || r::text);
+  PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM private.ge_journal j WHERE j.geste = 'inviter_vitrine'
+    AND j.cible_id = m AND j.issue = 'refuse' AND j.code = 'aucun_horaire_ouvert'), 'R9 : journal du refus');
+  -- Un creneau s'ouvre pour sa categorie : l'invitation part.
+  c := pg_temp.classe_c(18, 0);
+  PERFORM pg_temp.membre(c, pg_temp.mk_eleve('Voisine', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente'));
+  r := public.inviter_vitrine(m, 'Places ouvertes', gen_random_uuid());
+  SELECT pg_catalog.count(*) INTO n FROM public.notifications WHERE destinataire = fa.t AND evenement = 'places_disponibles';
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND n = 1, 'R9 : avec un creneau ' || r::text);
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('R9', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
 -- ===== Verdict

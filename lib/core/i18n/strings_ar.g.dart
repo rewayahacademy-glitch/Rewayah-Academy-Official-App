@@ -15638,6 +15638,7 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get creneau_identique => 'هذا هو الموعد الذي طلبته الأسرة: اختر موعدًا آخر.';
 	@override String get aucun_enseignant => 'لا معلم متاح في هذا الموعد: اختر موعدًا آخر.';
 	@override String get creneau_complet => 'لم يبق مقعد في هذا الموعد: اختر موعدًا آخر.';
+	@override String get aucun_horaire_ouvert => 'لا موعد مفتوح لهذا الطالب في الواجهة: لم يُرسل شيء إلى الأسرة.';
 	@override String get famille_injoignable => 'ليس للأسرة حساب يُبلَّغ. راسلها من ملف الطالب.';
 	@override String get creneaux_differents => 'هذه الطلبات ليست على الموعد نفسه: أعد تحميل القائمة.';
 	@override String get trop_de_demandes => 'يجمع الفصل 6 طلبات على الأكثر: احذف بعضها.';
@@ -15892,6 +15893,22 @@ class _Traductions$ge$eleves$ar extends Traductions$ge$eleves$fr {
 
 	// Translations
 	@override late final _Traductions$ge$eleves$texte$ar texte = _Traductions$ge$eleves$texte$ar._(_root);
+	@override String choisis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ طالبًا مختارًا',
+		one: 'طالب واحد مختار',
+		two: 'طالبان مختاران',
+		few: '⁨${n}⁩ طلاب مختارين',
+		many: '⁨${n}⁩ طالبًا مختارًا',
+		other: '⁨${n}⁩ طالبًا مختارًا',
+	);
+	@override String choisisPage({required num n, required Object p}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ طالبًا مختارًا، منهم ⁨${p}⁩ في هذه الصفحة',
+		one: 'طالب واحد مختار، منهم ⁨${p}⁩ في هذه الصفحة',
+		two: 'طالبان مختاران، منهم ⁨${p}⁩ في هذه الصفحة',
+		few: '⁨${n}⁩ طلاب مختارين، منهم ⁨${p}⁩ في هذه الصفحة',
+		many: '⁨${n}⁩ طالبًا مختارًا، منهم ⁨${p}⁩ في هذه الصفحة',
+		other: '⁨${n}⁩ طالبًا مختارًا، منهم ⁨${p}⁩ في هذه الصفحة',
+	);
 	@override late final _Traductions$ge$eleves$vuesListe$ar vuesListe = _Traductions$ge$eleves$vuesListe$ar._(_root);
 	@override late final _Traductions$ge$eleves$relance$ar relance = _Traductions$ge$eleves$relance$ar._(_root);
 	@override late final _Traductions$ge$eleves$volet$ar volet = _Traductions$ge$eleves$volet$ar._(_root);
@@ -30266,6 +30283,7 @@ class _Traductions$ge$eleves$vuesListe$ar extends Traductions$ge$eleves$vuesList
 	@override String remplacee({required Object nom}) => 'استُبدل العرض ⁨${nom}⁩.';
 	@override String enregistree({required Object nom}) => 'أُضيف العرض ⁨${nom}⁩.';
 	@override String retirer({required Object nom}) => 'إزالة العرض ⁨${nom}⁩';
+	@override String get retirerCourt => 'إزالة';
 	@override String ouvrir({required Object nom}) => 'فتح العرض ⁨${nom}⁩';
 	@override String get enregistrer => 'تسجيل هذا العرض';
 	@override String get nom => 'اسم العرض';
@@ -53638,6 +53656,7 @@ extension on TraductionsAr {
 			'ge.codes.creneau_identique' => 'هذا هو الموعد الذي طلبته الأسرة: اختر موعدًا آخر.',
 			'ge.codes.aucun_enseignant' => 'لا معلم متاح في هذا الموعد: اختر موعدًا آخر.',
 			'ge.codes.creneau_complet' => 'لم يبق مقعد في هذا الموعد: اختر موعدًا آخر.',
+			'ge.codes.aucun_horaire_ouvert' => 'لا موعد مفتوح لهذا الطالب في الواجهة: لم يُرسل شيء إلى الأسرة.',
 			'ge.codes.famille_injoignable' => 'ليس للأسرة حساب يُبلَّغ. راسلها من ملف الطالب.',
 			'ge.codes.creneaux_differents' => 'هذه الطلبات ليست على الموعد نفسه: أعد تحميل القائمة.',
 			'ge.codes.trop_de_demandes' => 'يجمع الفصل 6 طلبات على الأكثر: احذف بعضها.',
@@ -53971,9 +53990,9 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.niveau_different' => 'مستوى بعيد',
 			'ge.moteurs.raisons.niveau_inconnu' => 'المستوى غير معروف',
 			'ge.moteurs.raisons.etape_identique' => 'المرحلة نفسها من البرنامج',
-			'ge.moteurs.raisons.age_proche' => 'أعمار متقاربة',
 			_ => null,
 		} ?? switch (path) {
+			'ge.moteurs.raisons.age_proche' => 'أعمار متقاربة',
 			'ge.moteurs.raisons.age_different' => 'أعمار متباعدة',
 			'ge.moteurs.raisons.meme_langue' => 'لغة الدرس نفسها',
 			'ge.moteurs.raisons.langue_differente' => 'لغة الدرس مختلفة',
@@ -54024,6 +54043,8 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.fratrie_enseignant_inconnu' => 'معلّم الأخ أو الأخت غير معروف',
 			'ge.eleves.texte.reduire' => 'عرض أقل',
 			'ge.eleves.texte.toutLire' => 'قراءة الكل',
+			'ge.eleves.choisis' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ طالبًا مختارًا', one: 'طالب واحد مختار', two: 'طالبان مختاران', few: '⁨${n}⁩ طلاب مختارين', many: '⁨${n}⁩ طالبًا مختارًا', other: '⁨${n}⁩ طالبًا مختارًا', ), 
+			'ge.eleves.choisisPage' => ({required num n, required Object p}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ طالبًا مختارًا، منهم ⁨${p}⁩ في هذه الصفحة', one: 'طالب واحد مختار، منهم ⁨${p}⁩ في هذه الصفحة', two: 'طالبان مختاران، منهم ⁨${p}⁩ في هذه الصفحة', few: '⁨${n}⁩ طلاب مختارين، منهم ⁨${p}⁩ في هذه الصفحة', many: '⁨${n}⁩ طالبًا مختارًا، منهم ⁨${p}⁩ في هذه الصفحة', other: '⁨${n}⁩ طالبًا مختارًا، منهم ⁨${p}⁩ في هذه الصفحة', ), 
 			'ge.eleves.vuesListe.reessayer' => 'إعادة قراءة عروضي',
 			'ge.eleves.vuesListe.echecLecture' => 'تعذرت قراءة عروضك.',
 			'ge.eleves.vuesListe.echec' => ({required Object cause}) => 'لم يتغير العرض: ⁨${cause}⁩',
@@ -54033,6 +54054,7 @@ extension on TraductionsAr {
 			'ge.eleves.vuesListe.remplacee' => ({required Object nom}) => 'استُبدل العرض ⁨${nom}⁩.',
 			'ge.eleves.vuesListe.enregistree' => ({required Object nom}) => 'أُضيف العرض ⁨${nom}⁩.',
 			'ge.eleves.vuesListe.retirer' => ({required Object nom}) => 'إزالة العرض ⁨${nom}⁩',
+			'ge.eleves.vuesListe.retirerCourt' => 'إزالة',
 			'ge.eleves.vuesListe.ouvrir' => ({required Object nom}) => 'فتح العرض ⁨${nom}⁩',
 			'ge.eleves.vuesListe.enregistrer' => 'تسجيل هذا العرض',
 			'ge.eleves.vuesListe.nom' => 'اسم العرض',
@@ -54482,12 +54504,12 @@ extension on TraductionsAr {
 			'ge.familles.etat.demandeEnvoyee' => 'تم إرسال الطلب',
 			'ge.familles.etat.aCompleter' => 'للإكمال',
 			'ge.familles.etat.active' => 'نشطة',
+			_ => null,
+		} ?? switch (path) {
 			'ge.familles.etat.activeSignal' => 'نشطة مع إشارة',
 			'ge.familles.etat.partie' => 'غادرت',
 			'ge.familles.etat.refusee' => 'مرفوضة',
 			'ge.familles.etat.inscriptionInterrompue' => 'تسجيل متوقف',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => 'الطلاب: ⁨${n}⁩، في فصل: ⁨${actifs}⁩',
 			'ge.familles.elevesCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا طلاب', one: 'طالب واحد', two: 'طالبان', few: '⁨${n}⁩ طلاب', many: '⁨${n}⁩ طالبًا', other: '⁨${n}⁩ طالب', ), 
 			'ge.familles.enClasseCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا أحد في فصل', one: 'في فصل: ⁨${n}⁩', two: 'في فصل: ⁨${n}⁩', few: 'في فصل: ⁨${n}⁩', many: 'في فصل: ⁨${n}⁩', other: 'في فصل: ⁨${n}⁩', ), 
@@ -54996,12 +55018,12 @@ extension on TraductionsAr {
 			'chargementPraxis.lent' => 'الفتح يستغرق وقتًا أطول من المعتاد',
 			'chargementPraxis.miseAJourTitre' => 'تحديث التطبيق',
 			'chargementPraxis.scene' => 'Praxis أمام باب Rewayah',
+			_ => null,
+		} ?? switch (path) {
 			'chargementPraxis.ditLent' => 'أنا أتابع الأمر، شكرًا على صبركم.',
 			'chargementPraxis.ditMiseAJour' => 'بدأنا. اترك الأمر لي',
 			'chargementPraxis.miseAJourLente' => 'التحميل بطيء…',
 			'chargementPraxis.recharger' => 'إعادة التحميل',
-			_ => null,
-		} ?? switch (path) {
 			'guideCandidat.titre' => 'دليل المعلّم',
 			'guideCandidat.phrase' => 'اقرأه أولًا: المكافأة، وساعات العمل، وانتظار الفصل، وقواعدنا. نحو 15 دقيقة.',
 			'guideCandidat.lu' => 'مقروء',

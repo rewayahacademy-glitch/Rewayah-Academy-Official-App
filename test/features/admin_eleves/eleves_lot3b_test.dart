@@ -92,6 +92,10 @@ class _Monte {
   final FauxPlacement placement;
 }
 
+/// Un nom de vue de 60 signes, le plafond du serveur (fictif).
+const String _nomLong =
+    'Sans classe depuis l’automne, famille à rappeler vendredi 18';
+
 Future<_Monte> _monter(
   WidgetTester tester, {
   double largeur = 1440,
@@ -178,6 +182,8 @@ void main() {
       final _Monte m = await _monter(tester);
       await _cocher(tester, 'e0');
       await _cocher(tester, 'e2');
+      // La barre nomme ce que la page choisit : des eleves.
+      expect(find.text(e.choisis(n: 2)), findsOneWidget);
       final int lectures = m.eleves.appels.length;
       await tester.tap(find.byKey(ElevesPage.cleRelancer));
       await laisser(tester);
@@ -370,6 +376,53 @@ void main() {
       expect(find.text(e.vuesListe.vide), findsOneWidget);
     });
 
+    // Verificateur de #954 : un nom de 60 signes (le plafond du serveur) se
+    // lit sur toute la largeur, « Retirer » ne le repete pas, rien ne deborde.
+    for (final double largeur in <double>[320, 390, 1440]) {
+      testWidgets('un nom de 60 signes a ${largeur.toInt()} : lisible, '
+          'aucun debordement', (tester) async {
+        const String nom = _nomLong;
+        expect(nom.length, 60);
+        final _Monte m = await _monter(
+          tester,
+          largeur: largeur,
+          hauteur: largeur < 600 ? 844 : 900,
+        );
+        await m.eleves.enregistrerVue(nom, <String, Object?>{
+          'vue': 'a_placer',
+          'tri': 'nom',
+          'filtre': <String, Object?>{},
+        });
+        await tester.ensureVisible(find.byKey(ElevesPage.cleMesVues));
+        await laisser(tester);
+        await tester.tap(find.byKey(ElevesPage.cleMesVues));
+        await laisser(tester);
+        expect(tester.takeException(), isNull);
+        final Finder lien = find.text(nom);
+        expect(lien, findsOneWidget);
+        // Le nom prend la largeur de la ligne, jamais une lettre par ligne.
+        expect(tester.getSize(lien).width, greaterThan(160));
+        final Finder retirer = find.byKey(
+          FeuilleVuesEleves.cleRetirer('vue-1'),
+        );
+        expect(
+          find.descendant(
+            of: retirer,
+            matching: find.text(e.vuesListe.retirerCourt),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: retirer, matching: find.textContaining(nom)),
+          findsNothing,
+        );
+        expect(
+          find.bySemanticsLabel(e.vuesListe.retirer(nom: nom)),
+          findsOneWidget,
+        );
+      });
+    }
+
     test('un filtre se relit tel qu’il a ete ecrit', () {
       const FiltreEleves f = FiltreEleves(
         mineur: true,
@@ -491,10 +544,7 @@ void main() {
         await laisser(tester);
         await tester.tap(find.byKey(ElevesPage.cleMesVues));
         await laisser(tester);
-        await tester.enterText(
-          find.byKey(FeuilleVuesEleves.cleNom),
-          'Sans classe, Leila',
-        );
+        await tester.enterText(find.byKey(FeuilleVuesEleves.cleNom), _nomLong);
         await tester.tap(find.byKey(FeuilleVuesEleves.cleEnregistrer));
         await laisser(tester);
         debugPrint(

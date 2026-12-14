@@ -31521,6 +31521,9 @@ class Traductions$ge$codes$fr {
 	/// fr: 'Ce créneau n'a plus de place : choisissez-en un autre.'
 	String get creneau_complet => 'Ce créneau n\'a plus de place : choisissez-en un autre.';
 
+	/// fr: 'Aucun créneau n’est ouvert pour cet élève dans la vitrine : rien n’a été envoyé à la famille.'
+	String get aucun_horaire_ouvert => 'Aucun créneau n’est ouvert pour cet élève dans la vitrine : rien n’a été envoyé à la famille.';
+
 	/// fr: 'La famille n'a aucun compte à prévenir. Écrivez-lui depuis le dossier de l'élève.'
 	String get famille_injoignable => 'La famille n\'a aucun compte à prévenir. Écrivez-lui depuis le dossier de l\'élève.';
 
@@ -32098,6 +32101,19 @@ class Traductions$ge$eleves$fr {
 
 	// Translations
 	late final Traductions$ge$eleves$texte$fr texte = Traductions$ge$eleves$texte$fr.internal(_root);
+
+	/// fr: '(one) {{n} élève choisi} (other) {{n} élèves choisis}'
+	String choisis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} élève choisi',
+		other: '${n} élèves choisis',
+	);
+
+	/// fr: '(one) {{n} élève choisi, dont {p} sur cette page} (other) {{n} élèves choisis, dont {p} sur cette page}'
+	String choisisPage({required num n, required Object p}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} élève choisi, dont ${p} sur cette page',
+		other: '${n} élèves choisis, dont ${p} sur cette page',
+	);
+
 	late final Traductions$ge$eleves$vuesListe$fr vuesListe = Traductions$ge$eleves$vuesListe$fr.internal(_root);
 	late final Traductions$ge$eleves$relance$fr relance = Traductions$ge$eleves$relance$fr.internal(_root);
 	late final Traductions$ge$eleves$volet$fr volet = Traductions$ge$eleves$volet$fr.internal(_root);
@@ -59171,6 +59187,9 @@ class Traductions$ge$eleves$vuesListe$fr {
 
 	/// fr: 'Retirer la vue {nom}'
 	String retirer({required Object nom}) => 'Retirer la vue ${nom}';
+
+	/// fr: 'Retirer'
+	String get retirerCourt => 'Retirer';
 
 	/// fr: 'Ouvrir la vue {nom}'
 	String ouvrir({required Object nom}) => 'Ouvrir la vue ${nom}';
@@ -87996,6 +88015,7 @@ extension on Traductions {
 			'ge.codes.creneau_identique' => 'C\'est le créneau que la famille a déjà demandé : choisissez-en un autre.',
 			'ge.codes.aucun_enseignant' => 'Aucun enseignant n\'est libre sur ce créneau : choisissez-en un autre.',
 			'ge.codes.creneau_complet' => 'Ce créneau n\'a plus de place : choisissez-en un autre.',
+			'ge.codes.aucun_horaire_ouvert' => 'Aucun créneau n’est ouvert pour cet élève dans la vitrine : rien n’a été envoyé à la famille.',
 			'ge.codes.famille_injoignable' => 'La famille n\'a aucun compte à prévenir. Écrivez-lui depuis le dossier de l\'élève.',
 			'ge.codes.creneaux_differents' => 'Ces demandes ne sont pas sur le même créneau : rechargez la liste.',
 			'ge.codes.trop_de_demandes' => 'Une classe réunit au plus 6 demandes : retirez-en.',
@@ -88329,9 +88349,9 @@ extension on Traductions {
 			'ge.moteurs.raisons.niveau_different' => 'Niveau éloigné',
 			'ge.moteurs.raisons.niveau_inconnu' => 'Le niveau n\'est pas connu',
 			'ge.moteurs.raisons.etape_identique' => 'Même étape du programme',
-			'ge.moteurs.raisons.age_proche' => 'Âges proches',
 			_ => null,
 		} ?? switch (path) {
+			'ge.moteurs.raisons.age_proche' => 'Âges proches',
 			'ge.moteurs.raisons.age_different' => 'Âges éloignés',
 			'ge.moteurs.raisons.meme_langue' => 'Même langue de cours',
 			'ge.moteurs.raisons.langue_differente' => 'Langue de cours différente',
@@ -88382,6 +88402,8 @@ extension on Traductions {
 			'ge.moteurs.raisons.fratrie_enseignant_inconnu' => 'L\'enseignant de la fratrie n\'est pas connu',
 			'ge.eleves.texte.reduire' => 'Réduire',
 			'ge.eleves.texte.toutLire' => 'Tout lire',
+			'ge.eleves.choisis' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} élève choisi', other: '${n} élèves choisis', ), 
+			'ge.eleves.choisisPage' => ({required num n, required Object p}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} élève choisi, dont ${p} sur cette page', other: '${n} élèves choisis, dont ${p} sur cette page', ), 
 			'ge.eleves.vuesListe.reessayer' => 'Relire mes vues',
 			'ge.eleves.vuesListe.echecLecture' => 'Vos vues n’ont pas pu être lues.',
 			'ge.eleves.vuesListe.echec' => ({required Object cause}) => 'La vue n’a pas changé : ${cause}',
@@ -88391,6 +88413,7 @@ extension on Traductions {
 			'ge.eleves.vuesListe.remplacee' => ({required Object nom}) => 'Vue « ${nom} » remplacée.',
 			'ge.eleves.vuesListe.enregistree' => ({required Object nom}) => 'Vue « ${nom} » enregistrée.',
 			'ge.eleves.vuesListe.retirer' => ({required Object nom}) => 'Retirer la vue ${nom}',
+			'ge.eleves.vuesListe.retirerCourt' => 'Retirer',
 			'ge.eleves.vuesListe.ouvrir' => ({required Object nom}) => 'Ouvrir la vue ${nom}',
 			'ge.eleves.vuesListe.enregistrer' => 'Enregistrer cette vue',
 			'ge.eleves.vuesListe.nom' => 'Nom de la vue',
@@ -88840,12 +88863,12 @@ extension on Traductions {
 			'ge.familles.etat.demandeEnvoyee' => 'Demande envoyée',
 			'ge.familles.etat.aCompleter' => 'À compléter',
 			'ge.familles.etat.active' => 'Active',
+			_ => null,
+		} ?? switch (path) {
 			'ge.familles.etat.activeSignal' => 'Active avec un signal',
 			'ge.familles.etat.partie' => 'Partie',
 			'ge.familles.etat.refusee' => 'Refusée',
 			'ge.familles.etat.inscriptionInterrompue' => 'Inscription interrompue',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => '${n} élèves, ${actifs} en classe',
 			'ge.familles.elevesCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun élève', one: '${n} élève', other: '${n} élèves', ), 
 			'ge.familles.enClasseCompte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'aucun en classe', one: '${n} en classe', other: '${n} en classe', ), 
@@ -89354,12 +89377,12 @@ extension on Traductions {
 			'chargementPraxis.lent' => 'Ouverture plus longue que d\'habitude',
 			'chargementPraxis.miseAJourTitre' => 'Mise à jour de l\'application',
 			'chargementPraxis.scene' => 'Praxis devant la porte de Rewayah',
+			_ => null,
+		} ?? switch (path) {
 			'chargementPraxis.ditLent' => 'Je m\'en occupe, merci de patienter.',
 			'chargementPraxis.ditMiseAJour' => 'C\'est parti. Je m\'en occupe.',
 			'chargementPraxis.miseAJourLente' => 'Le chargement est lent…',
 			'chargementPraxis.recharger' => 'Recharger',
-			_ => null,
-		} ?? switch (path) {
 			'guideCandidat.titre' => 'Le guide de l\'enseignant',
 			'guideCandidat.phrase' => 'À lire en premier : la paie, les heures, l\'attente d\'une classe et nos règles. Environ 15 minutes.',
 			'guideCandidat.lu' => 'Lu',

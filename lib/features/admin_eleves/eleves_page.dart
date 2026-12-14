@@ -1032,6 +1032,9 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         }
       }
     }
+    final int surLaPage = lignes
+        .where((LigneEleve e) => _choisis.containsKey(e.id))
+        .length;
     final Widget commandes = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -1040,9 +1043,11 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
             cleBarre: ElevesPage.cleBarreSelection,
             cleSupprimer: ElevesPage.cleSupprimerSelection,
             nombre: _choisis.length,
-            surLaPage: lignes
-                .where((LigneEleve e) => _choisis.containsKey(e.id))
-                .length,
+            surLaPage: surLaPage,
+            // Verificateur de #954 : la page Eleves choisit des eleves.
+            titre: surLaPage == _choisis.length
+                ? t.ge.eleves.choisis(n: _choisis.length)
+                : t.ge.eleves.choisisPage(n: _choisis.length, p: '$surLaPage'),
             enCours: _suppressionEnCours,
             onRelacher: () => setState(_choisis.clear),
             onSupprimer: () => unawaited(_supprimerSelection(requete)),
@@ -1701,9 +1706,14 @@ class _FeuilleVuesElevesState extends ConsumerState<FeuilleVuesEleves> {
                         ),
                       ),
                       Ecart.hSm,
+                      // Verificateur de #954 : le lien ne redit pas le nom
+                      // (un nom de 60 signes debordait ; a 320 px le nom
+                      // s'ecrivait une lettre par ligne) ; le lecteur d'ecran
+                      // l'entend dans le libelle semantique.
                       LienFleche(
                         key: FeuilleVuesEleves.cleRetirer(v.id),
-                        libelle: k.retirer(nom: v.nom),
+                        libelle: k.retirerCourt,
+                        libelleSemantique: k.retirer(nom: v.nom),
                         fleche: false,
                         onPress: () => unawaited(_retirer(v)),
                       ),
