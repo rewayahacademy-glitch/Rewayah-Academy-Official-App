@@ -1,0 +1,17 @@
+WHATSAPP-BUSINESS, capture R3 (14/12/2026)
+
+Directeur (14/12/2026) : « j'ai 3 comptes sur mon mobile […] j'ai cliqué par erreur sur mon compte personnel et tous
+les contacts de l'app s'ouvrent là dessus » ; le compte de l'académie est dans WhatsApp Business (la copie).
+
+Rendu : test de widgets, polices du dépôt, densité 1, numéro fictif (+33612345678).
+  CAPTURE_DIR=docs/current/captures/E2E/whatsapp-business flutter test test/features/whatsapp_famille_test.dart
+
+direction_whatsapp_fr_1440.png : la ligne WhatsApp de la direction ; son aspect ne change pas. Ce lot change
+seulement le lien Android : il vise le paquet WhatsApp Business (com.whatsapp.w4b), wa.me en repli s'il manque.
+
+NE MONTRE PAS, ET NE PEUT PAS FAIRE : choisir entre deux copies de WhatsApp Business (double messagerie). Android
+ne les distingue pas par le lien ; c'est lui qui demande. La preuve se fait sur le téléphone du directeur.
+
+Ajout (14/12/2026, directeur : « sur ordinateur je ne peux plus utiliser WhatsApp car je n'ai pas l'app de bureau,
+juste le Web ? ») : sur ordinateur, le bouton ouvre WhatsApp Web directement sur la conversation
+(https://web.whatsapp.com/send?phone=<chiffres>), sans la page intermédiaire de wa.me. iOS : wa.me, inchangé.
