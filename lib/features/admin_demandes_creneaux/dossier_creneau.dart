@@ -454,9 +454,14 @@ class _CarteEnseignants extends ConsumerWidget {
     return e.titrePublic ?? t.cy.dossier.enseignantMasque;
   }
 
-  /// Le genre de l'enseignant, quand il est connu : celui que rend le
-  /// serveur, sinon celui qu'impose le creneau (une classe de femmes sans
-  /// blocage de genre n'a que des enseignantes possibles). Inconnu : nul.
+  /// Le genre de l'enseignant, quand il est connu. Le moteur du lot 1-B
+  /// (`enseignants_conseilles`, migration `20261213351000`) ne rend aujourd'hui
+  /// aucun champ `genre` : [EnseignantPossible.genre] reste nul et ne sert que
+  /// si un serveur le rend un jour. Le genre est donc deduit : en mode
+  /// creation, le moteur pose un blocage `genre_*` sur tout enseignant dont le
+  /// genre ne convient pas a la classe ; sans ce blocage, une classe de femmes
+  /// n'a que des enseignantes possibles (« female »), une classe d'hommes que
+  /// des enseignants. Un blocage de genre, ou une classe mixte : nul.
   static bool? _femme(EnseignantPossible e, String? genreClasse) {
     switch (e.genre) {
       case 'female':

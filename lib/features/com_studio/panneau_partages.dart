@@ -97,6 +97,7 @@ class PanneauPartages extends StatelessWidget {
     required this.onOuvrir,
     super.key,
     this.retour,
+    this.numeroRetour = 0,
     this.onReessayerPartages,
     this.horsLigne = false,
   });
@@ -121,7 +122,14 @@ class PanneauPartages extends StatelessWidget {
   final ValueChanged<String> onOuvrir;
 
   /// Le retour de la derniere action « Enregistrer » ; `null` si aucun.
-  final String? retour;
+  ///
+  /// La nature voyage avec la phrase : « non confirme » est un echec, jamais
+  /// montre avec la coche d'une reussite.
+  final RetourAvis? retour;
+
+  /// Le numero du retour : un meme message redit (deux echecs de suite) est
+  /// remontre, le retour etant recree.
+  final int numeroRetour;
 
   /// Relance la lecture des partages.
   final VoidCallback? onReessayerPartages;
@@ -168,13 +176,16 @@ class PanneauPartages extends StatelessWidget {
     final p = t.com.studio.panneau;
     final ResumeCanal r = canal.resume;
     final ObjetLie objetCanal = r.objet(destinationCanal);
-    final String? retour = this.retour;
+    final RetourAvis? retour = this.retour;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (retour != null) ...<Widget>[
-          LocalFeedback(message: retour, nature: NatureAvis.reussite),
+          LocalFeedback.de(
+            retour,
+            key: ValueKey<String>('studio-retour-$numeroRetour'),
+          ),
           Ecart.vLg,
         ],
         GroupeReglages(

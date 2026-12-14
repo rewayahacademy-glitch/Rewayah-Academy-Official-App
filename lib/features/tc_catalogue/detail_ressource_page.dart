@@ -51,7 +51,7 @@ class DetailRessourcePage extends ConsumerStatefulWidget {
 
 class _DetailEtat extends ConsumerState<DetailRessourcePage> {
   String? _message;
-  NatureAvis _nature = NatureAvis.reussite;
+  NatureAvis _nature = NatureAvis.information;
   bool _enCours = false;
 
   @override
@@ -119,7 +119,12 @@ class _DetailEtat extends ConsumerState<DetailRessourcePage> {
   }
 
   Future<void> _telecharger() async {
-    setState(() => _enCours = true);
+    // Le message precedent part au debut du geste : un second echec
+    // identique se redit (le retour ne rejoue que sur un message qui change).
+    setState(() {
+      _enCours = true;
+      _message = null;
+    });
     try {
       await ref
           .read(portEtatOfflineProvider)
@@ -154,7 +159,10 @@ class _DetailEtat extends ConsumerState<DetailRessourcePage> {
     final DownloadAsset? asset = detail.artefactPdf;
     if (asset == null) return;
 
-    setState(() => _enCours = true);
+    setState(() {
+      _enCours = true;
+      _message = null;
+    });
     try {
       final List<int>? octets = await ref
           .read(lecteurArtefactProvider)

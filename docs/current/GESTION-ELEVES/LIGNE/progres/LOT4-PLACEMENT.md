@@ -82,8 +82,9 @@ créneau montre ses élèves, ses enseignants possibles, ce qui manque (4/5) ; l
    sont classés : échecs (annonces de classe, cloche : lecture, fermeture, « voir plus », fiche de séance, cahier,
    point de séance, enseignants, politique KYC) ; mixtes par nature (aperçu familial, partage de classe et ses
    feuilles, pause de classe, ressource, notifications push, comptes, accès des agents, profil enseignant,
-   candidatures, inscriptions) ; information neutre (mention de la démonstration, taille du mushaf, créneau
-   d'entretien périmé, retours de la salle) ; réussites (le reste).
+   candidatures, inscriptions et dossier d'inscription, Studio « Enregistrer » : depuis la troisième vérification,
+   voir le point 5) ; information neutre (mention de la démonstration, taille du mushaf, créneau d'entretien
+   périmé, retours de la salle) ; réussites (le reste).
 2. **Un avis qui reste part avec son écran** : un échec ou un message persistant est retiré quand son `LocalFeedback`
    disparaît (dispose), pas seulement quand le message repasse à `null` (cahier `if (_echecEnvoi)`, enseignants
    `if (echecLigne != null)`). Une réussite garde ses six secondes. La mention « Données fictives, aucun envoi. » de la
@@ -95,6 +96,22 @@ créneau montre ses élèves, ses enseignants possibles, ce qui manque (4/5) ; l
    quand le genre est connu : celui du compte s'il est rendu (`genre`), sinon celui qu'impose un créneau de femmes ou
    de filles sans blocage de genre (`cy.dossier.dossiersFemme`). Le moteur ne rend pas encore le genre : pour une
    classe sans genre, la forme reste au masculin. Données de test : le créneau c1 compte 3 familles partout.
+5. **Troisième vérification (14/12) : trois écrans montraient encore un échec avec la coche.** Corrigé à la racine,
+   la nature voyage avec la phrase depuis celui qui sait ce que le serveur a rendu (`RetourAvis`) :
+   * Studio « Enregistrer » : « non confirmé » est un échec, « ajouté » ou « retiré » une réussite
+     (`studio_page.dart`, `panneau_partages.dart`) ;
+   * Inscriptions, liste : `onFait` des panneaux groupés rend `RetourAvis` ; placer : `fait` réussite, `aucun_place`
+     et `fait_partiel` (au moins un refus) échec ; écrire : un seul envoi non fait suffit pour un échec
+     (`panneaux_groupes.dart`, `panneau_ecrire_groupe.dart`, `inscriptions_page.dart`, qui ne fixe plus de nature) ;
+   * Dossier d'inscription : la décision prise ailleurs (`dejaTraitee`) et l'acceptation ou le placement partiels
+     sont des échecs ; les gestes accomplis des réussites (`panneau_decision.dart`, `dossier_inscription_page.dart`) ;
+   * en plus, trouvés par recherche : le rapport d'un lot de candidatures ou d'enseignants (« N candidatures
+     traitées ») n'est une réussite que si le serveur n'a rien refusé et a traité au moins une ligne ; un lot rejoué
+     est une information (`natureRapportLot`, `selection_lot.dart`, `candidatures_page.dart`, `enseignants_page.dart`).
+   Un même message redit (deux échecs identiques de suite) se remontre : le retour est recréé (clé numérotée) dans
+   le Studio, la liste et le dossier d'inscription ; la fiche d'une ressource efface son message au début de chaque
+   geste. Tests : un par écran sous la couche des avis (`attendreAvisEchec`), qui échoue si l'échec repasse en
+   réussite (vérifié en remettant la nature à `reussite` : les cinq tests tombent), et un test de `natureRapportLot`.
 
 ## Ce qui est fait (présent dans le code, testé localement)
 

@@ -440,7 +440,7 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
     _relire();
     setState(() {
       retourLigne = _selection.apresRapport(rapport);
-      natureRetourLigne = NatureAvis.reussite;
+      natureRetourLigne = natureRapportLot(rapport);
     });
   }
 

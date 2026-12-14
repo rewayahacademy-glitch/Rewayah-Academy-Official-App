@@ -58,7 +58,12 @@ class _EtatDossierInscription extends ConsumerState<DossierInscriptionPage> {
   /// La largeur de la colonne de decision, a deux colonnes.
   static const double _largeurDecision = 400;
 
-  String? _retour;
+  /// Le retour du dernier geste et sa nature, venue du panneau selon ce que
+  /// le serveur a rendu.
+  RetourAvis? _retour;
+
+  /// Le numero du dernier retour : un meme message redit est remontre.
+  int _numeroRetour = 0;
 
   CleDossier get _cle => (
     reference: widget.reference,
@@ -86,8 +91,11 @@ class _EtatDossierInscription extends ConsumerState<DossierInscriptionPage> {
     );
   }
 
-  void _apresGeste(String phrase) {
-    setState(() => _retour = phrase);
+  void _apresGeste(RetourAvis retour) {
+    setState(() {
+      _numeroRetour++;
+      _retour = retour;
+    });
     relireInscriptions(ref);
   }
 
@@ -144,7 +152,10 @@ class _EtatDossierInscription extends ConsumerState<DossierInscriptionPage> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            LocalFeedback(message: _retour, nature: NatureAvis.reussite),
+            LocalFeedback.de(
+              _retour,
+              key: ValueKey<String>('dossier-retour-$_numeroRetour'),
+            ),
             if (d.rang != null) ...<Widget>[
               Align(
                 alignment: AlignmentDirectional.centerStart,

@@ -162,6 +162,16 @@ class SelectionLot<L> {
   }
 }
 
+/// La nature de la phrase de [SelectionLot.apresRapport], lue dans le
+/// rapport du serveur : un lot rejoue n'a rien ecrit (information) ; un lot
+/// ou le serveur a refuse au moins une ligne, ou qui n'a rien traite, est un
+/// echec, jamais une coche ; sinon une reussite.
+NatureAvis natureRapportLot(RapportLot rapport) {
+  if (rapport.rejoue) return NatureAvis.information;
+  if (rapport.refusees > 0 || rapport.reussies == 0) return NatureAvis.echec;
+  return NatureAvis.reussite;
+}
+
 /// « Selectionner les N resultats » : le serveur rend le nombre exact et les
 /// identifiants du filtre en cours, dans l'ordre de la liste. Une lecture sans
 /// effet : la selection ne change qu'a la reponse ; un echec le dit et laisse

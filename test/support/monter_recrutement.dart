@@ -34,6 +34,7 @@ Future<void> monterRecrutement(
   TextDirection? direction,
   String? depart,
   ThemeMode themeMode = ThemeMode.light,
+  bool avis = false,
 }) async {
   tester.view.physicalSize = Size(largeur, hauteur);
   tester.view.devicePixelRatio = 1;
@@ -44,6 +45,7 @@ Future<void> monterRecrutement(
       echelle: echelle,
       direction: direction,
       themeMode: themeMode,
+      avis: avis,
       routes: <RouteBase>[
         GoRoute(
           path: chemin,

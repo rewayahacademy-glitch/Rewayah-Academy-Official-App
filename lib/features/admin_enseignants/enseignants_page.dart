@@ -398,7 +398,7 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
     _relire();
     setState(() {
       retourLigne = _selection.apresRapport(rapport, toutRelacher: true);
-      natureRetourLigne = NatureAvis.reussite;
+      natureRetourLigne = natureRapportLot(rapport);
     });
   }
 

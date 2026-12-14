@@ -39,6 +39,7 @@ import '../../support/demo/communications/com_studio_demo.dart';
 import '../../support/echec_bulle.dart';
 import '../../support/envoi_fil.dart';
 import '../../support/garde_interface.dart';
+import '../../support/harnais.dart' show attendreAvisEchec;
 import 'support_studio.dart';
 
 const Size _mobile = Size(390, 844);
@@ -1017,6 +1018,27 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('LOT 4 : sous la couche des avis, l enregistrement non '
+        'confirme est un echec (icone d echec, jamais une coche)', (
+      WidgetTester tester,
+    ) async {
+      await monterStudio(
+        tester,
+        port: portDemo(),
+        enregistres: _EnregistresQuiEchouent(),
+        depart: Routes.canalStudioPour('admissions'),
+        avis: true,
+      );
+      final ObjetLie objet = ObjetLie(
+        type: TypeObjetLie.canal,
+        id: 'admissions',
+        libelle: 'Admissions',
+      );
+      await tester.tap(find.byKey(PanneauPartages.cleEnregistrer(objet)));
+      await tester.pumpAndSettle();
+      attendreAvisEchec(tester, t.com.studio.enregistrer.nonConfirme);
     });
   });
 
