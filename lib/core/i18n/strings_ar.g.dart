@@ -55031,6 +55031,8 @@ extension on TraductionsAr {
 			'ge.comptes.gestes.k7.cote' => 'يحتفظ الشخص بحساب وليّ الأمر وصار له ملف طالب. يُبلَّغ داخل التطبيق.',
 			'ge.comptes.gestes.double.titre' => 'ملف مكرر',
 			'ge.comptes.gestes.double.menu' => 'ملف مكرر…',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.gestes.double.phrase' => 'لشخص واحد سُجّل مرتين في العائلة: اختاروا الملف الذي يبقى. يُزال الآخر، وتُلغى فواتيره غير المدفوعة، ويبقى سجله.',
 			'ge.comptes.gestes.double.cote' => 'يُبلَّغ صاحب حساب العائلة داخل التطبيق. يمكن استعادة الملف المُزال.',
 			'ge.comptes.gestes.retablirDouble.titre' => 'استعادة الملف المُزال',
@@ -55038,8 +55040,6 @@ extension on TraductionsAr {
 			'ge.comptes.gestes.retablirDouble.cote' => 'يُبلَّغ صاحب حساب العائلة داخل التطبيق.',
 			'ge.comptes.champs.prenom' => 'الاسم',
 			'ge.comptes.champs.nom' => 'اللقب',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.champs.genre' => 'الجنس',
 			'ge.comptes.champs.femme' => 'أنثى',
 			'ge.comptes.champs.homme' => 'ذكر',
@@ -55050,8 +55050,6 @@ extension on TraductionsAr {
 			'ge.comptes.champs.type' => 'النوع',
 			'ge.comptes.champs.enfant' => 'طفل',
 			'ge.comptes.champs.adulte' => 'بالغ',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.champs.preuve' => 'ما تحقّقتم منه',
 			'ge.comptes.champs.preuveAide' => 'اكتبوا ما تحقّقتم منه، وليس رقم وثيقة.',
 			'ge.comptes.champs.laisserVide' => 'اتركوا فارغًا ما لا يتغيّر.',
@@ -55547,6 +55545,8 @@ extension on TraductionsAr {
 			'cy.detail.recueCle' => 'تاريخ الوصول',
 			'cy.detail.aLaMinute' => 'هذا الموعد محدّد بالدقيقة: لا يُجمع بعدُ مع طلبات أخرى. لفتح فصل مع أسر أخرى، اقترح موعدًا على رأس الساعة.',
 			'cy.detail.proposition' => 'الموعد المقترح على الأسرة',
+			_ => null,
+		} ?? switch (path) {
 			'cy.detail.sansGroupe' => 'لا يوجد طلب آخر على هذا الموعد حتى الآن.',
 			'cy.detail.uneFamille' => 'أسرة واحدة فقط طلبت هذا الموعد: ينتظر الفصل أسرة أخرى قبل أن يُفتح.',
 			'cy.detail.familles' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ أسرة', one: 'أسرة واحدة', two: 'أسرتان', few: '⁨${n}⁩ أسر', many: '⁨${n}⁩ أسرةً', other: '⁨${n}⁩ أسرة', ), 
@@ -55554,8 +55554,6 @@ extension on TraductionsAr {
 			'cy.detail.creerPossible' => 'لهذا الموعد طلبات كافية من عدة أسر: يمكن فتح الفصل.',
 			'cy.detail.cetteDemande' => ({required Object prenom}) => '⁨${prenom}⁩، هذا الطلب',
 			'cy.detail.hist.envoyee' => 'أرسلت الأسرة الطلب',
-			_ => null,
-		} ?? switch (path) {
 			'cy.detail.hist.prendreEnCharge' => 'التكفّل بالطلب',
 			'cy.detail.hist.contreProposer' => 'اقتُرح موعد آخر',
 			'cy.detail.hist.reponse' => 'رد الأسرة',
@@ -55566,8 +55564,6 @@ extension on TraductionsAr {
 			'cy.detail.hist.autre' => 'إجراء مسجّل',
 			'cy.detail.histPar' => ({required Object par}) => 'بواسطة ⁨${par}⁩',
 			'cy.detail.histAgent' => 'بواسطة وكيل',
-			_ => null,
-		} ?? switch (path) {
 			'cy.detail.aucunGeste' => 'لا يوجد إجراء ممكن على هذا الطلب حاليًا.',
 			'cy.detail.inconnu' => 'نتيجة غير معروفة: لم يتأكد التكفّل بعد. «تحقق من الطلب» يعيد قراءة حالته.',
 			'cy.detail.verifier' => 'تحقق من الطلب',
@@ -56063,6 +56059,8 @@ extension on TraductionsAr {
 			'fichePartage.feuille.classe' => 'الفصل',
 			'fichePartage.feuille.niveau' => 'المستوى',
 			'fichePartage.feuille.niveauInconnu' => 'لم يُقيَّم بعد',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.feuille.presence.titre' => 'الحضور',
 			'fichePartage.feuille.presence.resume' => ({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(suivies, zero: 'لم تُحضَر أي حصة من ⁨${total}⁩', one: 'حصة واحدة من ⁨${total}⁩', two: 'حصتان من ⁨${total}⁩', few: '⁨${suivies}⁩ حصص من ⁨${total}⁩', many: '⁨${suivies}⁩ حصة من ⁨${total}⁩', other: '⁨${suivies}⁩ حصة من ⁨${total}⁩', ), 
 			'fichePartage.feuille.presence.aucune' => 'لا حصص حتى الآن.',
@@ -56070,8 +56068,6 @@ extension on TraductionsAr {
 			'fichePartage.feuille.presence.etat' => 'الحضور',
 			'fichePartage.feuille.presence.presentMasculin' => 'حاضر',
 			'fichePartage.feuille.presence.presentFeminin' => 'حاضرة',
-			_ => null,
-		} ?? switch (path) {
 			'fichePartage.feuille.presence.presentNeutre' => 'حضور',
 			'fichePartage.feuille.presence.enRetardMasculin' => 'متأخر',
 			'fichePartage.feuille.presence.enRetardFeminin' => 'متأخرة',
@@ -56082,8 +56078,6 @@ extension on TraductionsAr {
 			'fichePartage.feuille.presence.excusee' => 'غياب بعذر',
 			'fichePartage.feuille.paiement.titre' => 'دفعة الشهر',
 			'fichePartage.feuille.paiement.regle' => 'مدفوعة',
-			_ => null,
-		} ?? switch (path) {
 			'fichePartage.feuille.paiement.aRegler' => 'مستحقة',
 			'fichePartage.feuille.paiement.enRetard' => 'متأخرة',
 			'fichePartage.feuille.mot' => 'كلمة المعلم',

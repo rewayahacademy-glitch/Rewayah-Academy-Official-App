@@ -89777,6 +89777,8 @@ extension on Traductions {
 			'ge.comptes.gestes.k7.cote' => 'La personne garde son compte de tuteur et a désormais un profil d\'élève. Elle est prévenue dans l\'application.',
 			'ge.comptes.gestes.double.titre' => 'Profil en double',
 			'ge.comptes.gestes.double.menu' => 'Profil en double…',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.gestes.double.phrase' => 'Pour une même personne inscrite deux fois dans la famille : choisissez le profil à garder. L\'autre est retiré, ses factures non payées sont annulées, et son historique est gardé.',
 			'ge.comptes.gestes.double.cote' => 'Le titulaire de la famille est prévenu dans l\'application. Le profil retiré peut être rétabli.',
 			'ge.comptes.gestes.retablirDouble.titre' => 'Rétablir le profil retiré',
@@ -89784,8 +89786,6 @@ extension on Traductions {
 			'ge.comptes.gestes.retablirDouble.cote' => 'Le titulaire de la famille est prévenu dans l\'application.',
 			'ge.comptes.champs.prenom' => 'Prénom',
 			'ge.comptes.champs.nom' => 'Nom',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.champs.genre' => 'Genre',
 			'ge.comptes.champs.femme' => 'Féminin',
 			'ge.comptes.champs.homme' => 'Masculin',
@@ -89796,8 +89796,6 @@ extension on Traductions {
 			'ge.comptes.champs.type' => 'Type',
 			'ge.comptes.champs.enfant' => 'Enfant',
 			'ge.comptes.champs.adulte' => 'Adulte',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.champs.preuve' => 'Ce que vous avez vérifié',
 			'ge.comptes.champs.preuveAide' => 'Écrivez ce que vous avez vérifié, jamais un numéro de document.',
 			'ge.comptes.champs.laisserVide' => 'Laissez vide ce qui ne change pas.',
@@ -90293,6 +90291,8 @@ extension on Traductions {
 			'cy.detail.recueCle' => 'Reçue',
 			'cy.detail.aLaMinute' => 'Ce créneau tombe à la minute : il n\'entre encore dans aucun regroupement. Pour ouvrir une classe avec d\'autres familles, proposez un créneau à l\'heure pile.',
 			'cy.detail.proposition' => 'Créneau proposé à la famille',
+			_ => null,
+		} ?? switch (path) {
 			'cy.detail.sansGroupe' => 'Aucune autre demande sur ce créneau pour l\'instant.',
 			'cy.detail.uneFamille' => 'Une seule famille a demandé ce créneau : la classe attend une autre famille avant de pouvoir ouvrir.',
 			'cy.detail.familles' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} famille', other: '${n} familles', ), 
@@ -90300,8 +90300,6 @@ extension on Traductions {
 			'cy.detail.creerPossible' => 'Ce créneau a assez de demandes, de plusieurs familles : la classe peut ouvrir.',
 			'cy.detail.cetteDemande' => ({required Object prenom}) => '${prenom}, cette demande',
 			'cy.detail.hist.envoyee' => 'Demande envoyée par la famille',
-			_ => null,
-		} ?? switch (path) {
 			'cy.detail.hist.prendreEnCharge' => 'Prise en charge',
 			'cy.detail.hist.contreProposer' => 'Autre créneau proposé',
 			'cy.detail.hist.reponse' => 'Réponse de la famille',
@@ -90312,8 +90310,6 @@ extension on Traductions {
 			'cy.detail.hist.autre' => 'Geste enregistré',
 			'cy.detail.histPar' => ({required Object par}) => 'par ${par}',
 			'cy.detail.histAgent' => 'par un agent',
-			_ => null,
-		} ?? switch (path) {
 			'cy.detail.aucunGeste' => 'Aucun geste n\'est possible sur cette demande pour l\'instant.',
 			'cy.detail.inconnu' => 'Résultat inconnu : la prise en charge n\'est pas encore confirmée. « Vérifier la demande » relit son état.',
 			'cy.detail.verifier' => 'Vérifier la demande',
@@ -90809,6 +90805,8 @@ extension on Traductions {
 			'fichePartage.feuille.classe' => 'Classe',
 			'fichePartage.feuille.niveau' => 'Niveau',
 			'fichePartage.feuille.niveauInconnu' => 'Pas encore évalué',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.feuille.presence.titre' => 'Présence',
 			'fichePartage.feuille.presence.resume' => ({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(suivies, one: '${suivies} séance suivie sur ${total}', other: '${suivies} séances suivies sur ${total}', ), 
 			'fichePartage.feuille.presence.aucune' => 'Aucune séance pour l\'instant.',
@@ -90816,8 +90814,6 @@ extension on Traductions {
 			'fichePartage.feuille.presence.etat' => 'Présence',
 			'fichePartage.feuille.presence.presentMasculin' => 'Présent',
 			'fichePartage.feuille.presence.presentFeminin' => 'Présente',
-			_ => null,
-		} ?? switch (path) {
 			'fichePartage.feuille.presence.presentNeutre' => 'Suivie',
 			'fichePartage.feuille.presence.enRetardMasculin' => 'En retard',
 			'fichePartage.feuille.presence.enRetardFeminin' => 'En retard',
@@ -90828,8 +90824,6 @@ extension on Traductions {
 			'fichePartage.feuille.presence.excusee' => 'Absence excusée',
 			'fichePartage.feuille.paiement.titre' => 'Paiement du mois',
 			'fichePartage.feuille.paiement.regle' => 'Réglé',
-			_ => null,
-		} ?? switch (path) {
 			'fichePartage.feuille.paiement.aRegler' => 'À régler',
 			'fichePartage.feuille.paiement.enRetard' => 'En retard',
 			'fichePartage.feuille.mot' => 'Mot de l\'enseignant',
