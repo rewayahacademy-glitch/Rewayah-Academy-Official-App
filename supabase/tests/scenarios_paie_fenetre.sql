@@ -108,9 +108,15 @@ SELECT pg_temp.u(x.id), x.mat, x.role::public.app_role,
 INSERT INTO public.student_profiles(profile_id, student_type, interface_mode)
 SELECT pg_temp.u(x), 'minor'::public.student_type, 'standard'::public.interface_mode
   FROM unnest(ARRAY['e1','e2']) AS x;
-INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana) VALUES
- (pg_temp.u('c1'), pg_temp.u('b1'), 'enfant', 6, 'An-Nour PFE', 1, 8, 'Europe/Paris'),
- (pg_temp.u('c2'), pg_temp.u('b1'), 'adulte', 6, 'Al-Fajr PFE', 2, 8, 'Europe/Paris');
+-- Jour des classes : trois et quatre jours apres aujourd'hui (heure de Paris), jamais le jour meme. Avec un jour
+-- fixe (lundi 8 h), la classe materialisee le jour meme chevauchait s69 (« maintenant ») chaque lundi entre
+-- 6 h 20 et 8 h 20 UTC, et le scenario devenait rouge pour toutes les PR a cette heure-la (14/12/2026).
+INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana)
+SELECT pg_temp.u(x.id), pg_temp.u('b1'), x.public_, 6, x.libelle,
+       ((extract(isodow FROM (now() AT TIME ZONE 'Europe/Paris'))::int - 1 + x.decalage) % 7) + 1,
+       8, 'Europe/Paris'
+  FROM (VALUES ('c1', 'enfant', 'An-Nour PFE', 3), ('c2', 'adulte', 'Al-Fajr PFE', 4))
+       AS x(id, public_, libelle, decalage);
 
 -- Une seance par jour, passee, dans le mois ; s69 a commence il y a 20 minutes.
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, status, groupe_id)
