@@ -15934,6 +15934,27 @@ class _Traductions$ge$placement$ar extends Traductions$ge$placement$fr {
 	@override String get contre => 'ضده';
 	@override String get bloquePar => 'يمنع';
 	@override String get rienAChoisir => 'اختر صفًا واحدًا على الأقل.';
+	@override String arretTete({required Object places}) => 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩.';
+	@override String arretRefuses({required Object refuses}) => 'تعذّر وضع ⁨${refuses}⁩.';
+	@override String arretInconnus({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(inconnus,
+		zero: 'لا طالب نتيجته غير معروفة.',
+		one: 'طالب واحد نتيجته غير معروفة: لم يُرجِع إرساله ردًا مقروءًا، وربما وُضع في صف. أعد قراءة القائمة.',
+		two: 'طالبان نتيجتهما غير معروفة: لم يُرجِع إرسالهما ردًا مقروءًا، وربما وُضعا في صف. أعد قراءة القائمة.',
+		few: '⁨${inconnus}⁩ طلاب نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.',
+		many: '⁨${inconnus}⁩ طالبًا نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.',
+		other: '⁨${inconnus}⁩ طالب نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.',
+	);
+	@override String arretPasEnvoyes({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(restants,
+		zero: 'لم يبقَ أي طالب دون إرسال.',
+		one: 'لم يُرسَل طالب واحد: ما زال ينتظر صفًا.',
+		two: 'لم يُرسَل طالبان: ما زالا ينتظران صفًا.',
+		few: 'لم يُرسَل ⁨${restants}⁩ طلاب: ما زالوا ينتظرون صفًا.',
+		many: 'لم يُرسَل ⁨${restants}⁩ طالبًا: ما زالوا ينتظرون صفًا.',
+		other: 'لم يُرسَل ⁨${restants}⁩ طالب: ما زالوا ينتظرون صفًا.',
+	);
+	@override String get resultatInconnu => 'النتيجة غير معروفة: أعد قراءة القائمة.';
+	@override String get resultatPasEnvoye => 'لم يُرسَل: توقّف الوضع قبل هذا الطالب.';
+	@override String raisonArret({required Object phrase}) => 'سبب التوقف: ⁨${phrase}⁩';
 }
 
 // Path: ge.moteurs
@@ -54518,6 +54539,13 @@ extension on TraductionsAr {
 			'ge.placement.contre' => 'ضده',
 			'ge.placement.bloquePar' => 'يمنع',
 			'ge.placement.rienAChoisir' => 'اختر صفًا واحدًا على الأقل.',
+			'ge.placement.arretTete' => ({required Object places}) => 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩.',
+			'ge.placement.arretRefuses' => ({required Object refuses}) => 'تعذّر وضع ⁨${refuses}⁩.',
+			'ge.placement.arretInconnus' => ({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(inconnus, zero: 'لا طالب نتيجته غير معروفة.', one: 'طالب واحد نتيجته غير معروفة: لم يُرجِع إرساله ردًا مقروءًا، وربما وُضع في صف. أعد قراءة القائمة.', two: 'طالبان نتيجتهما غير معروفة: لم يُرجِع إرسالهما ردًا مقروءًا، وربما وُضعا في صف. أعد قراءة القائمة.', few: '⁨${inconnus}⁩ طلاب نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.', many: '⁨${inconnus}⁩ طالبًا نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.', other: '⁨${inconnus}⁩ طالب نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.', ), 
+			'ge.placement.arretPasEnvoyes' => ({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(restants, zero: 'لم يبقَ أي طالب دون إرسال.', one: 'لم يُرسَل طالب واحد: ما زال ينتظر صفًا.', two: 'لم يُرسَل طالبان: ما زالا ينتظران صفًا.', few: 'لم يُرسَل ⁨${restants}⁩ طلاب: ما زالوا ينتظرون صفًا.', many: 'لم يُرسَل ⁨${restants}⁩ طالبًا: ما زالوا ينتظرون صفًا.', other: 'لم يُرسَل ⁨${restants}⁩ طالب: ما زالوا ينتظرون صفًا.', ), 
+			'ge.placement.resultatInconnu' => 'النتيجة غير معروفة: أعد قراءة القائمة.',
+			'ge.placement.resultatPasEnvoye' => 'لم يُرسَل: توقّف الوضع قبل هذا الطالب.',
+			'ge.placement.raisonArret' => ({required Object phrase}) => 'سبب التوقف: ⁨${phrase}⁩',
 			'ge.moteurs.raisonInconnue.plus' => 'معيار آخر مناسب',
 			'ge.moteurs.raisonInconnue.moins' => 'معيار آخر غير مناسب',
 			'ge.moteurs.raisonInconnue.bloque' => 'قاعدة أخرى تمنع هذا الوضع',
@@ -55022,6 +55050,8 @@ extension on TraductionsAr {
 			'ge.comptes.champs.type' => 'النوع',
 			'ge.comptes.champs.enfant' => 'طفل',
 			'ge.comptes.champs.adulte' => 'بالغ',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.champs.preuve' => 'ما تحقّقتم منه',
 			'ge.comptes.champs.preuveAide' => 'اكتبوا ما تحقّقتم منه، وليس رقم وثيقة.',
 			'ge.comptes.champs.laisserVide' => 'اتركوا فارغًا ما لا يتغيّر.',
@@ -55536,6 +55566,8 @@ extension on TraductionsAr {
 			'cy.detail.hist.autre' => 'إجراء مسجّل',
 			'cy.detail.histPar' => ({required Object par}) => 'بواسطة ⁨${par}⁩',
 			'cy.detail.histAgent' => 'بواسطة وكيل',
+			_ => null,
+		} ?? switch (path) {
 			'cy.detail.aucunGeste' => 'لا يوجد إجراء ممكن على هذا الطلب حاليًا.',
 			'cy.detail.inconnu' => 'نتيجة غير معروفة: لم يتأكد التكفّل بعد. «تحقق من الطلب» يعيد قراءة حالته.',
 			'cy.detail.verifier' => 'تحقق من الطلب',
@@ -56050,6 +56082,8 @@ extension on TraductionsAr {
 			'fichePartage.feuille.presence.excusee' => 'غياب بعذر',
 			'fichePartage.feuille.paiement.titre' => 'دفعة الشهر',
 			'fichePartage.feuille.paiement.regle' => 'مدفوعة',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.feuille.paiement.aRegler' => 'مستحقة',
 			'fichePartage.feuille.paiement.enRetard' => 'متأخرة',
 			'fichePartage.feuille.mot' => 'كلمة المعلم',

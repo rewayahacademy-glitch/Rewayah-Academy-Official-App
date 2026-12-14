@@ -433,6 +433,9 @@ void main() {
         expect(find.byKey(FeuilleFiche.clePaiement), findsOneWidget);
         expect(find.byKey(FeuilleFiche.clePresence), findsOneWidget);
         expect(find.byKey(FeuilleFiche.cleMot), findsNothing);
+        // La silhouette de la mosquee est sur la feuille A4, jamais sur la
+        // story (LOT 7 suite, 14/12).
+        expect(find.byType(SilhouetteMosquee), findsOneWidget);
         expect(
           find.byKey(FeuilleFiche.cleHoraire),
           phase == PhaseEleve.accepteSansClasse ? findsNothing : findsOneWidget,
@@ -508,6 +511,8 @@ void main() {
         expect(texte.contains(t.fichePartage.feuille.paiement.titre), isFalse);
         expect(find.byKey(PiedMedaillon.cle), findsOneWidget);
         expect(find.byKey(BilletQr.cleQr), findsOneWidget);
+        // Pas de mosquee sur la story : elle n'est que sur l'A4.
+        expect(find.byType(SilhouetteMosquee), findsNothing);
       });
     }
   });

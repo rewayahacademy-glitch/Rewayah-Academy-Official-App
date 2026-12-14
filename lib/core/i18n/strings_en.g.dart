@@ -15354,6 +15354,19 @@ class _Traductions$ge$placement$en extends Traductions$ge$placement$fr {
 	@override String get contre => 'Against';
 	@override String get bloquePar => 'Prevents';
 	@override String get rienAChoisir => 'Choose at least one class.';
+	@override String arretTete({required Object places}) => 'Placement stopped before the end. Placed: ${places}.';
+	@override String arretRefuses({required Object refuses}) => 'Refused: ${refuses}.';
+	@override String arretInconnus({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(inconnus,
+		one: '${inconnus} student has an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.',
+		other: '${inconnus} students have an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.',
+	);
+	@override String arretPasEnvoyes({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(restants,
+		one: '${restants} student was not sent: they are still waiting for a class.',
+		other: '${restants} students were not sent: they are still waiting for a class.',
+	);
+	@override String get resultatInconnu => 'Result unknown: reread the list.';
+	@override String get resultatPasEnvoye => 'Not sent: the placement stopped before this student.';
+	@override String raisonArret({required Object phrase}) => 'Reason for the stop: ${phrase}';
 }
 
 // Path: ge.moteurs
@@ -53286,6 +53299,13 @@ extension on TraductionsEn {
 			'ge.placement.contre' => 'Against',
 			'ge.placement.bloquePar' => 'Prevents',
 			'ge.placement.rienAChoisir' => 'Choose at least one class.',
+			'ge.placement.arretTete' => ({required Object places}) => 'Placement stopped before the end. Placed: ${places}.',
+			'ge.placement.arretRefuses' => ({required Object refuses}) => 'Refused: ${refuses}.',
+			'ge.placement.arretInconnus' => ({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(inconnus, one: '${inconnus} student has an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.', other: '${inconnus} students have an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.', ), 
+			'ge.placement.arretPasEnvoyes' => ({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(restants, one: '${restants} student was not sent: they are still waiting for a class.', other: '${restants} students were not sent: they are still waiting for a class.', ), 
+			'ge.placement.resultatInconnu' => 'Result unknown: reread the list.',
+			'ge.placement.resultatPasEnvoye' => 'Not sent: the placement stopped before this student.',
+			'ge.placement.raisonArret' => ({required Object phrase}) => 'Reason for the stop: ${phrase}',
 			'ge.moteurs.raisonInconnue.plus' => 'Another favourable criterion',
 			'ge.moteurs.raisonInconnue.moins' => 'Another unfavourable criterion',
 			'ge.moteurs.raisonInconnue.bloque' => 'Another rule prevents this placement',
@@ -53790,6 +53810,8 @@ extension on TraductionsEn {
 			'ge.comptes.champs.type' => 'Type',
 			'ge.comptes.champs.enfant' => 'Child',
 			'ge.comptes.champs.adulte' => 'Adult',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.champs.preuve' => 'What you checked',
 			'ge.comptes.champs.preuveAide' => 'Write what you checked, never a document number.',
 			'ge.comptes.champs.laisserVide' => 'Leave blank what does not change.',
@@ -54304,6 +54326,8 @@ extension on TraductionsEn {
 			'cy.detail.hist.autre' => 'Action recorded',
 			'cy.detail.histPar' => ({required Object par}) => 'by ${par}',
 			'cy.detail.histAgent' => 'by an agent',
+			_ => null,
+		} ?? switch (path) {
 			'cy.detail.aucunGeste' => 'No action is possible on this request for now.',
 			'cy.detail.inconnu' => 'Result unknown: taking it on is not confirmed yet. “Check the request” reads its state again.',
 			'cy.detail.verifier' => 'Check the request',
@@ -54818,6 +54842,8 @@ extension on TraductionsEn {
 			'fichePartage.feuille.presence.excusee' => 'Excused absence',
 			'fichePartage.feuille.paiement.titre' => 'This month\'s payment',
 			'fichePartage.feuille.paiement.regle' => 'Paid',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.feuille.paiement.aRegler' => 'Due',
 			'fichePartage.feuille.paiement.enRetard' => 'Overdue',
 			'fichePartage.feuille.mot' => 'A word from the teacher',

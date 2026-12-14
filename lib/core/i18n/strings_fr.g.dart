@@ -32216,6 +32216,33 @@ class Traductions$ge$placement$fr {
 
 	/// fr: 'Choisissez au moins une classe.'
 	String get rienAChoisir => 'Choisissez au moins une classe.';
+
+	/// fr: 'Placement arrêté avant la fin. Placés : {places}.'
+	String arretTete({required Object places}) => 'Placement arrêté avant la fin. Placés : ${places}.';
+
+	/// fr: 'Refusés : {refuses}.'
+	String arretRefuses({required Object refuses}) => 'Refusés : ${refuses}.';
+
+	/// fr: '(one) {{inconnus} élève a un résultat inconnu : son envoi n'a pas rendu de réponse lisible, il a peut-être été placé. Relisez la liste.} (other) {{inconnus} élèves ont un résultat inconnu : leur envoi n'a pas rendu de réponse lisible, ils ont peut-être été placés. Relisez la liste.}'
+	String arretInconnus({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(inconnus,
+		one: '${inconnus} élève a un résultat inconnu : son envoi n\'a pas rendu de réponse lisible, il a peut-être été placé. Relisez la liste.',
+		other: '${inconnus} élèves ont un résultat inconnu : leur envoi n\'a pas rendu de réponse lisible, ils ont peut-être été placés. Relisez la liste.',
+	);
+
+	/// fr: '(one) {{restants} élève n'a pas été envoyé : il attend toujours une classe.} (other) {{restants} élèves n'ont pas été envoyés : ils attendent toujours une classe.}'
+	String arretPasEnvoyes({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(restants,
+		one: '${restants} élève n\'a pas été envoyé : il attend toujours une classe.',
+		other: '${restants} élèves n\'ont pas été envoyés : ils attendent toujours une classe.',
+	);
+
+	/// fr: 'Résultat inconnu : relisez la liste.'
+	String get resultatInconnu => 'Résultat inconnu : relisez la liste.';
+
+	/// fr: 'Pas envoyé : le placement s'est arrêté avant cet élève.'
+	String get resultatPasEnvoye => 'Pas envoyé : le placement s\'est arrêté avant cet élève.';
+
+	/// fr: 'Raison de l'arrêt : {phrase}'
+	String raisonArret({required Object phrase}) => 'Raison de l\'arrêt : ${phrase}';
 }
 
 // Path: ge.moteurs
@@ -89258,6 +89285,13 @@ extension on Traductions {
 			'ge.placement.contre' => 'Contre',
 			'ge.placement.bloquePar' => 'Empêche',
 			'ge.placement.rienAChoisir' => 'Choisissez au moins une classe.',
+			'ge.placement.arretTete' => ({required Object places}) => 'Placement arrêté avant la fin. Placés : ${places}.',
+			'ge.placement.arretRefuses' => ({required Object refuses}) => 'Refusés : ${refuses}.',
+			'ge.placement.arretInconnus' => ({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(inconnus, one: '${inconnus} élève a un résultat inconnu : son envoi n\'a pas rendu de réponse lisible, il a peut-être été placé. Relisez la liste.', other: '${inconnus} élèves ont un résultat inconnu : leur envoi n\'a pas rendu de réponse lisible, ils ont peut-être été placés. Relisez la liste.', ), 
+			'ge.placement.arretPasEnvoyes' => ({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(restants, one: '${restants} élève n\'a pas été envoyé : il attend toujours une classe.', other: '${restants} élèves n\'ont pas été envoyés : ils attendent toujours une classe.', ), 
+			'ge.placement.resultatInconnu' => 'Résultat inconnu : relisez la liste.',
+			'ge.placement.resultatPasEnvoye' => 'Pas envoyé : le placement s\'est arrêté avant cet élève.',
+			'ge.placement.raisonArret' => ({required Object phrase}) => 'Raison de l\'arrêt : ${phrase}',
 			'ge.moteurs.raisonInconnue.plus' => 'Un autre critère favorable',
 			'ge.moteurs.raisonInconnue.moins' => 'Un autre critère défavorable',
 			'ge.moteurs.raisonInconnue.bloque' => 'Une autre règle empêche ce placement',
@@ -89762,6 +89796,8 @@ extension on Traductions {
 			'ge.comptes.champs.type' => 'Type',
 			'ge.comptes.champs.enfant' => 'Enfant',
 			'ge.comptes.champs.adulte' => 'Adulte',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.champs.preuve' => 'Ce que vous avez vérifié',
 			'ge.comptes.champs.preuveAide' => 'Écrivez ce que vous avez vérifié, jamais un numéro de document.',
 			'ge.comptes.champs.laisserVide' => 'Laissez vide ce qui ne change pas.',
@@ -90276,6 +90312,8 @@ extension on Traductions {
 			'cy.detail.hist.autre' => 'Geste enregistré',
 			'cy.detail.histPar' => ({required Object par}) => 'par ${par}',
 			'cy.detail.histAgent' => 'par un agent',
+			_ => null,
+		} ?? switch (path) {
 			'cy.detail.aucunGeste' => 'Aucun geste n\'est possible sur cette demande pour l\'instant.',
 			'cy.detail.inconnu' => 'Résultat inconnu : la prise en charge n\'est pas encore confirmée. « Vérifier la demande » relit son état.',
 			'cy.detail.verifier' => 'Vérifier la demande',
@@ -90790,6 +90828,8 @@ extension on Traductions {
 			'fichePartage.feuille.presence.excusee' => 'Absence excusée',
 			'fichePartage.feuille.paiement.titre' => 'Paiement du mois',
 			'fichePartage.feuille.paiement.regle' => 'Réglé',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.feuille.paiement.aRegler' => 'À régler',
 			'fichePartage.feuille.paiement.enRetard' => 'En retard',
 			'fichePartage.feuille.mot' => 'Mot de l\'enseignant',

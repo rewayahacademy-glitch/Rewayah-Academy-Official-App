@@ -288,13 +288,39 @@ class _Initiales extends StatelessWidget {
   /// l'article « ال » donne sa lettre apres l'article (« الرحمن » donne
   /// « ر », pas l'alif de l'article ; LOT 7, 14/12). Les noms latins sont
   /// inchanges.
+  ///
+  /// Certains prenoms commencent par « ال » sans que ce soit l'article : la
+  /// lettre fait partie du nom (« الياس », Ilyas ; « الهام », Ilham). Ils
+  /// gardent leur premiere lettre, quelle que soit leur place dans le nom
+  /// (LOT 7 suite, 14/12). Une liste fermee plutot qu'une regle de position :
+  /// un prenom seul (« الرحمن ») ou en tete garde le bon resultat, et
+  /// « محمد الياس » aussi.
   static String _initiale(String mot) {
     final Characters lettres = mot.characters;
-    if (mot.startsWith('\u0627\u0644') && lettres.length > 2) {
+    if (mot.startsWith('\u0627\u0644') &&
+        lettres.length > 2 &&
+        !_sansArticle.contains(_sansVoyelles(mot))) {
       return lettres.elementAt(2);
     }
     return lettres.first;
   }
+
+  /// Les prenoms courants qui commencent par « ال » sans l'article.
+  static const Set<String> _sansArticle = <String>{
+    'الياس', // Ilyas
+    'اليسع', // Al-Yasa', le prophete Elisee : « ال » fait partie du nom
+    'الهام', // Ilham
+    'الفت', // Olfat
+    'الطاف', // Altaf
+    'الماس', // Almas
+    'الينا', // Alina
+    'اليسا', // Elissa
+  };
+
+  /// Le mot sans ses voyelles breves ni sa chadda (« الْهَام » ecrit avec ses
+  /// signes reste reconnu).
+  static String _sansVoyelles(String mot) =>
+      mot.replaceAll(RegExp(r'[\u064B-\u0652\u0670]'), '');
 
   @override
   Widget build(BuildContext context) {
