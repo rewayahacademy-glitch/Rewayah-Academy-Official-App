@@ -2294,6 +2294,7 @@ void main() {
   group('captures LOT3B-ELEVES dossier', skip: sautSansCapture, () {
     setUp(masquerRubanDebug);
     for (final (String nom, Size taille) in <(String, Size)>[
+      ('320', const Size(320, 700)),
       ('390', const Size(390, 844)),
       ('1280', const Size(1280, 800)),
       ('1440', const Size(1440, 900)),

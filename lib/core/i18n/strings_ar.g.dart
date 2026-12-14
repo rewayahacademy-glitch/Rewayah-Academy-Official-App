@@ -16445,8 +16445,8 @@ class _Traductions$cy$notifications$ar extends Traductions$cy$notifications$fr {
 	@override String get priseEnCharge => 'تدرس الإدارة طلب الموعد الخاص بكم.';
 	@override String get contrePropose => 'تقترح عليكم الإدارة موعدًا آخر. أجيبوا في التطبيق.';
 	@override String contreProposeCreneau({required Object creneau}) => 'تقترح عليكم الإدارة موعدًا آخر: ⁨${creneau}⁩. أجيبوا في التطبيق.';
-	@override String get placesDisponibles => 'توجد مقاعد متاحة في الواجهة. اختاروا موعدًا.';
-	@override String placesDisponiblesPour({required Object prenom}) => 'توجد مقاعد متاحة في الواجهة لـ⁨${prenom}⁩. اختاروا موعدًا.';
+	@override String get placesDisponibles => 'توجد مواعيد مفتوحة: اختاروا واحدًا منها.';
+	@override String placesDisponiblesPour({required Object prenom}) => 'توجد مواعيد مفتوحة لـ⁨${prenom}⁩: اختاروا واحدًا منها.';
 	@override String demandesAttendent({required Object heures, required Object nb}) => 'طلبات تنتظر التكفّل منذ أكثر من ⁨${heures}⁩ س: ⁨${nb}⁩.';
 	@override String demandesAttendentSans({required Object nb}) => 'طلبات تنتظر التكفّل: ⁨${nb}⁩.';
 	@override String reponses({required Object nb, required Object acceptees, required Object refusees}) => 'ردود الأسر على المواعيد المقترحة: ⁨${nb}⁩ (قُبل ⁨${acceptees}⁩، ورُفض ⁨${refusees}⁩).';
@@ -54966,8 +54966,8 @@ extension on TraductionsAr {
 			'cy.notifications.priseEnCharge' => 'تدرس الإدارة طلب الموعد الخاص بكم.',
 			'cy.notifications.contrePropose' => 'تقترح عليكم الإدارة موعدًا آخر. أجيبوا في التطبيق.',
 			'cy.notifications.contreProposeCreneau' => ({required Object creneau}) => 'تقترح عليكم الإدارة موعدًا آخر: ⁨${creneau}⁩. أجيبوا في التطبيق.',
-			'cy.notifications.placesDisponibles' => 'توجد مقاعد متاحة في الواجهة. اختاروا موعدًا.',
-			'cy.notifications.placesDisponiblesPour' => ({required Object prenom}) => 'توجد مقاعد متاحة في الواجهة لـ⁨${prenom}⁩. اختاروا موعدًا.',
+			'cy.notifications.placesDisponibles' => 'توجد مواعيد مفتوحة: اختاروا واحدًا منها.',
+			'cy.notifications.placesDisponiblesPour' => ({required Object prenom}) => 'توجد مواعيد مفتوحة لـ⁨${prenom}⁩: اختاروا واحدًا منها.',
 			'cy.notifications.demandesAttendent' => ({required Object heures, required Object nb}) => 'طلبات تنتظر التكفّل منذ أكثر من ⁨${heures}⁩ س: ⁨${nb}⁩.',
 			'cy.notifications.demandesAttendentSans' => ({required Object nb}) => 'طلبات تنتظر التكفّل: ⁨${nb}⁩.',
 			'cy.notifications.reponses' => ({required Object nb, required Object acceptees, required Object refusees}) => 'ردود الأسر على المواعيد المقترحة: ⁨${nb}⁩ (قُبل ⁨${acceptees}⁩، ورُفض ⁨${refusees}⁩).',

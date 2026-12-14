@@ -432,7 +432,7 @@ void main() {
   });
 
   group('captures LOT3B-ELEVES', skip: dossierCapture == null, () {
-    for (final double largeur in <double>[390, 1280, 1440]) {
+    for (final double largeur in <double>[320, 390, 1280, 1440]) {
       testWidgets('relance et vues a ${largeur.toInt()}', (tester) async {
         await _monter(
           tester,
@@ -464,7 +464,7 @@ void main() {
         // telephone porte la puce de la famille, qui ouvre la famille.
         await tester.tapAt(
           tester.getTopLeft(find.byKey(ElevesPage.cleLigne('e5'))) +
-              const Offset(280, 22),
+              Offset(largeur < 600 ? largeur - 110 : 280, 22),
         );
         await laisser(tester);
         debugPrint(

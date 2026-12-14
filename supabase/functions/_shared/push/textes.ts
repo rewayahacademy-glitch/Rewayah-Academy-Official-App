@@ -414,9 +414,10 @@ export const TEXTES: Record<string, Ligne> = {
     ar: 'تقترح عليكم الإدارة موعدًا آخر: أجيبوا في التطبيق قبل انقضاء المهلة.',
   },
   places_disponibles: {
-    fr: 'Des places sont libres dans la vitrine : choisissez un créneau dans l\'application.',
-    ar: 'توجد مقاعد متاحة في الواجهة: اختاروا موعدًا في التطبيق.',
-    en: 'Places are free in the showcase: choose a slot in the app.',
+    // Les mots de la page de la famille (« Choisir un créneau ») ; jamais « vitrine » ni « places libres ».
+    fr: 'Des créneaux sont ouverts\u00a0: choisissez-en un dans l\'application.',
+    ar: 'توجد مواعيد مفتوحة: اختاروا واحدًا منها في التطبيق.',
+    en: 'Slots are open: choose one in the app.',
   },
 }
 

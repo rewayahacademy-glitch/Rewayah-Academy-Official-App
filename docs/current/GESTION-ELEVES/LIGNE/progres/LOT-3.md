@@ -7,7 +7,7 @@ production** (le pilote l'installe après fusion). Rien n'est prouvé en product
 ## LOT 3B (13/12/2026), branche `claude/lot3b-eleves-1214`, empilée sur `claude/lot3-eleves-1214`
 
 Migration `20261213430000_lot3b_eleves_relance_vues.sql` (après `20261213420000`), **non installée en production** ;
-scénario `supabase/tests/scenarios_lot3b_eleves.sql` (R1 à R5, verts sur Postgres local), non nommé dans
+scénario `supabase/tests/scenarios_lot3b_eleves.sql` (R1 à R8, verts sur un Postgres nu : stub, puis toutes les migrations), non nommé dans
 `.github/workflows/ci.yml` (zone interdite). Rien n'est prouvé en production.
 
 ### Ce qui reste faux, non prouvé ou pas fait après LOT 3B
@@ -28,15 +28,18 @@ scénario `supabase/tests/scenarios_lot3b_eleves.sql` (R1 à R5, verts sur Postg
    sans demande d'horaire vivante ». Aucune table ne garde qu'une famille a ouvert la vitrine ; un élève dont la demande
    a été fermée revient « À placer ».
 6. « Envoyer les horaires » : la famille reçoit une notification dans l'application et un push, **pas de courriel**
-   (`places_disponibles` fermé dans `private.notification_courriel`). La phrase « Des places sont libres dans la
-   vitrine » n'est envoyée que si `private.vitrine_pour` (la vitrine même de la famille) a au moins un créneau ouvert
-   pour cet élève ; sinon l'élève n'est pas relancé (refus `aucun_horaire_ouvert`, écrit au journal) et l'avis le dit.
-   L'avis compte les **familles** relancées (deux frères : une famille). Le push anglais de `places_disponibles`
-   est ajouté (`supabase/functions/_shared/push/textes.ts`) mais **non testé avec Deno** (absent de la machine de
-   l'agent) ; il part en production avec la fusion dans `main` (`deploy.yml` déploie les fonctions à chaque poussée) ;
-   d'ici là, une famille anglophone reçoit le push en français.
-7. Le scénario `scenarios_ge_socle.sql` échoue sur « S1 : classes.mixite_enfants doit etre vrai (MIX-ACTIVER) » aussi
-   sans cette migration (rejeu de `main`) : défaut antérieur, à traiter hors de ce lot.
+   (`places_disponibles` fermé dans `private.notification_courriel` ; son modèle de courriel, jamais envoyé, dit encore
+   « vitrine »). Le texte reprend les mots de la page de la famille, « Choisir un créneau » (jamais « vitrine » ni
+   « places libres », règle ajoutée à `mots-rewayah`) : « Des créneaux sont ouverts pour {prénom} : choisissez-en
+   un. » Il n'est envoyé que si `private.vitrine_pour` (la fonction même de cette page) a au moins un créneau pour cet
+   élève ; sinon l'élève n'est pas relancé (refus `aucun_horaire_ouvert`, écrit au journal) et l'avis le dit. Une
+   relance par élève et par jour au plus, lue au journal avant d'envoyer, le jour compté dans le fuseau de l'académie
+   (`private.ge_jour`) ; scénario R8, indépendant de l'heure. L'avis compte les **familles** relancées (deux frères :
+   une famille). Le push anglais de `places_disponibles` est ajouté (`supabase/functions/_shared/push/textes.ts`),
+   vérifié sous Node mais **non testé avec Deno** (absent de la machine de l'agent) ; il part en production avec la
+   fusion dans `main` (`deploy.yml` déploie les fonctions à chaque poussée).
+7. `scenarios_ge_socle.sql` est vert sur `main` et sur cette branche (Postgres nu) ; l'échec noté plus tôt venait de
+   la base locale de l'agent, pas du code.
 
 ### Ce qui est fait dans LOT 3B (présent dans le code, testé localement)
 
@@ -46,8 +49,8 @@ scénario `supabase/tests/scenarios_lot3b_eleves.sql` (R1 à R5, verts sur Postg
 | 13 | « Détails » (identité, admission) fermé par défaut, bouton « Afficher les détails » / « Masquer les détails » | `fiche_eleve_direction_page.dart` | idem, `fiche_eleve_direction_test.dart` |
 | 14 | « Tout lire » / « Réduire » sous les notes et signalements longs (3 lignes) | `texte_tout_lire.dart` | idem |
 | 49 | Recherche générale de la direction : nom, e-mail, matricule, téléphone selon capacité | `moteur_personnes.dart` | `livraison_production_test.dart` |
-| 65, 72 | « Envoyer les horaires » : geste de groupe sur les élèves « À placer » choisis (50 au plus), jamais à l'ouverture ; « Horaires envoyés le … » sur la ligne, le volet et le dossier ; refus un par un dans l'avis | `relancer_eleves_a_placer`, `eleves_page.dart` | `eleves_lot3b_test.dart`, scénario R1-R3 |
-| 86 | Filtre « Qui s'en occupe » ; « Mes vues » : enregistrer l'onglet, les filtres et le tri (jamais la recherche), ouvrir, retirer | `ge_vues_liste`, `eleves_page.dart` | idem, scénario R4-R5 |
+| 65, 72 | « Envoyer les horaires » : geste de groupe sur les élèves « À placer » choisis (50 au plus), jamais à l'ouverture ; « Horaires envoyés le … » sur la ligne, le volet et le dossier ; refus un par un dans l'avis | `relancer_eleves_a_placer`, `eleves_page.dart` | `eleves_lot3b_test.dart`, scénarios R1, R2, R4, R7, R8 |
+| 86 | Filtre « Qui s'en occupe » ; « Mes vues » : enregistrer l'onglet, les filtres et le tri (jamais la recherche), ouvrir, retirer | `ge_vues_liste`, `eleves_page.dart` | idem, scénarios R3, R5 |
 | 90 | `/admin/personnes/comptes?filtre=echus` redirigé | `app_router.dart` | `test/router/menage_redirections_test.dart` |
 | volet | Toucher une ligne écrit `?volet=<id>` ; fermer le volet le retire ; le retour arrière le ferme | `eleves_page.dart` | `eleves_lot3b_test.dart` |
 

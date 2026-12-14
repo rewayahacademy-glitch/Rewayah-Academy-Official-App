@@ -9,6 +9,7 @@
 --  R4. Le dossier porte fuseau, fuseauAConfirmer et relanceLe (ligne 12).
 --  R7. Sans horaire ouvert dans la vitrine de l'eleve, rien ne part (refus aucun_horaire_ouvert, journal).
 --  R6. La situation (a_placer, en_classe...) est la meme dans la liste, le dossier et la famille.
+--  R8. « Deja relance aujourd'hui » compte le jour dans le fuseau de l'academie et se lit au journal, a toute heure.
 --  R5. Vues enregistrees (ligne 86) : enregistrer, lire, remplacer (meme nom), jamais le texte cherche ; une autre
 --      personne ne les voit ni ne les retire ; retirer les cache ; 20 au plus ; liste inconnue refusee.
 -- Rejoue sur une base neuve, apres stub_auth.sql et toutes les migrations. Chaque cas est une sous-transaction annulee.
@@ -195,6 +196,38 @@ DO $cas$ DECLARE fa record; a uuid; r jsonb; n integer; BEGIN
   PERFORM pg_temp.verifier(public.dossier_eleve(a) ->> 'relanceLe' IS NULL, 'R7 : relanceLe sans relance');
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('R7', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== R8 : « deja relance aujourd'hui » se compte dans le fuseau de l'academie, et dans le journal
+-- Verificateur de #954 : entre 21 h et minuit UTC, Riyad est deja le lendemain ; comparer en UTC donnait
+-- `famille_injoignable` a une seconde relance. Le cas ne depend plus de l'heure : la relance du jour est posee a
+-- 00 h 30 du jour de l'academie (la veille en UTC pour tout fuseau a l'est de Greenwich), sans aucune notification
+-- en attente (lue ou ecartee : push1_ajouter ne deduplique plus) : seul le journal dit « deja relance ».
+DO $cas$ DECLARE ad uuid; fa record; a uuid; c uuid; r jsonb; n integer; v_fz text; BEGIN
+  ad := pg_temp.admin();
+  INSERT INTO public.app_config (key, value) VALUES ('fuseau_academie', '"Asia/Riyadh"'::jsonb)
+    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+  v_fz := 'Asia/Riyadh';
+  SELECT * INTO fa FROM pg_temp.famille();
+  a := pg_temp.mk_eleve('Fuseau', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente', fa.f);
+  -- Une classe de sa categorie : sans la relance du jour, la notification partirait.
+  c := pg_temp.classe_c(18, 0);
+  PERFORM pg_temp.membre(c, pg_temp.mk_eleve('Voisine', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente'));
+  PERFORM pg_temp.verifier(pg_catalog.jsonb_array_length(private.vitrine_pour(a, NULL, NULL, NULL, 1) -> 'cartes') > 0,
+    'R8 : aucun creneau pour l''eleve');
+  INSERT INTO private.ge_journal (geste, acteur_id, par_agent, cible_type, cible_id, foyer_id, issue, code, details, cree_le)
+  VALUES ('relancer_eleves_a_placer', ad, false, 'eleve', a, fa.f, 'fait', 'fait', '{}'::jsonb,
+          ((private.ge_jour()::timestamp + interval '30 minutes') AT TIME ZONE v_fz));
+  PERFORM pg_temp.verifier(
+    (SELECT (j.cree_le AT TIME ZONE 'UTC')::date FROM private.ge_journal j WHERE j.cible_id = a) <> private.ge_jour(),
+    'R8 : la relance posee n''est pas la veille en UTC');
+  r := public.relancer_eleves_a_placer(ARRAY[a], NULL, gen_random_uuid());
+  SELECT pg_catalog.count(*) INTO n FROM public.notifications
+   WHERE destinataire = fa.t AND evenement = 'places_disponibles';
+  PERFORM pg_temp.verifier(n = 0 AND r ->> 'code' = 'aucune_relance'
+    AND r -> 'donnees' -> 'refus' -> 0 ->> 'code' = 'deja_relance', 'R8 : ' || r::text);
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('R8', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
 -- ===== Verdict

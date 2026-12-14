@@ -4,11 +4,11 @@
 --   1. public.relancer_eleves_a_placer(eleves, motif, cle) : la relance groupee des eleves « A placer » (lignes 65 et
 --      72). Un bouton qui porte son verbe, jamais a l'ouverture d'une page. Pour chaque eleve encore a placer (eleve
 --      officiel, sans classe, sans demande d'horaire vivante) : la famille recoit la notification existante
---      `places_disponibles` (la vitrine : « Des places sont libres pour … »), SEULEMENT si la vitrine de cet eleve
+--      `places_disponibles` (« Des creneaux sont ouverts pour … : choisissez-en un »), SEULEMENT si la vitrine de cet eleve
 --      (private.vitrine_pour, la fonction de sa page) a au moins un horaire ouvert ; sinon refus `aucun_horaire_ouvert`,
 --      rien n'est envoye (jamais un fait faux a une famille) ; la verite s'ecrit sur l'objet : une
 --      ligne `relancer_eleves_a_placer` au journal de CET eleve (fait ou refuse, avec sa raison). Une relance par
---      eleve et par jour au plus (la meme source de notification). De 1 a 50 eleves par geste. Capacite
+--      eleve et par jour au plus, lue au journal de l'eleve, le jour compte dans le fuseau de l'academie (private.ge_jour). De 1 a 50 eleves par geste. Capacite
 --      `classes.placer` (celle de `inviter_vitrine`). Motif facultatif.
 --   2. public.lister_eleves : sur chaque ligne, `relanceLe` (la derniere relance faite, lue au journal de l'eleve) ;
 --      filtre `responsable` (« Qui s'en occupe » : l'identifiant d'un membre de l'equipe, ou `aucun`).
@@ -91,6 +91,9 @@ DECLARE
   v_prenom text;
   v_n integer;
   v_jour date := private.ge_jour();
+  -- La meme horloge que private.ge_jour() (fuseau de l'academie) : « aujourd'hui » se compare dans ce fuseau, jamais
+  -- en UTC (verificateur de #954 : entre 21 h et minuit UTC, Riyad est deja le lendemain).
+  v_fuseau text := coalesce((SELECT c.value #>> '{}' FROM public.app_config c WHERE c.key = 'fuseau_academie'), 'UTC');
   v_code text;
   v_faits integer := 0;
   v_refus jsonb := '[]'::jsonb;
@@ -129,21 +132,24 @@ BEGIN
       v_code := 'pas_a_placer';
     ELSIF pg_catalog.jsonb_array_length(coalesce(
             private.vitrine_pour(v_x, NULL, NULL, NULL, 1) -> 'cartes', '[]'::jsonb)) = 0 THEN
-      -- Jamais un fait faux a une famille (directeur) : « Des places sont libres pour … » ne part que si la vitrine
+      -- Jamais un fait faux a une famille (directeur) : « Des creneaux sont ouverts pour … » ne part que si la vitrine
       -- de CET eleve (la meme fonction que sa page, age, categorie et langue compris) a au moins un horaire ouvert.
       v_code := 'aucun_horaire_ouvert';
+    ELSIF EXISTS (SELECT 1 FROM private.ge_journal j
+                   WHERE j.geste = 'relancer_eleves_a_placer' AND j.cible_type = 'eleve'
+                     AND j.cible_id = v_x AND j.issue = 'fait'
+                     AND (j.cree_le AT TIME ZONE v_fuseau)::date = v_jour) THEN
+      -- Une par jour au plus, lue dans le journal (la notification a pu etre lue ou ecartee depuis : push1_ajouter ne
+      -- deduplique que les notifications encore en attente).
+      v_code := 'deja_relance';
     ELSE
       SELECT p.first_name INTO v_prenom FROM public.profiles p WHERE p.id = v_x;
       v_n := private.ge_notifier_famille(v_x, 'places_disponibles',
                pg_catalog.jsonb_build_object('eleve_id', v_x, 'prenom', v_prenom),
                '/tuteur/parcours/' || v_x::text, 'ge_relance:' || v_x::text || ':' || v_jour::text);
       IF coalesce(v_n, 0) = 0 THEN
-        -- Aucun adulte joignable, ou deja relance aujourd'hui et la notification n'est pas encore lue.
-        v_code := CASE WHEN EXISTS (SELECT 1 FROM private.ge_journal j
-                                      WHERE j.geste = 'relancer_eleves_a_placer' AND j.cible_type = 'eleve'
-                                        AND j.cible_id = v_x AND j.issue = 'fait'
-                                        AND (j.cree_le AT TIME ZONE 'UTC')::date = v_jour)
-                       THEN 'deja_relance' ELSE 'famille_injoignable' END;
+        -- Aucun adulte joignable (la relance du jour a ete ecartee plus haut).
+        v_code := 'famille_injoignable';
       END IF;
     END IF;
     IF v_code IS NULL THEN

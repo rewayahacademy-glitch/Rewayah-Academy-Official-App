@@ -33114,11 +33114,11 @@ class Traductions$cy$notifications$fr {
 	/// fr: 'La direction vous propose un autre créneau : {creneau}. Répondez dans l'application.'
 	String contreProposeCreneau({required Object creneau}) => 'La direction vous propose un autre créneau : ${creneau}. Répondez dans l\'application.';
 
-	/// fr: 'Des places sont libres dans la vitrine. Choisissez un créneau.'
-	String get placesDisponibles => 'Des places sont libres dans la vitrine. Choisissez un créneau.';
+	/// fr: 'Des créneaux sont ouverts : choisissez-en un.'
+	String get placesDisponibles => 'Des créneaux sont ouverts : choisissez-en un.';
 
-	/// fr: 'Des places sont libres dans la vitrine pour {prenom}. Choisissez un créneau.'
-	String placesDisponiblesPour({required Object prenom}) => 'Des places sont libres dans la vitrine pour ${prenom}. Choisissez un créneau.';
+	/// fr: 'Des créneaux sont ouverts pour {prenom} : choisissez-en un.'
+	String placesDisponiblesPour({required Object prenom}) => 'Des créneaux sont ouverts pour ${prenom} : choisissez-en un.';
 
 	/// fr: '{nb} demandes attendent leur prise en charge depuis plus de {heures} heures.'
 	String demandesAttendent({required Object nb, required Object heures}) => '${nb} demandes attendent leur prise en charge depuis plus de ${heures} heures.';
@@ -89324,8 +89324,8 @@ extension on Traductions {
 			'cy.notifications.priseEnCharge' => 'La direction étudie votre demande de créneau.',
 			'cy.notifications.contrePropose' => 'La direction vous propose un autre créneau. Répondez dans l\'application.',
 			'cy.notifications.contreProposeCreneau' => ({required Object creneau}) => 'La direction vous propose un autre créneau : ${creneau}. Répondez dans l\'application.',
-			'cy.notifications.placesDisponibles' => 'Des places sont libres dans la vitrine. Choisissez un créneau.',
-			'cy.notifications.placesDisponiblesPour' => ({required Object prenom}) => 'Des places sont libres dans la vitrine pour ${prenom}. Choisissez un créneau.',
+			'cy.notifications.placesDisponibles' => 'Des créneaux sont ouverts : choisissez-en un.',
+			'cy.notifications.placesDisponiblesPour' => ({required Object prenom}) => 'Des créneaux sont ouverts pour ${prenom} : choisissez-en un.',
 			'cy.notifications.demandesAttendent' => ({required Object nb, required Object heures}) => '${nb} demandes attendent leur prise en charge depuis plus de ${heures} heures.',
 			'cy.notifications.demandesAttendentSans' => ({required Object nb}) => '${nb} demandes attendent leur prise en charge.',
 			'cy.notifications.reponses' => ({required Object nb, required Object acceptees, required Object refusees}) => '${nb} réponses de familles aux créneaux proposés (acceptées : ${acceptees}, refusées : ${refusees}).',

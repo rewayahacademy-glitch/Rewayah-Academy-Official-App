@@ -830,6 +830,28 @@ void main() {
       expect(find.byType(ComptesPage), findsNothing);
     });
 
+    // Verificateur de #954 : apres la redirection, le filtre « Echue » de
+    // Comptes reste joint par le vrai routeur pour une vue de l'equipe.
+    testWidgets('le vrai routeur garde le filtre des echus d une vue de '
+        'l equipe', (WidgetTester tester) async {
+      final GoRouter routeur = await monterRouteur(
+        tester,
+        '${Routes.adminPersonnesComptes}?vue=direction&filtre=echus',
+        source: FausseSourceSession(sessionActive(AppRole.admin)),
+        taille: const Size(1440, 900),
+        surcharges: <Override>[
+          serviceComptesProvider.overrideWithValue(_FauxServiceComptes(jeu())),
+        ],
+      );
+      expect(
+        lieu(routeur),
+        '${Routes.adminPersonnesComptes}?vue=direction&filtre=echus',
+      );
+      expect(find.byType(ComptesPage), findsOneWidget);
+      expect(find.textContaining('Echue'), findsWidgets);
+      expect(find.textContaining('Encore'), findsNothing);
+    });
+
     testWidgets('sans echu, pas de filtre a vide', (WidgetTester tester) async {
       await monter(
         tester,

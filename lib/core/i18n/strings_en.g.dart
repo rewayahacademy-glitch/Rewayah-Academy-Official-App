@@ -15831,8 +15831,8 @@ class _Traductions$cy$notifications$en extends Traductions$cy$notifications$fr {
 	@override String get priseEnCharge => 'The administration is looking at your slot request.';
 	@override String get contrePropose => 'The administration proposes another slot. Answer in the app.';
 	@override String contreProposeCreneau({required Object creneau}) => 'The administration proposes another slot: ${creneau}. Answer in the app.';
-	@override String get placesDisponibles => 'Places are free in the showcase. Choose a slot.';
-	@override String placesDisponiblesPour({required Object prenom}) => 'Places are free in the showcase for ${prenom}. Choose a slot.';
+	@override String get placesDisponibles => 'Slots are open: choose one.';
+	@override String placesDisponiblesPour({required Object prenom}) => 'Slots are open for ${prenom}: choose one.';
 	@override String demandesAttendent({required Object nb, required Object heures}) => '${nb} requests have been waiting to be taken on for more than ${heures} hours.';
 	@override String demandesAttendentSans({required Object nb}) => '${nb} requests are waiting to be taken on.';
 	@override String reponses({required Object nb, required Object acceptees, required Object refusees}) => '${nb} family answers to proposed slots (accepted: ${acceptees}, declined: ${refusees}).';
@@ -53786,8 +53786,8 @@ extension on TraductionsEn {
 			'cy.notifications.priseEnCharge' => 'The administration is looking at your slot request.',
 			'cy.notifications.contrePropose' => 'The administration proposes another slot. Answer in the app.',
 			'cy.notifications.contreProposeCreneau' => ({required Object creneau}) => 'The administration proposes another slot: ${creneau}. Answer in the app.',
-			'cy.notifications.placesDisponibles' => 'Places are free in the showcase. Choose a slot.',
-			'cy.notifications.placesDisponiblesPour' => ({required Object prenom}) => 'Places are free in the showcase for ${prenom}. Choose a slot.',
+			'cy.notifications.placesDisponibles' => 'Slots are open: choose one.',
+			'cy.notifications.placesDisponiblesPour' => ({required Object prenom}) => 'Slots are open for ${prenom}: choose one.',
 			'cy.notifications.demandesAttendent' => ({required Object nb, required Object heures}) => '${nb} requests have been waiting to be taken on for more than ${heures} hours.',
 			'cy.notifications.demandesAttendentSans' => ({required Object nb}) => '${nb} requests are waiting to be taken on.',
 			'cy.notifications.reponses' => ({required Object nb, required Object acceptees, required Object refusees}) => '${nb} family answers to proposed slots (accepted: ${acceptees}, declined: ${refusees}).',
