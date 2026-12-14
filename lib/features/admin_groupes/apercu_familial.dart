@@ -220,16 +220,16 @@ class FeuilleApercuFamilial extends ConsumerStatefulWidget {
 class _FeuilleApercuFamilialEtat extends ConsumerState<FeuilleApercuFamilial> {
   bool _envoi = false;
   String? _retour;
-  bool _retourDefinitif = false;
+  NatureAvis _nature = NatureAvis.reussite;
   int _essai = 0;
 
   CleCompteRendu get _cle =>
       (seanceId: widget.seanceId, eleveId: widget.eleveId);
 
-  void _dire(String message, {required bool definitif}) {
+  void _dire(String message, {required NatureAvis nature}) {
     setState(() {
       _retour = message;
-      _retourDefinitif = definitif;
+      _nature = nature;
       _essai++;
     });
   }
@@ -240,7 +240,7 @@ class _FeuilleApercuFamilialEtat extends ConsumerState<FeuilleApercuFamilial> {
     }
     final l = t.admin.groupes.partage;
     if (ref.read(horsLigneProvider).value ?? false) {
-      _dire(l.horsLigne, definitif: true);
+      _dire(l.horsLigne, nature: NatureAvis.echec);
       return;
     }
     final bool confirme = await ConfirmDestructive.demander(
@@ -287,11 +287,11 @@ class _FeuilleApercuFamilialEtat extends ConsumerState<FeuilleApercuFamilial> {
     setState(() => _envoi = false);
     final String? phrase = phraseDe(resultat);
     if (phrase == null) {
-      _dire(publier ? l.publie : l.revoque, definitif: true);
+      _dire(publier ? l.publie : l.revoque, nature: NatureAvis.reussite);
     } else if (resultat == ResultatPartage.conflit) {
-      _dire(l.conflitApercu, definitif: true);
+      _dire(l.conflitApercu, nature: NatureAvis.echec);
     } else {
-      _dire(phrase, definitif: true);
+      _dire(phrase, nature: NatureAvis.echec);
     }
   }
 
@@ -428,7 +428,7 @@ class _FeuilleApercuFamilialEtat extends ConsumerState<FeuilleApercuFamilial> {
         LocalFeedback(
           key: ValueKey<int>(_essai),
           message: _retour,
-          persistant: _retourDefinitif,
+          nature: _nature,
         ),
         if (a.historique != null && a.historique!.isNotEmpty) ...<Widget>[
           Ecart.vLg,

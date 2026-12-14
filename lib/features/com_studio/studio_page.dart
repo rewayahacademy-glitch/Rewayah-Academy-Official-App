@@ -73,6 +73,7 @@ import '../../core/widgets/champ_recherche.dart';
 import '../../core/widgets/espace_travail_adaptatif.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/local_feedback.dart' show NatureAvis, RetourAvis;
 import '../../core/widgets/nav_shell.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/surface_recherche.dart';
@@ -471,7 +472,10 @@ class _EspaceStudioState extends ConsumerState<EspaceStudio> {
   AsyncValue<PartagesCanal> _partages =
       const AsyncValue<PartagesCanal>.loading();
   EtatEnregistrements? _enregistrements;
-  String? _retour;
+  RetourAvis? _retour;
+
+  /// Le numero du dernier retour : un meme echec redit se remontre.
+  int _numeroRetour = 0;
 
   final TextEditingController _recherche = TextEditingController();
   AsyncValue<ResultatsStudio> _resultats =
@@ -688,7 +692,10 @@ class _EspaceStudioState extends ConsumerState<EspaceStudio> {
       }
     } on Object {
       if (!mounted) return;
-      setState(() => _retour = e.nonConfirme);
+      setState(() {
+        _numeroRetour++;
+        _retour = (message: e.nonConfirme, nature: NatureAvis.echec);
+      });
       return;
     }
     if (!mounted) return;
@@ -700,9 +707,13 @@ class _EspaceStudioState extends ConsumerState<EspaceStudio> {
     }
     setState(() {
       _enregistrements = EtatEnregistrements.disponibles(objets);
-      _retour = retirer
-          ? e.retire(titre: objet.libelle)
-          : e.ajoute(titre: objet.libelle);
+      _numeroRetour++;
+      _retour = (
+        message: retirer
+            ? e.retire(titre: objet.libelle)
+            : e.ajoute(titre: objet.libelle),
+        nature: NatureAvis.reussite,
+      );
     });
   }
 
@@ -909,6 +920,7 @@ class _EspaceStudioState extends ConsumerState<EspaceStudio> {
               onBasculerEnregistrement: _basculerEnregistrement,
               onOuvrir: widget.onOuvrir,
               retour: _retour,
+              numeroRetour: _numeroRetour,
               onReessayerPartages: () => _chargerPartages(canal.id),
               horsLigne: horsLigne,
             ),

@@ -272,6 +272,9 @@ final RegExp _uuid = RegExp(
   r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
 );
 
+/// La cle d'un creneau de demandes (md5, CY-S1).
+final RegExp _cleCreneau = RegExp(r'^[0-9a-f]{32}$');
+
 /// CY-E2 (03/12/2026) : une notification des demandes de créneaux ouvre la
 /// demande elle-même quand elle n'en concerne qu'une, sinon la page filtrée,
 /// jamais une demande prise au hasard. La destination enregistrée reste la
@@ -292,6 +295,14 @@ String? destinationDemandeCreneau(
       (!groupe || nb == 1 ? uuid(params['demande_id']) : null) ??
       (nb == 1 ? uuid(params['derniere_id']) : null);
   if (une != null) return '$destination/$une';
+  // LOT 4 (ligne 50) : « la classe peut ouvrir » ouvre le dossier de SON
+  // creneau (`params.cle`, la cle md5 que rend aussi la lecture par creneau).
+  final Object? cle = params['cle'];
+  if (evenement == 'creneaux_classe_peut_ouvrir' &&
+      cle is String &&
+      _cleCreneau.hasMatch(cle)) {
+    return '$destination?vue=par_creneau&creneau=$cle';
+  }
   return switch (evenement) {
     'creneaux_classe_peut_ouvrir' => '$destination?vue=par_creneau',
     'creneaux_reponse_famille' => '$destination?vue=une_par_une&etat=vivantes',

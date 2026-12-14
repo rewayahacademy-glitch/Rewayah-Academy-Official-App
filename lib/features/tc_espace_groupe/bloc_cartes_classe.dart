@@ -195,7 +195,7 @@ class _BlocCartesClasseEtat extends ConsumerState<BlocCartesClasse> {
         SectionHeader(titre: t.classe.cartes.titre),
         Ecart.vMd,
         corps,
-        LocalFeedback(message: _message),
+        LocalFeedback(message: _message, nature: NatureAvis.reussite),
       ],
     );
   }

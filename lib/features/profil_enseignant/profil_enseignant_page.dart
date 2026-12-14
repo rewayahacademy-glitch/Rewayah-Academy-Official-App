@@ -574,7 +574,7 @@ class _Declaration extends ConsumerStatefulWidget {
 }
 
 class _DeclarationState extends ConsumerState<_Declaration> {
-  String? _message;
+  RetourAvis? _message;
 
   /// Ouvre une feuille de choix, puis ecrit la reponse et relit le profil.
   ///
@@ -606,10 +606,20 @@ class _DeclarationState extends ConsumerState<_Declaration> {
       // Le faux comme la base relisent ce qui a ete ecrit : l'ecran n'a aucun
       // etat local de profil, il reaffiche ce que la lecture rend.
       ref.invalidate(profilEnseignantProvider);
-      setState(() => _message = t.enseignant.profil.enregistre);
+      setState(
+        () => _message = (
+          message: t.enseignant.profil.enregistre,
+          nature: NatureAvis.reussite,
+        ),
+      );
     } on Object {
       if (mounted) {
-        setState(() => _message = t.enseignant.profil.editionErreur);
+        setState(
+          () => _message = (
+            message: t.enseignant.profil.editionErreur,
+            nature: NatureAvis.echec,
+          ),
+        );
       }
     }
   }
@@ -625,7 +635,12 @@ class _DeclarationState extends ConsumerState<_Declaration> {
   Future<void> _reglerFuseau(String? pays) async {
     final bool fait = await ouvrirFeuilleFuseau(context, ref, pays: pays);
     if (fait && mounted) {
-      setState(() => _message = t.enseignant.profil.enregistre);
+      setState(
+        () => _message = (
+          message: t.enseignant.profil.enregistre,
+          nature: NatureAvis.reussite,
+        ),
+      );
     }
   }
 
@@ -749,7 +764,7 @@ class _DeclarationState extends ConsumerState<_Declaration> {
             ),
           ],
         ),
-        LocalFeedback(message: _message),
+        LocalFeedback.de(_message),
       ],
     );
   }

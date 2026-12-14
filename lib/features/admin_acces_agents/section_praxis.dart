@@ -423,7 +423,7 @@ class _SectionPraxisEtat extends ConsumerState<SectionPraxis> {
         Ecart.vSm,
         Text(t.admin.praxis.intro, style: textes.bodyMedium),
         Ecart.vLg,
-        LocalFeedback(message: _message),
+        LocalFeedback(message: _message, nature: NatureAvis.reussite),
         if (_erreurReglage != null) ...<Widget>[
           Semantics(
             liveRegion: true,

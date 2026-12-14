@@ -311,7 +311,7 @@ class _AnnoncesDeClasseState extends ConsumerState<AnnoncesDeClasse> {
           ),
         if (retour != null) ...<Widget>[
           Ecart.vSm,
-          LocalFeedback(message: retour),
+          LocalFeedback(message: retour, nature: NatureAvis.echec),
         ],
         if (publier) ...<Widget>[
           Ecart.vSm,

@@ -20,7 +20,7 @@ import 'package:rewayah_academy/features/tc_catalogue/vignette_ressource.dart';
 import '../../capture/outil_capture.dart';
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/garde_interface.dart';
-import '../../support/harnais.dart' show hoteRoutant;
+import '../../support/harnais.dart' show attendreAvisEchec, hote, hoteRoutant;
 import '../../support/hors_ligne_une_fois.dart';
 
 import 'faux/faux_ports_b.dart';
@@ -397,6 +397,27 @@ void main() {
       expect(
         find.text(t.tc.bibliotheque.detail.apercuIndisponible),
         findsOneWidget,
+      );
+    });
+
+    testWidgets('LOT 4 : sous la couche des avis, le telechargement '
+        'impossible est un echec (icone d echec)', (WidgetTester tester) async {
+      fenetreHaute(tester);
+      await tester.pumpWidget(
+        hote(
+          const DetailRessourcePage(resourceId: 'r1'),
+          surcharges: surchargesCatalogue(
+            ressources: <LibraryResource>[ressource(id: 'r1')],
+          ),
+          avis: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.tc.bibliotheque.action.telecharger));
+      await tester.pumpAndSettle();
+      attendreAvisEchec(
+        tester,
+        t.tc.bibliotheque.message.telechargementImpossible,
       );
     });
 

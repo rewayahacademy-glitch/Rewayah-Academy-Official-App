@@ -633,7 +633,10 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
                     end: 0,
                     bottom: AppSpacing.lg,
                     child: Center(
-                      child: LocalFeedback(message: _messageTaille),
+                      child: LocalFeedback(
+                        message: _messageTaille,
+                        nature: NatureAvis.information,
+                      ),
                     ),
                   ),
               ],

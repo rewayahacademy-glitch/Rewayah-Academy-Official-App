@@ -410,6 +410,7 @@ class GroupeCreneau {
     this.seuilAtteint = false,
     this.familles,
     this.creerPossible = false,
+    this.tailleClasse,
   });
 
   /// Lit un groupe du serveur.
@@ -442,6 +443,9 @@ class GroupeCreneau {
       creerPossible: j.containsKey('creer_possible')
           ? j['creer_possible'] == true
           : j['seuil_atteint'] == true,
+      tailleClasse: j['taille_classe'] is num
+          ? (j['taille_classe'] as num).toInt()
+          : null,
       demandes: <DemandeDuCreneau>[
         if (j['demandes'] is List)
           for (final Object? d in j['demandes'] as List)
@@ -504,6 +508,11 @@ class GroupeCreneau {
 
   /// Les demandes, les plus anciennes d'abord.
   final List<DemandeDuCreneau> demandes;
+
+  /// LOT 4 : le maximum d'eleves d'une classe de ce public, lu par le serveur
+  /// dans les reglages (`groupe.capacite_enfant`, `_adulte`, `_debutant`) ;
+  /// nul pour un serveur qui ne le rend pas.
+  final int? tailleClasse;
 }
 
 /// Une page des creneaux.

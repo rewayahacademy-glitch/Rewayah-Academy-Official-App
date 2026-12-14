@@ -21597,7 +21597,6 @@
       "titre": "Demande {dePrenom}",
       "prise": "Vous suivez cette demande. La famille sait que la direction l'étudie.",
       "priseAutre": "Prise en charge par {nom}.",
-      "priseNonConfirmee": "La prise en charge n'est pas confirmée\u00a0: il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Elle sera refaite à la prochaine ouverture.",
       "raison": "Ce que la famille a dit",
       "contexte": "La demande en entier\u00a0: l'élève, la famille, le créneau, ce qui a déjà été fait et les gestes possibles.",
       "retour": "Revenir aux demandes",
@@ -21659,7 +21658,77 @@
       },
       "histPar": "par {par}",
       "histAgent": "par un agent",
-      "aucunGeste": "Aucun geste n'est possible sur cette demande pour l'instant."
+      "aucunGeste": "Aucun geste n'est possible sur cette demande pour l'instant.",
+      "inconnu": "Résultat inconnu : la prise en charge n'est pas encore confirmée. « Vérifier la demande » relit son état.",
+      "verifier": "Vérifier la demande",
+      "phrasePrise": "Prise en charge par {nom}, le {date} à {heure}.",
+      "phraseATraiter": "À traiter : personne ne suit encore cette demande."
+    },
+    "dossier": {
+      "titre": "Le créneau",
+      "retour": "Revenir aux créneaux",
+      "voir": "Voir le créneau {creneau}",
+      "position": "Créneau {n} sur {total}",
+      "precedent": "Créneau précédent",
+      "suivant": "Créneau suivant",
+      "phrasePret": "Prête à ouvrir : {nb} sur {seuil} demandes, {ens}.",
+      "phraseSeuil": "Assez de demandes ({nb} sur {seuil}), aucun enseignant libre.",
+      "phraseAttente": "En attente d'autres demandes : {nb} sur {seuil}, {ens}.",
+      "ouverture": "Pour ouvrir",
+      "taille": "Taille de la classe",
+      "tailleValeur": "{nb} sur {taille} places",
+      "manque": "Ce qui manque",
+      "manqueEleves": {
+        "one": "Il manque {n} demande pour ouvrir la classe ({nb} sur {seuil}).",
+        "other": "Il manque {n} demandes pour ouvrir la classe ({nb} sur {seuil})."
+      },
+      "manqueFamille": "Une seule famille a demandé ce créneau : la classe attend une autre famille.",
+      "manqueEnseignant": "Aucun enseignant n'est libre sur ce créneau.",
+      "rienNeManque": "Rien ne manque : la classe peut ouvrir.",
+      "eleves": "Les élèves du créneau",
+      "elevesVide": "Aucune demande sur ce créneau.",
+      "enseignants": "Les enseignants possibles",
+      "enseignantsVide": "Aucun enseignant ni candidat ne convient à ce créneau pour l'instant.",
+      "enseignantsErreur": "Les enseignants possibles n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez.",
+      "enseignantsDroit": "Votre compte n'a pas le droit de voir les enseignants possibles. Demandez ce droit à la direction.",
+      "enseignantMasque": "Enseignant",
+      "conseille": "Conseillé",
+      "classes": {
+        "one": "{n} classe",
+        "other": "{n} classes"
+      },
+      "aRecevoir": {
+        "one": "{n} candidat conviendrait une fois admis : à recevoir en entretien.",
+        "other": "{n} candidats conviendraient une fois admis : à recevoir en entretien."
+      },
+      "enseignantsLibres": {
+        "one": "{n} enseignant libre",
+        "other": "{n} enseignants libres"
+      },
+      "candidatsARecevoir": {
+        "one": "{n} candidat à recevoir",
+        "other": "{n} candidats à recevoir"
+      },
+      "dossiers": {
+        "admis": "Enseignant de l'académie",
+        "aRecevoir": "Candidat, à recevoir en entretien",
+        "entretienPlanifie": "Candidat, entretien prévu",
+        "decisionAttendue": "Candidat, décision attendue",
+        "aCompleter": "Candidat, dossier à compléter",
+        "enExamen": "Candidat, dossier en examen",
+        "recue": "Candidat, candidature reçue",
+        "candidat": "Candidat"
+      },
+      "dossiersFemme": {
+        "admis": "Enseignante de l'académie",
+        "aRecevoir": "Candidate, à recevoir en entretien",
+        "entretienPlanifie": "Candidate, entretien prévu",
+        "decisionAttendue": "Candidate, décision attendue",
+        "aCompleter": "Candidate, dossier à compléter",
+        "enExamen": "Candidate, dossier en examen",
+        "recue": "Candidate, candidature reçue",
+        "candidat": "Candidate"
+      }
     },
     "proposer": {
       "titre": "Proposer un autre créneau",

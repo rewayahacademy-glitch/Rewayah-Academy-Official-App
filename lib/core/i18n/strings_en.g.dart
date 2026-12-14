@@ -2908,6 +2908,7 @@ class _Traductions$cy$en extends Traductions$cy$fr {
 	@override late final _Traductions$cy$filtres$en filtres = _Traductions$cy$filtres$en._(_root);
 	@override late final _Traductions$cy$actions$en actions = _Traductions$cy$actions$en._(_root);
 	@override late final _Traductions$cy$detail$en detail = _Traductions$cy$detail$en._(_root);
+	@override late final _Traductions$cy$dossier$en dossier = _Traductions$cy$dossier$en._(_root);
 	@override late final _Traductions$cy$proposer$en proposer = _Traductions$cy$proposer$en._(_root);
 	@override late final _Traductions$cy$fermer$en fermer = _Traductions$cy$fermer$en._(_root);
 	@override late final _Traductions$cy$inviter$en inviter = _Traductions$cy$inviter$en._(_root);
@@ -15715,7 +15716,6 @@ class _Traductions$cy$detail$en extends Traductions$cy$detail$fr {
 	@override String titre({required Object dePrenom}) => '${dePrenom}\'s request';
 	@override String get prise => 'You are following this request. The family knows the administration is looking at it.';
 	@override String priseAutre({required Object nom}) => 'Taken on by ${nom}.';
-	@override String get priseNonConfirmee => 'Taking it on is not confirmed: the server did not answer. It will be done again next time you open it.';
 	@override String get raison => 'What the family said';
 	@override String get contexte => 'The whole request: the student, the family, the slot, what has already been done and the possible actions.';
 	@override String get retour => 'Back to the requests';
@@ -15763,6 +15763,65 @@ class _Traductions$cy$detail$en extends Traductions$cy$detail$fr {
 	@override String histPar({required Object par}) => 'by ${par}';
 	@override String get histAgent => 'by an agent';
 	@override String get aucunGeste => 'No action is possible on this request for now.';
+	@override String get inconnu => 'Result unknown: taking it on is not confirmed yet. “Check the request” reads its state again.';
+	@override String get verifier => 'Check the request';
+	@override String phrasePrise({required Object nom, required Object date, required Object heure}) => 'Taken in charge by ${nom}, on ${date} at ${heure}.';
+	@override String get phraseATraiter => 'To handle: nobody follows this request yet.';
+}
+
+// Path: cy.dossier
+class _Traductions$cy$dossier$en extends Traductions$cy$dossier$fr {
+	_Traductions$cy$dossier$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The time slot';
+	@override String get retour => 'Back to time slots';
+	@override String voir({required Object creneau}) => 'View the time slot ${creneau}';
+	@override String position({required Object n, required Object total}) => 'Time slot ${n} of ${total}';
+	@override String get precedent => 'Previous time slot';
+	@override String get suivant => 'Next time slot';
+	@override String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'Ready to open: ${nb} of ${seuil} requests, ${ens}.';
+	@override String phraseSeuil({required Object nb, required Object seuil}) => 'Enough requests (${nb} of ${seuil}), no free teacher.';
+	@override String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'Waiting for more requests: ${nb} of ${seuil}, ${ens}.';
+	@override String get ouverture => 'To open';
+	@override String get taille => 'Class size';
+	@override String tailleValeur({required Object nb, required Object taille}) => '${nb} of ${taille} places';
+	@override String get manque => 'What is missing';
+	@override String manqueEleves({required num n, required Object nb, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} more request is needed to open the class (${nb} of ${seuil}).',
+		other: '${n} more requests are needed to open the class (${nb} of ${seuil}).',
+	);
+	@override String get manqueFamille => 'Only one family asked for this time slot: the class is waiting for another family.';
+	@override String get manqueEnseignant => 'No teacher is free at this time slot.';
+	@override String get rienNeManque => 'Nothing is missing: the class can open.';
+	@override String get eleves => 'Students of this time slot';
+	@override String get elevesVide => 'No request for this time slot.';
+	@override String get enseignants => 'Possible teachers';
+	@override String get enseignantsVide => 'No teacher or applicant fits this time slot for now.';
+	@override String get enseignantsErreur => 'The possible teachers could not be loaded: the request may not have reached Rewayah. Try again.';
+	@override String get enseignantsDroit => 'Your account is not allowed to see possible teachers. Ask the management for this right.';
+	@override String get enseignantMasque => 'Teacher';
+	@override String get conseille => 'Recommended';
+	@override String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} class',
+		other: '${n} classes',
+	);
+	@override String aRecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} applicant would fit once accepted: to be interviewed.',
+		other: '${n} applicants would fit once accepted: to be interviewed.',
+	);
+	@override String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} free teacher',
+		other: '${n} free teachers',
+	);
+	@override String candidatsARecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} applicant to interview',
+		other: '${n} applicants to interview',
+	);
+	@override late final _Traductions$cy$dossier$dossiers$en dossiers = _Traductions$cy$dossier$dossiers$en._(_root);
+	@override late final _Traductions$cy$dossier$dossiersFemme$en dossiersFemme = _Traductions$cy$dossier$dossiersFemme$en._(_root);
 }
 
 // Path: cy.proposer
@@ -29804,6 +29863,40 @@ class _Traductions$cy$detail$hist$en extends Traductions$cy$detail$hist$fr {
 	@override String get placer => 'Placed in the chosen class';
 	@override String get creerClasse => 'Class created with this request';
 	@override String get autre => 'Action recorded';
+}
+
+// Path: cy.dossier.dossiers
+class _Traductions$cy$dossier$dossiers$en extends Traductions$cy$dossier$dossiers$fr {
+	_Traductions$cy$dossier$dossiers$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get admis => 'Academy teacher';
+	@override String get aRecevoir => 'Applicant, to be interviewed';
+	@override String get entretienPlanifie => 'Applicant, interview scheduled';
+	@override String get decisionAttendue => 'Applicant, decision pending';
+	@override String get aCompleter => 'Applicant, file to complete';
+	@override String get enExamen => 'Applicant, file under review';
+	@override String get recue => 'Applicant, application received';
+	@override String get candidat => 'Applicant';
+}
+
+// Path: cy.dossier.dossiersFemme
+class _Traductions$cy$dossier$dossiersFemme$en extends Traductions$cy$dossier$dossiersFemme$fr {
+	_Traductions$cy$dossier$dossiersFemme$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get admis => 'Academy teacher';
+	@override String get aRecevoir => 'Applicant, to be interviewed';
+	@override String get entretienPlanifie => 'Applicant, interview scheduled';
+	@override String get decisionAttendue => 'Applicant, decision pending';
+	@override String get aCompleter => 'Applicant, file to complete';
+	@override String get enExamen => 'Applicant, file under review';
+	@override String get recue => 'Applicant, application received';
+	@override String get candidat => 'Applicant';
 }
 
 // Path: avantSalle.tu.conseils
@@ -53897,7 +53990,6 @@ extension on TraductionsEn {
 			'cy.detail.titre' => ({required Object dePrenom}) => '${dePrenom}\'s request',
 			'cy.detail.prise' => 'You are following this request. The family knows the administration is looking at it.',
 			'cy.detail.priseAutre' => ({required Object nom}) => 'Taken on by ${nom}.',
-			'cy.detail.priseNonConfirmee' => 'Taking it on is not confirmed: the server did not answer. It will be done again next time you open it.',
 			'cy.detail.raison' => 'What the family said',
 			'cy.detail.contexte' => 'The whole request: the student, the family, the slot, what has already been done and the possible actions.',
 			'cy.detail.retour' => 'Back to the requests',
@@ -53950,6 +54042,55 @@ extension on TraductionsEn {
 			'cy.detail.histPar' => ({required Object par}) => 'by ${par}',
 			'cy.detail.histAgent' => 'by an agent',
 			'cy.detail.aucunGeste' => 'No action is possible on this request for now.',
+			'cy.detail.inconnu' => 'Result unknown: taking it on is not confirmed yet. “Check the request” reads its state again.',
+			'cy.detail.verifier' => 'Check the request',
+			'cy.detail.phrasePrise' => ({required Object nom, required Object date, required Object heure}) => 'Taken in charge by ${nom}, on ${date} at ${heure}.',
+			'cy.detail.phraseATraiter' => 'To handle: nobody follows this request yet.',
+			'cy.dossier.titre' => 'The time slot',
+			'cy.dossier.retour' => 'Back to time slots',
+			'cy.dossier.voir' => ({required Object creneau}) => 'View the time slot ${creneau}',
+			'cy.dossier.position' => ({required Object n, required Object total}) => 'Time slot ${n} of ${total}',
+			'cy.dossier.precedent' => 'Previous time slot',
+			'cy.dossier.suivant' => 'Next time slot',
+			'cy.dossier.phrasePret' => ({required Object nb, required Object seuil, required Object ens}) => 'Ready to open: ${nb} of ${seuil} requests, ${ens}.',
+			'cy.dossier.phraseSeuil' => ({required Object nb, required Object seuil}) => 'Enough requests (${nb} of ${seuil}), no free teacher.',
+			'cy.dossier.phraseAttente' => ({required Object nb, required Object seuil, required Object ens}) => 'Waiting for more requests: ${nb} of ${seuil}, ${ens}.',
+			'cy.dossier.ouverture' => 'To open',
+			'cy.dossier.taille' => 'Class size',
+			'cy.dossier.tailleValeur' => ({required Object nb, required Object taille}) => '${nb} of ${taille} places',
+			'cy.dossier.manque' => 'What is missing',
+			'cy.dossier.manqueEleves' => ({required num n, required Object nb, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} more request is needed to open the class (${nb} of ${seuil}).', other: '${n} more requests are needed to open the class (${nb} of ${seuil}).', ), 
+			'cy.dossier.manqueFamille' => 'Only one family asked for this time slot: the class is waiting for another family.',
+			'cy.dossier.manqueEnseignant' => 'No teacher is free at this time slot.',
+			'cy.dossier.rienNeManque' => 'Nothing is missing: the class can open.',
+			'cy.dossier.eleves' => 'Students of this time slot',
+			'cy.dossier.elevesVide' => 'No request for this time slot.',
+			'cy.dossier.enseignants' => 'Possible teachers',
+			'cy.dossier.enseignantsVide' => 'No teacher or applicant fits this time slot for now.',
+			'cy.dossier.enseignantsErreur' => 'The possible teachers could not be loaded: the request may not have reached Rewayah. Try again.',
+			'cy.dossier.enseignantsDroit' => 'Your account is not allowed to see possible teachers. Ask the management for this right.',
+			'cy.dossier.enseignantMasque' => 'Teacher',
+			'cy.dossier.conseille' => 'Recommended',
+			'cy.dossier.classes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} class', other: '${n} classes', ), 
+			'cy.dossier.aRecevoir' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} applicant would fit once accepted: to be interviewed.', other: '${n} applicants would fit once accepted: to be interviewed.', ), 
+			'cy.dossier.enseignantsLibres' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} free teacher', other: '${n} free teachers', ), 
+			'cy.dossier.candidatsARecevoir' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} applicant to interview', other: '${n} applicants to interview', ), 
+			'cy.dossier.dossiers.admis' => 'Academy teacher',
+			'cy.dossier.dossiers.aRecevoir' => 'Applicant, to be interviewed',
+			'cy.dossier.dossiers.entretienPlanifie' => 'Applicant, interview scheduled',
+			'cy.dossier.dossiers.decisionAttendue' => 'Applicant, decision pending',
+			'cy.dossier.dossiers.aCompleter' => 'Applicant, file to complete',
+			'cy.dossier.dossiers.enExamen' => 'Applicant, file under review',
+			'cy.dossier.dossiers.recue' => 'Applicant, application received',
+			'cy.dossier.dossiers.candidat' => 'Applicant',
+			'cy.dossier.dossiersFemme.admis' => 'Academy teacher',
+			'cy.dossier.dossiersFemme.aRecevoir' => 'Applicant, to be interviewed',
+			'cy.dossier.dossiersFemme.entretienPlanifie' => 'Applicant, interview scheduled',
+			'cy.dossier.dossiersFemme.decisionAttendue' => 'Applicant, decision pending',
+			'cy.dossier.dossiersFemme.aCompleter' => 'Applicant, file to complete',
+			'cy.dossier.dossiersFemme.enExamen' => 'Applicant, file under review',
+			'cy.dossier.dossiersFemme.recue' => 'Applicant, application received',
+			'cy.dossier.dossiersFemme.candidat' => 'Applicant',
 			'cy.proposer.titre' => 'Propose another slot',
 			'cy.proposer.contexte' => ({required Object fuseau}) => 'Choose the days one by one, then the time. The time is the family\'s (${fuseau}).',
 			'cy.proposer.jourRang' => ({required Object rang, required Object total}) => 'Day ${rang} of ${total}',
@@ -53983,6 +54124,8 @@ extension on TraductionsEn {
 			'cy.placer.motif' => 'Placement in the class chosen by the family',
 			'cy.placer.fait' => 'Student placed in the chosen class.',
 			'cy.motifRequis' => 'Write a reason of 3 to 500 characters.',
+			_ => null,
+		} ?? switch (path) {
 			'cy.nonConfirme' => 'The action is not confirmed: the server did not answer. Reload the list and check the request before trying again.',
 			'cy.droitGeste' => 'Your account is not allowed to do this. Ask the administration for it.',
 			'cy.notifications.nouvellesDemandes' => ({required Object nb}) => '${nb} new slot requests to handle.',
@@ -54031,8 +54174,6 @@ extension on TraductionsEn {
 			'chargementPraxis.lent' => 'Opening is taking longer than usual',
 			'chargementPraxis.miseAJourTitre' => 'Updating the app',
 			'chargementPraxis.scene' => 'Praxis in front of the Rewayah door',
-			_ => null,
-		} ?? switch (path) {
 			'chargementPraxis.ditLent' => 'I\'m on it, thank you for waiting.',
 			'chargementPraxis.ditMiseAJour' => 'Here we go. I\'ll take care of it.',
 			'chargementPraxis.miseAJourLente' => 'Loading is slow…',

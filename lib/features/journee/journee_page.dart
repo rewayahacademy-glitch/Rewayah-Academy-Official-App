@@ -248,7 +248,7 @@ class _JourneePageEtat extends ConsumerState<JourneePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            LocalFeedback(message: _retour),
+            LocalFeedback(message: _retour, nature: NatureAvis.reussite),
             // SALLE2-ENTRETIEN (14/11/2026) : l'entretien que mene cette
             // personne, et sa porte. Rien sans entretien du jour.
             const EntretiensDuJour(),

@@ -5,20 +5,24 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/communications/visibilite_onglet.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/version/bandeau_nouvelle_version.dart';
 import 'package:rewayah_academy/core/version/nouvelle_version.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/champ_recherche.dart';
+import 'package:rewayah_academy/core/widgets/local_feedback.dart';
 import 'package:rewayah_academy/core/widgets/selection_racine.dart';
 import 'package:rewayah_academy/core/widgets/zone_saisie.dart';
 
@@ -28,6 +32,25 @@ import '../../capture/outil_capture.dart';
 class _VersionNouvelle extends SurveillanceVersion {
   @override
   bool build() => true;
+}
+
+/// Une visibilite d'onglet pilotee par le test.
+class _VisibiliteDeTest implements PortVisibilite {
+  final StreamController<bool> _flux = StreamController<bool>.broadcast();
+  bool _vue = true;
+
+  @override
+  bool get visible => _vue;
+
+  @override
+  Stream<bool> changements() => _flux.stream;
+
+  void changer(bool vue) {
+    _vue = vue;
+    _flux.add(vue);
+  }
+
+  Future<void> fermer() => _flux.close();
 }
 
 const Key _cleContenu = ValueKey<String>('contenu');
@@ -305,6 +328,303 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
       expect(find.text('Avis'), findsNothing);
+    });
+  });
+
+  group('LOT 4 : un seul canal de message (CONTRAT-COMPORTEMENT §2)', () {
+    AvisEphemereControleur ctl(WidgetTester tester) =>
+        ProviderScope.containerOf(
+          tester.element(find.byType(BandeauAvisEphemere)),
+        ).read(avisEphemereProvider.notifier);
+
+    testWidgets('reussite : six secondes, une croix, « Annuler » qui defait', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        hoteCapture(_ecran(avis: const <Widget>[BandeauAvisEphemere()])),
+      );
+      int annule = 0;
+      ctl(
+        tester,
+      ).reussite('Fait', libelleAnnuler: 'Annuler', onAnnuler: () => annule++);
+      await tester.pumpAndSettle();
+      expect(find.byKey(AvisFlottant.cleFermer), findsOneWidget);
+      await tester.pump(AppMouvement.retourLocalMaintien);
+      await tester.pumpAndSettle();
+      // Plus long qu'un avis d'information.
+      expect(find.text('Fait'), findsOneWidget);
+      await tester.tap(find.byKey(BandeauAvisEphemere.cleAnnuler));
+      await tester.pumpAndSettle();
+      expect(annule, 1);
+      expect(find.text('Fait'), findsNothing);
+      ctl(tester).reussite('Encore');
+      await tester.pumpAndSettle();
+      await tester.pump(AppMouvement.avisMaintien);
+      await tester.pumpAndSettle();
+      expect(find.text('Encore'), findsNothing);
+    });
+
+    testWidgets('reussite : le compte s\'arrete sous le pointeur et reprend '
+        'a sa sortie', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        hoteCapture(_ecran(avis: const <Widget>[BandeauAvisEphemere()])),
+      );
+      ctl(tester).reussite('Fait');
+      await tester.pumpAndSettle();
+      final TestGesture souris = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      addTearDown(souris.removePointer);
+      await souris.addPointer(location: Offset.zero);
+      await souris.moveTo(tester.getCenter(find.byType(AvisFlottant)));
+      await tester.pump();
+      await tester.pump(AppMouvement.avisMaintien * 3);
+      expect(find.text('Fait'), findsOneWidget);
+      await souris.moveTo(const Offset(1, 599));
+      await tester.pump();
+      await tester.pump(AppMouvement.avisMaintien);
+      await tester.pumpAndSettle();
+      expect(find.text('Fait'), findsNothing);
+    });
+
+    testWidgets('reussite : le compte s\'arrete tant que l\'onglet est '
+        'cache', (WidgetTester tester) async {
+      final _VisibiliteDeTest vue = _VisibiliteDeTest();
+      addTearDown(vue.fermer);
+      await tester.pumpWidget(
+        hoteCapture(
+          _ecran(avis: const <Widget>[BandeauAvisEphemere()]),
+          surcharges: <Override>[portVisibiliteProvider.overrideWithValue(vue)],
+        ),
+      );
+      ctl(tester).reussite('Fait');
+      await tester.pumpAndSettle();
+      vue.changer(false);
+      await tester.pump();
+      await tester.pump(AppMouvement.avisMaintien * 3);
+      expect(find.text('Fait'), findsOneWidget);
+      vue.changer(true);
+      await tester.pump();
+      await tester.pump(AppMouvement.avisMaintien);
+      await tester.pumpAndSettle();
+      expect(find.text('Fait'), findsNothing);
+    });
+
+    testWidgets('echec : reste jusqu\'a sa fermeture', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        hoteCapture(_ecran(avis: const <Widget>[BandeauAvisEphemere()])),
+      );
+      ctl(tester).echec('Refuse');
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(minutes: 5));
+      expect(find.text('Refuse'), findsOneWidget);
+      await tester.tap(find.byKey(AvisFlottant.cleFermer));
+      await tester.pumpAndSettle();
+      expect(find.text('Refuse'), findsNothing);
+    });
+
+    testWidgets('LocalFeedback sous la couche des avis : le message monte '
+        'dans l\'avis en haut, rien dans le contenu', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        hoteCapture(
+          const CoucheAvis(
+            avis: <Widget>[BandeauAvisEphemere()],
+            child: Scaffold(
+              body: LocalFeedback(
+                key: ValueKey<String>('retour-local'),
+                message: 'Enregistre localement',
+                nature: NatureAvis.reussite,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(AvisFlottant),
+          matching: find.text('Enregistre localement'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('retour-local')),
+          matching: find.text('Enregistre localement'),
+        ),
+        findsNothing,
+      );
+    });
+
+    Widget sousCouche(Widget retour) => hoteCapture(
+      CoucheAvis(
+        avis: const <Widget>[BandeauAvisEphemere()],
+        child: Scaffold(body: retour),
+      ),
+    );
+
+    Finder dansAvis(String texte) => find.descendant(
+      of: find.byType(AvisFlottant),
+      matching: find.text(texte),
+    );
+
+    testWidgets('LocalFeedback echec sous la couche : avis d\'echec, icone '
+        'd\'echec, reste jusqu\'a sa fermeture', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        sousCouche(
+          const LocalFeedback(
+            message: 'Envoi refuse',
+            nature: NatureAvis.echec,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(dansAvis('Envoi refuse'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AvisFlottant),
+          matching: find.byIcon(AppIcons.avertissement.repos),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AvisFlottant),
+          matching: find.byIcon(AppIcons.succes.repos),
+        ),
+        findsNothing,
+      );
+      await tester.pump(const Duration(minutes: 5));
+      expect(dansAvis('Envoi refuse'), findsOneWidget);
+      await tester.tap(find.byKey(AvisFlottant.cleFermer));
+      await tester.pumpAndSettle();
+      expect(find.text('Envoi refuse'), findsNothing);
+    });
+
+    testWidgets('LocalFeedback reussite sous la couche : icone de reussite', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        sousCouche(
+          const LocalFeedback(
+            message: 'Enregistre',
+            nature: NatureAvis.reussite,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(AvisFlottant),
+          matching: find.byIcon(AppIcons.succes.repos),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('LocalFeedback persistant qui repasse a null : l\'avis se '
+        'retire', (WidgetTester tester) async {
+      final ValueNotifier<String?> message = ValueNotifier<String?>(
+        'File en attente',
+      );
+      addTearDown(message.dispose);
+      await tester.pumpWidget(
+        sousCouche(
+          ValueListenableBuilder<String?>(
+            valueListenable: message,
+            builder: (BuildContext _, String? m, Widget? _) => LocalFeedback(
+              message: m,
+              nature: NatureAvis.echec,
+              persistant: true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(dansAvis('File en attente'), findsOneWidget);
+      message.value = null;
+      await tester.pumpAndSettle();
+      expect(find.text('File en attente'), findsNothing);
+    });
+
+    testWidgets('LOT 4 : un echec part avec l\'ecran qui l\'a pose (dispose), '
+        'une reussite garde ses six secondes', (WidgetTester tester) async {
+      // 0 : rien ; 1 : un echec ; 2 : une reussite.
+      final ValueNotifier<int> ecran = ValueNotifier<int>(1);
+      addTearDown(ecran.dispose);
+      await tester.pumpWidget(
+        sousCouche(
+          ValueListenableBuilder<int>(
+            valueListenable: ecran,
+            builder: (BuildContext _, int quoi, Widget? _) => switch (quoi) {
+              1 => const LocalFeedback(
+                message: 'Envoi refuse',
+                nature: NatureAvis.echec,
+              ),
+              2 => const LocalFeedback(
+                message: 'Classe creee',
+                nature: NatureAvis.reussite,
+              ),
+              _ => const SizedBox.shrink(),
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(dansAvis('Envoi refuse'), findsOneWidget);
+      // L'ecran retire le retour (if (_echecEnvoi) ...) : l'avis s'en va.
+      ecran.value = 0;
+      await tester.pumpAndSettle();
+      expect(find.text('Envoi refuse'), findsNothing);
+
+      // Une reussite survit au retour qui la pose, puis part a six secondes.
+      ecran.value = 2;
+      await tester.pump();
+      await tester.pump();
+      expect(dansAvis('Classe creee'), findsOneWidget);
+      ecran.value = 0;
+      await tester.pump();
+      await tester.pump();
+      expect(dansAvis('Classe creee'), findsOneWidget);
+      await tester.pump(AppMouvement.avisMaintien);
+      await tester.pumpAndSettle();
+      expect(find.text('Classe creee'), findsNothing);
+    });
+
+    testWidgets('LocalFeedback surPlace (salle) : le retour reste local, '
+        'rien ne monte dans l\'avis general', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        sousCouche(
+          const LocalFeedback(
+            message: 'Fiche non enregistree',
+            nature: NatureAvis.echec,
+            surPlace: true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(dansAvis('Fiche non enregistree'), findsNothing);
+      expect(find.text('Fiche non enregistree'), findsOneWidget);
+    });
+
+    testWidgets('LocalFeedback sans couche (galerie) : le message reste sur '
+        'place', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        hoteCapture(
+          const Scaffold(
+            body: LocalFeedback(
+              message: 'Sur place',
+              nature: NatureAvis.reussite,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Sur place'), findsOneWidget);
     });
   });
 

@@ -118,7 +118,11 @@ class PassageAuSuivant extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          LocalFeedback(message: r.decisionEnregistree, persistant: true),
+          LocalFeedback(
+            message: r.decisionEnregistree,
+            nature: NatureAvis.reussite,
+            persistant: true,
+          ),
           Ecart.vSm,
           ActionPrincipale(
             key: cleRester,

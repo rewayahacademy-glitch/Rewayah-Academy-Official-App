@@ -214,7 +214,7 @@ class SectionEntretien extends ConsumerWidget {
         corps,
         if (retour case final String m) ...<Widget>[
           Ecart.vMd,
-          LocalFeedback(message: m),
+          LocalFeedback(message: m, nature: NatureAvis.reussite),
         ],
       ],
     );

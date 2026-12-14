@@ -467,7 +467,12 @@ void main() {
   group('LocalFeedback : 3 secondes, puis il s efface', () {
     testWidgets('il disparait de lui-meme', (WidgetTester tester) async {
       await tester.pumpWidget(
-        hoteComposant(const LocalFeedback(message: 'Creneau ajoute')),
+        hoteComposant(
+          const LocalFeedback(
+            message: 'Creneau ajoute',
+            nature: NatureAvis.reussite,
+          ),
+        ),
       );
       await tester.pump();
       expect(find.text('Creneau ajoute'), findsOneWidget);
@@ -482,7 +487,11 @@ void main() {
     ) async {
       await tester.pumpWidget(
         hoteComposant(
-          const LocalFeedback(message: 'En file', persistant: true),
+          const LocalFeedback(
+            message: 'En file',
+            nature: NatureAvis.reussite,
+            persistant: true,
+          ),
         ),
       );
       await tester.pump(AppMouvement.retourLocalMaintien * 2);
@@ -494,7 +503,9 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        hoteComposant(const LocalFeedback(message: null)),
+        hoteComposant(
+          const LocalFeedback(message: null, nature: NatureAvis.reussite),
+        ),
       );
       await tester.pump();
       expect(find.byType(Row), findsNothing);
@@ -510,7 +521,12 @@ void main() {
         hote(
           const MediaQuery(
             data: MediaQueryData(disableAnimations: true),
-            child: Scaffold(body: LocalFeedback(message: 'Creneau ajoute')),
+            child: Scaffold(
+              body: LocalFeedback(
+                message: 'Creneau ajoute',
+                nature: NatureAvis.reussite,
+              ),
+            ),
           ),
           surcharges: <Override>[
             serviceReseauProvider.overrideWithValue(FauxServiceReseau()),

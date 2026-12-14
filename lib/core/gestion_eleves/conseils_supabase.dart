@@ -65,6 +65,23 @@ class ConseilsSupabase implements PortConseils {
   });
 
   @override
+  Future<EnseignantsDuCreneau> enseignantsPourCreneau(
+    Map<String, Object?> projet, {
+    int taille = 20,
+  }) async => EnseignantsDuCreneau.depuisJson(
+    await _client.rpc<Object?>(
+      'enseignants_conseilles',
+      params: <String, Object?>{
+        'p_projet': projet,
+        'p_options': <String, Object?>{
+          'bandes': <String>['conseille', 'possible'],
+        },
+        'p_taille': taille,
+      },
+    ),
+  );
+
+  @override
   Future<PageCurseur<Conseil>> profilsSemblables({
     String? eleve,
     String? apprenant,

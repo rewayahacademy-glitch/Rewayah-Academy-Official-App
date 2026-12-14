@@ -99,6 +99,11 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
   bool _filtresOuverts = false;
   _Mode _mode = _Mode.liste;
   String? _retour;
+  NatureAvis _natureRetour = NatureAvis.information;
+
+  /// Le numero du dernier retour d'un geste : un meme message redit (deux
+  /// echecs de suite) est remontre, le retour etant recree.
+  int _numeroRetour = 0;
 
   /// Les curseurs des pages deja lues : `_curseurs[i]` ouvre la page `i`.
   List<String?> _curseurs = <String?>[null];
@@ -139,14 +144,13 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
 
   /// Un filtre, une recherche ou une file qui change retire la selection, et
   /// le dit (DECISION-LISTES §3.6) ; un changement de page la garde.
-  void _repartir({String? message}) {
+  void _repartir() {
     _curseurs = <String?>[null];
     _page = 0;
     if (_choisies.isNotEmpty) {
       _choisies.clear();
       _retour = t.ge.inscriptions.selection.retiree;
-    } else if (message != null) {
-      _retour = message;
+      _natureRetour = NatureAvis.information;
     }
   }
 
@@ -210,11 +214,15 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
 
   void _relire() => ref.invalidate(pageArriveesProvider);
 
-  void _apresGeste(String message) {
+  /// La nature vient de l'appelant, selon le code rendu : un refus (meme
+  /// partiel) ou un envoi non fait est un echec, jamais une coche.
+  void _apresGeste(RetourAvis retour) {
     setState(() {
       _mode = _Mode.liste;
       _choisies.clear();
-      _retour = message;
+      _numeroRetour++;
+      _retour = retour.message;
+      _natureRetour = retour.nature;
     });
     relireInscriptions(ref);
   }
@@ -374,7 +382,11 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        LocalFeedback(message: _retour),
+        LocalFeedback(
+          key: ValueKey<String>('inscriptions-retour-$_numeroRetour'),
+          message: _retour,
+          nature: _natureRetour,
+        ),
         vues,
         if (bureau) ...<Widget>[
           if (_filtresOuverts) ...<Widget>[

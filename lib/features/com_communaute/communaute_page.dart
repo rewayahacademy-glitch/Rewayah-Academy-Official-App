@@ -397,7 +397,7 @@ class _CommunautePageState extends ConsumerState<CommunautePage> {
         ],
         // Le retour local (« Votre publication est en ligne. ») : pose pres
         // de ce qui a change, il s'efface seul (`LocalFeedback`).
-        LocalFeedback(message: _retourLocal),
+        LocalFeedback(message: _retourLocal, nature: NatureAvis.reussite),
         Expanded(child: espace),
       ],
     );

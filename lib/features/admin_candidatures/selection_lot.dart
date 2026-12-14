@@ -26,6 +26,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/barre_selection.dart';
 import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/local_feedback.dart' show NatureAvis;
 import '../../core/widgets/menu_actions.dart';
 import '../admin_candidature/geste_de_ligne.dart';
 import 'libelles_candidatures.dart' show nomAffiche;
@@ -159,6 +160,16 @@ class SelectionLot<L> {
             n: rapport.reussies,
           );
   }
+}
+
+/// La nature de la phrase de [SelectionLot.apresRapport], lue dans le
+/// rapport du serveur : un lot rejoue n'a rien ecrit (information) ; un lot
+/// ou le serveur a refuse au moins une ligne, ou qui n'a rien traite, est un
+/// echec, jamais une coche ; sinon une reussite.
+NatureAvis natureRapportLot(RapportLot rapport) {
+  if (rapport.rejoue) return NatureAvis.information;
+  if (rapport.refusees > 0 || rapport.reussies == 0) return NatureAvis.echec;
+  return NatureAvis.reussite;
 }
 
 /// « Selectionner les N resultats » : le serveur rend le nombre exact et les
@@ -513,6 +524,10 @@ mixin GesteDeLigneEtat<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   /// reponse du serveur.
   String? retourLigne;
 
+  /// Ce que dit [retourLigne] : la reussite d'un geste ou d'un lot, ou une
+  /// information (la selection retiree par un filtre).
+  NatureAvis natureRetourLigne = NatureAvis.reussite;
+
   /// Le geste d'une ligne : lire le dossier (la ligne n'en porte ni la version
   /// ni les reponses), rappeler la table des gestes sur ce qu'on vient de lire,
   /// puis ouvrir **la meme feuille** que la fiche. Rien n'est fait si le geste
@@ -548,6 +563,7 @@ mixin GesteDeLigneEtat<W extends ConsumerStatefulWidget> on ConsumerState<W> {
         echecLigne = resultat.message;
       } else if (resultat.issue != IssueGesteDeLigne.renonce) {
         retourLigne = resultat.message;
+        natureRetourLigne = NatureAvis.reussite;
       }
     });
   }

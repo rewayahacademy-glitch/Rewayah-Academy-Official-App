@@ -14,6 +14,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/champ_etiquete.dart';
+import '../../core/widgets/local_feedback.dart' show NatureAvis, RetourAvis;
 import 'libelles_inscriptions.dart';
 
 /// Ecrire un e-mail a plusieurs familles : le meme message, un envoi par
@@ -29,8 +30,9 @@ class PanneauEcrireGroupe extends ConsumerStatefulWidget {
   /// Les demandes retenues.
   final List<LigneArrivee> demandes;
 
-  /// Appele une fois l'envoi fini : la phrase a dire sur la liste.
-  final ValueChanged<String> onFait;
+  /// Appele une fois l'envoi fini : la phrase a dire sur la liste et sa
+  /// nature (un envoi non fait, meme un seul, n'est jamais une reussite).
+  final ValueChanged<RetourAvis> onFait;
 
   /// La cle du bouton d'envoi (tests).
   static const ValueKey<String> cleEnvoyer = ValueKey<String>('groupe-ecrire');
@@ -132,7 +134,10 @@ class _EtatEcrireGroupe extends ConsumerState<PanneauEcrireGroupe> {
             libelle: t.commun.fermer,
             niveau: NiveauAction.secondaire,
             pleineLargeur: false,
-            onPress: () => widget.onFait(phrase),
+            onPress: () => widget.onFait((
+              message: phrase,
+              nature: ko == 0 ? NatureAvis.reussite : NatureAvis.echec,
+            )),
           ),
         ],
       );

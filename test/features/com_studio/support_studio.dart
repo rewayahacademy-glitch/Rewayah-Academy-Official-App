@@ -56,6 +56,8 @@ final String adresseCanaux = adresseVueStudio(VueStudio.canaux);
 
 /// Monte la vraie `StudioPage` sur [depart], et rend son routeur.
 ///
+/// [avis] : la couche des avis de l'application est montee (LOT 4).
+///
 /// [enregistres] : nul, le port neutre de production (indisponible) ; sinon
 /// le double en memoire. [activite] : nul, le port neutre de production
 /// (indisponible). [brouillons] : nul, une memoire de session neuve (le
@@ -77,6 +79,7 @@ Future<GoRouter> monterStudio(
   bool stabiliser = true,
   bool mouvementReduit = false,
   List<Override> surcharges = const <Override>[],
+  bool avis = false,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -137,13 +140,18 @@ Future<GoRouter> monterStudio(
           locale: langue.flutterLocale,
           supportedLocales: AppLocaleUtils.supportedLocales,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          builder: (BuildContext context, Widget? app) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(echelleTexte),
-              disableAnimations: mouvementReduit,
-            ),
-            child: app!,
-          ),
+          builder: (BuildContext context, Widget? app) {
+            final Widget page = MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(echelleTexte),
+                disableAnimations: mouvementReduit,
+              ),
+              child: app!,
+            );
+            // LOT 4 : la couche des avis de l'application, quand le test lit
+            // l'avis en haut.
+            return avis ? coucheAvisDeTest(context, page) : page;
+          },
           routerConfig: routeur,
         ),
       ),

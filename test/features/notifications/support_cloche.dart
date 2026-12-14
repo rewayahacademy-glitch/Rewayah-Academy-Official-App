@@ -23,6 +23,7 @@ import 'package:rewayah_academy/features/notifications/non_lues.dart';
 import 'package:rewayah_academy/features/notifications/notifications_page.dart';
 
 import '../../capture/outil_capture.dart' show cadreCapture;
+import '../../support/harnais.dart' show coucheAvisDeTest;
 import '../classe_tuteur/support_classe.dart';
 
 /// L'instant de reference des donnees : samedi 21 novembre 2026, 19:30 UTC.
@@ -247,6 +248,7 @@ Future<GoRouter> monterCloche(
   bool horsLigne = false,
   String depart = Routes.tuteurAccueil,
   List<Override> autres = const <Override>[],
+  bool avis = false,
 }) async {
   tester.view.physicalSize = taille * densite;
   tester.view.devicePixelRatio = densite;
@@ -282,11 +284,15 @@ Future<GoRouter> monterCloche(
                 locale: TranslationProvider.of(context).flutterLocale,
                 supportedLocales: AppLocaleUtils.supportedLocales,
                 localizationsDelegates: GlobalMaterialLocalizations.delegates,
-                builder: (BuildContext contexte, Widget? app) => MediaQuery(
-                  data: MediaQuery.of(contexte)
-                      .copyWith(textScaler: TextScaler.linear(echelle)),
-                  child: app!,
-                ),
+                builder: (BuildContext contexte, Widget? app) {
+                  final Widget corps = MediaQuery(
+                    data: MediaQuery.of(contexte)
+                        .copyWith(textScaler: TextScaler.linear(echelle)),
+                    child: app!,
+                  );
+                  // LOT 4 : la couche des avis de l'application.
+                  return avis ? coucheAvisDeTest(contexte, corps) : corps;
+                },
                 routerConfig: routeur,
               );
             },

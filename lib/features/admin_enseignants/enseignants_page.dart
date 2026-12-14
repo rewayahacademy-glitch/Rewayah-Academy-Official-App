@@ -340,6 +340,7 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
       if (!_selection.estVide) {
         _selection.vider();
         retourLigne = t.admin.candidatures.lot.selectionRetiree;
+        natureRetourLigne = NatureAvis.information;
       }
       _filtre = filtre;
       _page = 1;
@@ -395,9 +396,10 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
   void _apresLot(RapportLot rapport) {
     if (!mounted) return;
     _relire();
-    setState(
-      () => retourLigne = _selection.apresRapport(rapport, toutRelacher: true),
-    );
+    setState(() {
+      retourLigne = _selection.apresRapport(rapport, toutRelacher: true);
+      natureRetourLigne = natureRapportLot(rapport);
+    });
   }
 
   /// La barre du lot (`BarreLot`) : seulement les gestes que toutes les
@@ -894,11 +896,11 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
             Ecart.vSm,
           ],
           if (echecLigne != null) ...<Widget>[
-            LocalFeedback(message: echecLigne!),
+            LocalFeedback(message: echecLigne!, nature: NatureAvis.echec),
             Ecart.vSm,
           ],
           if (retourLigne != null) ...<Widget>[
-            LocalFeedback(message: retourLigne),
+            LocalFeedback(message: retourLigne, nature: natureRetourLigne),
             Ecart.vSm,
           ],
           if (commandes) ...<Widget>[

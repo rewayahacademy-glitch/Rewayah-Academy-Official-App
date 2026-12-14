@@ -79,15 +79,15 @@ class _BlocPauseClasseEtat extends ConsumerState<BlocPauseClasse> {
   ReglagePause? _brouillon;
   bool _envoi = false;
   String? _retour;
-  bool _retourDefinitif = false;
+  NatureAvis _nature = NatureAvis.reussite;
   int _essai = 0;
 
   void _relire() => ref.invalidate(reglagePauseProvider(widget.groupeId));
 
-  void _dire(String message, {required bool definitif}) {
+  void _dire(String message, {required NatureAvis nature}) {
     setState(() {
       _retour = message;
-      _retourDefinitif = definitif;
+      _nature = nature;
       _essai++;
     });
   }
@@ -131,7 +131,7 @@ class _BlocPauseClasseEtat extends ConsumerState<BlocPauseClasse> {
       _envoi = false;
       _brouillon = null;
     });
-    _dire(message, definitif: definitif);
+    _dire(message, nature: definitif ? NatureAvis.echec : NatureAvis.reussite);
   }
 
   @override
@@ -174,7 +174,7 @@ class _BlocPauseClasseEtat extends ConsumerState<BlocPauseClasse> {
         LocalFeedback(
           key: ValueKey<int>(_essai),
           message: _retour,
-          persistant: _retourDefinitif,
+          nature: _nature,
         ),
       ],
     );
