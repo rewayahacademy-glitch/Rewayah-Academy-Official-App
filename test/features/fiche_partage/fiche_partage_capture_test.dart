@@ -4,11 +4,15 @@
 // (test/capture/LISEZ-MOI.md) ; sortie versionnee :
 // docs/current/captures/E2E/LOT7-FICHES/.
 
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/fiche_partage/fiche_partage.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/features/fiche_partage/decor_fiche.dart';
 import 'package:rewayah_academy/features/fiche_partage/feuille_fiche.dart';
 import 'package:rewayah_academy/features/fiche_partage/fiche_partage_page.dart';
 import 'package:rewayah_academy/features/fiche_partage/story_fiche.dart';
@@ -24,6 +28,46 @@ import 'fiche_partage_test.dart'
         prenomLong,
         prenomLongArabe,
         surchargesPageFiche;
+
+/// Une photo fictive (aucune personne reelle : des aplats et deux formes),
+/// pour voir la photo decoupee dans l'arc du logo.
+Future<ImageProvider> _photoFictive(WidgetTester tester) async {
+  final Uint8List? octets = await tester.runAsync(() async {
+    final ui.PictureRecorder enregistreur = ui.PictureRecorder();
+    Canvas(enregistreur)
+      ..drawRect(
+        const Rect.fromLTWH(0, 0, 300, 400),
+        Paint()..color = const Color(0xFFB9C7D6),
+      )
+      ..drawCircle(
+        const Offset(150, 170),
+        72,
+        Paint()..color = const Color(0xFF7A6152),
+      )
+      ..drawOval(
+        const Rect.fromLTWH(30, 262, 240, 260),
+        Paint()..color = const Color(0xFF34506B),
+      );
+    final ui.Image image = await enregistreur.endRecording().toImage(300, 400);
+    final ByteData? donnees = await image.toByteData(
+      format: ui.ImageByteFormat.png,
+    );
+    return donnees!.buffer.asUint8List();
+  });
+  return MemoryImage(octets!);
+}
+
+/// Monte [fiche] avec la photo fictive, chargee avant la capture.
+Future<void> _monterAvecPhoto(
+  WidgetTester tester,
+  Widget Function(ImageProvider photo) fiche,
+) async {
+  final ImageProvider photo = await _photoFictive(tester);
+  await tester.pumpWidget(hoteCapture(fiche(photo)));
+  final Element el = tester.element(find.byType(AvatarArc));
+  await tester.runAsync(() => precacheImage(photo, el));
+  await stabiliser(tester);
+}
 
 const Map<PhaseEleve, String> _noms = <PhaseEleve, String>{
   PhaseEleve.enClasse: '1-en-classe',
@@ -186,6 +230,56 @@ void main() {
         await stabiliser(tester);
         expect(tester.takeException(), isNull);
         await capturer(tester, 'story-6-pire-cas-${langue.languageCode}');
+      });
+    }
+
+    // Le portrait dans l'arc du logo, avec une photo (fictive), dans les trois
+    // langues ; les autres captures montrent l'eleve sans photo (initiales).
+    for (final AppLocale langue in <AppLocale>[
+      AppLocale.fr,
+      AppLocale.en,
+      AppLocale.ar,
+    ]) {
+      final Uri lienLangue = Uri.parse(
+        'https://rewayahacademy.com/${langue.languageCode}/',
+      );
+      final FichePartage f = fichePour(
+        PhaseEleve.enClasse,
+        mot: 'Belle lecture.',
+      );
+      testWidgets('a4_photo_${langue.languageCode}', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        fixerVueCapture(
+          tester,
+          const Size(FeuilleFiche.largeur, FeuilleFiche.hauteur),
+          2,
+        );
+        await _monterAvecPhoto(
+          tester,
+          (ImageProvider photo) =>
+              FeuilleFiche(fiche: f, lien: lienLangue, photo: photo),
+        );
+        expect(tester.takeException(), isNull);
+        await capturer(tester, 'a4-7-photo-${langue.languageCode}');
+      });
+      testWidgets('story_photo_${langue.languageCode}', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        fixerVueCapture(
+          tester,
+          const Size(StoryFiche.largeur, StoryFiche.hauteur),
+          StoryFiche.echelleExport,
+        );
+        await _monterAvecPhoto(
+          tester,
+          (ImageProvider photo) =>
+              StoryFiche(fiche: f, lien: lienLangue, photo: photo),
+        );
+        expect(tester.takeException(), isNull);
+        await capturer(tester, 'story-7-photo-${langue.languageCode}');
       });
     }
 

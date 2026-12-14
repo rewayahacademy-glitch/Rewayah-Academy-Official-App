@@ -11,10 +11,13 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/icons/app_icons.dart';
+import '../../core/marque/logo_traces.g.dart';
+import '../../core/marque/trace_svg.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/avatar_tile.dart';
 import '../../core/widgets/brand_logo.dart';
 import 'textes_fiche.dart' show insecableAuTrait;
 
@@ -562,4 +565,191 @@ class _PeintreMosquee extends CustomPainter {
 
   @override
   bool shouldRepaint(_PeintreMosquee ancien) => ancien.teinte != teinte;
+}
+
+/// La porte en arc du symbole du logo, telle que livree : le contour interieur
+/// du second trace de `assets/brand/logo/violet/symbole-plein.svg` (ses
+/// commandes 5 a 8, lues par [lireTraceSvg] dans [logoSymbole], jamais
+/// redessinees), ramenee a l'origine. Sa boite : [largeurArc] x [hauteurArc]
+/// unites du logo.
+final Path cheminArcLogo = () {
+  final List<CommandeTrace> c = lireTraceSvg(logoSymbole.traces[1]);
+  // Le point de depart : la fin de la commande 4, au pied droit de l'arc.
+  final List<double> depart = c[4].coordonnees;
+  final double x0 = c[7].coordonnees[4];
+  final double y0 = c[6].coordonnees[5];
+  final Path p = Path()..moveTo(depart[4] - x0, depart[5] - y0);
+  for (final CommandeTrace k in c.sublist(5, 9)) {
+    final List<double> v = k.coordonnees;
+    switch (k.nature) {
+      case NatureCommande.ligne:
+        p.lineTo(v[0] - x0, v[1] - y0);
+      case NatureCommande.cubique:
+        p.cubicTo(
+          v[0] - x0,
+          v[1] - y0,
+          v[2] - x0,
+          v[3] - y0,
+          v[4] - x0,
+          v[5] - y0,
+        );
+      case NatureCommande.deplacer ||
+          NatureCommande.quadratique ||
+          NatureCommande.fermer:
+        break;
+    }
+  }
+  return p..close();
+}();
+
+/// La largeur de l'arc, en unites du logo.
+double get largeurArc => cheminArcLogo.getBounds().width;
+
+/// La hauteur de l'arc, en unites du logo.
+double get hauteurArc => cheminArcLogo.getBounds().height;
+
+/// L'arc du logo a la taille [taille].
+Path _arcA(Size taille) => cheminArcLogo.transform(
+  (Matrix4.identity()..scaleByDouble(
+        taille.width / largeurArc,
+        taille.height / hauteurArc,
+        1,
+        1,
+      ))
+      .storage,
+);
+
+/// Le portrait de l'eleve dans la porte en arc du logo (directeur, 14/12 :
+/// « l'avatar de la personne et l'arc du logo pour le branding ») : sa photo
+/// quand elle existe, sinon ses initiales sur sa couleur, dans le meme arc,
+/// par le composant d'avatar de l'application ([AvatarTile]). Un liseré fin
+/// reprend le contour de l'arc. Aucun drapeau (decision du 03/12).
+class AvatarArc extends StatelessWidget {
+  /// Cree le portrait.
+  const AvatarArc({
+    required this.prenom,
+    required this.hauteur,
+    required this.lisere,
+    this.personneId,
+    this.photo,
+    super.key,
+  });
+
+  /// Le prenom, source des initiales.
+  final String prenom;
+
+  /// L'identifiant du profil : la couleur stable de l'eleve sans photo.
+  final String? personneId;
+
+  /// La photo, ou `null` : les initiales.
+  final ImageProvider? photo;
+
+  /// La hauteur de l'arc ; sa largeur suit la proportion du logo.
+  final double hauteur;
+
+  /// La couleur du liseré.
+  final Color lisere;
+
+  /// La cle du portrait.
+  static const Key cle = ValueKey<String>('fiche-avatar-arc');
+
+  @override
+  Widget build(BuildContext context) {
+    final double largeur = hauteur * largeurArc / hauteurArc;
+    final double diagonale = math.sqrt(largeur * largeur + hauteur * hauteur);
+    final ImageProvider? image = photo;
+    // La couleur de la personne, celle de ses miniatures sans photo, prise
+    // dans la palette claire : la fiche est sur papier.
+    final AppColorPair teinte = AppPalette.claire().teintePersonne(
+      (personneId ?? '').isEmpty ? prenom : personneId!,
+    );
+    // Le cercle d'initiales couvre tout l'arc : seule la porte s'en voit,
+    // centree sur les initiales.
+    final Widget initiales = OverflowBox(
+      maxWidth: diagonale,
+      maxHeight: diagonale,
+      // La palette claire, quel que soit le theme de l'ecran : la fiche est
+      // sur papier (et une image exportee ne suit pas le theme).
+      child: Theme(
+        data: Theme.of(
+          context,
+        ).copyWith(extensions: <ThemeExtension<dynamic>>[AppPalette.claire()]),
+        child: AvatarTile(prenom: prenom, diametre: diagonale, teinte: teinte),
+      ),
+    );
+    return ExcludeSemantics(
+      child: SizedBox(
+        key: cle,
+        width: largeur,
+        height: hauteur,
+        child: CustomPaint(
+          foregroundPainter: _PeintreLisere(couleur: lisere),
+          child: ClipPath(
+            clipper: const _DecoupeArc(),
+            child: image != null
+                ? Image(
+                    image: image,
+                    fit: BoxFit.cover,
+                    width: largeur,
+                    height: hauteur,
+                    gaplessPlayback: true,
+                    // En echec, les initiales (jamais une icone d'erreur).
+                    errorBuilder: (BuildContext _, Object _, StackTrace? _) =>
+                        initiales,
+                  )
+                : initiales,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DecoupeArc extends CustomClipper<Path> {
+  const _DecoupeArc();
+
+  @override
+  Path getClip(Size size) => _arcA(size);
+
+  @override
+  bool shouldReclip(_DecoupeArc oldClipper) => false;
+}
+
+class _PeintreLisere extends CustomPainter {
+  const _PeintreLisere({required this.couleur});
+
+  final Color couleur;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+    _arcA(size),
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..color = couleur,
+  );
+
+  @override
+  bool shouldRepaint(_PeintreLisere old) => old.couleur != couleur;
+}
+
+/// Le petit arc du logo, en trait, devant le titre d'une section : le repere
+/// de la marque, a la hauteur d'une majuscule.
+class RepereArc extends StatelessWidget {
+  /// Cree le repere.
+  const RepereArc({required this.couleur, required this.hauteur, super.key});
+
+  /// Sa couleur.
+  final Color couleur;
+
+  /// Sa hauteur.
+  final double hauteur;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(
+      size: Size(hauteur * largeurArc / hauteurArc, hauteur),
+      painter: _PeintreLisere(couleur: couleur),
+    ),
+  );
 }

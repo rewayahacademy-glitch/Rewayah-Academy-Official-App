@@ -66,6 +66,9 @@ class StylesFiche {
   /// Le prenom long, sur la feuille.
   late final TextStyle prenomMoyen = _s(_t.headlineSmall);
 
+  /// Le prenom tres long (60 signes), sur la feuille.
+  late final TextStyle prenomPetit = _s(_t.titleMedium);
+
   /// Le mot de la situation.
   late final TextStyle situation = _s(_t.titleLarge);
 
@@ -96,10 +99,21 @@ class StylesFiche {
 /// La feuille A4 de la fiche.
 class FeuilleFiche extends StatelessWidget {
   /// Cree la feuille.
-  const FeuilleFiche({required this.fiche, required this.lien, super.key});
+  const FeuilleFiche({
+    required this.fiche,
+    required this.lien,
+    this.photo,
+    super.key,
+  });
 
   /// La fiche.
   final FichePartage fiche;
+
+  /// La photo de l'eleve, ou `null` : ses initiales dans l'arc.
+  final ImageProvider? photo;
+
+  /// La hauteur du portrait en arc, a cote du prenom.
+  static const double hauteurAvatar = 112;
 
   /// Le lien du QR : l'accueil du site public dans la langue de la fiche.
   final Uri lien;
@@ -192,7 +206,7 @@ class FeuilleFiche extends StatelessWidget {
         TitreAjuste(
           fiche.prenom,
           key: clePrenom,
-          // Sur une ligne, de 36 a 22 points ; au-dela, 22 points sur
+          // Sur une ligne, de 36 a 18 points ; au-dela, 18 points sur
           // plusieurs lignes : un prenom de 60 signes laisse la place au
           // reste de la feuille.
           lignes: 1,
@@ -201,6 +215,7 @@ class FeuilleFiche extends StatelessWidget {
             papier.applyTo(s.prenomStory),
             papier.applyTo(s.prenomMoyen),
             papier.applyTo(s.situation),
+            papier.applyTo(s.prenomPetit),
           ],
         ),
         if (age != null)
@@ -415,8 +430,37 @@ class FeuilleFiche extends StatelessWidget {
                           children: <Widget>[
                             entete,
                             Ecart.vXl,
-                            identite,
-                            Ecart.vXl,
+                            // Le portrait dans l'arc du logo, a la fin de la
+                            // ligne du prenom (a gauche en arabe) : le prenom
+                            // prend la largeur restante, jamais dessous.
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Expanded(child: identite),
+                                Ecart.hXl,
+                                AvatarArc(
+                                  prenom: fiche.prenom,
+                                  personneId: fiche.personneId,
+                                  photo: photo,
+                                  hauteur: hauteurAvatar,
+                                  lisere: AppPaletteFiche.encreViolette
+                                      .asBorderSide()
+                                      .color,
+                                ),
+                              ],
+                            ),
+                            Ecart.vMd,
+                            // Un filet neutre entre la carte d'identite et
+                            // les tableaux, sur toute la largeur.
+                            SizedBox(
+                              height: 1,
+                              child: ColoredBox(
+                                color: AppPaletteFiche.trait
+                                    .asBorderSide()
+                                    .color,
+                              ),
+                            ),
+                            Ecart.vMd,
                             // Aucune reduction : la premiere mise en page qui
                             // tient, de la plus complete (quatre seances) a la
                             // plus courte (le seul resume de la presence).
@@ -612,7 +656,17 @@ class _Bloc extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
-      Text(titre, style: style),
+      // Le petit arc du logo devant le titre, a la hauteur d'une majuscule.
+      Row(
+        children: <Widget>[
+          RepereArc(
+            couleur: AppPaletteFiche.encreViolette.asBorderSide().color,
+            hauteur: (style.fontSize ?? AppSpacing.lg) * 0.7,
+          ),
+          Ecart.hSm,
+          Flexible(child: Text(titre, style: style)),
+        ],
+      ),
       Ecart.vSm,
       child,
     ],
@@ -620,8 +674,9 @@ class _Bloc extends StatelessWidget {
 }
 
 /// Un tableau simple, lisible sur papier : une ligne d'en-tete sur fond
-/// lavande entier (jamais un filet d'un seul cote), puis des lignes aerees
-/// sans trait.
+/// lavande entier (jamais un filet d'un seul cote), puis des lignes separees
+/// par un filet neutre tres fin (un separateur, pas une levre : decision du
+/// 03/12, §1).
 class TableauFiche extends StatelessWidget {
   /// Cree le tableau.
   const TableauFiche({
@@ -678,12 +733,19 @@ class TableauFiche extends StatelessWidget {
               cellule(e, AppPaletteFiche.lavande.applyTo(styles.libelle)),
           ],
         ),
-        for (final List<String> ligne in lignes)
+        for (int i = 0; i < lignes.length; i++)
           TableRow(
+            decoration: i == lignes.length - 1
+                ? null
+                : BoxDecoration(
+                    border: Border(
+                      bottom: AppPaletteFiche.trait.asBorderSide(width: 0.5),
+                    ),
+                  ),
             children: <Widget>[
-              for (int j = 0; j < ligne.length; j++)
+              for (int j = 0; j < lignes[i].length; j++)
                 cellule(
-                  ligne[j],
+                  lignes[i][j],
                   papier.applyTo(j.isEven ? styles.corps : styles.chiffres),
                 ),
             ],

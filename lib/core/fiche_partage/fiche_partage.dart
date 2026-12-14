@@ -140,6 +140,7 @@ class FichePartage {
     this.paiement,
     this.motEnseignant,
     this.feminin,
+    this.personneId,
   });
 
   /// Le nombre de seances recentes listees sur la feuille A4.
@@ -186,6 +187,12 @@ class FichePartage {
   /// Le genre lu dans le dossier, pour accorder « Présent » ou « Présente » :
   /// `true` fille, `false` garcon, `null` inconnu (tournure neutre).
   final bool? feminin;
+
+  /// L'identifiant du profil de l'eleve (directeur, 14/12 : sa photo dans
+  /// l'arc du logo). Jamais imprime : il ne sert qu'a lire la photo par
+  /// `photoPersonneProvider`, qui applique au serveur la regle de qui voit
+  /// quoi, et a donner a l'eleve sans photo sa couleur stable.
+  final String? personneId;
 
   /// Pourquoi aucune fiche ne peut etre faite pour cet eleve, ou `null`.
   static RefusFiche? refus({
@@ -250,6 +257,7 @@ class FichePartage {
         'male' => false,
         _ => null,
       },
+      personneId: fiche.id.isEmpty ? null : fiche.id,
     );
   }
 

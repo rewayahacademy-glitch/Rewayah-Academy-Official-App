@@ -27,13 +27,24 @@ import 'textes_fiche.dart';
 /// La story de la fiche.
 class StoryFiche extends StatelessWidget {
   /// Cree la story.
-  const StoryFiche({required this.fiche, required this.lien, super.key});
+  const StoryFiche({
+    required this.fiche,
+    required this.lien,
+    this.photo,
+    super.key,
+  });
 
   /// La fiche.
   final FichePartage fiche;
 
+  /// La photo de l'eleve, ou `null` : ses initiales dans l'arc.
+  final ImageProvider? photo;
+
   /// Le lien du QR.
   final Uri lien;
+
+  /// La hauteur du portrait en arc, a cote du prenom.
+  static const double hauteurAvatar = 88;
 
   /// La largeur de la story, en points logiques.
   static const double largeur = 360;
@@ -124,23 +135,48 @@ class StoryFiche extends StatelessWidget {
                               ),
                             ),
                             Ecart.vXxxl,
-                            TitreAjuste(
-                              fiche.prenom,
-                              key: FeuilleFiche.clePrenom,
-                              styles: <TextStyle>[
-                                violet.applyTo(s.prenomStory),
-                                violet.applyTo(s.situation),
-                                violet.applyTo(s.section),
+                            // Le portrait dans l'arc du logo, a la fin de la
+                            // ligne du prenom (a gauche en arabe).
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      TitreAjuste(
+                                        fiche.prenom,
+                                        key: FeuilleFiche.clePrenom,
+                                        styles: <TextStyle>[
+                                          violet.applyTo(s.prenomStory),
+                                          violet.applyTo(s.situation),
+                                          violet.applyTo(s.section),
+                                        ],
+                                      ),
+                                      if (age != null)
+                                        Text(
+                                          LibellesGroupe.valeurSeule(
+                                            k.age(n: age.toString()),
+                                          ),
+                                          key: FeuilleFiche.cleAge,
+                                          style: blanc,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                Ecart.hLg,
+                                AvatarArc(
+                                  prenom: fiche.prenom,
+                                  personneId: fiche.personneId,
+                                  photo: photo,
+                                  hauteur: hauteurAvatar,
+                                  lisere: AppPaletteFiche.trait
+                                      .asBorderSide()
+                                      .color,
+                                ),
                               ],
                             ),
-                            if (age != null)
-                              Text(
-                                LibellesGroupe.valeurSeule(
-                                  k.age(n: age.toString()),
-                                ),
-                                key: FeuilleFiche.cleAge,
-                                style: blanc,
-                              ),
                             Ecart.vLg,
                             Align(
                               alignment: AlignmentDirectional.centerStart,

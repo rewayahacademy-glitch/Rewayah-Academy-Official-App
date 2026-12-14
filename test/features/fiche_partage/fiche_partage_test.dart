@@ -226,6 +226,7 @@ FichePartage fichePour(
           motEnseignant: mot,
           emiseLe: f.emiseLe,
           feminin: f.feminin,
+          personneId: f.personneId,
         );
 }
 

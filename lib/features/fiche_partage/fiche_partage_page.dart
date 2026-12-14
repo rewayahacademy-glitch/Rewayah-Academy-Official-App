@@ -32,6 +32,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/partage_offre/lien_offre.dart';
 import '../../core/partage_offre/port_partage_offre.dart';
+import '../../core/photos/photo_personne.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes_gestion_eleves.dart';
@@ -249,6 +250,12 @@ class _FicheState extends ConsumerState<_Fiche> {
   final Map<FormatFiche, Uint8List> _png = <FormatFiche, Uint8List>{};
 
   bool _preparation = true;
+
+  /// La photo de l'eleve, chargee avant le premier rendu de l'image ; `null`
+  /// sans photo (ses initiales dans l'arc).
+  ImageProvider? _photo;
+
+  bool _photoLue = false;
   bool _enCours = false;
   int _ticket = 0;
 
@@ -265,6 +272,8 @@ class _FicheState extends ConsumerState<_Fiche> {
     super.didUpdateWidget(ancien);
     if (ancien.fiche != widget.fiche) {
       _png.clear();
+      _photo = null;
+      _photoLue = false;
       _preparation = true;
       WidgetsBinding.instance.addPostFrameCallback((Duration _) {
         unawaited(_preparer());
@@ -285,9 +294,37 @@ class _FicheState extends ConsumerState<_Fiche> {
     }
   }
 
+  /// Lit la photo de l'eleve, une fois, par le fournisseur unique des photos
+  /// (regle de qui voit quoi au serveur), et la charge avant que l'image de la
+  /// fiche soit rendue. Sans photo ou en echec : ses initiales.
+  Future<void> _lirePhoto() async {
+    if (_photoLue) return;
+    _photoLue = true;
+    final String? id = widget.fiche.personneId;
+    if (id == null) return;
+    try {
+      final String? url = await ref.read(photoPersonneProvider(id).future);
+      if (url == null || !mounted) return;
+      final ImageProvider image = NetworkImage(url);
+      bool chargee = true;
+      await precacheImage(
+        image,
+        context,
+        onError: (Object _, StackTrace? _) => chargee = false,
+      );
+      if (!chargee || !mounted) return;
+      setState(() => _photo = image);
+      await WidgetsBinding.instance.endOfFrame;
+    } on Object {
+      // Sans photo lisible, les initiales.
+    }
+  }
+
   /// Rend l'image du format affiche : la peinture de la fiche, rien d'autre
   /// (aucune ecriture, aucun compteur).
   Future<void> _preparer() async {
+    if (!mounted) return;
+    await _lirePhoto();
     if (!mounted) return;
     final FormatFiche format = _format;
     if (_png.containsKey(format)) {
@@ -484,8 +521,16 @@ class _FicheState extends ConsumerState<_Fiche> {
         dePrenom: deDevant(widget.fiche.prenom, cle: 'fichePartage.apercu'),
       ),
       child: switch (_format) {
-        FormatFiche.a4 => FeuilleFiche(fiche: widget.fiche, lien: lien),
-        FormatFiche.story => StoryFiche(fiche: widget.fiche, lien: lien),
+        FormatFiche.a4 => FeuilleFiche(
+          fiche: widget.fiche,
+          lien: lien,
+          photo: _photo,
+        ),
+        FormatFiche.story => StoryFiche(
+          fiche: widget.fiche,
+          lien: lien,
+          photo: _photo,
+        ),
       },
     );
 
