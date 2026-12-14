@@ -5134,7 +5134,9 @@
           "telephone": "Téléphone",
           "aucun": "Aucune coordonnée n'est connue.",
           "aConfirmer": "À confirmer",
-          "lectureEchec": "Le contact n'a pas pu être lu."
+          "lectureEchec": "Le contact n'a pas pu être lu.",
+          "whatsappSansIndicatif": "Le numéro du dossier n'a pas d'indicatif de pays\u00a0: WhatsApp ne peut pas l'ouvrir. Il se lit dans «\u00a0Voir le contact\u00a0».",
+          "whatsappRefus": "Le serveur ne vous donne pas le numéro de ce dossier."
         },
         "historiqueVide": "Aucun événement pour le moment",
         "plusAnciens": "Voir les événements plus anciens",

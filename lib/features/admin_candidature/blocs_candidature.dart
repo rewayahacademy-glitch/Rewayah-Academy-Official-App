@@ -10,10 +10,13 @@
 // avant « Voir le contact » ; aucun nom de personne dans l'historique.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/admin/whatsapp_direction.dart' show ouvreurWhatsappProvider;
 import '../../core/candidature/gestes_candidature.dart';
 import '../../core/candidature/modeles_candidature.dart';
 import '../../core/candidature/modeles_candidature_detail.dart';
@@ -22,10 +25,12 @@ import '../../core/candidature/photo_dossier_candidat.dart';
 import '../../core/candidature/port_candidatures_direction.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/identifiant_insecable.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/reseau/service_reseau.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -1142,6 +1147,92 @@ class _EtatFeuilleContact extends ConsumerState<FeuilleContact> {
       ],
     );
   }
+}
+
+/// WHATSAPP-ENSEIGNANT (directeur, 14/12/2026 : « permettre a l'admin de
+/// contacter les enseignants via WhatsApp [...] ajoute seulement le bouton en
+/// haut et c'est tout ») : le bouton « WhatsApp » de la tete du dossier, a
+/// cote du titre. Rien n'est lu a l'ouverture : le numero est lu au toucher,
+/// par `lire_contact_candidature` (lecture inscrite au journal du serveur,
+/// comme « Voir le contact »), puis la conversation s'ouvre par l'ouvreur
+/// unique (`ouvreurWhatsappProvider`). Le numero n'est garde nulle part.
+/// Une phrase vraie en haut de l'ecran quand rien ne peut s'ouvrir.
+class BoutonWhatsappDossier extends ConsumerStatefulWidget {
+  /// Cree le bouton du dossier [candidatureId].
+  const BoutonWhatsappDossier({required this.candidatureId, super.key});
+
+  /// La candidature dont on lit le numero.
+  final String candidatureId;
+
+  /// La cle du bouton (tests).
+  static const Key cle = ValueKey<String>('dossier-whatsapp');
+
+  /// Le numero a ouvrir : le telephone valide, sinon le brut s'il porte son
+  /// indicatif (`+...`) ; `null` sinon.
+  static String? numeroOuvrable(ContactCandidat c) {
+    final String? valide = c.telephone;
+    if (valide != null) return valide;
+    final String? brut = c.telephoneBrut;
+    return brut != null && brut.startsWith('+') ? brut : null;
+  }
+
+  @override
+  ConsumerState<BoutonWhatsappDossier> createState() =>
+      _EtatBoutonWhatsappDossier();
+}
+
+class _EtatBoutonWhatsappDossier extends ConsumerState<BoutonWhatsappDossier> {
+  bool _enCours = false;
+
+  Future<void> _ouvrir() async {
+    if (_enCours) return;
+    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
+    final r = t.admin.candidatures.detail.contact;
+    if (ref.read(horsLigneProvider).value ?? false) {
+      avis.echec(t.commun.etats.horsLigne.titre);
+      return;
+    }
+    final PortCandidaturesDirection? port = ref.read(
+      portCandidaturesDirectionProvider,
+    );
+    if (port == null) {
+      avis.echec(t.commun.etats.branchementServeur);
+      return;
+    }
+    setState(() => _enCours = true);
+    try {
+      final ContactCandidat c = await port.lireContact(widget.candidatureId);
+      final String? numero = BoutonWhatsappDossier.numeroOuvrable(c);
+      if (numero == null) {
+        avis.echec(
+          c.telephoneBrut == null ? t.whatsapp.absent : r.whatsappSansIndicatif,
+        );
+        return;
+      }
+      await ref.read(ouvreurWhatsappProvider)(numero);
+    } on PermissionInsuffisante {
+      avis.echec(r.whatsappRefus);
+    } on CandidatureHorsPortee {
+      avis.echec(t.admin.candidatures.detail.titreHorsPortee);
+    } on CapaciteIndisponible {
+      avis.echec(t.commun.etats.branchementServeur);
+    } on Object {
+      avis.echec(r.lectureEchec);
+    } finally {
+      if (mounted) setState(() => _enCours = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ActionPrincipale(
+    key: BoutonWhatsappDossier.cle,
+    libelle: t.whatsapp.direction,
+    niveau: NiveauAction.secondaire,
+    compacte: true,
+    pleineLargeur: false,
+    enCours: _enCours,
+    onPress: () => unawaited(_ouvrir()),
+  );
 }
 
 class _Coordonnee extends StatelessWidget {
