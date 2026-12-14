@@ -810,7 +810,11 @@ void main() {
 
     // Revue DASH-ADM-ECHUS, defaut 3 : le cablage reel de `?filtre=echus`
     // dans `routeurProvider` n'etait couvert par aucun test.
-    testWidgets('le vrai routeur ouvre Comptes filtre sur les echus', (
+    // LOT 3B, ligne 90 (13/12/2026) : les acces echus des familles n'ont
+    // plus qu'une page, Familles sur le signal `acces_echu` ; le vrai
+    // routeur y mene (la navigation change, pas ce qui est verifie : le
+    // filtre de Comptes reste couvert par les tests de la page).
+    testWidgets('le vrai routeur mene les echus vers Familles', (
       WidgetTester tester,
     ) async {
       final GoRouter routeur = await monterRouteur(
@@ -822,11 +826,32 @@ void main() {
           serviceComptesProvider.overrideWithValue(_FauxServiceComptes(jeu())),
         ],
       );
-      expect(lieu(routeur), '${Routes.adminPersonnesComptes}?filtre=echus');
+      expect(lieu(routeur), Routes.adminPersonnesComptesEchus);
+      expect(find.byType(ComptesPage), findsNothing);
+    });
+
+    // Verificateur de #954 : apres la redirection, le filtre « Echue » de
+    // Comptes reste joint par le vrai routeur pour une vue de l'equipe.
+    testWidgets('le vrai routeur garde le filtre des echus d une vue de '
+        'l equipe', (WidgetTester tester) async {
+      final GoRouter routeur = await monterRouteur(
+        tester,
+        '${Routes.adminPersonnesComptes}?vue=direction&filtre=echus',
+        source: FausseSourceSession(sessionActive(AppRole.admin)),
+        taille: const Size(1440, 900),
+        surcharges: <Override>[
+          serviceComptesProvider.overrideWithValue(_FauxServiceComptes(jeu())),
+        ],
+      );
+      expect(
+        lieu(routeur),
+        '${Routes.adminPersonnesComptes}?vue=direction&filtre=echus',
+      );
       expect(find.byType(ComptesPage), findsOneWidget);
       expect(find.textContaining('Echue'), findsWidgets);
       expect(find.textContaining('Encore'), findsNothing);
-      routeur.go(Routes.adminPersonnesComptes);
+      // Revenir sur Comptes sans filtre remontre tous les comptes.
+      routeur.go('${Routes.adminPersonnesComptes}?vue=direction');
       await stabiliser(tester);
       expect(find.textContaining('Encore'), findsWidgets);
     });

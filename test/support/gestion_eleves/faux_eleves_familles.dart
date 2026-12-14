@@ -77,6 +77,13 @@ class FauxEleves implements PortEleves {
               q.length < 2 ||
               '${e.prenom} ${e.nom} ${e.matricule}'.toLowerCase().contains(q),
         )
+        .where(
+          (e) => switch (filtre.responsable) {
+            null => true,
+            FiltreEleves.aucunResponsable => e.responsableId == null,
+            final String r => e.responsableId == r,
+          },
+        )
         .toList();
     if (tri == TriEleves.famille) {
       l.sort(
@@ -120,6 +127,53 @@ class FauxEleves implements PortEleves {
       suivant: null,
       taille: 50,
     );
+  }
+
+  /// Les vues enregistrees (LOT 3B, ligne 86), en memoire.
+  final List<VueEnregistree> vues = <VueEnregistree>[];
+
+  int _nVues = 0;
+
+  @override
+  Future<List<VueEnregistree>> mesVues() async => List<VueEnregistree>.of(vues);
+
+  @override
+  Future<ReponseGeste> enregistrerVue(
+    String nom,
+    Map<String, Object?> requete,
+  ) async {
+    final String n = nom.trim();
+    if (n.isEmpty || n.length > 60) {
+      throw const GesteRefuse('nom_invalide');
+    }
+    final Map<String, Object?> r = Map<String, Object?>.of(requete)
+      ..remove('q')
+      ..remove('recherche');
+    final int i = vues.indexWhere((v) => v.nom == n);
+    if (i >= 0) {
+      vues[i] = VueEnregistree(id: vues[i].id, nom: n, requete: r);
+      return ReponseGeste(
+        ok: true,
+        code: 'remplacee',
+        donnees: <String, Object?>{'id': vues[i].id},
+      );
+    }
+    if (vues.length >= 20) throw const GesteRefuse('trop_de_vues');
+    final String id = 'vue-${++_nVues}';
+    vues.add(VueEnregistree(id: id, nom: n, requete: r));
+    return ReponseGeste(
+      ok: true,
+      code: 'enregistree',
+      donnees: <String, Object?>{'id': id},
+    );
+  }
+
+  @override
+  Future<ReponseGeste> retirerVue(String id) async {
+    final int avant = vues.length;
+    vues.removeWhere((v) => v.id == id);
+    if (vues.length == avant) throw const GesteRefuse('introuvable');
+    return const ReponseGeste(ok: true, code: 'retiree');
   }
 }
 

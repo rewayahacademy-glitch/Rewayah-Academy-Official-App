@@ -155,4 +155,15 @@ class PlacementSupabase implements PortPlacement {
     'p_motif': motif,
     'p_cle': cle,
   });
+
+  @override
+  Future<ReponseGeste> relancerAPlacer(
+    List<String> eleves, {
+    required String cle,
+    String? motif,
+  }) => appelerGeste(_client, 'relancer_eleves_a_placer', <String, Object?>{
+    'p_eleves': eleves,
+    'p_motif': motif,
+    'p_cle': cle,
+  });
 }

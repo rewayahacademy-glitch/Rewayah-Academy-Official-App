@@ -23,7 +23,9 @@ const estStaff = (p: string | null) => p !== null && STAFF.has(p)
 const estFamille = (p: string | null) => p === 'foyer' || p === 'soi'
 
 type Choix = (portee: string | null) => string
-type Ligne = { fr: string | Choix; ar: string | Choix }
+// `en` facultatif : un evenement qui l'a (LOT 3B, places_disponibles) part en anglais a une personne de langue
+// anglaise ; les autres tombent encore en francais.
+type Ligne = { fr: string | Choix; ar: string | Choix; en?: string | Choix }
 
 /// Les textes au singulier, par evenement.
 export const TEXTES: Record<string, Ligne> = {
@@ -412,8 +414,10 @@ export const TEXTES: Record<string, Ligne> = {
     ar: 'تقترح عليكم الإدارة موعدًا آخر: أجيبوا في التطبيق قبل انقضاء المهلة.',
   },
   places_disponibles: {
-    fr: 'Des places sont libres dans la vitrine : choisissez un créneau dans l\'application.',
-    ar: 'توجد مقاعد متاحة في الواجهة: اختاروا موعدًا في التطبيق.',
+    // Les mots de la page de la famille (« Choisir un créneau ») ; jamais « vitrine » ni « places libres ».
+    fr: 'Des créneaux sont ouverts\u00a0: choisissez-en un dans l\'application.',
+    ar: 'توجد مواعيد مفتوحة: اختاروا واحدًا منها في التطبيق.',
+    en: 'Slots are open: choose one in the app.',
   },
 }
 
@@ -524,7 +528,7 @@ function lireChoix(c: string | Choix, portee: string | null): string {
 }
 
 /// Le titre et le texte d'un push. Toute langue autre que l'arabe tombe en
-/// francais. `nombre` > 1 avec une etiquette : texte au pluriel avec le nombre.
+/// francais, sauf l'anglais d'un evenement qui a sa ligne `en`. `nombre` > 1 avec une etiquette : texte au pluriel avec le nombre.
 export function texteDuPush(
   evenement: string,
   portee: string | null,
@@ -541,5 +545,6 @@ export function texteDuPush(
     return { titre: TITRE, texte: `${pl[l](n, portee)}.` }
   }
   const ligne = TEXTES[evenement]
+  if (langue === 'en' && ligne?.en) return { titre: TITRE, texte: lireChoix(ligne.en, portee) }
   return { titre: TITRE, texte: ligne ? lireChoix(ligne[l], portee) : GENERIQUE[l] }
 }

@@ -53,6 +53,7 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_admissions/ligne_whatsapp_direction.dart';
 import '../admin_admissions/reponses_admission.dart';
+import '../candidature/onglet_dossier.dart' show Depliant;
 import '../foyer/fiche_eleve_page.dart' show ColonnesFiche, SurfaceFiche;
 import '../foyer/photo_eleve.dart';
 import '../inscription/questionnaire/interludes_onboarding.dart'
@@ -164,7 +165,9 @@ class _Corps extends ConsumerWidget {
         // V1-E-ELEVES-FAMILLES-B : la classe d'abord, c'est le geste du
         // dossier (placer, transferer, retirer).
         SectionPlacementDossier(fiche: f),
-        _SectionIdentite(fiche: f),
+        // LOT 3B (ligne 13) : l'identite et les reponses d'admission sont
+        // rangees sous « Details », ferme par defaut.
+        _Details(fiche: f),
         Ecart.vXxl,
         if (f.paiement case final PaiementFiche paiement) ...<Widget>[
           SectionPaiementFiche(
@@ -175,8 +178,6 @@ class _Corps extends ConsumerWidget {
           ),
           Ecart.vXxl,
         ],
-        _SectionAdmission(fiche: f),
-        Ecart.vXxl,
         _SectionProgression(fiche: f),
         SectionSignalementsDossier(matricule: f.matricule, formatDate: _date),
         SectionNotesDossier(eleveId: f.id, formatDate: _date),
@@ -384,6 +385,57 @@ String? _libelleTranche(FicheEleveDirection f) {
   'disabled' => (t.admin.comptes.etatSuspendu, TonEtat.alerte),
   _ => (t.admin.comptes.etatInconnu, TonEtat.neutre),
 };
+
+/// « Details » (LOT 3B, ligne 13) : ferme par defaut ; un bouton qui porte
+/// son verbe l'ouvre (« Afficher les details ») ou le ferme. Ouvrir ne lit
+/// rien de plus : la fiche est deja lue.
+class _Details extends StatefulWidget {
+  const _Details({required this.fiche});
+
+  final FicheEleveDirection fiche;
+
+  @override
+  State<_Details> createState() => _DetailsState();
+}
+
+class _DetailsState extends State<_Details> {
+  bool _ouvert = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = t.ge.eleves.dossier.details;
+    return KeyedSubtree(
+      key: FicheEleveDirectionPage.cleSection('details'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Semantics(
+            expanded: _ouvert,
+            child: SectionHeader(
+              titre: k.titre,
+              libelleAction: _ouvert ? k.masquer : k.afficher,
+              onAction: () => setState(() => _ouvert = !_ouvert),
+            ),
+          ),
+          Depliant(
+            child: _ouvert
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      _SectionIdentite(fiche: widget.fiche),
+                      Ecart.vXxl,
+                      _SectionAdmission(fiche: widget.fiche),
+                    ],
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _SectionIdentite extends StatelessWidget {
   const _SectionIdentite({required this.fiche});

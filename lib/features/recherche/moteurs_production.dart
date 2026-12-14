@@ -51,6 +51,6 @@ List<MoteurRechercheDomaine> moteursRechercheProduction(Ref ref) =>
     <MoteurRechercheDomaine>[
       ...moteursClassesSupports(ref, sourcesReelles: true),
       ...moteursEnseignantsPedagogieControle(ref, sourcesReelles: true),
-      ...moteursFamillesEleves(ref),
+      ...moteursFamillesEleves(ref, sourcesReelles: true),
       ...moteursFilsComptable(ref),
     ];

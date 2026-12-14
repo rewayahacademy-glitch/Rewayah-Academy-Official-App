@@ -20,7 +20,12 @@ class Segment<T> {
     this.libelleCourt,
     this.compteur,
     this.libelleLu,
+    this.compteurEntier = false,
   });
+
+  /// LOT 3B : [compteur] est un total (un effectif), ecrit en entier dans sa
+  /// pastille, jamais plafonne a « 9+ ».
+  final bool compteurEntier;
 
   /// CLOCHE-C (pilote, 21/11/2026 : « Annonces (1) » passait sur deux
   /// lignes) : un nombre pose en pastille compacte apres le libelle (ou sur
@@ -41,6 +46,7 @@ class Segment<T> {
     libelleCourt: libelleCourt,
     compteur: compteur,
     libelleLu: libelleLu,
+    compteurEntier: compteurEntier,
   );
 
   /// Vrai quand une pastille de nombre est posee.
@@ -302,6 +308,7 @@ class _Segment<T> extends StatelessWidget {
                               Flexible(
                                 child: PastilleNombre(
                                   nombre: segment.compteur!,
+                                  entier: segment.compteurEntier,
                                 ),
                               ),
                             ],
@@ -370,7 +377,10 @@ class _Segment<T> extends StatelessWidget {
                                 ),
                               ),
                               Ecart.hXs,
-                              PastilleNombre(nombre: segment.compteur!),
+                              PastilleNombre(
+                                nombre: segment.compteur!,
+                                entier: segment.compteurEntier,
+                              ),
                             ],
                           ),
                         ),

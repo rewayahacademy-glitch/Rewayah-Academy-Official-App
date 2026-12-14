@@ -298,6 +298,8 @@ DO $cas$ DECLARE adm uuid; e1 uuid; e2 uuid; m1 uuid; m2 uuid; r jsonb; n jsonb;
   adm := pg_temp.admin();
   e1 := pg_temp.fam('female', 'enfant_6_9', 'Amina'); e2 := pg_temp.fam();
   m1 := pg_temp.avant(e1); m2 := pg_temp.avant(e2);
+  -- LOT 3B (14/12/2026) : l'invitation ne part que si l'enfant a un creneau ouvert ; une classe de sa categorie en donne un.
+  PERFORM pg_temp.membre(pg_temp.classe_c(18, 0), pg_temp.mk_eleve('Voisine', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente'));
   r := pg_temp.q(pg_catalog.format('SELECT public.inviter_vitrine(%L, %L, %L)', m1, 'Les places de la vitrine sont ouvertes', gen_random_uuid()));
   PERFORM pg_temp.verifier((r ->> 'ok')::boolean, 'invitee : ' || r::text);
   SELECT to_jsonb(x) INTO n FROM public.notifications x WHERE x.destinataire = pg_temp.tuteur_de(e1) AND x.evenement = 'places_disponibles';
@@ -626,6 +628,8 @@ DO $cas$ DECLARE adm uuid; e1 uuid; e2 uuid; q1 uuid := gen_random_uuid(); q2 uu
   r := pg_temp.q(pg_catalog.format('SELECT public.fermer_demande(%L, %L, %L)', q1, 'Plus de place a cette heure', gen_random_uuid()));
   PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND (SELECT etat = 'retiree' FROM public.demandes_creneau_personnalise WHERE id = q1),
     'fermee, jamais effacee : ' || r::text);
+  -- LOT 3B (14/12/2026) : l'invitation ne part que si l'enfant a un creneau ouvert ; une classe de sa categorie en donne un.
+  PERFORM pg_temp.membre(pg_temp.classe_c(18, 0), pg_temp.mk_eleve('Voisine', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente'));
   r := pg_temp.q(pg_catalog.format('SELECT public.inviter_vitrine(%L, %L, %L)', q2, 'La vitrine est ouverte', gen_random_uuid()));
   PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND pg_temp.nb_notif(pg_temp.tuteur_de(e2), 'places_disponibles') = 1, 'invitee : ' || r::text);
   r := pg_temp.file('fermee');

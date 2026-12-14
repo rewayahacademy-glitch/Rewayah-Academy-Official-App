@@ -171,8 +171,66 @@ void main() {
   testWidgets('Eleves : rien quand les compteurs ne sont pas servis', (
     WidgetTester tester,
   ) async {
-    await _monter(tester, admin: FauxServiceAdmin());
+    await tester.pumpWidget(
+      hote(
+        TableauDeBordPage(horloge: () => _maintenant),
+        surcharges: <Override>[
+          serviceAdminProvider.overrideWithValue(FauxServiceAdmin()),
+          serviceValidationProvider.overrideWithValue(FauxServiceValidation()),
+          compteursGestionProvider.overrideWith(
+            (Ref _) async => const CompteursGestion(),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
     expect(find.byKey(TableauDeBordPage.cleEleves), findsNothing);
+  });
+
+  // Verificateur de #951, point 9 : la lecture des nombres a ses etats.
+  testWidgets('Eleves : une forme en chargement, puis une phrase et '
+      '« Réessayer » en echec', (WidgetTester tester) async {
+    final Completer<CompteursGestion> reponse = Completer<CompteursGestion>();
+    int lectures = 0;
+    await tester.pumpWidget(
+      hote(
+        TableauDeBordPage(horloge: () => _maintenant),
+        surcharges: <Override>[
+          serviceAdminProvider.overrideWithValue(FauxServiceAdmin()),
+          serviceValidationProvider.overrideWithValue(FauxServiceValidation()),
+          compteursGestionProvider.overrideWith((Ref _) {
+            lectures++;
+            return reponse.future;
+          }),
+        ],
+      ),
+    );
+    await tester.pump();
+    expect(find.byKey(TableauDeBordPage.cleEleves), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(TableauDeBordPage.cleEleves),
+        matching: find.byType(Skeleton),
+      ),
+      findsOneWidget,
+    );
+    reponse.completeError(StateError('panne'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('tableau-eleves-echec')),
+      findsOneWidget,
+    );
+    expect(find.text(t.admin.tableau.eleves.echec), findsOneWidget);
+    final int avant = lectures;
+    final Finder reessayer = find.descendant(
+      of: find.byKey(TableauDeBordPage.cleEleves),
+      matching: find.text(t.commun.reessayer),
+    );
+    await tester.ensureVisible(reessayer);
+    await tester.pumpAndSettle();
+    await tester.tap(reessayer);
+    await tester.pump();
+    expect(lectures, avant + 1);
   });
 
   testWidgets('la premiere lecture des compteurs montre un squelette', (
