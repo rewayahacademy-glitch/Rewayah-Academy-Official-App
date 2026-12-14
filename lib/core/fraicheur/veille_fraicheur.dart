@@ -58,6 +58,7 @@ import '../dossier/service_dossier.dart' show etatDossierProvider;
 import '../enseignant/port_remplacements.dart' show offresCommunesProvider;
 import '../enseignant/service_enseignant.dart';
 import '../foyer/selection_eleve.dart' show profilsElevesFoyerProvider;
+import '../gestion_eleves/corrections_dossier.dart' show relanceFamilleProvider;
 import '../gestion_eleves/dossier_classe.dart' show dossierClasseProvider;
 import '../gestion_eleves/lecture_classes.dart'
     show horairesClassesProvider, listeClassesProvider;
@@ -347,6 +348,8 @@ final List<ProviderOrFamily> lecturesApresGeste = <ProviderOrFamily>[
   dossierEleveProvider,
   ficheEleveDirectionProvider,
   conseilsEleveProvider,
+  // MANQUES-GESTES (14/12/2026) : ce qui manque et la derniere relance.
+  relanceFamilleProvider,
   famillesPremierePageProvider,
   famillesChoixProvider,
   familleProvider,

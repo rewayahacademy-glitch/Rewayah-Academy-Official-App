@@ -211,3 +211,158 @@ final etapesPublieesProvider =
       (Ref ref) => _port(ref).etapesPubliees(),
       retry: (int _, Object _) => null,
     );
+
+// --- MANQUES-GESTES (14/12/2026) : « Relancer la famille » -----------------
+//
+// Migration 20261214600000. `relance_manques_eleve` (eleves.voir) dit ce qui
+// manque et que la famille peut donner (`photo`, `dossier`), la derniere
+// relance (« Famille relancee par X, le ... », lue au journal) et si le geste
+// peut aboutir ; sinon pourquoi. `relancer_famille_manques`
+// (messages.ecrire_familles) previent la famille, une fois par jour, et rend
+// le nombre de personnes prevenues (`notifies`) ; personne de prevenu : refus
+// `famille_injoignable`, rien n'est ecrit comme fait.
+
+/// Ce qui manque et que la famille peut donner.
+enum ManqueFamille {
+  /// La photo de l'enfant (signal `photo_manquante`).
+  photo('photo'),
+
+  /// La fiche d'inscription non terminee (signal `dossier_incomplet`).
+  dossier('dossier');
+
+  const ManqueFamille(this.code);
+
+  /// Le code du serveur.
+  final String code;
+
+  /// Le manque d'un code ; `null` pour un code inconnu (tu, jamais invente).
+  static ManqueFamille? deCode(Object? code) {
+    for (final ManqueFamille m in values) {
+      if (m.code == code) return m;
+    }
+    return null;
+  }
+}
+
+/// Pourquoi « Relancer la famille » ne peut pas aboutir.
+enum RaisonRelance {
+  /// Rien ne manque que la famille puisse donner.
+  rienNeManque('rien_ne_manque'),
+
+  /// Personne dans la famille n'a de compte actif a prevenir.
+  familleInjoignable('famille_injoignable'),
+
+  /// Deja relancee aujourd'hui (une fois par jour).
+  dejaRelanceeAujourdhui('deja_relance_aujourdhui');
+
+  const RaisonRelance(this.code);
+
+  /// Le code du serveur.
+  final String code;
+
+  /// La raison d'un code ; `null` sinon.
+  static RaisonRelance? deCode(Object? code) {
+    for (final RaisonRelance r in values) {
+      if (r.code == code) return r;
+    }
+    return null;
+  }
+}
+
+/// La lecture de `relance_manques_eleve`.
+class FicheRelance {
+  /// Cree la fiche.
+  const FicheRelance({
+    this.manques = const <ManqueFamille>[],
+    this.derniere,
+    this.aujourdhui = false,
+    this.raison,
+    this.peutRelancer = false,
+  });
+
+  /// Lit la reponse du serveur.
+  factory FicheRelance.depuisJson(Object? json) {
+    if (json is! Map) return const FicheRelance();
+    final Object? brut = json['manques'];
+    final Object? d = json['derniere'];
+    return FicheRelance(
+      manques: <ManqueFamille>[
+        if (brut is List)
+          for (final Object? c in brut)
+            if (ManqueFamille.deCode(c) case final ManqueFamille m) m,
+      ],
+      derniere: d is Map
+          ? (
+              par: d['par'] is String ? d['par'] as String : '',
+              le: DateTime.tryParse((d['le'] as String?) ?? ''),
+            )
+          : null,
+      aujourdhui: json['aujourdhui'] == true,
+      raison: RaisonRelance.deCode(json['raison']),
+      peutRelancer: json['peutRelancer'] == true,
+    );
+  }
+
+  /// Ce qui manque, dans l'ordre du serveur.
+  final List<ManqueFamille> manques;
+
+  /// La derniere relance faite, ou `null`.
+  final FaitCorrection? derniere;
+
+  /// Vrai si la relance a deja ete faite aujourd'hui.
+  final bool aujourdhui;
+
+  /// Pourquoi le geste ne peut pas aboutir, ou `null`.
+  final RaisonRelance? raison;
+
+  /// Vrai si « Relancer la famille » peut aboutir (capacite comprise).
+  final bool peutRelancer;
+}
+
+/// La relance de la famille.
+abstract interface class PortRelanceFamille {
+  /// Ce qui manque a [eleveId], et la derniere relance.
+  Future<FicheRelance> lire(String eleveId);
+
+  /// Previent la famille de [eleveId]. Leve [GesteRefuse] ou
+  /// [CapaciteManquante] ; `donnees.notifies` : les personnes prevenues.
+  Future<ReponseGeste> relancer(String eleveId, {required String cle});
+}
+
+/// L'adaptateur Supabase.
+class RelanceFamilleSupabase implements PortRelanceFamille {
+  /// Cree l'adaptateur.
+  const RelanceFamilleSupabase(this._client);
+
+  final SupabaseClient _client;
+
+  @override
+  Future<FicheRelance> lire(String eleveId) async => FicheRelance.depuisJson(
+    await _client.rpc<Object?>(
+      'relance_manques_eleve',
+      params: <String, dynamic>{'p_eleve': eleveId},
+    ),
+  );
+
+  @override
+  Future<ReponseGeste> relancer(String eleveId, {required String cle}) =>
+      appelerGeste(_client, 'relancer_famille_manques', <String, Object?>{
+        'p_eleve': eleveId,
+        'p_cle': cle,
+      });
+}
+
+/// La source de la relance, posee par `main.dart` ; `null` hors production
+/// (aucun bouton n'est propose).
+final Provider<PortRelanceFamille?> portRelanceFamilleProvider =
+    Provider<PortRelanceFamille?>((Ref _) => null);
+
+/// La lecture de la relance d'un eleve.
+final relanceFamilleProvider = FutureProvider.autoDispose
+    .family<FicheRelance, String>(
+      (Ref ref, String eleveId) =>
+          (ref.watch(portRelanceFamilleProvider) ??
+                  (throw StateError('relance : aucune source')))
+              .lire(eleveId),
+      retry: (int _, Object _) => null,
+    );

@@ -37,6 +37,7 @@ import '../../../core/widgets/lien_fleche.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
+import 'corrections_eleve_dossier.dart' show RelancerFamille;
 import 'feuille_confirmation.dart';
 import 'fournisseurs_dossier.dart';
 import 'libelles_dossier.dart';
@@ -78,8 +79,77 @@ class SectionPlacementDossier extends ConsumerStatefulWidget {
     'dossier-bande-ne-convient-pas',
   );
 
+  /// « Demander au tuteur » sous la photo manquante (MANQUES-GESTES).
+  static const Key cleDemanderTuteur = ValueKey<String>(
+    'dossier-placement-demander-tuteur',
+  );
+
   @override
   ConsumerState<SectionPlacementDossier> createState() => _EtatPlacement();
+}
+
+/// MANQUES-GESTES (14/12/2026) : « Placer dans une classe » ouvre directement
+/// le placement, sans passer par le dossier : cette meme section, dans un
+/// panneau a droite sur ordinateur, une feuille du bas au telephone. Rien
+/// n'est recopie : les classes conseillees, « Placer ici » et ses reserves
+/// sont ceux du dossier.
+Future<void> ouvrirPlacementEleve(
+  BuildContext context, {
+  required String eleveId,
+}) => AppBottomSheet.ouvrir<void>(
+  context,
+  titre: t.ge.eleves.volet.gestePlacer,
+  panneauLateral: true,
+  constructeur: (BuildContext _) => PanneauPlacement(eleveId: eleveId),
+);
+
+/// Le contenu du panneau de placement : la section « Classe » du dossier.
+class PanneauPlacement extends ConsumerWidget {
+  /// Cree le panneau.
+  const PanneauPlacement({required this.eleveId, super.key});
+
+  /// L'eleve.
+  final String eleveId;
+
+  /// La cle du panneau (tests).
+  static const Key cle = ValueKey<String>('panneau-placement');
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final k = t.ge.eleves.dossier.indisponible;
+    final AsyncValue<FicheEleveDirection?> fiche = ref.watch(
+      ficheEleveDirectionProvider(eleveId),
+    );
+    final AsyncValue<DossierEleve?> dossier = ref.watch(
+      dossierEleveProvider(eleveId),
+    );
+    if (!fiche.hasError &&
+        !dossier.hasError &&
+        (!fiche.hasValue || !dossier.hasValue)) {
+      return const KeyedSubtree(key: cle, child: Skeleton.texte(lignes: 4));
+    }
+    final FicheEleveDirection? f = fiche.value;
+    // Une lecture impossible, ou un eleve qui n'existe plus : dit, avec
+    // « Reessayer ».
+    if (f == null || dossier.value == null) {
+      return BandeauAttention(
+        key: cle,
+        titre: k.titre,
+        message: k.phrase,
+        action: LienFleche(
+          libelle: k.action,
+          fleche: false,
+          onPress: () => ref
+            ..invalidate(ficheEleveDirectionProvider(eleveId))
+            ..invalidate(dossierEleveProvider(eleveId)),
+        ),
+      );
+    }
+    return KeyedSubtree(
+      key: cle,
+      child: SectionPlacementDossier(fiche: f),
+    );
+  }
 }
 
 class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
@@ -351,8 +421,18 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
     // active. Il previent, il ne cache pas le bouton ; le serveur refuse avec
     // `photo_manquante`, dont la phrase dit quoi faire.
     final bool peutPlacer = caps.a(CapaciteDirection.classesPlacer);
+    // MANQUES-GESTES (14/12/2026) : « demandez-la au tuteur » a son vrai
+    // geste, la relance de la famille, qui nomme ce qui manque.
     final Widget? prerequis = sansPhoto
-        ? BandeauAttention(titre: k.photoTitre, message: k.photoPhrase)
+        ? BandeauAttention(
+            titre: k.photoTitre,
+            message: k.photoPhrase,
+            action: RelancerFamille(
+              key: SectionPlacementDossier.cleDemanderTuteur,
+              eleveId: _fiche.id,
+              libelle: t.ge.eleves.relanceFamille.demanderTuteur,
+            ),
+          )
         : null;
     if (lecture.hasError) {
       return <Widget>[

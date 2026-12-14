@@ -52,6 +52,8 @@ import 'package:rewayah_academy/features/admin_familles/arbre_famille.dart';
 import 'package:rewayah_academy/features/admin_familles/famille_page.dart';
 import 'package:rewayah_academy/features/admin_familles/familles_page.dart';
 import 'package:rewayah_academy/features/admin_familles/feuille_ecrire_famille.dart';
+import 'package:rewayah_academy/features/admin_personnes/dossier/section_placement_dossier.dart'
+    show PanneauPlacement;
 import 'package:rewayah_academy/features/mfa_controleur/double_verification.dart';
 import 'package:rewayah_academy/features/mfa_controleur/port_mfa.dart';
 
@@ -1486,9 +1488,12 @@ void main() {
       expect(find.text(e.volet.gestePlacer), findsOneWidget);
       expect(find.text(e.volet.gestePhoto), findsOneWidget);
       expect(faux.appels.length, appels, reason: 'ouvrir ne relit ni n’ecrit');
+      // MANQUES-GESTES (14/12/2026) : le geste ouvre le placement lui-meme,
+      // jamais le dossier (l'ancien comportement, une action fantome).
       await tester.tap(find.text(e.volet.gestePlacer));
       await laisser(tester);
-      expect(find.text('temoin:/admin/eleves/:eleveId'), findsOneWidget);
+      expect(find.byKey(PanneauPlacement.cle), findsOneWidget);
+      expect(find.text('temoin:/admin/eleves/:eleveId'), findsNothing);
     });
 
     testWidgets('?volet= ouvre l’apercu de l’eleve lu', (tester) async {

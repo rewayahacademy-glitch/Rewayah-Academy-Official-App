@@ -10652,7 +10652,10 @@
       "invitationEquipe": "The management invites you to join its team.",
       "invitationEquipeAcceptee": "A person accepted your invitation to the team.",
       "invitationEquipeRefusee": "A person declined your invitation to the team.",
-      "whatsappDemande": "The management asks for your WhatsApp number. Add it from your home page."
+      "whatsappDemande": "The management asks for your WhatsApp number. Add it from your home page.",
+      "famillePhoto": "The school is waiting for {prenom}'s photo. You can add it from your home page.",
+      "familleDossier": "The school is waiting for {prenom}'s registration form to be finished. You can finish it from your home page.",
+      "famillePhotoDossier": "The school is waiting for {prenom}'s photo and for the registration form to be finished. You can complete them from your home page."
     },
     "filtres": {
       "libelle": "Filter notifications",
@@ -20148,6 +20151,8 @@
       "creneau_complet": "This slot has no place left: choose another one.",
       "aucun_horaire_ouvert": "No slot is open for this student in the showcase: nothing was sent to the family.",
       "famille_injoignable": "The family has no account to tell. Write to them from the student's file.",
+      "rien_ne_manque": "Nothing the family can give is missing from the file: there is nothing to ask them.",
+      "deja_relance_aujourdhui": "The family was already reminded today, by {par}: a new reminder will be possible tomorrow.",
       "creneaux_differents": "These requests are not for the same slot: reload the list.",
       "trop_de_demandes": "A class brings together 6 requests at most: remove some.",
       "sous_minimum": "A class opens from {minimum} students (direction setting); requests selected: {nb}.",
@@ -20663,6 +20668,20 @@
         "envoyesLe": "Schedules sent on {date}",
         "envoyer": "Send the open schedules"
       },
+      "relanceFamille": {
+        "relancer": "Remind the family",
+        "demanderTuteur": "Ask the guardian",
+        "faitPar": "Family reminded by {par} on {le}.",
+        "faitLe": "Family reminded on {le}.",
+        "demain": "One reminder a day: the next one will be possible tomorrow.",
+        "injoignable": "No one in the family has an active account: there is no one to tell.",
+        "fait": {
+          "one": "Family reminded. People told: {n}.",
+          "other": "Family reminded. People told: {n}."
+        },
+        "echec": "The family was not reminded: {cause}",
+        "sansGeste": "Your account cannot do this."
+      },
       "volet": {
         "fermer": "Close the preview",
         "ouvrirDossier": "Open the file",
@@ -20680,7 +20699,6 @@
         "manquePhoto": "The student’s photo is missing.",
         "gestePhoto": "Add the photo",
         "manqueDossier": "The enrolment file is not complete.",
-        "gesteDossier": "Complete the file",
         "manqueFuseau": "The family’s time zone is not confirmed."
       },
       "identite": {
@@ -20831,6 +20849,7 @@
           "titre": "What is missing",
           "photo": "The child's photo is missing.",
           "dossier": "The registration file is not finished.",
+          "whatsapp": "The family's WhatsApp number is missing.",
           "rien": "Nothing is missing."
         },
         "depart": {
@@ -21015,7 +21034,10 @@
             "envoiEchec": "The photo upload failed; nothing changed on the record. Try again.",
             "action": "Change the photo",
             "fait": "The photo is changed.",
-            "faitPar": "Photo changed by {par} on {le}."
+            "faitPar": "Photo changed by {par} on {le}.",
+            "ajouter": "Add the photo",
+            "ajouterTitre": "Add the student's photo",
+            "ajoutFait": "The photo is added."
           },
           "langue": {
             "corriger": "Correct the teaching language",

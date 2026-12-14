@@ -12,6 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/admin/fiche_eleve_direction.dart';
+import '../../../core/admin/whatsapp_direction.dart';
+import '../../../core/gestion_eleves/capacites_direction.dart';
 import '../../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../../core/gestion_eleves/modeles_personnes.dart';
 import '../../../core/gestion_eleves/port_corrections_comptes.dart'
@@ -19,6 +21,7 @@ import '../../../core/gestion_eleves/port_corrections_comptes.dart'
 import '../../../core/gestion_eleves/port_noms.dart';
 import '../../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../../core/i18n/strings.g.dart';
+import '../../../core/reseau/service_reseau.dart';
 import '../../../core/router/routes_gestion_eleves.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -27,6 +30,7 @@ import '../../../core/widgets/lien_fleche.dart';
 import '../../../core/widgets/pays_enseignant.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
+import '../../admin_admissions/ligne_whatsapp_direction.dart';
 import '../../admin_eleves/bloc_nom_a_verifier.dart';
 import '../../admin_eleves/libelles_eleves.dart'
     show
@@ -38,8 +42,12 @@ import '../../admin_eleves/libelles_eleves.dart'
         tonSituation;
 import '../../admin_eleves/noms_a_verifier_ui.dart';
 import '../../foyer/fiche_eleve_page.dart' show SurfaceFiche;
+import 'corrections_eleve_dossier.dart'
+    show RelancerFamille, ouvrirChangerPhoto;
 import 'fournisseurs_dossier.dart';
 import 'libelles_dossier.dart';
+import 'menu_corrections_dossier.dart' show peutCorriger;
+import 'section_placement_dossier.dart' show ouvrirPlacementEleve;
 
 /// La tete du dossier : phase, signaux, famille, ce qui manque.
 class TeteDossier extends ConsumerWidget {
@@ -73,6 +81,17 @@ class TeteDossier extends ConsumerWidget {
 
   /// La langue de cours en toutes lettres (LOT 3B, ligne 9).
   static const Key cleLangue = ValueKey<String>('dossier-langue');
+
+  /// Une ligne de « Ce qui manque » (MANQUES-GESTES) : `classe`, `photo`,
+  /// `dossier`, `whatsapp`.
+  static Key cleManque(String code) => ValueKey<String>('dossier-manque-$code');
+
+  /// Le geste d'une ligne de « Ce qui manque ».
+  static Key cleGeste(String code) =>
+      ValueKey<String>('dossier-manque-geste-$code');
+
+  /// « Ce geste n'est pas ouvert a votre compte. »
+  static const Key cleSansGeste = ValueKey<String>('dossier-manque-sans-geste');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -186,7 +205,7 @@ class TeteDossier extends ConsumerWidget {
               ),
             ],
             Ecart.vLg,
-            _Manque(dossier: d),
+            _Manque(dossier: d, fiche: fiche),
           ],
         ),
       ),
@@ -350,19 +369,96 @@ class _Famille extends ConsumerWidget {
   }
 }
 
-class _Manque extends StatelessWidget {
-  const _Manque({required this.dossier});
+/// Ce qui manque, chaque manque avec son geste reel (MANQUES-GESTES,
+/// 14/12/2026 ; inventaire ligne 17) : la photo (la feuille de la photo), la
+/// classe (le placement), la fiche d'inscription (« Relancer la famille »),
+/// le numero WhatsApp (le composant WhatsApp unique). Une ligne sans geste
+/// possible le dit, sans bouton factice.
+class _Manque extends ConsumerWidget {
+  const _Manque({required this.dossier, required this.fiche});
 
   final DossierEleve dossier;
+  final FicheEleveDirection fiche;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final k = t.ge.eleves.dossier.manque;
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
-    final List<String> lignes = <String>[
-      if (dossier.signaux.contains(SignalEleve.photoManquante)) k.photo,
-      if (dossier.signaux.contains(SignalEleve.dossierIncomplet)) k.dossier,
+    final CapacitesDirection caps =
+        ref.watch(capacitesDirectionProvider).value ??
+        CapacitesDirection.aucune;
+    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    final TextStyle muet = palette.inkMuted.applyTo(
+      textes.bodySmall ?? const TextStyle(),
+    );
+    Widget sansGeste() => Text(
+      t.ge.eleves.relanceFamille.sansGeste,
+      key: TeteDossier.cleSansGeste,
+      style: muet,
+    );
+    // Le numero WhatsApp du titulaire : une ligne seulement si le serveur
+    // dit qu'il manque et ne le masque pas.
+    final CibleWhatsapp? cible = fiche.tuteur == null
+        ? null
+        : (candidatureId: null, profilId: fiche.tuteur!.id);
+    final FicheWhatsapp? whatsapp = cible == null
+        ? null
+        : ref.watch(whatsappDirectionProvider(cible)).value;
+    final List<(String, String, Widget)> lignes = <(String, String, Widget)>[
+      if (situationOuPhase(dossier.situation, dossier.phase) ==
+          SituationEleve.aPlacer)
+        (
+          'classe',
+          t.ge.eleves.volet.manqueClasse,
+          caps.a(CapaciteDirection.classesPlacer) && !horsLigne
+              ? LienFleche(
+                  key: TeteDossier.cleGeste('classe'),
+                  libelle: t.ge.eleves.volet.gestePlacer,
+                  fleche: false,
+                  alignerEnDebut: true,
+                  onPress: () =>
+                      ouvrirPlacementEleve(context, eleveId: fiche.id),
+                )
+              : sansGeste(),
+        ),
+      if (dossier.signaux.contains(SignalEleve.photoManquante))
+        (
+          'photo',
+          k.photo,
+          peutCorriger(ref)
+              ? LienFleche(
+                  key: TeteDossier.cleGeste('photo'),
+                  libelle: t.ge.eleves.dossier.corrections.photo.ajouter,
+                  fleche: false,
+                  alignerEnDebut: true,
+                  onPress: () =>
+                      ouvrirChangerPhoto(context, ref, fiche.id, ajout: true),
+                )
+              : sansGeste(),
+        ),
+      if (dossier.signaux.contains(SignalEleve.dossierIncomplet))
+        (
+          'dossier',
+          k.dossier,
+          RelancerFamille(
+            key: TeteDossier.cleGeste('dossier'),
+            eleveId: fiche.id,
+          ),
+        ),
+      if (cible != null &&
+          whatsapp != null &&
+          !whatsapp.masque &&
+          whatsapp.numero == null)
+        (
+          'whatsapp',
+          k.whatsapp,
+          LigneWhatsappDirection(
+            key: TeteDossier.cleGeste('whatsapp'),
+            cible: cible,
+            retrait: false,
+          ),
+        ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -383,14 +479,22 @@ class _Manque extends StatelessWidget {
             ),
           )
         else
-          for (final String l in lignes)
+          for (final (String code, String phrase, Widget geste) in lignes)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-              child: Text(
-                l,
-                style: palette.inkStrong.applyTo(
-                  textes.bodyMedium ?? const TextStyle(),
-                ),
+              key: TeteDossier.cleManque(code),
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    phrase,
+                    style: palette.inkStrong.applyTo(
+                      textes.bodyMedium ?? const TextStyle(),
+                    ),
+                  ),
+                  geste,
+                ],
               ),
             ),
       ],

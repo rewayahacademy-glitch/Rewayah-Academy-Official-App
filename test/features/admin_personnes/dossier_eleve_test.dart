@@ -57,6 +57,7 @@ import 'package:rewayah_academy/core/session/source_session.dart';
 import 'package:rewayah_academy/core/tc_parcours/student_concern.dart';
 import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/core/widgets/pays_enseignant.dart';
+import 'package:rewayah_academy/features/admin_admissions/ligne_whatsapp_direction.dart';
 import 'package:rewayah_academy/features/admin_eleves/bloc_nom_a_verifier.dart';
 import 'package:rewayah_academy/features/admin_eleves/libelles_eleves.dart'
     show dateInsecable;
@@ -76,6 +77,8 @@ import 'package:rewayah_academy/features/admin_personnes/fiche_eleve_direction_p
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
+import '../../support/faux_relance_famille.dart';
+import '../../support/faux_whatsapp_direction.dart';
 import '../../support/gestion_eleves/faux_capacites.dart';
 import '../../support/gestion_eleves/faux_conseils.dart';
 import '../../support/gestion_eleves/faux_eleves_familles.dart';
@@ -1567,6 +1570,189 @@ void main() {
           'horaire_identique:plus',
         ],
       );
+    });
+  });
+
+  // MANQUES-GESTES (14/12/2026) : « Ce qui manque » du dossier, chaque ligne
+  // avec son geste reel ; « demandez-la au tuteur » a son bouton. Sur
+  // l'ancien code, ces lignes n'avaient aucun geste : ces tests echouent.
+  group('MANQUES-GESTES : chaque manque du dossier a son geste', () {
+    List<Override> plus(
+      FauxRelanceFamille relance, {
+      FicheWhatsapp? whatsapp,
+    }) => <Override>[
+      portRelanceFamilleProvider.overrideWithValue(relance),
+      portCorrectionsDossierProvider.overrideWithValue(_FaussesCorrections()),
+      serviceAvatarProvider.overrideWithValue(FauxServiceAvatar()),
+      selecteurPhotoProvider.overrideWithValue(
+        FauxSelecteurPhoto(
+          PhotoEnfant(octets: Uint8List(16), nomFichier: 'photo.jpg'),
+        ),
+      ),
+      if (whatsapp != null)
+        portWhatsappDirectionProvider.overrideWithValue(
+          FauxWhatsappDirection(whatsapp),
+        ),
+    ];
+    final DossierEleve incomplet = _dossier(
+      signaux: const <SignalEleve>[
+        SignalEleve.photoManquante,
+        SignalEleve.dossierIncomplet,
+      ],
+    );
+
+    testWidgets('photo : « Ajouter la photo » ouvre la feuille de la photo', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        dossier: incomplet,
+        autres: plus(FauxRelanceFamille()),
+      );
+      final Finder geste = find.byKey(TeteDossier.cleGeste('photo'));
+      expect(
+        find.descendant(
+          of: geste,
+          matching: find.text(t.ge.eleves.dossier.corrections.photo.ajouter),
+        ),
+        findsOneWidget,
+      );
+      await _toucher(tester, geste);
+      expect(find.byType(FeuilleConfirmation), findsOneWidget);
+      expect(
+        find.text(t.ge.eleves.dossier.corrections.photo.ajouterTitre),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('classe : « Placer dans une classe » ouvre le placement', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        dossier: incomplet,
+        autres: plus(FauxRelanceFamille()),
+      );
+      expect(find.byKey(TeteDossier.cleManque('classe')), findsOneWidget);
+      await _toucher(tester, find.byKey(TeteDossier.cleGeste('classe')));
+      expect(find.byKey(PanneauPlacement.cle), findsOneWidget);
+    });
+
+    testWidgets('fiche d’inscription : « Relancer la famille » previent la '
+        'famille', (tester) async {
+      final FauxRelanceFamille relance = FauxRelanceFamille();
+      await _monter(tester, dossier: incomplet, autres: plus(relance));
+      final Finder bouton = find.descendant(
+        of: find.byKey(TeteDossier.cleManque('dossier')),
+        matching: find.byKey(RelancerFamille.cle),
+      );
+      expect(bouton, findsOneWidget);
+      await _toucher(tester, bouton);
+      expect(relance.relances, <String>['e1']);
+      // La meme phrase que le volet, ecrite sur l'objet.
+      expect(
+        find.descendant(
+          of: find.byKey(TeteDossier.cleManque('dossier')),
+          matching: find.byKey(RelancerFamille.clePhrase),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('numero WhatsApp : le composant WhatsApp unique, ses deux '
+        'gestes', (tester) async {
+      await _monter(
+        tester,
+        dossier: incomplet,
+        autres: plus(
+          FauxRelanceFamille(),
+          whatsapp: const FicheWhatsapp(
+            candidatureId: 'd1',
+            peutDemander: true,
+            peutAjouter: true,
+          ),
+        ),
+      );
+      final Finder ligne = find.byKey(TeteDossier.cleManque('whatsapp'));
+      expect(ligne, findsOneWidget);
+      expect(
+        find.descendant(
+          of: ligne,
+          matching: find.byKey(LigneWhatsappDirection.cleDemander),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: ligne,
+          matching: find.byKey(LigneWhatsappDirection.cleAjouter),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('numero connu : aucune ligne WhatsApp dans ce qui manque', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        dossier: incomplet,
+        autres: plus(
+          FauxRelanceFamille(),
+          whatsapp: const FicheWhatsapp(
+            candidatureId: 'd1',
+            numero: '+33600000000',
+          ),
+        ),
+      );
+      expect(find.byKey(TeteDossier.cleManque('whatsapp')), findsNothing);
+    });
+
+    testWidgets('sans les droits : aucune ligne n’a de bouton factice, '
+        'elle le dit', (tester) async {
+      await _monter(
+        tester,
+        dossier: incomplet,
+        capacites: FauxCapacites.aucune(),
+        autres: plus(
+          FauxRelanceFamille(
+            fiche: const FicheRelance(
+              manques: <ManqueFamille>[ManqueFamille.dossier],
+            ),
+          ),
+        ),
+      );
+      expect(find.byKey(TeteDossier.cleGeste('photo')), findsNothing);
+      expect(find.byKey(TeteDossier.cleGeste('classe')), findsNothing);
+      expect(find.byKey(RelancerFamille.cle), findsNothing);
+      expect(find.byKey(TeteDossier.cleSansGeste), findsNWidgets(2));
+      expect(find.byKey(RelancerFamille.cleRaison), findsWidgets);
+    });
+
+    testWidgets('section Classe : « Demander au tuteur » relance la famille', (
+      tester,
+    ) async {
+      final FauxRelanceFamille relance = FauxRelanceFamille();
+      await _monter(
+        tester,
+        dossier: _dossier(
+          signaux: const <SignalEleve>[SignalEleve.photoManquante],
+        ),
+        autres: plus(relance),
+      );
+      final Finder bouton = find.descendant(
+        of: find.byKey(SectionPlacementDossier.cleDemanderTuteur),
+        matching: find.byKey(RelancerFamille.cle),
+      );
+      expect(
+        find.descendant(
+          of: bouton,
+          matching: find.text(t.ge.eleves.relanceFamille.demanderTuteur),
+        ),
+        findsOneWidget,
+      );
+      await _toucher(tester, bouton);
+      expect(relance.relances, <String>['e1']);
     });
   });
 
