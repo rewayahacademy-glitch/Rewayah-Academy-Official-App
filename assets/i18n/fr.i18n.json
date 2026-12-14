@@ -10649,7 +10649,10 @@
       "invitationEquipe": "La direction vous invite à rejoindre son équipe.",
       "invitationEquipeAcceptee": "Une personne a accepté votre invitation à l'équipe.",
       "invitationEquipeRefusee": "Une personne a refusé votre invitation à l'équipe.",
-      "whatsappDemande": "La direction vous demande votre numéro WhatsApp. Ajoutez-le depuis votre accueil."
+      "whatsappDemande": "La direction vous demande votre numéro WhatsApp. Ajoutez-le depuis votre accueil.",
+      "famillePhoto": "La direction attend la photo {dePrenom}. Vous pouvez l'ajouter depuis votre accueil.",
+      "familleDossier": "La direction attend la fin de la fiche d'inscription {dePrenom}. Vous pouvez la terminer depuis votre accueil.",
+      "famillePhotoDossier": "La direction attend la photo {dePrenom} et la fin de sa fiche d'inscription. Vous pouvez les compléter depuis votre accueil."
     },
     "filtres": {
       "libelle": "Filtrer les notifications",
@@ -20136,6 +20139,8 @@
       "creneau_complet": "Ce créneau n'a plus de place\u00a0: choisissez-en un autre.",
       "aucun_horaire_ouvert": "Aucun créneau n’est ouvert pour cet élève dans la vitrine : rien n’a été envoyé à la famille.",
       "famille_injoignable": "La famille n'a aucun compte à prévenir. Écrivez-lui depuis le dossier de l'élève.",
+      "rien_ne_manque": "Rien ne manque au dossier que la famille puisse donner\u00a0: il n'y a rien à lui demander.",
+      "deja_relance_aujourdhui": "La famille a déjà été relancée aujourd'hui, par {par}\u00a0: une nouvelle relance sera possible demain.",
       "creneaux_differents": "Ces demandes ne sont pas sur le même créneau\u00a0: rechargez la liste.",
       "trop_de_demandes": "Une classe réunit au plus 6 demandes\u00a0: retirez-en.",
       "sous_minimum": "Une classe s'ouvre à partir de {minimum} élèves (réglage de la direction)\u00a0; demandes choisies\u00a0: {nb}.",
@@ -20664,6 +20669,20 @@
         "envoyesLe": "Horaires envoyés le {date}",
         "envoyer": "Envoyer les horaires"
       },
+      "relanceFamille": {
+        "relancer": "Relancer la famille",
+        "demanderTuteur": "Demander au tuteur",
+        "faitPar": "Famille relancée par {par}, le {le}.",
+        "faitLe": "Famille relancée le {le}.",
+        "demain": "Une relance par jour\u00a0: la prochaine sera possible demain.",
+        "injoignable": "Personne dans la famille n'a de compte actif\u00a0: il n'y a personne à prévenir.",
+        "fait": {
+          "one": "Famille relancée. Personne prévenue\u00a0: {n}.",
+          "other": "Famille relancée. Personnes prévenues\u00a0: {n}."
+        },
+        "echec": "La famille n'est pas relancée\u00a0: {cause}",
+        "sansGeste": "Ce geste n'est pas ouvert à votre compte."
+      },
       "volet": {
         "fermer": "Fermer l’aperçu",
         "ouvrirDossier": "Ouvrir le dossier",
@@ -20681,7 +20700,6 @@
         "manquePhoto": "La photo de l’élève manque.",
         "gestePhoto": "Ajouter la photo",
         "manqueDossier": "Le dossier d’inscription n’est pas terminé.",
-        "gesteDossier": "Compléter le dossier",
         "manqueFuseau": "Le fuseau horaire de la famille n’est pas confirmé."
       },
       "identite": {
@@ -20832,6 +20850,7 @@
           "titre": "Ce qui manque",
           "photo": "La photo de l'enfant manque.",
           "dossier": "Le dossier d'inscription n'est pas terminé.",
+          "whatsapp": "Le numéro WhatsApp de la famille manque.",
           "rien": "Rien ne manque."
         },
         "depart": {
@@ -21016,7 +21035,10 @@
             "envoiEchec": "Le dépôt de la photo a échoué ; rien n'a changé sur le dossier. Réessayez.",
             "action": "Changer la photo",
             "fait": "La photo est changée.",
-            "faitPar": "Photo changée par {par}, le {le}."
+            "faitPar": "Photo changée par {par}, le {le}.",
+            "ajouter": "Ajouter la photo",
+            "ajouterTitre": "Ajouter la photo de l'élève",
+            "ajoutFait": "La photo est ajoutée."
           },
           "langue": {
             "corriger": "Corriger la langue de cours",

@@ -966,7 +966,11 @@ declare
     'poser_photo_eleve_direction(uuid,text,text,uuid)',
     'corriger_langue_cours(uuid,text,text,uuid)',
     'definir_etape_eleve(uuid,uuid,text,uuid)',
-    'noter_contact_eleve(uuid,text,text,timestamp with time zone,text)'
+    'noter_contact_eleve(uuid,text,text,timestamp with time zone,text)',
+    -- MANQUES-GESTES (20261214600000, 14/12) : « Relancer la famille ». Geste par private.ge_ouvrir (garde positive
+    -- private.exiger_capacite : messages.ecrire_familles), cle d'idempotence, une par eleve et par jour, journal ge ;
+    -- n'ecrit qu'une notification a la famille ; jamais d'effacement. Relue par l'agent du lot le 14/12/2026.
+    'relancer_famille_manques(uuid,uuid)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

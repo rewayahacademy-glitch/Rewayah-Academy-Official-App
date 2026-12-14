@@ -18,6 +18,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/admin/fiche_eleve_direction.dart';
 import '../../../core/admin/service_programme.dart' show NiveauProgramme;
@@ -25,7 +26,8 @@ import '../../../core/appairage/service_avatar.dart';
 import '../../../core/fraicheur/avis_ephemere.dart';
 import '../../../core/gestion_eleves/capacites_direction.dart';
 import '../../../core/gestion_eleves/corrections_dossier.dart';
-import '../../../core/gestion_eleves/reponse_geste.dart' show CapaciteManquante;
+import '../../../core/gestion_eleves/reponse_geste.dart'
+    show CapaciteManquante, GesteRefuse, ReponseGeste;
 import '../../../core/i18n/dates_appareil.dart';
 import '../../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../../core/i18n/strings.g.dart';
@@ -96,6 +98,60 @@ class PhraseCorrection extends ConsumerWidget {
 
 // --- La photo ---------------------------------------------------------------
 
+/// La feuille « Changer la photo » de [eleveId] (LOT 5A), ouverte directement
+/// par tout bouton qui porte ce verbe : l'en-tete du dossier, « Ce qui
+/// manque » du dossier et du volet (MANQUES-GESTES, 14/12/2026 : un bouton
+/// photo n'ouvre plus le dossier). [ajout] : l'eleve n'a pas encore de photo,
+/// la feuille dit « Ajouter » ; le geste serveur est le meme.
+Future<void> ouvrirChangerPhoto(
+  BuildContext context,
+  WidgetRef ref,
+  String eleveId, {
+  bool ajout = false,
+}) async {
+  final k = t.ge.eleves.dossier.corrections.photo;
+  final _Choix<PhotoEnfant> choix = _Choix<PhotoEnfant>();
+  String? clePhoto;
+  final String fait0 = ajout ? k.ajoutFait : k.fait;
+  final bool? fait = await FeuilleConfirmation.ouvrir(
+    context,
+    titre: ajout ? k.ajouterTitre : k.titre,
+    phrase: k.phrase,
+    libelleAction: ajout ? k.ajouter : k.action,
+    fait: fait0,
+    details: <Widget>[_ChoixPhoto(choix: choix)],
+    onConfirmer: (String motif, String cle) async {
+      final PhotoEnfant? photo = choix.valeur;
+      if (photo == null) throw RefusLocal(k.aucune);
+      final PortCorrectionsDossier? port = ref.read(
+        portCorrectionsDossierProvider,
+      );
+      if (port == null) throw const CapaciteManquante();
+      // Le fichier ne part qu'une fois : un nouvel essai apres un refus du
+      // serveur repose la meme cle.
+      if (clePhoto == null || choix.change) {
+        await port.preparerPhoto(eleveId);
+        try {
+          clePhoto = await ref
+              .read(serviceAvatarProvider)
+              .televerser(eleveId: eleveId, photo: photo);
+          choix.change = false;
+        } on Object {
+          throw RefusLocal(k.envoiEchec);
+        }
+      }
+      await port.poserPhoto(eleveId, clePhoto!, motif: motif, cle: cle);
+    },
+  );
+  ref
+    ..invalidate(photoPersonneProvider(eleveId))
+    ..invalidate(avatarUrlProvider);
+  _relireDossier(ref, eleveId);
+  if (fait ?? false) {
+    ref.read(avisEphemereProvider.notifier).reussite(fait0);
+  }
+}
+
 /// « Changer la photo », puis la phrase « Photo changee par ... ».
 class ChangerPhotoDossier extends ConsumerWidget {
   /// Cree le lien.
@@ -109,49 +165,6 @@ class ChangerPhotoDossier extends ConsumerWidget {
 
   /// La phrase ecrite sur l'objet (tests).
   static const Key clePhrase = ValueKey<String>('dossier-photo-phrase');
-
-  Future<void> _ouvrir(BuildContext context, WidgetRef ref) async {
-    final k = t.ge.eleves.dossier.corrections.photo;
-    final _Choix<PhotoEnfant> choix = _Choix<PhotoEnfant>();
-    String? clePhoto;
-    final bool? fait = await FeuilleConfirmation.ouvrir(
-      context,
-      titre: k.titre,
-      phrase: k.phrase,
-      libelleAction: k.action,
-      fait: k.fait,
-      details: <Widget>[_ChoixPhoto(choix: choix)],
-      onConfirmer: (String motif, String cle) async {
-        final PhotoEnfant? photo = choix.valeur;
-        if (photo == null) throw RefusLocal(k.aucune);
-        final PortCorrectionsDossier? port = ref.read(
-          portCorrectionsDossierProvider,
-        );
-        if (port == null) throw const CapaciteManquante();
-        // Le fichier ne part qu'une fois : un nouvel essai apres un refus du
-        // serveur repose la meme cle.
-        if (clePhoto == null || choix.change) {
-          await port.preparerPhoto(eleveId);
-          try {
-            clePhoto = await ref
-                .read(serviceAvatarProvider)
-                .televerser(eleveId: eleveId, photo: photo);
-            choix.change = false;
-          } on Object {
-            throw RefusLocal(k.envoiEchec);
-          }
-        }
-        await port.poserPhoto(eleveId, clePhoto!, motif: motif, cle: cle);
-      },
-    );
-    ref
-      ..invalidate(photoPersonneProvider(eleveId))
-      ..invalidate(avatarUrlProvider);
-    _relireDossier(ref, eleveId);
-    if (fait ?? false) {
-      ref.read(avisEphemereProvider.notifier).reussite(k.fait);
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -167,7 +180,7 @@ class ChangerPhotoDossier extends ConsumerWidget {
             libelle: k.changer,
             fleche: false,
             alignerEnDebut: true,
-            onPress: () => _ouvrir(context, ref),
+            onPress: () => ouvrirChangerPhoto(context, ref, eleveId),
           ),
         PhraseCorrection(
           key: clePhrase,
@@ -509,4 +522,123 @@ class _EtatChoixEtape extends State<_ChoixEtape> {
       ),
     ],
   );
+}
+
+// --- La relance de la famille (MANQUES-GESTES, 14/12/2026) -----------------
+
+/// La phrase ecrite sur l'objet pour la derniere relance : « Famille relancee
+/// par X, le ... » ; la meme dans le volet et dans le dossier.
+String? phraseRelance(FicheRelance f) {
+  final FaitCorrection? d = f.derniere;
+  if (d == null) return null;
+  final k = t.ge.eleves.relanceFamille;
+  final String le = d.le == null ? '' : dateHeureDuGeste(d.le!);
+  return d.par.isEmpty
+      ? k.faitLe(le: le)
+      : k.faitPar(par: isolerSens(d.par), le: le);
+}
+
+/// « Relancer la famille » (ou « Demander au tuteur », [libelle]) : la
+/// famille recoit une notification qui nomme ce qui manque (la photo, la
+/// fiche d'inscription). Le bouton n'est rendu que si le serveur dit que le
+/// geste peut aboutir ; sinon une phrase vraie dit pourquoi. Sous le bouton,
+/// la verite du geste ecrite sur l'objet (« Famille relancee par X, le ... »).
+/// Une notification informe, elle n'agit pas : rien ne change pour la
+/// famille tant qu'elle n'a pas fait le geste elle-meme.
+class RelancerFamille extends ConsumerStatefulWidget {
+  /// Cree le geste.
+  const RelancerFamille({required this.eleveId, this.libelle, super.key});
+
+  /// L'eleve.
+  final String eleveId;
+
+  /// Le verbe du bouton ; par defaut « Relancer la famille ».
+  final String? libelle;
+
+  /// Le bouton (tests).
+  static const Key cle = ValueKey<String>('relancer-famille');
+
+  /// La phrase ecrite sur l'objet (tests).
+  static const Key clePhrase = ValueKey<String>('relancer-famille-phrase');
+
+  /// La phrase qui dit pourquoi aucun bouton n'est rendu (tests).
+  static const Key cleRaison = ValueKey<String>('relancer-famille-raison');
+
+  @override
+  ConsumerState<RelancerFamille> createState() => _EtatRelancer();
+}
+
+class _EtatRelancer extends ConsumerState<RelancerFamille> {
+  /// Une cle par intention : gardee apres une erreur reseau (le renvoi ne
+  /// relance pas deux fois), renouvelee apres une reponse du serveur.
+  String _cle = const Uuid().v4();
+  bool _enCours = false;
+
+  Future<void> _relancer() async {
+    final PortRelanceFamille? port = ref.read(portRelanceFamilleProvider);
+    if (port == null || _enCours) return;
+    final k = t.ge.eleves.relanceFamille;
+    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
+    setState(() => _enCours = true);
+    try {
+      final ReponseGeste r = await port.relancer(widget.eleveId, cle: _cle);
+      _cle = const Uuid().v4();
+      final Object? n = r.donnees['notifies'];
+      avis.reussite(k.fait(n: n is num ? n.toInt() : 0));
+    } on GesteRefuse catch (e) {
+      _cle = const Uuid().v4();
+      // Deja relancee aujourd'hui : une information, pas un echec.
+      if (e.code == RaisonRelance.dejaRelanceeAujourdhui.code) {
+        avis.dire(messageDeRefus(e));
+      } else {
+        avis.echec(k.echec(cause: messageDeRefus(e)));
+      }
+    } on Object catch (e) {
+      avis.echec(k.echec(cause: messageDeRefus(e)));
+    } finally {
+      ref.invalidate(relanceFamilleProvider(widget.eleveId));
+      if (mounted) setState(() => _enCours = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final k = t.ge.eleves.relanceFamille;
+    if (ref.watch(portRelanceFamilleProvider) == null) {
+      return const SizedBox.shrink();
+    }
+    final FicheRelance? f = ref
+        .watch(relanceFamilleProvider(widget.eleveId))
+        .value;
+    if (f == null) return const SizedBox.shrink();
+    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    final TextTheme textes = Theme.of(context).textTheme;
+    final TextStyle muet = AppPalette.of(context).inkMuted
+        .applyTo(textes.bodySmall ?? const TextStyle());
+    final String? raison = switch (f.raison) {
+      RaisonRelance.familleInjoignable => k.injoignable,
+      RaisonRelance.dejaRelanceeAujourdhui => k.demain,
+      RaisonRelance.rienNeManque => null,
+      null => f.peutRelancer ? null : k.sansGeste,
+    };
+    final String? phrase = phraseRelance(f);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (f.peutRelancer && !horsLigne)
+          LienFleche(
+            key: RelancerFamille.cle,
+            libelle: widget.libelle ?? k.relancer,
+            fleche: false,
+            alignerEnDebut: true,
+            onPress: _enCours ? null : _relancer,
+          ),
+        if (phrase != null)
+          Text(phrase, key: RelancerFamille.clePhrase, style: muet),
+        if (raison != null)
+          Text(raison, key: RelancerFamille.cleRaison, style: muet),
+      ],
+    );
+  }
 }

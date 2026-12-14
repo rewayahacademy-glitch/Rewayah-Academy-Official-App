@@ -6,7 +6,9 @@
 // qui la suit, l'heure chez elle, et ce qui manque avec son geste.
 //
 // Regarder n'ecrit jamais : ouvrir le volet ne change rien. Chaque geste est
-// un bouton qui porte son verbe.
+// un bouton qui porte son verbe, et le fait lui-meme (MANQUES-GESTES,
+// 14/12/2026) : la photo, le placement et la relance s'ouvrent depuis le
+// volet, sans passer par le dossier.
 
 import 'dart:async';
 
@@ -14,11 +16,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/photos/photo_personne.dart';
+import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart' show fuseauVuProvider;
 import '../../core/tc_horloge/fuseaux_interlocuteurs.dart' show FuseauVu;
@@ -30,8 +34,14 @@ import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_candidature/dossier_trois_etages.dart' show ouvrirPhotoEnGrand;
+import '../admin_personnes/dossier/corrections_eleve_dossier.dart'
+    show RelancerFamille, ouvrirChangerPhoto;
 import '../admin_personnes/dossier/ecrire_email_dossier.dart'
     show LienEcrireEmail;
+import '../admin_personnes/dossier/menu_corrections_dossier.dart'
+    show peutCorriger;
+import '../admin_personnes/dossier/section_placement_dossier.dart'
+    show ouvrirPlacementEleve;
 import '../foyer/photo_eleve.dart';
 import '../suivi_foyer/filtres_historique.dart' show heureMinute;
 import 'libelles_eleves.dart';
@@ -104,6 +114,10 @@ class VoletEleve extends ConsumerWidget {
   static Key cleManqueDe(String code) =>
       ValueKey<String>('volet-eleve-manque-$code');
 
+  /// La cle du geste d'un manque (MANQUES-GESTES).
+  static Key cleGeste(String code) =>
+      ValueKey<String>('volet-eleve-geste-$code');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final TextTheme texte = Theme.of(context).textTheme;
@@ -112,7 +126,7 @@ class VoletEleve extends ConsumerWidget {
     final String? url = ref.watch(photoPersonneProvider(eleve.id)).value;
     final SituationEleve situation = situationDe(eleve);
     final String identite = ligneIdentite(eleve, maintenant: maintenant);
-    final List<_Manque> manques = _manques(context);
+    final List<_Manque> manques = _manques(context, ref, url);
     final MarqueFamille? famille = eleve.famille;
     final Widget photo = PhotoEleve(
       prenom: eleve.prenom,
@@ -241,31 +255,70 @@ class VoletEleve extends ConsumerWidget {
     );
   }
 
-  /// Ce qui manque, chaque manque avec son geste (ligne 17). Un geste qui se
-  /// fait dans le dossier y mene, nomme par son verbe.
-  List<_Manque> _manques(BuildContext context) {
+  /// Ce qui manque, chaque manque avec son geste reel (ligne 17 ;
+  /// MANQUES-GESTES, 14/12/2026 : aucun bouton n'ouvre plus le dossier a la
+  /// place de son geste). La photo ouvre la feuille de la photo, la classe
+  /// ouvre le placement, la fiche d'inscription relance la famille. Une
+  /// ligne sans geste possible le dit, sans bouton factice.
+  List<_Manque> _manques(BuildContext context, WidgetRef ref, String? url) {
     final k = t.ge.eleves.volet;
-    Widget versDossier(String libelle, String code) => LienFleche(
-      key: ValueKey<String>('volet-eleve-geste-$code'),
-      libelle: libelle,
-      onPress: () {
-        final GoRouter routeur = GoRouter.of(context);
-        Navigator.of(context).pop(true);
-        unawaited(routeur.push(RoutesGestionEleves.elevePour(eleve.id)));
-      },
+    final CapacitesDirection caps =
+        ref.watch(capacitesDirectionProvider).value ??
+        CapacitesDirection.aucune;
+    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    Widget sansGeste(String code) => Text(
+      t.ge.eleves.relanceFamille.sansGeste,
+      key: ValueKey<String>('volet-eleve-sans-geste-$code'),
+      style: Theme.of(context).textTheme.bodySmall,
     );
+    LienFleche geste(String code, String libelle, VoidCallback onPress) =>
+        LienFleche(
+          key: cleGeste(code),
+          libelle: libelle,
+          fleche: false,
+          alignerEnDebut: true,
+          onPress: onPress,
+        );
     final SituationEleve s = situationDe(eleve);
     final String nomFamille = eleve.famille?.nom ?? eleve.nom;
+    // « Ajouter » tant qu'il n'y a aucune photo, « Changer » sinon.
+    final bool aPhoto = url != null || eleve.photo;
     return <_Manque>[
       if (s == SituationEleve.aPlacer)
-        _Manque('classe', k.manqueClasse, versDossier(k.gestePlacer, 'classe')),
+        _Manque(
+          'classe',
+          k.manqueClasse,
+          caps.a(CapaciteDirection.classesPlacer) && !horsLigne
+              ? geste(
+                  'classe',
+                  k.gestePlacer,
+                  () => unawaited(
+                    ouvrirPlacementEleve(context, eleveId: eleve.id),
+                  ),
+                )
+              : sansGeste('classe'),
+        ),
       if (eleve.signaux.contains(SignalEleve.photoManquante) || !eleve.photo)
-        _Manque('photo', k.manquePhoto, versDossier(k.gestePhoto, 'photo')),
+        _Manque(
+          'photo',
+          k.manquePhoto,
+          peutCorriger(ref)
+              ? geste(
+                  'photo',
+                  aPhoto
+                      ? t.ge.eleves.dossier.corrections.photo.changer
+                      : k.gestePhoto,
+                  () => unawaited(
+                    ouvrirChangerPhoto(context, ref, eleve.id, ajout: !aPhoto),
+                  ),
+                )
+              : sansGeste('photo'),
+        ),
       if (eleve.signaux.contains(SignalEleve.dossierIncomplet))
         _Manque(
           'dossier',
           k.manqueDossier,
-          versDossier(k.gesteDossier, 'dossier'),
+          RelancerFamille(key: cleGeste('dossier'), eleveId: eleve.id),
         ),
       if (eleve.fuseauAConfirmer)
         _Manque(

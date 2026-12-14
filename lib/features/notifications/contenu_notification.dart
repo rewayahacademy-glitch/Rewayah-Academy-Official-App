@@ -430,6 +430,9 @@ NotificationContenu contenuNotificationPour(
     // LOT 5A (14/12/2026) : la direction demande le numero WhatsApp ; la
     // notification informe, le geste est un bouton de l'accueil.
     'whatsapp_demande' => evenements.whatsappDemande,
+    // MANQUES-GESTES (14/12/2026) : la direction relance la famille pour ce
+    // qui manque ; la notification le nomme, elle n'agit pas.
+    'famille_manques' => texteFamilleManques(params),
     'enfant_ajoute' => evenements.enfantAjoute,
     'eleve_depart_enregistre' => evenements.eleveDepartEnregistre,
     'dossier_attribue' => evenements.dossierAttribue,
@@ -452,6 +455,40 @@ NotificationContenu contenuNotificationPour(
     _ => evenements.inconnu,
   };
   return NotificationContenu(titre: titre);
+}
+
+/// MANQUES-GESTES (14/12/2026) : le texte de `famille_manques`, d'apres ce
+/// que le serveur a nomme (`manques` : `photo`, `dossier`) et le prenom de
+/// l'eleve. Rien de reconnu : la phrase d'un evenement inconnu, jamais un
+/// manque invente. Pure.
+String texteFamilleManques(Map<String, dynamic> params) {
+  final e = t.notifications.evenements;
+  final Object? brut = params['manques'];
+  final Set<String> manques = <String>{
+    if (brut is List)
+      for (final Object? m in brut) '$m',
+  };
+  final String prenom = '${params['prenom'] ?? ''}'.trim();
+  final bool photo = manques.contains('photo');
+  final bool dossier = manques.contains('dossier');
+  return switch ((photo, dossier)) {
+    (true, true) => e.famillePhotoDossier(
+      dePrenom: deDevant(
+        prenom,
+        cle: 'notifications.evenements.famillePhotoDossier',
+      ),
+    ),
+    (true, false) => e.famillePhoto(
+      dePrenom: deDevant(prenom, cle: 'notifications.evenements.famillePhoto'),
+    ),
+    (false, true) => e.familleDossier(
+      dePrenom: deDevant(
+        prenom,
+        cle: 'notifications.evenements.familleDossier',
+      ),
+    ),
+    (false, false) => e.inconnu,
+  };
 }
 
 /// Un nombre de `params.eleves` (LOT 3), ou `null`.

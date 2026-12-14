@@ -460,6 +460,11 @@ List<Override> _surchargesAppReelle() => <Override>[
   portCorrectionsDossierProvider.overrideWithValue(
     CorrectionsDossierSupabase(Supabase.instance.client),
   ),
+  // MANQUES-GESTES (14/12/2026) : « Relancer la famille », migration
+  // 20261214600000.
+  portRelanceFamilleProvider.overrideWithValue(
+    RelanceFamilleSupabase(Supabase.instance.client),
+  ),
   portSeancesReporteesProvider.overrideWithValue(
     SeancesReporteesSupabase(Supabase.instance.client),
   ),
