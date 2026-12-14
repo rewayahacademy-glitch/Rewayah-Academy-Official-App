@@ -3498,9 +3498,9 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String get invitationEquipeAcceptee => 'قبل شخص دعوتك إلى الفريق.';
 	@override String get invitationEquipeRefusee => 'رفض شخص دعوتك إلى الفريق.';
 	@override String get whatsappDemande => 'تطلب الإدارة رقم الواتساب الخاص بك. أضفه من صفحتك الرئيسية.';
-	@override String famillePhoto({required Object prenom}) => 'تنتظر الإدارة صورة ⁨${prenom}⁩. يمكنكم إضافتها من صفحتكم الرئيسية.';
-	@override String familleDossier({required Object prenom}) => 'تنتظر الإدارة إكمال استمارة تسجيل ⁨${prenom}⁩. يمكنكم إكمالها من صفحتكم الرئيسية.';
-	@override String famillePhotoDossier({required Object prenom}) => 'تنتظر الإدارة صورة ⁨${prenom}⁩ وإكمال استمارة تسجيله. يمكنكم إكمال ذلك من صفحتكم الرئيسية.';
+	@override String famillePhoto({required Object dePrenom}) => 'تنتظر الإدارة صورة ⁨${dePrenom}⁩. يمكنكم إضافتها من صفحتكم الرئيسية.';
+	@override String familleDossier({required Object dePrenom}) => 'تنتظر الإدارة إكمال استمارة تسجيل ⁨${dePrenom}⁩. يمكنكم إكمالها من صفحتكم الرئيسية.';
+	@override String famillePhotoDossier({required Object dePrenom}) => 'تنتظر الإدارة صورة ⁨${dePrenom}⁩ وإكمال استمارة تسجيله. يمكنكم إكمال ذلك من صفحتكم الرئيسية.';
 }
 
 // Path: notifications.filtres
@@ -38182,9 +38182,9 @@ extension on TraductionsAr {
 			'notifications.evenements.invitationEquipeAcceptee' => 'قبل شخص دعوتك إلى الفريق.',
 			'notifications.evenements.invitationEquipeRefusee' => 'رفض شخص دعوتك إلى الفريق.',
 			'notifications.evenements.whatsappDemande' => 'تطلب الإدارة رقم الواتساب الخاص بك. أضفه من صفحتك الرئيسية.',
-			'notifications.evenements.famillePhoto' => ({required Object prenom}) => 'تنتظر الإدارة صورة ⁨${prenom}⁩. يمكنكم إضافتها من صفحتكم الرئيسية.',
-			'notifications.evenements.familleDossier' => ({required Object prenom}) => 'تنتظر الإدارة إكمال استمارة تسجيل ⁨${prenom}⁩. يمكنكم إكمالها من صفحتكم الرئيسية.',
-			'notifications.evenements.famillePhotoDossier' => ({required Object prenom}) => 'تنتظر الإدارة صورة ⁨${prenom}⁩ وإكمال استمارة تسجيله. يمكنكم إكمال ذلك من صفحتكم الرئيسية.',
+			'notifications.evenements.famillePhoto' => ({required Object dePrenom}) => 'تنتظر الإدارة صورة ⁨${dePrenom}⁩. يمكنكم إضافتها من صفحتكم الرئيسية.',
+			'notifications.evenements.familleDossier' => ({required Object dePrenom}) => 'تنتظر الإدارة إكمال استمارة تسجيل ⁨${dePrenom}⁩. يمكنكم إكمالها من صفحتكم الرئيسية.',
+			'notifications.evenements.famillePhotoDossier' => ({required Object dePrenom}) => 'تنتظر الإدارة صورة ⁨${dePrenom}⁩ وإكمال استمارة تسجيله. يمكنكم إكمال ذلك من صفحتكم الرئيسية.',
 			'notifications.titre' => 'الإشعارات',
 			'notifications.quand' => ({required Object date, required Object heure}) => '⁨${date}⁩ الساعة ⁨${heure}⁩',
 			'notifications.indisponibleTitre' => 'الإشعارات غير متاحة بعد',

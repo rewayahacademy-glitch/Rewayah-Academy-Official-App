@@ -19652,14 +19652,14 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'La direction vous demande votre numéro WhatsApp. Ajoutez-le depuis votre accueil.'
 	String get whatsappDemande => 'La direction vous demande votre numéro WhatsApp. Ajoutez-le depuis votre accueil.';
 
-	/// fr: 'La direction attend la photo de {prenom}. Vous pouvez l'ajouter depuis votre accueil.'
-	String famillePhoto({required Object prenom}) => 'La direction attend la photo de ${prenom}. Vous pouvez l\'ajouter depuis votre accueil.';
+	/// fr: 'La direction attend la photo {dePrenom}. Vous pouvez l'ajouter depuis votre accueil.'
+	String famillePhoto({required Object dePrenom}) => 'La direction attend la photo ${dePrenom}. Vous pouvez l\'ajouter depuis votre accueil.';
 
-	/// fr: 'La direction attend la fin de la fiche d'inscription de {prenom}. Vous pouvez la terminer depuis votre accueil.'
-	String familleDossier({required Object prenom}) => 'La direction attend la fin de la fiche d\'inscription de ${prenom}. Vous pouvez la terminer depuis votre accueil.';
+	/// fr: 'La direction attend la fin de la fiche d'inscription {dePrenom}. Vous pouvez la terminer depuis votre accueil.'
+	String familleDossier({required Object dePrenom}) => 'La direction attend la fin de la fiche d\'inscription ${dePrenom}. Vous pouvez la terminer depuis votre accueil.';
 
-	/// fr: 'La direction attend la photo de {prenom} et la fin de sa fiche d'inscription. Vous pouvez les compléter depuis votre accueil.'
-	String famillePhotoDossier({required Object prenom}) => 'La direction attend la photo de ${prenom} et la fin de sa fiche d\'inscription. Vous pouvez les compléter depuis votre accueil.';
+	/// fr: 'La direction attend la photo {dePrenom} et la fin de sa fiche d'inscription. Vous pouvez les compléter depuis votre accueil.'
+	String famillePhotoDossier({required Object dePrenom}) => 'La direction attend la photo ${dePrenom} et la fin de sa fiche d\'inscription. Vous pouvez les compléter depuis votre accueil.';
 }
 
 // Path: notifications.filtres
@@ -81457,9 +81457,9 @@ extension on Traductions {
 			'notifications.evenements.invitationEquipeAcceptee' => 'Une personne a accepté votre invitation à l\'équipe.',
 			'notifications.evenements.invitationEquipeRefusee' => 'Une personne a refusé votre invitation à l\'équipe.',
 			'notifications.evenements.whatsappDemande' => 'La direction vous demande votre numéro WhatsApp. Ajoutez-le depuis votre accueil.',
-			'notifications.evenements.famillePhoto' => ({required Object prenom}) => 'La direction attend la photo de ${prenom}. Vous pouvez l\'ajouter depuis votre accueil.',
-			'notifications.evenements.familleDossier' => ({required Object prenom}) => 'La direction attend la fin de la fiche d\'inscription de ${prenom}. Vous pouvez la terminer depuis votre accueil.',
-			'notifications.evenements.famillePhotoDossier' => ({required Object prenom}) => 'La direction attend la photo de ${prenom} et la fin de sa fiche d\'inscription. Vous pouvez les compléter depuis votre accueil.',
+			'notifications.evenements.famillePhoto' => ({required Object dePrenom}) => 'La direction attend la photo ${dePrenom}. Vous pouvez l\'ajouter depuis votre accueil.',
+			'notifications.evenements.familleDossier' => ({required Object dePrenom}) => 'La direction attend la fin de la fiche d\'inscription ${dePrenom}. Vous pouvez la terminer depuis votre accueil.',
+			'notifications.evenements.famillePhotoDossier' => ({required Object dePrenom}) => 'La direction attend la photo ${dePrenom} et la fin de sa fiche d\'inscription. Vous pouvez les compléter depuis votre accueil.',
 			'notifications.filtres.libelle' => 'Filtrer les notifications',
 			'notifications.filtres.toutes' => 'Toutes',
 			'notifications.filtres.nonLues' => 'Non lues',

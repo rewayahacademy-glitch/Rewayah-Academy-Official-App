@@ -10653,9 +10653,9 @@
       "invitationEquipeAcceptee": "A person accepted your invitation to the team.",
       "invitationEquipeRefusee": "A person declined your invitation to the team.",
       "whatsappDemande": "The management asks for your WhatsApp number. Add it from your home page.",
-      "famillePhoto": "The school is waiting for {prenom}'s photo. You can add it from your home page.",
-      "familleDossier": "The school is waiting for {prenom}'s registration form to be finished. You can finish it from your home page.",
-      "famillePhotoDossier": "The school is waiting for {prenom}'s photo and for the registration form to be finished. You can complete them from your home page."
+      "famillePhoto": "The administration is waiting for {dePrenom}'s photo. You can add it from your home page.",
+      "familleDossier": "The administration is waiting for {dePrenom}'s registration form to be finished. You can finish it from your home page.",
+      "famillePhotoDossier": "The administration is waiting for {dePrenom}'s photo and for the registration form to be finished. You can complete them from your home page."
     },
     "filtres": {
       "libelle": "Filter notifications",

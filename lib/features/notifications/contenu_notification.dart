@@ -472,9 +472,21 @@ String texteFamilleManques(Map<String, dynamic> params) {
   final bool photo = manques.contains('photo');
   final bool dossier = manques.contains('dossier');
   return switch ((photo, dossier)) {
-    (true, true) => e.famillePhotoDossier(prenom: prenom),
-    (true, false) => e.famillePhoto(prenom: prenom),
-    (false, true) => e.familleDossier(prenom: prenom),
+    (true, true) => e.famillePhotoDossier(
+      dePrenom: deDevant(
+        prenom,
+        cle: 'notifications.evenements.famillePhotoDossier',
+      ),
+    ),
+    (true, false) => e.famillePhoto(
+      dePrenom: deDevant(prenom, cle: 'notifications.evenements.famillePhoto'),
+    ),
+    (false, true) => e.familleDossier(
+      dePrenom: deDevant(
+        prenom,
+        cle: 'notifications.evenements.familleDossier',
+      ),
+    ),
     (false, false) => e.inconnu,
   };
 }

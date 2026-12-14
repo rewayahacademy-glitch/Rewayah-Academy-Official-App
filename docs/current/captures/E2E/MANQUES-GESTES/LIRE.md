@@ -82,3 +82,17 @@ Rien ne se déplace : seuls des boutons s'ajoutent, ou font enfin ce qu'ils dise
 - La liste des élèves ne montre pas « Famille relancée » sur sa ligne (seuls le volet et le dossier) : ajouter ce champ à
   `lister_eleves` serait une retouche de la fonction de la liste, hors de ce lot.
 - Dépend de #956 (non fusionnée au moment d'écrire).
+
+## 4. Captures (R3)
+
+Polices réelles, données fictives (« Famille Exemple », « Amina K. »), produites par
+`test/features/admin_eleves/manques_gestes_test.dart` avec `CAPTURE_DIR` :
+
+| Fichier | Ce qu'il montre |
+| :--- | :--- |
+| `manques_volet_fr_390.png`, `manques_volet_fr_1280.png` | Le contenu du volet de l'élève, « Ce qui manque » : « Placer dans une classe », « Ajouter la photo », « Relancer la famille » et la phrase « Famille relancée par Amina K., le … » |
+| `manques_volet_ar_390.png`, `manques_volet_ar_1280.png` | Le même en arabe, de droite à gauche |
+
+À 1280, la capture montre le contenu du volet seul, sur toute la largeur de la vue de test ; dans l'application, ce
+contenu vit dans le panneau latéral de la liste. Une capture prouve le rendu d'un état simulé, pas le geste en
+production.

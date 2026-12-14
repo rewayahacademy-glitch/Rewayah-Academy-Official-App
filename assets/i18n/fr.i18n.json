@@ -10650,9 +10650,9 @@
       "invitationEquipeAcceptee": "Une personne a accepté votre invitation à l'équipe.",
       "invitationEquipeRefusee": "Une personne a refusé votre invitation à l'équipe.",
       "whatsappDemande": "La direction vous demande votre numéro WhatsApp. Ajoutez-le depuis votre accueil.",
-      "famillePhoto": "La direction attend la photo de {prenom}. Vous pouvez l'ajouter depuis votre accueil.",
-      "familleDossier": "La direction attend la fin de la fiche d'inscription de {prenom}. Vous pouvez la terminer depuis votre accueil.",
-      "famillePhotoDossier": "La direction attend la photo de {prenom} et la fin de sa fiche d'inscription. Vous pouvez les compléter depuis votre accueil."
+      "famillePhoto": "La direction attend la photo {dePrenom}. Vous pouvez l'ajouter depuis votre accueil.",
+      "familleDossier": "La direction attend la fin de la fiche d'inscription {dePrenom}. Vous pouvez la terminer depuis votre accueil.",
+      "famillePhotoDossier": "La direction attend la photo {dePrenom} et la fin de sa fiche d'inscription. Vous pouvez les compléter depuis votre accueil."
     },
     "filtres": {
       "libelle": "Filtrer les notifications",

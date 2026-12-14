@@ -9362,9 +9362,9 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String get invitationEquipeAcceptee => 'A person accepted your invitation to the team.';
 	@override String get invitationEquipeRefusee => 'A person declined your invitation to the team.';
 	@override String get whatsappDemande => 'The management asks for your WhatsApp number. Add it from your home page.';
-	@override String famillePhoto({required Object prenom}) => 'The school is waiting for ${prenom}\'s photo. You can add it from your home page.';
-	@override String familleDossier({required Object prenom}) => 'The school is waiting for ${prenom}\'s registration form to be finished. You can finish it from your home page.';
-	@override String famillePhotoDossier({required Object prenom}) => 'The school is waiting for ${prenom}\'s photo and for the registration form to be finished. You can complete them from your home page.';
+	@override String famillePhoto({required Object dePrenom}) => 'The administration is waiting for ${dePrenom}\'s photo. You can add it from your home page.';
+	@override String familleDossier({required Object dePrenom}) => 'The administration is waiting for ${dePrenom}\'s registration form to be finished. You can finish it from your home page.';
+	@override String famillePhotoDossier({required Object dePrenom}) => 'The administration is waiting for ${dePrenom}\'s photo and for the registration form to be finished. You can complete them from your home page.';
 }
 
 // Path: notifications.filtres
@@ -45485,9 +45485,9 @@ extension on TraductionsEn {
 			'notifications.evenements.invitationEquipeAcceptee' => 'A person accepted your invitation to the team.',
 			'notifications.evenements.invitationEquipeRefusee' => 'A person declined your invitation to the team.',
 			'notifications.evenements.whatsappDemande' => 'The management asks for your WhatsApp number. Add it from your home page.',
-			'notifications.evenements.famillePhoto' => ({required Object prenom}) => 'The school is waiting for ${prenom}\'s photo. You can add it from your home page.',
-			'notifications.evenements.familleDossier' => ({required Object prenom}) => 'The school is waiting for ${prenom}\'s registration form to be finished. You can finish it from your home page.',
-			'notifications.evenements.famillePhotoDossier' => ({required Object prenom}) => 'The school is waiting for ${prenom}\'s photo and for the registration form to be finished. You can complete them from your home page.',
+			'notifications.evenements.famillePhoto' => ({required Object dePrenom}) => 'The administration is waiting for ${dePrenom}\'s photo. You can add it from your home page.',
+			'notifications.evenements.familleDossier' => ({required Object dePrenom}) => 'The administration is waiting for ${dePrenom}\'s registration form to be finished. You can finish it from your home page.',
+			'notifications.evenements.famillePhotoDossier' => ({required Object dePrenom}) => 'The administration is waiting for ${dePrenom}\'s photo and for the registration form to be finished. You can complete them from your home page.',
 			'notifications.filtres.libelle' => 'Filter notifications',
 			'notifications.filtres.toutes' => 'All',
 			'notifications.filtres.nonLues' => 'Unread',

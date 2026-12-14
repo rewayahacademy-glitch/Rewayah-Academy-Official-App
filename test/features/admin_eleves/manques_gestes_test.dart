@@ -23,6 +23,7 @@ import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
+import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/features/admin_eleves/volet_eleve.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/corrections_eleve_dossier.dart';
@@ -348,21 +349,21 @@ void main() {
           'prenom': 'Nour',
           'manques': <String>['photo', 'dossier'],
         }),
-        e.famillePhotoDossier(prenom: 'Nour'),
+        e.famillePhotoDossier(dePrenom: deDevant('Nour')),
       );
       expect(
         texteFamilleManques(<String, dynamic>{
           'prenom': 'Nour',
           'manques': <String>['photo'],
         }),
-        e.famillePhoto(prenom: 'Nour'),
+        e.famillePhoto(dePrenom: deDevant('Nour')),
       );
       expect(
         texteFamilleManques(<String, dynamic>{
           'prenom': 'Nour',
           'manques': <String>['dossier'],
         }),
-        e.familleDossier(prenom: 'Nour'),
+        e.familleDossier(dePrenom: deDevant('Nour')),
       );
       expect(
         texteFamilleManques(<String, dynamic>{
