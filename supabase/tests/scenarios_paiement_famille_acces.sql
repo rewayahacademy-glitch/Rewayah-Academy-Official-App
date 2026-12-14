@@ -121,10 +121,13 @@ INSERT INTO public.student_profiles(profile_id, student_type, interface_mode)
 SELECT pg_temp.id(x), (CASE WHEN x IN ('11','31') THEN 'autonomous' ELSE 'minor' END)::public.student_type,
        'standard'::public.interface_mode
   FROM unnest(ARRAY['11','12','22','23','24','31','32','42','43']) AS x;
+-- Jours des classes : trois a six jours apres aujourd'hui (heure de Paris), jamais le jour meme : avec des jours
+-- fixes (lundi a jeudi 9 h), la classe materialisee le jour meme chevauchait les seances placees autour de now()
+-- (14/12/2026). F1 et F2 ont la meme enseignante : jours differents.
 INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana) VALUES
- (pg_temp.id('901'), pg_temp.id('2'), 'enfant', 5, 'Classe F1', 1, 9, 'Europe/Paris'),
- (pg_temp.id('903'), pg_temp.id('3'), 'enfant', 5, 'Classe F3', 2, 9, 'Europe/Paris'),
- (pg_temp.id('904'), pg_temp.id('4'), 'enfant', 5, 'Classe F4', 3, 9, 'Europe/Paris');
+ (pg_temp.id('901'), pg_temp.id('2'), 'enfant', 5, 'Classe F1', ((extract(isodow FROM (now() AT TIME ZONE 'Europe/Paris'))::int - 1 + 3) % 7) + 1, 9, 'Europe/Paris'),
+ (pg_temp.id('903'), pg_temp.id('3'), 'enfant', 5, 'Classe F3', ((extract(isodow FROM (now() AT TIME ZONE 'Europe/Paris'))::int - 1 + 4) % 7) + 1, 9, 'Europe/Paris'),
+ (pg_temp.id('904'), pg_temp.id('4'), 'enfant', 5, 'Classe F4', ((extract(isodow FROM (now() AT TIME ZONE 'Europe/Paris'))::int - 1 + 5) % 7) + 1, 9, 'Europe/Paris');
 INSERT INTO public.groupe_membres(groupe_id, student_id, joined_at)
 SELECT pg_temp.id(x.g), pg_temp.id(x.e), now() - interval '20 days'
   FROM (VALUES ('901','11'),('901','12'),('903','31'),('903','32'),('904','42'),('904','43')) AS x(g, e);
@@ -268,7 +271,7 @@ RESET ROLE;
 --   contestation : avant D7 les 15 USD de frais le rendaient negatif, rouvraient sa facture et le suspendaient.
 -- ------------------------------------------------------------------
 INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana)
-VALUES (pg_temp.id('902'), pg_temp.id('2'), 'enfant', 5, 'Classe F2', 4, 9, 'Europe/Paris');
+VALUES (pg_temp.id('902'), pg_temp.id('2'), 'enfant', 5, 'Classe F2', ((extract(isodow FROM (now() AT TIME ZONE 'Europe/Paris'))::int - 1 + 6) % 7) + 1, 9, 'Europe/Paris');
 INSERT INTO public.groupe_membres(groupe_id, student_id, joined_at)
 SELECT pg_temp.id('902'), pg_temp.id(x), now() - interval '20 days' FROM unnest(ARRAY['22','23','24']) AS x;
 INSERT INTO public.recharges_recapitulatifs(id, titulaire, household_id, devise, total_mineur, expire_le)
