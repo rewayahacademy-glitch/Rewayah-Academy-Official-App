@@ -79,20 +79,38 @@ class StylesFiche {
   late final TextStyle age = _s(_t.titleSmall);
 
   /// Le texte courant.
-  late final TextStyle corps = _s(feuille ? _t.bodySmall : _t.bodyMedium);
+  ///
+  /// Sur la feuille en arabe, un cran au-dessus (14 points) : le Naskh a 12
+  /// points se lit plus petit que le latin a 12 (heures, en-tetes, resume).
+  late final TextStyle corps = _s(
+    feuille && !arabe ? _t.bodySmall : _t.bodyMedium,
+  );
 
   /// Le texte courant, plus grand (story).
   late final TextStyle corpsGrand = _s(_t.bodyLarge);
 
   /// Un intitule fort (en-tete de tableau, libelle).
-  late final TextStyle libelle = _s(feuille ? _t.labelMedium : _t.labelLarge);
+  late final TextStyle libelle = _s(
+    feuille ? (arabe ? _t.bodyMedium : _t.labelMedium) : _t.labelLarge,
+  );
 
   /// Les petites mentions.
   late final TextStyle mention = _s(_t.bodySmall);
 
   /// Les chiffres d'un tableau (heures, dates).
+  ///
+  /// En arabe, les chiffres latins des heures et des dates gardent la police
+  /// du francais (ceux du Naskh se lisent plus petits), a la taille et a
+  /// l'interligne du corps arabe ; le texte arabe d'une meme colonne passe
+  /// au Naskh.
   late final TextStyle chiffres = arabe
-      ? corps
+      ? AppTypography.tabulaire(_t.bodyMedium!).copyWith(
+          fontFamilyFallback: const <String>[
+            AppFontFamily.arabeDocument,
+            AppFontFamily.arabeInterface,
+          ],
+          height: corps.height,
+        )
       : AppTypography.tabulaire(feuille ? _t.bodySmall! : _t.bodyMedium!);
 }
 
@@ -281,23 +299,21 @@ class FeuilleFiche extends StatelessWidget {
     // Classe, niveau et paiement : l'intitule au-dessus de sa valeur, pour
     // qu'un nom tres long passe a la ligne entre ses mots, a taille fixe.
     final TextStyle intitule = AppPaletteFiche.encreProfonde.applyTo(s.libelle);
-    Widget repere(String libelle, String valeur, {Key? cle}) => Padding(
+    Widget repere(String libelle, String valeur, {Key? cle}) => Column(
       key: cle,
-      padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(libelle, style: intitule),
-          Text(valeur, style: encre),
-        ],
-      ),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(libelle, style: intitule),
+        Text(valeur, style: encre),
+      ],
     );
     String libre(String valeur) =>
         donneeDansLeSens(context, insecableAuTrait(valeur));
     final Widget reperes = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
+      spacing: AppSpacing.md,
       children: <Widget>[
         if (fiche.classe case final String c) repere(k.classe, libre(c)),
         repere(
@@ -365,6 +381,9 @@ class FeuilleFiche extends StatelessWidget {
       ),
     );
 
+    // Deux rangees de deux colonnes : horaire et reperes, puis presence et
+    // mot de l'enseignant ; le mot a cote de la presence laisse la hauteur
+    // aux seances.
     Widget milieu(int n, {int? lignesMot}) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -377,20 +396,33 @@ class FeuilleFiche extends StatelessWidget {
             Expanded(child: reperes),
           ],
         ),
-        Ecart.vMd,
-        presence(n),
-        if (mot != null) ...<Widget>[Ecart.vLg, blocMot(mot, lignesMot)],
+        Ecart.vLg,
+        if (mot == null)
+          presence(n)
+        else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(child: presence(n)),
+              Ecart.hXxl,
+              Expanded(child: blocMot(mot, lignesMot)),
+            ],
+          ),
       ],
     );
     final int plus = fiche.dernieresSeances.length < seancesSurFeuille
         ? fiche.dernieresSeances.length
         : seancesSurFeuille;
-    // De la plus complete a la plus courte : d'abord moins de seances, puis,
-    // seulement si cela ne suffit pas, le mot replie a moins de lignes.
+    // De la plus complete a la plus courte : le mot entier et autant de
+    // seances qu'il en tient ; seulement si le mot lui-meme deborde, le mot
+    // replie a moins de lignes (et de nouveau autant de seances qu'il en
+    // tient).
     final List<Widget> mises = <Widget>[
-      for (int n = plus; n >= 0; n--) milieu(n),
-      if (mot != null)
-        for (int l = 4; l >= 1; l--) milieu(0, lignesMot: l),
+      for (final int? lignes in <int?>[
+        null,
+        if (mot != null) ...<int>[8, 6, 4, 2, 1],
+      ])
+        for (int n = plus; n >= 0; n--) milieu(n, lignesMot: lignes),
     ];
 
     return MediaQuery(
@@ -421,15 +453,15 @@ class FeuilleFiche extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsetsDirectional.fromSTEB(
                           marge,
+                          AppSpacing.xxl,
                           marge,
-                          marge,
-                          AppSpacing.lg,
+                          AppSpacing.md,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
                             entete,
-                            Ecart.vXl,
+                            Ecart.vLg,
                             // Le portrait dans l'arc du logo, a la fin de la
                             // ligne du prenom (a gauche en arabe) : le prenom
                             // prend la largeur restante, jamais dessous.
