@@ -31,14 +31,18 @@ import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_placement.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
+import 'package:rewayah_academy/core/widgets/entete_page.dart'
+    show DisqueRetour;
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
+import 'package:rewayah_academy/core/widgets/sous_navigation_domaine.dart';
 import 'package:rewayah_academy/features/admin_inscriptions/dossier_inscription_page.dart';
 import 'package:rewayah_academy/features/admin_inscriptions/inscriptions_page.dart';
 import 'package:rewayah_academy/features/admin_inscriptions/libelles_inscriptions.dart'
-    show phraseCode, phraseRefusAdmission;
+    show libelleVue, phraseCode, phraseRefusAdmission;
 import 'package:rewayah_academy/features/admin_inscriptions/panneau_ecrire_groupe.dart';
 
 import '../../capture/outil_capture.dart'
@@ -202,7 +206,14 @@ Future<void> _monterListe(
           },
           child: InscriptionsPage(vue: vue),
         )
-      : InscriptionsPage(vue: vue),
+      // LOT 4 ter : au telephone, la coquille de la direction annonce la
+      // table du domaine et l'adresse courante, file comprise (`AdminShell`,
+      // PORTRAIT-LIENS), comme en production.
+      : SousNavigationCoquille(
+          domaines: sousLiensAdmin(),
+          chemin: RoutesGestionEleves.inscriptionsVue(vue.code),
+          child: InscriptionsPage(vue: vue),
+        ),
   autres: <String>['/admin/inscriptions/:reference'],
   surcharges: banc.surcharges,
   largeur: largeur,
@@ -240,6 +251,70 @@ Future<void> _toucher(WidgetTester tester, String cle) async {
   await tester.ensureVisible(f);
   await tester.tap(f);
   await laisser(tester);
+}
+
+/// Une demande acceptee de [n] eleves sans classe (prenoms inventes).
+LigneArrivee _uneDemande(int n) {
+  const List<String> prenoms = <String>['Yasmine', 'Adam', 'Sara'];
+  return ligneArriveeDeTest(
+    vue: 'acceptees',
+    apprenants: <ApprenantArrivee>[
+      for (int i = 1; i <= n; i++)
+        ApprenantArrivee(
+          id: 'd1-a$i',
+          eleveId: 'e$i',
+          phase: PhaseEleve.accepteSansClasse,
+          photo: true,
+          detail: ApprenantAdmission(
+            prenom: i <= prenoms.length ? prenoms[i - 1] : 'Eleve $i',
+            titulaire: false,
+            age: 9,
+            genre: 'female',
+            langue: 'fr',
+          ),
+        ),
+    ],
+  );
+}
+
+/// Trois eleves : deux places, un refuse (photo manquante).
+const ResultatPlacements _deuxPlacesUnRefuse = ResultatPlacements(
+  ok: true,
+  code: 'fait_partiel',
+  places: 2,
+  refuses: 1,
+  lignes: <LignePlacement>[
+    LignePlacement(ok: true, code: 'fait', eleve: 'e1'),
+    LignePlacement(ok: true, code: 'fait', eleve: 'e2'),
+    LignePlacement(ok: false, code: 'photo_manquante', eleve: 'e3'),
+  ],
+);
+
+/// Monte la file Acceptees avec la couche des avis, retient la demande et
+/// lance le placement groupe (captures).
+Future<void> _placerGroupeCapture(
+  WidgetTester tester,
+  LigneArrivee demande,
+  ResultatPlacements resultat,
+  double largeur,
+  double hauteur, {
+  TextDirection? direction,
+}) async {
+  final _Banc banc = _Banc(lignes: <LigneArrivee>[demande]);
+  banc.placement.resultat = resultat;
+  await _monterListe(
+    tester,
+    banc,
+    largeur: largeur,
+    hauteur: hauteur,
+    vue: VueArrivees.acceptees,
+    direction: direction,
+    avis: true,
+  );
+  await tester.tap(find.byType(CaseACocher).last);
+  await laisser(tester);
+  await _toucher(tester, 'inscriptions-selection-placer');
+  await _toucher(tester, 'groupe-placer');
 }
 
 void main() {
@@ -712,6 +787,76 @@ void main() {
       });
     }
 
+    // LOT 4 ter : revenir par le retour de la page (sans « Fermer ») apres
+    // un placement deja ecrit relit la liste et retire la selection ; sans
+    // rien d'ecrit, la selection reste et rien n'est relu.
+    testWidgets('liste, placer 51 : le retour apres un placement ecrit relit', (
+      tester,
+    ) async {
+      final _PlacementParPaquets placement = _PlacementParPaquets(
+        refusSecond: 'cle_deja_utilisee',
+      );
+      final _Banc banc = _Banc(
+        lignes: <LigneArrivee>[cinquanteEtUn()],
+        placement: placement,
+      );
+      await _monterListe(
+        tester,
+        banc,
+        largeur: 1440,
+        hauteur: 1400,
+        vue: VueArrivees.acceptees,
+        avis: true,
+      );
+      await retenirPremiere(tester);
+      await _toucher(tester, 'inscriptions-selection-placer');
+      await _toucher(tester, 'groupe-placer');
+      expect(
+        find.byKey(const ValueKey<String>('groupe-resultat')),
+        findsOneWidget,
+      );
+      final int lecturesAvant = banc.arrivees.lectures.length;
+      await tester.ensureVisible(find.byType(DisqueRetour));
+      await laisser(tester);
+      await tester.tap(find.byType(DisqueRetour));
+      await laisser(tester);
+      expect(
+        find.byKey(const ValueKey<String>('groupe-resultat')),
+        findsNothing,
+      );
+      expect(banc.arrivees.lectures.length, greaterThan(lecturesAvant));
+      // La selection d'avant est retiree : plus de « Placer N eleves ».
+      expect(
+        find.byKey(const ValueKey<String>('inscriptions-selection-placer')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('liste, placer : le retour sans rien d ecrit garde le choix', (
+      tester,
+    ) async {
+      final _Banc banc = _Banc(lignes: <LigneArrivee>[aPlacer()]);
+      await _monterListe(
+        tester,
+        banc,
+        largeur: 1440,
+        hauteur: 1400,
+        vue: VueArrivees.acceptees,
+      );
+      await retenirPremiere(tester);
+      await _toucher(tester, 'inscriptions-selection-placer');
+      final int lecturesAvant = banc.arrivees.lectures.length;
+      await tester.ensureVisible(find.byType(DisqueRetour));
+      await laisser(tester);
+      await tester.tap(find.byType(DisqueRetour));
+      await laisser(tester);
+      expect(banc.arrivees.lectures.length, lecturesAvant);
+      expect(
+        find.byKey(const ValueKey<String>('inscriptions-selection-placer')),
+        findsOneWidget,
+      );
+    });
+
     // LOT 4 bis : le placement groupe n'accepte aucune demande ; son partiel
     // ne dit pas « La demande est acceptee ».
     testWidgets('liste, placer : le partiel a sa phrase, un echec', (
@@ -961,55 +1106,13 @@ void main() {
   });
 
   // Captures LOT 4 bis (CAPTURE_DIR=docs/current/captures/E2E/LOT4BIS-AVIS),
-  // vraies polices : le refus du geste entier et le partiel du placement
-  // groupe, en francais, anglais et arabe.
+  // vraies polices : le refus du geste entier, le partiel du placement groupe
+  // (3 eleves : 2 places, 1 refuse) en francais, anglais et arabe, et 51
+  // eleves dont le second paquet s'arrete.
   group('captures LOT 4 bis', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
     tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
-
-    LigneArrivee aPlacer() => ligneArriveeDeTest(
-      vue: 'acceptees',
-      apprenants: <ApprenantArrivee>[
-        const ApprenantArrivee(
-          id: 'd1-a1',
-          eleveId: 'e1',
-          phase: PhaseEleve.accepteSansClasse,
-          photo: true,
-          detail: ApprenantAdmission(
-            prenom: 'Yasmine',
-            titulaire: false,
-            age: 9,
-            genre: 'female',
-            langue: 'fr',
-          ),
-        ),
-      ],
-    );
-
-    Future<void> placerGroupe(
-      WidgetTester tester,
-      ResultatPlacements resultat,
-      double largeur,
-      double hauteur, {
-      TextDirection? direction,
-    }) async {
-      final _Banc banc = _Banc(lignes: <LigneArrivee>[aPlacer()]);
-      banc.placement.resultat = resultat;
-      await _monterListe(
-        tester,
-        banc,
-        largeur: largeur,
-        hauteur: hauteur,
-        vue: VueArrivees.acceptees,
-        direction: direction,
-        avis: true,
-      );
-      await tester.tap(find.byType(CaseACocher).last);
-      await laisser(tester);
-      await _toucher(tester, 'inscriptions-selection-placer');
-      await _toucher(tester, 'groupe-placer');
-    }
 
     for (final (String nom, double largeur, double hauteur)
         in const <(String, double, double)>[
@@ -1017,8 +1120,9 @@ void main() {
           ('1280', 1280, 800),
         ]) {
       testWidgets('refus du geste entier $nom', (WidgetTester tester) async {
-        await placerGroupe(
+        await _placerGroupeCapture(
           tester,
+          _uneDemande(1),
           const ResultatPlacements(
             ok: false,
             code: 'cle_deja_utilisee',
@@ -1040,17 +1144,10 @@ void main() {
           WidgetTester tester,
         ) async {
           await tester.runAsync(() => LocaleSettings.setLocale(langue));
-          await placerGroupe(
+          await _placerGroupeCapture(
             tester,
-            const ResultatPlacements(
-              ok: true,
-              code: 'fait_partiel',
-              places: 1,
-              refuses: 1,
-              lignes: <LignePlacement>[
-                LignePlacement(ok: false, code: 'photo_manquante', eleve: 'e1'),
-              ],
-            ),
+            _uneDemande(3),
+            _deuxPlacesUnRefuse,
             largeur,
             hauteur,
             direction: langue == AppLocale.ar
@@ -1065,7 +1162,114 @@ void main() {
           await tester.pumpWidget(const SizedBox());
         });
       }
+
+      testWidgets('51 eleves, arret au second paquet $nom', (
+        WidgetTester tester,
+      ) async {
+        final _Banc banc = _Banc(
+          lignes: <LigneArrivee>[_uneDemande(51)],
+          placement: _PlacementParPaquets(refusSecond: 'cle_deja_utilisee'),
+        );
+        await _monterListe(
+          tester,
+          banc,
+          largeur: largeur,
+          hauteur: hauteur,
+          vue: VueArrivees.acceptees,
+          avis: true,
+        );
+        await tester.tap(find.byType(CaseACocher).last);
+        await laisser(tester);
+        await _toucher(tester, 'inscriptions-selection-placer');
+        await _toucher(tester, 'groupe-placer');
+        // Le haut du resultat : la phrase du partiel, puis la raison de
+        // l'arret, au-dessus des 50 lignes placees.
+        await tester.ensureVisible(
+          find.byKey(const ValueKey<String>('groupe-resultat')),
+        );
+        await laisser(tester);
+        await capturerVue(tester, 'lot4bis_05_arret_second_paquet_$nom');
+        await tester.pumpWidget(const SizedBox());
+      });
     }
+  });
+
+  // Captures LOT 4 ter (CAPTURE_DIR=docs/current/captures/E2E/LOT4TER) :
+  // l'avis en haut en arabe, mis en miroir, et le meme en francais.
+  group('captures LOT 4 ter', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+
+    for (final (String nom, double largeur, double hauteur)
+        in const <(String, double, double)>[
+          ('390', 390, 844),
+          ('1280', 1280, 800),
+        ]) {
+      for (final AppLocale langue in <AppLocale>[AppLocale.ar, AppLocale.fr]) {
+        testWidgets('avis ${langue.languageCode} $nom', (
+          WidgetTester tester,
+        ) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          await _placerGroupeCapture(
+            tester,
+            _uneDemande(3),
+            _deuxPlacesUnRefuse,
+            largeur,
+            hauteur,
+            direction: langue == AppLocale.ar
+                ? TextDirection.rtl
+                : TextDirection.ltr,
+          );
+          await _toucher(tester, 'groupe-terminer');
+          await capturerVue(
+            tester,
+            'lot4ter_01_avis_${langue.languageCode}_$nom',
+          );
+          await tester.pumpWidget(const SizedBox());
+        });
+      }
+    }
+  });
+
+  // LOT 4 ter : au telephone, la sous-navigation du domaine ne dit jamais
+  // une autre file que celle qui est ouverte.
+  group('sous-navigation du telephone', () {
+    Finder dansSousNavigation(String texte) => find.descendant(
+      of: find.byType(SousNavigationDomaine),
+      matching: find.text(texte),
+    );
+
+    for (final VueArrivees vue in <VueArrivees>[
+      VueArrivees.acceptees,
+      VueArrivees.retirees,
+      VueArrivees.toutes,
+    ]) {
+      testWidgets('${vue.code} : jamais « A decider »', (tester) async {
+        await _monterListe(
+          tester,
+          _Banc(),
+          largeur: 390,
+          hauteur: 844,
+          vue: vue,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey<String>('inscriptions-vues')),
+            matching: find.text(libelleVue(vue)),
+          ),
+          findsOneWidget,
+        );
+        expect(dansSousNavigation(t.ge.barre.aDecider), findsNothing);
+      });
+    }
+
+    testWidgets('a_decider : la sous-navigation dit « A decider »', (
+      tester,
+    ) async {
+      await _monterListe(tester, _Banc(), largeur: 390, hauteur: 844);
+      expect(dansSousNavigation(t.ge.barre.aDecider), findsOneWidget);
+    });
   });
 
   group('largeurs, texte x2, sens', () {

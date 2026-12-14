@@ -119,7 +119,7 @@ class _EtatEcrireGroupe extends ConsumerState<PanneauEcrireGroupe> {
           Ecart.vLg,
           for (final b in bilan) ...<Widget>[
             Text(
-              b.echec == null ? b.nom : '${b.nom} : ${b.echec}',
+              b.echec == null ? b.nom : '${b.nom}\u00a0: ${b.echec}',
               style: b.echec == null
                   ? textes.bodyMedium
                   : palette.inkAlert.applyTo(

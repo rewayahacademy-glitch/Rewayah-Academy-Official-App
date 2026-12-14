@@ -26,6 +26,7 @@ class PanneauPlacerGroupe extends ConsumerStatefulWidget {
   const PanneauPlacerGroupe({
     required this.demandes,
     required this.onFait,
+    this.onEcrit,
     super.key,
   });
 
@@ -35,6 +36,11 @@ class PanneauPlacerGroupe extends ConsumerStatefulWidget {
   /// Appele une fois le resultat lu : la phrase a dire sur la liste et sa
   /// nature (un refus, meme partiel, n'est jamais une reussite).
   final ValueChanged<RetourAvis> onFait;
+
+  /// Appele quand un resultat est montre avec au moins un eleve place : le
+  /// serveur a deja ecrit, la liste qui porte le panneau est perimee meme si
+  /// l'on revient sans « Fermer ».
+  final VoidCallback? onEcrit;
 
   /// La cle du bouton « Placer » (tests).
   static const ValueKey<String> clePlacer = ValueKey<String>('groupe-placer');
@@ -69,9 +75,14 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
   }
 
   Future<void> _placer() async {
+    // L'ordre de la page, jamais celui ou chaque choix est arrive : les
+    // lignes du resultat suivent les eleves tels qu'ils sont montres.
+    final Set<String> vus = <String>{};
     final List<PlacementEleve> lignes = <PlacementEleve>[
-      for (final MapEntry<String, String?> e in _choix.entries)
-        if (e.value != null) PlacementEleve(eleve: e.key, classe: e.value!),
+      for (final s in _sujets)
+        if (_choix[s.apprenant.eleveId] case final String classe)
+          if (vus.add(s.apprenant.eleveId!))
+            PlacementEleve(eleve: s.apprenant.eleveId!, classe: classe),
     ];
     if (lignes.isEmpty) {
       setState(() => _erreur = t.ge.placement.rienAChoisir);
@@ -159,6 +170,7 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
         _resultat = tout;
         _arret = arret;
       });
+      if (places > 0) widget.onEcrit?.call();
     } on Object catch (e) {
       if (mounted) setState(() => _erreur = phraseEchec(e));
     } finally {
@@ -198,7 +210,7 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
             Text(
               l.ok
                   ? '${_prenomDe(l.eleve)}\u00a0: ${phraseCode('fait')}'
-                  : '${_prenomDe(l.eleve)} : ${t.ge.placement.resultatRefus(phrase: phraseCode(l.code))}',
+                  : '${_prenomDe(l.eleve)}\u00a0: ${t.ge.placement.resultatRefus(phrase: phraseCode(l.code))}',
               style: l.ok
                   ? textes.bodyMedium
                   : palette.inkAlert.applyTo(
