@@ -5,17 +5,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
 import 'package:rewayah_academy/core/offres/port_vitrine.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/offres/vitrine.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/widgets/champ_heure.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/demo/vitrine_demo.dart';
+import 'package:rewayah_academy/features/nos_enseignants/ligne_nos_enseignants.dart';
 import 'package:rewayah_academy/features/parcours_offres/bloc_parcours.dart';
 import 'package:rewayah_academy/features/parcours_offres/libelles_parcours.dart';
 import 'package:rewayah_academy/features/parcours_offres/parcours_offres_page.dart';
@@ -501,6 +505,50 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(t.vitrine.jours1), findsOneWidget);
+    });
+
+    testWidgets('NOS-ENSEIGNANTS-VISIBLE : le recapitulatif de la demande '
+        'montre le lien « Nos enseignants » a la famille', (
+      WidgetTester tester,
+    ) async {
+      final FauxServiceOffres faux = FauxServiceOffres(
+        parcoursRendu: <ParcoursApprenant>[
+          apprenantDeTest(
+            cohorte: 'enfant_8_10',
+            langue: 'francais',
+            onboardingFaitLe: _fait,
+            fuseauFoyer: 'Europe/Paris',
+            intention: EtatIntention.enregistree,
+            offreId: 'ancienne',
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        hote(
+          const ParcoursOffresPage(eleveId: 'e1'),
+          surcharges: <Override>[
+            ..._avec(faux),
+            portVitrineProvider.overrideWithValue(VitrineDemo()),
+            sourceSessionProvider.overrideWithValue(
+              FausseSourceSession(
+                const SessionState(
+                  resolue: true,
+                  role: AppRole.guardian,
+                  profileId: 'moi',
+                  accountStatus: AccountStatus.active,
+                  lectureProfil: LectureProfil.presente,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(ParcoursOffresPage.recapitulatifKey), findsOneWidget);
+      expect(find.byKey(cleLienNosEnseignants), findsOneWidget);
+      expect(find.text(t.nosEnseignants.ligne), findsOneWidget);
     });
 
     testWidgets('backend du parcours absent : indisponible honnete', (

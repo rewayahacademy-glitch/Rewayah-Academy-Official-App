@@ -42,6 +42,7 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/skeleton.dart';
+import '../nos_enseignants/ligne_nos_enseignants.dart';
 import '../suivi_demandes/libelles_suivi_demandes.dart'
     show deFuseau, joursEtHeuresDemande;
 import '../suivi_famille/suivi_famille_page.dart'
@@ -271,6 +272,10 @@ class _Suivi extends StatelessWidget {
             style: detail,
           ),
         ],
+        // NOS-ENSEIGNANTS-VISIBLE (directeur, 14/12/2026) : la liste des
+        // enseignants, en haut du suivi, visible sans defiler (famille et
+        // eleve adulte ; jamais la version simple de l'enfant).
+        if (!estSimple(suivi)) const LienNosEnseignants(),
         Ecart.vLg,
         if (suivi.close) ...<Widget>[_Cloture(suivi: suivi), Ecart.vLg],
         FriseAttente(

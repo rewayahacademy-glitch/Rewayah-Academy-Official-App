@@ -19,19 +19,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/attente_classe/modele_attente.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/attente_classe/frise_attente.dart';
 import 'package:rewayah_academy/features/attente_classe/libelles_attente.dart';
 import 'package:rewayah_academy/features/attente_classe/suivi_attente_page.dart';
+import 'package:rewayah_academy/features/nos_enseignants/ligne_nos_enseignants.dart';
+import 'package:rewayah_academy/features/nos_enseignants/routes_nos_enseignants.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../support/attente_donnees.dart';
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/garde_interface.dart';
+import '../../support/harnais.dart';
 import '../../support/monter_recrutement.dart';
 
 List<Override> _avec(PortSuiviAttente port) => <Override>[
@@ -807,6 +814,95 @@ void main() {
       );
       expect(etape, findsOneWidget);
       poignee.dispose();
+    });
+  });
+
+  // NOS-ENSEIGNANTS-VISIBLE (directeur, 14/12/2026) : la liste des
+  // enseignants se voit dans le suivi de la demande ; le toucher l'ouvre
+  // par-dessus (push) ; jamais dans la version simple de l'enfant.
+  group('NOS-ENSEIGNANTS-VISIBLE : le lien du suivi', () {
+    final Override famille = sourceSessionProvider.overrideWithValue(
+      FausseSourceSession(
+        const SessionState(
+          resolue: true,
+          role: AppRole.guardian,
+          profileId: 'moi',
+          accountStatus: AccountStatus.active,
+          lectureProfil: LectureProfil.presente,
+        ),
+      ),
+    );
+
+    testWidgets('la famille voit le lien, qui ouvre la liste par-dessus', (
+      WidgetTester tester,
+    ) async {
+      await monterRecrutement(
+        tester,
+        chemin: '/tuteur/attente/:demandeId',
+        depart: '/tuteur/attente/d1',
+        ecran: (s) => SuiviAttentePage(
+          demandeId: s.pathParameters['demandeId']!,
+          chemins: CheminsAttente.tuteur,
+        ),
+        autres: <String>['/tuteur', RoutesNosEnseignants.listeTuteur],
+        surcharges: <Override>[
+          ..._avec(
+            PortSuiviAttenteFaux(<SuiviAttente>[
+              suiviDeTest(delai: delaiDeTest()),
+            ]),
+          ),
+          famille,
+        ],
+      );
+      expect(find.byKey(cleLienNosEnseignants), findsOneWidget);
+      // En haut du suivi : visible a l'arrivee, sans defiler, sur un
+      // telephone de 390 x 844 (monterRecrutement regle une vue haute).
+      addTearDown(tester.view.reset);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byKey(cleLienNosEnseignants)).bottom,
+        lessThan(844),
+      );
+      await tester.ensureVisible(find.byKey(cleLienNosEnseignants));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(cleLienNosEnseignants));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('temoin:${RoutesNosEnseignants.listeTuteur}'),
+        findsOneWidget,
+      );
+      // Push, jamais go : le suivi reste dessous.
+      GoRouter.of(
+        tester.element(find.text('temoin:${RoutesNosEnseignants.listeTuteur}')),
+      ).pop();
+      await tester.pumpAndSettle();
+      expect(find.byKey(cleLienNosEnseignants), findsOneWidget);
+    });
+
+    testWidgets('la version simple de l enfant : aucun lien', (
+      WidgetTester tester,
+    ) async {
+      await monterRecrutement(
+        tester,
+        chemin: '/tuteur/attente/:demandeId',
+        depart: '/tuteur/attente/d1',
+        ecran: (s) => SuiviAttentePage(
+          demandeId: s.pathParameters['demandeId']!,
+          chemins: CheminsAttente.enfant,
+        ),
+        autres: <String>['/tuteur'],
+        surcharges: <Override>[
+          ..._avec(
+            PortSuiviAttenteFaux(<SuiviAttente>[
+              suiviDeTest(versionSimple: true),
+            ]),
+          ),
+          famille,
+        ],
+      );
+      expect(find.byKey(cleLienNosEnseignants), findsNothing);
     });
   });
 
