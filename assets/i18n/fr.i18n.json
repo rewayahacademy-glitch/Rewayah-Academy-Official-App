@@ -20507,7 +20507,17 @@
       "pour": "Pour",
       "contre": "Contre",
       "bloquePar": "Empêche",
-      "rienAChoisir": "Choisissez au moins une classe."
+      "rienAChoisir": "Choisissez au moins une classe.",
+      "bilanArret(plural, param=restants)": {
+        "one": "Placement arrêté avant la fin. Placés : {places}. {restants} élève n'a pas été envoyé : il attend toujours une classe.",
+        "other": "Placement arrêté avant la fin. Placés : {places}. {restants} élèves n'ont pas été envoyés : ils attendent toujours une classe."
+      },
+      "bilanArretRefus(plural, param=restants)": {
+        "one": "Placement arrêté avant la fin. Placés : {places}. Refusés : {refuses}. {restants} élève n'a pas été envoyé : il attend toujours une classe.",
+        "other": "Placement arrêté avant la fin. Placés : {places}. Refusés : {refuses}. {restants} élèves n'ont pas été envoyés : ils attendent toujours une classe."
+      },
+      "resultatPasEnvoye": "Pas envoyé : le placement s'est arrêté avant cet élève.",
+      "raisonArret": "Raison de l'arrêt : {phrase}"
     },
     "moteurs": {
       "raisonInconnue": {

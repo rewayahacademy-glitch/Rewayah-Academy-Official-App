@@ -21,6 +21,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/admin_domaine.dart';
 import 'package:rewayah_academy/core/admin/sous_liens_coquille.dart';
 import 'package:rewayah_academy/core/admission/port_admissions_direction.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart'
+    show AvisFlottant;
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_effectives.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart'
@@ -757,35 +759,101 @@ void main() {
         await _toucher(tester, 'inscriptions-selection-placer');
         await _toucher(tester, 'groupe-placer');
         expect(placement.tailles, <int>[50, 1]);
-        final String partiel = phraseCode(
-          'fait_partiel_groupe',
-          const <String, Object?>{'places': 50, 'refuses': 0},
-        );
+        // LOT 4 quater : le bilan dit exactement ce qui s'est passe : 50
+        // places, 1 non envoye, jamais « Refuses : 0 ».
+        final String bilan = t.ge.placement.bilanArret(restants: 1, places: 50);
+        final String? lu = tester
+            .widget<Text>(find.byKey(const ValueKey<String>('groupe-resultat')))
+            .data;
+        expect(lu, bilan);
         expect(
-          tester
-              .widget<Text>(
-                find.byKey(const ValueKey<String>('groupe-resultat')),
-              )
-              .data,
-          partiel,
+          lu,
+          isNot(
+            contains(
+              phraseCode('fait_partiel_groupe', const <String, Object?>{
+                'places': 50,
+                'refuses': 0,
+              }),
+            ),
+          ),
         );
+        expect(lu, isNot(contains('Refusés')));
+        final String raisonDite = t.ge.placement.raisonArret(phrase: raison);
         expect(
           tester
               .widget<Text>(find.byKey(const ValueKey<String>('groupe-arret')))
               .data,
-          raison,
+          raisonDite,
         );
         // Les placements du premier paquet restent dits.
         expect(
           find.textContaining(phraseCode('fait'), findRichText: true),
           findsNWidgets(50),
         );
+        // Le 51e, non envoye, est nomme sur sa ligne ; il n'est ni place ni
+        // refuse.
+        expect(
+          tester
+              .widget<Text>(
+                find.byKey(const ValueKey<String>('groupe-pas-envoye-e51')),
+              )
+              .data,
+          'Eleve 51\u00a0: ${t.ge.placement.resultatPasEnvoye}',
+        );
+        expect(
+          find.byKey(const ValueKey<String>('groupe-pas-envoye-e50')),
+          findsNothing,
+        );
         final int lecturesAvant = banc.arrivees.lectures.length;
         await _toucher(tester, 'groupe-terminer');
-        attendreAvisEchec(tester, '$partiel $raison');
+        attendreAvisEchec(tester, '$bilan $raisonDite');
         expect(banc.arrivees.lectures.length, greaterThan(lecturesAvant));
       });
     }
+
+    // LOT 4 quater : 101 eleves, trois paquets ; le deuxieme s'arrete. Les
+    // 51 non envoyes (le paquet arrete et celui d'apres) sont comptes et
+    // nommes, jamais dits « Refuses : 0 ».
+    testWidgets('liste, placer 101 : les non envoyes sont comptes et nommes', (
+      tester,
+    ) async {
+      final _PlacementParPaquets placement = _PlacementParPaquets(
+        erreurSecond: Exception('panne'),
+      );
+      final _Banc banc = _Banc(
+        lignes: <LigneArrivee>[_uneDemande(101)],
+        placement: placement,
+      );
+      await _monterListe(
+        tester,
+        banc,
+        largeur: 1440,
+        hauteur: 1400,
+        vue: VueArrivees.acceptees,
+        avis: true,
+      );
+      await retenirPremiere(tester);
+      await _toucher(tester, 'inscriptions-selection-placer');
+      await _toucher(tester, 'groupe-placer');
+      expect(placement.tailles, <int>[50, 50]);
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey<String>('groupe-resultat')))
+            .data,
+        t.ge.placement.bilanArret(restants: 51, places: 50),
+      );
+      for (int i = 51; i <= 101; i++) {
+        expect(
+          find.byKey(ValueKey<String>('groupe-pas-envoye-e$i')),
+          findsOneWidget,
+          reason: 'e$i',
+        );
+      }
+      expect(
+        find.textContaining(t.ge.placement.resultatPasEnvoye),
+        findsNWidgets(51),
+      );
+    });
 
     // LOT 4 ter : revenir par le retour de la page (sans « Fermer ») apres
     // un placement deja ecrit relit la liste et retire la selection ; sans
@@ -1232,6 +1300,96 @@ void main() {
     }
   });
 
+  // Captures LOT 4 quater (CAPTURE_DIR=docs/current/captures/E2E/LOT4QUATER),
+  // vraies polices, en francais et en arabe, a 390 et 1280 : le bilan de 51
+  // eleves dont le second paquet s'arrete (haut et bas du resultat), la
+  // sous-navigation sur la file Acceptees, l'avis sous la recherche.
+  group('captures LOT 4 quater', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+
+    for (final (String nom, double largeur, double hauteur)
+        in const <(String, double, double)>[
+          ('390', 390, 844),
+          ('1280', 1280, 800),
+        ]) {
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        final String l = langue.languageCode;
+        final TextDirection sens = langue == AppLocale.ar
+            ? TextDirection.rtl
+            : TextDirection.ltr;
+
+        testWidgets('bilan d un arret, 51 eleves $l $nom', (
+          WidgetTester tester,
+        ) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          final _Banc banc = _Banc(
+            lignes: <LigneArrivee>[_uneDemande(51)],
+            placement: _PlacementParPaquets(refusSecond: 'cle_deja_utilisee'),
+          );
+          await _monterListe(
+            tester,
+            banc,
+            largeur: largeur,
+            hauteur: hauteur,
+            vue: VueArrivees.acceptees,
+            direction: sens,
+            avis: true,
+          );
+          await tester.tap(find.byType(CaseACocher).last);
+          await laisser(tester);
+          await _toucher(tester, 'inscriptions-selection-placer');
+          await _toucher(tester, 'groupe-placer');
+          await tester.ensureVisible(
+            find.byKey(const ValueKey<String>('groupe-resultat')),
+          );
+          await laisser(tester);
+          await capturerVue(tester, 'lot4quater_01_bilan_haut_${l}_$nom');
+          await tester.ensureVisible(
+            find.byKey(const ValueKey<String>('groupe-terminer')),
+          );
+          await laisser(tester);
+          await capturerVue(tester, 'lot4quater_02_bilan_bas_${l}_$nom');
+          await tester.pumpWidget(const SizedBox());
+        });
+
+        testWidgets('sous-navigation, file Acceptees $l $nom', (
+          WidgetTester tester,
+        ) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          await _monterListe(
+            tester,
+            _Banc(lignes: <LigneArrivee>[_uneDemande(3)]),
+            largeur: largeur,
+            hauteur: hauteur,
+            vue: VueArrivees.acceptees,
+            direction: sens,
+          );
+          await capturerVue(tester, 'lot4quater_03_sous_navigation_${l}_$nom');
+          await tester.pumpWidget(const SizedBox());
+        });
+
+        testWidgets('avis sous la recherche $l $nom', (
+          WidgetTester tester,
+        ) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          await _placerGroupeCapture(
+            tester,
+            _uneDemande(3),
+            _deuxPlacesUnRefuse,
+            largeur,
+            hauteur,
+            direction: sens,
+          );
+          await _toucher(tester, 'groupe-terminer');
+          await capturerVue(tester, 'lot4quater_04_avis_${l}_$nom');
+          await tester.pumpWidget(const SizedBox());
+        });
+      }
+    }
+  });
+
   // LOT 4 ter : au telephone, la sous-navigation du domaine ne dit jamais
   // une autre file que celle qui est ouverte.
   group('sous-navigation du telephone', () {
@@ -1264,12 +1422,92 @@ void main() {
       });
     }
 
+    // LOT 4 quater : le selecteur nomme la file ouverte, meme hors de la
+    // table du domaine (jamais « Sections de la page »).
+    for (final VueArrivees vue in <VueArrivees>[
+      VueArrivees.acceptees,
+      VueArrivees.retirees,
+      VueArrivees.toutes,
+    ]) {
+      testWidgets('${vue.code} : la sous-navigation nomme la file', (
+        tester,
+      ) async {
+        await _monterListe(
+          tester,
+          _Banc(),
+          largeur: 390,
+          hauteur: 844,
+          vue: vue,
+        );
+        expect(dansSousNavigation(libelleVue(vue)), findsOneWidget);
+        expect(dansSousNavigation(t.commun.sections.page), findsNothing);
+        // Les pages de la table restent, dans leur ordre.
+        expect(dansSousNavigation(t.ge.barre.aDecider), findsNothing);
+      });
+    }
+
+    testWidgets('acceptees a 1280 : le panneau porte la table, rien ajoute', (
+      tester,
+    ) async {
+      await _monterListe(
+        tester,
+        _Banc(),
+        largeur: 1280,
+        hauteur: 900,
+        vue: VueArrivees.acceptees,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(SousNavigationDomaine),
+          matching: find.byType(Text),
+        ),
+        findsNothing,
+      );
+    });
+
     testWidgets('a_decider : la sous-navigation dit « A decider »', (
       tester,
     ) async {
       await _monterListe(tester, _Banc(), largeur: 390, hauteur: 844);
       expect(dansSousNavigation(t.ge.barre.aDecider), findsOneWidget);
     });
+  });
+
+  // LOT 4 quater : au telephone, l'avis en haut ne couvre plus la
+  // recherche : il se pose sous les controles du haut de la page. L'avis
+  // vient d'un filtre qui retire la selection (DECISION-LISTES §3.6).
+  group('avis et recherche au telephone', () {
+    for (final TextDirection sens in TextDirection.values) {
+      testWidgets('390 ${sens.name} : l avis est sous la recherche', (
+        tester,
+      ) async {
+        await _monterListe(
+          tester,
+          _Banc(),
+          largeur: 390,
+          hauteur: 844,
+          direction: sens,
+          avis: true,
+        );
+        await tester.tap(find.byType(CaseACocher).last);
+        await laisser(tester);
+        await _toucher(tester, 'inscriptions-filtre-mes-dossiers');
+        final Finder pilule = find.byKey(AvisFlottant.clePilule);
+        expect(
+          find.descendant(of: pilule, matching: find.text(i.selection.retiree)),
+          findsOneWidget,
+        );
+        final Rect avis = tester.getRect(pilule);
+        final Rect recherche = tester.getRect(
+          find.byKey(InscriptionsPage.cleRecherche),
+        );
+        expect(
+          avis.top,
+          greaterThanOrEqualTo(recherche.bottom),
+          reason: 'avis $avis, recherche $recherche',
+        );
+      });
+    }
   });
 
   group('largeurs, texte x2, sens', () {

@@ -15323,6 +15323,16 @@ class _Traductions$ge$placement$en extends Traductions$ge$placement$fr {
 	@override String get contre => 'Against';
 	@override String get bloquePar => 'Prevents';
 	@override String get rienAChoisir => 'Choose at least one class.';
+	@override String bilanArret({required num restants, required Object places}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(restants,
+		one: 'Placement stopped before the end. Placed: ${places}. ${restants} student was not sent: they are still waiting for a class.',
+		other: 'Placement stopped before the end. Placed: ${places}. ${restants} students were not sent: they are still waiting for a class.',
+	);
+	@override String bilanArretRefus({required num restants, required Object places, required Object refuses}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(restants,
+		one: 'Placement stopped before the end. Placed: ${places}. Refused: ${refuses}. ${restants} student was not sent: they are still waiting for a class.',
+		other: 'Placement stopped before the end. Placed: ${places}. Refused: ${refuses}. ${restants} students were not sent: they are still waiting for a class.',
+	);
+	@override String get resultatPasEnvoye => 'Not sent: the placement stopped before this student.';
+	@override String raisonArret({required Object phrase}) => 'Reason for the stop: ${phrase}';
 }
 
 // Path: ge.moteurs
@@ -53099,6 +53109,10 @@ extension on TraductionsEn {
 			'ge.placement.contre' => 'Against',
 			'ge.placement.bloquePar' => 'Prevents',
 			'ge.placement.rienAChoisir' => 'Choose at least one class.',
+			'ge.placement.bilanArret' => ({required num restants, required Object places}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(restants, one: 'Placement stopped before the end. Placed: ${places}. ${restants} student was not sent: they are still waiting for a class.', other: 'Placement stopped before the end. Placed: ${places}. ${restants} students were not sent: they are still waiting for a class.', ), 
+			'ge.placement.bilanArretRefus' => ({required num restants, required Object places, required Object refuses}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(restants, one: 'Placement stopped before the end. Placed: ${places}. Refused: ${refuses}. ${restants} student was not sent: they are still waiting for a class.', other: 'Placement stopped before the end. Placed: ${places}. Refused: ${refuses}. ${restants} students were not sent: they are still waiting for a class.', ), 
+			'ge.placement.resultatPasEnvoye' => 'Not sent: the placement stopped before this student.',
+			'ge.placement.raisonArret' => ({required Object phrase}) => 'Reason for the stop: ${phrase}',
 			'ge.moteurs.raisonInconnue.plus' => 'Another favourable criterion',
 			'ge.moteurs.raisonInconnue.moins' => 'Another unfavourable criterion',
 			'ge.moteurs.raisonInconnue.bloque' => 'Another rule prevents this placement',
@@ -53106,12 +53120,12 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.horaire_proche' => 'Schedule close to the request',
 			'ge.moteurs.raisons.horaire_par_moments' => 'The times of day match',
 			'ge.moteurs.raisons.horaire_different' => 'Schedule far from the request',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_inconnu' => 'The wanted schedule is unknown',
 			'ge.moteurs.raisons.niveau_identique' => 'Same level',
 			'ge.moteurs.raisons.niveau_voisin' => 'Neighbouring level',
 			'ge.moteurs.raisons.niveau_different' => 'Distant level',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.niveau_inconnu' => 'The level is unknown',
 			'ge.moteurs.raisons.etape_identique' => 'Same programme step',
 			'ge.moteurs.raisons.age_proche' => 'Similar ages',
@@ -53620,12 +53634,12 @@ extension on TraductionsEn {
 			'ge.familles.rechercheAide' => 'Family or account holder',
 			'ge.familles.col.famille' => 'Family',
 			'ge.familles.col.titulaire' => 'Account holder',
+			_ => null,
+		} ?? switch (path) {
 			'ge.familles.col.eleves' => 'Students',
 			'ge.familles.col.etat' => 'Status',
 			'ge.familles.col.responsable' => 'Owner',
 			'ge.familles.etat.demandeEnvoyee' => 'Request sent',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.etat.aCompleter' => 'To complete',
 			'ge.familles.etat.active' => 'Active',
 			'ge.familles.etat.activeSignal' => 'Active with a flag',
@@ -54134,12 +54148,12 @@ extension on TraductionsEn {
 			'cy.inviter.contexte' => 'The family gets a notification that opens their child\'s showcase, with the free places.',
 			'cy.inviter.motif' => 'Why this invitation',
 			'cy.inviter.motifs.0' => 'Places are free in the showcase',
+			_ => null,
+		} ?? switch (path) {
 			'cy.inviter.motifs.1' => 'A new teacher has free slots',
 			'cy.inviter.envoyer' => 'Invite the family',
 			'cy.inviter.fait' => 'Invitation sent. The family is told.',
 			'cy.placer.motif' => 'Placement in the class chosen by the family',
-			_ => null,
-		} ?? switch (path) {
 			'cy.placer.fait' => 'Student placed in the chosen class.',
 			'cy.motifRequis' => 'Write a reason of 3 to 500 characters.',
 			'cy.nonConfirme' => 'The action is not confirmed: the server did not answer. Reload the list and check the request before trying again.',

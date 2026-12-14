@@ -15903,6 +15903,24 @@ class _Traductions$ge$placement$ar extends Traductions$ge$placement$fr {
 	@override String get contre => 'ضده';
 	@override String get bloquePar => 'يمنع';
 	@override String get rienAChoisir => 'اختر صفًا واحدًا على الأقل.';
+	@override String bilanArret({required num restants, required Object places}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(restants,
+		zero: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩. لم يبقَ أي طالب دون إرسال.',
+		one: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩. لم يُرسَل طالب واحد: ما زال ينتظر صفًا.',
+		two: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩. لم يُرسَل طالبان: ما زالا ينتظران صفًا.',
+		few: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩. لم يُرسَل ⁨${restants}⁩ طلاب: ما زالوا ينتظرون صفًا.',
+		many: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩. لم يُرسَل ⁨${restants}⁩ طالبًا: ما زالوا ينتظرون صفًا.',
+		other: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩. لم يُرسَل ⁨${restants}⁩ طالب: ما زالوا ينتظرون صفًا.',
+	);
+	@override String bilanArretRefus({required num restants, required Object places, required Object refuses}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(restants,
+		zero: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. لم يبقَ أي طالب دون إرسال.',
+		one: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. لم يُرسَل طالب واحد: ما زال ينتظر صفًا.',
+		two: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. لم يُرسَل طالبان: ما زالا ينتظران صفًا.',
+		few: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. لم يُرسَل ⁨${restants}⁩ طلاب: ما زالوا ينتظرون صفًا.',
+		many: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. لم يُرسَل ⁨${restants}⁩ طالبًا: ما زالوا ينتظرون صفًا.',
+		other: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. لم يُرسَل ⁨${restants}⁩ طالب: ما زالوا ينتظرون صفًا.',
+	);
+	@override String get resultatPasEnvoye => 'لم يُرسَل: توقّف الوضع قبل هذا الطالب.';
+	@override String raisonArret({required Object phrase}) => 'سبب التوقف: ⁨${phrase}⁩';
 }
 
 // Path: ge.moteurs
@@ -54327,6 +54345,10 @@ extension on TraductionsAr {
 			'ge.placement.contre' => 'ضده',
 			'ge.placement.bloquePar' => 'يمنع',
 			'ge.placement.rienAChoisir' => 'اختر صفًا واحدًا على الأقل.',
+			'ge.placement.bilanArret' => ({required num restants, required Object places}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(restants, zero: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩. لم يبقَ أي طالب دون إرسال.', one: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩. لم يُرسَل طالب واحد: ما زال ينتظر صفًا.', two: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩. لم يُرسَل طالبان: ما زالا ينتظران صفًا.', few: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩. لم يُرسَل ⁨${restants}⁩ طلاب: ما زالوا ينتظرون صفًا.', many: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩. لم يُرسَل ⁨${restants}⁩ طالبًا: ما زالوا ينتظرون صفًا.', other: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩. لم يُرسَل ⁨${restants}⁩ طالب: ما زالوا ينتظرون صفًا.', ), 
+			'ge.placement.bilanArretRefus' => ({required num restants, required Object places, required Object refuses}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(restants, zero: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. لم يبقَ أي طالب دون إرسال.', one: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. لم يُرسَل طالب واحد: ما زال ينتظر صفًا.', two: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. لم يُرسَل طالبان: ما زالا ينتظران صفًا.', few: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. لم يُرسَل ⁨${restants}⁩ طلاب: ما زالوا ينتظرون صفًا.', many: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. لم يُرسَل ⁨${restants}⁩ طالبًا: ما زالوا ينتظرون صفًا.', other: 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. لم يُرسَل ⁨${restants}⁩ طالب: ما زالوا ينتظرون صفًا.', ), 
+			'ge.placement.resultatPasEnvoye' => 'لم يُرسَل: توقّف الوضع قبل هذا الطالب.',
+			'ge.placement.raisonArret' => ({required Object phrase}) => 'سبب التوقف: ⁨${phrase}⁩',
 			'ge.moteurs.raisonInconnue.plus' => 'معيار آخر مناسب',
 			'ge.moteurs.raisonInconnue.moins' => 'معيار آخر غير مناسب',
 			'ge.moteurs.raisonInconnue.bloque' => 'قاعدة أخرى تمنع هذا الوضع',
@@ -54334,12 +54356,12 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.horaire_proche' => 'موعد قريب من المطلوب',
 			'ge.moteurs.raisons.horaire_par_moments' => 'أوقات اليوم متطابقة',
 			'ge.moteurs.raisons.horaire_different' => 'موعد بعيد عن المطلوب',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_inconnu' => 'الموعد المطلوب غير معروف',
 			'ge.moteurs.raisons.niveau_identique' => 'المستوى نفسه',
 			'ge.moteurs.raisons.niveau_voisin' => 'مستوى مجاور',
 			'ge.moteurs.raisons.niveau_different' => 'مستوى بعيد',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.niveau_inconnu' => 'المستوى غير معروف',
 			'ge.moteurs.raisons.etape_identique' => 'المرحلة نفسها من البرنامج',
 			'ge.moteurs.raisons.age_proche' => 'أعمار متقاربة',
@@ -54848,12 +54870,12 @@ extension on TraductionsAr {
 			'ge.familles.rechercheAide' => 'اسم العائلة أو صاحب الحساب',
 			'ge.familles.col.famille' => 'العائلة',
 			'ge.familles.col.titulaire' => 'صاحب الحساب',
+			_ => null,
+		} ?? switch (path) {
 			'ge.familles.col.eleves' => 'الطلاب',
 			'ge.familles.col.etat' => 'الحالة',
 			'ge.familles.col.responsable' => 'المسؤول',
 			'ge.familles.etat.demandeEnvoyee' => 'تم إرسال الطلب',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.etat.aCompleter' => 'للإكمال',
 			'ge.familles.etat.active' => 'نشطة',
 			'ge.familles.etat.activeSignal' => 'نشطة مع إشارة',
@@ -55362,12 +55384,12 @@ extension on TraductionsAr {
 			'cy.inviter.contexte' => 'تتلقى الأسرة إشعارًا يفتح واجهة طفلها، مع المقاعد المتاحة.',
 			'cy.inviter.motif' => 'سبب هذه الدعوة',
 			'cy.inviter.motifs.0' => 'توجد مقاعد متاحة في الواجهة',
+			_ => null,
+		} ?? switch (path) {
 			'cy.inviter.motifs.1' => 'لمعلم جديد مواعيد متاحة',
 			'cy.inviter.envoyer' => 'دعوة الأسرة',
 			'cy.inviter.fait' => 'أُرسلت الدعوة. أُبلغت الأسرة.',
 			'cy.placer.motif' => 'إلحاق بالفصل الذي اختارته الأسرة',
-			_ => null,
-		} ?? switch (path) {
 			'cy.placer.fait' => 'أُلحق الطالب بالفصل المختار.',
 			'cy.motifRequis' => 'اكتب سببًا من 3 إلى 500 حرف.',
 			'cy.nonConfirme' => 'لم يتأكد الإجراء: لم يُجب الخادم. أعد تحميل القائمة وتحقق من الطلب قبل المحاولة من جديد.',

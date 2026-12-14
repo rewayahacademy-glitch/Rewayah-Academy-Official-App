@@ -57,6 +57,11 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
 
   /// La raison de l'arret d'un paquet apres le premier, sous le resultat.
   String? _arret;
+
+  /// LOT 4 quater : les eleves que l'arret a laisses sans envoi (le paquet
+  /// arrete et ceux d'apres). Ils ne sont ni places ni refuses : le bilan les
+  /// compte a part et les nomme, un par ligne.
+  List<PlacementEleve> _nonEnvoyes = const <PlacementEleve>[];
   String _cle = const Uuid().v4();
   String _signature = '';
 
@@ -112,6 +117,7 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
       // La raison de l'arret d'un paquet apres le premier : ce qui est deja
       // ecrit reste dit, ligne par ligne.
       String? arret;
+      List<PlacementEleve> nonEnvoyes = const <PlacementEleve>[];
       for (int i = 0; i < lignes.length; i += 50) {
         final ResultatPlacements r;
         try {
@@ -129,6 +135,7 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
           // Le premier paquet : rien n'est ecrit, l'erreur seule.
           if (i == 0) rethrow;
           arret = phraseEchec(e);
+          nonEnvoyes = lignes.sublist(i);
           break;
         }
         // Un refus du geste entier (cle deja utilisee, motif, valeur) rend
@@ -141,6 +148,7 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
             return;
           }
           arret = phraseCode(r.code);
+          nonEnvoyes = lignes.sublist(i);
           break;
         }
         toutes.addAll(r.lignes);
@@ -169,6 +177,7 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
       setState(() {
         _resultat = tout;
         _arret = arret;
+        _nonEnvoyes = nonEnvoyes;
       });
       if (places > 0) widget.onEcrit?.call();
     } on Object catch (e) {
@@ -177,6 +186,32 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
       if (mounted) setState(() => _envoi = false);
     }
   }
+
+  /// LOT 4 quater (CLAUDE.md regle 4) : la phrase du bilan dit exactement ce
+  /// qui s'est passe. Apres un arret, les eleves non envoyes sont comptes a
+  /// part : jamais « Refuses : 0 » quand des eleves n'ont pas ete traites.
+  String _bilan(ResultatPlacements resultat) {
+    final int restants = _nonEnvoyes.length;
+    if (_arret == null || restants == 0) {
+      return phraseCode(resultat.code, <String, Object?>{
+        'places': resultat.places,
+        'refuses': resultat.refuses,
+      });
+    }
+    return resultat.refuses == 0
+        ? t.ge.placement.bilanArret(restants: restants, places: resultat.places)
+        : t.ge.placement.bilanArretRefus(
+            restants: restants,
+            places: resultat.places,
+            refuses: resultat.refuses,
+          );
+  }
+
+  /// La raison de l'arret, nommee comme telle.
+  String? get _raisonArret => switch (_arret) {
+    final String arret => t.ge.placement.raisonArret(phrase: arret),
+    null => null,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -188,14 +223,11 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
-            phraseCode(resultat.code, <String, Object?>{
-              'places': resultat.places,
-              'refuses': resultat.refuses,
-            }),
+            _bilan(resultat),
             key: const ValueKey<String>('groupe-resultat'),
             style: textes.titleMedium,
           ),
-          if (_arret case final String arret) ...<Widget>[
+          if (_raisonArret case final String arret) ...<Widget>[
             Ecart.vSm,
             Text(
               arret,
@@ -219,6 +251,18 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
             ),
             Ecart.vSm,
           ],
+          // LOT 4 quater : ceux que l'arret n'a pas envoyes, nommes un par
+          // un apres les lignes traitees.
+          for (final PlacementEleve p in _nonEnvoyes) ...<Widget>[
+            Text(
+              '${_prenomDe(p.eleve)}\u00a0: ${t.ge.placement.resultatPasEnvoye}',
+              key: ValueKey<String>('groupe-pas-envoye-${p.eleve}'),
+              style: palette.inkAlert.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+            Ecart.vSm,
+          ],
           Ecart.vLg,
           ActionPrincipale(
             key: const ValueKey<String>('groupe-terminer'),
@@ -228,13 +272,7 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
             // `aucun_place` comme `fait_partiel` portent des refus : un
             // echec, qui reste jusqu'a sa fermeture, jamais une coche.
             onPress: () => widget.onFait((
-              message: <String>[
-                phraseCode(resultat.code, <String, Object?>{
-                  'places': resultat.places,
-                  'refuses': resultat.refuses,
-                }),
-                ?_arret,
-              ].join(' '),
+              message: <String>[_bilan(resultat), ?_raisonArret].join(' '),
               nature: resultat.refuses == 0 && _arret == null
                   ? NatureAvis.reussite
                   : NatureAvis.echec,

@@ -32123,6 +32123,24 @@ class Traductions$ge$placement$fr {
 
 	/// fr: 'Choisissez au moins une classe.'
 	String get rienAChoisir => 'Choisissez au moins une classe.';
+
+	/// fr: '(one) {Placement arrêté avant la fin. Placés : {places}. {restants} élève n'a pas été envoyé : il attend toujours une classe.} (other) {Placement arrêté avant la fin. Placés : {places}. {restants} élèves n'ont pas été envoyés : ils attendent toujours une classe.}'
+	String bilanArret({required num restants, required Object places}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(restants,
+		one: 'Placement arrêté avant la fin. Placés : ${places}. ${restants} élève n\'a pas été envoyé : il attend toujours une classe.',
+		other: 'Placement arrêté avant la fin. Placés : ${places}. ${restants} élèves n\'ont pas été envoyés : ils attendent toujours une classe.',
+	);
+
+	/// fr: '(one) {Placement arrêté avant la fin. Placés : {places}. Refusés : {refuses}. {restants} élève n'a pas été envoyé : il attend toujours une classe.} (other) {Placement arrêté avant la fin. Placés : {places}. Refusés : {refuses}. {restants} élèves n'ont pas été envoyés : ils attendent toujours une classe.}'
+	String bilanArretRefus({required num restants, required Object places, required Object refuses}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(restants,
+		one: 'Placement arrêté avant la fin. Placés : ${places}. Refusés : ${refuses}. ${restants} élève n\'a pas été envoyé : il attend toujours une classe.',
+		other: 'Placement arrêté avant la fin. Placés : ${places}. Refusés : ${refuses}. ${restants} élèves n\'ont pas été envoyés : ils attendent toujours une classe.',
+	);
+
+	/// fr: 'Pas envoyé : le placement s'est arrêté avant cet élève.'
+	String get resultatPasEnvoye => 'Pas envoyé : le placement s\'est arrêté avant cet élève.';
+
+	/// fr: 'Raison de l'arrêt : {phrase}'
+	String raisonArret({required Object phrase}) => 'Raison de l\'arrêt : ${phrase}';
 }
 
 // Path: ge.moteurs
@@ -88888,6 +88906,10 @@ extension on Traductions {
 			'ge.placement.contre' => 'Contre',
 			'ge.placement.bloquePar' => 'Empêche',
 			'ge.placement.rienAChoisir' => 'Choisissez au moins une classe.',
+			'ge.placement.bilanArret' => ({required num restants, required Object places}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(restants, one: 'Placement arrêté avant la fin. Placés : ${places}. ${restants} élève n\'a pas été envoyé : il attend toujours une classe.', other: 'Placement arrêté avant la fin. Placés : ${places}. ${restants} élèves n\'ont pas été envoyés : ils attendent toujours une classe.', ), 
+			'ge.placement.bilanArretRefus' => ({required num restants, required Object places, required Object refuses}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(restants, one: 'Placement arrêté avant la fin. Placés : ${places}. Refusés : ${refuses}. ${restants} élève n\'a pas été envoyé : il attend toujours une classe.', other: 'Placement arrêté avant la fin. Placés : ${places}. Refusés : ${refuses}. ${restants} élèves n\'ont pas été envoyés : ils attendent toujours une classe.', ), 
+			'ge.placement.resultatPasEnvoye' => 'Pas envoyé : le placement s\'est arrêté avant cet élève.',
+			'ge.placement.raisonArret' => ({required Object phrase}) => 'Raison de l\'arrêt : ${phrase}',
 			'ge.moteurs.raisonInconnue.plus' => 'Un autre critère favorable',
 			'ge.moteurs.raisonInconnue.moins' => 'Un autre critère défavorable',
 			'ge.moteurs.raisonInconnue.bloque' => 'Une autre règle empêche ce placement',
@@ -88895,12 +88917,12 @@ extension on Traductions {
 			'ge.moteurs.raisons.horaire_proche' => 'Horaire proche de la demande',
 			'ge.moteurs.raisons.horaire_par_moments' => 'Les moments de la journée correspondent',
 			'ge.moteurs.raisons.horaire_different' => 'Horaire éloigné de la demande',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_inconnu' => 'L\'horaire voulu n\'est pas connu',
 			'ge.moteurs.raisons.niveau_identique' => 'Même niveau',
 			'ge.moteurs.raisons.niveau_voisin' => 'Niveau voisin',
 			'ge.moteurs.raisons.niveau_different' => 'Niveau éloigné',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.niveau_inconnu' => 'Le niveau n\'est pas connu',
 			'ge.moteurs.raisons.etape_identique' => 'Même étape du programme',
 			'ge.moteurs.raisons.age_proche' => 'Âges proches',
@@ -89409,12 +89431,12 @@ extension on Traductions {
 			'ge.familles.rechercheAide' => 'Nom de famille ou titulaire',
 			'ge.familles.col.famille' => 'Famille',
 			'ge.familles.col.titulaire' => 'Titulaire',
+			_ => null,
+		} ?? switch (path) {
 			'ge.familles.col.eleves' => 'Élèves',
 			'ge.familles.col.etat' => 'État',
 			'ge.familles.col.responsable' => 'Responsable',
 			'ge.familles.etat.demandeEnvoyee' => 'Demande envoyée',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.etat.aCompleter' => 'À compléter',
 			'ge.familles.etat.active' => 'Active',
 			'ge.familles.etat.activeSignal' => 'Active avec un signal',
@@ -89923,12 +89945,12 @@ extension on Traductions {
 			'cy.inviter.contexte' => 'La famille reçoit une notification qui ouvre la vitrine de son enfant, avec les places libres.',
 			'cy.inviter.motif' => 'Pourquoi cette invitation',
 			'cy.inviter.motifs.0' => 'Des places sont libres dans la vitrine',
+			_ => null,
+		} ?? switch (path) {
 			'cy.inviter.motifs.1' => 'Un nouvel enseignant a des créneaux libres',
 			'cy.inviter.envoyer' => 'Inviter la famille',
 			'cy.inviter.fait' => 'Invitation envoyée. La famille est prévenue.',
 			'cy.placer.motif' => 'Placement dans la classe choisie par la famille',
-			_ => null,
-		} ?? switch (path) {
 			'cy.placer.fait' => 'Élève placé dans la classe choisie.',
 			'cy.motifRequis' => 'Écrivez une raison de 3 à 500 signes.',
 			'cy.nonConfirme' => 'Le geste n\'est pas confirmé : il est possible qu\'il ne soit pas parvenu jusqu\'à Rewayah. Rechargez la liste et vérifiez la demande avant de recommencer.',

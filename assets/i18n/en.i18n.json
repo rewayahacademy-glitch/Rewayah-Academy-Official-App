@@ -20519,7 +20519,17 @@
       "pour": "For",
       "contre": "Against",
       "bloquePar": "Prevents",
-      "rienAChoisir": "Choose at least one class."
+      "rienAChoisir": "Choose at least one class.",
+      "bilanArret(plural, param=restants)": {
+        "one": "Placement stopped before the end. Placed: {places}. {restants} student was not sent: they are still waiting for a class.",
+        "other": "Placement stopped before the end. Placed: {places}. {restants} students were not sent: they are still waiting for a class."
+      },
+      "bilanArretRefus(plural, param=restants)": {
+        "one": "Placement stopped before the end. Placed: {places}. Refused: {refuses}. {restants} student was not sent: they are still waiting for a class.",
+        "other": "Placement stopped before the end. Placed: {places}. Refused: {refuses}. {restants} students were not sent: they are still waiting for a class."
+      },
+      "resultatPasEnvoye": "Not sent: the placement stopped before this student.",
+      "raisonArret": "Reason for the stop: {phrase}"
     },
     "moteurs": {
       "raisonInconnue": {

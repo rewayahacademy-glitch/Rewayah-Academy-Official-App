@@ -19,6 +19,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/admission/port_admissions_direction.dart';
+import '../../core/fraicheur/avis_flottant.dart' show RepereNavigationHaut;
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/capacites_effectives.dart';
 import '../../core/gestion_eleves/derniere_lecture.dart';
@@ -266,6 +267,13 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
       entete: SousNavigationDuDomaine(
         domaine: AdminDomaine.inscriptions,
         chemin: RoutesGestionEleves.inscriptionsVue(_vue.code),
+        // LOT 4 quater : Acceptees, Retirees et Toutes ne sont pas dans la
+        // barre laterale (CONTRAT-V1 §4.5) ; au telephone, le selecteur nomme
+        // quand meme la file ouverte, jamais « Sections de la page ».
+        pageHorsTable: (
+          libelle: libelleVue(_vue),
+          chemin: RoutesGestionEleves.inscriptionsVue(_vue.code),
+        ),
       ),
       titre: t.ge.inscriptions.titre,
       // LISTES-2 et LISTES-3 : la tete defile avec la liste, qui la prend ;
@@ -408,15 +416,27 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
           message: _retour,
           nature: _natureRetour,
         ),
-        vues,
-        if (bureau) ...<Widget>[
-          if (_filtresOuverts) ...<Widget>[
-            Ecart.vMd,
-            SizedBox(width: _largeurRecherche, child: recherche),
-            Ecart.vMd,
-            filtres,
-          ],
-        ] else ...<Widget>[Ecart.vMd, recherche, Ecart.vSm, filtres],
+        // LOT 4 quater : la file, la recherche et les filtres sont les
+        // controles du haut de la page ; l'avis en haut se pose sous eux tant
+        // qu'ils sont a l'ecran (au telephone, il couvrait la moitie haute de
+        // la recherche), comme sur la page des demandes de creneaux.
+        RepereNavigationHaut(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              vues,
+              if (bureau) ...<Widget>[
+                if (_filtresOuverts) ...<Widget>[
+                  Ecart.vMd,
+                  SizedBox(width: _largeurRecherche, child: recherche),
+                  Ecart.vMd,
+                  filtres,
+                ],
+              ] else ...<Widget>[Ecart.vMd, recherche, Ecart.vSm, filtres],
+            ],
+          ),
+        ),
         FiltresActifs(
           filtres: <FiltreActif>[
             if (_filtre.type != null)
