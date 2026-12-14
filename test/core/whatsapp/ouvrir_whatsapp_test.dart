@@ -3,7 +3,7 @@
 // Numeros fictifs uniquement.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/whatsapp/ouvrir_whatsapp.dart';
+import 'package:rewayah_academy/core/admin/whatsapp_direction.dart';
 
 void main() {
   group('le systeme lu dans l agent utilisateur', () {

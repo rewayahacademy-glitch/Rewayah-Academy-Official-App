@@ -16,7 +16,6 @@ import 'package:rewayah_academy/core/fichiers/ouvrir_onglet.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/pays_du_fuseau.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/whatsapp/ouvrir_whatsapp.dart';
 import 'package:rewayah_academy/features/accueil_famille/ligne_whatsapp_famille.dart';
 import 'package:rewayah_academy/features/admin_admissions/ligne_whatsapp_direction.dart';
 
