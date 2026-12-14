@@ -12,6 +12,10 @@
 --  N1. Etape : brouillon refuse (etape_hors_programme) ; premiere decision permise ; eleve_etape_en_cours pose
 --      (origine decision) ; meme etape deja_fait ; « etape definie par ».
 --  C1. Contact hors application : canal inconnu, date future refuses ; la note porte canal et moment ; lister le rend.
+--  W6. (revue du 14/12) Aucun tuteur joignable : le geste est fait, mais rend notifies = 0 (l'ecran ne pretend pas l'envoi).
+--  P2. (revue du 14/12) Une cle valide mais sans fichier dans le seau : refus photo_absente, rien n'est pose.
+--  N2. (dans N1, revue du 14/12) Sans classe : etapeEnCours rend l'etape posee et son nom ; l'etape du geste porte son nom ;
+--  N3. (revue du 14/12) Un eleve sans etape n'a ni l'etape du geste ni d'etape en cours.
 -- Rejoue sur une base neuve, apres stub_auth.sql et toutes les migrations. Chaque cas est une sous-transaction
 -- annulee. Aucun nom reel.
 \set ON_ERROR_STOP on
@@ -51,6 +55,7 @@ DO $cas$ DECLARE fa record; r jsonb; r2 jsonb; fi jsonb; cle uuid := gen_random_
     'enfant_6_9', 'francais', 'lecture_lente', fa.f)) ->> 'candidature' = fa.c::text, 'W1 : par le profil de l''eleve');
   r := public.demander_whatsapp_famille(fa.c, cle);
   PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND r ->> 'code' = 'fait', 'W1 : geste ' || r::text);
+  PERFORM pg_temp.verifier((r -> 'donnees' ->> 'notifies')::integer = 1, 'W1 : un tuteur prevenu ' || r::text);
   SELECT pg_catalog.count(*) INTO n FROM public.notifications WHERE destinataire = fa.t AND evenement = 'whatsapp_demande';
   PERFORM pg_temp.verifier(n = 1, 'W1 : notification a la famille ' || n);
   PERFORM pg_temp.verifier(NOT (SELECT nc.courriel FROM private.notification_courriel nc
@@ -167,6 +172,10 @@ DO $cas$ DECLARE e uuid; autre uuid; r jsonb; fx jsonb; BEGIN
   PERFORM pg_temp.verifier(r ->> 'code' = 'parametre_invalide', 'P1 : cle hors du dossier ' || r::text);
   r := public.poser_photo_eleve_direction(e, e::text || '/1.jpg', 'x', gen_random_uuid());
   PERFORM pg_temp.verifier(r ->> 'code' = 'motif_requis', 'P1 : motif ' || r::text);
+  PERFORM set_config('session_replication_role', 'replica', true);
+  INSERT INTO storage.buckets (id, name) VALUES ('avatars', 'avatars') ON CONFLICT (id) DO NOTHING;
+  INSERT INTO storage.objects (bucket_id, name) VALUES ('avatars', e::text || '/1.jpg');
+  PERFORM set_config('session_replication_role', 'origin', true);
   r := public.poser_photo_eleve_direction(e, e::text || '/1.jpg', 'Photo envoyee par la famille', gen_random_uuid());
   PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND r ->> 'code' = 'fait', 'P1 : pose ' || r::text);
   PERFORM pg_temp.verifier((SELECT avatar_storage_key FROM public.student_profiles WHERE profile_id = e) = e::text || '/1.jpg',
@@ -225,6 +234,12 @@ DO $cas$ DECLARE ad uuid; e uuid; vp uuid := gen_random_uuid(); vb uuid := gen_r
   PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND EXISTS (SELECT 1 FROM public.eleve_etape_en_cours f
     WHERE f.student_id = e AND f.niveau_id = n2), 'N1 : correction ' || r::text);
   PERFORM pg_temp.verifier(public.faits_corrections_eleve(e) -> 'etape' ->> 'par' = 'Fixture D.', 'N1 : objet');
+  -- N2 : l'eleve n'a pas de classe ; le dossier lit quand meme l'etape posee, et le geste porte son nom.
+  PERFORM pg_temp.verifier(public.faits_corrections_eleve(e) -> 'etape' ->> 'nom' = 'Etape fixture deux',
+    'N2 : nom de l''etape du geste ' || (public.faits_corrections_eleve(e))::text);
+  PERFORM pg_temp.verifier(public.faits_corrections_eleve(e) -> 'etapeEnCours' ->> 'nom' = 'Etape fixture deux'
+    AND public.faits_corrections_eleve(e) -> 'etapeEnCours' ->> 'origine' = 'decision', 'N2 : etape en cours sans classe');
+  PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM public.groupe_membres gm WHERE gm.student_id = e), 'N2 : sans classe');
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('N1', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
@@ -250,10 +265,48 @@ DO $cas$ DECLARE e uuid; r jsonb; l jsonb; BEGIN
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('C1', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
+-- ===== W6 : aucun tuteur joignable
+DO $cas$ DECLARE fa record; r jsonb; n integer; BEGIN
+  PERFORM pg_temp.admin();
+  SELECT * INTO fa FROM pg_temp.famille_demande();
+  PERFORM set_config('session_replication_role', 'replica', true);
+  UPDATE public.profiles SET account_status = 'pending_kyc' WHERE id = fa.t;
+  PERFORM set_config('session_replication_role', 'origin', true);
+  r := public.demander_whatsapp_famille(fa.c, gen_random_uuid());
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND (r -> 'donnees' ->> 'notifies')::integer = 0, 'W6 : notifies 0 ' || r::text);
+  SELECT pg_catalog.count(*) INTO n FROM public.notifications WHERE destinataire = fa.t AND evenement = 'whatsapp_demande';
+  PERFORM pg_temp.verifier(n = 0, 'W6 : aucune notification ' || n);
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('W6', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== P2 : une cle sans fichier dans le seau
+DO $cas$ DECLARE e uuid; r jsonb; BEGIN
+  PERFORM pg_temp.admin();
+  e := pg_temp.mk_eleve('Photo', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente', NULL, false);
+  r := public.preparer_photo_eleve_direction(e);
+  r := public.poser_photo_eleve_direction(e, e::text || '/absente.jpg', 'Photo envoyee par la famille', gen_random_uuid());
+  PERFORM pg_temp.verifier(NOT (r ->> 'ok')::boolean AND r ->> 'code' = 'photo_absente', 'P2 : refus ' || r::text);
+  PERFORM pg_temp.verifier((SELECT avatar_storage_key FROM public.student_profiles WHERE profile_id = e) IS NULL, 'P2 : rien pose');
+  PERFORM pg_temp.verifier(public.faits_corrections_eleve(e) -> 'photo' = 'null'::jsonb, 'P2 : aucun fait');
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('P2', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== N3 : un eleve sans etape
+DO $cas$ DECLARE e uuid; fx jsonb; BEGIN
+  PERFORM pg_temp.admin();
+  e := pg_temp.mk_eleve('Sans', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente');
+  fx := public.faits_corrections_eleve(e);
+  PERFORM pg_temp.verifier(fx -> 'etape' = 'null'::jsonb AND fx -> 'etapeEnCours' = 'null'::jsonb, 'N3 : rien ' || fx::text);
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('N3', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
 -- ===== Verdict
 SELECT cas, ok, detail FROM pg_temp.resultats ORDER BY cas;
 DO $verdict$ BEGIN
-  IF EXISTS (SELECT 1 FROM pg_temp.resultats WHERE NOT ok) OR (SELECT pg_catalog.count(*) FROM pg_temp.resultats) <> 9 THEN
+  IF EXISTS (SELECT 1 FROM pg_temp.resultats WHERE NOT ok) OR (SELECT pg_catalog.count(*) FROM pg_temp.resultats) <> 12 THEN
     RAISE EXCEPTION 'LOT5A ROUGE : des cas echouent';
   END IF;
 END $verdict$;

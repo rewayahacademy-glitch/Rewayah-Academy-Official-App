@@ -19445,11 +19445,12 @@
     "raisonSansDemande": "Aucun numéro ne peut être demandé ni ajouté ici : cette personne n'a pas de demande d'admission, où le numéro serait rangé.",
     "raisonSansFamille": "Aucun numéro ne peut être demandé ni ajouté ici : la personne qui a fait la demande d'admission n'a pas encore de compte famille.",
     "demandeFaite": "Numéro demandé : la famille a reçu une notification dans l'application.",
+    "demandeSansNotification": "Numéro demandé, mais aucun tuteur n'a de compte actif où recevoir la notification : la demande est notée sur la fiche, prévenez la famille autrement.",
     "ajoutTitre": "Ajouter le numéro WhatsApp",
     "corrigerTitre": "Corriger le numéro WhatsApp",
     "ajoutPhrase": "Le numéro est rangé sur la demande d'admission de la famille. La famille est prévenue dans l'application, sans courriel.",
-    "ajoutAction": "Enregistrer le numéro",
-    "ajoutFait": "Le numéro est enregistré.",
+    "ajoutAction": "Poser ce numéro",
+    "ajoutFait": "Le numéro est posé sur la demande d'admission.",
     "accueilDemande": "La direction vous a demandé votre numéro le {le}."
   },
   "ge": {
@@ -20231,6 +20232,7 @@
       "numero_deja_connu": "Le numéro de cette famille est déjà connu : rien n'a été demandé.",
       "numero_illisible": "Ce numéro ne se lit pas : choisissez le pays, puis écrivez le numéro sans l'indicatif.",
       "sans_demande_admission": "Cette personne n'a pas de demande d'admission : le numéro n'a pas de place où être rangé.",
+      "photo_absente": "Le fichier de la photo n'est pas arrivé dans le dépôt : rien n'a changé sur le dossier. Choisissez la photo à nouveau.",
       "sans_famille": "La personne qui a fait la demande d'admission n'a pas encore de compte famille : elle ne peut pas être prévenue."
     },
     "barre": {
@@ -20995,7 +20997,7 @@
             "choisie": "Une photo est choisie.",
             "aucune": "Choisissez d'abord une photo.",
             "envoiEchec": "Le dépôt de la photo a échoué ; rien n'a changé sur le dossier. Réessayez.",
-            "action": "Enregistrer la photo",
+            "action": "Changer la photo",
             "fait": "La photo est changée.",
             "faitPar": "Photo changée par {par}, le {le}."
           },
@@ -21006,7 +21008,7 @@
             "choix": "Nouvelle langue de cours",
             "aucune": "Choisissez une langue.",
             "lectureEchec": "Les langues de cours n'ont pas pu être lues. Fermez, puis réessayez.",
-            "action": "Enregistrer la langue",
+            "action": "Corriger la langue",
             "fait": "La langue de cours est corrigée.",
             "faitPar": "Langue de cours corrigée par {par}, le {le}."
           },
@@ -21018,9 +21020,10 @@
             "aucune": "Choisissez une étape.",
             "programmeVide": "Aucun programme n'est publié : aucune étape ne peut être choisie.",
             "lectureEchec": "Les étapes du programme n'ont pas pu être lues. Fermez, puis réessayez.",
-            "action": "Enregistrer l'étape",
-            "fait": "L'étape est enregistrée.",
-            "faitPar": "Étape définie par {par}, le {le}."
+            "action": "Définir l'étape",
+            "fait": "L'étape est définie.",
+            "faitPar": "Étape définie par {par}, le {le}.",
+            "faitParNom": "Étape « {nom} » définie par {par}, le {le}."
           }
         },
         "notes": {

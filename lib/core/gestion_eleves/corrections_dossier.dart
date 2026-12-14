@@ -23,7 +23,13 @@ typedef FaitCorrection = ({String par, DateTime? le});
 /// Les dernieres corrections ecrites sur le dossier.
 class FaitsCorrections {
   /// Cree les faits.
-  const FaitsCorrections({this.photo, this.langue, this.etape});
+  const FaitsCorrections({
+    this.photo,
+    this.langue,
+    this.etape,
+    this.nomEtape,
+    this.etapeEnCours,
+  });
 
   /// Lit la reponse de `faits_corrections_eleve`.
   factory FaitsCorrections.depuisJson(Object? json) {
@@ -36,11 +42,19 @@ class FaitsCorrections {
       );
     }
 
+    String? nom(Object? v) {
+      if (v is! Map) return null;
+      final Object? n = v['nom'];
+      return n is String && n.trim().isNotEmpty ? n : null;
+    }
+
     if (json is! Map) return const FaitsCorrections();
     return FaitsCorrections(
       photo: fait(json['photo']),
       langue: fait(json['langue']),
       etape: fait(json['etape']),
+      nomEtape: nom(json['etape']),
+      etapeEnCours: nom(json['etapeEnCours']),
     );
   }
 
@@ -52,6 +66,14 @@ class FaitsCorrections {
 
   /// L'etape definie a la main.
   final FaitCorrection? etape;
+
+  /// Le nom de l'etape que ce geste a posee (revue du 14/12).
+  final String? nomEtape;
+
+  /// Le nom de l'etape en cours de l'eleve, avec ou sans classe, quel que
+  /// soit qui l'a posee : le dossier ne dit jamais « aucune etape » quand
+  /// elle existe (revue du 14/12).
+  final String? etapeEnCours;
 }
 
 /// Les corrections du dossier.

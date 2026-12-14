@@ -2738,14 +2738,15 @@ class _Traductions$whatsapp$ar extends Traductions$whatsapp$fr {
 	@override String get redemanderDemain => 'طلب واحد في اليوم: يمكن الطلب التالي غدًا.';
 	@override String ajoutePar({required Object par, required Object le}) => 'أضاف الرقم ⁨${par}⁩، في ⁨${le}⁩.';
 	@override String donneParFamille({required Object le}) => 'أعطت العائلة الرقم في ⁨${le}⁩.';
-	@override String get raisonSansDemande => 'لا يمكن طلب رقم أو إضافته هنا: ليس لهذا الشخص طلب قبول يُحفظ فيه الرقم.';
+	@override String get raisonSansDemande => 'لا يمكن طلب رقم أو إضافته هنا: ليس لهذا الشخص طلب قبول يوضع فيه الرقم.';
 	@override String get raisonSansFamille => 'لا يمكن طلب رقم أو إضافته هنا: صاحب طلب القبول ليس له حساب عائلة بعد.';
 	@override String get demandeFaite => 'طُلب الرقم: وصل إلى العائلة إشعار في التطبيق.';
+	@override String get demandeSansNotification => 'طُلب الرقم، لكن لا وليّ أمر له حساب نشط يصله الإشعار: الطلب مدوّن في الملف، أبلغوا العائلة بطريقة أخرى.';
 	@override String get ajoutTitre => 'إضافة رقم الواتساب';
 	@override String get corrigerTitre => 'تصحيح رقم الواتساب';
-	@override String get ajoutPhrase => 'يُحفظ الرقم في طلب قبول العائلة. تُبلَّغ العائلة في التطبيق، دون بريد إلكتروني.';
-	@override String get ajoutAction => 'حفظ الرقم';
-	@override String get ajoutFait => 'حُفظ الرقم.';
+	@override String get ajoutPhrase => 'يوضع الرقم في طلب قبول العائلة. تُبلَّغ العائلة في التطبيق، دون بريد إلكتروني.';
+	@override String get ajoutAction => 'اعتماد هذا الرقم';
+	@override String get ajoutFait => 'اعتُمد الرقم في طلب القبول.';
 	@override String accueilDemande({required Object le}) => 'طلبت الإدارة رقمك في ⁨${le}⁩.';
 }
 
@@ -15754,7 +15755,8 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get etape_hors_programme => 'هذه المرحلة ليست في البرنامج المنشور: اختاروا مرحلة من القائمة.';
 	@override String get numero_deja_connu => 'رقم هذه العائلة معروف من قبل: لم يُطلب شيء.';
 	@override String get numero_illisible => 'تعذّرت قراءة هذا الرقم: اختاروا البلد، ثم اكتبوا الرقم دون رمز البلد.';
-	@override String get sans_demande_admission => 'ليس لهذا الشخص طلب قبول: لا مكان يُحفظ فيه الرقم.';
+	@override String get sans_demande_admission => 'ليس لهذا الشخص طلب قبول: لا مكان يوضع فيه الرقم.';
+	@override String get photo_absente => 'لم يصل ملف الصورة إلى المستودع: لم يتغيّر شيء في الملف. اختاروا الصورة من جديد.';
 	@override String get sans_famille => 'صاحب طلب القبول ليس له حساب عائلة بعد: لا يمكن إبلاغه.';
 }
 
@@ -36749,7 +36751,7 @@ class _Traductions$ge$eleves$dossier$corrections$photo$ar extends Traductions$ge
 	@override String get choisie => 'اختيرت صورة.';
 	@override String get aucune => 'اختاروا صورة أولًا.';
 	@override String get envoiEchec => 'تعذّر رفع الصورة، ولم يتغيّر شيء في الملف. حاولوا من جديد.';
-	@override String get action => 'حفظ الصورة';
+	@override String get action => 'تغيير الصورة';
 	@override String get fait => 'تغيّرت الصورة.';
 	@override String faitPar({required Object par, required Object le}) => 'غيّر الصورة ⁨${par}⁩، في ⁨${le}⁩.';
 }
@@ -36767,7 +36769,7 @@ class _Traductions$ge$eleves$dossier$corrections$langue$ar extends Traductions$g
 	@override String get choix => 'لغة الدرس الجديدة';
 	@override String get aucune => 'اختاروا لغة.';
 	@override String get lectureEchec => 'تعذّرت قراءة لغات الدرس. أغلقوا ثم حاولوا من جديد.';
-	@override String get action => 'حفظ اللغة';
+	@override String get action => 'تصحيح اللغة';
 	@override String get fait => 'صُحّحت لغة الدرس.';
 	@override String faitPar({required Object par, required Object le}) => 'صحّح لغة الدرس ⁨${par}⁩، في ⁨${le}⁩.';
 }
@@ -36786,9 +36788,10 @@ class _Traductions$ge$eleves$dossier$corrections$etape$ar extends Traductions$ge
 	@override String get aucune => 'اختاروا مرحلة.';
 	@override String get programmeVide => 'لا برنامج منشور: لا يمكن اختيار أي مرحلة.';
 	@override String get lectureEchec => 'تعذّرت قراءة مراحل البرنامج. أغلقوا ثم حاولوا من جديد.';
-	@override String get action => 'حفظ المرحلة';
-	@override String get fait => 'حُفظت المرحلة.';
+	@override String get action => 'تحديد المرحلة';
+	@override String get fait => 'حُدّدت المرحلة.';
 	@override String faitPar({required Object par, required Object le}) => 'حدّد المرحلة ⁨${par}⁩، في ⁨${le}⁩.';
+	@override String faitParNom({required Object nom, required Object par, required Object le}) => 'حدّد المرحلة «⁨${nom}⁩» ⁨${par}⁩، في ⁨${le}⁩.';
 }
 
 // Path: ge.eleves.dossier.notes.canaux
@@ -53447,14 +53450,15 @@ extension on TraductionsAr {
 			'whatsapp.redemanderDemain' => 'طلب واحد في اليوم: يمكن الطلب التالي غدًا.',
 			'whatsapp.ajoutePar' => ({required Object par, required Object le}) => 'أضاف الرقم ⁨${par}⁩، في ⁨${le}⁩.',
 			'whatsapp.donneParFamille' => ({required Object le}) => 'أعطت العائلة الرقم في ⁨${le}⁩.',
-			'whatsapp.raisonSansDemande' => 'لا يمكن طلب رقم أو إضافته هنا: ليس لهذا الشخص طلب قبول يُحفظ فيه الرقم.',
+			'whatsapp.raisonSansDemande' => 'لا يمكن طلب رقم أو إضافته هنا: ليس لهذا الشخص طلب قبول يوضع فيه الرقم.',
 			'whatsapp.raisonSansFamille' => 'لا يمكن طلب رقم أو إضافته هنا: صاحب طلب القبول ليس له حساب عائلة بعد.',
 			'whatsapp.demandeFaite' => 'طُلب الرقم: وصل إلى العائلة إشعار في التطبيق.',
+			'whatsapp.demandeSansNotification' => 'طُلب الرقم، لكن لا وليّ أمر له حساب نشط يصله الإشعار: الطلب مدوّن في الملف، أبلغوا العائلة بطريقة أخرى.',
 			'whatsapp.ajoutTitre' => 'إضافة رقم الواتساب',
 			'whatsapp.corrigerTitre' => 'تصحيح رقم الواتساب',
-			'whatsapp.ajoutPhrase' => 'يُحفظ الرقم في طلب قبول العائلة. تُبلَّغ العائلة في التطبيق، دون بريد إلكتروني.',
-			'whatsapp.ajoutAction' => 'حفظ الرقم',
-			'whatsapp.ajoutFait' => 'حُفظ الرقم.',
+			'whatsapp.ajoutPhrase' => 'يوضع الرقم في طلب قبول العائلة. تُبلَّغ العائلة في التطبيق، دون بريد إلكتروني.',
+			'whatsapp.ajoutAction' => 'اعتماد هذا الرقم',
+			'whatsapp.ajoutFait' => 'اعتُمد الرقم في طلب القبول.',
 			'whatsapp.accueilDemande' => ({required Object le}) => 'طلبت الإدارة رقمك في ⁨${le}⁩.',
 			'ge.vitrine.file.titre' => 'الصفوف التي اختارتها العائلات',
 			'ge.vitrine.file.intro' => 'كل سطر طالب اختارت عائلته صفًّا في الواجهة. تعيين الطالب بنقرة واحدة يضعه في هذا الصف، ويرفض الخادم إذا لم يعد الصف قادرًا على استقباله.',
@@ -53735,9 +53739,9 @@ extension on TraductionsAr {
 			'ge.equipe.capacites.rubriques.eleves.noter.titre' => 'كتابة ملاحظة داخلية',
 			'ge.equipe.capacites.rubriques.eleves.noter.aide' => 'تظهر للإدارة فقط، ولا تتضمّن أي معلومة طبية.',
 			'ge.equipe.capacites.rubriques.eleves.pause.titre' => 'منح استراحة',
-			'ge.equipe.capacites.rubriques.eleves.pause.aide' => 'منح استراحة لطالب أو إنهاؤها.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.capacites.rubriques.eleves.pause.aide' => 'منح استراحة لطالب أو إنهاؤها.',
 			'ge.equipe.capacites.rubriques.eleves.suspendre.titre' => 'تعليق طالب',
 			'ge.equipe.capacites.rubriques.eleves.suspendre.aide' => 'التعليق بقرار من الإدارة.',
 			'ge.equipe.capacites.rubriques.eleves.radier.titre' => 'شطب طالب',
@@ -54032,7 +54036,8 @@ extension on TraductionsAr {
 			'ge.codes.etape_hors_programme' => 'هذه المرحلة ليست في البرنامج المنشور: اختاروا مرحلة من القائمة.',
 			'ge.codes.numero_deja_connu' => 'رقم هذه العائلة معروف من قبل: لم يُطلب شيء.',
 			'ge.codes.numero_illisible' => 'تعذّرت قراءة هذا الرقم: اختاروا البلد، ثم اكتبوا الرقم دون رمز البلد.',
-			'ge.codes.sans_demande_admission' => 'ليس لهذا الشخص طلب قبول: لا مكان يُحفظ فيه الرقم.',
+			'ge.codes.sans_demande_admission' => 'ليس لهذا الشخص طلب قبول: لا مكان يوضع فيه الرقم.',
+			'ge.codes.photo_absente' => 'لم يصل ملف الصورة إلى المستودع: لم يتغيّر شيء في الملف. اختاروا الصورة من جديد.',
 			'ge.codes.sans_famille' => 'صاحب طلب القبول ليس له حساب عائلة بعد: لا يمكن إبلاغه.',
 			'ge.barre.aDecider' => 'للبتّ',
 			'ge.barre.aCompleter' => 'للاستكمال',
@@ -54248,10 +54253,10 @@ extension on TraductionsAr {
 			'ge.placement.sansEnseignant' => 'بانتظار معلّم',
 			'ge.placement.creneau' => ({required Object jour, required Object heure}) => '⁨${jour}⁩ الساعة ⁨${heure}⁩',
 			'ge.placement.bloque' => 'الوضع غير ممكن',
-			'ge.placement.conforme' => 'الوضع مسموح',
-			'ge.placement.aucuneClasse' => 'لا صف مناسبًا حاليًا.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.placement.conforme' => 'الوضع مسموح',
+			'ge.placement.aucuneClasse' => 'لا صف مناسبًا حاليًا.',
 			'ge.placement.aucuneClasseDetail' => 'يمكنك القبول مع ذلك: تعود الاقتراحات حال فتح صف.',
 			'ge.placement.erreurLecture' => 'تعذّرت قراءة الصفوف المقترحة الآن. أعد المحاولة، أو اقبل الطلب دون وضع في صف.',
 			'ge.placement.photoManquante' => ({required Object prenom}) => 'صورة ⁨${prenom}⁩ ناقصة: على العائلة رفعها قبل الوضع في صف.',
@@ -54651,7 +54656,7 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.corrections.photo.choisie' => 'اختيرت صورة.',
 			'ge.eleves.dossier.corrections.photo.aucune' => 'اختاروا صورة أولًا.',
 			'ge.eleves.dossier.corrections.photo.envoiEchec' => 'تعذّر رفع الصورة، ولم يتغيّر شيء في الملف. حاولوا من جديد.',
-			'ge.eleves.dossier.corrections.photo.action' => 'حفظ الصورة',
+			'ge.eleves.dossier.corrections.photo.action' => 'تغيير الصورة',
 			'ge.eleves.dossier.corrections.photo.fait' => 'تغيّرت الصورة.',
 			'ge.eleves.dossier.corrections.photo.faitPar' => ({required Object par, required Object le}) => 'غيّر الصورة ⁨${par}⁩، في ⁨${le}⁩.',
 			'ge.eleves.dossier.corrections.langue.corriger' => 'تصحيح لغة الدرس',
@@ -54660,7 +54665,7 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.corrections.langue.choix' => 'لغة الدرس الجديدة',
 			'ge.eleves.dossier.corrections.langue.aucune' => 'اختاروا لغة.',
 			'ge.eleves.dossier.corrections.langue.lectureEchec' => 'تعذّرت قراءة لغات الدرس. أغلقوا ثم حاولوا من جديد.',
-			'ge.eleves.dossier.corrections.langue.action' => 'حفظ اللغة',
+			'ge.eleves.dossier.corrections.langue.action' => 'تصحيح اللغة',
 			'ge.eleves.dossier.corrections.langue.fait' => 'صُحّحت لغة الدرس.',
 			'ge.eleves.dossier.corrections.langue.faitPar' => ({required Object par, required Object le}) => 'صحّح لغة الدرس ⁨${par}⁩، في ⁨${le}⁩.',
 			'ge.eleves.dossier.corrections.etape.definir' => 'تحديد المرحلة',
@@ -54670,9 +54675,10 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.corrections.etape.aucune' => 'اختاروا مرحلة.',
 			'ge.eleves.dossier.corrections.etape.programmeVide' => 'لا برنامج منشور: لا يمكن اختيار أي مرحلة.',
 			'ge.eleves.dossier.corrections.etape.lectureEchec' => 'تعذّرت قراءة مراحل البرنامج. أغلقوا ثم حاولوا من جديد.',
-			'ge.eleves.dossier.corrections.etape.action' => 'حفظ المرحلة',
-			'ge.eleves.dossier.corrections.etape.fait' => 'حُفظت المرحلة.',
+			'ge.eleves.dossier.corrections.etape.action' => 'تحديد المرحلة',
+			'ge.eleves.dossier.corrections.etape.fait' => 'حُدّدت المرحلة.',
 			'ge.eleves.dossier.corrections.etape.faitPar' => ({required Object par, required Object le}) => 'حدّد المرحلة ⁨${par}⁩، في ⁨${le}⁩.',
+			'ge.eleves.dossier.corrections.etape.faitParNom' => ({required Object nom, required Object par, required Object le}) => 'حدّد المرحلة «⁨${nom}⁩» ⁨${par}⁩، في ⁨${le}⁩.',
 			'ge.eleves.dossier.notes.titre' => 'ملاحظات داخلية',
 			'ge.eleves.dossier.notes.intro' => 'لا تقرؤها إلا الإدارة، وتُمحى مع الحساب.',
 			'ge.eleves.dossier.notes.consigne' => 'لا معلومات طبية أبدًا.',
@@ -54761,11 +54767,11 @@ extension on TraductionsAr {
 			'ge.comptes.champs.choisie' => ({required Object nom}) => 'العائلة المختارة: ⁨${nom}⁩',
 			'ge.comptes.champs.langueCours' => 'لغة الدرس',
 			'ge.comptes.champs.langueAide' => 'اللغات التي يقترحها التسجيل.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.champs.languesErreur' => 'تعذّرت قراءة قائمة اللغات. أعيدوا المحاولة.',
 			'ge.comptes.champs.garder' => 'الملف الذي يبقى',
 			'ge.comptes.champs.garderAide' => 'ملف الشخص نفسه الذي يبقى. يُزال الآخر.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.etapes.continuer' => 'عرض ما سيتغيّر',
 			'ge.comptes.etapes.apercuTitre' => 'ما سيتغيّر',
 			'ge.comptes.etapes.apercuChargement' => 'جارٍ حساب ما سيتغيّر…',
@@ -55275,11 +55281,11 @@ extension on TraductionsAr {
 			'cy.dossier.position' => ({required Object n, required Object total}) => 'الموعد ⁨${n}⁩ من ⁨${total}⁩',
 			'cy.dossier.precedent' => 'الموعد السابق',
 			'cy.dossier.suivant' => 'الموعد التالي',
+			_ => null,
+		} ?? switch (path) {
 			'cy.dossier.phrasePret' => ({required Object nb, required Object seuil, required Object ens}) => 'جاهز لفتح الفصل: ⁨${nb}⁩ من ⁨${seuil}⁩، ⁨${ens}⁩.',
 			'cy.dossier.phraseSeuil' => ({required Object nb, required Object seuil}) => 'عدد الطلبات كافٍ (⁨${nb}⁩ من ⁨${seuil}⁩)، ولا يوجد معلم متاح.',
 			'cy.dossier.phraseAttente' => ({required Object nb, required Object seuil, required Object ens}) => 'في انتظار طلبات أخرى: ⁨${nb}⁩ من ⁨${seuil}⁩، ⁨${ens}⁩.',
-			_ => null,
-		} ?? switch (path) {
 			'cy.dossier.ouverture' => 'لفتح الفصل',
 			'cy.dossier.taille' => 'حجم الفصل',
 			'cy.dossier.tailleValeur' => ({required Object nb, required Object taille}) => 'المقاعد: ⁨${nb}⁩ من ⁨${taille}⁩',

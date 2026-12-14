@@ -1597,6 +1597,46 @@ void main() {
       await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
     }
 
+    // Revue du 14/12 (B2) : sans classe, l'etape posee a la main se lit
+    // dans la Progression ; jamais « aucune etape » sous « Etape definie ».
+    testWidgets('etape sans classe : lue, nommee, jamais « aucune etape »', (
+      tester,
+    ) async {
+      final _FaussesCorrections c = _FaussesCorrections()
+        ..faitsRendus = FaitsCorrections(
+          etape: (par: 'Bilal S.', le: DateTime.utc(2026, 12, 13, 8)),
+          nomEtape: 'Les lettres',
+          etapeEnCours: 'Les lettres',
+        );
+      await _monter(tester, autres: lot5(c));
+      await _toucher(tester, find.text(t.ge.eleves.dossier.details.afficher));
+      final Finder section = find.byKey(
+        FicheEleveDirectionPage.cleSection('progression'),
+      );
+      expect(
+        find.descendant(
+          of: section,
+          matching: find.text(t.admin.ficheEleve.progression.aucune),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: section, matching: find.text('Les lettres')),
+        findsOneWidget,
+      );
+      final Iterable<String> phrases = tester
+          .widgetList<Text>(
+            find.descendant(of: section, matching: find.byType(Text)),
+          )
+          .map((Text x) => x.data ?? '');
+      expect(
+        phrases.any(
+          (String x) => x.contains('Les lettres') && x.contains('Bilal S.'),
+        ),
+        isTrue,
+      );
+    });
+
     testWidgets('la photo : choisie, deposee dans le dossier, posee', (
       tester,
     ) async {

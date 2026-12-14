@@ -403,40 +403,40 @@ class _FamillePageState extends ConsumerState<FamillePage> {
             children: <Widget>[
               SectionHeader(titre: t.ge.familles.page.contact),
               Ecart.vSm,
-              if (contacts.isEmpty)
-                Text(
-                  t.ge.familles.page.contactMasque,
-                  style: palette.inkMuted.applyTo(textes.bodyMedium!),
-                )
-              else ...<Widget>[
-                if (tit.courriel != null)
-                  LigneCleValeur(
-                    cle: t.ge.familles.page.courriel,
-                    valeur: enTeteArabe(tit.courriel!),
-                  ),
-                // LOT 5A (lignes 41 et 42) : le composant WhatsApp unique,
-                // jamais une ligne recomposee ; il porte ses gestes, numero
-                // connu ou non.
-                LigneWhatsappDirection(
-                  cible: (candidatureId: null, profilId: tit.id),
-                  retrait: false,
+              if (tit.courriel != null)
+                LigneCleValeur(
+                  cle: t.ge.familles.page.courriel,
+                  valeur: enTeteArabe(tit.courriel!),
                 ),
-                if (peutEcrire) ...<Widget>[
-                  Ecart.vSm,
-                  LienFleche(
-                    key: FamillePage.cleEcrire,
-                    libelle: t.ge.familles.ecrire.bouton,
-                    onPress: () => _ecrire(f.id),
-                  ),
-                ],
-                if (tit.courriel != null) ...<Widget>[
-                  Ecart.vSm,
-                  LienFleche(
-                    key: FamillePage.cleCopier,
-                    libelle: t.ge.familles.page.copierCourriel,
-                    onPress: () => _copier(tit.courriel!),
-                  ),
-                ],
+              // LOT 5A (lignes 41 et 42, revue du 14/12) : le composant
+              // WhatsApp unique, toujours pose, meme sans courriel ni numero :
+              // il porte ses gestes (« Demander le numero » si le serveur le
+              // permet) ; seul le serveur dit si le contact est masque.
+              LigneWhatsappDirection(
+                cible: (candidatureId: null, profilId: tit.id),
+                retrait: false,
+                siMasque: contacts.isEmpty
+                    ? Text(
+                        t.ge.familles.page.contactMasque,
+                        style: palette.inkMuted.applyTo(textes.bodyMedium!),
+                      )
+                    : null,
+              ),
+              if (peutEcrire) ...<Widget>[
+                Ecart.vSm,
+                LienFleche(
+                  key: FamillePage.cleEcrire,
+                  libelle: t.ge.familles.ecrire.bouton,
+                  onPress: () => _ecrire(f.id),
+                ),
+              ],
+              if (tit.courriel != null) ...<Widget>[
+                Ecart.vSm,
+                LienFleche(
+                  key: FamillePage.cleCopier,
+                  libelle: t.ge.familles.page.copierCourriel,
+                  onPress: () => _copier(tit.courriel!),
+                ),
               ],
             ],
           ),

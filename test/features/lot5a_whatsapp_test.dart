@@ -41,10 +41,13 @@ import '../support/harnais.dart' show FauxServiceReseau;
 import '../support/hote_theme.dart';
 
 class _Port implements PortWhatsappDirection {
-  _Port(this.fiche, {this.refus});
+  _Port(this.fiche, {this.refus, this.notifies = 1});
 
   FicheWhatsapp fiche;
   final String? refus;
+
+  /// Le nombre de tuteurs prevenus que rend le serveur.
+  final int notifies;
   int lectures = 0;
   final List<String> demandes = <String>[];
   final List<Map<String, String>> ajouts = <Map<String, String>>[];
@@ -66,7 +69,11 @@ class _Port implements PortWhatsappDirection {
     if (refus case final String code) {
       throw GesteRefuse(code, const <String, Object?>{'par': 'Amina K.'});
     }
-    return const ReponseGeste(ok: true, code: 'fait');
+    return ReponseGeste(
+      ok: true,
+      code: 'fait',
+      donnees: <String, Object?>{'notifies': notifies},
+    );
   }
 
   @override
@@ -190,6 +197,23 @@ void main() {
       await tester.pumpAndSettle();
       expect(_avis(tester), contains('demain'));
       expect(_avis(tester), contains('Amina K.'));
+      // Revue du 14/12 : deja demande aujourd'hui est une information.
+      expect(
+        ProviderScope.containerOf(
+          tester.element(find.byKey(LigneWhatsappDirection.cleLigne)),
+        ).read(avisEphemereProvider.notifier).nature,
+        NatureAvis.information,
+      );
+    });
+
+    testWidgets('aucun tuteur prevenu : l avis ne pretend pas l envoi', (
+      tester,
+    ) async {
+      await _monter(tester, _Port(_sansNumero(), notifies: 0));
+      await tester.tap(find.byKey(LigneWhatsappDirection.cleDemander));
+      await tester.pumpAndSettle();
+      expect(_avis(tester), r.demandeSansNotification);
+      expect(_avis(tester), isNot(r.demandeFaite));
     });
 
     testWidgets('sans demande d admission : aucun bouton, la phrase vraie', (

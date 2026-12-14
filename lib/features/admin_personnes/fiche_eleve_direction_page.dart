@@ -26,6 +26,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/admin/fiche_eleve_direction.dart';
+import '../../core/gestion_eleves/corrections_dossier.dart'
+    show faitsCorrectionsProvider;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe, isolerSens;
 import '../../core/i18n/strings.g.dart';
@@ -562,14 +564,20 @@ class _SectionAdmission extends StatelessWidget {
   }
 }
 
-class _SectionProgression extends StatelessWidget {
+class _SectionProgression extends ConsumerWidget {
   const _SectionProgression({required this.fiche});
 
   final FicheEleveDirection fiche;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ProgressionFiche? p = fiche.progression;
+    // LOT 5A (revue du 14/12) : sans classe, la fiche ne porte pas de
+    // progression, mais l'etape posee a la main existe : elle est lue ici, et
+    // la section ne dit jamais « aucune etape » quand il y en a une.
+    final String? etapeSansClasse = p == null
+        ? ref.watch(faitsCorrectionsProvider(fiche.id)).value?.etapeEnCours
+        : null;
     final k = t.admin.ficheEleve.progression;
     final String? rythme = switch (p?.rythme) {
       'dans_les_temps' => k.dansLesTemps,
@@ -585,7 +593,7 @@ class _SectionProgression extends StatelessWidget {
       // publie.
       pied: DefinirEtapeDossier(eleveId: fiche.id),
       lignes: p == null
-          ? const <Widget?>[]
+          ? <Widget?>[_ligne(k.etape, etapeSansClasse)]
           : <Widget?>[
               _ligne(k.etape, p.etape),
               _ligne(k.depuis, p.depuis == null ? null : _date(p.depuis!)),

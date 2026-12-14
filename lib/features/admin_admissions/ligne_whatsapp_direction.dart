@@ -69,6 +69,7 @@ class LigneWhatsappDirection extends ConsumerStatefulWidget {
   const LigneWhatsappDirection({
     required this.cible,
     this.retrait = true,
+    this.siMasque,
     super.key,
   });
 
@@ -78,6 +79,10 @@ class LigneWhatsappDirection extends ConsumerStatefulWidget {
   /// Vrai dans une carte a lignes fines (le retrait des autres lignes) ;
   /// faux dans une carte qui a deja sa marge.
   final bool retrait;
+
+  /// Ce qui s'affiche quand le serveur masque le numero a la personne
+  /// connectee (ses droits) ; rien par defaut.
+  final Widget? siMasque;
 
   /// La cle de la ligne (tests).
   static const Key cleLigne = ValueKey<String>('whatsapp-direction');
@@ -122,12 +127,24 @@ class _EtatLigne extends ConsumerState<LigneWhatsappDirection> {
     final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
     setState(() => _demandeEnCours = true);
     try {
-      await port.demander(candidature, cle: _cleDemande);
+      final ReponseGeste r = await port.demander(candidature, cle: _cleDemande);
       _cleDemande = const Uuid().v4();
-      avis.reussite(t.whatsapp.demandeFaite);
+      // Le serveur rend le compte des tuteurs prevenus : jamais un envoi
+      // pretendu quand personne n'a pu l'etre.
+      final Object? n = r.donnees['notifies'];
+      avis.reussite(
+        n is num && n <= 0
+            ? t.whatsapp.demandeSansNotification
+            : t.whatsapp.demandeFaite,
+      );
     } on GesteRefuse catch (e) {
       _cleDemande = const Uuid().v4();
-      avis.echec(messageDeRefus(e));
+      // Deja demande aujourd'hui : une information, pas un echec.
+      if (e.code == 'deja_demande_aujourdhui') {
+        avis.dire(messageDeRefus(e));
+      } else {
+        avis.echec(messageDeRefus(e));
+      }
     } on Object catch (e) {
       avis.echec(messageDeRefus(e));
     } finally {
@@ -172,7 +189,9 @@ class _EtatLigne extends ConsumerState<LigneWhatsappDirection> {
       whatsappDirectionProvider(widget.cible),
     );
     final FicheWhatsapp? fiche = lecture.value;
-    if (fiche != null && fiche.masque) return const SizedBox.shrink();
+    if (fiche != null && fiche.masque) {
+      return widget.siMasque ?? const SizedBox.shrink();
+    }
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final String? numero = fiche?.numero;
     final String valeur = numero != null

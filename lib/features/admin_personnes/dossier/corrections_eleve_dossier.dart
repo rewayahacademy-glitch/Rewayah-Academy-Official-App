@@ -439,7 +439,13 @@ class DefinirEtapeDossier extends ConsumerWidget {
     final Widget phrase = PhraseCorrection(
       key: clePhrase,
       eleveId: eleveId,
-      choisir: (FaitsCorrections f) => phraseFait(f.etape, k.faitPar),
+      choisir: (FaitsCorrections f) => f.nomEtape == null
+          ? phraseFait(f.etape, k.faitPar)
+          : phraseFait(
+              f.etape,
+              ({required Object par, required Object le}) =>
+                  k.faitParNom(nom: isolerSens(f.nomEtape!), par: par, le: le),
+            ),
     );
     if (!capacite || horsLigne) return phrase;
     final AsyncValue<List<NiveauProgramme>> lecture = ref.watch(

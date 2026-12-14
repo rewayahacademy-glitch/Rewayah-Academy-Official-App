@@ -304,6 +304,7 @@ DECLARE
   v_o jsonb;
   v_c public.candidatures;
   v_foyer uuid;
+  v_notifies integer;
 BEGIN
   v_o := private.ge_ouvrir('demander_whatsapp_famille', p_cle,
     pg_catalog.jsonb_build_object('candidature', p_candidature), NULL, false);
@@ -328,12 +329,13 @@ BEGIN
   END IF;
 
   -- Une notification informe : elle ouvre l'accueil, ou le geste est un bouton de la famille.
-  PERFORM private.ge_notifier_famille(v_c.profile_id, 'whatsapp_demande', '{}'::jsonb, '/tuteur',
-    'whatsapp_demande:' || v_foyer::text || ':' || private.ge_jour()::text);
+  -- Le compte des tuteurs prevenus est rendu : l'ecran ne pretend jamais un envoi qui n'a pas eu lieu.
+  v_notifies := coalesce(private.ge_notifier_famille(v_c.profile_id, 'whatsapp_demande', '{}'::jsonb, '/tuteur',
+    'whatsapp_demande:' || v_foyer::text || ':' || private.ge_jour()::text), 0);
 
   RETURN private.ge_conclure('demander_whatsapp_famille', p_cle, v_o, 'fait',
-    '{}'::jsonb, pg_catalog.jsonb_build_object('foyer', v_foyer, 'candidature', v_c.id),
-    'foyer', v_foyer, v_foyer, NULL, pg_catalog.jsonb_build_object('candidature', v_c.id));
+    '{}'::jsonb, pg_catalog.jsonb_build_object('foyer', v_foyer, 'candidature', v_c.id, 'notifies', v_notifies),
+    'foyer', v_foyer, v_foyer, NULL, pg_catalog.jsonb_build_object('candidature', v_c.id, 'notifies', v_notifies));
 END;
 $function$;
 
@@ -497,6 +499,10 @@ BEGIN
   IF v_cle_photo IS NULL OR NOT private.photo_cle_valide(p_eleve, v_cle_photo) THEN
     RETURN private.ge_refuser('poser_photo_eleve_direction', v_o, 'parametre_invalide',
       pg_catalog.jsonb_build_object('champ', 'photo'), 'eleve', p_eleve);
+  END IF;
+  -- La cle doit nommer un fichier vraiment depose dans le seau des avatars.
+  IF NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id = 'avatars' AND o.name = v_cle_photo) THEN
+    RETURN private.ge_refuser('poser_photo_eleve_direction', v_o, 'photo_absente', '{}'::jsonb, 'eleve', p_eleve);
   END IF;
 
   v_foyer := private.ge_foyer_de(p_eleve);
@@ -662,7 +668,19 @@ BEGIN
   RETURN pg_catalog.jsonb_build_object(
     'photo', private.lot5_dernier('eleve', p_eleve, ARRAY['poser_photo_eleve_direction']),
     'langue', private.lot5_dernier('eleve', p_eleve, ARRAY['corriger_langue_cours']),
-    'etape', private.lot5_dernier('eleve', p_eleve, ARRAY['definir_etape_eleve']));
+    -- Le dernier « Definir l'etape », avec le nom de l'etape que ce geste a pose (lu dans son journal).
+    'etape', private.lot5_dernier('eleve', p_eleve, ARRAY['definir_etape_eleve'])
+             || coalesce((SELECT pg_catalog.jsonb_build_object('nom', n.nom_humain)
+                            FROM private.ge_journal j
+                            JOIN public.programme_niveaux n ON n.id::text = j.details ->> 'niveau'
+                           WHERE j.cible_type = 'eleve' AND j.cible_id = p_eleve
+                             AND j.geste = 'definir_etape_eleve' AND j.issue = 'fait' AND j.code = 'fait'
+                           ORDER BY j.id DESC LIMIT 1), '{}'::jsonb),
+    -- L'etape en cours de l'eleve, avec ou sans classe : le dossier ne dit jamais « aucune etape » quand elle existe.
+    'etapeEnCours', (SELECT pg_catalog.jsonb_build_object('nom', n.nom_humain, 'niveau', n.id, 'origine', e.origine)
+                       FROM public.eleve_etape_en_cours e
+                       JOIN public.programme_niveaux n ON n.id = e.niveau_id
+                      WHERE e.student_id = p_eleve));
 END;
 $function$;
 

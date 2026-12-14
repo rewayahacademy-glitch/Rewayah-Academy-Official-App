@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
+import 'package:rewayah_academy/core/admin/whatsapp_direction.dart';
 import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -28,6 +29,7 @@ import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_contact_famille.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
+import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
@@ -40,6 +42,7 @@ import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_section.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
+import 'package:rewayah_academy/features/admin_admissions/ligne_whatsapp_direction.dart';
 import 'package:rewayah_academy/features/admin_comptes/gestes_compte.dart'
     show cleBilanSuppression;
 import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
@@ -330,7 +333,10 @@ List<Override> _surcharges({
   FauxCapacites? capacites,
   FauxContactFamille? contact,
   _PortRetraits? retraits,
+  FicheWhatsapp? whatsapp,
 }) => <Override>[
+  if (whatsapp != null)
+    portWhatsappDirectionProvider.overrideWithValue(_WhatsappFixe(whatsapp)),
   portRetraitsComptesProvider.overrideWithValue(retraits ?? _PortRetraits()),
   capacitesDirectionProvider.overrideWith(
     (Ref _) => (capacites ?? FauxCapacites.toutes()).lire(),
@@ -1731,6 +1737,7 @@ void main() {
       double hauteur = 1800,
       double echelle = 1,
       ThemeMode themeMode = ThemeMode.light,
+      FicheWhatsapp? whatsapp,
     }) => monterRecrutement(
       tester,
       chemin: '/admin/familles/f0',
@@ -1740,6 +1747,7 @@ void main() {
         familles: faux,
         capacites: capacites,
         contact: contact,
+        whatsapp: whatsapp,
       ),
       largeur: largeur,
       hauteur: hauteur,
@@ -1804,11 +1812,45 @@ void main() {
       await monter(
         tester,
         faux: FauxFamilles(arbres: <String, Famille>{'f0': sans}),
+        // Le serveur seul dit que le contact est masque (les droits).
+        whatsapp: const FicheWhatsapp(masque: true),
       );
       expect(find.text(f.page.contactMasque), findsOneWidget);
       expect(find.text(f.page.echangesAucun), findsOneWidget);
       expect(find.text(f.page.journalVide), findsOneWidget);
     });
+
+    // LOT 5A (revue du 14/12) : un titulaire sans courriel ni numero n'est
+    // pas un contact masque : le composant WhatsApp est la, avec « Demander
+    // le numero » quand le serveur le permet.
+    testWidgets(
+      'titulaire sans contact : le composant WhatsApp, pas « masque »',
+      (tester) async {
+        const Famille sans = Famille(
+          id: 'f0',
+          nom: 'Diop',
+          etat: EtatFamille.active,
+          couleur: 0,
+          titulaire: NoeudAdulte(id: 'a1', prenom: 'Karim', nom: 'Diop'),
+          enfants: <NoeudEnfant>[],
+          autresAdultes: <NoeudAdulte>[],
+          journal: <LigneJournal>[],
+          echanges: EchangesEnseignant(nombre: 0),
+        );
+        await monter(
+          tester,
+          faux: FauxFamilles(arbres: <String, Famille>{'f0': sans}),
+          whatsapp: const FicheWhatsapp(
+            candidatureId: 'c1',
+            peutDemander: true,
+            peutAjouter: true,
+          ),
+        );
+        expect(find.text(f.page.contactMasque), findsNothing);
+        expect(find.byKey(LigneWhatsappDirection.cleLigne), findsOneWidget);
+        expect(find.byKey(LigneWhatsappDirection.cleDemander), findsOneWidget);
+      },
+    );
 
     Future<void> ouvrirFeuille(WidgetTester tester) async {
       await tester.ensureVisible(find.byKey(FamillePage.cleEcrire));
@@ -2133,4 +2175,28 @@ void main() {
       });
     }
   });
+}
+
+/// LOT 5A : la fiche WhatsApp que rend le serveur, fixee pour un test.
+class _WhatsappFixe implements PortWhatsappDirection {
+  _WhatsappFixe(this.fiche);
+
+  final FicheWhatsapp fiche;
+
+  @override
+  Future<FicheWhatsapp> lire(CibleWhatsapp cible) async => fiche;
+
+  @override
+  Future<ReponseGeste> demander(
+    String candidatureId, {
+    required String cle,
+  }) async => const ReponseGeste(ok: true, code: 'fait');
+
+  @override
+  Future<ReponseGeste> ajouter(
+    String candidatureId,
+    String numero, {
+    required String motif,
+    required String cle,
+  }) async => const ReponseGeste(ok: true, code: 'fait');
 }

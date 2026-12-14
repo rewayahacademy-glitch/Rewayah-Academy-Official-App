@@ -19457,11 +19457,12 @@
     "raisonSansDemande": "No number can be requested or added here: this person has no admission request to keep the number on.",
     "raisonSansFamille": "No number can be requested or added here: the person who made the admission request has no family account yet.",
     "demandeFaite": "Number requested: the family received a notification in the app.",
+    "demandeSansNotification": "Number requested, but no guardian has an active account to receive the notification: the request is noted on the record, tell the family another way.",
     "ajoutTitre": "Add the WhatsApp number",
     "corrigerTitre": "Correct the WhatsApp number",
     "ajoutPhrase": "The number is kept on the family's admission request. The family is told in the app, with no email.",
-    "ajoutAction": "Save the number",
-    "ajoutFait": "The number is saved.",
+    "ajoutAction": "Set this number",
+    "ajoutFait": "The number is set on the admission request.",
     "accueilDemande": "The management asked for your number on {le}."
   },
   "ge": {
@@ -20243,6 +20244,7 @@
       "numero_deja_connu": "This family's number is already known: nothing was requested.",
       "numero_illisible": "This number cannot be read: choose the country, then write the number without the country code.",
       "sans_demande_admission": "This person has no admission request: there is nowhere to keep the number.",
+      "photo_absente": "The photo file did not reach the store: nothing changed on the record. Choose the photo again.",
       "sans_famille": "The person who made the admission request has no family account yet: they cannot be told."
     },
     "barre": {
@@ -21007,7 +21009,7 @@
             "choisie": "A photo is chosen.",
             "aucune": "Choose a photo first.",
             "envoiEchec": "The photo upload failed; nothing changed on the record. Try again.",
-            "action": "Save the photo",
+            "action": "Change the photo",
             "fait": "The photo is changed.",
             "faitPar": "Photo changed by {par} on {le}."
           },
@@ -21018,7 +21020,7 @@
             "choix": "New teaching language",
             "aucune": "Choose a language.",
             "lectureEchec": "The teaching languages could not be read. Close, then try again.",
-            "action": "Save the language",
+            "action": "Correct the language",
             "fait": "The teaching language is corrected.",
             "faitPar": "Teaching language corrected by {par} on {le}."
           },
@@ -21030,9 +21032,10 @@
             "aucune": "Choose a stage.",
             "programmeVide": "No programme is published: no stage can be chosen.",
             "lectureEchec": "The programme stages could not be read. Close, then try again.",
-            "action": "Save the stage",
-            "fait": "The stage is saved.",
-            "faitPar": "Stage set by {par} on {le}."
+            "action": "Set the stage",
+            "fait": "The stage is set.",
+            "faitPar": "Stage set by {par} on {le}.",
+            "faitParNom": "Stage “{nom}” set by {par} on {le}."
           }
         },
         "notes": {
