@@ -61,8 +61,8 @@ String? phraseWhatsapp(FicheWhatsapp f) {
 }
 
 /// NUMERO-LONGUEUR-PAYS (directeur, 15/12/2026) : la phrase d'un numero
-/// enregistre dont la longueur ne correspond pas a son pays (« +220 » suivi
-/// de 9 chiffres : WhatsApp ne le trouve pas) ; `null` quand il est conforme
+/// enregistre dont la longueur ne correspond pas a son pays (« +221 » suivi
+/// de 10 chiffres : le Senegal en a 9) ; `null` quand il est conforme
 /// ou que son indicatif n'est pas dans la table.
 String? phraseLongueurWhatsapp(String numero) {
   final refus = longueurEnregistreeRefusee(numero);
