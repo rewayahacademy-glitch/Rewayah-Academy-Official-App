@@ -1478,4 +1478,9 @@ abstract final class AppPaletteFiche {
     background: Color(0xFF7D48DE),
     onBackground: Color(0xFFFFFFFF),
   );
+
+  /// La palette d'un portrait sur la fiche : la claire, quel que soit le
+  /// theme de l'ecran (la fiche est sur papier ; une image exportee ne suit
+  /// pas le theme).
+  static AppPalette get portrait => AppPalette.claire();
 }

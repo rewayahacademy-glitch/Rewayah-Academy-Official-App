@@ -452,13 +452,10 @@ class FeuilleFiche extends StatelessWidget {
                             Ecart.vMd,
                             // Un filet neutre entre la carte d'identite et
                             // les tableaux, sur toute la largeur.
-                            SizedBox(
+                            Divider(
                               height: 1,
-                              child: ColoredBox(
-                                color: AppPaletteFiche.trait
-                                    .asBorderSide()
-                                    .color,
-                              ),
+                              thickness: 1,
+                              color: AppPaletteFiche.trait.asBorderSide().color,
                             ),
                             Ecart.vMd,
                             // Aucune reduction : la premiere mise en page qui

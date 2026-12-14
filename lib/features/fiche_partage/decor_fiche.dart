@@ -660,7 +660,7 @@ class AvatarArc extends StatelessWidget {
     final ImageProvider? image = photo;
     // La couleur de la personne, celle de ses miniatures sans photo, prise
     // dans la palette claire : la fiche est sur papier.
-    final AppColorPair teinte = AppPalette.claire().teintePersonne(
+    final AppColorPair teinte = AppPaletteFiche.portrait.teintePersonne(
       (personneId ?? '').isEmpty ? prenom : personneId!,
     );
     // Le cercle d'initiales couvre tout l'arc : seule la porte s'en voit,
@@ -671,9 +671,9 @@ class AvatarArc extends StatelessWidget {
       // La palette claire, quel que soit le theme de l'ecran : la fiche est
       // sur papier (et une image exportee ne suit pas le theme).
       child: Theme(
-        data: Theme.of(
-          context,
-        ).copyWith(extensions: <ThemeExtension<dynamic>>[AppPalette.claire()]),
+        data: Theme.of(context).copyWith(
+          extensions: <ThemeExtension<dynamic>>[AppPaletteFiche.portrait],
+        ),
         child: AvatarTile(prenom: prenom, diametre: diagonale, teinte: teinte),
       ),
     );
