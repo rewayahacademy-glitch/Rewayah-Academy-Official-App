@@ -191,8 +191,3 @@ whatsappDirectionProvider = FutureProvider.family<FicheWhatsapp, CibleWhatsapp>(
     return port.lire(cible);
   },
 );
-
-/// Le lien qui ouvre la conversation WhatsApp avec [numero] : `wa.me`, le
-/// numero sans le « + ».
-Uri lienWhatsapp(String numero) =>
-    Uri.https('wa.me', '/${numero.replaceAll(RegExp('[^0-9]'), '')}');
