@@ -30,6 +30,7 @@ import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart';
 import 'package:rewayah_academy/features/notifications/contenu_notification.dart';
 import 'package:rewayah_academy/features/notifications/notifications_page.dart';
+import 'package:rewayah_academy/features/parcours_offres/parcours_offres_page.dart';
 
 import 'outil_capture.dart';
 
@@ -172,6 +173,60 @@ void main() {
           );
           debugPrint(
             'PNG ${await capturer(tester, 'adulte_fiche_notification_${code}_$largeur')}',
+          );
+        });
+      }
+    }
+
+    // Le parcours lui-meme (`ParcoursOffresPage`, la meme page pour
+    // `/tuteur/parcours/:eleveId` et `/eleve/adulte/parcours`), a 1280 et
+    // 1440 : sa colonne est bornee (garde de bureau B4 et B5), centree.
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      for (final Size taille in const <Size>[
+        Size(1280, 800),
+        Size(1440, 900),
+      ]) {
+        final String code = langue.languageCode;
+        final int largeur = taille.width.toInt();
+        testWidgets('$code $largeur : le parcours, recapitulatif', (
+          WidgetTester tester,
+        ) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          fixerVueCapture(tester, taille, 1);
+          await tester.pumpWidget(
+            hoteCapture(
+              const ParcoursOffresPage(eleveId: _soi, soi: true),
+              surcharges: <Override>[
+                sessionProvider.overrideWith(_Adulte.new),
+                parcoursFoyerProvider.overrideWith(
+                  (Ref _) async => <ParcoursApprenant>[
+                    ParcoursApprenant(
+                      eleveId: _soi,
+                      prenom: 'Nadia',
+                      diagnostic: StatutDiagnostic.aPlanifier,
+                      cohorteCode: 'adulte_18_plus',
+                      langueCode: 'francais',
+                      niveauDeclare: NiveauDeclare.values.first,
+                      objectif: ObjectifApprentissage.values.first,
+                      onboardingFaitLe: DateTime.utc(2030, 1, 9),
+                      fuseauFoyer: 'Europe/Paris',
+                      intentionEtat: EtatIntention.enFormation,
+                    ),
+                  ],
+                ),
+                horsLigneProvider.overrideWith(
+                  (Ref ref) => Stream<bool>.value(false),
+                ),
+              ],
+            ),
+          );
+          await stabiliser(tester);
+          expect(
+            find.byKey(ParcoursOffresPage.recapitulatifKey),
+            findsOneWidget,
+          );
+          debugPrint(
+            'PNG ${await capturer(tester, 'adulte_fiche_parcours_${code}_$largeur')}',
           );
         });
       }

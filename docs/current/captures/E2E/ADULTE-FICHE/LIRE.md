@@ -53,6 +53,15 @@ dira qu'après la preuve du directeur en production.
 2. ~~Un autre tuteur du foyer d'un titulaire adulte recevait une promesse fausse.~~ Tranché par le pilote le 14/12 : il ne reçoit plus `famille_manques` pour la fiche du titulaire (scénario S4 : `notifies` = 1, seul `soi`).
 3. Dans le parcours ouvert par l'élève `student` (cas b), les liens « Retour au Foyer » (introuvable, récapitulatif) et, sur « Choisir un créneau », les sous-pages de la fiche (`/tuteur/...`) restent des adresses du tuteur : la redirection le ramène à `/eleve`. Ils ne sont pas sur le chemin de la fiche (G1) ; non corrigés ici.
 
+## 3 bis. Page d'ordinateur (garde de bureau, CI du 14/12)
+
+La CI a refusé `/eleve/adulte/parcours` à 1440 (B4 texte suivi de plus de 800 px, B5 bouton plein de plus de 640 px),
+les mêmes infractions que celles déjà tolérées pour `/tuteur/parcours/:eleveId`. Corrigé une fois, dans
+`ParcoursOffresPage` (`_EtatParcours` : récapitulatif, pannes, profil introuvable) : la colonne d'un formulaire
+(`AppPage.largeurFormulaire`, 640), centrée. Le questionnaire passait déjà par `PageParcours`/`PageEtape`, bornée. Les deux
+lignes `famille /tuteur/parcours/:eleveId B4/B5` sont retirées de `test/web_bureau/exceptions_bureau.txt`, aucune ligne
+ajoutée. Captures `adulte_fiche_parcours_{fr,ar}_{1280,1440}.png`.
+
 ## 4. Preuves locales
 
 Voir la PR : Postgres 16 nu (stub, toutes les migrations, `scenarios_famille_manques_soi.sql`, puis
