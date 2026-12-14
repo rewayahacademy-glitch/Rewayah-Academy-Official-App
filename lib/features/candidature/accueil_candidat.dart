@@ -264,7 +264,11 @@ class _EtatAccueilCandidat extends ConsumerState<AccueilCandidat> {
         child: borne(
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[selecteur, Ecart.vLg, const AnnoncesCandidat()],
+            children: <Widget>[
+              selecteur,
+              Ecart.vLg,
+              const AnnoncesCandidat(),
+            ],
           ),
         ),
       ),

@@ -468,7 +468,11 @@ class _Haut extends StatelessWidget {
             gauche: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
-              children: <Widget>[...seance, Ecart.vSection, lireEtAide],
+              children: <Widget>[
+                ...seance,
+                Ecart.vSection,
+                lireEtAide,
+              ],
             ),
             droite: _Taches(espace: espace, onTache: onTache),
           )

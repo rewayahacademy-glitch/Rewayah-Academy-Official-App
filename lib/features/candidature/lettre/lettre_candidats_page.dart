@@ -96,13 +96,16 @@ class _EtatLettre extends ConsumerState<LettreCandidatsPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       if (!mounted) return;
-      final String langue = TranslationProvider.of(context).locale.languageCode;
-      ref.listenManual<AsyncValue<LectureLettre>>(lettreProvider(langue), (
-        AsyncValue<LectureLettre>? _,
-        AsyncValue<LectureLettre> suite,
-      ) {
-        if (suite.hasValue && suite.requireValue.acces) _compterOuverture();
-      }, fireImmediately: true);
+      final String langue = TranslationProvider.of(
+        context,
+      ).locale.languageCode;
+      ref.listenManual<AsyncValue<LectureLettre>>(
+        lettreProvider(langue),
+        (AsyncValue<LectureLettre>? _, AsyncValue<LectureLettre> suite) {
+          if (suite.hasValue && suite.requireValue.acces) _compterOuverture();
+        },
+        fireImmediately: true,
+      );
     });
   }
 
@@ -112,9 +115,12 @@ class _EtatLettre extends ConsumerState<LettreCandidatsPage> {
     final PortLectureGuide port = ref.read(portLectureGuideProvider);
     // L'etat de la carte de l'accueil est relu apres le compte ; un echec ne
     // gene jamais la lecture.
-    port.marquerLu().then<void>((EtatLectureGuide _) {
-      if (mounted) ref.invalidate(etatLectureGuideProvider);
-    }, onError: (Object _) {});
+    port.marquerLu().then<void>(
+      (EtatLectureGuide _) {
+        if (mounted) ref.invalidate(etatLectureGuideProvider);
+      },
+      onError: (Object _) {},
+    );
   }
 
   @override

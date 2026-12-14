@@ -309,8 +309,10 @@ class EssaiMaterielLiveKit implements EssaiMateriel {
     lk.LocalVideoTrack? video;
     bool cameraRefusee = false;
     try {
-      final lk.LocalVideoTrack creee = await lk
-          .LocalVideoTrack.createCameraTrack(optionsCameraEssai(cameraId));
+      final lk.LocalVideoTrack creee =
+          await lk.LocalVideoTrack.createCameraTrack(
+            optionsCameraEssai(cameraId),
+          );
       video = await demarrerOuLiberer(
         creee,
         demarrer: creee.start,
@@ -401,8 +403,10 @@ class _PistesLiveKit implements PistesEssai, PistesReglables {
     }
     if (!_cameraCoupee) return;
     try {
-      final lk.LocalVideoTrack creee = await lk
-          .LocalVideoTrack.createCameraTrack(optionsCameraEssai(cameraId));
+      final lk.LocalVideoTrack creee =
+          await lk.LocalVideoTrack.createCameraTrack(
+            optionsCameraEssai(cameraId),
+          );
       _video = await demarrerOuLiberer(
         creee,
         demarrer: creee.start,

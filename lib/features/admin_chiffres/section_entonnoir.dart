@@ -127,8 +127,9 @@ class SectionEntonnoir extends ConsumerWidget {
             icone: AppIcons.tableauDeBord,
             registre: RegistreVide.subi,
           ),
-          construire: (EntonnoirInscription? e) =>
-              e == null ? const SizedBox.shrink() : _Groupes(entonnoir: e),
+          construire: (EntonnoirInscription? e) => e == null
+              ? const SizedBox.shrink()
+              : _Groupes(entonnoir: e),
         ),
       ],
     );
@@ -226,8 +227,9 @@ class _EnteteNombre extends StatelessWidget {
     child: Text(
       texte,
       textAlign: TextAlign.end,
-      style: AppPalette.of(context).inkMuted
-          .applyTo(Theme.of(context).textTheme.labelSmall!),
+      style: AppPalette.of(
+        context,
+      ).inkMuted.applyTo(Theme.of(context).textTheme.labelSmall!),
     ),
   );
 }

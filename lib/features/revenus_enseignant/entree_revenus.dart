@@ -57,8 +57,7 @@ class EntreeRevenus extends ConsumerWidget {
           icone: AppIcons.finance,
           // NAV-FAMILLE-ENSEIGNANT : empile ; le retour rend la Journee.
           onPress: () => unawaited(
-            GoRouter.of(context)
-                .push<void>(ref.read(destinationRevenusProvider)),
+            GoRouter.of(context).push<void>(ref.read(destinationRevenusProvider)),
           ),
         ),
         Text(

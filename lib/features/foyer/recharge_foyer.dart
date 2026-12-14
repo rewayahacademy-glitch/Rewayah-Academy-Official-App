@@ -291,15 +291,15 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
             MontantRecharge(beneficiaireId: '', montant: m, detteFamille: true),
         ]
       : <MontantRecharge>[
-          for (final BeneficiaireRecharge b in liste)
-            if (_selection.contains(b.id))
-              if (_montantDe(b) case final Montant m)
-                MontantRecharge(
-                  beneficiaireId: b.id,
-                  montant: m,
-                  nbMois: b.optionPour(m)?.nbMois,
-                ),
-        ];
+        for (final BeneficiaireRecharge b in liste)
+          if (_selection.contains(b.id))
+            if (_montantDe(b) case final Montant m)
+              MontantRecharge(
+                beneficiaireId: b.id,
+                montant: m,
+                nbMois: b.optionPour(m)?.nbMois,
+              ),
+      ];
 
   /// Au moins un beneficiaire coche, et un montant pour chacun.
   bool _pret(List<BeneficiaireRecharge> liste) {
@@ -1041,10 +1041,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     );
   }
 
-  Widget? _explicationPrincipale(
-    BeneficiaireRecharge b, {
-    required bool coche,
-  }) {
+  Widget? _explicationPrincipale(BeneficiaireRecharge b, {required bool coche}) {
     final String? vide = phraseEtat(b);
     if (vide != null) {
       return _Note(
@@ -1289,16 +1286,16 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
                   ],
                   // PAIEMENT-CORRECTIF : la dette de la famille se paie avec
                   // les mois d'avance, dite a part, comprise dans le total.
-                  if (recapitulatif.detteFamille
-                      case final String dette) ...<Widget>[
-                    Ecart.vMd,
-                    LigneCleValeur(
-                      key: RechargeFoyerPage.detteFamilleKey,
-                      cle: t.adulte.recharge.detteFamilleLigne,
-                      valeur: dette,
-                      chiffres: true,
-                    ),
-                  ],
+                  if (recapitulatif.detteFamille case final String dette)
+                    ...<Widget>[
+                      Ecart.vMd,
+                      LigneCleValeur(
+                        key: RechargeFoyerPage.detteFamilleKey,
+                        cle: t.adulte.recharge.detteFamilleLigne,
+                        valeur: dette,
+                        chiffres: true,
+                      ),
+                    ],
                 ],
               ),
               Ecart.vMd,

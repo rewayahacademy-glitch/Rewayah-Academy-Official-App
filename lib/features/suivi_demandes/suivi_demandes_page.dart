@@ -272,8 +272,9 @@ class CarteDemande extends StatelessWidget {
               ),
               alignerEnFin: true,
               onPress: () => unawaited(
-                GoRouter.maybeOf(context)
-                    ?.push<void>(Routes.tuteurChangementPour(d.demandeId)),
+                GoRouter.maybeOf(
+                  context,
+                )?.push<void>(Routes.tuteurChangementPour(d.demandeId)),
               ),
             )
           : close && d.peutChoisirAutreCreneau
@@ -282,8 +283,9 @@ class CarteDemande extends StatelessWidget {
               libelle: t.suiviDemandes.close.choisirAutre(prenom: d.prenom),
               alignerEnFin: true,
               onPress: () => unawaited(
-                GoRouter.maybeOf(context)
-                    ?.push<void>(Routes.parcoursPour(d.eleveId)),
+                GoRouter.maybeOf(
+                  context,
+                )?.push<void>(Routes.parcoursPour(d.eleveId)),
               ),
             )
           : null,
