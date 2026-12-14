@@ -32,7 +32,7 @@ import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/page_etape.dart';
 import 'package:rewayah_academy/features/accueil_famille/carte_choisir_classe.dart';
 import 'package:rewayah_academy/features/attente_classe/suivi_attente_page.dart';
-import 'package:rewayah_academy/features/nos_enseignants/lien_nos_enseignants.dart';
+import 'package:rewayah_academy/features/nos_enseignants/ligne_nos_enseignants.dart';
 import 'package:rewayah_academy/features/nos_enseignants/port_nos_enseignants.dart';
 import 'package:rewayah_academy/features/nos_enseignants/routes_nos_enseignants.dart';
 import 'package:rewayah_academy/features/parcours_offres/brouillon_vitrine.dart';

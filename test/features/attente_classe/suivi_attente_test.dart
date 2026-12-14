@@ -31,7 +31,7 @@ import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/attente_classe/frise_attente.dart';
 import 'package:rewayah_academy/features/attente_classe/libelles_attente.dart';
 import 'package:rewayah_academy/features/attente_classe/suivi_attente_page.dart';
-import 'package:rewayah_academy/features/nos_enseignants/lien_nos_enseignants.dart';
+import 'package:rewayah_academy/features/nos_enseignants/ligne_nos_enseignants.dart';
 import 'package:rewayah_academy/features/nos_enseignants/routes_nos_enseignants.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;

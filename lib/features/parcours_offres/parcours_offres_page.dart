@@ -18,7 +18,7 @@ import '../../core/widgets/page_parcours.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../foyer/choix_age.dart';
-import '../nos_enseignants/lien_nos_enseignants.dart';
+import '../nos_enseignants/ligne_nos_enseignants.dart';
 import 'brouillon_vitrine.dart';
 import 'choisir_classe_page.dart';
 import 'libelles_parcours.dart';

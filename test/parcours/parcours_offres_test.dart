@@ -19,7 +19,7 @@ import 'package:rewayah_academy/core/widgets/champ_heure.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/demo/vitrine_demo.dart';
-import 'package:rewayah_academy/features/nos_enseignants/lien_nos_enseignants.dart';
+import 'package:rewayah_academy/features/nos_enseignants/ligne_nos_enseignants.dart';
 import 'package:rewayah_academy/features/parcours_offres/bloc_parcours.dart';
 import 'package:rewayah_academy/features/parcours_offres/libelles_parcours.dart';
 import 'package:rewayah_academy/features/parcours_offres/parcours_offres_page.dart';

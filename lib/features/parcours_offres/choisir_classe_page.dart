@@ -56,7 +56,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
 import '../foyer/photo_eleve.dart';
-import '../nos_enseignants/lien_nos_enseignants.dart';
+import '../nos_enseignants/ligne_nos_enseignants.dart';
 import 'brouillon_vitrine.dart';
 import 'libelles_vitrine.dart';
 import 'vitrine_carte.dart';
