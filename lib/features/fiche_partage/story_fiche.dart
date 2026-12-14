@@ -21,7 +21,8 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/brand_logo.dart';
 import 'decor_fiche.dart';
-import 'feuille_fiche.dart' show FeuilleFiche, StylesFiche, TexteBillet;
+import 'feuille_fiche.dart'
+    show FeuilleFiche, PremierQuiTient, StylesFiche, TexteBillet;
 import 'textes_fiche.dart';
 
 /// La story de la fiche.
@@ -55,6 +56,10 @@ class StoryFiche extends StatelessWidget {
   /// L'echelle de l'export : 1080 x 1920 pixels.
   static const double echelleExport = 3;
 
+  /// La largeur d'une colonne de l'horaire, quand il en a deux.
+  static const double largeurColonne =
+      (largeur - 2 * AppSpacing.xxl - AppSpacing.lg) / 2;
+
   /// La cle des lignes de la story.
   static const Key cleLignes = ValueKey<String>('story-lignes');
 
@@ -76,8 +81,8 @@ class StoryFiche extends StatelessWidget {
     String libre(String valeur) =>
         donneeDansLeSens(context, insecableAuTrait(valeur));
 
-    Widget ligne(String cle, String valeur) => Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
+    Widget ligne(String cle, String valeur, {int? lignes}) => Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.xs),
       child: Text.rich(
         TextSpan(
           children: <InlineSpan>[
@@ -85,8 +90,75 @@ class StoryFiche extends StatelessWidget {
             TextSpan(text: valeur, style: blanc),
           ],
         ),
+        maxLines: lignes,
+        overflow: lignes == null ? null : TextOverflow.ellipsis,
       ),
     );
+
+    // Les lignes de la story, a taille fixe : quand elles ne tiennent pas,
+    // un nom long se replie (points de suspension), puis la presence, le
+    // niveau et la classe s'effacent, dans cet ordre ; l'horaire reste.
+    Widget lignes({
+      int? replie,
+      bool presence = true,
+      bool niveau = true,
+      bool classe = true,
+      bool colonnes = false,
+    }) => Column(
+      key: cleLignes,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (colonnes)
+          Wrap(
+            spacing: AppSpacing.lg,
+            children: <Widget>[
+              for (final HoraireFiche h in fiche.horaires)
+                SizedBox(
+                  width: largeurColonne,
+                  child: ligne(partiesHoraire(h).jour, partiesHoraire(h).heure),
+                ),
+            ],
+          )
+        else
+          for (final HoraireFiche h in fiche.horaires)
+            ligne(partiesHoraire(h).jour, partiesHoraire(h).heure),
+        if (fiche.horaires.isNotEmpty) ...<Widget>[
+          Text(
+            noteFuseau(fiche.horaires.first.fuseau),
+            style: violet.applyTo(s.corps),
+          ),
+          if (classe || niveau || presence) Ecart.vMd,
+        ],
+        if (classe)
+          if (fiche.classe case final String c)
+            ligne(k.classe, libre(c), lignes: replie),
+        if (niveau)
+          ligne(
+            k.niveau,
+            fiche.niveau == null ? k.niveauInconnu : libre(fiche.niveau!),
+            lignes: replie,
+          ),
+        if (presence) ligne(k.presence.titre, resumePresence(fiche)),
+      ],
+    );
+    // A partir de trois creneaux, l'horaire passe sur deux colonnes avant
+    // qu'une ligne ne s'efface.
+    final List<bool> colonnes = <bool>[
+      false,
+      if (fiche.horaires.length >= 3) true,
+    ];
+    final List<Widget> mises = <Widget>[
+      for (final bool c in colonnes) lignes(colonnes: c),
+      for (final bool c in colonnes) lignes(replie: 2, colonnes: c),
+      for (final bool c in colonnes) lignes(replie: 1, colonnes: c),
+      for (final bool c in colonnes)
+        lignes(replie: 1, presence: false, colonnes: c),
+      for (final bool c in colonnes)
+        lignes(replie: 1, presence: false, niveau: false, colonnes: c),
+      for (final bool c in colonnes)
+        lignes(presence: false, niveau: false, classe: false, colonnes: c),
+    ];
 
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
@@ -99,19 +171,6 @@ class StoryFiche extends StatelessWidget {
             decoration: violet.decoration(),
             child: Stack(
               children: <Widget>[
-                // La silhouette lointaine, sous le texte, au-dessus du pied.
-                const PositionedDirectional(
-                  start: 0,
-                  end: 0,
-                  bottom:
-                      largeur *
-                      (PiedMedaillon.depassement + PiedMedaillon.bande) /
-                      PiedMedaillon.largeurAffiche,
-                  height: 220,
-                  child: SilhouetteMosquee(
-                    teinte: AppPaletteFiche.silhouetteViolet,
-                  ),
-                ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
@@ -134,7 +193,7 @@ class StoryFiche extends StatelessWidget {
                                 fond: FondLogo.violet,
                               ),
                             ),
-                            Ecart.vXxxl,
+                            Ecart.vXl,
                             // Le portrait dans l'arc du logo, a la fin de la
                             // ligne du prenom (a gauche en arabe).
                             Row(
@@ -152,6 +211,7 @@ class StoryFiche extends StatelessWidget {
                                           violet.applyTo(s.prenomStory),
                                           violet.applyTo(s.situation),
                                           violet.applyTo(s.section),
+                                          violet.applyTo(s.age),
                                         ],
                                       ),
                                       if (age != null)
@@ -178,61 +238,36 @@ class StoryFiche extends StatelessWidget {
                               ],
                             ),
                             Ecart.vLg,
-                            Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: BandeSituation(
-                                texte: libelleSituation(fiche.situation),
-                                style: s.situation,
-                              ),
-                            ),
-                            if (precision != null) ...<Widget>[
-                              Ecart.vMd,
-                              Text(precision, style: violet.applyTo(s.corps)),
-                            ],
-                            Ecart.vXxl,
-                            Expanded(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: AlignmentDirectional.topStart,
-                                child: SizedBox(
-                                  width: largeur - 2 * AppSpacing.xxl,
-                                  child: Column(
-                                    key: cleLignes,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      for (final HoraireFiche h
-                                          in fiche.horaires)
-                                        ligne(
-                                          partiesHoraire(h).jour,
-                                          partiesHoraire(h).heure,
-                                        ),
-                                      if (fiche
-                                          .horaires
-                                          .isNotEmpty) ...<Widget>[
-                                        Text(
-                                          noteFuseau(
-                                            fiche.horaires.first.fuseau,
-                                          ),
-                                          style: violet.applyTo(s.corps),
-                                        ),
-                                        Ecart.vMd,
-                                      ],
-                                      if (fiche.classe case final String c)
-                                        ligne(k.classe, libre(c)),
-                                      ligne(
-                                        k.niveau,
-                                        fiche.niveau == null
-                                            ? k.niveauInconnu
-                                            : libre(fiche.niveau!),
-                                      ),
-                                      ligne(
-                                        k.presence.titre,
-                                        resumePresence(fiche),
-                                      ),
-                                    ],
-                                  ),
+                            // La precision a cote de la bande, sur la meme
+                            // ligne (dessous si elle n'y tient pas).
+                            Wrap(
+                              spacing: AppSpacing.lg,
+                              runSpacing: AppSpacing.md,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: <Widget>[
+                                BandeSituation(
+                                  texte: libelleSituation(fiche.situation),
+                                  style: s.situation,
                                 ),
+                                if (precision != null)
+                                  Text(
+                                    precision,
+                                    style: violet.applyTo(s.corps),
+                                  ),
+                              ],
+                            ),
+                            Ecart.vLg,
+                            // Aucune reduction : la premiere mise en page qui
+                            // tient, de la plus complete a la plus courte.
+                            Expanded(
+                              child: PremierQuiTient(
+                                children: <Widget>[
+                                  for (int i = 0; i < mises.length; i++)
+                                    KeyedSubtree(
+                                      key: ValueKey<int>(i),
+                                      child: mises[i],
+                                    ),
+                                ],
                               ),
                             ),
                             BilletQr(

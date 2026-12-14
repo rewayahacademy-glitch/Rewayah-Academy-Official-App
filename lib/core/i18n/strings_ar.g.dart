@@ -31136,7 +31136,7 @@ class _Traductions$fichePartage$feuille$presence$ar extends Traductions$fichePar
 	// Translations
 	@override String get titre => 'الحضور';
 	@override String resume({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(suivies,
-		zero: '⁨${suivies}⁩ حصة من ⁨${total}⁩',
+		zero: 'لم تُحضَر أي حصة من ⁨${total}⁩',
 		one: 'حصة واحدة من ⁨${total}⁩',
 		two: 'حصتان من ⁨${total}⁩',
 		few: '⁨${suivies}⁩ حصص من ⁨${total}⁩',
@@ -55751,7 +55751,7 @@ extension on TraductionsAr {
 			'fichePartage.feuille.niveau' => 'المستوى',
 			'fichePartage.feuille.niveauInconnu' => 'لم يُقيَّم بعد',
 			'fichePartage.feuille.presence.titre' => 'الحضور',
-			'fichePartage.feuille.presence.resume' => ({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(suivies, zero: '⁨${suivies}⁩ حصة من ⁨${total}⁩', one: 'حصة واحدة من ⁨${total}⁩', two: 'حصتان من ⁨${total}⁩', few: '⁨${suivies}⁩ حصص من ⁨${total}⁩', many: '⁨${suivies}⁩ حصة من ⁨${total}⁩', other: '⁨${suivies}⁩ حصة من ⁨${total}⁩', ), 
+			'fichePartage.feuille.presence.resume' => ({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(suivies, zero: 'لم تُحضَر أي حصة من ⁨${total}⁩', one: 'حصة واحدة من ⁨${total}⁩', two: 'حصتان من ⁨${total}⁩', few: '⁨${suivies}⁩ حصص من ⁨${total}⁩', many: '⁨${suivies}⁩ حصة من ⁨${total}⁩', other: '⁨${suivies}⁩ حصة من ⁨${total}⁩', ), 
 			'fichePartage.feuille.presence.aucune' => 'لا حصص حتى الآن.',
 			'fichePartage.feuille.presence.seance' => 'الحصة',
 			'fichePartage.feuille.presence.etat' => 'الحضور',

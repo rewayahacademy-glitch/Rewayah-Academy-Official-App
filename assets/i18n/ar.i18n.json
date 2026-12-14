@@ -23471,7 +23471,7 @@
       "presence": {
         "titre": "الحضور",
         "resume(plural, param=suivies)": {
-          "zero": "⁨{suivies}⁩ حصة من ⁨{total}⁩",
+          "zero": "لم تُحضَر أي حصة من ⁨{total}⁩",
           "one": "حصة واحدة من ⁨{total}⁩",
           "two": "حصتان من ⁨{total}⁩",
           "few": "⁨{suivies}⁩ حصص من ⁨{total}⁩",

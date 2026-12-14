@@ -12,9 +12,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/fiche_partage/fiche_partage.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/features/fiche_partage/decor_fiche.dart'
+    show PiedMedaillon;
 import 'package:rewayah_academy/features/fiche_partage/feuille_fiche.dart';
+import 'package:rewayah_academy/features/fiche_partage/story_fiche.dart';
 import 'package:rewayah_academy/features/fiche_partage/textes_fiche.dart'
-    show resumePresence;
+    show partiesHoraire, resumePresence;
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import 'fiche_partage_test.dart'
@@ -104,6 +107,18 @@ final Uint8List _png1x1 = Uint8List.fromList(<int>[
   0x82,
 ]);
 
+/// L'echelle d'une transformation dans le plan (la plus petite des deux
+/// echelles x et y) : `getMaxScaleOnAxis` compte l'axe z, qui reste a 1 sous
+/// une reduction (verificateur, 14/12).
+double _echelleXY(Matrix4 m) {
+  final double sx = Offset(m.entry(0, 0), m.entry(1, 0)).distance;
+  final double sy = Offset(m.entry(0, 1), m.entry(1, 1)).distance;
+  return sx < sy ? sx : sy;
+}
+
+/// Le texte le plus petit de la derniere mesure.
+String _dernierPlusPetit = '';
+
 /// Le nombre de seances listees sur la feuille montee (0 sans tableau).
 int _seancesListees(WidgetTester tester) {
   final Finder table = find.descendant(
@@ -115,23 +130,36 @@ int _seancesListees(WidgetTester tester) {
 }
 
 /// La plus petite taille de texte rendue sous [racine] (echelle comprise).
-double _plusPetiteTaille(WidgetTester tester, Finder racine) {
-  final RenderBox feuille = tester.renderObject<RenderBox>(
-    find.byType(FeuilleFiche),
-  );
+double _plusPetiteTaille(
+  WidgetTester tester,
+  Finder racine, {
+  Type image = FeuilleFiche,
+  Finder? sauf,
+}) {
+  final RenderBox feuille = tester.renderObject<RenderBox>(find.byType(image));
+  final Set<Element> exclus = sauf == null
+      ? <Element>{}
+      : find
+            .descendant(of: sauf, matching: find.byType(RichText))
+            .evaluate()
+            .toSet();
   double plusPetit = double.infinity;
   for (final Element el
       in find
           .descendant(of: racine, matching: find.byType(RichText))
           .evaluate()) {
+    if (exclus.contains(el)) continue;
     final RenderParagraph rp = el.renderObject! as RenderParagraph;
-    final double echelle = rp.getTransformTo(feuille).getMaxScaleOnAxis();
+    final double echelle = _echelleXY(rp.getTransformTo(feuille));
     void visite(InlineSpan span, double? taille) {
       final double? propre = span.style?.fontSize ?? taille;
       if (span is TextSpan) {
         if ((span.text ?? '').trim().isNotEmpty && propre != null) {
           final double rendu = rp.textScaler.scale(propre) * echelle;
-          if (rendu < plusPetit) plusPetit = rendu;
+          if (rendu < plusPetit) {
+            plusPetit = rendu;
+            _dernierPlusPetit = span.text!;
+          }
         }
         for (final InlineSpan enfant in span.children ?? const <InlineSpan>[]) {
           visite(enfant, propre);
@@ -214,9 +242,7 @@ void main() {
                   )
                   .evaluate()) {
             final RenderParagraph rp = el.renderObject! as RenderParagraph;
-            final double echelle = rp
-                .getTransformTo(feuille)
-                .getMaxScaleOnAxis();
+            final double echelle = _echelleXY(rp.getTransformTo(feuille));
             void visite(InlineSpan span, double? taille) {
               final double? propre = span.style?.fontSize ?? taille;
               if (span is TextSpan) {
@@ -359,5 +385,101 @@ void main() {
         );
       }
     });
+  });
+
+  // Verificateur, 14/12 : la story n'est jamais reduite non plus ; aucun
+  // texte sous 24 pixels sur la story exportee de 1080 de large, soit 8
+  // points logiques sur sa largeur de 360 (export a 3). Elle efface des
+  // lignes, jamais la taille.
+  group('Story : aucun texte sous 24 pixels a 1080 (14/12)', () {
+    setUpAll(chargerPolicesDuDepot);
+
+    final Map<String, FichePartage Function(bool arabe)> cas =
+        <String, FichePartage Function(bool arabe)>{
+          'ordinaire': (_) => fichePour(PhaseEleve.enClasse),
+          'noms longs': (bool arabe) => fichePour(
+            PhaseEleve.enClasse,
+            prenom: arabe ? prenomLongArabe : prenomLong,
+            libelleClasse: classeLongue,
+            niveau: niveauLong,
+            genre: 'male',
+          ),
+          'pire cas': (bool arabe) => pireCas(arabe: arabe),
+        };
+    for (final AppLocale langue in <AppLocale>[
+      AppLocale.fr,
+      AppLocale.en,
+      AppLocale.ar,
+    ]) {
+      for (final MapEntry<String, FichePartage Function(bool arabe)> e
+          in cas.entries) {
+        testWidgets('${langue.languageCode} : ${e.key}', (
+          WidgetTester tester,
+        ) async {
+          final bool arabe = langue == AppLocale.ar;
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          await monterImage(
+            tester,
+            StoryFiche(fiche: e.value(arabe), lien: lien),
+            const Size(StoryFiche.largeur, StoryFiche.hauteur),
+            sens: arabe ? TextDirection.rtl : TextDirection.ltr,
+          );
+          expect(tester.takeException(), isNull);
+          final RenderPremierQuiTient lignes = tester
+              .renderObject<RenderPremierQuiTient>(
+                find.descendant(
+                  of: find.byType(StoryFiche),
+                  matching: find.byType(PremierQuiTient),
+                ),
+              );
+          expect(lignes.tient, isTrue);
+          // Hors du pire cas, la classe et le niveau restent (un nom long
+          // se replie au plus).
+          if (e.key != 'pire cas') {
+            expect(
+              find.textContaining(
+                e.value(arabe).niveau!.split(' ').first,
+                findRichText: true,
+              ),
+              findsWidgets,
+            );
+          }
+          // L'horaire reste toujours.
+          for (final HoraireFiche h in e.value(arabe).horaires) {
+            expect(
+              find.textContaining(partiesHoraire(h).jour, findRichText: true),
+              findsWidgets,
+            );
+          }
+          final double taille = _plusPetiteTaille(
+            tester,
+            find.byType(StoryFiche),
+            image: StoryFiche,
+            sauf: find.byType(PiedMedaillon),
+          );
+          expect(
+            taille * StoryFiche.echelleExport,
+            greaterThanOrEqualTo(24),
+            reason:
+                '« $_dernierPlusPetit » a ${taille.toStringAsFixed(1)} '
+                'points logiques',
+          );
+          // Le pied de page est celui des affiches, a ses mesures sur 1080 :
+          // la mention legale a 20 pixels (22 en arabe), les comptes a 22 ;
+          // il n'est jamais plus petit que sur une affiche.
+          final double pied = _plusPetiteTaille(
+            tester,
+            find.byType(PiedMedaillon),
+            image: StoryFiche,
+          );
+          expect(
+            pied * StoryFiche.echelleExport,
+            greaterThanOrEqualTo(20),
+            reason: '« $_dernierPlusPetit » dans le pied',
+          );
+        });
+      }
+    }
   });
 }

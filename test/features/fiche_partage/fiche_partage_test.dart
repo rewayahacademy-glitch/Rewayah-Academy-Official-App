@@ -552,6 +552,20 @@ void main() {
       expect(find.text('Présent'), findsNothing);
     });
 
+    test('ar : le resume de la presence, du cas zero au pluriel', () async {
+      await LocaleSettings.setLocale(AppLocale.ar);
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+      final p = t.fichePartage.feuille.presence;
+      // Aucune seance suivie : une phrase, pas « 0 حصة ».
+      expect(
+        p.resume(suivies: 0, total: '8'),
+        'لم تُحضَر أي حصة من \u20688\u2069',
+      );
+      expect(p.resume(suivies: 1, total: '8'), contains('حصة واحدة'));
+      expect(p.resume(suivies: 2, total: '8'), contains('حصتان'));
+      expect(p.resume(suivies: 7, total: '8'), startsWith('\u20687\u2069 حصص'));
+    });
+
     test('un autre fuseau que Riyad : « Heure de Paris »', () {
       final FichePartage f = avec(fuseau: 'Europe/Paris');
       expect(f.horaires.first.fuseau, 'Europe/Paris');
@@ -624,7 +638,10 @@ void main() {
           );
           expect(tester.takeException(), isNull);
           expect(find.text(prenom), findsOneWidget);
-          expect(find.textContaining(niveauLong), findsWidgets);
+          // La story efface des lignes plutot que de reduire le texte ; avec
+          // la police de test (plus large que les vraies), le niveau peut
+          // s'effacer : sa presence se verifie avec les vraies polices
+          // (fiche_partage_taille_test.dart).
         });
       }
     }

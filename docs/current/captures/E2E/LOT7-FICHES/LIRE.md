@@ -17,6 +17,12 @@ Mise en page (coordinateur, 14/12, deuxième passage) : présence et mot de l'en
 
 Micro design (14/12) : le petit arc du logo en trait devant chaque titre de section, un filet neutre très fin entre les lignes des tableaux et entre la carte d'identité et les tableaux. Les en-têtes de tableau en petites capitales n'ont **pas** été faits : `DECISION-ANTI-GENERIQUE-2026-12-03.md` §2 interdit les petites étiquettes en capitales.
 
-Pied de page repris des affiches du 13/12 (bande violet profond, médaillon, réseaux, mention légale) ; silhouette lointaine de mosquée dessinée en code, très fondue, sur les imprimables seulement.
+Pied de page repris des affiches du 13/12 (bande violet profond, médaillon, réseaux, mention légale) ; silhouette lointaine de mosquée dessinée en code, très fondue, sur l'A4 seulement (retirée de la story le 14/12 : la consigne la réserve aux imprimables).
+
+Story (vérificateur, 14/12) : plus aucune réduction d'ensemble. Quand les lignes ne tiennent pas, l'horaire passe sur deux colonnes (à partir de trois créneaux), un nom long se replie (points de suspension), puis la présence, le niveau et la classe s'effacent, dans cet ordre ; l'horaire et son fuseau restent toujours. Mesuré par `fiche_partage_taille_test.dart` : aucun texte sous 24 pixels sur la story exportée de 1080 de large (8 points logiques sur 360), hors pied de page ; le pied, repris des affiches à ses mesures sur 1080, garde sa mention légale à 20 pixels (22 en arabe), jamais moins. Dans le pire cas (prénom de 60 signes, cinq horaires, accès suspendu), seuls l'horaire et son fuseau restent.
+
+Initiales arabes (14/12) : un mot qui commence par l'article « ال » donne la lettre qui le suit (« عبد الرحمن » : « ع‌ر », plus « اع »), dans le composant commun `AvatarTile` ; noms latins inchangés.
+
+Mesure de taille corrigée (vérificateur, 14/12) : l'échelle d'un texte se lit dans le plan (x et y), plus par `getMaxScaleOnAxis`, qui comptait l'axe z (toujours 1). Contre-épreuve faite : une réduction remise sur le milieu de l'A4 et sur les lignes de la story fait échouer 12 tests de l'A4 (jusqu'à 6,3 points) et 9 de la story ; le code est ensuite restauré.
 
 Non prouvé : l'impression réelle sur papier depuis un navigateur et le partage sur téléphone ; à faire par le directeur en production.
