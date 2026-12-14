@@ -1,7 +1,10 @@
 // R49 (RETOURS-TERRAIN-INSCRIPTIONS, 04/12/2026) : l'adulte admis, sans Classe
 // et sans demande, voit « Choisir un creneau » a son Accueil ; le bouton mene
-// a son parcours (`Routes.parcoursPour(soi)`). Avant, l'ecran disait seulement
-// « Aucune classe pour le moment », sans chemin vers la vitrine.
+// a son parcours. Avant, l'ecran disait seulement « Aucune classe pour le
+// moment », sans chemin vers la vitrine.
+// ADULTE-FICHE (14/12/2026) : son parcours est `Routes.eleveAdulteParcours`
+// (dans `/eleve`, ouvert au role `student`) ; a l'etape « Parcours a
+// personnaliser », la carte « Personnaliser le parcours » y mene aussi.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -43,16 +46,19 @@ class _Adulte extends SessionControleur {
   );
 }
 
-ParcoursApprenant _parcours({String eleveId = _soi, DateTime? fait}) =>
-    ParcoursApprenant(
-      eleveId: eleveId,
-      prenom: 'Mamadou',
-      diagnostic: StatutDiagnostic.aPlanifier,
-      cohorteCode: 'adulte_18_plus',
-      langueCode: 'poular',
-      onboardingFaitLe: fait ?? DateTime.utc(2026, 12, 1),
-      fuseauFoyer: 'Europe/Paris',
-    );
+ParcoursApprenant _parcours({
+  String eleveId = _soi,
+  DateTime? fait,
+  bool ficheTerminee = true,
+}) => ParcoursApprenant(
+  eleveId: eleveId,
+  prenom: 'Mamadou',
+  diagnostic: StatutDiagnostic.aPlanifier,
+  cohorteCode: 'adulte_18_plus',
+  langueCode: ficheTerminee ? 'poular' : null,
+  onboardingFaitLe: ficheTerminee ? fait ?? DateTime.utc(2026, 12, 1) : null,
+  fuseauFoyer: 'Europe/Paris',
+);
 
 Future<void> _monter(
   WidgetTester tester, {
@@ -63,13 +69,12 @@ Future<void> _monter(
     routes: <RouteBase>[
       GoRoute(
         path: '/',
-        builder: (BuildContext _, GoRouterState _) =>
-            const AccueilAdultePage(),
+        builder: (BuildContext _, GoRouterState _) => const AccueilAdultePage(),
       ),
       GoRoute(
-        path: '${Routes.tuteurParcours}/:id',
-        builder: (BuildContext _, GoRouterState etat) =>
-            Text('parcours ${etat.pathParameters['id']}'),
+        path: Routes.eleveAdulteParcours,
+        builder: (BuildContext _, GoRouterState _) =>
+            const Text('mon parcours'),
       ),
     ],
   );
@@ -109,7 +114,56 @@ void main() {
     await tester.ensureVisible(find.byKey(CarteChoisirClasse.boutonKey));
     await tester.tap(find.byKey(CarteChoisirClasse.boutonKey));
     await tester.pumpAndSettle();
-    expect(find.text('parcours $_soi'), findsOneWidget);
+    expect(find.text('mon parcours'), findsOneWidget);
+  });
+
+  testWidgets(
+    'fiche non terminee : « Personnaliser le parcours » mene a son parcours',
+    (WidgetTester tester) async {
+      await _monter(
+        tester,
+        parcours: <ParcoursApprenant>[_parcours(ficheTerminee: false)],
+      );
+      expect(find.byType(CartePersonnaliserAdulte), findsOneWidget);
+      expect(find.byType(CarteChoisirClasse), findsNothing);
+      expect(find.byKey(SansClasseAdulte.aucuneClasseKey), findsNothing);
+      expect(find.text(t.parcours.etatAPersonnaliser), findsOneWidget);
+      expect(find.text(t.parcours.etatAPersonnaliserDetailSoi), findsOneWidget);
+      // Jamais son prenom a la troisieme personne.
+      expect(
+        find.descendant(
+          of: find.byKey(CartePersonnaliserAdulte.carteKey),
+          matching: find.textContaining('Mamadou'),
+        ),
+        findsNothing,
+      );
+      await tester.ensureVisible(
+        find.byKey(CartePersonnaliserAdulte.boutonKey),
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(CartePersonnaliserAdulte.boutonKey),
+          matching: find.text(t.parcours.commencer),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(CartePersonnaliserAdulte.boutonKey));
+      await tester.pumpAndSettle();
+      expect(find.text('mon parcours'), findsOneWidget);
+    },
+  );
+
+  testWidgets('la fiche d un autre membre du foyer ne compte pas', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      parcours: <ParcoursApprenant>[
+        _parcours(eleveId: 'autre', ficheTerminee: false),
+      ],
+    );
+    expect(find.byType(CartePersonnaliserAdulte), findsNothing);
+    expect(find.byKey(SansClasseAdulte.aucuneClasseKey), findsOneWidget);
   });
 
   testWidgets('le parcours d un autre membre du foyer ne compte pas', (
@@ -154,9 +208,8 @@ void main() {
                 (Ref _) async => <ParcoursApprenant>[_parcours()],
               ),
               suivisAttenteProvider.overrideWith(
-                (Ref _) => Stream<List<SuiviAttente>>.value(
-                  const <SuiviAttente>[],
-                ),
+                (Ref _) =>
+                    Stream<List<SuiviAttente>>.value(const <SuiviAttente>[]),
               ),
             ],
           ),

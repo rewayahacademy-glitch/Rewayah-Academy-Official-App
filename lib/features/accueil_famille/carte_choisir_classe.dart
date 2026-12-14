@@ -113,9 +113,15 @@ class CarteChoisirClasse extends ConsumerWidget {
             // Entrer dans le parcours depuis l'Accueil ; a l'interieur, plus
             // aucune navigation ne remplace la pile.
             // NAV-FAMILLE-ENSEIGNANT : empile ; le retour rend l'Accueil.
+            // ADULTE-FICHE : l'adulte, pour lui-meme, reste dans son espace
+            // d'eleve (`/eleve/adulte/parcours`, la meme page) : l'adresse du
+            // tuteur est refusee au role `student`.
             onPress: () => unawaited(
-              GoRouter.of(context)
-                  .push<void>(Routes.parcoursPour(apprenant.eleveId)),
+              GoRouter.of(context).push<void>(
+                soi
+                    ? Routes.eleveAdulteParcours
+                    : Routes.parcoursPour(apprenant.eleveId),
+              ),
             ),
           ),
         ],

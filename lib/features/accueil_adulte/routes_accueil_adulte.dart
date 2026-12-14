@@ -26,6 +26,7 @@ import '../attente_classe/suivi_attente_page.dart';
 import '../foyer/nos_prix_page.dart';
 import '../foyer/routes_n2_foyer_adulte.dart' show RoutesN2;
 import '../mon_espace_adulte/mes_finances_page.dart';
+import '../parcours_offres/parcours_offres_page.dart';
 import '../suivi_famille/suivi_famille_page.dart';
 import '../tc_mes_groupes/routes_tc_a.dart' show preparerSalleEleve;
 import 'accueil_adulte_page.dart';
@@ -82,6 +83,23 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
               retour: cheminRetourValide(etat.uri.queryParameters['retour']),
             ),
           ),
+    ),
+  ),
+  // ADULTE-FICHE : son propre parcours, la page du parcours de la famille
+  // (`ParcoursOffresPage`), pour lui-meme. `/tuteur/parcours/<id>` est hors
+  // du prefixe du role `student` : sans cette entree, l'eleve adulte
+  // autonome n'avait aucun chemin vers sa fiche.
+  GoRouteSure(
+    path: Routes.eleveAdulteParcours,
+    builder: (BuildContext contexte, GoRouterState _) => Consumer(
+      builder: (BuildContext _, WidgetRef ref, Widget? _) => ParcoursOffresPage(
+        eleveId:
+            ref.watch(
+              sessionProvider.select((SessionState s) => s.profileId),
+            ) ??
+            '',
+        soi: true,
+      ),
     ),
   ),
   GoRouteSure(

@@ -716,6 +716,16 @@ Map<String, dynamic> _parametresAffichables(Map<dynamic, dynamic> bruts) {
     } else if (cle == 'reponse' && (brut == 'acceptee' || brut == 'refusee')) {
       // CY-S1 : la reponse de la famille a un autre creneau, un mot ferme.
       valeurs[cle] = brut;
+    } else if (cle == 'manques' && brut is List) {
+      // ADULTE-FICHE (14/12/2026) : ce qui manque au dossier, dans la relance
+      // `famille_manques` (MANQUES-GESTES). Des mots fermes (`photo`,
+      // `dossier`), jamais un texte du serveur. Avant, la liste etait ecartee
+      // ici et la phrase retombait toujours sur celle d'un evenement inconnu.
+      final List<String> manques = <String>[
+        for (final Object? m in brut)
+          if (m == 'photo' || m == 'dossier') m! as String,
+      ];
+      if (manques.isNotEmpty) valeurs[cle] = List<String>.unmodifiable(manques);
     } else if (cle == 'creneau') {
       // CY-S1 : l'autre creneau propose a la famille, des nombres seulement.
       final Map<String, List<int>>? creneau = _creneauAffichable(brut);
