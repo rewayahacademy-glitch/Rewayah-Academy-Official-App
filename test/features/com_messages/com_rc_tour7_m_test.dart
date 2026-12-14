@@ -376,6 +376,23 @@ void main() {
       await monter(tester, 'Sayyida Mariam');
       expect(find.text('SM'), findsOneWidget);
     });
+
+    // LOT 7 (14/12) : l'article « ال » ne donne pas l'initiale ; la lettre
+    // qui le suit, si.
+    testWidgets('sans l alif de l article « ال »', (WidgetTester tester) async {
+      await monter(tester, 'عبد الرحمن محمد');
+      expect(find.text('ع\u200Cر'), findsOneWidget);
+      expect(find.text('ع\u200Cا'), findsNothing);
+      await monter(tester, 'الرحمن');
+      expect(find.text('ر'), findsOneWidget);
+    });
+
+    testWidgets('un nom latin qui commence par « Al » est inchange', (
+      WidgetTester tester,
+    ) async {
+      await monter(tester, 'Alimou Diallo');
+      expect(find.text('AD'), findsOneWidget);
+    });
   });
 
   group('ar : les guillemets se lisent tournes vers l exterieur', () {

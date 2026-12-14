@@ -205,6 +205,8 @@ const Map<String, int> _domaines = <String, int>{
   'absencePeriode': 50,
   // ALERTES-SERVEUR (11/12/2026) : les alertes du serveur a la direction.
   'alertesServeur': 4,
+  // LOT 7 (13/12/2026) : les fiches imprimables et la story.
+  'fichePartage': 50,
 };
 
 /// Les domaines francais venus de ccr sans tranche arabe (reunion du 10/10) ;

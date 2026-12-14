@@ -269,10 +269,10 @@ class _Initiales extends StatelessWidget {
       return '';
     }
     if (mots.length == 1) {
-      return mots.first.characters.first.toUpperCase();
+      return _initiale(mots.first).toUpperCase();
     }
-    final String premiere = mots.first.characters.first;
-    final String seconde = mots[1].characters.first;
+    final String premiere = _initiale(mots.first);
+    final String seconde = _initiale(mots[1]);
     // L'arabe lie ses lettres : deux initiales accolees formeraient un mot
     // (« سيدة مريم » donnait « سم », « poison »). L'antiliant (U+200C) les
     // garde isolees, lues comme deux initiales (COM-RC tour 7).
@@ -283,6 +283,18 @@ class _Initiales extends StatelessWidget {
   }
 
   static final RegExp _arabe = RegExp(r'[\u0600-\u06FF\u0750-\u077F]');
+
+  /// La lettre d'initiale d'un mot : en arabe, un mot qui commence par
+  /// l'article « ال » donne sa lettre apres l'article (« الرحمن » donne
+  /// « ر », pas l'alif de l'article ; LOT 7, 14/12). Les noms latins sont
+  /// inchanges.
+  static String _initiale(String mot) {
+    final Characters lettres = mot.characters;
+    if (mot.startsWith('\u0627\u0644') && lettres.length > 2) {
+      return lettres.elementAt(2);
+    }
+    return lettres.first;
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -149,6 +149,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$pointSeance$en pointSeance = _Traductions$pointSeance$en._(_root);
 	@override late final _Traductions$historiqueSeances$en historiqueSeances = _Traductions$historiqueSeances$en._(_root);
 	@override late final _Traductions$alertesServeur$en alertesServeur = _Traductions$alertesServeur$en._(_root);
+	@override late final _Traductions$fichePartage$en fichePartage = _Traductions$fichePartage$en._(_root);
 }
 
 // Path: commun
@@ -3207,6 +3208,27 @@ class _Traductions$alertesServeur$en extends Traductions$alertesServeur$fr {
 
 	// Translations
 	@override late final _Traductions$alertesServeur$notifications$en notifications = _Traductions$alertesServeur$notifications$en._(_root);
+}
+
+// Path: fichePartage
+class _Traductions$fichePartage$en extends Traductions$fichePartage$fr {
+	_Traductions$fichePartage$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Sheet to share';
+	@override String get lienDossier => 'Print or share the sheet';
+	@override String get contenu => 'The sheet shows the first name, age, situation, schedule, level, attendance and, on the A4 sheet only, this month\'s payment in one word. No surname, no contact details, no amount.';
+	@override String get contenuStory => 'The story says nothing about payment.';
+	@override String apercu({required Object dePrenom}) => 'Preview of ${dePrenom}\'s sheet';
+	@override late final _Traductions$fichePartage$formats$en formats = _Traductions$fichePartage$formats$en._(_root);
+	@override late final _Traductions$fichePartage$actions$en actions = _Traductions$fichePartage$actions$en._(_root);
+	@override late final _Traductions$fichePartage$fait$en fait = _Traductions$fichePartage$fait$en._(_root);
+	@override late final _Traductions$fichePartage$echec$en echec = _Traductions$fichePartage$echec$en._(_root);
+	@override late final _Traductions$fichePartage$refus$en refus = _Traductions$fichePartage$refus$en._(_root);
+	@override String get sansDonnees => 'the student\'s sheet';
+	@override late final _Traductions$fichePartage$feuille$en feuille = _Traductions$fichePartage$feuille$en._(_root);
 }
 
 // Path: commun.langue
@@ -16315,6 +16337,95 @@ class _Traductions$alertesServeur$notifications$en extends Traductions$alertesSe
 	@override String versementManquantPlusieurs({required Object nombre, required Object mois}) => 'No transfer is recorded for ${nombre} teachers for last month\'s pay (${mois}): pay is sent by the 5th at the latest.';
 	@override String get remboursementDu => 'A first month paid for a time slot request is to be refunded: confirm the refund in Finance.';
 	@override String get remboursementDuDelai => 'No class was found in time for a time slot request: the first month paid is to be refunded. Confirm the refund in Finance.';
+}
+
+// Path: fichePartage.formats
+class _Traductions$fichePartage$formats$en extends Traductions$fichePartage$formats$fr {
+	_Traductions$fichePartage$formats$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get a4 => 'A4 sheet';
+	@override String get story => 'Story';
+}
+
+// Path: fichePartage.actions
+class _Traductions$fichePartage$actions$en extends Traductions$fichePartage$actions$fr {
+	_Traductions$fichePartage$actions$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get imprimer => 'Print';
+	@override String get enregistrer => 'Save the image';
+	@override String get partager => 'Share';
+}
+
+// Path: fichePartage.fait
+class _Traductions$fichePartage$fait$en extends Traductions$fichePartage$fait$fr {
+	_Traductions$fichePartage$fait$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get impression => 'The browser\'s print window is open.';
+	@override String get enregistrement => 'Sheet image saved.';
+	@override String get partage => 'Story sent.';
+}
+
+// Path: fichePartage.echec
+class _Traductions$fichePartage$echec$en extends Traductions$fichePartage$echec$fr {
+	_Traductions$fichePartage$echec$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get rendu => 'The sheet could not be drawn. Reload the page to try again.';
+	@override String get impression => 'The browser did not open printing. Save the image, then print it.';
+	@override String get enregistrement => 'The image was not saved. Try again.';
+	@override String get partage => 'Sharing did not go through. Save the image, then send it.';
+}
+
+// Path: fichePartage.refus
+class _Traductions$fichePartage$refus$en extends Traductions$fichePartage$refus$fr {
+	_Traductions$fichePartage$refus$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get partiTitre => 'No sheet after leaving';
+	@override String parti({required Object prenom}) => '${prenom} has left the academy: the sheet is no longer shared.';
+	@override String get masqueTitre => 'First name not readable';
+	@override String get masque => 'Your rights do not show the first name: no sheet can be made.';
+	@override String get inconnueTitre => 'Situation unknown';
+	@override String get inconnue => 'This student\'s situation could not be read. Reload the page.';
+	@override String get retour => 'Back to the file';
+}
+
+// Path: fichePartage.feuille
+class _Traductions$fichePartage$feuille$en extends Traductions$fichePartage$feuille$fr {
+	_Traductions$fichePartage$feuille$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get entete => 'Student sheet';
+	@override String situationAu({required Object date}) => 'Situation on ${date}';
+	@override String date({required Object jour, required Object mois, required Object annee}) => '${jour} ${mois} ${annee}';
+	@override String dateSeance({required Object jour, required Object numero, required Object mois}) => '${jour} ${numero} ${mois}';
+	@override String age({required Object n}) => '${n} years old';
+	@override late final _Traductions$fichePartage$feuille$situations$en situations = _Traductions$fichePartage$feuille$situations$en._(_root);
+	@override late final _Traductions$fichePartage$feuille$precisions$en precisions = _Traductions$fichePartage$feuille$precisions$en._(_root);
+	@override late final _Traductions$fichePartage$feuille$horaire$en horaire = _Traductions$fichePartage$feuille$horaire$en._(_root);
+	@override String get classe => 'Class';
+	@override String get niveau => 'Level';
+	@override String get niveauInconnu => 'Not assessed yet';
+	@override late final _Traductions$fichePartage$feuille$presence$en presence = _Traductions$fichePartage$feuille$presence$en._(_root);
+	@override late final _Traductions$fichePartage$feuille$paiement$en paiement = _Traductions$fichePartage$feuille$paiement$en._(_root);
+	@override String get mot => 'A word from the teacher';
+	@override late final _Traductions$fichePartage$feuille$billet$en billet = _Traductions$fichePartage$feuille$billet$en._(_root);
+	@override String get mention => 'REWAYAH ACADEMY LTD, an institution registered in the United Kingdom, No. 16624644';
 }
 
 // Path: commun.etats.recharge1
@@ -29839,6 +29950,96 @@ class _Traductions$nosEnseignants$fiche$lectureValeurs$en extends Traductions$no
 	@override String get lecture_sans_regles_tajwid => 'Reads without applying the tajwid rules';
 	@override String get tajwid_applique => 'Applies the tajwid rules';
 	@override String get tajwid_enseigne => 'Applies tajwid and can teach it';
+}
+
+// Path: fichePartage.feuille.situations
+class _Traductions$fichePartage$feuille$situations$en extends Traductions$fichePartage$feuille$situations$fr {
+	_Traductions$fichePartage$feuille$situations$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get enClasse => 'In class';
+	@override String get sansClasse => 'Enrolment accepted';
+	@override String get enPause => 'On a break';
+	@override String get suspendu => 'Access suspended';
+}
+
+// Path: fichePartage.feuille.precisions
+class _Traductions$fichePartage$feuille$precisions$en extends Traductions$fichePartage$feuille$precisions$fr {
+	_Traductions$fichePartage$feuille$precisions$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get sansClasse => 'Waiting for a place in a class.';
+	@override String get enPause => 'Sessions are on a break.';
+	@override String get suspendu => 'Place kept.';
+}
+
+// Path: fichePartage.feuille.horaire
+class _Traductions$fichePartage$feuille$horaire$en extends Traductions$fichePartage$feuille$horaire$fr {
+	_Traductions$fichePartage$feuille$horaire$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Schedule';
+	@override String get jour => 'Day';
+	@override String get heure => 'Time';
+	@override String get aucun => 'The schedule comes with the class.';
+	@override String fuseau({required Object deVille}) => '${deVille} time';
+}
+
+// Path: fichePartage.feuille.presence
+class _Traductions$fichePartage$feuille$presence$en extends Traductions$fichePartage$feuille$presence$fr {
+	_Traductions$fichePartage$feuille$presence$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Attendance';
+	@override String resume({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(suivies,
+		one: '${suivies} session attended out of ${total}',
+		other: '${suivies} sessions attended out of ${total}',
+	);
+	@override String get aucune => 'No session yet.';
+	@override String get seance => 'Session';
+	@override String get etat => 'Attendance';
+	@override String get presentMasculin => 'Present';
+	@override String get presentFeminin => 'Present';
+	@override String get presentNeutre => 'Present';
+	@override String get enRetardMasculin => 'Late';
+	@override String get enRetardFeminin => 'Late';
+	@override String get enRetardNeutre => 'Late';
+	@override String get absentMasculin => 'Absent';
+	@override String get absentFeminin => 'Absent';
+	@override String get absentNeutre => 'Absent';
+	@override String get excusee => 'Excused absence';
+}
+
+// Path: fichePartage.feuille.paiement
+class _Traductions$fichePartage$feuille$paiement$en extends Traductions$fichePartage$feuille$paiement$fr {
+	_Traductions$fichePartage$feuille$paiement$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'This month\'s payment';
+	@override String get regle => 'Paid';
+	@override String get aRegler => 'Due';
+	@override String get enRetard => 'Overdue';
+}
+
+// Path: fichePartage.feuille.billet
+class _Traductions$fichePartage$feuille$billet$en extends Traductions$fichePartage$feuille$billet$fr {
+	_Traductions$fichePartage$feuille$billet$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Rewayah Academy';
+	@override String get phrase => 'Scan to find the academy.';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -54308,6 +54509,74 @@ extension on TraductionsEn {
 			'alertesServeur.notifications.versementManquantPlusieurs' => ({required Object nombre, required Object mois}) => 'No transfer is recorded for ${nombre} teachers for last month\'s pay (${mois}): pay is sent by the 5th at the latest.',
 			'alertesServeur.notifications.remboursementDu' => 'A first month paid for a time slot request is to be refunded: confirm the refund in Finance.',
 			'alertesServeur.notifications.remboursementDuDelai' => 'No class was found in time for a time slot request: the first month paid is to be refunded. Confirm the refund in Finance.',
+			'fichePartage.titre' => 'Sheet to share',
+			'fichePartage.lienDossier' => 'Print or share the sheet',
+			'fichePartage.contenu' => 'The sheet shows the first name, age, situation, schedule, level, attendance and, on the A4 sheet only, this month\'s payment in one word. No surname, no contact details, no amount.',
+			'fichePartage.contenuStory' => 'The story says nothing about payment.',
+			'fichePartage.apercu' => ({required Object dePrenom}) => 'Preview of ${dePrenom}\'s sheet',
+			'fichePartage.formats.a4' => 'A4 sheet',
+			'fichePartage.formats.story' => 'Story',
+			'fichePartage.actions.imprimer' => 'Print',
+			'fichePartage.actions.enregistrer' => 'Save the image',
+			'fichePartage.actions.partager' => 'Share',
+			'fichePartage.fait.impression' => 'The browser\'s print window is open.',
+			'fichePartage.fait.enregistrement' => 'Sheet image saved.',
+			'fichePartage.fait.partage' => 'Story sent.',
+			'fichePartage.echec.rendu' => 'The sheet could not be drawn. Reload the page to try again.',
+			'fichePartage.echec.impression' => 'The browser did not open printing. Save the image, then print it.',
+			'fichePartage.echec.enregistrement' => 'The image was not saved. Try again.',
+			'fichePartage.echec.partage' => 'Sharing did not go through. Save the image, then send it.',
+			'fichePartage.refus.partiTitre' => 'No sheet after leaving',
+			'fichePartage.refus.parti' => ({required Object prenom}) => '${prenom} has left the academy: the sheet is no longer shared.',
+			'fichePartage.refus.masqueTitre' => 'First name not readable',
+			'fichePartage.refus.masque' => 'Your rights do not show the first name: no sheet can be made.',
+			'fichePartage.refus.inconnueTitre' => 'Situation unknown',
+			'fichePartage.refus.inconnue' => 'This student\'s situation could not be read. Reload the page.',
+			'fichePartage.refus.retour' => 'Back to the file',
+			'fichePartage.sansDonnees' => 'the student\'s sheet',
+			'fichePartage.feuille.entete' => 'Student sheet',
+			'fichePartage.feuille.situationAu' => ({required Object date}) => 'Situation on ${date}',
+			'fichePartage.feuille.date' => ({required Object jour, required Object mois, required Object annee}) => '${jour} ${mois} ${annee}',
+			'fichePartage.feuille.dateSeance' => ({required Object jour, required Object numero, required Object mois}) => '${jour} ${numero} ${mois}',
+			'fichePartage.feuille.age' => ({required Object n}) => '${n} years old',
+			'fichePartage.feuille.situations.enClasse' => 'In class',
+			'fichePartage.feuille.situations.sansClasse' => 'Enrolment accepted',
+			'fichePartage.feuille.situations.enPause' => 'On a break',
+			'fichePartage.feuille.situations.suspendu' => 'Access suspended',
+			'fichePartage.feuille.precisions.sansClasse' => 'Waiting for a place in a class.',
+			'fichePartage.feuille.precisions.enPause' => 'Sessions are on a break.',
+			'fichePartage.feuille.precisions.suspendu' => 'Place kept.',
+			'fichePartage.feuille.horaire.titre' => 'Schedule',
+			'fichePartage.feuille.horaire.jour' => 'Day',
+			'fichePartage.feuille.horaire.heure' => 'Time',
+			'fichePartage.feuille.horaire.aucun' => 'The schedule comes with the class.',
+			'fichePartage.feuille.horaire.fuseau' => ({required Object deVille}) => '${deVille} time',
+			'fichePartage.feuille.classe' => 'Class',
+			'fichePartage.feuille.niveau' => 'Level',
+			'fichePartage.feuille.niveauInconnu' => 'Not assessed yet',
+			'fichePartage.feuille.presence.titre' => 'Attendance',
+			'fichePartage.feuille.presence.resume' => ({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(suivies, one: '${suivies} session attended out of ${total}', other: '${suivies} sessions attended out of ${total}', ), 
+			'fichePartage.feuille.presence.aucune' => 'No session yet.',
+			'fichePartage.feuille.presence.seance' => 'Session',
+			'fichePartage.feuille.presence.etat' => 'Attendance',
+			'fichePartage.feuille.presence.presentMasculin' => 'Present',
+			'fichePartage.feuille.presence.presentFeminin' => 'Present',
+			'fichePartage.feuille.presence.presentNeutre' => 'Present',
+			'fichePartage.feuille.presence.enRetardMasculin' => 'Late',
+			'fichePartage.feuille.presence.enRetardFeminin' => 'Late',
+			'fichePartage.feuille.presence.enRetardNeutre' => 'Late',
+			'fichePartage.feuille.presence.absentMasculin' => 'Absent',
+			'fichePartage.feuille.presence.absentFeminin' => 'Absent',
+			'fichePartage.feuille.presence.absentNeutre' => 'Absent',
+			'fichePartage.feuille.presence.excusee' => 'Excused absence',
+			'fichePartage.feuille.paiement.titre' => 'This month\'s payment',
+			'fichePartage.feuille.paiement.regle' => 'Paid',
+			'fichePartage.feuille.paiement.aRegler' => 'Due',
+			'fichePartage.feuille.paiement.enRetard' => 'Overdue',
+			'fichePartage.feuille.mot' => 'A word from the teacher',
+			'fichePartage.feuille.billet.titre' => 'Rewayah Academy',
+			'fichePartage.feuille.billet.phrase' => 'Scan to find the academy.',
+			'fichePartage.feuille.mention' => 'REWAYAH ACADEMY LTD, an institution registered in the United Kingdom, No. 16624644',
 			_ => null,
 		};
 	}
