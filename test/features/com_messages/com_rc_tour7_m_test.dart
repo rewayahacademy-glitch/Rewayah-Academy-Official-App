@@ -34,7 +34,14 @@ import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart'
 import 'package:rewayah_academy/features/com_studio/port_activite_studio.dart';
 import 'package:rewayah_academy/features/com_studio/port_studio.dart';
 
-import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
+import '../../capture/outil_capture.dart'
+    show
+        capturer,
+        chargerPolicesDuDepot,
+        fixerVueCapture,
+        hoteCapture,
+        sautSansCapture,
+        stabiliser;
 import '../../support/demo/communications/com_annonces_demo.dart';
 import '../../support/demo/communications/com_communaute_demo.dart';
 import '../../support/demo/communications/com_messages_demo.dart';
@@ -387,11 +394,80 @@ void main() {
       expect(find.text('ر'), findsOneWidget);
     });
 
+    // LOT 7 suite (14/12) : un prenom qui commence par « ال » sans que ce
+    // soit l'article garde son alif (Ilyas, Ilham), seul ou en seconde place.
+    testWidgets('« الياس » (Ilyas) et « الهام » (Ilham) gardent leur alif', (
+      WidgetTester tester,
+    ) async {
+      await monter(tester, 'الياس');
+      expect(find.text('ا'), findsOneWidget);
+      expect(find.text('ي'), findsNothing);
+      await monter(tester, 'الهام');
+      expect(find.text('ا'), findsOneWidget);
+      expect(find.text('ه'), findsNothing);
+      await monter(tester, 'الْهَام');
+      expect(find.text('ا'), findsOneWidget);
+      await monter(tester, 'محمد الياس');
+      expect(find.text('م\u200Cا'), findsOneWidget);
+      await monter(tester, 'الهام سعيد');
+      expect(find.text('ا\u200Cس'), findsOneWidget);
+    });
+
+    testWidgets('« عبد الله » donne « ع‌ل »', (WidgetTester tester) async {
+      await monter(tester, 'عبد الله');
+      expect(find.text('ع\u200Cل'), findsOneWidget);
+    });
+
     testWidgets('un nom latin qui commence par « Al » est inchange', (
       WidgetTester tester,
     ) async {
       await monter(tester, 'Alimou Diallo');
       expect(find.text('AD'), findsOneWidget);
+    });
+  });
+
+  // LOT 7 suite (14/12) : capture des initiales arabes avec les vraies
+  // polices (prenoms d'exemple, aucune personne reelle). Sautee sans
+  // CAPTURE_DIR ; sortie versionnee : docs/current/captures/E2E/LOT7SUITE/.
+  group('Captures LOT7SUITE', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+
+    testWidgets('initiales-arabes', (WidgetTester tester) async {
+      fixerVueCapture(tester, const Size(640, 160), 2);
+      await tester.pumpWidget(
+        hoteCapture(
+          Scaffold(
+            body: Center(
+              child: Wrap(
+                spacing: 24,
+                children: <Widget>[
+                  for (final String prenom in <String>[
+                    'الياس',
+                    'الهام',
+                    'محمد الياس',
+                    'عبد الله',
+                    'عبد الرحمن محمد',
+                    'Alimou Diallo',
+                  ])
+                    SizedBox(
+                      width: 80,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          AvatarTile(prenom: prenom, diametre: 56),
+                          const SizedBox(height: 8),
+                          Text(prenom, textAlign: TextAlign.center),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await stabiliser(tester);
+      await capturer(tester, 'initiales-arabes');
     });
   });
 

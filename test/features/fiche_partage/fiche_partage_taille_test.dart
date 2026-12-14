@@ -116,6 +116,46 @@ double _echelleXY(Matrix4 m) {
   return sx < sy ? sx : sy;
 }
 
+/// Verifie que chaque texte de la story est dessine a l'echelle 1 (a 0,001
+/// pres), hors du pied de page et du lien du billet, qui ont leur reduction
+/// locale justifiee (LOT 7 suite, 14/12).
+void _echellesALUn(WidgetTester tester) {
+  final RenderBox story = tester.renderObject<RenderBox>(
+    find.byType(StoryFiche),
+  );
+  final Set<Element> exclus =
+      <Finder>[
+        find.byType(PiedMedaillon),
+        find.descendant(
+          of: find.byType(TexteBillet),
+          matching: find.byType(FittedBox),
+        ),
+      ].expand((Finder f) {
+        return find
+            .descendant(of: f, matching: find.byType(RichText))
+            .evaluate();
+      }).toSet();
+  int verifies = 0;
+  for (final Element el
+      in find
+          .descendant(
+            of: find.byType(StoryFiche),
+            matching: find.byType(RichText),
+          )
+          .evaluate()) {
+    if (exclus.contains(el)) continue;
+    final RenderParagraph rp = el.renderObject! as RenderParagraph;
+    final double echelle = _echelleXY(rp.getTransformTo(story));
+    expect(
+      echelle,
+      closeTo(1, 0.001),
+      reason: '« ${rp.text.toPlainText()} » reduit a $echelle',
+    );
+    verifies++;
+  }
+  expect(verifies, greaterThan(0));
+}
+
 /// Le texte le plus petit de la derniere mesure.
 String _dernierPlusPetit = '';
 
@@ -452,6 +492,12 @@ void main() {
               findsWidgets,
             );
           }
+          // Aucun texte de la story n'est reduit, meme moderement (une
+          // reduction a 1/1,5 passait sous le seuil de 24 pixels sans etre
+          // vue) : l'echelle de chacun vaut 1. Seuls le pied de page et le
+          // lien du billet ont leur reduction locale, justifiee (une ligne
+          // qui doit tenir sur la largeur) ; ils ont leur propre seuil.
+          _echellesALUn(tester);
           final double taille = _plusPetiteTaille(
             tester,
             find.byType(StoryFiche),
