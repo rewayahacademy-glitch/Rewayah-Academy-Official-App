@@ -597,8 +597,8 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
           for (final LignePlacement l in resultat.lignes) ...<Widget>[
             Text(
               l.ok
-                  ? '${_prenomApprenant(l.apprenant ?? l.eleve)} : ${phraseCode('fait')}'
-                  : '${_prenomApprenant(l.apprenant ?? l.eleve)} : ${p.resultatRefus(phrase: phraseCode(l.code))}',
+                  ? '${_prenomApprenant(l.apprenant ?? l.eleve)}\u00a0: ${phraseCode('fait')}'
+                  : '${_prenomApprenant(l.apprenant ?? l.eleve)}\u00a0: ${p.resultatRefus(phrase: phraseCode(l.code))}',
             ),
             Ecart.vSm,
           ],
