@@ -952,7 +952,21 @@ declare
     -- cherche ; un retrait marque la ligne, jamais d'effacement. Relues par l'agent du lot le 13/12/2026.
     'relancer_eleves_a_placer(uuid[],text,uuid)',
     'enregistrer_vue_liste(text,text,jsonb)',
-    'retirer_vue_liste(uuid)'
+    'retirer_vue_liste(uuid)',
+    -- LOT5A (20261214500000, 14/12) : WhatsApp, corrections, etape, contact note. Gestes par private.ge_ouvrir (garde
+    -- positive private.exiger_capacite : messages.ecrire_familles, comptes.corriger, evaluation.evaluer, eleves.noter),
+    -- motif borne quand le geste change une donnee, cle d'idempotence, journal ge (jamais le numero) ; jamais
+    -- d'effacement. whatsapp_fiche_direction : lecture tracee (log_sensitive_access), garde eleves.voir_contact ou
+    -- inscriptions.contacter. preparer_photo_eleve_direction : comptes.corriger, ouvre dix minutes le depot du seul
+    -- dossier de l'eleve. Relues par l'agent du lot le 14/12/2026.
+    'whatsapp_fiche_direction(uuid,uuid)',
+    'demander_whatsapp_famille(uuid,uuid)',
+    'ajouter_whatsapp_famille(uuid,text,text,uuid)',
+    'preparer_photo_eleve_direction(uuid)',
+    'poser_photo_eleve_direction(uuid,text,text,uuid)',
+    'corriger_langue_cours(uuid,text,text,uuid)',
+    'definir_etape_eleve(uuid,uuid,text,uuid)',
+    'noter_contact_eleve(uuid,text,text,timestamp with time zone,text)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

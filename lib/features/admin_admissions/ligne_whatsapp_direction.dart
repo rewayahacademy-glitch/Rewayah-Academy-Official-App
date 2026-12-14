@@ -1,26 +1,88 @@
+// WHATSAPP-FAMILLE (directeur, 23/11/2026) puis LOT 5A (14/12/2026, lignes 41
+// et 42 de l'inventaire) : LE composant WhatsApp de la direction. Il est le
+// seul : la feuille d'une demande d'admission, le dossier d'un eleve, la page
+// d'une famille, la page d'une demande de creneau et le panneau des
+// inscriptions le posent tel quel ; aucun ecran ne recompose une ligne
+// WhatsApp a cote.
+//
+// Il montre le numero (« Ouvrir WhatsApp » vers `https://wa.me/<numero sans
+// +>`), ce qui est ecrit sur l'objet (qui l'a demande, ajoute ou donne, et
+// quand) et les deux gestes, « Demander le numero » et « Ajouter le numero »
+// (ou « Corriger le numero »), seulement quand le serveur dit qu'ils peuvent
+// aboutir. Sinon, une phrase vraie dit pourquoi (pas de demande d'admission,
+// pas encore de compte famille). Regarder n'ecrit rien : la lecture est
+// tracee cote serveur, aucun geste ne part a l'ouverture. Etats : lecture en
+// cours, numero, aucun numero, lecture impossible (avec « Reessayer »),
+// masque (rien), hors ligne (aucun geste propose).
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../core/admin/whatsapp_direction.dart';
 import '../../core/fichiers/ouvrir_onglet.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
+import '../../core/gestion_eleves/reponse_geste.dart';
+import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/isolat_bidi.dart' show isolerSens;
+import '../../core/i18n/pays_du_fuseau.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/recrutement/ouvreur_lien.dart' show copierLien;
+import '../../core/reseau/service_reseau.dart';
+import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
+import '../admin_personnes/dossier/feuille_confirmation.dart';
+import '../inscription/etapes/champ_whatsapp.dart';
 
-/// WHATSAPP-FAMILLE (directeur, 23/11/2026) : le numero WhatsApp d'une famille,
-/// lu par la direction (feuille d'une demande d'admission, fiche d'un eleve),
-/// avec « Ouvrir WhatsApp » (`https://wa.me/<numero sans +>`). Le serveur ne le
-/// rend qu'a la direction active, et pas sous masquage d'identite. Les etats :
-/// lecture en cours, numero, aucun numero donne, lecture impossible.
-class LigneWhatsappDirection extends ConsumerWidget {
+/// La phrase ecrite sur l'objet : qui a donne, ajoute ou demande le numero,
+/// et quand ; `null` s'il n'y a rien a dire.
+String? phraseWhatsapp(FicheWhatsapp f) {
+  final r = t.whatsapp;
+  String quand(FaitWhatsapp x) => x.le == null ? '' : dateHeureDuGeste(x.le!);
+  if (f.numero != null) {
+    final FaitWhatsapp? a = f.ajout;
+    if (a == null) return null;
+    if (f.ajoutParLaFamille) return r.donneParFamille(le: quand(a));
+    return r.ajoutePar(par: isolerSens(a.par), le: quand(a));
+  }
+  final FaitWhatsapp? d = f.demande;
+  if (d == null) return null;
+  final String phrase = d.par.isEmpty
+      ? r.demandeParInconnu(le: quand(d))
+      : r.demandePar(par: isolerSens(d.par), le: quand(d));
+  return f.demandeAujourdhui ? '$phrase ${r.redemanderDemain}' : phrase;
+}
+
+/// La phrase qui dit pourquoi aucun geste ne peut aboutir.
+String phraseRaisonWhatsapp(RaisonWhatsapp r) => switch (r) {
+  RaisonWhatsapp.sansDemandeAdmission => t.whatsapp.raisonSansDemande,
+  RaisonWhatsapp.sansFamille => t.whatsapp.raisonSansFamille,
+};
+
+/// Le composant WhatsApp unique de la direction.
+class LigneWhatsappDirection extends ConsumerStatefulWidget {
   /// Cree la ligne pour [cible].
-  const LigneWhatsappDirection({required this.cible, super.key});
+  const LigneWhatsappDirection({
+    required this.cible,
+    this.retrait = true,
+    this.siMasque,
+    super.key,
+  });
 
   /// La demande ou le profil dont on lit le numero.
   final CibleWhatsapp cible;
+
+  /// Vrai dans une carte a lignes fines (le retrait des autres lignes) ;
+  /// faux dans une carte qui a deja sa marge.
+  final bool retrait;
+
+  /// Ce qui s'affiche quand le serveur masque le numero a la personne
+  /// connectee (ses droits) ; rien par defaut.
+  final Widget? siMasque;
 
   /// La cle de la ligne (tests).
   static const Key cleLigne = ValueKey<String>('whatsapp-direction');
@@ -28,23 +90,131 @@ class LigneWhatsappDirection extends ConsumerWidget {
   /// La cle du lien « Ouvrir WhatsApp » (tests).
   static const Key cleOuvrir = ValueKey<String>('whatsapp-direction-ouvrir');
 
+  /// « Demander le numero » (tests).
+  static const Key cleDemander = ValueKey<String>(
+    'whatsapp-direction-demander',
+  );
+
+  /// « Ajouter le numero » ou « Corriger le numero » (tests).
+  static const Key cleAjouter = ValueKey<String>('whatsapp-direction-ajouter');
+
+  /// La phrase ecrite sur l'objet (tests).
+  static const Key clePhrase = ValueKey<String>('whatsapp-direction-phrase');
+
+  /// La phrase qui dit pourquoi aucun geste n'est propose (tests).
+  static const Key cleRaison = ValueKey<String>('whatsapp-direction-raison');
+
+  /// « Reessayer » apres une lecture impossible (tests).
+  static const Key cleReessayer = ValueKey<String>(
+    'whatsapp-direction-reessayer',
+  );
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LigneWhatsappDirection> createState() => _EtatLigne();
+}
+
+class _EtatLigne extends ConsumerState<LigneWhatsappDirection> {
+  /// Une cle par intention : gardee apres un echec (le renvoi ne fait pas
+  /// deux demandes), renouvelee apres une reponse.
+  String _cleDemande = const Uuid().v4();
+  bool _demandeEnCours = false;
+
+  void _relire() => ref.invalidate(whatsappDirectionProvider(widget.cible));
+
+  Future<void> _demander(String candidature) async {
+    final PortWhatsappDirection? port = ref.read(portWhatsappDirectionProvider);
+    if (port == null || _demandeEnCours) return;
+    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
+    setState(() => _demandeEnCours = true);
+    try {
+      final ReponseGeste r = await port.demander(candidature, cle: _cleDemande);
+      _cleDemande = const Uuid().v4();
+      // Le serveur rend le compte des tuteurs prevenus : jamais un envoi
+      // pretendu quand personne n'a pu l'etre.
+      final Object? n = r.donnees['notifies'];
+      avis.reussite(
+        n is num && n <= 0
+            ? t.whatsapp.demandeSansNotification
+            : t.whatsapp.demandeFaite,
+      );
+    } on GesteRefuse catch (e) {
+      _cleDemande = const Uuid().v4();
+      // Deja demande aujourd'hui : une information, pas un echec.
+      if (e.code == 'deja_demande_aujourdhui') {
+        avis.dire(messageDeRefus(e));
+      } else {
+        avis.echec(messageDeRefus(e));
+      }
+    } on Object catch (e) {
+      avis.echec(messageDeRefus(e));
+    } finally {
+      _relire();
+      if (mounted) setState(() => _demandeEnCours = false);
+    }
+  }
+
+  Future<void> _ajouter(String candidature, {required bool corriger}) async {
+    final PortWhatsappDirection? port = ref.read(portWhatsappDirectionProvider);
+    if (port == null) return;
     final r = t.whatsapp;
-    final AsyncValue<String?> lecture = ref.watch(
-      whatsappDirectionProvider(cible),
+    String? numero;
+    final bool? fait = await FeuilleConfirmation.ouvrir(
+      context,
+      titre: corriger ? r.corrigerTitre : r.ajoutTitre,
+      phrase: r.ajoutPhrase,
+      libelleAction: r.ajoutAction,
+      fait: r.ajoutFait,
+      details: <Widget>[
+        ChampWhatsapp(
+          paysInitial: paysPourIndicatif(),
+          onChanged: (String? n) => numero = n,
+        ),
+      ],
+      onConfirmer: (String motif, String cle) async {
+        final String? n = numero;
+        if (n == null) throw const GesteRefuse('numero_illisible');
+        await port.ajouter(candidature, n, motif: motif, cle: cle);
+      },
     );
-    final String? numero = lecture.value;
+    _relire();
+    if (fait ?? false) {
+      ref.read(avisEphemereProvider.notifier).reussite(r.ajoutFait);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = t.whatsapp;
+    final AsyncValue<FicheWhatsapp> lecture = ref.watch(
+      whatsappDirectionProvider(widget.cible),
+    );
+    final FicheWhatsapp? fiche = lecture.value;
+    if (fiche != null && fiche.masque) {
+      return widget.siMasque ?? const SizedBox.shrink();
+    }
+    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    final String? numero = fiche?.numero;
     final String valeur = numero != null
         ? isolerSens(numero)
         : lecture.hasError
         ? r.illisible
-        : lecture.isLoading
+        : fiche == null
         ? t.commun.chargement
         : r.absent;
+    final TextTheme textes = Theme.of(context).textTheme;
+    final TextStyle muet = AppPalette.of(context).inkMuted
+        .applyTo(textes.bodySmall ?? const TextStyle());
+    final String? phrase = fiche == null ? null : phraseWhatsapp(fiche);
+    final RaisonWhatsapp? raison = fiche?.raison;
+    final String? candidature = fiche?.candidatureId;
+    final bool gestes = !horsLigne && candidature != null && raison == null;
+    final bool demander = gestes && fiche!.peutDemander;
+    final bool ajouter = gestes && fiche!.peutAjouter;
     return Padding(
-      key: cleLigne,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      key: LigneWhatsappDirection.cleLigne,
+      padding: EdgeInsets.symmetric(
+        horizontal: widget.retrait ? AppSpacing.lg : 0,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -54,7 +224,7 @@ class LigneWhatsappDirection extends ConsumerWidget {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: LienFleche(
-                key: cleOuvrir,
+                key: LigneWhatsappDirection.cleOuvrir,
                 libelle: r.ouvrir,
                 onPress: () async {
                   final Uri lien = lienWhatsapp(numero);
@@ -64,6 +234,56 @@ class LigneWhatsappDirection extends ConsumerWidget {
                 },
               ),
             ),
+          if (lecture.hasError && fiche == null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LienFleche(
+                key: LigneWhatsappDirection.cleReessayer,
+                libelle: t.commun.reessayer,
+                fleche: false,
+                onPress: _relire,
+              ),
+            ),
+          if (phrase != null) ...<Widget>[
+            Ecart.vXs,
+            Text(phrase, key: LigneWhatsappDirection.clePhrase, style: muet),
+          ],
+          if (raison != null) ...<Widget>[
+            Ecart.vXs,
+            Text(
+              phraseRaisonWhatsapp(raison),
+              key: LigneWhatsappDirection.cleRaison,
+              style: muet,
+            ),
+          ],
+          if (demander || ajouter) ...<Widget>[
+            Ecart.vSm,
+            Wrap(
+              spacing: AppSpacing.md,
+              runSpacing: AppSpacing.sm,
+              children: <Widget>[
+                if (demander)
+                  ActionPrincipale(
+                    key: LigneWhatsappDirection.cleDemander,
+                    libelle: r.demander,
+                    niveau: NiveauAction.secondaire,
+                    pleineLargeur: false,
+                    enCours: _demandeEnCours,
+                    onPress: () => _demander(candidature),
+                  ),
+                if (ajouter)
+                  ActionPrincipale(
+                    key: LigneWhatsappDirection.cleAjouter,
+                    libelle: numero == null ? r.ajouter : r.corriger,
+                    niveau: NiveauAction.secondaire,
+                    pleineLargeur: false,
+                    onPress: () =>
+                        _ajouter(candidature, corriger: numero != null),
+                  ),
+              ],
+            ),
+          ],
+          Ecart.vSm,
         ],
       ),
     );

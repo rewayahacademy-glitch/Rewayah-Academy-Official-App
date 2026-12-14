@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
+import 'package:rewayah_academy/core/admin/whatsapp_direction.dart';
 import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -40,6 +41,7 @@ import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_section.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
+import 'package:rewayah_academy/features/admin_admissions/ligne_whatsapp_direction.dart';
 import 'package:rewayah_academy/features/admin_comptes/gestes_compte.dart'
     show cleBilanSuppression;
 import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
@@ -56,6 +58,7 @@ import 'package:rewayah_academy/features/mfa_controleur/port_mfa.dart';
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, dossierCapture, masquerRubanDebug;
 import '../../support/aucun_mot_coupe.dart';
+import '../../support/faux_whatsapp_direction.dart';
 import '../../support/gestion_eleves/faux_capacites.dart';
 import '../../support/gestion_eleves/faux_eleves_familles.dart';
 import '../../support/monter_recrutement.dart';
@@ -330,7 +333,12 @@ List<Override> _surcharges({
   FauxCapacites? capacites,
   FauxContactFamille? contact,
   _PortRetraits? retraits,
+  FicheWhatsapp? whatsapp,
 }) => <Override>[
+  if (whatsapp != null)
+    portWhatsappDirectionProvider.overrideWithValue(
+      FauxWhatsappDirection(whatsapp),
+    ),
   portRetraitsComptesProvider.overrideWithValue(retraits ?? _PortRetraits()),
   capacitesDirectionProvider.overrideWith(
     (Ref _) => (capacites ?? FauxCapacites.toutes()).lire(),
@@ -1731,6 +1739,8 @@ void main() {
       double hauteur = 1800,
       double echelle = 1,
       ThemeMode themeMode = ThemeMode.light,
+      FicheWhatsapp? whatsapp,
+      TextDirection? direction,
     }) => monterRecrutement(
       tester,
       chemin: '/admin/familles/f0',
@@ -1740,11 +1750,13 @@ void main() {
         familles: faux,
         capacites: capacites,
         contact: contact,
+        whatsapp: whatsapp,
       ),
       largeur: largeur,
       hauteur: hauteur,
       echelle: echelle,
       themeMode: themeMode,
+      direction: direction,
     );
 
     testWidgets('titulaire, second adulte, enfants, adulte qui apprend', (
@@ -1804,11 +1816,45 @@ void main() {
       await monter(
         tester,
         faux: FauxFamilles(arbres: <String, Famille>{'f0': sans}),
+        // Le serveur seul dit que le contact est masque (les droits).
+        whatsapp: const FicheWhatsapp(masque: true),
       );
       expect(find.text(f.page.contactMasque), findsOneWidget);
       expect(find.text(f.page.echangesAucun), findsOneWidget);
       expect(find.text(f.page.journalVide), findsOneWidget);
     });
+
+    // LOT 5A (revue du 14/12) : un titulaire sans courriel ni numero n'est
+    // pas un contact masque : le composant WhatsApp est la, avec « Demander
+    // le numero » quand le serveur le permet.
+    testWidgets(
+      'titulaire sans contact : le composant WhatsApp, pas « masque »',
+      (tester) async {
+        const Famille sans = Famille(
+          id: 'f0',
+          nom: 'Diop',
+          etat: EtatFamille.active,
+          couleur: 0,
+          titulaire: NoeudAdulte(id: 'a1', prenom: 'Karim', nom: 'Diop'),
+          enfants: <NoeudEnfant>[],
+          autresAdultes: <NoeudAdulte>[],
+          journal: <LigneJournal>[],
+          echanges: EchangesEnseignant(nombre: 0),
+        );
+        await monter(
+          tester,
+          faux: FauxFamilles(arbres: <String, Famille>{'f0': sans}),
+          whatsapp: const FicheWhatsapp(
+            candidatureId: 'c1',
+            peutDemander: true,
+            peutAjouter: true,
+          ),
+        );
+        expect(find.text(f.page.contactMasque), findsNothing);
+        expect(find.byKey(LigneWhatsappDirection.cleLigne), findsOneWidget);
+        expect(find.byKey(LigneWhatsappDirection.cleDemander), findsOneWidget);
+      },
+    );
 
     Future<void> ouvrirFeuille(WidgetTester tester) async {
       await tester.ensureVisible(find.byKey(FamillePage.cleEcrire));
@@ -1933,6 +1979,44 @@ void main() {
         faux: FauxFamilles(erreurLecture: StateError('hors service')),
       );
       expect(find.text(f.page.erreur), findsOneWidget);
+    });
+
+    // LOT 5A (revue du 14/12) : la page Famille et son composant WhatsApp
+    // (demande faite la veille, gestes offerts).
+    group('captures LOT 5A famille', skip: dossierCapture == null, () {
+      setUpAll(() async {
+        await chargerPolicesDuDepot();
+        await LocaleSettings.setLocale(AppLocale.ar);
+        await LocaleSettings.setLocale(AppLocale.fr);
+      });
+      setUp(masquerRubanDebug);
+      for (final (String l, AppLocale langue, double largeur, double hauteur)
+          in <(String, AppLocale, double, double)>[
+            ('fr', AppLocale.fr, 390, 2400),
+            ('fr', AppLocale.fr, 1280, 1500),
+            ('ar', AppLocale.ar, 1280, 1500),
+          ]) {
+        testWidgets('lot5a famille $l ${largeur.toInt()}', (tester) async {
+          LocaleSettings.setLocaleSync(langue);
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          await monter(
+            tester,
+            largeur: largeur,
+            hauteur: hauteur,
+            direction: l == 'ar' ? TextDirection.rtl : null,
+            whatsapp: FicheWhatsapp(
+              candidatureId: 'c1',
+              demande: (par: 'Amina K.', le: DateTime.utc(2026, 12, 13, 17)),
+              peutDemander: true,
+              peutAjouter: true,
+            ),
+          );
+          // ignore: avoid_print
+          print(
+            'PNG ${await capturerVue(tester, 'lot5a_famille_${l}_${largeur.toInt()}')}',
+          );
+        });
+      }
     });
 
     testWidgets('320 px, texte x2 : aucun debordement', (tester) async {

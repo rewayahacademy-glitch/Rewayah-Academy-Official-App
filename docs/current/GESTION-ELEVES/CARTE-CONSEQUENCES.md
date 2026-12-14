@@ -70,19 +70,23 @@ suivants. Un agent qui corrige une fonction lit toute la chaîne de patchs avant
 ### 10. Demander le numéro WhatsApp
 - **Rien.** La direction lit seulement (`whatsapp_famille_direction`) ; sinon un courriel libre (`contacter_famille`).
 - À faire : geste « Demander le numéro » qui pousse la tâche dans « À faire » de la famille (42), un seul composant WhatsApp (41), capacité par mission (91).
+- **LOT 5A (14/12, CODÉ, NON PROUVÉ)** : **B** « Demander le numéro » dans `LigneWhatsappDirection`, le seul composant (admission, dossier, famille, demande de créneau, inscriptions), proposé seulement si `whatsapp_fiche_direction` rend `peutDemander` ; sinon la phrase vraie (`sans_demande_admission`, `sans_famille`) · **S** `demander_whatsapp_famille` (socle GE, une par jour de l'académie, en dur : aucun réglage de relance n'existe) · **J** cible foyer, jamais le numéro · **N** `whatsapp_demande`, dans l'application seulement, qui ouvre l'accueil ; la ligne « À faire » dit le jour de la demande (`mon_whatsapp.demandeLe`) · **O** « Numéro demandé par X, le … » sur le composant · **R** avis en haut, fiche relue. Capacité par mission (91) : non fait.
 
 ### 11. Ajouter le numéro
 - Famille seulement : `definir_mon_whatsapp` (`20261201018500:146`), sans journal ; la feuille se ferme en silence ; la direction ne voit pas le changement sans recharger.
 - À faire : « Ajouter le numéro » côté direction avec motif (42), journal (84), rafraîchir la vue direction (53), retour (52).
+- **LOT 5A (14/12, CODÉ, NON PROUVÉ)** : **B** « Ajouter le numéro » ou « Corriger le numéro » (même composant, `peutAjouter`), feuille avec le champ de l'inscription (`ChampWhatsapp`) et un motif · **S** `ajouter_whatsapp_famille` (numéro normalisé, rangé dans `candidature_contacts`, refus `numero_illisible`, `sans_famille`, `sans_demande_admission`) · **J** cible foyer, md5 du numéro seulement · **N** `compte_corrige` (nature `whatsapp`) · **O** « Numéro ajouté par X, le … » ou « Numéro donné par la famille, le … » · **R** avis en haut, fiche relue.
 
 ### 12. Corriger une donnée ou la photo
 - **B** `MenuCorrectionsDossier`, `MenuCorrections` (arbre), `BlocNomAVerifier` · **S** `corriger_identite` et voisins (`20261210120000`), `corriger_nom` (`20261210180000`) · **J** oui · **N** `compte_corrige`, responsables · **R** dossier, famille ; **non** : listes, compteurs.
 - Photo : **aucun geste direction** (`poser_photo_eleve` réservé au titulaire).
 - À faire : photo et langue de cours par la direction avec motif (47), rafraîchissements (53).
+- **LOT 5A (14/12, CODÉ, NON PROUVÉ)** : **B** « Changer la photo » (en-tête du dossier) et « Corriger la langue de cours » (Détails, Identité), capacité `comptes.corriger`, feuille avec motif · **S** `preparer_photo_eleve_direction` (dépôt de dix minutes, politique `avatar_ecriture_direction` limitée au dossier de l'élève), `poser_photo_eleve_direction`, `corriger_langue_cours` · **J** cible élève · **N** `compte_corrige` (natures `photo`, `langue`) · **O** « Photo changée par X, le … », « Langue de cours corrigée par X, le … » (`faits_corrections_eleve`) · **R** avis en haut, dossier, photo et phrase relus ; listes et compteurs lisent la même clé de photo.
 
 ### 13. Définir le niveau
 - Niveau de classe : `donner_niveau_classe` (`20261125700000`, rôle admin, sans journal). Promotion : `progression_promouvoir`. Niveau déclaré : `enregistrer_profil_apprentissage`.
 - À faire : niveau de l'élève défini à la main depuis son dossier, relié au programme (48), journal (84).
+- **LOT 5A (14/12, CODÉ, NON PROUVÉ)** : **B** « Définir l'étape » (section Progression du dossier, capacité `evaluation.evaluer`), seulement s'il existe un programme publié, sinon la phrase « Aucun programme n'est publié » · **S** `etapes_programme_publie`, `definir_etape_eleve` (étape d'une version publiée seulement, `etape_hors_programme` sinon) qui écrit `progression_historique` ; le déclencheur existant pose `eleve_etape_en_cours` · **J** cible élève · **O** « Étape définie par X, le … » et l'étape de la section Progression · **R** avis en haut, dossier relu.
 
 ### 14. Confier un geste à un collaborateur
 - Capacités : `regler_capacites` (`20261210116000`), journal, notification, avis `BandeauAttention`. Dossiers : `attribuer_dossier` existe mais **l'écran ne sait que libérer** un dossier.

@@ -10648,7 +10648,8 @@
       "inconnu": "Cette notification demande une version plus récente de l'application. Rechargez la page pour la lire.",
       "invitationEquipe": "La direction vous invite à rejoindre son équipe.",
       "invitationEquipeAcceptee": "Une personne a accepté votre invitation à l'équipe.",
-      "invitationEquipeRefusee": "Une personne a refusé votre invitation à l'équipe."
+      "invitationEquipeRefusee": "Une personne a refusé votre invitation à l'équipe.",
+      "whatsappDemande": "La direction vous demande votre numéro WhatsApp. Ajoutez-le depuis votre accueil."
     },
     "filtres": {
       "libelle": "Filtrer les notifications",
@@ -19432,7 +19433,25 @@
     "direction": "WhatsApp",
     "ouvrir": "Ouvrir WhatsApp",
     "illisible": "Le numéro n'a pas pu être lu. Rechargez la page.",
-    "absent": "Aucun numéro WhatsApp donné."
+    "absent": "Aucun numéro WhatsApp donné.",
+    "demander": "Demander le numéro",
+    "ajouter": "Ajouter le numéro",
+    "corriger": "Corriger le numéro",
+    "demandePar": "Numéro demandé par {par}, le {le}.",
+    "demandeParInconnu": "Numéro demandé le {le}.",
+    "redemanderDemain": "Une seule demande par jour : la prochaine sera possible demain.",
+    "ajoutePar": "Numéro ajouté par {par}, le {le}.",
+    "donneParFamille": "Numéro donné par la famille, le {le}.",
+    "raisonSansDemande": "Aucun numéro ne peut être demandé ni ajouté ici : cette personne n'a pas de demande d'admission, où le numéro serait rangé.",
+    "raisonSansFamille": "Aucun numéro ne peut être demandé ni ajouté ici : la personne qui a fait la demande d'admission n'a pas encore de compte famille.",
+    "demandeFaite": "Numéro demandé : la famille a reçu une notification dans l'application.",
+    "demandeSansNotification": "Numéro demandé, mais aucun tuteur n'a de compte actif où recevoir la notification : la demande est notée sur la fiche, prévenez la famille autrement.",
+    "ajoutTitre": "Ajouter le numéro WhatsApp",
+    "corrigerTitre": "Corriger le numéro WhatsApp",
+    "ajoutPhrase": "Le numéro est rangé sur la demande d'admission de la famille. Chaque tuteur qui a un compte actif en est informé dans l'application, sans courriel.",
+    "ajoutAction": "Poser ce numéro",
+    "ajoutFait": "Le numéro est posé sur la demande d'admission.",
+    "accueilDemande": "La direction vous a demandé votre numéro le {le}."
   },
   "ge": {
     "vitrine": {
@@ -20207,7 +20226,14 @@
       "enseignant_indisponible": "Cet enseignant n'a pas déclaré de disponibilité à l'horaire de la classe\u00a0: demandez-lui d'ajouter ce créneau dans «\u00a0Mes disponibilités\u00a0», ou choisissez une autre personne.",
       "enseignant_incompatible": "Cet enseignant ne peut pas prendre cette classe (genre de la classe, public, ou compte qui n'est pas actif)\u00a0: choisissez une autre personne dans la liste.",
       "chevauchement": "Cette personne a déjà une classe ou une séance à cet horaire\u00a0: choisissez une autre personne, ou changez l'horaire de la classe.",
-      "classe_indisponible": "Cette classe n'attend plus d'enseignant, ou elle n'est plus ouverte\u00a0: rechargez la page pour voir son état."
+      "classe_indisponible": "Cette classe n'attend plus d'enseignant, ou elle n'est plus ouverte\u00a0: rechargez la page pour voir son état.",
+      "deja_demande_aujourdhui": "Le numéro a déjà été demandé aujourd'hui, par {par} : une nouvelle demande sera possible demain.",
+      "etape_hors_programme": "Cette étape n'est pas dans le programme publié : choisissez une étape de la liste.",
+      "numero_deja_connu": "Le numéro de cette famille est déjà connu : rien n'a été demandé.",
+      "numero_illisible": "Ce numéro ne se lit pas : choisissez le pays, puis écrivez le numéro sans l'indicatif.",
+      "sans_demande_admission": "Cette personne n'a pas de demande d'admission : le numéro n'a pas de place où être rangé.",
+      "photo_absente": "Le fichier de la photo n'est pas arrivé dans le dépôt : rien n'a changé sur le dossier. Choisissez la photo à nouveau.",
+      "sans_famille": "La personne qui a fait la demande d'admission n'a pas encore de compte famille : elle ne peut pas être prévenue."
     },
     "barre": {
       "aDecider": "À décider",
@@ -20888,6 +20914,10 @@
           "gestes": {
             "relancerElevesAPlacer": "Envoi des horaires ouverts",
             "placerEleve": "Placement dans une classe",
+            "poserPhotoEleveDirection": "Photo changée",
+            "corrigerLangueCours": "Langue de cours corrigée",
+            "definirEtapeEleve": "Étape définie",
+            "noterContactEleve": "Contact noté",
             "retirerDeClasse": "Retrait d'une classe",
             "enregistrerDepart": "Départ enregistré",
             "annulerDepart": "Départ annulé",
@@ -20975,6 +21005,44 @@
           "horaireSansRapport": "Horaire très différent de celui souhaité",
           "fratrieEnseignantInconnu": "Enseignant de la fratrie inconnu"
         },
+        "corrections": {
+          "photo": {
+            "changer": "Changer la photo",
+            "titre": "Changer la photo de l'élève",
+            "phrase": "La nouvelle photo remplace l'ancienne partout : dossier, listes, famille. Chaque tuteur qui a un compte actif en est informé dans l'application.",
+            "choisir": "Choisir une photo",
+            "choisie": "Une photo est choisie.",
+            "aucune": "Choisissez d'abord une photo.",
+            "envoiEchec": "Le dépôt de la photo a échoué ; rien n'a changé sur le dossier. Réessayez.",
+            "action": "Changer la photo",
+            "fait": "La photo est changée.",
+            "faitPar": "Photo changée par {par}, le {le}."
+          },
+          "langue": {
+            "corriger": "Corriger la langue de cours",
+            "titre": "Corriger la langue de cours",
+            "phrase": "La langue de cours compte pour le placement dans une classe. Chaque tuteur qui a un compte actif en est informé dans l'application.",
+            "choix": "Nouvelle langue de cours",
+            "aucune": "Choisissez une langue.",
+            "lectureEchec": "Les langues de cours n'ont pas pu être lues. Fermez, puis réessayez.",
+            "action": "Corriger la langue",
+            "fait": "La langue de cours est corrigée.",
+            "faitPar": "Langue de cours corrigée par {par}, le {le}."
+          },
+          "etape": {
+            "definir": "Définir l'étape",
+            "titre": "Définir l'étape de l'élève",
+            "phrase": "L'étape se choisit dans le programme publié. La date limite de l'étape compte à partir d'aujourd'hui.",
+            "choix": "Étape",
+            "aucune": "Choisissez une étape.",
+            "programmeVide": "Aucun programme n'est publié : aucune étape ne peut être choisie.",
+            "lectureEchec": "Les étapes du programme n'ont pas pu être lues. Fermez, puis réessayez.",
+            "action": "Définir l'étape",
+            "fait": "L'étape est définie.",
+            "faitPar": "Étape définie par {par}, le {le}.",
+            "faitParNom": "Étape « {nom} » définie par {par}, le {le}."
+          }
+        },
         "notes": {
           "titre": "Notes internes",
           "intro": "Lues par la direction seulement, effacées avec le compte.",
@@ -20990,7 +21058,23 @@
           "retirerPhrase": "La note n'apparaîtra plus dans la liste. Elle reste dans le journal des gestes.",
           "retiree": "La note est retirée.",
           "erreur": "Les notes n'ont pas pu être lues. Rechargez la page, puis réessayez.",
-          "erreurPlus": "La suite des notes n'a pas pu être lue. Réessayez."
+          "erreurPlus": "La suite des notes n'a pas pu être lue. Réessayez.",
+          "note": "Une note",
+          "contact": "Un contact hors de l'application",
+          "canal": "Comment",
+          "canaux": {
+            "appel": "Appel",
+            "whatsapp": "WhatsApp",
+            "courriel": "Courriel",
+            "rencontre": "Rencontre",
+            "autre": "Autre"
+          },
+          "canalManque": "Choisissez comment le contact a eu lieu.",
+          "quand": "Le contact a eu lieu le {date}.",
+          "jour": "Jour du contact",
+          "ajouterContact": "Noter le contact",
+          "contactNote": "Le contact est noté.",
+          "contactLigne": "{canal}, le {le}"
         }
       }
     },

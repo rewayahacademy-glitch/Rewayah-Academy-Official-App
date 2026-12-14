@@ -25,3 +25,24 @@ String dateDeLAppareil(DateTime local) => enTeteArabe(
     mois: t.commun.dates.mois[local.month - 1],
   ),
 );
+
+/// LOT 5A (14/12/2026) : l'instant d'un geste ecrit sur l'objet, « lundi
+/// 14 decembre 2026 a 09:30 » (place dans une phrase), dans l'heure de
+/// l'appareil ([instant] est converti). Le meme format que le journal du dossier.
+String dateHeureDuGeste(DateTime instant) {
+  final DateTime local = instant.toLocal();
+  return t.commun.formats.dateHeure(
+    date: dateDansLaPhrase('${dateDeLAppareil(local)} ${local.year}'),
+    heure: heureDeLAppareil(local),
+  );
+}
+
+/// LOT 5A (14/12/2026) : une date placee au milieu d'une phrase (« le lundi
+/// 14 decembre »). En francais le jour perd sa majuscule de debut de ligne ;
+/// l'anglais et l'arabe gardent la date telle quelle.
+String dateDansLaPhrase(String date) {
+  if (LocaleSettings.currentLocale != AppLocale.fr || date.isEmpty) {
+    return date;
+  }
+  return date[0].toLowerCase() + date.substring(1);
+}

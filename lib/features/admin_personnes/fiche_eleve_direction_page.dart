@@ -26,6 +26,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/admin/fiche_eleve_direction.dart';
+import '../../core/gestion_eleves/corrections_dossier.dart'
+    show faitsCorrectionsProvider;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe, isolerSens;
 import '../../core/i18n/strings.g.dart';
@@ -62,6 +64,7 @@ import '../inscription/questionnaire/onboarding_donnees.dart'
     show QuantiteMemorisee;
 import '../parcours_offres/libelles_parcours.dart';
 import '../suivi_foyer/filtres_historique.dart' show heureMinute;
+import 'dossier/corrections_eleve_dossier.dart';
 import 'dossier/ecrire_email_dossier.dart';
 import 'dossier/menu_corrections_dossier.dart';
 import 'dossier/section_journal_dossier.dart';
@@ -364,6 +367,9 @@ class _Entete extends StatelessWidget {
             StatusPill(libelle: etat.$1, ton: etat.$2),
             MenuCorrectionsDossier(fiche: f),
             MenuSuppressionDossier(fiche: f),
+            // LOT 5A (ligne 47) : la photo, corrigee avec un motif, et qui
+            // l'a changee, ecrit sur l'objet.
+            ChangerPhotoDossier(eleveId: f.id),
           ],
         ),
       ),
@@ -477,6 +483,8 @@ class _SectionIdentite extends StatelessWidget {
             child: Text(k.masquee),
           ),
       ],
+      // LOT 5A (ligne 47) : la langue de cours, corrigee avec un motif.
+      pied: CorrigerLangueDossier(fiche: f),
     );
   }
 }
@@ -563,14 +571,20 @@ class _SectionAdmission extends StatelessWidget {
   }
 }
 
-class _SectionProgression extends StatelessWidget {
+class _SectionProgression extends ConsumerWidget {
   const _SectionProgression({required this.fiche});
 
   final FicheEleveDirection fiche;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ProgressionFiche? p = fiche.progression;
+    // LOT 5A (revue du 14/12) : sans classe, la fiche ne porte pas de
+    // progression, mais l'etape posee a la main existe : elle est lue ici, et
+    // la section ne dit jamais « aucune etape » quand il y en a une.
+    final String? etapeSansClasse = p == null
+        ? ref.watch(faitsCorrectionsProvider(fiche.id)).value?.etapeEnCours
+        : null;
     final k = t.admin.ficheEleve.progression;
     final String? rythme = switch (p?.rythme) {
       'dans_les_temps' => k.dansLesTemps,
@@ -582,8 +596,11 @@ class _SectionProgression extends StatelessWidget {
       nom: 'progression',
       titre: k.titre,
       vide: k.aucune,
+      // LOT 5A (ligne 48) : l'etape definie a la main, dans le programme
+      // publie.
+      pied: DefinirEtapeDossier(eleveId: fiche.id),
       lignes: p == null
-          ? const <Widget?>[]
+          ? <Widget?>[_ligne(k.etape, etapeSansClasse)]
           : <Widget?>[
               _ligne(k.etape, p.etape),
               _ligne(k.depuis, p.depuis == null ? null : _date(p.depuis!)),
