@@ -15091,7 +15091,7 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get parametre_invalide => 'A value is not accepted. Check what you entered.';
 	@override String get nom_enfant_requis => 'The child\'s family name is required: ask the family, it is never the account holder\'s by default.';
 	@override String fait_partiel({required Object places, required Object refuses}) => 'The request is accepted. Placed: ${places}. Refused: ${refuses}. The others are waiting for a class.';
-	@override String fait_partiel_groupe({required Object places, required Object refuses}) => 'Placement partly done. Placed: ${places}. Refused: ${refuses}. The others are waiting for a class.';
+	@override String fait_partiel_groupe({required Object places, required Object refuses}) => 'Placement partly done. Placed: ${places}. Refused: ${refuses}. Read the reason on each line.';
 	@override String get aucun_place => 'Nobody could be placed. Read the reason on each line.';
 	@override String get eleve_non_officiel => 'This student is not in the official roll, or has left: accept their registration first.';
 	@override String get classe_fermee => 'This class is closed: choose another class.';
@@ -15271,7 +15271,10 @@ class _Traductions$ge$placement$en extends Traductions$ge$placement$fr {
 	// Translations
 	@override String titre({required Object prenom}) => 'Place ${prenom}';
 	@override String get titreAcceptation => 'Accept and place';
-	@override String titreGroupe({required Object n}) => 'Place ${n} students';
+	@override String titreGroupe({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Place ${n} student',
+		other: 'Place ${n} students',
+	);
 	@override String get contexte => 'For each learner, pick a recommended class. With no choice, the learner is accepted and waits for a class.';
 	@override String get contexteGroupe => 'Each student gets the best-rated recommended class. Change it if needed; a refusal on one line does not block the others.';
 	@override String get pasMaintenant => 'No class for now';
@@ -52584,7 +52587,7 @@ extension on TraductionsEn {
 			'ge.codes.parametre_invalide' => 'A value is not accepted. Check what you entered.',
 			'ge.codes.nom_enfant_requis' => 'The child\'s family name is required: ask the family, it is never the account holder\'s by default.',
 			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'The request is accepted. Placed: ${places}. Refused: ${refuses}. The others are waiting for a class.',
-			'ge.codes.fait_partiel_groupe' => ({required Object places, required Object refuses}) => 'Placement partly done. Placed: ${places}. Refused: ${refuses}. The others are waiting for a class.',
+			'ge.codes.fait_partiel_groupe' => ({required Object places, required Object refuses}) => 'Placement partly done. Placed: ${places}. Refused: ${refuses}. Read the reason on each line.',
 			'ge.codes.aucun_place' => 'Nobody could be placed. Read the reason on each line.',
 			'ge.codes.eleve_non_officiel' => 'This student is not in the official roll, or has left: accept their registration first.',
 			'ge.codes.classe_fermee' => 'This class is closed: choose another class.',
@@ -52859,7 +52862,7 @@ extension on TraductionsEn {
 			'ge.inscriptions.whatsapp' => 'The family\'s WhatsApp',
 			'ge.placement.titre' => ({required Object prenom}) => 'Place ${prenom}',
 			'ge.placement.titreAcceptation' => 'Accept and place',
-			'ge.placement.titreGroupe' => ({required Object n}) => 'Place ${n} students',
+			'ge.placement.titreGroupe' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Place ${n} student', other: 'Place ${n} students', ), 
 			'ge.placement.contexte' => 'For each learner, pick a recommended class. With no choice, the learner is accepted and waits for a class.',
 			'ge.placement.contexteGroupe' => 'Each student gets the best-rated recommended class. Change it if needed; a refusal on one line does not block the others.',
 			'ge.placement.pasMaintenant' => 'No class for now',

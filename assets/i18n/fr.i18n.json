@@ -20135,7 +20135,7 @@
       "parametre_invalide": "Une valeur n'est pas acceptée. Vérifiez ce que vous avez saisi.",
       "nom_enfant_requis": "Le nom de famille de l'enfant est obligatoire : demandez-le à la famille, il n'est jamais celui du titulaire par défaut.",
       "fait_partiel": "La demande est acceptée. Placés : {places}. Refusés : {refuses}. Les autres attendent une classe.",
-      "fait_partiel_groupe": "Placement fait en partie. Placés : {places}. Refusés : {refuses}. Les autres attendent une classe.",
+      "fait_partiel_groupe": "Placement fait en partie. Placés : {places}. Refusés : {refuses}. Lisez la raison de chaque ligne.",
       "aucun_place": "Personne n'a pu être placé. Lisez la raison de chaque ligne.",
       "eleve_non_officiel": "Cet élève n'est pas dans l'effectif officiel, ou il est parti : acceptez d'abord son inscription.",
       "classe_fermee": "Cette classe est fermée : choisissez une autre classe.",
@@ -20469,7 +20469,10 @@
     "placement": {
       "titre": "Placer {prenom}",
       "titreAcceptation": "Accepter et placer",
-      "titreGroupe": "Placer {n} élèves",
+      "titreGroupe": {
+        "one": "Placer {n} élève",
+        "other": "Placer {n} élèves"
+      },
       "contexte": "Pour chaque apprenant, choisissez une classe conseillée. Sans choix, l'apprenant est accepté et attend une classe.",
       "contexteGroupe": "Chaque élève reçoit sa classe conseillée la mieux notée. Changez-la si besoin ; un refus sur une ligne ne bloque pas les autres.",
       "pasMaintenant": "Pas de classe maintenant",

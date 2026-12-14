@@ -111,13 +111,50 @@ class _PortAdmissions implements PortAdmissionsDirection {
   }) => _geste('contacter:${d.id}:$sujet');
 }
 
+/// LOT 4 bis : un placement groupe par paquets de 50 ; le premier paquet
+/// place tout, le second est refuse en entier ou leve une exception.
+class _PlacementParPaquets extends FauxPlacement {
+  _PlacementParPaquets({this.refusSecond, this.erreurSecond});
+
+  final String? refusSecond;
+  final Exception? erreurSecond;
+  final List<int> tailles = <int>[];
+
+  @override
+  Future<ResultatPlacements> placerPlusieurs(
+    List<PlacementEleve> placements, {
+    required String motif,
+    required String cle,
+  }) async {
+    tailles.add(placements.length);
+    if (tailles.length == 1) {
+      return ResultatPlacements(
+        ok: true,
+        code: 'fait',
+        places: placements.length,
+        lignes: <LignePlacement>[
+          for (final PlacementEleve p in placements)
+            LignePlacement(ok: true, code: 'fait', eleve: p.eleve),
+        ],
+      );
+    }
+    if (erreurSecond != null) throw erreurSecond!;
+    return ResultatPlacements(
+      ok: false,
+      code: refusSecond!,
+      lignes: const <LignePlacement>[],
+    );
+  }
+}
+
 class _Banc {
   _Banc({
     List<LigneArrivee>? lignes,
     this.capacites = capacitesToutes,
     List<Conseil>? classes,
+    FauxPlacement? placement,
   }) : arrivees = FauxArrivees(lignes ?? <LigneArrivee>[ligneArriveeDeTest()]),
-       placement = FauxPlacement(),
+       placement = placement ?? FauxPlacement(),
        conseils = FauxConseils(classes ?? <Conseil>[conseilClasseDeTest()]),
        admissions = _PortAdmissions();
 
@@ -590,6 +627,90 @@ void main() {
         findsOneWidget,
       );
     });
+
+    // LOT 4 bis (B1) : 51 eleves, deux paquets. Le second s'arrete : les
+    // placements du premier restent dits, la raison de l'arret aussi, un
+    // echec ; « Fermer » relit la liste.
+    LigneArrivee cinquanteEtUn() => ligneArriveeDeTest(
+      vue: 'acceptees',
+      apprenants: <ApprenantArrivee>[
+        for (int i = 1; i <= 51; i++)
+          ApprenantArrivee(
+            id: 'd1-a$i',
+            eleveId: 'e$i',
+            phase: PhaseEleve.accepteSansClasse,
+            photo: true,
+            detail: ApprenantAdmission(
+              prenom: 'Eleve $i',
+              titulaire: false,
+              age: 9,
+              genre: 'female',
+              langue: 'fr',
+            ),
+          ),
+      ],
+    );
+
+    for (final (String nom, _PlacementParPaquets Function() faux, String raison)
+        in <(String, _PlacementParPaquets Function(), String)>[
+          (
+            'refuse en entier',
+            () => _PlacementParPaquets(refusSecond: 'cle_deja_utilisee'),
+            phraseCode('cle_deja_utilisee'),
+          ),
+          (
+            'leve une exception',
+            () => _PlacementParPaquets(erreurSecond: Exception('panne')),
+            t.admissions.erreur,
+          ),
+        ]) {
+      testWidgets('liste, placer 51 : le second paquet $nom', (tester) async {
+        final _PlacementParPaquets placement = faux();
+        final _Banc banc = _Banc(
+          lignes: <LigneArrivee>[cinquanteEtUn()],
+          placement: placement,
+        );
+        await _monterListe(
+          tester,
+          banc,
+          largeur: 1440,
+          hauteur: 1400,
+          vue: VueArrivees.acceptees,
+          avis: true,
+        );
+        await retenirPremiere(tester);
+        await _toucher(tester, 'inscriptions-selection-placer');
+        await _toucher(tester, 'groupe-placer');
+        expect(placement.tailles, <int>[50, 1]);
+        final String partiel = phraseCode(
+          'fait_partiel_groupe',
+          const <String, Object?>{'places': 50, 'refuses': 0},
+        );
+        expect(
+          tester
+              .widget<Text>(
+                find.byKey(const ValueKey<String>('groupe-resultat')),
+              )
+              .data,
+          partiel,
+        );
+        expect(
+          tester
+              .widget<Text>(find.byKey(const ValueKey<String>('groupe-arret')))
+              .data,
+          raison,
+        );
+        // Les placements du premier paquet restent dits.
+        expect(
+          find.textContaining(phraseCode('fait'), findRichText: true),
+          findsNWidgets(50),
+        );
+        final int lecturesAvant = banc.arrivees.lectures.length;
+        await _toucher(tester, 'groupe-terminer');
+        attendreAvisEchec(tester, '$partiel $raison');
+        expect(banc.arrivees.lectures.length, greaterThan(lecturesAvant));
+      });
+    }
 
     // LOT 4 bis : le placement groupe n'accepte aucune demande ; son partiel
     // ne dit pas « La demande est acceptee ».

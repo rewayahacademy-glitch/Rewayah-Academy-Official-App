@@ -48,6 +48,9 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
   ResultatPlacements? _resultat;
   bool _envoi = false;
   String? _erreur;
+
+  /// La raison de l'arret d'un paquet apres le premier, sous le resultat.
+  String? _arret;
   String _cle = const Uuid().v4();
   String _signature = '';
 
@@ -95,23 +98,39 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
       int places = 0;
       int refuses = 0;
       bool ok = false;
+      // La raison de l'arret d'un paquet apres le premier : ce qui est deja
+      // ecrit reste dit, ligne par ligne.
+      String? arret;
       for (int i = 0; i < lignes.length; i += 50) {
-        final ResultatPlacements r = await ref
-            .read(portPlacementProvider)
-            .placerPlusieurs(
-              lignes.sublist(
-                i,
-                i + 50 > lignes.length ? lignes.length : i + 50,
-              ),
-              motif: t.ge.inscriptions.gestes.motifPlacer,
-              cle: i == 0 ? _cle : const Uuid().v4(),
-            );
+        final ResultatPlacements r;
+        try {
+          r = await ref
+              .read(portPlacementProvider)
+              .placerPlusieurs(
+                lignes.sublist(
+                  i,
+                  i + 50 > lignes.length ? lignes.length : i + 50,
+                ),
+                motif: t.ge.inscriptions.gestes.motifPlacer,
+                cle: i == 0 ? _cle : const Uuid().v4(),
+              );
+        } on Object catch (e) {
+          // Le premier paquet : rien n'est ecrit, l'erreur seule.
+          if (i == 0) rethrow;
+          arret = phraseEchec(e);
+          break;
+        }
         // Un refus du geste entier (cle deja utilisee, motif, valeur) rend
         // une reponse sans aucune ligne : c'est une erreur, jamais « C'est
-        // fait. ». La phrase du code le dit et rien d'autre ne part.
+        // fait. ». Au premier paquet, la phrase du code le dit et rien
+        // d'autre ne part ; apres, les paquets deja ecrits restent dits.
         if (!r.ok && r.places == 0 && r.refuses == 0) {
-          if (mounted) setState(() => _erreur = phraseCode(r.code));
-          return;
+          if (i == 0) {
+            if (mounted) setState(() => _erreur = phraseCode(r.code));
+            return;
+          }
+          arret = phraseCode(r.code);
+          break;
         }
         toutes.addAll(r.lignes);
         places += r.places;
@@ -120,7 +139,7 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
       }
       final ResultatPlacements tout = ResultatPlacements(
         ok: ok,
-        code: refuses == 0
+        code: refuses == 0 && arret == null
             ? 'fait'
             // Aucune demande n'est acceptee ici : le partiel a sa phrase.
             : (places == 0 ? 'aucun_place' : 'fait_partiel_groupe'),
@@ -136,7 +155,10 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
         ));
         return;
       }
-      setState(() => _resultat = tout);
+      setState(() {
+        _resultat = tout;
+        _arret = arret;
+      });
     } on Object catch (e) {
       if (mounted) setState(() => _erreur = phraseEchec(e));
     } finally {
@@ -161,6 +183,16 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
             key: const ValueKey<String>('groupe-resultat'),
             style: textes.titleMedium,
           ),
+          if (_arret case final String arret) ...<Widget>[
+            Ecart.vSm,
+            Text(
+              arret,
+              key: const ValueKey<String>('groupe-arret'),
+              style: palette.inkAlert.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+          ],
           Ecart.vLg,
           for (final LignePlacement l in resultat.lignes) ...<Widget>[
             Text(
@@ -184,11 +216,14 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
             // `aucun_place` comme `fait_partiel` portent des refus : un
             // echec, qui reste jusqu'a sa fermeture, jamais une coche.
             onPress: () => widget.onFait((
-              message: phraseCode(resultat.code, <String, Object?>{
-                'places': resultat.places,
-                'refuses': resultat.refuses,
-              }),
-              nature: resultat.refuses == 0
+              message: <String>[
+                phraseCode(resultat.code, <String, Object?>{
+                  'places': resultat.places,
+                  'refuses': resultat.refuses,
+                }),
+                ?_arret,
+              ].join(' '),
+              nature: resultat.refuses == 0 && _arret == null
                   ? NatureAvis.reussite
                   : NatureAvis.echec,
             )),

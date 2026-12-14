@@ -14,4 +14,4 @@ Pour les refaire : `CAPTURE_DIR=docs/current/captures/E2E/LOT4BIS-AVIS flutter t
 | `lot4bis_03_rapport_refus_{390,1280}.png` | Candidatures, « Mettre en pause » sur 3 candidatures : 1 traitée, 1 exclue, 1 refusée par le serveur. La phrase de la page dit maintenant « 1 candidature traitée, 1 refusée par le serveur. ». Dans cet hôte de test, il n'y a pas de couche d'avis : la phrase s'affiche dans la page, sans icône. Sa nature d'échec est prouvée par le test `natureRapportLot`. |
 | `lot4bis_04_plage_inchangee_{390,1280}.png` | Disponibilités de l'enseignant : la plage enregistrée est identique à une plage déjà posée. « Rien à enregistrer : lundi, de 17 h à 23 h… » s'affiche en information, sans coche. |
 
-Défaut déjà présent, hors de ce lot, visible sur l'image 01 : le titre du panneau dit « Placer 1 élèves ».
+Le titre du panneau a un vrai pluriel (« Placer 1 élève », image 01). La phrase `fait_partiel_groupe` se termine par « Lisez la raison de chaque ligne. » (image 02).

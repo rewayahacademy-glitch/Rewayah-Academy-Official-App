@@ -644,7 +644,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
     final List<LigneArrivee> lignes = _choisies.values.toList();
     return PageShell(
       titre: _mode == _Mode.placer
-          ? t.ge.placement.titreGroupe(n: '$_aPlacerRetenus')
+          ? t.ge.placement.titreGroupe(n: _aPlacerRetenus)
           : t.ge.inscriptions.ecrire.groupe(n: '${lignes.length}'),
       onRetour: () => setState(() => _mode = _Mode.liste),
       child: Align(

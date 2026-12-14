@@ -15659,7 +15659,7 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get parametre_invalide => 'هناك قيمة غير مقبولة. راجع ما أدخلته.';
 	@override String get nom_enfant_requis => 'اسم عائلة الطفل مطلوب: اسأل العائلة عنه، فهو ليس اسم صاحب الحساب افتراضيًا.';
 	@override String fait_partiel({required Object places, required Object refuses}) => 'تم قبول الطلب. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. الباقون ينتظرون صفًا.';
-	@override String fait_partiel_groupe({required Object places, required Object refuses}) => 'تم الوضع جزئيًا. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. الباقون ينتظرون صفًا.';
+	@override String fait_partiel_groupe({required Object places, required Object refuses}) => 'تم الوضع جزئيًا. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. اقرأ السبب في كل سطر.';
 	@override String get aucun_place => 'تعذّر وضع الجميع. اقرأ السبب في كل سطر.';
 	@override String get eleve_non_officiel => 'هذا الطالب ليس ضمن الطلاب المعتمدين، أو غادر: اقبلوا تسجيله أولًا.';
 	@override String get classe_fermee => 'هذه الحلقة مغلقة: اختاروا حلقة أخرى.';
@@ -15847,7 +15847,14 @@ class _Traductions$ge$placement$ar extends Traductions$ge$placement$fr {
 	// Translations
 	@override String titre({required Object prenom}) => 'وضع ⁨${prenom}⁩ في صف';
 	@override String get titreAcceptation => 'قبول ووضع في صف';
-	@override String titreGroupe({required Object n}) => 'وضع في صفوف: ⁨${n}⁩';
+	@override String titreGroupe({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'وضع ⁨${n}⁩ طالب في صف',
+		one: 'وضع طالب واحد في صف',
+		two: 'وضع طالبَين في صف',
+		few: 'وضع ⁨${n}⁩ طلاب في صفوف',
+		many: 'وضع ⁨${n}⁩ طالبًا في صفوف',
+		other: 'وضع ⁨${n}⁩ طالب في صفوف',
+	);
 	@override String get contexte => 'لكل متعلم، اختر صفًا مقترحًا. من دون اختيار يُقبل المتعلم وينتظر صفًا.';
 	@override String get contexteGroupe => 'يحصل كل طالب على أعلى الصفوف المقترحة تقييمًا. غيّره عند الحاجة؛ رفض سطر لا يمنع الباقين.';
 	@override String get pasMaintenant => 'بلا صف الآن';
@@ -53792,7 +53799,7 @@ extension on TraductionsAr {
 			'ge.codes.parametre_invalide' => 'هناك قيمة غير مقبولة. راجع ما أدخلته.',
 			'ge.codes.nom_enfant_requis' => 'اسم عائلة الطفل مطلوب: اسأل العائلة عنه، فهو ليس اسم صاحب الحساب افتراضيًا.',
 			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'تم قبول الطلب. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. الباقون ينتظرون صفًا.',
-			'ge.codes.fait_partiel_groupe' => ({required Object places, required Object refuses}) => 'تم الوضع جزئيًا. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. الباقون ينتظرون صفًا.',
+			'ge.codes.fait_partiel_groupe' => ({required Object places, required Object refuses}) => 'تم الوضع جزئيًا. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. اقرأ السبب في كل سطر.',
 			'ge.codes.aucun_place' => 'تعذّر وضع الجميع. اقرأ السبب في كل سطر.',
 			'ge.codes.eleve_non_officiel' => 'هذا الطالب ليس ضمن الطلاب المعتمدين، أو غادر: اقبلوا تسجيله أولًا.',
 			'ge.codes.classe_fermee' => 'هذه الحلقة مغلقة: اختاروا حلقة أخرى.',
@@ -54067,7 +54074,7 @@ extension on TraductionsAr {
 			'ge.inscriptions.whatsapp' => 'واتساب العائلة',
 			'ge.placement.titre' => ({required Object prenom}) => 'وضع ⁨${prenom}⁩ في صف',
 			'ge.placement.titreAcceptation' => 'قبول ووضع في صف',
-			'ge.placement.titreGroupe' => ({required Object n}) => 'وضع في صفوف: ⁨${n}⁩',
+			'ge.placement.titreGroupe' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'وضع ⁨${n}⁩ طالب في صف', one: 'وضع طالب واحد في صف', two: 'وضع طالبَين في صف', few: 'وضع ⁨${n}⁩ طلاب في صفوف', many: 'وضع ⁨${n}⁩ طالبًا في صفوف', other: 'وضع ⁨${n}⁩ طالب في صفوف', ), 
 			'ge.placement.contexte' => 'لكل متعلم، اختر صفًا مقترحًا. من دون اختيار يُقبل المتعلم وينتظر صفًا.',
 			'ge.placement.contexteGroupe' => 'يحصل كل طالب على أعلى الصفوف المقترحة تقييمًا. غيّره عند الحاجة؛ رفض سطر لا يمنع الباقين.',
 			'ge.placement.pasMaintenant' => 'بلا صف الآن',

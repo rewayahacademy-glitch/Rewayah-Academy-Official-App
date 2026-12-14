@@ -31582,8 +31582,8 @@ class Traductions$ge$codes$fr {
 	/// fr: 'La demande est acceptée. Placés : {places}. Refusés : {refuses}. Les autres attendent une classe.'
 	String fait_partiel({required Object places, required Object refuses}) => 'La demande est acceptée. Placés : ${places}. Refusés : ${refuses}. Les autres attendent une classe.';
 
-	/// fr: 'Placement fait en partie. Placés : {places}. Refusés : {refuses}. Les autres attendent une classe.'
-	String fait_partiel_groupe({required Object places, required Object refuses}) => 'Placement fait en partie. Placés : ${places}. Refusés : ${refuses}. Les autres attendent une classe.';
+	/// fr: 'Placement fait en partie. Placés : {places}. Refusés : {refuses}. Lisez la raison de chaque ligne.'
+	String fait_partiel_groupe({required Object places, required Object refuses}) => 'Placement fait en partie. Placés : ${places}. Refusés : ${refuses}. Lisez la raison de chaque ligne.';
 
 	/// fr: 'Personne n'a pu être placé. Lisez la raison de chaque ligne.'
 	String get aucun_place => 'Personne n\'a pu être placé. Lisez la raison de chaque ligne.';
@@ -32004,8 +32004,11 @@ class Traductions$ge$placement$fr {
 	/// fr: 'Accepter et placer'
 	String get titreAcceptation => 'Accepter et placer';
 
-	/// fr: 'Placer {n} élèves'
-	String titreGroupe({required Object n}) => 'Placer ${n} élèves';
+	/// fr: '(one) {Placer {n} élève} (other) {Placer {n} élèves}'
+	String titreGroupe({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Placer ${n} élève',
+		other: 'Placer ${n} élèves',
+	);
 
 	/// fr: 'Pour chaque apprenant, choisissez une classe conseillée. Sans choix, l'apprenant est accepté et attend une classe.'
 	String get contexte => 'Pour chaque apprenant, choisissez une classe conseillée. Sans choix, l\'apprenant est accepté et attend une classe.';
@@ -88232,7 +88235,7 @@ extension on Traductions {
 			'ge.codes.parametre_invalide' => 'Une valeur n\'est pas acceptée. Vérifiez ce que vous avez saisi.',
 			'ge.codes.nom_enfant_requis' => 'Le nom de famille de l\'enfant est obligatoire : demandez-le à la famille, il n\'est jamais celui du titulaire par défaut.',
 			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'La demande est acceptée. Placés : ${places}. Refusés : ${refuses}. Les autres attendent une classe.',
-			'ge.codes.fait_partiel_groupe' => ({required Object places, required Object refuses}) => 'Placement fait en partie. Placés : ${places}. Refusés : ${refuses}. Les autres attendent une classe.',
+			'ge.codes.fait_partiel_groupe' => ({required Object places, required Object refuses}) => 'Placement fait en partie. Placés : ${places}. Refusés : ${refuses}. Lisez la raison de chaque ligne.',
 			'ge.codes.aucun_place' => 'Personne n\'a pu être placé. Lisez la raison de chaque ligne.',
 			'ge.codes.eleve_non_officiel' => 'Cet élève n\'est pas dans l\'effectif officiel, ou il est parti : acceptez d\'abord son inscription.',
 			'ge.codes.classe_fermee' => 'Cette classe est fermée : choisissez une autre classe.',
@@ -88507,7 +88510,7 @@ extension on Traductions {
 			'ge.inscriptions.whatsapp' => 'WhatsApp de la famille',
 			'ge.placement.titre' => ({required Object prenom}) => 'Placer ${prenom}',
 			'ge.placement.titreAcceptation' => 'Accepter et placer',
-			'ge.placement.titreGroupe' => ({required Object n}) => 'Placer ${n} élèves',
+			'ge.placement.titreGroupe' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Placer ${n} élève', other: 'Placer ${n} élèves', ), 
 			'ge.placement.contexte' => 'Pour chaque apprenant, choisissez une classe conseillée. Sans choix, l\'apprenant est accepté et attend une classe.',
 			'ge.placement.contexteGroupe' => 'Chaque élève reçoit sa classe conseillée la mieux notée. Changez-la si besoin ; un refus sur une ligne ne bloque pas les autres.',
 			'ge.placement.pasMaintenant' => 'Pas de classe maintenant',
