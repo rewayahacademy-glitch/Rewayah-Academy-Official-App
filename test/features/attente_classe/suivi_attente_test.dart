@@ -855,12 +855,15 @@ void main() {
         ],
       );
       expect(find.byKey(cleLienNosEnseignants), findsOneWidget);
-      // En haut du suivi : visible a l'arrivee, sans defiler.
-      final double hauteurEcran =
-          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      // En haut du suivi : visible a l'arrivee, sans defiler, sur un
+      // telephone de 390 x 844 (monterRecrutement regle une vue haute).
+      addTearDown(tester.view.reset);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpAndSettle();
       expect(
         tester.getRect(find.byKey(cleLienNosEnseignants)).bottom,
-        lessThan(hauteurEcran),
+        lessThan(844),
       );
       await tester.ensureVisible(find.byKey(cleLienNosEnseignants));
       await tester.pumpAndSettle();
