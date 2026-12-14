@@ -117,7 +117,7 @@ class _DemandesPresentationPageState
       titre: t.presentationTuteur.titre,
       sousTitre: t.presentationTuteur.contexte,
       onRetour: () => retourBureau(context, repli: Routes.tuteurAccueil),
-      entete: LocalFeedback(message: _retour),
+      entete: LocalFeedback(message: _retour, nature: NatureAvis.reussite),
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(

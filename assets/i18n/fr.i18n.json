@@ -21659,6 +21659,16 @@
         "enExamen": "Candidat, dossier en examen",
         "recue": "Candidat, candidature reçue",
         "candidat": "Candidat"
+      },
+      "dossiersFemme": {
+        "admis": "Enseignante de l'académie",
+        "aRecevoir": "Candidate, à recevoir en entretien",
+        "entretienPlanifie": "Candidate, entretien prévu",
+        "decisionAttendue": "Candidate, décision attendue",
+        "aCompleter": "Candidate, dossier à compléter",
+        "enExamen": "Candidate, dossier en examen",
+        "recue": "Candidate, candidature reçue",
+        "candidat": "Candidate"
       }
     },
     "proposer": {

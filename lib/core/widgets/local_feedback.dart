@@ -13,6 +13,8 @@ import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import 'action_principale.dart';
 
+export '../fraicheur/avis_ephemere.dart' show NatureAvis;
+
 /// Le retour local d'une action : court, pose pres de ce qui a change.
 ///
 /// **Jamais une boite de dialogue de succes** : une boite demande un geste pour
@@ -31,20 +33,44 @@ import 'action_principale.dart';
 ///
 /// LOT 4 (CONTRAT-COMPORTEMENT-2026-12-13 §2, refonte de la PR #942) : il
 /// cesse d'etre un canal a part. Sous la couche des avis (`PorteeAvis`, posee
-/// par `CoucheAvis` dans l'application), son message part en avis de reussite
-/// en haut de l'ecran, toujours dans la vue, six secondes, « Annuler » compris ;
-/// rien n'est pose dans le contenu. Sans la couche (tests isoles, galerie), le
-/// retour reste pose a sa place, comme avant. Une seule correction, ici : les
-/// ecrans qui l'emploient ne changent pas.
+/// par `CoucheAvis` dans l'application), son message part en avis en haut de
+/// l'ecran, toujours dans la vue, selon sa [nature], **obligatoire** (le
+/// compilateur force chaque ecran a la dire : un echec n'est jamais montre
+/// avec la coche d'une reussite) : reussite six secondes, « Annuler » compris ;
+/// echec jusqu'a sa fermeture ; information neutre. Rien n'est pose dans le
+/// contenu. Sans la couche (tests isoles, galerie), le retour reste pose a sa
+/// place, comme avant.
+/// Un retour et sa nature, pour un ecran dont un meme geste peut reussir ou
+/// echouer : la nature voyage avec la phrase, jamais devinee d'apres elle.
+typedef RetourAvis = ({String message, NatureAvis nature});
+
 class LocalFeedback extends StatefulWidget {
+  /// Cree le retour d'un [RetourAvis] (`null` : rien).
+  LocalFeedback.de(
+    RetourAvis? retour, {
+    Key? key,
+    String? libelleAnnuler,
+    VoidCallback? onAnnuler,
+    bool persistant = false,
+    bool surPlace = false,
+  }) : this(
+         key: key,
+         message: retour?.message,
+         nature: retour?.nature ?? NatureAvis.information,
+         libelleAnnuler: libelleAnnuler,
+         onAnnuler: onAnnuler,
+         persistant: persistant,
+         surPlace: surPlace,
+       );
+
   /// Cree un retour local.
   const LocalFeedback({
     required this.message,
+    required this.nature,
     super.key,
     this.libelleAnnuler,
     this.onAnnuler,
     this.persistant = false,
-    this.echec = false,
     this.surPlace = false,
   });
 
@@ -67,10 +93,10 @@ class LocalFeedback extends StatefulWidget {
   /// (`02-regles-ux.md` section 7).
   final bool persistant;
 
-  /// Vrai quand le message dit un echec : sous la couche des avis, il part en
-  /// avis d'echec, qui reste jusqu'a sa fermeture, avec l'icone d'echec
-  /// (CONTRAT-COMPORTEMENT §2), jamais avec la coche d'une reussite.
-  final bool echec;
+  /// Ce que dit le message, sans valeur par defaut : [NatureAvis.reussite]
+  /// (coche, six secondes), [NatureAvis.echec] (icone d'echec, reste jusqu'a
+  /// sa fermeture), [NatureAvis.information] (neutre, sans coche).
+  final NatureAvis nature;
 
   /// Vrai pour garder le retour a sa place, meme sous la couche des avis : la
   /// salle de cours garde ses regles propres, rien n'y monte dans l'avis
@@ -102,14 +128,42 @@ class _LocalFeedbackState extends State<LocalFeedback> {
   @override
   void dispose() {
     _minuteur?.cancel();
+    // Un avis qui reste (echec, persistant) part avec l'ecran qui l'a pose ;
+    // une reussite garde ses six secondes.
+    if (_reste) _retirer(_envoye);
     super.dispose();
   }
 
   /// Le message envoye a l'avis en haut, pour le retirer quand l'ecran le
-  /// retire (un message persistant qui repasse a `null`).
+  /// retire (un message persistant qui repasse a `null`, ou le retour qui
+  /// quitte l'ecran).
   String? _envoye;
+  ProviderContainer? _conteneur;
+
+  /// Le dernier retour qui a pose un avis : seul lui peut le retirer (un
+  /// retour recree avec le meme message ne doit pas effacer son successeur).
+  static Object? _dernierEmetteur;
 
   bool get _versAvis => !widget.surPlace && PorteeAvis.presente(context);
+
+  bool get _reste => widget.persistant || widget.nature == NatureAvis.echec;
+
+  void _retirer(String? message) {
+    final ProviderContainer? conteneur = _conteneur;
+    if (message == null || conteneur == null) return;
+    final Object moi = this;
+    // Apres l'image : jamais pendant une construction ou un demontage.
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (!identical(_dernierEmetteur, moi)) return;
+      try {
+        if (conteneur.read(avisEphemereProvider) == message) {
+          conteneur.read(avisEphemereProvider.notifier).effacer();
+        }
+      } on Object {
+        // Le conteneur est deja libere : plus rien a retirer.
+      }
+    });
+  }
 
   void _prendre(String? message) {
     _minuteur?.cancel();
@@ -117,15 +171,7 @@ class _LocalFeedbackState extends State<LocalFeedback> {
     _affiche = message;
     if (message == null) {
       _envoye = null;
-      if (precedent != null) {
-        WidgetsBinding.instance.addPostFrameCallback((Duration _) {
-          if (!mounted || !_versAvis) return;
-          final AvisEphemereControleur? avis = _avis();
-          // Seulement si l'avis montre encore ce message (un autre geste a pu
-          // en poser un depuis).
-          if (avis != null && _avisAffiche() == precedent) avis.effacer();
-        });
-      }
+      _retirer(precedent);
       return;
     }
     // Le message part dans l'avis en haut, apres l'image en cours (jamais
@@ -135,18 +181,22 @@ class _LocalFeedbackState extends State<LocalFeedback> {
       final AvisEphemereControleur? avis = _avis();
       if (avis == null) return;
       _envoye = message;
-      if (widget.echec) {
-        avis.echec(message);
-      } else {
-        avis.reussite(
-          message,
-          libelleAnnuler: widget.libelleAnnuler,
-          onAnnuler: widget.onAnnuler,
-          persistant: widget.persistant,
-        );
+      _dernierEmetteur = this;
+      switch (widget.nature) {
+        case NatureAvis.echec:
+          avis.echec(message);
+        case NatureAvis.information:
+          avis.dire(message, persistant: widget.persistant);
+        case NatureAvis.reussite:
+          avis.reussite(
+            message,
+            libelleAnnuler: widget.libelleAnnuler,
+            onAnnuler: widget.onAnnuler,
+            persistant: widget.persistant,
+          );
       }
     });
-    if (widget.persistant || widget.echec) {
+    if (_reste) {
       return;
     }
     _minuteur = Timer(AppMouvement.retourLocalMaintien, () {
@@ -156,23 +206,12 @@ class _LocalFeedbackState extends State<LocalFeedback> {
     });
   }
 
-  String? _avisAffiche() {
-    try {
-      return ProviderScope.containerOf(
-        context,
-        listen: false,
-      ).read(avisEphemereProvider);
-    } on Object {
-      return null;
-    }
-  }
-
   AvisEphemereControleur? _avis() {
     try {
-      return ProviderScope.containerOf(
+      return (_conteneur = ProviderScope.containerOf(
         context,
         listen: false,
-      ).read(avisEphemereProvider.notifier);
+      )).read(avisEphemereProvider.notifier);
     } on Object {
       return null;
     }

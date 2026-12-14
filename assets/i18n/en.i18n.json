@@ -21671,6 +21671,16 @@
         "enExamen": "Applicant, file under review",
         "recue": "Applicant, application received",
         "candidat": "Applicant"
+      },
+      "dossiersFemme": {
+        "admis": "Academy teacher",
+        "aRecevoir": "Applicant, to be interviewed",
+        "entretienPlanifie": "Applicant, interview scheduled",
+        "decisionAttendue": "Applicant, decision pending",
+        "aCompleter": "Applicant, file to complete",
+        "enExamen": "Applicant, file under review",
+        "recue": "Applicant, application received",
+        "candidat": "Applicant"
       }
     },
     "proposer": {

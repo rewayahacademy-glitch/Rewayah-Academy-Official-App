@@ -51,6 +51,7 @@ class DetailRessourcePage extends ConsumerStatefulWidget {
 
 class _DetailEtat extends ConsumerState<DetailRessourcePage> {
   String? _message;
+  NatureAvis _nature = NatureAvis.reussite;
   bool _enCours = false;
 
   @override
@@ -76,6 +77,7 @@ class _DetailEtat extends ConsumerState<DetailRessourcePage> {
               : _Corps(
                   detail: detail.requireValue!,
                   message: _message,
+                  nature: _nature,
                   enCours: _enCours,
                   onTelecharger: _telecharger,
                   onLiberer: _liberer,
@@ -126,9 +128,10 @@ class _DetailEtat extends ConsumerState<DetailRessourcePage> {
       // L'echec est nomme et montre. Le taire laisserait la personne relancer
       // indefiniment un geste qui ne peut pas aboutir.
       if (mounted) {
-        setState(
-          () => _message = t.tc.bibliotheque.message.telechargementImpossible,
-        );
+        setState(() {
+          _message = t.tc.bibliotheque.message.telechargementImpossible;
+          _nature = NatureAvis.echec;
+        });
       }
     } finally {
       if (mounted) setState(() => _enCours = false);
@@ -158,7 +161,10 @@ class _DetailEtat extends ConsumerState<DetailRessourcePage> {
           .octets(asset);
       if (octets == null) {
         if (mounted) {
-          setState(() => _message = t.tc.bibliotheque.message.copieImpossible);
+          setState(() {
+            _message = t.tc.bibliotheque.message.copieImpossible;
+            _nature = NatureAvis.echec;
+          });
         }
         return;
       }
@@ -173,7 +179,10 @@ class _DetailEtat extends ConsumerState<DetailRessourcePage> {
             typeMime: asset.format.typeMime,
           );
       if (mounted && destination != null) {
-        setState(() => _message = t.tc.bibliotheque.message.copieEnregistree);
+        setState(() {
+          _message = t.tc.bibliotheque.message.copieEnregistree;
+          _nature = NatureAvis.reussite;
+        });
       }
     } finally {
       if (mounted) setState(() => _enCours = false);
@@ -186,6 +195,7 @@ class _Corps extends StatelessWidget {
   const _Corps({
     required this.detail,
     required this.message,
+    required this.nature,
     required this.enCours,
     required this.onTelecharger,
     required this.onLiberer,
@@ -194,6 +204,7 @@ class _Corps extends StatelessWidget {
 
   final DetailRessource detail;
   final String? message;
+  final NatureAvis nature;
   final bool enCours;
   final Future<void> Function() onTelecharger;
   final Future<void> Function() onLiberer;
@@ -322,7 +333,7 @@ class _Corps extends StatelessWidget {
         Ecart.vSection,
         ..._actions(context),
         Ecart.vLg,
-        LocalFeedback(message: message),
+        LocalFeedback(message: message, nature: nature),
       ],
     );
   }

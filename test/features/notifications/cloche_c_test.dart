@@ -23,6 +23,7 @@ import 'package:rewayah_academy/features/notifications/cloche/ligne_cloche.dart'
 import 'package:rewayah_academy/features/notifications/cloche/ouvrir_cloche.dart';
 
 import '../../support/garde_interface.dart';
+import '../../support/harnais.dart' show attendreAvisEchec;
 import 'support_cloche.dart';
 
 Finder _ligne(String cle) => find.byKey(ContenuCloche.cleLigne(cle));
@@ -195,33 +196,36 @@ void main() {
   });
 
   group('Gestes', () {
-    testWidgets('toucher une annonce ouvre son detail, la compte vue ; le retour ramene a la liste', (
-      WidgetTester tester,
-    ) async {
-      final FausseSourceAnnonces source = FausseSourceAnnonces(annoncesDemo());
-      await monterCloche(
-        tester,
-        taille: const Size(1440, 900),
-        port: FauxNotifsCloche(notifsDemo()),
-        source: source,
-      );
-      await ouvrirLaCloche(tester);
-      await tester.tap(_titreA1());
-      await pas(tester);
-      expect(source.vues, <String>['a1']);
-      expect(find.byKey(ContenuCloche.cleRetourListe), findsOneWidget);
-      expect(
-        find.textContaining('Tout sur les séances', findRichText: true),
-        findsWidgets,
-      );
-      // ANNONCES-SANS-GOOGLE : aucune traduction, donc aucun « texte original ».
-      expect(find.text('Voir le texte original'), findsNothing);
-      expect(find.textContaining('automatiquement'), findsNothing);
-      await tester.tap(find.byKey(ContenuCloche.cleRetourListe));
-      await pas(tester);
-      expect(_ligne('a-a1'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+    testWidgets(
+      'toucher une annonce ouvre son detail, la compte vue ; le retour ramene a la liste',
+      (WidgetTester tester) async {
+        final FausseSourceAnnonces source = FausseSourceAnnonces(
+          annoncesDemo(),
+        );
+        await monterCloche(
+          tester,
+          taille: const Size(1440, 900),
+          port: FauxNotifsCloche(notifsDemo()),
+          source: source,
+        );
+        await ouvrirLaCloche(tester);
+        await tester.tap(_titreA1());
+        await pas(tester);
+        expect(source.vues, <String>['a1']);
+        expect(find.byKey(ContenuCloche.cleRetourListe), findsOneWidget);
+        expect(
+          find.textContaining('Tout sur les séances', findRichText: true),
+          findsWidgets,
+        );
+        // ANNONCES-SANS-GOOGLE : aucune traduction, donc aucun « texte original ».
+        expect(find.text('Voir le texte original'), findsNothing);
+        expect(find.textContaining('automatiquement'), findsNothing);
+        await tester.tap(find.byKey(ContenuCloche.cleRetourListe));
+        await pas(tester);
+        expect(_ligne('a-a1'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('la croix ferme l annonce : « Annuler » 5 s, puis la ligne '
         's efface', (WidgetTester tester) async {
@@ -252,6 +256,25 @@ void main() {
       expect(find.byKey(ContenuCloche.cleAnnulation('a2')), findsNothing);
       expect(_ligne('a-a2'), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('LOT 4 : sous la couche des avis, la fermeture refusee est '
+        'un echec (icone d echec, jamais une coche)', (
+      WidgetTester tester,
+    ) async {
+      await monterCloche(
+        tester,
+        taille: const Size(1440, 900),
+        port: FauxNotifsCloche(notifsDemo()),
+        source: FausseSourceAnnonces(annoncesDemo(), echecFermeture: true),
+        avis: true,
+      );
+      await ouvrirLaCloche(tester);
+      await tester.tap(
+        find.byKey(LigneCloche.cleFermer(ContenuCloche.cleLigne('a-a2').value)),
+      );
+      await pas(tester, fois: 3);
+      attendreAvisEchec(tester, t.notifications.cloche.fermetureNonConfirmee);
     });
 
     testWidgets('une fermeture refusee rend la ligne et le dit', (

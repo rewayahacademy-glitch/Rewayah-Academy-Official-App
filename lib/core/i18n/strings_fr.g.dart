@@ -33051,6 +33051,7 @@ class Traductions$cy$dossier$fr {
 	);
 
 	late final Traductions$cy$dossier$dossiers$fr dossiers = Traductions$cy$dossier$dossiers$fr.internal(_root);
+	late final Traductions$cy$dossier$dossiersFemme$fr dossiersFemme = Traductions$cy$dossier$dossiersFemme$fr.internal(_root);
 }
 
 // Path: cy.proposer
@@ -60286,6 +60287,39 @@ class Traductions$cy$dossier$dossiers$fr {
 
 	/// fr: 'Candidat'
 	String get candidat => 'Candidat';
+}
+
+// Path: cy.dossier.dossiersFemme
+class Traductions$cy$dossier$dossiersFemme$fr {
+	Traductions$cy$dossier$dossiersFemme$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Enseignante de l'académie'
+	String get admis => 'Enseignante de l\'académie';
+
+	/// fr: 'Candidate, à recevoir en entretien'
+	String get aRecevoir => 'Candidate, à recevoir en entretien';
+
+	/// fr: 'Candidate, entretien prévu'
+	String get entretienPlanifie => 'Candidate, entretien prévu';
+
+	/// fr: 'Candidate, décision attendue'
+	String get decisionAttendue => 'Candidate, décision attendue';
+
+	/// fr: 'Candidate, dossier à compléter'
+	String get aCompleter => 'Candidate, dossier à compléter';
+
+	/// fr: 'Candidate, dossier en examen'
+	String get enExamen => 'Candidate, dossier en examen';
+
+	/// fr: 'Candidate, candidature reçue'
+	String get recue => 'Candidate, candidature reçue';
+
+	/// fr: 'Candidate'
+	String get candidat => 'Candidate';
 }
 
 // Path: avantSalle.tu.conseils
@@ -89262,6 +89296,14 @@ extension on Traductions {
 			'cy.dossier.dossiers.enExamen' => 'Candidat, dossier en examen',
 			'cy.dossier.dossiers.recue' => 'Candidat, candidature reçue',
 			'cy.dossier.dossiers.candidat' => 'Candidat',
+			'cy.dossier.dossiersFemme.admis' => 'Enseignante de l\'académie',
+			'cy.dossier.dossiersFemme.aRecevoir' => 'Candidate, à recevoir en entretien',
+			'cy.dossier.dossiersFemme.entretienPlanifie' => 'Candidate, entretien prévu',
+			'cy.dossier.dossiersFemme.decisionAttendue' => 'Candidate, décision attendue',
+			'cy.dossier.dossiersFemme.aCompleter' => 'Candidate, dossier à compléter',
+			'cy.dossier.dossiersFemme.enExamen' => 'Candidate, dossier en examen',
+			'cy.dossier.dossiersFemme.recue' => 'Candidate, candidature reçue',
+			'cy.dossier.dossiersFemme.candidat' => 'Candidate',
 			'cy.proposer.titre' => 'Proposer un autre créneau',
 			'cy.proposer.contexte' => ({required Object fuseau}) => 'Choisissez les jours un par un, puis l\'heure. L\'heure est celle de la famille (${fuseau}).',
 			'cy.proposer.jourRang' => ({required Object rang, required Object total}) => 'Jour ${rang} sur ${total}',
@@ -89338,6 +89380,8 @@ extension on Traductions {
 			'cy.vitrine.dernieresPlaces' => 'Dernières places',
 			'cy.regles.lien' => 'Règles de l\'élève',
 			'cy.regles.titre' => ({required Object dePrenom}) => 'Règles ${dePrenom}',
+			_ => null,
+		} ?? switch (path) {
 			'cy.regles.fermer' => 'Fermer',
 			'chargementPraxis.titre' => 'Ouverture de l\'application',
 			'chargementPraxis.lent' => 'Ouverture plus longue que d\'habitude',
@@ -89346,8 +89390,6 @@ extension on Traductions {
 			'chargementPraxis.ditLent' => 'Je m\'en occupe, merci de patienter.',
 			'chargementPraxis.ditMiseAJour' => 'C\'est parti. Je m\'en occupe.',
 			'chargementPraxis.miseAJourLente' => 'Le chargement est lent…',
-			_ => null,
-		} ?? switch (path) {
 			'chargementPraxis.recharger' => 'Recharger',
 			'guideCandidat.titre' => 'Le guide de l\'enseignant',
 			'guideCandidat.phrase' => 'À lire en premier : la paie, les heures, l\'attente d\'une classe et nos règles. Environ 15 minutes.',

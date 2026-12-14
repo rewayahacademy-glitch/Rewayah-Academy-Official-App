@@ -16389,12 +16389,12 @@ class _Traductions$cy$dossier$ar extends Traductions$cy$dossier$fr {
 	@override String get enseignantMasque => 'معلم';
 	@override String get conseille => 'موصى به';
 	@override String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: 'لا صفوف',
-		one: 'صف واحد',
-		two: 'صفان',
-		few: '⁨${n}⁩ صفوف',
-		many: '⁨${n}⁩ صفًا',
-		other: '⁨${n}⁩ صف',
+		zero: 'لا فصول',
+		one: 'فصل واحد',
+		two: 'فصلان',
+		few: '⁨${n}⁩ فصول',
+		many: '⁨${n}⁩ فصلًا',
+		other: '⁨${n}⁩ فصل',
 	);
 	@override String aRecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لا مرشح سيناسب بعد قبوله.',
@@ -16421,6 +16421,7 @@ class _Traductions$cy$dossier$ar extends Traductions$cy$dossier$fr {
 		other: '⁨${n}⁩ مرشح تجب مقابلتهم',
 	);
 	@override late final _Traductions$cy$dossier$dossiers$ar dossiers = _Traductions$cy$dossier$dossiers$ar._(_root);
+	@override late final _Traductions$cy$dossier$dossiersFemme$ar dossiersFemme = _Traductions$cy$dossier$dossiersFemme$ar._(_root);
 }
 
 // Path: cy.proposer
@@ -30837,6 +30838,23 @@ class _Traductions$cy$dossier$dossiers$ar extends Traductions$cy$dossier$dossier
 	@override String get enExamen => 'مرشح، ملف قيد الدراسة';
 	@override String get recue => 'مرشح، الترشح مستلم';
 	@override String get candidat => 'مرشح';
+}
+
+// Path: cy.dossier.dossiersFemme
+class _Traductions$cy$dossier$dossiersFemme$ar extends Traductions$cy$dossier$dossiersFemme$fr {
+	_Traductions$cy$dossier$dossiersFemme$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get admis => 'معلّمة في الأكاديمية';
+	@override String get aRecevoir => 'مرشّحة، تجب مقابلتها';
+	@override String get entretienPlanifie => 'مرشّحة، المقابلة مقرّرة';
+	@override String get decisionAttendue => 'مرشّحة، القرار منتظر';
+	@override String get aCompleter => 'مرشّحة، ملف يجب إكماله';
+	@override String get enExamen => 'مرشّحة، ملف قيد الدراسة';
+	@override String get recue => 'مرشّحة، الترشّح مستلم';
+	@override String get candidat => 'مرشّحة';
 }
 
 // Path: avantSalle.tu.conseils
@@ -54910,7 +54928,7 @@ extension on TraductionsAr {
 			'cy.dossier.enseignantsDroit' => 'لا يملك حسابك حق رؤية المعلمين الممكنين. اطلب هذا الحق من الإدارة.',
 			'cy.dossier.enseignantMasque' => 'معلم',
 			'cy.dossier.conseille' => 'موصى به',
-			'cy.dossier.classes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا صفوف', one: 'صف واحد', two: 'صفان', few: '⁨${n}⁩ صفوف', many: '⁨${n}⁩ صفًا', other: '⁨${n}⁩ صف', ), 
+			'cy.dossier.classes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا فصول', one: 'فصل واحد', two: 'فصلان', few: '⁨${n}⁩ فصول', many: '⁨${n}⁩ فصلًا', other: '⁨${n}⁩ فصل', ), 
 			'cy.dossier.aRecevoir' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا مرشح سيناسب بعد قبوله.', one: 'مرشح واحد سيناسب بعد قبوله: تجب مقابلته.', two: 'مرشحان سيناسبان بعد قبولهما: تجب مقابلتهما.', few: '⁨${n}⁩ مرشحين سيناسبون بعد قبولهم: تجب مقابلتهم.', many: '⁨${n}⁩ مرشحًا سيناسبون بعد قبولهم: تجب مقابلتهم.', other: '⁨${n}⁩ مرشح سيناسبون بعد قبولهم: تجب مقابلتهم.', ), 
 			'cy.dossier.enseignantsLibres' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا معلم متاح', one: 'معلم واحد متاح', two: 'معلمان متاحان', few: '⁨${n}⁩ معلمين متاحين', many: '⁨${n}⁩ معلمًا متاحًا', other: '⁨${n}⁩ معلم متاح', ), 
 			'cy.dossier.candidatsARecevoir' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا مرشح تجب مقابلته', one: 'مرشح واحد تجب مقابلته', two: 'مرشحان تجب مقابلتهما', few: '⁨${n}⁩ مرشحين تجب مقابلتهم', many: '⁨${n}⁩ مرشحًا تجب مقابلتهم', other: '⁨${n}⁩ مرشح تجب مقابلتهم', ), 
@@ -54922,6 +54940,14 @@ extension on TraductionsAr {
 			'cy.dossier.dossiers.enExamen' => 'مرشح، ملف قيد الدراسة',
 			'cy.dossier.dossiers.recue' => 'مرشح، الترشح مستلم',
 			'cy.dossier.dossiers.candidat' => 'مرشح',
+			'cy.dossier.dossiersFemme.admis' => 'معلّمة في الأكاديمية',
+			'cy.dossier.dossiersFemme.aRecevoir' => 'مرشّحة، تجب مقابلتها',
+			'cy.dossier.dossiersFemme.entretienPlanifie' => 'مرشّحة، المقابلة مقرّرة',
+			'cy.dossier.dossiersFemme.decisionAttendue' => 'مرشّحة، القرار منتظر',
+			'cy.dossier.dossiersFemme.aCompleter' => 'مرشّحة، ملف يجب إكماله',
+			'cy.dossier.dossiersFemme.enExamen' => 'مرشّحة، ملف قيد الدراسة',
+			'cy.dossier.dossiersFemme.recue' => 'مرشّحة، الترشّح مستلم',
+			'cy.dossier.dossiersFemme.candidat' => 'مرشّحة',
 			'cy.proposer.titre' => 'اقتراح موعد آخر',
 			'cy.proposer.contexte' => ({required Object fuseau}) => 'اختر الأيام واحدًا تلو الآخر، ثم الساعة. الساعة بتوقيت الأسرة (⁨${fuseau}⁩).',
 			'cy.proposer.jourRang' => ({required Object rang, required Object total}) => 'اليوم ⁨${rang}⁩ من ⁨${total}⁩',
@@ -54998,6 +55024,8 @@ extension on TraductionsAr {
 			'cy.vitrine.dernieresPlaces' => 'آخر المقاعد',
 			'cy.regles.lien' => 'قواعد الطالب',
 			'cy.regles.titre' => ({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩',
+			_ => null,
+		} ?? switch (path) {
 			'cy.regles.fermer' => 'إغلاق',
 			'chargementPraxis.titre' => 'فتح التطبيق',
 			'chargementPraxis.lent' => 'الفتح يستغرق وقتًا أطول من المعتاد',
@@ -55006,8 +55034,6 @@ extension on TraductionsAr {
 			'chargementPraxis.ditLent' => 'أنا أتابع الأمر، شكرًا على صبركم.',
 			'chargementPraxis.ditMiseAJour' => 'بدأنا. اترك الأمر لي',
 			'chargementPraxis.miseAJourLente' => 'التحميل بطيء…',
-			_ => null,
-		} ?? switch (path) {
 			'chargementPraxis.recharger' => 'إعادة التحميل',
 			'guideCandidat.titre' => 'دليل المعلّم',
 			'guideCandidat.phrase' => 'اقرأه أولًا: المكافأة، وساعات العمل، وانتظار الفصل، وقواعدنا. نحو 15 دقيقة.',

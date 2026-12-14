@@ -82,6 +82,7 @@ Future<void> _monter(
   _Direction port, {
   double largeur = 1440,
   String vue = 'enseignants',
+  bool avis = false,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(largeur, 900);
@@ -100,6 +101,7 @@ Future<void> _monter(
         serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
         portLieuDirectionProvider.overrideWithValue(port),
       ],
+      avis: avis,
     ),
   );
   await tester.pumpAndSettle();
@@ -241,6 +243,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(port.verifiees, isEmpty);
     expect(find.text(t.lieu.verifierEchec), findsOneWidget);
+  });
+
+  testWidgets('LOT 4 : sous la couche des avis, la verification refusee est '
+      'un echec (icone d echec)', (tester) async {
+    final _Direction port = _port()..echec = true;
+    await _monter(tester, port, avis: true);
+    await _ouvrirMenu(tester, 'Aminata');
+    await tester.tap(
+      find.text(t.lieu.verifier(deNom: deDevant('Aminata Test'))),
+    );
+    await tester.pumpAndSettle();
+    attendreAvisEchec(tester, t.lieu.verifierEchec);
   });
 
   testWidgets('390 px : la vue tient sans debordement', (tester) async {

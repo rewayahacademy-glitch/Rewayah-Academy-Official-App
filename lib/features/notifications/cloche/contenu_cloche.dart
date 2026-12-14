@@ -674,7 +674,9 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
             case final String r) ...<Widget>[
           Padding(
             padding: _marges,
-            child: LocalFeedback(message: r),
+            // Tout retour de la cloche dit un echec (lecture ou fermeture non
+            // confirmee, suite non chargee) : il reste jusqu'a sa fermeture.
+            child: LocalFeedback(message: r, nature: NatureAvis.echec),
           ),
           Ecart.vSm,
         ],
@@ -836,6 +838,7 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
             ),
             child: LocalFeedback(
               message: t.notifications.cloche.annonceFermee,
+              nature: NatureAvis.reussite,
               libelleAnnuler: t.notifications.cloche.annuler,
               onAnnuler: () => unawaited(_annuler(a.id)),
               persistant: true,
@@ -933,10 +936,7 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
           contenu,
           if (_retour != null) ...<Widget>[
             Ecart.vSm,
-            LocalFeedback(
-              message: _retour,
-              echec: _retour == t.notifications.voirPlusErreur,
-            ),
+            LocalFeedback(message: _retour, nature: NatureAvis.echec),
           ],
           Ecart.vMd,
         ],

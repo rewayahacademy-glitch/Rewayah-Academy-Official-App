@@ -426,7 +426,11 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
           Ecart.vLg,
           Text(t.historiqueSeances.noteDe(note: point.note!), style: corps),
         ],
-        LocalFeedback(message: _echec, persistant: true, echec: true),
+        LocalFeedback(
+          message: _echec,
+          nature: NatureAvis.echec,
+          persistant: true,
+        ),
         if (modifiable) ...<Widget>[
           Ecart.vLg,
           if (tireRepondu)

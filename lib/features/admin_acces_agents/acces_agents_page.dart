@@ -87,7 +87,7 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
   bool _chargement = true;
   bool _emission = false;
   Object? _erreur;
-  String? _message;
+  RetourAvis? _message;
   JetonEmis? _emis;
 
   @override
@@ -198,7 +198,10 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
       }
       setState(() {
         _emission = false;
-        _message = t.admin.agents.erreurEmission;
+        _message = (
+          message: t.admin.agents.erreurEmission,
+          nature: NatureAvis.echec,
+        );
       });
     }
   }
@@ -218,13 +221,23 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
       if (!mounted) {
         return;
       }
-      setState(() => _message = t.admin.agents.revoque);
+      setState(
+        () => _message = (
+          message: t.admin.agents.revoque,
+          nature: NatureAvis.reussite,
+        ),
+      );
       await _charger();
     } on Object {
       if (!mounted) {
         return;
       }
-      setState(() => _message = t.admin.agents.erreurRevocation);
+      setState(
+        () => _message = (
+          message: t.admin.agents.erreurRevocation,
+          nature: NatureAvis.echec,
+        ),
+      );
     }
   }
 
@@ -233,7 +246,12 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
     if (!mounted) {
       return;
     }
-    setState(() => _message = t.admin.agents.copie);
+    setState(
+      () => _message = (
+        message: t.admin.agents.copie,
+        nature: NatureAvis.reussite,
+      ),
+    );
   }
 
   @override
@@ -251,12 +269,7 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          LocalFeedback(
-            message: _message,
-            echec:
-                _message == t.admin.agents.erreurEmission ||
-                _message == t.admin.agents.erreurRevocation,
-          ),
+          LocalFeedback.de(_message),
           Expanded(
             child: ListView(
               children: <Widget>[

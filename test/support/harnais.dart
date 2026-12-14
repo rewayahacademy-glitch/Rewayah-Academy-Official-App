@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `Override` n'est pas exporte par l'entree principale de Riverpod 3 : il vit
 // dans `misc.dart`, alors que `ProviderScope.overrides` en attend une liste.
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/service_admin.dart';
 import 'package:rewayah_academy/core/appairage/profils_locaux.dart';
@@ -30,6 +31,7 @@ import 'package:rewayah_academy/core/fichiers/formats_admis.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/journal/service_journal.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
@@ -64,11 +66,14 @@ Widget hote(
   Widget enfant, {
   List<Override> surcharges = const <Override>[],
   InterfaceMode mode = InterfaceMode.standard,
+  bool avis = false,
 }) => ProviderScope(
   overrides: surcharges,
   child: TranslationProvider(
     child: MaterialApp(
       theme: AppTheme.pour(mode, Brightness.light),
+      // LOT 4 : [avis], la couche des avis de l'application.
+      builder: avis ? coucheAvisDeTest : null,
       home: enfant,
     ),
   ),
@@ -139,6 +144,36 @@ Widget hoteRoutant({
     ),
   ),
 );
+
+/// LOT 4 : la couche des avis de l'application, a poser en `builder` d'un
+/// `MaterialApp` de test (comme `app.dart`) : les retours y montent.
+Widget coucheAvisDeTest(BuildContext _, Widget? enfant) => Overlay.wrap(
+  child: CoucheAvis(
+    avis: const <Widget>[BandeauAvisEphemere()],
+    child: enfant ?? const SizedBox.shrink(),
+  ),
+);
+
+/// L'avis en haut porte l'icone d'echec (jamais la coche d'une reussite).
+void attendreAvisEchec(WidgetTester tester, String message) {
+  final Finder avis = find.byType(AvisFlottant);
+  expect(
+    find.descendant(of: avis, matching: find.text(message)),
+    findsOneWidget,
+    reason: message,
+  );
+  expect(
+    find.descendant(
+      of: avis,
+      matching: find.byIcon(AppIcons.avertissement.repos),
+    ),
+    findsOneWidget,
+  );
+  expect(
+    find.descendant(of: avis, matching: find.byIcon(AppIcons.succes.repos)),
+    findsNothing,
+  );
+}
 
 /// Un service de dossier en memoire.
 class FauxServiceDossier implements ServiceDossier {

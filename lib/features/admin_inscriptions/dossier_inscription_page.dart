@@ -144,7 +144,7 @@ class _EtatDossierInscription extends ConsumerState<DossierInscriptionPage> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            LocalFeedback(message: _retour),
+            LocalFeedback(message: _retour, nature: NatureAvis.reussite),
             if (d.rang != null) ...<Widget>[
               Align(
                 alignment: AlignmentDirectional.centerStart,

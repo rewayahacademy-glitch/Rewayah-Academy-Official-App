@@ -49,13 +49,22 @@ Future<void> ouvrirReglagesPush(BuildContext context) =>
 @immutable
 class GestePush {
   /// Cree l'etat.
-  const GestePush({this.enCours = false, this.retour, this.essai = 0});
+  const GestePush({
+    this.enCours = false,
+    this.retour,
+    this.nature = NatureAvis.reussite,
+    this.essai = 0,
+  });
 
   /// Un geste attend la reponse.
   final bool enCours;
 
   /// Le dernier retour, a dire a la personne.
   final String? retour;
+
+  /// Ce que dit [retour] : la reussite d'un geste, ou son echec (refus de
+  /// l'appareil, changement non confirme).
+  final NatureAvis nature;
 
   /// Change a chaque retour, pour le redire meme identique.
   final int essai;
@@ -66,8 +75,8 @@ class GestesPush extends Notifier<GestePush> {
   @override
   GestePush build() => const GestePush();
 
-  void _fin(String? message) {
-    state = GestePush(retour: message, essai: state.essai + 1);
+  void _fin(String? message, {NatureAvis nature = NatureAvis.echec}) {
+    state = GestePush(retour: message, nature: nature, essai: state.essai + 1);
     ref.invalidate(reglagesPushProvider);
   }
 
@@ -83,9 +92,11 @@ class GestesPush extends Notifier<GestePush> {
     );
     state = GestePush(enCours: true, essai: state.essai);
     String message;
+    NatureAvis nature = NatureAvis.echec;
     try {
       await geste;
       message = t.push1.reglages.active;
+      nature = NatureAvis.reussite;
     } on ActivationRefusee catch (e) {
       message = switch (e.raison) {
         RefusActivation.refuse => t.push1.reglages.refuse,
@@ -96,7 +107,7 @@ class GestesPush extends Notifier<GestePush> {
     } on Object {
       message = t.push1.reglages.echecActivation;
     }
-    _fin(message);
+    _fin(message, nature: nature);
   }
 
   /// « Ne plus les recevoir sur cet appareil ».
@@ -105,13 +116,15 @@ class GestesPush extends Notifier<GestePush> {
     if (port == null || state.enCours) return;
     state = GestePush(enCours: true, essai: state.essai);
     String message;
+    NatureAvis nature = NatureAvis.echec;
     try {
       await desactiverPush(ref.read(navigateurPushProvider), port);
       message = t.push1.reglages.desactive;
+      nature = NatureAvis.reussite;
     } on Object {
       message = t.push1.reglages.changementNonConfirme;
     }
-    _fin(message);
+    _fin(message, nature: nature);
   }
 
   /// Coupe ou garde une categorie.
@@ -205,9 +218,7 @@ class ReglagesPushVue extends ConsumerWidget {
         LocalFeedback(
           key: ValueKey<int>(geste.essai),
           message: geste.retour,
-          echec:
-              geste.retour == t.push1.reglages.echecActivation ||
-              geste.retour == t.push1.reglages.changementNonConfirme,
+          nature: geste.nature,
         ),
         Ecart.vLg,
         GroupeReglages(

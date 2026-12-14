@@ -174,7 +174,7 @@ class PanneauPartages extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (retour != null) ...<Widget>[
-          LocalFeedback(message: retour),
+          LocalFeedback(message: retour, nature: NatureAvis.reussite),
           Ecart.vLg,
         ],
         GroupeReglages(

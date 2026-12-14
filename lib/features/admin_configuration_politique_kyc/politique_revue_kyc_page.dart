@@ -145,8 +145,8 @@ class _PolitiqueRevueKycPageState extends ConsumerState<PolitiqueRevueKycPage> {
                 LocalFeedback(
                   key: ValueKey<int>(_essai),
                   message: _retour,
-                  echec:
-                      _retour == t.admin.politiqueRevueKyc.echecEnregistrement,
+                  // Seul un echec d'enregistrement y est dit.
+                  nature: NatureAvis.echec,
                 ),
               ],
             ),

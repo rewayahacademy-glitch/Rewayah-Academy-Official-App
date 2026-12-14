@@ -3179,6 +3179,7 @@ class _BandeauSecoursState extends State<BandeauSecours> {
           LocalFeedback(
             key: const ValueKey<String>('retour-retablie'),
             message: vue.texteRetabli,
+            nature: NatureAvis.reussite,
             surPlace: true,
           ),
         ],

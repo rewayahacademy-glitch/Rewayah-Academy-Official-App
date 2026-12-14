@@ -129,12 +129,15 @@ class AvisEphemereControleur extends Notifier<String?> {
 
   /// Montre [message], un evenement venu d'ailleurs ; un nouvel avis remplace
   /// le precedent et repart pour la duree entiere.
-  void dire(String message, {IconData? icone}) => _poser(
-    message,
-    nature: NatureAvis.information,
-    icone: icone,
-    duree: AppMouvement.retourLocalMaintien,
-  );
+  /// [persistant] : l'avis reste tant que l'ecran qui l'a pose le garde (une
+  /// mention de la page, retiree quand la page s'en va).
+  void dire(String message, {IconData? icone, bool persistant = false}) =>
+      _poser(
+        message,
+        nature: NatureAvis.information,
+        icone: icone,
+        duree: persistant ? null : AppMouvement.retourLocalMaintien,
+      );
 
   /// Un geste a reussi : [message] redit le nouvel etat de l'objet.
   /// [onAnnuler] (avec [libelleAnnuler]) defait un geste reversible.

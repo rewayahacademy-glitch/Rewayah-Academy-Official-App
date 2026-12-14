@@ -328,6 +328,7 @@ class _SectionEntretiensPremierEtat
           LocalFeedback(
             key: SectionEntretiensPremier.cleRetour,
             message: _retour,
+            nature: NatureAvis.reussite,
           ),
           Ecart.vMd,
         ],
@@ -422,6 +423,7 @@ class _SectionEntretiensPremierEtat
           LocalFeedback(
             key: const ValueKey<String>('entretiens-premier-perime'),
             message: e.curseurPerime,
+            nature: NatureAvis.information,
           ),
           Ecart.vMd,
         ],

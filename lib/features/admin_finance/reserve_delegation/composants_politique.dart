@@ -264,7 +264,7 @@ class PiedEnregistrement extends StatelessWidget {
         LocalFeedback(
           message: message,
           persistant: messageEstErreur,
-          echec: messageEstErreur,
+          nature: messageEstErreur ? NatureAvis.echec : NatureAvis.reussite,
         ),
         if (modifie)
           ActionPrincipale(

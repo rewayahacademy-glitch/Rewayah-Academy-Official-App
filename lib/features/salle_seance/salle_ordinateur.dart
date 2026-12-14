@@ -948,7 +948,11 @@ class _PanneauGauche extends StatelessWidget {
                 );
               },
             ),
-            LocalFeedback(message: message, surPlace: true),
+            LocalFeedback(
+              message: message,
+              nature: NatureAvis.information,
+              surPlace: true,
+            ),
           ],
         ),
       ),

@@ -142,6 +142,7 @@ class _EtatPage extends ConsumerState<CreneauxEntretienPage> {
                 LocalFeedback(
                   key: const ValueKey<String>('creneaux-retour'),
                   message: _retour!,
+                  nature: NatureAvis.reussite,
                 ),
                 Ecart.vLg,
               ],

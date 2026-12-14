@@ -99,6 +99,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
   bool _filtresOuverts = false;
   _Mode _mode = _Mode.liste;
   String? _retour;
+  NatureAvis _natureRetour = NatureAvis.reussite;
 
   /// Les curseurs des pages deja lues : `_curseurs[i]` ouvre la page `i`.
   List<String?> _curseurs = <String?>[null];
@@ -145,8 +146,10 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
     if (_choisies.isNotEmpty) {
       _choisies.clear();
       _retour = t.ge.inscriptions.selection.retiree;
+      _natureRetour = NatureAvis.information;
     } else if (message != null) {
       _retour = message;
+      _natureRetour = NatureAvis.reussite;
     }
   }
 
@@ -215,6 +218,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
       _mode = _Mode.liste;
       _choisies.clear();
       _retour = message;
+      _natureRetour = NatureAvis.reussite;
     });
     relireInscriptions(ref);
   }
@@ -374,7 +378,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        LocalFeedback(message: _retour),
+        LocalFeedback(message: _retour, nature: _natureRetour),
         vues,
         if (bureau) ...<Widget>[
           if (_filtresOuverts) ...<Widget>[

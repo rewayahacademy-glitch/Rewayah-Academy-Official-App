@@ -437,6 +437,7 @@ void main() {
               body: LocalFeedback(
                 key: ValueKey<String>('retour-local'),
                 message: 'Enregistre localement',
+                nature: NatureAvis.reussite,
               ),
             ),
           ),
@@ -474,7 +475,12 @@ void main() {
     testWidgets('LocalFeedback echec sous la couche : avis d\'echec, icone '
         'd\'echec, reste jusqu\'a sa fermeture', (WidgetTester tester) async {
       await tester.pumpWidget(
-        sousCouche(const LocalFeedback(message: 'Envoi refuse', echec: true)),
+        sousCouche(
+          const LocalFeedback(
+            message: 'Envoi refuse',
+            nature: NatureAvis.echec,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
       expect(dansAvis('Envoi refuse'), findsOneWidget);
@@ -503,7 +509,12 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        sousCouche(const LocalFeedback(message: 'Enregistre')),
+        sousCouche(
+          const LocalFeedback(
+            message: 'Enregistre',
+            nature: NatureAvis.reussite,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
       expect(
@@ -525,8 +536,11 @@ void main() {
         sousCouche(
           ValueListenableBuilder<String?>(
             valueListenable: message,
-            builder: (BuildContext _, String? m, Widget? _) =>
-                LocalFeedback(message: m, persistant: true, echec: true),
+            builder: (BuildContext _, String? m, Widget? _) => LocalFeedback(
+              message: m,
+              nature: NatureAvis.echec,
+              persistant: true,
+            ),
           ),
         ),
       );
@@ -537,13 +551,57 @@ void main() {
       expect(find.text('File en attente'), findsNothing);
     });
 
+    testWidgets('LOT 4 : un echec part avec l\'ecran qui l\'a pose (dispose), '
+        'une reussite garde ses six secondes', (WidgetTester tester) async {
+      // 0 : rien ; 1 : un echec ; 2 : une reussite.
+      final ValueNotifier<int> ecran = ValueNotifier<int>(1);
+      addTearDown(ecran.dispose);
+      await tester.pumpWidget(
+        sousCouche(
+          ValueListenableBuilder<int>(
+            valueListenable: ecran,
+            builder: (BuildContext _, int quoi, Widget? _) => switch (quoi) {
+              1 => const LocalFeedback(
+                message: 'Envoi refuse',
+                nature: NatureAvis.echec,
+              ),
+              2 => const LocalFeedback(
+                message: 'Classe creee',
+                nature: NatureAvis.reussite,
+              ),
+              _ => const SizedBox.shrink(),
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(dansAvis('Envoi refuse'), findsOneWidget);
+      // L'ecran retire le retour (if (_echecEnvoi) ...) : l'avis s'en va.
+      ecran.value = 0;
+      await tester.pumpAndSettle();
+      expect(find.text('Envoi refuse'), findsNothing);
+
+      // Une reussite survit au retour qui la pose, puis part a six secondes.
+      ecran.value = 2;
+      await tester.pump();
+      await tester.pump();
+      expect(dansAvis('Classe creee'), findsOneWidget);
+      ecran.value = 0;
+      await tester.pump();
+      await tester.pump();
+      expect(dansAvis('Classe creee'), findsOneWidget);
+      await tester.pump(AppMouvement.avisMaintien);
+      await tester.pumpAndSettle();
+      expect(find.text('Classe creee'), findsNothing);
+    });
+
     testWidgets('LocalFeedback surPlace (salle) : le retour reste local, '
         'rien ne monte dans l\'avis general', (WidgetTester tester) async {
       await tester.pumpWidget(
         sousCouche(
           const LocalFeedback(
             message: 'Fiche non enregistree',
-            echec: true,
+            nature: NatureAvis.echec,
             surPlace: true,
           ),
         ),
@@ -556,7 +614,14 @@ void main() {
     testWidgets('LocalFeedback sans couche (galerie) : le message reste sur '
         'place', (WidgetTester tester) async {
       await tester.pumpWidget(
-        hoteCapture(const Scaffold(body: LocalFeedback(message: 'Sur place'))),
+        hoteCapture(
+          const Scaffold(
+            body: LocalFeedback(
+              message: 'Sur place',
+              nature: NatureAvis.reussite,
+            ),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.text('Sur place'), findsOneWidget);

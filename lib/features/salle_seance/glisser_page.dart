@@ -284,6 +284,7 @@ class _GlisserPageEtat extends ConsumerState<GlisserPage>
                 child: LocalFeedback(
                   key: GlisserPage.cleMessage,
                   message: _message,
+                  nature: NatureAvis.information,
                   surPlace: true,
                 ),
               ),

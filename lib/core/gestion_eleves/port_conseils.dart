@@ -302,6 +302,7 @@ class EnseignantPossible {
     this.titrePublic,
     this.classes = 0,
     this.blocages = const <String>[],
+    this.genre,
   });
 
   /// Lit une ligne de `enseignants_conseilles`.
@@ -313,6 +314,7 @@ class EnseignantPossible {
       prenom: j['prenom'] as String?,
       nom: j['nom'] as String?,
       titrePublic: j['titre_public'] as String?,
+      genre: j['genre'] as String?,
       bande: BandeConseil.depuis(j['bande']),
       dossier: dossier['etat'] as String? ?? 'admis',
       classes: (charge['classes'] as num?)?.toInt() ?? 0,
@@ -335,6 +337,9 @@ class EnseignantPossible {
 
   /// Le titre public (« Ustadha »), quand le nom est masque.
   final String? titrePublic;
+
+  /// Le genre du compte (`male`, `female`), quand le serveur le rend.
+  final String? genre;
 
   /// La bande rendue par le serveur.
   final BandeConseil bande;

@@ -15787,6 +15787,7 @@ class _Traductions$cy$dossier$en extends Traductions$cy$dossier$fr {
 		other: '${n} applicants to interview',
 	);
 	@override late final _Traductions$cy$dossier$dossiers$en dossiers = _Traductions$cy$dossier$dossiers$en._(_root);
+	@override late final _Traductions$cy$dossier$dossiersFemme$en dossiersFemme = _Traductions$cy$dossier$dossiersFemme$en._(_root);
 }
 
 // Path: cy.proposer
@@ -29684,6 +29685,23 @@ class _Traductions$cy$detail$hist$en extends Traductions$cy$detail$hist$fr {
 // Path: cy.dossier.dossiers
 class _Traductions$cy$dossier$dossiers$en extends Traductions$cy$dossier$dossiers$fr {
 	_Traductions$cy$dossier$dossiers$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get admis => 'Academy teacher';
+	@override String get aRecevoir => 'Applicant, to be interviewed';
+	@override String get entretienPlanifie => 'Applicant, interview scheduled';
+	@override String get decisionAttendue => 'Applicant, decision pending';
+	@override String get aCompleter => 'Applicant, file to complete';
+	@override String get enExamen => 'Applicant, file under review';
+	@override String get recue => 'Applicant, application received';
+	@override String get candidat => 'Applicant';
+}
+
+// Path: cy.dossier.dossiersFemme
+class _Traductions$cy$dossier$dossiersFemme$en extends Traductions$cy$dossier$dossiersFemme$fr {
+	_Traductions$cy$dossier$dossiersFemme$en._(TraductionsEn root) : this._root = root, super.internal(root);
 
 	final TraductionsEn _root; // ignore: unused_field
 
@@ -53722,6 +53740,14 @@ extension on TraductionsEn {
 			'cy.dossier.dossiers.enExamen' => 'Applicant, file under review',
 			'cy.dossier.dossiers.recue' => 'Applicant, application received',
 			'cy.dossier.dossiers.candidat' => 'Applicant',
+			'cy.dossier.dossiersFemme.admis' => 'Academy teacher',
+			'cy.dossier.dossiersFemme.aRecevoir' => 'Applicant, to be interviewed',
+			'cy.dossier.dossiersFemme.entretienPlanifie' => 'Applicant, interview scheduled',
+			'cy.dossier.dossiersFemme.decisionAttendue' => 'Applicant, decision pending',
+			'cy.dossier.dossiersFemme.aCompleter' => 'Applicant, file to complete',
+			'cy.dossier.dossiersFemme.enExamen' => 'Applicant, file under review',
+			'cy.dossier.dossiersFemme.recue' => 'Applicant, application received',
+			'cy.dossier.dossiersFemme.candidat' => 'Applicant',
 			'cy.proposer.titre' => 'Propose another slot',
 			'cy.proposer.contexte' => ({required Object fuseau}) => 'Choose the days one by one, then the time. The time is the family\'s (${fuseau}).',
 			'cy.proposer.jourRang' => ({required Object rang, required Object total}) => 'Day ${rang} of ${total}',
@@ -53798,6 +53824,8 @@ extension on TraductionsEn {
 			'cy.vitrine.dernieresPlaces' => 'Last places',
 			'cy.regles.lien' => 'Student\'s rules',
 			'cy.regles.titre' => ({required Object dePrenom}) => '${dePrenom}\'s rules',
+			_ => null,
+		} ?? switch (path) {
 			'cy.regles.fermer' => 'Close',
 			'chargementPraxis.titre' => 'Opening the app',
 			'chargementPraxis.lent' => 'Opening is taking longer than usual',
@@ -53806,8 +53834,6 @@ extension on TraductionsEn {
 			'chargementPraxis.ditLent' => 'I\'m on it, thank you for waiting.',
 			'chargementPraxis.ditMiseAJour' => 'Here we go. I\'ll take care of it.',
 			'chargementPraxis.miseAJourLente' => 'Loading is slow…',
-			_ => null,
-		} ?? switch (path) {
 			'chargementPraxis.recharger' => 'Reload',
 			'guideCandidat.titre' => 'The teacher\'s guide',
 			'guideCandidat.phrase' => 'Read it first: pay, hours, waiting for a class, and our rules. About 15 minutes.',

@@ -1229,7 +1229,7 @@ class _EtatCorpsDossier extends ConsumerState<CorpsDossier> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                LocalFeedback(message: retour),
+                LocalFeedback(message: retour, nature: NatureAvis.reussite),
                 if (widget.ecrireApres) ...<Widget>[
                   Ecart.vXs,
                   Align(

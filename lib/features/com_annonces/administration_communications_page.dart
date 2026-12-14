@@ -266,7 +266,7 @@ class _OngletAnnonces extends ConsumerWidget {
           ),
           Ecart.vLg,
         ],
-        LocalFeedback(message: retourLocal),
+        LocalFeedback(message: retourLocal, nature: NatureAvis.reussite),
         _Indicateurs(cheminModeration: cheminModeration),
         Ecart.vSection,
         if (bureau)

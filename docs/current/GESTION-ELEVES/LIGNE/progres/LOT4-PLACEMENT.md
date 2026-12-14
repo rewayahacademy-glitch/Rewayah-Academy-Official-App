@@ -22,7 +22,7 @@ créneau montre ses élèves, ses enseignants possibles, ce qui manque (4/5) ; l
 7. Les candidats montrés dans le dossier du créneau n'ont aucun geste (« proposer la classe », « envoyer en
    entretien ») : aucun circuit d'accord de l'enseignant n'existe côté serveur (ligne 69).
 8. Le texte `cy.detail.priseNonConfirmee` (« Elle sera refaite à la prochaine ouverture ») n'est plus affiché nulle
-   part ; il est laissé dans les fichiers de langue (aucune suppression de clé dans ce lot).
+   part ; la clé est supprimée des trois fichiers de langue (voir plus bas, correction 5 du vérificateur).
 
 ## Corrections après relecture des captures par le pilote (14/12)
 
@@ -53,7 +53,9 @@ créneau montre ses élèves, ses enseignants possibles, ce qui manque (4/5) ; l
    `salle_enseignant/panneau_enseignant.dart`) ; un message persistant qui repasse à `null` retire son avis. Échecs
    marqués : cahier, fiche de séance, point de séance, enseignants, réserve (politique), politique KYC, pause de classe,
    partage, notifications push, cloche (« voir plus »), accès des agents, profil enseignant. Tests : quatre de plus dans
-   le groupe `LOT 4 : un seul canal de message` de `pe_racine_test.dart`.
+   le groupe `LOT 4 : un seul canal de message` de `pe_racine_test.dart`. **Incomplet : remplacé par la correction
+   suivante** (le vérificateur a trouvé des échecs restés en réussite : lecture et fermeture d'une annonce dans la
+   cloche, conflit du partage, aperçu familial, ressource, comptes).
 2. **Avis entier et à sa place** : plus de `maxLines: 1` (le message passe à la ligne) ; la vue et les filtres de la
    page des demandes sont des repères (`RepereNavigationHaut`), l'avis se pose sous le plus bas d'entre eux. Test à 390.
    Reste vrai : à 390, l'avis flotte sur le haut de la première ligne de la liste (contenu, avec son menu « … ») tant
@@ -69,6 +71,30 @@ créneau montre ses élèves, ses enseignants possibles, ce qui manque (4/5) ; l
    « Prendre en charge » sans réponse dit « Résultat inconnu » et « Vérifier la demande » sur la ligne ; plus de trou
    quand « Précédent » n'existe pas (`BarrePrecedentSuivant(garderPlace: false)`) ; clé morte
    `cy.detail.priseNonConfirmee` supprimée.
+
+## Corrections après la seconde vérification (14/12, « non fusionnable » sur 67d2bdd)
+
+1. **La nature du message est obligatoire** (cause racine : `LocalFeedback` montait tout en réussite par défaut).
+   `LocalFeedback(nature: …)` est un paramètre requis, sans valeur par défaut : `NatureAvis.reussite`, `echec` ou
+   `information` (l'énumération existante de `avis_ephemere.dart`, réexportée). Le compilateur force chaque appel à la
+   dire ; aucune comparaison de chaînes. Un écran dont le retour change de nature garde sa nature à côté du message
+   (`RetourAvis` et `LocalFeedback.de`, ou un champ `_nature`). Tous les appels de `grep -rn "LocalFeedback(" lib`
+   sont classés : échecs (annonces de classe, cloche : lecture, fermeture, « voir plus », fiche de séance, cahier,
+   point de séance, enseignants, politique KYC) ; mixtes par nature (aperçu familial, partage de classe et ses
+   feuilles, pause de classe, ressource, notifications push, comptes, accès des agents, profil enseignant,
+   candidatures, inscriptions) ; information neutre (mention de la démonstration, taille du mushaf, créneau
+   d'entretien périmé, retours de la salle) ; réussites (le reste).
+2. **Un avis qui reste part avec son écran** : un échec ou un message persistant est retiré quand son `LocalFeedback`
+   disparaît (dispose), pas seulement quand le message repasse à `null` (cahier `if (_echecEnvoi)`, enseignants
+   `if (echecLigne != null)`). Une réussite garde ses six secondes. La mention « Données fictives, aucun envoi. » de la
+   démonstration est une information neutre (ni coche ni croix) et ne suit plus la personne hors de la page.
+3. **Tests** : un par écran cité (annonces, cloche, partage, aperçu, ressource, comptes, démonstration), sous la
+   couche des avis, qui vérifie l'icône d'échec (ou son absence pour l'information) ; un test du retrait au dispose
+   dans `pe_racine_test.dart`.
+4. Arabe : `cy.dossier.classes` dit « فصل / فصول ». « Enseignante de l'académie » (et « Candidate, … ») au féminin
+   quand le genre est connu : celui du compte s'il est rendu (`genre`), sinon celui qu'impose un créneau de femmes ou
+   de filles sans blocage de genre (`cy.dossier.dossiersFemme`). Le moteur ne rend pas encore le genre : pour une
+   classe sans genre, la forme reste au masculin. Données de test : le créneau c1 compte 3 familles partout.
 
 ## Ce qui est fait (présent dans le code, testé localement)
 

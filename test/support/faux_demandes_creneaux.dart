@@ -389,7 +389,7 @@ Map<String, Object?> demandeEntiereJson(
   String etat = 'a_traiter',
   String origine = 'demande',
   bool creerPossible = true,
-  int familles = 2,
+  int familles = 3,
   bool contact = true,
   bool aLaMinute = false,
   bool avecGroupe = true,

@@ -192,7 +192,7 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
   List<IncoherenceLieu> _incoherences = const <IncoherenceLieu>[];
 
   /// V2-e : le retour local de la coche fondateur.
-  String? _retour;
+  RetourAvis? _retour;
 
   @override
   void initState() {
@@ -622,7 +622,7 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     final Widget commandes = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        LocalFeedback(message: _retour),
+        LocalFeedback.de(_retour),
         if (comptes.length >= plafondComptesServeur) ...<Widget>[
           BandeauAttention(
             key: const ValueKey<String>('comptes-plafond'),
@@ -1215,7 +1215,7 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
       _vue == VueComptes.enseignants && villeAVerifier(c, _lieux);
 
   Future<void> _verifierVille(CompteAdmin c) async {
-    final String message = await verifierVilleDuCompte(ref, c);
+    final RetourAvis message = await verifierVilleDuCompte(ref, c);
     if (!mounted) return;
     setState(() => _retour = null);
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
@@ -1353,7 +1353,11 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
   /// seulement. Remis a nul d'abord : deux gestes de suite rejouent
   /// l'apparition.
   Future<void> _poserFondateur(CompteAdmin c, {required bool fondateur}) async {
-    final String? message = await poserFondateur(ref, c, fondateur: fondateur);
+    final RetourAvis? message = await poserFondateur(
+      ref,
+      c,
+      fondateur: fondateur,
+    );
     if (message == null || !mounted) return;
     setState(() => _retour = null);
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {

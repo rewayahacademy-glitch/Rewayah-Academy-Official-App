@@ -454,17 +454,37 @@ class _CarteEnseignants extends ConsumerWidget {
     return e.titrePublic ?? t.cy.dossier.enseignantMasque;
   }
 
-  static String _dossier(EnseignantPossible e) {
+  /// Le genre de l'enseignant, quand il est connu : celui que rend le
+  /// serveur, sinon celui qu'impose le creneau (une classe de femmes sans
+  /// blocage de genre n'a que des enseignantes possibles). Inconnu : nul.
+  static bool? _femme(EnseignantPossible e, String? genreClasse) {
+    switch (e.genre) {
+      case 'female':
+        return true;
+      case 'male':
+        return false;
+    }
+    if (e.blocages.any((String b) => b.startsWith('genre_'))) return null;
+    return switch (genreClasse) {
+      'femmes' => true,
+      'hommes' => false,
+      _ => null,
+    };
+  }
+
+  static String _dossier(EnseignantPossible e, String? genreClasse) {
+    final bool f = _femme(e, genreClasse) ?? false;
     final d = t.cy.dossier.dossiers;
+    final w = t.cy.dossier.dossiersFemme;
     return switch (e.dossier) {
-      'admis' => d.admis,
-      'a_recevoir_en_entretien' => d.aRecevoir,
-      'entretien_planifie' => d.entretienPlanifie,
-      'decision_en_attente' => d.decisionAttendue,
-      'dossier_a_completer' => d.aCompleter,
-      'dossier_en_examen' => d.enExamen,
-      'candidature_recue' => d.recue,
-      _ => d.candidat,
+      'admis' => f ? w.admis : d.admis,
+      'a_recevoir_en_entretien' => f ? w.aRecevoir : d.aRecevoir,
+      'entretien_planifie' => f ? w.entretienPlanifie : d.entretienPlanifie,
+      'decision_en_attente' => f ? w.decisionAttendue : d.decisionAttendue,
+      'dossier_a_completer' => f ? w.aCompleter : d.aCompleter,
+      'dossier_en_examen' => f ? w.enExamen : d.enExamen,
+      'candidature_recue' => f ? w.recue : d.recue,
+      _ => f ? w.candidat : d.candidat,
     };
   }
 
@@ -498,7 +518,10 @@ class _CarteEnseignants extends ConsumerWidget {
                 child: AvatarNom.enLigne(
                   prenom: _nom(x),
                   role: <String>[
-                    _dossier(x),
+                    _dossier(
+                      x,
+                      projetDuCreneau(groupe)['genre_public'] as String?,
+                    ),
                     if (x.bande == BandeConseil.conseille) k.conseille,
                     if (x.admis)
                       LibellesGroupe.insecable(k.classes(n: x.classes)),
