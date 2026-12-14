@@ -452,7 +452,11 @@ class _Corps extends StatelessWidget {
       return const SansClasseAdulte();
     }
 
-    return LecteurGroupe(
+    // ADULTE-FICHE (14/12/2026, verification) : un adulte deja place
+    // (import, placement par la direction) peut n'avoir pas termine sa fiche ;
+    // la relance de la direction lui promet le bouton : il est la, au-dessus
+    // de sa Classe.
+    final Widget classe = LecteurGroupe(
       groupeId: groupeId,
       seanceParServeur: onRejoindre != null,
       squelette: const SqueletteAccueilAdulte(),
@@ -466,6 +470,53 @@ class _Corps extends StatelessWidget {
         onVoirDernieresSeances: onVoirDernieresSeances,
         onVoirMaClasse: onVoirMaClasse,
       ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[const PersonnaliserSiAttendu(), classe],
+    );
+  }
+}
+
+/// Le propre parcours de l'adulte connecte (`parcoursFoyerProvider`),
+/// `null` tant qu'elle n'est pas lue.
+/// Une lecture en echec (session ou parcours illisibles) vaut `null` : rien
+/// ne s'ajoute a l'accueil, qui reste celui d'avant.
+ParcoursApprenant? _monParcours(WidgetRef ref) {
+  try {
+    final String? soi = ref.watch(
+      sessionProvider.select((SessionState s) => s.profileId),
+    );
+    return soi == null
+        ? null
+        : ref
+              .watch(parcoursFoyerProvider)
+              .value
+              ?.where((ParcoursApprenant p) => p.eleveId == soi)
+              .firstOrNull;
+  } on Object {
+    return null;
+  }
+}
+
+/// ADULTE-FICHE (14/12/2026) : la carte « Personnaliser le parcours » au-dessus
+/// de la Classe de l'adulte deja place dont la fiche n'est pas terminee ; rien
+/// sinon.
+class PersonnaliserSiAttendu extends ConsumerWidget {
+  /// Cree le bloc.
+  const PersonnaliserSiAttendu({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ParcoursApprenant? moi = _monParcours(ref);
+    if (moi == null || etapeParcours(moi) != EtapeParcours.aPersonnaliser) {
+      return const SizedBox.shrink();
+    }
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[CartePersonnaliserAdulte(), Ecart.vLg],
     );
   }
 }
@@ -490,16 +541,7 @@ class SansClasseAdulte extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final String? soi = ref.watch(
-      sessionProvider.select((SessionState s) => s.profileId),
-    );
-    final ParcoursApprenant? moi = soi == null
-        ? null
-        : ref
-              .watch(parcoursFoyerProvider)
-              .value
-              ?.where((ParcoursApprenant p) => p.eleveId == soi)
-              .firstOrNull;
+    final ParcoursApprenant? moi = _monParcours(ref);
     final EtapeParcours? etape = moi == null ? null : etapeParcours(moi);
     if (moi != null && etape == EtapeParcours.horaireAChoisir) {
       return CarteChoisirClasse(apprenant: moi, soi: true);

@@ -104,7 +104,61 @@ Future<void> _monter(
   await tester.pumpAndSettle();
 }
 
+Future<void> _monterBloc(
+  WidgetTester tester,
+  List<ParcoursApprenant> parcours,
+) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: <Override>[
+        sessionProvider.overrideWith(_Adulte.new),
+        parcoursFoyerProvider.overrideWith((Ref _) async => parcours),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          locale: AppLocale.fr.flutterLocale,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: const Scaffold(
+            body: SingleChildScrollView(child: PersonnaliserSiAttendu()),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  // Verification #965 : l'adulte deja place (import, placement par la
+  // direction) dont la fiche n'est pas terminee voit le bouton que la relance
+  // lui promet, au-dessus de sa Classe.
+  testWidgets('adulte place, fiche non terminee : le bouton est la', (
+    WidgetTester tester,
+  ) async {
+    await _monterBloc(tester, <ParcoursApprenant>[
+      _parcours(ficheTerminee: false),
+    ]);
+    expect(find.byType(CartePersonnaliserAdulte), findsOneWidget);
+  });
+
+  testWidgets('adulte place, fiche terminee : rien au-dessus de la Classe', (
+    WidgetTester tester,
+  ) async {
+    await _monterBloc(tester, <ParcoursApprenant>[_parcours()]);
+    expect(find.byType(CartePersonnaliserAdulte), findsNothing);
+  });
+
+  testWidgets('fiche d un autre membre du foyer : rien', (
+    WidgetTester tester,
+  ) async {
+    await _monterBloc(tester, <ParcoursApprenant>[
+      _parcours(eleveId: 'autre', ficheTerminee: false),
+    ]);
+    expect(find.byType(CartePersonnaliserAdulte), findsNothing);
+  });
+
   testWidgets('admis sans classe ni demande : la carte mene a son parcours', (
     WidgetTester tester,
   ) async {
