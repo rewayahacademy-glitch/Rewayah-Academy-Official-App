@@ -2749,6 +2749,8 @@ class _Traductions$whatsapp$ar extends Traductions$whatsapp$fr {
 	@override String get ajoutAction => 'اعتماد هذا الرقم';
 	@override String get ajoutFait => 'اعتُمد الرقم في طلب القبول.';
 	@override String accueilDemande({required Object le}) => 'طلبت الإدارة رقمك في ⁨${le}⁩.';
+	@override String longueurACorriger({required Object pays, required Object attendu}) => 'طول هذا الرقم لا يوافق طول رقم من هذا البلد (⁨${pays}⁩، ⁨${attendu}⁩ أرقام بعد رمز الاتصال): يجب تصحيحه.';
+	@override String longueurACorrigerPlage({required Object pays, required Object min, required Object max}) => 'طول هذا الرقم لا يوافق طول رقم من هذا البلد (⁨${pays}⁩، من ⁨${min}⁩ إلى ⁨${max}⁩ أرقام بعد رمز الاتصال): يجب تصحيحه.';
 }
 
 // Path: ge
@@ -10840,6 +10842,22 @@ class _Traductions$inscription$telephone$ar extends Traductions$inscription$tele
 	@override String get numeroCourt => 'الرقم';
 	@override String get choisirPays => 'اختيار بلدك';
 	@override String get rechercherPays => 'ابحث عن بلد أو رمز اتصال';
+	@override String longueurFixe({required num n, required Object pays, required Object attendu}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه ⁨${attendu}⁩.',
+		one: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه ⁨${attendu}⁩.',
+		two: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه ⁨${attendu}⁩.',
+		few: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه ⁨${attendu}⁩.',
+		many: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه ⁨${attendu}⁩.',
+		other: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه ⁨${attendu}⁩.',
+	);
+	@override String longueurPlage({required num n, required Object pays, required Object min, required Object max}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه من ⁨${min}⁩ إلى ⁨${max}⁩.',
+		one: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه من ⁨${min}⁩ إلى ⁨${max}⁩.',
+		two: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه من ⁨${min}⁩ إلى ⁨${max}⁩.',
+		few: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه من ⁨${min}⁩ إلى ⁨${max}⁩.',
+		many: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه من ⁨${min}⁩ إلى ⁨${max}⁩.',
+		other: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه من ⁨${min}⁩ إلى ⁨${max}⁩.',
+	);
 }
 
 // Path: inscription.langue
@@ -48968,6 +48986,8 @@ extension on TraductionsAr {
 			'inscription.telephone.numeroCourt' => 'الرقم',
 			'inscription.telephone.choisirPays' => 'اختيار بلدك',
 			'inscription.telephone.rechercherPays' => 'ابحث عن بلد أو رمز اتصال',
+			'inscription.telephone.longueurFixe' => ({required num n, required Object pays, required Object attendu}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه ⁨${attendu}⁩.', one: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه ⁨${attendu}⁩.', two: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه ⁨${attendu}⁩.', few: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه ⁨${attendu}⁩.', many: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه ⁨${attendu}⁩.', other: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه ⁨${attendu}⁩.', ), 
+			'inscription.telephone.longueurPlage' => ({required num n, required Object pays, required Object min, required Object max}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه من ⁨${min}⁩ إلى ⁨${max}⁩.', one: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه من ⁨${min}⁩ إلى ⁨${max}⁩.', two: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه من ⁨${min}⁩ إلى ⁨${max}⁩.', few: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه من ⁨${min}⁩ إلى ⁨${max}⁩.', many: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه من ⁨${min}⁩ إلى ⁨${max}⁩.', other: 'عدد أرقام هذا الرقم ⁨${n}⁩، ورقم هذا البلد (⁨${pays}⁩) عدد أرقامه من ⁨${min}⁩ إلى ⁨${max}⁩.', ), 
 			'inscription.langue.question' => 'بأي لغة تريد قراءة التطبيق؟',
 			'inscription.langue.francais' => 'Français',
 			'inscription.langue.arabe' => 'العربية',
@@ -49390,10 +49410,10 @@ extension on TraductionsAr {
 			'adulte.invitation.courrielInvalide' => 'تحقّق من البريد الإلكتروني: يجب أن يشبه ⁦name@mail.com⁩.',
 			'adulte.invitation.verifier' => 'متابعة',
 			'adulte.invitation.verifierTitre' => 'المراجعة والإرسال',
-			'adulte.invitation.verifierPhrase' => 'أعد قراءة هذه المعلومات. ستُرسل الدعوة إلى هذا العنوان.',
-			'adulte.invitation.nonRenseigne' => 'غير محدد',
 			_ => null,
 		} ?? switch (path) {
+			'adulte.invitation.verifierPhrase' => 'أعد قراءة هذه المعلومات. ستُرسل الدعوة إلى هذا العنوان.',
+			'adulte.invitation.nonRenseigne' => 'غير محدد',
 			'adulte.invitation.modifier' => 'تعديل',
 			'adulte.invitation.envoyer' => 'إرسال الدعوة',
 			'adulte.invitation.horsLigne' => 'أنت غير متصل. لم يُرسل شيء. يمكنك إرسال الدعوة بنفسك عند عودة الاتصال.',
@@ -49904,10 +49924,10 @@ extension on TraductionsAr {
 			'disponibilites.joursLongs.5' => 'السبت',
 			'disponibilites.joursLongs.6' => 'الأحد',
 			'controleur.mfa.titreEnrolement' => 'احمِ حساب المراقب الخاص بك',
-			'controleur.mfa.introEnrolement' => 'يتيح هذا الحساب الدخول إلى حصص يحضرها أطفال. لا ينبغي أن تكفي كلمة مرور مسروقة: أضف خطوة ثانية بتطبيق للمصادقة.',
-			'controleur.mfa.etapeScanner' => 'في تطبيق المصادقة لديك، امسح هذا الرمز.',
 			_ => null,
 		} ?? switch (path) {
+			'controleur.mfa.introEnrolement' => 'يتيح هذا الحساب الدخول إلى حصص يحضرها أطفال. لا ينبغي أن تكفي كلمة مرور مسروقة: أضف خطوة ثانية بتطبيق للمصادقة.',
+			'controleur.mfa.etapeScanner' => 'في تطبيق المصادقة لديك، امسح هذا الرمز.',
 			'controleur.mfa.libelleQr' => 'رمز يُمسح لإضافة هذا الحساب إلى تطبيق المصادقة لديك',
 			'controleur.mfa.cleManuelle' => 'لا تستطيع المسح؟ أدخل هذا المفتاح في التطبيق.',
 			'controleur.mfa.etapeCode' => 'أدخل الرمز المكوّن من ستة أرقام الذي يعرضه التطبيق.',
@@ -50418,10 +50438,10 @@ extension on TraductionsAr {
 			'recrutement.lettre.tropLong' => ({required Object max}) => 'تعليقك أطول من ⁨${max}⁩ حرف. اختصره ثم أرسله.',
 			'recrutement.lettre.praxisNom' => 'Praxis، مساعد الأكاديمية (ذكاء اصطناعي)',
 			'recrutement.lettre.praxis.accueil' => 'أهلًا بك! أنا براكسيس، وسأرافقك في هذا الدليل. خذ راحتك.',
-			'recrutement.lettre.praxis.paie' => 'هذه هي الأرقام كما هي. كل شيء في الجدول.',
-			'recrutement.lettre.praxis.retard' => 'احفظ ثلاثة أرقام: 3 و8 و11 دقيقة.',
 			_ => null,
 		} ?? switch (path) {
+			'recrutement.lettre.praxis.paie' => 'هذه هي الأرقام كما هي. كل شيء في الجدول.',
+			'recrutement.lettre.praxis.retard' => 'احفظ ثلاثة أرقام: 3 و8 و11 دقيقة.',
 			'recrutement.lettre.praxis.attente' => 'قد يطول الانتظار، فلا تترك أعمالك، وتابع رسائلك.',
 			'recrutement.lettre.praxis.piece' => 'هذا لحماية الأطفال، وفيه حماية لك أنت أيضًا.',
 			'recrutement.lettre.praxis.moi' => 'هذا أنا! أجيب عن الأسئلة المتكررة، والقرار للفريق.',
@@ -50932,10 +50952,10 @@ extension on TraductionsAr {
 			'recrutement.questionnaire.plagesChevauchent' => 'تتداخل أوقات تفرّغك في اليوم نفسه. راجعها ثم أعد إرسال طلب ترشحك.',
 			'recrutement.parcours.choisir' => 'اختر إجابة للمتابعة.',
 			'recrutement.parcours.choisirPlusieurs' => 'اختر إجابة واحدة على الأقل للمتابعة.',
-			'recrutement.parcours.trop' => ({required num max}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(max, zero: 'اختر ⁨${max}⁩ إجابات على الأكثر.', one: 'اختر إجابة واحدة فقط.', two: 'اختر إجابتين على الأكثر.', few: 'اختر ⁨${max}⁩ إجابات على الأكثر.', many: 'اختر ⁨${max}⁩ إجابة على الأكثر.', other: 'اختر ⁨${max}⁩ إجابة على الأكثر.', ), 
-			'recrutement.parcours.aucune' => 'لا شيء',
 			_ => null,
 		} ?? switch (path) {
+			'recrutement.parcours.trop' => ({required num max}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(max, zero: 'اختر ⁨${max}⁩ إجابات على الأكثر.', one: 'اختر إجابة واحدة فقط.', two: 'اختر إجابتين على الأكثر.', few: 'اختر ⁨${max}⁩ إجابات على الأكثر.', many: 'اختر ⁨${max}⁩ إجابة على الأكثر.', other: 'اختر ⁨${max}⁩ إجابة على الأكثر.', ), 
+			'recrutement.parcours.aucune' => 'لا شيء',
 			'recrutement.parcours.oui' => 'نعم',
 			'recrutement.parcours.non' => 'لا',
 			'recrutement.parcours.modifier' => 'تعديل',
@@ -51446,10 +51466,10 @@ extension on TraductionsAr {
 			'recrutement.talents.disponibilite.plus.libelle' => 'أكثر من نصف دوام',
 			'recrutement.talents.disponibilite.plus.description' => 'جزء كبير من وقتك.',
 			'recrutement.talents.disponibilite.pas_maintenant.libelle' => 'ليس في الوقت الحالي',
-			'recrutement.talents.disponibilite.pas_maintenant.description' => 'تريد فقط أن تعرف الأكاديمية مواهبك.',
-			'recrutement.talents.disponibilite.accord' => 'أوافق على أن تتواصل معي الأكاديمية من أجل مهمة في هذه المجالات.',
 			_ => null,
 		} ?? switch (path) {
+			'recrutement.talents.disponibilite.pas_maintenant.description' => 'تريد فقط أن تعرف الأكاديمية مواهبك.',
+			'recrutement.talents.disponibilite.accord' => 'أوافق على أن تتواصل معي الأكاديمية من أجل مهمة في هذه المجالات.',
 			'recrutement.talents.disponibilite.accordNote' => 'إن لم تحدّد هذه الخانة، فالأكاديمية تقرأ إجاباتك لكنها لا تقترح عليك أي مهمة.',
 			'recrutement.talents.disponibilite.manque' => 'اختر مدى توفرك للمتابعة.',
 			'recrutement.talents.disponibilite.enregistrer' => 'حفظ إجاباتي',
@@ -51960,10 +51980,10 @@ extension on TraductionsAr {
 			'courriels.admin.ecrire.envoyer' => 'إرسال الرسالة',
 			'courriels.admin.ecrire.erreurCategories' => 'تعذّر تحميل الفئات. أعد المحاولة.',
 			'courriels.admin.ecrire.sansDonneesCategories' => 'تعذّر تحميل الفئات',
-			'courriels.admin.ecrire.pasDeCategorie' => 'لا توجد فئة مفعّلة: لا يمكن الكتابة حاليًا.',
-			'courriels.admin.ecrire.champ.adresse' => 'اكتب عنوان بريد إلكتروني صالحًا.',
 			_ => null,
 		} ?? switch (path) {
+			'courriels.admin.ecrire.pasDeCategorie' => 'لا توجد فئة مفعّلة: لا يمكن الكتابة حاليًا.',
+			'courriels.admin.ecrire.champ.adresse' => 'اكتب عنوان بريد إلكتروني صالحًا.',
 			'courriels.admin.ecrire.champ.categorie' => 'اختر فئة.',
 			'courriels.admin.ecrire.champ.sujet' => 'اكتب موضوعًا من 1 إلى 120 حرفًا.',
 			'courriels.admin.ecrire.champ.corps' => 'اكتب رسالة من 1 إلى 5000 حرف.',
@@ -52474,10 +52494,10 @@ extension on TraductionsAr {
 			'candidatsFlux.importFormulaires.doublons.option.enregistre.ligne' => 'سبق أن اخترتم السطر الذي يُحتفظ به لهذا الشخص.',
 			'candidatsFlux.importFormulaires.doublons.option.ligne.titre' => ({required Object ligne}) => 'الاحتفاظ بالسطر ⁨${ligne}⁩ بدلًا من ذلك',
 			'candidatsFlux.importFormulaires.doublons.option.ligne.description' => 'يصبح هذا السطر رد الشخص. وتنتقل الأسطر الأخرى إلى السجل.',
-			'candidatsFlux.importFormulaires.doublons.option.distinctes.titre' => 'أشخاص مختلفون',
-			'candidatsFlux.importFormulaires.doublons.option.distinctes.description' => 'اختاروا هذا إن كانت الأسطر لأشخاص مختلفين يتشاركون وسيلة اتصال. يحتفظ كل منهم برده.',
 			_ => null,
 		} ?? switch (path) {
+			'candidatsFlux.importFormulaires.doublons.option.distinctes.titre' => 'أشخاص مختلفون',
+			'candidatsFlux.importFormulaires.doublons.option.distinctes.description' => 'اختاروا هذا إن كانت الأسطر لأشخاص مختلفين يتشاركون وسيلة اتصال. يحتفظ كل منهم برده.',
 			'candidatsFlux.importFormulaires.doublons.option.distinctes.exemple' => 'شخصان من العائلة نفسها ردا بالرقم نفسه',
 			'candidatsFlux.importFormulaires.analyse.echec' => 'لم يكتمل التحليل.',
 			'candidatsFlux.importFormulaires.analyse.echecPhrase' => 'لم يُسجَّل شيء. أعيدوا المحاولة بعد قليل.',
@@ -52988,10 +53008,10 @@ extension on TraductionsAr {
 			'suiviAttente.carte.pretSansDate' => ({required Object prenom}) => '⁨${prenom}⁩: كل شيء جاهز.',
 			'suiviAttente.presentation.titre' => 'ما تراه الأسر عنك',
 			'suiviAttente.presentation.phrase' => 'ترى أسر فصولك بالفعل لقبك واسمك الأول ولغة الدرس وصورتك. وترى أسر الأكاديمية وطلابها أيضًا، في صفحة «معلّمونا»، اسمك الأول والحرف الأول من اسم عائلتك وصورتك ولغاتك وبلد منطقتك الزمنية وكلمة التعريف والمسار القرآني الذي صرّحت به في طلبك. هذا الإعداد يخص بطاقة متابعة طلبهم فقط: تختار أنت أن تُظهر فيها أيضًا بلد إقامتك وكلمة التعريف، إن كنت قد كتبتهما.',
-			'suiviAttente.presentation.montrer' => 'أُظهر بلد إقامتي وكلمتي في بطاقة المتابعة',
-			'suiviAttente.presentation.paysOrigine' => 'بلد الأصل',
 			_ => null,
 		} ?? switch (path) {
+			'suiviAttente.presentation.montrer' => 'أُظهر بلد إقامتي وكلمتي في بطاقة المتابعة',
+			'suiviAttente.presentation.paysOrigine' => 'بلد الأصل',
 			'suiviAttente.presentation.paysResidence' => 'بلد الإقامة',
 			'suiviAttente.presentation.choisirPays' => 'اختيار بلد',
 			'suiviAttente.presentation.nonRenseigne' => 'غير محدد',
@@ -53502,10 +53522,10 @@ extension on TraductionsAr {
 			'onboarding.lecture.reponseWarsh' => 'سُجّلت. ستخبرك الإدارة بالفصول المتاحة.',
 			'onboarding.lecture.reponseAutre' => 'أيّ رواية؟ اكتبها، وستقرؤها الإدارة.',
 			'onboarding.memorise.dit' => 'ما مقدار المحفوظ من القرآن تقريبًا؟',
-			'onboarding.memorise.titreMoi' => 'كم حفظت؟',
-			'onboarding.memorise.titreIl' => ({required Object prenom}) => 'كم حفظ ⁨${prenom}⁩؟',
 			_ => null,
 		} ?? switch (path) {
+			'onboarding.memorise.titreMoi' => 'كم حفظت؟',
+			'onboarding.memorise.titreIl' => ({required Object prenom}) => 'كم حفظ ⁨${prenom}⁩؟',
 			'onboarding.memorise.titreElle' => ({required Object prenom}) => 'كم حفظت ⁨${prenom}⁩؟',
 			'onboarding.memorise.quelques' => 'بضع سور',
 			'onboarding.memorise.unACinq' => 'من جزء إلى خمسة أجزاء',
@@ -53743,6 +53763,8 @@ extension on TraductionsAr {
 			'whatsapp.ajoutAction' => 'اعتماد هذا الرقم',
 			'whatsapp.ajoutFait' => 'اعتُمد الرقم في طلب القبول.',
 			'whatsapp.accueilDemande' => ({required Object le}) => 'طلبت الإدارة رقمك في ⁨${le}⁩.',
+			'whatsapp.longueurACorriger' => ({required Object pays, required Object attendu}) => 'طول هذا الرقم لا يوافق طول رقم من هذا البلد (⁨${pays}⁩، ⁨${attendu}⁩ أرقام بعد رمز الاتصال): يجب تصحيحه.',
+			'whatsapp.longueurACorrigerPlage' => ({required Object pays, required Object min, required Object max}) => 'طول هذا الرقم لا يوافق طول رقم من هذا البلد (⁨${pays}⁩، من ⁨${min}⁩ إلى ⁨${max}⁩ أرقام بعد رمز الاتصال): يجب تصحيحه.',
 			'ge.vitrine.file.titre' => 'الصفوف التي اختارتها العائلات',
 			'ge.vitrine.file.intro' => 'كل سطر طالب اختارت عائلته صفًّا في الواجهة. تعيين الطالب بنقرة واحدة يضعه في هذا الصف، ويرفض الخادم إذا لم يعد الصف قادرًا على استقباله.',
 			'ge.vitrine.file.erreur' => 'تعذّرت قراءة قائمة الصفوف المختارة. لم يُعيَّن أحد. أعيدوا المحاولة بعد قليل.',
@@ -54014,12 +54036,12 @@ extension on TraductionsAr {
 			'ge.equipe.capacites.rubriques.eleves.voir_contact.titre' => 'الاطلاع على بيانات تواصل الأسرة',
 			'ge.equipe.capacites.rubriques.eleves.voir_contact.aide' => 'البريد الإلكتروني والهاتف وواتساب. كل اطلاع يُسجَّل.',
 			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.titre' => 'تسجيل مغادرة',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.aide' => 'تسجيل مغادرة طالب بتاريخها بقرار من أسرته، أو إلغاؤها.',
 			'ge.equipe.capacites.rubriques.eleves.signalements.titre' => 'الاطلاع على بلاغات طالب',
 			'ge.equipe.capacites.rubriques.eleves.signalements.aide' => 'قراءة بلاغات المعلّم والأسرة والطالب البالغ.',
 			'ge.equipe.capacites.rubriques.eleves.traiter_signalements.titre' => 'معالجة بلاغ',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.eleves.traiter_signalements.aide' => 'إغلاقه أو إحالته.',
 			'ge.equipe.capacites.rubriques.eleves.noter.titre' => 'كتابة ملاحظة داخلية',
 			'ge.equipe.capacites.rubriques.eleves.noter.aide' => 'تظهر للإدارة فقط، ولا تتضمّن أي معلومة طبية.',
@@ -54528,12 +54550,12 @@ extension on TraductionsAr {
 			'ge.placement.titreAcceptation' => 'قبول ووضع في صف',
 			'ge.placement.titreGroupe' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'وضع ⁨${n}⁩ طالب في صف', one: 'وضع طالب واحد في صف', two: 'وضع طالبَين في صف', few: 'وضع ⁨${n}⁩ طلاب في صفوف', many: 'وضع ⁨${n}⁩ طالبًا في صفوف', other: 'وضع ⁨${n}⁩ طالب في صفوف', ), 
 			'ge.placement.contexte' => 'لكل متعلم، اختر صفًا مقترحًا. من دون اختيار يُقبل المتعلم وينتظر صفًا.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.placement.contexteGroupe' => 'يحصل كل طالب على أعلى الصفوف المقترحة تقييمًا. غيّره عند الحاجة؛ رفض سطر لا يمنع الباقين.',
 			'ge.placement.pasMaintenant' => 'بلا صف الآن',
 			'ge.placement.conseillees' => 'الصفوف المقترحة',
 			'ge.placement.scoreLigne' => ({required Object n}) => 'التقييم ⁨${n}⁩ من 100',
-			_ => null,
-		} ?? switch (path) {
 			'ge.placement.places' => ({required Object n}) => '⁨${n}⁩ أماكن شاغرة',
 			'ge.placement.placeUne' => 'مكان شاغر واحد',
 			'ge.placement.avec' => ({required Object nom}) => 'مع ⁨${nom}⁩',
@@ -55042,12 +55064,12 @@ extension on TraductionsAr {
 			'ge.comptes.gestes.k4b.cote' => 'يُبلَّغ أولياء أمر العائلتين داخل التطبيق.',
 			'ge.comptes.gestes.k5.titre' => 'تغيير النوع: طفل أو بالغ',
 			'ge.comptes.gestes.k5.phrase' => 'يتغيّر السعر في الفاتورة القادمة؛ لا تُعاد حسابات فاتورة الشهر.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.gestes.k5.cote' => 'يُبلَّغ الشخص أو وليّا أمره داخل التطبيق. يتغيّر السعر في الفاتورة القادمة.',
 			'ge.comptes.gestes.k2Tuteur.titre' => 'لا يتابع دروسًا (وليّ أمر فقط)',
 			'ge.comptes.gestes.k2Tuteur.phrase' => 'يبقى الشخص وليّ أمر عائلته، وصاحب الحساب إن كان كذلك؛ يُزال ملف الطالب فقط. لا يُحذف شيء: يمكن استعادته.',
 			'ge.comptes.gestes.k2Tuteur.cote' => 'يحتفظ الشخص بحساب وليّ الأمر ولا يبقى له ملف طالب. يُبلَّغ داخل التطبيق.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.gestes.retablir.titre' => 'استعادة ملف الطالب',
 			'ge.comptes.gestes.retablir.phrase' => 'يعيد فتح ملف الطالب الذي أُزيل. لا تعود الحلقات التي غادرها ولا الفواتير الملغاة: ألحقوا الشخص بحلقة من جديد عند الحاجة.',
 			'ge.comptes.gestes.retablir.cote' => 'يستعيد الشخص ملف الطالب. يُبلَّغ داخل التطبيق.',
@@ -55556,12 +55578,12 @@ extension on TraductionsAr {
 			'cy.detail.matricule' => 'الرقم التعريفي',
 			'cy.detail.langueCours' => 'لغة الدرس',
 			'cy.detail.tranche' => 'الفئة العمرية',
+			_ => null,
+		} ?? switch (path) {
 			'cy.detail.titulaire' => 'صاحب الحساب',
 			'cy.detail.langueFamille' => 'لغة الأسرة',
 			'cy.detail.fuseau' => 'توقيت الأسرة',
 			'cy.detail.courriel' => 'البريد الإلكتروني',
-			_ => null,
-		} ?? switch (path) {
 			'cy.detail.whatsapp' => 'واتساب',
 			'cy.detail.contactReserve' => 'لا تظهر بيانات الاتصال إلا لمن له حق الاطلاع عليها.',
 			'cy.detail.contactAucun' => 'لا توجد بيانات اتصال مسجّلة لهذه الأسرة.',
@@ -56070,12 +56092,12 @@ extension on TraductionsAr {
 			'fichePartage.feuille.situations.enClasse' => 'في الفصل',
 			'fichePartage.feuille.situations.sansClasse' => 'قُبل التسجيل',
 			'fichePartage.feuille.situations.enPause' => 'متوقف مؤقتًا',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.feuille.situations.suspendu' => 'الوصول موقوف',
 			'fichePartage.feuille.precisions.sansClasse' => 'في انتظار مكان في فصل.',
 			'fichePartage.feuille.precisions.enPause' => 'الحصص متوقفة مؤقتًا.',
 			'fichePartage.feuille.precisions.suspendu' => 'المكان محفوظ.',
-			_ => null,
-		} ?? switch (path) {
 			'fichePartage.feuille.horaire.titre' => 'الموعد',
 			'fichePartage.feuille.horaire.jour' => 'اليوم',
 			'fichePartage.feuille.horaire.heure' => 'الساعة',

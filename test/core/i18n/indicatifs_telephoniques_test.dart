@@ -5,7 +5,8 @@
 //   CAND-L3 ; un indicatif de plus ici qu'au serveur serait un numero refuse ;
 // - le numero se compose comme le serveur le lit : « + », l'indicatif, le
 //   numero sans son 0 national (sauf l'Italie, la Cote d'Ivoire, le Gabon et le
-//   Benin), de 8 a 15 chiffres ;
+//   Benin), de 8 a 15 chiffres, et de la longueur admise pour le pays
+//   (NUMERO-LONGUEUR-PAYS, 15/12/2026) ;
 // - ce qui ne se lit pas rend `null` : rien n'est devine.
 
 import 'dart:io';
@@ -114,10 +115,118 @@ void main() {
     });
 
     test('de 8 a 15 chiffres, indicatif compris', () {
-      expect(t('33', '12345'), isNull); // 7 chiffres
-      expect(t('33', '123456'), '+33123456'); // 8 chiffres
-      expect(t('33', '1234567890123'), '+331234567890123'); // 15 chiffres
-      expect(t('33', '12345678901234'), isNull); // 16 chiffres
+      // L'Allemagne admet de 6 a 13 chiffres : seule la regle globale joue.
+      expect(t('49', '12345'), isNull); // 7 chiffres
+      expect(t('49', '123456'), '+49123456'); // 8 chiffres
+      expect(t('49', '1234567890123'), '+491234567890123'); // 15 chiffres
+      expect(t('49', '12345678901234'), isNull); // 16 chiffres
+    });
+  });
+
+  // NUMERO-LONGUEUR-PAYS (directeur, 15/12/2026) : un « +220 » suivi de 9
+  // chiffres a ete accepte ; WhatsApp ne le trouve pas, la Gambie en a 7.
+  // Numeros fictifs seulement : le depot est public.
+  group('NUMERO-LONGUEUR-PAYS : la longueur admise par pays', () {
+    String? t(String indicatif, String saisie) =>
+        telephoneInternational(indicatif: indicatif, saisie: saisie);
+
+    test('chaque indicatif de la liste a sa longueur', () {
+      for (final PaysIso p in paysAvecIndicatif) {
+        final String code = indicatifDuPays(p.code)!;
+        final LongueurNationale? l = longueurNationale(code);
+        expect(l, isNotNull, reason: '${p.code} (+$code)');
+        expect(l!.min, lessThanOrEqualTo(l.max), reason: '+$code');
+        expect(l.min, greaterThanOrEqualTo(4), reason: '+$code');
+        expect(l.max, lessThanOrEqualTo(13), reason: '+$code');
+      }
+    });
+
+    test('Gambie : 7 chiffres admis, 9 refuses', () {
+      expect(longueurNationale('220'), (min: 7, max: 7));
+      expect(t('220', '700 0000'), '+2207000000');
+      expect(t('220', '700 000 000'), isNull);
+      expect(t('220', '700000'), isNull);
+      expect(longueurRefusee(indicatif: '220', saisie: '700 000 000'), (
+        chiffres: 9,
+        attendue: (min: 7, max: 7),
+      ));
+      expect(longueurRefusee(indicatif: '220', saisie: '7000000'), isNull);
+    });
+
+    test('France : 9 chiffres, le 0 national retire avant de compter', () {
+      expect(t('33', '06 00 00 00 00'), '+33600000000');
+      expect(t('33', '600000000'), '+33600000000');
+      expect(t('33', '0600000000 0'), isNull);
+      expect(longueurRefusee(indicatif: '33', saisie: '06 00 00 00 0'), (
+        chiffres: 8,
+        attendue: (min: 9, max: 9),
+      ));
+    });
+
+    test('un pays a longueur variable : toute la plage passe', () {
+      expect(longueurNationale('49'), (min: 6, max: 13));
+      expect(t('49', '0300000000'), '+49300000000');
+      expect(t('49', '03000000000'), '+493000000000');
+      expect(longueurNationale('20'), (min: 8, max: 10));
+      expect(t('20', '0100 000 0000'), '+201000000000');
+      expect(t('20', '0100 000 00000'), isNull);
+      expect(longueurRefusee(indicatif: '20', saisie: '0100 000 00000'), (
+        chiffres: 11,
+        attendue: (min: 8, max: 10),
+      ));
+    });
+
+    test('ce qui ne se lit pas n est pas une affaire de longueur', () {
+      expect(longueurRefusee(indicatif: '220', saisie: 'abc'), isNull);
+      expect(longueurRefusee(indicatif: '220', saisie: ''), isNull);
+      expect(longueurRefusee(indicatif: '999', saisie: '7000000'), isNull);
+    });
+
+    test('un indicatif hors de la table garde la regle globale', () {
+      expect(longueurNationale('999'), isNull);
+      expect(longueurNationaleAdmise('999', 3), isTrue);
+    });
+
+    test('un numero enregistre : l indicatif lu, la longueur comparee', () {
+      expect(longueurEnregistreeRefusee('+2207000000'), isNull);
+      expect(longueurEnregistreeRefusee('+220700000000'), (
+        indicatif: '220',
+        chiffres: 9,
+        attendue: (min: 7, max: 7),
+      ));
+      expect(longueurEnregistreeRefusee('+33600000000'), isNull);
+      expect(longueurEnregistreeRefusee('+3360000000'), isNotNull);
+      expect(longueurEnregistreeRefusee('+12025550000'), isNull);
+      expect(longueurEnregistreeRefusee('+120255500001')?.indicatif, '1');
+      expect(longueurEnregistreeRefusee('pas un numero'), isNull);
+    });
+
+    test(
+      'le pays de l indicatif : son nom, ou l indicatif s il est partage',
+      () {
+        LocaleSettings.setLocaleSync(AppLocale.fr);
+        expect(paysDeLIndicatif('220'), 'Gambie');
+        expect(paysDeLIndicatif('1'), indicatifAffiche('1'));
+      },
+    );
+
+    test('la phrase vraie, en francais', () {
+      LocaleSettings.setLocaleSync(AppLocale.fr);
+      expect(
+        phraseLongueurRefusee((
+          chiffres: 9,
+          attendue: (min: 7, max: 7),
+        ), pays: 'Gambie'),
+        'Ce numéro a 9 chiffres\u00a0; un numéro de ce pays (Gambie) en a 7.',
+      );
+      expect(
+        phraseLongueurRefusee((
+          chiffres: 11,
+          attendue: (min: 8, max: 10),
+        ), pays: 'Égypte'),
+        'Ce numéro a 11 chiffres\u00a0; un numéro de ce pays (Égypte) en a '
+        'de 8 à 10.',
+      );
     });
   });
 

@@ -140,9 +140,18 @@ class _TelephoneEtapeState extends ConsumerState<TelephoneEtape> {
     if (_numero.text.trim().isEmpty) {
       return t.inscription.telephone.numeroManquant;
     }
-    return _international == null
+    if (_international != null) {
+      return null;
+    }
+    // NUMERO-LONGUEUR-PAYS (15/12/2026) : la longueur refusee pour le pays se
+    // dit, chiffres comptes ; sinon la phrase du numero illisible.
+    final LongueurRefusee? longueur = longueurRefusee(
+      indicatif: _indicatif!,
+      saisie: _numero.text,
+    );
+    return longueur == null
         ? t.inscription.telephone.numeroInvalide
-        : null;
+        : phraseLongueurRefusee(longueur, pays: nomPaysTelephone(_pays!));
   }
 
   @override

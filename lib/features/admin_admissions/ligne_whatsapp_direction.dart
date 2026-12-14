@@ -10,10 +10,13 @@
 // quand) et les deux gestes, « Demander le numero » et « Ajouter le numero »
 // (ou « Corriger le numero »), seulement quand le serveur dit qu'ils peuvent
 // aboutir. Sinon, une phrase vraie dit pourquoi (pas de demande d'admission,
-// pas encore de compte famille). Regarder n'ecrit rien : la lecture est
-// tracee cote serveur, aucun geste ne part a l'ouverture. Etats : lecture en
-// cours, numero, aucun numero, lecture impossible (avec « Reessayer »),
-// masque (rien), hors ligne (aucun geste propose).
+// pas encore de compte famille). Un numero enregistre dont la longueur ne
+// correspond pas a son pays le dit sous le numero (NUMERO-LONGUEUR-PAYS,
+// 15/12/2026), « Corriger le numero » reste a sa place. Regarder n'ecrit
+// rien : la lecture est tracee cote serveur, aucun geste ne part a
+// l'ouverture. Etats : lecture en cours, numero, aucun numero, lecture
+// impossible (avec « Reessayer »), masque (rien), hors ligne (aucun geste
+// propose).
 library;
 
 import 'package:flutter/material.dart';
@@ -24,6 +27,7 @@ import '../../core/admin/whatsapp_direction.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/dates_appareil.dart';
+import '../../core/i18n/indicatifs_telephoniques.dart';
 import '../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../core/i18n/pays_du_fuseau.dart';
 import '../../core/i18n/strings.g.dart';
@@ -54,6 +58,20 @@ String? phraseWhatsapp(FicheWhatsapp f) {
       ? r.demandeParInconnu(le: quand(d))
       : r.demandePar(par: isolerSens(d.par), le: quand(d));
   return f.demandeAujourdhui ? '$phrase ${r.redemanderDemain}' : phrase;
+}
+
+/// NUMERO-LONGUEUR-PAYS (directeur, 15/12/2026) : la phrase d'un numero
+/// enregistre dont la longueur ne correspond pas a son pays (« +220 » suivi
+/// de 9 chiffres : WhatsApp ne le trouve pas) ; `null` quand il est conforme
+/// ou que son indicatif n'est pas dans la table.
+String? phraseLongueurWhatsapp(String numero) {
+  final refus = longueurEnregistreeRefusee(numero);
+  if (refus == null) return null;
+  final String pays = isolerSens(paysDeLIndicatif(refus.indicatif));
+  final LongueurNationale a = refus.attendue;
+  return a.min == a.max
+      ? t.whatsapp.longueurACorriger(pays: pays, attendu: a.min)
+      : t.whatsapp.longueurACorrigerPlage(pays: pays, min: a.min, max: a.max);
 }
 
 /// La phrase qui dit pourquoi aucun geste ne peut aboutir.
@@ -99,6 +117,12 @@ class LigneWhatsappDirection extends ConsumerStatefulWidget {
 
   /// La phrase ecrite sur l'objet (tests).
   static const Key clePhrase = ValueKey<String>('whatsapp-direction-phrase');
+
+  /// La phrase d'un numero dont la longueur ne correspond pas a son pays
+  /// (tests).
+  static const Key cleLongueur = ValueKey<String>(
+    'whatsapp-direction-longueur',
+  );
 
   /// La phrase qui dit pourquoi aucun geste n'est propose (tests).
   static const Key cleRaison = ValueKey<String>('whatsapp-direction-raison');
@@ -157,6 +181,7 @@ class _EtatLigne extends ConsumerState<LigneWhatsappDirection> {
     if (port == null) return;
     final r = t.whatsapp;
     String? numero;
+    String? refus;
     final bool? fait = await FeuilleConfirmation.ouvrir(
       context,
       titre: corriger ? r.corrigerTitre : r.ajoutTitre,
@@ -167,11 +192,18 @@ class _EtatLigne extends ConsumerState<LigneWhatsappDirection> {
         ChampWhatsapp(
           paysInitial: paysPourIndicatif(),
           onChanged: (String? n) => numero = n,
+          onRefus: (String? p) => refus = p,
         ),
       ],
       onConfirmer: (String motif, String cle) async {
         final String? n = numero;
-        if (n == null) throw const GesteRefuse('numero_illisible');
+        if (n == null) {
+          // NUMERO-LONGUEUR-PAYS : la phrase du champ (longueur hors du
+          // pays, chiffres comptes) quand il en a une.
+          final String? p = refus;
+          if (p != null) throw RefusLocal(p);
+          throw const GesteRefuse('numero_illisible');
+        }
         await port.ajouter(candidature, n, motif: motif, cle: cle);
       },
     );
@@ -204,6 +236,9 @@ class _EtatLigne extends ConsumerState<LigneWhatsappDirection> {
     final TextStyle muet = AppPalette.of(context).inkMuted
         .applyTo(textes.bodySmall ?? const TextStyle());
     final String? phrase = fiche == null ? null : phraseWhatsapp(fiche);
+    final String? longueur = numero == null
+        ? null
+        : phraseLongueurWhatsapp(numero);
     final RaisonWhatsapp? raison = fiche?.raison;
     final String? candidature = fiche?.candidatureId;
     final bool gestes = !horsLigne && candidature != null && raison == null;
@@ -228,6 +263,15 @@ class _EtatLigne extends ConsumerState<LigneWhatsappDirection> {
                 onPress: () => ref.read(ouvreurWhatsappProvider)(numero),
               ),
             ),
+          if (longueur != null) ...<Widget>[
+            Ecart.vXs,
+            Text(
+              longueur,
+              key: LigneWhatsappDirection.cleLongueur,
+              style: AppPalette.of(context).inkAlert
+                  .applyTo(textes.bodySmall ?? const TextStyle()),
+            ),
+          ],
           if (lecture.hasError && fiche == null)
             Align(
               alignment: AlignmentDirectional.centerStart,

@@ -14,6 +14,7 @@
 // fait partie du numero saisi.
 
 import 'pays_iso.dart';
+import 'strings.g.dart';
 
 /// Les indicatifs dont le numero **garde** son 0 de debut : l'Italie, la Cote
 /// d'Ivoire, le Gabon et le Benin (comme le serveur, qui ne les refuse pas).
@@ -146,11 +147,160 @@ String indicatifAffiche(String indicatif) => '\u2066+$indicatif\u2069';
 ///   sauf pour [indicatifsQuiGardentLeZero] ;
 /// - un « + », une lettre, ou un numero qui repete un 0 apres celui-la ne se
 ///   lit pas : la personne doit le corriger, rien n'est devine ;
-/// - le numero complet compte de [chiffresMinimum] a [chiffresMaximum] chiffres.
+/// - le numero complet compte de [chiffresMinimum] a [chiffresMaximum] chiffres ;
+/// - NUMERO-LONGUEUR-PAYS (15/12/2026) : le numero national a une longueur
+///   admise pour le pays ([longueurNationale]) ; un « +220 » suivi de 9
+///   chiffres est refuse, la Gambie en a 7 ([longueurRefusee] dit pourquoi).
 String? telephoneInternational({
   required String indicatif,
   required String saisie,
 }) {
+  final String? national = _nationalLu(indicatif: indicatif, saisie: saisie);
+  if (national == null) return null;
+  final int total = indicatif.length + national.length;
+  if (total < chiffresMinimum || total > chiffresMaximum) {
+    return null;
+  }
+  if (!longueurNationaleAdmise(indicatif, national.length)) {
+    return null;
+  }
+  return '+$indicatif$national';
+}
+
+/// NUMERO-LONGUEUR-PAYS (directeur, 15/12/2026) : les longueurs qu'un numero
+/// national peut avoir dans un pays, de [min] a [max] chiffres (un pays a
+/// longueur fixe a `min == max`).
+typedef LongueurNationale = ({int min, int max});
+
+/// La longueur admise d'un numero national pour [indicatif] (sans « + »), ou
+/// `null` quand l'indicatif n'est pas dans la table : la regle globale
+/// ([chiffresMinimum], [chiffresMaximum]) reste alors la seule.
+LongueurNationale? longueurNationale(String indicatif) =>
+    _longueursNationales[indicatif];
+
+/// Vrai quand un numero national de [chiffres] chiffres tient dans la
+/// longueur admise pour [indicatif] (toujours vrai pour un indicatif absent
+/// de la table).
+bool longueurNationaleAdmise(String indicatif, int chiffres) {
+  final LongueurNationale? l = longueurNationale(indicatif);
+  return l == null || (chiffres >= l.min && chiffres <= l.max);
+}
+
+/// Un numero dont la longueur ne correspond pas a son pays : le nombre de
+/// chiffres lus et la longueur attendue.
+typedef LongueurRefusee = ({int chiffres, LongueurNationale attendue});
+
+/// Pourquoi [telephoneInternational] refuse [saisie] quand c'est sa longueur :
+/// le numero se lit (chiffres seulement, 0 national retire comme la-bas) mais
+/// son nombre de chiffres ne tient pas dans [longueurNationale]. `null` quand
+/// le numero ne se lit pas pour une autre raison, quand il a la bonne
+/// longueur, ou quand l'indicatif n'est pas dans la table.
+LongueurRefusee? longueurRefusee({
+  required String indicatif,
+  required String saisie,
+}) {
+  final LongueurNationale? attendue = longueurNationale(indicatif);
+  if (attendue == null) return null;
+  final String? national = _nationalLu(indicatif: indicatif, saisie: saisie);
+  if (national == null) return null;
+  final int n = national.length;
+  if (n >= attendue.min && n <= attendue.max) return null;
+  return (chiffres: n, attendue: attendue);
+}
+
+/// Un numero deja enregistre (`+2207000000`) dont la longueur ne correspond
+/// pas a son pays : l'indicatif reconnu, le nombre de chiffres du numero
+/// national et la longueur attendue. `null` quand le numero est conforme, ne
+/// commence pas par « + » suivi de chiffres, ou quand son indicatif n'est pas
+/// dans la table.
+({String indicatif, int chiffres, LongueurNationale attendue})?
+longueurEnregistreeRefusee(String numero) {
+  final String brut = numero.replaceAll(RegExp(r'[\s\u00A0\u202F.\-()]'), '');
+  if (!RegExp(r'^\+[0-9]+$').hasMatch(brut)) return null;
+  final String chiffres = brut.substring(1);
+  // Les indicatifs de l'UIT ne sont jamais le debut d'un autre : le premier
+  // qui correspond (1 a 3 chiffres) est le bon.
+  for (int k = 1; k <= 3 && k < chiffres.length; k++) {
+    final String indicatif = chiffres.substring(0, k);
+    final LongueurNationale? attendue = longueurNationale(indicatif);
+    if (attendue == null) continue;
+    final int n = chiffres.length - k;
+    if (n >= attendue.min && n <= attendue.max) return null;
+    return (indicatif: indicatif, chiffres: n, attendue: attendue);
+  }
+  return null;
+}
+
+/// Le nom, dans la langue active, du pays de [indicatif] quand un seul pays
+/// le porte (« Gambie » pour 220) ; l'indicatif affiche (« +1 », « +7 »)
+/// quand plusieurs pays le partagent.
+String paysDeLIndicatif(String indicatif) {
+  final List<PaysIso> pays = <PaysIso>[
+    for (final PaysIso p in paysAvecIndicatif)
+      if (indicatifDuPays(p.code) == indicatif) p,
+  ];
+  return pays.length == 1 ? pays.single.nom : indicatifAffiche(indicatif);
+}
+
+/// La phrase vraie d'un numero refuse pour sa longueur : « Ce numero a 9
+/// chiffres ; un numero de ce pays (Gambie) en a 7. »
+String phraseLongueurRefusee(LongueurRefusee refus, {required String pays}) {
+  final r = t.inscription.telephone;
+  final LongueurNationale a = refus.attendue;
+  return a.min == a.max
+      ? r.longueurFixe(n: refus.chiffres, pays: pays, attendu: a.min)
+      : r.longueurPlage(n: refus.chiffres, pays: pays, min: a.min, max: a.max);
+}
+
+/// La longueur admise du numero national, par indicatif (UIT-T E.164 et
+/// plans de numerotation nationaux publies a l'UIT), 0 national retire sauf
+/// pour [indicatifsQuiGardentLeZero], ou il compte. Une ligne : `indicatif`,
+/// `min` et `max` chiffres. Les pays a longueur variable (Allemagne,
+/// Autriche, Finlande, Italie...) ont la plage entiere ; un doute sur un
+/// petit pays se regle par une plage large plutot que par un refus a tort.
+/// Tout indicatif de [_parPays] a sa ligne (un test le verifie).
+final Map<String, LongueurNationale> _longueursNationales =
+    <String, LongueurNationale>{
+      for (final String ligne in _tableLongueurs.trim().split(RegExp(r'\s+')))
+        ligne.split('|')[0]: (
+          min: int.parse(ligne.split('|')[1]),
+          max: int.parse(ligne.split('|')[2]),
+        ),
+    };
+
+const String _tableLongueurs = '''
+1|10|10 7|10|10 20|8|10 27|9|9 30|10|10 31|9|9 32|8|9 33|9|9 34|9|9
+36|8|9 39|6|11 40|9|9 41|9|9 43|4|13 44|9|10 45|8|8 46|7|10 47|8|8
+48|9|9 49|6|13 51|8|9 52|10|10 53|6|8 54|10|11 55|10|11 56|9|9 57|8|10
+58|10|10 60|8|10 61|9|9 62|7|12 63|8|10 64|8|10 65|8|8 66|8|9 81|9|10
+82|8|10 84|9|10 86|9|11 90|10|10 91|10|10 92|8|10 93|9|9 94|9|9
+95|7|10 98|10|10 211|9|9 212|9|9 213|8|9 216|8|8 218|8|9 220|7|7
+221|9|9 222|8|8 223|8|8 224|8|9 225|10|10 226|8|8 227|8|8 228|8|8
+229|10|10 230|7|8 231|7|9 232|8|8 233|9|9 234|7|10 235|8|8 236|8|8
+237|9|9 238|7|7 239|7|7 240|9|9 241|7|8 242|9|9 243|7|9 244|9|9
+245|7|9 246|7|7 248|7|7 249|9|9 250|9|9 251|9|9 252|6|9 253|8|8
+254|9|9 255|9|9 256|9|9 257|8|8 258|8|9 260|9|9 261|9|9 262|9|9
+263|7|9 264|8|9 265|7|9 266|8|8 267|7|8 268|8|8 269|7|7 290|4|5
+291|7|7 297|7|7 298|6|6 299|6|6 350|8|8 351|9|9 352|4|11 353|7|9
+354|7|7 355|8|9 356|8|8 357|8|8 358|5|12 359|7|9 370|8|8 371|8|8
+372|7|8 373|8|8 374|8|8 375|9|9 376|6|6 377|8|9 378|6|10 380|9|9
+381|7|10 382|8|8 383|8|8 385|8|9 386|8|8 387|8|9 389|8|8 420|9|9
+421|9|9 423|7|9 500|5|5 501|7|7 502|8|8 503|8|8 504|8|8 505|8|8
+506|8|8 507|7|8 508|6|6 509|8|8 590|9|9 591|8|8 592|7|7 593|8|9
+594|9|9 595|7|9 596|9|9 597|6|7 598|8|8 599|7|8 670|7|8 672|5|6
+673|7|7 674|7|7 675|7|8 676|5|7 677|5|7 678|5|7 679|7|7 680|7|7
+681|6|6 682|5|5 683|4|7 685|5|7 686|5|8 687|6|6 688|5|6 689|8|8
+690|4|7 691|7|7 692|7|7 850|6|10 852|8|8 853|8|8 855|8|9 856|8|10
+880|6|10 886|8|9 960|7|7 961|7|8 962|8|9 963|8|9 964|8|10 965|8|8
+966|8|9 967|7|9 968|8|8 970|8|9 971|8|9 972|8|9 973|8|8 974|7|8
+975|7|8 976|8|8 977|8|10 992|9|9 993|8|8 994|9|9 995|9|9 996|9|9
+998|9|9
+''';
+
+/// Le numero national lu dans [saisie] : chiffres seulement (arabo-indiens
+/// et persans compris), separateurs ignores, 0 national retire sauf pour
+/// [indicatifsQuiGardentLeZero] ; `null` quand il ne se lit pas.
+String? _nationalLu({required String indicatif, required String saisie}) {
   final StringBuffer chiffres = StringBuffer();
   for (final int c in saisie.runes) {
     if (c >= 0x30 && c <= 0x39) {
@@ -171,11 +321,7 @@ String? telephoneInternational({
   if (national.isEmpty || (!garde && national.startsWith('0'))) {
     return null;
   }
-  final int total = indicatif.length + national.length;
-  if (total < chiffresMinimum || total > chiffresMaximum) {
-    return null;
-  }
-  return '+$indicatif$national';
+  return national;
 }
 
 /// Ce qui separe les groupes de chiffres d'un numero et ne compte pas : espace,

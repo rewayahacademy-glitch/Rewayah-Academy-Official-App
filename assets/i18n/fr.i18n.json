@@ -1701,7 +1701,15 @@
       "pays": "Pays",
       "numeroCourt": "Numéro",
       "choisirPays": "Choisir votre pays",
-      "rechercherPays": "Chercher un pays ou un indicatif"
+      "rechercherPays": "Chercher un pays ou un indicatif",
+      "longueurFixe(plural, param=n)": {
+        "one": "Ce numéro a {n} chiffre ; un numéro de ce pays ({pays}) en a {attendu}.",
+        "other": "Ce numéro a {n} chiffres ; un numéro de ce pays ({pays}) en a {attendu}."
+      },
+      "longueurPlage(plural, param=n)": {
+        "one": "Ce numéro a {n} chiffre ; un numéro de ce pays ({pays}) en a de {min} à {max}.",
+        "other": "Ce numéro a {n} chiffres ; un numéro de ce pays ({pays}) en a de {min} à {max}."
+      }
     },
     "langue": {
       "question": "Dans quelle langue voulez-vous lire l'application\u00a0?",
@@ -19455,7 +19463,9 @@
     "ajoutPhrase": "Le numéro est rangé sur la demande d'admission de la famille. Chaque tuteur qui a un compte actif en est informé dans l'application, sans courriel.",
     "ajoutAction": "Poser ce numéro",
     "ajoutFait": "Le numéro est posé sur la demande d'admission.",
-    "accueilDemande": "La direction vous a demandé votre numéro le {le}."
+    "accueilDemande": "La direction vous a demandé votre numéro le {le}.",
+    "longueurACorriger": "Ce numéro ne correspond pas à la longueur d'un numéro de ce pays ({pays}, {attendu} chiffres après l'indicatif) : à corriger.",
+    "longueurACorrigerPlage": "Ce numéro ne correspond pas à la longueur d'un numéro de ce pays ({pays}, de {min} à {max} chiffres après l'indicatif) : à corriger."
   },
   "ge": {
     "vitrine": {
