@@ -28,6 +28,8 @@ import 'package:rewayah_academy/features/admin_candidatures/lot_candidatures.dar
 import 'package:rewayah_academy/features/admin_candidatures/selection_lot.dart'
     show SelectionLot, natureRapportLot;
 
+import '../../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../../fixtures/candidature/faux_candidatures_direction.dart';
 import '../../support/barre_lot.dart';
 import '../../support/garde_interface.dart';
@@ -623,5 +625,48 @@ void main() {
       await _valider(tester);
       expect(port.appelsLot.single.modele, 'autre');
     });
+  });
+
+  // Captures LOT 4 bis (CAPTURE_DIR=docs/current/captures/E2E/LOT4BIS-AVIS),
+  // vraies polices : la phrase du rapport d'un lot avec un refus du serveur.
+  group('captures LOT 4 bis', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+
+    for (final (String nom, double largeur, double hauteur)
+        in const <(String, double, double)>[
+          ('390', 390, 844),
+          ('1280', 1280, 800),
+        ]) {
+      testWidgets('rapport de lot avec refus $nom', (tester) async {
+        await _monter(
+          tester,
+          refusParLigne: <String, String>{'b2': 'conflit_candidature'},
+          largeur: largeur,
+        );
+        tester.view.physicalSize = Size(largeur, hauteur);
+        await laisser(tester);
+        await _cocher(tester, <String>['a1', 'b2', 'e5']);
+        await _ouvrirFeuille(tester, GesteLot.mettreEnPause);
+        await _remplir(tester, nombre: '2');
+        await _valider(tester);
+        await tester.tap(find.byKey(FeuilleLot.cleTerminer));
+        await laisser(tester, fois: 12);
+        final Finder phrase = find.text(
+          feuille.rapport.bilanRefus(
+            reussies: feuille.rapport.reussies(n: 1),
+            refusees: feuille.rapport.refusees(n: 1),
+          ),
+        );
+        // La phrase et ce qui l'entoure, pas collee au bord du haut.
+        await tester.runAsync(
+          () =>
+              Scrollable.ensureVisible(tester.element(phrase), alignment: 0.3),
+        );
+        await laisser(tester);
+        await capturerVue(tester, 'lot4bis_03_rapport_refus_$nom');
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
   });
 }

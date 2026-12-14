@@ -1,0 +1,17 @@
+# LOT 4 bis : captures (PR 955)
+
+Ces captures viennent des tests du dépôt, lancés contre des faux et avec les vraies polices : `chargerPolicesDuDepot` de `test/capture/outil_capture.dart`. Elles sont prises à 390 et à 1280 de large. Aucune n'a été prise en production.
+
+Pour les refaire : `CAPTURE_DIR=docs/current/captures/E2E/LOT4BIS-AVIS flutter test --name 'captures LOT 4 bis'` sur les trois fichiers suivants :
+- `test/features/admin_inscriptions/inscriptions_page_test.dart`
+- `test/features/admin_candidatures/candidatures_lot_test.dart`
+- `test/features/creneaux/plages_disponibilite_test.dart`
+
+| Image | Ce qu'elle montre |
+| :--- | :--- |
+| `lot4bis_01_refus_entier_{390,1280}.png` | Inscriptions, placement groupé. Le serveur refuse le geste entier (`cle_deja_utilisee`, aucune ligne). Le panneau reste ouvert et affiche l'erreur en rouge (« Ce geste a déjà servi pour autre chose… »). Il n'affiche jamais « C'est fait. ». |
+| `lot4bis_02_partiel_groupe_{fr,en,ar}_{390,1280}.png` | Inscriptions, placement groupé : 1 placé, 1 refusé, puis « Fermer ». L'avis en haut porte l'icône d'échec et la phrase `fait_partiel_groupe`, sans « La demande est acceptée ». En arabe, la page est de droite à gauche. |
+| `lot4bis_03_rapport_refus_{390,1280}.png` | Candidatures, « Mettre en pause » sur 3 candidatures : 1 traitée, 1 exclue, 1 refusée par le serveur. La phrase de la page dit maintenant « 1 candidature traitée, 1 refusée par le serveur. ». Dans cet hôte de test, il n'y a pas de couche d'avis : la phrase s'affiche dans la page, sans icône. Sa nature d'échec est prouvée par le test `natureRapportLot`. |
+| `lot4bis_04_plage_inchangee_{390,1280}.png` | Disponibilités de l'enseignant : la plage enregistrée est identique à une plage déjà posée. « Rien à enregistrer : lundi, de 17 h à 23 h… » s'affiche en information, sans coche. |
+
+Défaut déjà présent, hors de ce lot, visible sur l'image 01 : le titre du panneau dit « Placer 1 élèves ».

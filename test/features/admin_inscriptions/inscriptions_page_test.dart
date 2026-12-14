@@ -41,6 +41,8 @@ import 'package:rewayah_academy/features/admin_inscriptions/libelles_inscription
     show phraseCode, phraseRefusAdmission;
 import 'package:rewayah_academy/features/admin_inscriptions/panneau_ecrire_groupe.dart';
 
+import '../../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../../support/gestion_eleves/faux_arrivees.dart';
 import '../../support/gestion_eleves/faux_compteurs.dart';
 import '../../support/gestion_eleves/faux_conseils.dart';
@@ -807,6 +809,114 @@ void main() {
         findsNothing,
       );
     });
+  });
+
+  // Captures LOT 4 bis (CAPTURE_DIR=docs/current/captures/E2E/LOT4BIS-AVIS),
+  // vraies polices : le refus du geste entier et le partiel du placement
+  // groupe, en francais, anglais et arabe.
+  group('captures LOT 4 bis', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+
+    LigneArrivee aPlacer() => ligneArriveeDeTest(
+      vue: 'acceptees',
+      apprenants: <ApprenantArrivee>[
+        const ApprenantArrivee(
+          id: 'd1-a1',
+          eleveId: 'e1',
+          phase: PhaseEleve.accepteSansClasse,
+          photo: true,
+          detail: ApprenantAdmission(
+            prenom: 'Yasmine',
+            titulaire: false,
+            age: 9,
+            genre: 'female',
+            langue: 'fr',
+          ),
+        ),
+      ],
+    );
+
+    Future<void> placerGroupe(
+      WidgetTester tester,
+      ResultatPlacements resultat,
+      double largeur,
+      double hauteur, {
+      TextDirection? direction,
+    }) async {
+      final _Banc banc = _Banc(lignes: <LigneArrivee>[aPlacer()]);
+      banc.placement.resultat = resultat;
+      await _monterListe(
+        tester,
+        banc,
+        largeur: largeur,
+        hauteur: hauteur,
+        vue: VueArrivees.acceptees,
+        direction: direction,
+        avis: true,
+      );
+      await tester.tap(find.byType(CaseACocher).last);
+      await laisser(tester);
+      await _toucher(tester, 'inscriptions-selection-placer');
+      await _toucher(tester, 'groupe-placer');
+    }
+
+    for (final (String nom, double largeur, double hauteur)
+        in const <(String, double, double)>[
+          ('390', 390, 844),
+          ('1280', 1280, 800),
+        ]) {
+      testWidgets('refus du geste entier $nom', (WidgetTester tester) async {
+        await placerGroupe(
+          tester,
+          const ResultatPlacements(
+            ok: false,
+            code: 'cle_deja_utilisee',
+            lignes: <LignePlacement>[],
+          ),
+          largeur,
+          hauteur,
+        );
+        await capturerVue(tester, 'lot4bis_01_refus_entier_$nom');
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      for (final AppLocale langue in <AppLocale>[
+        AppLocale.fr,
+        AppLocale.en,
+        AppLocale.ar,
+      ]) {
+        testWidgets('partiel du placement groupe ${langue.languageCode} $nom', (
+          WidgetTester tester,
+        ) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          await placerGroupe(
+            tester,
+            const ResultatPlacements(
+              ok: true,
+              code: 'fait_partiel',
+              places: 1,
+              refuses: 1,
+              lignes: <LignePlacement>[
+                LignePlacement(ok: false, code: 'photo_manquante', eleve: 'e1'),
+              ],
+            ),
+            largeur,
+            hauteur,
+            direction: langue == AppLocale.ar
+                ? TextDirection.rtl
+                : TextDirection.ltr,
+          );
+          await _toucher(tester, 'groupe-terminer');
+          await capturerVue(
+            tester,
+            'lot4bis_02_partiel_groupe_${langue.languageCode}_$nom',
+          );
+          await tester.pumpWidget(const SizedBox());
+        });
+      }
+    }
   });
 
   group('largeurs, texte x2, sens', () {

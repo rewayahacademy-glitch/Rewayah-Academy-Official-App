@@ -862,6 +862,41 @@ void main() {
       );
     });
   });
+
+  // Captures LOT 4 bis (CAPTURE_DIR=docs/current/captures/E2E/LOT4BIS-AVIS),
+  // vraies polices : « Rien a enregistrer », une information sans coche.
+  group('captures LOT 4 bis', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+
+    for (final (String nom, Size vue) in const <(String, Size)>[
+      ('390', Size(390, 844)),
+      ('1280', Size(1280, 800)),
+    ]) {
+      testWidgets('plage inchangee $nom', (WidgetTester tester) async {
+        final FauxServicePlanning planning = FauxServicePlanning()
+          ..creneaux[_monId] = _plage(1, 17, 23);
+        await _monter(tester, planning, vue: vue);
+        await _toucher(tester, find.text(t.enseignant.creneaux.ajouterPlage));
+        await _toucher(tester, _dansFeuille('Lundi'));
+        await _toucher(
+          tester,
+          find.text(t.enseignant.creneaux.enregistrerPlage),
+        );
+        final Finder phrase = find.text(
+          t.enseignant.creneaux.plageInchangee(
+            jours: 'lundi',
+            de: _de(17),
+            a: _a(23),
+          ),
+        );
+        await tester.ensureVisible(phrase);
+        await tester.pumpAndSettle();
+        await capturerVue(tester, 'lot4bis_04_plage_inchangee_$nom');
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  });
 }
 
 /// Une declaration qui n'ecrit rien : le test ne va pas jusqu'a l'ecriture.
