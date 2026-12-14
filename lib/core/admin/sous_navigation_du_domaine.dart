@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../widgets/sous_navigation_domaine.dart';
 import 'admin_domaine.dart';
+import 'sous_liens_coquille.dart';
 
 /// La sous-navigation d'une page d'un domaine de la direction, lue dans la
 /// meme liste que le panneau lateral (`sousLiensAdmin()[domaine]`) : une seule
@@ -14,6 +15,7 @@ class SousNavigationDuDomaine extends StatelessWidget {
   const SousNavigationDuDomaine({
     required this.domaine,
     required this.chemin,
+    this.pageHorsTable,
     super.key,
   });
 
@@ -23,9 +25,26 @@ class SousNavigationDuDomaine extends StatelessWidget {
   /// L'adresse de la page courante.
   final String chemin;
 
+  /// LOT 4 quater : la page ouverte quand la table du domaine ne la porte pas
+  /// (une file de la page Inscriptions que la barre laterale ne montre pas,
+  /// CONTRAT-V1 §4.5 : Acceptees, Retirees, Toutes). Sans panneau (au
+  /// telephone), le selecteur la montre a la suite de la table et la nomme,
+  /// au lieu de « Sections de la page ». Avec un panneau qui porte toute la
+  /// table, rien ne change : la page ne repete pas la navigation. Elle n'est
+  /// prise que si son adresse est [chemin] et qu'aucune page de la table n'y
+  /// correspond.
+  final SousLien? pageHorsTable;
+
   @override
   Widget build(BuildContext context) {
-    final List<SousLien> liens = ongletsDuDomaine(domaine);
+    final List<SousLien> table = ongletsDuDomaine(domaine);
+    final SousLien? ouverte = pageHorsTable;
+    final bool ajouter =
+        ouverte != null &&
+        ouverte.chemin == chemin &&
+        sousLienCourant(table, chemin) == null &&
+        !SousLiensCoquille.couvre(context, table.map((SousLien l) => l.chemin));
+    final List<SousLien> liens = <SousLien>[...table, if (ajouter) ouverte];
     final SousLien? courant = sousLienCourant(liens, chemin);
     return SousNavigationDomaine(
       onglets: liens,

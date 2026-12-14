@@ -15323,6 +15323,19 @@ class _Traductions$ge$placement$en extends Traductions$ge$placement$fr {
 	@override String get contre => 'Against';
 	@override String get bloquePar => 'Prevents';
 	@override String get rienAChoisir => 'Choose at least one class.';
+	@override String arretTete({required Object places}) => 'Placement stopped before the end. Placed: ${places}.';
+	@override String arretRefuses({required Object refuses}) => 'Refused: ${refuses}.';
+	@override String arretInconnus({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(inconnus,
+		one: '${inconnus} student has an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.',
+		other: '${inconnus} students have an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.',
+	);
+	@override String arretPasEnvoyes({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(restants,
+		one: '${restants} student was not sent: they are still waiting for a class.',
+		other: '${restants} students were not sent: they are still waiting for a class.',
+	);
+	@override String get resultatInconnu => 'Result unknown: reread the list.';
+	@override String get resultatPasEnvoye => 'Not sent: the placement stopped before this student.';
+	@override String raisonArret({required Object phrase}) => 'Reason for the stop: ${phrase}';
 }
 
 // Path: ge.moteurs
@@ -53099,10 +53112,19 @@ extension on TraductionsEn {
 			'ge.placement.contre' => 'Against',
 			'ge.placement.bloquePar' => 'Prevents',
 			'ge.placement.rienAChoisir' => 'Choose at least one class.',
+			'ge.placement.arretTete' => ({required Object places}) => 'Placement stopped before the end. Placed: ${places}.',
+			'ge.placement.arretRefuses' => ({required Object refuses}) => 'Refused: ${refuses}.',
+			'ge.placement.arretInconnus' => ({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(inconnus, one: '${inconnus} student has an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.', other: '${inconnus} students have an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.', ), 
+			'ge.placement.arretPasEnvoyes' => ({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(restants, one: '${restants} student was not sent: they are still waiting for a class.', other: '${restants} students were not sent: they are still waiting for a class.', ), 
+			'ge.placement.resultatInconnu' => 'Result unknown: reread the list.',
+			'ge.placement.resultatPasEnvoye' => 'Not sent: the placement stopped before this student.',
+			'ge.placement.raisonArret' => ({required Object phrase}) => 'Reason for the stop: ${phrase}',
 			'ge.moteurs.raisonInconnue.plus' => 'Another favourable criterion',
 			'ge.moteurs.raisonInconnue.moins' => 'Another unfavourable criterion',
 			'ge.moteurs.raisonInconnue.bloque' => 'Another rule prevents this placement',
 			'ge.moteurs.raisons.horaire_identique' => 'Same schedule as requested',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_proche' => 'Schedule close to the request',
 			'ge.moteurs.raisons.horaire_par_moments' => 'The times of day match',
 			'ge.moteurs.raisons.horaire_different' => 'Schedule far from the request',
@@ -53110,8 +53132,6 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.niveau_identique' => 'Same level',
 			'ge.moteurs.raisons.niveau_voisin' => 'Neighbouring level',
 			'ge.moteurs.raisons.niveau_different' => 'Distant level',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.niveau_inconnu' => 'The level is unknown',
 			'ge.moteurs.raisons.etape_identique' => 'Same programme step',
 			'ge.moteurs.raisons.age_proche' => 'Similar ages',
@@ -53617,6 +53637,8 @@ extension on TraductionsEn {
 			'ge.familles.vue.interrompues' => 'Interrupted sign-ups',
 			'ge.familles.vue.toutes' => 'All',
 			'ge.familles.recherche' => 'Search for a family',
+			_ => null,
+		} ?? switch (path) {
 			'ge.familles.rechercheAide' => 'Family or account holder',
 			'ge.familles.col.famille' => 'Family',
 			'ge.familles.col.titulaire' => 'Account holder',
@@ -53624,8 +53646,6 @@ extension on TraductionsEn {
 			'ge.familles.col.etat' => 'Status',
 			'ge.familles.col.responsable' => 'Owner',
 			'ge.familles.etat.demandeEnvoyee' => 'Request sent',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.etat.aCompleter' => 'To complete',
 			'ge.familles.etat.active' => 'Active',
 			'ge.familles.etat.activeSignal' => 'Active with a flag',
@@ -54131,6 +54151,8 @@ extension on TraductionsEn {
 			'cy.fermer.envoyer' => 'Close the request',
 			'cy.fermer.fait' => 'Request closed. The family is told.',
 			'cy.inviter.titre' => 'Invite to choose in the showcase',
+			_ => null,
+		} ?? switch (path) {
 			'cy.inviter.contexte' => 'The family gets a notification that opens their child\'s showcase, with the free places.',
 			'cy.inviter.motif' => 'Why this invitation',
 			'cy.inviter.motifs.0' => 'Places are free in the showcase',
@@ -54138,8 +54160,6 @@ extension on TraductionsEn {
 			'cy.inviter.envoyer' => 'Invite the family',
 			'cy.inviter.fait' => 'Invitation sent. The family is told.',
 			'cy.placer.motif' => 'Placement in the class chosen by the family',
-			_ => null,
-		} ?? switch (path) {
 			'cy.placer.fait' => 'Student placed in the chosen class.',
 			'cy.motifRequis' => 'Write a reason of 3 to 500 characters.',
 			'cy.nonConfirme' => 'The action is not confirmed: the server did not answer. Reload the list and check the request before trying again.',
