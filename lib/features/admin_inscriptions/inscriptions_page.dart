@@ -416,27 +416,34 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
           message: _retour,
           nature: _natureRetour,
         ),
-        // LOT 4 quater : la file, la recherche et les filtres sont les
-        // controles du haut de la page ; l'avis en haut se pose sous eux tant
-        // qu'ils sont a l'ecran (au telephone, il couvrait la moitie haute de
-        // la recherche), comme sur la page des demandes de creneaux.
-        RepereNavigationHaut(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              vues,
-              if (bureau) ...<Widget>[
-                if (_filtresOuverts) ...<Widget>[
-                  Ecart.vMd,
-                  SizedBox(width: _largeurRecherche, child: recherche),
-                  Ecart.vMd,
-                  filtres,
-                ],
-              ] else ...<Widget>[Ecart.vMd, recherche, Ecart.vSm, filtres],
-            ],
+        // LOT 4 quater : au telephone, la file, la recherche et les filtres
+        // sont les controles du haut de la page ; l'avis en haut se pose sous
+        // eux tant qu'ils sont a l'ecran (il couvrait la moitie haute de la
+        // recherche), comme sur la page des demandes de creneaux. Au bureau,
+        // aucun repere ici : l'avis reste dans la bande du haut, sans couvrir
+        // l'en-tete du tableau (un avis d'echec reste jusqu'a sa fermeture).
+        if (bureau) ...<Widget>[
+          vues,
+          if (_filtresOuverts) ...<Widget>[
+            Ecart.vMd,
+            SizedBox(width: _largeurRecherche, child: recherche),
+            Ecart.vMd,
+            filtres,
+          ],
+        ] else
+          RepereNavigationHaut(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                vues,
+                Ecart.vMd,
+                recherche,
+                Ecart.vSm,
+                filtres,
+              ],
+            ),
           ),
-        ),
         FiltresActifs(
           filtres: <FiltreActif>[
             if (_filtre.type != null)

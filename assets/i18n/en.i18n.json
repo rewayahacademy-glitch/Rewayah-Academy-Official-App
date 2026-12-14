@@ -20520,14 +20520,17 @@
       "contre": "Against",
       "bloquePar": "Prevents",
       "rienAChoisir": "Choose at least one class.",
-      "bilanArret(plural, param=restants)": {
-        "one": "Placement stopped before the end. Placed: {places}. {restants} student was not sent: they are still waiting for a class.",
-        "other": "Placement stopped before the end. Placed: {places}. {restants} students were not sent: they are still waiting for a class."
+      "arretTete": "Placement stopped before the end. Placed: {places}.",
+      "arretRefuses": "Refused: {refuses}.",
+      "arretInconnus(plural, param=inconnus)": {
+        "one": "{inconnus} student has an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.",
+        "other": "{inconnus} students have an unknown result: the sending returned no readable answer, they may have been placed. Reread the list."
       },
-      "bilanArretRefus(plural, param=restants)": {
-        "one": "Placement stopped before the end. Placed: {places}. Refused: {refuses}. {restants} student was not sent: they are still waiting for a class.",
-        "other": "Placement stopped before the end. Placed: {places}. Refused: {refuses}. {restants} students were not sent: they are still waiting for a class."
+      "arretPasEnvoyes(plural, param=restants)": {
+        "one": "{restants} student was not sent: they are still waiting for a class.",
+        "other": "{restants} students were not sent: they are still waiting for a class."
       },
+      "resultatInconnu": "Result unknown: reread the list.",
       "resultatPasEnvoye": "Not sent: the placement stopped before this student.",
       "raisonArret": "Reason for the stop: {phrase}"
     },

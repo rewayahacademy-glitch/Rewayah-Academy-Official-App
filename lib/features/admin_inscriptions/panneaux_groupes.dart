@@ -59,9 +59,14 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
   String? _arret;
 
   /// LOT 4 quater : les eleves que l'arret a laisses sans envoi (le paquet
-  /// arrete et ceux d'apres). Ils ne sont ni places ni refuses : le bilan les
-  /// compte a part et les nomme, un par ligne.
+  /// refuse en entier et ceux d'apres). Ils ne sont ni places ni refuses : le
+  /// bilan les compte a part et les nomme, un par ligne.
   List<PlacementEleve> _nonEnvoyes = const <PlacementEleve>[];
+
+  /// LOT 4 quater : le paquet en cours quand l'envoi a leve une exception.
+  /// Il a pu etre ecrit avant la coupure : son resultat est inconnu, jamais
+  /// dit « Pas envoye » (CLAUDE.md regle 4).
+  List<PlacementEleve> _inconnus = const <PlacementEleve>[];
   String _cle = const Uuid().v4();
   String _signature = '';
 
@@ -118,24 +123,29 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
       // ecrit reste dit, ligne par ligne.
       String? arret;
       List<PlacementEleve> nonEnvoyes = const <PlacementEleve>[];
+      List<PlacementEleve> inconnus = const <PlacementEleve>[];
       for (int i = 0; i < lignes.length; i += 50) {
+        final int fin = i + 50 > lignes.length ? lignes.length : i + 50;
         final ResultatPlacements r;
         try {
           r = await ref
               .read(portPlacementProvider)
               .placerPlusieurs(
-                lignes.sublist(
-                  i,
-                  i + 50 > lignes.length ? lignes.length : i + 50,
-                ),
+                lignes.sublist(i, fin),
                 motif: t.ge.inscriptions.gestes.motifPlacer,
                 cle: i == 0 ? _cle : const Uuid().v4(),
               );
         } on Object catch (e) {
           // Le premier paquet : rien n'est ecrit, l'erreur seule.
           if (i == 0) rethrow;
-          arret = phraseEchec(e);
-          nonEnvoyes = lignes.sublist(i);
+          // La phrase generique (« Le geste n'a pas abouti ») affirmerait un
+          // echec que l'ecran ne connait pas : le bilan dit seul l'inconnu.
+          final String raison = phraseEchec(e);
+          arret = raison == t.admissions.erreur ? '' : raison;
+          // Sans reponse lisible, le paquet en cours a pu etre ecrit : son
+          // resultat est inconnu. Ceux d'apres ne sont jamais partis.
+          inconnus = lignes.sublist(i, fin);
+          nonEnvoyes = lignes.sublist(fin);
           break;
         }
         // Un refus du geste entier (cle deja utilisee, motif, valeur) rend
@@ -178,8 +188,10 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
         _resultat = tout;
         _arret = arret;
         _nonEnvoyes = nonEnvoyes;
+        _inconnus = inconnus;
       });
-      if (places > 0) widget.onEcrit?.call();
+      // Un paquet au resultat inconnu a pu ecrire : la liste est perimee.
+      if (places > 0 || inconnus.isNotEmpty) widget.onEcrit?.call();
     } on Object catch (e) {
       if (mounted) setState(() => _erreur = phraseEchec(e));
     } finally {
@@ -188,29 +200,31 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
   }
 
   /// LOT 4 quater (CLAUDE.md regle 4) : la phrase du bilan dit exactement ce
-  /// qui s'est passe. Apres un arret, les eleves non envoyes sont comptes a
-  /// part : jamais « Refuses : 0 » quand des eleves n'ont pas ete traites.
+  /// qui s'est passe. Apres un arret : les places, les refus s'il y en a, les
+  /// eleves au resultat inconnu, puis ceux qui ne sont pas partis. Jamais
+  /// « Refuses : 0 » quand des eleves n'ont pas ete traites, jamais « Pas
+  /// envoye » pour un paquet qui a pu etre ecrit.
   String _bilan(ResultatPlacements resultat) {
-    final int restants = _nonEnvoyes.length;
-    if (_arret == null || restants == 0) {
+    if (_arret == null) {
       return phraseCode(resultat.code, <String, Object?>{
         'places': resultat.places,
         'refuses': resultat.refuses,
       });
     }
-    return resultat.refuses == 0
-        ? t.ge.placement.bilanArret(restants: restants, places: resultat.places)
-        : t.ge.placement.bilanArretRefus(
-            restants: restants,
-            places: resultat.places,
-            refuses: resultat.refuses,
-          );
+    final p = t.ge.placement;
+    return <String>[
+      p.arretTete(places: resultat.places),
+      if (resultat.refuses > 0) p.arretRefuses(refuses: resultat.refuses),
+      if (_inconnus.isNotEmpty) p.arretInconnus(inconnus: _inconnus.length),
+      if (_nonEnvoyes.isNotEmpty)
+        p.arretPasEnvoyes(restants: _nonEnvoyes.length),
+    ].join(' ');
   }
 
   /// La raison de l'arret, nommee comme telle.
   String? get _raisonArret => switch (_arret) {
+    null || '' => null,
     final String arret => t.ge.placement.raisonArret(phrase: arret),
-    null => null,
   };
 
   @override
@@ -251,8 +265,19 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
             ),
             Ecart.vSm,
           ],
-          // LOT 4 quater : ceux que l'arret n'a pas envoyes, nommes un par
-          // un apres les lignes traitees.
+          // LOT 4 quater : le paquet au resultat inconnu, puis ceux que
+          // l'arret n'a pas envoyes, nommes un par un apres les lignes
+          // traitees.
+          for (final PlacementEleve p in _inconnus) ...<Widget>[
+            Text(
+              '${_prenomDe(p.eleve)}\u00a0: ${t.ge.placement.resultatInconnu}',
+              key: ValueKey<String>('groupe-inconnu-${p.eleve}'),
+              style: palette.inkAlert.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+            Ecart.vSm,
+          ],
           for (final PlacementEleve p in _nonEnvoyes) ...<Widget>[
             Text(
               '${_prenomDe(p.eleve)}\u00a0: ${t.ge.placement.resultatPasEnvoye}',
