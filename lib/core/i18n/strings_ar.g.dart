@@ -15929,6 +15929,27 @@ class _Traductions$ge$placement$ar extends Traductions$ge$placement$fr {
 	@override String get contre => 'ضده';
 	@override String get bloquePar => 'يمنع';
 	@override String get rienAChoisir => 'اختر صفًا واحدًا على الأقل.';
+	@override String arretTete({required Object places}) => 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩.';
+	@override String arretRefuses({required Object refuses}) => 'تعذّر وضع ⁨${refuses}⁩.';
+	@override String arretInconnus({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(inconnus,
+		zero: 'لا طالب نتيجته غير معروفة.',
+		one: 'طالب واحد نتيجته غير معروفة: لم يُرجِع إرساله ردًا مقروءًا، وربما وُضع في صف. أعد قراءة القائمة.',
+		two: 'طالبان نتيجتهما غير معروفة: لم يُرجِع إرسالهما ردًا مقروءًا، وربما وُضعا في صف. أعد قراءة القائمة.',
+		few: '⁨${inconnus}⁩ طلاب نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.',
+		many: '⁨${inconnus}⁩ طالبًا نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.',
+		other: '⁨${inconnus}⁩ طالب نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.',
+	);
+	@override String arretPasEnvoyes({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(restants,
+		zero: 'لم يبقَ أي طالب دون إرسال.',
+		one: 'لم يُرسَل طالب واحد: ما زال ينتظر صفًا.',
+		two: 'لم يُرسَل طالبان: ما زالا ينتظران صفًا.',
+		few: 'لم يُرسَل ⁨${restants}⁩ طلاب: ما زالوا ينتظرون صفًا.',
+		many: 'لم يُرسَل ⁨${restants}⁩ طالبًا: ما زالوا ينتظرون صفًا.',
+		other: 'لم يُرسَل ⁨${restants}⁩ طالب: ما زالوا ينتظرون صفًا.',
+	);
+	@override String get resultatInconnu => 'النتيجة غير معروفة: أعد قراءة القائمة.';
+	@override String get resultatPasEnvoye => 'لم يُرسَل: توقّف الوضع قبل هذا الطالب.';
+	@override String raisonArret({required Object phrase}) => 'سبب التوقف: ⁨${phrase}⁩';
 }
 
 // Path: ge.moteurs
@@ -54479,10 +54500,19 @@ extension on TraductionsAr {
 			'ge.placement.contre' => 'ضده',
 			'ge.placement.bloquePar' => 'يمنع',
 			'ge.placement.rienAChoisir' => 'اختر صفًا واحدًا على الأقل.',
+			'ge.placement.arretTete' => ({required Object places}) => 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩.',
+			'ge.placement.arretRefuses' => ({required Object refuses}) => 'تعذّر وضع ⁨${refuses}⁩.',
+			'ge.placement.arretInconnus' => ({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(inconnus, zero: 'لا طالب نتيجته غير معروفة.', one: 'طالب واحد نتيجته غير معروفة: لم يُرجِع إرساله ردًا مقروءًا، وربما وُضع في صف. أعد قراءة القائمة.', two: 'طالبان نتيجتهما غير معروفة: لم يُرجِع إرسالهما ردًا مقروءًا، وربما وُضعا في صف. أعد قراءة القائمة.', few: '⁨${inconnus}⁩ طلاب نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.', many: '⁨${inconnus}⁩ طالبًا نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.', other: '⁨${inconnus}⁩ طالب نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.', ), 
+			'ge.placement.arretPasEnvoyes' => ({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(restants, zero: 'لم يبقَ أي طالب دون إرسال.', one: 'لم يُرسَل طالب واحد: ما زال ينتظر صفًا.', two: 'لم يُرسَل طالبان: ما زالا ينتظران صفًا.', few: 'لم يُرسَل ⁨${restants}⁩ طلاب: ما زالوا ينتظرون صفًا.', many: 'لم يُرسَل ⁨${restants}⁩ طالبًا: ما زالوا ينتظرون صفًا.', other: 'لم يُرسَل ⁨${restants}⁩ طالب: ما زالوا ينتظرون صفًا.', ), 
+			'ge.placement.resultatInconnu' => 'النتيجة غير معروفة: أعد قراءة القائمة.',
+			'ge.placement.resultatPasEnvoye' => 'لم يُرسَل: توقّف الوضع قبل هذا الطالب.',
+			'ge.placement.raisonArret' => ({required Object phrase}) => 'سبب التوقف: ⁨${phrase}⁩',
 			'ge.moteurs.raisonInconnue.plus' => 'معيار آخر مناسب',
 			'ge.moteurs.raisonInconnue.moins' => 'معيار آخر غير مناسب',
 			'ge.moteurs.raisonInconnue.bloque' => 'قاعدة أخرى تمنع هذا الوضع',
 			'ge.moteurs.raisons.horaire_identique' => 'الموعد نفسه المطلوب',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_proche' => 'موعد قريب من المطلوب',
 			'ge.moteurs.raisons.horaire_par_moments' => 'أوقات اليوم متطابقة',
 			'ge.moteurs.raisons.horaire_different' => 'موعد بعيد عن المطلوب',
@@ -55045,6 +55075,8 @@ extension on TraductionsAr {
 			'ge.familles.vue.interrompues' => 'تسجيلات متوقفة',
 			'ge.familles.vue.toutes' => 'الكل',
 			'ge.familles.recherche' => 'البحث عن عائلة',
+			_ => null,
+		} ?? switch (path) {
 			'ge.familles.rechercheAide' => 'اسم العائلة أو صاحب الحساب',
 			'ge.familles.col.famille' => 'العائلة',
 			'ge.familles.col.titulaire' => 'صاحب الحساب',
@@ -55559,6 +55591,8 @@ extension on TraductionsAr {
 			'cy.fermer.envoyer' => 'إغلاق الطلب',
 			'cy.fermer.fait' => 'أُغلق الطلب. أُبلغت الأسرة.',
 			'cy.inviter.titre' => 'دعوة إلى الاختيار من الواجهة',
+			_ => null,
+		} ?? switch (path) {
 			'cy.inviter.contexte' => 'تتلقى الأسرة إشعارًا يفتح واجهة طفلها، مع المقاعد المتاحة.',
 			'cy.inviter.motif' => 'سبب هذه الدعوة',
 			'cy.inviter.motifs.0' => 'توجد مقاعد متاحة في الواجهة',

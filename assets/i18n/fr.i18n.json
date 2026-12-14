@@ -20533,7 +20533,20 @@
       "pour": "Pour",
       "contre": "Contre",
       "bloquePar": "Empêche",
-      "rienAChoisir": "Choisissez au moins une classe."
+      "rienAChoisir": "Choisissez au moins une classe.",
+      "arretTete": "Placement arrêté avant la fin. Placés : {places}.",
+      "arretRefuses": "Refusés : {refuses}.",
+      "arretInconnus(plural, param=inconnus)": {
+        "one": "{inconnus} élève a un résultat inconnu : son envoi n'a pas rendu de réponse lisible, il a peut-être été placé. Relisez la liste.",
+        "other": "{inconnus} élèves ont un résultat inconnu : leur envoi n'a pas rendu de réponse lisible, ils ont peut-être été placés. Relisez la liste."
+      },
+      "arretPasEnvoyes(plural, param=restants)": {
+        "one": "{restants} élève n'a pas été envoyé : il attend toujours une classe.",
+        "other": "{restants} élèves n'ont pas été envoyés : ils attendent toujours une classe."
+      },
+      "resultatInconnu": "Résultat inconnu : relisez la liste.",
+      "resultatPasEnvoye": "Pas envoyé : le placement s'est arrêté avant cet élève.",
+      "raisonArret": "Raison de l'arrêt : {phrase}"
     },
     "moteurs": {
       "raisonInconnue": {
