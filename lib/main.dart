@@ -187,6 +187,7 @@ import 'core/fraicheur/veille_supabase.dart';
 import 'core/gestion_eleves/capacites_direction.dart';
 import 'core/gestion_eleves/capacites_direction_supabase.dart';
 import 'core/gestion_eleves/contacts_masques_supabase.dart';
+import 'core/gestion_eleves/corrections_dossier.dart';
 import 'core/gestion_eleves/equipe_direction_supabase.dart';
 import 'core/gestion_eleves/port_contacts_masques.dart';
 import 'core/gestion_eleves/port_equipe_direction.dart';
@@ -453,6 +454,11 @@ List<Override> _surchargesAppReelle() => <Override>[
   ),
   portWhatsappFamilleProvider.overrideWithValue(
     WhatsappFamilleSupabase(Supabase.instance.client),
+  ),
+  // LOT 5A (14/12/2026) : les corrections du dossier (photo, langue de
+  // cours, etape du programme publie), migration 20261214500000.
+  portCorrectionsDossierProvider.overrideWithValue(
+    CorrectionsDossierSupabase(Supabase.instance.client),
   ),
   portSeancesReporteesProvider.overrideWithValue(
     SeancesReporteesSupabase(Supabase.instance.client),

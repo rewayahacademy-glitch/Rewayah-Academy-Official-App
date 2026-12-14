@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/whatsapp_direction.dart';
 import 'package:rewayah_academy/core/dossier/whatsapp_famille.dart';
 import 'package:rewayah_academy/core/fichiers/ouvrir_onglet.dart';
+import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/pays_du_fuseau.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/features/accueil_famille/ligne_whatsapp_famille.dart';
@@ -28,10 +29,22 @@ class _PortDirection implements PortWhatsappDirection {
   final List<CibleWhatsapp> lues = <CibleWhatsapp>[];
 
   @override
-  Future<String?> lire(CibleWhatsapp cible) {
+  Future<FicheWhatsapp> lire(CibleWhatsapp cible) async {
     lues.add(cible);
-    return reponse();
+    return FicheWhatsapp(candidatureId: 'c1', numero: await reponse());
   }
+
+  @override
+  Future<ReponseGeste> demander(String candidatureId, {required String cle}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ReponseGeste> ajouter(
+    String candidatureId,
+    String numero, {
+    required String motif,
+    required String cle,
+  }) => throw UnimplementedError();
 }
 
 class _PortFamille implements PortWhatsappFamille {
@@ -50,7 +63,7 @@ class _PortFamille implements PortWhatsappFamille {
       throw StateError('refus');
     }
     definis.add(numero);
-    etat = (possible: true, numero: numero);
+    etat = (possible: true, numero: numero, demandeLe: null);
   }
 }
 
@@ -153,6 +166,7 @@ void main() {
       final _PortFamille port = await monter(tester, (
         possible: true,
         numero: null,
+        demandeLe: null,
       ));
       expect(find.text(t.whatsapp.accueilLigne), findsOneWidget);
       await tester.tap(find.text(t.whatsapp.accueilLigne));
@@ -174,6 +188,7 @@ void main() {
         final _PortFamille port = await monter(tester, (
           possible: true,
           numero: null,
+          demandeLe: null,
         ));
         await tester.tap(find.text(t.whatsapp.accueilLigne));
         await tester.pumpAndSettle();
@@ -193,7 +208,7 @@ void main() {
 
     testWidgets('un refus du serveur se dit, rien n est perdu', (tester) async {
       final _PortFamille port =
-          await monter(tester, (possible: true, numero: null))
+          await monter(tester, (possible: true, numero: null, demandeLe: null))
             ..echec = true;
       await tester.tap(find.text(t.whatsapp.accueilLigne));
       await tester.pumpAndSettle();
@@ -208,12 +223,16 @@ void main() {
     });
 
     testWidgets('numero deja donne : aucune ligne', (tester) async {
-      await monter(tester, (possible: true, numero: '+33612345678'));
+      await monter(tester, (
+        possible: true,
+        numero: '+33612345678',
+        demandeLe: null,
+      ));
       expect(find.byKey(LigneWhatsappFamille.cleLigne), findsNothing);
     });
 
     testWidgets('compte sans demande : aucune ligne', (tester) async {
-      await monter(tester, (possible: false, numero: null));
+      await monter(tester, (possible: false, numero: null, demandeLe: null));
       expect(find.byKey(LigneWhatsappFamille.cleLigne), findsNothing);
     });
   });
@@ -287,7 +306,7 @@ void main() {
             ),
             surcharges: <Override>[
               portWhatsappFamilleProvider.overrideWithValue(
-                _PortFamille((possible: true, numero: null)),
+                _PortFamille((possible: true, numero: null, demandeLe: null)),
               ),
             ],
           ),

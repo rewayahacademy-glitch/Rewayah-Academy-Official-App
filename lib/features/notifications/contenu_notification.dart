@@ -427,6 +427,9 @@ NotificationContenu contenuNotificationPour(
     // GESTION-ELEVES (CONTRAT-V1 §1.8, 28/11/2026) : les sept evenements de
     // la vague 1. Aucun nom, aucun motif : le detail est dans la destination.
     'compte_corrige' => evenements.compteCorrige,
+    // LOT 5A (14/12/2026) : la direction demande le numero WhatsApp ; la
+    // notification informe, le geste est un bouton de l'accueil.
+    'whatsapp_demande' => evenements.whatsappDemande,
     'enfant_ajoute' => evenements.enfantAjoute,
     'eleve_depart_enregistre' => evenements.eleveDepartEnregistre,
     'dossier_attribue' => evenements.dossierAttribue,

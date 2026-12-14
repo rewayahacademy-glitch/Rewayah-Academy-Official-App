@@ -32,7 +32,7 @@ du 13/12), relue en entier, puis complétée par deux relectures (points 66 à 9
 | # | Action | Existant | Lot | État |
 | :--- | :--- | :--- | :--- | :--- |
 | 9 | Ligne d'identité : prénom, âge, langue, pays, situation | dossier #742 | 3 | NON FAIT |
-| 10 | Famille avec ses frères et sœurs, d'un clic | arbre #736 | 5 | NON FAIT |
+| 10 | Famille avec ses frères et sœurs, d'un clic | arbre #736 | 5 | EXISTAIT, NON PROUVÉ (relevé LOT 5A du 14/12 : l'en-tête du dossier, `TeteDossier`, montre « Fait partie de la famille X », les frères et sœurs, chacun un lien vers son dossier, et « Ouvrir la famille » ; rien n'a été recréé) |
 | 11 | Langues écrites en toutes lettres, jamais un code | `mots-rewayah` | 3 | NON FAIT |
 | 12 | Pays en toutes lettres et drapeau (détail seulement) ; heure locale de la personne, Paris n'est plus la référence affichée | `DECISION-DRAPEAUX-2026-12-03.md` | 3 | NON FAIT |
 | 13 | « Détails » fermé par défaut | dossier #742 | 3 | NON FAIT |
@@ -46,7 +46,7 @@ du 13/12), relue en entier, puis complétée par deux relectures (points 66 à 9
 | 16 | Phrase d'état calculée par le serveur, la même partout (ligne, volet, dossier, famille) | `CONTRAT-COMPORTEMENT` §4 | 1 puis 3 | NON FAIT |
 | 17 | Liste de ce qui manque, chaque manque avec son geste | — | 3 | NON FAIT |
 | 18 | Chronologie de la famille en mots humains | journal #742 | 3 | NON FAIT |
-| 19 | Noter un contact hors application | NOTES-INTERNES #743 | 5 | NON FAIT |
+| 19 | Noter un contact hors application | NOTES-INTERNES #743 | 5 | CODÉ, NON PROUVÉ (LOT 5A : « Un contact hors de l'application » dans les notes internes, canal et jour, `noter_contact_eleve` ; la note dit « Appel, le … », son auteur et son heure) |
 
 ## D. Listes et tableau de bord (lot 3)
 
@@ -88,8 +88,8 @@ du 13/12), relue en entier, puis complétée par deux relectures (points 66 à 9
 
 | # | Action | Existant | Lot | État |
 | :--- | :--- | :--- | :--- | :--- |
-| 41 | Un seul bouton WhatsApp, un seul composant | CONTACT-FAMILLE #741 | 5 | NON FAIT |
-| 42 | « Demander le numéro » et « Ajouter le numéro » | #741 | 5 | NON FAIT |
+| 41 | Un seul bouton WhatsApp, un seul composant | CONTACT-FAMILLE #741 | 5 | CODÉ, NON PROUVÉ (LOT 5A : `LigneWhatsappDirection` partout, les deux lignes recomposées de la page Famille et de la demande de créneau retirées) |
+| 42 | « Demander le numéro » et « Ajouter le numéro » | #741 | 5 | CODÉ, NON PROUVÉ (LOT 5A, migration `20261214500000` non installée) |
 | 43 | Écrire à plusieurs familles à la fois | annonces | 5 | NON FAIT |
 | 44 | Courriels avec affiche | `affiches-rewayah` | 5 | NON FAIT |
 | 45 | Langue du message selon la famille | `DECISION-ANNONCES-NOTIFS` | 5 | NON FAIT |
@@ -99,8 +99,8 @@ du 13/12), relue en entier, puis complétée par deux relectures (points 66 à 9
 
 | # | Action | Existant | Lot | État |
 | :--- | :--- | :--- | :--- | :--- |
-| 47 | Corriger toute donnée, la photo et la langue de cours, avec un motif | dossier #742 | 5 | NON FAIT |
-| 48 | Niveau défini à la main, relié au programme | `programme-rewayah` | 5 | NON FAIT |
+| 47 | Corriger toute donnée, la photo et la langue de cours, avec un motif | dossier #742 | 5 | CODÉ, NON PROUVÉ (LOT 5A : photo et langue de cours ; les autres données passent par `corriger_identite`, déjà là) |
+| 48 | Niveau défini à la main, relié au programme | `programme-rewayah` | 5 | CODÉ, NON PROUVÉ (LOT 5A : « Définir l'étape », version publiée seulement) |
 
 ## I. Recherche (lot 3)
 

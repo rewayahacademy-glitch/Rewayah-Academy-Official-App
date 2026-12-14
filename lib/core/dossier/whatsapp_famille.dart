@@ -2,13 +2,24 @@
 // corrige par la famille elle-meme (RPC `mon_whatsapp` et
 // `definir_mon_whatsapp`, migration 20261201018500). Les comptes inscrits avant
 // la demande n'ont pas de numero : rien n'est invente, l'accueil le demande.
+//
+// LOT 5A (14/12/2026, ligne 42) : `mon_whatsapp` rend aussi `demandeLe`, le
+// jour ou la direction a demande le numero (« Demander le numero ») ; la
+// ligne de l'accueil le dit. La notification informe seulement.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Ce que la famille a donne.
-typedef EtatWhatsapp = ({bool possible, String? numero});
+/// Ce que la famille a donne, et quand la direction l'a demande.
+typedef EtatWhatsapp = ({bool possible, String? numero, DateTime? demandeLe});
+
+/// L'etat neutre : aucune ligne a l'accueil.
+const EtatWhatsapp etatWhatsappNeutre = (
+  possible: false,
+  numero: null,
+  demandeLe: null,
+);
 
 /// La lecture et l'ecriture du numero de la famille.
 abstract interface class PortWhatsappFamille {
@@ -30,12 +41,14 @@ class WhatsappFamilleSupabase implements PortWhatsappFamille {
   Future<EtatWhatsapp> lire() async {
     final Object? json = await _client.rpc<Object?>('mon_whatsapp');
     if (json is! Map) {
-      return (possible: false, numero: null);
+      return etatWhatsappNeutre;
     }
     final Object? numero = json['numero'];
+    final Object? demande = json['demandeLe'];
     return (
       possible: json['possible'] == true,
       numero: numero is String && numero.isNotEmpty ? numero : null,
+      demandeLe: demande is String ? DateTime.tryParse(demande) : null,
     );
   }
 
@@ -56,11 +69,11 @@ final FutureProvider<EtatWhatsapp> monWhatsappProvider =
     FutureProvider<EtatWhatsapp>((Ref ref) async {
       final PortWhatsappFamille? port = ref.watch(portWhatsappFamilleProvider);
       if (port == null) {
-        return (possible: false, numero: null);
+        return etatWhatsappNeutre;
       }
       try {
         return await port.lire();
       } on Object {
-        return (possible: false, numero: null);
+        return etatWhatsappNeutre;
       }
     });

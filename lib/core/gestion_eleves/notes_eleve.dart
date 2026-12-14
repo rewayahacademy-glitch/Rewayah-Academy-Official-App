@@ -7,6 +7,11 @@
 // curseur}` ; ecrire exige `eleves.noter`, lire exige `eleves.voir` et
 // `eleves.noter`. Le serveur ne peut pas verifier l'absence d'information
 // medicale : l'ecran le dit sous le champ.
+//
+// LOT 5A (14/12/2026, ligne 19 de l'inventaire) : un contact fait hors de
+// l'application (appel, WhatsApp, courriel, rencontre, autre) se note avec
+// `noter_contact_eleve` ; la note porte son canal et son jour (`contact:
+// {canal, le}`), l'auteur et l'heure d'ecriture comme toute note.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -22,18 +27,25 @@ class NoteEleve {
     required this.retirable,
     this.auteur,
     this.creeLe,
+    this.contactCanal,
+    this.contactLe,
   });
 
   /// Lit une note du serveur ; nulle si elle n'a pas d'identifiant.
   static NoteEleve? depuisJson(Object? json) {
     if (json is! Map || json['id'] is! String) return null;
     final Object? a = json['auteur'];
+    final Object? c = json['contact'];
     return NoteEleve(
       id: json['id'] as String,
       texte: (json['texte'] as String?) ?? '',
       retirable: json['retirable'] == true,
       auteur: a is Map ? a['nom'] as String? : null,
       creeLe: DateTime.tryParse((json['creeLe'] as String?) ?? ''),
+      contactCanal: c is Map ? c['canal'] as String? : null,
+      contactLe: c is Map
+          ? DateTime.tryParse((c['le'] as String?) ?? '')
+          : null,
     );
   }
 
@@ -51,7 +63,23 @@ class NoteEleve {
 
   /// La date d'ecriture.
   final DateTime? creeLe;
+
+  /// Pour un contact hors de l'application : son canal (`appel`, `whatsapp`,
+  /// `courriel`, `rencontre`, `autre`) ; nul pour une note.
+  final String? contactCanal;
+
+  /// Pour un contact : quand il a eu lieu.
+  final DateTime? contactLe;
 }
+
+/// Les canaux d'un contact hors de l'application, dans l'ordre du choix.
+const List<String> canauxContact = <String>[
+  'appel',
+  'whatsapp',
+  'courriel',
+  'rencontre',
+  'autre',
+];
 
 /// Une page de notes.
 class PageNotes {
@@ -74,6 +102,17 @@ abstract interface class PortNotesEleve {
   Future<ReponseGeste> ajouter(
     String eleveId,
     String texte, {
+    required String cle,
+  });
+
+  /// `noter_contact_eleve` : un contact fait hors de l'application ([canal]
+  /// parmi [canauxContact], [le] : quand) ; leve [GesteRefuse] ou
+  /// [CapaciteManquante].
+  Future<ReponseGeste> noterContact(
+    String eleveId, {
+    required String canal,
+    required String texte,
+    required DateTime le,
     required String cle,
   });
 
@@ -124,6 +163,21 @@ class NotesEleveSupabase implements PortNotesEleve {
   }) => appelerGeste(_client, 'ajouter_note_eleve', <String, Object?>{
     'p_eleve': eleveId,
     'p_texte': texte,
+    'p_cle_idempotence': cle,
+  });
+
+  @override
+  Future<ReponseGeste> noterContact(
+    String eleveId, {
+    required String canal,
+    required String texte,
+    required DateTime le,
+    required String cle,
+  }) => appelerGeste(_client, 'noter_contact_eleve', <String, Object?>{
+    'p_eleve': eleveId,
+    'p_canal': canal,
+    'p_texte': texte,
+    'p_contact_le': le.toUtc().toIso8601String(),
     'p_cle_idempotence': cle,
   });
 

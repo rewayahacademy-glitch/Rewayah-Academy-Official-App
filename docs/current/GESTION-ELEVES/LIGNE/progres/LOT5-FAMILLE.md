@@ -2,7 +2,7 @@
 
 Branche `claude/lot5-famille-1214`. Plan maître §2, mot pour mot : « Un seul composant WhatsApp ; « Demander le
 numéro » et « Ajouter le numéro » ; correction de toute donnée et de la photo ; niveau défini à la main, relié au
-programme ». Critères : lignes 10, 19, 41 à 48, 74, 81 à 83, 85 de `INVENTAIRE-ACTIONS-2026-12-13.md`. Aucune donnée
+programme ». Critères : lignes 10, 19, 41 à 48, 74, 81 à 83, 85 de `INVENTAIRE-ACTIONS-2026-12-13.md`. **Le pilote a coupé le lot le 14/12 : « 5A » = lignes 10, 19, 41, 42, 47, 48 (ce fichier) ; « 5B » = lignes 43 à 46, 74, 81 à 83, 85, lancé à part (§5 : d'où il part).** Aucune donnée
 de personne dans ce fichier. **Rien n'est prouvé en production.**
 
 ## 1. Inventaire de l'existant (relevé avant toute ligne, 14/12)
@@ -19,7 +19,7 @@ de personne dans ce fichier. **Rien n'est prouvé en production.**
 | Langue de cours | source unique `student_profiles.langue_cours` (lot 1-B) | Nouveau geste `corriger_langue_cours` |
 | Niveau | `progression_promouvoir` (rôle admin, exige une décision antérieure), `progression_historique` → déclencheur `socle_decision_niveau` → `eleve_etape_en_cours` ; écran Pédagogie > Progression (`SelecteurNiveauProgramme`, `niveauxProgrammeProvider`) | Nouveau geste `definir_etape_eleve` (capacité `evaluation.evaluer`, première décision permise, version publiée seulement) qui écrit la même table : le déclencheur existant pose l'étape. Le sélecteur d'étapes existant est réutilisé |
 | Notes internes | `ajouter_note_eleve`, `SectionNotesDossier` | Voir ligne 19 (§4) |
-| Famille et fratrie | `lire_famille`, `familleProvider`, page Famille et son arbre | La section « Famille » du dossier liste les frères et sœurs, chacun ouvre son dossier |
+| Famille et fratrie | `lire_famille`, `familleProvider`, page Famille et son arbre ; **l'en-tête du dossier (`TeteDossier`) montre déjà les frères et sœurs, chacun un lien vers son dossier** | Rien recréé (ligne 10 : existait) |
 | Écrire à une famille | `contacter_famille`, `FeuilleEcrireFamille`, `LienEcrireEmail` | Non retouchés (lignes 43 à 46, §4) |
 
 ## 2. Carte des conséquences des gestes du lot
@@ -75,13 +75,52 @@ de personne dans ce fichier. **Rien n'est prouvé en production.**
 
 ### 2.6 Frères et sœurs d'un clic (ligne 10)
 
-Lecture seule : la section « Famille » du dossier lit `lire_famille` (déjà lue par la page Famille) et liste les autres
-élèves du foyer ; un nom ouvre leur dossier. Regarder n'écrit rien de plus que la lecture tracée existante.
+Relevé en codant : l'en-tête du dossier (`tete_dossier.dart`, « Fait partie de la famille X », la fratrie, « Ouvrir la
+famille ») le fait déjà, d'un clic par enfant. Un second bloc a été écrit puis retiré le jour même (jamais deux fois la
+même chose). Rien à coder ; la preuve reste à faire par le directeur.
 
-## 3. Ce qui est fait
+### 2.7 Noter un contact hors de l'application (ligne 19)
 
-(Rempli à la fin du lot, ligne par ligne.)
+| Maillon | Ce qui change | Vérification |
+| :--- | :--- | :--- |
+| Bouton | Dans « Notes internes » : « Une note » / « Un contact hors de l'application » ; pour un contact, le canal (appel, WhatsApp, courriel, rencontre, autre), le jour (calendrier, jusqu'à un an en arrière), le texte, « Noter le contact » | Test |
+| Serveur | `noter_contact_eleve` (capacité `eleves.noter`, clé d'idempotence, refus `parametre_invalide` pour un canal, un texte ou un jour à venir) ; la note est une note interne (`private.notes_eleve`, colonnes `contact_canal`, `contact_le`) | Scénario C1 |
+| Objet | La note dit « Appel, le <jour> », puis le texte, puis « <jour d'écriture> · par <nom> » | Test |
+| Journal | Le geste au journal de l'élève, sans le texte | Scénario |
+| Retour | Avis en haut (réussite, échec) ; une saisie incomplète se dit sous le champ | Test |
+
+## 3. Ce qui est fait (codé et testé localement, **rien prouvé en production**, migration non installée)
+
+| Ligne | Fait | Preuve locale |
+| :--- | :--- | :--- |
+| 10 | Rien à faire : existait (§2.6) | Test existant « tete du dossier » (`dossier_eleve_test.dart`) |
+| 19 | « Noter le contact » (§2.7) | `dossier_eleve_test.dart` groupe « LOT 5A », scénario C1 |
+| 41 | Un seul composant `LigneWhatsappDirection` ; les deux lignes recomposées (`famille_page.dart`, `demande_creneau_page.dart`) le posent à leur place | `lot5a_whatsapp_test.dart` |
+| 42 | « Demander le numéro », « Ajouter le numéro » / « Corriger le numéro », la phrase sur l'objet, la phrase vraie quand aucun geste ne peut aboutir, la ligne de l'accueil de la famille, la notification | `lot5a_whatsapp_test.dart`, scénarios W1 à W5 |
+| 47 | « Changer la photo », « Corriger la langue de cours », avec motif et phrase sur l'objet | `dossier_eleve_test.dart` groupe « LOT 5A », scénarios P1, L1 |
+| 48 | « Définir l'étape » dans le programme publié seulement | `dossier_eleve_test.dart` groupe « LOT 5A », scénario N1 |
+
+Migration `20261214500000_lot5a_famille_whatsapp.sql` (non installée) ; scénario `supabase/tests/scenarios_lot5a_famille.sql`
+(9 cas verts sur une base rejouée depuis `main`). Captures : `docs/current/captures/E2E/LOT5-FAMILLE/`.
 
 ## 4. Ce qui n'est pas fait, et pourquoi
 
-(Rempli à la fin du lot, ligne par ligne.)
+- **Rien n'est prouvé en production** : la migration n'est pas installée (le pilote l'installe), aucune case n'est cochée par le directeur.
+- « Une demande par jour » est écrite en dur (jour de l'académie, `private.ge_jour()`) : aucun réglage de relance n'existe dans `app_config` (le lot 3B ne lit que `fuseau_academie`). Si le directeur veut un autre rythme, un réglage est à créer.
+- La capacité WhatsApp par mission (ligne 91) n'est pas faite.
+- Les autres données du dossier se corrigent toujours par « Corriger le compte » (`corriger_identite`, K3) : le lot n'y a pas touché.
+- Le panneau des inscriptions (zone d'un autre agent) pose le même composant sans modification de son fichier : il hérite des gestes.
+
+## 5. Lot 5B : d'où il part (relevé du 14/12)
+
+| Ligne | Ce qui existe | Ce qui manque |
+| :--- | :--- | :--- |
+| 43 | `contacter_famille` et `FeuilleEcrireFamille` écrivent à une famille à la fois (dossier, page Famille) | Une fonction serveur d'envoi groupé (plusieurs foyers, une clé, un journal par foyer) et le geste sur une sélection de la liste des familles |
+| 44 | La compétence `affiches-rewayah` produit des affiches ; le courriel part de `supabase/functions/_shared/courriel` | Un modèle de courriel qui porte une affiche (pièce ou image), et le choix de l'affiche dans la feuille d'écriture |
+| 45 | `DECISION-ANNONCES-NOTIFS-2026-11-21.md` décide la traduction automatique ; `contacter_famille` envoie le texte tel quel | La traduction dans la langue de la famille (`langue_communication`) avant l'envoi, et l'aperçu de ce que la famille lira |
+| 46 | Les modèles de courriel d'invitation sont dans `supabase/functions/_shared/courriel/` | Le texte validé par le directeur (aucun dans `docs/current/TEXTES-VALIDES/`), puis le modèle |
+| 74 | Rien pour recevoir : aucune boîte de réception branchée | Toute l'infrastructure (adresse, réception, rattachement au dossier) : une décision du directeur d'abord |
+| 81 | `SectionSignalementsDossier` dans le dossier de l'élève | La vue des signalements à deux dossiers (élève et enseignant) et son geste de traitement côte à côte |
+| 82 | La capacité `eleves.changer_titulaire` existe (`CapaciteDirection.elevesChangerTitulaire`) | Le geste et l'écran : à vérifier, aucun bouton relevé dans le dossier ni la page Famille |
+| 83 | `retirer_profil_double` (K11) et son inverse dans « Corriger le compte » | La vue des comptes perdus ou en double (liste, rapprochement), et la fusion |
+| 85 | `SectionPaiementFiche` dans le dossier | Le paiement mois par mois et élève par élève : à vérifier contre la maquette avant d'écrire |

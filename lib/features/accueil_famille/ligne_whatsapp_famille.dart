@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/dossier/whatsapp_famille.dart';
+import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/pays_du_fuseau.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/mouvement/apparition_douce.dart';
@@ -17,12 +18,19 @@ import '../inscription/etapes/champ_whatsapp.dart';
 /// (les comptes inscrits avant la demande). Rien n'est affiche quand le numero
 /// existe, quand le compte n'a pas de demande, ou quand la lecture echoue.
 /// Toucher la ligne ouvre une feuille : le meme champ que l'inscription.
+///
+/// LOT 5A (14/12/2026, ligne 42) : quand la direction a demande le numero,
+/// la phrase sous la ligne le dit, avec le jour (lu au serveur, jamais
+/// deduit de la notification).
 class LigneWhatsappFamille extends ConsumerWidget {
   /// Cree la ligne.
   const LigneWhatsappFamille({super.key});
 
   /// La cle de la ligne (tests).
   static const Key cleLigne = ValueKey<String>('accueil-whatsapp');
+
+  /// La phrase sous la ligne : pourquoi, ou la demande de la direction.
+  static const Key cleRaison = ValueKey<String>('accueil-whatsapp-raison');
 
   /// La cle du bouton d'enregistrement de la feuille (tests).
   static const Key cleEnregistrer = ValueKey<String>(
@@ -54,7 +62,12 @@ class LigneWhatsappFamille extends ConsumerWidget {
               ),
             ),
             Text(
-              t.whatsapp.accueilPourquoi,
+              etat.demandeLe == null
+                  ? t.whatsapp.accueilPourquoi
+                  : t.whatsapp.accueilDemande(
+                      le: dateHeureDuGeste(etat.demandeLe!),
+                    ),
+              key: cleRaison,
               style: palette.inkMuted.applyTo(
                 textes.bodySmall ?? const TextStyle(),
               ),

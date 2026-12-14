@@ -62,6 +62,7 @@ import '../inscription/questionnaire/onboarding_donnees.dart'
     show QuantiteMemorisee;
 import '../parcours_offres/libelles_parcours.dart';
 import '../suivi_foyer/filtres_historique.dart' show heureMinute;
+import 'dossier/corrections_eleve_dossier.dart';
 import 'dossier/ecrire_email_dossier.dart';
 import 'dossier/menu_corrections_dossier.dart';
 import 'dossier/section_journal_dossier.dart';
@@ -357,6 +358,9 @@ class _Entete extends StatelessWidget {
             StatusPill(libelle: etat.$1, ton: etat.$2),
             MenuCorrectionsDossier(fiche: f),
             MenuSuppressionDossier(fiche: f),
+            // LOT 5A (ligne 47) : la photo, corrigee avec un motif, et qui
+            // l'a changee, ecrit sur l'objet.
+            ChangerPhotoDossier(eleveId: f.id),
           ],
         ),
       ),
@@ -470,6 +474,8 @@ class _SectionIdentite extends StatelessWidget {
             child: Text(k.masquee),
           ),
       ],
+      // LOT 5A (ligne 47) : la langue de cours, corrigee avec un motif.
+      pied: CorrigerLangueDossier(fiche: f),
     );
   }
 }
@@ -575,6 +581,9 @@ class _SectionProgression extends StatelessWidget {
       nom: 'progression',
       titre: k.titre,
       vide: k.aucune,
+      // LOT 5A (ligne 48) : l'etape definie a la main, dans le programme
+      // publie.
+      pied: DefinirEtapeDossier(eleveId: fiche.id),
       lignes: p == null
           ? const <Widget?>[]
           : <Widget?>[

@@ -5,21 +5,33 @@
 // verifier l'absence d'information medicale : la consigne est fixe, sous le
 // champ. Liste paginee (curseur du serveur), ajouter, retirer avec motif
 // (seul l'auteur le peut : `non_auteur` est traduit).
+//
+// LOT 5A (14/12/2026, ligne 19 de l'inventaire) : « Noter le contact » note
+// un contact fait hors de l'application (appel, WhatsApp, courriel, rencontre,
+// autre) et son jour ; la note le porte (« Appel, le ... »), avec son auteur
+// et son heure d'ecriture, comme toute note. Les retours passent par l'avis
+// en haut (un seul canal de message) ; une saisie incomplete se dit sous le
+// champ.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/fraicheur/avis_ephemere.dart';
 import '../../../core/gestion_eleves/capacites_direction.dart';
 import '../../../core/gestion_eleves/notes_eleve.dart';
+import '../../../core/i18n/dates_appareil.dart' show dateDansLaPhrase;
 import '../../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/action_principale.dart';
 import '../../../core/widgets/carte_lignes.dart';
+import '../../../core/widgets/champ_date.dart';
 import '../../../core/widgets/champ_etiquete.dart';
+import '../../../core/widgets/controle_segmente.dart';
+import '../../../core/widgets/filter_pill.dart';
 import '../../../core/widgets/lien_fleche.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/skeleton.dart';
@@ -60,8 +72,12 @@ class SectionNotesDossier extends ConsumerStatefulWidget {
   static Key cleRetirer(String id) =>
       ValueKey<String>('dossier-note-retirer-$id');
 
-  /// La phrase d'un retour (note ajoutee ou retiree).
-  static const Key cleRetour = ValueKey<String>('dossier-note-retour');
+  /// Le choix « Une note » ou « Un contact hors de l'application ».
+  static const Key cleGenre = ValueKey<String>('dossier-note-genre');
+
+  /// Un canal de contact (`appel`, `whatsapp`...).
+  static Key cleCanal(String canal) =>
+      ValueKey<String>('dossier-note-canal-$canal');
 
   @override
   ConsumerState<SectionNotesDossier> createState() => _EtatNotes();
@@ -82,7 +98,11 @@ class _EtatNotes extends ConsumerState<SectionNotesDossier> {
   String _cle = const Uuid().v4();
   bool _envoi = false;
   String? _erreur;
-  String? _retour;
+
+  /// Vrai : la saisie note un contact hors de l'application.
+  bool _contact = false;
+  String? _canal;
+  DateTime? _jour;
 
   @override
   void dispose() {
@@ -100,35 +120,68 @@ class _EtatNotes extends ConsumerState<SectionNotesDossier> {
   }
 
   Future<void> _ajouter() async {
+    final k = t.ge.eleves.dossier.notes;
     final String texte = _texte.text.trim();
     if (texte.isEmpty || texte.length > 2000) {
-      setState(() => _erreur = t.ge.eleves.dossier.notes.manque);
+      setState(() => _erreur = k.manque);
+      return;
+    }
+    final String? canal = _canal;
+    if (_contact && canal == null) {
+      setState(() => _erreur = k.canalManque);
       return;
     }
     setState(() {
       _envoi = true;
       _erreur = null;
-      _retour = null;
     });
+    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
     try {
-      await ref
-          .read(portNotesEleveProvider)
-          .ajouter(widget.eleveId, texte, cle: _cle);
+      final PortNotesEleve port = ref.read(portNotesEleveProvider);
+      if (_contact && canal != null) {
+        await port.noterContact(
+          widget.eleveId,
+          canal: canal,
+          texte: texte,
+          le: _instantDuContact(),
+          cle: _cle,
+        );
+      } else {
+        await port.ajouter(widget.eleveId, texte, cle: _cle);
+      }
       if (!mounted) return;
       _texte.clear();
       _cle = const Uuid().v4();
-      setState(() => _retour = t.ge.eleves.dossier.notes.ajoutee);
+      avis.reussite(_contact ? k.contactNote : k.ajoutee);
+      setState(() {
+        _canal = null;
+        _jour = null;
+      });
       _relire();
     } on Object catch (e) {
-      if (mounted) setState(() => _erreur = messageDeRefus(e));
+      avis.echec(messageDeRefus(e));
     } finally {
       if (mounted) setState(() => _envoi = false);
     }
   }
 
+  /// Aujourd'hui : maintenant. Un autre jour : midi de ce jour, pour que le
+  /// fuseau ne le fasse pas changer de jour.
+  DateTime _instantDuContact() {
+    final DateTime maintenant = ref.read(horlogeFormulairesProvider)();
+    final DateTime? j = _jour;
+    if (j == null ||
+        (j.year == maintenant.year &&
+            j.month == maintenant.month &&
+            j.day == maintenant.day)) {
+      return maintenant;
+    }
+    return DateTime(j.year, j.month, j.day, 12);
+  }
+
   Future<void> _retirer(NoteEleve n) async {
     final k = t.ge.eleves.dossier.notes;
-    await FeuilleConfirmation.ouvrir(
+    final bool? fait = await FeuilleConfirmation.ouvrir(
       context,
       titre: k.retirerTitre,
       phrase: k.retirerPhrase,
@@ -141,6 +194,9 @@ class _EtatNotes extends ConsumerState<SectionNotesDossier> {
         if (mounted) _relire();
       },
     );
+    if ((fait ?? false) && mounted) {
+      ref.read(avisEphemereProvider.notifier).reussite(k.retiree);
+    }
   }
 
   Future<void> _plus(String depuis) async {
@@ -215,6 +271,13 @@ class _EtatNotes extends ConsumerState<SectionNotesDossier> {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   // LOT 3B (ligne 14) : une note longue se replie.
+                  if (n.contactCanal case final String canal) ...<Widget>[
+                    Text(
+                      _ligneContact(canal, n.contactLe),
+                      style: textes.labelLarge,
+                    ),
+                    Ecart.vXs,
+                  ],
                   TexteToutLire(isolerSens(n.texte), style: textes.bodyMedium),
                   Ecart.vXs,
                   Text(
@@ -272,15 +335,61 @@ class _EtatNotes extends ConsumerState<SectionNotesDossier> {
             ),
           ],
           Ecart.vLg,
+          ControleSegmente<bool>(
+            key: SectionNotesDossier.cleGenre,
+            segments: <Segment<bool>>[
+              Segment<bool>(valeur: false, libelle: k.note),
+              Segment<bool>(valeur: true, libelle: k.contact),
+            ],
+            valeur: _contact,
+            onChange: (bool v) => setState(() {
+              _contact = v;
+              _erreur = null;
+            }),
+          ),
+          if (_contact) ...<Widget>[
+            Ecart.vMd,
+            Text(k.canal, style: textes.bodySmall),
+            Ecart.vSm,
+            // Choix de formulaire, pas un filtre : la valeur du geste.
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: <Widget>[
+                for (final String c in canauxContact)
+                  FilterPill(
+                    key: SectionNotesDossier.cleCanal(c),
+                    libelle: _nomCanal(c),
+                    retenue: _canal == c,
+                    onPress: () => setState(() {
+                      _canal = c;
+                      _erreur = null;
+                    }),
+                  ),
+              ],
+            ),
+            Ecart.vMd,
+            ChampDate(
+              libelle: k.jour,
+              valeur: _jour ?? _aujourdhui(),
+              aujourdhui: _aujourdhui(),
+              premier: _aujourdhui().subtract(const Duration(days: 365)),
+              dernier: _aujourdhui(),
+              aide: k.quand(
+                date: dateDansLaPhrase(
+                  widget.formatDate(_jour ?? _aujourdhui()),
+                ),
+              ),
+              onChoix: (DateTime j) => setState(() => _jour = j),
+            ),
+          ],
+          Ecart.vMd,
           ChampEtiquete(
             cleChamp: SectionNotesDossier.cleChamp,
             libelle: k.champ,
             controller: _texte,
             maxLines: 3,
-            onChanged: (String _) => setState(() {
-              _erreur = null;
-              _retour = null;
-            }),
+            onChanged: (String _) => setState(() => _erreur = null),
           ),
           Ecart.vXs,
           // La consigne est fixe : le serveur ne peut pas verifier l'absence
@@ -299,22 +408,11 @@ class _EtatNotes extends ConsumerState<SectionNotesDossier> {
             ),
             Ecart.vMd,
           ],
-          if (_retour case final String r) ...<Widget>[
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                r,
-                key: SectionNotesDossier.cleRetour,
-                style: textes.bodyMedium,
-              ),
-            ),
-            Ecart.vMd,
-          ],
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: ActionPrincipale(
               key: SectionNotesDossier.cleAjouter,
-              libelle: k.ajouter,
+              libelle: _contact ? k.ajouterContact : k.ajouter,
               niveau: NiveauAction.secondaire,
               pleineLargeur: false,
               enCours: _envoi,
@@ -324,5 +422,31 @@ class _EtatNotes extends ConsumerState<SectionNotesDossier> {
         ],
       ),
     );
+  }
+
+  DateTime _aujourdhui() {
+    final DateTime m = ref.read(horlogeFormulairesProvider)();
+    return DateTime(m.year, m.month, m.day);
+  }
+
+  /// « Appel, le lundi 14 decembre 2026 ».
+  String _ligneContact(String canal, DateTime? le) {
+    final k = t.ge.eleves.dossier.notes;
+    if (le == null) return _nomCanal(canal);
+    return k.contactLigne(
+      canal: _nomCanal(canal),
+      le: dateDansLaPhrase(widget.formatDate(le.toLocal())),
+    );
+  }
+
+  String _nomCanal(String canal) {
+    final c = t.ge.eleves.dossier.notes.canaux;
+    return switch (canal) {
+      'appel' => c.appel,
+      'whatsapp' => c.whatsapp,
+      'courriel' => c.courriel,
+      'rencontre' => c.rencontre,
+      _ => c.autre,
+    };
   }
 }

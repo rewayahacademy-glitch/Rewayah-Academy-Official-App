@@ -11,6 +11,7 @@
 // essai reel du renouvellement du jeton (CONTRAT-V1 §0.5).
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,9 +19,15 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/fiche_eleve_direction.dart';
+import 'package:rewayah_academy/core/admin/service_programme.dart'
+    show NiveauProgramme;
+import 'package:rewayah_academy/core/admin/whatsapp_direction.dart';
+import 'package:rewayah_academy/core/appairage/service_avatar.dart';
 import 'package:rewayah_academy/core/capacites/port_notifications.dart';
 import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
+import 'package:rewayah_academy/core/gestion_eleves/corrections_dossier.dart';
 import 'package:rewayah_academy/core/gestion_eleves/ecrire_famille.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
@@ -37,6 +44,10 @@ import 'package:rewayah_academy/core/gestion_eleves/signalements_eleve.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/identite/lien_titulaire.dart';
 import 'package:rewayah_academy/core/identite/nom_a_verifier.dart';
+import 'package:rewayah_academy/core/offres/offre_horaire.dart'
+    show LangueCours;
+import 'package:rewayah_academy/core/offres/service_offres.dart'
+    show languesCoursProvider;
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
@@ -51,6 +62,7 @@ import 'package:rewayah_academy/features/admin_eleves/libelles_eleves.dart'
     show dateInsecable;
 import 'package:rewayah_academy/features/admin_eleves/texte_tout_lire.dart';
 import 'package:rewayah_academy/features/admin_familles/famille_page.dart';
+import 'package:rewayah_academy/features/admin_personnes/dossier/corrections_eleve_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/ecrire_email_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/feuille_confirmation.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/menu_corrections_dossier.dart';
@@ -227,6 +239,24 @@ class _FauxNotes implements PortNotesEleve {
     gestes.add(<String, String>{
       'geste': 'ajouter',
       'texte': texte,
+      'cle': cle,
+    });
+    return const ReponseGeste(ok: true, code: 'fait');
+  }
+
+  @override
+  Future<ReponseGeste> noterContact(
+    String eleveId, {
+    required String canal,
+    required String texte,
+    required DateTime le,
+    required String cle,
+  }) async {
+    gestes.add(<String, String>{
+      'geste': 'contact',
+      'canal': canal,
+      'texte': texte,
+      'le': le.toIso8601String(),
       'cle': cle,
     });
     return const ReponseGeste(ok: true, code: 'fait');
@@ -495,6 +525,7 @@ Future<_Monte> _monter(
   FauxNomsAVerifier? noms,
   Famille? famille,
   bool horsLigne = false,
+  List<Override> autres = const <Override>[],
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = taille;
@@ -581,6 +612,7 @@ Future<_Monte> _monter(
           FauxServiceReseau(horsLigneRendu: horsLigne),
         ),
         sourceSessionProvider.overrideWithValue(_SourceCompteuse()),
+        ...autres,
       ],
     ),
   );
@@ -1538,6 +1570,273 @@ void main() {
     });
   });
 
+  // LOT 5A (14/12/2026), lignes 19, 47 et 48 : les corrections du dossier
+  // (photo, langue de cours, etape du programme publie) et le contact note.
+  group('LOT 5A : corrections du dossier', () {
+    List<Override> lot5(
+      _FaussesCorrections c, {
+      FauxServiceAvatar? avatar,
+    }) => <Override>[
+      portCorrectionsDossierProvider.overrideWithValue(c),
+      languesCoursProvider.overrideWith(
+        (Ref _) async => const <LangueCours>[
+          LangueCours(code: 'fr', nom: 'Français'),
+          LangueCours(code: 'en', nom: 'English'),
+        ],
+      ),
+      serviceAvatarProvider.overrideWithValue(avatar ?? FauxServiceAvatar()),
+      selecteurPhotoProvider.overrideWithValue(
+        FauxSelecteurPhoto(
+          PhotoEnfant(octets: Uint8List(16), nomFichier: 'photo.jpg'),
+        ),
+      ),
+    ];
+
+    Future<void> motif(WidgetTester tester) async {
+      await tester.enterText(_champsFeuille().last, 'Erreur de saisie');
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+    }
+
+    testWidgets('la photo : choisie, deposee dans le dossier, posee', (
+      tester,
+    ) async {
+      final _FaussesCorrections c = _FaussesCorrections();
+      final FauxServiceAvatar avatar = FauxServiceAvatar();
+      await _monter(tester, autres: lot5(c, avatar: avatar));
+      await _toucher(tester, find.byKey(ChangerPhotoDossier.cle));
+      // Sans photo choisie, rien ne part.
+      await motif(tester);
+      expect(c.gestes, isEmpty);
+      expect(find.byKey(FeuilleConfirmation.cleErreur), findsOneWidget);
+      await _toucher(
+        tester,
+        find.byKey(const ValueKey<String>('dossier-photo-choisir')),
+      );
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      // Le depot est ouvert avant l'envoi, le fichier va dans le dossier de
+      // l'eleve, la cle est posee avec le motif.
+      expect(c.gestes.first, 'preparer:e1');
+      expect(avatar.depots.single.eleveId, 'e1');
+      expect(c.gestes.last, 'photo:e1:e1/1.jpg:Erreur de saisie');
+    });
+
+    testWidgets('la phrase ecrite sur l objet : qui, quand', (tester) async {
+      final _FaussesCorrections c = _FaussesCorrections()
+        ..faitsRendus = FaitsCorrections(
+          photo: (par: 'Amina K.', le: DateTime.utc(2026, 12, 14, 9, 30)),
+          etape: (par: 'Bilal S.', le: DateTime.utc(2026, 12, 13, 8)),
+        );
+      await _monter(tester, autres: lot5(c));
+      final String photo = tester
+          .widget<Text>(
+            find.descendant(
+              of: find.byKey(ChangerPhotoDossier.clePhrase),
+              matching: find.byType(Text),
+            ),
+          )
+          .data!;
+      expect(photo, startsWith('Photo changée par'));
+      expect(photo, contains('Amina K.'));
+      expect(photo, contains('2026'));
+      final String etape = tester
+          .widget<Text>(
+            find.descendant(
+              of: find.byKey(DefinirEtapeDossier.clePhrase),
+              matching: find.byType(Text),
+            ),
+          )
+          .data!;
+      expect(etape, startsWith('Étape définie par'));
+      expect(etape, contains('Bilal S.'));
+    });
+
+    testWidgets('sans la capacite, ni photo ni langue a corriger', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        capacites: FauxCapacites.liste(const <CapaciteDirection>[
+          CapaciteDirection.elevesVoir,
+        ]),
+        autres: lot5(_FaussesCorrections()),
+      );
+      expect(find.byKey(ChangerPhotoDossier.cle), findsNothing);
+      expect(find.byKey(CorrigerLangueDossier.cle), findsNothing);
+      expect(find.byKey(DefinirEtapeDossier.cle), findsNothing);
+    });
+
+    testWidgets('la langue de cours : choisie dans le catalogue, avec motif', (
+      tester,
+    ) async {
+      final _FaussesCorrections c = _FaussesCorrections();
+      await _monter(tester, autres: lot5(c));
+      await _toucher(tester, find.text(t.ge.eleves.dossier.details.afficher));
+      await _toucher(tester, find.byKey(CorrigerLangueDossier.cle));
+      await _toucher(
+        tester,
+        find.byKey(const ValueKey<String>('dossier-langue-en')),
+      );
+      await motif(tester);
+      expect(c.gestes.single, 'langue:e1:en:Erreur de saisie');
+    });
+
+    testWidgets('l etape : seulement le programme publie', (tester) async {
+      final _FaussesCorrections c = _FaussesCorrections();
+      await _monter(tester, autres: lot5(c));
+      await _toucher(tester, find.byKey(DefinirEtapeDossier.cle));
+      await _toucher(tester, find.text('Les lettres'));
+      await motif(tester);
+      expect(c.gestes.single, 'etape:e1:n1:Erreur de saisie');
+    });
+
+    testWidgets('sans programme publie : pas de bouton, la phrase vraie', (
+      tester,
+    ) async {
+      final _FaussesCorrections c = _FaussesCorrections()
+        ..etapes = const <NiveauProgramme>[];
+      await _monter(tester, autres: lot5(c));
+      expect(find.byKey(DefinirEtapeDossier.cle), findsNothing);
+      expect(find.byKey(DefinirEtapeDossier.cleSansProgramme), findsOneWidget);
+    });
+
+    testWidgets('noter un contact : canal, jour, texte, et la note le porte', (
+      tester,
+    ) async {
+      final _Monte m = await _monter(
+        tester,
+        notes: <List<NoteEleve>>[
+          <NoteEleve>[
+            NoteEleve(
+              id: 'n1',
+              texte: 'Le pere confirme le mardi',
+              retirable: false,
+              auteur: 'Amina K.',
+              creeLe: DateTime(2026, 12, 14, 10),
+              contactCanal: 'appel',
+              contactLe: DateTime(2026, 12, 14, 9),
+            ),
+          ],
+        ],
+        autres: lot5(_FaussesCorrections()),
+      );
+      expect(find.textContaining('Appel, le'), findsOneWidget);
+      await _toucher(tester, find.text(t.ge.eleves.dossier.notes.contact));
+      await tester.enterText(
+        find
+            .descendant(
+              of: find.byKey(SectionNotesDossier.cle),
+              matching: find.byType(TextField),
+            )
+            .last,
+        'Rappel fait',
+      );
+      // Sans canal, rien ne part : la phrase le dit sous le champ.
+      await _toucher(tester, find.byKey(SectionNotesDossier.cleAjouter));
+      expect(m.notes.gestes, isEmpty);
+      expect(find.text(t.ge.eleves.dossier.notes.canalManque), findsOneWidget);
+      await _toucher(
+        tester,
+        find.byKey(SectionNotesDossier.cleCanal('whatsapp')),
+      );
+      await _toucher(tester, find.byKey(SectionNotesDossier.cleAjouter));
+      expect(m.notes.gestes.single['geste'], 'contact');
+      expect(m.notes.gestes.single['canal'], 'whatsapp');
+      expect(m.notes.gestes.single['texte'], 'Rappel fait');
+      expect(
+        ProviderScope.containerOf(
+          tester.element(find.byKey(SectionNotesDossier.cle)),
+        ).read(avisEphemereProvider),
+        t.ge.eleves.dossier.notes.contactNote,
+      );
+    });
+
+    group('captures LOT 5A', skip: sautSansCapture, () {
+      setUp(masquerRubanDebug);
+      setUpAll(() async {
+        await LocaleSettings.setLocale(AppLocale.en);
+        await LocaleSettings.setLocale(AppLocale.ar);
+        await LocaleSettings.setLocale(AppLocale.fr);
+      });
+
+      Future<void> dossier5a(
+        WidgetTester tester,
+        String nom,
+        Size taille, {
+        TextDirection? direction,
+        bool feuilleEtape = false,
+      }) async {
+        final _FaussesCorrections c = _FaussesCorrections()
+          ..faitsRendus = FaitsCorrections(
+            photo: (par: 'Amina K.', le: DateTime.utc(2026, 12, 14, 9, 30)),
+            langue: (par: 'Amina K.', le: DateTime.utc(2026, 12, 14, 9, 35)),
+            etape: (par: 'Bilal S.', le: DateTime.utc(2026, 12, 13, 8)),
+          );
+        await _monter(
+          tester,
+          taille: taille,
+          direction: direction,
+          notes: <List<NoteEleve>>[
+            <NoteEleve>[
+              NoteEleve(
+                id: 'n1',
+                texte: 'Le pere confirme le mardi soir.',
+                retirable: true,
+                auteur: 'Amina K.',
+                creeLe: DateTime(2026, 12, 14, 10),
+                contactCanal: 'appel',
+                contactLe: DateTime(2026, 12, 14, 9),
+              ),
+            ],
+          ],
+          autres: <Override>[
+            ...lot5(c),
+            portWhatsappDirectionProvider.overrideWithValue(_WhatsappCapture()),
+          ],
+        );
+        await _toucher(tester, find.text(t.ge.eleves.dossier.details.afficher));
+        await _toucher(tester, find.text(t.ge.eleves.dossier.notes.contact));
+        if (feuilleEtape) {
+          await _toucher(tester, find.byKey(DefinirEtapeDossier.cle));
+          await _toucher(tester, find.text('Les lettres'));
+        }
+        debugPrint('PNG ${await capturerVue(tester, nom)}');
+      }
+
+      for (final (String l, AppLocale langue) in <(String, AppLocale)>[
+        ('fr', AppLocale.fr),
+        ('en', AppLocale.en),
+        ('ar', AppLocale.ar),
+      ]) {
+        for (final Size taille in <Size>[
+          const Size(390, 4200),
+          const Size(1280, 2600),
+          const Size(1440, 2600),
+        ]) {
+          testWidgets('lot5a dossier $l ${taille.width.toInt()}', (
+            tester,
+          ) async {
+            LocaleSettings.setLocaleSync(langue);
+            addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+            await dossier5a(
+              tester,
+              'lot5a_dossier_${l}_${taille.width.toInt()}',
+              taille,
+              direction: l == 'ar' ? TextDirection.rtl : null,
+            );
+          });
+        }
+      }
+      testWidgets('lot5a feuille etape fr 1440', (tester) async {
+        await dossier5a(
+          tester,
+          'lot5a_feuille_etape_fr_1440',
+          const Size(1440, 1000),
+          feuilleEtape: true,
+        );
+      });
+    });
+  });
+
   group('notes internes (C3)', () {
     const NoteEleve moi = NoteEleve(
       id: 'n1',
@@ -1614,7 +1913,13 @@ void main() {
       expect(m.notes.gestes.single['geste'], 'ajouter');
       expect(m.notes.gestes.single['texte'], 'Tres attentive');
       expect(m.notes.gestes.single['cle'], isNotEmpty);
-      expect(find.byKey(SectionNotesDossier.cleRetour), findsOneWidget);
+      // LOT 5A : le retour passe par l'avis en haut (un seul canal).
+      expect(
+        ProviderScope.containerOf(
+          tester.element(find.byKey(SectionNotesDossier.cle)),
+        ).read(avisEphemereProvider),
+        'La note est ajoutée.',
+      );
     });
 
     testWidgets('retirer : le motif est obligatoire, puis le geste part', (
@@ -2349,4 +2654,89 @@ class _SourceCompteuse implements SourceSession {
 
   @override
   Future<void> rafraichir() async => rafraichissements++;
+}
+
+/// LOT 5A : les corrections du dossier, en memoire.
+class _FaussesCorrections implements PortCorrectionsDossier {
+  FaitsCorrections faitsRendus = const FaitsCorrections();
+  List<NiveauProgramme> etapes = const <NiveauProgramme>[
+    NiveauProgramme(
+      id: 'n1',
+      codeTechnique: 'L1',
+      nomHumain: 'Les lettres',
+      cycle: 'Lecture',
+      ordre: 1,
+      description: null,
+    ),
+  ];
+  final List<String> gestes = <String>[];
+
+  @override
+  Future<FaitsCorrections> faits(String eleveId) async => faitsRendus;
+
+  @override
+  Future<List<NiveauProgramme>> etapesPubliees() async => etapes;
+
+  @override
+  Future<void> preparerPhoto(String eleveId) async =>
+      gestes.add('preparer:$eleveId');
+
+  @override
+  Future<ReponseGeste> poserPhoto(
+    String eleveId,
+    String clePhoto, {
+    required String motif,
+    required String cle,
+  }) async {
+    gestes.add('photo:$eleveId:$clePhoto:$motif');
+    return const ReponseGeste(ok: true, code: 'fait');
+  }
+
+  @override
+  Future<ReponseGeste> corrigerLangue(
+    String eleveId,
+    String langue, {
+    required String motif,
+    required String cle,
+  }) async {
+    gestes.add('langue:$eleveId:$langue:$motif');
+    return const ReponseGeste(ok: true, code: 'fait');
+  }
+
+  @override
+  Future<ReponseGeste> definirEtape(
+    String eleveId,
+    String niveauId, {
+    required String motif,
+    required String cle,
+  }) async {
+    gestes.add('etape:$eleveId:$niveauId:$motif');
+    return const ReponseGeste(ok: true, code: 'fait');
+  }
+}
+
+/// LOT 5A : la ligne WhatsApp de la famille dans les captures du dossier
+/// (numéro jamais donné, une demande faite la veille).
+class _WhatsappCapture implements PortWhatsappDirection {
+  @override
+  Future<FicheWhatsapp> lire(CibleWhatsapp cible) async => FicheWhatsapp(
+    candidatureId: 'c1',
+    demande: (par: 'Amina K.', le: DateTime.utc(2026, 12, 13, 17)),
+    peutDemander: true,
+    peutAjouter: true,
+  );
+
+  @override
+  Future<ReponseGeste> demander(
+    String candidatureId, {
+    required String cle,
+  }) async => const ReponseGeste(ok: true, code: 'fait');
+
+  @override
+  Future<ReponseGeste> ajouter(
+    String candidatureId,
+    String numero, {
+    required String motif,
+    required String cle,
+  }) async => const ReponseGeste(ok: true, code: 'fait');
 }

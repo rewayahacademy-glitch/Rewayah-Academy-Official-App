@@ -10650,7 +10650,8 @@
       "inconnu": "This notification needs a more recent version of the app. Reload the page to read it.",
       "invitationEquipe": "The management invites you to join its team.",
       "invitationEquipeAcceptee": "A person accepted your invitation to the team.",
-      "invitationEquipeRefusee": "A person declined your invitation to the team."
+      "invitationEquipeRefusee": "A person declined your invitation to the team.",
+      "whatsappDemande": "The management asks for your WhatsApp number. Add it from your home page."
     },
     "filtres": {
       "libelle": "Filter notifications",
@@ -19443,7 +19444,24 @@
     "direction": "WhatsApp",
     "ouvrir": "Open WhatsApp",
     "illisible": "The number could not be read. Reload the page.",
-    "absent": "No WhatsApp number given."
+    "absent": "No WhatsApp number given.",
+    "demander": "Ask for the number",
+    "ajouter": "Add the number",
+    "corriger": "Correct the number",
+    "demandePar": "Number requested by {par} on {le}.",
+    "demandeParInconnu": "Number requested on {le}.",
+    "redemanderDemain": "One request per day: the next one will be possible tomorrow.",
+    "ajoutePar": "Number added by {par} on {le}.",
+    "donneParFamille": "Number given by the family on {le}.",
+    "raisonSansDemande": "No number can be requested or added here: this person has no admission request to keep the number on.",
+    "raisonSansFamille": "No number can be requested or added here: the person who made the admission request has no family account yet.",
+    "demandeFaite": "Number requested: the family received a notification in the app.",
+    "ajoutTitre": "Add the WhatsApp number",
+    "corrigerTitre": "Correct the WhatsApp number",
+    "ajoutPhrase": "The number is kept on the family's admission request. The family is told in the app, with no email.",
+    "ajoutAction": "Save the number",
+    "ajoutFait": "The number is saved.",
+    "accueilDemande": "The management asked for your number on {le}."
   },
   "ge": {
     "vitrine": {
@@ -20217,7 +20235,13 @@
       "enseignant_indisponible": "This teacher has not declared availability at the class time: ask them to add this slot in “My availability”, or choose another person.",
       "enseignant_incompatible": "This teacher cannot take this class (class gender, audience, or an account that is not active): choose another person from the list.",
       "chevauchement": "This person already has a class or a session at this time: choose another person, or change the class time.",
-      "classe_indisponible": "This class is no longer waiting for a teacher, or it is no longer open: reload the page to see its state."
+      "classe_indisponible": "This class is no longer waiting for a teacher, or it is no longer open: reload the page to see its state.",
+      "deja_demande_aujourdhui": "The number was already requested today, by {par}: a new request will be possible tomorrow.",
+      "etape_hors_programme": "This stage is not in the published programme: choose a stage from the list.",
+      "numero_deja_connu": "This family's number is already known: nothing was requested.",
+      "numero_illisible": "This number cannot be read: choose the country, then write the number without the country code.",
+      "sans_demande_admission": "This person has no admission request: there is nowhere to keep the number.",
+      "sans_famille": "The person who made the admission request has no family account yet: they cannot be told."
     },
     "barre": {
       "aDecider": "To decide",
@@ -20960,6 +20984,43 @@
           "horaireSansRapport": "Schedule very different from the one requested",
           "fratrieEnseignantInconnu": "Siblings' teacher unknown"
         },
+        "corrections": {
+          "photo": {
+            "changer": "Change the photo",
+            "titre": "Change the student's photo",
+            "phrase": "The new photo replaces the old one everywhere: record, lists, family. The family is told in the app.",
+            "choisir": "Choose a photo",
+            "choisie": "A photo is chosen.",
+            "aucune": "Choose a photo first.",
+            "envoiEchec": "The photo upload failed; nothing changed on the record. Try again.",
+            "action": "Save the photo",
+            "fait": "The photo is changed.",
+            "faitPar": "Photo changed by {par} on {le}."
+          },
+          "langue": {
+            "corriger": "Correct the teaching language",
+            "titre": "Correct the teaching language",
+            "phrase": "The teaching language counts for placement in a class. The family is told in the app.",
+            "choix": "New teaching language",
+            "aucune": "Choose a language.",
+            "lectureEchec": "The teaching languages could not be read. Close, then try again.",
+            "action": "Save the language",
+            "fait": "The teaching language is corrected.",
+            "faitPar": "Teaching language corrected by {par} on {le}."
+          },
+          "etape": {
+            "definir": "Set the stage",
+            "titre": "Set the student's stage",
+            "phrase": "The stage is chosen from the published programme. The stage's deadline counts from today.",
+            "choix": "Stage",
+            "aucune": "Choose a stage.",
+            "programmeVide": "No programme is published: no stage can be chosen.",
+            "lectureEchec": "The programme stages could not be read. Close, then try again.",
+            "action": "Save the stage",
+            "fait": "The stage is saved.",
+            "faitPar": "Stage set by {par} on {le}."
+          }
+        },
         "notes": {
           "titre": "Internal notes",
           "intro": "Read by the management only, erased with the account.",
@@ -20975,7 +21036,23 @@
           "retirerPhrase": "The note will no longer appear in the list. It stays in the action log.",
           "retiree": "The note is removed.",
           "erreur": "The notes could not be read. Reload the page, then try again.",
-          "erreurPlus": "The rest of the notes could not be read. Try again."
+          "erreurPlus": "The rest of the notes could not be read. Try again.",
+          "note": "A note",
+          "contact": "A contact outside the app",
+          "canal": "How",
+          "canaux": {
+            "appel": "Call",
+            "whatsapp": "WhatsApp",
+            "courriel": "Email",
+            "rencontre": "Meeting",
+            "autre": "Other"
+          },
+          "canalManque": "Choose how the contact happened.",
+          "quand": "The contact happened on {date}.",
+          "jour": "Day of the contact",
+          "ajouterContact": "Write down the contact",
+          "contactNote": "The contact is written down.",
+          "contactLigne": "{canal}, on {le}"
         }
       }
     },

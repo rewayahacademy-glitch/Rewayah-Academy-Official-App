@@ -76,6 +76,7 @@ import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../admin_admissions/ligne_whatsapp_direction.dart';
 import '../admin_regroupements/apercu_vitrine_feuille.dart';
 import '../foyer/photo_eleve.dart';
 import '../parcours_offres/libelles_parcours.dart' show libelleNiveau;
@@ -513,13 +514,18 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
               key: const ValueKey<String>('cy-detail-contact-reserve'),
               style: _muet(context),
             )
-          else if (tit?.courriel == null && tit?.whatsapp == null)
+          else if (tit?.courriel == null && tit?.id == null)
             Text(k.contactAucun, style: _muet(context))
           else ...<Widget>[
             if (tit?.courriel case final String c)
               LigneCleValeur(cle: k.courriel, valeur: enTeteArabe(c)),
-            if (tit?.whatsapp case final String w)
-              LigneCleValeur(cle: k.whatsapp, valeur: enTeteArabe(w)),
+            // LOT 5A (lignes 41 et 42) : le composant WhatsApp unique, avec
+            // ses gestes, numero connu ou non.
+            if (tit?.id case final String id)
+              LigneWhatsappDirection(
+                cible: (candidatureId: null, profilId: id),
+                retrait: false,
+              ),
           ],
           if (d.dossierFamille case final String id) ...<Widget>[
             Ecart.vSm,

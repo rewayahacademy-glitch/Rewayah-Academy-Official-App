@@ -4962,6 +4962,57 @@ class Traductions$whatsapp$fr {
 
 	/// fr: 'Aucun numéro WhatsApp donné.'
 	String get absent => 'Aucun numéro WhatsApp donné.';
+
+	/// fr: 'Demander le numéro'
+	String get demander => 'Demander le numéro';
+
+	/// fr: 'Ajouter le numéro'
+	String get ajouter => 'Ajouter le numéro';
+
+	/// fr: 'Corriger le numéro'
+	String get corriger => 'Corriger le numéro';
+
+	/// fr: 'Numéro demandé par {par}, le {le}.'
+	String demandePar({required Object par, required Object le}) => 'Numéro demandé par ${par}, le ${le}.';
+
+	/// fr: 'Numéro demandé le {le}.'
+	String demandeParInconnu({required Object le}) => 'Numéro demandé le ${le}.';
+
+	/// fr: 'Une seule demande par jour : la prochaine sera possible demain.'
+	String get redemanderDemain => 'Une seule demande par jour : la prochaine sera possible demain.';
+
+	/// fr: 'Numéro ajouté par {par}, le {le}.'
+	String ajoutePar({required Object par, required Object le}) => 'Numéro ajouté par ${par}, le ${le}.';
+
+	/// fr: 'Numéro donné par la famille, le {le}.'
+	String donneParFamille({required Object le}) => 'Numéro donné par la famille, le ${le}.';
+
+	/// fr: 'Aucun numéro ne peut être demandé ni ajouté ici : cette personne n'a pas de demande d'admission, où le numéro serait rangé.'
+	String get raisonSansDemande => 'Aucun numéro ne peut être demandé ni ajouté ici : cette personne n\'a pas de demande d\'admission, où le numéro serait rangé.';
+
+	/// fr: 'Aucun numéro ne peut être demandé ni ajouté ici : la personne qui a fait la demande d'admission n'a pas encore de compte famille.'
+	String get raisonSansFamille => 'Aucun numéro ne peut être demandé ni ajouté ici : la personne qui a fait la demande d\'admission n\'a pas encore de compte famille.';
+
+	/// fr: 'Numéro demandé : la famille a reçu une notification dans l'application.'
+	String get demandeFaite => 'Numéro demandé : la famille a reçu une notification dans l\'application.';
+
+	/// fr: 'Ajouter le numéro WhatsApp'
+	String get ajoutTitre => 'Ajouter le numéro WhatsApp';
+
+	/// fr: 'Corriger le numéro WhatsApp'
+	String get corrigerTitre => 'Corriger le numéro WhatsApp';
+
+	/// fr: 'Le numéro est rangé sur la demande d'admission de la famille. La famille est prévenue dans l'application, sans courriel.'
+	String get ajoutPhrase => 'Le numéro est rangé sur la demande d\'admission de la famille. La famille est prévenue dans l\'application, sans courriel.';
+
+	/// fr: 'Enregistrer le numéro'
+	String get ajoutAction => 'Enregistrer le numéro';
+
+	/// fr: 'Le numéro est enregistré.'
+	String get ajoutFait => 'Le numéro est enregistré.';
+
+	/// fr: 'La direction vous a demandé votre numéro le {le}.'
+	String accueilDemande({required Object le}) => 'La direction vous a demandé votre numéro le ${le}.';
 }
 
 // Path: ge
@@ -19558,6 +19609,9 @@ class Traductions$notifications$evenements$fr {
 
 	/// fr: 'Une personne a refusé votre invitation à l'équipe.'
 	String get invitationEquipeRefusee => 'Une personne a refusé votre invitation à l\'équipe.';
+
+	/// fr: 'La direction vous demande votre numéro WhatsApp. Ajoutez-le depuis votre accueil.'
+	String get whatsappDemande => 'La direction vous demande votre numéro WhatsApp. Ajoutez-le depuis votre accueil.';
 }
 
 // Path: notifications.filtres
@@ -31797,6 +31851,24 @@ class Traductions$ge$codes$fr {
 
 	/// fr: 'Cette classe n'attend plus d'enseignant, ou elle n'est plus ouverte : rechargez la page pour voir son état.'
 	String get classe_indisponible => 'Cette classe n\'attend plus d\'enseignant, ou elle n\'est plus ouverte : rechargez la page pour voir son état.';
+
+	/// fr: 'Le numéro a déjà été demandé aujourd'hui, par {par} : une nouvelle demande sera possible demain.'
+	String deja_demande_aujourdhui({required Object par}) => 'Le numéro a déjà été demandé aujourd\'hui, par ${par} : une nouvelle demande sera possible demain.';
+
+	/// fr: 'Cette étape n'est pas dans le programme publié : choisissez une étape de la liste.'
+	String get etape_hors_programme => 'Cette étape n\'est pas dans le programme publié : choisissez une étape de la liste.';
+
+	/// fr: 'Le numéro de cette famille est déjà connu : rien n'a été demandé.'
+	String get numero_deja_connu => 'Le numéro de cette famille est déjà connu : rien n\'a été demandé.';
+
+	/// fr: 'Ce numéro ne se lit pas : choisissez le pays, puis écrivez le numéro sans l'indicatif.'
+	String get numero_illisible => 'Ce numéro ne se lit pas : choisissez le pays, puis écrivez le numéro sans l\'indicatif.';
+
+	/// fr: 'Cette personne n'a pas de demande d'admission : le numéro n'a pas de place où être rangé.'
+	String get sans_demande_admission => 'Cette personne n\'a pas de demande d\'admission : le numéro n\'a pas de place où être rangé.';
+
+	/// fr: 'La personne qui a fait la demande d'admission n'a pas encore de compte famille : elle ne peut pas être prévenue.'
+	String get sans_famille => 'La personne qui a fait la demande d\'admission n\'a pas encore de compte famille : elle ne peut pas être prévenue.';
 }
 
 // Path: ge.barre
@@ -59752,6 +59824,7 @@ class Traductions$ge$eleves$dossier$fr {
 	late final Traductions$ge$eleves$dossier$journal$fr journal = Traductions$ge$eleves$dossier$journal$fr.internal(_root);
 	late final Traductions$ge$eleves$dossier$ecrire$fr ecrire = Traductions$ge$eleves$dossier$ecrire$fr.internal(_root);
 	late final Traductions$ge$eleves$dossier$raisons$fr raisons = Traductions$ge$eleves$dossier$raisons$fr.internal(_root);
+	late final Traductions$ge$eleves$dossier$corrections$fr corrections = Traductions$ge$eleves$dossier$corrections$fr.internal(_root);
 	late final Traductions$ge$eleves$dossier$notes$fr notes = Traductions$ge$eleves$dossier$notes$fr.internal(_root);
 }
 
@@ -69109,6 +69182,18 @@ class Traductions$ge$eleves$dossier$raisons$fr {
 	String get fratrieEnseignantInconnu => 'Enseignant de la fratrie inconnu';
 }
 
+// Path: ge.eleves.dossier.corrections
+class Traductions$ge$eleves$dossier$corrections$fr {
+	Traductions$ge$eleves$dossier$corrections$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$ge$eleves$dossier$corrections$photo$fr photo = Traductions$ge$eleves$dossier$corrections$photo$fr.internal(_root);
+	late final Traductions$ge$eleves$dossier$corrections$langue$fr langue = Traductions$ge$eleves$dossier$corrections$langue$fr.internal(_root);
+	late final Traductions$ge$eleves$dossier$corrections$etape$fr etape = Traductions$ge$eleves$dossier$corrections$etape$fr.internal(_root);
+}
+
 // Path: ge.eleves.dossier.notes
 class Traductions$ge$eleves$dossier$notes$fr {
 	Traductions$ge$eleves$dossier$notes$fr.internal(this._root);
@@ -69161,6 +69246,35 @@ class Traductions$ge$eleves$dossier$notes$fr {
 
 	/// fr: 'La suite des notes n'a pas pu être lue. Réessayez.'
 	String get erreurPlus => 'La suite des notes n\'a pas pu être lue. Réessayez.';
+
+	/// fr: 'Une note'
+	String get note => 'Une note';
+
+	/// fr: 'Un contact hors de l'application'
+	String get contact => 'Un contact hors de l\'application';
+
+	/// fr: 'Comment'
+	String get canal => 'Comment';
+
+	late final Traductions$ge$eleves$dossier$notes$canaux$fr canaux = Traductions$ge$eleves$dossier$notes$canaux$fr.internal(_root);
+
+	/// fr: 'Choisissez comment le contact a eu lieu.'
+	String get canalManque => 'Choisissez comment le contact a eu lieu.';
+
+	/// fr: 'Le contact a eu lieu le {date}.'
+	String quand({required Object date}) => 'Le contact a eu lieu le ${date}.';
+
+	/// fr: 'Jour du contact'
+	String get jour => 'Jour du contact';
+
+	/// fr: 'Noter le contact'
+	String get ajouterContact => 'Noter le contact';
+
+	/// fr: 'Le contact est noté.'
+	String get contactNote => 'Le contact est noté.';
+
+	/// fr: '{canal}, le {le}'
+	String contactLigne({required Object canal, required Object le}) => '${canal}, le ${le}';
 }
 
 // Path: ge.comptes.gestes.k1
@@ -70658,6 +70772,144 @@ class Traductions$ge$eleves$dossier$journal$gestes$fr {
 
 	/// fr: 'Autre geste'
 	String get autre => 'Autre geste';
+}
+
+// Path: ge.eleves.dossier.corrections.photo
+class Traductions$ge$eleves$dossier$corrections$photo$fr {
+	Traductions$ge$eleves$dossier$corrections$photo$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Changer la photo'
+	String get changer => 'Changer la photo';
+
+	/// fr: 'Changer la photo de l'élève'
+	String get titre => 'Changer la photo de l\'élève';
+
+	/// fr: 'La nouvelle photo remplace l'ancienne partout : dossier, listes, famille. La famille est prévenue dans l'application.'
+	String get phrase => 'La nouvelle photo remplace l\'ancienne partout : dossier, listes, famille. La famille est prévenue dans l\'application.';
+
+	/// fr: 'Choisir une photo'
+	String get choisir => 'Choisir une photo';
+
+	/// fr: 'Une photo est choisie.'
+	String get choisie => 'Une photo est choisie.';
+
+	/// fr: 'Choisissez d'abord une photo.'
+	String get aucune => 'Choisissez d\'abord une photo.';
+
+	/// fr: 'Le dépôt de la photo a échoué ; rien n'a changé sur le dossier. Réessayez.'
+	String get envoiEchec => 'Le dépôt de la photo a échoué ; rien n\'a changé sur le dossier. Réessayez.';
+
+	/// fr: 'Enregistrer la photo'
+	String get action => 'Enregistrer la photo';
+
+	/// fr: 'La photo est changée.'
+	String get fait => 'La photo est changée.';
+
+	/// fr: 'Photo changée par {par}, le {le}.'
+	String faitPar({required Object par, required Object le}) => 'Photo changée par ${par}, le ${le}.';
+}
+
+// Path: ge.eleves.dossier.corrections.langue
+class Traductions$ge$eleves$dossier$corrections$langue$fr {
+	Traductions$ge$eleves$dossier$corrections$langue$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Corriger la langue de cours'
+	String get corriger => 'Corriger la langue de cours';
+
+	/// fr: 'Corriger la langue de cours'
+	String get titre => 'Corriger la langue de cours';
+
+	/// fr: 'La langue de cours compte pour le placement dans une classe. La famille est prévenue dans l'application.'
+	String get phrase => 'La langue de cours compte pour le placement dans une classe. La famille est prévenue dans l\'application.';
+
+	/// fr: 'Nouvelle langue de cours'
+	String get choix => 'Nouvelle langue de cours';
+
+	/// fr: 'Choisissez une langue.'
+	String get aucune => 'Choisissez une langue.';
+
+	/// fr: 'Les langues de cours n'ont pas pu être lues. Fermez, puis réessayez.'
+	String get lectureEchec => 'Les langues de cours n\'ont pas pu être lues. Fermez, puis réessayez.';
+
+	/// fr: 'Enregistrer la langue'
+	String get action => 'Enregistrer la langue';
+
+	/// fr: 'La langue de cours est corrigée.'
+	String get fait => 'La langue de cours est corrigée.';
+
+	/// fr: 'Langue de cours corrigée par {par}, le {le}.'
+	String faitPar({required Object par, required Object le}) => 'Langue de cours corrigée par ${par}, le ${le}.';
+}
+
+// Path: ge.eleves.dossier.corrections.etape
+class Traductions$ge$eleves$dossier$corrections$etape$fr {
+	Traductions$ge$eleves$dossier$corrections$etape$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Définir l'étape'
+	String get definir => 'Définir l\'étape';
+
+	/// fr: 'Définir l'étape de l'élève'
+	String get titre => 'Définir l\'étape de l\'élève';
+
+	/// fr: 'L'étape se choisit dans le programme publié. La date limite de l'étape compte à partir d'aujourd'hui.'
+	String get phrase => 'L\'étape se choisit dans le programme publié. La date limite de l\'étape compte à partir d\'aujourd\'hui.';
+
+	/// fr: 'Étape'
+	String get choix => 'Étape';
+
+	/// fr: 'Choisissez une étape.'
+	String get aucune => 'Choisissez une étape.';
+
+	/// fr: 'Aucun programme n'est publié : aucune étape ne peut être choisie.'
+	String get programmeVide => 'Aucun programme n\'est publié : aucune étape ne peut être choisie.';
+
+	/// fr: 'Les étapes du programme n'ont pas pu être lues. Fermez, puis réessayez.'
+	String get lectureEchec => 'Les étapes du programme n\'ont pas pu être lues. Fermez, puis réessayez.';
+
+	/// fr: 'Enregistrer l'étape'
+	String get action => 'Enregistrer l\'étape';
+
+	/// fr: 'L'étape est enregistrée.'
+	String get fait => 'L\'étape est enregistrée.';
+
+	/// fr: 'Étape définie par {par}, le {le}.'
+	String faitPar({required Object par, required Object le}) => 'Étape définie par ${par}, le ${le}.';
+}
+
+// Path: ge.eleves.dossier.notes.canaux
+class Traductions$ge$eleves$dossier$notes$canaux$fr {
+	Traductions$ge$eleves$dossier$notes$canaux$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Appel'
+	String get appel => 'Appel';
+
+	/// fr: 'WhatsApp'
+	String get whatsapp => 'WhatsApp';
+
+	/// fr: 'Courriel'
+	String get courriel => 'Courriel';
+
+	/// fr: 'Rencontre'
+	String get rencontre => 'Rencontre';
+
+	/// fr: 'Autre'
+	String get autre => 'Autre';
 }
 
 // Path: recrutement.parcours.q.niveauMemorisationDeclare.options.aucune
@@ -80758,6 +81010,7 @@ extension on Traductions {
 			'notifications.evenements.invitationEquipe' => 'La direction vous invite à rejoindre son équipe.',
 			'notifications.evenements.invitationEquipeAcceptee' => 'Une personne a accepté votre invitation à l\'équipe.',
 			'notifications.evenements.invitationEquipeRefusee' => 'Une personne a refusé votre invitation à l\'équipe.',
+			'notifications.evenements.whatsappDemande' => 'La direction vous demande votre numéro WhatsApp. Ajoutez-le depuis votre accueil.',
 			'notifications.filtres.libelle' => 'Filtrer les notifications',
 			'notifications.filtres.toutes' => 'Toutes',
 			'notifications.filtres.nonLues' => 'Non lues',
@@ -80828,9 +81081,9 @@ extension on Traductions {
 			'eleve.accueil.avec' => ({required Object prenom}) => 'Avec ${prenom}',
 			'eleve.accueil.dansMinutes' => ({required Object minutes}) => 'Dans ${minutes} min',
 			'eleve.accueil.dansHeures' => ({required Object heures, required Object minutes}) => 'Dans ${heures} h ${minutes}',
-			'eleve.accueil.demainA' => ({required Object heure}) => 'Demain à ${heure}',
 			_ => null,
 		} ?? switch (path) {
+			'eleve.accueil.demainA' => ({required Object heure}) => 'Demain à ${heure}',
 			'eleve.accueil.dansJours' => ({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours, one: 'Dans ${jours} jour', other: 'Dans ${jours} jours', ), 
 			'eleve.accueil.imminent' => 'C\'est presque l\'heure',
 			'eleve.accueil.aucunCours' => 'Pas de cours aujourd\'hui',
@@ -81342,9 +81595,9 @@ extension on Traductions {
 			'enseignant.journee.voirCreneaux' => 'Voir mes créneaux',
 			'enseignant.journee.erreur' => 'La journée n\'a pas pu être lue en entier. Réessayez dans un instant.',
 			'enseignant.journee.coursIndividuel' => 'Cours individuel',
-			'enseignant.journee.effectifUn' => '1 élève',
 			_ => null,
 		} ?? switch (path) {
+			'enseignant.journee.effectifUn' => '1 élève',
 			'enseignant.journee.preflightOk' => 'Micro prêt',
 			'enseignant.journee.preflightBloque' => 'Le micro est bloqué par votre navigateur. Autorisez-le pour lancer le cours.',
 			'enseignant.journee.preflightSansMicro' => 'Aucun micro n\'est détecté. Branchez-en un pour lancer le cours.',
@@ -81856,9 +82109,9 @@ extension on Traductions {
 			'enseignant.revenus.remplacementsReportes' => ({required Object montant}) => 'Compris dans ce total, gains de remplacement gardés les mois précédents : ${montant}.',
 			'enseignant.revenus.partielleCourte' => '4. Une présence courte compte absente',
 			'enseignant.revenus.partielleCourteDetail' => ({required Object minutes}) => 'Un élève connecté moins de ${minutes} minutes compte absent : moitié si son mois est payé, rien sinon.',
-			'enseignant.revenus.classeVide' => '5. Une classe où personne ne vient',
 			_ => null,
 		} ?? switch (path) {
+			'enseignant.revenus.classeVide' => '5. Une classe où personne ne vient',
 			'enseignant.revenus.classeVideDetail' => ({required Object minutes}) => 'La séance est due seulement si vous étiez dans la salle à l\'heure et y êtes resté au moins ${minutes} minutes. Elle ne compte alors que pour les élèves dont le mois est payé, à moitié.',
 			'enseignant.revenus.partielle' => '4. Une présence en partie compte',
 			'enseignant.revenus.partielleDetail' => 'Un élève présent pendant une partie de la séance est payé comme un élève présent.',
@@ -82370,9 +82623,9 @@ extension on Traductions {
 			'tc.coran.navigation.onglets.juz' => 'Juz',
 			'tc.coran.navigation.onglets.marquePages' => 'Signets',
 			'tc.coran.sommaire.titre' => 'Sourates',
-			'tc.coran.sommaire.detail' => ({required Object versets, required Object page}) => '${versets} versets · page ${page}',
 			_ => null,
 		} ?? switch (path) {
+			'tc.coran.sommaire.detail' => ({required Object versets, required Object page}) => '${versets} versets · page ${page}',
 			'tc.coran.sommaire.allerA' => ({required Object sourate, required Object page}) => 'Aller à la sourate ${sourate}, page ${page}',
 			'tc.coran.sommaire.indisponible' => 'La liste des sourates n\'a pas pu être lue',
 			'tc.coran.sommaire.indisponibleDetail' => 'La connexion a peut-être été coupée.',
@@ -82884,9 +83137,9 @@ extension on Traductions {
 			'adulte.recharge.resultat.total' => 'Montant total',
 			'adulte.recharge.resultat.repartition' => 'Répartition par profil',
 			'adulte.recharge.resultat.nouveauSolde' => ({required Object montant}) => 'Nouveau solde : ${montant}',
-			'adulte.recharge.resultat.soldesTitre' => 'Soldes mis à jour',
 			_ => null,
 		} ?? switch (path) {
+			'adulte.recharge.resultat.soldesTitre' => 'Soldes mis à jour',
 			'adulte.recharge.resultat.soldesPhrase' => 'Les nouveaux soldes sont disponibles pour chaque profil concerné.',
 			'adulte.recharge.resultat.retourSoldes' => 'Retour aux soldes',
 			'adulte.recharge.resultat.echecTitre' => 'Le paiement a échoué',
@@ -83398,9 +83651,9 @@ extension on Traductions {
 			'suiviDemandes.close.motif.offreRetiree' => 'L\'académie a retiré ce créneau de ses offres.',
 			'suiviDemandes.close.motif.classeNonConstituee' => 'La classe de ce créneau n\'a pas pu être constituée.',
 			'suiviDemandes.close.motif.refusDirection' => 'La direction n\'a pas pu retenir cette demande.',
-			'suiviDemandes.close.motif.dejaEnClasse' => ({required Object prenom}) => '${prenom} a déjà une place en classe : cette demande n\'est plus nécessaire.',
 			_ => null,
 		} ?? switch (path) {
+			'suiviDemandes.close.motif.dejaEnClasse' => ({required Object prenom}) => '${prenom} a déjà une place en classe : cette demande n\'est plus nécessaire.',
 			'suiviDemandes.close.motif.inconnu' => 'Cette demande est close.',
 			'suiviDemandes.close.suite' => 'Vous pouvez choisir un autre créneau parmi ceux proposés.',
 			'suiviDemandes.close.suiteSansChoix' => 'Aucun autre créneau n\'est proposé pour le moment. Revenez sur cette page plus tard.',
@@ -83912,9 +84165,9 @@ extension on Traductions {
 			'com.messages.demo.f.adamDevoir' => 'Voici le devoir de la semaine prochaine.',
 			'com.messages.demo.f.dossierManque' => 'Il manque l\'attestation de niveau d\'Adam pour finaliser son inscription. Pouvez-vous la déposer dans son dossier ?',
 			'com.messages.demo.f.missionRetard' => 'La séance a commencé avec huit minutes de retard. Le compte rendu est déposé.',
-			'com.messages.demo.f.missionSuite' => 'Merci, nous en parlons avec l\'enseignante cette semaine.',
 			_ => null,
 		} ?? switch (path) {
+			'com.messages.demo.f.missionSuite' => 'Merci, nous en parlons avec l\'enseignante cette semaine.',
 			'com.messages.demo.f.yasmineMerci' => 'Merci beaucoup pour ces explications.',
 			'com.messages.demo.f.affectation' => 'Votre classe An-Nour passe au mardi 18 h à partir du mois prochain. Merci de confirmer.',
 			'com.messages.demo.f.khadijaRevision' => 'Pensez à réviser la sourate Al-Mulk pour jeudi.',
@@ -84426,9 +84679,9 @@ extension on Traductions {
 			'com.annonces.publieur.nature.toutes' => 'Toute l\'académie la reçoit. Réservez-la à ce qui concerne tout le monde.',
 			'com.annonces.publieur.quand.maintenant' => 'Dès la confirmation',
 			'com.annonces.publieur.quand.maintenantDetail' => 'L\'annonce part dès que la publication est confirmée.',
-			'com.annonces.publieur.quand.creneau' => ({required Object date, required Object heure}) => 'Le ${date} à ${heure}',
 			_ => null,
 		} ?? switch (path) {
+			'com.annonces.publieur.quand.creneau' => ({required Object date, required Object heure}) => 'Le ${date} à ${heure}',
 			'com.annonces.publieur.quand.creneauDetail' => 'L\'annonce attend cette date. Vous la retrouvez dans les annonces planifiées.',
 			'com.annonces.publieur.apercu.a' => ({required Object cible}) => 'À : ${cible}',
 			'com.annonces.publieur.apercu.diffusionMaintenant' => 'Diffusion : dès la confirmation',
@@ -84940,9 +85193,9 @@ extension on Traductions {
 			'comptable.paiements.detail.methode' => 'Méthode de paiement',
 			'comptable.paiements.detail.informations' => 'Informations',
 			'comptable.paiements.detail.type' => 'Type',
-			'comptable.paiements.detail.periode' => 'Période / objet',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.paiements.detail.periode' => 'Période / objet',
 			'comptable.paiements.detail.echeance' => 'Échéance',
 			'comptable.paiements.detail.prestataire' => 'Prestataire prévu',
 			'comptable.paiements.detail.preuve' => 'Preuve',
@@ -85454,9 +85707,9 @@ extension on Traductions {
 			'comptable.validation.decisionRefusee' => 'Votre décision est enregistrée : la demande est refusée, avec son motif.',
 			'comptable.validation.refusTitre' => 'Décision non enregistrée',
 			'comptable.validation.refusDemandeur' => 'Vous avez fait cette demande : une autre personne habilitée doit la décider. Rien n\'a changé.',
-			'comptable.validation.refusMotif' => 'Un refus demande un motif. Choisissez-en un, puis confirmez.',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.validation.refusMotif' => 'Un refus demande un motif. Choisissez-en un, puis confirmez.',
 			'comptable.validation.refusDejaDecidee' => 'Cette demande a déjà été décidée. Relisez la liste.',
 			'comptable.validation.inconnuTitre' => 'Décision non confirmée',
 			'comptable.validation.inconnuPhrase' => 'Nous ne savons pas si votre décision a été enregistrée. Relisez la liste avant de décider à nouveau.',
@@ -85968,9 +86221,9 @@ extension on Traductions {
 			'juridique.enfants.s3.blocs.0' => 'Les enseignants signent un contrat et une politique de contrôle. Leur pièce d\'identité est gardée dans un espace privé, séparé des photos visibles en classe.',
 			'juridique.enfants.s4.titre' => '4. Les informations de l\'enfant',
 			'juridique.enfants.s4.blocs.0' => 'Les informations d\'un enfant ne sont ni publiques ni visibles des autres familles.',
-			'juridique.enfants.s4.blocs.1' => 'Le code personnel de l\'élève reste sur son appareil.',
 			_ => null,
 		} ?? switch (path) {
+			'juridique.enfants.s4.blocs.1' => 'Le code personnel de l\'élève reste sur son appareil.',
 			'juridique.enfants.s4.blocs.2' => 'Voir aussi le texte Confidentialité.',
 			'juridique.enfants.s5.titre' => '5. Faire part d\'une inquiétude',
 			'juridique.enfants.s5.blocs.0' => 'Si une chose vous inquiète, écrivez-nous. Dites ce que vous avez vu, quand, et dans quelle Classe.',
@@ -86482,9 +86735,9 @@ extension on Traductions {
 			'cahierC3.pretBilan' => 'Prêt pour le petit bilan',
 			'cahierC3.pretBilanDetail' => 'L\'administration planifie le petit bilan ; rien n\'est automatique.',
 			'cahierSourates.titre' => 'Sourates récitées',
-			'cahierSourates.aide' => 'Cochez une sourate seulement si cet élève l\'a récitée de mémoire, sans erreur de mot. Une sourate cochée est validée.',
 			_ => null,
 		} ?? switch (path) {
+			'cahierSourates.aide' => 'Cochez une sourate seulement si cet élève l\'a récitée de mémoire, sans erreur de mot. Une sourate cochée est validée.',
 			'cahierSourates.dejaValidees' => ({required Object n, required Object total}) => 'Sourates des bases déjà validées : ${n} sur ${total}',
 			'cahierSourates.toutes' => 'Toutes les sourates des bases sont validées.',
 			'cahierSourates.retirerTitre' => 'Cochée par erreur ?',
@@ -86996,9 +87249,9 @@ extension on Traductions {
 			'apprendre.programme.sansEtape' => 'Votre programme ne s\'affiche pas encore : aucune étape n\'est publiée pour vous. Elle apparaîtra ici, avec son parcours et ses objectifs, dès que la direction aura placé votre classe. Pour en savoir plus, contactez la direction.',
 			'apprendre.programme.titreProgramme' => 'Le programme de l\'académie',
 			'apprendre.programme.votrePlace' => 'Votre place dans le programme sera indiquée par votre enseignant.',
-			'apprendre.programme.datesEcole' => 'Dates de l\'académie',
 			_ => null,
 		} ?? switch (path) {
+			'apprendre.programme.datesEcole' => 'Dates de l\'académie',
 			'apprendre.programme.datesEcoleVide' => 'Les dates de l\'académie seront affichées ici',
 			'apprendre.programme.genre.evaluation' => 'Évaluation',
 			'apprendre.programme.genre.fermeture' => 'Fermeture de l\'académie',
@@ -87510,9 +87763,9 @@ extension on Traductions {
 			'onboarding.memorise.unACinq' => 'Un à cinq juz',
 			'onboarding.memorise.plusDeCinq' => 'Plus de cinq juz',
 			'onboarding.memorise.tout' => 'Tout le Coran',
-			'onboarding.memorise.reponseTout' => 'Mâ châ’ Allah. La direction vous recevra pour une vérification.',
 			_ => null,
 		} ?? switch (path) {
+			'onboarding.memorise.reponseTout' => 'Mâ châ’ Allah. La direction vous recevra pour une vérification.',
 			'onboarding.memorise.reponse' => 'Mâ châ’ Allah. Quelques détails, si vous les connaissez.',
 			'onboarding.detail.ditJuz' => 'Quels juz, si vous les connaissez ? Vous pouvez passer.',
 			'onboarding.detail.ditSourates' => 'Lesquelles ? Touchez celles que vous connaissez. Vous pouvez passer.',
@@ -87726,6 +87979,23 @@ extension on Traductions {
 			'whatsapp.ouvrir' => 'Ouvrir WhatsApp',
 			'whatsapp.illisible' => 'Le numéro n\'a pas pu être lu. Rechargez la page.',
 			'whatsapp.absent' => 'Aucun numéro WhatsApp donné.',
+			'whatsapp.demander' => 'Demander le numéro',
+			'whatsapp.ajouter' => 'Ajouter le numéro',
+			'whatsapp.corriger' => 'Corriger le numéro',
+			'whatsapp.demandePar' => ({required Object par, required Object le}) => 'Numéro demandé par ${par}, le ${le}.',
+			'whatsapp.demandeParInconnu' => ({required Object le}) => 'Numéro demandé le ${le}.',
+			'whatsapp.redemanderDemain' => 'Une seule demande par jour : la prochaine sera possible demain.',
+			'whatsapp.ajoutePar' => ({required Object par, required Object le}) => 'Numéro ajouté par ${par}, le ${le}.',
+			'whatsapp.donneParFamille' => ({required Object le}) => 'Numéro donné par la famille, le ${le}.',
+			'whatsapp.raisonSansDemande' => 'Aucun numéro ne peut être demandé ni ajouté ici : cette personne n\'a pas de demande d\'admission, où le numéro serait rangé.',
+			'whatsapp.raisonSansFamille' => 'Aucun numéro ne peut être demandé ni ajouté ici : la personne qui a fait la demande d\'admission n\'a pas encore de compte famille.',
+			'whatsapp.demandeFaite' => 'Numéro demandé : la famille a reçu une notification dans l\'application.',
+			'whatsapp.ajoutTitre' => 'Ajouter le numéro WhatsApp',
+			'whatsapp.corrigerTitre' => 'Corriger le numéro WhatsApp',
+			'whatsapp.ajoutPhrase' => 'Le numéro est rangé sur la demande d\'admission de la famille. La famille est prévenue dans l\'application, sans courriel.',
+			'whatsapp.ajoutAction' => 'Enregistrer le numéro',
+			'whatsapp.ajoutFait' => 'Le numéro est enregistré.',
+			'whatsapp.accueilDemande' => ({required Object le}) => 'La direction vous a demandé votre numéro le ${le}.',
 			'ge.vitrine.file.titre' => 'Classes choisies par les familles',
 			'ge.vitrine.file.intro' => 'Chaque ligne est un élève dont la famille a choisi une classe dans la vitrine. Placer l\'élève d\'un clic le met dans cette classe ; le serveur refuse si la classe ne peut plus le recevoir.',
 			'ge.vitrine.file.erreur' => 'La liste des classes choisies n\'a pas pu être lue. Rien n\'est placé. Réessayez dans un instant.',
@@ -88007,6 +88277,8 @@ extension on Traductions {
 			'ge.equipe.capacites.rubriques.eleves.pause.titre' => 'Accorder une pause',
 			'ge.equipe.capacites.rubriques.eleves.pause.aide' => 'Accorder ou terminer la pause d\'un élève.',
 			'ge.equipe.capacites.rubriques.eleves.suspendre.titre' => 'Suspendre un élève',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.eleves.suspendre.aide' => 'Suspendre par décision de la direction.',
 			'ge.equipe.capacites.rubriques.eleves.radier.titre' => 'Radier un élève',
 			'ge.equipe.capacites.rubriques.eleves.radier.aide' => 'Radier un élève, ou le réinscrire.',
@@ -88025,8 +88297,6 @@ extension on Traductions {
 			'ge.equipe.capacites.rubriques.evaluation.organiser.titre' => 'Organiser une évaluation',
 			'ge.equipe.capacites.rubriques.evaluation.organiser.aide' => 'Créer une classe d\'évaluation, y placer des élèves, désigner les évaluateurs.',
 			'ge.equipe.capacites.rubriques.evaluation.evaluer.titre' => 'Évaluer un élève',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.evaluation.evaluer.aide' => 'Écrire le résultat d\'une évaluation.',
 			'ge.equipe.capacites.rubriques.evaluation.publier.titre' => 'Publier un résultat',
 			'ge.equipe.capacites.rubriques.evaluation.publier.aide' => 'Le rendre visible de la famille.',
@@ -88297,6 +88567,12 @@ extension on Traductions {
 			'ge.codes.enseignant_incompatible' => 'Cet enseignant ne peut pas prendre cette classe (genre de la classe, public, ou compte qui n\'est pas actif) : choisissez une autre personne dans la liste.',
 			'ge.codes.chevauchement' => 'Cette personne a déjà une classe ou une séance à cet horaire : choisissez une autre personne, ou changez l\'horaire de la classe.',
 			'ge.codes.classe_indisponible' => 'Cette classe n\'attend plus d\'enseignant, ou elle n\'est plus ouverte : rechargez la page pour voir son état.',
+			'ge.codes.deja_demande_aujourdhui' => ({required Object par}) => 'Le numéro a déjà été demandé aujourd\'hui, par ${par} : une nouvelle demande sera possible demain.',
+			'ge.codes.etape_hors_programme' => 'Cette étape n\'est pas dans le programme publié : choisissez une étape de la liste.',
+			'ge.codes.numero_deja_connu' => 'Le numéro de cette famille est déjà connu : rien n\'a été demandé.',
+			'ge.codes.numero_illisible' => 'Ce numéro ne se lit pas : choisissez le pays, puis écrivez le numéro sans l\'indicatif.',
+			'ge.codes.sans_demande_admission' => 'Cette personne n\'a pas de demande d\'admission : le numéro n\'a pas de place où être rangé.',
+			'ge.codes.sans_famille' => 'La personne qui a fait la demande d\'admission n\'a pas encore de compte famille : elle ne peut pas être prévenue.',
 			'ge.barre.aDecider' => 'À décider',
 			'ge.barre.aCompleter' => 'À compléter',
 			'ge.barre.interrompues' => 'Inscriptions interrompues',
@@ -88515,6 +88791,8 @@ extension on Traductions {
 			'ge.placement.aucuneClasse' => 'Aucune classe ne convient pour le moment.',
 			'ge.placement.aucuneClasseDetail' => 'Acceptez quand même : le moteur propose de nouveau dès qu\'une classe s\'ouvre.',
 			'ge.placement.erreurLecture' => 'Les classes conseillées ne se lisent pas pour le moment. Réessayez, ou acceptez sans placer.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.placement.photoManquante' => ({required Object prenom}) => '${prenom} n\'a pas de photo : la famille doit la déposer avant le placement.',
 			'ge.placement.confirmer' => 'Accepter et placer',
 			'ge.placement.confirmerPlacer' => 'Placer',
@@ -88539,8 +88817,6 @@ extension on Traductions {
 			'ge.moteurs.raisons.niveau_different' => 'Niveau éloigné',
 			'ge.moteurs.raisons.niveau_inconnu' => 'Le niveau n\'est pas connu',
 			'ge.moteurs.raisons.etape_identique' => 'Même étape du programme',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.age_proche' => 'Âges proches',
 			'ge.moteurs.raisons.age_different' => 'Âges éloignés',
 			'ge.moteurs.raisons.meme_langue' => 'Même langue de cours',
@@ -88907,6 +89183,35 @@ extension on Traductions {
 			'ge.eleves.dossier.raisons.autre' => 'Autre critère',
 			'ge.eleves.dossier.raisons.horaireSansRapport' => 'Horaire très différent de celui souhaité',
 			'ge.eleves.dossier.raisons.fratrieEnseignantInconnu' => 'Enseignant de la fratrie inconnu',
+			'ge.eleves.dossier.corrections.photo.changer' => 'Changer la photo',
+			'ge.eleves.dossier.corrections.photo.titre' => 'Changer la photo de l\'élève',
+			'ge.eleves.dossier.corrections.photo.phrase' => 'La nouvelle photo remplace l\'ancienne partout : dossier, listes, famille. La famille est prévenue dans l\'application.',
+			'ge.eleves.dossier.corrections.photo.choisir' => 'Choisir une photo',
+			'ge.eleves.dossier.corrections.photo.choisie' => 'Une photo est choisie.',
+			'ge.eleves.dossier.corrections.photo.aucune' => 'Choisissez d\'abord une photo.',
+			'ge.eleves.dossier.corrections.photo.envoiEchec' => 'Le dépôt de la photo a échoué ; rien n\'a changé sur le dossier. Réessayez.',
+			'ge.eleves.dossier.corrections.photo.action' => 'Enregistrer la photo',
+			'ge.eleves.dossier.corrections.photo.fait' => 'La photo est changée.',
+			'ge.eleves.dossier.corrections.photo.faitPar' => ({required Object par, required Object le}) => 'Photo changée par ${par}, le ${le}.',
+			'ge.eleves.dossier.corrections.langue.corriger' => 'Corriger la langue de cours',
+			'ge.eleves.dossier.corrections.langue.titre' => 'Corriger la langue de cours',
+			'ge.eleves.dossier.corrections.langue.phrase' => 'La langue de cours compte pour le placement dans une classe. La famille est prévenue dans l\'application.',
+			'ge.eleves.dossier.corrections.langue.choix' => 'Nouvelle langue de cours',
+			'ge.eleves.dossier.corrections.langue.aucune' => 'Choisissez une langue.',
+			'ge.eleves.dossier.corrections.langue.lectureEchec' => 'Les langues de cours n\'ont pas pu être lues. Fermez, puis réessayez.',
+			'ge.eleves.dossier.corrections.langue.action' => 'Enregistrer la langue',
+			'ge.eleves.dossier.corrections.langue.fait' => 'La langue de cours est corrigée.',
+			'ge.eleves.dossier.corrections.langue.faitPar' => ({required Object par, required Object le}) => 'Langue de cours corrigée par ${par}, le ${le}.',
+			'ge.eleves.dossier.corrections.etape.definir' => 'Définir l\'étape',
+			'ge.eleves.dossier.corrections.etape.titre' => 'Définir l\'étape de l\'élève',
+			'ge.eleves.dossier.corrections.etape.phrase' => 'L\'étape se choisit dans le programme publié. La date limite de l\'étape compte à partir d\'aujourd\'hui.',
+			'ge.eleves.dossier.corrections.etape.choix' => 'Étape',
+			'ge.eleves.dossier.corrections.etape.aucune' => 'Choisissez une étape.',
+			'ge.eleves.dossier.corrections.etape.programmeVide' => 'Aucun programme n\'est publié : aucune étape ne peut être choisie.',
+			'ge.eleves.dossier.corrections.etape.lectureEchec' => 'Les étapes du programme n\'ont pas pu être lues. Fermez, puis réessayez.',
+			'ge.eleves.dossier.corrections.etape.action' => 'Enregistrer l\'étape',
+			'ge.eleves.dossier.corrections.etape.fait' => 'L\'étape est enregistrée.',
+			'ge.eleves.dossier.corrections.etape.faitPar' => ({required Object par, required Object le}) => 'Étape définie par ${par}, le ${le}.',
 			'ge.eleves.dossier.notes.titre' => 'Notes internes',
 			'ge.eleves.dossier.notes.intro' => 'Lues par la direction seulement, effacées avec le compte.',
 			'ge.eleves.dossier.notes.consigne' => 'Jamais d\'information médicale.',
@@ -88922,6 +89227,20 @@ extension on Traductions {
 			'ge.eleves.dossier.notes.retiree' => 'La note est retirée.',
 			'ge.eleves.dossier.notes.erreur' => 'Les notes n\'ont pas pu être lues. Rechargez la page, puis réessayez.',
 			'ge.eleves.dossier.notes.erreurPlus' => 'La suite des notes n\'a pas pu être lue. Réessayez.',
+			'ge.eleves.dossier.notes.note' => 'Une note',
+			'ge.eleves.dossier.notes.contact' => 'Un contact hors de l\'application',
+			'ge.eleves.dossier.notes.canal' => 'Comment',
+			'ge.eleves.dossier.notes.canaux.appel' => 'Appel',
+			'ge.eleves.dossier.notes.canaux.whatsapp' => 'WhatsApp',
+			'ge.eleves.dossier.notes.canaux.courriel' => 'Courriel',
+			'ge.eleves.dossier.notes.canaux.rencontre' => 'Rencontre',
+			'ge.eleves.dossier.notes.canaux.autre' => 'Autre',
+			'ge.eleves.dossier.notes.canalManque' => 'Choisissez comment le contact a eu lieu.',
+			'ge.eleves.dossier.notes.quand' => ({required Object date}) => 'Le contact a eu lieu le ${date}.',
+			'ge.eleves.dossier.notes.jour' => 'Jour du contact',
+			'ge.eleves.dossier.notes.ajouterContact' => 'Noter le contact',
+			'ge.eleves.dossier.notes.contactNote' => 'Le contact est noté.',
+			'ge.eleves.dossier.notes.contactLigne' => ({required Object canal, required Object le}) => '${canal}, le ${le}',
 			'ge.comptes.menu' => 'Corriger le compte',
 			'ge.comptes.menuDe' => ({required Object nom}) => 'Corriger le compte : ${nom}',
 			'ge.comptes.gestes.k1.titre' => 'Changer cet élève en tuteur',
@@ -88986,6 +89305,8 @@ extension on Traductions {
 			'ge.comptes.champs.garderAide' => 'Le profil de la même personne qui reste. L\'autre est retiré.',
 			'ge.comptes.etapes.continuer' => 'Voir ce qui va changer',
 			'ge.comptes.etapes.apercuTitre' => 'Ce qui va changer',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.etapes.apercuChargement' => 'Calcul de ce qui va changer…',
 			'ge.comptes.etapes.apercuErreur' => 'L\'aperçu n\'a pas pu être calculé. Rien n\'a été changé. Réessayez dans un instant.',
 			'ge.comptes.etapes.blocageTitre' => 'Ce geste est impossible pour le moment',
@@ -89053,8 +89374,6 @@ extension on Traductions {
 			'ge.familles.etat.demandeEnvoyee' => 'Demande envoyée',
 			'ge.familles.etat.aCompleter' => 'À compléter',
 			'ge.familles.etat.active' => 'Active',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.etat.activeSignal' => 'Active avec un signal',
 			'ge.familles.etat.partie' => 'Partie',
 			'ge.familles.etat.refusee' => 'Refusée',
@@ -89500,6 +89819,8 @@ extension on Traductions {
 			'cy.dossier.phraseAttente' => ({required Object nb, required Object seuil, required Object ens}) => 'En attente d\'autres demandes : ${nb} sur ${seuil}, ${ens}.',
 			'cy.dossier.ouverture' => 'Pour ouvrir',
 			'cy.dossier.taille' => 'Taille de la classe',
+			_ => null,
+		} ?? switch (path) {
 			'cy.dossier.tailleValeur' => ({required Object nb, required Object taille}) => '${nb} sur ${taille} places',
 			'cy.dossier.manque' => 'Ce qui manque',
 			'cy.dossier.manqueEleves' => ({required num n, required Object nb, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il manque ${n} demande pour ouvrir la classe (${nb} sur ${seuil}).', other: 'Il manque ${n} demandes pour ouvrir la classe (${nb} sur ${seuil}).', ), 
@@ -89567,8 +89888,6 @@ extension on Traductions {
 			'cy.placer.motif' => 'Placement dans la classe choisie par la famille',
 			'cy.placer.fait' => 'Élève placé dans la classe choisie.',
 			'cy.motifRequis' => 'Écrivez une raison de 3 à 500 signes.',
-			_ => null,
-		} ?? switch (path) {
 			'cy.nonConfirme' => 'Le geste n\'est pas confirmé : il est possible qu\'il ne soit pas parvenu jusqu\'à Rewayah. Rechargez la liste et vérifiez la demande avant de recommencer.',
 			'cy.droitGeste' => 'Votre compte n\'a pas le droit de faire ce geste. Demandez-le à la direction.',
 			'cy.notifications.nouvellesDemandes' => ({required Object nb}) => '${nb} nouvelles demandes de créneaux à traiter.',

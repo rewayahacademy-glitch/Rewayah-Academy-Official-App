@@ -17,9 +17,26 @@ import '../../../core/widgets/action_principale.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/champ_etiquete.dart';
 
+/// LOT 5A (14/12/2026) : un geste arrete avant de partir au serveur (une
+/// photo pas encore choisie, une langue pas choisie) : la phrase dit quoi
+/// faire, rien n'a ete envoye.
+class RefusLocal implements Exception {
+  /// Cree le refus.
+  const RefusLocal(this.phrase);
+
+  /// Ce que la personne doit faire.
+  final String phrase;
+
+  @override
+  String toString() => 'RefusLocal($phrase)';
+}
+
 /// La phrase d'un echec de geste : refus du serveur (traduit), droit
-/// manquant, ou resultat non confirme.
+/// manquant, refus avant l'envoi, ou resultat non confirme.
 String messageDeRefus(Object erreur) {
+  if (erreur is RefusLocal) {
+    return erreur.phrase;
+  }
   if (erreur is GesteRefuse) {
     return phraseDuCode(t, erreur.code, erreur.params);
   }

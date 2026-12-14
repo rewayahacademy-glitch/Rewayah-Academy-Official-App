@@ -47,6 +47,7 @@ import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../admin_admissions/ligne_whatsapp_direction.dart';
 import '../admin_comptes/gestes_compte.dart'
     show BilanSuppression, VueBilanSuppression;
 import '../admin_eleves/bloc_nom_a_verifier.dart';
@@ -413,11 +414,13 @@ class _FamillePageState extends ConsumerState<FamillePage> {
                     cle: t.ge.familles.page.courriel,
                     valeur: enTeteArabe(tit.courriel!),
                   ),
-                if (tit.whatsapp != null)
-                  LigneCleValeur(
-                    cle: t.ge.familles.page.whatsapp,
-                    valeur: enTeteArabe(tit.whatsapp!),
-                  ),
+                // LOT 5A (lignes 41 et 42) : le composant WhatsApp unique,
+                // jamais une ligne recomposee ; il porte ses gestes, numero
+                // connu ou non.
+                LigneWhatsappDirection(
+                  cible: (candidatureId: null, profilId: tit.id),
+                  retrait: false,
+                ),
                 if (peutEcrire) ...<Widget>[
                   Ecart.vSm,
                   LienFleche(

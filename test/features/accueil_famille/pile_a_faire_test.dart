@@ -21,7 +21,8 @@ import '../../support/hote_theme.dart';
 
 class _PortFamille implements PortWhatsappFamille {
   @override
-  Future<EtatWhatsapp> lire() async => (possible: true, numero: null);
+  Future<EtatWhatsapp> lire() async =>
+      (possible: true, numero: null, demandeLe: null);
 
   @override
   Future<void> definir(String numero) async {}
