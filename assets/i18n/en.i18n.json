@@ -10655,7 +10655,10 @@
       "whatsappDemande": "The management asks for your WhatsApp number. Add it from your home page.",
       "famillePhoto": "The administration is waiting for {dePrenom}'s photo. You can add it from your home page.",
       "familleDossier": "The administration is waiting for {dePrenom}'s registration form to be finished. You can finish it from your home page.",
-      "famillePhotoDossier": "The administration is waiting for {dePrenom}'s photo and for the registration form to be finished. You can complete them from your home page."
+      "famillePhotoDossier": "The administration is waiting for {dePrenom}'s photo and for the registration form to be finished. You can complete them from your home page.",
+      "famillePhotoSoi": "The administration is waiting for your photo. You can add it from your home page.",
+      "familleDossierSoi": "The administration is waiting for your registration form to be finished. You can finish it from your home page.",
+      "famillePhotoDossierSoi": "The administration is waiting for your photo and for your registration form to be finished. You can complete them from your home page."
     },
     "filtres": {
       "libelle": "Filter notifications",
@@ -20566,7 +20569,7 @@
         "other": "{restants} students were not sent: they are still waiting for a class."
       },
       "resultatInconnu": "Result unknown: reread the list.",
-      "resultatRefusPaquet": "Refused with the batch: nothing was placed, they are still waiting for a class.",
+      "resultatRefusPaquet": "Refused with the batch: this student was not placed and is still waiting for a class.",
       "ligneEleve": "{prenom}: {resultat}",
       "resultatPasEnvoye": "Not sent: the placement stopped before this student.",
       "raisonArret": "Reason for the stop: {phrase}"
@@ -20702,7 +20705,7 @@
         "sansGeste": "Your account cannot do this.",
         "lecture": "Reading: the button will appear if the family can be reminded.",
         "lectureEchec": "The reminder could not be read: it is not yet known whether the family can be reminded.",
-        "horsLigne": "The family can be reminded when the connection is back.",
+        "horsLigne": "Offline: the button will appear when the connection is back, if the family can be reminded.",
         "sansReseau": "This can be done when the connection is back."
       },
       "volet": {

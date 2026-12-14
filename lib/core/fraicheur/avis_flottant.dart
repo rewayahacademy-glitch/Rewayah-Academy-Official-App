@@ -21,6 +21,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -59,62 +60,175 @@ class _CoucheAvisState extends State<CoucheAvis> {
   /// mesure par [RepereNavigationHaut] ; 0 sans navigation visible.
   final BasNavigationHaut _bas = BasNavigationHaut();
 
+  /// FINITIONS2 : la hauteur de chaque avis a l'ecran, par message, pour la
+  /// place qu'une page lui garde (`PlaceAvis`).
+  final HauteursAvis _hauteurs = HauteursAvis();
+
   @override
   void dispose() {
     _bas.dispose();
+    _hauteurs.dispose();
     super.dispose();
   }
 
+  // LOT 4 : les ecrans savent que la couche est la (`LocalFeedback` y envoie
+  // son message, CONTRAT-COMPORTEMENT §2). FINITIONS2 : la marque coiffe
+  // aussi les avis, qui y mesurent leur hauteur.
   @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: <Widget>[
-      // LOT 4 : les ecrans savent que la couche est la (`LocalFeedback` y
-      // envoie son message, CONTRAT-COMPORTEMENT §2).
-      PorteeAvis(bas: _bas, child: widget.child),
-      PositionedDirectional(
-        top: 0,
-        start: 0,
-        end: 0,
-        child: SafeArea(
-          bottom: false,
-          // LOT 4 (pilote, 14/12/2026 : l'avis « recouvre l'onglet ») : il
-          // flotte toujours par-dessus le contenu, sans rien pousser, mais
-          // sous la navigation du haut quand elle est a l'ecran.
-          child: ValueListenableBuilder<double>(
-            valueListenable: _bas,
-            builder: (BuildContext contexte, double bas, Widget? avis) {
-              final double haut = MediaQuery.paddingOf(contexte).top;
-              return Padding(
-                padding: EdgeInsets.only(top: bas > haut ? bas - haut : 0),
-                child: avis,
-              );
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.sm,
-              ),
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: CoucheAvis.largeurMax,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    // Chaque avis est large comme son texte, centre.
-                    spacing: AppSpacing.sm,
-                    children: widget.avis,
+  Widget build(BuildContext context) => PorteeAvis(
+    bas: _bas,
+    hauteurs: _hauteurs,
+    child: Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        widget.child,
+        PositionedDirectional(
+          top: 0,
+          start: 0,
+          end: 0,
+          child: SafeArea(
+            bottom: false,
+            // LOT 4 (pilote, 14/12/2026 : l'avis « recouvre l'onglet ») : il
+            // flotte toujours par-dessus le contenu, sans rien pousser, mais
+            // sous la navigation du haut quand elle est a l'ecran.
+            child: ValueListenableBuilder<double>(
+              valueListenable: _bas,
+              builder: (BuildContext contexte, double bas, Widget? avis) {
+                final double haut = MediaQuery.paddingOf(contexte).top;
+                return Padding(
+                  padding: EdgeInsets.only(top: bas > haut ? bas - haut : 0),
+                  child: avis,
+                );
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.sm,
+                ),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: CoucheAvis.largeurMax,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      // Chaque avis est large comme son texte, centre.
+                      spacing: AppSpacing.sm,
+                      children: widget.avis,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
+}
+
+/// FINITIONS2 (reste de la PR #960) : la hauteur de chaque avis a l'ecran,
+/// par message. Une page qui pose l'avis de son geste sous ses controles du
+/// haut lui garde cette place (`PlaceAvis`) : l'avis ne couvre alors aucune
+/// ligne de sa liste.
+class HauteursAvis extends ChangeNotifier {
+  final Map<String, double> _hauteurs = <String, double>{};
+  final Map<String, Object> _par = <String, Object>{};
+  bool _libere = false;
+
+  /// La hauteur de l'avis qui dit [message], ou `null` s'il n'est pas a
+  /// l'ecran.
+  double? de(String message) => _hauteurs[message];
+
+  /// [par] mesure l'avis de [message] a [hauteur].
+  void poser(Object par, String message, double hauteur) => _apres(() {
+    if (_hauteurs[message] == hauteur && identical(_par[message], par)) {
+      return;
+    }
+    _hauteurs[message] = hauteur;
+    _par[message] = par;
+    notifyListeners();
+  });
+
+  /// [par] quitte l'ecran : sa mesure ne compte plus (sauf si un autre avis
+  /// du meme message l'a deja remplacee).
+  void retirer(Object par, String message) => _apres(() {
+    if (!identical(_par[message], par)) return;
+    _hauteurs.remove(message);
+    _par.remove(message);
+    notifyListeners();
+  });
+
+  // Jamais pendant la mise en page : apres l'image.
+  void _apres(VoidCallback action) {
+    void faire() {
+      if (!_libere) action();
+    }
+
+    final SchedulerPhase phase = SchedulerBinding.instance.schedulerPhase;
+    if (phase == SchedulerPhase.idle ||
+        phase == SchedulerPhase.postFrameCallbacks) {
+      faire();
+    } else {
+      SchedulerBinding.instance.addPostFrameCallback((Duration _) => faire());
+    }
+  }
+
+  @override
+  void dispose() {
+    _libere = true;
+    super.dispose();
+  }
+}
+
+/// Mesure la hauteur de l'avis qui dit [message] dans la couche des avis
+/// (`HauteursAvis`), sans changer sa taille ni sa place.
+class MesureAvis extends SingleChildRenderObjectWidget {
+  /// Cree la mesure.
+  const MesureAvis({required this.message, super.child, super.key});
+
+  /// Le message de l'avis mesure.
+  final String message;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      RenduMesureAvis(message, PorteeAvis.hauteursDe(context));
+
+  @override
+  void updateRenderObject(BuildContext context, RenduMesureAvis renderObject) {
+    renderObject.changer(message, PorteeAvis.hauteursDe(context));
+  }
+}
+
+/// Le rendu de [MesureAvis] : la taille de l'enfant, inchangee.
+class RenduMesureAvis extends RenderProxyBox {
+  /// Cree le rendu.
+  RenduMesureAvis(this._message, this._hauteurs);
+
+  String _message;
+  HauteursAvis? _hauteurs;
+
+  /// Change le message ou la couche mesures.
+  void changer(String message, HauteursAvis? hauteurs) {
+    if (message == _message && identical(hauteurs, _hauteurs)) return;
+    _hauteurs?.retirer(this, _message);
+    _message = message;
+    _hauteurs = hauteurs;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    _hauteurs?.poser(this, _message, size.height);
+  }
+
+  @override
+  void detach() {
+    _hauteurs?.retirer(this, _message);
+    super.detach();
+  }
 }
 
 /// Le bas de la navigation du haut : le plus bas des reperes a l'ecran (les
@@ -471,14 +585,22 @@ class _PointAccent extends StatelessWidget {
 /// contenu. Absente (tests isoles, galerie), le retour reste a sa place.
 class PorteeAvis extends InheritedWidget {
   /// Cree la marque.
-  const PorteeAvis({required super.child, this.bas, super.key});
+  const PorteeAvis({required super.child, this.bas, this.hauteurs, super.key});
 
   /// Le bas de la navigation du haut (LOT 4, `RepereNavigationHaut`).
   final BasNavigationHaut? bas;
 
+  /// La hauteur des avis a l'ecran (FINITIONS2, `PlaceAvis`).
+  final HauteursAvis? hauteurs;
+
   /// Vrai si la couche des avis est au-dessus de [context].
   static bool presente(BuildContext context) =>
       context.getInheritedWidgetOfExactType<PorteeAvis>() != null;
+
+  /// La hauteur des avis de la couche au-dessus de [context], s'il y en a
+  /// une.
+  static HauteursAvis? hauteursDe(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<PorteeAvis>()?.hauteurs;
 
   @override
   bool updateShouldNotify(PorteeAvis oldWidget) => false;

@@ -10652,7 +10652,10 @@
       "whatsappDemande": "La direction vous demande votre numéro WhatsApp. Ajoutez-le depuis votre accueil.",
       "famillePhoto": "La direction attend la photo {dePrenom}. Vous pouvez l'ajouter depuis votre accueil.",
       "familleDossier": "La direction attend la fin de la fiche d'inscription {dePrenom}. Vous pouvez la terminer depuis votre accueil.",
-      "famillePhotoDossier": "La direction attend la photo {dePrenom} et la fin de sa fiche d'inscription. Vous pouvez les compléter depuis votre accueil."
+      "famillePhotoDossier": "La direction attend la photo {dePrenom} et la fin de sa fiche d'inscription. Vous pouvez les compléter depuis votre accueil.",
+      "famillePhotoSoi": "La direction attend votre photo. Vous pouvez l'ajouter depuis votre accueil.",
+      "familleDossierSoi": "La direction attend la fin de votre fiche d'inscription. Vous pouvez la terminer depuis votre accueil.",
+      "famillePhotoDossierSoi": "La direction attend votre photo et la fin de votre fiche d'inscription. Vous pouvez les compléter depuis votre accueil."
     },
     "filtres": {
       "libelle": "Filtrer les notifications",
@@ -20554,7 +20557,7 @@
         "other": "{restants} élèves n'ont pas été envoyés : ils attendent toujours une classe."
       },
       "resultatInconnu": "Résultat inconnu : relisez la liste.",
-      "resultatRefusPaquet": "Refusé avec le paquet : rien n'a été placé, il attend toujours une classe.",
+      "resultatRefusPaquet": "Refusé avec le paquet : cet élève n'a pas été placé, il attend toujours une classe.",
       "ligneEleve": "{prenom} : {resultat}",
       "resultatPasEnvoye": "Pas envoyé : le placement s'est arrêté avant cet élève.",
       "raisonArret": "Raison de l'arrêt : {phrase}"
@@ -20690,7 +20693,7 @@
         "sansGeste": "Ce geste n'est pas ouvert à votre compte.",
         "lecture": "Lecture en cours : le bouton apparaîtra si la famille peut être relancée.",
         "lectureEchec": "La relance n'a pas pu être lue : on ne sait pas encore si la famille peut être relancée.",
-        "horsLigne": "La famille pourra être relancée quand la connexion reviendra.",
+        "horsLigne": "Hors connexion : le bouton apparaîtra quand la connexion reviendra, si la famille peut être relancée.",
         "sansReseau": "Ce geste sera possible quand la connexion reviendra."
       },
       "volet": {

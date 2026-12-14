@@ -267,9 +267,11 @@ class VoletEleve extends ConsumerWidget {
         CapacitesDirection.aucune;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     // Hors connexion, la ligne le dit, jamais « pas ouvert a votre compte »
-    // (FINITIONS-MANQUES).
-    Widget sansGeste(String code) => Text(
-      horsLigne
+    // (FINITIONS-MANQUES) ; mais seulement pour un compte qui a le droit du
+    // geste : sans ce droit, le retour du reseau n'y changerait rien
+    // (FINITIONS2).
+    Widget sansGeste(String code, {required bool aLeDroit}) => Text(
+      horsLigne && aLeDroit
           ? t.ge.eleves.relanceFamille.sansReseau
           : t.ge.eleves.relanceFamille.sansGeste,
       key: ValueKey<String>('volet-eleve-sans-geste-$code'),
@@ -300,7 +302,10 @@ class VoletEleve extends ConsumerWidget {
                     ouvrirPlacementEleve(context, eleveId: eleve.id),
                   ),
                 )
-              : sansGeste('classe'),
+              : sansGeste(
+                  'classe',
+                  aLeDroit: caps.a(CapaciteDirection.classesPlacer),
+                ),
         ),
       if (eleve.signaux.contains(SignalEleve.photoManquante) || !eleve.photo)
         _Manque(
@@ -316,7 +321,10 @@ class VoletEleve extends ConsumerWidget {
                     ouvrirChangerPhoto(context, ref, eleve.id, ajout: !aPhoto),
                   ),
                 )
-              : sansGeste('photo'),
+              : sansGeste(
+                  'photo',
+                  aLeDroit: caps.a(CapaciteDirection.comptesCorriger),
+                ),
         ),
       if (eleve.signaux.contains(SignalEleve.dossierIncomplet))
         _Manque(

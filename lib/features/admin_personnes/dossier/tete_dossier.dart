@@ -393,9 +393,11 @@ class _Manque extends ConsumerWidget {
       textes.bodySmall ?? const TextStyle(),
     );
     // Hors connexion, la ligne le dit, jamais « pas ouvert a votre compte »
-    // (FINITIONS-MANQUES).
-    Widget sansGeste() => Text(
-      horsLigne
+    // (FINITIONS-MANQUES) ; mais seulement pour un compte qui a le droit du
+    // geste : sans ce droit, le retour du reseau n'y changerait rien
+    // (FINITIONS2).
+    Widget sansGeste({required bool aLeDroit}) => Text(
+      horsLigne && aLeDroit
           ? t.ge.eleves.relanceFamille.sansReseau
           : t.ge.eleves.relanceFamille.sansGeste,
       key: TeteDossier.cleSansGeste,
@@ -424,7 +426,7 @@ class _Manque extends ConsumerWidget {
                   onPress: () =>
                       ouvrirPlacementEleve(context, eleveId: fiche.id),
                 )
-              : sansGeste(),
+              : sansGeste(aLeDroit: caps.a(CapaciteDirection.classesPlacer)),
         ),
       if (dossier.signaux.contains(SignalEleve.photoManquante))
         (
@@ -439,7 +441,7 @@ class _Manque extends ConsumerWidget {
                   onPress: () =>
                       ouvrirChangerPhoto(context, ref, fiche.id, ajout: true),
                 )
-              : sansGeste(),
+              : sansGeste(aLeDroit: caps.a(CapaciteDirection.comptesCorriger)),
         ),
       if (dossier.signaux.contains(SignalEleve.dossierIncomplet))
         (

@@ -19,6 +19,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/admission/port_admissions_direction.dart';
+import '../../core/fraicheur/avis_ephemere.dart' show PlaceAvis;
 import '../../core/fraicheur/avis_flottant.dart' show RepereNavigationHaut;
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/capacites_effectives.dart';
@@ -444,6 +445,10 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
               ],
             ),
           ),
+        // FINITIONS2 (reste de la PR #960) : au telephone, l'avis du geste se
+        // pose sous ces controles ; la page lui garde sa place tant qu'il est
+        // a l'ecran : il ne couvre plus la premiere ligne de la liste.
+        if (!bureau) PlaceAvis(message: _retour),
         FiltresActifs(
           filtres: <FiltreActif>[
             if (_filtre.type != null)
