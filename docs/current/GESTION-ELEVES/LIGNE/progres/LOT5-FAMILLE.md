@@ -1,0 +1,87 @@
+# LOT 5 : famille (style C) et WhatsApp (14/12/2026)
+
+Branche `claude/lot5-famille-1214`. Plan maître §2, mot pour mot : « Un seul composant WhatsApp ; « Demander le
+numéro » et « Ajouter le numéro » ; correction de toute donnée et de la photo ; niveau défini à la main, relié au
+programme ». Critères : lignes 10, 19, 41 à 48, 74, 81 à 83, 85 de `INVENTAIRE-ACTIONS-2026-12-13.md`. Aucune donnée
+de personne dans ce fichier. **Rien n'est prouvé en production.**
+
+## 1. Inventaire de l'existant (relevé avant toute ligne, 14/12)
+
+| Chose | Ce qui existe | Ce que le lot en fait |
+| :--- | :--- | :--- |
+| Numéro lu par la direction | `whatsapp_famille_direction` (`20261201018500`, garde `eleves.voir_contact` ou `inscriptions.contacter` depuis `20261210130000`), port `core/admin/whatsapp_direction.dart`, composant `LigneWhatsappDirection` (`features/admin_admissions/ligne_whatsapp_direction.dart`) dans la feuille d'admission, le dossier de l'élève et le panneau des inscriptions | **Devient le seul composant** (même fichier, même nom de classe : le panneau des inscriptions, zone d'un autre agent, n'est pas touché). Il lit une nouvelle lecture `whatsapp_fiche_direction` qui rend en plus ce qui est écrit sur l'objet |
+| Numéro affiché à la main (doubles) | `famille_page.dart` (ligne clé / valeur sans lien), `demande_creneau_page.dart` (idem) | Remplacés par le composant unique ; plus aucune ligne WhatsApp recomposée |
+| Lien `wa.me` | `lienWhatsapp` (`whatsapp_direction.dart`) | Gardé, une seule définition |
+| Numéro donné par la famille | `mon_whatsapp`, `definir_mon_whatsapp` (journalisé par `20261213356000`), `LigneWhatsappFamille` dans la pile « À faire » de l'accueil | Gardés ; `mon_whatsapp` rend en plus `demandeLe` (la demande de la direction), la ligne de l'accueil le dit |
+| Champ de saisie du numéro | `ChampWhatsapp` (`features/inscription/etapes/champ_whatsapp.dart`) | Réutilisé par la feuille « Ajouter le numéro » de la direction (aucun second champ) |
+| Corriger l'identité | `corriger_identite` (K3), `MenuCorrectionsDossier`, `FeuilleCorrection` | Gardés ; le lot ajoute la langue de cours et la photo à côté, mêmes règles (motif, clé, journal, `compte_corrige`) |
+| Photo | `poser_photo_eleve` (titulaire seulement), seau `avatars`, politiques `avatar_*_foyer`, `PhotoEleve`, `PortPhotos.televerser` | Nouveau geste `poser_photo_eleve_direction` (capacité `comptes.corriger`) et politique d'écriture `avatar_ecriture_direction` ; l'envoi du fichier réutilise `PortPhotos.televerser` |
+| Langue de cours | source unique `student_profiles.langue_cours` (lot 1-B) | Nouveau geste `corriger_langue_cours` |
+| Niveau | `progression_promouvoir` (rôle admin, exige une décision antérieure), `progression_historique` → déclencheur `socle_decision_niveau` → `eleve_etape_en_cours` ; écran Pédagogie > Progression (`SelecteurNiveauProgramme`, `niveauxProgrammeProvider`) | Nouveau geste `definir_etape_eleve` (capacité `evaluation.evaluer`, première décision permise, version publiée seulement) qui écrit la même table : le déclencheur existant pose l'étape. Le sélecteur d'étapes existant est réutilisé |
+| Notes internes | `ajouter_note_eleve`, `SectionNotesDossier` | Voir ligne 19 (§4) |
+| Famille et fratrie | `lire_famille`, `familleProvider`, page Famille et son arbre | La section « Famille » du dossier liste les frères et sœurs, chacun ouvre son dossier |
+| Écrire à une famille | `contacter_famille`, `FeuilleEcrireFamille`, `LienEcrireEmail` | Non retouchés (lignes 43 à 46, §4) |
+
+## 2. Carte des conséquences des gestes du lot
+
+### 2.1 Demander le numéro (geste 10 de `CARTE-CONSEQUENCES.md`)
+
+| Maillon | Ce qui change | Vérification |
+| :--- | :--- | :--- |
+| Bouton | « Demander le numéro » (secondaire) dans le composant WhatsApp, seulement sans numéro, avec la capacité `messages.ecrire_familles` et une famille connue ; « en cours » pendant l'appel ; disparaît quand la demande est écrite (une par jour) | Test du composant |
+| Serveur | `demander_whatsapp_famille(p_candidature, p_cle)` : socle GE (`ge_ouvrir`, motif facultatif, clé d'idempotence, verrou foyer) ; refus `numero_deja_connu`, `deja_demande_aujourdhui` (jour de l'académie), `sans_famille` | Scénario W1 à W4 |
+| Journal | `ge_journal` cible foyer, aucun numéro | Scénario |
+| Objet | Phrase « Numéro demandé par <nom>, le <date> à <heure>. » dans le composant (lue au journal par `whatsapp_fiche_direction`), la même au dossier, à la famille, à la demande, à l'admission | Test |
+| Famille | Notification `whatsapp_demande` (dans l'application, aucun courriel : `notification_courriel` à faux) qui ouvre l'accueil ; la ligne « À faire » dit « La direction vous demande votre numéro WhatsApp » | Test de la ligne |
+| Listes, compteurs | Aucun compteur ne compte les numéros ; le journal du dossier montre le geste | — |
+| Retour | Avis en haut (réussite ; refus : échec qui reste) ; on reste sur la page | Test |
+| Serveur muet | « Résultat inconnu » sur le composant, « Vérifier » relit | Test |
+
+### 2.2 Ajouter le numéro (geste 11)
+
+| Maillon | Ce qui change | Vérification |
+| :--- | :--- | :--- |
+| Bouton | « Ajouter le numéro » (sans numéro) ou « Corriger le numéro » (avec numéro), capacité `comptes.corriger` ; feuille : `ChampWhatsapp`, motif, « Enregistrer le numéro » | Test |
+| Serveur | `ajouter_whatsapp_famille(p_candidature, p_numero, p_motif, p_cle)` : numéro normalisé (`private.whatsapp_normaliser`), rangé dans `candidature_contacts` (la seule place du numéro) ; refus `numero_illisible`, `motif_requis`, `sans_famille`, `deja_fait` si identique | Scénario W5 à W8 |
+| Journal | cible foyer, jamais le numéro | Scénario |
+| Objet | « Ajouté par <nom>, le <date> à <heure>. » ; si la famille l'a donné elle-même : « Donné par la famille, le … » | Test |
+| Famille | `compte_corrige` (nature `whatsapp`) : la famille voit son numéro sur son accueil (la ligne « À faire » disparaît) | Scénario |
+| Listes, compteurs | Le dossier, la famille, la demande relisent le composant (invalidation de la lecture) | Test |
+| Retour | Avis en haut, feuille fermée | Test |
+
+### 2.3 Corriger la photo (geste 12)
+
+| Maillon | Ce qui change | Vérification |
+| :--- | :--- | :--- |
+| Bouton | « Changer la photo » dans le menu des corrections du dossier (capacité `comptes.corriger`) ; feuille : choisir l'image, motif, « Enregistrer la photo » | Test |
+| Serveur | Envoi au seau `avatars` sous `<eleve>/` (politique `avatar_ecriture_direction`, capacité vérifiée par `public.photo_direction_dossier`), puis `poser_photo_eleve_direction(p_eleve, p_cle_photo, p_motif, p_cle)` : clé validée (`private.photo_cle_valide`), écrite dans `student_profiles.avatar_storage_key` (la seule clé) | Scénario P1 à P3 |
+| Objet | La photo du dossier, de la ligne, de la famille (même source `photo_source`) ; le journal du dossier | Test |
+| Famille | `compte_corrige` (nature `photo`) | Scénario |
+| Ce qui en découle | Le badge « photo manquante » et la porte du placement (`photo_eleve_cle`) lisent la même clé | Scénario |
+
+### 2.4 Corriger la langue de cours (geste 12)
+
+`corriger_langue_cours(p_eleve, p_langue, p_motif, p_cle)` ; capacité `comptes.corriger` ; langue du catalogue `langues_cours` ; écrit `student_profiles.langue_cours` (source unique du lot 1-B, lue par le moteur) ; journal, `compte_corrige` (nature `langue`) ; le dossier relit. Refus `langue_inconnue`, `deja_fait`, `sans_fiche_eleve`. Scénario L1 à L3.
+
+### 2.5 Définir le niveau (geste 13)
+
+| Maillon | Ce qui change | Vérification |
+| :--- | :--- | :--- |
+| Bouton | « Définir l'étape » dans la section « Progression » du dossier (capacité `evaluation.evaluer`) ; feuille : les étapes de la version **publiée** du programme (sélecteur existant), motif, « Enregistrer l'étape » | Test |
+| Serveur | `definir_etape_eleve(p_eleve, p_niveau, p_motif, p_cle)` : étape d'une version publiée seulement (`etape_hors_programme`), première décision permise (là où `progression_promouvoir` refuse) ; écrit `progression_historique` ; le déclencheur existant `socle_decision_niveau` pose `eleve_etape_en_cours` (origine `decision`) ; refus `deja_fait` sur la même étape | Scénario N1 à N4 |
+| Objet | La section « Progression » du dossier : l'étape et « depuis » (lecture `etape_eleve`) ; le journal du dossier | Test |
+| Autres rôles | L'élève et la famille voient l'étape dans « Apprendre » (même lecture `etape_eleve_lecture`) ; l'enseignant dans le suivi | Lecture unique, non retouchée |
+| Ce qui en découle | Date limite de l'étape comptée depuis ce jour (règle du socle) | Scénario |
+
+### 2.6 Frères et sœurs d'un clic (ligne 10)
+
+Lecture seule : la section « Famille » du dossier lit `lire_famille` (déjà lue par la page Famille) et liste les autres
+élèves du foyer ; un nom ouvre leur dossier. Regarder n'écrit rien de plus que la lecture tracée existante.
+
+## 3. Ce qui est fait
+
+(Rempli à la fin du lot, ligne par ligne.)
+
+## 4. Ce qui n'est pas fait, et pourquoi
+
+(Rempli à la fin du lot, ligne par ligne.)
