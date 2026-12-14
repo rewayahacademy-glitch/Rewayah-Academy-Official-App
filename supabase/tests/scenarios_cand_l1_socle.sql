@@ -321,8 +321,10 @@ SELECT pg_temp.vrai((public.capacites_candidatures() ->> 'doubleVerificationRequ
   'direction homme aal2 : monter en aal2 n''ouvre rien, la double verification n''est donc jamais demandee');
 SELECT pg_temp.qui('ca1d0000-0000-4000-8000-0000000000a6', 'admin', 'aal2');
 SELECT pg_temp.vrai((public.capacites_candidatures() ->> 'peutLire') = 'true'
-  AND (public.capacites_candidatures() ->> 'peutVoirContact') = 'false',
-  'direction homme non nommee : lit son cote, pas le contact');
+  AND (public.capacites_candidatures() ->> 'peutVoirContact') = 'true',
+  -- WHATSAPP-ENSEIGNANT (20261214900000, directeur 14/12/2026) : la direction active voit le contact sans etre
+  -- nommee (capacite inscriptions.contacter) ; detail : scenarios_contact_direction_enseignant.sql.
+  'direction homme non nommee : lit son cote et voit le contact (20261214900000)');
 SELECT pg_temp.qui('ca1d0000-0000-4000-8000-0000000000a2', 'admin', 'aal2');
 SELECT pg_temp.vrai((public.capacites_candidatures() ->> 'peutLire') = 'true'
   AND (public.capacites_candidatures() ->> 'peutLireHorsGenre') = 'false',
@@ -691,20 +693,16 @@ SELECT pg_temp.vrai(public.lire_contact_candidature('ca1dcccc-0000-4000-8000-000
 SELECT pg_temp.refus($$SELECT public.lire_contact_candidature(NULL)$$, '22023', 'contact sans identifiant');
 RESET ROLE;
 
--- La direction non nommee lit la candidature, pas le contact (C12).
+-- La direction non nommee lit la candidature. Depuis WHATSAPP-ENSEIGNANT (20261214900000, directeur 14/12/2026), elle
+-- lit aussi le contact (capacite inscriptions.contacter) : la regle C12 « direction nommee seulement » est remplacee.
+-- Sa lecture du contact n'est pas faite ici (les comptes d'evenements qui suivent restent ceux de C12) : elle est
+-- prouvee, journal compris, par scenarios_contact_direction_enseignant.sql.
 SELECT pg_temp.qui('ca1d0000-0000-4000-8000-0000000000a6', 'admin', 'aal2');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(public.lire_candidature('ca1dcccc-0000-4000-8000-000000000001') ->> 'reference'
                     = current_setting('test.ref1'),
   'direction non nommee : lit le dossier de son cote');
-SELECT pg_temp.refus($$SELECT public.lire_contact_candidature('ca1dcccc-0000-4000-8000-000000000001')$$, '42501',
-  'direction non nommee : contact refuse');
 RESET ROLE;
-SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.candidature_evenements
-                                WHERE auteur_id = 'ca1d0000-0000-4000-8000-0000000000a6')
-  AND NOT EXISTS (SELECT 1 FROM public.audit_logs WHERE action = 'candidature_lecture_contact'
-                  AND actor = 'ca1d0000-0000-4000-8000-0000000000a6'),
-  'direction non nommee : aucune lecture du contact consignee, aucun contact rendu');
 
 -- ------------------------------------------------------------
 -- (f) Historique
@@ -1080,8 +1078,8 @@ END $anonymise$;
 
 DO $fin$
 BEGIN
-  IF current_setting('test.n')::int <> 175 THEN
-    RAISE EXCEPTION 'CAND-L1 ROUGE : % controles executes, 175 attendus (174 + com_ma_candidature, 08/11)', current_setting('test.n');
+  IF current_setting('test.n')::int <> 173 THEN
+    RAISE EXCEPTION 'CAND-L1 ROUGE : % controles executes, 173 attendus (174 + com_ma_candidature, 08/11 ; moins les deux refus du contact a la direction non nommee, WHATSAPP-ENSEIGNANT 14/12)', current_setting('test.n');
   END IF;
   RAISE NOTICE 'CAND-L1 socle : % controles verts', current_setting('test.n');
 END $fin$;

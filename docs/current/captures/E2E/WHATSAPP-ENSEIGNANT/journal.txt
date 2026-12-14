@@ -1,0 +1,16 @@
+WHATSAPP-ENSEIGNANT (directeur, 14/12/2026) : captures R3 du bouton « WhatsApp » en haut de la fiche d'un enseignant.
+Commande : CAPTURE_R3=1 flutter test test/features/admin_candidature/whatsapp_enseignant_test.dart
+Polices du depot chargees (chargerPolicesDuDepot). Donnees fictives (fixture detailTest, numero +33612345678).
+Ecran : /admin/personnes/candidatures/CAND-0000C1 (CandidatureDirectionPage), ouvert depuis la liste des enseignants
+(/admin/personnes/enseignants, « Ouvrir le dossier »). Capacites servies : peutLire, peutVoirContact.
+
+fiche-fr-390.png   : telephone, francais ; le bouton « WhatsApp » a droite du titre, dans la tete de la page.
+fiche-ar-390.png   : telephone, arabe (droite a gauche) ; « واتساب » a gauche du titre, miroir.
+fiche-fr-1280.png  : ordinateur 1280, francais ; le bouton au bout de la ligne du titre, deux colonnes du dossier
+                     inchangees, rien d'etire.
+fiche-ar-1280.png  : ordinateur 1280, arabe.
+
+Ce que les captures ne montrent pas (prouve par les tests du meme fichier) : le toucher lit le numero par
+lire_contact_candidature (journalise) et ouvre https://wa.me/33612345678 (intent:// sur Android) ; sans numero,
+sans indicatif, refus du serveur, hors portee, hors ligne, echec : une phrase vraie dans l'avis en haut de l'ecran.
+Le bandeau rouge en haut a droite est celui du mode debug des tests.
