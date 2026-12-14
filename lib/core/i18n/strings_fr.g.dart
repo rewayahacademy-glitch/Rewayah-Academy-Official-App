@@ -32229,6 +32229,12 @@ class Traductions$ge$placement$fr {
 		other: '${inconnus} élèves ont un résultat inconnu : leur envoi n\'a pas rendu de réponse lisible, ils ont peut-être été placés. Relisez la liste.',
 	);
 
+	/// fr: '(one) {{refusesPaquet} élève a été refusé avec son paquet : il attend toujours une classe.} (other) {{refusesPaquet} élèves ont été refusés avec leur paquet : ils attendent toujours une classe.}'
+	String arretRefusesPaquet({required num refusesPaquet}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(refusesPaquet,
+		one: '${refusesPaquet} élève a été refusé avec son paquet : il attend toujours une classe.',
+		other: '${refusesPaquet} élèves ont été refusés avec leur paquet : ils attendent toujours une classe.',
+	);
+
 	/// fr: '(one) {{restants} élève n'a pas été envoyé : il attend toujours une classe.} (other) {{restants} élèves n'ont pas été envoyés : ils attendent toujours une classe.}'
 	String arretPasEnvoyes({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(restants,
 		one: '${restants} élève n\'a pas été envoyé : il attend toujours une classe.',
@@ -32237,6 +32243,12 @@ class Traductions$ge$placement$fr {
 
 	/// fr: 'Résultat inconnu : relisez la liste.'
 	String get resultatInconnu => 'Résultat inconnu : relisez la liste.';
+
+	/// fr: 'Refusé avec le paquet : rien n'a été placé, il attend toujours une classe.'
+	String get resultatRefusPaquet => 'Refusé avec le paquet : rien n\'a été placé, il attend toujours une classe.';
+
+	/// fr: '{prenom} : {resultat}'
+	String ligneEleve({required Object prenom, required Object resultat}) => '${prenom} : ${resultat}';
 
 	/// fr: 'Pas envoyé : le placement s'est arrêté avant cet élève.'
 	String get resultatPasEnvoye => 'Pas envoyé : le placement s\'est arrêté avant cet élève.';
@@ -59727,6 +59739,18 @@ class Traductions$ge$eleves$relanceFamille$fr {
 
 	/// fr: 'Ce geste n'est pas ouvert à votre compte.'
 	String get sansGeste => 'Ce geste n\'est pas ouvert à votre compte.';
+
+	/// fr: 'Lecture en cours : le bouton apparaîtra si la famille peut être relancée.'
+	String get lecture => 'Lecture en cours : le bouton apparaîtra si la famille peut être relancée.';
+
+	/// fr: 'La relance n'a pas pu être lue : on ne sait pas encore si la famille peut être relancée.'
+	String get lectureEchec => 'La relance n\'a pas pu être lue : on ne sait pas encore si la famille peut être relancée.';
+
+	/// fr: 'La famille pourra être relancée quand la connexion reviendra.'
+	String get horsLigne => 'La famille pourra être relancée quand la connexion reviendra.';
+
+	/// fr: 'Ce geste sera possible quand la connexion reviendra.'
+	String get sansReseau => 'Ce geste sera possible quand la connexion reviendra.';
 }
 
 // Path: ge.eleves.volet
@@ -89288,8 +89312,11 @@ extension on Traductions {
 			'ge.placement.arretTete' => ({required Object places}) => 'Placement arrêté avant la fin. Placés : ${places}.',
 			'ge.placement.arretRefuses' => ({required Object refuses}) => 'Refusés : ${refuses}.',
 			'ge.placement.arretInconnus' => ({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(inconnus, one: '${inconnus} élève a un résultat inconnu : son envoi n\'a pas rendu de réponse lisible, il a peut-être été placé. Relisez la liste.', other: '${inconnus} élèves ont un résultat inconnu : leur envoi n\'a pas rendu de réponse lisible, ils ont peut-être été placés. Relisez la liste.', ), 
+			'ge.placement.arretRefusesPaquet' => ({required num refusesPaquet}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(refusesPaquet, one: '${refusesPaquet} élève a été refusé avec son paquet : il attend toujours une classe.', other: '${refusesPaquet} élèves ont été refusés avec leur paquet : ils attendent toujours une classe.', ), 
 			'ge.placement.arretPasEnvoyes' => ({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(restants, one: '${restants} élève n\'a pas été envoyé : il attend toujours une classe.', other: '${restants} élèves n\'ont pas été envoyés : ils attendent toujours une classe.', ), 
 			'ge.placement.resultatInconnu' => 'Résultat inconnu : relisez la liste.',
+			'ge.placement.resultatRefusPaquet' => 'Refusé avec le paquet : rien n\'a été placé, il attend toujours une classe.',
+			'ge.placement.ligneEleve' => ({required Object prenom, required Object resultat}) => '${prenom} : ${resultat}',
 			'ge.placement.resultatPasEnvoye' => 'Pas envoyé : le placement s\'est arrêté avant cet élève.',
 			'ge.placement.raisonArret' => ({required Object phrase}) => 'Raison de l\'arrêt : ${phrase}',
 			'ge.moteurs.raisonInconnue.plus' => 'Un autre critère favorable',
@@ -89396,6 +89423,10 @@ extension on Traductions {
 			'ge.eleves.relanceFamille.fait' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Famille relancée. Personne prévenue : ${n}.', other: 'Famille relancée. Personnes prévenues : ${n}.', ), 
 			'ge.eleves.relanceFamille.echec' => ({required Object cause}) => 'La famille n\'est pas relancée : ${cause}',
 			'ge.eleves.relanceFamille.sansGeste' => 'Ce geste n\'est pas ouvert à votre compte.',
+			'ge.eleves.relanceFamille.lecture' => 'Lecture en cours : le bouton apparaîtra si la famille peut être relancée.',
+			'ge.eleves.relanceFamille.lectureEchec' => 'La relance n\'a pas pu être lue : on ne sait pas encore si la famille peut être relancée.',
+			'ge.eleves.relanceFamille.horsLigne' => 'La famille pourra être relancée quand la connexion reviendra.',
+			'ge.eleves.relanceFamille.sansReseau' => 'Ce geste sera possible quand la connexion reviendra.',
 			'ge.eleves.volet.fermer' => 'Fermer l’aperçu',
 			'ge.eleves.volet.ouvrirDossier' => 'Ouvrir le dossier',
 			'ge.eleves.volet.photoEnGrand' => ({required Object deNom}) => 'Voir la photo ${deNom} en grand',
@@ -89770,6 +89801,8 @@ extension on Traductions {
 			'ge.comptes.gestes.k2Tuteur.phrase' => 'La personne reste tuteur de sa famille, et titulaire si elle l\'est ; seul son profil d\'élève est retiré. Rien n\'est supprimé : il peut être rétabli.',
 			'ge.comptes.gestes.k2Tuteur.cote' => 'La personne garde son compte de tuteur et n\'a plus de profil d\'élève. Elle est prévenue dans l\'application.',
 			'ge.comptes.gestes.retablir.titre' => 'Rétablir le profil d\'élève',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.gestes.retablir.phrase' => 'Rouvre le profil d\'élève qui avait été retiré. Les classes quittées et les factures annulées ne reviennent pas : placez de nouveau la personne si besoin.',
 			'ge.comptes.gestes.retablir.cote' => 'La personne retrouve son profil d\'élève. Elle est prévenue dans l\'application.',
 			'ge.comptes.gestes.k7.titre' => 'Suit aussi des cours',
@@ -89777,8 +89810,6 @@ extension on Traductions {
 			'ge.comptes.gestes.k7.cote' => 'La personne garde son compte de tuteur et a désormais un profil d\'élève. Elle est prévenue dans l\'application.',
 			'ge.comptes.gestes.double.titre' => 'Profil en double',
 			'ge.comptes.gestes.double.menu' => 'Profil en double…',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.gestes.double.phrase' => 'Pour une même personne inscrite deux fois dans la famille : choisissez le profil à garder. L\'autre est retiré, ses factures non payées sont annulées, et son historique est gardé.',
 			'ge.comptes.gestes.double.cote' => 'Le titulaire de la famille est prévenu dans l\'application. Le profil retiré peut être rétabli.',
 			'ge.comptes.gestes.retablirDouble.titre' => 'Rétablir le profil retiré',
@@ -90284,6 +90315,8 @@ extension on Traductions {
 			'cy.detail.fuseau' => 'Fuseau de la famille',
 			'cy.detail.courriel' => 'Courriel',
 			'cy.detail.whatsapp' => 'WhatsApp',
+			_ => null,
+		} ?? switch (path) {
 			'cy.detail.contactReserve' => 'Les coordonnées ne s\'affichent qu\'aux personnes qui ont le droit de les voir.',
 			'cy.detail.contactAucun' => 'Aucune coordonnée enregistrée pour cette famille.',
 			'cy.detail.dossierFamille' => 'Ouvrir la page de la famille',
@@ -90291,8 +90324,6 @@ extension on Traductions {
 			'cy.detail.recueCle' => 'Reçue',
 			'cy.detail.aLaMinute' => 'Ce créneau tombe à la minute : il n\'entre encore dans aucun regroupement. Pour ouvrir une classe avec d\'autres familles, proposez un créneau à l\'heure pile.',
 			'cy.detail.proposition' => 'Créneau proposé à la famille',
-			_ => null,
-		} ?? switch (path) {
 			'cy.detail.sansGroupe' => 'Aucune autre demande sur ce créneau pour l\'instant.',
 			'cy.detail.uneFamille' => 'Une seule famille a demandé ce créneau : la classe attend une autre famille avant de pouvoir ouvrir.',
 			'cy.detail.familles' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} famille', other: '${n} familles', ), 
@@ -90798,6 +90829,8 @@ extension on Traductions {
 			'fichePartage.feuille.precisions.enPause' => 'Les séances sont en pause.',
 			'fichePartage.feuille.precisions.suspendu' => 'Place gardée.',
 			'fichePartage.feuille.horaire.titre' => 'Horaire',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.feuille.horaire.jour' => 'Jour',
 			'fichePartage.feuille.horaire.heure' => 'Heure',
 			'fichePartage.feuille.horaire.aucun' => 'L\'horaire sera donné avec la classe.',
@@ -90805,8 +90838,6 @@ extension on Traductions {
 			'fichePartage.feuille.classe' => 'Classe',
 			'fichePartage.feuille.niveau' => 'Niveau',
 			'fichePartage.feuille.niveauInconnu' => 'Pas encore évalué',
-			_ => null,
-		} ?? switch (path) {
 			'fichePartage.feuille.presence.titre' => 'Présence',
 			'fichePartage.feuille.presence.resume' => ({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(suivies, one: '${suivies} séance suivie sur ${total}', other: '${suivies} séances suivies sur ${total}', ), 
 			'fichePartage.feuille.presence.aucune' => 'Aucune séance pour l\'instant.',

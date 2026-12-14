@@ -595,10 +595,15 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
           ),
           Ecart.vMd,
           for (final LignePlacement l in resultat.lignes) ...<Widget>[
+            // FINITIONS-MANQUES : le gabarit de la langue (en arabe, ni
+            // l'espace insecable ni les deux-points a la francaise).
             Text(
-              l.ok
-                  ? '${_prenomApprenant(l.apprenant ?? l.eleve)}\u00a0: ${phraseCode('fait')}'
-                  : '${_prenomApprenant(l.apprenant ?? l.eleve)}\u00a0: ${p.resultatRefus(phrase: phraseCode(l.code))}',
+              p.ligneEleve(
+                prenom: _prenomApprenant(l.apprenant ?? l.eleve),
+                resultat: l.ok
+                    ? phraseCode('fait')
+                    : p.resultatRefus(phrase: phraseCode(l.code)),
+              ),
             ),
             Ecart.vSm,
           ],

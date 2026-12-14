@@ -58,10 +58,15 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
   /// La raison de l'arret d'un paquet apres le premier, sous le resultat.
   String? _arret;
 
-  /// LOT 4 quater : les eleves que l'arret a laisses sans envoi (le paquet
-  /// refuse en entier et ceux d'apres). Ils ne sont ni places ni refuses : le
+  /// LOT 4 quater : les eleves que l'arret a laisses sans envoi (les paquets
+  /// d'apres celui qui s'est arrete). Ils ne sont ni places ni refuses : le
   /// bilan les compte a part et les nomme, un par ligne.
   List<PlacementEleve> _nonEnvoyes = const <PlacementEleve>[];
+
+  /// FINITIONS-MANQUES (14/12/2026) : les eleves du paquet que le serveur a
+  /// refuse en entier. Ils sont partis et ont ete refuses : jamais « Pas
+  /// envoye » (suite de la PR #960), toujours « Refuse avec le paquet ».
+  List<PlacementEleve> _refusesPaquet = const <PlacementEleve>[];
 
   /// LOT 4 quater : le paquet en cours quand l'envoi a leve une exception.
   /// Il a pu etre ecrit avant la coupure : son resultat est inconnu, jamais
@@ -124,6 +129,7 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
       String? arret;
       List<PlacementEleve> nonEnvoyes = const <PlacementEleve>[];
       List<PlacementEleve> inconnus = const <PlacementEleve>[];
+      List<PlacementEleve> refusesPaquet = const <PlacementEleve>[];
       for (int i = 0; i < lignes.length; i += 50) {
         final int fin = i + 50 > lignes.length ? lignes.length : i + 50;
         final ResultatPlacements r;
@@ -158,7 +164,8 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
             return;
           }
           arret = phraseCode(r.code);
-          nonEnvoyes = lignes.sublist(i);
+          refusesPaquet = lignes.sublist(i, fin);
+          nonEnvoyes = lignes.sublist(fin);
           break;
         }
         toutes.addAll(r.lignes);
@@ -189,6 +196,7 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
         _arret = arret;
         _nonEnvoyes = nonEnvoyes;
         _inconnus = inconnus;
+        _refusesPaquet = refusesPaquet;
       });
       // Un paquet au resultat inconnu a pu ecrire : la liste est perimee.
       if (places > 0 || inconnus.isNotEmpty) widget.onEcrit?.call();
@@ -201,7 +209,8 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
 
   /// LOT 4 quater (CLAUDE.md regle 4) : la phrase du bilan dit exactement ce
   /// qui s'est passe. Apres un arret : les places, les refus s'il y en a, les
-  /// eleves au resultat inconnu, puis ceux qui ne sont pas partis. Jamais
+  /// eleves refuses avec leur paquet, les eleves au resultat inconnu, puis
+  /// ceux qui ne sont pas partis. Jamais
   /// « Refuses : 0 » quand des eleves n'ont pas ete traites, jamais « Pas
   /// envoye » pour un paquet qui a pu etre ecrit.
   String _bilan(ResultatPlacements resultat) {
@@ -215,11 +224,19 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
     return <String>[
       p.arretTete(places: resultat.places),
       if (resultat.refuses > 0) p.arretRefuses(refuses: resultat.refuses),
+      if (_refusesPaquet.isNotEmpty)
+        p.arretRefusesPaquet(refusesPaquet: _refusesPaquet.length),
       if (_inconnus.isNotEmpty) p.arretInconnus(inconnus: _inconnus.length),
       if (_nonEnvoyes.isNotEmpty)
         p.arretPasEnvoyes(restants: _nonEnvoyes.length),
     ].join(' ');
   }
+
+  /// La ligne d'un eleve, « Prenom : resultat », selon la langue
+  /// (FINITIONS-MANQUES : en arabe, ni l'espace insecable ni les deux-points
+  /// a la francaise ; le prenom et le resultat isoles).
+  String _ligne(String? eleve, String resultat) =>
+      t.ge.placement.ligneEleve(prenom: _prenomDe(eleve), resultat: resultat);
 
   /// La raison de l'arret, nommee comme telle.
   String? get _raisonArret => switch (_arret) {
@@ -255,8 +272,11 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
           for (final LignePlacement l in resultat.lignes) ...<Widget>[
             Text(
               l.ok
-                  ? '${_prenomDe(l.eleve)}\u00a0: ${phraseCode('fait')}'
-                  : '${_prenomDe(l.eleve)}\u00a0: ${t.ge.placement.resultatRefus(phrase: phraseCode(l.code))}',
+                  ? _ligne(l.eleve, phraseCode('fait'))
+                  : _ligne(
+                      l.eleve,
+                      t.ge.placement.resultatRefus(phrase: phraseCode(l.code)),
+                    ),
               style: l.ok
                   ? textes.bodyMedium
                   : palette.inkAlert.applyTo(
@@ -265,12 +285,22 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
             ),
             Ecart.vSm,
           ],
-          // LOT 4 quater : le paquet au resultat inconnu, puis ceux que
-          // l'arret n'a pas envoyes, nommes un par un apres les lignes
-          // traitees.
+          // LOT 4 quater : le paquet refuse en entier, le paquet au resultat
+          // inconnu, puis ceux que l'arret n'a pas envoyes, nommes un par un
+          // apres les lignes traitees.
+          for (final PlacementEleve p in _refusesPaquet) ...<Widget>[
+            Text(
+              _ligne(p.eleve, t.ge.placement.resultatRefusPaquet),
+              key: ValueKey<String>('groupe-refuse-paquet-${p.eleve}'),
+              style: palette.inkAlert.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+            Ecart.vSm,
+          ],
           for (final PlacementEleve p in _inconnus) ...<Widget>[
             Text(
-              '${_prenomDe(p.eleve)}\u00a0: ${t.ge.placement.resultatInconnu}',
+              _ligne(p.eleve, t.ge.placement.resultatInconnu),
               key: ValueKey<String>('groupe-inconnu-${p.eleve}'),
               style: palette.inkAlert.applyTo(
                 textes.bodyMedium ?? const TextStyle(),
@@ -280,7 +310,7 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
           ],
           for (final PlacementEleve p in _nonEnvoyes) ...<Widget>[
             Text(
-              '${_prenomDe(p.eleve)}\u00a0: ${t.ge.placement.resultatPasEnvoye}',
+              _ligne(p.eleve, t.ge.placement.resultatPasEnvoye),
               key: ValueKey<String>('groupe-pas-envoye-${p.eleve}'),
               style: palette.inkAlert.applyTo(
                 textes.bodyMedium ?? const TextStyle(),

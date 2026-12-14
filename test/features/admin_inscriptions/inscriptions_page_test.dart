@@ -747,8 +747,9 @@ void main() {
       ],
     );
 
-    // LOT 4 quater : un refus du paquet entier dit « Pas envoye » ; une
-    // exception (le paquet a pu etre ecrit) dit « Resultat inconnu ».
+    // LOT 4 quater : une exception (le paquet a pu etre ecrit) dit « Resultat
+    // inconnu ». FINITIONS-MANQUES : un refus du paquet entier dit « Refuse
+    // avec le paquet », jamais « Pas envoye » (ses eleves sont partis).
     for (final (
           String nom,
           _PlacementParPaquets Function() faux,
@@ -795,7 +796,7 @@ void main() {
           if (inconnu)
             p.arretInconnus(inconnus: 1)
           else
-            p.arretPasEnvoyes(restants: 1),
+            p.arretRefusesPaquet(refusesPaquet: 1),
         ].join(' ');
         final String? lu = tester
             .widget<Text>(find.byKey(const ValueKey<String>('groupe-resultat')))
@@ -831,29 +832,31 @@ void main() {
           find.textContaining(phraseCode('fait'), findRichText: true),
           findsNWidgets(50),
         );
-        // Le 51e est nomme sur sa ligne : « Pas envoye » apres un refus du
-        // paquet entier, « Resultat inconnu » apres une exception (jamais
-        // « Pas envoye » : il a pu etre ecrit).
+        // Le 51e est nomme sur sa ligne : « Refuse avec le paquet » apres
+        // un refus du paquet entier, « Resultat inconnu » apres une
+        // exception ; jamais « Pas envoye » : il est parti.
         final String cle51 = inconnu
             ? 'groupe-inconnu-e51'
-            : 'groupe-pas-envoye-e51';
+            : 'groupe-refuse-paquet-e51';
         expect(
           tester.widget<Text>(find.byKey(ValueKey<String>(cle51))).data,
           'Eleve 51\u00a0: '
-          '${inconnu ? p.resultatInconnu : p.resultatPasEnvoye}',
+          '${inconnu ? p.resultatInconnu : p.resultatRefusPaquet}',
         );
         expect(
           find.byKey(
             ValueKey<String>(
-              inconnu ? 'groupe-pas-envoye-e51' : 'groupe-inconnu-e51',
+              inconnu ? 'groupe-refuse-paquet-e51' : 'groupe-inconnu-e51',
             ),
           ),
           findsNothing,
         );
-        if (inconnu) {
-          expect(lu, isNot(contains(p.resultatPasEnvoye)));
-          expect(find.textContaining(p.resultatPasEnvoye), findsNothing);
-        }
+        expect(
+          find.byKey(const ValueKey<String>('groupe-pas-envoye-e51')),
+          findsNothing,
+        );
+        expect(lu, isNot(contains(p.resultatPasEnvoye)));
+        expect(find.textContaining(p.resultatPasEnvoye), findsNothing);
         expect(
           find.byKey(const ValueKey<String>('groupe-pas-envoye-e50')),
           findsNothing,
@@ -924,6 +927,63 @@ void main() {
       expect(banc.arrivees.lectures.length, greaterThan(lecturesAvant));
     });
 
+    // FINITIONS-MANQUES (suite de la PR #960) : 101 eleves, le deuxieme
+    // paquet refuse en entier. Ses 50 eleves sont « Refuses avec le
+    // paquet » ; le 101e, jamais parti, reste « Pas envoye ». Les deux se
+    // lisent distinctement, et aucun n'est « Resultat inconnu ».
+    testWidgets('liste, placer 101 : refuses avec le paquet et non envoyes, '
+        'distincts', (tester) async {
+      final _PlacementParPaquets placement = _PlacementParPaquets(
+        refusSecond: 'cle_deja_utilisee',
+      );
+      final _Banc banc = _Banc(
+        lignes: <LigneArrivee>[_uneDemande(101)],
+        placement: placement,
+      );
+      await _monterListe(
+        tester,
+        banc,
+        largeur: 1440,
+        hauteur: 1400,
+        vue: VueArrivees.acceptees,
+        avis: true,
+      );
+      await retenirPremiere(tester);
+      await _toucher(tester, 'inscriptions-selection-placer');
+      await _toucher(tester, 'groupe-placer');
+      expect(placement.tailles, <int>[50, 50]);
+      final p = t.ge.placement;
+      final String bilan =
+          '${p.arretTete(places: 50)} '
+          '${p.arretRefusesPaquet(refusesPaquet: 50)} '
+          '${p.arretPasEnvoyes(restants: 1)}';
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey<String>('groupe-resultat')))
+            .data,
+        bilan,
+      );
+      for (int i = 51; i <= 100; i++) {
+        expect(
+          find.byKey(ValueKey<String>('groupe-refuse-paquet-e$i')),
+          findsOneWidget,
+          reason: 'e$i',
+        );
+      }
+      expect(find.textContaining(p.resultatRefusPaquet), findsNWidgets(50));
+      expect(
+        find.byKey(const ValueKey<String>('groupe-pas-envoye-e101')),
+        findsOneWidget,
+      );
+      expect(find.textContaining(p.resultatPasEnvoye), findsNWidgets(1));
+      expect(find.textContaining(p.resultatInconnu), findsNothing);
+      await _toucher(tester, 'groupe-terminer');
+      attendreAvisEchec(
+        tester,
+        '$bilan ${p.raisonArret(phrase: phraseCode('cle_deja_utilisee'))}',
+      );
+    });
+
     // LOT 4 quater : des refus du premier paquet, puis un arret du second.
     // Le bilan compte les refus reels, puis le non envoye.
     testWidgets('liste, placer 51 : refus et arret ensemble', (tester) async {
@@ -949,7 +1009,7 @@ void main() {
       final p = t.ge.placement;
       final String bilan =
           '${p.arretTete(places: 49)} ${p.arretRefuses(refuses: 1)} '
-          '${p.arretPasEnvoyes(restants: 1)}';
+          '${p.arretRefusesPaquet(refusesPaquet: 1)}';
       expect(
         tester
             .widget<Text>(find.byKey(const ValueKey<String>('groupe-resultat')))
@@ -963,7 +1023,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.byKey(const ValueKey<String>('groupe-pas-envoye-e51')),
+        find.byKey(const ValueKey<String>('groupe-refuse-paquet-e51')),
         findsOneWidget,
       );
       expect(find.textContaining(p.resultatInconnu), findsNothing);
@@ -1739,6 +1799,110 @@ void main() {
           findsOneWidget,
         );
       });
+    }
+  });
+
+  // FINITIONS-MANQUES (suite de la PR #960) : en arabe, la ligne d'un eleve
+  // ne garde ni l'espace insecable ni les deux-points a la francaise ; le
+  // prenom et le resultat sont isoles (U+2068, U+2069).
+  group('ligne d un eleve en arabe', () {
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+
+    testWidgets('51 eleves, second paquet refuse : la ligne arabe', (
+      WidgetTester tester,
+    ) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+      final _Banc banc = _Banc(
+        lignes: <LigneArrivee>[_uneDemande(51)],
+        placement: _PlacementParPaquets(refusSecond: 'cle_deja_utilisee'),
+      );
+      await _monterListe(
+        tester,
+        banc,
+        largeur: 1440,
+        hauteur: 1400,
+        vue: VueArrivees.acceptees,
+        direction: TextDirection.rtl,
+        avis: true,
+      );
+      await tester.tap(find.byType(CaseACocher).last);
+      await laisser(tester);
+      await _toucher(tester, 'inscriptions-selection-placer');
+      await _toucher(tester, 'groupe-placer');
+      final String? ligne = tester
+          .widget<Text>(
+            find.byKey(const ValueKey<String>('groupe-refuse-paquet-e51')),
+          )
+          .data;
+      expect(
+        ligne,
+        '\u2068Eleve 51\u2069: '
+        '\u2068${t.ge.placement.resultatRefusPaquet}\u2069',
+      );
+      expect(ligne, isNot(contains('\u00a0')));
+      expect(ligne, isNot(contains(' :')));
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  // Captures FINITIONS-MANQUES
+  // (CAPTURE_DIR=docs/current/captures/E2E/FINITIONS-MANQUES), vraies polices,
+  // fr et ar, 390 et 1280 : 101 eleves, le second paquet refuse en entier ;
+  // le bas du bilan montre les derniers « Refuse avec le paquet » puis le
+  // seul « Pas envoye ».
+  group('captures FINITIONS-MANQUES', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+
+    for (final (String nom, double largeur, double hauteur)
+        in const <(String, double, double)>[
+          ('390', 390, 844),
+          ('1280', 1280, 800),
+        ]) {
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        final String l = langue.languageCode;
+        testWidgets('refus du paquet entier, 101 eleves $l $nom', (
+          WidgetTester tester,
+        ) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          final _Banc banc = _Banc(
+            lignes: <LigneArrivee>[_uneDemande(101)],
+            placement: _PlacementParPaquets(refusSecond: 'cle_deja_utilisee'),
+          );
+          // La ligne de 101 eleves est plus haute que l'ecran du
+          // telephone : la selection se fait dans une vue haute, puis la
+          // vue reprend sa taille avant les captures.
+          await _monterListe(
+            tester,
+            banc,
+            largeur: largeur,
+            hauteur: 6000,
+            vue: VueArrivees.acceptees,
+            direction: langue == AppLocale.ar
+                ? TextDirection.rtl
+                : TextDirection.ltr,
+            avis: true,
+          );
+          await tester.tap(find.byType(CaseACocher).last);
+          await laisser(tester);
+          await _toucher(tester, 'inscriptions-selection-placer');
+          await _toucher(tester, 'groupe-placer');
+          tester.view.physicalSize = Size(largeur, hauteur);
+          await laisser(tester);
+          await tester.ensureVisible(
+            find.byKey(const ValueKey<String>('groupe-resultat')),
+          );
+          await laisser(tester);
+          await capturerVue(tester, 'finitions_paquet_haut_${l}_$nom');
+          await tester.ensureVisible(
+            find.byKey(const ValueKey<String>('groupe-terminer')),
+          );
+          await laisser(tester);
+          await capturerVue(tester, 'finitions_paquet_bas_${l}_$nom');
+          await tester.pumpWidget(const SizedBox());
+        });
+      }
     }
   });
 }

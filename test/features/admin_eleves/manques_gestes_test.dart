@@ -8,6 +8,7 @@
 //
 // Captures R3 (CAPTURE_DIR) : le volet a 390 et 1280, en francais et en
 // arabe, vraies polices, donnees fictives.
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -118,6 +119,7 @@ Future<void> _monterVolet(
   double largeur = 1280,
   double hauteur = 1400,
   TextDirection? direction,
+  bool horsLigne = false,
 }) => monterRecrutement(
   tester,
   chemin: '/admin/eleves',
@@ -155,8 +157,29 @@ Future<void> _monterVolet(
   largeur: largeur,
   hauteur: hauteur,
   direction: direction,
+  horsLigne: horsLigne,
   avis: true,
 );
+
+/// FINITIONS-MANQUES : une relance dont la lecture attend [attente], ou
+/// echoue tant que [echecs] n'est pas epuise.
+class _RelanceLente extends FauxRelanceFamille {
+  _RelanceLente({this.attente, this.echecs = 0});
+
+  final Completer<FicheRelance>? attente;
+  int echecs;
+  int lectures = 0;
+
+  @override
+  Future<FicheRelance> lire(String eleveId) {
+    lectures++;
+    if (echecs > 0) {
+      echecs--;
+      return Future<FicheRelance>.error(Exception('lecture'));
+    }
+    return attente?.future ?? super.lire(eleveId);
+  }
+}
 
 Future<void> _toucher(WidgetTester tester, Finder f) async {
   await tester.ensureVisible(f);
@@ -341,6 +364,115 @@ void main() {
     });
   });
 
+  // FINITIONS-MANQUES (14/12/2026) : une ligne sans geste possible le dit,
+  // en lecture, apres un echec de lecture et hors connexion.
+  group('« Relancer la famille » : chaque etat a sa phrase', () {
+    String? etat(WidgetTester tester) =>
+        tester.widget<Text>(find.byKey(RelancerFamille.cleEtat)).data;
+
+    testWidgets('en lecture : aucun bouton, la phrase le dit', (tester) async {
+      final _RelanceLente relance = _RelanceLente(
+        attente: Completer<FicheRelance>(),
+      );
+      await _monterVolet(tester, relance: relance);
+      expect(find.byKey(RelancerFamille.cle), findsNothing);
+      expect(etat(tester), r.lecture);
+      relance.attente!.complete(
+        const FicheRelance(
+          manques: <ManqueFamille>[ManqueFamille.dossier],
+          peutRelancer: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(RelancerFamille.cle), findsOneWidget);
+      expect(find.byKey(RelancerFamille.cleEtat), findsNothing);
+    });
+
+    testWidgets('lecture en echec : la phrase, puis « Reessayer » relit sans '
+        'rien ecrire', (tester) async {
+      final _RelanceLente relance = _RelanceLente(echecs: 1);
+      await _monterVolet(tester, relance: relance);
+      expect(find.byKey(RelancerFamille.cle), findsNothing);
+      expect(etat(tester), r.lectureEchec);
+      final Finder reessayer = find.byKey(RelancerFamille.cleReessayer);
+      expect(
+        find.descendant(of: reessayer, matching: find.text(t.commun.reessayer)),
+        findsOneWidget,
+      );
+      final int avant = relance.lectures;
+      await _toucher(tester, reessayer);
+      expect(relance.lectures, greaterThan(avant));
+      expect(relance.relances, isEmpty);
+      expect(find.text(_dossier), findsNothing);
+      expect(find.byKey(RelancerFamille.cle), findsOneWidget);
+      expect(find.byKey(RelancerFamille.cleEtat), findsNothing);
+    });
+
+    testWidgets('hors connexion, rien de lu : la phrase du reseau, ni '
+        'bouton ni « Reessayer »', (tester) async {
+      await _monterVolet(
+        tester,
+        relance: _RelanceLente(echecs: 1),
+        horsLigne: true,
+      );
+      expect(find.byKey(RelancerFamille.cle), findsNothing);
+      expect(find.byKey(RelancerFamille.cleReessayer), findsNothing);
+      expect(etat(tester), r.horsLigne);
+    });
+
+    testWidgets('hors connexion, fiche lue : la derniere relance reste, le '
+        'bouton cede a la phrase', (tester) async {
+      await _monterVolet(
+        tester,
+        horsLigne: true,
+        relance: FauxRelanceFamille(
+          fiche: FicheRelance(
+            manques: const <ManqueFamille>[ManqueFamille.dossier],
+            derniere: (par: 'Amina K.', le: DateTime.utc(2026, 12, 12, 9, 30)),
+            peutRelancer: true,
+          ),
+        ),
+      );
+      expect(find.byKey(RelancerFamille.cle), findsNothing);
+      expect(find.byKey(RelancerFamille.clePhrase), findsOneWidget);
+      expect(etat(tester), r.horsLigne);
+    });
+
+    testWidgets('hors connexion : la photo et la classe disent la '
+        'connexion, jamais « pas ouvert a votre compte »', (tester) async {
+      await _monterVolet(tester, horsLigne: true);
+      for (final String code in <String>['photo', 'classe']) {
+        expect(find.byKey(VoletEleve.cleGeste(code)), findsNothing);
+        expect(
+          tester
+              .widget<Text>(
+                find.byKey(ValueKey<String>('volet-eleve-sans-geste-$code')),
+              )
+              .data,
+          r.sansReseau,
+          reason: code,
+        );
+      }
+      expect(find.text(r.sansGeste), findsNothing);
+    });
+
+    testWidgets('hors connexion, geste deja impossible : la raison seule, '
+        'pas deux phrases', (tester) async {
+      await _monterVolet(
+        tester,
+        horsLigne: true,
+        relance: FauxRelanceFamille(
+          fiche: const FicheRelance(
+            manques: <ManqueFamille>[ManqueFamille.dossier],
+            raison: RaisonRelance.familleInjoignable,
+          ),
+        ),
+      );
+      expect(find.text(r.injoignable), findsOneWidget);
+      expect(find.byKey(RelancerFamille.cleEtat), findsNothing);
+    });
+  });
+
   group('la notification nomme ce qui manque', () {
     test('photo, fiche, les deux, rien de connu', () {
       final e = t.notifications.evenements;
@@ -372,6 +504,45 @@ void main() {
         e.inconnu,
       );
     });
+  });
+
+  // Captures R3 de FINITIONS-MANQUES : les trois etats de la ligne
+  // « Relancer la famille » (docs/current/captures/E2E/FINITIONS-MANQUES/,
+  // CAPTURE_DIR).
+  group('captures finitions', skip: sautSansCapture, () {
+    for (final (String l, AppLocale langue) in <(String, AppLocale)>[
+      ('fr', AppLocale.fr),
+      ('ar', AppLocale.ar),
+    ]) {
+      for (final double largeur in <double>[390, 1280]) {
+        for (final (String nom, FauxRelanceFamille Function() faux, bool hl)
+            in <(String, FauxRelanceFamille Function(), bool)>[
+              (
+                'lecture',
+                () => _RelanceLente(attente: Completer<FicheRelance>()),
+                false,
+              ),
+              ('echec', () => _RelanceLente(echecs: 1), false),
+              ('hors_ligne', () => _RelanceLente(echecs: 1), true),
+            ]) {
+          testWidgets('relance $nom $l ${largeur.toInt()}', (tester) async {
+            LocaleSettings.setLocaleSync(langue);
+            addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+            await _monterVolet(
+              tester,
+              largeur: largeur,
+              hauteur: 1000,
+              direction: l == 'ar' ? TextDirection.rtl : null,
+              relance: faux(),
+              horsLigne: hl,
+            );
+            debugPrint(
+              'PNG ${await capturerVue(tester, 'finitions_relance_${nom}_${l}_${largeur.toInt()}')}',
+            );
+          });
+        }
+      }
+    }
   });
 
   // Captures R3 : docs/current/captures/E2E/MANQUES-GESTES/ (CAPTURE_DIR).
