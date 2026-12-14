@@ -266,8 +266,12 @@ class VoletEleve extends ConsumerWidget {
         ref.watch(capacitesDirectionProvider).value ??
         CapacitesDirection.aucune;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    // Hors connexion, la ligne le dit, jamais « pas ouvert a votre compte »
+    // (FINITIONS-MANQUES).
     Widget sansGeste(String code) => Text(
-      t.ge.eleves.relanceFamille.sansGeste,
+      horsLigne
+          ? t.ge.eleves.relanceFamille.sansReseau
+          : t.ge.eleves.relanceFamille.sansGeste,
       key: ValueKey<String>('volet-eleve-sans-geste-$code'),
       style: Theme.of(context).textTheme.bodySmall,
     );

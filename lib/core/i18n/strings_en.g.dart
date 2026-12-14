@@ -15360,11 +15360,17 @@ class _Traductions$ge$placement$en extends Traductions$ge$placement$fr {
 		one: '${inconnus} student has an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.',
 		other: '${inconnus} students have an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.',
 	);
+	@override String arretRefusesPaquet({required num refusesPaquet}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(refusesPaquet,
+		one: '${refusesPaquet} student was refused with their batch: they are still waiting for a class.',
+		other: '${refusesPaquet} students were refused with their batch: they are still waiting for a class.',
+	);
 	@override String arretPasEnvoyes({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(restants,
 		one: '${restants} student was not sent: they are still waiting for a class.',
 		other: '${restants} students were not sent: they are still waiting for a class.',
 	);
 	@override String get resultatInconnu => 'Result unknown: reread the list.';
+	@override String get resultatRefusPaquet => 'Refused with the batch: nothing was placed, they are still waiting for a class.';
+	@override String ligneEleve({required Object prenom, required Object resultat}) => '${prenom}: ${resultat}';
 	@override String get resultatPasEnvoye => 'Not sent: the placement stopped before this student.';
 	@override String raisonArret({required Object phrase}) => 'Reason for the stop: ${phrase}';
 }
@@ -29428,6 +29434,10 @@ class _Traductions$ge$eleves$relanceFamille$en extends Traductions$ge$eleves$rel
 	);
 	@override String echec({required Object cause}) => 'The family was not reminded: ${cause}';
 	@override String get sansGeste => 'Your account cannot do this.';
+	@override String get lecture => 'Reading: the button will appear if the family can be reminded.';
+	@override String get lectureEchec => 'The reminder could not be read: it is not yet known whether the family can be reminded.';
+	@override String get horsLigne => 'The family can be reminded when the connection is back.';
+	@override String get sansReseau => 'This can be done when the connection is back.';
 }
 
 // Path: ge.eleves.volet
@@ -53302,8 +53312,11 @@ extension on TraductionsEn {
 			'ge.placement.arretTete' => ({required Object places}) => 'Placement stopped before the end. Placed: ${places}.',
 			'ge.placement.arretRefuses' => ({required Object refuses}) => 'Refused: ${refuses}.',
 			'ge.placement.arretInconnus' => ({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(inconnus, one: '${inconnus} student has an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.', other: '${inconnus} students have an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.', ), 
+			'ge.placement.arretRefusesPaquet' => ({required num refusesPaquet}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(refusesPaquet, one: '${refusesPaquet} student was refused with their batch: they are still waiting for a class.', other: '${refusesPaquet} students were refused with their batch: they are still waiting for a class.', ), 
 			'ge.placement.arretPasEnvoyes' => ({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(restants, one: '${restants} student was not sent: they are still waiting for a class.', other: '${restants} students were not sent: they are still waiting for a class.', ), 
 			'ge.placement.resultatInconnu' => 'Result unknown: reread the list.',
+			'ge.placement.resultatRefusPaquet' => 'Refused with the batch: nothing was placed, they are still waiting for a class.',
+			'ge.placement.ligneEleve' => ({required Object prenom, required Object resultat}) => '${prenom}: ${resultat}',
 			'ge.placement.resultatPasEnvoye' => 'Not sent: the placement stopped before this student.',
 			'ge.placement.raisonArret' => ({required Object phrase}) => 'Reason for the stop: ${phrase}',
 			'ge.moteurs.raisonInconnue.plus' => 'Another favourable criterion',
@@ -53410,6 +53423,10 @@ extension on TraductionsEn {
 			'ge.eleves.relanceFamille.fait' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Family reminded. People told: ${n}.', other: 'Family reminded. People told: ${n}.', ), 
 			'ge.eleves.relanceFamille.echec' => ({required Object cause}) => 'The family was not reminded: ${cause}',
 			'ge.eleves.relanceFamille.sansGeste' => 'Your account cannot do this.',
+			'ge.eleves.relanceFamille.lecture' => 'Reading: the button will appear if the family can be reminded.',
+			'ge.eleves.relanceFamille.lectureEchec' => 'The reminder could not be read: it is not yet known whether the family can be reminded.',
+			'ge.eleves.relanceFamille.horsLigne' => 'The family can be reminded when the connection is back.',
+			'ge.eleves.relanceFamille.sansReseau' => 'This can be done when the connection is back.',
 			'ge.eleves.volet.fermer' => 'Close the preview',
 			'ge.eleves.volet.ouvrirDossier' => 'Open the file',
 			'ge.eleves.volet.photoEnGrand' => ({required Object deNom}) => 'See ${deNom}’s photo full size',
@@ -53784,6 +53801,8 @@ extension on TraductionsEn {
 			'ge.comptes.gestes.k2Tuteur.phrase' => 'The person stays their family\'s guardian, and account holder if they are; only their student profile is removed. Nothing is deleted: it can be restored.',
 			'ge.comptes.gestes.k2Tuteur.cote' => 'The person keeps their guardian account and no longer has a student profile. They are notified in the app.',
 			'ge.comptes.gestes.retablir.titre' => 'Restore the student profile',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.gestes.retablir.phrase' => 'Reopens the student profile that was removed. Classes left and cancelled invoices do not come back: place the person again if needed.',
 			'ge.comptes.gestes.retablir.cote' => 'The person gets their student profile back. They are notified in the app.',
 			'ge.comptes.gestes.k7.titre' => 'Also takes classes',
@@ -53791,8 +53810,6 @@ extension on TraductionsEn {
 			'ge.comptes.gestes.k7.cote' => 'The person keeps their guardian account and now has a student profile. They are notified in the app.',
 			'ge.comptes.gestes.double.titre' => 'Duplicate profile',
 			'ge.comptes.gestes.double.menu' => 'Duplicate profile…',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.gestes.double.phrase' => 'For the same person registered twice in the family: choose the profile to keep. The other is removed, its unpaid invoices are cancelled, and its history is kept.',
 			'ge.comptes.gestes.double.cote' => 'The family\'s account holder is notified in the app. The removed profile can be restored.',
 			'ge.comptes.gestes.retablirDouble.titre' => 'Restore the removed profile',
@@ -54298,6 +54315,8 @@ extension on TraductionsEn {
 			'cy.detail.fuseau' => 'Family time zone',
 			'cy.detail.courriel' => 'Email',
 			'cy.detail.whatsapp' => 'WhatsApp',
+			_ => null,
+		} ?? switch (path) {
 			'cy.detail.contactReserve' => 'Contact details are shown only to people who are allowed to see them.',
 			'cy.detail.contactAucun' => 'No contact details are recorded for this family.',
 			'cy.detail.dossierFamille' => 'Open the family page',
@@ -54305,8 +54324,6 @@ extension on TraductionsEn {
 			'cy.detail.recueCle' => 'Received',
 			'cy.detail.aLaMinute' => 'This slot falls on a specific minute: it is not grouped with other requests yet. To open a class with other families, propose a slot on the hour.',
 			'cy.detail.proposition' => 'Slot proposed to the family',
-			_ => null,
-		} ?? switch (path) {
 			'cy.detail.sansGroupe' => 'No other request for this slot yet.',
 			'cy.detail.uneFamille' => 'Only one family has requested this slot: the class is waiting for another family before it can open.',
 			'cy.detail.familles' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} family', other: '${n} families', ), 
@@ -54812,6 +54829,8 @@ extension on TraductionsEn {
 			'fichePartage.feuille.precisions.enPause' => 'Sessions are on a break.',
 			'fichePartage.feuille.precisions.suspendu' => 'Place kept.',
 			'fichePartage.feuille.horaire.titre' => 'Schedule',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.feuille.horaire.jour' => 'Day',
 			'fichePartage.feuille.horaire.heure' => 'Time',
 			'fichePartage.feuille.horaire.aucun' => 'The schedule comes with the class.',
@@ -54819,8 +54838,6 @@ extension on TraductionsEn {
 			'fichePartage.feuille.classe' => 'Class',
 			'fichePartage.feuille.niveau' => 'Level',
 			'fichePartage.feuille.niveauInconnu' => 'Not assessed yet',
-			_ => null,
-		} ?? switch (path) {
 			'fichePartage.feuille.presence.titre' => 'Attendance',
 			'fichePartage.feuille.presence.resume' => ({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(suivies, one: '${suivies} session attended out of ${total}', other: '${suivies} sessions attended out of ${total}', ), 
 			'fichePartage.feuille.presence.aucune' => 'No session yet.',

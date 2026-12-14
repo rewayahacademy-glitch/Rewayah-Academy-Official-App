@@ -392,8 +392,12 @@ class _Manque extends ConsumerWidget {
     final TextStyle muet = palette.inkMuted.applyTo(
       textes.bodySmall ?? const TextStyle(),
     );
+    // Hors connexion, la ligne le dit, jamais « pas ouvert a votre compte »
+    // (FINITIONS-MANQUES).
     Widget sansGeste() => Text(
-      t.ge.eleves.relanceFamille.sansGeste,
+      horsLigne
+          ? t.ge.eleves.relanceFamille.sansReseau
+          : t.ge.eleves.relanceFamille.sansGeste,
       key: TeteDossier.cleSansGeste,
       style: muet,
     );

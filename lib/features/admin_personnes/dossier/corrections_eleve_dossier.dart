@@ -34,6 +34,7 @@ import '../../../core/i18n/strings.g.dart';
 import '../../../core/offres/offre_horaire.dart' show LangueCours;
 import '../../../core/offres/service_offres.dart' show languesCoursProvider;
 import '../../../core/photos/photo_personne.dart';
+import '../../../core/reseau/etat_sans_donnees.dart' show lectureHorsLigne;
 import '../../../core/reseau/service_reseau.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -541,7 +542,10 @@ String? phraseRelance(FicheRelance f) {
 /// « Relancer la famille » (ou « Demander au tuteur », [libelle]) : la
 /// famille recoit une notification qui nomme ce qui manque (la photo, la
 /// fiche d'inscription). Le bouton n'est rendu que si le serveur dit que le
-/// geste peut aboutir ; sinon une phrase vraie dit pourquoi. Sous le bouton,
+/// geste peut aboutir ; sinon une phrase vraie dit pourquoi, y compris
+/// pendant la lecture, apres un echec de lecture (avec « Reessayer », qui
+/// relit seulement) et hors connexion (FINITIONS-MANQUES, 14/12/2026 : une
+/// ligne sans geste possible le dit). Sous le bouton,
 /// la verite du geste ecrite sur l'objet (« Famille relancee par X, le ... »).
 /// Une notification informe, elle n'agit pas : rien ne change pour la
 /// famille tant qu'elle n'a pas fait le geste elle-meme.
@@ -563,6 +567,15 @@ class RelancerFamille extends ConsumerStatefulWidget {
 
   /// La phrase qui dit pourquoi aucun bouton n'est rendu (tests).
   static const Key cleRaison = ValueKey<String>('relancer-famille-raison');
+
+  /// La phrase de l'etat de la lecture ou du reseau : en lecture, lecture en
+  /// echec, hors connexion (tests).
+  static const Key cleEtat = ValueKey<String>('relancer-famille-etat');
+
+  /// « Reessayer » apres un echec de lecture : relit, n'ecrit rien (tests).
+  static const Key cleReessayer = ValueKey<String>(
+    'relancer-famille-reessayer',
+  );
 
   @override
   ConsumerState<RelancerFamille> createState() => _EtatRelancer();
@@ -607,14 +620,40 @@ class _EtatRelancer extends ConsumerState<RelancerFamille> {
     if (ref.watch(portRelanceFamilleProvider) == null) {
       return const SizedBox.shrink();
     }
-    final FicheRelance? f = ref
-        .watch(relanceFamilleProvider(widget.eleveId))
-        .value;
-    if (f == null) return const SizedBox.shrink();
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final TextTheme textes = Theme.of(context).textTheme;
     final TextStyle muet = AppPalette.of(context).inkMuted
         .applyTo(textes.bodySmall ?? const TextStyle());
+    // Hors connexion, une fiche deja lue reste montree telle quelle.
+    final AsyncValue<FicheRelance> lecture = lectureHorsLigne(
+      ref.watch(relanceFamilleProvider(widget.eleveId)),
+      horsLigne: horsLigne,
+    );
+    final FicheRelance? f = lecture.value;
+    if (f == null) {
+      // Aucune fiche lue : la ligne dit pourquoi elle n'a pas de bouton.
+      if (horsLigne) {
+        return Text(k.horsLigne, key: RelancerFamille.cleEtat, style: muet);
+      }
+      if (!lecture.hasError) {
+        return Text(k.lecture, key: RelancerFamille.cleEtat, style: muet);
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(k.lectureEchec, key: RelancerFamille.cleEtat, style: muet),
+          LienFleche(
+            key: RelancerFamille.cleReessayer,
+            libelle: t.commun.reessayer,
+            fleche: false,
+            alignerEnDebut: true,
+            onPress: () =>
+                ref.invalidate(relanceFamilleProvider(widget.eleveId)),
+          ),
+        ],
+      );
+    }
     final String? raison = switch (f.raison) {
       RaisonRelance.familleInjoignable => k.injoignable,
       RaisonRelance.dejaRelanceeAujourdhui => k.demain,
@@ -638,6 +677,9 @@ class _EtatRelancer extends ConsumerState<RelancerFamille> {
           Text(phrase, key: RelancerFamille.clePhrase, style: muet),
         if (raison != null)
           Text(raison, key: RelancerFamille.cleRaison, style: muet),
+        // Le geste serait possible, mais pas sans reseau : la ligne le dit.
+        if (f.peutRelancer && horsLigne)
+          Text(k.horsLigne, key: RelancerFamille.cleEtat, style: muet),
       ],
     );
   }

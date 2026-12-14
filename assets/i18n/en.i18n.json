@@ -20557,11 +20557,17 @@
         "one": "{inconnus} student has an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.",
         "other": "{inconnus} students have an unknown result: the sending returned no readable answer, they may have been placed. Reread the list."
       },
+      "arretRefusesPaquet(plural, param=refusesPaquet)": {
+        "one": "{refusesPaquet} student was refused with their batch: they are still waiting for a class.",
+        "other": "{refusesPaquet} students were refused with their batch: they are still waiting for a class."
+      },
       "arretPasEnvoyes(plural, param=restants)": {
         "one": "{restants} student was not sent: they are still waiting for a class.",
         "other": "{restants} students were not sent: they are still waiting for a class."
       },
       "resultatInconnu": "Result unknown: reread the list.",
+      "resultatRefusPaquet": "Refused with the batch: nothing was placed, they are still waiting for a class.",
+      "ligneEleve": "{prenom}: {resultat}",
       "resultatPasEnvoye": "Not sent: the placement stopped before this student.",
       "raisonArret": "Reason for the stop: {phrase}"
     },
@@ -20693,7 +20699,11 @@
           "other": "Family reminded. People told: {n}."
         },
         "echec": "The family was not reminded: {cause}",
-        "sansGeste": "Your account cannot do this."
+        "sansGeste": "Your account cannot do this.",
+        "lecture": "Reading: the button will appear if the family can be reminded.",
+        "lectureEchec": "The reminder could not be read: it is not yet known whether the family can be reminded.",
+        "horsLigne": "The family can be reminded when the connection is back.",
+        "sansReseau": "This can be done when the connection is back."
       },
       "volet": {
         "fermer": "Close the preview",

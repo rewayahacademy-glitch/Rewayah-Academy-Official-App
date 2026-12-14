@@ -20545,11 +20545,17 @@
         "one": "{inconnus} élève a un résultat inconnu : son envoi n'a pas rendu de réponse lisible, il a peut-être été placé. Relisez la liste.",
         "other": "{inconnus} élèves ont un résultat inconnu : leur envoi n'a pas rendu de réponse lisible, ils ont peut-être été placés. Relisez la liste."
       },
+      "arretRefusesPaquet(plural, param=refusesPaquet)": {
+        "one": "{refusesPaquet} élève a été refusé avec son paquet : il attend toujours une classe.",
+        "other": "{refusesPaquet} élèves ont été refusés avec leur paquet : ils attendent toujours une classe."
+      },
       "arretPasEnvoyes(plural, param=restants)": {
         "one": "{restants} élève n'a pas été envoyé : il attend toujours une classe.",
         "other": "{restants} élèves n'ont pas été envoyés : ils attendent toujours une classe."
       },
       "resultatInconnu": "Résultat inconnu : relisez la liste.",
+      "resultatRefusPaquet": "Refusé avec le paquet : rien n'a été placé, il attend toujours une classe.",
+      "ligneEleve": "{prenom} : {resultat}",
       "resultatPasEnvoye": "Pas envoyé : le placement s'est arrêté avant cet élève.",
       "raisonArret": "Raison de l'arrêt : {phrase}"
     },
@@ -20681,7 +20687,11 @@
           "other": "Famille relancée. Personnes prévenues\u00a0: {n}."
         },
         "echec": "La famille n'est pas relancée\u00a0: {cause}",
-        "sansGeste": "Ce geste n'est pas ouvert à votre compte."
+        "sansGeste": "Ce geste n'est pas ouvert à votre compte.",
+        "lecture": "Lecture en cours : le bouton apparaîtra si la famille peut être relancée.",
+        "lectureEchec": "La relance n'a pas pu être lue : on ne sait pas encore si la famille peut être relancée.",
+        "horsLigne": "La famille pourra être relancée quand la connexion reviendra.",
+        "sansReseau": "Ce geste sera possible quand la connexion reviendra."
       },
       "volet": {
         "fermer": "Fermer l’aperçu",

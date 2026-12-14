@@ -15944,6 +15944,14 @@ class _Traductions$ge$placement$ar extends Traductions$ge$placement$fr {
 		many: '⁨${inconnus}⁩ طالبًا نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.',
 		other: '⁨${inconnus}⁩ طالب نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.',
 	);
+	@override String arretRefusesPaquet({required num refusesPaquet}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(refusesPaquet,
+		zero: 'لم يُرفض أي طالب مع حزمته.',
+		one: 'رُفض طالب واحد مع حزمته: ما زال ينتظر صفًا.',
+		two: 'رُفض طالبان مع حزمتهما: ما زالا ينتظران صفًا.',
+		few: 'رُفض ⁨${refusesPaquet}⁩ طلاب مع حزمتهم: ما زالوا ينتظرون صفًا.',
+		many: 'رُفض ⁨${refusesPaquet}⁩ طالبًا مع حزمتهم: ما زالوا ينتظرون صفًا.',
+		other: 'رُفض ⁨${refusesPaquet}⁩ طالب مع حزمتهم: ما زالوا ينتظرون صفًا.',
+	);
 	@override String arretPasEnvoyes({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(restants,
 		zero: 'لم يبقَ أي طالب دون إرسال.',
 		one: 'لم يُرسَل طالب واحد: ما زال ينتظر صفًا.',
@@ -15953,6 +15961,8 @@ class _Traductions$ge$placement$ar extends Traductions$ge$placement$fr {
 		other: 'لم يُرسَل ⁨${restants}⁩ طالب: ما زالوا ينتظرون صفًا.',
 	);
 	@override String get resultatInconnu => 'النتيجة غير معروفة: أعد قراءة القائمة.';
+	@override String get resultatRefusPaquet => 'رُفض مع حزمته: لم يُوضع، وما زال ينتظر صفًا.';
+	@override String ligneEleve({required Object prenom, required Object resultat}) => '⁨${prenom}⁩: ⁨${resultat}⁩';
 	@override String get resultatPasEnvoye => 'لم يُرسَل: توقّف الوضع قبل هذا الطالب.';
 	@override String raisonArret({required Object phrase}) => 'سبب التوقف: ⁨${phrase}⁩';
 }
@@ -30605,6 +30615,10 @@ class _Traductions$ge$eleves$relanceFamille$ar extends Traductions$ge$eleves$rel
 	);
 	@override String echec({required Object cause}) => 'لم تُذكَّر العائلة: ⁨${cause}⁩';
 	@override String get sansGeste => 'حسابكم لا يتيح هذا الإجراء.';
+	@override String get lecture => 'جارٍ التحقق: سيظهر الزر إن أمكن تذكير العائلة.';
+	@override String get lectureEchec => 'تعذّرت قراءة التذكير: لا يُعرف بعدُ إن كان يمكن تذكير العائلة.';
+	@override String get horsLigne => 'يمكن تذكير العائلة عند عودة الاتصال.';
+	@override String get sansReseau => 'يمكن القيام بهذا الإجراء عند عودة الاتصال.';
 }
 
 // Path: ge.eleves.volet
@@ -54542,8 +54556,11 @@ extension on TraductionsAr {
 			'ge.placement.arretTete' => ({required Object places}) => 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩.',
 			'ge.placement.arretRefuses' => ({required Object refuses}) => 'تعذّر وضع ⁨${refuses}⁩.',
 			'ge.placement.arretInconnus' => ({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(inconnus, zero: 'لا طالب نتيجته غير معروفة.', one: 'طالب واحد نتيجته غير معروفة: لم يُرجِع إرساله ردًا مقروءًا، وربما وُضع في صف. أعد قراءة القائمة.', two: 'طالبان نتيجتهما غير معروفة: لم يُرجِع إرسالهما ردًا مقروءًا، وربما وُضعا في صف. أعد قراءة القائمة.', few: '⁨${inconnus}⁩ طلاب نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.', many: '⁨${inconnus}⁩ طالبًا نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.', other: '⁨${inconnus}⁩ طالب نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.', ), 
+			'ge.placement.arretRefusesPaquet' => ({required num refusesPaquet}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(refusesPaquet, zero: 'لم يُرفض أي طالب مع حزمته.', one: 'رُفض طالب واحد مع حزمته: ما زال ينتظر صفًا.', two: 'رُفض طالبان مع حزمتهما: ما زالا ينتظران صفًا.', few: 'رُفض ⁨${refusesPaquet}⁩ طلاب مع حزمتهم: ما زالوا ينتظرون صفًا.', many: 'رُفض ⁨${refusesPaquet}⁩ طالبًا مع حزمتهم: ما زالوا ينتظرون صفًا.', other: 'رُفض ⁨${refusesPaquet}⁩ طالب مع حزمتهم: ما زالوا ينتظرون صفًا.', ), 
 			'ge.placement.arretPasEnvoyes' => ({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(restants, zero: 'لم يبقَ أي طالب دون إرسال.', one: 'لم يُرسَل طالب واحد: ما زال ينتظر صفًا.', two: 'لم يُرسَل طالبان: ما زالا ينتظران صفًا.', few: 'لم يُرسَل ⁨${restants}⁩ طلاب: ما زالوا ينتظرون صفًا.', many: 'لم يُرسَل ⁨${restants}⁩ طالبًا: ما زالوا ينتظرون صفًا.', other: 'لم يُرسَل ⁨${restants}⁩ طالب: ما زالوا ينتظرون صفًا.', ), 
 			'ge.placement.resultatInconnu' => 'النتيجة غير معروفة: أعد قراءة القائمة.',
+			'ge.placement.resultatRefusPaquet' => 'رُفض مع حزمته: لم يُوضع، وما زال ينتظر صفًا.',
+			'ge.placement.ligneEleve' => ({required Object prenom, required Object resultat}) => '⁨${prenom}⁩: ⁨${resultat}⁩',
 			'ge.placement.resultatPasEnvoye' => 'لم يُرسَل: توقّف الوضع قبل هذا الطالب.',
 			'ge.placement.raisonArret' => ({required Object phrase}) => 'سبب التوقف: ⁨${phrase}⁩',
 			'ge.moteurs.raisonInconnue.plus' => 'معيار آخر مناسب',
@@ -54650,6 +54667,10 @@ extension on TraductionsAr {
 			'ge.eleves.relanceFamille.fait' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'ذُكّرت العائلة. لم يُبلَّغ أحد.', one: 'ذُكّرت العائلة. أُبلغ شخص واحد.', two: 'ذُكّرت العائلة. أُبلغ شخصان.', few: 'ذُكّرت العائلة. أُبلغ ⁨${n}⁩ أشخاص.', many: 'ذُكّرت العائلة. أُبلغ ⁨${n}⁩ شخصًا.', other: 'ذُكّرت العائلة. أُبلغ ⁨${n}⁩ شخص.', ), 
 			'ge.eleves.relanceFamille.echec' => ({required Object cause}) => 'لم تُذكَّر العائلة: ⁨${cause}⁩',
 			'ge.eleves.relanceFamille.sansGeste' => 'حسابكم لا يتيح هذا الإجراء.',
+			'ge.eleves.relanceFamille.lecture' => 'جارٍ التحقق: سيظهر الزر إن أمكن تذكير العائلة.',
+			'ge.eleves.relanceFamille.lectureEchec' => 'تعذّرت قراءة التذكير: لا يُعرف بعدُ إن كان يمكن تذكير العائلة.',
+			'ge.eleves.relanceFamille.horsLigne' => 'يمكن تذكير العائلة عند عودة الاتصال.',
+			'ge.eleves.relanceFamille.sansReseau' => 'يمكن القيام بهذا الإجراء عند عودة الاتصال.',
 			'ge.eleves.volet.fermer' => 'إغلاق المعاينة',
 			'ge.eleves.volet.ouvrirDossier' => 'فتح الملف',
 			'ge.eleves.volet.photoEnGrand' => ({required Object deNom}) => 'عرض صورة ⁨${deNom}⁩ بالحجم الكامل',
@@ -55024,6 +55045,8 @@ extension on TraductionsAr {
 			'ge.comptes.gestes.k2Tuteur.phrase' => 'يبقى الشخص وليّ أمر عائلته، وصاحب الحساب إن كان كذلك؛ يُزال ملف الطالب فقط. لا يُحذف شيء: يمكن استعادته.',
 			'ge.comptes.gestes.k2Tuteur.cote' => 'يحتفظ الشخص بحساب وليّ الأمر ولا يبقى له ملف طالب. يُبلَّغ داخل التطبيق.',
 			'ge.comptes.gestes.retablir.titre' => 'استعادة ملف الطالب',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.gestes.retablir.phrase' => 'يعيد فتح ملف الطالب الذي أُزيل. لا تعود الحلقات التي غادرها ولا الفواتير الملغاة: ألحقوا الشخص بحلقة من جديد عند الحاجة.',
 			'ge.comptes.gestes.retablir.cote' => 'يستعيد الشخص ملف الطالب. يُبلَّغ داخل التطبيق.',
 			'ge.comptes.gestes.k7.titre' => 'يتابع دروسًا أيضًا',
@@ -55031,8 +55054,6 @@ extension on TraductionsAr {
 			'ge.comptes.gestes.k7.cote' => 'يحتفظ الشخص بحساب وليّ الأمر وصار له ملف طالب. يُبلَّغ داخل التطبيق.',
 			'ge.comptes.gestes.double.titre' => 'ملف مكرر',
 			'ge.comptes.gestes.double.menu' => 'ملف مكرر…',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.gestes.double.phrase' => 'لشخص واحد سُجّل مرتين في العائلة: اختاروا الملف الذي يبقى. يُزال الآخر، وتُلغى فواتيره غير المدفوعة، ويبقى سجله.',
 			'ge.comptes.gestes.double.cote' => 'يُبلَّغ صاحب حساب العائلة داخل التطبيق. يمكن استعادة الملف المُزال.',
 			'ge.comptes.gestes.retablirDouble.titre' => 'استعادة الملف المُزال',
@@ -55538,6 +55559,8 @@ extension on TraductionsAr {
 			'cy.detail.fuseau' => 'توقيت الأسرة',
 			'cy.detail.courriel' => 'البريد الإلكتروني',
 			'cy.detail.whatsapp' => 'واتساب',
+			_ => null,
+		} ?? switch (path) {
 			'cy.detail.contactReserve' => 'لا تظهر بيانات الاتصال إلا لمن له حق الاطلاع عليها.',
 			'cy.detail.contactAucun' => 'لا توجد بيانات اتصال مسجّلة لهذه الأسرة.',
 			'cy.detail.dossierFamille' => 'فتح صفحة الأسرة',
@@ -55545,8 +55568,6 @@ extension on TraductionsAr {
 			'cy.detail.recueCle' => 'تاريخ الوصول',
 			'cy.detail.aLaMinute' => 'هذا الموعد محدّد بالدقيقة: لا يُجمع بعدُ مع طلبات أخرى. لفتح فصل مع أسر أخرى، اقترح موعدًا على رأس الساعة.',
 			'cy.detail.proposition' => 'الموعد المقترح على الأسرة',
-			_ => null,
-		} ?? switch (path) {
 			'cy.detail.sansGroupe' => 'لا يوجد طلب آخر على هذا الموعد حتى الآن.',
 			'cy.detail.uneFamille' => 'أسرة واحدة فقط طلبت هذا الموعد: ينتظر الفصل أسرة أخرى قبل أن يُفتح.',
 			'cy.detail.familles' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ أسرة', one: 'أسرة واحدة', two: 'أسرتان', few: '⁨${n}⁩ أسر', many: '⁨${n}⁩ أسرةً', other: '⁨${n}⁩ أسرة', ), 
@@ -56052,6 +56073,8 @@ extension on TraductionsAr {
 			'fichePartage.feuille.precisions.enPause' => 'الحصص متوقفة مؤقتًا.',
 			'fichePartage.feuille.precisions.suspendu' => 'المكان محفوظ.',
 			'fichePartage.feuille.horaire.titre' => 'الموعد',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.feuille.horaire.jour' => 'اليوم',
 			'fichePartage.feuille.horaire.heure' => 'الساعة',
 			'fichePartage.feuille.horaire.aucun' => 'يُحدَّد الموعد مع الفصل.',
@@ -56059,8 +56082,6 @@ extension on TraductionsAr {
 			'fichePartage.feuille.classe' => 'الفصل',
 			'fichePartage.feuille.niveau' => 'المستوى',
 			'fichePartage.feuille.niveauInconnu' => 'لم يُقيَّم بعد',
-			_ => null,
-		} ?? switch (path) {
 			'fichePartage.feuille.presence.titre' => 'الحضور',
 			'fichePartage.feuille.presence.resume' => ({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(suivies, zero: 'لم تُحضَر أي حصة من ⁨${total}⁩', one: 'حصة واحدة من ⁨${total}⁩', two: 'حصتان من ⁨${total}⁩', few: '⁨${suivies}⁩ حصص من ⁨${total}⁩', many: '⁨${suivies}⁩ حصة من ⁨${total}⁩', other: '⁨${suivies}⁩ حصة من ⁨${total}⁩', ), 
 			'fichePartage.feuille.presence.aucune' => 'لا حصص حتى الآن.',
