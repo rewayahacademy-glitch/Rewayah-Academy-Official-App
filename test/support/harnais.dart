@@ -126,19 +126,24 @@ Widget hoteRoutant({
       theme: AppTheme.pour(mode, Brightness.light),
       darkTheme: AppTheme.pour(mode, Brightness.dark),
       themeMode: themeMode,
+      // LOT 4 ter : le sens et l'echelle coiffent aussi la couche des avis,
+      // comme en production ou la langue (`MaterialApp.locale`) pose le sens
+      // au-dessus de `CoucheAvis` ; poses dessous, l'avis restait de gauche a
+      // droite dans une capture en arabe.
       builder: avis
-          ? (BuildContext contexte, Widget? enfant) => Overlay.wrap(
-              child: CoucheAvis(
-                avis: const <Widget>[BandeauAvisEphemere()],
-                child:
-                    sensEtEchelle(
-                      direction: direction,
-                      echelle: echelle,
-                    )?.call(contexte, enfant) ??
-                    enfant ??
-                    const SizedBox.shrink(),
-              ),
-            )
+          ? (BuildContext contexte, Widget? enfant) {
+              final Widget couche = Overlay.wrap(
+                child: CoucheAvis(
+                  avis: const <Widget>[BandeauAvisEphemere()],
+                  child: enfant ?? const SizedBox.shrink(),
+                ),
+              );
+              return sensEtEchelle(
+                    direction: direction,
+                    echelle: echelle,
+                  )?.call(contexte, couche) ??
+                  couche;
+            }
           : sensEtEchelle(direction: direction, echelle: echelle),
       routerConfig: GoRouter(initialLocation: depart, routes: routes),
     ),
