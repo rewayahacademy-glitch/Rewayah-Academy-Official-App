@@ -220,13 +220,23 @@ class _IconeBadge extends StatelessWidget {
 /// nombre dans sa propre phrase.
 class PastilleNombre extends StatelessWidget {
   /// Cree la pastille de [nombre].
-  const PastilleNombre({required this.nombre, super.key, this.bordure});
+  const PastilleNombre({
+    required this.nombre,
+    super.key,
+    this.bordure,
+    this.entier = false,
+  });
 
   /// Le nombre de non lus.
   final int nombre;
 
   /// Un liseré de la couleur du fond (pastille posee sur une icone).
   final Color? bordure;
+
+  /// LOT 3B (verificateur de #951, 13/12/2026) : un total (l'effectif d'une
+  /// situation) s'ecrit en entier, jamais « 9+ » ; le plafond ne vaut que
+  /// pour des non lus.
+  final bool entier;
 
   /// Au-dessus : « 9+ ».
   static const int max = 9;
@@ -246,7 +256,7 @@ class PastilleNombre extends StatelessWidget {
       ),
     );
     final TextPainter mesure = TextPainter(
-      text: TextSpan(text: texte(nombre), style: style),
+      text: TextSpan(text: entier ? '$nombre' : texte(nombre), style: style),
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
@@ -268,7 +278,7 @@ class PastilleNombre extends StatelessWidget {
           ),
           child: Center(
             child: Text(
-              texte(nombre),
+              entier ? '$nombre' : texte(nombre),
               textAlign: TextAlign.center,
               textDirection: TextDirection.ltr,
               style: style,

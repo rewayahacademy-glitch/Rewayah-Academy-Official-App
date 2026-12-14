@@ -10,6 +10,7 @@ import 'familles_supabase.dart';
 import 'modeles_eleves_familles.dart';
 import 'modeles_personnes.dart';
 import 'page_curseur.dart';
+import 'reponse_geste.dart';
 
 /// Les vues de la liste Eleves (`lister_eleves.p_vue`).
 enum VueEleves {
@@ -72,7 +73,31 @@ class FiltreEleves {
     this.foyer,
     this.mesDossiers = false,
     this.fuseauAConfirmer = false,
+    this.responsable,
   });
+
+  /// Relit un filtre ecrit par [versJson] (vues enregistrees, ligne 86).
+  factory FiltreEleves.depuisJson(Map<String, Object?> j) => FiltreEleves(
+    mineur: switch (j['type']) {
+      'minor' => true,
+      'autonomous' => false,
+      _ => null,
+    },
+    genre: j['genre'] as String?,
+    signal: j['signal'] as String?,
+    classe: j['classe'] as String?,
+    foyer: j['foyer'] as String?,
+    mesDossiers: j['mesDossiers'] == true,
+    fuseauAConfirmer: j['fuseauAConfirmer'] == true,
+    responsable: j['responsable'] as String?,
+  );
+
+  /// « Qui s'en occupe » (LOT 3B, ligne 86) : l'identifiant d'un membre de
+  /// l'equipe, ou [aucunResponsable] pour les familles que personne ne suit.
+  final String? responsable;
+
+  /// La valeur du filtre « personne ne s'en occupe ».
+  static const String aucunResponsable = 'aucun';
 
   /// Seulement les familles dont le fuseau est a confirmer (ligne 73).
   final bool fuseauAConfirmer;
@@ -103,7 +128,8 @@ class FiltreEleves {
       classe == null &&
       foyer == null &&
       !mesDossiers &&
-      !fuseauAConfirmer;
+      !fuseauAConfirmer &&
+      responsable == null;
 
   /// Le JSON du parametre `p_filtre`.
   Map<String, Object?> versJson() => <String, Object?>{
@@ -114,6 +140,7 @@ class FiltreEleves {
     if (foyer != null) 'foyer': foyer,
     if (mesDossiers) 'mesDossiers': true,
     if (fuseauAConfirmer) 'fuseauAConfirmer': true,
+    if (responsable != null) 'responsable': responsable,
   };
 }
 
@@ -167,6 +194,47 @@ abstract interface class PortEleves {
     String id, {
     String? curseur,
   });
+
+  /// Mes vues enregistrees de la liste Eleves (`mes_vues_liste`, LOT 3B
+  /// ligne 86).
+  Future<List<VueEnregistree>> mesVues();
+
+  /// Enregistre (ou remplace, meme nom) la vue courante
+  /// (`enregistrer_vue_liste`) ; leve [GesteRefuse] (`nom_invalide`,
+  /// `trop_de_vues`).
+  Future<ReponseGeste> enregistrerVue(String nom, Map<String, Object?> requete);
+
+  /// Retire une de mes vues (`retirer_vue_liste`).
+  Future<ReponseGeste> retirerVue(String id);
+}
+
+/// Une vue enregistree : un nom et ce qu'elle remet en place (onglet, filtres,
+/// tri ; jamais la recherche).
+class VueEnregistree {
+  /// Cree.
+  const VueEnregistree({
+    required this.id,
+    required this.nom,
+    required this.requete,
+  });
+
+  /// Lit une vue du serveur.
+  factory VueEnregistree.depuisJson(Map<String, dynamic> j) => VueEnregistree(
+    id: '${j['id'] ?? ''}',
+    nom: '${j['nom'] ?? ''}',
+    requete: j['requete'] is Map
+        ? Map<String, Object?>.from(j['requete'] as Map)
+        : const <String, Object?>{},
+  );
+
+  /// L'identifiant.
+  final String id;
+
+  /// Le nom choisi.
+  final String nom;
+
+  /// `{vue, tri, filtre}`.
+  final Map<String, Object?> requete;
 }
 
 /// Lecture des familles.

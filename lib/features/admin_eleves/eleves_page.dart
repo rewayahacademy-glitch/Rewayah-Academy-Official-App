@@ -21,12 +21,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/service_comptes.dart' show CompteAdmin;
 import '../../core/admin/service_groupes.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/domain/enums.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/derniere_lecture.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
@@ -34,17 +36,23 @@ import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/gestion_eleves/port_compteurs.dart';
 import '../../core/gestion_eleves/port_eleves.dart';
 import '../../core/gestion_eleves/port_noms.dart';
+import '../../core/gestion_eleves/port_placement.dart';
+import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/routes_gestion_eleves.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/action_principale.dart';
+import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/carte_lignes.dart';
+import '../../core/widgets/champ_etiquete.dart';
 import '../../core/widgets/champ_recherche.dart';
 import '../../core/widgets/controle_segmente.dart' show Segment;
 import '../../core/widgets/data_collection.dart';
@@ -69,8 +77,9 @@ import '../admin_comptes/gestes_compte.dart'
         plafondSuppressionComptes,
         supprimerComptes;
 import '../admin_familles/familles_donnees.dart';
+import '../admin_personnes/dossier/feuille_confirmation.dart'
+    show messageDeRefus;
 import '../foyer/photo_eleve.dart';
-import '../suivi_foyer/filtres_historique.dart' show dateCourte;
 import 'libelles_eleves.dart';
 import 'noms_a_verifier_ui.dart';
 import 'suppression_compte.dart';
@@ -90,7 +99,12 @@ class RequeteEleves {
     this.tri = TriEleves.nom,
     this.mesDossiers = false,
     this.fuseauAConfirmer = false,
+    this.responsable,
   });
+
+  /// « Qui s'en occupe » (LOT 3B, ligne 86) : un membre de l'equipe, ou
+  /// [FiltreEleves.aucunResponsable].
+  final String? responsable;
 
   /// Seulement les familles que je suis (« Mes dossiers »).
   final bool mesDossiers;
@@ -123,7 +137,16 @@ class RequeteEleves {
     signal: signal,
     mesDossiers: mesDossiers,
     fuseauAConfirmer: fuseauAConfirmer,
+    responsable: responsable,
   );
+
+  /// Ce qu'une vue enregistree remet en place (ligne 86) : la situation, le
+  /// tri et les filtres, jamais la recherche.
+  Map<String, Object?> versVue() => <String, Object?>{
+    'vue': vue.valeurSql,
+    'tri': tri.valeurSql,
+    'filtre': filtre.versJson(),
+  };
 
   /// Vrai si un filtre ou une recherche reduit la liste.
   bool get reduit =>
@@ -132,7 +155,8 @@ class RequeteEleves {
       foyer != null ||
       signal != null ||
       mesDossiers ||
-      fuseauAConfirmer;
+      fuseauAConfirmer ||
+      responsable != null;
 
   @override
   bool operator ==(Object other) =>
@@ -144,7 +168,8 @@ class RequeteEleves {
       other.signal == signal &&
       other.tri == tri &&
       other.mesDossiers == mesDossiers &&
-      other.fuseauAConfirmer == fuseauAConfirmer;
+      other.fuseauAConfirmer == fuseauAConfirmer &&
+      other.responsable == responsable;
 
   @override
   int get hashCode => Object.hash(
@@ -156,6 +181,7 @@ class RequeteEleves {
     tri,
     mesDossiers,
     fuseauAConfirmer,
+    responsable,
   );
 }
 
@@ -229,6 +255,22 @@ class ElevesPage extends ConsumerStatefulWidget {
   /// La cle du filtre « Mes dossiers ».
   static const Key cleMesDossiers = ValueKey<String>('eleves-mes-dossiers');
 
+  /// La cle de « Envoyer les horaires » de la selection (LOT 3B, lignes
+  /// 65/72).
+  static const Key cleRelancer = ValueKey<String>('eleves-relancer');
+
+  /// La cle du menu « Qui s'en occupe » (ligne 86).
+  static const Key cleResponsable = ValueKey<String>(
+    'eleves-filtre-responsable',
+  );
+
+  /// La cle du bouton « Mes vues » (ligne 86).
+  static const Key cleMesVues = ValueKey<String>('eleves-mes-vues');
+
+  /// Au plus 50 eleves par relance : la limite du geste serveur
+  /// (`relancer_eleves_a_placer`), pas un reglage.
+  static const int plafondRelance = 50;
+
   /// La cle du filtre « Fuseau a confirmer ».
   static const Key cleFuseau = ValueKey<String>('eleves-fuseau');
 
@@ -270,6 +312,17 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   bool _fuseau = false;
   late String? _voletInitial = widget.voletInitial;
   bool _parFamille = false;
+  String? _responsable;
+
+  /// Les personnes de l'equipe vues sur les lignes lues : les choix du menu
+  /// « Qui s'en occupe » (le serveur filtre, l'ecran ne devine rien).
+  final Map<String, String> _responsablesVus = <String, String>{};
+  bool _relanceEnCours = false;
+
+  /// Le volet ouvert (`?volet=`) et sa route : l'adresse qui perd `volet`
+  /// (retour arriere) le ferme.
+  String? _voletOuvert;
+  Route<Object?>? _routeVolet;
 
   /// La vue « Noms a verifier » (V1-BRANCHER-NOMS) : exactement les lignes de
   /// `noms_a_verifier` pour les eleves, a la place de la liste.
@@ -310,7 +363,54 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     tri: _parFamille ? TriEleves.famille : TriEleves.nom,
     mesDossiers: _mesDossiers,
     fuseauAConfirmer: _fuseau,
+    responsable: _responsable,
   );
+
+  @override
+  void didUpdateWidget(covariant ElevesPage avant) {
+    super.didUpdateWidget(avant);
+    final String? volet = widget.voletInitial;
+    if (volet == avant.voletInitial) return;
+    if (volet == null) {
+      // Retour arriere : l'adresse n'a plus de volet, le volet se ferme.
+      _fermerVolet();
+    } else if (volet != _voletOuvert) {
+      // Une adresse avec un autre volet : il s'ouvre quand la ligne est lue.
+      _fermerVolet();
+      setState(() => _voletInitial = volet);
+    }
+  }
+
+  void _fermerVolet() {
+    final Route<Object?>? r = _routeVolet;
+    _routeVolet = null;
+    _voletOuvert = null;
+    if (r == null || !r.isActive) return;
+    final NavigatorState? nav = r.navigator;
+    if (nav == null) return;
+    if (r.isCurrent) {
+      nav.pop();
+    } else {
+      nav.removeRoute(r);
+    }
+  }
+
+  /// L'adresse de la page avec (ou sans) `?volet=` ; les autres parametres
+  /// restent.
+  Uri _adresseVolet(GoRouter routeur, String? id) {
+    final Uri ici = routeur.routerDelegate.currentConfiguration.uri;
+    final Map<String, String> qp = <String, String>{...ici.queryParameters}
+      ..remove('volet');
+    if (id != null) qp['volet'] = id;
+    return Uri(path: ici.path, queryParameters: qp.isEmpty ? null : qp);
+  }
+
+  /// Vrai si l'adresse affichee est encore celle de la liste avec ce volet.
+  bool _adresseAEncoreLeVolet(GoRouter routeur, String id) {
+    final Uri ici = routeur.routerDelegate.currentConfiguration.uri;
+    return ici.path == RoutesGestionEleves.eleves &&
+        ici.queryParameters['volet'] == id;
+  }
 
   void _chercher(String texte) {
     _attente?.cancel();
@@ -333,6 +433,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       _signal = null;
       _mesDossiers = false;
       _fuseau = false;
+      _responsable = null;
     });
   }
 
@@ -398,7 +499,91 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
 
   /// Une ligne ouvre son volet d'apercu (CONTRAT-COMPORTEMENT §3) ; le
   /// volet mene au dossier par « Ouvrir le dossier ».
-  void _ouvrir(LigneEleve e) => unawaited(ouvrirVoletEleve(context, e));
+  ///
+  /// LOT 3B : le volet ouvert s'ecrit dans l'adresse (`?volet=<id>`) ; le
+  /// retour arriere le ferme, le fermer retire `volet` de l'adresse.
+  void _ouvrir(LigneEleve e) => unawaited(_ouvrirVolet(e));
+
+  Future<void> _ouvrirVolet(LigneEleve e) async {
+    final GoRouter? routeur = GoRouter.maybeOf(context);
+    _fermerVolet();
+    _voletOuvert = e.id;
+    if (routeur != null && !_adresseAEncoreLeVolet(routeur, e.id)) {
+      routeur.go(_adresseVolet(routeur, e.id).toString());
+    }
+    final bool versAutrePage = await ouvrirVoletEleve(
+      context,
+      e,
+      surOuverture: (Route<Object?> r) => _routeVolet = r,
+    );
+    if (_voletOuvert != e.id) return;
+    _voletOuvert = null;
+    _routeVolet = null;
+    // Ferme par la personne (croix, Echap, fond) : l'adresse perd `volet`.
+    // Vers une autre page : la liste reste dessous telle quelle.
+    if (!mounted || versAutrePage || routeur == null) return;
+    if (_adresseAEncoreLeVolet(routeur, e.id)) {
+      routeur.go(_adresseVolet(routeur, null).toString());
+    }
+  }
+
+  /// Envoie aux familles des eleves choisis les horaires ouverts (LOT 3B,
+  /// lignes 65/72). Un bouton qui porte son verbe ; la verite s'ecrit sur
+  /// chaque ligne (« Horaires envoyes le ... ») ; l'avis en haut le redit.
+  Future<void> _relancer(RequeteEleves requete) async {
+    if (_relanceEnCours || _choisis.isEmpty) return;
+    final List<String> ids = <String>[..._choisis.keys];
+    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
+    setState(() => _relanceEnCours = true);
+    try {
+      final ReponseGeste r = await ref
+          .read(portPlacementProvider)
+          .relancerAPlacer(ids, cle: const Uuid().v4());
+      avis.dire(phraseRelance(r));
+      if (!mounted) return;
+      ref.invalidate(elevesPremierePageProvider(requete));
+      setState(() {
+        _relanceEnCours = false;
+        _choisis.clear();
+        _suite = <LigneEleve>[];
+        _curseur = null;
+      });
+    } on Object catch (e) {
+      avis.dire(t.ge.eleves.relance.echec(cause: messageDeRefus(e)));
+      if (mounted) setState(() => _relanceEnCours = false);
+    }
+  }
+
+  /// Ouvre « Mes vues » (ligne 86).
+  Future<void> _ouvrirVues(RequeteEleves requete) async {
+    final Map<String, Object?>? choisie =
+        await AppBottomSheet.ouvrir<Map<String, Object?>>(
+          context,
+          titre: t.ge.eleves.vuesListe.titre,
+          libelleFermer: t.ge.eleves.vuesListe.fermer,
+          constructeur: (BuildContext _) =>
+              FeuilleVuesEleves(requete: requete.versVue()),
+        );
+    if (choisie == null || !mounted) return;
+    _appliquerVue(choisie);
+  }
+
+  void _appliquerVue(Map<String, Object?> v) {
+    final Object? f = v['filtre'];
+    final FiltreEleves filtre = f is Map
+        ? FiltreEleves.depuisJson(Map<String, Object?>.from(f))
+        : const FiltreEleves();
+    setState(() {
+      _vue = ElevesPage.vueDeAdresse(v['vue'] as String?) ?? VueEleves.tous;
+      _parFamille = v['tri'] == TriEleves.famille.valeurSql;
+      _classe = filtre.classe;
+      _foyer = filtre.foyer;
+      _signal = filtre.signal;
+      _mesDossiers = filtre.mesDossiers;
+      _fuseau = filtre.fuseauAConfirmer;
+      _responsable = filtre.responsable;
+    });
+  }
 
   void _ouvrirFamille(MarqueFamille m) =>
       context.push(RoutesGestionEleves.famillePour(m.id));
@@ -458,7 +643,8 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
           avant.foyer != requete.foyer ||
           avant.signal != requete.signal ||
           avant.mesDossiers != requete.mesDossiers ||
-          avant.fuseauAConfirmer != requete.fuseauAConfirmer) {
+          avant.fuseauAConfirmer != requete.fuseauAConfirmer ||
+          avant.responsable != requete.responsable) {
         _choisis.clear();
       }
       _suiteDe = requete;
@@ -470,6 +656,15 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     final AsyncValue<PageCurseur<LigneEleve>> premiere = _lecture.lire(
       ref.watch(elevesPremierePageProvider(requete)),
     );
+    for (final LigneEleve e in <LigneEleve>[
+      ...?premiere.value?.lignes,
+      ..._suite,
+    ]) {
+      if ((e.responsableId, e.responsable)
+          case (final String id, final String nom) when nom.isNotEmpty) {
+        _responsablesVus[id] = nom;
+      }
+    }
     final Widget barre = BarreRechargement(actif: _lecture.recharge);
     final bool bureau = DataCollection.enTableau(context);
     final Widget menus = _menus();
@@ -548,7 +743,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     ),
   );
 
-  /// Les trois menus : classe, paiement, famille.
+  /// Les menus : classe, paiement, suivi, famille, « Qui s'en occupe ».
   Widget _menus() {
     final List<GroupeAdmin> classes =
         ref.watch(groupesProvider).value ?? const <GroupeAdmin>[];
@@ -621,6 +816,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
               EntreeFiltre<String>(valeur: f.id, libelle: f.nom),
           ],
         ),
+      _filtreResponsable(),
     ];
     return Wrap(
       spacing: AppSpacing.sm,
@@ -629,6 +825,38 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       children: menus,
     );
   }
+
+  /// « Qui s'en occupe » (LOT 3B, ligne 86).
+  Widget _filtreResponsable() => MenuFiltre<String>(
+    key: ElevesPage.cleResponsable,
+    libelle: t.ge.eleves.filtre.responsable,
+    valeur: _responsable,
+    onChoix: (String? v) => setState(() => _responsable = v),
+    entrees: <EntreeFiltre<String>>[
+      EntreeFiltre<String>(
+        valeur: null,
+        libelle: t.ge.eleves.filtre.responsableTous,
+      ),
+      EntreeFiltre<String>(
+        valeur: FiltreEleves.aucunResponsable,
+        libelle: t.ge.eleves.filtre.responsableAucun,
+      ),
+      for (final MapEntry<String, String> r
+          in _responsablesVus.entries.toList()
+            ..sort((a, b) => a.value.compareTo(b.value)))
+        EntreeFiltre<String>(valeur: r.key, libelle: r.value),
+    ],
+  );
+
+  /// « Mes vues » (LOT 3B, ligne 86).
+  Widget _boutonVues(RequeteEleves requete) => ActionPrincipale(
+    key: ElevesPage.cleMesVues,
+    libelle: t.ge.eleves.vuesListe.bouton,
+    niveau: NiveauAction.secondaire,
+    compacte: true,
+    pleineLargeur: false,
+    onPress: () => unawaited(_ouvrirVues(requete)),
+  );
 
   Widget _parFamilleFiltre() => FilterPill(
     key: ElevesPage.cleParFamille,
@@ -675,6 +903,8 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
                 : _libelleVue(v),
             libelleLu: v == VueEleves.enPause ? _libelleVue(v) : null,
             compteur: _nombre(v),
+            // Un effectif s'ecrit en entier (verificateur de #951).
+            compteurEntier: true,
           ),
       ],
     );
@@ -716,6 +946,8 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
                   filtres: <Widget>[parFamille, ...pastilles],
                 ),
               ),
+              Ecart.hMd,
+              _boutonVues(requete),
             ],
           ),
           Ecart.vMd,
@@ -727,10 +959,20 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       children: <Widget>[
         vues,
         Ecart.vMd,
+        // La recherche garde toute la largeur (son indication n'est jamais
+        // coupee a 320 px) ; « Mes vues » dessous, au debut de la ligne : la
+        // rangee ne porte que des puces de filtre.
         recherche,
         Ecart.vSm,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: _boutonVues(requete),
+        ),
+        Ecart.vSm,
+        // Verificateur de #951 : au telephone, le mode liste (trois puces puis
+        // « Plus ») ; la rangee ne defile plus en largeur et aucune puce n'est
+        // coupee.
         RangeeFiltres(
-          replier: false,
           filtres: <Widget>[parFamille, ...pastilles, ..._puces(menus)],
         ),
         Ecart.vMd,
@@ -790,6 +1032,9 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         }
       }
     }
+    final int surLaPage = lignes
+        .where((LigneEleve e) => _choisis.containsKey(e.id))
+        .length;
     final Widget commandes = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -798,12 +1043,30 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
             cleBarre: ElevesPage.cleBarreSelection,
             cleSupprimer: ElevesPage.cleSupprimerSelection,
             nombre: _choisis.length,
-            surLaPage: lignes
-                .where((LigneEleve e) => _choisis.containsKey(e.id))
-                .length,
+            surLaPage: surLaPage,
+            // Verificateur de #954 : la page Eleves choisit des eleves.
+            titre: surLaPage == _choisis.length
+                ? t.ge.eleves.choisis(n: _choisis.length)
+                : t.ge.eleves.choisisPage(n: _choisis.length, p: '$surLaPage'),
             enCours: _suppressionEnCours,
             onRelacher: () => setState(_choisis.clear),
             onSupprimer: () => unawaited(_supprimerSelection(requete)),
+            // LOT 3B (lignes 65/72) : la relance groupee, seulement quand
+            // tous les eleves choisis sont « A placer ».
+            operationsAvant: <Widget>[
+              if (_choisis.length <= ElevesPage.plafondRelance &&
+                  _choisis.values.every(
+                    (LigneEleve e) => situationDe(e) == SituationEleve.aPlacer,
+                  ))
+                ActionPrincipale(
+                  key: ElevesPage.cleRelancer,
+                  libelle: t.ge.eleves.relance.envoyer,
+                  compacte: true,
+                  pleineLargeur: false,
+                  enCours: _relanceEnCours,
+                  onPress: () => unawaited(_relancer(requete)),
+                ),
+            ],
           ),
           if (_choisis.length > plafondSuppressionComptes) ...<Widget>[
             Ecart.vSm,
@@ -997,8 +1260,10 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       flex: 2,
       // Sans classe : la phrase d'etat de la colonne Situation le dit deja.
       // Au telephone, la phrase d'etat dit deja la classe : pas de redite.
-      texte: (LigneEleve e) =>
-          DataCollection.enTableau(context) ? e.classe?.libelle ?? '' : '',
+      texte: (LigneEleve e) => DataCollection.enTableau(context)
+          // « dimanche 15 h » ne laisse pas « h » seul a la ligne.
+          ? LibellesGroupe.insecable(e.classe?.libelle ?? '')
+          : '',
     ),
     ColonneDonnees<LigneEleve>(
       titre: t.ge.eleves.col.situation,
@@ -1017,7 +1282,8 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       titre: t.ge.eleves.col.entree,
       tabulaire: true,
       ligneDense: false,
-      texte: (LigneEleve e) => e.entreLe == null ? '' : dateCourte(e.entreLe!),
+      texte: (LigneEleve e) =>
+          e.entreLe == null ? '' : dateInsecable(e.entreLe!),
     ),
   ];
 
@@ -1152,12 +1418,14 @@ class _EtatLigne extends StatelessWidget {
     );
     // La phrase d'etat du serveur, la meme que dans le volet et le dossier
     // (ligne 16) ; la classe, ecrite dans sa colonne, n'y est pas repetee.
+    // Tue quand elle ne redirait que la pastille (verificateur de #951).
     final String? phrase = classeColonne && DataCollection.enTableau(context)
         ? phraseEtatLigne(eleve)
-        : phraseEtat(
+        : phraseSousPastille(
             eleve.etat,
             phase: eleve.phase,
             classe: eleve.classe?.libelle,
+            classeAPart: classe != null,
           );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1167,6 +1435,16 @@ class _EtatLigne extends StatelessWidget {
         if (phrase != null) ...<Widget>[
           Ecart.vXs,
           Text(phrase, style: Theme.of(context).textTheme.bodySmall),
+        ],
+        // LOT 3B (lignes 65/72) : la relance, ecrite sur la ligne.
+        if (eleve.relanceLe case final DateTime d
+            when situation == SituationEleve.aPlacer) ...<Widget>[
+          Ecart.vXs,
+          Text(
+            t.ge.eleves.relance.envoyesLe(date: dateInsecable(d)),
+            key: ValueKey<String>('eleves-relance-${eleve.id}'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ],
       ],
     );
@@ -1273,6 +1551,195 @@ class _LigneEleveCarte extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// « Mes vues » (LOT 3B, ligne 86) : les vues enregistrees de la personne,
+/// chacune ouvre la liste telle qu'elle a ete gardee (situation, tri,
+/// filtres ; jamais la recherche) ; « Enregistrer cette vue » garde la liste
+/// courante sous un nom. La feuille rend la vue choisie, ou rien.
+class FeuilleVuesEleves extends ConsumerStatefulWidget {
+  /// Cree la feuille ; [requete] est la liste courante (`versVue`).
+  const FeuilleVuesEleves({required this.requete, super.key});
+
+  /// La liste courante, a enregistrer.
+  final Map<String, Object?> requete;
+
+  /// La cle du champ du nom.
+  static const Key cleNom = ValueKey<String>('vues-nom');
+
+  /// La cle de « Enregistrer cette vue ».
+  static const Key cleEnregistrer = ValueKey<String>('vues-enregistrer');
+
+  /// La cle d'une vue a ouvrir.
+  static Key cleVue(String id) => ValueKey<String>('vues-ouvrir-$id');
+
+  /// La cle de « Retirer » d'une vue.
+  static Key cleRetirer(String id) => ValueKey<String>('vues-retirer-$id');
+
+  @override
+  ConsumerState<FeuilleVuesEleves> createState() => _FeuilleVuesElevesState();
+}
+
+class _FeuilleVuesElevesState extends ConsumerState<FeuilleVuesEleves> {
+  late Future<List<VueEnregistree>> _vues = _lire();
+  final TextEditingController _nom = TextEditingController();
+  String? _erreurNom;
+  bool _enCours = false;
+
+  Future<List<VueEnregistree>> _lire() =>
+      ref.read(portElevesProvider).mesVues();
+
+  @override
+  void dispose() {
+    _nom.dispose();
+    super.dispose();
+  }
+
+  String _phraseRefus(Object e) {
+    final k = t.ge.eleves.vuesListe;
+    if (e is GesteRefuse) {
+      switch (e.code) {
+        case 'nom_invalide':
+          return k.nomInvalide;
+        case 'trop_de_vues':
+          return k.tropDeVues(max: '${e.params['max'] ?? ''}');
+      }
+    }
+    return k.echec(cause: messageDeRefus(e));
+  }
+
+  Future<void> _enregistrer() async {
+    if (_enCours) return;
+    final String nom = _nom.text.trim();
+    final k = t.ge.eleves.vuesListe;
+    if (nom.isEmpty || nom.length > 60) {
+      setState(() => _erreurNom = k.nomInvalide);
+      return;
+    }
+    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
+    setState(() {
+      _enCours = true;
+      _erreurNom = null;
+    });
+    try {
+      final ReponseGeste r = await ref
+          .read(portElevesProvider)
+          .enregistrerVue(nom, widget.requete);
+      avis.dire(
+        r.code == 'remplacee' ? k.remplacee(nom: nom) : k.enregistree(nom: nom),
+      );
+      if (!mounted) return;
+      _nom.clear();
+      setState(() {
+        _enCours = false;
+        _vues = _lire();
+      });
+    } on Object catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _enCours = false;
+        _erreurNom = _phraseRefus(e);
+      });
+    }
+  }
+
+  Future<void> _retirer(VueEnregistree v) async {
+    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
+    try {
+      await ref.read(portElevesProvider).retirerVue(v.id);
+      avis.dire(t.ge.eleves.vuesListe.retiree(nom: v.nom));
+    } on Object catch (e) {
+      avis.dire(_phraseRefus(e));
+    }
+    if (!mounted) return;
+    setState(() {
+      _vues = _lire();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final k = t.ge.eleves.vuesListe;
+    final TextTheme textes = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(k.intro, style: textes.bodyMedium),
+        Ecart.vLg,
+        FutureBuilder<List<VueEnregistree>>(
+          future: _vues,
+          builder: (BuildContext _, AsyncSnapshot<List<VueEnregistree>> s) {
+            if (s.hasError) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(k.echecLecture, style: textes.bodyMedium),
+                  Ecart.vSm,
+                  LienFleche(
+                    libelle: k.reessayer,
+                    fleche: false,
+                    onPress: () => setState(() {
+                      _vues = _lire();
+                    }),
+                  ),
+                ],
+              );
+            }
+            final List<VueEnregistree>? vues = s.data;
+            if (vues == null) return const Skeleton.texte(lignes: 2);
+            if (vues.isEmpty) return Text(k.vide, style: textes.bodyMedium);
+            return CarteLignes(
+              lignes: <Widget>[
+                for (final VueEnregistree v in vues)
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: LienFleche(
+                          key: FeuilleVuesEleves.cleVue(v.id),
+                          libelle: v.nom,
+                          libelleSemantique: k.ouvrir(nom: v.nom),
+                          onPress: () => Navigator.of(context).pop(v.requete),
+                        ),
+                      ),
+                      Ecart.hSm,
+                      // Verificateur de #954 : le lien ne redit pas le nom
+                      // (un nom de 60 signes debordait ; a 320 px le nom
+                      // s'ecrivait une lettre par ligne) ; le lecteur d'ecran
+                      // l'entend dans le libelle semantique.
+                      LienFleche(
+                        key: FeuilleVuesEleves.cleRetirer(v.id),
+                        libelle: k.retirerCourt,
+                        libelleSemantique: k.retirer(nom: v.nom),
+                        fleche: false,
+                        onPress: () => unawaited(_retirer(v)),
+                      ),
+                    ],
+                  ),
+              ],
+            );
+          },
+        ),
+        Ecart.vXl,
+        ChampEtiquete(
+          cleChamp: FeuilleVuesEleves.cleNom,
+          libelle: k.nom,
+          controller: _nom,
+          erreur: _erreurNom,
+          onChanged: (String _) => setState(() => _erreurNom = null),
+        ),
+        Ecart.vMd,
+        ActionPrincipale(
+          key: FeuilleVuesEleves.cleEnregistrer,
+          libelle: k.enregistrer,
+          niveau: NiveauAction.secondaire,
+          enCours: _enCours,
+          onPress: () => unawaited(_enregistrer()),
+        ),
+      ],
     );
   }
 }

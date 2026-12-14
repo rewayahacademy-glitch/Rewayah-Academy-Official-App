@@ -699,13 +699,15 @@ void main() {
         expect(find.byKey(ElevesPage.cleGroupe('sans')), findsOneWidget);
       });
 
-      testWidgets('« Sans classe » une seule fois, la classe quand il y en a '
-          'une', (tester) async {
+      testWidgets('ni « Sans classe » sous la pastille sans date, la classe '
+          'quand il y en a une', (tester) async {
         await monterParFamille(tester);
         final Finder ligne0 = find.byKey(ElevesPage.cleLigne('e0'));
+        // Point 2 du verificateur de #951 : la pastille dit la situation ;
+        // la phrase ne s'ajoute que si elle porte une date ou une classe.
         expect(
           find.descendant(of: ligne0, matching: find.text(e.sansClasse)),
-          findsOneWidget,
+          findsNothing,
         );
         final Finder ligne1 = find.byKey(ElevesPage.cleLigne('e1'));
         expect(
@@ -983,10 +985,7 @@ void main() {
         );
         await laisser(tester);
         const int n = 60;
-        expect(
-          find.text(t.admin.comptes.retrait.retenus(n: n)),
-          findsOneWidget,
-        );
+        expect(find.text(t.ge.eleves.choisis(n: n)), findsOneWidget);
         expect(
           find.text(t.admin.comptes.retrait.supprimerSelection(n: n)),
           findsOneWidget,
@@ -1230,15 +1229,14 @@ void main() {
       });
     }
 
-    testWidgets('vue en liste : « Sans classe » une seule fois par ligne', (
-      tester,
-    ) async {
+    testWidgets('vue en liste : la pastille seule, sans « Sans classe » '
+        'redit', (tester) async {
       await monter(tester);
       await laisser(tester);
       final Finder ligne = find.byKey(ElevesPage.cleLigne('e0'));
       expect(
         find.descendant(of: ligne, matching: find.text(e.sansClasse)),
-        findsOneWidget,
+        findsNothing,
       );
     });
   });
@@ -1472,7 +1470,8 @@ void main() {
       await tester.tap(find.byKey(ElevesPage.cleLigne('e0')));
       await laisser(tester);
       expect(find.byKey(VoletEleve.cle), findsOneWidget);
-      expect(find.byKey(VoletEleve.clePhrase), findsOneWidget);
+      // Sans date, la pastille suffit : pas de phrase redite (point 2).
+      expect(find.byKey(VoletEleve.clePhrase), findsNothing);
       expect(find.byKey(VoletEleve.clePhoto), findsOneWidget);
       expect(find.byKey(VoletEleve.cleManqueDe('classe')), findsOneWidget);
       expect(find.byKey(VoletEleve.cleManqueDe('photo')), findsOneWidget);

@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'modeles_eleves_familles.dart';
 import 'page_curseur.dart';
 import 'port_eleves.dart';
+import 'reponse_geste.dart';
 
 PageCurseur<T> lirePage<T>(
   Object? json,
@@ -79,5 +80,36 @@ class ElevesSupabase implements PortEleves {
       },
     ),
     LigneJournal.depuisJson,
+  );
+
+  @override
+  Future<List<VueEnregistree>> mesVues() async {
+    final Object? r = await _client.rpc<Object?>(
+      'mes_vues_liste',
+      params: <String, dynamic>{'p_liste': 'eleves'},
+    );
+    return <VueEnregistree>[
+      if (r is List)
+        for (final Object? v in r)
+          if (v is Map) VueEnregistree.depuisJson(v.cast<String, dynamic>()),
+    ];
+  }
+
+  @override
+  Future<ReponseGeste> enregistrerVue(
+    String nom,
+    Map<String, Object?> requete,
+  ) => appelerGeste(_client, 'enregistrer_vue_liste', <String, Object?>{
+    'p_liste': 'eleves',
+    'p_nom': nom,
+    'p_requete': requete,
+  }, signaler: false);
+
+  @override
+  Future<ReponseGeste> retirerVue(String id) => appelerGeste(
+    _client,
+    'retirer_vue_liste',
+    <String, Object?>{'p_id': id},
+    signaler: false,
   );
 }

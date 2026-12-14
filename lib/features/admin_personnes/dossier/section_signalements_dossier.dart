@@ -26,6 +26,7 @@ import '../../../core/widgets/carte_lignes.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
+import '../../admin_eleves/texte_tout_lire.dart';
 import 'fournisseurs_dossier.dart';
 
 /// La section « Signalements ».
@@ -126,7 +127,7 @@ class SectionSignalementsDossier extends ConsumerWidget {
                         textes.labelMedium ?? const TextStyle(),
                       ),
                     ),
-                    Text(isolerSens(n), style: textes.bodyMedium),
+                    TexteToutLire(isolerSens(n), style: textes.bodyMedium),
                   ],
                 ],
               ),

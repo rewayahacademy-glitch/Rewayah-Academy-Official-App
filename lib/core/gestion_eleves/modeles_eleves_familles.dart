@@ -209,6 +209,8 @@ class LigneEleve {
     this.fuseau,
     this.fuseauAConfirmer = false,
     this.responsable,
+    this.responsableId,
+    this.relanceLe,
   });
 
   /// Lit une ligne du serveur.
@@ -244,8 +246,18 @@ class LigneEleve {
       fuseau: _s(j['fuseau']),
       fuseauAConfirmer: j['fuseauAConfirmer'] == true,
       responsable: r is Map ? _s(r['nom']) : null,
+      responsableId: r is Map ? _s(r['id']) : null,
+      relanceLe: DateTime.tryParse(_s(j['relanceLe']) ?? ''),
     );
   }
+
+  /// L'identifiant de la personne qui s'occupe de la famille (filtre « Qui
+  /// s'en occupe », LOT 3B ligne 86).
+  final String? responsableId;
+
+  /// La derniere relance « Envoyer les horaires » reussie (LOT 3B, lignes
+  /// 65/72) : la verite du geste ecrite sur la ligne.
+  final DateTime? relanceLe;
 
   /// L'etat serveur (`private.ge_etat_eleve`) : la phrase d'etat (ligne 16).
   final EtatEleve? etat;
@@ -615,6 +627,8 @@ class NoeudEnfant {
     this.classe,
     this.depart,
     this.lien,
+    this.etat,
+    this.situation = SituationEleve.inconnue,
   });
 
   /// Lit un noeud.
@@ -631,7 +645,16 @@ class NoeudEnfant {
     signaux: _signaux(j['signaux']),
     classe: _classe(j['classe']),
     depart: DepartEleve.depuisJson(j['depart']),
+    etat: EtatEleve.depuisJson(j['etat']),
+    situation: situationDepuisSql(_s(j['situation'])),
   );
+
+  /// La phrase d'etat du serveur, la meme que la liste, le volet et le
+  /// dossier (ligne 16).
+  final EtatEleve? etat;
+
+  /// La situation, le meme mot que la liste (LOT 3B).
+  final SituationEleve situation;
 
   /// Le profil d'eleve.
   final String id;
@@ -803,6 +826,11 @@ class DossierEleve {
     this.depart,
     this.lien,
     this.etat,
+    this.fuseau,
+    this.fuseauAConfirmer = false,
+    this.relanceLe,
+    this.situation = SituationEleve.inconnue,
+    this.langue,
   });
 
   /// Lit les champs ajoutes par `dossier_eleve` (la fiche existante est lue
@@ -825,8 +853,29 @@ class DossierEleve {
       depart: DepartEleve.depuisJson(j['depart']),
       journal: _liste(j['journal']).map(LigneJournal.depuisJson).toList(),
       etat: EtatEleve.depuisJson(j['etat']),
+      fuseau: _s(j['fuseau']),
+      fuseauAConfirmer: j['fuseauAConfirmer'] == true,
+      situation: situationDepuisSql(_s(j['situation'])),
+      langue: _s(j['langue']),
+      relanceLe: DateTime.tryParse(_s(j['relanceLe']) ?? ''),
     );
   }
+
+  /// Le fuseau IANA du foyer (LOT 3B, ligne 12).
+  final String? fuseau;
+
+  /// La situation, le meme mot que la liste (LOT 3B, `private.ge_situation`).
+  final SituationEleve situation;
+
+  /// La langue de cours (code), pour la ligne d'identite du dossier (ligne 9).
+  final String? langue;
+
+  /// Vrai si ce fuseau est la valeur par defaut que rien ne confirme : le
+  /// drapeau ne s'affiche pas (ligne 12).
+  final bool fuseauAConfirmer;
+
+  /// La derniere relance « Envoyer les horaires » reussie (lignes 65/72).
+  final DateTime? relanceLe;
 
   /// L'etat serveur (`private.ge_etat_eleve`) : la phrase d'etat (ligne 16).
   final EtatEleve? etat;

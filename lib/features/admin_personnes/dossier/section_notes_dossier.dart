@@ -23,6 +23,7 @@ import '../../../core/widgets/champ_etiquete.dart';
 import '../../../core/widgets/lien_fleche.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/skeleton.dart';
+import '../../admin_eleves/texte_tout_lire.dart';
 import 'feuille_confirmation.dart';
 
 /// La premiere page des notes d'un eleve.
@@ -213,7 +214,8 @@ class _EtatNotes extends ConsumerState<SectionNotesDossier> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Text(isolerSens(n.texte), style: textes.bodyMedium),
+                  // LOT 3B (ligne 14) : une note longue se replie.
+                  TexteToutLire(isolerSens(n.texte), style: textes.bodyMedium),
                   Ecart.vXs,
                   Text(
                     <String>[

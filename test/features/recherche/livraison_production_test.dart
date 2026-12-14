@@ -27,6 +27,9 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/port_remplacements.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/recherche/etat_recherche.dart';
 import 'package:rewayah_academy/core/recherche/modeles_recherche.dart';
@@ -52,6 +55,7 @@ import 'package:rewayah_academy/features/recherche/resolveur_cible.dart';
 
 import '../../router/support_routeur.dart';
 import '../../support/demo/enseignant_demo.dart' show DonneesEnseignantDemo;
+import '../../support/gestion_eleves/faux_eleves_familles.dart';
 import '../../support/harnais.dart';
 import '../../teaching_core/a/faux/faux_groupes.dart';
 import '../../teaching_core/b/faux/faux_ports_b.dart' show CatalogueEnEchec;
@@ -720,6 +724,7 @@ void main() {
       portGroupesProvider.overrideWithValue(const FauxPortGroupes()),
       portRosterEnseignantProvider.overrideWithValue(FauxRoster()),
       portResolutionRaProvider.overrideWithValue(ra),
+      portElevesProvider.overrideWithValue(FauxEleves(eleves: _yanis)),
     ];
 
     test('la direction trouve un eleve par son matricule complet', () async {
@@ -757,30 +762,37 @@ void main() {
       expect((r as ReponseOk).elements, isEmpty);
     });
 
-    test(
-      'arbitrage (b) : un nom ou un debut de matricule tape par la '
-      'direction n\'est pas un vide, c\'est une question mal posee',
-      () async {
-        final ProviderContainer c = await _conteneur(
-          production(const _RaFixe(<String, ElevePourRa>{})),
-        );
-        for (final String requete in <String>['Yanis', 'RA-26']) {
-          final ReponseDomaine r = await c
-              .read(portRechercheProvider)
-              .rechercher(
-                domaine: DomaineRecherche.personnes,
-                requete: requete,
-                contexte: direction,
-              );
-          expect(r, isA<ReponseEchec>(), reason: requete);
-          expect(
-            (r as ReponseEchec).statut,
-            StatutRecherche.requeteInvalide,
-            reason: requete,
+    test('LOT 3B (ligne 49, remplace l\'arbitrage (b) du 08/11) : la '
+        'direction cherche par nom comme la page Eleves (lister_eleves) ; une '
+        'seule lettre reste une question mal posee', () async {
+      final ProviderContainer c = await _conteneur(
+        production(const _RaFixe(<String, ElevePourRa>{})),
+      );
+      final ReponseOk r =
+          await c
+                  .read(portRechercheProvider)
+                  .rechercher(
+                    domaine: DomaineRecherche.personnes,
+                    requete: 'Yanis',
+                    contexte: direction,
+                  )
+              as ReponseOk;
+      final ResultatRecherche trouve = r.elements.single;
+      expect(trouve.titre, 'Yanis Diallo');
+      expect(
+        cheminPourCible(trouve.cible, EspaceRecherche.administration),
+        '${RoutesGestionEleves.eleves}?q=RA-26-4817',
+      );
+      final ReponseDomaine court = await c
+          .read(portRechercheProvider)
+          .rechercher(
+            domaine: DomaineRecherche.personnes,
+            requete: 'Y',
+            contexte: direction,
           );
-        }
-      },
-    );
+      expect(court, isA<ReponseEchec>());
+      expect((court as ReponseEchec).statut, StatutRecherche.requeteInvalide);
+    });
 
     test('arbitrage (a) : le resultat de la direction ouvre la liste des '
         'eleves cherchee sur le matricule', () async {
@@ -870,18 +882,20 @@ void main() {
       expect(main.contains('ResolutionRaIndisponible'), isFalse);
     });
 
-    testWidgets('sur l\'ecran : un nom tape par la direction affiche '
-        'l\'indication, jamais « Aucun resultat » ; un matricule inconnu '
-        'garde le vide', (WidgetTester tester) async {
+    testWidgets('sur l\'ecran : un nom tape par la direction trouve '
+        'l\'eleve (LOT 3B, ligne 49) ; un matricule inconnu garde le vide', (
+      WidgetTester tester,
+    ) async {
       await _monter(tester, AppRole.admin, Routes.recherche, <Override>[
         moteursRechercheProvider.overrideWith(moteursRechercheProduction),
         portRosterEnseignantProvider.overrideWithValue(FauxRoster()),
         portResolutionRaProvider.overrideWithValue(
           const _RaFixe(<String, ElevePourRa>{}),
         ),
+        portElevesProvider.overrideWithValue(FauxEleves(eleves: _yanis)),
       ]);
       await _chercher(tester, 'Yanis');
-      expect(find.text(t.recherche.formeAttendue), findsOneWidget);
+      expect(find.text('Yanis Diallo'), findsWidgets);
       expect(find.text(t.recherche.etats.vide.titre), findsNothing);
       await _chercher(tester, 'RA-26-0000');
       expect(find.text(t.recherche.etats.vide.titre), findsOneWidget);
@@ -889,3 +903,18 @@ void main() {
     });
   });
 }
+
+/// Un eleve de la direction (LOT 3B, ligne 49).
+const List<LigneEleve> _yanis = <LigneEleve>[
+  LigneEleve(
+    id: 'e-1',
+    matricule: 'RA-26-4817',
+    prenom: 'Yanis',
+    nom: 'Diallo',
+    genre: null,
+    mineur: true,
+    photo: false,
+    phase: PhaseEleve.accepteSansClasse,
+    signaux: <SignalEleve>[],
+  ),
+];

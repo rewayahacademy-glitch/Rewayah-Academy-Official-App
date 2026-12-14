@@ -24,10 +24,18 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/bandeau_attention.dart';
 import '../../../core/widgets/lien_fleche.dart';
+import '../../../core/widgets/pays_enseignant.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../admin_eleves/bloc_nom_a_verifier.dart';
-import '../../admin_eleves/libelles_eleves.dart' show phraseEtat;
+import '../../admin_eleves/libelles_eleves.dart'
+    show
+        dateInsecable,
+        libelleSituation,
+        nomLangueConnu,
+        phraseSousPastille,
+        situationOuPhase,
+        tonSituation;
 import '../../admin_eleves/noms_a_verifier_ui.dart';
 import '../../foyer/fiche_eleve_page.dart' show SurfaceFiche;
 import 'fournisseurs_dossier.dart';
@@ -51,15 +59,20 @@ class TeteDossier extends ConsumerWidget {
   /// volet et la famille).
   static const Key clePhrase = ValueKey<String>('dossier-phrase-etat');
 
+  /// Le pays du fuseau de la famille, avec son drapeau (LOT 3B, ligne 12).
+  static const Key clePays = ValueKey<String>('dossier-pays');
+
+  /// « Horaires envoyes le ... » (LOT 3B, lignes 65/72).
+  static const Key cleRelance = ValueKey<String>('dossier-relance');
+
   /// Le bandeau « phase et placement non disponibles ».
   static const Key cleIndisponible = ValueKey<String>('dossier-indisponible');
 
-  static TonEtat _tonPhase(PhaseEleve p) => switch (p) {
-    PhaseEleve.enClasse => TonEtat.succes,
-    PhaseEleve.suspendu => TonEtat.alerte,
-    PhaseEleve.accepteSansClasse => TonEtat.avertissement,
-    _ => TonEtat.neutre,
-  };
+  /// La pastille de la situation, le meme mot que la liste (LOT 3B).
+  static const Key cleSituation = ValueKey<String>('dossier-situation');
+
+  /// La langue de cours en toutes lettres (LOT 3B, ligne 9).
+  static const Key cleLangue = ValueKey<String>('dossier-langue');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -89,14 +102,59 @@ class TeteDossier extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             _Pastilles(dossier: d),
-            Ecart.vSm,
-            Text(
-              phraseEtat(d.etat, phase: d.phase),
-              key: clePhrase,
-              style: AppPalette.of(context).inkStrong.applyTo(
-                Theme.of(context).textTheme.bodyLarge ?? const TextStyle(),
+            // La phrase d'etat du serveur, la meme que la liste, le volet et
+            // la famille ; tue quand elle ne redirait que la pastille.
+            if (phraseSousPastille(d.etat, phase: d.phase)
+                case final String phrase) ...<Widget>[
+              Ecart.vSm,
+              Text(
+                phrase,
+                key: clePhrase,
+                style: AppPalette.of(context).inkStrong.applyTo(
+                  Theme.of(context).textTheme.bodyLarge ?? const TextStyle(),
+                ),
               ),
-            ),
+            ],
+            // Ligne 9 : l'identite aussi dans le dossier. L'age est dans la
+            // tete de la fiche, le pays sous le drapeau : ici la langue de
+            // cours, en toutes lettres (un code inconnu est tu).
+            if (nomLangueConnu(d.langue) case final String langue) ...<Widget>[
+              Ecart.vXs,
+              Text(
+                t.ge.eleves.dossier.langueCours(langue: langue),
+                key: cleLangue,
+                style: AppPalette.of(context).inkMuted.applyTo(
+                  Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+                ),
+              ),
+            ],
+            // LOT 3B (lignes 65/72) : la relance, ecrite sur l'objet.
+            if (d.relanceLe case final DateTime le
+                when d.phase == PhaseEleve.accepteSansClasse) ...<Widget>[
+              Ecart.vXs,
+              Text(
+                t.ge.eleves.relance.envoyesLe(date: dateInsecable(le)),
+                key: cleRelance,
+                style: AppPalette.of(context).inkMuted.applyTo(
+                  Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+                ),
+              ),
+            ],
+            // LOT 3B (ligne 12, DECISION-DRAPEAUX) : le pays du fuseau de la
+            // famille, en toutes lettres avec son drapeau, dans ce detail
+            // seulement, et seulement quand le fuseau est confirme : un
+            // fuseau par defaut ne dit pas ou vit la famille.
+            if (d.fuseau case final String fuseau
+                when !d.fuseauAConfirmer) ...<Widget>[
+              Ecart.vSm,
+              PaysEnseignant.duFuseau(
+                key: clePays,
+                fuseau: fuseau,
+                style: AppPalette.of(context).inkMuted.applyTo(
+                  Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+                ),
+              ),
+            ],
             if (d.famille case final MarqueFamille f) ...<Widget>[
               Ecart.vLg,
               _Famille(
@@ -154,9 +212,16 @@ class _Pastilles extends StatelessWidget {
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.sm,
           children: <Widget>[
+            // Le meme mot que la liste (« A placer », « Demandes ») :
+            // la situation, jamais la phase (verificateur de #951).
             StatusPill(
-              libelle: libellePhase(dossier.phase),
-              ton: TeteDossier._tonPhase(dossier.phase),
+              key: TeteDossier.cleSituation,
+              libelle: libelleSituation(
+                situationOuPhase(dossier.situation, dossier.phase),
+              ),
+              ton: tonSituation(
+                situationOuPhase(dossier.situation, dossier.phase),
+              ),
             ),
             for (final SignalEleve s in dossier.signaux)
               if (libelleSignal(s) case final String l)

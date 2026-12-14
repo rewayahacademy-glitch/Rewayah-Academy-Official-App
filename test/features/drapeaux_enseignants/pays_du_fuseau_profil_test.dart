@@ -230,6 +230,9 @@ void main() {
       // NOS-ENSEIGNANTS (directeur, 12/12/2026, amendement du 03/12) : la ligne
       // de legende de la liste, avant les langues ; jamais sur l'avatar.
       'lib/features/nos_enseignants/nos_enseignants_page.dart',
+      // GESTION-ELEVES LOT 3B (ligne 12) : la tete du dossier d'un eleve
+      // (detail), seulement quand le fuseau de la famille est confirme.
+      'lib/features/admin_personnes/dossier/tete_dossier.dart',
       // La galerie de developpement (derriere GALERIE, jamais en production).
       'lib/features/_dev/galerie/catalogue_galerie.dart',
     };

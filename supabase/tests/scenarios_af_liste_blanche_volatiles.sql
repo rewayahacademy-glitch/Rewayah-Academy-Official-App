@@ -944,7 +944,15 @@ declare
     -- LOT1-A MARQUE DE TEST (20261213300000, 13/12) : marque ou demarque une fois un compte ou une classe de test ;
     -- capacite reglages.generaux par private.ge_ouvrir (42501 sinon), motif, cle d'idempotence, journal ge ; ecrit
     -- private.marques_test (retrait = fermeture de la ligne, jamais d'effacement). Relue par l'agent du lot le 13/12/2026.
-    'marquer_test(text,uuid,boolean,text,uuid)'
+    'marquer_test(text,uuid,boolean,text,uuid)',
+    -- LOT3B (20261213430000, 13/12) : relance groupee des eleves a placer ; garde positive private.exiger_capacite
+    -- (classes.placer) via private.ge_ouvrir, 1 a 50 eleves, motif facultatif borne, cle d'idempotence, journal par eleve,
+    -- une notification par famille et par jour au plus ; jamais d'effacement. Vues enregistrees de la liste des eleves :
+    -- garde eleves.voir, chacun n'ecrit et ne retire que les siennes, 20 au plus, nom de 1 a 60 signes, jamais le texte
+    -- cherche ; un retrait marque la ligne, jamais d'effacement. Relues par l'agent du lot le 13/12/2026.
+    'relancer_eleves_a_placer(uuid[],text,uuid)',
+    'enregistrer_vue_liste(text,text,jsonb)',
+    'retirer_vue_liste(uuid)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.
