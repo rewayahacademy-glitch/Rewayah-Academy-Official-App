@@ -463,6 +463,7 @@ class _Manque extends ConsumerWidget {
             key: TeteDossier.cleGeste('whatsapp'),
             cible: cible,
             retrait: false,
+            eleveId: fiche.id,
           ),
         ),
     ];
