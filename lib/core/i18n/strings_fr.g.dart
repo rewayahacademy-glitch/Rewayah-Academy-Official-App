@@ -34354,29 +34354,29 @@ class Traductions$fichePartage$whatsapp$fr {
 
 	// Translations
 
-	/// fr: 'Assalamou alaykum {prenomTuteur}, voici la fiche de {prenom}. #RA_STAFF Rewayah Academy'
-	String message({required Object prenomTuteur, required Object prenom}) => 'Assalamou alaykum ${prenomTuteur}, voici la fiche de ${prenom}.\n#RA_STAFF\nRewayah Academy';
+	/// fr: 'Assalamou alaykum {prenomTuteur}, voici la fiche {dePrenom}. #RA_STAFF Rewayah Academy'
+	String message({required Object prenomTuteur, required Object dePrenom}) => 'Assalamou alaykum ${prenomTuteur}, voici la fiche ${dePrenom}.\n#RA_STAFF\nRewayah Academy';
 
 	/// fr: 'Image copiée : collez-la dans la conversation (Ctrl+V), puis envoyez.'
-	String get copiee => 'Image copiée : collez-la dans la conversation (Ctrl+V), puis envoyez.';
+	String get copiee => 'Image copiée : collez-la dans la conversation (Ctrl+V), puis envoyez.';
 
 	/// fr: 'L'image n'a pas pu être copiée : utilisez « Enregistrer l'image », puis joignez-la dans la conversation.'
-	String get copieEchouee => 'L\'image n\'a pas pu être copiée : utilisez « Enregistrer l\'image », puis joignez-la dans la conversation.';
+	String get copieEchouee => 'L\'image n\'a pas pu être copiée : utilisez « Enregistrer l\'image », puis joignez-la dans la conversation.';
 
 	/// fr: 'Choisissez WhatsApp, puis {prenomTuteur}.'
 	String choisir({required Object prenomTuteur}) => 'Choisissez WhatsApp, puis ${prenomTuteur}.';
 
 	/// fr: 'Ce navigateur ne partage pas d'image : la conversation s'ouvre avec le texte seul ; enregistrez l'image pour la joindre.'
-	String get sansFichier => 'Ce navigateur ne partage pas d\'image : la conversation s\'ouvre avec le texte seul ; enregistrez l\'image pour la joindre.';
+	String get sansFichier => 'Ce navigateur ne partage pas d\'image : la conversation s\'ouvre avec le texte seul ; enregistrez l\'image pour la joindre.';
 
 	/// fr: 'Aucun numéro WhatsApp n'est connu pour {prenomTuteur} : enregistrez l'image et envoyez-la autrement.'
-	String sansNumero({required Object prenomTuteur}) => 'Aucun numéro WhatsApp n\'est connu pour ${prenomTuteur} : enregistrez l\'image et envoyez-la autrement.';
+	String sansNumero({required Object prenomTuteur}) => 'Aucun numéro WhatsApp n\'est connu pour ${prenomTuteur} : enregistrez l\'image et envoyez-la autrement.';
 
 	/// fr: 'Le numéro WhatsApp n'a pas pu être lu. Réessayez.'
 	String get lecture => 'Le numéro WhatsApp n\'a pas pu être lu. Réessayez.';
 
 	/// fr: 'Le partage n'a pas abouti : utilisez « Ouvrir la conversation (texte seul) », puis joignez l'image enregistrée.'
-	String get partage => 'Le partage n\'a pas abouti : utilisez « Ouvrir la conversation (texte seul) », puis joignez l\'image enregistrée.';
+	String get partage => 'Le partage n\'a pas abouti : utilisez « Ouvrir la conversation (texte seul) », puis joignez l\'image enregistrée.';
 }
 
 // Path: fichePartage.fait
@@ -91161,14 +91161,14 @@ extension on Traductions {
 			'fichePartage.actions.partager' => 'Partager',
 			'fichePartage.actions.whatsapp' => 'Envoyer par WhatsApp',
 			'fichePartage.actions.whatsappTexte' => 'Ouvrir la conversation (texte seul)',
-			'fichePartage.whatsapp.message' => ({required Object prenomTuteur, required Object prenom}) => 'Assalamou alaykum ${prenomTuteur}, voici la fiche de ${prenom}.\n#RA_STAFF\nRewayah Academy',
-			'fichePartage.whatsapp.copiee' => 'Image copiée : collez-la dans la conversation (Ctrl+V), puis envoyez.',
-			'fichePartage.whatsapp.copieEchouee' => 'L\'image n\'a pas pu être copiée : utilisez « Enregistrer l\'image », puis joignez-la dans la conversation.',
+			'fichePartage.whatsapp.message' => ({required Object prenomTuteur, required Object dePrenom}) => 'Assalamou alaykum ${prenomTuteur}, voici la fiche ${dePrenom}.\n#RA_STAFF\nRewayah Academy',
+			'fichePartage.whatsapp.copiee' => 'Image copiée : collez-la dans la conversation (Ctrl+V), puis envoyez.',
+			'fichePartage.whatsapp.copieEchouee' => 'L\'image n\'a pas pu être copiée : utilisez « Enregistrer l\'image », puis joignez-la dans la conversation.',
 			'fichePartage.whatsapp.choisir' => ({required Object prenomTuteur}) => 'Choisissez WhatsApp, puis ${prenomTuteur}.',
-			'fichePartage.whatsapp.sansFichier' => 'Ce navigateur ne partage pas d\'image : la conversation s\'ouvre avec le texte seul ; enregistrez l\'image pour la joindre.',
-			'fichePartage.whatsapp.sansNumero' => ({required Object prenomTuteur}) => 'Aucun numéro WhatsApp n\'est connu pour ${prenomTuteur} : enregistrez l\'image et envoyez-la autrement.',
+			'fichePartage.whatsapp.sansFichier' => 'Ce navigateur ne partage pas d\'image : la conversation s\'ouvre avec le texte seul ; enregistrez l\'image pour la joindre.',
+			'fichePartage.whatsapp.sansNumero' => ({required Object prenomTuteur}) => 'Aucun numéro WhatsApp n\'est connu pour ${prenomTuteur} : enregistrez l\'image et envoyez-la autrement.',
 			'fichePartage.whatsapp.lecture' => 'Le numéro WhatsApp n\'a pas pu être lu. Réessayez.',
-			'fichePartage.whatsapp.partage' => 'Le partage n\'a pas abouti : utilisez « Ouvrir la conversation (texte seul) », puis joignez l\'image enregistrée.',
+			'fichePartage.whatsapp.partage' => 'Le partage n\'a pas abouti : utilisez « Ouvrir la conversation (texte seul) », puis joignez l\'image enregistrée.',
 			'fichePartage.fait.impression' => 'La fenêtre d\'impression du navigateur est ouverte.',
 			'fichePartage.fait.enregistrement' => 'Image de la fiche enregistrée.',
 			'fichePartage.fait.partage' => 'Story envoyée.',

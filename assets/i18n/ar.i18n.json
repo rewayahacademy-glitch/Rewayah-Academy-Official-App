@@ -23687,7 +23687,7 @@
       "whatsappTexte": "فتح المحادثة (نص فقط)"
     },
     "whatsapp": {
-      "message": "السلام عليكم ورحمة الله وبركاته ⁨{prenomTuteur}⁩، هذه بطاقة ⁨{prenom}⁩.\n#RA_STAFF\nRewayah Academy",
+      "message": "السلام عليكم ورحمة الله وبركاته ⁨{prenomTuteur}⁩، هذه بطاقة ⁨{dePrenom}⁩.\n#RA_STAFF\nRewayah Academy",
       "copiee": "نُسخت الصورة: الصقوها في المحادثة (Ctrl+V) ثم أرسلوها.",
       "copieEchouee": "تعذّر نسخ الصورة: استعملوا «حفظ الصورة» ثم أرفقوها في المحادثة.",
       "choisir": "اختاروا واتساب، ثم ⁨{prenomTuteur}⁩.",

@@ -22487,7 +22487,7 @@
       "whatsappTexte": "Open the chat (text only)"
     },
     "whatsapp": {
-      "message": "Assalamu alaykum {prenomTuteur}, here is {prenom}'s sheet.\n#RA_STAFF\nRewayah Academy",
+      "message": "Assalamu alaykum {prenomTuteur}, here is {dePrenom}'s sheet.\n#RA_STAFF\nRewayah Academy",
       "copiee": "Image copied: paste it into the chat (Ctrl+V), then send.",
       "copieEchouee": "The image could not be copied: use “Save the image”, then attach it in the chat.",
       "choisir": "Choose WhatsApp, then {prenomTuteur}.",

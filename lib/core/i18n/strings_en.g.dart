@@ -16470,7 +16470,7 @@ class _Traductions$fichePartage$whatsapp$en extends Traductions$fichePartage$wha
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String message({required Object prenomTuteur, required Object prenom}) => 'Assalamu alaykum ${prenomTuteur}, here is ${prenom}\'s sheet.\n#RA_STAFF\nRewayah Academy';
+	@override String message({required Object prenomTuteur, required Object dePrenom}) => 'Assalamu alaykum ${prenomTuteur}, here is ${dePrenom}\'s sheet.\n#RA_STAFF\nRewayah Academy';
 	@override String get copiee => 'Image copied: paste it into the chat (Ctrl+V), then send.';
 	@override String get copieEchouee => 'The image could not be copied: use “Save the image”, then attach it in the chat.';
 	@override String choisir({required Object prenomTuteur}) => 'Choose WhatsApp, then ${prenomTuteur}.';
@@ -55005,7 +55005,7 @@ extension on TraductionsEn {
 			'fichePartage.actions.partager' => 'Share',
 			'fichePartage.actions.whatsapp' => 'Send by WhatsApp',
 			'fichePartage.actions.whatsappTexte' => 'Open the chat (text only)',
-			'fichePartage.whatsapp.message' => ({required Object prenomTuteur, required Object prenom}) => 'Assalamu alaykum ${prenomTuteur}, here is ${prenom}\'s sheet.\n#RA_STAFF\nRewayah Academy',
+			'fichePartage.whatsapp.message' => ({required Object prenomTuteur, required Object dePrenom}) => 'Assalamu alaykum ${prenomTuteur}, here is ${dePrenom}\'s sheet.\n#RA_STAFF\nRewayah Academy',
 			'fichePartage.whatsapp.copiee' => 'Image copied: paste it into the chat (Ctrl+V), then send.',
 			'fichePartage.whatsapp.copieEchouee' => 'The image could not be copied: use “Save the image”, then attach it in the chat.',
 			'fichePartage.whatsapp.choisir' => ({required Object prenomTuteur}) => 'Choose WhatsApp, then ${prenomTuteur}.',

@@ -352,10 +352,16 @@ class _FicheState extends ConsumerState<_Fiche> {
       textes = AppLocale.fr.buildSync();
     }
     if (!mounted) return;
+    // « de » s'elide selon la langue du message, pas celle de l'ecran.
+    final String prenom = widget.fiche.prenom;
     setState(
       () => _message = textes.fichePartage.whatsapp.message(
         prenomTuteur: d.prenom,
-        prenom: widget.fiche.prenom,
+        dePrenom: langue != AppLocale.fr
+            ? prenom
+            : commenceParVoyelle(prenom)
+            ? "d'$prenom"
+            : 'de $prenom',
       ),
     );
   }

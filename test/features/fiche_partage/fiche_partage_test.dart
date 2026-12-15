@@ -788,7 +788,7 @@ void main() {
     group('Envoyer par WhatsApp', () {
       final String message = t.fichePartage.whatsapp.message(
         prenomTuteur: 'Tuteurprenom',
-        prenom: 'Maryam',
+        dePrenom: 'de Maryam',
       );
 
       testWidgets('apres les gestes existants, sans rien lire avant le '
@@ -956,7 +956,7 @@ void main() {
         expect(
           ar.fichePartage.whatsapp.message(
             prenomTuteur: 'Tuteurprenom',
-            prenom: 'Maryam',
+            dePrenom: 'Maryam',
           ),
           startsWith('السلام عليكم ورحمة الله وبركاته'),
         );

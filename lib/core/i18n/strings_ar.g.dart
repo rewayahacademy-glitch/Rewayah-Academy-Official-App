@@ -17144,7 +17144,7 @@ class _Traductions$fichePartage$whatsapp$ar extends Traductions$fichePartage$wha
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String message({required Object prenomTuteur, required Object prenom}) => 'السلام عليكم ورحمة الله وبركاته ⁨${prenomTuteur}⁩، هذه بطاقة ⁨${prenom}⁩.\n#RA_STAFF\nRewayah Academy';
+	@override String message({required Object prenomTuteur, required Object dePrenom}) => 'السلام عليكم ورحمة الله وبركاته ⁨${prenomTuteur}⁩، هذه بطاقة ⁨${dePrenom}⁩.\n#RA_STAFF\nRewayah Academy';
 	@override String get copiee => 'نُسخت الصورة: الصقوها في المحادثة (Ctrl+V) ثم أرسلوها.';
 	@override String get copieEchouee => 'تعذّر نسخ الصورة: استعملوا «حفظ الصورة» ثم أرفقوها في المحادثة.';
 	@override String choisir({required Object prenomTuteur}) => 'اختاروا واتساب، ثم ⁨${prenomTuteur}⁩.';
@@ -56257,7 +56257,7 @@ extension on TraductionsAr {
 			'fichePartage.actions.partager' => 'مشاركة',
 			'fichePartage.actions.whatsapp' => 'إرسال عبر واتساب',
 			'fichePartage.actions.whatsappTexte' => 'فتح المحادثة (نص فقط)',
-			'fichePartage.whatsapp.message' => ({required Object prenomTuteur, required Object prenom}) => 'السلام عليكم ورحمة الله وبركاته ⁨${prenomTuteur}⁩، هذه بطاقة ⁨${prenom}⁩.\n#RA_STAFF\nRewayah Academy',
+			'fichePartage.whatsapp.message' => ({required Object prenomTuteur, required Object dePrenom}) => 'السلام عليكم ورحمة الله وبركاته ⁨${prenomTuteur}⁩، هذه بطاقة ⁨${dePrenom}⁩.\n#RA_STAFF\nRewayah Academy',
 			'fichePartage.whatsapp.copiee' => 'نُسخت الصورة: الصقوها في المحادثة (Ctrl+V) ثم أرسلوها.',
 			'fichePartage.whatsapp.copieEchouee' => 'تعذّر نسخ الصورة: استعملوا «حفظ الصورة» ثم أرفقوها في المحادثة.',
 			'fichePartage.whatsapp.choisir' => ({required Object prenomTuteur}) => 'اختاروا واتساب، ثم ⁨${prenomTuteur}⁩.',
