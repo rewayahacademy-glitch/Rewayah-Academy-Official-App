@@ -5023,6 +5023,18 @@ class Traductions$whatsapp$fr {
 
 	/// fr: 'Ce numéro ne correspond pas à la longueur d'un numéro de ce pays ({pays}, de {min} à {max} chiffres après l'indicatif) : à corriger.'
 	String longueurACorrigerPlage({required Object pays, required Object min, required Object max}) => 'Ce numéro ne correspond pas à la longueur d\'un numéro de ce pays (${pays}, de ${min} à ${max} chiffres après l\'indicatif) : à corriger.';
+
+	/// fr: 'Écrire sur WhatsApp'
+	String get ecrire => 'Écrire sur WhatsApp';
+
+	/// fr: 'Aucun numéro WhatsApp donné. Le dossier de l'élève permet de le demander ou de l'ajouter.'
+	String get absentDossier => 'Aucun numéro WhatsApp donné. Le dossier de l\'élève permet de le demander ou de l\'ajouter.';
+
+	/// fr: 'Le serveur ne vous donne pas le numéro WhatsApp de cette famille.'
+	String get refus => 'Le serveur ne vous donne pas le numéro WhatsApp de cette famille.';
+
+	/// fr: 'Le numéro n'a pas pu être lu. Réessayez dans un instant.'
+	String get lectureEchec => 'Le numéro n\'a pas pu être lu. Réessayez dans un instant.';
 }
 
 // Path: ge
@@ -88531,6 +88543,10 @@ extension on Traductions {
 			'whatsapp.accueilDemande' => ({required Object le}) => 'La direction vous a demandé votre numéro le ${le}.',
 			'whatsapp.longueurACorriger' => ({required Object pays, required Object attendu}) => 'Ce numéro ne correspond pas à la longueur d\'un numéro de ce pays (${pays}, ${attendu} chiffres après l\'indicatif) : à corriger.',
 			'whatsapp.longueurACorrigerPlage' => ({required Object pays, required Object min, required Object max}) => 'Ce numéro ne correspond pas à la longueur d\'un numéro de ce pays (${pays}, de ${min} à ${max} chiffres après l\'indicatif) : à corriger.',
+			'whatsapp.ecrire' => 'Écrire sur WhatsApp',
+			'whatsapp.absentDossier' => 'Aucun numéro WhatsApp donné. Le dossier de l\'élève permet de le demander ou de l\'ajouter.',
+			'whatsapp.refus' => 'Le serveur ne vous donne pas le numéro WhatsApp de cette famille.',
+			'whatsapp.lectureEchec' => 'Le numéro n\'a pas pu être lu. Réessayez dans un instant.',
 			'ge.vitrine.file.titre' => 'Classes choisies par les familles',
 			'ge.vitrine.file.intro' => 'Chaque ligne est un élève dont la famille a choisi une classe dans la vitrine. Placer l\'élève d\'un clic le met dans cette classe ; le serveur refuse si la classe ne peut plus le recevoir.',
 			'ge.vitrine.file.erreur' => 'La liste des classes choisies n\'a pas pu être lue. Rien n\'est placé. Réessayez dans un instant.',
@@ -88796,12 +88812,12 @@ extension on Traductions {
 			'ge.equipe.capacites.rubriques.inscriptions.contacter.aide' => 'Envoyer un e-mail, demander des précisions, ouvrir le WhatsApp d\'une famille.',
 			'ge.equipe.capacites.rubriques.inscriptions.inviter.titre' => 'Inviter une famille',
 			'ge.equipe.capacites.rubriques.inscriptions.inviter.aide' => 'Envoyer ou relancer une invitation à s\'inscrire.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.eleves.titre' => 'Élèves et familles',
 			'ge.equipe.capacites.rubriques.eleves.voir.titre' => 'Voir les élèves et les familles',
 			'ge.equipe.capacites.rubriques.eleves.voir.aide' => 'Listes, dossiers, arbre de la famille, compteurs et journal des gestes.',
 			'ge.equipe.capacites.rubriques.eleves.voir_contact.titre' => 'Voir les contacts d\'une famille',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.eleves.voir_contact.aide' => 'E-mail, téléphone et WhatsApp. Chaque lecture est tracée.',
 			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.titre' => 'Enregistrer un départ',
 			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.aide' => 'Noter le départ daté d\'un élève décidé par sa famille, ou l\'annuler.',
@@ -89310,12 +89326,12 @@ extension on Traductions {
 			'ge.inscriptions.ecrire.groupe' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Un e‑mail pour ${n} demande', other: 'Un e‑mail pour ${n} demandes', ), 
 			'ge.inscriptions.ecrire.groupeContexte' => 'Le même e‑mail part à chaque famille choisie, une par une. Le résultat est dit ligne par ligne.',
 			'ge.inscriptions.ecrire.groupeResultat' => ({required Object ok, required Object ko}) => '${ok} e‑mails partis, ${ko} non partis.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.inscriptions.ecrire.sansAdresse' => ({required Object nom}) => 'Pas d\'adresse e‑mail lisible pour ${nom}.',
 			'ge.inscriptions.whatsapp' => 'WhatsApp de la famille',
 			'ge.placement.titre' => ({required Object prenom}) => 'Placer ${prenom}',
 			'ge.placement.titreAcceptation' => 'Accepter et placer',
-			_ => null,
-		} ?? switch (path) {
 			'ge.placement.titreGroupe' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Placer ${n} élève', other: 'Placer ${n} élèves', ), 
 			'ge.placement.contexte' => 'Pour chaque apprenant, choisissez une classe conseillée. Sans choix, l\'apprenant est accepté et attend une classe.',
 			'ge.placement.contexteGroupe' => 'Chaque élève reçoit sa classe conseillée la mieux notée. Changez-la si besoin ; un refus sur une ligne ne bloque pas les autres.',
@@ -89824,12 +89840,12 @@ extension on Traductions {
 			'ge.comptes.gestes.k3.cote' => 'La personne (ou ses tuteurs, pour un enfant) est prévenue dans l\'application. Son matricule ne change pas.',
 			'ge.comptes.gestes.k4a.titre' => 'Ajouter un enfant à cette famille',
 			'ge.comptes.gestes.k4a.phrase' => 'Crée le profil d\'un enfant de 6 à 17 ans dans la famille du titulaire.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.gestes.k4a.cote' => 'Les tuteurs sont prévenus qu\'un enfant est ajouté à leur famille.',
 			'ge.comptes.gestes.k4b.titre' => 'Rattacher à une autre famille',
 			'ge.comptes.gestes.k4b.phrase' => 'Pour un enfant inscrit dans la mauvaise famille. Les factures passées, les messages et la demande d\'origine ne bougent pas.',
 			'ge.comptes.gestes.k4b.cote' => 'Les tuteurs des deux familles sont prévenus dans l\'application.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.gestes.k5.titre' => 'Changer le type : enfant ou adulte',
 			'ge.comptes.gestes.k5.phrase' => 'Le prix change à la prochaine facture ; la facture du mois n\'est pas recalculée.',
 			'ge.comptes.gestes.k5.cote' => 'La personne ou ses tuteurs sont prévenus dans l\'application. Le prix change à la prochaine facture.',
@@ -90338,12 +90354,12 @@ extension on Traductions {
 			'cy.detail.genre' => 'Genre',
 			'cy.detail.genres.garcon' => 'Garçon',
 			'cy.detail.genres.fille' => 'Fille',
+			_ => null,
+		} ?? switch (path) {
 			'cy.detail.genres.homme' => 'Homme',
 			'cy.detail.genres.femme' => 'Femme',
 			'cy.detail.niveau' => 'Niveau déclaré par la famille',
 			'cy.detail.matricule' => 'Matricule',
-			_ => null,
-		} ?? switch (path) {
 			'cy.detail.langueCours' => 'Langue du cours',
 			'cy.detail.tranche' => 'Tranche d\'âge',
 			'cy.detail.titulaire' => 'Titulaire',
@@ -90852,12 +90868,12 @@ extension on Traductions {
 			'fichePartage.sansDonnees' => 'la fiche de l\'élève',
 			'fichePartage.feuille.entete' => 'Fiche de l\'élève',
 			'fichePartage.feuille.situationAu' => ({required Object date}) => 'Situation au ${date}',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.feuille.date' => ({required Object jour, required Object mois, required Object annee}) => '${jour} ${mois} ${annee}',
 			'fichePartage.feuille.dateSeance' => ({required Object jour, required Object numero, required Object mois}) => '${jour} ${numero} ${mois}',
 			'fichePartage.feuille.age' => ({required Object n}) => '${n} ans',
 			'fichePartage.feuille.situations.enClasse' => 'En classe',
-			_ => null,
-		} ?? switch (path) {
 			'fichePartage.feuille.situations.sansClasse' => 'Inscription acceptée',
 			'fichePartage.feuille.situations.enPause' => 'En pause',
 			'fichePartage.feuille.situations.suspendu' => 'Accès suspendu',

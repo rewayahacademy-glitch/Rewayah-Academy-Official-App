@@ -2751,6 +2751,10 @@ class _Traductions$whatsapp$ar extends Traductions$whatsapp$fr {
 	@override String accueilDemande({required Object le}) => 'طلبت الإدارة رقمك في ⁨${le}⁩.';
 	@override String longueurACorriger({required Object pays, required Object attendu}) => 'طول هذا الرقم لا يوافق طول رقم من هذا البلد (⁨${pays}⁩، ⁨${attendu}⁩ أرقام بعد رمز الاتصال): يجب تصحيحه.';
 	@override String longueurACorrigerPlage({required Object pays, required Object min, required Object max}) => 'طول هذا الرقم لا يوافق طول رقم من هذا البلد (⁨${pays}⁩، من ⁨${min}⁩ إلى ⁨${max}⁩ أرقام بعد رمز الاتصال): يجب تصحيحه.';
+	@override String get ecrire => 'الكتابة على واتساب';
+	@override String get absentDossier => 'لم يُذكر رقم واتساب. يمكن طلبه أو إضافته من ملف الطالب.';
+	@override String get refus => 'لا يعطيك الخادم رقم واتساب هذه العائلة.';
+	@override String get lectureEchec => 'تعذّرت قراءة الرقم. أعد المحاولة بعد لحظة.';
 }
 
 // Path: ge
@@ -53769,6 +53773,10 @@ extension on TraductionsAr {
 			'whatsapp.accueilDemande' => ({required Object le}) => 'طلبت الإدارة رقمك في ⁨${le}⁩.',
 			'whatsapp.longueurACorriger' => ({required Object pays, required Object attendu}) => 'طول هذا الرقم لا يوافق طول رقم من هذا البلد (⁨${pays}⁩، ⁨${attendu}⁩ أرقام بعد رمز الاتصال): يجب تصحيحه.',
 			'whatsapp.longueurACorrigerPlage' => ({required Object pays, required Object min, required Object max}) => 'طول هذا الرقم لا يوافق طول رقم من هذا البلد (⁨${pays}⁩، من ⁨${min}⁩ إلى ⁨${max}⁩ أرقام بعد رمز الاتصال): يجب تصحيحه.',
+			'whatsapp.ecrire' => 'الكتابة على واتساب',
+			'whatsapp.absentDossier' => 'لم يُذكر رقم واتساب. يمكن طلبه أو إضافته من ملف الطالب.',
+			'whatsapp.refus' => 'لا يعطيك الخادم رقم واتساب هذه العائلة.',
+			'whatsapp.lectureEchec' => 'تعذّرت قراءة الرقم. أعد المحاولة بعد لحظة.',
 			'ge.vitrine.file.titre' => 'الصفوف التي اختارتها العائلات',
 			'ge.vitrine.file.intro' => 'كل سطر طالب اختارت عائلته صفًّا في الواجهة. تعيين الطالب بنقرة واحدة يضعه في هذا الصف، ويرفض الخادم إذا لم يعد الصف قادرًا على استقباله.',
 			'ge.vitrine.file.erreur' => 'تعذّرت قراءة قائمة الصفوف المختارة. لم يُعيَّن أحد. أعيدوا المحاولة بعد قليل.',
@@ -54034,12 +54042,12 @@ extension on TraductionsAr {
 			'ge.equipe.capacites.rubriques.inscriptions.contacter.aide' => 'إرسال بريد إلكتروني وطلب توضيحات وفتح واتساب الأسرة.',
 			'ge.equipe.capacites.rubriques.inscriptions.inviter.titre' => 'دعوة أسرة',
 			'ge.equipe.capacites.rubriques.inscriptions.inviter.aide' => 'إرسال دعوة للتسجيل أو تذكير بها.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.eleves.titre' => 'الطلاب والأسر',
 			'ge.equipe.capacites.rubriques.eleves.voir.titre' => 'الاطلاع على الطلاب والأسر',
 			'ge.equipe.capacites.rubriques.eleves.voir.aide' => 'القوائم والملفات وشجرة الأسرة والعدّادات وسجلّ الإجراءات.',
 			'ge.equipe.capacites.rubriques.eleves.voir_contact.titre' => 'الاطلاع على بيانات تواصل الأسرة',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.eleves.voir_contact.aide' => 'البريد الإلكتروني والهاتف وواتساب. كل اطلاع يُسجَّل.',
 			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.titre' => 'تسجيل مغادرة',
 			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.aide' => 'تسجيل مغادرة طالب بتاريخها بقرار من أسرته، أو إلغاؤها.',
@@ -54548,12 +54556,12 @@ extension on TraductionsAr {
 			'ge.inscriptions.ecrire.groupe' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'بريد واحد إلى ⁨${n}⁩ طلب', one: 'بريد واحد إلى طلب واحد', two: 'بريد واحد إلى طلبين', few: 'بريد واحد إلى ⁨${n}⁩ طلبات', many: 'بريد واحد إلى ⁨${n}⁩ طلبًا', other: 'بريد واحد إلى ⁨${n}⁩ طلب', ), 
 			'ge.inscriptions.ecrire.groupeContexte' => 'يُرسل البريد نفسه إلى كل عائلة مختارة، واحدة تلو الأخرى. تُعرض النتيجة سطرًا بسطر.',
 			'ge.inscriptions.ecrire.groupeResultat' => ({required Object ok, required Object ko}) => 'أُرسل ⁨${ok}⁩ بريدًا وتعذّر ⁨${ko}⁩.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.inscriptions.ecrire.sansAdresse' => ({required Object nom}) => 'لا يوجد عنوان بريد قابل للقراءة لـ ⁨${nom}⁩.',
 			'ge.inscriptions.whatsapp' => 'واتساب العائلة',
 			'ge.placement.titre' => ({required Object prenom}) => 'وضع ⁨${prenom}⁩ في صف',
 			'ge.placement.titreAcceptation' => 'قبول ووضع في صف',
-			_ => null,
-		} ?? switch (path) {
 			'ge.placement.titreGroupe' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'وضع ⁨${n}⁩ طالب في صف', one: 'وضع طالب واحد في صف', two: 'وضع طالبَين في صف', few: 'وضع ⁨${n}⁩ طلاب في صفوف', many: 'وضع ⁨${n}⁩ طالبًا في صفوف', other: 'وضع ⁨${n}⁩ طالب في صفوف', ), 
 			'ge.placement.contexte' => 'لكل متعلم، اختر صفًا مقترحًا. من دون اختيار يُقبل المتعلم وينتظر صفًا.',
 			'ge.placement.contexteGroupe' => 'يحصل كل طالب على أعلى الصفوف المقترحة تقييمًا. غيّره عند الحاجة؛ رفض سطر لا يمنع الباقين.',
@@ -55062,12 +55070,12 @@ extension on TraductionsAr {
 			'ge.comptes.gestes.k3.cote' => 'يُبلَّغ الشخص (أو وليّا أمره إن كان طفلًا) داخل التطبيق. لا يتغيّر رقمه التعريفي.',
 			'ge.comptes.gestes.k4a.titre' => 'إضافة طفل إلى هذه العائلة',
 			'ge.comptes.gestes.k4a.phrase' => 'ينشئ ملف طفل بين 6 و17 سنة في عائلة صاحب الحساب.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.gestes.k4a.cote' => 'يُبلَّغ وليّا الأمر بإضافة طفل إلى عائلتهما.',
 			'ge.comptes.gestes.k4b.titre' => 'ربط بعائلة أخرى',
 			'ge.comptes.gestes.k4b.phrase' => 'لطفل سُجّل في عائلة خاطئة. لا تتغيّر الفواتير السابقة ولا الرسائل ولا الطلب الأصلي.',
 			'ge.comptes.gestes.k4b.cote' => 'يُبلَّغ أولياء أمر العائلتين داخل التطبيق.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.gestes.k5.titre' => 'تغيير النوع: طفل أو بالغ',
 			'ge.comptes.gestes.k5.phrase' => 'يتغيّر السعر في الفاتورة القادمة؛ لا تُعاد حسابات فاتورة الشهر.',
 			'ge.comptes.gestes.k5.cote' => 'يُبلَّغ الشخص أو وليّا أمره داخل التطبيق. يتغيّر السعر في الفاتورة القادمة.',
@@ -55576,12 +55584,12 @@ extension on TraductionsAr {
 			'cy.detail.genre' => 'الجنس',
 			'cy.detail.genres.garcon' => 'ولد',
 			'cy.detail.genres.fille' => 'بنت',
+			_ => null,
+		} ?? switch (path) {
 			'cy.detail.genres.homme' => 'رجل',
 			'cy.detail.genres.femme' => 'امرأة',
 			'cy.detail.niveau' => 'المستوى الذي صرّحت به الأسرة',
 			'cy.detail.matricule' => 'الرقم التعريفي',
-			_ => null,
-		} ?? switch (path) {
 			'cy.detail.langueCours' => 'لغة الدرس',
 			'cy.detail.tranche' => 'الفئة العمرية',
 			'cy.detail.titulaire' => 'صاحب الحساب',
@@ -56090,12 +56098,12 @@ extension on TraductionsAr {
 			'fichePartage.sansDonnees' => 'بطاقة الطالب',
 			'fichePartage.feuille.entete' => 'بطاقة الطالب',
 			'fichePartage.feuille.situationAu' => ({required Object date}) => 'الوضع في ⁨${date}⁩',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.feuille.date' => ({required Object jour, required Object mois, required Object annee}) => '⁨${jour}⁩ ⁨${mois}⁩ ⁨${annee}⁩',
 			'fichePartage.feuille.dateSeance' => ({required Object jour, required Object numero, required Object mois}) => '⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩',
 			'fichePartage.feuille.age' => ({required Object n}) => 'العمر: ⁨${n}⁩',
 			'fichePartage.feuille.situations.enClasse' => 'في الفصل',
-			_ => null,
-		} ?? switch (path) {
 			'fichePartage.feuille.situations.sansClasse' => 'قُبل التسجيل',
 			'fichePartage.feuille.situations.enPause' => 'متوقف مؤقتًا',
 			'fichePartage.feuille.situations.suspendu' => 'الوصول موقوف',

@@ -69,6 +69,8 @@ import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../admin_admissions/ligne_whatsapp_direction.dart'
+    show ecrireSurWhatsapp, entreeEcrireWhatsapp, whatsappDansLesListes;
 import '../admin_comptes/gestes_compte.dart'
     show
         BarreSuppressionComptes,
@@ -1127,6 +1129,9 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         children: <Widget>[commandes, _groupes(lignes, noms), Ecart.vMd, pied],
       );
     }
+    // WHATSAPP-LISTES : l'entree se propose selon la capacite et le reseau,
+    // lus ici, dans le build ; le numero n'est lu qu'au toucher.
+    final bool whatsapp = whatsappDansLesListes(ref);
     return DataCollection<LigneEleve>(
       key: ValueKey<String>('eleves-table-${requete.hashCode}'),
       prendTeteDePage: true,
@@ -1157,11 +1162,19 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         libelleLigne: (LigneEleve e) => nomComplet(e.prenom, e.nom),
       ),
       // « Supprimer ce compte » : le geste de l'ancienne page Comptes, avec
-      // sa confirmation et sa double verification.
+      // sa confirmation et sa double verification. WHATSAPP-LISTES : « Ecrire
+      // sur WhatsApp » avant lui (les destructives en dernier), la meme
+      // entree dans la liste filtree « Paiement en retard ».
       actionsLigne: (BuildContext _, LigneEleve e) => MenuActions(
         points: true,
         objet: nomComplet(e.prenom, e.nom),
         actions: <EntreeAction>[
+          if (whatsapp)
+            entreeEcrireWhatsapp(
+              () => unawaited(
+                ecrireSurWhatsapp(ref, (candidatureId: null, profilId: e.id)),
+              ),
+            ),
           entreeSupprimerCompte(() => unawaited(_supprimer(e, requete))),
         ],
       ),

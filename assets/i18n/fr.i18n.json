@@ -19467,7 +19467,11 @@
     "ajoutFait": "Le numéro est posé sur la demande d'admission.",
     "accueilDemande": "La direction vous a demandé votre numéro le {le}.",
     "longueurACorriger": "Ce numéro ne correspond pas à la longueur d'un numéro de ce pays ({pays}, {attendu} chiffres après l'indicatif) : à corriger.",
-    "longueurACorrigerPlage": "Ce numéro ne correspond pas à la longueur d'un numéro de ce pays ({pays}, de {min} à {max} chiffres après l'indicatif) : à corriger."
+    "longueurACorrigerPlage": "Ce numéro ne correspond pas à la longueur d'un numéro de ce pays ({pays}, de {min} à {max} chiffres après l'indicatif) : à corriger.",
+    "ecrire": "Écrire sur WhatsApp",
+    "absentDossier": "Aucun numéro WhatsApp donné. Le dossier de l'élève permet de le demander ou de l'ajouter.",
+    "refus": "Le serveur ne vous donne pas le numéro WhatsApp de cette famille.",
+    "lectureEchec": "Le numéro n'a pas pu être lu. Réessayez dans un instant."
   },
   "ge": {
     "vitrine": {

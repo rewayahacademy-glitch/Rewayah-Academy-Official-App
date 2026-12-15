@@ -112,6 +112,9 @@ void main() {
           gestes.admettre,
           gestes.demanderComplement,
           gestes.mettreEnPause,
+          // WHATSAPP-LISTES : apres les gestes ordinaires, avant les
+          // destructifs.
+          t.whatsapp.ecrire,
           gestes.ecarterMoyen,
           gestes.refuser,
           gestes.retrait,
@@ -146,6 +149,7 @@ void main() {
       expect(await _entrees(tester, 'a1'), <String>[
         t.admin.candidatures.liste.ouvrirDossier,
         gestes.rouvrir,
+        t.whatsapp.ecrire,
       ]);
     });
 

@@ -19479,7 +19479,11 @@
     "ajoutFait": "The number is set on the admission request.",
     "accueilDemande": "The management asked for your number on {le}.",
     "longueurACorriger": "This number does not match the length of a number from this country ({pays}, {attendu} digits after the country code): to be corrected.",
-    "longueurACorrigerPlage": "This number does not match the length of a number from this country ({pays}, {min} to {max} digits after the country code): to be corrected."
+    "longueurACorrigerPlage": "This number does not match the length of a number from this country ({pays}, {min} to {max} digits after the country code): to be corrected.",
+    "ecrire": "Write on WhatsApp",
+    "absentDossier": "No WhatsApp number given. The student's file lets you request or add it.",
+    "refus": "The server does not give you this family's WhatsApp number.",
+    "lectureEchec": "The number could not be read. Try again in a moment."
   },
   "ge": {
     "vitrine": {
