@@ -337,7 +337,7 @@ void main() {
       expect(find.byKey(SectionModelesWhatsapp.cleSection), findsOneWidget);
       expect(find.text('Il manque au dossier'), findsOneWidget);
       expect(
-        find.text('Champs : {manque}, {prenom}, {prenomTuteur}'),
+        find.text('Champs\u00a0: {manque}, {prenom}, {prenomTuteur}'),
         findsOneWidget,
       );
       await tester.tap(

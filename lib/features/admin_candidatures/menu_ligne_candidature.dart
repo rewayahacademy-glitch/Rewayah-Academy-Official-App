@@ -24,6 +24,8 @@ import '../../core/candidature/modeles_candidatures_direction.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/widgets/menu_actions.dart';
+import '../admin_admissions/ligne_whatsapp_direction.dart'
+    show entreeEcrireWhatsapp;
 import '../admin_candidature/gestes_proposes.dart';
 import '../admin_candidature/libelles_candidature.dart';
 import 'libelles_candidatures.dart';
@@ -85,8 +87,13 @@ class MenuLigneCandidature extends StatelessWidget {
     required this.capacites,
     required this.onGeste,
     this.onOuvrir,
+    this.onWhatsapp,
     super.key,
   });
+
+  /// WHATSAPP-LISTES : « Ecrire sur WhatsApp » (numero lu au toucher), ou
+  /// `null` : pas d'entree (sans `peutVoirContact`, ou hors ligne).
+  final VoidCallback? onWhatsapp;
 
   /// La ligne.
   final LigneCandidature ligne;
@@ -99,6 +106,13 @@ class MenuLigneCandidature extends StatelessWidget {
 
   /// Le geste choisi : la page lit le dossier, recalcule, puis ouvre la feuille.
   final void Function(GesteCandidature geste) onGeste;
+
+  EntreeAction _entree(GesteCandidature g) => EntreeAction(
+    libelle: libelleGeste(g),
+    icone: iconeDuGeste(g),
+    destructif: g.destructif,
+    onChoix: () => onGeste(g),
+  );
 
   /// La cle du menu d'une candidature, pour les tests.
   static Key cle(String id) => ValueKey<String>('candidature-menu-$id');
@@ -113,12 +127,11 @@ class MenuLigneCandidature extends StatelessWidget {
           onChoix: onOuvrir!,
         ),
       for (final GesteCandidature g in gestesDuMenuLigne(ligne, capacites))
-        EntreeAction(
-          libelle: libelleGeste(g),
-          icone: iconeDuGeste(g),
-          destructif: g.destructif,
-          onChoix: () => onGeste(g),
-        ),
+        if (!g.destructif) _entree(g),
+      // WHATSAPP-LISTES : apres les gestes ordinaires, avant les destructifs.
+      if (onWhatsapp != null) entreeEcrireWhatsapp(onWhatsapp!),
+      for (final GesteCandidature g in gestesDuMenuLigne(ligne, capacites))
+        if (g.destructif) _entree(g),
     ];
     if (actions.isEmpty) return const SizedBox.shrink();
     return MenuActions(

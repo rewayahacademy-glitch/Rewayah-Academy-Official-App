@@ -2752,6 +2752,10 @@ class _Traductions$whatsapp$ar extends Traductions$whatsapp$fr {
 	@override String longueurACorriger({required Object pays, required Object attendu}) => 'طول هذا الرقم لا يوافق طول رقم من هذا البلد (⁨${pays}⁩، ⁨${attendu}⁩ أرقام بعد رمز الاتصال): يجب تصحيحه.';
 	@override String longueurACorrigerPlage({required Object pays, required Object min, required Object max}) => 'طول هذا الرقم لا يوافق طول رقم من هذا البلد (⁨${pays}⁩، من ⁨${min}⁩ إلى ⁨${max}⁩ أرقام بعد رمز الاتصال): يجب تصحيحه.';
 	@override late final _Traductions$whatsapp$modeles$ar modeles = _Traductions$whatsapp$modeles$ar._(_root);
+	@override String get ecrire => 'الكتابة على واتساب';
+	@override String get absentDossier => 'لم يُذكر رقم واتساب. يمكن طلبه أو إضافته من ملف الطالب.';
+	@override String get refus => 'لا يعطيك الخادم رقم واتساب هذه العائلة.';
+	@override String get lectureEchec => 'تعذّرت قراءة الرقم. أعد المحاولة بعد لحظة.';
 }
 
 // Path: ge
@@ -15646,7 +15650,7 @@ class _Traductions$whatsapp$modeles$ar extends Traductions$whatsapp$modeles$fr {
 	@override String champs({required Object liste}) => 'الحقول: ⁨${liste}⁩';
 	@override String modifiePar({required Object par, required Object le}) => 'عدّله ⁨${par}⁩، ⁨${le}⁩.';
 	@override String get enregistrer => 'حفظ';
-	@override String get enregistre => 'حُفظ النموذج.';
+	@override String get enregistre => 'سُجّل النموذج.';
 	@override String get champTexte => 'النص';
 	@override String champsInconnus({required Object liste}) => 'هذه الحقول غير مقبولة في هذا النموذج: ⁨${liste}⁩.';
 	@override String get crochets => 'يجب أن يحوي المعقوف صيغتين بينهما «/».';
@@ -53908,7 +53912,7 @@ extension on TraductionsAr {
 			'whatsapp.modeles.champs' => ({required Object liste}) => 'الحقول: ⁨${liste}⁩',
 			'whatsapp.modeles.modifiePar' => ({required Object par, required Object le}) => 'عدّله ⁨${par}⁩، ⁨${le}⁩.',
 			'whatsapp.modeles.enregistrer' => 'حفظ',
-			'whatsapp.modeles.enregistre' => 'حُفظ النموذج.',
+			'whatsapp.modeles.enregistre' => 'سُجّل النموذج.',
 			'whatsapp.modeles.champTexte' => 'النص',
 			'whatsapp.modeles.champsInconnus' => ({required Object liste}) => 'هذه الحقول غير مقبولة في هذا النموذج: ⁨${liste}⁩.',
 			'whatsapp.modeles.crochets' => 'يجب أن يحوي المعقوف صيغتين بينهما «/».',
@@ -53949,6 +53953,10 @@ extension on TraductionsAr {
 			'whatsapp.modeles.langues.fr' => 'الفرنسية',
 			'whatsapp.modeles.langues.en' => 'الإنجليزية',
 			'whatsapp.modeles.langues.ar' => 'العربية',
+			'whatsapp.ecrire' => 'الكتابة على واتساب',
+			'whatsapp.absentDossier' => 'لم يُذكر رقم واتساب. يمكن طلبه أو إضافته من ملف الطالب.',
+			'whatsapp.refus' => 'لا يعطيك الخادم رقم واتساب هذه العائلة.',
+			'whatsapp.lectureEchec' => 'تعذّرت قراءة الرقم. أعد المحاولة بعد لحظة.',
 			'ge.vitrine.file.titre' => 'الصفوف التي اختارتها العائلات',
 			'ge.vitrine.file.intro' => 'كل سطر طالب اختارت عائلته صفًّا في الواجهة. تعيين الطالب بنقرة واحدة يضعه في هذا الصف، ويرفض الخادم إذا لم يعد الصف قادرًا على استقباله.',
 			'ge.vitrine.file.erreur' => 'تعذّرت قراءة قائمة الصفوف المختارة. لم يُعيَّن أحد. أعيدوا المحاولة بعد قليل.',
@@ -54154,12 +54162,12 @@ extension on TraductionsAr {
 			'ge.equipe.collaborateur.alertes.responsable' => 'لملفاته',
 			'ge.equipe.collaborateur.alertes.toutes' => 'الكل',
 			'ge.equipe.collaborateur.historique.titre' => 'القرارات الأخيرة',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.collaborateur.historique.aucune' => 'لا يوجد قرار بعد.',
 			'ge.equipe.collaborateur.historique.donnee' => 'ممنوحة',
 			'ge.equipe.collaborateur.historique.retiree' => 'مسحوبة',
 			'ge.equipe.collaborateur.historique.par' => ({required Object par, required Object date}) => 'بواسطة ⁨${par}⁩، في ⁨${date}⁩',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.collaborateur.feuille.titre' => 'حفظ التغييرات',
 			'ge.equipe.collaborateur.feuille.donner' => 'الصلاحيات الممنوحة',
 			'ge.equipe.collaborateur.feuille.retirer' => 'الصلاحيات المسحوبة',
@@ -54668,12 +54676,12 @@ extension on TraductionsAr {
 			'ge.inscriptions.colonnes.nom' => 'الاسم',
 			'ge.inscriptions.colonnes.reference' => 'المرجع',
 			'ge.inscriptions.colonnes.type' => 'النوع',
+			_ => null,
+		} ?? switch (path) {
 			'ge.inscriptions.colonnes.apprenants' => 'المتعلمون',
 			'ge.inscriptions.colonnes.recueLe' => 'تاريخ الاستلام',
 			'ge.inscriptions.colonnes.etat' => 'الحالة',
 			'ge.inscriptions.colonnes.responsable' => 'المسؤول',
-			_ => null,
-		} ?? switch (path) {
 			'ge.inscriptions.type.famille' => 'عائلة',
 			'ge.inscriptions.type.eleveAdulte' => 'طالب بالغ',
 			'ge.inscriptions.etats.aDecider' => 'للبتّ',
@@ -55182,12 +55190,12 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.corrections.photo.ajoutFait' => 'أُضيفت الصورة.',
 			'ge.eleves.dossier.corrections.langue.corriger' => 'تصحيح لغة الدرس',
 			'ge.eleves.dossier.corrections.langue.titre' => 'تصحيح لغة الدرس',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.corrections.langue.phrase' => 'تُعتمد لغة الدرس في الإلحاق بحلقة. يُبلَّغ كل وليّ أمر له حساب نشط في التطبيق.',
 			'ge.eleves.dossier.corrections.langue.choix' => 'لغة الدرس الجديدة',
 			'ge.eleves.dossier.corrections.langue.aucune' => 'اختاروا لغة.',
 			'ge.eleves.dossier.corrections.langue.lectureEchec' => 'تعذّرت قراءة لغات الدرس. أغلقوا ثم حاولوا من جديد.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.corrections.langue.action' => 'تصحيح اللغة',
 			'ge.eleves.dossier.corrections.langue.fait' => 'صُحّحت لغة الدرس.',
 			'ge.eleves.dossier.corrections.langue.faitPar' => ({required Object par, required Object le}) => 'صحّح لغة الدرس ⁨${par}⁩، في ⁨${le}⁩.',
@@ -55696,12 +55704,12 @@ extension on TraductionsAr {
 			'cy.creer.envoyer' => 'إنشاء الفصل',
 			'cy.creer.fait' => 'أُنشئ الفصل. أُبلغت الأسر.',
 			'cy.ligne.eleve' => 'الطالب',
+			_ => null,
+		} ?? switch (path) {
 			'cy.ligne.famille' => 'الأسرة',
 			'cy.ligne.public' => 'الفئة',
 			'cy.ligne.langue' => 'اللغة',
 			'cy.ligne.creneau' => 'الموعد',
-			_ => null,
-		} ?? switch (path) {
 			'cy.ligne.origine' => 'المصدر',
 			'cy.ligne.attente' => 'الانتظار',
 			'cy.ligne.prisePar' => 'التكفّل',
@@ -56210,12 +56218,12 @@ extension on TraductionsAr {
 			'pointSeance.refusAcces' => 'هذا الملخّص يخصّ معلّم الحصة. إن كنت أنت، سجّل الدخول من جديد ثم أعد المحاولة.',
 			'pointSeance.refusReseau' => 'لم يتأكّد الإرسال. أرسل من جديد بعد لحظة.',
 			'pointSeance.aFaireLigne' => ({required Object classe}) => 'ملخّص نهاية حصة ⁨${classe}⁩',
+			_ => null,
+		} ?? switch (path) {
 			'pointSeance.aFaireIllisible' => 'تعذّرت قراءة ملخّصات نهاية الحصص المطلوبة. المس لإعادة القراءة.',
 			'pointSeance.aTerminerAide' => 'ملخّص نهاية الحصة لا يستغرق أكثر من 20 ثانية. ما دام ناقصًا، يبقى راتب الشهر معلَّقًا.',
 			'pointSeance.rappel' => 'ملخّصات نهاية حصص تنتظر الكتابة',
 			'pointSeance.revenus.titre' => 'صرف الراتب بانتظار ملخّص نهاية الحصة',
-			_ => null,
-		} ?? switch (path) {
 			'pointSeance.revenus.phrase' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', one: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّص.', two: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصتين من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', few: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصص من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', many: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', other: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', ), 
 			'pointSeance.direction.statut' => 'بانتظار الملخّص',
 			'pointSeance.direction.source' => 'ملخّص نهاية الحصة لم يُكتب',

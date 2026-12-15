@@ -48,6 +48,8 @@ import '../../core/widgets/selecteur_motif.dart';
 import '../../core/widgets/selecteur_personne.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../admin_admissions/ligne_whatsapp_direction.dart'
+    show ecrireSurWhatsapp, entreeEcrireWhatsapp, whatsappDansLesListes;
 import '../admin_classes/ligne_vers_classe.dart' show classeListeDeLigne;
 import '../admin_fusion/feuilles_fusion.dart';
 import '../creneaux/plages.dart' show jourCapitalise, nommerHeure;
@@ -1489,6 +1491,8 @@ class _FeuilleDetail extends ConsumerWidget {
     final AsyncValue<List<MembreGroupe>> membres = ref.watch(
       membresGroupeProvider(groupe.id),
     );
+    // WHATSAPP-LISTES : la famille de chaque membre, numero lu au toucher.
+    final bool whatsapp = whatsappDansLesListes(ref);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1551,6 +1555,15 @@ class _FeuilleDetail extends ConsumerWidget {
                                       ),
                                 ),
                               ),
+                              if (whatsapp)
+                                entreeEcrireWhatsapp(
+                                  () => unawaited(
+                                    ecrireSurWhatsapp(ref, (
+                                      candidatureId: null,
+                                      profilId: membre.studentId,
+                                    )),
+                                  ),
+                                ),
                               EntreeAction(
                                 libelle: t.admin.groupes.actionRetirer,
                                 destructif: true,

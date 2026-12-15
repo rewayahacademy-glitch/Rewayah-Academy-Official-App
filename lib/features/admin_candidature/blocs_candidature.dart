@@ -1149,6 +1149,51 @@ class _EtatFeuilleContact extends ConsumerState<FeuilleContact> {
   }
 }
 
+/// WHATSAPP-ENSEIGNANT puis WHATSAPP-LISTES (15/12/2026) : lit le numero du
+/// dossier [candidatureId] **au toucher** (`lire_contact_candidature`,
+/// journalise), puis ouvre la conversation par l'ouvreur unique. Le bouton de
+/// la tete du dossier et l'entree « Ecrire sur WhatsApp » des listes
+/// (Enseignants, Candidatures) passent par ici. Sans numero, sans indicatif,
+/// refus, hors portee, hors ligne, echec : une phrase vraie dans l'avis du
+/// haut, et rien ne s'ouvre.
+Future<void> ecrireSurWhatsappCandidat(
+  WidgetRef ref,
+  String candidatureId,
+) async {
+  final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
+  final r = t.admin.candidatures.detail.contact;
+  if (ref.read(horsLigneProvider).value ?? false) {
+    avis.echec(t.commun.etats.horsLigne.titre);
+    return;
+  }
+  final PortCandidaturesDirection? port = ref.read(
+    portCandidaturesDirectionProvider,
+  );
+  if (port == null) {
+    avis.echec(t.commun.etats.branchementServeur);
+    return;
+  }
+  try {
+    final ContactCandidat c = await port.lireContact(candidatureId);
+    final String? numero = BoutonWhatsappDossier.numeroOuvrable(c);
+    if (numero == null) {
+      avis.echec(
+        c.telephoneBrut == null ? t.whatsapp.absent : r.whatsappSansIndicatif,
+      );
+      return;
+    }
+    await ref.read(ouvreurWhatsappProvider)(numero);
+  } on PermissionInsuffisante {
+    avis.echec(r.whatsappRefus);
+  } on CandidatureHorsPortee {
+    avis.echec(t.admin.candidatures.detail.titreHorsPortee);
+  } on CapaciteIndisponible {
+    avis.echec(t.commun.etats.branchementServeur);
+  } on Object {
+    avis.echec(r.lectureEchec);
+  }
+}
+
 /// WHATSAPP-ENSEIGNANT (directeur, 14/12/2026 : « permettre a l'admin de
 /// contacter les enseignants via WhatsApp [...] ajoute seulement le bouton en
 /// haut et c'est tout ») : le bouton « WhatsApp » de la tete du dossier, a
@@ -1186,38 +1231,9 @@ class _EtatBoutonWhatsappDossier extends ConsumerState<BoutonWhatsappDossier> {
 
   Future<void> _ouvrir() async {
     if (_enCours) return;
-    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
-    final r = t.admin.candidatures.detail.contact;
-    if (ref.read(horsLigneProvider).value ?? false) {
-      avis.echec(t.commun.etats.horsLigne.titre);
-      return;
-    }
-    final PortCandidaturesDirection? port = ref.read(
-      portCandidaturesDirectionProvider,
-    );
-    if (port == null) {
-      avis.echec(t.commun.etats.branchementServeur);
-      return;
-    }
     setState(() => _enCours = true);
     try {
-      final ContactCandidat c = await port.lireContact(widget.candidatureId);
-      final String? numero = BoutonWhatsappDossier.numeroOuvrable(c);
-      if (numero == null) {
-        avis.echec(
-          c.telephoneBrut == null ? t.whatsapp.absent : r.whatsappSansIndicatif,
-        );
-        return;
-      }
-      await ref.read(ouvreurWhatsappProvider)(numero);
-    } on PermissionInsuffisante {
-      avis.echec(r.whatsappRefus);
-    } on CandidatureHorsPortee {
-      avis.echec(t.admin.candidatures.detail.titreHorsPortee);
-    } on CapaciteIndisponible {
-      avis.echec(t.commun.etats.branchementServeur);
-    } on Object {
-      avis.echec(r.lectureEchec);
+      await ecrireSurWhatsappCandidat(ref, widget.candidatureId);
     } finally {
       if (mounted) setState(() => _enCours = false);
     }

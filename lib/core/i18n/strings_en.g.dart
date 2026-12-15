@@ -2681,6 +2681,10 @@ class _Traductions$whatsapp$en extends Traductions$whatsapp$fr {
 	@override String longueurACorriger({required Object pays, required Object attendu}) => 'This number does not match the length of a number from this country (${pays}, ${attendu} digits after the country code): to be corrected.';
 	@override String longueurACorrigerPlage({required Object pays, required Object min, required Object max}) => 'This number does not match the length of a number from this country (${pays}, ${min} to ${max} digits after the country code): to be corrected.';
 	@override late final _Traductions$whatsapp$modeles$en modeles = _Traductions$whatsapp$modeles$en._(_root);
+	@override String get ecrire => 'Write on WhatsApp';
+	@override String get absentDossier => 'No WhatsApp number given. The student\'s file lets you request or add it.';
+	@override String get refus => 'The server does not give you this family\'s WhatsApp number.';
+	@override String get lectureEchec => 'The number could not be read. Try again in a moment.';
 }
 
 // Path: ge
@@ -52697,6 +52701,10 @@ extension on TraductionsEn {
 			'whatsapp.modeles.langues.fr' => 'French',
 			'whatsapp.modeles.langues.en' => 'English',
 			'whatsapp.modeles.langues.ar' => 'Arabic',
+			'whatsapp.ecrire' => 'Write on WhatsApp',
+			'whatsapp.absentDossier' => 'No WhatsApp number given. The student\'s file lets you request or add it.',
+			'whatsapp.refus' => 'The server does not give you this family\'s WhatsApp number.',
+			'whatsapp.lectureEchec' => 'The number could not be read. Try again in a moment.',
 			'ge.vitrine.file.titre' => 'Classes chosen by families',
 			'ge.vitrine.file.intro' => 'Each line is a student whose family chose a class in the showcase. Placing the student in one click puts them in that class; the server refuses if the class can no longer take them.',
 			'ge.vitrine.file.erreur' => 'The list of chosen classes could not be read. Nothing is placed. Try again in a moment.',
@@ -52902,12 +52910,12 @@ extension on TraductionsEn {
 			'ge.equipe.collaborateur.alertes.responsable' => 'For their files',
 			'ge.equipe.collaborateur.alertes.toutes' => 'All',
 			'ge.equipe.collaborateur.historique.titre' => 'Recent decisions',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.collaborateur.historique.aucune' => 'No decision yet.',
 			'ge.equipe.collaborateur.historique.donnee' => 'Given',
 			'ge.equipe.collaborateur.historique.retiree' => 'Taken away',
 			'ge.equipe.collaborateur.historique.par' => ({required Object par, required Object date}) => 'by ${par}, on ${date}',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.collaborateur.feuille.titre' => 'Save the changes',
 			'ge.equipe.collaborateur.feuille.donner' => 'Capabilities given',
 			'ge.equipe.collaborateur.feuille.retirer' => 'Capabilities taken away',
@@ -53416,12 +53424,12 @@ extension on TraductionsEn {
 			'ge.inscriptions.colonnes.nom' => 'Name',
 			'ge.inscriptions.colonnes.reference' => 'Reference',
 			'ge.inscriptions.colonnes.type' => 'Type',
+			_ => null,
+		} ?? switch (path) {
 			'ge.inscriptions.colonnes.apprenants' => 'Learners',
 			'ge.inscriptions.colonnes.recueLe' => 'Received on',
 			'ge.inscriptions.colonnes.etat' => 'Status',
 			'ge.inscriptions.colonnes.responsable' => 'Owner',
-			_ => null,
-		} ?? switch (path) {
 			'ge.inscriptions.type.famille' => 'Family',
 			'ge.inscriptions.type.eleveAdulte' => 'Adult student',
 			'ge.inscriptions.etats.aDecider' => 'To decide',
@@ -53930,12 +53938,12 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.corrections.photo.ajoutFait' => 'The photo is added.',
 			'ge.eleves.dossier.corrections.langue.corriger' => 'Correct the teaching language',
 			'ge.eleves.dossier.corrections.langue.titre' => 'Correct the teaching language',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.corrections.langue.phrase' => 'The teaching language counts for placement in a class. Each guardian with an active account is told in the app.',
 			'ge.eleves.dossier.corrections.langue.choix' => 'New teaching language',
 			'ge.eleves.dossier.corrections.langue.aucune' => 'Choose a language.',
 			'ge.eleves.dossier.corrections.langue.lectureEchec' => 'The teaching languages could not be read. Close, then try again.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.corrections.langue.action' => 'Correct the language',
 			'ge.eleves.dossier.corrections.langue.fait' => 'The teaching language is corrected.',
 			'ge.eleves.dossier.corrections.langue.faitPar' => ({required Object par, required Object le}) => 'Teaching language corrected by ${par} on ${le}.',
@@ -54444,12 +54452,12 @@ extension on TraductionsEn {
 			'cy.creer.envoyer' => 'Create the class',
 			'cy.creer.fait' => 'Class created. The families are told.',
 			'cy.ligne.eleve' => 'Student',
+			_ => null,
+		} ?? switch (path) {
 			'cy.ligne.famille' => 'Family',
 			'cy.ligne.public' => 'Audience',
 			'cy.ligne.langue' => 'Language',
 			'cy.ligne.creneau' => 'Slot',
-			_ => null,
-		} ?? switch (path) {
 			'cy.ligne.origine' => 'Origin',
 			'cy.ligne.attente' => 'Waiting',
 			'cy.ligne.prisePar' => 'Taken on',
@@ -54958,12 +54966,12 @@ extension on TraductionsEn {
 			'pointSeance.refusAcces' => 'This check belongs to the session\'s teacher. If that is you, sign in again, then try again.',
 			'pointSeance.refusReseau' => 'Sending is not confirmed. Send again in a moment.',
 			'pointSeance.aFaireLigne' => ({required Object classe}) => 'End-of-session check ${classe}',
+			_ => null,
+		} ?? switch (path) {
 			'pointSeance.aFaireIllisible' => 'The end-of-session checks to write could not be read. Tap to reload.',
 			'pointSeance.aTerminerAide' => 'The end-of-session check takes less than 20 seconds. As long as it is missing, the month\'s pay waits.',
 			'pointSeance.rappel' => 'End-of-session checks are waiting to be written',
 			'pointSeance.revenus.titre' => 'Payment waiting for the end-of-session check',
-			_ => null,
-		} ?? switch (path) {
 			'pointSeance.revenus.phrase' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'The end-of-session check is missing for ${n} session this month. The amount is calculated; it is paid to you as soon as the check is written.', other: 'The end-of-session check is missing for ${n} sessions this month. The amount is calculated; it is paid to you as soon as the checks are written.', ), 
 			'pointSeance.direction.statut' => 'Waiting for the check',
 			'pointSeance.direction.source' => 'End-of-session check to write',

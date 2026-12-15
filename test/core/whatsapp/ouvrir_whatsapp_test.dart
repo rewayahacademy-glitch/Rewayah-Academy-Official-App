@@ -77,6 +77,8 @@ void main() {
       expect(lien.host, 'wa.me');
       expect(lien.path, '/33600000000');
       expect(lien.queryParameters['text'], texte);
+      expect(lien.toString(), contains('Assalamou%20alaykum'));
+      expect(lien.toString(), isNot(contains('+')));
       expect(
         lienOuvertureWhatsapp(
           '+33600000000',
@@ -108,9 +110,11 @@ void main() {
         lien,
         startsWith(
           'intent://send/?phone=33600000000&text='
-          '${Uri.encodeQueryComponent(texte)}#Intent;',
+          '${Uri.encodeComponent(texte)}#Intent;',
         ),
       );
+      // Espaces en %20, jamais en + (que WhatsApp ne lit pas toujours).
+      expect(lien, isNot(contains('+')));
       expect(lien, contains('package=com.whatsapp.w4b;'));
       expect(
         lien,

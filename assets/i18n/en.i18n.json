@@ -19547,7 +19547,11 @@
         "en": "English",
         "ar": "Arabic"
       }
-    }
+    },
+    "ecrire": "Write on WhatsApp",
+    "absentDossier": "No WhatsApp number given. The student's file lets you request or add it.",
+    "refus": "The server does not give you this family's WhatsApp number.",
+    "lectureEchec": "The number could not be read. Try again in a moment."
   },
   "ge": {
     "vitrine": {
