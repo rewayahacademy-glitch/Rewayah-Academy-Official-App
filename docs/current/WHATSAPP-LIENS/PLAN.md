@@ -4,8 +4,8 @@ Commande du directeur, relayée par le pilote le 15/12/2026 : les fonctions grat
 Meta**. Quatre parties commandées : (1) le message prêt à envoyer, au choix parmi quelques modèles ; (2) le bouton
 WhatsApp sur les écrans où il manque ; (3) le lien du groupe WhatsApp de chaque classe ; (5) la trace « Contacté par
 WhatsApp » dans le dossier. **La partie 4 n'est pas dans la commande : rien n'est prévu pour elle.** Le 15/12, le
-directeur a ajouté A (une sélection dans un groupe WhatsApp), B (la file d'envoi) et C (les QR des fiches
-imprimables), planifiés au §6, après les quatre premières parties.
+directeur a ajouté A (une sélection dans un groupe WhatsApp), B (la file d'envoi) et C (envoyer une fiche
+imprimable par WhatsApp), planifiés au §6, après les quatre premières parties.
 
 Ce document est un plan. **Aucune ligne de code n'est écrite avant que le directeur ait validé les textes du §8 et
 répondu aux questions du §9.** Tous les noms, numéros et classes cités sont fictifs.
@@ -39,6 +39,18 @@ répondu aux questions du §9.** Tous les noms, numéros et classes cités sont 
 6. **Mots** : « Rejoindre » est le verbe décidé pour entrer dans une séance, et « groupe » est interdit pour dire
    Classe (`mots-rewayah` §2). Le libellé demandé, « Rejoindre le groupe de la classe », croise les deux ; une
    proposition est faite au §5.1 et soumise au directeur (Q11).
+
+## 0 bis. Décisions du directeur du 15/12/2026
+
+1. **Ouverture des messages.** Chaque modèle ouvre par « Assalamou alaykum », jamais « Bonjour » ni « Hello » : en
+   français « Assalamou alaykum {prenomTuteur}, », en anglais « Assalamu alaykum {prenomTuteur}, », en arabe
+   « السلام عليكم ورحمة الله وبركاته ». Écrit aussi dans `mots-rewayah` §1.
+2. **Titres des enseignants.** « Sayyid » pour un homme, « Sayyida » pour une femme, jamais « cheikh », « الشيخ » ni
+   « الأستاذة » : en fr et en « Sayyid {prenom} » / « Sayyida {prenom} », en ar « السيد {prenom} » / « السيدة {prenom} » ;
+   genre inconnu : le prénom seul. Appliqué aux modèles 12 à 16 et au champ `{titre}`. Écrit aussi dans `mots-rewayah` §2.
+3. **Fiches imprimables.** La partie C est **un bouton** sur les fiches du LOT 7, qui ouvre la conversation WhatsApp de la
+   bonne personne avec le document et un message prérempli ; pas un QR code. Ce qui est possible et ce qui ne l'est pas
+   est au §6.3.
 
 ## 1. Inventaire de ce qui existe (à réutiliser, jamais à recréer)
 
@@ -381,34 +393,72 @@ personnes qui ont enregistré le numéro de l'académie dans leurs contacts reç
 diffusion. L'application ne peut ni le savoir ni le vérifier ; aucune trace « contacté » n'est écrite pour une
 diffusion (rien ne prouve qu'elle est arrivée).
 
-### 6.3 C. Les fiches imprimables avec un message prérempli
+### 6.3 C. Envoyer une fiche par WhatsApp
 
-**Ce qui existe.** LOT 7 (PR #950 et #958, fusionnées) : `lib/features/fiche_partage/` (`feuille_fiche.dart` pour la
-feuille A4, `story_fiche.dart` pour la story, `decor_fiche.dart` avec `BilletQr`, qui emploie `qr_flutter`, déjà dans
-`pubspec.yaml`), `lib/core/fiche_partage/fiche_partage.dart`. Le billet porte aujourd'hui **un** QR : l'accueil du site
-public dans la langue de la fiche.
+Réécrite le 15/12/2026 : le directeur veut **un bouton**, comme sur les fiches imprimables du LOT 7, qui ouvre la
+conversation WhatsApp de la bonne personne avec le document et un message prérempli. Ce n'est pas un QR code (la
+version précédente de cette section était un contresens).
 
-**Ce qui est ajouté.**
-- Un second QR, « Écrire à l'académie sur WhatsApp » : `https://wa.me/<numéro de l'académie>?text=<texte>`, texte
-  « Bonjour, je suis le parent de {prenom} ({matricule}) » (adulte : « Bonjour, je suis {prenom} ({matricule}) »),
-  dans la langue de la fiche. Pas d'intent Android ici : le QR est lu par le téléphone de la famille, avec son
-  WhatsApp ordinaire.
-- Le numéro de l'académie est **un réglage du directeur** (`app_config`, clé proposée `whatsapp.numero_academie`,
-  page des réglages de la direction), jamais une constante : aucun réglage de ce nom n'existe aujourd'hui (Q16).
-- Un troisième QR, « Rejoindre le groupe WhatsApp de la classe », seulement si la partie 3 est retenue (Q2) et que la
-  classe a un lien.
+**Faits relevés dans le dépôt (15/12/2026).**
+- **L'application en production est une PWA Flutter web, seulement.** `flutter-deploy.yml` ne construit que
+  `flutter build web` (Vercel, `app.rewayahacademy.com`). Les dossiers `android/`, `ios/`, `windows/` existent et la CI
+  compile `apk` et `windows` sur `main` pour vérifier que le code compile, mais aucune version native n'est
+  distribuée. Tout ce qui suit est donc fait par le navigateur.
+- **Comment le LOT 7 partage aujourd'hui** (`lib/features/fiche_partage/fiche_partage_page.dart`) : trois boutons,
+  « Imprimer » (la feuille A4 peinte en PNG puis la fenêtre d'impression du navigateur,
+  `lib/core/fiche_partage/impression_fiche_web.dart`), « Enregistrer l'image » (téléchargement,
+  `core/tc_telechargement/port_enregistrement_fichier.dart`) et « Partager » (la story, par le port
+  `core/partage_offre/port_partage_offre.dart` et son adaptateur `core/partage_offre/partage_appareil_web.dart`,
+  **l'API Web Share du navigateur** écrite en interopérabilité JS, sans `share_plus` ; elle sait dire si le navigateur
+  partage un fichier, du texte seulement, ou rien : `NiveauPartage`). La fiche est peinte dans le navigateur à partir
+  de `fiche_eleve_direction` et `dossier_eleve` ; **elle n'est stockée nulle part** côté serveur.
+- **Le lien de conversation directe ne porte que du texte.** `wa.me/<numéro>?text=…`, `web.whatsapp.com/send?…` et
+  l'adresse `intent://send/?phone=…&text=…` n'ont aucun paramètre de fichier ; c'est vrai aussi depuis une PWA, qui
+  n'a pas d'autre moyen d'ouvrir une conversation précise. **Un seul toucher qui ouvre la bonne conversation avec le
+  fichier déjà joint est impossible sans l'API de Meta.**
+- **Les liens signés existent** : `supabase/functions/_shared/r2/signature.ts` est le seul fichier autorisé à signer une
+  requête R2 ; `message-images-lecture` en est le modèle (l'autorisation est jugée en base, puis un GET signé valable
+  1 heure). Aucun dépôt de fiche dans R2 n'existe.
+- **Le presse-papiers d'image** : Flutter (`Clipboard`) ne copie que du texte. Aucun `ClipboardItem` n'existe dans
+  `lib/`. Il faut une petite interopérabilité JS (`navigator.clipboard.write` avec un `ClipboardItem` `image/png`),
+  comme `partage_appareil_web.dart` le fait pour le partage. Elle demande une page sûre (HTTPS) et un geste de la
+  personne ; elle est connue sur Chrome et Edge, plus récente sur Safari et Firefox. **Non essayée par l'agent** : à
+  prouver sur l'ordinateur du directeur avant d'être promise.
 
-**Ce qui est faux ou risqué, à trancher.**
-- La story est faite pour être **partagée** : un lien de groupe sur une story publique ouvre le groupe à n'importe qui,
-  et le matricule de l'enfant dans le QR WhatsApp le rend lisible à tout le monde. Proposition : le QR WhatsApp et le
-  QR du groupe sont sur la **feuille A4 seulement** (remise à la famille), jamais sur la story (Q17).
-- Trois QR sur un billet de 64 px de côté sont illisibles : la feuille A4 reçoit une ligne de billets, chacun avec sa
-  phrase ; la mise en page vient du design existant de LOT 7, sans rien déplacer d'autre (capture avant / après).
-- Regarder n'écrit jamais : imprimer ou partager la fiche n'écrit pas de trace WhatsApp.
+**Les trois chemins, et ce qu'ils valent.**
 
-**Critères d'acceptation (PR C).** Le QR ouvre WhatsApp sur le numéro du réglage avec le texte, dans les trois
-langues (test de l'URL encodée ; essai réel du directeur avec son téléphone) ; sans réglage, aucun QR WhatsApp
-(jamais un numéro inventé) ; la story n'a ni QR WhatsApp ni QR de groupe (si Q17 est oui) ; captures A4 en fr, en, ar.
+| Chemin | Ce que fait le bouton | Bonne conversation ? | Document joint ? | Ce qui manque |
+| :--- | :--- | :--- | :--- | :--- |
+| a. Lien vers le document | Ouvre la conversation de la bonne personne (ouvreur unique) avec le message et un lien vers la fiche | Oui | Non : un lien, pas un fichier | Le stockage de la fiche (PNG déposé dans R2 par une fonction neuve, autorisée en base) et un lien privé : soit un lien signé à durée courte, soit une page de l'application qui demande la connexion du tuteur (elle n'existe pas : la fiche n'est montrée qu'à la direction). Un lien signé qui expire en 1 heure sera mort quand la famille l'ouvrira le lendemain ; un lien long se transfère à n'importe qui (Q16) |
+| b. Partage du téléphone | Web Share avec le fichier et le texte : la feuille de partage du système s'ouvre, la personne choisit WhatsApp puis le contact | Non : il faut choisir le contact | Oui | Le choix du contact à la main. Et WhatsApp ne garde pas toujours le texte avec une image (selon le téléphone et la version) : à essayer sur le téléphone du directeur |
+| c. Ordinateur : image copiée | Un toucher copie l'image dans le presse-papiers et ouvre WhatsApp Web sur la bonne conversation avec le texte ; l'administrateur colle l'image (Ctrl+V) puis envoie | Oui | Oui, après Ctrl+V | Un collage à la main ; l'interopérabilité du presse-papiers à écrire et à prouver ; l'image doit être prête avant le toucher (peinte à l'affichage de la page), sinon le navigateur perd le geste et refuse la copie |
+
+**Recommandation : un seul bouton « Envoyer par WhatsApp », qui choisit selon l'appareil.**
+- **Sur ordinateur : chemin c.** C'est le plus proche de « un bouton, le document plus le message, sur la bonne
+  conversation » : la conversation est la bonne, le texte est prérempli, l'image est dans le presse-papiers, l'avis en
+  haut dit « L'image est copiée : collez-la dans la conversation (Ctrl+V). » Si la copie échoue, le bouton ouvre quand
+  même la conversation avec le texte et l'avis dit « L'image n'a pas pu être copiée : enregistrez-la puis joignez-la. »
+  (« Enregistrer l'image » existe déjà sur la page).
+- **Sur téléphone : chemin b**, parce qu'il est le seul qui joint le fichier ; l'avis dit avant d'ouvrir « Choisissez
+  WhatsApp, puis Karim (famille de Yusuf). » Le texte part dans le partage ; s'il est perdu par WhatsApp, le bouton
+  secondaire « Ouvrir la conversation de Karim » (chemin sans fichier, ouvreur unique) envoie le texte seul.
+- **Chemin a : non recommandé pour la première PR.** Il demande un stockage de fiches d'enfants hors de l'application
+  et un lien qui se transfère ; il ne vient qu'après une décision du directeur sur la durée et la protection (Q16).
+- **Impossible, dit en clair** : ouvrir la bonne conversation **avec le fichier déjà joint**, en un toucher, sans
+  geste de plus (collage ou choix du contact). Seule l'API de Meta le permettrait.
+
+**Chaîne des conséquences.** Le bouton se pose dans la rangée des boutons existants de la fiche (Imprimer, Enregistrer
+l'image, Partager), à la fin, sans rien déplacer. La personne visée : le tuteur titulaire, ou l'élève adulte (même
+lecture que `whatsapp_fiche_direction`, au toucher, journalisée côté serveur). Le texte est un modèle (« Fiche de
+{prenom} », à valider avec les autres, §8) dans la langue de la famille. La trace suit la partie 5 (« Le message
+est-il parti ? »). États : pas de numéro (l'avis le dit, « Enregistrer l'image » reste) ; hors connexion (bouton non
+proposé) ; navigateur sans partage de fichier sur téléphone (seul le chemin texte est proposé, dit en une phrase).
+Rien n'est écrit à l'ouverture de la page ni à l'impression.
+
+**Critères d'acceptation (PR C).** Sur l'ordinateur du directeur (Chrome) : un toucher ouvre WhatsApp Web sur la
+conversation de la famille de test avec le texte, et Ctrl+V colle l'image de la fiche ; sur son téléphone Android : le
+partage propose WhatsApp avec l'image, et l'on vérifie si le texte suit ; les refus disent leur cause ; aucun nouveau
+stockage de fiche ; captures en fr, en et ar.
 
 ## 7. Ordre des PR et estimation
 
@@ -422,12 +472,12 @@ Demande du directeur (15/12/2026) : **2 à 3 jours pour les parties 1, 2, 3 et 5
 | 4 | Partie 3 : le groupe de la classe | Q2 (bloquant), Q9, Q10, Q11 | Oui (colonne, geste, lecture) | 2 jours (2 et demi avec Q10) |
 | 5 | B : la file d'envoi (sans export) | PR 1 et PR 2 | Non | 1 jour et demi |
 | 6 | A : la sélection, chemin a ; et l'export vCard (A et B, option b) | PR 5 ; Q2, Q14, Q15 | Oui (lecture de la sélection, geste d'export) | 2 jours |
-| 7 | C : les QR des fiches | Q16, Q17 ; la partie 3 pour le QR du groupe | Oui (le réglage du numéro) | 1 jour |
+| 7 | C : envoyer une fiche par WhatsApp (chemins b et c) | PR 1 et PR 2 ; essai du presse-papiers sur l'ordinateur du directeur | Non | 1 jour et demi |
 
 **Écart à dire au directeur** : l'estimation de l'agent pour 1, 2, 3 et 5 est d'environ **6 jours et demi**, pas 2 à
 3. Tenir 2 à 3 jours demande de couper : la partie 3 attend Q2 de toute façon ; sans elle, 1 + 5 + 2 font environ
 4 jours et demi. Ces chiffres sont des estimations de travail d'agent, sans l'attente des validations ni la preuve en
-production. A, B et C ajoutent environ 4 jours et demi.
+production. A, B et C ajoutent environ 5 jours.
 
 La partie 5 passe avant la partie 2 : chaque entrée neuve des listes écrit alors la trace dès le premier jour. Une PR
 par partie ; les agents ouvrent les PR, le pilote fusionne et installe les migrations.
@@ -437,7 +487,8 @@ par partie ; les agents ouvrent les PR, le pilote fusionne et installe les migra
 Les 17 modèles, en fr, en et ar. Une seule version par modèle : elle reprend la liste des modèles et leurs champs
 donnés au directeur par le coordinateur, et les faits vérifiés par l'agent (Classe se dit « فصل » en arabe, jamais
 « حلقة » ; aucun message ne dit que le travail du cours est dans l'application ; le paiement se fait dans l'application,
-rubrique « Paiements » ; « Bonjour » et la signature de l'académie, proposition de Q4). **Aucun n'est validé** ; ils
+rubrique « Paiements » ; l'ouverture « Assalamou alaykum » et les titres Sayyid, Sayyida décidés le 15/12, §0 bis ; la
+signature de l'académie, proposition de Q4). **Aucun n'est validé** ; ils
 attendent le directeur, et aucun code ne les emploie avant.
 
 ### 8.1 Les champs
@@ -454,7 +505,7 @@ attendent le directeur, et aucun code ne les emploie avant.
 | `{mois}` | Le mois de la facture non financée | décembre |
 | `{manque}` | Ce qui manque, en mots (`relance_manques_eleve`, ou la candidature) | sa photo et la fiche d'inscription à terminer |
 | `{lien}` | Le lien d'invitation du groupe de la classe (partie 3) | https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv |
-| `{titre}` | En arabe seulement, pour un enseignant ou un candidat dont le genre est connu : « الشيخ » ou « الأستاذة » ; vide sinon (jamais deviné) | الأستاذة |
+| `{titre}` | Pour un enseignant ou un candidat (modèles 12 à 16) : « Sayyid » (homme) ou « Sayyida » (femme) en fr et en ; « السيد » ou « السيدة » en ar ; vide quand le genre est inconnu, le prénom seul (jamais deviné, jamais « cheikh », « الشيخ » ni « الأستاذة » ; directeur, 15/12/2026) | Sayyida |
 
 **Crochets** : `[A / B]` donne la forme A pour le tuteur et la forme B pour l'élève adulte ; le serveur garde l'une
 ou l'autre. Un modèle dont un champ est inconnu n'est pas proposé (partie 1) : aucun texte à trous ne part.
@@ -466,10 +517,10 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
 ### 8.2 Familles et élèves adultes
 
 **1. Bienvenue**
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {prenomTuteur},
   Bienvenue à Rewayah Academy. [Le compte de {prenom} est prêt / Votre compte est prêt]. Ce qu'il reste à faire est sur votre accueil, dans l'application.
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {prenomTuteur},
   Welcome to Rewayah Academy. [{prenom}'s account is ready / Your account is ready]. What is left to do is on your home page, in the app.
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته،
@@ -478,11 +529,11 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
   Rewayah Academy
 
 **2. Il manque au dossier**
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {prenomTuteur},
   Il manque encore [au dossier de {prenom} / à votre dossier] : {manque}. Cela se fait en quelques minutes dans l'application, depuis votre accueil.
   Merci.
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {prenomTuteur},
   [{prenom}'s file / Your file] is still missing: {manque}. It takes a few minutes in the app, from your home page.
   Thank you.
   Rewayah Academy
@@ -492,10 +543,10 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
   Rewayah Academy
 
 **3. Classe attribuée**
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {prenomTuteur},
   [{prenom} a sa place / Vous avez votre place] dans la classe {classe} : le {jour} à {heure} ({heureMecque} à La Mecque). Le jour du cours, le bouton « Rejoindre » est sur votre accueil, dans l'application.
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {prenomTuteur},
   [{prenom} has a place / You have a place] in the {classe} class: {jour} at {heure} ({heureMecque} in Makkah). On class day, the "Join" button is on your home page, in the app.
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته،
@@ -504,10 +555,10 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
   Rewayah Academy
 
 **4. Rappel premier cours**
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {prenomTuteur},
   [Le premier cours de {prenom} / Votre premier cours] dans la classe {classe} a lieu le {date} à {heure} ({heureMecque} à La Mecque). Le bouton « Rejoindre » apparaît sur votre accueil, dans l'application. Merci d'être à l'heure.
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {prenomTuteur},
   [{prenom}'s first class / Your first class] in {classe} is on {date} at {heure} ({heureMecque} in Makkah). The "Join" button appears on your home page, in the app. Please be on time.
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته،
@@ -516,10 +567,10 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
   Rewayah Academy
 
 **5. Absence** (proposé seulement quand la présence de la séance est `absente`, jamais une présence pas encore connue)
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {prenomTuteur},
   [{prenom} n'a pas assisté / Vous n'avez pas assisté] à la séance de {classe} du {date}. Chaque séance compte pour la progression. Si quelque chose empêche de venir, dites-le-nous ici.
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {prenomTuteur},
   [{prenom} did not attend / You did not attend] the {classe} session on {date}. Every session counts for progress. If something is getting in the way, tell us here.
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته،
@@ -528,11 +579,11 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
   Rewayah Academy
 
 **6a. Paiement attendu, avant la suspension** (`{date}` : le jour de suspension de la politique en vigueur)
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {prenomTuteur},
   Le paiement de {mois} [pour {prenom} / ] n'est pas encore reçu. Il se règle dans l'application, rubrique « Paiements ». Sans paiement, l'accès aux cours est suspendu le {date}.
   Merci.
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {prenomTuteur},
   The {mois} payment [for {prenom} / ] has not been received yet. It is paid in the app, under "Payments". Without payment, access to classes is suspended on {date}.
   Thank you.
   Rewayah Academy
@@ -542,10 +593,10 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
   Rewayah Academy
 
 **6b. Paiement attendu, après la suspension**
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {prenomTuteur},
   [L'accès de {prenom} aux cours / Votre accès aux cours] est suspendu : le paiement de {mois} n'est pas reçu. Dès qu'il l'est, dans l'application, rubrique « Paiements », l'accès revient aussitôt.
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {prenomTuteur},
   [{prenom}'s access / Your access] to classes is suspended: the {mois} payment has not been received. As soon as it is paid in the app, under "Payments", access comes back right away.
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته،
@@ -553,10 +604,10 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
   Rewayah Academy
 
 **7. Séance reportée** (aucun mot de rattrapage : `mots-rewayah`, lot SNT)
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {prenomTuteur},
   La séance de {classe} du {date} est reportée. La nouvelle date sera dans l'application dès qu'elle est fixée.
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {prenomTuteur},
   The {classe} session on {date} is postponed. The new date will be in the app as soon as it is set.
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته،
@@ -564,10 +615,10 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
   Rewayah Academy
 
 **8. Changement d'horaire**
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {prenomTuteur},
   À partir du {date}, [le cours de {prenom} / votre cours] dans la classe {classe} a lieu le {jour} à {heure} ({heureMecque} à La Mecque). L'horaire à jour est dans l'application.
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {prenomTuteur},
   From {date}, [{prenom}'s class / your class] in {classe} takes place on {jour} at {heure} ({heureMecque} in Makkah). The updated schedule is in the app.
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته،
@@ -575,11 +626,11 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
   Rewayah Academy
 
 **9. Lien du groupe de classe** (BLOQUÉ par Q2, comme la partie 3)
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {prenomTuteur},
   Voici le lien du groupe WhatsApp de la classe {classe} : {lien}
   Dans ce groupe, chaque membre voit le numéro des autres.
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {prenomTuteur},
   Here is the link to the WhatsApp group of the {classe} class: {lien}
   In this group, every member can see the others' numbers.
   Rewayah Academy
@@ -589,10 +640,10 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
   Rewayah Academy
 
 **10. Toujours en attente** (élève « À placer » ; aucune place promise)
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {prenomTuteur},
   Il n'y a pas encore de place [pour {prenom} / pour vous] à l'horaire demandé. Les horaires ouverts sont dans l'application : vous pouvez en choisir un autre.
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {prenomTuteur},
   There is no place yet [for {prenom} / for you] at the requested time. The open times are in the app: you can choose another one.
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته،
@@ -600,10 +651,10 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
   Rewayah Academy
 
 **11. Confirmer le numéro**
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {prenomTuteur},
   Ce numéro WhatsApp est celui que nous avons [pour la famille de {prenom} / pour vous]. Pouvez-vous confirmer qu'il est le bon, en répondant ici ?
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {prenomTuteur},
   This is the WhatsApp number we have [for {prenom}'s family / for you]. Can you confirm it is the right one by replying here?
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته،
@@ -612,14 +663,14 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
 
 ### 8.3 Candidats et enseignants
 
-`{prenomTuteur}` est ici le prénom du candidat ou de l'enseignant. Mots du candidat : « Votre candidature » (طلب
+`{prenomTuteur}` est ici le prénom du candidat ou de l'enseignant ; `{titre}` est « Sayyid » ou « Sayyida » (« السيد » ou « السيدة » en arabe), vide quand le genre est inconnu (décision du 15/12). Mots du candidat : « Votre candidature » (طلب
 ترشحك), « Faisons connaissance » (لنتعارف), « Bienvenue dans l'équipe » (مرحبًا بك في الفريق), jamais un nom de salle.
 
 **12. Candidature : il manque**
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {titre} {prenomTuteur},
   Il manque encore à votre candidature : {manque}. Vous pouvez l'ajouter dans l'application, dans « Votre candidature ».
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {titre} {prenomTuteur},
   Your application is still missing: {manque}. You can add it in the app, under "Your application".
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته {titre} {prenomTuteur}،
@@ -628,10 +679,10 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
   Rewayah Academy
 
 **13. Faisons connaissance** (aucune date promise que le serveur ne tient pas)
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {titre} {prenomTuteur},
   Votre candidature avance : nous aimerions faire connaissance. La suite est dans l'application, dans « Faisons connaissance ».
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {titre} {prenomTuteur},
   Your application is moving forward: we would like to get to know you. The next step is in the app, under "Let's get to know each other".
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته {titre} {prenomTuteur}،
@@ -640,10 +691,10 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
   Rewayah Academy
 
 **14. Bienvenue dans l'équipe**
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {titre} {prenomTuteur},
   Bienvenue dans l'équipe de Rewayah Academy. Il vous reste à configurer votre espace, dans l'application.
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {titre} {prenomTuteur},
   Welcome to the Rewayah Academy team. You still need to set up your space, in the app.
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته {titre} {prenomTuteur}،
@@ -652,11 +703,11 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
   Rewayah Academy
 
 **15. Point de fin de séance à remplir**
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {titre} {prenomTuteur},
   Le point de fin de séance de {classe} du {date} n'est pas encore rempli. Il se remplit dans l'application.
   Merci.
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {titre} {prenomTuteur},
   The end-of-session check for {classe} on {date} is not filled in yet. It is filled in in the app.
   Thank you.
   Rewayah Academy
@@ -666,10 +717,10 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
   Rewayah Academy
 
 **16. Coordonnées de versement manquantes**
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {titre} {prenomTuteur},
   Vos coordonnées de versement manquent encore. Sans elles, la paie ne peut pas être versée. Elles se saisissent dans l'application, dans « Mes coordonnées de versement ».
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {titre} {prenomTuteur},
   Your payment details are still missing. Without them, your pay cannot be sent. You can enter them in the app, under "My payment details".
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته {titre} {prenomTuteur}،
@@ -680,10 +731,10 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
 ### 8.4 Tous
 
 **17. Message libre** (l'ouverture et la signature seulement ; l'administrateur écrit le reste dans WhatsApp)
-- fr : Bonjour {prenomTuteur},
+- fr : Assalamou alaykum {prenomTuteur},
   (votre message)
   Rewayah Academy
-- en : Hello {prenomTuteur},
+- en : Assalamu alaykum {prenomTuteur},
   (your message)
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته،
@@ -699,6 +750,9 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
 - 10 : « vous pouvez en choisir un autre » suppose que la famille voit les horaires ouverts (LOT 3B,
   `relancer_eleves_a_placer`) ; à vérifier en production.
 - 16 : « la paie ne peut pas être versée » : vrai d'après FINANCE-ENSEIGNANT (« Coordonnées manquantes ») ; à relire.
+- Suggestion de l'agent, hors des 17 : le texte du bouton « Envoyer par WhatsApp » des fiches (§6.3), par exemple
+  « Assalamou alaykum {prenomTuteur}, voici la fiche de {prenom}. » / « Assalamu alaykum {prenomTuteur}, here is
+  {prenom}'s sheet. » / « السلام عليكم ورحمة الله وبركاته، هذه بطاقة {prenom}. » ; à valider avec les autres.
 - 12, 13, 14, 15, 16 visent un enseignant ou un candidat : leur numéro vient de `lire_contact_candidature`
   (WHATSAPP-ENSEIGNANT), pas de `whatsapp_fiche_direction` ; la feuille de la partie 1 y est posée seulement si le
   directeur le veut (Q8).
@@ -712,7 +766,7 @@ Cherchées d'abord dans `docs/current/`, les migrations et `app_config` : aucune
 | Q1 | Quand la trace s'écrit-elle : A (« Oui, noter le contact » au retour), B (« préparé » au toucher), C (« contacté » au toucher) ? | A | CONTRAT-COMPORTEMENT §0, §1 ; précédent `consigner_prevenu_candidat` |
 | Q2 | Le groupe WhatsApp de classe contredit C1 bis (numéros des familles visibles de tous, et de l'enseignant s'il y est), le 16/11 (« pas sur WhatsApp ») et double la conversation de Classe : confirmez-vous la partie 3 ? Si oui, faut-il des communautés WhatsApp à groupe d'annonces (les numéros y seraient moins exposés ; non vérifié par l'agent, à vérifier dans WhatsApp) ? Et pour les classes d'adultes mixtes ? | Ne pas coder avant la réponse | DECISIONS-ARBITREES C1, C1 bis, C1 quater ; BUREAU-EQUIPE 16/11 ; MESSAGERIE-MATRICE |
 | Q3 | Le message part-il dans la langue de la famille (`langue_communication`), changeable dans la feuille ? | Oui | A-FAIRE-LANGUES ; aucune règle sur les messages sortants |
-| Q4 | Formule d'ouverture en français et en anglais : « Bonjour » ou « Assalamu alaykum » ? Signature : aucune, « Rewayah Academy », ou « RA_STAFF » ? | « Bonjour » / « Hello » ; signature « Rewayah Academy » | `voix-directeur` §4-5 (« Assalamu alaykum » seulement en réponse) ; SOURCE-ANNONCES (signature RA_STAFF des annonces) |
+| Q4 | Ouverture : **TRANCHÉ le 15/12** (« Assalamou alaykum », §0 bis). Reste la signature : aucune, « Rewayah Academy », ou « RA_STAFF » ? | « Rewayah Academy » | `voix-directeur` ; SOURCE-ANNONCES (signature RA_STAFF des annonces) |
 | Q5 | Le rappel de paiement dit-il le mois et le jour de suspension ? Le montant ? | Mois et jour oui ; montant non | DECISION-TARIFS ; FAC-F-01 ; SOURCE-ANNONCES §2 |
 | Q6 | Qui peut écrire avec un modèle et noter le contact : `eleves.voir_contact` ou `inscriptions.contacter` pour écrire, `eleves.noter` pour noter ? (La ligne 91 de l'inventaire, « une capacité par mission », est NON FAITE) | Les capacités existantes, sans en créer | CONTRAT-V1 §capacités ; INVENTAIRE ligne 91 |
 | Q7 | Les textes des modèles se changent-ils par une PR (validés, figés), ou voulez-vous les modifier vous-même dans les réglages ? | Par PR en v1 | Règle 1 de CLAUDE.md (valeurs réglées) ; TEXTES-VALIDES |
@@ -724,8 +778,8 @@ Cherchées d'abord dans `docs/current/`, les migrations et `app_config` : aucune
 | Q13 | La partie 4 n'est pas dans la commande : est-ce voulu ? | | Commande du 15/12 |
 | Q14 | A : une sélection de familles seules dans un même groupe WhatsApp montre leurs numéros les unes aux autres. L'acceptez-vous ? Et avec des enseignants (C1 bis) ? | Familles seules, après votre accord ; jamais avec des enseignants sans réponse à Q2 | DECISIONS-ARBITREES C1 bis, C1 quater |
 | Q15 | A et B : combien de personnes au plus par export vCard et par file d'envoi ? (Un plafond que vous réglez, dans `app_config`, jamais une constante) | Un réglage, valeur à fixer par vous | Aucun réglage existant ; la relance groupée a son plafond (`ElevesPage.plafondRelance`) |
-| Q16 | C : quel est le numéro WhatsApp de l'académie à mettre dans le QR ? Il sera un réglage de la page de la direction | Un réglage `whatsapp.numero_academie` | Aucun réglage de ce nom dans `app_config` |
-| Q17 | C : le QR WhatsApp (avec le matricule) et le QR du groupe vont-ils sur la feuille A4 seulement, jamais sur la story qu'on partage ? | A4 seulement | LOT 7 (story faite pour être partagée) |
+| Q16 | C, chemin a (un lien vers la fiche dans le message) : le voulez-vous plus tard ? Il faut alors stocker la fiche d'un enfant hors de l'application, et choisir entre un lien qui expire vite (mort le lendemain) et un lien long (qui se transfère à n'importe qui) | Non pour la première PR ; chemins b et c | `_shared/r2/signature.ts`, `message-images-lecture` (liens d'1 heure) |
+| Q17 | C : la story aussi, ou la feuille A4 seulement, avec le bouton « Envoyer par WhatsApp » ? | Les deux, au choix du format déjà affiché | LOT 7 |
 
 ## 10. Hors périmètre
 
