@@ -10152,6 +10152,13 @@
       "introEnrolement": "A stolen password must not be enough to open this account. Add a second step with an authentication app on your phone. The code will then be asked for at every sign-in.",
       "videPhrase": "Install one on your phone, for example Google Authenticator, Microsoft Authenticator or Aegis, then come back here.",
       "activeeTitre": "Double verification is on",
+      "appareil": {
+        "titre": "This device",
+        "memorise": "This device is remembered until {date}: the code is not asked for here before that date. The password always is.",
+        "nonMemorise": "This device is not remembered: the code is asked for at every sign-in.",
+        "oublier": "Forget this device",
+        "illisible": "What this device remembers could not be read."
+      },
       "activeePhrase": "The code from your authentication app is asked for at every sign-in.",
       "feuille": {
         "titre": "Verification code",
@@ -11967,6 +11974,12 @@
       "etapeCode": "Enter the six-digit code shown by the app.",
       "champCode": "Six-digit code",
       "activer": "Turn on protection",
+      "appareil": {
+        "caseLibelle": "Remember this device for 30 days",
+        "casePhrase": "The code will no longer be asked for on this device for 30 days; the password always will. Do not tick this on a shared computer.",
+        "echu": "The 30 days for this device are over: enter your code for this sign-in.",
+        "refuse": "This device is no longer recognised, it was forgotten or its session ended: enter your code for this sign-in."
+      },
       "titreVerification": "Confirm your sign-in",
       "introVerification": "Open your authenticator app and enter the six-digit code shown for this account.",
       "confirmer": "Confirm",

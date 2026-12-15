@@ -17,7 +17,9 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/features/mfa_controleur/flux_mfa.dart';
 import 'package:rewayah_academy/features/mfa_controleur/mfa_controleur_page.dart';
+import 'package:rewayah_academy/features/mfa_controleur/port_appareil.dart';
 import 'package:rewayah_academy/features/mfa_controleur/port_mfa.dart';
 
 import '../../capture/outil_capture.dart';
@@ -69,6 +71,34 @@ class _PortFaux implements PortMfa {
   }
 }
 
+/// MFA-APPAREIL : le faux port de l'appareil memorise.
+class _AppareilFaux implements PortAppareil {
+  _AppareilFaux({this.issue = RepriseAppareil.aucune});
+
+  RepriseAppareil issue;
+  int reprises = 0;
+  int memorisations = 0;
+  int refus = 0;
+
+  @override
+  Future<RepriseAppareil> reprendre() async {
+    reprises++;
+    return issue;
+  }
+
+  @override
+  Future<void> memoriser() async => memorisations++;
+
+  @override
+  Future<void> nePasMemoriser() async => refus++;
+
+  @override
+  Future<DateTime?> jusquau() async => null;
+
+  @override
+  Future<void> oublier() async {}
+}
+
 /// Le controleur en aal1 (donnees fictives) : la session par defaut.
 const SessionState _controleur = SessionState(
   resolue: true,
@@ -87,6 +117,7 @@ Future<void> _monter(
   bool ar = false,
   bool sombre = false,
   SessionState? session,
+  _AppareilFaux? appareil,
 }) async {
   await tester.runAsync(
     () => LocaleSettings.setLocale(ar ? AppLocale.ar : AppLocale.fr),
@@ -102,6 +133,7 @@ Future<void> _monter(
       themeMode: sombre ? ThemeMode.dark : ThemeMode.light,
       surcharges: <Override>[
         portMfaProvider.overrideWithValue(port),
+        portAppareilProvider.overrideWithValue(appareil ?? _AppareilFaux()),
         serviceAuthProvider.overrideWithValue(auth ?? FauxServiceAuth()),
         baseLocaleEnMemoire(),
         sourceSessionProvider.overrideWithValue(
@@ -234,6 +266,7 @@ void main() {
         depart: Routes.mfaControleur,
         surcharges: <Override>[
           portMfaProvider.overrideWithValue(port),
+          portAppareilProvider.overrideWithValue(_AppareilFaux()),
           serviceAuthProvider.overrideWithValue(FauxServiceAuth()),
           baseLocaleEnMemoire(),
           sourceSessionProvider.overrideWithValue(
@@ -426,6 +459,227 @@ void main() {
       await tester.pumpAndSettle();
       expect(auth.deconnexions, 1);
     });
+  });
+
+  // MFA-APPAREIL (directeur, 15/12/2026) : « se souvenir de cet appareil ».
+  group('appareil memorise (MFA-APPAREIL)', () {
+    final m = t.controleur.mfa;
+
+    testWidgets('controleur : ni case, ni reprise', (
+      WidgetTester tester,
+    ) async {
+      final _AppareilFaux appareil = _AppareilFaux(
+        issue: RepriseAppareil.reprise,
+      );
+      await _monter(
+        tester,
+        _PortFaux(situationRendue: const MfaAVerifier('f-1')),
+        appareil: appareil,
+      );
+      expect(find.byKey(FluxMfa.caseAppareilKey), findsNothing);
+      expect(find.text(m.titreVerification), findsOneWidget);
+      expect(appareil.reprises, 0);
+    });
+
+    testWidgets('direction : la case, vide par defaut', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        _PortFaux(situationRendue: const MfaAVerifier('f-1')),
+        session: direction,
+      );
+      expect(find.byKey(FluxMfa.caseAppareilKey), findsOneWidget);
+      expect(find.text(m.appareil.caseLibelle), findsOneWidget);
+      expect(find.text(m.appareil.casePhrase), findsOneWidget);
+      expect(find.byKey(FluxMfa.avisAppareilKey), findsNothing);
+      _proprete(tester);
+    });
+
+    testWidgets('case cochee puis code juste : appareil memorise', (
+      WidgetTester tester,
+    ) async {
+      final _AppareilFaux appareil = _AppareilFaux();
+      final _PortFaux port = _PortFaux(
+        situationRendue: const MfaAVerifier('f-1'),
+      );
+      await _monter(tester, port, session: direction, appareil: appareil);
+      await tester.ensureVisible(find.byKey(FluxMfa.caseAppareilKey));
+      await tester.tap(find.byKey(FluxMfa.caseAppareilKey));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(MfaControleurPage.champCodeKey),
+        '123456',
+      );
+      await tester.ensureVisible(find.byKey(MfaControleurPage.boutonKey));
+      await tester.tap(find.byKey(MfaControleurPage.boutonKey));
+      await tester.pumpAndSettle();
+      expect(port.verifications, hasLength(1));
+      expect(appareil.memorisations, 1);
+      expect(appareil.refus, 0);
+    });
+
+    testWidgets('case vide puis code juste : rien n est memorise', (
+      WidgetTester tester,
+    ) async {
+      final _AppareilFaux appareil = _AppareilFaux();
+      await _monter(
+        tester,
+        _PortFaux(situationRendue: const MfaAVerifier('f-1')),
+        session: direction,
+        appareil: appareil,
+      );
+      await tester.enterText(
+        find.byKey(MfaControleurPage.champCodeKey),
+        '123456',
+      );
+      await tester.ensureVisible(find.byKey(MfaControleurPage.boutonKey));
+      await tester.tap(find.byKey(MfaControleurPage.boutonKey));
+      await tester.pumpAndSettle();
+      expect(appareil.memorisations, 0);
+      expect(appareil.refus, 1);
+    });
+
+    testWidgets('code refuse : la memoire n est pas touchee', (
+      WidgetTester tester,
+    ) async {
+      final _AppareilFaux appareil = _AppareilFaux();
+      await _monter(
+        tester,
+        _PortFaux(situationRendue: const MfaAVerifier('f-1'))
+          ..erreurVerification = const MfaCodeRefuse(),
+        session: direction,
+        appareil: appareil,
+      );
+      await tester.ensureVisible(find.byKey(FluxMfa.caseAppareilKey));
+      await tester.tap(find.byKey(FluxMfa.caseAppareilKey));
+      await tester.enterText(
+        find.byKey(MfaControleurPage.champCodeKey),
+        '000000',
+      );
+      await tester.ensureVisible(find.byKey(MfaControleurPage.boutonKey));
+      await tester.tap(find.byKey(MfaControleurPage.boutonKey));
+      await tester.pumpAndSettle();
+      expect(appareil.memorisations, 0);
+      expect(appareil.refus, 0);
+    });
+
+    testWidgets('reprise reussie : le code n est pas demande', (
+      WidgetTester tester,
+    ) async {
+      final _AppareilFaux appareil = _AppareilFaux(
+        issue: RepriseAppareil.reprise,
+      );
+      final _PortFaux port = _PortFaux(
+        situationRendue: const MfaAVerifier('f-1'),
+      );
+      await _monter(tester, port, session: direction, appareil: appareil);
+      expect(appareil.reprises, 1);
+      expect(find.byKey(MfaControleurPage.champCodeKey), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('mfa-chargement')),
+        findsOneWidget,
+      );
+      expect(port.verifications, isEmpty);
+    });
+
+    for (final (RepriseAppareil issue, String Function() phrase)
+        in <(RepriseAppareil, String Function())>[
+          (RepriseAppareil.refusee, () => t.controleur.mfa.appareil.refuse),
+          (RepriseAppareil.echue, () => t.controleur.mfa.appareil.echu),
+        ]) {
+      testWidgets('reprise ${issue.name} : une phrase vraie, puis le code', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          _PortFaux(situationRendue: const MfaAVerifier('f-1')),
+          session: direction,
+          appareil: _AppareilFaux(issue: issue),
+        );
+        expect(find.byKey(FluxMfa.avisAppareilKey), findsOneWidget);
+        expect(find.text(phrase()), findsOneWidget);
+        expect(find.byKey(MfaControleurPage.champCodeKey), findsOneWidget);
+        _proprete(tester);
+      });
+    }
+
+    testWidgets('reprise hors ligne : dit hors ligne, reessayer reprend', (
+      WidgetTester tester,
+    ) async {
+      final _AppareilFaux appareil = _AppareilFaux(
+        issue: RepriseAppareil.horsLigne,
+      );
+      await _monter(
+        tester,
+        _PortFaux(situationRendue: const MfaAVerifier('f-1')),
+        session: direction,
+        appareil: appareil,
+      );
+      expect(find.text(t.commun.etats.horsLigne.titre), findsWidgets);
+      expect(find.byKey(MfaControleurPage.champCodeKey), findsNothing);
+      appareil.issue = RepriseAppareil.aucune;
+      await tester.tap(find.text(t.commun.etats.actions.reessayer));
+      await tester.pumpAndSettle();
+      expect(appareil.reprises, 2);
+      expect(find.byKey(MfaControleurPage.champCodeKey), findsOneWidget);
+    });
+
+    testWidgets('reprise indisponible : erreur, jamais le code a l aveugle', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        _PortFaux(situationRendue: const MfaAVerifier('f-1')),
+        session: direction,
+        appareil: _AppareilFaux(issue: RepriseAppareil.indisponible),
+      );
+      expect(find.text(t.commun.etats.echecServeur.titre), findsOneWidget);
+      expect(find.text(m.seDeconnecter), findsOneWidget);
+    });
+  });
+
+  // R3 : `CAPTURE_DIR=docs/current/captures/E2E/MFA-APPAREIL`, sinon saute.
+  group('Capture : MFA-APPAREIL', skip: sautSansCapture, () {
+    setUp(masquerRubanDebug);
+    for (final (String langue, bool ar) in <(String, bool)>[
+      ('fr', false),
+      ('ar', true),
+    ]) {
+      for (final int largeur in <int>[390, 1440]) {
+        final Size taille = Size(
+          largeur.toDouble(),
+          largeur == 390 ? 844 : 900,
+        );
+        testWidgets('case cochee $langue $largeur', (
+          WidgetTester tester,
+        ) async {
+          await _monter(
+            tester,
+            _PortFaux(situationRendue: const MfaAVerifier('f-1')),
+            session: direction,
+            ar: ar,
+            taille: taille,
+          );
+          await tester.tap(find.byKey(FluxMfa.caseAppareilKey));
+          await tester.pumpAndSettle();
+          await capturerVue(tester, 'mfa_appareil_case_${langue}_$largeur');
+        });
+        testWidgets('appareil plus reconnu $langue $largeur', (
+          WidgetTester tester,
+        ) async {
+          await _monter(
+            tester,
+            _PortFaux(situationRendue: const MfaAVerifier('f-1')),
+            session: direction,
+            appareil: _AppareilFaux(issue: RepriseAppareil.refusee),
+            ar: ar,
+            taille: taille,
+          );
+          await capturerVue(tester, 'mfa_appareil_refuse_${langue}_$largeur');
+        });
+      }
+    }
   });
 
   // R3 : `CAPTURE_DIR=docs/current/captures/E2E/MFA-ADMIN`, sinon saute.

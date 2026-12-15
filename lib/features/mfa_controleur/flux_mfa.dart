@@ -18,9 +18,11 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/case_a_cocher.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/texte_protege.dart';
+import 'port_appareil.dart';
 import 'port_mfa.dart';
 
 /// Ce que l'ecran montre. Cinq etats, et jamais un autre : chargement,
@@ -59,6 +61,7 @@ class FluxMfa extends ConsumerStatefulWidget {
     this.titreEnrolement,
     this.introEnrolement,
     this.videPhrase,
+    this.memoireAppareil = false,
   });
 
   /// « Se deconnecter » (seconde etape du controleur) ; nul : pas de lien.
@@ -75,6 +78,19 @@ class FluxMfa extends ConsumerStatefulWidget {
 
   /// La phrase « pas d'application » ; nulle : celle du controleur.
   final String? videPhrase;
+
+  /// MFA-APPAREIL (directeur, 15/12/2026) : la seconde etape de connexion de
+  /// la direction (capacite `peutActiverDoubleVerification`, jamais le role).
+  /// Vrai : la session memorisee sur cet appareil est reprise d'abord, et la
+  /// case « Se souvenir de cet appareil pendant 30 jours » est offerte.
+  /// Faux pour le controleur et pour Compte > Securite.
+  final bool memoireAppareil;
+
+  /// La cle de la case « Se souvenir de cet appareil ».
+  static const Key caseAppareilKey = ValueKey<String>('mfa-case-appareil');
+
+  /// La cle de la phrase sur l'appareil memorise (echu, refuse).
+  static const Key avisAppareilKey = ValueKey<String>('mfa-avis-appareil');
 
   /// La cle du champ du code.
   static const Key champCodeKey = ValueKey<String>('mfa-code');
@@ -98,6 +114,12 @@ class _FluxMfaState extends ConsumerState<FluxMfa> {
   String? _erreurEnvoi;
   bool _envoi = false;
 
+  /// La case « Se souvenir de cet appareil » (direction seulement).
+  bool _memoriser = false;
+
+  /// La phrase vraie sur la memoire de cet appareil (echue, refusee).
+  String? _avisAppareil;
+
   @override
   void initState() {
     super.initState();
@@ -117,6 +139,30 @@ class _FluxMfaState extends ConsumerState<FluxMfa> {
       _erreurEnvoi = null;
     });
     final PortMfa port = ref.read(portMfaProvider);
+    if (widget.memoireAppareil) {
+      final RepriseAppareil reprise = await ref
+          .read(portAppareilProvider)
+          .reprendre();
+      if (!mounted) return;
+      switch (reprise) {
+        case RepriseAppareil.reprise:
+          // La session `aal2` est posee : le routeur libere le compte.
+          widget.onReussi?.call();
+          return;
+        case RepriseAppareil.horsLigne:
+          setState(() => _etape = EtapeMfa.horsLigne);
+          return;
+        case RepriseAppareil.indisponible:
+          setState(() => _etape = EtapeMfa.erreur);
+          return;
+        case RepriseAppareil.echue:
+          _avisAppareil = t.controleur.mfa.appareil.echu;
+        case RepriseAppareil.refusee:
+          _avisAppareil = t.controleur.mfa.appareil.refuse;
+        case RepriseAppareil.aucune:
+          break;
+      }
+    }
     try {
       final SituationMfa situation = await port.situation();
       switch (situation) {
@@ -164,8 +210,23 @@ class _FluxMfaState extends ConsumerState<FluxMfa> {
       _erreurChamp = null;
       _erreurEnvoi = null;
     });
+    // Lu avant le code : le routeur peut retirer la page des que le jeton
+    // passe a `aal2`.
+    final PortAppareil? appareil = widget.memoireAppareil
+        ? ref.read(portAppareilProvider)
+        : null;
+    final bool memoriser = _memoriser;
     try {
       await ref.read(portMfaProvider).verifier(facteurId: facteur, code: code);
+      // MFA-APPAREIL : la case, lue au moment du code, decide seule. Un
+      // echec du coffre ne retient jamais l'entree : le code est accepte.
+      if (appareil != null) {
+        try {
+          await (memoriser ? appareil.memoriser() : appareil.nePasMemoriser());
+        } on Object {
+          // Rien de garde : le code sera redemande a la prochaine connexion.
+        }
+      }
       // Le jeton passe a `aal2` et la session se met a jour. Le controleur
       // est libere par le routeur ; l'appelant dit la suite ([onReussi]).
       widget.onReussi?.call();
@@ -215,6 +276,9 @@ class _FluxMfaState extends ConsumerState<FluxMfa> {
       onSeDeconnecter: widget.onSeDeconnecter,
       titreEnrolement: widget.titreEnrolement,
       introEnrolement: widget.introEnrolement,
+      avisAppareil: widget.memoireAppareil ? _avisAppareil : null,
+      memoriser: widget.memoireAppareil ? _memoriser : null,
+      onMemoriser: (bool v) => setState(() => _memoriser = v),
     ),
     EtapeMfa.vide => EtatSysteme(
       nature: NatureEtat.aucunResultat,
@@ -270,6 +334,9 @@ class _Saisie extends StatelessWidget {
     required this.onSeDeconnecter,
     required this.titreEnrolement,
     required this.introEnrolement,
+    required this.avisAppareil,
+    required this.memoriser,
+    required this.onMemoriser,
   });
 
   /// Nul : verification d'un facteur deja enrole.
@@ -283,6 +350,13 @@ class _Saisie extends StatelessWidget {
   final VoidCallback? onSeDeconnecter;
   final String? titreEnrolement;
   final String? introEnrolement;
+
+  /// La phrase sur la memoire de cet appareil ; nulle : rien a dire.
+  final String? avisAppareil;
+
+  /// La case « Se souvenir de cet appareil » ; nulle : pas de case.
+  final bool? memoriser;
+  final ValueChanged<bool> onMemoriser;
 
   @override
   Widget build(BuildContext context) {
@@ -310,6 +384,19 @@ class _Saisie extends StatelessWidget {
               : mfa.introVerification,
           style: discret,
         ),
+        if (avisAppareil case final String avis) ...<Widget>[
+          Ecart.vMd,
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              avis,
+              key: FluxMfa.avisAppareilKey,
+              style: palette.inkStrong.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+          ),
+        ],
         if (enrolement != null) ...<Widget>[
           Ecart.vXl,
           Text(mfa.etapeScanner, style: textes.labelLarge),
@@ -363,6 +450,10 @@ class _Saisie extends StatelessWidget {
             ),
           ),
         ],
+        if (memoriser case final bool coche) ...<Widget>[
+          Ecart.vLg,
+          _CaseAppareil(valeur: coche, onChange: onMemoriser),
+        ],
         Ecart.vXl,
         ActionPrincipale(
           key: FluxMfa.boutonKey,
@@ -393,6 +484,55 @@ class _Saisie extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// « Se souvenir de cet appareil pendant 30 jours », et ce que cela veut
+/// dire, a cote de la case (MFA-APPAREIL).
+class _CaseAppareil extends StatelessWidget {
+  const _CaseAppareil({required this.valeur, required this.onChange});
+
+  final bool valeur;
+  final ValueChanged<bool> onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    final AppPalette palette = AppPalette.of(context);
+    final appareil = t.controleur.mfa.appareil;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        CaseACocher(
+          key: FluxMfa.caseAppareilKey,
+          valeur: valeur,
+          libelle: appareil.caseLibelle,
+          onChange: onChange,
+        ),
+        Ecart.hSm,
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                // La case porte deja ce libelle pour le lecteur d'ecran.
+                ExcludeSemantics(
+                  child: Text(appareil.caseLibelle, style: textes.bodyLarge),
+                ),
+                Ecart.vXs,
+                Text(
+                  appareil.casePhrase,
+                  style: palette.inkMuted.applyTo(
+                    textes.bodySmall ?? const TextStyle(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
