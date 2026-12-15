@@ -37,7 +37,6 @@ import '../../core/admin/fiche_eleve_direction.dart';
 import '../../core/admin/whatsapp_direction.dart';
 import '../../core/fiche_partage/fiche_partage.dart';
 import '../../core/fiche_partage/impression_fiche.dart';
-import '../../core/fichiers/ouvrir_onglet.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
@@ -47,7 +46,6 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/partage_offre/lien_offre.dart';
 import '../../core/partage_offre/port_partage_offre.dart';
 import '../../core/photos/photo_personne.dart';
-import '../../core/recrutement/ouvreur_lien.dart' show copierLien;
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes_gestion_eleves.dart';
@@ -539,16 +537,6 @@ class _FicheState extends ConsumerState<_Fiche> {
     return numero;
   }
 
-  /// Ouvre la conversation de [numero] avec [texte] : Android dans la fenetre
-  /// courante, ailleurs un nouvel onglet (comme `ouvreurWhatsappProvider`).
-  Future<bool> _ouvrirConversation(String numero, String texte) {
-    final SystemeAppareil systeme = ref.read(systemeAppareilProvider);
-    final OuvreurOnglet ouvrir = systeme == SystemeAppareil.android
-        ? ref.read(ouvreurFenetreProvider)
-        : ref.read(ouvreurOngletProvider);
-    return ouvrir(lienOuvertureWhatsapp(numero, systeme, texte: texte));
-  }
-
   /// Ordinateur : la feuille A4 copiee dans le presse-papiers, puis WhatsApp
   /// Web sur la conversation, avec le message.
   Future<void> _envoyerOrdinateur(DestinataireFiche d) async {
@@ -565,16 +553,11 @@ class _FicheState extends ConsumerState<_Fiche> {
       final String? numero = await _lireNumero(d);
       final bool copiee = await copie.catchError((Object _) => false);
       if (numero == null || !mounted) return;
-      final bool ouvert = await _ouvrirConversation(numero, message);
+      // L'ouvreur unique : WhatsApp Web dans un nouvel onglet.
+      await ref.read(ouvreurWhatsappProvider)(numero, texte: message);
       if (!mounted) return;
       final k = t.fichePartage.whatsapp;
-      _dire(
-        !ouvert
-            ? k.ouverture
-            : copiee
-            ? k.copiee
-            : k.copieEchouee,
-      );
+      _dire(copiee ? k.copiee : k.copieEchouee);
     } finally {
       if (mounted) setState(() => _enCours = false);
     }
@@ -606,8 +589,8 @@ class _FicheState extends ConsumerState<_Fiche> {
     }
   }
 
-  /// Telephone : la conversation avec le message seul (sans l'image). Si
-  /// rien ne s'ouvre, le lien est copie.
+  /// Telephone : la conversation avec le message seul (sans l'image), par
+  /// l'ouvreur unique (le lien est copie si rien ne s'ouvre).
   Future<void> _ouvrirTexteSeul(DestinataireFiche d) async {
     final String? message = _message;
     if (message == null || _enCours) return;
@@ -615,10 +598,7 @@ class _FicheState extends ConsumerState<_Fiche> {
     try {
       final String? numero = await _lireNumero(d);
       if (numero == null || !mounted) return;
-      if (!await _ouvrirConversation(numero, message)) {
-        await copierLien(lienWhatsapp(numero, texte: message));
-        if (mounted) _dire(t.fichePartage.whatsapp.ouverture);
-      }
+      await ref.read(ouvreurWhatsappProvider)(numero, texte: message);
     } finally {
       if (mounted) setState(() => _enCours = false);
     }

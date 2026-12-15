@@ -5023,6 +5023,8 @@ class Traductions$whatsapp$fr {
 
 	/// fr: 'Ce numéro ne correspond pas à la longueur d'un numéro de ce pays ({pays}, de {min} à {max} chiffres après l'indicatif) : à corriger.'
 	String longueurACorrigerPlage({required Object pays, required Object min, required Object max}) => 'Ce numéro ne correspond pas à la longueur d\'un numéro de ce pays (${pays}, de ${min} à ${max} chiffres après l\'indicatif) : à corriger.';
+
+	late final Traductions$whatsapp$modeles$fr modeles = Traductions$whatsapp$modeles$fr.internal(_root);
 }
 
 // Path: ge
@@ -31504,6 +31506,88 @@ class Traductions$onboarding$fin$fr {
 	String get suivre => 'Suivre ma demande';
 }
 
+// Path: whatsapp.modeles
+class Traductions$whatsapp$modeles$fr {
+	Traductions$whatsapp$modeles$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Écrire avec un modèle'
+	String get ecrire => 'Écrire avec un modèle';
+
+	/// fr: 'Écrire sur WhatsApp'
+	String get titre => 'Écrire sur WhatsApp';
+
+	/// fr: 'Langue du message'
+	String get langue => 'Langue du message';
+
+	/// fr: 'Ouvrir dans WhatsApp'
+	String get ouvrirDans => 'Ouvrir dans WhatsApp';
+
+	/// fr: 'WhatsApp s'ouvre avec ce message : relisez-le, puis envoyez-le vous-même.'
+	String get relire => 'WhatsApp s\'ouvre avec ce message : relisez-le, puis envoyez-le vous-même.';
+
+	/// fr: 'Le message est-il parti ?'
+	String get question => 'Le message est-il parti ?';
+
+	/// fr: 'Oui, noter le contact'
+	String get oui => 'Oui, noter le contact';
+
+	/// fr: 'Non'
+	String get non => 'Non';
+
+	/// fr: 'Votre compte ne peut pas noter ce contact.'
+	String get nePeutPasNoter => 'Votre compte ne peut pas noter ce contact.';
+
+	/// fr: 'Les modèles n'ont pas pu être lus.'
+	String get erreur => 'Les modèles n\'ont pas pu être lus.';
+
+	/// fr: 'Aucun modèle ne convient à ce dossier aujourd'hui.'
+	String get vide => 'Aucun modèle ne convient à ce dossier aujourd\'hui.';
+
+	/// fr: 'Contacté par WhatsApp par {par}, le {le} ({modele}).'
+	String contactePar({required Object par, required Object le, required Object modele}) => 'Contacté par WhatsApp par ${par}, le ${le} (${modele}).';
+
+	/// fr: 'Contacté par WhatsApp par {par}, le {le}.'
+	String contacteParSansModele({required Object par, required Object le}) => 'Contacté par WhatsApp par ${par}, le ${le}.';
+
+	/// fr: 'Messages WhatsApp'
+	String get reglagesSection => 'Messages WhatsApp';
+
+	/// fr: 'Les modèles que la direction ouvre dans WhatsApp. Entre accolades, ce que le serveur remplit ; entre crochets, [forme du tuteur / forme de l'élève adulte].'
+	String get reglagesIntro => 'Les modèles que la direction ouvre dans WhatsApp. Entre accolades, ce que le serveur remplit ; entre crochets, [forme du tuteur / forme de l\'élève adulte].';
+
+	/// fr: 'Modifier'
+	String get modifier => 'Modifier';
+
+	/// fr: 'Champs : {liste}'
+	String champs({required Object liste}) => 'Champs : ${liste}';
+
+	/// fr: 'Modifié par {par}, le {le}.'
+	String modifiePar({required Object par, required Object le}) => 'Modifié par ${par}, le ${le}.';
+
+	/// fr: 'Enregistrer'
+	String get enregistrer => 'Enregistrer';
+
+	/// fr: 'Le modèle est enregistré.'
+	String get enregistre => 'Le modèle est enregistré.';
+
+	/// fr: 'Texte'
+	String get champTexte => 'Texte';
+
+	/// fr: 'Ces champs ne sont pas admis dans ce modèle : {liste}.'
+	String champsInconnus({required Object liste}) => 'Ces champs ne sont pas admis dans ce modèle : ${liste}.';
+
+	/// fr: 'Un crochet doit contenir deux formes séparées par « / ».'
+	String get crochets => 'Un crochet doit contenir deux formes séparées par « / ».';
+
+	late final Traductions$whatsapp$modeles$noms$fr noms = Traductions$whatsapp$modeles$noms$fr.internal(_root);
+	late final Traductions$whatsapp$modeles$raisons$fr raisons = Traductions$whatsapp$modeles$raisons$fr.internal(_root);
+	late final Traductions$whatsapp$modeles$langues$fr langues = Traductions$whatsapp$modeles$langues$fr.internal(_root);
+}
+
 // Path: ge.vitrine
 class Traductions$ge$vitrine$fr {
 	Traductions$ge$vitrine$fr.internal(this._root);
@@ -34290,9 +34374,6 @@ class Traductions$fichePartage$whatsapp$fr {
 
 	/// fr: 'Le numéro WhatsApp n'a pas pu être lu. Réessayez.'
 	String get lecture => 'Le numéro WhatsApp n\'a pas pu être lu. Réessayez.';
-
-	/// fr: 'WhatsApp ne s'est pas ouvert. Autorisez l'ouverture des fenêtres pour cette page, puis réessayez.'
-	String get ouverture => 'WhatsApp ne s\'est pas ouvert. Autorisez l\'ouverture des fenêtres pour cette page, puis réessayez.';
 
 	/// fr: 'Le partage n'a pas abouti : utilisez « Ouvrir la conversation (texte seul) », puis joignez l'image enregistrée.'
 	String get partage => 'Le partage n\'a pas abouti : utilisez « Ouvrir la conversation (texte seul) », puis joignez l\'image enregistrée.';
@@ -57853,6 +57934,144 @@ class Traductions$onboarding$recap$sources$fr {
 
 	/// fr: 'Autre'
 	String get autre => 'Autre';
+}
+
+// Path: whatsapp.modeles.noms
+class Traductions$whatsapp$modeles$noms$fr {
+	Traductions$whatsapp$modeles$noms$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Bienvenue'
+	String get bienvenue => 'Bienvenue';
+
+	/// fr: 'Il manque au dossier'
+	String get manqueDossier => 'Il manque au dossier';
+
+	/// fr: 'Classe attribuée'
+	String get classeAttribuee => 'Classe attribuée';
+
+	/// fr: 'Rappel du premier cours'
+	String get premierCours => 'Rappel du premier cours';
+
+	/// fr: 'Absence'
+	String get absence => 'Absence';
+
+	/// fr: 'Paiement attendu, avant la suspension'
+	String get paiementAttendu => 'Paiement attendu, avant la suspension';
+
+	/// fr: 'Paiement attendu, accès suspendu'
+	String get paiementSuspendu => 'Paiement attendu, accès suspendu';
+
+	/// fr: 'Séance reportée'
+	String get seanceReportee => 'Séance reportée';
+
+	/// fr: 'Changement d'horaire'
+	String get changementHoraire => 'Changement d\'horaire';
+
+	/// fr: 'Lien d'un groupe WhatsApp de l'académie'
+	String get lienGroupe => 'Lien d\'un groupe WhatsApp de l\'académie';
+
+	/// fr: 'Toujours en attente'
+	String get enAttente => 'Toujours en attente';
+
+	/// fr: 'Confirmer le numéro'
+	String get confirmerNumero => 'Confirmer le numéro';
+
+	/// fr: 'Candidature : il manque'
+	String get candidatureManque => 'Candidature : il manque';
+
+	/// fr: 'Faisons connaissance'
+	String get faisonsConnaissance => 'Faisons connaissance';
+
+	/// fr: 'Bienvenue dans l'équipe'
+	String get bienvenueEquipe => 'Bienvenue dans l\'équipe';
+
+	/// fr: 'Point de fin de séance à remplir'
+	String get pointFinSeance => 'Point de fin de séance à remplir';
+
+	/// fr: 'Coordonnées de versement manquantes'
+	String get coordonneesVersement => 'Coordonnées de versement manquantes';
+
+	/// fr: 'Message libre'
+	String get libre => 'Message libre';
+}
+
+// Path: whatsapp.modeles.raisons
+class Traductions$whatsapp$modeles$raisons$fr {
+	Traductions$whatsapp$modeles$raisons$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Pas encore de classe.'
+	String get sansClasse => 'Pas encore de classe.';
+
+	/// fr: 'La classe a des horaires différents selon les jours.'
+	String get plusieursHoraires => 'La classe a des horaires différents selon les jours.';
+
+	/// fr: 'Les cours ont déjà commencé.'
+	String get dejaCommence => 'Les cours ont déjà commencé.';
+
+	/// fr: 'Aucune séance prévue.'
+	String get sansPremiereSeance => 'Aucune séance prévue.';
+
+	/// fr: 'Aucune absence notée ces 30 derniers jours.'
+	String get sansAbsence => 'Aucune absence notée ces 30 derniers jours.';
+
+	/// fr: 'Aucun paiement attendu.'
+	String get paiementAJour => 'Aucun paiement attendu.';
+
+	/// fr: 'L'accès est déjà suspendu.'
+	String get dejaSuspendu => 'L\'accès est déjà suspendu.';
+
+	/// fr: 'Un paiement attend sa confirmation.'
+	String get paiementEnAttente => 'Un paiement attend sa confirmation.';
+
+	/// fr: 'La politique en vigueur n'a pas de jour de suspension.'
+	String get sansJourSuspension => 'La politique en vigueur n\'a pas de jour de suspension.';
+
+	/// fr: 'Le jour de suspension est passé.'
+	String get suspensionPassee => 'Le jour de suspension est passé.';
+
+	/// fr: 'L'accès n'est pas suspendu.'
+	String get pasSuspendu => 'L\'accès n\'est pas suspendu.';
+
+	/// fr: 'Rien ne manque au dossier.'
+	String get rienNeManque => 'Rien ne manque au dossier.';
+
+	/// fr: 'Ce modèle part de la séance ou de l'horaire, pas du dossier.'
+	String get horsDossier => 'Ce modèle part de la séance ou de l\'horaire, pas du dossier.';
+
+	/// fr: 'Le registre des groupes WhatsApp de l'académie n'existe pas encore.'
+	String get registreGroupesAbsent => 'Le registre des groupes WhatsApp de l\'académie n\'existe pas encore.';
+
+	/// fr: 'L'élève a déjà une classe.'
+	String get dejaEnClasse => 'L\'élève a déjà une classe.';
+
+	/// fr: 'Une information manque pour remplir ce modèle.'
+	String get champInconnu => 'Une information manque pour remplir ce modèle.';
+}
+
+// Path: whatsapp.modeles.langues
+class Traductions$whatsapp$modeles$langues$fr {
+	Traductions$whatsapp$modeles$langues$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Français'
+	String get fr => 'Français';
+
+	/// fr: 'English'
+	String get en => 'English';
+
+	/// fr: 'العربية'
+	String get ar => 'العربية';
 }
 
 // Path: ge.vitrine.file
@@ -88574,6 +88793,66 @@ extension on Traductions {
 			'whatsapp.accueilDemande' => ({required Object le}) => 'La direction vous a demandé votre numéro le ${le}.',
 			'whatsapp.longueurACorriger' => ({required Object pays, required Object attendu}) => 'Ce numéro ne correspond pas à la longueur d\'un numéro de ce pays (${pays}, ${attendu} chiffres après l\'indicatif) : à corriger.',
 			'whatsapp.longueurACorrigerPlage' => ({required Object pays, required Object min, required Object max}) => 'Ce numéro ne correspond pas à la longueur d\'un numéro de ce pays (${pays}, de ${min} à ${max} chiffres après l\'indicatif) : à corriger.',
+			'whatsapp.modeles.ecrire' => 'Écrire avec un modèle',
+			'whatsapp.modeles.titre' => 'Écrire sur WhatsApp',
+			'whatsapp.modeles.langue' => 'Langue du message',
+			'whatsapp.modeles.ouvrirDans' => 'Ouvrir dans WhatsApp',
+			'whatsapp.modeles.relire' => 'WhatsApp s\'ouvre avec ce message : relisez-le, puis envoyez-le vous-même.',
+			'whatsapp.modeles.question' => 'Le message est-il parti ?',
+			'whatsapp.modeles.oui' => 'Oui, noter le contact',
+			'whatsapp.modeles.non' => 'Non',
+			'whatsapp.modeles.nePeutPasNoter' => 'Votre compte ne peut pas noter ce contact.',
+			'whatsapp.modeles.erreur' => 'Les modèles n\'ont pas pu être lus.',
+			'whatsapp.modeles.vide' => 'Aucun modèle ne convient à ce dossier aujourd\'hui.',
+			'whatsapp.modeles.contactePar' => ({required Object par, required Object le, required Object modele}) => 'Contacté par WhatsApp par ${par}, le ${le} (${modele}).',
+			'whatsapp.modeles.contacteParSansModele' => ({required Object par, required Object le}) => 'Contacté par WhatsApp par ${par}, le ${le}.',
+			'whatsapp.modeles.reglagesSection' => 'Messages WhatsApp',
+			'whatsapp.modeles.reglagesIntro' => 'Les modèles que la direction ouvre dans WhatsApp. Entre accolades, ce que le serveur remplit ; entre crochets, [forme du tuteur / forme de l\'élève adulte].',
+			'whatsapp.modeles.modifier' => 'Modifier',
+			'whatsapp.modeles.champs' => ({required Object liste}) => 'Champs : ${liste}',
+			'whatsapp.modeles.modifiePar' => ({required Object par, required Object le}) => 'Modifié par ${par}, le ${le}.',
+			'whatsapp.modeles.enregistrer' => 'Enregistrer',
+			'whatsapp.modeles.enregistre' => 'Le modèle est enregistré.',
+			'whatsapp.modeles.champTexte' => 'Texte',
+			'whatsapp.modeles.champsInconnus' => ({required Object liste}) => 'Ces champs ne sont pas admis dans ce modèle : ${liste}.',
+			'whatsapp.modeles.crochets' => 'Un crochet doit contenir deux formes séparées par « / ».',
+			'whatsapp.modeles.noms.bienvenue' => 'Bienvenue',
+			'whatsapp.modeles.noms.manqueDossier' => 'Il manque au dossier',
+			'whatsapp.modeles.noms.classeAttribuee' => 'Classe attribuée',
+			'whatsapp.modeles.noms.premierCours' => 'Rappel du premier cours',
+			'whatsapp.modeles.noms.absence' => 'Absence',
+			'whatsapp.modeles.noms.paiementAttendu' => 'Paiement attendu, avant la suspension',
+			'whatsapp.modeles.noms.paiementSuspendu' => 'Paiement attendu, accès suspendu',
+			'whatsapp.modeles.noms.seanceReportee' => 'Séance reportée',
+			'whatsapp.modeles.noms.changementHoraire' => 'Changement d\'horaire',
+			'whatsapp.modeles.noms.lienGroupe' => 'Lien d\'un groupe WhatsApp de l\'académie',
+			'whatsapp.modeles.noms.enAttente' => 'Toujours en attente',
+			'whatsapp.modeles.noms.confirmerNumero' => 'Confirmer le numéro',
+			'whatsapp.modeles.noms.candidatureManque' => 'Candidature : il manque',
+			'whatsapp.modeles.noms.faisonsConnaissance' => 'Faisons connaissance',
+			'whatsapp.modeles.noms.bienvenueEquipe' => 'Bienvenue dans l\'équipe',
+			'whatsapp.modeles.noms.pointFinSeance' => 'Point de fin de séance à remplir',
+			'whatsapp.modeles.noms.coordonneesVersement' => 'Coordonnées de versement manquantes',
+			'whatsapp.modeles.noms.libre' => 'Message libre',
+			'whatsapp.modeles.raisons.sansClasse' => 'Pas encore de classe.',
+			'whatsapp.modeles.raisons.plusieursHoraires' => 'La classe a des horaires différents selon les jours.',
+			'whatsapp.modeles.raisons.dejaCommence' => 'Les cours ont déjà commencé.',
+			'whatsapp.modeles.raisons.sansPremiereSeance' => 'Aucune séance prévue.',
+			'whatsapp.modeles.raisons.sansAbsence' => 'Aucune absence notée ces 30 derniers jours.',
+			'whatsapp.modeles.raisons.paiementAJour' => 'Aucun paiement attendu.',
+			'whatsapp.modeles.raisons.dejaSuspendu' => 'L\'accès est déjà suspendu.',
+			'whatsapp.modeles.raisons.paiementEnAttente' => 'Un paiement attend sa confirmation.',
+			'whatsapp.modeles.raisons.sansJourSuspension' => 'La politique en vigueur n\'a pas de jour de suspension.',
+			'whatsapp.modeles.raisons.suspensionPassee' => 'Le jour de suspension est passé.',
+			'whatsapp.modeles.raisons.pasSuspendu' => 'L\'accès n\'est pas suspendu.',
+			'whatsapp.modeles.raisons.rienNeManque' => 'Rien ne manque au dossier.',
+			'whatsapp.modeles.raisons.horsDossier' => 'Ce modèle part de la séance ou de l\'horaire, pas du dossier.',
+			'whatsapp.modeles.raisons.registreGroupesAbsent' => 'Le registre des groupes WhatsApp de l\'académie n\'existe pas encore.',
+			'whatsapp.modeles.raisons.dejaEnClasse' => 'L\'élève a déjà une classe.',
+			'whatsapp.modeles.raisons.champInconnu' => 'Une information manque pour remplir ce modèle.',
+			'whatsapp.modeles.langues.fr' => 'Français',
+			'whatsapp.modeles.langues.en' => 'English',
+			'whatsapp.modeles.langues.ar' => 'العربية',
 			'ge.vitrine.file.titre' => 'Classes choisies par les familles',
 			'ge.vitrine.file.intro' => 'Chaque ligne est un élève dont la famille a choisi une classe dans la vitrine. Placer l\'élève d\'un clic le met dans cette classe ; le serveur refuse si la classe ne peut plus le recevoir.',
 			'ge.vitrine.file.erreur' => 'La liste des classes choisies n\'a pas pu être lue. Rien n\'est placé. Réessayez dans un instant.',
@@ -88783,6 +89062,8 @@ extension on Traductions {
 			'ge.equipe.collaborateur.historique.donnee' => 'Donnée',
 			'ge.equipe.collaborateur.historique.retiree' => 'Retirée',
 			'ge.equipe.collaborateur.historique.par' => ({required Object par, required Object date}) => 'par ${par}, le ${date}',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.collaborateur.feuille.titre' => 'Enregistrer les changements',
 			'ge.equipe.collaborateur.feuille.donner' => 'Capacités données',
 			'ge.equipe.collaborateur.feuille.retirer' => 'Capacités retirées',
@@ -88843,8 +89124,6 @@ extension on Traductions {
 			'ge.equipe.capacites.rubriques.eleves.voir.titre' => 'Voir les élèves et les familles',
 			'ge.equipe.capacites.rubriques.eleves.voir.aide' => 'Listes, dossiers, arbre de la famille, compteurs et journal des gestes.',
 			'ge.equipe.capacites.rubriques.eleves.voir_contact.titre' => 'Voir les contacts d\'une famille',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.eleves.voir_contact.aide' => 'E-mail, téléphone et WhatsApp. Chaque lecture est tracée.',
 			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.titre' => 'Enregistrer un départ',
 			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.aide' => 'Noter le départ daté d\'un élève décidé par sa famille, ou l\'annuler.',
@@ -89297,6 +89576,8 @@ extension on Traductions {
 			'ge.inscriptions.colonnes.recueLe' => 'Reçue le',
 			'ge.inscriptions.colonnes.etat' => 'État',
 			'ge.inscriptions.colonnes.responsable' => 'Responsable',
+			_ => null,
+		} ?? switch (path) {
 			'ge.inscriptions.type.famille' => 'Famille',
 			'ge.inscriptions.type.eleveAdulte' => 'Élève adulte',
 			'ge.inscriptions.etats.aDecider' => 'À décider',
@@ -89357,8 +89638,6 @@ extension on Traductions {
 			'ge.inscriptions.whatsapp' => 'WhatsApp de la famille',
 			'ge.placement.titre' => ({required Object prenom}) => 'Placer ${prenom}',
 			'ge.placement.titreAcceptation' => 'Accepter et placer',
-			_ => null,
-		} ?? switch (path) {
 			'ge.placement.titreGroupe' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Placer ${n} élève', other: 'Placer ${n} élèves', ), 
 			'ge.placement.contexte' => 'Pour chaque apprenant, choisissez une classe conseillée. Sans choix, l\'apprenant est accepté et attend une classe.',
 			'ge.placement.contexteGroupe' => 'Chaque élève reçoit sa classe conseillée la mieux notée. Changez-la si besoin ; un refus sur une ligne ne bloque pas les autres.',
@@ -89811,6 +90090,8 @@ extension on Traductions {
 			'ge.eleves.dossier.corrections.langue.choix' => 'Nouvelle langue de cours',
 			'ge.eleves.dossier.corrections.langue.aucune' => 'Choisissez une langue.',
 			'ge.eleves.dossier.corrections.langue.lectureEchec' => 'Les langues de cours n\'ont pas pu être lues. Fermez, puis réessayez.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.corrections.langue.action' => 'Corriger la langue',
 			'ge.eleves.dossier.corrections.langue.fait' => 'La langue de cours est corrigée.',
 			'ge.eleves.dossier.corrections.langue.faitPar' => ({required Object par, required Object le}) => 'Langue de cours corrigée par ${par}, le ${le}.',
@@ -89871,8 +90152,6 @@ extension on Traductions {
 			'ge.comptes.gestes.k4b.titre' => 'Rattacher à une autre famille',
 			'ge.comptes.gestes.k4b.phrase' => 'Pour un enfant inscrit dans la mauvaise famille. Les factures passées, les messages et la demande d\'origine ne bougent pas.',
 			'ge.comptes.gestes.k4b.cote' => 'Les tuteurs des deux familles sont prévenus dans l\'application.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.gestes.k5.titre' => 'Changer le type : enfant ou adulte',
 			'ge.comptes.gestes.k5.phrase' => 'Le prix change à la prochaine facture ; la facture du mois n\'est pas recalculée.',
 			'ge.comptes.gestes.k5.cote' => 'La personne ou ses tuteurs sont prévenus dans l\'application. Le prix change à la prochaine facture.',
@@ -90325,6 +90604,8 @@ extension on Traductions {
 			'cy.ligne.public' => 'Public',
 			'cy.ligne.langue' => 'Langue',
 			'cy.ligne.creneau' => 'Créneau',
+			_ => null,
+		} ?? switch (path) {
 			'cy.ligne.origine' => 'Origine',
 			'cy.ligne.attente' => 'Attente',
 			'cy.ligne.prisePar' => 'Prise en charge',
@@ -90385,8 +90666,6 @@ extension on Traductions {
 			'cy.detail.genres.femme' => 'Femme',
 			'cy.detail.niveau' => 'Niveau déclaré par la famille',
 			'cy.detail.matricule' => 'Matricule',
-			_ => null,
-		} ?? switch (path) {
 			'cy.detail.langueCours' => 'Langue du cours',
 			'cy.detail.tranche' => 'Tranche d\'âge',
 			'cy.detail.titulaire' => 'Titulaire',
@@ -90839,6 +91118,8 @@ extension on Traductions {
 			'pointSeance.aTerminerAide' => 'Le point de fin de séance prend moins de 20 secondes. Tant qu\'il manque, la paie du mois attend.',
 			'pointSeance.rappel' => 'Des points de fin de séance attendent d\'être écrits',
 			'pointSeance.revenus.titre' => 'Versement en attente du point de fin de séance',
+			_ => null,
+		} ?? switch (path) {
 			'pointSeance.revenus.phrase' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Le point de fin de séance manque pour ${n} séance de ce mois. Le montant est calculé ; il vous est versé dès que le point est écrit.', other: 'Le point de fin de séance manque pour ${n} séances de ce mois. Le montant est calculé ; il vous est versé dès que les points sont écrits.', ), 
 			'pointSeance.direction.statut' => 'En attente du point',
 			'pointSeance.direction.source' => 'Point de fin de séance à écrire',
@@ -90887,7 +91168,6 @@ extension on Traductions {
 			'fichePartage.whatsapp.sansFichier' => 'Ce navigateur ne partage pas d\'image : la conversation s\'ouvre avec le texte seul ; enregistrez l\'image pour la joindre.',
 			'fichePartage.whatsapp.sansNumero' => ({required Object prenomTuteur}) => 'Aucun numéro WhatsApp n\'est connu pour ${prenomTuteur} : enregistrez l\'image et envoyez-la autrement.',
 			'fichePartage.whatsapp.lecture' => 'Le numéro WhatsApp n\'a pas pu être lu. Réessayez.',
-			'fichePartage.whatsapp.ouverture' => 'WhatsApp ne s\'est pas ouvert. Autorisez l\'ouverture des fenêtres pour cette page, puis réessayez.',
 			'fichePartage.whatsapp.partage' => 'Le partage n\'a pas abouti : utilisez « Ouvrir la conversation (texte seul) », puis joignez l\'image enregistrée.',
 			'fichePartage.fait.impression' => 'La fenêtre d\'impression du navigateur est ouverte.',
 			'fichePartage.fait.enregistrement' => 'Image de la fiche enregistrée.',
@@ -90899,8 +91179,6 @@ extension on Traductions {
 			'fichePartage.refus.partiTitre' => 'Pas de fiche après un départ',
 			'fichePartage.refus.parti' => ({required Object prenom}) => '${prenom} a quitté l\'académie : sa fiche ne se partage plus.',
 			'fichePartage.refus.masqueTitre' => 'Prénom non lisible',
-			_ => null,
-		} ?? switch (path) {
 			'fichePartage.refus.masque' => 'Vos droits ne montrent pas le prénom : aucune fiche ne peut être faite.',
 			'fichePartage.refus.inconnueTitre' => 'Situation inconnue',
 			'fichePartage.refus.inconnue' => 'La situation de cet élève n\'a pas pu être lue. Rechargez la page.',

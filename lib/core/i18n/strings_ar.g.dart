@@ -2751,6 +2751,7 @@ class _Traductions$whatsapp$ar extends Traductions$whatsapp$fr {
 	@override String accueilDemande({required Object le}) => 'طلبت الإدارة رقمك في ⁨${le}⁩.';
 	@override String longueurACorriger({required Object pays, required Object attendu}) => 'طول هذا الرقم لا يوافق طول رقم من هذا البلد (⁨${pays}⁩، ⁨${attendu}⁩ أرقام بعد رمز الاتصال): يجب تصحيحه.';
 	@override String longueurACorrigerPlage({required Object pays, required Object min, required Object max}) => 'طول هذا الرقم لا يوافق طول رقم من هذا البلد (⁨${pays}⁩، من ⁨${min}⁩ إلى ⁨${max}⁩ أرقام بعد رمز الاتصال): يجب تصحيحه.';
+	@override late final _Traductions$whatsapp$modeles$ar modeles = _Traductions$whatsapp$modeles$ar._(_root);
 }
 
 // Path: ge
@@ -15619,6 +15620,41 @@ class _Traductions$onboarding$fin$ar extends Traductions$onboarding$fin$fr {
 	@override String get suivre => 'تابع طلبي';
 }
 
+// Path: whatsapp.modeles
+class _Traductions$whatsapp$modeles$ar extends Traductions$whatsapp$modeles$fr {
+	_Traductions$whatsapp$modeles$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get ecrire => 'الكتابة بنموذج';
+	@override String get titre => 'الكتابة على واتساب';
+	@override String get langue => 'لغة الرسالة';
+	@override String get ouvrirDans => 'فتح في واتساب';
+	@override String get relire => 'يُفتح واتساب بهذه الرسالة: راجعها ثم أرسلها بنفسك.';
+	@override String get question => 'هل أُرسلت الرسالة؟';
+	@override String get oui => 'نعم، سجِّل التواصل';
+	@override String get non => 'لا';
+	@override String get nePeutPasNoter => 'لا يستطيع حسابك تسجيل هذا التواصل.';
+	@override String get erreur => 'تعذّرت قراءة النماذج.';
+	@override String get vide => 'لا نموذج يناسب هذا الملف اليوم.';
+	@override String contactePar({required Object par, required Object le, required Object modele}) => 'تواصل عبر واتساب: ⁨${par}⁩، ⁨${le}⁩ (⁨${modele}⁩).';
+	@override String contacteParSansModele({required Object par, required Object le}) => 'تواصل عبر واتساب: ⁨${par}⁩، ⁨${le}⁩.';
+	@override String get reglagesSection => 'رسائل واتساب';
+	@override String get reglagesIntro => 'النماذج التي تفتحها الإدارة في واتساب. بين الأقواس المعقوفة ما يملؤه الخادم، وبين المعقوفين [صيغة وليّ الأمر / صيغة الطالب البالغ].';
+	@override String get modifier => 'تعديل';
+	@override String champs({required Object liste}) => 'الحقول: ⁨${liste}⁩';
+	@override String modifiePar({required Object par, required Object le}) => 'عدّله ⁨${par}⁩، ⁨${le}⁩.';
+	@override String get enregistrer => 'حفظ';
+	@override String get enregistre => 'حُفظ النموذج.';
+	@override String get champTexte => 'النص';
+	@override String champsInconnus({required Object liste}) => 'هذه الحقول غير مقبولة في هذا النموذج: ⁨${liste}⁩.';
+	@override String get crochets => 'يجب أن يحوي المعقوف صيغتين بينهما «/».';
+	@override late final _Traductions$whatsapp$modeles$noms$ar noms = _Traductions$whatsapp$modeles$noms$ar._(_root);
+	@override late final _Traductions$whatsapp$modeles$raisons$ar raisons = _Traductions$whatsapp$modeles$raisons$ar._(_root);
+	@override late final _Traductions$whatsapp$modeles$langues$ar langues = _Traductions$whatsapp$modeles$langues$ar._(_root);
+}
+
 // Path: ge.vitrine
 class _Traductions$ge$vitrine$ar extends Traductions$ge$vitrine$fr {
 	_Traductions$ge$vitrine$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -17115,7 +17151,6 @@ class _Traductions$fichePartage$whatsapp$ar extends Traductions$fichePartage$wha
 	@override String get sansFichier => 'هذا المتصفح لا يشارك الصور: تُفتح المحادثة بالنص وحده، فاحفظوا الصورة لإرفاقها.';
 	@override String sansNumero({required Object prenomTuteur}) => 'لا يُعرف رقم واتساب لـ⁨${prenomTuteur}⁩: احفظوا الصورة وأرسلوها بطريقة أخرى.';
 	@override String get lecture => 'تعذّرت قراءة رقم واتساب. حاولوا مجددًا.';
-	@override String get ouverture => 'لم يُفتح واتساب. اسمحوا بفتح النوافذ لهذه الصفحة ثم حاولوا مجددًا.';
 	@override String get partage => 'لم تتم المشاركة: استعملوا «فتح المحادثة (نص فقط)» ثم أرفقوا الصورة المحفوظة.';
 }
 
@@ -29657,6 +29692,70 @@ class _Traductions$onboarding$recap$sources$ar extends Traductions$onboarding$re
 	@override String get reseaux => 'مواقع التواصل';
 	@override String get recherche => 'بحث على الإنترنت';
 	@override String get autre => 'غير ذلك';
+}
+
+// Path: whatsapp.modeles.noms
+class _Traductions$whatsapp$modeles$noms$ar extends Traductions$whatsapp$modeles$noms$fr {
+	_Traductions$whatsapp$modeles$noms$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get bienvenue => 'الترحيب';
+	@override String get manqueDossier => 'نقص في الملف';
+	@override String get classeAttribuee => 'تخصيص الفصل';
+	@override String get premierCours => 'تذكير بأول حصة';
+	@override String get absence => 'غياب';
+	@override String get paiementAttendu => 'دفع منتظر قبل التعليق';
+	@override String get paiementSuspendu => 'دفع منتظر بعد التعليق';
+	@override String get seanceReportee => 'تأجيل حصة';
+	@override String get changementHoraire => 'تغيير الموعد';
+	@override String get lienGroupe => 'رابط مجموعة واتساب للأكاديمية';
+	@override String get enAttente => 'ما زال في الانتظار';
+	@override String get confirmerNumero => 'تأكيد الرقم';
+	@override String get candidatureManque => 'نقص في طلب الترشح';
+	@override String get faisonsConnaissance => 'لنتعارف';
+	@override String get bienvenueEquipe => 'مرحبًا بك في الفريق';
+	@override String get pointFinSeance => 'ملخّص نهاية الحصة';
+	@override String get coordonneesVersement => 'بيانات التحويل ناقصة';
+	@override String get libre => 'رسالة حرّة';
+}
+
+// Path: whatsapp.modeles.raisons
+class _Traductions$whatsapp$modeles$raisons$ar extends Traductions$whatsapp$modeles$raisons$fr {
+	_Traductions$whatsapp$modeles$raisons$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get sansClasse => 'لا فصل بعد.';
+	@override String get plusieursHoraires => 'للفصل مواعيد مختلفة حسب الأيام.';
+	@override String get dejaCommence => 'بدأت الحصص بالفعل.';
+	@override String get sansPremiereSeance => 'لا حصة مقرّرة.';
+	@override String get sansAbsence => 'لا غياب مسجّل في آخر 30 يومًا.';
+	@override String get paiementAJour => 'لا دفع منتظر.';
+	@override String get dejaSuspendu => 'الوصول معلّق بالفعل.';
+	@override String get paiementEnAttente => 'دفعٌ في انتظار التأكيد.';
+	@override String get sansJourSuspension => 'لا يوم تعليق في السياسة المعمول بها.';
+	@override String get suspensionPassee => 'مضى يوم التعليق.';
+	@override String get pasSuspendu => 'الوصول غير معلّق.';
+	@override String get rienNeManque => 'لا ينقص الملف شيء.';
+	@override String get horsDossier => 'يُرسل هذا النموذج من الحصة أو الموعد، لا من الملف.';
+	@override String get registreGroupesAbsent => 'سجلّ مجموعات واتساب للأكاديمية غير موجود بعد.';
+	@override String get dejaEnClasse => 'للطالب فصل بالفعل.';
+	@override String get champInconnu => 'تنقص معلومة لملء هذا النموذج.';
+}
+
+// Path: whatsapp.modeles.langues
+class _Traductions$whatsapp$modeles$langues$ar extends Traductions$whatsapp$modeles$langues$fr {
+	_Traductions$whatsapp$modeles$langues$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get fr => 'Français';
+	@override String get en => 'English';
+	@override String get ar => 'العربية';
 }
 
 // Path: ge.vitrine.file
@@ -53790,6 +53889,66 @@ extension on TraductionsAr {
 			'whatsapp.accueilDemande' => ({required Object le}) => 'طلبت الإدارة رقمك في ⁨${le}⁩.',
 			'whatsapp.longueurACorriger' => ({required Object pays, required Object attendu}) => 'طول هذا الرقم لا يوافق طول رقم من هذا البلد (⁨${pays}⁩، ⁨${attendu}⁩ أرقام بعد رمز الاتصال): يجب تصحيحه.',
 			'whatsapp.longueurACorrigerPlage' => ({required Object pays, required Object min, required Object max}) => 'طول هذا الرقم لا يوافق طول رقم من هذا البلد (⁨${pays}⁩، من ⁨${min}⁩ إلى ⁨${max}⁩ أرقام بعد رمز الاتصال): يجب تصحيحه.',
+			'whatsapp.modeles.ecrire' => 'الكتابة بنموذج',
+			'whatsapp.modeles.titre' => 'الكتابة على واتساب',
+			'whatsapp.modeles.langue' => 'لغة الرسالة',
+			'whatsapp.modeles.ouvrirDans' => 'فتح في واتساب',
+			'whatsapp.modeles.relire' => 'يُفتح واتساب بهذه الرسالة: راجعها ثم أرسلها بنفسك.',
+			'whatsapp.modeles.question' => 'هل أُرسلت الرسالة؟',
+			'whatsapp.modeles.oui' => 'نعم، سجِّل التواصل',
+			'whatsapp.modeles.non' => 'لا',
+			'whatsapp.modeles.nePeutPasNoter' => 'لا يستطيع حسابك تسجيل هذا التواصل.',
+			'whatsapp.modeles.erreur' => 'تعذّرت قراءة النماذج.',
+			'whatsapp.modeles.vide' => 'لا نموذج يناسب هذا الملف اليوم.',
+			'whatsapp.modeles.contactePar' => ({required Object par, required Object le, required Object modele}) => 'تواصل عبر واتساب: ⁨${par}⁩، ⁨${le}⁩ (⁨${modele}⁩).',
+			'whatsapp.modeles.contacteParSansModele' => ({required Object par, required Object le}) => 'تواصل عبر واتساب: ⁨${par}⁩، ⁨${le}⁩.',
+			'whatsapp.modeles.reglagesSection' => 'رسائل واتساب',
+			'whatsapp.modeles.reglagesIntro' => 'النماذج التي تفتحها الإدارة في واتساب. بين الأقواس المعقوفة ما يملؤه الخادم، وبين المعقوفين [صيغة وليّ الأمر / صيغة الطالب البالغ].',
+			'whatsapp.modeles.modifier' => 'تعديل',
+			'whatsapp.modeles.champs' => ({required Object liste}) => 'الحقول: ⁨${liste}⁩',
+			'whatsapp.modeles.modifiePar' => ({required Object par, required Object le}) => 'عدّله ⁨${par}⁩، ⁨${le}⁩.',
+			'whatsapp.modeles.enregistrer' => 'حفظ',
+			'whatsapp.modeles.enregistre' => 'حُفظ النموذج.',
+			'whatsapp.modeles.champTexte' => 'النص',
+			'whatsapp.modeles.champsInconnus' => ({required Object liste}) => 'هذه الحقول غير مقبولة في هذا النموذج: ⁨${liste}⁩.',
+			'whatsapp.modeles.crochets' => 'يجب أن يحوي المعقوف صيغتين بينهما «/».',
+			'whatsapp.modeles.noms.bienvenue' => 'الترحيب',
+			'whatsapp.modeles.noms.manqueDossier' => 'نقص في الملف',
+			'whatsapp.modeles.noms.classeAttribuee' => 'تخصيص الفصل',
+			'whatsapp.modeles.noms.premierCours' => 'تذكير بأول حصة',
+			'whatsapp.modeles.noms.absence' => 'غياب',
+			'whatsapp.modeles.noms.paiementAttendu' => 'دفع منتظر قبل التعليق',
+			'whatsapp.modeles.noms.paiementSuspendu' => 'دفع منتظر بعد التعليق',
+			'whatsapp.modeles.noms.seanceReportee' => 'تأجيل حصة',
+			'whatsapp.modeles.noms.changementHoraire' => 'تغيير الموعد',
+			'whatsapp.modeles.noms.lienGroupe' => 'رابط مجموعة واتساب للأكاديمية',
+			'whatsapp.modeles.noms.enAttente' => 'ما زال في الانتظار',
+			'whatsapp.modeles.noms.confirmerNumero' => 'تأكيد الرقم',
+			'whatsapp.modeles.noms.candidatureManque' => 'نقص في طلب الترشح',
+			'whatsapp.modeles.noms.faisonsConnaissance' => 'لنتعارف',
+			'whatsapp.modeles.noms.bienvenueEquipe' => 'مرحبًا بك في الفريق',
+			'whatsapp.modeles.noms.pointFinSeance' => 'ملخّص نهاية الحصة',
+			'whatsapp.modeles.noms.coordonneesVersement' => 'بيانات التحويل ناقصة',
+			'whatsapp.modeles.noms.libre' => 'رسالة حرّة',
+			'whatsapp.modeles.raisons.sansClasse' => 'لا فصل بعد.',
+			'whatsapp.modeles.raisons.plusieursHoraires' => 'للفصل مواعيد مختلفة حسب الأيام.',
+			'whatsapp.modeles.raisons.dejaCommence' => 'بدأت الحصص بالفعل.',
+			'whatsapp.modeles.raisons.sansPremiereSeance' => 'لا حصة مقرّرة.',
+			'whatsapp.modeles.raisons.sansAbsence' => 'لا غياب مسجّل في آخر 30 يومًا.',
+			'whatsapp.modeles.raisons.paiementAJour' => 'لا دفع منتظر.',
+			'whatsapp.modeles.raisons.dejaSuspendu' => 'الوصول معلّق بالفعل.',
+			'whatsapp.modeles.raisons.paiementEnAttente' => 'دفعٌ في انتظار التأكيد.',
+			'whatsapp.modeles.raisons.sansJourSuspension' => 'لا يوم تعليق في السياسة المعمول بها.',
+			'whatsapp.modeles.raisons.suspensionPassee' => 'مضى يوم التعليق.',
+			'whatsapp.modeles.raisons.pasSuspendu' => 'الوصول غير معلّق.',
+			'whatsapp.modeles.raisons.rienNeManque' => 'لا ينقص الملف شيء.',
+			'whatsapp.modeles.raisons.horsDossier' => 'يُرسل هذا النموذج من الحصة أو الموعد، لا من الملف.',
+			'whatsapp.modeles.raisons.registreGroupesAbsent' => 'سجلّ مجموعات واتساب للأكاديمية غير موجود بعد.',
+			'whatsapp.modeles.raisons.dejaEnClasse' => 'للطالب فصل بالفعل.',
+			'whatsapp.modeles.raisons.champInconnu' => 'تنقص معلومة لملء هذا النموذج.',
+			'whatsapp.modeles.langues.fr' => 'Français',
+			'whatsapp.modeles.langues.en' => 'English',
+			'whatsapp.modeles.langues.ar' => 'العربية',
 			'ge.vitrine.file.titre' => 'الصفوف التي اختارتها العائلات',
 			'ge.vitrine.file.intro' => 'كل سطر طالب اختارت عائلته صفًّا في الواجهة. تعيين الطالب بنقرة واحدة يضعه في هذا الصف، ويرفض الخادم إذا لم يعد الصف قادرًا على استقباله.',
 			'ge.vitrine.file.erreur' => 'تعذّرت قراءة قائمة الصفوف المختارة. لم يُعيَّن أحد. أعيدوا المحاولة بعد قليل.',
@@ -53999,6 +54158,8 @@ extension on TraductionsAr {
 			'ge.equipe.collaborateur.historique.donnee' => 'ممنوحة',
 			'ge.equipe.collaborateur.historique.retiree' => 'مسحوبة',
 			'ge.equipe.collaborateur.historique.par' => ({required Object par, required Object date}) => 'بواسطة ⁨${par}⁩، في ⁨${date}⁩',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.collaborateur.feuille.titre' => 'حفظ التغييرات',
 			'ge.equipe.collaborateur.feuille.donner' => 'الصلاحيات الممنوحة',
 			'ge.equipe.collaborateur.feuille.retirer' => 'الصلاحيات المسحوبة',
@@ -54059,8 +54220,6 @@ extension on TraductionsAr {
 			'ge.equipe.capacites.rubriques.eleves.voir.titre' => 'الاطلاع على الطلاب والأسر',
 			'ge.equipe.capacites.rubriques.eleves.voir.aide' => 'القوائم والملفات وشجرة الأسرة والعدّادات وسجلّ الإجراءات.',
 			'ge.equipe.capacites.rubriques.eleves.voir_contact.titre' => 'الاطلاع على بيانات تواصل الأسرة',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.eleves.voir_contact.aide' => 'البريد الإلكتروني والهاتف وواتساب. كل اطلاع يُسجَّل.',
 			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.titre' => 'تسجيل مغادرة',
 			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.aide' => 'تسجيل مغادرة طالب بتاريخها بقرار من أسرته، أو إلغاؤها.',
@@ -54513,6 +54672,8 @@ extension on TraductionsAr {
 			'ge.inscriptions.colonnes.recueLe' => 'تاريخ الاستلام',
 			'ge.inscriptions.colonnes.etat' => 'الحالة',
 			'ge.inscriptions.colonnes.responsable' => 'المسؤول',
+			_ => null,
+		} ?? switch (path) {
 			'ge.inscriptions.type.famille' => 'عائلة',
 			'ge.inscriptions.type.eleveAdulte' => 'طالب بالغ',
 			'ge.inscriptions.etats.aDecider' => 'للبتّ',
@@ -54573,8 +54734,6 @@ extension on TraductionsAr {
 			'ge.inscriptions.whatsapp' => 'واتساب العائلة',
 			'ge.placement.titre' => ({required Object prenom}) => 'وضع ⁨${prenom}⁩ في صف',
 			'ge.placement.titreAcceptation' => 'قبول ووضع في صف',
-			_ => null,
-		} ?? switch (path) {
 			'ge.placement.titreGroupe' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'وضع ⁨${n}⁩ طالب في صف', one: 'وضع طالب واحد في صف', two: 'وضع طالبَين في صف', few: 'وضع ⁨${n}⁩ طلاب في صفوف', many: 'وضع ⁨${n}⁩ طالبًا في صفوف', other: 'وضع ⁨${n}⁩ طالب في صفوف', ), 
 			'ge.placement.contexte' => 'لكل متعلم، اختر صفًا مقترحًا. من دون اختيار يُقبل المتعلم وينتظر صفًا.',
 			'ge.placement.contexteGroupe' => 'يحصل كل طالب على أعلى الصفوف المقترحة تقييمًا. غيّره عند الحاجة؛ رفض سطر لا يمنع الباقين.',
@@ -55027,6 +55186,8 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.corrections.langue.choix' => 'لغة الدرس الجديدة',
 			'ge.eleves.dossier.corrections.langue.aucune' => 'اختاروا لغة.',
 			'ge.eleves.dossier.corrections.langue.lectureEchec' => 'تعذّرت قراءة لغات الدرس. أغلقوا ثم حاولوا من جديد.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.corrections.langue.action' => 'تصحيح اللغة',
 			'ge.eleves.dossier.corrections.langue.fait' => 'صُحّحت لغة الدرس.',
 			'ge.eleves.dossier.corrections.langue.faitPar' => ({required Object par, required Object le}) => 'صحّح لغة الدرس ⁨${par}⁩، في ⁨${le}⁩.',
@@ -55087,8 +55248,6 @@ extension on TraductionsAr {
 			'ge.comptes.gestes.k4b.titre' => 'ربط بعائلة أخرى',
 			'ge.comptes.gestes.k4b.phrase' => 'لطفل سُجّل في عائلة خاطئة. لا تتغيّر الفواتير السابقة ولا الرسائل ولا الطلب الأصلي.',
 			'ge.comptes.gestes.k4b.cote' => 'يُبلَّغ أولياء أمر العائلتين داخل التطبيق.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.gestes.k5.titre' => 'تغيير النوع: طفل أو بالغ',
 			'ge.comptes.gestes.k5.phrase' => 'يتغيّر السعر في الفاتورة القادمة؛ لا تُعاد حسابات فاتورة الشهر.',
 			'ge.comptes.gestes.k5.cote' => 'يُبلَّغ الشخص أو وليّا أمره داخل التطبيق. يتغيّر السعر في الفاتورة القادمة.',
@@ -55541,6 +55700,8 @@ extension on TraductionsAr {
 			'cy.ligne.public' => 'الفئة',
 			'cy.ligne.langue' => 'اللغة',
 			'cy.ligne.creneau' => 'الموعد',
+			_ => null,
+		} ?? switch (path) {
 			'cy.ligne.origine' => 'المصدر',
 			'cy.ligne.attente' => 'الانتظار',
 			'cy.ligne.prisePar' => 'التكفّل',
@@ -55601,8 +55762,6 @@ extension on TraductionsAr {
 			'cy.detail.genres.femme' => 'امرأة',
 			'cy.detail.niveau' => 'المستوى الذي صرّحت به الأسرة',
 			'cy.detail.matricule' => 'الرقم التعريفي',
-			_ => null,
-		} ?? switch (path) {
 			'cy.detail.langueCours' => 'لغة الدرس',
 			'cy.detail.tranche' => 'الفئة العمرية',
 			'cy.detail.titulaire' => 'صاحب الحساب',
@@ -56055,6 +56214,8 @@ extension on TraductionsAr {
 			'pointSeance.aTerminerAide' => 'ملخّص نهاية الحصة لا يستغرق أكثر من 20 ثانية. ما دام ناقصًا، يبقى راتب الشهر معلَّقًا.',
 			'pointSeance.rappel' => 'ملخّصات نهاية حصص تنتظر الكتابة',
 			'pointSeance.revenus.titre' => 'صرف الراتب بانتظار ملخّص نهاية الحصة',
+			_ => null,
+		} ?? switch (path) {
 			'pointSeance.revenus.phrase' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', one: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّص.', two: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصتين من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', few: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصص من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', many: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', other: 'ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة من هذا الشهر. المبلغ محسوب، ويُصرف لك فور كتابة الملخّصات.', ), 
 			'pointSeance.direction.statut' => 'بانتظار الملخّص',
 			'pointSeance.direction.source' => 'ملخّص نهاية الحصة لم يُكتب',
@@ -56103,7 +56264,6 @@ extension on TraductionsAr {
 			'fichePartage.whatsapp.sansFichier' => 'هذا المتصفح لا يشارك الصور: تُفتح المحادثة بالنص وحده، فاحفظوا الصورة لإرفاقها.',
 			'fichePartage.whatsapp.sansNumero' => ({required Object prenomTuteur}) => 'لا يُعرف رقم واتساب لـ⁨${prenomTuteur}⁩: احفظوا الصورة وأرسلوها بطريقة أخرى.',
 			'fichePartage.whatsapp.lecture' => 'تعذّرت قراءة رقم واتساب. حاولوا مجددًا.',
-			'fichePartage.whatsapp.ouverture' => 'لم يُفتح واتساب. اسمحوا بفتح النوافذ لهذه الصفحة ثم حاولوا مجددًا.',
 			'fichePartage.whatsapp.partage' => 'لم تتم المشاركة: استعملوا «فتح المحادثة (نص فقط)» ثم أرفقوا الصورة المحفوظة.',
 			'fichePartage.fait.impression' => 'فُتحت نافذة الطباعة في المتصفح.',
 			'fichePartage.fait.enregistrement' => 'تم تسجيل صورة البطاقة.',
@@ -56115,8 +56275,6 @@ extension on TraductionsAr {
 			'fichePartage.refus.partiTitre' => 'لا بطاقة بعد المغادرة',
 			'fichePartage.refus.parti' => ({required Object prenom}) => 'غادر ⁨${prenom}⁩ الأكاديمية، فلم تعد بطاقته تُشارك.',
 			'fichePartage.refus.masqueTitre' => 'الاسم الأول غير ظاهر',
-			_ => null,
-		} ?? switch (path) {
 			'fichePartage.refus.masque' => 'لا تُظهر صلاحياتكم الاسم الأول، فلا يمكن إعداد البطاقة.',
 			'fichePartage.refus.inconnueTitre' => 'الوضع غير معروف',
 			'fichePartage.refus.inconnue' => 'تعذّرت قراءة وضع هذا الطالب. أعيدوا تحميل الصفحة.',

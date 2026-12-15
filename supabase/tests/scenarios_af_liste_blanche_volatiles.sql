@@ -970,7 +970,13 @@ declare
     -- MANQUES-GESTES (20261214600000, 14/12) : « Relancer la famille ». Geste par private.ge_ouvrir (garde positive
     -- private.exiger_capacite : messages.ecrire_familles), cle d'idempotence, une par eleve et par jour, journal ge ;
     -- n'ecrit qu'une notification a la famille ; jamais d'effacement. Relue par l'agent du lot le 14/12/2026.
-    'relancer_famille_manques(uuid,uuid)'
+    'relancer_famille_manques(uuid,uuid)',
+    -- WHATSAPP-MODELES (20261215100000, 15/12) : modifier_whatsapp_modele, geste par private.ge_ouvrir (garde positive
+    -- private.exiger_capacite : reglages.generaux), cle d'idempotence, journal ge sans le texte ; noter_contact_whatsapp,
+    -- garde positive private.exiger_capacite('eleves.noter') puis le geste existant noter_contact_eleve, et pose le code
+    -- du modele sur la note qu'il vient d'ecrire. Aucun effacement. Relues par l'agent du lot le 15/12/2026.
+    'modifier_whatsapp_modele(text,text,text,uuid)',
+    'noter_contact_whatsapp(uuid,text,text,timestamp with time zone,text)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.
