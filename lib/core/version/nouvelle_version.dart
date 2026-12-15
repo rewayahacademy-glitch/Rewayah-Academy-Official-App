@@ -1,11 +1,14 @@
-// Lot demarrage, audit du lancement du 25/10/2026 (point b) : dire qu'une
-// nouvelle version de l'application est prete, sans la forcer.
+// Lot demarrage, audit du lancement du 25/10/2026 (point b), puis
+// MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : savoir qu'une nouvelle
+// version de l'application est servie, sans jamais la demander ni l'imposer.
 //
 // Au demarrage, l'application lit `version.json` (ecrit par `flutter build
 // web`, servi a cote de `main.dart.js`) et garde `version` et `build_number`.
 // Puis toutes les 15 minutes, et a chaque retour au premier plan, elle le
-// relit ; si la valeur a change, un bandeau discret le dit en tete de
-// l'ecran courant, avec « Recharger ». Hors ligne : aucune requete.
+// relit. Aucun avis ne le dit : la mise a jour se fait seule a la prochaine
+// ouverture ou au retour apres une vraie absence (`MiseAJourSilencieuse`), et
+// la ligne « Version de l'application » du Compte dit l'etat et propose
+// « Mettre a jour maintenant ». Hors ligne : aucune requete.
 //
 // LIMITE constatee le 03/11/2026 (RECHARGE-1) : le workflow ne passe pas
 // --build-number, `version.json` vaut toujours « 0.2.0+1 » en production et
@@ -27,37 +30,25 @@ import 'adresse_version.dart';
 /// La cadence de relecture de `version.json`.
 const Duration cadenceVersion = Duration(minutes: 15);
 
-/// PE-D9 (directeur, 19/11/2026) : apres « Plus tard », la mise a jour se fait
-/// seule au retour au premier plan, mais seulement apres une VRAIE absence :
-/// une application quittee au moins ce temps-la. Un aller-retour rapide vers
-/// une autre application ne recharge rien sous les doigts de la personne.
+/// MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026, remplace PE-D9 du
+/// 19/11/2026) : la mise a jour ne se demande plus, elle se fait seule au
+/// retour au premier plan, mais seulement apres une VRAIE absence : une
+/// application quittee au moins ce temps-la. Un aller-retour rapide vers une
+/// autre application ne recharge rien sous les doigts de la personne.
 const Duration absenceAvantMiseAJour = Duration(minutes: 30);
 
-/// Vrai quand la mise a jour remise a plus tard doit se faire maintenant, au
-/// retour au premier plan. **Pure.**
+/// Vrai quand la mise a jour doit se faire maintenant, en silence, au retour
+/// au premier plan. **Pure.**
 ///
-/// Jamais pendant une seance ([enSeance]) : recharger couperait l'appel.
+/// Jamais pendant une seance ([enSeance]) : recharger couperait l'appel ou
+/// perdrait le cahier. Jamais hors ligne ([horsLigne]) : recharger servirait
+/// l'ancienne version ou la page hors ligne du navigateur.
 bool miseAJourAuRetour({
   required bool nouvelle,
-  required bool remise,
   required Duration absence,
   required bool enSeance,
-}) => nouvelle && remise && !enSeance && absence >= absenceAvantMiseAJour;
-
-/// Vrai une fois « Plus tard » choisi : l'avis ne revient pas avant la mise a
-/// jour (prochain demarrage, ou retour apres une vraie absence). En memoire
-/// seulement : un demarrage charge de toute facon la nouvelle version.
-final NotifierProvider<MiseAJourRemise, bool> miseAJourRemiseProvider =
-    NotifierProvider<MiseAJourRemise, bool>(MiseAJourRemise.new);
-
-/// Porte le choix « Plus tard ».
-class MiseAJourRemise extends Notifier<bool> {
-  @override
-  bool build() => false;
-
-  /// Range l'avis jusqu'a la mise a jour.
-  void remettre() => state = true;
-}
+  bool horsLigne = false,
+}) => nouvelle && !enSeance && !horsLigne && absence >= absenceAvantMiseAJour;
 
 /// L'empreinte d'un `version.json` : `version+build_number`, ou `null` si le
 /// corps est illisible ou ne porte ni l'une ni l'autre.
@@ -137,7 +128,10 @@ class SurveillanceVersion extends Notifier<bool> {
   String? _initiale;
   Timer? _minuterie;
   AppLifecycleListener? _cycle;
-  bool _enCours = false;
+
+  /// La lecture en vol : un second appel l'attend au lieu d'en lancer une
+  /// autre (le retour au premier plan et la ligne du Compte s'y rejoignent).
+  Future<bool?>? _enVol;
 
   @override
   bool build() {
@@ -146,35 +140,54 @@ class SurveillanceVersion extends Notifier<bool> {
     // en chargement et une lecture hors ligne partirait.
     ref.listen<AsyncValue<bool>>(horsLigneProvider, (_, _) {});
     _minuterie = Timer.periodic(cadenceVersion, (_) => verifier());
-    _cycle = AppLifecycleListener(onResume: verifier);
+    _cycle = AppLifecycleListener(onResume: () => unawaited(verifier()));
     ref.onDispose(() {
       _minuterie?.cancel();
       _cycle?.dispose();
     });
     // Apres `build` : l'etat n'existe pas encore pendant.
-    Future<void>.microtask(verifier);
+    Future<void>.microtask(() => unawaited(verifier()));
     return false;
   }
 
   /// Relit `version.json` ; rien hors ligne, rien une fois le changement vu.
-  Future<void> verifier() async {
-    if (state || _enCours) return;
-    if (ref.read(horsLigneProvider).value ?? false) return;
-    _enCours = true;
+  ///
+  /// Rend `true` quand une nouvelle version est servie, `false` quand la
+  /// version servie est celle du demarrage, `null` quand rien n'a pu etre lu
+  /// (hors ligne, lecture en echec, lecture deja en cours) : la ligne du
+  /// Compte ne dit alors jamais « A jour » a tort.
+  Future<bool?> verifier() {
+    if (state) return Future<bool?>.value(true);
+    final Future<bool?>? enVol = _enVol;
+    if (enVol != null) return enVol;
+    if (ref.read(horsLigneProvider).value ?? false) {
+      return Future<bool?>.value();
+    }
+    final Future<bool?> lecture = _lire().whenComplete(() => _enVol = null);
+    _enVol = lecture;
+    return lecture;
+  }
+
+  Future<bool?> _lire() async {
     try {
       final String? lue = await ref.read(lecteurVersionProvider)();
-      if (lue == null) return;
+      if (lue == null) return null;
       final String? initiale = _initiale;
       if (initiale == null) {
+        // Premiere lecture : la version servie est, par definition, celle du
+        // demarrage.
         _initiale = lue;
-      } else if (lue != initiale) {
+        return false;
+      }
+      if (lue != initiale) {
         _minuterie?.cancel();
         state = true;
+        return true;
       }
+      return false;
     } on Object {
       // Une lecture qui echoue n'est pas un incident : on relira plus tard.
-    } finally {
-      _enCours = false;
+      return null;
     }
   }
 }

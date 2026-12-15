@@ -19,8 +19,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/admission/port_admissions_direction.dart';
-import '../../core/fraicheur/avis_ephemere.dart' show PlaceAvis;
-import '../../core/fraicheur/avis_flottant.dart' show RepereNavigationHaut;
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/capacites_effectives.dart';
 import '../../core/gestion_eleves/derniere_lecture.dart';
@@ -417,12 +415,9 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
           message: _retour,
           nature: _natureRetour,
         ),
-        // LOT 4 quater : au telephone, la file, la recherche et les filtres
-        // sont les controles du haut de la page ; l'avis en haut se pose sous
-        // eux tant qu'ils sont a l'ecran (il couvrait la moitie haute de la
-        // recherche), comme sur la page des demandes de creneaux. Au bureau,
-        // aucun repere ici : l'avis reste dans la bande du haut, sans couvrir
-        // l'en-tete du tableau (un avis d'echec reste jusqu'a sa fermeture).
+        // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : l'avis reste en
+        // haut de l'ecran ; la page ne le fait plus descendre sous ses
+        // controles (LOT 4 quater retire).
         if (bureau) ...<Widget>[
           vues,
           if (_filtresOuverts) ...<Widget>[
@@ -431,24 +426,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
             Ecart.vMd,
             filtres,
           ],
-        ] else
-          RepereNavigationHaut(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                vues,
-                Ecart.vMd,
-                recherche,
-                Ecart.vSm,
-                filtres,
-              ],
-            ),
-          ),
-        // FINITIONS2 (reste de la PR #960) : au telephone, l'avis du geste se
-        // pose sous ces controles ; la page lui garde sa place tant qu'il est
-        // a l'ecran : il ne couvre plus la premiere ligne de la liste.
-        if (!bureau) PlaceAvis(message: _retour),
+        ] else ...<Widget>[vues, Ecart.vMd, recherche, Ecart.vSm, filtres],
         FiltresActifs(
           filtres: <FiltreActif>[
             if (_filtre.type != null)

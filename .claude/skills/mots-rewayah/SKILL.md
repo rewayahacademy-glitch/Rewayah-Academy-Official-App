@@ -17,6 +17,7 @@ Sources : les décisions du directeur (annexe 10 du dossier maître, spécificat
 - N'écris jamais « certifié », « garanti », « 100 % sécurisé » ou « gratuit » sans une preuve dans la politique publiée.
 - À l'enfant, on ne parle jamais d'argent : « Accès à cette classe temporairement indisponible. Ton tuteur peut gérer l'accès. »
 - Pas de tiret long : utilise le tiret simple.
+- **Messages WhatsApp de l'académie (directeur, 15/12/2026)** : l'ouverture est « Assalamou alaykum » : « Assalamou alaykum {prénom}, » en français, « Assalamu alaykum {prénom}, » en anglais, « السلام عليكم ورحمة الله وبركاته {prénom}، » en arabe ; jamais « Bonjour » ni « Hello ». Ils finissent par deux lignes : « #RA_STAFF » puis « Rewayah Academy ».
 - **L'application est pour les deux genres (directeur, 01/11/2026).** Pour un enseignant, un élève, un tuteur ou un remplaçant dont on ne connaît pas le genre, on écrit le masculin générique : « l'enseignant est absent », « un remplaçant arrive », « votre enseignant ». Le féminin ne s'emploie que pour une personne précise dont le genre est connu, ou pour une classe de femmes ou de filles (« seule une enseignante peut la prendre »). Cela vaut d'abord pour les notifications, les alertes, les messages push et les courriels, les remplacements en premier. Un code interne comme `enseignante_absente` ne s'écrit jamais en clair à une personne, ni en prose dans une décision : on dit « enseignant absent ».
 - **En arabe, une personne prise dans une liste mixte** (refus d'un geste d'entretien, par exemple) : « شخص مختار » (une personne choisie), jamais le pluriel masculin « أحد المختارين » (TEXTES-NEUTRES, 04/11/2026). « Fondateur » / « مؤسس » reste le mot décidé, au masculin générique tant que le serveur ne rend pas le genre de la personne.
 
@@ -31,7 +32,7 @@ Sources : les décisions du directeur (annexe 10 du dossier maître, spécificat
 | Séance toujours en direct | cours en cours, temps négatif |
 | Rejoindre | entrer, se connecter au cours |
 | S’inscrire (bouton court de l’en-tête du site public, sous 1100 px ; « Commencer mon inscription » au-delà) | s’enregistrer, créer un compte |
-| Sayyid, Sayyida (en salle) | Ustaz, Monsieur, Madame |
+| Sayyid, Sayyida (en salle) ; dans les messages WhatsApp de l'académie, titre de l'enseignant : le mot publié de l'application, par les clés i18n existantes sayyid / sayyida (Sayyid / Sayyida, « السيد / السيدة »), jamais écrit en dur (directeur, 15/12/2026) | Ustaz, Monsieur, Madame ; cheikh, « الشيخ », « الأستاذة » |
 | Travail à préparer, Avant le prochain cours | devoirs, homework |
 | la direction, l'administration | admin |
 | Votre parent observe le cours (à l'enfant concerné seulement) | Ton tuteur regarde le cours |

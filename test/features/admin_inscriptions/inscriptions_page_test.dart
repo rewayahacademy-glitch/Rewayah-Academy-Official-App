@@ -18,9 +18,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/admin_domaine.dart';
 import 'package:rewayah_academy/core/admin/sous_liens_coquille.dart';
 import 'package:rewayah_academy/core/admission/port_admissions_direction.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart'
+    show avisEphemereProvider;
 import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart'
     show AvisFlottant;
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
@@ -34,6 +37,7 @@ import 'package:rewayah_academy/core/gestion_eleves/port_placement.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
+import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart'
@@ -266,6 +270,65 @@ Future<void> _monterDossier(
   direction: direction,
   avis: avis,
 );
+
+/// MISE-A-JOUR-SILENCIEUSE : la liste ET le vrai dossier, comme en
+/// production : le dossier s'ouvre par `push` par-dessus la liste, qui reste
+/// montee dessous.
+Future<void> _monterListeEtDossier(
+  WidgetTester tester,
+  _Banc banc, {
+  required double largeur,
+  required double hauteur,
+  TextDirection? direction,
+}) => monterRecrutement(
+  tester,
+  chemin: '/admin/inscriptions',
+  ecran: (_) => largeur >= 600
+      ? SousLiensCoquille(
+          chemins: <String>{
+            for (final SousLien l in ongletsDuDomaine(
+              AdminDomaine.inscriptions,
+            ))
+              l.chemin,
+          },
+          child: const InscriptionsPage(vue: VueArrivees.aDecider),
+        )
+      : SousNavigationCoquille(
+          domaines: sousLiensAdmin(),
+          chemin: RoutesGestionEleves.inscriptionsVue(
+            VueArrivees.aDecider.code,
+          ),
+          child: const InscriptionsPage(vue: VueArrivees.aDecider),
+        ),
+  routes: <RouteBase>[
+    GoRoute(
+      path: '/admin/inscriptions/:reference',
+      builder: (BuildContext _, GoRouterState etat) => DossierInscriptionPage(
+        reference: etat.pathParameters['reference'] ?? '',
+      ),
+    ),
+  ],
+  surcharges: banc.surcharges,
+  largeur: largeur,
+  hauteur: hauteur,
+  direction: direction,
+  avis: true,
+);
+
+/// Ouvre le dossier par-dessus la liste (comme `InscriptionsPage._ouvrir`)
+/// et pose un avis.
+Future<void> _dossierEtAvis(WidgetTester tester) async {
+  unawaited(
+    GoRouter.of(tester.element(find.byType(InscriptionsPage)))
+        .push<void>('/admin/inscriptions/CAND-00001'),
+  );
+  await laisser(tester, fois: 12);
+  expect(find.byType(DossierInscriptionPage), findsOneWidget);
+  ProviderScope.containerOf(tester.element(find.byType(DossierInscriptionPage)))
+      .read(avisEphemereProvider.notifier)
+      .dire(t.com.messages.direct.nouveau);
+  await laisser(tester, fois: 8);
+}
 
 Future<void> _toucher(WidgetTester tester, String cle) async {
   final Finder f = find.byKey(ValueKey<String>(cle));
@@ -1726,9 +1789,10 @@ void main() {
     });
   });
 
-  // LOT 4 quater : au telephone, l'avis en haut ne couvre plus la
-  // recherche : il se pose sous les controles du haut de la page. L'avis
-  // vient d'un filtre qui retire la selection (DECISION-LISTES §3.6).
+  // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026, remplace le LOT 4 quater
+  // et FINITIONS2) : l'avis est toujours en haut de l'ecran, au telephone
+  // comme au bureau ; la page ne le fait plus descendre sous ses controles.
+  // L'avis vient d'un filtre qui retire la selection (DECISION-LISTES §3.6).
   group('avis et recherche au telephone', () {
     // Au bureau, l'avis reste dans la bande du haut : il ne couvre pas
     // l'en-tete du tableau (un avis d'echec reste jusqu'a sa fermeture).
@@ -1773,7 +1837,7 @@ void main() {
     }
 
     for (final TextDirection sens in TextDirection.values) {
-      testWidgets('390 ${sens.name} : l avis est sous la recherche', (
+      testWidgets('390 ${sens.name} : l avis est en haut de l ecran', (
         tester,
       ) async {
         await _monterListe(
@@ -1793,59 +1857,50 @@ void main() {
           findsOneWidget,
         );
         final Rect avis = tester.getRect(pilule);
-        final Rect recherche = tester.getRect(
-          find.byKey(InscriptionsPage.cleRecherche),
-        );
         expect(
           avis.top,
-          greaterThanOrEqualTo(recherche.bottom),
-          reason: 'avis $avis, recherche $recherche',
+          lessThanOrEqualTo(AppSpacing.sm + 1),
+          reason: 'avis $avis',
         );
       });
     }
   });
 
-  // FINITIONS2 (reste de la PR #960) : au telephone, apres un placement par
-  // lots, l'avis du resultat se pose sous les controles du haut ; la page lui
-  // garde sa place, il ne couvre plus la premiere ligne de la liste (ni son
-  // nom, ni sa case).
+  // Au telephone, apres un placement par lots, l'avis du resultat est en
+  // haut de l'ecran ; la page ne lui garde aucune place : sa fermeture ne
+  // deplace aucune ligne (rien ne pousse la page, PE-D8).
   group('avis du placement par lots au telephone', () {
     // Les vraies polices : avec la police de test, chaque lettre est un
     // carre et le panneau de placement deborde a 390.
     setUpAll(chargerPolicesDuDepot);
     for (final TextDirection sens in TextDirection.values) {
-      testWidgets('390 ${sens.name} : l avis ne couvre aucune ligne', (
-        tester,
-      ) async {
-        await _placerGroupeCapture(
-          tester,
-          _uneDemande(3),
-          _deuxPlacesUnRefuse,
-          390,
-          844,
-          direction: sens,
-        );
-        await _toucher(tester, 'groupe-terminer');
-        final Rect avis = tester.getRect(find.byKey(AvisFlottant.clePilule));
-        final Rect nom = tester.getRect(find.text('Famille Exemple').first);
-        final Rect cases = tester.getRect(find.byType(CaseACocher).first);
-        expect(avis.overlaps(nom), isFalse, reason: 'avis $avis, nom $nom');
-        expect(
-          avis.overlaps(cases),
-          isFalse,
-          reason: 'avis $avis, case $cases',
-        );
-        // La place part avec l'avis : la croix le ferme, la ligne remonte
-        // sous les filtres.
-        final double avant = nom.top;
-        await tester.tap(find.byKey(AvisFlottant.cleFermer));
-        await laisser(tester);
-        expect(find.byKey(AvisFlottant.clePilule), findsNothing);
-        expect(
-          tester.getRect(find.text('Famille Exemple').first).top,
-          lessThan(avant),
-        );
-      });
+      testWidgets(
+        '390 ${sens.name} : l avis est en haut, la liste ne bouge pas',
+        (tester) async {
+          await _placerGroupeCapture(
+            tester,
+            _uneDemande(3),
+            _deuxPlacesUnRefuse,
+            390,
+            844,
+            direction: sens,
+          );
+          await _toucher(tester, 'groupe-terminer');
+          final Rect avis = tester.getRect(find.byKey(AvisFlottant.clePilule));
+          expect(
+            avis.top,
+            lessThanOrEqualTo(AppSpacing.sm + 1),
+            reason: 'avis $avis',
+          );
+          final double avant = tester
+              .getRect(find.text('Famille Exemple').first)
+              .top;
+          await tester.tap(find.byKey(AvisFlottant.cleFermer));
+          await laisser(tester);
+          expect(find.byKey(AvisFlottant.clePilule), findsNothing);
+          expect(tester.getRect(find.text('Famille Exemple').first).top, avant);
+        },
+      );
     }
   });
 
@@ -2025,6 +2080,62 @@ void main() {
           );
           await _toucher(tester, 'groupe-terminer');
           await capturerVue(tester, 'finitions2_avis_${etape}_${l}_$nom');
+          await tester.pumpWidget(const SizedBox());
+        });
+      }
+    }
+  });
+
+  // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026, capture du telephone :
+  // l'avis tombe vers 28 % de l'ecran sur un dossier) : sur le dossier ouvert
+  // par-dessus la liste, l'avis est en haut de l'ecran.
+  group('MISE-A-JOUR-SILENCIEUSE : avis en haut sur le dossier', () {
+    for (final (double, double) taille in const <(double, double)>[
+      (390, 844),
+      (1440, 900),
+    ]) {
+      testWidgets('${taille.$1.toInt()} : en haut, jamais sous les controles '
+          'de la liste restee dessous', (WidgetTester tester) async {
+        await _monterListeEtDossier(
+          tester,
+          _Banc(),
+          largeur: taille.$1,
+          hauteur: taille.$2,
+        );
+        await _dossierEtAvis(tester);
+        final Rect avis = tester.getRect(find.byKey(AvisFlottant.clePilule));
+        expect(avis.top, lessThanOrEqualTo(AppSpacing.sm + 1), reason: '$avis');
+        expect(avis.center.dx, moreOrLessEquals(taille.$1 / 2, epsilon: 1));
+      });
+    }
+  });
+
+  // Captures R3 (CAPTURE_DIR=docs/current/captures/E2E/MISE-A-JOUR-SILENCIEUSE)
+  // : l'avis en haut sur le dossier d'une demande, fr et ar, 390 et 1440.
+  group('captures MISE-A-JOUR-SILENCIEUSE dossier', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+    for (final (double, double) taille in const <(double, double)>[
+      (390, 844),
+      (1440, 900),
+    ]) {
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        final String nom =
+            'dossier_avis_en_haut_${langue.languageCode}_${taille.$1.toInt()}';
+        testWidgets(nom, (WidgetTester tester) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          await _monterListeEtDossier(
+            tester,
+            _Banc(),
+            largeur: taille.$1,
+            hauteur: taille.$2,
+            direction: langue == AppLocale.ar
+                ? TextDirection.rtl
+                : TextDirection.ltr,
+          );
+          await _dossierEtAvis(tester);
+          await capturerVue(tester, nom);
           await tester.pumpWidget(const SizedBox());
         });
       }

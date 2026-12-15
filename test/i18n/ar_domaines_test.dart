@@ -41,7 +41,9 @@ const Map<String, int> _domaines = <String, int>{
   // Lot RACINE (PE-D8, PE-D9, 19/11/2026) : avis flottants, mise a jour.
   // 20/11/2026 : `racine.horsDirect.masquer` est retire avec l'avis « Messages
   // pas en direct » (directeur : « inutile »), le domaine compte 3 cles.
-  'racine': 2,
+  // MISE-A-JOUR-SILENCIEUSE (15/12/2026) : `racine.miseAJour.*` est retire
+  // avec l'invite « nouvelle version » ; reste `racine.avis` (1 cle).
+  'racine': 0,
   'etat': 10,
   'vide': 4,
   'notifications': 5,

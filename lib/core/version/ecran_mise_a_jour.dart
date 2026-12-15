@@ -2,19 +2,20 @@
 // maquette « Praxis vous accueille », ecran « Mise a jour », confirmee le
 // 20/11/2026 ; lot PE-F8).
 //
-// La mise a jour se propose (PE-D9, 19/11/2026) : l'avis « Une nouvelle
-// version de l'application est prete » ne recharge rien tout seul. Quand la
-// personne choisit « Mettre a jour » (ou au retour apres une vraie absence),
-// l'ecran de mise a jour se pose en fondu par-dessus tout : la scene de
+// MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026, remplace PE-D9) : aucun
+// avis ne propose la mise a jour. Elle se lance seule au retour apres une
+// vraie absence (`MiseAJourSilencieuse`), quand un ecran pas encore charge
+// appartient a une version retiree (`PageDifferee`), ou quand la personne
+// choisit « Mettre a jour maintenant » dans son Compte (`LigneMiseAJour`) :
+// l'ecran de mise a jour se pose alors en fondu par-dessus tout : la scene de
 // Praxis, « Mise a jour de l'application » en bas, et Praxis qui dit « C'est
 // parti. Je m'en occupe. » Puis la page se recharge. L'ouverture HTML qui
 // suit (`web/index.html`) montre le meme ciel et le meme Praxis a la meme
 // place, avec « Mise a jour de l'application » : le rechargement ne se voit
 // pas comme une coupure.
 //
-// Jamais pendant une seance : l'avis ne se montre pas dans la salle ni
-// pendant un appel ([BandeauNouvelleVersion]), et la mise a jour au retour
-// l'exclut ([miseAJourAuRetour]). Sans `pagehide` [attenteDepartPage] apres
+// Jamais pendant une seance : la mise a jour au retour l'exclut
+// ([miseAJourAuRetour]), comme le rechargement d'un ecran differe. Sans `pagehide` [attenteDepartPage] apres
 // le rechargement (12 s, plus que le pire cas du service worker), l'ecran
 // reste (revue finale du 04/12/2026 : un rechargement lent est peut-etre
 // encore en vol, rendre la main serait faux) : « Le chargement est lent… »
@@ -208,7 +209,8 @@ class _EtatEcranMiseAJour extends ConsumerState<EcranMiseAJourPraxis>
   }
 
   void _recharger() {
-    if (_recharge) return;
+    // La scene peut finir apres le retrait de l'ecran (tests, page partie).
+    if (_recharge || !mounted) return;
     _recharge = true;
     _garde?.cancel();
     _lancerRechargement();

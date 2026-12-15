@@ -1,8 +1,8 @@
 // Lot RACINE (PE-D8, PE-D9 ; directeur, 19/11/2026) : captures R3. Donnees de
 // test seulement. Jamais sans `CAPTURE_DIR`.
-//   - l'avis « nouvelle version » (Mettre a jour, Plus tard) et l'avis
-//     « Vous avez recu un nouveau message », flottant par-dessus une page
-//     qui ne bouge pas (fr, ar ; 390x844 et 1440x900) ;
+//   - l'avis « Vous avez recu un nouveau message », flottant par-dessus une
+//     page qui ne bouge pas (fr, ar ; 390x844 et 1440x900) ; l'avis
+//     « nouvelle version » n'existe plus (MISE-A-JOUR-SILENCIEUSE, 15/12/2026) ;
 //   - le signe discret « Messages pas en direct », avec sa croix.
 
 import 'package:flutter/material.dart';
@@ -15,7 +15,6 @@ import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
-import 'package:rewayah_academy/core/version/bandeau_nouvelle_version.dart';
 import 'package:rewayah_academy/core/version/nouvelle_version.dart';
 import 'package:rewayah_academy/features/candidature/cadre_religieux_page.dart';
 
@@ -54,10 +53,7 @@ void main() {
           await tester.pumpWidget(
             hoteCapture(
               CoucheAvis(
-                avis: const <Widget>[
-                  BandeauNouvelleVersion(),
-                  BandeauAvisEphemere(),
-                ],
+                avis: const <Widget>[BandeauAvisEphemere()],
                 child: Scaffold(
                   appBar: AppBar(title: Text(t.com.messages.direct.nouveau)),
                   body: ListView(
