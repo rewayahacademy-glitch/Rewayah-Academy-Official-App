@@ -411,6 +411,14 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     if ((oldWidget.entree == null) != (widget.entree == null)) {
       _armerAttenteLongue();
     }
+    // SALLE-FIN-ET-ENTREE : une entree refusee (salle pas encore ouverte)
+    // ramene l'avant-salle ; le bouton « Rejoindre la salle » redevient
+    // touchable, sans quoi il tournerait sans fin.
+    if (_entree &&
+        ((oldWidget.entree != null && widget.entree == null) ||
+            oldWidget.ouvertureUtc != widget.ouvertureUtc)) {
+      _entree = false;
+    }
     if (oldWidget.testerMateriel && !widget.testerMateriel && _pistes != null) {
       unawaited(_arreterEssai());
     }

@@ -12,11 +12,14 @@
 // Tout se joue dans la VRAIE `SallePage`, horloge simulee pour la fin.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/video/service_video.dart';
+import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart';
 import 'package:rewayah_academy/features/salle/essai_materiel.dart';
 import 'package:rewayah_academy/features/salle/fin_seance_salle.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
@@ -242,5 +245,77 @@ void main() {
       );
       expect(moteur.entrees, isEmpty);
     });
+  });
+
+  // Verification independante (15/12) : un refus « pas encore ouverte »
+  // ramene l'avant-salle ; a l'ouverture, « Rejoindre la salle » doit
+  // redevenir touchable et faire entrer, sans tourner sans fin.
+  group('Point 3 : refus puis ouverture', () {
+    for (final String role in <String>['teacher', 'student']) {
+      testWidgets('$role : Rejoindre marche apres un refus', (
+        WidgetTester tester,
+      ) async {
+        fixerVueCapture(tester, const Size(390, 844), 1);
+        final DateTime serveur = tester.binding.clock.now().toUtc();
+        final FauxMoteurSalle moteur = FauxMoteurSalle();
+        final FauxServiceVideo video = FauxServiceVideo(
+          acces0: accesScene(role),
+          motifARefuser: MotifRefusSalle.acces,
+          detailARefuser: DetailRefusSalle(
+            motif: MotifServeurSalle.pasEncoreOuverte,
+            ouvertureUtc: serveur.add(const Duration(minutes: 3)),
+          ),
+        );
+        await tester.pumpWidget(
+          hoteCapture(
+            const SallePage(seanceId: seanceScene, verifierAvantEntree: true),
+            surcharges: <Override>[
+              ...surchargesScene(
+                role,
+                moteur,
+                essai: FauxEssaiMateriel(),
+                video: video,
+              ),
+              ancreServeurMesureeProvider.overrideWith(
+                (Ref _) async => AncreServeur(
+                  serveurUtc: serveur,
+                  appareil: tester.binding.clock.now(),
+                ),
+              ),
+              horlogeAppareilProvider.overrideWithValue(
+                () => tester.binding.clock.now(),
+              ),
+            ],
+          ),
+        );
+        for (int i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        final Finder rej = find.byKey(
+          const ValueKey<String>('avant-salle-rejoindre'),
+        );
+        expect(rej, findsOneWidget);
+        await tester.ensureVisible(rej);
+        await tester.tap(rej);
+        for (int i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        expect(moteur.entrees, isEmpty);
+        video.motifARefuser = null;
+        video.detailARefuser = null;
+        for (int i = 0; i < 200; i++) {
+          await tester.pump(const Duration(seconds: 1));
+        }
+        expect(rej, findsOneWidget);
+        expect(moteur.entrees, isEmpty, reason: 'aucune entree seule');
+        await tester.ensureVisible(rej);
+        await tester.tap(rej);
+        for (int i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        expect(moteur.entrees, hasLength(1));
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
   });
 }
