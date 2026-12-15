@@ -42,15 +42,40 @@ répondu aux questions du §9.** Tous les noms, numéros et classes cités sont 
 
 ## 0 bis. Décisions du directeur du 15/12/2026
 
-1. **Ouverture des messages.** Chaque modèle ouvre par « Assalamou alaykum », jamais « Bonjour » ni « Hello » : en
-   français « Assalamou alaykum {prenomTuteur}, », en anglais « Assalamu alaykum {prenomTuteur}, », en arabe
-   « السلام عليكم ورحمة الله وبركاته ». Écrit aussi dans `mots-rewayah` §1.
-2. **Titres des enseignants.** « Sayyid » pour un homme, « Sayyida » pour une femme, jamais « cheikh », « الشيخ » ni
-   « الأستاذة » : en fr et en « Sayyid {prenom} » / « Sayyida {prenom} », en ar « السيد {prenom} » / « السيدة {prenom} » ;
-   genre inconnu : le prénom seul. Appliqué aux modèles 12 à 16 et au champ `{titre}`. Écrit aussi dans `mots-rewayah` §2.
-3. **Fiches imprimables.** La partie C est **un bouton** sur les fiches du LOT 7, qui ouvre la conversation WhatsApp de la
-   bonne personne avec le document et un message prérempli ; pas un QR code. Ce qui est possible et ce qui ne l'est pas
-   est au §6.3.
+Reçues par le coordinateur le 15/12/2026 ; elles prévalent sur toute proposition de ce plan.
+
+1. **Ouverture.** Chaque modèle ouvre par « Assalamou alaykum » : « Assalamou alaykum {prenomTuteur}, » en
+   français, « Assalamu alaykum {prenomTuteur}, » en anglais, « السلام عليكم ورحمة الله وبركاته {prenomTuteur}، » en
+   arabe (le prénom aussi pour les familles). Jamais « Bonjour » ni « Hello ». Écrit dans `mots-rewayah` §1.
+2. **Signature.** Chaque modèle finit par deux lignes : « #RA_STAFF » puis, dessous, « Rewayah Academy ». Q4 est close.
+3. **Titre de l'enseignant : EN ATTENTE.** Aucun « Sayyid », « Sayyida » ni « Sayda » écrit en dur dans un modèle : le
+   champ `{titre}` est rempli par le mot de l'application (clés i18n `sayyid` / `sayyida` de
+   `tc.groupe.enseignant`), le mot restant ainsi à un seul endroit ; genre inconnu : vide, le prénom seul. Jamais
+   « cheikh », « الشيخ » ni « الأستاذة ». Le directeur doit encore trancher « Sayda » ou « Sayyida ».
+4. **Pas de groupe WhatsApp par classe.** L'académie a des groupes de familles, d'enseignants, de l'équipe, etc. Le
+   modèle 9 devient « Lien d'un groupe WhatsApp de l'académie » (`{nomGroupe}`, `{lien}`), avec la phrase qui dit que
+   les membres voient les numéros les uns des autres. La partie 3 devient le registre des groupes de l'académie (§5) ;
+   la section A s'applique à ces groupes. C1 bis demeure : le serveur refuse d'envoyer le lien d'un groupe de familles à
+   un enseignant, et celui d'un groupe d'enseignants à une famille. Q2 est close.
+5. **Fiches imprimables.** Un bouton sur la **feuille A4 seulement** (Q17), qui ouvre la conversation de la bonne
+   personne avec le message et le document par les chemins b et c du §6.3 ; aucun lien hébergé pour l'instant (Q16).
+6. **« Fais le mieux possible »** : les recommandations de ce plan sont décidées :
+   - Q1 : la trace s'écrit seulement sur « Oui, noter le contact », au retour de WhatsApp (option A du §3.1) ;
+   - Q3 : le message part dans la `langue_communication` de la personne ; l'administrateur peut la changer avant
+     d'ouvrir ;
+   - Q5 : le mois et le jour de suspension, jamais le montant ;
+   - Q7 : les modèles sont modifiables par le directeur dans les réglages, remplis au départ par les brouillons du §8.
+
+**Choisi par le pilote, à contester** (questions restées ouvertes, réglées par défaut le 15/12) :
+- Q6 : écrire avec un modèle demande `eleves.voir_contact` ou `inscriptions.contacter` (la garde du numéro) ; noter le
+  contact demande `eleves.noter` ; modifier un modèle demande la capacité des réglages de la direction.
+- Q8 : sur Classes, « Écrire aux familles sur WhatsApp », une famille après l'autre ; pas d'entrée pour l'enseignant.
+- Q9, Q10, Q11 : sans objet (plus de groupe par classe).
+- Q12 : Classe se dit « فصل » en arabe dans les messages.
+- Q13 : la partie 4 n'existe pas.
+- Q14 : un groupe de familles montre les numéros des familles entre elles ; accepté par la décision 4, et la phrase du
+  modèle 9 le dit à chaque envoi.
+- Q15 : plafond par export et par file d'envoi : un réglage de la direction, 50 par défaut.
 
 ## 1. Inventaire de ce qui existe (à réutiliser, jamais à recréer)
 
@@ -281,6 +306,15 @@ reste, « Réessayer ».
 
 ## 5. Partie 3 : le lien du groupe WhatsApp de la classe
 
+> **Remplacée par la décision 4 du 15/12** : pas de groupe par classe. La partie 3 devient **le registre des groupes
+> WhatsApp de l'académie** : un seul endroit (les réglages de la direction), une ligne par groupe : nom, public
+> (`familles`, `enseignants`, `equipe`, `autre`), lien d'invitation (`https://chat.whatsapp.com/…`, forme vérifiée par
+> le serveur), qui l'a ajouté et quand. Table `private.whatsapp_groupes` (RLS, aucune politique), gestes `ajouter`,
+> `modifier`, `retirer` au catalogue (capacité des réglages), lecture par la direction seulement. Le modèle 9 choisit
+> un groupe de ce registre ; le serveur refuse un groupe `familles` pour un enseignant et `enseignants` pour une
+> famille (C1 bis). Aucun lien n'est montré aux familles dans l'application. Ce qui suit dans ce § est caduc, gardé
+> pour l'historique de la chaîne.
+
 **Rien ne se code avant la réponse à Q2** (§0, point 1).
 
 ### 5.1 Chaîne des conséquences
@@ -505,227 +539,279 @@ attendent le directeur, et aucun code ne les emploie avant.
 | `{mois}` | Le mois de la facture non financée | décembre |
 | `{manque}` | Ce qui manque, en mots (`relance_manques_eleve`, ou la candidature) | sa photo et la fiche d'inscription à terminer |
 | `{lien}` | Le lien d'invitation du groupe de la classe (partie 3) | https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv |
-| `{titre}` | Pour un enseignant ou un candidat (modèles 12 à 16) : « Sayyid » (homme) ou « Sayyida » (femme) en fr et en ; « السيد » ou « السيدة » en ar ; vide quand le genre est inconnu, le prénom seul (jamais deviné, jamais « cheikh », « الشيخ » ni « الأستاذة » ; directeur, 15/12/2026) | Sayyida |
+| `{titre}` | Modèles 12 à 16 : le mot de l'application pour le titre (clés i18n `sayyid` / `sayyida` de `tc.groupe.enseignant`, dans la langue du message) ; vide si le genre est inconnu ; jamais écrit en dur (décision 3, en attente : « Sayda » ou « Sayyida ») | (mot de l'application) |
+| `{nomGroupe}` | Le nom d'un groupe WhatsApp de l'académie (registre du §5) | Parents des classes d'enfants |
 
 **Crochets** : `[A / B]` donne la forme A pour le tuteur et la forme B pour l'élève adulte ; le serveur garde l'une
 ou l'autre. Un modèle dont un champ est inconnu n'est pas proposé (partie 1) : aucun texte à trous ne part.
 
 Règles communes : aucun montant, aucune coordonnée de paiement, aucun lien externe sauf `{lien}` (modèle 9) ; ferme et
 bienveillant ; accords de genre évités quand le serveur ne rend pas le genre ; « Rejoindre » / « Join » / « انضمام »,
-les mots de l'application ; dernière ligne : la signature « Rewayah Academy » (Q4).
+les mots de l'application ; deux dernières lignes : « #RA_STAFF » puis « Rewayah Academy » (décision 2).
 
 ### 8.2 Familles et élèves adultes
 
 **1. Bienvenue**
 - fr : Assalamou alaykum {prenomTuteur},
   Bienvenue à Rewayah Academy. [Le compte de {prenom} est prêt / Votre compte est prêt]. Ce qu'il reste à faire est sur votre accueil, dans l'application.
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {prenomTuteur},
   Welcome to Rewayah Academy. [{prenom}'s account is ready / Your account is ready]. What is left to do is on your home page, in the app.
+  #RA_STAFF
   Rewayah Academy
-- ar : السلام عليكم ورحمة الله وبركاته،
+- ar : السلام عليكم ورحمة الله وبركاته {prenomTuteur}،
   مرحبًا بكم في Rewayah Academy. [حساب {prenom} جاهز / حسابك جاهز]. ما بقي تجدونه في الصفحة الرئيسية في التطبيق.
   بارك الله فيكم.
+  #RA_STAFF
   Rewayah Academy
 
 **2. Il manque au dossier**
 - fr : Assalamou alaykum {prenomTuteur},
   Il manque encore [au dossier de {prenom} / à votre dossier] : {manque}. Cela se fait en quelques minutes dans l'application, depuis votre accueil.
   Merci.
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {prenomTuteur},
   [{prenom}'s file / Your file] is still missing: {manque}. It takes a few minutes in the app, from your home page.
   Thank you.
+  #RA_STAFF
   Rewayah Academy
-- ar : السلام عليكم ورحمة الله وبركاته،
+- ar : السلام عليكم ورحمة الله وبركاته {prenomTuteur}،
   ما زال [ملف {prenom} / ملفك] ينقصه: {manque}. يتمّ ذلك في دقائق من التطبيق، من الصفحة الرئيسية.
   بارك الله فيكم.
+  #RA_STAFF
   Rewayah Academy
 
 **3. Classe attribuée**
 - fr : Assalamou alaykum {prenomTuteur},
   [{prenom} a sa place / Vous avez votre place] dans la classe {classe} : le {jour} à {heure} ({heureMecque} à La Mecque). Le jour du cours, le bouton « Rejoindre » est sur votre accueil, dans l'application.
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {prenomTuteur},
   [{prenom} has a place / You have a place] in the {classe} class: {jour} at {heure} ({heureMecque} in Makkah). On class day, the "Join" button is on your home page, in the app.
+  #RA_STAFF
   Rewayah Academy
-- ar : السلام عليكم ورحمة الله وبركاته،
+- ar : السلام عليكم ورحمة الله وبركاته {prenomTuteur}،
   [لـ{prenom} مكانٌ / لك مكانٌ] في فصل {classe}: يوم {jour} الساعة {heure} ({heureMecque} بتوقيت مكة المكرمة). يوم الحصة تجدون زرّ «انضمام» في الصفحة الرئيسية في التطبيق.
   بارك الله فيكم.
+  #RA_STAFF
   Rewayah Academy
 
 **4. Rappel premier cours**
 - fr : Assalamou alaykum {prenomTuteur},
   [Le premier cours de {prenom} / Votre premier cours] dans la classe {classe} a lieu le {date} à {heure} ({heureMecque} à La Mecque). Le bouton « Rejoindre » apparaît sur votre accueil, dans l'application. Merci d'être à l'heure.
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {prenomTuteur},
   [{prenom}'s first class / Your first class] in {classe} is on {date} at {heure} ({heureMecque} in Makkah). The "Join" button appears on your home page, in the app. Please be on time.
+  #RA_STAFF
   Rewayah Academy
-- ar : السلام عليكم ورحمة الله وبركاته،
+- ar : السلام عليكم ورحمة الله وبركاته {prenomTuteur}،
   [أوّل حصة لـ{prenom} / أوّل حصة لك] في فصل {classe} يوم {date} الساعة {heure} ({heureMecque} بتوقيت مكة المكرمة). يظهر زرّ «انضمام» في الصفحة الرئيسية في التطبيق. نرجو الحضور في الموعد.
   بارك الله فيكم.
+  #RA_STAFF
   Rewayah Academy
 
 **5. Absence** (proposé seulement quand la présence de la séance est `absente`, jamais une présence pas encore connue)
 - fr : Assalamou alaykum {prenomTuteur},
   [{prenom} n'a pas assisté / Vous n'avez pas assisté] à la séance de {classe} du {date}. Chaque séance compte pour la progression. Si quelque chose empêche de venir, dites-le-nous ici.
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {prenomTuteur},
   [{prenom} did not attend / You did not attend] the {classe} session on {date}. Every session counts for progress. If something is getting in the way, tell us here.
+  #RA_STAFF
   Rewayah Academy
-- ar : السلام عليكم ورحمة الله وبركاته،
+- ar : السلام عليكم ورحمة الله وبركاته {prenomTuteur}،
   [سُجِّل غياب {prenom} / سُجِّل غيابك] عن حصة {classe} يوم {date}. كلّ حصة لها أثرها في التقدّم. وإن كان هناك ما يمنع من الحضور فأخبرونا هنا.
   بارك الله فيكم.
+  #RA_STAFF
   Rewayah Academy
 
 **6a. Paiement attendu, avant la suspension** (`{date}` : le jour de suspension de la politique en vigueur)
 - fr : Assalamou alaykum {prenomTuteur},
   Le paiement de {mois} [pour {prenom} / ] n'est pas encore reçu. Il se règle dans l'application, rubrique « Paiements ». Sans paiement, l'accès aux cours est suspendu le {date}.
   Merci.
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {prenomTuteur},
   The {mois} payment [for {prenom} / ] has not been received yet. It is paid in the app, under "Payments". Without payment, access to classes is suspended on {date}.
   Thank you.
+  #RA_STAFF
   Rewayah Academy
-- ar : السلام عليكم ورحمة الله وبركاته،
+- ar : السلام عليكم ورحمة الله وبركاته {prenomTuteur}،
   لم يصلنا بعدُ دفعُ شهر {mois} [لـ{prenom} / ]. يتمّ الدفع من التطبيق، في صفحة «المدفوعات». وإن لم يتمّ الدفع يُعلَّق الوصول إلى الحصص يوم {date}.
   بارك الله فيكم.
+  #RA_STAFF
   Rewayah Academy
 
 **6b. Paiement attendu, après la suspension**
 - fr : Assalamou alaykum {prenomTuteur},
   [L'accès de {prenom} aux cours / Votre accès aux cours] est suspendu : le paiement de {mois} n'est pas reçu. Dès qu'il l'est, dans l'application, rubrique « Paiements », l'accès revient aussitôt.
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {prenomTuteur},
   [{prenom}'s access / Your access] to classes is suspended: the {mois} payment has not been received. As soon as it is paid in the app, under "Payments", access comes back right away.
+  #RA_STAFF
   Rewayah Academy
-- ar : السلام عليكم ورحمة الله وبركاته،
+- ar : السلام عليكم ورحمة الله وبركاته {prenomTuteur}،
   [عُلِّق وصول {prenom} / عُلِّق وصولك] إلى الحصص لأنّ دفع شهر {mois} لم يصل. وبمجرّد الدفع من التطبيق، في صفحة «المدفوعات»، يعود الوصول فورًا.
+  #RA_STAFF
   Rewayah Academy
 
 **7. Séance reportée** (aucun mot de rattrapage : `mots-rewayah`, lot SNT)
 - fr : Assalamou alaykum {prenomTuteur},
   La séance de {classe} du {date} est reportée. La nouvelle date sera dans l'application dès qu'elle est fixée.
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {prenomTuteur},
   The {classe} session on {date} is postponed. The new date will be in the app as soon as it is set.
+  #RA_STAFF
   Rewayah Academy
-- ar : السلام عليكم ورحمة الله وبركاته،
+- ar : السلام عليكم ورحمة الله وبركاته {prenomTuteur}،
   أُجِّلت حصة {classe} يوم {date}. سيظهر الموعد الجديد في التطبيق فور تحديده.
+  #RA_STAFF
   Rewayah Academy
 
 **8. Changement d'horaire**
 - fr : Assalamou alaykum {prenomTuteur},
   À partir du {date}, [le cours de {prenom} / votre cours] dans la classe {classe} a lieu le {jour} à {heure} ({heureMecque} à La Mecque). L'horaire à jour est dans l'application.
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {prenomTuteur},
   From {date}, [{prenom}'s class / your class] in {classe} takes place on {jour} at {heure} ({heureMecque} in Makkah). The updated schedule is in the app.
+  #RA_STAFF
   Rewayah Academy
-- ar : السلام عليكم ورحمة الله وبركاته،
+- ar : السلام عليكم ورحمة الله وبركاته {prenomTuteur}،
   ابتداءً من {date}، تكون [حصة {prenom} / حصتك] في فصل {classe} يوم {jour} الساعة {heure} ({heureMecque} بتوقيت مكة المكرمة). الموعد المحدَّث في التطبيق.
+  #RA_STAFF
   Rewayah Academy
 
-**9. Lien du groupe de classe** (BLOQUÉ par Q2, comme la partie 3)
+**9. Lien d'un groupe WhatsApp de l'académie** (le serveur refuse un groupe de familles pour un enseignant et un groupe d'enseignants pour une famille, C1 bis)
 - fr : Assalamou alaykum {prenomTuteur},
-  Voici le lien du groupe WhatsApp de la classe {classe} : {lien}
+  Voici le lien du groupe WhatsApp « {nomGroupe} » de Rewayah Academy : {lien}
   Dans ce groupe, chaque membre voit le numéro des autres.
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {prenomTuteur},
-  Here is the link to the WhatsApp group of the {classe} class: {lien}
+  Here is the link to the Rewayah Academy WhatsApp group "{nomGroupe}": {lien}
   In this group, every member can see the others' numbers.
+  #RA_STAFF
   Rewayah Academy
-- ar : السلام عليكم ورحمة الله وبركاته،
-  هذا رابط مجموعة واتساب لفصل {classe}: {lien}
+- ar : السلام عليكم ورحمة الله وبركاته {prenomTuteur}،
+  هذا رابط مجموعة واتساب «{nomGroupe}» التابعة لـRewayah Academy: {lien}
   في هذه المجموعة يرى كلّ عضو أرقام الآخرين.
+  #RA_STAFF
   Rewayah Academy
 
 **10. Toujours en attente** (élève « À placer » ; aucune place promise)
 - fr : Assalamou alaykum {prenomTuteur},
   Il n'y a pas encore de place [pour {prenom} / pour vous] à l'horaire demandé. Les horaires ouverts sont dans l'application : vous pouvez en choisir un autre.
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {prenomTuteur},
   There is no place yet [for {prenom} / for you] at the requested time. The open times are in the app: you can choose another one.
+  #RA_STAFF
   Rewayah Academy
-- ar : السلام عليكم ورحمة الله وبركاته،
+- ar : السلام عليكم ورحمة الله وبركاته {prenomTuteur}،
   لا يوجد بعدُ مكانٌ [لـ{prenom} / لك] في الموعد المطلوب. المواعيد المتاحة في التطبيق، ويمكنكم اختيار موعد آخر.
+  #RA_STAFF
   Rewayah Academy
 
 **11. Confirmer le numéro**
 - fr : Assalamou alaykum {prenomTuteur},
   Ce numéro WhatsApp est celui que nous avons [pour la famille de {prenom} / pour vous]. Pouvez-vous confirmer qu'il est le bon, en répondant ici ?
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {prenomTuteur},
   This is the WhatsApp number we have [for {prenom}'s family / for you]. Can you confirm it is the right one by replying here?
+  #RA_STAFF
   Rewayah Academy
-- ar : السلام عليكم ورحمة الله وبركاته،
+- ar : السلام عليكم ورحمة الله وبركاته {prenomTuteur}،
   هذا رقم الواتساب المسجَّل لدينا [لعائلة {prenom} / لك]. هل تؤكدون أنه الرقم الصحيح بالردّ هنا؟
+  #RA_STAFF
   Rewayah Academy
 
 ### 8.3 Candidats et enseignants
 
-`{prenomTuteur}` est ici le prénom du candidat ou de l'enseignant ; `{titre}` est « Sayyid » ou « Sayyida » (« السيد » ou « السيدة » en arabe), vide quand le genre est inconnu (décision du 15/12). Mots du candidat : « Votre candidature » (طلب
+`{prenomTuteur}` est ici le prénom du candidat ou de l'enseignant ; `{titre}` est le mot de l'application (clé i18n `sayyid` / `sayyida`), vide quand le genre est inconnu ; jamais écrit en dur (décision 3 du 15/12, en attente). Mots du candidat : « Votre candidature » (طلب
 ترشحك), « Faisons connaissance » (لنتعارف), « Bienvenue dans l'équipe » (مرحبًا بك في الفريق), jamais un nom de salle.
 
 **12. Candidature : il manque**
 - fr : Assalamou alaykum {titre} {prenomTuteur},
   Il manque encore à votre candidature : {manque}. Vous pouvez l'ajouter dans l'application, dans « Votre candidature ».
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {titre} {prenomTuteur},
   Your application is still missing: {manque}. You can add it in the app, under "Your application".
+  #RA_STAFF
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته {titre} {prenomTuteur}،
   ما زال ينقص طلب ترشحك: {manque}. يمكنك إضافته من التطبيق، في «طلب ترشحك».
   بارك الله فيك.
+  #RA_STAFF
   Rewayah Academy
 
 **13. Faisons connaissance** (aucune date promise que le serveur ne tient pas)
 - fr : Assalamou alaykum {titre} {prenomTuteur},
   Votre candidature avance : nous aimerions faire connaissance. La suite est dans l'application, dans « Faisons connaissance ».
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {titre} {prenomTuteur},
   Your application is moving forward: we would like to get to know you. The next step is in the app, under "Let's get to know each other".
+  #RA_STAFF
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته {titre} {prenomTuteur}،
   تقدّم طلب ترشحك، ونودّ أن نتعارف. الخطوة التالية في التطبيق، في «لنتعارف».
   بارك الله فيك.
+  #RA_STAFF
   Rewayah Academy
 
 **14. Bienvenue dans l'équipe**
 - fr : Assalamou alaykum {titre} {prenomTuteur},
   Bienvenue dans l'équipe de Rewayah Academy. Il vous reste à configurer votre espace, dans l'application.
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {titre} {prenomTuteur},
   Welcome to the Rewayah Academy team. You still need to set up your space, in the app.
+  #RA_STAFF
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته {titre} {prenomTuteur}،
   مرحبًا بك في فريق Rewayah Academy. بقي أن تهيّئ مساحتك في التطبيق.
   بارك الله فيك.
+  #RA_STAFF
   Rewayah Academy
 
 **15. Point de fin de séance à remplir**
 - fr : Assalamou alaykum {titre} {prenomTuteur},
   Le point de fin de séance de {classe} du {date} n'est pas encore rempli. Il se remplit dans l'application.
   Merci.
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {titre} {prenomTuteur},
   The end-of-session check for {classe} on {date} is not filled in yet. It is filled in in the app.
   Thank you.
+  #RA_STAFF
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته {titre} {prenomTuteur}،
   لم يُملأ بعدُ ملخّص نهاية الحصة لفصل {classe} يوم {date}. يُملأ من التطبيق.
   بارك الله فيك.
+  #RA_STAFF
   Rewayah Academy
 
 **16. Coordonnées de versement manquantes**
 - fr : Assalamou alaykum {titre} {prenomTuteur},
   Vos coordonnées de versement manquent encore. Sans elles, la paie ne peut pas être versée. Elles se saisissent dans l'application, dans « Mes coordonnées de versement ».
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {titre} {prenomTuteur},
   Your payment details are still missing. Without them, your pay cannot be sent. You can enter them in the app, under "My payment details".
+  #RA_STAFF
   Rewayah Academy
 - ar : السلام عليكم ورحمة الله وبركاته {titre} {prenomTuteur}،
   ما زالت بيانات التحويل الخاصة بك ناقصة، ولا يمكن تحويل مستحقاتك دونها. تُدخَل من التطبيق، في «بيانات التحويل الخاصة بي».
   بارك الله فيك.
+  #RA_STAFF
   Rewayah Academy
 
 ### 8.4 Tous
@@ -733,12 +819,15 @@ les mots de l'application ; dernière ligne : la signature « Rewayah Academy »
 **17. Message libre** (l'ouverture et la signature seulement ; l'administrateur écrit le reste dans WhatsApp)
 - fr : Assalamou alaykum {prenomTuteur},
   (votre message)
+  #RA_STAFF
   Rewayah Academy
 - en : Assalamu alaykum {prenomTuteur},
   (your message)
+  #RA_STAFF
   Rewayah Academy
-- ar : السلام عليكم ورحمة الله وبركاته،
+- ar : السلام عليكم ورحمة الله وبركاته {prenomTuteur}،
   (رسالتكم)
+  #RA_STAFF
   Rewayah Academy
 
 ### 8.5 À vérifier avant validation
