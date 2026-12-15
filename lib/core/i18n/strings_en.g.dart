@@ -15059,7 +15059,7 @@ class _Traductions$whatsapp$modeles$en extends Traductions$whatsapp$modeles$fr {
 	@override String get oui => 'Yes, note the contact';
 	@override String get non => 'No';
 	@override String get nePeutPasNoter => 'Your account cannot note this contact.';
-	@override String get erreur => 'The templates could not be read.';
+	@override String get erreur => 'The templates could not be read. Try again.';
 	@override String get vide => 'No template fits this file today.';
 	@override String contactePar({required Object par, required Object le, required Object modele}) => 'Contacted on WhatsApp by ${par}, on ${le} (${modele}).';
 	@override String contacteParSansModele({required Object par, required Object le}) => 'Contacted on WhatsApp by ${par}, on ${le}.';
@@ -28516,12 +28516,12 @@ class _Traductions$whatsapp$modeles$noms$en extends Traductions$whatsapp$modeles
 	@override String get manqueDossier => 'Missing from the file';
 	@override String get classeAttribuee => 'Class assigned';
 	@override String get premierCours => 'First class reminder';
-	@override String get absence => 'Absence';
+	@override String get absence => 'Absence from a session';
 	@override String get paiementAttendu => 'Payment due, before suspension';
 	@override String get paiementSuspendu => 'Payment due, access suspended';
 	@override String get seanceReportee => 'Session postponed';
 	@override String get changementHoraire => 'Schedule change';
-	@override String get lienGroupe => 'Link to an academy WhatsApp group';
+	@override String get lienGroupe => 'Academy WhatsApp invitation link';
 	@override String get enAttente => 'Still waiting';
 	@override String get confirmerNumero => 'Confirm the number';
 	@override String get candidatureManque => 'Application: missing';
@@ -28552,7 +28552,7 @@ class _Traductions$whatsapp$modeles$raisons$en extends Traductions$whatsapp$mode
 	@override String get pasSuspendu => 'Access is not suspended.';
 	@override String get rienNeManque => 'Nothing is missing from the file.';
 	@override String get horsDossier => 'This template starts from the session or the schedule, not from the file.';
-	@override String get registreGroupesAbsent => 'The academy\'s WhatsApp group registry does not exist yet.';
+	@override String get registreGroupesAbsent => 'No academy WhatsApp invitation link is saved in the app yet.';
 	@override String get dejaEnClasse => 'The student already has a class.';
 	@override String get champInconnu => 'Some information is missing to fill in this template.';
 }
@@ -28564,9 +28564,9 @@ class _Traductions$whatsapp$modeles$langues$en extends Traductions$whatsapp$mode
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get fr => 'Français';
+	@override String get fr => 'French';
 	@override String get en => 'English';
-	@override String get ar => 'العربية';
+	@override String get ar => 'Arabic';
 }
 
 // Path: ge.vitrine.file
@@ -52626,7 +52626,7 @@ extension on TraductionsEn {
 			'whatsapp.modeles.oui' => 'Yes, note the contact',
 			'whatsapp.modeles.non' => 'No',
 			'whatsapp.modeles.nePeutPasNoter' => 'Your account cannot note this contact.',
-			'whatsapp.modeles.erreur' => 'The templates could not be read.',
+			'whatsapp.modeles.erreur' => 'The templates could not be read. Try again.',
 			'whatsapp.modeles.vide' => 'No template fits this file today.',
 			'whatsapp.modeles.contactePar' => ({required Object par, required Object le, required Object modele}) => 'Contacted on WhatsApp by ${par}, on ${le} (${modele}).',
 			'whatsapp.modeles.contacteParSansModele' => ({required Object par, required Object le}) => 'Contacted on WhatsApp by ${par}, on ${le}.',
@@ -52644,12 +52644,12 @@ extension on TraductionsEn {
 			'whatsapp.modeles.noms.manqueDossier' => 'Missing from the file',
 			'whatsapp.modeles.noms.classeAttribuee' => 'Class assigned',
 			'whatsapp.modeles.noms.premierCours' => 'First class reminder',
-			'whatsapp.modeles.noms.absence' => 'Absence',
+			'whatsapp.modeles.noms.absence' => 'Absence from a session',
 			'whatsapp.modeles.noms.paiementAttendu' => 'Payment due, before suspension',
 			'whatsapp.modeles.noms.paiementSuspendu' => 'Payment due, access suspended',
 			'whatsapp.modeles.noms.seanceReportee' => 'Session postponed',
 			'whatsapp.modeles.noms.changementHoraire' => 'Schedule change',
-			'whatsapp.modeles.noms.lienGroupe' => 'Link to an academy WhatsApp group',
+			'whatsapp.modeles.noms.lienGroupe' => 'Academy WhatsApp invitation link',
 			'whatsapp.modeles.noms.enAttente' => 'Still waiting',
 			'whatsapp.modeles.noms.confirmerNumero' => 'Confirm the number',
 			'whatsapp.modeles.noms.candidatureManque' => 'Application: missing',
@@ -52671,12 +52671,12 @@ extension on TraductionsEn {
 			'whatsapp.modeles.raisons.pasSuspendu' => 'Access is not suspended.',
 			'whatsapp.modeles.raisons.rienNeManque' => 'Nothing is missing from the file.',
 			'whatsapp.modeles.raisons.horsDossier' => 'This template starts from the session or the schedule, not from the file.',
-			'whatsapp.modeles.raisons.registreGroupesAbsent' => 'The academy\'s WhatsApp group registry does not exist yet.',
+			'whatsapp.modeles.raisons.registreGroupesAbsent' => 'No academy WhatsApp invitation link is saved in the app yet.',
 			'whatsapp.modeles.raisons.dejaEnClasse' => 'The student already has a class.',
 			'whatsapp.modeles.raisons.champInconnu' => 'Some information is missing to fill in this template.',
-			'whatsapp.modeles.langues.fr' => 'Français',
+			'whatsapp.modeles.langues.fr' => 'French',
 			'whatsapp.modeles.langues.en' => 'English',
-			'whatsapp.modeles.langues.ar' => 'العربية',
+			'whatsapp.modeles.langues.ar' => 'Arabic',
 			'ge.vitrine.file.titre' => 'Classes chosen by families',
 			'ge.vitrine.file.intro' => 'Each line is a student whose family chose a class in the showcase. Placing the student in one click puts them in that class; the server refuses if the class can no longer take them.',
 			'ge.vitrine.file.erreur' => 'The list of chosen classes could not be read. Nothing is placed. Try again in a moment.',

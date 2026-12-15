@@ -31540,8 +31540,8 @@ class Traductions$whatsapp$modeles$fr {
 	/// fr: 'Votre compte ne peut pas noter ce contact.'
 	String get nePeutPasNoter => 'Votre compte ne peut pas noter ce contact.';
 
-	/// fr: 'Les modèles n'ont pas pu être lus.'
-	String get erreur => 'Les modèles n\'ont pas pu être lus.';
+	/// fr: 'Les modèles n'ont pas pu être lus. Réessayez.'
+	String get erreur => 'Les modèles n\'ont pas pu être lus. Réessayez.';
 
 	/// fr: 'Aucun modèle ne convient à ce dossier aujourd'hui.'
 	String get vide => 'Aucun modèle ne convient à ce dossier aujourd\'hui.';
@@ -57916,8 +57916,8 @@ class Traductions$whatsapp$modeles$noms$fr {
 	/// fr: 'Rappel du premier cours'
 	String get premierCours => 'Rappel du premier cours';
 
-	/// fr: 'Absence'
-	String get absence => 'Absence';
+	/// fr: 'Absence à une séance'
+	String get absence => 'Absence à une séance';
 
 	/// fr: 'Paiement attendu, avant la suspension'
 	String get paiementAttendu => 'Paiement attendu, avant la suspension';
@@ -57931,8 +57931,8 @@ class Traductions$whatsapp$modeles$noms$fr {
 	/// fr: 'Changement d'horaire'
 	String get changementHoraire => 'Changement d\'horaire';
 
-	/// fr: 'Lien d'un groupe WhatsApp de l'académie'
-	String get lienGroupe => 'Lien d\'un groupe WhatsApp de l\'académie';
+	/// fr: 'Lien d'invitation WhatsApp de l'académie'
+	String get lienGroupe => 'Lien d\'invitation WhatsApp de l\'académie';
 
 	/// fr: 'Toujours en attente'
 	String get enAttente => 'Toujours en attente';
@@ -58006,8 +58006,8 @@ class Traductions$whatsapp$modeles$raisons$fr {
 	/// fr: 'Ce modèle part de la séance ou de l'horaire, pas du dossier.'
 	String get horsDossier => 'Ce modèle part de la séance ou de l\'horaire, pas du dossier.';
 
-	/// fr: 'Le registre des groupes WhatsApp de l'académie n'existe pas encore.'
-	String get registreGroupesAbsent => 'Le registre des groupes WhatsApp de l\'académie n\'existe pas encore.';
+	/// fr: 'Aucun lien d'invitation WhatsApp de l'académie n'est encore enregistré dans l'application.'
+	String get registreGroupesAbsent => 'Aucun lien d\'invitation WhatsApp de l\'académie n\'est encore enregistré dans l\'application.';
 
 	/// fr: 'L'élève a déjà une classe.'
 	String get dejaEnClasse => 'L\'élève a déjà une classe.';
@@ -58027,11 +58027,11 @@ class Traductions$whatsapp$modeles$langues$fr {
 	/// fr: 'Français'
 	String get fr => 'Français';
 
-	/// fr: 'English'
-	String get en => 'English';
+	/// fr: 'Anglais'
+	String get en => 'Anglais';
 
-	/// fr: 'العربية'
-	String get ar => 'العربية';
+	/// fr: 'Arabe'
+	String get ar => 'Arabe';
 }
 
 // Path: ge.vitrine.file
@@ -88762,7 +88762,7 @@ extension on Traductions {
 			'whatsapp.modeles.oui' => 'Oui, noter le contact',
 			'whatsapp.modeles.non' => 'Non',
 			'whatsapp.modeles.nePeutPasNoter' => 'Votre compte ne peut pas noter ce contact.',
-			'whatsapp.modeles.erreur' => 'Les modèles n\'ont pas pu être lus.',
+			'whatsapp.modeles.erreur' => 'Les modèles n\'ont pas pu être lus. Réessayez.',
 			'whatsapp.modeles.vide' => 'Aucun modèle ne convient à ce dossier aujourd\'hui.',
 			'whatsapp.modeles.contactePar' => ({required Object par, required Object le, required Object modele}) => 'Contacté par WhatsApp par ${par}, le ${le} (${modele}).',
 			'whatsapp.modeles.contacteParSansModele' => ({required Object par, required Object le}) => 'Contacté par WhatsApp par ${par}, le ${le}.',
@@ -88780,12 +88780,12 @@ extension on Traductions {
 			'whatsapp.modeles.noms.manqueDossier' => 'Il manque au dossier',
 			'whatsapp.modeles.noms.classeAttribuee' => 'Classe attribuée',
 			'whatsapp.modeles.noms.premierCours' => 'Rappel du premier cours',
-			'whatsapp.modeles.noms.absence' => 'Absence',
+			'whatsapp.modeles.noms.absence' => 'Absence à une séance',
 			'whatsapp.modeles.noms.paiementAttendu' => 'Paiement attendu, avant la suspension',
 			'whatsapp.modeles.noms.paiementSuspendu' => 'Paiement attendu, accès suspendu',
 			'whatsapp.modeles.noms.seanceReportee' => 'Séance reportée',
 			'whatsapp.modeles.noms.changementHoraire' => 'Changement d\'horaire',
-			'whatsapp.modeles.noms.lienGroupe' => 'Lien d\'un groupe WhatsApp de l\'académie',
+			'whatsapp.modeles.noms.lienGroupe' => 'Lien d\'invitation WhatsApp de l\'académie',
 			'whatsapp.modeles.noms.enAttente' => 'Toujours en attente',
 			'whatsapp.modeles.noms.confirmerNumero' => 'Confirmer le numéro',
 			'whatsapp.modeles.noms.candidatureManque' => 'Candidature : il manque',
@@ -88807,12 +88807,12 @@ extension on Traductions {
 			'whatsapp.modeles.raisons.pasSuspendu' => 'L\'accès n\'est pas suspendu.',
 			'whatsapp.modeles.raisons.rienNeManque' => 'Rien ne manque au dossier.',
 			'whatsapp.modeles.raisons.horsDossier' => 'Ce modèle part de la séance ou de l\'horaire, pas du dossier.',
-			'whatsapp.modeles.raisons.registreGroupesAbsent' => 'Le registre des groupes WhatsApp de l\'académie n\'existe pas encore.',
+			'whatsapp.modeles.raisons.registreGroupesAbsent' => 'Aucun lien d\'invitation WhatsApp de l\'académie n\'est encore enregistré dans l\'application.',
 			'whatsapp.modeles.raisons.dejaEnClasse' => 'L\'élève a déjà une classe.',
 			'whatsapp.modeles.raisons.champInconnu' => 'Une information manque pour remplir ce modèle.',
 			'whatsapp.modeles.langues.fr' => 'Français',
-			'whatsapp.modeles.langues.en' => 'English',
-			'whatsapp.modeles.langues.ar' => 'العربية',
+			'whatsapp.modeles.langues.en' => 'Anglais',
+			'whatsapp.modeles.langues.ar' => 'Arabe',
 			'ge.vitrine.file.titre' => 'Classes choisies par les familles',
 			'ge.vitrine.file.intro' => 'Chaque ligne est un élève dont la famille a choisi une classe dans la vitrine. Placer l\'élève d\'un clic le met dans cette classe ; le serveur refuse si la classe ne peut plus le recevoir.',
 			'ge.vitrine.file.erreur' => 'La liste des classes choisies n\'a pas pu être lue. Rien n\'est placé. Réessayez dans un instant.',

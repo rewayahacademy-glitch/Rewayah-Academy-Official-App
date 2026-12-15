@@ -15635,7 +15635,7 @@ class _Traductions$whatsapp$modeles$ar extends Traductions$whatsapp$modeles$fr {
 	@override String get oui => 'نعم، سجِّل التواصل';
 	@override String get non => 'لا';
 	@override String get nePeutPasNoter => 'لا يستطيع حسابك تسجيل هذا التواصل.';
-	@override String get erreur => 'تعذّرت قراءة النماذج.';
+	@override String get erreur => 'تعذّرت قراءة النماذج. أعد المحاولة.';
 	@override String get vide => 'لا نموذج يناسب هذا الملف اليوم.';
 	@override String contactePar({required Object par, required Object le, required Object modele}) => 'تواصل عبر واتساب: ⁨${par}⁩، ⁨${le}⁩ (⁨${modele}⁩).';
 	@override String contacteParSansModele({required Object par, required Object le}) => 'تواصل عبر واتساب: ⁨${par}⁩، ⁨${le}⁩.';
@@ -29685,12 +29685,12 @@ class _Traductions$whatsapp$modeles$noms$ar extends Traductions$whatsapp$modeles
 	@override String get manqueDossier => 'نقص في الملف';
 	@override String get classeAttribuee => 'تخصيص الفصل';
 	@override String get premierCours => 'تذكير بأول حصة';
-	@override String get absence => 'غياب';
+	@override String get absence => 'غياب عن حصة';
 	@override String get paiementAttendu => 'دفع منتظر قبل التعليق';
 	@override String get paiementSuspendu => 'دفع منتظر بعد التعليق';
 	@override String get seanceReportee => 'تأجيل حصة';
 	@override String get changementHoraire => 'تغيير الموعد';
-	@override String get lienGroupe => 'رابط مجموعة واتساب للأكاديمية';
+	@override String get lienGroupe => 'رابط دعوة واتساب للأكاديمية';
 	@override String get enAttente => 'ما زال في الانتظار';
 	@override String get confirmerNumero => 'تأكيد الرقم';
 	@override String get candidatureManque => 'نقص في طلب الترشح';
@@ -29721,7 +29721,7 @@ class _Traductions$whatsapp$modeles$raisons$ar extends Traductions$whatsapp$mode
 	@override String get pasSuspendu => 'الوصول غير معلّق.';
 	@override String get rienNeManque => 'لا ينقص الملف شيء.';
 	@override String get horsDossier => 'يُرسل هذا النموذج من الحصة أو الموعد، لا من الملف.';
-	@override String get registreGroupesAbsent => 'سجلّ مجموعات واتساب للأكاديمية غير موجود بعد.';
+	@override String get registreGroupesAbsent => 'لا يوجد بعدُ رابط دعوة واتساب للأكاديمية محفوظ في التطبيق.';
 	@override String get dejaEnClasse => 'للطالب فصل بالفعل.';
 	@override String get champInconnu => 'تنقص معلومة لملء هذا النموذج.';
 }
@@ -29733,8 +29733,8 @@ class _Traductions$whatsapp$modeles$langues$ar extends Traductions$whatsapp$mode
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get fr => 'Français';
-	@override String get en => 'English';
+	@override String get fr => 'الفرنسية';
+	@override String get en => 'الإنجليزية';
 	@override String get ar => 'العربية';
 }
 
@@ -53878,7 +53878,7 @@ extension on TraductionsAr {
 			'whatsapp.modeles.oui' => 'نعم، سجِّل التواصل',
 			'whatsapp.modeles.non' => 'لا',
 			'whatsapp.modeles.nePeutPasNoter' => 'لا يستطيع حسابك تسجيل هذا التواصل.',
-			'whatsapp.modeles.erreur' => 'تعذّرت قراءة النماذج.',
+			'whatsapp.modeles.erreur' => 'تعذّرت قراءة النماذج. أعد المحاولة.',
 			'whatsapp.modeles.vide' => 'لا نموذج يناسب هذا الملف اليوم.',
 			'whatsapp.modeles.contactePar' => ({required Object par, required Object le, required Object modele}) => 'تواصل عبر واتساب: ⁨${par}⁩، ⁨${le}⁩ (⁨${modele}⁩).',
 			'whatsapp.modeles.contacteParSansModele' => ({required Object par, required Object le}) => 'تواصل عبر واتساب: ⁨${par}⁩، ⁨${le}⁩.',
@@ -53896,12 +53896,12 @@ extension on TraductionsAr {
 			'whatsapp.modeles.noms.manqueDossier' => 'نقص في الملف',
 			'whatsapp.modeles.noms.classeAttribuee' => 'تخصيص الفصل',
 			'whatsapp.modeles.noms.premierCours' => 'تذكير بأول حصة',
-			'whatsapp.modeles.noms.absence' => 'غياب',
+			'whatsapp.modeles.noms.absence' => 'غياب عن حصة',
 			'whatsapp.modeles.noms.paiementAttendu' => 'دفع منتظر قبل التعليق',
 			'whatsapp.modeles.noms.paiementSuspendu' => 'دفع منتظر بعد التعليق',
 			'whatsapp.modeles.noms.seanceReportee' => 'تأجيل حصة',
 			'whatsapp.modeles.noms.changementHoraire' => 'تغيير الموعد',
-			'whatsapp.modeles.noms.lienGroupe' => 'رابط مجموعة واتساب للأكاديمية',
+			'whatsapp.modeles.noms.lienGroupe' => 'رابط دعوة واتساب للأكاديمية',
 			'whatsapp.modeles.noms.enAttente' => 'ما زال في الانتظار',
 			'whatsapp.modeles.noms.confirmerNumero' => 'تأكيد الرقم',
 			'whatsapp.modeles.noms.candidatureManque' => 'نقص في طلب الترشح',
@@ -53923,11 +53923,11 @@ extension on TraductionsAr {
 			'whatsapp.modeles.raisons.pasSuspendu' => 'الوصول غير معلّق.',
 			'whatsapp.modeles.raisons.rienNeManque' => 'لا ينقص الملف شيء.',
 			'whatsapp.modeles.raisons.horsDossier' => 'يُرسل هذا النموذج من الحصة أو الموعد، لا من الملف.',
-			'whatsapp.modeles.raisons.registreGroupesAbsent' => 'سجلّ مجموعات واتساب للأكاديمية غير موجود بعد.',
+			'whatsapp.modeles.raisons.registreGroupesAbsent' => 'لا يوجد بعدُ رابط دعوة واتساب للأكاديمية محفوظ في التطبيق.',
 			'whatsapp.modeles.raisons.dejaEnClasse' => 'للطالب فصل بالفعل.',
 			'whatsapp.modeles.raisons.champInconnu' => 'تنقص معلومة لملء هذا النموذج.',
-			'whatsapp.modeles.langues.fr' => 'Français',
-			'whatsapp.modeles.langues.en' => 'English',
+			'whatsapp.modeles.langues.fr' => 'الفرنسية',
+			'whatsapp.modeles.langues.en' => 'الإنجليزية',
 			'whatsapp.modeles.langues.ar' => 'العربية',
 			'ge.vitrine.file.titre' => 'الصفوف التي اختارتها العائلات',
 			'ge.vitrine.file.intro' => 'كل سطر طالب اختارت عائلته صفًّا في الواجهة. تعيين الطالب بنقرة واحدة يضعه في هذا الصف، ويرفض الخادم إذا لم يعد الصف قادرًا على استقباله.',
