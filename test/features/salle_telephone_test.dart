@@ -658,8 +658,10 @@ void main() {
             // Au repos : la barre, la capsule et « Commandes », rien d'autre
             // hors de la scene.
             await _attendreLeRepos(tester);
-            // Pilote C10 : sur la scene, rien a proteger, la capsule reste.
-            expect(capsule.hitTestable(), findsOneWidget);
+            // SALLE-FIN-ET-ENTREE (directeur, 15/12/2026) : « l'ile [...]
+            // disparait au toucher ou bien apres les 3 secs », sur la scene
+            // aussi (remplace Pilote C10 « la capsule reste »).
+            expect(capsule.hitTestable(), findsNothing);
             expect(_horsDe(tester, <Finder>[capsule, scene, _rangee]), isEmpty);
             // Au toucher : la pilule et « Commandes » au-dessus.
             await _toucher(tester);
@@ -709,8 +711,10 @@ void main() {
               findsNothing,
             );
             await _attendreLeRepos(tester);
-            // Pilote C10 : sur la scene, rien a proteger, la capsule reste.
-            expect(capsule.hitTestable(), findsOneWidget);
+            // SALLE-FIN-ET-ENTREE (directeur, 15/12/2026) : « l'ile [...]
+            // disparait au toucher ou bien apres les 3 secs », sur la scene
+            // aussi (remplace Pilote C10 « la capsule reste »).
+            expect(capsule.hitTestable(), findsNothing);
             expect(
               _horsDe(tester, <Finder>[capsule, scene, ouvrir, _rangee]),
               isEmpty,

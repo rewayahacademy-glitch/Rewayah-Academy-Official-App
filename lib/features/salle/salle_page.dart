@@ -218,7 +218,17 @@ class SallePage extends ConsumerStatefulWidget {
     this.cheminCompteRenduControle = Routes.controleurCompteRendu,
     this.retour,
     this.tutoiement = false,
+    this.verifierAvantEntree = false,
   });
+
+  /// SALLE-FIN-ET-ENTREE (directeur, 15/12/2026 : « elle ouvre brusquement la
+  /// salle, automatiquement. C'est tellement dangereux ») : vrai, la salle
+  /// deja ouverte montre d'abord l'avant-salle (essai de la camera et du
+  /// micro, interrupteurs, cote avant / arriere) et ne se connecte qu'au
+  /// toucher de « Rejoindre la salle ». Jamais d'entree sans ce toucher. La
+  /// route `/salle` le passe toujours ; faux seulement pour les harnais et les
+  /// demonstrations qui entrent d'eux-memes.
+  final bool verifierAvantEntree;
 
   /// Vrai quand l'ecran d'origine tutoie l'eleve (mineur ou Interface
   /// guidee : la regle de l'Accueil de l'eleve), lu dans le billet : les
@@ -1020,8 +1030,26 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // sans pre-vol, sans jeton, sans reconnexion.
       _reprendre();
     } else if (!_enPreparation) {
-      unawaited(_entrer());
+      _proposerEntree();
     }
+  }
+
+  /// SALLE-FIN-ET-ENTREE : l'entree d'une personne qui arrive (jamais une
+  /// reprise de l'appel tenu). Avec [SallePage.verifierAvantEntree],
+  /// l'avant-salle d'abord, salle deja ouverte ; la connexion ne part qu'au
+  /// toucher de « Rejoindre la salle » ([_attenteSalle]). Sans, l'entree
+  /// directe des harnais.
+  void _proposerEntree({bool redessiner = false}) {
+    if (!widget.verifierAvantEntree) {
+      unawaited(_entrer());
+      return;
+    }
+    void poser() {
+      _materielPret = false;
+      _avantSalle = AvantSalle.ouverteMaintenant;
+    }
+
+    redessiner ? setState(poser) : poser();
   }
 
   /// La salle rouverte sur l'appel confie a `controleurSessionProvider`.
@@ -2447,16 +2475,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         // SITUATIONS-GRAVES : la pause relayee se lit dans la Dynamique
         // chrono.
         : seanceSansFiches.copyWith(pause: pause);
-    // SALLE-1E (14) : seul dans la salle apres la fin, la scene porte l'unique
-    // sortie ; la barre ne la redit pas.
+    // SALLE-FIN-ET-ENTREE : apres la fin prevue, la barre garde Quitter ; la
+    // scene redit seulement l'action de fin (cahier, quitter le cours).
     final VueSeance seance = seanceBrute.copyWith(
       // L16 : la capsule du partage du document que l'enseignant regarde.
       partageSupport: enseignant
           ? _partageDe(presentee, classe, peutPresenter: vue.peutPresenter)
           : null,
       apresLaFin: _apresLaFin,
-      sortieSurLaScene:
-          _apresLaFin && vue.dominant == null && vue.autres.isEmpty,
     );
     final VideoSessionProvider moteur = ref.watch(moteurSalleProvider);
     final double? plus = palierSuivant(_zoom);
@@ -3694,10 +3720,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // est offert a toute personne qui arrive en avant-salle (tuteur seul,
     // direction compris) ; il reste sur l'appareil. A l'entree, l'image et le
     // micro ne restent que pour qui parle : le serveur dit le reste.
+    final bool parle =
+        !_sansMicro &&
+        (_suitLesCours(session) || session.role == AppRole.teacher);
+    // SALLE-FIN-ET-ENTREE : salle deja ouverte, l'essai est celui de qui
+    // parlera ; la visite muette n'ouvre ni camera ni micro.
     final bool apercu =
-        entree == null ||
-        (!_sansMicro &&
-            (_suitLesCours(session) || session.role == AppRole.teacher));
+        (entree == null && ouverture != AvantSalle.ouverteMaintenant) || parle;
     return PageShell(
       defilante: false,
       actionsCoquille: false,
@@ -3706,8 +3735,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       child: AvantSalleAncree(
         key: const ValueKey<String>('salle-attente'),
         // Sans heure d'ouverture (entree en cours), la salle est ouverte.
-        ouvertureUtc:
-            ouverture ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+        ouvertureUtc: ouverture ?? AvantSalle.ouverteMaintenant,
         testerMateriel: apercu,
         entree: entree,
         // R-12 : le nom de la Classe, sous le titre de l'avant-salle.
@@ -3767,7 +3795,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         session.role != AppRole.teacher) {
       _enPreparation = false;
       WidgetsBinding.instance.addPostFrameCallback((Duration _) {
-        if (mounted) unawaited(_entrer());
+        if (mounted) _proposerEntree(redessiner: true);
       });
     }
     // PRE-ELV-01 (CL-4.6) : la preparation presque silencieuse de l'eleve.

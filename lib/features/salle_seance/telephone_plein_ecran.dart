@@ -1363,13 +1363,15 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                             ],
                           ),
                         ),
-                      if (sceneDevant)
-                        laCapsule
-                      else
-                        // DYNAMIQUE-CHRONO-1 : la Dynamique chrono a sa rangee,
-                        // au-dessus ; la capsule (au toucher) se pose dessous,
-                        // elle ne la cache plus.
-                        MasqueAvecCommandes(child: laCapsule),
+                      // DYNAMIQUE-CHRONO-1 : la Dynamique chrono a sa rangee,
+                      // au-dessus ; la capsule (au toucher) se pose dessous,
+                      // elle ne la cache plus.
+                      // SALLE-FIN-ET-ENTREE (directeur, 15/12/2026 : « l'ile
+                      // qui affiche l'avatar de l'enseignant [...] doit
+                      // disparaitre au toucher ») : sur la scene aussi, l'ile
+                      // part et revient avec les commandes ; elle ne restait
+                      // que la (video du 15/12, seul apres la fin).
+                      MasqueAvecCommandes(child: laCapsule),
                     ],
                   ),
                 ),
