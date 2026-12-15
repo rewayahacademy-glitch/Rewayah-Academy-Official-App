@@ -18279,7 +18279,7 @@ class _Traductions$compte$doubleVerification$appareil$ar extends Traductions$com
 
 	// Translations
 	@override String get titre => 'هذا الجهاز';
-	@override String memorise({required Object date}) => 'هذا الجهاز محفوظ حتى ${date}: لا يُطلب منك الرمز عليه قبل هذا التاريخ، أما كلمة المرور فتُطلب دائمًا.';
+	@override String memorise({required Object date}) => 'هذا الجهاز محفوظ حتى ⁨${date}⁩: لا يُطلب منك الرمز عليه قبل هذا التاريخ، أما كلمة المرور فتُطلب دائمًا.';
 	@override String get nonMemorise => 'هذا الجهاز غير محفوظ: يُطلب منك الرمز عند كل تسجيل دخول.';
 	@override String get oublier => 'نسيان هذا الجهاز';
 	@override String get illisible => 'تعذّرت قراءة ما يحفظه هذا الجهاز.';
@@ -40741,7 +40741,7 @@ extension on TraductionsAr {
 			'compte.doubleVerification.videPhrase' => 'ثبّت تطبيق مصادقة على هاتفك، ثم عد إلى هنا.',
 			'compte.doubleVerification.activeeTitre' => 'التحقق المزدوج مفعّل',
 			'compte.doubleVerification.appareil.titre' => 'هذا الجهاز',
-			'compte.doubleVerification.appareil.memorise' => ({required Object date}) => 'هذا الجهاز محفوظ حتى ${date}: لا يُطلب منك الرمز عليه قبل هذا التاريخ، أما كلمة المرور فتُطلب دائمًا.',
+			'compte.doubleVerification.appareil.memorise' => ({required Object date}) => 'هذا الجهاز محفوظ حتى ⁨${date}⁩: لا يُطلب منك الرمز عليه قبل هذا التاريخ، أما كلمة المرور فتُطلب دائمًا.',
 			'compte.doubleVerification.appareil.nonMemorise' => 'هذا الجهاز غير محفوظ: يُطلب منك الرمز عند كل تسجيل دخول.',
 			'compte.doubleVerification.appareil.oublier' => 'نسيان هذا الجهاز',
 			'compte.doubleVerification.appareil.illisible' => 'تعذّرت قراءة ما يحفظه هذا الجهاز.',
