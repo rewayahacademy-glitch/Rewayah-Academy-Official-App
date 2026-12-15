@@ -8,7 +8,9 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/admin/whatsapp_direction.dart';
 import 'package:rewayah_academy/core/fiche_partage/fiche_partage.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -27,7 +29,8 @@ import 'fiche_partage_test.dart'
         pireCas,
         prenomLong,
         prenomLongArabe,
-        surchargesPageFiche;
+        surchargesPageFiche,
+        surchargesWhatsappFiche;
 
 /// Une photo fictive (aucune personne reelle : des aplats et deux formes),
 /// pour voir la photo decoupee dans l'arc du logo.
@@ -324,6 +327,43 @@ void main() {
         await stabiliser(tester);
         await capturer(tester, 'story-1-en-classe-${langue.languageCode}');
       });
+    }
+  });
+
+  // WHATSAPP-FICHE (plan WHATSAPP-LIENS §6.3) : le bouton « Envoyer par
+  // WhatsApp » apres les gestes de la feuille A4, a 1440 (ordinateur) et 390
+  // (telephone : partage de l'image et texte seul), en francais et en arabe.
+  // Sortie versionnee : docs/current/captures/E2E/WHATSAPP-FICHE/.
+  group('Captures WHATSAPP-FICHE', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      for (final (String nom, Size taille, SystemeAppareil systeme)
+          in <(String, Size, SystemeAppareil)>[
+            ('whatsapp-1440', const Size(1440, 1100), SystemeAppareil.autre),
+            ('whatsapp-390', const Size(390, 1600), SystemeAppareil.android),
+          ]) {
+        testWidgets('${nom}_${langue.languageCode}', (
+          WidgetTester tester,
+        ) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          fixerVueCapture(tester, taille, 1);
+          await tester.pumpWidget(
+            hoteCapture(
+              const FichePartagePage(eleveId: 'e1'),
+              surcharges: <Override>[
+                ...surchargesPageFiche(),
+                ...surchargesWhatsappFiche(systeme),
+              ],
+            ),
+          );
+          await stabiliser(tester);
+          expect(find.byKey(ClesFichePartage.whatsapp), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await capturer(tester, '$nom-${langue.languageCode}');
+        });
+      }
     }
   });
 }

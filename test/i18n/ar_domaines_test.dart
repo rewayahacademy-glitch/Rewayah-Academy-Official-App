@@ -376,6 +376,13 @@ const Set<String> _motsLatinsAdmis = <String>{
   // toutes les langues.
   'Ra',
   'staff',
+  // WHATSAPP (directeur, 15/12/2026) : la signature des messages s'ecrit
+  // « #RA_STAFF », en capitales, dans toutes les langues.
+  'RA',
+  'STAFF',
+  // WHATSAPP-FICHE (15/12/2026) : la touche du clavier (« Ctrl+V »), ecrite
+  // telle qu'elle est gravee.
+  'Ctrl',
   // FUSEAU-IDENTITE-PRO (12/11/2026) : l'exemple du nom international d'un
   // fuseau (« Asia/Riyadh »), qui se saisit tel quel, en latin.
   'Asia',

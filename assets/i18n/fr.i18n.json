@@ -22480,7 +22480,20 @@
     "actions": {
       "imprimer": "Imprimer",
       "enregistrer": "Enregistrer l'image",
-      "partager": "Partager"
+      "partager": "Partager",
+      "whatsapp": "Envoyer par WhatsApp",
+      "whatsappTexte": "Ouvrir la conversation (texte seul)"
+    },
+    "whatsapp": {
+      "message": "Assalamou alaykum {prenomTuteur}, voici la fiche {dePrenom}.\n#RA_STAFF\nRewayah Academy",
+      "copiee": "Image copiée : collez-la dans la conversation (Ctrl+V), puis envoyez.",
+      "copieEchouee": "L'image n'a pas pu être copiée : utilisez « Enregistrer l'image », puis joignez-la dans la conversation.",
+      "ongletBloque": "WhatsApp ne s'est pas ouvert : le navigateur a bloqué la nouvelle fenêtre. Autorisez les fenêtres pour ce site, puis touchez de nouveau « Envoyer par WhatsApp ».",
+      "choisir": "Choisissez WhatsApp, puis {prenomTuteur}.",
+      "sansFichier": "Ce navigateur ne partage pas d'image : la conversation s'ouvre avec le texte seul ; enregistrez l'image pour la joindre.",
+      "sansNumero": "Aucun numéro WhatsApp n'est connu pour {prenomTuteur} : enregistrez l'image et envoyez-la autrement.",
+      "lecture": "Le numéro WhatsApp n'a pas pu être lu. Réessayez.",
+      "partage": "Le partage n'a pas abouti : utilisez « Ouvrir la conversation (texte seul) », puis joignez l'image enregistrée."
     },
     "fait": {
       "impression": "La fenêtre d'impression du navigateur est ouverte.",

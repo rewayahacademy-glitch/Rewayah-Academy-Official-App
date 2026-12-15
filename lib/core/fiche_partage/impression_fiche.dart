@@ -27,3 +27,20 @@ typedef ImprimerFiche = Future<void> Function(Uint8List png, String titre);
 final Provider<ImprimerFiche?> imprimerFicheProvider = Provider<ImprimerFiche?>(
   (Ref _) => imprimerFicheNatif(),
 );
+
+// WHATSAPP-FICHE (plan WHATSAPP-LIENS §6.3, chemin c, 15/12/2026) : sur
+// ordinateur, « Envoyer par WhatsApp » copie la feuille A4 dans le
+// presse-papiers (`navigator.clipboard.write`, un `ClipboardItem` `image/png`)
+// avant d'ouvrir WhatsApp Web ; l'administrateur la colle (Ctrl+V). Le
+// `Clipboard` de Flutter ne copie que du texte.
+
+/// Copie [png] dans le presse-papiers du navigateur ; rend `true` si la copie
+/// a abouti, `false` sinon (navigateur sans `ClipboardItem`, refus, page non
+/// sure). Ne leve jamais. L'ecriture part AVANT le premier `await` : elle doit
+/// etre appelee dans le geste de la personne, l'image deja peinte.
+typedef CopierImageFiche = Future<bool> Function(Uint8List png);
+
+/// La copie d'image de l'application, ou `null` hors navigateur. Surchargee
+/// par les tests.
+final Provider<CopierImageFiche?> copierImageFicheProvider =
+    Provider<CopierImageFiche?>((Ref _) => copierImageFicheNatif());

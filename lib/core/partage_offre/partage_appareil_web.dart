@@ -94,7 +94,7 @@ class PartageNavigateur implements PortPartageOffre {
     required String nomFichier,
     required String titre,
     required String texte,
-    required Uri lien,
+    required Uri? lien,
   }) async {
     if (niveau == NiveauPartage.aucun) {
       throw const PartageImpossible();
@@ -112,7 +112,7 @@ class PartageNavigateur implements PortPartageOffre {
           // 14/11/2026). Pas de `url` en plus : il doublerait le lien.
           ? _DonneesPartage(
               title: titre,
-              text: texteAvecLien(texte, lien),
+              text: lien == null ? texte : texteAvecLien(texte, lien),
               files: <_Fichier>[
                 _Fichier(
                   <JSAny>[png.toJS].toJS,
@@ -121,7 +121,7 @@ class PartageNavigateur implements PortPartageOffre {
                 ),
               ].toJS,
             )
-          : _DonneesPartage(title: titre, text: texte, url: lien.toString());
+          : _DonneesPartage(title: titre, text: texte, url: lien?.toString());
       // Appele dans le geste de la personne : aucun `await` avant lui.
       final JSAny? promesse = partage.callAsFunction(nav, donnees);
       await (promesse as JSPromise<JSAny?>).toDart;
