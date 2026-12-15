@@ -71,6 +71,8 @@ import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../admin_admissions/ligne_whatsapp_direction.dart'
+    show ecrireSurWhatsapp, entreeEcrireWhatsapp, whatsappDansLesListes;
 import '../admin_regroupements/apercu_vitrine_feuille.dart';
 import 'dossier_creneau.dart';
 import 'feuille_contre_proposer.dart';
@@ -556,6 +558,8 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
         pied: _piedSuite(page.curseurSuivant),
         onVoir: (LigneDemandeCreneau l) => unawaited(_ouvrir(l)),
         onGeste: _geste,
+        // WHATSAPP-LISTES : capacite et reseau lus dans le build.
+        whatsapp: whatsappDansLesListes(ref),
         inconnues: _prisesInconnues,
         onVerifier: (LigneDemandeCreneau l) {
           setState(() => _prisesInconnues.remove(l.id));
@@ -622,6 +626,11 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
         );
       case 'prendre_en_charge':
         await _prendre(l);
+      case 'whatsapp':
+        await ecrireSurWhatsapp(ref, (
+          candidatureId: null,
+          profilId: l.eleveId,
+        ));
       case 'contre_proposer':
         _apresGeste(await ouvrirContreProposer(context, ligne: l));
       case 'fermer_demande':
@@ -840,7 +849,11 @@ class _TableFile extends StatelessWidget {
     required this.onGeste,
     required this.inconnues,
     required this.onVerifier,
+    this.whatsapp = false,
   });
+
+  /// WHATSAPP-LISTES : vrai quand « Ecrire sur WhatsApp » se propose.
+  final bool whatsapp;
 
   final List<LigneDemandeCreneau> lignes;
   final Set<String> inconnues;
@@ -1031,6 +1044,11 @@ class _TableFile extends StatelessWidget {
               icone: AppIcons.creneaux,
               onChoix: () => unawaited(onGeste(l, 'vitrine')),
             ),
+          // WHATSAPP-LISTES : apres les autres entrees, avant « Fermer » ;
+          // seulement pour une demande qui a un eleve (la famille lue au
+          // toucher, jamais a l'affichage).
+          if (whatsapp && l.eleveId.isNotEmpty)
+            entreeEcrireWhatsapp(() => unawaited(onGeste(l, 'whatsapp'))),
           if (l.peut('fermer_demande'))
             EntreeAction(
               libelle: a.fermer,

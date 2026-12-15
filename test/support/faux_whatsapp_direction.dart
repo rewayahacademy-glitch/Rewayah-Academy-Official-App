@@ -6,7 +6,7 @@ import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 /// Une source WhatsApp qui rend toujours [fiche] ; les gestes reussissent.
 class FauxWhatsappDirection implements PortWhatsappDirection {
   /// Cree la source.
-  FauxWhatsappDirection(this.fiche, {this.notifies = 1});
+  FauxWhatsappDirection(this.fiche, {this.notifies = 1, this.erreur});
 
   /// La fiche rendue.
   final FicheWhatsapp fiche;
@@ -14,8 +14,20 @@ class FauxWhatsappDirection implements PortWhatsappDirection {
   /// Le nombre de tuteurs prevenus par « Demander le numero ».
   final int notifies;
 
+  /// WHATSAPP-LISTES : l'erreur levee par la lecture, s'il y en a une.
+  final Exception? erreur;
+
+  /// WHATSAPP-LISTES : les cibles lues, dans l'ordre (une liste affichee ne
+  /// doit en lire aucune).
+  final List<CibleWhatsapp> lectures = <CibleWhatsapp>[];
+
   @override
-  Future<FicheWhatsapp> lire(CibleWhatsapp cible) async => fiche;
+  Future<FicheWhatsapp> lire(CibleWhatsapp cible) async {
+    lectures.add(cible);
+    final Exception? e = erreur;
+    if (e != null) throw e;
+    return fiche;
+  }
 
   @override
   Future<ReponseGeste> demander(
