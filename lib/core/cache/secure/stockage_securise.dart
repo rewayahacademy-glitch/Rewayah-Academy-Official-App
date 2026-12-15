@@ -120,12 +120,20 @@ final Provider<StockageSecurise> stockageSecuriseProvider =
 // reprend cette session `aal2` au lieu de redemander le code. Rien ici ne
 // donne un droit : le serveur ne monte jamais un jeton en `aal2` sans code, et
 // la session reprise est celle qu'un code a deja ouverte. Le mot de passe (ou
-// le lien) reste exige a chaque connexion.
+// le lien) est demande par l'APPLICATION a chaque connexion ; le serveur, lui,
+// accepte le jeton range seul.
 //
-// Le rangement passe par le coffre du systeme (`flutter_secure_storage`), le
-// meme que les jetons d'appareil (`StockageSecurise`), jamais par des
-// preferences en clair. Une entree par compte : un compte n'utilise jamais le
-// rangement d'un autre.
+// Le rangement passe par `flutter_secure_storage`, le meme que les jetons
+// d'appareil (`StockageSecurise`). Une entree par compte : un compte n'utilise
+// jamais le rangement d'un autre. LIMITE (relecture de securite, 15/12/2026) :
+// sur le web, ce coffre chiffre dans `localStorage` avec une cle rangee a cote ;
+// pendant 30 jours, quelqu'un devant ce navigateur (outils de developpement) ou
+// un script injecte sur le domaine peut lire une session `aal2` de la
+// direction, meme apres sa sortie. Equivaut a « ne jamais se deconnecter » :
+// a ne cocher que sur un poste personnel. Les 30 jours ne sont verifies que
+// par l'application ; cote serveur, le jeton vit tant qu'aucune duree de
+// session n'est reglee dans Supabase Auth (Sessions). Un changement de mot de
+// passe ou la suppression du facteur TOTP le coupent.
 
 /// Combien de temps un appareil reste memorise apres le code.
 ///
