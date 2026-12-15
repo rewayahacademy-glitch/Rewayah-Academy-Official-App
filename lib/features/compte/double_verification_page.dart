@@ -35,7 +35,6 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../mfa_controleur/flux_mfa.dart';
-import '../mfa_controleur/port_appareil.dart';
 import '../mfa_controleur/port_mfa.dart';
 
 /// La situation du second facteur du compte, relue a chaque ouverture.

@@ -22,7 +22,6 @@ import '../../core/widgets/case_a_cocher.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/texte_protege.dart';
-import 'port_appareil.dart';
 import 'port_mfa.dart';
 
 /// Ce que l'ecran montre. Cinq etats, et jamais un autre : chargement,

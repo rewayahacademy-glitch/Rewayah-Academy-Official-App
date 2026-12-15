@@ -19,7 +19,6 @@ import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/features/mfa_controleur/flux_mfa.dart';
 import 'package:rewayah_academy/features/mfa_controleur/mfa_controleur_page.dart';
-import 'package:rewayah_academy/features/mfa_controleur/port_appareil.dart';
 import 'package:rewayah_academy/features/mfa_controleur/port_mfa.dart';
 
 import '../../capture/outil_capture.dart';

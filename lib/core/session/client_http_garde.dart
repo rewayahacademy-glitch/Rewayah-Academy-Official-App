@@ -84,7 +84,7 @@ class ClientHttpGarde extends http.BaseClient {
 /// /auth/v1/logout`), sans moyen public de ne faire que la premiere moitie.
 /// Le jeton retenu ici fait taire cette seule demande, une fois : la session
 /// `aal2` reste valable cote serveur, et son jeton de rafraichissement est
-/// range dans le coffre (`appareil_memorise.dart`). Toute autre sortie, et
+/// range dans le coffre (`stockage_securise.dart`, `MemoireAppareil`). Toute autre sortie, et
 /// toute autre requete, part telle quelle.
 final Set<String> _revocationsRetenues = <String>{};
 

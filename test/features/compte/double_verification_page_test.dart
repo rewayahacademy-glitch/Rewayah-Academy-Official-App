@@ -10,7 +10,6 @@ import 'package:rewayah_academy/core/i18n/dates_appareil.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/features/compte/double_verification_page.dart';
 import 'package:rewayah_academy/features/mfa_controleur/flux_mfa.dart';
-import 'package:rewayah_academy/features/mfa_controleur/port_appareil.dart';
 import 'package:rewayah_academy/features/mfa_controleur/port_mfa.dart';
 
 import '../../capture/outil_capture.dart';

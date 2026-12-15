@@ -8,10 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:rewayah_academy/core/auth/service_auth.dart';
-import 'package:rewayah_academy/core/session/appareil_memorise.dart';
+import 'package:rewayah_academy/core/cache/secure/stockage_securise.dart';
 import 'package:rewayah_academy/core/session/client_http_garde.dart';
-import 'package:rewayah_academy/features/mfa_controleur/port_appareil.dart';
-import 'package:rewayah_academy/features/mfa_controleur/port_appareil_supabase.dart';
+import 'package:rewayah_academy/features/mfa_controleur/port_mfa.dart';
+import 'package:rewayah_academy/features/mfa_controleur/port_mfa_supabase.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const String _url = 'https://essai.supabase.co';

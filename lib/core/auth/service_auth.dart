@@ -4,9 +4,10 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../cache/secure/stockage_securise.dart'
+    show AppareilMemorise, MemoireAppareil, memoireAppareilProvider;
 import '../i18n/strings.g.dart';
 import '../observabilite/journal_dev.dart';
-import '../session/appareil_memorise.dart';
 import '../session/claims_jwt.dart';
 import '../session/client_http_garde.dart' show retenirRevocation;
 import 'adresse_retour.dart';
