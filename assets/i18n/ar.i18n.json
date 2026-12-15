@@ -20553,7 +20553,7 @@
       "oui": "نعم، سجِّل التواصل",
       "non": "لا",
       "nePeutPasNoter": "لا يستطيع حسابك تسجيل هذا التواصل.",
-      "erreur": "تعذّرت قراءة النماذج.",
+      "erreur": "تعذّرت قراءة النماذج. أعد المحاولة.",
       "vide": "لا نموذج يناسب هذا الملف اليوم.",
       "contactePar": "تواصل عبر واتساب: ⁨{par}⁩، ⁨{le}⁩ (⁨{modele}⁩).",
       "contacteParSansModele": "تواصل عبر واتساب: ⁨{par}⁩، ⁨{le}⁩.",
@@ -20572,12 +20572,12 @@
         "manqueDossier": "نقص في الملف",
         "classeAttribuee": "تخصيص الفصل",
         "premierCours": "تذكير بأول حصة",
-        "absence": "غياب",
+        "absence": "غياب عن حصة",
         "paiementAttendu": "دفع منتظر قبل التعليق",
         "paiementSuspendu": "دفع منتظر بعد التعليق",
         "seanceReportee": "تأجيل حصة",
         "changementHoraire": "تغيير الموعد",
-        "lienGroupe": "رابط مجموعة واتساب للأكاديمية",
+        "lienGroupe": "رابط دعوة واتساب للأكاديمية",
         "enAttente": "ما زال في الانتظار",
         "confirmerNumero": "تأكيد الرقم",
         "candidatureManque": "نقص في طلب الترشح",
@@ -20601,13 +20601,13 @@
         "pasSuspendu": "الوصول غير معلّق.",
         "rienNeManque": "لا ينقص الملف شيء.",
         "horsDossier": "يُرسل هذا النموذج من الحصة أو الموعد، لا من الملف.",
-        "registreGroupesAbsent": "سجلّ مجموعات واتساب للأكاديمية غير موجود بعد.",
+        "registreGroupesAbsent": "لا يوجد بعدُ رابط دعوة واتساب للأكاديمية محفوظ في التطبيق.",
         "dejaEnClasse": "للطالب فصل بالفعل.",
         "champInconnu": "تنقص معلومة لملء هذا النموذج."
       },
       "langues": {
-        "fr": "Français",
-        "en": "English",
+        "fr": "الفرنسية",
+        "en": "الإنجليزية",
         "ar": "العربية"
       }
     }

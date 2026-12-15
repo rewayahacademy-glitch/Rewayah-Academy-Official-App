@@ -19478,7 +19478,7 @@
       "oui": "Oui, noter le contact",
       "non": "Non",
       "nePeutPasNoter": "Votre compte ne peut pas noter ce contact.",
-      "erreur": "Les modèles n'ont pas pu être lus.",
+      "erreur": "Les modèles n'ont pas pu être lus. Réessayez.",
       "vide": "Aucun modèle ne convient à ce dossier aujourd'hui.",
       "contactePar": "Contacté par WhatsApp par {par}, le {le} ({modele}).",
       "contacteParSansModele": "Contacté par WhatsApp par {par}, le {le}.",
@@ -19497,12 +19497,12 @@
         "manqueDossier": "Il manque au dossier",
         "classeAttribuee": "Classe attribuée",
         "premierCours": "Rappel du premier cours",
-        "absence": "Absence",
+        "absence": "Absence à une séance",
         "paiementAttendu": "Paiement attendu, avant la suspension",
         "paiementSuspendu": "Paiement attendu, accès suspendu",
         "seanceReportee": "Séance reportée",
         "changementHoraire": "Changement d'horaire",
-        "lienGroupe": "Lien d'un groupe WhatsApp de l'académie",
+        "lienGroupe": "Lien d'invitation WhatsApp de l'académie",
         "enAttente": "Toujours en attente",
         "confirmerNumero": "Confirmer le numéro",
         "candidatureManque": "Candidature : il manque",
@@ -19526,14 +19526,14 @@
         "pasSuspendu": "L'accès n'est pas suspendu.",
         "rienNeManque": "Rien ne manque au dossier.",
         "horsDossier": "Ce modèle part de la séance ou de l'horaire, pas du dossier.",
-        "registreGroupesAbsent": "Le registre des groupes WhatsApp de l'académie n'existe pas encore.",
+        "registreGroupesAbsent": "Aucun lien d'invitation WhatsApp de l'académie n'est encore enregistré dans l'application.",
         "dejaEnClasse": "L'élève a déjà une classe.",
         "champInconnu": "Une information manque pour remplir ce modèle."
       },
       "langues": {
         "fr": "Français",
-        "en": "English",
-        "ar": "العربية"
+        "en": "Anglais",
+        "ar": "Arabe"
       }
     }
   },

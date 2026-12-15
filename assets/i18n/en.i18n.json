@@ -19490,7 +19490,7 @@
       "oui": "Yes, note the contact",
       "non": "No",
       "nePeutPasNoter": "Your account cannot note this contact.",
-      "erreur": "The templates could not be read.",
+      "erreur": "The templates could not be read. Try again.",
       "vide": "No template fits this file today.",
       "contactePar": "Contacted on WhatsApp by {par}, on {le} ({modele}).",
       "contacteParSansModele": "Contacted on WhatsApp by {par}, on {le}.",
@@ -19509,12 +19509,12 @@
         "manqueDossier": "Missing from the file",
         "classeAttribuee": "Class assigned",
         "premierCours": "First class reminder",
-        "absence": "Absence",
+        "absence": "Absence from a session",
         "paiementAttendu": "Payment due, before suspension",
         "paiementSuspendu": "Payment due, access suspended",
         "seanceReportee": "Session postponed",
         "changementHoraire": "Schedule change",
-        "lienGroupe": "Link to an academy WhatsApp group",
+        "lienGroupe": "Academy WhatsApp invitation link",
         "enAttente": "Still waiting",
         "confirmerNumero": "Confirm the number",
         "candidatureManque": "Application: missing",
@@ -19538,14 +19538,14 @@
         "pasSuspendu": "Access is not suspended.",
         "rienNeManque": "Nothing is missing from the file.",
         "horsDossier": "This template starts from the session or the schedule, not from the file.",
-        "registreGroupesAbsent": "The academy's WhatsApp group registry does not exist yet.",
+        "registreGroupesAbsent": "No academy WhatsApp invitation link is saved in the app yet.",
         "dejaEnClasse": "The student already has a class.",
         "champInconnu": "Some information is missing to fill in this template."
       },
       "langues": {
-        "fr": "Français",
+        "fr": "French",
         "en": "English",
-        "ar": "العربية"
+        "ar": "Arabic"
       }
     }
   },

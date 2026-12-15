@@ -215,7 +215,7 @@ void main() {
         phrase,
         startsWith('Contacté par WhatsApp par \u2068Salma B.\u2069, le '),
       );
-      expect(phrase, endsWith('(Absence).'));
+      expect(phrase, endsWith('(Absence à une séance).'));
     });
 
     testWidgets('sans eleve : rien de nouveau', (tester) async {
@@ -267,7 +267,7 @@ void main() {
       expect(find.text('Pas encore de classe.'), findsOneWidget);
       expect(
         find.text(
-          "Le registre des groupes WhatsApp de l'académie n'existe pas encore.",
+          "Aucun lien d'invitation WhatsApp de l'académie n'est encore enregistré dans l'application.",
         ),
         findsOneWidget,
       );
@@ -311,7 +311,7 @@ void main() {
 
     testWidgets('changer de langue relit les modeles', (tester) async {
       final r = await monter(tester);
-      await tester.tap(find.text('العربية'));
+      await tester.tap(find.text('Arabe'));
       await tester.pumpAndSettle();
       expect(r.port.langues.last, 'ar');
       expect(
