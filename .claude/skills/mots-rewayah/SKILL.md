@@ -32,7 +32,7 @@ Sources : les décisions du directeur (annexe 10 du dossier maître, spécificat
 | Séance toujours en direct | cours en cours, temps négatif |
 | Rejoindre | entrer, se connecter au cours |
 | S’inscrire (bouton court de l’en-tête du site public, sous 1100 px ; « Commencer mon inscription » au-delà) | s’enregistrer, créer un compte |
-| Sayyid, Sayyida (en salle) ; dans les messages WhatsApp de l'académie, titre de l'enseignant : le mot de l'application (clé sayyid / sayyida), en attente de la décision du directeur du 15/12 sur Sayda / Sayyida | Ustaz, Monsieur, Madame ; cheikh, « الشيخ », « الأستاذة » |
+| Sayyid, Sayyida (en salle) ; dans les messages WhatsApp de l'académie, titre de l'enseignant : le mot publié de l'application, par les clés i18n existantes sayyid / sayyida (Sayyid / Sayyida, « السيد / السيدة »), jamais écrit en dur (directeur, 15/12/2026) | Ustaz, Monsieur, Madame ; cheikh, « الشيخ », « الأستاذة » |
 | Travail à préparer, Avant le prochain cours | devoirs, homework |
 | la direction, l'administration | admin |
 | Votre parent observe le cours (à l'enfant concerné seulement) | Ton tuteur regarde le cours |

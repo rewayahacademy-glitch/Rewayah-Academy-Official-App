@@ -48,10 +48,12 @@ Reçues par le coordinateur le 15/12/2026 ; elles prévalent sur toute propositi
    français, « Assalamu alaykum {prenomTuteur}, » en anglais, « السلام عليكم ورحمة الله وبركاته {prenomTuteur}، » en
    arabe (le prénom aussi pour les familles). Jamais « Bonjour » ni « Hello ». Écrit dans `mots-rewayah` §1.
 2. **Signature.** Chaque modèle finit par deux lignes : « #RA_STAFF » puis, dessous, « Rewayah Academy ». Q4 est close.
-3. **Titre de l'enseignant : EN ATTENTE.** Aucun « Sayyid », « Sayyida » ni « Sayda » écrit en dur dans un modèle : le
+3. **Titre de l'enseignant (tranché le 15/12/2026).** Aucun « Sayyid », « Sayyida » ni « Sayda » écrit en dur dans un modèle : le
    champ `{titre}` est rempli par le mot de l'application (clés i18n `sayyid` / `sayyida` de
    `tc.groupe.enseignant`), le mot restant ainsi à un seul endroit ; genre inconnu : vide, le prénom seul. Jamais
-   « cheikh », « الشيخ » ni « الأستاذة ». Le directeur doit encore trancher « Sayda » ou « Sayyida ».
+   « cheikh », « الشيخ » ni « الأستاذة ». Le directeur a tranché le 15/12 : le mot publié de l'application, par les clés
+   existantes `sayyid` / `sayyida` (Sayyid / Sayyida, « السيد / السيدة »). Le directeur a aussi confirmé les textes des
+   modèles le 15/12, avec l'ouverture, la signature et le titre ci-dessus.
 4. **Pas de groupe WhatsApp par classe.** L'académie a des groupes de familles, d'enseignants, de l'équipe, etc. Le
    modèle 9 devient « Lien d'un groupe WhatsApp de l'académie » (`{nomGroupe}`, `{lien}`), avec la phrase qui dit que
    les membres voient les numéros les uns des autres. La partie 3 devient le registre des groupes de l'académie (§5) ;
@@ -539,7 +541,7 @@ attendent le directeur, et aucun code ne les emploie avant.
 | `{mois}` | Le mois de la facture non financée | décembre |
 | `{manque}` | Ce qui manque, en mots (`relance_manques_eleve`, ou la candidature) | sa photo et la fiche d'inscription à terminer |
 | `{lien}` | Le lien d'invitation du groupe de la classe (partie 3) | https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv |
-| `{titre}` | Modèles 12 à 16 : le mot de l'application pour le titre (clés i18n `sayyid` / `sayyida` de `tc.groupe.enseignant`, dans la langue du message) ; vide si le genre est inconnu ; jamais écrit en dur (décision 3, en attente : « Sayda » ou « Sayyida ») | (mot de l'application) |
+| `{titre}` | Modèles 12 à 16 : le mot de l'application pour le titre (clés i18n `sayyid` / `sayyida` de `tc.groupe.enseignant`, dans la langue du message) ; vide si le genre est inconnu ; jamais écrit en dur (décision 3, tranchée le 15/12) | (mot de l'application) |
 | `{nomGroupe}` | Le nom d'un groupe WhatsApp de l'académie (registre du §5) | Parents des classes d'enfants |
 
 **Crochets** : `[A / B]` donne la forme A pour le tuteur et la forme B pour l'élève adulte ; le serveur garde l'une
@@ -734,7 +736,7 @@ les mots de l'application ; deux dernières lignes : « #RA_STAFF » puis « Rew
 
 ### 8.3 Candidats et enseignants
 
-`{prenomTuteur}` est ici le prénom du candidat ou de l'enseignant ; `{titre}` est le mot de l'application (clé i18n `sayyid` / `sayyida`), vide quand le genre est inconnu ; jamais écrit en dur (décision 3 du 15/12, en attente). Mots du candidat : « Votre candidature » (طلب
+`{prenomTuteur}` est ici le prénom du candidat ou de l'enseignant ; `{titre}` est le mot de l'application (clé i18n `sayyid` / `sayyida`), vide quand le genre est inconnu ; jamais écrit en dur (décision 3 du 15/12). Mots du candidat : « Votre candidature » (طلب
 ترشحك), « Faisons connaissance » (لنتعارف), « Bienvenue dans l'équipe » (مرحبًا بك في الفريق), jamais un nom de salle.
 
 **12. Candidature : il manque**
