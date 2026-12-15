@@ -1,11 +1,13 @@
 /// MFA-DIRECTION (garde-cap G12, pilote, 03/11/2026) : Compte > Securite de
 /// la direction (`/compte/securite`).
 ///
-/// La direction active une fois la double verification (TOTP) : QR, cle,
-/// premier code, par le flux du controleur ([FluxMfa], `port_mfa`). Ensuite,
-/// le code est demande au moment d'un geste qui l'exige
-/// ([demanderDoubleVerification]), jamais a l'entree : la direction n'est pas
-/// bloquee a la connexion (`mfaRequise` reste au seul controleur).
+/// MFA-ADMIN (directeur, 15/12/2026) : la direction passe desormais la
+/// seconde etape A CHAQUE CONNEXION, sur la page du controleur
+/// (`MfaControleurPage`, capacite `mfaRequise`), qui enrole le premier facteur.
+/// Cette page ne sert plus qu'a voir que la double verification est activee ;
+/// son enrolement reste pour un compte qui y arriverait sans facteur. Le code
+/// des gestes sensibles ([demanderDoubleVerification]) est alors deja donne :
+/// le jeton est en `aal2`.
 ///
 /// Le niveau `aal2` est pose par le serveur d'authentification ; rien ici ne
 /// l'accorde. Etats : chargement, activee, a activer (enrolement), erreur,

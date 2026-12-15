@@ -1,6 +1,8 @@
 // L1-10 : l'ecran de seconde etape du controleur, aux cinq etats (chargement,
 // contenu en enrolement et en verification, vide, erreur, hors ligne), en
 // francais et en arabe (RTL), a 390 et a 1440, clair et sombre.
+// MFA-ADMIN (15/12/2026) : la meme page, avec les mots de la direction, pour
+// un compte qui porte la capacite `peutActiverDoubleVerification`.
 
 import 'dart:async';
 
@@ -10,8 +12,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:rewayah_academy/core/auth/service_auth.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/features/mfa_controleur/mfa_controleur_page.dart';
 import 'package:rewayah_academy/features/mfa_controleur/port_mfa.dart';
 
@@ -64,6 +69,16 @@ class _PortFaux implements PortMfa {
   }
 }
 
+/// Le controleur en aal1 (donnees fictives) : la session par defaut.
+const SessionState _controleur = SessionState(
+  resolue: true,
+  profileId: 'controleur-essai',
+  role: AppRole.controller,
+  accountStatus: AccountStatus.active,
+  lectureProfil: LectureProfil.presente,
+  mfaRequise: true,
+);
+
 Future<void> _monter(
   WidgetTester tester,
   _PortFaux port, {
@@ -71,6 +86,7 @@ Future<void> _monter(
   Size taille = const Size(390, 844),
   bool ar = false,
   bool sombre = false,
+  SessionState? session,
 }) async {
   await tester.runAsync(
     () => LocaleSettings.setLocale(ar ? AppLocale.ar : AppLocale.fr),
@@ -88,6 +104,9 @@ Future<void> _monter(
         portMfaProvider.overrideWithValue(port),
         serviceAuthProvider.overrideWithValue(auth ?? FauxServiceAuth()),
         baseLocaleEnMemoire(),
+        sourceSessionProvider.overrideWithValue(
+          FausseSourceSession(session ?? _controleur),
+        ),
       ],
       routes: <RouteBase>[
         GoRoute(
@@ -217,6 +236,9 @@ void main() {
           portMfaProvider.overrideWithValue(port),
           serviceAuthProvider.overrideWithValue(FauxServiceAuth()),
           baseLocaleEnMemoire(),
+          sourceSessionProvider.overrideWithValue(
+            FausseSourceSession(_controleur),
+          ),
         ],
         routes: <RouteBase>[
           GoRoute(
@@ -333,5 +355,119 @@ void main() {
       await tester.pumpAndSettle();
       expect(auth.deconnexions, 1);
     });
+  });
+
+  // MFA-ADMIN : la direction en aal1 (donnees fictives).
+  const SessionState direction = SessionState(
+    resolue: true,
+    profileId: 'direction-essai',
+    role: AppRole.admin,
+    accountStatus: AccountStatus.active,
+    lectureProfil: LectureProfil.presente,
+    mfaRequise: true,
+  );
+
+  group('direction (MFA-ADMIN)', () {
+    testWidgets(
+      'enrolement : les mots de la direction, jamais « controleur »',
+      (WidgetTester tester) async {
+        await _monter(tester, _PortFaux(), session: direction);
+        final m = t.controleur.mfa;
+        expect(find.text(m.direction.titreEnrolement), findsOneWidget);
+        expect(find.text(m.direction.introEnrolement), findsOneWidget);
+        expect(find.text(m.titreEnrolement), findsNothing);
+        expect(find.byType(QrImageView), findsOneWidget);
+        expect(find.text(m.seDeconnecter), findsOneWidget);
+        _proprete(tester);
+      },
+    );
+
+    testWidgets('verification : le code de cette connexion', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        _PortFaux(situationRendue: const MfaAVerifier('f-1')),
+        session: direction,
+      );
+      final m = t.controleur.mfa;
+      expect(find.text(m.titreVerification), findsOneWidget);
+      expect(find.text(m.confirmer), findsOneWidget);
+      expect(find.text(m.seDeconnecter), findsOneWidget);
+      _proprete(tester);
+    });
+
+    testWidgets('vide : la phrase de la direction', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, _PortFaux(), session: direction);
+      await tester.ensureVisible(
+        find.byKey(MfaControleurPage.sansApplicationKey),
+      );
+      await tester.tap(find.byKey(MfaControleurPage.sansApplicationKey));
+      await tester.pumpAndSettle();
+      expect(find.text(t.compte.doubleVerification.videPhrase), findsOneWidget);
+      expect(find.text(t.controleur.mfa.videPhrase), findsNothing);
+      expect(find.text(t.controleur.mfa.seDeconnecter), findsOneWidget);
+    });
+
+    testWidgets('se deconnecter : personne n est enferme', (
+      WidgetTester tester,
+    ) async {
+      final FauxServiceAuth auth = FauxServiceAuth();
+      await _monter(
+        tester,
+        _PortFaux(situationRendue: const MfaAVerifier('f-1')),
+        auth: auth,
+        session: direction,
+      );
+      await tester.ensureVisible(find.text(t.controleur.mfa.seDeconnecter));
+      await tester.tap(find.text(t.controleur.mfa.seDeconnecter));
+      await tester.pumpAndSettle();
+      expect(auth.deconnexions, 1);
+    });
+  });
+
+  // R3 : `CAPTURE_DIR=docs/current/captures/E2E/MFA-ADMIN`, sinon saute.
+  group('Capture : MFA-ADMIN', skip: sautSansCapture, () {
+    setUp(masquerRubanDebug);
+    for (final (String langue, bool ar) in <(String, bool)>[
+      ('fr', false),
+      ('ar', true),
+    ]) {
+      for (final int largeur in <int>[390, 1440]) {
+        final Size taille = Size(
+          largeur.toDouble(),
+          largeur == 390 ? 844 : 900,
+        );
+        testWidgets('direction enrolement $langue $largeur', (
+          WidgetTester tester,
+        ) async {
+          await _monter(
+            tester,
+            _PortFaux(),
+            session: direction,
+            ar: ar,
+            taille: taille,
+          );
+          await capturerVue(tester, 'mfa_admin_enrolement_${langue}_$largeur');
+        });
+        testWidgets('direction verification $langue $largeur', (
+          WidgetTester tester,
+        ) async {
+          await _monter(
+            tester,
+            _PortFaux(situationRendue: const MfaAVerifier('f-1')),
+            session: direction,
+            ar: ar,
+            taille: taille,
+          );
+          await capturerVue(
+            tester,
+            'mfa_admin_verification_${langue}_$largeur',
+          );
+        });
+      }
+    }
   });
 }

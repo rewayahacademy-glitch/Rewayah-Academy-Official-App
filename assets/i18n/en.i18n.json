@@ -10144,15 +10144,15 @@
     "version": "Version {version} ({build})",
     "versionSeule": "Version {version}",
     "doubleVerification": {
-      "rubriqueDetail": "Double verification for the management's sensitive actions",
+      "rubriqueDetail": "Double verification of every management sign-in",
       "saisirCode": "Enter my verification code",
       "titre": "Security",
-      "sousTitre": "Double verification protects the management's sensitive actions: deleting or restoring an account, processing a deletion request, publishing the commercial policy, importing forms, inviting an accountant.",
+      "sousTitre": "Double verification protects every management sign-in: a stolen password is not enough to open this account.",
       "titreEnrolement": "Turn on double verification",
-      "introEnrolement": "A stolen sign-in link must not be enough to delete an account. Add a second step with an authentication app on your phone. You only do it once; the code is then asked for at the time of a sensitive action.",
+      "introEnrolement": "A stolen password must not be enough to open this account. Add a second step with an authentication app on your phone. The code will then be asked for at every sign-in.",
       "videPhrase": "Install one on your phone, for example Google Authenticator, Microsoft Authenticator or Aegis, then come back here.",
       "activeeTitre": "Double verification is on",
-      "activeePhrase": "The code from your authentication app will be asked for at the time of a sensitive action, once per sign-in.",
+      "activeePhrase": "The code from your authentication app is asked for at every sign-in.",
       "feuille": {
         "titre": "Verification code",
         "intro": "This action requires double verification. Open your authentication app and enter the six-digit code shown for this account.",
@@ -11977,7 +11977,11 @@
       "videPhrase": "Install one on your phone, for example Google Authenticator, Microsoft Authenticator or Aegis, then come back here. For help, write to the academy's administration.",
       "videRetour": "I installed the app",
       "seDeconnecter": "Sign out",
-      "chargement": "Checking your account"
+      "chargement": "Checking your account",
+      "direction": {
+        "titreEnrolement": "Protect your management account",
+        "introEnrolement": "This account opens everything: families, classes, payments. A stolen password must not be enough: add a second step with an authenticator app. The code will then be asked for at every sign-in."
+      }
     },
     "historique": {
       "titre": "History",

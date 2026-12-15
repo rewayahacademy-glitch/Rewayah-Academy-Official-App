@@ -141,11 +141,14 @@ class SourceSessionSupabase implements SourceSession {
       resolue: true,
       profileId: profileId,
       role: role,
-      // Le serveur refuse (42501) tout appel du controleur en `aal1` : l'ecran
-      // d'enrolement ou de verification est la seule porte ouverte. Faux pour
-      // les autres comptes, et pour une session d'observation d'agent.
-      mfaRequise:
-          role == AppRole.controller && claims.niveauAssurance != 'aal2',
+      // Le serveur refuse (42501) tout appel du controleur ou de la direction
+      // en `aal1` (MFA-ADMIN) : l'ecran d'enrolement ou de verification est la
+      // seule porte ouverte. Faux pour les autres comptes ; une session
+      // d'observation d'agent a sa propre source.
+      mfaRequise: secondeEtapeExigee(
+        role: role,
+        niveauAssurance: claims.niveauAssurance,
+      ),
       doubleVerificationFaite: claims.niveauAssurance == 'aal2',
       householdId: claims.householdId,
       accountStatus: profil.statut,

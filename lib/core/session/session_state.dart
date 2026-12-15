@@ -65,6 +65,23 @@ enum LectureProfil {
   injoignable,
 }
 
+/// Vrai quand une session humaine de ce [role] doit encore passer la seconde
+/// etape (TOTP) avant toute navigation : le controleur (L1-10, 17/10/2026) et
+/// la direction (MFA-ADMIN, directeur, 15/12/2026 : « je veux activer le 2FA
+/// pour l'admin pour toute connexion […] seulement pour les admins »), tant
+/// que le jeton n'est pas en `aal2`. Jamais un autre role. Le serveur tient la
+/// meme regle (`app_role()` et `agent_pre_request()`, migration
+/// `20261215200000`) : cette porte n'est que l'ecran qui va avec.
+///
+/// Une session d'observation d'agent ne passe pas par ici
+/// (`SourceSessionAgent`) : elle n'a pas de seconde etape.
+bool secondeEtapeExigee({
+  required AppRole? role,
+  required String? niveauAssurance,
+}) =>
+    (role == AppRole.controller || role == AppRole.admin) &&
+    niveauAssurance != 'aal2';
+
 /// L'etat de session dont depend toute la navigation.
 ///
 /// Le role vient du JWT, jamais du client. Le statut de compte vient d'une
@@ -141,7 +158,8 @@ class SessionState {
 
   /// Capacite « seconde etape requise » : le compte doit encore enroler ou
   /// verifier un facteur TOTP avant de naviguer (jeton `aal1` pour un compte
-  /// que le serveur exige en `aal2`, L1-10). Calculee a la lecture du jeton,
+  /// que le serveur exige en `aal2` : le controleur, L1-10, et la direction,
+  /// MFA-ADMIN). Calculee a la lecture du jeton par [secondeEtapeExigee],
   /// faux par defaut. Un widget lit cette capacite, jamais le role.
   final bool mfaRequise;
 
@@ -150,10 +168,11 @@ class SessionState {
   /// jeton, jamais devine ; le serveur re-verifie (`app_aal()`).
   final bool doubleVerificationFaite;
 
-  /// Capacite « activer la double verification depuis Compte > Securite » :
-  /// la direction (MFA-DIRECTION). Le controleur la fait a l'entree
-  /// ([mfaRequise]) ; les autres comptes n'en ont pas l'usage. Un widget lit
-  /// cette capacite, jamais le role.
+  /// Capacite « double verification de la direction » (MFA-DIRECTION, puis
+  /// MFA-ADMIN du 15/12/2026) : Compte > Securite, et les mots de la direction
+  /// sur la seconde etape de connexion. Comme le controleur, la direction la
+  /// fait a l'entree ([mfaRequise]) ; les autres comptes n'en ont pas l'usage.
+  /// Un widget lit cette capacite, jamais le role.
   bool get peutActiverDoubleVerification =>
       role == AppRole.admin && observation == null;
 

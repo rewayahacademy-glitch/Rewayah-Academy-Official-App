@@ -18733,8 +18733,8 @@ class Traductions$compte$doubleVerification$fr {
 
 	// Translations
 
-	/// fr: 'La double vérification des gestes sensibles de la direction'
-	String get rubriqueDetail => 'La double vérification des gestes sensibles de la direction';
+	/// fr: 'La double vérification de chaque connexion de la direction'
+	String get rubriqueDetail => 'La double vérification de chaque connexion de la direction';
 
 	/// fr: 'Saisir mon code de vérification'
 	String get saisirCode => 'Saisir mon code de vérification';
@@ -18742,14 +18742,14 @@ class Traductions$compte$doubleVerification$fr {
 	/// fr: 'Sécurité'
 	String get titre => 'Sécurité';
 
-	/// fr: 'La double vérification protège les gestes sensibles de la direction : supprimer ou restaurer un compte, traiter une demande de suppression, publier la politique commerciale, importer des formulaires, inviter un comptable.'
-	String get sousTitre => 'La double vérification protège les gestes sensibles de la direction : supprimer ou restaurer un compte, traiter une demande de suppression, publier la politique commerciale, importer des formulaires, inviter un comptable.';
+	/// fr: 'La double vérification protège chaque connexion de la direction : un mot de passe volé ne suffit pas pour ouvrir ce compte.'
+	String get sousTitre => 'La double vérification protège chaque connexion de la direction : un mot de passe volé ne suffit pas pour ouvrir ce compte.';
 
 	/// fr: 'Activez la double vérification'
 	String get titreEnrolement => 'Activez la double vérification';
 
-	/// fr: 'Un lien de connexion volé ne doit pas suffire pour supprimer un compte. Ajoutez une seconde étape avec une application d'authentification sur votre téléphone. Vous ne le faites qu'une fois ; le code vous est ensuite demandé au moment d'un geste sensible.'
-	String get introEnrolement => 'Un lien de connexion volé ne doit pas suffire pour supprimer un compte. Ajoutez une seconde étape avec une application d\'authentification sur votre téléphone. Vous ne le faites qu\'une fois ; le code vous est ensuite demandé au moment d\'un geste sensible.';
+	/// fr: 'Un mot de passe volé ne doit pas suffire pour ouvrir ce compte. Ajoutez une seconde étape avec une application d'authentification sur votre téléphone. Le code vous sera ensuite demandé à chaque connexion.'
+	String get introEnrolement => 'Un mot de passe volé ne doit pas suffire pour ouvrir ce compte. Ajoutez une seconde étape avec une application d\'authentification sur votre téléphone. Le code vous sera ensuite demandé à chaque connexion.';
 
 	/// fr: 'Installez-en une sur votre téléphone, par exemple Google Authenticator, Microsoft Authenticator ou Aegis, puis revenez ici.'
 	String get videPhrase => 'Installez-en une sur votre téléphone, par exemple Google Authenticator, Microsoft Authenticator ou Aegis, puis revenez ici.';
@@ -18757,8 +18757,8 @@ class Traductions$compte$doubleVerification$fr {
 	/// fr: 'La double vérification est activée'
 	String get activeeTitre => 'La double vérification est activée';
 
-	/// fr: 'Le code de votre application d'authentification vous sera demandé au moment d'un geste sensible, une fois par connexion.'
-	String get activeePhrase => 'Le code de votre application d\'authentification vous sera demandé au moment d\'un geste sensible, une fois par connexion.';
+	/// fr: 'Le code de votre application d'authentification vous est demandé à chaque connexion.'
+	String get activeePhrase => 'Le code de votre application d\'authentification vous est demandé à chaque connexion.';
 
 	late final Traductions$compte$doubleVerification$feuille$fr feuille = Traductions$compte$doubleVerification$feuille$fr.internal(_root);
 }
@@ -22915,6 +22915,8 @@ class Traductions$controleur$mfa$fr {
 
 	/// fr: 'Vérification de votre compte en cours'
 	String get chargement => 'Vérification de votre compte en cours';
+
+	late final Traductions$controleur$mfa$direction$fr direction = Traductions$controleur$mfa$direction$fr.internal(_root);
 }
 
 // Path: controleur.historique
@@ -47141,6 +47143,21 @@ class Traductions$enseignant$ficheGroupe$pause$fr {
 
 	/// fr: 'Le réglage de la pause n'a pas pu être lu.'
 	String get illisible => 'Le réglage de la pause n\'a pas pu être lu.';
+}
+
+// Path: controleur.mfa.direction
+class Traductions$controleur$mfa$direction$fr {
+	Traductions$controleur$mfa$direction$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Protégez votre compte de direction'
+	String get titreEnrolement => 'Protégez votre compte de direction';
+
+	/// fr: 'Ce compte ouvre tout : les familles, les classes, les paiements. Un mot de passe volé ne doit pas suffire : ajoutez une seconde étape avec une application d'authentification. Le code vous sera ensuite demandé à chaque connexion.'
+	String get introEnrolement => 'Ce compte ouvre tout : les familles, les classes, les paiements. Un mot de passe volé ne doit pas suffire : ajoutez une seconde étape avec une application d\'authentification. Le code vous sera ensuite demandé à chaque connexion.';
 }
 
 // Path: tc.groupe.mesGroupes
@@ -81404,15 +81421,15 @@ extension on Traductions {
 			'compte.deconnexionDetail' => 'Mettre fin à la session sur cet appareil',
 			'compte.version' => ({required Object version, required Object build}) => 'Version ${version} (${build})',
 			'compte.versionSeule' => ({required Object version}) => 'Version ${version}',
-			'compte.doubleVerification.rubriqueDetail' => 'La double vérification des gestes sensibles de la direction',
+			'compte.doubleVerification.rubriqueDetail' => 'La double vérification de chaque connexion de la direction',
 			'compte.doubleVerification.saisirCode' => 'Saisir mon code de vérification',
 			'compte.doubleVerification.titre' => 'Sécurité',
-			'compte.doubleVerification.sousTitre' => 'La double vérification protège les gestes sensibles de la direction : supprimer ou restaurer un compte, traiter une demande de suppression, publier la politique commerciale, importer des formulaires, inviter un comptable.',
+			'compte.doubleVerification.sousTitre' => 'La double vérification protège chaque connexion de la direction : un mot de passe volé ne suffit pas pour ouvrir ce compte.',
 			'compte.doubleVerification.titreEnrolement' => 'Activez la double vérification',
-			'compte.doubleVerification.introEnrolement' => 'Un lien de connexion volé ne doit pas suffire pour supprimer un compte. Ajoutez une seconde étape avec une application d\'authentification sur votre téléphone. Vous ne le faites qu\'une fois ; le code vous est ensuite demandé au moment d\'un geste sensible.',
+			'compte.doubleVerification.introEnrolement' => 'Un mot de passe volé ne doit pas suffire pour ouvrir ce compte. Ajoutez une seconde étape avec une application d\'authentification sur votre téléphone. Le code vous sera ensuite demandé à chaque connexion.',
 			'compte.doubleVerification.videPhrase' => 'Installez-en une sur votre téléphone, par exemple Google Authenticator, Microsoft Authenticator ou Aegis, puis revenez ici.',
 			'compte.doubleVerification.activeeTitre' => 'La double vérification est activée',
-			'compte.doubleVerification.activeePhrase' => 'Le code de votre application d\'authentification vous sera demandé au moment d\'un geste sensible, une fois par connexion.',
+			'compte.doubleVerification.activeePhrase' => 'Le code de votre application d\'authentification vous est demandé à chaque connexion.',
 			'compte.doubleVerification.feuille.titre' => 'Code de vérification',
 			'compte.doubleVerification.feuille.intro' => 'Ce geste demande la double vérification. Ouvrez votre application d\'authentification et saisissez le code à six chiffres affiché pour ce compte.',
 			'compte.doubleVerification.feuille.confirmer' => 'Confirmer le code et continuer',
@@ -82990,6 +83007,8 @@ extension on Traductions {
 			'controleur.mfa.videRetour' => 'J\'ai installé l\'application',
 			'controleur.mfa.seDeconnecter' => 'Se déconnecter',
 			'controleur.mfa.chargement' => 'Vérification de votre compte en cours',
+			'controleur.mfa.direction.titreEnrolement' => 'Protégez votre compte de direction',
+			'controleur.mfa.direction.introEnrolement' => 'Ce compte ouvre tout : les familles, les classes, les paiements. Un mot de passe volé ne doit pas suffire : ajoutez une seconde étape avec une application d\'authentification. Le code vous sera ensuite demandé à chaque connexion.',
 			'controleur.historique.titre' => 'Historique',
 			'controleur.historique.provisoire' => 'Cet écran est en préparation.',
 			'controleur.historique.envoye' => 'Envoyé',
@@ -83440,10 +83459,10 @@ extension on Traductions {
 			'tc.coran.fidelite.approchee' => 'Composition approchée',
 			'tc.coran.fidelite.approcheeDetail' => 'Les versets de cette page sont exactement ceux de la page du Mushaf de Médine. Leur répartition sur les lignes, elle, est celle de cet écran : le découpage en lignes de l\'édition n\'est pas encore importé.',
 			'tc.coran.fidelite.fidele' => 'Composition de l\'édition',
-			'tc.coran.zoom.bride' => 'Grossissement limité par la largeur : au-delà, un mot serait coupé.',
-			'tc.coran.zoom.valeur' => ({required Object pourcent}) => '${pourcent} %',
 			_ => null,
 		} ?? switch (path) {
+			'tc.coran.zoom.bride' => 'Grossissement limité par la largeur : au-delà, un mot serait coupé.',
+			'tc.coran.zoom.valeur' => ({required Object pourcent}) => '${pourcent} %',
 			'tc.coran.zoom.renvoiLectureAgrandie' => 'Pour grossir le texte, passez en lecture agrandie : la page du mushaf garde sa géométrie.',
 			'tc.coran.zoom.maximale' => 'Taille maximale atteinte',
 			'tc.coran.navigation.titre' => 'Aller à',
@@ -83954,10 +83973,10 @@ extension on Traductions {
 			'adulte.recharge.resultat.formulaireEchecTitre' => 'Le formulaire de paiement ne s\'est pas affiché.',
 			'adulte.recharge.resultat.formulaireEchecPhrase' => 'Réessayez dans un instant. Rien n\'a été payé par ce formulaire.',
 			'adulte.recharge.resultat.formulaireSansPayer' => 'Revenir aux soldes sans payer',
-			'adulte.recharge.resultat.preparationTitre' => 'Paiement en préparation',
-			'adulte.recharge.resultat.preparationPhrase' => 'Vérifiez la répartition avant de payer.',
 			_ => null,
 		} ?? switch (path) {
+			'adulte.recharge.resultat.preparationTitre' => 'Paiement en préparation',
+			'adulte.recharge.resultat.preparationPhrase' => 'Vérifiez la répartition avant de payer.',
 			'adulte.recharge.resultat.attenteTitre' => 'Paiement en cours de confirmation',
 			'adulte.recharge.resultat.attentePhrase' => 'Le prestataire de paiement n\'a pas encore confirmé. Les soldes ne changent qu\'après sa confirmation.',
 			'adulte.recharge.resultat.attenteBandeauTitre' => 'Ne payez pas une seconde fois.',
@@ -84468,10 +84487,10 @@ extension on Traductions {
 			'suiviDemandes.situation.enseignantAffecte' => 'Classe validée · enseignant affecté',
 			'suiviDemandes.situation.listeAttente' => 'Votre demande est en liste d\'attente',
 			'suiviDemandes.situation.eleveIntegre' => 'Classe validée · enseignant affecté · élève intégré',
-			'suiviDemandes.situation.coursCommences' => 'Les cours ont commencé',
-			'suiviDemandes.prochaine.envoyee' => 'Prochaine étape : constitution de la classe',
 			_ => null,
 		} ?? switch (path) {
+			'suiviDemandes.situation.coursCommences' => 'Les cours ont commencé',
+			'suiviDemandes.prochaine.envoyee' => 'Prochaine étape : constitution de la classe',
 			'suiviDemandes.prochaine.classeValidee' => 'Prochaine étape : l\'enseignant de la classe est désigné. Nous vous prévenons dès que c\'est fait.',
 			'suiviDemandes.prochaine.listeAttente' => 'Nous vous prévenons dès qu\'une place s\'ouvre. Aucune date n\'est annoncée tant qu\'elle n\'est pas connue.',
 			'suiviDemandes.prochaine.eleveIntegre' => 'Prochaine étape : le début des cours',
@@ -84982,10 +85001,10 @@ extension on Traductions {
 			'com.messages.demo.f.rachid' => 'M. Rachid',
 			'com.messages.demo.f.controleurPedagogique' => 'Contrôleur pédagogique',
 			'com.messages.demo.f.youssef' => 'Youssef',
-			'com.messages.demo.f.enseignantFajr' => 'Enseignant de la classe Al-Fajr',
-			'com.messages.demo.f.khadija' => 'Khadija',
 			_ => null,
 		} ?? switch (path) {
+			'com.messages.demo.f.enseignantFajr' => 'Enseignant de la classe Al-Fajr',
+			'com.messages.demo.f.khadija' => 'Khadija',
 			'com.messages.demo.f.eleveFajr' => 'Élève de la classe Al-Fajr',
 			'com.messages.demo.f.adam' => 'Adam',
 			'com.messages.demo.f.yasmine' => 'Yasmine',
@@ -85496,10 +85515,10 @@ extension on Traductions {
 			'com.annonces.toutesAcademie' => 'Toute l\'académie',
 			'com.annonces.publieur.titre' => 'Nouvelle annonce',
 			'com.annonces.publieur.etapes.contenu' => 'Contenu de l\'annonce',
-			'com.annonces.publieur.etapes.audience' => 'Destinataires de l\'annonce',
-			'com.annonces.publieur.etapes.programmation' => 'Date de diffusion',
 			_ => null,
 		} ?? switch (path) {
+			'com.annonces.publieur.etapes.audience' => 'Destinataires de l\'annonce',
+			'com.annonces.publieur.etapes.programmation' => 'Date de diffusion',
 			'com.annonces.publieur.etapes.previsualisation' => 'Aperçu de l\'annonce',
 			'com.annonces.publieur.etapes.publication' => 'Publication de l\'annonce',
 			'com.annonces.publieur.contexte.contenu' => 'Écrivez ce que les destinataires doivent savoir. Une annonce part dans un seul sens : personne n\'y répond.',
@@ -86010,10 +86029,10 @@ extension on Traductions {
 			'comptable.paiements.detail.total' => 'Total à payer',
 			'comptable.paiements.detail.lignes' => 'Détail du calcul',
 			'comptable.paiements.detail.remplacementTitre' => 'Remplacements',
-			'comptable.paiements.detail.remplacementIntro' => 'Les séances faites en remplacement dans la Classe d\'un autre enseignant. Elles sont versées quand leur total atteint le minimum fixé par la direction ; sinon elles attendent le mois suivant.',
-			'comptable.paiements.detail.remplacementGains' => 'Gains de remplacement de ce mois',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.paiements.detail.remplacementIntro' => 'Les séances faites en remplacement dans la Classe d\'un autre enseignant. Elles sont versées quand leur total atteint le minimum fixé par la direction ; sinon elles attendent le mois suivant.',
+			'comptable.paiements.detail.remplacementGains' => 'Gains de remplacement de ce mois',
 			'comptable.paiements.detail.remplacementReport' => 'Report des mois précédents',
 			'comptable.paiements.detail.remplacementMinimum' => 'Minimum de versement',
 			'comptable.paiements.detail.remplacementVerse' => 'Versé ce mois',
@@ -86524,10 +86543,10 @@ extension on Traductions {
 			'comptable.validation.valider' => 'Valider',
 			'comptable.validation.refuser' => 'Refuser',
 			'comptable.validation.annuler' => 'Annuler',
-			'comptable.validation.fermer' => 'Fermer',
-			'comptable.validation.confirmerRefus' => 'Confirmer le refus',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.validation.fermer' => 'Fermer',
+			'comptable.validation.confirmerRefus' => 'Confirmer le refus',
 			'comptable.validation.motifTitre' => 'Motif du refus',
 			'comptable.validation.motifPhrase' => 'Le Comptable lira ce motif avec la décision. Choisissez-en un, ou précisez le vôtre.',
 			'comptable.validation.motifs.coordonnees' => 'Coordonnées du bénéficiaire à vérifier',
@@ -87038,10 +87057,10 @@ extension on Traductions {
 			'juridique.cookies.s5.blocs.0' => 'Vous pouvez effacer les données du site dans les réglages de votre navigateur, ou vous déconnecter depuis le Compte. Vous devrez alors vous reconnecter et refaire vos réglages d\'affichage.',
 			'juridique.cookies.s6.titre' => '6. Services tiers',
 			'juridique.cookies.s6.blocs.0' => 'Si vous quittez Rewayah Academy pour un autre service, par exemple le paiement, ce service applique ses propres règles.',
-			'juridique.enfants.titre' => 'Protection des enfants',
-			'juridique.enfants.resume' => 'Comment nous protégeons les élèves mineurs.',
 			_ => null,
 		} ?? switch (path) {
+			'juridique.enfants.titre' => 'Protection des enfants',
+			'juridique.enfants.resume' => 'Comment nous protégeons les élèves mineurs.',
 			'juridique.enfants.intro' => 'Les élèves mineurs suivent leurs cours sous la responsabilité d\'un adulte. Voici les règles que nous appliquons et comment nous faire part d\'une inquiétude.',
 			'juridique.enfants.s1.titre' => '1. Un adulte responsable',
 			'juridique.enfants.s1.blocs.0' => 'Un enfant n\'accède pas aux cours sans tuteur adulte autorisé. L\'inscription, les accords et les paiements relèvent du tuteur.',
@@ -87552,10 +87571,10 @@ extension on Traductions {
 			'payUx.repriseTitre' => 'Vous avez quitté le formulaire sans payer ?',
 			'payUx.reprisePhrase' => 'Reprenez le paiement : un formulaire neuf s\'ouvre. Si le paiement était déjà passé, rien n\'est payé deux fois ; actualisez pour voir son état.',
 			'payUx.reprendre' => 'Reprendre le paiement',
-			'payUx.rassurance' => 'Le paiement est traité par Stripe. Les données de votre carte vont directement chez Stripe : Rewayah Academy ne les voit pas et ne les garde pas.',
-			'payUx.precedentOuvertTitre' => 'Le paiement commencé tout à l\'heure n\'a pas pu être fermé',
 			_ => null,
 		} ?? switch (path) {
+			'payUx.rassurance' => 'Le paiement est traité par Stripe. Les données de votre carte vont directement chez Stripe : Rewayah Academy ne les voit pas et ne les garde pas.',
+			'payUx.precedentOuvertTitre' => 'Le paiement commencé tout à l\'heure n\'a pas pu être fermé',
 			'payUx.precedentOuvertPhrase' => 'Rien n\'est payé deux fois et aucun nouveau formulaire ne s\'ouvre. Réessayez dans un instant : si ce paiement vient de passer, il apparaîtra dans vos paiements.',
 			'payUx.payer' => 'Payer',
 			'payUx.ouCarte' => 'Ou payez par carte',
@@ -88066,10 +88085,10 @@ extension on Traductions {
 			'apprendre.bibliotheque.rayonCoursVide.invitation' => 'Ils apparaissent dès que l\'académie les publie.',
 			'apprendre.bibliotheque.rayonPlusLoinVide' => 'D\'autres documents arriveront ici',
 			'apprendre.bibliotheque.affichage.libelle' => 'Affichage des documents',
-			'apprendre.bibliotheque.affichage.grille' => 'Grille',
-			'apprendre.bibliotheque.affichage.liste' => 'Liste',
 			_ => null,
 		} ?? switch (path) {
+			'apprendre.bibliotheque.affichage.grille' => 'Grille',
+			'apprendre.bibliotheque.affichage.liste' => 'Liste',
 			'apprendre.bibliotheque.filtres.libelle' => 'Type de document',
 			'apprendre.bibliotheque.type.document' => 'Document',
 			'apprendre.bibliotheque.type.audio' => 'Audio',
@@ -88580,10 +88599,10 @@ extension on Traductions {
 			'onboarding.lecture.sous' => 'Hafs est présélectionnée.',
 			'onboarding.lecture.hafs' => 'Lecture de Hafs',
 			'onboarding.lecture.hafsDesc' => 'La plus répandue, choisie par défaut',
-			'onboarding.lecture.warsh' => 'Lecture de Warsh',
-			'onboarding.lecture.warshDesc' => 'Nous la notons pour la direction',
 			_ => null,
 		} ?? switch (path) {
+			'onboarding.lecture.warsh' => 'Lecture de Warsh',
+			'onboarding.lecture.warshDesc' => 'Nous la notons pour la direction',
 			'onboarding.lecture.autre' => 'Une autre lecture',
 			'onboarding.lecture.autreDesc' => 'À préciser',
 			'onboarding.lecture.autreEtiquette' => 'Laquelle ?',
@@ -89094,10 +89113,10 @@ extension on Traductions {
 			'ge.equipe.collaborateur.dossiers.aucun' => 'Aucun dossier attribué.',
 			'ge.equipe.collaborateur.dossiers.depuis' => ({required Object date}) => 'Attribué le ${date}',
 			'ge.equipe.collaborateur.dossiers.liberer' => 'Libérer le dossier',
-			'ge.equipe.collaborateur.dossiers.menu' => ({required Object nom}) => 'Autres actions pour ${nom}',
-			'ge.equipe.collaborateur.dossiers.sansNom' => 'Dossier d\'une famille',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.collaborateur.dossiers.menu' => ({required Object nom}) => 'Autres actions pour ${nom}',
+			'ge.equipe.collaborateur.dossiers.sansNom' => 'Dossier d\'une famille',
 			'ge.equipe.collaborateur.alertes.titre' => 'Alertes reçues',
 			'ge.equipe.collaborateur.alertes.phrase' => 'Les alertes que cette personne reçoit, d\'après ses capacités.',
 			'ge.equipe.collaborateur.alertes.aucune' => 'Cette personne ne reçoit aucune alerte.',
@@ -89608,10 +89627,10 @@ extension on Traductions {
 			'ge.inscriptions.vueNombre' => ({required Object vue, required Object n}) => '${vue} (${n})',
 			'ge.inscriptions.rechercher' => 'Rechercher une demande',
 			'ge.inscriptions.rechercheAide' => 'Nom, e‑mail, matricule ou référence',
-			'ge.inscriptions.filtres.type' => 'Type',
-			'ge.inscriptions.filtres.typeTous' => 'Toutes les demandes',
 			_ => null,
 		} ?? switch (path) {
+			'ge.inscriptions.filtres.type' => 'Type',
+			'ge.inscriptions.filtres.typeTous' => 'Toutes les demandes',
 			'ge.inscriptions.filtres.typeFamille' => 'Familles',
 			'ge.inscriptions.filtres.typeAdulte' => 'Élèves adultes',
 			'ge.inscriptions.filtres.mesDossiers' => 'Mes dossiers',
@@ -90122,10 +90141,10 @@ extension on Traductions {
 			'ge.eleves.dossier.corrections.photo.choisie' => 'Une photo est choisie.',
 			'ge.eleves.dossier.corrections.photo.aucune' => 'Choisissez d\'abord une photo.',
 			'ge.eleves.dossier.corrections.photo.envoiEchec' => 'Le dépôt de la photo a échoué ; rien n\'a changé sur le dossier. Réessayez.',
-			'ge.eleves.dossier.corrections.photo.action' => 'Changer la photo',
-			'ge.eleves.dossier.corrections.photo.fait' => 'La photo est changée.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.dossier.corrections.photo.action' => 'Changer la photo',
+			'ge.eleves.dossier.corrections.photo.fait' => 'La photo est changée.',
 			'ge.eleves.dossier.corrections.photo.faitPar' => ({required Object par, required Object le}) => 'Photo changée par ${par}, le ${le}.',
 			'ge.eleves.dossier.corrections.photo.ajouter' => 'Ajouter la photo',
 			'ge.eleves.dossier.corrections.photo.ajouterTitre' => 'Ajouter la photo de l\'élève',
@@ -90636,10 +90655,10 @@ extension on Traductions {
 			'cy.creneau.creerPour' => ({required Object creneau}) => 'Créer la classe avec les demandes de ${creneau}',
 			'cy.creer.titre' => 'Créer la classe',
 			'cy.creer.contexte' => ({required Object nb}) => 'La classe réunit ces ${nb} demandes. Chaque famille est prévenue dans l\'application.',
-			'cy.creer.enseignant' => 'Enseignant',
-			'cy.creer.sansEnseignant' => 'Sans enseignant pour l\'instant',
 			_ => null,
 		} ?? switch (path) {
+			'cy.creer.enseignant' => 'Enseignant',
+			'cy.creer.sansEnseignant' => 'Sans enseignant pour l\'instant',
 			'cy.creer.sansEnseignantDetail' => 'Sans enseignant, la classe attend le sien : vous le choisirez depuis la classe.',
 			'cy.creer.possibles' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Un enseignant est libre sur ce créneau.', other: '${n} enseignants sont libres sur ce créneau.', ), 
 			'cy.creer.motif' => 'Classe créée depuis les demandes de créneaux',
@@ -91150,10 +91169,10 @@ extension on Traductions {
 			'pointSeance.pasEncoreEnvoye' => 'L\'enseignant n\'a pas encore envoyé le point de cette séance.',
 			'pointSeance.nonTenueTitre' => 'La séance n\'est pas terminée',
 			'pointSeance.nonTenue' => 'Le point se fait dès la fin de la séance. Revenez ici après le cours.',
-			'pointSeance.aucunPresent' => 'Aucun élève n\'a été présent pendant au moins la moitié du cours. Il n\'y a pas de point à faire pour cette séance.',
-			'pointSeance.erreur' => 'Le point de cette séance n\'a pas pu être lu. Réessayez dans un instant.',
 			_ => null,
 		} ?? switch (path) {
+			'pointSeance.aucunPresent' => 'Aucun élève n\'a été présent pendant au moins la moitié du cours. Il n\'y a pas de point à faire pour cette séance.',
+			'pointSeance.erreur' => 'Le point de cette séance n\'a pas pu être lu. Réessayez dans un instant.',
 			'pointSeance.sansDonnees' => 'Le point de cette séance',
 			'pointSeance.refusDelai' => 'Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.',
 			'pointSeance.refusPresents' => 'La liste des présents a changé. La page a été relue : vérifiez vos réponses, puis envoyez de nouveau.',

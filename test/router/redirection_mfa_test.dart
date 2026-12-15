@@ -1,4 +1,5 @@
 // L1-10 : la seconde etape de connexion du controleur ferme la navigation.
+// MFA-ADMIN (15/12/2026) : celle de la direction aussi, par la meme page.
 // La redirection lit la capacite `mfaRequise`, jamais le role.
 
 import 'package:flutter_test/flutter_test.dart';
@@ -82,5 +83,28 @@ void main() {
       mfaRequise: true,
     );
     expect(_va(attente, Routes.controleur), Routes.attente);
+  });
+
+  test('MFA-ADMIN : la direction en aal1 ne voit que la seconde etape', () {
+    final SessionState direction = _session(AppRole.admin, mfaRequise: true);
+    for (final String chemin in <String>[
+      Routes.admin,
+      Routes.compte,
+      Routes.compteSecurite,
+      Routes.racine,
+      Routes.connexion,
+      Routes.recherche,
+    ]) {
+      expect(_va(direction, chemin), Routes.mfaControleur, reason: chemin);
+    }
+    expect(_va(direction, '/introuvable', connue: false), Routes.mfaControleur);
+    expect(_va(direction, Routes.mfaControleur), isNull);
+  });
+
+  test('MFA-ADMIN : la direction en aal2 navigue, la page la renvoie', () {
+    final SessionState libre = _session(AppRole.admin);
+    expect(_va(libre, Routes.admin), isNull);
+    expect(_va(libre, Routes.compteSecurite), isNull);
+    expect(_va(libre, Routes.mfaControleur), Routes.racinePour(AppRole.admin));
   });
 }
