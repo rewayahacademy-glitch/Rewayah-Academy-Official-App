@@ -83,8 +83,7 @@
       "recharge1": {
         "ouvertureTitre": "This screen did not open",
         "ouverturePhrase": "Loading was interrupted. Try again; if it keeps happening, reload the page.",
-        "repetePhrase": "Loading was interrupted again. Reload the page to open this screen: you stay signed in.",
-        "versionPhrase": "Reload the page to open this screen: you stay signed in."
+        "repetePhrase": "Loading was interrupted again. Reload the page to open this screen: you stay signed in."
       },
       "branchementServeur": "Available once the server is connected",
       "chargementProlonge": {
@@ -281,13 +280,20 @@
   },
   "miseAJour": {
     "prete": "A new version of the app is ready.",
-    "recharger": "Reload"
+    "recharger": "Reload",
+    "apresSeance": "A new version is ready: this screen will open after the session.",
+    "ligne": {
+      "libelle": "App version",
+      "aJour": "Up to date",
+      "prete": "A new version is ready. It will install itself the next time you open the app.",
+      "recherche": "Checking…",
+      "illisible": "Unable to check right now.",
+      "horsLigne": "Offline: checking will resume when you are back online.",
+      "rechercher": "Check for an update",
+      "mettre": "Update now"
+    }
   },
   "racine": {
-    "miseAJour": {
-      "mettre": "Update",
-      "plusTard": "Later"
-    },
     "avis": {
       "fermer": "Close the notice"
     }

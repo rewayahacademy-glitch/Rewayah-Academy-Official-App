@@ -83,8 +83,7 @@
       "recharge1": {
         "ouvertureTitre": "Cet écran ne s'est pas ouvert",
         "ouverturePhrase": "Son chargement a été interrompu. Réessayez\u00a0; si cela se répète, rechargez la page.",
-        "repetePhrase": "Le chargement a de nouveau été interrompu. Rechargez la page pour ouvrir cet écran\u00a0: vous restez connecté.",
-        "versionPhrase": "Rechargez la page pour ouvrir cet écran\u00a0: vous restez connecté."
+        "repetePhrase": "Le chargement a de nouveau été interrompu. Rechargez la page pour ouvrir cet écran\u00a0: vous restez connecté."
       },
       "branchementServeur": "Disponible au branchement serveur",
       "chargementProlonge": {
@@ -281,13 +280,20 @@
   },
   "miseAJour": {
     "prete": "Une nouvelle version de l'application est prête.",
-    "recharger": "Recharger"
+    "recharger": "Recharger",
+    "apresSeance": "Une nouvelle version est prête\u00a0: cet écran s'ouvrira après la séance.",
+    "ligne": {
+      "libelle": "Version de l'application",
+      "aJour": "À jour",
+      "prete": "Une nouvelle version est prête. Elle s'installera seule à la prochaine ouverture.",
+      "recherche": "Recherche en cours…",
+      "illisible": "Vérification impossible pour le moment.",
+      "horsLigne": "Hors ligne\u00a0: la recherche reprendra avec le réseau.",
+      "rechercher": "Rechercher une mise à jour",
+      "mettre": "Mettre à jour maintenant"
+    }
   },
   "racine": {
-    "miseAJour": {
-      "mettre": "Mettre à jour",
-      "plusTard": "Plus tard"
-    },
     "avis": {
       "fermer": "Fermer l'avis"
     }

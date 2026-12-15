@@ -368,6 +368,14 @@ import 'retour_bureau.dart';
 import 'routes.dart';
 import 'routes_gestion_eleves.dart';
 
+/// Tous les morceaux differes de l'application, precharges en silence apres
+/// l'ouverture (`PrechargementMorceaux`, MISE-A-JOUR-SILENCIEUSE, 15/12/2026).
+List<MorceauDiffere> get morceauxDifferesApplication => <MorceauDiffere>[
+  ...morceauxDifferesRouteur,
+  ...morceauxDifferesTcC,
+  ...morceauxDifferesDemandesCreneaux,
+];
+
 /// Les ecrans charges a la demande par ce routeur (lot ouverture rapide,
 /// 29/10/2026), pour les precharger d'un coup (`test/flutter_test_config.dart`).
 final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[

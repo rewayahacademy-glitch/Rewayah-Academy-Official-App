@@ -1,15 +1,20 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../agent/recharger_adresse.dart';
+import '../fraicheur/avis_ephemere.dart';
 import '../i18n/strings.g.dart';
-import '../icons/app_icons.dart';
 import '../observabilite/journal_dev.dart';
 import '../reseau/service_reseau.dart';
 import '../theme/app_delais.dart';
 import '../theme/app_spacing.dart';
+import '../version/bandeau_nouvelle_version.dart';
+import '../version/ecran_mise_a_jour.dart';
 import '../version/nouvelle_version.dart';
 import '../widgets/etat_systeme.dart';
 
@@ -34,6 +39,17 @@ import '../widgets/etat_systeme.dart';
 /// [cle] nomme l'import differe (un par prefixe : dart2js verifie le
 /// chargement prefixe par prefixe) ; une fois charge, l'ecran se construit
 /// des la premiere image, sans repasser par l'etat vide.
+///
+/// MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : apres l'ouverture,
+/// [PrechargementMorceaux] charge en silence tous les morceaux : la version
+/// ouverte se suffit jusqu'a son prochain rechargement, un deploiement ne
+/// l'empeche plus d'ouvrir un ecran. Si un ecran ouvert avant la fin du
+/// prechargement appartient encore a la version retiree
+/// ([EchecMorceau.versionChangee]), la page se met a jour seule, a la meme
+/// adresse (l'ecran de mise a jour avec Praxis) ; plus de grand bouton.
+/// Pendant une seance, rien ne se recharge : une ligne en haut le dit, et la
+/// mise a jour se fait a la fin de la seance.
+///
 /// Un import differe : son nom (la [PageDifferee.cle]) et son chargement.
 typedef MorceauDiffere = (String cle, Future<void> Function() charger);
 
@@ -92,6 +108,8 @@ class PageDifferee extends ConsumerStatefulWidget {
     required this.charger,
     required this.construire,
     this.recharger = rechargerAdresse,
+    this.mettreAJour,
+    this.enSeance,
     super.key,
   });
 
@@ -106,6 +124,15 @@ class PageDifferee extends ConsumerStatefulWidget {
 
   /// Le rechargement de la page entiere (fixe dans les tests).
   final VoidCallback recharger;
+
+  /// La mise a jour lancee quand l'ecran appartient a une version retiree ;
+  /// nulle (en production) : l'ecran de mise a jour avec Praxis
+  /// ([miseAJourEnCoursProvider]), qui recharge a la meme adresse.
+  final VoidCallback? mettreAJour;
+
+  /// Vrai quand recharger couperait une seance ; nul (en production) :
+  /// [seanceEnCours] sur l'adresse du routeur.
+  final bool Function()? enSeance;
 
   static final Set<String> _charges = <String>{};
 
@@ -135,6 +162,9 @@ class _PageDiffereeState extends ConsumerState<PageDifferee> {
   bool _enCours = false;
   Timer? _minuterie;
 
+  /// L'ecoute de la fin de la seance, quand la mise a jour l'attend.
+  Listenable? _ecoute;
+
   @override
   void initState() {
     super.initState();
@@ -146,7 +176,50 @@ class _PageDiffereeState extends ConsumerState<PageDifferee> {
   @override
   void dispose() {
     _minuterie?.cancel();
+    _ecoute?.removeListener(_apresSeance);
     super.dispose();
+  }
+
+  bool _seance() {
+    final bool Function()? enSeance = widget.enSeance;
+    if (enSeance != null) return enSeance();
+    final GoRouter? routeur = GoRouter.maybeOf(context);
+    return seanceEnCours(
+      routeur?.routerDelegate.currentConfiguration.uri.path ?? '',
+    );
+  }
+
+  /// L'ecran appartient a une version retiree : la page se met a jour seule,
+  /// a la meme adresse (le rechargement EST la mise a jour). En seance, rien
+  /// ne se recharge : une ligne en haut le dit, et la mise a jour attend la
+  /// fin de la seance.
+  void _versionChangee() {
+    if (!mounted) return;
+    if (!_seance()) {
+      _lancerMiseAJour();
+      return;
+    }
+    ref.read(avisEphemereProvider.notifier).dire(t.miseAJour.apresSeance);
+    if (_ecoute != null) return;
+    final GoRouter? routeur = GoRouter.maybeOf(context);
+    final Listenable ecoute = ecouteSeance(routeur?.routerDelegate);
+    _ecoute = ecoute..addListener(_apresSeance);
+  }
+
+  void _apresSeance() {
+    if (!mounted || _seance()) return;
+    _ecoute?.removeListener(_apresSeance);
+    _ecoute = null;
+    if (_echec == EchecMorceau.versionChangee) _lancerMiseAJour();
+  }
+
+  void _lancerMiseAJour() {
+    final VoidCallback? mettreAJour = widget.mettreAJour;
+    if (mettreAJour != null) {
+      mettreAJour();
+    } else {
+      ref.read(miseAJourEnCoursProvider.notifier).lancer();
+    }
   }
 
   Future<void> _charger() async {
@@ -185,6 +258,7 @@ class _PageDiffereeState extends ConsumerState<PageDifferee> {
     _minuterie?.cancel();
     if (mounted) {
       setState(() {});
+      if (_echec == EchecMorceau.versionChangee) _versionChangee();
     }
   }
 
@@ -259,17 +333,9 @@ class _PageDiffereeState extends ConsumerState<PageDifferee> {
           ),
         );
       case EchecMorceau.versionChangee:
-        return _etat(
-          EtatSysteme(
-            nature: NatureEtat.indisponible,
-            portee: PorteeEtat.page,
-            titre: t.miseAJour.prete,
-            phrase: textes.versionPhrase,
-            libelleAction: t.miseAJour.recharger,
-            onAction: widget.recharger,
-            icone: AppIcons.info,
-          ),
-        );
+        // La mise a jour est lancee (ou attend la fin de la seance) : rien a
+        // toucher ici, la page reste calme sous l'ecran de mise a jour.
+        return const SizedBox.expand();
       case null:
         break;
     }
@@ -283,5 +349,143 @@ class _PageDiffereeState extends ConsumerState<PageDifferee> {
       );
     }
     return const SizedBox.expand();
+  }
+}
+
+/// Le temps laisse a l'ouverture avant de precharger les morceaux : la
+/// premiere image, les premieres lectures et le premier ecran passent avant.
+const Duration attentePrechargement = Duration(seconds: 8);
+
+/// MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : charge en silence, un
+/// par un et seulement quand l'application est au repos, chaque morceau
+/// differe de l'application ([morceaux]), une fois, peu apres l'ouverture.
+/// La version ouverte se suffit alors jusqu'a son prochain rechargement : un
+/// deploiement ne l'empeche plus d'ouvrir un ecran qu'elle n'avait pas encore
+/// ouvert ([EchecMorceau.versionChangee]).
+///
+/// Jamais pendant la premiere image ([attentePrechargement]), jamais pendant
+/// une seance ([enSeance], relu a chaque changement de [ecoute]) : le
+/// prechargement s'arrete et reprend a la fin de la seance. Hors ligne, il
+/// attend le reseau. Un echec ne se dit pas : l'ecran se chargera a sa
+/// premiere visite, comme avant. Ne dessine rien.
+class PrechargementMorceaux extends ConsumerStatefulWidget {
+  /// Pose [child].
+  const PrechargementMorceaux({
+    required this.morceaux,
+    required this.child,
+    super.key,
+    this.enSeance = _jamais,
+    this.ecoute,
+    this.actif = kIsWeb,
+    this.attente = attentePrechargement,
+  });
+
+  /// Les morceaux de l'application (`morceauxDifferesApplication`).
+  final List<MorceauDiffere> morceaux;
+
+  /// L'application.
+  final Widget child;
+
+  /// Vrai pendant une seance : rien ne se charge.
+  final bool Function() enSeance;
+
+  /// Ce qui change quand une seance commence ou finit.
+  final Listenable? ecoute;
+
+  /// Faux hors web : le code est deja tout entier dans l'application.
+  final bool actif;
+
+  /// L'attente apres l'ouverture.
+  final Duration attente;
+
+  static bool _jamais() => false;
+
+  static bool _lance = false;
+
+  /// Vrai une fois le prechargement lance (une fois par ouverture).
+  @visibleForTesting
+  static bool get lance => _lance;
+
+  /// Remet le prechargement a zero (tests).
+  @visibleForTesting
+  static void oublier() => _lance = false;
+
+  @override
+  ConsumerState<PrechargementMorceaux> createState() =>
+      _EtatPrechargementMorceaux();
+}
+
+class _EtatPrechargementMorceaux extends ConsumerState<PrechargementMorceaux> {
+  Timer? _attente;
+  int _suivant = 0;
+  bool _enVol = false;
+  bool _fini = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.actif || PrechargementMorceaux._lance) return;
+    PrechargementMorceaux._lance = true;
+    widget.ecoute?.addListener(_reprendre);
+    _attente = Timer(widget.attente, _reprendre);
+  }
+
+  @override
+  void dispose() {
+    _attente?.cancel();
+    widget.ecoute?.removeListener(_reprendre);
+    _fini = true;
+    super.dispose();
+  }
+
+  bool get _horsLigne => ref.read(horsLigneProvider).value ?? false;
+
+  /// Charge le morceau suivant quand l'application est au repos ; s'arrete
+  /// en seance ou hors ligne (la fin de la seance et le retour du reseau le
+  /// relancent).
+  void _reprendre() {
+    if (_fini || _enVol || !mounted) return;
+    if (_attente?.isActive ?? false) return;
+    if (widget.enSeance() || _horsLigne) return;
+    while (_suivant < widget.morceaux.length &&
+        PageDifferee._charges.contains(widget.morceaux[_suivant].$1)) {
+      _suivant++;
+    }
+    if (_suivant >= widget.morceaux.length) {
+      _fini = true;
+      widget.ecoute?.removeListener(_reprendre);
+      return;
+    }
+    final MorceauDiffere morceau = widget.morceaux[_suivant++];
+    _enVol = true;
+    // Au repos seulement : la tache attend que l'application n'ait plus
+    // d'image a dessiner.
+    unawaited(
+      SchedulerBinding.instance
+          .scheduleTask<void>(() {}, Priority.idle)
+          .then<void>(
+            (void _) => PageDifferee.precharger(morceau.$1, morceau.$2),
+          )
+          .onError<Object>((Object erreur, StackTrace _) {
+            // Silencieux : l'ecran se chargera a sa premiere visite.
+            journalDev('Prechargement de ${morceau.$1} : $erreur');
+          })
+          .whenComplete(() {
+            _enVol = false;
+            _reprendre();
+          }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Le retour du reseau relance le prechargement.
+    ref.listen<AsyncValue<bool>>(horsLigneProvider, (
+      AsyncValue<bool>? _,
+      AsyncValue<bool> reseau,
+    ) {
+      if (!(reseau.value ?? false)) _reprendre();
+    });
+    return widget.child;
   }
 }

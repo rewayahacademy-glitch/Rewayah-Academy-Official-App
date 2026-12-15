@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import '../admin/admin_domaine.dart' show SousLien, sousLienCourant;
 import '../admin/sous_liens_coquille.dart';
-import '../fraicheur/avis_flottant.dart' show RepereNavigationHaut;
 import '../i18n/strings.g.dart';
 import 'controle_segmente.dart';
 import 'selecteur_section.dart';
@@ -126,21 +125,20 @@ class _SousNavigation extends StatelessWidget {
     )) {
       return const SizedBox.shrink();
     }
-    // LOT 4 : l'avis en haut se pose sous cette navigation, sans la masquer.
-    return RepereNavigationHaut(
-      child: SelecteurSection<int>(
-        libelle: t.commun.sections.page,
-        menuAuContenu: menuAuContenu,
-        valeur: indexActif,
-        sections: <Segment<int>>[
-          for (int i = 0; i < onglets.length; i++)
-            Segment<int>(valeur: i, libelle: onglets[i].libelle),
-        ],
-        onChange: (int index) {
-          if (index == indexActif) return;
-          GoRouter.of(context).go(onglets[index].chemin);
-        },
-      ),
+    // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : l'avis reste en haut
+    // de l'ecran ; cette navigation, dans la page, ne le fait plus descendre.
+    return SelecteurSection<int>(
+      libelle: t.commun.sections.page,
+      menuAuContenu: menuAuContenu,
+      valeur: indexActif,
+      sections: <Segment<int>>[
+        for (int i = 0; i < onglets.length; i++)
+          Segment<int>(valeur: i, libelle: onglets[i].libelle),
+      ],
+      onChange: (int index) {
+        if (index == indexActif) return;
+        GoRouter.of(context).go(onglets[index].chemin);
+      },
     );
   }
 }

@@ -194,8 +194,18 @@ class PageCompte extends StatelessWidget {
     // apparaitre pour autres users que l'eleve ») : la LigneVersion de
     // l'application, lue dans `version.json`, en anglais dans toutes les
     // langues (decision du 03/11) ; rien seulement si elle est illisible.
-    const Widget version = Center(
-      child: KeyedSubtree(key: versionKey, child: LigneVersion()),
+    // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : au-dessus du numero,
+    // la ligne « Version de l'application » : son etat et l'action que la
+    // personne choisit (rechercher, ou mettre a jour maintenant).
+    const Widget version = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.md,
+      children: <Widget>[
+        LigneMiseAJour(),
+        Center(
+          child: KeyedSubtree(key: versionKey, child: LigneVersion()),
+        ),
+      ],
     );
     final Widget? sousSortie = sousDeconnexion;
 

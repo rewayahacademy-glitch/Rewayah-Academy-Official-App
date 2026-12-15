@@ -35,7 +35,6 @@ import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../reseau/service_reseau.dart';
 import '../theme/app_mouvement.dart';
-import '../theme/app_spacing.dart';
 import '../widgets/action_principale.dart';
 import 'avis_flottant.dart';
 
@@ -264,79 +263,30 @@ class BandeauAvisEphemere extends ConsumerWidget {
                 skipTraversal: true,
                 onFocusChange: (bool dedans) =>
                     dedans ? ctl.suspendre() : ctl.reprendre(),
-                // FINITIONS2 : sa hauteur, pour la place que la page lui
-                // garde (`PlaceAvis`).
-                child: MesureAvis(
+                child: AvisFlottant(
+                  // La cle porte le message : un nouvel avis rejoue l'entree.
+                  key: ValueKey<String>('avis-ephemere-$avis'),
                   message: avis,
-                  child: AvisFlottant(
-                    // La cle porte le message : un nouvel avis rejoue l'entree.
-                    key: ValueKey<String>('avis-ephemere-$avis'),
-                    message: avis,
-                    icone: ctl.icone,
-                    croix: geste,
-                    actions: <Widget>[
-                      if (annuler != null && libelleAnnuler != null)
-                        ActionPrincipale(
-                          key: cleAnnuler,
-                          libelle: libelleAnnuler,
-                          niveau: NiveauAction.tertiaire,
-                          compacte: true,
-                          pleineLargeur: false,
-                          onPress: () {
-                            ctl.effacer();
-                            annuler();
-                          },
-                        ),
-                    ],
-                    onFermer: ctl.effacer,
-                  ),
+                  icone: ctl.icone,
+                  croix: geste,
+                  actions: <Widget>[
+                    if (annuler != null && libelleAnnuler != null)
+                      ActionPrincipale(
+                        key: cleAnnuler,
+                        libelle: libelleAnnuler,
+                        niveau: NiveauAction.tertiaire,
+                        compacte: true,
+                        pleineLargeur: false,
+                        onPress: () {
+                          ctl.effacer();
+                          annuler();
+                        },
+                      ),
+                  ],
+                  onFermer: ctl.effacer,
                 ),
               ),
             ),
-    );
-  }
-}
-
-/// FINITIONS2 (reste de la PR #960 ; CONTRAT-COMPORTEMENT §2 : un seul canal,
-/// l'avis en haut, jamais sur le contenu). Posee juste sous les controles du
-/// haut d'une page (`RepereNavigationHaut`), la place de l'avis que la page
-/// vient d'envoyer ([message]) : tant que cet avis est a l'ecran, elle prend
-/// sa hauteur, et l'avis, pose sous les controles, ne couvre aucune ligne de
-/// la liste. Elle se referme avec lui, en douceur. Un avis venu d'ailleurs (nouveau
-/// message, reseau coupe) n'y prend aucune place : il ne pousse rien.
-class PlaceAvis extends ConsumerWidget {
-  /// Cree la place.
-  const PlaceAvis({required this.message, super.key});
-
-  /// Le message du dernier geste de la page, ou `null`.
-  final String? message;
-
-  /// La cle de la place, pour les tests.
-  static const Key cle = ValueKey<String>('place-avis');
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final String? avis = ref.watch(avisEphemereProvider);
-    final HauteursAvis? hauteurs = PorteeAvis.hauteursDe(context);
-    final String? propre = message;
-    if (hauteurs == null || propre == null) {
-      return const SizedBox.shrink(key: cle);
-    }
-    final bool reduit = AppMouvement.mouvementReduit(context);
-    return ListenableBuilder(
-      listenable: hauteurs,
-      builder: (BuildContext _, Widget? _) {
-        final double? haut = avis == propre ? hauteurs.de(propre) : null;
-        // La couche pose l'avis a `AppSpacing.sm` sous les controles.
-        final double cible = haut == null ? 0 : haut + AppSpacing.sm;
-        return TweenAnimationBuilder<double>(
-          key: cle,
-          tween: Tween<double>(end: cible),
-          duration: reduit ? Duration.zero : AppMouvement.apparition,
-          curve: AppMouvement.entree,
-          builder: (BuildContext _, double h, Widget? _) => SizedBox(height: h),
-        );
-      },
     );
   }
 }

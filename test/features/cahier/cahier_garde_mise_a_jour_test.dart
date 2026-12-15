@@ -1,7 +1,8 @@
 // C6-CHARGEMENT, revue finale (04/12/2026) : le cahier ouvert depuis la
 // Journee par `GoRouter.push` laisse `/enseignant/journee` dans la
 // configuration du routeur. La garde posee par la page (GardeSaisie) le
-// protege quand meme : ni avis « Mettre a jour », ni mise a jour au retour.
+// protege quand meme : aucune mise a jour au retour (MISE-A-JOUR-SILENCIEUSE,
+// 15/12/2026 : plus jamais d'avis « nouvelle version »).
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,7 +41,8 @@ void main() {
   tearDown(GardeSaisie.remettre);
 
   testWidgets('cahier ouvert par push depuis la Journee : pas d avis, pas de '
-      'mise a jour au retour ; l avis revient une fois le cahier ferme', (
+      'mise a jour au retour ; une fois le cahier ferme, elle part au '
+      'retour suivant', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -109,16 +111,11 @@ void main() {
             builder: (BuildContext _, Widget? page) => CoucheMiseAJour(
               recharger: () => recharges++,
               ecouterDepart: (void Function() _) => () {},
-              child: Stack(
-                children: <Widget>[
-                  page!,
-                  // Comme `lib/app.dart`.
-                  BandeauNouvelleVersion(
-                    enSeance: () => seanceEnCours(chemin()),
-                    ecoute: ecouteSeance(routeur.routerDelegate),
-                    maintenant: () => horloge,
-                  ),
-                ],
+              // Comme `lib/app.dart`.
+              child: MiseAJourSilencieuse(
+                enSeance: () => seanceEnCours(chemin()),
+                maintenant: () => horloge,
+                child: page!,
               ),
             ),
           ),
@@ -146,7 +143,6 @@ void main() {
     expect(
       miseAJourAuRetour(
         nouvelle: true,
-        remise: true,
         absence: absenceAvantMiseAJour * 3,
         enSeance: seanceEnCours(chemin()),
       ),
@@ -165,12 +161,23 @@ void main() {
     expect(find.byKey(EcranMiseAJourPraxis.cle), findsNothing);
     expect(recharges, 0);
 
-    // Le cahier ferme : la garde se rend, l'avis peut revenir.
+    // Le cahier ferme : la garde se rend ; toujours aucun avis, et le
+    // prochain retour apres une vraie absence lance la mise a jour.
     routeur.pop();
     await tester.pumpAndSettle();
     await ouvert;
     expect(GardeSaisie.armee, isFalse);
     expect(seanceEnCours(chemin()), isFalse);
-    expect(find.text(t.miseAJour.prete), findsOneWidget);
+    expect(find.text(t.miseAJour.prete), findsNothing);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    horloge = horloge.add(absenceAvantMiseAJour);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(find.byKey(EcranMiseAJourPraxis.cle), findsOneWidget);
+    await tester.pump(attenteMiseAJourMax);
+    await tester.pump(attenteMiseAJourMax);
+    expect(recharges, 1);
   });
 }

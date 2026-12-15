@@ -1,5 +1,6 @@
 // Lot RACINE (PE-D8, PE-D9, PE-D11 ; directeur, 19/11/2026) : rien ne
-// pousse la page, la mise a jour se propose, la selection redevient normale,
+// pousse la page, la mise a jour ne se demande plus (MISE-A-JOUR-SILENCIEUSE,
+// 15/12/2026, remplace PE-D9), la selection redevient normale,
 // les champs prennent le sens du texte tape.
 
 import 'dart:async';
@@ -18,6 +19,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/version/bandeau_nouvelle_version.dart';
 import 'package:rewayah_academy/core/version/nouvelle_version.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
@@ -628,24 +630,10 @@ void main() {
     });
   });
 
-  group('PE-D9 : la mise a jour se propose', () {
-    test('mise a jour au retour : apres une vraie absence, hors seance', () {
-      bool decide({
-        bool remise = true,
-        Duration absence = absenceAvantMiseAJour,
-        bool enSeance = false,
-      }) => miseAJourAuRetour(
-        nouvelle: true,
-        remise: remise,
-        absence: absence,
-        enSeance: enSeance,
-      );
-      expect(decide(), isTrue);
-      expect(decide(remise: false), isFalse);
-      expect(decide(absence: const Duration(minutes: 2)), isFalse);
-      expect(decide(enSeance: true), isFalse);
-    });
-
+  // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026, remplace PE-D9) : plus
+  // aucun avis ne propose la mise a jour ; elle se fait seule au retour apres
+  // une vraie absence.
+  group('MISE-A-JOUR-SILENCIEUSE : la mise a jour ne se demande plus', () {
     Future<ProviderContainer> monter(
       WidgetTester tester, {
       required VoidCallback recharger,
@@ -653,13 +641,10 @@ void main() {
     }) async {
       await tester.pumpWidget(
         hoteCapture(
-          _ecran(
-            avis: <Widget>[
-              BandeauNouvelleVersion(
-                recharger: recharger,
-                maintenant: maintenant,
-              ),
-            ],
+          MiseAJourSilencieuse(
+            recharger: recharger,
+            maintenant: maintenant,
+            child: _ecran(avis: const <Widget>[BandeauAvisEphemere()]),
           ),
           surcharges: <Override>[
             nouvelleVersionProvider.overrideWith(_VersionNouvelle.new),
@@ -668,34 +653,23 @@ void main() {
       );
       await tester.pumpAndSettle();
       return ProviderScope.containerOf(
-        tester.element(find.byType(BandeauNouvelleVersion)),
+        tester.element(find.byType(MiseAJourSilencieuse)),
       );
     }
 
-    testWidgets('« Mettre a jour » recharge', (WidgetTester tester) async {
+    testWidgets('nouvelle version : aucun avis, aucun bouton ; absence courte '
+        ': rien ; vraie absence : la mise a jour part seule', (
+      WidgetTester tester,
+    ) async {
       int recharges = 0;
-      await monter(
-        tester,
-        recharger: () => recharges++,
-        maintenant: DateTime.now,
-      );
-      expect(find.text(t.miseAJour.prete), findsOneWidget);
-      await tester.tap(find.byKey(BandeauNouvelleVersion.cleMettre));
-      expect(recharges, 1);
-    });
-
-    testWidgets('« Plus tard » range l\'avis ; il ne revient pas ; retour '
-        'apres une vraie absence : mise a jour', (WidgetTester tester) async {
-      int recharges = 0;
-      DateTime horloge = DateTime(2026, 11, 20, 9);
+      DateTime horloge = DateTime(2026, 12, 15, 9);
       await monter(
         tester,
         recharger: () => recharges++,
         maintenant: () => horloge,
       );
-      await tester.tap(find.byKey(BandeauNouvelleVersion.clePlusTard));
-      await tester.pumpAndSettle();
       expect(find.text(t.miseAJour.prete), findsNothing);
+      expect(find.byKey(AvisFlottant.clePilule), findsNothing);
 
       // Absence courte : rien.
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
@@ -705,7 +679,6 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
       expect(recharges, 0);
-      expect(find.text(t.miseAJour.prete), findsNothing);
 
       // Vraie absence : la mise a jour se fait seule.
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
@@ -715,6 +688,105 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
       expect(recharges, 1);
+      expect(find.text(t.miseAJour.prete), findsNothing);
     });
+  });
+
+  // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026 : « l'emplacement ideal
+  // que j'ai demande a respecter ») : l'avis est toujours en haut de l'ecran,
+  // a la meme place, sous la seule barre du haut de l'application ; jamais
+  // sous un repere d'une page recouverte (le dossier ouvert par-dessus la
+  // liste, cause de l'avis tombe a 28 % de l'ecran).
+  group('avis toujours en haut', () {
+    for (final Size taille in const <Size>[Size(390, 844), Size(1440, 900)]) {
+      final String nom = '${taille.width.toInt()}';
+
+      Future<void> monter(WidgetTester tester, {Widget? barre}) async {
+        tester.view.physicalSize = taille;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final GlobalKey<NavigatorState> navigateur =
+            GlobalKey<NavigatorState>();
+        await tester.pumpWidget(
+          hoteCapture(
+            CoucheAvis(
+              avis: const <Widget>[BandeauAvisEphemere()],
+              child: Column(
+                children: <Widget>[
+                  ?barre,
+                  Expanded(
+                    child: Navigator(
+                      key: navigateur,
+                      onGenerateRoute: (RouteSettings _) =>
+                          MaterialPageRoute<void>(
+                            builder: (BuildContext _) => Scaffold(
+                              body: Column(
+                                children: <Widget>[
+                                  const SizedBox(height: 380),
+                                  // Les anciens controles du haut d'une
+                                  // liste (LOT 4 quater), restes montes
+                                  // sous le dossier.
+                                  RepereNavigationHaut(
+                                    child: Container(
+                                      key: const ValueKey<String>('liste'),
+                                      height: 50,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        // Le dossier s'ouvre par-dessus la liste (`push`).
+        unawaited(
+          navigateur.currentState!.push(
+            MaterialPageRoute<void>(
+              builder: (BuildContext _) => const Scaffold(
+                body: SizedBox(key: ValueKey<String>('dossier')),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        ProviderScope.containerOf(
+          tester.element(find.byType(BandeauAvisEphemere)),
+        ).read(avisEphemereProvider.notifier).dire('Avis du dossier');
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('$nom : sur le dossier, l avis est en haut de l ecran', (
+        WidgetTester tester,
+      ) async {
+        await monter(tester);
+        final Rect avis = tester.getRect(find.byKey(AvisFlottant.clePilule));
+        expect(avis.top, lessThanOrEqualTo(AppSpacing.sm + 1), reason: '$avis');
+        expect(avis.center.dx, moreOrLessEquals(taille.width / 2, epsilon: 1));
+      });
+
+      testWidgets('$nom : sous la barre du haut de l application', (
+        WidgetTester tester,
+      ) async {
+        await monter(
+          tester,
+          barre: const RepereNavigationHaut(
+            child: SizedBox(
+              key: ValueKey<String>('barre'),
+              height: 64,
+              width: double.infinity,
+            ),
+          ),
+        );
+        final Rect avis = tester.getRect(find.byKey(AvisFlottant.clePilule));
+        expect(avis.top, greaterThanOrEqualTo(64), reason: '$avis');
+        expect(avis.top, lessThanOrEqualTo(64 + AppSpacing.sm + 1));
+      });
+    }
   });
 }
