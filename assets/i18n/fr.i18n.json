@@ -10149,6 +10149,13 @@
       "introEnrolement": "Un mot de passe volé ne doit pas suffire pour ouvrir ce compte. Ajoutez une seconde étape avec une application d'authentification sur votre téléphone. Le code vous sera ensuite demandé à chaque connexion.",
       "videPhrase": "Installez-en une sur votre téléphone, par exemple Google Authenticator, Microsoft Authenticator ou Aegis, puis revenez ici.",
       "activeeTitre": "La double vérification est activée",
+      "appareil": {
+        "titre": "Cet appareil",
+        "memorise": "Cet appareil est mémorisé jusqu'au {date}\u00a0: le code ne vous y est pas redemandé avant cette date. Le mot de passe l'est toujours.",
+        "nonMemorise": "Cet appareil n'est pas mémorisé\u00a0: le code vous est demandé à chaque connexion.",
+        "oublier": "Oublier cet appareil",
+        "illisible": "Ce que cet appareil retient n'a pas pu être lu."
+      },
       "activeePhrase": "Le code de votre application d'authentification vous est demandé à chaque connexion.",
       "feuille": {
         "titre": "Code de vérification",
@@ -11955,6 +11962,12 @@
       "etapeCode": "Saisissez le code à six chiffres affiché par l'application.",
       "champCode": "Code à six chiffres",
       "activer": "Activer la protection",
+      "appareil": {
+        "caseLibelle": "Se souvenir de cet appareil pendant 30 jours",
+        "casePhrase": "Le code ne vous sera plus demandé sur cet appareil pendant 30 jours\u00a0; le mot de passe, toujours. Ne cochez pas sur un ordinateur partagé.",
+        "echu": "Les 30 jours de cet appareil sont passés\u00a0: saisissez votre code pour cette connexion.",
+        "refuse": "Cet appareil n'est plus reconnu, il a été oublié ou sa session a pris fin\u00a0: saisissez votre code pour cette connexion."
+      },
       "titreVerification": "Confirmez votre connexion",
       "introVerification": "Ouvrez votre application d'authentification et saisissez le code à six chiffres affiché pour ce compte.",
       "confirmer": "Confirmer",

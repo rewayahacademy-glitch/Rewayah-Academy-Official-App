@@ -98,4 +98,41 @@ void main() {
       isFalse,
     );
   });
+
+  // MFA-APPAREIL (directeur, 15/12/2026) : la revocation de la session
+  // memorisee de la direction est retenue, une fois, et elle seule.
+  test(
+    'revocation retenue : rien ne part, une seule fois, ce jeton seul',
+    () async {
+      final List<String> partis = <String>[];
+      final ClientHttpGarde c = ClientHttpGarde(
+        MockClient((http.Request r) async {
+          partis.add(r.headers['Authorization'] ?? '');
+          return http.Response('', 204);
+        }),
+        surJetonRefuse: () async {},
+      );
+      final Uri sortie = Uri.parse(
+        'https://x.supabase.co/auth/v1/logout?scope=local',
+      );
+      retenirRevocation('jeton-garde');
+      final http.Response r1 = await c.post(
+        sortie,
+        headers: <String, String>{'Authorization': 'Bearer jeton-autre'},
+      );
+      final http.Response r2 = await c.post(
+        sortie,
+        headers: <String, String>{'Authorization': 'Bearer jeton-garde'},
+      );
+      final http.Response r3 = await c.post(
+        sortie,
+        headers: <String, String>{'Authorization': 'Bearer jeton-garde'},
+      );
+      expect(
+        <int>[r1.statusCode, r2.statusCode, r3.statusCode],
+        <int>[204, 204, 204],
+      );
+      expect(partis, <String>['Bearer jeton-autre', 'Bearer jeton-garde']);
+    },
+  );
 }

@@ -6,10 +6,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/i18n/dates_appareil.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/features/compte/double_verification_page.dart';
 import 'package:rewayah_academy/features/mfa_controleur/flux_mfa.dart';
 import 'package:rewayah_academy/features/mfa_controleur/port_mfa.dart';
 
+import '../../capture/outil_capture.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart';
 
@@ -37,19 +40,60 @@ class _Port implements PortMfa {
   }
 }
 
+/// MFA-APPAREIL : le faux port de l'appareil memorise.
+class _Appareil implements PortAppareil {
+  _Appareil({this.fin});
+
+  DateTime? fin;
+  Object? erreurOubli;
+  int oublis = 0;
+
+  @override
+  Future<DateTime?> jusquau() async => fin;
+
+  @override
+  Future<void> oublier() async {
+    oublis++;
+    final Object? e = erreurOubli;
+    if (e != null) {
+      // ignore: only_throw_errors
+      throw e;
+    }
+    fin = null;
+  }
+
+  @override
+  Future<RepriseAppareil> reprendre() async => RepriseAppareil.aucune;
+
+  @override
+  Future<void> memoriser() async {}
+
+  @override
+  Future<void> nePasMemoriser() async {}
+}
+
 Future<_Port> _monter(
   WidgetTester tester,
   SituationMfa situation, {
   double largeur = 390,
+  double hauteur = 1600,
+  _Appareil? appareil,
+  bool ar = false,
 }) async {
   tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = Size(largeur, 1600);
+  tester.view.physicalSize = Size(largeur, hauteur);
   addTearDown(tester.view.reset);
   final _Port port = _Port(situation);
   await tester.pumpWidget(
     hote(
-      const DoubleVerificationPage(),
-      surcharges: <Override>[portMfaProvider.overrideWithValue(port)],
+      Directionality(
+        textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
+        child: const DoubleVerificationPage(),
+      ),
+      surcharges: <Override>[
+        portMfaProvider.overrideWithValue(port),
+        portAppareilProvider.overrideWithValue(appareil ?? _Appareil()),
+      ],
     ),
   );
   await tester.pumpAndSettle();
@@ -86,5 +130,85 @@ void main() {
     await _monter(tester, const MfaAVerifier('f1'));
     expect(find.byKey(DoubleVerificationPage.activeeKey), findsOneWidget);
     expect(find.byKey(FluxMfa.champCodeKey), findsNothing);
+  });
+
+  // MFA-APPAREIL (directeur, 15/12/2026) : ce que cet appareil retient.
+  group('cet appareil (MFA-APPAREIL)', () {
+    final DateTime fin = DateTime(2027, 1, 14, 9, 30);
+
+    testWidgets('non memorise : la phrase vraie, aucun bouton', (tester) async {
+      await _monter(tester, const MfaAVerifier('f1'));
+      final a = t.compte.doubleVerification.appareil;
+      expect(find.text(a.nonMemorise), findsOneWidget);
+      expect(find.byKey(DoubleVerificationPage.oublierKey), findsNothing);
+    });
+
+    for (final double largeur in <double>[390, 1440]) {
+      testWidgets('$largeur : memorise jusqu au …, puis oublie', (
+        tester,
+      ) async {
+        final _Appareil appareil = _Appareil(fin: fin);
+        await _monter(
+          tester,
+          const MfaAVerifier('f1'),
+          largeur: largeur,
+          appareil: appareil,
+        );
+        final a = t.compte.doubleVerification.appareil;
+        expect(
+          find.text(a.memorise(date: dateHeureDuGeste(fin))),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.byKey(DoubleVerificationPage.oublierKey));
+        await tester.pumpAndSettle();
+        expect(appareil.oublis, 1);
+        expect(find.text(a.nonMemorise), findsOneWidget);
+        expect(find.byKey(DoubleVerificationPage.oublierKey), findsNothing);
+      });
+    }
+
+    testWidgets('oublier hors ligne : le dit, la memoire reste', (
+      tester,
+    ) async {
+      final _Appareil appareil = _Appareil(fin: fin)
+        ..erreurOubli = const AppareilHorsLigne();
+      await _monter(tester, const MfaAVerifier('f1'), appareil: appareil);
+      await tester.tap(find.byKey(DoubleVerificationPage.oublierKey));
+      await tester.pumpAndSettle();
+      expect(find.text(t.commun.etats.horsLigne.phrase), findsOneWidget);
+      expect(find.byKey(DoubleVerificationPage.oublierKey), findsOneWidget);
+    });
+  });
+
+  // R3 : `CAPTURE_DIR=docs/current/captures/E2E/MFA-APPAREIL`, sinon saute.
+  group('Capture : MFA-APPAREIL securite', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    for (final (String langue, bool ar) in <(String, bool)>[
+      ('fr', false),
+      ('ar', true),
+    ]) {
+      for (final double largeur in <double>[390, 1440]) {
+        testWidgets('securite memorise $langue $largeur', (tester) async {
+          await tester.runAsync(
+            () => LocaleSettings.setLocale(ar ? AppLocale.ar : AppLocale.fr),
+          );
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          await _monter(
+            tester,
+            const MfaAVerifier('f1'),
+            largeur: largeur,
+            hauteur: largeur == 390 ? 844 : 900,
+            appareil: _Appareil(fin: DateTime(2027, 1, 14, 9, 30)),
+            ar: ar,
+          );
+          await capturerVue(
+            tester,
+            'securite_appareil_${langue}_${largeur.toInt()}',
+          );
+        });
+      }
+    }
   });
 }

@@ -35,6 +35,16 @@ class ClientHttpGarde extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest requete) async {
+    if (revocationRetenue(requete)) {
+      // MFA-APPAREIL : la sortie locale est faite par gotrue ; la session
+      // `aal2` rangee sur cet appareil n'est pas revoquee. Aucune requete ne
+      // part ; la reponse est celle d'une sortie reussie, sans corps.
+      return http.StreamedResponse(
+        const Stream<List<int>>.empty(),
+        204,
+        request: requete,
+      );
+    }
     final http.StreamedResponse reponse = await _interne.send(requete);
     if (reponse.statusCode != 401 || !requete.url.path.contains('/rest/v1/')) {
       return reponse;
@@ -65,6 +75,37 @@ class ClientHttpGarde extends http.BaseClient {
 
   @override
   void close() => _interne.close();
+}
+
+/// Les jetons d'acces dont la revocation ne doit pas partir (MFA-APPAREIL).
+///
+/// Quand la direction se deconnecte d'un appareil memorise, gotrue efface la
+/// session locale puis demande au serveur de la revoquer (`POST
+/// /auth/v1/logout`), sans moyen public de ne faire que la premiere moitie.
+/// Le jeton retenu ici fait taire cette seule demande, une fois : la session
+/// `aal2` reste valable cote serveur, et son jeton de rafraichissement est
+/// range dans le coffre (`stockage_securise.dart`, `MemoireAppareil`). Toute autre sortie, et
+/// toute autre requete, part telle quelle.
+final Set<String> _revocationsRetenues = <String>{};
+
+/// Retient, une fois, la revocation de la session de [jetonAcces].
+void retenirRevocation(String jetonAcces) =>
+    _revocationsRetenues.add(jetonAcces);
+
+/// Vrai (et la retenue est consommee) quand [requete] est la demande de
+/// revocation d'une session retenue par [retenirRevocation].
+bool revocationRetenue(http.BaseRequest requete) {
+  if (_revocationsRetenues.isEmpty ||
+      requete.method != 'POST' ||
+      !requete.url.path.endsWith('/auth/v1/logout')) {
+    return false;
+  }
+  final String? autorisation =
+      requete.headers['Authorization'] ?? requete.headers['authorization'];
+  if (autorisation == null || !autorisation.startsWith('Bearer ')) {
+    return false;
+  }
+  return _revocationsRetenues.remove(autorisation.substring(7));
 }
 
 /// Vrai quand le corps d'une 401 de PostgREST dit que le JETON est refuse.

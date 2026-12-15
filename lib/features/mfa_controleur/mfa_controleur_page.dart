@@ -26,7 +26,9 @@ const double _largeurCarte = 460;
 /// direction. Une seule page pour les deux comptes : seuls le titre et la
 /// phrase de l'enrolement changent, selon la capacite
 /// `peutActiverDoubleVerification` (jamais le role). « Se deconnecter » reste
-/// toujours offert : personne n'est enferme ici.
+/// toujours offert : personne n'est enferme ici. La direction, et elle seule,
+/// a aussi « Se souvenir de cet appareil pendant 30 jours » (MFA-APPAREIL,
+/// directeur, 15/12/2026).
 class MfaControleurPage extends ConsumerWidget {
   /// Cree la page.
   const MfaControleurPage({super.key});
@@ -70,6 +72,9 @@ class MfaControleurPage extends ConsumerWidget {
                         maxWidth: _largeurCarte,
                       ),
                       child: FluxMfa(
+                        // Un flux par capacite : la reprise de l'appareil
+                        // memorise se lance a la creation du flux.
+                        key: ValueKey<bool>(direction),
                         titreEnrolement: direction
                             ? t.controleur.mfa.direction.titreEnrolement
                             : null,
@@ -79,6 +84,9 @@ class MfaControleurPage extends ConsumerWidget {
                         videPhrase: direction
                             ? t.compte.doubleVerification.videPhrase
                             : null,
+                        // MFA-APPAREIL : la direction seule peut faire
+                        // memoriser cet appareil, jamais le controleur.
+                        memoireAppareil: direction,
                         onSeDeconnecter: () =>
                             unawaited(seDeconnecter(context, ref)),
                       ),

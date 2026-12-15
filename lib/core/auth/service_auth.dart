@@ -4,8 +4,12 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../cache/secure/stockage_securise.dart'
+    show AppareilMemorise, MemoireAppareil, memoireAppareilProvider;
 import '../i18n/strings.g.dart';
 import '../observabilite/journal_dev.dart';
+import '../session/claims_jwt.dart';
+import '../session/client_http_garde.dart' show retenirRevocation;
 import 'adresse_retour.dart';
 
 /// Ce que l'application sait faire de l'authentification.
@@ -57,9 +61,14 @@ abstract interface class ServiceAuth {
 /// L'implementation reelle.
 class ServiceAuthSupabase implements ServiceAuth {
   /// Cree le service a partir d'un client Supabase.
-  const ServiceAuthSupabase(this._client);
+  ///
+  /// [memoire] : les appareils memorises de la direction (MFA-APPAREIL) ;
+  /// nul, aucune session n'est jamais gardee a la sortie.
+  const ServiceAuthSupabase(this._client, {this._memoire, this._maintenant});
 
   final SupabaseClient _client;
+  final MemoireAppareil? _memoire;
+  final DateTime Function()? _maintenant;
 
   /// L'adresse ou le fournisseur doit ramener l'usager.
   ///
@@ -124,6 +133,7 @@ class ServiceAuthSupabase implements ServiceAuth {
 
   @override
   Future<void> deconnexion() async {
+    await _rangerSessionMemorisee();
     // Locale d'abord : gotrue retire la session et previent ses abonnes
     // (`signedOut`) AVANT son appel au serveur (`_signOut`, portee locale).
     // L'appel n'est pas attendu : un reseau coupe ou lent ne retient jamais
@@ -140,11 +150,54 @@ class ServiceAuthSupabase implements ServiceAuth {
       ),
     );
   }
+
+  /// MFA-APPAREIL (directeur, 15/12/2026) : la direction qui a coche « Se
+  /// souvenir de cet appareil » et dont la memoire court encore sort sans que
+  /// sa session `aal2` soit revoquee. Son jeton de rafraichissement est range
+  /// dans le coffre, et la demande de revocation de CETTE session est retenue
+  /// ([retenirRevocation]) : la sortie locale reste entiere (session effacee,
+  /// `signedOut` publie, session persistee retiree par supabase_flutter).
+  ///
+  /// Rien n'est garde pour une session `aal1`, une memoire echue (effacee
+  /// ici) ou un compte sans memoire : la sortie revoque comme avant. Au moindre
+  /// echec du coffre, la session est revoquee : le cas sur est le defaut.
+  Future<void> _rangerSessionMemorisee() async {
+    final MemoireAppareil? memoire = _memoire;
+    final Session? session = _client.auth.currentSession;
+    if (memoire == null || session == null) return;
+    try {
+      final AppareilMemorise? entree = await memoire
+          .lire(session.user.id)
+          .timeout(_delaiCoffre);
+      if (entree == null) return;
+      final DateTime maintenant = (_maintenant ?? DateTime.now)();
+      if (entree.echueA(maintenant)) {
+        await memoire.effacer(entree.profilId).timeout(_delaiCoffre);
+        return;
+      }
+      final String? jeton = session.refreshToken;
+      final bool aal2 =
+          ClaimsJwt.depuisJeton(session.accessToken).niveauAssurance == 'aal2';
+      if (jeton == null || jeton.isEmpty || !aal2) return;
+      await memoire.ecrire(entree.avecJeton(jeton)).timeout(_delaiCoffre);
+      retenirRevocation(session.accessToken);
+    } on Object catch (erreur) {
+      journalDev(
+        'Deconnexion : appareil non memorise (${erreur.runtimeType}).',
+      );
+    }
+  }
 }
+
+/// Le coffre de l'appareil ne retient jamais la sortie plus longtemps.
+const Duration _delaiCoffre = Duration(seconds: 2);
 
 /// Le service d'authentification employe par l'application.
 final Provider<ServiceAuth> serviceAuthProvider = Provider<ServiceAuth>(
-  (Ref ref) => ServiceAuthSupabase(Supabase.instance.client),
+  (Ref ref) => ServiceAuthSupabase(
+    Supabase.instance.client,
+    memoire: ref.watch(memoireAppareilProvider),
+  ),
 );
 
 /// Une adresse electronique plausible.
