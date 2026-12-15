@@ -251,51 +251,71 @@ final Provider<SystemeAppareil> systemeAppareilProvider =
 String _chiffres(String numero) => numero.replaceAll(RegExp('[^0-9]'), '');
 
 /// Le lien web de la conversation avec [numero] : `https://wa.me/<chiffres>`,
-/// sans le « + » ni rien qui ne soit un chiffre.
-Uri lienWhatsapp(String numero) => Uri.https('wa.me', '/${_chiffres(numero)}');
+/// sans le « + » ni rien qui ne soit un chiffre. Avec [texte]
+/// (WHATSAPP-MODELES, 15/12/2026), le message est pose dans la zone de
+/// saisie (`?text=`) ; sans lui, le lien est celui d'avant, a l'octet pres.
+Uri lienWhatsapp(String numero, {String? texte}) => Uri.https(
+  'wa.me',
+  '/${_chiffres(numero)}',
+  texte == null ? null : <String, String>{'text': texte},
+);
 
 /// Le paquet Android de WhatsApp Business, ou est le compte de l'academie.
 const String paquetWhatsappBusiness = 'com.whatsapp.w4b';
 
 /// Le lien qui ouvre la conversation avec [numero] sur [systeme] : sur
 /// Android, l'adresse `intent:` vers WhatsApp Business, wa.me en repli ;
-/// sur iOS, wa.me ; sur ordinateur, WhatsApp Web.
-Uri lienOuvertureWhatsapp(String numero, SystemeAppareil systeme) {
-  final Uri web = lienWhatsapp(numero);
+/// sur iOS, wa.me ; sur ordinateur, WhatsApp Web. Avec [texte], le message
+/// est pose dans la zone de saisie (`text`) ; sans lui, le lien est celui
+/// d'avant, a l'octet pres.
+Uri lienOuvertureWhatsapp(
+  String numero,
+  SystemeAppareil systeme, {
+  String? texte,
+}) {
+  final Uri web = lienWhatsapp(numero, texte: texte);
   if (systeme == SystemeAppareil.autre) {
     // Ordinateur (directeur, 14/12/2026 : « je n'ai pas l'app de bureau,
     // juste le Web ») : WhatsApp Web directement sur la conversation, sans la
     // page intermediaire de wa.me.
     return Uri.https('web.whatsapp.com', '/send', <String, String>{
       'phone': _chiffres(numero),
+      'text': ?texte,
     });
   }
   if (systeme != SystemeAppareil.android) {
     return web;
   }
   final String repli = Uri.encodeComponent(web.toString());
+  final String message = texte == null
+      ? ''
+      : '&text=${Uri.encodeQueryComponent(texte)}';
   return Uri.parse(
-    'intent://send/?phone=${_chiffres(numero)}'
+    'intent://send/?phone=${_chiffres(numero)}$message'
     '#Intent;scheme=whatsapp;package=$paquetWhatsappBusiness;'
     'S.browser_fallback_url=$repli;end',
   );
 }
 
-/// Ouvre la conversation WhatsApp avec un numero.
-typedef OuvreurWhatsapp = Future<void> Function(String numero);
+/// Ouvre la conversation WhatsApp avec un numero, et, avec [texte], le
+/// message pose dans la zone de saisie (la personne relit et envoie
+/// elle-meme dans WhatsApp).
+typedef OuvreurWhatsapp = Future<void> Function(String numero, {String? texte});
 
 /// L'ouvreur unique d'une conversation WhatsApp : Android dans la fenetre
 /// courante, ailleurs un nouvel onglet ; le lien wa.me copie si rien ne
 /// s'ouvre.
 final Provider<OuvreurWhatsapp> ouvreurWhatsappProvider =
     Provider<OuvreurWhatsapp>((Ref ref) {
-      return (String numero) async {
+      return (String numero, {String? texte}) async {
         final SystemeAppareil systeme = ref.read(systemeAppareilProvider);
         final OuvreurOnglet ouvrir = systeme == SystemeAppareil.android
             ? ref.read(ouvreurFenetreProvider)
             : ref.read(ouvreurOngletProvider);
-        if (!await ouvrir(lienOuvertureWhatsapp(numero, systeme))) {
-          await copierLien(lienWhatsapp(numero));
+        if (!await ouvrir(
+          lienOuvertureWhatsapp(numero, systeme, texte: texte),
+        )) {
+          await copierLien(lienWhatsapp(numero, texte: texte));
         }
       };
     });
