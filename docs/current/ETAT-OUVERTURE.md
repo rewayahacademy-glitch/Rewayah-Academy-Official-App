@@ -70,7 +70,7 @@ Relevé du garde-cap, le 04/11, d'après `git log --first-parent origin/main` (m
 | 189, 205, 208 | V1-a, V1-a-bis (super-admin des deux côtés), V1-b (créneaux) : entretiens, serveur | 1 | en production. Les écrans V2 sont en cours, V2-e (PR 216) attend son tour |
 | 198, 201 | SUPPRIMER serveur, puis SUPPRIMER-bis (restaurer, lister) | hors ligne (demande du 03/11) | en production. Les écrans (PR 210) attendent l'enrôlement du téléphone du directeur |
 | 206, 209 | ANTI-ROBOT (Turnstile), CONNEXION-UX, CHARGEMENT | 3 | en production, avec la clé Turnstile vide : le contrôle n'est pas actif tant que le directeur n'a pas posé les clés |
-| 211 | MFA-DIRECTION : double vérification de la direction | 1, 3 (gestes aal2) | en production. Il manque l'enrôlement du directeur |
+| 211 | MFA-DIRECTION : double vérification de la direction | 1, 3 (gestes aal2) | en production. MFA-ADMIN (15/12/2026, PR brouillon) : la seconde étape à chaque connexion de la direction, enrôlement compris ; non installé |
 | 212 | PHOTOS-2a : photo synchronisée, écriture directe fermée | 3, 7 | en production. Le client est déployé avant la migration |
 | 214 | FUSEAUX serveur : `horloge_interlocuteurs` | 5, 7 | en production. Le client est en cours |
 | 213 | DEFIL-FEUILLE-bis | tous | en production |

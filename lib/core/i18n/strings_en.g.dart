@@ -8941,15 +8941,15 @@ class _Traductions$compte$doubleVerification$en extends Traductions$compte$doubl
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get rubriqueDetail => 'Double verification for the management\'s sensitive actions';
+	@override String get rubriqueDetail => 'Double verification of every management sign-in';
 	@override String get saisirCode => 'Enter my verification code';
 	@override String get titre => 'Security';
-	@override String get sousTitre => 'Double verification protects the management\'s sensitive actions: deleting or restoring an account, processing a deletion request, publishing the commercial policy, importing forms, inviting an accountant.';
+	@override String get sousTitre => 'Double verification protects every management sign-in: a stolen password is not enough to open this account.';
 	@override String get titreEnrolement => 'Turn on double verification';
-	@override String get introEnrolement => 'A stolen sign-in link must not be enough to delete an account. Add a second step with an authentication app on your phone. You only do it once; the code is then asked for at the time of a sensitive action.';
+	@override String get introEnrolement => 'A stolen password must not be enough to open this account. Add a second step with an authentication app on your phone. The code will then be asked for at every sign-in.';
 	@override String get videPhrase => 'Install one on your phone, for example Google Authenticator, Microsoft Authenticator or Aegis, then come back here.';
 	@override String get activeeTitre => 'Double verification is on';
-	@override String get activeePhrase => 'The code from your authentication app will be asked for at the time of a sensitive action, once per sign-in.';
+	@override String get activeePhrase => 'The code from your authentication app is asked for at every sign-in.';
 	@override late final _Traductions$compte$doubleVerification$feuille$en feuille = _Traductions$compte$doubleVerification$feuille$en._(_root);
 }
 
@@ -10698,6 +10698,7 @@ class _Traductions$controleur$mfa$en extends Traductions$controleur$mfa$fr {
 	@override String get videRetour => 'I installed the app';
 	@override String get seDeconnecter => 'Sign out';
 	@override String get chargement => 'Checking your account';
+	@override late final _Traductions$controleur$mfa$direction$en direction = _Traductions$controleur$mfa$direction$en._(_root);
 }
 
 // Path: controleur.historique
@@ -22778,6 +22779,17 @@ class _Traductions$enseignant$ficheGroupe$pause$en extends Traductions$enseignan
 	@override String get indisponibleTitre => 'The scheduled break is not available yet';
 	@override String get indisponiblePhrase => 'It will be offered here as soon as Rewayah serves it.';
 	@override String get illisible => 'The break setting could not be loaded.';
+}
+
+// Path: controleur.mfa.direction
+class _Traductions$controleur$mfa$direction$en extends Traductions$controleur$mfa$direction$fr {
+	_Traductions$controleur$mfa$direction$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titreEnrolement => 'Protect your management account';
+	@override String get introEnrolement => 'This account opens everything: families, classes, payments. A stolen password must not be enough: add a second step with an authenticator app. The code will then be asked for at every sign-in.';
 }
 
 // Path: tc.groupe.mesGroupes
@@ -45225,15 +45237,15 @@ extension on TraductionsEn {
 			'compte.deconnexionDetail' => 'End the session on this device',
 			'compte.version' => ({required Object version, required Object build}) => 'Version ${version} (${build})',
 			'compte.versionSeule' => ({required Object version}) => 'Version ${version}',
-			'compte.doubleVerification.rubriqueDetail' => 'Double verification for the management\'s sensitive actions',
+			'compte.doubleVerification.rubriqueDetail' => 'Double verification of every management sign-in',
 			'compte.doubleVerification.saisirCode' => 'Enter my verification code',
 			'compte.doubleVerification.titre' => 'Security',
-			'compte.doubleVerification.sousTitre' => 'Double verification protects the management\'s sensitive actions: deleting or restoring an account, processing a deletion request, publishing the commercial policy, importing forms, inviting an accountant.',
+			'compte.doubleVerification.sousTitre' => 'Double verification protects every management sign-in: a stolen password is not enough to open this account.',
 			'compte.doubleVerification.titreEnrolement' => 'Turn on double verification',
-			'compte.doubleVerification.introEnrolement' => 'A stolen sign-in link must not be enough to delete an account. Add a second step with an authentication app on your phone. You only do it once; the code is then asked for at the time of a sensitive action.',
+			'compte.doubleVerification.introEnrolement' => 'A stolen password must not be enough to open this account. Add a second step with an authentication app on your phone. The code will then be asked for at every sign-in.',
 			'compte.doubleVerification.videPhrase' => 'Install one on your phone, for example Google Authenticator, Microsoft Authenticator or Aegis, then come back here.',
 			'compte.doubleVerification.activeeTitre' => 'Double verification is on',
-			'compte.doubleVerification.activeePhrase' => 'The code from your authentication app will be asked for at the time of a sensitive action, once per sign-in.',
+			'compte.doubleVerification.activeePhrase' => 'The code from your authentication app is asked for at every sign-in.',
 			'compte.doubleVerification.feuille.titre' => 'Verification code',
 			'compte.doubleVerification.feuille.intro' => 'This action requires double verification. Open your authentication app and enter the six-digit code shown for this account.',
 			'compte.doubleVerification.feuille.confirmer' => 'Confirm the code and continue',
@@ -46811,6 +46823,8 @@ extension on TraductionsEn {
 			'controleur.mfa.videRetour' => 'I installed the app',
 			'controleur.mfa.seDeconnecter' => 'Sign out',
 			'controleur.mfa.chargement' => 'Checking your account',
+			'controleur.mfa.direction.titreEnrolement' => 'Protect your management account',
+			'controleur.mfa.direction.introEnrolement' => 'This account opens everything: families, classes, payments. A stolen password must not be enough: add a second step with an authenticator app. The code will then be asked for at every sign-in.',
 			'controleur.historique.titre' => 'History',
 			'controleur.historique.provisoire' => 'This screen is being prepared.',
 			'controleur.historique.envoye' => 'Sent',
@@ -47261,10 +47275,10 @@ extension on TraductionsEn {
 			'tc.coran.fidelite.approchee' => 'Approximate layout',
 			'tc.coran.fidelite.approcheeDetail' => 'The verses on this page are exactly those of the Madinah Mushaf page. Their split across lines, however, is that of this screen: the edition\'s line breaks are not imported yet.',
 			'tc.coran.fidelite.fidele' => 'Edition layout',
-			'tc.coran.zoom.bride' => 'Zoom limited by the width: beyond this, a word would be cut.',
-			'tc.coran.zoom.valeur' => ({required Object pourcent}) => '${pourcent}%',
 			_ => null,
 		} ?? switch (path) {
+			'tc.coran.zoom.bride' => 'Zoom limited by the width: beyond this, a word would be cut.',
+			'tc.coran.zoom.valeur' => ({required Object pourcent}) => '${pourcent}%',
 			'tc.coran.zoom.renvoiLectureAgrandie' => 'To enlarge the text, switch to enlarged reading: the Mushaf page keeps its geometry.',
 			'tc.coran.zoom.maximale' => 'Maximum size reached',
 			'tc.coran.navigation.titre' => 'Go to',
@@ -47775,10 +47789,10 @@ extension on TraductionsEn {
 			'adulte.recharge.resultat.formulaireEchecTitre' => 'The payment form did not appear.',
 			'adulte.recharge.resultat.formulaireEchecPhrase' => 'Try again in a moment. Nothing was paid through this form.',
 			'adulte.recharge.resultat.formulaireSansPayer' => 'Back to balances without paying',
-			'adulte.recharge.resultat.preparationTitre' => 'Payment being prepared',
-			'adulte.recharge.resultat.preparationPhrase' => 'Check the breakdown before paying.',
 			_ => null,
 		} ?? switch (path) {
+			'adulte.recharge.resultat.preparationTitre' => 'Payment being prepared',
+			'adulte.recharge.resultat.preparationPhrase' => 'Check the breakdown before paying.',
 			'adulte.recharge.resultat.attenteTitre' => 'Payment being confirmed',
 			'adulte.recharge.resultat.attentePhrase' => 'The payment provider has not confirmed yet. Balances only change after its confirmation.',
 			'adulte.recharge.resultat.attenteBandeauTitre' => 'Do not pay a second time.',
@@ -48289,10 +48303,10 @@ extension on TraductionsEn {
 			'suiviDemandes.situation.enseignantAffecte' => 'Class approved · teacher assigned',
 			'suiviDemandes.situation.listeAttente' => 'Your request is on the waiting list',
 			'suiviDemandes.situation.eleveIntegre' => 'Class approved · teacher assigned · student placed',
-			'suiviDemandes.situation.coursCommences' => 'Classes have started',
-			'suiviDemandes.prochaine.envoyee' => 'Next step: forming the class',
 			_ => null,
 		} ?? switch (path) {
+			'suiviDemandes.situation.coursCommences' => 'Classes have started',
+			'suiviDemandes.prochaine.envoyee' => 'Next step: forming the class',
 			'suiviDemandes.prochaine.classeValidee' => 'Next step: the class teacher is appointed. We will let you know as soon as it is done.',
 			'suiviDemandes.prochaine.listeAttente' => 'We will let you know as soon as a place opens. No date is announced until it is known.',
 			'suiviDemandes.prochaine.eleveIntegre' => 'Next step: classes start',
@@ -48803,10 +48817,10 @@ extension on TraductionsEn {
 			'com.messages.demo.f.rachid' => 'Mr Rachid',
 			'com.messages.demo.f.controleurPedagogique' => 'Teaching reviewer',
 			'com.messages.demo.f.youssef' => 'Youssef',
-			'com.messages.demo.f.enseignantFajr' => 'Teacher of the Al-Fajr class',
-			'com.messages.demo.f.khadija' => 'Khadija',
 			_ => null,
 		} ?? switch (path) {
+			'com.messages.demo.f.enseignantFajr' => 'Teacher of the Al-Fajr class',
+			'com.messages.demo.f.khadija' => 'Khadija',
 			'com.messages.demo.f.eleveFajr' => 'Student of the Al-Fajr class',
 			'com.messages.demo.f.adam' => 'Adam',
 			'com.messages.demo.f.yasmine' => 'Yasmine',
@@ -49317,10 +49331,10 @@ extension on TraductionsEn {
 			'com.annonces.toutesAcademie' => 'The whole academy',
 			'com.annonces.publieur.titre' => 'New announcement',
 			'com.annonces.publieur.etapes.contenu' => 'Announcement content',
-			'com.annonces.publieur.etapes.audience' => 'Announcement recipients',
-			'com.annonces.publieur.etapes.programmation' => 'Publication date',
 			_ => null,
 		} ?? switch (path) {
+			'com.annonces.publieur.etapes.audience' => 'Announcement recipients',
+			'com.annonces.publieur.etapes.programmation' => 'Publication date',
 			'com.annonces.publieur.etapes.previsualisation' => 'Announcement preview',
 			'com.annonces.publieur.etapes.publication' => 'Announcement publication',
 			'com.annonces.publieur.contexte.contenu' => 'Write what the recipients need to know. An announcement goes one way only: no one replies to it.',
@@ -49831,10 +49845,10 @@ extension on TraductionsEn {
 			'comptable.paiements.detail.total' => 'Total to pay',
 			'comptable.paiements.detail.lignes' => 'Calculation details',
 			'comptable.paiements.detail.remplacementTitre' => 'Replacements',
-			'comptable.paiements.detail.remplacementIntro' => 'Sessions taught as a replacement in another teacher\'s Class. They are paid once their total reaches the minimum set by the management; otherwise they wait for the following month.',
-			'comptable.paiements.detail.remplacementGains' => 'Replacement earnings this month',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.paiements.detail.remplacementIntro' => 'Sessions taught as a replacement in another teacher\'s Class. They are paid once their total reaches the minimum set by the management; otherwise they wait for the following month.',
+			'comptable.paiements.detail.remplacementGains' => 'Replacement earnings this month',
 			'comptable.paiements.detail.remplacementReport' => 'Carried over from previous months',
 			'comptable.paiements.detail.remplacementMinimum' => 'Minimum payout',
 			'comptable.paiements.detail.remplacementVerse' => 'Paid this month',
@@ -50345,10 +50359,10 @@ extension on TraductionsEn {
 			'comptable.validation.valider' => 'Validate',
 			'comptable.validation.refuser' => 'Decline',
 			'comptable.validation.annuler' => 'Cancel',
-			'comptable.validation.fermer' => 'Close',
-			'comptable.validation.confirmerRefus' => 'Confirm the refusal',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.validation.fermer' => 'Close',
+			'comptable.validation.confirmerRefus' => 'Confirm the refusal',
 			'comptable.validation.motifTitre' => 'Reason for refusal',
 			'comptable.validation.motifPhrase' => 'The Accountant will read this reason with the decision. Choose one, or give your own.',
 			'comptable.validation.motifs.coordonnees' => 'Beneficiary\'s details to verify',
@@ -50859,10 +50873,10 @@ extension on TraductionsEn {
 			'juridique.cookies.s5.blocs.0' => 'You may clear the site\'s data in your browser settings, or sign out from the Account. You will then have to sign in again and redo your display settings.',
 			'juridique.cookies.s6.titre' => '6. Third-party services',
 			'juridique.cookies.s6.blocs.0' => 'If you leave Rewayah Academy for another service, for example payment, that service applies its own rules.',
-			'juridique.enfants.titre' => 'Child protection',
-			'juridique.enfants.resume' => 'How we protect minor students.',
 			_ => null,
 		} ?? switch (path) {
+			'juridique.enfants.titre' => 'Child protection',
+			'juridique.enfants.resume' => 'How we protect minor students.',
 			'juridique.enfants.intro' => 'Minor students take their classes under an adult\'s responsibility. Here are the rules we apply and how to raise a concern with us.',
 			'juridique.enfants.s1.titre' => '1. A responsible adult',
 			'juridique.enfants.s1.blocs.0' => 'A child shall not access classes without an authorized adult Guardian. Registration, agreements and payments are the Guardian\'s responsibility.',
@@ -51373,10 +51387,10 @@ extension on TraductionsEn {
 			'payUx.repriseTitre' => 'Did you leave the form without paying?',
 			'payUx.reprisePhrase' => 'Resume the payment: a new form opens. If the payment already went through, nothing is paid twice; reload to see its status.',
 			'payUx.reprendre' => 'Resume payment',
-			'payUx.rassurance' => 'Payment is processed by Stripe. Your card details go directly to Stripe: Rewayah Academy does not see them and does not keep them.',
-			'payUx.precedentOuvertTitre' => 'The payment started earlier could not be closed',
 			_ => null,
 		} ?? switch (path) {
+			'payUx.rassurance' => 'Payment is processed by Stripe. Your card details go directly to Stripe: Rewayah Academy does not see them and does not keep them.',
+			'payUx.precedentOuvertTitre' => 'The payment started earlier could not be closed',
 			'payUx.precedentOuvertPhrase' => 'Nothing is paid twice and no new form opens. Try again in a moment: if that payment has just gone through, it will appear in your payments.',
 			'payUx.payer' => 'Pay',
 			'payUx.ouCarte' => 'Or pay by card',
@@ -51887,10 +51901,10 @@ extension on TraductionsEn {
 			'apprendre.bibliotheque.rayonCoursVide.invitation' => 'They appear as soon as the academy publishes them.',
 			'apprendre.bibliotheque.rayonPlusLoinVide' => 'More documents will arrive here',
 			'apprendre.bibliotheque.affichage.libelle' => 'Document display',
-			'apprendre.bibliotheque.affichage.grille' => 'Grid',
-			'apprendre.bibliotheque.affichage.liste' => 'List',
 			_ => null,
 		} ?? switch (path) {
+			'apprendre.bibliotheque.affichage.grille' => 'Grid',
+			'apprendre.bibliotheque.affichage.liste' => 'List',
 			'apprendre.bibliotheque.filtres.libelle' => 'Document type',
 			'apprendre.bibliotheque.type.document' => 'Document',
 			'apprendre.bibliotheque.type.audio' => 'Audio',
@@ -52401,10 +52415,10 @@ extension on TraductionsEn {
 			'onboarding.lecture.sous' => 'Hafs is preselected.',
 			'onboarding.lecture.hafs' => 'Hafs reading',
 			'onboarding.lecture.hafsDesc' => 'The most widespread, chosen by default',
-			'onboarding.lecture.warsh' => 'Warsh reading',
-			'onboarding.lecture.warshDesc' => 'We note it for the administration',
 			_ => null,
 		} ?? switch (path) {
+			'onboarding.lecture.warsh' => 'Warsh reading',
+			'onboarding.lecture.warshDesc' => 'We note it for the administration',
 			'onboarding.lecture.autre' => 'Another reading',
 			'onboarding.lecture.autreDesc' => 'To be specified',
 			'onboarding.lecture.autreEtiquette' => 'Which one?',
@@ -52915,10 +52929,10 @@ extension on TraductionsEn {
 			'ge.equipe.collaborateur.dossiers.aucun' => 'No file assigned.',
 			'ge.equipe.collaborateur.dossiers.depuis' => ({required Object date}) => 'Assigned on ${date}',
 			'ge.equipe.collaborateur.dossiers.liberer' => 'Free the file',
-			'ge.equipe.collaborateur.dossiers.menu' => ({required Object nom}) => 'More actions for ${nom}',
-			'ge.equipe.collaborateur.dossiers.sansNom' => 'A family\'s file',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.collaborateur.dossiers.menu' => ({required Object nom}) => 'More actions for ${nom}',
+			'ge.equipe.collaborateur.dossiers.sansNom' => 'A family\'s file',
 			'ge.equipe.collaborateur.alertes.titre' => 'Alerts received',
 			'ge.equipe.collaborateur.alertes.phrase' => 'The alerts this person receives, from their capabilities.',
 			'ge.equipe.collaborateur.alertes.aucune' => 'This person receives no alert.',
@@ -53429,10 +53443,10 @@ extension on TraductionsEn {
 			'ge.inscriptions.vueNombre' => ({required Object vue, required Object n}) => '${vue} (${n})',
 			'ge.inscriptions.rechercher' => 'Search for a request',
 			'ge.inscriptions.rechercheAide' => 'Name, e‑mail, ID or reference',
-			'ge.inscriptions.filtres.type' => 'Type',
-			'ge.inscriptions.filtres.typeTous' => 'All requests',
 			_ => null,
 		} ?? switch (path) {
+			'ge.inscriptions.filtres.type' => 'Type',
+			'ge.inscriptions.filtres.typeTous' => 'All requests',
 			'ge.inscriptions.filtres.typeFamille' => 'Families',
 			'ge.inscriptions.filtres.typeAdulte' => 'Adult students',
 			'ge.inscriptions.filtres.mesDossiers' => 'My files',
@@ -53943,10 +53957,10 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.corrections.photo.choisie' => 'A photo is chosen.',
 			'ge.eleves.dossier.corrections.photo.aucune' => 'Choose a photo first.',
 			'ge.eleves.dossier.corrections.photo.envoiEchec' => 'The photo upload failed; nothing changed on the record. Try again.',
-			'ge.eleves.dossier.corrections.photo.action' => 'Change the photo',
-			'ge.eleves.dossier.corrections.photo.fait' => 'The photo is changed.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.dossier.corrections.photo.action' => 'Change the photo',
+			'ge.eleves.dossier.corrections.photo.fait' => 'The photo is changed.',
 			'ge.eleves.dossier.corrections.photo.faitPar' => ({required Object par, required Object le}) => 'Photo changed by ${par} on ${le}.',
 			'ge.eleves.dossier.corrections.photo.ajouter' => 'Add the photo',
 			'ge.eleves.dossier.corrections.photo.ajouterTitre' => 'Add the student\'s photo',
@@ -54457,10 +54471,10 @@ extension on TraductionsEn {
 			'cy.creneau.creerPour' => ({required Object creneau}) => 'Create the class with the requests for ${creneau}',
 			'cy.creer.titre' => 'Create the class',
 			'cy.creer.contexte' => ({required Object nb}) => 'The class brings these ${nb} requests together. Each family is told in the app.',
-			'cy.creer.enseignant' => 'Teacher',
-			'cy.creer.sansEnseignant' => 'No teacher for now',
 			_ => null,
 		} ?? switch (path) {
+			'cy.creer.enseignant' => 'Teacher',
+			'cy.creer.sansEnseignant' => 'No teacher for now',
 			'cy.creer.sansEnseignantDetail' => 'Without a teacher, the class waits for one: you will choose them from the class.',
 			'cy.creer.possibles' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'One teacher is free for this slot.', other: '${n} teachers are free for this slot.', ), 
 			'cy.creer.motif' => 'Class created from slot requests',
@@ -54971,10 +54985,10 @@ extension on TraductionsEn {
 			'pointSeance.pasEncoreEnvoye' => 'The teacher has not sent the check for this session yet.',
 			'pointSeance.nonTenueTitre' => 'The session is not over',
 			'pointSeance.nonTenue' => 'The check is done as soon as the session ends. Come back here after the class.',
-			'pointSeance.aucunPresent' => 'No student was present for at least half of the class. There is no check to do for this session.',
-			'pointSeance.erreur' => 'The check for this session could not be read. Try again in a moment.',
 			_ => null,
 		} ?? switch (path) {
+			'pointSeance.aucunPresent' => 'No student was present for at least half of the class. There is no check to do for this session.',
+			'pointSeance.erreur' => 'The check for this session could not be read. Try again in a moment.',
 			'pointSeance.sansDonnees' => 'The check for this session',
 			'pointSeance.refusDelai' => 'The correction period is over. To change an answer, write to the management.',
 			'pointSeance.refusPresents' => 'The list of students present has changed. The page was reloaded: check your answers, then send again.',
