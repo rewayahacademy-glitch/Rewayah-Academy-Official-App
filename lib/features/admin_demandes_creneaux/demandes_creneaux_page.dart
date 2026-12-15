@@ -43,7 +43,6 @@ import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
-import '../../core/fraicheur/avis_flottant.dart' show RepereNavigationHaut;
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
 import '../../core/gestion_eleves/port_vitrine_direction.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
@@ -336,10 +335,7 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
     final Widget tete = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        RepereNavigationHaut(child: controles),
-        Ecart.vLg,
-      ],
+      children: <Widget>[controles, Ecart.vLg],
     );
 
     final Widget corps = switch (_vue) {

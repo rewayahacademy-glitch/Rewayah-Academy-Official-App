@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/enseignant/modeles_enseignant.dart' show SeanceEnseignant;
 import '../../core/enseignant/service_enseignant.dart'
     show seancesEnseignantProvider;
+import '../../core/fraicheur/avis_flottant.dart' show RepereNavigationHaut;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/observabilite/journal_dev.dart';
@@ -266,13 +267,17 @@ class _ColonneEtat extends ConsumerState<_Colonne> {
             // dans l'ile, qui arrive en se resserrant vers sa place en haut
             // de l'ecran ; « Retourner dans la salle » la redeplie
             // (`PassageSalle`, `FaconPassage.depuisIle`).
-            child: _RepliVersIle(
-              child: _Barre(
-                etat: etat,
-                cours: cours,
-                bande: bande,
-                onBande: _noterBande,
-                onRetour: () => _retournerEnSalle(routeur, cours),
+            // MISE-A-JOUR-SILENCIEUSE (15/12/2026) : la barre du haut de
+            // l'application ; l'avis en haut se pose juste sous elle.
+            child: RepereNavigationHaut(
+              child: _RepliVersIle(
+                child: _Barre(
+                  etat: etat,
+                  cours: cours,
+                  bande: bande,
+                  onBande: _noterBande,
+                  onRetour: () => _retournerEnSalle(routeur, cours),
+                ),
               ),
             ),
           ),

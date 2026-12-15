@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/version/bandeau_nouvelle_version.dart';
 import 'package:rewayah_academy/core/version/nouvelle_version.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart';
 
 import '../../capture/outil_capture.dart';
 
@@ -30,7 +32,10 @@ Future<void> _monter(
 }) async {
   await tester.pumpWidget(
     hoteCapture(
-      Scaffold(body: BandeauNouvelleVersion(recharger: recharger ?? () {})),
+      MiseAJourSilencieuse(
+        recharger: recharger ?? () {},
+        child: const Scaffold(body: SizedBox.expand()),
+      ),
       surcharges: <Override>[
         surveillanceVersionActiveProvider.overrideWithValue(true),
         lecteurVersionProvider.overrideWithValue(serveur.lire),
@@ -79,9 +84,10 @@ void main() {
     expect(find.text(t.miseAJour.prete), findsNothing);
   });
 
-  // PE-D9 (19/11/2026) : « Recharger » devient « Mettre a jour », a cote de
-  // « Plus tard » (test/core/racine/pe_racine_test.dart).
-  testWidgets('nouveau numero de build : l avis et « Mettre a jour »', (
+  // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : une nouvelle version
+  // detectee ne montre JAMAIS d'avis ni de bouton, et ne recharge rien tant
+  // que la personne est la.
+  testWidgets('nouveau numero de build : aucun avis, aucun rechargement', (
     WidgetTester tester,
   ) async {
     final _Serveur serveur = _Serveur();
@@ -90,9 +96,108 @@ void main() {
     serveur.corps = '{"version":"1.0.0","build_number":"8"}';
     await tester.pump(cadenceVersion);
     await tester.pumpAndSettle();
-    expect(find.text(t.miseAJour.prete), findsOneWidget);
-    await tester.tap(find.text(t.racine.miseAJour.mettre));
+    final ProviderContainer conteneur = ProviderScope.containerOf(
+      tester.element(find.byType(MiseAJourSilencieuse)),
+    );
+    expect(conteneur.read(nouvelleVersionProvider), isTrue);
+    expect(find.text(t.miseAJour.prete), findsNothing);
+    expect(find.byType(ActionPrincipale), findsNothing);
+    expect(find.byType(AvisFlottant), findsNothing);
+    await tester.pump(const Duration(hours: 2));
+    expect(recharges, 0);
+  });
+
+  test('miseAJourAuRetour : seulement apres une vraie absence, en ligne, '
+      'hors seance, une nouvelle version servie', () {
+    bool decide({
+      bool nouvelle = true,
+      Duration absence = absenceAvantMiseAJour,
+      bool enSeance = false,
+      bool horsLigne = false,
+    }) => miseAJourAuRetour(
+      nouvelle: nouvelle,
+      absence: absence,
+      enSeance: enSeance,
+      horsLigne: horsLigne,
+    );
+    expect(decide(), isTrue);
+    expect(decide(nouvelle: false), isFalse);
+    expect(
+      decide(absence: absenceAvantMiseAJour - const Duration(seconds: 1)),
+      isFalse,
+    );
+    expect(decide(enSeance: true), isFalse);
+    expect(decide(horsLigne: true), isFalse);
+  });
+
+  testWidgets('retour apres une vraie absence : la nouvelle version est '
+      'relue, puis la mise a jour part seule, une fois', (
+    WidgetTester tester,
+  ) async {
+    final _Serveur serveur = _Serveur();
+    DateTime horloge = DateTime(2026, 12, 15, 9);
+    int recharges = 0;
+    await tester.pumpWidget(
+      hoteCapture(
+        MiseAJourSilencieuse(
+          recharger: () => recharges++,
+          maintenant: () => horloge,
+          child: const SizedBox.expand(),
+        ),
+        surcharges: <Override>[
+          surveillanceVersionActiveProvider.overrideWithValue(true),
+          lecteurVersionProvider.overrideWithValue(serveur.lire),
+          horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    // Le deploiement arrive pendant l'absence : la relecture du retour le voit.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    serveur.corps = '{"version":"1.0.0","build_number":"9"}';
+    horloge = horloge.add(absenceAvantMiseAJour);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump();
     expect(recharges, 1);
+    expect(find.text(t.miseAJour.prete), findsNothing);
+  });
+
+  testWidgets('retour rapide (moins de 30 minutes) : rien ne recharge', (
+    WidgetTester tester,
+  ) async {
+    final _Serveur serveur = _Serveur();
+    DateTime horloge = DateTime(2026, 12, 15, 9);
+    int recharges = 0;
+    await tester.pumpWidget(
+      hoteCapture(
+        MiseAJourSilencieuse(
+          recharger: () => recharges++,
+          maintenant: () => horloge,
+          child: const SizedBox.expand(),
+        ),
+        surcharges: <Override>[
+          surveillanceVersionActiveProvider.overrideWithValue(true),
+          lecteurVersionProvider.overrideWithValue(serveur.lire),
+          horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+        ],
+      ),
+    );
+    await tester.pump();
+    serveur.corps = '{"version":"1.0.0","build_number":"9"}';
+    await tester.pump(cadenceVersion);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    horloge = horloge.add(const Duration(minutes: 5));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump();
+    expect(recharges, 0);
   });
 
   testWidgets('retour au premier plan : relecture immediate', (
@@ -105,7 +210,13 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
     await tester.pump();
-    expect(find.text(t.miseAJour.prete), findsOneWidget);
+    expect(
+      ProviderScope.containerOf(
+        tester.element(find.byType(MiseAJourSilencieuse)),
+      ).read(nouvelleVersionProvider),
+      isTrue,
+    );
+    expect(find.text(t.miseAJour.prete), findsNothing);
   });
 
   testWidgets('hors ligne : aucune requete', (WidgetTester tester) async {

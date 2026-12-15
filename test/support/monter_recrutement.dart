@@ -26,6 +26,7 @@ Future<void> monterRecrutement(
   required String chemin,
   required Widget Function(GoRouterState) ecran,
   List<String> autres = const <String>[],
+  List<RouteBase> routes = const <RouteBase>[],
   List<Override> surcharges = const <Override>[],
   bool horsLigne = false,
   double largeur = 390,
@@ -51,6 +52,7 @@ Future<void> monterRecrutement(
           path: chemin,
           builder: (BuildContext _, GoRouterState etat) => ecran(etat),
         ),
+        ...routes,
         for (final String a in autres) temoin(a),
       ],
       surcharges: <Override>[

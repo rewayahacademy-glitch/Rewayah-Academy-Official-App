@@ -263,6 +263,10 @@ class _MonEspaceAccessibiliteEtat extends State<MonEspaceAccessibilite> {
               onPress: sortir,
             ),
           ],
+          // MISE-A-JOUR-SILENCIEUSE (15/12/2026) : « Version de
+          // l'application », son etat et l'action choisie, comme au Compte.
+          Ecart.vSection,
+          const LigneMiseAJour(),
           // La ligne de version, comme dans le Compte de tous les roles
           // (directeur, 11/11/2026) ; rien si `version.json` est illisible.
           Ecart.vLg,

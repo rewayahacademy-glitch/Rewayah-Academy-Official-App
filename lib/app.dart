@@ -15,6 +15,7 @@ import 'core/preferences/preferences_locales.dart';
 import 'core/push/bandeau_invitation_push.dart';
 import 'core/router/app_router.dart';
 import 'core/router/fil_ariane.dart';
+import 'core/router/page_differee.dart';
 import 'core/session/session_controleur.dart';
 import 'core/session/session_state.dart';
 import 'core/source_inscription/source_inscription.dart';
@@ -136,63 +137,71 @@ class RewayahApp extends ConsumerWidget {
               child: ColoredBox(
                 color: fond,
                 // PE-D8 (directeur, 19/11/2026 : « rien ne pousse la page ») :
-                // la nouvelle version et les avis courts (« Vous avez recu un
+                // les avis courts (« Vous avez recu un
                 // nouveau message. », « Cette classe n'existe plus. ») flottent
                 // en haut, par-dessus l'ecran, au lieu de le decaler.
                 // C6-CHARGEMENT (03/12/2026) : l'ecran de mise a jour avec
                 // Praxis, pose par-dessus tout quand la mise a jour est lancee.
                 child: CoucheMiseAJour(
-                  child: CoucheAvis(
-                    avis: <Widget>[
-                      // Jamais pendant une seance : dans la salle, ou un appel
-                      // en cours hors de la salle (salle reduite, garde de
-                      // fermeture armee) ; relu a chaque changement d'adresse
-                      // et quand l'appel commence ou finit.
-                      BandeauNouvelleVersion(
-                        enSeance: () => seanceEnCours(
-                          routeur.routerDelegate.currentConfiguration.uri.path,
-                        ),
-                        ecoute: ecouteSeance(routeur.routerDelegate),
+                  // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : plus
+                  // aucun avis « nouvelle version » ; la mise a jour se fait
+                  // seule (prochaine ouverture, retour apres une vraie
+                  // absence), jamais pendant une seance ni hors ligne.
+                  child: MiseAJourSilencieuse(
+                    enSeance: () => seanceEnCours(
+                      routeur.routerDelegate.currentConfiguration.uri.path,
+                    ),
+                    // Les morceaux de l'application se chargent d'avance,
+                    // en silence, apres l'ouverture (`PageDifferee`).
+                    child: PrechargementMorceaux(
+                      morceaux: morceauxDifferesApplication,
+                      enSeance: () => seanceEnCours(
+                        routeur.routerDelegate.currentConfiguration.uri.path,
                       ),
-                      const BandeauAvisEphemere(),
-                      // HORS-SALLE-1 (directeur, 12/11/2026 au soir) : le son
-                      // bloque, salle reduite.
-                      BandeauSonBloqueHorsSalle(routeur: routeur),
-                      // NOTIF-DEFAUT : la demande des notifications, une fois par
-                      // appareil.
-                      const BandeauInvitationPush(),
-                      // L'observation reste visible tant qu'elle dure, posee
-                      // par-dessus, sans croix.
-                      if (observation != null)
-                        BandeauObservation(observation: observation),
-                    ],
-                    child: Column(
-                      children: <Widget>[
-                        // L'eleve sorti pendant son absence hors de l'application
-                        // retrouve l'ecran du retour (ne rend rien).
-                        RetourHorsApplication(routeur: routeur),
-                        // R3 (30/10/2026) : tirer pour rafraichir (`PageShell`) et
-                        // relire au retour sur un onglet ou dans l'application.
-                        // Directeur, 31/10/2026 : « Seance toujours en direct » sur
-                        // tous les ecrans hors de la salle, tant que l'appel continue.
-                        Expanded(
-                          child: BarreSeanceEnDirect(
-                            routeur: routeur,
-                            child: RelectureGenerale(
-                              // FIL-ARIANE (06/11/2026) : l'arbre des routes du role,
-                              // lu une fois ici, pour le fil de chaque `PageShell`.
-                              child: ContexteFilAriane(
-                                plan: planFilPour(session),
-                                // NOM-PROPRE (14/11/2026) : un nom a corriger
-                                // passe avant tout le reste.
-                                child: GardeNomPropre(
-                                  child: rendu ?? const SizedBox.shrink(),
+                      ecoute: ecouteSeance(routeur.routerDelegate),
+                      child: CoucheAvis(
+                        avis: <Widget>[
+                          const BandeauAvisEphemere(),
+                          // HORS-SALLE-1 (directeur, 12/11/2026 au soir) : le son
+                          // bloque, salle reduite.
+                          BandeauSonBloqueHorsSalle(routeur: routeur),
+                          // NOTIF-DEFAUT : la demande des notifications, une fois par
+                          // appareil.
+                          const BandeauInvitationPush(),
+                          // L'observation reste visible tant qu'elle dure, posee
+                          // par-dessus, sans croix.
+                          if (observation != null)
+                            BandeauObservation(observation: observation),
+                        ],
+                        child: Column(
+                          children: <Widget>[
+                            // L'eleve sorti pendant son absence hors de l'application
+                            // retrouve l'ecran du retour (ne rend rien).
+                            RetourHorsApplication(routeur: routeur),
+                            // R3 (30/10/2026) : tirer pour rafraichir (`PageShell`) et
+                            // relire au retour sur un onglet ou dans l'application.
+                            // Directeur, 31/10/2026 : « Seance toujours en direct » sur
+                            // tous les ecrans hors de la salle, tant que l'appel continue.
+                            Expanded(
+                              child: BarreSeanceEnDirect(
+                                routeur: routeur,
+                                child: RelectureGenerale(
+                                  // FIL-ARIANE (06/11/2026) : l'arbre des routes du role,
+                                  // lu une fois ici, pour le fil de chaque `PageShell`.
+                                  child: ContexteFilAriane(
+                                    plan: planFilPour(session),
+                                    // NOM-PROPRE (14/11/2026) : un nom a corriger
+                                    // passe avant tout le reste.
+                                    child: GardeNomPropre(
+                                      child: rendu ?? const SizedBox.shrink(),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
+// MISE-A-JOUR-SILENCIEUSE (15/12/2026) : le fichier garde son nom ; il ne
+// porte plus de bandeau ni d'avis, seulement la mise a jour silencieuse et la
+// regle « jamais pendant une seance ».
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../fraicheur/avis_flottant.dart';
-import '../i18n/strings.g.dart';
 import '../reseau/service_reseau.dart' show horsLigneProvider;
 import '../router/routes.dart';
 import '../video/garde_fermeture.dart';
-import '../widgets/action_principale.dart';
 import 'ecran_mise_a_jour.dart';
 import 'garde_saisie.dart';
 import 'nouvelle_version.dart';
@@ -27,6 +29,11 @@ bool seanceEnCours(String chemin) =>
     chemin.startsWith('/salle') ||
     _cahier.hasMatch(chemin);
 
+/// Vrai quand un appel est en cours (salle ouverte ou reduite) ou qu'un
+/// cahier est ouvert, quelle que soit l'adresse. Sert a l'ecran differe qui
+/// echoue a se charger : lui n'est pas monte, son adresse ne retient rien.
+bool seanceEnCoursAilleurs() => GardeFermeture.armee || GardeSaisie.armee;
+
 /// L'adresse du cahier de transmission : `Routes.cahierPour`.
 final RegExp _cahier = RegExp(
   '^${RegExp.escape(Routes.enseignantSeance)}/[^/]+/cahier/?\$',
@@ -35,56 +42,48 @@ final RegExp _cahier = RegExp(
 /// Ce qui change quand une seance commence ou finit : l'adresse ([routeur],
 /// le delegue du routeur), l'appel ([GardeFermeture.suivi]) et le cahier
 /// ([GardeSaisie.suivi]).
-Listenable ecouteSeance(Listenable routeur) => Listenable.merge(<Listenable>[
+Listenable ecouteSeance(Listenable? routeur) => Listenable.merge(<Listenable?>[
   routeur,
   GardeFermeture.suivi,
   GardeSaisie.suivi,
 ]);
 
-/// L'avis « nouvelle version » (lot demarrage, 25/10/2026 ; PE-D9, directeur,
-/// 19/11/2026 : la mise a jour se propose, elle ne s'impose plus).
+/// La mise a jour silencieuse (MISE-A-JOUR-SILENCIEUSE, directeur,
+/// 15/12/2026 : « arreter de forcer l'installation d'une mise a jour. C'est
+/// une application de cours. […] l'application peut se mettre a jour
+/// automatiquement, individuellement, en arriere-plan, lorsque celle-ci
+/// n'est pas active ou bien a la reouverture » ; remplace PE-D9 du
+/// 19/11/2026, « la mise a jour se propose »).
 ///
-/// Un `AvisFlottant` pose par-dessus l'ecran (`CoucheAvis`), jamais un
-/// bandeau qui pousse la page : « Mettre a jour » recharge tout de suite,
-/// « Plus tard » (ou la croix, ou le glissement vers le haut) le range. Rangé,
-/// il ne revient pas ; la mise a jour se fait seule au prochain demarrage, ou
-/// au retour au premier plan apres une vraie absence
-/// ([absenceAvantMiseAJour]), jamais pendant une seance. Rien tant que la
-/// version servie est celle du demarrage.
+/// Ne dessine RIEN : plus d'avis « Une nouvelle version de l'application est
+/// prete », plus de « Mettre a jour » ni de « Plus tard ». La nouvelle
+/// version se charge :
+/// - a la prochaine ouverture (le navigateur charge le code servi) ;
+/// - au retour au premier plan apres une vraie absence
+///   ([absenceAvantMiseAJour]) : l'ecran de mise a jour avec Praxis
+///   ([CoucheMiseAJour]) se pose, puis la page se recharge a la meme adresse ;
+/// - quand la personne le choisit, par « Mettre a jour maintenant » sur la
+///   ligne « Version de l'application » du Compte (`LigneMiseAJour`).
 ///
-/// C6-CHARGEMENT (directeur, 03/12/2026) : « Mettre a jour » ne recharge plus
-/// sec. Il pose l'ecran de mise a jour avec Praxis ([CoucheMiseAJour]), qui
-/// recharge ensuite. Et l'avis ne se montre pas pendant une seance ([enSeance],
-/// relu a chaque changement d'adresse par [ecoute]) : on ne propose pas de
-/// recharger au milieu d'un appel. [enSeance] dit vrai dans la salle et
-/// pendant tout appel en cours (`GardeFermeture.armee`, salle reduite
-/// comprise) ; [ecoute] relit l'avis quand l'appel commence ou finit.
-///
-/// Hors ligne (revue finale du 04/12/2026, arbitrage du pilote) : rien ne se
-/// lance. Recharger sans reseau servirait l'ancienne version ou la page hors
-/// ligne du navigateur, et l'ouverture dirait « Mise a jour de l'application »
-/// a tort. L'avis se cache tant que l'appareil est hors ligne ; une mise a
-/// jour demandee (au retour apres une absence, ou par un toucher juste avant
-/// la coupure) attend le retour du reseau, puis se lance.
-class BandeauNouvelleVersion extends ConsumerStatefulWidget {
-  /// Cree l'avis. [recharger] et [maintenant] se fixent dans les tests ;
-  /// [enSeance] dit si la personne est dans la salle (aucune mise a jour
-  /// automatique alors).
-  const BandeauNouvelleVersion({
+/// Jamais pendant une seance ([enSeance] : salle, appel en cours, cahier),
+/// jamais hors ligne : une mise a jour abandonnee se fera a la prochaine
+/// ouverture ou au prochain retour apres une absence.
+class MiseAJourSilencieuse extends ConsumerStatefulWidget {
+  /// Pose [child] ; [recharger] et [maintenant] se fixent dans les tests.
+  const MiseAJourSilencieuse({
+    required this.child,
     super.key,
     this.recharger,
     this.enSeance = _jamais,
-    this.ecoute,
     this.maintenant = DateTime.now,
   });
+
+  /// L'application.
+  final Widget child;
 
   /// Ce que fait la mise a jour ; nul (en production) : l'ecran de mise a
   /// jour avec Praxis, qui recharge la page ([miseAJourEnCoursProvider]).
   final VoidCallback? recharger;
-
-  /// Ce qui change quand la personne change d'ecran (le routeur) : l'avis se
-  /// relit alors, pour se cacher en seance.
-  final Listenable? ecoute;
 
   /// Vrai quand recharger couperait une seance.
   final bool Function() enSeance;
@@ -94,46 +93,22 @@ class BandeauNouvelleVersion extends ConsumerStatefulWidget {
 
   static bool _jamais() => false;
 
-  /// La cle de « Mettre a jour ».
-  static const Key cleMettre = ValueKey<String>('mise-a-jour-mettre');
-
-  /// La cle de « Plus tard ».
-  static const Key clePlusTard = ValueKey<String>('mise-a-jour-plus-tard');
-
   @override
-  ConsumerState<BandeauNouvelleVersion> createState() =>
-      _EtatBandeauNouvelleVersion();
+  ConsumerState<MiseAJourSilencieuse> createState() =>
+      _EtatMiseAJourSilencieuse();
 }
 
-class _EtatBandeauNouvelleVersion
-    extends ConsumerState<BandeauNouvelleVersion> {
+class _EtatMiseAJourSilencieuse extends ConsumerState<MiseAJourSilencieuse> {
   late final AppLifecycleListener _cycle;
 
   /// L'instant ou l'application a quitte l'ecran, `null` si elle y est.
   DateTime? _cacheeDepuis;
 
-  /// Vrai quand la personne a touche « Mettre a jour » hors ligne : la mise
-  /// a jour se lance au retour du reseau. Seul ce toucher arme l'attente
-  /// (seconde reprise du pilote, 04/12/2026).
-  bool _attendReseau = false;
-
   @override
   void initState() {
     super.initState();
     _cycle = AppLifecycleListener(onHide: _cache, onShow: _revient);
-    ref.listenManual<AsyncValue<bool>>(horsLigneProvider, (
-      AsyncValue<bool>? _,
-      AsyncValue<bool> reseau,
-    ) {
-      if (!_attendReseau || (reseau.value ?? false)) return;
-      _attendReseau = false;
-      _mettreAJour(touche: true);
-    });
   }
-
-  /// Tant que la reponse n'est pas connue, l'appareil est repute en ligne
-  /// (`horsLigneProvider`).
-  bool get _horsLigne => ref.read(horsLigneProvider).value ?? false;
 
   @override
   void dispose() {
@@ -143,91 +118,41 @@ class _EtatBandeauNouvelleVersion
 
   void _cache() => _cacheeDepuis ??= widget.maintenant();
 
-  void _revient() {
+  bool get _horsLigne => ref.read(horsLigneProvider).value ?? false;
+
+  Future<void> _revient() async {
     final DateTime? depuis = _cacheeDepuis;
     _cacheeDepuis = null;
     if (depuis == null || !mounted) return;
+    final Duration absence = widget.maintenant().difference(depuis);
+    if (absence < absenceAvantMiseAJour) return;
+    // Au retour, la version servie est relue (la surveillance relit aussi au
+    // premier plan : les deux lectures n'en font qu'une).
+    bool nouvelle = ref.read(nouvelleVersionProvider);
+    if (!nouvelle) {
+      nouvelle =
+          await ref.read(nouvelleVersionProvider.notifier).verifier() ?? false;
+    }
+    if (!mounted) return;
     if (miseAJourAuRetour(
-      nouvelle: ref.read(nouvelleVersionProvider),
-      remise: ref.read(miseAJourRemiseProvider),
-      absence: widget.maintenant().difference(depuis),
+      nouvelle: nouvelle,
+      absence: absence,
       enSeance: widget.enSeance(),
+      horsLigne: _horsLigne,
     )) {
-      _mettreAJour();
-    }
-  }
-
-  void _mettreAJour({bool touche = false}) {
-    // Seconde barriere : un appel commence entre l'affichage de l'avis et le
-    // toucher, ou au retour au premier plan ; on ne recharge pas.
-    if (!mounted || widget.enSeance()) return;
-    // Hors ligne : rien ne se lance, ni ecran, ni marque, ni rechargement.
-    // Apres un toucher sur « Mettre a jour », la mise a jour attend le
-    // retour du reseau. Une mise a jour au retour au premier plan est
-    // abandonnee : lancee plus tard, a un moment quelconque, elle pourrait
-    // effacer une saisie ; l'avis revient de lui-meme avec le reseau.
-    if (_horsLigne) {
-      if (touche) _attendReseau = true;
-      return;
-    }
-    final VoidCallback? recharger = widget.recharger;
-    if (recharger != null) {
-      recharger();
-    } else {
-      ref.read(miseAJourEnCoursProvider.notifier).lancer();
+      final VoidCallback? recharger = widget.recharger;
+      if (recharger != null) {
+        recharger();
+      } else {
+        ref.read(miseAJourEnCoursProvider.notifier).lancer();
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final Listenable? ecoute = widget.ecoute;
-    if (ecoute == null) return _avis(context);
-    return ListenableBuilder(
-      listenable: ecoute,
-      builder: (BuildContext context, Widget? _) => _avis(context),
-    );
-  }
-
-  Widget _avis(BuildContext context) {
-    final bool montrer =
-        ref.watch(nouvelleVersionProvider) &&
-        !ref.watch(miseAJourRemiseProvider) &&
-        !ref.watch(miseAJourEnCoursProvider) &&
-        !(ref.watch(horsLigneProvider).value ?? false) &&
-        !widget.enSeance();
-    final VoidCallback remettre = ref
-        .read(miseAJourRemiseProvider.notifier)
-        .remettre;
-    return PassageAvis(
-      child: !montrer
-          ? null
-          : AvisFlottant(
-              key: const ValueKey<String>('avis-nouvelle-version'),
-              message: t.miseAJour.prete,
-              onFermer: remettre,
-              actions: <Widget>[
-                ActionPrincipale(
-                  key: BandeauNouvelleVersion.cleMettre,
-                  libelle: t.racine.miseAJour.mettre,
-                  onPress: () => _mettreAJour(touche: true),
-                  niveau: NiveauAction.secondaire,
-                  pleineLargeur: false,
-                  // Dans la pilule de l'avis : une petite pilule, pas un
-                  // bouton de formulaire.
-                  pilule: true,
-                  compacte: true,
-                ),
-                ActionPrincipale(
-                  key: BandeauNouvelleVersion.clePlusTard,
-                  libelle: t.racine.miseAJour.plusTard,
-                  onPress: remettre,
-                  niveau: NiveauAction.tertiaire,
-                  pleineLargeur: false,
-                  pilule: true,
-                  compacte: true,
-                ),
-              ],
-            ),
-    );
+    // La surveillance tourne des l'ouverture, sans rien montrer.
+    ref.watch(nouvelleVersionProvider);
+    return widget.child;
   }
 }

@@ -22,9 +22,9 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart'
     show DisqueRetour;
-import 'package:rewayah_academy/core/widgets/sous_navigation_domaine.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/demande_creneau_page.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/demandes_creneaux_page.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/dossier_creneau.dart';
@@ -248,23 +248,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(port.appels.where((String a) => a == 'prendre:d1'), hasLength(1));
       expect(_dansAvis(t.cy.detail.prise), findsOneWidget);
-      // L'avis se pose sous la navigation du domaine, sans la masquer.
+      // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : l'avis est en haut
+      // de l'ecran, a la meme place sur chaque page ; la page ne le fait plus
+      // descendre sous sa navigation ni sous ses controles.
       expect(
         tester.getTopLeft(find.byType(AvisFlottant)).dy,
-        greaterThanOrEqualTo(
-          tester.getBottomLeft(find.byType(SousNavigationDomaine)).dy,
-        ),
-      );
-      // Ni la vue ni les filtres : l'avis ne couvre aucun controle de la page.
-      expect(
-        tester.getTopLeft(find.byType(AvisFlottant)).dy,
-        greaterThanOrEqualTo(
-          tester
-              .getBottomLeft(
-                find.byKey(const ValueKey<String>('cy-filtre-etat')),
-              )
-              .dy,
-        ),
+        lessThanOrEqualTo(AppSpacing.sm + 1),
       );
       // Le message disparait apres son maintien.
       await tester.pump(AppMouvement.avisMaintien);
@@ -272,7 +261,7 @@ void main() {
       expect(_dansAvis(t.cy.detail.prise), findsNothing);
     });
 
-    testWidgets('LOT 4 : a 390, l\'avis entier, sous la vue et les filtres', (
+    testWidgets('LOT 4 : a 390, l\'avis entier, en haut de l\'ecran', (
       WidgetTester tester,
     ) async {
       await _monter(tester, FauxDemandesCreneaux(), largeur: 390, hauteur: 844);
@@ -285,16 +274,11 @@ void main() {
       final Text texte = tester.widget<Text>(_dansAvis(t.cy.detail.prise));
       expect(texte.maxLines, isNull);
       expect(texte.overflow, isNot(TextOverflow.ellipsis));
-      final double haut = tester.getTopLeft(find.byType(AvisFlottant)).dy;
-      for (final String cle in <String>['cy-vues', 'cy-filtre-etat']) {
-        expect(
-          haut,
-          greaterThanOrEqualTo(
-            tester.getBottomLeft(find.byKey(ValueKey<String>(cle))).dy,
-          ),
-          reason: cle,
-        );
-      }
+      // MISE-A-JOUR-SILENCIEUSE (15/12/2026) : en haut de l'ecran.
+      expect(
+        tester.getTopLeft(find.byType(AvisFlottant)).dy,
+        lessThanOrEqualTo(AppSpacing.sm + 1),
+      );
     });
 
     testWidgets('LOT 4 : apres la prise en charge, la ligne quitte « A '
