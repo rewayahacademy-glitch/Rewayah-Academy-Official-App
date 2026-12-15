@@ -455,6 +455,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   portWhatsappFamilleProvider.overrideWithValue(
     WhatsappFamilleSupabase(Supabase.instance.client),
   ),
+  // WHATSAPP-MODELES (15/12/2026) : les modeles WhatsApp et le contact note.
+  portModelesWhatsappProvider.overrideWithValue(
+    ModelesWhatsappSupabase(Supabase.instance.client),
+  ),
   // LOT 5A (14/12/2026) : les corrections du dossier (photo, langue de
   // cours, etape du programme publie), migration 20261214500000.
   portCorrectionsDossierProvider.overrideWithValue(
