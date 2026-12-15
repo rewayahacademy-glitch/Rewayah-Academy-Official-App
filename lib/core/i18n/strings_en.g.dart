@@ -3244,6 +3244,7 @@ class _Traductions$fichePartage$en extends Traductions$fichePartage$fr {
 	@override String apercu({required Object dePrenom}) => 'Preview of ${dePrenom}\'s sheet';
 	@override late final _Traductions$fichePartage$formats$en formats = _Traductions$fichePartage$formats$en._(_root);
 	@override late final _Traductions$fichePartage$actions$en actions = _Traductions$fichePartage$actions$en._(_root);
+	@override late final _Traductions$fichePartage$whatsapp$en whatsapp = _Traductions$fichePartage$whatsapp$en._(_root);
 	@override late final _Traductions$fichePartage$fait$en fait = _Traductions$fichePartage$fait$en._(_root);
 	@override late final _Traductions$fichePartage$echec$en echec = _Traductions$fichePartage$echec$en._(_root);
 	@override late final _Traductions$fichePartage$refus$en refus = _Traductions$fichePartage$refus$en._(_root);
@@ -16422,6 +16423,26 @@ class _Traductions$fichePartage$actions$en extends Traductions$fichePartage$acti
 	@override String get imprimer => 'Print';
 	@override String get enregistrer => 'Save the image';
 	@override String get partager => 'Share';
+	@override String get whatsapp => 'Send by WhatsApp';
+	@override String get whatsappTexte => 'Open the chat (text only)';
+}
+
+// Path: fichePartage.whatsapp
+class _Traductions$fichePartage$whatsapp$en extends Traductions$fichePartage$whatsapp$fr {
+	_Traductions$fichePartage$whatsapp$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String message({required Object prenomTuteur, required Object prenom}) => 'Assalamu alaykum ${prenomTuteur}, here is ${prenom}\'s sheet.\n#RA_STAFF\nRewayah Academy';
+	@override String get copiee => 'Image copied: paste it into the chat (Ctrl+V), then send.';
+	@override String get copieEchouee => 'The image could not be copied: use “Save the image”, then attach it in the chat.';
+	@override String choisir({required Object prenomTuteur}) => 'Choose WhatsApp, then ${prenomTuteur}.';
+	@override String get sansFichier => 'This browser cannot share an image: the chat opens with the text only; save the image to attach it.';
+	@override String sansNumero({required Object prenomTuteur}) => 'No WhatsApp number is known for ${prenomTuteur}: save the image and send it another way.';
+	@override String get lecture => 'The WhatsApp number could not be read. Try again.';
+	@override String get ouverture => 'WhatsApp did not open. Allow pop-up windows for this page, then try again.';
+	@override String get partage => 'Sharing did not go through: use “Open the chat (text only)”, then attach the saved image.';
 }
 
 // Path: fichePartage.fait
@@ -54821,6 +54842,17 @@ extension on TraductionsEn {
 			'fichePartage.actions.imprimer' => 'Print',
 			'fichePartage.actions.enregistrer' => 'Save the image',
 			'fichePartage.actions.partager' => 'Share',
+			'fichePartage.actions.whatsapp' => 'Send by WhatsApp',
+			'fichePartage.actions.whatsappTexte' => 'Open the chat (text only)',
+			'fichePartage.whatsapp.message' => ({required Object prenomTuteur, required Object prenom}) => 'Assalamu alaykum ${prenomTuteur}, here is ${prenom}\'s sheet.\n#RA_STAFF\nRewayah Academy',
+			'fichePartage.whatsapp.copiee' => 'Image copied: paste it into the chat (Ctrl+V), then send.',
+			'fichePartage.whatsapp.copieEchouee' => 'The image could not be copied: use “Save the image”, then attach it in the chat.',
+			'fichePartage.whatsapp.choisir' => ({required Object prenomTuteur}) => 'Choose WhatsApp, then ${prenomTuteur}.',
+			'fichePartage.whatsapp.sansFichier' => 'This browser cannot share an image: the chat opens with the text only; save the image to attach it.',
+			'fichePartage.whatsapp.sansNumero' => ({required Object prenomTuteur}) => 'No WhatsApp number is known for ${prenomTuteur}: save the image and send it another way.',
+			'fichePartage.whatsapp.lecture' => 'The WhatsApp number could not be read. Try again.',
+			'fichePartage.whatsapp.ouverture' => 'WhatsApp did not open. Allow pop-up windows for this page, then try again.',
+			'fichePartage.whatsapp.partage' => 'Sharing did not go through: use “Open the chat (text only)”, then attach the saved image.',
 			'fichePartage.fait.impression' => 'The browser\'s print window is open.',
 			'fichePartage.fait.enregistrement' => 'Sheet image saved.',
 			'fichePartage.fait.partage' => 'Story sent.',
@@ -54831,6 +54863,8 @@ extension on TraductionsEn {
 			'fichePartage.refus.partiTitre' => 'No sheet after leaving',
 			'fichePartage.refus.parti' => ({required Object prenom}) => '${prenom} has left the academy: the sheet is no longer shared.',
 			'fichePartage.refus.masqueTitre' => 'First name not readable',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.refus.masque' => 'Your rights do not show the first name: no sheet can be made.',
 			'fichePartage.refus.inconnueTitre' => 'Situation unknown',
 			'fichePartage.refus.inconnue' => 'This student\'s situation could not be read. Reload the page.',
@@ -54842,8 +54876,6 @@ extension on TraductionsEn {
 			'fichePartage.feuille.dateSeance' => ({required Object jour, required Object numero, required Object mois}) => '${jour} ${numero} ${mois}',
 			'fichePartage.feuille.age' => ({required Object n}) => '${n} years old',
 			'fichePartage.feuille.situations.enClasse' => 'In class',
-			_ => null,
-		} ?? switch (path) {
 			'fichePartage.feuille.situations.sansClasse' => 'Enrolment accepted',
 			'fichePartage.feuille.situations.enPause' => 'On a break',
 			'fichePartage.feuille.situations.suspendu' => 'Access suspended',

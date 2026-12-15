@@ -12,6 +12,17 @@
 //
 // Etats : chargement, contenu, erreur, hors ligne, et trois refus (eleve
 // parti, prenom masque, situation illisible) dits par une phrase vraie.
+//
+// WHATSAPP-FICHE (plan WHATSAPP-LIENS §6.3, 15/12/2026) : « Envoyer par
+// WhatsApp » apres les gestes de la feuille A4, sans les deplacer, pour qui a
+// `eleves.voir_contact`. Le numero du titulaire n'est lu qu'au toucher
+// (`whatsapp_fiche_direction`, lecture journalisee au serveur) et n'est jamais
+// affiche. Ordinateur : la feuille (peinte des l'ouverture) est copiee dans le
+// presse-papiers dans le geste, puis WhatsApp Web s'ouvre sur la conversation
+// avec le message ; l'avis dit de coller (Ctrl+V). Telephone : le menu de
+// partage avec l'image et le message (le contact se choisit a la main, l'avis
+// le nomme d'abord), et « Ouvrir la conversation (texte seul) ». Rien n'est
+// ecrit par la page.
 library;
 
 import 'dart:async';
@@ -23,9 +34,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/admin/fiche_eleve_direction.dart';
+import '../../core/admin/whatsapp_direction.dart';
 import '../../core/fiche_partage/fiche_partage.dart';
 import '../../core/fiche_partage/impression_fiche.dart';
+import '../../core/fichiers/ouvrir_onglet.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
+import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
 import '../../core/i18n/elision.dart';
@@ -33,6 +47,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/partage_offre/lien_offre.dart';
 import '../../core/partage_offre/port_partage_offre.dart';
 import '../../core/photos/photo_personne.dart';
+import '../../core/recrutement/ouvreur_lien.dart' show copierLien;
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes_gestion_eleves.dart';
@@ -60,6 +75,27 @@ enum FormatFiche {
 
   /// La story 9:16, a partager.
   story,
+}
+
+/// La personne a qui la fiche s'envoie par WhatsApp : le titulaire du foyer
+/// (le tuteur, ou l'eleve adulte titulaire), son prenom, et la langue de
+/// communication que la fiche connait (`null` : le francais).
+typedef DestinataireFiche = ({String profilId, String prenom, String? langue});
+
+/// Le destinataire de la fiche [f], ou `null` sans titulaire lisible (prenom
+/// masque, aucun tuteur) : alors aucun bouton WhatsApp.
+DestinataireFiche? destinataireFiche(FicheEleveDirection f) {
+  final TuteurFiche? tuteur = f.tuteur;
+  if (tuteur != null) {
+    final String? prenom = tuteur.prenom;
+    return prenom == null || prenom.isEmpty
+        ? null
+        : (profilId: tuteur.id, prenom: prenom, langue: f.langueCommunication);
+  }
+  final String? prenom = f.prenom;
+  return f.titulaire && prenom != null && prenom.isNotEmpty
+      ? (profilId: f.id, prenom: prenom, langue: f.langueCommunication)
+      : null;
 }
 
 /// L'heure de la fiche (« Situation au ... ») ; remplacable par les tests.
@@ -148,7 +184,7 @@ class FichePartagePage extends ConsumerWidget {
                   onRelire: () => _relire(ref),
                 );
               }
-              return _Fiche(fiche: fiche);
+              return _Fiche(fiche: fiche, destinataire: destinataireFiche(f));
             },
           );
 
@@ -201,9 +237,12 @@ class _Refus extends StatelessWidget {
 }
 
 class _Fiche extends ConsumerStatefulWidget {
-  const _Fiche({required this.fiche});
+  const _Fiche({required this.fiche, this.destinataire});
 
   final FichePartage fiche;
+
+  /// A qui la fiche s'envoie par WhatsApp ; `null` : aucun bouton.
+  final DestinataireFiche? destinataire;
 
   /// La cle de l'apercu.
   static const Key cleApercu = ValueKey<String>('fiche-partage-apercu');
@@ -218,6 +257,19 @@ class _Fiche extends ConsumerStatefulWidget {
 
   /// La cle du bouton « Partager ».
   static const Key clePartager = ValueKey<String>('fiche-partage-partager');
+
+  /// La cle du bouton « Envoyer par WhatsApp ».
+  static const Key cleWhatsapp = ValueKey<String>('fiche-partage-whatsapp');
+
+  /// La cle du bouton « Ouvrir la conversation (texte seul) ».
+  static const Key cleWhatsappTexte = ValueKey<String>(
+    'fiche-partage-whatsapp-texte',
+  );
+
+  /// La cle de la phrase d'un telephone qui ne partage pas d'image.
+  static const Key cleWhatsappSansFichier = ValueKey<String>(
+    'fiche-partage-whatsapp-sans-fichier',
+  );
 
   @override
   ConsumerState<_Fiche> createState() => _FicheState();
@@ -236,6 +288,15 @@ abstract final class ClesFichePartage {
 
   /// « Partager ».
   static const Key partager = _Fiche.clePartager;
+
+  /// « Envoyer par WhatsApp ».
+  static const Key whatsapp = _Fiche.cleWhatsapp;
+
+  /// « Ouvrir la conversation (texte seul) ».
+  static const Key whatsappTexte = _Fiche.cleWhatsappTexte;
+
+  /// La phrase d'un telephone qui ne partage pas d'image.
+  static const Key whatsappSansFichier = _Fiche.cleWhatsappSansFichier;
 
   /// Une puce de format.
   static Key format(FormatFiche f) =>
@@ -259,17 +320,58 @@ class _FicheState extends ConsumerState<_Fiche> {
   bool _enCours = false;
   int _ticket = 0;
 
+  /// Le message WhatsApp, dans la langue du destinataire, prepare avant le
+  /// toucher (le geste ne doit attendre aucun calcul) ; `null` tant qu'il ne
+  /// l'est pas.
+  String? _message;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       unawaited(_preparer());
+      unawaited(_preparerMessage());
     });
+  }
+
+  /// Le message, dans la langue de communication du destinataire si la fiche
+  /// la connait, sinon en francais. Une autre langue que celle de l'ecran est
+  /// chargee a part, pour cette seule phrase.
+  Future<void> _preparerMessage() async {
+    final DestinataireFiche? d = widget.destinataire;
+    if (d == null) return;
+    final AppLocale langue = switch (d.langue) {
+      'en' => AppLocale.en,
+      'ar' => AppLocale.ar,
+      _ => AppLocale.fr,
+    };
+    Traductions textes;
+    try {
+      textes = langue == LocaleSettings.currentLocale
+          ? t
+          : await langue.build();
+    } on Object {
+      textes = AppLocale.fr.buildSync();
+    }
+    if (!mounted) return;
+    setState(
+      () => _message = textes.fichePartage.whatsapp.message(
+        prenomTuteur: d.prenom,
+        prenom: widget.fiche.prenom,
+      ),
+    );
   }
 
   @override
   void didUpdateWidget(_Fiche ancien) {
     super.didUpdateWidget(ancien);
+    if (ancien.destinataire != widget.destinataire ||
+        ancien.fiche.prenom != widget.fiche.prenom) {
+      _message = null;
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        unawaited(_preparerMessage());
+      });
+    }
     if (ancien.fiche != widget.fiche) {
       _png.clear();
       _photo = null;
@@ -411,6 +513,117 @@ class _FicheState extends ConsumerState<_Fiche> {
     return issue == IssuePartage.partage ? t.fichePartage.fait.partage : null;
   }, t.fichePartage.echec.partage);
 
+  /// Le numero du destinataire, lu au toucher seulement ; `null` (l'avis dit
+  /// pourquoi) sans source, sans numero, sous masquage ou en echec.
+  Future<String?> _lireNumero(DestinataireFiche d) async {
+    final k = t.fichePartage.whatsapp;
+    final PortWhatsappDirection? port = ref.read(portWhatsappDirectionProvider);
+    FicheWhatsapp? lu;
+    try {
+      if (port != null) {
+        lu = await port.lire((candidatureId: null, profilId: d.profilId));
+      }
+    } on Object {
+      lu = null;
+    }
+    if (!mounted) return null;
+    if (lu == null) {
+      _dire(k.lecture);
+      return null;
+    }
+    final String? numero = lu.numero;
+    if (lu.masque || numero == null) {
+      _dire(k.sansNumero(prenomTuteur: d.prenom));
+      return null;
+    }
+    return numero;
+  }
+
+  /// Ouvre la conversation de [numero] avec [texte] : Android dans la fenetre
+  /// courante, ailleurs un nouvel onglet (comme `ouvreurWhatsappProvider`).
+  Future<bool> _ouvrirConversation(String numero, String texte) {
+    final SystemeAppareil systeme = ref.read(systemeAppareilProvider);
+    final OuvreurOnglet ouvrir = systeme == SystemeAppareil.android
+        ? ref.read(ouvreurFenetreProvider)
+        : ref.read(ouvreurOngletProvider);
+    return ouvrir(lienOuvertureWhatsapp(numero, systeme, texte: texte));
+  }
+
+  /// Ordinateur : la feuille A4 copiee dans le presse-papiers, puis WhatsApp
+  /// Web sur la conversation, avec le message.
+  Future<void> _envoyerOrdinateur(DestinataireFiche d) async {
+    final Uint8List? png = _png[FormatFiche.a4];
+    final String? message = _message;
+    if (png == null || message == null || _enCours) return;
+    final CopierImageFiche? copier = ref.read(copierImageFicheProvider);
+    // Dans le geste de la personne : la copie part avant tout `await`.
+    final Future<bool> copie = copier == null
+        ? Future<bool>.value(false)
+        : copier(png);
+    setState(() => _enCours = true);
+    try {
+      final String? numero = await _lireNumero(d);
+      final bool copiee = await copie.catchError((Object _) => false);
+      if (numero == null || !mounted) return;
+      final bool ouvert = await _ouvrirConversation(numero, message);
+      if (!mounted) return;
+      final k = t.fichePartage.whatsapp;
+      _dire(
+        !ouvert
+            ? k.ouverture
+            : copiee
+            ? k.copiee
+            : k.copieEchouee,
+      );
+    } finally {
+      if (mounted) setState(() => _enCours = false);
+    }
+  }
+
+  /// Telephone : le menu de partage avec la feuille et le message ; l'avis
+  /// nomme d'abord le contact a choisir.
+  Future<void> _envoyerTelephone(DestinataireFiche d) async {
+    final Uint8List? png = _png[FormatFiche.a4];
+    final String? message = _message;
+    if (png == null || message == null || _enCours) return;
+    _dire(t.fichePartage.whatsapp.choisir(prenomTuteur: d.prenom));
+    setState(() => _enCours = true);
+    try {
+      // Aucun `await` avant l'appel : le menu s'ouvre dans le geste.
+      await ref
+          .read(portPartageOffreProvider)
+          .partager(
+            png: png,
+            nomFichier: 'rewayah-fiche-a4.png',
+            titre: t.fichePartage.feuille.entete,
+            texte: message,
+            lien: null,
+          );
+    } on Object {
+      if (mounted) _dire(t.fichePartage.whatsapp.partage);
+    } finally {
+      if (mounted) setState(() => _enCours = false);
+    }
+  }
+
+  /// Telephone : la conversation avec le message seul (sans l'image). Si
+  /// rien ne s'ouvre, le lien est copie.
+  Future<void> _ouvrirTexteSeul(DestinataireFiche d) async {
+    final String? message = _message;
+    if (message == null || _enCours) return;
+    setState(() => _enCours = true);
+    try {
+      final String? numero = await _lireNumero(d);
+      if (numero == null || !mounted) return;
+      if (!await _ouvrirConversation(numero, message)) {
+        await copierLien(lienWhatsapp(numero, texte: message));
+        if (mounted) _dire(t.fichePartage.whatsapp.ouverture);
+      }
+    } finally {
+      if (mounted) setState(() => _enCours = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final k = t.fichePartage;
@@ -426,6 +639,19 @@ class _FicheState extends ConsumerState<_Fiche> {
     final ImprimerFiche? imprimer = ref.watch(imprimerFicheProvider);
     final NiveauPartage niveau = ref.watch(portPartageOffreProvider).niveau;
     final bool pret = !_preparation && _png.containsKey(_format);
+    // « Envoyer par WhatsApp » : pour qui peut lire le contact d'une famille,
+    // en ligne, avec un titulaire et une source du numero.
+    final DestinataireFiche? destinataire = widget.destinataire;
+    final bool whatsapp =
+        destinataire != null &&
+        !(ref.watch(horsLigneProvider).value ?? false) &&
+        ref.watch(portWhatsappDirectionProvider) != null &&
+        (ref.watch(capacitesDirectionProvider).value ??
+                CapacitesDirection.aucune)
+            .a(CapaciteDirection.elevesVoirContact);
+    final bool telephone =
+        ref.watch(systemeAppareilProvider) != SystemeAppareil.autre;
+    final bool whatsappPret = pret && _message != null;
 
     Widget bouton(Key cle, String libelle, VoidCallback onPress, bool plein) =>
         ActionPrincipale(
@@ -452,6 +678,26 @@ class _FicheState extends ConsumerState<_Fiche> {
           () => unawaited(_enregistrer()),
           imprimer == null,
         ),
+        if (whatsapp && (!telephone || niveau == NiveauPartage.image))
+          ActionPrincipale(
+            key: _Fiche.cleWhatsapp,
+            libelle: k.actions.whatsapp,
+            niveau: NiveauAction.secondaire,
+            enCours: !whatsappPret || _enCours,
+            onPress: () => unawaited(
+              telephone
+                  ? _envoyerTelephone(destinataire)
+                  : _envoyerOrdinateur(destinataire),
+            ),
+          ),
+        if (whatsapp && telephone)
+          ActionPrincipale(
+            key: _Fiche.cleWhatsappTexte,
+            libelle: k.actions.whatsappTexte,
+            niveau: NiveauAction.tertiaire,
+            enCours: !whatsappPret || _enCours,
+            onPress: () => unawaited(_ouvrirTexteSeul(destinataire)),
+          ),
       ],
       FormatFiche.story => <Widget>[
         if (niveau == NiveauPartage.image)
@@ -510,6 +756,19 @@ class _FicheState extends ConsumerState<_Fiche> {
           runSpacing: AppSpacing.md,
           children: gestes,
         ),
+        if (_format == FormatFiche.a4 &&
+            whatsapp &&
+            telephone &&
+            niveau != NiveauPartage.image) ...<Widget>[
+          Ecart.vSm,
+          Text(
+            k.whatsapp.sansFichier,
+            key: _Fiche.cleWhatsappSansFichier,
+            style: palette.inkMuted.applyTo(
+              textes.bodyMedium ?? const TextStyle(),
+            ),
+          ),
+        ],
       ],
     );
 

@@ -22414,7 +22414,20 @@
     "actions": {
       "imprimer": "Print",
       "enregistrer": "Save the image",
-      "partager": "Share"
+      "partager": "Share",
+      "whatsapp": "Send by WhatsApp",
+      "whatsappTexte": "Open the chat (text only)"
+    },
+    "whatsapp": {
+      "message": "Assalamu alaykum {prenomTuteur}, here is {prenom}'s sheet.\n#RA_STAFF\nRewayah Academy",
+      "copiee": "Image copied: paste it into the chat (Ctrl+V), then send.",
+      "copieEchouee": "The image could not be copied: use “Save the image”, then attach it in the chat.",
+      "choisir": "Choose WhatsApp, then {prenomTuteur}.",
+      "sansFichier": "This browser cannot share an image: the chat opens with the text only; save the image to attach it.",
+      "sansNumero": "No WhatsApp number is known for {prenomTuteur}: save the image and send it another way.",
+      "lecture": "The WhatsApp number could not be read. Try again.",
+      "ouverture": "WhatsApp did not open. Allow pop-up windows for this page, then try again.",
+      "partage": "Sharing did not go through: use “Open the chat (text only)”, then attach the saved image."
     },
     "fait": {
       "impression": "The browser's print window is open.",

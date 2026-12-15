@@ -6281,6 +6281,7 @@ class Traductions$fichePartage$fr {
 
 	late final Traductions$fichePartage$formats$fr formats = Traductions$fichePartage$formats$fr.internal(_root);
 	late final Traductions$fichePartage$actions$fr actions = Traductions$fichePartage$actions$fr.internal(_root);
+	late final Traductions$fichePartage$whatsapp$fr whatsapp = Traductions$fichePartage$whatsapp$fr.internal(_root);
 	late final Traductions$fichePartage$fait$fr fait = Traductions$fichePartage$fait$fr.internal(_root);
 	late final Traductions$fichePartage$echec$fr echec = Traductions$fichePartage$echec$fr.internal(_root);
 	late final Traductions$fichePartage$refus$fr refus = Traductions$fichePartage$refus$fr.internal(_root);
@@ -34253,6 +34254,48 @@ class Traductions$fichePartage$actions$fr {
 
 	/// fr: 'Partager'
 	String get partager => 'Partager';
+
+	/// fr: 'Envoyer par WhatsApp'
+	String get whatsapp => 'Envoyer par WhatsApp';
+
+	/// fr: 'Ouvrir la conversation (texte seul)'
+	String get whatsappTexte => 'Ouvrir la conversation (texte seul)';
+}
+
+// Path: fichePartage.whatsapp
+class Traductions$fichePartage$whatsapp$fr {
+	Traductions$fichePartage$whatsapp$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Assalamou alaykum {prenomTuteur}, voici la fiche de {prenom}. #RA_STAFF Rewayah Academy'
+	String message({required Object prenomTuteur, required Object prenom}) => 'Assalamou alaykum ${prenomTuteur}, voici la fiche de ${prenom}.\n#RA_STAFF\nRewayah Academy';
+
+	/// fr: 'Image copiée : collez-la dans la conversation (Ctrl+V), puis envoyez.'
+	String get copiee => 'Image copiée : collez-la dans la conversation (Ctrl+V), puis envoyez.';
+
+	/// fr: 'L'image n'a pas pu être copiée : utilisez « Enregistrer l'image », puis joignez-la dans la conversation.'
+	String get copieEchouee => 'L\'image n\'a pas pu être copiée : utilisez « Enregistrer l\'image », puis joignez-la dans la conversation.';
+
+	/// fr: 'Choisissez WhatsApp, puis {prenomTuteur}.'
+	String choisir({required Object prenomTuteur}) => 'Choisissez WhatsApp, puis ${prenomTuteur}.';
+
+	/// fr: 'Ce navigateur ne partage pas d'image : la conversation s'ouvre avec le texte seul ; enregistrez l'image pour la joindre.'
+	String get sansFichier => 'Ce navigateur ne partage pas d\'image : la conversation s\'ouvre avec le texte seul ; enregistrez l\'image pour la joindre.';
+
+	/// fr: 'Aucun numéro WhatsApp n'est connu pour {prenomTuteur} : enregistrez l'image et envoyez-la autrement.'
+	String sansNumero({required Object prenomTuteur}) => 'Aucun numéro WhatsApp n\'est connu pour ${prenomTuteur} : enregistrez l\'image et envoyez-la autrement.';
+
+	/// fr: 'Le numéro WhatsApp n'a pas pu être lu. Réessayez.'
+	String get lecture => 'Le numéro WhatsApp n\'a pas pu être lu. Réessayez.';
+
+	/// fr: 'WhatsApp ne s'est pas ouvert. Autorisez l'ouverture des fenêtres pour cette page, puis réessayez.'
+	String get ouverture => 'WhatsApp ne s\'est pas ouvert. Autorisez l\'ouverture des fenêtres pour cette page, puis réessayez.';
+
+	/// fr: 'Le partage n'a pas abouti : utilisez « Ouvrir la conversation (texte seul) », puis joignez l'image enregistrée.'
+	String get partage => 'Le partage n\'a pas abouti : utilisez « Ouvrir la conversation (texte seul) », puis joignez l\'image enregistrée.';
 }
 
 // Path: fichePartage.fait
@@ -90835,6 +90878,17 @@ extension on Traductions {
 			'fichePartage.actions.imprimer' => 'Imprimer',
 			'fichePartage.actions.enregistrer' => 'Enregistrer l\'image',
 			'fichePartage.actions.partager' => 'Partager',
+			'fichePartage.actions.whatsapp' => 'Envoyer par WhatsApp',
+			'fichePartage.actions.whatsappTexte' => 'Ouvrir la conversation (texte seul)',
+			'fichePartage.whatsapp.message' => ({required Object prenomTuteur, required Object prenom}) => 'Assalamou alaykum ${prenomTuteur}, voici la fiche de ${prenom}.\n#RA_STAFF\nRewayah Academy',
+			'fichePartage.whatsapp.copiee' => 'Image copiée : collez-la dans la conversation (Ctrl+V), puis envoyez.',
+			'fichePartage.whatsapp.copieEchouee' => 'L\'image n\'a pas pu être copiée : utilisez « Enregistrer l\'image », puis joignez-la dans la conversation.',
+			'fichePartage.whatsapp.choisir' => ({required Object prenomTuteur}) => 'Choisissez WhatsApp, puis ${prenomTuteur}.',
+			'fichePartage.whatsapp.sansFichier' => 'Ce navigateur ne partage pas d\'image : la conversation s\'ouvre avec le texte seul ; enregistrez l\'image pour la joindre.',
+			'fichePartage.whatsapp.sansNumero' => ({required Object prenomTuteur}) => 'Aucun numéro WhatsApp n\'est connu pour ${prenomTuteur} : enregistrez l\'image et envoyez-la autrement.',
+			'fichePartage.whatsapp.lecture' => 'Le numéro WhatsApp n\'a pas pu être lu. Réessayez.',
+			'fichePartage.whatsapp.ouverture' => 'WhatsApp ne s\'est pas ouvert. Autorisez l\'ouverture des fenêtres pour cette page, puis réessayez.',
+			'fichePartage.whatsapp.partage' => 'Le partage n\'a pas abouti : utilisez « Ouvrir la conversation (texte seul) », puis joignez l\'image enregistrée.',
 			'fichePartage.fait.impression' => 'La fenêtre d\'impression du navigateur est ouverte.',
 			'fichePartage.fait.enregistrement' => 'Image de la fiche enregistrée.',
 			'fichePartage.fait.partage' => 'Story envoyée.',
@@ -90845,6 +90899,8 @@ extension on Traductions {
 			'fichePartage.refus.partiTitre' => 'Pas de fiche après un départ',
 			'fichePartage.refus.parti' => ({required Object prenom}) => '${prenom} a quitté l\'académie : sa fiche ne se partage plus.',
 			'fichePartage.refus.masqueTitre' => 'Prénom non lisible',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.refus.masque' => 'Vos droits ne montrent pas le prénom : aucune fiche ne peut être faite.',
 			'fichePartage.refus.inconnueTitre' => 'Situation inconnue',
 			'fichePartage.refus.inconnue' => 'La situation de cet élève n\'a pas pu être lue. Rechargez la page.',
@@ -90856,8 +90912,6 @@ extension on Traductions {
 			'fichePartage.feuille.dateSeance' => ({required Object jour, required Object numero, required Object mois}) => '${jour} ${numero} ${mois}',
 			'fichePartage.feuille.age' => ({required Object n}) => '${n} ans',
 			'fichePartage.feuille.situations.enClasse' => 'En classe',
-			_ => null,
-		} ?? switch (path) {
 			'fichePartage.feuille.situations.sansClasse' => 'Inscription acceptée',
 			'fichePartage.feuille.situations.enPause' => 'En pause',
 			'fichePartage.feuille.situations.suspendu' => 'Accès suspendu',

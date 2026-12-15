@@ -68,4 +68,67 @@ void main() {
       );
     });
   });
+
+  // WHATSAPP-FICHE : le message prerempli ; sans texte, l'adresse ne change
+  // pas d'un octet.
+  group('le lien avec un message', () {
+    const String texte = 'Assalamou alaykum Karim, voici la fiche.\n#RA_STAFF';
+
+    test('sans texte : les memes adresses, octet pour octet', () {
+      for (final SystemeAppareil s in SystemeAppareil.values) {
+        expect(
+          lienOuvertureWhatsapp('+33600000000', s, texte: null).toString(),
+          lienOuvertureWhatsapp('+33600000000', s).toString(),
+        );
+      }
+      expect(
+        lienWhatsapp('+33600000000', texte: null).toString(),
+        'https://wa.me/33600000000',
+      );
+    });
+
+    test('wa.me et WhatsApp Web : un parametre text', () {
+      final Uri wa = lienWhatsapp('+33600000000', texte: texte);
+      expect(wa.path, '/33600000000');
+      expect(wa.queryParameters['text'], texte);
+      final Uri ios = lienOuvertureWhatsapp(
+        '+33600000000',
+        SystemeAppareil.ios,
+        texte: texte,
+      );
+      expect(ios.queryParameters['text'], texte);
+      final Uri web = lienOuvertureWhatsapp(
+        '+33600000000',
+        SystemeAppareil.autre,
+        texte: texte,
+      );
+      expect(web.host, 'web.whatsapp.com');
+      expect(web.queryParameters, <String, String>{
+        'phone': '33600000000',
+        'text': texte,
+      });
+    });
+
+    test('Android : text dans l intent, et dans le repli wa.me', () {
+      final String lien = lienOuvertureWhatsapp(
+        '+33600000000',
+        SystemeAppareil.android,
+        texte: texte,
+      ).toString();
+      expect(
+        lien,
+        startsWith(
+          'intent://send/?phone=33600000000&text=${Uri.encodeComponent(texte)}'
+          '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;',
+        ),
+      );
+      expect(
+        lien,
+        contains(
+          'S.browser_fallback_url='
+          '${Uri.encodeComponent(lienWhatsapp('+33600000000', texte: texte).toString())};end',
+        ),
+      );
+    });
+  });
 }

@@ -69,7 +69,8 @@ abstract interface class PortPartageOffre {
   NiveauPartage get niveau;
 
   /// Ouvre le menu de partage avec [png] (fichier [nomFichier]), [titre],
-  /// [texte] et [lien]. L'image est deja rendue : le menu doit s'ouvrir dans le
+  /// [texte] et [lien]. Sans [lien] (WHATSAPP-FICHE : la fiche part avec son
+  /// seul message), le texte part tel quel. L'image est deja rendue : le menu doit s'ouvrir dans le
   /// geste de la personne, sans calcul entre le toucher et l'appel (Safari
   /// refuse le partage sinon).
   ///
@@ -81,7 +82,7 @@ abstract interface class PortPartageOffre {
     required String nomFichier,
     required String titre,
     required String texte,
-    required Uri lien,
+    required Uri? lien,
   });
 }
 

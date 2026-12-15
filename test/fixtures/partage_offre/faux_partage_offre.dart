@@ -40,7 +40,7 @@ class FauxPartageOffre implements PortPartageOffre {
     required String nomFichier,
     required String titre,
     required String texte,
-    required Uri lien,
+    required Uri? lien,
   }) {
     appels.add(
       AppelPartage(
@@ -82,8 +82,8 @@ class AppelPartage {
   /// Le texte du message.
   final String texte;
 
-  /// Le lien du message.
-  final Uri lien;
+  /// Le lien du message ; `null` quand le texte part seul.
+  final Uri? lien;
 }
 
 /// Un enregistrement de fichier qui n'ouvre aucune boite de dialogue et garde

@@ -3331,6 +3331,7 @@ class _Traductions$fichePartage$ar extends Traductions$fichePartage$fr {
 	@override String apercu({required Object dePrenom}) => 'معاينة بطاقة ⁨${dePrenom}⁩';
 	@override late final _Traductions$fichePartage$formats$ar formats = _Traductions$fichePartage$formats$ar._(_root);
 	@override late final _Traductions$fichePartage$actions$ar actions = _Traductions$fichePartage$actions$ar._(_root);
+	@override late final _Traductions$fichePartage$whatsapp$ar whatsapp = _Traductions$fichePartage$whatsapp$ar._(_root);
 	@override late final _Traductions$fichePartage$fait$ar fait = _Traductions$fichePartage$fait$ar._(_root);
 	@override late final _Traductions$fichePartage$echec$ar echec = _Traductions$fichePartage$echec$ar._(_root);
 	@override late final _Traductions$fichePartage$refus$ar refus = _Traductions$fichePartage$refus$ar._(_root);
@@ -17096,6 +17097,26 @@ class _Traductions$fichePartage$actions$ar extends Traductions$fichePartage$acti
 	@override String get imprimer => 'طباعة';
 	@override String get enregistrer => 'حفظ الصورة';
 	@override String get partager => 'مشاركة';
+	@override String get whatsapp => 'إرسال عبر واتساب';
+	@override String get whatsappTexte => 'فتح المحادثة (نص فقط)';
+}
+
+// Path: fichePartage.whatsapp
+class _Traductions$fichePartage$whatsapp$ar extends Traductions$fichePartage$whatsapp$fr {
+	_Traductions$fichePartage$whatsapp$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String message({required Object prenomTuteur, required Object prenom}) => 'السلام عليكم ورحمة الله وبركاته ⁨${prenomTuteur}⁩، هذه بطاقة ⁨${prenom}⁩.\n#RA_STAFF\nRewayah Academy';
+	@override String get copiee => 'نُسخت الصورة: الصقوها في المحادثة (Ctrl+V) ثم أرسلوها.';
+	@override String get copieEchouee => 'تعذّر نسخ الصورة: استعملوا «حفظ الصورة» ثم أرفقوها في المحادثة.';
+	@override String choisir({required Object prenomTuteur}) => 'اختاروا واتساب، ثم ⁨${prenomTuteur}⁩.';
+	@override String get sansFichier => 'هذا المتصفح لا يشارك الصور: تُفتح المحادثة بالنص وحده، فاحفظوا الصورة لإرفاقها.';
+	@override String sansNumero({required Object prenomTuteur}) => 'لا يُعرف رقم واتساب لـ⁨${prenomTuteur}⁩: احفظوا الصورة وأرسلوها بطريقة أخرى.';
+	@override String get lecture => 'تعذّرت قراءة رقم واتساب. حاولوا مجددًا.';
+	@override String get ouverture => 'لم يُفتح واتساب. اسمحوا بفتح النوافذ لهذه الصفحة ثم حاولوا مجددًا.';
+	@override String get partage => 'لم تتم المشاركة: استعملوا «فتح المحادثة (نص فقط)» ثم أرفقوا الصورة المحفوظة.';
 }
 
 // Path: fichePartage.fait
@@ -56073,6 +56094,17 @@ extension on TraductionsAr {
 			'fichePartage.actions.imprimer' => 'طباعة',
 			'fichePartage.actions.enregistrer' => 'حفظ الصورة',
 			'fichePartage.actions.partager' => 'مشاركة',
+			'fichePartage.actions.whatsapp' => 'إرسال عبر واتساب',
+			'fichePartage.actions.whatsappTexte' => 'فتح المحادثة (نص فقط)',
+			'fichePartage.whatsapp.message' => ({required Object prenomTuteur, required Object prenom}) => 'السلام عليكم ورحمة الله وبركاته ⁨${prenomTuteur}⁩، هذه بطاقة ⁨${prenom}⁩.\n#RA_STAFF\nRewayah Academy',
+			'fichePartage.whatsapp.copiee' => 'نُسخت الصورة: الصقوها في المحادثة (Ctrl+V) ثم أرسلوها.',
+			'fichePartage.whatsapp.copieEchouee' => 'تعذّر نسخ الصورة: استعملوا «حفظ الصورة» ثم أرفقوها في المحادثة.',
+			'fichePartage.whatsapp.choisir' => ({required Object prenomTuteur}) => 'اختاروا واتساب، ثم ⁨${prenomTuteur}⁩.',
+			'fichePartage.whatsapp.sansFichier' => 'هذا المتصفح لا يشارك الصور: تُفتح المحادثة بالنص وحده، فاحفظوا الصورة لإرفاقها.',
+			'fichePartage.whatsapp.sansNumero' => ({required Object prenomTuteur}) => 'لا يُعرف رقم واتساب لـ⁨${prenomTuteur}⁩: احفظوا الصورة وأرسلوها بطريقة أخرى.',
+			'fichePartage.whatsapp.lecture' => 'تعذّرت قراءة رقم واتساب. حاولوا مجددًا.',
+			'fichePartage.whatsapp.ouverture' => 'لم يُفتح واتساب. اسمحوا بفتح النوافذ لهذه الصفحة ثم حاولوا مجددًا.',
+			'fichePartage.whatsapp.partage' => 'لم تتم المشاركة: استعملوا «فتح المحادثة (نص فقط)» ثم أرفقوا الصورة المحفوظة.',
 			'fichePartage.fait.impression' => 'فُتحت نافذة الطباعة في المتصفح.',
 			'fichePartage.fait.enregistrement' => 'تم تسجيل صورة البطاقة.',
 			'fichePartage.fait.partage' => 'أُرسلت القصة.',
@@ -56083,6 +56115,8 @@ extension on TraductionsAr {
 			'fichePartage.refus.partiTitre' => 'لا بطاقة بعد المغادرة',
 			'fichePartage.refus.parti' => ({required Object prenom}) => 'غادر ⁨${prenom}⁩ الأكاديمية، فلم تعد بطاقته تُشارك.',
 			'fichePartage.refus.masqueTitre' => 'الاسم الأول غير ظاهر',
+			_ => null,
+		} ?? switch (path) {
 			'fichePartage.refus.masque' => 'لا تُظهر صلاحياتكم الاسم الأول، فلا يمكن إعداد البطاقة.',
 			'fichePartage.refus.inconnueTitre' => 'الوضع غير معروف',
 			'fichePartage.refus.inconnue' => 'تعذّرت قراءة وضع هذا الطالب. أعيدوا تحميل الصفحة.',
@@ -56094,8 +56128,6 @@ extension on TraductionsAr {
 			'fichePartage.feuille.dateSeance' => ({required Object jour, required Object numero, required Object mois}) => '⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩',
 			'fichePartage.feuille.age' => ({required Object n}) => 'العمر: ⁨${n}⁩',
 			'fichePartage.feuille.situations.enClasse' => 'في الفصل',
-			_ => null,
-		} ?? switch (path) {
 			'fichePartage.feuille.situations.sansClasse' => 'قُبل التسجيل',
 			'fichePartage.feuille.situations.enPause' => 'متوقف مؤقتًا',
 			'fichePartage.feuille.situations.suspendu' => 'الوصول موقوف',

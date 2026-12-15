@@ -20,7 +20,7 @@ class PartageNonPropose implements PortPartageOffre {
     required String nomFichier,
     required String titre,
     required String texte,
-    required Uri lien,
+    required Uri? lien,
   }) => Future<IssuePartage>.error(const PartageImpossible());
 }
 

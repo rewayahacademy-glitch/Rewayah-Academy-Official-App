@@ -251,31 +251,46 @@ final Provider<SystemeAppareil> systemeAppareilProvider =
 String _chiffres(String numero) => numero.replaceAll(RegExp('[^0-9]'), '');
 
 /// Le lien web de la conversation avec [numero] : `https://wa.me/<chiffres>`,
-/// sans le « + » ni rien qui ne soit un chiffre.
-Uri lienWhatsapp(String numero) => Uri.https('wa.me', '/${_chiffres(numero)}');
+/// sans le « + » ni rien qui ne soit un chiffre. Avec [texte], le message
+/// prerempli (`?text=`) ; sans lui, l'adresse est exactement celle d'avant.
+Uri lienWhatsapp(String numero, {String? texte}) => Uri.https(
+  'wa.me',
+  '/${_chiffres(numero)}',
+  texte == null ? null : <String, String>{'text': texte},
+);
 
 /// Le paquet Android de WhatsApp Business, ou est le compte de l'academie.
 const String paquetWhatsappBusiness = 'com.whatsapp.w4b';
 
 /// Le lien qui ouvre la conversation avec [numero] sur [systeme] : sur
 /// Android, l'adresse `intent:` vers WhatsApp Business, wa.me en repli ;
-/// sur iOS, wa.me ; sur ordinateur, WhatsApp Web.
-Uri lienOuvertureWhatsapp(String numero, SystemeAppareil systeme) {
-  final Uri web = lienWhatsapp(numero);
+/// sur iOS, wa.me ; sur ordinateur, WhatsApp Web. Avec [texte], le message
+/// prerempli (`text`, aussi dans le repli de l'`intent:`) ; sans lui,
+/// l'adresse est exactement celle d'avant.
+Uri lienOuvertureWhatsapp(
+  String numero,
+  SystemeAppareil systeme, {
+  String? texte,
+}) {
+  final Uri web = lienWhatsapp(numero, texte: texte);
   if (systeme == SystemeAppareil.autre) {
     // Ordinateur (directeur, 14/12/2026 : « je n'ai pas l'app de bureau,
     // juste le Web ») : WhatsApp Web directement sur la conversation, sans la
     // page intermediaire de wa.me.
     return Uri.https('web.whatsapp.com', '/send', <String, String>{
       'phone': _chiffres(numero),
+      'text': ?texte,
     });
   }
   if (systeme != SystemeAppareil.android) {
     return web;
   }
   final String repli = Uri.encodeComponent(web.toString());
+  final String message = texte == null
+      ? ''
+      : '&text=${Uri.encodeComponent(texte)}';
   return Uri.parse(
-    'intent://send/?phone=${_chiffres(numero)}'
+    'intent://send/?phone=${_chiffres(numero)}$message'
     '#Intent;scheme=whatsapp;package=$paquetWhatsappBusiness;'
     'S.browser_fallback_url=$repli;end',
   );

@@ -18,12 +18,16 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/fiche_eleve_direction.dart';
+import 'package:rewayah_academy/core/admin/whatsapp_direction.dart';
 import 'package:rewayah_academy/core/fiche_partage/fiche_partage.dart';
 import 'package:rewayah_academy/core/fiche_partage/impression_fiche.dart';
+import 'package:rewayah_academy/core/fichiers/ouvrir_onglet.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
+import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/partage_offre/port_partage_offre.dart';
@@ -659,11 +663,12 @@ void main() {
       Object? erreurDossier,
       bool impression = true,
       Size taille = const Size(1440, 1000),
+      _Whatsapp? whatsapp,
     }) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = taille;
       addTearDown(tester.view.reset);
-      final _Monte m = _Monte();
+      final _Monte m = _Monte(whatsapp?.niveau ?? NiveauPartage.image);
       await tester.pumpWidget(
         hoteRoutant(
           depart: RoutesGestionEleves.fichePour('e1'),
@@ -716,6 +721,7 @@ void main() {
               m.enregistrement,
             ),
             horlogeFicheProvider.overrideWithValue(() => maintenant),
+            ...?whatsapp?.surcharges(),
           ],
         ),
       );
@@ -778,6 +784,187 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
     });
 
+    // WHATSAPP-FICHE (plan WHATSAPP-LIENS §6.3) : « Envoyer par WhatsApp ».
+    group('Envoyer par WhatsApp', () {
+      final String message = t.fichePartage.whatsapp.message(
+        prenomTuteur: 'Tuteurprenom',
+        prenom: 'Maryam',
+      );
+
+      testWidgets('apres les gestes existants, sans rien lire avant le '
+          'toucher', (WidgetTester tester) async {
+        final _Whatsapp w = _Whatsapp();
+        await monter(tester, whatsapp: w);
+        final Finder bouton = find.byKey(ClesFichePartage.whatsapp);
+        expect(bouton, findsOneWidget);
+        expect(find.text(t.fichePartage.actions.whatsapp), findsOneWidget);
+        // Rangee : Imprimer, Enregistrer l'image, puis le nouveau bouton.
+        final Wrap rangee = tester.widget<Wrap>(
+          find.ancestor(of: bouton, matching: find.byType(Wrap)).first,
+        );
+        expect(rangee.children.map((Widget e) => e.key), <Key?>[
+          ClesFichePartage.imprimer,
+          ClesFichePartage.enregistrer,
+          ClesFichePartage.whatsapp,
+        ]);
+        expect(w.port.lectures, isEmpty);
+        expect(w.copies, isEmpty);
+        expect(w.onglets, isEmpty);
+        // Le numero n'est jamais affiche.
+        expect(find.textContaining('600000000'), findsNothing);
+        expect(find.byKey(ClesFichePartage.whatsappTexte), findsNothing);
+      });
+
+      testWidgets('sans eleves.voir_contact : aucun bouton', (
+        WidgetTester tester,
+      ) async {
+        await monter(tester, whatsapp: _Whatsapp(droit: false));
+        expect(find.byKey(ClesFichePartage.whatsapp), findsNothing);
+      });
+
+      testWidgets('ordinateur : image copiee, WhatsApp Web avec le message', (
+        WidgetTester tester,
+      ) async {
+        final _Whatsapp w = _Whatsapp();
+        await monter(tester, whatsapp: w);
+        await tester.tap(find.byKey(ClesFichePartage.whatsapp));
+        await tester.pumpAndSettle();
+        expect(w.copies, hasLength(1));
+        expect(w.port.lectures, <String?>['t1']);
+        expect(
+          w.onglets.single,
+          lienOuvertureWhatsapp(
+            '+33600000000',
+            SystemeAppareil.autre,
+            texte: message,
+          ),
+        );
+        expect(w.onglets.single.queryParameters['text'], message);
+        expect(message, endsWith('\n#RA_STAFF\nRewayah Academy'));
+        expect(avis(tester), t.fichePartage.whatsapp.copiee);
+        await tester.pump(const Duration(seconds: 10));
+      });
+
+      testWidgets('ordinateur : copie refusee, la conversation s\'ouvre et '
+          'l\'avis renvoie a « Enregistrer l\'image »', (
+        WidgetTester tester,
+      ) async {
+        final _Whatsapp w = _Whatsapp(copieReussie: false);
+        await monter(tester, whatsapp: w);
+        await tester.tap(find.byKey(ClesFichePartage.whatsapp));
+        await tester.pumpAndSettle();
+        expect(w.copies, hasLength(1));
+        expect(w.onglets, hasLength(1));
+        expect(avis(tester), t.fichePartage.whatsapp.copieEchouee);
+        await tester.pump(const Duration(seconds: 10));
+      });
+
+      testWidgets('sans numero : rien ne s\'ouvre, l\'avis le dit', (
+        WidgetTester tester,
+      ) async {
+        final _Whatsapp w = _Whatsapp(numero: null);
+        await monter(tester, whatsapp: w);
+        await tester.tap(find.byKey(ClesFichePartage.whatsapp));
+        await tester.pumpAndSettle();
+        expect(w.onglets, isEmpty);
+        expect(
+          avis(tester),
+          t.fichePartage.whatsapp.sansNumero(prenomTuteur: 'Tuteurprenom'),
+        );
+        await tester.pump(const Duration(seconds: 10));
+      });
+
+      testWidgets('telephone : le menu de partage avec l\'image et le '
+          'message, le contact nomme d\'abord', (WidgetTester tester) async {
+        final _Whatsapp w = _Whatsapp(systeme: SystemeAppareil.android);
+        final _Monte m = await monter(
+          tester,
+          whatsapp: w,
+          taille: const Size(390, 1400),
+        );
+        final Finder bouton = find.byKey(ClesFichePartage.whatsapp);
+        await tester.ensureVisible(bouton);
+        await tester.pumpAndSettle();
+        await tester.tap(bouton);
+        await tester.pump();
+        expect(
+          avis(tester),
+          t.fichePartage.whatsapp.choisir(prenomTuteur: 'Tuteurprenom'),
+        );
+        await tester.pumpAndSettle();
+        final AppelPartage appel = m.partage.appels.single;
+        expect(appel.nomFichier, 'rewayah-fiche-a4.png');
+        expect(appel.texte, message);
+        expect(appel.lien, isNull);
+        // Le partage ne lit pas le numero, et n'ouvre rien d'autre.
+        expect(w.port.lectures, isEmpty);
+        expect(w.copies, isEmpty);
+        await tester.pump(const Duration(seconds: 10));
+      });
+
+      testWidgets('telephone : « Ouvrir la conversation (texte seul) »', (
+        WidgetTester tester,
+      ) async {
+        final _Whatsapp w = _Whatsapp(systeme: SystemeAppareil.android);
+        final _Monte m = await monter(
+          tester,
+          whatsapp: w,
+          taille: const Size(390, 1400),
+        );
+        final Finder bouton = find.byKey(ClesFichePartage.whatsappTexte);
+        await tester.ensureVisible(bouton);
+        await tester.pumpAndSettle();
+        await tester.tap(bouton);
+        await tester.pumpAndSettle();
+        expect(m.partage.appels, isEmpty);
+        expect(
+          w.fenetres.single,
+          lienOuvertureWhatsapp(
+            '+33600000000',
+            SystemeAppareil.android,
+            texte: message,
+          ),
+        );
+        expect(w.onglets, isEmpty);
+      });
+
+      testWidgets('telephone sans partage d\'image : texte seul, dit en une '
+          'phrase', (WidgetTester tester) async {
+        final _Whatsapp w = _Whatsapp(
+          systeme: SystemeAppareil.ios,
+          niveau: NiveauPartage.lien,
+        );
+        await monter(tester, whatsapp: w, taille: const Size(390, 1400));
+        expect(find.byKey(ClesFichePartage.whatsapp), findsNothing);
+        expect(find.byKey(ClesFichePartage.whatsappTexte), findsOneWidget);
+        expect(find.byKey(ClesFichePartage.whatsappSansFichier), findsOneWidget);
+      });
+
+      testWidgets('langue de communication arabe : le message en arabe', (
+        WidgetTester tester,
+      ) async {
+        final _Whatsapp w = _Whatsapp();
+        await monter(tester, whatsapp: w);
+        // La langue vient de la fiche ; ici, le destinataire seul.
+        final FicheEleveDirection f = FicheEleveDirection.depuisJson(
+          jsonFiche()
+            ..['identite'] = <String, dynamic>{
+              ...(jsonFiche()['identite'] as Map<String, dynamic>),
+              'langue_communication': 'ar',
+            },
+        )!;
+        expect(destinataireFiche(f)?.langue, 'ar');
+        final Traductions ar = await AppLocale.ar.build();
+        expect(
+          ar.fichePartage.whatsapp.message(
+            prenomTuteur: 'Tuteurprenom',
+            prenom: 'Maryam',
+          ),
+          startsWith('السلام عليكم ورحمة الله وبركاته'),
+        );
+      });
+    });
+
     testWidgets('390 : la page tient sur un telephone', (
       WidgetTester tester,
     ) async {
@@ -805,10 +992,82 @@ void main() {
   });
 }
 
+/// Le numero, le presse-papiers et les ouvertures, sans navigateur.
+class _Whatsapp {
+  _Whatsapp({
+    String? numero = '+33600000000',
+    this.droit = true,
+    this.copieReussie = true,
+    this.systeme = SystemeAppareil.autre,
+    this.niveau = NiveauPartage.image,
+  }) : port = _PortWhatsapp(numero);
+
+  final _PortWhatsapp port;
+  final bool droit;
+  final bool copieReussie;
+  final SystemeAppareil systeme;
+  final NiveauPartage niveau;
+  final List<Uint8List> copies = <Uint8List>[];
+  final List<Uri> onglets = <Uri>[];
+  final List<Uri> fenetres = <Uri>[];
+
+  List<Override> surcharges() => <Override>[
+    portWhatsappDirectionProvider.overrideWithValue(port),
+    capacitesDirectionProvider.overrideWith(
+      (Ref _) async => CapacitesDirection(
+        codes: <String>{
+          if (droit) CapaciteDirection.elevesVoirContact.code,
+          CapaciteDirection.elevesVoir.code,
+        },
+      ),
+    ),
+    systemeAppareilProvider.overrideWithValue(systeme),
+    copierImageFicheProvider.overrideWithValue((Uint8List png) async {
+      copies.add(png);
+      return copieReussie;
+    }),
+    ouvreurOngletProvider.overrideWithValue((Uri lien) async {
+      onglets.add(lien);
+      return true;
+    }),
+    ouvreurFenetreProvider.overrideWithValue((Uri lien) async {
+      fenetres.add(lien);
+      return true;
+    }),
+  ];
+}
+
+class _PortWhatsapp implements PortWhatsappDirection {
+  _PortWhatsapp(this.numero);
+
+  final String? numero;
+  final List<String?> lectures = <String?>[];
+
+  @override
+  Future<FicheWhatsapp> lire(CibleWhatsapp cible) async {
+    lectures.add(cible.profilId);
+    return FicheWhatsapp(numero: numero);
+  }
+
+  @override
+  Future<ReponseGeste> demander(String candidatureId, {required String cle}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ReponseGeste> ajouter(
+    String candidatureId,
+    String numero, {
+    required String motif,
+    required String cle,
+  }) => throw UnimplementedError();
+}
+
 class _Monte {
+  _Monte(NiveauPartage niveau) : partage = FauxPartageOffre(niveau: niveau);
+
   final List<String> impressions = <String>[];
   final List<double> echelles = <double>[];
-  final FauxPartageOffre partage = FauxPartageOffre();
+  final FauxPartageOffre partage;
   final FauxEnregistrementImage enregistrement = FauxEnregistrementImage();
 }
 
