@@ -11,8 +11,8 @@ import 'telephone_etape.dart';
 /// Le meme champ que le telephone du candidat enseignant
 /// ([ChampNumeroTelephone] : drapeau et indicatif a gauche, numero a droite,
 /// liste des pays avec recherche) et les memes regles de lecture
-/// ([telephoneInternational] : chiffres seulement, longueur, « 0 » national
-/// retire). Une phrase dit pourquoi on le demande. Le pays est propose d'apres
+/// ([telephoneInternational] : chiffres seulement, longueur admise pour le
+/// pays, « 0 » national retire). Une phrase dit pourquoi on le demande. Le pays est propose d'apres
 /// l'appareil quand [paysInitial] est donne ; rien n'est devine sinon.
 ///
 /// [onChanged] rend le numero international (`+33612345678`) ou `null` tant
@@ -24,6 +24,7 @@ class ChampWhatsapp extends StatefulWidget {
     this.paysInitial,
     this.tente = false,
     this.onValider,
+    this.onRefus,
     super.key,
   });
 
@@ -41,6 +42,13 @@ class ChampWhatsapp extends StatefulWidget {
 
   /// Appele quand la personne valide au clavier.
   final VoidCallback? onValider;
+
+  /// NUMERO-LONGUEUR-PAYS (15/12/2026) : la phrase qui dirait pourquoi le
+  /// numero est refuse (pays manquant, numero vide, illisible, longueur
+  /// hors du pays), ou `null` quand il se lit ; rendue a chaque saisie, avant
+  /// meme [tente], pour un formulaire qui affiche l'erreur ailleurs (la
+  /// feuille « Corriger le numero » de la direction).
+  final ValueChanged<String?>? onRefus;
 
   @override
   State<ChampWhatsapp> createState() => _ChampWhatsappState();
@@ -71,10 +79,9 @@ class _ChampWhatsappState extends State<ChampWhatsapp> {
         : telephoneInternational(indicatif: code, saisie: _numero.text);
   }
 
-  String? get _erreur {
-    if (!widget.tente) {
-      return null;
-    }
+  String? get _erreur => widget.tente ? _refus : null;
+
+  String? get _refus {
     final r = t.inscription.telephone;
     if (_pays == null) {
       return r.indicatifManquant;
@@ -82,12 +89,24 @@ class _ChampWhatsappState extends State<ChampWhatsapp> {
     if (_numero.text.trim().isEmpty) {
       return r.numeroManquant;
     }
-    return _international == null ? r.numeroInvalide : null;
+    if (_international != null) {
+      return null;
+    }
+    // NUMERO-LONGUEUR-PAYS (15/12/2026) : un numero lisible mais trop long ou
+    // trop court pour son pays se dit tel quel, chiffres comptes.
+    final LongueurRefusee? longueur = longueurRefusee(
+      indicatif: indicatifDuPays(_pays)!,
+      saisie: _numero.text,
+    );
+    return longueur == null
+        ? r.numeroInvalide
+        : phraseLongueurRefusee(longueur, pays: nomPaysTelephone(_pays!));
   }
 
   void _signaler() {
     setState(() {});
     widget.onChanged(_international);
+    widget.onRefus?.call(_refus);
   }
 
   @override
@@ -125,6 +144,7 @@ class _ChampWhatsappState extends State<ChampWhatsapp> {
               if (code != null && mounted) {
                 setState(() => _pays = code);
                 widget.onChanged(_international);
+                widget.onRefus?.call(_refus);
                 _focus.requestFocus();
               }
             },

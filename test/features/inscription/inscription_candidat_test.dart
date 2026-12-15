@@ -828,7 +828,13 @@ void main() {
       expect(find.text(t.inscription.telephone.numeroInvalide), findsOneWidget);
       await tester.enterText(find.byKey(TelephoneEtape.numeroKey), '12');
       await _continuer(tester);
-      expect(find.text(t.inscription.telephone.numeroInvalide), findsOneWidget);
+      // NUMERO-LONGUEUR-PAYS (15/12/2026) : trop court, la phrase compte.
+      expect(
+        find.text(
+          'Ce numéro a 2 chiffres\u00a0; un numéro de ce pays (France) en a 9.',
+        ),
+        findsOneWidget,
+      );
       expect(hote.chemin, Routes.inscriptionTelephone);
       expect(_brouillon(tester).telephoneRempli, isFalse);
     });

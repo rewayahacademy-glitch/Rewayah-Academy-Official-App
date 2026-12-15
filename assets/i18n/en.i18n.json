@@ -1701,7 +1701,15 @@
       "pays": "Country",
       "numeroCourt": "Number",
       "choisirPays": "Choose your country",
-      "rechercherPays": "Search for a country or a code"
+      "rechercherPays": "Search for a country or a code",
+      "longueurFixe(plural, param=n)": {
+        "one": "This number has {n} digit; a number from this country ({pays}) has {attendu}.",
+        "other": "This number has {n} digits; a number from this country ({pays}) has {attendu}."
+      },
+      "longueurPlage(plural, param=n)": {
+        "one": "This number has {n} digit; a number from this country ({pays}) has {min} to {max}.",
+        "other": "This number has {n} digits; a number from this country ({pays}) has {min} to {max}."
+      }
     },
     "langue": {
       "question": "In which language do you want to read the app?",
@@ -19469,7 +19477,9 @@
     "ajoutPhrase": "The number is kept on the family's admission request. Each guardian with an active account is told in the app, with no email.",
     "ajoutAction": "Set this number",
     "ajoutFait": "The number is set on the admission request.",
-    "accueilDemande": "The management asked for your number on {le}."
+    "accueilDemande": "The management asked for your number on {le}.",
+    "longueurACorriger": "This number does not match the length of a number from this country ({pays}, {attendu} digits after the country code): to be corrected.",
+    "longueurACorrigerPlage": "This number does not match the length of a number from this country ({pays}, {min} to {max} digits after the country code): to be corrected."
   },
   "ge": {
     "vitrine": {
