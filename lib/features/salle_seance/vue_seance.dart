@@ -606,7 +606,6 @@ class VueSeance {
     this.pause,
     this.echecPause,
     this.apresLaFin = false,
-    this.sortieSurLaScene = false,
     this.connexion = ConnexionSeance.enLigne,
     this.videoSuspendue = false,
     this.reseauDansIle = false,
@@ -751,15 +750,11 @@ class VueSeance {
   /// (phrase K-59), ou `null`. Dit sous la ligne de la pause.
   final String? echecPause;
 
-  /// SALLE-1E (13, 14) : la fin prevue est passee. Plus de micro ni de
-  /// camera a commander, et une seule facon de sortir : « Quitter » (plus
-  /// de « Reduire »).
+  /// SALLE-1E (14) : la fin prevue est passee ; plus de « Reduire ».
+  /// SALLE-FIN-ET-ENTREE (15/12/2026) : le micro, la camera et Quitter restent
+  /// jusqu'a la coupure ([commandesDock]).
   final bool apresLaFin;
 
-  /// SALLE-1E (14) : seul dans la salle apres la fin, la sortie est le
-  /// bouton de la scene (« Ouvrir le cahier », « Quitter le cours ») : la
-  /// barre n'a plus de « Quitter ».
-  final bool sortieSurLaScene;
   final ConnexionSeance connexion;
 
   /// Lot salle 3 (audit reseau du 25/10/2026) : le repli audio est en cours
@@ -1570,19 +1565,15 @@ class VueSeance {
   /// indicateur, D5). TB-4 (CMD-01) : Supports devient la Bibliotheque des
   /// Commandes, les outils leur onglet « Outils » ; Partager, sans effet
   /// avant BR-1, n'est pas repris (« Presenter » de la Bibliotheque, TB-8).
-  List<CommandeDock> get commandesDock => _sansVoixApresFin(_commandesDock);
-
-  /// SALLE-1E (13) : la seance est finie, on ne parle plus ni ne montre plus
-  /// d'image ; il ne reste que la sortie.
-  List<CommandeDock> _sansVoixApresFin(List<CommandeDock> toutes) => apresLaFin
-      ? <CommandeDock>[
-          for (final CommandeDock c in toutes)
-            if (c != CommandeDock.micro &&
-                c != CommandeDock.camera &&
-                !(sortieSurLaScene && c == CommandeDock.quitter))
-              c,
-        ]
-      : toutes;
+  ///
+  /// SALLE-FIN-ET-ENTREE (directeur, 15/12/2026 : « a 00 pile [...] les
+  /// commandes video et audio ont disparu » ; « la salle est restee sans
+  /// aucune commande, sans aucun moyen de la fermer ») : entre la fin prevue
+  /// et la coupure (fin + depassement regle par la direction), le micro, la
+  /// camera et Quitter restent. A la coupure, le serveur ferme la salle et
+  /// l'ecran de fin de chaque role prend la place (FERMETURE-15). Remplace
+  /// SALLE-1E (13, 14), qui les retirait des la fin prevue.
+  List<CommandeDock> get commandesDock => _commandesDock;
 
   List<CommandeDock> get _commandesDock => switch (role) {
     RoleSeance.enseignant => const <CommandeDock>[
@@ -1798,7 +1789,6 @@ class VueSeance {
     bool sansPause = false,
     String? echecPause,
     bool? apresLaFin,
-    bool? sortieSurLaScene,
     ConnexionSeance? connexion,
     bool? videoSuspendue,
     bool? reseauDansIle,
@@ -1849,7 +1839,6 @@ class VueSeance {
     pause: sansPause ? null : pause ?? this.pause,
     echecPause: echecPause ?? this.echecPause,
     apresLaFin: apresLaFin ?? this.apresLaFin,
-    sortieSurLaScene: sortieSurLaScene ?? this.sortieSurLaScene,
     connexion: connexion ?? this.connexion,
     videoSuspendue: videoSuspendue ?? this.videoSuspendue,
     reseauDansIle: reseauDansIle ?? this.reseauDansIle,

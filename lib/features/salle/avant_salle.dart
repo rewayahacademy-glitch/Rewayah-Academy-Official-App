@@ -215,6 +215,9 @@ class AvantSalleAncree extends ConsumerWidget {
     );
     final bool mesure = !lue.isLoading;
     final AncreServeur? ancre = mesure ? lue.value : null;
+    // SALLE-FIN-ET-ENTREE : la salle est deja ouverte ; aucune heure a
+    // comparer, « Rejoindre la salle » est la seule entree.
+    final bool dejaOuverte = ouvertureUtc == AvantSalle.ouverteMaintenant;
     return AvantSalle(
       ouvertureUtc: ouvertureUtc,
       testerMateriel: testerMateriel,
@@ -222,8 +225,8 @@ class AvantSalleAncree extends ConsumerWidget {
       onRetour: onRetour,
       horloge: ref.watch(horlogeAppareilProvider),
       ancre: ancre,
-      heureSure: ancre != null,
-      heureInconnue: mesure && ancre == null,
+      heureSure: dejaOuverte || ancre != null,
+      heureInconnue: !dejaOuverte && mesure && ancre == null,
       tutoiement: tutoiement,
       suitLeCours: suitLeCours,
       entree: entree,
@@ -260,6 +263,16 @@ class AvantSalle extends ConsumerStatefulWidget {
   /// phrase dit ce qu'on attend ; ni heure, ni bouton, ni conseil. L'image et
   /// le niveau du micro restent.
   final EtapeEntree? entree;
+
+  /// L'heure d'ouverture d'une salle deja ouverte (l'entree en cours, ou
+  /// l'arrivee depuis « Rejoindre la salle », SALLE-FIN-ET-ENTREE) :
+  /// « Rejoindre la salle » s'affiche sans attendre l'heure du serveur. Si le
+  /// serveur dit la salle pas encore ouverte, l'avant-salle revient avec la
+  /// vraie heure.
+  static final DateTime ouverteMaintenant = DateTime.fromMillisecondsSinceEpoch(
+    0,
+    isUtc: true,
+  );
 
   /// Apres combien de temps l'attente dit qu'elle est plus longue que
   /// d'habitude.
@@ -397,6 +410,14 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     super.didUpdateWidget(oldWidget);
     if ((oldWidget.entree == null) != (widget.entree == null)) {
       _armerAttenteLongue();
+    }
+    // SALLE-FIN-ET-ENTREE : une entree refusee (salle pas encore ouverte)
+    // ramene l'avant-salle ; le bouton « Rejoindre la salle » redevient
+    // touchable, sans quoi il tournerait sans fin.
+    if (_entree &&
+        ((oldWidget.entree != null && widget.entree == null) ||
+            oldWidget.ouvertureUtc != widget.ouvertureUtc)) {
+      _entree = false;
     }
     if (oldWidget.testerMateriel && !widget.testerMateriel && _pistes != null) {
       unawaited(_arreterEssai());

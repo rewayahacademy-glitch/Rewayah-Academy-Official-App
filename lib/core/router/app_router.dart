@@ -3639,6 +3639,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 interfaceGuidee: billet?.interfaceGuidee ?? false,
                 retour: billet?.retour,
                 tutoiement: billet?.tutoiement ?? false,
+                // SALLE-FIN-ET-ENTREE : jamais d'entree sans « Rejoindre ».
+                verifierAvantEntree: true,
               ),
             ),
           );

@@ -6579,6 +6579,16 @@ void main() {
       for (int i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
+      // SALLE-FIN-ET-ENTREE : la route /salle montre l'avant-salle ; on
+      // n'entre qu'au toucher de « Rejoindre la salle ».
+      final Finder rejoindre = find.byKey(
+        const ValueKey<String>('avant-salle-rejoindre'),
+      );
+      expect(rejoindre, findsOneWidget);
+      await tester.tap(rejoindre);
+      for (int i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
       moteur.publier(<ParticipantSalle>[
         _personne(
           identite: 't1',

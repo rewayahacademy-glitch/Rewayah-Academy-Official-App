@@ -95,11 +95,14 @@ void main() {
     });
   });
 
-  group('13, 14 : apres la fin, ni micro, ni camera, une seule sortie', () {
+  // SALLE-FIN-ET-ENTREE (directeur, 15/12/2026) : « Entre l'heure de fin et
+  // la fin de la marge, les commandes restent : micro, camera, Quitter ».
+  // Remplace la regle SALLE-1E 13, 14 (#864) qui les retirait a la fin.
+  group('13, 14 : apres la fin, le micro et la sortie restent', () {
     for (final PersonneFin p in personnesFin) {
       for (final Size taille in <Size>[_toutes[0], _toutes[4]]) {
-        testWidgets('${p.nom} ${_n(taille)} : micro et camera restent '
-            'avant la fin, disparaissent apres', (WidgetTester tester) async {
+        testWidgets('${p.nom} ${_n(taille)} : le micro reste avant et '
+            'apres la fin', (WidgetTester tester) async {
           await monterFin(
             tester,
             personne: p,
@@ -123,10 +126,9 @@ void main() {
           await tester.pump(const Duration(seconds: 1));
           expect(
             find.byKey(const ValueKey<String>('bouton-micro')),
-            findsNothing,
+            findsWidgets,
           );
-          expect(find.byIcon(AppIcons.camera.repos), findsNothing);
-          expect(find.byIcon(AppIcons.cameraCoupee.repos), findsNothing);
+          expect(find.bySemanticsLabel(t.salle.seance.sortir), findsWidgets);
           expect(find.byKey(DockSeance.cleReduire), findsNothing);
         });
       }
@@ -195,11 +197,14 @@ void main() {
     });
   });
 
-  group('14, 25 : seul apres la fin, une seule sortie, l\'enfant tutoye', () {
+  // SALLE-FIN-ET-ENTREE (directeur, 15/12/2026) : seul apres la fin, la barre
+  // garde « Quitter » ; jamais une salle sans moyen de la fermer.
+  group('14, 25 : seul apres la fin, la scene et Quitter, l\'enfant tutoye',
+      () {
     for (final PersonneFin p in personnesFin) {
       for (final Size taille in <Size>[_toutes[0], _toutes[4]]) {
-        testWidgets('${p.nom} ${_n(taille)} : la scene porte la sortie, la '
-            'barre n\'a plus de « Quitter »', (WidgetTester tester) async {
+        testWidgets('${p.nom} ${_n(taille)} : la scene porte l\'action de '
+            'fin, la barre garde « Quitter »', (WidgetTester tester) async {
           await monterFin(
             tester,
             personne: p,
@@ -208,7 +213,7 @@ void main() {
           );
           await tester.pump(const Duration(seconds: 1));
           expect(find.byKey(ActionSousLaScene.cleBouton), findsOneWidget);
-          expect(find.byIcon(AppIcons.raccrocher.repos), findsNothing);
+          expect(find.bySemanticsLabel(t.salle.seance.sortir), findsWidgets);
           if (p.mode == InterfaceMode.enfant) {
             expect(
               find.text(t.salle.apresFin.titreEleveTutoie),
