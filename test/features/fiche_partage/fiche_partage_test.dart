@@ -943,8 +943,6 @@ void main() {
       testWidgets('langue de communication arabe : le message en arabe', (
         WidgetTester tester,
       ) async {
-        final _Whatsapp w = _Whatsapp();
-        await monter(tester, whatsapp: w);
         // La langue vient de la fiche ; ici, le destinataire seul.
         final FicheEleveDirection f = FicheEleveDirection.depuisJson(
           jsonFiche()
@@ -954,7 +952,7 @@ void main() {
             },
         )!;
         expect(destinataireFiche(f)?.langue, 'ar');
-        final Traductions ar = await AppLocale.ar.build();
+        final Traductions ar = (await tester.runAsync(AppLocale.ar.build))!;
         expect(
           ar.fichePartage.whatsapp.message(
             prenomTuteur: 'Tuteurprenom',
@@ -1109,4 +1107,11 @@ List<Override> surchargesPageFiche() => <Override>[
     (Uint8List png, String titre) async {},
   ),
   horlogeFicheProvider.overrideWithValue(() => maintenant),
+];
+
+/// WHATSAPP-FICHE : les surcharges du bouton « Envoyer par WhatsApp » pour les
+/// captures (numero fictif, droit de lire le contact, partage d'image).
+List<Override> surchargesWhatsappFiche(SystemeAppareil systeme) => <Override>[
+  ..._Whatsapp(systeme: systeme).surcharges(),
+  portPartageOffreProvider.overrideWithValue(FauxPartageOffre()),
 ];
