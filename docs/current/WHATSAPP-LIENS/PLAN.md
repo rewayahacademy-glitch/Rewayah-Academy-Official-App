@@ -3,10 +3,12 @@
 Commande du directeur, relayée par le pilote le 15/12/2026 : les fonctions gratuites de WhatsApp, **sans l'API de
 Meta**. Quatre parties commandées : (1) le message prêt à envoyer, au choix parmi quelques modèles ; (2) le bouton
 WhatsApp sur les écrans où il manque ; (3) le lien du groupe WhatsApp de chaque classe ; (5) la trace « Contacté par
-WhatsApp » dans le dossier. **La partie 4 n'est pas dans la commande : rien n'est prévu pour elle.**
+WhatsApp » dans le dossier. **La partie 4 n'est pas dans la commande : rien n'est prévu pour elle.** Le 15/12, le
+directeur a ajouté A (une sélection dans un groupe WhatsApp), B (la file d'envoi) et C (les QR des fiches
+imprimables), planifiés au §6, après les quatre premières parties.
 
-Ce document est un plan. **Aucune ligne de code n'est écrite avant que le directeur ait validé les textes du §7 et
-répondu aux questions du §8.** Tous les noms, numéros et classes cités sont fictifs.
+Ce document est un plan. **Aucune ligne de code n'est écrite avant que le directeur ait validé les textes du §8 et
+répondu aux questions du §9.** Tous les noms, numéros et classes cités sont fictifs.
 
 ## 0. Ce qui est faux, bloqué ou non prouvé, d'abord
 
@@ -25,10 +27,10 @@ répondu aux questions du §8.** Tous les noms, numéros et classes cités sont 
 2. **« Contacté par WhatsApp » ne peut pas être une vérité prouvée.** Sans l'API de Meta, l'application ouvre WhatsApp
    avec le texte ; elle ne sait jamais si le message est parti. Écrire « Contacté » au toucher du bouton serait écrire
    une chose peut-être fausse sur l'objet. Le §3 propose où écrire la trace ; le directeur choisit (Q1).
-3. **Les migrations dont ce lot dépend ne sont pas prouvées installées.** `20261214500000_lot5a_famille_whatsapp.sql`
-   (`whatsapp_fiche_direction`, `noter_contact_eleve`) est dite « NON INSTALLÉE » au registre (ligne LOT 5A du 14/12) ;
-   `20261214600000_manques_gestes_relance.sql` (`relance_manques_eleve`) aussi n'a aucune preuve d'installation dans le
-   dépôt. Le pilote le vérifie avant la première PR de ce lot.
+3. **Corrigé le 15/12 (relevé du pilote)** : les migrations dont ce lot dépend sont installées en production,
+   `20261214500000_lot5a_famille_whatsapp.sql` sous la version 20261214090757 et
+   `20261214600000_manques_gestes_relance.sql` sous la version 20261214110401. La première version de ce plan les disait
+   non prouvées : c'était faux.
 4. **L'ouvreur actuel impose WhatsApp Business sur Android** (`paquetWhatsappBusiness`, `whatsapp_direction.dart`) : juste
    pour la direction, faux pour une famille. Le lien du groupe côté famille ne passe donc **pas** par
    `ouvreurWhatsappProvider` tel qu'il est (partie 3).
@@ -57,7 +59,7 @@ Relevé sur `main` `e716ab9c3` (15/12/2026).
 | `ChampWhatsapp` | `lib/features/inscription/etapes/champ_whatsapp.dart` | Le champ du numéro (longueur par pays) | Hors de ce lot |
 | `SectionNotesDossier` (« Un contact hors de l'application ») | `lib/features/admin_personnes/dossier/section_notes_dossier.dart` | Saisie d'un contact (canal `whatsapp` compris) ; liste « WhatsApp, le … » | Gardée ; la trace de la partie 5 y apparaît sans second affichage |
 | `SectionJournalDossier` | `lib/features/admin_personnes/dossier/section_journal_dossier.dart` | Le journal des gestes (`journal_gestes`), libellé « Contact noté » pour `noter_contact_eleve` | Gardé ; la trace y figure déjà par le geste réutilisé |
-| `RelancerFamille` | `lib/features/admin_personnes/dossier/tete_dossier.dart` | « Relancer la famille » pour ce qui manque (dans l'application) | Gardé ; le modèle « Documents » lit la même liste de manques |
+| `RelancerFamille` | `lib/features/admin_personnes/dossier/tete_dossier.dart` | « Relancer la famille » pour ce qui manque (dans l'application) | Gardé ; le modèle « Il manque au dossier » lit la même liste de manques |
 | Menus des listes (`MenuActions`, `EntreeAction`) | `admin_eleves/eleves_page.dart:1161` (« Supprimer ce compte » seul), `admin_classes/classes_page.dart:1068` (« Ouvrir » + gestes de classe), `admin_demandes_creneaux/demandes_creneaux_page.dart:988` (Voir, Dossier, Prendre en charge, Placer…) | Une action par ligne, menu à trois points | La partie 2 y ajoute une entrée, **à la fin** du menu, sans déplacer les autres |
 | Filtre « Paiement en retard » | `admin_eleves/eleves_page.dart:770-780` (signal `paiement_retard`) | Les paiements en retard se lisent dans la liste Élèves filtrée | C'est l'écran « paiements en retard » de la partie 2 : aucune page neuve |
 | `EntreeMessagesContexte` (classe) | `classe_tuteur/classe_tuteur_page.dart:251`, `ma_classe_adulte/ma_classe_adulte_page.dart:324` | La conversation de la Classe | Repère de placement du lien du groupe (partie 3), juste dessous |
@@ -73,7 +75,7 @@ Relevé sur `main` `e716ab9c3` (15/12/2026).
 | `whatsapp_fiche_direction(candidature, profil)` | `20261214500000` | La lecture du composant unique ; faits lus au journal | Remplacée une fois, avec empreinte md5 (partie 5), pour rendre le dernier contact |
 | `demander_whatsapp_famille`, `ajouter_whatsapp_famille` | `20261214500000` | Les deux gestes du numéro | Inchangés |
 | `noter_contact_eleve(eleve, canal, texte, contact_le, cle)` et `private.notes_eleve.contact_canal`, `contact_le` | `20261214500000` | Un contact hors de l'application devient une note interne (canal, moment), journal `ge_conclure` | **C'est la trace de la partie 5.** Aucune table neuve pour elle |
-| `relance_manques_eleve(eleve)` | `20261214600000`, `20261214800000` | Ce qui manque et que la famille peut donner (`photo`, `dossier`) | Source du modèle « Documents » |
+| `relance_manques_eleve(eleve)` | `20261214600000`, `20261214800000` | Ce qui manque et que la famille peut donner (`photo`, `dossier`) | Source du modèle « Il manque au dossier » |
 | `private.fac_traiter_relances`, journal `relances_paiement`, `acces_du_foyer()` | `20261018170000` | Les relances automatiques J-7, J-3, J-1, la suspension au jour de la politique | Source du modèle « Paiement » (mois, jour de suspension) ; le modèle ne remplace pas ces relances |
 | `public.etat_presence`, `presence_seance_v` | `0007`, `0033`… | L'état `absente` d'un élève à une séance | Source du modèle « Absence » ; seul `absente` compte, jamais une présence pas encore connue (invariant J3) |
 | `dossier_classe`, `regler_classe` (capacité `classes.gerer`) | `20261210200100`, `20261210201200` | Le dossier et les réglages d'une classe (`public.groupes`) | Modèle du geste neuf de la partie 3 ; `regler_classe` n'est pas modifié |
@@ -107,16 +109,18 @@ Relevé sur `main` `e716ab9c3` (15/12/2026).
 
 ### 2.2 Base de données
 
-- **Table `private.whatsapp_modeles`** (texte validé, jamais saisi par l'écran en v1) : `code text` (`documents`,
-  `paiement`, `absence`, `bienvenue`, `debut_classe`), `langue text` (`fr`, `en`, `ar`), `variante text` (ex.
+- **Table `private.whatsapp_modeles`** (texte validé, jamais saisi par l'écran en v1) : `code text` (les codes des
+  modèles du §8 : `bienvenue`, `manque_dossier`, `classe_attribuee`, `premier_cours`, `absence`, `paiement`,
+  `seance_reportee`, `changement_horaire`, `lien_groupe`, `en_attente`, `confirmer_numero`, `candidature_manque`,
+  `faisons_connaissance`, `bienvenue_equipe`, `point_fin_seance`, `coordonnees_versement`, `libre`), `langue text` (`fr`, `en`, `ar`), `variante text` (ex.
   `paiement` : `avant_suspension`, `suspendu`), `texte text`, `version integer`, `valide_le date`. Clé primaire
   `(code, langue, variante, version)`. RLS activée, aucune politique, `REVOKE ALL` (lue seulement par la fonction).
-  Rempli par la migration avec **les textes validés par le directeur** (§7), jamais avant.
+  Rempli par la migration avec **les textes validés par le directeur** (§8), jamais avant.
 - **RPC `preparer_whatsapp_modele(p_eleve uuid, p_modele text, p_langue text default null)`**, `SECURITY DEFINER`,
   `search_path = ''`, garde : la même que `whatsapp_famille_direction` (`eleves.voir_contact` ou
   `inscriptions.contacter`), nulle sous masquage d'identité ; lecture tracée. Rend
   `{numero, langue, langues:[…], modeles:[{code, possible, raison}], propose, texte}`. Le serveur remplit les champs
-  (§7.1) depuis ce qu'il sait ; un champ inconnu rend le modèle **impossible** avec sa raison
+  (§8.1) depuis ce qu'il sait ; un champ inconnu rend le modèle **impossible** avec sa raison
   (`sans_classe`, `sans_absence`, `rien_ne_manque`, `paiement_a_jour`, `sans_premiere_seance`), jamais un texte à
   trous. Jours et mois écrits dans la langue du message (table de noms dans la fonction, pas de `to_char` localisé),
   heure dans le fuseau de la famille puis à La Mecque.
@@ -141,7 +145,7 @@ Relevé sur `main` `e716ab9c3` (15/12/2026).
    sans modification).
 2. « Écrire avec un modèle » apparaît dans `LigneWhatsappDirection` sous « Ouvrir WhatsApp », aux six emplacements
    actuels, sans qu'aucun autre élément ne bouge (capture avant / après à 390, 1280 et 1440).
-3. Les cinq modèles, en fr, en et ar, sont **exactement** les textes validés du §7 (test qui compare la migration au
+3. Les modèles, en fr, en et ar, sont **exactement** les textes validés du §8 (test qui compare la migration au
    fichier `TEXTES-VALIDES/WHATSAPP-MODELES.md` créé à la validation).
 4. Un modèle dont un champ manque est impossible et dit pourquoi ; aucun texte avec un champ vide ou `{…}` ne peut être
    ouvert (test serveur par raison).
@@ -164,13 +168,13 @@ WhatsApp » porte le verbe **ouvrir**, pas **contacter** : l'application ne sait
 2. Au retour dans l'application (l'onglet redevient visible, ou l'application revient au premier plan), la feuille,
    restée ouverte, dit : « Le message est-il parti ? » avec **« Oui, noter le contact »** et **« Non »**.
    - « Oui, noter le contact » appelle `noter_contact_eleve(eleve, 'whatsapp', texte, maintenant, clé)` ; le texte noté
-     est celui du modèle tel qu'il a été ouvert, précédé du nom du modèle (« Rappel de paiement : … »). Courant au sens
+     est celui du modèle tel qu'il a été ouvert, précédé du nom du modèle (« Paiement attendu : … »). Courant au sens
      de DECISION-FLUIDITE : affiché tout de suite, retour arrière si le serveur refuse.
    - « Non » ferme la feuille, n'écrit rien.
    C'est la règle déjà suivie pour les candidats (`consigner_prevenu_candidat` : la direction consigne après l'envoi).
 
 **Option B** : une écriture au toucher d'« Ouvrir dans WhatsApp », avec une phrase vraie : « Message WhatsApp préparé
-par Salma, le 15 déc. à 10 h 20 (Rappel de paiement) ». Un geste au lieu de deux ; la phrase ne dit pas « contacté ».
+par Salma, le 15 déc. à 10 h 20 (Paiement attendu) ». Un geste au lieu de deux ; la phrase ne dit pas « contacté ».
 
 **Option C** : « Contacté par WhatsApp » écrit au toucher d'« Ouvrir dans WhatsApp ». Le plus simple ; la phrase peut
 être fausse (message jamais envoyé). Non recommandée : contraire au §0 du contrat.
@@ -181,7 +185,7 @@ par Salma, le 15 déc. à 10 h 20 (Rappel de paiement) ». Un geste au lieu de d
 | :--- | :--- |
 | Toucher | « Oui, noter le contact » dans la feuille de la partie 1, ou dans toute feuille ouverte par la partie 2 |
 | Écriture | `private.notes_eleve` (une ligne : `contact_canal = 'whatsapp'`, `contact_le`, auteur, texte) et `ge_journal` (geste `noter_contact_eleve`, sans le texte) : **le geste existant**, aucune table neuve. Capacité `eleves.noter` |
-| Objet | La phrase, la même partout : **« Contacté par WhatsApp par Salma, le 15 déc. à 10 h 20 (Rappel de paiement). »** Elle s'écrit dans `LigneWhatsappDirection` (sous le numéro, comme la phrase « Numéro ajouté par… »), dans « Notes internes » du dossier (la ligne de contact existante) et dans le journal (« Contact noté ») |
+| Objet | La phrase, la même partout : **« Contacté par WhatsApp par Salma, le 15 déc. à 10 h 20 (Paiement attendu). »** Elle s'écrit dans `LigneWhatsappDirection` (sous le numéro, comme la phrase « Numéro ajouté par… »), dans « Notes internes » du dossier (la ligne de contact existante) et dans le journal (« Contact noté ») |
 | Avis | En haut : « Le contact est noté. » (clé existante `contactNote`), 6 s, sans « Annuler » (la note se retire par « Retirer la note », qui existe) |
 | Autres rôles | Rien : les notes internes sont lues par la direction seulement (C3). La famille et l'enseignant ne voient rien |
 | Listes, compteurs | Aucun compteur ne change. Le volet de la liste Élèves montre la même phrase s'il montre le composant |
@@ -194,7 +198,7 @@ par Salma, le 15 déc. à 10 h 20 (Rappel de paiement) ». Un geste au lieu de d
 - `whatsapp_fiche_direction` est remplacée une fois (préflight md5 de sa définition actuelle, comme LOT 5A) pour rendre
   `contact: {par, le, modele}` : la dernière note `contact_canal = 'whatsapp'` des élèves du foyer de la cible, lue
   sous la même garde. `modele` vient d'une colonne nulle ajoutée à `private.notes_eleve` (`contact_modele text`, CHECK
-  sur les cinq codes) et d'un paramètre facultatif ajouté à **une nouvelle signature** de `noter_contact_eleve`
+  sur les codes du catalogue des modèles) et d'un paramètre facultatif ajouté à **une nouvelle signature** de `noter_contact_eleve`
   (l'ancienne reste et l'appelle) ; à défaut, le nom du modèle reste dans le texte et la phrase s'écrit sans parenthèse.
   Choix final à la revue du serveur, sans changer la phrase vue.
 - Aucune notification, aucun courriel.
@@ -223,15 +227,15 @@ avec le modèle proposé selon la liste d'où l'on vient. La trace suit la parti
 | Écran | Ligne | Modèle proposé en premier | Remarque |
 | :--- | :--- | :--- | :--- |
 | Élèves (`admin_eleves/eleves_page.dart`) | Un élève | Selon sa situation (le serveur choisit) | Une action par ligne, comme demandé |
-| Élèves filtrés « Paiement en retard » (même page) | Un élève | « Rappel de paiement » | C'est l'écran des paiements en retard : aucune page neuve |
-| Demandes de créneau (`admin_demandes_creneaux/demandes_creneaux_page.dart`) | Une demande | « Documents » si quelque chose manque, sinon conversation sans modèle | L'entrée n'existe que si la demande a un élève (`eleveId`) |
-| Classes (`admin_classes/classes_page.dart`) | Une classe | « Début de la classe » | Voir 4.2 : une classe a plusieurs familles |
+| Élèves filtrés « Paiement en retard » (même page) | Un élève | « Paiement attendu » | C'est l'écran des paiements en retard : aucune page neuve |
+| Demandes de créneau (`admin_demandes_creneaux/demandes_creneaux_page.dart`) | Une demande | « Il manque au dossier » si quelque chose manque, sinon conversation sans modèle | L'entrée n'existe que si la demande a un élève (`eleveId`) |
+| Classes (`admin_classes/classes_page.dart`) | Une classe | « Rappel premier cours » | Voir 4.2 : une classe a plusieurs familles |
 
 ### 4.2 Classes : ce qui est proposé (à confirmer : Q8)
 
 Une classe n'a pas un numéro mais plusieurs familles. Proposition : l'entrée **« Écrire aux familles sur WhatsApp »**
 ouvre une feuille qui liste les familles des élèves de la classe (prénom de l'élève, contact, dernière trace), chacune
-avec « Ouvrir dans WhatsApp » (modèle « Début de la classe » par défaut) et sa trace. WhatsApp ne permet pas d'envoyer à
+avec « Ouvrir dans WhatsApp » (modèle « Rappel premier cours » par défaut) et sa trace. WhatsApp ne permet pas d'envoyer à
 plusieurs numéros en un geste sans l'API : on passe d'une famille à la suivante, la feuille garde où l'on en est
 (« 3 sur 7 notées »). Si la partie 3 est retenue, l'entrée « Ouvrir le groupe WhatsApp » s'y ajoute. L'enseignant de la
 classe : la fiche de l'enseignant a déjà son bouton (WHATSAPP-ENSEIGNANT) ; aucune seconde entrée n'est ajoutée ici
@@ -256,7 +260,7 @@ reste, « Réessayer ».
 1. « Écrire sur WhatsApp » est la **dernière** entrée du menu de chaque ligne des trois listes ; l'ordre des autres
    entrées est inchangé (test qui lit les menus avant et après).
 2. Afficher une liste n'appelle aucune lecture de numéro (test sur le port : zéro appel avant un toucher).
-3. Depuis la liste filtrée « Paiement en retard », la feuille s'ouvre sur « Rappel de paiement ».
+3. Depuis la liste filtrée « Paiement en retard », la feuille s'ouvre sur « Paiement attendu ».
 4. La feuille d'une classe liste ses élèves actifs, garde le compte « n sur N notées » et chaque ligne écrit sa trace
    selon la partie 5.
 5. Les cinq états ; captures à 390, 1280 et 1440.
@@ -321,170 +325,385 @@ reste, « Réessayer ».
 7. Preuve du directeur en production : un lien ajouté sur une classe de test, vu et ouvert depuis le compte d'un tuteur
    de test.
 
-## 6. Ordre des PR
+## 6. Demandes du 15/12 : A, B, C
 
-| PR | Partie | Dépend de | Migration | Estimation (agent, hors attente du directeur) |
+Ajoutées par le directeur le 15/12/2026, après les parties 1, 2, 3 et 5. Elles réutilisent la feuille des modèles
+(partie 1), la trace (partie 5) et l'ouvreur unique ; elles ne commencent qu'après elles.
+
+### 6.1 A. Ajouter une sélection de personnes à un groupe WhatsApp existant
+
+**Ce qui est faux ou bloqué d'abord.** Sans l'API de Meta, l'application ne peut ajouter personne à un groupe. Et un
+groupe WhatsApp montre le numéro de chaque membre à tous les autres : la contrainte C1 bis (pas d'échange de numéros
+entre enseignants et familles) s'applique ici comme à la partie 3. **Une sélection qui mêle enseignants et familles
+est refusée par le serveur tant que le directeur n'a pas tranché Q2** ; une sélection de familles seules montre aussi
+leurs numéros les unes aux autres, ce que le directeur doit accepter en connaissance de cause (Q14).
+
+**La sélection.** Une page de la direction, « Inviter dans un groupe WhatsApp », ouverte depuis Élèves (pas de page
+neuve à côté d'une ancienne : c'est un mode de la liste existante, avec sa barre de sélection, comme « Supprimer ces
+comptes » et la relance groupée). Filtres lus par le serveur : genre (hommes, femmes), type (famille, élève adulte,
+enseignant), âge (borne basse, borne haute ; l'âge de l'élève, celui de la fiche). Les enseignants ne sont dans cette
+liste que si Q2 l'autorise. Le serveur rend la sélection sans numéro.
+
+**Chemin a : le lien du groupe, une personne après l'autre.** L'administrateur colle le lien d'invitation du groupe
+(ou choisit le lien d'une classe, partie 3), puis la file d'envoi (6.2) ouvre chaque conversation avec le modèle 9
+prérempli. « Envoyer » dans WhatsApp, puis « Suivant » dans l'application. La trace s'écrit par personne (partie 5).
+Bloqué avec le modèle 9 tant que Q2 n'est pas tranchée.
+
+**Chemin b : l'export vCard (.vcf).** Un fichier de contacts de la sélection (prénom, nom, numéro), que
+l'administrateur importe dans son téléphone, puis ajoute au groupe depuis WhatsApp.
+- Réservé au rôle direction le plus haut (super administrateur, comme l'argent et la correction des comptes : C5),
+  parce qu'il contient des numéros ; double vérification de la session (AAL2), comme les autres gestes sensibles.
+- Écrit par le serveur : RPC `exporter_contacts_vcf(p_filtre jsonb, p_motif text, p_cle uuid)`, geste au catalogue,
+  plafond par export (Q15), journal **à chaque export** (qui, quand, combien de personnes, filtre, motif ; jamais les
+  numéros). Le fichier part directement au téléchargement, il n'est gardé nulle part côté serveur.
+- Sur l'objet : la page dit « Dernier export : 23 contacts, par Salma, le 15 déc. à 10 h 20 » ; le journal de la
+  direction porte chaque export.
+- Ce qui n'est pas maîtrisé, à dire au directeur : une fois sur le téléphone, le fichier et les contacts échappent à
+  l'application (aucune trace de leur usage, aucun effacement possible).
+
+### 6.2 B. Un message à plusieurs personnes : la file d'envoi
+
+**La chaîne.** L'administrateur filtre une liste (Élèves, ses filtres actuels, ou la sélection de 6.1), coche des
+lignes, choisit « Écrire sur WhatsApp » dans la barre de sélection, choisit un modèle. La feuille devient une file :
+« 1 sur 12 : Karim (famille de Yusuf) », le texte prérempli de cette personne, « Ouvrir dans WhatsApp ». Après
+« Envoyer » dans WhatsApp, l'administrateur revient : « Le message est-il parti ? » puis **« Oui, noter et
+suivant »**, « Non, suivant » ou « Arrêter ». La trace s'écrit par personne (partie 5) ; la file garde où l'on en est
+(« 5 sur 12 notées »), dans la page tant qu'elle est ouverte. Une personne sans numéro est sautée avec sa raison,
+lisible à la fin (« 2 sans numéro : Yusuf Benali, Maryam Diallo »). Un modèle impossible pour une personne (un champ
+inconnu) la saute de même ; aucun texte à trous ne part.
+
+**Base de données.** Aucune table neuve : la file vit dans la page. `preparer_whatsapp_modele` (partie 1) est appelée
+par personne au moment de son tour ; `noter_contact_eleve` écrit la trace. Plafond de la file (Q15).
+
+**Option b : la liste de diffusion WhatsApp Business.** Le même export vCard (6.1, mêmes droits, même journal) sert à
+créer une liste de diffusion dans WhatsApp Business. Limite de WhatsApp, à dire en clair à côté du bouton : seules les
+personnes qui ont enregistré le numéro de l'académie dans leurs contacts reçoivent les messages d'une liste de
+diffusion. L'application ne peut ni le savoir ni le vérifier ; aucune trace « contacté » n'est écrite pour une
+diffusion (rien ne prouve qu'elle est arrivée).
+
+### 6.3 C. Les fiches imprimables avec un message prérempli
+
+**Ce qui existe.** LOT 7 (PR #950 et #958, fusionnées) : `lib/features/fiche_partage/` (`feuille_fiche.dart` pour la
+feuille A4, `story_fiche.dart` pour la story, `decor_fiche.dart` avec `BilletQr`, qui emploie `qr_flutter`, déjà dans
+`pubspec.yaml`), `lib/core/fiche_partage/fiche_partage.dart`. Le billet porte aujourd'hui **un** QR : l'accueil du site
+public dans la langue de la fiche.
+
+**Ce qui est ajouté.**
+- Un second QR, « Écrire à l'académie sur WhatsApp » : `https://wa.me/<numéro de l'académie>?text=<texte>`, texte
+  « Bonjour, je suis le parent de {prenom} ({matricule}) » (adulte : « Bonjour, je suis {prenom} ({matricule}) »),
+  dans la langue de la fiche. Pas d'intent Android ici : le QR est lu par le téléphone de la famille, avec son
+  WhatsApp ordinaire.
+- Le numéro de l'académie est **un réglage du directeur** (`app_config`, clé proposée `whatsapp.numero_academie`,
+  page des réglages de la direction), jamais une constante : aucun réglage de ce nom n'existe aujourd'hui (Q16).
+- Un troisième QR, « Rejoindre le groupe WhatsApp de la classe », seulement si la partie 3 est retenue (Q2) et que la
+  classe a un lien.
+
+**Ce qui est faux ou risqué, à trancher.**
+- La story est faite pour être **partagée** : un lien de groupe sur une story publique ouvre le groupe à n'importe qui,
+  et le matricule de l'enfant dans le QR WhatsApp le rend lisible à tout le monde. Proposition : le QR WhatsApp et le
+  QR du groupe sont sur la **feuille A4 seulement** (remise à la famille), jamais sur la story (Q17).
+- Trois QR sur un billet de 64 px de côté sont illisibles : la feuille A4 reçoit une ligne de billets, chacun avec sa
+  phrase ; la mise en page vient du design existant de LOT 7, sans rien déplacer d'autre (capture avant / après).
+- Regarder n'écrit jamais : imprimer ou partager la fiche n'écrit pas de trace WhatsApp.
+
+**Critères d'acceptation (PR C).** Le QR ouvre WhatsApp sur le numéro du réglage avec le texte, dans les trois
+langues (test de l'URL encodée ; essai réel du directeur avec son téléphone) ; sans réglage, aucun QR WhatsApp
+(jamais un numéro inventé) ; la story n'a ni QR WhatsApp ni QR de groupe (si Q17 est oui) ; captures A4 en fr, en, ar.
+
+## 7. Ordre des PR et estimation
+
+Demande du directeur (15/12/2026) : **2 à 3 jours pour les parties 1, 2, 3 et 5 ; A, B et C ensuite.**
+
+| PR | Partie | Dépend de | Migration | Estimation de l'agent |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Partie 1 : écrire avec un modèle | Textes validés (§7), Q3, Q4, Q5, Q7 ; LOT 5A et MANQUES-GESTES installés | Oui (`whatsapp_modeles`, `preparer_whatsapp_modele`) | 2 jours |
+| 1 | Partie 1 : écrire avec un modèle | Textes validés (§8), Q3, Q4, Q5, Q7 | Oui (`whatsapp_modeles`, `preparer_whatsapp_modele`) | 2 jours |
 | 2 | Partie 5 : la trace | PR 1 ; Q1, Q6 | Oui (remplacement de `whatsapp_fiche_direction`, colonne `contact_modele`) | 1 jour |
 | 3 | Partie 2 : les listes | PR 1 et PR 2 ; Q8 | Seulement la lecture de la feuille d'une classe | 1 jour et demi |
-| 4 | Partie 3 : le groupe de la classe | Q2 (bloquant), Q9, Q10, Q11 | Oui (colonne, geste, lecture) | 2 jours (2 et demi avec les départs, Q10) |
+| 4 | Partie 3 : le groupe de la classe | Q2 (bloquant), Q9, Q10, Q11 | Oui (colonne, geste, lecture) | 2 jours (2 et demi avec Q10) |
+| 5 | B : la file d'envoi (sans export) | PR 1 et PR 2 | Non | 1 jour et demi |
+| 6 | A : la sélection, chemin a ; et l'export vCard (A et B, option b) | PR 5 ; Q2, Q14, Q15 | Oui (lecture de la sélection, geste d'export) | 2 jours |
+| 7 | C : les QR des fiches | Q16, Q17 ; la partie 3 pour le QR du groupe | Oui (le réglage du numéro) | 1 jour |
 
-La partie 5 passe avant la partie 2 : chaque entrée neuve des listes écrit alors la trace dès le premier jour, au lieu
-d'être reprise après. Une PR par partie ; les agents ouvrent les PR, le pilote fusionne et installe les migrations.
+**Écart à dire au directeur** : l'estimation de l'agent pour 1, 2, 3 et 5 est d'environ **6 jours et demi**, pas 2 à
+3. Tenir 2 à 3 jours demande de couper : la partie 3 attend Q2 de toute façon ; sans elle, 1 + 5 + 2 font environ
+4 jours et demi. Ces chiffres sont des estimations de travail d'agent, sans l'attente des validations ni la preuve en
+production. A, B et C ajoutent environ 4 jours et demi.
 
-## 7. Brouillons des modèles (À VALIDER PAR LE DIRECTEUR AVANT TOUT CODE)
+La partie 5 passe avant la partie 2 : chaque entrée neuve des listes écrit alors la trace dès le premier jour. Une PR
+par partie ; les agents ouvrent les PR, le pilote fusionne et installe les migrations.
 
-### 7.1 Les champs
+## 8. Brouillons (non validés)
 
-| Champ | D'où il vient | Exemple fictif |
+Les 17 modèles, en fr, en et ar. Une seule version par modèle : elle reprend la liste des modèles et leurs champs
+donnés au directeur par le coordinateur, et les faits vérifiés par l'agent (Classe se dit « فصل » en arabe, jamais
+« حلقة » ; aucun message ne dit que le travail du cours est dans l'application ; le paiement se fait dans l'application,
+rubrique « Paiements » ; « Bonjour » et la signature de l'académie, proposition de Q4). **Aucun n'est validé** ; ils
+attendent le directeur, et aucun code ne les emploie avant.
+
+### 8.1 Les champs
+
+| Champ | D'où il vient (lu par le serveur) | Exemple fictif |
 | :--- | :--- | :--- |
-| `{contact}` | Prénom du tuteur titulaire, ou de l'élève adulte | Karim |
-| `{eleve}` | Prénom de l'élève | Yusuf |
-| `{classe}` | Nom de la classe | Al-Fajr 3 |
-| `{horaire}` | Jours et heure dans le fuseau du contact, puis La Mecque | le lundi et le jeudi à 18:00 (20:00 à La Mecque) |
-| `{premiere_seance}` | Date et heure de la première séance | lundi 5 janvier à 18:00 (20:00 à La Mecque) |
-| `{enseignant}` | Prénom de l'enseignant ; masculin générique si le genre est inconnu | Ilyas |
-| `{manques}` | Liste de `relance_manques_eleve`, en mots | sa photo et la fiche d'inscription à terminer |
-| `{seance_absente}` | Date et heure de la dernière séance où la présence est `absente` | lundi 14 décembre à 18:00 |
-| `{mois}` | Mois de la facture non financée | décembre |
-| `{jour_suspension}` | Jour de suspension de la politique en vigueur, pour ce mois | 4 décembre |
+| `{prenomTuteur}` | Le prénom de la personne à qui l'on écrit : tuteur titulaire, élève adulte, enseignant ou candidat | Karim |
+| `{prenom}` | Le prénom de l'élève | Yusuf |
+| `{classe}` | Le nom de la classe | Al-Fajr 3 |
+| `{jour}` | Le ou les jours de la semaine, dans la langue du message | lundi et jeudi |
+| `{heure}` | L'heure dans le fuseau de la personne | 18:00 |
+| `{heureMecque}` | La même heure à La Mecque (« Heure de La Mecque », toujours en second) | 20:00 |
+| `{date}` | La date que le modèle nomme (séance, premier cours, suspension, début d'un horaire) | lundi 5 janvier |
+| `{mois}` | Le mois de la facture non financée | décembre |
+| `{manque}` | Ce qui manque, en mots (`relance_manques_eleve`, ou la candidature) | sa photo et la fiche d'inscription à terminer |
+| `{lien}` | Le lien d'invitation du groupe de la classe (partie 3) | https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv |
+| `{titre}` | En arabe seulement, pour un enseignant ou un candidat dont le genre est connu : « الشيخ » ou « الأستاذة » ; vide sinon (jamais deviné) | الأستاذة |
 
-Règles : aucun montant, aucune coordonnée de paiement (`SOURCE-ANNONCES-2026` §2), aucun lien externe ; ferme et
-bienveillant ; pas de signature tant que Q4 n'est pas tranchée (la ligne `Rewayah Academy` est entre crochets).
+**Crochets** : `[A / B]` donne la forme A pour le tuteur et la forme B pour l'élève adulte ; le serveur garde l'une
+ou l'autre. Un modèle dont un champ est inconnu n'est pas proposé (partie 1) : aucun texte à trous ne part.
 
-### 7.2 Documents (code `documents`)
+Règles communes : aucun montant, aucune coordonnée de paiement, aucun lien externe sauf `{lien}` (modèle 9) ; ferme et
+bienveillant ; accords de genre évités quand le serveur ne rend pas le genre ; « Rejoindre » / « Join » / « انضمام »,
+les mots de l'application ; dernière ligne : la signature « Rewayah Academy » (Q4).
 
-**fr**
-> Bonjour {contact},
-> Il manque encore au dossier de {eleve} : {manques}. Cela se fait en quelques minutes dans l'application, depuis votre accueil.
-> Merci.
-> [Rewayah Academy]
+### 8.2 Familles et élèves adultes
 
-**en**
-> Hello {contact},
-> {eleve}'s file is still missing: {manques}. It takes a few minutes in the app, from your home page.
-> Thank you.
-> [Rewayah Academy]
+**1. Bienvenue**
+- fr : Bonjour {prenomTuteur},
+  Bienvenue à Rewayah Academy. [Le compte de {prenom} est prêt / Votre compte est prêt]. Ce qu'il reste à faire est sur votre accueil, dans l'application.
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  Welcome to Rewayah Academy. [{prenom}'s account is ready / Your account is ready]. What is left to do is on your home page, in the app.
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته،
+  مرحبًا بكم في Rewayah Academy. [حساب {prenom} جاهز / حسابك جاهز]. ما بقي تجدونه في الصفحة الرئيسية في التطبيق.
+  بارك الله فيكم.
+  Rewayah Academy
 
-**ar**
-> السلام عليكم ورحمة الله وبركاته {contact}،
-> ما زال ملف {eleve} ينقصه: {manques}. يتمّ ذلك في دقائق من التطبيق، من صفحتك الرئيسية.
-> بارك الله فيكم.
-> [Rewayah Academy]
+**2. Il manque au dossier**
+- fr : Bonjour {prenomTuteur},
+  Il manque encore [au dossier de {prenom} / à votre dossier] : {manque}. Cela se fait en quelques minutes dans l'application, depuis votre accueil.
+  Merci.
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  [{prenom}'s file / Your file] is still missing: {manque}. It takes a few minutes in the app, from your home page.
+  Thank you.
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته،
+  ما زال [ملف {prenom} / ملفك] ينقصه: {manque}. يتمّ ذلك في دقائق من التطبيق، من الصفحة الرئيسية.
+  بارك الله فيكم.
+  Rewayah Academy
 
-### 7.3 Paiement (code `paiement`)
+**3. Classe attribuée**
+- fr : Bonjour {prenomTuteur},
+  [{prenom} a sa place / Vous avez votre place] dans la classe {classe} : le {jour} à {heure} ({heureMecque} à La Mecque). Le jour du cours, le bouton « Rejoindre » est sur votre accueil, dans l'application.
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  [{prenom} has a place / You have a place] in the {classe} class: {jour} at {heure} ({heureMecque} in Makkah). On class day, the "Join" button is on your home page, in the app.
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته،
+  [لـ{prenom} مكانٌ / لك مكانٌ] في فصل {classe}: يوم {jour} الساعة {heure} ({heureMecque} بتوقيت مكة المكرمة). يوم الحصة تجدون زرّ «انضمام» في الصفحة الرئيسية في التطبيق.
+  بارك الله فيكم.
+  Rewayah Academy
 
-Variante `avant_suspension` (le jour de suspension n'est pas passé) :
+**4. Rappel premier cours**
+- fr : Bonjour {prenomTuteur},
+  [Le premier cours de {prenom} / Votre premier cours] dans la classe {classe} a lieu le {date} à {heure} ({heureMecque} à La Mecque). Le bouton « Rejoindre » apparaît sur votre accueil, dans l'application. Merci d'être à l'heure.
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  [{prenom}'s first class / Your first class] in {classe} is on {date} at {heure} ({heureMecque} in Makkah). The "Join" button appears on your home page, in the app. Please be on time.
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته،
+  [أوّل حصة لـ{prenom} / أوّل حصة لك] في فصل {classe} يوم {date} الساعة {heure} ({heureMecque} بتوقيت مكة المكرمة). يظهر زرّ «انضمام» في الصفحة الرئيسية في التطبيق. نرجو الحضور في الموعد.
+  بارك الله فيكم.
+  Rewayah Academy
 
-**fr**
-> Bonjour {contact},
-> Le paiement de {mois} pour {eleve} n'est pas encore reçu. Il se règle dans l'application, rubrique Paiements. Sans paiement, l'accès aux cours est suspendu le {jour_suspension}.
-> Merci.
-> [Rewayah Academy]
+**5. Absence** (proposé seulement quand la présence de la séance est `absente`, jamais une présence pas encore connue)
+- fr : Bonjour {prenomTuteur},
+  [{prenom} n'a pas assisté / Vous n'avez pas assisté] à la séance de {classe} du {date}. Chaque séance compte pour la progression. Si quelque chose empêche de venir, dites-le-nous ici.
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  [{prenom} did not attend / You did not attend] the {classe} session on {date}. Every session counts for progress. If something is getting in the way, tell us here.
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته،
+  [سُجِّل غياب {prenom} / سُجِّل غيابك] عن حصة {classe} يوم {date}. كلّ حصة لها أثرها في التقدّم. وإن كان هناك ما يمنع من الحضور فأخبرونا هنا.
+  بارك الله فيكم.
+  Rewayah Academy
 
-**en**
-> Hello {contact},
-> The {mois} payment for {eleve} has not been received yet. It is paid in the app, in Payments. Without payment, access to classes is suspended on {jour_suspension}.
-> Thank you.
-> [Rewayah Academy]
+**6a. Paiement attendu, avant la suspension** (`{date}` : le jour de suspension de la politique en vigueur)
+- fr : Bonjour {prenomTuteur},
+  Le paiement de {mois} [pour {prenom} / ] n'est pas encore reçu. Il se règle dans l'application, rubrique « Paiements ». Sans paiement, l'accès aux cours est suspendu le {date}.
+  Merci.
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  The {mois} payment [for {prenom} / ] has not been received yet. It is paid in the app, under "Payments". Without payment, access to classes is suspended on {date}.
+  Thank you.
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته،
+  لم يصلنا بعدُ دفعُ شهر {mois} [لـ{prenom} / ]. يتمّ الدفع من التطبيق، في صفحة «المدفوعات». وإن لم يتمّ الدفع يُعلَّق الوصول إلى الحصص يوم {date}.
+  بارك الله فيكم.
+  Rewayah Academy
 
-**ar**
-> السلام عليكم ورحمة الله وبركاته {contact}،
-> لم يصلنا بعدُ دفعُ شهر {mois} لـ{eleve}. يتمّ الدفع من التطبيق، في صفحة المدفوعات. وإن لم يتمّ الدفع يُعلَّق الوصول إلى الحصص يوم {jour_suspension}.
-> بارك الله فيكم.
-> [Rewayah Academy]
+**6b. Paiement attendu, après la suspension**
+- fr : Bonjour {prenomTuteur},
+  [L'accès de {prenom} aux cours / Votre accès aux cours] est suspendu : le paiement de {mois} n'est pas reçu. Dès qu'il l'est, dans l'application, rubrique « Paiements », l'accès revient aussitôt.
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  [{prenom}'s access / Your access] to classes is suspended: the {mois} payment has not been received. As soon as it is paid in the app, under "Payments", access comes back right away.
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته،
+  [عُلِّق وصول {prenom} / عُلِّق وصولك] إلى الحصص لأنّ دفع شهر {mois} لم يصل. وبمجرّد الدفع من التطبيق، في صفحة «المدفوعات»، يعود الوصول فورًا.
+  Rewayah Academy
 
-Variante `suspendu` (l'accès est déjà suspendu pour paiement) :
+**7. Séance reportée** (aucun mot de rattrapage : `mots-rewayah`, lot SNT)
+- fr : Bonjour {prenomTuteur},
+  La séance de {classe} du {date} est reportée. La nouvelle date sera dans l'application dès qu'elle est fixée.
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  The {classe} session on {date} is postponed. The new date will be in the app as soon as it is set.
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته،
+  أُجِّلت حصة {classe} يوم {date}. سيظهر الموعد الجديد في التطبيق فور تحديده.
+  Rewayah Academy
 
-**fr**
-> Bonjour {contact},
-> L'accès de {eleve} aux cours est suspendu : le paiement de {mois} n'est pas reçu. Dès qu'il l'est, dans l'application, rubrique Paiements, l'accès revient aussitôt.
-> [Rewayah Academy]
+**8. Changement d'horaire**
+- fr : Bonjour {prenomTuteur},
+  À partir du {date}, [le cours de {prenom} / votre cours] dans la classe {classe} a lieu le {jour} à {heure} ({heureMecque} à La Mecque). L'horaire à jour est dans l'application.
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  From {date}, [{prenom}'s class / your class] in {classe} takes place on {jour} at {heure} ({heureMecque} in Makkah). The updated schedule is in the app.
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته،
+  ابتداءً من {date}، تكون [حصة {prenom} / حصتك] في فصل {classe} يوم {jour} الساعة {heure} ({heureMecque} بتوقيت مكة المكرمة). الموعد المحدَّث في التطبيق.
+  Rewayah Academy
 
-**en**
-> Hello {contact},
-> {eleve}'s access to classes is suspended: the {mois} payment has not been received. As soon as it is paid in the app, in Payments, access comes back right away.
-> [Rewayah Academy]
+**9. Lien du groupe de classe** (BLOQUÉ par Q2, comme la partie 3)
+- fr : Bonjour {prenomTuteur},
+  Voici le lien du groupe WhatsApp de la classe {classe} : {lien}
+  Dans ce groupe, chaque membre voit le numéro des autres.
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  Here is the link to the WhatsApp group of the {classe} class: {lien}
+  In this group, every member can see the others' numbers.
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته،
+  هذا رابط مجموعة واتساب لفصل {classe}: {lien}
+  في هذه المجموعة يرى كلّ عضو أرقام الآخرين.
+  Rewayah Academy
 
-**ar**
-> السلام عليكم ورحمة الله وبركاته {contact}،
-> عُلِّق وصول {eleve} إلى الحصص لأنّ دفع شهر {mois} لم يصل. وبمجرّد الدفع من التطبيق، في صفحة المدفوعات، يعود الوصول فورًا.
-> [Rewayah Academy]
+**10. Toujours en attente** (élève « À placer » ; aucune place promise)
+- fr : Bonjour {prenomTuteur},
+  Il n'y a pas encore de place [pour {prenom} / pour vous] à l'horaire demandé. Les horaires ouverts sont dans l'application : vous pouvez en choisir un autre.
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  There is no place yet [for {prenom} / for you] at the requested time. The open times are in the app: you can choose another one.
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته،
+  لا يوجد بعدُ مكانٌ [لـ{prenom} / لك] في الموعد المطلوب. المواعيد المتاحة في التطبيق، ويمكنكم اختيار موعد آخر.
+  Rewayah Academy
 
-### 7.4 Absence (code `absence`)
+**11. Confirmer le numéro**
+- fr : Bonjour {prenomTuteur},
+  Ce numéro WhatsApp est celui que nous avons [pour la famille de {prenom} / pour vous]. Pouvez-vous confirmer qu'il est le bon, en répondant ici ?
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  This is the WhatsApp number we have [for {prenom}'s family / for you]. Can you confirm it is the right one by replying here?
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته،
+  هذا رقم الواتساب المسجَّل لدينا [لعائلة {prenom} / لك]. هل تؤكدون أنه الرقم الصحيح بالردّ هنا؟
+  Rewayah Academy
 
-Proposé seulement quand la présence de la séance est `absente` (jamais une présence pas encore connue).
+### 8.3 Candidats et enseignants
 
-**fr**
-> Bonjour {contact},
-> {eleve} n'a pas assisté à la séance de {classe} du {seance_absente}. Chaque séance compte pour sa progression. Si quelque chose l'empêche de venir, dites-le-nous ici.
-> [Rewayah Academy]
+`{prenomTuteur}` est ici le prénom du candidat ou de l'enseignant. Mots du candidat : « Votre candidature » (طلب
+ترشحك), « Faisons connaissance » (لنتعارف), « Bienvenue dans l'équipe » (مرحبًا بك في الفريق), jamais un nom de salle.
 
-**en**
-> Hello {contact},
-> {eleve} did not attend the {classe} session on {seance_absente}. Every session counts for progress. If something is keeping {eleve} from coming, tell us here.
-> [Rewayah Academy]
+**12. Candidature : il manque**
+- fr : Bonjour {prenomTuteur},
+  Il manque encore à votre candidature : {manque}. Vous pouvez l'ajouter dans l'application, dans « Votre candidature ».
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  Your application is still missing: {manque}. You can add it in the app, under "Your application".
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته {titre} {prenomTuteur}،
+  ما زال ينقص طلب ترشحك: {manque}. يمكنك إضافته من التطبيق، في «طلب ترشحك».
+  بارك الله فيك.
+  Rewayah Academy
 
-**ar**
-> السلام عليكم ورحمة الله وبركاته {contact}،
-> سُجِّل غياب {eleve} عن حصة {classe} يوم {seance_absente}. كلّ حصة لها أثرها في التقدّم. وإن كان هناك ما يمنع من الحضور فأخبرونا هنا.
-> بارك الله فيكم.
-> [Rewayah Academy]
+**13. Faisons connaissance** (aucune date promise que le serveur ne tient pas)
+- fr : Bonjour {prenomTuteur},
+  Votre candidature avance : nous aimerions faire connaissance. La suite est dans l'application, dans « Faisons connaissance ».
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  Your application is moving forward: we would like to get to know you. The next step is in the app, under "Let's get to know each other".
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته {titre} {prenomTuteur}،
+  تقدّم طلب ترشحك، ونودّ أن نتعارف. الخطوة التالية في التطبيق، في «لنتعارف».
+  بارك الله فيك.
+  Rewayah Academy
 
-### 7.5 Bienvenue (code `bienvenue`)
+**14. Bienvenue dans l'équipe**
+- fr : Bonjour {prenomTuteur},
+  Bienvenue dans l'équipe de Rewayah Academy. Il vous reste à configurer votre espace, dans l'application.
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  Welcome to the Rewayah Academy team. You still need to set up your space, in the app.
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته {titre} {prenomTuteur}،
+  مرحبًا بك في فريق Rewayah Academy. بقي أن تهيّئ مساحتك في التطبيق.
+  بارك الله فيك.
+  Rewayah Academy
 
-Proposé quand l'élève est placé dans une classe active.
+**15. Point de fin de séance à remplir**
+- fr : Bonjour {prenomTuteur},
+  Le point de fin de séance de {classe} du {date} n'est pas encore rempli. Il se remplit dans l'application.
+  Merci.
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  The end-of-session check for {classe} on {date} is not filled in yet. It is filled in in the app.
+  Thank you.
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته {titre} {prenomTuteur}،
+  لم يُملأ بعدُ ملخّص نهاية الحصة لفصل {classe} يوم {date}. يُملأ من التطبيق.
+  بارك الله فيك.
+  Rewayah Academy
 
-**fr**
-> Bonjour {contact},
-> Bienvenue à Rewayah Academy. {eleve} a sa place dans la classe {classe}, {horaire}. Le jour du cours, le bouton « Rejoindre » est sur votre accueil dans l'application.
-> [Rewayah Academy]
+**16. Coordonnées de versement manquantes**
+- fr : Bonjour {prenomTuteur},
+  Vos coordonnées de versement manquent encore. Sans elles, la paie ne peut pas être versée. Elles se saisissent dans l'application, dans « Mes coordonnées de versement ».
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  Your payment details are still missing. Without them, your pay cannot be sent. You can enter them in the app, under "My payment details".
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته {titre} {prenomTuteur}،
+  ما زالت بيانات التحويل الخاصة بك ناقصة، ولا يمكن تحويل مستحقاتك دونها. تُدخَل من التطبيق، في «بيانات التحويل الخاصة بي».
+  بارك الله فيك.
+  Rewayah Academy
 
-**en**
-> Hello {contact},
-> Welcome to Rewayah Academy. {eleve} has a place in the {classe} class, {horaire}. On class day, the "Join" button is on your home page in the app.
-> [Rewayah Academy]
+### 8.4 Tous
 
-**ar**
-> السلام عليكم ورحمة الله وبركاته {contact}،
-> مرحبًا بكم في Rewayah Academy. لـ{eleve} مكانٌ في فصل {classe}، {horaire}. يوم الحصة تجدون زرّ «انضمام» في صفحتكم الرئيسية في التطبيق.
-> بارك الله فيكم.
-> [Rewayah Academy]
+**17. Message libre** (l'ouverture et la signature seulement ; l'administrateur écrit le reste dans WhatsApp)
+- fr : Bonjour {prenomTuteur},
+  (votre message)
+  Rewayah Academy
+- en : Hello {prenomTuteur},
+  (your message)
+  Rewayah Academy
+- ar : السلام عليكم ورحمة الله وبركاته،
+  (رسالتكم)
+  Rewayah Academy
 
-### 7.6 Début de la classe (code `debut_classe`)
+### 8.5 À vérifier avant validation
 
-Proposé quand la première séance de la classe est à venir.
+- « Le jour du cours, le bouton « Rejoindre » est sur votre accueil » (3, 4) : vrai d'après l'accueil actuel du tuteur
+  et de l'adulte ; le moment exact où il apparaît n'est pas dit ; le directeur le relit en production.
+- 6a : le jour de suspension vient de la politique en vigueur (`jour_suspension`) ; le modèle n'est pas proposé s'il est
+  passé (6b prend la place) ni si une bourse de 100 % couvre le mois.
+- 10 : « vous pouvez en choisir un autre » suppose que la famille voit les horaires ouverts (LOT 3B,
+  `relancer_eleves_a_placer`) ; à vérifier en production.
+- 16 : « la paie ne peut pas être versée » : vrai d'après FINANCE-ENSEIGNANT (« Coordonnées manquantes ») ; à relire.
+- 12, 13, 14, 15, 16 visent un enseignant ou un candidat : leur numéro vient de `lire_contact_candidature`
+  (WHATSAPP-ENSEIGNANT), pas de `whatsapp_fiche_direction` ; la feuille de la partie 1 y est posée seulement si le
+  directeur le veut (Q8).
 
-**fr**
-> Bonjour {contact},
-> La classe {classe} de {eleve} commence le {premiere_seance}, avec son enseignant {enseignant}. Le bouton « Rejoindre » apparaît sur votre accueil dans l'application. Merci d'être à l'heure.
-> [Rewayah Academy]
-
-**en**
-> Hello {contact},
-> {eleve}'s {classe} class starts on {premiere_seance}, with the teacher {enseignant}. The "Join" button appears on your home page in the app. Please be on time.
-> [Rewayah Academy]
-
-**ar**
-> السلام عليكم ورحمة الله وبركاته {contact}،
-> يبدأ فصل {classe} لـ{eleve} يوم {premiere_seance}، مع المعلّم {enseignant}. يظهر زرّ «انضمام» في صفحتكم الرئيسية في التطبيق. نرجو الحضور في الموعد.
-> بارك الله فيكم.
-> [Rewayah Academy]
-
-### 7.7 Ce qui reste à vérifier dans ces textes avant validation
-
-- « Le jour du cours, le bouton « Rejoindre » est sur votre accueil » : vrai pour le tuteur et l'adulte d'après
-  l'accueil actuel ; à relire en production par le directeur (le moment exact où le bouton apparaît n'est pas dit).
-- En arabe, Classe se dit « فصل », le mot déjà employé par l'application (`ar.i18n.json` : « الفصل », « فصلي ») ;
-  « حلقة » n'est pas employé, à confirmer (Q12).
-- Les textes évitent l'accord selon le genre de l'élève (« a sa place », « n'a pas assisté », « سُجِّل غياب ») : le
-  serveur ne rend pas toujours le genre.
-- « Avec son enseignant {enseignant} » : masculin générique tant que le serveur ne rend pas le genre ; « son
-  enseignante » quand il le rend.
-- Le fuseau : l'heure du contact d'abord, La Mecque ensuite (`mots-rewayah`, « Heure de La Mecque »).
-
-## 8. Questions que seul le directeur peut trancher
+## 9. Questions que seul le directeur peut trancher
 
 Cherchées d'abord dans `docs/current/`, les migrations et `app_config` : aucune n'y a de réponse.
 
@@ -503,8 +722,12 @@ Cherchées d'abord dans `docs/current/`, les migrations et `app_config` : aucune
 | Q11 | Libellé côté famille : « Rejoindre le groupe WhatsApp de la classe » (le mot WhatsApp lève la confusion avec « Rejoindre » la séance et avec « groupe » pour Classe) ? À ajouter à `mots-rewayah` | Oui | `mots-rewayah` §2 |
 | Q12 | En arabe, Classe se dit « فصل » dans l'application ; un message WhatsApp suit-il les mêmes mots que l'application (et non « حلقة ») ? | Oui, « فصل » | `mots-rewayah` ; `ar.i18n.json` |
 | Q13 | La partie 4 n'est pas dans la commande : est-ce voulu ? | | Commande du 15/12 |
+| Q14 | A : une sélection de familles seules dans un même groupe WhatsApp montre leurs numéros les unes aux autres. L'acceptez-vous ? Et avec des enseignants (C1 bis) ? | Familles seules, après votre accord ; jamais avec des enseignants sans réponse à Q2 | DECISIONS-ARBITREES C1 bis, C1 quater |
+| Q15 | A et B : combien de personnes au plus par export vCard et par file d'envoi ? (Un plafond que vous réglez, dans `app_config`, jamais une constante) | Un réglage, valeur à fixer par vous | Aucun réglage existant ; la relance groupée a son plafond (`ElevesPage.plafondRelance`) |
+| Q16 | C : quel est le numéro WhatsApp de l'académie à mettre dans le QR ? Il sera un réglage de la page de la direction | Un réglage `whatsapp.numero_academie` | Aucun réglage de ce nom dans `app_config` |
+| Q17 | C : le QR WhatsApp (avec le matricule) et le QR du groupe vont-ils sur la feuille A4 seulement, jamais sur la story qu'on partage ? | A4 seulement | LOT 7 (story faite pour être partagée) |
 
-## 9. Hors périmètre
+## 10. Hors périmètre
 
 - L'API WhatsApp de Meta, l'envoi automatique, les messages en masse.
 - Les candidats enseignants (WHATSAPP-ENSEIGNANT livré) et les demandes d'admission sans élève (elles gardent

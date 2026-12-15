@@ -89,7 +89,7 @@ du 13/12), relue en entier, puis complétée par deux relectures (points 66 à 9
 | # | Action | Existant | Lot | État |
 | :--- | :--- | :--- | :--- | :--- |
 | 41 | Un seul bouton WhatsApp, un seul composant | CONTACT-FAMILLE #741 | 5 | CODÉ, NON PROUVÉ (LOT 5A : `LigneWhatsappDirection` partout, les deux lignes recomposées de la page Famille et de la demande de créneau retirées) |
-| 42 | « Demander le numéro » et « Ajouter le numéro » | #741 | 5 | CODÉ, NON PROUVÉ (LOT 5A, migration `20261214500000` non installée) |
+| 42 | « Demander le numéro » et « Ajouter le numéro » | #741 | 5 | CODÉ, NON PROUVÉ (LOT 5A, migration `20261214500000` installée en production sous la version 20261214090757, relevé du pilote du 15/12) |
 | 43 | Écrire à plusieurs familles à la fois | annonces | 5 | NON FAIT |
 | 44 | Courriels avec affiche | `affiches-rewayah` | 5 | NON FAIT |
 | 45 | Langue du message selon la famille | `DECISION-ANNONCES-NOTIFS` | 5 | NON FAIT |
