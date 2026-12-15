@@ -518,14 +518,14 @@ production. A, B et C ajoutent environ 5 jours.
 La partie 5 passe avant la partie 2 : chaque entrée neuve des listes écrit alors la trace dès le premier jour. Une PR
 par partie ; les agents ouvrent les PR, le pilote fusionne et installe les migrations.
 
-## 8. Brouillons (non validés)
+## 8. Les modèles (textes confirmés par le directeur le 15/12/2026)
 
 Les 17 modèles, en fr, en et ar. Une seule version par modèle : elle reprend la liste des modèles et leurs champs
 donnés au directeur par le coordinateur, et les faits vérifiés par l'agent (Classe se dit « فصل » en arabe, jamais
 « حلقة » ; aucun message ne dit que le travail du cours est dans l'application ; le paiement se fait dans l'application,
 rubrique « Paiements » ; l'ouverture « Assalamou alaykum » et les titres Sayyid, Sayyida décidés le 15/12, §0 bis ; la
-signature de l'académie, proposition de Q4). **Aucun n'est validé** ; ils
-attendent le directeur, et aucun code ne les emploie avant.
+signature de l'académie, proposition de Q4). Le directeur les a confirmés le
+15/12/2026 ; la migration WHATSAPP-MODELES les sème, et ils restent modifiables dans les réglages.
 
 ### 8.1 Les champs
 
