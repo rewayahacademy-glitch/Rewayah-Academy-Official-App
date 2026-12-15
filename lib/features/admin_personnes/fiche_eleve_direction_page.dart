@@ -645,7 +645,11 @@ class _SectionFamille extends StatelessWidget {
           tu.telephone == null ? null : isolerSens(tu.telephone!),
           chiffres: true,
         ),
-        LigneWhatsappDirection(cible: (candidatureId: null, profilId: tu.id)),
+        LigneWhatsappDirection(
+          cible: (candidatureId: null, profilId: tu.id),
+          // WHATSAPP-MODELES : « Ecrire avec un modele » pour cet eleve.
+          eleveId: fiche.id,
+        ),
       ],
       pied: Wrap(
         spacing: AppSpacing.lg,

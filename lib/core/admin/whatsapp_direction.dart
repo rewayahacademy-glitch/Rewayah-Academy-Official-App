@@ -319,3 +319,250 @@ final Provider<OuvreurWhatsapp> ouvreurWhatsappProvider =
         }
       };
     });
+
+// WHATSAPP-MODELES (directeur, 15/12/2026, PLAN WHATSAPP-LIENS parties 1 et 5) :
+// ecrire a une famille avec un modele, et noter le contact apres coup.
+//
+// Le serveur remplit chaque modele (prenoms, classe, jours, heures chez la
+// famille puis a La Mecque, ce qui manque, mois et jour de suspension) et dit
+// pourquoi un modele est impossible : l'application ne compose aucun texte et
+// n'ouvre jamais un texte a trous. Les textes se modifient dans les reglages
+// (`reglages.generaux`). Regarder les modeles n'ecrit rien ; seul « Oui, noter
+// le contact » ecrit une note (`noter_contact_whatsapp`, capacite
+// `eleves.noter`).
+
+/// Un modele rempli pour la famille d'un eleve.
+typedef ModeleWhatsapp = ({
+  String code,
+  bool possible,
+  String? raison,
+  String? texte,
+});
+
+/// Le dernier contact WhatsApp note sur un eleve.
+typedef ContactWhatsapp = ({String par, DateTime? le, String? modele});
+
+/// Les modeles d'un eleve, dans une langue.
+class ModelesWhatsappEleve {
+  /// Cree la lecture.
+  const ModelesWhatsappEleve({
+    required this.langue,
+    this.masque = false,
+    this.adulte = false,
+    this.propose,
+    this.dernierContact,
+    this.peutNoter = false,
+    this.modeles = const <ModeleWhatsapp>[],
+  });
+
+  /// Lit la reponse de `whatsapp_modeles_eleve`.
+  factory ModelesWhatsappEleve.depuisJson(Object? json) {
+    if (json is! Map) {
+      throw const FormatException('modeles WhatsApp illisibles');
+    }
+    final Object? d = json['dernierContact'];
+    final Object? liste = json['modeles'];
+    return ModelesWhatsappEleve(
+      langue: (json['langue'] as String?) ?? 'fr',
+      masque: json['masque'] == true,
+      adulte: json['adulte'] == true,
+      propose: json['propose'] as String?,
+      dernierContact: d is Map
+          ? (
+              par: (d['par'] as String?) ?? '',
+              le: DateTime.tryParse((d['le'] as String?) ?? ''),
+              modele: d['modele'] as String?,
+            )
+          : null,
+      peutNoter: json['peutNoter'] == true,
+      modeles: <ModeleWhatsapp>[
+        if (liste is List)
+          for (final Object? m in liste)
+            if (m is Map && m['code'] is String)
+              (
+                code: m['code'] as String,
+                possible: m['possible'] == true && m['texte'] is String,
+                raison: m['raison'] as String?,
+                texte: m['texte'] as String?,
+              ),
+      ],
+    );
+  }
+
+  /// `fr`, `en` ou `ar`.
+  final String langue;
+
+  /// Vrai sous masquage d'identite : rien n'est montre.
+  final bool masque;
+
+  /// Vrai quand on ecrit a l'eleve adulte lui-meme.
+  final bool adulte;
+
+  /// Le modele que la situation demande le plus ; nul si aucun.
+  final String? propose;
+
+  /// Le dernier contact WhatsApp note ; nul si aucun.
+  final ContactWhatsapp? dernierContact;
+
+  /// Vrai si la personne connectee peut noter le contact.
+  final bool peutNoter;
+
+  /// Les modeles, dans l'ordre du catalogue.
+  final List<ModeleWhatsapp> modeles;
+}
+
+/// Un modele tel que les reglages le montrent.
+typedef ModeleReglage = ({
+  String code,
+  List<String> variables,
+  Map<String, String> textes,
+  FaitWhatsapp? modifie,
+});
+
+/// Lecture et gestes des modeles WhatsApp.
+abstract interface class PortModelesWhatsapp {
+  /// Les modeles remplis pour la famille de [eleveId], dans [langue] (nulle :
+  /// la langue de communication de la personne).
+  Future<ModelesWhatsappEleve> pourEleve(String eleveId, {String? langue});
+
+  /// Note le contact : le texte ouvert, son modele, le moment.
+  Future<ReponseGeste> noterContact(
+    String eleveId, {
+    required String modele,
+    required String texte,
+    required DateTime le,
+    required String cle,
+  });
+
+  /// Les modeles, pour les reglages.
+  Future<List<ModeleReglage>> pourReglages();
+
+  /// Modifie le texte d'un modele dans une langue.
+  Future<ReponseGeste> modifier(
+    String code,
+    String langue,
+    String texte, {
+    required String cle,
+  });
+}
+
+/// L'adaptateur Supabase des modeles WhatsApp.
+class ModelesWhatsappSupabase implements PortModelesWhatsapp {
+  /// Cree l'adaptateur.
+  const ModelesWhatsappSupabase(this._client);
+
+  final SupabaseClient _client;
+
+  @override
+  Future<ModelesWhatsappEleve> pourEleve(
+    String eleveId, {
+    String? langue,
+  }) async {
+    final Object? brut = await _client.rpc<Object?>(
+      'whatsapp_modeles_eleve',
+      params: <String, dynamic>{'p_eleve': eleveId, 'p_langue': ?langue},
+    );
+    return ModelesWhatsappEleve.depuisJson(brut);
+  }
+
+  @override
+  Future<ReponseGeste> noterContact(
+    String eleveId, {
+    required String modele,
+    required String texte,
+    required DateTime le,
+    required String cle,
+  }) => appelerGeste(_client, 'noter_contact_whatsapp', <String, Object?>{
+    'p_eleve': eleveId,
+    'p_modele': modele,
+    'p_texte': texte,
+    'p_contact_le': le.toUtc().toIso8601String(),
+    'p_cle_idempotence': cle,
+  });
+
+  @override
+  Future<List<ModeleReglage>> pourReglages() async {
+    final Object? brut = await _client.rpc<Object?>(
+      'whatsapp_modeles_direction',
+    );
+    return modelesReglagesDepuisJson(brut);
+  }
+
+  @override
+  Future<ReponseGeste> modifier(
+    String code,
+    String langue,
+    String texte, {
+    required String cle,
+  }) => appelerGeste(_client, 'modifier_whatsapp_modele', <String, Object?>{
+    'p_code': code,
+    'p_langue': langue,
+    'p_texte': texte,
+    'p_cle': cle,
+  });
+}
+
+/// Lit la reponse de `whatsapp_modeles_direction`.
+List<ModeleReglage> modelesReglagesDepuisJson(Object? brut) {
+  if (brut is! List) {
+    throw const FormatException('modeles WhatsApp illisibles');
+  }
+  return <ModeleReglage>[
+    for (final Object? m in brut)
+      if (m is Map && m['code'] is String)
+        (
+          code: m['code'] as String,
+          variables: <String>[
+            for (final Object? v
+                in (m['variables'] as List?) ?? const <Object?>[])
+              if (v is String) v,
+          ],
+          textes: <String, String>{
+            for (final MapEntry<Object?, Object?> e
+                in ((m['textes'] as Map?) ?? const <Object?, Object?>{})
+                    .entries)
+              if (e.key is String && e.value is String)
+                e.key! as String: e.value! as String,
+          },
+          modifie: m['modifie'] is Map
+              ? (
+                  par: ((m['modifie'] as Map)['par'] as String?) ?? '',
+                  le: DateTime.tryParse(
+                    ((m['modifie'] as Map)['le'] as String?) ?? '',
+                  ),
+                )
+              : null,
+        ),
+  ];
+}
+
+/// La source des modeles, posee par `main.dart` ; `null` hors production.
+final Provider<PortModelesWhatsapp?> portModelesWhatsappProvider =
+    Provider<PortModelesWhatsapp?>((Ref _) => null);
+
+/// La cle d'une lecture : l'eleve et la langue choisie (nulle : celle de la
+/// personne).
+typedef CibleModelesWhatsapp = ({String eleveId, String? langue});
+
+/// Les modeles remplis pour un eleve.
+final FutureProviderFamily<ModelesWhatsappEleve, CibleModelesWhatsapp>
+modelesWhatsappEleveProvider =
+    FutureProvider.family<ModelesWhatsappEleve, CibleModelesWhatsapp>((
+      Ref ref,
+      CibleModelesWhatsapp cible,
+    ) async {
+      final PortModelesWhatsapp? port = ref.watch(portModelesWhatsappProvider);
+      if (port == null) {
+        throw StateError('modeles WhatsApp : aucune source');
+      }
+      return port.pourEleve(cible.eleveId, langue: cible.langue);
+    });
+
+/// Les modeles, pour les reglages ; une liste vide quand aucune source
+/// n'est posee (la section n'est pas montree).
+final FutureProvider<List<ModeleReglage>> modelesWhatsappReglagesProvider =
+    FutureProvider<List<ModeleReglage>>((Ref ref) async {
+      final PortModelesWhatsapp? port = ref.watch(portModelesWhatsappProvider);
+      if (port == null) return const <ModeleReglage>[];
+      return port.pourReglages();
+    });
