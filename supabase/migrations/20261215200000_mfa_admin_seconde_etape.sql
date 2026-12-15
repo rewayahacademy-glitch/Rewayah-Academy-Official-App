@@ -23,8 +23,14 @@
 -- 2. `public.agent_pre_request()`, le garde que PostgREST appelle avant CHAQUE
 --    requete (0014) : pour admin + `aal1`, tout est refuse (42501) sauf la
 --    lecture de `profiles` (la RLS n'y laisse que sa propre ligne : role NULL).
---    Ferme aussi les lignes « a soi » (notifications, messages adresses a la
---    direction) qu'une politique `id = auth.uid()` laisserait lire.
+--
+-- 3. `public.app_account_valid()` : faux pour admin + `aal1`. Ferme les lignes
+--    « a soi » (notifications, seances, comptes rendus...) que leurs politiques
+--    ouvrent par `app_account_valid() AND x = auth.uid()` sans `app_role()`,
+--    sur TOUS les chemins : une jointure embarquee dans `GET /profiles`
+--    (que le garde 2 laisse passer) comme Realtime (`notifications` est publiee).
+--    `profiles_self_select` ne l'utilise pas : la lecture du profil au
+--    demarrage reste possible. Releve du relecteur (15/12/2026).
 --
 -- Ce qui ne change pas :
 --   * tout autre role, et la direction en `aal2` ;
@@ -49,7 +55,7 @@
 -- tableau de bord Supabase (Authentication > Users > le compte > MFA factors),
 -- puis se reconnecte : la page lui propose un nouvel enrolement.
 --
--- Aucune suppression (ni de ligne, ni d'objet, ni de table). Deux CREATE OR REPLACE, signatures, proprietaire
+-- Aucune suppression (ni de ligne, ni d'objet, ni de table). Trois CREATE OR REPLACE, signatures, proprietaire
 -- et droits inchanges (CREATE OR REPLACE les conserve), une fonction nouvelle.
 BEGIN;
 
@@ -84,7 +90,7 @@ END;
 $$;
 COMMENT ON FUNCTION private.direction_sans_seconde_etape() IS
   'MFA-ADMIN (15/12/2026) : vrai pour une session Supabase Auth de la direction '
-  'qui n est pas en aal2 (mot de passe seul). Lue par agent_pre_request().';
+  'qui n est pas en aal2 (mot de passe seul). Lue par agent_pre_request() et app_account_valid().';
 
 -- 1. Le role : NULL pour la direction tant que la seconde etape n'est pas faite.
 CREATE OR REPLACE FUNCTION public.app_role()
@@ -104,7 +110,8 @@ COMMENT ON FUNCTION public.app_role() IS
   'Role de l appelant, lu dans le jeton (app_metadata.role). MFA-ADMIN '
   '(15/12/2026) : NULL pour une session de la direction hors aal2, aucun droit avant la seconde etape.';
 
--- 2. Le garde de chaque requete PostgREST. Corps de 0057 repris mot pour mot ;
+-- 2. Le garde de chaque requete PostgREST. Corps de 0057 (avec la retouche
+-- HYGIENE-GARDES de 20261121800000, `access_until`) repris mot pour mot ;
 -- seul le bloc de la session humaine (v_id NULL) est ajoute.
 CREATE OR REPLACE FUNCTION public.agent_pre_request()
  RETURNS void
@@ -164,5 +171,23 @@ BEGIN
   );
 END;
 $function$;
+
+-- 3. Le compte valide : corps de 0001 repris mot pour mot, plus le verrou.
+CREATE OR REPLACE FUNCTION public.app_account_valid()
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  select exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid()
+      and p.deleted_at is null
+      and p.account_status in ('active', 'provisional_active')
+      and (p.access_until is null or p.access_until > now())
+  )
+  and not private.direction_sans_seconde_etape();
+$$;
+COMMENT ON FUNCTION public.app_account_valid() IS
+  'Compte de l appelant actif et non expire. MFA-ADMIN (15/12/2026) : faux pour une '
+  'session de la direction hors aal2, ce qui ferme les lignes a soi sur tous les chemins.';
 
 COMMIT;

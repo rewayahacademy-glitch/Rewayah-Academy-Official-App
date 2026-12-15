@@ -3,7 +3,8 @@
 --      aal2 ; 'admin' en aal2 ; inchange pour tout autre role et pour un jeton
 --      sans session_id (observation d'agent, scenarios existants) ;
 --   2. la direction en aal1 : aucune RPC de direction, aucune ligne d'autrui,
---      mais sa propre ligne de profiles (demarrage) ; en aal2 tout revient ;
+--      ni ses propres notifications (app_account_valid() faux), mais sa
+--      propre ligne de profiles (demarrage) ; en aal2 tout revient ;
 --   3. tuteur et enseignant en aal1 : inchanges ;
 --   4. agent_pre_request() : direction aal1 refusee partout sauf GET /profiles ;
 --      direction aal2, tuteur, anon : rien ne change ;
@@ -102,6 +103,8 @@ SELECT pg_temp.id(x.id), x.mat, x.role::public.app_role,
    ('d1','MFA-DIR-0001','admin',NULL,'Direction','male'),
    ('e1','MFA-TUT-0001','guardian','f1','Tuteur','female')) AS x(id, mat, role, foyer, prenom, genre);
 UPDATE public.households SET primary_guardian_id = pg_temp.id('e1') WHERE id = pg_temp.id('f1');
+INSERT INTO public.notifications(destinataire, evenement, destination)
+VALUES (pg_temp.id('d1'), 'classe_validee', '/admin');
 
 -- ------------------------------------------------------------------
 -- 1. app_role()
@@ -138,6 +141,13 @@ SELECT pg_temp.vrai((SELECT count(*) FROM public.profiles) = 1
   '2 : direction aal1 : lit sa seule ligne de profiles (demarrage)');
 SELECT pg_temp.vrai((SELECT account_status::text FROM public.profiles WHERE id = pg_temp.id('d1')) = 'active',
   '2 : direction aal1 : le statut du compte se lit');
+SELECT pg_temp.vrai(public.app_account_valid() IS FALSE,
+  '2 : direction aal1 : app_account_valid() faux');
+-- Ce que lirait une jointure embarquee dans GET /profiles
+-- (`select=id,notifications!...(*)`) ou un abonnement Realtime : la RLS
+-- de notifications, sans passer par le garde de PostgREST.
+SELECT pg_temp.vrai((SELECT count(*) FROM public.notifications) = 0,
+  '2 : direction aal1 : ses notifications ne se lisent pas (jointure, Realtime)');
 
 SELECT pg_temp.qui(pg_temp.id('d1'), 'admin', 'aal2');
 SELECT pg_temp.passe('SELECT * FROM public.indicateurs_admin()',
@@ -146,12 +156,18 @@ SELECT pg_temp.vrai((SELECT count(*) FROM public.comptes_admin()) >= 2,
   '2 : direction aal2 : la liste des comptes revient');
 SELECT pg_temp.vrai((SELECT count(*) FROM public.profiles) >= 2,
   '2 : direction aal2 : lit les profils');
+SELECT pg_temp.vrai(public.app_account_valid() IS TRUE,
+  '2 : direction aal2 : app_account_valid() vrai');
+SELECT pg_temp.vrai((SELECT count(*) FROM public.notifications WHERE destinataire = pg_temp.id('d1')) = 1,
+  '2 : direction aal2 : ses notifications reviennent');
 
 SELECT pg_temp.qui(pg_temp.id('e1'), 'guardian', 'aal1', true, pg_temp.id('f1'));
 SELECT pg_temp.vrai(public.mon_role_foyer() ->> 'role' = 'titulaire',
   '3 : tuteur aal1 : son role de foyer se lit comme avant');
 SELECT pg_temp.vrai((SELECT count(*) FROM public.profiles WHERE id = pg_temp.id('e1')) = 1,
   '3 : tuteur aal1 : lit son profil');
+SELECT pg_temp.vrai(public.app_account_valid() IS TRUE,
+  '3 : tuteur aal1 : app_account_valid() inchange');
 SELECT pg_temp.refus('SELECT * FROM public.indicateurs_admin()',
   '3 : tuteur aal1 : toujours aucun droit de direction');
 
@@ -202,9 +218,10 @@ SELECT pg_temp.vrai(has_function_privilege('anon', 'public.agent_pre_request()',
   AND has_function_privilege('agent_ro', 'public.agent_pre_request()', 'EXECUTE'),
   '5 : le garde de requete reste executable par chaque role de requete');
 SELECT pg_temp.vrai(
-  (SELECT bool_and(p.prosecdef AND 'search_path=""' = ANY (p.proconfig)) AND count(*) = 3
+  (SELECT bool_and(p.prosecdef AND 'search_path=""' = ANY (p.proconfig)) AND count(*) = 4
      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE (n.nspname, p.proname) IN (('public','app_role'), ('public','agent_pre_request'),
+                                     ('public','app_account_valid'),
                                      ('private','direction_sans_seconde_etape'))),
   '5 : SECURITY DEFINER et search_path vide');
 
