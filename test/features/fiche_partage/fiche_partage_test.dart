@@ -859,6 +859,18 @@ void main() {
         await tester.pump(const Duration(seconds: 10));
       });
 
+      testWidgets('ordinateur : onglet bloque, l\'image n\'est pas ecrasee '
+          'et l\'avis dit la verite', (WidgetTester tester) async {
+        final _Whatsapp w = _Whatsapp(ongletOuvert: false);
+        await monter(tester, whatsapp: w);
+        await tester.tap(find.byKey(ClesFichePartage.whatsapp));
+        await tester.pumpAndSettle();
+        expect(w.copies, hasLength(1));
+        expect(w.onglets, hasLength(1));
+        expect(avis(tester), t.fichePartage.whatsapp.ongletBloque);
+        await tester.pump(const Duration(seconds: 10));
+      });
+
       testWidgets('sans numero : rien ne s\'ouvre, l\'avis le dit', (
         WidgetTester tester,
       ) async {
@@ -937,7 +949,10 @@ void main() {
         await monter(tester, whatsapp: w, taille: const Size(390, 1400));
         expect(find.byKey(ClesFichePartage.whatsapp), findsNothing);
         expect(find.byKey(ClesFichePartage.whatsappTexte), findsOneWidget);
-        expect(find.byKey(ClesFichePartage.whatsappSansFichier), findsOneWidget);
+        expect(
+          find.byKey(ClesFichePartage.whatsappSansFichier),
+          findsOneWidget,
+        );
       });
 
       testWidgets('langue de communication arabe : le message en arabe', (
@@ -996,6 +1011,7 @@ class _Whatsapp {
     String? numero = '+33600000000',
     this.droit = true,
     this.copieReussie = true,
+    this.ongletOuvert = true,
     this.systeme = SystemeAppareil.autre,
     this.niveau = NiveauPartage.image,
   }) : port = _PortWhatsapp(numero);
@@ -1003,6 +1019,7 @@ class _Whatsapp {
   final _PortWhatsapp port;
   final bool droit;
   final bool copieReussie;
+  final bool ongletOuvert;
   final SystemeAppareil systeme;
   final NiveauPartage niveau;
   final List<Uint8List> copies = <Uint8List>[];
@@ -1026,7 +1043,7 @@ class _Whatsapp {
     }),
     ouvreurOngletProvider.overrideWithValue((Uri lien) async {
       onglets.add(lien);
-      return true;
+      return ongletOuvert;
     }),
     ouvreurFenetreProvider.overrideWithValue((Uri lien) async {
       fenetres.add(lien);

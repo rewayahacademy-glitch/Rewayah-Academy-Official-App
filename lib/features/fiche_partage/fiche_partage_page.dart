@@ -37,6 +37,7 @@ import '../../core/admin/fiche_eleve_direction.dart';
 import '../../core/admin/whatsapp_direction.dart';
 import '../../core/fiche_partage/fiche_partage.dart';
 import '../../core/fiche_partage/impression_fiche.dart';
+import '../../core/fichiers/ouvrir_onglet.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
@@ -559,10 +560,19 @@ class _FicheState extends ConsumerState<_Fiche> {
       final String? numero = await _lireNumero(d);
       final bool copiee = await copie.catchError((Object _) => false);
       if (numero == null || !mounted) return;
-      // L'ouvreur unique : WhatsApp Web dans un nouvel onglet.
-      await ref.read(ouvreurWhatsappProvider)(numero, texte: message);
+      // WhatsApp Web dans un nouvel onglet. Pas l'ouvreur unique ici : s'il
+      // echoue, il copie le lien en texte, ce qui effacerait l'image du
+      // presse-papiers ; on dit plutot la verite.
+      final SystemeAppareil systeme = ref.read(systemeAppareilProvider);
+      final bool ouvert = await ref.read(ouvreurOngletProvider)(
+        lienOuvertureWhatsapp(numero, systeme, texte: message),
+      );
       if (!mounted) return;
       final k = t.fichePartage.whatsapp;
+      if (!ouvert) {
+        _dire(k.ongletBloque);
+        return;
+      }
       _dire(copiee ? k.copiee : k.copieEchouee);
     } finally {
       if (mounted) setState(() => _enCours = false);

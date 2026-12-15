@@ -17151,6 +17151,7 @@ class _Traductions$fichePartage$whatsapp$ar extends Traductions$fichePartage$wha
 	@override String message({required Object prenomTuteur, required Object dePrenom}) => 'السلام عليكم ورحمة الله وبركاته ⁨${prenomTuteur}⁩، هذه بطاقة ⁨${dePrenom}⁩.\n#RA_STAFF\nRewayah Academy';
 	@override String get copiee => 'نُسخت الصورة: الصقوها في المحادثة (Ctrl+V) ثم أرسلوها.';
 	@override String get copieEchouee => 'تعذّر نسخ الصورة: استعملوا «حفظ الصورة» ثم أرفقوها في المحادثة.';
+	@override String get ongletBloque => 'لم يُفتح واتساب: منع المتصفح النافذة الجديدة. اسمحوا بالنوافذ لهذا الموقع، ثم اضغطوا مجددًا على «إرسال عبر واتساب».';
 	@override String choisir({required Object prenomTuteur}) => 'اختاروا واتساب، ثم ⁨${prenomTuteur}⁩.';
 	@override String get sansFichier => 'هذا المتصفح لا يشارك الصور: تُفتح المحادثة بالنص وحده، فاحفظوا الصورة لإرفاقها.';
 	@override String sansNumero({required Object prenomTuteur}) => 'لا يُعرف رقم واتساب لـ⁨${prenomTuteur}⁩: احفظوا الصورة وأرسلوها بطريقة أخرى.';
@@ -56268,6 +56269,7 @@ extension on TraductionsAr {
 			'fichePartage.whatsapp.message' => ({required Object prenomTuteur, required Object dePrenom}) => 'السلام عليكم ورحمة الله وبركاته ⁨${prenomTuteur}⁩، هذه بطاقة ⁨${dePrenom}⁩.\n#RA_STAFF\nRewayah Academy',
 			'fichePartage.whatsapp.copiee' => 'نُسخت الصورة: الصقوها في المحادثة (Ctrl+V) ثم أرسلوها.',
 			'fichePartage.whatsapp.copieEchouee' => 'تعذّر نسخ الصورة: استعملوا «حفظ الصورة» ثم أرفقوها في المحادثة.',
+			'fichePartage.whatsapp.ongletBloque' => 'لم يُفتح واتساب: منع المتصفح النافذة الجديدة. اسمحوا بالنوافذ لهذا الموقع، ثم اضغطوا مجددًا على «إرسال عبر واتساب».',
 			'fichePartage.whatsapp.choisir' => ({required Object prenomTuteur}) => 'اختاروا واتساب، ثم ⁨${prenomTuteur}⁩.',
 			'fichePartage.whatsapp.sansFichier' => 'هذا المتصفح لا يشارك الصور: تُفتح المحادثة بالنص وحده، فاحفظوا الصورة لإرفاقها.',
 			'fichePartage.whatsapp.sansNumero' => ({required Object prenomTuteur}) => 'لا يُعرف رقم واتساب لـ⁨${prenomTuteur}⁩: احفظوا الصورة وأرسلوها بطريقة أخرى.',

@@ -22494,6 +22494,7 @@
       "message": "Assalamu alaykum {prenomTuteur}, here is {dePrenom}'s sheet.\n#RA_STAFF\nRewayah Academy",
       "copiee": "Image copied: paste it into the chat (Ctrl+V), then send.",
       "copieEchouee": "The image could not be copied: use “Save the image”, then attach it in the chat.",
+      "ongletBloque": "WhatsApp did not open: the browser blocked the new window. Allow pop-ups for this site, then tap “Send by WhatsApp” again.",
       "choisir": "Choose WhatsApp, then {prenomTuteur}.",
       "sansFichier": "This browser cannot share an image: the chat opens with the text only; save the image to attach it.",
       "sansNumero": "No WhatsApp number is known for {prenomTuteur}: save the image and send it another way.",

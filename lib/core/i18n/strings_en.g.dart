@@ -16477,6 +16477,7 @@ class _Traductions$fichePartage$whatsapp$en extends Traductions$fichePartage$wha
 	@override String message({required Object prenomTuteur, required Object dePrenom}) => 'Assalamu alaykum ${prenomTuteur}, here is ${dePrenom}\'s sheet.\n#RA_STAFF\nRewayah Academy';
 	@override String get copiee => 'Image copied: paste it into the chat (Ctrl+V), then send.';
 	@override String get copieEchouee => 'The image could not be copied: use “Save the image”, then attach it in the chat.';
+	@override String get ongletBloque => 'WhatsApp did not open: the browser blocked the new window. Allow pop-ups for this site, then tap “Send by WhatsApp” again.';
 	@override String choisir({required Object prenomTuteur}) => 'Choose WhatsApp, then ${prenomTuteur}.';
 	@override String get sansFichier => 'This browser cannot share an image: the chat opens with the text only; save the image to attach it.';
 	@override String sansNumero({required Object prenomTuteur}) => 'No WhatsApp number is known for ${prenomTuteur}: save the image and send it another way.';
@@ -55016,6 +55017,7 @@ extension on TraductionsEn {
 			'fichePartage.whatsapp.message' => ({required Object prenomTuteur, required Object dePrenom}) => 'Assalamu alaykum ${prenomTuteur}, here is ${dePrenom}\'s sheet.\n#RA_STAFF\nRewayah Academy',
 			'fichePartage.whatsapp.copiee' => 'Image copied: paste it into the chat (Ctrl+V), then send.',
 			'fichePartage.whatsapp.copieEchouee' => 'The image could not be copied: use “Save the image”, then attach it in the chat.',
+			'fichePartage.whatsapp.ongletBloque' => 'WhatsApp did not open: the browser blocked the new window. Allow pop-ups for this site, then tap “Send by WhatsApp” again.',
 			'fichePartage.whatsapp.choisir' => ({required Object prenomTuteur}) => 'Choose WhatsApp, then ${prenomTuteur}.',
 			'fichePartage.whatsapp.sansFichier' => 'This browser cannot share an image: the chat opens with the text only; save the image to attach it.',
 			'fichePartage.whatsapp.sansNumero' => ({required Object prenomTuteur}) => 'No WhatsApp number is known for ${prenomTuteur}: save the image and send it another way.',

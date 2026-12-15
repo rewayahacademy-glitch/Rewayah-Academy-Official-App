@@ -34375,6 +34375,9 @@ class Traductions$fichePartage$whatsapp$fr {
 	/// fr: 'L'image n'a pas pu être copiée : utilisez « Enregistrer l'image », puis joignez-la dans la conversation.'
 	String get copieEchouee => 'L\'image n\'a pas pu être copiée : utilisez « Enregistrer l\'image », puis joignez-la dans la conversation.';
 
+	/// fr: 'WhatsApp ne s'est pas ouvert : le navigateur a bloqué la nouvelle fenêtre. Autorisez les fenêtres pour ce site, puis touchez de nouveau « Envoyer par WhatsApp ».'
+	String get ongletBloque => 'WhatsApp ne s\'est pas ouvert : le navigateur a bloqué la nouvelle fenêtre. Autorisez les fenêtres pour ce site, puis touchez de nouveau « Envoyer par WhatsApp ».';
+
 	/// fr: 'Choisissez WhatsApp, puis {prenomTuteur}.'
 	String choisir({required Object prenomTuteur}) => 'Choisissez WhatsApp, puis ${prenomTuteur}.';
 
@@ -91180,6 +91183,7 @@ extension on Traductions {
 			'fichePartage.whatsapp.message' => ({required Object prenomTuteur, required Object dePrenom}) => 'Assalamou alaykum ${prenomTuteur}, voici la fiche ${dePrenom}.\n#RA_STAFF\nRewayah Academy',
 			'fichePartage.whatsapp.copiee' => 'Image copiée : collez-la dans la conversation (Ctrl+V), puis envoyez.',
 			'fichePartage.whatsapp.copieEchouee' => 'L\'image n\'a pas pu être copiée : utilisez « Enregistrer l\'image », puis joignez-la dans la conversation.',
+			'fichePartage.whatsapp.ongletBloque' => 'WhatsApp ne s\'est pas ouvert : le navigateur a bloqué la nouvelle fenêtre. Autorisez les fenêtres pour ce site, puis touchez de nouveau « Envoyer par WhatsApp ».',
 			'fichePartage.whatsapp.choisir' => ({required Object prenomTuteur}) => 'Choisissez WhatsApp, puis ${prenomTuteur}.',
 			'fichePartage.whatsapp.sansFichier' => 'Ce navigateur ne partage pas d\'image : la conversation s\'ouvre avec le texte seul ; enregistrez l\'image pour la joindre.',
 			'fichePartage.whatsapp.sansNumero' => ({required Object prenomTuteur}) => 'Aucun numéro WhatsApp n\'est connu pour ${prenomTuteur} : enregistrez l\'image et envoyez-la autrement.',
