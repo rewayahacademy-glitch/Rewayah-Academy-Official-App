@@ -19473,8 +19473,8 @@
       "titre": "Écrire sur WhatsApp",
       "langue": "Langue du message",
       "ouvrirDans": "Ouvrir dans WhatsApp",
-      "relire": "WhatsApp s'ouvre avec ce message : relisez-le, puis envoyez-le vous-même.",
-      "question": "Le message est-il parti ?",
+      "relire": "WhatsApp s'ouvre avec ce message : relisez-le, puis envoyez-le vous-même.",
+      "question": "Le message est-il parti ?",
       "oui": "Oui, noter le contact",
       "non": "Non",
       "nePeutPasNoter": "Votre compte ne peut pas noter ce contact.",
@@ -19483,15 +19483,15 @@
       "contactePar": "Contacté par WhatsApp par {par}, le {le} ({modele}).",
       "contacteParSansModele": "Contacté par WhatsApp par {par}, le {le}.",
       "reglagesSection": "Messages WhatsApp",
-      "reglagesIntro": "Les modèles que la direction ouvre dans WhatsApp. Entre accolades, ce que le serveur remplit ; entre crochets, [forme du tuteur / forme de l'élève adulte].",
+      "reglagesIntro": "Les modèles que la direction ouvre dans WhatsApp. Entre accolades, ce que le serveur remplit ; entre crochets, [forme du tuteur / forme de l'élève adulte].",
       "modifier": "Modifier",
-      "champs": "Champs : {liste}",
+      "champs": "Champs : {liste}",
       "modifiePar": "Modifié par {par}, le {le}.",
       "enregistrer": "Enregistrer",
       "enregistre": "Le modèle est enregistré.",
       "champTexte": "Texte",
-      "champsInconnus": "Ces champs ne sont pas admis dans ce modèle : {liste}.",
-      "crochets": "Un crochet doit contenir deux formes séparées par « / ».",
+      "champsInconnus": "Ces champs ne sont pas admis dans ce modèle : {liste}.",
+      "crochets": "Un crochet doit contenir deux formes séparées par « / ».",
       "noms": {
         "bienvenue": "Bienvenue",
         "manqueDossier": "Il manque au dossier",
@@ -19505,7 +19505,7 @@
         "lienGroupe": "Lien d'invitation WhatsApp de l'académie",
         "enAttente": "Toujours en attente",
         "confirmerNumero": "Confirmer le numéro",
-        "candidatureManque": "Candidature : il manque",
+        "candidatureManque": "Candidature : il manque",
         "faisonsConnaissance": "Faisons connaissance",
         "bienvenueEquipe": "Bienvenue dans l'équipe",
         "pointFinSeance": "Point de fin de séance à remplir",
@@ -19535,7 +19535,11 @@
         "en": "Anglais",
         "ar": "Arabe"
       }
-    }
+    },
+    "ecrire": "Écrire sur WhatsApp",
+    "absentDossier": "Aucun numéro WhatsApp donné. Le dossier de l'élève permet de le demander ou de l'ajouter.",
+    "refus": "Le serveur ne vous donne pas le numéro WhatsApp de cette famille.",
+    "lectureEchec": "Le numéro n'a pas pu être lu. Réessayez dans un instant."
   },
   "ge": {
     "vitrine": {

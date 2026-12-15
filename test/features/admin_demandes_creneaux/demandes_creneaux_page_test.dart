@@ -7,9 +7,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/admin/whatsapp_direction.dart';
+import 'package:rewayah_academy/core/fichiers/ouvrir_onglet.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart'
     show FiltreEtatDemandes, GroupeCreneau, LigneDemandeCreneau;
@@ -29,6 +34,8 @@ import 'package:rewayah_academy/features/admin_demandes_creneaux/routes_demandes
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../../support/faux_demandes_creneaux.dart';
+import '../../support/faux_whatsapp_direction.dart';
+import '../../support/gestion_eleves/faux_capacites.dart';
 import '../../support/gestion_eleves/faux_conseils.dart';
 import '../../support/harnais.dart';
 
@@ -40,6 +47,7 @@ Future<void> _monter(
   String depart = Routes.adminOperationsDemandesCreneaux,
   FauxConseils? conseils,
   FauxDemandeEntiere? entiere,
+  List<Override> plus = const <Override>[],
 }) async {
   tester.view.physicalSize = Size(largeur, hauteur);
   tester.view.devicePixelRatio = 1;
@@ -67,11 +75,15 @@ Future<void> _monter(
               Text('temoin:${etat.uri.path}'),
         ),
       ],
-      surcharges: surchargesDemandesCreneaux(
-        port,
-        conseils: conseils,
-        entiere: entiere,
-      ),
+      surcharges: <Override>[
+        ...surchargesDemandesCreneaux(
+          port,
+          conseils: conseils,
+          entiere: entiere,
+        ),
+        // WHATSAPP-LISTES : capacites, source du numero et ouvreur fictifs.
+        ...plus,
+      ],
       avis: true,
     ),
   );
@@ -952,5 +964,66 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       });
     }
+  });
+
+  // WHATSAPP-LISTES (15/12/2026) : « Ecrire sur WhatsApp » dans le menu d'une
+  // demande, avant « Fermer » ; la famille lue au toucher seulement.
+  group('WHATSAPP-LISTES', () {
+    testWidgets('l’entree avant « Fermer », rien lu avant le toucher, '
+        'puis la conversation de la famille de l’eleve', (
+      WidgetTester tester,
+    ) async {
+      final FauxWhatsappDirection whatsapp = FauxWhatsappDirection(
+        const FicheWhatsapp(candidatureId: 'cand-1', numero: '+33612345678'),
+      );
+      final List<Uri> ouverts = <Uri>[];
+      Future<bool> ouvrir(Uri u) async {
+        ouverts.add(u);
+        return true;
+      }
+
+      await _monter(
+        tester,
+        FauxDemandesCreneaux(),
+        plus: <Override>[
+          capacitesDirectionProvider.overrideWith(
+            (Ref _) => FauxCapacites.toutes().lire(),
+          ),
+          portWhatsappDirectionProvider.overrideWithValue(whatsapp),
+          systemeAppareilProvider.overrideWithValue(SystemeAppareil.autre),
+          ouvreurOngletProvider.overrideWithValue(ouvrir),
+        ],
+      );
+      await _versUneParUne(tester);
+      await tester.tap(find.byKey(const ValueKey<String>('cy-menu-d1')));
+      await tester.pumpAndSettle();
+      final Finder entree = find.text(t.whatsapp.ecrire);
+      expect(entree, findsOneWidget);
+      final Finder fermer = find.text(t.cy.actions.fermer);
+      if (fermer.evaluate().isNotEmpty) {
+        expect(
+          tester.getTopLeft(entree).dy,
+          lessThan(tester.getTopLeft(fermer.last).dy),
+        );
+      }
+      expect(whatsapp.lectures, isEmpty);
+      await tester.tap(entree);
+      await tester.pumpAndSettle();
+      expect(whatsapp.lectures, hasLength(1));
+      expect(whatsapp.lectures.single.profilId, isNotEmpty);
+      expect(ouverts, <Uri>[
+        lienOuvertureWhatsapp('+33612345678', SystemeAppareil.autre),
+      ]);
+    });
+
+    testWidgets('sans capacite de contact : aucune entree', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, FauxDemandesCreneaux());
+      await _versUneParUne(tester);
+      await tester.tap(find.byKey(const ValueKey<String>('cy-menu-d1')));
+      await tester.pumpAndSettle();
+      expect(find.text(t.whatsapp.ecrire), findsNothing);
+    });
   });
 }

@@ -254,11 +254,17 @@ String _chiffres(String numero) => numero.replaceAll(RegExp('[^0-9]'), '');
 /// sans le « + » ni rien qui ne soit un chiffre. Avec [texte]
 /// (WHATSAPP-MODELES, 15/12/2026), le message est pose dans la zone de
 /// saisie (`?text=`) ; sans lui, le lien est celui d'avant, a l'octet pres.
-Uri lienWhatsapp(String numero, {String? texte}) => Uri.https(
-  'wa.me',
-  '/${_chiffres(numero)}',
-  texte == null ? null : <String, String>{'text': texte},
-);
+Uri lienWhatsapp(String numero, {String? texte}) =>
+    _avecTexte(Uri.https('wa.me', '/${_chiffres(numero)}'), texte);
+
+/// Ajoute `text=` a [lien], espaces en `%20` et non en `+` : `%20` est lu
+/// comme une espace partout (wa.me, WhatsApp Web, Android), `+` ne l'est pas
+/// toujours. Sans [texte], [lien] tel quel.
+Uri _avecTexte(Uri lien, String? texte) => texte == null
+    ? lien
+    : Uri.parse(
+        '$lien${lien.hasQuery ? '&' : '?'}text=${Uri.encodeComponent(texte)}',
+      );
 
 /// Le paquet Android de WhatsApp Business, ou est le compte de l'academie.
 const String paquetWhatsappBusiness = 'com.whatsapp.w4b';
@@ -278,10 +284,12 @@ Uri lienOuvertureWhatsapp(
     // Ordinateur (directeur, 14/12/2026 : « je n'ai pas l'app de bureau,
     // juste le Web ») : WhatsApp Web directement sur la conversation, sans la
     // page intermediaire de wa.me.
-    return Uri.https('web.whatsapp.com', '/send', <String, String>{
-      'phone': _chiffres(numero),
-      'text': ?texte,
-    });
+    return _avecTexte(
+      Uri.https('web.whatsapp.com', '/send', <String, String>{
+        'phone': _chiffres(numero),
+      }),
+      texte,
+    );
   }
   if (systeme != SystemeAppareil.android) {
     return web;
@@ -289,7 +297,7 @@ Uri lienOuvertureWhatsapp(
   final String repli = Uri.encodeComponent(web.toString());
   final String message = texte == null
       ? ''
-      : '&text=${Uri.encodeQueryComponent(texte)}';
+      : '&text=${Uri.encodeComponent(texte)}';
   return Uri.parse(
     'intent://send/?phone=${_chiffres(numero)}$message'
     '#Intent;scheme=whatsapp;package=$paquetWhatsappBusiness;'

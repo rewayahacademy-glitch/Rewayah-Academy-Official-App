@@ -6,12 +6,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/admin/whatsapp_direction.dart';
+import 'package:rewayah_academy/core/candidature/modeles_candidature_detail.dart';
 import 'package:rewayah_academy/core/candidature/modeles_candidatures_direction.dart';
 import 'package:rewayah_academy/core/candidature/modeles_lot_candidatures.dart';
 import 'package:rewayah_academy/core/candidature/port_candidatures_direction.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/enseignants/modeles_enseignants.dart';
 import 'package:rewayah_academy/core/enseignants/port_enseignants.dart';
+import 'package:rewayah_academy/core/fichiers/ouvrir_onglet.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/badge_nouveau.dart';
@@ -129,6 +132,8 @@ Future<void> _monter(
   PortEnseignants? port,
   double largeur = 390,
   void Function(LigneCandidature)? ouvrir,
+  FauxCandidaturesDirection? candidatures,
+  List<Override> plus = const <Override>[],
 }) => monterRecrutement(
   tester,
   chemin: Routes.adminPersonnesEnseignants,
@@ -136,11 +141,13 @@ Future<void> _monter(
   surcharges: <Override>[
     portEnseignantsProvider.overrideWithValue(port),
     portCandidaturesDirectionProvider.overrideWithValue(
-      FauxCandidaturesDirection(
-        lignes: const <LigneCandidature>[],
-        capacitesRendues: capacitesGestes,
-      ),
+      candidatures ??
+          FauxCandidaturesDirection(
+            lignes: const <LigneCandidature>[],
+            capacitesRendues: capacitesGestes,
+          ),
     ),
+    ...plus,
   ],
   largeur: largeur,
   hauteur: 3000,
@@ -188,7 +195,6 @@ void main() {
       expect(phraseManque(_lignes()[1]), 'Il manque\u00a0: photo, langues');
       expect(phraseManque(_lignes()[0]), isNull);
     });
-
   });
 
   group('la liste', () {
@@ -291,6 +297,54 @@ void main() {
         expect(find.text('Demander une précision'), findsNothing);
       },
     );
+
+    // WHATSAPP-LISTES (15/12/2026) : « Ecrire sur WhatsApp » apres les
+    // gestes ordinaires, avant les destructifs ; le numero du dossier est lu
+    // au toucher (`lire_contact_candidature`), jamais a l'affichage.
+    testWidgets('« Ecrire sur WhatsApp » : avant « Refuser », lu au toucher, '
+        'la conversation s\u2019ouvre', (tester) async {
+      final FauxCandidaturesDirection cand = FauxCandidaturesDirection(
+        lignes: const <LigneCandidature>[],
+        capacitesRendues: capacitesGestes,
+        contacts: <String, ContactCandidat>{
+          'c1': const ContactCandidat(telephone: '+33612345678'),
+        },
+      );
+      final List<Uri> ouverts = <Uri>[];
+      Future<bool> ouvrir(Uri u) async {
+        ouverts.add(u);
+        return true;
+      }
+
+      await _monter(
+        tester,
+        port: _FauxEnseignants(_lignes()),
+        candidatures: cand,
+        plus: <Override>[
+          systemeAppareilProvider.overrideWithValue(SystemeAppareil.autre),
+          ouvreurOngletProvider.overrideWithValue(ouvrir),
+        ],
+      );
+      await tester.tap(_cle('enseignant-menu-c1'));
+      await laisser(tester);
+      final Finder entree = find.text(t.whatsapp.ecrire);
+      expect(entree, findsOneWidget);
+      expect(
+        tester.getTopLeft(entree).dy,
+        greaterThan(tester.getTopLeft(find.text('Mettre en pause')).dy),
+      );
+      expect(
+        tester.getTopLeft(entree).dy,
+        lessThan(tester.getTopLeft(find.textContaining('Refuser')).dy),
+      );
+      expect(cand.appelsContact, isEmpty);
+      await tester.tap(entree);
+      await laisser(tester, fois: 3);
+      expect(cand.appelsContact, <String>['c1']);
+      expect(ouverts, <Uri>[
+        lienOuvertureWhatsapp('+33612345678', SystemeAppareil.autre),
+      ]);
+    });
 
     testWidgets(
       'la selection : « Selectionner » et les gestes groupables de TOUTES les lignes',

@@ -14,7 +14,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope, Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
@@ -22,6 +22,8 @@ import 'package:rewayah_academy/core/admin/whatsapp_direction.dart';
 import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fichiers/ouvrir_onglet.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
@@ -56,9 +58,15 @@ import 'package:rewayah_academy/features/admin_personnes/dossier/section_placeme
     show PanneauPlacement;
 import 'package:rewayah_academy/features/mfa_controleur/double_verification.dart';
 import 'package:rewayah_academy/features/mfa_controleur/port_mfa.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../capture/outil_capture.dart'
-    show capturerVue, chargerPolicesDuDepot, dossierCapture, masquerRubanDebug;
+    show
+        capturerVue,
+        chargerPolicesDuDepot,
+        dossierCapture,
+        masquerRubanDebug,
+        sautSansCapture;
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/faux_whatsapp_direction.dart';
 import '../../support/gestion_eleves/faux_capacites.dart';
@@ -2221,5 +2229,226 @@ void main() {
         print('PNG ${await capturerVue(tester, 'eleves_apercu_$nom')}');
       });
     }
+  });
+
+  // WHATSAPP-LISTES (15/12/2026, plan WHATSAPP-LIENS partie 2) : « Ecrire
+  // sur WhatsApp » dans le menu de chaque ligne. Le numero n'est jamais dans
+  // la ligne ; il est lu au toucher, par la lecture existante
+  // (whatsapp_fiche_direction), puis la conversation s'ouvre par l'ouvreur
+  // unique. Donnees fictives.
+  group('WHATSAPP-LISTES : « Ecrire sur WhatsApp » d’une ligne', () {
+    const String numero = '+33612345678';
+    const FicheWhatsapp avecNumero = FicheWhatsapp(
+      candidatureId: 'cand-1',
+      numero: numero,
+    );
+
+    Future<({FauxWhatsappDirection port, List<Uri> ouverts})> monter(
+      WidgetTester tester, {
+      FicheWhatsapp fiche = avecNumero,
+      Exception? erreur,
+      FauxCapacites? capacites,
+      bool horsLigne = false,
+      double largeur = 1440,
+      String depart = '/admin/eleves',
+    }) async {
+      final FauxWhatsappDirection port = FauxWhatsappDirection(
+        fiche,
+        erreur: erreur,
+      );
+      final List<Uri> ouverts = <Uri>[];
+      Future<bool> ouvrir(Uri u) async {
+        ouverts.add(u);
+        return true;
+      }
+
+      await monterRecrutement(
+        tester,
+        chemin: '/admin/eleves',
+        depart: depart,
+        ecran: (_) => const ElevesPage(),
+        autres: <String>['/admin/eleves/:eleveId'],
+        surcharges: <Override>[
+          ..._surcharges(capacites: capacites),
+          portWhatsappDirectionProvider.overrideWithValue(port),
+          systemeAppareilProvider.overrideWithValue(SystemeAppareil.autre),
+          ouvreurOngletProvider.overrideWithValue(ouvrir),
+          ouvreurFenetreProvider.overrideWithValue(ouvrir),
+        ],
+        horsLigne: horsLigne,
+        largeur: largeur,
+        hauteur: 900,
+      );
+      return (port: port, ouverts: ouverts);
+    }
+
+    String? avis(WidgetTester tester) =>
+        ProviderScope.containerOf(tester.element(find.byType(ElevesPage)))
+            .read(avisEphemereProvider);
+
+    Future<void> ouvrirMenu(WidgetTester tester) async {
+      await tester.tap(find.byType(MenuActions).first);
+      await laisser(tester);
+    }
+
+    Future<void> ecrire(WidgetTester tester) async {
+      await ouvrirMenu(tester);
+      await tester.tap(find.text(t.whatsapp.ecrire).last);
+      await laisser(tester, fois: 3);
+    }
+
+    testWidgets('l’entree vient apres les autres, juste avant '
+        '« Supprimer ce compte » ; la liste n’a lu aucun numero', (
+      tester,
+    ) async {
+      final r = await monter(tester);
+      // Aucun numero dans une ligne, aucune lecture a l'affichage.
+      expect(find.text(numero), findsNothing);
+      expect(r.port.lectures, isEmpty);
+      await ouvrirMenu(tester);
+      final Finder entree = find.text(t.whatsapp.ecrire);
+      final Finder supprimer = find.text('Supprimer ce compte');
+      expect(entree, findsOneWidget);
+      expect(supprimer, findsOneWidget);
+      expect(
+        tester.getTopLeft(entree).dy,
+        lessThan(tester.getTopLeft(supprimer).dy),
+      );
+      // Ouvrir le menu ne lit rien non plus.
+      expect(r.port.lectures, isEmpty);
+    });
+
+    testWidgets('le toucher lit la famille de l’eleve une fois et ouvre '
+        'la conversation, sans rien dire', (tester) async {
+      final r = await monter(tester);
+      await ecrire(tester);
+      expect(r.port.lectures, <CibleWhatsapp>[
+        (candidatureId: null, profilId: 'e0'),
+      ]);
+      expect(r.ouverts, <Uri>[
+        lienOuvertureWhatsapp(numero, SystemeAppareil.autre),
+      ]);
+      expect(avis(tester), isNull);
+    });
+
+    testWidgets('la liste filtree « Paiement en retard » porte la meme '
+        'entree', (tester) async {
+      final r = await monter(
+        tester,
+        depart: '/admin/eleves?signal=paiement_retard',
+      );
+      await ecrire(tester);
+      expect(r.port.lectures, hasLength(1));
+      expect(r.ouverts, hasLength(1));
+    });
+
+    testWidgets('aucun numero : la phrase dit ou le demander, rien ne '
+        's’ouvre', (tester) async {
+      final r = await monter(
+        tester,
+        fiche: const FicheWhatsapp(candidatureId: 'cand-1'),
+      );
+      await ecrire(tester);
+      expect(r.ouverts, isEmpty);
+      expect(avis(tester), t.whatsapp.absentDossier);
+    });
+
+    testWidgets('aucune demande d’admission : la phrase dit pourquoi', (
+      tester,
+    ) async {
+      final r = await monter(
+        tester,
+        fiche: const FicheWhatsapp(raison: RaisonWhatsapp.sansDemandeAdmission),
+      );
+      await ecrire(tester);
+      expect(r.ouverts, isEmpty);
+      expect(
+        avis(tester),
+        '${t.whatsapp.absent} ${t.whatsapp.raisonSansDemande}',
+      );
+    });
+
+    testWidgets('refus du serveur (42501) ou masquage : le refus, jamais '
+        '« connexion »', (tester) async {
+      final r = await monter(
+        tester,
+        erreur: const PostgrestException(message: 'refus', code: '42501'),
+      );
+      await ecrire(tester);
+      expect(r.ouverts, isEmpty);
+      expect(avis(tester), t.whatsapp.refus);
+    });
+
+    testWidgets('masque par le serveur : le refus', (tester) async {
+      final r = await monter(tester, fiche: const FicheWhatsapp(masque: true));
+      await ecrire(tester);
+      expect(r.ouverts, isEmpty);
+      expect(avis(tester), t.whatsapp.refus);
+    });
+
+    testWidgets('lecture impossible : la phrase dit de reessayer', (
+      tester,
+    ) async {
+      final r = await monter(tester, erreur: Exception('panne'));
+      await ecrire(tester);
+      expect(r.ouverts, isEmpty);
+      expect(avis(tester), t.whatsapp.lectureEchec);
+    });
+
+    testWidgets('hors ligne : l’entree n’est pas proposee', (tester) async {
+      await monter(tester, horsLigne: true);
+      await ouvrirMenu(tester);
+      expect(find.text(t.whatsapp.ecrire), findsNothing);
+      expect(find.text('Supprimer ce compte'), findsOneWidget);
+    });
+
+    testWidgets('sans eleves.voir_contact ni inscriptions.contacter : '
+        'aucune entree (la capacite, jamais le role)', (tester) async {
+      await monter(
+        tester,
+        capacites: FauxCapacites.liste(const <CapaciteDirection>[
+          CapaciteDirection.elevesVoir,
+          CapaciteDirection.comptesSupprimer,
+        ]),
+      );
+      await ouvrirMenu(tester);
+      expect(find.text(t.whatsapp.ecrire), findsNothing);
+    });
+
+    testWidgets('inscriptions.contacter seule suffit', (tester) async {
+      await monter(
+        tester,
+        capacites: FauxCapacites.liste(const <CapaciteDirection>[
+          CapaciteDirection.elevesVoir,
+          CapaciteDirection.inscriptionsContacter,
+        ]),
+      );
+      await ouvrirMenu(tester);
+      expect(find.text(t.whatsapp.ecrire), findsOneWidget);
+    });
+
+    // Captures R3 : CAPTURE_DIR=docs/current/captures/E2E/WHATSAPP-LISTES
+    // flutter test --name 'capture WHATSAPP-LISTES' <ce fichier>.
+    group('capture WHATSAPP-LISTES', skip: sautSansCapture, () {
+      for (final double largeur in <double>[390, 1440]) {
+        for (final AppLocale langue in <AppLocale>[
+          AppLocale.fr,
+          AppLocale.ar,
+        ]) {
+          testWidgets('eleves ${langue.languageCode} ${largeur.toInt()}', (
+            tester,
+          ) async {
+            LocaleSettings.setLocaleSync(langue);
+            addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+            await monter(tester, largeur: largeur);
+            await ouvrirMenu(tester);
+            // ignore: avoid_print
+            print(
+              'PNG ${await capturerVue(tester, 'eleves_menu_${langue.languageCode}_${largeur.toInt()}')}',
+            );
+          });
+        }
+      }
+    });
   });
 }

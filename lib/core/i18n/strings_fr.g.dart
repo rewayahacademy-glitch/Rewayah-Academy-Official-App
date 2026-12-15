@@ -5025,6 +5025,18 @@ class Traductions$whatsapp$fr {
 	String longueurACorrigerPlage({required Object pays, required Object min, required Object max}) => 'Ce numéro ne correspond pas à la longueur d\'un numéro de ce pays (${pays}, de ${min} à ${max} chiffres après l\'indicatif) : à corriger.';
 
 	late final Traductions$whatsapp$modeles$fr modeles = Traductions$whatsapp$modeles$fr.internal(_root);
+
+	/// fr: 'Écrire sur WhatsApp'
+	String get ecrire => 'Écrire sur WhatsApp';
+
+	/// fr: 'Aucun numéro WhatsApp donné. Le dossier de l'élève permet de le demander ou de l'ajouter.'
+	String get absentDossier => 'Aucun numéro WhatsApp donné. Le dossier de l\'élève permet de le demander ou de l\'ajouter.';
+
+	/// fr: 'Le serveur ne vous donne pas le numéro WhatsApp de cette famille.'
+	String get refus => 'Le serveur ne vous donne pas le numéro WhatsApp de cette famille.';
+
+	/// fr: 'Le numéro n'a pas pu être lu. Réessayez dans un instant.'
+	String get lectureEchec => 'Le numéro n\'a pas pu être lu. Réessayez dans un instant.';
 }
 
 // Path: ge
@@ -31526,10 +31538,10 @@ class Traductions$whatsapp$modeles$fr {
 	String get ouvrirDans => 'Ouvrir dans WhatsApp';
 
 	/// fr: 'WhatsApp s'ouvre avec ce message : relisez-le, puis envoyez-le vous-même.'
-	String get relire => 'WhatsApp s\'ouvre avec ce message : relisez-le, puis envoyez-le vous-même.';
+	String get relire => 'WhatsApp s\'ouvre avec ce message : relisez-le, puis envoyez-le vous-même.';
 
 	/// fr: 'Le message est-il parti ?'
-	String get question => 'Le message est-il parti ?';
+	String get question => 'Le message est-il parti ?';
 
 	/// fr: 'Oui, noter le contact'
 	String get oui => 'Oui, noter le contact';
@@ -31556,13 +31568,13 @@ class Traductions$whatsapp$modeles$fr {
 	String get reglagesSection => 'Messages WhatsApp';
 
 	/// fr: 'Les modèles que la direction ouvre dans WhatsApp. Entre accolades, ce que le serveur remplit ; entre crochets, [forme du tuteur / forme de l'élève adulte].'
-	String get reglagesIntro => 'Les modèles que la direction ouvre dans WhatsApp. Entre accolades, ce que le serveur remplit ; entre crochets, [forme du tuteur / forme de l\'élève adulte].';
+	String get reglagesIntro => 'Les modèles que la direction ouvre dans WhatsApp. Entre accolades, ce que le serveur remplit ; entre crochets, [forme du tuteur / forme de l\'élève adulte].';
 
 	/// fr: 'Modifier'
 	String get modifier => 'Modifier';
 
 	/// fr: 'Champs : {liste}'
-	String champs({required Object liste}) => 'Champs : ${liste}';
+	String champs({required Object liste}) => 'Champs : ${liste}';
 
 	/// fr: 'Modifié par {par}, le {le}.'
 	String modifiePar({required Object par, required Object le}) => 'Modifié par ${par}, le ${le}.';
@@ -31577,10 +31589,10 @@ class Traductions$whatsapp$modeles$fr {
 	String get champTexte => 'Texte';
 
 	/// fr: 'Ces champs ne sont pas admis dans ce modèle : {liste}.'
-	String champsInconnus({required Object liste}) => 'Ces champs ne sont pas admis dans ce modèle : ${liste}.';
+	String champsInconnus({required Object liste}) => 'Ces champs ne sont pas admis dans ce modèle : ${liste}.';
 
 	/// fr: 'Un crochet doit contenir deux formes séparées par « / ».'
-	String get crochets => 'Un crochet doit contenir deux formes séparées par « / ».';
+	String get crochets => 'Un crochet doit contenir deux formes séparées par « / ».';
 
 	late final Traductions$whatsapp$modeles$noms$fr noms = Traductions$whatsapp$modeles$noms$fr.internal(_root);
 	late final Traductions$whatsapp$modeles$raisons$fr raisons = Traductions$whatsapp$modeles$raisons$fr.internal(_root);
@@ -57941,7 +57953,7 @@ class Traductions$whatsapp$modeles$noms$fr {
 	String get confirmerNumero => 'Confirmer le numéro';
 
 	/// fr: 'Candidature : il manque'
-	String get candidatureManque => 'Candidature : il manque';
+	String get candidatureManque => 'Candidature : il manque';
 
 	/// fr: 'Faisons connaissance'
 	String get faisonsConnaissance => 'Faisons connaissance';
@@ -88757,8 +88769,8 @@ extension on Traductions {
 			'whatsapp.modeles.titre' => 'Écrire sur WhatsApp',
 			'whatsapp.modeles.langue' => 'Langue du message',
 			'whatsapp.modeles.ouvrirDans' => 'Ouvrir dans WhatsApp',
-			'whatsapp.modeles.relire' => 'WhatsApp s\'ouvre avec ce message : relisez-le, puis envoyez-le vous-même.',
-			'whatsapp.modeles.question' => 'Le message est-il parti ?',
+			'whatsapp.modeles.relire' => 'WhatsApp s\'ouvre avec ce message : relisez-le, puis envoyez-le vous-même.',
+			'whatsapp.modeles.question' => 'Le message est-il parti ?',
 			'whatsapp.modeles.oui' => 'Oui, noter le contact',
 			'whatsapp.modeles.non' => 'Non',
 			'whatsapp.modeles.nePeutPasNoter' => 'Votre compte ne peut pas noter ce contact.',
@@ -88767,15 +88779,15 @@ extension on Traductions {
 			'whatsapp.modeles.contactePar' => ({required Object par, required Object le, required Object modele}) => 'Contacté par WhatsApp par ${par}, le ${le} (${modele}).',
 			'whatsapp.modeles.contacteParSansModele' => ({required Object par, required Object le}) => 'Contacté par WhatsApp par ${par}, le ${le}.',
 			'whatsapp.modeles.reglagesSection' => 'Messages WhatsApp',
-			'whatsapp.modeles.reglagesIntro' => 'Les modèles que la direction ouvre dans WhatsApp. Entre accolades, ce que le serveur remplit ; entre crochets, [forme du tuteur / forme de l\'élève adulte].',
+			'whatsapp.modeles.reglagesIntro' => 'Les modèles que la direction ouvre dans WhatsApp. Entre accolades, ce que le serveur remplit ; entre crochets, [forme du tuteur / forme de l\'élève adulte].',
 			'whatsapp.modeles.modifier' => 'Modifier',
-			'whatsapp.modeles.champs' => ({required Object liste}) => 'Champs : ${liste}',
+			'whatsapp.modeles.champs' => ({required Object liste}) => 'Champs : ${liste}',
 			'whatsapp.modeles.modifiePar' => ({required Object par, required Object le}) => 'Modifié par ${par}, le ${le}.',
 			'whatsapp.modeles.enregistrer' => 'Enregistrer',
 			'whatsapp.modeles.enregistre' => 'Le modèle est enregistré.',
 			'whatsapp.modeles.champTexte' => 'Texte',
-			'whatsapp.modeles.champsInconnus' => ({required Object liste}) => 'Ces champs ne sont pas admis dans ce modèle : ${liste}.',
-			'whatsapp.modeles.crochets' => 'Un crochet doit contenir deux formes séparées par « / ».',
+			'whatsapp.modeles.champsInconnus' => ({required Object liste}) => 'Ces champs ne sont pas admis dans ce modèle : ${liste}.',
+			'whatsapp.modeles.crochets' => 'Un crochet doit contenir deux formes séparées par « / ».',
 			'whatsapp.modeles.noms.bienvenue' => 'Bienvenue',
 			'whatsapp.modeles.noms.manqueDossier' => 'Il manque au dossier',
 			'whatsapp.modeles.noms.classeAttribuee' => 'Classe attribuée',
@@ -88788,7 +88800,7 @@ extension on Traductions {
 			'whatsapp.modeles.noms.lienGroupe' => 'Lien d\'invitation WhatsApp de l\'académie',
 			'whatsapp.modeles.noms.enAttente' => 'Toujours en attente',
 			'whatsapp.modeles.noms.confirmerNumero' => 'Confirmer le numéro',
-			'whatsapp.modeles.noms.candidatureManque' => 'Candidature : il manque',
+			'whatsapp.modeles.noms.candidatureManque' => 'Candidature : il manque',
 			'whatsapp.modeles.noms.faisonsConnaissance' => 'Faisons connaissance',
 			'whatsapp.modeles.noms.bienvenueEquipe' => 'Bienvenue dans l\'équipe',
 			'whatsapp.modeles.noms.pointFinSeance' => 'Point de fin de séance à remplir',
@@ -88813,6 +88825,10 @@ extension on Traductions {
 			'whatsapp.modeles.langues.fr' => 'Français',
 			'whatsapp.modeles.langues.en' => 'Anglais',
 			'whatsapp.modeles.langues.ar' => 'Arabe',
+			'whatsapp.ecrire' => 'Écrire sur WhatsApp',
+			'whatsapp.absentDossier' => 'Aucun numéro WhatsApp donné. Le dossier de l\'élève permet de le demander ou de l\'ajouter.',
+			'whatsapp.refus' => 'Le serveur ne vous donne pas le numéro WhatsApp de cette famille.',
+			'whatsapp.lectureEchec' => 'Le numéro n\'a pas pu être lu. Réessayez dans un instant.',
 			'ge.vitrine.file.titre' => 'Classes choisies par les familles',
 			'ge.vitrine.file.intro' => 'Chaque ligne est un élève dont la famille a choisi une classe dans la vitrine. Placer l\'élève d\'un clic le met dans cette classe ; le serveur refuse si la classe ne peut plus le recevoir.',
 			'ge.vitrine.file.erreur' => 'La liste des classes choisies n\'a pas pu être lue. Rien n\'est placé. Réessayez dans un instant.',
@@ -89018,12 +89034,12 @@ extension on Traductions {
 			'ge.equipe.collaborateur.alertes.responsable' => 'Pour ses dossiers',
 			'ge.equipe.collaborateur.alertes.toutes' => 'Toutes',
 			'ge.equipe.collaborateur.historique.titre' => 'Décisions récentes',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.collaborateur.historique.aucune' => 'Aucune décision pour l\'instant.',
 			'ge.equipe.collaborateur.historique.donnee' => 'Donnée',
 			'ge.equipe.collaborateur.historique.retiree' => 'Retirée',
 			'ge.equipe.collaborateur.historique.par' => ({required Object par, required Object date}) => 'par ${par}, le ${date}',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.collaborateur.feuille.titre' => 'Enregistrer les changements',
 			'ge.equipe.collaborateur.feuille.donner' => 'Capacités données',
 			'ge.equipe.collaborateur.feuille.retirer' => 'Capacités retirées',
@@ -89532,12 +89548,12 @@ extension on Traductions {
 			'ge.inscriptions.colonnes.nom' => 'Nom',
 			'ge.inscriptions.colonnes.reference' => 'Référence',
 			'ge.inscriptions.colonnes.type' => 'Type',
+			_ => null,
+		} ?? switch (path) {
 			'ge.inscriptions.colonnes.apprenants' => 'Apprenants',
 			'ge.inscriptions.colonnes.recueLe' => 'Reçue le',
 			'ge.inscriptions.colonnes.etat' => 'État',
 			'ge.inscriptions.colonnes.responsable' => 'Responsable',
-			_ => null,
-		} ?? switch (path) {
 			'ge.inscriptions.type.famille' => 'Famille',
 			'ge.inscriptions.type.eleveAdulte' => 'Élève adulte',
 			'ge.inscriptions.etats.aDecider' => 'À décider',
@@ -90046,12 +90062,12 @@ extension on Traductions {
 			'ge.eleves.dossier.corrections.photo.ajoutFait' => 'La photo est ajoutée.',
 			'ge.eleves.dossier.corrections.langue.corriger' => 'Corriger la langue de cours',
 			'ge.eleves.dossier.corrections.langue.titre' => 'Corriger la langue de cours',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.corrections.langue.phrase' => 'La langue de cours compte pour le placement dans une classe. Chaque tuteur qui a un compte actif en est informé dans l\'application.',
 			'ge.eleves.dossier.corrections.langue.choix' => 'Nouvelle langue de cours',
 			'ge.eleves.dossier.corrections.langue.aucune' => 'Choisissez une langue.',
 			'ge.eleves.dossier.corrections.langue.lectureEchec' => 'Les langues de cours n\'ont pas pu être lues. Fermez, puis réessayez.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.corrections.langue.action' => 'Corriger la langue',
 			'ge.eleves.dossier.corrections.langue.fait' => 'La langue de cours est corrigée.',
 			'ge.eleves.dossier.corrections.langue.faitPar' => ({required Object par, required Object le}) => 'Langue de cours corrigée par ${par}, le ${le}.',
@@ -90560,12 +90576,12 @@ extension on Traductions {
 			'cy.creer.envoyer' => 'Créer la classe',
 			'cy.creer.fait' => 'Classe créée. Les familles sont prévenues.',
 			'cy.ligne.eleve' => 'Élève',
+			_ => null,
+		} ?? switch (path) {
 			'cy.ligne.famille' => 'Famille',
 			'cy.ligne.public' => 'Public',
 			'cy.ligne.langue' => 'Langue',
 			'cy.ligne.creneau' => 'Créneau',
-			_ => null,
-		} ?? switch (path) {
 			'cy.ligne.origine' => 'Origine',
 			'cy.ligne.attente' => 'Attente',
 			'cy.ligne.prisePar' => 'Prise en charge',
@@ -91074,12 +91090,12 @@ extension on Traductions {
 			'pointSeance.refusAcces' => 'Ce point revient à l\'enseignant de la séance. Si c\'est vous, reconnectez-vous puis réessayez.',
 			'pointSeance.refusReseau' => 'L\'envoi n\'est pas confirmé. Envoyez de nouveau dans un instant.',
 			'pointSeance.aFaireLigne' => ({required Object classe}) => 'Point de fin de séance ${classe}',
+			_ => null,
+		} ?? switch (path) {
 			'pointSeance.aFaireIllisible' => 'Les points de fin de séance à écrire n\'ont pas pu être lus. Touchez pour relire.',
 			'pointSeance.aTerminerAide' => 'Le point de fin de séance prend moins de 20 secondes. Tant qu\'il manque, la paie du mois attend.',
 			'pointSeance.rappel' => 'Des points de fin de séance attendent d\'être écrits',
 			'pointSeance.revenus.titre' => 'Versement en attente du point de fin de séance',
-			_ => null,
-		} ?? switch (path) {
 			'pointSeance.revenus.phrase' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Le point de fin de séance manque pour ${n} séance de ce mois. Le montant est calculé ; il vous est versé dès que le point est écrit.', other: 'Le point de fin de séance manque pour ${n} séances de ce mois. Le montant est calculé ; il vous est versé dès que les points sont écrits.', ), 
 			'pointSeance.direction.statut' => 'En attente du point',
 			'pointSeance.direction.source' => 'Point de fin de séance à écrire',
