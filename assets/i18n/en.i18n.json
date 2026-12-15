@@ -288,7 +288,7 @@
       "prete": "A new version is ready. It will install itself the next time you open the app.",
       "recherche": "Checking…",
       "illisible": "Unable to check right now.",
-      "horsLigne": "Offline: checking will resume when you are back online.",
+      "horsLigne": "Checking will resume when the connection returns.",
       "rechercher": "Check for an update",
       "mettre": "Update now"
     }

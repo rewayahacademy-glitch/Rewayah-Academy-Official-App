@@ -19,6 +19,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/page_differee.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
+import 'package:rewayah_academy/core/version/bandeau_nouvelle_version.dart';
 import 'package:rewayah_academy/core/version/nouvelle_version.dart';
 import 'package:rewayah_academy/core/video/garde_fermeture.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
@@ -33,6 +34,7 @@ Widget _page(
   VoidCallback? recharger,
   VoidCallback? mettreAJour,
   bool Function()? enSeance,
+  bool seanceParDefaut = false,
   Stream<bool>? reseau,
   List<String?>? versions,
 }) => hoteTheme(
@@ -49,7 +51,7 @@ Widget _page(
       construire: () => const SizedBox(key: _ecran),
       recharger: recharger ?? () {},
       mettreAJour: mettreAJour ?? () {},
-      enSeance: enSeance ?? () => false,
+      enSeance: seanceParDefaut ? null : (enSeance ?? () => false),
     ),
   ),
   defilant: false,
@@ -222,6 +224,30 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(misesAJour, 1);
+  });
+
+  testWidgets('la salle qui ne se charge pas (nouvelle version) se recharge : '
+      'aucun appel ni cahier ouverts, l\'adresse ne retient rien', (
+    WidgetTester tester,
+  ) async {
+    expect(seanceEnCoursAilleurs(), isFalse);
+    var misesAJour = 0;
+    await tester.pumpWidget(
+      _page(
+        'essai-salle',
+        () async {
+          await Future<void>.delayed(Duration.zero);
+          throw Exception(_refusDart2js);
+        },
+        mettreAJour: () => misesAJour++,
+        seanceParDefaut: true,
+        versions: <String?>['0.2.0+1#"a"', '0.2.0+1#"b"'],
+      ),
+    );
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(misesAJour, 1, reason: 'jamais un ecran vide devant la salle');
   });
 
   testWidgets('« not loaded » sans nouvelle version servie : jamais '

@@ -131,7 +131,7 @@ class PageDifferee extends ConsumerStatefulWidget {
   final VoidCallback? mettreAJour;
 
   /// Vrai quand recharger couperait une seance ; nul (en production) :
-  /// [seanceEnCours] sur l'adresse du routeur.
+  /// [seanceEnCoursAilleurs] : un appel ou un cahier deja ouverts.
   final bool Function()? enSeance;
 
   static final Set<String> _charges = <String>{};
@@ -183,10 +183,12 @@ class _PageDiffereeState extends ConsumerState<PageDifferee> {
   bool _seance() {
     final bool Function()? enSeance = widget.enSeance;
     if (enSeance != null) return enSeance();
-    final GoRouter? routeur = GoRouter.maybeOf(context);
-    return seanceEnCours(
-      routeur?.routerDelegate.currentConfiguration.uri.path ?? '',
-    );
+    // L'ecran qui echoue n'est pas encore monte : seul un appel en cours
+    // ailleurs ou un cahier deja ouvert retiennent la mise a jour. Jamais
+    // l'adresse : si c'est la salle (ou le cahier) qui ne se charge pas,
+    // attendre « la fin de la seance » laisserait la personne devant un
+    // ecran vide, sans pouvoir entrer en classe.
+    return seanceEnCoursAilleurs();
   }
 
   /// L'ecran appartient a une version retiree : la page se met a jour seule,

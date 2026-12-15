@@ -288,7 +288,7 @@
       "prete": "Une nouvelle version est prête. Elle s'installera seule à la prochaine ouverture.",
       "recherche": "Recherche en cours…",
       "illisible": "Vérification impossible pour le moment.",
-      "horsLigne": "Hors ligne\u00a0: la recherche reprendra avec le réseau.",
+      "horsLigne": "La recherche reprendra au retour du réseau.",
       "rechercher": "Rechercher une mise à jour",
       "mettre": "Mettre à jour maintenant"
     }

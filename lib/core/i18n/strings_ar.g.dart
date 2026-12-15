@@ -4173,7 +4173,7 @@ class _Traductions$miseAJour$ligne$ar extends Traductions$miseAJour$ligne$fr {
 	@override String get prete => 'إصدار جديد جاهز، وسيُثبَّت تلقائيًا عند فتح التطبيق في المرة القادمة.';
 	@override String get recherche => 'جارٍ البحث…';
 	@override String get illisible => 'تعذّر التحقق الآن.';
-	@override String get horsLigne => 'أنت غير متصل: سيُستأنف البحث عند عودة الاتصال.';
+	@override String get horsLigne => 'سيُستأنف البحث عند عودة الاتصال.';
 	@override String get rechercher => 'البحث عن تحديث';
 	@override String get mettre => 'التحديث الآن';
 }
@@ -38750,7 +38750,7 @@ extension on TraductionsAr {
 			'miseAJour.ligne.prete' => 'إصدار جديد جاهز، وسيُثبَّت تلقائيًا عند فتح التطبيق في المرة القادمة.',
 			'miseAJour.ligne.recherche' => 'جارٍ البحث…',
 			'miseAJour.ligne.illisible' => 'تعذّر التحقق الآن.',
-			'miseAJour.ligne.horsLigne' => 'أنت غير متصل: سيُستأنف البحث عند عودة الاتصال.',
+			'miseAJour.ligne.horsLigne' => 'سيُستأنف البحث عند عودة الاتصال.',
 			'miseAJour.ligne.rechercher' => 'البحث عن تحديث',
 			'miseAJour.ligne.mettre' => 'التحديث الآن',
 			'racine.avis.fermer' => 'إغلاق التنبيه',

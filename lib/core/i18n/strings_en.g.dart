@@ -3641,7 +3641,7 @@ class _Traductions$miseAJour$ligne$en extends Traductions$miseAJour$ligne$fr {
 	@override String get prete => 'A new version is ready. It will install itself the next time you open the app.';
 	@override String get recherche => 'Checking…';
 	@override String get illisible => 'Unable to check right now.';
-	@override String get horsLigne => 'Offline: checking will resume when you are back online.';
+	@override String get horsLigne => 'Checking will resume when the connection returns.';
 	@override String get rechercher => 'Check for an update';
 	@override String get mettre => 'Update now';
 }
@@ -37173,7 +37173,7 @@ extension on TraductionsEn {
 			'miseAJour.ligne.prete' => 'A new version is ready. It will install itself the next time you open the app.',
 			'miseAJour.ligne.recherche' => 'Checking…',
 			'miseAJour.ligne.illisible' => 'Unable to check right now.',
-			'miseAJour.ligne.horsLigne' => 'Offline: checking will resume when you are back online.',
+			'miseAJour.ligne.horsLigne' => 'Checking will resume when the connection returns.',
 			'miseAJour.ligne.rechercher' => 'Check for an update',
 			'miseAJour.ligne.mettre' => 'Update now',
 			'racine.avis.fermer' => 'Close the notice',

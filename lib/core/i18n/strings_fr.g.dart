@@ -6981,8 +6981,8 @@ class Traductions$miseAJour$ligne$fr {
 	/// fr: 'Vérification impossible pour le moment.'
 	String get illisible => 'Vérification impossible pour le moment.';
 
-	/// fr: 'Hors ligne : la recherche reprendra avec le réseau.'
-	String get horsLigne => 'Hors ligne : la recherche reprendra avec le réseau.';
+	/// fr: 'La recherche reprendra au retour du réseau.'
+	String get horsLigne => 'La recherche reprendra au retour du réseau.';
 
 	/// fr: 'Rechercher une mise à jour'
 	String get rechercher => 'Rechercher une mise à jour';
@@ -73330,7 +73330,7 @@ extension on Traductions {
 			'miseAJour.ligne.prete' => 'Une nouvelle version est prête. Elle s\'installera seule à la prochaine ouverture.',
 			'miseAJour.ligne.recherche' => 'Recherche en cours…',
 			'miseAJour.ligne.illisible' => 'Vérification impossible pour le moment.',
-			'miseAJour.ligne.horsLigne' => 'Hors ligne : la recherche reprendra avec le réseau.',
+			'miseAJour.ligne.horsLigne' => 'La recherche reprendra au retour du réseau.',
 			'miseAJour.ligne.rechercher' => 'Rechercher une mise à jour',
 			'miseAJour.ligne.mettre' => 'Mettre à jour maintenant',
 			'racine.avis.fermer' => 'Fermer l\'avis',

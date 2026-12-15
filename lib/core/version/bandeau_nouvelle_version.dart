@@ -29,6 +29,11 @@ bool seanceEnCours(String chemin) =>
     chemin.startsWith('/salle') ||
     _cahier.hasMatch(chemin);
 
+/// Vrai quand un appel est en cours (salle ouverte ou reduite) ou qu'un
+/// cahier est ouvert, quelle que soit l'adresse. Sert a l'ecran differe qui
+/// echoue a se charger : lui n'est pas monte, son adresse ne retient rien.
+bool seanceEnCoursAilleurs() => GardeFermeture.armee || GardeSaisie.armee;
+
 /// L'adresse du cahier de transmission : `Routes.cahierPour`.
 final RegExp _cahier = RegExp(
   '^${RegExp.escape(Routes.enseignantSeance)}/[^/]+/cahier/?\$',
