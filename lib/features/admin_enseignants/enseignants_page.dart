@@ -59,6 +59,10 @@ import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
+import '../admin_admissions/ligne_whatsapp_direction.dart'
+    show entreeEcrireWhatsapp;
+import '../admin_candidature/blocs_candidature.dart'
+    show ecrireSurWhatsappCandidat;
 import '../admin_candidature/libelles_candidature.dart';
 import '../admin_candidatures/libelles_candidatures.dart';
 import '../admin_candidatures/lot_candidatures.dart';
@@ -629,14 +633,19 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
           ),
         ),
       // Hors ligne : seul le dossier s'ouvre, aucun geste n'est propose.
-      if (!horsLigne)
+      // WHATSAPP-LISTES : « Ecrire sur WhatsApp » apres les gestes
+      // ordinaires, avant les destructifs ; numero lu au toucher
+      // (`lire_contact_candidature`), seulement avec `peutVoirContact`.
+      if (!horsLigne) ...<EntreeAction>[
         for (final GesteCandidature g in gestesDuMenuEnseignant(l))
-          EntreeAction(
-            libelle: libelleGeste(g),
-            icone: iconeDuGeste(g),
-            destructif: g.destructif,
-            onChoix: () => unawaited(_gesteDeLigne(l, g, caps)),
+          if (!g.destructif) _entreeGeste(l, g, caps),
+        if (caps.peutVoirContact)
+          entreeEcrireWhatsapp(
+            () => unawaited(ecrireSurWhatsappCandidat(ref, l.dossier.id)),
           ),
+        for (final GesteCandidature g in gestesDuMenuEnseignant(l))
+          if (g.destructif) _entreeGeste(l, g, caps),
+      ],
     ];
     if (actions.isEmpty) return null;
     return MenuActions(
@@ -646,6 +655,17 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
       actions: actions,
     );
   }
+
+  EntreeAction _entreeGeste(
+    LigneEnseignant l,
+    GesteCandidature g,
+    CapacitesCandidatures caps,
+  ) => EntreeAction(
+    libelle: libelleGeste(g),
+    icone: iconeDuGeste(g),
+    destructif: g.destructif,
+    onChoix: () => unawaited(_gesteDeLigne(l, g, caps)),
+  );
 
   /// Vrai pour une personne dont le compte est ouvert : candidate, suspendue ou
   /// partie ne s'invitent pas dans l'equipe.

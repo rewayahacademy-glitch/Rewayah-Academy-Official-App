@@ -17,20 +17,30 @@
 // l'ouverture. Etats : lecture en cours, numero, aucun numero, lecture
 // impossible (avec « Reessayer »), masque (rien), hors ligne (aucun geste
 // propose).
+//
+// WHATSAPP-LISTES (15/12/2026, plan WHATSAPP-LIENS partie 2) : la meme
+// lecture sert l'entree « Ecrire sur WhatsApp » des menus de ligne (Eleves,
+// Eleves filtres « Paiement en retard », membres d'une classe, demandes de
+// creneau) : `whatsappDansLesListes`, `entreeEcrireWhatsapp`,
+// `ecrireSurWhatsapp`. Le numero n'est jamais montre dans une ligne ; il est
+// lu au toucher seulement, comme `BoutonWhatsappDossier`.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:uuid/uuid.dart';
 
 import '../../core/admin/whatsapp_direction.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
+import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/indicatifs_telephoniques.dart';
 import '../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../core/i18n/pays_du_fuseau.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -38,6 +48,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
+import '../../core/widgets/menu_actions.dart';
 import '../admin_personnes/dossier/feuille_confirmation.dart';
 import '../inscription/etapes/champ_whatsapp.dart';
 
@@ -325,5 +336,83 @@ class _EtatLigne extends ConsumerState<LigneWhatsappDirection> {
         ],
       ),
     );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// WHATSAPP-LISTES : l'entree « Ecrire sur WhatsApp » d'un menu de ligne
+// ---------------------------------------------------------------------------
+
+/// Vrai quand l'entree « Ecrire sur WhatsApp » se propose dans un menu de
+/// ligne : la personne a l'une des capacites que le serveur exige pour lire
+/// le numero (`eleves.voir_contact` ou `inscriptions.contacter`, la garde de
+/// `whatsapp_fiche_direction`), et l'appareil est en ligne. Une capacite, jamais
+/// un role. A lire dans un `build` (elle suit capacites et reseau).
+bool whatsappDansLesListes(WidgetRef ref) {
+  final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+  final CapacitesDirection caps =
+      ref.watch(capacitesDirectionProvider).value ?? CapacitesDirection.aucune;
+  return !horsLigne &&
+      caps.aUneDe(const <CapaciteDirection>[
+        CapaciteDirection.elevesVoirContact,
+        CapaciteDirection.inscriptionsContacter,
+      ]);
+}
+
+/// L'entree « Ecrire sur WhatsApp » d'un menu de ligne. Elle se place apres
+/// les autres entrees et avant les entrees destructives (DECISION-LISTES,
+/// mesure 5 : les destructives en dernier et separees).
+EntreeAction entreeEcrireWhatsapp(VoidCallback onChoix) => EntreeAction(
+  libelle: t.whatsapp.ecrire,
+  icone: AppIcons.discussion,
+  onChoix: onChoix,
+);
+
+/// Les cibles dont le numero est en cours de lecture : un second toucher
+/// pendant la lecture ne relit pas.
+final Set<CibleWhatsapp> _lecturesEnCours = <CibleWhatsapp>{};
+
+/// Lit le numero de [cible] **au toucher** (`whatsapp_fiche_direction`, lecture
+/// tracee cote serveur ; rien n'est lu a l'affichage de la liste), puis ouvre
+/// la conversation par l'ouvreur unique, sans texte. Rien n'est ecrit sur
+/// l'objet. Chaque issue sans conversation a sa phrase dans l'avis du haut :
+/// hors ligne, aucun numero (et ou le demander), refus du serveur, lecture
+/// impossible.
+Future<void> ecrireSurWhatsapp(WidgetRef ref, CibleWhatsapp cible) async {
+  final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
+  final r = t.whatsapp;
+  if (ref.read(horsLigneProvider).value ?? false) {
+    avis.echec(t.commun.etats.horsLigne.titre);
+    return;
+  }
+  final PortWhatsappDirection? port = ref.read(portWhatsappDirectionProvider);
+  if (port == null) {
+    avis.echec(t.commun.etats.branchementServeur);
+    return;
+  }
+  if (!_lecturesEnCours.add(cible)) return;
+  try {
+    final FicheWhatsapp fiche = await port.lire(cible);
+    if (fiche.masque) {
+      avis.echec(r.refus);
+      return;
+    }
+    final String? numero = fiche.numero;
+    if (numero == null) {
+      final RaisonWhatsapp? raison = fiche.raison;
+      avis.echec(
+        raison == null
+            ? r.absentDossier
+            : '${r.absent} ${phraseRaisonWhatsapp(raison)}',
+      );
+      return;
+    }
+    await ref.read(ouvreurWhatsappProvider)(numero);
+  } on PostgrestException catch (e) {
+    avis.echec(e.code == '42501' ? r.refus : r.lectureEchec);
+  } on Object {
+    avis.echec(r.lectureEchec);
+  } finally {
+    _lecturesEnCours.remove(cible);
   }
 }

@@ -70,6 +70,8 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../admin_candidature/blocs_candidature.dart'
+    show ecrireSurWhatsappCandidat;
 import '../admin_candidature/entretiens_du_jour.dart';
 import 'adresse_candidatures.dart';
 import 'entretiens_premier.dart';
@@ -873,6 +875,9 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
         capacites: capsMenu,
         onOuvrir: ouvrir == null ? null : () => ouvrir(l),
         onGeste: (GesteCandidature g) => unawaited(_gesteDeLigne(l, g, caps)),
+        onWhatsapp: !horsLigne && caps.peutVoirContact
+            ? () => unawaited(ecrireSurWhatsappCandidat(ref, l.id))
+            : null,
       ),
     );
 
