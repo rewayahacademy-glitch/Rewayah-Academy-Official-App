@@ -40,6 +40,7 @@ import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
+import '../../core/widgets/pressable.dart';
 import '../admin_personnes/dossier/feuille_confirmation.dart';
 import '../inscription/etapes/champ_whatsapp.dart';
 
@@ -601,19 +602,33 @@ class _EtatFeuille extends ConsumerState<FeuilleModelesWhatsapp> {
         Ecart.vMd,
         if (possibles.isEmpty) Text(m.vide, style: textes.bodyMedium),
         for (final ModeleWhatsapp x in l.modeles)
-          ListTile(
+          Pressable(
             key: FeuilleModelesWhatsapp.cleModele(x.code),
-            contentPadding: EdgeInsets.zero,
-            enabled: x.possible,
-            selected: x.possible && x.code == code,
-            title: Text(nomModeleWhatsapp(x.code)),
-            subtitle: x.possible ? null : Text(raisonModeleWhatsapp(x.raison)),
-            onTap: x.possible
+            selectionne: x.possible && x.code == code,
+            onPress: x.possible
                 ? () => setState(() {
                     _choisi = x.code;
                     _ouvert = null;
                   })
                 : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    nomModeleWhatsapp(x.code),
+                    style: x.possible && x.code == code
+                        ? textes.titleSmall
+                        : x.possible
+                        ? textes.bodyLarge
+                        : muet.copyWith(fontSize: textes.bodyLarge?.fontSize),
+                  ),
+                  if (!x.possible)
+                    Text(raisonModeleWhatsapp(x.raison), style: muet),
+                ],
+              ),
+            ),
           ),
         if (choisi != null) ...<Widget>[
           Ecart.vMd,
