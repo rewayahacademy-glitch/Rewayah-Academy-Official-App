@@ -302,15 +302,21 @@ void main() {
           expect(pied.dx, closeTo(m.pied.dx, 1));
           expect(pied.dy, closeTo(m.pied.dy, 1));
           expect(scene.regie.th.largeurPraxis, closeTo(m.largeur, 1));
-          expect(pied.dy, lessThan(m.logo.top));
-          // ECRAN-CHARGEMENT-1216 (directeur, 16/12/2026 : « rien ne doit
-          // etre sur le logo ») : la boite du dessin de Praxis, mains et
-          // pieds compris, ne touche pas le logo.
+          // ECRAN-CHARGEMENT-LOGO (directeur, 16/12/2026 : « j'ai bien dit
+          // RIEN SUR LE LOGO ») : le logo seul en haut, Praxis dessous ; la
+          // boite de son dessin, lumiere, mains et pieds compris, 64 points
+          // au moins sous le logo ; ses mots restent sous le logo.
+          expect(pied.dy, greaterThan(dessin.bottom));
           final Rect praxis = Rect.fromPoints(
             scene.regie.th.versEcran(const Offset(-14, -13)),
             scene.regie.th.versEcran(const Offset(214, 210)),
           );
           expect(praxis.overlaps(dessin), isFalse);
+          expect(praxis.top - dessin.bottom, greaterThanOrEqualTo(64 - 1));
+          expect(scene.regie.th.plafondMots, closeTo(m.logo.bottom + 16, 1));
+          // Aucune etincelle ne monte vers le logo.
+          scene.regie.th.etincelle();
+          expect(scene.regie.th.etincelles, isEmpty);
           // Rien ne va vers la porte invisible (16/12/2026) : ni la lumiere,
           // ni les etincelles, ni les mots (Theatre.sansPorte).
           expect(scene.regie.th.sansPorte, isTrue);
@@ -503,7 +509,12 @@ void main() {
         ),
       );
       expect(bouton.top - titre.bottom, closeTo(16, 0.5));
-      expect(360 - bouton.bottom, closeTo(zone == 0 ? 24 : 42, 0.5));
+      // ECRAN-CHARGEMENT-LOGO : le pied est dans le bloc centre, jamais
+      // dans la zone sure.
+      expect(
+        360 - bouton.bottom,
+        greaterThanOrEqualTo((zone == 0 ? 24 : 42) - 0.5),
+      );
       final Rect zonePied = tester.getRect(find.byType(PiedScenePraxis));
       final Theatre th = tester
           .state<ScenePleinePraxisState>(find.byType(ScenePleinePraxis))

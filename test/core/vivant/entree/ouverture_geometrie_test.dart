@@ -13,57 +13,48 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/vivant/entree/scene_pleine.dart';
 
 /// Le calcul de `geo()` et `placer()` dans `web/index.html`, transcrit
-/// ([reserve] : la hauteur gardee pour le pied, 64 d'ordinaire ; [rtl] : en
-/// arabe, le logo range a cote se met a droite).
+/// ([reserve] : la hauteur gardee pour le pied, 64 d'ordinaire).
 ({
   Offset pied,
   Rect logo,
   double largeur,
   double cielHaut,
   double cielBas,
-  double? piedHaut,
+  double piedHaut,
 })
-_page(double w, double h, {double reserve = 64, bool rtl = false}) {
-  const double sl = 716, sh = 707, ecart = 16, ecartPraxis = 32;
-  const double ecartPied = 24;
-  double lw0, top, tP, yP;
+_page(double w, double h, {double reserve = 64}) {
+  const double sl = 716, sh = 707;
+  const double ecartLogoPraxis = 64, ecartPied = 24, marge = 24;
+  const double boiteHaut = 1.12, boiteBas = 0.02;
+  double lw0, top, tP;
   if (w >= 840) {
     lw0 = h * 0.33;
     top = h * 0.06;
     tP = h * 0.25;
-    yP = h * 0.72;
   } else {
     lw0 = math.min(w * 0.52, h * 0.25);
     top = math.max(64, h * 0.115);
     tP = math.min(w * 0.50, h * 0.235);
-    yP = math.min(h * 0.735, h - 232);
   }
   final double lh = math.max(
     56,
     math.min(math.min(w * 0.55, 256) * 489 / 680, h * 0.18),
   );
   final double ll = lh * 680 / 489;
-  double lx = w / 2 - ll / 2;
-  final double lb = h - reserve - ecart;
-  final double plancher = top + sh * (lw0 / sl) + h * 0.06;
-  double sol = lb - lh - ecart;
-  double ly = lb - lh;
-  double? piedHaut;
-  final double bloc = tP * 1.095 + ecartPraxis + lh + ecartPied + reserve;
-  final double solCentre = math.max((h - bloc) / 2 + tP * 1.095, plancher);
-  if (solCentre + ecartPraxis + lh + ecartPied + reserve <= h) {
-    sol = solCentre;
-    ly = sol + ecartPraxis;
-    piedHaut = ly + lh + ecartPied;
-  } else if (sol < plancher) {
-    final double cx = w / 2 + (rtl ? 1 : -1) * (tP * 0.57 + ecart + ll / 2);
-    if (cx - ll / 2 >= ecart && cx + ll / 2 <= w - ecart) {
-      lx = cx - ll / 2;
-      sol = lb;
-    }
+  final double lx = w / 2 - ll / 2;
+  double ecart = ecartLogoPraxis;
+  double fixe = lh + ecart + ecartPied + reserve;
+  double libre = h - 2 * marge - fixe;
+  if (libre < 0) libre = h - fixe;
+  if (libre < 0) {
+    ecart = math.max(0, ecart + libre);
+    fixe = lh + ecart + ecartPied + reserve;
   }
-  yP = math.min(math.max(math.min(yP, sol), plancher), sol);
-  tP = math.min(tP, (yP - 8) / 1.095);
+  tP = math.max(0, math.min(tP, libre / (boiteHaut + boiteBas)));
+  final double bloc = fixe + tP * (boiteHaut + boiteBas);
+  final double ly = math.max(0, (h - bloc) / 2);
+  final double yP = ly + lh + ecart + tP * boiteHaut;
+  final double piedHaut = yP + tP * boiteBas + ecartPied;
   final double bas = top + sh * (lw0 / sl) - h * 0.032;
   final double z = math.min(14, math.max(6, tP / (lw0 * 0.122)));
   final double hz = (bas - yP / z) / (1 - 1 / z), grand = yP - hz;
@@ -77,37 +68,47 @@ _page(double w, double h, {double reserve = 64, bool rtl = false}) {
   );
 }
 
+/// La boite du SVG de Praxis dans la page (`placer()` : viewBox -14 -13 228
+/// 223, pieds en (100, 206), u = largeur / 200), lumiere comprise.
+Rect _boiteSvg(Offset pied, double largeur) {
+  final double u = largeur / 200;
+  return Rect.fromLTWH(
+    pied.dx + (-14 - 100) * u,
+    pied.dy + (-13 - 206) * u,
+    228 * u,
+    223 * u,
+  );
+}
+
 void main() {
   test('la page porte le calcul transcrit ici', () {
     final String page = File('web/index.html').readAsStringSync();
     for (final String ligne in <String>[
-      'lw0 = h * 0.33; top = h * 0.06; tP = h * 0.25; yP = h * 0.72;',
+      'lw0 = h * 0.33; top = h * 0.06; tP = h * 0.25;',
       'lw0 = Math.min(w * 0.52, h * 0.25); top = Math.max(64, h * 0.115);',
-      'tP = Math.min(w * 0.50, h * 0.235); yP = Math.min(h * 0.735, h - 232);',
+      'tP = Math.min(w * 0.50, h * 0.235);',
       'var bas = top + SH * (lw0 / SL) - h * 0.032;',
       'var Z = Math.min(14, Math.max(6, tP / (lw0 * 0.122)));',
       'var hz = (bas - yP / Z) / (1 - 1 / Z), H = yP - hz;',
       'if (w >= 840) {',
-      'var SL = 716, SH = 707, RESERVE = 64, ECART = 16;',
-      'var ECART_PRAXIS = 32, ECART_PIED = 24;',
-      'var ly = lb - lh, piedHaut = null;',
-      'var bloc = tP * 1.095 + ECART_PRAXIS + lh + ECART_PIED + reserve;',
-      'var solCentre = Math.max((h - bloc) / 2 + tP * 1.095, plancher);',
-      'if (solCentre + ECART_PRAXIS + lh + ECART_PIED + reserve <= h) {',
-      'sol = solCentre; ly = sol + ECART_PRAXIS; piedHaut = ly + lh + ECART_PIED;',
-      '} else if (sol < plancher) {',
+      'var SL = 716, SH = 707, RESERVE = 64;',
+      'var ECART_LOGO_PRAXIS = 64, ECART_PIED = 24, MARGE = 24;',
+      'var BOITE_HAUT = 1.12, BOITE_BAS = 0.02;',
+      'var ecart = ECART_LOGO_PRAXIS;',
+      'var fixe = lh + ecart + ECART_PIED + reserve;',
+      'var libre = h - 2 * MARGE - fixe;',
+      'if (libre < 0) libre = h - fixe;',
+      'if (libre < 0) { ecart = Math.max(0, ecart + libre); fixe = lh + ecart + ECART_PIED + reserve; }',
+      'tP = Math.max(0, Math.min(tP, libre / (BOITE_HAUT + BOITE_BAS)));',
+      'var bloc = fixe + tP * (BOITE_HAUT + BOITE_BAS);',
+      'var ly = Math.max(0, (h - bloc) / 2);',
+      'var yP = ly + lh + ecart + tP * BOITE_HAUT;',
+      'var piedHaut = yP + tP * BOITE_BAS + ECART_PIED;',
       "'translateY(' + (g.piedHaut + pied.offsetHeight - (h - bord)).toFixed(2) + 'px)';",
       'var lh = Math.max(56, Math.min(Math.min(w * 0.55, 256) * 489 / 680, h * 0.18));',
       'var ll = lh * 680 / 489, lx = w / 2 - ll / 2;',
-      'var lb = h - reserve - ECART;',
-      'var plancher = top + SH * (lw0 / SL) + h * 0.06;',
-      'var sol = lb - lh - ECART;',
-      'var cx = w / 2 + (rtl ? 1 : -1) * (tP * 0.57 + ECART + ll / 2);',
-      'if (cx - ll / 2 >= ECART && cx + ll / 2 <= w - ECART) { lx = cx - ll / 2; sol = lb; }',
-      'yP = Math.min(Math.max(Math.min(yP, sol), plancher), sol);',
-      'tP = Math.min(tP, (yP - 8) / 1.095);',
       'var reserve = Math.max(RESERVE, pied.offsetHeight + bord);',
-      "var g = geo(w, h, reserve, etat.langue === 'ar');",
+      'var g = geo(w, h, reserve);',
       'var y0 = g.hz - 0.9 * g.H, y1 = g.hz + 1.5 * g.H, d = y1 - y0;',
       "logo.style.left = g.lx.toFixed(2) + 'px';",
       "logo.style.top = g.ly.toFixed(2) + 'px';",
@@ -115,117 +116,128 @@ void main() {
     ]) {
       expect(page.contains(ligne), isTrue, reason: ligne);
     }
+    // Plus rien de l'ordre d'avant (Praxis pose sur le logo).
+    expect(page, isNot(contains('ECART_PRAXIS = 32')));
+    expect(page, isNot(contains('solCentre')));
   });
 
-  for (final Size taille in const <Size>[
-    Size(320, 568),
-    Size(390, 844),
-    Size(412, 915),
-    Size(839, 1000),
-    Size(840, 700),
-    Size(915, 412),
-    Size(1280, 600),
-    Size(1280, 800),
-    Size(1440, 900),
-    Size(2560, 1440),
+  // ECRAN-CHARGEMENT-LOGO (directeur, 16/12/2026 : « j'ai bien dit RIEN SUR
+  // LE LOGO ») : le logo seul en haut du bloc, Praxis et sa lumiere
+  // entierement dessous, 64 points au moins, la barre 24 points sous Praxis ;
+  // la page et Flutter au meme endroit ; le logo garde sa taille.
+  for (final (Size taille, double reserve) cas in const <(Size, double)>[
+    (Size(320, 568), 64),
+    (Size(360, 640), 64),
+    (Size(390, 844), 64),
+    (Size(412, 915), 64),
+    (Size(839, 1000), 64),
+    (Size(840, 700), 64),
+    (Size(915, 412), 64),
+    (Size(1024, 600), 64),
+    (Size(1280, 600), 64),
+    (Size(1280, 800), 64),
+    (Size(1440, 900), 64),
+    (Size(2560, 1440), 64),
+    // Le pied qui grandit : attente longue, echec, texte agrandi.
+    (Size(915, 412), 200),
+    (Size(740, 360), 220),
+    (Size(740, 360), 280),
+    (Size(1280, 600), 240),
+    (Size(412, 915), 260),
+    (Size(320, 568), 300),
+    (Size(360, 640), 160),
   ]) {
-    test('meme place que la scene Flutter : $taille', () {
-      final ({
-        Offset pied,
-        Rect logo,
-        double largeur,
-        double cielHaut,
-        double cielBas,
-      })
-      f = mesuresOuverture(taille);
-      final ({
-        Offset pied,
-        Rect logo,
-        double largeur,
-        double cielHaut,
-        double cielBas,
-        double? piedHaut,
-      })
-      p = _page(taille.width, taille.height);
-      expect(p.pied.dx, closeTo(f.pied.dx, 0.5));
-      expect(p.pied.dy, closeTo(f.pied.dy, 0.5));
-      expect(p.largeur, closeTo(f.largeur, 0.5));
-      expect(p.cielHaut, closeTo(f.cielHaut, 0.5));
-      expect(p.cielBas, closeTo(f.cielBas, 0.5));
-      expect(p.logo.left, closeTo(f.logo.left, 0.5));
-      expect(p.logo.top, closeTo(f.logo.top, 0.5));
-      expect(p.logo.width, closeTo(f.logo.width, 0.5));
-      expect(p.logo.height, closeTo(f.logo.height, 0.5));
-      // Praxis au-dessus du logo, le logo au-dessus du pied.
-      expect(f.pied.dy, lessThanOrEqualTo(f.logo.top - 16 + 0.01));
-      final double? piedHaut = piedHautOuverture(taille, 64);
-      expect(p.piedHaut, piedHaut == null ? isNull : closeTo(piedHaut, 0.5));
-      if (piedHaut == null) {
-        // Fenetre basse : la disposition d'avant, le pied en bas.
-        expect(f.logo.bottom, closeTo(taille.height - 64 - 16, 0.01));
-      } else {
-        // ECRAN-CHARGEMENT-1216 : rien ne touche le logo (32 points sous
-        // les pieds de Praxis, 24 au-dessus du pied), et le bloc est centre
-        // (autant de place au-dessus qu'en dessous), sauf si le plancher de
-        // Praxis le fait descendre.
-        expect(f.logo.top - f.pied.dy, closeTo(32, 0.01));
-        expect(piedHaut - f.logo.bottom, closeTo(24, 0.01));
-        final double haut = f.pied.dy - 1.095 * f.largeur;
-        final double bas = taille.height - (piedHaut + 64);
-        expect(haut, greaterThan(0));
-        if (f.pied.dy > plancherOuverture(taille) + 0.01) {
-          expect(haut, closeTo(bas, 0.5));
-        } else {
-          // Le plancher fait descendre le bloc, qui tient encore dans
-          // l'ecran.
-          expect(haut, greaterThanOrEqualTo(bas - 0.01));
-          expect(bas, greaterThanOrEqualTo(-0.01));
+    final Size taille = cas.$1;
+    final double reserve = cas.$2;
+    test(
+      'rien sur le logo, meme place que Flutter : $taille, pied $reserve',
+      () {
+        for (final bool rtl in <bool>[false, true]) {
+          final ({
+            Offset pied,
+            Rect logo,
+            double largeur,
+            double cielHaut,
+            double cielBas,
+          })
+          f = mesuresOuverture(taille, reserve: reserve, rtl: rtl);
+          final ({
+            Offset pied,
+            Rect logo,
+            double largeur,
+            double cielHaut,
+            double cielBas,
+            double piedHaut,
+          })
+          p = _page(taille.width, taille.height, reserve: reserve);
+          expect(p.pied.dx, closeTo(f.pied.dx, 0.5));
+          expect(p.pied.dy, closeTo(f.pied.dy, 0.5));
+          expect(p.largeur, closeTo(f.largeur, 0.5));
+          expect(p.cielHaut, closeTo(f.cielHaut, 0.5));
+          expect(p.cielBas, closeTo(f.cielBas, 0.5));
+          expect(p.logo.left, closeTo(f.logo.left, 0.5));
+          expect(p.logo.top, closeTo(f.logo.top, 0.5));
+          expect(p.logo.width, closeTo(f.logo.width, 0.5));
+          expect(p.logo.height, closeTo(f.logo.height, 0.5));
+          final double? piedHaut = piedHautOuverture(taille, reserve, rtl: rtl);
+          expect(piedHaut, isNotNull);
+          expect(p.piedHaut, closeTo(piedHaut!, 0.5));
+          // Le logo garde sa taille d'avant, centre.
+          final double lh = math.max(
+            56,
+            math.min(
+              math.min(taille.width * 0.55, 256) * 489 / 680,
+              taille.height * 0.18,
+            ),
+          );
+          expect(f.logo.height, closeTo(lh, 0.01));
+          expect(f.logo.center.dx, closeTo(taille.width / 2, 0.01));
+          expect(f.logo.top, greaterThanOrEqualTo(-0.01));
+          // Praxis et sa lumiere (la boite du SVG, et celle de son souffle)
+          // entierement sous le logo, 64 points au moins. Seule exception :
+          // fenetre tres basse et long pied, ou Praxis n'a plus de place
+          // (largeur 0, rien sous le logo).
+          final Rect svg = _boiteSvg(f.pied, f.largeur);
+          expect(svg.top, greaterThanOrEqualTo(f.logo.bottom - 0.01));
+          if (f.largeur > 0) {
+            expect(svg.top - f.logo.bottom, greaterThanOrEqualTo(64 - 0.01));
+            expect(
+              f.pied.dy - 1.12 * f.largeur - f.logo.bottom,
+              closeTo(64, 0.01),
+            );
+          }
+          // La barre 24 points sous Praxis ; le pied dans l'ecran.
+          expect(piedHaut - svg.bottom, closeTo(24, 0.01));
+          if (lh + 24 + reserve <= taille.height) {
+            expect(piedHaut + reserve, lessThanOrEqualTo(taille.height + 0.01));
+          } else {
+            // Le pied seul depasse l'ecran (740 x 360, pied de 280) : le logo
+            // en haut, le pied mange son bord ; rien ne chevauche le logo.
+            expect(f.logo.top, closeTo(0, 0.01));
+            expect(piedHaut, greaterThanOrEqualTo(f.logo.bottom));
+          }
+          // Bloc centre quand il tient avec ses marges.
+          final double haut = f.logo.top;
+          final double bas = taille.height - (piedHaut + reserve);
+          if (haut > 24 + 0.01) expect(haut, closeTo(bas, 0.5));
         }
-      }
-    });
+      },
+    );
   }
 
-  // Revue du 04/12/2026 : la page et Flutter font le meme calcul aussi
-  // quand le pied grandit (attente longue, echec, texte agrandi) et en
-  // arabe : le logo se range du meme cote, a la meme place.
-  for (final (Size taille, double reserve, bool rtl) cas
-      in const <(Size, double, bool)>[
-        (Size(915, 412), 200, false),
-        (Size(915, 412), 200, true),
-        (Size(740, 360), 220, false),
-        (Size(740, 360), 280, true),
-        (Size(1280, 600), 240, false),
-        (Size(412, 915), 260, true),
-        (Size(320, 568), 300, false),
-      ]) {
-    test('pied de ${cas.$2} : meme place, ${cas.$1} rtl ${cas.$3}', () {
-      final ({
-        Offset pied,
-        Rect logo,
-        double largeur,
-        double cielHaut,
-        double cielBas,
-      })
-      f = mesuresOuverture(cas.$1, reserve: cas.$2, rtl: cas.$3);
-      final ({
-        Offset pied,
-        Rect logo,
-        double largeur,
-        double cielHaut,
-        double cielBas,
-        double? piedHaut,
-      })
-      p = _page(cas.$1.width, cas.$1.height, reserve: cas.$2, rtl: cas.$3);
-      expect(p.pied.dy, closeTo(f.pied.dy, 0.5));
-      expect(p.largeur, closeTo(f.largeur, 0.5));
-      expect(p.cielHaut, closeTo(f.cielHaut, 0.5));
-      expect(p.logo.left, closeTo(f.logo.left, 0.5));
-      expect(p.logo.top, closeTo(f.logo.top, 0.5));
-      // Les pieds de Praxis ne descendent jamais dans le pied (texte,
-      // relance) : 16 points au-dessus au moins.
-      expect(f.pied.dy, lessThanOrEqualTo(cas.$1.height - cas.$2 - 16 + 0.01));
-    });
-  }
+  // Le logo ne rapetisse jamais pour Praxis : a 360 x 640, Praxis garde sa
+  // taille d'aujourd'hui.
+  test('360 x 640 : Praxis garde sa taille, le logo aussi', () {
+    final ({
+      Offset pied,
+      Rect logo,
+      double largeur,
+      double cielHaut,
+      double cielBas,
+    })
+    f = mesuresOuverture(const Size(360, 640));
+    expect(f.largeur, closeTo(math.min(360 * 0.50, 640 * 0.235), 0.01));
+  });
 
   // Reprise du pilote (04/12/2026) : le pied a max(24, zone sure + 8) du
   // bord, des deux cotes ; la page mesure la zone et la donne a Flutter.
