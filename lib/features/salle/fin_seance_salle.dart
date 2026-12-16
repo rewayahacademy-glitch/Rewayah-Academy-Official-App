@@ -20,8 +20,8 @@
 //   * cinq minutes avant l'heure de la coupure (fin prevue + depassement
 //     autorise, `grace_after_end_minutes`), l'enseignant lit « La salle ferme
 //     dans 5 minutes » ;
-//   * pendant la derniere minute, chacun voit le compte a rebours, l'enseignant
-//     en grand ;
+//   * pendant la derniere minute, chacun voit le compte a rebours, dans la
+//     barre du haut, a la place du temps (SALLE-DECOMPTE-BARRE, 16/12/2026) ;
 //   * a l'heure de la coupure, le serveur ferme la salle (`deleteRoom`) :
 //     l'ecran « Seance terminee » de D-018 prend la main, et l'enseignant
 //     passe a son ecran de fin.
@@ -34,29 +34,20 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
-import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/i18n/strings.g.dart';
-import '../../core/icons/app_icons.dart';
 import '../../core/observabilite/journal_dev.dart';
-import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../core/tc_horloge/chrono_seance.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_gabarit.dart';
-import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
-import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/video/video_session_provider.dart' show AccesSalle;
-import '../../core/widgets/bandeau_attention.dart';
-import '../../core/widgets/cadre_visage.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/status_pill.dart';
 import '../inscription/questionnaire/memoire_appareil.dart';
-import '../salle_seance/annonce_geste.dart' show entreeParLeHaut;
 import '../salle_seance/chrono_salle.dart'
     show
         heureConfirmeeProvider,
@@ -64,7 +55,6 @@ import '../salle_seance/chrono_salle.dart'
         horlogeChronoProvider,
         sortieLocalePermiseProvider;
 import '../salle_seance/depuis_salle.dart';
-import '../salle_seance/zone_protegee.dart';
 import 'pilote_fin_seance.dart';
 
 /// Ou en est la fin de la seance, vue de la salle.
@@ -381,8 +371,11 @@ class MemoireClochesAppareil implements MemoireCloches {
 final Provider<MemoireCloches> memoireClochesProvider =
     Provider<MemoireCloches>((Ref _) => MemoireClochesAppareil());
 
-/// La salle ([child]) et, par-dessus, en tete, ce que la fin de la seance dit
-/// a chacun. Ne recoit aucun toucher : rien n'y est a toucher.
+/// La salle ([child]) et la fin de la seance : la couche tient le pilote (la
+/// cloche, la sortie locale) et le donne a la barre du haut
+/// ([PorteeFinSeance]), qui dit seule la fin ([DecompteFinSeance]).
+/// SALLE-DECOMPTE-BARRE (directeur, 16/12/2026) : rien n'est pose sur la
+/// salle.
 class CoucheFinSeance extends ConsumerStatefulWidget {
   /// Cree la couche.
   const CoucheFinSeance({
@@ -404,8 +397,8 @@ class CoucheFinSeance extends ConsumerStatefulWidget {
   final FinDeSalle? fin;
 
   /// Vrai chez celui qui conduit la seance (capacite `can_moderate`, jamais
-  /// le role) : l'avertissement des cinq minutes, et le compte a rebours en
-  /// grand.
+  /// le role) : l'avertissement des cinq minutes, et ce qui suit le compte a
+  /// rebours (son ecran de fin), lu par le lecteur d'ecran.
   final bool enseignant;
 
   /// Appele une fois, [margeCoupureLocale] apres l'heure de la coupure, si la
@@ -441,7 +434,7 @@ class CoucheFinSeance extends ConsumerStatefulWidget {
   /// La cle du compte a rebours.
   static const Key cleCompte = ValueKey<String>('fin-seance-compte');
 
-  /// La cle du compte a rebours en grand (enseignant).
+  /// La cle du compte a rebours de celui qui conduit la seance.
   static const Key cleCompteFort = ValueKey<String>('fin-seance-compte-fort');
 
   /// La cle du lien « Entendre la cloche » (son refuse).
@@ -463,98 +456,6 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
   PiloteFinSeance? _propre;
   late PiloteFinSeance _pilote;
 
-  /// FERMETURE-15 (D) : l'en-tete et le chrono de la salle se declarent ici ;
-  /// le bandeau se pose sous leur bas ([_basZones]), jamais dessus.
-  final RegistreZonesProtegees _zones = RegistreZonesProtegees();
-  double? _basZones;
-  bool _mesureDemandee = false;
-
-  /// Relit le bas de l'en-tete et du chrono apres la mise en page.
-  void _demanderMesure() {
-    if (_mesureDemandee) return;
-    _mesureDemandee = true;
-    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
-      _mesureDemandee = false;
-      if (!mounted) return;
-      final RenderObject? repere = context.findRenderObject();
-      if (repere is! RenderBox) return;
-      double? bas = _zones.basDesZones(repere);
-      // Arbitrage du 04/12, 04:35 (point 2) : au telephone, la phrase de la
-      // fin ne recouvre aucun visage. Arbitrage de 05:20 (b) : elle se loge
-      // dans la place reservee sous l'en-tete ([ReserveFinSeance]), au-dessus
-      // des visages et du contenu ; sans cette place (salle sans en-tete),
-      // elle se pose sous les visages du haut de la salle, comme avant.
-      if (_telephone && !_zones.aUneReserve) {
-        final double? tuiles = _basDesVisages(repere);
-        if (tuiles != null && (bas == null || tuiles > bas)) bas = tuiles;
-      }
-      // Revue adverse finale du 04/12 (point 5) : sur tablette et
-      // ordinateur, le bandeau se loge dans sa place reservee au-dessus du
-      // contenu (sous l'en-tete, ou en tete de la colonne du contenu de la
-      // vraie salle), jamais sur la lecon. Second passage (point 3) : au
-      // telephone aussi. Les visages de la vraie salle sont des zones
-      // protegees : sous leur bas, le bandeau tombait sur la barre des
-      // commandes de l'eleve (capture reelle_cloche_412).
-      if (_zones.aUneReserve) {
-        bas = _zones.hautDeLaReserve(repere) ?? bas;
-      }
-      if (bas != _basZones) setState(() => _basZones = bas);
-      _majReserve();
-    });
-  }
-
-  /// Le bandeau de fin, mesure pour la place qu'il reserve au telephone.
-  final GlobalKey _cleBandeau = GlobalKey();
-
-  /// Vrai quand un bandeau est a montrer.
-  bool _bandeauVisible = false;
-
-  /// Arbitrage du pilote du 04/12, 05:20 (b) : au telephone, la place sous
-  /// l'en-tete vaut la hauteur du bandeau et ses deux marges tant qu'il est
-  /// visible, 0 sinon. Revue adverse finale du 04/12 (point 5) : sur
-  /// tablette et ordinateur de meme, la carte du compte a rebours ne couvre
-  /// plus le contenu de la lecon.
-  void _majReserve() {
-    double voulu = 0;
-    if (_bandeauVisible && _zones.aUneReserve) {
-      final RenderObject? boite = _cleBandeau.currentContext
-          ?.findRenderObject();
-      voulu = boite is RenderBox && boite.hasSize && boite.size.height > 0
-          ? boite.size.height + 2 * AppSpacing.sm
-          : _zones.reserve.value;
-    }
-    if (_zones.reserve.value != voulu) _zones.reserve.value = voulu;
-  }
-
-  /// Le bas le plus bas des cadres de visage ([CadreVisage]) poses dans la
-  /// moitie haute de la salle, dans le repere de [repere] ; null sans cadre.
-  double? _basDesVisages(RenderBox repere) {
-    double? bas;
-    void visiter(Element e) {
-      if (e.widget is CadreVisage) {
-        final RenderObject? objet = e.renderObject;
-        if (objet is RenderBox &&
-            objet.attached &&
-            objet.hasSize &&
-            !objet.size.isEmpty) {
-          final Offset haut = objet.localToGlobal(
-            Offset.zero,
-            ancestor: repere,
-          );
-          if (haut.dy <= repere.size.height / 2) {
-            final double fin = haut.dy + objet.size.height;
-            if (bas == null || fin > bas!) bas = fin;
-          }
-        }
-        return;
-      }
-      e.visitChildElements(visiter);
-    }
-
-    context.visitChildElements(visiter);
-    return bas;
-  }
-
   PiloteFinSeance _creerPropre() => _propre = PiloteFinSeance(
     seanceId: widget.seanceId,
     maintenant: () => ref.read(horlogeChronoProvider)(),
@@ -567,29 +468,11 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
 
   void _apresCoupure() => widget.surCoupure?.call();
 
-  void _changement() {
-    if (!mounted) return;
-    if (SchedulerBinding.instance.schedulerPhase ==
-        SchedulerPhase.persistentCallbacks) {
-      SchedulerBinding.instance.addPostFrameCallback((Duration _) {
-        if (mounted) setState(() {});
-      });
-      return;
-    }
-    setState(() {});
-  }
-
   void _raccorder(PiloteFinSeance pilote) {
-    _pilote = pilote
-      ..addListener(_changement)
-      ..ajouterApresCoupure(_apresCoupure);
+    _pilote = pilote..ajouterApresCoupure(_apresCoupure);
   }
 
-  void _decrocher() {
-    _pilote
-      ..removeListener(_changement)
-      ..retirerApresCoupure(_apresCoupure);
-  }
+  void _decrocher() => _pilote.retirerApresCoupure(_apresCoupure);
 
   void _configurer() => _pilote.configurer(
     seanceId: widget.seanceId,
@@ -601,7 +484,6 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
   @override
   void initState() {
     super.initState();
-    _zones.surChangement = _demanderMesure;
     _raccorder(widget.pilote ?? _creerPropre());
     // Revue adverse du 04/12 (B) : l'heure du serveur qui arrive ou change
     // relance l'evaluation ; la cloche et le compte a rebours suivent alors
@@ -638,229 +520,171 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
     _decrocher();
     // Le pilote de l'appel reste : la salle reduite garde sa fin.
     _propre?.dispose();
-    _zones.reserve.dispose();
     super.dispose();
   }
 
-  /// Revue finale du 04/12 (point 5) : sous 600 points, une seule ligne
-  /// serree, le titre seul ; la video de l'enseignant reste visible.
-  bool _telephone = false;
-
-  /// Vrai quand le bandeau porte « Entendre la cloche » : il recoit alors le
-  /// toucher.
-  bool _avecAction = false;
-
-  Widget? _bandeau() {
-    final PiloteFinSeance p = _pilote;
-    final bool compact = _telephone;
-    _avecAction = false;
-    final t0 = t.salle.finSeance;
-    final DateTime? coupure = p.coupure;
-    final String? heure = coupure == null ? null : DepuisSalle.heure(coupure);
-    switch (p.affiche) {
-      case AfficheFinSeance.rien:
-        return null;
-      case AfficheFinSeance.coupure:
-        return BandeauAttention(
-          key: CoucheFinSeance.cleCoupure,
-          titre: t0.coupureTitre,
-          message: '',
-          ton: TonEtat.alerte,
-          compact: compact,
-        );
-      case AfficheFinSeance.compte:
-        final int secondes = p.secondes;
-        if (p.enseignant) {
-          return _CompteFort(
-            compact: compact,
-            key: CoucheFinSeance.cleCompteFort,
-            secondes: secondes,
-          );
-        }
-        return Semantics(
-          key: CoucheFinSeance.cleCompte,
-          container: true,
-          liveRegion: true,
-          label: t0.compteSemantique,
-          // Les secondes ne sont pas lues une a une : une seule annonce.
-          child: ExcludeSemantics(
-            child: BandeauAttention(
-              titre: LibellesGroupe.insecable(t0.compteTitre(n: secondes)),
-              message: t0.compteClasse,
-              ton: TonEtat.avertissement,
-              compact: compact,
-            ),
-          ),
-        );
-      case AfficheFinSeance.avertissement:
-        return BandeauAttention(
-          key: CoucheFinSeance.cleAvertissement,
-          titre: titreFermeDans(coupure!, p.instant),
-          message: t0.fermeDansCinq(heure: heure!),
-          ton: TonEtat.alerte,
-          compact: compact,
-        );
-      case AfficheFinSeance.finie:
-        // Point 5 : le son a ete refuse (aucun geste avant la cloche) ; un
-        // toucher sur « Entendre la cloche » la joue.
-        _avecAction = p.clocheMuette;
-        return BandeauAttention(
-          key: CoucheFinSeance.cleFinie,
-          titre: t0.finieTitre,
-          // Sans heure de coupure servie, aucune heure n'est promise.
-          message: heure == null ? '' : t0.fermeA(heure: heure),
-          ton: TonEtat.accent,
-          compact: compact,
-          action: p.clocheMuette
-              ? LienFleche(
-                  key: CoucheFinSeance.cleEntendreCloche,
-                  libelle: t0.entendreCloche,
-                  fleche: false,
-                  // Au telephone, le mot seul : la ligne reste une ligne.
-                  icone: compact ? null : AppIcons.audio,
-                  onPress: () => unawaited(_pilote.entendreCloche()),
-                )
-              : null,
-        );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    _telephone = MediaQuery.sizeOf(context).width < AppGabarit.seuilTablette;
-    _pilote.dureeCourte = _telephone;
-    final Widget? bandeau = _bandeau();
-    _bandeauVisible = bandeau != null;
-    _demanderMesure();
-    final double? basZones = _basZones;
-    return PorteeZonesProtegees(
-      registre: _zones,
-      child: Stack(
-        fit: StackFit.expand,
-        children: <Widget>[
-          widget.child,
-          PositionedDirectional(
-            // Sous l'en-tete et le chrono de la salle quand ils sont poses ;
-            // sinon (salle agrandie, sans en-tete) en haut, comme avant.
-            top: basZones == null
-                ? 0
-                : basZones + AppSpacing.sm - AppSpacing.lg,
-            start: 0,
-            end: 0,
-            // Le bandeau laisse passer le toucher vers la salle, sauf quand il
-            // porte « Entendre la cloche ».
-            child: IgnorePointer(
-              ignoring: !_avecAction,
-              child: SafeArea(
-                top: basZones == null,
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: AppPage.largeurDialogue,
-                      ),
-                      // « Reduire les animations » : le bandeau reste, le
-                      // mouvement disparait (AppMouvement.duree). Le compte a
-                      // rebours garde sa cle : les secondes changent sans
-                      // rejouer l'entree.
-                      child: SignaleTaille(
-                        key: _cleBandeau,
-                        surTaille: _demanderMesure,
-                        child: AnimatedSwitcher(
-                          duration: AppMouvement.duree(
-                            context,
-                            AppMouvement.deplacementEntree,
-                          ),
-                          reverseDuration: AppMouvement.duree(
-                            context,
-                            AppMouvement.deplacementSortie,
-                          ),
-                          transitionBuilder: entreeParLeHaut,
-                          child: bandeau ?? const SizedBox.shrink(),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+    // Revue finale du 04/12 (point 5) : au telephone, la phrase de la fin ne
+    // reste que sa duree normale, meme quand le son a ete refuse.
+    _pilote.dureeCourte =
+        MediaQuery.sizeOf(context).width < AppGabarit.seuilTablette;
+    // SALLE-DECOMPTE-BARRE (directeur, 16/12/2026 : « J'ai dit qu'il est
+    // interdit d'afficher des choses sur un document, au milieu de la
+    // page. ») : la couche ne pose plus rien sur la salle. Elle tient le
+    // pilote (la cloche, la sortie locale) et le donne a la barre du haut,
+    // qui dit seule la fin, a la place du temps ([DecompteFinSeance]).
+    return PorteeFinSeance(pilote: _pilote, child: widget.child);
   }
 }
 
-/// Le compte a rebours de l'enseignant : en grand, en tete de la salle, la
-/// valeur d'abord (« 0:42 »), puis ce qui va se passer.
+/// SALLE-DECOMPTE-BARRE (directeur, 16/12/2026 : « Le decompte s'affiche a
+/// la place du compteur principal qui ne sert plus a rien lorsque la seance
+/// est terminee. ») : la fin de la seance, dite dans la barre du haut, sur
+/// UNE ligne, a la place de l'anneau et du temps : le point de son ton, la
+/// valeur (« 0:06 », toujours de gauche a droite) et la phrase courte. Ce
+/// qui ne tient pas sur la ligne (« Ensuite, votre ecran de fin de seance
+/// s'ouvre. », l'heure de la fermeture) n'est lu que par le lecteur d'ecran,
+/// en une seule annonce (les secondes ne sont pas lues une a une).
+///
+/// Rien quand la fin n'a rien a dire ([PorteeFinSeance.afficheDe]).
+class DecompteFinSeance extends StatelessWidget {
+  /// Cree la ligne ; [surface] : celle de la barre qui la porte.
+  const DecompteFinSeance({this.surface, super.key});
 
-class _CompteFort extends StatelessWidget {
-  const _CompteFort({required this.secondes, this.compact = false, super.key});
+  /// La surface de la barre (son encre) ; par defaut la pilule de la salle.
+  final AppColorPair? surface;
 
-  final int secondes;
-
-  /// Arbitrage du 04/12, 04:35 (point 2) : sous 600 points, une seule ligne,
-  /// a la place et a la taille du bandeau compact : la valeur, puis le texte
-  /// court ; la video de l'enseignant reste visible.
-  final bool compact;
+  /// La valeur du compte a rebours : « 0:06 ».
+  static String valeurDe(int secondes) =>
+      '${secondes ~/ 60}:${(secondes % 60).toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
+    final PiloteFinSeance? p = PorteeFinSeance.de(context);
+    if (p == null) return const SizedBox.shrink();
+    final t0 = t.salle.finSeance;
+    final DateTime? coupure = p.coupure;
+    final String? heure = coupure == null ? null : DepuisSalle.heure(coupure);
+    final (
+      Key cle,
+      TonEtat ton,
+      String? valeur,
+      String phrase,
+      String lu,
+    ) = switch (p.affiche) {
+      AfficheFinSeance.rien => (
+        CoucheFinSeance.cleFinie,
+        TonEtat.neutre,
+        null,
+        '',
+        '',
+      ),
+      AfficheFinSeance.compte => (
+        p.enseignant
+            ? CoucheFinSeance.cleCompteFort
+            : CoucheFinSeance.cleCompte,
+        TonEtat.alerte,
+        valeurDe(p.secondes),
+        t0.fermeDansMoinsUneMinute,
+        p.enseignant ? LibellesFinSeance.compteFort() : t0.compteSemantique,
+      ),
+      AfficheFinSeance.avertissement => (
+        CoucheFinSeance.cleAvertissement,
+        TonEtat.alerte,
+        null,
+        coupure == null ? '' : titreFermeDans(coupure, p.instant),
+        <String>[
+          if (coupure != null) titreFermeDans(coupure, p.instant),
+          if (heure != null) t0.fermeDansCinq(heure: heure),
+        ].join(' '),
+      ),
+      AfficheFinSeance.finie => (
+        CoucheFinSeance.cleFinie,
+        TonEtat.accent,
+        null,
+        t0.finieTitre,
+        <String>[
+          t0.finieTitre,
+          // Sans heure de coupure servie, aucune heure n'est promise.
+          if (heure != null) t0.fermeA(heure: heure),
+        ].join(' '),
+      ),
+      AfficheFinSeance.coupure => (
+        CoucheFinSeance.cleCoupure,
+        TonEtat.alerte,
+        null,
+        t0.coupureTitre,
+        t0.coupureTitre,
+      ),
+    };
+    if (p.affiche == AfficheFinSeance.rien) return const SizedBox.shrink();
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    final AppColorPair paire = palette.paireDe(TonEtat.alerte);
-    final String valeur =
-        '${secondes ~/ 60}:${(secondes % 60).toString().padLeft(2, '0')}';
-    // La valeur chiffree : toujours de gauche a droite.
-    if (compact) {
-      return Semantics(
-        container: true,
-        liveRegion: true,
-        label: LibellesFinSeance.compteFort(),
-        child: ExcludeSemantics(
-          child: DecoratedBox(
-            decoration: paire.decoration(borderRadius: AppRadius.arrondiMd),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
+    final AppColorPair fond = surface ?? palette.piluleSalle;
+    final TextStyle base = fond.applyTo(
+      textes.labelMedium ?? const TextStyle(),
+    );
+    final TextStyle styleValeur = fond.applyTo(
+      (textes.titleSmall ?? const TextStyle()).copyWith(
+        fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+      ),
+    );
+    // Point 5 de la revue du 04/12 : le son a ete refuse ; un toucher sur
+    // « Entendre la cloche » la joue, au bout de la meme ligne.
+    final bool cloche = p.affiche == AfficheFinSeance.finie && p.clocheMuette;
+    return Row(
+      key: cle,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Flexible(
+          child: Semantics(
+            container: true,
+            // Une seule annonce, a l'arrivee de chaque phrase : le libelle
+            // ne change pas avec les secondes.
+            liveRegion: true,
+            label: lu,
+            child: ExcludeSemantics(
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Text(
-                      valeur,
-                      style: paire.applyTo(
-                        textes.titleLarge ?? const TextStyle(),
-                      ),
-                    ),
+                  SizedBox.square(
+                    dimension: StatusPill.diametrePastille,
+                    child: DecoratedBox(decoration: palette.pastilleDe(ton)),
                   ),
-                  Ecart.hMd,
-                  // SALLE-1E (24) : le meme texte a toutes les tailles (le
-                  // titre et la suite), seule la mise en page change.
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        TexteSansCoupure(
-                          t.salle.finSeance.compteSemantique,
-                          maxLignes: 2,
-                          style: paire.applyTo(
-                            textes.titleSmall ?? const TextStyle(),
-                          ),
-                        ),
-                        TexteSansCoupure(
-                          t.salle.finSeance.compteEnseignant,
-                          maxLignes: 2,
-                          style: paire.applyTo(
-                            textes.bodySmall ?? const TextStyle(),
-                          ),
-                        ),
-                      ],
+                  Ecart.hSm,
+                  if (valeur != null) ...<Widget>[
+                    // La valeur chiffree : toujours de gauche a droite.
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text(valeur, style: styleValeur),
+                    ),
+                    Ecart.hSm,
+                  ],
+                  // La phrase entiere ou rien (jamais coupee) : quand la
+                  // ligne ne la loge pas (ligne d'etat a cote, texte
+                  // agrandi), la valeur reste seule a l'ecran et la phrase
+                  // est lue par le lecteur d'ecran.
+                  Flexible(
+                    child: LayoutBuilder(
+                      builder: (BuildContext contexte, BoxConstraints c) {
+                        final TextPainter mesure = TextPainter(
+                          text: TextSpan(text: phrase, style: base),
+                          textDirection: Directionality.of(contexte),
+                          textScaler: MediaQuery.textScalerOf(contexte),
+                          maxLines: 1,
+                        )..layout();
+                        final bool tient = mesure.width <= c.maxWidth;
+                        mesure.dispose();
+                        return tient
+                            ? Text(
+                                phrase,
+                                style: base,
+                                maxLines: 1,
+                                softWrap: false,
+                              )
+                            : const SizedBox.shrink();
+                      },
                     ),
                   ),
                 ],
@@ -868,48 +692,17 @@ class _CompteFort extends StatelessWidget {
             ),
           ),
         ),
-      );
-    }
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      label: LibellesFinSeance.compteFort(),
-      child: ExcludeSemantics(
-        child: DecoratedBox(
-          decoration: paire.decoration(borderRadius: AppRadius.arrondiLg),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                // La valeur chiffree : toujours de gauche a droite.
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text(
-                    valeur,
-                    textAlign: TextAlign.center,
-                    style: paire.applyTo(
-                      textes.displayMedium ?? const TextStyle(),
-                    ),
-                  ),
-                ),
-                Ecart.vSm,
-                TexteSansCoupure(
-                  t.salle.finSeance.compteSemantique,
-                  textAlign: TextAlign.center,
-                  style: paire.applyTo(textes.titleMedium ?? const TextStyle()),
-                ),
-                Ecart.vXs,
-                TexteSansCoupure(
-                  t.salle.finSeance.compteEnseignant,
-                  textAlign: TextAlign.center,
-                  style: paire.applyTo(textes.bodyMedium ?? const TextStyle()),
-                ),
-              ],
-            ),
+        if (cloche) ...<Widget>[
+          Ecart.hSm,
+          LienFleche(
+            key: CoucheFinSeance.cleEntendreCloche,
+            libelle: t0.entendreCloche,
+            fleche: false,
+            encre: fond.applyTo,
+            onPress: () => unawaited(p.entendreCloche()),
           ),
-        ),
-      ),
+        ],
+      ],
     );
   }
 }

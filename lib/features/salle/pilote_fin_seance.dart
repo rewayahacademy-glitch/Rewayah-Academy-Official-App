@@ -475,3 +475,31 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     super.dispose();
   }
 }
+
+/// SALLE-DECOMPTE-BARRE (directeur, 16/12/2026 : « Pourquoi ne pas utiliser
+/// la meme barre ? ») : le pilote de la fin, donne par la couche de la salle
+/// ([CoucheFinSeance]) a la barre du haut ([DecompteFinSeance]), qui seule
+/// dit la fin. Un changement du pilote redessine qui le lit.
+class PorteeFinSeance extends InheritedNotifier<PiloteFinSeance> {
+  /// Donne [pilote] a [child].
+  const PorteeFinSeance({
+    required PiloteFinSeance pilote,
+    required super.child,
+    super.key,
+  }) : super(notifier: pilote);
+
+  /// Le pilote de la fin le plus proche, ou `null` (hors de la salle).
+  static PiloteFinSeance? de(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PorteeFinSeance>()?.notifier;
+
+  /// Ce que la fin montre a cet instant ([AfficheFinSeance.rien] hors de la
+  /// salle).
+  static AfficheFinSeance afficheDe(BuildContext context) =>
+      de(context)?.affiche ?? AfficheFinSeance.rien;
+
+  /// Vrai quand la fin a quelque chose a dire : la barre du haut reste
+  /// alors visible, meme commandes masquees (une information qui expire ne
+  /// se cache pas).
+  static bool aDire(BuildContext context) =>
+      afficheDe(context) != AfficheFinSeance.rien;
+}

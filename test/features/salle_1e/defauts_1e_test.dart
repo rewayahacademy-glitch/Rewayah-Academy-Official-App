@@ -147,8 +147,14 @@ void main() {
           seul: false,
         );
         await avancer(tester, salle, const Duration(seconds: 1));
-        expect(find.text(t.salle.finSeance.compteEnseignant), findsOneWidget);
-        expect(find.text(t.salle.finSeance.compteSemantique), findsWidgets);
+        // SALLE-DECOMPTE-BARRE (directeur, 16/12/2026) : le decompte tient
+        // sur une ligne de la barre ; la suite est dite au lecteur d'ecran.
+        Finder dit(String texte) => find.byWidgetPredicate(
+          (Widget w) =>
+              w is Semantics && (w.properties.label ?? '').contains(texte),
+        );
+        expect(dit(t.salle.finSeance.compteEnseignant), findsOneWidget);
+        expect(dit(t.salle.finSeance.compteSemantique), findsWidgets);
       });
     }
   });

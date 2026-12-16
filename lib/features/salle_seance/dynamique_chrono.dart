@@ -26,6 +26,15 @@
 //   part seule et laisse sa trace en marque ; au telephone, la ligne d'etat
 //   (mot du lien, mention permanente) descend sous la barre depliee, jamais
 //   cachee.
+// - **La fin de la seance** (SALLE-DECOMPTE-BARRE, directeur, 16/12/2026 :
+//   « Le decompte s'affiche a la place du compteur principal qui ne sert plus
+//   a rien lorsque la seance est terminee. Donc toute la barre joue le role
+//   de decompte ») : tant que la fin a quelque chose a dire
+//   ([PorteeFinSeance]), la ligne du temps cede sa place au decompte
+//   ([DecompteFinSeance]), sur une ligne, a la meme hauteur ; au telephone
+//   et a la tablette, la barre s'etire a l'horizontale sur toute la largeur
+//   utile, depuis son bord de debut ; sur ordinateur, elle garde sa place et
+//   sa taille. Rien n'est pose sur la page.
 //
 // Elle reunit ce qui existait : l'ancienne ile de la salle (`DynamiqueChrono`,
 // renommee ici), son chrono (`ChronoSalle`, qui calcule le temps et dessine la
@@ -52,6 +61,8 @@ import '../../core/widgets/ile_liquide.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/status_pill.dart';
+import '../salle/fin_seance_salle.dart' show DecompteFinSeance;
+import '../salle/pilote_fin_seance.dart' show PorteeFinSeance;
 import '../salle_enseignant/partage_support.dart' show EtatPartage;
 import 'chrono_salle.dart';
 import 'marque_chrono.dart';
@@ -60,7 +71,6 @@ import 'mention_seance.dart';
 import 'pilote_dynamique.dart' show PiloteDynamique, groupeRecitation;
 import 'temoin_micro.dart';
 import 'vue_seance.dart';
-import 'zone_protegee.dart';
 
 /// La Dynamique chrono : la barre du temps et des marques de la salle.
 class DynamiqueChrono extends StatefulWidget {
@@ -260,7 +270,25 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     });
   }
 
+  /// Mesure la place repliee apres l'image (hors fin de seance) : quand la
+  /// barre s'etire pour le decompte, elle sait si la ligne d'etat partageait
+  /// sa rangee.
+  bool _mesureDemandee = false;
+  void _mesurerApresImage() {
+    if (_mesureDemandee) return;
+    _mesureDemandee = true;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      _mesureDemandee = false;
+      if (mounted) _mesurer();
+    });
+  }
+
+  /// Vrai pendant que la barre dit la fin (etiree) : sa taille ne remplace
+  /// pas celle de la barre repliee.
+  bool _enFin = false;
+
   void _mesurer() {
+    if (_enFin) return;
     final RenderObject? r = _cleRepliee.currentContext?.findRenderObject();
     if (r is RenderBox && r.hasSize) _tailleRepliee = r.size;
     final RenderObject? l = _cleLigne.currentContext?.findRenderObject();
@@ -317,10 +345,16 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     final VueSeance vue = widget.vue;
     final AppPalette palette = AppPalette.of(context);
     final PiloteDynamique? pilote = _pilote;
-    final AlerteChrono? alerte = pilote?.alerte ?? _alerte;
-    final bool deplie = alerte != null || _deplie;
+    // SALLE-DECOMPTE-BARRE : pendant la fin de la seance, la barre ne dit
+    // qu'elle ; elle ne se deplie pas et ne passe sur rien (les alertes
+    // attendent dans le pilote).
+    final bool fin = PorteeFinSeance.aDire(context);
+    _enFin = fin;
+    final AlerteChrono? alerte = fin ? null : pilote?.alerte ?? _alerte;
+    final bool deplieAuToucher = _deplie && !fin;
+    final bool deplie = alerte != null || deplieAuToucher;
     final bool alerteSeuleEnPlace =
-        widget.enPlace && alerte != null && !_deplie;
+        widget.enPlace && alerte != null && !deplieAuToucher;
     final bool enPlace = widget.enPlace;
     // Depliee par-dessus le contenu, la capsule devient opaque et cernee
     // (la surface relevee, son filet et une ombre douce) : la page ne se lit
@@ -374,7 +408,11 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
           )
         : null;
     final Widget? ligneEtat = widget.ligne;
-    if (!avecChrono && marques.isEmpty && micro == null && alerte == null) {
+    if (!avecChrono &&
+        marques.isEmpty &&
+        micro == null &&
+        alerte == null &&
+        !fin) {
       // Rien a dire dans la barre : la ligne d'etat seule (elle ne se replie
       // jamais), sans capsule vide.
       return ligneEtat == null
@@ -408,7 +446,7 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
               marques: marques,
               // L'alerte seule ne deplie pas les marques en clair : elle
               // dit son evenement, la ligne garde ses points.
-              deplie: _deplie || (alerte != null && pilote == null),
+              deplie: deplieAuToucher || (alerte != null && pilote == null),
               onBasculer: toucher,
               libelleBasculer: deplie
                   ? t.salle.ile.replierEtat
@@ -630,6 +668,58 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
 
     final double largeur = widget.largeurMax;
 
+    // SALLE-DECOMPTE-BARRE (directeur, 16/12/2026 : « Deplie cette barre
+    // horizontalement. Ne change rien d'autre. Ajoute juste ce decompte dans
+    // la barre. ») : le decompte s'ecrit a la place de la ligne du temps,
+    // dans sa hauteur ; le chrono reste dessous, invisible (son etat et son
+    // signal sonore ne repartent pas de zero).
+    final bool telephone =
+        MediaQuery.sizeOf(context).width < AppGabarit.seuilEtendu;
+    if (!fin && !deplie && !enPlace) _mesurerApresImage();
+    double? largeurFin;
+    if (fin && !enPlace && telephone && largeur.isFinite) {
+      // Toute la largeur utile, la meme marge des deux cotes ; la ligne
+      // d'etat qui partageait la rangee la garde (elle ne descend jamais).
+      final Size? repliee = _tailleRepliee;
+      final Size? ligne = _tailleLigne;
+      final bool ligneACote =
+          ligneEtat != null &&
+          repliee != null &&
+          ligne != null &&
+          repliee.width + AppSpacing.lg + ligne.width <= largeur;
+      final double l = ligneACote
+          ? (largeur - AppSpacing.lg - ligne.width).floorToDouble()
+          : largeur;
+      largeurFin = math.max(0, l - 2 * AppSpacing.md);
+    }
+    Widget decompteALaPlace() {
+      final Widget decompte = DecompteFinSeance(surface: fond);
+      final Widget sousLeDecompte = Opacity(
+        opacity: 0,
+        child: IgnorePointer(child: ExcludeSemantics(child: contenu)),
+      );
+      final Widget pile = Stack(
+        alignment: AlignmentDirectional.centerStart,
+        children: <Widget>[
+          sousLeDecompte,
+          // Avec le chrono, la ligne du temps donne la hauteur (et, sur
+          // ordinateur, la largeur) : la barre ne grandit jamais vers le bas.
+          if (avecChrono)
+            Positioned.fill(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: decompte,
+              ),
+            )
+          else
+            decompte,
+        ],
+      );
+      return largeurFin == null
+          ? pile
+          : SizedBox(width: largeurFin, child: pile);
+    }
+
     // Telephone et tablette (et colonne trop serree) : la place reste celle
     // de la barre repliee ; la barre depliee passe un instant par-dessus le
     // haut du contenu, et la ligne d'etat descend sous elle (elle reste
@@ -649,12 +739,22 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
         constraints: BoxConstraints(maxWidth: largeur),
         child: enPlace
             ? capsule(
-                aLaPlace
+                fin
+                    ? decompteALaPlace()
+                    : aLaPlace
                     ? aLaPlaceDuTemps()
                     : deplie
                     ? depliee()
                     : contenu,
                 cle: widget.cle,
+              )
+            : fin
+            // Au telephone : la meme capsule, a sa place, etiree a
+            // l'horizontale ; l'ile liquide fait le mouvement (sa largeur
+            // seulement, depuis son bord de debut).
+            ? KeyedSubtree(
+                key: _cleRepliee,
+                child: capsule(decompteALaPlace(), cle: widget.cle),
               )
             : deplie
             ? SizedBox(
@@ -676,7 +776,7 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     double? pleine;
     if (parDessus &&
         alerte != null &&
-        !_deplie &&
+        !deplieAuToucher &&
         MediaQuery.sizeOf(context).width < AppGabarit.seuilEtendu) {
       final RenderObject? rendu = context.findRenderObject();
       if (rendu is RenderBox && rendu.hasSize && rendu.attached) {
@@ -881,28 +981,26 @@ class ZoneChrono extends StatelessWidget {
     final double l = MediaQuery.sizeOf(context).width >= AppGabarit.seuilEtendu
         ? math.min(largeur, plafondOrdinateur)
         : largeur;
-    return ZoneProtegee(
-      // FERMETURE-15 (D) : le chrono n'est jamais recouvert par la couche de
-      // fin de seance.
-      child: SizedBox(
-        key: cle,
-        width: l,
-        // DYNAMIQUE-CHRONO-2 : la barre pose elle-meme la ligne d'etat apres
-        // elle, pour la faire descendre sous elle quand elle se deplie
-        // par-dessus (la mention reste lisible).
-        child: DynamiqueChrono(
-          vue: vue,
-          largeurMax: l,
-          cle: cleBarre,
-          avecChrono: avecChrono,
-          onPause: onPause,
-          onEtatChrono: onEtatChrono,
-          microOuvert: microOuvert,
-          enPlace: enPlace,
-          ligne: avecLigneEtat && LigneEtatSalle.aDire(vue)
-              ? LigneEtatSalle(vue: vue)
-              : null,
-        ),
+    // SALLE-DECOMPTE-BARRE : la fin de la seance se dit dans cette barre,
+    // plus dans une couche posee par-dessus la salle.
+    return SizedBox(
+      key: cle,
+      width: l,
+      // DYNAMIQUE-CHRONO-2 : la barre pose elle-meme la ligne d'etat apres
+      // elle, pour la faire descendre sous elle quand elle se deplie
+      // par-dessus (la mention reste lisible).
+      child: DynamiqueChrono(
+        vue: vue,
+        largeurMax: l,
+        cle: cleBarre,
+        avecChrono: avecChrono,
+        onPause: onPause,
+        onEtatChrono: onEtatChrono,
+        microOuvert: microOuvert,
+        enPlace: enPlace,
+        ligne: avecLigneEtat && LigneEtatSalle.aDire(vue)
+            ? LigneEtatSalle(vue: vue)
+            : null,
       ),
     );
   }
