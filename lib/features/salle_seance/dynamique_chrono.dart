@@ -360,6 +360,10 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     // (la surface relevee, son filet et une ombre douce) : la page ne se lit
     // jamais au travers.
     final bool parDessus = deplie && !enPlace;
+    // SALLE-DECOMPTE-BARRE : au telephone, la barre etiree pour la fin passe
+    // sur le haut de la page ; elle est opaque et cernee, comme depliee
+    // par-dessus (rien de la page ne se lit au travers).
+    final bool finParDessus = fin && !enPlace;
     // DYNAMIQUE-CHRONO-2 : la capsule video et la vignette s'effacent tant
     // que la barre est depliee par-dessus (apres l'image : un notifier ne se
     // change pas pendant une construction).
@@ -369,7 +373,7 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
         pilote.parDessus.value = parDessus;
       });
     }
-    final AppColorPair fond = parDessus
+    final AppColorPair fond = parDessus || finParDessus
         ? palette.surfaceRaised
         : widget.surface ?? palette.piluleSalle;
     final TextStyle style = fond.applyTo(
@@ -490,33 +494,40 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
             ),
     );
 
-    Widget capsule(Widget enfant, {Key? cle, bool cernee = false}) =>
-        IleLiquide(
-          key: cle,
-          decoration: cernee
-              ? AppElevation.avecFilet(
-                  surface: fond,
-                  filet: palette.borderStrong,
-                  ombre: palette.ombre,
-                  arrondi: AppRadius.arrondiLg,
-                  ombres: AppElevation.niveau2(palette.ombre),
-                )
-              : fond.decoration(borderRadius: AppRadius.arrondiLg),
-          alignement: AlignmentDirectional.topStart,
-          padding: EdgeInsetsDirectional.only(
-            start: AppSpacing.md,
-            end: AppSpacing.md,
-            top: avecChrono ? 0 : AppSpacing.md,
-            // SALLE-L14-L15 : dans la colonne de l'ordinateur, une alerte de
-            // passage seule (sans depli au toucher) n'ajoute pas la marge du
-            // bas : la colonne n'en a pas la place (+1 debordait de 7 pt a
-            // 1280 x 800).
-            bottom: avecChrono && (!deplie || alerteSeuleEnPlace)
-                ? 0
-                : AppSpacing.md,
-          ),
-          child: enfant,
-        );
+    Widget capsule(
+      Widget enfant, {
+      Key? cle,
+      bool cernee = false,
+      bool ombre = true,
+    }) => IleLiquide(
+      key: cle,
+      decoration: cernee
+          ? AppElevation.avecFilet(
+              surface: fond,
+              filet: palette.borderStrong,
+              ombre: palette.ombre,
+              arrondi: AppRadius.arrondiLg,
+              // La barre etiree de la fin reste dans sa rangee : son
+              // filet suffit, sans ombre portee (elle serait coupee au
+              // bas de la rangee).
+              ombres: ombre ? AppElevation.niveau2(palette.ombre) : null,
+            )
+          : fond.decoration(borderRadius: AppRadius.arrondiLg),
+      alignement: AlignmentDirectional.topStart,
+      padding: EdgeInsetsDirectional.only(
+        start: AppSpacing.md,
+        end: AppSpacing.md,
+        top: avecChrono ? 0 : AppSpacing.md,
+        // SALLE-L14-L15 : dans la colonne de l'ordinateur, une alerte de
+        // passage seule (sans depli au toucher) n'ajoute pas la marge du
+        // bas : la colonne n'en a pas la place (+1 debordait de 7 pt a
+        // 1280 x 800).
+        bottom: avecChrono && (!deplie || alerteSeuleEnPlace)
+            ? 0
+            : AppSpacing.md,
+      ),
+      child: enfant,
+    );
 
     Widget? blocAlerte({bool sansMarge = false}) {
       final AlerteChrono? a = alerte;
@@ -677,20 +688,24 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
         MediaQuery.sizeOf(context).width < AppGabarit.seuilEtendu;
     if (!fin && !deplie && !enPlace) _mesurerApresImage();
     double? largeurFin;
+    // La ligne d'etat qui partageait la rangee de la barre au repos : pendant
+    // la fin, la barre prend toute la rangee et la ligne passe sous elle,
+    // posee par-dessus (comme sous la barre depliee) ; la rangee garde sa
+    // hauteur, rien ne descend, la ligne n'est jamais cachee (ADR-011).
+    bool ligneSousFin = false;
+    double? hauteurRangee;
     if (fin && !enPlace && telephone && largeur.isFinite) {
-      // Toute la largeur utile, la meme marge des deux cotes ; la ligne
-      // d'etat qui partageait la rangee la garde (elle ne descend jamais).
       final Size? repliee = _tailleRepliee;
       final Size? ligne = _tailleLigne;
-      final bool ligneACote =
+      ligneSousFin =
           ligneEtat != null &&
           repliee != null &&
           ligne != null &&
           repliee.width + AppSpacing.lg + ligne.width <= largeur;
-      final double l = ligneACote
-          ? (largeur - AppSpacing.lg - ligne.width).floorToDouble()
-          : largeur;
-      largeurFin = math.max(0, l - 2 * AppSpacing.md);
+      if (ligneSousFin) {
+        hauteurRangee = math.max(repliee.height, ligne.height);
+      }
+      largeurFin = math.max(0, largeur - 2 * AppSpacing.md);
     }
     Widget decompteALaPlace() {
       final Widget decompte = DecompteFinSeance(surface: fond);
@@ -754,7 +769,12 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
             // seulement, depuis son bord de debut).
             ? KeyedSubtree(
                 key: _cleRepliee,
-                child: capsule(decompteALaPlace(), cle: widget.cle),
+                child: capsule(
+                  decompteALaPlace(),
+                  cle: widget.cle,
+                  cernee: true,
+                  ombre: false,
+                ),
               )
             : deplie
             ? SizedBox(
@@ -791,7 +811,41 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     }
     return OverlayPortal(
       controller: _portail,
-      overlayChildBuilder: (BuildContext _) => !parDessus
+      overlayChildBuilder: (BuildContext _) => ligneSousFin
+          // SALLE-DECOMPTE-BARRE : la ligne d'etat sous la barre etiree.
+          ? Align(
+              alignment: AlignmentDirectional.topStart,
+              child: CompositedTransformFollower(
+                link: _lien,
+                showWhenUnlinked: false,
+                targetAnchor: AlignmentDirectional.bottomStart.resolve(
+                  Directionality.of(context),
+                ),
+                followerAnchor: ancre,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: largeur),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: DecoratedBox(
+                        decoration: palette.surfaceRaised.decoration(
+                          borderRadius: AppRadius.arrondiLg,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.xs,
+                          ),
+                          child: ligneGardee,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : !parDessus
           ? const SizedBox.shrink()
           : Align(
               alignment: AlignmentDirectional.topStart,
@@ -841,6 +895,14 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
             ),
       child: ligneGardee == null
           ? barre
+          : ligneSousFin
+          ? SizedBox(
+              height: hauteurRangee,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: barre,
+              ),
+            )
           : Wrap(
               spacing: AppSpacing.lg,
               runSpacing: AppSpacing.xs,

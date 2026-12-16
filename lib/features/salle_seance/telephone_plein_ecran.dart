@@ -1323,8 +1323,13 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       // depliee cache la capsule ([CacheSousDynamique]).
                       if (widget.chronoFlottant)
                         Visibility(
+                          // SALLE-DECOMPTE-BARRE : pendant le compte et la
+                          // coupure, la barre reste au-dessus de la feuille
+                          // ou du profil ouverts (ils se posent dessous).
                           visible:
-                              !_profil && vue.panneau == PanneauOuvert.aucun,
+                              (!_profil &&
+                                  vue.panneau == PanneauOuvert.aucun) ||
+                              PorteeFinSeance.presse(context),
                           maintainState: true,
                           child: MasqueAvecCommandes(
                             // SALLE-DECOMPTE-BARRE (directeur, 16/12/2026 :

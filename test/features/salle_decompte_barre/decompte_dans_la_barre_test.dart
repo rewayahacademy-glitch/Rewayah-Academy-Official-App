@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/bandeau_attention.dart';
+import 'package:rewayah_academy/core/widgets/ile_liquide.dart';
 import 'package:rewayah_academy/features/salle/fin_seance_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
 import 'package:rewayah_academy/features/salle_seance/salle_ordinateur.dart';
@@ -44,6 +45,14 @@ bool _visible(WidgetTester tester, Finder cible) {
     return visible;
   });
   return visible;
+}
+
+/// La decoration de la capsule est pleine (aucune transparence) et cernee.
+void _opaque(WidgetTester tester) {
+  final IleLiquide ile = tester.widget<IleLiquide>(capsuleBarre());
+  expect(ile.decoration.color, isNotNull);
+  expect(ile.decoration.color!.a, 1.0);
+  expect(ile.decoration.border, isNotNull);
 }
 
 void main() {
@@ -120,11 +129,74 @@ void main() {
             }
             // Commandes masquees, la barre reste visible tant qu'elle compte.
             expect(_visible(tester, capsuleBarre()), isTrue);
+            // Posee sur le haut de la page, la barre etiree est opaque et
+            // cernee : rien de la page ne se lit au travers.
+            _opaque(tester);
             expect(tester.takeException(), isNull);
             await tester.pumpWidget(const SizedBox());
           });
         }
       }
+    }
+  }
+
+  // La scene sans page : chez l'eleve, la mention « Visite de controle
+  // possible. » partageait la rangee de la barre. Pendant la fin, la barre
+  // prend toute la rangee, avec sa phrase ; la mention passe sous elle,
+  // jamais cachee (ADR-011), et la rangee ne grandit pas.
+  for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+    for (final String role in <String>['teacher', 'student']) {
+      testWidgets('scene 390 ${langue.name} $role : toute la largeur, la '
+          'phrase dans la barre, la mention sous elle', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        final (_, void Function(DateTime) regler) = await monterSalleDecompte(
+          tester,
+          role,
+          page: false,
+        );
+        await allerA(tester, regler, _avant, _reference);
+        final Rect repliee = tester.getRect(capsuleBarre());
+        final Rect zone = tester.getRect(find.byType(ZoneChrono));
+        await allerA(tester, regler, _reference, instantDecompte);
+
+        expect(find.byType(BandeauAttention), findsNothing);
+        expect(
+          find.descendant(of: capsuleBarre(), matching: find.text('0:06')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: capsuleBarre(),
+            matching: find.text(t.salle.finSeance.fermeDansMoinsUneMinute),
+          ),
+          findsOneWidget,
+        );
+        final Rect barre = tester.getRect(capsuleBarre());
+        expect(barre.top, repliee.top);
+        expect(barre.height, moreOrLessEquals(repliee.height, epsilon: 0.5));
+        final double marge = langue == AppLocale.ar
+            ? 390 - zone.right
+            : zone.left;
+        expect(barre.width, 390 - 2 * marge);
+        _opaque(tester);
+        expect(_visible(tester, capsuleBarre()), isTrue);
+        // La rangee de la barre ne grandit pas : rien ne descend.
+        expect(
+          tester.getRect(find.byType(ZoneChrono)).height,
+          moreOrLessEquals(zone.height, epsilon: 0.5),
+        );
+        final Finder mention = find.text(t.salle.bandeauPermanent);
+        if (role == 'student') {
+          expect(mention, findsOneWidget);
+          final Rect m = tester.getRect(mention);
+          expect(m.top, greaterThanOrEqualTo(barre.bottom));
+          expect(_visible(tester, mention), isTrue);
+        }
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      });
     }
   }
 

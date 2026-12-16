@@ -11,10 +11,16 @@ d'afficher des choses sur un document, au milieu de la page. »
 - La vraie page `/salle` (`SallePage`, faux moteur), téléphone 390 x 844,
   densité 3, vraies polices, à « 0:06 » avant la coupure.
 - `decompte_page_*` : la page 42 du Coran présentée à la classe (le cas de la
-  capture du directeur), commandes masquées ; `decompte_scene_*` : sans page,
-  la scène des visages (la mention « Visite de contrôle possible. » partage
-  la rangée de la barre chez l'élève : la phrase ne tient pas, « 0:06 » reste
-  seul, la phrase est lue au lecteur d'écran).
+  capture du directeur), commandes masquées. La barre étirée est opaque et
+  cernée (surface relevée, filet) : rien de la page ne se lit au travers.
+  Elle occupe la même bande que la barre au repos (même haut, même hauteur,
+  vérifiés par le test) ; dans cette bande, elle cache le haut de la page
+  (filet et en-tête « الجزء / سورة البقرة »), comme la barre au repos quand
+  les commandes sont visibles.
+- `decompte_scene_*` : sans page, la scène des visages. La barre prend toute
+  la largeur avec sa phrase ; la mention « Visite de contrôle possible. »,
+  qui partageait sa rangée chez l'élève, passe sous elle sur la surface
+  relevée, jamais cachée (ADR-011), sans que la rangée grandisse.
 - Enseignant et élève, français et arabe.
 
 Captures de test, pas de la vraie application : horloge figée, faux moteur,

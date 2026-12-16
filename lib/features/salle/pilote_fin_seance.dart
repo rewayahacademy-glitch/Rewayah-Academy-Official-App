@@ -502,4 +502,11 @@ class PorteeFinSeance extends InheritedNotifier<PiloteFinSeance> {
   /// se cache pas).
   static bool aDire(BuildContext context) =>
       afficheDe(context) != AfficheFinSeance.rien;
+
+  /// Vrai pendant le compte (moins d'une minute) et la coupure : ce qui
+  /// expire ne se cache pas, meme sous une feuille ou le profil ouvert.
+  static bool presse(BuildContext context) => switch (afficheDe(context)) {
+    AfficheFinSeance.compte || AfficheFinSeance.coupure => true,
+    _ => false,
+  };
 }
