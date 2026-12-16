@@ -198,9 +198,10 @@ class _PageHorsLigneState extends ConsumerState<PageHorsLigne> {
 /// 20/11/2026 ; lot C6-CHARGEMENT, directeur, 03/12/2026).
 ///
 /// Sa premiere image est celle de l'ouverture HTML de `web/index.html` : le
-/// meme ciel, le meme Praxis a la meme place, la meme phrase en bas (« Ouverture
-/// de l'application »). L'ouverture HTML s'efface en fondu par-dessus ; la
-/// porte et la route s'allument ensuite derriere Praxis ([ScenePleinePraxis]).
+/// meme ciel, le meme Praxis a la meme place, la meme phrase sous le logo
+/// (« Ouverture de l'application »). L'ouverture HTML s'efface en fondu
+/// par-dessus ([ScenePleinePraxis]) ; ni porte ni route ne s'allument derriere
+/// Praxis (ECRAN-CHARGEMENT-1216, directeur, 16/12/2026).
 /// Aucun eclair, aucun saut (PDF du directeur, 01/12 : « on dirait quelque
 /// chose qui se detache d'un mur »).
 ///

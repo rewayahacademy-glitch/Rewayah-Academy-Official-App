@@ -82,12 +82,14 @@ void main() {
       for (final Size taille in _tailles) {
         // La direction de la porte vue de Praxis varie d'un cadre a l'autre
         // de moins d'un centieme de radian (le centre du contre-jour bouge de
-        // moins de 0,005 rayon, un cinquieme de point a l'ecran) : meme
-        // dessin, memes couleurs, a cet ecart pres.
+        // moins de 0,008 rayon, un tiers de point a l'ecran) : meme dessin,
+        // memes couleurs, a cet ecart pres. ECRAN-CHARGEMENT-1216 : 0,005
+        // avant que le bloc soit centre (Praxis plus haut, plus pres de la
+        // porte, qui ne se voit plus mais eclaire toujours son contre-jour).
         final String ecart = _ecartSvg(
           praxisSvg(sombre: sombre, taille: taille),
           svg,
-          0.005,
+          0.008,
         );
         expect(ecart, isEmpty, reason: '$taille, sombre : $sombre');
       }

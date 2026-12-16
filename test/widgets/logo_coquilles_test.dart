@@ -303,6 +303,27 @@ void main() {
           expect(pied.dy, closeTo(m.pied.dy, 1));
           expect(scene.regie.th.largeurPraxis, closeTo(m.largeur, 1));
           expect(pied.dy, lessThan(m.logo.top));
+          // ECRAN-CHARGEMENT-1216 (directeur, 16/12/2026 : « rien ne doit
+          // etre sur le logo ») : la boite du dessin de Praxis, mains et
+          // pieds compris, ne touche pas le logo.
+          final Rect praxis = Rect.fromPoints(
+            scene.regie.th.versEcran(const Offset(-14, -13)),
+            scene.regie.th.versEcran(const Offset(214, 210)),
+          );
+          expect(praxis.overlaps(dessin), isFalse);
+          // Ni porte ni route derriere lui (« l'animation de Praxis qui sort
+          // du logo et arrive » est retiree de l'ecran de chargement) ; la
+          // page de connexion garde la sienne (test plus haut).
+          await tester.pump(const Duration(seconds: 2));
+          expect(
+            find.descendant(
+              of: find.byType(EcranDemarrage),
+              matching: find.byWidgetPredicate(
+                (Widget w) => w is CustomPaint && w.painter is DecorPeintre,
+              ),
+            ),
+            findsNothing,
+          );
         },
       );
     }
@@ -414,10 +435,20 @@ void main() {
           final double attendue = reservePlacer(zone, echelle, lignes);
           expect(scene.reserveCible, closeTo(attendue, 0.5));
           expect(premiere, closeTo(attendue, 0.5));
-          expect(
-            taille.height - titre.bottom,
-            closeTo(zone == 0 ? 24 : 42, 0.5),
-          );
+          final double bord = zone == 0 ? 24 : 42;
+          final double? piedHaut = piedHautOuverture(taille, attendue);
+          if (piedHaut == null) {
+            expect(taille.height - titre.bottom, closeTo(bord, 0.5));
+          } else {
+            // ECRAN-CHARGEMENT-1216 : le pied suit le logo (24 points, puis
+            // la place de la barre) dans le bloc centre, la phrase toujours
+            // hors de la zone sure.
+            expect(
+              titre.top,
+              closeTo(piedHaut + PiedScenePraxis.placeBarre, 0.5),
+            );
+            expect(taille.height - titre.bottom, greaterThanOrEqualTo(bord));
+          }
           final ({
             Offset pied,
             Rect logo,
