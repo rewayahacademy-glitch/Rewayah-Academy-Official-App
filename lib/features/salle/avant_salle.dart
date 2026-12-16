@@ -30,6 +30,7 @@ import '../../core/observabilite/journal_dev.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/tc_horloge/cadence_seance.dart' show prochaineMinutePleine;
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -277,6 +278,13 @@ class AvantSalle extends ConsumerStatefulWidget {
   /// Apres combien de temps l'attente dit qu'elle est plus longue que
   /// d'habitude.
   static const Duration attenteLongue = Duration(seconds: 8);
+
+  /// SALLE-UX-1216 (16/12/2026, eleve sur iPhone) : sur iOS, la camera et le
+  /// micro de l'essai sont rendus avant la connexion a la salle et ne se
+  /// rouvrent pas pendant l'entree. Ailleurs, SALLE-1C tient : l'image et le
+  /// micro restent devant la personne pendant toute l'entree.
+  static bool get rendreEssaiAvantEntree =>
+      defaultTargetPlatform == TargetPlatform.iOS;
 
   /// L'heure d'ouverture de la salle, donnee par le serveur.
   final DateTime ouvertureUtc;
@@ -527,8 +535,11 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
         cameraId: cameraId ?? avant?.cameraId,
         microId: microId ?? avant?.microId,
       );
-      if (!mounted) {
+      // SALLE-UX-1216 : « Rejoindre » touche pendant l'ouverture : l'essai
+      // ne se garde pas pendant l'entree.
+      if (!mounted || (_entree && AvantSalle.rendreEssaiAvantEntree)) {
         await pistes.fermer();
+        if (mounted) setState(() => _essai = EtatEssai.repos);
         return;
       }
       // Les noms des appareils ne sont lisibles qu'apres l'accord.
@@ -572,11 +583,24 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   Future<void> _rejoindre() async {
     if (_entree) return;
     setState(() => _entree = true);
-    // SALLE-1C : l'image et le micro restent devant la personne pendant
-    // toute l'entree (le moteur n'ouvre ni camera ni micro en rejoignant) ; ils
-    // sont rendus quand l'ecran s'en va (`dispose`).
+    // SALLE-UX-1216 (16/12/2026, eleve sur iPhone : jeton rendu cinq fois par
+    // le serveur, connexion jamais etablie) : sur iOS, la camera et le micro
+    // de l'essai sont rendus AVANT l'entree, et l'entree attend qu'ils le
+    // soient ; l'essai restait ouvert pendant toute l'entree (SALLE-1C) et
+    // n'etait ferme, sans attente, qu'au depart de l'ecran. Ailleurs,
+    // SALLE-1C est garde ([AvantSalle.rendreEssaiAvantEntree]).
     // CHANGER-CAMERA : la camera choisie ici est celle de la salle.
     final String? id = _cameraChoisie;
+    if (_pistes != null && AvantSalle.rendreEssaiAvantEntree) {
+      // Une piste que le navigateur refuse de rendre n'arrete pas l'entree :
+      // sans quoi « Rejoindre » tournerait sans fin.
+      try {
+        await _arreterEssai();
+      } on Object catch (e) {
+        journalDev('essai : camera ou micro non rendus avant l entree : $e');
+      }
+    }
+    if (!mounted) return;
     widget.onRejoindre(
       id == null
           ? null
@@ -855,6 +879,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
 
   /// L'heure d'ouverture, puis « Rejoindre la salle » a l'ouverture.
   Widget _heure(TextTheme textes, AppPalette palette, bool horsLigne) {
+    final bool telephone =
+        MediaQuery.sizeOf(context).width < AppGabarit.seuilTablette;
     final String heure = heureChezMoi(widget.ouvertureUtc);
     final int minutes =
         (widget.ouvertureUtc.difference(_maintenant()).inSeconds / 60).ceil();
@@ -924,17 +950,28 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
           ],
           if (_ouverteSure && !horsLigne) ...<Widget>[
             Ecart.vLg,
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: IntrinsicWidth(
-                child: ActionPrincipale(
+            // SALLE-UX-1216 (directeur, 16/12/2026 : « Rejoindre la salle »
+            // en violet clair, coince a droite) : l'action de l'ecran est le
+            // bouton plein du parcours (`affirmee`, comme « Continuer »), sur
+            // toute la largeur de sa carte au telephone ; plus large, la
+            // carte garde sa largeur de lecture et le bouton sa place.
+            Builder(
+              builder: (BuildContext _) {
+                final Widget rejoindre = ActionPrincipale(
                   key: const ValueKey<String>('avant-salle-rejoindre'),
                   libelle: t.avantSalle.rejoindre,
+                  affirmee: true,
                   enCours: _entree,
                   onPress: () => unawaited(_rejoindre()),
-                  pleineLargeur: false,
-                ),
-              ),
+                  pleineLargeur: telephone,
+                );
+                return telephone
+                    ? rejoindre
+                    : Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: IntrinsicWidth(child: rejoindre),
+                      );
+              },
             ),
           ],
         ],
@@ -1208,6 +1245,30 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               },
             ),
           ],
+          if (cameras.length > 1 && widget.entree == null) ...<Widget>[
+            Ecart.vSm,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: MenuActions(
+                key: const ValueKey<String>('avant-salle-changer-camera'),
+                libelle: t.avantSalle.changerCamera,
+                etiquette: true,
+                actions: <EntreeAction>[
+                  for (int i = 0; i < cameras.length; i++)
+                    EntreeAction(
+                      // SALLE-1E (8) : une coche sur l'appareil choisi.
+                      icone:
+                          cameras[i].id == (_cameraChoisie ?? pistes?.cameraId)
+                          ? AppIcons.succes
+                          : null,
+                      libelle: nomsCameras[i],
+                      onChoix: () =>
+                          unawaited(_ouvrirEssai(cameraId: cameras[i].id)),
+                    ),
+                ],
+              ),
+            ),
+          ],
           Ecart.vLg,
           Text(_microTitre, style: corps),
           Ecart.vSm,
@@ -1247,6 +1308,28 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               },
             ),
           ],
+          if (micros.length > 1 && widget.entree == null) ...<Widget>[
+            Ecart.vSm,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: MenuActions(
+                key: const ValueKey<String>('avant-salle-changer-micro'),
+                libelle: t.avantSalle.changerMicro,
+                etiquette: true,
+                actions: <EntreeAction>[
+                  for (int i = 0; i < micros.length; i++)
+                    EntreeAction(
+                      icone: micros[i].id == pistes.microId
+                          ? AppIcons.succes
+                          : null,
+                      libelle: nomsMicros[i],
+                      onChoix: () =>
+                          unawaited(_ouvrirEssai(microId: micros[i].id)),
+                    ),
+                ],
+              ),
+            ),
+          ],
           // R-12 : « Haut-parleur : Ecouter un son ». Un bip court joue par
           // l'appareil sur sa sortie par defaut ; rien ne part sur le reseau.
           if (widget.entree == null) ...<Widget>[
@@ -1279,55 +1362,23 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                 ),
               ),
           ],
+          // SALLE-UX-1216 (directeur, 16/12/2026 : les actions de l'essai
+          // « desordonnees », qui se chevauchaient a 390) : chaque choix
+          // d'appareil est sous ce qu'il change ; « Arreter l'essai » ferme
+          // la carte, seul, en action secondaire, au debut de la ligne.
           if (widget.entree == null) ...<Widget>[
             Ecart.vLg,
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: <Widget>[
-                if (cameras.length > 1)
-                  MenuActions(
-                    libelle: t.avantSalle.changerCamera,
-                    etiquette: true,
-                    actions: <EntreeAction>[
-                      for (int i = 0; i < cameras.length; i++)
-                        EntreeAction(
-                          // SALLE-1E (8) : une coche sur l'appareil choisi.
-                          icone:
-                              cameras[i].id ==
-                                  (_cameraChoisie ?? pistes.cameraId)
-                              ? AppIcons.succes
-                              : null,
-                          libelle: nomsCameras[i],
-                          onChoix: () =>
-                              unawaited(_ouvrirEssai(cameraId: cameras[i].id)),
-                        ),
-                    ],
-                  ),
-                if (micros.length > 1)
-                  MenuActions(
-                    libelle: t.avantSalle.changerMicro,
-                    etiquette: true,
-                    actions: <EntreeAction>[
-                      for (int i = 0; i < micros.length; i++)
-                        EntreeAction(
-                          icone: micros[i].id == pistes.microId
-                              ? AppIcons.succes
-                              : null,
-                          libelle: nomsMicros[i],
-                          onChoix: () =>
-                              unawaited(_ouvrirEssai(microId: micros[i].id)),
-                        ),
-                    ],
-                  ),
-                LienFleche(
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: IntrinsicWidth(
+                child: ActionPrincipale(
                   key: const ValueKey<String>('avant-salle-arreter'),
                   libelle: t.avantSalle.arreter,
-                  fleche: false,
+                  niveau: NiveauAction.secondaire,
                   onPress: () => unawaited(_arreterEssai()),
+                  pleineLargeur: false,
                 ),
-              ],
+              ),
             ),
           ],
         ];

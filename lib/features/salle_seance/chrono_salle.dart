@@ -161,6 +161,9 @@ class ChronoSalle extends StatefulWidget {
   /// La cle de la ligne du chrono (tests de geometrie).
   static const Key cleLigne = ValueKey<String>('chrono-salle-ligne');
 
+  /// SALLE-UX-1216 : « Debut a 21:30 », avant l'heure officielle.
+  static const Key cleAvantDebut = ValueKey<String>('chrono-salle-avant-debut');
+
   /// La cle du toucher qui deplie ou replie (tests).
   static const Key cleBasculer = ValueKey<String>('chrono-salle-basculer');
 
@@ -442,10 +445,36 @@ class _ChronoSalleEtat extends State<ChronoSalle> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final ChronoSeance chrono = _chrono!;
-    if (!chrono.visible) {
-      return const SizedBox.shrink();
-    }
     final d = t.salle.seance;
+    if (!chrono.visible) {
+      // SALLE-UX-1216 (directeur, 16/12/2026 : « la barre doit etre la avec
+      // l'ouverture de la seance, c'est le chrono qui doit attendre le debut
+      // officiel pour commencer le decompte ») : avant l'heure officielle, la
+      // barre dit l'heure du debut, sans compter ; le tic de chaque seconde
+      // ([_planifier]) fait partir le decompte a l'heure. Elle ne rendait
+      // rien (LIVE-CHRONO-01) : la barre n'apparaissait qu'au debut.
+      // Verificateur independant (16/12) : la meme capsule que le decompte
+      // (hauteur, surface, encre), l'anneau vide, la phrase a la place des
+      // chiffres ; plus de texte nu hors de la pilule.
+      final String heure = _heure(widget.bornes.debutUtc);
+      return KeyedSubtree(
+        key: ChronoSalle.cleAvantDebut,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: ChronoVivant(
+            chrono: chrono,
+            annonce: d.chrono.annonceDebutA(heure: heure),
+            libelleFini: d.chrono.tempsPrevuEcoule,
+            libelleAvant: d.chrono.debutA(heure: heure),
+            uneLigne: true,
+            surface: widget.surfaceCapsule,
+            sobre: true,
+            dansUnePilule: widget.dansUnePilule,
+          ),
+        ),
+      );
+    }
     // DYNAMIQUE-CHRONO-2 : pendant une pause, les chiffres comptent jusqu'a
     // la reprise, et le lecteur d'ecran dit la pause et l'heure de reprise.
     final PauseSeance? enPause = pauseALInstant(widget.pause, _instant);

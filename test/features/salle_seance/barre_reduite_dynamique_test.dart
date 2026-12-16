@@ -662,4 +662,50 @@ void main() {
     );
     expect((rMicro.center.dy - rChevron.center.dy).abs(), lessThan(1));
   });
+
+  // SALLE-UX-1216 (verificateur independant, 16/12/2026) : avant l'heure
+  // officielle, « Debut a HH:MM » est dans la capsule du chrono de la salle
+  // reduite, meme hauteur, meme surface, meme encre que le decompte.
+  for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('salle reduite (${mode.name}) : avant T0, la meme capsule '
+        'que le decompte', (WidgetTester tester) async {
+      final DateTime t0 = DateTime.utc(2026, 12, 16, 18, 30);
+      DateTime maintenant = t0.subtract(const Duration(minutes: 3));
+      await _monter(tester, horloge: () => maintenant, t0: t0, mode: mode);
+      await stabiliser(tester);
+      await stabiliser(tester);
+      ({double hauteur, Color? fond, Color? encre}) mesure() {
+        final Finder capsule = find.byKey(ChronoVivant.cleCapsule);
+        final BoxDecoration? deco =
+            tester.widget<AnimatedContainer>(capsule).decoration
+                as BoxDecoration?;
+        final Finder texte = find.descendant(
+          of: capsule,
+          matching: find.byType(Text),
+        );
+        return (
+          // Telle qu'elle est peinte (le souffle d'entree compris).
+          hauteur: tester.getRect(capsule).height,
+          fond: deco?.color,
+          encre: tester.widget<Text>(texte.last).style?.color,
+        );
+      }
+
+      expect(find.byKey(ChronoSalle.cleAvantDebut), findsOneWidget);
+      expect(find.byKey(ChronoVivant.cleAvant), findsOneWidget);
+      final avant = mesure();
+      await _capture(tester, 'chrono-avant-salle-reduite-${mode.name}');
+      maintenant = t0.add(const Duration(minutes: 1));
+      await tester.pump(const Duration(seconds: 1));
+      for (int i = 0; i < 3; i++) {
+        await stabiliser(tester);
+      }
+      expect(find.byKey(ChronoVivant.cleChiffres), findsOneWidget);
+      final apres = mesure();
+      await _capture(tester, 'chrono-apres-salle-reduite-${mode.name}');
+      expect(avant.hauteur, apres.hauteur);
+      expect(avant.fond, apres.fond);
+      expect(avant.encre, apres.encre);
+    });
+  }
 }

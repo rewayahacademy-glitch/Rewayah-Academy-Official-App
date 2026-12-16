@@ -744,7 +744,9 @@
           "other": "{minutes} min restantes"
         },
         "annoncePrevuEcoule": "Temps prévu écoulé.",
-        "annonceDepassement": "Séance toujours en direct, {minutes} min après la fin prévue."
+        "annonceDepassement": "Séance toujours en direct, {minutes} min après la fin prévue.",
+        "debutA": "Début à {heure}",
+        "annonceDebutA": "Séance pas encore commencée, début à {heure}."
       },
       "pause": {
         "dans": "Pause dans {minutes} min",
@@ -778,6 +780,7 @@
       "compteDe": "Compte {deNom}",
       "sortir": "Quitter la séance",
       "commandesAppel": "Commandes de l'appel",
+      "afficherCommandesAppel": "Afficher les commandes de l'appel",
       "compteurEleves": "Élèves {connectes}/{inscrits}",
       "enseignantTitre": "{titre} {prenom}",
       "parler": "Parler",
@@ -1245,6 +1248,8 @@
     "refusConfigurationDetail": "Ce n'est pas votre appareil\u00a0: le service de visioconférence n'est pas branché. L'équipe le sait.",
     "refusReseau": "La salle n'a pas pu s'ouvrir",
     "refusReseauDetail": "Il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vérifiez votre connexion, puis réessayez.",
+    "refusLienMedia": "La connexion audio et vidéo n'a pas abouti",
+    "refusLienMediaDetail": "Rewayah a bien ouvert la salle, mais la liaison audio et vidéo de cet appareil n'a pas pu s'établir. Réessayez ; si rien ne change, fermez l'application puis rouvrez-la, ou passez sur un autre réseau.",
     "refusMateriel": "Aucun micro utilisable sur cet appareil",
     "refusMaterielDetail": "Un cours de Coran se fait à la voix. Autorisez l'accès au micro, ou branchez un casque, puis réessayez.",
     "retourAccueil": "Revenir à mon accueil",

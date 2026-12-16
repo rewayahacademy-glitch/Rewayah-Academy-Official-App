@@ -219,6 +219,21 @@ NatureEchecEntree natureEchecEntree(Object erreur) => switch (erreur) {
   _ => NatureEchecEntree.transport,
 };
 
+/// SALLE-UX-1216 (verificateur independant, 16/12/2026) : vrai quand l'entree
+/// a echoue sur la liaison audio et video elle-meme (ICE, salle tombee pendant
+/// l'entree), jeton deja obtenu. Faux pour un refus (401/403), un delai, une
+/// signalisation injoignable ou une demande d'acces qui n'a pas abouti : ceux-
+/// la gardent leur cause d'avant (« La salle n'a pas pu s'ouvrir »).
+bool echecDuLienMedia(Object erreur) => switch (erreur) {
+  lk.MediaConnectException() => true,
+  EchecSalle() ||
+  EntreeOuverteAilleurs() ||
+  lk.ConnectException() ||
+  lk.TimeoutException() ||
+  TimeoutException() => false,
+  _ => true,
+};
+
 /// ENTREE-ROBUSTE : le statut HTTP porte par l'erreur, s'il y en a un.
 int? statutEchecEntree(Object erreur) => switch (erreur) {
   lk.ConnectException(statusCode: final int s) when s != 0 => s,
