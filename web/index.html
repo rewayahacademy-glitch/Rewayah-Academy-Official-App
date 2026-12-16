@@ -977,7 +977,8 @@
       var tours = 0;
       function montrer(tourner) {
         var l = liste();
-        if (l.cle !== cleCourante) {
+        var nouvelEtat = l.cle !== cleCourante;
+        if (nouvelEtat) {
           cleCourante = l.cle;
           rang = 0;
           tours = 0;
@@ -992,14 +993,16 @@
         }
         if (ouverture.getAttribute('data-bloc') !== 'centre') rang = 0;
         var texte = l.phrases[rang % l.phrases.length];
-        if (phrase.textContent !== texte) {
-          phrase.textContent = texte;
-          // La hauteur de la ligne est celle de la phrase de l'etat (celle que
-          // placer() a mesuree) : un conseil ne fait jamais glisser le bloc.
-          if (rang === 0) {
-            phrase.style.height = '';
-            phrase.style.height = phrase.offsetHeight + 'px';
-          }
+        var change = phrase.textContent !== texte;
+        if (change) phrase.textContent = texte;
+        // La hauteur de la ligne est celle de la phrase de l'etat (celle que
+        // placer() a mesuree) : un conseil ne fait jamais glisser le bloc.
+        // Aussi quand la phrase de l'etat est deja celle du HTML (retour avec
+        // la meme version : « Ouverture de l'application ») : sans cela, le
+        // premier conseil sur deux lignes faisait remonter le pied de 24 px.
+        if (rang === 0 && (change || nouvelEtat || !phrase.style.height)) {
+          phrase.style.height = '';
+          phrase.style.height = phrase.offsetHeight + 'px';
         }
         ouverture.setAttribute('data-etat', l.cle);
         barre.style.width = Math.round(partRecue() * 100) + '%';

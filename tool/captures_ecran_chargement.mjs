@@ -52,7 +52,7 @@ const TAILLES = [
   { nom: '1280x800', w: 1280, h: 800, echelle: 1 },
 ];
 
-async function ouvrir(navigateur, base, t, langue) {
+async function ouvrir(navigateur, base, t, langue, retour = false) {
   const contexte = await navigateur.newContext({
     viewport: { width: t.w, height: t.h },
     deviceScaleFactor: t.echelle,
@@ -60,6 +60,9 @@ async function ouvrir(navigateur, base, t, langue) {
     locale: langue === 'ar' ? 'ar' : langue === 'en' ? 'en-US' : 'fr-FR',
   });
   const page = await contexte.newPage();
+  // « retour » : la meme version deja gardee (etat `meme`, le cas le plus
+  // courant) ; la phrase de l'etat est alors deja celle du HTML.
+  if (retour) await page.addInitScript(() => { window.localStorage.setItem('rewayah.ouverture.version', 'deja-vue'); });
   await page.route('**/main.dart.js', jamais);
   await page.route('**/flutter_bootstrap.js', jamais);
   await page.route('**/canvaskit/**', jamais);
@@ -80,12 +83,17 @@ async function main() {
     for (const langue of ['fr', 'ar']) {
       if (langue === 'ar' && t.nom === '1280x800') continue;
       const suffixe = langue === 'fr' ? '' : '-arabe';
-      for (const etat of (dossier === 'avant' ? ['normal', 'lent', 'echec'] : ['normal', 'conseil', 'lent', 'echec'])) {
-        const { contexte, page } = await ouvrir(navigateur, base, t, langue);
+      for (const etat of (dossier === 'avant' ? ['normal', 'lent', 'echec'] : ['normal', 'conseil', 'retour-conseil', 'lent', 'echec'])) {
+        const { contexte, page } = await ouvrir(navigateur, base, t, langue, etat === 'retour-conseil');
         if (etat === 'conseil') {
           // La phrase de l'etat (un tour, 2,5 s), puis le premier conseil.
           await page.waitForFunction(() => document.getElementById('ouverture-phrase').textContent.indexOf('…') < 0, null, { timeout: 6000 });
           await attendre(400);
+        } else if (etat === 'retour-conseil') {
+          // Etat `meme` : la phrase de l'etat (« Ouverture de l'application »),
+          // puis le premier conseil ; la barre ne doit pas remonter.
+          await page.waitForFunction(() => document.getElementById('ouverture').getAttribute('data-etat') === 'meme', null, { timeout: 6000 });
+          await attendre(3200);
         } else if (etat === 'lent') {
           await page.evaluate(() => { window.__ouverture.derniereActivite -= 40000; });
           await page.waitForSelector('#ouverture.lent');
