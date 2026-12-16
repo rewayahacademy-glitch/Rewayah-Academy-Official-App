@@ -10,3 +10,7 @@ Données fictives, vraies polices, produites par
   à droite de sa carte sur ordinateur ; chaque choix d'appareil sous l'interrupteur qu'il change, aligné à gauche ;
   « Arrêter l'essai » en action secondaire (bouton bordé), à gauche, en bas de la carte. Aucune barre de couleur sur un côté.
 - Largeurs : 390 (hauteur 1500 pour montrer toute la page), 1280 × 800, 1440 × 900 ; enseignant et élève.
+
+## Point 2, dernière page (16/12/2026)
+
+`point2-avant978-*` (code be6713109, entrée directe) et `point2-apres978-*` (code b69e6e8f2, avant-salle puis « Rejoindre ») : enseignant 390, seul, faux serveur qui rend la page 494. Arrivée (`-1-arrivee`) : la scène avec « Bibliothèque », identique ; Plus (`-2-plus`) : « Reprendre : Coran, Mushaf de Médine — La classe s'était arrêtée page 494. », identique. Le défaut n'est pas reproduit au rendu.

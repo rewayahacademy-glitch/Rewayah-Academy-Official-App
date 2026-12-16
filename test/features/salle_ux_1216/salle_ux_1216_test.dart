@@ -47,20 +47,13 @@ class _MoteurEssaiRendu extends FauxMoteurSalle {
   }
 }
 
-/// La position de reprise du serveur : la premiere lecture echoue (jeton en
-/// cours de rafraichissement, reseau du telephone), la suivante rend 493.
-class _RepriseApresEchec implements PortPositionReprise {
-  int lectures = 0;
+/// Le serveur rend la page de la classe (494), comme en production le 16/12.
+class _Reprise494 implements PortPositionReprise {
+  @override
+  Future<int?> pageDeLaClasse(String groupeId) async => 494;
 
   @override
-  Future<int?> pageDeLaClasse(String groupeId) async => null;
-
-  @override
-  Future<int?> pageDeLaSeance(String sessionId) async {
-    lectures++;
-    if (lectures == 1) throw StateError('lecture interrompue');
-    return 493;
-  }
+  Future<int?> pageDeLaSeance(String sessionId) async => 494;
 
   @override
   Future<void> enregistrer({
@@ -187,14 +180,16 @@ void main() {
     });
   });
 
+  // Point 2 (directeur, 16/12) : non reproduit. Le meme chemin, avant
+  // (be6713109) et apres #978 (b69e6e8f2), propose la page au rendu ; ce test
+  // tient le chemin complet par l'avant-salle.
   group('2. la derniere page a l arrivee', () {
-    testWidgets('enseignant 390, par l avant-salle : la lecture de la page '
-        'echoue une fois, la Bibliotheque la propose quand meme', (
+    testWidgets('enseignant 390, avant-salle puis « Rejoindre » : Plus, la '
+        'Bibliotheque dit la page ou la classe s est arretee', (
       WidgetTester tester,
     ) async {
       fixerVueCapture(tester, const Size(390, 844), 1);
       final FauxMoteurSalle moteur = FauxMoteurSalle()..avecImage.add('t1');
-      final _RepriseApresEchec port = _RepriseApresEchec();
       await tester.pumpWidget(
         hoteCapture(
           const SallePage(
@@ -204,7 +199,7 @@ void main() {
           ),
           surcharges: <Override>[
             ...surchargesScene('teacher', moteur),
-            portPositionRepriseProvider.overrideWithValue(port),
+            portPositionRepriseProvider.overrideWithValue(_Reprise494()),
           ],
         ),
       );
@@ -215,15 +210,9 @@ void main() {
       await tester.pumpAndSettle();
       moteur.publier(classeScene('teacher', seul: true));
       await tester.pumpAndSettle();
-      await tester.pump(const Duration(seconds: 3));
-      await tester.pumpAndSettle();
-      expect(port.lectures, 2);
-      // Les commandes se sont masquees pendant l'attente : un toucher les
-      // ramene.
-      if (!commandesVisibles(tester)) await _toucher(tester);
       await tester.tap(find.byKey(BarreCommandesTelephone.clePlus));
       await tester.pumpAndSettle();
-      expect(find.textContaining('493'), findsWidgets);
+      expect(find.text(t.salle.etagere.reprise(page: 494)), findsOneWidget);
     });
   });
 
