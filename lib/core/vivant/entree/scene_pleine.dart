@@ -281,6 +281,8 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
   void initState() {
     super.initState();
     regie.cadrage = _cadrer;
+    // Ni porte ni route ici : rien ne va vers elle (Theatre.sansPorte).
+    regie.th.sansPorte = true;
     RegiePraxis.preparerLumiere();
   }
 

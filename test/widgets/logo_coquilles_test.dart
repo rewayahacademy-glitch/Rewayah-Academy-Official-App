@@ -311,6 +311,14 @@ void main() {
             scene.regie.th.versEcran(const Offset(214, 210)),
           );
           expect(praxis.overlaps(dessin), isFalse);
+          // Rien ne va vers la porte invisible (16/12/2026) : ni la lumiere,
+          // ni les etincelles, ni les mots (Theatre.sansPorte).
+          expect(scene.regie.th.sansPorte, isTrue);
+          expect(scene.regie.th.eclairage.dir, const Offset(0, -1));
+          expect(
+            scene.regie.th.cibleEtincelles.dy,
+            lessThan(scene.regie.th.versEcran(const Offset(100, 0)).dy),
+          );
           // Ni porte ni route derriere lui (« l'animation de Praxis qui sort
           // du logo et arrive » est retiree de l'ecran de chargement) ; la
           // page de connexion garde la sienne (test plus haut).

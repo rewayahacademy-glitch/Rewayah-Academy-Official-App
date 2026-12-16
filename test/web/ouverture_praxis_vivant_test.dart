@@ -174,6 +174,13 @@ void main() {
         .readAsStringSync();
     expect(scene, isNot(contains('DecorPeintre')));
     expect(scene, isNot(contains('_porte')));
+    // Ni vol vers la porte invisible : la scene pleine l'annonce au
+    // theatre ; la page de connexion, qui peint sa porte, n'y touche pas.
+    expect(scene, contains('regie.th.sansPorte = true;'));
+    expect(
+      File('lib/features/connexion/coquille_praxis.dart').readAsStringSync(),
+      isNot(contains('sansPorte')),
+    );
   });
 
   test('les phrases : l etat, puis les conseils de Praxis de l avant-salle, '

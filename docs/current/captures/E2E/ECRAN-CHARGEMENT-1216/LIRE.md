@@ -4,14 +4,14 @@
 
 - **Non prouvé en production.** Rien n'est fusionné. Ni staging, ni production, ni le directeur.
 - **Interprétation à confirmer.** La page HTML (`web/index.html`) n'avait aucune animation de Praxis. « L'animation de Praxis qui sort du logo et arrive » a été lue comme la porte du logo, sa lumière et la route qui s'allumaient en fondu derrière Praxis dans l'écran Flutter qui prend le relais (`ScenePleinePraxis`, écran de démarrage et écran de mise à jour). Elles sont retirées de ces deux écrans seulement. **La page de connexion n'est pas touchée** (précision du directeur : « pas celle de la page de connexion qui marche bien ») : ses 32 captures Flutter sont identiques au pixel près avant et après (`connexion-inchangee/`).
-- Les étincelles et les mots de Praxis dans l'écran de mise à jour s'envolent toujours vers la porte, qui ne se voit plus. Rien d'autre n'a été changé dans cette scène.
-- La lumière de Praxis (son contre-jour) vient toujours de la porte devenue invisible. Le bloc centré le place plus près d'elle, et son dessin varie un peu plus d'une taille d'écran à l'autre : la tolérance de `praxis_svg_test` passe de 0,005 à 0,008 rayon (un tiers de point).
+- Les mots de Praxis s'effacent maintenant sur place, au-dessus de lui ; ils s'écartent un peu l'un de l'autre en s'effaçant, comme avant leur envol. Ce mouvement n'a pas été montré au directeur.
 - Sous « Réduire les animations », le CSS ne fait aucun mouvement. Ce réglage n'a pas été capturé.
 - `tool/e2e/chargement_bis.mjs` cite des phrases que la page n'avait déjà plus avant ce lot (« Ouverture de Rewayah… », « Préparation de l'affichage… »). Il n'a pas été mis à jour.
 
 ## Ce qui est supprimé
 
 - Dans `ScenePleinePraxis` (`lib/core/vivant/entree/scene_pleine.dart`) : la porte du logo, sa lumière et la route qui s'allumaient derrière Praxis (`DecorPeintre` en fondu, contrôleur `_porte`).
+- Sur l'écran de mise à jour et l'écran de démarrage prolongé (`ScenePleinePraxis`) : le vol des étincelles et des mots de Praxis vers la porte, qui ne se voit plus. Les étincelles montent juste au-dessus de sa toque ; les mots s'effacent là où ils sont dits. La lumière de Praxis vient d'en haut, et non plus de la porte invisible. Un seul réglage, `Theatre.sansPorte`, posé par `ScenePleinePraxis` ; la page de connexion ne le pose pas.
 - Dans la page : les phrases « Préparation de votre espace… » (aucun espace ne se prépare pendant la lecture du code) et « Vous y êtes presque, la mise à jour est presque terminée » (deux fois « presque »).
 
 ## Ce qui change
@@ -47,6 +47,7 @@ Pour les refaire : `node tool/captures_ecran_chargement.mjs avant|apres`. La pag
 - `avant/` : `main` (b69e6e8f2), états normal, lent et échec, à 390×844 (×2), 1440×900 et 1280×800, en français et en arabe.
 - `apres/` : les mêmes, plus l'état « conseil » (le premier conseil après la phrase de l'état).
 - `flutter-relais/` : la première image de l'écran Flutter qui suit (390×844, 1440×900). Elle est identique à la page.
+- `mise-a-jour/avant/` et `mise-a-jour/apres/` : l'écran de mise à jour, thème clair, à 390×844 et 1440×900, pendant que Praxis parle : l'étincelle à mi-course (`etincelle-`), les mots dits (`mots-pendant-`), puis leur départ (`mots-envol-` : avant, ils se resserrent et filent vers la porte ; après, ils s'effacent sur place).
 - `connexion-inchangee/` : la page de connexion avant et après, identique au pixel près (`test/capture/c6_connexion_mots_capture_test.dart`, 32 captures comparées).
 
 ## Tests
@@ -65,4 +66,6 @@ Pour les refaire : `node tool/captures_ecran_chargement.mjs avant|apres`. La pag
   - que la boîte de Praxis ne touche pas le logo ;
   - qu'aucun `DecorPeintre` ne reste dans l'écran de démarrage ;
   - que le pied suit le logo, toujours hors de la zone sûre ;
-  - que le test « la porte du logo » de la connexion reste inchangé et vert.
+  - que le test « la porte du logo » de la connexion reste inchangé et vert ;
+  - que la scène pleine ne va plus vers la porte : lumière d'en haut, étincelles au-dessus de Praxis (`sansPorte`).
+- `test/core/vivant/entree/praxis_svg_test.dart` : la tolérance reste à 0,005 rayon ; sans porte, le dessin est le même à toutes les tailles.
