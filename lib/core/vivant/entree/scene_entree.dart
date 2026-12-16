@@ -150,7 +150,7 @@ enum CadreScene { tel, telPlein, large, largePlein }
 /// porte : tout point du sol à la profondeur z se projette à `horizon + H / z`, les largeurs
 /// en `1 / z`. Les bords de la route convergent donc vers la porte, et les dalles se resserrent.
 class Geo {
-  Geo(this.taille, this.cadre, this.rtl, this.hautScene, this.carte, {this.cam = 0}) {
+  Geo(this.taille, this.cadre, this.rtl, this.hautScene, this.carte, {this.cam = 0, this.tPlein}) {
     final double w = taille.width, h = taille.height;
     double cx = w / 2, top, lw0;
     switch (cadre) {
@@ -168,7 +168,7 @@ class Geo {
         champ = Offset.zero & taille;
         lw0 = math.min(w * 0.52, h * 0.25);
         top = math.max(64, h * 0.115);
-        final ({double y, double t}) solTel = _solPlein(math.min(h * 0.735, h - 232), math.min(w * 0.50, h * 0.235), top, lw0, h);
+        final ({double y, double t}) solTel = _solPlein(math.min(h * 0.735, h - 232), math.min(w * 0.50, h * 0.235), top, lw0, h, tPlein);
         tProche = solTel.t;
         yProche = solTel.y;
         xProche = w / 2;
@@ -189,7 +189,7 @@ class Geo {
         champ = Offset.zero & taille;
         lw0 = h * 0.33;
         top = h * 0.06;
-        final ({double y, double t}) solLarge = _solPlein(h * 0.72, h * 0.25, top, lw0, h);
+        final ({double y, double t}) solLarge = _solPlein(h * 0.72, h * 0.25, top, lw0, h, tPlein);
         tProche = solLarge.t;
         yProche = solLarge.y;
         xProche = w / 2;
@@ -231,7 +231,12 @@ class Geo {
   /// (au-dessus du logo et de la phrase, `scene_pleine.dart`, `solOuverture`) ; jamais plus
   /// haut que la porte ne le permet, sauf si [hautScene] l'exige, et Praxis tient sous le haut
   /// de l'écran.
-  ({double y, double t}) _solPlein(double y, double t, double top, double lw0, double h) {
+  ///
+  /// ECRAN-CHARGEMENT-LOGO (directeur, 16/12/2026 : « RIEN SUR LE LOGO ») : quand [tPlein] est
+  /// donne (ecrans de chargement et de mise a jour, `placeOuverture`), Praxis est sous le logo :
+  /// ses pieds sont exactement en [hautScene] et sa largeur vaut [tPlein], sans plancher.
+  ({double y, double t}) _solPlein(double y, double t, double top, double lw0, double h, double? tPlein) {
+    if (tPlein != null) return (y: hautScene, t: tPlein);
     // Le plancher (sous la porte) cede devant [hautScene] : en fenetre basse
     // avec un long pied (telephone couche, attente longue), Praxis ne descend
     // jamais sur le texte ni sur le bouton (revue du 04/12/2026, 740 x 360).
@@ -243,6 +248,9 @@ class Geo {
   final CadreScene cadre;
   final bool rtl;
   final double hautScene, cam;
+
+  /// La largeur de Praxis imposee en cadre plein (`placeOuverture`) ; nulle ailleurs.
+  final double? tPlein;
   final Rect carte;
   late final Rect champ, logo;
   late final double tProche, yProche, xProche, k, lw, Z, lnZ, horizon, H, demiLargeur;
@@ -583,6 +591,13 @@ class Theatre extends ChangeNotifier {
   /// n'y change.
   bool sansPorte = false;
 
+  /// ECRAN-CHARGEMENT-LOGO (directeur, 16/12/2026 : « RIEN SUR LE LOGO ») :
+  /// sur les ecrans de chargement, le haut le plus haut permis aux mots de
+  /// Praxis (le bas du logo plus 16 points, `ScenePleinePraxis`) ; ses mots
+  /// rapetissent pour tenir entre ce plafond et sa toque. Nul ailleurs
+  /// (connexion) : rien n'y change.
+  double? plafondMots;
+
   /// Ou vont les etincelles : la lumiere de la porte, ou, [sansPorte], juste
   /// au-dessus de la toque de Praxis.
   Offset get cibleEtincelles => sansPorte ? versEcran(const Offset(100, -60)) : geo.lueur;
@@ -629,14 +644,24 @@ class Theatre extends ChangeNotifier {
       corps *= 0.9;
       tout = mise(corps, 2);
     }
-    final TextStyle st = styleMots(corps);
     final Offset pied = piedPraxis;
     final double l = largeurPraxis;
     // PE-F8 : la ligne finit au-dessus de la toque, meme quand le ressort
     // grossit un mot (x 1,18) et avec le halo du mot (6 de chaque cote).
-    final double tete = math.min(pied.dy - l * (1.06 - 0.08 * cl(px.assis.x)) - 10, toquePraxis.top - 0.1 * tout.height - 8);
+    double teteDe(TextPainter p) => math.min(pied.dy - l * (1.06 - 0.08 * cl(px.assis.x)) - 10, toquePraxis.top - 0.1 * p.height - 8);
+    final double? plafond = plafondMots;
+    if (plafond != null) {
+      // Les mots tiennent entre le plafond (sous le logo) et la toque.
+      while (corps > 12 && tout.height > teteDe(tout) - plafond) {
+        corps *= 0.9;
+        tout.dispose();
+        tout = mise(corps, 2);
+      }
+    }
+    final TextStyle st = styleMots(corps);
+    final double tete = teteDe(tout);
     final double cx = cl(pied.dx, gauche + tout.width / 2, math.max(gauche + tout.width / 2, droite - tout.width / 2));
-    final double haut = math.max(g.champ.top + (g.grand ? 14 : 48), tete - tout.height);
+    final double haut = math.max(plafond ?? g.champ.top + (g.grand ? 14 : 48), tete - tout.height);
     final Offset origine = Offset(cx - tout.width / 2, haut);
     final List<MotVol> mots = <MotVol>[];
     double t = 0.16;
@@ -787,7 +812,9 @@ class Theatre extends ChangeNotifier {
   }
 
   void etincelle() {
-    if (reduit) return;
+    // ECRAN-CHARGEMENT-LOGO : sans porte, le logo est au-dessus de Praxis ;
+    // aucune etincelle ne monte vers lui.
+    if (reduit || sansPorte) return;
     etincelles.add(Etincelle(versEcran(Offset(100 + px.mdx.x, 108 + px.mdy.x + px.hauteurCorps))));
   }
 

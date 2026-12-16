@@ -399,8 +399,9 @@
       voir praxis:debut), aux memes pieds et a la meme largeur : rien ne
       saute, aucun eclair. ECRAN-CHARGEMENT-1216 (directeur, 16/12/2026) : ni
       porte ni route ne s'allument plus derriere lui (« l'animation de Praxis
-      qui sort du logo et arrive » est retiree) ; Praxis, le logo et le pied
-      forment un bloc centre, sans que rien ne touche le logo.
+      qui sort du logo et arrive » est retiree). ECRAN-CHARGEMENT-LOGO (meme
+      jour : « RIEN SUR LE LOGO ») : le logo seul en haut du bloc centre,
+      puis Praxis, puis la barre et sa phrase.
       Les couleurs du ciel viennent de la scene (lumiere_entree.dart) ; elles
       sont ecrites et verifiees par test/core/vivant/entree/praxis_svg_test.dart.
     */
@@ -486,8 +487,9 @@
     /*
       La marque reste (DECISION-ANTI-GENERIQUE-2026-12-03 : le logo reste a sa
       place sur les ecrans de chargement) : le logo vertical, a sa taille
-      d'avant (min(55vw, 256px)), borne a 18 % de la hauteur, centre 32
-      points sous Praxis, 24 points au-dessus de la barre et de la phrase. Le dessin est celui de
+      d'avant (min(55vw, 256px)), borne a 18 % de la hauteur, seul en haut
+      du bloc centre, 64 points au-dessus de Praxis, rien dessus ni au-dessus
+      (ECRAN-CHARGEMENT-LOGO, directeur, 16/12/2026). Le dessin est celui de
       assets/brand/logo/violet/logo-vertical.svg, tel quel (fond clair :
       violet, README du logo) ; en theme sombre, le remplissage de
       blanc/logo-vertical.svg (meme trace, seule la couleur change). Place par
@@ -683,9 +685,9 @@
     // scene_entree.dart, classe Geo, cadres telPlein et largePlein, camera
     // posee ; scene_pleine.dart, logoOuverture) : ses pieds en (xProche,
     // yProche), sa largeur tProche (boite de 200 unites, pieds en (100, 206)),
-    // le degrade du ciel de horizon - 0,9 H a horizon + 1,5 H. Le logo se pose
-    // au-dessus du pied (la phrase), Praxis au-dessus du logo, jamais plus
-    // haut que la porte ne le permet. Ces formules changent avec Geo ;
+    // le degrade du ciel de horizon - 0,9 H a horizon + 1,5 H. Le logo en
+    // haut du bloc, Praxis sous le logo, le pied sous Praxis
+    // (ECRAN-CHARGEMENT-LOGO, 16/12/2026). Ces formules changent avec Geo ;
     // test/core/vivant/entree/ouverture_geometrie_test.dart les compare.
     (function () {
       var ouverture = document.getElementById('ouverture');
@@ -693,41 +695,39 @@
       var logo = document.getElementById('ouverture-logo');
       var pied = ouverture && ouverture.querySelector('.ouverture-pied');
       if (!ouverture || !praxis.length || !logo || !pied) return;
-      var SL = 716, SH = 707, RESERVE = 64, ECART = 16;
-      // ECRAN-CHARGEMENT-1216 (directeur, 16/12/2026 : « rien ne doit etre
-      // sur le logo » ; plus de composition « toute coincee en bas ») :
-      // Praxis, 32 points, le logo, 24 points, le pied, en un seul bloc
-      // centre dans la hauteur (placeOuverture de scene_pleine.dart).
-      var ECART_PRAXIS = 32, ECART_PIED = 24;
-      // placeOuverture (scene_pleine.dart) et Geo._solPlein : le logo 16
-      // points au-dessus du pied, Praxis 16 points au-dessus du logo ; si
-      // Praxis n'a plus sa place sous la porte, le logo se range a cote de
-      // lui (du cote du debut de ligne) et Praxis se tient sur sa ligne ; le
-      // plancher sous la porte cede toujours devant le pied.
-      function geo(w, h, reserve, rtl) {
-        var lw0, top, tP, yP;
+      var SL = 716, SH = 707, RESERVE = 64;
+      // ECRAN-CHARGEMENT-LOGO (directeur, 16/12/2026 : « j'ai bien dit RIEN
+      // SUR LE LOGO » ; « rien ne doit etre sur le logo ») : de haut en bas,
+      // le logo seul, 64 points de vide, Praxis (sa boite, lumiere et souffle
+      // compris : 1,12 fois sa largeur au-dessus des pieds, 0,02 dessous),
+      // 24 points, le pied (la barre, puis la phrase de Praxis), en un seul
+      // bloc centre dans la hauteur (placeOuverture de scene_pleine.dart).
+      // Rien au-dessus du logo, rien dessus. Si le bloc ne tient pas, Praxis
+      // rapetisse d'abord ; le logo jamais.
+      var ECART_LOGO_PRAXIS = 64, ECART_PIED = 24, MARGE = 24;
+      var BOITE_HAUT = 1.12, BOITE_BAS = 0.02;
+      function geo(w, h, reserve) {
+        var lw0, top, tP;
         if (w >= 840) {
-          lw0 = h * 0.33; top = h * 0.06; tP = h * 0.25; yP = h * 0.72;
+          lw0 = h * 0.33; top = h * 0.06; tP = h * 0.25;
         } else {
           lw0 = Math.min(w * 0.52, h * 0.25); top = Math.max(64, h * 0.115);
-          tP = Math.min(w * 0.50, h * 0.235); yP = Math.min(h * 0.735, h - 232);
+          tP = Math.min(w * 0.50, h * 0.235);
         }
         var lh = Math.max(56, Math.min(Math.min(w * 0.55, 256) * 489 / 680, h * 0.18));
         var ll = lh * 680 / 489, lx = w / 2 - ll / 2;
-        var lb = h - reserve - ECART;
-        var plancher = top + SH * (lw0 / SL) + h * 0.06;
-        var sol = lb - lh - ECART;
-        var ly = lb - lh, piedHaut = null;
-        var bloc = tP * 1.095 + ECART_PRAXIS + lh + ECART_PIED + reserve;
-        var solCentre = Math.max((h - bloc) / 2 + tP * 1.095, plancher);
-        if (solCentre + ECART_PRAXIS + lh + ECART_PIED + reserve <= h) {
-          sol = solCentre; ly = sol + ECART_PRAXIS; piedHaut = ly + lh + ECART_PIED;
-        } else if (sol < plancher) {
-          var cx = w / 2 + (rtl ? 1 : -1) * (tP * 0.57 + ECART + ll / 2);
-          if (cx - ll / 2 >= ECART && cx + ll / 2 <= w - ECART) { lx = cx - ll / 2; sol = lb; }
-        }
-        yP = Math.min(Math.max(Math.min(yP, sol), plancher), sol);
-        tP = Math.min(tP, (yP - 8) / 1.095);
+        var ecart = ECART_LOGO_PRAXIS;
+        var fixe = lh + ecart + ECART_PIED + reserve;
+        var libre = h - 2 * MARGE - fixe;
+        if (libre < 0) libre = h - fixe;
+        // Fenetre tres basse et long pied : Praxis n'a plus de place ; le vide
+        // sous le logo se referme (il n'y a plus rien dessous).
+        if (libre < 0) { ecart = Math.max(0, ecart + libre); fixe = lh + ecart + ECART_PIED + reserve; }
+        tP = Math.max(0, Math.min(tP, libre / (BOITE_HAUT + BOITE_BAS)));
+        var bloc = fixe + tP * (BOITE_HAUT + BOITE_BAS);
+        var ly = Math.max(0, (h - bloc) / 2);
+        var yP = ly + lh + ecart + tP * BOITE_HAUT;
+        var piedHaut = yP + tP * BOITE_BAS + ECART_PIED;
         var bas = top + SH * (lw0 / SL) - h * 0.032;
         var Z = Math.min(14, Math.max(6, tP / (lw0 * 0.122)));
         var hz = (bas - yP / Z) / (1 - 1 / Z), H = yP - hz;
@@ -742,8 +742,7 @@
         // le texte est agrandi.
         var bord = parseFloat(window.getComputedStyle(pied).bottom) || 0;
         var reserve = Math.max(RESERVE, pied.offsetHeight + bord);
-        var etat = window.__ouverture || {};
-        var g = geo(w, h, reserve, etat.langue === 'ar');
+        var g = geo(w, h, reserve);
         var y0 = g.hz - 0.9 * g.H, y1 = g.hz + 1.5 * g.H, d = y1 - y0;
         function at(f) { return (y0 + d * f).toFixed(1) + 'px'; }
         ouverture.style.background = 'linear-gradient(to bottom, var(--ciel-0) ' + at(0) +
@@ -753,9 +752,9 @@
         logo.style.top = g.ly.toFixed(2) + 'px';
         logo.style.width = g.ll.toFixed(2) + 'px';
         logo.style.height = g.lh.toFixed(2) + 'px';
-        // Le pied suit le logo quand le bloc est centre ; il garde son bord
-        // (zone sure) dans la feuille de style et n'est que translate.
-        pied.style.transform = g.piedHaut === null ? '' :
+        // Le pied suit Praxis dans le bloc centre ; il garde son bord (zone
+        // sure) dans la feuille de style et n'est que translate.
+        pied.style.transform =
           'translateY(' + (g.piedHaut + pied.offsetHeight - (h - bord)).toFixed(2) + 'px)';
         var u = g.tP / 200;
         for (var i = 0; i < praxis.length; i++) {
@@ -769,9 +768,9 @@
           px.style.width = (l * u).toFixed(2) + 'px';
           px.style.height = (ph * u).toFixed(2) + 'px';
         }
-        // Les conseils ne se disent que dans le bloc centre : en bas, un
-        // conseil long descendrait dans la zone sure.
-        ouverture.setAttribute('data-bloc', g.piedHaut === null ? 'bas' : 'centre');
+        // Le bloc est toujours centre (ECRAN-CHARGEMENT-LOGO) : les conseils
+        // se disent sous la barre.
+        ouverture.setAttribute('data-bloc', 'centre');
         if (ouverture.classList.contains('place')) {
           ouverture.classList.add('suivi');
         } else {

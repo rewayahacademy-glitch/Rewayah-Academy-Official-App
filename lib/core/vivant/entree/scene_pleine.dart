@@ -19,9 +19,10 @@
 //    pieds, a la meme largeur.
 // 3. **Meme logo, meme place.** La marque reste (DECISION-ANTI-GENERIQUE du
 //    03/12/2026 : le logo reste a sa place sur les ecrans de chargement) : le
-//    logo vertical ([BrandLogo]), a sa taille d'avant, centre sous Praxis,
-//    au-dessus de la phrase ; l'ouverture HTML pose le meme fichier au meme
-//    endroit ([logoOuverture]).
+//    logo vertical ([BrandLogo]), a sa taille d'avant, seul en haut du bloc
+//    centre, Praxis 64 points dessous, puis la barre et la phrase
+//    (ECRAN-CHARGEMENT-LOGO, directeur, 16/12/2026 : « RIEN SUR LE LOGO ») ;
+//    l'ouverture HTML pose le meme fichier au meme endroit ([logoOuverture]).
 // 4. **Ni porte ni route.** ECRAN-CHARGEMENT-1216 (directeur, 16/12/2026 :
 //    « Tu supprimes l'animation de Praxis qui sort du logo et arrive car ca
 //    ne marche pas et en plus le temps ne le permet jamais ») : la porte du
@@ -86,46 +87,42 @@ double zoneSureBas(BuildContext context) => math.max(
   MediaQueryData.fromView(View.of(context)).viewPadding.bottom,
 );
 
-/// Le plus haut que les pieds de Praxis peuvent monter en cadre plein : un
-/// peu sous le bas de la porte (meme calcul que `Geo`, cadres `telPlein` et
-/// `largePlein`, `_solPlein`), sinon la route n'a plus de profondeur.
-double plancherOuverture(Size taille) {
-  final double w = taille.width, h = taille.height;
-  final bool grand = cadrePlein(taille) == CadreScene.largePlein;
-  final double lw0 = grand ? h * 0.33 : math.min(w * 0.52, h * 0.25);
-  final double top = grand ? h * 0.06 : math.max(64, h * 0.115);
-  return top + symboleHauteur * (lw0 / symboleLargeur) + h * 0.06;
-}
+/// ECRAN-CHARGEMENT-LOGO (directeur, 16/12/2026 : « j'ai bien dit RIEN SUR
+/// LE LOGO » ; « rien ne doit etre sur le logo ») : le vide entre le bas du
+/// logo et le haut de la boite de Praxis (sa lumiere et son souffle compris).
+const double ecartLogoPraxis = AppSpacing.respiration;
 
-/// L'ecart entre les pieds de Praxis et le haut du logo, quand le bloc est
-/// centre (ECRAN-CHARGEMENT-1216, directeur, 16/12/2026 : « rien ne doit etre
-/// sur le logo ») : chaque element a sa place, rien ne touche le logo.
-const double ecartPraxisLogo = AppSpacing.xxxl;
+/// L'ecart entre le bas de la boite de Praxis et le pied (la barre, puis la
+/// phrase de Praxis).
+const double ecartPraxisPied = AppSpacing.xxl;
 
-/// L'ecart entre le bas du logo et le pied (la barre et la phrase), quand le
-/// bloc est centre.
-const double ecartLogoPied = AppSpacing.xxl;
+/// La marge gardee au-dessus et au-dessous du bloc quand il tient.
+const double margeBlocOuverture = AppSpacing.xxl;
 
-/// La place du logo vertical, le sol de Praxis (le plus bas permis a ses
-/// pieds) et le haut du pied ([piedHaut]), le pied gardant [reserve] de
+/// La boite de Praxis au-dessus de ses pieds, en largeurs de Praxis : son
+/// dessin monte a 1,095 (de la toque aux pieds, `praxis_svg_test`), son
+/// souffle et son rebond l'etirent de 1,7 % au plus ; 1,12 couvre tout.
+const double boitePraxisHaut = 1.12;
+
+/// La boite de Praxis sous ses pieds (le bas du dessin), en largeurs.
+const double boitePraxisBas = 0.02;
+
+/// La place du logo vertical, le sol de Praxis (ses pieds), sa largeur
+/// ([praxis]) et le haut du pied ([piedHaut]), le pied gardant [reserve] de
 /// hauteur (son bord compris).
 ///
-/// ECRAN-CHARGEMENT-1216 (directeur, 16/12/2026 : « rien ne doit etre sur le
-/// logo » ; la composition n'est plus « toute coincee en bas ») : d'ordinaire
-/// Praxis, le logo et le pied forment un seul bloc, centre dans la hauteur de
-/// l'ecran : Praxis, 32 points, le logo, 24 points, le pied. Le bloc ne monte
-/// jamais au-dessus du plancher de Praxis ([plancherOuverture]) ; s'il ne
-/// tient plus dans l'ecran (fenetre basse, attente longue avec sa relance,
-/// texte agrandi), on revient a la disposition d'avant, le pied en bas
-/// ([piedHaut] nul) : le logo 16 points au-dessus du pied, Praxis 16 points
-/// au-dessus du logo, ou, si Praxis n'a plus sa place, le logo range a cote
-/// de lui, du cote du debut de ligne.
+/// ECRAN-CHARGEMENT-LOGO (directeur, 16/12/2026 : « RIEN SUR LE LOGO ») : un
+/// seul bloc, centre dans la hauteur de l'ecran, de haut en bas : le logo
+/// seul (rien au-dessus, rien dessus), 64 points de vide, Praxis, 24 points,
+/// le pied (la barre et la phrase de Praxis). Si le bloc ne tient pas,
+/// Praxis rapetisse d'abord, le logo jamais ; rien ne se chevauche. [rtl] ne
+/// change rien (bloc centre).
 ///
 /// Le logo a sa taille d'avant (55 % de la largeur, 256 au plus, l'ancien
-/// `EcranDemarrage.largeurLogo`), bornee a 18 % de la hauteur pour laisser sa
-/// place a Praxis, jamais sous le minimum du vertical. Meme calcul que
-/// `geo()` de `web/index.html`. **Pure.**
-({Rect logo, double sol, double? piedHaut}) placeOuverture(
+/// `EcranDemarrage.largeurLogo`), bornee a 18 % de la hauteur, jamais sous
+/// le minimum du vertical. Meme calcul que `geo()` de `web/index.html`.
+/// **Pure.**
+({Rect logo, double sol, double praxis, double? piedHaut}) placeOuverture(
   Size taille,
   double reserve, {
   bool rtl = false,
@@ -141,41 +138,30 @@ const double ecartLogoPied = AppSpacing.xxl;
   );
   final double lw = lh * proportion;
   final bool grand = cadrePlein(taille) == CadreScene.largePlein;
-  final double tP = grand ? h * 0.25 : math.min(w * 0.50, h * 0.235);
-  final double plancher = plancherOuverture(taille);
-  // Le bloc centre : la boite du dessin de Praxis (1,095 fois sa largeur,
-  // de la toque aux pieds), le logo, le pied.
-  final double bloc =
-      tP * 1.095 + ecartPraxisLogo + lh + ecartLogoPied + reserve;
-  final double solCentre = math.max((h - bloc) / 2 + tP * 1.095, plancher);
-  if (solCentre + ecartPraxisLogo + lh + ecartLogoPied + reserve <= h) {
-    final Rect logo = Rect.fromLTWH(
-      w / 2 - lw / 2,
-      solCentre + ecartPraxisLogo,
-      lw,
-      lh,
-    );
-    return (logo: logo, sol: solCentre, piedHaut: logo.bottom + ecartLogoPied);
+  const double boite = boitePraxisHaut + boitePraxisBas;
+  double ecart = ecartLogoPraxis;
+  double fixe = lh + ecart + ecartPraxisPied + reserve;
+  double libre = h - 2 * margeBlocOuverture - fixe;
+  if (libre < 0) libre = h - fixe;
+  if (libre < 0) {
+    // Fenetre tres basse et long pied : Praxis n'a plus de place ; le vide
+    // sous le logo se referme (il n'y a plus rien dessous).
+    ecart = math.max(0, ecart + libre);
+    fixe = lh + ecart + ecartPraxisPied + reserve;
   }
-  final double bas = h - reserve - AppSpacing.lg;
-  final Rect dessous = Rect.fromLTWH(w / 2 - lw / 2, bas - lh, lw, lh);
-  final double sol = dessous.top - AppSpacing.lg;
-  if (sol >= plancher) return (logo: dessous, sol: sol, piedHaut: null);
-  // A cote : la demi-largeur du dessin de Praxis (sa boite de 228 unites sur
-  // 200, mains comprises), plus 16 points.
-  final double ecart = tP * 0.57 + AppSpacing.lg + lw / 2;
-  final double cx = rtl ? w / 2 + ecart : w / 2 - ecart;
-  final Rect cote = Rect.fromCenter(
-    center: Offset(cx, bas - lh / 2),
-    width: lw,
-    height: lh,
+  final double tP = math.max(
+    0,
+    math.min(grand ? h * 0.25 : math.min(w * 0.50, h * 0.235), libre / boite),
   );
-  if (cote.left < AppSpacing.lg || cote.right > w - AppSpacing.lg) {
-    // Ni dessous ni a cote : le logo reste dessous, Praxis au plus haut que
-    // la porte permet (limite connue, fenetres tres basses).
-    return (logo: dessous, sol: sol, piedHaut: null);
-  }
-  return (logo: cote, sol: bas, piedHaut: null);
+  final double haut = math.max(0, (h - fixe - tP * boite) / 2);
+  final Rect logo = Rect.fromLTWH(w / 2 - lw / 2, haut, lw, lh);
+  final double sol = logo.bottom + ecart + tP * boitePraxisHaut;
+  return (
+    logo: logo,
+    sol: sol,
+    praxis: tP,
+    piedHaut: sol + tP * boitePraxisBas + ecartPraxisPied,
+  );
 }
 
 /// La place du logo vertical ([placeOuverture]).
@@ -190,6 +176,27 @@ double solOuverture(Size taille, double reserve, {bool rtl = false}) =>
 /// ([placeOuverture]).
 double? piedHautOuverture(Size taille, double reserve, {bool rtl = false}) =>
     placeOuverture(taille, reserve, rtl: rtl).piedHaut;
+
+/// La geometrie de la scene pleine : Praxis sous le logo, a la place et a la
+/// largeur de [placeOuverture].
+Geo geoOuverture(
+  Size taille,
+  double reserve, {
+  bool rtl = false,
+  double cam = 1,
+}) {
+  final ({Rect logo, double sol, double praxis, double? piedHaut}) place =
+      placeOuverture(taille, reserve, rtl: rtl);
+  return Geo(
+    taille,
+    cadrePlein(taille),
+    rtl,
+    place.sol,
+    Rect.zero,
+    cam: cam,
+    tPlein: place.praxis,
+  );
+}
 
 /// Les positions des couleurs de [couleursCiel].
 const List<double> positionsCiel = <double>[0, 0.2, 0.375, 0.5, 1];
@@ -294,14 +301,7 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
 
   Geo _cadrer(double cam) {
     final Size taille = _taille.isEmpty ? const Size(390, 844) : _taille;
-    return Geo(
-      taille,
-      cadrePlein(taille),
-      _rtl,
-      solOuverture(taille, _reserve, rtl: _rtl),
-      Rect.zero,
-      cam: cam,
-    );
+    return geoOuverture(taille, _reserve, rtl: _rtl, cam: cam);
   }
 
   /// Pose Praxis des la premiere image : il est la ou l'ouverture HTML le
@@ -392,10 +392,12 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
         regie.th.geo = _cadrer(regie.th.cam.x);
         _poser();
         final Geo geo = regie.th.geo;
-        final ({Rect logo, double sol, double? piedHaut}) place =
+        final ({Rect logo, double sol, double praxis, double? piedHaut}) place =
             placeOuverture(geo.taille, reserve, rtl: geo.rtl);
         final Rect logo = place.logo;
         final double? piedHaut = place.piedHaut;
+        // Les mots de Praxis restent sous le logo (ECRAN-CHARGEMENT-LOGO).
+        regie.th.plafondMots = logo.bottom + AppSpacing.lg;
         return Stack(
           fit: StackFit.expand,
           children: <Widget>[
@@ -437,8 +439,8 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
                 ),
               ),
             ),
-            // Le pied suit le logo quand le bloc est centre ; sinon il est en
-            // bas, comme avant (meme regle que `placer()` de la page).
+            // Le pied sous Praxis, dans le bloc centre (meme regle que
+            // `placer()` de la page).
             PositionedDirectional(
               start: 0,
               end: 0,
@@ -465,14 +467,7 @@ mesuresOuverture(
   double reserve = reservePiedOuverture,
   bool rtl = false,
 }) {
-  final Geo g = Geo(
-    taille,
-    cadrePlein(taille),
-    rtl,
-    solOuverture(taille, reserve, rtl: rtl),
-    Rect.zero,
-    cam: 1,
-  );
+  final Geo g = geoOuverture(taille, reserve, rtl: rtl);
   return (
     pied: Offset(g.xProche, g.yProche),
     logo: logoOuverture(taille, reserve, rtl: rtl),
