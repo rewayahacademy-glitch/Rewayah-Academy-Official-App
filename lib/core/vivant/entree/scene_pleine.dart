@@ -22,8 +22,13 @@
 //    logo vertical ([BrandLogo]), a sa taille d'avant, centre sous Praxis,
 //    au-dessus de la phrase ; l'ouverture HTML pose le meme fichier au meme
 //    endroit ([logoOuverture]).
-// 4. **Puis la porte s'allume.** La porte du logo, sa lumiere et la route
-//    apparaissent en fondu derriere lui ; rien ne saute.
+// 4. **Ni porte ni route.** ECRAN-CHARGEMENT-1216 (directeur, 16/12/2026 :
+//    « Tu supprimes l'animation de Praxis qui sort du logo et arrive car ca
+//    ne marche pas et en plus le temps ne le permet jamais ») : la porte du
+//    logo, sa lumiere et la route ne s'allument plus derriere lui sur les
+//    ecrans de chargement et de mise a jour. Praxis vit sur place (il
+//    respire, il cligne), comme dans la salle. La page de connexion garde sa
+//    scene, sans changement (`coquille_praxis.dart`).
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -50,7 +55,7 @@ CadreScene cadrePlein(Size taille) => taille.width >= AppGabarit.seuilEtendu
     : CadreScene.telPlein;
 
 /// Les couleurs du ciel de la scene, du haut au sol, et leurs positions dans
-/// le degrade (meme degrade que le decor, `DecorPeintre`, etape 1).
+/// le degrade (meme degrade que le decor, celui de la scene de connexion, etape 1).
 List<Color> couleursCiel() => <Color>[
   Teinte.cielHaut,
   melange(Teinte.cielHaut, Teinte.cielHorizon, 0.5),
@@ -92,18 +97,35 @@ double plancherOuverture(Size taille) {
   return top + symboleHauteur * (lw0 / symboleLargeur) + h * 0.06;
 }
 
-/// La place du logo vertical et le sol de Praxis (le plus bas permis a ses
-/// pieds), au-dessus du pied qui garde [reserve] en bas.
+/// L'ecart entre les pieds de Praxis et le haut du logo, quand le bloc est
+/// centre (ECRAN-CHARGEMENT-1216, directeur, 16/12/2026 : « rien ne doit etre
+/// sur le logo ») : chaque element a sa place, rien ne touche le logo.
+const double ecartPraxisLogo = AppSpacing.xxxl;
+
+/// L'ecart entre le bas du logo et le pied (la barre et la phrase), quand le
+/// bloc est centre.
+const double ecartLogoPied = AppSpacing.xxl;
+
+/// La place du logo vertical, le sol de Praxis (le plus bas permis a ses
+/// pieds) et le haut du pied ([piedHaut]), le pied gardant [reserve] de
+/// hauteur (son bord compris).
+///
+/// ECRAN-CHARGEMENT-1216 (directeur, 16/12/2026 : « rien ne doit etre sur le
+/// logo » ; la composition n'est plus « toute coincee en bas ») : d'ordinaire
+/// Praxis, le logo et le pied forment un seul bloc, centre dans la hauteur de
+/// l'ecran : Praxis, 32 points, le logo, 24 points, le pied. Le bloc ne monte
+/// jamais au-dessus du plancher de Praxis ([plancherOuverture]) ; s'il ne
+/// tient plus dans l'ecran (fenetre basse, attente longue avec sa relance,
+/// texte agrandi), on revient a la disposition d'avant, le pied en bas
+/// ([piedHaut] nul) : le logo 16 points au-dessus du pied, Praxis 16 points
+/// au-dessus du logo, ou, si Praxis n'a plus sa place, le logo range a cote
+/// de lui, du cote du debut de ligne.
 ///
 /// Le logo a sa taille d'avant (55 % de la largeur, 256 au plus, l'ancien
 /// `EcranDemarrage.largeurLogo`), bornee a 18 % de la hauteur pour laisser sa
-/// place a Praxis, jamais sous le minimum du vertical. D'ordinaire il est
-/// centre, 16 points au-dessus du pied, et Praxis se tient 16 points au-dessus
-/// de lui (comme l'ouverture HTML). Quand le pied grandit au point que Praxis
-/// n'aurait plus sa place sous la porte (fenetre basse, attente longue avec sa
-/// relance), le logo se range a cote de Praxis, du cote du debut de ligne, et
-/// Praxis se tient sur la meme ligne, 16 points au-dessus du pied. **Pure.**
-({Rect logo, double sol}) placeOuverture(
+/// place a Praxis, jamais sous le minimum du vertical. Meme calcul que
+/// `geo()` de `web/index.html`. **Pure.**
+({Rect logo, double sol, double? piedHaut}) placeOuverture(
   Size taille,
   double reserve, {
   bool rtl = false,
@@ -118,15 +140,29 @@ double plancherOuverture(Size taille) {
     ),
   );
   final double lw = lh * proportion;
+  final bool grand = cadrePlein(taille) == CadreScene.largePlein;
+  final double tP = grand ? h * 0.25 : math.min(w * 0.50, h * 0.235);
+  final double plancher = plancherOuverture(taille);
+  // Le bloc centre : la boite du dessin de Praxis (1,095 fois sa largeur,
+  // de la toque aux pieds), le logo, le pied.
+  final double bloc =
+      tP * 1.095 + ecartPraxisLogo + lh + ecartLogoPied + reserve;
+  final double solCentre = math.max((h - bloc) / 2 + tP * 1.095, plancher);
+  if (solCentre + ecartPraxisLogo + lh + ecartLogoPied + reserve <= h) {
+    final Rect logo = Rect.fromLTWH(
+      w / 2 - lw / 2,
+      solCentre + ecartPraxisLogo,
+      lw,
+      lh,
+    );
+    return (logo: logo, sol: solCentre, piedHaut: logo.bottom + ecartLogoPied);
+  }
   final double bas = h - reserve - AppSpacing.lg;
   final Rect dessous = Rect.fromLTWH(w / 2 - lw / 2, bas - lh, lw, lh);
   final double sol = dessous.top - AppSpacing.lg;
-  final double plancher = plancherOuverture(taille);
-  if (sol >= plancher) return (logo: dessous, sol: sol);
+  if (sol >= plancher) return (logo: dessous, sol: sol, piedHaut: null);
   // A cote : la demi-largeur du dessin de Praxis (sa boite de 228 unites sur
   // 200, mains comprises), plus 16 points.
-  final bool grand = cadrePlein(taille) == CadreScene.largePlein;
-  final double tP = grand ? h * 0.25 : math.min(w * 0.50, h * 0.235);
   final double ecart = tP * 0.57 + AppSpacing.lg + lw / 2;
   final double cx = rtl ? w / 2 + ecart : w / 2 - ecart;
   final Rect cote = Rect.fromCenter(
@@ -137,9 +173,9 @@ double plancherOuverture(Size taille) {
   if (cote.left < AppSpacing.lg || cote.right > w - AppSpacing.lg) {
     // Ni dessous ni a cote : le logo reste dessous, Praxis au plus haut que
     // la porte permet (limite connue, fenetres tres basses).
-    return (logo: dessous, sol: sol);
+    return (logo: dessous, sol: sol, piedHaut: null);
   }
-  return (logo: cote, sol: bas);
+  return (logo: cote, sol: bas, piedHaut: null);
 }
 
 /// La place du logo vertical ([placeOuverture]).
@@ -150,11 +186,16 @@ Rect logoOuverture(Size taille, double reserve, {bool rtl = false}) =>
 double solOuverture(Size taille, double reserve, {bool rtl = false}) =>
     placeOuverture(taille, reserve, rtl: rtl).sol;
 
+/// Le haut du pied quand le bloc est centre, nul quand le pied est en bas
+/// ([placeOuverture]).
+double? piedHautOuverture(Size taille, double reserve, {bool rtl = false}) =>
+    placeOuverture(taille, reserve, rtl: rtl).piedHaut;
+
 /// Les positions des couleurs de [couleursCiel].
 const List<double> positionsCiel = <double>[0, 0.2, 0.375, 0.5, 1];
 
 /// Le ciel seul : le degrade du decor, cale sur l'horizon de [geo]. Il ne
-/// bouge pas ; la porte et la route se posent dessus en fondu.
+/// bouge pas (ni porte ni route sur les ecrans de chargement, 16/12/2026).
 class CielPeintre extends CustomPainter {
   /// Peint le ciel de [geo] ; [sombre] distingue les deux themes.
   CielPeintre(this.geo, {required this.sombre});
@@ -187,7 +228,7 @@ class CielPeintre extends CustomPainter {
       o.sombre != sombre;
 }
 
-/// La scene pleine : ciel, porte, route, Praxis, et en bas [pied].
+/// La scene pleine : ciel, Praxis, logo, et [pied] (sous le logo, ou en bas).
 class ScenePleinePraxis extends StatefulWidget {
   /// Pose Praxis au premier plan, puis joue [scene] s'il y en a une.
   const ScenePleinePraxis({
@@ -200,7 +241,7 @@ class ScenePleinePraxis extends StatefulWidget {
   /// Ce qui se lit en bas de l'ecran : ou on en est, et au besoin une action.
   final Widget pied;
 
-  /// Ce que Praxis fait une fois la porte allumee.
+  /// Ce que Praxis fait une fois pose.
   final ScenePraxis? scene;
 
   /// L'annonce de la scene aux lecteurs d'ecran.
@@ -215,12 +256,6 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
     with TickerProviderStateMixin<ScenePleinePraxis> {
   /// La regie du theatre.
   late final RegiePraxis regie = RegiePraxis(this);
-
-  /// La porte, sa lumiere et la route : elles apparaissent derriere Praxis.
-  late final AnimationController _porte = AnimationController(
-    vsync: this,
-    duration: AppMouvement.entreeArche,
-  );
 
   Size _taille = Size.zero;
   bool _rtl = false;
@@ -246,12 +281,13 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
   void initState() {
     super.initState();
     regie.cadrage = _cadrer;
+    // Ni porte ni route ici : rien ne va vers elle (Theatre.sansPorte).
+    regie.th.sansPorte = true;
     RegiePraxis.preparerLumiere();
   }
 
   @override
   void dispose() {
-    _porte.dispose();
     regie.fermer();
     super.dispose();
   }
@@ -269,17 +305,12 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
   }
 
   /// Pose Praxis des la premiere image : il est la ou l'ouverture HTML le
-  /// montrait. La porte s'allume ensuite, et la scene commence.
+  /// montrait, et la scene commence.
   void _poser() {
     if (_pose) return;
     _pose = true;
     regie.poser();
     reposerPraxis(regie.th.px);
-    if (regie.reduit) {
-      _porte.value = 1;
-    } else {
-      unawaited(_porte.forward());
-    }
     final ScenePraxis? scene = widget.scene;
     if (scene != null) {
       WidgetsBinding.instance.addPostFrameCallback((Duration _) {
@@ -361,7 +392,10 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
         regie.th.geo = _cadrer(regie.th.cam.x);
         _poser();
         final Geo geo = regie.th.geo;
-        final Rect logo = logoOuverture(geo.taille, reserve, rtl: geo.rtl);
+        final ({Rect logo, double sol, double? piedHaut}) place =
+            placeOuverture(geo.taille, reserve, rtl: geo.rtl);
+        final Rect logo = place.logo;
+        final double? piedHaut = place.piedHaut;
         return Stack(
           fit: StackFit.expand,
           children: <Widget>[
@@ -370,17 +404,6 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
                 child: CustomPaint(
                   painter: CielPeintre(geo, sombre: T.s),
                   child: const SizedBox.expand(),
-                ),
-              ),
-            ),
-            ExcludeSemantics(
-              child: FadeTransition(
-                opacity: _porte,
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    painter: DecorPeintre(regie.th),
-                    child: const SizedBox.expand(),
-                  ),
                 ),
               ),
             ),
@@ -414,10 +437,13 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
                 ),
               ),
             ),
+            // Le pied suit le logo quand le bloc est centre ; sinon il est en
+            // bas, comme avant (meme regle que `placer()` de la page).
             PositionedDirectional(
               start: 0,
               end: 0,
-              bottom: 0,
+              top: piedHaut,
+              bottom: piedHaut == null ? 0 : null,
               child: _MesureTaille(
                 surTaille: _piedMesureChange,
                 child: widget.pied,

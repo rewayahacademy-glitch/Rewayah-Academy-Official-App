@@ -117,7 +117,7 @@ class CoucheMiseAJour extends ConsumerWidget {
   }
 }
 
-/// L'ecran de mise a jour : Praxis devant la porte, puis le rechargement.
+/// L'ecran de mise a jour : Praxis au-dessus du logo, puis le rechargement.
 class EcranMiseAJourPraxis extends ConsumerStatefulWidget {
   /// Cree l'ecran ; [recharger] est appele une fois, quand Praxis a parle.
   const EcranMiseAJourPraxis({
