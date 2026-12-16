@@ -545,15 +545,24 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
 /// valeur (« 0:06 », toujours de gauche a droite) et la phrase courte. Ce
 /// qui ne tient pas sur la ligne (« Ensuite, votre ecran de fin de seance
 /// s'ouvre. », l'heure de la fermeture) n'est lu que par le lecteur d'ecran,
-/// en une seule annonce (les secondes ne sont pas lues une a une).
+/// en une seule annonce par etat (ni les secondes ni les minutes ne sont
+/// relues). La phrase courte se lit toujours (revue independante du
+/// 16/12/2026 : « jamais le point seul ») : [ajustee], la ligne entiere se
+/// reduit pour tenir dans la hauteur de la barre (telephone) ; sinon la
+/// phrase peut passer sur deux lignes (colonne de l'ordinateur, en-tete).
 ///
 /// Rien quand la fin n'a rien a dire ([PorteeFinSeance.afficheDe]).
 class DecompteFinSeance extends StatelessWidget {
   /// Cree la ligne ; [surface] : celle de la barre qui la porte.
-  const DecompteFinSeance({this.surface, super.key});
+  const DecompteFinSeance({this.surface, this.ajustee = false, super.key});
 
   /// La surface de la barre (son encre) ; par defaut la pilule de la salle.
   final AppColorPair? surface;
+
+  /// Vrai : la ligne garde sa hauteur et se reduit si elle ne tient pas
+  /// (telephone : la barre ne grandit jamais vers le bas) ; faux : la phrase
+  /// passe a la ligne si elle ne tient pas.
+  final bool ajustee;
 
   /// La valeur du compte a rebours : « 0:06 ».
   static String valeurDe(int secondes) =>
@@ -594,10 +603,13 @@ class DecompteFinSeance extends StatelessWidget {
         TonEtat.alerte,
         null,
         coupure == null ? '' : titreFermeDans(coupure, p.instant),
-        <String>[
-          if (coupure != null) titreFermeDans(coupure, p.instant),
-          if (heure != null) t0.fermeDansCinq(heure: heure),
-        ].join(' '),
+        // Une seule annonce : la phrase lue ne change pas avec les minutes
+        // (l'heure de la fermeture ne bouge pas).
+        heure != null
+            ? t0.fermeDansCinq(heure: heure)
+            : coupure == null
+            ? ''
+            : titreFermeDans(coupure, p.instant),
       ),
       AfficheFinSeance.finie => (
         CoucheFinSeance.cleFinie,
@@ -633,75 +645,74 @@ class DecompteFinSeance extends StatelessWidget {
     // Point 5 de la revue du 04/12 : le son a ete refuse ; un toucher sur
     // « Entendre la cloche » la joue, au bout de la meme ligne.
     final bool cloche = p.affiche == AfficheFinSeance.finie && p.clocheMuette;
-    return Row(
-      key: cle,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Flexible(
-          child: Semantics(
-            container: true,
-            // Une seule annonce, a l'arrivee de chaque phrase : le libelle
-            // ne change pas avec les secondes.
-            liveRegion: true,
-            label: lu,
-            child: ExcludeSemantics(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  SizedBox.square(
-                    dimension: StatusPill.diametrePastille,
-                    child: DecoratedBox(decoration: palette.pastilleDe(ton)),
-                  ),
-                  Ecart.hSm,
-                  if (valeur != null) ...<Widget>[
-                    // La valeur chiffree : toujours de gauche a droite.
-                    Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Text(valeur, style: styleValeur),
-                    ),
-                    Ecart.hSm,
-                  ],
-                  // La phrase entiere ou rien (jamais coupee) : quand la
-                  // ligne ne la loge pas (ligne d'etat a cote, texte
-                  // agrandi), la valeur reste seule a l'ecran et la phrase
-                  // est lue par le lecteur d'ecran.
-                  Flexible(
-                    child: LayoutBuilder(
-                      builder: (BuildContext contexte, BoxConstraints c) {
-                        final TextPainter mesure = TextPainter(
-                          text: TextSpan(text: phrase, style: base),
-                          textDirection: Directionality.of(contexte),
-                          textScaler: MediaQuery.textScalerOf(contexte),
-                          maxLines: 1,
-                        )..layout();
-                        final bool tient = mesure.width <= c.maxWidth;
-                        mesure.dispose();
-                        return tient
-                            ? Text(
-                                phrase,
-                                style: base,
-                                maxLines: 1,
-                                softWrap: false,
-                              )
-                            : const SizedBox.shrink();
-                      },
-                    ),
-                  ),
-                ],
-              ),
+    final Widget phraseVue = Text(
+      phrase,
+      style: base,
+      maxLines: ajustee ? 1 : 2,
+      softWrap: !ajustee,
+      overflow: ajustee ? TextOverflow.visible : TextOverflow.ellipsis,
+    );
+    final Widget ligne = Semantics(
+      container: true,
+      // Une seule annonce, a l'arrivee de chaque phrase : le libelle ne
+      // change pas avec les secondes ni avec les minutes.
+      liveRegion: true,
+      label: lu,
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            SizedBox.square(
+              dimension: StatusPill.diametrePastille,
+              child: DecoratedBox(decoration: palette.pastilleDe(ton)),
             ),
-          ),
+            Ecart.hSm,
+            if (valeur != null) ...<Widget>[
+              // La valeur chiffree : toujours de gauche a droite.
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(valeur, style: styleValeur),
+              ),
+              Ecart.hSm,
+            ],
+            // La phrase se lit toujours : jamais le point seul.
+            if (ajustee) phraseVue else Flexible(child: phraseVue),
+          ],
         ),
-        if (cloche) ...<Widget>[
-          Ecart.hSm,
-          LienFleche(
+      ),
+    );
+    final Widget? lien = cloche
+        ? LienFleche(
             key: CoucheFinSeance.cleEntendreCloche,
             libelle: t0.entendreCloche,
             fleche: false,
             encre: fond.applyTo,
             onPress: () => unawaited(p.entendreCloche()),
-          ),
-        ],
+          )
+        : null;
+    if (ajustee) {
+      // Au telephone : la ligne entiere tient dans la hauteur et la largeur
+      // de la barre ; trop longue (texte agrandi, ecran etroit), elle se
+      // reduit, elle ne passe jamais a la ligne.
+      return FittedBox(
+        key: cle,
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            ligne,
+            if (lien != null) ...<Widget>[Ecart.hSm, lien],
+          ],
+        ),
+      );
+    }
+    return Row(
+      key: cle,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Flexible(child: ligne),
+        if (lien != null) ...<Widget>[Ecart.hSm, lien],
       ],
     );
   }

@@ -3506,6 +3506,9 @@ void main() {
     for (final (AppRole compte, String jeton) in <(AppRole, String)>[
       (AppRole.guardian, 'guardian_observer'),
       (AppRole.admin, 'admin_masked'),
+      // SALLE-DECOMPTE-BARRE (revue independante du 16/12) : le controleur
+      // voit aussi la fin, dans sa zone haute.
+      (AppRole.controller, 'masked_controller'),
     ]) {
       testWidgets('K : $jeton, fin servie seulement par fin_prevue_a : la '
           'cloche sonne une fois a la fin prevue', (WidgetTester tester) async {

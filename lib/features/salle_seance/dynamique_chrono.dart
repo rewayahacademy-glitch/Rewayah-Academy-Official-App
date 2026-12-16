@@ -62,7 +62,7 @@ import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/status_pill.dart';
 import '../salle/fin_seance_salle.dart' show DecompteFinSeance;
-import '../salle/pilote_fin_seance.dart' show PorteeFinSeance;
+import '../salle/pilote_fin_seance.dart' show AfficheFinSeance, PorteeFinSeance;
 import '../salle_enseignant/partage_support.dart' show EtatPartage;
 import 'chrono_salle.dart';
 import 'marque_chrono.dart';
@@ -243,6 +243,15 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
         }
       });
     }
+    if (pilote != null && _alertesSuspendues) {
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        try {
+          pilote.suspendre(false);
+        } on Object {
+          // Pilote deja libere avec la salle.
+        }
+      });
+    }
     _pilote?.removeListener(_piloteChange);
     _replier?.cancel();
     _finAlerte?.cancel();
@@ -286,6 +295,32 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
   /// Vrai pendant que la barre dit la fin (etiree) : sa taille ne remplace
   /// pas celle de la barre repliee.
   bool _enFin = false;
+
+  /// SALLE-DECOMPTE-BARRE : les alertes mises en attente pendant que la fin
+  /// presse (avertissement, compte, coupure) ; leur temps ne court pas, elles
+  /// se montrent apres.
+  bool _alertesSuspendues = false;
+  void _suspendreAlertes(PiloteDynamique? pilote, bool oui) {
+    if (oui == _alertesSuspendues) return;
+    _alertesSuspendues = oui;
+    // L'alerte posee sans pilote : son minuteur s'arrete, et repart entier.
+    final AlerteChrono? locale = _alerte;
+    if (oui) {
+      _finAlerte?.cancel();
+    } else if (locale != null) {
+      _finAlerte?.cancel();
+      _finAlerte = Timer(
+        locale.duree ?? AppMouvement.alerteChrono,
+        () => _fermerAlerte(locale),
+      );
+    }
+    if (pilote == null) return;
+    // Un notifier ne change pas pendant une construction.
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (!mounted || !identical(_pilote, pilote)) return;
+      pilote.suspendre(_alertesSuspendues);
+    });
+  }
 
   void _mesurer() {
     if (_enFin) return;
@@ -345,14 +380,31 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     final VueSeance vue = widget.vue;
     final AppPalette palette = AppPalette.of(context);
     final PiloteDynamique? pilote = _pilote;
-    // SALLE-DECOMPTE-BARRE : pendant la fin de la seance, la barre ne dit
-    // qu'elle ; elle ne se deplie pas et ne passe sur rien (les alertes
-    // attendent dans le pilote).
-    final bool fin = PorteeFinSeance.aDire(context);
-    _enFin = fin;
-    final AlerteChrono? alerte = fin ? null : pilote?.alerte ?? _alerte;
-    final bool deplieAuToucher = _deplie && !fin;
+    // SALLE-DECOMPTE-BARRE : pendant la fin de la seance, la barre la dit.
+    // Ce qui presse (avertissement, compte, coupure) ne cede la place a
+    // rien : les alertes attendent dans le pilote, leur temps ne court pas,
+    // et elles se montrent apres. « La seance est finie » peut durer (la
+    // cloche muette) : une alerte, ou le toucher de la barre (marques,
+    // pause), passe a son tour, puis la fin revient.
+    final AfficheFinSeance afficheFin = PorteeFinSeance.afficheDe(context);
+    final bool finAffichee = afficheFin != AfficheFinSeance.rien;
+    final bool finPresse = switch (afficheFin) {
+      AfficheFinSeance.avertissement ||
+      AfficheFinSeance.compte ||
+      AfficheFinSeance.coupure => true,
+      _ => false,
+    };
+    if (finAffichee && !_enFin) {
+      // Un depli au toucher d'avant la fin ne la recouvre pas.
+      _replier?.cancel();
+      _deplie = false;
+    }
+    _enFin = finAffichee;
+    _suspendreAlertes(pilote, finPresse);
+    final AlerteChrono? alerte = finPresse ? null : pilote?.alerte ?? _alerte;
+    final bool deplieAuToucher = _deplie && !finPresse;
     final bool deplie = alerte != null || deplieAuToucher;
+    final bool fin = finAffichee && !deplie;
     final bool alerteSeuleEnPlace =
         widget.enPlace && alerte != null && !deplieAuToucher;
     final bool enPlace = widget.enPlace;
@@ -688,6 +740,12 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
         MediaQuery.sizeOf(context).width < AppGabarit.seuilEtendu;
     if (!fin && !deplie && !enPlace) _mesurerApresImage();
     double? largeurFin;
+    // Sur ordinateur, la barre de la fin prend la largeur de sa colonne
+    // (jamais plus : elle n'est pas posee sur la page) et la phrase peut
+    // passer sur deux lignes.
+    if (fin && enPlace && largeur.isFinite) {
+      largeurFin = math.max(0, largeur - 2 * AppSpacing.md);
+    }
     // La ligne d'etat qui partageait la rangee de la barre au repos : pendant
     // la fin, la barre prend toute la rangee et la ligne passe sous elle,
     // posee par-dessus (comme sous la barre depliee) ; la rangee garde sa
@@ -707,32 +765,82 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
       }
       largeurFin = math.max(0, largeur - 2 * AppSpacing.md);
     }
+    // Au telephone, la hauteur est celle de la barre au repos, mesuree avant
+    // la fin : la barre ne grandit jamais vers le bas (le chrono cache peut
+    // changer de hauteur entre le temps restant et le depassement).
+    final double? hauteurFin = fin && !enPlace && avecChrono
+        ? _tailleRepliee?.height
+        : null;
     Widget decompteALaPlace() {
-      final Widget decompte = DecompteFinSeance(surface: fond);
+      final Widget decompte = DecompteFinSeance(
+        surface: fond,
+        ajustee: !enPlace,
+      );
       final Widget sousLeDecompte = Opacity(
         opacity: 0,
         child: IgnorePointer(child: ExcludeSemantics(child: contenu)),
       );
-      final Widget pile = Stack(
-        alignment: AlignmentDirectional.centerStart,
-        children: <Widget>[
-          sousLeDecompte,
-          // Avec le chrono, la ligne du temps donne la hauteur (et, sur
-          // ordinateur, la largeur) : la barre ne grandit jamais vers le bas.
-          if (avecChrono)
-            Positioned.fill(
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: decompte,
+      final Widget pile;
+      if (enPlace) {
+        // Ordinateur : la ligne du temps donne la hauteur minimale ; la
+        // phrase sur deux lignes peut l'agrandir, dans la colonne.
+        pile = Stack(
+          alignment: AlignmentDirectional.centerStart,
+          children: <Widget>[sousLeDecompte, decompte],
+        );
+      } else if (hauteurFin != null) {
+        pile = SizedBox(
+          height: hauteurFin,
+          child: Stack(
+            children: <Widget>[
+              Positioned.fill(
+                child: OverflowBox(
+                  alignment: AlignmentDirectional.centerStart,
+                  minHeight: 0,
+                  maxHeight: double.infinity,
+                  child: sousLeDecompte,
+                ),
               ),
-            )
-          else
-            decompte,
-        ],
-      );
-      return largeurFin == null
+              Positioned.fill(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: decompte,
+                ),
+              ),
+            ],
+          ),
+        );
+      } else {
+        pile = Stack(
+          alignment: AlignmentDirectional.centerStart,
+          children: <Widget>[
+            sousLeDecompte,
+            // Avec le chrono, la ligne du temps donne la hauteur : la barre
+            // ne grandit jamais vers le bas.
+            if (avecChrono)
+              Positioned.fill(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: decompte,
+                ),
+              )
+            else
+              decompte,
+          ],
+        );
+      }
+      final Widget mise = largeurFin == null
           ? pile
           : SizedBox(width: largeurFin, child: pile);
+      // « La seance est finie » : le toucher de la barre sert comme au repos
+      // (couper la sonnerie, rouvrir la pause proposee, deplier les marques).
+      if (finPresse || toucher == null) return mise;
+      return Pressable(
+        onPress: toucher,
+        respecterCibleTactile: false,
+        libelleSemantique: t.salle.ile.deplierEtat,
+        child: mise,
+      );
     }
 
     // Telephone et tablette (et colonne trop serree) : la place reste celle

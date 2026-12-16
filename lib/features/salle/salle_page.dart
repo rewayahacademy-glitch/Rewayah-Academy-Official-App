@@ -5119,9 +5119,20 @@ class _EnteteControle extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: Semantics(
-                liveRegion: true,
-                child: _pastilleDuLien(lien) ?? const SizedBox.shrink(),
+              child: Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  Semantics(
+                    liveRegion: true,
+                    child: _pastilleDuLien(lien) ?? const SizedBox.shrink(),
+                  ),
+                  // SALLE-DECOMPTE-BARRE : le controleur voit la fin, dans
+                  // sa zone haute, jamais sur la page.
+                  if (PorteeFinSeance.aDire(context))
+                    DecompteFinSeance(surface: salle),
+                ],
               ),
             ),
           ),
@@ -5155,6 +5166,12 @@ class _EnteteControle extends StatelessWidget {
                 liveRegion: true,
                 child: _pastilleDuLien(lien) ?? const SizedBox.shrink(),
               ),
+              // SALLE-DECOMPTE-BARRE : le controleur voit la fin, dans sa
+              // zone haute, jamais sur la page.
+              if (PorteeFinSeance.aDire(context)) ...<Widget>[
+                Ecart.vXs,
+                DecompteFinSeance(surface: salle),
+              ],
             ],
           ),
         ),
