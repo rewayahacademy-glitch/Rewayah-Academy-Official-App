@@ -157,15 +157,17 @@ void main() {
         expect(coin.dx, inInclusiveRange(0, etroit.width), reason: '$coin');
         expect(coin.dy, inInclusiveRange(0, etroit.height), reason: '$coin');
       }
-      // Le logo, dans l'ecran, sous Praxis et au-dessus de la phrase.
+      // ECRAN-CHARGEMENT-LOGO (directeur, 16/12/2026 : « RIEN SUR LE
+      // LOGO ») : le logo seul en haut, Praxis entierement dessous, puis la
+      // phrase.
       final Rect logo = tester.getRect(find.byKey(cleLogoScene));
       expect(logo.left, greaterThanOrEqualTo(0));
       expect(logo.right, lessThanOrEqualTo(etroit.width));
       // La boite du logo porte sa zone de protection (un quart de la hauteur
       // du dessin de chaque cote) : le dessin en occupe 1 / 1,5.
       final Rect dessin = logo.deflate(logo.height / 6);
-      expect(th.piedPraxis.dy, lessThan(dessin.top));
-      expect(dessin.bottom, lessThanOrEqualTo(porte.top + 1));
+      expect(dessin.bottom, lessThan(praxis.top));
+      expect(th.piedPraxis.dy, lessThanOrEqualTo(porte.top + 1));
     });
 
     testWidgets('accueil de l eleve', (WidgetTester tester) async {
