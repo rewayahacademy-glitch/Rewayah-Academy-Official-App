@@ -457,7 +457,7 @@ class _ChronoSalleEtat extends State<ChronoSalle> with WidgetsBindingObserver {
       // (hauteur, surface, encre), l'anneau vide, la phrase a la place des
       // chiffres ; plus de texte nu hors de la pilule.
       final String heure = _heure(widget.bornes.debutUtc);
-      return KeyedSubtree(
+      final Widget avant = KeyedSubtree(
         key: ChronoSalle.cleAvantDebut,
         child: FittedBox(
           fit: BoxFit.scaleDown,
@@ -472,6 +472,20 @@ class _ChronoSalleEtat extends State<ChronoSalle> with WidgetsBindingObserver {
             sobre: true,
             dansUnePilule: widget.dansUnePilule,
           ),
+        ),
+      );
+      // SALLE-UX-SUITE-1216 (verificateur, 16/12/2026) : la meme hauteur de
+      // ligne que le decompte (sa cible de 48 quand la ligne se deplie au
+      // toucher) : « Debut a » et « Reste » sur la meme ligne de base, aucun
+      // saut au debut officiel.
+      if (widget.onBasculer == null) return avant;
+      return ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSpacing.titreEcran),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: avant,
         ),
       );
     }
