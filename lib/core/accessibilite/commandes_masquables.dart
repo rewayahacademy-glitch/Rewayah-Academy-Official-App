@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/gestures.dart' show kTouchSlop;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kTouchSlop;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -352,8 +352,29 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
   /// au clique ») : un toucher sur le CONTENU efface les commandes tout de
   /// suite, au lieu de seulement les laisser disparaitre au delai. Jamais
   /// quand elles sont retenues (panneau ouvert, lecteur d'ecran, clavier).
-  void masquerParToucher() {
-    if (!mounted || !_visibles || _toujoursVisibles(context)) return;
+  ///
+  /// SALLE-UX-1216 (directeur, 16/12/2026, essai au telephone : « le toucher
+  /// marche quelques minutes a l'arrivee, puis plus jamais ») : un toucher du
+  /// doigt sur le contenu dit que la personne n'est ni au clavier ni dans les
+  /// commandes. Le focus reste dans les commandes apres un bouton (Plus, une
+  /// feuille refermee qui rend le focus) et le survol reste vrai si la sortie
+  /// du pointeur ne vient jamais : ni l'un ni l'autre ne retient plus les
+  /// commandes contre ce toucher. Le focus quitte les commandes ; le lecteur
+  /// d'ecran et un panneau ouvert ([maintenir]) les retiennent toujours.
+  void masquerParToucher({bool doigt = false}) {
+    if (!mounted || !_visibles) return;
+    if (doigt) {
+      _pointeur = true;
+      _survol = false;
+      if (_focusDedans) {
+        _focusDedans = false;
+        final FocusNode? focus = FocusManager.instance.primaryFocus;
+        if (focus != null && (focus == _entree || _entree.hasFocus)) {
+          focus.unfocus();
+        }
+      }
+    }
+    if (_toujoursVisibles(context)) return;
     setState(() => _visibles = false);
     _synchroniserBarre();
   }
@@ -646,7 +667,7 @@ class _MasqueAuToucherState extends State<MasqueAuToucher> {
     if (!widget.actif || !_visibleAvant || !bref) return;
     context
         .findAncestorStateOfType<_CommandesMasquablesState>()
-        ?.masquerParToucher();
+        ?.masquerParToucher(doigt: e.kind != PointerDeviceKind.mouse);
   }
 
   void _annule(PointerCancelEvent e) {

@@ -19,6 +19,8 @@ import 'package:rewayah_academy/core/widgets/chrono_vivant.dart';
 import 'package:rewayah_academy/features/salle_seance/actions_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/chrome_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart';
+import 'package:rewayah_academy/features/salle_seance/pilote_dynamique.dart'
+    show heureDeLaBarre;
 import 'package:rewayah_academy/features/salle_seance/salle_seance.dart'
     show TeteSalleBornee;
 import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
@@ -194,6 +196,31 @@ void main() {
     final _Horloge h = _Horloge(_t0.subtract(const Duration(minutes: 3)));
     await _poser(tester, h);
     expect(find.byKey(ChronoSalle.cleTexte), findsNothing);
+  });
+
+  testWidgets('SALLE-UX-1216 : avant T0, la barre est la et dit l heure du '
+      'debut sans compter ; a T0 le decompte part seul', (
+    WidgetTester tester,
+  ) async {
+    final _Horloge h = _Horloge(_t0.subtract(const Duration(minutes: 3)));
+    await _poser(tester, h);
+    final String heure = heureDeLaBarre(_t0);
+    expect(find.byKey(ChronoSalle.cleAvantDebut), findsOneWidget);
+    expect(
+      find.text(t.salle.seance.chrono.debutA(heure: heure)),
+      findsOneWidget,
+    );
+    expect(find.byType(ChronoVivant), findsNothing);
+    // Le temps passe avant le debut : rien ne compte.
+    h.maintenant = _t0.subtract(const Duration(minutes: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(ChronoSalle.cleAvantDebut), findsOneWidget);
+    expect(find.byType(ChronoVivant), findsNothing);
+    // L'heure officielle : le decompte part, sans geste.
+    h.maintenant = _t0.add(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(ChronoSalle.cleAvantDebut), findsNothing);
+    expect(_texte(tester), '44:59');
   });
 
   testWidgets('sans depassement autorise : « Temps prevu ecoule » a la fin', (

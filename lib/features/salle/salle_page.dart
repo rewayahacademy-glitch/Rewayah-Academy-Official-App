@@ -1402,10 +1402,15 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       if (mounted) {
         // ENTREE-ROBUSTE (directeur, 12/11/2026 au soir) : le meme compte est
         // dans la salle sur un autre appareil ; ce n'est pas le reseau.
+        // SALLE-UX-1216 : le jeton est la ([acces]) ; seul un echec de la
+        // demande d'acces d'un nouvel essai ([EchecSalle]) est une demande
+        // qui n'a pas abouti. Tout autre echec est la liaison audio et video.
         setState(
           () => _impasse = erreur is EntreeOuverteAilleurs || _ouverteAilleurs
               ? CauseImpasse.ouverteAilleurs
-              : CauseImpasse.reseau,
+              : erreur is EchecSalle
+              ? CauseImpasse.reseau
+              : CauseImpasse.lienMedia,
         );
       }
     }
@@ -3725,8 +3730,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         (_suitLesCours(session) || session.role == AppRole.teacher);
     // SALLE-FIN-ET-ENTREE : salle deja ouverte, l'essai est celui de qui
     // parlera ; la visite muette n'ouvre ni camera ni micro.
-    final bool apercu =
-        (entree == null && ouverture != AvantSalle.ouverteMaintenant) || parle;
+    // SALLE-UX-1216 (16/12/2026, eleve sur iPhone) : sur iOS, pendant
+    // l'entree, plus d'essai : la camera et le micro sont rendus avant la
+    // connexion (`AvantSalle._rejoindre`), et rien ne les rouvre tant qu'elle
+    // dure. Ailleurs, SALLE-1C : l'image reste pendant l'entree.
+    final bool apercu = AvantSalle.rendreEssaiAvantEntree
+        ? entree == null && (ouverture != AvantSalle.ouverteMaintenant || parle)
+        : (entree == null && ouverture != AvantSalle.ouverteMaintenant) ||
+              parle;
     return PageShell(
       defilante: false,
       actionsCoquille: false,
@@ -6221,6 +6232,10 @@ class _Impasse extends StatelessWidget {
         t.salle.refusConfigurationDetail,
       ),
       CauseImpasse.reseau => (t.salle.refusReseau, t.salle.refusReseauDetail),
+      CauseImpasse.lienMedia => (
+        t.salle.refusLienMedia,
+        t.salle.refusLienMediaDetail,
+      ),
       // Lot salle 3 (audit reseau du 25/10/2026) : la salle etait ouverte ;
       // « Reessayer » rentre avec un nouveau jeton.
       CauseImpasse.connexionPerdue => (t.salle.perdue, t.salle.secours.echec),

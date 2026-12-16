@@ -744,7 +744,9 @@
           "other": "{minutes} min left"
         },
         "annoncePrevuEcoule": "Planned time elapsed.",
-        "annonceDepassement": "Session still live, {minutes} min after the planned end."
+        "annonceDepassement": "Session still live, {minutes} min after the planned end.",
+        "debutA": "Starts at {heure}",
+        "annonceDebutA": "Session not started yet, starts at {heure}."
       },
       "pause": {
         "dans": "Break in {minutes} min",
@@ -1245,6 +1247,8 @@
     "refusConfigurationDetail": "It is not your device: the video conferencing service is not connected. The team knows.",
     "refusReseau": "The room could not open",
     "refusReseauDetail": "The request may not have reached Rewayah. Check your connection, then try again.",
+    "refusLienMedia": "The audio and video connection did not go through",
+    "refusLienMediaDetail": "Rewayah opened the room, but this device's audio and video link could not be set up. Try again; if nothing changes, close the app and open it again, or switch to another network.",
     "refusMateriel": "No usable microphone on this device",
     "refusMaterielDetail": "A Quran class is done by voice. Allow microphone access, or plug in a headset, then try again.",
     "retourAccueil": "Back to my home",

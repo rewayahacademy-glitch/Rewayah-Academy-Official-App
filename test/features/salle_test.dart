@@ -1153,21 +1153,24 @@ void main() {
       expect(find.text(t.salle.perdue), findsOneWidget);
     });
 
-    testWidgets('Lot salle 3 (reseau) : un echec avant toute ouverture reste '
-        '« La salle n a pas pu s ouvrir »', (WidgetTester tester) async {
-      final FauxMoteurSalle moteur = FauxMoteurSalle()
-        ..erreurEntree = StateError('lien coupe');
-      await _monterSalle(
-        tester,
-        surcharges: _surcharges(
-          video: FauxServiceVideo(acces0: _acces('student')),
-          moteur: moteur,
-          preVol: FauxServicePreVol(),
-        ),
-      );
-      expect(find.text(t.salle.refusReseau), findsOneWidget);
-      expect(find.text(t.salle.perdue), findsNothing);
-    });
+    testWidgets(
+      'Lot salle 3 (reseau), SALLE-UX-1216 : un echec du lien, jeton obtenu, dit '
+      '« La connexion audio et video n a pas abouti »',
+      (WidgetTester tester) async {
+        final FauxMoteurSalle moteur = FauxMoteurSalle()
+          ..erreurEntree = StateError('lien coupe');
+        await _monterSalle(
+          tester,
+          surcharges: _surcharges(
+            video: FauxServiceVideo(acces0: _acces('student')),
+            moteur: moteur,
+            preVol: FauxServicePreVol(),
+          ),
+        );
+        expect(find.text(t.salle.refusLienMedia), findsOneWidget);
+        expect(find.text(t.salle.perdue), findsNothing);
+      },
+    );
 
     testWidgets('D14 : un allumage d entree refuse se dit sans geste', (
       WidgetTester tester,
@@ -2639,12 +2642,14 @@ void main() {
         ),
       );
 
-      expect(find.text(t.salle.refusReseau), findsOneWidget);
+      expect(find.text(t.salle.refusLienMedia), findsOneWidget);
       expect(preVol.verifications, 1);
       // EA-HL-DOUBLE-1f (K-59) : « La salle n'a pas repondu » affirmait une
       // cause ; la cause probable est dite sans l'affirmer.
+      // SALLE-UX-1216 : le jeton est obtenu, la demande est donc parvenue ;
+      // l'ecran ne dit plus « la demande n'est peut-etre pas parvenue ».
       expect(causesAffirmees(), findsNothing);
-      expect(find.textContaining(formulationCauseProbable), findsOneWidget);
+      expect(find.textContaining(formulationCauseProbable), findsNothing);
 
       moteur.erreurEntree = null;
       await tester.tap(find.text(t.commun.reessayer));
@@ -2653,7 +2658,7 @@ void main() {
       // Reessayer reprend depuis le debut : le materiel a pu changer entre
       // temps, et un casque branche apres coup ne servirait a rien sinon.
       expect(preVol.verifications, 2);
-      expect(find.text(t.salle.refusReseau), findsNothing);
+      expect(find.text(t.salle.refusLienMedia), findsNothing);
       expect(find.text(t.salle.bandeauPermanent), findsOneWidget);
     });
 
@@ -2722,7 +2727,7 @@ void main() {
 
         expect(moteur.essaisFaits, 3);
         expect(moteur.entrees, isEmpty);
-        expect(find.text(t.salle.refusReseau), findsOneWidget);
+        expect(find.text(t.salle.refusLienMedia), findsOneWidget);
         expect(find.text(t.commun.reessayer), findsOneWidget);
         expect(
           moteur.echecsSignales.map(
@@ -4618,8 +4623,8 @@ void main() {
         themeMode: theme,
       );
       for (final String texte in <String>[
-        t.salle.refusReseau,
-        t.salle.refusReseauDetail,
+        t.salle.refusLienMedia,
+        t.salle.refusLienMediaDetail,
       ]) {
         final Finder f = find.text(texte);
         expect(f, findsOneWidget);
@@ -4738,7 +4743,7 @@ void main() {
           echelle: cas.$4,
         );
         expect(tester.takeException(), isNull);
-        expect(find.text(t.salle.refusReseau), findsOneWidget);
+        expect(find.text(t.salle.refusLienMedia), findsOneWidget);
         expect(causesAffirmees(), findsNothing);
         verifierAucunMotCoupe(tester, find.byType(MaterialApp));
         debugPrint(
