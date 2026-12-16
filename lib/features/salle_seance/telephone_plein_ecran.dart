@@ -1416,6 +1416,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                 (_profil && enseignant) ||
                 ((panneau || eleves) && enseignant),
             libelleEntree: t.salle.seance.commandesAppel,
+            libelleAfficher: t.salle.seance.afficherCommandesAppel,
             contenu: Stack(
               fit: StackFit.expand,
               children: <Widget>[

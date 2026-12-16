@@ -115,6 +115,12 @@ enum CauseImpasse {
   /// Le reseau ou le backend n'a pas repondu. Se reessaye.
   reseau,
 
+  /// SALLE-UX-1216 (16/12/2026, eleve sur iPhone) : Rewayah a rendu l'acces
+  /// (le jeton), mais la liaison audio et video de cet appareil n'a pas
+  /// abouti. Ce n'est pas une demande perdue : le dire ainsi faisait chercher
+  /// la faute au mauvais endroit. Se reessaye.
+  lienMedia,
+
   /// La salle etait ouverte, puis la connexion est perdue pour de bon
   /// (deconnexion definitive, lot salle 3, audit reseau du 25/10/2026). Se
   /// reessaie avec un nouveau jeton, comme « Retourner dans la salle ».
@@ -165,6 +171,7 @@ enum CauseImpasse {
   bool get seReessaye =>
       this == materiel ||
       this == reseau ||
+      this == lienMedia ||
       this == connexionPerdue ||
       this == retire ||
       this == ouverteAilleurs ||

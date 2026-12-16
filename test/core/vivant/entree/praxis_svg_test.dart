@@ -61,6 +61,7 @@ Theatre premiereImage(Size taille, {bool reduit = false}) {
   );
   final Theatre th = Theatre()
     ..reduit = reduit
+    ..sansPorte = true
     ..geo = geo();
   th.initial();
   th.px
@@ -83,7 +84,9 @@ void main() {
         // La direction de la porte vue de Praxis varie d'un cadre a l'autre
         // de moins d'un centieme de radian (le centre du contre-jour bouge de
         // moins de 0,005 rayon, un cinquieme de point a l'ecran) : meme
-        // dessin, memes couleurs, a cet ecart pres.
+        // dessin, memes couleurs, a cet ecart pres. ECRAN-CHARGEMENT-1216 :
+        // sans porte (Theatre.sansPorte), la lumiere vient d'en haut, la meme
+        // a toutes les tailles.
         final String ecart = _ecartSvg(
           praxisSvg(sombre: sombre, taille: taille),
           svg,

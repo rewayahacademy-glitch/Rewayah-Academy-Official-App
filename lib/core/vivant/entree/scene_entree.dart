@@ -524,7 +524,9 @@ class Theatre extends ChangeNotifier {
       sc = vol.echelle * (1 - 0.62 * e);
       o = cl(tt * 4) * (1 - e * e * e);
       if (e > 0) m.coteEnvol ??= coteEnvol(vol.pos, zone, m.taille * sc);
-      pos = volMot(vol.pos, m.fin, geo.lueur, e, zone, m.taille, sc, cote: m.coteEnvol ?? CoteEnvol.dessus);
+      // ECRAN-CHARGEMENT-1216 : sans porte (ecrans de chargement et de mise
+      // a jour), le mot s'efface la ou il est pose, pres de Praxis.
+      pos = sansPorte ? vol.pos : volMot(vol.pos, m.fin, geo.lueur, e, zone, m.taille, sc, cote: m.coteEnvol ?? CoteEnvol.dessus);
     }
     if (o < 0.01) return null;
     return (pos: pos, sc: sc, o: o);
@@ -573,12 +575,24 @@ class Theatre extends ChangeNotifier {
     px.allonge = cl((libre - 12) / math.cos(a) - 32, 96, 128);
   }
 
+  /// ECRAN-CHARGEMENT-1216 (directeur, 16/12/2026) : vrai sur les ecrans de
+  /// chargement et de mise a jour (`ScenePleinePraxis`), ou la porte du logo
+  /// n'est pas peinte. Rien ne va alors vers elle : la lumiere de Praxis
+  /// vient d'en haut, ses etincelles montent au-dessus de sa toque, ses mots
+  /// s'effacent la ou ils sont poses. Faux partout ailleurs (connexion) : rien
+  /// n'y change.
+  bool sansPorte = false;
+
+  /// Ou vont les etincelles : la lumiere de la porte, ou, [sansPorte], juste
+  /// au-dessus de la toque de Praxis.
+  Offset get cibleEtincelles => sansPorte ? versEcran(const Offset(100, -60)) : geo.lueur;
+
   Eclairage get eclairage {
     final Offset d = geo.lueur - centrePraxis;
     final double dist = d.distance, l = lum;
     return Eclairage(
       couleur: Teinte.coeur,
-      dir: dist < largeurPraxis * 0.4 ? const Offset(0, -1) : d / dist,
+      dir: sansPorte || dist < largeurPraxis * 0.4 ? const Offset(0, -1) : d / dist,
       contre: cl(0.9 + 0.3 * (1 - px.q), 0, 1.2) * cl(l, 0, 1.25),
       brume: lisse2(0.8, 0.0, px.q),
       surex: reduit ? 0 : px.surex,
@@ -1250,12 +1264,13 @@ class ScenePeintre extends CustomPainter {
     final Geo g = th.geo;
     final Corps px = th.px;
     peindrePraxis(c, px, th.piedPraxis, th.largeurPraxis, th.eclairage);
-    // Les étincelles : de sa main vers la porte.
+    // Les étincelles : de sa main vers la porte (sans porte, au-dessus de lui).
+    final Offset cible = th.cibleEtincelles;
     for (final Etincelle e in th.etincelles) {
       final double t = lisse(e.t);
       for (int i = 0; i < 4; i++) {
         final double tt = cl(t - i * 0.05);
-        final Offset p = Offset.lerp(e.de, g.lueur, tt)! + Offset(math.sin(tt * math.pi) * 26 * (g.rtl ? -1 : 1), -math.sin(tt * math.pi) * 30);
+        final Offset p = Offset.lerp(e.de, cible, tt)! + Offset(math.sin(tt * math.pi) * 26 * (g.rtl ? -1 : 1), -math.sin(tt * math.pi) * 30);
         final double r = (9 - i * 1.6) * (1 - 0.55 * tt);
         Atelier.poser(c, p, r, r, Teinte.coeur, (1 - i * 0.22) * math.sin(cl(e.t * 1.1) * math.pi).clamp(0.0, 1.0) * 0.95 + 0.05);
         if (i == 0) Atelier.poser(c, p, r * 2.4, r * 2.4, Teinte.loin, 0.45);

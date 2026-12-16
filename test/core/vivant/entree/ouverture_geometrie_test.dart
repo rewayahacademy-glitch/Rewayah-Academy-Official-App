@@ -15,9 +15,17 @@ import 'package:rewayah_academy/core/vivant/entree/scene_pleine.dart';
 /// Le calcul de `geo()` et `placer()` dans `web/index.html`, transcrit
 /// ([reserve] : la hauteur gardee pour le pied, 64 d'ordinaire ; [rtl] : en
 /// arabe, le logo range a cote se met a droite).
-({Offset pied, Rect logo, double largeur, double cielHaut, double cielBas})
+({
+  Offset pied,
+  Rect logo,
+  double largeur,
+  double cielHaut,
+  double cielBas,
+  double? piedHaut,
+})
 _page(double w, double h, {double reserve = 64, bool rtl = false}) {
-  const double sl = 716, sh = 707, ecart = 16;
+  const double sl = 716, sh = 707, ecart = 16, ecartPraxis = 32;
+  const double ecartPied = 24;
   double lw0, top, tP, yP;
   if (w >= 840) {
     lw0 = h * 0.33;
@@ -39,7 +47,15 @@ _page(double w, double h, {double reserve = 64, bool rtl = false}) {
   final double lb = h - reserve - ecart;
   final double plancher = top + sh * (lw0 / sl) + h * 0.06;
   double sol = lb - lh - ecart;
-  if (sol < plancher) {
+  double ly = lb - lh;
+  double? piedHaut;
+  final double bloc = tP * 1.095 + ecartPraxis + lh + ecartPied + reserve;
+  final double solCentre = math.max((h - bloc) / 2 + tP * 1.095, plancher);
+  if (solCentre + ecartPraxis + lh + ecartPied + reserve <= h) {
+    sol = solCentre;
+    ly = sol + ecartPraxis;
+    piedHaut = ly + lh + ecartPied;
+  } else if (sol < plancher) {
     final double cx = w / 2 + (rtl ? 1 : -1) * (tP * 0.57 + ecart + ll / 2);
     if (cx - ll / 2 >= ecart && cx + ll / 2 <= w - ecart) {
       lx = cx - ll / 2;
@@ -53,10 +69,11 @@ _page(double w, double h, {double reserve = 64, bool rtl = false}) {
   final double hz = (bas - yP / z) / (1 - 1 / z), grand = yP - hz;
   return (
     pied: Offset(w / 2, yP),
-    logo: Rect.fromLTWH(lx, lb - lh, ll, lh),
+    logo: Rect.fromLTWH(lx, ly, ll, lh),
     largeur: tP,
     cielHaut: hz - 0.9 * grand,
     cielBas: hz + 1.5 * grand,
+    piedHaut: piedHaut,
   );
 }
 
@@ -72,6 +89,14 @@ void main() {
       'var hz = (bas - yP / Z) / (1 - 1 / Z), H = yP - hz;',
       'if (w >= 840) {',
       'var SL = 716, SH = 707, RESERVE = 64, ECART = 16;',
+      'var ECART_PRAXIS = 32, ECART_PIED = 24;',
+      'var ly = lb - lh, piedHaut = null;',
+      'var bloc = tP * 1.095 + ECART_PRAXIS + lh + ECART_PIED + reserve;',
+      'var solCentre = Math.max((h - bloc) / 2 + tP * 1.095, plancher);',
+      'if (solCentre + ECART_PRAXIS + lh + ECART_PIED + reserve <= h) {',
+      'sol = solCentre; ly = sol + ECART_PRAXIS; piedHaut = ly + lh + ECART_PIED;',
+      '} else if (sol < plancher) {',
+      "'translateY(' + (g.piedHaut + pied.offsetHeight - (h - bord)).toFixed(2) + 'px)';",
       'var lh = Math.max(56, Math.min(Math.min(w * 0.55, 256) * 489 / 680, h * 0.18));',
       'var ll = lh * 680 / 489, lx = w / 2 - ll / 2;',
       'var lb = h - reserve - ECART;',
@@ -86,7 +111,7 @@ void main() {
       'var y0 = g.hz - 0.9 * g.H, y1 = g.hz + 1.5 * g.H, d = y1 - y0;',
       "logo.style.left = g.lx.toFixed(2) + 'px';",
       "logo.style.top = g.ly.toFixed(2) + 'px';",
-      'return { tP: tP, yP: yP, lh: lh, ll: ll, lx: lx, ly: lb - lh, hz: hz, H: H };',
+      'return { tP: tP, yP: yP, lh: lh, ll: ll, lx: lx, ly: ly, hz: hz, H: H, piedHaut: piedHaut };',
     ]) {
       expect(page.contains(ligne), isTrue, reason: ligne);
     }
@@ -119,6 +144,7 @@ void main() {
         double largeur,
         double cielHaut,
         double cielBas,
+        double? piedHaut,
       })
       p = _page(taille.width, taille.height);
       expect(p.pied.dx, closeTo(f.pied.dx, 0.5));
@@ -132,7 +158,30 @@ void main() {
       expect(p.logo.height, closeTo(f.logo.height, 0.5));
       // Praxis au-dessus du logo, le logo au-dessus du pied.
       expect(f.pied.dy, lessThanOrEqualTo(f.logo.top - 16 + 0.01));
-      expect(f.logo.bottom, closeTo(taille.height - 64 - 16, 0.01));
+      final double? piedHaut = piedHautOuverture(taille, 64);
+      expect(p.piedHaut, piedHaut == null ? isNull : closeTo(piedHaut, 0.5));
+      if (piedHaut == null) {
+        // Fenetre basse : la disposition d'avant, le pied en bas.
+        expect(f.logo.bottom, closeTo(taille.height - 64 - 16, 0.01));
+      } else {
+        // ECRAN-CHARGEMENT-1216 : rien ne touche le logo (32 points sous
+        // les pieds de Praxis, 24 au-dessus du pied), et le bloc est centre
+        // (autant de place au-dessus qu'en dessous), sauf si le plancher de
+        // Praxis le fait descendre.
+        expect(f.logo.top - f.pied.dy, closeTo(32, 0.01));
+        expect(piedHaut - f.logo.bottom, closeTo(24, 0.01));
+        final double haut = f.pied.dy - 1.095 * f.largeur;
+        final double bas = taille.height - (piedHaut + 64);
+        expect(haut, greaterThan(0));
+        if (f.pied.dy > plancherOuverture(taille) + 0.01) {
+          expect(haut, closeTo(bas, 0.5));
+        } else {
+          // Le plancher fait descendre le bloc, qui tient encore dans
+          // l'ecran.
+          expect(haut, greaterThanOrEqualTo(bas - 0.01));
+          expect(bas, greaterThanOrEqualTo(-0.01));
+        }
+      }
     });
   }
 
@@ -164,6 +213,7 @@ void main() {
         double largeur,
         double cielHaut,
         double cielBas,
+        double? piedHaut,
       })
       p = _page(cas.$1.width, cas.$1.height, reserve: cas.$2, rtl: cas.$3);
       expect(p.pied.dy, closeTo(f.pied.dy, 0.5));

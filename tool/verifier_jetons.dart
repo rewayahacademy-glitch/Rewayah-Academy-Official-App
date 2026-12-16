@@ -174,6 +174,15 @@ final RegExp _onTapNu = RegExp(r'\bonTap\s*:');
 /// quelconque). Entérinée le 21/09 par Agent Z (plan §10, défaut 1).
 const String _fichierTabBarOnTap = 'core/widgets/sous_navigation_domaine.dart';
 
+/// Exemption NOMINATIVE, une ligne d'un fichier : l'action SEMANTIQUE
+/// (`Semantics.onTap`, aucune zone pressable, aucun geste au doigt) de la
+/// zone des commandes masquees, qui les ramene. Une `Pressable` a sa place
+/// absorberait les touchers que la zone masquee laisse passer au contenu.
+/// SALLE-UX-1216, verificateur independant du 16/12/2026.
+const String _fichierCommandesMasquables =
+    'core/accessibilite/commandes_masquables.dart';
+const String _ligneSemantiqueMontrer = '? _montrer : null';
+
 /// Les boutons de Material.
 ///
 /// Ajoutee au lot C, en meme temps que les quatre niveaux d'`ActionPrincipale`
@@ -565,7 +574,9 @@ void main() {
       // 3. Aucun onTap nu : tout passe par Pressable.
       if (_onTapNu.hasMatch(code) &&
           !chemin.endsWith('core/widgets/pressable.dart') &&
-          !chemin.endsWith(_fichierTabBarOnTap)) {
+          !chemin.endsWith(_fichierTabBarOnTap) &&
+          !(chemin.endsWith(_fichierCommandesMasquables) &&
+              ligne.contains(_ligneSemantiqueMontrer))) {
         violations.add(Violation(chemin, numero, 'ontap-nu', ligne));
       }
 

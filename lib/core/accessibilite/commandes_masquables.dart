@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/gestures.dart' show kTouchSlop;
+import 'package:flutter/foundation.dart'
+    show ValueListenable, kIsWeb, visibleForTesting;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kTouchSlop;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -47,6 +48,7 @@ class CommandesMasquables extends StatefulWidget {
     this.maintenir = false,
     this.margeLecture = false,
     this.libelleEntree,
+    this.libelleAfficher,
     this.placeReservee = false,
     super.key,
   });
@@ -65,6 +67,11 @@ class CommandesMasquables extends StatefulWidget {
   /// Le nom de l'entree clavier des commandes (Tab, plan V2 §18.3), ou
   /// `null` : pas d'entree, le groupe n'est pas un arret du parcours.
   final String? libelleEntree;
+
+  /// SALLE-UX-1216 : le nom de l'action qui ramene les commandes masquees,
+  /// seule action offerte au lecteur d'ecran tant qu'elles le sont ; `null` :
+  /// aucune.
+  final String? libelleAfficher;
 
   /// **SUPERPOS-1** (05/10/2026, decide par delegation : un element flottant
   /// ne reste jamais par-dessus un contenu a lire ; il prend sa place dans le
@@ -125,6 +132,26 @@ class CommandesMasquables extends StatefulWidget {
 
   /// La cle de l'entree clavier « Commandes de l'appel ».
   static const Key entreeKey = ValueKey<String>('commandes-masquables-entree');
+
+  /// SALLE-UX-1216 : force « sur le web » (vrai) ou « hors du web » (faux)
+  /// dans un test ; `null` : la plateforme reelle ([kIsWeb]).
+  @visibleForTesting
+  static bool? debugWeb;
+
+  /// SALLE-UX-1216 (directeur, 16/12/2026 : « ca marche quelques minutes a
+  /// l'arrivee, puis plus rien ») : sur le web, le moteur met
+  /// `accessibleNavigation` a vrai des que ses semantiques s'activent
+  /// (`EngineSemantics.semanticsEnabled`, `web_ui` semantics.dart), et ne le
+  /// remet jamais a faux. Au telephone, elles s'activent par un toucher au
+  /// centre exact de l'ecran parmi les premiers gestes (placeholder « Enable
+  /// accessibility » qui couvre tout l'ecran) ou par un service
+  /// d'accessibilite du telephone : ce n'est pas la preuve d'un lecteur
+  /// d'ecran. Sur le web, ce drapeau ne retient donc plus les commandes.
+  /// Masquees, elles n'offrent aucune action (ni au doigt, ni au lecteur
+  /// d'ecran) ; seule la zone, nommee [libelleAfficher], les ramene.
+  static bool lecteurEcranRetient(BuildContext context) =>
+      !(debugWeb ?? kIsWeb) &&
+      MediaQuery.maybeAccessibleNavigationOf(context) == true;
 
   @override
   State<CommandesMasquables> createState() => _CommandesMasquablesState();
@@ -288,7 +315,7 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
       !_pointeur;
 
   bool _toujoursVisibles(BuildContext context) =>
-      MediaQuery.maybeAccessibleNavigationOf(context) == true ||
+      CommandesMasquables.lecteurEcranRetient(context) ||
       _clavier ||
       widget.maintenir ||
       _survol ||
@@ -352,8 +379,29 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
   /// au clique ») : un toucher sur le CONTENU efface les commandes tout de
   /// suite, au lieu de seulement les laisser disparaitre au delai. Jamais
   /// quand elles sont retenues (panneau ouvert, lecteur d'ecran, clavier).
-  void masquerParToucher() {
-    if (!mounted || !_visibles || _toujoursVisibles(context)) return;
+  ///
+  /// SALLE-UX-1216 (directeur, 16/12/2026, essai au telephone : « le toucher
+  /// marche quelques minutes a l'arrivee, puis plus jamais ») : un toucher du
+  /// doigt sur le contenu dit que la personne n'est ni au clavier ni dans les
+  /// commandes. Le focus reste dans les commandes apres un bouton (Plus, une
+  /// feuille refermee qui rend le focus) et le survol reste vrai si la sortie
+  /// du pointeur ne vient jamais : ni l'un ni l'autre ne retient plus les
+  /// commandes contre ce toucher. Le focus quitte les commandes ; le lecteur
+  /// d'ecran et un panneau ouvert ([maintenir]) les retiennent toujours.
+  void masquerParToucher({bool doigt = false}) {
+    if (!mounted || !_visibles) return;
+    if (doigt) {
+      _pointeur = true;
+      _survol = false;
+      if (_focusDedans) {
+        _focusDedans = false;
+        final FocusNode? focus = FocusManager.instance.primaryFocus;
+        if (focus != null && (focus == _entree || _entree.hasFocus)) {
+          focus.unfocus();
+        }
+      }
+    }
+    if (_toujoursVisibles(context)) return;
     setState(() => _visibles = false);
     _synchroniserBarre();
   }
@@ -416,6 +464,7 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
       );
     }
     final String? libelleEntree = widget.libelleEntree;
+    final String? libelleAfficher = widget.libelleAfficher;
     Widget commandes = KeyedSubtree(
       key: CommandesMasquables.commandesKey,
       child: widget.commandes,
@@ -466,16 +515,27 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
         // au telephone pose ses surimpressions sur tout l'ecran).
         opaque: false,
         hitTestBehavior: HitTestBehavior.deferToChild,
-        child: IgnorePointer(
-          ignoring: !visibles,
-          child: AnimatedOpacity(
-            opacity: visibles ? 1 : 0,
-            duration: Mouvement.reduit(context)
-                ? Duration.zero
-                : Mouvement.moyen,
-            // SALLE-1B : note les contacts qui tombent sur une commande (rien
-            // pour une zone vide : `deferToChild`).
-            child: Listener(onPointerDown: _noterCommande, child: commandes),
+        // SALLE-UX-1216 (verificateur independant, 16/12/2026) : masquees,
+        // les commandes n'offrent AUCUNE action, ni au doigt ni au lecteur
+        // d'ecran (sur le web, un vrai toucher devient l'action semantique du
+        // noeud touche : un bouton cache agirait). La zone masquee porte une
+        // seule action, qui ramene les commandes.
+        child: Semantics(
+          container: !visibles && libelleAfficher != null,
+          button: !visibles && libelleAfficher != null,
+          label: visibles ? null : libelleAfficher,
+          onTap: !visibles && libelleAfficher != null ? _montrer : null,
+          child: IgnorePointer(
+            ignoring: !visibles,
+            child: AnimatedOpacity(
+              opacity: visibles ? 1 : 0,
+              duration: Mouvement.reduit(context)
+                  ? Duration.zero
+                  : Mouvement.moyen,
+              // SALLE-1B : note les contacts qui tombent sur une commande (rien
+              // pour une zone vide : `deferToChild`).
+              child: Listener(onPointerDown: _noterCommande, child: commandes),
+            ),
           ),
         ),
       ),
@@ -655,7 +715,7 @@ class _MasqueAuToucherState extends State<MasqueAuToucher> {
     if (!widget.actif || !_visibleAvant || !bref) return;
     context
         .findAncestorStateOfType<_CommandesMasquablesState>()
-        ?.masquerParToucher();
+        ?.masquerParToucher(doigt: e.kind != PointerDeviceKind.mouse);
   }
 
   void _annule(PointerCancelEvent e) {

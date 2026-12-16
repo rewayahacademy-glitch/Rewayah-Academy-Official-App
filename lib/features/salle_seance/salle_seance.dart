@@ -3300,5 +3300,6 @@ Widget _visioRevelee({
     maintenir: vue.visioMaintenue,
     margeLecture: !(PorteeMediaSalle.de(context)?.pleinCadre ?? false),
     libelleEntree: t.salle.seance.commandesAppel,
+    libelleAfficher: t.salle.seance.afficherCommandesAppel,
   ),
 );
