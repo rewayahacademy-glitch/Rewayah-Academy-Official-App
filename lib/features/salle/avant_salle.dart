@@ -949,29 +949,24 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
             // bouton plein du parcours (`affirmee`, comme « Continuer »), sur
             // toute la largeur de sa carte au telephone ; plus large, la
             // carte garde sa largeur de lecture et le bouton sa place.
-            if (telephone)
-              ActionPrincipale(
-                key: const ValueKey<String>('avant-salle-rejoindre'),
-                libelle: t.avantSalle.rejoindre,
-                affirmee: true,
-                enCours: _entree,
-                onPress: () => unawaited(_rejoindre()),
-                pleineLargeur: true,
-              )
-            else
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: IntrinsicWidth(
-                  child: ActionPrincipale(
-                    key: const ValueKey<String>('avant-salle-rejoindre'),
-                    libelle: t.avantSalle.rejoindre,
-                    affirmee: true,
-                    enCours: _entree,
-                    onPress: () => unawaited(_rejoindre()),
-                    pleineLargeur: false,
-                  ),
-                ),
-              ),
+            Builder(
+              builder: (BuildContext _) {
+                final Widget rejoindre = ActionPrincipale(
+                  key: const ValueKey<String>('avant-salle-rejoindre'),
+                  libelle: t.avantSalle.rejoindre,
+                  affirmee: true,
+                  enCours: _entree,
+                  onPress: () => unawaited(_rejoindre()),
+                  pleineLargeur: telephone,
+                );
+                return telephone
+                    ? rejoindre
+                    : Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: IntrinsicWidth(child: rejoindre),
+                      );
+              },
+            ),
           ],
         ],
       ),

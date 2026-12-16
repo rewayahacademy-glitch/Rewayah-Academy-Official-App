@@ -13,6 +13,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
+import '../../core/observabilite/journal_dev.dart';
+
 /// La position de reprise d'une Classe, cote serveur.
 abstract interface class PortPositionReprise {
   /// La derniere page presentee dans la Classe [groupeId], ou `null`.
@@ -58,10 +60,24 @@ final FutureProviderFamily<int?, String> pageRepriseClasseProvider =
       retry: (int _, Object _) => null,
     );
 
+/// SALLE-UX-1216 (directeur, 16/12/2026 : « jusqu'a hier on arrive et la
+/// derniere page etait mentionnee ») : la salle lit cette page une fois, a
+/// l'entree, et la garde ecoutee toute la seance ; un echec de cette seule
+/// lecture effacait « On reprend page N » jusqu'a la fin. Elle se relit donc
+/// deux fois (2 s, puis 4 s) avant de ne rien dire.
+const int relecturesRepriseSeance = 2;
+
+Duration? _relireReprise(int essai, Object erreur) {
+  journalDev('position de reprise illisible (essai ${essai + 1}) : $erreur');
+  return essai < relecturesRepriseSeance
+      ? Duration(seconds: 2 * (essai + 1))
+      : null;
+}
+
 /// La page de reprise de la Classe d'une seance, par `sessionId`.
 final FutureProviderFamily<int?, String> pageRepriseSeanceProvider =
     FutureProvider.autoDispose.family<int?, String>(
       (Ref ref, String sessionId) =>
           ref.watch(portPositionRepriseProvider).pageDeLaSeance(sessionId),
-      retry: (int _, Object _) => null,
+      retry: _relireReprise,
     );

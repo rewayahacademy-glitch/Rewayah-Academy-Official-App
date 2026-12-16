@@ -1,8 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart'
+    show ValueListenable, kIsWeb, visibleForTesting;
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kTouchSlop;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show BoxHitTestResult, RenderProxyBox;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -125,6 +127,33 @@ class CommandesMasquables extends StatefulWidget {
 
   /// La cle de l'entree clavier « Commandes de l'appel ».
   static const Key entreeKey = ValueKey<String>('commandes-masquables-entree');
+
+  /// Vrai quand les commandes dont [zone] fait partie ne prennent pas le
+  /// toucher (masquees). Pour les tests : la zone garde ses semantiques.
+  @visibleForTesting
+  static bool toucherIgnore(BuildContext zone) =>
+      zone.findAncestorRenderObjectOfType<_RenduIgnorerToucher>()?.ignorer ??
+      false;
+
+  /// SALLE-UX-1216 : force « sur le web » (vrai) ou « hors du web » (faux)
+  /// dans un test ; `null` : la plateforme reelle ([kIsWeb]).
+  @visibleForTesting
+  static bool? debugWeb;
+
+  /// SALLE-UX-1216 (directeur, 16/12/2026 : « ca marche quelques minutes a
+  /// l'arrivee, puis plus rien ») : sur le web, le moteur met
+  /// `accessibleNavigation` a vrai des que ses semantiques s'activent
+  /// (`EngineSemantics.semanticsEnabled`, `web_ui` semantics.dart), et ne le
+  /// remet jamais a faux. Au telephone, elles s'activent par un toucher au
+  /// centre exact de l'ecran parmi les premiers gestes (placeholder « Enable
+  /// accessibility » qui couvre tout l'ecran) ou par un service
+  /// d'accessibilite du telephone : ce n'est pas la preuve d'un lecteur
+  /// d'ecran. Sur le web, ce drapeau ne retient donc plus les commandes ;
+  /// elles restent dans l'arbre d'accessibilite quand elles sont masquees
+  /// (Quitter reste atteignable par le lecteur d'ecran).
+  static bool lecteurEcranRetient(BuildContext context) =>
+      !(debugWeb ?? kIsWeb) &&
+      MediaQuery.maybeAccessibleNavigationOf(context) == true;
 
   @override
   State<CommandesMasquables> createState() => _CommandesMasquablesState();
@@ -288,7 +317,7 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
       !_pointeur;
 
   bool _toujoursVisibles(BuildContext context) =>
-      MediaQuery.maybeAccessibleNavigationOf(context) == true ||
+      CommandesMasquables.lecteurEcranRetient(context) ||
       _clavier ||
       widget.maintenir ||
       _survol ||
@@ -487,10 +516,15 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
         // au telephone pose ses surimpressions sur tout l'ecran).
         opaque: false,
         hitTestBehavior: HitTestBehavior.deferToChild,
-        child: IgnorePointer(
-          ignoring: !visibles,
+        // SALLE-UX-1216 : masquees, les commandes ne prennent plus le
+        // toucher, mais avec les semantiques actives elles restent lisibles et
+        // actionnables par le lecteur d'ecran (Quitter n'est jamais cache).
+        child: _IgnorerToucher(
+          ignorer: !visibles,
           child: AnimatedOpacity(
             opacity: visibles ? 1 : 0,
+            alwaysIncludeSemantics:
+                MediaQuery.maybeAccessibleNavigationOf(context) == true,
             duration: Mouvement.reduit(context)
                 ? Duration.zero
                 : Mouvement.moyen,
@@ -536,6 +570,35 @@ enum _Partie { contenu, commandes }
 /// La visibilite des commandes, lue par ce que le contenu pose en
 /// surimpression et qui doit disparaitre avec elles
 /// ([CommandesMasquables.visiblesDe], [MasqueAvecCommandes]).
+/// SALLE-UX-1216 : ignore le toucher seulement ; les semantiques restent,
+/// actions comprises (au contraire d'`IgnorePointer`, qui bloque aussi les
+/// actions du lecteur d'ecran).
+class _IgnorerToucher extends SingleChildRenderObjectWidget {
+  const _IgnorerToucher({required this.ignorer, super.child});
+
+  final bool ignorer;
+
+  @override
+  _RenduIgnorerToucher createRenderObject(BuildContext context) =>
+      _RenduIgnorerToucher(ignorer);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenduIgnorerToucher renderObject,
+  ) => renderObject.ignorer = ignorer;
+}
+
+class _RenduIgnorerToucher extends RenderProxyBox {
+  _RenduIgnorerToucher(this.ignorer);
+
+  bool ignorer;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      !ignorer && super.hitTest(result, position: position);
+}
+
 class _VisibiliteCommandes extends InheritedWidget {
   const _VisibiliteCommandes({required this.visibles, required super.child});
 
