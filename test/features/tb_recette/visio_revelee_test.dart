@@ -63,11 +63,16 @@ AnimatedOpacity _fondu(WidgetTester tester) => tester.widget<AnimatedOpacity>(
 bool _visible(WidgetTester tester) => _fondu(tester).opacity == 1;
 
 /// Vrai si les commandes ignorent le doigt (masquees, rien d'activable).
-// SALLE-UX-1216 : masquees, les commandes ne prennent plus le toucher mais
-// gardent leurs semantiques (Quitter reste au lecteur d'ecran).
-bool _ignorees(WidgetTester tester) => CommandesMasquables.toucherIgnore(
-  tester.element(find.byKey(CommandesMasquables.commandesKey).first),
-);
+bool _ignorees(WidgetTester tester) => tester
+    .widget<IgnorePointer>(
+      find
+          .ancestor(
+            of: find.byKey(CommandesMasquables.commandesKey),
+            matching: find.byType(IgnorePointer),
+          )
+          .first,
+    )
+    .ignoring;
 
 /// Laisse passer le delai de masquage, sans aucune interaction.
 Future<void> _attendreDelai(WidgetTester tester) async {

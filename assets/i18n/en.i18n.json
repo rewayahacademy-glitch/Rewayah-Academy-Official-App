@@ -780,6 +780,7 @@
       "compteDe": "{deNom}'s account",
       "sortir": "Leave the session",
       "commandesAppel": "Call controls",
+      "afficherCommandesAppel": "Show call controls",
       "compteurEleves": "Students {connectes}/{inscrits}",
       "enseignantTitre": "{titre} {prenom}",
       "parler": "Speak",

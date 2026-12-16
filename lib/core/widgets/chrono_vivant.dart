@@ -72,8 +72,16 @@ class ChronoVivant extends StatefulWidget {
     this.libellePause,
     this.pause,
     this.uneLigne = false,
+    this.libelleAvant,
     super.key,
   });
+
+  /// SALLE-UX-1216 (directeur, 16/12/2026 : « la barre doit etre la avec
+  /// l'ouverture de la seance, c'est le chrono qui doit attendre le debut
+  /// officiel ») : avant l'heure officielle, la meme capsule, l'anneau vide,
+  /// et cette phrase (« Debut a 18:30 ») a la place des chiffres ; `null` :
+  /// le decompte.
+  final String? libelleAvant;
 
   /// DYNAMIQUE-CHRONO-2 (directeur, 12/11/2026, relecture : « Pause 38:00 se
   /// lit une pause de 38 minutes ») : pendant une pause, ce qui reste avant
@@ -102,6 +110,9 @@ class ChronoVivant extends StatefulWidget {
   /// garde le sens de l'annonce (seance toujours en direct apres la fin
   /// prevue). `null` : le plus seul.
   final String? libelleApresFin;
+
+  /// La cle de la phrase d'avant le debut ([libelleAvant]).
+  static const Key cleAvant = ValueKey<String>('chrono-vivant-avant');
 
   /// La cle du mot visible devant les chiffres (tests).
   static const Key cleMot = ValueKey<String>('chrono-vivant-mot');
@@ -245,7 +256,9 @@ class _ChronoVivantEtat extends State<ChronoVivant>
         widget.libellePause != null &&
         widget.chrono.enPause &&
         etat != EtatChronoVivant.fini;
-    final AppColorPair paire = enPause
+    final AppColorPair paire = widget.libelleAvant != null
+        ? calme
+        : enPause
         ? palette.washAccent
         : widget.sobre
         ? calme
@@ -274,6 +287,8 @@ class _ChronoVivantEtat extends State<ChronoVivant>
                             comptePause.duree.inMilliseconds)
                     .clamp(0, 1)
                     .toDouble())
+        : widget.libelleAvant != null
+        ? 0
         : chrono.finPrevueAtteinte
         ? 1
         : chrono.duree.inMilliseconds <= 0
@@ -296,7 +311,15 @@ class _ChronoVivantEtat extends State<ChronoVivant>
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
-        if (etat == EtatChronoVivant.fini)
+        if (widget.libelleAvant case final String avant)
+          Text(
+            avant,
+            key: ChronoVivant.cleAvant,
+            maxLines: 1,
+            softWrap: false,
+            style: style,
+          )
+        else if (etat == EtatChronoVivant.fini)
           // [uneLigne] (la Dynamique chrono) : une ligne, toujours ; la ligne
           // entiere de la barre se reduit d'un bloc (`ChronoSalle`). Sinon,
           // texte agrandi ou place etroite : la phrase passe a la ligne, elle

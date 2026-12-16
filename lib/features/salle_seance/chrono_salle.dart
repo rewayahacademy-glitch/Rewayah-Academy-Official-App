@@ -453,25 +453,24 @@ class _ChronoSalleEtat extends State<ChronoSalle> with WidgetsBindingObserver {
       // barre dit l'heure du debut, sans compter ; le tic de chaque seconde
       // ([_planifier]) fait partir le decompte a l'heure. Elle ne rendait
       // rien (LIVE-CHRONO-01) : la barre n'apparaissait qu'au debut.
+      // Verificateur independant (16/12) : la meme capsule que le decompte
+      // (hauteur, surface, encre), l'anneau vide, la phrase a la place des
+      // chiffres ; plus de texte nu hors de la pilule.
       final String heure = _heure(widget.bornes.debutUtc);
-      final TextStyle style = widget.garderCouleur
-          ? widget.style
-          : AppPalette.of(context).inkMuted.applyTo(widget.style);
-      return Semantics(
+      return KeyedSubtree(
         key: ChronoSalle.cleAvantDebut,
-        container: true,
-        label: d.chrono.annonceDebutA(heure: heure),
-        child: ExcludeSemantics(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              d.chrono.debutA(heure: heure),
-              maxLines: 1,
-              style: style.copyWith(
-                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-              ),
-            ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: ChronoVivant(
+            chrono: chrono,
+            annonce: d.chrono.annonceDebutA(heure: heure),
+            libelleFini: d.chrono.tempsPrevuEcoule,
+            libelleAvant: d.chrono.debutA(heure: heure),
+            uneLigne: true,
+            surface: widget.surfaceCapsule,
+            sobre: true,
+            dansUnePilule: widget.dansUnePilule,
           ),
         ),
       );

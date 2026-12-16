@@ -1528,6 +1528,7 @@
       "compteDe": "حساب ⁨{deNom}⁩",
       "sortir": "مغادرة الحصة",
       "commandesAppel": "عناصر التحكم في المكالمة",
+      "afficherCommandesAppel": "إظهار عناصر التحكم في المكالمة",
       "compteurEleves": "الطلاب ⁦⁨{connectes}⁩/⁨{inscrits}⁩⁩",
       "enseignantTitre": "⁨{titre}⁩ ⁨{prenom}⁩",
       "parler": "تحدّث",

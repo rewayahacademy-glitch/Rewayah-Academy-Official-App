@@ -592,7 +592,13 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     // CHANGER-CAMERA : la camera choisie ici est celle de la salle.
     final String? id = _cameraChoisie;
     if (_pistes != null && AvantSalle.rendreEssaiAvantEntree) {
-      await _arreterEssai();
+      // Une piste que le navigateur refuse de rendre n'arrete pas l'entree :
+      // sans quoi « Rejoindre » tournerait sans fin.
+      try {
+        await _arreterEssai();
+      } on Object catch (e) {
+        journalDev('essai : camera ou micro non rendus avant l entree : $e');
+      }
     }
     if (!mounted) return;
     widget.onRejoindre(

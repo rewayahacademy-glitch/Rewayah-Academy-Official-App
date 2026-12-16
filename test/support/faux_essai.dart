@@ -80,9 +80,15 @@ class FaussesPistesEssai implements PistesEssai, PistesReglables {
   @override
   ValueListenable<double> get niveau => _niveau;
 
+  /// SALLE-UX-1216 : levee par [fermer] (piste que le navigateur refuse de
+  /// rendre), apres le compte de la fermeture.
+  Error? erreurFermeture;
+
   @override
   Future<void> fermer() async {
     fermetures++;
+    final Error? erreur = erreurFermeture;
+    if (erreur != null) throw erreur;
   }
 }
 
@@ -108,6 +114,9 @@ class FauxEssaiMateriel implements EssaiMateriel {
   /// Les pistes ouvertes, dans l'ordre.
   final List<FaussesPistesEssai> ouvertes = <FaussesPistesEssai>[];
 
+  /// SALLE-UX-1216 : donnee a chaque piste ouverte ([FaussesPistesEssai.erreurFermeture]).
+  Error? erreurFermeture;
+
   @override
   Future<List<AppareilEssai>> appareils() async => liste;
 
@@ -127,6 +136,7 @@ class FauxEssaiMateriel implements EssaiMateriel {
       microOuvert:
           microId ?? (premiersParDefaut ? premier(camera: false) : null),
     );
+    p.erreurFermeture = erreurFermeture;
     ouvertes.add(p);
     return p;
   }

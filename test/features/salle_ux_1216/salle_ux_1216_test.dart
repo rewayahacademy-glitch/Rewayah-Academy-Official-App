@@ -15,9 +15,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:rewayah_academy/core/accessibilite/commandes_masquables.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
+import 'package:rewayah_academy/core/video/service_video.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/features/salle/essai_materiel.dart';
 import 'package:rewayah_academy/features/salle/position_reprise.dart';
@@ -131,32 +134,45 @@ void main() {
     tearDown(() => CommandesMasquables.debugWeb = null);
 
     testWidgets('web, enseignant 390 seul : le toucher cache et ramene, le '
-        'masquage automatique reste, Quitter reste au lecteur d ecran', (
-      WidgetTester tester,
-    ) async {
+        'masquage automatique reste ; masquees, aucun bouton n agit, la zone '
+        'les ramene', (WidgetTester tester) async {
       CommandesMasquables.debugWeb = true;
       final SemanticsHandle semantiques = tester.ensureSemantics();
-      await monterScene(tester, role: 'teacher', seul: true);
+      final FauxMoteurSalle moteur = await monterScene(
+        tester,
+        role: 'teacher',
+        seul: true,
+      );
       await _toucher(tester);
       expect(commandesVisibles(tester), isFalse);
       await _toucher(tester);
       expect(commandesVisibles(tester), isTrue);
+      final Offset micro = tester.getCenter(find.text(t.salle.micro));
       // Les semantiques du moteur s'activent quelques minutes apres.
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(accessibleNavigation: true);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       await _toucher(tester);
+      await tester.pump(const Duration(seconds: 1));
       expect(commandesVisibles(tester), isFalse);
-      // Masquees : Quitter reste lisible et actionnable au lecteur d'ecran.
-      final Finder quitter = find.bySemanticsLabel(
-        RegExp('^${t.salle.quitter}'),
+      // Masquees : aucun bouton dans l'arbre d'accessibilite.
+      expect(
+        find.semantics.byLabel(RegExp('^${t.salle.quitter}')),
+        findsNothing,
       );
-      expect(quitter, findsWidgets);
-      final SemanticsNode noeud = tester.getSemantics(quitter.first);
-      expect(noeud.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
-      await _toucher(tester);
+      // Sur le web, un vrai toucher devient l'action semantique du noeud
+      // touche : sur le micro cache, il ramene les commandes sans agir.
+      final int microAvant = moteur.microDemande.length;
+      tester.binding.renderViews.first.owner!.semanticsOwner!.performActionAt(
+        micro,
+        SemanticsAction.tap,
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       expect(commandesVisibles(tester), isTrue);
+      expect(moteur.microDemande.length, microAvant);
+      expect(find.semantics.byLabel(RegExp('^${t.salle.quitter}')), findsAny);
       await tester.pump(AppMouvement.masquageSalle);
       await tester.pump(const Duration(milliseconds: 300));
       expect(commandesVisibles(tester), isFalse);
@@ -213,6 +229,78 @@ void main() {
       await tester.tap(find.byKey(BarreCommandesTelephone.clePlus));
       await tester.pumpAndSettle();
       expect(find.text(t.salle.etagere.reprise(page: 494)), findsOneWidget);
+    });
+  });
+
+  group('6 ter. la cause dite', () {
+    test('seul l echec de la liaison media se dit « audio et video »', () {
+      expect(echecDuLienMedia(lk.MediaConnectException()), isTrue);
+      expect(echecDuLienMedia(StateError('salle tombee')), isTrue);
+      for (final int statut in <int>[401, 403]) {
+        expect(
+          echecDuLienMedia(
+            lk.ConnectException(
+              'jeton refuse',
+              reason: lk.ConnectionErrorReason.NotAllowed,
+              statusCode: statut,
+            ),
+          ),
+          isFalse,
+        );
+      }
+      expect(
+        echecDuLienMedia(
+          lk.ConnectException(
+            'signalisation',
+            reason: lk.ConnectionErrorReason.InternalError,
+            statusCode: 503,
+          ),
+        ),
+        isFalse,
+      );
+      expect(
+        echecDuLienMedia(const EchecSalle(MotifRefusSalle.reseau)),
+        isFalse,
+      );
+    });
+  });
+
+  group('6 bis. une piste qui ne se rend pas', () {
+    testWidgets('iOS, eleve 390 : la fermeture de l essai echoue, l entree '
+        'part quand meme', (WidgetTester tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      try {
+        fixerVueCapture(tester, const Size(390, 844), 1);
+        final FauxEssaiMateriel essai = FauxEssaiMateriel(
+          liste: const <AppareilEssai>[
+            AppareilEssai(id: 'cam', libelle: 'camera', camera: true),
+            AppareilEssai(id: 'mic', libelle: 'micro', camera: false),
+          ],
+        )..erreurFermeture = StateError('piste non rendue');
+        final _MoteurEssaiRendu moteur = _MoteurEssaiRendu(essai);
+        await tester.pumpWidget(
+          hoteCapture(
+            const SallePage(seanceId: seanceScene, verifierAvantEntree: true),
+            surcharges: <Override>[
+              ...surchargesScene('student', moteur, essai: essai),
+            ],
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        const Key rejoindre = ValueKey<String>('avant-salle-rejoindre');
+        await tester.ensureVisible(find.byKey(rejoindre));
+        await tester.tap(find.byKey(rejoindre));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(seconds: 1));
+        expect(moteur.essaiRenduALEntree, hasLength(1));
+        await tester.pumpWidget(const SizedBox());
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
     });
   });
 

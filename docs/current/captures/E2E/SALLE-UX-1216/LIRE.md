@@ -14,3 +14,11 @@ Données fictives, vraies polices, produites par
 ## Point 2, dernière page (16/12/2026)
 
 `point2-avant978-*` (code be6713109, entrée directe) et `point2-apres978-*` (code b69e6e8f2, avant-salle puis « Rejoindre ») : enseignant 390, seul, faux serveur qui rend la page 494. Arrivée (`-1-arrivee`) : la scène avec « Bibliothèque », identique ; Plus (`-2-plus`) : « Reprendre : Coran, Mushaf de Médine — La classe s'était arrêtée page 494. », identique. Le défaut n'est pas reproduit au rendu.
+
+## Chrono avant le début officiel (vérificateur indépendant, 16/12/2026)
+
+`chrono-avant-*` (T0 − 3 min, « Début à 18:30 ») et `chrono-apres-*` (T0 + 1 min, « Reste … ») : île du téléphone (`390-ile`),
+en-tête de l'ordinateur (`1440-entete`), salle réduite (`salle-reduite`), clair et sombre. Avant le début, la phrase est dans la
+même capsule que le décompte (`ChronoVivant`, anneau vide) : même hauteur peinte, même fond, même encre, vérifiés par
+`test/features/salle_ux_1216/chrono_avant_capture_test.dart` et `test/features/salle_seance/barre_reduite_dynamique_test.dart`.
+Observé, non changé : dans la salle réduite, avant le début, la pastille « En direct » n'affiche que son point.

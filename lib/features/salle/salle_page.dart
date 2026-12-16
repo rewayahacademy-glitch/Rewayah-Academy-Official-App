@@ -1402,15 +1402,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       if (mounted) {
         // ENTREE-ROBUSTE (directeur, 12/11/2026 au soir) : le meme compte est
         // dans la salle sur un autre appareil ; ce n'est pas le reseau.
-        // SALLE-UX-1216 : le jeton est la ([acces]) ; seul un echec de la
-        // demande d'acces d'un nouvel essai ([EchecSalle]) est une demande
-        // qui n'a pas abouti. Tout autre echec est la liaison audio et video.
+        // SALLE-UX-1216 : le jeton est la ([acces]) ; seul l'echec de la
+        // liaison audio et video elle-meme ([echecDuLienMedia]) se dit comme
+        // tel. Un refus du jeton (401/403), un delai, une signalisation
+        // injoignable gardent leur cause d'avant.
         setState(
           () => _impasse = erreur is EntreeOuverteAilleurs || _ouverteAilleurs
               ? CauseImpasse.ouverteAilleurs
-              : erreur is EchecSalle
-              ? CauseImpasse.reseau
-              : CauseImpasse.lienMedia,
+              : echecDuLienMedia(erreur)
+              ? CauseImpasse.lienMedia
+              : CauseImpasse.reseau,
         );
       }
     }

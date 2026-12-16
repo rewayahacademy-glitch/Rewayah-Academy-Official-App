@@ -210,17 +210,25 @@ void main() {
       find.text(t.salle.seance.chrono.debutA(heure: heure)),
       findsOneWidget,
     );
-    expect(find.byType(ChronoVivant), findsNothing);
+    // La meme capsule que le decompte, sans chiffres.
+    expect(find.byKey(ChronoVivant.cleChiffres), findsNothing);
+    final double hauteurAvant = tester
+        .getSize(find.byKey(ChronoVivant.cleCapsule))
+        .height;
     // Le temps passe avant le debut : rien ne compte.
     h.maintenant = _t0.subtract(const Duration(minutes: 1));
     await tester.pump(const Duration(seconds: 1));
     expect(find.byKey(ChronoSalle.cleAvantDebut), findsOneWidget);
-    expect(find.byType(ChronoVivant), findsNothing);
+    expect(find.byKey(ChronoVivant.cleChiffres), findsNothing);
     // L'heure officielle : le decompte part, sans geste.
     h.maintenant = _t0.add(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     expect(find.byKey(ChronoSalle.cleAvantDebut), findsNothing);
     expect(_texte(tester), '44:59');
+    expect(
+      tester.getSize(find.byKey(ChronoVivant.cleCapsule)).height,
+      hauteurAvant,
+    );
   });
 
   testWidgets('sans depassement autorise : « Temps prevu ecoule » a la fin', (
