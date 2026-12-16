@@ -330,17 +330,8 @@ TextScaler _echelleBornee({
   }
   if (signes * lettre <= l - _margeArrondi) return echelle;
   return MesuresTexte.lire<TextScaler>(
-    (
-      'echelle',
-      texte,
-      voisins.join('\u0000'),
-      complet,
-      sens,
-      echelle,
-      l,
-      maxLignes,
-      plancher,
-    ),
+    ('echelle', texte, voisins.join('\u0000'), complet, sens, echelle, l,
+        maxLignes, plancher),
     () => _echelleMesuree(
       echelle: echelle,
       complet: complet,
