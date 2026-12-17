@@ -1,0 +1,1 @@
+Captures 390 (français et arabe) de la notification d'avertissement du titulaire, « Vous n'êtes pas dans la salle », désormais vraie aussi quand l'enseignant sort en cours de séance (lot H2-BIS TEXTES, 17/12/2026).

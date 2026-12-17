@@ -10648,15 +10648,15 @@
       "seanceDeplaceeQuand": "Une séance est déplacée au {quand}.",
       "enseignanteAbsente": "L'enseignant sera absent à une séance. Un remplacement est recherché.",
       "enseignanteAbsenteQuand": "L'enseignant sera absent à la séance du {quand}. Un remplacement est recherché.",
-      "remplacementAvertissement": "Vous n'êtes pas encore dans la salle. Entrez vite\u00a0: sans cela, vous perdez l'accès à la séance de ce jour.",
+      "remplacementAvertissement": "Vous n'êtes pas dans la salle. Entrez vite\u00a0: sans cela, vous perdez l'accès à la séance de ce jour.",
       "remplacementAvertissementMinutes(param=minutes)": {
-        "one": "Vous n'êtes pas encore dans la salle. Entrez dans la minute\u00a0: sans cela, vous perdez l'accès à la séance de ce jour.",
-        "other": "Vous n'êtes pas encore dans la salle. Entrez dans les {minutes} minutes\u00a0: sans cela, vous perdez l'accès à la séance de ce jour."
+        "one": "Vous n'êtes pas dans la salle. Entrez dans la minute\u00a0: sans cela, vous perdez l'accès à la séance de ce jour.",
+        "other": "Vous n'êtes pas dans la salle. Entrez dans les {minutes} minutes\u00a0: sans cela, vous perdez l'accès à la séance de ce jour."
       },
       "remplacementPreAlerte": "Un remplacement se prépare\u00a0: un enseignant n'est pas encore dans sa salle. Déclarez-vous prêt dans Remplacements.",
       "remplacementInutile": "Le remplacement n'est plus nécessaire\u00a0: l'enseignant de la classe est arrivé. Merci d'avoir été prêt.",
-      "titulaireEnRetard": "Le professeur titulaire est en retard. L'académie cherche un remplaçant\u00a0: restez dans la salle.",
-      "titulaireEnRetardDirection": "Un professeur titulaire n'est pas entré dans sa salle. Un remplaçant est recherché\u00a0: voir le planning.",
+      "titulaireEnRetard": "Le professeur titulaire n'est pas dans la salle. L'académie cherche un remplaçant\u00a0: restez dans la salle.",
+      "titulaireEnRetardDirection": "Un professeur titulaire n'est pas dans sa salle. Un remplaçant est recherché\u00a0: voir le planning.",
       "remplacantArrive": "Un remplaçant arrive\u00a0: restez dans la salle.",
       "classeSupprimee": "La classe est fermée.",
       "classeSupprimeeSoi": "Votre classe est fermée.",
@@ -17725,16 +17725,16 @@
       "remplacantEntre": "Le remplaçant qui a pris la classe a rejoint la salle le premier\u00a0: la séance de ce jour vous est retirée. Vous restez l'enseignant de la classe."
     },
     "notifications": {
-      "avertissement": "Vous n'êtes pas encore dans la salle. Entrez vite\u00a0: si un enseignant s'est proposé pour vous remplacer, vous perdez l'accès à la séance de ce jour.",
+      "avertissement": "Vous n'êtes pas dans la salle. Entrez vite\u00a0: si un enseignant s'est proposé pour vous remplacer, vous perdez l'accès à la séance de ce jour.",
       "avertissementMinutes(param=minutes)": {
-        "one": "Vous n'êtes pas encore dans la salle. Entrez dans la minute\u00a0: passé ce délai, si un enseignant s'est proposé pour vous remplacer, vous perdez l'accès à la séance de ce jour.",
-        "other": "Vous n'êtes pas encore dans la salle. Entrez dans les {minutes} minutes\u00a0: passé ce délai, si un enseignant s'est proposé pour vous remplacer, vous perdez l'accès à la séance de ce jour."
+        "one": "Vous n'êtes pas dans la salle. Entrez dans la minute\u00a0: passé ce délai, si un enseignant s'est proposé pour vous remplacer, vous perdez l'accès à la séance de ce jour.",
+        "other": "Vous n'êtes pas dans la salle. Entrez dans les {minutes} minutes\u00a0: passé ce délai, si un enseignant s'est proposé pour vous remplacer, vous perdez l'accès à la séance de ce jour."
       }
     },
     "regles": {
       "perteDetail": "Si un enseignant s'est proposé, il remplace l'enseignant, qui ne peut plus rejoindre la séance de ce jour, et les familles sont prévenues. Si personne ne s'est proposé, l'enseignant peut encore entrer\u00a0: la séance reste ouverte au remplacement jusqu'à sa fin.",
       "alerteDirection": "Alerte de la direction",
-      "alerteDirectionDetail": "Si ni l'enseignant ni un remplaçant n'a rejoint la salle, la direction reçoit un e-mail, une seule fois par séance.",
+      "alerteDirectionDetail": "Si ni l'enseignant ni un remplaçant n'est dans la salle, la direction reçoit une alerte dans l'application, une seule fois par séance.",
       "avertissementDetail": "L'enseignant est prévenu qu'il risque de perdre la séance. Les enseignants libres peuvent se proposer pour le remplacer.",
       "seanceTardive": "Séance créée tard",
       "seanceTardiveDetail": "Une séance créée moins de ce délai avant son début n'est jamais retirée à l'enseignant automatiquement. L'alerte de la direction part quand même.",

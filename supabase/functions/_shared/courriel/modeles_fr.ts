@@ -370,7 +370,7 @@ export const MODELES: Record<string, Fabrique> = {
       'Voir le planning', '/tuteur')
   },
   // A3 (31/10/2026) : le titulaire n’est pas entré dans la salle.
-  remplacement_avertissement: (d) => avis(d, 'Vous n’êtes pas encore dans la salle', 'Vous n’êtes pas encore dans la salle',
+  remplacement_avertissement: (d) => avis(d, 'Vous n’êtes pas dans la salle', 'Vous n’êtes pas dans la salle',
     (typeof d.minutes === 'string' ? `Entrez dans les ${d.minutes} minutes` : 'Entrez vite') + ' : passé ce délai, si un enseignant s’est proposé pour vous remplacer, vous perdez l’accès à la séance de ce jour.',
     'Voir ma journée', '/enseignant/journee'),
   remplacement_pre_alerte: (d) => avis(d, 'Un remplacement se prépare', 'Un remplacement se prépare',
@@ -379,8 +379,8 @@ export const MODELES: Record<string, Fabrique> = {
   remplacement_inutile: (d) => avis(d, 'Le remplacement n’est plus nécessaire', 'Le remplacement n’est plus nécessaire',
     'L’enseignant de la classe est arrivé. Merci d’avoir été prêt.',
     'Voir les remplacements', '/enseignant/journee/remplacements'),
-  titulaire_en_retard: (d) => avis(d, 'Le professeur titulaire est en retard', 'Le professeur titulaire est en retard',
-    d.portee === 'direction' ? 'Un professeur titulaire n’est pas entré dans sa salle. Un remplaçant est recherché.' : 'L’académie cherche un remplaçant : restez dans la salle.',
+  titulaire_en_retard: (d) => avis(d, 'Le professeur titulaire n’est pas dans la salle', 'Le professeur titulaire n’est pas dans la salle',
+    d.portee === 'direction' ? 'Un professeur titulaire n’est pas dans sa salle. Un remplaçant est recherché.' : 'L’académie cherche un remplaçant : restez dans la salle.',
     'Ouvrir l’application', '/tuteur'),
   // A3-bis (02/11/2026) : ni le titulaire ni un remplaçant n’est dans la salle ; pour la direction.
   // SNT (03/11/2026) : seance non tenue a T+30, reportee.
