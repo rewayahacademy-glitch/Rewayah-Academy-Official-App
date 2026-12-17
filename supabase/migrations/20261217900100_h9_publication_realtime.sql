@@ -55,6 +55,14 @@ BEGIN
                  WHERE t.pubname = 'supabase_realtime' AND t.schemaname <> 'public') THEN
     RAISE EXCEPTION 'H9 : liste inattendue dans supabase_realtime : %', v_actuelles;
   END IF;
+  -- SET TABLE reecrit chaque entree : il effacerait un filtre de lignes ou une liste de colonnes.
+  -- Le 17/12 il n'y en a aucun ; s'il en apparait un, on s'arrete.
+  IF EXISTS (SELECT 1 FROM pg_catalog.pg_publication_rel r
+               JOIN pg_catalog.pg_publication p ON p.oid = r.prpubid
+              WHERE p.pubname = 'supabase_realtime'
+                AND (r.prqual IS NOT NULL OR r.prattrs IS NOT NULL)) THEN
+    RAISE EXCEPTION 'H9 : une table de supabase_realtime porte un filtre ou une liste de colonnes';
+  END IF;
   ALTER PUBLICATION supabase_realtime SET TABLE
     public.annotation_layer, public.com_signaux, public.demande_evenements, public.groupe_creneaux,
     public.groupe_membres, public.groupes, public.notifications, public.sessions;
