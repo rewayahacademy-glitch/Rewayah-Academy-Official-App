@@ -41,6 +41,7 @@ import '../../core/vivant/toucher_vivant.dart';
 import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/bouton_outil.dart';
 import '../../core/widgets/halo_lumiere.dart';
+import '../../core/widgets/ilot_vivant.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/lumiere_autour.dart';
 import 'adresses_vivant.dart';
@@ -624,11 +625,14 @@ class CaseVivante extends StatelessWidget {
           children: <Widget>[
             if (eau != null && eau > 0)
               Positioned.fill(
-                child: NiveauEau(
-                  niveau: eau,
-                  // Une teinte de l'encre de la case : le texte reste
-                  // lisible au-dessus comme au-dessous de la surface.
-                  couleur: paire.onBackground.withValues(alpha: 0.14),
+                // H7 : l'eau respire a chaque image, dans son ilot.
+                child: IlotVivant.remplit(
+                  child: NiveauEau(
+                    niveau: eau,
+                    // Une teinte de l'encre de la case : le texte reste
+                    // lisible au-dessus comme au-dessous de la surface.
+                    couleur: paire.onBackground.withValues(alpha: 0.14),
+                  ),
                 ),
               ),
             ConstrainedBox(
@@ -1007,9 +1011,11 @@ class _CaseCourriels extends StatelessWidget {
     final String sur = v.courrielsSur(max: etat.parJour);
     final Widget eau = part <= 0
         ? const SizedBox.shrink()
-        : NiveauEau(
-            niveau: 0.12 + 0.82 * part,
-            couleur: palette.surfacePrimary.background,
+        : IlotVivant.remplit(
+            child: NiveauEau(
+              niveau: 0.12 + 0.82 * part,
+              couleur: palette.surfacePrimary.background,
+            ),
           );
     return CaseVivante(
       paire: paire,

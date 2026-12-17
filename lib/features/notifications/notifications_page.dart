@@ -22,6 +22,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/badge_non_lu.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/premier_contenu.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/vue_etat_communication.dart';
 import '../suivi_foyer/composants_historique.dart';
@@ -126,17 +127,15 @@ class NotificationsPage extends ConsumerWidget {
 /// « Reessayer » aurait de plus ete inerte (`BlocAsynchrone` le tient pour
 /// « en cours »).
 final FutureProvider<List<NotificationTuteur>> notificationsTuteurProvider =
-    FutureProvider<List<NotificationTuteur>>(
-      (Ref ref) async {
-        final List<NotificationTuteur> liste = await ref
-            .watch(notificationsPagePortProvider)
-            .liste();
-        // CONTRAT-V1 §4.6 : une correction de compte renouvelle la session.
-        surNotificationsDeSession(ref, liste);
-        return liste;
-      },
-      retry: (int _, Object _) => null,
-    );
+    FutureProvider<List<NotificationTuteur>>((Ref ref) async {
+      final PortNotifications port = ref.watch(notificationsPagePortProvider);
+      // H7 : la cloche attend le premier contenu de l'ecran.
+      await attendrePremierContenu(ref);
+      final List<NotificationTuteur> liste = await port.liste();
+      // CONTRAT-V1 §4.6 : une correction de compte renouvelle la session.
+      surNotificationsDeSession(ref, liste);
+      return liste;
+    }, retry: (int _, Object _) => null);
 
 /// L'horloge du centre de notifications : l'instant de reference de la date
 /// compacte des lignes (sans l'annee en cours, N-10). Surchargee par les

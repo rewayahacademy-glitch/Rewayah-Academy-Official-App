@@ -22,6 +22,7 @@ import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
+import 'ilot_vivant.dart';
 
 /// Ce qu'une lumiere signale, **par priorite decroissante** : l'ordre de
 /// l'enum est celui de l'arbitre (rouge > vert > orange > bleu > dore ; le
@@ -415,19 +416,24 @@ class _EtatHaloLumiere extends State<HaloLumiere>
     // Une lumiere que l'arbitre n'a pas elue reste en lueur fixe, meme si
     // sa rotation avait commence.
     if (tour == null || !_elue) return _lueur(forte);
-    return AnimatedBuilder(
-      animation: tour,
-      builder: (BuildContext _, Widget? _) => tour.isCompleted
-          ? _lueur(forte)
-          : _Lumiere(
-              couleurs: widget.nature.couleurs,
-              taille: _taille,
-              forme: widget.forme,
-              arrondi: widget.arrondi,
-              angle: _angle(widget.nature, _tours, tour.value),
-              intensite: _intensite(widget.nature, _tours, tour.value),
-              forte: forte,
-            ),
+    // H7 : la lumiere qui tourne se reconstruit a chaque image ; son ilot,
+    // de sa taille, evite de remettre en page tout l'ecran qui la porte.
+    return IlotVivant(
+      taille: _taille,
+      child: AnimatedBuilder(
+        animation: tour,
+        builder: (BuildContext _, Widget? _) => tour.isCompleted
+            ? _lueur(forte)
+            : _Lumiere(
+                couleurs: widget.nature.couleurs,
+                taille: _taille,
+                forme: widget.forme,
+                arrondi: widget.arrondi,
+                angle: _angle(widget.nature, _tours, tour.value),
+                intensite: _intensite(widget.nature, _tours, tour.value),
+                forte: forte,
+              ),
+      ),
     );
   }
 

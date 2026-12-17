@@ -30,6 +30,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/halo_lumiere.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/premier_contenu.dart';
 import '../../core/widgets/skeleton.dart';
 import '../alertes/section_alertes.dart';
 import '../com_messages/non_lus_messages.dart';
@@ -43,7 +44,7 @@ import 'phrase_praxis.dart';
 /// **Le zero s'affiche comme les autres valeurs** (invariant I9). Un compteur
 /// qui disparait a zero laisse douter s'il a ete charge ou s'il est reellement
 /// nul, et cette hesitation coute plus cher que la place qu'elle economise.
-class TableauDeBordPage extends ConsumerWidget {
+class TableauDeBordPage extends ConsumerStatefulWidget {
   /// Cree le centre de commande.
   const TableauDeBordPage({super.key, this.horloge = DateTime.now});
 
@@ -67,7 +68,48 @@ class TableauDeBordPage extends ConsumerWidget {
   static const Key cleEleves = ValueKey<String>('tableau-eleves');
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TableauDeBordPage> createState() => _EtatTableauDeBord();
+}
+
+/// H7 (17/12/2026) : le premier contenu d'abord. A l'ouverture, la page ne
+/// lit que ce qu'elle montre en premier (capacites, indicateurs, alertes,
+/// deja lues par la coquille) ; les autres lectures (dossiers, recrutement,
+/// courriels, messages, creneaux, candidatures) et les compteurs de la barre
+/// ([attendrePremierContenu]) partent apres l'image ou les chiffres
+/// s'affichent, ou leur echec. Chaque case garde son etat de chargement.
+class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
+  late final PremierContenu _passage = ref.read(premierContenuProvider);
+
+  /// Vrai une fois le premier contenu affiche : les lectures secondaires
+  /// sont demandees.
+  bool _secondaire = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _passage.demander();
+  }
+
+  @override
+  void dispose() {
+    _passage.liberer();
+    super.dispose();
+  }
+
+  /// Apres l'image du premier contenu : les lectures secondaires partent.
+  void _apresPremierContenu() {
+    if (_secondaire) return;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (!mounted || _secondaire) return;
+      _passage.liberer();
+      setState(() => _secondaire = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final DateTime Function() horloge = widget.horloge;
+    final bool secondaire = _secondaire;
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
 
@@ -82,9 +124,10 @@ class TableauDeBordPage extends ConsumerWidget {
     final AsyncValue<IndicateursAdmin> indicateurs = ref.watch(
       indicateursProvider,
     );
-    final AsyncValue<List<DossierAValider>> dossiers = ref.watch(
-      dossiersEnAttenteProvider,
-    );
+    if (indicateurs.hasValue || indicateurs.hasError) _apresPremierContenu();
+    final AsyncValue<List<DossierAValider>> dossiers = secondaire
+        ? ref.watch(dossiersEnAttenteProvider)
+        : const AsyncLoading<List<DossierAValider>>();
 
     // A lire une seule fois pour tout l'apercu : l'anciennete de chaque ligne
     // se dit en jours par rapport au meme instant, sinon une ligne cramee par
@@ -155,13 +198,23 @@ class TableauDeBordPage extends ConsumerWidget {
     // lit une lecture qui existe deja ; une lecture absente (capacite
     // indisponible : `hasValue` faux) n'affiche pas sa case. Praxis dit le
     // blocage du moment, calcule sur ces seuls compteurs (`phrase_praxis`).
-    final AttentesRecrutement? attentes = ref
-        .watch(attentesRecrutementProvider)
-        .value;
-    final EtatFileCourriels? courriels = ref
-        .watch(etatFileCourrielsProvider)
-        .value;
-    final int? messagesNonLus = ref.watch(nonLusMessagesProvider).value;
+    final AttentesRecrutement? attentes = secondaire
+        ? ref.watch(attentesRecrutementProvider).value
+        : null;
+    final AsyncValue<EtatFileCourriels>? lectureCourriels = secondaire
+        ? ref.watch(etatFileCourrielsProvider)
+        : null;
+    final EtatFileCourriels? courriels = lectureCourriels?.value;
+    // L'outil « E-mails » remplace la case des courriels quand elle ne se lit
+    // pas : il n'apparait qu'une fois la lecture finie sans valeur, jamais
+    // pendant qu'elle se fait (il disparaissait a l'arrivee de la case).
+    final bool sansCaseCourriels =
+        lectureCourriels != null &&
+        !lectureCourriels.hasValue &&
+        (lectureCourriels.hasError || !lectureCourriels.isLoading);
+    final int? messagesNonLus = secondaire
+        ? ref.watch(nonLusMessagesProvider).value
+        : null;
     final (String, String)? dernierMessage = (messagesNonLus ?? 0) > 0
         ? ref.watch(dernierNonLuProvider).value
         : null;
@@ -232,7 +285,7 @@ class TableauDeBordPage extends ConsumerWidget {
         adresse: Routes.adminOperationsAvis,
       ),
       // COURRIELS-1 : seulement si la case des courriels n'est pas la.
-      if (courriels == null)
+      if (sansCaseCourriels)
         (
           cle: const ValueKey<String>('tableau-courriels'),
           icone: AppIcons.envoyerMessage,
