@@ -124,7 +124,9 @@ BEGIN
      '%md5_functiondef=' || pg_catalog.md5(pg_catalog.pg_get_functiondef(f)) || '%' THEN
     RAISE EXCEPTION 'ROUGE : empreinte F86 de com_lister_fils perimee';
   END IF;
-  IF pg_catalog.strpos(pg_catalog.pg_get_functiondef(f), 'OFFSET 0') = 0 THEN
+  -- H9 (17/12/2026, 20261217900000) remplace ce corps par private.com_fils_lot, aux memes reponses : l'un ou l'autre.
+  IF pg_catalog.strpos(pg_catalog.pg_get_functiondef(f), 'OFFSET 0') = 0
+     AND pg_catalog.strpos(pg_catalog.pg_get_functiondef(f), 'private.com_fils_lot(') = 0 THEN
     RAISE EXCEPTION 'ROUGE : la migration n''est pas installee (OFFSET 0 absent)';
   END IF;
 END $droits$;
@@ -209,14 +211,49 @@ AS $function$
                   AND private.acces_paye(mb.eleve_id))))));
 $function$;
 
--- et le corps de public.com_lister_fils d'avant (sans OFFSET 0).
+-- et le corps de public.com_lister_fils d'avant (sans OFFSET 0), ecrit en entier : depuis H9 (20261217900000) le
+-- corps installe ne passe plus par private.com_fil_json, et ne se derive plus de celui d'avant.
+CREATE OR REPLACE FUNCTION public.com_lister_fils()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  moi record;
+  v_resultat jsonb;
+BEGIN
+  SELECT * INTO moi FROM private.com_appelant_msg();
+  IF moi.id IS NULL THEN
+    RAISE EXCEPTION 'COM-BACK-1 non autorise' USING ERRCODE = '42501';
+  END IF;
+  SELECT coalesce(pg_catalog.jsonb_agg(x.fil ORDER BY x.activite DESC, x.id DESC), '[]'::jsonb)
+    INTO v_resultat
+  FROM (
+    SELECT f.id, coalesce(f.dernier_message_le, f.cree_le) AS activite,
+           private.com_fil_json(f.id, moi.id, moi.role, moi.foyer) AS fil
+    FROM public.com_fils f
+    WHERE (f.partie_a_nature = 'profil' AND f.partie_a_id = moi.id)
+       OR (f.partie_a_nature = 'foyer' AND moi.role = 'guardian' AND moi.foyer IS NOT NULL
+           AND f.partie_a_id = moi.foyer)
+       OR (f.partie_a_nature = 'equipe' AND (moi.role = 'admin'
+           OR (moi.role = 'accountant' AND f.type_objet = 'profilPaiement')))
+       OR (f.partie_b_nature = 'profil' AND f.partie_b_id = moi.id)
+       OR (f.partie_b_nature = 'foyer' AND moi.role = 'guardian' AND moi.foyer IS NOT NULL
+           AND f.partie_b_id = moi.foyer)
+       OR (f.partie_b_nature = 'equipe' AND (moi.role = 'admin'
+           OR (moi.role = 'accountant' AND f.type_objet = 'profilPaiement')))
+  ) x
+  WHERE x.fil IS NOT NULL;
+  RETURN v_resultat;
+END;
+$function$;
 DO $ancien$
 BEGIN
-  EXECUTE pg_catalog.replace(
-    pg_catalog.pg_get_functiondef('public.com_lister_fils()'::regprocedure),
-    E'\n    OFFSET 0', '');
   IF pg_catalog.strpos(
-       pg_catalog.pg_get_functiondef('public.com_lister_fils()'::regprocedure), 'OFFSET 0') > 0 THEN
+       pg_catalog.pg_get_functiondef('public.com_lister_fils()'::regprocedure), 'OFFSET 0') > 0
+     OR pg_catalog.strpos(
+       pg_catalog.pg_get_functiondef('public.com_lister_fils()'::regprocedure), 'private.com_fil_json(') = 0 THEN
     RAISE EXCEPTION 'ROUGE : le corps d''avant n''a pas ete installe';
   END IF;
 END $ancien$;
