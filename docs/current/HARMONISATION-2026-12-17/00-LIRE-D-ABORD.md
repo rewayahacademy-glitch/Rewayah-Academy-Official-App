@@ -144,6 +144,19 @@ Chaque objectif devient un test (scénario SQL, test de widget ou mesure). Un ob
 
 Quatre agents au plus en même temps : H1, H2, H3, H5-H6 d'abord ; H7, H8, H9 ensuite.
 
+### État des lots (pilote, 17/12/2026 au soir ; « fait » = prouvé par le directeur en production, aucun ne l'est encore)
+
+| Lot | PR | Dans `main` | Migration en production | Ce qui manque |
+| :- | :- | :- | :- | :- |
+| H3 Notifications | #985 | oui (`092f87f`) | **installées et vérifiées** (`h3_canaux_garde_courriel`, `h3_diffusion_et_push`) | preuve du directeur : iPhone réabonné au push à la prochaine ouverture de l'application |
+| H2 Présence | #987 | oui (`a749780`) | **NON installée** : le serveur Supabase demande la confirmation du directeur pour les 2 `DROP` (index et clé remplacés, aucune donnée effacée) ; personne n'a répondu, rien n'a changé en base | réponse du directeur « installe H2 » ; le lot ne contient que du SQL, la production marche comme avant en attendant |
+| H1 Paiement | #986 | non (CI en cours après fusion de `main`) | non | fusion puis installation immédiate (la fonction `recharge-payer` se déploie à la fusion) ; un vrai paiement du directeur |
+| H5-H6 Contextes | #988 | non (CI en cours) | non | fusion puis installation ; preuve du directeur en collaborateur |
+| H8 Site | #989 | non (CI en cours) | aucune | fusion ; mesure sur le site en ligne |
+| H2-bis Textes | à venir | non | aucune | phrases vraies quand l'enseignant sort en cours de séance, et « alerte dans l'application » au lieu de « e-mail » |
+| H7 Fluidité | à venir | non | aucune | diagnostic des traits et des appels, puis correction |
+| H9 Base | à venir | non | à venir | rapport de l'agent |
+
 ## 5. Arbitrages du pilote (17/12/2026), sur délégation du directeur (« Tu es l'orchestrateur absolu »)
 
 1. **Les alertes de remplacement ne partent plus par courriel** (amende la liste blanche du 01/11 pour
