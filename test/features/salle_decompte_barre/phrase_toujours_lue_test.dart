@@ -9,6 +9,7 @@
 //   au repos, avant la fin.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/features/salle/fin_seance_salle.dart';
@@ -51,14 +52,17 @@ void main() {
   setUpAll(chargerPolicesDuDepot);
   tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
-  final List<(String, Size, double, double)> cadres =
-      <(String, Size, double, double)>[
-        ('ordinateur 1280', const Size(1280, 800), 1, 1),
-        ('ordinateur 1440', const Size(1440, 900), 1, 1),
-        ('telephone 320 texte x2', const Size(320, 844), 3, 2),
+  final List<(String, Size, double, double, bool)> cadres =
+      <(String, Size, double, double, bool)>[
+        ('ordinateur 1280', const Size(1280, 800), 1, 1, true),
+        ('ordinateur 1280 sans page', const Size(1280, 800), 1, 1, false),
+        ('ordinateur 1440', const Size(1440, 900), 1, 1, true),
+        ('ordinateur 1440 sans page', const Size(1440, 900), 1, 1, false),
+        ('telephone 320 texte x2', const Size(320, 844), 3, 2, true),
       ];
 
-  for (final (String nom, Size cadre, double densite, double texte) in cadres) {
+  for (final (String nom, Size cadre, double densite, double texte, bool page)
+      in cadres) {
     for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
       for (final _Etat etat in _Etat.values) {
         testWidgets('$nom ${langue.name} ${etat.name} : la phrase se lit '
@@ -70,6 +74,7 @@ void main() {
             cadre: cadre,
             densite: densite,
             echelleTexte: texte,
+            page: page,
           );
           await tester.pump(const Duration(seconds: 4));
           final Rect repos = tester.getRect(capsuleBarre());
@@ -86,6 +91,14 @@ void main() {
             ),
             findsOneWidget,
           );
+          // La phrase entiere, jamais coupee (ni « … », ni ligne perdue).
+          final RenderParagraph rendu = tester.renderObject<RenderParagraph>(
+            find.descendant(
+              of: capsuleBarre(),
+              matching: find.text(_phrase(etat)),
+            ),
+          );
+          expect(rendu.didExceedMaxLines, isFalse);
           final Rect barre = tester.getRect(capsuleBarre());
           expect(barre.top, repos.top);
           if (colonne != null) {

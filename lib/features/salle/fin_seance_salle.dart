@@ -549,7 +549,8 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
 /// relues). La phrase courte se lit toujours (revue independante du
 /// 16/12/2026 : « jamais le point seul ») : [ajustee], la ligne entiere se
 /// reduit pour tenir dans la hauteur de la barre (telephone) ; sinon la
-/// phrase peut passer sur deux lignes (colonne de l'ordinateur, en-tete).
+/// phrase passe a la ligne autant qu'il faut, jamais suspendue (colonne de
+/// l'ordinateur, en-tete).
 ///
 /// Rien quand la fin n'a rien a dire ([PorteeFinSeance.afficheDe]).
 class DecompteFinSeance extends StatelessWidget {
@@ -561,7 +562,7 @@ class DecompteFinSeance extends StatelessWidget {
 
   /// Vrai : la ligne garde sa hauteur et se reduit si elle ne tient pas
   /// (telephone : la barre ne grandit jamais vers le bas) ; faux : la phrase
-  /// passe a la ligne si elle ne tient pas.
+  /// passe a la ligne si elle ne tient pas, jamais coupee.
   final bool ajustee;
 
   /// La valeur du compte a rebours : « 0:06 ».
@@ -645,41 +646,91 @@ class DecompteFinSeance extends StatelessWidget {
     // Point 5 de la revue du 04/12 : le son a ete refuse ; un toucher sur
     // « Entendre la cloche » la joue, au bout de la meme ligne.
     final bool cloche = p.affiche == AfficheFinSeance.finie && p.clocheMuette;
-    final Widget phraseVue = Text(
-      phrase,
-      style: base,
-      maxLines: ajustee ? 1 : 2,
-      softWrap: !ajustee,
-      overflow: ajustee ? TextOverflow.visible : TextOverflow.ellipsis,
+    final Widget point = SizedBox.square(
+      dimension: StatusPill.diametrePastille,
+      child: DecoratedBox(decoration: palette.pastilleDe(ton)),
     );
+    // La valeur chiffree : toujours de gauche a droite.
+    final Widget? chiffre = valeur == null
+        ? null
+        : Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(valeur, style: styleValeur),
+          );
+    final Widget contenu;
+    if (ajustee) {
+      // Une ligne, jamais coupee : le [FittedBox] plus bas la reduit.
+      contenu = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          point,
+          Ecart.hSm,
+          if (chiffre != null) ...<Widget>[chiffre, Ecart.hSm],
+          Text(phrase, style: base, maxLines: 1, softWrap: false),
+        ],
+      );
+    } else {
+      // La phrase entiere, jamais coupee ni suspendue (« … ») : sur une ligne
+      // quand elle tient ; sinon, dans une colonne etroite (l'ordinateur),
+      // la valeur reste a cote du point et la phrase passe dessous, sur
+      // toute la largeur, autant de lignes qu'il faut.
+      contenu = LayoutBuilder(
+        builder: (BuildContext contexte, BoxConstraints c) {
+          final TextScaler echelle = MediaQuery.textScalerOf(contexte);
+          double largeurDe(String texte, TextStyle style) {
+            final TextPainter m = TextPainter(
+              text: TextSpan(text: texte, style: style),
+              textDirection: Directionality.of(contexte),
+              textScaler: echelle,
+              maxLines: 1,
+            )..layout();
+            final double l = m.width;
+            m.dispose();
+            return l;
+          }
+
+          final double avant =
+              StatusPill.diametrePastille +
+              AppSpacing.sm +
+              (valeur == null
+                  ? 0
+                  : largeurDe(valeur, styleValeur) + AppSpacing.sm);
+          final bool uneLigne =
+              !c.hasBoundedWidth ||
+              avant + largeurDe(phrase, base) <= c.maxWidth;
+          final Widget texte = Text(phrase, style: base);
+          if (uneLigne || chiffre == null) {
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                point,
+                Ecart.hSm,
+                if (chiffre != null) ...<Widget>[chiffre, Ecart.hSm],
+                Flexible(child: texte),
+              ],
+            );
+          }
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[point, Ecart.hSm, chiffre],
+              ),
+              texte,
+            ],
+          );
+        },
+      );
+    }
     final Widget ligne = Semantics(
       container: true,
       // Une seule annonce, a l'arrivee de chaque phrase : le libelle ne
       // change pas avec les secondes ni avec les minutes.
       liveRegion: true,
       label: lu,
-      child: ExcludeSemantics(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            SizedBox.square(
-              dimension: StatusPill.diametrePastille,
-              child: DecoratedBox(decoration: palette.pastilleDe(ton)),
-            ),
-            Ecart.hSm,
-            if (valeur != null) ...<Widget>[
-              // La valeur chiffree : toujours de gauche a droite.
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text(valeur, style: styleValeur),
-              ),
-              Ecart.hSm,
-            ],
-            // La phrase se lit toujours : jamais le point seul.
-            if (ajustee) phraseVue else Flexible(child: phraseVue),
-          ],
-        ),
-      ),
+      child: ExcludeSemantics(child: contenu),
     );
     final Widget? lien = cloche
         ? LienFleche(

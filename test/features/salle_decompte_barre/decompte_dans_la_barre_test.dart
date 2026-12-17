@@ -14,7 +14,8 @@
 //   de l'ecran moins les deux marges, son bord de debut n'a pas bouge ; elle
 //   reste visible, commandes masquees ;
 // - ordinateur 1280 et 1440 : la colonne et la barre ne changent ni de place
-//   ni de taille.
+//   ni de largeur (la phrase entiere peut allonger la barre vers le bas, dans
+//   la colonne).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -203,7 +204,7 @@ void main() {
   for (final double largeur in <double>[1280, 1440]) {
     for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
       testWidgets('ordinateur ${largeur.toInt()} ${langue.name} : la colonne '
-          'et la barre ne changent ni de place ni de taille', (
+          'et la barre ne changent ni de place ni de largeur', (
         WidgetTester tester,
       ) async {
         await tester.runAsync(() => LocaleSettings.setLocale(langue));
@@ -222,8 +223,19 @@ void main() {
           find.descendant(of: capsuleBarre(), matching: find.text('0:06')),
           findsOneWidget,
         );
-        expect(tester.getRect(find.byKey(SalleOrdinateur.cleTete)), tete);
-        expect(tester.getRect(capsuleBarre()), barreAvant);
+        // La colonne garde sa place et sa largeur ; la barre aussi (son haut,
+        // ses bords). La phrase entiere peut l'allonger vers le bas, dans la
+        // colonne seulement (jamais sur la page).
+        final Rect teteApres = tester.getRect(
+          find.byKey(SalleOrdinateur.cleTete),
+        );
+        expect(teteApres.top, tete.top);
+        expect(teteApres.left, tete.left);
+        expect(teteApres.right, tete.right);
+        final Rect barreApres = tester.getRect(capsuleBarre());
+        expect(barreApres.top, barreAvant.top);
+        expect(barreApres.left, barreAvant.left);
+        expect(barreApres.right, barreAvant.right);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
       });
