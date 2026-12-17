@@ -2333,9 +2333,9 @@
     },
     "finances": {
       "titre": "Balances and payments",
-      "rechargerPlusieurs": "Top up several profiles",
-      "rechargerPour": "Top up {prenom}",
-      "recharger": "Top up",
+      "rechargerPlusieurs": "Pay for several profiles",
+      "rechargerPour": "Pay for {prenom}",
+      "recharger": "Pay",
       "voirDetail": "See the details",
       "voirDetailSemantique": "See the details of {dePrenom}'s finances",
       "noteSoldes": "Each child has an individual balance and funded period. Access is tied to the funded period, not simply to the balance.",
@@ -11069,7 +11069,7 @@
       "secondes": "{secondes} s",
       "motif": {
         "placeEleve": "You have your own place in this session: join it with your student profile, not as an observer.",
-        "accesSuspendu": "Observation is closed: none of the students you accompany has paid access to this session. Top up from the Household, or contact the management.",
+        "accesSuspendu": "Observation is closed: none of the students you accompany has paid access to this session. Pay from the Household, or contact the management.",
         "visitesEpuisees": "You have used your visits for this session.",
         "tempsEpuise": "Your observation time is used up for this session.",
         "seanceNonCommencee": "Observation opens when the session starts.",
@@ -12810,7 +12810,7 @@
         "placeEleveTitre": "Your student place",
         "placeEleve": "You have your own place in this session: join it with your student profile, not as an observer.",
         "accesSuspenduTitre": "Access suspended for payment",
-        "accesSuspendu": "Observation is closed: none of the students you accompany has paid access to this session. Top up from the Household, or contact the management.",
+        "accesSuspendu": "Observation is closed: none of the students you accompany has paid access to this session. Pay from the Household, or contact the management.",
         "visitesEpuiseesTitre": "No visit left for this session",
         "visitesEpuisees": "You have used your visits. You can observe the next session.",
         "tempsEpuiseTitre": "Observation time used up",
@@ -12861,7 +12861,7 @@
       },
       "refus": {
         "placeEleve": "You have your own place in this session: join it with your student profile, not as an observer.",
-        "accesSuspendu": "Access to this session is suspended for payment: none of the students you accompany has paid access. Top up from the Household, or contact the management.",
+        "accesSuspendu": "Access to this session is suspended for payment: none of the students you accompany has paid access. Pay from the Household, or contact the management.",
         "politiqueDesactivee": "Observation is turned off for this class.",
         "quotaVisites": "You have already used your visits for this session.",
         "tempsEpuise": "Your observation time is used up for this session.",
@@ -13121,13 +13121,13 @@
       "phrase": "This is not a fault: the demo does not contain the Quran text. After you sign in to your student space, it opens here."
     },
     "recharge": {
-      "titre": "Top-up",
+      "titre": "Payment",
       "phrase": "Choose the profiles and the amounts.",
-      "verifier": "Check the top-up",
+      "verifier": "Check the payment",
       "raisonAucun": "Select at least one profile to continue.",
-      "sansDonnees": "The beneficiaries to top up could not be loaded",
-      "indisponibleTitre": "Top-up not available yet",
-      "indisponiblePhrase": "Top-up is not yet available in the app. No payment is possible here for now.",
+      "sansDonnees": "The profiles to pay for could not be loaded",
+      "indisponibleTitre": "Payment not available yet",
+      "indisponiblePhrase": "Payment is not yet available in the app. No payment is possible here for now.",
       "verificationEchecTitre": "The check did not complete.",
       "verificationEchecPhrase": "Your choices are kept. You can try again.",
       "recapitulatif": "Summary by profile",
@@ -13235,8 +13235,8 @@
       },
       "revenirPaiements": "Back to the household payments",
       "phraseUnique": "Tick the profile, then choose the amount.",
-      "profils": "Profiles to top up",
-      "profilUnique": "Profile to top up",
+      "profils": "Profiles to pay for",
+      "profilUnique": "Profile to pay for",
       "soldeActuel": "Current balance: {montant}",
       "montantSuggere": "Suggested amount: {montant}",
       "montantPour": "Amount for {prenom}",
@@ -13254,8 +13254,8 @@
         "other": "You can cancel within {jours} days of your first payment: we refund what was not attended."
       },
       "annulerSansDuree": "You can cancel in the days that follow your first payment: we refund what was not attended. The length is that of the pricing policy in force (Prices page).",
-      "prixEtTaxes": "Prices are in US dollars, excluding tax; your bank converts if needed. Any tax for your country is calculated when you pay, and you see it before you confirm.",
-      "ajouter": "Add {prenom} to the top-up",
+      "prixEtTaxes": "Prices are in US dollars; your bank converts if needed. No tax is added: the amount shown is the amount paid.",
+      "ajouter": "Add {prenom} to the payment",
       "regularisationDe": "{prenom}: {message}",
       "commandeRendue": "The payment has been sent. Do not pay a second time: follow its status.",
       "suivrePaiement": "Follow the payment",
@@ -13286,15 +13286,15 @@
         "soldesPhrase": "The new balances are available for each profile concerned.",
         "retourSoldes": "Back to balances",
         "echecTitre": "The payment failed",
-        "echecPhrase": "No balance was credited. Your selection is kept: you can try again or change payment method.",
+        "echecPhrase": "Nothing was paid. Your selection is kept: you can try again or change payment method.",
         "echecMotif": "Reason",
         "reessayer": "Try again",
         "changerMoyen": "Change payment method",
         "annuleTitre": "Payment cancelled",
-        "annulePhrase": "The payment was cancelled before its confirmation. No balance was credited. You can start again with the same selection.",
-        "perimeTitre": "Order expired",
-        "perimePhrase": "The payment deadline for this order has passed. No balance was credited. Start the top-up again to get a new order.",
-        "recommencer": "Start the top-up again",
+        "annulePhrase": "The payment was cancelled before its confirmation. Nothing was paid. You can start again with the same selection.",
+        "perimeTitre": "This payment did not go through",
+        "perimePhrase": "The payment form stayed open too long without a payment. Nothing was paid. Press \"Pay again\": a new payment opens with the same selection.",
+        "recommencer": "Pay again",
         "actualiser": "Reload",
         "horsLigne": "The status shown may have changed since: reload as soon as reading is possible again.",
         "videTitre": "No payment to follow",
@@ -13308,23 +13308,23 @@
         "avantPaiement": "Waiting for payment",
         "motifs": {
           "paiementRefuse": "The payment was refused by the bank or the card. Nothing was charged.",
-          "montantIncoherent": "The amount received does not match the top-up. Nothing was credited: the management checks with the provider.",
+          "montantIncoherent": "The amount received does not match the amount requested. Nothing was recorded: the management checks with the provider.",
           "sessionExpiree": "The payment page expired before payment. Nothing was charged."
         }
       }
     },
     "paiements": {
       "beneficiaires": "Beneficiaries",
-      "recharger": "Top up",
+      "recharger": "Pay",
       "recapitulatif": "Household summary: {valeur}. Each balance stays that of its beneficiary.",
       "bientotEpuise": "Almost used up",
       "inactif": "Inactive",
       "historique": "Payment history",
       "soldesSansDonnees": "The balances of your household could not be loaded",
       "soldesIndisponiblesTitre": "Balances cannot be viewed yet",
-      "soldesIndisponiblesPhrase": "The balance of each beneficiary is not yet available in the app. No top-up is possible here for now.",
+      "soldesIndisponiblesPhrase": "The payment status of each profile is not yet available in the app. No payment is possible here for now.",
       "aucunBeneficiaireTitre": "No beneficiary",
-      "aucunBeneficiairePhrase": "No student profile in your household has a balance to top up for now."
+      "aucunBeneficiairePhrase": "No student profile in your household has a payment to make for now."
     },
     "famille": {
       "ajouter": "Add my family",
@@ -13621,7 +13621,7 @@
       "mouvementsContexte": "Your top-ups, monthly fees, discounts and credit notes, from the most recent to the oldest. Nothing is erased: a correction is added as a new movement.",
       "mouvementsErreurTitre": "Your movements cannot be loaded",
       "mouvementsIndisponiblePhrase": "Your top-ups and monthly fees will appear here once they are in service.",
-      "mouvementsVidePhrase": "No top-up or monthly fee is recorded yet for your profile. Movements will appear here after the first payment."
+      "mouvementsVidePhrase": "No payment or monthly fee is recorded yet for your profile. Movements will appear here after the first payment."
     }
   },
   "formulaire": {
@@ -14083,7 +14083,7 @@
       "magasinsTitre": "Why the app is not on the App Store or Google Play",
       "magasinsPhrase": "Those stores take 15 to 30% of every payment. The academy cannot bear these fees without raising its prices. Payment is therefore made on the web.",
       "taxesTitre": "Taxes",
-      "taxesPhrase": "Our prices exclude tax. Your country's tax, when due, is added to the payment and goes entirely to the State: it is not part of this breakdown.",
+      "taxesPhrase": "No tax is added to the payment: the price shown is the price you pay.",
       "hausseTitre": "Prices may rise",
       "haussePhrase": "Our prices depend on the cost of the services we use and on inflation. If these costs rise, the academy will have to adjust its prices. It will warn you before the next payment, and you may stop if the new price does not suit you.",
       "montantsTitre": "The exact amounts",
@@ -17767,7 +17767,9 @@
     "payer": "Pay",
     "ouCarte": "Or pay by card",
     "enCours": "Payment in progress",
-    "refus": "The payment did not go through: some card information is probably incomplete or refused. Check it, then press \"Pay\" again. Nothing was paid."
+    "refus": "The payment did not go through: some card information is probably incomplete or refused. Check it, then press \"Pay\" again. Nothing was paid.",
+    "total": "Total to pay",
+    "envoiImpossible": "The payment could not be sent. Nothing was paid. Press \"Pay\" again; if it keeps happening, reload the page or write to the management."
   },
   "cahierC1": {
     "onReprendPage": "We pick up again at page {page}"

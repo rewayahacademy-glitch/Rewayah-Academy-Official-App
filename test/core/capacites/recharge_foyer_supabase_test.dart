@@ -367,4 +367,123 @@ void main() {
       throwsFormatException,
     );
   });
+  group('H1', () {
+    final String attente = _termine
+        .replaceFirst('"completed"', '"awaiting_confirmation"')
+        .replaceFirst('"web_stripe"', 'null');
+
+    test('suivi termine : Stripe n est pas interroge', () async {
+      final List<Map<String, dynamic>> corps = <Map<String, dynamic>>[];
+      await _port(rpc: jsonDecode(_termine), corps: corps).suivre('c1');
+      expect(corps, isEmpty);
+    });
+
+    test('FAM-3 : une commande en attente est verifiee chez Stripe ; '
+        'creditee, l etat est relu une fois', () async {
+      final List<String> lectures = <String>[];
+      final List<Map<String, dynamic>> corps = <Map<String, dynamic>>[];
+      final RechargeFoyerSupabase port = RechargeFoyerSupabase.avecAppels(
+        (String f, Map<String, dynamic>? p) async {
+          lectures.add(f);
+          return jsonDecode(lectures.length == 1 ? attente : _termine);
+        },
+        (Map<String, dynamic> c) async {
+          corps.add(c);
+          return <String, dynamic>{
+            'commandeId': 'c1',
+            'verifie': true,
+            'session': 'complete',
+            'issue': 'credite',
+          };
+        },
+        adresseRetour: () => 'https://app.test/#/r?commande=COMMANDE_ID',
+        ouvrirPage: (Uri _) {},
+      );
+      final SuiviPaiement s = await port.suivre('c1');
+      expect(corps.single, <String, dynamic>{'verifier': 'c1'});
+      expect(lectures, <String>['recharge_suivre', 'recharge_suivre']);
+      expect(s.etat, EtatPaiement.termine);
+    });
+
+    test('FAM-3 : session encore ouverte chez Stripe, l attente reste dite, '
+        'sans seconde lecture', () async {
+      final List<(String, Map<String, dynamic>?)> appels =
+          <(String, Map<String, dynamic>?)>[];
+      final SuiviPaiement s = await _port(
+        rpc: jsonDecode(attente),
+        appels: appels,
+        fonction: <String, dynamic>{
+          'commandeId': 'c1',
+          'verifie': true,
+          'session': 'open',
+        },
+      ).suivre('c1');
+      expect(appels, hasLength(1));
+      expect(s.etat, EtatPaiement.attenteConfirmation);
+    });
+
+    test('FAM-3 : la verification echoue, l etat lu est rendu, aucune '
+        'relance', () async {
+      final List<Map<String, dynamic>> corps = <Map<String, dynamic>>[];
+      final SuiviPaiement s = await _port(
+        rpc: jsonDecode(attente),
+        corps: corps,
+        fonction: Exception('stripe ne repond pas'),
+      ).suivre('c1');
+      expect(corps, hasLength(1));
+      expect(s.etat, EtatPaiement.attenteConfirmation);
+    });
+
+    test('FAM-2 : une commande en attente se reprend sans la memoire de la '
+        'session (page rechargee) : le serveur relit la commande', () async {
+      final List<Map<String, dynamic>> corps = <Map<String, dynamic>>[];
+      final RechargeFoyerSupabase port = _port(
+        corps: corps,
+        fonction: <String, dynamic>{
+          'commandeId': 'c9',
+          'url': null,
+          'secretClient': 'cs_test_9_secret_x',
+          'clePublique': 'pk_test_x',
+        },
+      );
+      expect(port.peutRouvrir('c9'), isTrue);
+      final FormulairePaiement? f = await port.rouvrirFormulaire('c9');
+      expect(corps.single['reprendre'], 'c9');
+      expect(corps.single.containsKey('recapitulatifId'), isFalse);
+      expect(corps.single['retour'], contains('COMMANDE_ID'));
+      expect(f?.secretClient, 'cs_test_9_secret_x');
+    });
+
+    test('reprise dans la meme session : le recapitulatif et la cle du '
+        'depart, comme avant', () async {
+      final List<Map<String, dynamic>> corps = <Map<String, dynamic>>[];
+      final RechargeFoyerSupabase port = _port(
+        corps: corps,
+        fonction: <String, dynamic>{
+          'commandeId': 'c1',
+          'url': null,
+          'secretClient': 'cs_test_1_secret_x',
+          'clePublique': 'pk_test_x',
+        },
+      );
+      await port.payer(recapitulatifId: 'r1', cle: 'k1');
+      await port.rouvrirFormulaire('c1');
+      expect(corps.last['recapitulatifId'], 'r1');
+      expect(corps.last['cle'], 'k1');
+      expect(corps.last.containsKey('reprendre'), isFalse);
+    });
+
+    test('le formulaire signale un envoi impossible : la cause part au '
+        'serveur, un echec de cet envoi ne casse rien', () async {
+      final List<Map<String, dynamic>> corps = <Map<String, dynamic>>[];
+      _port(corps: corps, fonction: Exception('hors ligne'))
+          .signalerFormulaire('c1', 'confirmation', 'total non lu');
+      await Future<void>.delayed(Duration.zero);
+      expect(corps.single['signaler'], <String, dynamic>{
+        'commandeId': 'c1',
+        'etape': 'confirmation',
+        'message': 'total non lu',
+      });
+    });
+  });
 }

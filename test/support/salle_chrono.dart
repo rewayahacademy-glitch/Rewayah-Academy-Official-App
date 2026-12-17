@@ -180,6 +180,7 @@ Future<FauxMoteurSalle> monterSalleChrono(
   List<Override> autres = const <Override>[],
   DateTime? maintenant,
   bool moderer = false,
+  AccesSalle? acces,
 }) async {
   fixerVueCapture(tester, taille, densite, zoneSure: zoneSure);
   final FauxMoteurSalle moteur = FauxMoteurSalle();
@@ -202,6 +203,7 @@ Future<FauxMoteurSalle> monterSalleChrono(
         autres: autres,
         maintenant: maintenant,
         moderer: moderer,
+        acces: acces,
       ),
       themeMode: theme,
       echelleTexte: echelleTexte,
