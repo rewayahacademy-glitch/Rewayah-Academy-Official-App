@@ -251,13 +251,17 @@ export interface Abonnement {
 export type Issue =
   | { etat: 'ok' }
   | { etat: 'mort'; statut: number }
+  | { etat: 'refuse'; statut: number; raison?: string }
   | { etat: 'echec'; erreur: string }
 
 export type Fetch = (url: string, init: RequestInit) => Promise<Response>
 
 /// Envoie un message chiffre a un abonnement. 2xx : ok ; 404 ou 410 :
-/// abonnement mort ; tout le reste (5xx, 4xx, reseau) : echec, jamais mort.
-/// L'erreur reste courte et ne porte ni l'endpoint ni la reponse.
+/// abonnement mort ; 401 ou 403 : abonnement refuse (H3, 17/12/2026 : le service ne reconnait plus nos cles pour cet
+/// abonnement ; le serveur le retire seulement si c'est sans danger, `push_consigner_refus`) ; tout le reste
+/// (5xx, autres 4xx, reseau) : echec, jamais mort.
+/// L'erreur reste courte et ne porte ni l'endpoint ni la reponse ; d'un refus (4xx), seule la raison courte du
+/// service est gardee (Apple : « BadJwtToken », pilote, 17/12/2026 : 13 refus « http 403 » sans cause lisible).
 /// Les services de push des navigateurs (garde-cap, 07/11 : SSRF et abus) :
 /// FCM (Chrome, Edge sur Android), Mozilla (Firefox), Apple (Safari, iPhone),
 /// WNS (Edge sur Windows, sous-domaines de notify.windows.com). La meme liste
@@ -275,6 +279,18 @@ export function hoteAutorise(endpoint: string): boolean {
     h === 'updates.push.services.mozilla.com' ||
     h === 'web.push.apple.com' ||
     /^([a-z0-9-]+\.)+notify\.windows\.com$/.test(h)
+}
+
+/// La raison d'un refus, telle que le service la nomme (Apple : `{"reason":"BadJwtToken"}`). Seul un mot de 1 a 40
+/// lettres est garde, jamais le reste du corps : ni l'endpoint ni une donnee de la personne ne peuvent en sortir.
+export async function raisonDuService(r: Response): Promise<string | null> {
+  try {
+    const texte = (await r.text()).slice(0, 512)
+    const m = /"reason"\s*:\s*"([A-Za-z]{1,40})"/.exec(texte)
+    return m ? m[1] : null
+  } catch {
+    return null
+  }
 }
 
 export async function envoyerPush(
@@ -306,11 +322,17 @@ export async function envoyerPush(
   const f: Fetch = options.fetch ?? ((u, i) => fetch(u, i))
   try {
     const r = await f(abonnement.endpoint, { method: 'POST', headers: entetes, body: tampon(corps) })
-    // Le corps de la reponse n'est jamais lu : il peut contenir l'endpoint.
-    await r.body?.cancel().catch(() => {})
+    // Le corps n'est lu que pour un refus (4xx), et seule sa raison courte en sort (`raisonDuService`) :
+    // il peut contenir l'endpoint.
+    const raison = r.status >= 400 && r.status < 500 && r.status !== 404 && r.status !== 410
+      ? await raisonDuService(r)
+      : (await r.body?.cancel().catch(() => {}), null)
     if (r.status >= 200 && r.status < 300) return { etat: 'ok' }
     if (r.status === 404 || r.status === 410) return { etat: 'mort', statut: r.status }
-    return { etat: 'echec', erreur: `http ${r.status}` }
+    if (r.status === 401 || r.status === 403) {
+      return raison ? { etat: 'refuse', statut: r.status, raison } : { etat: 'refuse', statut: r.status }
+    }
+    return { etat: 'echec', erreur: raison ? `http ${r.status} ${raison}` : `http ${r.status}` }
   } catch {
     return { etat: 'echec', erreur: 'reseau' }
   }
