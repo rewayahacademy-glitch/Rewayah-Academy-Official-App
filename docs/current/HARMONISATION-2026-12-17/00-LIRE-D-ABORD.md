@@ -1,0 +1,160 @@
+# Harmonisation globale : version finale (directeur, 17/12/2026)
+
+Ordre du directeur (17/12/2026) : « Je veux une harmonisation globale de toute l'application. En commençant par
+l'inscription et le paiement » ; « fixe-toi des objectifs clairs, comme on le ferait dans les grands groupes » ;
+« Tout doit fonctionner comme un seul corps » ; « Tu es l'orchestrateur absolu ». Les activités ont commencé : il y a de
+vrais élèves, de vrais enseignants, de vrais candidats. **Il n'y a plus de base de test : tout ce qui est fusionné se
+voit en production.**
+
+Ce dossier prévaut sur les plans antérieurs là où il tranche (demande explicite la plus récente du directeur). Il ne
+les efface pas : `GESTION-ELEVES/PLAN-MAITRE-2026-12-13.md`, `CONTRAT-COMPORTEMENT-2026-12-13.md`,
+`PARCOURS-ENSEIGNANT/CONTRAT-NAVIGATION.md` et les décisions datées restent la loi de ce qu'ils couvrent. Aucune donnée
+personnelle ici : le dépôt est public.
+
+## 0. Ce qui est faux, bloqué ou non prouvé, d'abord (relevés en production du 17/12/2026, lecture seule)
+
+1. **Personne n'a jamais payé dans l'application.** 43 commandes Stripe en mode réel (3 foyers, du 01/11 au 12/12) :
+   42 expirées, 1 jamais préparée, **0 payée**. 10 factures émises en tout ; 2 élèves suspendus pour impayé.
+2. **La faille du remplacement est confirmée dans le code.** `private.remplacement_titulaire_entre` répond « vrai » dès
+   qu'une ligne `joined` du titulaire existe pour la séance, **même s'il est ressorti au bout de 3 secondes**. Dès lors :
+   plus de pré-alerte, la pré-alerte ouverte est close pour toujours (`remplacement_inutile`), plus d'absence
+   automatique, plus d'alerte à la direction, et la séance n'est jamais déclarée « non tenue ». La règle des 60 s hors
+   de la salle (`as_sorties_enseignant`) ne fait qu'un push à la direction : elle ne relance pas le remplacement.
+3. **Trop de courriels, et le volume va exploser.** La pré-alerte de remplacement est en liste blanche courriel depuis
+   le 01/11 : un courriel par enseignant candidat. 736 profils « enseignant » existent (candidats compris). Quand les
+   candidats seront acceptés, **chaque retard d'un enseignant enverrait des centaines de courriels**.
+4. **Le push est fragile** : 19 abonnements en tout ; 6 envois sur 12 en échec sur les 7 derniers jours.
+5. **La promesse « examen sous 48 heures »** n'est ni dans l'application, ni dans les courriels, ni sur le site, ni en
+   base, ni dans l'historique git : un candidat la cite (« it's said that review take less than 48 hours »). Elle vient
+   d'un texte publié hors de l'application (annonce de recrutement, réseau social, groupe WhatsApp). **Le directeur
+   doit la retirer à la source** ; côté application, aucun délai chiffré n'est promis (test
+   `guide_candidat_test.ts` qui l'interdit déjà pour les courriels).
+6. La machine de cette session n'avait pas Flutter : installé le 17/12 (3.47.9, la version de la CI).
+
+## 1. Les attentes du directeur, reformulées
+
+| # | Attente | Ce que « fini » veut dire |
+| :- | :- | :- |
+| E1 | Qui doit payer peut payer | Toute famille ou tout adulte qui a une somme due la voit, la paie en une fois, sans impasse, et voit l'accès suivre |
+| E2 | Qui doit être payé l'est | Chaque enseignant voit chaque séance tenue devenir un montant, et le reçoit au versement mensuel ; le remplaçant aussi |
+| E3 | Qui doit récupérer l'argent le récupère | Un remboursement dû part, arrive, et se voit à chaque étape ; l'académie voit ce qui est encaissé, dû, rendu |
+| E4 | Une séance est tenue, ou remplacée | Un enseignant absent, en retard **ou sorti** déclenche le remplacement ; aucun passage éclair ne l'arrête |
+| E5 | Le bon canal pour chaque message | Courriel pour la trace et l'argent ; push pour l'urgence ; l'application pour tout ; jamais N courriels pour une diffusion |
+| E6 | Aucune fausse promesse | Aucun délai, aucun montant, aucune règle annoncée que l'application ne tient pas |
+| E7 | Le collaborateur invité travaille sans erreur | Son espace charge tout ce que ses missions ouvrent, rien d'autre, sans « ne se charge pas » ni relance infinie |
+| E8 | On ne sort jamais d'un espace par accident | Studio ⇄ compte personnel, fratrie ⇄ profil d'un enfant : facile à faire exprès, impossible à faire sans le vouloir |
+| E9 | Tout est rapide et fluide | Pages qui s'ouvrent vite, défilement sans saccade, aucun trait fugitif à l'écran |
+| E10 | La base est économe | Rien ne tourne pour rien ; chaque lecture passe par un index ; aucune tâche qui travaille quand rien n'est à faire |
+| E11 | Le site public est léger | Il s'ouvre vite sur un téléphone moyen |
+| E12 | Un seul corps | Chaque geste a sa chaîne de conséquences écrite et vérifiée ; chaque bouton qui écrit montre « en cours » ; chaque écran a ses états |
+
+## 2. Objectifs chiffrés, par rôle
+
+Chaque objectif devient un test (scénario SQL, test de widget ou mesure). Un objectif sans test n'est pas atteint.
+
+### Famille (tuteur) et élève adulte
+| Code | Objectif | Mesure |
+| :- | :- | :- |
+| FAM-1 | De « Payer » à « Paiement reçu » : 3 écrans au plus, montant identique au centime à celui calculé par le serveur | Test de bout en bout + scénario SQL |
+| FAM-2 | 0 commande sans état final : toute commande est `paid`, `stale` ou `failed` au plus 30 min après sa création ; la famille voit la cause en une phrase | Scénario SQL sur la tâche de nettoyage |
+| FAM-3 | Après le webhook, la facture est financée et la suspension levée en moins de 10 s ; l'accès à la salle suit sans relancer l'application | Scénario SQL + test |
+| FAM-4 | Chaque somme due a un bouton « Payer » sur l'accueil du foyer et dans le compte ; aucun chemin de paiement ne mène à un écran vide | Test de widget de chaque point d'entrée |
+| FAM-5 | Remboursement : la famille voit « demandé », « envoyé », « reçu par votre banque » | Scénario SQL + test |
+| FAM-6 | Le retour (geste ou bouton) ne change jamais de profil ; changer de profil = toucher le sélecteur, qui dit le nom du profil cible | Test de navigation sur chaque racine de profil |
+
+### Élève
+| Code | Objectif | Mesure |
+| :- | :- | :- |
+| ELV-1 | Rejoindre sa classe : 2 touchers au plus depuis l'accueil | Test |
+| ELV-2 | Si l'enseignant est absent ou sorti, l'élève lit « Votre enseignant arrive » puis « Un remplaçant arrive » ; jamais une salle muette | Scénario SQL de la phrase d'état + test |
+
+### Enseignant
+| Code | Objectif | Mesure |
+| :- | :- | :- |
+| ENS-1 | Une sortie de la salle de plus de `salle.sorties.delai_secondes` (60 s en production) pendant son cours relance le circuit du remplacement dans la minute qui suit | Scénario SQL temporel |
+| ENS-2 | 0 cas où un passage de quelques secondes ferme définitivement une pré-alerte | Scénario SQL « entre 3 s, sort » |
+| ENS-3 | Alerte de remplacement : en push et dans la cloche, jamais par courriel ; « J'accepte » → dans la salle en 60 s | Scénario SQL des canaux |
+| ENS-4 | Chaque séance tenue devient une ligne de paie le jour même ; le remplaçant est payé à 100 % de la séance | Scénario SQL |
+| ENS-5 | 0 réponse 403 sur un écran de l'enseignant (coordonnées de versement, horloge, capacités) | Journaux de l'API après fusion |
+
+### Candidat enseignant
+| Code | Objectif | Mesure |
+| :- | :- | :- |
+| CAN-1 | Aucun délai chiffré promis (examen, entretien, réponse) dans l'application, les courriels, le site | Test de texte (fr, en, ar) |
+| CAN-2 | Chaque étape de la candidature dit son état en une phrase, la même partout | Test |
+
+### Collaborateur invité (Studio)
+| Code | Objectif | Mesure |
+| :- | :- | :- |
+| STU-1 | Après l'acceptation de l'invitation, 100 % des écrans ouverts par ses missions se chargent (0 « ne se charge pas ») | Parcours rejoué avec un compte de collaborateur de test, journal de l'API |
+| STU-2 | Un écran non confié n'apparaît pas ; s'il est atteint par une adresse, il dit « pas dans vos missions », jamais une erreur | Test |
+| STU-3 | Le contexte (Studio ou espace personnel) est toujours écrit à l'écran ; on en change par un seul sélecteur ; le retour n'en sort jamais | Test de navigation |
+
+### Direction
+| Code | Objectif | Mesure |
+| :- | :- | :- |
+| DIR-1 | Tableau de bord : premier contenu en moins de 1 s, complet en moins de 2 s ; 3 appels au serveur au plus au chargement | Mesure avant / après |
+| DIR-2 | Défilement à 60 images par seconde sans saccade ; 0 trait fugitif | Profil de rendu, captures |
+| DIR-3 | Courriels reçus par la direction : 1 résumé par jour au plus ; l'urgent arrive en push | Scénario SQL des canaux |
+
+### Notifications (tous rôles)
+| Code | Objectif | Mesure |
+| :- | :- | :- |
+| NOT-1 | Un événement adressé à plus de `notifications.seuil_diffusion` personnes (50) n'écrit jamais un courriel par personne | Scénario SQL |
+| NOT-2 | Courriels non transactionnels : 1 par personne et par jour au plus (résumé) | Scénario SQL |
+| NOT-3 | Abonnements push expirés retirés au premier refus définitif (404 / 410) ; taux d'échec sous 5 % | Requête après une semaine |
+
+### Base et site
+| Code | Objectif | Mesure |
+| :- | :- | :- |
+| BAS-1 | Aucune tâche planifiée à la minute ne lit une table entière quand rien n'est à faire (sortie par un `EXISTS` indexé) | Revue de `cron.job` + `EXPLAIN` |
+| BAS-2 | 0 avertissement de performance « clé étrangère sans index » ou « `auth.uid()` réévalué par ligne » sur les tables lues par l'application | Conseiller Supabase |
+| BAS-3 | p95 des fonctions des écrans principaux sous 150 ms | `pg_stat_statements` |
+| SIT-1 | Accueil du site : moins de 500 Ko transférés, LCP sous 2,5 s sur téléphone en 4G | Lighthouse |
+
+## 3. La méthode, pour que tout fasse un seul corps
+
+1. **Carte des conséquences avant le code** (PLAN-MAITRE §1) : pour chaque geste du lot, la chaîne bouton → serveur →
+   objet → listes → compteurs → autres rôles → ce qui en découle (paiement, présence, paie) → où l'on se retrouve. Elle
+   est dans la PR. Un maillon sans vérification nommée est un maillon oublié.
+2. **Un lot, une zone de fichiers, une plage de migrations.** Deux agents ne touchent jamais le même fichier.
+3. **Les réglages du directeur se lisent dans `app_config`**, jamais en dur (règle n° 1 de CLAUDE.md).
+4. **Chaque bouton qui écrit** a trois formes : prêt, en cours, puis l'état final (ou l'échec dit en mots) ; une action
+   sensible (argent, droits, présence) attend le serveur (DECISION-FLUIDITE).
+5. **Chaque écran** a ses états chargement, contenu, vide, erreur, hors connexion, et ne relance jamais à l'infini :
+   trois essais espacés au plus, puis « Réessayer » à la main.
+6. **Vérificateur indépendant** après chaque lot : un agent qui n'a pas écrit le lot rejoue la carte des conséquences.
+7. **Fusion** : le pilote fusionne une PR verte ; il installe la migration **avant** la fusion quand l'écran en dépend,
+   et vérifie en production après (lecture seule). Compter `DELETE`, `DROP`, `TRUNCATE` avant toute installation.
+8. Mode d'emploi commun des agents : `GESTION-ELEVES/LIGNE/RUNBOOK-COMMUN.md`, plus `RUNBOOK-SUPPLEMENT.md` de ce
+   dossier.
+
+## 4. Les lots, dans l'ordre
+
+| Lot | Objectifs | Cahier | Zone | Migrations | Agent |
+| :- | :- | :- | :- | :- | :- |
+| **H1 Paiement** | FAM-1 à 5, ENS-4, ENS-5 (versement), E3 | `H1-PAIEMENT.md` | paiement des familles, remboursement, paie des enseignants (lecture et correctifs) | `20261217100000`–`20261217199999` | Fable (étude des scénarios) |
+| **H2 Séances et remplacement** | ENS-1, ENS-2, ELV-2 | `H2-SEANCES-REMPLACEMENT.md` | fonctions du remplacement, présence | `20261217200000`–`20261217299999` | Opus, sur spécification du pilote |
+| **H3 Notifications** | ENS-3, DIR-3, NOT-1 à 3 | `H3-NOTIFICATIONS.md` | canaux courriel / push, diffusion | `20261217300000`–`20261217399999` | Sonnet, sur spécification du pilote |
+| **H5-H6 Studio et contextes** | STU-1 à 3, FAM-6 | `H5-H6-STUDIO-CONTEXTES.md` | espace du collaborateur, sélecteur de contexte, retour | `20261217400000`–`20261217499999` | Opus |
+| H4 Candidats | CAN-1, CAN-2 | dans ce fichier (§0, point 5) | textes du candidat | aucune | petit modèle |
+| H7 Fluidité de la direction | DIR-1, DIR-2 | `H7-FLUIDITE.md` (après H1) | tableau de bord, coquille, rendu | `20261217700000`– | Opus |
+| H8 Site public | SIT-1 | `H8-SITE.md` (après H1) | `site-public/` | aucune | Sonnet |
+| H9 Base économe | BAS-1 à 3 | `H9-BASE.md` (après H2, H3 : mêmes tâches planifiées) | index, politiques, cron | `20261217900000`– | Sonnet |
+
+Quatre agents au plus en même temps : H1, H2, H3, H5-H6 d'abord ; H7, H8, H9 ensuite.
+
+## 5. Arbitrages du pilote (17/12/2026), sur délégation du directeur (« Tu es l'orchestrateur absolu »)
+
+1. **Les alertes de remplacement ne partent plus par courriel** (amende la liste blanche du 01/11 pour
+   `remplacement_pre_alerte` et `remplacement_avertissement`). Raison : une alerte qui doit être prise dans la minute ne
+   sert à rien dans une boîte de courriel, et elle multiplie les envois par le nombre d'enseignants. Push et cloche.
+2. **La direction ne reçoit plus de courriel par incident de séance** (`remplacement_personne_en_salle`,
+   `seance_reportee_direction`) : push et cloche, plus un résumé quotidien.
+3. **Une diffusion n'est jamais un envoi par personne** : au-delà de 50 destinataires, une annonce (une ligne, lue par
+   chacun), un push envoyé par lots, et un courriel seulement si la direction marque l'annonce « importante », envoyé par
+   l'API d'envoi groupé du fournisseur (`/emails/batch`, 100 par appel).
+4. **Présence d'un enseignant = présence réelle**, pas « est entré une fois » : après une sortie de plus de
+   `salle.sorties.delai_secondes`, la séance redevient « sans enseignant » et le circuit unique du remplacement reprend.
+5. **Le retour ne change jamais de contexte** (profil, Studio) : on change de contexte par le sélecteur, au même endroit
+   partout (le cercle Compte), qui écrit le nom du contexte cible.
