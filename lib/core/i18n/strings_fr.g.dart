@@ -4310,6 +4310,12 @@ class Traductions$payUx$fr {
 
 	/// fr: 'Le paiement n'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ». Rien n'a été payé.'
 	String get refus => 'Le paiement n\'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ». Rien n\'a été payé.';
+
+	/// fr: 'Total à payer'
+	String get total => 'Total à payer';
+
+	/// fr: 'Le paiement n'a pas pu être envoyé. Rien n'a été payé. Pressez de nouveau « Payer » ; si cela se répète, rechargez la page ou écrivez à la direction.'
+	String get envoiImpossible => 'Le paiement n\'a pas pu être envoyé. Rien n\'a été payé. Pressez de nouveau « Payer » ; si cela se répète, rechargez la page ou écrivez à la direction.';
 }
 
 // Path: cahierC1
@@ -10338,14 +10344,14 @@ class Traductions$foyer$finances$fr {
 	/// fr: 'Soldes et paiements'
 	String get titre => 'Soldes et paiements';
 
-	/// fr: 'Recharger plusieurs profils'
-	String get rechargerPlusieurs => 'Recharger plusieurs profils';
+	/// fr: 'Payer pour plusieurs profils'
+	String get rechargerPlusieurs => 'Payer pour plusieurs profils';
 
-	/// fr: 'Recharger {prenom}'
-	String rechargerPour({required Object prenom}) => 'Recharger ${prenom}';
+	/// fr: 'Payer pour {prenom}'
+	String rechargerPour({required Object prenom}) => 'Payer pour ${prenom}';
 
-	/// fr: 'Recharger'
-	String get recharger => 'Recharger';
+	/// fr: 'Payer'
+	String get recharger => 'Payer';
 
 	/// fr: 'Voir le détail'
 	String get voirDetail => 'Voir le détail';
@@ -23936,26 +23942,26 @@ class Traductions$adulte$recharge$fr {
 
 	// Translations
 
-	/// fr: 'Recharge'
-	String get titre => 'Recharge';
+	/// fr: 'Paiement'
+	String get titre => 'Paiement';
 
 	/// fr: 'Choisissez les profils et les montants.'
 	String get phrase => 'Choisissez les profils et les montants.';
 
-	/// fr: 'Vérifier la recharge'
-	String get verifier => 'Vérifier la recharge';
+	/// fr: 'Vérifier le paiement'
+	String get verifier => 'Vérifier le paiement';
 
 	/// fr: 'Sélectionnez au moins un profil pour continuer.'
 	String get raisonAucun => 'Sélectionnez au moins un profil pour continuer.';
 
-	/// fr: 'Les bénéficiaires à recharger n'ont pas pu être chargés'
-	String get sansDonnees => 'Les bénéficiaires à recharger n\'ont pas pu être chargés';
+	/// fr: 'Les profils à payer n'ont pas pu être chargés'
+	String get sansDonnees => 'Les profils à payer n\'ont pas pu être chargés';
 
-	/// fr: 'Recharge pas encore disponible'
-	String get indisponibleTitre => 'Recharge pas encore disponible';
+	/// fr: 'Paiement pas encore disponible'
+	String get indisponibleTitre => 'Paiement pas encore disponible';
 
-	/// fr: 'La recharge n'est pas encore disponible dans l'application. Aucun paiement n'est possible ici pour l'instant.'
-	String get indisponiblePhrase => 'La recharge n\'est pas encore disponible dans l\'application. Aucun paiement n\'est possible ici pour l\'instant.';
+	/// fr: 'Le paiement n'est pas encore disponible dans l'application. Aucun paiement n'est possible ici pour l'instant.'
+	String get indisponiblePhrase => 'Le paiement n\'est pas encore disponible dans l\'application. Aucun paiement n\'est possible ici pour l\'instant.';
 
 	/// fr: 'La vérification n'a pas abouti.'
 	String get verificationEchecTitre => 'La vérification n\'a pas abouti.';
@@ -24030,11 +24036,11 @@ class Traductions$adulte$recharge$fr {
 	/// fr: 'Cochez le profil, puis choisissez le montant.'
 	String get phraseUnique => 'Cochez le profil, puis choisissez le montant.';
 
-	/// fr: 'Profils à recharger'
-	String get profils => 'Profils à recharger';
+	/// fr: 'Profils à payer'
+	String get profils => 'Profils à payer';
 
-	/// fr: 'Profil à recharger'
-	String get profilUnique => 'Profil à recharger';
+	/// fr: 'Profil à payer'
+	String get profilUnique => 'Profil à payer';
 
 	/// fr: 'Solde actuel : {montant}'
 	String soldeActuel({required Object montant}) => 'Solde actuel : ${montant}';
@@ -24081,11 +24087,11 @@ class Traductions$adulte$recharge$fr {
 	/// fr: 'Vous pouvez annuler dans les jours qui suivent votre premier paiement : nous remboursons ce qui n'a pas été suivi. La durée est celle de la politique tarifaire en vigueur (page Tarifs).'
 	String get annulerSansDuree => 'Vous pouvez annuler dans les jours qui suivent votre premier paiement : nous remboursons ce qui n\'a pas été suivi. La durée est celle de la politique tarifaire en vigueur (page Tarifs).';
 
-	/// fr: 'Les prix sont en dollars américains, hors taxes ; votre banque convertit si besoin. La taxe de votre pays, s'il y en a une, est calculée au moment de payer et vous la voyez avant de confirmer.'
-	String get prixEtTaxes => 'Les prix sont en dollars américains, hors taxes ; votre banque convertit si besoin. La taxe de votre pays, s\'il y en a une, est calculée au moment de payer et vous la voyez avant de confirmer.';
+	/// fr: 'Les prix sont en dollars américains ; votre banque convertit si besoin. Aucune taxe n'est ajoutée : le montant affiché est le montant payé.'
+	String get prixEtTaxes => 'Les prix sont en dollars américains ; votre banque convertit si besoin. Aucune taxe n\'est ajoutée : le montant affiché est le montant payé.';
 
-	/// fr: 'Ajouter {prenom} à la recharge'
-	String ajouter({required Object prenom}) => 'Ajouter ${prenom} à la recharge';
+	/// fr: 'Ajouter {prenom} au paiement'
+	String ajouter({required Object prenom}) => 'Ajouter ${prenom} au paiement';
 
 	/// fr: '{prenom} : {message}'
 	String regularisationDe({required Object prenom, required Object message}) => '${prenom} : ${message}';
@@ -24111,8 +24117,8 @@ class Traductions$adulte$paiements$fr {
 	/// fr: 'Bénéficiaires'
 	String get beneficiaires => 'Bénéficiaires';
 
-	/// fr: 'Recharger'
-	String get recharger => 'Recharger';
+	/// fr: 'Payer'
+	String get recharger => 'Payer';
 
 	/// fr: 'Récapitulatif du foyer : {valeur}. Chaque solde reste celui de son bénéficiaire.'
 	String recapitulatif({required Object valeur}) => 'Récapitulatif du foyer : ${valeur}. Chaque solde reste celui de son bénéficiaire.';
@@ -24132,14 +24138,14 @@ class Traductions$adulte$paiements$fr {
 	/// fr: 'Soldes pas encore consultables'
 	String get soldesIndisponiblesTitre => 'Soldes pas encore consultables';
 
-	/// fr: 'Le solde de chaque bénéficiaire n'est pas encore disponible dans l'application. Aucune recharge n'est possible ici pour l'instant.'
-	String get soldesIndisponiblesPhrase => 'Le solde de chaque bénéficiaire n\'est pas encore disponible dans l\'application. Aucune recharge n\'est possible ici pour l\'instant.';
+	/// fr: 'L'état des paiements de chaque profil n'est pas encore disponible dans l'application. Aucun paiement n'est possible ici pour l'instant.'
+	String get soldesIndisponiblesPhrase => 'L\'état des paiements de chaque profil n\'est pas encore disponible dans l\'application. Aucun paiement n\'est possible ici pour l\'instant.';
 
 	/// fr: 'Aucun bénéficiaire'
 	String get aucunBeneficiaireTitre => 'Aucun bénéficiaire';
 
-	/// fr: 'Aucun profil élève de votre foyer n'a de solde à recharger pour l'instant.'
-	String get aucunBeneficiairePhrase => 'Aucun profil élève de votre foyer n\'a de solde à recharger pour l\'instant.';
+	/// fr: 'Aucun profil élève de votre foyer n'a de paiement à faire pour l'instant.'
+	String get aucunBeneficiairePhrase => 'Aucun profil élève de votre foyer n\'a de paiement à faire pour l\'instant.';
 }
 
 // Path: adulte.famille
@@ -24737,8 +24743,8 @@ class Traductions$adulte$finances$fr {
 	/// fr: 'Vos recharges et vos mensualités s'afficheront ici dès leur mise en service.'
 	String get mouvementsIndisponiblePhrase => 'Vos recharges et vos mensualités s\'afficheront ici dès leur mise en service.';
 
-	/// fr: 'Aucune recharge ni aucune mensualité n'est encore enregistrée pour votre profil. Les mouvements apparaîtront ici après le premier paiement.'
-	String get mouvementsVidePhrase => 'Aucune recharge ni aucune mensualité n\'est encore enregistrée pour votre profil. Les mouvements apparaîtront ici après le premier paiement.';
+	/// fr: 'Aucun paiement ni aucune mensualité n'est encore enregistré pour votre profil. Les mouvements apparaîtront ici après le premier paiement.'
+	String get mouvementsVidePhrase => 'Aucun paiement ni aucune mensualité n\'est encore enregistré pour votre profil. Les mouvements apparaîtront ici après le premier paiement.';
 }
 
 // Path: formulaire.motif
@@ -25841,8 +25847,8 @@ class Traductions$argent$transparence$fr {
 	/// fr: 'Les taxes'
 	String get taxesTitre => 'Les taxes';
 
-	/// fr: 'Nos prix sont hors taxes. La taxe de votre pays, quand elle est due, s'ajoute au paiement et revient entièrement à l'État : elle ne figure pas dans cette répartition.'
-	String get taxesPhrase => 'Nos prix sont hors taxes. La taxe de votre pays, quand elle est due, s\'ajoute au paiement et revient entièrement à l\'État : elle ne figure pas dans cette répartition.';
+	/// fr: 'Aucune taxe n'est ajoutée au paiement : le prix affiché est le prix que vous payez.'
+	String get taxesPhrase => 'Aucune taxe n\'est ajoutée au paiement : le prix affiché est le prix que vous payez.';
 
 	/// fr: 'Les prix peuvent augmenter'
 	String get hausseTitre => 'Les prix peuvent augmenter';
@@ -46799,8 +46805,8 @@ class Traductions$classe$observation$motif$fr {
 	/// fr: 'Vous avez votre propre place dans cette séance : rejoignez-la avec votre profil d'élève, pas en observation.'
 	String get placeEleve => 'Vous avez votre propre place dans cette séance : rejoignez-la avec votre profil d\'élève, pas en observation.';
 
-	/// fr: 'L'observation est fermée : aucun élève que vous accompagnez n'a un accès payé à cette séance. Rechargez depuis le Foyer, ou contactez la direction.'
-	String get accesSuspendu => 'L\'observation est fermée : aucun élève que vous accompagnez n\'a un accès payé à cette séance. Rechargez depuis le Foyer, ou contactez la direction.';
+	/// fr: 'L'observation est fermée : aucun élève que vous accompagnez n'a un accès payé à cette séance. Payez depuis le Foyer, ou contactez la direction.'
+	String get accesSuspendu => 'L\'observation est fermée : aucun élève que vous accompagnez n\'a un accès payé à cette séance. Payez depuis le Foyer, ou contactez la direction.';
 
 	/// fr: 'Vous avez utilisé vos visites pour cette séance.'
 	String get visitesEpuisees => 'Vous avez utilisé vos visites pour cette séance.';
@@ -48961,8 +48967,8 @@ class Traductions$tc$observation$disponibilite$fr {
 	/// fr: 'Accès suspendu pour paiement'
 	String get accesSuspenduTitre => 'Accès suspendu pour paiement';
 
-	/// fr: 'L'observation est fermée : aucun élève que vous accompagnez n'a un accès payé à cette séance. Rechargez depuis le Foyer, ou contactez la direction.'
-	String get accesSuspendu => 'L\'observation est fermée : aucun élève que vous accompagnez n\'a un accès payé à cette séance. Rechargez depuis le Foyer, ou contactez la direction.';
+	/// fr: 'L'observation est fermée : aucun élève que vous accompagnez n'a un accès payé à cette séance. Payez depuis le Foyer, ou contactez la direction.'
+	String get accesSuspendu => 'L\'observation est fermée : aucun élève que vous accompagnez n\'a un accès payé à cette séance. Payez depuis le Foyer, ou contactez la direction.';
 
 	/// fr: 'Aucune visite restante pour cette séance'
 	String get visitesEpuiseesTitre => 'Aucune visite restante pour cette séance';
@@ -49111,8 +49117,8 @@ class Traductions$tc$observation$refus$fr {
 	/// fr: 'Vous avez votre propre place dans cette séance : rejoignez-la avec votre profil d'élève, pas en observation.'
 	String get placeEleve => 'Vous avez votre propre place dans cette séance : rejoignez-la avec votre profil d\'élève, pas en observation.';
 
-	/// fr: 'L'accès à cette séance est suspendu pour paiement : aucun élève que vous accompagnez n'a un accès payé. Rechargez depuis le Foyer, ou contactez la direction.'
-	String get accesSuspendu => 'L\'accès à cette séance est suspendu pour paiement : aucun élève que vous accompagnez n\'a un accès payé. Rechargez depuis le Foyer, ou contactez la direction.';
+	/// fr: 'L'accès à cette séance est suspendu pour paiement : aucun élève que vous accompagnez n'a un accès payé. Payez depuis le Foyer, ou contactez la direction.'
+	String get accesSuspendu => 'L\'accès à cette séance est suspendu pour paiement : aucun élève que vous accompagnez n\'a un accès payé. Payez depuis le Foyer, ou contactez la direction.';
 
 	/// fr: 'L'observation est désactivée pour cette classe.'
 	String get politiqueDesactivee => 'L\'observation est désactivée pour cette classe.';
@@ -49740,8 +49746,8 @@ class Traductions$adulte$recharge$resultat$fr {
 	/// fr: 'Le paiement a échoué'
 	String get echecTitre => 'Le paiement a échoué';
 
-	/// fr: 'Aucun solde n'a été crédité. Votre sélection est conservée : vous pouvez réessayer ou changer de moyen de paiement.'
-	String get echecPhrase => 'Aucun solde n\'a été crédité. Votre sélection est conservée : vous pouvez réessayer ou changer de moyen de paiement.';
+	/// fr: 'Rien n'a été payé. Votre sélection est conservée : vous pouvez réessayer ou changer de moyen de paiement.'
+	String get echecPhrase => 'Rien n\'a été payé. Votre sélection est conservée : vous pouvez réessayer ou changer de moyen de paiement.';
 
 	/// fr: 'Motif'
 	String get echecMotif => 'Motif';
@@ -49755,17 +49761,17 @@ class Traductions$adulte$recharge$resultat$fr {
 	/// fr: 'Paiement annulé'
 	String get annuleTitre => 'Paiement annulé';
 
-	/// fr: 'Le paiement a été annulé avant sa confirmation. Aucun solde n'a été crédité. Vous pouvez recommencer avec la même sélection.'
-	String get annulePhrase => 'Le paiement a été annulé avant sa confirmation. Aucun solde n\'a été crédité. Vous pouvez recommencer avec la même sélection.';
+	/// fr: 'Le paiement a été annulé avant sa confirmation. Rien n'a été payé. Vous pouvez recommencer avec la même sélection.'
+	String get annulePhrase => 'Le paiement a été annulé avant sa confirmation. Rien n\'a été payé. Vous pouvez recommencer avec la même sélection.';
 
-	/// fr: 'Commande expirée'
-	String get perimeTitre => 'Commande expirée';
+	/// fr: 'Ce paiement n'a pas abouti'
+	String get perimeTitre => 'Ce paiement n\'a pas abouti';
 
-	/// fr: 'Le délai de paiement de cette commande est dépassé. Aucun solde n'a été crédité. Recommencez la recharge pour obtenir une nouvelle commande.'
-	String get perimePhrase => 'Le délai de paiement de cette commande est dépassé. Aucun solde n\'a été crédité. Recommencez la recharge pour obtenir une nouvelle commande.';
+	/// fr: 'Le formulaire de paiement est resté ouvert trop longtemps sans paiement. Rien n'a été payé. Pressez « Payer de nouveau » : un paiement neuf s'ouvre avec la même sélection.'
+	String get perimePhrase => 'Le formulaire de paiement est resté ouvert trop longtemps sans paiement. Rien n\'a été payé. Pressez « Payer de nouveau » : un paiement neuf s\'ouvre avec la même sélection.';
 
-	/// fr: 'Recommencer la recharge'
-	String get recommencer => 'Recommencer la recharge';
+	/// fr: 'Payer de nouveau'
+	String get recommencer => 'Payer de nouveau';
 
 	/// fr: 'Actualiser'
 	String get actualiser => 'Actualiser';
@@ -66581,8 +66587,8 @@ class Traductions$adulte$recharge$source$motifs$fr {
 	/// fr: 'Le paiement a été refusé par la banque ou la carte. Rien n'a été prélevé.'
 	String get paiementRefuse => 'Le paiement a été refusé par la banque ou la carte. Rien n\'a été prélevé.';
 
-	/// fr: 'Le montant reçu ne correspond pas à la recharge. Rien n'a été crédité : la direction vérifie avec le prestataire.'
-	String get montantIncoherent => 'Le montant reçu ne correspond pas à la recharge. Rien n\'a été crédité : la direction vérifie avec le prestataire.';
+	/// fr: 'Le montant reçu ne correspond pas au montant demandé. Rien n'a été enregistré : la direction vérifie avec le prestataire.'
+	String get montantIncoherent => 'Le montant reçu ne correspond pas au montant demandé. Rien n\'a été enregistré : la direction vérifie avec le prestataire.';
 
 	/// fr: 'La page de paiement a expiré avant le paiement. Rien n'a été prélevé.'
 	String get sessionExpiree => 'La page de paiement a expiré avant le paiement. Rien n\'a été prélevé.';
@@ -75105,9 +75111,9 @@ extension on Traductions {
 			'foyer.ajout.incertaine.reessayer' => 'Réessayer quand même',
 			'foyer.ajout.horsLigne' => 'Le profil pourra être créé quand la connexion reviendra.',
 			'foyer.finances.titre' => 'Soldes et paiements',
-			'foyer.finances.rechargerPlusieurs' => 'Recharger plusieurs profils',
-			'foyer.finances.rechargerPour' => ({required Object prenom}) => 'Recharger ${prenom}',
-			'foyer.finances.recharger' => 'Recharger',
+			'foyer.finances.rechargerPlusieurs' => 'Payer pour plusieurs profils',
+			'foyer.finances.rechargerPour' => ({required Object prenom}) => 'Payer pour ${prenom}',
+			'foyer.finances.recharger' => 'Payer',
 			'foyer.finances.voirDetail' => 'Voir le détail',
 			'foyer.finances.voirDetailSemantique' => ({required Object dePrenom}) => 'Voir le détail des finances ${dePrenom}',
 			'foyer.finances.noteSoldes' => 'Chaque enfant a un solde et une période financée individuels. Les accès sont liés à la période financée, pas simplement au solde.',
@@ -82261,7 +82267,7 @@ extension on Traductions {
 			'classe.observation.minutesSecondes' => ({required Object minutes, required Object secondes}) => '${minutes} min ${secondes} s',
 			'classe.observation.secondes' => ({required Object secondes}) => '${secondes} s',
 			'classe.observation.motif.placeEleve' => 'Vous avez votre propre place dans cette séance : rejoignez-la avec votre profil d\'élève, pas en observation.',
-			'classe.observation.motif.accesSuspendu' => 'L\'observation est fermée : aucun élève que vous accompagnez n\'a un accès payé à cette séance. Rechargez depuis le Foyer, ou contactez la direction.',
+			'classe.observation.motif.accesSuspendu' => 'L\'observation est fermée : aucun élève que vous accompagnez n\'a un accès payé à cette séance. Payez depuis le Foyer, ou contactez la direction.',
 			'classe.observation.motif.visitesEpuisees' => 'Vous avez utilisé vos visites pour cette séance.',
 			'classe.observation.motif.tempsEpuise' => 'Votre temps d\'observation est épuisé pour cette séance.',
 			'classe.observation.motif.seanceNonCommencee' => 'L\'observation ouvre quand la séance commence.',
@@ -83718,7 +83724,7 @@ extension on Traductions {
 			'tc.observation.disponibilite.placeEleveTitre' => 'Votre place d\'élève',
 			'tc.observation.disponibilite.placeEleve' => 'Vous avez votre propre place dans cette séance : rejoignez-la avec votre profil d\'élève, pas en observation.',
 			'tc.observation.disponibilite.accesSuspenduTitre' => 'Accès suspendu pour paiement',
-			'tc.observation.disponibilite.accesSuspendu' => 'L\'observation est fermée : aucun élève que vous accompagnez n\'a un accès payé à cette séance. Rechargez depuis le Foyer, ou contactez la direction.',
+			'tc.observation.disponibilite.accesSuspendu' => 'L\'observation est fermée : aucun élève que vous accompagnez n\'a un accès payé à cette séance. Payez depuis le Foyer, ou contactez la direction.',
 			'tc.observation.disponibilite.visitesEpuiseesTitre' => 'Aucune visite restante pour cette séance',
 			'tc.observation.disponibilite.visitesEpuisees' => 'Vous avez utilisé vos visites. Vous pourrez observer la prochaine séance.',
 			'tc.observation.disponibilite.tempsEpuiseTitre' => 'Temps d\'observation écoulé',
@@ -83757,7 +83763,7 @@ extension on Traductions {
 			'tc.observation.duree.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} minute', other: '${n} minutes', ), 
 			'tc.observation.duree.minutesSecondes' => ({required Object m, required Object s}) => '${m} min ${s} s',
 			'tc.observation.refus.placeEleve' => 'Vous avez votre propre place dans cette séance : rejoignez-la avec votre profil d\'élève, pas en observation.',
-			'tc.observation.refus.accesSuspendu' => 'L\'accès à cette séance est suspendu pour paiement : aucun élève que vous accompagnez n\'a un accès payé. Rechargez depuis le Foyer, ou contactez la direction.',
+			'tc.observation.refus.accesSuspendu' => 'L\'accès à cette séance est suspendu pour paiement : aucun élève que vous accompagnez n\'a un accès payé. Payez depuis le Foyer, ou contactez la direction.',
 			'tc.observation.refus.politiqueDesactivee' => 'L\'observation est désactivée pour cette classe.',
 			'tc.observation.refus.quotaVisites' => 'Vous avez déjà utilisé vos visites pour cette séance.',
 			'tc.observation.refus.tempsEpuise' => 'Votre temps d\'observation est épuisé pour cette séance.',
@@ -83948,13 +83954,13 @@ extension on Traductions {
 			'adulte.monEspace.paiements' => 'Paiements',
 			'adulte.coranDemo.titre' => 'Disponible après connexion',
 			'adulte.coranDemo.phrase' => 'Ce n\'est pas une panne : la démonstration ne contient pas le texte du Coran. Après connexion à votre espace élève, il s\'ouvre ici.',
-			'adulte.recharge.titre' => 'Recharge',
+			'adulte.recharge.titre' => 'Paiement',
 			'adulte.recharge.phrase' => 'Choisissez les profils et les montants.',
-			'adulte.recharge.verifier' => 'Vérifier la recharge',
+			'adulte.recharge.verifier' => 'Vérifier le paiement',
 			'adulte.recharge.raisonAucun' => 'Sélectionnez au moins un profil pour continuer.',
-			'adulte.recharge.sansDonnees' => 'Les bénéficiaires à recharger n\'ont pas pu être chargés',
-			'adulte.recharge.indisponibleTitre' => 'Recharge pas encore disponible',
-			'adulte.recharge.indisponiblePhrase' => 'La recharge n\'est pas encore disponible dans l\'application. Aucun paiement n\'est possible ici pour l\'instant.',
+			'adulte.recharge.sansDonnees' => 'Les profils à payer n\'ont pas pu être chargés',
+			'adulte.recharge.indisponibleTitre' => 'Paiement pas encore disponible',
+			'adulte.recharge.indisponiblePhrase' => 'Le paiement n\'est pas encore disponible dans l\'application. Aucun paiement n\'est possible ici pour l\'instant.',
 			'adulte.recharge.verificationEchecTitre' => 'La vérification n\'a pas abouti.',
 			'adulte.recharge.verificationEchecPhrase' => 'Vos choix sont conservés. Vous pouvez réessayer.',
 			'adulte.recharge.recapitulatif' => 'Récapitulatif par profil',
@@ -84025,8 +84031,8 @@ extension on Traductions {
 			'adulte.recharge.explication.moisCouverts' => 'Mois couverts',
 			'adulte.recharge.revenirPaiements' => 'Revenir aux paiements du foyer',
 			'adulte.recharge.phraseUnique' => 'Cochez le profil, puis choisissez le montant.',
-			'adulte.recharge.profils' => 'Profils à recharger',
-			'adulte.recharge.profilUnique' => 'Profil à recharger',
+			'adulte.recharge.profils' => 'Profils à payer',
+			'adulte.recharge.profilUnique' => 'Profil à payer',
 			'adulte.recharge.soldeActuel' => ({required Object montant}) => 'Solde actuel : ${montant}',
 			'adulte.recharge.montantSuggere' => ({required Object montant}) => 'Montant suggéré : ${montant}',
 			'adulte.recharge.montantPour' => ({required Object prenom}) => 'Montant pour ${prenom}',
@@ -84043,8 +84049,8 @@ extension on Traductions {
 			'adulte.recharge.pourquoiPayer' => 'Nous recevons beaucoup de faux comptes, de spam et d\'arnaques. Nous ne pouvons pas engager un enseignant pour un compte venu par curiosité. Payer avant le premier cours nous montre que vous êtes sérieux.',
 			'adulte.recharge.annulerDansDelai' => ({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours, one: 'Vous pouvez annuler dans le ${jours} jour qui suit votre premier paiement : nous remboursons ce qui n\'a pas été suivi.', other: 'Vous pouvez annuler dans les ${jours} jours qui suivent votre premier paiement : nous remboursons ce qui n\'a pas été suivi.', ), 
 			'adulte.recharge.annulerSansDuree' => 'Vous pouvez annuler dans les jours qui suivent votre premier paiement : nous remboursons ce qui n\'a pas été suivi. La durée est celle de la politique tarifaire en vigueur (page Tarifs).',
-			'adulte.recharge.prixEtTaxes' => 'Les prix sont en dollars américains, hors taxes ; votre banque convertit si besoin. La taxe de votre pays, s\'il y en a une, est calculée au moment de payer et vous la voyez avant de confirmer.',
-			'adulte.recharge.ajouter' => ({required Object prenom}) => 'Ajouter ${prenom} à la recharge',
+			'adulte.recharge.prixEtTaxes' => 'Les prix sont en dollars américains ; votre banque convertit si besoin. Aucune taxe n\'est ajoutée : le montant affiché est le montant payé.',
+			'adulte.recharge.ajouter' => ({required Object prenom}) => 'Ajouter ${prenom} au paiement',
 			'adulte.recharge.regularisationDe' => ({required Object prenom, required Object message}) => '${prenom} : ${message}',
 			'adulte.recharge.commandeRendue' => 'Le paiement est envoyé. Ne payez pas une seconde fois : suivez son état.',
 			'adulte.recharge.suivrePaiement' => 'Suivre le paiement',
@@ -84074,15 +84080,15 @@ extension on Traductions {
 			'adulte.recharge.resultat.soldesPhrase' => 'Les nouveaux soldes sont disponibles pour chaque profil concerné.',
 			'adulte.recharge.resultat.retourSoldes' => 'Retour aux soldes',
 			'adulte.recharge.resultat.echecTitre' => 'Le paiement a échoué',
-			'adulte.recharge.resultat.echecPhrase' => 'Aucun solde n\'a été crédité. Votre sélection est conservée : vous pouvez réessayer ou changer de moyen de paiement.',
+			'adulte.recharge.resultat.echecPhrase' => 'Rien n\'a été payé. Votre sélection est conservée : vous pouvez réessayer ou changer de moyen de paiement.',
 			'adulte.recharge.resultat.echecMotif' => 'Motif',
 			'adulte.recharge.resultat.reessayer' => 'Réessayer',
 			'adulte.recharge.resultat.changerMoyen' => 'Changer de moyen de paiement',
 			'adulte.recharge.resultat.annuleTitre' => 'Paiement annulé',
-			'adulte.recharge.resultat.annulePhrase' => 'Le paiement a été annulé avant sa confirmation. Aucun solde n\'a été crédité. Vous pouvez recommencer avec la même sélection.',
-			'adulte.recharge.resultat.perimeTitre' => 'Commande expirée',
-			'adulte.recharge.resultat.perimePhrase' => 'Le délai de paiement de cette commande est dépassé. Aucun solde n\'a été crédité. Recommencez la recharge pour obtenir une nouvelle commande.',
-			'adulte.recharge.resultat.recommencer' => 'Recommencer la recharge',
+			'adulte.recharge.resultat.annulePhrase' => 'Le paiement a été annulé avant sa confirmation. Rien n\'a été payé. Vous pouvez recommencer avec la même sélection.',
+			'adulte.recharge.resultat.perimeTitre' => 'Ce paiement n\'a pas abouti',
+			'adulte.recharge.resultat.perimePhrase' => 'Le formulaire de paiement est resté ouvert trop longtemps sans paiement. Rien n\'a été payé. Pressez « Payer de nouveau » : un paiement neuf s\'ouvre avec la même sélection.',
+			'adulte.recharge.resultat.recommencer' => 'Payer de nouveau',
 			'adulte.recharge.resultat.actualiser' => 'Actualiser',
 			'adulte.recharge.resultat.horsLigne' => 'L\'état affiché peut avoir changé depuis : actualisez dès que la lecture est de nouveau possible.',
 			'adulte.recharge.resultat.videTitre' => 'Aucun paiement à suivre',
@@ -84093,19 +84099,19 @@ extension on Traductions {
 			'adulte.recharge.resultat.lectureEchecPhrase' => 'Le paiement n\'est pas annulé pour autant. Ne payez pas une seconde fois : réessayez la lecture.',
 			'adulte.recharge.source.avantPaiement' => 'En attente du paiement',
 			'adulte.recharge.source.motifs.paiementRefuse' => 'Le paiement a été refusé par la banque ou la carte. Rien n\'a été prélevé.',
-			'adulte.recharge.source.motifs.montantIncoherent' => 'Le montant reçu ne correspond pas à la recharge. Rien n\'a été crédité : la direction vérifie avec le prestataire.',
+			'adulte.recharge.source.motifs.montantIncoherent' => 'Le montant reçu ne correspond pas au montant demandé. Rien n\'a été enregistré : la direction vérifie avec le prestataire.',
 			'adulte.recharge.source.motifs.sessionExpiree' => 'La page de paiement a expiré avant le paiement. Rien n\'a été prélevé.',
 			'adulte.paiements.beneficiaires' => 'Bénéficiaires',
-			'adulte.paiements.recharger' => 'Recharger',
+			'adulte.paiements.recharger' => 'Payer',
 			'adulte.paiements.recapitulatif' => ({required Object valeur}) => 'Récapitulatif du foyer : ${valeur}. Chaque solde reste celui de son bénéficiaire.',
 			'adulte.paiements.bientotEpuise' => 'Bientôt épuisé',
 			'adulte.paiements.inactif' => 'Inactif',
 			'adulte.paiements.historique' => 'Historique des paiements',
 			'adulte.paiements.soldesSansDonnees' => 'Les soldes de votre foyer n\'ont pas pu être chargés',
 			'adulte.paiements.soldesIndisponiblesTitre' => 'Soldes pas encore consultables',
-			'adulte.paiements.soldesIndisponiblesPhrase' => 'Le solde de chaque bénéficiaire n\'est pas encore disponible dans l\'application. Aucune recharge n\'est possible ici pour l\'instant.',
+			'adulte.paiements.soldesIndisponiblesPhrase' => 'L\'état des paiements de chaque profil n\'est pas encore disponible dans l\'application. Aucun paiement n\'est possible ici pour l\'instant.',
 			'adulte.paiements.aucunBeneficiaireTitre' => 'Aucun bénéficiaire',
-			'adulte.paiements.aucunBeneficiairePhrase' => 'Aucun profil élève de votre foyer n\'a de solde à recharger pour l\'instant.',
+			'adulte.paiements.aucunBeneficiairePhrase' => 'Aucun profil élève de votre foyer n\'a de paiement à faire pour l\'instant.',
 			'adulte.famille.ajouter' => 'Ajouter ma famille',
 			'adulte.famille.ajouterLegende' => 'Inscrivez vos enfants et invitez un conjoint ou une conjointe à rejoindre votre forfait famille.',
 			'adulte.famille.ajouterPhrase' => 'Vous pouvez ajouter vos enfants et inviter un conjoint ou une conjointe à rejoindre votre forfait famille. Votre espace élève reste inchangé.',
@@ -84370,7 +84376,7 @@ extension on Traductions {
 			'adulte.finances.mouvementsContexte' => 'Vos recharges, mensualités, remises et avoirs, du plus récent au plus ancien. Rien ne s\'efface : une correction s\'ajoute comme un nouveau mouvement.',
 			'adulte.finances.mouvementsErreurTitre' => 'Vos mouvements ne peuvent pas être lus',
 			'adulte.finances.mouvementsIndisponiblePhrase' => 'Vos recharges et vos mensualités s\'afficheront ici dès leur mise en service.',
-			'adulte.finances.mouvementsVidePhrase' => 'Aucune recharge ni aucune mensualité n\'est encore enregistrée pour votre profil. Les mouvements apparaîtront ici après le premier paiement.',
+			'adulte.finances.mouvementsVidePhrase' => 'Aucun paiement ni aucune mensualité n\'est encore enregistré pour votre profil. Les mouvements apparaîtront ici après le premier paiement.',
 			'formulaire.courrielPropose' => ({required Object adresse}) => 'Vouliez-vous dire ${adresse} ?',
 			'formulaire.motif.manque' => 'Il manque le motif : choisissez-en un dans la liste, ou touchez « Autre » et écrivez-le.',
 			'formulaire.motif.autreVide' => 'Vous avez choisi « Autre » : écrivez le motif en quelques mots.',
@@ -84713,7 +84719,7 @@ extension on Traductions {
 			'argent.transparence.magasinsTitre' => 'Pourquoi l\'application n\'est pas sur l\'App Store ni sur Google Play',
 			'argent.transparence.magasinsPhrase' => 'Ces magasins prennent de 15 à 30 % de chaque paiement. L\'académie ne peut pas supporter ces frais sans augmenter ses prix. Le paiement se fait donc sur le web.',
 			'argent.transparence.taxesTitre' => 'Les taxes',
-			'argent.transparence.taxesPhrase' => 'Nos prix sont hors taxes. La taxe de votre pays, quand elle est due, s\'ajoute au paiement et revient entièrement à l\'État : elle ne figure pas dans cette répartition.',
+			'argent.transparence.taxesPhrase' => 'Aucune taxe n\'est ajoutée au paiement : le prix affiché est le prix que vous payez.',
 			'argent.transparence.hausseTitre' => 'Les prix peuvent augmenter',
 			'argent.transparence.haussePhrase' => 'Nos prix dépendent du coût des services que nous utilisons et de l\'inflation. Si ces coûts augmentent, l\'académie devra ajuster ses prix. Elle vous préviendra avant le paiement suivant, et vous pourrez arrêter si le nouveau prix ne vous convient pas.',
 			'argent.transparence.montantsTitre' => 'Les montants exacts',
@@ -87658,6 +87664,8 @@ extension on Traductions {
 			'payUx.ouCarte' => 'Ou payez par carte',
 			'payUx.enCours' => 'Paiement en cours',
 			'payUx.refus' => 'Le paiement n\'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ». Rien n\'a été payé.',
+			'payUx.total' => 'Total à payer',
+			'payUx.envoiImpossible' => 'Le paiement n\'a pas pu être envoyé. Rien n\'a été payé. Pressez de nouveau « Payer » ; si cela se répète, rechargez la page ou écrivez à la direction.',
 			'cahierC1.onReprendPage' => ({required Object page}) => 'On reprend page ${page}',
 			'cahierC3.arretPage' => ({required Object page}) => 'La classe s\'est arrêtée page ${page} du Mushaf.',
 			'cahierC3.arretAide' => 'C\'est la dernière page présentée dans la salle. Si c\'est juste, validez ; sinon, corrigez.',
@@ -88147,10 +88155,10 @@ extension on Traductions {
 			'suiviPedagogique.chemin' => ({required Object niveau}) => '${niveau}, étape par étape',
 			'suiviPedagogique.dureesEtape' => ({required Object prevue, required Object limite}) => '${prevue} semaines prévues, ${limite} au plus',
 			'suiviPedagogique.horizonNiveau' => ({required Object niveau}) => '${niveau} : fin au plus tard le',
-			'suiviPedagogique.attenteEntretien' => 'Votre étape sera fixée après l\'entretien de lecture avec la direction.',
-			'suiviPedagogique.attenteEntretienTu' => 'Ton étape sera fixée après l\'entretien de lecture avec la direction.',
 			_ => null,
 		} ?? switch (path) {
+			'suiviPedagogique.attenteEntretien' => 'Votre étape sera fixée après l\'entretien de lecture avec la direction.',
+			'suiviPedagogique.attenteEntretienTu' => 'Ton étape sera fixée après l\'entretien de lecture avec la direction.',
 			'suiviPedagogique.attenteEntretienPour' => ({required Object prenom}) => 'Pour ${prenom}, l\'étape sera fixée après l\'entretien de lecture avec la direction.',
 			'apprendre.sections.libelle' => 'Sections de l\'espace Apprendre',
 			'apprendre.sections.bibliotheque' => 'Bibliothèque',
@@ -88661,10 +88669,10 @@ extension on Traductions {
 			'onboarding.niveau.elle.lente' => 'Elle lit lentement',
 			'onboarding.niveau.elle.courante' => 'Elle lit déjà le Coran',
 			'onboarding.niveau.elle.memo' => 'Elle a déjà mémorisé une partie',
-			'onboarding.niveau.desc.debut' => 'Les lettres arabes sont à découvrir',
-			'onboarding.niveau.desc.aide' => 'Mais il faut de l\'aide pour lire',
 			_ => null,
 		} ?? switch (path) {
+			'onboarding.niveau.desc.debut' => 'Les lettres arabes sont à découvrir',
+			'onboarding.niveau.desc.aide' => 'Mais il faut de l\'aide pour lire',
 			'onboarding.niveau.desc.lente' => 'Avec les voyelles',
 			'onboarding.niveau.desc.courante' => 'Couramment, dans le Mushaf',
 			'onboarding.niveau.desc.memo' => 'Des sourates ou des juz',
@@ -89175,10 +89183,10 @@ extension on Traductions {
 			'ge.equipe.collaborateur.capacites.sourceDonneeSansDate' => 'Donnée par la direction',
 			'ge.equipe.collaborateur.capacites.sourceRetireeSansDate' => 'Retirée par la direction',
 			'ge.equipe.collaborateur.capacites.bientot' => 'Bientôt',
-			'ge.equipe.collaborateur.capacites.bientotAide' => 'Prévue, pas encore ouverte : elle n\'ouvre rien aujourd\'hui.',
-			'ge.equipe.collaborateur.capacites.reservee' => 'Réservée au super administrateur',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.collaborateur.capacites.bientotAide' => 'Prévue, pas encore ouverte : elle n\'ouvre rien aujourd\'hui.',
+			'ge.equipe.collaborateur.capacites.reservee' => 'Réservée au super administrateur',
 			'ge.equipe.collaborateur.capacites.modifiee' => 'Modifiée',
 			'ge.equipe.collaborateur.capacites.nonModifiable' => 'Vous pouvez voir ces valeurs, pas les changer.',
 			'ge.equipe.collaborateur.capacites.oui' => 'Oui',
@@ -89689,10 +89697,10 @@ extension on Traductions {
 			'ge.classes.reglages.activerTitre' => 'Activer ce réglage',
 			'ge.classes.reglages.eteindreTitre' => 'Éteindre ce réglage',
 			'ge.classes.reglages.envoyerActiver' => 'Activer le réglage',
-			'ge.classes.reglages.envoyerEteindre' => 'Éteindre le réglage',
-			'ge.classes.reglages.erreur' => 'Les réglages des classes n\'ont pas pu être lus. Réessayez dans un instant.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.classes.reglages.envoyerEteindre' => 'Éteindre le réglage',
+			'ge.classes.reglages.erreur' => 'Les réglages des classes n\'ont pas pu être lus. Réessayez dans un instant.',
 			'ge.classes.reglages.sansDonnees' => 'Les réglages des classes n\'ont pas pu être lus',
 			'ge.classes.reglages.nonConfirme' => 'Le réglage n\'est pas confirmé : la réponse du serveur n\'est pas arrivée. Pressez de nouveau : rien ne sera fait deux fois.',
 			'ge.inscriptions.titre' => 'Inscriptions',
@@ -90203,10 +90211,10 @@ extension on Traductions {
 			'ge.eleves.dossier.raisons.genreIncompatible' => 'Classe réservée à l\'autre genre',
 			'ge.eleves.dossier.raisons.genreClasseARegler' => 'Le genre de la classe n\'est pas encore réglé',
 			'ge.eleves.dossier.raisons.mixiteEnfantsFermee' => 'Classe mixte d\'enfants : le réglage est fermé',
-			'ge.eleves.dossier.raisons.mixiteEnfantsTranche' => 'Classe mixte d\'enfants : réservée aux 6 à 13 ans',
-			'ge.eleves.dossier.raisons.classePleine' => 'Classe pleine',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.dossier.raisons.mixiteEnfantsTranche' => 'Classe mixte d\'enfants : réservée aux 6 à 13 ans',
+			'ge.eleves.dossier.raisons.classePleine' => 'Classe pleine',
 			'ge.eleves.dossier.raisons.fratrieMemeClasse' => 'Un frère ou une sœur est déjà dans cette classe',
 			'ge.eleves.dossier.raisons.trancheAgeTropEloignee' => 'Âges trop éloignés',
 			'ge.eleves.dossier.raisons.horaireDeNuit' => 'Horaire de nuit pour l\'élève',
@@ -90717,10 +90725,10 @@ extension on Traductions {
 			'cy.suiteErreur' => 'La suite n\'a pas pu être chargée : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez.',
 			'cy.aParis' => ({required Object creneau}) => '${creneau} à Paris',
 			'cy.chezFamille' => ({required Object creneau}) => '${creneau} chez la famille',
-			'cy.jourHeure' => ({required Object jours, required Object heure}) => '${jours} à ${heure}',
-			'cy.creneau.public' => 'Public',
 			_ => null,
 		} ?? switch (path) {
+			'cy.jourHeure' => ({required Object jours, required Object heure}) => '${jours} à ${heure}',
+			'cy.creneau.public' => 'Public',
 			'cy.creneau.langue' => 'Langue',
 			'cy.creneau.creneau' => 'Créneau',
 			'cy.creneau.demandes' => 'Demandes',
@@ -91231,10 +91239,10 @@ extension on Traductions {
 			'pointSeance.aRenforcer' => 'À renforcer',
 			'pointSeance.acquis' => 'Acquis',
 			'pointSeance.pasEcoute' => 'Pas eu le temps de l\'écouter',
-			'pointSeance.presentsTitre' => 'Élèves présents',
-			'pointSeance.horsPoint' => ({required Object noms}) => 'Ne figurent pas au point : ${noms}.',
 			_ => null,
 		} ?? switch (path) {
+			'pointSeance.presentsTitre' => 'Élèves présents',
+			'pointSeance.horsPoint' => ({required Object noms}) => 'Ne figurent pas au point : ${noms}.',
 			'pointSeance.horsAbsent' => ({required Object prenom}) => '${prenom} (absent)',
 			'pointSeance.horsPartiel' => ({required Object prenom}) => '${prenom} (présent en partie)',
 			'pointSeance.horsInconnu' => ({required Object prenom}) => '${prenom} (présence pas encore connue)',

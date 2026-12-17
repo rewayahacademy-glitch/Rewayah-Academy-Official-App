@@ -107,6 +107,14 @@ Mission du directeur, 23/11/2026 : « le paiement a reçu beaucoup trop de brico
 | D15 | **Code mort signalé** : règle `confirmer_moyen_paiement`, branche `a_verifier` de `private.paiement_etat` | Registre, 17/11 | Paie des enseignants : ne pas toucher ici |
 | D16 | **« Demander maintenant » et « reporter » n'existent pas** | Aucune occurrence dans `lib/` ni `supabase/migrations/` | §4.3 : on les construit **sur** l'existant |
 
+### Mise à jour du 17/12/2026 (lot H1)
+
+- D1 : la forme unique `elements` ne lisait pas le total avant `confirm()` ; Stripe.js refusait, l'écran disait « carte refusée ». Corrigé dans `formulaire_stripe_web.dart`. Preuve attendue du directeur.
+- Une commande n'est plus jamais sans état final (tâche toutes les 5 minutes, réglage `paiement.commande_delai_minutes`) ; un paiement confirmé après péremption est crédité.
+- Un webhook en retard ne bloque plus la famille : la page fait relire la session chez Stripe.
+- D9 (taxes) : inchangé ; les textes disent la vérité du jour (aucune taxe ajoutée).
+- Détail : `docs/current/HARMONISATION-2026-12-17/H1-ETUDE-SCENARIOS.md`.
+
 ## 3. Le parcours réel d'aujourd'hui, et où il casse
 
 | Étape | Ce qui se passe aujourd'hui | Où ça casse |

@@ -12,6 +12,9 @@
   window.__mv = true;
   var racine = document.documentElement;
   racine.classList.add('js');
+  // Les polices des citations arabes (466 Ko) ne se demandent qu'une fois la page chargee (voir site.css, « polices-citations »).
+  var polices = function () { racine.classList.add('polices-citations'); };
+  if (document.readyState === 'complete') polices(); else window.addEventListener('load', function () { setTimeout(polices, 0); });
 
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
   var large = window.matchMedia('(min-width: 840px)');
@@ -558,9 +561,20 @@
       blocs: [], points: [], longueur: 0, attenues: [], debut: 0, fin: 0, y0: 0, l: 0, couleur: '', mesure: false
     };
     racine.classList.add('voyage-actif');
-    mesurerVoyage();
+    // Allègement (H8, 17/12/2026) : la mesure complète du fil (zones occupées, échantillonnage du tracé, titres qui
+    // s'atténuent) bloquait le fil principal avant le premier écran, puis se refaisait au « load ». Au chargement du
+    // script, on ne mesure plus que les sections (teinte du fond, lumières) ; la mesure complète se fait une fois la
+    // page chargée, puis à chaque changement de taille, comme avant. Le fil n'est visible qu'après un défilement.
+    mesurerVoyage(true);
     var attente = null;
-    var remesurer = function () { clearTimeout(attente); attente = setTimeout(function () { mesurerVoyage(); auDefilement(); }, 120); };
+    var remesurer = function () {
+      clearTimeout(attente);
+      attente = setTimeout(function () {
+        if (document.readyState !== 'complete') return; // l'évènement « load » rappelle remesurer
+        mesurerVoyage();
+        auDefilement();
+      }, 120);
+    };
     if ('ResizeObserver' in window) new ResizeObserver(remesurer).observe(contenu);
     window.addEventListener('resize', remesurer, { passive: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(remesurer);
@@ -618,7 +632,11 @@
     return fusion;
   }
 
-  function mesurerVoyage() {
+  // Pas d'échantillonnage du tracé (px) : 16 au lieu de 6 ; le point suit le tracé par interpolation, l'écart à la courbe
+  // reste sous 0,3 px sur les courbes du fil, et la mesure appelle 2,7 fois moins getPointAtLength.
+  var PAS_ECHANTILLON = 16;
+
+  function mesurerVoyage(rapide) {
     var v = voyage;
     var sy = window.scrollY, vh = window.innerHeight, W = racine.clientWidth;
     var y0 = contenu.getBoundingClientRect().top + sy;
@@ -630,6 +648,7 @@
     });
     v.lumieres.forEach(function (l) { l.h = l.el.offsetHeight; });
     if (!v.blocs.length) return;
+    if (rapide) { v.mesure = true; return; }
     // Le fil : la moitie de la marge, de chaque cote du contenu.
     var largeur = parseFloat(getComputedStyle(racine).getPropertyValue('--contenu')) || 1200;
     var marge = parseFloat(getComputedStyle(racine).getPropertyValue('--marge')) || 16;
@@ -689,7 +708,7 @@
     v.trace.style.strokeDasharray = v.longueur + ' ' + (v.longueur + 2);
     // Le fil, echantillonne : sa hauteur ne fait que croitre le long du trace, on y cherche la pointe par dichotomie.
     v.points = [];
-    for (var l = 0; l <= v.longueur; l += 6) { var p = v.trace.getPointAtLength(l); v.points.push([l, p.x, p.y + y0]); }
+    for (var l = 0; l <= v.longueur; l += PAS_ECHANTILLON) { var p = v.trace.getPointAtLength(l); v.points.push([l, p.x, p.y + y0]); }
     var pf = v.trace.getPointAtLength(v.longueur);
     v.points.push([v.longueur, pf.x, pf.y + y0]);
     v.debut = debut;
@@ -761,7 +780,16 @@
       var y = ((l.depart * h + l.h - sy * l.vitesse) % periode + periode) % periode - l.h;
       l.el.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
     });
-    // 2. Le fil se dessine jusqu'a la ligne de lecture.
+    // 4. (avant le fil : elles ne dependent pas de la mesure complete) Les arches : la grande courbe quand la section entre par le bas, a plat quand son haut atteint le tiers de l'ecran.
+    var posArches = v.arches.map(function (el) { return el.getBoundingClientRect().top; });
+    var courbe = Math.min(260, window.innerWidth * 0.18);
+    v.arches.forEach(function (el, k) {
+      var top = posArches[k];
+      var val = Math.round(courbe * borne((top - h * 0.33) / (h * 0.67)) / 8) * 8 + 'px';   // pas de 8 px : l'arche est un grand aplat repeint a chaque pas
+      if (el.__courbe !== val) { el.__courbe = val; el.style.setProperty('--courbe', val); }
+    });
+    // 2. Le fil se dessine jusqu'a la ligne de lecture (une fois la mesure complete faite).
+    if (!v.points.length) return;
     var cible = sy + h * LECTURE, pts = v.points, lo = 0, hi = pts.length - 1;
     if (cible <= pts[0][2]) hi = 0;
     else if (cible >= pts[hi][2]) lo = hi;
@@ -787,7 +815,6 @@
     // Ce qui est loin de la lumiere s'attenue : pleinement eclaire a moins de 10 % d'ecran, au plus bas a 50 %.
     var r0 = h * 0.1, r1 = h * 0.5;
     var posVivants = v.attenues.map(function (a) { return a.vivant ? a.el.getBoundingClientRect() : null; });
-    var posArches = v.arches.map(function (el) { return el.getBoundingClientRect().top; });
     v.attenues.forEach(function (a, k) {
       var haut = a.haut, fin = a.bas;
       if (posVivants[k]) { haut = posVivants[k].top + sy; fin = posVivants[k].bottom + sy; }
@@ -796,13 +823,6 @@
       var o = a.plancher + (1 - a.plancher) * (1 - lisse(borne((dist - r0) / (r1 - r0))));
       o = Math.round(o * 20) / 20;   // par pas de 5 % : l'oeil ne voit pas la difference, le navigateur repeint dix fois moins
       if (o !== a.o) { a.o = o; a.el.style.setProperty('--eclat', o.toFixed(2)); }
-    });
-    // 4. Les arches : la grande courbe quand la section entre par le bas, a plat quand son haut atteint le tiers de l'ecran.
-    var courbe = Math.min(260, window.innerWidth * 0.18);
-    v.arches.forEach(function (el, k) {
-      var top = posArches[k];
-      var val = Math.round(courbe * borne((top - h * 0.33) / (h * 0.67)) / 8) * 8 + 'px';   // pas de 8 px : l'arche est un grand aplat repeint a chaque pas
-      if (el.__courbe !== val) { el.__courbe = val; el.style.setProperty('--courbe', val); }
     });
   }
 

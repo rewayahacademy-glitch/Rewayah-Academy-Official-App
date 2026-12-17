@@ -13,7 +13,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/tc_horloge/chrono_seance.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
@@ -76,6 +75,23 @@ BornesChrono _bornes(int graceMinutes) => BornesChrono(
   depassementMax: Duration(minutes: graceMinutes),
 );
 
+/// Ce que le lecteur d'ecran lit de la ligne de fin (contient [texte]).
+Finder _lu(String texte) => find.byWidgetPredicate(
+  (Widget w) => w is Semantics && (w.properties.label ?? '').contains(texte),
+);
+
+/// SALLE-DECOMPTE-BARRE : la fin se dit dans la barre du haut
+/// ([DecompteFinSeance]) ; la salle de ces tests n'est que cette ligne.
+class _Barre extends StatelessWidget {
+  const _Barre();
+
+  @override
+  Widget build(BuildContext context) => const Align(
+    alignment: AlignmentDirectional.topStart,
+    child: DecompteFinSeance(),
+  );
+}
+
 Future<void> _monter(
   WidgetTester tester, {
   required _Horloge horloge,
@@ -95,7 +111,7 @@ Future<void> _monter(
     fin: fin ?? FinDeSalle.depuisBornes(bornes!),
     enseignant: enseignant,
     surCoupure: surCoupure,
-    child: const SizedBox.expand(),
+    child: const _Barre(),
   );
   // Avec [conteneur], la salle se remonte dans le meme conteneur que la
   // premiere fois : c'est ce que fait une reconnexion dans l'application.
@@ -131,6 +147,9 @@ Future<void> _avancer(
 }
 
 void main() {
+  // SALLE-DECOMPTE-BARRE : la ligne de la barre se mesure avec les vraies
+  // polices (la phrase entiere ou rien).
+  setUpAll(chargerPolicesDuDepot);
   group('Phase de fin de seance (logique pure)', () {
     test('grace 15 : finie a la fin, avertissement a coupure - 5 min, '
         'compte a rebours a coupure - 60 s, coupure a fin + 15', () {
@@ -257,10 +276,10 @@ void main() {
       await _avancer(tester, horloge, const Duration(seconds: 2));
       expect(cloche.sonneries, 1);
       expect(find.text(t.salle.finSeance.finieTitre), findsOneWidget);
+      // SALLE-DECOMPTE-BARRE : une ligne dans la barre ; l'heure de la
+      // fermeture est dite au lecteur d'ecran.
       expect(
-        find.textContaining(
-          t.salle.finSeance.fermeA(heure: '').replaceAll('.', ''),
-        ),
+        _lu(t.salle.finSeance.fermeA(heure: '').replaceAll('.', '')),
         findsOneWidget,
       );
       // L'eleve n'a pas l'avertissement des cinq minutes.
@@ -772,12 +791,8 @@ void main() {
       );
       expect(find.byKey(CoucheFinSeance.cleCompte), findsOneWidget);
       expect(find.byKey(CoucheFinSeance.cleCompteFort), findsNothing);
-      expect(
-        find.text(
-          LibellesGroupe.insecable(t.salle.finSeance.compteTitre(n: 30)),
-        ),
-        findsOneWidget,
-      );
+      // SALLE-DECOMPTE-BARRE : la valeur dans la barre, a la place du temps.
+      expect(find.text('0:30'), findsOneWidget);
       expect(
         find.bySemanticsLabel(t.salle.finSeance.compteSemantique),
         findsOneWidget,
@@ -798,7 +813,7 @@ void main() {
             fin: FinDeSalle.depuisBornes(_bornes(15)),
             enseignant: true,
             actif: false,
-            child: const SizedBox.expand(),
+            child: const _Barre(),
           ),
           surcharges: <Override>[
             horlogeChronoProvider.overrideWithValue(horloge.lire),
@@ -1086,7 +1101,7 @@ void main() {
               fin: fin,
               enseignant: false,
               actif: actif,
-              child: const SizedBox.expand(),
+              child: const _Barre(),
             ),
           ),
         ),

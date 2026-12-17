@@ -75,7 +75,6 @@ import 'telephone_enseignant.dart'
     show LigneChangerCamera, TiroirCommandesTelephone;
 import 'telephone_plein_ecran.dart';
 import 'vue_seance.dart';
-import 'zone_protegee.dart' show ReserveFinSeance;
 import 'zone_support.dart'
     show SceneDeLaClasse, ZoneSupport, coteFlechesSalle, modeSceneDe;
 
@@ -462,12 +461,6 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
                       BandeauSecours(vue: vue, actions: actions, gouttiere: 0),
                       ?alerte,
                     ],
-                    // FERMETURE-15, revue adverse finale du 04/12 (point 5) :
-                    // la place du bandeau de fin, au-dessus des panneaux et
-                    // de la page, le temps qu'il est visible ; rien ne passe
-                    // sur le contenu de la lecon. Hors de la couche de fin,
-                    // ou a 0 : aucune place.
-                    const ReserveFinSeance(),
                     Expanded(
                       child: Stack(
                         fit: StackFit.expand,
