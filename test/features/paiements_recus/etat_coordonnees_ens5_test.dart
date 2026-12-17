@@ -68,9 +68,9 @@ void main() {
     }
   });
 
-  test('un autre role : aucune question, la rubrique est absente', () async {
-    for (final AppRole role in AppRole.values) {
-      if (role == AppRole.teacher) continue;
+  test('une famille (tuteur, eleve) : aucune question, la rubrique est '
+      'absente', () async {
+    for (final AppRole role in <AppRole>[AppRole.guardian, AppRole.student]) {
       final (Object? erreur, int lectures) = await _lire(
         SessionState(
           resolue: true,
@@ -80,6 +80,26 @@ void main() {
       );
       expect(erreur, isA<CapaciteIndisponible>(), reason: '$role');
       expect(lectures, 0, reason: '$role');
+    }
+  });
+
+  test("l'equipe (hors enseignant) : la question part, le serveur reste le "
+      'seul juge de qui est paye', () async {
+    for (final AppRole role in AppRole.values) {
+      if (role == AppRole.teacher ||
+          role == AppRole.guardian ||
+          role == AppRole.student) {
+        continue;
+      }
+      final (Object? erreur, int lectures) = await _lire(
+        SessionState(
+          resolue: true,
+          role: role,
+          accountStatus: AccountStatus.active,
+        ),
+      );
+      expect(erreur, isNull, reason: '$role');
+      expect(lectures, 1, reason: '$role');
     }
   });
 

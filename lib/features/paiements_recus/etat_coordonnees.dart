@@ -21,9 +21,11 @@ final FutureProvider<MesCoordonneesVersement> mesCoordonneesVersementProvider =
     FutureProvider<MesCoordonneesVersement>(
       (Ref ref) {
         // H1 (ENS-5) : le serveur ne sert ces coordonnees qu'a un enseignant
-        // au compte valide (`private.versement_enseignant`). Quand le jeton
-        // dit deja que ce n'est pas le cas, la question n'est pas posee : la
-        // reponse serait le meme refus (403), a chaque ouverture de Compte.
+        // au compte valide (`private.versement_enseignant`). Une famille
+        // (tuteur, eleve) ou un compte qui n'est pas actif ne pose pas la
+        // question : la reponse serait le meme refus (403), a chaque ouverture
+        // de Compte. L'equipe la pose toujours, et le serveur reste le seul
+        // juge de qui est paye (la demonstration du comptable en depend).
         // Jeton pas encore lu : la question part, le serveur reste le juge.
         // Session illisible (aucune source) : comme un jeton pas encore lu.
         ({AppRole? role, AccountStatus? statut}) jeton = (
@@ -40,7 +42,8 @@ final FutureProvider<MesCoordonneesVersement> mesCoordonneesVersementProvider =
           // Le serveur reste le juge.
         }
         final bool horsPaie =
-            (jeton.role != null && jeton.role != AppRole.teacher) ||
+            jeton.role == AppRole.guardian ||
+            jeton.role == AppRole.student ||
             (jeton.statut != null &&
                 jeton.statut != AccountStatus.active &&
                 jeton.statut != AccountStatus.provisionalActive);
