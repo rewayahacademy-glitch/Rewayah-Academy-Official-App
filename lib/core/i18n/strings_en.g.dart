@@ -19086,7 +19086,7 @@ class _Traductions$admin$candidatures$detail$en extends Traductions$admin$candid
 	@override String get courriels => 'Emails';
 	@override String get pieceEchec => 'The ID document could not be read. Try again.';
 	@override String get pieceSansCompte => 'No account is linked to this application yet: the ID is uploaded after sign-up.';
-	@override String get pieceDirection => 'The ID is checked by the school management: it does not open here.';
+	@override String get pieceDirection => 'The ID is checked by the management: it does not open here.';
 	@override String pieceMotif({required Object etat, required Object motif}) => '${etat}: ${motif}';
 	@override String get ouvrirDossier => 'Open in Files to validate';
 	@override String get responsable => 'Manager';
@@ -41010,7 +41010,7 @@ extension on TraductionsEn {
 			'admin.candidatures.detail.courriels' => 'Emails',
 			'admin.candidatures.detail.pieceEchec' => 'The ID document could not be read. Try again.',
 			'admin.candidatures.detail.pieceSansCompte' => 'No account is linked to this application yet: the ID is uploaded after sign-up.',
-			'admin.candidatures.detail.pieceDirection' => 'The ID is checked by the school management: it does not open here.',
+			'admin.candidatures.detail.pieceDirection' => 'The ID is checked by the management: it does not open here.',
 			'admin.candidatures.detail.pieceMotif' => ({required Object etat, required Object motif}) => '${etat}: ${motif}',
 			'admin.candidatures.detail.ouvrirDossier' => 'Open in Files to validate',
 			'admin.candidatures.detail.responsable' => 'Manager',

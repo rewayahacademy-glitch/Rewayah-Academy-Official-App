@@ -5141,7 +5141,7 @@
         "courriels": "Emails",
         "pieceEchec": "The ID document could not be read. Try again.",
         "pieceSansCompte": "No account is linked to this application yet: the ID is uploaded after sign-up.",
-        "pieceDirection": "The ID is checked by the school management: it does not open here.",
+        "pieceDirection": "The ID is checked by the management: it does not open here.",
         "pieceMotif": "{etat}: {motif}",
         "ouvrirDossier": "Open in Files to validate",
         "responsable": "Manager",
