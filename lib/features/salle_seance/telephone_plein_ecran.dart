@@ -3000,8 +3000,13 @@ class _Bas extends StatelessWidget {
   /// ordinateur : au bord droit (posee ailleurs).
   final bool paletteAuDessus;
 
+  // SALLE-UX-SUITE-1216 : masquee, la barre est une zone qui ramene les
+  // commandes ; hors d'elle, la page garde ses touchers.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ZoneCommandes(child: Builder(builder: _construire));
+
+  Widget _construire(BuildContext context) {
     final VoidCallback? commandes = actions.onCommandes;
     // GRILLE-COMMANDES (directeur, 11/11/2026) : chez l'enseignant, UNE
     // barre aux cases egales (Micro, Camera, Eleves, Pointeur, Plus,

@@ -46,6 +46,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/accessibilite/commandes_masquables.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/pause_seance/port_pause_seance.dart' show StatutPause;
 import '../../core/theme/app_color_pair.dart';
@@ -1153,24 +1154,28 @@ class ZoneChrono extends StatelessWidget {
         : largeur;
     // SALLE-DECOMPTE-BARRE : la fin de la seance se dit dans cette barre,
     // plus dans une couche posee par-dessus la salle.
-    return SizedBox(
-      key: cle,
-      width: l,
-      // DYNAMIQUE-CHRONO-2 : la barre pose elle-meme la ligne d'etat apres
-      // elle, pour la faire descendre sous elle quand elle se deplie
-      // par-dessus (la mention reste lisible).
-      child: DynamiqueChrono(
-        vue: vue,
-        largeurMax: l,
-        cle: cleBarre,
-        avecChrono: avecChrono,
-        onPause: onPause,
-        onEtatChrono: onEtatChrono,
-        microOuvert: microOuvert,
-        enPlace: enPlace,
-        ligne: avecLigneEtat && LigneEtatSalle.aDire(vue)
-            ? LigneEtatSalle(vue: vue)
-            : null,
+    // SALLE-UX-SUITE-1216 : quand l'ile part avec les commandes, sa place
+    // (et elle seule) les ramene ([ZoneCommandes]).
+    return ZoneCommandes(
+      child: SizedBox(
+        key: cle,
+        width: l,
+        // DYNAMIQUE-CHRONO-2 : la barre pose elle-meme la ligne d'etat apres
+        // elle, pour la faire descendre sous elle quand elle se deplie
+        // par-dessus (la mention reste lisible).
+        child: DynamiqueChrono(
+          vue: vue,
+          largeurMax: l,
+          cle: cleBarre,
+          avecChrono: avecChrono,
+          onPause: onPause,
+          onEtatChrono: onEtatChrono,
+          microOuvert: microOuvert,
+          enPlace: enPlace,
+          ligne: avecLigneEtat && LigneEtatSalle.aDire(vue)
+              ? LigneEtatSalle(vue: vue)
+              : null,
+        ),
       ),
     );
   }

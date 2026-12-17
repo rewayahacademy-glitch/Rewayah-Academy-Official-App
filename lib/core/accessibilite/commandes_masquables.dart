@@ -1,9 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart'
-    show ValueListenable, kIsWeb, visibleForTesting;
+    show ValueListenable, kIsWeb, listEquals, visibleForTesting;
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kTouchSlop;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderOffstage, RenderProxyBox;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -133,6 +134,12 @@ class CommandesMasquables extends StatefulWidget {
   /// La cle de l'entree clavier « Commandes de l'appel ».
   static const Key entreeKey = ValueKey<String>('commandes-masquables-entree');
 
+  /// SALLE-UX-SUITE-1216 : la cle du premier noeud « Afficher les commandes »
+  /// pose sur une zone masquee ([ZoneCommandes]).
+  static const Key zoneMasqueeKey = ValueKey<String>(
+    'commandes-masquables-zone-masquee',
+  );
+
   /// SALLE-UX-1216 : force « sur le web » (vrai) ou « hors du web » (faux)
   /// dans un test ; `null` : la plateforme reelle ([kIsWeb]).
   @visibleForTesting
@@ -159,6 +166,71 @@ class CommandesMasquables extends StatefulWidget {
 
 class _CommandesMasquablesState extends State<CommandesMasquables> {
   bool _visibles = true;
+
+  /// SALLE-UX-SUITE-1216 : les zones des commandes masquables ([ZoneCommandes]
+  /// : la barre, l'ile) et leurs rectangles, mesures apres le cadre.
+  final Set<_ZoneCommandesState> _zones = <_ZoneCommandesState>{};
+  List<Rect> _rectsZones = const <Rect>[];
+  bool _mesurePrevue = false;
+
+  /// La pile qui porte les noeuds des zones masquees (repere des mesures).
+  final GlobalKey _cleBase = GlobalKey();
+
+  /// La couche des commandes (repli quand aucune zone n'est marquee).
+  final GlobalKey _cleCommandes = GlobalKey();
+
+  void _ajouterZone(_ZoneCommandesState zone) {
+    _zones.add(zone);
+    _prevoirMesure();
+  }
+
+  void _retirerZone(_ZoneCommandesState zone) {
+    _zones.remove(zone);
+    _prevoirMesure();
+  }
+
+  void _prevoirMesure() {
+    if (_mesurePrevue || widget.libelleAfficher == null) return;
+    _mesurePrevue = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) => _mesurer());
+  }
+
+  static bool _horsScene(RenderObject boite, RenderObject base) {
+    for (RenderObject? r = boite.parent; r != null && r != base; r = r.parent) {
+      if (r is RenderOffstage && r.offstage) return true;
+    }
+    return false;
+  }
+
+  void _mesurer() {
+    _mesurePrevue = false;
+    if (!mounted) return;
+    final RenderObject? base = _cleBase.currentContext?.findRenderObject();
+    if (base is! RenderBox || !base.attached || !base.hasSize) return;
+    Rect? rectDe(RenderObject? boite) {
+      if (boite is! RenderBox || !boite.attached || !boite.hasSize) {
+        return null;
+      }
+      if (boite.size.isEmpty || _horsScene(boite, base)) return null;
+      return MatrixUtils.transformRect(
+        boite.getTransformTo(base),
+        Offset.zero & boite.size,
+      );
+    }
+
+    final List<Rect> rects = <Rect>[
+      for (final _ZoneCommandesState z in _zones) ?rectDe(z.boite),
+    ];
+    if (_zones.isEmpty) {
+      final Rect? repli = rectDe(
+        _cleCommandes.currentContext?.findRenderObject(),
+      );
+      if (repli != null) rects.add(repli);
+    }
+    if (!listEquals(rects, _rectsZones)) {
+      setState(() => _rectsZones = rects);
+    }
+  }
 
   /// Le contenu garde son etat quand les commandes changent de place
   /// (SUPERPOS-1).
@@ -518,29 +590,32 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
         // SALLE-UX-1216 (verificateur independant, 16/12/2026) : masquees,
         // les commandes n'offrent AUCUNE action, ni au doigt ni au lecteur
         // d'ecran (sur le web, un vrai toucher devient l'action semantique du
-        // noeud touche : un bouton cache agirait). La zone masquee porte une
-        // seule action, qui ramene les commandes.
-        child: Semantics(
-          container: !visibles && libelleAfficher != null,
-          button: !visibles && libelleAfficher != null,
-          label: visibles ? null : libelleAfficher,
-          onTap: !visibles && libelleAfficher != null ? _montrer : null,
-          child: IgnorePointer(
-            ignoring: !visibles,
-            child: AnimatedOpacity(
-              opacity: visibles ? 1 : 0,
-              duration: Mouvement.reduit(context)
-                  ? Duration.zero
-                  : Mouvement.moyen,
-              // SALLE-1B : note les contacts qui tombent sur une commande (rien
-              // pour une zone vide : `deferToChild`).
-              child: Listener(onPointerDown: _noterCommande, child: commandes),
+        // noeud touche : un bouton cache agirait). Seules leurs zones
+        // ([ZoneCommandes]) portent une action, qui les ramene : voir la pile
+        // de [build].
+        child: IgnorePointer(
+          ignoring: !visibles,
+          child: AnimatedOpacity(
+            opacity: visibles ? 1 : 0,
+            duration: Mouvement.reduit(context)
+                ? Duration.zero
+                : Mouvement.moyen,
+            // SALLE-1B : note les contacts qui tombent sur une commande (rien
+            // pour une zone vide : `deferToChild`).
+            child: Listener(
+              onPointerDown: _noterCommande,
+              child: _RegistreZones(
+                etat: this,
+                actif: true,
+                child: KeyedSubtree(key: _cleCommandes, child: commandes),
+              ),
             ),
           ),
         ),
       ),
     );
-    return Listener(
+    if (libelleAfficher != null) _prevoirMesure();
+    final Widget zone = Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: _surContact,
       onPointerUp: _surFinContact,
@@ -559,7 +634,11 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
               recouvrement: _recouvrement,
               child: _VisibiliteCommandes(
                 visibles: visibles,
-                child: KeyedSubtree(key: _cleContenu, child: widget.contenu),
+                child: _RegistreZones(
+                  etat: this,
+                  actif: false,
+                  child: KeyedSubtree(key: _cleContenu, child: widget.contenu),
+                ),
               ),
             ),
           ),
@@ -567,6 +646,146 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
         ],
       ),
     );
+    final bool noeuds = !visibles && libelleAfficher != null;
+    // SALLE-UX-SUITE-1216 (verificateur independant, 16/12/2026) : masquees,
+    // une action par zone ([ZoneCommandes] : la barre, l'ile), bornee a son
+    // rectangle. Hors de ces zones, le contenu (la page, les outils) garde
+    // ses touchers et ses noeuds : sur le web, un noeud qui couvrait tout
+    // l'ecran changeait chaque toucher bref en action semantique. Les noeuds
+    // n'arretent aucun pointeur (une boite vide ne se touche pas).
+    return Stack(
+      key: _cleBase,
+      fit: StackFit.passthrough,
+      children: <Widget>[
+        zone,
+        if (noeuds)
+          for (final (int i, Rect r) in _rectsZones.indexed)
+            Positioned.fromRect(
+              key: ValueKey<int>(i),
+              rect: r,
+              child: Semantics(
+                key: i == 0 ? CommandesMasquables.zoneMasqueeKey : null,
+                container: true,
+                button: true,
+                label: libelleAfficher,
+                onTap: _montrer,
+                child: const SizedBox.expand(),
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+/// SALLE-UX-SUITE-1216 : le registre des [ZoneCommandes]. [actif] : une zone
+/// posee dessous se masque avec les commandes (la couche des commandes, une
+/// [MasqueAvecCommandes]) ; faux dans le contenu et dans une zone deja
+/// marquee (une zone dans une zone ne compte pas).
+class _RegistreZones extends InheritedWidget {
+  const _RegistreZones({
+    required this.etat,
+    required this.actif,
+    required super.child,
+  });
+
+  final _CommandesMasquablesState etat;
+  final bool actif;
+
+  static _RegistreZones? de(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_RegistreZones>();
+
+  @override
+  bool updateShouldNotify(_RegistreZones ancien) =>
+      ancien.etat != etat || ancien.actif != actif;
+}
+
+/// SALLE-UX-SUITE-1216 (verificateur independant, 16/12/2026) : une zone des
+/// commandes masquables (la barre de l'appel, l'ile). Quand les commandes
+/// sont masquees, SA place, et elle seule, porte l'action qui les ramene
+/// ([CommandesMasquables.libelleAfficher]). Hors d'une couche qui se masque
+/// (la couche des commandes ou une [MasqueAvecCommandes]), elle ne fait rien.
+class ZoneCommandes extends StatefulWidget {
+  /// Cree la zone autour de [child].
+  const ZoneCommandes({required this.child, super.key});
+
+  /// La barre, l'ile.
+  final Widget child;
+
+  @override
+  State<ZoneCommandes> createState() => _ZoneCommandesState();
+}
+
+class _ZoneCommandesState extends State<ZoneCommandes> {
+  final GlobalKey _cle = GlobalKey();
+  _CommandesMasquablesState? _etat;
+
+  RenderObject? get boite => _cle.currentContext?.findRenderObject();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final _RegistreZones? registre = _RegistreZones.de(context);
+    final _CommandesMasquablesState? etat = registre != null && registre.actif
+        ? registre.etat
+        : null;
+    if (etat != _etat) {
+      _etat?._retirerZone(this);
+      _etat = etat;
+      etat?._ajouterZone(this);
+    }
+  }
+
+  @override
+  void dispose() {
+    _etat?._retirerZone(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final _CommandesMasquablesState? etat = _etat;
+    final Widget enfant = _ZoneRendu(
+      key: _cle,
+      onChange: etat?._prevoirMesure,
+      child: widget.child,
+    );
+    final _RegistreZones? registre = _RegistreZones.de(context);
+    if (registre == null) return enfant;
+    return _RegistreZones(etat: registre.etat, actif: false, child: enfant);
+  }
+}
+
+/// Signale chaque mise en page et chaque peinture de la zone : sa place est
+/// mesuree de nouveau apres le cadre.
+class _ZoneRendu extends SingleChildRenderObjectWidget {
+  const _ZoneRendu({required this.onChange, super.child, super.key});
+
+  final VoidCallback? onChange;
+
+  @override
+  _RenduZone createRenderObject(BuildContext context) => _RenduZone(onChange);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenduZone renderObject) {
+    renderObject.onChange = onChange;
+  }
+}
+
+class _RenduZone extends RenderProxyBox {
+  _RenduZone(this.onChange);
+
+  VoidCallback? onChange;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    onChange?.call();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    super.paint(context, offset);
+    onChange?.call();
   }
 }
 
@@ -605,12 +824,23 @@ class MasqueAvecCommandes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool visibles = retenir || CommandesMasquables.visiblesDe(context);
+    final _RegistreZones? registre = _RegistreZones.de(context);
     return IgnorePointer(
       ignoring: !visibles,
       child: AnimatedOpacity(
         opacity: visibles ? 1 : 0,
         duration: Mouvement.reduit(context) ? Duration.zero : Mouvement.moyen,
-        child: child,
+        // Une [ZoneCommandes] posee ici se masque avec les commandes.
+        // SALLE-DECOMPTE-BARRE : retenue visible (la fin de la seance), elle
+        // ne se masque pas : sa place ne porte pas « Afficher les commandes
+        // de l'appel » (sur le web, la toucher declencherait cette action).
+        child: registre == null
+            ? child
+            : _RegistreZones(
+                etat: registre.etat,
+                actif: !retenir,
+                child: child,
+              ),
       ),
     );
   }
