@@ -808,13 +808,22 @@ class _VisibiliteCommandes extends InheritedWidget {
 /// du contenu (la palette du tableau sur ordinateur) disparait et revient
 /// avec les commandes ; masquee, elle ne recoit aucun toucher.
 class MasqueAvecCommandes extends StatelessWidget {
-  const MasqueAvecCommandes({required this.child, super.key});
+  const MasqueAvecCommandes({
+    required this.child,
+    this.retenir = false,
+    super.key,
+  });
 
   final Widget child;
 
+  /// Vrai : [child] reste visible meme commandes masquees, le temps que
+  /// dure ce qu'il dit (SALLE-DECOMPTE-BARRE : le compte a rebours de la fin
+  /// de seance, une information qui expire, ne se cache pas).
+  final bool retenir;
+
   @override
   Widget build(BuildContext context) {
-    final bool visibles = CommandesMasquables.visiblesDe(context);
+    final bool visibles = retenir || CommandesMasquables.visiblesDe(context);
     final _RegistreZones? registre = _RegistreZones.de(context);
     return IgnorePointer(
       ignoring: !visibles,
@@ -822,9 +831,16 @@ class MasqueAvecCommandes extends StatelessWidget {
         opacity: visibles ? 1 : 0,
         duration: Mouvement.reduit(context) ? Duration.zero : Mouvement.moyen,
         // Une [ZoneCommandes] posee ici se masque avec les commandes.
+        // SALLE-DECOMPTE-BARRE : retenue visible (la fin de la seance), elle
+        // ne se masque pas : sa place ne porte pas « Afficher les commandes
+        // de l'appel » (sur le web, la toucher declencherait cette action).
         child: registre == null
             ? child
-            : _RegistreZones(etat: registre.etat, actif: true, child: child),
+            : _RegistreZones(
+                etat: registre.etat,
+                actif: !retenir,
+                child: child,
+              ),
       ),
     );
   }

@@ -102,7 +102,21 @@ class PiloteDynamique extends ChangeNotifier {
   Duration get ecoule => _ecoule;
 
   /// L'alerte montree, ou `null`.
-  AlerteChrono? get alerte => _courante;
+  AlerteChrono? get alerte => _suspendu ? null : _courante;
+
+  /// SALLE-DECOMPTE-BARRE : vrai pendant que la fin de la seance presse
+  /// (avertissement, compte, coupure) : l'alerte n'est pas montree, son
+  /// temps ne court pas et un toucher ne la ferme pas ; elle se montre
+  /// apres, pour toute sa duree.
+  bool get suspendu => _suspendu;
+  bool _suspendu = false;
+
+  /// Met les alertes en attente ([suspendu]), ou les rend.
+  void suspendre(bool oui) {
+    if (_libere || _suspendu == oui) return;
+    _suspendu = oui;
+    notifyListeners();
+  }
 
   /// Les marques laissees, dans l'ordre ou elles sont arrivees.
   List<MarqueChrono> get marques => <MarqueChrono>[
@@ -257,7 +271,10 @@ class PiloteDynamique extends ChangeNotifier {
     if (_libere) return;
     _ecoule += duree;
     bool change = false;
-    if (_courante != null && _ecoule >= _finCourante) {
+    if (_courante != null && _suspendu) {
+      // En attente : son temps ne court pas.
+      _finCourante += duree;
+    } else if (_courante != null && _ecoule >= _finCourante) {
       _finir(trace: true);
       change = true;
     }
@@ -283,7 +300,7 @@ class PiloteDynamique extends ChangeNotifier {
     for (final VoidCallback ecouteur in List<VoidCallback>.of(_auToucher)) {
       ecouteur();
     }
-    final AlerteChrono? montree = _courante;
+    final AlerteChrono? montree = _suspendu ? null : _courante;
     if (montree != null) {
       fermer(montree.id);
       return true;

@@ -47,6 +47,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/languette_bord.dart';
+import '../salle/pilote_fin_seance.dart' show PorteeFinSeance;
 import '../tc_mushaf/fleches_page_mushaf.dart';
 import '../tc_mushaf/page_madina_15.dart' show ratioHauteurPageMadina15;
 import 'actions_seance.dart';
@@ -64,7 +65,6 @@ import 'surface_page_fixe.dart';
 import 'telephone_enseignant.dart';
 import 'vignette_video.dart';
 import 'vue_seance.dart';
-import 'zone_protegee.dart' show ReserveFinSeance;
 import 'zone_support.dart'
     show ZoneSupport, coteFlechesSalle, modeSceneDe, surfaceAMontrer;
 
@@ -1116,6 +1116,12 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       // flottent sur la page et s'effacent avec les
                       // commandes.
                       : MasqueAvecCommandes(
+                          // SALLE-DECOMPTE-BARRE : la barre dit la fin ; elle
+                          // reste visible tant que la fin a quelque chose a
+                          // dire, commandes masquees comprises.
+                          retenir:
+                              widget.chronoFlottant &&
+                              PorteeFinSeance.aDire(context),
                           child: _Haut(
                             vue: vue,
                             actions: actions,
@@ -1317,10 +1323,21 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       // depliee cache la capsule ([CacheSousDynamique]).
                       if (widget.chronoFlottant)
                         Visibility(
+                          // SALLE-DECOMPTE-BARRE : pendant le compte et la
+                          // coupure, la barre reste au-dessus de la feuille
+                          // ou du profil ouverts (ils se posent dessous).
                           visible:
-                              !_profil && vue.panneau == PanneauOuvert.aucun,
+                              (!_profil &&
+                                  vue.panneau == PanneauOuvert.aucun) ||
+                              PorteeFinSeance.presse(context),
                           maintainState: true,
                           child: MasqueAvecCommandes(
+                            // SALLE-DECOMPTE-BARRE (directeur, 16/12/2026 :
+                            // sur sa capture, la barre n'apparaissait pas
+                            // pendant le compte) : tant que la fin a quelque
+                            // chose a dire, la barre reste, commandes
+                            // masquees comprises.
+                            retenir: PorteeFinSeance.aDire(context),
                             child: Padding(
                               padding: const EdgeInsets.only(
                                 bottom: AppSpacing.sm,
@@ -1412,11 +1429,6 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       haut,
-                      // FERMETURE-15, second passage (point 3) : la place de
-                      // la phrase de la fin, sous le haut, au-dessus des
-                      // visages ; sans elle, la phrase tombait sous le
-                      // dernier visage, sur la barre des commandes.
-                      const ReserveFinSeance(),
                       Expanded(
                         // SALLE-L14-L15 (defaut « hors liste » du 11/12) : au
                         // telephone couche, la barre du bas depasse le tiers
