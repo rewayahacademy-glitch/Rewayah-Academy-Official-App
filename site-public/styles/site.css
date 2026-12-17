@@ -124,6 +124,12 @@
   --mv-sortie: cubic-bezier(.55, .055, .675, .19);
   --mv-accentuee: cubic-bezier(.2, 0, 0, 1);
 }
+/* Allegement (H8, 17/12/2026) : les deux polices des citations arabes pesent 466 Ko (fichiers du Complexe du Roi Fahd, jamais
+   modifies : licence). Avec JavaScript, elles ne se demandent qu'une fois la page chargee (motion.js pose
+   « polices-citations »), pour ne pas disputer la bande passante a l'image du premier ecran : LCP des articles de
+   2,7 s a 1,8 s en francais (mesure H8-MESURES.md). Pas en arabe : la, le report allongeait le LCP (+0,6 a 0,8 s) et
+   decalait un peu la page (CLS 0,004 a 0,015). Sans JavaScript, rien ne change. */
+html.js:not([lang="ar"]):not(.polices-citations) { --police-coran: 'Noto Naskh Arabic', serif; --police-arabe-texte: 'Noto Naskh Arabic', serif; }
 /* La courbe accentuee de l'app (ThreePointCubic) n'a pas d'equivalent cubic exact : linear() la suit a 0,004 pres. */
 @supports (transition-timing-function: linear(0, 1)) {
   :root { --mv-accentuee: linear(0 0%, .0069 2.93%, .0287 5.85%, .0693 8.78%, .1106 10.73%, .1685 12.68%, .2208 13.98%, .2904 15.28%, .3526 16.15%, .4746 17.45%, .5429 18.32%, .6182 19.62%, .6716 20.92%, .7286 22.87%, .7863 25.80%, .8424 30.19%, .8945 36.77%, .9401 46.65%, .9756 61.46%, .9967 83.68%, 1 100%); }

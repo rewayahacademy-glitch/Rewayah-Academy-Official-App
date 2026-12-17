@@ -2289,6 +2289,8 @@ class _Traductions$payUx$en extends Traductions$payUx$fr {
 	@override String get ouCarte => 'Or pay by card';
 	@override String get enCours => 'Payment in progress';
 	@override String get refus => 'The payment did not go through: some card information is probably incomplete or refused. Check it, then press "Pay" again. Nothing was paid.';
+	@override String get total => 'Total to pay';
+	@override String get envoiImpossible => 'The payment could not be sent. Nothing was paid. Press "Pay" again; if it keeps happening, reload the page or write to the management.';
 }
 
 // Path: cahierC1
@@ -5280,9 +5282,9 @@ class _Traductions$foyer$finances$en extends Traductions$foyer$finances$fr {
 
 	// Translations
 	@override String get titre => 'Balances and payments';
-	@override String get rechargerPlusieurs => 'Top up several profiles';
-	@override String rechargerPour({required Object prenom}) => 'Top up ${prenom}';
-	@override String get recharger => 'Top up';
+	@override String get rechargerPlusieurs => 'Pay for several profiles';
+	@override String rechargerPour({required Object prenom}) => 'Pay for ${prenom}';
+	@override String get recharger => 'Pay';
 	@override String get voirDetail => 'See the details';
 	@override String voirDetailSemantique({required Object dePrenom}) => 'See the details of ${dePrenom}\'s finances';
 	@override String get noteSoldes => 'Each child has an individual balance and funded period. Access is tied to the funded period, not simply to the balance.';
@@ -11230,13 +11232,13 @@ class _Traductions$adulte$recharge$en extends Traductions$adulte$recharge$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'Top-up';
+	@override String get titre => 'Payment';
 	@override String get phrase => 'Choose the profiles and the amounts.';
-	@override String get verifier => 'Check the top-up';
+	@override String get verifier => 'Check the payment';
 	@override String get raisonAucun => 'Select at least one profile to continue.';
-	@override String get sansDonnees => 'The beneficiaries to top up could not be loaded';
-	@override String get indisponibleTitre => 'Top-up not available yet';
-	@override String get indisponiblePhrase => 'Top-up is not yet available in the app. No payment is possible here for now.';
+	@override String get sansDonnees => 'The profiles to pay for could not be loaded';
+	@override String get indisponibleTitre => 'Payment not available yet';
+	@override String get indisponiblePhrase => 'Payment is not yet available in the app. No payment is possible here for now.';
 	@override String get verificationEchecTitre => 'The check did not complete.';
 	@override String get verificationEchecPhrase => 'Your choices are kept. You can try again.';
 	@override String get recapitulatif => 'Summary by profile';
@@ -11262,8 +11264,8 @@ class _Traductions$adulte$recharge$en extends Traductions$adulte$recharge$fr {
 	@override late final _Traductions$adulte$recharge$explication$en explication = _Traductions$adulte$recharge$explication$en._(_root);
 	@override String get revenirPaiements => 'Back to the household payments';
 	@override String get phraseUnique => 'Tick the profile, then choose the amount.';
-	@override String get profils => 'Profiles to top up';
-	@override String get profilUnique => 'Profile to top up';
+	@override String get profils => 'Profiles to pay for';
+	@override String get profilUnique => 'Profile to pay for';
 	@override String soldeActuel({required Object montant}) => 'Current balance: ${montant}';
 	@override String montantSuggere({required Object montant}) => 'Suggested amount: ${montant}';
 	@override String montantPour({required Object prenom}) => 'Amount for ${prenom}';
@@ -11281,8 +11283,8 @@ class _Traductions$adulte$recharge$en extends Traductions$adulte$recharge$fr {
 		other: 'You can cancel within ${jours} days of your first payment: we refund what was not attended.',
 	);
 	@override String get annulerSansDuree => 'You can cancel in the days that follow your first payment: we refund what was not attended. The length is that of the pricing policy in force (Prices page).';
-	@override String get prixEtTaxes => 'Prices are in US dollars, excluding tax; your bank converts if needed. Any tax for your country is calculated when you pay, and you see it before you confirm.';
-	@override String ajouter({required Object prenom}) => 'Add ${prenom} to the top-up';
+	@override String get prixEtTaxes => 'Prices are in US dollars; your bank converts if needed. No tax is added: the amount shown is the amount paid.';
+	@override String ajouter({required Object prenom}) => 'Add ${prenom} to the payment';
 	@override String regularisationDe({required Object prenom, required Object message}) => '${prenom}: ${message}';
 	@override String get commandeRendue => 'The payment has been sent. Do not pay a second time: follow its status.';
 	@override String get suivrePaiement => 'Follow the payment';
@@ -11298,16 +11300,16 @@ class _Traductions$adulte$paiements$en extends Traductions$adulte$paiements$fr {
 
 	// Translations
 	@override String get beneficiaires => 'Beneficiaries';
-	@override String get recharger => 'Top up';
+	@override String get recharger => 'Pay';
 	@override String recapitulatif({required Object valeur}) => 'Household summary: ${valeur}. Each balance stays that of its beneficiary.';
 	@override String get bientotEpuise => 'Almost used up';
 	@override String get inactif => 'Inactive';
 	@override String get historique => 'Payment history';
 	@override String get soldesSansDonnees => 'The balances of your household could not be loaded';
 	@override String get soldesIndisponiblesTitre => 'Balances cannot be viewed yet';
-	@override String get soldesIndisponiblesPhrase => 'The balance of each beneficiary is not yet available in the app. No top-up is possible here for now.';
+	@override String get soldesIndisponiblesPhrase => 'The payment status of each profile is not yet available in the app. No payment is possible here for now.';
 	@override String get aucunBeneficiaireTitre => 'No beneficiary';
-	@override String get aucunBeneficiairePhrase => 'No student profile in your household has a balance to top up for now.';
+	@override String get aucunBeneficiairePhrase => 'No student profile in your household has a payment to make for now.';
 }
 
 // Path: adulte.famille
@@ -11553,7 +11555,7 @@ class _Traductions$adulte$finances$en extends Traductions$adulte$finances$fr {
 	@override String get mouvementsContexte => 'Your top-ups, monthly fees, discounts and credit notes, from the most recent to the oldest. Nothing is erased: a correction is added as a new movement.';
 	@override String get mouvementsErreurTitre => 'Your movements cannot be loaded';
 	@override String get mouvementsIndisponiblePhrase => 'Your top-ups and monthly fees will appear here once they are in service.';
-	@override String get mouvementsVidePhrase => 'No top-up or monthly fee is recorded yet for your profile. Movements will appear here after the first payment.';
+	@override String get mouvementsVidePhrase => 'No payment or monthly fee is recorded yet for your profile. Movements will appear here after the first payment.';
 }
 
 // Path: formulaire.motif
@@ -12169,7 +12171,7 @@ class _Traductions$argent$transparence$en extends Traductions$argent$transparenc
 	@override String get magasinsTitre => 'Why the app is not on the App Store or Google Play';
 	@override String get magasinsPhrase => 'Those stores take 15 to 30% of every payment. The academy cannot bear these fees without raising its prices. Payment is therefore made on the web.';
 	@override String get taxesTitre => 'Taxes';
-	@override String get taxesPhrase => 'Our prices exclude tax. Your country\'s tax, when due, is added to the payment and goes entirely to the State: it is not part of this breakdown.';
+	@override String get taxesPhrase => 'No tax is added to the payment: the price shown is the price you pay.';
 	@override String get hausseTitre => 'Prices may rise';
 	@override String get haussePhrase => 'Our prices depend on the cost of the services we use and on inflation. If these costs rise, the academy will have to adjust its prices. It will warn you before the next payment, and you may stop if the new price does not suit you.';
 	@override String get montantsTitre => 'The exact amounts';
@@ -19086,7 +19088,7 @@ class _Traductions$admin$candidatures$detail$en extends Traductions$admin$candid
 	@override String get courriels => 'Emails';
 	@override String get pieceEchec => 'The ID document could not be read. Try again.';
 	@override String get pieceSansCompte => 'No account is linked to this application yet: the ID is uploaded after sign-up.';
-	@override String get pieceDirection => 'The ID is checked by the school management: it does not open here.';
+	@override String get pieceDirection => 'The ID is checked by the management: it does not open here.';
 	@override String pieceMotif({required Object etat, required Object motif}) => '${etat}: ${motif}';
 	@override String get ouvrirDossier => 'Open in Files to validate';
 	@override String get responsable => 'Manager';
@@ -22605,7 +22607,7 @@ class _Traductions$classe$observation$motif$en extends Traductions$classe$observ
 
 	// Translations
 	@override String get placeEleve => 'You have your own place in this session: join it with your student profile, not as an observer.';
-	@override String get accesSuspendu => 'Observation is closed: none of the students you accompany has paid access to this session. Top up from the Household, or contact the management.';
+	@override String get accesSuspendu => 'Observation is closed: none of the students you accompany has paid access to this session. Pay from the Household, or contact the management.';
 	@override String get visitesEpuisees => 'You have used your visits for this session.';
 	@override String get tempsEpuise => 'Your observation time is used up for this session.';
 	@override String get seanceNonCommencee => 'Observation opens when the session starts.';
@@ -23776,7 +23778,7 @@ class _Traductions$tc$observation$disponibilite$en extends Traductions$tc$observ
 	@override String get placeEleveTitre => 'Your student place';
 	@override String get placeEleve => 'You have your own place in this session: join it with your student profile, not as an observer.';
 	@override String get accesSuspenduTitre => 'Access suspended for payment';
-	@override String get accesSuspendu => 'Observation is closed: none of the students you accompany has paid access to this session. Top up from the Household, or contact the management.';
+	@override String get accesSuspendu => 'Observation is closed: none of the students you accompany has paid access to this session. Pay from the Household, or contact the management.';
 	@override String get visitesEpuiseesTitre => 'No visit left for this session';
 	@override String get visitesEpuisees => 'You have used your visits. You can observe the next session.';
 	@override String get tempsEpuiseTitre => 'Observation time used up';
@@ -23848,7 +23850,7 @@ class _Traductions$tc$observation$refus$en extends Traductions$tc$observation$re
 
 	// Translations
 	@override String get placeEleve => 'You have your own place in this session: join it with your student profile, not as an observer.';
-	@override String get accesSuspendu => 'Access to this session is suspended for payment: none of the students you accompany has paid access. Top up from the Household, or contact the management.';
+	@override String get accesSuspendu => 'Access to this session is suspended for payment: none of the students you accompany has paid access. Pay from the Household, or contact the management.';
 	@override String get politiqueDesactivee => 'Observation is turned off for this class.';
 	@override String get quotaVisites => 'You have already used your visits for this session.';
 	@override String get tempsEpuise => 'Your observation time is used up for this session.';
@@ -24162,15 +24164,15 @@ class _Traductions$adulte$recharge$resultat$en extends Traductions$adulte$rechar
 	@override String get soldesPhrase => 'The new balances are available for each profile concerned.';
 	@override String get retourSoldes => 'Back to balances';
 	@override String get echecTitre => 'The payment failed';
-	@override String get echecPhrase => 'No balance was credited. Your selection is kept: you can try again or change payment method.';
+	@override String get echecPhrase => 'Nothing was paid. Your selection is kept: you can try again or change payment method.';
 	@override String get echecMotif => 'Reason';
 	@override String get reessayer => 'Try again';
 	@override String get changerMoyen => 'Change payment method';
 	@override String get annuleTitre => 'Payment cancelled';
-	@override String get annulePhrase => 'The payment was cancelled before its confirmation. No balance was credited. You can start again with the same selection.';
-	@override String get perimeTitre => 'Order expired';
-	@override String get perimePhrase => 'The payment deadline for this order has passed. No balance was credited. Start the top-up again to get a new order.';
-	@override String get recommencer => 'Start the top-up again';
+	@override String get annulePhrase => 'The payment was cancelled before its confirmation. Nothing was paid. You can start again with the same selection.';
+	@override String get perimeTitre => 'This payment did not go through';
+	@override String get perimePhrase => 'The payment form stayed open too long without a payment. Nothing was paid. Press "Pay again": a new payment opens with the same selection.';
+	@override String get recommencer => 'Pay again';
 	@override String get actualiser => 'Reload';
 	@override String get horsLigne => 'The status shown may have changed since: reload as soon as reading is possible again.';
 	@override String get videTitre => 'No payment to follow';
@@ -33159,7 +33161,7 @@ class _Traductions$adulte$recharge$source$motifs$en extends Traductions$adulte$r
 
 	// Translations
 	@override String get paiementRefuse => 'The payment was refused by the bank or the card. Nothing was charged.';
-	@override String get montantIncoherent => 'The amount received does not match the top-up. Nothing was credited: the management checks with the provider.';
+	@override String get montantIncoherent => 'The amount received does not match the amount requested. Nothing was recorded: the management checks with the provider.';
 	@override String get sessionExpiree => 'The payment page expired before payment. Nothing was charged.';
 }
 
@@ -38894,9 +38896,9 @@ extension on TraductionsEn {
 			'foyer.ajout.incertaine.reessayer' => 'Try again anyway',
 			'foyer.ajout.horsLigne' => 'The profile can be created when the connection is back.',
 			'foyer.finances.titre' => 'Balances and payments',
-			'foyer.finances.rechargerPlusieurs' => 'Top up several profiles',
-			'foyer.finances.rechargerPour' => ({required Object prenom}) => 'Top up ${prenom}',
-			'foyer.finances.recharger' => 'Top up',
+			'foyer.finances.rechargerPlusieurs' => 'Pay for several profiles',
+			'foyer.finances.rechargerPour' => ({required Object prenom}) => 'Pay for ${prenom}',
+			'foyer.finances.recharger' => 'Pay',
 			'foyer.finances.voirDetail' => 'See the details',
 			'foyer.finances.voirDetailSemantique' => ({required Object dePrenom}) => 'See the details of ${dePrenom}\'s finances',
 			'foyer.finances.noteSoldes' => 'Each child has an individual balance and funded period. Access is tied to the funded period, not simply to the balance.',
@@ -41010,7 +41012,7 @@ extension on TraductionsEn {
 			'admin.candidatures.detail.courriels' => 'Emails',
 			'admin.candidatures.detail.pieceEchec' => 'The ID document could not be read. Try again.',
 			'admin.candidatures.detail.pieceSansCompte' => 'No account is linked to this application yet: the ID is uploaded after sign-up.',
-			'admin.candidatures.detail.pieceDirection' => 'The ID is checked by the school management: it does not open here.',
+			'admin.candidatures.detail.pieceDirection' => 'The ID is checked by the management: it does not open here.',
 			'admin.candidatures.detail.pieceMotif' => ({required Object etat, required Object motif}) => '${etat}: ${motif}',
 			'admin.candidatures.detail.ouvrirDossier' => 'Open in Files to validate',
 			'admin.candidatures.detail.responsable' => 'Manager',
@@ -46053,7 +46055,7 @@ extension on TraductionsEn {
 			'classe.observation.minutesSecondes' => ({required Object minutes, required Object secondes}) => '${minutes} min ${secondes} s',
 			'classe.observation.secondes' => ({required Object secondes}) => '${secondes} s',
 			'classe.observation.motif.placeEleve' => 'You have your own place in this session: join it with your student profile, not as an observer.',
-			'classe.observation.motif.accesSuspendu' => 'Observation is closed: none of the students you accompany has paid access to this session. Top up from the Household, or contact the management.',
+			'classe.observation.motif.accesSuspendu' => 'Observation is closed: none of the students you accompany has paid access to this session. Pay from the Household, or contact the management.',
 			'classe.observation.motif.visitesEpuisees' => 'You have used your visits for this session.',
 			'classe.observation.motif.tempsEpuise' => 'Your observation time is used up for this session.',
 			'classe.observation.motif.seanceNonCommencee' => 'Observation opens when the session starts.',
@@ -47510,7 +47512,7 @@ extension on TraductionsEn {
 			'tc.observation.disponibilite.placeEleveTitre' => 'Your student place',
 			'tc.observation.disponibilite.placeEleve' => 'You have your own place in this session: join it with your student profile, not as an observer.',
 			'tc.observation.disponibilite.accesSuspenduTitre' => 'Access suspended for payment',
-			'tc.observation.disponibilite.accesSuspendu' => 'Observation is closed: none of the students you accompany has paid access to this session. Top up from the Household, or contact the management.',
+			'tc.observation.disponibilite.accesSuspendu' => 'Observation is closed: none of the students you accompany has paid access to this session. Pay from the Household, or contact the management.',
 			'tc.observation.disponibilite.visitesEpuiseesTitre' => 'No visit left for this session',
 			'tc.observation.disponibilite.visitesEpuisees' => 'You have used your visits. You can observe the next session.',
 			'tc.observation.disponibilite.tempsEpuiseTitre' => 'Observation time used up',
@@ -47549,7 +47551,7 @@ extension on TraductionsEn {
 			'tc.observation.duree.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} minute', other: '${n} minutes', ), 
 			'tc.observation.duree.minutesSecondes' => ({required Object m, required Object s}) => '${m} min ${s} s',
 			'tc.observation.refus.placeEleve' => 'You have your own place in this session: join it with your student profile, not as an observer.',
-			'tc.observation.refus.accesSuspendu' => 'Access to this session is suspended for payment: none of the students you accompany has paid access. Top up from the Household, or contact the management.',
+			'tc.observation.refus.accesSuspendu' => 'Access to this session is suspended for payment: none of the students you accompany has paid access. Pay from the Household, or contact the management.',
 			'tc.observation.refus.politiqueDesactivee' => 'Observation is turned off for this class.',
 			'tc.observation.refus.quotaVisites' => 'You have already used your visits for this session.',
 			'tc.observation.refus.tempsEpuise' => 'Your observation time is used up for this session.',
@@ -47740,13 +47742,13 @@ extension on TraductionsEn {
 			'adulte.monEspace.paiements' => 'Payments',
 			'adulte.coranDemo.titre' => 'Available after sign-in',
 			'adulte.coranDemo.phrase' => 'This is not a fault: the demo does not contain the Quran text. After you sign in to your student space, it opens here.',
-			'adulte.recharge.titre' => 'Top-up',
+			'adulte.recharge.titre' => 'Payment',
 			'adulte.recharge.phrase' => 'Choose the profiles and the amounts.',
-			'adulte.recharge.verifier' => 'Check the top-up',
+			'adulte.recharge.verifier' => 'Check the payment',
 			'adulte.recharge.raisonAucun' => 'Select at least one profile to continue.',
-			'adulte.recharge.sansDonnees' => 'The beneficiaries to top up could not be loaded',
-			'adulte.recharge.indisponibleTitre' => 'Top-up not available yet',
-			'adulte.recharge.indisponiblePhrase' => 'Top-up is not yet available in the app. No payment is possible here for now.',
+			'adulte.recharge.sansDonnees' => 'The profiles to pay for could not be loaded',
+			'adulte.recharge.indisponibleTitre' => 'Payment not available yet',
+			'adulte.recharge.indisponiblePhrase' => 'Payment is not yet available in the app. No payment is possible here for now.',
 			'adulte.recharge.verificationEchecTitre' => 'The check did not complete.',
 			'adulte.recharge.verificationEchecPhrase' => 'Your choices are kept. You can try again.',
 			'adulte.recharge.recapitulatif' => 'Summary by profile',
@@ -47817,8 +47819,8 @@ extension on TraductionsEn {
 			'adulte.recharge.explication.moisCouverts' => 'Months covered',
 			'adulte.recharge.revenirPaiements' => 'Back to the household payments',
 			'adulte.recharge.phraseUnique' => 'Tick the profile, then choose the amount.',
-			'adulte.recharge.profils' => 'Profiles to top up',
-			'adulte.recharge.profilUnique' => 'Profile to top up',
+			'adulte.recharge.profils' => 'Profiles to pay for',
+			'adulte.recharge.profilUnique' => 'Profile to pay for',
 			'adulte.recharge.soldeActuel' => ({required Object montant}) => 'Current balance: ${montant}',
 			'adulte.recharge.montantSuggere' => ({required Object montant}) => 'Suggested amount: ${montant}',
 			'adulte.recharge.montantPour' => ({required Object prenom}) => 'Amount for ${prenom}',
@@ -47835,8 +47837,8 @@ extension on TraductionsEn {
 			'adulte.recharge.pourquoiPayer' => 'We receive a lot of fake accounts, spam and scams. We cannot hire a teacher for an account that came out of curiosity. Paying before the first lesson shows us that you are serious.',
 			'adulte.recharge.annulerDansDelai' => ({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(jours, one: 'You can cancel within ${jours} day of your first payment: we refund what was not attended.', other: 'You can cancel within ${jours} days of your first payment: we refund what was not attended.', ), 
 			'adulte.recharge.annulerSansDuree' => 'You can cancel in the days that follow your first payment: we refund what was not attended. The length is that of the pricing policy in force (Prices page).',
-			'adulte.recharge.prixEtTaxes' => 'Prices are in US dollars, excluding tax; your bank converts if needed. Any tax for your country is calculated when you pay, and you see it before you confirm.',
-			'adulte.recharge.ajouter' => ({required Object prenom}) => 'Add ${prenom} to the top-up',
+			'adulte.recharge.prixEtTaxes' => 'Prices are in US dollars; your bank converts if needed. No tax is added: the amount shown is the amount paid.',
+			'adulte.recharge.ajouter' => ({required Object prenom}) => 'Add ${prenom} to the payment',
 			'adulte.recharge.regularisationDe' => ({required Object prenom, required Object message}) => '${prenom}: ${message}',
 			'adulte.recharge.commandeRendue' => 'The payment has been sent. Do not pay a second time: follow its status.',
 			'adulte.recharge.suivrePaiement' => 'Follow the payment',
@@ -47866,15 +47868,15 @@ extension on TraductionsEn {
 			'adulte.recharge.resultat.soldesPhrase' => 'The new balances are available for each profile concerned.',
 			'adulte.recharge.resultat.retourSoldes' => 'Back to balances',
 			'adulte.recharge.resultat.echecTitre' => 'The payment failed',
-			'adulte.recharge.resultat.echecPhrase' => 'No balance was credited. Your selection is kept: you can try again or change payment method.',
+			'adulte.recharge.resultat.echecPhrase' => 'Nothing was paid. Your selection is kept: you can try again or change payment method.',
 			'adulte.recharge.resultat.echecMotif' => 'Reason',
 			'adulte.recharge.resultat.reessayer' => 'Try again',
 			'adulte.recharge.resultat.changerMoyen' => 'Change payment method',
 			'adulte.recharge.resultat.annuleTitre' => 'Payment cancelled',
-			'adulte.recharge.resultat.annulePhrase' => 'The payment was cancelled before its confirmation. No balance was credited. You can start again with the same selection.',
-			'adulte.recharge.resultat.perimeTitre' => 'Order expired',
-			'adulte.recharge.resultat.perimePhrase' => 'The payment deadline for this order has passed. No balance was credited. Start the top-up again to get a new order.',
-			'adulte.recharge.resultat.recommencer' => 'Start the top-up again',
+			'adulte.recharge.resultat.annulePhrase' => 'The payment was cancelled before its confirmation. Nothing was paid. You can start again with the same selection.',
+			'adulte.recharge.resultat.perimeTitre' => 'This payment did not go through',
+			'adulte.recharge.resultat.perimePhrase' => 'The payment form stayed open too long without a payment. Nothing was paid. Press "Pay again": a new payment opens with the same selection.',
+			'adulte.recharge.resultat.recommencer' => 'Pay again',
 			'adulte.recharge.resultat.actualiser' => 'Reload',
 			'adulte.recharge.resultat.horsLigne' => 'The status shown may have changed since: reload as soon as reading is possible again.',
 			'adulte.recharge.resultat.videTitre' => 'No payment to follow',
@@ -47885,19 +47887,19 @@ extension on TraductionsEn {
 			'adulte.recharge.resultat.lectureEchecPhrase' => 'The payment is not cancelled for that. Do not pay a second time: try loading again.',
 			'adulte.recharge.source.avantPaiement' => 'Waiting for payment',
 			'adulte.recharge.source.motifs.paiementRefuse' => 'The payment was refused by the bank or the card. Nothing was charged.',
-			'adulte.recharge.source.motifs.montantIncoherent' => 'The amount received does not match the top-up. Nothing was credited: the management checks with the provider.',
+			'adulte.recharge.source.motifs.montantIncoherent' => 'The amount received does not match the amount requested. Nothing was recorded: the management checks with the provider.',
 			'adulte.recharge.source.motifs.sessionExpiree' => 'The payment page expired before payment. Nothing was charged.',
 			'adulte.paiements.beneficiaires' => 'Beneficiaries',
-			'adulte.paiements.recharger' => 'Top up',
+			'adulte.paiements.recharger' => 'Pay',
 			'adulte.paiements.recapitulatif' => ({required Object valeur}) => 'Household summary: ${valeur}. Each balance stays that of its beneficiary.',
 			'adulte.paiements.bientotEpuise' => 'Almost used up',
 			'adulte.paiements.inactif' => 'Inactive',
 			'adulte.paiements.historique' => 'Payment history',
 			'adulte.paiements.soldesSansDonnees' => 'The balances of your household could not be loaded',
 			'adulte.paiements.soldesIndisponiblesTitre' => 'Balances cannot be viewed yet',
-			'adulte.paiements.soldesIndisponiblesPhrase' => 'The balance of each beneficiary is not yet available in the app. No top-up is possible here for now.',
+			'adulte.paiements.soldesIndisponiblesPhrase' => 'The payment status of each profile is not yet available in the app. No payment is possible here for now.',
 			'adulte.paiements.aucunBeneficiaireTitre' => 'No beneficiary',
-			'adulte.paiements.aucunBeneficiairePhrase' => 'No student profile in your household has a balance to top up for now.',
+			'adulte.paiements.aucunBeneficiairePhrase' => 'No student profile in your household has a payment to make for now.',
 			'adulte.famille.ajouter' => 'Add my family',
 			'adulte.famille.ajouterLegende' => 'Register your children and invite a spouse to join your family plan.',
 			'adulte.famille.ajouterPhrase' => 'You can add your children and invite a spouse to join your family plan. Your student space stays unchanged.',
@@ -48162,7 +48164,7 @@ extension on TraductionsEn {
 			'adulte.finances.mouvementsContexte' => 'Your top-ups, monthly fees, discounts and credit notes, from the most recent to the oldest. Nothing is erased: a correction is added as a new movement.',
 			'adulte.finances.mouvementsErreurTitre' => 'Your movements cannot be loaded',
 			'adulte.finances.mouvementsIndisponiblePhrase' => 'Your top-ups and monthly fees will appear here once they are in service.',
-			'adulte.finances.mouvementsVidePhrase' => 'No top-up or monthly fee is recorded yet for your profile. Movements will appear here after the first payment.',
+			'adulte.finances.mouvementsVidePhrase' => 'No payment or monthly fee is recorded yet for your profile. Movements will appear here after the first payment.',
 			'formulaire.courrielPropose' => ({required Object adresse}) => 'Did you mean ${adresse}?',
 			'formulaire.motif.manque' => 'The reason is missing: choose one from the list, or tap "Other" and write it.',
 			'formulaire.motif.autreVide' => 'You chose "Other": write the reason in a few words.',
@@ -48505,7 +48507,7 @@ extension on TraductionsEn {
 			'argent.transparence.magasinsTitre' => 'Why the app is not on the App Store or Google Play',
 			'argent.transparence.magasinsPhrase' => 'Those stores take 15 to 30% of every payment. The academy cannot bear these fees without raising its prices. Payment is therefore made on the web.',
 			'argent.transparence.taxesTitre' => 'Taxes',
-			'argent.transparence.taxesPhrase' => 'Our prices exclude tax. Your country\'s tax, when due, is added to the payment and goes entirely to the State: it is not part of this breakdown.',
+			'argent.transparence.taxesPhrase' => 'No tax is added to the payment: the price shown is the price you pay.',
 			'argent.transparence.hausseTitre' => 'Prices may rise',
 			'argent.transparence.haussePhrase' => 'Our prices depend on the cost of the services we use and on inflation. If these costs rise, the academy will have to adjust its prices. It will warn you before the next payment, and you may stop if the new price does not suit you.',
 			'argent.transparence.montantsTitre' => 'The exact amounts',
@@ -51450,6 +51452,8 @@ extension on TraductionsEn {
 			'payUx.ouCarte' => 'Or pay by card',
 			'payUx.enCours' => 'Payment in progress',
 			'payUx.refus' => 'The payment did not go through: some card information is probably incomplete or refused. Check it, then press "Pay" again. Nothing was paid.',
+			'payUx.total' => 'Total to pay',
+			'payUx.envoiImpossible' => 'The payment could not be sent. Nothing was paid. Press "Pay" again; if it keeps happening, reload the page or write to the management.',
 			'cahierC1.onReprendPage' => ({required Object page}) => 'We pick up again at page ${page}',
 			'cahierC3.arretPage' => ({required Object page}) => 'The class stopped at page ${page} of the Mushaf.',
 			'cahierC3.arretAide' => 'This is the last page shown in the room. If it is right, confirm; otherwise, correct it.',
@@ -51936,10 +51940,10 @@ extension on TraductionsEn {
 			'suiviPedagogique.depuis' => 'In this stage since',
 			'suiviPedagogique.dateJour' => ({required Object mois, required Object numero, required Object annee}) => '${mois} ${numero}, ${annee}',
 			'suiviPedagogique.dureePrevue' => 'Stage length',
-			'suiviPedagogique.chemin' => ({required Object niveau}) => '${niveau}, step by step',
-			'suiviPedagogique.dureesEtape' => ({required Object prevue, required Object limite}) => '${prevue} weeks planned, ${limite} at most',
 			_ => null,
 		} ?? switch (path) {
+			'suiviPedagogique.chemin' => ({required Object niveau}) => '${niveau}, step by step',
+			'suiviPedagogique.dureesEtape' => ({required Object prevue, required Object limite}) => '${prevue} weeks planned, ${limite} at most',
 			'suiviPedagogique.horizonNiveau' => ({required Object niveau}) => '${niveau}: ends at the latest on',
 			'suiviPedagogique.attenteEntretien' => 'Your stage will be set after the reading interview with the management.',
 			'suiviPedagogique.attenteEntretienTu' => 'Your stage will be set after the reading interview with the management.',
@@ -52450,10 +52454,10 @@ extension on TraductionsEn {
 			'onboarding.niveau.il.memo' => 'He has already memorised a part',
 			'onboarding.niveau.elle.debut' => 'She is starting with the letters',
 			'onboarding.niveau.elle.aide' => 'She recognises the letters',
-			'onboarding.niveau.elle.lente' => 'She reads slowly',
-			'onboarding.niveau.elle.courante' => 'She already reads the Quran',
 			_ => null,
 		} ?? switch (path) {
+			'onboarding.niveau.elle.lente' => 'She reads slowly',
+			'onboarding.niveau.elle.courante' => 'She already reads the Quran',
 			'onboarding.niveau.elle.memo' => 'She has already memorised a part',
 			'onboarding.niveau.desc.debut' => 'The Arabic letters are still to discover',
 			'onboarding.niveau.desc.aide' => 'But reading needs help',
@@ -52964,10 +52968,10 @@ extension on TraductionsEn {
 			'ge.equipe.collaborateur.capacites.sourceDefaut' => 'Default value',
 			'ge.equipe.collaborateur.capacites.sourceDonnee' => ({required Object par, required Object date}) => 'Given by ${par}, on ${date}',
 			'ge.equipe.collaborateur.capacites.sourceRetiree' => ({required Object par, required Object date}) => 'Taken away by ${par}, on ${date}',
-			'ge.equipe.collaborateur.capacites.sourceDonneeSansDate' => 'Given by the direction',
-			'ge.equipe.collaborateur.capacites.sourceRetireeSansDate' => 'Taken away by the direction',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.collaborateur.capacites.sourceDonneeSansDate' => 'Given by the direction',
+			'ge.equipe.collaborateur.capacites.sourceRetireeSansDate' => 'Taken away by the direction',
 			'ge.equipe.collaborateur.capacites.bientot' => 'Soon',
 			'ge.equipe.collaborateur.capacites.bientotAide' => 'Planned, not open yet: it opens nothing today.',
 			'ge.equipe.collaborateur.capacites.reservee' => 'Reserved to the super administrator',
@@ -53478,10 +53482,10 @@ extension on TraductionsEn {
 			'ge.classes.reglages.photoEteinte' => 'Off: a child can be placed even without a photo in their file.',
 			'ge.classes.reglages.etatActif' => 'On',
 			'ge.classes.reglages.etatEteint' => 'Off',
-			'ge.classes.reglages.activerTitre' => 'Turn this setting on',
-			'ge.classes.reglages.eteindreTitre' => 'Turn this setting off',
 			_ => null,
 		} ?? switch (path) {
+			'ge.classes.reglages.activerTitre' => 'Turn this setting on',
+			'ge.classes.reglages.eteindreTitre' => 'Turn this setting off',
 			'ge.classes.reglages.envoyerActiver' => 'Turn the setting on',
 			'ge.classes.reglages.envoyerEteindre' => 'Turn the setting off',
 			'ge.classes.reglages.erreur' => 'The class settings could not be read. Try again in a moment.',
@@ -53992,10 +53996,10 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.raisons.enseignantDifferentDeLaFratrie' => 'Different teacher from the siblings\'',
 			'ge.eleves.dossier.raisons.memeEnseignantQueLaFratrie' => 'Same teacher as the siblings',
 			'ge.eleves.dossier.raisons.publicDifferent' => 'Children and adults are not mixed',
-			'ge.eleves.dossier.raisons.genreIncompatible' => 'Class reserved for the other gender',
-			'ge.eleves.dossier.raisons.genreClasseARegler' => 'The class gender is not set yet',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.dossier.raisons.genreIncompatible' => 'Class reserved for the other gender',
+			'ge.eleves.dossier.raisons.genreClasseARegler' => 'The class gender is not set yet',
 			'ge.eleves.dossier.raisons.mixiteEnfantsFermee' => 'Mixed class of children: the setting is off',
 			'ge.eleves.dossier.raisons.mixiteEnfantsTranche' => 'Mixed class of children: ages 6 to 13 only',
 			'ge.eleves.dossier.raisons.classePleine' => 'Class full',
@@ -54506,10 +54510,10 @@ extension on TraductionsEn {
 			'cy.droit' => 'Your account is not allowed to see slot requests. Ask the administration for this right.',
 			'cy.suite' => 'See the next requests',
 			'cy.suiteCreneaux' => 'See the next slots',
-			'cy.suiteErreur' => 'The next page is not loaded: the server did not answer. Try again.',
-			'cy.aParis' => ({required Object creneau}) => '${creneau} in Paris',
 			_ => null,
 		} ?? switch (path) {
+			'cy.suiteErreur' => 'The next page is not loaded: the server did not answer. Try again.',
+			'cy.aParis' => ({required Object creneau}) => '${creneau} in Paris',
 			'cy.chezFamille' => ({required Object creneau}) => '${creneau} for the family',
 			'cy.jourHeure' => ({required Object jours, required Object heure}) => '${jours} at ${heure}',
 			'cy.creneau.public' => 'Audience',
@@ -55020,10 +55024,10 @@ extension on TraductionsEn {
 			'pointSeance.tireAide' => ({required Object prenom}) => 'Listen to ${prenom} on a passage already studied, outside today\'s lesson, then tap “Acquired” or “Needs reinforcing”.',
 			'pointSeance.reponseDe' => ({required Object prenom}) => 'Answer for ${prenom}',
 			'pointSeance.aSuivi' => 'Followed',
-			'pointSeance.aRenforcer' => 'Needs reinforcing',
-			'pointSeance.acquis' => 'Acquired',
 			_ => null,
 		} ?? switch (path) {
+			'pointSeance.aRenforcer' => 'Needs reinforcing',
+			'pointSeance.acquis' => 'Acquired',
 			'pointSeance.pasEcoute' => 'No time to listen',
 			'pointSeance.presentsTitre' => 'Students present',
 			'pointSeance.horsPoint' => ({required Object noms}) => 'Not in the check: ${noms}.',

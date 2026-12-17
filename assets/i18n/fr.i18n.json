@@ -2333,9 +2333,9 @@
     },
     "finances": {
       "titre": "Soldes et paiements",
-      "rechargerPlusieurs": "Recharger plusieurs profils",
-      "rechargerPour": "Recharger {prenom}",
-      "recharger": "Recharger",
+      "rechargerPlusieurs": "Payer pour plusieurs profils",
+      "rechargerPour": "Payer pour {prenom}",
+      "recharger": "Payer",
       "voirDetail": "Voir le détail",
       "voirDetailSemantique": "Voir le détail des finances {dePrenom}",
       "noteSoldes": "Chaque enfant a un solde et une période financée individuels. Les accès sont liés à la période financée, pas simplement au solde.",
@@ -11060,7 +11060,7 @@
       "secondes": "{secondes} s",
       "motif": {
         "placeEleve": "Vous avez votre propre place dans cette séance\u00a0: rejoignez-la avec votre profil d'élève, pas en observation.",
-        "accesSuspendu": "L'observation est fermée\u00a0: aucun élève que vous accompagnez n'a un accès payé à cette séance. Rechargez depuis le Foyer, ou contactez la direction.",
+        "accesSuspendu": "L'observation est fermée\u00a0: aucun élève que vous accompagnez n'a un accès payé à cette séance. Payez depuis le Foyer, ou contactez la direction.",
         "visitesEpuisees": "Vous avez utilisé vos visites pour cette séance.",
         "tempsEpuise": "Votre temps d'observation est épuisé pour cette séance.",
         "seanceNonCommencee": "L'observation ouvre quand la séance commence.",
@@ -12798,7 +12798,7 @@
         "placeEleveTitre": "Votre place d'élève",
         "placeEleve": "Vous avez votre propre place dans cette séance\u00a0: rejoignez-la avec votre profil d'élève, pas en observation.",
         "accesSuspenduTitre": "Accès suspendu pour paiement",
-        "accesSuspendu": "L'observation est fermée\u00a0: aucun élève que vous accompagnez n'a un accès payé à cette séance. Rechargez depuis le Foyer, ou contactez la direction.",
+        "accesSuspendu": "L'observation est fermée\u00a0: aucun élève que vous accompagnez n'a un accès payé à cette séance. Payez depuis le Foyer, ou contactez la direction.",
         "visitesEpuiseesTitre": "Aucune visite restante pour cette séance",
         "visitesEpuisees": "Vous avez utilisé vos visites. Vous pourrez observer la prochaine séance.",
         "tempsEpuiseTitre": "Temps d'observation écoulé",
@@ -12849,7 +12849,7 @@
       },
       "refus": {
         "placeEleve": "Vous avez votre propre place dans cette séance\u00a0: rejoignez-la avec votre profil d'élève, pas en observation.",
-        "accesSuspendu": "L'accès à cette séance est suspendu pour paiement\u00a0: aucun élève que vous accompagnez n'a un accès payé. Rechargez depuis le Foyer, ou contactez la direction.",
+        "accesSuspendu": "L'accès à cette séance est suspendu pour paiement\u00a0: aucun élève que vous accompagnez n'a un accès payé. Payez depuis le Foyer, ou contactez la direction.",
         "politiqueDesactivee": "L'observation est désactivée pour cette classe.",
         "quotaVisites": "Vous avez déjà utilisé vos visites pour cette séance.",
         "tempsEpuise": "Votre temps d'observation est épuisé pour cette séance.",
@@ -13109,13 +13109,13 @@
       "phrase": "Ce n'est pas une panne\u00a0: la démonstration ne contient pas le texte du Coran. Après connexion à votre espace élève, il s'ouvre ici."
     },
     "recharge": {
-      "titre": "Recharge",
+      "titre": "Paiement",
       "phrase": "Choisissez les profils et les montants.",
-      "verifier": "Vérifier la recharge",
+      "verifier": "Vérifier le paiement",
       "raisonAucun": "Sélectionnez au moins un profil pour continuer.",
-      "sansDonnees": "Les bénéficiaires à recharger n'ont pas pu être chargés",
-      "indisponibleTitre": "Recharge pas encore disponible",
-      "indisponiblePhrase": "La recharge n'est pas encore disponible dans l'application. Aucun paiement n'est possible ici pour l'instant.",
+      "sansDonnees": "Les profils à payer n'ont pas pu être chargés",
+      "indisponibleTitre": "Paiement pas encore disponible",
+      "indisponiblePhrase": "Le paiement n'est pas encore disponible dans l'application. Aucun paiement n'est possible ici pour l'instant.",
       "verificationEchecTitre": "La vérification n'a pas abouti.",
       "verificationEchecPhrase": "Vos choix sont conservés. Vous pouvez réessayer.",
       "recapitulatif": "Récapitulatif par profil",
@@ -13223,8 +13223,8 @@
       },
       "revenirPaiements": "Revenir aux paiements du foyer",
       "phraseUnique": "Cochez le profil, puis choisissez le montant.",
-      "profils": "Profils à recharger",
-      "profilUnique": "Profil à recharger",
+      "profils": "Profils à payer",
+      "profilUnique": "Profil à payer",
       "soldeActuel": "Solde actuel\u00a0: {montant}",
       "montantSuggere": "Montant suggéré\u00a0: {montant}",
       "montantPour": "Montant pour {prenom}",
@@ -13242,8 +13242,8 @@
         "other": "Vous pouvez annuler dans les {jours}\u00a0jours qui suivent votre premier paiement\u00a0: nous remboursons ce qui n'a pas été suivi."
       },
       "annulerSansDuree": "Vous pouvez annuler dans les jours qui suivent votre premier paiement\u00a0: nous remboursons ce qui n'a pas été suivi. La durée est celle de la politique tarifaire en vigueur (page Tarifs).",
-      "prixEtTaxes": "Les prix sont en dollars américains, hors taxes\u00a0; votre banque convertit si besoin. La taxe de votre pays, s'il y en a une, est calculée au moment de payer et vous la voyez avant de confirmer.",
-      "ajouter": "Ajouter {prenom} à la recharge",
+      "prixEtTaxes": "Les prix sont en dollars américains\u00a0; votre banque convertit si besoin. Aucune taxe n'est ajoutée\u00a0: le montant affiché est le montant payé.",
+      "ajouter": "Ajouter {prenom} au paiement",
       "regularisationDe": "{prenom}\u00a0: {message}",
       "commandeRendue": "Le paiement est envoyé. Ne payez pas une seconde fois\u00a0: suivez son état.",
       "suivrePaiement": "Suivre le paiement",
@@ -13274,15 +13274,15 @@
         "soldesPhrase": "Les nouveaux soldes sont disponibles pour chaque profil concerné.",
         "retourSoldes": "Retour aux soldes",
         "echecTitre": "Le paiement a échoué",
-        "echecPhrase": "Aucun solde n'a été crédité. Votre sélection est conservée\u00a0: vous pouvez réessayer ou changer de moyen de paiement.",
+        "echecPhrase": "Rien n'a été payé. Votre sélection est conservée\u00a0: vous pouvez réessayer ou changer de moyen de paiement.",
         "echecMotif": "Motif",
         "reessayer": "Réessayer",
         "changerMoyen": "Changer de moyen de paiement",
         "annuleTitre": "Paiement annulé",
-        "annulePhrase": "Le paiement a été annulé avant sa confirmation. Aucun solde n'a été crédité. Vous pouvez recommencer avec la même sélection.",
-        "perimeTitre": "Commande expirée",
-        "perimePhrase": "Le délai de paiement de cette commande est dépassé. Aucun solde n'a été crédité. Recommencez la recharge pour obtenir une nouvelle commande.",
-        "recommencer": "Recommencer la recharge",
+        "annulePhrase": "Le paiement a été annulé avant sa confirmation. Rien n'a été payé. Vous pouvez recommencer avec la même sélection.",
+        "perimeTitre": "Ce paiement n'a pas abouti",
+        "perimePhrase": "Le formulaire de paiement est resté ouvert trop longtemps sans paiement. Rien n'a été payé. Pressez «\u00a0Payer de nouveau\u00a0»\u00a0: un paiement neuf s'ouvre avec la même sélection.",
+        "recommencer": "Payer de nouveau",
         "actualiser": "Actualiser",
         "horsLigne": "L'état affiché peut avoir changé depuis\u00a0: actualisez dès que la lecture est de nouveau possible.",
         "videTitre": "Aucun paiement à suivre",
@@ -13296,23 +13296,23 @@
         "avantPaiement": "En attente du paiement",
         "motifs": {
           "paiementRefuse": "Le paiement a été refusé par la banque ou la carte. Rien n'a été prélevé.",
-          "montantIncoherent": "Le montant reçu ne correspond pas à la recharge. Rien n'a été crédité\u00a0: la direction vérifie avec le prestataire.",
+          "montantIncoherent": "Le montant reçu ne correspond pas au montant demandé. Rien n'a été enregistré\u00a0: la direction vérifie avec le prestataire.",
           "sessionExpiree": "La page de paiement a expiré avant le paiement. Rien n'a été prélevé."
         }
       }
     },
     "paiements": {
       "beneficiaires": "Bénéficiaires",
-      "recharger": "Recharger",
+      "recharger": "Payer",
       "recapitulatif": "Récapitulatif du foyer\u00a0: {valeur}. Chaque solde reste celui de son bénéficiaire.",
       "bientotEpuise": "Bientôt épuisé",
       "inactif": "Inactif",
       "historique": "Historique des paiements",
       "soldesSansDonnees": "Les soldes de votre foyer n'ont pas pu être chargés",
       "soldesIndisponiblesTitre": "Soldes pas encore consultables",
-      "soldesIndisponiblesPhrase": "Le solde de chaque bénéficiaire n'est pas encore disponible dans l'application. Aucune recharge n'est possible ici pour l'instant.",
+      "soldesIndisponiblesPhrase": "L'état des paiements de chaque profil n'est pas encore disponible dans l'application. Aucun paiement n'est possible ici pour l'instant.",
       "aucunBeneficiaireTitre": "Aucun bénéficiaire",
-      "aucunBeneficiairePhrase": "Aucun profil élève de votre foyer n'a de solde à recharger pour l'instant."
+      "aucunBeneficiairePhrase": "Aucun profil élève de votre foyer n'a de paiement à faire pour l'instant."
     },
     "famille": {
       "ajouter": "Ajouter ma famille",
@@ -13609,7 +13609,7 @@
       "mouvementsContexte": "Vos recharges, mensualités, remises et avoirs, du plus récent au plus ancien. Rien ne s'efface\u00a0: une correction s'ajoute comme un nouveau mouvement.",
       "mouvementsErreurTitre": "Vos mouvements ne peuvent pas être lus",
       "mouvementsIndisponiblePhrase": "Vos recharges et vos mensualités s'afficheront ici dès leur mise en service.",
-      "mouvementsVidePhrase": "Aucune recharge ni aucune mensualité n'est encore enregistrée pour votre profil. Les mouvements apparaîtront ici après le premier paiement."
+      "mouvementsVidePhrase": "Aucun paiement ni aucune mensualité n'est encore enregistré pour votre profil. Les mouvements apparaîtront ici après le premier paiement."
     }
   },
   "formulaire": {
@@ -14071,7 +14071,7 @@
       "magasinsTitre": "Pourquoi l'application n'est pas sur l'App Store ni sur Google Play",
       "magasinsPhrase": "Ces magasins prennent de 15 à 30\u00a0% de chaque paiement. L'académie ne peut pas supporter ces frais sans augmenter ses prix. Le paiement se fait donc sur le web.",
       "taxesTitre": "Les taxes",
-      "taxesPhrase": "Nos prix sont hors taxes. La taxe de votre pays, quand elle est due, s'ajoute au paiement et revient entièrement à l'État\u00a0: elle ne figure pas dans cette répartition.",
+      "taxesPhrase": "Aucune taxe n'est ajoutée au paiement\u00a0: le prix affiché est le prix que vous payez.",
       "hausseTitre": "Les prix peuvent augmenter",
       "haussePhrase": "Nos prix dépendent du coût des services que nous utilisons et de l'inflation. Si ces coûts augmentent, l'académie devra ajuster ses prix. Elle vous préviendra avant le paiement suivant, et vous pourrez arrêter si le nouveau prix ne vous convient pas.",
       "montantsTitre": "Les montants exacts",
@@ -17755,7 +17755,9 @@
     "payer": "Payer",
     "ouCarte": "Ou payez par carte",
     "enCours": "Paiement en cours",
-    "refus": "Le paiement n'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ». Rien n'a été payé."
+    "refus": "Le paiement n'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ». Rien n'a été payé.",
+    "total": "Total à payer",
+    "envoiImpossible": "Le paiement n'a pas pu être envoyé. Rien n'a été payé. Pressez de nouveau «\u00a0Payer\u00a0»\u00a0; si cela se répète, rechargez la page ou écrivez à la direction."
   },
   "cahierC1": {
     "onReprendPage": "On reprend page\u00a0{page}"
