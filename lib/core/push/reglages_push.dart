@@ -52,13 +52,18 @@ Future<EtatReglagesPush> lireReglagesPush(
 
 /// Le geste « Recevoir les notifications sur cet appareil » : l'autorisation
 /// d'abord (premier appel, dans le geste), puis l'inscription sur le serveur.
+/// [renouveler] : un abonnement neuf remplace celui de l'appareil (H3).
 /// Leve [ActivationRefusee] si le navigateur refuse.
 Future<void> activerPush(
   NavigateurPush navigateur,
   PortPush port,
-  String clePublique,
-) async {
-  final AbonnementNavigateur abonnement = await navigateur.activer(clePublique);
+  String clePublique, {
+  bool renouveler = false,
+}) async {
+  final AbonnementNavigateur abonnement = await navigateur.activer(
+    clePublique,
+    renouveler: renouveler,
+  );
   await port.inscrire(abonnement, appareil: navigateur.appareil);
 }
 

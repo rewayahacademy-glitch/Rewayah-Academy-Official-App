@@ -86,7 +86,8 @@ Future<void> _poser(
   }
 }
 
-({double hauteur, Color? fond, Color? encre}) _mesure(WidgetTester tester) {
+({double hauteur, double haut, double ligne, Color? fond, Color? encre})
+_mesure(WidgetTester tester) {
   final Finder capsule = find.byKey(ChronoVivant.cleCapsule);
   final BoxDecoration? deco =
       tester.widget<AnimatedContainer>(capsule).decoration as BoxDecoration?;
@@ -96,6 +97,9 @@ Future<void> _poser(
   );
   return (
     hauteur: tester.getRect(capsule).height,
+    haut: tester.getRect(capsule).top,
+    // Le bas du texte (meme style des deux cotes : meme ligne de base).
+    ligne: tester.getRect(texte.last).bottom,
     fond: deco?.color,
     encre: tester.widget<Text>(texte.last).style?.color,
   );
@@ -138,6 +142,9 @@ void main() {
           await capturer(tester, 'chrono-apres-$nom');
         }
         expect(avant.hauteur, apres.hauteur);
+        // SALLE-UX-SUITE-1216 : aucun saut au debut officiel.
+        expect(avant.haut, apres.haut);
+        expect(avant.ligne, apres.ligne);
         expect(avant.fond, apres.fond);
         expect(avant.encre, apres.encre);
       });
