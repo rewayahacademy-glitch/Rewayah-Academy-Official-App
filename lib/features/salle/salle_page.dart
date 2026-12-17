@@ -4892,6 +4892,11 @@ class _Entete extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
               ?_pastilleDuLien(etatDuLien),
+              // SALLE-DECOMPTE-BARRE : la fin, sur la rangee du haut.
+              if (PorteeFinSeance.aDire(context))
+                DecompteFinSeance(
+                  surface: AppPalette.of(context).surfaceInverse,
+                ),
               if (vue.lienADire && vue.phase != PhaseSalle.instable)
                 Text(
                   vue.qualite == QualiteLien.perdue
@@ -4948,6 +4953,18 @@ class _Entete extends StatelessWidget {
             // ne represente jamais un etat critique (invariant J7). La pastille
             // porte deja le mot quand la phase est `instable` : on ne le repete
             // pas a cote d'elle.
+            // SALLE-DECOMPTE-BARRE (directeur, 16/12/2026) : chez qui n'a
+            // pas la barre du chrono (tuteur observateur, controleur), la fin
+            // se dit dans la rangee du haut, sur une ligne, jamais sur la
+            // page.
+            if (PorteeFinSeance.aDire(context)) ...<Widget>[
+              Ecart.hSm,
+              Flexible(
+                child: DecompteFinSeance(
+                  surface: AppPalette.of(context).surfaceInverse,
+                ),
+              ),
+            ],
             if (vue.lienADire && vue.phase != PhaseSalle.instable) ...<Widget>[
               Ecart.hSm,
               Flexible(
@@ -5102,9 +5119,20 @@ class _EnteteControle extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: Semantics(
-                liveRegion: true,
-                child: _pastilleDuLien(lien) ?? const SizedBox.shrink(),
+              child: Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  Semantics(
+                    liveRegion: true,
+                    child: _pastilleDuLien(lien) ?? const SizedBox.shrink(),
+                  ),
+                  // SALLE-DECOMPTE-BARRE : le controleur voit la fin, dans
+                  // sa zone haute, jamais sur la page.
+                  if (PorteeFinSeance.aDire(context))
+                    DecompteFinSeance(surface: salle),
+                ],
               ),
             ),
           ),
@@ -5138,6 +5166,12 @@ class _EnteteControle extends StatelessWidget {
                 liveRegion: true,
                 child: _pastilleDuLien(lien) ?? const SizedBox.shrink(),
               ),
+              // SALLE-DECOMPTE-BARRE : le controleur voit la fin, dans sa
+              // zone haute, jamais sur la page.
+              if (PorteeFinSeance.aDire(context)) ...<Widget>[
+                Ecart.vXs,
+                DecompteFinSeance(surface: salle),
+              ],
             ],
           ),
         ),
