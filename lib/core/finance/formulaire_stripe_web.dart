@@ -103,6 +103,9 @@ class FormulaireStripe extends StatefulWidget {
     required this.libelleOuCarte,
     required this.libelleEnCours,
     required this.libelleRefus,
+    required this.libelleTotal,
+    required this.libelleEnvoiImpossible,
+    this.onSignaler,
     super.key,
   });
 
@@ -134,6 +137,19 @@ class FormulaireStripe extends StatefulWidget {
   final String libelleEnCours;
   final String libelleRefus;
 
+  /// H1 (17/12/2026) : « Total a payer », pose devant le total que Stripe
+  /// rend pour la session (le meme, au centime, que celui de la commande), et
+  /// la phrase d'un envoi impossible (une erreur du formulaire, jamais un
+  /// refus de la carte), deja traduits.
+  final String libelleTotal;
+  final String libelleEnvoiImpossible;
+
+  /// H1 : une erreur du formulaire (session illisible, confirmation levee par
+  /// Stripe.js) est signalee au serveur, qui la journalise : sans cela, la
+  /// cause d'un paiement qui n'aboutit pas reste invisible. Jamais une donnee
+  /// de carte : l'etape et le message de Stripe.js seulement.
+  final void Function(String etape, String message)? onSignaler;
+
   @override
   State<FormulaireStripe> createState() => _FormulaireStripeState();
 }
@@ -141,6 +157,11 @@ class FormulaireStripe extends StatefulWidget {
 class _FormulaireStripeState extends State<FormulaireStripe>
     with WidgetsBindingObserver {
   JSObject? _checkout;
+
+  /// H1 : les actions de la session, chargees une seule fois ; le total s'y
+  /// lit avant toute confirmation (exigence de Stripe.js : `confirm` leve une
+  /// erreur tant que la page n'a pas lu `total.total.amount`).
+  Future<JSObject>? _actions;
   JSObject? _page;
   JSObject? _style;
   JSFunction? _echap;
@@ -371,8 +392,9 @@ class _FormulaireStripeState extends State<FormulaireStripe>
               )!
               as JSObject;
       await _monterElements(stripe, zone, couleurs, page, debut);
-    } on Object {
+    } on Object catch (e) {
       if (_ferme) return;
+      _signaler('ouverture', e);
       _fermerPage();
       widget.onEchec();
     }
@@ -422,6 +444,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
     );
     if (_ferme) return;
     _checkout = checkout;
+    final Future<JSObject> actions = _actions = _chargerActions(checkout);
 
     final JSObject rapide = _element('div', '');
     final JSObject separateur = _element(
@@ -449,7 +472,57 @@ class _FormulaireStripeState extends State<FormulaireStripe>
           )
           ..['type'] = 'button'.toJS
           ..['className'] = 'rwy-paiement-payer'.toJS;
-    _ajouter(zone, <JSObject>[rapide, separateur, carte, erreur, payer]);
+    // H1 : le total de la session, tel que Stripe le rend, juste au-dessus
+    // de « Payer » : ce que la personne paie est ecrit avant qu'elle confirme.
+    final JSObject total =
+        _element(
+            'p',
+            'display:none;justify-content:space-between;gap:16px;'
+                'font-size:16px;font-weight:600;line-height:1.5;'
+                'margin:24px 0 0;',
+          )
+          ..['id'] = 'paiement-total'.toJS
+          ..callMethod<JSAny?>(
+            'setAttribute'.toJS,
+            'aria-live'.toJS,
+            'polite'.toJS,
+          );
+    final JSObject totalLibelle = _element('span', '', widget.libelleTotal);
+    final JSObject totalMontant = _element('span', 'direction:ltr;');
+    _ajouter(total, <JSObject>[totalLibelle, totalMontant]);
+    _ajouter(zone, <JSObject>[
+      rapide,
+      separateur,
+      carte,
+      total,
+      erreur,
+      payer,
+    ]);
+    void ecrireTotal(JSObject session) {
+      final String? montant = _totalDe(session);
+      if (montant == null || _ferme) return;
+      totalMontant['textContent'] = montant.toJS;
+      (total['style']! as JSObject)['display'] = 'flex'.toJS;
+    }
+
+    checkout.callMethod<JSAny?>(
+      'on'.toJS,
+      'change'.toJS,
+      ecrireTotal.toJS,
+    );
+    unawaited(
+      actions.then<void>(
+        (JSObject a) => ecrireTotal(a.callMethod<JSObject>('getSession'.toJS)),
+        onError: (Object e) {
+          // La session ne se lit pas (expiree, cle d'un autre compte) : le
+          // formulaire ne pourrait pas payer. On le dit tout de suite.
+          if (_ferme) return;
+          _signaler('session', e);
+          _fermerPage();
+          widget.onEchec();
+        },
+      ),
+    );
 
     final JSObject elementRapide = checkout.callMethod<JSObject>(
       'createExpressCheckoutElement'.toJS,
@@ -536,10 +609,11 @@ class _FormulaireStripeState extends State<FormulaireStripe>
     try {
       options['redirect'] ??= 'if_required'.toJS;
       if (options['email'].isUndefinedOrNull) options.delete('email'.toJS);
-      final JSObject chargees = await checkout
-          .callMethod<JSPromise<JSObject>>('loadActions'.toJS)
-          .toDart;
-      final JSObject actions = chargees['actions']! as JSObject;
+      final JSObject actions = await (_actions ??= _chargerActions(checkout));
+      if (_ferme) return;
+      // Stripe.js refuse de confirmer tant que le total n'a pas ete lu : il
+      // l'est a l'ouverture, et relu ici (une session peut avoir change).
+      _totalDe(actions.callMethod<JSObject>('getSession'.toJS));
       final JSObject resultat = await actions
           .callMethod<JSPromise<JSObject>>('confirm'.toJS, options)
           .toDart;
@@ -552,8 +626,14 @@ class _FormulaireStripeState extends State<FormulaireStripe>
       final String? message =
           ((resultat['error'] as JSObject?)?['message'] as JSString?)?.toDart;
       _montrerRefus(erreur, message);
-    } on Object {
-      if (!_ferme) _montrerRefus(erreur, null);
+    } on Object catch (e) {
+      // Une erreur LEVEE n'est pas un refus de la carte : c'est le formulaire
+      // qui n'a pas pu envoyer le paiement. On le dit tel quel (jamais
+      // « verifiez votre carte ») et le serveur en garde la trace.
+      if (!_ferme) {
+        _signaler('confirmation', e);
+        _montrerRefus(erreur, widget.libelleEnvoiImpossible);
+      }
     } finally {
       _enCours = false;
       if (!_ferme) {
@@ -562,6 +642,45 @@ class _FormulaireStripeState extends State<FormulaireStripe>
           ..callMethod<JSAny?>('removeAttribute'.toJS, 'aria-busy'.toJS);
       }
     }
+  }
+
+  /// Les actions de la session ; leve une erreur quand Stripe ne rend pas la
+  /// session (`type: 'error'`).
+  Future<JSObject> _chargerActions(JSObject checkout) async {
+    final JSObject chargees = await checkout
+        .callMethod<JSPromise<JSObject>>('loadActions'.toJS)
+        .toDart;
+    final JSAny? actions = chargees['actions'];
+    if ((chargees['type'] as JSString?)?.toDart != 'success' ||
+        actions.isUndefinedOrNull) {
+      final String? message =
+          ((chargees['error'] as JSObject?)?['message'] as JSString?)?.toDart;
+      throw StateError(message ?? 'session Stripe illisible');
+    }
+    return actions! as JSObject;
+  }
+
+  /// Le total de la session, en clair (`total.total.amount`, deja mis en
+  /// forme par Stripe avec sa devise), ou `null`.
+  static String? _totalDe(JSObject session) {
+    final JSAny? groupe = session['total'];
+    if (groupe.isUndefinedOrNull) return null;
+    final JSAny? total = (groupe! as JSObject)['total'];
+    if (total.isUndefinedOrNull) return null;
+    final JSAny? montant = (total! as JSObject)['amount'];
+    if (montant.isUndefinedOrNull || !montant.isA<JSString>()) return null;
+    return (montant! as JSString).toDart;
+  }
+
+  /// Le message d'une erreur du formulaire, pour le journal du serveur et la
+  /// console du navigateur.
+  void _signaler(String etape, Object e) {
+    final String message = '$e';
+    (globalContext['console']! as JSObject).callMethod<JSAny?>(
+      'error'.toJS,
+      'paiement ($etape) : $message'.toJS,
+    );
+    widget.onSignaler?.call(etape, message);
   }
 
   /// Le message de Stripe (deja dans la langue de la page), sinon le notre.
@@ -574,6 +693,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
 
   /// Stripe n'admet qu'un formulaire a la fois : il se detruit avec la page.
   void _fermerPage() {
+    _actions = null;
     final JSObject? checkout = _checkout;
     if (checkout != null && checkout.has('destroy')) {
       checkout.callMethod<JSAny?>('destroy'.toJS);

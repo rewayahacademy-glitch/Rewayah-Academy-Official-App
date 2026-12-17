@@ -34,8 +34,24 @@
 // Le nom des lignes dit ce qu'on paie (`nomLigne`), jamais un prenom, et le
 // formulaire prend le fond de la page de l'application (`fond`).
 //
-// Rien n'est credite ici : seul le webhook signe (`stripe-webhook`) credite.
-// Le retour du navigateur ramene a la page de resultat, qui relit l'etat.
+// Rien n'est credite ici sur la parole du navigateur : le webhook signe
+// (`stripe-webhook`) credite, et le retour du navigateur ramene a la page de
+// resultat, qui relit l'etat.
+//
+// H1 (harmonisation du 17/12/2026, « qui doit payer peut payer ») : trois
+// demandes de plus, sur la MEME fonction et le MEME circuit (aucun second) :
+// - `verifier: <commande>` : la page de resultat demande l'etat d'une commande
+//   qui attend encore. La fonction relit la session CHEZ STRIPE avec la cle
+//   secrete (jamais ce que dit le navigateur) ; payee, elle passe par la meme
+//   porte que le webhook (`recharge_evenement_stripe`, idempotente, memes
+//   controles de montant, de devise, de session et d'environnement). Un
+//   webhook en retard ou perdu ne laisse donc plus une famille payee sans
+//   acces ; le webhook qui arrive ensuite lit « deja credite ».
+// - `reprendre: <commande>` : un formulaire neuf pour une commande en attente,
+//   meme apres un rechargement de la page (la cle de la commande est relue en
+//   base, plus dans la memoire du navigateur) : plus d'impasse de 30 minutes.
+// - `signaler: {...}` : le formulaire dit au serveur qu'il n'a pas pu envoyer
+//   un paiement (erreur de Stripe.js) ; la ligne va au journal de la fonction.
 
 import { clientAuthentifie, clientService, enTetesCors, json, refus } from '../_shared/clients.ts'
 import {
@@ -90,6 +106,53 @@ export async function taxeStripeActive(): Promise<boolean> {
   }
 }
 
+/// H1 : le signalement d'une erreur du formulaire, borne et sans retour a la
+/// ligne (une ligne de journal, jamais une donnee de carte : Stripe.js ne les
+/// donne pas a la page).
+export function signalementLisible(corps: unknown): { commande: string; etape: string; message: string } | null {
+  if (!corps || typeof corps !== 'object' || Array.isArray(corps)) return null
+  const c = corps as Record<string, unknown>
+  const propre = (v: unknown, max: number) =>
+    typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, max) : ''
+  const commande = typeof c.commandeId === 'string' && UUID.test(c.commandeId) ? c.commandeId : ''
+  const etape = propre(c.etape, 40)
+  const message = propre(c.message, 400)
+  if (!etape || !message) return null
+  return { commande, etape, message }
+}
+
+/// H1 : les parametres de `recharge_evenement_stripe` pour une session relue
+/// chez Stripe et PAYEE, ou `null` (ouverte, expiree, paiement en attente).
+/// L'identifiant d'evenement est stable par session : deux verifications ne
+/// creditent qu'une fois (cle de `paiement_webhooks`), et le webhook reel, qui
+/// a son propre identifiant, lit ensuite « deja credite ».
+export function parametresRattrapage(
+  commandeId: string,
+  session: {
+    id: string
+    status: string | null
+    payment_status?: string | null
+    amount_total?: number | null
+    currency?: string | null
+    payment_intent?: string | { id: string } | null
+    livemode: boolean
+  },
+): Record<string, unknown> | null {
+  if (session.status !== 'complete' || session.payment_status !== 'paid') return null
+  const pi = session.payment_intent
+  return {
+    p_evenement: `rattrapage-${session.id}`,
+    p_type: 'checkout.session.completed',
+    p_environnement: session.livemode ? 'live' : 'test',
+    p_commande: commandeId,
+    p_session: session.id,
+    p_paiement: typeof pi === 'string' ? pi : pi?.id ?? null,
+    p_statut_paiement: 'paid',
+    p_montant: typeof session.amount_total === 'number' ? session.amount_total : null,
+    p_devise: typeof session.currency === 'string' ? session.currency : null,
+  }
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /// La page de paiement expire au bout de 30 minutes (minimum de Stripe) : une
@@ -124,8 +187,64 @@ export async function gerer(requete: Request): Promise<Response> {
   // reveille la fonction (le pre-vol et le demarrage a froid coutaient 2,6 s
   // le 06/11 a 13:28) et ne cree rien : ni commande, ni session Stripe.
   if (corps.chauffer === true) return json({ chaud: true })
-  const recapitulatif = typeof corps.recapitulatifId === 'string' ? corps.recapitulatifId : ''
-  const cle = typeof corps.cle === 'string' ? corps.cle : ''
+
+  // H1 : le formulaire signale qu'il n'a pas pu envoyer un paiement.
+  if (corps.signaler !== undefined) {
+    const qui = await identiteVerifiee(utilisateur.auth, requete.headers.get('Authorization'))
+    if (!qui) return refus('authentification requise', 401)
+    const s = signalementLisible(corps.signaler)
+    if (!s) return refus('signalement invalide')
+    console.error('formulaire de paiement en erreur', { compte: qui.id, ...s })
+    return json({ note: true })
+  }
+
+  // H1 : l'etat d'une commande en attente, relu chez Stripe.
+  if (corps.verifier !== undefined) {
+    const commandeId = typeof corps.verifier === 'string' ? corps.verifier : ''
+    if (!UUID.test(commandeId)) return refus('commande invalide')
+    const qui = await identiteVerifiee(utilisateur.auth, requete.headers.get('Authorization'))
+    if (!qui) return refus('authentification requise', 401)
+    const { data: ligne, error: lecture } = await clientService()
+      .rpc('recharge_commande_service', { p_commande: commandeId, p_titulaire: qui.id })
+    if (lecture) return refus('paiement indisponible', 502)
+    if (!ligne) return refus('commande introuvable', 404)
+    const sessionId = typeof ligne.session === 'string' ? ligne.session : ''
+    if (!['awaiting_confirmation', 'stale'].includes(String(ligne.etat)) || !/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) {
+      return json({ commandeId, verifie: false })
+    }
+    try {
+      const session = await clientStripe(cleSecrete).checkout.sessions.retrieve(sessionId)
+      const p = parametresRattrapage(commandeId, session)
+      if (!p) return json({ commandeId, verifie: true, session: session.status })
+      const { data: issue, error: credit } = await clientService().rpc('recharge_evenement_stripe', p)
+      if (credit) {
+        console.error('rattrapage non traite', { commandeId, erreur: credit.message })
+        return refus('paiement indisponible', 502)
+      }
+      console.log('rattrapage stripe', { commandeId, issue })
+      return json({ commandeId, verifie: true, session: session.status, issue })
+    } catch (e) {
+      console.error('session stripe illisible', { commandeId, erreur: (e as Error).message })
+      return refus('paiement indisponible', 502)
+    }
+  }
+
+  let recapitulatif = typeof corps.recapitulatifId === 'string' ? corps.recapitulatifId : ''
+  let cle = typeof corps.cle === 'string' ? corps.cle : ''
+  // H1 : reprendre une commande en attente sans la memoire du navigateur ; le recapitulatif et la cle
+  // sont ceux de la commande, relus en base pour son seul titulaire. La suite est le depart ordinaire.
+  if (corps.reprendre !== undefined) {
+    const commandeId = typeof corps.reprendre === 'string' ? corps.reprendre : ''
+    if (!UUID.test(commandeId)) return refus('commande invalide')
+    const qui = await identiteVerifiee(utilisateur.auth, requete.headers.get('Authorization'))
+    if (!qui) return refus('authentification requise', 401)
+    const { data: ligne, error: lecture } = await clientService()
+      .rpc('recharge_commande_service', { p_commande: commandeId, p_titulaire: qui.id })
+    if (lecture) return refus('paiement indisponible', 502)
+    if (!ligne) return refus('commande introuvable', 404)
+    recapitulatif = String(ligne.recapitulatifId)
+    cle = String(ligne.cle)
+  }
   const retourBase = typeof corps.retour === 'string' ? corps.retour : ''
   // PAY-UX : la langue des lignes de paiement.
   const langue = corps.langue === 'ar' ? 'ar' : 'fr'
