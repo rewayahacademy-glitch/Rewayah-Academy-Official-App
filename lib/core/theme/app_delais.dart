@@ -61,6 +61,18 @@ abstract final class AppDelais {
     Duration(seconds: 8),
   ];
 
+  /// H5-H6 (17/12/2026) : les attentes avant chacune des relances
+  /// automatiques d'une lecture en echec passager (reseau coupe, serveur
+  /// occupe), pour tout provider de l'application (`relanceBornee`). Trois
+  /// au plus, a delais croissants, sous les [requeteMax] du bloc qui
+  /// l'affiche ; ensuite l'ecran dit l'echec et propose « Reessayer ».
+  /// Riverpod en faisait dix par defaut, refus du serveur compris.
+  static const List<Duration> relancesAutomatiques = <Duration>[
+    Duration(seconds: 1),
+    Duration(seconds: 3),
+    Duration(seconds: 8),
+  ];
+
   /// Revue finale (04/12, point F) : apres « Reessayer », l'echec reste
   /// affiche tant que l'attente n'a pas depasse ce seuil. Un refus rendu tout
   /// de suite ne fait pas clignoter l'ecran (echec, vide, echec). (Duree
