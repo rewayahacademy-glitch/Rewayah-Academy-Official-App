@@ -25,11 +25,20 @@ final FutureProvider<MesCoordonneesVersement> mesCoordonneesVersementProvider =
         // dit deja que ce n'est pas le cas, la question n'est pas posee : la
         // reponse serait le meme refus (403), a chaque ouverture de Compte.
         // Jeton pas encore lu : la question part, le serveur reste le juge.
-        final ({AppRole? role, AccountStatus? statut}) jeton = ref.watch(
-          sessionProvider.select(
-            (SessionState s) => (role: s.role, statut: s.accountStatus),
-          ),
+        // Session illisible (aucune source) : comme un jeton pas encore lu.
+        ({AppRole? role, AccountStatus? statut}) jeton = (
+          role: null,
+          statut: null,
         );
+        try {
+          jeton = ref.watch(
+            sessionProvider.select(
+              (SessionState s) => (role: s.role, statut: s.accountStatus),
+            ),
+          );
+        } on Object {
+          // Le serveur reste le juge.
+        }
         final bool horsPaie =
             (jeton.role != null && jeton.role != AppRole.teacher) ||
             (jeton.statut != null &&
