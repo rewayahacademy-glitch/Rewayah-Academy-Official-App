@@ -462,6 +462,7 @@ class NavShell extends StatelessWidget {
     this.onHaloTouche,
     this.onDeconnexion,
     this.entreeEspace,
+    this.contexte,
     super.key,
   }) : assert(
          destinations.length <= maxDestinations,
@@ -535,6 +536,11 @@ class NavShell extends StatelessWidget {
   /// ordinateur) : « Bureau de la direction » pour un enseignant ou un comptable
   /// qui porte des capacites d'equipe. Nul : rien.
   final EntreeEspace? entreeEspace;
+
+  /// H5-H6 (STU-3) : le nom du contexte ou la personne travaille (« Enseignant »,
+  /// « Bureau de la direction »), ecrit sous son nom au pied du panneau, quand
+  /// elle en a plusieurs. Nul : rien.
+  final String? contexte;
 
   /// Vrai quand le rail replie garde le **nom visible** de chaque
   /// destination, sous son icone, au lieu de l'infobulle seule.
@@ -658,6 +664,7 @@ class NavShell extends StatelessWidget {
         onHaloTouche: onHaloTouche,
         onDeconnexion: onDeconnexion,
         entreeEspace: entreeEspace,
+        contexte: contexte,
         child: child,
       ),
     );
@@ -1952,12 +1959,14 @@ class _AvecColonne extends ConsumerWidget {
     this.onHaloTouche,
     this.onDeconnexion,
     this.entreeEspace,
+    this.contexte,
   });
 
   final EtatHaloCompte? halo;
   final void Function(EtatHaloCompte halo)? onHaloTouche;
   final VoidCallback? onDeconnexion;
   final EntreeEspace? entreeEspace;
+  final String? contexte;
   final Gabarit gabarit;
   final List<Destination> destinations;
   final int? indexActif;
@@ -1993,6 +2002,7 @@ class _AvecColonne extends ConsumerWidget {
           onHaloTouche: onHaloTouche,
           onDeconnexion: onDeconnexion,
           entreeEspace: entreeEspace,
+          contexte: contexte,
         ),
         Expanded(
           // La colonne consomme l'encart de son cote (debut de lecture) : le
@@ -2033,12 +2043,14 @@ class _Colonne extends StatelessWidget {
     this.onHaloTouche,
     this.onDeconnexion,
     this.entreeEspace,
+    this.contexte,
   });
 
   final EtatHaloCompte? halo;
   final void Function(EtatHaloCompte halo)? onHaloTouche;
   final VoidCallback? onDeconnexion;
   final EntreeEspace? entreeEspace;
+  final String? contexte;
   final bool repliee;
   final bool libellesDansLeRail;
   final bool guide;
@@ -2113,6 +2125,7 @@ class _Colonne extends StatelessWidget {
             onAller: onAller,
             onDeconnexion: onDeconnexion,
             entreeEspace: entreeEspace,
+            contexte: contexte,
           ),
         ),
     ];
@@ -2482,6 +2495,7 @@ class PiedComptePanneau extends ConsumerWidget {
     this.onHaloTouche,
     this.onDeconnexion,
     this.entreeEspace,
+    this.contexte,
   });
 
   final Destination destination;
@@ -2496,6 +2510,14 @@ class PiedComptePanneau extends ConsumerWidget {
   /// L'autre espace de la meme personne (« Bureau de la direction », « Mon
   /// espace enseignant ») : une entree du menu, juste apres le Compte. Nul : rien.
   final EntreeEspace? entreeEspace;
+
+  /// La cle de la ligne du contexte, sous le nom.
+  static const Key cleContexte = ValueKey<String>('pied-compte-contexte');
+
+  /// H5-H6 (17/12/2026, STU-3) : le contexte ou la personne travaille, ecrit
+  /// sous son nom, au meme endroit que le selecteur (l'entree [entreeEspace]
+  /// du menu, qui nomme l'autre). Nul : rien (une personne d'un seul contexte).
+  final String? contexte;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -2560,9 +2582,12 @@ class PiedComptePanneau extends ConsumerWidget {
         ),
     ];
 
-    final String libelleLu = etat == null
-        ? '$nom, ${destination.libelle}'
-        : '$nom, ${etat.nomAccessible(destination.libelle)}';
+    final String quoi = etat == null
+        ? destination.libelle
+        : etat.nomAccessible(destination.libelle);
+    final String libelleLu = contexte == null
+        ? '$nom, $quoi'
+        : '$nom, $contexte, $quoi';
 
     Widget declencheur(BuildContext _, EtatPression pression) {
       final Color? fond = actif
@@ -2647,6 +2672,14 @@ class PiedComptePanneau extends ConsumerWidget {
                               color: palette.inkStrong.asBorderSide().color,
                             ),
                       ),
+                      if (contexte case final String ici)
+                        Text(
+                          ici,
+                          key: cleContexte,
+                          style: palette.inkMuted.applyTo(
+                            textes.bodySmall ?? const TextStyle(),
+                          ),
+                        ),
                       if (etat != null)
                         Text(
                           etat.motCourt,

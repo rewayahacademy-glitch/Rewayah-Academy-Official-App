@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../capacites/capacite_indisponible.dart';
+import '../gestion_eleves/porte_bureau.dart' show lecturesDirectionProvider;
 import '../photos/photo_personne.dart';
 
 /// La photo du dossier : son emplacement, ou rien.
@@ -87,6 +88,13 @@ photoDossierProvider = FutureProvider.autoDispose
       Ref ref,
       String candidatureId,
     ) async {
+      // H5-H6 (STU-1) : le fichier de la photo n'est lisible qu'a la direction
+      // (regle du stockage) ; un collaborateur voit les initiales, sans
+      // demande perdue d'avance. Indisponible, et non « aucune photo » : ce
+      // serait faux quand le candidat en a envoye une.
+      if (!ref.watch(lecturesDirectionProvider)) {
+        throw const CapaciteIndisponible('photo_dossier_candidat');
+      }
       final PhotoDossier p = await ref
           .watch(portPhotoDossierProvider)
           .lire(candidatureId);
