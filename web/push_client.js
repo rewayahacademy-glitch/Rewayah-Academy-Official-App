@@ -95,9 +95,15 @@
     // worker, abonne l'appareil avec la cle publique du serveur. Rend le JSON
     // { endpoint, p256dh, auth } ou { erreur : « refuse » | « ignore » |
     // « non_pris_en_charge » | « echec » }.
-    activer: function (cle) {
+    // renouveler (H3, 17/12/2026) : l'abonnement en place est remplace par un
+    // neuf, meme avec la bonne cle (le service de push l'a refuse). Une
+    // autorisation deja donnee n'est pas redemandee : ce chemin part sans geste.
+    activer: function (cle, renouveler) {
       if (!prisEnCharge()) return Promise.resolve(JSON.stringify({ erreur: 'non_pris_en_charge' }));
-      return Notification.requestPermission().then(function (permission) {
+      var autorisation = Notification.permission === 'granted'
+        ? Promise.resolve('granted')
+        : Notification.requestPermission();
+      return autorisation.then(function (permission) {
         if (permission !== 'granted') {
           return JSON.stringify({ erreur: permission === 'denied' ? 'refuse' : 'ignore' });
         }
@@ -105,7 +111,7 @@
           .then(function () { return navigator.serviceWorker.ready; })
           .then(function (r) {
             return r.pushManager.getSubscription().then(function (a) {
-              if (a && memeCle(a, cle)) return a;
+              if (a && !renouveler && memeCle(a, cle)) return a;
               var suite = a ? a.unsubscribe() : Promise.resolve(true);
               return suite.then(function () {
                 return r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: octetsDe(cle) });

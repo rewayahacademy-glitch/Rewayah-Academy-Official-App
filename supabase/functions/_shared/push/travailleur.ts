@@ -64,7 +64,7 @@ export async function traiterLigne(
       erreurs.add(`abonnement retire (${r.statut})`)
     } else if (r.etat === 'refuse') {
       refuses.push(a.id)
-      erreurs.add(`http ${r.statut}`)
+      erreurs.add(r.raison ? `http ${r.statut} ${r.raison}` : `http ${r.statut}`)
     } else erreurs.add(r.erreur)
   }
   return { ok, erreur: ok ? null : [...erreurs].join('; ').slice(0, 200), morts, refuses }

@@ -418,6 +418,25 @@ Deno.test('travailleur : reserve par lots de 50, envoie, consigne ok et morts', 
   assertEquals(espion.appels[1].args, { p_id: 'n1', p_ok: true, p_erreur: null, p_abonnements_morts: ['parti'] })
 })
 
+Deno.test('H3 refus : seule la raison courte du service est gardee, jamais le corps ni l endpoint', async () => {
+  const vapid = await vapidDeTest()
+  const a = await abonne()
+  const clair = new TextEncoder().encode('{}')
+  const ab = { id: 'a1', endpoint: 'https://web.push.apple.com/QGx', p256dh: a.p256dh, auth: a.authB64 }
+  const avec = (corps: string, statut = 403): Fetch => () => Promise.resolve(new Response(corps, { status: statut }))
+  assertEquals(await envoyerPush(ab, clair, vapid, { fetch: avec('{"reason":"BadJwtToken"}') }),
+    { etat: 'refuse', statut: 403, raison: 'BadJwtToken' })
+  // Un corps qui porte l'endpoint ou une phrase : rien n'en sort.
+  assertEquals(await envoyerPush(ab, clair, vapid, { fetch: avec('{"reason":"https://web.push.apple.com/QGx"}') }),
+    { etat: 'refuse', statut: 403 })
+  assertEquals(await envoyerPush(ab, clair, vapid, { fetch: avec('the key does not match https://fcm.googleapis.com/x') }),
+    { etat: 'refuse', statut: 403 })
+  assertEquals(await envoyerPush(ab, clair, vapid, { fetch: avec('{"reason":"BadTopic"}', 400) }),
+    { etat: 'echec', erreur: 'http 400 BadTopic' })
+  const l = await traiterLigne(ligne([ab]), vapid, { fetch: avec('{"reason":"BadJwtToken"}') })
+  assertEquals(l, { ok: false, erreur: 'http 403 BadJwtToken', morts: [], refuses: ['a1'] })
+})
+
 Deno.test('H3 ligne : un abonnement refuse (403) est listé, l erreur reste « http 403 » sans endpoint', async () => {
   const vapid = await vapidDeTest()
   const a = await abonne()
