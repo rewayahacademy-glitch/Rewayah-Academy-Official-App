@@ -12,8 +12,10 @@ class NavigateurPushSysteme implements NavigateurPush {
   Future<String?> adresse() async => null;
 
   @override
-  Future<AbonnementNavigateur> activer(String clePublique) async =>
-      throw const ActivationRefusee(RefusActivation.nonPrisEnCharge);
+  Future<AbonnementNavigateur> activer(
+    String clePublique, {
+    bool renouveler = false,
+  }) async => throw const ActivationRefusee(RefusActivation.nonPrisEnCharge);
 
   @override
   Future<String?> desactiver() async => null;

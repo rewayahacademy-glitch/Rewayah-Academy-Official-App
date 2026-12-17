@@ -175,13 +175,13 @@ final RegExp _onTapNu = RegExp(r'\bonTap\s*:');
 const String _fichierTabBarOnTap = 'core/widgets/sous_navigation_domaine.dart';
 
 /// Exemption NOMINATIVE, une ligne d'un fichier : l'action SEMANTIQUE
-/// (`Semantics.onTap`, aucune zone pressable, aucun geste au doigt) de la
-/// zone des commandes masquees, qui les ramene. Une `Pressable` a sa place
+/// (`Semantics.onTap`, aucune zone pressable, aucun geste au doigt) des
+/// zones des commandes masquees, qui les ramene. Une `Pressable` a sa place
 /// absorberait les touchers que la zone masquee laisse passer au contenu.
 /// SALLE-UX-1216, verificateur independant du 16/12/2026.
 const String _fichierCommandesMasquables =
     'core/accessibilite/commandes_masquables.dart';
-const String _ligneSemantiqueMontrer = '? _montrer : null';
+const String _ligneSemantiqueMontrer = 'onTap: _montrer,';
 
 /// Les boutons de Material.
 ///

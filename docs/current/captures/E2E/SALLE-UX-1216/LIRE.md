@@ -22,3 +22,8 @@ en-tête de l'ordinateur (`1440-entete`), salle réduite (`salle-reduite`), clai
 même capsule que le décompte (`ChronoVivant`, anneau vide) : même hauteur peinte, même fond, même encre, vérifiés par
 `test/features/salle_ux_1216/chrono_avant_capture_test.dart` et `test/features/salle_seance/barre_reduite_dynamique_test.dart`.
 Observé, non changé : dans la salle réduite, avant le début, la pastille « En direct » n'affiche que son point.
+
+## Suite (SALLE-UX-SUITE-1216, 16/12/2026)
+
+- B : `suite-B-avant-correctif-debut-390-ile-*` (code de #980) : « Début à 18:30 » 11 px plus haut que « Reste 59:00 » (`chrono-apres-390-ile-*`). `chrono-avant-390-ile-*`, régénérées après le correctif : même ligne.
+- A : rien ne change à l'écran (les nœuds sémantiques ne se voient pas). La preuve, ce sont les rectangles relevés par `test/features/salle_ux_suite/zone_commandes_test.dart` : enseignant 390 (16,16,374,88) pour l'île et (16,760,374,828) pour la barre ; élève 390 (16,764,374,828) ; élève 1280 (992,720,1264,784). Avant : (0,0,390,844) et (0,0,1280,800).
