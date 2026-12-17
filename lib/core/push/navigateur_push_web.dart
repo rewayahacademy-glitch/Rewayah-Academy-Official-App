@@ -10,7 +10,7 @@ external _PontPush? get _pont;
 extension type _PontPush._(JSObject _) implements JSObject {
   external JSPromise<JSString> etat();
   external JSPromise<JSString> adresse();
-  external JSPromise<JSString> activer(JSString cle);
+  external JSPromise<JSString> activer(JSString cle, JSBoolean renouveler);
   external JSPromise<JSString> desactiver();
   external JSPromise<JSString> besoinGeste();
   external JSString appareil();
@@ -44,13 +44,17 @@ class NavigateurPushSysteme implements NavigateurPush {
   }
 
   @override
-  Future<AbonnementNavigateur> activer(String clePublique) async {
+  Future<AbonnementNavigateur> activer(
+    String clePublique, {
+    bool renouveler = false,
+  }) async {
     final _PontPush? p = _pont;
     if (p == null) {
       throw const ActivationRefusee(RefusActivation.nonPrisEnCharge);
     }
     // Premier appel, sans attente avant : la demande suit le geste.
-    final String brut = (await p.activer(clePublique.toJS).toDart).toDart;
+    final String brut =
+        (await p.activer(clePublique.toJS, renouveler.toJS).toDart).toDart;
     final Object? j = jsonDecode(brut);
     if (j is Map<String, dynamic>) {
       final Object? endpoint = j['endpoint'];

@@ -51,8 +51,13 @@ class _Navigateur implements NavigateurPush {
       etatActuel == EtatAppareilPush.actif ? 'https://push.test/moi' : null;
 
   @override
-  Future<AbonnementNavigateur> activer(String clePublique) async {
-    journal.add('activer:$clePublique');
+  Future<AbonnementNavigateur> activer(
+    String clePublique, {
+    bool renouveler = false,
+  }) async {
+    journal.add(
+      renouveler ? 'renouveler:$clePublique' : 'activer:$clePublique',
+    );
     final RefusActivation? r = refus;
     if (r != null) throw ActivationRefusee(r);
     etatActuel = EtatAppareilPush.actif;
@@ -567,6 +572,34 @@ void main() {
         expect(nav.journal, isEmpty);
         expect(c.read(invitationPushProvider).visible, isFalse);
       }
+    });
+
+    test('H3 : un appareil abonne que le serveur ne connait plus (refuse '
+        'puis retire) se reabonne seul, avec un abonnement neuf', () async {
+      // Demande deja faite sur cet appareil (cas de l'iPhone du 17/12).
+      ecrireMemoireAppareil(cleMemoireInvitationPush, 'faite');
+      final _Navigateur nav = _Navigateur(EtatAppareilPush.actif);
+      final _Serveur serveur = _Serveur();
+      final ProviderContainer c = conteneur(nav, serveur);
+      await c.read(invitationPushProvider.notifier).verifier();
+      expect(nav.journal, <String>['renouveler:CLE-PUBLIQUE']);
+      expect(serveur.inscrit, isTrue);
+      expect(c.read(invitationPushProvider).visible, isFalse);
+      // Connu du serveur, ou sans abonnement : rien n'est fait, rien n'est lu.
+      for (final (_Navigateur n, _Serveur s) in <(_Navigateur, _Serveur)>[
+        (_Navigateur(EtatAppareilPush.actif), _Serveur()..inscrit = true),
+        (_Navigateur(EtatAppareilPush.inactif), _Serveur()),
+        (_Navigateur(EtatAppareilPush.actif), _Serveur(autorise: false)),
+      ]) {
+        await conteneur(n, s).read(invitationPushProvider.notifier).verifier();
+        expect(n.journal, isEmpty);
+      }
+      final _Serveur muet = _Serveur();
+      await conteneur(
+        _Navigateur(EtatAppareilPush.inactif),
+        muet,
+      ).read(invitationPushProvider.notifier).verifier();
+      expect(muet.clesLues, 0);
     });
 
     test('serveur injoignable : rien n\'est retenu, on redemandera', () async {
