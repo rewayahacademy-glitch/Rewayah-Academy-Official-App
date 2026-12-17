@@ -167,6 +167,11 @@ SELECT pg_temp.vrai((SELECT count(*) FROM public.seances_reportees r JOIN public
 SELECT pg_temp.vrai(public.autoriser_jeton_video('b5e00000-0000-0000-0000-000000000202', 'b5e00000-0000-0000-0000-000000000002',
                       'wss://snt.cloud.test', 'wss://snt.auto.test')->>'role' = 'teacher',
   '2. T+29 : le titulaire de K2 obtient son jeton');
+-- H2 (17/12/2026) : la seance est tenue par la presence reelle, plus par le seul jeton : le titulaire de K2 entre
+-- dans la salle a T+29 (le webhook de la video ecrit son entree).
+INSERT INTO public.session_events (session_id, profile_id, event_type, server_ts, source)
+VALUES ('b5e00000-0000-0000-0000-000000000202', 'b5e00000-0000-0000-0000-000000000002', 'joined',
+        pg_temp.debut('b5e00000-0000-0000-0000-000000000202') + interval '29 minutes', 'livekit_webhook');
 
 CREATE TEMP TABLE argent_avant AS SELECT pg_temp.argent() AS n;
 
@@ -193,19 +198,18 @@ SELECT pg_temp.vrai(
   AND EXISTS (SELECT 1 FROM public.notifications n WHERE n.evenement = 'seance_reportee'
                AND n.destinataire = 'b5e00000-0000-0000-0000-000000000001'
                AND n.params->>'session_id' = 'b5e00000-0000-0000-0000-000000000201')
-  AND pg_temp.avis('b5e00000-0000-0000-0000-000000000201', 'seance_reportee') = 3,
-  '1. K1 : le tuteur, l''eleve et le titulaire prevenus une seule fois (seance_reportee)');
+  AND pg_temp.avis('b5e00000-0000-0000-0000-000000000201', 'seance_reportee') = 4,
+  '1. K1 : le tuteur, l''eleve, le titulaire et la direction (H3) prevenus une seule fois (seance_reportee)');
 SELECT pg_temp.vrai(
-  (SELECT count(*) FROM public.courriels_sortants c
-    WHERE c.modele = 'seance_reportee_direction'
-      AND c.cle_idempotence = 'snt-report:b5e00000-0000-0000-0000-000000000201:b5e00000-0000-0000-0000-000000000013'
-      AND c.destinataire_adresse = 'snt-a@test.invalid' AND c.categorie = 'classes'
-      AND c.donnees->>'classe' = 'SNT classe 1' AND c.donnees->>'enseignant' = 'Titulaire Un'
-      AND c.donnees->>'minutes' = '30') = 1
+  NOT EXISTS (SELECT 1 FROM public.courriels_sortants c WHERE c.modele = 'seance_reportee_direction')
+  AND EXISTS (SELECT 1 FROM public.notifications n WHERE n.evenement = 'seance_reportee'
+               AND n.destinataire = 'b5e00000-0000-0000-0000-000000000013'
+               AND n.params->>'portee' = 'direction'
+               AND n.params->>'session_id' = 'b5e00000-0000-0000-0000-000000000201')
   AND EXISTS (SELECT 1 FROM public.courriels_sortants c
                WHERE c.modele = 'seance_reportee'
                  AND c.destinataire_profil = 'b5e00000-0000-0000-0000-000000000021'),
-  '1. K1 : un e-mail a la direction (chemin A3-bis), un e-mail au tuteur');
+  '1. K1 : la direction est prevenue dans l''application (H3), aucun e-mail ; un e-mail au tuteur');
 SELECT pg_temp.vrai(EXISTS (SELECT 1 FROM public.audit_logs a WHERE a.action = 'seance_reportee_auto'
                              AND a.payload->>'session_id' = 'b5e00000-0000-0000-0000-000000000201'),
   '1. K1 : le report est journalise (audit_logs)');
