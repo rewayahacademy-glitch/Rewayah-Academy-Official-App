@@ -14,6 +14,7 @@ import '../../app.dart';
 import '../../core/config/env.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/widgets/action_principale.dart';
+import '../../core/widgets/bloc_asynchrone.dart' show relanceBornee;
 import '../../racine_reelle.dart';
 import 'mode_demonstration.dart';
 import 'repere_demonstration.dart';
@@ -72,6 +73,7 @@ class _RacineDemonstrableState extends State<RacineDemonstrable> {
     if (_demo && _autorisee) {
       return ProviderScope(
         key: const ValueKey<String>('portee-demonstration'),
+        retry: relanceBornee,
         overrides: <Override>[
           ...widget.surchargesDemoAnnexes,
           ...surchargesDemoTuteur(environnement: widget.environnement),

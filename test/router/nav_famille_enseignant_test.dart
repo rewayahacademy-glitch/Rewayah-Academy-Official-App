@@ -413,6 +413,62 @@ void main() {
       expect(_choisi(tester), _a2);
     });
 
+    // H5-H6 (17/12/2026, FAM-6) : le retour ne change jamais d'enfant ;
+    // seul le selecteur, qui nomme l'enfant, le fait.
+    testWidgets('FAM-6 : a l Accueil (A2), le retour du systeme et le '
+        'glissement du bord ne changent ni de page ni d enfant', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter routeur = await _famille(
+        tester,
+        depart: '${Routes.tuteurAccueil}?eleve=$_a2',
+      );
+      await stabiliser(tester);
+      expect(_choisi(tester), _a2);
+      await tester.binding.handlePopRoute();
+      await stabiliser(tester);
+      await _glisserDuBord(tester);
+      expect(lieu(routeur), '${Routes.tuteurAccueil}?eleve=$_a2');
+      expect(_choisi(tester), _a2);
+    }, variant: TargetPlatformVariant.all());
+
+    testWidgets('FAM-6 (navigateur) : revenir a l adresse de l enfant d avant '
+        'ne change pas d enfant ; le selecteur, lui, en change', (
+      WidgetTester tester,
+    ) async {
+      RetourFermeFeuille.installer();
+      RetourFermeFeuille.gardeContextes = true;
+      addTearDown(() {
+        RetourFermeFeuille.gardeContextes = false;
+        RetourFermeFeuille.desinstaller();
+      });
+      final GoRouter routeur = await _famille(
+        tester,
+        depart: '${Routes.tuteurAccueil}?eleve=$_a1',
+      );
+      await stabiliser(tester);
+      Finder profil(String nom) => find.descendant(
+        of: find.byType(SelecteurProfils),
+        matching: find.text(nom),
+      );
+      await toucher(tester, profil('Élève A2'));
+      await stabiliser(tester);
+      expect(_choisi(tester), _a2);
+      expect(
+        await tester.binding.handlePushRoute(
+          '${Routes.tuteurAccueil}?eleve=$_a1',
+        ),
+        isTrue,
+      );
+      await stabiliser(tester);
+      expect(lieu(routeur), '${Routes.tuteurAccueil}?eleve=$_a2');
+      expect(_choisi(tester), _a2);
+
+      await toucher(tester, profil('Élève A1'));
+      await stabiliser(tester);
+      expect(_choisi(tester), _a1);
+    });
+
     testWidgets('NAV-04 : Accueil (A2) -> Finances -> retour : l Accueil, A2 '
         'choisi', (WidgetTester tester) async {
       final GoRouter routeur = await _famille(

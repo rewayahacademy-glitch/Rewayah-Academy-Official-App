@@ -15,6 +15,7 @@ import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../capacites/capacite_indisponible.dart';
+import '../gestion_eleves/porte_bureau.dart' show lecturesDirectionProvider;
 import 'modeles_candidature.dart';
 
 /// L'identifiant de la dependance serveur (migration 20261126500000), pour la
@@ -137,7 +138,9 @@ final FutureProvider<AttentesRecrutement> attentesRecrutementProvider =
       final PortAttentesRecrutement? port = ref.watch(
         portAttentesRecrutementProvider,
       );
-      if (port == null) {
+      // H5-H6 (STU-1) : des comptes sur tout un cote, reserves a la direction ;
+      // un collaborateur ne les demande pas (la carte ne s'affiche pas).
+      if (port == null || !ref.watch(lecturesDirectionProvider)) {
         return Future<AttentesRecrutement>.error(
           const CapaciteIndisponible(dependanceAttentesRecrutement),
         );

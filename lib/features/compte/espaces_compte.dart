@@ -216,9 +216,15 @@ class EspacesCompteControleur extends Notifier<EspacesCompte> {
             ref.watch(capacitesDirectionProvider).value,
           );
     if (bureau != null && principal != null) {
+      // H5-H6 (STU-3) : l'espace actif est celui ou la personne travaille (le
+      // dernier contexte ouvert : bureau, ou son espace), et non toujours son
+      // espace principal : le selecteur marque « Actif » le bon.
+      final EspaceTravail? ouvert = ref.watch(espaceOuvertProvider);
       return EspacesCompte(
         disponibles: <EspaceTravail>[principal, EspaceTravail.bureau],
-        actif: principal,
+        actif: ouvert == EspaceTravail.bureau
+            ? EspaceTravail.bureau
+            : principal,
       );
     }
     return EspacesCompte.roleSeul(session.role);
@@ -226,7 +232,9 @@ class EspacesCompteControleur extends Notifier<EspacesCompte> {
 
   /// Rend [espace] actif, s'il peut etre rejoint.
   void activer(EspaceTravail espace) {
-    if (state.peutRejoindre(espace)) state = state.avecActif(espace);
+    if (!state.peutRejoindre(espace)) return;
+    ref.read(espaceOuvertProvider.notifier).ouvrir(espace);
+    state = state.avecActif(espace);
   }
 
   /// La capacite Controle est retiree (P-CTR-01).
@@ -242,8 +250,85 @@ final NotifierProvider<EspacesCompteControleur, EspacesCompte>
 espacesCompteProvider =
     NotifierProvider<EspacesCompteControleur, EspacesCompte>(
       EspacesCompteControleur.new,
+      dependencies: <ProviderOrFamily>[sessionProvider, espaceOuvertProvider],
+    );
+
+/// H5-H6 (17/12/2026, STU-3) : le dernier contexte ouvert par la personne (son
+/// bureau de la direction, ou son propre espace), pose par la coquille de ce
+/// contexte ([MarqueContexte]). Une page commune (le Compte, la recherche) se
+/// rend dans la coquille de ce contexte : y aller ne fait pas sortir du bureau.
+/// Nul tant qu'aucune coquille de contexte n'a ete ouverte.
+class EspaceOuvert extends Notifier<EspaceTravail?> {
+  @override
+  EspaceTravail? build() {
+    // Une autre personne, un autre contexte : rien n'est garde d'un compte a
+    // l'autre.
+    ref.watch(sessionProvider.select((SessionState s) => s.profileId));
+    return null;
+  }
+
+  /// Retient [espace] comme contexte ouvert.
+  void ouvrir(EspaceTravail espace) {
+    if (state != espace) state = espace;
+  }
+}
+
+/// Le contexte ouvert ([EspaceOuvert]), qui suit la session de sa portee.
+final NotifierProvider<EspaceOuvert, EspaceTravail?> espaceOuvertProvider =
+    NotifierProvider<EspaceOuvert, EspaceTravail?>(
+      EspaceOuvert.new,
       dependencies: <ProviderOrFamily>[sessionProvider],
     );
+
+/// Pose le contexte [espace] quand sa coquille s'affiche (apres le cadre : on
+/// ne change pas un etat pendant qu'on construit). Sans [espace] : rien.
+class MarqueContexte extends ConsumerStatefulWidget {
+  /// Cree la marque.
+  const MarqueContexte({required this.espace, required this.child, super.key});
+
+  /// Le contexte de la coquille, ou `null`.
+  final EspaceTravail? espace;
+
+  /// La coquille.
+  final Widget child;
+
+  @override
+  ConsumerState<MarqueContexte> createState() => _MarqueContexteState();
+}
+
+class _MarqueContexteState extends ConsumerState<MarqueContexte> {
+  @override
+  void initState() {
+    super.initState();
+    _marquer();
+  }
+
+  @override
+  void didUpdateWidget(MarqueContexte ancien) {
+    super.didUpdateWidget(ancien);
+    if (ancien.espace != widget.espace) _marquer();
+  }
+
+  void _marquer() {
+    final EspaceTravail? espace = widget.espace;
+    if (espace == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (mounted) ref.read(espaceOuvertProvider.notifier).ouvrir(espace);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// H5-H6 (17/12/2026, STU-3) : le nom du contexte ou la personne travaille,
+/// ecrit sous son nom au cercle Compte (le meme endroit que le selecteur) ;
+/// `null` quand elle n'en a qu'un : rien a distinguer.
+String? contexteEcrit(WidgetRef ref) {
+  final EspacesCompte espaces = ref.watch(espacesCompteProvider);
+  final EspaceTravail? actif = espaces.actif;
+  return espaces.plusieurs && actif != null ? libelleEspace(actif) : null;
+}
 
 /// Ou mene chaque espace.
 @immutable

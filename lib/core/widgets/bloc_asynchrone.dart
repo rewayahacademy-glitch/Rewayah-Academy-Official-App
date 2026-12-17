@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderException;
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../capacites/capacite_indisponible.dart';
 import '../i18n/strings.g.dart';
@@ -9,6 +11,49 @@ import '../mouvement/bascule_etat.dart';
 import '../theme/app_delais.dart';
 import '../theme/app_spacing.dart';
 import 'etat_systeme.dart';
+
+/// H5-H6 (17/12/2026) : la relance automatique de tout provider en echec,
+/// posee une fois sur la portee de l'application (`RacineReelle`) ; un
+/// provider qui declare la sienne la garde.
+///
+/// Riverpod 3 relance par defaut dix fois (200 ms doublees jusqu'a 6,4 s),
+/// refus du serveur compris : un droit refuse a un collaborateur partait onze
+/// fois au journal (14/12/2026) et l'ecran restait en chargement. Ici, au plus
+/// [BlocAsynchrone.reessaisMax] relances, aux delais de
+/// [AppDelais.relancesAutomatiques], et aucune pour un refus definitif
+/// ([refusSansRelance]) : la reponse ne changera pas en insistant. Ensuite
+/// l'ecran dit l'echec et propose « Reessayer » (borne lui aussi).
+Duration? relanceBornee(int essai, Object erreur) {
+  if (refusSansRelance(erreur)) return null;
+  if (essai >= BlocAsynchrone.reessaisMax ||
+      essai >= AppDelais.relancesAutomatiques.length) {
+    return null;
+  }
+  return AppDelais.relancesAutomatiques[essai];
+}
+
+/// Une erreur qu'une relance ne change pas : capacite absente, erreur de
+/// programme, echec d'un provider dont celui-ci depend (il se relance
+/// lui-meme), refus de la base (droit `42`, donnee `22`, contrainte `23`,
+/// garde `P0`) ou de son API (`PGRST`). Une coupure du reseau, un serveur
+/// occupe (`08`, `40`, `53`, `57`), un jeton a renouveler (`PGRST3`, le
+/// client le renouvelle) ou une reponse sans code restent passagers.
+bool refusSansRelance(Object erreur) {
+  if (erreur is CapaciteIndisponible ||
+      erreur is Error ||
+      erreur is ProviderException) {
+    return true;
+  }
+  if (erreur is PostgrestException) {
+    final String code = erreur.code ?? '';
+    return code.startsWith('42') ||
+        code.startsWith('22') ||
+        code.startsWith('23') ||
+        code.startsWith('P0') ||
+        (code.startsWith('PGRST') && !code.startsWith('PGRST3'));
+  }
+  return false;
+}
 
 /// Un bloc de page qui lit une valeur asynchrone (contrat K5).
 ///
