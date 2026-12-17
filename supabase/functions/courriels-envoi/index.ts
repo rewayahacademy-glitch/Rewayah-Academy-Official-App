@@ -12,7 +12,7 @@ import { clientService, json, refus } from '../_shared/clients.ts'
 import { composer } from '../_shared/courriel/gabarit.ts'
 import { rendre } from '../_shared/courriel/modeles.ts'
 import { porteLiberationReelle, preparerAdresseInvitee } from '../_shared/invitation/liberer_adresse.ts'
-import { envoyer, lienUnClic } from '../_shared/courriel/transport.ts'
+import { type Envoi, envoyerLot, lienUnClic } from '../_shared/courriel/transport.ts'
 
 function egal(a: string, b: string): boolean {
   const x = new TextEncoder().encode(a)
@@ -48,17 +48,20 @@ Deno.serve(async (req) => {
   let envoyes = 0
   let echecs = 0
 
-  // Des lots de 20 tant qu'il en reste, sans depasser 40 s (la fonction en a 150).
+  // Des lots tant qu'il en reste, sans depasser 40 s (la fonction en a 150). H3 (17/12/2026) : avec Resend, jusqu'a
+  // 100 messages par appel de l'API d'envoi groupe (une diffusion de 800 personnes = 8 appels, pas 800) ; avec les
+  // autres transports, 20 a la fois comme avant.
+  const taille = (Deno.env.get('COURRIEL_TRANSPORT') ?? 'smtp') === 'resend' ? 100 : 20
   while (Date.now() - debut < 40_000) {
-    const { data, error } = await db.rpc('courriels_reserver', { p_lot: 20 })
+    const { data, error } = await db.rpc('courriels_reserver', { p_lot: taille })
     if (error) return refus(`reserver : ${error.message}`, 500)
     const lot = (data ?? []) as Ligne[]
     if (lot.length === 0) break
 
+    // 1. La preparation de chaque ligne (adresse invitee, rendu dans la langue) : un echec n'arrete pas les autres.
+    const pretes: { ligne: Ligne; envoi: Envoi }[] = []
+    const resultats = new Map<string, { ok: boolean; id?: string; erreur?: string }>()
     for (const l of lot) {
-      let ok = false
-      let id: string | undefined
-      let erreur: string | undefined
       try {
         // ADRESSE-LIBEREE (14/11/2026) : pour toute invitation d'equipe ou de candidat
         // valide, l'ancienne adresse d'un compte supprime est liberee et le compte
@@ -75,20 +78,39 @@ Deno.serve(async (req) => {
         const c = rendre({ modele: l.modele, categorie: l.categorie, donnees: l.donnees, essentielle: l.essentielle }, langue).contenu
         const { html, texte } = composer(c)
         const jeton = typeof l.donnees.jeton_desinscription === 'string' ? l.donnees.jeton_desinscription : null
-        const envoi = await envoyer({
-          de: l.de, deNom: l.de_nom, repondreA: l.repondre_a, a: l.a,
-          sujet: c.sujet, html, texte, idMessage: l.id,
-          desinscriptionUnClic: lienUnClic({
-            lettre: c.lettre, essentielle: l.essentielle, jeton, base: urlDesinscription,
-          }),
+        pretes.push({
+          ligne: l,
+          envoi: {
+            de: l.de, deNom: l.de_nom, repondreA: l.repondre_a, a: l.a,
+            sujet: c.sujet, html, texte, idMessage: l.id,
+            desinscriptionUnClic: lienUnClic({
+              lettre: c.lettre, essentielle: l.essentielle, jeton, base: urlDesinscription,
+            }),
+          },
         })
-        ;({ ok, id, erreur } = envoi)
       } catch (e) {
-        erreur = String((e as Error).message ?? e)
+        resultats.set(l.id, { ok: false, erreur: String((e as Error).message ?? e) })
       }
-      ok ? envoyes++ : echecs++
+    }
+
+    // 2. L'envoi, groupe quand le transport le permet.
+    if (pretes.length > 0) {
+      let sorties: { ok: boolean; id?: string; erreur?: string }[]
+      try {
+        sorties = await envoyerLot(pretes.map((p) => p.envoi))
+      } catch (e) {
+        const erreur = String((e as Error).message ?? e)
+        sorties = pretes.map(() => ({ ok: false, erreur }))
+      }
+      pretes.forEach((p, i) => resultats.set(p.ligne.id, sorties[i] ?? { ok: false, erreur: 'resultat absent' }))
+    }
+
+    // 3. Le compte rendu de chaque ligne.
+    for (const l of lot) {
+      const r = resultats.get(l.id) ?? { ok: false, erreur: 'resultat absent' }
+      r.ok ? envoyes++ : echecs++
       const { error: e2 } = await db.rpc('courriel_consigner', {
-        p_id: l.id, p_ok: ok, p_fournisseur_id: id ?? null, p_erreur: erreur ?? null,
+        p_id: l.id, p_ok: r.ok, p_fournisseur_id: r.id ?? null, p_erreur: r.erreur ?? null,
       })
       if (e2) console.error(`consigner ${l.id} : ${e2.message}`)
     }

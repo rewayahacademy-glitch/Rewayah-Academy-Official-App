@@ -17,6 +17,7 @@ import nodemailer from 'npm:nodemailer@6.9.16'
 import { type Envoi, entetes } from './entetes.ts'
 
 export { type Envoi, entetes, lienUnClic } from './entetes.ts'
+import { envoyerEnLotResend } from './transport_lot.ts'
 
 
 export interface Resultat {
@@ -84,4 +85,17 @@ export function envoyer(e: Envoi): Promise<Resultat> {
     return Promise.resolve({ ok: true, id: `journal-${e.idMessage}` })
   }
   return parSmtp(e)
+}
+
+/// H3 : plusieurs messages a la fois. Resend : l'envoi groupe (100 par appel). Les autres transports : un par un, comme avant.
+export async function envoyerLot(envois: Envoi[]): Promise<Resultat[]> {
+  const t = Deno.env.get('COURRIEL_TRANSPORT') ?? 'smtp'
+  if (t === 'resend') {
+    const cle = Deno.env.get('RESEND_API_KEY')
+    if (!cle) return envois.map(() => ({ ok: false, erreur: 'configuration absente : RESEND_API_KEY' }))
+    return await envoyerEnLotResend(envois, { cle })
+  }
+  const sorties: Resultat[] = []
+  for (const e of envois) sorties.push(await envoyer(e))
+  return sorties
 }
