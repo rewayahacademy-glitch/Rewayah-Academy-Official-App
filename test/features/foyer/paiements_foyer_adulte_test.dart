@@ -101,11 +101,12 @@ void main() {
     // Les soldes ne sont plus repetes ici (E-11, revue FI-VAGUE-R R1-06) :
     // la synthese et les cartes de Ma famille les portent.
     expect(find.byType(ResumeSoldes), findsNothing);
-    // Un seul bouton : « Recharger », raccourci vers LA recharge (FI-7).
+    // Un seul bouton : « Payer » (H1 : le mot visible), raccourci vers LE
+    // paiement (FI-7).
     expect(find.byType(ActionPrincipale), findsOneWidget);
     final Finder recharger = find.byKey(PaiementsComptePage.rechargerKey);
     expect(
-      find.descendant(of: recharger, matching: find.text('Recharger')),
+      find.descendant(of: recharger, matching: find.text('Payer')),
       findsOneWidget,
     );
     // L'historique : le paiement qui a recharge le foyer, avec son

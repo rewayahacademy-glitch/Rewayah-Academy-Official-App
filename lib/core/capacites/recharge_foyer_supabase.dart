@@ -87,17 +87,40 @@ class RechargeFoyerSupabase
   final Map<String, ({String recapitulatifId, String cle})> _demandes =
       <String, ({String recapitulatifId, String cle})>{};
 
+  /// H1 : toute commande en attente se reprend, meme apres un rechargement de
+  /// la page ; sans la memoire de cette session, le serveur relit lui-meme le
+  /// recapitulatif et la cle de la commande (`reprendre`).
   @override
-  bool peutRouvrir(String commandeId) => _demandes.containsKey(commandeId);
+  bool peutRouvrir(String commandeId) => true;
 
   @override
   Future<FormulairePaiement?> rouvrirFormulaire(String commandeId) async {
     final ({String recapitulatifId, String cle})? d = _demandes[commandeId];
-    if (d == null) return null;
     // La meme cle rend la meme commande ; le serveur ferme l'ancien
     // formulaire puis en ouvre un neuf (PAY-UX).
-    await payer(recapitulatifId: d.recapitulatifId, cle: d.cle);
+    if (d != null) {
+      await payer(recapitulatifId: d.recapitulatifId, cle: d.cle);
+    } else {
+      await _ouvrir(<String, dynamic>{'reprendre': commandeId});
+    }
     return _formulaires[commandeId];
+  }
+
+  /// H1 : le formulaire n'a pas pu envoyer un paiement ; la cause part au
+  /// journal du serveur. Un echec de cet envoi ne dit rien a la famille.
+  @override
+  void signalerFormulaire(String commandeId, String etape, String message) {
+    unawaited(
+      Future<Object?>.sync(
+        () => _payer(<String, dynamic>{
+          'signaler': <String, dynamic>{
+            'commandeId': commandeId,
+            'etape': etape,
+            'message': message,
+          },
+        }),
+      ).then<void>((Object? _) {}, onError: (Object _) {}),
+    );
   }
 
   @override
@@ -185,10 +208,20 @@ class RechargeFoyerSupabase
     required String recapitulatifId,
     required String cle,
   }) async {
+    final String commande = await _ouvrir(<String, dynamic>{
+      'recapitulatifId': recapitulatifId,
+      'cle': cle,
+    });
+    _demandes[commande] = (recapitulatifId: recapitulatifId, cle: cle);
+    return commande;
+  }
+
+  /// Demande au serveur le formulaire d'une commande ([corps] : un depart ou
+  /// une reprise) et le garde pour la page de resultat.
+  Future<String> _ouvrir(Map<String, dynamic> corps) async {
     final Map<String, dynamic> j = objetJson(
       await _payer(<String, dynamic>{
-        'recapitulatifId': recapitulatifId,
-        'cle': cle,
+        ...corps,
         'retour': adresseRetour(),
         // PAY-UX : la langue des lignes de paiement.
         'langue': LocaleSettings.instance.currentLocale == AppLocale.ar
@@ -198,7 +231,6 @@ class RechargeFoyerSupabase
       'paiement',
     );
     final String commande = texteJson(j, 'commandeId');
-    _demandes[commande] = (recapitulatifId: recapitulatifId, cle: cle);
     final String? secretClient = texteNullableJson(j, 'secretClient');
     final String? clePublique = texteNullableJson(j, 'clePublique');
     if (secretClient != null && clePublique != null) {
@@ -220,14 +252,31 @@ class RechargeFoyerSupabase
   }
 
   @override
-  Future<SuiviPaiement> suivre(String commandeId) async => suiviPaiementJson(
-    await appelerFinance(
-      _rpc,
-      'recharge_suivre',
-      _dependance,
-      <String, dynamic>{'p_commande': commandeId},
-    ),
-  );
+  Future<SuiviPaiement> suivre(String commandeId) async {
+    final SuiviPaiement suivi = await _lireSuivi(commandeId);
+    if (suivi.etat != EtatPaiement.attenteConfirmation) return suivi;
+    // H1 (FAM-3) : une commande en attente est relue chez Stripe par le
+    // serveur. Paiement deja confirme la-bas (webhook en retard ou perdu) : le
+    // serveur credite, et l'etat a jour est relu une fois. Tout echec de cette
+    // verification laisse l'etat lu, sans relance.
+    try {
+      final Object? v = await _payer(<String, dynamic>{'verifier': commandeId});
+      if (v is Map && v['issue'] != null) return await _lireSuivi(commandeId);
+    } on Object {
+      // « En attente » reste vrai : « Actualiser » refera la verification.
+    }
+    return suivi;
+  }
+
+  Future<SuiviPaiement> _lireSuivi(String commandeId) async =>
+      suiviPaiementJson(
+        await appelerFinance(
+          _rpc,
+          'recharge_suivre',
+          _dependance,
+          <String, dynamic>{'p_commande': commandeId},
+        ),
+      );
 }
 
 /// Un beneficiaire de `recharge_beneficiaires`.
