@@ -27,7 +27,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../capacites/capacite_indisponible.dart';
 import '../capacites/permission_insuffisante.dart';
+import '../gestion_eleves/porte_bureau.dart' show lecturesDirectionProvider;
 
 /// Les quatre piles ou Praxis range un dossier (liste fermee du serveur).
 enum PilePraxis {
@@ -689,6 +691,10 @@ const int pagesPraxisMax = 10;
 /// Tous les rangements courants que la direction peut lire, page apres page.
 final FutureProvider<PageRangements> rangementsPraxisProvider =
     FutureProvider.autoDispose<PageRangements>((Ref ref) async {
+      // H5-H6 (STU-1) : reserve a la direction ; rien pour un collaborateur.
+      if (!ref.watch(lecturesDirectionProvider)) {
+        throw const CapaciteIndisponible('direction_praxis_rangements');
+      }
       final ServiceTravailPraxis s = ref.watch(serviceTravailPraxisProvider);
       final List<RangementPraxis> lignes = <RangementPraxis>[];
       PageRangements? premiere;
@@ -712,6 +718,10 @@ final FutureProvider<PageRangements> rangementsPraxisProvider =
 /// Toutes les impressions courantes que la direction peut lire.
 final FutureProvider<PageImpressions> impressionsPraxisProvider =
     FutureProvider.autoDispose<PageImpressions>((Ref ref) async {
+      // H5-H6 (STU-1) : reserve a la direction ; rien pour un collaborateur.
+      if (!ref.watch(lecturesDirectionProvider)) {
+        throw const CapaciteIndisponible('direction_praxis_impressions');
+      }
       final ServiceTravailPraxis s = ref.watch(serviceTravailPraxisProvider);
       final List<ImpressionPraxis> lignes = <ImpressionPraxis>[];
       PageImpressions? premiere;

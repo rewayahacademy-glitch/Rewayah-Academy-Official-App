@@ -16,6 +16,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/candidature/piece_candidature.dart';
 import '../../core/capacites/port_revue_dossiers.dart';
+import '../../core/gestion_eleves/porte_bureau.dart'
+    show lecturesDirectionProvider;
 import '../../core/i18n/strings.g.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -65,6 +67,17 @@ class PieceSurPlace extends ConsumerWidget {
     final r = t.admin.candidatures.detail;
     final TextStyle muet = AppPalette.of(context).inkMuted
         .applyTo(Theme.of(context).textTheme.bodyMedium ?? const TextStyle());
+    // H5-H6 (STU-1) : la piece d'identite et son etat ne sont jamais lisibles
+    // par une mission (decision BE-2a du 16/11/2026) ; le collaborateur lit une
+    // phrase vraie, au lieu d'un refus du serveur dit « ne se charge pas ».
+    if (!ref.watch(lecturesDirectionProvider)) {
+      return Column(
+        key: cle,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[Text(r.pieceDirection, style: muet)],
+      );
+    }
     final AsyncValue<PieceCandidature?> lecture = ref.watch(
       pieceCandidatureProvider(candidatureId),
     );
