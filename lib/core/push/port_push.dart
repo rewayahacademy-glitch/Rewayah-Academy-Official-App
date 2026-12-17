@@ -108,8 +108,13 @@ abstract interface class NavigateurPush {
 
   /// Demande l'autorisation et abonne l'appareil. A appeler depuis le geste
   /// de la personne, sans attente avant : la demande doit suivre le geste.
-  /// Leve [ActivationRefusee].
-  Future<AbonnementNavigateur> activer(String clePublique);
+  /// [renouveler] : l'abonnement de l'appareil est remplace par un neuf, meme
+  /// s'il porte la bonne cle (le service de push l'a refuse et le serveur l'a
+  /// retire ; H3, 17/12/2026). Leve [ActivationRefusee].
+  Future<AbonnementNavigateur> activer(
+    String clePublique, {
+    bool renouveler = false,
+  });
 
   /// Retire l'abonnement de cet appareil ; rend son adresse, ou nulle.
   Future<String?> desactiver();

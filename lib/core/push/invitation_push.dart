@@ -55,7 +55,10 @@ class InvitationPush extends Notifier<EtatInvitationPush> {
   Future<void> verifier() async {
     if (_verifiee) return;
     _verifiee = true;
-    if (lireMemoireAppareil(cleMemoireInvitationPush) != null) return;
+    if (lireMemoireAppareil(cleMemoireInvitationPush) != null) {
+      await _reparer();
+      return;
+    }
     final PortPush? port = ref.read(portPushProvider);
     if (port == null) {
       _verifiee = false;
@@ -74,6 +77,7 @@ class InvitationPush extends Notifier<EtatInvitationPush> {
     }
     if (lu.appareil == EtatAppareilPush.actif) {
       _retenir();
+      await _renouvelerSiInconnu(navigateur, port, lu);
       return;
     }
     final String? cle = lu.clePublique;
@@ -94,6 +98,47 @@ class InvitationPush extends Notifier<EtatInvitationPush> {
       await activerPush(navigateur, port, cle);
     } on Object {
       // Refus ou demande ignoree : retenu, la personne passe par Preferences.
+    }
+    ref.invalidate(reglagesPushProvider);
+  }
+
+  /// H3 (17/12/2026) : l'appareil se croit abonne, mais le serveur ne le
+  /// connait plus (le service de push l'a refuse, le serveur l'a retire :
+  /// `push_consigner_refus`). Il se reabonne seul, avec un abonnement neuf,
+  /// sans rien demander : l'autorisation est deja donnee. Un appareil sans
+  /// abonnement ne coute rien : seul l'etat du navigateur est lu.
+  Future<void> _reparer() async {
+    final PortPush? port = ref.read(portPushProvider);
+    if (port == null) return;
+    final NavigateurPush navigateur = ref.read(navigateurPushProvider);
+    try {
+      if (await navigateur.etat() != EtatAppareilPush.actif) return;
+      await _renouvelerSiInconnu(
+        navigateur,
+        port,
+        await lireReglagesPush(navigateur, port),
+      );
+    } on Object {
+      // Serveur injoignable : on reessaiera a la prochaine ouverture.
+    }
+  }
+
+  Future<void> _renouvelerSiInconnu(
+    NavigateurPush navigateur,
+    PortPush port,
+    EtatReglagesPush lu,
+  ) async {
+    final String? cle = lu.clePublique;
+    if (lu.appareil != EtatAppareilPush.actif ||
+        lu.serveur.cetAppareil ||
+        !lu.serveur.autorise ||
+        cle == null) {
+      return;
+    }
+    try {
+      await activerPush(navigateur, port, cle, renouveler: true);
+    } on Object {
+      // Echec : Preferences reste ouvert, on reessaiera a la prochaine ouverture.
     }
     ref.invalidate(reglagesPushProvider);
   }
