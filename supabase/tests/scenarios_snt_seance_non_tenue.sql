@@ -167,6 +167,11 @@ SELECT pg_temp.vrai((SELECT count(*) FROM public.seances_reportees r JOIN public
 SELECT pg_temp.vrai(public.autoriser_jeton_video('b5e00000-0000-0000-0000-000000000202', 'b5e00000-0000-0000-0000-000000000002',
                       'wss://snt.cloud.test', 'wss://snt.auto.test')->>'role' = 'teacher',
   '2. T+29 : le titulaire de K2 obtient son jeton');
+-- H2 (17/12/2026) : la seance est tenue par la presence reelle, plus par le seul jeton : le titulaire de K2 entre
+-- dans la salle a T+29 (le webhook de la video ecrit son entree).
+INSERT INTO public.session_events (session_id, profile_id, event_type, server_ts, source)
+VALUES ('b5e00000-0000-0000-0000-000000000202', 'b5e00000-0000-0000-0000-000000000002', 'joined',
+        pg_temp.debut('b5e00000-0000-0000-0000-000000000202') + interval '29 minutes', 'livekit_webhook');
 
 CREATE TEMP TABLE argent_avant AS SELECT pg_temp.argent() AS n;
 
