@@ -99,7 +99,7 @@
      "id": "tarifs",
      "title": "El precio, por alumno y por mes.",
      "paragraphs": [
-      "El precio depende de la edad del alumno. El pago por adelantado, el padrinazgo y la beca se detallan en la página de precios. El importe final y los posibles impuestos se indican antes del pago."
+      "El precio depende de la edad del alumno. El pago por adelantado, el padrinazgo y la beca se detallan en la página de precios. El importe final se indica antes del pago."
      ],
      "links": [
       {
@@ -356,7 +356,7 @@
      "title": "4. Recibir su clase",
      "paragraphs": [
       "Cuando se crea la clase, su alumno queda inscrito en ella. La aplicación le anuncia luego su profesor y, después, la fecha y la hora de la primera sesión.",
-      "El precio es en dólares estadounidenses: su banco convierte si hace falta. Los impuestos eventuales se calculan en la compra según su país."
+      "El precio es en dólares estadounidenses."
      ]
     },
     {
@@ -385,7 +385,7 @@
    "title": "Precios de las clases de Corán en línea | Rewayah Academy",
    "description": "Los precios por mes, los descuentos del hogar, el pago por adelantado y un simulador para calcular la tarifa de su familia, sin impuestos.",
    "h1": "Precios de los cursos de Corán",
-   "intro": "El precio por alumno y por mes, sin impuestos, y todos los descuentos. El importe final y los impuestos se le indican antes del pago.",
+   "intro": "El precio por alumno y por mes, sin impuestos, y todos los descuentos. El importe final se le indica antes del pago.",
    "sections": [
     {
      "id": "remises",
@@ -419,7 +419,7 @@
       "Una sesión cancelada por la academia se sustituye."
      ],
      "paragraphs": [
-      "Los precios son en dólares estadounidenses: su banco convierte si hace falta. Los impuestos eventuales se calculan en la compra según su país. Las condiciones de venta completas están en la página Condiciones.",
+      "Los precios son en dólares estadounidenses. Las condiciones de venta completas están en la página Condiciones.",
       "Para una pregunta sobre una factura o la facturación, escriba a invoices@rewayahacademy.com."
      ],
      "links": [
@@ -1739,7 +1739,7 @@
      "id": "tarif",
      "title": "¿Dónde comprobar el precio?",
      "paragraphs": [
-      "Los precios están en la página Precios, sin impuestos. El importe exacto, impuestos incluidos, se indica antes del pago."
+      "Los precios están en la página Precios, sin impuestos. El importe exacto se indica antes del pago."
      ],
      "links": [
       {
@@ -2102,7 +2102,7 @@
      "id": "s4",
      "title": "Precio y pago",
      "paragraphs": [
-      "Los precios figuran en la página Precios y en la aplicación, en el momento de elegir una fórmula. Están en dólares estadounidenses y sin impuestos. Su banco convierte si hace falta. Los impuestos eventuales se calculan en la compra según su país.",
+      "Los precios figuran en la página Precios y en la aplicación, en el momento de elegir una fórmula. Están en dólares estadounidenses y sin impuestos.",
       "La suscripción se renueva cada mes. El sistema calcula los descuentos en la factura del hogar.",
       "El pago se realiza a través de un proveedor de pagos.",
       "No hay prueba gratuita. Usted paga al principio. Si el curso no le conviene, puede dejarlo dentro de los 14 días siguientes al pago: le reembolsamos lo que pagó, menos las sesiones ya cursadas.",

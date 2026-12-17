@@ -413,10 +413,10 @@ def notes_prix(tarifs: dict, aujourdhui: date) -> list[str]:
     Les monnaies sont celles de la décision (mentions_sous_la_grille), pas « votre monnaie »."""
     p = politique_affichee(tarifs)
     hors_taxes = "hors taxes" if p["horsTaxes"] else "taxes comprises"
-    # PAIEMENT-UNIFIE (directeur, 23/11/2026) : une seule devise, les dollars americains ; la banque convertit
-    # si besoin ; les taxes eventuelles sont calculees a l'achat selon le pays.
-    notes = [f"Prix en {NOMS_DEVISES.get(p['devise'], p['devise'])}, {hors_taxes}. Votre banque convertit si besoin ;"
-             " les taxes éventuelles sont calculées à l’achat selon votre pays."]
+    # PAIEMENT-UNIFIE (directeur, 23/11/2026) : une seule devise, les dollars americains. Harmonisation du 17/12/2026 :
+    # la phrase sur la conversion par la banque et sur les taxes calculees a l'achat disparait (aucune taxe n'est
+    # ajoutee aujourd'hui, l'application ne calcule rien de tel).
+    notes = [f"Prix en {NOMS_DEVISES.get(p['devise'], p['devise'])}, {hors_taxes}."]
     date_note = note_date_effet(tarifs, aujourdhui)
     return [date_note] + notes if date_note else notes
 
