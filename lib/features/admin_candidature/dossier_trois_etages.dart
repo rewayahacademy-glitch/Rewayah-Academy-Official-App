@@ -32,6 +32,8 @@ import '../../core/candidature/port_import_candidatures.dart';
 import '../../core/candidature/port_invitations_personnelles.dart';
 import '../../core/candidature/synthese_candidature.dart';
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/gestion_eleves/porte_bureau.dart'
+    show lecturesDirectionProvider;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
@@ -1005,10 +1007,12 @@ class _EtatCorpsDossier extends ConsumerState<CorpsDossier> {
     // PIECE-DANS-DOSSIER (16/11/2026) : la pastille de la piece dit la verite
     // de la piece lue au serveur (la meme lecture que la ligne dessous), pas un
     // controle qui confond « deposee, pas encore validee » et « manquante ».
-    final StatutPieceCandidature? statutPiece = ref
-        .watch(pieceCandidatureProvider(detail.ligne.id))
-        .value
-        ?.statut;
+    // H5-H6 (STU-1) : un collaborateur ne lit pas la piece (decision BE-2a) :
+    // la pastille suit alors les controles du dossier.
+    final StatutPieceCandidature? statutPiece =
+        ref.watch(lecturesDirectionProvider)
+        ? ref.watch(pieceCandidatureProvider(detail.ligne.id)).value?.statut
+        : null;
     final PastilleRubrique? pastillePiece = switch (statutPiece) {
       StatutPieceCandidature.enAttente => PastilleRubrique.aVoir,
       StatutPieceCandidature.validee => PastilleRubrique.bon,
@@ -1258,20 +1262,24 @@ class _EtatCorpsDossier extends ConsumerState<CorpsDossier> {
       children: <Widget>[
         if (widget.passage != null) ...<Widget>[Ecart.vMd, widget.passage!],
         if (widget.reglage != null) ...<Widget>[Ecart.vMd, widget.reglage!],
-        // PX-2 : ce que Praxis a prepare pour ce dossier (rien s'il n'a rien
-        // prepare). Il n'execute jamais : la direction valide ou ecarte.
-        PropositionsPraxisDossier(
-          reference: detail.ligne.reference,
-          candidatureId: detail.ligne.id,
-          onTraitee: widget.onPropositionTraitee,
-        ),
-        // PRAXIS-VISIBLE : l'avis de Praxis sur ce dossier et la pile ou il
-        // l'a range, a cote des informations du dossier. Un avis, jamais une
-        // decision : rien ne s'y fait.
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.lg),
-          child: AvisPraxisDossier(reference: detail.ligne.reference),
-        ),
+        // H5-H6 (STU-1) : le travail de Praxis est celui de la direction ; un
+        // collaborateur ne le demande pas (ni erreur, ni bloc vide).
+        if (ref.watch(lecturesDirectionProvider)) ...<Widget>[
+          // PX-2 : ce que Praxis a prepare pour ce dossier (rien s'il n'a rien
+          // prepare). Il n'execute jamais : la direction valide ou ecarte.
+          PropositionsPraxisDossier(
+            reference: detail.ligne.reference,
+            candidatureId: detail.ligne.id,
+            onTraitee: widget.onPropositionTraitee,
+          ),
+          // PRAXIS-VISIBLE : l'avis de Praxis sur ce dossier et la pile ou il
+          // l'a range, a cote des informations du dossier. Un avis, jamais une
+          // decision : rien ne s'y fait.
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.lg),
+            child: AvisPraxisDossier(reference: detail.ligne.reference),
+          ),
+        ],
       ],
     );
     final Widget liste = KeyedSubtree(

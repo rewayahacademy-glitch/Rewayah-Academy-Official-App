@@ -73,6 +73,29 @@ final Provider<bool> capacitesBureauEnLectureProvider = Provider<bool>((
       !ref.watch(capacitesDirectionProvider).hasValue;
 });
 
+/// H5-H6 (17/12/2026, STU-1) : vrai quand les lectures que le serveur reserve a
+/// la direction elle-meme (garde `app_role() = 'admin'`) peuvent etre demandees
+/// pour la personne connectee : la photo et la piece d'identite d'un candidat,
+/// les attentes du recrutement, le travail de Praxis, les alertes, les compteurs
+/// de la barre. Faux pour un collaborateur du bureau (un enseignant ou un
+/// comptable qui porte une mission ou des capacites, un associe) : ces demandes
+/// finissaient en refus (403) relances, et la page disait qu'une information ne
+/// se chargeait pas (journal de l'API, 14/12/2026). Le serveur reste la
+/// barriere ; ceci n'evite qu'une demande perdue d'avance. Session illisible
+/// (tests, demonstration) : vrai, rien ne change.
+final Provider<bool> lecturesDirectionProvider = Provider<bool>((Ref ref) {
+  try {
+    final AppRole? role = ref.watch(
+      sessionProvider.select((SessionState s) => s.role),
+    );
+    return role != AppRole.teacher &&
+        role != AppRole.accountant &&
+        role != AppRole.associe;
+  } on Object {
+    return true;
+  }
+});
+
 bool _sous(String chemin, String base) =>
     chemin == base || chemin.startsWith('$base/');
 

@@ -5141,6 +5141,7 @@
         "courriels": "Courriels",
         "pieceEchec": "La pièce d'identité n'a pas pu être lue. Réessayez.",
         "pieceSansCompte": "Aucun compte n'est encore rattaché à cette candidature\u00a0: la pièce se dépose après l'inscription.",
+        "pieceDirection": "La pièce d'identité est vérifiée par la direction\u00a0: elle ne s'ouvre pas ici.",
         "pieceMotif": "{etat}\u00a0: {motif}",
         "ouvrirDossier": "Ouvrir dans Dossiers à valider",
         "responsable": "Responsable",
@@ -10375,6 +10376,8 @@
     "espaceBureauDetail": "Les pages de la direction que vos droits ouvrent.",
     "monEspaceEnseignant": "Mon espace enseignant",
     "monEspaceComptable": "Mon espace comptable",
+    "bureauHorsMissionsTitre": "Cette page n'est pas dans vos missions",
+    "bureauHorsMissions": "Voici la première page de vos missions. La direction peut vous en confier d'autres.",
     "bureauRestreintTitre": "Cette page n'est pas dans vos droits",
     "bureauRestreint": "Voici la première page que vous pouvez ouvrir. La direction peut vous donner d'autres droits."
   },

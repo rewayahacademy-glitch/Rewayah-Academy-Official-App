@@ -3314,6 +3314,8 @@
     "espaceBureauDetail": "صفحات الإدارة التي تفتحها حقوقك.",
     "monEspaceEnseignant": "مساحتي كمعلّم",
     "monEspaceComptable": "مساحتي كمحاسب",
+    "bureauHorsMissionsTitre": "هذه الصفحة ليست ضمن مهامك",
+    "bureauHorsMissions": "هذه أول صفحة من مهامك. يمكن للإدارة أن تكلّفك بمهام أخرى.",
     "bureauRestreintTitre": "هذه الصفحة ليست ضمن حقوقك",
     "bureauRestreint": "هذه أول صفحة يمكنك فتحها. يمكن للإدارة أن تمنحك حقوقًا أخرى."
   },
@@ -6333,6 +6335,7 @@
         "courriels": "الرسائل الإلكترونية",
         "pieceEchec": "تعذّرت قراءة وثيقة الهوية. أعد المحاولة.",
         "pieceSansCompte": "لا يوجد بعد حساب مرتبط بهذا الترشح: تُرفع الوثيقة بعد التسجيل.",
+        "pieceDirection": "تتحقق الإدارة من وثيقة الهوية: لا تُفتح هنا.",
         "pieceMotif": "⁨{etat}⁩: ⁨{motif}⁩",
         "ouvrirDossier": "الفتح في ملفات للاعتماد",
         "responsable": "المسؤول",

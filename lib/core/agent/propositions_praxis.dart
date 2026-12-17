@@ -12,6 +12,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../gestion_eleves/porte_bureau.dart' show lecturesDirectionProvider;
+
 /// Les gestes que Praxis peut preparer (liste fermee, comme le serveur).
 enum GestePrepare {
   /// Demander un complement au candidat.
@@ -248,6 +250,10 @@ final Provider<ServicePropositionsPraxis> servicePropositionsPraxisProvider =
 /// une liste vide) ; pas de nouvel essai automatique.
 final FutureProvider<List<PropositionPraxis>> propositionsPraxisProvider =
     FutureProvider.autoDispose<List<PropositionPraxis>>(
-      (Ref ref) => ref.watch(servicePropositionsPraxisProvider).ouvertes(),
+      // H5-H6 (STU-1) : le travail de Praxis est celui de la direction ; un
+      // collaborateur n'en a aucune proposition, sans demande perdue d'avance.
+      (Ref ref) => ref.watch(lecturesDirectionProvider)
+          ? ref.watch(servicePropositionsPraxisProvider).ouvertes()
+          : Future<List<PropositionPraxis>>.value(const <PropositionPraxis>[]),
       retry: (int retryCount, Object error) => null,
     );
