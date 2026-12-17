@@ -101,6 +101,7 @@ class AdminShell extends StatelessWidget {
     this.onRechercheMetier,
     this.onDeconnexion,
     this.entreeEspace,
+    this.contexte,
     this.sousLiens = const <AdminDomaine, List<SousLien>>{},
     this.cheminCourant,
     this.conversationOuverte = false,
@@ -134,6 +135,13 @@ class AdminShell extends StatelessWidget {
   /// L'autre espace de la meme personne (« Mon espace enseignant »), dans le
   /// menu du compte au pied de la colonne. Nul : rien.
   final EntreeEspace? entreeEspace;
+
+  /// H5-H6 (17/12/2026, STU-3) : le contexte, ecrit en permanence pour une
+  /// personne qui en a plusieurs (« Bureau de la direction » pour un
+  /// enseignant ou un comptable) : sous son nom au pied de la colonne
+  /// (tablette, ordinateur), et dans la barre du haut au telephone, a cote du
+  /// Menu. Nul : rien (la direction elle-meme n'a que ce bureau).
+  final String? contexte;
 
   /// Le retour pose sur chaque page de la coquille (spec section 26 ter,
   /// Q14) : vers l'Accueil, nul sur l'Accueil lui-meme.
@@ -217,6 +225,11 @@ class AdminShell extends StatelessWidget {
     'admin-shell-barre-laterale',
   );
 
+  /// La cle du contexte ecrit dans la barre du telephone (H5-H6).
+  static const Key cleContexteBarre = ValueKey<String>(
+    'admin-shell-contexte-barre',
+  );
+
   /// Cle du bouton du panneau, a partir de 1200 (NAV-REFONTE etape 4).
   static const Key boutonPanneauKey = ValueKey<String>(
     'admin-shell-bouton-panneau',
@@ -264,6 +277,7 @@ class AdminShell extends StatelessWidget {
         chemin == Routes.compte ? onCompte() : onAller(chemin),
     onDeconnexion: onDeconnexion,
     entreeEspace: entreeEspace,
+    contexte: contexte,
   );
 
   Widget _construire(BuildContext context) {
@@ -460,6 +474,7 @@ class AdminShell extends StatelessWidget {
                 _BarreMobile(
                   onRecherche: onAller,
                   onCompte: onCompte,
+                  contexte: contexte,
                   cloche: cloche,
                   messages: messages,
                   notifications: notifications == null
@@ -1890,7 +1905,11 @@ class _BarreMobile extends StatefulWidget {
     this.messages,
     this.notifications,
     this.onRechercheMetier,
+    this.contexte,
   });
+
+  /// H5-H6 (STU-3) : le contexte ecrit a cote du Menu ; nul : rien.
+  final String? contexte;
 
   /// CLOCHE-EN-HAUT : la cloche des notifications, globale, dans la barre.
   final Widget? notifications;
@@ -1981,6 +2000,7 @@ class _BarreMobileState extends State<_BarreMobile> {
     bool alertes = true,
   }) => Builder(
     builder: (BuildContext context) {
+      final AppPalette palette = AppPalette.of(context);
       return Row(
         children: <Widget>[
           Builder(
@@ -1991,11 +2011,27 @@ class _BarreMobileState extends State<_BarreMobile> {
             ),
           ),
           ecart,
-          // RECHERCHE-LOUPE (directeur, 16/11/2026 : « un gros rectangle,
-          // moche, mal place ») : au telephone, la recherche est toujours une
-          // loupe qui ouvre le meme champ en feuille, jamais un champ en
-          // ligne dans la barre.
-          const Spacer(),
+          // H5-H6 (STU-3) : le contexte, dans la place libre entre le Menu et
+          // la loupe ; il se coupe avant de pousser une cible.
+          if (widget.contexte case final String ici)
+            Expanded(
+              child: Text(
+                ici,
+                key: AdminShell.cleContexteBarre,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.graisse(
+                  Theme.of(context).textTheme.labelLarge ?? const TextStyle(),
+                  FontWeight.w600,
+                ).copyWith(color: palette.inkMuted.asBorderSide().color),
+              ),
+            )
+          else
+            // RECHERCHE-LOUPE (directeur, 16/11/2026 : « un gros rectangle,
+            // moche, mal place ») : au telephone, la recherche est toujours
+            // une loupe qui ouvre le meme champ en feuille, jamais un champ
+            // en ligne dans la barre.
+            const Spacer(),
           _BoutonRecherche(
             onRecherche: widget.onRecherche,
             studio: widget.studio,

@@ -6,9 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../communications/visibilite_onglet.dart';
+import 'capacites_direction.dart';
 import 'compteurs_supabase.dart';
 import 'page_curseur.dart';
 import 'port_noms.dart';
+import 'porte_bureau.dart' show lecturesDirectionProvider;
 
 /// Les compteurs de la gestion des eleves.
 class CompteursGestion {
@@ -195,6 +197,22 @@ final Provider<PortCompteurs> portCompteursProvider = Provider<PortCompteurs>(
 /// compte).
 final FutureProvider<CompteursGestion> compteursGestionProvider =
     FutureProvider<CompteursGestion>((Ref ref) async {
+      // H5-H6 (STU-1) : le serveur exige inscriptions.voir, eleves.voir ou
+      // classes.voir ; sans l'une d'elles (une mission seule), aucun compteur
+      // n'est demande : la barre n'en affiche pas, au lieu d'un refus relance.
+      if (!ref.watch(lecturesDirectionProvider)) {
+        final CapacitesDirection? caps = ref
+            .watch(capacitesDirectionProvider)
+            .value;
+        if (caps == null ||
+            !caps.aUneDe(const <CapaciteDirection>[
+              CapaciteDirection.inscriptionsVoir,
+              CapaciteDirection.elevesVoir,
+              CapaciteDirection.classesVoir,
+            ])) {
+          return const CompteursGestion();
+        }
+      }
       final CompteursGestion lus = await ref
           .watch(portCompteursProvider)
           .lire();

@@ -324,6 +324,7 @@ import '../config/env.dart';
 import '../domain/enums.dart';
 import '../dossier/resignature_contrat.dart';
 import '../finance/montant.dart';
+import '../foyer/selection_eleve.dart' show selectionEleveProvider;
 import '../fraicheur/relecture_page.dart';
 import '../gestion_eleves/capacites_direction.dart';
 import '../gestion_eleves/capacites_effectives.dart';
@@ -338,6 +339,7 @@ import '../icons/app_icons.dart';
 import '../import_inscriptions/accueil_inscrits.dart';
 import '../lieu/lieu.dart';
 import '../mouvement/transitions.dart';
+import '../navigation/retour_ferme_feuille.dart' show RetourFermeFeuille;
 import '../recherche/controleur_recherche.dart';
 import '../recherche/modeles_recherche.dart';
 import '../session/atterrissage_adulte.dart';
@@ -542,7 +544,28 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
   // compte le retrouve, la fonction `invitation-compte` est appelee avec lui.
   retenirInvitationDepuisAdresse(Uri.base);
 
-  return GoRouter(
+  // H5-H6 (STU-3, FAM-6) : la garde des contextes du retour du navigateur lit
+  // l'adresse que ce routeur montre, et le dernier contexte ou il est passe
+  // (`RetourFermeFeuille`).
+  GoRouter? cree;
+  void noter() {
+    final GoRouter? r = cree;
+    if (r != null) {
+      RetourFermeFeuille.noterAdresse(
+        r.routerDelegate.currentConfiguration.uri,
+      );
+    }
+  }
+
+  RetourFermeFeuille.adresseCourante = () =>
+      cree?.routerDelegate.currentConfiguration.uri;
+  RetourFermeFeuille.enfantChoisi = () => ref.read(selectionEleveProvider);
+  ref.onDispose(() {
+    cree?.routerDelegate.removeListener(noter);
+    RetourFermeFeuille.oublier();
+  });
+
+  final GoRouter routeur = GoRouter(
     initialLocation: Routes.racine,
     refreshListenable: rafraichisseur,
     redirect: (BuildContext _, GoRouterState etat) {
@@ -3721,6 +3744,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       ],
     ],
   );
+  cree = routeur;
+  routeur.routerDelegate.addListener(noter);
+  return routeur;
 });
 
 /// Un parametre de chemin, ou la chaine vide (jamais une exception : un
@@ -3931,6 +3957,32 @@ class _CoquilleSecondaire extends ConsumerWidget {
         child: child,
       );
     }
+    // H5-H6 (17/12/2026, STU-3) : une page commune (le Compte, la recherche)
+    // ouverte depuis le bureau de la direction par un enseignant ou un
+    // comptable y reste : la meme coquille, le meme contexte ecrit. On n'en
+    // sort que par le selecteur du cercle Compte, qui nomme l'espace cible.
+    final CapacitesDirection? capsBureau = ref.watch(capacitesBureauProvider);
+    if (capsBureau != null &&
+        ref.watch(espacesCompteProvider.select((EspacesCompte e) => e.actif)) ==
+            EspaceTravail.bureau) {
+      final String? premiere = premierePageBureau(capsBureau);
+      return MarqueContexte(
+        espace: EspaceTravail.bureau,
+        child: AdminShell(
+          domaines: domainesDuBureau(capsBureau),
+          domaineActif: null,
+          onAller: aller,
+          onCompte: () => aller(Routes.compte),
+          onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
+          onRetour: () => retourBureau(context, repli: premiere),
+          sousLiens: sousLiensDuBureau(capsBureau, sousLiensAdmin()),
+          cheminCourant: adresseRouteurSur(context)?.toString(),
+          entreeEspace: entreeMonEspace(effectif),
+          contexte: libelleEspace(EspaceTravail.bureau),
+          child: child,
+        ),
+      );
+    }
     if (effectif == AppRole.admin) {
       return AdminShell(
         onRechercheMetier:
@@ -4044,9 +4096,10 @@ class _CoquilleSecondaire extends ConsumerWidget {
         onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
         // V1-EQUIPE-INVITER-EXISTANT : « Bureau de la direction », seulement
         // pour une personne dont une capacite ouvre une page.
-        entreeEspace: entreeBureauDeLaDirection(
-          ref.watch(capacitesBureauProvider),
-        ),
+        entreeEspace: entreeBureauDeLaDirection(capsBureau),
+        // H5-H6 (STU-3) : le contexte ecrit sous le nom, quand la personne en a
+        // plusieurs.
+        contexte: contexteEcrit(ref),
         child: child,
       ),
     );
@@ -4219,6 +4272,9 @@ class _CoquilleNavigation extends ConsumerWidget {
         entreeEspace: entreeBureauDeLaDirection(
           ref.watch(capacitesBureauProvider),
         ),
+        // H5-H6 (STU-3) : le contexte ecrit sous le nom, quand la personne en a
+        // plusieurs.
+        contexte: contexteEcrit(ref),
         // Les entrees secondaires sont des routes de premier niveau **hors** de
         // la coquille : elles se rejoignent par `go`, jamais par `goBranch`, qui
         // ne connait que les branches.
@@ -4356,7 +4412,16 @@ class _CoquilleNavigation extends ConsumerWidget {
         actif: rechercheServie,
         child: role == AppRole.controller
             ? GardeControle(child: avecEspaces)
-            : avecRetour(avecEspaces),
+            // H5-H6 (STU-3) : la coquille de l'enseignant ou du comptable pose
+            // son contexte ; une page commune s'ouvre ensuite dans celle-ci.
+            : MarqueContexte(
+                espace: switch (role) {
+                  AppRole.teacher => EspaceTravail.enseignement,
+                  AppRole.accountant => EspaceTravail.comptabilite,
+                  _ => null,
+                },
+                child: avecRetour(avecEspaces),
+              ),
       );
     }
     // Le tuteur porte, sur chaque page de sa coquille, la cloche des
@@ -4521,18 +4586,32 @@ class _CoquilleAdmin extends ConsumerWidget {
     // ALERTE-1 : la cloche n'existe que si la capacite « alertes » rend
     // quelque chose (jamais en production avant DASH-BR-03, Q5) ; son point
     // dit qu'une alerte urgente est ouverte. Jamais deduite du role.
-    final int? urgentes = ref.watch(alertesUrgentesProvider);
+    // H5-H6 (STU-1) : un collaborateur n'a ni la cloche ni les messages de la
+    // direction ; leurs lectures (reservees a la direction) ne partent pas.
+    final int? urgentes = restreint ? null : ref.watch(alertesUrgentesProvider);
 
     // MESSAGERIE-TEMPS-REEL (14/11/2026) : un message attend (candidat, ou
     // toute conversation de la direction) : l'acces aux Messages se pose dans
     // l'en-tete avec son nombre, mis a jour en direct ; rien sinon.
-    final int messagesNonLus = ref.watch(nonLusMessagesProvider).value ?? 0;
+    final int messagesNonLus = restreint
+        ? 0
+        : ref.watch(nonLusMessagesProvider).value ?? 0;
     // FINITIONS-MESSAGERIE : la page affichee allume l'icone qui y mene.
     final String chemin = adresseRouteurSur(context)?.path ?? '';
     final bool surMessages = chemin.startsWith(
       Routes.adminCommunicationsMessages,
     );
     final bool surAlertes = chemin.startsWith(Routes.adminAlertes);
+    // H5-H6 (17/12/2026, STU-3) : la premiere page d'un collaborateur est la
+    // racine de son bureau, comme l'Accueil pour la direction : le retour n'y
+    // mene nulle part (le telephone quitte, l'ordinateur ne fait rien). Avant,
+    // il menait a l'Accueil, qui renvoyait a la meme page.
+    final String? racineBureau = bureauExterne && capacites != null
+        ? premierePageBureau(capacites)
+        : null;
+    final bool aLaRacine =
+        (domaine == AdminDomaine.accueil && !sousPage) ||
+        (racineBureau != null && chemin == racineBureau);
 
     // RECH-D5 : la loupe d'en-tete ouvre aussi la recherche metier, quand un
     // domaine est servi a l'espace administration.
@@ -4550,7 +4629,7 @@ class _CoquilleAdmin extends ConsumerWidget {
     // quitter. Sur l'Accueil, rien ne change (au telephone, on quitte).
     return BackButtonListener(
       onBackButtonPressed: () async {
-        if (domaine == AdminDomaine.accueil && !sousPage) return false;
+        if (aLaRacine) return false;
         if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
         if (await Navigator.of(context).maybePop()) return true;
         if (!context.mounted) return true;
@@ -4594,9 +4673,7 @@ class _CoquilleAdmin extends ConsumerWidget {
           // revient avec son adresse, donc ses filtres) ; sinon (lien direct,
           // rechargement, onglet de la barre laterale) le parent logique, et
           // l'Accueil a la racine d'une rubrique. Aucun retour sur l'Accueil.
-          onRetour: domaine == AdminDomaine.accueil && !sousPage
-              ? null
-              : () => retourBureau(context),
+          onRetour: aLaRacine ? null : () => retourBureau(context),
           cloche: urgentes == null || restreint
               ? null
               : ClocheNotifications(
@@ -4704,6 +4781,9 @@ class _CoquilleAdmin extends ConsumerWidget {
           // (navigation par role, la barriere reste la RLS) ; une page ne lit
           // jamais le role.
           entreeEspace: bureauExterne ? entreeMonEspace(roleDuBureau) : null,
+          // H5-H6 (STU-3) : « Bureau de la direction », ecrit au cercle Compte
+          // et dans la barre du telephone, pour un collaborateur.
+          contexte: bureauExterne ? libelleEspace(EspaceTravail.bureau) : null,
           // EQUIPE-UNE-ENTREE : les sous-navigations d'un enseignant ou d'un
           // comptable ne montrent que les pages que ses droits ouvrent (une
           // mission : les Candidatures, et rien de plus).
@@ -4718,7 +4798,11 @@ class _CoquilleAdmin extends ConsumerWidget {
                           ).values)
                             for (final SousLien l in liens) l.chemin,
                         },
-                  child: _BureauRestreint(child: child),
+                  // H5-H6 (STU-3) : le bureau pose son contexte.
+                  child: MarqueContexte(
+                    espace: EspaceTravail.bureau,
+                    child: _BureauRestreint(child: child),
+                  ),
                 )
               : associe
               ? PagesOuvertesCoquille(
@@ -4735,17 +4819,22 @@ class _CoquilleAdmin extends ConsumerWidget {
 /// V1-EQUIPE-INVITER-EXISTANT : pour un enseignant ou un comptable, une page de
 /// la direction que ses capacites ne couvrent pas l'a renvoye ici ; la phrase le
 /// dit, une fois, en tete de la premiere page qu'il peut ouvrir.
-class _BureauRestreint extends StatelessWidget {
+class _BureauRestreint extends ConsumerWidget {
   const _BureauRestreint({required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final bool renvoye =
         adresseRouteurSur(context)?.queryParameters[parametreBureauRestreint] ==
         '1';
     if (!renvoye) return child;
+    // H5-H6 (STU-2, pilote 17/12/2026 : « pas dans vos missions ») : une
+    // personne qui n'a qu'une mission lit le mot de ce qu'on lui confie.
+    final CapacitesDirection? caps = ref.watch(capacitesBureauProvider);
+    final bool missionSeule =
+        caps != null && caps.vide && caps.missionCandidatures;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -4753,8 +4842,12 @@ class _BureauRestreint extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: BandeauAttention(
             key: const ValueKey<String>('bureau-restreint'),
-            titre: t.compte.bureauRestreintTitre,
-            message: t.compte.bureauRestreint,
+            titre: missionSeule
+                ? t.compte.bureauHorsMissionsTitre
+                : t.compte.bureauRestreintTitre,
+            message: missionSeule
+                ? t.compte.bureauHorsMissions
+                : t.compte.bureauRestreint,
             ton: TonEtat.avertissement,
           ),
         ),

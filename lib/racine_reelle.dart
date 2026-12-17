@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'app.dart';
 import 'core/i18n/strings.g.dart';
 import 'core/session/deconnexion.dart';
+import 'core/widgets/bloc_asynchrone.dart' show relanceBornee;
 
 /// La racine de l'application reelle, qui sait se remettre a zero.
 class RacineReelle extends StatefulWidget {
@@ -49,6 +50,8 @@ class _RacineReelleState extends State<RacineReelle> {
   @override
   Widget build(BuildContext context) => ProviderScope(
     key: ValueKey<String>('portee-reelle-$_generation'),
+    // H5-H6 : trois relances espacees au plus, aucune sur un refus.
+    retry: relanceBornee,
     overrides: <Override>[
       ...widget.surcharges,
       remiseAZeroProvider.overrideWithValue(_remettreAZero),

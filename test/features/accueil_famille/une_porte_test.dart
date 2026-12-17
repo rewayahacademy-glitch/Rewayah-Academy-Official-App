@@ -16,6 +16,7 @@ import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/etat_dossier.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/navigation/retour_ferme_feuille.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
@@ -264,6 +265,57 @@ void main() {
         expect(r.height, greaterThanOrEqualTo(48));
       });
     }
+  });
+
+  // H5-H6 (17/12/2026, FAM-6) : le tuteur entre dans son espace d'eleve ; le
+  // retour (systeme, geste, navigateur) ne le ramene jamais a la famille. Il y
+  // revient par la carte qui nomme la famille.
+  group('FAM-6 : le retour ne fait pas quitter l espace de l eleve', () {
+    testWidgets('retour du systeme et glissement du bord : on reste dans '
+        'l espace de l eleve', (WidgetTester tester) async {
+      final GoRouter routeur = await _monter(tester);
+      await tester.tap(_lien);
+      await stabiliser(tester);
+      expect(find.byType(AccueilAdultePage), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await stabiliser(tester);
+      await tester.timedDragFrom(
+        const Offset(4, 400),
+        const Offset(220, 0),
+        const Duration(milliseconds: 300),
+      );
+      await stabiliser(tester);
+      expect(lieu(routeur), Routes.espaceEleveDepuisFamille);
+      expect(find.byType(AccueilAdultePage), findsOneWidget);
+      expect(find.byType(AccueilFamillePage), findsNothing);
+    }, variant: TargetPlatformVariant.all());
+
+    testWidgets('retour du navigateur vers l accueil de la famille : refuse ; '
+        'la carte qui nomme la famille y mene', (WidgetTester tester) async {
+      RetourFermeFeuille.installer();
+      RetourFermeFeuille.gardeContextes = true;
+      addTearDown(() {
+        RetourFermeFeuille.gardeContextes = false;
+        RetourFermeFeuille.desinstaller();
+      });
+      final GoRouter routeur = await _monter(tester);
+      await tester.tap(_lien);
+      await stabiliser(tester);
+      expect(
+        await tester.binding.handlePushRoute(Routes.tuteurAccueil),
+        isTrue,
+      );
+      await stabiliser(tester);
+      expect(lieu(routeur), Routes.espaceEleveDepuisFamille);
+      expect(find.byType(AccueilAdultePage), findsOneWidget);
+
+      final Finder retour = find.byKey(retourAccueilFamilleKey);
+      await tester.ensureVisible(retour);
+      await stabiliser(tester);
+      await tester.tap(retour);
+      await stabiliser(tester);
+      expect(find.byType(AccueilFamillePage), findsOneWidget);
+    });
   });
 
   group('Captures R3 ACCUEIL-TUTEUR-UNE-PORTE', () {
