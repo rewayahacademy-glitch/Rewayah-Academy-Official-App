@@ -92,4 +92,10 @@ abstract interface class SourceFormulairePaiement {
   /// deja paye) ; `null` quand il n'y a plus rien a payer. Leve
   /// [PaiementPrecedentOuvert] quand l'ancien n'a pas pu etre ferme.
   Future<FormulairePaiement?> rouvrirFormulaire(String commandeId);
+
+  /// H1 (17/12/2026) : une erreur du formulaire de [commandeId] (session
+  /// illisible, confirmation levee par Stripe.js) est signalee au serveur, qui
+  /// la journalise. Sans attente ni message : un signalement manque ne change
+  /// rien pour la personne.
+  void signalerFormulaire(String commandeId, String etape, String message);
 }

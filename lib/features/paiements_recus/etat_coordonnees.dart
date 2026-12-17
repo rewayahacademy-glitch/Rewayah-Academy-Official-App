@@ -5,17 +5,41 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
+import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_coordonnees_versement.dart';
 import '../../core/capacites/port_versements_paie.dart';
+import '../../core/domain/enums.dart';
 import '../../core/i18n/pays_iso.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/session/session_controleur.dart';
+import '../../core/session/session_state.dart';
 
 /// Mes coordonnees. **C'est aussi la capacite** qui fait apparaitre la
 /// rubrique dans Compte et dans le Profil : sans source, ou pour une personne
 /// qui n'est pas payee (`CapaciteIndisponible`), rien (jamais selon le role).
 final FutureProvider<MesCoordonneesVersement> mesCoordonneesVersementProvider =
     FutureProvider<MesCoordonneesVersement>(
-      (Ref ref) => ref.watch(portCoordonneesVersementProvider).mesCoordonnees(),
+      (Ref ref) {
+        // H1 (ENS-5) : le serveur ne sert ces coordonnees qu'a un enseignant
+        // au compte valide (`private.versement_enseignant`). Quand le jeton
+        // dit deja que ce n'est pas le cas, la question n'est pas posee : la
+        // reponse serait le meme refus (403), a chaque ouverture de Compte.
+        // Jeton pas encore lu : la question part, le serveur reste le juge.
+        final ({AppRole? role, AccountStatus? statut}) jeton = ref.watch(
+          sessionProvider.select(
+            (SessionState s) => (role: s.role, statut: s.accountStatus),
+          ),
+        );
+        final bool horsPaie =
+            (jeton.role != null && jeton.role != AppRole.teacher) ||
+            (jeton.statut != null &&
+                jeton.statut != AccountStatus.active &&
+                jeton.statut != AccountStatus.provisionalActive);
+        if (horsPaie) {
+          throw const CapaciteIndisponible('coordonnees de versement');
+        }
+        return ref.watch(portCoordonneesVersementProvider).mesCoordonnees();
+      },
       retry: (int retryCount, Object error) => null,
       dependencies: <ProviderOrFamily>[portCoordonneesVersementProvider],
     );

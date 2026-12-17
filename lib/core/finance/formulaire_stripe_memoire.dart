@@ -22,6 +22,9 @@ class FormulaireStripe extends StatelessWidget {
     required this.libelleOuCarte,
     required this.libelleEnCours,
     required this.libelleRefus,
+    required this.libelleTotal,
+    required this.libelleEnvoiImpossible,
+    this.onSignaler,
     super.key,
   });
 
@@ -50,6 +53,13 @@ class FormulaireStripe extends StatelessWidget {
   final String libelleOuCarte;
   final String libelleEnCours;
   final String libelleRefus;
+
+  /// H1 : le libelle du total et la phrase d'un envoi impossible.
+  final String libelleTotal;
+  final String libelleEnvoiImpossible;
+
+  /// H1 : le signalement d'une erreur du formulaire au serveur.
+  final void Function(String etape, String message)? onSignaler;
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();

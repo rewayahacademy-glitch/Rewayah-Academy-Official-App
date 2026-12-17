@@ -2244,6 +2244,8 @@ class _Traductions$payUx$ar extends Traductions$payUx$fr {
 	@override String get ouCarte => 'أو ادفع بالبطاقة';
 	@override String get enCours => 'جارٍ الدفع';
 	@override String get refus => 'لم يتمّ الدفع: لعلّ إحدى بيانات البطاقة ناقصة أو مرفوضة. تحقّق منها، ثم اضغط «ادفع» من جديد. لم يُدفع شيء.';
+	@override String get total => 'المبلغ الإجمالي';
+	@override String get envoiImpossible => 'تعذّر إرسال الدفعة. لم يُدفع شيء. اضغط «ادفع» من جديد؛ وإن تكرّر ذلك، فأعد تحميل الصفحة أو راسل الإدارة.';
 }
 
 // Path: cahierC1
@@ -11127,9 +11129,9 @@ class _Traductions$foyer$finances$ar extends Traductions$foyer$finances$fr {
 	// Translations
 	@override String get sansDonnees => 'تعذّر تحميل أرصدة أسرتك';
 	@override String get titre => 'الأرصدة والمدفوعات';
-	@override String get rechargerPlusieurs => 'شحن رصيد عدة ملفات';
-	@override String rechargerPour({required Object prenom}) => 'شحن رصيد ⁨${prenom}⁩';
-	@override String get recharger => 'شحن الرصيد';
+	@override String get rechargerPlusieurs => 'الدفع عن عدة ملفات';
+	@override String rechargerPour({required Object prenom}) => 'الدفع عن ⁨${prenom}⁩';
+	@override String get recharger => 'ادفع';
 	@override String get voirDetail => 'عرض التفاصيل';
 	@override String voirDetailSemantique({required Object dePrenom}) => 'عرض التفاصيل المالية ⁨${dePrenom}⁩';
 	@override String get noteSoldes => 'لكل طفل رصيده وفترته الممولة الخاصة. الوصول مرتبط بالفترة الممولة، لا بالرصيد وحده.';
@@ -11252,12 +11254,12 @@ class _Traductions$adulte$recharge$ar extends Traductions$adulte$recharge$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'شحن جديد';
+	@override String get titre => 'الدفع';
 	@override String get phrase => 'اختر مستفيدًا أو أكثر، ثم اختر عرضًا لكل واحد.';
-	@override String get verifier => 'مراجعة الشحن';
+	@override String get verifier => 'مراجعة الدفع';
 	@override String get raisonAucun => 'اختر مستفيدًا واحدًا على الأقل للمتابعة.';
-	@override String get indisponibleTitre => 'الشحن غير متاح بعد';
-	@override String get indisponiblePhrase => 'عروض الشحن غير متاحة في التطبيق بعد. لا دفع ممكن هنا الآن.';
+	@override String get indisponibleTitre => 'الدفع غير متاح بعد';
+	@override String get indisponiblePhrase => 'الدفع غير متاح في التطبيق بعد. لا دفع ممكن هنا الآن.';
 	@override String get verificationEchecTitre => 'لم تكتمل المراجعة.';
 	@override String get verificationEchecPhrase => 'اختياراتك محفوظة. يمكنك إعادة المحاولة.';
 	@override String get recapitulatif => 'الملخص حسب المستفيد';
@@ -11278,7 +11280,7 @@ class _Traductions$adulte$recharge$ar extends Traductions$adulte$recharge$fr {
 		other: 'يمكنكم الإلغاء خلال ⁨${jours}⁩ يوم من دفعتكم الأولى: نرد ما لم تتابعوه.',
 	);
 	@override String get annulerSansDuree => 'يمكنكم الإلغاء خلال الأيام التي تلي دفعتكم الأولى: نرد ما لم تتابعوه. ومدتها هي مدة سياسة الأسعار المعمول بها (صفحة الأسعار).';
-	@override String get prixEtTaxes => 'الأسعار بالدولار الأمريكي ومن دون ضرائب، ويحوّل مصرفكم المبلغ عند الحاجة. وتُحسب الضريبة المحتملة لبلدكم عند الدفع، وتطّلعون عليها قبل التأكيد.';
+	@override String get prixEtTaxes => 'الأسعار بالدولار الأمريكي، ويحوّل مصرفكم المبلغ عند الحاجة. لا تُضاف أي ضريبة: المبلغ المعروض هو المبلغ المدفوع.';
 	@override String get horsLignePayer => 'أنت غير متصل. يمكنك الدفع عند عودة الاتصال.';
 	@override String get paiementEchecTitre => 'لم يُؤكَّد الدفع.';
 	@override String get paiementEchecPhrase => 'تحقّق قبل إعادة المحاولة.';
@@ -11297,10 +11299,10 @@ class _Traductions$adulte$recharge$ar extends Traductions$adulte$recharge$fr {
 	@override String get revenirPaiements => 'العودة إلى مدفوعات الأسرة';
 	@override late final _Traductions$adulte$recharge$resultat$ar resultat = _Traductions$adulte$recharge$resultat$ar._(_root);
 	@override late final _Traductions$adulte$recharge$source$ar source = _Traductions$adulte$recharge$source$ar._(_root);
-	@override String get sansDonnees => 'تعذّر تحميل المستفيدين المطلوب شحن رصيدهم';
+	@override String get sansDonnees => 'تعذّر تحميل الملفات المطلوب الدفع عنها';
 	@override String get phraseUnique => 'ضع علامة على الملف، ثم اختر المبلغ.';
-	@override String get profils => 'ملفات لشحن رصيدها';
-	@override String get profilUnique => 'ملف لشحن رصيده';
+	@override String get profils => 'ملفات يُدفع عنها';
+	@override String get profilUnique => 'ملف يُدفع عنه';
 	@override String soldeActuel({required Object montant}) => 'الرصيد الحالي: ⁨${montant}⁩';
 	@override String montantSuggere({required Object montant}) => 'المبلغ المقترح: ⁨${montant}⁩';
 	@override String montantPour({required Object prenom}) => 'المبلغ لـ⁨${prenom}⁩';
@@ -11310,7 +11312,7 @@ class _Traductions$adulte$recharge$ar extends Traductions$adulte$recharge$fr {
 	@override String get moyen => 'وسيلة الدفع';
 	@override String get raisonMontant => 'اختر مبلغًا لكل ملف محدد.';
 	@override String get payerSeul => 'دفع';
-	@override String ajouter({required Object prenom}) => 'إضافة ⁨${prenom}⁩ إلى الشحن';
+	@override String ajouter({required Object prenom}) => 'إضافة ⁨${prenom}⁩ إلى الدفع';
 	@override String regularisationDe({required Object prenom, required Object message}) => '⁨${prenom}⁩: ⁨${message}⁩';
 	@override String get commandeRendue => 'أُرسلت الدفعة. لا تدفع مرة ثانية: تابع حالتها.';
 	@override String get suivrePaiement => 'متابعة الدفعة';
@@ -11324,15 +11326,15 @@ class _Traductions$adulte$paiements$ar extends Traductions$adulte$paiements$fr {
 
 	// Translations
 	@override String get beneficiaires => 'المستفيدون';
-	@override String get recharger => 'شحن';
+	@override String get recharger => 'ادفع';
 	@override String recapitulatif({required Object valeur}) => 'ملخص الأسرة: ⁨${valeur}⁩. يبقى كل رصيد خاصًا بمستفيده.';
 	@override String get bientotEpuise => 'على وشك النفاد';
 	@override String get inactif => 'غير نشط';
 	@override String get historique => 'سجل المدفوعات';
 	@override String get soldesIndisponiblesTitre => 'الأرصدة غير قابلة للاطلاع بعد';
-	@override String get soldesIndisponiblesPhrase => 'رصيد كل مستفيد غير متاح في التطبيق بعد. لا شحن ممكن هنا الآن.';
+	@override String get soldesIndisponiblesPhrase => 'حالة مدفوعات كل ملف غير متاحة في التطبيق بعد. لا دفع ممكن هنا الآن.';
 	@override String get aucunBeneficiaireTitre => 'لا مستفيد';
-	@override String get aucunBeneficiairePhrase => 'لا ملف طالب في أسرتك له رصيد للشحن الآن.';
+	@override String get aucunBeneficiairePhrase => 'لا ملف طالب في أسرتك عليه دفعة الآن.';
 	@override String get soldesSansDonnees => 'تعذّر تحميل أرصدة أسرتك';
 }
 
@@ -11579,7 +11581,7 @@ class _Traductions$adulte$finances$ar extends Traductions$adulte$finances$fr {
 	@override String get mouvementsContexte => 'عمليات شحنك وأقساطك الشهرية وخصوماتك وأرصدتك الدائنة، من الأحدث إلى الأقدم. لا شيء يُمحى: يُضاف التصحيح كحركة جديدة.';
 	@override String get mouvementsErreurTitre => 'تعذّرت قراءة حركاتك';
 	@override String get mouvementsIndisponiblePhrase => 'ستظهر هنا عمليات شحنك وأقساطك الشهرية حال تشغيلها.';
-	@override String get mouvementsVidePhrase => 'لا شحن ولا قسط شهري مسجَّل بعد لملفك. ستظهر الحركات هنا بعد أول دفعة.';
+	@override String get mouvementsVidePhrase => 'لا دفعة ولا قسط شهري مسجَّل بعد لملفك. ستظهر الحركات هنا بعد أول دفعة.';
 }
 
 // Path: dossiers.file
@@ -13220,7 +13222,7 @@ class _Traductions$argent$transparence$ar extends Traductions$argent$transparenc
 	@override String get magasinsTitre => 'لماذا لا يوجد التطبيق على App Store ولا على Google Play';
 	@override String get magasinsPhrase => 'تأخذ هذه المتاجر من 15 إلى 30 ٪ من كل دفعة. ولا تستطيع الأكاديمية تحمّل هذه الرسوم دون رفع أسعارها. لذلك يتم الدفع عبر الويب.';
 	@override String get taxesTitre => 'الضرائب';
-	@override String get taxesPhrase => 'أسعارنا دون احتساب الضرائب. وضريبة بلدكم، حين تكون مستحقة، تُضاف إلى الدفعة وتعود كاملة إلى الدولة: وهي غير واردة في هذا التوزيع.';
+	@override String get taxesPhrase => 'لا تُضاف أي ضريبة إلى الدفعة: السعر المعروض هو السعر الذي تدفعونه.';
 	@override String get hausseTitre => 'قد ترتفع الأسعار';
 	@override String get haussePhrase => 'تعتمد أسعارنا على كلفة الخدمات التي نستعملها وعلى التضخم. وإذا ارتفعت هذه الكلفة، فستضطر الأكاديمية إلى تعديل أسعارها. وستُعلمكم بذلك قبل الدفعة التالية، ويمكنكم التوقف إذا لم يناسبكم السعر الجديد.';
 	@override String get montantsTitre => 'المبالغ الدقيقة';
@@ -17438,7 +17440,7 @@ class _Traductions$classe$observation$motif$ar extends Traductions$classe$observ
 
 	// Translations
 	@override String get placeEleve => 'لديك مكانك الخاص في هذه الحصة: انضمّ إليها بملف الطالب الخاص بك، لا كمراقب.';
-	@override String get accesSuspendu => 'المراقبة مغلقة: لا يملك أي طالب ترافقه دخولًا مدفوعًا إلى هذه الحصة. اشحن الرصيد من «الأسرة»، أو تواصل مع الإدارة.';
+	@override String get accesSuspendu => 'المراقبة مغلقة: لا يملك أي طالب ترافقه دخولًا مدفوعًا إلى هذه الحصة. ادفع من «الأسرة»، أو تواصل مع الإدارة.';
 	@override String get visitesEpuisees => 'استخدمت زياراتك لهذه الحصة.';
 	@override String get tempsEpuise => 'نفد وقت متابعتك لهذه الحصة.';
 	@override String get seanceNonCommencee => 'تُفتح المتابعة حين تبدأ الحصة.';
@@ -19569,7 +19571,7 @@ class _Traductions$tc$observation$disponibilite$ar extends Traductions$tc$observ
 	@override String get placeEleveTitre => 'مكانك كطالب';
 	@override String get placeEleve => 'لديك مكانك الخاص في هذه الحصة: انضمّ إليها بملف الطالب الخاص بك، لا كمراقب.';
 	@override String get accesSuspenduTitre => 'الدخول معلّق بسبب الدفع';
-	@override String get accesSuspendu => 'المراقبة مغلقة: لا يملك أي طالب ترافقه دخولًا مدفوعًا إلى هذه الحصة. اشحن الرصيد من «الأسرة»، أو تواصل مع الإدارة.';
+	@override String get accesSuspendu => 'المراقبة مغلقة: لا يملك أي طالب ترافقه دخولًا مدفوعًا إلى هذه الحصة. ادفع من «الأسرة»، أو تواصل مع الإدارة.';
 	@override String get visitesEpuiseesTitre => 'لا زيارة متبقية لهذه الحصة';
 	@override String get visitesEpuisees => 'استخدمت زياراتك. يمكنك متابعة الحصة القادمة.';
 	@override String get tempsEpuiseTitre => 'انتهى وقت المتابعة';
@@ -19649,7 +19651,7 @@ class _Traductions$tc$observation$refus$ar extends Traductions$tc$observation$re
 
 	// Translations
 	@override String get placeEleve => 'لديك مكانك الخاص في هذه الحصة: انضمّ إليها بملف الطالب الخاص بك، لا كمراقب.';
-	@override String get accesSuspendu => 'الدخول إلى هذه الحصة معلّق بسبب الدفع: لا يملك أي طالب ترافقه دخولًا مدفوعًا. اشحن الرصيد من «الأسرة»، أو تواصل مع الإدارة.';
+	@override String get accesSuspendu => 'الدخول إلى هذه الحصة معلّق بسبب الدفع: لا يملك أي طالب ترافقه دخولًا مدفوعًا. ادفع من «الأسرة»، أو تواصل مع الإدارة.';
 	@override String get politiqueDesactivee => 'المتابعة معطَّلة لهذا الفصل.';
 	@override String get quotaVisites => 'استخدمت زياراتك لهذه الحصة بالفعل.';
 	@override String get tempsEpuise => 'نفد وقت متابعتك لهذه الحصة.';
@@ -26000,15 +26002,15 @@ class _Traductions$adulte$recharge$resultat$ar extends Traductions$adulte$rechar
 	@override String get soldesPhrase => 'الأرصدة الجديدة متاحة لكل ملف معني.';
 	@override String get retourSoldes => 'العودة إلى الأرصدة';
 	@override String get echecTitre => 'فشلت الدفعة';
-	@override String get echecPhrase => 'لم يُضف أي رصيد. يبقى اختيارك محفوظًا: يمكنك إعادة المحاولة أو تغيير وسيلة الدفع.';
+	@override String get echecPhrase => 'لم يُدفع شيء. يبقى اختيارك محفوظًا: يمكنك إعادة المحاولة أو تغيير وسيلة الدفع.';
 	@override String get echecMotif => 'السبب';
 	@override String get reessayer => 'إعادة المحاولة';
 	@override String get changerMoyen => 'تغيير وسيلة الدفع';
 	@override String get annuleTitre => 'أُلغيت الدفعة';
-	@override String get annulePhrase => 'أُلغيت الدفعة قبل تأكيدها. لم يُضف أي رصيد. يمكنك البدء من جديد بالاختيار نفسه.';
-	@override String get perimeTitre => 'انتهت صلاحية الطلب';
-	@override String get perimePhrase => 'انقضت مهلة دفع هذا الطلب. لم يُضف أي رصيد. أعد الشحن للحصول على طلب جديد.';
-	@override String get recommencer => 'إعادة الشحن';
+	@override String get annulePhrase => 'أُلغيت الدفعة قبل تأكيدها. لم يُدفع شيء. يمكنك البدء من جديد بالاختيار نفسه.';
+	@override String get perimeTitre => 'لم تكتمل هذه الدفعة';
+	@override String get perimePhrase => 'بقي نموذج الدفع مفتوحًا مدة طويلة دون دفع. لم يُدفع شيء. اضغط «ادفع من جديد»: تُفتح دفعة جديدة بالاختيار نفسه.';
+	@override String get recommencer => 'ادفع من جديد';
 	@override String get actualiser => 'إعادة التحميل';
 	@override String get horsLigne => 'قد تكون الحالة المعروضة تغيّرت منذ ذلك الحين: أعد التحميل حالما تصبح القراءة ممكنة من جديد.';
 	@override String get videTitre => 'لا دفعة للمتابعة';
@@ -34320,7 +34322,7 @@ class _Traductions$adulte$recharge$source$motifs$ar extends Traductions$adulte$r
 
 	// Translations
 	@override String get paiementRefuse => 'رفض البنك أو البطاقة الدفع. لم يُقتطع أي مبلغ.';
-	@override String get montantIncoherent => 'المبلغ المستلم لا يطابق الشحن. لم يُضف شيء إلى الرصيد: الإدارة تتحقق مع مزوّد الدفع.';
+	@override String get montantIncoherent => 'المبلغ المستلم لا يطابق المبلغ المطلوب. لم يُسجَّل شيء: الإدارة تتحقق مع مزوّد الدفع.';
 	@override String get sessionExpiree => 'انتهت صلاحية صفحة الدفع قبل الدفع. لم يُقتطع أي مبلغ.';
 }
 
@@ -39011,7 +39013,7 @@ extension on TraductionsAr {
 			'classe.observation.minutesSecondes' => ({required Object minutes, required Object secondes}) => '⁨${minutes}⁩ د ⁨${secondes}⁩ ث',
 			'classe.observation.secondes' => ({required Object secondes}) => '⁨${secondes}⁩ ث',
 			'classe.observation.motif.placeEleve' => 'لديك مكانك الخاص في هذه الحصة: انضمّ إليها بملف الطالب الخاص بك، لا كمراقب.',
-			'classe.observation.motif.accesSuspendu' => 'المراقبة مغلقة: لا يملك أي طالب ترافقه دخولًا مدفوعًا إلى هذه الحصة. اشحن الرصيد من «الأسرة»، أو تواصل مع الإدارة.',
+			'classe.observation.motif.accesSuspendu' => 'المراقبة مغلقة: لا يملك أي طالب ترافقه دخولًا مدفوعًا إلى هذه الحصة. ادفع من «الأسرة»، أو تواصل مع الإدارة.',
 			'classe.observation.motif.visitesEpuisees' => 'استخدمت زياراتك لهذه الحصة.',
 			'classe.observation.motif.tempsEpuise' => 'نفد وقت متابعتك لهذه الحصة.',
 			'classe.observation.motif.seanceNonCommencee' => 'تُفتح المتابعة حين تبدأ الحصة.',
@@ -41530,7 +41532,7 @@ extension on TraductionsAr {
 			'tc.observation.disponibilite.placeEleveTitre' => 'مكانك كطالب',
 			'tc.observation.disponibilite.placeEleve' => 'لديك مكانك الخاص في هذه الحصة: انضمّ إليها بملف الطالب الخاص بك، لا كمراقب.',
 			'tc.observation.disponibilite.accesSuspenduTitre' => 'الدخول معلّق بسبب الدفع',
-			'tc.observation.disponibilite.accesSuspendu' => 'المراقبة مغلقة: لا يملك أي طالب ترافقه دخولًا مدفوعًا إلى هذه الحصة. اشحن الرصيد من «الأسرة»، أو تواصل مع الإدارة.',
+			'tc.observation.disponibilite.accesSuspendu' => 'المراقبة مغلقة: لا يملك أي طالب ترافقه دخولًا مدفوعًا إلى هذه الحصة. ادفع من «الأسرة»، أو تواصل مع الإدارة.',
 			'tc.observation.disponibilite.visitesEpuiseesTitre' => 'لا زيارة متبقية لهذه الحصة',
 			'tc.observation.disponibilite.visitesEpuisees' => 'استخدمت زياراتك. يمكنك متابعة الحصة القادمة.',
 			'tc.observation.disponibilite.tempsEpuiseTitre' => 'انتهى وقت المتابعة',
@@ -41569,7 +41571,7 @@ extension on TraductionsAr {
 			'tc.observation.duree.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ دقيقة', one: 'دقيقة واحدة', two: 'دقيقتان', few: '⁨${n}⁩ دقائق', many: '⁨${n}⁩ دقيقةً', other: '⁨${n}⁩ دقيقة', ), 
 			'tc.observation.duree.minutesSecondes' => ({required Object m, required Object s}) => '⁨${m}⁩ د ⁨${s}⁩ ث',
 			'tc.observation.refus.placeEleve' => 'لديك مكانك الخاص في هذه الحصة: انضمّ إليها بملف الطالب الخاص بك، لا كمراقب.',
-			'tc.observation.refus.accesSuspendu' => 'الدخول إلى هذه الحصة معلّق بسبب الدفع: لا يملك أي طالب ترافقه دخولًا مدفوعًا. اشحن الرصيد من «الأسرة»، أو تواصل مع الإدارة.',
+			'tc.observation.refus.accesSuspendu' => 'الدخول إلى هذه الحصة معلّق بسبب الدفع: لا يملك أي طالب ترافقه دخولًا مدفوعًا. ادفع من «الأسرة»، أو تواصل مع الإدارة.',
 			'tc.observation.refus.politiqueDesactivee' => 'المتابعة معطَّلة لهذا الفصل.',
 			'tc.observation.refus.quotaVisites' => 'استخدمت زياراتك لهذه الحصة بالفعل.',
 			'tc.observation.refus.tempsEpuise' => 'نفد وقت متابعتك لهذه الحصة.',
@@ -49343,9 +49345,9 @@ extension on TraductionsAr {
 			'foyer.ajout.horsLigne' => 'أنت غير متصل. يمكن إنشاء الملف عند عودة الاتصال.',
 			'foyer.finances.sansDonnees' => 'تعذّر تحميل أرصدة أسرتك',
 			'foyer.finances.titre' => 'الأرصدة والمدفوعات',
-			'foyer.finances.rechargerPlusieurs' => 'شحن رصيد عدة ملفات',
-			'foyer.finances.rechargerPour' => ({required Object prenom}) => 'شحن رصيد ⁨${prenom}⁩',
-			'foyer.finances.recharger' => 'شحن الرصيد',
+			'foyer.finances.rechargerPlusieurs' => 'الدفع عن عدة ملفات',
+			'foyer.finances.rechargerPour' => ({required Object prenom}) => 'الدفع عن ⁨${prenom}⁩',
+			'foyer.finances.recharger' => 'ادفع',
 			'foyer.finances.voirDetail' => 'عرض التفاصيل',
 			'foyer.finances.voirDetailSemantique' => ({required Object dePrenom}) => 'عرض التفاصيل المالية ⁨${dePrenom}⁩',
 			'foyer.finances.noteSoldes' => 'لكل طفل رصيده وفترته الممولة الخاصة. الوصول مرتبط بالفترة الممولة، لا بالرصيد وحده.',
@@ -49398,12 +49400,12 @@ extension on TraductionsAr {
 			'adulte.monEspace.paiements' => 'المدفوعات',
 			'adulte.coranDemo.titre' => 'متاح بعد تسجيل الدخول',
 			'adulte.coranDemo.phrase' => 'ليس هذا عطلًا: العرض التجريبي لا يحتوي على نص القرآن. بعد الدخول إلى مساحتك كطالب، يُفتح هنا.',
-			'adulte.recharge.titre' => 'شحن جديد',
+			'adulte.recharge.titre' => 'الدفع',
 			'adulte.recharge.phrase' => 'اختر مستفيدًا أو أكثر، ثم اختر عرضًا لكل واحد.',
-			'adulte.recharge.verifier' => 'مراجعة الشحن',
+			'adulte.recharge.verifier' => 'مراجعة الدفع',
 			'adulte.recharge.raisonAucun' => 'اختر مستفيدًا واحدًا على الأقل للمتابعة.',
-			'adulte.recharge.indisponibleTitre' => 'الشحن غير متاح بعد',
-			'adulte.recharge.indisponiblePhrase' => 'عروض الشحن غير متاحة في التطبيق بعد. لا دفع ممكن هنا الآن.',
+			'adulte.recharge.indisponibleTitre' => 'الدفع غير متاح بعد',
+			'adulte.recharge.indisponiblePhrase' => 'الدفع غير متاح في التطبيق بعد. لا دفع ممكن هنا الآن.',
 			'adulte.recharge.verificationEchecTitre' => 'لم تكتمل المراجعة.',
 			'adulte.recharge.verificationEchecPhrase' => 'اختياراتك محفوظة. يمكنك إعادة المحاولة.',
 			'adulte.recharge.recapitulatif' => 'الملخص حسب المستفيد',
@@ -49417,7 +49419,7 @@ extension on TraductionsAr {
 			'adulte.recharge.pourquoiPayer' => 'نتلقى كثيرًا من الحسابات الوهمية والرسائل المزعجة وعمليات الاحتيال. ولا يمكننا تكليف معلّم بحساب جاء من باب الفضول. والدفع قبل الحصة الأولى يُظهر لنا أنكم جادّون.',
 			'adulte.recharge.annulerDansDelai' => ({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(jours, zero: 'يمكنكم الإلغاء خلال الأيام التي تلي دفعتكم الأولى: نرد ما لم تتابعوه.', one: 'يمكنكم الإلغاء خلال يوم واحد من دفعتكم الأولى: نرد ما لم تتابعوه.', two: 'يمكنكم الإلغاء خلال يومين من دفعتكم الأولى: نرد ما لم تتابعوه.', few: 'يمكنكم الإلغاء خلال ⁨${jours}⁩ أيام من دفعتكم الأولى: نرد ما لم تتابعوه.', many: 'يمكنكم الإلغاء خلال ⁨${jours}⁩ يومًا من دفعتكم الأولى: نرد ما لم تتابعوه.', other: 'يمكنكم الإلغاء خلال ⁨${jours}⁩ يوم من دفعتكم الأولى: نرد ما لم تتابعوه.', ), 
 			'adulte.recharge.annulerSansDuree' => 'يمكنكم الإلغاء خلال الأيام التي تلي دفعتكم الأولى: نرد ما لم تتابعوه. ومدتها هي مدة سياسة الأسعار المعمول بها (صفحة الأسعار).',
-			'adulte.recharge.prixEtTaxes' => 'الأسعار بالدولار الأمريكي ومن دون ضرائب، ويحوّل مصرفكم المبلغ عند الحاجة. وتُحسب الضريبة المحتملة لبلدكم عند الدفع، وتطّلعون عليها قبل التأكيد.',
+			'adulte.recharge.prixEtTaxes' => 'الأسعار بالدولار الأمريكي، ويحوّل مصرفكم المبلغ عند الحاجة. لا تُضاف أي ضريبة: المبلغ المعروض هو المبلغ المدفوع.',
 			'adulte.recharge.horsLignePayer' => 'أنت غير متصل. يمكنك الدفع عند عودة الاتصال.',
 			'adulte.recharge.paiementEchecTitre' => 'لم يُؤكَّد الدفع.',
 			'adulte.recharge.paiementEchecPhrase' => 'تحقّق قبل إعادة المحاولة.',
@@ -49505,15 +49507,15 @@ extension on TraductionsAr {
 			'adulte.recharge.resultat.soldesPhrase' => 'الأرصدة الجديدة متاحة لكل ملف معني.',
 			'adulte.recharge.resultat.retourSoldes' => 'العودة إلى الأرصدة',
 			'adulte.recharge.resultat.echecTitre' => 'فشلت الدفعة',
-			'adulte.recharge.resultat.echecPhrase' => 'لم يُضف أي رصيد. يبقى اختيارك محفوظًا: يمكنك إعادة المحاولة أو تغيير وسيلة الدفع.',
+			'adulte.recharge.resultat.echecPhrase' => 'لم يُدفع شيء. يبقى اختيارك محفوظًا: يمكنك إعادة المحاولة أو تغيير وسيلة الدفع.',
 			'adulte.recharge.resultat.echecMotif' => 'السبب',
 			'adulte.recharge.resultat.reessayer' => 'إعادة المحاولة',
 			'adulte.recharge.resultat.changerMoyen' => 'تغيير وسيلة الدفع',
 			'adulte.recharge.resultat.annuleTitre' => 'أُلغيت الدفعة',
-			'adulte.recharge.resultat.annulePhrase' => 'أُلغيت الدفعة قبل تأكيدها. لم يُضف أي رصيد. يمكنك البدء من جديد بالاختيار نفسه.',
-			'adulte.recharge.resultat.perimeTitre' => 'انتهت صلاحية الطلب',
-			'adulte.recharge.resultat.perimePhrase' => 'انقضت مهلة دفع هذا الطلب. لم يُضف أي رصيد. أعد الشحن للحصول على طلب جديد.',
-			'adulte.recharge.resultat.recommencer' => 'إعادة الشحن',
+			'adulte.recharge.resultat.annulePhrase' => 'أُلغيت الدفعة قبل تأكيدها. لم يُدفع شيء. يمكنك البدء من جديد بالاختيار نفسه.',
+			'adulte.recharge.resultat.perimeTitre' => 'لم تكتمل هذه الدفعة',
+			'adulte.recharge.resultat.perimePhrase' => 'بقي نموذج الدفع مفتوحًا مدة طويلة دون دفع. لم يُدفع شيء. اضغط «ادفع من جديد»: تُفتح دفعة جديدة بالاختيار نفسه.',
+			'adulte.recharge.resultat.recommencer' => 'ادفع من جديد',
 			'adulte.recharge.resultat.actualiser' => 'إعادة التحميل',
 			'adulte.recharge.resultat.horsLigne' => 'قد تكون الحالة المعروضة تغيّرت منذ ذلك الحين: أعد التحميل حالما تصبح القراءة ممكنة من جديد.',
 			'adulte.recharge.resultat.videTitre' => 'لا دفعة للمتابعة',
@@ -49524,12 +49526,12 @@ extension on TraductionsAr {
 			'adulte.recharge.resultat.lectureEchecPhrase' => 'الدفعة لم تُلغَ بسبب ذلك. لا تدفع مرة ثانية: أعد القراءة.',
 			'adulte.recharge.source.avantPaiement' => 'بانتظار الدفع',
 			'adulte.recharge.source.motifs.paiementRefuse' => 'رفض البنك أو البطاقة الدفع. لم يُقتطع أي مبلغ.',
-			'adulte.recharge.source.motifs.montantIncoherent' => 'المبلغ المستلم لا يطابق الشحن. لم يُضف شيء إلى الرصيد: الإدارة تتحقق مع مزوّد الدفع.',
+			'adulte.recharge.source.motifs.montantIncoherent' => 'المبلغ المستلم لا يطابق المبلغ المطلوب. لم يُسجَّل شيء: الإدارة تتحقق مع مزوّد الدفع.',
 			'adulte.recharge.source.motifs.sessionExpiree' => 'انتهت صلاحية صفحة الدفع قبل الدفع. لم يُقتطع أي مبلغ.',
-			'adulte.recharge.sansDonnees' => 'تعذّر تحميل المستفيدين المطلوب شحن رصيدهم',
+			'adulte.recharge.sansDonnees' => 'تعذّر تحميل الملفات المطلوب الدفع عنها',
 			'adulte.recharge.phraseUnique' => 'ضع علامة على الملف، ثم اختر المبلغ.',
-			'adulte.recharge.profils' => 'ملفات لشحن رصيدها',
-			'adulte.recharge.profilUnique' => 'ملف لشحن رصيده',
+			'adulte.recharge.profils' => 'ملفات يُدفع عنها',
+			'adulte.recharge.profilUnique' => 'ملف يُدفع عنه',
 			'adulte.recharge.soldeActuel' => ({required Object montant}) => 'الرصيد الحالي: ⁨${montant}⁩',
 			'adulte.recharge.montantSuggere' => ({required Object montant}) => 'المبلغ المقترح: ⁨${montant}⁩',
 			'adulte.recharge.montantPour' => ({required Object prenom}) => 'المبلغ لـ⁨${prenom}⁩',
@@ -49539,20 +49541,20 @@ extension on TraductionsAr {
 			'adulte.recharge.moyen' => 'وسيلة الدفع',
 			'adulte.recharge.raisonMontant' => 'اختر مبلغًا لكل ملف محدد.',
 			'adulte.recharge.payerSeul' => 'دفع',
-			'adulte.recharge.ajouter' => ({required Object prenom}) => 'إضافة ⁨${prenom}⁩ إلى الشحن',
+			'adulte.recharge.ajouter' => ({required Object prenom}) => 'إضافة ⁨${prenom}⁩ إلى الدفع',
 			'adulte.recharge.regularisationDe' => ({required Object prenom, required Object message}) => '⁨${prenom}⁩: ⁨${message}⁩',
 			'adulte.recharge.commandeRendue' => 'أُرسلت الدفعة. لا تدفع مرة ثانية: تابع حالتها.',
 			'adulte.recharge.suivrePaiement' => 'متابعة الدفعة',
 			'adulte.paiements.beneficiaires' => 'المستفيدون',
-			'adulte.paiements.recharger' => 'شحن',
+			'adulte.paiements.recharger' => 'ادفع',
 			'adulte.paiements.recapitulatif' => ({required Object valeur}) => 'ملخص الأسرة: ⁨${valeur}⁩. يبقى كل رصيد خاصًا بمستفيده.',
 			'adulte.paiements.bientotEpuise' => 'على وشك النفاد',
 			'adulte.paiements.inactif' => 'غير نشط',
 			'adulte.paiements.historique' => 'سجل المدفوعات',
 			'adulte.paiements.soldesIndisponiblesTitre' => 'الأرصدة غير قابلة للاطلاع بعد',
-			'adulte.paiements.soldesIndisponiblesPhrase' => 'رصيد كل مستفيد غير متاح في التطبيق بعد. لا شحن ممكن هنا الآن.',
+			'adulte.paiements.soldesIndisponiblesPhrase' => 'حالة مدفوعات كل ملف غير متاحة في التطبيق بعد. لا دفع ممكن هنا الآن.',
 			'adulte.paiements.aucunBeneficiaireTitre' => 'لا مستفيد',
-			'adulte.paiements.aucunBeneficiairePhrase' => 'لا ملف طالب في أسرتك له رصيد للشحن الآن.',
+			'adulte.paiements.aucunBeneficiairePhrase' => 'لا ملف طالب في أسرتك عليه دفعة الآن.',
 			'adulte.paiements.soldesSansDonnees' => 'تعذّر تحميل أرصدة أسرتك',
 			'adulte.famille.ajouter' => 'إضافة أسرتي',
 			'adulte.famille.ajouterLegende' => 'سجّل أطفالك وادعُ زوجك أو زوجتك للانضمام إلى باقة الأسرة.',
@@ -49820,7 +49822,7 @@ extension on TraductionsAr {
 			'adulte.finances.mouvementsContexte' => 'عمليات شحنك وأقساطك الشهرية وخصوماتك وأرصدتك الدائنة، من الأحدث إلى الأقدم. لا شيء يُمحى: يُضاف التصحيح كحركة جديدة.',
 			'adulte.finances.mouvementsErreurTitre' => 'تعذّرت قراءة حركاتك',
 			'adulte.finances.mouvementsIndisponiblePhrase' => 'ستظهر هنا عمليات شحنك وأقساطك الشهرية حال تشغيلها.',
-			'adulte.finances.mouvementsVidePhrase' => 'لا شحن ولا قسط شهري مسجَّل بعد لملفك. ستظهر الحركات هنا بعد أول دفعة.',
+			'adulte.finances.mouvementsVidePhrase' => 'لا دفعة ولا قسط شهري مسجَّل بعد لملفك. ستظهر الحركات هنا بعد أول دفعة.',
 			'dossiers.titre' => 'ملفات للاعتماد',
 			'dossiers.aucun' => 'لا ملف ينتظر الاعتماد.',
 			'dossiers.aucunDetail' => 'ستظهر الملفات الجديدة هنا حين تصبح جاهزة.',
@@ -51756,7 +51758,7 @@ extension on TraductionsAr {
 			'argent.transparence.magasinsTitre' => 'لماذا لا يوجد التطبيق على App Store ولا على Google Play',
 			'argent.transparence.magasinsPhrase' => 'تأخذ هذه المتاجر من 15 إلى 30 ٪ من كل دفعة. ولا تستطيع الأكاديمية تحمّل هذه الرسوم دون رفع أسعارها. لذلك يتم الدفع عبر الويب.',
 			'argent.transparence.taxesTitre' => 'الضرائب',
-			'argent.transparence.taxesPhrase' => 'أسعارنا دون احتساب الضرائب. وضريبة بلدكم، حين تكون مستحقة، تُضاف إلى الدفعة وتعود كاملة إلى الدولة: وهي غير واردة في هذا التوزيع.',
+			'argent.transparence.taxesPhrase' => 'لا تُضاف أي ضريبة إلى الدفعة: السعر المعروض هو السعر الذي تدفعونه.',
 			'argent.transparence.hausseTitre' => 'قد ترتفع الأسعار',
 			'argent.transparence.haussePhrase' => 'تعتمد أسعارنا على كلفة الخدمات التي نستعملها وعلى التضخم. وإذا ارتفعت هذه الكلفة، فستضطر الأكاديمية إلى تعديل أسعارها. وستُعلمكم بذلك قبل الدفعة التالية، ويمكنكم التوقف إذا لم يناسبكم السعر الجديد.',
 			'argent.transparence.montantsTitre' => 'المبالغ الدقيقة',
@@ -52560,6 +52562,8 @@ extension on TraductionsAr {
 			'payUx.ouCarte' => 'أو ادفع بالبطاقة',
 			'payUx.enCours' => 'جارٍ الدفع',
 			'payUx.refus' => 'لم يتمّ الدفع: لعلّ إحدى بيانات البطاقة ناقصة أو مرفوضة. تحقّق منها، ثم اضغط «ادفع» من جديد. لم يُدفع شيء.',
+			'payUx.total' => 'المبلغ الإجمالي',
+			'payUx.envoiImpossible' => 'تعذّر إرسال الدفعة. لم يُدفع شيء. اضغط «ادفع» من جديد؛ وإن تكرّر ذلك، فأعد تحميل الصفحة أو راسل الإدارة.',
 			'cahierC1.onReprendPage' => ({required Object page}) => 'نستأنف من الصفحة ⁨${page}⁩',
 			'cahierC3.arretPage' => ({required Object page}) => 'توقف الفصل عند الصفحة ⁨${page}⁩ من المصحف.',
 			'cahierC3.arretAide' => 'هذه آخر صفحة عُرضت في القاعة. إن كانت صحيحة فاعتمد، وإلا فصحّح.',
@@ -52671,10 +52675,10 @@ extension on TraductionsAr {
 			'candidatsFlux.importFormulaires.doublons.question' => 'هل تعود هذه الأسطر إلى الشخص نفسه؟',
 			'candidatsFlux.importFormulaires.doublons.explication' => 'حين تشترك أسطر في بريد إلكتروني أو هاتف تقترحها رواية على أنها شخص واحد. وبلا اختياركم يُحتفظ بالسطر الأحدث وتبقى الأسطر الأخرى في السجل. لا يُمحى شيء.',
 			'candidatsFlux.importFormulaires.doublons.aucun' => 'لا تكرار محتمل في هذا الملف.',
-			'candidatsFlux.importFormulaires.doublons.aucunAide' => 'لا يشترك أي سطر مع سطر آخر في بريد إلكتروني أو هاتف.',
-			'candidatsFlux.importFormulaires.doublons.total' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا حالات للفحص', one: 'حالة واحدة للفحص', two: 'حالتان للفحص', few: '⁨${n}⁩ حالات للفحص', many: '⁨${n}⁩ حالة للفحص', other: '⁨${n}⁩ حالة للفحص', ), 
 			_ => null,
 		} ?? switch (path) {
+			'candidatsFlux.importFormulaires.doublons.aucunAide' => 'لا يشترك أي سطر مع سطر آخر في بريد إلكتروني أو هاتف.',
+			'candidatsFlux.importFormulaires.doublons.total' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا حالات للفحص', one: 'حالة واحدة للفحص', two: 'حالتان للفحص', few: '⁨${n}⁩ حالات للفحص', many: '⁨${n}⁩ حالة للفحص', other: '⁨${n}⁩ حالة للفحص', ), 
 			'candidatsFlux.importFormulaires.doublons.tranches' => ({required Object choisis, required Object total}) => 'اختياراتكم: ⁨${choisis}⁩ من ⁨${total}⁩. وفي الباقي يُحتفظ بالسطر الأحدث.',
 			'candidatsFlux.importFormulaires.doublons.nature.courriel' => 'البريد الإلكتروني نفسه',
 			'candidatsFlux.importFormulaires.doublons.nature.telephone' => 'الهاتف نفسه',
@@ -53185,10 +53189,10 @@ extension on TraductionsAr {
 			'suiviAttente.cloture.simple.close' => 'أُغلق هذا الطلب.',
 			'suiviAttente.enseignant.titre' => 'معلمك',
 			'suiviAttente.enseignant.titreSimple' => 'معلمك',
-			'suiviAttente.enseignant.sayyid' => 'سيّد',
-			'suiviAttente.enseignant.sayyida' => 'سيّدة',
 			_ => null,
 		} ?? switch (path) {
+			'suiviAttente.enseignant.sayyid' => 'سيّد',
+			'suiviAttente.enseignant.sayyida' => 'سيّدة',
 			'suiviAttente.enseignant.nomPlein' => ({required Object prenom}) => '⁨${prenom}⁩',
 			'suiviAttente.enseignant.nomAvecTitre' => ({required Object titre, required Object prenom}) => '⁨${titre}⁩ ⁨${prenom}⁩',
 			'suiviAttente.enseignant.langue' => 'لغة الدرس',
@@ -53699,10 +53703,10 @@ extension on TraductionsAr {
 			'onboarding.niveau.elle.lente' => 'تقرأ ببطء',
 			'onboarding.niveau.elle.courante' => 'تقرأ القرآن',
 			'onboarding.niveau.elle.memo' => 'حفظت جزءًا',
-			'onboarding.niveau.desc.debut' => 'الحروف العربية ما زالت جديدة',
-			'onboarding.niveau.desc.aide' => 'لكن القراءة تحتاج إلى مساعدة',
 			_ => null,
 		} ?? switch (path) {
+			'onboarding.niveau.desc.debut' => 'الحروف العربية ما زالت جديدة',
+			'onboarding.niveau.desc.aide' => 'لكن القراءة تحتاج إلى مساعدة',
 			'onboarding.niveau.desc.lente' => 'بالحركات',
 			'onboarding.niveau.desc.courante' => 'بطلاقة، في المصحف',
 			'onboarding.niveau.desc.memo' => 'سور أو أجزاء',
@@ -54213,10 +54217,10 @@ extension on TraductionsAr {
 			'ge.equipe.collaborateur.capacites.sourceDonneeSansDate' => 'منحتها الإدارة',
 			'ge.equipe.collaborateur.capacites.sourceRetireeSansDate' => 'سحبتها الإدارة',
 			'ge.equipe.collaborateur.capacites.bientot' => 'قريبًا',
-			'ge.equipe.collaborateur.capacites.bientotAide' => 'مقرَّرة ولم تُفتح بعد: لا تفتح شيئًا اليوم.',
-			'ge.equipe.collaborateur.capacites.reservee' => 'محجوزة للمشرف الأعلى',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.collaborateur.capacites.bientotAide' => 'مقرَّرة ولم تُفتح بعد: لا تفتح شيئًا اليوم.',
+			'ge.equipe.collaborateur.capacites.reservee' => 'محجوزة للمشرف الأعلى',
 			'ge.equipe.collaborateur.capacites.modifiee' => 'معدَّلة',
 			'ge.equipe.collaborateur.capacites.nonModifiable' => 'يمكنك الاطلاع على هذه القيم دون تغييرها.',
 			'ge.equipe.collaborateur.capacites.oui' => 'نعم',
@@ -54727,10 +54731,10 @@ extension on TraductionsAr {
 			'ge.classes.reglages.activerTitre' => 'تفعيل هذا الإعداد',
 			'ge.classes.reglages.eteindreTitre' => 'إيقاف هذا الإعداد',
 			'ge.classes.reglages.envoyerActiver' => 'تفعيل الإعداد',
-			'ge.classes.reglages.envoyerEteindre' => 'إيقاف الإعداد',
-			'ge.classes.reglages.erreur' => 'تعذّرت قراءة إعدادات الفصول. أعد المحاولة بعد لحظة.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.classes.reglages.envoyerEteindre' => 'إيقاف الإعداد',
+			'ge.classes.reglages.erreur' => 'تعذّرت قراءة إعدادات الفصول. أعد المحاولة بعد لحظة.',
 			'ge.classes.reglages.sansDonnees' => 'تعذّرت قراءة إعدادات الفصول',
 			'ge.classes.reglages.nonConfirme' => 'الإعداد غير مؤكد: لم يصل رد الخادم. اضغط من جديد: لن يُنفَّذ شيء مرتين.',
 			'ge.inscriptions.titre' => 'التسجيلات',
@@ -55241,10 +55245,10 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.raisons.genreIncompatible' => 'الحلقة مخصّصة للجنس الآخر',
 			'ge.eleves.dossier.raisons.genreClasseARegler' => 'جنس الحلقة لم يُحدَّد بعد',
 			'ge.eleves.dossier.raisons.mixiteEnfantsFermee' => 'حلقة أطفال مختلطة: الإعداد مغلق',
-			'ge.eleves.dossier.raisons.mixiteEnfantsTranche' => 'فصل أطفال مختلط: مخصص لمن هم بين 6 و13 سنة',
-			'ge.eleves.dossier.raisons.classePleine' => 'الحلقة ممتلئة',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.dossier.raisons.mixiteEnfantsTranche' => 'فصل أطفال مختلط: مخصص لمن هم بين 6 و13 سنة',
+			'ge.eleves.dossier.raisons.classePleine' => 'الحلقة ممتلئة',
 			'ge.eleves.dossier.raisons.fratrieMemeClasse' => 'أخ أو أخت له في هذه الحلقة',
 			'ge.eleves.dossier.raisons.trancheAgeTropEloignee' => 'فارق السن كبير',
 			'ge.eleves.dossier.raisons.horaireDeNuit' => 'موعد ليلي بالنسبة للطالب',
@@ -55755,10 +55759,10 @@ extension on TraductionsAr {
 			'cy.suiteErreur' => 'لم تُحمَّل البقية: لم يُجب الخادم. أعد المحاولة.',
 			'cy.aParis' => ({required Object creneau}) => '⁨${creneau}⁩ بتوقيت باريس',
 			'cy.chezFamille' => ({required Object creneau}) => '⁨${creneau}⁩ بتوقيت الأسرة',
-			'cy.jourHeure' => ({required Object jours, required Object heure}) => '⁨${jours}⁩ الساعة ⁨${heure}⁩',
-			'cy.creneau.public' => 'الفئة',
 			_ => null,
 		} ?? switch (path) {
+			'cy.jourHeure' => ({required Object jours, required Object heure}) => '⁨${jours}⁩ الساعة ⁨${heure}⁩',
+			'cy.creneau.public' => 'الفئة',
 			'cy.creneau.langue' => 'اللغة',
 			'cy.creneau.creneau' => 'الموعد',
 			'cy.creneau.demandes' => 'الطلبات',
@@ -56269,10 +56273,10 @@ extension on TraductionsAr {
 			'pointSeance.aRenforcer' => 'يحتاج إلى تقوية',
 			'pointSeance.acquis' => 'مكتسَب',
 			'pointSeance.pasEcoute' => 'لم يتّسع الوقت للاستماع إليه',
-			'pointSeance.presentsTitre' => 'الطلاب الحاضرون',
-			'pointSeance.horsPoint' => ({required Object noms}) => 'غير مذكورين في الملخّص: ⁨${noms}⁩.',
 			_ => null,
 		} ?? switch (path) {
+			'pointSeance.presentsTitre' => 'الطلاب الحاضرون',
+			'pointSeance.horsPoint' => ({required Object noms}) => 'غير مذكورين في الملخّص: ⁨${noms}⁩.',
 			'pointSeance.horsAbsent' => ({required Object prenom}) => '⁨${prenom}⁩ (غائب)',
 			'pointSeance.horsPartiel' => ({required Object prenom}) => '⁨${prenom}⁩ (حضر جزءًا من الحصة)',
 			'pointSeance.horsInconnu' => ({required Object prenom}) => '⁨${prenom}⁩ (الحضور غير معروف بعد)',
