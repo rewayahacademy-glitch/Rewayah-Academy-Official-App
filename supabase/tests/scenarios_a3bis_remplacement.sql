@@ -23,11 +23,12 @@ BEGIN
 END $$;
 CREATE FUNCTION pg_temp.debut(p_seance text) RETURNS timestamptz
 LANGUAGE sql AS $$ SELECT started_at FROM public.sessions WHERE id = p_seance::uuid $$;
+-- H3 (17/12/2026) : l'alerte de la direction est une notification (cloche, puis push), plus un courriel.
 CREATE FUNCTION pg_temp.alertes(p_seance text) RETURNS integer
-LANGUAGE sql AS $$ SELECT count(*)::integer FROM public.courriels_sortants c
-                    WHERE c.modele = 'remplacement_personne_en_salle'
-                      AND c.cle_idempotence = 'a3bis-alerte:' || p_seance
-                                              || ':a3b00000-0000-0000-0000-000000000013' $$;
+LANGUAGE sql AS $$ SELECT count(*)::integer FROM public.notifications n
+                    WHERE n.evenement = 'remplacement_personne_en_salle'
+                      AND n.params ->> 'session_id' = p_seance
+                      AND n.destinataire = 'a3b00000-0000-0000-0000-000000000013' $$;
 CREATE FUNCTION pg_temp.en_tant_que(p_qui text, p_role text) RETURNS void
 LANGUAGE plpgsql AS $$
 DECLARE v_jwt text := pg_catalog.json_build_object('app_metadata',
@@ -123,16 +124,12 @@ VALUES ('a3b00000-0000-0000-0000-000000000203','a3b00000-0000-0000-0000-00000000
 -- Minute 3 : pre-alerte et alerte a la direction.
 SELECT private.remplacement_auto_passer(pg_temp.debut('a3b00000-0000-0000-0000-000000000201') + interval '3 minutes');
 SELECT pg_temp.vrai(pg_temp.alertes('a3b00000-0000-0000-0000-000000000201') = 1
-  AND EXISTS (SELECT 1 FROM public.courriels_sortants c
-               WHERE c.cle_idempotence = 'a3bis-alerte:a3b00000-0000-0000-0000-000000000201:a3b00000-0000-0000-0000-000000000013'
-                 AND c.destinataire_adresse = 'a3b-a@test.invalid' AND c.categorie = 'classes'
-                 AND c.donnees->>'classe' = 'A3B classe 1' AND c.donnees->>'enseignant' = 'Titulaire Un'
-                 AND c.donnees->>'debut_local' ~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$'),
-  'minute 3 : un e-mail a la direction pour S1, avec classe, enseignant et heure');
+  AND NOT EXISTS (SELECT 1 FROM public.courriels_sortants c WHERE c.modele = 'remplacement_personne_en_salle'),
+  'minute 3 : une alerte dans l''application pour la direction (S1), aucun e-mail');
 SELECT pg_temp.vrai(pg_temp.alertes('a3b00000-0000-0000-0000-000000000203') = 0,
-  'minute 3 : aucun e-mail quand le titulaire est entre (S3)');
+  'minute 3 : aucune alerte quand le titulaire est entre (S3)');
 SELECT pg_temp.vrai(pg_temp.alertes('a3b00000-0000-0000-0000-000000000204') = 1,
-  'minute 3 : la seance creee tard (S4) donne quand meme l''e-mail');
+  'minute 3 : la seance creee tard (S4) donne quand meme l''alerte');
 SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.courriels_sortants c
                                  WHERE c.modele = 'remplacement_personne_en_salle'
                                    AND c.destinataire_profil = 'a3b00000-0000-0000-0000-000000000014'),
@@ -197,7 +194,7 @@ $jeton$;
 SELECT pg_temp.vrai(pg_temp.alertes('a3b00000-0000-0000-0000-000000000201') = 1
   AND pg_temp.alertes('a3b00000-0000-0000-0000-000000000202') = 1
   AND pg_temp.alertes('a3b00000-0000-0000-0000-000000000204') = 1,
-  '3. un seul e-mail par seance a la direction apres quatre passages');
+  '3. une seule alerte par seance a la direction apres quatre passages');
 
 -- PUSH-1 (07/11/2026) : la meme alerte dans l'application, une seule par
 -- seance et par personne apres quatre passages, avec un geste, sans nom.

@@ -251,12 +251,15 @@ export interface Abonnement {
 export type Issue =
   | { etat: 'ok' }
   | { etat: 'mort'; statut: number }
+  | { etat: 'refuse'; statut: number }
   | { etat: 'echec'; erreur: string }
 
 export type Fetch = (url: string, init: RequestInit) => Promise<Response>
 
 /// Envoie un message chiffre a un abonnement. 2xx : ok ; 404 ou 410 :
-/// abonnement mort ; tout le reste (5xx, 4xx, reseau) : echec, jamais mort.
+/// abonnement mort ; 401 ou 403 : abonnement refuse (H3, 17/12/2026 : le service ne reconnait plus nos cles pour cet
+/// abonnement ; le serveur le retire seulement si c'est sans danger, `push_consigner_refus`) ; tout le reste
+/// (5xx, autres 4xx, reseau) : echec, jamais mort.
 /// L'erreur reste courte et ne porte ni l'endpoint ni la reponse.
 /// Les services de push des navigateurs (garde-cap, 07/11 : SSRF et abus) :
 /// FCM (Chrome, Edge sur Android), Mozilla (Firefox), Apple (Safari, iPhone),
@@ -310,6 +313,7 @@ export async function envoyerPush(
     await r.body?.cancel().catch(() => {})
     if (r.status >= 200 && r.status < 300) return { etat: 'ok' }
     if (r.status === 404 || r.status === 410) return { etat: 'mort', statut: r.status }
+    if (r.status === 401 || r.status === 403) return { etat: 'refuse', statut: r.status }
     return { etat: 'echec', erreur: `http ${r.status}` }
   } catch {
     return { etat: 'echec', erreur: 'reseau' }

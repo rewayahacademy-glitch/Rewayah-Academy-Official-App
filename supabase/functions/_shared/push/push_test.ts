@@ -148,6 +148,10 @@ Deno.test('envoi : 201 ok, 404 et 410 mort, 500 et reseau en echec non mort', as
 
   assertEquals(await envoyerPush(ab, clair, vapid, { fetch: fetchSimule(404) }), { etat: 'mort', statut: 404 })
   assertEquals(await envoyerPush(ab, clair, vapid, { fetch: fetchSimule(410) }), { etat: 'mort', statut: 410 })
+  // H3 : 401 et 403 = abonnement refuse (le serveur decide s'il le retire) ; 429 et 500 = echec, jamais mort.
+  assertEquals(await envoyerPush(ab, clair, vapid, { fetch: fetchSimule(403) }), { etat: 'refuse', statut: 403 })
+  assertEquals(await envoyerPush(ab, clair, vapid, { fetch: fetchSimule(401) }), { etat: 'refuse', statut: 401 })
+  assertEquals(await envoyerPush(ab, clair, vapid, { fetch: fetchSimule(429) }), { etat: 'echec', erreur: 'http 429' })
   assertEquals(await envoyerPush(ab, clair, vapid, { fetch: fetchSimule(500) }), { etat: 'echec', erreur: 'http 500' })
   assertEquals(await envoyerPush(ab, clair, vapid, { fetch: fetchSimule('reseau') }), { etat: 'echec', erreur: 'reseau' })
 
@@ -172,7 +176,7 @@ Deno.test('ligne : ok si un abonnement recoit, morts listes, erreur courte sinon
     return Promise.resolve(new Response(null, { status: s }))
   }
   const r1 = await traiterLigne(ligne([ab('x', 'ok.notify.windows.com'), ab('y', 'parti.notify.windows.com'), ab('z', 'panne.notify.windows.com')]), vapid, { fetch: parHote })
-  assertEquals(r1, { ok: true, erreur: null, morts: ['y'] })
+  assertEquals(r1, { ok: true, erreur: null, morts: ['y'], refuses: [] })
 
   const r2 = await traiterLigne(ligne([ab('y', 'parti.notify.windows.com'), ab('z', 'panne.notify.windows.com')]), vapid, { fetch: parHote })
   assertEquals(r2.ok, false)
@@ -180,7 +184,7 @@ Deno.test('ligne : ok si un abonnement recoit, morts listes, erreur courte sinon
   assert(r2.erreur!.includes('http 503'))
   assert(!r2.erreur!.includes('panne.notify.windows.com'), 'aucun endpoint dans l erreur')
 
-  assertEquals(await traiterLigne(ligne([]), vapid, { fetch: parHote }), { ok: false, erreur: 'aucun abonnement', morts: [] })
+  assertEquals(await traiterLigne(ligne([]), vapid, { fetch: parHote }), { ok: false, erreur: 'aucun abonnement', morts: [], refuses: [] })
 })
 
 Deno.test('charge utile : titre, texte, destination, tag', () => {
@@ -396,7 +400,7 @@ Deno.test('liste blanche : aucun envoi hors des services de push connus', async 
   assertEquals(appels, 0, 'aucune requete vers un hote hors liste')
 })
 
-Deno.test('travailleur : reserve par lots de 20, envoie, consigne ok et morts', async () => {
+Deno.test('travailleur : reserve par lots de 50, envoie, consigne ok et morts', async () => {
   const env = await envVapid()
   const a = await abonne()
   const lots = [[
@@ -410,8 +414,48 @@ Deno.test('travailleur : reserve par lots de 20, envoie, consigne ok et morts', 
   assertEquals(r.status, 200)
   assertEquals(await r.json(), { envoyes: 1, echecs: 0, abonnements_retires: 1 })
   assertEquals(espion.appels.map((x) => x.nom), ['push_reserver', 'push_consigner', 'push_reserver'])
-  assertEquals(espion.appels[0].args, { p_lot: 20 })
+  assertEquals(espion.appels[0].args, { p_lot: 50 })
   assertEquals(espion.appels[1].args, { p_id: 'n1', p_ok: true, p_erreur: null, p_abonnements_morts: ['parti'] })
+})
+
+Deno.test('H3 ligne : un abonnement refuse (403) est listé, l erreur reste « http 403 » sans endpoint', async () => {
+  const vapid = await vapidDeTest()
+  const a = await abonne()
+  const ab = (id: string, hote: string) => ({ id, endpoint: `https://${hote}/p`, p256dh: a.p256dh, auth: a.authB64 })
+  const f: Fetch = (url) => Promise.resolve(new Response(null, { status: url.includes('ok.') ? 201 : 403 }))
+  const r1 = await traiterLigne(ligne([ab('x', 'ok.notify.windows.com'), ab('r', 'refus.notify.windows.com')]), vapid, { fetch: f })
+  assertEquals(r1, { ok: true, erreur: null, morts: [], refuses: ['r'] })
+  const r2 = await traiterLigne(ligne([ab('r', 'refus.notify.windows.com')]), vapid, { fetch: f })
+  assertEquals(r2, { ok: false, erreur: 'http 403', morts: [], refuses: ['r'] })
+})
+
+Deno.test('H3 travailleur : les refus 403 partent vers push_consigner_refus, avec le succes de la ligne', async () => {
+  const env = await envVapid()
+  const a = await abonne()
+  const lots = [[
+    ligne([{ id: 'vivant', endpoint: 'https://ok.notify.windows.com/p', p256dh: a.p256dh, auth: a.authB64 },
+      { id: 'refuse', endpoint: 'https://refus.notify.windows.com/p', p256dh: a.p256dh, auth: a.authB64 }]),
+  ]]
+  const espion = baseEspion(lots)
+  const f: Fetch = (url) => Promise.resolve(new Response(null, { status: url.includes('ok.') ? 201 : 403 }))
+  const t = creerTravailleur({ env: (n) => env[n], base: espion.base, fetch: f })
+  const r = await t(requete('secret-de-test'))
+  assertEquals(r.status, 200)
+  assertEquals(espion.appels.map((x) => x.nom), ['push_reserver', 'push_consigner', 'push_consigner_refus', 'push_reserver'])
+  assertEquals(espion.appels[2].args, { p_id: 'n1', p_abonnements_refuses: ['refuse'], p_ok: true })
+})
+
+Deno.test('H3 travailleur : 500 lignes au plus par passage, envoyees par lots en parallele', async () => {
+  const env = await envVapid()
+  const a = await abonne()
+  const une = (i: number) => ligne([{ id: `v${i}`, endpoint: 'https://ok.notify.windows.com/p', p256dh: a.p256dh, auth: a.authB64 }], { id: `n${i}` })
+  const lots = Array.from({ length: 20 }, (_, k) => Array.from({ length: 50 }, (_, j) => une(k * 50 + j)))
+  const espion = baseEspion(lots)
+  const f: Fetch = () => Promise.resolve(new Response(null, { status: 201 }))
+  const t = creerTravailleur({ env: (n) => env[n], base: espion.base, fetch: f })
+  const r = await (await t(requete('secret-de-test'))).json()
+  assertEquals(r.envoyes, 500)
+  assertEquals(espion.appels.filter((x) => x.nom === 'push_reserver').length, 10)
 })
 
 // ---------------------------------------------------------------------------
