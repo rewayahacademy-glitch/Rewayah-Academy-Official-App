@@ -2,7 +2,7 @@
 // jeton dont la signature est verifiee (`auth.getClaims`), jamais decode seul.
 
 import { assertEquals } from 'jsr:@std/assert@1'
-import { gerer, identiteVerifiee } from './index.ts'
+import { gerer, identiteVerifiee, parametresRattrapage, signalementLisible } from './index.ts'
 
 type Reponse = { data: { claims: { sub?: unknown; email?: unknown } } | null; error: unknown }
 
@@ -80,3 +80,36 @@ Deno.test('chauffe : sans jeton, refusee comme toute demande', async () => {
   assertEquals(r.status, 401)
   await r.body?.cancel()
 })
+
+// H1 (17/12/2026). Deno n'etait pas installable dans l'environnement du lot : ces tests n'ont pas ete executes
+// par leur auteur ; la CI les joue.
+const C1 = '11111111-1111-4111-8111-111111111111'
+
+Deno.test('H1 rattrapage : une session ouverte, expiree ou non payee ne credite rien', () => {
+  const base = { id: 'cs_live_a', amount_total: 5500, currency: 'usd', payment_intent: 'pi_1', livemode: true }
+  assertEquals(parametresRattrapage(C1, { ...base, status: 'open', payment_status: 'unpaid' }), null)
+  assertEquals(parametresRattrapage(C1, { ...base, status: 'expired', payment_status: 'unpaid' }), null)
+  assertEquals(parametresRattrapage(C1, { ...base, status: 'complete', payment_status: 'unpaid' }), null)
+})
+
+Deno.test('H1 rattrapage : une session payee rend les parametres du credit, identifiant stable par session', () => {
+  const p = parametresRattrapage(C1, {
+    id: 'cs_live_a', status: 'complete', payment_status: 'paid', amount_total: 5500, currency: 'usd',
+    payment_intent: { id: 'pi_1' }, livemode: true,
+  })!
+  assertEquals(p.p_evenement, 'rattrapage-cs_live_a')
+  assertEquals(p.p_type, 'checkout.session.completed')
+  assertEquals(p.p_commande, C1)
+  assertEquals(p.p_montant, 5500)
+})
+
+Deno.test('H1 signalement : etape et message obligatoires, bornes, caracteres de controle retires', () => {
+  assertEquals(signalementLisible(null), null)
+  assertEquals(signalementLisible({ etape: 'confirmation' }), null)
+  const s = signalementLisible({ commandeId: C1, etape: 'confirmation', message: 'a\nb' + 'x'.repeat(900) })!
+  assertEquals(s.commande, C1)
+  assertEquals(s.message.length, 400)
+  assertEquals(s.message.startsWith('a b'), true)
+  assertEquals(signalementLisible({ commandeId: 'pas un uuid', etape: 'e', message: 'm' })!.commande, '')
+})
+

@@ -129,6 +129,13 @@ class _PortFormulaire extends _PortEtat implements SourceFormulairePaiement {
     formulaires.remove(commandeId);
   }
 
+  /// H1 : les signalements du formulaire.
+  final List<String> signalements = <String>[];
+
+  @override
+  void signalerFormulaire(String commandeId, String etape, String message) =>
+      signalements.add('$commandeId:$etape');
+
   /// PAY-UX : les formulaires neufs redemandes, et le refus du serveur.
   int rouvertures = 0;
   bool refuserRouverture = false;

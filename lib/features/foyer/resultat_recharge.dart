@@ -314,6 +314,10 @@ class _PaiementIntegreState extends ConsumerState<_PaiementIntegre> {
             libelleOuCarte: t.payUx.ouCarte,
             libelleEnCours: t.payUx.enCours,
             libelleRefus: t.payUx.refus,
+            libelleTotal: t.payUx.total,
+            libelleEnvoiImpossible: t.payUx.envoiImpossible,
+            onSignaler: (String etape, String message) => _source
+                ?.signalerFormulaire(widget.commandeId, etape, message),
           ),
         Ecart.vLg,
         Align(
