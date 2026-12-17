@@ -172,9 +172,11 @@ RESET ROLE;
 SELECT set_config('request.jwt.claim.sub','',true); SELECT set_config('request.jwt.claims','',true);
 SELECT set_config('test.uid','',true); SELECT set_config('test.jwt','',true);
 
--- Retour du titulaire avant T+8 : T3 entre, la pre-alerte se clot, R2 est prevenu.
-INSERT INTO public.session_events (session_id, profile_id, event_type, source)
-VALUES ('a3000000-0000-0000-0000-000000000203','a3000000-0000-0000-0000-000000000003','joined','livekit_webhook');
+-- Retour du titulaire avant T+8 : T3 entre, la pre-alerte se clot, R2 est prevenu. H2 (17/12/2026) : un retour
+-- ferme la pre-alerte quand il dure (salle.sorties.delai_secondes) ; T3 est entre il y a 90 secondes.
+INSERT INTO public.session_events (session_id, profile_id, event_type, server_ts, source)
+VALUES ('a3000000-0000-0000-0000-000000000203','a3000000-0000-0000-0000-000000000003','joined',
+        clock_timestamp() - interval '90 seconds','livekit_webhook');
 SELECT private.remplacement_auto_passer(clock_timestamp());
 SELECT pg_temp.vrai(EXISTS (SELECT 1 FROM public.remplacements_preparation
                              WHERE session_id = 'a3000000-0000-0000-0000-000000000203' AND evenement = 'remplacement_inutile')
@@ -224,6 +226,10 @@ BEGIN
   RAISE NOTICE 'OK minute 8 : le titulaire ecarte (remplacant pret) n''a plus de jeton';
 END;
 $jeton$;
+-- H2 (17/12/2026) : R1 entre dans la salle avec son jeton (le webhook de la video ecrit son entree).
+INSERT INTO public.session_events (session_id, profile_id, event_type, server_ts, source)
+VALUES ('a3000000-0000-0000-0000-000000000201','a3000000-0000-0000-0000-000000000009','joined',
+        clock_timestamp(),'livekit_webhook');
 SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.remplacements_seance WHERE session_id = 'a3000000-0000-0000-0000-000000000203')
   AND NOT private.remplacement_titulaire_ecarte('a3000000-0000-0000-0000-000000000203', 'a3000000-0000-0000-0000-000000000003'),
   'retour avant T+8 : ni absence ni perte d''acces pour T3');
@@ -257,18 +263,21 @@ SELECT pg_temp.vrai(private.c29_enseignant_effectif_session('a3000000-0000-0000-
 -- Aucune annulation, meme apres la fin prevue.
 SELECT private.remplacement_auto_passer(clock_timestamp() + interval '2 hours');
 -- A3-bis : le jeton de R1 a ouvert S1 (in_progress) ; aucune n'est annulee.
--- SNT (03/11/2026, 20261106500000) : deux heures apres, S2, S3 et S4, ou aucun
--- enseignant n'est entre, sont des seances non tenues : teacher_absent et
--- reportees (decision du directeur du 03/11), jamais annulees.
+-- SNT (03/11/2026, 20261106500000) : deux heures apres, S2 et S4, ou aucun
+-- enseignant n'est present, sont des seances non tenues : teacher_absent et
+-- reportees (decision du directeur du 03/11), jamais annulees. H2 (17/12/2026) :
+-- S1 (R1 dans la salle) et S3 (T3 revenu et reste) sont tenues par la presence
+-- reelle, plus par un jeton.
 SELECT pg_temp.vrai((SELECT bool_and(status NOT IN ('canceled', 'canceled_late')) FROM public.sessions
                       WHERE id::text LIKE 'a3000000-0000-0000-0000-00000000020%')
   AND (SELECT status FROM public.sessions WHERE id = 'a3000000-0000-0000-0000-000000000201') = 'in_progress'
+  AND NOT EXISTS (SELECT 1 FROM public.seances_reportees r
+                   WHERE r.session_id IN ('a3000000-0000-0000-0000-000000000201','a3000000-0000-0000-0000-000000000203'))
   AND (SELECT bool_and(s.status = 'teacher_absent'
                        AND EXISTS (SELECT 1 FROM public.seances_reportees r WHERE r.session_id = s.id))
          FROM public.sessions s
-        WHERE s.id IN ('a3000000-0000-0000-0000-000000000202','a3000000-0000-0000-0000-000000000203',
-                       'a3000000-0000-0000-0000-000000000204')),
-  'aucune seance annulee par le remplacement automatique ; sans enseignant entre, reportee (SNT)');
+        WHERE s.id IN ('a3000000-0000-0000-0000-000000000202','a3000000-0000-0000-0000-000000000204')),
+  'aucune seance annulee par le remplacement automatique ; sans enseignant present, reportee (SNT)');
 
 -- Droits.
 SELECT pg_temp.vrai(
