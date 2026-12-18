@@ -1,0 +1,896 @@
+{
+  "serie": "Hier",
+  "titre": "Ibn al-Haytham, un héros à nous",
+  "numero": "Épisode 2",
+  "sources": [
+    {
+      "type": "Encyclopédie",
+      "titre": "« Ibn al-Haytham »",
+      "auteur": "Encyclopædia Britannica",
+      "reference": "naissance et mort vers 965 et vers 1040, Kitāb al-manāẓir, influence ; consulté le 29/11/2026",
+      "url": "britannica.com/biography/Ibn-al-Haytham"
+    },
+    {
+      "type": "Encyclopédie",
+      "titre": "« Ibn al-Haytham »",
+      "auteur": "Wikipédia (en anglais)",
+      "reference": "a écrit un traité de théologie islamique et un traité sur la direction de la qibla ; consulté le 30/11/2026",
+      "url": "en.wikipedia.org/wiki/Ibn_al-Haytham"
+    },
+    {
+      "type": "Encyclopédie",
+      "titre": "« Camera obscura »",
+      "auteur": "Encyclopædia Britannica",
+      "reference": "consulté le 29/11/2026",
+      "url": "britannica.com/technology/camera-obscura-photography"
+    }
+  ],
+  "repliques": [
+    {
+      "id": "01",
+      "texte": "Comment voit-on ?",
+      "en": "How do we see?",
+      "ar": "كيف نُبصر الأشياء؟",
+      "pause": 0.7
+    },
+    {
+      "id": "02",
+      "texte": "Très ancienne croyance : l'œil envoie des rayons vers les objets.",
+      "en": "An ancient belief said | the eye sends out rays | toward what it looks at.",
+      "ar": [
+        "كان هناك اعتقادٌ قديمٌ جدًّا:",
+        {
+          "texte": "أنّ العين تُرسل أشعّةً نحو الأشياء.",
+          "quand": "02+1.26"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "03",
+      "texte": "Ibn al-Haytham, né à Bassora, explique l'inverse : l'œil reçoit la lumière.",
+      "en": "Ibn al-Haytham, born in Basra, | says the opposite: | the eye receives light.",
+      "ar": [
+        "ابن الهيثم، المولود في البصرة،",
+        {
+          "texte": "يقول العكس: العين تستقبل الضوء.",
+          "quand": "03+2.78"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "04",
+      "texte": "Il parle aussi de la chambre noire : un petit trou, et le dehors apparaît, renversé.",
+      "en": "He also writes about the camera obscura, the dark chamber: | a tiny hole, and the outside world | shows up… upside down.",
+      "ar": [
+        "ويتحدّث أيضًا عن الغرفة المظلمة:",
+        {
+          "texte": "ثقبٌ صغير،",
+          "quand": "04+2.87"
+        },
+        {
+          "texte": "فيظهر العالم الخارجيّ…",
+          "quand": "04+3.91"
+        },
+        {
+          "texte": "مقلوبًا.",
+          "quand": "04+5.76"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "05",
+      "texte": "A-t-il inventé la méthode scientifique ? Trop simple. Mais il associe expérience et calcul pour vérifier.",
+      "en": "Did he invent the scientific method? | Too simple. | But he pairs experiment | with calculation, to check ideas.",
+      "ar": [
+        "هل اخترع المنهج العلمي؟",
+        {
+          "texte": "الأمر أعقد من ذلك.",
+          "quand": "05+2.98"
+        },
+        {
+          "texte": "لكنّه جمع بين التجربة والحساب",
+          "quand": "05+4.42"
+        },
+        {
+          "texte": "ليتحقّق من أفكاره.",
+          "quand": "05+6.77"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "06",
+      "texte": "Son Optique, traduite en latin, marquera Roger Bacon et Kepler.",
+      "prononce": "Son Optique, traduite en latin, marquera Roger Bacon et Képleur.",
+      "en": "His Optics, translated into Latin, | would influence Roger Bacon and Kepler.",
+      "ar": [
+        "تُرجم كتاب «المناظر» إلى اللاتينية،",
+        {
+          "texte": "فتأثّر به روجر بيكون وكبلر.",
+          "quand": "06+1.91"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "07",
+      "texte": "Vos enfants connaissent Messi, LeBron, les héros de leurs mangas. Ils ont aussi des héros à eux : Ibn al-Haytham en est un.",
+      "prononce": "Vos enfants connaissent Messi, Lé-Bronne, les héros de leurs mangas. Ils ont aussi des héros à eux : Ibn al-Haytham en est un.",
+      "en": "Your kids know Messi, LeBron, | the heroes of their manga. | They have heroes of their own: | Ibn al-Haytham is one.",
+      "ar": [
+        "أبناؤكم يعرفون ميسي وليبرون،",
+        {
+          "texte": "وأبطال المانغا التي يحبّونها.",
+          "quand": "07+3.12"
+        },
+        {
+          "texte": "لكنّ لهم أبطالًا منّا:",
+          "quand": "07+4.21"
+        },
+        {
+          "texte": "ابن الهيثم واحدٌ منهم.",
+          "quand": "07+6.69"
+        }
+      ],
+      "pause": 0.5
+    },
+    {
+      "id": "08",
+      "texte": "Un savant musulman, dont le travail a servi à des chercheurs d'Europe.",
+      "en": "A Muslim scholar, | whose work served | researchers in Europe.",
+      "ar": [
+        "عالمٌ مسلم، خدم عملُه",
+        {
+          "texte": "باحثين في أوروبا.",
+          "quand": "08+2.89"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "09",
+      "texte": "Les musulmans ne sont pas en retard, comme on le croit parfois : ils ont pris part à la science. Elle fait partie de notre héritage.",
+      "en": "Muslims aren't behind, | as people sometimes think: | they took part in science. | It is part of our heritage.",
+      "ar": [
+        "المسلمون ليسوا متأخّرين،",
+        {
+          "texte": "كما يُظنّ أحيانًا:",
+          "quand": "09+1.47"
+        },
+        {
+          "texte": "لقد شاركوا في العلم.",
+          "quand": "09+2.85"
+        },
+        {
+          "texte": "إنّه جزءٌ من تراثنا.",
+          "quand": "09+4.95"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "10",
+      "texte": "Pour voir ce qu'il décrivait : en plein jour, dans une pièce sombre, couvrez la fenêtre d'un carton percé d'un petit trou. Regardez le mur d'en face.",
+      "en": "To see what he described: | in daylight, in a dark room, | cover the window with card | pierced by a tiny hole. | Watch the wall opposite.",
+      "ar": [
+        "ولترَوا ما وصفه:",
+        {
+          "texte": "في النهار، في غرفةٍ مظلمة،",
+          "quand": "10+1.02"
+        },
+        {
+          "texte": "غطّوا النافذة بكرتونةٍ",
+          "quand": "10+3.96"
+        },
+        {
+          "texte": "فيها ثقبٌ صغير،",
+          "quand": "10+6.12"
+        },
+        {
+          "texte": "وانظروا إلى الجدار المقابل.",
+          "quand": "10+8.22"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "11",
+      "texte": "Le dehors s'y dessine, renversé. Un petit trou, un mur clair, et un savant de chez nous.",
+      "en": "The outside draws itself there, | upside down. | A tiny hole, a pale wall, | and a scholar of our own.",
+      "ar": [
+        "يرتسم العالم الخارجيّ هناك",
+        {
+          "texte": "مقلوبًا.",
+          "quand": "11+1.01"
+        },
+        {
+          "texte": "ثقبٌ صغير، وجدارٌ فاتح،",
+          "quand": "11+1.71"
+        },
+        {
+          "texte": "وعالمٌ من أهلنا.",
+          "quand": "11+4.29"
+        }
+      ],
+      "pause": 0.8
+    }
+  ],
+  "plans": [
+    {
+      "decor": "duo",
+      "repliques": [
+        "01",
+        "02"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "nuages",
+          "y": 520,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
+        },
+        {
+          "type": "oiseaux",
+          "n": 3,
+          "y": 260,
+          "vitesse": 70
+        }
+      ],
+      "praxis": {
+        "entree": true,
+        "actions": [
+          {
+            "quand": "01+0.07",
+            "action": "geste",
+            "geste": "salut",
+            "duree": 1.0
+          },
+          {
+            "quand": "02+0.23",
+            "action": "regarder",
+            "cible": "directeur",
+            "duree": 1.3
+          },
+          {
+            "quand": "02+0.23",
+            "action": "incliner",
+            "angle": 0.1,
+            "duree": 1.1
+          },
+          {
+            "quand": "02+1.76",
+            "action": "pointer",
+            "cible": "titre",
+            "duree": 1.5
+          }
+        ]
+      },
+      "titre": {
+        "fin": "Une question de lumière :",
+        "fort": "comment voit-on ?",
+        "petit": true,
+        "quand": "01+0.42"
+      },
+      "directeur_taille": "grand"
+    },
+    {
+      "decor": "visuel",
+      "repliques": [
+        "03"
+      ],
+      "praxis": {
+        "actions": [
+          {
+            "quand": "03+0.32",
+            "action": "regarder",
+            "cible": "ville",
+            "duree": 1.2
+          },
+          {
+            "quand": "03+1.96",
+            "action": "pointer",
+            "cible": "etiquette",
+            "duree": 1.3
+          },
+          {
+            "quand": "03+3.61",
+            "action": "regarder",
+            "cible": "sous_etiquette",
+            "duree": 0.9
+          },
+          {
+            "quand": "03+4.36",
+            "action": "geste",
+            "geste": "allume",
+            "duree": 1.0
+          }
+        ]
+      },
+      "visuel": {
+        "type": "ville",
+        "etiquette": "Bassora",
+        "sous_etiquette": "vers 965",
+        "nom": "Ibn al-Haytham",
+        "nom_ar": "ابن الهيثم",
+        "quand_etiquette": "03+1.84",
+        "quand_sous": "03+2.55",
+        "quand_nom": "03+0.16"
+      },
+      "directeur_taille": "medaillon"
+    },
+    {
+      "decor": "visuel",
+      "repliques": [
+        "04"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "feuillets",
+          "n": 3,
+          "zone": [
+            700,
+            800,
+            990,
+            1010
+          ],
+          "echelle": 0.45
+        }
+      ],
+      "praxis": {
+        "actions": [
+          {
+            "quand": "04+0.17",
+            "action": "regarder",
+            "cible": "carte",
+            "duree": 1.0
+          },
+          {
+            "quand": "04+1.53",
+            "action": "pointer",
+            "cible": "etape1",
+            "duree": 1.2
+          },
+          {
+            "quand": "04+2.94",
+            "action": "pointer",
+            "cible": "etape2",
+            "duree": 1.2
+          },
+          {
+            "quand": "04+4.53",
+            "action": "sursaut"
+          },
+          {
+            "quand": "04+4.53",
+            "action": "expression",
+            "expression": "etonne",
+            "duree": 1.0
+          },
+          {
+            "quand": "04+4.83",
+            "action": "pointer",
+            "cible": "etape3",
+            "duree": 1.3
+          }
+        ]
+      },
+      "visuel": {
+        "type": "chaine_mots",
+        "etapes": [
+          {
+            "mot": "Chambre noire",
+            "note": "une pièce sombre",
+            "quand": "04+1.53"
+          },
+          {
+            "mot": "Un petit trou",
+            "note": "dans le mur",
+            "quand": "04+2.76"
+          },
+          {
+            "mot": "Dehors, renversé",
+            "note": "l'image sur le mur d'en face",
+            "quand": "04+4.44",
+            "fort": true
+          }
+        ],
+        "pas": 272,
+        "feuille": false
+      },
+      "cartes": [
+        {
+          "type": "fait",
+          "sur": "Traité sur l'éclipse",
+          "texte": "Il y discute de la *chambre noire*, connue depuis l'*Antiquité*.",
+          "quand": "04+0.25"
+        }
+      ],
+      "directeur_taille": "medaillon"
+    },
+    {
+      "decor": "visuel",
+      "repliques": [
+        "05"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "nuages",
+          "y": 520,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
+        },
+        {
+          "type": "symboles",
+          "signes": [
+            "+",
+            "×",
+            "=",
+            "÷"
+          ],
+          "n": 8,
+          "zone": [
+            60,
+            560,
+            1020,
+            1020
+          ],
+          "taille": 96,
+          "opacite": 0.3
+        },
+        {
+          "type": "oiseaux",
+          "n": 2,
+          "y": 600,
+          "vitesse": 60
+        }
+      ],
+      "praxis": {
+        "actions": [
+          {
+            "quand": "05+0.20",
+            "action": "pointer",
+            "cible": "titre",
+            "duree": 1.3
+          },
+          {
+            "quand": "05+1.48",
+            "action": "regarder",
+            "cible": "camera",
+            "duree": 0.9
+          },
+          {
+            "quand": "05+1.96",
+            "action": "geste",
+            "geste": "reflexion",
+            "duree": 1.0
+          },
+          {
+            "quand": "05+2.98",
+            "action": "pointer",
+            "cible": "carte",
+            "duree": 1.3
+          },
+          {
+            "quand": "05+4.98",
+            "action": "geste",
+            "geste": "compte",
+            "duree": 1.0
+          }
+        ]
+      },
+      "titre": {
+        "fin": "A-t-il inventé",
+        "fort": "la méthode scientifique ?",
+        "petit": true,
+        "largeur": 880,
+        "quand": "05+0.10",
+        "haut": 410
+      },
+      "cartes": [
+        {
+          "type": "fait",
+          "sur": "Britannica",
+          "texte": "Son travail a aidé à *poser les bases* de la méthode scientifique moderne.",
+          "quand": "05+2.57",
+          "position": "bas"
+        }
+      ],
+      "directeur_taille": "medaillon"
+    },
+    {
+      "decor": "praxis",
+      "repliques": [
+        "06"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "feuillets",
+          "n": 5,
+          "zone": [
+            60,
+            540,
+            1020,
+            900
+          ],
+          "echelle": 0.6
+        },
+        {
+          "type": "nuages",
+          "y": 540,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
+        }
+      ],
+      "praxis": {
+        "actions": [
+          {
+            "quand": "06+0.08",
+            "action": "pointer",
+            "cible": "carte",
+            "duree": 1.3
+          },
+          {
+            "quand": "06+2.17",
+            "action": "pointer",
+            "cible": "titre",
+            "duree": 1.3
+          }
+        ]
+      },
+      "titre": {
+        "fin": "Après lui :",
+        "fort": "Bacon, Kepler",
+        "petit": true,
+        "quand": "06+2.97"
+      },
+      "cartes": [
+        {
+          "type": "fait",
+          "sur": "En Europe",
+          "texte": "Son *Optique*, traduite en latin, *probablement au début du XIIIᵉ siècle*.",
+          "quand": "06+0.25",
+          "haut": 470
+        }
+      ],
+      "directeur_taille": "medaillon"
+    },
+    {
+      "decor": "duo",
+      "repliques": [
+        "07",
+        "08"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "nuages",
+          "y": 520,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
+        },
+        {
+          "type": "oiseaux",
+          "n": 3,
+          "y": 260,
+          "vitesse": 70
+        }
+      ],
+      "titre": {
+        "fin": "Un héros à nous :",
+        "fort": "Ibn al-Haytham",
+        "petit": true,
+        "quand": "07+5.56"
+      },
+      "praxis": {
+        "actions": [
+          {
+            "quand": "07+0.00",
+            "action": "regarder",
+            "cible": "camera",
+            "duree": 1.0
+          },
+          {
+            "quand": "07+2.11",
+            "action": "geste",
+            "geste": "joie",
+            "duree": 1.0
+          },
+          {
+            "quand": "07+5.26",
+            "action": "bras_ouverts",
+            "duree": 1.2
+          },
+          {
+            "quand": "07+5.73",
+            "action": "pointer",
+            "cible": "titre",
+            "duree": 1.4
+          },
+          {
+            "quand": "07+8.33",
+            "action": "regarder",
+            "cible": "directeur",
+            "duree": 1.0
+          },
+          {
+            "quand": "07+8.33",
+            "action": "incliner",
+            "angle": 0.1,
+            "duree": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "decor": "praxis",
+      "repliques": [
+        "09"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "feuillets",
+          "n": 5,
+          "zone": [
+            60,
+            560,
+            1020,
+            940
+          ],
+          "echelle": 0.6
+        },
+        {
+          "type": "nuages",
+          "y": 540,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
+        }
+      ],
+      "cartes": [
+        {
+          "type": "fait",
+          "sur": "Notre héritage",
+          "texte": "Les musulmans ont *pris part* à la science.",
+          "quand": "09+2.85",
+          "haut": 430
+        }
+      ],
+      "praxis": {
+        "largeur": 560,
+        "actions": [
+          {
+            "quand": "09+0.00",
+            "action": "regarder",
+            "cible": "camera",
+            "duree": 1.0
+          },
+          {
+            "quand": "09+2.85",
+            "action": "pointer",
+            "cible": "carte",
+            "duree": 1.4
+          },
+          {
+            "quand": "09+4.95",
+            "action": "geste",
+            "geste": "coeur",
+            "duree": 1.2
+          },
+          {
+            "quand": "09+4.95",
+            "action": "expression",
+            "expression": "paisible",
+            "duree": 1.1
+          }
+        ]
+      }
+    },
+    {
+      "decor": "praxis",
+      "repliques": [
+        "10"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "feuillets",
+          "n": 5,
+          "zone": [
+            60,
+            560,
+            1020,
+            940
+          ],
+          "echelle": 0.6
+        },
+        {
+          "type": "nuages",
+          "y": 540,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
+        }
+      ],
+      "cartes": [
+        {
+          "type": "fait",
+          "sur": "À faire en plein jour",
+          "texte": "Pièce sombre, carton percé d'un *petit trou* : regardez le mur d'en face.",
+          "quand": "10+1.02",
+          "haut": 430
+        }
+      ],
+      "praxis": {
+        "largeur": 560,
+        "actions": [
+          {
+            "quand": "10+0.00",
+            "action": "geste",
+            "geste": "suivre",
+            "duree": 1.2
+          },
+          {
+            "quand": "10+1.66",
+            "action": "pointer",
+            "cible": "carte",
+            "duree": 1.4
+          },
+          {
+            "quand": "10+6.12",
+            "action": "geste",
+            "geste": "compte",
+            "duree": 1.4
+          },
+          {
+            "quand": "10+8.22",
+            "action": "regarder",
+            "cible": "carte",
+            "duree": 1.2
+          }
+        ]
+      }
+    },
+    {
+      "decor": "duo",
+      "repliques": [
+        "11"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "nuages",
+          "y": 520,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
+        },
+        {
+          "type": "oiseaux",
+          "n": 3,
+          "y": 260,
+          "vitesse": 70
+        }
+      ],
+      "titre": {
+        "fin": "Un petit trou, un mur clair,",
+        "fort": "un savant de chez nous.",
+        "petit": true,
+        "quand": "11+1.71"
+      },
+      "praxis": {
+        "actions": [
+          {
+            "quand": "11+0.00",
+            "action": "geste",
+            "geste": "un",
+            "duree": 1.0
+          },
+          {
+            "quand": "11+1.01",
+            "action": "pointer",
+            "cible": "titre",
+            "duree": 1.4
+          },
+          {
+            "quand": "11+4.61",
+            "action": "regarder",
+            "cible": "directeur",
+            "duree": 1.1
+          },
+          {
+            "quand": "11+4.61",
+            "action": "incliner",
+            "angle": 0.1,
+            "duree": 1.0
+          },
+          {
+            "quand": "11+5.43",
+            "action": "geste",
+            "geste": "coeur",
+            "duree": 1.2
+          },
+          {
+            "quand": "11+5.43",
+            "action": "expression",
+            "expression": "paisible",
+            "duree": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "decor": "fin",
+      "duree_min": 4.6,
+      "praxis": {
+        "actions": [
+          {
+            "quand": 0.05,
+            "action": "pirouette"
+          },
+          {
+            "quand": 0.05,
+            "action": "expression",
+            "expression": "joie",
+            "duree": 1.6
+          },
+          {
+            "quand": 1.2,
+            "action": "geste",
+            "geste": "salut",
+            "duree": 1.2
+          },
+          {
+            "quand": 2.5,
+            "action": "regarder",
+            "cible": "sources",
+            "duree": 1.2
+          },
+          {
+            "quand": 2.5,
+            "action": "bras_ouverts",
+            "duree": 1.1
+          },
+          {
+            "quand": 3.8,
+            "action": "geste",
+            "geste": "chapeau",
+            "duree": 0.9
+          }
+        ]
+      },
+      "fin_video": {
+        "appel": "Des héros à nous."
+      },
+      "directeur_taille": "medaillon_bas"
+    }
+  ],
+  "directeur_continu": true
+}

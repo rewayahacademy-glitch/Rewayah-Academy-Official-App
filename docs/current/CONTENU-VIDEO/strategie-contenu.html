@@ -1,0 +1,243 @@
+<title>Ligne éditoriale Rewayah</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+<style>
+/* Mise en page : une colonne de lecture, des encadrés seulement pour ce qui demande une décision */
+:root{
+  --bg:#FFFFFF; --fg:#110E20; --muted:#5B5670; --surface:#F7F5FE; --line:#E4DDF6;
+  --violet:#8652E6; --violet-soft:#DCCAFD; --ok:#1E8A4C; --warn:#A35A00; --warn-bg:#FFF4E5;
+  --f-display:"DM Sans",system-ui,sans-serif; --f-body:"Plus Jakarta Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#110E20; --fg:#F1EFF4; --muted:#A9A3BD; --surface:#1C1730; --line:#2E2747;
+  --violet:#B08BFF; --violet-soft:#3A2D63; --ok:#70EE9C; --warn:#FFB45C; --warn-bg:#2E2112; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#110E20; --fg:#F1EFF4; --muted:#A9A3BD; --surface:#1C1730; --line:#2E2747;
+  --violet:#B08BFF; --violet-soft:#3A2D63; --ok:#70EE9C; --warn:#FFB45C; --warn-bg:#2E2112; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.65 var(--f-body)}
+.wrap{max-width:780px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,5vw,40px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:22px;font-weight:700;margin-top:56px;padding-top:24px;border-top:1px solid var(--line)}
+h3{font-size:17px;font-weight:700;margin-top:28px}
+p,li{max-width:66ch}
+.eyebrow{font:600 12px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--violet)}
+.lede{font-size:18px;color:var(--muted);margin-top:14px}
+.meta{font-size:13px;color:var(--muted);margin-top:18px}
+.thesis{margin-top:28px;background:var(--surface);border-radius:14px;padding:24px}
+.thesis .ar{font-family:var(--f-display);font-size:30px;color:var(--violet);direction:rtl}
+.thesis strong{font-family:var(--f-display);font-size:20px;display:block;margin:6px 0 8px}
+.alert{background:var(--warn-bg);border-left:3px solid var(--warn);padding:14px 16px;border-radius:0 10px 10px 0;margin-top:20px}
+.alert b{color:var(--warn)}
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+.pillar{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.pillar .n{font:700 13px var(--f-display);color:var(--violet)}
+.pillar h3{margin-top:4px;font-size:16px}
+.pillar p{font-size:14px;color:var(--muted);margin:6px 0 0}
+.pillar .pct{font-size:12px;font-weight:600;margin-top:10px;display:inline-block;background:var(--violet-soft);border-radius:99px;padding:2px 10px}
+.tbl{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font:600 12px var(--f-body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+td:first-child{font-weight:600;white-space:nowrap}
+ol.topics{padding-left:0;list-style:none;counter-reset:t;margin-top:12px}
+ol.topics li{counter-increment:t;padding:7px 0 7px 40px;position:relative;border-bottom:1px dashed var(--line)}
+ol.topics li::before{content:counter(t);position:absolute;left:0;top:7px;font:700 13px var(--f-display);color:var(--violet);font-variant-numeric:tabular-nums;width:28px;text-align:right}
+.tag{font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.tag.v{background:var(--warn-bg);color:var(--warn)}
+.tag.p{background:var(--violet-soft);color:var(--fg)}
+.steps{counter-reset:s;list-style:none;padding:0;margin-top:14px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:8px;padding:8px 0}
+.steps li::before{content:counter(s);font:700 14px var(--f-display);color:var(--violet);font-variant-numeric:tabular-nums}
+.steps small{color:var(--muted);display:block}
+.decision{border:1px solid var(--violet);border-radius:12px;padding:16px 18px;margin-top:14px}
+.decision h3{margin:0;font-size:16px}
+.decision .reco{margin-top:6px}
+.decision .reco b{color:var(--violet)}
+.src{font-size:13px;color:var(--muted)}
+.src a{color:var(--violet)}
+a:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Vidéos courtes · Validée par le directeur le 29/11/2026</div>
+  <h1>Ligne éditoriale de Rewayah Academy</h1>
+  <p class="lede">Une seule grande idée, cinq piliers, sept séries récurrentes et trente premiers sujets, pour que l'on pense à Rewayah dès qu'un musulman d'Occident se pose une question.</p>
+  <p class="meta">Ligne éditoriale validée le 29/11/2026, avec deux ajouts du directeur : les événements marquants de l'année, et des héros musulmans pour les enfants et les adultes (parties 5 bis et 5 ter).</p>
+
+  <div class="alert"><b>À savoir d'abord.</b> Les trois recherches qui fondent ce document n'ont lu que des extraits de pages, sans les ouvrir en entier. Les chiffres viennent surtout des États-Unis et de la France. On n'a encore rien de solide sur la Belgique, la Suisse ou le Québec, ni sur les douleurs des enseignants candidats. Chaque chiffre sera revérifié à la source avant d'apparaître dans une vidéo.</div>
+
+  <h2>1. La grande idée : la transmission</h2>
+  <div class="thesis">
+    <div class="ar">رواية</div>
+    <strong>Rewayah, c'est la transmission. Toute la ligne en découle.</strong>
+    <p style="margin:0">Une riwaya est un savoir transmis de personne en personne, avec sa chaîne. C'est le nom de l'académie, et c'est le fil qui relie tous les sujets demandés : ce qu'on transmet à ses enfants, ce qu'on se transmet dans un couple, le corps reçu en dépôt, l'héritage d'une civilisation qu'on transmet au siècle qui vient, et le Coran lui-même. Chaque vidéo répond, sans le dire, à une seule question : <em>comment transmettre fidèlement quand on vit en Occident ?</em></p>
+  </div>
+  <p>La promesse déjà décidée pour l'académie, « la rigueur et l'assiduité » (registre de marque, M-18), devient le ton : un vrai cours, court, sourcé, calme, jamais polémique. Le public doit sentir un professeur, pas un prédicateur ni un influenceur.</p>
+  <p><b>Pourquoi cette place est libre.</b> La veille n'a trouvé, en français, que deux familles de comptes musulmans à forte audience : le lifestyle d'un côté, la prédication rigoriste de l'autre. Le contenu éducatif, nuancé et soigné sur l'éducation des enfants, le couple, la santé ou la science semble peu occupé. Et la veille n'a trouvé aucun créateur musulman éducatif qui associe une mascotte animée à une personne réelle.</p>
+
+  <h2>2. Cinq piliers</h2>
+  <p>Environ 80 % de valeur pure, et 20 % qui touchent directement l'académie, sans jamais faire de publicité.</p>
+  <div class="pillars">
+    <div class="pillar"><div class="n">Pilier 1</div><h3>Transmettre à nos enfants</h3><p>Identité, école, fêtes, arabe, écrans, adolescence, IA. D'après Yaqeen Institute, la question « mes enfants resteront-ils musulmans ? » est l'une des premières préoccupations des parents musulmans en Occident.</p><span class="pct">25 %</span></div>
+    <div class="pillar"><div class="n">Pilier 2</div><h3>Tenir sa famille</h3><p>Trouver un conjoint, la vie de couple, la belle-famille, les parents âgés. Sur les forums, de jeunes musulmans parlent d'une « crise du mariage ».</p><span class="pct">20 %</span></div>
+    <div class="pillar"><div class="n">Pilier 3</div><h3>Le corps, un dépôt</h3><p>Santé mentale, sommeil et prière de l'aube, jeûne, alimentation. Aux États-Unis, 33 % des musulmans de 18 à 29 ans jugent leur santé mentale passable ou mauvaise (ISPU 2025).</p><span class="pct">15 %</span></div>
+    <div class="pillar"><div class="n">Pilier 4</div><h3>Hier, aujourd'hui, demain</h3><p>La civilisation islamique, la science, l'IA, le travail, la finance sans intérêts, le doute et le retour à la foi. La fierté du passé sert à affronter le 21e siècle.</p><span class="pct">20 %</span></div>
+    <div class="pillar"><div class="n">Pilier 5</div><h3>Apprendre le Coran pour de vrai</h3><p>Comment choisir un enseignant, pourquoi un enfant oublie, le tajwid, les progrès. Une partie parle aussi aux enseignants candidats.</p><span class="pct">20 %</span></div>
+  </div>
+
+  <h2>3. Le duo : Praxis et le directeur</h2>
+  <div class="tbl"><table>
+    <tr><th>Rôle</th><th>Le directeur</th><th>Praxis</th></tr>
+    <tr><td>Il est</td><td>Le professeur, une présence réelle et silencieuse qui donne la crédibilité (décidé le 29/11)</td><td>La seule voix : il pose la question, explique, porte l'humour</td></tr>
+    <tr><td>Il fait</td><td>Il réagit, approuve, montre du doigt, tient un objet, regarde Praxis. Il suit une fiche simple d'expressions et de gestes, sans exigence d'acteur. Sa phrase de conclusion s'affiche à l'écran, signée de son nom</td><td>Il pose la question que le public se pose, montre le chiffre, fait apparaître les objets, les écrans, la nature, et cite la source</td></tr>
+    <tr><td>Il ne fait jamais</td><td>Il ne se moque de personne et n'attaque aucun groupe</td><td>Il ne donne jamais d'avis religieux. Il le dit lui-même : « je suis une IA, pas un savant ». C'est une règle et c'est aussi un sujet de vidéo</td></tr>
+    <tr><td>Voix</td><td>Aucune. Jamais de voix de synthèse à son nom</td><td>Une voix de synthèse stable, la même partout, signalée comme contenu IA sur chaque plateforme. Essais en cours avec OpenAI</td></tr>
+  </table></div>
+  <p class="src">TikTok exige d'étiqueter les contenus produits par IA, en particulier une voix de synthèse prêtée à une personne réelle (<a href="https://support.tiktok.com/en/using-tiktok/creating-videos/ai-generated-content">règles TikTok</a>). Les règles de Meta pour les Reels restent à vérifier.</p>
+  <p>Ce qu'on peut emprunter à Duolingo : un personnage qui a une personnalité, des humeurs et des blagues qui reviennent (« un personnage, pas un logo »), et un dirigeant qui accepte un peu d'autodérision. Ce qu'on laisse de côté : son humour absurde et menaçant, qui ne va pas avec un sujet sacré.</p>
+
+  <h2>4. Sept séries récurrentes</h2>
+  <p>Des noms fixes, un générique d'une seconde, la même couleur violette et la même phrase de fin. C'est cette régularité qui fait reconnaître une marque, plus que le nombre de vidéos.</p>
+  <div class="tbl"><table>
+    <tr><th>Série</th><th>Format</th><th>Durée</th><th>Qui</th></tr>
+    <tr><td>Une minute de cours</td><td>La série phare : une question, une réponse magistrale, la source à l'écran</td><td>40–55 s</td><td>Directeur et Praxis</td></tr>
+    <tr><td>Praxis demande</td><td>Praxis pose une question naïve que tout le monde se pose ; le directeur répond en une phrase forte</td><td>20–30 s</td><td>Duo</td></tr>
+    <tr><td>Hier</td><td>Un savant, une invention, une ville de la civilisation islamique</td><td>25–35 s</td><td>Praxis seul, en animation</td></tr>
+    <tr><td>Parent, 30 secondes</td><td>Un seul geste concret à faire ce soir avec son enfant</td><td>25–30 s</td><td>Directeur</td></tr>
+    <tr><td>Les chiffres</td><td>Une idée reçue face à un chiffre sourcé</td><td>20–30 s</td><td>Praxis, puis le directeur</td></tr>
+    <tr><td>Réponse au commentaire</td><td>Réponse filmée à une vraie question laissée en commentaire</td><td>20–45 s</td><td>Directeur</td></tr>
+    <tr><td>Nos héros</td><td>Un moment marquant de la vie d'un savant, d'une savante ou d'un lecteur du Coran, relié à la vie de l'enfant aujourd'hui (ajout du 29/11)</td><td>30–50 s</td><td>Praxis, parfois le directeur</td></tr>
+    <tr><td>Dans la classe</td><td>La vie de l'académie, ce que vivent les enseignants et les familles</td><td>15–30 s</td><td>Selon le sujet</td></tr>
+  </table></div>
+  <p class="src">Repères 2025-2026, tirés surtout de blogs d'agences : sur TikTok, les trois premières secondes décident de la suite (TikTok Creator Academy). Plus de 30 % des gens regardent sans le son, donc les sous-titres sont obligatoires. Sur Reels, les envois à un ami pèsent plus que les commentaires (Mosseri, octobre 2026). Une étude Buffer sur 2,7 millions de Reels montre que ceux de 90 s à 3 min touchent un peu plus de monde. Votre plafond de 60 s reste un bon choix, mais c'est un choix et non une obligation des plateformes.</p>
+
+  <h2>5. Les trente premiers sujets</h2>
+  <p>Tirés des douleurs trouvées par la recherche. Les titres sont écrits comme une question tapée dans la barre de recherche, parce que TikTok sert aussi de moteur de recherche. <span class="tag v">à vérifier</span> signale un fait à confirmer avant tournage, <span class="tag p">Praxis</span> un sujet où il est la vedette.</p>
+  <h3>Pilier 1 · Transmettre à nos enfants</h3>
+  <ol class="topics">
+    <li>Mon enfant de 6 ans veut fêter Halloween : que lui dire ?</li>
+    <li>Comment garder ses enfants musulmans sans les couper de leurs amis ?</li>
+    <li>ChatGPT peut-il répondre à mon enfant sur l'islam ? <span class="tag p">Praxis</span></li>
+    <li>Transmettre l'arabe quand on ne le parle pas à la maison : 3 gestes</li>
+    <li>Mon ado ne prie plus : la réaction qui aggrave tout</li>
+    <li>L'école ne parle ni de halal ni de haram : à la maison, que faire ?</li>
+  </ol>
+  <h3>Pilier 2 · Tenir sa famille</h3>
+  <ol class="topics" style="counter-reset:t 6">
+    <li>Pourquoi est-il si dur de se marier en Occident ?</li>
+    <li>Les musulmans divorcent-ils plus que les autres ? Les chiffres <span class="tag v">chiffres américains</span></li>
+    <li>Se disputer sans se blesser : la méthode du Prophète ﷺ <span class="tag v">sources</span></li>
+    <li>La belle-famille : où le Coran place déjà la limite <span class="tag v">sources</span></li>
+    <li>Nos parents vieillissent au pays : que leur doit-on ?</li>
+  </ol>
+  <h3>Pilier 3 · Le corps, un dépôt</h3>
+  <ol class="topics" style="counter-reset:t 11">
+    <li>Un jeune musulman sur trois va mal : pourquoi n'en parle-t-on pas ? <span class="tag v">chiffre américain</span></li>
+    <li>Consulter un psy, est-ce manquer de foi ?</li>
+    <li>Se lever pour Fajr sans être épuisé : ce que dit la science du sommeil <span class="tag v">études</span></li>
+    <li>Ce que le jeûne fait vraiment au corps <span class="tag v">études</span></li>
+    <li>Le tiers pour la nourriture, le tiers pour l'eau : la nutrition donne-t-elle raison au hadith ? <span class="tag v">études</span></li>
+  </ol>
+  <h3>Pilier 4 · Hier, aujourd'hui, demain</h3>
+  <ol class="topics" style="counter-reset:t 16">
+    <li>Al-Khwarizmi, l'homme derrière chaque algorithme <span class="tag p">Praxis : « mon arrière-grand-père »</span></li>
+    <li>Ibn al-Haytham a-t-il inventé la méthode scientifique ? <span class="tag v">à vérifier</span></li>
+    <li>L'IA va-t-elle remplacer les savants ? <span class="tag p">Praxis</span></li>
+    <li>Pourquoi certains jeunes quittent l'islam pendant que d'autres y reviennent</li>
+    <li>Acheter un logement sans intérêts en France : les vraies options <span class="tag v">par pays</span></li>
+    <li>Prier au travail : vos droits <span class="tag v">droit, par pays</span></li>
+    <li>Converti et seul pendant le ramadan : que faire ?</li>
+    <li>Cordoue, la ville qui faisait rêver l'Europe <span class="tag v">à vérifier</span></li>
+  </ol>
+  <h3>Pilier 5 · Apprendre le Coran pour de vrai</h3>
+  <ol class="topics" style="counter-reset:t 24">
+    <li>3 questions à poser à un enseignant de Coran avant le premier cours</li>
+    <li>Mon enfant oublie ce qu'il a mémorisé : pourquoi, et que faire ?</li>
+    <li>Une erreur de prononciation prise à 7 ans peut durer toute une vie</li>
+    <li>Comment savoir si votre enfant progresse vraiment en Coran ?</li>
+    <li>Enseigner le Coran à un enfant né en Occident : ce qui change (enseignants)</li>
+    <li>Pourquoi un enseignant attitré vaut mieux qu'un enseignant différent à chaque cours</li>
+  </ol>
+  <p><b>Réserve déjà écrite :</b> les cinq articles du site public (apprendre le Coran à son enfant, l'enfant fatigué, apprendre seul sans enseignant, apprendre en groupe, les autres chemins) sont déjà sourcés. Chacun peut donner trois à cinq vidéos du pilier 5 et du pilier 1, après revérification des sources, puisque le site public reste un brouillon.</p>
+  <div class="alert"><b>Sujets mis de côté exprès.</b> Rien sur la paie des enseignants ni sur les langues de cours tant que le directeur n'a pas tranché les contradictions entre le guide de l'enseignant et l'application (P1 à P3 et L1 dans <code>REGLES-NOUVELLES.md</code>). Pas non plus de « ne payez jamais d'avance » : c'est contraire à notre propre règle du mois réservé non remboursable, qui reste à harmoniser.</div>
+
+  <h2>5 bis. Le calendrier de l'année</h2>
+  <p>Demandé par le directeur le 29/11. Chaque moment fort a sa série de vidéos, préparée deux à trois semaines avant. Les dates du calendrier hégirien sont des estimations : elles dépendent de l'observation du croissant et seront confirmées à l'approche.</p>
+  <div class="tbl"><table>
+    <tr><th>Quand (2027, estimé)</th><th>Moment</th><th>Angle des vidéos</th></tr>
+    <tr><td>Début janvier</td><td>Nouvel an civil, retour à l'école</td><td>Les bonnes résolutions d'une famille, la régularité plutôt que la durée</td></tr>
+    <tr><td>Vers le 5 janvier</td><td>27 rajab (Isrâ' et Mi'râj)</td><td>Le récit raconté aux enfants, la prière qui en découle</td></tr>
+    <tr><td>Janvier et février</td><td>Approche du ramadan</td><td>Préparer les enfants, le corps et le travail, le jeûne et la santé</td></tr>
+    <tr><td>Vers le 8 février au 9 mars</td><td>Ramadan</td><td>Une vidéo par jour possible : le Coran, la famille, le jeûne au travail et à l'école, les convertis seuls, la nuit du Destin vers le 4 mars</td></tr>
+    <tr><td>Vers le 9 ou 10 mars</td><td>Aïd al-Fitr</td><td>La joie en Occident, l'aïd un jour d'école, la zakat al-fitr</td></tr>
+    <tr><td>Mai</td><td>Dix premiers jours de dhou al-hijja, puis Aïd al-Adha vers le 16 mai</td><td>Le hajj expliqué, Ibrahim et sa famille, le sacrifice en ville</td></tr>
+    <tr><td>Vers le 6 juin, puis le 15 juin</td><td>Nouvel an hégirien, Achoura</td><td>La hijra comme récit de courage, le jeûne d'Achoura</td></tr>
+    <tr><td>Juillet et août</td><td>Vacances, voyage au pays</td><td>Garder le lien au Coran pendant l'été, la famille restée là-bas</td></tr>
+    <tr><td>Septembre</td><td>Rentrée scolaire</td><td>L'identité à l'école, l'emploi du temps des cours de Coran</td></tr>
+    <tr><td>Fin octobre</td><td>Halloween</td><td>Ce qu'on dit à un enfant de 6 ans, sans l'exclure</td></tr>
+    <tr><td>Décembre</td><td>Noël, fin d'année</td><td>Vivre les fêtes des autres avec respect et sans se perdre</td></tr>
+  </table></div>
+  <p class="src">Sur une question où les savants divergent (par exemple les fêtes non musulmanes ou le mawlid), on présente les positions et on renvoie vers un savant de confiance, comme partout ailleurs.</p>
+
+  <h2>5 ter. Des héros à nous : la série « Nos héros »</h2>
+  <p>Demandé par le directeur le 29/11 : donner aux enfants et aux adultes des modèles musulmans, à la place des seules idoles du football. Une nouvelle série récurrente, en récits courts : un moment marquant d'une vie, raconté par Praxis, relié à quelque chose que l'enfant vit aujourd'hui (le courage, la patience, apprendre, échouer, recommencer).</p>
+  <h3>Les gardiens de la récitation</h3>
+  <p>C'est le cœur du nom de l'académie : une riwaya est la transmission d'une lecture du Coran, de maître à élève. Une sous-série raconte comment les lectures sont nées et qui les a portées : les dix lecteurs (Nâfi', Ibn Kathîr, Abû 'Amr, Ibn 'Âmir, 'Âsim, Hamza, al-Kisâ'î, Abû Ja'far, Ya'qûb, Khalaf) et leurs transmetteurs (Warsh et Qâlûn, Hafs et Shu'ba…), Ibn Mujâhid qui fixe sept lectures, ash-Shâtibî et son poème, Ibn al-Jazarî qui établit les dix. Chaque épisode répond à une question simple : pourquoi lit-on « Hafs » ici et « Warsh » au Maghreb ?</p>
+  <h3>Savants, savantes, bâtisseurs</h3>
+  <p>Al-Khwârizmî, Ibn al-Haytham, Ibn Sînâ, az-Zahrâwî, Fâtima al-Fihriyya fondatrice d'al-Qarawiyyîn, Maryam al-Asturlâbiyya, Ibn Battûta, et d'autres. Chaque récit est vérifié sur des sources historiques et figure au générique.</p>
+  <h3>Règle de représentation</h3>
+  <p>Aucun prophète et aucun compagnon n'est dessiné ni incarné : ni visage, ni silhouette, ni voix prêtée. Leurs récits passent par la calligraphie, les lieux, les objets et la voix de Praxis qui raconte. Pour les savants des siècles suivants, on reste sobre : silhouettes, mains, outils, manuscrits, jamais un portrait inventé présenté comme vrai.</p>
+
+  <h2>6. Garde-fous religieux et scientifiques</h2>
+  <ul>
+    <li>Aucun prophète ni compagnon n'est représenté (voir 5 ter).</li>
+    <li>Toujours l'angle du cours : on explique, on situe, on cite le verset ou le hadith à l'écran, avec sa référence.</li>
+    <li>Sur une question où les savants divergent, on présente les positions principales et on renvoie vers un savant de confiance. Pas de fatwa en 40 secondes.</li>
+    <li>On n'attaque aucun courant musulman ni aucune autre religion. C'est aussi une règle de TikTok.</li>
+    <li>Santé et science : une étude citée pour chaque affirmation, aucun conseil médical personnel, et la mention « parlez-en à votre médecin » quand il le faut.</li>
+    <li>Chaque chiffre précise son pays et son année : « aux États-Unis, en 2025 ».</li>
+    <li>Les sujets sensibles passent par une relecture approfondie (modèle Fable) avant le tournage, puis par la validation du directeur.</li>
+  </ul>
+
+  <h2>7. La chaîne de production</h2>
+  <p>Un seul pilote tient le runbook et le suivi. Chaque étape a son responsable, et une vidéo n'est faite que lorsque le directeur l'a validée.</p>
+  <ol class="steps">
+    <li><div><b>Sujet et sources</b><small>Agent de recherche (Sonnet) : la fiche du sujet, les sources ouvertes en entier et les chiffres vérifiés</small></div></li>
+    <li><div><b>Scénario</b><small>Pilote : l'accroche, le découpage plan par plan, les répliques de Praxis et du directeur</small></div></li>
+    <li><div><b>Validation du texte</b><small>Directeur, par écrit, avant toute production</small></div></li>
+    <li><div><b>Fiche de tournage</b><small>Le script commande, le tournage suit (décidé le 29/11) : le directeur tourne d'après une fiche écrite d'avance, avec ses expressions, ses gestes, ses regards et leurs secondes. On n'adapte jamais Praxis à une prise faite au hasard. Tournage par lots : environ 8 à 10 prises en une séance toutes les deux semaines</small></div></li>
+    <li><div><b>Voix de Praxis</b><small>ElevenLabs, toujours la même voix</small></div></li>
+    <li><div><b>Animation et montage en code</b><small>Praxis rendu depuis son dessin de référence, le directeur détouré par IA, transitions et textes à partir d'un gabarit commun</small></div></li>
+    <li><div><b>Sous-titres et contrôles</b><small>Petit modèle (Haiku) : transcription, durée, étiquette IA, sources à l'écran, couleurs de la marque</small></div></li>
+    <li><div><b>Validation de la vidéo</b><small>Directeur</small></div></li>
+    <li><div><b>Programmation</b><small>Metricool, déjà connecté : TikTok et Facebook, plus Instagram et YouTube Shorts avec le même fichier</small></div></li>
+    <li><div><b>Bilan hebdomadaire</b><small>Taux de visionnage complet, envois, enregistrements, questions en commentaire, abonnés gagnés</small></div></li>
+  </ol>
+  <h3>Votre matériel de tournage</h3>
+  <p>Un téléphone en vertical, un trépied (environ 20 $), un micro-cravate sans fil (environ 25 à 40 $, le seul achat vraiment indispensable : le son compte plus que l'image), une fenêtre face à vous et un mur uni derrière. Pas besoin de fond vert : le détourage se fait par IA. Ces prix sont des ordres de grandeur, à vérifier.</p>
+  <h3>Cadence</h3>
+  <p>Trois vidéos par semaine pendant le premier mois, le temps de roder la chaîne. Puis cinq par semaine, puis une par jour quand le stock d'avance atteint deux semaines.</p>
+
+  <h2>8. Décisions à prendre</h2>
+  <p>Chacune porte ma recommandation. Rien ne démarre en production avant vos réponses.</p>
+  <div class="decision"><h3>D1 · La grande idée</h3><p class="reco"><b>Recommandé :</b> « la transmission » comme fil de toute la ligne, sans forcément l'afficher en slogan.</p></div>
+  <div class="decision"><h3>D2 · Langues · <span style="color:var(--ok)">décidé le 29/11</span></h3><p class="reco">Voix en français, sous-titres en anglais. L'arabe seulement pour les citations et la signature.</p></div>
+  <div class="decision"><h3>D3 · Son · <span style="color:var(--ok)">décidé le 29/11</span></h3><p class="reco">Pas d'instruments, pas de rythme, pas de battement ni de tapotement, rien qui rappelle la musique. Des ambiances douces (vent, eau, oiseaux, rue) et parfois un nashid sans instrument. Les effets sonores restent discrets et fondus, jamais brutaux.</p></div>
+  <div class="decision"><h3>D4 · Votre place à l'écran · <span style="color:var(--ok)">décidé le 29/11</span></h3><p class="reco">Vous ne parlez pas. Vous êtes présent, avec des expressions et des gestes simples à imiter, donnés plan par plan. Praxis porte toute la parole.</p></div>
+  <div class="decision"><h3>D5 · Plateformes</h3><p class="reco"><b>Recommandé :</b> TikTok et Facebook comme vous l'avez demandé, plus Instagram et YouTube Shorts, publiés avec le même fichier sans travail en plus.</p></div>
+  <div class="decision"><h3>D6 · Budget des outils</h3><p class="reco"><b>Recommandé :</b> commencer avec la voix et les sons seulement (un abonnement ElevenLabs, quelques dizaines de dollars par mois, tarif à vérifier), plus le micro et le trépied. Les plans réalistes générés par IA viendront plus tard, si les chiffres le justifient.</p></div>
+  <div class="decision"><h3>D7 · La règle de Praxis</h3><p class="reco"><b>Recommandé :</b> Praxis ne donne jamais d'avis religieux et dit qu'il est une IA. C'est à écrire dans sa compétence (<code>praxis-rewayah</code>) une fois validé.</p></div>
+
+  <h2>Sources principales</h2>
+  <ul class="src">
+    <li><a href="https://ispu.org/reports-and-analysis/distress-and-disconnection/">ISPU 2025, santé mentale des musulmans américains</a></li>
+    <li><a href="https://ispu.org/reports-and-analysis/five-facts-about-divorce/">ISPU, cinq faits sur le divorce</a></li>
+    <li><a href="https://www.ifopgroup.com/article/etat-des-lieux-du-rapport-a-lislam-et-a-lislamisme-des-musulmans-de-france/">IFOP, novembre 2025, musulmans de France</a></li>
+    <li><a href="https://www.pewresearch.org/religion/2025/03/26/religious-switching-into-and-out-of-islam/">Pew 2025, entrées et sorties de l'islam</a></li>
+    <li><a href="https://yaqeeninstitute.org/read/paper/will-my-children-be-muslim-the-development-of-religious-identity-in-young-people">Yaqeen Institute, « Will my children be Muslim? »</a></li>
+    <li><a href="https://muslimmatters.org/2026/05/19/protecting-our-children-as-they-learn-quran-online-a-guide-for-parents/">MuslimMatters, mai 2026, protéger les enfants en cours en ligne</a></li>
+    <li><a href="https://onepathnetwork.com/society/the-viral-blueprint-for-muslim-content-creators-the-sunnah-guy/">OnePath, la méthode de The Sunnah Guy</a></li>
+    <li><a href="https://buffer.com/resources/instagram-algorithms/">Buffer, algorithme d'Instagram</a></li>
+  </ul>
+</div>
