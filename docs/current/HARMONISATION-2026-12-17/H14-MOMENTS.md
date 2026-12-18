@@ -97,3 +97,19 @@ la catégorie « classes » à « admissions » (Demandes et dossiers), la seule
 3. Avec un compte de candidat : la même fenêtre parle du dossier ; après « Activer », une notification d'essai arrive.
 4. Sur l'ordinateur, dans le dossier d'un candidat : « Installer l'application sur votre téléphone » ouvre une page avec
    un code carré ; le viser avec l'appareil photo de l'iPhone ouvre la page dans Safari.
+
+## 4. Installation de la migration (le pilote)
+
+- Fichier : `supabase/migrations/20261218800100_h14_push_candidats_moments.sql`. Mots d'effacement : DROP 0, DELETE 0,
+  TRUNCATE 0. Prérequis : H4-BIS (destination `/attente`) et H14-A (`push_essai`), installées.
+- Empreintes du préflight relues en production le 18/12 (lecture seule) : les cinq corps sont ceux attendus
+  (`push_inscrire`, `push_mes_reglages`, `push_regler_categorie`, `private.push_depuis_notification`, `push_essai`) ;
+  aucune des trois fonctions nouvelles n'existe encore.
+- Écritures sur des lignes existantes : `private.push_evenements` reçoit la colonne `candidat` (faux par défaut) ;
+  l'`INSERT … ON CONFLICT DO UPDATE` met `candidat` à vrai sur quatre lignes existantes (`retenu_entretien`,
+  `candidature_refusee`, `candidature_en_pause`, `push_essai` : catégorie et étiquette inchangées) et ajoute quatre
+  lignes (`entretien_reserve`, `entretien_rappel`, `entretien_tenu`, `entretien_a_replanifier`, catégorie
+  « admissions », jusque-là « classes » par défaut). Aucune donnée de personne n'est écrite.
+- Ne touche ni ne lit `courriel_enfiler`, `courriel_depuis_notification`, `courriels.modeles_jamais` ni
+  `private.notification_courriel` ; `private.push_depuis_notification` et `push_essai` écrivent dans `push_sortants`,
+  comme avant (seule la garde du destinataire change).
