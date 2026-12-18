@@ -1737,9 +1737,9 @@ class _FeuilleVuesElevesState extends ConsumerState<FeuilleVuesEleves> {
                         libelleSemantique: k.retirer(nom: v.nom),
                         fleche: false,
                         enCours: _retrait == v.id,
-                        onPress: _retrait == null
-                            ? () => unawaited(_retirer(v))
-                            : null,
+                        // Jamais grise (regle `bouton-grise`) : pendant un
+                        // retrait, `_retirer` ignore tout autre appui.
+                        onPress: () => unawaited(_retirer(v)),
                       ),
                     ],
                   ),
