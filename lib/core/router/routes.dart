@@ -210,6 +210,11 @@ abstract final class Routes {
   static const String familleDepuisEspaceEleve =
       '$tuteurAccueil?retour=%2Feleve%2Fadulte';
 
+  /// Ma classe de l'eleve adulte (E1, branche Apprendre) : la Classe ou le
+  /// ramene « Retour a la Classe » de la salle quand il y est entre depuis son
+  /// espace (H19-F, S1-04). Meme adresse que `RoutesN2.eleveAdulteClasse`.
+  static const String eleveAdulteClasse = '$eleveAdulte/classe';
+
   /// L'historique de ses seances passees, « Voir tout » des dernieres
   /// seances de l'Accueil adulte (D6).
   static const String eleveAdulteSeances = '/eleve/adulte/seances';
