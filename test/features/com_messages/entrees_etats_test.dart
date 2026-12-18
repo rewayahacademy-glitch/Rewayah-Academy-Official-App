@@ -21,6 +21,8 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart'
+    show AttenteVivante;
 import 'package:rewayah_academy/core/widgets/badge_non_lu.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
@@ -761,6 +763,9 @@ void main() {
         _dansGroupe(find.text(t.com.messages.entree.ouverture)),
         findsOneWidget,
       );
+      // H11 : la ligne touchee montre l'anneau d'attente partage, une seule
+      // fois (contre-epreuve du 18/12 : sans `enCours`, aucun anneau).
+      expect(_dansGroupe(find.byType(AttenteVivante)), findsOneWidget);
       // Le groupe est occupe : la ligne de l'enseignante n'offre plus
       // d'action au lecteur d'ecran, et un second toucher ne demande rien.
       final Finder autre = find.text(
@@ -780,6 +785,7 @@ void main() {
       port.attenteOuverture!.complete();
       await tester.pumpAndSettle();
       expect(cheminCourant(routeur), Routes.enseignantFilPour('fil-adm'));
+      expect(find.byType(AttenteVivante), findsNothing);
       semantique.dispose();
     });
 

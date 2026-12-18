@@ -2,15 +2,20 @@
 // deux parametres facultatifs d'`ActionPrincipale`, pour la page d'entree
 // seulement.
 // - `libelleAttente` : pendant l'envoi, le bouton reste plein (peinture de son
-//   niveau), dit « Envoi du lien… » qui bat doucement, sans anneau ; il reste
-//   inactif (pas de second envoi) et garde son etiquette ; aucun battement
-//   sous « Réduire les effets ».
+//   niveau), dit « Envoi du lien… » qui bat doucement ; il reste inactif (pas
+//   de second envoi) et garde son etiquette ; aucun battement sous « Réduire
+//   les effets ».
+// H11 (directeur, 18/12/2026 : « les états de chargement […] tu en as
+// supprimé quelques-uns. Par exemple, les boutons de connexion ») : l'anneau
+// qui tourne revient devant le libelle d'attente (retire le 20/11 par
+// aeed714742) ; sous « Réduire les effets », le pictogramme fixe d'attente.
 // - `filetPale` : le secondaire prend le filet le plus pale.
 // Non-regression : sans ces parametres, rien ne change (anneau, peinture
 // inerte, filet fort).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/theme/app_palette.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 
@@ -59,7 +64,7 @@ BoxDecoration _decoration(WidgetTester tester) => tester
 
 void main() {
   testWidgets('attente pleine : meme peinture qu au repos, libelle d attente, '
-      'aucun anneau, inactif', (WidgetTester tester) async {
+      'anneau qui tourne (H11), inactif', (WidgetTester tester) async {
     int appuis = 0;
     await tester.pumpWidget(_hote(enCours: false, onPress: () => appuis++));
     final Color? repos = _decoration(tester).color;
@@ -71,7 +76,14 @@ void main() {
     expect(_decoration(tester).color, repos);
     expect(find.text('Envoi du lien…'), findsOneWidget);
     expect(find.text('Recevoir le lien'), findsNothing);
-    expect(find.byType(AttenteVivante), findsNothing);
+    // H11 : l'attente se voit par l'anneau, pas seulement par un autre mot.
+    expect(
+      find.descendant(
+        of: find.byKey(_cle),
+        matching: find.byType(CircularProgressIndicator),
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(FadeTransition), findsWidgets);
     await tester.tap(find.byKey(_cle), warnIfMissed: false);
     expect(appuis, 0);
@@ -97,6 +109,11 @@ void main() {
     expect(f.opacity.value, 1);
     await tester.pump(const Duration(milliseconds: 600));
     expect(f.opacity.value, 1);
+    // H11 : sans mouvement, l'attente reste visible : le pictogramme fixe
+    // d'attente devant le libelle, jamais un simple changement de mot.
+    expect(find.byType(AttenteVivante), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byIcon(AppIcons.attente.repos), findsOneWidget);
   });
 
   testWidgets('non-regression : sans libelle d attente, l anneau et la '
