@@ -5,6 +5,8 @@
 // message du fil puis la page relue ; un echec dit sa phrase ; la capacite
 // absente dit que la page n'est pas encore disponible.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +26,9 @@ class _Faux implements PortCommentairesGuide {
   final Exception? erreur;
   final bool panne;
   int lectures = 0;
+
+  /// H11-TER : le serveur n'a pas encore repondu tant que l'accord attend.
+  Completer<void>? accord;
   final List<(String, String)> reponses = <(String, String)>[];
 
   @override
@@ -65,8 +70,9 @@ class _Faux implements PortCommentairesGuide {
     required String commentaire,
     required String corps,
   }) async {
-    if (panne) throw Exception('panne');
     reponses.add((commentaire, corps));
+    await accord?.future;
+    if (panne) throw Exception('panne');
     return MessageGuide(
       id: 'm2',
       corps: corps,
@@ -284,6 +290,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(port.reponses, <(String, String)>[('m1', 'Oui, la meme regle.')]);
     expect(port.lectures, 2);
+  });
+
+  // H11-TER (regle 9) : le bouton « Repondre » attend le serveur : l'anneau
+  // prend sa place, un second appui ne part pas, le texte reste dans le champ.
+  testWidgets('repondre attend le serveur : anneau, un seul envoi, texte '
+      'garde jusqu a la confirmation', (WidgetTester tester) async {
+    final _Faux port = _Faux()..accord = Completer<void>();
+    await _monter(tester, port);
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(CommentairesGuidePage.cleChamp('p4', 'Amina Exemple')),
+        matching: find.byType(EditableText),
+      ),
+      'Oui, la meme regle.',
+    );
+    final Finder bouton = find.byKey(
+      CommentairesGuidePage.cleRepondre('p4', 'Amina Exemple'),
+    );
+    final Finder attente = find.byKey(
+      CommentairesGuidePage.cleAttenteReponse('p4', 'Amina Exemple'),
+    );
+    expect(attente, findsNothing);
+    await tester.tap(bouton);
+    await tester.pump();
+    expect(attente, findsOneWidget);
+    expect(bouton, findsNothing);
+    expect(port.reponses, hasLength(1));
+    expect(find.text('Oui, la meme regle.'), findsOneWidget);
+    port.accord!.complete();
+    await tester.pumpAndSettle();
+    expect(port.reponses, hasLength(1));
+    expect(attente, findsNothing);
   });
 
   testWidgets('echec de la reponse : la phrase, le texte garde', (

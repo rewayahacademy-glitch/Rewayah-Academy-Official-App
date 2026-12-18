@@ -11,6 +11,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/action_principale.dart' show AttenteVivante;
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/carte_groupee.dart';
@@ -72,6 +73,10 @@ class CommentairesGuidePage extends ConsumerStatefulWidget {
   /// La cle du bouton « Repondre » du fil de [lecteur] sur [code].
   static ValueKey<String> cleRepondre(String code, String lecteur) =>
       ValueKey<String>('guide-com-repondre-$code-$lecteur');
+
+  /// L'anneau d'attente qui remplace « Repondre » pendant l'envoi (tests).
+  static ValueKey<String> cleAttenteReponse(String code, String lecteur) =>
+      ValueKey<String>('guide-com-attente-$code-$lecteur');
 
   @override
   ConsumerState<CommentairesGuidePage> createState() => _EtatPage();
@@ -513,19 +518,37 @@ class _EtatFil extends ConsumerState<_Fil> {
                 ),
               ),
               Ecart.hSm,
-              Transform.flip(
-                flipX: rtl,
-                child: BoutonIcone(
-                  key: CommentairesGuidePage.cleRepondre(
+              // H11-TER : tant que la reponse part, l'anneau commun prend la
+              // place du bouton (meme cible de 48), qui ne se presse plus ;
+              // le texte reste dans le champ jusqu'a la confirmation.
+              if (_envoi)
+                SizedBox.square(
+                  key: CommentairesGuidePage.cleAttenteReponse(
                     widget.code,
                     widget.fil.lecteur,
                   ),
-                  icone: AppIcons.envoyerMessage,
-                  libelle: l.repondre,
-                  forme: FormeBoutonIcone.disque,
-                  onPress: () => unawaited(_repondre()),
+                  dimension: AppSpacing.xxl,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    child: AttenteVivante(
+                      encre: palette.inkAccent.applyTo(const TextStyle()).color,
+                    ),
+                  ),
+                )
+              else
+                Transform.flip(
+                  flipX: rtl,
+                  child: BoutonIcone(
+                    key: CommentairesGuidePage.cleRepondre(
+                      widget.code,
+                      widget.fil.lecteur,
+                    ),
+                    icone: AppIcons.envoyerMessage,
+                    libelle: l.repondre,
+                    forme: FormeBoutonIcone.disque,
+                    onPress: () => unawaited(_repondre()),
+                  ),
                 ),
-              ),
             ],
           ),
       ],

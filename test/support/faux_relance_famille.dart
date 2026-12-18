@@ -1,5 +1,7 @@
 // MANQUES-GESTES (14/12/2026) : un faux de la relance de la famille
 // (`relance_manques_eleve`, `relancer_famille_manques`). Donnees fictives.
+import 'dart:async';
+
 import 'package:rewayah_academy/core/gestion_eleves/corrections_dossier.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 
@@ -28,12 +30,17 @@ class FauxRelanceFamille implements PortRelanceFamille {
   /// Les eleves relances, dans l'ordre.
   final List<String> relances = <String>[];
 
+  /// H11-TER : le serveur n'a pas encore repondu a « Relancer » tant que
+  /// l'accord attend.
+  Completer<void>? accord;
+
   @override
   Future<FicheRelance> lire(String eleveId) async => fiche;
 
   @override
   Future<ReponseGeste> relancer(String eleveId, {required String cle}) async {
     relances.add(eleveId);
+    await accord?.future;
     if (refus case final String code) throw GesteRefuse(code);
     fiche = FicheRelance(
       manques: fiche.manques,
