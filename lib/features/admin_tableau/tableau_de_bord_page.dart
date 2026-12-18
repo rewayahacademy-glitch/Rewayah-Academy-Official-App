@@ -20,6 +20,8 @@ import '../../core/dossier/service_validation.dart';
 import '../../core/fluidite/premier_contenu.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/port_compteurs.dart';
+import '../../core/gestion_eleves/port_demandes_creneaux.dart'
+    show nombreDemandesCreneauxATraiterProvider;
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -129,9 +131,10 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
 
-    final CapacitesDirection? capacites = ref
-        .watch(capacitesDirectionProvider)
-        .value;
+    final AsyncValue<CapacitesDirection> lectureCapacites = ref.watch(
+      capacitesDirectionProvider,
+    );
+    final CapacitesDirection? capacites = lectureCapacites.value;
     final bool peutInviter =
         capacites != null &&
         capacites.a(CapaciteDirection.equipeVoir) &&
@@ -169,19 +172,70 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
     // des alertes), jamais un role.
     final List<Alerte>? alertes = ref.watch(alertesProvider).value;
     final bool urgence = (ref.watch(alertesUrgentesProvider) ?? 0) > 0;
+    final IndicateursAdmin? valeurs = indicateurs.value;
+    final int? dossiersAffiches = dossiers.hasValue
+        ? RevueDossiersDepuisValidation.enseignantsSeulement(
+            dossiers.requireValue,
+          ).length
+        : valeurs?.dossiersEnAttente;
+
+    // H10 (directeur, 18/12/2026 : « il affiche des doublons ») : une donnee,
+    // un seul nombre sur la page, celui de la liste qu'ouvre sa case.
+    //
+    // « Demandes à trancher » : le nombre « a traiter » de la page Demandes de
+    // creneaux, celui de la barre laterale (la meme lecture, partagee avec la
+    // coquille : aucune lecture de plus). Sans la capacite, ou quand il ne se
+    // lit pas, le compteur des indicateurs, comme avant. Sa forme tant qu'il
+    // est en lecture, jamais un nombre qui changerait a l'arrivee du bon.
+    final bool capacitesEnLecture =
+        !lectureCapacites.hasValue && !lectureCapacites.hasError;
+    final bool voitClasses =
+        capacites?.a(CapaciteDirection.classesVoir) ?? false;
+    final AsyncValue<int?>? lectureATraiter = secondaire && voitClasses
+        ? ref.watch(nombreDemandesCreneauxATraiterProvider)
+        : null;
+    final int? demandesVues =
+        capacitesEnLecture ||
+            (voitClasses && !(lectureATraiter?.hasValue ?? false))
+        ? null
+        : (lectureATraiter?.value ?? valeurs?.demandesEnAttente);
+
+    // « Élèves à placer » : la vue « À placer » de la page Eleves, la meme
+    // lecture que la section des eleves et la barre (deja demandee, apres le
+    // premier contenu). Hors lecture (capacite absente, echec, serveur ancien)
+    // la case ne s'affiche pas ; la section des eleves dit l'echec.
+    final AsyncValue<CompteursGestion> lectureCompteurs = ref.watch(
+      compteursGestionProvider,
+    );
+    final SituationsEleves? situations = lectureCompteurs.value?.situations;
+    final int? elevesAPlacer = situations == null || situations.vide
+        ? null
+        : situations.aPlacer;
+    final bool elevesEnLecture =
+        !lectureCompteurs.hasValue && !lectureCompteurs.hasError;
+
+    // Les nombres que la page affiche : la lumiere et Praxis les suivent.
+    final IndicateursAdmin? vus = valeurs == null
+        ? null
+        : IndicateursAdmin(
+            dossiersEnAttente: valeurs.dossiersEnAttente,
+            foyersSansEnseignant: valeurs.foyersSansEnseignant,
+            rapportsManquants: valeurs.rapportsManquants,
+            incidents24h: valeurs.incidents24h,
+            comptesEchus: valeurs.comptesEchus,
+            demandesEnAttente: demandesVues ?? 0,
+          );
+
     // LUMIERE-ACCUEILS 4 : les lumieres, depuis les seuls etats du serveur
     // (signalements, indicateurs) ; l'arbitre de `NavShell` fait tourner la
     // plus urgente, les autres restent en lueur fixe.
     final List<SignalAccueil<MotifDirection>> signaux = signauxDirection(
       alertes: alertes,
-      indicateurs: indicateurs.value,
+      // H10 : « Demandes à trancher » s'allume sur le nombre affiche.
+      indicateurs: vus,
       // Le chiffre de la tuile (enseignants seulement), quand la file est
       // lue : la lumiere suit ce qui est affiche.
-      dossiersAffiches: dossiers.hasValue
-          ? RevueDossiersDepuisValidation.enseignantsSeulement(
-              dossiers.requireValue,
-            ).length
-          : null,
+      dossiersAffiches: dossiersAffiches,
     );
     NatureHalo? lumiere(MotifDirection motif) {
       for (final SignalAccueil<MotifDirection> x in signaux) {
@@ -196,15 +250,20 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
       onVoirTout: () => GoRouter.of(context).go(Routes.adminAlertes),
     );
 
-    final IndicateursAdmin? valeurs = indicateurs.value;
     // La phrase calme n'est vraie que si les quatre files d'action sont
     // vides, et qu'aucune alerte urgente ou importante n'est ouverte.
-    // Incidents et acces echus, rapports sans action, n'y comptent pas.
+    // Incidents et acces echus, rapports sans action, n'y comptent pas. Un
+    // nombre encore en lecture, ou qui ne s'est pas lu, n'est jamais un zero.
+    // Sans situations servies (capacite absente, serveur ancien), la file
+    // des eleves a placer n'est pas celle de cette personne.
+    final bool aucunAPlacer =
+        elevesAPlacer == 0 ||
+        (lectureCompteurs.hasValue && elevesAPlacer == null);
     final bool calme =
         indicateurs.hasValue &&
         valeurs!.dossiersEnAttente == 0 &&
-        valeurs.demandesEnAttente == 0 &&
-        valeurs.foyersSansEnseignant == 0 &&
+        demandesVues == 0 &&
+        aucunAPlacer &&
         valeurs.rapportsManquants == 0 &&
         !(alertes ?? const <Alerte>[]).any(
           (Alerte a) => a.gravite != GraviteAlerte.info,
@@ -265,27 +324,18 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
         ];
       }
     }
-    final int? dossiersAffiches = dossiers.hasValue
-        ? RevueDossiersDepuisValidation.enseignantsSeulement(
-            dossiers.requireValue,
-          ).length
-        : valeurs?.dossiersEnAttente;
-
     // 3. ALLER : au telephone, le menu ne montre pas les pages d'un domaine ;
     // les destinations qui n'ont que l'Accueil pour entree restent, dans une
     // case d'outils (jamais une liste a part). Sur tablette et ordinateur,
     // le panneau de navigation les porte toutes (NAV-SOUS-LIENS) : la case
     // ne s'affiche pas. Les E-mails n'y sont pas repetes quand leur case est
     // lue.
+    //
+    // H10 : une destination, une seule entree. « Classes à ouvrir » ouvrait
+    // la page de la case « Demandes à trancher » ; « Pilotage des horaires »
+    // ouvrait la page Classes (sa vue « Par horaire » s'y choisit) : l'outil
+    // « Classes » suffit.
     final List<OutilAccueil> tousLesOutils = <OutilAccueil>[
-      // OFFRES-ADM-1 : les demandes des familles reunies, et la creation
-      // de leur classe.
-      (
-        cle: null,
-        icone: AppIcons.classes,
-        libelle: t.admin.tableau.outilsRegroupements,
-        adresse: Routes.adminOperationsDemandesCreneaux,
-      ),
       // L2-05 : les creneaux de la vitrine.
       (
         cle: const ValueKey<String>('tableau-offres'),
@@ -308,14 +358,6 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
           libelle: t.courriels.admin.outil,
           adresse: Routes.adminOperationsCourriels,
         ),
-      // ECHELLE-ADM-PILOTAGE-1 : la demande et l'offre par horaire.
-      (
-        cle: const ValueKey<String>('tableau-pilotage'),
-        icone: AppIcons.tableauDeBord,
-        libelle: t.admin.tableau.outilsPilotage,
-        // CL-E2 : le pilotage est la vue « Par horaire » de la page Classes.
-        adresse: '${Routes.adminOperationsGroupes}?vue=par_horaire',
-      ),
       // DASH-ADM-PLANNING : les seances de la semaine, toutes classes.
       (
         cle: const ValueKey<String>('tableau-planning'),
@@ -360,7 +402,10 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
     final Widget vivant = indicateurs.hasValue
         ? BentoVivant(
             maintenant: maintenant,
-            indicateurs: indicateurs.requireValue,
+            indicateurs: vus!,
+            demandesEnLecture: demandesVues == null,
+            elevesAPlacer: elevesAPlacer,
+            elevesEnLecture: elevesEnLecture,
             dossiers: dossiersAffiches ?? 0,
             // K-47 : des noms d'enseignants, comme la file qu'ouvre la case.
             // Chaque nom ouvre SON dossier par `extra`, jamais par l'URL
@@ -414,7 +459,7 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
               creneauxOuverts: attentes?.creneauxOuverts,
               pieces: attentes?.pieceAValider.nombre,
               dossiers: dossiersAffiches,
-              demandes: valeurs?.demandesEnAttente,
+              demandes: demandesVues,
               messages: messagesNonLus,
             ),
           )
@@ -492,11 +537,14 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
   }
 }
 
-/// « Eleves : a faire aujourd'hui » : les eleves a placer, les demandes
-/// d'horaire, les acces coupes, chacun ouvrant sa liste filtree ; puis
-/// l'effectif. Rien quand un serveur plus ancien ne sert pas les
-/// situations ; une forme en chargement, une phrase et « Reessayer » en
-/// echec (verificateur de #951 : chaque etat a son rendu).
+/// « Eleves : a faire aujourd'hui » : les acces coupes pour paiement, qui
+/// ouvrent leur liste filtree ; puis l'effectif. Rien quand un serveur plus
+/// ancien ne sert pas les situations ; une forme en chargement, une phrase et
+/// « Reessayer » en echec (verificateur de #951 : chaque etat a son rendu).
+///
+/// H10 (directeur, 18/12/2026 : « il affiche des doublons ») : « À placer »
+/// est la case « Élèves à placer » de la grille, et « Demandes d'horaire en
+/// attente » la case « Demandes à trancher » : ils n'y sont plus repetes.
 class _AFaireEleves extends ConsumerWidget {
   const _AFaireEleves();
 
@@ -555,9 +603,9 @@ class _AFaireEleves extends ConsumerWidget {
     final int demandes = s.demandes ?? 0;
     final int bloques = s.bloques ?? 0;
     return cadre(<Widget>[
-      if (aPlacer > 0) lien('a_placer', k.aPlacer(n: '$aPlacer')),
-      if (demandes > 0) lien('demandes', k.demandes(n: '$demandes')),
       if (bloques > 0) lien('suspendus', k.bloques(n: '$bloques')),
+      // « Rien a faire » reste vrai pour les trois files, meme celles que la
+      // grille montre.
       if (aPlacer + demandes + bloques == 0)
         Text(k.rien, style: textes.bodyMedium),
       Text(

@@ -93,10 +93,28 @@ Demande _demande({
   creeeLe: creee ?? DateTime(2026, 9, 7, 9),
 );
 
+/// Les situations des eleves de la page Eleves (H10 : la case « Élèves à
+/// placer » en porte le nombre).
+SituationsEleves _situations({int aPlacer = 0}) => SituationsEleves(
+  aPlacer: aPlacer,
+  demandes: 0,
+  bloques: 0,
+  enClasse: 5,
+  enPause: 0,
+  partis: 0,
+  tous: 5 + aPlacer,
+);
+
+/// La lecture des compteurs de la page Eleves, servie.
+Override _compteurs({int aPlacer = 0}) => compteursGestionProvider.overrideWith(
+  (Ref _) async => CompteursGestion(situations: _situations(aPlacer: aPlacer)),
+);
+
 Future<void> _monter(
   WidgetTester tester, {
   required FauxServiceAdmin admin,
   FauxServiceValidation? validation,
+  int aPlacer = 0,
 }) async {
   await tester.pumpWidget(
     hote(
@@ -106,6 +124,7 @@ Future<void> _monter(
         serviceValidationProvider.overrideWithValue(
           validation ?? FauxServiceValidation(),
         ),
+        _compteurs(aPlacer: aPlacer),
       ],
     ),
   );
@@ -158,13 +177,35 @@ void main() {
     await tester.pumpAndSettle();
     final k = t.admin.tableau.eleves;
     expect(find.byKey(TableauDeBordPage.cleEleves), findsOneWidget);
-    expect(find.text(k.aPlacer(n: '4')), findsOneWidget);
     expect(find.text(k.bloques(n: '2')), findsOneWidget);
-    // Un nombre nul ne fait pas de ligne.
-    expect(find.text(k.demandes(n: '0')), findsNothing);
     expect(
       find.text(k.effectif(tous: '37', enClasse: '30', enPause: '1')),
       findsOneWidget,
+    );
+    // H10 (directeur, 18/12/2026 : « il affiche des doublons ») : les eleves
+    // a placer sont la case « Élèves à placer » de la grille, avec le meme
+    // nombre ; la section ne le repete pas, ni les demandes d'horaire.
+    expect(
+      find.descendant(
+        of: find.byKey(BentoVivant.cleEleves),
+        matching: find.text('4'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(TableauDeBordPage.cleEleves),
+        matching: find.textContaining('4'),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('tableau-eleves-a_placer')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('tableau-eleves-demandes')),
+      findsNothing,
     );
   });
 
@@ -185,6 +226,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(TableauDeBordPage.cleEleves), findsNothing);
+    // H10 : sans situations servies, pas de case « Élèves à placer ».
+    expect(find.byKey(BentoVivant.cleEleves), findsNothing);
   });
 
   // Verificateur de #951, point 9 : la lecture des nombres a ses etats.
@@ -451,6 +494,13 @@ void main() {
               builder: (BuildContext _, GoRouterState _) =>
                   const Scaffold(body: Text('ADM-08')),
             ),
+            // H10 : « Élèves à placer » ouvre la page Eleves sur sa vue.
+            GoRoute(
+              path: RoutesGestionEleves.eleves,
+              builder: (BuildContext _, GoRouterState etat) => Scaffold(
+                body: Text('ELEVES ${etat.uri.queryParameters['vue']}'),
+              ),
+            ),
             // G3 bis : la tuile « Acces echus » ouvre la liste des familles
             // filtree sur le signal (la meme adresse que le serveur compte).
             GoRoute(
@@ -469,6 +519,7 @@ void main() {
             serviceValidationProvider.overrideWithValue(
               validation ?? FauxServiceValidation(),
             ),
+            _compteurs(aPlacer: 3),
           ],
         ),
       );
@@ -517,16 +568,17 @@ void main() {
     for (final (String Function() libelle, String code) cas
         in <(String Function(), String)>[
           (() => t.admin.tableau.demandes, 'CY-E1'),
-          (() => t.admin.tableau.foyers, 'CY-E1'),
+          // H10 : la vue « À placer » de la page Eleves, dont la case porte
+          // le nombre (avant : la page des demandes, comme la case voisine).
+          (() => t.admin.tableau.foyers, 'ELEVES a_placer'),
           (() => t.admin.tableau.rapports, 'ADM-14'),
+          // H10 : la page Classes a une seule entree ; sa vue « Par horaire »
+          // s'y choisit (l'outil « Pilotage des horaires » ouvrait la meme
+          // page), et « Classes à ouvrir » ouvrait la page de la case
+          // « Demandes à trancher ».
           (() => t.admin.groupes.titre, 'GROUPES'),
           (() => t.admin.tableau.outilsComptes, 'ADM-08'),
           (() => t.admin.tableau.outilsAccesAgents, 'ADM-07'),
-          // OFFRES-ADM-1 : le point d'entree des demandes reunies.
-          (() => t.admin.tableau.outilsRegroupements, 'CY-E1'),
-          // ECHELLE-ADM-PILOTAGE-1, puis CL-E2 : le tableau de pilotage est la
-          // vue « Par horaire » de la page Classes.
-          (() => t.admin.tableau.outilsPilotage, 'GROUPES'),
           // DASH-ADM-ECHUS : la moitie « Acces echus » de la tuile double.
           (() => t.admin.tableau.comptes, 'ADM-08 echus'),
         ]) {
@@ -592,29 +644,37 @@ void main() {
       });
     }
 
-    for (final (IndicateursAdmin, bool) cas in <(IndicateursAdmin, bool)>[
-      (_indicateurs(), true),
-      // Incidents et acces echus sont des rapports, pas des files d'action.
-      (_indicateurs(incidents: 4, comptes: 1), true),
-      (_indicateurs(dossiers: 1), false),
-      (_indicateurs(demandes: 1), false),
-      (_indicateurs(foyers: 1), false),
-      (_indicateurs(rapports: 1), false),
-    ]) {
-      testWidgets('phrase calme : ${cas.$2 ? 'dite' : 'tue'} '
+    for (final (IndicateursAdmin, int, bool) cas
+        in <(IndicateursAdmin, int, bool)>[
+          (_indicateurs(), 0, true),
+          // Incidents et acces echus sont des rapports, pas des files
+          // d'action.
+          (_indicateurs(incidents: 4, comptes: 1), 0, true),
+          (_indicateurs(dossiers: 1), 0, false),
+          (_indicateurs(demandes: 1), 0, false),
+          // H10 : les eleves a placer de la page Eleves comptent ; le
+          // compteur des foyers des indicateurs n'est plus affiche, il ne
+          // compte plus.
+          (_indicateurs(), 1, false),
+          (_indicateurs(foyers: 1), 0, true),
+          (_indicateurs(rapports: 1), 0, false),
+        ]) {
+      testWidgets('phrase calme : ${cas.$3 ? 'dite' : 'tue'} '
           '(${cas.$1.dossiersEnAttente}, ${cas.$1.demandesEnAttente}, '
-          '${cas.$1.foyersSansEnseignant}, ${cas.$1.rapportsManquants}, '
+          '${cas.$1.foyersSansEnseignant}, a placer ${cas.$2}, '
+          '${cas.$1.rapportsManquants}, '
           '${cas.$1.incidents24h}, ${cas.$1.comptesEchus})', (
         WidgetTester tester,
       ) async {
         await _monter(
           tester,
           admin: FauxServiceAdmin()..indicateursRendus = cas.$1,
+          aPlacer: cas.$2,
         );
 
         expect(
           find.text(t.admin.tableau.calme),
-          cas.$2 ? findsOneWidget : findsNothing,
+          cas.$3 ? findsOneWidget : findsNothing,
         );
       });
     }
@@ -724,6 +784,7 @@ void main() {
                       _dossier(id: 'd3', prenom: 'Ibrahima'),
                     ],
                 ),
+                _compteurs(aPlacer: 3),
               ],
               child: TranslationProvider(
                 child: MaterialApp(

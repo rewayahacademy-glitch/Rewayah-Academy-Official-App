@@ -11,12 +11,17 @@
 // 3. Sinon, si rien n'attend de decision (la meme regle que la phrase calme
 //    d'avant : quatre files vides, aucune alerte urgente ou importante), il
 //    le dit.
-// 4. Sinon (des eleves sans enseignant, des cahiers manquants ou une alerte,
+// 4. Sinon (des eleves a placer, des cahiers manquants ou une alerte,
 //    que les tuiles et la section des alertes montrent deja), il se tait :
 //    jamais « rien n'attend » quand quelque chose attend.
 //
 // Une lecture absente (capacite indisponible, echec) ne compte pas : `null`
 // n'est jamais lu comme un zero qui parlerait.
+//
+// H10 (directeur, 18/12/2026 : « il affiche des doublons (une donnée mais de
+// deux manières différentes j'ai l'impression) ») : la phrase dit par quoi
+// commencer, **sans nombre** ; le nombre est dans la case qui ouvre la file,
+// juste en dessous. Le nombre reste lu ici pour choisir la plus grande file.
 import 'package:flutter/foundation.dart' show immutable;
 
 import '../../core/i18n/strings.g.dart';
@@ -83,18 +88,20 @@ class PhrasePraxis {
   /// Le sujet.
   final SujetPraxis sujet;
 
-  /// Le nombre de personnes ou de lignes concernees.
+  /// Le nombre de personnes ou de lignes concernees : il choisit la plus
+  /// grande file, il ne s'ecrit pas dans la phrase (H10).
   final int nombre;
 
-  /// Le texte, ou rien quand il se tait.
+  /// Le texte, ou rien quand il se tait : par quoi commencer, sans nombre
+  /// (H10 : le nombre est dans sa case, une donnee ne se dit qu'une fois).
   String? get texte {
-    final v = t.admin.tableau.vivant;
+    final c = t.admin.tableau.vivant.praxisCommencer;
     return switch (sujet) {
-      SujetPraxis.creneaux => v.praxisCreneaux(n: nombre),
-      SujetPraxis.pieces => v.praxisPieces(n: nombre),
-      SujetPraxis.dossiers => v.praxisDossiers(n: nombre),
-      SujetPraxis.demandes => v.praxisDemandes(n: nombre),
-      SujetPraxis.messages => v.praxisMessages(n: nombre),
+      SujetPraxis.creneaux => c.creneaux,
+      SujetPraxis.pieces => c.pieces,
+      SujetPraxis.dossiers => c.dossiers,
+      SujetPraxis.demandes => c.demandes,
+      SujetPraxis.messages => c.messages,
       SujetPraxis.calme => t.admin.tableau.calme,
       SujetPraxis.silence => null,
     };
