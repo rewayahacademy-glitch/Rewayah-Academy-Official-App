@@ -230,6 +230,9 @@ class ProfilEnseignantPage extends ConsumerWidget {
       preferences: GroupePreferences(
         langue: ligneLangueCompte(context),
         notifications: pushAutorise ? ligneNotificationsCompte(context) : null,
+        notificationsAppareil: pushAutorise
+            ? ligneAppareilPushCompte(context, ref)
+            : null,
         accessibilite: ligneAccessibiliteCompte(context),
       ),
       avantLignes: <SectionCompte, List<Widget>>{

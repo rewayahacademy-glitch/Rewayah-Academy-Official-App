@@ -10503,7 +10503,7 @@
       },
       "pagePreferences": {
         "notifications": "Notifications",
-        "notificationsDetail": "This device and what you receive"
+        "notificationsDetail": "What you receive, and how"
       },
       "pageAide": {
         "titre": "Help and support",
@@ -18551,7 +18551,24 @@
       "titre": "Receive notifications?",
       "phrase": "An alert on this device when your class changes or you are expected, even with the app closed. You can turn it off at any time in Preferences.",
       "activer": "Turn on",
-      "plusTard": "Later"
+      "plusTard": "Later",
+      "moments": {
+        "equipe": "You are part of the team: replacement requests arrive on this device, even with the app closed.",
+        "premiereClasse": "You have your first class: a changed schedule, a moved session or a replacement request arrives on this device, even with the app closed.",
+        "classeEnfant": "Your child has their class: if a session is cancelled, moved or given to a replacement teacher, you will know on this device, even with the app closed.",
+        "classe": "You have your class: if a session is cancelled, moved or given to a replacement teacher, you will know on this device, even with the app closed.",
+        "candidature": "News about your application arrives on this device, even with the app closed."
+      },
+      "installer": {
+        "phrase": "On iPhone and iPad, notifications only arrive in the app added to the home screen. A few taps in Safari are enough.",
+        "bouton": "Install the app"
+      },
+      "bloquee": {
+        "titre": "Notifications are blocked",
+        "phrase": "This browser blocks Rewayah's notifications. To allow them again, tap the icon next to the site address, then allow notifications.",
+        "phraseIos": "Rewayah's notifications are blocked on this device. To allow them again: Settings, Notifications, Rewayah, then Allow Notifications.",
+        "compris": "Got it"
+      }
     },
     "evenements": {
       "admissionRecue": "A new admission request needs review.",
@@ -18628,6 +18645,19 @@
       "essaiEnvoye": "Test notification sent: it arrives on your devices within a minute.",
       "essaiSansAppareil": "None of your devices receives notifications yet: turn on this device first.",
       "essaiNonConfirme": "The test is not confirmed: the connection may have dropped. Try again in a moment."
+    },
+    "ligne": {
+      "telephone": "Notifications on this phone",
+      "tablette": "Notifications on this tablet",
+      "ordinateur": "Notifications on this computer",
+      "inactiveLegende": "Not turned on here yet. An alert arrives even with the app closed.",
+      "activer": "Turn on",
+      "activees": "On",
+      "activeesLegende": "Alerts arrive on this device, even with the app closed.",
+      "installer": "Install",
+      "installerLegende": "On iPhone and iPad, they come through the app added to the home screen.",
+      "rouvrir": "Allow again",
+      "bloqueesLegende": "Blocked by this device's browser."
     }
   },
   "installer": {
@@ -18640,6 +18670,15 @@
     "ouverte": "Rewayah is installed on this phone: you are in the app.",
     "lien": "Install the app on this phone",
     "lienTablette": "Install the app on this tablet",
+    "lienOrdinateur": "Install the app on your phone",
+    "proposableOrdinateur": "On this computer too, your browser can install Rewayah in its own window, in one click.",
+    "installerOrdinateur": "Install on this computer",
+    "installeeOrdinateur": "Done: Rewayah is installed on this computer. Open it from its icon.",
+    "ouverteOrdinateur": "Rewayah is installed on this computer: you are in the app.",
+    "qr": {
+      "phrase": "Point your phone's camera at this code.",
+      "libelle": "QR code of the install page. The same link is written below it."
+    },
     "ios": {
       "phrase": "On iPhone and iPad, Rewayah is added from Safari, in four steps.",
       "etape1": "1. Tap Share",
@@ -18674,7 +18713,7 @@
       "etape3Detail": "On the home screen, like an app. It will then offer to send you notifications.",
       "integre": "Is the page open inside an app (Gmail, WhatsApp, Instagram)? Open it in Chrome first: menu, then \"Open in Chrome\".",
       "ordinateur": "On a computer, nothing is needed: notifications also arrive in the browser. To have Rewayah in its own window, the browser menu offers \"Install\" (Chrome, Edge) or \"Add to Dock\" (Safari).",
-      "telephone": "To install it on your phone, open this link on it:"
+      "telephone": "Or open this link on your phone:"
     },
     "notifications": {
       "connexion": "Sign in to the app: it will then offer to send you your class alerts.",

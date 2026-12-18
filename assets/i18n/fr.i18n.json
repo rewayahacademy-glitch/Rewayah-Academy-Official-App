@@ -10500,7 +10500,7 @@
       },
       "pagePreferences": {
         "notifications": "Notifications",
-        "notificationsDetail": "Cet appareil et ce que vous recevez"
+        "notificationsDetail": "Ce que vous recevez, et comment"
       },
       "pageAide": {
         "titre": "Aide et support",
@@ -18539,7 +18539,24 @@
       "titre": "Recevoir les notifications\u00a0?",
       "phrase": "Une alerte sur cet appareil quand votre classe change ou qu'on vous attend, même application fermée. Vous pourrez la couper à tout moment dans Préférences.",
       "activer": "Activer",
-      "plusTard": "Plus tard"
+      "plusTard": "Plus tard",
+      "moments": {
+        "equipe": "Vous faites partie de l'équipe\u00a0: les demandes de remplacement arrivent sur cet appareil, même application fermée.",
+        "premiereClasse": "Vous avez votre première classe\u00a0: un horaire changé, une séance déplacée ou une demande de remplacement arrive sur cet appareil, même application fermée.",
+        "classeEnfant": "Votre enfant a sa classe\u00a0: si une séance est annulée, déplacée ou confiée à un remplaçant, vous le savez sur cet appareil, même application fermée.",
+        "classe": "Vous avez votre classe\u00a0: si une séance est annulée, déplacée ou confiée à un remplaçant, vous le savez sur cet appareil, même application fermée.",
+        "candidature": "Les nouvelles de votre candidature arrivent sur cet appareil, même application fermée."
+      },
+      "installer": {
+        "phrase": "Sur iPhone et iPad, les notifications arrivent seulement dans l'application ajoutée à l'écran d'accueil. Quelques gestes dans Safari suffisent.",
+        "bouton": "Installer l'application"
+      },
+      "bloquee": {
+        "titre": "Les notifications sont bloquées",
+        "phrase": "Ce navigateur bloque les notifications de Rewayah. Pour les rouvrir, touchez l'icône à côté de l'adresse du site, puis autorisez les notifications.",
+        "phraseIos": "Les notifications de Rewayah sont bloquées sur cet appareil. Pour les rouvrir\u00a0: Réglages, Notifications, Rewayah, puis Autoriser les notifications.",
+        "compris": "Compris"
+      }
     },
     "evenements": {
       "admissionRecue": "Une nouvelle demande d'admission est à examiner.",
@@ -18616,6 +18633,19 @@
       "essaiEnvoye": "Notification d'essai envoyée\u00a0: elle arrive dans la minute sur vos appareils.",
       "essaiSansAppareil": "Aucun appareil ne reçoit encore vos notifications\u00a0: activez d'abord cet appareil.",
       "essaiNonConfirme": "L'essai n'est pas confirmé\u00a0: la connexion a peut-être été coupée. Réessayez dans un instant."
+    },
+    "ligne": {
+      "telephone": "Notifications sur ce téléphone",
+      "tablette": "Notifications sur cette tablette",
+      "ordinateur": "Notifications sur cet ordinateur",
+      "inactiveLegende": "Pas encore activées ici. Une alerte arrive même application fermée.",
+      "activer": "Activer",
+      "activees": "Activées",
+      "activeesLegende": "Les alertes arrivent sur cet appareil, même application fermée.",
+      "installer": "Installer",
+      "installerLegende": "Sur iPhone et iPad, elles passent par l'application ajoutée à l'écran d'accueil.",
+      "rouvrir": "Les rouvrir",
+      "bloqueesLegende": "Bloquées par le navigateur de cet appareil."
     }
   },
   "installer": {
@@ -18628,6 +18658,15 @@
     "ouverte": "Rewayah est installée sur ce téléphone\u00a0: vous êtes dans l'application.",
     "lien": "Installer l'application sur ce téléphone",
     "lienTablette": "Installer l'application sur cette tablette",
+    "lienOrdinateur": "Installer l'application sur votre téléphone",
+    "proposableOrdinateur": "Sur cet ordinateur aussi, votre navigateur peut installer Rewayah dans sa propre fenêtre, en un geste.",
+    "installerOrdinateur": "Installer sur cet ordinateur",
+    "installeeOrdinateur": "C'est fait\u00a0: Rewayah est installée sur cet ordinateur. Ouvrez-la depuis son icône.",
+    "ouverteOrdinateur": "Rewayah est installée sur cet ordinateur\u00a0: vous êtes dans l'application.",
+    "qr": {
+      "phrase": "Visez ce code avec l'appareil photo de votre téléphone.",
+      "libelle": "QR code de la page d'installation. Le même lien est écrit en dessous."
+    },
     "ios": {
       "phrase": "Sur iPhone et iPad, Rewayah s'ajoute depuis Safari, en quatre gestes.",
       "etape1": "1. Touchez Partager",
@@ -18662,7 +18701,7 @@
       "etape3Detail": "Sur l'écran d'accueil, comme une application. Elle vous proposera ensuite de recevoir les notifications.",
       "integre": "La page est ouverte dans une application (Gmail, WhatsApp, Instagram)\u00a0? Ouvrez-la d'abord dans Chrome\u00a0: menu, puis «\u00a0Ouvrir dans Chrome\u00a0».",
       "ordinateur": "Sur ordinateur, rien n'est nécessaire\u00a0: les notifications arrivent aussi dans le navigateur. Pour avoir Rewayah dans sa propre fenêtre, le menu du navigateur propose «\u00a0Installer\u00a0» (Chrome, Edge) ou «\u00a0Ajouter au Dock\u00a0» (Safari).",
-      "telephone": "Pour l'installer sur votre téléphone, ouvrez ce lien sur lui\u00a0:"
+      "telephone": "Ou ouvrez ce lien sur votre téléphone\u00a0:"
     },
     "notifications": {
       "connexion": "Connectez-vous dans l'application\u00a0: elle vous proposera ensuite de recevoir les alertes de vos cours.",

@@ -555,15 +555,21 @@ void main() {
 
     setUp(() => effacerMemoireAppareil(cleMemoireInvitationPush));
 
-    test('Chrome et Edge : la demande part au chargement, une seule fois, '
-        'sans fenetre', () async {
+    test('H14 : Chrome et Edge aussi, plus aucune demande au chargement '
+        '(regarder n\'ecrit jamais) : la fenetre, et la demande au toucher '
+        'd\'Activer', () async {
       final _Navigateur nav = _Navigateur(EtatAppareilPush.inactif);
       final _Serveur serveur = _Serveur();
       final ProviderContainer c = conteneur(nav, serveur);
-      await c.read(invitationPushProvider.notifier).verifier();
+      final InvitationPush i = c.read(invitationPushProvider.notifier);
+      await i.verifier();
+      expect(nav.journal, isEmpty);
+      expect(serveur.inscrit, isFalse);
+      expect(c.read(invitationPushProvider).visible, isTrue);
+      expect(lireMemoireAppareil(cleMemoireInvitationPush), isNull);
+      await i.activer();
       expect(nav.journal, <String>['activer:CLE-PUBLIQUE']);
       expect(serveur.inscrit, isTrue);
-      expect(c.read(invitationPushProvider).visible, isFalse);
       expect(lireMemoireAppareil(cleMemoireInvitationPush), isNotNull);
       // Une autre ouverture : plus de demande.
       final ProviderContainer autre = conteneur(
@@ -580,12 +586,22 @@ void main() {
         refus: RefusActivation.refuse,
       );
       final ProviderContainer c = conteneur(nav, _Serveur());
-      await c.read(invitationPushProvider.notifier).verifier();
+      final InvitationPush i = c.read(invitationPushProvider.notifier);
+      await i.verifier();
+      await i.activer();
       expect(lireMemoireAppareil(cleMemoireInvitationPush), isNotNull);
-      final _Navigateur nav2 = _Navigateur(EtatAppareilPush.inactif);
-      final ProviderContainer c2 = conteneur(nav2, _Serveur());
-      await c2.read(invitationPushProvider.notifier).verifier();
-      expect(nav2.journal, isEmpty);
+      // Le navigateur dit maintenant « bloque » : la question « comment les
+      // rouvrir » ne vient pas aussitot apres le refus.
+      for (final EtatAppareilPush e in <EtatAppareilPush>[
+        EtatAppareilPush.inactif,
+        EtatAppareilPush.refuse,
+      ]) {
+        final _Navigateur nav2 = _Navigateur(e);
+        final ProviderContainer c2 = conteneur(nav2, _Serveur());
+        await c2.read(invitationPushProvider.notifier).verifier();
+        expect(nav2.journal, isEmpty);
+        expect(c2.read(invitationPushProvider).visible, isFalse);
+      }
     });
 
     test('Safari, iOS, Firefox : une fenetre, et la demande ne part qu\'au '
@@ -618,13 +634,11 @@ void main() {
       expect(lireMemoireAppareil(cleMemoireInvitationPush), isNotNull);
     });
 
-    test('rien a demander : compte sans push, blocage deja choisi, iPhone '
-        'pas installe, appareil deja abonne', () async {
+    test('rien a demander : compte sans push, navigateur sans push, '
+        'appareil deja abonne', () async {
       for (final (_Navigateur nav, _Serveur serveur)
           in <(_Navigateur, _Serveur)>[
             (_Navigateur(EtatAppareilPush.inactif), _Serveur(autorise: false)),
-            (_Navigateur(EtatAppareilPush.refuse), _Serveur()),
-            (_Navigateur(EtatAppareilPush.iosEcranAccueil), _Serveur()),
             (_Navigateur(EtatAppareilPush.nonPrisEnCharge), _Serveur()),
             (_Navigateur(EtatAppareilPush.actif), _Serveur()..inscrit = true),
           ]) {

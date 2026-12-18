@@ -165,9 +165,9 @@ class RewayahApp extends ConsumerWidget {
                           // HORS-SALLE-1 (directeur, 12/11/2026 au soir) : le son
                           // bloque, salle reduite.
                           BandeauSonBloqueHorsSalle(routeur: routeur),
-                          // NOTIF-DEFAUT : la demande des notifications, une fois par
-                          // appareil.
-                          const BandeauInvitationPush(),
+                          // NOTIF-DEFAUT, H14 : la demande des notifications, une fois
+                          // par moment et par appareil ; muette sur la salle.
+                          BandeauInvitationPush(routeur: routeur),
                           // L'observation reste visible tant qu'elle dure, posee
                           // par-dessus, sans croix.
                           if (observation != null)

@@ -1,8 +1,9 @@
 // H14-B (18/12/2026) : la page « Installer l'application » (`/installer`),
 // telle que chaque appareil la voit. Captures R3 avec les vraies polices du
 // depot : telephone 390 (premier ecran 844, et page entiere quand elle est
-// plus longue), ordinateur 1440 x 900. Appareil, navigateur et serveur
-// simules.
+// plus longue), ordinateur 1440 x 900 et 1280 x 800. Appareil, navigateur
+// et serveur simules. H14 (pilote, 18/12/2026) : sur ordinateur, le QR code
+// du lien, au-dessus du lien en texte, qui reste (08, 09, 14 a 18).
 //
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 // Usage : CAPTURE_DIR=docs/current/captures/E2E/h14-installer flutter test \
@@ -140,6 +141,7 @@ void main() {
     const Size telephone = Size(390, 844);
     const Size telephoneEntier = Size(390, 1500);
     const Size ordinateur = Size(1440, 900);
+    const Size ordinateur1280 = Size(1280, 800);
     const SessionState dehors = SessionState.deconnecte();
     final List<_Cas> cas = <_Cas>[
       (
@@ -251,6 +253,61 @@ void main() {
         densite: 2,
         installation: const _Installation(EtatInstallation.iosSafari),
         session: dehors,
+      ),
+      (
+        nom: '14_ar_1440_ordinateur',
+        langue: AppLocale.ar,
+        taille: ordinateur,
+        densite: 1,
+        installation: const _Installation(
+          EtatInstallation.autre,
+          mobile: false,
+        ),
+        session: dehors,
+      ),
+      (
+        nom: '15_fr_1280_ordinateur_chrome_installer',
+        langue: AppLocale.fr,
+        taille: ordinateur1280,
+        densite: 1,
+        installation: const _Installation(
+          EtatInstallation.proposable,
+          mobile: false,
+        ),
+        session: dehors,
+      ),
+      (
+        nom: '16_ar_1280_ordinateur_chrome_installer',
+        langue: AppLocale.ar,
+        taille: ordinateur1280,
+        densite: 1,
+        installation: const _Installation(
+          EtatInstallation.proposable,
+          mobile: false,
+        ),
+        session: dehors,
+      ),
+      (
+        nom: '17_fr_1280_ordinateur',
+        langue: AppLocale.fr,
+        taille: ordinateur1280,
+        densite: 1,
+        installation: const _Installation(
+          EtatInstallation.autre,
+          mobile: false,
+        ),
+        session: dehors,
+      ),
+      (
+        nom: '18_fr_1440_ordinateur_application_ouverte_connecte',
+        langue: AppLocale.fr,
+        taille: ordinateur,
+        densite: 1,
+        installation: const _Installation(
+          EtatInstallation.ouverte,
+          mobile: false,
+        ),
+        session: _connecte,
       ),
     ];
     for (final _Cas c in cas) {

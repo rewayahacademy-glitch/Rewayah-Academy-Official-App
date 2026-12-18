@@ -1169,7 +1169,7 @@ void main() {
       expect(_texte('PAGE ${Routes.installer}'), findsOneWidget);
     });
 
-    testWidgets('ouverte depuis l ecran d accueil, ou sur ordinateur : rien', (
+    testWidgets('ouverte depuis l ecran d accueil : rien', (
       WidgetTester tester,
     ) async {
       await _accueil(
@@ -1179,6 +1179,15 @@ void main() {
       );
       expect(find.byKey(OngletDossier.cleAFaire), findsOneWidget);
       expect(find.byKey(LienInstallerApplication.cle), findsNothing);
+    });
+
+    // H14 (pilote, 18/12/2026 : « Sur ordinateur, sur l'accueil du candidat
+    // seulement, garde une ligne discrète « Installer l'application sur votre
+    // téléphone » qui ouvre /installer (et donc le QR) »).
+    testWidgets('sur ordinateur : « Installer l application sur votre '
+        'telephone », au meme endroit ; elle mene a /installer', (
+      WidgetTester tester,
+    ) async {
       await _accueil(
         tester,
         candidatureAFaire(),
@@ -1187,8 +1196,18 @@ void main() {
           appareil(lu: EtatInstallation.proposable, mobile: false),
         ],
       );
-      expect(find.byKey(OngletDossier.cleAFaire), findsOneWidget);
-      expect(find.byKey(LienInstallerApplication.cle), findsNothing);
+      final Finder lien = find.byKey(LienInstallerApplication.cle);
+      expect(lien, findsOneWidget);
+      expect(_texte(t.installer.lienOrdinateur), findsOneWidget);
+      expect(_texte(t.installer.lien), findsNothing);
+      expect(
+        tester.getTopLeft(lien).dy,
+        greaterThan(
+          tester.getBottomLeft(find.byKey(OngletDossier.cleAFaire)).dy,
+        ),
+      );
+      await _toucher(tester, lien);
+      expect(_texte('PAGE ${Routes.installer}'), findsOneWidget);
     });
 
     testWidgets('candidature retiree : rien (sa reprise passe d abord)', (
@@ -2065,21 +2084,36 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('candidat 1440 ordinateur', (WidgetTester tester) async {
-      await _accueil(
-        tester,
-        candidatureAFaire(),
-        taille: const Size(1440, 900),
-        avecAvis: true,
-        avecMessagerie: true,
-        reprise: _Reprise(_enCours),
-        surchargesEnPlus: <Override>[
-          appareil(lu: EtatInstallation.proposable, mobile: false),
-        ],
-      );
-      await capturerVue(tester, '02-candidat-1440-ordinateur');
-      await tester.pumpWidget(const SizedBox());
-    });
+    // H14 (pilote, 18/12) : sur ordinateur, la ligne « sur votre
+    // telephone », le candidat seulement.
+    for (final (AppLocale langue, String l, Size taille)
+        in <(AppLocale, String, Size)>[
+          (AppLocale.fr, '', const Size(1440, 900)),
+          (AppLocale.ar, '-ar', const Size(1440, 900)),
+          (AppLocale.fr, '', const Size(1280, 800)),
+        ]) {
+      final int largeur = taille.width.toInt();
+      testWidgets('candidat $largeur ordinateur$l', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        await _accueil(
+          tester,
+          candidatureAFaire(),
+          taille: taille,
+          direction: langue == AppLocale.ar ? TextDirection.rtl : null,
+          avecAvis: true,
+          avecMessagerie: true,
+          reprise: _Reprise(_enCours),
+          surchargesEnPlus: <Override>[
+            appareil(lu: EtatInstallation.proposable, mobile: false),
+          ],
+        );
+        expect(find.byKey(LienInstallerApplication.cle), findsOneWidget);
+        await capturerVue(tester, '02-candidat-$largeur-ordinateur$l');
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
 
     // 1280 : un iPad a l'horizontale (Safari) ; un ordinateur de cette largeur
     // ne montre rien, comme a 1440.

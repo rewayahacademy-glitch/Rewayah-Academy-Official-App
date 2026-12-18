@@ -47,6 +47,7 @@ Future<void> _monter(
   WidgetTester tester,
   InstallationApplication appareil, {
   Size taille = const Size(390, 844),
+  bool aussiSurOrdinateur = false,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -57,17 +58,18 @@ Future<void> _monter(
       routes: <RouteBase>[
         GoRoute(
           path: '/',
-          builder: (BuildContext _, GoRouterState _) => const Scaffold(
+          builder: (BuildContext _, GoRouterState _) => Scaffold(
             body: Column(
               key: _page,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Text('AVANT'),
+                const Text('AVANT'),
                 LienInstallerApplication(
                   ecartAvant: Ecart.vSm,
                   ecartApres: Ecart.vSm,
+                  aussiSurOrdinateur: aussiSurOrdinateur,
                 ),
-                Text('APRES'),
+                const Text('APRES'),
               ],
             ),
           ),
@@ -119,6 +121,41 @@ void main() {
         );
       }
       expect(LienInstallerApplication.aSaPlace(null, mobile: true), isFalse);
+    });
+
+    // H14 (pilote, 18/12/2026 : « sur l'accueil du candidat seulement, garde
+    // une ligne discrète […] qui ouvre /installer ») : sur ordinateur,
+    // `/installer` sert le telephone dans tous les etats lus.
+    test('ordinateur, le candidat seulement : tout etat lu sur le web', () {
+      for (final EtatInstallation e in EtatInstallation.values) {
+        expect(
+          LienInstallerApplication.aSaPlace(
+            e,
+            mobile: false,
+            aussiSurOrdinateur: true,
+          ),
+          e != EtatInstallation.sansObjet,
+          reason: 'ordinateur, candidat, $e',
+        );
+        // Au telephone, l'option ne change rien.
+        expect(
+          LienInstallerApplication.aSaPlace(
+            e,
+            mobile: true,
+            aussiSurOrdinateur: true,
+          ),
+          LienInstallerApplication.aSaPlace(e, mobile: true),
+          reason: 'telephone, candidat, $e',
+        );
+      }
+      expect(
+        LienInstallerApplication.aSaPlace(
+          null,
+          mobile: false,
+          aussiSurOrdinateur: true,
+        ),
+        isFalse,
+      );
     });
   });
 
@@ -174,6 +211,39 @@ void main() {
         );
         _rienNePrendPlace(tester);
       }
+    });
+
+    testWidgets('ordinateur, le candidat : « Installer l application sur '
+        'votre telephone », qui mene a /installer', (
+      WidgetTester tester,
+    ) async {
+      for (final EtatInstallation e in <EtatInstallation>[
+        EtatInstallation.proposable,
+        EtatInstallation.autre,
+        EtatInstallation.ouverte,
+        EtatInstallation.installee,
+      ]) {
+        await _monter(
+          tester,
+          FausseInstallation(e, mobile: false),
+          taille: const Size(1440, 900),
+          aussiSurOrdinateur: true,
+        );
+        expect(_lien, findsOneWidget, reason: '$e');
+        expect(find.text(t.installer.lienOrdinateur), findsOneWidget);
+        expect(find.text(t.installer.lien), findsNothing);
+        expect(tester.widget(_lien), isA<LienFleche>());
+      }
+      await tester.tap(_lien);
+      await tester.pumpAndSettle();
+      expect(find.text('PAGE INSTALLER'), findsOneWidget);
+      await _monter(
+        tester,
+        const FausseInstallation(EtatInstallation.sansObjet, mobile: false),
+        taille: const Size(1440, 900),
+        aussiSurOrdinateur: true,
+      );
+      _rienNePrendPlace(tester);
     });
 
     testWidgets('appareil pas encore lu, ou lecture en echec : rien', (

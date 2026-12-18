@@ -1,20 +1,34 @@
 // NOTIF-DEFAUT (08/11/2026, ordre du directeur) : a la premiere connexion sur
-// un appareil, l'application demande l'autorisation des notifications, une
-// seule fois par appareil.
+// un appareil, l'application demande l'autorisation des notifications.
 //
-// Chrome, Edge et les navigateurs de meme moteur ouvrent la demande sans
-// geste : elle part au chargement. Safari, iOS (application ajoutee a l'ecran
-// d'accueil) et Firefox exigent un geste : une seule fenetre « Recevoir les
-// notifications ? » avec « Activer », qui declenche la demande du systeme.
-// Apres un refus, un « Plus tard » ou une demande ignoree, plus jamais de
-// demande ici (memoire de l'appareil) ; la personne revient par Preferences.
+// H14 (18/12/2026, pilote : « redemander au bon moment, avec la phrase qui dit
+// pourquoi » ; mesure du 18/12 : 2 appareils abonnes pour 766 comptes) : la
+// demande revient a chaque MOMENT qui compte, une fois par moment et par
+// appareil, jamais en boucle : la premiere connexion, l'entree de
+// l'enseignant dans l'equipe (les demandes de remplacement), sa premiere
+// classe, la classe d'un enfant de la famille, la classe de l'eleve adulte,
+// la candidature d'un candidat enseignant. Le serveur dit quels moments
+// valent (`push_mes_reglages`, `moments`) ; un serveur d'avant H14 n'en dit
+// aucun, et seule la premiere connexion vaut.
 //
-// Le serveur decide qui peut s'abonner (un compte enfant ou inactif n'a rien) ;
-// les categories sont toutes actives tant que la personne n'a rien coupe
-// (`push_mes_reglages`, `push_notifier`).
+// Regarder n'ecrit jamais (CONTRAT-COMPORTEMENT, regle 3) : plus aucune
+// demande ne part au chargement, meme sur Chrome et Edge (elle inscrivait
+// l'appareil sur le serveur sans geste) ; la personne touche « Activer ».
+// Selon l'appareil, la fenetre propose :
+//   - « Activer » (la demande du systeme suit le geste) et « Plus tard » ;
+//   - sur iPhone et iPad hors de l'ecran d'accueil : « Installer
+//     l'application » (la page /installer), avant toute demande ;
+//   - un navigateur qui bloque : comment rouvrir les notifications.
+// Chaque reponse est retenue par moment ET par forme : un iPhone installe, ou
+// un blocage leve, pose la question suivante une fois. Un navigateur sans push
+// ne voit rien.
+//
+// Le serveur decide qui peut s'abonner (un compte enfant n'a rien) ; les
+// categories sont toutes actives tant que la personne n'a rien coupe.
 
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/inscription/questionnaire/memoire_appareil.dart';
@@ -22,16 +36,32 @@ import '../session/session_controleur.dart';
 import 'port_push.dart';
 import 'reglages_push.dart';
 
-/// La cle de la memoire de l'appareil : la demande a deja ete faite.
-const String cleMemoireInvitationPush = 'rewayah.notifications.invitation';
+export 'reglages_push.dart'
+    show cleMemoireInvitationPush, cleMemoireMoment, oublierInvitationsPush;
+
+/// Ce que la fenetre propose.
+enum FormeInvitationPush {
+  /// « Activer » : la demande du systeme suit le geste.
+  activer,
+
+  /// iPhone ou iPad hors de l'ecran d'accueil : installer d'abord.
+  installer,
+
+  /// Le navigateur bloque les notifications : comment les rouvrir.
+  bloquee,
+}
 
 /// Ce que l'invitation montre.
+@immutable
 class EtatInvitationPush {
   /// Cree l'etat.
   const EtatInvitationPush({
     this.visible = false,
     this.cle,
     this.enCours = false,
+    this.forme = FormeInvitationPush.activer,
+    this.moment = MomentPush.premiereConnexion,
+    this.ios = false,
   });
 
   /// La fenetre est a l'ecran.
@@ -42,87 +72,143 @@ class EtatInvitationPush {
 
   /// « Activer » attend la reponse.
   final bool enCours;
+
+  /// Ce que la fenetre propose.
+  final FormeInvitationPush forme;
+
+  /// Le moment le plus parlant parmi ceux qui attendent : il donne la phrase
+  /// qui dit pourquoi.
+  final MomentPush moment;
+
+  /// Un iPhone ou un iPad : le chemin pour rouvrir des notifications
+  /// bloquees passe par les Reglages du systeme.
+  final bool ios;
 }
 
-/// L'invitation de premiere connexion.
+/// L'ordre des phrases : le moment le plus concret d'abord.
+const List<MomentPush> _parPrecision = <MomentPush>[
+  MomentPush.classeEnfant,
+  MomentPush.classe,
+  MomentPush.premiereClasse,
+  MomentPush.equipe,
+  MomentPush.candidature,
+  MomentPush.premiereConnexion,
+];
+
+/// Les formes deja repondues pour [moment] sur cet appareil. « faite » est la
+/// reponse d'avant H14 (la demande de la premiere connexion).
+Set<String> formesRepondues(MomentPush moment) {
+  final String? v = lireMemoireAppareil(cleMemoireMoment(moment));
+  if (v == null || v.isEmpty) return <String>{};
+  if (v == 'faite') return <String>{FormeInvitationPush.activer.name};
+  return v.split(',').toSet();
+}
+
+/// Retient [formes] pour chacun des [moments].
+void _retenir(
+  Iterable<MomentPush> moments,
+  Iterable<FormeInvitationPush> formes,
+) {
+  for (final MomentPush m in moments) {
+    final Set<String> deja = formesRepondues(m)
+      ..addAll(formes.map((FormeInvitationPush f) => f.name));
+    ecrireMemoireAppareil(
+      cleMemoireMoment(m),
+      (deja.toList()..sort()).join(','),
+    );
+  }
+}
+
+/// L'invitation, a chaque moment qui compte.
 class InvitationPush extends Notifier<EtatInvitationPush> {
   bool _verifiee = false;
+  DateTime? _derniere;
+  List<MomentPush> _enAttente = const <MomentPush>[];
+
+  /// Au retour dans l'application, on relit au plus toutes les dix minutes :
+  /// une classe attribuee pendant que l'application dormait pose sa question.
+  static const Duration intervalleRelecture = Duration(minutes: 10);
 
   @override
   EtatInvitationPush build() => const EtatInvitationPush();
 
   /// A la connexion d'une personne : verifie, une fois, s'il faut demander.
+  /// Un navigateur sans push ne coute rien : seul son etat est lu.
   Future<void> verifier() async {
     if (_verifiee) return;
     _verifiee = true;
-    if (lireMemoireAppareil(cleMemoireInvitationPush) != null) {
-      await _reparer();
-      return;
-    }
+    _derniere = DateTime.now();
     final PortPush? port = ref.read(portPushProvider);
     if (port == null) {
       _verifiee = false;
       return;
     }
     final NavigateurPush navigateur = ref.read(navigateurPushProvider);
-    final EtatReglagesPush lu;
-    final bool geste;
     try {
-      lu = await lireReglagesPush(navigateur, port);
-      geste = await navigateur.besoinGeste();
+      final EtatAppareilPush appareil = await navigateur.etat();
+      if (appareil == EtatAppareilPush.nonPrisEnCharge) return;
+      if (appareil == EtatAppareilPush.actif) {
+        await _renouvelerSiInconnu(
+          navigateur,
+          port,
+          await lireReglagesPush(navigateur, port),
+        );
+        return;
+      }
+      final FormeInvitationPush forme = switch (appareil) {
+        EtatAppareilPush.iosEcranAccueil => FormeInvitationPush.installer,
+        EtatAppareilPush.refuse => FormeInvitationPush.bloquee,
+        _ => FormeInvitationPush.activer,
+      };
+      final ReglagesPushServeur serveur = await port.reglages();
+      // Compte sans push (enfant, compte en attente qui n'est pas candidat) :
+      // rien a demander.
+      if (!serveur.autorise) return;
+      final List<MomentPush> enAttente = <MomentPush>[
+        for (final MomentPush m in MomentPush.values)
+          if ((m == MomentPush.premiereConnexion ||
+                  serveur.moments.contains(m)) &&
+              !formesRepondues(m).contains(forme.name))
+            m,
+      ];
+      if (enAttente.isEmpty) return;
+      // La cle n'est lue que s'il y a vraiment une demande a faire.
+      final String? cle = forme == FormeInvitationPush.activer
+          ? await port.clePublique()
+          : null;
+      _enAttente = enAttente;
+      final String nom = navigateur.appareil;
+      state = EtatInvitationPush(
+        visible: true,
+        cle: cle,
+        forme: forme,
+        moment: _parPrecision.firstWhere(enAttente.contains),
+        ios: nom == 'iPhone' || nom == 'iPad',
+      );
     } on Object {
-      // Serveur injoignable : on redemandera a la prochaine ouverture.
+      // Serveur injoignable : rien n'est retenu, on redemandera a la
+      // prochaine ouverture.
       _verifiee = false;
+    }
+  }
+
+  /// Au retour dans l'application (au plus toutes les [intervalleRelecture]) :
+  /// un moment nouveau pose sa question.
+  Future<void> reverifier() async {
+    if (state.visible || state.enCours) return;
+    final DateTime? derniere = _derniere;
+    if (derniere != null &&
+        DateTime.now().difference(derniere) < intervalleRelecture) {
       return;
     }
-    if (lu.appareil == EtatAppareilPush.actif) {
-      _retenir();
-      await _renouvelerSiInconnu(navigateur, port, lu);
-      return;
-    }
-    final String? cle = lu.clePublique;
-    // Compte sans push, navigateur sans push, iPhone pas encore installe,
-    // blocage deja choisi : rien a demander, et rien a retenir (un autre
-    // compte, ou l'installation, peut changer la reponse).
-    if (lu.appareil != EtatAppareilPush.inactif ||
-        !lu.serveur.autorise ||
-        cle == null) {
-      return;
-    }
-    if (geste) {
-      state = EtatInvitationPush(visible: true, cle: cle);
-      return;
-    }
-    _retenir();
-    try {
-      await activerPush(navigateur, port, cle);
-    } on Object {
-      // Refus ou demande ignoree : retenu, la personne passe par Preferences.
-    }
-    ref.invalidate(reglagesPushProvider);
+    _verifiee = false;
+    await verifier();
   }
 
   /// H3 (17/12/2026) : l'appareil se croit abonne, mais le serveur ne le
   /// connait plus (le service de push l'a refuse, le serveur l'a retire :
   /// `push_consigner_refus`). Il se reabonne seul, avec un abonnement neuf,
-  /// sans rien demander : l'autorisation est deja donnee. Un appareil sans
-  /// abonnement ne coute rien : seul l'etat du navigateur est lu.
-  Future<void> _reparer() async {
-    final PortPush? port = ref.read(portPushProvider);
-    if (port == null) return;
-    final NavigateurPush navigateur = ref.read(navigateurPushProvider);
-    try {
-      if (await navigateur.etat() != EtatAppareilPush.actif) return;
-      await _renouvelerSiInconnu(
-        navigateur,
-        port,
-        await lireReglagesPush(navigateur, port),
-      );
-    } on Object {
-      // Serveur injoignable : on reessaiera a la prochaine ouverture.
-    }
-  }
-
+  /// sans rien demander : l'autorisation est deja donnee.
   Future<void> _renouvelerSiInconnu(
     NavigateurPush navigateur,
     PortPush port,
@@ -138,7 +224,7 @@ class InvitationPush extends Notifier<EtatInvitationPush> {
     try {
       await activerPush(navigateur, port, cle, renouveler: true);
     } on Object {
-      // Echec : Preferences reste ouvert, on reessaiera a la prochaine ouverture.
+      // Echec : le Compte et les reglages restent ouverts ; on reessaiera.
     }
     ref.invalidate(reglagesPushProvider);
   }
@@ -153,39 +239,61 @@ class InvitationPush extends Notifier<EtatInvitationPush> {
       port,
       cle,
     );
-    state = EtatInvitationPush(visible: true, cle: cle, enCours: true);
+    state = EtatInvitationPush(
+      visible: true,
+      cle: cle,
+      enCours: true,
+      forme: state.forme,
+      moment: state.moment,
+      ios: state.ios,
+    );
+    bool bloque = false;
     try {
       await demande;
+    } on ActivationRefusee catch (e) {
+      // Un refus a la demande du systeme : « comment les rouvrir » ne vient
+      // pas aussitot pour ces moments.
+      bloque = e.raison == RefusActivation.refuse;
     } on Object {
-      // Refus, demande ignoree ou echec : retenu, Preferences reste ouvert.
+      // Demande ignoree ou echec : le Compte garde « Activer ».
     }
-    _retenir();
-    state = const EtatInvitationPush();
+    _retenir(_enAttente, <FormeInvitationPush>[
+      FormeInvitationPush.activer,
+      if (bloque) FormeInvitationPush.bloquee,
+    ]);
+    _fermer();
     ref.invalidate(reglagesPushProvider);
   }
 
-  /// « Plus tard » : on ne redemande plus ici.
+  /// « Plus tard », « Compris », ou le chemin de l'installation : la question
+  /// de ces moments ne revient plus sur cet appareil, sous cette forme.
   void plusTard() {
-    _retenir();
+    _retenir(_enAttente, <FormeInvitationPush>[state.forme]);
+    _fermer();
+  }
+
+  void _fermer() {
+    _enAttente = const <MomentPush>[];
     state = const EtatInvitationPush();
   }
 
-  void _retenir() => ecrireMemoireAppareil(cleMemoireInvitationPush, 'faite');
-
-  /// A la deconnexion : la fenetre disparait, la memoire de l'appareil reste.
+  /// A la deconnexion : la fenetre disparait (la memoire est effacee par la
+  /// deconnexion quand l'appareil etait abonne : `desactiverPushSiPossible`).
   void oublierSession() {
     _verifiee = false;
-    state = const EtatInvitationPush();
+    _derniere = null;
+    _fermer();
   }
 }
 
-/// L'invitation de premiere connexion.
+/// L'invitation, a chaque moment qui compte.
 final NotifierProvider<InvitationPush, EtatInvitationPush>
 invitationPushProvider = NotifierProvider<InvitationPush, EtatInvitationPush>(
   InvitationPush.new,
 );
 
-/// Ecoute la session : a chaque personne connectee, une verification.
+/// Ecoute la session : a chaque personne connectee, une verification ; au
+/// retour dans l'application, une relecture (H14).
 final Provider<void> veilleInvitationPushProvider = Provider<void>((Ref ref) {
   final InvitationPush invitation = ref.read(invitationPushProvider.notifier);
   ref.listen<String?>(sessionProvider.select((s) => s.profileId), (
@@ -206,4 +314,17 @@ final Provider<void> veilleInvitationPushProvider = Provider<void>((Ref ref) {
       }),
     );
   }, fireImmediately: true);
+  AppLifecycleListener? ecoute;
+  try {
+    ecoute = AppLifecycleListener(
+      onResume: () {
+        if (ref.read(sessionProvider).profileId != null) {
+          unawaited(invitation.reverifier());
+        }
+      },
+    );
+  } on Object {
+    // Sans moteur Flutter (test de logique pure) : pas de relecture au retour.
+  }
+  ref.onDispose(() => ecoute?.dispose());
 });
