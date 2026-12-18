@@ -474,9 +474,11 @@ class _TuileEtat extends StatelessWidget {
         : fond.onBackground;
     final Color douce =
         palette.inkMuted.applyTo(const TextStyle()).color ?? encre;
-    final String? depuis = bloque
-        ? t.admin.candidatures.attentes.aucunCreneau
-        : depuisQuand(attente.plusAncien, maintenant);
+    // H10 (directeur, 18/12/2026 : « il affiche des doublons ») : « Aucun
+    // créneau d'entretien ouvert. » est dit une fois, dans la case de Praxis ;
+    // la tuile bloquee garde sa teinte et le cadenas ferme, et dit depuis
+    // quand on attend, comme les autres.
+    final String? depuis = depuisQuand(attente.plusAncien, maintenant);
     final String? pied = vide ? t.admin.candidatures.attentes.rien : depuis;
     final TextStyle styleNom = AppTypography.graisse(
       (textes.bodySmall ?? const TextStyle()).copyWith(

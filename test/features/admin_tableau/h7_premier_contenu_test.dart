@@ -12,7 +12,9 @@ import 'package:rewayah_academy/core/candidature/attentes_recrutement.dart';
 import 'package:rewayah_academy/core/candidature/port_prevenir_candidats.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
 import 'package:rewayah_academy/core/fluidite/premier_contenu.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart';
 import 'package:rewayah_academy/features/admin_tableau/bento_vivant.dart';
 import 'package:rewayah_academy/features/admin_tableau/tableau_de_bord_page.dart';
 import 'package:rewayah_academy/features/com_messages/non_lus_messages.dart';
@@ -221,4 +223,69 @@ void main() {
       });
     },
   );
+  // H10 (18/12/2026) : « Demandes à trancher » porte le nombre de la page
+  // qu'elle ouvre. Cette lecture, deja faite par la barre, ne passe pas avant
+  // les chiffres : la page ne la demande qu'apres leur image, une fois.
+  testWidgets('H10 : le nombre « a traiter » part apres les chiffres, une '
+      'fois', (WidgetTester tester) async {
+    final Completer<IndicateursAdmin> chiffres = Completer<IndicateursAdmin>();
+    final List<String> appels = <String>[];
+    await tester.pumpWidget(
+      hote(
+        TableauDeBordPage(horloge: () => DateTime(2026, 9, 8, 17)),
+        surcharges: <Override>[
+          serviceAdminProvider.overrideWithValue(FauxServiceAdmin()),
+          capacitesDirectionProvider.overrideWith(
+            (Ref _) async =>
+                const CapacitesDirection(codes: <String>{'classes.voir'}),
+          ),
+          indicateursProvider.overrideWith((Ref _) {
+            appels.add('indicateurs');
+            return chiffres.future;
+          }),
+          dossiersEnAttenteProvider.overrideWith(
+            (Ref _) async => const <DossierAValider>[],
+          ),
+          attentesRecrutementProvider.overrideWith(
+            (Ref _) => Future<AttentesRecrutement>.error(StateError('absent')),
+          ),
+          etatFileCourrielsProvider.overrideWith(
+            (Ref _) => Future<EtatFileCourriels>.error(StateError('absent')),
+          ),
+          nonLusFilsProvider.overrideWith((Ref _) async => const <NonLusFil>[]),
+          portCompteursProvider.overrideWithValue(_CompteursComptes(appels)),
+          nombreDemandesCreneauxATraiterProvider.overrideWith((Ref _) async {
+            appels.add('a_traiter');
+            return 2;
+          }),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(appels, <String>['indicateurs']);
+
+    chiffres.complete(
+      const IndicateursAdmin(
+        dossiersEnAttente: 0,
+        foyersSansEnseignant: 0,
+        rapportsManquants: 0,
+        incidents24h: 0,
+        comptesEchus: 0,
+        demandesEnAttente: 0,
+      ),
+    );
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(appels.first, 'indicateurs');
+    expect(appels.where((String a) => a == 'a_traiter').length, 1);
+    expect(
+      find.descendant(
+        of: find.byKey(BentoVivant.cleDemandes),
+        matching: find.text('2'),
+      ),
+      findsOneWidget,
+    );
+  });
 }
