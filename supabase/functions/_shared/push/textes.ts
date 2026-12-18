@@ -371,6 +371,12 @@ export const TEXTES: Record<string, Ligne> = {
     ar: 'طلب ترشحكم متوقف مؤقتًا: التفاصيل في التطبيق.',
     en: 'Your application is on hold: the details are in the app.',
   },
+  // H14 (18/12/2026) : la notification d'essai, demandee par la personne elle-meme depuis ses reglages.
+  push_essai: {
+    fr: 'Notification d\'essai\u00a0: si vous la lisez, cet appareil reçoit bien vos alertes.',
+    ar: 'إشعار تجريبي: إن قرأتموه فهذا الجهاز يستقبل تنبيهاتكم.',
+    en: 'Test notification: if you can read it, this device receives your alerts.',
+  },
   entretien_reserve: {
     fr: (p) => estStaff(p)
       ? 'Un candidat a réservé un entretien que vous menez : consultez-le dans l\'application.'
