@@ -564,7 +564,8 @@ class _FeuilleExceptionsPartageEtat
           LienFleche(
             libelle: l.plusEleves,
             alignerEnDebut: true,
-            onPress: _plus ? () {} : () => unawaited(_lirePlus()),
+            enCours: _plus,
+            onPress: () => unawaited(_lirePlus()),
           ),
         ],
       ];

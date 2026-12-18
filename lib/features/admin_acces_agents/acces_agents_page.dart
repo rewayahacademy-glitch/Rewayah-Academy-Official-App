@@ -206,16 +206,22 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
     }
   }
 
+  /// Le jeton dont la revocation attend le serveur (H11-SUITE : un droit,
+  /// geste sensible, attente visible sur son bouton).
+  String? _revocation;
+
   Future<void> _revoquer(JetonAgent jeton) async {
+    if (_revocation != null) return;
     final bool confirme = await ConfirmDestructive.demander(
       context,
       question: t.admin.agents.revoquerTitre,
       consequence: t.admin.agents.revoquerDetail,
       libelleConfirmer: t.admin.agents.revoquerConfirmer,
     );
-    if (!confirme) {
+    if (!confirme || !mounted) {
       return;
     }
+    setState(() => _revocation = jeton.id);
     try {
       await ref.read(serviceAgentProvider).revoquer(jeton.id);
       if (!mounted) {
@@ -238,6 +244,8 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
           nature: NatureAvis.echec,
         ),
       );
+    } finally {
+      if (mounted) setState(() => _revocation = null);
     }
   }
 
@@ -521,6 +529,7 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
                   libelle: t.admin.agents.revoquer,
                   niveau: NiveauAction.destructive,
                   pleineLargeur: false,
+                  enCours: _revocation == j.id,
                   onPress: () => unawaited(_revoquer(j)),
                 ),
               ],

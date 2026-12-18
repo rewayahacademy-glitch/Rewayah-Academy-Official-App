@@ -204,6 +204,10 @@ class _Depot {
   ProgressionUpload? progression;
   StreamSubscription<ProgressionUpload>? abonnement;
 
+  /// H11-SUITE : « Annuler le dépôt » attend le serveur ; son bouton montre
+  /// l'anneau et un second toucher n'envoie rien.
+  bool annulation = false;
+
   bool get enCours =>
       progression != null &&
           !progression!.termine &&
@@ -296,6 +300,10 @@ class _ImportEtat extends ConsumerState<_Import> {
 
   /// Vrai quand le document porte une vignette (deposee ici, ou deja la).
   bool _vignettePosee = false;
+
+  /// H11-SUITE : « Retirer la vignette » attend le serveur (un retrait) : son
+  /// lien montre l'anneau, et un second toucher n'envoie rien.
+  bool _retraitVignette = false;
   String? _messageVignette;
 
   bool _incomplet = false;
@@ -578,8 +586,9 @@ class _ImportEtat extends ConsumerState<_Import> {
 
   Future<void> _retirerVignette() async {
     final String? id = _supportId;
-    if (id == null) return;
+    if (id == null || _retraitVignette) return;
     final v = t.admin.bibliotheque.import.simple.vignette;
+    setState(() => _retraitVignette = true);
     try {
       final FicheSupport fiche = await widget.port.fiche(id);
       final ResultatEcriture r = await widget.port.mettreAJour(
@@ -607,6 +616,8 @@ class _ImportEtat extends ConsumerState<_Import> {
           () => _messageVignette = t.admin.bibliotheque.fiche.echecEnregistrer,
         );
       }
+    } finally {
+      if (mounted) setState(() => _retraitVignette = false);
     }
   }
 
@@ -726,11 +737,14 @@ class _ImportEtat extends ConsumerState<_Import> {
 
   Future<void> _annuler(_Depot depot) async {
     final IntentionUpload? i = depot.intention;
-    if (i != null) {
+    if (i != null && !depot.annulation) {
+      setState(() => depot.annulation = true);
       try {
         await widget.port.annulerUpload(i.id);
       } on Object {
         // L'annulation locale prime : le flux s'arrete.
+      } finally {
+        if (mounted) setState(() => depot.annulation = false);
       }
     }
   }
@@ -1213,6 +1227,7 @@ class _ImportEtat extends ConsumerState<_Import> {
               libelle: i.annulerDepot,
               niveau: NiveauAction.tertiaire,
               pleineLargeur: false,
+              enCours: depot.annulation,
               onPress: () => unawaited(_annuler(depot)),
             ),
           ),
@@ -1429,6 +1444,7 @@ class _ImportEtat extends ConsumerState<_Import> {
                 libelle: a.retirerVignette,
                 fleche: false,
                 alignerEnDebut: true,
+                enCours: _retraitVignette,
                 onPress: () => unawaited(_retirerVignette()),
               ),
             ),
