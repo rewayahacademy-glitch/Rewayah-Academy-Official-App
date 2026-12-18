@@ -122,7 +122,9 @@ SELECT pg_temp.vrai(pg_temp.n('a1', 'admission_recue', true) = 1
 SELECT pg_temp.vrai(pg_temp.n('a2', 'admission_recue') = 0 AND pg_temp.n('a3', 'admission_recue') = 0
                     AND pg_temp.n('c1', 'admission_recue') = 0,
   'admission : ni la direction expiree, ni la supprimee, ni le comptable');
-SELECT pg_temp.vrai((pg_temp.une('a1', 'admission_recue')).destination = '/admin/personnes/demandes'
+-- H19-D (S2-4, 18/12/2026) : l'avis ouvre le dossier de la demande, plus la liste des arrivees.
+SELECT pg_temp.vrai((pg_temp.une('a1', 'admission_recue')).destination
+                      = '/admin/inscriptions/' || (SELECT c.reference FROM public.candidatures c WHERE c.id = pg_temp.id('cand-f'))
                     AND (pg_temp.une('a1', 'admission_recue')).params ->> 'apprenants' = '1'
                     AND (pg_temp.une('a1', 'admission_recue')).params ->> 'portee' = 'direction'
                     AND NOT ((pg_temp.une('a1', 'admission_recue')).params::text LIKE '%Amina%'

@@ -319,7 +319,8 @@ SELECT pg_temp.vrai(
      WHERE n.evenement = 'enseignant_affecte'
        AND n.destinataire = 'c11b0000-0000-0000-0000-000000000004'
        AND n.foyer_id = 'c11b0000-0000-0000-0000-000000000101'
-       AND n.destination = '/tuteur/demandes'
+       -- H19-D (S2-14, 18/12/2026) : la classe, comme pour les autres tuteurs du foyer, et plus « Mes demandes ».
+       AND n.destination = '/tuteur/classes/c11b0000-0000-0000-0000-000000000201'
        AND n.params ->> 'groupe_id' = 'c11b0000-0000-0000-0000-000000000201'
        AND n.params ->> 'debut_local' = (
          SELECT pg_catalog.to_char(pg_catalog.min(s.started_at) AT TIME ZONE 'America/Toronto',

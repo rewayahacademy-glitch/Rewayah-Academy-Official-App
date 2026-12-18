@@ -78,8 +78,30 @@ export function nomFormulaireDans(d: Donnees, ecriture: RegExp | null): string |
 
 export function lienApp(d: Donnees, repli: string): string {
   const dest = typeof d.destination === 'string' && /^\/[a-z][a-z0-9/_-]*$/.test(d.destination) ? d.destination : repli
+  // H19-D (S2-7, 18/12/2026) : un courriel de la direction sur un candidat ouvre son dossier, comme l'avis dans
+  // l'application (`destinationDuDossier`, lib/core/capacites/notifications_supabase.dart) : la liste des candidatures
+  // ou « Fichiers a valider », avec la reference du dossier (`CAND-` puis des chiffres), devient le dossier lui-meme.
+  const dossier = dossierCandidat(dest, d)
+  if (dossier) return `${APP}/#${dossier}`
   // L'application route sur le fragment : /#/chemin (CAND-04, 06/11/2026).
   return `${APP}/#${dest}`
+}
+
+/// H19-D (S2-7) : vrai quand le bouton d'un courriel ouvre le dossier d'un candidat (son libelle le dit alors au
+/// singulier : « Voir la candidature »).
+export function ouvreUnDossier(d: Donnees, repli: string): boolean {
+  return lienApp(d, repli).startsWith(`${APP}/#/admin/personnes/candidatures/CAND-`)
+}
+
+/// H19-D (S2-7) : l'adresse du dossier d'un candidat, la meme que celle que l'application ouvre depuis la cloche
+/// (`destinationDuDossier`) ; nulle quand la destination n'est pas la liste des candidatures ou des dossiers, ou que
+/// la reference n'a pas la forme du serveur (`candidatures.reference`).
+export function dossierCandidat(destination: string, d: Donnees): string | null {
+  if (destination !== '/admin/personnes/candidatures' && destination !== '/admin/personnes/dossiers') return null
+  // La reference n'est lue que pour ces deux pages : les autres modeles ne la lisent pas (modeles_parite_test.ts).
+  const reference = d.reference
+  if (typeof reference !== 'string' || !/^CAND-[0-9]{5,14}$/.test(reference)) return null
+  return `/admin/personnes/candidatures/${reference}?vue=candidats&depuis=liste`
 }
 
 export function dateLongue(v: unknown, locale = 'fr-FR'): string | null {
@@ -270,6 +292,97 @@ export function precisions(
 /// Une phrase suivie de ses precisions, separees d'une espace.
 export function avec(phrase: string, suite: string): string {
   return suite ? `${phrase} ${suite}` : phrase
+}
+
+/// H19-D (S1-3, 18/12/2026) : « Accepter et placer ». La direction accepte la demande et place des eleves dans le
+/// meme geste ; le serveur complete le courriel d'acceptation (`private.h19d_admission_placee`) : `places` (pour
+/// chaque eleve place : `prenom`, absent pour le titulaire, `soi`, `classe`, `enseignant`, `prochaine_local`,
+/// `fuseau`), `classes` (leur nombre), `a_placer` (les prenoms de ceux qui n'ont encore aucune classe),
+/// `a_placer_soi`, `destination`. Le courriel dit alors la classe de chacun au lieu de « Choisissez un horaire ».
+export interface MotsAdmissionPlacee {
+  /// La phrase d'ouverture, sans « Voici la suite ».
+  phrase: string
+  /// « Lina rejoint la classe « Al-Fatiha ». » ; `prenom` nul : le titulaire lui-meme ; `classe` nulle : sans nom.
+  rejoint: (prenom: string | null, classe: string | null) => string
+  /// La classe n'a pas encore son enseignant (les memes mots que « classe validee »).
+  sansEnseignant: string
+  /// Ceux qui n'ont encore aucune classe : leurs prenoms (nul : aucun), et le titulaire lui-meme (`soi`).
+  aPlacer: (noms: string | null, soi: boolean) => string
+  /// Le premier paiement (la troisieme etape du courriel d'acceptation).
+  paiement: string
+  voirClasse: string
+  voirClasses: string
+  /// Le bouton quand quelqu'un reste a placer (celui du courriel d'acceptation).
+  choisir: string
+}
+
+interface PlaceAdmission {
+  prenom: string | null
+  classe: string | null
+  enseignant: boolean
+  quand: string | null
+}
+
+/// Les eleves places, dans l'ordre du serveur ; nul quand le courriel n'en porte pas (acceptation sans placement).
+/// Une entree illisible est ignoree ; aucune entree lisible : nul (le courriel garde son texte d'acceptation).
+function placesAdmission(d: Donnees, p: Precisions): PlaceAdmission[] | null {
+  const brut = d.places
+  if (!Array.isArray(brut)) return null
+  const places: PlaceAdmission[] = []
+  for (const x of brut) {
+    if (typeof x !== 'object' || x === null) continue
+    const o = x as Donnees
+    const soi = o.soi === true
+    const prenom = typeof o.prenom === 'string' && o.prenom.trim() ? o.prenom.trim() : null
+    if (!soi && prenom === null) continue
+    const enseignant = o.enseignant === true
+    places.push({
+      prenom: soi ? null : prenom,
+      classe: nomClasse(o),
+      enseignant,
+      quand: enseignant ? quandLocal(o, 'prochaine_local', p.locale, p.a) : null,
+    })
+  }
+  return places.length > 0 ? places : null
+}
+
+/// Une liste de prenoms, joints dans la langue (« Lina et Yanis ») ; nulle sans prenom.
+function listePrenoms(v: unknown, locale: string): string | null {
+  const noms = Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim() !== '').map((x) => x.trim()) : []
+  if (noms.length === 0) return null
+  try {
+    return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(noms)
+  } catch {
+    return noms.join(', ')
+  }
+}
+
+/// Le courriel d'acceptation quand des eleves sont places dans le meme geste, ou nul (le modele garde alors son texte).
+/// Un seul bouton : la classe (ou les classes) quand tout le monde est place, sinon « Choisir un horaire ».
+export function admissionPlacee(
+  d: Donnees,
+  m: MotsAdmissionPlacee,
+  p: Precisions,
+  avis: (d: Donnees, sujet: string, titre: string, phrase: string, bouton: string, repli: string) => Omit<Contenu, 'raison'>,
+  sujet: string,
+  titre: string,
+): Omit<Contenu, 'raison'> | null {
+  const places = placesAdmission(d, p)
+  if (places === null) return null
+  const restants = listePrenoms(d.a_placer, p.locale)
+  const soi = d.a_placer_soi === true
+  const reste = restants !== null || soi
+  const classes = typeof d.classes === 'number' && d.classes > 0 ? d.classes : places.length
+  const bouton = reste ? m.choisir : classes > 1 ? m.voirClasses : m.voirClasse
+  const c = avis(d, sujet, titre, m.phrase, bouton, '/')
+  const lignes: Bloc[] = places.map((x) => ({
+    type: 'texte',
+    texte: avec(m.rejoint(x.prenom, x.classe), x.enseignant ? (x.quand ? p.premiere(x.quand) : '') : m.sansEnseignant),
+  }))
+  if (reste) lignes.push({ type: 'texte', texte: m.aPlacer(restants, soi) })
+  lignes.push({ type: 'texte', texte: m.paiement })
+  c.blocs.splice(2, 0, ...lignes)
+  return c
 }
 
 /// Un message court qui renvoie vers l'application, dans la langue de `p`.
