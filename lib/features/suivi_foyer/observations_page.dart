@@ -18,6 +18,7 @@ import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
+import '../accueil_famille/enfant_de_l_adresse.dart';
 import 'composants_historique.dart';
 import 'donnees_historique.dart';
 import 'filtres_historique.dart';
@@ -47,24 +48,32 @@ class ObservationsPage extends ConsumerWidget {
     // HEURES-PROFIL H4 : la page se redessine quand le fuseau du profil arrive.
     ref.watch(monHorlogeProvider);
     final DateTime maintenant = horloge();
-    return PageShell(
-      titre: t.historique.titre,
-      child: ColonneHistorique(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            EnteteHistorique(
-              segment: SegmentHistorique.observations,
-              maintenant: maintenant,
-            ),
-            Ecart.vLg,
-            _Corps(
-              maintenant: maintenant,
-              filtres: ref.watch(filtresObservationsProvider),
-              onFiltres: ref.read(filtresObservationsProvider.notifier).poser,
-            ),
-          ],
+    final FiltresHistorique<StatutObservation> filtres = ref.watch(
+      filtresObservationsProvider,
+    );
+    // H19-F (S1-07) : l'adresse dit l'enfant choisi, et une ouverture qui en
+    // nomme un le demande (`EnfantDeLAdresse`, comme la page des seances).
+    return EnfantDeLAdresse(
+      chemin: Routes.tuteurSuiviObservations,
+      builder: (BuildContext _, String? _) => PageShell(
+        titre: t.historique.titre,
+        child: ColonneHistorique(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              EnteteHistorique(
+                segment: SegmentHistorique.observations,
+                maintenant: maintenant,
+              ),
+              Ecart.vLg,
+              _Corps(
+                maintenant: maintenant,
+                filtres: filtres,
+                onFiltres: ref.read(filtresObservationsProvider.notifier).poser,
+              ),
+            ],
+          ),
         ),
       ),
     );

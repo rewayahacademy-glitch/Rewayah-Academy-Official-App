@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/router/billet_salle.dart';
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/go_route_sure.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/group_home_vm.dart';
@@ -73,13 +74,20 @@ List<RouteBase> routesTcA({RoleEspaceGroupe role = RoleEspaceGroupe.eleve}) =>
 /// (`seance_a_rejoindre`) la rend, creee si elle manquait, puis on entre avec
 /// elle ; sinon la phrase de refus est dite sous le bouton
 /// ([rejoindreClasse], B2.2 bis (b)).
+///
+/// H19-F (S1-04) : le billet porte l'adresse d'ou l'on entre (SALF-03, comme
+/// les autres entrees) : la sortie de la salle ramene la, et l'adulte entre
+/// depuis son espace d'eleve n'est plus renvoye a l'accueil de la famille.
+/// L'adresse se lit au toucher, avant l'eventuelle lecture du serveur.
 void preparerSalleEleve(BuildContext contexte, GroupSummaryVM groupe) {
+  final GoRouter routeur = GoRouter.of(contexte);
+  final String? retour = cheminCourant(routeur);
   unawaited(
     rejoindreClasse(
       contexte,
       groupeId: groupe.groupeId,
       sessionId: groupe.prochaineSeance?.sessionId ?? groupe.horloge?.sessionId,
-      entrer: (String sessionId) => GoRouter.of(contexte).go(
+      entrer: (String sessionId) => routeur.go(
         Routes.salle,
         extra: BilletSalle(
           sessionId: sessionId,
@@ -87,6 +95,7 @@ void preparerSalleEleve(BuildContext contexte, GroupSummaryVM groupe) {
           // Lot salle 3 : entree directe, sans page de preparation.
           preparation: false,
           groupeId: groupe.groupeId,
+          retour: retour,
         ),
       ),
     ),

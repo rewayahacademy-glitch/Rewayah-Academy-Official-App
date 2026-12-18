@@ -31,7 +31,7 @@ import 'role_foyer.dart';
 /// Les adresses du lot N2.
 abstract final class RoutesN2 {
   /// Ma classe de l'eleve adulte (E1).
-  static const String eleveAdulteClasse = '/eleve/adulte/classe';
+  static const String eleveAdulteClasse = Routes.eleveAdulteClasse;
 
   /// L'invitation recue par le second adulte (FA2).
   static const String foyerInvitation = '${Routes.tuteurFoyer}/invitation';
