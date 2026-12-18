@@ -10,7 +10,10 @@ import 'package:rewayah_academy/core/alertes/alerte.dart';
 import 'package:rewayah_academy/core/alertes/port_alertes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart'
+    show nombreDemandesCreneauxATraiterProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/journal/service_journal.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
@@ -46,18 +49,14 @@ final DateTime _maintenant = DateTime(2026, 9, 8, 17);
 
 IndicateursAdmin _indicateurs({
   int dossiers = 0,
-  int foyers = 0,
   int rapports = 0,
   int incidents = 0,
   int comptes = 0,
-  int demandes = 0,
 }) => IndicateursAdmin(
-  dossiersEnAttente: dossiers,
-  foyersSansEnseignant: foyers,
+  dossiersAValider: dossiers,
   rapportsManquants: rapports,
   incidents24h: incidents,
   comptesEchus: comptes,
-  demandesEnAttente: demandes,
 );
 
 DossierAValider _dossier({
@@ -110,11 +109,22 @@ Override _compteurs({int aPlacer = 0}) => compteursGestionProvider.overrideWith(
   (Ref _) async => CompteursGestion(situations: _situations(aPlacer: aPlacer)),
 );
 
+/// H10 et H10-BIS : « Demandes à trancher » porte le nombre « a traiter » de
+/// la page Demandes de creneaux, pour qui voit les classes ; sans cette
+/// capacite, la case ne s'affiche pas.
+List<Override> _demandes(int aTraiter) => <Override>[
+  capacitesDirectionProvider.overrideWith(
+    (_) async => const CapacitesDirection(codes: <String>{'classes.voir'}),
+  ),
+  nombreDemandesCreneauxATraiterProvider.overrideWith((_) async => aTraiter),
+];
+
 Future<void> _monter(
   WidgetTester tester, {
   required FauxServiceAdmin admin,
   FauxServiceValidation? validation,
   int aPlacer = 0,
+  int? demandes,
 }) async {
   await tester.pumpWidget(
     hote(
@@ -125,6 +135,7 @@ Future<void> _monter(
           validation ?? FauxServiceValidation(),
         ),
         _compteurs(aPlacer: aPlacer),
+        if (demandes != null) ..._demandes(demandes),
       ],
     ),
   );
@@ -302,15 +313,14 @@ void main() {
   });
 
   group('Scenario 11 : les compteurs affichent zero sans disparaitre', () {
-    testWidgets('les six compteurs sont rendus, tous a zero', (
+    testWidgets('les compteurs sont rendus, tous a zero', (
       WidgetTester tester,
     ) async {
-      await _monter(tester, admin: FauxServiceAdmin());
+      await _monter(tester, admin: FauxServiceAdmin(), demandes: 0);
 
       // Invariant I9. Un compteur qui disparait a zero laisse douter s'il a ete
       // charge ou s'il est reellement nul.
       for (final String libelle in <String>[
-        t.admin.tableau.dossiers,
         t.admin.tableau.demandes,
         t.admin.tableau.foyers,
         t.admin.tableau.rapports,
@@ -319,7 +329,10 @@ void main() {
       ]) {
         expect(find.text(libelle), findsOneWidget);
       }
-      expect(find.text('0'), findsNWidgets(6));
+      expect(find.text('0'), findsNWidgets(5));
+      // H10-BIS : une exception, « Dossiers à valider » (les dossiers que le
+      // parcours des candidats ne compte pas deja) n'existe pas a zero.
+      expect(find.text(t.admin.tableau.dossiers), findsNothing);
     });
 
     testWidgets('la mesure inverse : des valeurs non nulles s affichent', (
@@ -334,8 +347,8 @@ void main() {
             dossiers: 3,
             rapports: 1,
             incidents: 2,
-            demandes: 4,
           ),
+        demandes: 4,
         validation: FauxServiceValidation()
           ..file = <DossierAValider>[
             _dossier(id: 'd1'),
@@ -395,7 +408,8 @@ void main() {
         tester,
         admin: FauxServiceAdmin()
           ..file = <Demande>[_demande()]
-          ..indicateursRendus = _indicateurs(demandes: 1),
+          ..indicateursRendus = _indicateurs(),
+        demandes: 1,
       );
 
       expect(find.textContaining('Aissatou'), findsNothing);
@@ -520,6 +534,7 @@ void main() {
               validation ?? FauxServiceValidation(),
             ),
             _compteurs(aPlacer: 3),
+            ..._demandes(2),
           ],
         ),
       );
@@ -644,24 +659,25 @@ void main() {
       });
     }
 
-    for (final (IndicateursAdmin, int, bool) cas
-        in <(IndicateursAdmin, int, bool)>[
-          (_indicateurs(), 0, true),
+    for (final (IndicateursAdmin, int, int?, bool) cas
+        in <(IndicateursAdmin, int, int?, bool)>[
+          (_indicateurs(), 0, 0, true),
+          // Sans la capacite des classes, les demandes ne sont pas les
+          // siennes : elles ne retiennent pas la phrase.
+          (_indicateurs(), 0, null, true),
           // Incidents et acces echus sont des rapports, pas des files
           // d'action.
-          (_indicateurs(incidents: 4, comptes: 1), 0, true),
-          (_indicateurs(dossiers: 1), 0, false),
-          (_indicateurs(demandes: 1), 0, false),
-          // H10 : les eleves a placer de la page Eleves comptent ; le
-          // compteur des foyers des indicateurs n'est plus affiche, il ne
-          // compte plus.
-          (_indicateurs(), 1, false),
-          (_indicateurs(foyers: 1), 0, true),
-          (_indicateurs(rapports: 1), 0, false),
+          (_indicateurs(incidents: 4, comptes: 1), 0, 0, true),
+          (_indicateurs(dossiers: 1), 0, 0, false),
+          // H10 : le nombre de la page des demandes de creneaux.
+          (_indicateurs(), 0, 1, false),
+          // H10 : les eleves a placer de la page Eleves comptent.
+          (_indicateurs(), 1, 0, false),
+          (_indicateurs(rapports: 1), 0, 0, false),
         ]) {
-      testWidgets('phrase calme : ${cas.$3 ? 'dite' : 'tue'} '
-          '(${cas.$1.dossiersEnAttente}, ${cas.$1.demandesEnAttente}, '
-          '${cas.$1.foyersSansEnseignant}, a placer ${cas.$2}, '
+      testWidgets('phrase calme : ${cas.$4 ? 'dite' : 'tue'} '
+          '(${cas.$1.dossiersAValider}, demandes ${cas.$3}, '
+          'a placer ${cas.$2}, '
           '${cas.$1.rapportsManquants}, '
           '${cas.$1.incidents24h}, ${cas.$1.comptesEchus})', (
         WidgetTester tester,
@@ -670,11 +686,15 @@ void main() {
           tester,
           admin: FauxServiceAdmin()..indicateursRendus = cas.$1,
           aPlacer: cas.$2,
+          demandes: cas.$3,
+          // La file n'est lue que si le compteur dit qu'un dossier attend.
+          validation: FauxServiceValidation()
+            ..file = <DossierAValider>[_dossier()],
         );
 
         expect(
           find.text(t.admin.tableau.calme),
-          cas.$3 ? findsOneWidget : findsNothing,
+          cas.$4 ? findsOneWidget : findsNothing,
         );
       });
     }
@@ -762,13 +782,12 @@ void main() {
                   FauxServiceAdmin()
                     ..indicateursRendus = _indicateurs(
                       dossiers: 12,
-                      demandes: 4,
-                      foyers: 3,
                       rapports: 2,
                       incidents: 1,
                       comptes: 5,
                     ),
                 ),
+                ..._demandes(4),
                 serviceValidationProvider.overrideWithValue(
                   FauxServiceValidation()
                     ..file = <DossierAValider>[
@@ -843,10 +862,10 @@ void main() {
         admin: FauxServiceAdmin()
           ..indicateursRendus = _indicateurs(
             dossiers: 2,
-            demandes: 1,
             incidents: 3,
             rapports: 4,
           ),
+        demandes: 1,
         // La tuile compte les dossiers d'enseignants de la file : deux ici.
         validation: FauxServiceValidation()
           ..file = <DossierAValider>[_dossier(id: 'd1'), _dossier(id: 'd2')],
@@ -875,11 +894,8 @@ void main() {
         await _monter(
           tester,
           admin: FauxServiceAdmin()
-            ..indicateursRendus = _indicateurs(
-              dossiers: 2,
-              demandes: 1,
-              incidents: 3,
-            ),
+            ..indicateursRendus = _indicateurs(dossiers: 2, incidents: 3),
+          demandes: 1,
           validation: FauxServiceValidation()
             ..file = <DossierAValider>[_dossier(id: 'd1'), _dossier(id: 'd2')],
         );
@@ -896,7 +912,7 @@ void main() {
   // incidents en attente (orange).
   testWidgets(
     'LUMIERE-ACCUEILS 4 : compteur serveur a 2, aucun dossier d enseignant '
-    'dans la file : la tuile dit 0, aucune lumiere sur elle',
+    'dans la file : la case n existe pas, aucune lumiere',
     (WidgetTester tester) async {
       await _monter(
         tester,
@@ -904,6 +920,8 @@ void main() {
           ..indicateursRendus = _indicateurs(dossiers: 2),
       );
       expect(find.byType(HaloLumiere), findsNothing);
+      // H10-BIS : la file lue ne porte personne, la case suit la file.
+      expect(find.byKey(BentoVivant.cleDossiers), findsNothing);
     },
   );
 
@@ -928,11 +946,11 @@ void main() {
                   FauxServiceAdmin()
                     ..indicateursRendus = _indicateurs(
                       dossiers: 2,
-                      demandes: 1,
                       incidents: 3,
                       rapports: 4,
                     ),
                 ),
+                ..._demandes(1),
                 serviceValidationProvider.overrideWithValue(
                   FauxServiceValidation()
                     ..file = <DossierAValider>[

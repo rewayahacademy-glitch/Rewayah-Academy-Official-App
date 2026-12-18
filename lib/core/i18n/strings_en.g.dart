@@ -1037,7 +1037,7 @@ class _Traductions$dossiers$en extends Traductions$dossiers$fr {
 	// Translations
 	@override String get titre => 'Files to approve';
 	@override String get aucun => 'No file is waiting for approval.';
-	@override String get aucunDetail => 'New files will appear here when they are ready.';
+	@override String get aucunDetail => 'Candidates\' ID documents are validated from their application file.';
 	@override late final _Traductions$dossiers$file$en file = _Traductions$dossiers$file$en._(_root);
 	@override late final _Traductions$dossiers$detail$en detail = _Traductions$dossiers$detail$en._(_root);
 	@override late final _Traductions$dossiers$visionneuse$en visionneuse = _Traductions$dossiers$visionneuse$en._(_root);
@@ -41019,7 +41019,7 @@ extension on TraductionsEn {
 			'recrutement.talents.erreurs.retraitEchec' => 'The withdrawal did not go through. Try again in a moment.',
 			'dossiers.titre' => 'Files to approve',
 			'dossiers.aucun' => 'No file is waiting for approval.',
-			'dossiers.aucunDetail' => 'New files will appear here when they are ready.',
+			'dossiers.aucunDetail' => 'Candidates\' ID documents are validated from their application file.',
 			'dossiers.file.chargement' => 'Loading files…',
 			'dossiers.file.erreur' => 'Unable to load the files.',
 			'dossiers.file.horsLigne' => 'The files could not be refreshed.',

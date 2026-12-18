@@ -75,14 +75,12 @@ class Graine {
   /// La file des dossiers KYC a valider.
   List<DossierAValider> dossiers = const <DossierAValider>[];
 
-  /// Les six compteurs de l'administration.
+  /// Les compteurs de l'administration.
   IndicateursAdmin indicateurs = const IndicateursAdmin(
-    dossiersEnAttente: 0,
-    foyersSansEnseignant: 0,
+    dossiersAValider: 0,
     rapportsManquants: 0,
     incidents24h: 0,
     comptesEchus: 0,
-    demandesEnAttente: 0,
   );
 
   /// Les regles d'un profil, par profil.
@@ -520,12 +518,10 @@ Graine _graineAdmin(DateTime maintenant) =>
         ),
       )
       ..indicateurs = const IndicateursAdmin(
-        dossiersEnAttente: 2,
-        foyersSansEnseignant: 1,
+        dossiersAValider: 2,
         rapportsManquants: 3,
         incidents24h: 1,
         comptesEchus: 4,
-        demandesEnAttente: 3,
       )
       ..dossiers = <DossierAValider>[
         DossierAValider(

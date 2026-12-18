@@ -1006,7 +1006,12 @@ declare
     -- notification a l'enseignant (cloche et push). Aucun effacement. Relues par l'agent du lot le 18/12/2026.
     'paie_contester(uuid,text)',
     'paie_retenir_cours(uuid,uuid,text,text)',
-    'paie_examen_decider(uuid,bigint,text)'
+    'paie_examen_decider(uuid,bigint,text)',
+    -- H10-BIS (20261218300000, 18/12) : la file de « Dossiers a valider » (pieces en attente hors du parcours des
+    -- candidats). Garde positive app_role() = 'admin' ET app_account_valid() ; volatile parce qu'elle lit les pieces par
+    -- read_kyc_documents(), qui journalise la lecture (log_sensitive_access) ; n'ecrit que cette ligne de journal, et
+    -- aucune quand rien n'attend. Aucun effacement. Relue par l'agent du lot le 18/12/2026.
+    'dossiers_a_valider()'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

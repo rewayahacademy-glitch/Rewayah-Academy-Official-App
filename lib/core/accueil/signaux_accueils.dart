@@ -17,8 +17,9 @@
 // * direction :
 //   - signalement prioritaire : `signalements_ouverts_direction()`, gravite
 //     urgente -> urgent ;
-//   - incidents des 24 h, dossiers et demandes en attente :
-//     `indicateurs_admin()` -> a preparer.
+//   - incidents des 24 h et dossiers a valider : `indicateurs_direction()`
+//     (H10-BIS) ; demandes a trancher : le nombre « a traiter » de la page
+//     Demandes de creneaux -> a preparer.
 //
 // L'affichage de la lumiere (composant core `HaloLumiere`, a venir dans la
 // 2a-bis de B) choisira le signal dominant : **une seule lumiere en mouvement
@@ -128,16 +129,19 @@ List<SignalAccueil<MotifEnseignant>> signauxAujourdhui({
 /// [alertes] est la liste rendue par `signalements_ouverts_direction()` (ou
 /// `null` : illisible, aucun signal invente) ; seules les alertes de gravite
 /// urgente allument le rouge. [indicateurs] est la ligne de
-/// `indicateurs_admin()`, ou `null` quand elle n'est pas lisible.
+/// `indicateurs_direction()`, ou `null` quand elle n'est pas lisible.
 ///
-/// [dossiersAffiches] est le nombre que la tuile « Dossiers a valider » montre
-/// (enseignants seulement, lu dans la file) quand la file est lue : la lumiere
-/// suit le chiffre affiche, jamais un autre compte (le compteur serveur compte
-/// encore les tuteurs, BR-1.c). Nul : le compteur serveur.
+/// [dossiersAffiches] est le nombre que la case « Dossiers a valider » montre
+/// (les personnes de sa file, quand elle est lue) : la lumiere suit le chiffre
+/// affiche, jamais un autre compte. Nul : le compteur serveur.
+///
+/// [demandes] est le nombre de « Demandes à trancher » (H10 : celui de la page
+/// qu'elle ouvre) ; nul, il n'allume rien.
 List<SignalAccueil<MotifDirection>> signauxDirection({
   required List<Alerte>? alertes,
   required IndicateursAdmin? indicateurs,
   int? dossiersAffiches,
+  int? demandes,
 }) {
   final int prioritaires = <Alerte>[...?alertes]
       .where((Alerte a) => a.gravite == GraviteAlerte.urgent)
@@ -156,17 +160,17 @@ List<SignalAccueil<MotifDirection>> signauxDirection({
         motif: MotifDirection.incidents,
         nombre: i.incidents24h,
       ),
-    if (i != null && (dossiersAffiches ?? i.dossiersEnAttente) > 0)
+    if (i != null && (dossiersAffiches ?? i.dossiersAValider) > 0)
       SignalAccueil<MotifDirection>(
         nature: NatureHalo.aPreparer,
         motif: MotifDirection.dossiers,
-        nombre: dossiersAffiches ?? i.dossiersEnAttente,
+        nombre: dossiersAffiches ?? i.dossiersAValider,
       ),
-    if (i != null && i.demandesEnAttente > 0)
+    if (demandes != null && demandes > 0)
       SignalAccueil<MotifDirection>(
         nature: NatureHalo.aPreparer,
         motif: MotifDirection.demandes,
-        nombre: i.demandesEnAttente,
+        nombre: demandes,
       ),
   ];
 }

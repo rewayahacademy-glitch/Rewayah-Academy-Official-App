@@ -144,8 +144,13 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
       indicateursProvider,
     );
     if (indicateurs.hasValue || indicateurs.hasError) _apresPremierContenu();
-    final AsyncValue<List<DossierAValider>> dossiers = secondaire
-        ? ref.watch(dossiersEnAttenteProvider)
+    final IndicateursAdmin? valeurs = indicateurs.value;
+    // H10-BIS : la file de « Dossiers à valider » (rien de ce que le parcours
+    // des candidats compte deja), lue seulement quand le compteur dit qu'un
+    // dossier attend : la case n'existe pas a zero.
+    final AsyncValue<List<DossierAValider>> dossiers =
+        secondaire && (valeurs?.dossiersAValider ?? 0) > 0
+        ? ref.watch(dossiersAValiderProvider)
         : const AsyncLoading<List<DossierAValider>>();
 
     // A lire une seule fois pour tout l'apercu : l'anciennete de chaque ligne
@@ -155,38 +160,45 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
 
     // Les trois plus anciens dossiers, en apercu dans la grande tuile
     // (DASH_STRATEGIE §3.1, D6). K-47 (HL-A-6) : seulement des enseignants,
-    // comme la file ADM-02 qu'ils ouvrent ; le compteur serveur compte encore
-    // les tuteurs (BR-1.c). Chaque nom ouvre SON dossier par `extra`, jamais
-    // par l'URL (spec l.1933), et jamais le premier de la file (modification
-    // UX n°2, D4 (a)).
-    final List<DossierAValider> plusAnciens =
-        RevueDossiersDepuisValidation.enseignantsSeulement(
-          dossiers.value ?? const <DossierAValider>[],
-        ).toList()..sort(
-          (DossierAValider a, DossierAValider b) =>
-              a.deposeLe.compareTo(b.deposeLe),
-        );
+    // comme la file ADM-02 qu'ils ouvrent. Une personne, une ligne (sa piece
+    // la plus ancienne), comme la page : H10-BIS, une personne a deux pieces
+    // n'est comptee qu'une fois. Chaque nom ouvre SON dossier par `extra`,
+    // jamais par l'URL (spec l.1933), et jamais le premier de la file
+    // (modification UX n°2, D4 (a)).
+    final Set<String> personnesVues = <String>{};
+    final List<DossierAValider> plusAnciens = <DossierAValider>[
+      for (final DossierAValider d
+          in RevueDossiersDepuisValidation.enseignantsSeulement(
+            dossiers.value ?? const <DossierAValider>[],
+          ).toList()..sort(
+            (DossierAValider a, DossierAValider b) =>
+                a.deposeLe.compareTo(b.deposeLe),
+          ))
+        if (personnesVues.add(d.profilId)) d,
+    ];
     // ALERTE-1 : une alerte urgente va en tete de la page, au-dessus de tout
     // autre contenu, jusqu'a son traitement. Sans alerte urgente, la section
     // suit les compteurs (D2 : agir, savoir, aller). Lit la capacite (le flux
     // des alertes), jamais un role.
     final List<Alerte>? alertes = ref.watch(alertesProvider).value;
     final bool urgence = (ref.watch(alertesUrgentesProvider) ?? 0) > 0;
-    final IndicateursAdmin? valeurs = indicateurs.value;
+    // H10-BIS : le nombre de personnes de la page qu'ouvre la case, une
+    // seule definition au serveur (`dossiers_a_valider`) ; le compteur
+    // (`indicateurs_direction`) tant que la file n'est pas lue.
     final int? dossiersAffiches = dossiers.hasValue
-        ? RevueDossiersDepuisValidation.enseignantsSeulement(
-            dossiers.requireValue,
-          ).length
-        : valeurs?.dossiersEnAttente;
+        ? personnesVues.length
+        : valeurs?.dossiersAValider;
 
     // H10 (directeur, 18/12/2026 : « il affiche des doublons ») : une donnee,
     // un seul nombre sur la page, celui de la liste qu'ouvre sa case.
     //
     // « Demandes à trancher » : le nombre « a traiter » de la page Demandes de
     // creneaux, celui de la barre laterale (la meme lecture, partagee avec la
-    // coquille : aucune lecture de plus). Sans la capacite, ou quand il ne se
-    // lit pas, le compteur des indicateurs, comme avant. Sa forme tant qu'il
-    // est en lecture, jamais un nombre qui changerait a l'arrivee du bon.
+    // coquille : aucune lecture de plus). H10-BIS : plus de second nombre ;
+    // sans la capacite, ou quand il ne se lit pas, la case ne s'affiche pas
+    // (comme « Élèves à placer » ; l'ancien compteur des indicateurs comptait
+    // les demandes d'avant les classes). Sa forme tant qu'il est en lecture,
+    // jamais un nombre qui changerait a l'arrivee du bon.
     final bool capacitesEnLecture =
         !lectureCapacites.hasValue && !lectureCapacites.hasError;
     final bool voitClasses =
@@ -194,11 +206,10 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
     final AsyncValue<int?>? lectureATraiter = secondaire && voitClasses
         ? ref.watch(nombreDemandesCreneauxATraiterProvider)
         : null;
-    final int? demandesVues =
+    final bool demandesEnLecture =
         capacitesEnLecture ||
-            (voitClasses && !(lectureATraiter?.hasValue ?? false))
-        ? null
-        : (lectureATraiter?.value ?? valeurs?.demandesEnAttente);
+        (voitClasses && !(lectureATraiter?.hasValue ?? false));
+    final int? demandesVues = demandesEnLecture ? null : lectureATraiter?.value;
 
     // « Élèves à placer » : la vue « À placer » de la page Eleves, la meme
     // lecture que la section des eleves et la barre (deja demandee, apres le
@@ -214,28 +225,17 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
     final bool elevesEnLecture =
         !lectureCompteurs.hasValue && !lectureCompteurs.hasError;
 
-    // Les nombres que la page affiche : la lumiere et Praxis les suivent.
-    final IndicateursAdmin? vus = valeurs == null
-        ? null
-        : IndicateursAdmin(
-            dossiersEnAttente: valeurs.dossiersEnAttente,
-            foyersSansEnseignant: valeurs.foyersSansEnseignant,
-            rapportsManquants: valeurs.rapportsManquants,
-            incidents24h: valeurs.incidents24h,
-            comptesEchus: valeurs.comptesEchus,
-            demandesEnAttente: demandesVues ?? 0,
-          );
-
     // LUMIERE-ACCUEILS 4 : les lumieres, depuis les seuls etats du serveur
     // (signalements, indicateurs) ; l'arbitre de `NavShell` fait tourner la
     // plus urgente, les autres restent en lueur fixe.
+    // Les nombres que la page affiche : la lumiere et Praxis les suivent.
     final List<SignalAccueil<MotifDirection>> signaux = signauxDirection(
       alertes: alertes,
-      // H10 : « Demandes à trancher » s'allume sur le nombre affiche.
-      indicateurs: vus,
-      // Le chiffre de la tuile (enseignants seulement), quand la file est
-      // lue : la lumiere suit ce qui est affiche.
+      indicateurs: valeurs,
+      // Le chiffre de la case « Dossiers à valider ».
       dossiersAffiches: dossiersAffiches,
+      // H10 : « Demandes à trancher » s'allume sur le nombre affiche.
+      demandes: demandesVues,
     );
     NatureHalo? lumiere(MotifDirection motif) {
       for (final SignalAccueil<MotifDirection> x in signaux) {
@@ -259,12 +259,16 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
     final bool aucunAPlacer =
         elevesAPlacer == 0 ||
         (lectureCompteurs.hasValue && elevesAPlacer == null);
+    // De meme, sans la capacite des classes, les demandes ne sont pas les
+    // siennes.
+    final bool aucuneDemande =
+        demandesVues == 0 || (!capacitesEnLecture && !voitClasses);
     final bool calme =
         indicateurs.hasValue &&
-        valeurs!.dossiersEnAttente == 0 &&
-        demandesVues == 0 &&
+        dossiersAffiches == 0 &&
+        aucuneDemande &&
         aucunAPlacer &&
-        valeurs.rapportsManquants == 0 &&
+        valeurs!.rapportsManquants == 0 &&
         !(alertes ?? const <Alerte>[]).any(
           (Alerte a) => a.gravite != GraviteAlerte.info,
         );
@@ -402,8 +406,9 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
     final Widget vivant = indicateurs.hasValue
         ? BentoVivant(
             maintenant: maintenant,
-            indicateurs: vus!,
-            demandesEnLecture: demandesVues == null,
+            indicateurs: valeurs!,
+            demandes: demandesVues,
+            demandesEnLecture: demandesEnLecture,
             elevesAPlacer: elevesAPlacer,
             elevesEnLecture: elevesEnLecture,
             dossiers: dossiersAffiches ?? 0,
@@ -464,9 +469,9 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
             ),
           )
         : indicateurs.hasError
-        // Une seule source pour les six chiffres : une phrase a la place de
-        // toute la grille, jamais des cases a 0 (D10). L'encre d'alerte,
-        // jamais la paire : `surfaceAlert` ecrit en blanc.
+        // Une seule source pour les chiffres de la grille : une phrase a la
+        // place de toute la grille, jamais des cases a 0 (D10). L'encre
+        // d'alerte, jamais la paire : `surfaceAlert` ecrit en blanc.
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.lg,

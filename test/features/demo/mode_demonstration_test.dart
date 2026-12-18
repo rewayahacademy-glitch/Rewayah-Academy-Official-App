@@ -216,7 +216,7 @@ void main() {
         isA<ServiceValidationDemo>(),
       );
       expect(
-        (await conteneur.read(indicateursProvider.future)).dossiersEnAttente,
+        (await conteneur.read(indicateursProvider.future)).dossiersAValider,
         // K-47 (HL-A-6) : D03 (famille dispensee, un tuteur) est retire.
         9,
       );

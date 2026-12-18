@@ -15,19 +15,13 @@ Alerte _a(GraviteAlerte g) => Alerte(
   creeeLe: DateTime.utc(2026, 11, 11),
 );
 
-IndicateursAdmin _i({
-  int dossiers = 0,
-  int incidents = 0,
-  int demandes = 0,
-  int rapports = 0,
-}) => IndicateursAdmin(
-  dossiersEnAttente: dossiers,
-  foyersSansEnseignant: 0,
-  rapportsManquants: rapports,
-  incidents24h: incidents,
-  comptesEchus: 0,
-  demandesEnAttente: demandes,
-);
+IndicateursAdmin _i({int dossiers = 0, int incidents = 0, int rapports = 0}) =>
+    IndicateursAdmin(
+      dossiersAValider: dossiers,
+      rapportsManquants: rapports,
+      incidents24h: incidents,
+      comptesEchus: 0,
+    );
 
 void main() {
   group('Aujourd\'hui de l\'enseignant', () {
@@ -128,7 +122,8 @@ void main() {
       () {
         final List<SignalAccueil<MotifDirection>> s = signauxDirection(
           alertes: <Alerte>[_a(GraviteAlerte.urgent)],
-          indicateurs: _i(dossiers: 4, incidents: 1, demandes: 2, rapports: 9),
+          indicateurs: _i(dossiers: 4, incidents: 1, rapports: 9),
+          demandes: 2,
         );
         expect(
           s.map((SignalAccueil<MotifDirection> x) => x.motif),
@@ -169,6 +164,31 @@ void main() {
         ).single.nombre,
         1,
       );
+    });
+
+    // H10-BIS : « Demandes à trancher » s'allume sur le nombre de sa case
+    // (celui de la page qu'elle ouvre), jamais sur un compteur des
+    // indicateurs ; hors lecture, rien.
+    test('demandes : le nombre de la case, ou rien', () {
+      expect(
+        signauxDirection(alertes: const <Alerte>[], indicateurs: _i()),
+        isEmpty,
+      );
+      expect(
+        signauxDirection(
+          alertes: const <Alerte>[],
+          indicateurs: _i(),
+          demandes: 0,
+        ),
+        isEmpty,
+      );
+      final SignalAccueil<MotifDirection> d = signauxDirection(
+        alertes: const <Alerte>[],
+        indicateurs: _i(),
+        demandes: 3,
+      ).single;
+      expect(d.motif, MotifDirection.demandes);
+      expect(d.nombre, 3);
     });
   });
 }

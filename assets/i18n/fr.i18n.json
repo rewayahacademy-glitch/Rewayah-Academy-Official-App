@@ -4509,7 +4509,7 @@
   "dossiers": {
     "titre": "Dossiers à valider",
     "aucun": "Aucun dossier n'attend de validation.",
-    "aucunDetail": "Les nouveaux dossiers apparaîtront ici lorsqu'ils seront prêts.",
+    "aucunDetail": "Les pièces d'identité des candidats se valident depuis leur fiche de candidature.",
     "file": {
       "chargement": "Chargement des dossiers…",
       "erreur": "Impossible de charger les dossiers.",
