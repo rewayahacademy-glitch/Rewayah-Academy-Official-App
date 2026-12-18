@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 17 h 30 (heure de Paris).
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 18 h 10 (heure de Paris).
 
 ---
 
@@ -365,8 +365,18 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
   alaykum ») ; tant qu'il ne l'a pas écrite, l'académie l'écrit pour lui à partir de ses réponses, et il la trouve
   préremplie dans son profil ; les rubriques en dessous (le Coran, les riwayat, ses élèves) restent écrites par
   l'académie, pour qu'une bio ne puisse pas changer ce qu'il a déclaré ; la bio ne peut contenir ni téléphone, ni
-  courriel, ni lien (elle est publique), et elle est montrée telle qu'il l'écrit, sans relecture. Le chantier a
-  démarré à 15 h 50.
+  courriel, ni lien (elle est publique), et elle est montrée telle qu'il l'écrit, sans relecture.
+  **Fait (installée sur le serveur à 17 h 59, en ligne à 18 h 09).** La fiche se lit de haut en bas : « Assalamou
+  alaykum » et la bio ; puis « Qui je suis » (pays et drapeau, langue maternelle, langues du cours), « Le Coran »
+  (mémorisation, tajwid, ijaza), « Les riwayat que je récite » (un petit tableau), « Mes élèves » (âges, débutants).
+  En bas, une phrase dit qui a écrit quoi. Une réponse négative ne fait pas de ligne : sans ijaza, pas de ligne
+  « Ijaza ». Les riwayat suivent l'ordre des dix lecteurs, Nafi d'abord. Dans son profil, l'enseignant trouve « Ma bio
+  et ma fiche » ; s'il garde le texte de l'académie sans le changer, rien n'est enregistré à son nom.
+  **À essayer** :
+  1. connecté comme enseignant, Compte, puis « Ma bio et ma fiche », puis « Voir ma fiche » ;
+  2. changez une phrase de la bio, enregistrez, puis rouvrez la fiche ;
+  3. écrivez un numéro de téléphone dans la bio : elle doit être refusée, avec une phrase sous le champ ;
+  4. connecté comme famille, ouvrez « Nos enseignants », puis un enseignant.
 
 ## 7. Vos questions en attente
 
