@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 6 heures (heure de Paris : 7 heures).
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, au matin.
 
 ---
 
