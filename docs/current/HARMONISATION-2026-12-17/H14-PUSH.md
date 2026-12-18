@@ -118,5 +118,8 @@ prévoyait leur push « dès PUSH-1 », l'en-tête de `20261121000100` le report
 `https://app.rewayahacademy.com/#/installer` (aucune page d'installation n'existait : `beforeinstallprompt` n'apparaît
 nulle part dans `lib/` ni `web/`).
 
+**La chaîne de cette PR, ses fichiers et ce que le directeur essaie : `H14-MOMENTS.md`** (avec le QR code de
+`/installer` sur ordinateur et la ligne du candidat sur ordinateur, demandés par le pilote le 18/12).
+
 **H14-B, livré à part et en premier** (pilote, 18/12 : les courriels de H15 portent ce lien) : la page `/installer`,
 sa chaîne et ses captures sont dans `H14B-INSTALLER.md`.

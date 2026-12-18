@@ -18658,6 +18658,15 @@
     "ouverte": "Rewayah est installée sur ce téléphone\u00a0: vous êtes dans l'application.",
     "lien": "Installer l'application sur ce téléphone",
     "lienTablette": "Installer l'application sur cette tablette",
+    "lienOrdinateur": "Installer l'application sur votre téléphone",
+    "proposableOrdinateur": "Sur cet ordinateur aussi, votre navigateur peut installer Rewayah dans sa propre fenêtre, en un geste.",
+    "installerOrdinateur": "Installer sur cet ordinateur",
+    "installeeOrdinateur": "C'est fait\u00a0: Rewayah est installée sur cet ordinateur. Ouvrez-la depuis son icône.",
+    "ouverteOrdinateur": "Rewayah est installée sur cet ordinateur\u00a0: vous êtes dans l'application.",
+    "qr": {
+      "phrase": "Visez ce code avec l'appareil photo de votre téléphone.",
+      "libelle": "QR code de la page d'installation. Le même lien est écrit en dessous."
+    },
     "ios": {
       "phrase": "Sur iPhone et iPad, Rewayah s'ajoute depuis Safari, en quatre gestes.",
       "etape1": "1. Touchez Partager",
@@ -18692,7 +18701,7 @@
       "etape3Detail": "Sur l'écran d'accueil, comme une application. Elle vous proposera ensuite de recevoir les notifications.",
       "integre": "La page est ouverte dans une application (Gmail, WhatsApp, Instagram)\u00a0? Ouvrez-la d'abord dans Chrome\u00a0: menu, puis «\u00a0Ouvrir dans Chrome\u00a0».",
       "ordinateur": "Sur ordinateur, rien n'est nécessaire\u00a0: les notifications arrivent aussi dans le navigateur. Pour avoir Rewayah dans sa propre fenêtre, le menu du navigateur propose «\u00a0Installer\u00a0» (Chrome, Edge) ou «\u00a0Ajouter au Dock\u00a0» (Safari).",
-      "telephone": "Pour l'installer sur votre téléphone, ouvrez ce lien sur lui\u00a0:"
+      "telephone": "Ou ouvrez ce lien sur votre téléphone\u00a0:"
     },
     "notifications": {
       "connexion": "Connectez-vous dans l'application\u00a0: elle vous proposera ensuite de recevoir les alertes de vos cours.",

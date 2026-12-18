@@ -18670,6 +18670,15 @@
     "ouverte": "Rewayah is installed on this phone: you are in the app.",
     "lien": "Install the app on this phone",
     "lienTablette": "Install the app on this tablet",
+    "lienOrdinateur": "Install the app on your phone",
+    "proposableOrdinateur": "On this computer too, your browser can install Rewayah in its own window, in one click.",
+    "installerOrdinateur": "Install on this computer",
+    "installeeOrdinateur": "Done: Rewayah is installed on this computer. Open it from its icon.",
+    "ouverteOrdinateur": "Rewayah is installed on this computer: you are in the app.",
+    "qr": {
+      "phrase": "Point your phone's camera at this code.",
+      "libelle": "QR code of the install page. The same link is written below it."
+    },
     "ios": {
       "phrase": "On iPhone and iPad, Rewayah is added from Safari, in four steps.",
       "etape1": "1. Tap Share",
@@ -18704,7 +18713,7 @@
       "etape3Detail": "On the home screen, like an app. It will then offer to send you notifications.",
       "integre": "Is the page open inside an app (Gmail, WhatsApp, Instagram)? Open it in Chrome first: menu, then \"Open in Chrome\".",
       "ordinateur": "On a computer, nothing is needed: notifications also arrive in the browser. To have Rewayah in its own window, the browser menu offers \"Install\" (Chrome, Edge) or \"Add to Dock\" (Safari).",
-      "telephone": "To install it on your phone, open this link on it:"
+      "telephone": "Or open this link on your phone:"
     },
     "notifications": {
       "connexion": "Sign in to the app: it will then offer to send you your class alerts.",

@@ -2425,6 +2425,12 @@ class _Traductions$installer$en extends Traductions$installer$fr {
 	@override String get ouverte => 'Rewayah is installed on this phone: you are in the app.';
 	@override String get lien => 'Install the app on this phone';
 	@override String get lienTablette => 'Install the app on this tablet';
+	@override String get lienOrdinateur => 'Install the app on your phone';
+	@override String get proposableOrdinateur => 'On this computer too, your browser can install Rewayah in its own window, in one click.';
+	@override String get installerOrdinateur => 'Install on this computer';
+	@override String get installeeOrdinateur => 'Done: Rewayah is installed on this computer. Open it from its icon.';
+	@override String get ouverteOrdinateur => 'Rewayah is installed on this computer: you are in the app.';
+	@override late final _Traductions$installer$qr$en qr = _Traductions$installer$qr$en._(_root);
 	@override late final _Traductions$installer$ios$en ios = _Traductions$installer$ios$en._(_root);
 	@override late final _Traductions$installer$iosAutre$en iosAutre = _Traductions$installer$iosAutre$en._(_root);
 	@override late final _Traductions$installer$menu$en menu = _Traductions$installer$menu$en._(_root);
@@ -14160,6 +14166,17 @@ class _Traductions$push1$ligne$en extends Traductions$push1$ligne$fr {
 	@override String get bloqueesLegende => 'Blocked by this device\'s browser.';
 }
 
+// Path: installer.qr
+class _Traductions$installer$qr$en extends Traductions$installer$qr$fr {
+	_Traductions$installer$qr$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get phrase => 'Point your phone\'s camera at this code.';
+	@override String get libelle => 'QR code of the install page. The same link is written below it.';
+}
+
 // Path: installer.ios
 class _Traductions$installer$ios$en extends Traductions$installer$ios$fr {
 	_Traductions$installer$ios$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -14214,7 +14231,7 @@ class _Traductions$installer$menu$en extends Traductions$installer$menu$fr {
 	@override String get etape3Detail => 'On the home screen, like an app. It will then offer to send you notifications.';
 	@override String get integre => 'Is the page open inside an app (Gmail, WhatsApp, Instagram)? Open it in Chrome first: menu, then "Open in Chrome".';
 	@override String get ordinateur => 'On a computer, nothing is needed: notifications also arrive in the browser. To have Rewayah in its own window, the browser menu offers "Install" (Chrome, Edge) or "Add to Dock" (Safari).';
-	@override String get telephone => 'To install it on your phone, open this link on it:';
+	@override String get telephone => 'Or open this link on your phone:';
 }
 
 // Path: installer.notifications
@@ -52630,6 +52647,13 @@ extension on TraductionsEn {
 			'installer.ouverte' => 'Rewayah is installed on this phone: you are in the app.',
 			'installer.lien' => 'Install the app on this phone',
 			'installer.lienTablette' => 'Install the app on this tablet',
+			'installer.lienOrdinateur' => 'Install the app on your phone',
+			'installer.proposableOrdinateur' => 'On this computer too, your browser can install Rewayah in its own window, in one click.',
+			'installer.installerOrdinateur' => 'Install on this computer',
+			'installer.installeeOrdinateur' => 'Done: Rewayah is installed on this computer. Open it from its icon.',
+			'installer.ouverteOrdinateur' => 'Rewayah is installed on this computer: you are in the app.',
+			'installer.qr.phrase' => 'Point your phone\'s camera at this code.',
+			'installer.qr.libelle' => 'QR code of the install page. The same link is written below it.',
 			'installer.ios.phrase' => 'On iPhone and iPad, Rewayah is added from Safari, in four steps.',
 			'installer.ios.etape1' => '1. Tap Share',
 			'installer.ios.etape1Detail' => 'The square with an arrow pointing up, at the bottom of the screen. On a recent iPhone, it is in the three-dot menu next to the address.',
@@ -52659,7 +52683,7 @@ extension on TraductionsEn {
 			'installer.menu.etape3Detail' => 'On the home screen, like an app. It will then offer to send you notifications.',
 			'installer.menu.integre' => 'Is the page open inside an app (Gmail, WhatsApp, Instagram)? Open it in Chrome first: menu, then "Open in Chrome".',
 			'installer.menu.ordinateur' => 'On a computer, nothing is needed: notifications also arrive in the browser. To have Rewayah in its own window, the browser menu offers "Install" (Chrome, Edge) or "Add to Dock" (Safari).',
-			'installer.menu.telephone' => 'To install it on your phone, open this link on it:',
+			'installer.menu.telephone' => 'Or open this link on your phone:',
 			'installer.notifications.connexion' => 'Sign in to the app: it will then offer to send you your class alerts.',
 			'installer.notifications.versEspace' => 'Go to my space',
 			'nouveautes.badge' => 'New',
@@ -52983,6 +53007,8 @@ extension on TraductionsEn {
 			'calendrier.dates.feuille.champAu' => 'Last day',
 			'calendrier.dates.feuille.aideDates' => 'Dates are those of the Gregorian calendar, entered each year: the app does not calculate the lunar calendar.',
 			'calendrier.dates.feuille.enregistrer' => 'Save',
+			_ => null,
+		} ?? switch (path) {
 			'calendrier.dates.feuille.aucuneClasse' => 'No class to choose for now.',
 			'calendrier.dates.publication.titre' => 'Publish the closure',
 			'calendrier.dates.publication.phrase' => 'During these days, no new session is created and the deadline of each concerned student\'s stage moves back by the same amount. Sessions that have not yet started on those days are set aside, not deleted; a session already started continues. Removing the closure before it starts restores the sessions set aside, unless the teacher took another class at the same time in the meantime. Once started, the closure can no longer be removed or shortened.',
@@ -52990,8 +53016,6 @@ extension on TraductionsEn {
 			'calendrier.dates.notification.conflit.generale' => 'A session is no longer under a closure but cannot be restored: the teacher took another class at the same time. Free them, the session will be restored the following night.',
 			'calendrier.dates.notification.conflit.avecNom' => ({required Object classe, required Object jour, required Object heure, required Object enseignant}) => 'The session of class ${classe}, on ${jour} at ${heure} (Makkah time), is no longer under a closure but cannot be restored: ${enseignant} has another class at the same time. Free the teacher, the session will be restored the following night.',
 			'calendrier.dates.notification.conflit.sansNom' => ({required Object classe, required Object jour, required Object heure}) => 'The session of class ${classe}, on ${jour} at ${heure} (Makkah time), is no longer under a closure but cannot be restored: the teacher has another class at the same time. Free them, the session will be restored the following night.',
-			_ => null,
-		} ?? switch (path) {
 			'calendrier.dates.notification.conflit.rappelGenerale' => 'Reminder: a session that is no longer under a closure still cannot be restored: the teacher has another class at the same time. Free them to restore it.',
 			'calendrier.dates.notification.conflit.rappelAvecNom' => ({required Object classe, required Object jour, required Object heure, required Object enseignant}) => 'Reminder: the session of class ${classe}, on ${jour} at ${heure} (Makkah time), still cannot be restored: ${enseignant} has another class at the same time. Free the teacher to restore it.',
 			'calendrier.dates.notification.conflit.rappelSansNom' => ({required Object classe, required Object jour, required Object heure}) => 'Reminder: the session of class ${classe}, on ${jour} at ${heure} (Makkah time), still cannot be restored: the teacher has another class at the same time. Free them to restore it.',
@@ -53497,6 +53521,8 @@ extension on TraductionsEn {
 			'whatsapp.modeles.modifier' => 'Edit',
 			'whatsapp.modeles.champs' => ({required Object liste}) => 'Fields: ${liste}',
 			'whatsapp.modeles.modifiePar' => ({required Object par, required Object le}) => 'Edited by ${par}, on ${le}.',
+			_ => null,
+		} ?? switch (path) {
 			'whatsapp.modeles.enregistrer' => 'Save',
 			'whatsapp.modeles.enregistre' => 'The template is saved.',
 			'whatsapp.modeles.champTexte' => 'Text',
@@ -53504,8 +53530,6 @@ extension on TraductionsEn {
 			'whatsapp.modeles.crochets' => 'A bracket must hold two forms separated by "/".',
 			'whatsapp.modeles.noms.bienvenue' => 'Welcome',
 			'whatsapp.modeles.noms.manqueDossier' => 'Missing from the file',
-			_ => null,
-		} ?? switch (path) {
 			'whatsapp.modeles.noms.classeAttribuee' => 'Class assigned',
 			'whatsapp.modeles.noms.premierCours' => 'First class reminder',
 			'whatsapp.modeles.noms.absence' => 'Absence from a session',
@@ -54011,6 +54035,8 @@ extension on TraductionsEn {
 			'ge.codes.capacite_debutant' => ({required Object capacite}) => 'A beginners\' class has exactly ${capacite} places.',
 			'ge.codes.capacite_sous_effectif' => 'The capacity cannot be below the number of students already in the class.',
 			'ge.codes.genre_invalide' => 'This gender is not valid for this class.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.nom_deja_pris' => 'Another class already has this name: choose another one.',
 			'ge.codes.date_invalide' => 'This date is not valid: it must be in the future.',
 			'ge.codes.date_fermee' => 'The class has no lesson that day: a calendar closure applies to it.',
@@ -54018,8 +54044,6 @@ extension on TraductionsEn {
 			'ge.codes.regle_refusee' => 'A server rule refuses this action. Nothing changed.',
 			'ge.codes.classe_complete' => 'This class is full: choose another slot.',
 			'ge.codes.placement_impossible' => 'This student cannot join this class. Choose another slot.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.creneaux_invalides' => 'This slot cannot be read: it needs as many days as the request, and a time from 0 to 23.',
 			'ge.codes.creneau_identique' => 'This is the slot the family already asked for: choose another one.',
 			'ge.codes.aucun_enseignant' => 'No teacher is free for this slot: choose another one.',
@@ -54525,6 +54549,8 @@ extension on TraductionsEn {
 			'ge.eleves.filtre.classeToutes' => 'All classes',
 			'ge.eleves.filtre.paiement' => 'Payment',
 			'ge.eleves.filtre.paiementTous' => 'All payments',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.filtre.paiementRetard' => 'Late',
 			'ge.eleves.filtre.famille' => 'Family',
 			'ge.eleves.filtre.familleToutes' => 'All families',
@@ -54532,8 +54558,6 @@ extension on TraductionsEn {
 			'ge.eleves.rechercheAide' => 'Name, email or phone',
 			'ge.eleves.parFamille' => 'By family',
 			'ge.eleves.col.situation' => 'Situation',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.col.eleve' => 'Student',
 			'ge.eleves.col.famille' => 'Family',
 			'ge.eleves.col.classe' => 'Class',
@@ -55039,6 +55063,8 @@ extension on TraductionsEn {
 			'nomsDoubles.ouiPrenomSeulDetail' => ({required Object propose, required Object nom}) => 'The first name becomes "${propose}" and the family name stays "${nom}".',
 			'nomsDoubles.nonPrenomCompletSoi' => 'No, that is my full first name',
 			'nomsDoubles.nonPrenomCompletEnfant' => 'No, that is their full first name',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.reponseManquante' => 'Choose an answer to continue.',
 			'nomsDoubles.questionNom' => ({required Object prenom}) => 'What is ${prenom}\'s family name?',
 			'nomsDoubles.memeNom' => ({required Object nom}) => 'The same name as yours: ${nom}',
@@ -55046,8 +55072,6 @@ extension on TraductionsEn {
 			'nomsDoubles.autreNom' => 'A different name',
 			'nomsDoubles.autreNomDetail' => 'For a relative who does not have your family name.',
 			'nomsDoubles.champNom' => ({required Object prenom}) => '${prenom}\'s family name',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.questionLien' => ({required Object prenom}) => 'Your relationship with ${prenom}',
 			'nomsDoubles.lienAide' => 'For another relative in your care, choose "Other" and specify the relationship. It appears in the family\'s file.',
 			'nomsDoubles.lienParent' => 'Parent',
@@ -55553,6 +55577,8 @@ extension on TraductionsEn {
 			'avantSalle.tu.intro' => 'You can already test your camera and microphone. Nothing is shared: no one sees or hears you.',
 			'avantSalle.tu.essaiTitre' => 'Your camera and microphone',
 			'avantSalle.tu.microTitre' => 'Your microphone level',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.tu.essaiRien' => 'The test stays on this device. Your browser may ask for access to the camera and microphone: accept.',
 			'avantSalle.tu.essaiRefus' => 'Your browser refuses access to the camera or microphone. Allow it in the site settings (the icon to the left of the address), then try again.',
 			'avantSalle.tu.essaiAucunMicro' => 'No microphone opens on this device. Plug in headphones with a microphone, or try another device, then try again.',
@@ -55560,8 +55586,6 @@ extension on TraductionsEn {
 			'avantSalle.tu.cameraRefusee' => 'Your browser refuses access to the camera. Allow it in the site settings (the icon to the left of the address), then try again. The microphone works.',
 			'avantSalle.tu.microParlez' => 'Speak: the bar moves if your microphone hears you.',
 			'avantSalle.tu.horsLigne' => 'You are offline. The room cannot open on this device until the connection is back.',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'You can test your camera and microphone. The room opens 5 minutes before; the session starts in ${duree}.',
 			'avantSalle.tu.heureInconnue' => 'The server time cannot be read right now. You can ask to enter: the room lets you in if it is open.',
 			'avantSalle.tu.conseils.calme' => 'Sit in a quiet place, away from the television and household noise.',

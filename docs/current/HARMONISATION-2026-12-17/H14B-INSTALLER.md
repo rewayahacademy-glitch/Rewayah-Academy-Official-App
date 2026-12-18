@@ -37,7 +37,8 @@ Rewayah à l'écran d'accueil.
 | Refusée | Écho d'échec (« reprendre par le menu ») ; l'annonce est consommée, la page montre le menu du navigateur | idem |
 | iPhone, Safari | Quatre gestes illustrés par l'icône telle qu'on la voit (Partager, Sur l'écran d'accueil, Ajouter, ouvrir et se connecter) ; une phrase pour une page ouverte dans une autre application | `_EtapesSafari` |
 | iPhone, ailleurs | « Copier le lien de cette page » (écho « Lien copié »), puis Safari ; raccourci « Ouvrir dans Safari » | `_OuvrirDansSafari` |
-| Autre navigateur | Téléphone : le menu (trois points), « Installer l'application » ou « Ajouter à l'écran d'accueil » ; dans une application, ouvrir dans Chrome. Ordinateur : rien de nécessaire, et le lien à ouvrir sur le téléphone | `_MenuDuNavigateur` |
+| Autre navigateur | Téléphone : le menu (trois points), « Installer l'application » ou « Ajouter à l'écran d'accueil » ; dans une application, ouvrir dans Chrome | `_MenuDuNavigateur` |
+| Ordinateur (H14, pilote, 18/12 : « un code QR du lien d'installation, au-dessus du lien en texte, qui reste ») | Dans tous les états lus : le téléphone d'abord, « Visez ce code avec l'appareil photo de votre téléphone. », le QR code du lien (noir sur blanc dans les deux thèmes, 200 points, marge de quatre modules, lu au lecteur d'écran par sa phrase), puis « Ou ouvrez ce lien sur votre téléphone : » et le lien en texte, sélectionnable. Sur iPhone, l'appareil photo ouvre le lien dans Safari, le seul navigateur qui l'installe. Ensuite l'ordinateur : Chrome, Edge : « Installer sur cet ordinateur », seul bouton plein, en bas ; autre navigateur : rien de nécessaire ; application de l'ordinateur : « installée sur cet ordinateur » (jamais « ce téléphone » ni « écran d'accueil ») | `_SurOrdinateur`, `_VersLeTelephone`, `_QrInstallation` |
 | Dans l'application installée | « Vous êtes dans l'application » ; sans connexion : « Se connecter » ; connecté : la phrase de l'appareil et « Recevoir les notifications sur cet appareil » (même geste que la feuille des notifications), puis « Aller à mon espace » | `_DejaInstallee`, `_EtapeNotifications` |
 | Compte sans notifications | (enfant, compte en attente tant que H14 n'est pas installé) : seulement « Aller à mon espace » | idem |
 
@@ -60,4 +61,5 @@ Rewayah à l'écran d'accueil.
    gestes, ouvrir Rewayah depuis l'icône, se connecter, toucher « Recevoir les notifications ».
 2. Sur son iPhone, depuis Gmail ou WhatsApp : la page demande d'ouvrir le lien dans Safari.
 3. Sur un Android (Chrome) : « Installer l'application », puis l'icône sur l'écran d'accueil.
-4. Sur l'ordinateur : la page dit que rien n'est nécessaire et donne le lien du téléphone.
+4. Sur l'ordinateur : la page montre un code carré ; le viser avec l'appareil photo de l'iPhone ouvre la page dans
+   Safari, avec les quatre gestes. Le lien reste écrit dessous.

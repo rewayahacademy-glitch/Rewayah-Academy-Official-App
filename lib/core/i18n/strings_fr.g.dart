@@ -4546,6 +4546,22 @@ class Traductions$installer$fr {
 	/// fr: 'Installer l'application sur cette tablette'
 	String get lienTablette => 'Installer l\'application sur cette tablette';
 
+	/// fr: 'Installer l'application sur votre téléphone'
+	String get lienOrdinateur => 'Installer l\'application sur votre téléphone';
+
+	/// fr: 'Sur cet ordinateur aussi, votre navigateur peut installer Rewayah dans sa propre fenêtre, en un geste.'
+	String get proposableOrdinateur => 'Sur cet ordinateur aussi, votre navigateur peut installer Rewayah dans sa propre fenêtre, en un geste.';
+
+	/// fr: 'Installer sur cet ordinateur'
+	String get installerOrdinateur => 'Installer sur cet ordinateur';
+
+	/// fr: 'C'est fait : Rewayah est installée sur cet ordinateur. Ouvrez-la depuis son icône.'
+	String get installeeOrdinateur => 'C\'est fait : Rewayah est installée sur cet ordinateur. Ouvrez-la depuis son icône.';
+
+	/// fr: 'Rewayah est installée sur cet ordinateur : vous êtes dans l'application.'
+	String get ouverteOrdinateur => 'Rewayah est installée sur cet ordinateur : vous êtes dans l\'application.';
+
+	late final Traductions$installer$qr$fr qr = Traductions$installer$qr$fr.internal(_root);
 	late final Traductions$installer$ios$fr ios = Traductions$installer$ios$fr.internal(_root);
 	late final Traductions$installer$iosAutre$fr iosAutre = Traductions$installer$iosAutre$fr.internal(_root);
 	late final Traductions$installer$menu$fr menu = Traductions$installer$menu$fr.internal(_root);
@@ -29745,6 +29761,21 @@ class Traductions$push1$ligne$fr {
 	String get bloqueesLegende => 'Bloquées par le navigateur de cet appareil.';
 }
 
+// Path: installer.qr
+class Traductions$installer$qr$fr {
+	Traductions$installer$qr$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Visez ce code avec l'appareil photo de votre téléphone.'
+	String get phrase => 'Visez ce code avec l\'appareil photo de votre téléphone.';
+
+	/// fr: 'QR code de la page d'installation. Le même lien est écrit en dessous.'
+	String get libelle => 'QR code de la page d\'installation. Le même lien est écrit en dessous.';
+}
+
 // Path: installer.ios
 class Traductions$installer$ios$fr {
 	Traductions$installer$ios$fr.internal(this._root);
@@ -29858,8 +29889,8 @@ class Traductions$installer$menu$fr {
 	/// fr: 'Sur ordinateur, rien n'est nécessaire : les notifications arrivent aussi dans le navigateur. Pour avoir Rewayah dans sa propre fenêtre, le menu du navigateur propose « Installer » (Chrome, Edge) ou « Ajouter au Dock » (Safari).'
 	String get ordinateur => 'Sur ordinateur, rien n\'est nécessaire : les notifications arrivent aussi dans le navigateur. Pour avoir Rewayah dans sa propre fenêtre, le menu du navigateur propose « Installer » (Chrome, Edge) ou « Ajouter au Dock » (Safari).';
 
-	/// fr: 'Pour l'installer sur votre téléphone, ouvrez ce lien sur lui :'
-	String get telephone => 'Pour l\'installer sur votre téléphone, ouvrez ce lien sur lui :';
+	/// fr: 'Ou ouvrez ce lien sur votre téléphone :'
+	String get telephone => 'Ou ouvrez ce lien sur votre téléphone :';
 }
 
 // Path: installer.notifications
@@ -89467,6 +89498,13 @@ extension on Traductions {
 			'installer.ouverte' => 'Rewayah est installée sur ce téléphone : vous êtes dans l\'application.',
 			'installer.lien' => 'Installer l\'application sur ce téléphone',
 			'installer.lienTablette' => 'Installer l\'application sur cette tablette',
+			'installer.lienOrdinateur' => 'Installer l\'application sur votre téléphone',
+			'installer.proposableOrdinateur' => 'Sur cet ordinateur aussi, votre navigateur peut installer Rewayah dans sa propre fenêtre, en un geste.',
+			'installer.installerOrdinateur' => 'Installer sur cet ordinateur',
+			'installer.installeeOrdinateur' => 'C\'est fait : Rewayah est installée sur cet ordinateur. Ouvrez-la depuis son icône.',
+			'installer.ouverteOrdinateur' => 'Rewayah est installée sur cet ordinateur : vous êtes dans l\'application.',
+			'installer.qr.phrase' => 'Visez ce code avec l\'appareil photo de votre téléphone.',
+			'installer.qr.libelle' => 'QR code de la page d\'installation. Le même lien est écrit en dessous.',
 			'installer.ios.phrase' => 'Sur iPhone et iPad, Rewayah s\'ajoute depuis Safari, en quatre gestes.',
 			'installer.ios.etape1' => '1. Touchez Partager',
 			'installer.ios.etape1Detail' => 'Le carré avec une flèche vers le haut, en bas de l\'écran. Sur un iPhone récent, il est dans le menu aux trois points, à côté de l\'adresse.',
@@ -89496,7 +89534,7 @@ extension on Traductions {
 			'installer.menu.etape3Detail' => 'Sur l\'écran d\'accueil, comme une application. Elle vous proposera ensuite de recevoir les notifications.',
 			'installer.menu.integre' => 'La page est ouverte dans une application (Gmail, WhatsApp, Instagram) ? Ouvrez-la d\'abord dans Chrome : menu, puis « Ouvrir dans Chrome ».',
 			'installer.menu.ordinateur' => 'Sur ordinateur, rien n\'est nécessaire : les notifications arrivent aussi dans le navigateur. Pour avoir Rewayah dans sa propre fenêtre, le menu du navigateur propose « Installer » (Chrome, Edge) ou « Ajouter au Dock » (Safari).',
-			'installer.menu.telephone' => 'Pour l\'installer sur votre téléphone, ouvrez ce lien sur lui :',
+			'installer.menu.telephone' => 'Ou ouvrez ce lien sur votre téléphone :',
 			'installer.notifications.connexion' => 'Connectez-vous dans l\'application : elle vous proposera ensuite de recevoir les alertes de vos cours.',
 			'installer.notifications.versEspace' => 'Aller à mon espace',
 			'nouveautes.badge' => 'Nouveau',
@@ -89820,6 +89858,8 @@ extension on Traductions {
 			'calendrier.dates.feuille.champAu' => 'Dernier jour',
 			'calendrier.dates.feuille.aideDates' => 'Les dates sont celles du calendrier grégorien, saisies chaque année : l\'application ne calcule pas le calendrier lunaire.',
 			'calendrier.dates.feuille.enregistrer' => 'Enregistrer',
+			_ => null,
+		} ?? switch (path) {
 			'calendrier.dates.feuille.aucuneClasse' => 'Aucune classe à choisir pour le moment.',
 			'calendrier.dates.publication.titre' => 'Publier la fermeture',
 			'calendrier.dates.publication.phrase' => 'Pendant ces jours, aucune nouvelle séance n\'est créée et la date limite de l\'étape de chaque élève concerné recule d\'autant. Les séances qui n\'ont pas encore commencé ces jours-là sont mises de côté, sans être supprimées ; une séance déjà commencée continue. Retirer la fermeture avant son début rétablit les séances de côté, si l\'enseignant n\'a pas pris un autre cours à la même heure entre-temps. Une fois commencée, la fermeture ne peut plus être retirée ni raccourcie.',
@@ -89827,8 +89867,6 @@ extension on Traductions {
 			'calendrier.dates.notification.conflit.generale' => 'Une séance n\'est plus sous une fermeture mais ne peut pas être rétablie : l\'enseignant a pris un autre cours à la même heure. Libérez-le, la séance sera rétablie la nuit suivante.',
 			'calendrier.dates.notification.conflit.avecNom' => ({required Object classe, required Object jour, required Object heure, required Object enseignant}) => 'La séance de la classe ${classe}, le ${jour} à ${heure} (heure de La Mecque), n\'est plus sous une fermeture mais ne peut pas être rétablie : ${enseignant} a un autre cours à la même heure. Libérez l\'enseignant, la séance sera rétablie la nuit suivante.',
 			'calendrier.dates.notification.conflit.sansNom' => ({required Object classe, required Object jour, required Object heure}) => 'La séance de la classe ${classe}, le ${jour} à ${heure} (heure de La Mecque), n\'est plus sous une fermeture mais ne peut pas être rétablie : l\'enseignant a un autre cours à la même heure. Libérez-le, la séance sera rétablie la nuit suivante.',
-			_ => null,
-		} ?? switch (path) {
 			'calendrier.dates.notification.conflit.rappelGenerale' => 'Rappel : une séance qui n\'est plus sous une fermeture ne peut toujours pas être rétablie : l\'enseignant a un autre cours à la même heure. Libérez-le pour la rétablir.',
 			'calendrier.dates.notification.conflit.rappelAvecNom' => ({required Object classe, required Object jour, required Object heure, required Object enseignant}) => 'Rappel : la séance de la classe ${classe}, le ${jour} à ${heure} (heure de La Mecque), ne peut toujours pas être rétablie : ${enseignant} a un autre cours à la même heure. Libérez l\'enseignant pour la rétablir.',
 			'calendrier.dates.notification.conflit.rappelSansNom' => ({required Object classe, required Object jour, required Object heure}) => 'Rappel : la séance de la classe ${classe}, le ${jour} à ${heure} (heure de La Mecque), ne peut toujours pas être rétablie : l\'enseignant a un autre cours à la même heure. Libérez-le pour la rétablir.',
@@ -90334,6 +90372,8 @@ extension on Traductions {
 			'whatsapp.modeles.modifier' => 'Modifier',
 			'whatsapp.modeles.champs' => ({required Object liste}) => 'Champs : ${liste}',
 			'whatsapp.modeles.modifiePar' => ({required Object par, required Object le}) => 'Modifié par ${par}, le ${le}.',
+			_ => null,
+		} ?? switch (path) {
 			'whatsapp.modeles.enregistrer' => 'Enregistrer',
 			'whatsapp.modeles.enregistre' => 'Le modèle est enregistré.',
 			'whatsapp.modeles.champTexte' => 'Texte',
@@ -90341,8 +90381,6 @@ extension on Traductions {
 			'whatsapp.modeles.crochets' => 'Un crochet doit contenir deux formes séparées par « / ».',
 			'whatsapp.modeles.noms.bienvenue' => 'Bienvenue',
 			'whatsapp.modeles.noms.manqueDossier' => 'Il manque au dossier',
-			_ => null,
-		} ?? switch (path) {
 			'whatsapp.modeles.noms.classeAttribuee' => 'Classe attribuée',
 			'whatsapp.modeles.noms.premierCours' => 'Rappel du premier cours',
 			'whatsapp.modeles.noms.absence' => 'Absence à une séance',
@@ -90848,6 +90886,8 @@ extension on Traductions {
 			'ge.codes.capacite_debutant' => ({required Object capacite}) => 'Une classe de débutants a exactement ${capacite} places.',
 			'ge.codes.capacite_sous_effectif' => 'La capacité ne peut pas être sous le nombre d\'élèves déjà dans la classe.',
 			'ge.codes.genre_invalide' => 'Ce genre n\'est pas valide pour cette classe.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.nom_deja_pris' => 'Une autre classe porte déjà ce nom : choisissez-en un autre.',
 			'ge.codes.date_invalide' => 'Cette date n\'est pas valide : elle doit être à venir.',
 			'ge.codes.date_fermee' => 'La classe ne fait pas cours ce jour-là : une fermeture du calendrier la vise.',
@@ -90855,8 +90895,6 @@ extension on Traductions {
 			'ge.codes.regle_refusee' => 'Une règle du serveur refuse ce geste. Rien n\'a changé.',
 			'ge.codes.classe_complete' => 'Cette classe est complète : choisissez un autre créneau.',
 			'ge.codes.placement_impossible' => 'Cet élève ne peut pas entrer dans cette classe. Choisissez un autre créneau.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.creneaux_invalides' => 'Ce créneau ne se lit pas : il faut autant de jours que dans la demande, et une heure de 0 à 23.',
 			'ge.codes.creneau_identique' => 'C\'est le créneau que la famille a déjà demandé : choisissez-en un autre.',
 			'ge.codes.aucun_enseignant' => 'Aucun enseignant n\'est libre sur ce créneau : choisissez-en un autre.',
@@ -91362,6 +91400,8 @@ extension on Traductions {
 			'ge.eleves.filtre.classeToutes' => 'Toutes les classes',
 			'ge.eleves.filtre.paiement' => 'Paiement',
 			'ge.eleves.filtre.paiementTous' => 'Tous les paiements',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.filtre.paiementRetard' => 'En retard',
 			'ge.eleves.filtre.famille' => 'Famille',
 			'ge.eleves.filtre.familleToutes' => 'Toutes les familles',
@@ -91369,8 +91409,6 @@ extension on Traductions {
 			'ge.eleves.rechercheAide' => 'Nom, e-mail ou téléphone',
 			'ge.eleves.parFamille' => 'Par famille',
 			'ge.eleves.col.situation' => 'Situation',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.col.eleve' => 'Élève',
 			'ge.eleves.col.famille' => 'Famille',
 			'ge.eleves.col.classe' => 'Classe',
@@ -91876,6 +91914,8 @@ extension on Traductions {
 			'nomsDoubles.ouiPrenomSeulDetail' => ({required Object propose, required Object nom}) => 'Le prénom devient « ${propose} » et le nom reste « ${nom} ».',
 			'nomsDoubles.nonPrenomCompletSoi' => 'Non, c\'est mon prénom complet',
 			'nomsDoubles.nonPrenomCompletEnfant' => 'Non, c\'est son prénom complet',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.reponseManquante' => 'Choisissez une réponse pour continuer.',
 			'nomsDoubles.questionNom' => ({required Object prenom}) => 'Quel nom de famille pour ${prenom} ?',
 			'nomsDoubles.memeNom' => ({required Object nom}) => 'Le même nom que vous : ${nom}',
@@ -91883,8 +91923,6 @@ extension on Traductions {
 			'nomsDoubles.autreNom' => 'Un autre nom',
 			'nomsDoubles.autreNomDetail' => 'Pour un proche qui ne porte pas votre nom de famille.',
 			'nomsDoubles.champNom' => ({required Object prenom}) => 'Nom de famille pour ${prenom}',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.questionLien' => ({required Object prenom}) => 'Votre lien avec ${prenom}',
 			'nomsDoubles.lienAide' => 'Pour un autre proche dont vous avez la charge, choisissez « Autre » et précisez le lien. Il apparaît dans le dossier de la famille.',
 			'nomsDoubles.lienParent' => 'Parent',
@@ -92390,6 +92428,8 @@ extension on Traductions {
 			'avantSalle.tu.intro' => 'Tu peux déjà essayer ta caméra et ton micro. Rien n\'est partagé : personne ne te voit ni ne t\'entend.',
 			'avantSalle.tu.essaiTitre' => 'Ta caméra et ton micro',
 			'avantSalle.tu.microTitre' => 'Niveau de ton micro',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.tu.essaiRien' => 'L\'essai reste sur cet appareil. Le navigateur peut te demander l\'accès à la caméra et au micro : accepte.',
 			'avantSalle.tu.essaiRefus' => 'Le navigateur refuse l\'accès à la caméra ou au micro. Autorise-le dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessaie.',
 			'avantSalle.tu.essaiAucunMicro' => 'Aucun micro ne s\'ouvre sur cet appareil. Branche des écouteurs avec micro, ou essaie un autre appareil, puis réessaie.',
@@ -92397,8 +92437,6 @@ extension on Traductions {
 			'avantSalle.tu.cameraRefusee' => 'Le navigateur refuse l\'accès à la caméra. Autorise-la dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessaie. Le micro fonctionne.',
 			'avantSalle.tu.microParlez' => 'Parle : la barre bouge si ton micro t\'entend.',
 			'avantSalle.tu.horsLigne' => 'Tu es hors ligne. La salle ne pourra pas s\'ouvrir sur cet appareil tant que la connexion n\'est pas revenue.',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'Tu peux essayer ta caméra et ton micro. La salle ouvre 5 minutes avant ; la séance commence dans ${duree}.',
 			'avantSalle.tu.heureInconnue' => 'L\'heure du serveur ne se lit pas pour le moment. Tu peux demander à entrer : la salle te laisse passer si elle est ouverte.',
 			'avantSalle.tu.conseils.calme' => 'Installe-toi dans un endroit calme, loin de la télévision et des bruits de la maison.',

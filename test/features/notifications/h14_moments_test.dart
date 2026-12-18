@@ -251,10 +251,14 @@ Future<ProviderContainer> _monterFenetre(
   FauxServeur serveur, {
   Size taille = const Size(390, 844),
   bool capture = false,
+  double? densite,
 }) async {
+  // La taille est logique : a la densite 2 d'une capture, l'image a deux
+  // fois plus de pixels, la mise en page reste celle de [taille].
+  final double d = densite ?? (capture ? 2 : 1);
   tester.view
-    ..physicalSize = taille
-    ..devicePixelRatio = capture ? 2 : 1;
+    ..physicalSize = taille * d
+    ..devicePixelRatio = d;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     _application(routeur, <Override>[
@@ -584,6 +588,7 @@ void main() {
       FauxServeur serveur, {
       Size taille = const Size(390, 2400),
       bool mobile = true,
+      TextDirection? direction,
     }) async {
       tester.view
         ..physicalSize = taille
@@ -593,6 +598,7 @@ void main() {
         hoteRoutant(
           depart: '/',
           avis: true,
+          direction: direction,
           surcharges: surcharges(nav, serveur, mobile: mobile),
           routes: <RouteBase>[
             GoRoute(
@@ -710,19 +716,48 @@ void main() {
     group('captures R3', skip: sautSansCapture, () {
       setUpAll(chargerPolicesDuDepot);
       setUp(masquerRubanDebug);
-      for (final (String nom, Size taille, bool mobile)
-          in <(String, Size, bool)>[
-            ('10-compte-390-telephone', const Size(390, 1400), true),
-            ('11-compte-1280-ordinateur', const Size(1280, 1100), false),
-            ('12-compte-1440-ordinateur', const Size(1440, 1100), false),
+      for (final (String nom, Size taille, bool mobile, AppLocale langue)
+          in <(String, Size, bool, AppLocale)>[
+            (
+              '10-compte-390-telephone',
+              const Size(390, 1400),
+              true,
+              AppLocale.fr,
+            ),
+            (
+              '11-compte-1280-ordinateur',
+              const Size(1280, 1100),
+              false,
+              AppLocale.fr,
+            ),
+            (
+              '12-compte-1440-ordinateur',
+              const Size(1440, 1100),
+              false,
+              AppLocale.fr,
+            ),
+            (
+              '13-compte-390-telephone-ar',
+              const Size(390, 1400),
+              true,
+              AppLocale.ar,
+            ),
+            (
+              '14-compte-1440-ordinateur-ar',
+              const Size(1440, 1100),
+              false,
+              AppLocale.ar,
+            ),
           ]) {
         testWidgets(nom, (WidgetTester tester) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
           await monter(
             tester,
             FauxNavigateur(EtatAppareilPush.inactif),
             FauxServeur(),
             taille: taille,
             mobile: mobile,
+            direction: langue == AppLocale.ar ? TextDirection.rtl : null,
           );
           await tester.ensureVisible(find.byKey(cleLigneAppareilPush));
           await stabiliser(tester);
@@ -734,24 +769,33 @@ void main() {
 
   group('captures R3 de la fenetre', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
+    const Size telephone = Size(390, 844);
     for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
       final String code = langue.languageCode;
-      for (final (String nom, FauxNavigateur Function() nav, Set<MomentPush> m)
-          in <(String, FauxNavigateur Function(), Set<MomentPush>)>[
+      for (final (
+            String nom,
+            FauxNavigateur Function() nav,
+            Set<MomentPush> m,
+            Size taille,
+          )
+          in <(String, FauxNavigateur Function(), Set<MomentPush>, Size)>[
             (
               '01-$code-390-classe-enfant',
               () => FauxNavigateur(EtatAppareilPush.inactif),
               <MomentPush>{MomentPush.classeEnfant},
+              telephone,
             ),
             (
               '02-$code-390-equipe',
               () => FauxNavigateur(EtatAppareilPush.inactif),
               <MomentPush>{MomentPush.equipe},
+              telephone,
             ),
             (
               '03-$code-390-candidature',
               () => FauxNavigateur(EtatAppareilPush.inactif),
               <MomentPush>{MomentPush.candidature},
+              telephone,
             ),
             (
               '04-$code-390-iphone-installer',
@@ -760,16 +804,33 @@ void main() {
                 nom: 'iPhone',
               ),
               <MomentPush>{MomentPush.classe},
+              telephone,
             ),
             (
               '05-$code-390-bloquee-iphone',
               () => FauxNavigateur(EtatAppareilPush.refuse, nom: 'iPhone'),
               <MomentPush>{},
+              telephone,
             ),
             (
               '06-$code-390-bloquee-navigateur',
               () => FauxNavigateur(EtatAppareilPush.refuse),
               <MomentPush>{},
+              telephone,
+            ),
+            // Sur ordinateur, la meme fenetre (H14, pilote : 390, 1280 et
+            // 1440).
+            (
+              '07-$code-1280-classe-enfant',
+              () => FauxNavigateur(EtatAppareilPush.inactif),
+              <MomentPush>{MomentPush.classeEnfant},
+              const Size(1280, 800),
+            ),
+            (
+              '08-$code-1440-equipe',
+              () => FauxNavigateur(EtatAppareilPush.inactif),
+              <MomentPush>{MomentPush.equipe},
+              const Size(1440, 900),
             ),
           ]) {
         testWidgets(nom, (WidgetTester tester) async {
@@ -780,7 +841,9 @@ void main() {
             _routeur(),
             nav(),
             FauxServeur(moments: m),
+            taille: taille,
             capture: true,
+            densite: taille.width > telephone.width ? 1 : 2,
           );
           await stabiliser(tester);
           debugPrint('PNG ${await capturer(tester, nom)}');

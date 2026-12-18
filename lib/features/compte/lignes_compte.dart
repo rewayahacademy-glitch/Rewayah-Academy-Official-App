@@ -208,15 +208,20 @@ LigneRubrique? ligneAppareilPushCompte(BuildContext context, WidgetRef ref) {
   final l = t.push1.ligne;
   // Une tablette (le cote court de l'ecran atteint le seuil de la tablette,
   // `AppGabarit`) n'est pas un telephone.
-  final String libelle = !ref.watch(installationProvider).mobile
+  final bool mobile = ref.watch(installationProvider).mobile;
+  final String libelle = !mobile
       ? l.ordinateur
       : MediaQuery.sizeOf(context).shortestSide >= AppGabarit.seuilTablette
       ? l.tablette
       : l.telephone;
+  // L'icone suit l'appareil : un ecran d'ordinateur n'est pas un telephone.
+  final AppIcon icone = mobile
+      ? AppIcons.appareil
+      : AppIcons.tabletteOuOrdinateur;
   LigneRubrique ligne(String legende, String valeur, VoidCallback geste) =>
       LigneRubrique(
         cle: cleLigneAppareilPush,
-        icone: AppIcons.appareil,
+        icone: icone,
         libelle: libelle,
         legende: legende,
         valeur: valeur,
@@ -244,7 +249,7 @@ LigneRubrique? ligneAppareilPushCompte(BuildContext context, WidgetRef ref) {
     EtatAppareilPush.inactif ||
     EtatAppareilPush.actif when cle != null => LigneRubrique(
       cle: cleLigneAppareilPush,
-      icone: AppIcons.appareil,
+      icone: icone,
       libelle: libelle,
       legende: l.inactiveLegende,
       valeur: l.activer,

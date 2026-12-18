@@ -263,8 +263,14 @@ class OngletDossier extends ConsumerWidget {
           // H14-C (directeur, 18/12/2026 : « un lien de téléchargement de
           // l'app là où c'est visible surtout pour les candidats ») : une
           // ligne discrète sous ce qu'il y a à faire, rendue seulement sur
-          // un téléphone où l'application n'est pas encore installée.
-          const LienInstallerApplication(ecartAvant: Ecart.vSm),
+          // un téléphone où l'application n'est pas encore installée ; sur
+          // ordinateur aussi, pour le candidat seulement (H14, pilote,
+          // 18/12) : « Installer l'application sur votre téléphone », qui
+          // ouvre le QR code de /installer.
+          const LienInstallerApplication(
+            ecartAvant: Ecart.vSm,
+            aussiSurOrdinateur: true,
+          ),
         ],
         if (lu.lignes.isNotEmpty) ...<Widget>[
           Ecart.vXl,
