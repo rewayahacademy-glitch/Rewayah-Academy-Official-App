@@ -31,7 +31,9 @@ Migration `supabase/migrations/20261219700000_h20_ville_pays.sql`, **non install
    Il n'écrit qu'au geste de la personne, jamais dans la migration. Le brief ne le nommait pas : décision prise selon
    la règle 8 (intérêt évident de la personne), à confirmer par le pilote.
 6. **La suite complète `flutter test` n'a pas tourné jusqu'au bout sur la machine de l'agent** ; elle est verte dans la
-   CI (six lots) à la tête `6f984ce6f7`. Un arrêt de 148 tests, non reproduit, est expliqué au §6.
+   CI (six lots) aux têtes `6f984ce6f7` et `0fd6d094ea`. **Un test s'arrête parfois sur cette machine sans être expliqué** :
+   « francais, 320 x2 : le parcours alternatif se lit », du fichier de lisibilité du questionnaire. Il passe dans la CI
+   et 9 fois sur 10 sur cette machine ; je n'ai pas prouvé s'il s'arrêtait déjà avant ce lot (§6).
 7. **Le scénario SQL n'est pas ajouté à `ci.yml`.** Il est rejoué ici sur un Postgres nu (§5).
 8. **La liste « Villes à vérifier » de la direction (Comptes) n'est pas touchée.** Elle compare le pays libre du profil
    de l'enseignant, que la ville réécrit déjà depuis le 23/11 : elle ne voit pas cet écart. H20 lit le pays déclaré
@@ -165,11 +167,15 @@ seul côté, aucune boîte au milieu de l'écran.
 - **Suites ciblées, ensemble** (`test/features/candidature`, `test/features/admin_candidature`, `test/core/lieu`,
   `test/features/ville`, `test/features/journee`, `test/features/journee_test.dart`, `test/tool/garde_fous_test.dart`) :
   1 358 réussis, 235 sautés (captures sans `CAPTURE_DIR`), aucun échec ; avant et après la fusion de H19-F.
-- **Un arrêt non expliqué, non reproduit.** Un premier passage des mêmes suites, plus tôt dans la session, s'est arrêté
-  sur 148 tests « did not complete » dans cinq fichiers de `candidature` et `admin_candidature`. Aucun test n'avait
-  échoué sur une vérification : c'est le processus de test qui s'est arrêté. Chacun des cinq fichiers, seul, passe
-  (16, 62, 44, 56 et 157 tests), et les deux passages suivants de toutes les suites ensemble passent. La cause n'est
-  pas prouvée (machine chargée, vraisemblablement).
+- **Un arrêt non expliqué, qui revient.** Trois fois, le processus de test s'est arrêté pendant le même test,
+  « francais, 320 x2 : le parcours alternatif se lit » (`test/features/candidature/candidature_lisibilite_test.dart`),
+  et les tests suivants du fichier sont marqués « did not complete » : deux fois dans un passage de plusieurs
+  dossiers ensemble (la première fois, 148 tests de cinq fichiers ; la seconde, 9 tests de ce seul fichier), une fois
+  ce fichier lancé seul. Aucune vérification n'a échoué : c'est le processus qui s'arrête, après plusieurs minutes,
+  sur une machine partagée très chargée (charge de 8 à 10 sur 4 cœurs). Le même fichier, seul, passe 9 fois sur 10
+  (16 tests, 35 à 45 s) ; ce test seul passe en 6 s ; les deux passages de toutes les suites ensemble passent
+  (1 358 réussis) ; la CI le passe à chaque tête. Ce lot ne touche à ce parcours que par l'ordre des questions (le
+  pays avant la ville, même nombre d'écrans). **Non prouvé** : si l'arrêt existait déjà sur `main`, et sa cause.
 
 ## 7. Captures, PR, fichiers
 
