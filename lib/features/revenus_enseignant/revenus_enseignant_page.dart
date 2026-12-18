@@ -991,6 +991,21 @@ class _SectionSeance extends StatelessWidget {
             key: ValueKey<String>('revenus-motif-seance-${seance.seanceId}'),
             style: attenue,
           ),
+        ] else if (seance.montant != null &&
+            !aUnMontant &&
+            seance.eleves.every(
+              (RevenusEleveSeance e) => e.presence == PresenceRevenus.absente,
+            )) ...<Widget>[
+          // H1-SUITE : un montant ecrit a zero, aucun eleve present : la
+          // raison est dite, au lieu d'un « aucun montant » sans raison.
+          Ecart.vXs,
+          Text(
+            r.aucunElevePresent,
+            key: ValueKey<String>(
+              'revenus-aucun-eleve-present-${seance.seanceId}',
+            ),
+            style: attenue,
+          ),
         ] else if (!aUnMontant) ...<Widget>[
           Ecart.vXs,
           Text(

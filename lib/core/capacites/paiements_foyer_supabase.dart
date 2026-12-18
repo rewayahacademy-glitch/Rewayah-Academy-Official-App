@@ -137,6 +137,8 @@ class PaiementsFoyerSupabase implements PortPaiementsFoyer {
       },
       date: instantJson(p['date'], 'date'),
       justificatifDisponible: booleenJson(p, 'justificatifDisponible'),
+      // H1-SUITE R2 : seulement sur un paiement rembourse.
+      remboursement: remboursementJson(p['remboursement']),
     );
   }
 }
