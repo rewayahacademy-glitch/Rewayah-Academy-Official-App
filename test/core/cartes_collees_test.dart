@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_admin.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/theme/app_palette.dart';
@@ -338,6 +339,22 @@ void main() {
         surcharges: <Override>[
           serviceAdminProvider.overrideWithValue(admin),
           serviceValidationProvider.overrideWithValue(validation),
+          // H10 (18/12/2026) : la case « Élèves à placer » porte le nombre
+          // de la vue « À placer » de la page Élèves ; sans ces compteurs,
+          // elle ne s'affiche pas.
+          compteursGestionProvider.overrideWith(
+            (_) async => const CompteursGestion(
+              situations: SituationsEleves(
+                aPlacer: 2,
+                demandes: 0,
+                bloques: 0,
+                enClasse: 5,
+                enPause: 0,
+                partis: 0,
+                tous: 7,
+              ),
+            ),
+          ),
         ],
         // VIVANT (20/11/2026) : les cases du bento sont comptees
         // (`CaseVivante`). Sans lecture du recrutement, la page montre huit

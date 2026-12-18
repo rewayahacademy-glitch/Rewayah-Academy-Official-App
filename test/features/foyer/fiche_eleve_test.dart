@@ -22,6 +22,7 @@ import 'package:rewayah_academy/core/appairage/service_avatar.dart';
 import 'package:rewayah_academy/core/capacites/port_accents_profils.dart';
 import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
@@ -1029,9 +1030,8 @@ void main() {
       );
     });
 
-    testWidgets('echec d ecriture : l interrupteur garde la valeur lue', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('echec d ecriture : l interrupteur revient, l avis en haut '
+        'dit la cause (H11-SUITE)', (WidgetTester tester) async {
       final _AppairagePilote appairage = _foyerA()
         ..erreurAJeter = Exception('refus');
       await _monter(
@@ -1040,12 +1040,55 @@ void main() {
         depart: Routes.ficheEleveSousPage(a1, 'camera'),
       );
       await _toucher(tester, find.byKey(CameraElevePage.interrupteurKey));
-      expect(find.text(t.ficheEleve.camera.echec), findsOneWidget);
+      expect(
+        _conteneur(tester).read(avisEphemereProvider),
+        t.commun.changementNonConfirme.autre,
+      );
+      // Plus aucune phrase posee dans le contenu (regle 4).
+      expect(find.text(t.ficheEleve.camera.echec), findsNothing);
       expect(
         tester
             .widget<Switch>(find.byKey(CameraElevePage.interrupteurKey))
             .value,
         isFalse,
+      );
+      expect(
+        find.text(t.ficheEleve.camera.interdite(prenom: 'Élève A1')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('H11-SUITE : l interrupteur et sa legende changent avant la '
+        'reponse du serveur', (WidgetTester tester) async {
+      final _AppairagePilote appairage = _foyerA();
+      final Completer<void> reponse = Completer<void>();
+      appairage.attenteEcriture = reponse;
+      await _monter(
+        tester,
+        appairage: appairage,
+        depart: Routes.ficheEleveSousPage(a1, 'camera'),
+      );
+      await tester.tap(find.byKey(CameraElevePage.interrupteurKey));
+      await tester.pump();
+      // Le serveur n'a pas encore repondu : tout est deja pose.
+      expect(
+        tester
+            .widget<Switch>(find.byKey(CameraElevePage.interrupteurKey))
+            .value,
+        isTrue,
+      );
+      expect(
+        find.text(t.ficheEleve.camera.autorisee(prenom: 'Élève A1')),
+        findsOneWidget,
+      );
+      reponse.complete();
+      await stabiliser(tester);
+      expect(appairage.reglagesEcrits.single.camera, CameraPolicy.allowed);
+      expect(
+        tester
+            .widget<Switch>(find.byKey(CameraElevePage.interrupteurKey))
+            .value,
+        isTrue,
       );
     });
   });

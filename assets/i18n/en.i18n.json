@@ -37,6 +37,13 @@
     "erreurElement": "This item could not be displayed. Try again in a moment.",
     "reessayer": "Try again",
     "chargement": "Loading",
+    "changementNonConfirme": {
+      "reseau": "Change not confirmed: this device's connection is down or too slow. It is back as it was; try again when the connection returns.",
+      "indisponible": "Change not confirmed: Rewayah cannot process it right now. It is back as it was; try again in a few minutes.",
+      "session": "Change not saved: your session has expired. Sign back in, then make the change again.",
+      "refuse": "Rewayah refuses this change for this account: it is back as it was, and trying again would give the same result. Write to the academy if you think this is a mistake.",
+      "autre": "Change not confirmed, for a reason the app cannot name. It is back as it was; try again, and if it happens again, write to the academy."
+    },
     "reussite": "Done.",
     "demonstration": {
       "repere": "Demo",
@@ -2716,6 +2723,7 @@
       "hanafi": "Double shadow (Hanafi school)"
     },
     "aValider": "Default value in force, to be approved by the director and his partners.",
+    "enregistrement": "Saving the choice",
     "enseignant": {
       "titre": "My prayer times",
       "intro": "The times of the day, calculated by Rewayah for your location. You can adjust each prayer by 30 minutes at most.",
@@ -5935,46 +5943,23 @@
     "tableau": {
       "eleves": {
         "titre": "Students: to do today",
-        "aPlacer": "To place: {n}",
-        "demandes": "Schedule requests waiting: {n}",
         "bloques": "Access cut off for payment: {n}",
         "rien": "Nothing to do today for students.",
         "echec": "The student numbers could not be read.",
         "effectif": "{tous} students: {enClasse} in a class, {enPause} on a break."
       },
       "vivant": {
-        "verifierPieces": {
-          "one": "Check the document",
-          "other": "Check the {n} documents"
-        },
-        "repondreMessages": {
-          "one": "Answer the message",
-          "other": "Answer the {n} messages"
-        },
         "activiteTitre": "What changed",
         "semaineCreneaux": "Interview slots over the next seven days",
         "bonjour": "Good morning.",
         "bonApresMidi": "Good afternoon.",
         "bonsoir": "Good evening.",
-        "praxisCreneaux": {
-          "one": "{n} applicant is waiting for an interview and no slot is open.",
-          "other": "{n} applicants are waiting for an interview and no slot is open."
-        },
-        "praxisPieces": {
-          "one": "{n} ID document is waiting for your validation.",
-          "other": "{n} ID documents are waiting for your validation."
-        },
-        "praxisDossiers": {
-          "one": "{n} identity file is waiting for your validation.",
-          "other": "{n} identity files are waiting for your validation."
-        },
-        "praxisDemandes": {
-          "one": "{n} request is waiting for your answer.",
-          "other": "{n} requests are waiting for your answer."
-        },
-        "praxisMessages": {
-          "one": "{n} conversation is waiting to be read.",
-          "other": "{n} conversations are waiting to be read."
+        "praxisCommencer": {
+          "creneaux": "Start by opening interview slots.",
+          "pieces": "Start with the ID documents to validate.",
+          "dossiers": "Start with the files to validate.",
+          "demandes": "Start with the requests to decide.",
+          "messages": "Start with the unread conversations."
         },
         "ouvrirCreneaux": "Open slots",
         "parcoursTitre": "The applicants' journey",
@@ -5996,7 +5981,7 @@
       "dossiers": "Files to validate",
       "dossiersDetail": "Open the queue, oldest first.",
       "demandesDetail": "Families and teachers are waiting for an answer.",
-      "foyers": "Students without a teacher",
+      "foyers": "Students to place",
       "rapports": "Missing handover notebooks",
       "incidents": "Incidents (24 h)",
       "comptes": "Expired access",
@@ -6025,16 +6010,12 @@
         "erreur": "The recent activity could not be read: the request may not have reached Rewayah. Try again in a moment; the counters stay accurate.",
         "ligne": "{qui} · {quand}"
       },
-      "outilsRegroupements": "Classes to open",
-      "outilsRegroupementsDetail": "Family requests grouped when they look alike, and the creation of their class.",
       "outilsOffres": "Showcase offers",
       "outilsOffresDetail": "Create, publish and withdraw the slots families see in the showcase.",
       "attenteJours(param=jours)": {
         "one": "Waiting for {jours} day",
         "other": "Waiting for {jours} days"
       },
-      "outilsPilotage": "Schedule steering",
-      "outilsPilotageDetail": "By timetable: classes, how full they are, pending requests and teachers free or missing.",
       "outilsPlanning": "Week planning",
       "outilsPlanningDetail": "The week's sessions, day by day, with their class and their teacher."
     },
@@ -7889,6 +7870,7 @@
         "colonneReponse": "Your answer",
         "statutOuverte": "Unanswered",
         "statutRepondue": "Answered",
+        "statutEnvoi": "Sending the reply to Praxis",
         "statutTransmise": "Passed on to the person",
         "actions": "Question actions",
         "actionRepondre": "Answer Praxis",
@@ -21991,6 +21973,8 @@
         "other": "{n} d"
       },
       "priseParLe": "{nom}, on {date}",
+      "priseEnvoi": "Taking it on: waiting for the server",
+      "placementEnvoi": "Placing in the class: waiting for the server",
       "aucunCreneau": "No slot chosen",
       "attenteDepassee": "Waiting for more than {heures} hours",
       "reponseAcceptee": "The family accepted the proposed slot.",

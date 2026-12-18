@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/fluidite/action_anticipee.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/push/port_push.dart';
 import '../../core/push/reglages_push.dart';
@@ -70,7 +71,8 @@ class GestePush {
   final int essai;
 }
 
-/// Les trois gestes : activer (apres le toucher), retirer, regler.
+/// Les gestes de l'appareil : activer (apres le toucher), retirer. Les
+/// categories se reglent par `BasculeAnticipee` (H11-SUITE).
 class GestesPush extends Notifier<GestePush> {
   @override
   GestePush build() => const GestePush();
@@ -125,20 +127,6 @@ class GestesPush extends Notifier<GestePush> {
       message = t.push1.reglages.changementNonConfirme;
     }
     _fin(message, nature: nature);
-  }
-
-  /// Coupe ou garde une categorie.
-  Future<void> regler(CategoriePush c, {required bool actif}) async {
-    final PortPush? port = ref.read(portPushProvider);
-    if (port == null || state.enCours) return;
-    state = GestePush(enCours: true, essai: state.essai);
-    String? message;
-    try {
-      await port.reglerCategorie(c, actif: actif);
-    } on Object {
-      message = t.push1.reglages.changementNonConfirme;
-    }
-    _fin(message);
   }
 }
 
@@ -206,6 +194,11 @@ class ReglagesPushVue extends ConsumerWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final reglages = t.push1.reglages;
     final GestePush geste = ref.watch(gestesPushProvider);
+    final PortPush? port = ref.watch(portPushProvider);
+    final ProviderContainer conteneur = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -229,16 +222,25 @@ class ReglagesPushVue extends ConsumerWidget {
                 LigneRubrique(
                   libelle: _libelle(c),
                   legende: _legende(c),
-                  controle: Switch.adaptive(
-                    key: cleCategorie(c),
-                    value: e.serveur.categories[c] ?? true,
-                    onChanged: geste.enCours
-                        ? null
-                        : (bool v) => unawaited(
-                            ref
-                                .read(gestesPushProvider.notifier)
-                                .regler(c, actif: v),
-                          ),
+                  // H11-SUITE : la bascule se pose au toucher ; si le
+                  // serveur ne confirme pas, elle revient et l'avis en haut
+                  // dit la cause.
+                  controle: BasculeAnticipee(
+                    valeur: e.serveur.categories[c] ?? true,
+                    actif: !geste.enCours && port != null,
+                    ecrire: (bool v) => port!.reglerCategorie(c, actif: v),
+                    siConfirme: () =>
+                        conteneur.invalidate(reglagesPushProvider),
+                    construire:
+                        (
+                          BuildContext _,
+                          bool affichee,
+                          ValueChanged<bool>? basculer,
+                        ) => Switch.adaptive(
+                          key: cleCategorie(c),
+                          value: affichee,
+                          onChanged: basculer,
+                        ),
                   ),
                 ),
           ],

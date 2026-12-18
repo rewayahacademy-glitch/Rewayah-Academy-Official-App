@@ -255,7 +255,12 @@ class _FeuilleLieuEtat extends ConsumerState<FeuilleLieuPriere> {
   bool _vendredi = false;
   bool _initialise = false;
   bool _avance = false;
-  bool _envoi = false;
+
+  /// Le geste dont l'ecriture attend le serveur (H11-SUITE) : son bouton ou
+  /// son lien montre l'anneau ; les champs sont en lecture seule.
+  _GestePriere? _geste;
+
+  bool get _envoi => _geste != null;
   String? _erreur;
 
   @override
@@ -350,9 +355,13 @@ class _FeuilleLieuEtat extends ConsumerState<FeuilleLieuPriere> {
   }
 
   /// Lance une ecriture : l'erreur se dit en mots, la feuille se referme au succes.
-  Future<void> _ecrire(Future<void> Function() action) async {
+  Future<void> _ecrire(
+    _GestePriere geste,
+    Future<void> Function() action,
+  ) async {
+    if (_envoi) return;
     setState(() {
-      _envoi = true;
+      _geste = geste;
       _erreur = null;
     });
     try {
@@ -366,7 +375,7 @@ class _FeuilleLieuEtat extends ConsumerState<FeuilleLieuPriere> {
         );
       }
     } finally {
-      if (mounted) setState(() => _envoi = false);
+      if (mounted) setState(() => _geste = null);
     }
   }
 
@@ -377,6 +386,7 @@ class _FeuilleLieuEtat extends ConsumerState<FeuilleLieuPriere> {
       return;
     }
     await _ecrire(
+      _GestePriere.corriger,
       () => ref
           .read(servicePriereProvider)
           .corriger(
@@ -396,10 +406,14 @@ class _FeuilleLieuEtat extends ConsumerState<FeuilleLieuPriere> {
       setState(() => _erreur = t.priere.direction.feuille.invalide);
       return;
     }
-    await _ecrire(() => ref.read(servicePriereProvider).definirLieu(d));
+    await _ecrire(
+      _GestePriere.poser,
+      () => ref.read(servicePriereProvider).definirLieu(d),
+    );
   }
 
   Future<void> _retirer() => _ecrire(
+    _GestePriere.retirer,
     () => ref
         .read(servicePriereProvider)
         .retirerLieu(widget.enseignant.enseignantId),
@@ -470,7 +484,8 @@ class _FeuilleLieuEtat extends ConsumerState<FeuilleLieuPriere> {
         Ecart.vMd,
         LienFleche(
           libelle: f.poserLieu,
-          onPress: _envoi ? null : () => unawaited(_poser()),
+          enCours: _geste == _GestePriere.poser,
+          onPress: () => unawaited(_poser()),
         ),
       ],
     );
@@ -578,16 +593,29 @@ class _FeuilleLieuEtat extends ConsumerState<FeuilleLieuPriere> {
           Ecart.vLg,
           ActionPrincipale(
             libelle: f.enregistrer,
-            enCours: _envoi,
+            enCours: _geste == _GestePriere.corriger,
             onPress: _corriger,
           ),
           Ecart.vMd,
           LienFleche(
             libelle: f.retirer,
-            onPress: _envoi ? null : () => unawaited(_retirer()),
+            enCours: _geste == _GestePriere.retirer,
+            onPress: () => unawaited(_retirer()),
           ),
         ],
       ],
     );
   }
+}
+
+/// Les ecritures de la feuille du lieu (H11-SUITE) : une seule a la fois.
+enum _GestePriere {
+  /// « Poser le lieu ».
+  poser,
+
+  /// « Enregistrer » (corriger le lieu pose).
+  corriger,
+
+  /// « Retirer le lieu ».
+  retirer,
 }
