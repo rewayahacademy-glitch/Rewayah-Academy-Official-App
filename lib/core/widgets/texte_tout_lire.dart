@@ -8,7 +8,12 @@
 //   replie. Le lien n'apparait que si le texte depasse vraiment (mesure au
 //   texte agrandi compris), jamais par principe ;
 // - le resume (H4-BIS, 18/12/2026) : un resume ecrit pour etre lu seul, puis
-//   « Lire la suite », qui deplie la suite sur place.
+//   « Lire la suite », qui deplie la suite sur place ;
+// - la portion (H24, 18/12/2026 ; CLAUDE.md, regle 7 : « quelques lignes,
+//   puis Lire la suite qui ouvre le texte entier ») : un texte d'un seul
+//   tenant (la bio d'un enseignant sur sa fiche) montre ses quatre premieres
+//   lignes, puis « Lire la suite » l'ouvre en entier sur place, « Reduire »
+//   le replie. Comme l'apercu, le lien n'apparait que si le texte depasse.
 //
 // Rien n'est lu au serveur : le texte est deja la. Ne devoile rien d'un clic
 // sur la page ailleurs (« regarder n'ecrit jamais »). Ne recompose ni bouton
@@ -54,18 +59,14 @@ class Depliant extends StatelessWidget {
         );
 }
 
-/// Un texte long, replie : en apercu (« Tout lire ») ou en resume (« Lire la
-/// suite »).
+/// Un texte long, replie : en apercu (« Tout lire »), en resume ou en portion
+/// (« Lire la suite »).
 class TexteToutLire extends StatefulWidget {
   /// Un apercu : [texte] replie sur [lignes] lignes, « Tout lire » s'il
-  /// depasse ([lireLaSuite] : « Lire la suite », la regle 7 du directeur,
-  /// pour un texte qu'on lit d'abord en partie, le motif d'une annulation).
-  const TexteToutLire(
-    this.texte, {
-    this.style,
-    this.lireLaSuite = false,
-    super.key,
-  }) : suite = null;
+  /// depasse.
+  const TexteToutLire(this.texte, {this.style, super.key})
+    : suite = null,
+      _portion = false;
 
   /// Un resume : [texte] toujours lu en entier, puis « Lire la suite » qui
   /// deplie [suite] dessous (paragraphes separes par une ligne vide).
@@ -74,7 +75,14 @@ class TexteToutLire extends StatefulWidget {
     required String this.suite,
     this.style,
     super.key,
-  }) : lireLaSuite = true;
+  }) : _portion = false;
+
+  /// Une portion (regle 7 du directeur, 18/12/2026) : [texte] replie sur
+  /// [lignesPortion] lignes, puis « Lire la suite » qui l'ouvre en entier
+  /// sur place, s'il depasse.
+  const TexteToutLire.portion(this.texte, {this.style, super.key})
+    : suite = null,
+      _portion = true;
 
   /// Le texte, ou le resume, deja isole (`isolerSens`) si besoin.
   final String texte;
@@ -85,12 +93,15 @@ class TexteToutLire extends StatefulWidget {
   /// Le style du texte.
   final TextStyle? style;
 
-  /// Vrai quand le lien d'un apercu dit « Lire la suite » plutot que « Tout
-  /// lire » (ELV-2-BIS).
-  final bool lireLaSuite;
+  /// Vrai pour une portion ([TexteToutLire.portion]).
+  final bool _portion;
 
   /// Le nombre de lignes d'un apercu replie.
   static const int lignes = 3;
+
+  /// Le nombre de lignes d'une portion repliee (« quelques lignes », H21 :
+  /// quatre).
+  static const int lignesPortion = 4;
 
   /// La cle du lien « Tout lire » / « Lire la suite » / « Reduire ».
   static const Key cleLien = ValueKey<String>('texte-tout-lire');
@@ -105,11 +116,14 @@ class TexteToutLire extends StatefulWidget {
 class _TexteToutLireState extends State<TexteToutLire> {
   bool _ouvert = false;
 
+  int get _lignes =>
+      widget._portion ? TexteToutLire.lignesPortion : TexteToutLire.lignes;
+
   bool _depasse(BoxConstraints c, TextStyle style) {
     if (!c.hasBoundedWidth || c.maxWidth <= 0) return false;
     final TextPainter mesure = TextPainter(
       text: TextSpan(text: widget.texte, style: style),
-      maxLines: TexteToutLire.lignes,
+      maxLines: _lignes,
       textDirection: sensDuContenu(context, widget.texte),
       textScaler: MediaQuery.textScalerOf(context),
     )..layout(maxWidth: c.maxWidth);
@@ -172,7 +186,7 @@ class _TexteToutLireState extends State<TexteToutLire> {
               child: Text(
                 widget.texte,
                 style: style,
-                maxLines: _ouvert || !depasse ? null : TexteToutLire.lignes,
+                maxLines: _ouvert || !depasse ? null : _lignes,
                 overflow: _ouvert || !depasse
                     ? TextOverflow.visible
                     : TextOverflow.ellipsis,
@@ -181,7 +195,7 @@ class _TexteToutLireState extends State<TexteToutLire> {
             if (depasse) ...<Widget>[
               Ecart.vXs,
               _lien(
-                widget.lireLaSuite
+                widget._portion
                     ? t.commun.texteLong.lireLaSuite
                     : t.commun.texteLong.toutLire,
               ),

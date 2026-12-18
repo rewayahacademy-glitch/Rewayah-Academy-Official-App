@@ -9,6 +9,7 @@
 // francais, en anglais et en arabe, et qu'un code inconnu est ignore.
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/port_recharge_foyer.dart';
@@ -189,6 +190,56 @@ BeneficiaireRecharge _lu() =>
 void main() {
   tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
+  // H24 (relevé de H22, 18/12/2026) : « 2ᵉ inscrit » s'affichait « 2≡
+  // inscrit », la lettre en exposant n'etant pas dans les polices du depot.
+  // Le rang se dit en toutes lettres ; sans rang rendu, aucun rang suppose.
+  group('le rang de famille, en toutes lettres', () {
+    test('francais : deuxieme, troisieme, puis un numero', () {
+      expect(inscritDeRang(2), 'deuxième inscrit');
+      expect(inscritDeRang(3), 'troisième inscrit');
+      expect(inscritDeRang(10), 'dixième inscrit');
+      expect(inscritDeRang(11), 'inscrit numéro 11');
+      expect(inscritDeRang(null), isNull);
+      expect(inscritDeRang(0), isNull);
+    });
+
+    test('anglais et arabe : le meme rang, en mots', () async {
+      await LocaleSettings.setLocale(AppLocale.en);
+      expect(inscritDeRang(2), 'second member');
+      await LocaleSettings.setLocale(AppLocale.ar);
+      expect(inscritDeRang(2), 'المسجَّل الثاني');
+    });
+
+    test('la ligne d une facture due, avec ou sans rang', () {
+      expect(
+        cleLigneDue(
+          const LigneDue(
+            nature: 'remise_rang',
+            montant: Montant(-440, 'USD'),
+            rang: 2,
+          ),
+        ),
+        'Remise de famille, deuxième inscrit',
+      );
+      expect(
+        cleLigneDue(
+          const LigneDue(nature: 'remise_rang', montant: Montant(-440, 'USD')),
+        ),
+        'Remise de famille',
+      );
+    });
+
+    test('aucun texte de l application ne porte de lettre en exposant', () {
+      // ᵉ ʳ ᵈ ˢ ᵗ, et toute lettre « modificative » : absentes des polices.
+      final RegExp exposant = RegExp('[\u02B0-\u02FF\u1D2C-\u1D7F]');
+      for (final String langue in <String>['fr', 'en', 'ar']) {
+        final String texte = File('assets/i18n/$langue.i18n.json')
+            .readAsStringSync();
+        expect(exposant.hasMatch(texte), isFalse, reason: langue);
+      }
+    });
+  });
+
   test('l adaptateur lit le profil du serveur : etat, dette, offres', () {
     final BeneficiaireRecharge b = _lu();
     expect(b.etat, EtatRecharge.enClasse);
@@ -249,7 +300,7 @@ void main() {
       expect(cles, contains('novembre'));
       expect(cles, contains('Au prorata des séances du mois'));
       expect(cles, contains('Prix de 2 mois'));
-      expect(cles, contains('Remise de famille, 2ᵉ inscrit (8 %)'));
+      expect(cles, contains('Remise de famille, deuxième inscrit (8 %)'));
       expect(
         cles,
         contains('Pas de remise de paiement d\'avance en dessous de 3 mois.'),

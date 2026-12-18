@@ -269,14 +269,44 @@ String? _detailLigne(LigneOption l, Montant? prixPlein) {
   };
 }
 
+/// Le rang d'un inscrit dans sa famille, en toutes lettres : « deuxième
+/// inscrit », « troisième inscrit »... (« second member », « المسجَّل
+/// الثاني »). `null` quand la source ne rend pas de rang : la ligne dit alors
+/// « Remise de famille », jamais un rang suppose.
+///
+/// H24 (relevé de H22, 18/12/2026) : « 2ᵉ inscrit » s'affichait « 2≡
+/// inscrit », la lettre en exposant n'etant pas dans les polices du depot.
+/// Les rangs se disent en mots, comme sur le site public (« Deuxième inscrit
+/// du foyer ») ; au-dela du dixieme, « inscrit numéro 11 ».
+String? inscritDeRang(int? rang) {
+  if (rang == null || rang < 1) return null;
+  final r = t.adulte.recharge.explication.inscrit;
+  return switch (rang) {
+    1 => r.n1,
+    2 => r.n2,
+    3 => r.n3,
+    4 => r.n4,
+    5 => r.n5,
+    6 => r.n6,
+    7 => r.n7,
+    8 => r.n8,
+    9 => r.n9,
+    10 => r.n10,
+    _ => r.autre(rang: rang),
+  };
+}
+
 String? _cleLigne(LigneOption l, OptionPaiement o) {
   final ligne = t.adulte.recharge.explication.ligne;
   return switch (l.code) {
     'prix' => ligne.prix(n: l.nbMois ?? o.nbMois),
-    'remise_famille' => ligne.remiseFamille(
-      rang: l.rang ?? 0,
-      taux: pourcentage(l.pourMille ?? 0),
-    ),
+    'remise_famille' => switch (inscritDeRang(l.rang)) {
+      final String inscrit => ligne.remiseFamille(
+        inscrit: inscrit,
+        taux: pourcentage(l.pourMille ?? 0),
+      ),
+      null => ligne.remiseFamilleSansRang(taux: pourcentage(l.pourMille ?? 0)),
+    },
     'remise_prepaiement' => ligne.remisePrepaiement(
       taux: pourcentage(l.pourMille ?? 0),
     ),
@@ -316,7 +346,10 @@ String? cleLigneDue(LigneDue l) {
   final d = t.adulte.recharge.explication.dette;
   return switch (l.nature) {
     'tarif' => d.factureTarif,
-    'remise_rang' => d.factureRemiseRang(rang: l.rang ?? 0),
+    'remise_rang' => switch (inscritDeRang(l.rang)) {
+      final String inscrit => d.factureRemiseRang(inscrit: inscrit),
+      null => d.factureRemiseFamille,
+    },
     'prorata' => d.factureProrata,
     'remise_prepaiement' => d.facturePrepaiement,
     'bourse' => switch (l.remise) {

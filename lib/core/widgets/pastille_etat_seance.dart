@@ -393,7 +393,7 @@ class LigneRaisonSeance extends StatelessWidget {
       Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
     );
     if (repliable) {
-      return TexteToutLire(texte, style: style, lireLaSuite: true);
+      return TexteToutLire.portion(texte, style: style);
     }
     return Text(texte, style: style);
   }
