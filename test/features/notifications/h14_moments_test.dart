@@ -657,6 +657,36 @@ void main() {
       expect(valeur(t.push1.ligne.activees), findsOne);
     });
 
+    // Pilote, 18/12/2026 (reglages sans doublon) : « Cet appareil » n'est dit
+    // qu'une fois, par la ligne de l'appareil ; la ligne « Notifications »
+    // dit ce qu'on recoit, et comment.
+    testWidgets('sans doublon : seule la ligne de l appareil parle de '
+        'l appareil', (WidgetTester tester) async {
+      for (final AppLocale langue in AppLocale.values) {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        final String detail =
+            t.compte.tuteur.pagePreferences.notificationsDetail;
+        expect(
+          detail.toLowerCase(),
+          isNot(
+            anyOf(contains('appareil'), contains('device'), contains('الجهاز')),
+          ),
+          reason: langue.languageCode,
+        );
+      }
+      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.fr));
+      await monter(
+        tester,
+        FauxNavigateur(EtatAppareilPush.inactif),
+        FauxServeur(),
+      );
+      expect(
+        find.text(t.compte.tuteur.pagePreferences.notificationsDetail),
+        findsOne,
+      );
+      expect(find.text(t.push1.ligne.telephone), findsOne);
+    });
+
     testWidgets('iPhone hors de l\'ecran d\'accueil : « Installer » mene a '
         '/installer', (WidgetTester tester) async {
       await monter(

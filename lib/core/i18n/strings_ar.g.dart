@@ -18880,7 +18880,7 @@ class _Traductions$compte$tuteur$pagePreferences$ar extends Traductions$compte$t
 
 	// Translations
 	@override String get notifications => 'الإشعارات';
-	@override String get notificationsDetail => 'هذا الجهاز وما تستقبلونه';
+	@override String get notificationsDetail => 'ما تستقبلونه، وكيف';
 }
 
 // Path: compte.tuteur.pageAide
@@ -41499,7 +41499,7 @@ extension on TraductionsAr {
 			'compte.tuteur.pagePaiements.refusTitre' => 'المدفوعات يتولاها صاحب حساب الأسرة',
 			'compte.tuteur.pagePaiements.refusPhrase' => 'صاحب حساب الأسرة وحده يرى سجل المدفوعات.',
 			'compte.tuteur.pagePreferences.notifications' => 'الإشعارات',
-			'compte.tuteur.pagePreferences.notificationsDetail' => 'هذا الجهاز وما تستقبلونه',
+			'compte.tuteur.pagePreferences.notificationsDetail' => 'ما تستقبلونه، وكيف',
 			'compte.tuteur.pageAide.titre' => 'المساعدة والدعم',
 			'compte.tuteur.pageAide.indisponibleTitre' => 'المساعدة غير متاحة بعد',
 			'compte.tuteur.pageAide.indisponiblePhrase' => 'الأسئلة الشائعة والتواصل مع الأكاديمية غير مفتوحة في التطبيق بعد.',

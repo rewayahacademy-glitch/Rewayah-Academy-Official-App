@@ -22936,7 +22936,7 @@ class _Traductions$compte$tuteur$pagePreferences$en extends Traductions$compte$t
 
 	// Translations
 	@override String get notifications => 'Notifications';
-	@override String get notificationsDetail => 'This device and what you receive';
+	@override String get notificationsDetail => 'What you receive, and how';
 }
 
 // Path: compte.tuteur.pageAide
@@ -46133,7 +46133,7 @@ extension on TraductionsEn {
 			'compte.tuteur.pagePaiements.refusTitre' => 'Payments handled by the household account holder',
 			'compte.tuteur.pagePaiements.refusPhrase' => 'Only the household account holder sees the payment history.',
 			'compte.tuteur.pagePreferences.notifications' => 'Notifications',
-			'compte.tuteur.pagePreferences.notificationsDetail' => 'This device and what you receive',
+			'compte.tuteur.pagePreferences.notificationsDetail' => 'What you receive, and how',
 			'compte.tuteur.pageAide.titre' => 'Help and support',
 			'compte.tuteur.pageAide.indisponibleTitre' => 'Help not available yet',
 			'compte.tuteur.pageAide.indisponiblePhrase' => 'Frequently asked questions and the academy\'s contact are not yet open in the app.',

@@ -47595,8 +47595,8 @@ class Traductions$compte$tuteur$pagePreferences$fr {
 	/// fr: 'Notifications'
 	String get notifications => 'Notifications';
 
-	/// fr: 'Cet appareil et ce que vous recevez'
-	String get notificationsDetail => 'Cet appareil et ce que vous recevez';
+	/// fr: 'Ce que vous recevez, et comment'
+	String get notificationsDetail => 'Ce que vous recevez, et comment';
 }
 
 // Path: compte.tuteur.pageAide
@@ -82984,7 +82984,7 @@ extension on Traductions {
 			'compte.tuteur.pagePaiements.refusTitre' => 'Paiements tenus par le titulaire du foyer',
 			'compte.tuteur.pagePaiements.refusPhrase' => 'Seul le titulaire du foyer voit l\'historique des paiements.',
 			'compte.tuteur.pagePreferences.notifications' => 'Notifications',
-			'compte.tuteur.pagePreferences.notificationsDetail' => 'Cet appareil et ce que vous recevez',
+			'compte.tuteur.pagePreferences.notificationsDetail' => 'Ce que vous recevez, et comment',
 			'compte.tuteur.pageAide.titre' => 'Aide et support',
 			'compte.tuteur.pageAide.indisponibleTitre' => 'Aide pas encore disponible',
 			'compte.tuteur.pageAide.indisponiblePhrase' => 'Les questions fréquentes et le contact de l\'académie ne sont pas encore ouverts dans l\'application.',
