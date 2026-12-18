@@ -29,6 +29,7 @@ Rewayah à l'écran d'accueil.
 | :--- | :--- | :--- |
 | Lien | Courriel (H15) ou lien de l'application : `/#/installer` | `Routes.installer` |
 | Garde | Ouverte sans connexion, connecté, en attente, suspendu, hors ligne : jamais redirigée | `deciderRedirection` (comme `/avis`) |
+| Coque | Page d'entrée, hors de la coque des rôles (comme `/juridique` et `/avis`, décision du pilote du 18/12) : pas de barre latérale à 1440 ; la sortie est le disque de retour, à toutes les tailles (page d'avant, sinon la racine, que la garde envoie à l'accueil du rôle) | `PageShell(onRetour:)`, `_horsDefinition` du garde bureau |
 | Lecture de l'appareil | `rewayahInstall.etat()` : `ouverte` (écran d'accueil), `installee` (pendant la visite), `proposable` (Chrome, Edge), `ios_safari`, `ios_autre` (Chrome iOS, Gmail, WhatsApp, Instagram…), `autre` | `web/push_client.js`, `InstallationSysteme` |
 | Regarder | N'écrit rien : aucune installation, aucun abonnement, aucune lecture du serveur sans session | page |
 | Chrome / Edge | « Installer l'application » ouvre la demande du navigateur (annonce `beforeinstallprompt` gardée, jamais ouverte seule) ; le bouton montre son attente | `_InstallationProposee` |

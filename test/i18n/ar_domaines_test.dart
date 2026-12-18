@@ -209,6 +209,9 @@ const Map<String, int> _domaines = <String, int>{
   'alertesServeur': 4,
   // LOT 7 (13/12/2026) : les fiches imprimables et la story.
   'fichePartage': 50,
+  // H14-B (18/12/2026) : la page « Installer l'application », arabe des
+  // l'origine.
+  'installer': 35,
 };
 
 /// Les domaines francais venus de ccr sans tranche arabe (reunion du 10/10) ;
