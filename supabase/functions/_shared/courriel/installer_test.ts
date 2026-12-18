@@ -116,3 +116,25 @@ Deno.test('H15 : l arabe garde son sens de lecture et la ligne d installation', 
   const { html } = composer(rendre(ligne('admission_acceptee'), 'ar').contenu)
   assert(html.includes('dir="rtl"') && html.includes('ثبّت التطبيق') && html.includes(INSTALLER))
 })
+
+// H17 (18/12/2026) : le remplacant retenu sans push recoit « la seance vous est confiee » en repli, avec sa propre phrase
+// et le lien de sa journee ; l'equipe garde la phrase generale (et n'a aucun courriel, courriels.modeles_jamais).
+Deno.test('H17 : le courriel de repli du remplacant retenu dit que la seance lui est confiee, dans chaque langue', () => {
+  for (const l of ECRITES) {
+    const mots = LANGUES[l].installer
+    const equipe = rendre(ligne('remplacement_pris'), l).contenu
+    for (const portee of ['remplacant_maintenant', 'remplacant']) {
+      const r = rendre(ligne('remplacement_pris', { repli: true, portee }), l)
+      const { html, texte } = composer(r.contenu)
+      assertEquals(r.contenu.langue, l, `${l} ${portee} : ecrit a la main`)
+      assert(r.contenu.sujet !== equipe.sujet, `${l} ${portee} : pas le sujet de l equipe`)
+      assert(texte.includes(mots.repli), `${l} ${portee} : la raison du repli`)
+      assertEquals(r.contenu.blocs.filter((b) => b.type === 'bouton').length, 1, `${l} ${portee} : un bouton`)
+      const bouton = r.contenu.blocs.find((b) => b.type === 'bouton')
+      assert(bouton?.type === 'bouton' && bouton.href.endsWith('/#/enseignant/journee'), `${l} ${portee} : sa journee`)
+      assertEquals(html.split(`href="${INSTALLER}"`).length - 1, 1, `${l} ${portee} : un lien d installation`)
+    }
+    assert(rendre(ligne('remplacement_pris', { portee: 'remplacant_maintenant' }), l).contenu.sujet
+      !== rendre(ligne('remplacement_pris', { portee: 'remplacant' }), l).contenu.sujet, `${l} : deux phrases`)
+  }
+})

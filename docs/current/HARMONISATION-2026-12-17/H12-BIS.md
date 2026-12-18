@@ -147,7 +147,7 @@ prière. Données de production (18/12) : 5 enseignants actifs, tous avec une vi
 
 Rejeu local (Postgres 16) : `createdb -T base_nue h12bis` (base du 17/12, jusqu'à `20261215200000`), puis les 27
 migrations de `main` de `20261217100000` à `20261218900200`, toutes passées ; puis `scenarios_h12bis_ville.sql`, deux
-fois : « H12BIS OK » × 2 à chaque passage. Le scénario prouve, pour l'enseignant et pour le tuteur, au premier choix
+fois : « H12BIS OK » × 2 à chaque passage. Après la fusion de `main` dans la branche (H17, #1012), la migration `20261219200000_h17_remplacant_prevenu.sql` a été rejouée sur la même base et le scénario repassé : « H12BIS OK » × 2. Le scénario prouve, pour l'enseignant et pour le tuteur, au premier choix
 puis à un changement de ville, que `mon_horloge` et `mon_fuseau` rendent le fuseau de la ville, qu'une seule ligne de
 ville existe, et, pour l'enseignant, que le lieu de prière suit. Constat écrit (pas un contrôle) : le pays du profil
 devient le code « FR » (§0.2). Mots d'effacement : DROP 0, DELETE 0, TRUNCATE 0.
