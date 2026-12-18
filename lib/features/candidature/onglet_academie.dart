@@ -77,6 +77,10 @@ class _EtatOngletAcademie extends ConsumerState<OngletAcademie> {
       textes.titleMedium ?? const TextStyle(),
     );
     final bool rtl = Directionality.of(context) == TextDirection.rtl;
+    // H14 : un candidat enseignant recoit les nouvelles de sa candidature sur
+    // l'appareil, si le serveur le permet.
+    final bool pushAutorise =
+        ref.watch(notificationsAutoriseesProvider).value ?? false;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -136,7 +140,15 @@ class _EtatOngletAcademie extends ConsumerState<OngletAcademie> {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       GroupeReglages(
-                        lignes: <LigneRubrique>[ligneLangueCompte(context)],
+                        lignes: <LigneRubrique>[
+                          ligneLangueCompte(context),
+                          // H14 : les nouvelles de la candidature sur
+                          // l'appareil, quand le serveur l'autorise.
+                          if (pushAutorise) ...<LigneRubrique>[
+                            ligneNotificationsCompte(context),
+                            ?ligneAppareilPushCompte(context, ref),
+                          ],
+                        ],
                       ),
                       // PAYS-VERSEMENT puis VERSEMENT-QUESTIONS : le bloc de
                       // versement se modifie apres l'envoi tant que le

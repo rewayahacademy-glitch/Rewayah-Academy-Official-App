@@ -17,8 +17,9 @@ interdite), cachée en mode application. »
   refuse les notifications aux comptes en attente tant que la migration du morceau suivant (H14,
   notifications des candidats) n'est pas installée. Le lien ne promet donc rien d'autre que
   l'installation ; la page `/installer` le dit pour qui est connecté (« Aller à mon espace » seul).
-- **Sur ordinateur, aucun lien** : les notifications y arrivent dans le navigateur, et la page
-  `/installer` reste joignable par les courriels (H15).
+- **Sur ordinateur, aucun lien, sauf pour le candidat** (H14, pilote, 18/12 : « sur l'accueil du candidat seulement,
+  garde une ligne discrète « Installer l'application sur votre téléphone » qui ouvre /installer ») : la ligne du
+  candidat ouvre le QR code de `/installer` ; famille, élève et enseignant n'ont rien de plus sur ordinateur.
 - **Android : un appareil lu une fois par ouverture de la page.** Si la personne installe par le
   menu de son navigateur sans passer par `/installer`, le lien reste affiché jusqu'à la prochaine
   ouverture de l'accueil, ou disparaît dès qu'elle ouvre l'application installée.
@@ -29,7 +30,7 @@ interdite), cachée en mode application. »
 | :--- | :--- | :--- |
 | Lecture de l'appareil | Téléphone ou tablette (`mobile`), puis l'état d'installation déjà lu par H14-B | `installationProvider`, `etatInstallationProvider` |
 | Rendu | Une ligne `LienFleche` (icône de téléchargement, « Installer l'application sur ce téléphone », ou « sur cette tablette » quand le côté court de l'écran atteint le seuil de la tablette d'`AppGabarit`, flèche), au bord de début. Aucun fond, aucune bordure, aucune couleur sur un côté | `LienInstallerApplication` (`installer_page.dart`) |
-| Caché | Ordinateur ; application ouverte depuis l'écran d'accueil (`ouverte`) ; installée pendant la visite (`installee`) ; hors du web (`sansObjet`) ; appareil pas encore lu ; lecture en échec. Rien ne prend de place, ni le lien ni ses écarts | `aSaPlace` |
+| Caché | Ordinateur (sauf le candidat : « Installer l'application sur votre téléphone », dans tous les états lus sur le web, `aussiSurOrdinateur`) ; application ouverte depuis l'écran d'accueil (`ouverte`) ; installée pendant la visite (`installee`) ; hors du web (`sansObjet`) ; appareil pas encore lu ; lecture en échec. Rien ne prend de place, ni le lien ni ses écarts | `aSaPlace` |
 | Candidat | Dossier, sous « À faire maintenant » et « Ensuite », avant les lignes du dossier. Pas pour une candidature retirée ou fermée (la reprise passe d'abord) | `OngletDossier` |
 | Famille | Accueil, fixe avec la rangée des profils, sous « Utiliser un autre appareil ». Il s'efface, comme lui, devant « Rejoindre » ou une alerte (paiement, appareil d'un enfant), qui restent en tête | `AccueilFamillePage` (`contenuProfil`) |
 | Élève adulte | Accueil, sous la salutation (et sous le suivi de l'attente d'une classe), avant la prochaine séance | `AccueilAdultePage` |
@@ -56,4 +57,5 @@ interdite), cachée en mode application. »
 2. Même chose avec une famille (sous « Utiliser un autre appareil ») et un enseignant (en haut de
    « Aujourd'hui »).
 3. Après l'installation, ouvrir Rewayah depuis son icône : la ligne n'apparaît plus.
-4. Sur l'ordinateur : aucune ligne.
+4. Sur l'ordinateur : aucune ligne, sauf dans le dossier du candidat (« Installer l'application sur votre téléphone »,
+   qui ouvre le QR code).

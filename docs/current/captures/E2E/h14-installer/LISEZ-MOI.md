@@ -12,9 +12,14 @@ Reproduire : `CAPTURE_DIR=docs/current/captures/E2E/h14-installer flutter test -
 | `05_fr_390_iphone_autre_navigateur.png` | iPhone, autre navigateur ou application : « Copier le lien de cette page » dans le premier écran |
 | `06_fr_390_iphone_autre_navigateur_page_entiere.png` | idem, page entière |
 | `07_fr_390_android_menu_du_navigateur.png` | Android sans demande du navigateur : le menu, et « ouvrir dans Chrome » |
-| `08_fr_1440_ordinateur.png` | Ordinateur : rien de nécessaire, le lien du téléphone |
-| `09_fr_1440_ordinateur_chrome_installer.png` | Ordinateur, Chrome : « Installer l'application » |
+| `08_fr_1440_ordinateur.png` | Ordinateur (H14) : le QR code du lien, à viser avec l'appareil photo du téléphone, au-dessus du lien en texte ; puis « rien de nécessaire » pour l'ordinateur |
+| `09_fr_1440_ordinateur_chrome_installer.png` | Ordinateur, Chrome (H14) : le QR code et le lien d'abord, puis « Installer sur cet ordinateur », seul bouton plein, en bas |
 | `10_fr_390_application_ouverte_sans_connexion.png` | Dans l'application installée, sans connexion : « Se connecter » |
 | `11_fr_390_application_ouverte_connecte.png` | Dans l'application installée, connecté : « Recevoir les notifications sur cet appareil » |
 | `12_ar_390_application_ouverte_connecte.png` | idem en arabe |
 | `13_en_390_iphone_safari.png` | iPhone, Safari, en anglais |
+| `14_ar_1440_ordinateur.png` | Ordinateur, en arabe : le QR code au bord de début (à droite), le lien lu de gauche à droite |
+| `15_fr_1280_ordinateur_chrome_installer.png` | Ordinateur de 1280, Chrome : le QR code, puis « Installer sur cet ordinateur » |
+| `16_ar_1280_ordinateur_chrome_installer.png` | idem en arabe |
+| `17_fr_1280_ordinateur.png` | Ordinateur de 1280, autre navigateur |
+| `18_fr_1440_ordinateur_application_ouverte_connecte.png` | Dans l'application de l'ordinateur, connecté : « installée sur cet ordinateur », le QR code du téléphone reste |

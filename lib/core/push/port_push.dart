@@ -33,6 +33,46 @@ enum CategoriePush {
   }
 }
 
+/// H14 (18/12/2026, pilote : « redemander au bon moment, avec la phrase qui
+/// dit pourquoi ») : les moments ou l'application redemande de recevoir les
+/// notifications, une fois par moment et par appareil. Le serveur dit
+/// lesquels valent pour la personne (`push_mes_reglages`, `moments`) ; la
+/// premiere connexion vaut pour tous (NOTIF-DEFAUT).
+enum MomentPush {
+  /// La premiere connexion sur cet appareil.
+  premiereConnexion(null),
+
+  /// L'enseignant entre dans l'equipe : il recoit les demandes de
+  /// remplacement.
+  equipe('equipe'),
+
+  /// L'enseignant a sa premiere classe.
+  premiereClasse('premiere_classe'),
+
+  /// Un enfant de la famille est dans une classe.
+  classeEnfant('classe_enfant'),
+
+  /// L'eleve adulte est dans une classe.
+  classe('classe'),
+
+  /// Le candidat enseignant : les nouvelles de sa candidature.
+  candidature('candidature');
+
+  const MomentPush(this.code);
+
+  /// Le code du serveur ; nul pour la premiere connexion.
+  final String? code;
+
+  /// Le moment d'un code du serveur ; nul s'il est inconnu (serveur plus
+  /// recent).
+  static MomentPush? depuisCode(String code) {
+    for (final MomentPush m in values) {
+      if (m.code == code) return m;
+    }
+    return null;
+  }
+}
+
 /// Ce que le navigateur de cet appareil permet.
 enum EtatAppareilPush {
   /// Le navigateur ne recoit pas de push.
@@ -136,7 +176,17 @@ class ReglagesPushServeur {
     required this.cetAppareil,
     required this.appareils,
     required this.categories,
+    this.candidat = false,
+    this.moments = const <MomentPush>{},
   });
+
+  /// H14 : un candidat enseignant, qui ne recoit que les nouvelles de sa
+  /// candidature (une seule categorie, rendue par le serveur).
+  final bool candidat;
+
+  /// H14 : les moments qui valent pour la personne, sans la premiere
+  /// connexion, qui vaut pour tous. Vide sur un serveur d'avant H14.
+  final Set<MomentPush> moments;
 
   /// Le compte peut recevoir des notifications sur l'appareil (jamais un
   /// compte enfant).

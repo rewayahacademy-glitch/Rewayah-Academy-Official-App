@@ -145,6 +145,7 @@ Future<void> _monter(
   _Serveur? serveur,
   Size taille = const Size(390, 844),
   double echelle = 1,
+  TextDirection? direction,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -154,6 +155,7 @@ Future<void> _monter(
       depart: Routes.installer,
       avis: true,
       echelle: echelle,
+      direction: direction,
       routes: <RouteBase>[
         GoRoute(
           path: Routes.installer,
@@ -330,20 +332,128 @@ void main() {
     expect(find.text(t.installer.menu.ordinateur), findsNothing);
   });
 
-  testWidgets('a l ordinateur : rien de necessaire, le lien du telephone', (
-    WidgetTester tester,
-  ) async {
-    await _monter(
-      tester,
-      _Installation(EtatInstallation.autre, mobile: false),
-      taille: const Size(1440, 900),
-    );
-    expect(find.text(t.installer.menu.ordinateur), findsOneWidget);
-    expect(
-      find.text('https://app.rewayahacademy.com/#/installer'),
-      findsOneWidget,
-    );
-    expect(find.text(t.installer.menu.etape1), findsNothing);
+  // H14 (pilote, 18/12/2026 : « Sur ordinateur, /installer montre un code QR
+  // du lien d'installation, au-dessus du lien en texte, qui reste ») : sur
+  // iPhone, l'appareil photo ouvre le lien dans Safari.
+  group('a l ordinateur : le telephone d abord, par le QR code', () {
+    const String lien = 'https://app.rewayahacademy.com/#/installer';
+
+    testWidgets('un autre navigateur : le QR code au-dessus du lien, qui '
+        'reste ; rien de necessaire a l ordinateur', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        _Installation(EtatInstallation.autre, mobile: false),
+        taille: const Size(1440, 900),
+      );
+      expect(find.text(t.installer.intro), findsOneWidget);
+      expect(find.text(t.installer.qr.phrase), findsOneWidget);
+      final Finder qr = find.byKey(InstallerPage.cleQr);
+      expect(qr, findsOneWidget);
+      expect(tester.getSize(qr), const Size.square(200));
+      expect(find.text(lien), findsOneWidget);
+      expect(find.text(t.installer.menu.telephone), findsOneWidget);
+      expect(
+        tester.getBottomLeft(qr).dy,
+        lessThan(tester.getTopLeft(find.text(lien)).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text(t.installer.qr.phrase)).dy,
+        lessThan(tester.getTopLeft(qr).dy),
+      );
+      // Le lecteur d'ecran lit ce qu'est le carre, jamais ses modules.
+      expect(find.bySemanticsLabel(t.installer.qr.libelle), findsOneWidget);
+      expect(find.text(t.installer.menu.ordinateur), findsOneWidget);
+      expect(find.text(t.installer.menu.etape1), findsNothing);
+      verifierUnSeulBoutonPlein(tester, maximum: 0);
+    });
+
+    testWidgets('Chrome ou Edge : le telephone d abord, puis « Installer sur '
+        'cet ordinateur », seul bouton plein, en bas', (
+      WidgetTester tester,
+    ) async {
+      final _Installation installation = _Installation(
+        EtatInstallation.proposable,
+        mobile: false,
+      );
+      await _monter(tester, installation, taille: const Size(1280, 800));
+      final Finder qr = find.byKey(InstallerPage.cleQr);
+      expect(qr, findsOneWidget);
+      expect(find.text(lien), findsOneWidget);
+      expect(find.text(t.installer.proposableOrdinateur), findsOneWidget);
+      expect(find.text(t.installer.proposable), findsNothing);
+      expect(find.text(t.installer.installerOrdinateur), findsOneWidget);
+      expect(
+        tester.getBottomLeft(find.text(lien)).dy,
+        lessThan(tester.getTopLeft(find.byKey(InstallerPage.cleInstaller)).dy),
+      );
+      verifierUnSeulBoutonPlein(tester);
+      expect(installation.demandes, 0);
+      await _toucher(tester, InstallerPage.cleInstaller);
+      await tester.pumpAndSettle();
+      expect(installation.demandes, 1);
+      // La verite sur la page (« cet ordinateur », jamais « l'ecran
+      // d'accueil »), l'echo en haut ; le QR code reste pour le telephone.
+      expect(find.text(t.installer.installeeOrdinateur), findsNWidgets(2));
+      expect(find.text(t.installer.installee), findsNothing);
+      expect(qr, findsOneWidget);
+    });
+
+    testWidgets('dans l application de l ordinateur : « cet ordinateur », le '
+        'QR code du telephone reste', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        _Installation(EtatInstallation.ouverte, mobile: false),
+        taille: const Size(1440, 900),
+      );
+      expect(find.text(t.installer.ouverteOrdinateur), findsOneWidget);
+      expect(find.text(t.installer.ouverte), findsNothing);
+      expect(find.byKey(InstallerPage.cleQr), findsOneWidget);
+      expect(find.text(t.installer.notifications.connexion), findsOneWidget);
+      verifierUnSeulBoutonPlein(tester);
+    });
+
+    testWidgets('hors du web : ni QR code ni lien', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        _Installation(EtatInstallation.sansObjet, mobile: false),
+        taille: const Size(1440, 900),
+      );
+      expect(find.byKey(InstallerPage.cleQr), findsNothing);
+      expect(find.text(t.installer.ouverte), findsOneWidget);
+    });
+
+    testWidgets('au telephone, jamais de QR code', (WidgetTester tester) async {
+      for (final EtatInstallation e in EtatInstallation.values) {
+        await _monter(tester, _Installation(e));
+        expect(find.byKey(InstallerPage.cleQr), findsNothing, reason: e.name);
+      }
+    });
+
+    testWidgets('en arabe : le lien et le QR code se lisent de gauche a '
+        'droite, la page de droite a gauche', (WidgetTester tester) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+      await _monter(
+        tester,
+        _Installation(EtatInstallation.autre, mobile: false),
+        taille: const Size(1440, 900),
+        direction: TextDirection.rtl,
+      );
+      expect(find.text(t.installer.qr.phrase), findsOneWidget);
+      expect(find.byKey(InstallerPage.cleQr), findsOneWidget);
+      final Finder texteLien = find.text(lien);
+      expect(texteLien, findsOneWidget);
+      expect(Directionality.of(tester.element(texteLien)), TextDirection.ltr);
+      expect(
+        Directionality.of(tester.element(find.byKey(InstallerPage.cleQr))),
+        TextDirection.rtl,
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('dans l application installee', () {

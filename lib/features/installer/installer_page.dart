@@ -12,8 +12,12 @@
 //     les icones telles qu'on les voit ;
 //   - iPhone et iPad ailleurs (Chrome, Gmail, WhatsApp...) : ouvrir la page
 //     dans Safari, avec « Copier le lien de cette page » ;
-//   - un autre navigateur : son menu (telephone), ou rien de necessaire
-//     (ordinateur), avec le lien a ouvrir sur le telephone ;
+//   - un autre navigateur au telephone : son menu ;
+//   - un ordinateur (H14, pilote, 18/12 : « Sur ordinateur, /installer
+//     montre un code QR du lien d'installation, au-dessus du lien en texte,
+//     qui reste ») : la page sert d'abord le telephone, le QR code que
+//     l'appareil photo ouvre (dans Safari sur iPhone) et le lien en texte ;
+//     puis ce que l'ordinateur peut faire lui-meme ;
 //   - ouverte depuis l'ecran d'accueil : « vous etes dans l'application », et
 //     l'etape suivante, les notifications.
 //
@@ -27,6 +31,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/strings.g.dart';
@@ -35,8 +40,10 @@ import '../../core/push/port_push.dart';
 import '../../core/push/reglages_push.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
+import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
+import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/groupe_reglages.dart';
@@ -76,6 +83,9 @@ class InstallerPage extends ConsumerWidget {
   /// Le lien « Aller à mon espace ».
   static const Key cleEspace = ValueKey<String>('installer-espace');
 
+  /// Le QR code du lien, sur ordinateur.
+  static const Key cleQr = ValueKey<String>('installer-qr');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<EtatInstallation> lu = ref.watch(etatInstallationProvider);
@@ -86,6 +96,12 @@ class InstallerPage extends ConsumerWidget {
         : lu.value;
     final bool dansApplication =
         etat == EtatInstallation.ouverte || etat == EtatInstallation.sansObjet;
+    // Sur ordinateur, la page sert d'abord le telephone, quel que soit l'etat
+    // de l'ordinateur (hors du web, rien).
+    final bool versTelephone =
+        !ref.watch(installationProvider).mobile &&
+        etat != null &&
+        etat != EtatInstallation.sansObjet;
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     return PageShell(
@@ -96,7 +112,8 @@ class InstallerPage extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            if (etat != null && !dansApplication) ...<Widget>[
+            if (etat != null &&
+                (versTelephone || !dansApplication)) ...<Widget>[
               Text(
                 t.installer.intro,
                 style: palette.inkMuted.applyTo(
@@ -107,17 +124,18 @@ class InstallerPage extends ConsumerWidget {
             ],
             switch (etat) {
               null => const Skeleton.liste(lignes: 3),
+              final EtatInstallation e when versTelephone => _SurOrdinateur(
+                etat: e,
+              ),
               EtatInstallation.ouverte || EtatInstallation.sansObjet =>
-                const _DejaInstallee(phrase: _PhraseInstallee.ouverte),
-              EtatInstallation.installee => const _DejaInstallee(
-                phrase: _PhraseInstallee.installee,
+                _DejaInstallee(phrase: t.installer.ouverte),
+              EtatInstallation.installee => _DejaInstallee(
+                phrase: t.installer.installee,
               ),
               EtatInstallation.proposable => const _InstallationProposee(),
               EtatInstallation.iosSafari => const _EtapesSafari(),
               EtatInstallation.iosAutre => const _OuvrirDansSafari(),
-              EtatInstallation.autre => _MenuDuNavigateur(
-                mobile: ref.watch(installationProvider).mobile,
-              ),
+              EtatInstallation.autre => const _MenuDuNavigateur(),
             },
           ],
         ),
@@ -166,9 +184,13 @@ TextStyle _attenue(BuildContext context) =>
     AppPalette.of(context).inkMuted
         .applyTo(Theme.of(context).textTheme.bodyMedium ?? const TextStyle());
 
-/// Chrome ou Edge : l'installation en un geste.
+/// Chrome ou Edge : l'installation en un geste. Sur ordinateur
+/// ([surOrdinateur]), la phrase et le bouton disent « cet ordinateur », pour
+/// ne pas le confondre avec le telephone, servi au-dessus.
 class _InstallationProposee extends ConsumerStatefulWidget {
-  const _InstallationProposee();
+  const _InstallationProposee({this.surOrdinateur = false});
+
+  final bool surOrdinateur;
 
   @override
   ConsumerState<_InstallationProposee> createState() =>
@@ -190,7 +212,11 @@ class _InstallationProposeeState extends ConsumerState<_InstallationProposee> {
     if (!mounted) return;
     final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
     if (acceptee) {
-      avis.reussite(t.installer.installee);
+      avis.reussite(
+        widget.surOrdinateur
+            ? t.installer.installeeOrdinateur
+            : t.installer.installee,
+      );
     } else {
       avis.echec(t.installer.refusee);
     }
@@ -205,11 +231,18 @@ class _InstallationProposeeState extends ConsumerState<_InstallationProposee> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
-      Text(t.installer.proposable, style: _corps(context)),
+      Text(
+        widget.surOrdinateur
+            ? t.installer.proposableOrdinateur
+            : t.installer.proposable,
+        style: _corps(context),
+      ),
       Ecart.vLg,
       _BoutonPlein(
         key: InstallerPage.cleInstaller,
-        libelle: t.installer.installer,
+        libelle: widget.surOrdinateur
+            ? t.installer.installerOrdinateur
+            : t.installer.installer,
         enCours: _enCours,
         onPress: () => unawaited(_installer()),
       ),
@@ -318,38 +351,13 @@ class _OuvrirDansSafari extends ConsumerWidget {
   }
 }
 
-/// Un autre navigateur : son menu au telephone ; a l'ordinateur, rien n'est
-/// necessaire, et le lien s'ouvre sur le telephone.
+/// Un autre navigateur, au telephone ou sur la tablette : son menu.
 class _MenuDuNavigateur extends StatelessWidget {
-  const _MenuDuNavigateur({required this.mobile});
-
-  final bool mobile;
+  const _MenuDuNavigateur();
 
   @override
   Widget build(BuildContext context) {
     final menu = t.installer.menu;
-    if (!mobile) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(menu.ordinateur, style: _corps(context)),
-          Ecart.vLg,
-          Text(menu.telephone, style: _attenue(context)),
-          Ecart.vSm,
-          // Une adresse se lit de gauche a droite, meme en arabe.
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: SelectableText(
-              lienInstaller(),
-              style: AppPalette.of(context).inkStrong.applyTo(
-                Theme.of(context).textTheme.bodyLarge ?? _corps(context),
-              ),
-            ),
-          ),
-        ],
-      );
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -380,13 +388,157 @@ class _MenuDuNavigateur extends StatelessWidget {
   }
 }
 
-enum _PhraseInstallee { ouverte, installee }
+/// Sur ordinateur : le telephone d'abord (le QR code et le lien en texte),
+/// puis ce que l'ordinateur peut faire lui-meme, selon son etat.
+class _SurOrdinateur extends StatelessWidget {
+  const _SurOrdinateur({required this.etat});
+
+  final EtatInstallation etat;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      const _VersLeTelephone(),
+      Ecart.vXl,
+      switch (etat) {
+        // Le seul bouton plein, en bas (K-56) : l'installation sur cet
+        // ordinateur, au geste.
+        EtatInstallation.proposable => const _InstallationProposee(
+          surOrdinateur: true,
+        ),
+        EtatInstallation.ouverte => _DejaInstallee(
+          phrase: t.installer.ouverteOrdinateur,
+        ),
+        EtatInstallation.installee => _DejaInstallee(
+          phrase: t.installer.installeeOrdinateur,
+        ),
+        EtatInstallation.iosSafari ||
+        EtatInstallation.iosAutre ||
+        EtatInstallation.autre ||
+        EtatInstallation.sansObjet => Text(
+          t.installer.menu.ordinateur,
+          style: _attenue(context),
+        ),
+      },
+    ],
+  );
+}
+
+/// Le telephone, depuis l'ordinateur : viser le QR code avec l'appareil photo
+/// (sur iPhone, il ouvre le lien dans Safari, le seul navigateur qui ajoute
+/// l'application a l'ecran d'accueil), ou ouvrir le lien en texte, qui reste.
+class _VersLeTelephone extends StatelessWidget {
+  const _VersLeTelephone();
+
+  @override
+  Widget build(BuildContext context) {
+    final String lien = lienInstaller();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(t.installer.qr.phrase, style: _corps(context)),
+        Ecart.vLg,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: _QrInstallation(key: InstallerPage.cleQr, lien: lien),
+        ),
+        Ecart.vLg,
+        Text(t.installer.menu.telephone, style: _attenue(context)),
+        Ecart.vSm,
+        // Une adresse se lit de gauche a droite, meme en arabe ; elle reste
+        // posee au bord de debut de la page (a droite en arabe), sous le code.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: SelectableText(
+              lien,
+              style: AppPalette.of(context).inkStrong.applyTo(
+                Theme.of(context).textTheme.bodyLarge ?? _corps(context),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Le QR code du lien d'installation, sur le modele du QR d'appairage
+/// (`EmetteurQr`) : noir sur blanc dans les deux themes (`contenuQr`, un QR
+/// inverse se lit mal), marge de silence de quatre modules, filet du theme.
+/// Le lien n'est pas un secret : il reste ecrit et selectionnable dessous.
+class _QrInstallation extends StatelessWidget {
+  const _QrInstallation({required this.lien, super.key});
+
+  final String lien;
+
+  /// Le cote du carre blanc, marge comprise : le minimum du QR d'appairage,
+  /// lisible a bout de bras devant un ecran d'ordinateur.
+  static const double _cote = 200;
+
+  /// La marge de silence recommandee : quatre modules de chaque cote.
+  static const int _modulesSilence = 4;
+
+  @override
+  Widget build(BuildContext context) {
+    final QrValidationResult lu = QrValidator.validate(
+      data: lien,
+      errorCorrectionLevel: QrErrorCorrectLevel.M,
+    );
+    final QrCode? code = lu.qrCode;
+    // Une adresse trop longue pour un QR : le lien en texte suffit.
+    if (!lu.isValid || code == null) return const SizedBox.shrink();
+    final AppPalette palette = AppPalette.of(context);
+    final AppColorPair couleurs = palette.contenuQr;
+    // La marge suit la taille du code (sa version depend de l'adresse).
+    final double marge =
+        _cote * _modulesSilence / (code.moduleCount + 2 * _modulesSilence);
+    return Semantics(
+      image: true,
+      label: t.installer.qr.libelle,
+      child: ExcludeSemantics(
+        child: SizedBox.square(
+          dimension: _cote,
+          child: DecoratedBox(
+            decoration: couleurs.decoration(
+              borderRadius: AppRadius.arrondiSm,
+              side: palette.borderHairline.asBorderSide(),
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(marge),
+              child: QrImageView.withQr(
+                qr: code,
+                padding: EdgeInsets.zero,
+                size: _cote - 2 * marge,
+                backgroundColor: couleurs.background,
+                eyeStyle: QrEyeStyle(
+                  eyeShape: QrEyeShape.square,
+                  color: couleurs.onBackground,
+                ),
+                dataModuleStyle: QrDataModuleStyle(
+                  dataModuleShape: QrDataModuleShape.square,
+                  color: couleurs.onBackground,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// L'application est installee : la suite, les notifications.
 class _DejaInstallee extends ConsumerWidget {
   const _DejaInstallee({required this.phrase});
 
-  final _PhraseInstallee phrase;
+  /// Ce qui est vrai de cet appareil (installee, ou ouverte depuis son
+  /// icone ; « ce telephone » ou « cet ordinateur »).
+  final String phrase;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -396,10 +548,7 @@ class _DejaInstallee extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(switch (phrase) {
-          _PhraseInstallee.ouverte => t.installer.ouverte,
-          _PhraseInstallee.installee => t.installer.installee,
-        }, style: Theme.of(context).textTheme.titleSmall),
+        Text(phrase, style: Theme.of(context).textTheme.titleSmall),
         Ecart.vLg,
         if (connecte)
           const _EtapeNotifications()
@@ -486,14 +635,30 @@ class _EtapeNotifications extends ConsumerWidget {
 /// journée de l'enseignant). Il mène à `/installer`, qui dit le pourquoi et
 /// les gestes de cet appareil.
 ///
-/// Rendu seulement sur un téléphone ou une tablette, quand l'application n'y
-/// est pas encore installée ; rien sur ordinateur, rien dans l'application
-/// ouverte depuis l'écran d'accueil, rien tant que l'appareil n'est pas lu
-/// ou si sa lecture échoue (aucun lien qui mènerait à rien d'utile).
+/// Rendu sur un téléphone ou une tablette, quand l'application n'y est pas
+/// encore installée ; rien dans l'application ouverte depuis l'écran
+/// d'accueil, rien tant que l'appareil n'est pas lu ou si sa lecture échoue
+/// (aucun lien qui mènerait à rien d'utile).
+///
+/// Sur ordinateur, rien, sauf [aussiSurOrdinateur] (H14, pilote, 18/12 :
+/// « sur l'accueil du candidat seulement, garde une ligne discrète
+/// « Installer l'application sur votre téléphone » qui ouvre /installer » ;
+/// « pour la famille, l'élève et l'enseignant, sur ordinateur, ne mets rien de
+/// plus ») : la ligne dit « votre téléphone », et `/installer` montre sur
+/// ordinateur le QR code du lien.
 class LienInstallerApplication extends ConsumerWidget {
   /// Crée le lien. [ecartAvant] et [ecartApres] : l'espace autour, rendu
   /// seulement avec le lien.
-  const LienInstallerApplication({this.ecartAvant, this.ecartApres, super.key});
+  const LienInstallerApplication({
+    this.ecartAvant,
+    this.ecartApres,
+    this.aussiSurOrdinateur = false,
+    super.key,
+  });
+
+  /// Vrai : la ligne est aussi rendue sur ordinateur (le dossier du candidat
+  /// seulement).
+  final bool aussiSurOrdinateur;
 
   /// L'espace au-dessus du lien, s'il est rendu.
   final Widget? ecartAvant;
@@ -504,26 +669,38 @@ class LienInstallerApplication extends ConsumerWidget {
   /// La clé du lien.
   static const Key cle = ValueKey<String>('installer-lien');
 
-  /// Vrai : le lien a sa place sur cet appareil, dans cet état.
-  static bool aSaPlace(EtatInstallation? etat, {required bool mobile}) =>
-      mobile &&
-      switch (etat) {
-        EtatInstallation.proposable ||
-        EtatInstallation.iosSafari ||
-        EtatInstallation.iosAutre ||
-        EtatInstallation.autre => true,
-        EtatInstallation.ouverte ||
-        EtatInstallation.installee ||
-        EtatInstallation.sansObjet ||
-        null => false,
-      };
+  /// Vrai : le lien a sa place sur cet appareil, dans cet état. Sur
+  /// ordinateur, seulement [aussiSurOrdinateur], une fois l'appareil lu
+  /// (`/installer` y sert le téléphone dans tous les états).
+  static bool aSaPlace(
+    EtatInstallation? etat, {
+    required bool mobile,
+    bool aussiSurOrdinateur = false,
+  }) => !mobile
+      ? aussiSurOrdinateur && etat != null && etat != EtatInstallation.sansObjet
+      : switch (etat) {
+          EtatInstallation.proposable ||
+          EtatInstallation.iosSafari ||
+          EtatInstallation.iosAutre ||
+          EtatInstallation.autre => true,
+          EtatInstallation.ouverte ||
+          EtatInstallation.installee ||
+          EtatInstallation.sansObjet ||
+          null => false,
+        };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool mobile = ref.watch(installationProvider).mobile;
-    if (!mobile) return const SizedBox.shrink();
+    if (!mobile && !aussiSurOrdinateur) return const SizedBox.shrink();
     final EtatInstallation? etat = ref.watch(etatInstallationProvider).value;
-    if (!aSaPlace(etat, mobile: mobile)) return const SizedBox.shrink();
+    if (!aSaPlace(
+      etat,
+      mobile: mobile,
+      aussiSurOrdinateur: aussiSurOrdinateur,
+    )) {
+      return const SizedBox.shrink();
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -536,9 +713,10 @@ class LienInstallerApplication extends ConsumerWidget {
             icone: AppIcons.telecharger,
             // Une tablette (le cote court de l'ecran atteint le seuil de la
             // tablette, `AppGabarit`) n'est pas un telephone.
-            libelle:
-                MediaQuery.sizeOf(context).shortestSide >=
-                    AppGabarit.seuilTablette
+            libelle: !mobile
+                ? t.installer.lienOrdinateur
+                : MediaQuery.sizeOf(context).shortestSide >=
+                      AppGabarit.seuilTablette
                 ? t.installer.lienTablette
                 : t.installer.lien,
             alignerEnDebut: true,

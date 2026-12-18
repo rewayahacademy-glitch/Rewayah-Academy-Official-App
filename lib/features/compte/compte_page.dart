@@ -150,6 +150,9 @@ class _ComptePageState extends ConsumerState<ComptePage> {
           notifications: pushAutorise
               ? ligneNotificationsCompte(context)
               : null,
+          notificationsAppareil: pushAutorise
+              ? ligneAppareilPushCompte(context, ref)
+              : null,
           accessibilite: ligneAccessibiliteCompte(context),
         ),
         avantLignes: <SectionCompte, List<Widget>>{
@@ -394,7 +397,10 @@ class ReglagesComptePage extends ConsumerWidget {
             Ecart.vSection,
             GroupeReglages(
               key: const ValueKey<String>('reglage-notifications-push'),
-              lignes: <LigneRubrique>[ligneNotificationsCompte(context)],
+              lignes: <LigneRubrique>[
+                ligneNotificationsCompte(context),
+                ?ligneAppareilPushCompte(context, ref),
+              ],
             ),
           ],
           // « Economie de donnees », que rien ne lisait, est retire

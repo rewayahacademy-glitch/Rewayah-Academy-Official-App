@@ -101,10 +101,22 @@ ReglagesPushServeur reglagesPushJson(Object? brut) {
     }
   }
   final Object? appareils = brut['appareils'];
+  // H14 : les moments de la demande ; un code inconnu est ignore, une
+  // reponse sans `moments` (serveur d'avant H14) n'en a aucun.
+  final Set<MomentPush> moments = <MomentPush>{};
+  final Object? codes = brut['moments'];
+  if (codes is List) {
+    for (final Object? c in codes) {
+      final MomentPush? m = c is String ? MomentPush.depuisCode(c) : null;
+      if (m != null) moments.add(m);
+    }
+  }
   return ReglagesPushServeur(
     autorise: brut['autorise'] == true,
     cetAppareil: brut['cetAppareil'] == true,
     appareils: appareils is int ? appareils : 0,
     categories: categories,
+    candidat: brut['candidat'] == true,
+    moments: moments,
   );
 }

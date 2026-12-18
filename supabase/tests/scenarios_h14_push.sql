@@ -7,6 +7,14 @@
 --       notification a l'appelant seul et sa ligne de file (meme categorie coupee), une par minute au plus, sans
 --       courriel, fermee a anon.
 --
+-- Et (H14, migration 20261218800100) :
+--   B1. le candidat enseignant (pending_kyc, candidature enseignant) peut abonner son appareil ; un compte pending_kyc
+--       sans candidature d'enseignant ne le peut pas ; `push_compte_autorise` est inchangee ;
+--   B2. ses reglages : autorise, candidat, le moment « candidature », la seule categorie « admissions » ;
+--   B3. une nouvelle de son dossier lui est poussee, rien d'autre ; la categorie coupee arrete aussi son dossier ;
+--   B4. son essai mene a sa page (/attente) ;
+--   B5. les moments : l'equipe et la premiere classe de l'enseignant, la classe de l'enfant pour la famille.
+--
 -- Base PostgreSQL jetable apres stub_auth.sql et toutes les migrations. Tout est annule a la fin.
 BEGIN;
 
@@ -158,5 +166,111 @@ SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.courriels_sortants c WHERE 
 SELECT pg_temp.vrai(NOT has_function_privilege('anon', 'public.push_essai()', 'EXECUTE')
                     AND has_function_privilege('authenticated', 'public.push_essai()', 'EXECUTE'),
   'A2 : push_essai fermee a anon, ouverte aux comptes connectes');
+
+-- ---------------------------------------------------------------------------
+-- B. Les candidats et les moments (H14)
+--   c1 : candidat enseignant (pending_kyc, candidature enseignant, un Android) ; c2 : compte enseignant pending_kyc
+--   sans candidature ; g1 : famille pending_kyc (candidature famille).
+-- ---------------------------------------------------------------------------
+RESET ROLE;
+SELECT pg_temp.qui(NULL, 'anon');
+INSERT INTO auth.users (id, email)
+SELECT pg_temp.id(x), 'h14-' || x || '@test.invalid' FROM unnest(ARRAY['c1', 'c2', 'g1']) AS x;
+INSERT INTO public.households (id, timezone) VALUES (pg_temp.id('f2'), 'Europe/Paris');
+INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, last_name, account_status, gender)
+VALUES (pg_temp.id('c1'), 'H14-CAN-0001', 'teacher', NULL, 'Candidate', 'Push', 'pending_kyc', 'female'),
+       (pg_temp.id('c2'), 'H14-CAN-0002', 'teacher', NULL, 'Sans', 'Dossier', 'pending_kyc', 'female'),
+       (pg_temp.id('g1'), 'H14-FAM-0001', 'guardian', pg_temp.id('f2'), 'Famille', 'Attente', 'pending_kyc', 'female');
+INSERT INTO public.candidatures (type_code, profile_id, genre, nom_complet, source)
+VALUES ('enseignant', pg_temp.id('c1'), 'female', 'Candidate Push', 'lien_public'),
+       ('famille', pg_temp.id('g1'), 'female', 'Famille Attente', 'lien_public');
+
+SELECT pg_temp.vrai(private.push_compte_candidat(pg_temp.id('c1'))
+                    AND NOT private.push_compte_autorise(pg_temp.id('c1'))
+                    AND NOT private.push_compte_candidat(pg_temp.id('c2'))
+                    AND NOT private.push_compte_candidat(pg_temp.id('g1'))
+                    AND NOT private.push_peut_s_abonner(pg_temp.id('c2'))
+                    AND NOT private.push_peut_s_abonner(pg_temp.id('g1')),
+  'B1 : seul le candidat enseignant est un candidat ; push_compte_autorise inchangee');
+
+SELECT pg_temp.qui(pg_temp.id('c1'), 'teacher');
+SELECT public.push_inscrire('https://fcm.googleapis.com/fcm/send/h14-c1', pg_temp.p256('c1'), pg_temp.au('c1'), 'Android');
+SELECT pg_temp.vrai((SELECT pg_catalog.count(*) FROM public.abonnements_push
+                      WHERE profile_id = pg_temp.id('c1') AND retire_le IS NULL) = 1,
+  'B1 : le candidat enseignant abonne son appareil');
+SELECT pg_temp.qui(pg_temp.id('c2'), 'teacher');
+DO $$
+BEGIN
+  PERFORM public.push_inscrire('https://fcm.googleapis.com/fcm/send/h14-c2', pg_temp.p256('c2'), pg_temp.au('c2'), NULL);
+  RAISE EXCEPTION 'H14 ROUGE : B1 un compte pending_kyc sans candidature a abonne un appareil';
+EXCEPTION WHEN insufficient_privilege THEN
+  RAISE NOTICE 'OK B1 : un compte pending_kyc sans candidature d''enseignant n''abonne rien';
+END $$;
+
+SELECT pg_temp.qui(pg_temp.id('c1'), 'teacher');
+SELECT pg_temp.vrai((SELECT (r ->> 'autorise')::boolean AND (r ->> 'candidat')::boolean
+                            AND r -> 'moments' = '["candidature"]'::jsonb
+                            AND r -> 'categories' = '[{"code": "admissions", "actif": true}]'::jsonb
+                            AND (r ->> 'cetAppareil')::boolean
+                       FROM (SELECT public.push_mes_reglages('https://fcm.googleapis.com/fcm/send/h14-c1') AS r) x),
+  'B2 : reglages du candidat : autorise, candidat, moment candidature, categorie admissions seule');
+SELECT pg_temp.qui(pg_temp.id('c2'), 'teacher');
+SELECT pg_temp.vrai((SELECT NOT (r ->> 'autorise')::boolean AND r -> 'moments' = '[]'::jsonb
+                       FROM (SELECT public.push_mes_reglages(NULL) AS r) x),
+  'B2 : un compte pending_kyc sans candidature : rien d''autorise, aucun moment');
+
+RESET ROLE;
+SELECT pg_temp.qui(NULL, 'anon');
+INSERT INTO public.notifications (id, destinataire, evenement, params, destination)
+VALUES (pg_temp.id('n-c1-retenu'), pg_temp.id('c1'), 'retenu_entretien', '{}'::jsonb, '/attente/entretien'),
+       (pg_temp.id('n-c1-classe'), pg_temp.id('c1'), 'seance_annulee', '{}'::jsonb, '/enseignant/journee');
+SELECT pg_temp.vrai(EXISTS (SELECT 1 FROM public.push_sortants WHERE notification_id = pg_temp.id('n-c1-retenu'))
+                    AND NOT EXISTS (SELECT 1 FROM public.push_sortants
+                                     WHERE notification_id = pg_temp.id('n-c1-classe')),
+  'B3 : la nouvelle de son dossier lui est poussee, une notification d''un autre sujet non');
+SELECT pg_temp.qui(pg_temp.id('c1'), 'teacher');
+SELECT public.push_regler_categorie('admissions', false);
+RESET ROLE;
+SELECT pg_temp.qui(NULL, 'anon');
+INSERT INTO public.notifications (id, destinataire, evenement, params, destination)
+VALUES (pg_temp.id('n-c1-pause'), pg_temp.id('c1'), 'candidature_en_pause', '{}'::jsonb, '/attente');
+SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.push_sortants WHERE notification_id = pg_temp.id('n-c1-pause')),
+  'B3 : la categorie « Demandes et dossiers » coupee, rien ne part');
+
+SELECT pg_temp.qui(pg_temp.id('c1'), 'teacher');
+SELECT pg_temp.vrai(public.push_essai() = '{"envoye": true, "appareils": 1}'::jsonb,
+  'B4 : le candidat demande un essai');
+SELECT pg_temp.vrai((SELECT destination = '/attente' FROM public.notifications
+                      WHERE destinataire = pg_temp.id('c1') AND evenement = 'push_essai'),
+  'B4 : l''essai du candidat mene a sa page');
+
+-- B5. Les moments. p2 : enseignante, piece approuvee, une classe en cours ; t1 : famille dont l'enfant e1 est dans
+-- cette classe ; p1 : enseignante sans piece approuvee ni classe.
+RESET ROLE;
+SELECT pg_temp.qui(NULL, 'anon');
+INSERT INTO public.teacher_profiles (profile_id, kyc_status) VALUES (pg_temp.id('p2'), 'approved')
+ON CONFLICT (profile_id) DO UPDATE SET kyc_status = 'approved';
+INSERT INTO public.groupes (id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana,
+                            genre_public, created_at)
+VALUES (pg_temp.id('g-classe'), pg_temp.id('p2'), 'enfant', 5, 'H14 classe', 3, 18, 'Europe/Paris', 'femmes',
+        now() - interval '1 day');
+INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at)
+VALUES (pg_temp.id('g-classe'), pg_temp.id('e1'), now() - interval '1 day');
+
+SELECT pg_temp.qui(pg_temp.id('p2'), 'teacher');
+SELECT pg_temp.vrai((SELECT r -> 'moments' = '["equipe", "premiere_classe"]'::jsonb AND NOT (r ->> 'candidat')::boolean
+                            AND pg_catalog.jsonb_array_length(r -> 'categories') = 5
+                       FROM (SELECT public.push_mes_reglages(NULL) AS r) x),
+  'B5 : l''enseignante de l''equipe qui a une classe : moments equipe et premiere_classe, cinq categories');
+SELECT pg_temp.qui(pg_temp.id('p1'), 'teacher');
+SELECT pg_temp.vrai((SELECT r -> 'moments' = '[]'::jsonb FROM (SELECT public.push_mes_reglages(NULL) AS r) x),
+  'B5 : l''enseignante sans piece approuvee ni classe : aucun moment');
+SELECT pg_temp.qui(pg_temp.id('t1'), 'guardian');
+SELECT pg_temp.vrai((SELECT r -> 'moments' = '["classe_enfant"]'::jsonb FROM (SELECT public.push_mes_reglages(NULL) AS r) x),
+  'B5 : la famille dont l''enfant est dans une classe : moment classe_enfant');
+UPDATE public.groupe_membres SET left_at = now(), left_by = pg_temp.id('a1'), left_reason = 'essai H14'
+ WHERE groupe_id = pg_temp.id('g-classe');
+SELECT pg_temp.vrai((SELECT r -> 'moments' = '[]'::jsonb FROM (SELECT public.push_mes_reglages(NULL) AS r) x),
+  'B5 : l''enfant sorti de la classe : plus de moment pour la famille');
 
 ROLLBACK;

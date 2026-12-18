@@ -4508,6 +4508,7 @@ class Traductions$push1$fr {
 	late final Traductions$push1$evenements$fr evenements = Traductions$push1$evenements$fr.internal(_root);
 	late final Traductions$push1$gestes$fr gestes = Traductions$push1$gestes$fr.internal(_root);
 	late final Traductions$push1$reglages$fr reglages = Traductions$push1$reglages$fr.internal(_root);
+	late final Traductions$push1$ligne$fr ligne = Traductions$push1$ligne$fr.internal(_root);
 }
 
 // Path: installer
@@ -4545,6 +4546,22 @@ class Traductions$installer$fr {
 	/// fr: 'Installer l'application sur cette tablette'
 	String get lienTablette => 'Installer l\'application sur cette tablette';
 
+	/// fr: 'Installer l'application sur votre téléphone'
+	String get lienOrdinateur => 'Installer l\'application sur votre téléphone';
+
+	/// fr: 'Sur cet ordinateur aussi, votre navigateur peut installer Rewayah dans sa propre fenêtre, en un geste.'
+	String get proposableOrdinateur => 'Sur cet ordinateur aussi, votre navigateur peut installer Rewayah dans sa propre fenêtre, en un geste.';
+
+	/// fr: 'Installer sur cet ordinateur'
+	String get installerOrdinateur => 'Installer sur cet ordinateur';
+
+	/// fr: 'C'est fait : Rewayah est installée sur cet ordinateur. Ouvrez-la depuis son icône.'
+	String get installeeOrdinateur => 'C\'est fait : Rewayah est installée sur cet ordinateur. Ouvrez-la depuis son icône.';
+
+	/// fr: 'Rewayah est installée sur cet ordinateur : vous êtes dans l'application.'
+	String get ouverteOrdinateur => 'Rewayah est installée sur cet ordinateur : vous êtes dans l\'application.';
+
+	late final Traductions$installer$qr$fr qr = Traductions$installer$qr$fr.internal(_root);
 	late final Traductions$installer$ios$fr ios = Traductions$installer$ios$fr.internal(_root);
 	late final Traductions$installer$iosAutre$fr iosAutre = Traductions$installer$iosAutre$fr.internal(_root);
 	late final Traductions$installer$menu$fr menu = Traductions$installer$menu$fr.internal(_root);
@@ -29481,6 +29498,10 @@ class Traductions$push1$invitation$fr {
 
 	/// fr: 'Plus tard'
 	String get plusTard => 'Plus tard';
+
+	late final Traductions$push1$invitation$moments$fr moments = Traductions$push1$invitation$moments$fr.internal(_root);
+	late final Traductions$push1$invitation$installer$fr installer = Traductions$push1$invitation$installer$fr.internal(_root);
+	late final Traductions$push1$invitation$bloquee$fr bloquee = Traductions$push1$invitation$bloquee$fr.internal(_root);
 }
 
 // Path: push1.evenements
@@ -29698,6 +29719,63 @@ class Traductions$push1$reglages$fr {
 	String get essaiNonConfirme => 'L\'essai n\'est pas confirmé : la connexion a peut-être été coupée. Réessayez dans un instant.';
 }
 
+// Path: push1.ligne
+class Traductions$push1$ligne$fr {
+	Traductions$push1$ligne$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Notifications sur ce téléphone'
+	String get telephone => 'Notifications sur ce téléphone';
+
+	/// fr: 'Notifications sur cette tablette'
+	String get tablette => 'Notifications sur cette tablette';
+
+	/// fr: 'Notifications sur cet ordinateur'
+	String get ordinateur => 'Notifications sur cet ordinateur';
+
+	/// fr: 'Pas encore activées ici. Une alerte arrive même application fermée.'
+	String get inactiveLegende => 'Pas encore activées ici. Une alerte arrive même application fermée.';
+
+	/// fr: 'Activer'
+	String get activer => 'Activer';
+
+	/// fr: 'Activées'
+	String get activees => 'Activées';
+
+	/// fr: 'Les alertes arrivent sur cet appareil, même application fermée.'
+	String get activeesLegende => 'Les alertes arrivent sur cet appareil, même application fermée.';
+
+	/// fr: 'Installer'
+	String get installer => 'Installer';
+
+	/// fr: 'Sur iPhone et iPad, elles passent par l'application ajoutée à l'écran d'accueil.'
+	String get installerLegende => 'Sur iPhone et iPad, elles passent par l\'application ajoutée à l\'écran d\'accueil.';
+
+	/// fr: 'Les rouvrir'
+	String get rouvrir => 'Les rouvrir';
+
+	/// fr: 'Bloquées par le navigateur de cet appareil.'
+	String get bloqueesLegende => 'Bloquées par le navigateur de cet appareil.';
+}
+
+// Path: installer.qr
+class Traductions$installer$qr$fr {
+	Traductions$installer$qr$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Visez ce code avec l'appareil photo de votre téléphone.'
+	String get phrase => 'Visez ce code avec l\'appareil photo de votre téléphone.';
+
+	/// fr: 'QR code de la page d'installation. Le même lien est écrit en dessous.'
+	String get libelle => 'QR code de la page d\'installation. Le même lien est écrit en dessous.';
+}
+
 // Path: installer.ios
 class Traductions$installer$ios$fr {
 	Traductions$installer$ios$fr.internal(this._root);
@@ -29811,8 +29889,8 @@ class Traductions$installer$menu$fr {
 	/// fr: 'Sur ordinateur, rien n'est nécessaire : les notifications arrivent aussi dans le navigateur. Pour avoir Rewayah dans sa propre fenêtre, le menu du navigateur propose « Installer » (Chrome, Edge) ou « Ajouter au Dock » (Safari).'
 	String get ordinateur => 'Sur ordinateur, rien n\'est nécessaire : les notifications arrivent aussi dans le navigateur. Pour avoir Rewayah dans sa propre fenêtre, le menu du navigateur propose « Installer » (Chrome, Edge) ou « Ajouter au Dock » (Safari).';
 
-	/// fr: 'Pour l'installer sur votre téléphone, ouvrez ce lien sur lui :'
-	String get telephone => 'Pour l\'installer sur votre téléphone, ouvrez ce lien sur lui :';
+	/// fr: 'Ou ouvrez ce lien sur votre téléphone :'
+	String get telephone => 'Ou ouvrez ce lien sur votre téléphone :';
 }
 
 // Path: installer.notifications
@@ -47517,8 +47595,8 @@ class Traductions$compte$tuteur$pagePreferences$fr {
 	/// fr: 'Notifications'
 	String get notifications => 'Notifications';
 
-	/// fr: 'Cet appareil et ce que vous recevez'
-	String get notificationsDetail => 'Cet appareil et ce que vous recevez';
+	/// fr: 'Ce que vous recevez, et comment'
+	String get notificationsDetail => 'Ce que vous recevez, et comment';
 }
 
 // Path: compte.tuteur.pageAide
@@ -58139,6 +58217,66 @@ class Traductions$candidatsFlux$file$reglage$fr {
 
 	/// fr: 'Réglage non confirmé. Cause probable : la connexion au serveur s'est interrompue. Réessayez dans un instant.'
 	String get echec => 'Réglage non confirmé. Cause probable : la connexion au serveur s\'est interrompue. Réessayez dans un instant.';
+}
+
+// Path: push1.invitation.moments
+class Traductions$push1$invitation$moments$fr {
+	Traductions$push1$invitation$moments$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Vous faites partie de l'équipe : les demandes de remplacement arrivent sur cet appareil, même application fermée.'
+	String get equipe => 'Vous faites partie de l\'équipe : les demandes de remplacement arrivent sur cet appareil, même application fermée.';
+
+	/// fr: 'Vous avez votre première classe : un horaire changé, une séance déplacée ou une demande de remplacement arrive sur cet appareil, même application fermée.'
+	String get premiereClasse => 'Vous avez votre première classe : un horaire changé, une séance déplacée ou une demande de remplacement arrive sur cet appareil, même application fermée.';
+
+	/// fr: 'Votre enfant a sa classe : si une séance est annulée, déplacée ou confiée à un remplaçant, vous le savez sur cet appareil, même application fermée.'
+	String get classeEnfant => 'Votre enfant a sa classe : si une séance est annulée, déplacée ou confiée à un remplaçant, vous le savez sur cet appareil, même application fermée.';
+
+	/// fr: 'Vous avez votre classe : si une séance est annulée, déplacée ou confiée à un remplaçant, vous le savez sur cet appareil, même application fermée.'
+	String get classe => 'Vous avez votre classe : si une séance est annulée, déplacée ou confiée à un remplaçant, vous le savez sur cet appareil, même application fermée.';
+
+	/// fr: 'Les nouvelles de votre candidature arrivent sur cet appareil, même application fermée.'
+	String get candidature => 'Les nouvelles de votre candidature arrivent sur cet appareil, même application fermée.';
+}
+
+// Path: push1.invitation.installer
+class Traductions$push1$invitation$installer$fr {
+	Traductions$push1$invitation$installer$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Sur iPhone et iPad, les notifications arrivent seulement dans l'application ajoutée à l'écran d'accueil. Quelques gestes dans Safari suffisent.'
+	String get phrase => 'Sur iPhone et iPad, les notifications arrivent seulement dans l\'application ajoutée à l\'écran d\'accueil. Quelques gestes dans Safari suffisent.';
+
+	/// fr: 'Installer l'application'
+	String get bouton => 'Installer l\'application';
+}
+
+// Path: push1.invitation.bloquee
+class Traductions$push1$invitation$bloquee$fr {
+	Traductions$push1$invitation$bloquee$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les notifications sont bloquées'
+	String get titre => 'Les notifications sont bloquées';
+
+	/// fr: 'Ce navigateur bloque les notifications de Rewayah. Pour les rouvrir, touchez l'icône à côté de l'adresse du site, puis autorisez les notifications.'
+	String get phrase => 'Ce navigateur bloque les notifications de Rewayah. Pour les rouvrir, touchez l\'icône à côté de l\'adresse du site, puis autorisez les notifications.';
+
+	/// fr: 'Les notifications de Rewayah sont bloquées sur cet appareil. Pour les rouvrir : Réglages, Notifications, Rewayah, puis Autoriser les notifications.'
+	String get phraseIos => 'Les notifications de Rewayah sont bloquées sur cet appareil. Pour les rouvrir : Réglages, Notifications, Rewayah, puis Autoriser les notifications.';
+
+	/// fr: 'Compris'
+	String get compris => 'Compris';
 }
 
 // Path: push1.evenements.remboursementEchecCause
@@ -82846,7 +82984,7 @@ extension on Traductions {
 			'compte.tuteur.pagePaiements.refusTitre' => 'Paiements tenus par le titulaire du foyer',
 			'compte.tuteur.pagePaiements.refusPhrase' => 'Seul le titulaire du foyer voit l\'historique des paiements.',
 			'compte.tuteur.pagePreferences.notifications' => 'Notifications',
-			'compte.tuteur.pagePreferences.notificationsDetail' => 'Cet appareil et ce que vous recevez',
+			'compte.tuteur.pagePreferences.notificationsDetail' => 'Ce que vous recevez, et comment',
 			'compte.tuteur.pageAide.titre' => 'Aide et support',
 			'compte.tuteur.pageAide.indisponibleTitre' => 'Aide pas encore disponible',
 			'compte.tuteur.pageAide.indisponiblePhrase' => 'Les questions fréquentes et le contact de l\'académie ne sont pas encore ouverts dans l\'application.',
@@ -89261,6 +89399,17 @@ extension on Traductions {
 			'push1.invitation.phrase' => 'Une alerte sur cet appareil quand votre classe change ou qu\'on vous attend, même application fermée. Vous pourrez la couper à tout moment dans Préférences.',
 			'push1.invitation.activer' => 'Activer',
 			'push1.invitation.plusTard' => 'Plus tard',
+			'push1.invitation.moments.equipe' => 'Vous faites partie de l\'équipe : les demandes de remplacement arrivent sur cet appareil, même application fermée.',
+			'push1.invitation.moments.premiereClasse' => 'Vous avez votre première classe : un horaire changé, une séance déplacée ou une demande de remplacement arrive sur cet appareil, même application fermée.',
+			'push1.invitation.moments.classeEnfant' => 'Votre enfant a sa classe : si une séance est annulée, déplacée ou confiée à un remplaçant, vous le savez sur cet appareil, même application fermée.',
+			'push1.invitation.moments.classe' => 'Vous avez votre classe : si une séance est annulée, déplacée ou confiée à un remplaçant, vous le savez sur cet appareil, même application fermée.',
+			'push1.invitation.moments.candidature' => 'Les nouvelles de votre candidature arrivent sur cet appareil, même application fermée.',
+			'push1.invitation.installer.phrase' => 'Sur iPhone et iPad, les notifications arrivent seulement dans l\'application ajoutée à l\'écran d\'accueil. Quelques gestes dans Safari suffisent.',
+			'push1.invitation.installer.bouton' => 'Installer l\'application',
+			'push1.invitation.bloquee.titre' => 'Les notifications sont bloquées',
+			'push1.invitation.bloquee.phrase' => 'Ce navigateur bloque les notifications de Rewayah. Pour les rouvrir, touchez l\'icône à côté de l\'adresse du site, puis autorisez les notifications.',
+			'push1.invitation.bloquee.phraseIos' => 'Les notifications de Rewayah sont bloquées sur cet appareil. Pour les rouvrir : Réglages, Notifications, Rewayah, puis Autoriser les notifications.',
+			'push1.invitation.bloquee.compris' => 'Compris',
 			'push1.evenements.admissionRecue' => 'Une nouvelle demande d\'admission est à examiner.',
 			'push1.evenements.candidatureEnseignant' => 'Une candidature d\'enseignant est à examiner.',
 			'push1.evenements.demandeHoraireRecue' => 'Une nouvelle demande d\'horaire est à examiner.',
@@ -89329,6 +89478,17 @@ extension on Traductions {
 			'push1.reglages.essaiEnvoye' => 'Notification d\'essai envoyée : elle arrive dans la minute sur vos appareils.',
 			'push1.reglages.essaiSansAppareil' => 'Aucun appareil ne reçoit encore vos notifications : activez d\'abord cet appareil.',
 			'push1.reglages.essaiNonConfirme' => 'L\'essai n\'est pas confirmé : la connexion a peut-être été coupée. Réessayez dans un instant.',
+			'push1.ligne.telephone' => 'Notifications sur ce téléphone',
+			'push1.ligne.tablette' => 'Notifications sur cette tablette',
+			'push1.ligne.ordinateur' => 'Notifications sur cet ordinateur',
+			'push1.ligne.inactiveLegende' => 'Pas encore activées ici. Une alerte arrive même application fermée.',
+			'push1.ligne.activer' => 'Activer',
+			'push1.ligne.activees' => 'Activées',
+			'push1.ligne.activeesLegende' => 'Les alertes arrivent sur cet appareil, même application fermée.',
+			'push1.ligne.installer' => 'Installer',
+			'push1.ligne.installerLegende' => 'Sur iPhone et iPad, elles passent par l\'application ajoutée à l\'écran d\'accueil.',
+			'push1.ligne.rouvrir' => 'Les rouvrir',
+			'push1.ligne.bloqueesLegende' => 'Bloquées par le navigateur de cet appareil.',
 			'installer.titre' => 'Installer l\'application',
 			'installer.intro' => 'Installez Rewayah sur l\'écran d\'accueil de votre téléphone : elle s\'ouvre comme une application, et les alertes de vos cours arrivent même quand elle est fermée. Pas de magasin d\'applications : tout se fait depuis votre navigateur.',
 			'installer.proposable' => 'Votre navigateur peut installer Rewayah en un geste.',
@@ -89338,6 +89498,13 @@ extension on Traductions {
 			'installer.ouverte' => 'Rewayah est installée sur ce téléphone : vous êtes dans l\'application.',
 			'installer.lien' => 'Installer l\'application sur ce téléphone',
 			'installer.lienTablette' => 'Installer l\'application sur cette tablette',
+			'installer.lienOrdinateur' => 'Installer l\'application sur votre téléphone',
+			'installer.proposableOrdinateur' => 'Sur cet ordinateur aussi, votre navigateur peut installer Rewayah dans sa propre fenêtre, en un geste.',
+			'installer.installerOrdinateur' => 'Installer sur cet ordinateur',
+			'installer.installeeOrdinateur' => 'C\'est fait : Rewayah est installée sur cet ordinateur. Ouvrez-la depuis son icône.',
+			'installer.ouverteOrdinateur' => 'Rewayah est installée sur cet ordinateur : vous êtes dans l\'application.',
+			'installer.qr.phrase' => 'Visez ce code avec l\'appareil photo de votre téléphone.',
+			'installer.qr.libelle' => 'QR code de la page d\'installation. Le même lien est écrit en dessous.',
 			'installer.ios.phrase' => 'Sur iPhone et iPad, Rewayah s\'ajoute depuis Safari, en quatre gestes.',
 			'installer.ios.etape1' => '1. Touchez Partager',
 			'installer.ios.etape1Detail' => 'Le carré avec une flèche vers le haut, en bas de l\'écran. Sur un iPhone récent, il est dans le menu aux trois points, à côté de l\'adresse.',
@@ -89367,7 +89534,7 @@ extension on Traductions {
 			'installer.menu.etape3Detail' => 'Sur l\'écran d\'accueil, comme une application. Elle vous proposera ensuite de recevoir les notifications.',
 			'installer.menu.integre' => 'La page est ouverte dans une application (Gmail, WhatsApp, Instagram) ? Ouvrez-la d\'abord dans Chrome : menu, puis « Ouvrir dans Chrome ».',
 			'installer.menu.ordinateur' => 'Sur ordinateur, rien n\'est nécessaire : les notifications arrivent aussi dans le navigateur. Pour avoir Rewayah dans sa propre fenêtre, le menu du navigateur propose « Installer » (Chrome, Edge) ou « Ajouter au Dock » (Safari).',
-			'installer.menu.telephone' => 'Pour l\'installer sur votre téléphone, ouvrez ce lien sur lui :',
+			'installer.menu.telephone' => 'Ou ouvrez ce lien sur votre téléphone :',
 			'installer.notifications.connexion' => 'Connectez-vous dans l\'application : elle vous proposera ensuite de recevoir les alertes de vos cours.',
 			'installer.notifications.versEspace' => 'Aller à mon espace',
 			'nouveautes.badge' => 'Nouveau',
@@ -89691,6 +89858,8 @@ extension on Traductions {
 			'calendrier.dates.feuille.champAu' => 'Dernier jour',
 			'calendrier.dates.feuille.aideDates' => 'Les dates sont celles du calendrier grégorien, saisies chaque année : l\'application ne calcule pas le calendrier lunaire.',
 			'calendrier.dates.feuille.enregistrer' => 'Enregistrer',
+			_ => null,
+		} ?? switch (path) {
 			'calendrier.dates.feuille.aucuneClasse' => 'Aucune classe à choisir pour le moment.',
 			'calendrier.dates.publication.titre' => 'Publier la fermeture',
 			'calendrier.dates.publication.phrase' => 'Pendant ces jours, aucune nouvelle séance n\'est créée et la date limite de l\'étape de chaque élève concerné recule d\'autant. Les séances qui n\'ont pas encore commencé ces jours-là sont mises de côté, sans être supprimées ; une séance déjà commencée continue. Retirer la fermeture avant son début rétablit les séances de côté, si l\'enseignant n\'a pas pris un autre cours à la même heure entre-temps. Une fois commencée, la fermeture ne peut plus être retirée ni raccourcie.',
@@ -89720,8 +89889,6 @@ extension on Traductions {
 			'calendrier.dates.conflits.intro' => 'Ces séances ont été mises de côté par la fermeture, mais l\'enseignant a pris un autre cours à la même heure. Libérez l\'enseignant puis réessayez, ou confirmez l\'abandon de ces séances : elles ne seront jamais rétablies. Les heures sont celles de La Mecque.',
 			'calendrier.dates.conflits.ligne' => ({required Object classe, required Object quand, required Object enseignant}) => '${classe}, ${quand}, ${enseignant}',
 			'calendrier.dates.conflits.autre' => ({required Object cours, required Object quand}) => 'Autre cours : ${cours}, ${quand}',
-			_ => null,
-		} ?? switch (path) {
 			'calendrier.dates.conflits.autreSansNom' => ({required Object quand}) => 'Autre cours à la même heure, ${quand}',
 			'calendrier.dates.conflits.abandonner' => ({required Object n}) => 'Retirer la fermeture et abandonner ces séances (${n})',
 			'calendrier.dates.refus.fermetureTropLongue' => 'Cette fermeture est plus longue que le maximum permis (Ramadan : 20 jours, Aïd al-Adha : 10 jours). Raccourcissez-la.',
@@ -90205,6 +90372,8 @@ extension on Traductions {
 			'whatsapp.modeles.modifier' => 'Modifier',
 			'whatsapp.modeles.champs' => ({required Object liste}) => 'Champs : ${liste}',
 			'whatsapp.modeles.modifiePar' => ({required Object par, required Object le}) => 'Modifié par ${par}, le ${le}.',
+			_ => null,
+		} ?? switch (path) {
 			'whatsapp.modeles.enregistrer' => 'Enregistrer',
 			'whatsapp.modeles.enregistre' => 'Le modèle est enregistré.',
 			'whatsapp.modeles.champTexte' => 'Texte',
@@ -90234,8 +90403,6 @@ extension on Traductions {
 			'whatsapp.modeles.raisons.sansPremiereSeance' => 'Aucune séance prévue.',
 			'whatsapp.modeles.raisons.sansAbsence' => 'Aucune absence notée ces 30 derniers jours.',
 			'whatsapp.modeles.raisons.paiementAJour' => 'Aucun paiement attendu.',
-			_ => null,
-		} ?? switch (path) {
 			'whatsapp.modeles.raisons.dejaSuspendu' => 'L\'accès est déjà suspendu.',
 			'whatsapp.modeles.raisons.paiementEnAttente' => 'Un paiement attend sa confirmation.',
 			'whatsapp.modeles.raisons.sansJourSuspension' => 'La politique en vigueur n\'a pas de jour de suspension.',
@@ -90719,6 +90886,8 @@ extension on Traductions {
 			'ge.codes.capacite_debutant' => ({required Object capacite}) => 'Une classe de débutants a exactement ${capacite} places.',
 			'ge.codes.capacite_sous_effectif' => 'La capacité ne peut pas être sous le nombre d\'élèves déjà dans la classe.',
 			'ge.codes.genre_invalide' => 'Ce genre n\'est pas valide pour cette classe.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.nom_deja_pris' => 'Une autre classe porte déjà ce nom : choisissez-en un autre.',
 			'ge.codes.date_invalide' => 'Cette date n\'est pas valide : elle doit être à venir.',
 			'ge.codes.date_fermee' => 'La classe ne fait pas cours ce jour-là : une fermeture du calendrier la vise.',
@@ -90748,8 +90917,6 @@ extension on Traductions {
 			'ge.codes.motif_requis' => 'Un motif de 3 à 500 signes est nécessaire.',
 			'ge.codes.cle_deja_utilisee' => 'Ce geste a déjà servi pour autre chose. Rouvrez la page et recommencez.',
 			'ge.codes.introuvable' => 'Cet élément n\'existe plus ou n\'est pas du bon type.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.etat_incompatible' => 'Ce geste ne vaut pas dans l\'état actuel. Rouvrez la page pour voir l\'état.',
 			'ge.codes.parametre_invalide' => 'Une valeur n\'est pas acceptée. Vérifiez ce que vous avez saisi.',
 			'ge.codes.nom_enfant_requis' => 'Le nom de famille de l\'enfant est obligatoire : demandez-le à la famille, il n\'est jamais celui du titulaire par défaut.',
@@ -91233,6 +91400,8 @@ extension on Traductions {
 			'ge.eleves.filtre.classeToutes' => 'Toutes les classes',
 			'ge.eleves.filtre.paiement' => 'Paiement',
 			'ge.eleves.filtre.paiementTous' => 'Tous les paiements',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.filtre.paiementRetard' => 'En retard',
 			'ge.eleves.filtre.famille' => 'Famille',
 			'ge.eleves.filtre.familleToutes' => 'Toutes les familles',
@@ -91262,8 +91431,6 @@ extension on Traductions {
 			'ge.eleves.signal.paiementRetard' => 'Paiement en retard',
 			'ge.eleves.signal.photoManquante' => 'Photo manquante',
 			'ge.eleves.signal.dossierIncomplet' => 'Dossier incomplet',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.signal.signalementOuvert' => 'Signalement ouvert',
 			'ge.eleves.signal.demandeFamille' => 'Demande de la famille',
 			'ge.eleves.signal.departPrevu' => 'Départ prévu',
@@ -91747,6 +91914,8 @@ extension on Traductions {
 			'nomsDoubles.ouiPrenomSeulDetail' => ({required Object propose, required Object nom}) => 'Le prénom devient « ${propose} » et le nom reste « ${nom} ».',
 			'nomsDoubles.nonPrenomCompletSoi' => 'Non, c\'est mon prénom complet',
 			'nomsDoubles.nonPrenomCompletEnfant' => 'Non, c\'est son prénom complet',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.reponseManquante' => 'Choisissez une réponse pour continuer.',
 			'nomsDoubles.questionNom' => ({required Object prenom}) => 'Quel nom de famille pour ${prenom} ?',
 			'nomsDoubles.memeNom' => ({required Object nom}) => 'Le même nom que vous : ${nom}',
@@ -91776,8 +91945,6 @@ extension on Traductions {
 			'nomsDoubles.verif.vue.vide' => 'Aucun nom à vérifier.',
 			'nomsDoubles.verif.vue.videDetail' => 'Tous les noms ont été contrôlés. Les prochains apparaîtront ici.',
 			'nomsDoubles.verif.vue.erreur' => 'La liste des noms à vérifier n\'a pas pu être lue. Réessayez.',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.verif.vue.colPersonne' => 'Personne',
 			'nomsDoubles.verif.vue.colRole' => 'Rôle',
 			'nomsDoubles.verif.vue.colMotif' => 'Pourquoi',
@@ -92261,6 +92428,8 @@ extension on Traductions {
 			'avantSalle.tu.intro' => 'Tu peux déjà essayer ta caméra et ton micro. Rien n\'est partagé : personne ne te voit ni ne t\'entend.',
 			'avantSalle.tu.essaiTitre' => 'Ta caméra et ton micro',
 			'avantSalle.tu.microTitre' => 'Niveau de ton micro',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.tu.essaiRien' => 'L\'essai reste sur cet appareil. Le navigateur peut te demander l\'accès à la caméra et au micro : accepte.',
 			'avantSalle.tu.essaiRefus' => 'Le navigateur refuse l\'accès à la caméra ou au micro. Autorise-le dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessaie.',
 			'avantSalle.tu.essaiAucunMicro' => 'Aucun micro ne s\'ouvre sur cet appareil. Branche des écouteurs avec micro, ou essaie un autre appareil, puis réessaie.',
@@ -92290,8 +92459,6 @@ extension on Traductions {
 			'avantSalle.introEncadrement' => 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n\'est partagé avec la classe : personne ne vous voit ni ne vous entend.',
 			'avantSalle.conseilsEncadrement.ecouteurs' => 'Avec des écouteurs, la classe n\'entend pas d\'écho.',
 			'avantSalle.conseilsEncadrement.lumiere' => 'Placez la lumière devant vous, pas derrière : la classe voit votre visage.',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.retour' => 'Retour',
 			'avantSalle.ouvreA' => ({required Object heure}) => 'La salle ouvre à ${heure}',
 			'avantSalle.dansUneMinute' => 'Dans moins d\'une minute',
