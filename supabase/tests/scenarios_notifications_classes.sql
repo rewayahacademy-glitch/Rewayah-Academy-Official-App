@@ -440,7 +440,9 @@ SELECT pg_temp.vrai(
 -- celles de b09 (remplacement_propose et remplacement_pris vers les autres
 -- enseignants ; ici les enseignants sont en provisional_active, que b09
 -- n'adresse pas : ses lignes, quand il y en a, entrent dans le meme compte),
--- et l'enseignante absente ne recoit rien.
+-- et l'enseignante absente ne recoit rien. H17 (18/12/2026, 20261219200000) : le remplacant, qui n'a pas decide
+-- dans son propre appel ici, apprend que la seance lui est confiee (portee « remplacant », seance a venir) : cinq
+-- lignes.
 SELECT pg_temp.vrai(
   NOT EXISTS (
     SELECT 1 FROM public.notifications n
@@ -451,9 +453,14 @@ SELECT pg_temp.vrai(
     SELECT 1 FROM public.notifications n
      WHERE n.params ->> 'session_id' = 'f27b0000-0000-0000-0000-000000000407'
        AND n.destinataire = 'f27b0000-0000-0000-0000-000000000001')
+  AND EXISTS (
+    SELECT 1 FROM public.notifications n
+     WHERE n.params ->> 'session_id' = 'f27b0000-0000-0000-0000-000000000407'
+       AND n.destinataire = 'f27b0000-0000-0000-0000-000000000002' AND n.evenement = 'remplacement_pris'
+       AND n.params ->> 'portee' = 'remplacant' AND n.destination = '/enseignant/journee')
   AND (SELECT pg_catalog.count(*) FROM public.notifications n
-        WHERE n.params ->> 'session_id' = 'f27b0000-0000-0000-0000-000000000407') = 4,
-  '6.3 absence puis remplacement : quatre lignes, une par personne et par evenement, rien a l''absente');
+        WHERE n.params ->> 'session_id' = 'f27b0000-0000-0000-0000-000000000407') = 5,
+  '6.3 absence puis remplacement : cinq lignes, une par personne et par evenement (dont le remplacant), rien a l''absente');
 SET CONSTRAINTS ALL DEFERRED;
 
 -- ------------------------------------------------------------------
