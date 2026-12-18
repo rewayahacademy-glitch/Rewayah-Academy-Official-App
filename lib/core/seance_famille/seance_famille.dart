@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../domain/enums.dart';
+import '../seance_annulee/motif_annulation.dart';
 import '../tc_groupe/group_summary_vm.dart' show TitreEnseignant;
 import '../tc_horloge/session_clock_vm.dart';
 
@@ -108,6 +109,7 @@ class SeanceFamille {
     this.numero,
     this.classePublic,
     this.classeGenre,
+    this.motifAnnulation,
   });
 
   /// Identifiant de la seance.
@@ -159,6 +161,10 @@ class SeanceFamille {
 
   /// Voir [classePublic].
   final String? classeGenre;
+
+  /// ELV-2-BIS : pourquoi la seance est annulee (`mes_seances_v`), quand le
+  /// serveur le dit ; `null` sinon.
+  final MotifAnnulation? motifAnnulation;
 
   /// La duree prevue.
   Duration get dureePrevue => finPrevueUtc.difference(debutUtc);

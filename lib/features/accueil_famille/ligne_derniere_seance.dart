@@ -101,6 +101,15 @@ class LigneDerniereSeance extends StatelessWidget {
             ?_pastille(seance, affichage),
           ],
         ),
+        // ELV-2-BIS : le motif ecrit sur la seance annulee.
+        if (affichage.raisonAnnulation case final String raison) ...<Widget>[
+          Ecart.vSm,
+          LigneRaisonSeance(
+            key: const ValueKey<String>('derniere-seance-motif'),
+            raison: raison,
+            repliable: true,
+          ),
+        ],
         Ecart.vSm,
         _LigneDetails(onPress: () => onDetails(seance.seanceId)),
       ];

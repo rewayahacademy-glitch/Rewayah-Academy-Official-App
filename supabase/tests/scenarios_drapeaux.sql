@@ -141,7 +141,9 @@ SELECT pg_temp.vrai((SELECT a.attname FROM pg_catalog.pg_attribute a
                       WHERE a.attrelid = 'public.mes_seances_v'::pg_catalog.regclass
                         AND a.attnum > 0 AND NOT a.attisdropped
                         AND a.attname NOT IN ('groupe_id', 'groupe_libelle', 'seance_numero',
-                                              'groupe_type_public', 'groupe_genre')
+                                              'groupe_type_public', 'groupe_genre',
+                                              -- ELV-2-BIS (20261220400000) : le motif d'une seance annulee.
+                                              'motif_annulation', 'motif_annulation_code')
                       ORDER BY a.attnum DESC LIMIT 1) = 'teacher_country',
   'mes_seances_v : teacher_country en derniere colonne de DRAPEAUX');
 

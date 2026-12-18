@@ -113,6 +113,7 @@ SeanceFamille seanceFamilleDepuis(Seance seance) => SeanceFamille(
   numero: seance.numero,
   classePublic: seance.classePublic,
   classeGenre: seance.classeGenre,
+  motifAnnulation: seance.motifAnnulation,
 );
 
 /// La meme seance, avec la fenetre et les heures rendues par l'horloge
@@ -156,6 +157,7 @@ SeanceFamille avecHorlogeServeur(
     numero: seance.numero,
     classePublic: seance.classePublic,
     classeGenre: seance.classeGenre,
+    motifAnnulation: seance.motifAnnulation,
   );
 }
 

@@ -16,6 +16,7 @@ import 'package:rewayah_academy/core/priere/pause_prevue.dart';
 import 'package:rewayah_academy/core/priere/service_priere.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/seance_annulee/motif_annulation.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/theme/app_metriques.dart';
@@ -53,6 +54,7 @@ Seance _cours({
   required DateTime fin,
   String id = 's1',
   StatutSeance statut = StatutSeance.planifiee,
+  MotifAnnulation? motif,
 }) => Seance(
   id: id,
   debut: debut,
@@ -64,6 +66,7 @@ Seance _cours({
   enseignantId: _enseignantId,
   enseignantPrenom: 'Aminata',
   enseignantIdentifiant: 'TEACH-AD-000001',
+  motifAnnulation: motif,
 );
 
 /// Le planning qui compte ses lectures.
@@ -377,6 +380,51 @@ void main() {
       // Et le cours annule ne se propose pas a rejoindre.
       expect(find.byType(ActionPrincipale), findsNothing);
     });
+
+    // ELV-2-BIS (pilote, 18/12/2026) : la seance annulee dit pourquoi,
+    // quand le serveur l'ecrit sur elle ; l'enfant est tutoye, jamais un mot
+    // d'argent.
+    for (final (InterfaceMode mode, String attendu) cas
+        in <(InterfaceMode, String)>[
+          (InterfaceMode.standard, t.etat.motifs.accesSuspenduFamille),
+          (InterfaceMode.enfant, t.etat.motifs.accesSuspenduEnfant),
+        ]) {
+      testWidgets('ELV-2-BIS : le motif de l annulation (${cas.$1.name})', (
+        WidgetTester tester,
+      ) async {
+        final DateTime debut = _maintenant.subtract(
+          const Duration(minutes: 10),
+        );
+        final FauxServicePlanning planning = FauxServicePlanning()
+          ..seancesRendues = <Seance>[
+            _cours(
+              debut: debut,
+              fin: debut.add(const Duration(minutes: 60)),
+              statut: StatutSeance.annulee,
+              motif: const MotifAnnulation(
+                code: CodeMotifAnnulation.accesSuspendu,
+              ),
+            ),
+          ];
+        await tester.pumpWidget(
+          hote(
+            _ecran(),
+            mode: cas.$1,
+            surcharges: _surcharges(planning: planning),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(t.eleve.accueil.annulee), findsOneWidget);
+        final Finder motif = find.byKey(
+          const ValueKey<String>('accueil-eleve-motif'),
+        );
+        expect(motif, findsOneWidget);
+        expect(
+          find.descendant(of: motif, matching: find.text(cas.$2)),
+          findsOneWidget,
+        );
+      });
+    }
 
     testWidgets('hors ligne, le bloc Rejoindre reste present, jamais grise', (
       WidgetTester tester,
