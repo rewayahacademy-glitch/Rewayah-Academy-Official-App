@@ -41,7 +41,6 @@ import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/texte_tout_lire.dart';
 import '../com_annonces/port_annonces_direction.dart';
 import '../installer/installer_page.dart' show LienInstallerApplication;
-import '../ville/ville_page.dart';
 import 'carte_entretien_proche.dart';
 import 'carte_guide_candidat.dart';
 import 'carte_reprise.dart';
@@ -173,17 +172,12 @@ class OngletDossier extends ConsumerWidget {
         // candidat est (rien n'est rendu une fois fait).
         CarteMajorite(candidature: c),
         // H20 (directeur, 18/12/2026) : la ville hors du pays declare, dite au
-        // candidat tant qu'il ne l'a ni corrigee ni confirmee. L'adresse
-        // `/ville` reste fermee au candidat par le routeur (porte de l'attente) :
-        // la meme page de la ville s'ouvre ici par-dessus l'accueil, et le
-        // retour ramene ici.
+        // candidat tant qu'il ne l'a ni corrigee ni confirmee. H20-BIS : la
+        // page de la ville s'ouvre a son adresse (`/ville`, ouverte au
+        // candidat par le routeur) ; son retour ramene ici.
         if (!lu.retiree && !lu.fermee)
           LigneEcartVille(
-            onCorriger: () => Navigator.of(context).push<void>(
-              MaterialPageRoute<void>(
-                builder: (BuildContext _) => const VillePage(parDessus: true),
-              ),
-            ),
+            onCorriger: () => GoRouter.of(context).push<void>(Routes.ville),
           ),
         // H4-BIS : sans moment ouvert, la phrase de passage redirait
         // « accepte » au-dessus du titre qui le dit deja.

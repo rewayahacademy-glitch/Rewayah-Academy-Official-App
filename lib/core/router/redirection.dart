@@ -221,6 +221,13 @@ String? deciderRedirection({
         if (_dansLeSousArbre(cheminDemande, Routes.lecture)) {
           return null;
         }
+        // H20-BIS (18/12/2026) : « Corriger ma ville », sur l'accueil du
+        // candidat, ouvre la page de la ville a sa propre adresse ; le retour
+        // du navigateur la ferme comme sa fleche (avant, elle s'ouvrait sans
+        // adresse, par-dessus l'accueil). Rien d'autre ne s'ouvre ici.
+        if (cheminDemande == Routes.ville) {
+          return null;
+        }
         if (cheminDemande == Routes.connexion) {
           final String? cible = cheminRetourValide(retour);
           if (cible != null &&
