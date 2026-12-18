@@ -317,6 +317,8 @@ class CandidatureDossier {
     this.version = 0,
     this.pauseTexte,
     this.refusTexte,
+    this.pauseModele,
+    this.refusModele,
     this.questionnaire = const EtatQuestionnaire(),
     this.cadre = const EtatCadre(),
     this.conditionsDisponibles = false,
@@ -352,6 +354,11 @@ class CandidatureDossier {
       version: brut['version'] is int ? brut['version'] as int : 0,
       pauseTexte: _texteModele(brut['pauseTexte']),
       refusTexte: _texteModele(brut['refusTexte']),
+      // CAN-2 (harmonisation du 17/12/2026) : le serveur rend la CLE du
+      // modele, jamais son texte ; sans cette lecture, la personne en pause
+      // ou refusee ne lisait que le titre.
+      pauseModele: _cleModele(brut['pauseModele']),
+      refusModele: _cleModele(brut['refusModele']),
       questionnaire: EtatQuestionnaire.depuisJson(brut['questionnaire']),
       cadre: EtatCadre.depuisJson(brut['cadreReligieux']),
       conditionsDisponibles:
@@ -406,6 +413,15 @@ class CandidatureDossier {
   /// comme [pauseTexte] (le serveur rend `refusModele`, une cle). Jamais le
   /// motif interne.
   final String? refusTexte;
+
+  /// La cle du modele de pause que la direction a choisi (`pause_general`...),
+  /// telle que le serveur la rend. Aucun texte n'en est deduit tant que le
+  /// directeur n'a pas valide les phrases (CAN-2). `null` sans pause.
+  final String? pauseModele;
+
+  /// La cle du modele de refus que la direction a choisi (`refus_general`...) ;
+  /// `null` sans refus.
+  final String? refusModele;
 
   /// L'etat du questionnaire.
   final EtatQuestionnaire questionnaire;
@@ -500,6 +516,8 @@ class CandidatureDossier {
       other.version == version &&
       other.pauseTexte == pauseTexte &&
       other.refusTexte == refusTexte &&
+      other.pauseModele == pauseModele &&
+      other.refusModele == refusModele &&
       other.questionnaire == questionnaire &&
       other.cadre == cadre &&
       other.conditionsDisponibles == conditionsDisponibles &&
@@ -524,6 +542,8 @@ class CandidatureDossier {
     version,
     pauseTexte,
     refusTexte,
+    pauseModele,
+    refusModele,
     questionnaire,
     cadre,
     conditionsDisponibles,
@@ -1032,6 +1052,9 @@ List<String> _codes(Object? v) => List<String>.unmodifiable(<String>[
 /// Le texte d'un modele de message, tel que le serveur le rend (lot L5), mot
 /// pour mot. Jamais un motif interne : le serveur ne rend que le texte du
 /// modele.
+String? _cleModele(Object? v) =>
+    v is String && RegExp(r'^[a-z][a-z0-9_]{1,59}$').hasMatch(v) ? v : null;
+
 String? _texteModele(Object? v) {
   if (v is String && v.trim().isNotEmpty) {
     return v;
