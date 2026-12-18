@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/i18n/strings.g.dart';
+import '../../../core/navigation/retour_ferme_feuille.dart' show espaceAilleurs;
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_gabarit.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -27,6 +28,14 @@ Future<void> ouvrirCloche(BuildContext contexte, {String? cheminPage}) {
   final GoRouter? routeur = GoRouter.maybeOf(contexte);
   void aller(String chemin) {
     if (routeur == null) return;
+    // H19-E (regle 2, rapports H19 enseignant S1-2, direction S1-1 et S1-2,
+    // famille S1-03) : une page d'un autre espace s'ouvre en remplacant,
+    // sous la barre de cet espace ; le routeur annonce le changement et
+    // propose « Revenir a ... ». Empilee, elle laissait la fleche sans effet.
+    if (espaceAilleurs(chemin) != null) {
+      routeur.go(chemin);
+      return;
+    }
     // BUREAU-NAV : dans le bureau, l'objet d'une notification s'empile ;
     // ailleurs, et pour la page complete, il remplace.
     // NAV-FAMILLE-ENSEIGNANT (11/12/2026) : chez le tuteur et l'enseignant,

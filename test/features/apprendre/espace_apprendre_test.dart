@@ -1445,17 +1445,21 @@ void main() {
       });
     }
 
-    // Contre-lecture (13/11) : les pages communes (le Compte, l'espace de la
-    // classe, le retour par defaut d'une fiche) sont-elles dans l'espace ELEVE
-    // du compte a double casquette ? Mesure par le vrai routeur : NON. Le
-    // Profil de la barre de l'eleve (`/compte`) et `/tc/groupes/*` sont
-    // renvoyes par `deciderRedirection` vers l'espace TUTEUR (`/tuteur/*`, sa
-    // barre) ; c'est la que sa Bibliotheque d'origine vit, et elle y reste.
-    testWidgets('double casquette : le Profil de la barre eleve mene au Compte '
-        'du TUTEUR (`/tuteur/compte`), pas a la page commune `ComptePage` '
-        'dont la ligne Bibliotheque menait a l\'ancienne liste', (
-      WidgetTester tester,
-    ) async {
+    // Contre-lecture (13/11) : `/tc/groupes/*` et le retour par defaut d'une
+    // fiche ouverte par un lien direct restent ceux de l'espace TUTEUR du
+    // compte a double casquette.
+    // H19-E (famille S1-01, 18/12) : le Profil de la barre de l'eleve ne
+    // renvoie plus au Compte du tuteur (on sortait de son espace d'eleve sans
+    // le vouloir) ; il ouvre le Compte (`/compte`) sous la barre de l'eleve.
+    // Ce que le test gardait reste vrai : depuis ce Compte, la ligne
+    // Bibliotheque ne mene jamais a l'ancienne liste (`BibliothequePage`,
+    // celle de l'espace tuteur) ; elle ouvre la Bibliotheque unique de
+    // l'eleve, celle d'Apprendre, sous sa barre, et le retour ramene au
+    // Compte, toujours dans l'espace eleve.
+    testWidgets('double casquette : le Profil de la barre eleve ouvre le '
+        'Compte dans l\'espace eleve ; sa ligne Bibliotheque ouvre la '
+        'Bibliotheque unique (Apprendre), pas l\'ancienne liste, et le '
+        'retour y ramene', (WidgetTester tester) async {
       final GoRouter routeur = await monterApprendre(
         tester,
         profil: ProfilApprendre.adulte,
@@ -1464,8 +1468,41 @@ void main() {
       );
       await tester.tap(_onglet(t.nav.eleve.profil));
       await stabiliser(tester);
-      expect(lieu(routeur), Routes.tuteurCompte);
-      expect(find.byType(ComptePage), findsNothing);
+      expect(lieu(routeur), Routes.compte);
+      expect(find.byType(ComptePage), findsOneWidget);
+      // Toujours la barre de l'eleve, Profil allume.
+      NavShell barre = tester.widget<NavShell>(find.byType(NavShell));
+      expect(
+        barre.destinations.map((Destination d) => d.chemin),
+        contains(Routes.eleveApprendre),
+      );
+      expect(barre.destinations[barre.indexActif!].libelle, t.nav.eleve.profil);
+
+      final Finder ligne = find.descendant(
+        of: find.byType(ComptePage),
+        matching: find.text(t.tc.bibliotheque.titre),
+      );
+      expect(ligne, findsOneWidget);
+      await tester.ensureVisible(ligne);
+      await tester.tap(ligne);
+      await stabiliser(tester);
+      expect(lieu(routeur), Routes.eleveApprendre);
+      expect(find.byType(BibliothequePage), findsNothing);
+      expect(find.byType(EspaceApprendrePage), findsOneWidget);
+      expect(find.byType(OngletBibliotheque), findsOneWidget);
+      barre = tester.widget<NavShell>(find.byType(NavShell));
+      expect(
+        barre.destinations[barre.indexActif!].libelle,
+        t.nav.eleve.apprendre,
+      );
+
+      // Le retour ramene au Compte, dans l'espace eleve.
+      await tester.binding.handlePopRoute();
+      await stabiliser(tester);
+      expect(lieu(routeur), Routes.compte);
+      expect(find.byType(ComptePage), findsOneWidget);
+      barre = tester.widget<NavShell>(find.byType(NavShell));
+      expect(barre.destinations[barre.indexActif!].libelle, t.nav.eleve.profil);
     });
 
     testWidgets('double casquette : l\'espace de la classe (`/tc/groupes/*`) '

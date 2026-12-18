@@ -38,6 +38,13 @@ import 'routes_gestion_eleves.dart';
 ///
 /// [cheminComplet] est l'adresse demandee avec sa requete (le `retour`), et
 /// [retour] le parametre `retour` de cette adresse.
+///
+/// [espaceEleveOuvert] (H19-E, famille S1-01) : l'adulte titulaire est dans
+/// son espace eleve (dernier contexte montre `/eleve`) ; son Compte
+/// (`/compte` et ses pages, hors les profils du foyer) reste alors dans cet
+/// espace, au lieu de rejoindre le Compte de la famille ; et l'ancienne
+/// liste de la Bibliotheque (`/tc/bibliotheque`) le mene a Apprendre, comme
+/// l'eleve.
 String? deciderRedirection({
   required SessionState session,
   required String cheminDemande,
@@ -53,6 +60,7 @@ String? deciderRedirection({
   bool villeAFournir = false,
   CapacitesDirection? capacitesBureau,
   bool capacitesBureauEnLecture = false,
+  bool espaceEleveOuvert = false,
 }) {
   // La salle de demonstration passe sans session hors production : donnees
   // fictives, aucun appel serveur (K-28). En production, la route n'existe
@@ -338,7 +346,15 @@ String? deciderRedirection({
       // (`/compte*`, `/tc/groupes*`) le rejoignent la ou il a sa barre
       // (mapping des routes Tuteur V1, section 2). Les autres roles gardent
       // les leurs.
-      if (role == AppRole.guardian) {
+      // H19-E (famille S1-01) : depuis l'espace eleve de l'adulte, « Profil »
+      // ouvre son Compte sous la barre de l'eleve (`_CoquilleSecondaire`) ;
+      // seuls les profils du foyer restent ceux de la famille.
+      final bool compteDeLEleve =
+          espaceEleveOuvert &&
+          session.eleveAutonome &&
+          _dansLeSousArbre(cheminDemande, Routes.compte) &&
+          !_dansLeSousArbre(cheminDemande, Routes.compteProfils);
+      if (role == AppRole.guardian && !compteDeLEleve) {
         final String? alias = _aliasTuteur(cheminDemande);
         if (alias != null) {
           return alias;
@@ -356,10 +372,18 @@ String? deciderRedirection({
       // role) ; ses entrees de l'espace eleve (Accueil adulte, Ma classe
       // adulte) menent directement a Apprendre. L'adresse seule ne dit pas
       // l'espace : la redirection se limite donc au role `student`.
+      // H19-E (18/12) : l'espace se sait desormais ([espaceEleveOuvert]).
+      // Le compte a double casquette qui est dans son espace eleve suit la
+      // meme regle : la ligne Bibliotheque de son Compte, ouverte depuis
+      // « Profil », le mene a Apprendre, sous la barre de l'eleve, jamais a
+      // l'ancienne liste de l'espace tuteur.
       // La classe d'ou il vient (`?groupe=`, posee par « Voir tout » de Ma
       // classe et par l'espace de la classe) voyage avec lui : Apprendre en
       // tire la rubrique « Pour cette classe ».
-      if (role == AppRole.student && cheminDemande == Routes.tcBibliotheque) {
+      final bool eleveIci =
+          role == AppRole.student ||
+          (espaceEleveOuvert && session.eleveAutonome);
+      if (eleveIci && cheminDemande == Routes.tcBibliotheque) {
         final String? groupe = cheminComplet == null
             ? null
             : Uri.tryParse(cheminComplet)

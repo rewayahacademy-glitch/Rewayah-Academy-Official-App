@@ -82,6 +82,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart' show TonEtat;
 import '../../core/widgets/texte_protege.dart';
+import '../../core/widgets/texte_tout_lire.dart' show Depliant;
 import '../acces_finance/acces_finance.dart'
     show aRegulariser, messageRegularisation;
 import '../compte/donnees_compte.dart'

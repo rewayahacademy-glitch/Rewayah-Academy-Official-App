@@ -23,6 +23,7 @@ import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/lieu/ligne_ecart_ville.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_color_pair.dart';
@@ -40,6 +41,7 @@ import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/texte_tout_lire.dart';
 import '../com_annonces/port_annonces_direction.dart';
 import '../installer/installer_page.dart' show LienInstallerApplication;
+import '../ville/ville_page.dart';
 import 'carte_entretien_proche.dart';
 import 'carte_guide_candidat.dart';
 import 'carte_reprise.dart';
@@ -170,6 +172,19 @@ class OngletDossier extends ConsumerWidget {
         // MAJEUR (directeur, 16/11/2026) : l'age a attester, la ou le
         // candidat est (rien n'est rendu une fois fait).
         CarteMajorite(candidature: c),
+        // H20 (directeur, 18/12/2026) : la ville hors du pays declare, dite au
+        // candidat tant qu'il ne l'a ni corrigee ni confirmee. L'adresse
+        // `/ville` reste fermee au candidat par le routeur (porte de l'attente) :
+        // la meme page de la ville s'ouvre ici par-dessus l'accueil, et le
+        // retour ramene ici.
+        if (!lu.retiree && !lu.fermee)
+          LigneEcartVille(
+            onCorriger: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (BuildContext _) => const VillePage(parDessus: true),
+              ),
+            ),
+          ),
         // H4-BIS : sans moment ouvert, la phrase de passage redirait
         // « accepte » au-dessus du titre qui le dit deja.
         if (passage != null && !lu.sansMoment) ...<Widget>[

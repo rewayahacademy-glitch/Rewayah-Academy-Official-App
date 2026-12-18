@@ -197,15 +197,20 @@ personne écrite. Rejouable (appliquée deux fois de suite sur la même base : v
 
 - Postgres nu : `stub_auth.sql`, toutes les migrations, puis le scénario du lot : **36 « H23 OK »**. Le scénario est
   rouge sur la base d'avant (il échoue au bloc A) et le bloc F2 est rouge sans le point 8 bis de la migration.
-- Tous les scénarios nommés dans `ci.yml`, puis celui du lot, sur une base migrée neuve : **274 verts, 0 rouge**.
-- Les vingt scénarios du remplacement et des notifications rejoués ensemble : verts.
+- Après la fusion de `main` (H20 et H22 comprises), sur une base migrée neuve : tous les scénarios nommés dans
+  `ci.yml`, puis celui du lot, **274 verts, 0 rouge** ; la migration appliquée une seconde fois : verte.
+- Sur une autre base neuve, les 22 scénarios du remplacement, des notifications et du push, d'H18, H18-BIS, H20 et H22
+  (dont `scenarios_notifs_l6`, `scenarios_contrats_remplacements`, `scenarios_roster_remplacant`,
+  `scenarios_cahier_remplacant`) : **22 verts**.
 - Push : `deno test --allow-read supabase/functions/_shared/push/` : 35 verts (dont deux nouveaux : textes exacts,
   repli sans heure, aucune date de 2028 au-delà de 120 caractères). Courriel : `deno test --allow-read --allow-env
   supabase/functions/_shared/courriel/` : 94 verts. `deno check` des fonctions `push-envoi` et `courriels-envoi` : vert.
 - Flutter : `test/features/fiche_groupe/remplacant_fiche_test.dart` (chargement, assurée, proposée, prêt, vide, erreur
   et « Réessayer », hors ligne, 1440 sur deux colonnes, arabe de droite à gauche) et les tests touchés : verts ;
   `dart analyze --fatal-infos`, `verifier_jetons`, `verifier_branchement`, `verifier_conversations`,
-  `trier_libelles_sources --verifier`, `verifier_revue` (règles de la CI) : verts.
+  `trier_libelles_sources --verifier`, `verifier_revue` (règles de la CI) : verts, avant et après la fusion de `main`.
+  La suite Flutter entière n'a pas été menée à son terme ici (arrêtée après 57 minutes sur une machine partagée, sans
+  aucun échec relevé) : c'est la CI de la PR qui la prouve.
 
 ## 7. Anciens scénarios dont l'attente change
 

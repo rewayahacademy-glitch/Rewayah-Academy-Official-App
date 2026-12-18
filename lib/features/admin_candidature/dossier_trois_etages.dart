@@ -34,10 +34,14 @@ import '../../core/candidature/synthese_candidature.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/gestion_eleves/porte_bureau.dart'
     show lecturesDirectionProvider;
+import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
+import '../../core/i18n/pays_iso.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/lieu/ligne_ecart_ville.dart' show nomDeLaVilleEcart;
+import '../../core/lieu/ville_pays.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -169,6 +173,9 @@ class EtageUnDossier extends ConsumerWidget {
   /// La cle du pays (drapeau et nom).
   static const Key clePays = ValueKey<String>('dossier-pays');
 
+  /// H20 : la cle de la phrase de l'ecart entre la ville et le pays declare.
+  static const Key cleEcartVille = ValueKey<String>('dossier-ecart-ville');
+
   /// La cle de la phrase « qui doit agir ».
   static const Key cleQui = ValueKey<String>('dossier-situation-qui');
 
@@ -239,6 +246,11 @@ class EtageUnDossier extends ConsumerWidget {
                   textes.bodyMedium ?? const TextStyle(),
                 ),
               ),
+              // H20 (directeur, 18/12/2026) : sous le pays, l'ecart entre la
+              // ville et le pays declare, tant qu'il n'est ni corrige ni
+              // confirme (ou la reponse de la personne, datee). Aucun bouton :
+              // la direction ne corrige pas a la place de la personne.
+              _EcartVilleDossier(candidatureId: detail.ligne.id),
               if (reste != null)
                 TexteSansCoupure(
                   reste,
@@ -1509,6 +1521,62 @@ class BarreDecisionDossier extends StatelessWidget {
         if (!vide) Ecart.vSm,
         TexteSansCoupure(plan.phraseGestes(), key: cleRaison, style: muet),
       ],
+    );
+  }
+}
+
+/// H20 : la phrase de l'ecart dans la tete du dossier (direction), lue au
+/// serveur (`ecart_ville_pays_direction`, meme portee que le dossier). Rien
+/// quand la ville et le pays declare s'accordent, ou en attendant la lecture.
+class _EcartVilleDossier extends ConsumerWidget {
+  const _EcartVilleDossier({required this.candidatureId});
+
+  final String candidatureId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final EcartVillePays? e = ref
+        .watch(ecartDuDossierProvider(candidatureId))
+        .value;
+    final String? declare = e?.paysDeclare;
+    final String? pays = e?.paysVille;
+    if (e == null || !e.ecart || declare == null || pays == null) {
+      return const SizedBox.shrink();
+    }
+    final h = t.lieu;
+    final TextTheme textes = Theme.of(context).textTheme;
+    final AppPalette palette = AppPalette.of(context);
+    final DateTime? confirme = e.confirmeLe;
+    final bool parLaVille = e.parLaVille && e.villeId != null;
+    final String phrase;
+    if (confirme != null && parLaVille) {
+      final DateTime local = confirme.toLocal();
+      phrase = h.ecartDirectionConfirmee(
+        ville: nomDeLaVilleEcart(e),
+        paysVille: nomDuPays(pays),
+        paysDeclare: nomDuPays(declare),
+        date: dateDansLaPhrase('${dateDeLAppareil(local)} ${local.year}'),
+      );
+    } else if (parLaVille) {
+      phrase = h.ecartDirection(
+        ville: nomDeLaVilleEcart(e),
+        paysVille: nomDuPays(pays),
+        paysDeclare: nomDuPays(declare),
+      );
+    } else {
+      phrase = h.ecartDirectionFuseau(
+        paysVille: nomDuPays(pays),
+        paysDeclare: nomDuPays(declare),
+      );
+    }
+    return TexteSansCoupure(
+      phrase,
+      key: EtageUnDossier.cleEcartVille,
+      // A corriger : l'encre forte de la suite ; confirmee : l'encre discrete
+      // des reperes.
+      style: (e.aCorriger ? palette.inkStrong : palette.inkMuted).applyTo(
+        textes.bodyMedium ?? const TextStyle(),
+      ),
     );
   }
 }

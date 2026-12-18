@@ -9,6 +9,10 @@
 -- Les dates sont deplacees dans la transaction ; tout est annule a la fin.
 \o /dev/null
 BEGIN;
+-- H22 (18/12/2026) : par defaut, une famille paie un mois a la fois
+-- (`paiement.mois_max` = 1). Ce scenario eprouve le paiement de plusieurs mois
+-- d'avance : la direction l'ouvre ici a 12, comme elle le ferait dans ses reglages.
+UPDATE public.app_config SET value = to_jsonb(12) WHERE key = 'paiement.mois_max';
 
 ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commerciales_immuable;
 -- PAIEMENT-FAMILLE-PRIX : v2.1.0 et v2.2.0 partent AVANT les deplacements de dates (date d'effet unique).

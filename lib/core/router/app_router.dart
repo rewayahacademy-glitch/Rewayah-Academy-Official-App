@@ -324,6 +324,7 @@ import '../config/env.dart';
 import '../domain/enums.dart';
 import '../dossier/resignature_contrat.dart';
 import '../foyer/selection_eleve.dart' show selectionEleveProvider;
+import '../fraicheur/avis_ephemere.dart';
 import '../fraicheur/relecture_page.dart';
 import '../gestion_eleves/capacites_direction.dart';
 import '../gestion_eleves/capacites_effectives.dart';
@@ -338,7 +339,8 @@ import '../icons/app_icons.dart';
 import '../import_inscriptions/accueil_inscrits.dart';
 import '../lieu/lieu.dart';
 import '../mouvement/transitions.dart';
-import '../navigation/retour_ferme_feuille.dart' show RetourFermeFeuille;
+import '../navigation/retour_ferme_feuille.dart'
+    show ChangementDEspace, RetourFermeFeuille, revenirA, vousEtesDans;
 import '../recherche/controleur_recherche.dart';
 import '../recherche/modeles_recherche.dart';
 import '../session/atterrissage_adulte.dart';
@@ -559,7 +561,32 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
   RetourFermeFeuille.adresseCourante = () =>
       cree?.routerDelegate.currentConfiguration.uri;
   RetourFermeFeuille.enfantChoisi = () => ref.read(selectionEleveProvider);
+  RetourFermeFeuille.personne = () => ref.read(sessionProvider).profileId;
+  // H19-E (regle 2 du compte rendu H19E-ESPACES) : un changement d'espace
+  // s'annonce ici, une fois pour tous les ecrans : l'avis du haut dit ou
+  // l'on est et porte « Revenir a ... », qui ramene a la derniere page de
+  // l'espace quitte. Apres le cadre : on ne change pas un etat pendant qu'on
+  // construit.
+  bool vivant = true;
+  RetourFermeFeuille.annoncer = (ChangementDEspace c) {
+    final String? message = vousEtesDans(c.ici);
+    final String? revenir = revenirA(c.autre);
+    if (message == null || revenir == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      final GoRouter? r = cree;
+      if (!vivant || r == null) return;
+      ref
+          .read(avisEphemereProvider.notifier)
+          .reussite(
+            message,
+            libelleAnnuler: revenir,
+            onAnnuler: () => r.go(c.vers.toString()),
+          );
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  };
   ref.onDispose(() {
+    vivant = false;
     cree?.routerDelegate.removeListener(noter);
     RetourFermeFeuille.oublier();
   });
@@ -569,7 +596,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
     refreshListenable: rafraichisseur,
     redirect: (BuildContext _, GoRouterState etat) {
       final SessionState session = ref.read(sessionProvider);
-      return deciderRedirection(
+      final String? renvoi = deciderRedirection(
         session: session,
         cheminDemande: etat.matchedLocation,
         // SITUATIONS-GRAVES : apres un rechargement, la reprise de l'onglet.
@@ -586,7 +613,15 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         villeAFournir: ref.read(villeAFournirProvider),
         capacitesBureau: ref.read(capacitesBureauProvider),
         capacitesBureauEnLecture: ref.read(capacitesBureauEnLectureProvider),
+        // H19-E (famille S1-01) : le Compte ouvert depuis l'espace eleve de
+        // l'adulte y reste ; il ne rejoint pas le Compte de la famille.
+        espaceEleveOuvert: RetourFermeFeuille.contexteRetenu == Routes.eleve,
       );
+      // H19-E : un renvoi du routeur d'un espace a un autre (l'eleve adulte
+      // renvoye de l'accueil de la famille a son espace, une page refusee)
+      // n'est pas un geste de la personne : il ne s'annonce pas.
+      RetourFermeFeuille.noterRenvoi(demande: etat.uri, vers: renvoi);
+      return renvoi;
     },
     // Un chemin qu'aucune route ne sert : une page d'etat dans la charte, qui
     // ramene a l'accueil ou a la connexion selon la session. Jamais l'ecran
@@ -3987,12 +4022,25 @@ class _CoquilleSecondaire extends ConsumerWidget {
       );
     }
 
-    final List<Destination> destinations = destinationsPour(
-      role: effectif,
-      // Seul l'eleve a deux formes de destinations (ADR-009) ; pour les
-      // autres roles le mode ne change rien.
-      mode: session.interfaceMode,
-    );
+    // H19-E (famille S1-01) : l'adulte titulaire qui ouvre son Compte depuis
+    // son espace eleve (« Profil ») y reste : la barre de l'eleve adulte, le
+    // Profil allume. Jamais le Compte de la famille sans le dire.
+    final bool espaceEleve =
+        effectif == AppRole.guardian &&
+        session.eleveAutonome &&
+        RetourFermeFeuille.contexteRetenu == Routes.eleve;
+    final List<Destination> destinations = espaceEleve
+        ? destinationsPour(
+            role: AppRole.student,
+            mode: session.interfaceMode,
+            eleveAdulte: true,
+          )
+        : destinationsPour(
+            role: effectif,
+            // Seul l'eleve a deux formes de destinations (ADR-009) ; pour les
+            // autres roles le mode ne change rien.
+            mode: session.interfaceMode,
+          );
     // Toutes les pages de cette coquille sont des pages `/compte*` : quand le
     // role porte le compte parmi ses destinations (l'eleve), c'est elle qui
     // est active, et la barre basse reste la pour en sortir.
@@ -4058,7 +4106,7 @@ class _CoquilleSecondaire extends ConsumerWidget {
         secondaires: secondairesPour(role: effectif),
         onAllerSecondaire: aller,
         // Rail a libelles hors tuteur, comme avant le chantier Tuteur V1.
-        libellesDansLeRail: effectif != AppRole.guardian,
+        libellesDansLeRail: espaceEleve || effectif != AppRole.guardian,
         // NAV-REFONTE etape 3 : le menu du Compte (Compte, theme, sortie) vit
         // au pied du panneau, a partir de 600 ; il quitte l'en-tete (P1).
         onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
@@ -4376,11 +4424,16 @@ class _CoquilleNavigation extends ConsumerWidget {
       // CT-9 : le raccourci d'en-tete vers `Compte > Espaces`, seulement
       // quand le compte a plus d'un espace (jamais le tuteur, C6) ; l'espace
       // Controle est garde, refus generique si la capacite manque (C7).
-      final Widget avecEspaces = EnteteEspaces(child: avecCloche);
+      // H19-E (STU-3, decision du pilote du 18/12/2026 : « un seul geste pour
+      // changer d'espace, au meme endroit partout, le cercle Compte ») : le
+      // raccourci reste au seul controleur (CT-9) ; l'enseignant et le
+      // comptable changent d'espace au cercle Compte (« Profil » au
+      // telephone, le menu du Compte au pied du panneau), et leur coquille
+      // ecrit le nom de l'espace ou ils sont.
       return RaccourciRecherche(
         actif: rechercheServie,
         child: role == AppRole.controller
-            ? GardeControle(child: avecEspaces)
+            ? GardeControle(child: EnteteEspaces(child: avecCloche))
             // H5-H6 (STU-3) : la coquille de l'enseignant ou du comptable pose
             // son contexte ; une page commune s'ouvre ensuite dans celle-ci.
             : MarqueContexte(
@@ -4389,7 +4442,7 @@ class _CoquilleNavigation extends ConsumerWidget {
                   AppRole.accountant => EspaceTravail.comptabilite,
                   _ => null,
                 },
-                child: avecRetour(avecEspaces),
+                child: avecRetour(avecCloche),
               ),
       );
     }

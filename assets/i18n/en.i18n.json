@@ -6972,6 +6972,18 @@
         "refus": "The minimum to open a class cannot exceed the maximum of a class: another setting changed in the meantime. Close this window, then reopen the row to see the up-to-date values.",
         "refusValeur": "The number of students must be a whole number from 1 to {max}. Choose another value."
       },
+      "paiementFamilles": {
+        "section": "Family payments",
+        "intro": "What a family can pay at once, for each profile.",
+        "moisMax": "Months payable at once",
+        "moisMaxDetail": "1: each family pays one month at a time. Above 1, it can pay several months ahead, what is due included; the pay-ahead discount applies from 3 months.",
+        "unite": {
+          "one": "{n} month",
+          "other": "{n} months"
+        },
+        "bornes": "From {min} to {max} months. What is due counts in this number and is always paid in full.",
+        "refus": "This number was not accepted: it runs from {min} to {max} months. Nothing changed: choose another number."
+      },
       "entretiensSection": "Interviews",
       "entretiensIntro": "Founders are ticked in Accounts, Management and Teachers views.",
       "regleFondateurs": "Require founders",
@@ -8312,9 +8324,9 @@
         "uniteJourDuMois": "of the month",
         "jourDuMoisValeur": "On day {jour} of the month",
         "prepaiementTrimestriel": "Quarter paid in advance",
-        "prepaiementTrimestrielDetail": "The discount for three months paid at once; the family sees it when paying.",
+        "prepaiementTrimestrielDetail": "The discount for three months paid at once. It applies only if \"Months payable at once\" (Settings, Rules) is at least 3; the family then sees it when paying.",
         "prepaiementAnnuel": "Year paid in advance",
-        "prepaiementAnnuelDetail": "The discount for twelve months paid at once.",
+        "prepaiementAnnuelDetail": "The discount for twelve months paid at once. It applies only if \"Months payable at once\" (Settings, Rules) is 12.",
         "cumulMax": "Cap on combined discounts",
         "cumulMaxDetail": "The household discount and advance payment together never exceed this share of the price.",
         "parrainage": "Referral credit",
@@ -9987,7 +9999,17 @@
     "changementsLigne": "{date}, {ville}: families: {familles}; teachers: {enseignants}; from {avant} to {apres}.",
     "changementsAucun": "No time change in the next {jours} days for families and teachers.",
     "changementsErreur": "The list of time changes did not load. Reload the page to read it again.",
-    "incoherencesVide": "No city to verify for now."
+    "incoherencesVide": "No city to verify for now.",
+    "ecartConfirmation": "{ville} ({paysVille}) is not in the country where you said you live ({paysDeclare}). Is this really your city?",
+    "ecartOui": "Yes, this is my city",
+    "ecartAutre": "Choose another city",
+    "ecartLigne": "Your city, {ville} ({paysVille}), is not in the country where you said you live ({paysDeclare}).",
+    "ecartLigneFuseau": "Your time zone is that of another country ({paysVille}) than the one where you said you live ({paysDeclare}).",
+    "ecartCorriger": "Correct my city",
+    "ecartChoisir": "Choose my city",
+    "ecartDirection": "City: {ville} ({paysVille}); declared country: {paysDeclare}. The person must correct their city or confirm it.",
+    "ecartDirectionFuseau": "Time zone of another country ({paysVille}); declared country: {paysDeclare}. The person must choose their city.",
+    "ecartDirectionConfirmee": "City: {ville} ({paysVille}); declared country: {paysDeclare}. Confirmed by the person on {date}."
   },
   "parcours": {
     "titre": "{dePrenom}'s journey",
@@ -10102,6 +10124,32 @@
     "sansPhoto": "No photo yet"
   },
   "nav": {
+    "espaces": {
+      "dans": {
+        "bureau": "You are in the management office.",
+        "enseignant": "You are in your teacher space.",
+        "comptable": "You are in your accountant space.",
+        "controle": "You are in your review space.",
+        "famille": "You are in your family's space.",
+        "eleve": "You are in your student space."
+      },
+      "revenir": {
+        "bureau": "Back to the management office",
+        "enseignant": "Back to your teacher space",
+        "comptable": "Back to your accountant space",
+        "controle": "Back to your review space",
+        "famille": "Back to your family's space",
+        "eleve": "Back to your student space"
+      },
+      "ouvrir": {
+        "bureau": "Open in the management office",
+        "enseignant": "Open in your teacher space",
+        "comptable": "Open in your accountant space",
+        "controle": "Open in your review space",
+        "famille": "Open in your family's space",
+        "eleve": "Open in your student space"
+      }
+    },
     "eleve": {
       "accueil": "Home",
       "maClasse": "My class",
@@ -13344,6 +13392,10 @@
           "other": "{montant}: what is due and {n} months ahead"
         },
         "libelleUnMois": "{montant} for one month",
+        "libelleDetteDe": "{montant}: what is due ({mois})",
+        "libelleUnMoisDe": "{montant} for one month ({mois})",
+        "voirDetail": "See the details",
+        "masquerDetail": "Hide the details",
         "synthese": {
           "detteSeule": "You pay {montant}, what is due ({mois}).",
           "detteEtAvance(plural, param=n)": {

@@ -6,6 +6,19 @@
 - Valeurs lisibles par un programme : `docs/current/tarifs-2026-10-18.json`. L'application lit ses prix en base (politique commerciale publiée) ; le site public lit ce fichier.
 - Le directeur l'a dit : **c'est le dernier passage sur les tarifs**. Aucun agent ne change une valeur sans nouvelle décision datée.
 
+## Décision du directeur du 18/12/2026 : un mois à la fois, plusieurs mois seulement si la direction l'ouvre (H22)
+
+Le directeur l'a dit, le 18/12/2026 (vidéo de la page « Payer pour plusieurs profils ») : « Pour chaque personne, par défaut, il ne peut payer qu'un seul mois. On ne peut pas accumuler. On ne peut pas payer 1 mois, 2 mois, 3 mois. Par défaut. Ça doit être activable pour plusieurs mois dans les réglages de l'admin. »
+
+**Prévaut sur « Payer de 1 à 12 mois, au choix » (23/11, ci-dessous) et sur les remises « trimestre -5 % » et « année -10 % » de ce document, du fichier des valeurs et du site public, tant que la direction n'ouvre pas plusieurs mois.**
+
+- **Un réglage de la direction** : « Mois payables en une fois » (`app_config`, `paiement.mois_max`), de 1 à 12, **1 par défaut**, dans Configuration › Règles, section « Paiement des familles » (pas dans Finance › Politiques commerciales : cette page prépare un brouillon de politique, puis le publie en version figée, alors que ce réglage s'écrit tout de suite et vaut pour tous ; les lignes des remises de paiement d'avance y renvoient). Le serveur seul le lit, au moment de proposer et d'accepter un paiement.
+- **Une seule règle** : en un paiement, un profil paie au plus ce nombre de mois, ce qui est dû compris. Ce qui est dû se paie toujours en entier (un mois au prorata compte pour un). Avec 1 : le profil qui doit paie ce qu'il doit et rien de plus ; le profil à jour paie un mois, le suivant. Au-delà de 1 : ce qui est dû, puis des mois d'avance tant que le total ne dépasse pas ce nombre (avec 12 et un mois dû : ce mois, puis 11 mois d'avance au plus). Avant le premier mois : un mois, comme avant. Les limites d'une bourse ou d'un accès offert ne changent pas.
+- **Les remises de paiement d'avance** (5 % dès 3 mois, 10 % pour 12 mois) restent dans la politique commerciale, sans changement, mais ne s'appliquent et ne se disent que si le réglage permet de payer 3 mois (ou 12). Avec 1, aucune page ne les promet ; le site public les a retirées (le pilote les remet si la direction ouvre plusieurs mois).
+- **« Payer pour plusieurs profils » reste** : un seul paiement règle plusieurs profils, chacun selon cette règle.
+- **Une facture couverte n'est plus réclamée** : accorder un accès offert, une bourse ou un prix spécial recalcule les factures « à financer » des mois couverts, déjà émises (annulées avec leur phrase, réémises au prix couvert par la facturation habituelle ; jamais une facture qui monte). Les deux factures de novembre restées dues malgré un accès offert (lecture du 18/12) sont corrigées de la même façon.
+- Chaîne complète et preuves : `docs/current/HARMONISATION-2026-12-17/H22-UN-MOIS.md` ; migration `20261220200000_h22_un_mois.sql`.
+
 ## Décisions du directeur et du pilote du 23/11/2026 : devise, taxes, remboursement, moment du paiement (PAIEMENT-UNIFIE)
 
 Source : `docs/current/PAIEMENT/STRATEGIE-PAIEMENT-2026-11-23.md` (§6, décisions datées). Elles prévalent sur toute phrase contraire de ce document, du site public et de `A-HARMONISER-REGLES-ARGENT-ET-ARRET.md`.

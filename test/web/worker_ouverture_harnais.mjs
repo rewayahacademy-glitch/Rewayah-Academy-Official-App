@@ -83,7 +83,7 @@ function deploiement(build, { partieChangee = null } = {}) {
   return fichiers;
 }
 
-function environnement({ source, reseau, alive = [], adresse = '/push_worker.js' }) {
+function environnement({ source, reseau, alive = [], adresse = '/push_worker.js', fenetresOuvertes = null }) {
   const ecouteurs = {};
   const appels = { fetch: [], notifications: [], fenetres: [], desinscrit: 0, prechargement: null };
   const horloge = { t: 1_000_000 };
@@ -110,7 +110,7 @@ function environnement({ source, reseau, alive = [], adresse = '/push_worker.js'
     },
     clients: {
       claim: async () => {},
-      matchAll: async () => [...vivants].map((id) => ({ id, url: ORIGINE + '/' })),
+      matchAll: async () => fenetresOuvertes || [...vivants].map((id) => ({ id, url: ORIGINE + '/' })),
       openWindow: async (u) => { appels.fenetres.push(u); },
     },
     fetch: async (q, init = {}) => {
@@ -339,6 +339,45 @@ const ETRANGERS = ['rewayah-livres-v1', 'flutter-app-cache', 'autre-cache'];
   ok(env.appels.notifications[1].options.data.destination === '/' && env.appels.notifications[1].titre === 'Rewayah Academy', 'push : adresse hors application ramenee a « / », titre par defaut');
   await env.evenement('notificationclick', { notification: { close() {}, data: { destination: '/messages' } } });
   ok(env.appels.fenetres[0] === ORIGINE + '/#/messages', `toucher sans fenetre ouverte : ouvre ${env.appels.fenetres[0]}`);
+}
+
+// ------------------------------------- H19-E : alerte touchee, appli ouverte
+{
+  // Une fenetre qui ne sait que recevoir un message : focus sans fenetre
+  // rendue (null), ou focus refuse.
+  function fenetre({ focus, navigate } = {}) {
+    const f = { url: ORIGINE + '/#/admin', messages: [], navigations: [] };
+    f.postMessage = (m) => { f.messages.push(m); };
+    f.focus = focus || (async () => f);
+    if (navigate !== undefined) f.navigate = navigate(f);
+    return f;
+  }
+  const alerte = { notification: { close() {}, data: { destination: '/enseignant/journee' } } };
+
+  let f = fenetre({ navigate: (f) => async (u) => { f.navigations.push(u); return f; } });
+  let env = environnement({ source: SOURCE, reseau: { enLigne: true, fichiers: deploiement(1) }, fenetresOuvertes: [f] });
+  await env.evenement('notificationclick', alerte);
+  ok(f.navigations[0] === ORIGINE + '/#/enseignant/journee' && f.messages.length === 0, 'H19-E : la fenetre ouverte navigue vers la cible, sans message en double');
+
+  f = fenetre({ focus: async () => null, navigate: (f) => async (u) => { f.navigations.push(u); return f; } });
+  env = environnement({ source: SOURCE, reseau: { enLigne: true, fichiers: deploiement(1) }, fenetresOuvertes: [f] });
+  await env.evenement('notificationclick', alerte);
+  ok(f.navigations[0] === ORIGINE + '/#/enseignant/journee', 'H19-E : focus sans fenetre rendue : la fenetre trouvee navigue quand meme');
+
+  f = fenetre({ navigate: () => async () => { throw new TypeError('non controlee'); } });
+  env = environnement({ source: SOURCE, reseau: { enLigne: true, fichiers: deploiement(1) }, fenetresOuvertes: [f] });
+  await env.evenement('notificationclick', alerte);
+  ok(f.messages.length === 1 && f.messages[0].type === 'rewayah-push-ouvrir' && f.messages[0].destination === '/enseignant/journee', 'H19-E : navigation refusee : la fenetre recoit l adresse par message');
+
+  f = fenetre({});
+  env = environnement({ source: SOURCE, reseau: { enLigne: true, fichiers: deploiement(1) }, fenetresOuvertes: [f] });
+  await env.evenement('notificationclick', alerte);
+  ok(f.messages.length === 1 && f.messages[0].destination === '/enseignant/journee', 'H19-E : fenetre sans navigate : l adresse par message');
+
+  f = fenetre({ focus: async () => { throw new Error('refuse'); } });
+  env = environnement({ source: SOURCE, reseau: { enLigne: true, fichiers: deploiement(1) }, fenetresOuvertes: [f] });
+  await env.evenement('notificationclick', alerte);
+  ok(f.messages.length === 1 && env.appels.fenetres.length === 0, 'H19-E : focus refuse : l adresse par message, aucune seconde fenetre');
 }
 
 // ------------------------------------------------------- interrupteur doux

@@ -20,6 +20,8 @@ import '../../../core/capacites/port_notifications.dart';
 import '../../../core/fraicheur/avis_ephemere.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/icons/app_icons.dart';
+import '../../../core/navigation/retour_ferme_feuille.dart'
+    show espaceAilleurs, ouvrirDans;
 import '../../../core/reseau/service_reseau.dart';
 import '../../../core/tc_bibliotheque/ouvreur_onglet.dart';
 import '../../../core/tc_horloge/mon_horloge.dart';
@@ -811,6 +813,17 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
         final NotificationTuteur n = notification;
         final String? destination = n.destination;
         final bool geste = n.aFaire && destination != null;
+        // H19-E (regle 3, rapports H19 enseignant S1-2, direction S1-1 et
+        // S1-2, famille S1-03) : une notification dont l'objet vit dans un
+        // autre espace le dit sur son bouton (« Ouvrir dans le bureau de la
+        // direction ») ; toucher la ligne ouvre son detail sur place, on ne
+        // change pas d'espace sans le bouton qui le dit.
+        final String? ailleurs = destination == null
+            ? null
+            : espaceAilleurs(destination);
+        final String? libelleAilleurs = ailleurs == null
+            ? null
+            : ouvrirDans(ailleurs);
         return LigneCloche(
           key: ContenuCloche.cleLigne(e.cle),
           categorie: n.aFaire
@@ -829,11 +842,13 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
           compacte: compacte,
           margeLaterale: _margeLigne,
           libelleSemantique: LigneNotification.phraseSemantique(n),
-          libelleAction: geste ? LigneNotification.libelleGeste(n) : null,
-          onAction: geste
+          libelleAction:
+              libelleAilleurs ??
+              (geste ? LigneNotification.libelleGeste(n) : null),
+          onAction: geste || libelleAilleurs != null
               ? () {
                   unawaited(_lireNotification(n));
-                  widget.naviguer(destination);
+                  widget.naviguer(destination!);
                 }
               : null,
           // Toucher la ligne la marque lue. Une notification qui mene a un
@@ -843,7 +858,9 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
           // place.
           onOuvrir: () {
             unawaited(_lireNotification(n));
-            if (destination != null && n.annonceId == null) {
+            if (destination != null &&
+                n.annonceId == null &&
+                libelleAilleurs == null) {
               widget.naviguer(destination);
             } else {
               setState(() => _detail = e.cle);
@@ -939,6 +956,13 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
           onOuvrir: notification.destination == null
               ? null
               : () => widget.naviguer(notification.destination!),
+          libelleOuvrir: switch (notification.destination) {
+            final String d => switch (espaceAilleurs(d)) {
+              final String racine => ouvrirDans(racine),
+              null => null,
+            },
+            null => null,
+          },
         ),
       ElementAnnonce(:final AnnonceCloche annonce) => _detailAnnonce(
         context,
